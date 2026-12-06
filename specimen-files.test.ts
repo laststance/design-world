@@ -215,13 +215,16 @@ const PARSING_WINDOW = new Window()
 const SCRIPT_TAG = /<script/iu
 
 /**
- * A start tag: `<` and a letter, then everything up to the `>` that no pair of quotes encloses (a `>` inside a value is
- * no end of the tag), and a quote with no partner counts as one more character of the tag.
+ * A start tag: `<` and a letter, then everything up to the `>` that no pair of quotes encloses. The tokenizer of HTML
+ * opens a quoted value only right after `=` (white space may stand between), so a quote anywhere else, in an unquoted
+ * value (`alt=Bob's`) or in an attribute name (`data-x"y`), is one more character of the tag and pairs with nothing:
+ * pairing it with a quote of a later tag would hide a handler that stands between them. A `>` inside a quoted value is
+ * no end of the tag.
  */
-const START_TAG = /<[a-zA-Z](?:[^>"']|"[^"]*"|'[^']*'|["'])*/gu
+const START_TAG = /<[a-zA-Z](?:=\s*"[^"]*"|=\s*'[^']*'|[^>])*/gu
 
-/** A value in quotes, which holds words but no attribute name. */
-const QUOTED_VALUE = /"[^"]*"|'[^']*'/gu
+/** A value in quotes, with the `=` that opens it, which holds words but no attribute name. */
+const QUOTED_VALUE = /=\s*"[^"]*"|=\s*'[^']*'/gu
 
 /**
  * An attribute name that starts with `on`, as the parser reads one: after white space, a slash, or the quote that ends
@@ -251,7 +254,7 @@ function mayHoldMarkupThatRuns(markup: string): boolean {
   }
   // A handler is an attribute, so it stands in a start tag and not in a value or in the text between the tags
   return [...markup.matchAll(START_TAG)].some(([tag]) =>
-    HANDLER_NAME.test(tag.replaceAll(QUOTED_VALUE, '""')),
+    HANDLER_NAME.test(tag.replaceAll(QUOTED_VALUE, '=""')),
   )
 }
 
@@ -398,6 +401,15 @@ test('parses every fragment that can run something, however it writes the script
       "<p title=it's onclick=go()>Go</p>",
     handlerAfterTwoValues:
       '<a title=\'say "on"\' class="one" onmouseover="go()">Go</a>',
+    handlerInALaterTagAfterAnApostropheInAnUnquotedValue:
+      '<img alt=Bob\'s src=x.png><button onclick="go()">Don\'t</button>',
+    handlerInALaterTagAfterAQuoteInAnAttributeName:
+      '<a data-x"y><button onclick="go()">Go</button>',
+    handlerInALaterTagAfterAnApostropheInAnAttributeName:
+      '<a data-x\'y><button onclick="go()">Go</button>',
+    handlerAfterATabInMixedCase: '<button\tOnClick="go()">Go</button>',
+    handlerAfterSpacesAroundTheEquals:
+      '<a title = "1 > 0" onclick = "go()">Go</a>',
   }
   const fragmentsThatRunNothing = {
     wordOnInText: '<p>Turn it on. Only one, once.</p>',
@@ -407,6 +419,10 @@ test('parses every fragment that can run something, however it writes the script
       '<style>.row > .on { color: red; } .only { margin: 0; }</style><span class="on">on</span>',
     namesThatHoldOnInsideThem:
       '<input data-icon="x" aria-description="y" min="0">',
+    apostropheInAnUnquotedValueAndOnlyText:
+      "<img alt=Bob's src=x.png><p>Only one, once, on the left.</p>",
+    handlerWordInAValueAfterAnEquals:
+      '<a title = "turn on" class=\'on\'>Go</a>',
   }
 
   // Act
@@ -440,12 +456,19 @@ test('parses every fragment that can run something, however it writes the script
     handlerWithNoValue: true,
     handlerAfterAnApostropheInAnUnquotedValue: true,
     handlerAfterTwoValues: true,
+    handlerInALaterTagAfterAnApostropheInAnUnquotedValue: true,
+    handlerInALaterTagAfterAQuoteInAnAttributeName: true,
+    handlerInALaterTagAfterAnApostropheInAnAttributeName: true,
+    handlerAfterATabInMixedCase: true,
+    handlerAfterSpacesAroundTheEquals: true,
   })
   expect(readOfThoseThatRunNothing).toEqual({
     wordOnInText: false,
     wordOnInValues: false,
     wordOnInStyle: false,
     namesThatHoldOnInsideThem: false,
+    apostropheInAnUnquotedValueAndOnlyText: false,
+    handlerWordInAValueAfterAnEquals: false,
   })
   // The parser finds a script or a handler in each fragment that the gate reads, so the gate leaves out none it would flag
   expect(fragmentsTheParserFindsNothingIn).toEqual([])

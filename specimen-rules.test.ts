@@ -479,6 +479,12 @@ test('the scan of held-on focus copies names a button, a link, a field and a lab
     "<button class='is&#x2d;focus btn'>Reference</button>"
   const writtenWithAReferenceUnquoted =
     '<button class=is&#45;focus>Reference</button>'
+  const writtenAcrossLines =
+    '<button class\n  =\n  "is&#45;focus">Across lines</button>'
+  const writtenWithAReferenceForALetter =
+    '<button class="is-&#102;ocus">Letter</button>'
+  const writtenAfterAnApostropheInAnUnquotedValue =
+    '<p title=it\'s class="is&#45;focus"><button>Inner</button></p>'
   const holdingNoCopy =
     '<button class="btn" title="Fish &amp; chips">Not held on</button><p>is not the focus</p>'
 
@@ -496,6 +502,15 @@ test('the scan of held-on focus copies names a button, a link, a field and a lab
   const foundWithAReferenceUnquoted = focusableHeldCopies(
     writtenWithAReferenceUnquoted,
     'd.html',
+  )
+  const foundAcrossLines = focusableHeldCopies(writtenAcrossLines, 'f.html')
+  const foundWithAReferenceForALetter = focusableHeldCopies(
+    writtenWithAReferenceForALetter,
+    'g.html',
+  )
+  const foundAfterAnApostrophe = focusableHeldCopies(
+    writtenAfterAnApostropheInAnUnquotedValue,
+    'h.html',
   )
   const foundInAFragmentWithNoCopy = focusableHeldCopies(
     holdingNoCopy,
@@ -519,6 +534,15 @@ test('the scan of held-on focus copies names a button, a link, a field and a lab
   ])
   expect(foundWithAReferenceUnquoted).toEqual([
     'd.html: <button class="is-focus"> holds <button>',
+  ])
+  expect(foundAcrossLines).toEqual([
+    'f.html: <button class="is-focus"> holds <button>',
+  ])
+  expect(foundWithAReferenceForALetter).toEqual([
+    'g.html: <button class="is-focus"> holds <button>',
+  ])
+  expect(foundAfterAnApostrophe).toEqual([
+    'h.html: <p class="is-focus"> holds <button>',
   ])
   expect(foundInAFragmentWithNoCopy).toEqual([])
 })

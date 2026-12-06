@@ -19,17 +19,140 @@ import type { FileShare, RuleFindings, RuleName } from './code-rules.ts'
  * here and not by a project that passes unseen.
  */
 
-/** The worker that scans the project's files, started when the first test asks it for a rule. */
-let worker: Worker | undefined
-
-/** How many requests the tests have posted to the worker: the number of the last one. */
-let requestsMade = 0
-
 /** What the worker answers: the request's number, and the rule's findings or the text of what stopped the scan. */
 type Answer = ({ id: number } & RuleFindings) | { id: number; error: string }
 
+/** A request that waits for its answer: the worker it was posted to, and the way to settle the test's promise. */
+interface Waiting {
+  readonly thread: Worker
+  readonly resolve: (findings: RuleFindings) => void
+  readonly reject: (cause: Error) => void
+}
+
+/** What the tests ask of a worker thread that scans: one rule on the project's files, or on a share of them. */
+interface RuleClient {
+  /**
+   * Asks the worker for one rule's findings on the project's files, or on one share of them.
+   *
+   * @param rule - The rule's name.
+   * @param share - The share of the files to read; every file unless given.
+   * @returns What the rule read and found.
+   * @throws When the scan stopped in the worker, with the text of its error; when the worker failed or exited, with the
+   *   cause, at once.
+   */
+  readonly scan: (rule: RuleName, share?: FileShare) => Promise<RuleFindings>
+  /**
+   * Ends the worker, if one is running.
+   *
+   * @returns Nothing once the worker has ended.
+   */
+  readonly stop: () => Promise<void>
+}
+
+/**
+ * Makes the client of a worker thread that scans the project's files: it starts the worker when the first request comes,
+ * numbers each request so that the answer to one that timed out is never taken for the answer to the next, and, when the
+ * worker fails or exits (a throw as it starts, a crash), rejects every request that waits for it at once with the cause
+ * and starts a worker anew for the next request. A client that kept the dead worker would let each test wait out its
+ * 5 s and say only "Test timed out".
+ *
+ * @param startWorker - Starts a worker thread; called again for the request that follows a worker that is gone.
+ * @returns The client.
+ *
+ * @example
+ * ```ts
+ * const client = createRuleClient(() => new Worker(new URL('./code-rules-worker.ts', import.meta.url)))
+ * await client.scan('branches', { index: 0, of: 3 }) // => { filesRead: 660, findings: [] }
+ * ```
+ */
+function createRuleClient(startWorker: () => Worker): RuleClient {
+  let thread: Worker | undefined
+  let requestsMade = 0
+  const waiting = new Map<number, Waiting>()
+  /**
+   * Fails every request that waits for a worker that is gone.
+   *
+   * @param lost - The worker that failed or exited.
+   * @param cause - Why it is gone.
+   */
+  const lose = (lost: Worker, cause: Error): void => {
+    // The next request starts a worker anew
+    if (thread === lost) {
+      thread = undefined
+    }
+    // Each request posted to this worker fails with the cause; a request posted to a newer worker keeps waiting
+    for (const [id, request] of waiting) {
+      // A request that waits for another worker is not this one's
+      if (request.thread === lost) {
+        waiting.delete(id)
+        request.reject(cause)
+      }
+    }
+  }
+  /**
+   * Starts a worker and listens to it.
+   *
+   * @returns The worker.
+   */
+  const start = (): Worker => {
+    const started = startWorker()
+    started.on('message', (answer: Answer) => {
+      const request = waiting.get(answer.id)
+      // An answer to a request that nobody waits for (one that timed out) is let pass
+      if (request === undefined) {
+        return
+      }
+      waiting.delete(answer.id)
+      // A scan that stopped says why
+      if ('error' in answer) {
+        request.reject(new Error(answer.error))
+        return
+      }
+      request.resolve({
+        filesRead: answer.filesRead,
+        findings: answer.findings,
+      })
+    })
+    started.on('error', (error) => {
+      lose(started, error)
+    })
+    started.on('exit', (code) => {
+      lose(
+        started,
+        new Error(
+          `The code rules worker exited with code ${code} before it answered`,
+        ),
+      )
+    })
+    return started
+  }
+  return {
+    scan: async (rule, share) => {
+      thread ??= start()
+      const target = thread
+      requestsMade += 1
+      const id = requestsMade
+      return new Promise<RuleFindings>((resolve, reject) => {
+        waiting.set(id, { thread: target, resolve, reject })
+        target.postMessage({ id, rule, share })
+      })
+    },
+    stop: async (): Promise<void> => {
+      await thread?.terminate()
+    },
+  }
+}
+
+/** The worker that scans the project's files, started when the first test asks it for a rule. */
+const projectScanner = createRuleClient(
+  () =>
+    new Worker(new URL('./code-rules-worker.ts', import.meta.url), {
+      execArgv: [],
+    }),
+)
+
 afterAll(async () => {
-  await worker?.terminate()
+  await projectScanner.stop()
 })
 
 /**
@@ -49,36 +172,7 @@ async function scanProject(
   rule: RuleName,
   share?: FileShare,
 ): Promise<RuleFindings> {
-  worker ??= new Worker(new URL('./code-rules-worker.ts', import.meta.url), {
-    execArgv: [],
-  })
-  const thread = worker
-  requestsMade += 1
-  const id = requestsMade
-  return new Promise((resolve, reject) => {
-    // The worker numbers each answer as the request, so that an answer to an earlier request is let pass
-    function answered(answer: Answer): void {
-      // An answer to another request (one that timed out) is not this test's
-      if (answer.id !== id) {
-        return
-      }
-      thread.off('message', answered)
-      thread.off('error', failed)
-      // A scan that stopped says why
-      if ('error' in answer) {
-        reject(new Error(answer.error))
-        return
-      }
-      resolve({ filesRead: answer.filesRead, findings: answer.findings })
-    }
-    function failed(error: Error): void {
-      thread.off('message', answered)
-      reject(error)
-    }
-    thread.on('message', answered)
-    thread.once('error', failed)
-    thread.postMessage({ id, rule, share })
-  })
+  return projectScanner.scan(rule, share)
 }
 
 /**
@@ -176,6 +270,70 @@ test('each .astro component of the project opens with a docstring that has an @e
   expect(findings).toEqual([])
 })
 
+test('a worker that throws as it starts fails each request at once with the cause, and a worker is started anew for the request after', async () => {
+  // Arrange
+  let workersStarted = 0
+  const client = createRuleClient(() => {
+    workersStarted += 1
+    return new Worker("throw new Error('the worker cannot start')", {
+      eval: true,
+      execArgv: [],
+    })
+  })
+
+  // Act
+  const first = client.scan('docstrings')
+  await expect(first).rejects.toThrow('the worker cannot start')
+  const second = client.scan('branches')
+  await expect(second).rejects.toThrow('the worker cannot start')
+
+  // Assert
+  // The second request did not wait on the dead worker: a worker was started for it
+  expect(workersStarted).toBe(2)
+})
+
+test('a worker that exits before it answers fails the waiting request at once with its exit code', async () => {
+  // Arrange
+  const client = createRuleClient(
+    () => new Worker('process.exit(3)', { eval: true, execArgv: [] }),
+  )
+
+  // Act
+  const request = client.scan('test-rules')
+
+  // Assert
+  await expect(request).rejects.toThrow(
+    'The code rules worker exited with code 3 before it answered',
+  )
+})
+
+test('a worker that answers with the text of a stopped scan fails that request alone, and the worker stays', async () => {
+  // Arrange
+  let workersStarted = 0
+  const client = createRuleClient(() => {
+    workersStarted += 1
+    return new Worker(
+      [
+        "const { parentPort } = require('node:worker_threads')",
+        'parentPort.on("message", ({ id, rule }) => {',
+        '  parentPort.postMessage(rule === "branches" ? { id, error: "the scan stopped" } : { id, filesRead: 7, findings: [] })',
+        '})',
+      ].join('\n'),
+      { eval: true, execArgv: [] },
+    )
+  })
+
+  // Act
+  const stopped = client.scan('branches')
+  await expect(stopped).rejects.toThrow('the scan stopped')
+  const answered = await client.scan('docstrings')
+  await client.stop()
+
+  // Assert
+  expect(answered).toEqual({ filesRead: 7, findings: [] })
+  expect(workersStarted).toBe(1)
+})
+
 /**
  * Scans a few files written for a test with one rule.
  *
@@ -254,6 +412,30 @@ test('the docstring rule names an exported function, class and constant with no 
     'lib/incomplete.ts:2 addOne: no @returns',
     'lib/incomplete.ts:2 addOne: no @example',
     'lib/incomplete.ts:13 fail: no @throws',
+  ])
+})
+
+test('the docstring rule reads an export spelt the way a reader would not think of first: glued to the statement before it, as the default, async, or only declared, and in a file of components', () => {
+  // Arrange
+  const texts = {
+    'lib/glued.ts': 'const a = 1;export function glued() {}\n',
+    'lib/default.ts': 'export default function () {}\n',
+    'lib/async.ts': 'export async function later() {}\n',
+    'lib/declared.ts': 'export declare function declared(): void\n',
+    'lib/Component.tsx': 'export const Component = () => <p>Hi</p>\n',
+  }
+
+  // Act
+  const { filesRead, findings } = scanFiles('docstrings', texts)
+
+  // Assert
+  expect(filesRead).toBe(5)
+  expect(findings).toEqual([
+    'lib/glued.ts:1 glued: no docstring',
+    'lib/default.ts:1 default: no docstring',
+    'lib/async.ts:1 later: no docstring',
+    'lib/declared.ts:1 declared: no docstring',
+    'lib/Component.tsx:1 Component: no docstring',
   ])
 })
 
@@ -346,6 +528,33 @@ test('the comment rule names an if, a for, a while, a do and a switch with no co
     'lib/uncommented.ts:4 while (values.length > 5) { values.pop() }',
     'lib/uncommented.ts:5 do { values.pop() } while (values.length > 9)',
     'lib/uncommented.ts:6 switch (values.length) { default: return 0 }',
+  ])
+})
+
+test('the comment rule reads a branch spelt the way a reader would not think of first: with no space, after a string and a semicolon, inside an else, as a for await, and as a do with no braces', () => {
+  // Arrange
+  const texts = {
+    'lib/glued.ts':
+      "export function f(x: number): void {\n  'a';if(x){return}else{if(x){return}}\n}\n",
+    'lib/for-await.ts':
+      'export async function f(y: AsyncIterable<number>): Promise<void> {\n  for await(const v of y){void v}\n}\n',
+    'lib/do.ts':
+      'export function f(x: number): void {\n  do x--;while(x>0)\n}\n',
+    'lib/switch.ts':
+      'export function f(x: number): void {\n  switch(x){case 1:break}\n}\n',
+  }
+
+  // Act
+  const { filesRead, findings } = scanFiles('branches', texts)
+
+  // Assert
+  expect(filesRead).toBe(4)
+  expect(findings).toEqual([
+    'lib/glued.ts:2 if(x){return}else{if(x){return}}',
+    'lib/glued.ts:2 if(x){return}',
+    'lib/for-await.ts:2 for await(const v of y){void v}',
+    'lib/do.ts:2 do x--;while(x>0)',
+    'lib/switch.ts:2 switch(x){case 1:break}',
   ])
 })
 

@@ -246,8 +246,9 @@ no-preference`.
   `SpecimenDocument.astro`, `specimen-pages.ts`). `registry-module.ts` and `specimen-styles.ts` are a zone of their own,
   which `blume.config.ts` reads too. Nothing imports a React specimen but the generated module, so `.fallowrc.json`
   names each `.tsx` specimen in `dynamicallyLoaded`. A file of `specimens/` re-exports nothing.
-- `specimens/specimen-styles.ts` lists what Tailwind must not read for classes (the tests, the scripts, the test files
-  and the documents at the root: `ROOT_DOCUMENTS`) and gives Blume's two generated style sheets an `@source not` for each.
+- `specimens/specimen-styles.ts` lists what Tailwind must not read for classes (the tests, the scripts, the test files,
+  the documents at the root: `ROOT_DOCUMENTS`, and the two modules of the code rules, `code-rules.ts` and
+  `code-rules-worker.ts`) and gives Blume's two generated style sheets an `@source not` for each.
   A new document at the root goes in `ROOT_DOCUMENTS`. Every specimen is part of every build, so no specimen is left out.
 - `fonts/albert-sans/`: the site's own build of the four faces of Albert Sans that `blume.config.ts` serves, with
   `OFL.txt` (the licence a copy keeps). Albert Sans has no `tnum` feature, so a `1` was half as wide as a `0` in a

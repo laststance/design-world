@@ -76,11 +76,13 @@ test('a command stopped by a content problem ends with status 1 and writes the p
   )
 
   // Act
-  // Every command loads the configuration first; `validate` starts the least of Blume after that, where `check` starts
-  // Astro's language server (0.4 s more)
+  // `sync` loads the configuration through `prepareProject`, as `check`, `build` and `dev` do, where `validate` reports
+  // through a catch of its own: this is the path of the build and of the dev server. It starts less of Blume than `check`,
+  // which starts Astro's language server first (0.3 s of 1.0 s with no cache of compiled files, as a runner has), and
+  // the three print the same message byte for byte
   const run = spawnSync(
     process.execPath,
-    [join(projectRoot, 'node_modules/blume/bin/blume.mjs'), 'validate'],
+    [join(projectRoot, 'node_modules/blume/bin/blume.mjs'), 'sync'],
     {
       cwd: fixture,
       encoding: 'utf8',

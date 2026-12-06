@@ -4,6 +4,9 @@ import { dirname, join } from 'node:path/posix'
 import { Window } from 'happy-dom'
 import { expect, test } from 'vitest'
 
+import { VARIANT } from '../lib/schemas.ts'
+import type { VariantData } from '../lib/schemas.ts'
+
 /**
  * The first day of the variants whose specimens this test reads. A still is recorded on one machine and compared on
  * another (`DESIGN.md`, "Specimens"), and the causes below are the ones that a specimen's own text shows: each made a
@@ -63,11 +66,13 @@ const LIFTED_SIZE_CLASS =
 
 /**
  * The words that a fragment of markup with a font family holds: `font`, then `family`, with nothing but characters that
- * are no letters (a hyphen, an escape) or a named character reference between them (`font&#45;family` in a style
- * attribute is read as `font-family`). A fragment whose text holds none declares no family, so the parser does not read
- * it: under coverage the parser took the larger part of the first test of the file, which was 1.9 s in CI.
+ * are no letters (a hyphen, an escape) or a named character reference between them, or a numeric character reference
+ * (`&#`) anywhere. The parser reads a `style` attribute with its references decoded, so `font&#x2d;family` and
+ * `f&#111;nt-family` are `font-family` there, and a reference can spell any letter of the word. A fragment whose text
+ * holds none declares no family, so the parser does not read it: under coverage the parser took the larger part of the
+ * first test of the file, which was 1.9 s in CI.
  */
-const FONT_FAMILY_WORDS = /font(?:[^a-z]|&[a-z]+;)*family/iu
+const FONT_FAMILY_WORDS = /font(?:[^a-z]|&[a-z]+;)*family|&#/iu
 
 /** A `font-family` declaration in a style sheet or in a class written as `[font-family:…]`. */
 const FONT_FAMILY_DECLARATION = /font-family:\s*([^;}\]\n]+)/giu
@@ -431,56 +436,25 @@ function distinctFilesOf(
   return [...files].map(([path, text]) => ({ path, text }))
 }
 
-/** The two keys of a variant's file that this test reads: the file it runs and the day it was added. */
-interface VariantKeys {
-  readonly specimen: string
-  readonly added: string | undefined
-}
-
-/** The keys of every variant file, read once for the tests of the file. */
-let variantsOnDisk: VariantKeys[] | undefined
+/** The variants of the catalog as their files write them, read and checked once for the tests of the file. */
+let variantsOnDisk: VariantData[] | undefined
 
 /**
- * Reads the two keys of a variant's file that the tests need. The whole file is the catalog's to check
- * (`lib/schemas.ts`, `content.test.ts`): parsing every one of the 1,000 files with its schema here cost about a third of
- * the test, under coverage.
+ * Reads every variant file of the project and checks it with its schema, once: a variant file that is wrong in any
+ * key fails here, as it did before the files were read once for all tests.
  *
- * @param path - The file's path under `variants/`.
- * @returns The specimen the variant runs and the day it was added, if its file says one.
- * @throws When the file names no specimen.
+ * @returns Each variant, as the schema reads it.
+ * @throws When a variant file does not fit the schema.
  */
-function variantKeysOf(path: string): VariantKeys {
-  const data: unknown = JSON.parse(readFileSync(join('variants', path), 'utf8'))
-  // A variant that names no specimen is a fault of the file, which the catalog names with its code
-  if (
-    typeof data !== 'object' ||
-    data === null ||
-    !('specimen' in data) ||
-    typeof data.specimen !== 'string'
-  ) {
-    throw new Error(`variants/${path} names no specimen`)
-  }
-  return {
-    specimen: data.specimen,
-    added:
-      'added' in data && typeof data.added === 'string'
-        ? data.added
-        : undefined,
-  }
-}
-
-/**
- * Reads every variant file of the project, once.
- *
- * @returns Each variant's specimen and day.
- */
-function variantsRead(): VariantKeys[] {
+function variantsRead(): VariantData[] {
   variantsOnDisk ??= readdirSync('variants', {
     recursive: true,
     encoding: 'utf8',
   })
     .filter((path) => path.endsWith('.json'))
-    .map(variantKeysOf)
+    .map((path) =>
+      VARIANT.parse(JSON.parse(readFileSync(join('variants', path), 'utf8'))),
+    )
   return variantsOnDisk
 }
 
@@ -761,6 +735,14 @@ test('finds a declaration that starts with the machine monospace face in a style
     '<p>Write <code>font-family: ui-monospace, monospace</code>.</p>'
   const writtenWithAReference =
     '<p style="font&#45;family: Menlo, monospace">Hi</p>'
+  const writtenWithAHexadecimalReference =
+    '<p style="font&#x2d;family: Menlo, monospace">Hi</p>'
+  const writtenWithAReferenceForALetter =
+    '<p style="f&#111;nt-family: Menlo, monospace">Hi</p>'
+  const writtenWithAnUpperCaseReference =
+    '<p STYLE="FONT&#X2D;FAMILY: Menlo, monospace">Hi</p>'
+  const writtenWithAReferenceAndNoSemicolon =
+    '<p style="font&#45family: Menlo, monospace">Hi</p>'
   const writesNoFamily = '<p style="color: red">Menlo, monospace</p>'
 
   // Act
@@ -774,6 +756,22 @@ test('finds a declaration that starts with the machine monospace face in a style
     sans: machineMonospaceIn('x.html', sans),
     quoted: machineMonospaceIn('x.html', quoted),
     writtenWithAReference: machineMonospaceIn('x.html', writtenWithAReference),
+    writtenWithAHexadecimalReference: machineMonospaceIn(
+      'x.html',
+      writtenWithAHexadecimalReference,
+    ),
+    writtenWithAReferenceForALetter: machineMonospaceIn(
+      'x.html',
+      writtenWithAReferenceForALetter,
+    ),
+    writtenWithAnUpperCaseReference: machineMonospaceIn(
+      'x.html',
+      writtenWithAnUpperCaseReference,
+    ),
+    writtenWithAReferenceAndNoSemicolon: machineMonospaceIn(
+      'x.html',
+      writtenWithAReferenceAndNoSemicolon,
+    ),
     writesNoFamily: machineMonospaceIn('x.html', writesNoFamily),
   }
 
@@ -788,6 +786,12 @@ test('finds a declaration that starts with the machine monospace face in a style
     sans: [],
     quoted: [],
     writtenWithAReference: ['a machine monospace face first: Menlo'],
+    writtenWithAHexadecimalReference: ['a machine monospace face first: Menlo'],
+    writtenWithAReferenceForALetter: ['a machine monospace face first: Menlo'],
+    writtenWithAnUpperCaseReference: ['a machine monospace face first: Menlo'],
+    writtenWithAReferenceAndNoSemicolon: [
+      'a machine monospace face first: Menlo',
+    ],
     writesNoFamily: [],
   })
 })

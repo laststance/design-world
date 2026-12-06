@@ -394,6 +394,48 @@ test('a test that starts Chromium by name passes when @chromium is in its title,
   expect(found).toEqual([])
 })
 
+test('finds a launch spelt the way a reader would not think of first: an escape in the name of the type or of the method, the call across lines, an optional chain, and a persistent context of WebKit', () => {
+  // Arrange
+  const escapedType = "test('a tap works', async () => chrom\\u0069um.launch())"
+  const escapedMethod =
+    "test('a tap works', async () => chromium.l\\u0061unch())"
+  const escapedPersistentMethod =
+    "test('a tap works', async () => webkit.launchPersistent\\u0043ontext(folder))"
+  const acrossLines = [
+    "test('a tap works', async () => {",
+    '  await chromium',
+    '    .launch()',
+    '})',
+  ].join('\n')
+  const optionalChain = "test('a tap works', async () => chromium?.launch())"
+  const persistentWebkit =
+    "test('a tap works', async () => playwright.webkit.launchPersistentContext(folder))"
+
+  // Act
+  const found = [
+    escapedType,
+    escapedMethod,
+    escapedPersistentMethod,
+    acrossLines,
+    optionalChain,
+    persistentWebkit,
+  ].map((text) => untaggedLaunchesIn('wrong.spec.ts', text))
+
+  // Assert
+  expect(found).toEqual([
+    ["wrong.spec.ts:1 'a tap works' starts chromium without @chromium"],
+    ["wrong.spec.ts:1 'a tap works' starts chromium without @chromium"],
+    [
+      "wrong.spec.ts:1 'a tap works' starts webkit and no tag keeps a test to its project: start the project's own browser with playwright[browserName]",
+    ],
+    ["wrong.spec.ts:1 'a tap works' starts chromium without @chromium"],
+    ["wrong.spec.ts:1 'a tap works' starts chromium without @chromium"],
+    [
+      "wrong.spec.ts:1 'a tap works' starts webkit and no tag keeps a test to its project: start the project's own browser with playwright[browserName]",
+    ],
+  ])
+})
+
 test('a spec that names no browser type, or writes no launching method, is not parsed, and one that writes both, even through an escape, is, so the scan never misses a launch and its cost follows the specs that can matter', () => {
   // Arrange
   const namesNone = "test('a click works', async ({ page }) => page.goto('/'))"

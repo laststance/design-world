@@ -335,3 +335,56 @@ test('the scan reads a file that writes aria-pressed, and leaves out one that do
   expect(areRead).toEqual([true, true, false])
   expect(problems).toEqual([])
 })
+
+test('the scan names a toggle spelt in a way a reader would not think of first: a label that a template chooses, a spread and comments among the attributes, a tag over many lines, a state that a hook hands over, aria-pressed written with a string, and words that a negation chooses', () => {
+  // Arrange
+  const sources = {
+    templateLabel:
+      '<button aria-pressed={on} aria-label={on ? `Mute ${name}` : "Unmute"} />',
+    spreadAndComments: [
+      '<Toggle',
+      '  {...rest}',
+      '  /* the state */',
+      '  aria-pressed={on}',
+      '  // the name',
+      '  aria-label={on ? "Mute" : "Unmute"}',
+      '/>',
+    ].join('\n'),
+    manyLines: [
+      '<button',
+      '  type="button"',
+      '  aria-pressed={',
+      '    isOn',
+      '  }',
+      '>',
+      '  {isOn',
+      '    ? "Sound on"',
+      '    : "Sound off"}',
+      '</button>',
+    ].join('\n'),
+    stateFromAHook:
+      '<button aria-pressed={sound.isOn}>{sound.isOn ? "Sound on" : "Sound off"}</button>',
+    stringValue:
+      '<button aria-pressed="true" aria-label={on ? "Mute" : "Unmute"} />',
+    wordsThatANegationChooses:
+      '<button aria-pressed={on}>{!on ? "Sound off" : null}</button>',
+  }
+
+  // Act
+  const found = Object.fromEntries(
+    Object.entries(sources).map(([name, source]) => [
+      name,
+      togglesWithChangingNames('x.tsx', source),
+    ]),
+  )
+
+  // Assert
+  expect(found).toEqual({
+    templateLabel: ['x.tsx:1 a label that a condition chooses'],
+    spreadAndComments: ['x.tsx:1 a label that a condition chooses'],
+    manyLines: ['x.tsx:1 words that a condition chooses'],
+    stateFromAHook: ['x.tsx:1 words that a condition chooses'],
+    stringValue: [],
+    wordsThatANegationChooses: ['x.tsx:1 words that a condition chooses'],
+  })
+})
