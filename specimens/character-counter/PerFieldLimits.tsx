@@ -162,7 +162,6 @@ export default function PerFieldLimits(): ReactElement {
         </section>
         <StateKeyList
           intro={LIMITS_STATES_INTRO}
-          layout="samples-above"
           states={LIMIT_STATES}
         />
       </div>

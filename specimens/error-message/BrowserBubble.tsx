@@ -170,7 +170,6 @@ export default function BrowserBubble(): ReactElement {
         </form>
         <StateKeyList
           intro={BUBBLE_STATES_INTRO}
-          layout="samples-above"
           states={BUBBLE_STATES}
         />
       </div>

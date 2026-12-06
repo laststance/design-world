@@ -151,7 +151,6 @@ export default function PasswordRules(): ReactElement {
         </form>
         <StateKeyList
           intro={STATES_INTRO}
-          layout="samples-above"
           states={NAMED_STATES}
         />
       </div>

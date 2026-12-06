@@ -163,7 +163,6 @@ export const SaveKey = memo(function SaveKey(): ReactElement {
   return (
     <StateKeyList
       intro="Every look of the bar, held still and named. Change the name above to raise the live bar, then press Reset or Save."
-      layout="stacked"
       states={NAMED_STATES}
     />
   )

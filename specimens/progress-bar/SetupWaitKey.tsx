@@ -109,7 +109,6 @@ export function SetupWaitKey(): ReactElement {
   return (
     <StateKeyList
       intro="Every look of the wait above, held still and named."
-      layout="stacked"
       states={NAMED_STATES}
     />
   )

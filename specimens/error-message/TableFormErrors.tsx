@@ -122,7 +122,6 @@ export default function TableFormErrors(): ReactElement {
         </form>
         <StateKeyList
           intro={TABLE_STATES_INTRO}
-          layout="samples-above"
           states={TABLE_STATES}
         />
       </div>
