@@ -609,7 +609,7 @@
   .pd-button.is-press {
     filter: brightness(0.82);
   }
-  /* The double ring: black against the control, then white. Safari drops :focus-visible from a radio after an arrow key, so a choice that is checked and holds the focus keeps its ring by :focus */
+  /* The double ring: black against the control, then white. some engines drop :focus-visible from a radio after an arrow key, so a choice that is checked and holds the focus keeps its ring by :focus */
   .pd-input:focus-visible,
   .pd-input.is-focus,
   .pd-choice:has(:focus-visible),
