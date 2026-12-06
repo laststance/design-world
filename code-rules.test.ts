@@ -3,7 +3,7 @@ import { Worker } from 'node:worker_threads'
 import { afterAll, expect, test } from 'vitest'
 
 import { createProjectScanner } from './code-rules.ts'
-import type { RuleFindings, RuleName } from './code-rules.ts'
+import type { FileShare, RuleFindings, RuleName } from './code-rules.ts'
 
 /**
  * The owner's code rules, applied to every file the project has. The rules are in `code-rules.ts`, and the scan of the
@@ -27,18 +27,22 @@ afterAll(async () => {
 })
 
 /**
- * Asks the worker thread for one rule's findings on the project's files.
+ * Asks the worker thread for one rule's findings on the project's files, or on one share of them.
  *
  * @param rule - The rule's name.
+ * @param share - The share of the files to read; every file unless given.
  * @returns What the rule read and found.
  * @throws When the scan stopped in the worker, with the text of its error.
  *
  * @example
  * ```ts
- * await scanProject('branches') // => { filesRead: 1950, findings: [] }
+ * await scanProject('branches', { index: 0, of: 3 }) // => { filesRead: 660, findings: [] }
  * ```
  */
-async function scanProject(rule: RuleName): Promise<RuleFindings> {
+async function scanProject(
+  rule: RuleName,
+  share?: FileShare,
+): Promise<RuleFindings> {
   worker ??= new Worker(new URL('./code-rules-worker.ts', import.meta.url), {
     execArgv: [],
   })
@@ -60,22 +64,46 @@ async function scanProject(rule: RuleName): Promise<RuleFindings> {
     }
     thread.once('message', answered)
     thread.once('error', failed)
-    thread.postMessage(rule)
+    thread.postMessage({ rule, share })
   })
 }
 
-test('each exported function, class and constant of the project has a docstring, and each function has its @param, @returns, @throws and @example', async () => {
+/**
+ * How many shares the rules that read most of the files are asked for: each share is a test of its own, so that no test
+ * carries the whole scan. A scan that grows with the project asks for more shares, never for a longer limit.
+ */
+const SHARES = 3
+
+test('the scan finds the source files, the tests and the components of the project, and reads each file once for the rules after it', async () => {
   // Arrange
-  const rule = 'docstrings'
+  const rule = 'project-files'
 
   // Act
-  const { filesRead, findings } = await scanProject(rule)
+  const { filesRead } = await scanProject(rule)
 
   // Assert
-  // A scan that read no file with an export would pass on nothing
-  expect(filesRead).toBeGreaterThan(100)
-  expect(findings).toEqual([])
+  // A scan that found no file would pass on nothing
+  expect(filesRead).toBeGreaterThan(1000)
 })
+
+// Each share of the files is a test of its own
+for (let index = 0; index < SHARES; index++) {
+  test(`each exported function, class and constant of the project has a docstring, and each function has its @param, @returns, @throws and @example (share ${index + 1} of ${SHARES})`, async () => {
+    // Arrange
+    const rule = 'docstrings'
+
+    // Act
+    const { filesRead, findings } = await scanProject(rule, {
+      index,
+      of: SHARES,
+    })
+
+    // Assert
+    // A scan that read no file with an export would pass on nothing
+    expect(filesRead).toBeGreaterThan(100)
+    expect(findings).toEqual([])
+  })
+}
 
 test('no docstring of the project names one of its symbols in backticks where {@link} is the rule', async () => {
   // Arrange
@@ -90,18 +118,24 @@ test('no docstring of the project names one of its symbols in backticks where {@
   expect(findings).toEqual([])
 })
 
-test('each if, loop and switch of the project has a comment before it', async () => {
-  // Arrange
-  const rule = 'branches'
+// Each share of the files is a test of its own
+for (let index = 0; index < SHARES; index++) {
+  test(`each if, loop and switch of the project has a comment before it (share ${index + 1} of ${SHARES})`, async () => {
+    // Arrange
+    const rule = 'branches'
 
-  // Act
-  const { filesRead, findings } = await scanProject(rule)
+    // Act
+    const { filesRead, findings } = await scanProject(rule, {
+      index,
+      of: SHARES,
+    })
 
-  // Assert
-  // A scan that read no file with a branch would pass on nothing
-  expect(filesRead).toBeGreaterThan(100)
-  expect(findings).toEqual([])
-})
+    // Assert
+    // A scan that read no file with a branch would pass on nothing
+    expect(filesRead).toBeGreaterThan(100)
+    expect(findings).toEqual([])
+  })
+}
 
 test('no test of the project calls it, skips or focuses a test, lacks its Arrange, Act and Assert comments, opens its title with what the code returns, or takes the expected value of an assertion from another file of the project', async () => {
   // Arrange

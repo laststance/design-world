@@ -4,9 +4,6 @@ import { dirname, join } from 'node:path/posix'
 import { Window } from 'happy-dom'
 import { expect, test } from 'vitest'
 
-import { VARIANT } from '../lib/schemas.ts'
-import type { VariantData } from '../lib/schemas.ts'
-
 /**
  * The first day of the variants whose specimens this test reads. A still is recorded on one machine and compared on
  * another (`DESIGN.md`, "Specimens"), and the causes below are the ones that a specimen's own text shows: each made a
@@ -63,6 +60,14 @@ const QUOTED_TEXT = /["'`]([^"'`\n]*)["'`]/gu
 /** A Tailwind class that sets a text size where Geist Mono's descent rounds down (14px and 15px), with any variant before it. */
 const LIFTED_SIZE_CLASS =
   /^(?:[\w-]+:)*text-(?:sm|\[(?:14px|15px|0\.875rem|0\.9375rem)\])$/u
+
+/**
+ * The words that a fragment of markup with a font family holds: `font`, then `family`, with nothing but characters that
+ * are no letters (a hyphen, an escape) or a named character reference between them (`font&#45;family` in a style
+ * attribute is read as `font-family`). A fragment whose text holds none declares no family, so the parser does not read
+ * it: under coverage the parser took the larger part of the first test of the file, which was 1.9 s in CI.
+ */
+const FONT_FAMILY_WORDS = /font(?:[^a-z]|&[a-z]+;)*family/iu
 
 /** A `font-family` declaration in a style sheet or in a class written as `[font-family:…]`. */
 const FONT_FAMILY_DECLARATION = /font-family:\s*([^;}\]\n]+)/giu
@@ -264,6 +269,10 @@ function cssOfMarkup(markup: string): string {
  * ```
  */
 function machineMonospaceIn(fileName: string, text: string): string[] {
+  // A fragment of markup that writes no font family declares none
+  if (fileName.endsWith('.html') && !FONT_FAMILY_WORDS.test(text)) {
+    return []
+  }
   const css = fileName.endsWith('.html') ? cssOfMarkup(text) : text
   return firstFamiliesIn(css)
     .filter((first) => MACHINE_MONOSPACE.test(first))
@@ -422,23 +431,56 @@ function distinctFilesOf(
   return [...files].map(([path, text]) => ({ path, text }))
 }
 
-/** The variants of the catalog as their files write them, read and checked once for the tests of the file. */
-let variantsOnDisk: VariantData[] | undefined
+/** The two keys of a variant's file that this test reads: the file it runs and the day it was added. */
+interface VariantKeys {
+  readonly specimen: string
+  readonly added: string | undefined
+}
+
+/** The keys of every variant file, read once for the tests of the file. */
+let variantsOnDisk: VariantKeys[] | undefined
+
+/**
+ * Reads the two keys of a variant's file that the tests need. The whole file is the catalog's to check
+ * (`lib/schemas.ts`, `content.test.ts`): parsing every one of the 1,000 files with its schema here cost about a third of
+ * the test, under coverage.
+ *
+ * @param path - The file's path under `variants/`.
+ * @returns The specimen the variant runs and the day it was added, if its file says one.
+ * @throws When the file names no specimen.
+ */
+function variantKeysOf(path: string): VariantKeys {
+  const data: unknown = JSON.parse(readFileSync(join('variants', path), 'utf8'))
+  // A variant that names no specimen is a fault of the file, which the catalog names with its code
+  if (
+    typeof data !== 'object' ||
+    data === null ||
+    !('specimen' in data) ||
+    typeof data.specimen !== 'string'
+  ) {
+    throw new Error(`variants/${path} names no specimen`)
+  }
+  return {
+    specimen: data.specimen,
+    added:
+      'added' in data && typeof data.added === 'string'
+        ? data.added
+        : undefined,
+  }
+}
 
 /**
  * Reads every variant file of the project, once.
  *
- * @returns Each variant, as the schema reads it.
+ * @returns Each variant's specimen and day.
  */
-function variantsRead(): VariantData[] {
+function variantsRead(): VariantKeys[] {
   variantsOnDisk ??= readdirSync('variants', {
     recursive: true,
     encoding: 'utf8',
   })
     .filter((path) => path.endsWith('.json'))
-    .map((path) =>
-      VARIANT.parse(JSON.parse(readFileSync(join('variants', path), 'utf8'))),
-    )
+    .map(variantKeysOf)
   return variantsOnDisk
 }
 
@@ -717,6 +759,9 @@ test('finds a declaration that starts with the machine monospace face in a style
   const sans = '<style>.a { font-family: system-ui, sans-serif; }</style>'
   const quoted =
     '<p>Write <code>font-family: ui-monospace, monospace</code>.</p>'
+  const writtenWithAReference =
+    '<p style="font&#45;family: Menlo, monospace">Hi</p>'
+  const writesNoFamily = '<p style="color: red">Menlo, monospace</p>'
 
   // Act
   const found = {
@@ -728,6 +773,8 @@ test('finds a declaration that starts with the machine monospace face in a style
     served: machineMonospaceIn('x.html', served),
     sans: machineMonospaceIn('x.html', sans),
     quoted: machineMonospaceIn('x.html', quoted),
+    writtenWithAReference: machineMonospaceIn('x.html', writtenWithAReference),
+    writesNoFamily: machineMonospaceIn('x.html', writesNoFamily),
   }
 
   // Assert
@@ -740,5 +787,7 @@ test('finds a declaration that starts with the machine monospace face in a style
     served: [],
     sans: [],
     quoted: [],
+    writtenWithAReference: ['a machine monospace face first: Menlo'],
+    writesNoFamily: [],
   })
 })

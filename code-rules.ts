@@ -19,6 +19,7 @@ import { mayHold } from './text-words.ts'
 
 /** The rules the scan applies, each reported on its own so that a failure names the rule. */
 export const RULE_NAMES = [
+  'project-files',
   'docstrings',
   'backticked-symbols',
   'branches',
@@ -28,6 +29,18 @@ export const RULE_NAMES = [
 
 /** The name of one rule of the scan. */
 export type RuleName = (typeof RULE_NAMES)[number]
+
+/**
+ * One share of the files a rule reads: the files whose place in the list, counted from 0, leaves the share's index when
+ * divided by the number of shares. A rule that reads thousands of files is asked for each share in a test of its own,
+ * so that no test carries the whole scan, and a slower scan asks for more shares, never for a longer limit.
+ */
+export interface FileShare {
+  /** Which share this is, from 0 up to `of - 1`. */
+  readonly index: number
+  /** How many shares the files are dealt out into. */
+  readonly of: number
+}
 
 /** What one rule found in the project. */
 export interface RuleFindings {
@@ -50,6 +63,9 @@ interface Docstring {
   readonly tags: ReadonlySet<string>
   readonly parameterNames: ReadonlySet<string>
 }
+
+/** The share that holds every file: the one a rule that is asked for no share reads. */
+const ALL_FILES: FileShare = { index: 0, of: 1 }
 
 /** The calls on `test`, `it` and `describe` that skip, focus or postpone a test, which no test may use. */
 const CALLS_THAT_SKIP = ['skip', 'only', 'todo', 'fixme']
@@ -647,18 +663,18 @@ function opensWithDocstring(text: string): boolean {
  *
  * @param files - The files to scan, as paths from the project's root; every file git tracks or would take unless given.
  * @param readText - Gives a file's text; the file on disk unless given.
- * @returns A function that applies one rule to the files.
+ * @returns A function that applies one rule to the files, or to one share of them ({@link FileShare}).
  *
  * @example
  * ```ts
  * const scan = createProjectScanner()
- * scan('branches') // => { filesRead: 1950, findings: [] }
+ * scan('branches', { index: 0, of: 3 }) // => { filesRead: 660, findings: [] }
  * ```
  */
 export function createProjectScanner(
   files: readonly string[] = projectFiles(),
   readText: (file: string) => string = (file) => readFileSync(file, 'utf8'),
-): (rule: RuleName) => RuleFindings {
+): (rule: RuleName, share?: FileShare) => RuleFindings {
   const sourceFiles = files.filter((file) => SOURCE_FILE.test(file))
   const testFiles = sourceFiles.filter((file) => TEST_FILE.test(file))
   const astroFiles = files.filter((file) => file.endsWith('.astro'))
@@ -722,11 +738,28 @@ export function createProjectScanner(
         ...astroFiles.map((file) => basename(file, '.astro')),
       ].filter((name) => !NAMES_ASTRO_ASKS_OF_A_ROUTE.includes(name)),
     )
-  return (rule) => {
+  /**
+   * Keeps the files of one share, dealt out one by one.
+   *
+   * @param candidates - The files to choose from.
+   * @param share - The share to keep.
+   * @returns The files whose place in the list falls to the share.
+   */
+  const inShare = (candidates: readonly string[], share: FileShare): string[] =>
+    candidates.filter((_file, at) => at % share.of === share.index)
+  return (rule, share = ALL_FILES) => {
     // Each rule reads the files its words select, and reports how many it read
     switch (rule) {
+      case 'project-files': {
+        // Reads every file once, so that the rules after it find the texts read
+        const read = [...sourceFiles, ...astroFiles]
+        return {
+          filesRead: read.filter((file) => textOf(file) !== '').length,
+          findings: [],
+        }
+      }
       case 'docstrings': {
-        const read = filesThatMayHold(sourceFiles, EXPORT_WORDS)
+        const read = filesThatMayHold(inShare(sourceFiles, share), EXPORT_WORDS)
         return {
           filesRead: read.length,
           findings: read.flatMap((file) => docstringGapsIn(treeOf(file))),
@@ -743,7 +776,7 @@ export function createProjectScanner(
         }
       }
       case 'branches': {
-        const read = filesThatMayHold(sourceFiles, BRANCH_WORDS)
+        const read = filesThatMayHold(inShare(sourceFiles, share), BRANCH_WORDS)
         return {
           filesRead: read.length,
           findings: read.flatMap((file) => uncommentedBranchesIn(treeOf(file))),
