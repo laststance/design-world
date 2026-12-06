@@ -2572,6 +2572,8 @@ antialiased`, `-moz-osx-font-smoothing: grayscale`), breaks a heading in balance
   jumps, Enter chooses, the right arrow opens a submenu, Escape closes it and the focus goes back to the row. An unavailable
   entry stays in the list with its reason on a line of its own. Test: `tests/site/context-menu.spec.ts` (every way to open it, the
   walk, the focus back, the checked entry, and a tap on a phone) and `specimens/context-menu/ContextMenuStates.test.tsx`.
+  The menus arrive shut, so the sweeps of every page never open them: the same spec opens each menu as a phone and holds
+  every entry to the 44px of a finger.
 - **A chart's value is read by a finger as well as by a pointer** (the visual scan of production, finding
   `v1-scan-S03-1`). The five points of the line chart showed their value on `:hover` and on `:focus-visible`, and a tap sets
   neither (and a button in some engines takes no focus at all from a tap), so a phone could focus a point and never read its

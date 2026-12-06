@@ -1,59 +1,75 @@
 - main:
-  - heading "3 items" [level=2]
-  - paragraph: Three top-level places. The current one has a filled pill, a bold label and aria-current.
-  - navigation "Main, 3 items":
+  - heading "Bottom navigation bar" [level=1]
+  - paragraph: "A row of three to five top-level places at the bottom of a phone screen, in reach of the thumb. Press an item in any bar: the current mark moves with it."
+  - region "Try it":
+    - region "3 items":
+      - heading "3 items" [level=2]
+      - paragraph: Three top-level places. The current one has a filled pill, a bold label and aria-current.
+      - navigation "Main, 3 items":
+        - list:
+          - listitem:
+            - link "Home":
+              - /url: "#"
+          - listitem:
+            - link "Tasks":
+              - /url: "#"
+          - listitem:
+            - link "Files":
+              - /url: "#"
+    - region "5 items":
+      - heading "5 items" [level=2]
+      - paragraph: Five is the most that fits. Labels stay visible under each icon.
+      - navigation "Main, 5 items":
+        - list:
+          - listitem:
+            - link "Home":
+              - /url: "#"
+          - listitem:
+            - link "Tasks":
+              - /url: "#"
+          - listitem:
+            - link "Files":
+              - /url: "#"
+          - listitem:
+            - link "Team":
+              - /url: "#"
+          - listitem:
+            - link "More":
+              - /url: "#"
+    - region "Badge":
+      - heading "Badge" [level=2]
+      - paragraph: A count shows new work. A dot shows something new with no count. Both carry hidden words for a screen reader.
+      - navigation "Main, with badges":
+        - list:
+          - listitem:
+            - link "Home":
+              - /url: "#"
+          - listitem:
+            - link "3 new Tasks":
+              - /url: "#"
+          - listitem:
+            - link "New Files":
+              - /url: "#"
+    - status: "Last press: Nothing pressed yet."
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of an item, held still and named. Use the bars above to see each one as it happens.
     - list:
       - listitem:
-        - link "Home":
-          - /url: "#sp-top"
+        - heading "Rest" [level=3]
+        - paragraph: "An icon with its label under it and no fill behind the icon: a place that is not the current one."
       - listitem:
-        - link "Tasks":
-          - /url: "#sp-top"
+        - heading "Hover" [level=3]
+        - paragraph: "The pointer is over the item: a faint pill appears behind the icon and the label brightens. A touch screen has no hover."
       - listitem:
-        - link "Files":
-          - /url: "#sp-top"
-  - heading "5 items" [level=2]
-  - paragraph: Five is the most that fits. Labels stay visible under each icon.
-  - navigation "Main, 5 items":
-    - list:
+        - heading "Keyboard focus" [level=3]
+        - paragraph: "Tab onto the item: a blue outline is drawn inside the whole item. Enter chooses it."
       - listitem:
-        - link "Home":
-          - /url: "#sp-top"
+        - heading "Press" [level=3]
+        - paragraph: "A mouse button or a finger is down on the item: the item is a shade darker until it is let go."
       - listitem:
-        - link "Tasks":
-          - /url: "#sp-top"
+        - heading "Current" [level=3]
+        - paragraph: A solid pill behind the icon and a bold label, so that the current place is marked by more than colour. It says aria-current="page".
       - listitem:
-        - link "Files":
-          - /url: "#sp-top"
-      - listitem:
-        - link "Team":
-          - /url: "#sp-top"
-      - listitem:
-        - link "More":
-          - /url: "#sp-top"
-  - heading "Badge" [level=2]
-  - paragraph: A count shows new work. A dot shows something new with no count. Both carry hidden words for a screen reader.
-  - navigation "Main, with badges":
-    - list:
-      - listitem:
-        - link "Home":
-          - /url: "#sp-top"
-      - listitem:
-        - link "3 new Tasks":
-          - /url: "#sp-top"
-      - listitem:
-        - link "New Files":
-          - /url: "#sp-top"
-  - heading "Hover and focus" [level=2]
-  - paragraph: Every item answers the real pointer and Tab. Files holds hover on, Tasks holds focus on.
-  - navigation "Main, hover and focus held on":
-    - list:
-      - listitem:
-        - link "Home":
-          - /url: "#sp-top"
-      - listitem:
-        - link "Tasks":
-          - /url: "#sp-top"
-      - listitem:
-        - link "Files":
-          - /url: "#sp-top"
+        - heading "Badges" [level=3]
+        - paragraph: A small number on the icon says how much is new, and a dot says that something is new with no count. Their hidden words are "3 new" and "New".
