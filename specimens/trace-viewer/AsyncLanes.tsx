@@ -8,6 +8,8 @@ import type { KeyboardEvent, ReactElement } from 'react'
 import { AppScreen } from '../shared/AppScreen.tsx'
 
 import {
+  CHAIN_CLIP_CLASS,
+  CHAIN_FOLD_CLASS,
   CHAIN_ROW_CLASS,
   CHAINS_PANE_CLASS,
   CHEVRON_CLOSED_CLASS,
@@ -48,6 +50,7 @@ import {
   LANES,
   moveSelection,
   ROW_COUNT,
+  ROW_HEIGHT_PX,
   SPANS,
   statusLine,
   traceReducer,
@@ -201,30 +204,42 @@ export default function AsyncLanes(): ReactElement {
                       />
                       {chain.label} ({chain.spanIds.length})
                     </Button>
-                    {isOpen ? (
-                      <ul id={`chain-${chain.id}`}>
-                        {chain.spanIds.map((spanId) => {
-                          const span = findSpan(spanId)
-                          // A chain names only spans that exist
-                          if (span === undefined) {
-                            return null
-                          }
-                          return (
-                            <li key={span.id}>
-                              <Button
-                                aria-pressed={state.selectedId === span.id}
-                                className={SPAN_ROW_CLASS}
-                                onClick={() => {
-                                  dispatch({ type: 'select', id: span.id })
-                                }}
-                              >
-                                {span.fn} · app.js:{span.line}
-                              </Button>
-                            </li>
-                          )
-                        })}
-                      </ul>
-                    ) : null}
+                    {/* The rows stay in the page and fold by height; a closed chain's rows are out of the tree and the Tab order */}
+                    <div
+                      className={CHAIN_FOLD_CLASS}
+                      data-layout-motion="grid-template-rows"
+                      data-open={isOpen}
+                    >
+                      <div className={CHAIN_CLIP_CLASS}>
+                        <ul
+                          aria-hidden={isOpen ? undefined : true}
+                          className="py-0.5 pr-1"
+                          id={`chain-${chain.id}`}
+                          inert={!isOpen}
+                        >
+                          {chain.spanIds.map((spanId) => {
+                            const span = findSpan(spanId)
+                            // A chain names only spans that exist
+                            if (span === undefined) {
+                              return null
+                            }
+                            return (
+                              <li key={span.id}>
+                                <Button
+                                  aria-pressed={state.selectedId === span.id}
+                                  className={SPAN_ROW_CLASS}
+                                  onClick={() => {
+                                    dispatch({ type: 'select', id: span.id })
+                                  }}
+                                >
+                                  {span.fn} · app.js:{span.line}
+                                </Button>
+                              </li>
+                            )
+                          })}
+                        </ul>
+                      </div>
+                    </div>
                   </li>
                 )
               })}
@@ -294,8 +309,12 @@ export default function AsyncLanes(): ReactElement {
             <div
               aria-label="Boxes by lane and step. The arrow keys, Home and End move between them."
               className={LANES_GRID_CLASS}
+              data-layout-motion="grid-template-rows"
               data-zoom={state.zoom}
               role="group"
+              style={{
+                gridTemplateRows: `repeat(${String(ROW_COUNT)}, ${String(ROW_HEIGHT_PX[state.zoom])}px)`,
+              }}
             >
               {LANES.map((lane) => (
                 <span

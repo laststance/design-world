@@ -862,7 +862,16 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
 - **A disclosure shows whether it is open or closed by a drawn marker** (an inline SVG or a CSS-drawn chevron, never a
   character) that differs between the two and turns only under `no-preference`; its whole name stays a 44px target.
 - **A box inside a rounded box takes the outer radius minus the distance between their edges** (padding plus border),
-  never under 2px.
+  never under 2px. Read the other way for a key's sample: the box that holds a control or a tile has the held thing's
+  corners plus its padding (a sample of 16px padding that holds a tile of 10px corners has 26px corners, and its card,
+  9px of padding and border further out, 35px; the pill of 999px is its own shape). Held for the confirmation pages'
+  keys, the saved ways to pay of the express checkout, the counts of the trace viewer, the swatch and the samples of
+  the inspector and the launcher's page by `tests/site/found-review-fc.spec.ts`.
+- **A target of a specimen is 40px each way with a mouse and 44px with a finger.** A row that holds the target is as high
+  as the target: a neighbour's target lies over the one beside it and takes its part away, so a log's line number, a
+  diff's plus button and a half hour of a week grid make their rows 40px (44px under a finger) and do not overlap.
+  Measured where a press lands (`tests/site/hit-area.ts`): `tests/site/found-review-fc.spec.ts` holds the diff viewer, the
+  job log and the week grid; the other specimens' mouse targets are not swept yet.
 - **In a picture of a state, the part that marks the state stands at 3:1 or more against what it stands on** (it never
   rests on colour alone), and the picture says its state in a word.
 - **One name per window width across specimens:** `responsive-layout` takes the names of `breakpoints` (phone, tablet,
@@ -920,7 +929,11 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   lies over what is under it (a menu over a document). A press that starts a run puts what the run brings under the
   control, never above it, so that the button just pressed is still in its window. Measured as the top of what lies
   below, before and after the press, at 342, 390, 768 and 1280px: `tests/site/access-key.spec.ts`,
-  `tests/site/activity-feed.spec.ts` and `tests/site/aesthetic-usability.spec.ts`.
+  `tests/site/activity-feed.spec.ts`, `tests/site/aesthetic-usability.spec.ts` and `tests/site/found-review-fc.spec.ts`.
+  A sentence that a press only shows ("In a real page the file starts downloading here") has its room from the first
+  frame and comes by `opacity` and `visibility` (a hidden one is out of the page's tree); it never goes from
+  `display: none` to `block`, which pushed the text below it 26 to 91px down on four confirmation pages, and, on a card
+  that the window centres, moved the pressed pill itself.
 - **A menu that a press or a gesture opens starts closed over a page of other controls.** A variant whose menu would lie
   open on arrival over the controls it acts on starts closed (`stillState: "closed"`): the first screen is the page, and
   the menu is one gesture away and a named state of the key (`app-shortcut--home-screen`, whose menu covered four icon
@@ -1022,6 +1035,17 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
     `›`, `✓`): the machine draws it in its own face, at its own width. Draw it as an icon
     (`specimens/shared/popup-icons.tsx`). A weight the page does not serve (Geist Mono has 400 and 500) is made by the
     machine as well, at its own width: a box that holds such words has a width of its own.
+  - **Code is set in Geist Mono by every way a specimen can ask for monospace.** `SpecimenDocument.astro` sets three
+    names on the body, because the theme sets its own on `:root`: `--font-mono` (what `var(--font-mono)` reads),
+    `--default-mono-font-family` (what the reset's `code`, `kbd`, `samp` and `pre` read) and `--blume-font-mono` (what
+    Tailwind's `font-mono` reads: Blume's theme is `@theme inline`, so the utility skips `--font-mono` and took Blume's
+    machine stack, `ui-monospace, "SF Mono", "Cascadia Code", Menlo, ...`; 50 of 588 variant pages drew text in it, and
+    the dated test below read none of them). `--blume-font-body` does the same for `font-sans`. A `font-family` that a
+    specimen's own style sheet, style attribute or style object writes never starts with `ui-monospace`, `monospace`,
+    `SF Mono`, `Menlo`, `Consolas` or the like. Tests: `specimens/machine-measures.test.ts` reads the declarations of
+    every specimen of the catalog, whatever day it was added (its other causes are read from 7 December on), and keeps
+    the document's variables; `tests/site/specimen-faces.spec.ts` reads the computed first family of every text of every
+    specimen page, in a browser, and fails on a machine's monospace face from a class or a declaration alike.
   - Geist Mono is set at 12px, 13px or 16px, where the runner's rounding of the face's descent (0.295 em) agrees with the
     Mac's. At 14px (4.13px of descent) and 15px (4.43px) the descent rounds down, and Blink on Linux then borrows a pixel
     from the ascent: every line of that size stands a pixel higher than in the still, 6% of the pixels of a page of
@@ -1286,8 +1310,16 @@ inert. The four faces the site serves are Fontsource's own with ten tabular digi
 the widest digit's width) and a `tnum` feature added, by `fonts/albert-sans/make-tabular-figures.py`; nothing else in
 them changes. The OFL allows a modified version (no Reserved Font Name is declared) and `fonts/albert-sans/OFL.txt` goes
 with the files. `lib/tabular-figures.test.ts` reads each served face's features and widths and fails when one loses
-`tnum`; `tests/site/numerals.spec.ts` measures the digits in a browser. A specimen's document keeps Fontsource's
-unmodified faces: a thing shown there carries its own rule.
+`tnum`; `tests/site/numerals.spec.ts` measures the digits in a browser.
+
+**A specimen's document serves the same four faces.** `SpecimenDocument.astro` declares the four files of
+`fonts/albert-sans/` (400, 400 italic, 500, 600) once each, as the site's pages do, and imports no Albert Sans of
+Fontsource's: with its build `font-variant-numeric: tabular-nums` did nothing in a specimen (in a specimen document ten
+1s were 61.2px and ten 0s 125.8px at 20px), and 38 of 588 variant pages ask for it on Albert Sans text with a digit. The
+italic face stands there too, so that an italic is the face's own and not a slant the browser makes (15 variant pages
+set Albert Sans in italic). Tests: `lib/tabular-figures.test.ts` (the document names the four files and no face of
+Fontsource's) and `tests/site/specimen-faces.spec.ts` (ten 1s and ten 0s are one width in every look of Albert Sans that
+asks for `tabular-nums`, on every specimen page, in the three engines).
 
 Licences, read from the installed packages on 2026-11-30 (the `license` field of each `package.json`, `pnpm view`,
 the package's `LICENSE` file and its `metadata.json`):

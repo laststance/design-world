@@ -76,11 +76,22 @@ export const LANE_HEADING_CLASS =
   'truncate text-center text-xs font-semibold text-neutral-200'
 
 /**
- * The grid of boxes: a column for each lane and a row for each step. A row is 72px high, or 48px zoomed out, so that a
- * box keeps 44px of height with its 2px margins.
+ * The grid of boxes: a column for each lane and a row for each step. The row height is set from the zoom (inline, 72px or
+ * 48px, so that a box keeps 44px of height with its 2px margins) and moves between the two over 200ms: zooming is the
+ * subject of the tool, and the rows follow it instead of jumping.
  */
 export const LANES_GRID_CLASS =
-  'group relative grid grid-cols-3 gap-x-2 data-[zoom=in]:auto-rows-[72px] data-[zoom=out]:auto-rows-[48px]'
+  'group relative grid grid-cols-3 gap-x-2 motion-safe:transition-[grid-template-rows] motion-safe:duration-200 motion-safe:ease-out'
+
+/**
+ * The fold of a chain's rows: a grid whose one row opens from 0 to its content's height, so that the rows of the chain
+ * come and go over 200ms and the rows under them follow. Its subject is the height the chain opens by.
+ */
+export const CHAIN_FOLD_CLASS =
+  'grid grid-rows-[0fr] data-[open=true]:grid-rows-[1fr] motion-safe:transition-[grid-template-rows] motion-safe:duration-200 motion-safe:ease-out'
+
+/** The clip of a fold: it holds the rows to the height the fold gives, and has no room of its own when the chain is closed. */
+export const CHAIN_CLIP_CLASS = 'min-h-0 overflow-hidden'
 
 /** The dashed line a lane's boxes hang from. */
 export const LANE_RAIL_CLASS =
@@ -101,9 +112,9 @@ export const SPAN_BOX_CLASS =
 export const SPAN_NAME_ROW_CLASS =
   'flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 motion-safe:transition-transform group-active/span:scale-[0.96]'
 
-/** The count of runs in front of a box's name. */
+/** The count of runs in front of a box's name: 2px corners inside the box's 6px, 9px in from its edge (a box inside a rounded box takes the outer radius minus the distance, never under 2px). */
 export const SPAN_COUNT_CLASS =
-  'rounded-sm bg-black/50 px-1 text-xs font-semibold tabular-nums'
+  'rounded-xs bg-black/50 px-1 text-xs font-semibold tabular-nums'
 
 /** The name of a box's function. */
 export const SPAN_FN_CLASS = 'font-semibold'
@@ -117,15 +128,15 @@ export const SAMPLE_CLASS =
 
 /** A sample box, pinned as the choice. */
 export const SAMPLE_CHOSEN_BOX_CLASS =
-  'flex items-center gap-1.5 rounded-sm border border-emerald-300/70 bg-emerald-800 px-2 py-1.5 font-mono text-xs text-white ring-4 ring-yellow-300'
+  'flex items-center gap-1.5 rounded-xs border border-emerald-300/70 bg-emerald-800 px-2 py-1.5 font-mono text-xs text-white ring-4 ring-yellow-300'
 
 /** A sample box that is not the choice. */
 export const SAMPLE_BOX_CLASS =
-  'flex items-center gap-1.5 rounded-sm border border-indigo-300/70 bg-indigo-800 px-2 py-1.5 font-mono text-xs text-white'
+  'flex items-center gap-1.5 rounded-xs border border-indigo-300/70 bg-indigo-800 px-2 py-1.5 font-mono text-xs text-white'
 
-/** The count in a sample box. */
+/** The count in a sample box: 2px corners inside the box's 4px, 9px in from its edge. */
 export const SAMPLE_COUNT_CLASS =
-  'rounded-sm bg-black/50 px-1 text-xs font-semibold tabular-nums'
+  'rounded-xs bg-black/50 px-1 text-xs font-semibold tabular-nums'
 
 /** A pinned source line with its box drawn round the name. */
 export const SAMPLE_BOXED_NAME_CLASS =

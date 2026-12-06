@@ -17,6 +17,15 @@ const CHECKED_FROM = '2026-12-07'
 /** The faces the specimen document serves, which a family list may start with. */
 const SERVED_FACE = /^(?:Albert Sans|Geist Mono)$/u
 
+/**
+ * A family that stands for the machine's own monospace face, whatever the machine calls it: the generic `monospace`
+ * and `ui-monospace`, and the names that the platforms' stacks start with (macOS, Windows, Linux, Android). Its letters
+ * are as wide as the machine makes them, so a still of it differs from one machine to the next; the page serves Geist
+ * Mono for code (`SpecimenDocument.astro`).
+ */
+const MACHINE_MONOSPACE =
+  /^(?:ui-monospace|monospace|sf ?mono(?:-regular)?|menlo|monaco|consolas|cascadia (?:code|mono)|source code pro|liberation mono|dejavu sans mono|courier(?: new)?)$/iu
+
 /** What a family list may start with besides a served face: a value that is taken from the page. */
 const INHERITED_FAMILY = /^(?:inherit|initial|unset|var\(.*)$/u
 
@@ -49,6 +58,9 @@ const FONT_SIZE_DECLARATION = /font-size:\s*(\d*\.?\d+)(px|rem)/iu
 
 /** A `font-family` declaration in a style sheet or in a class written as `[font-family:…]`. */
 const FONT_FAMILY_DECLARATION = /font-family:\s*([^;}\]\n]+)/giu
+
+/** A `fontFamily` of a style object (`style={{ fontFamily: 'ui-monospace, monospace' }}`) in a script specimen. */
+const FONT_FAMILY_PROPERTY = /fontFamily:\s*(["'`])([^"'`]+)\1/gu
 
 /** The kinds of `<input>` that have no width of their own to set: a box or a button is drawn at its own size. */
 const SIZED_BY_THE_BROWSER = new Set([
@@ -164,6 +176,31 @@ const CAUSES_OF_THE_TEXT: readonly {
 ]
 
 /**
+ * Reads the first family of each font family a file's text declares: in a style sheet, in a class written as
+ * `[font-family:…]` and in a style object (`fontFamily: '…'`).
+ *
+ * @param text - The file's text, or the CSS of a fragment of markup.
+ * @returns The first family of each declaration, without quotes and with a class's underscores read as spaces.
+ */
+function firstFamiliesIn(text: string): string[] {
+  const declared = [...text.matchAll(FONT_FAMILY_DECLARATION)].map(
+    (declaration) => declaration[1] ?? '',
+  )
+  const written = [...text.matchAll(FONT_FAMILY_PROPERTY)].map(
+    (property) => property[2] ?? '',
+  )
+  return [...declared, ...written].map(
+    (list) =>
+      // A class writes a space as an underscore (`[font-family:Geist_Mono,monospace]`), and a family may be quoted
+      list
+        .split(',')[0]
+        ?.replaceAll('_', ' ')
+        .replaceAll(/["'`]/gu, '')
+        .trim() ?? '',
+  )
+}
+
+/**
  * Lists the font families of a file's text that start with a face the page does not serve: it is drawn in the machine's
  * own face.
  *
@@ -171,20 +208,58 @@ const CAUSES_OF_THE_TEXT: readonly {
  * @returns One line for each declaration, none for a file whose families all start with a served face.
  */
 function unservedFamiliesIn(text: string): string[] {
-  return [...text.matchAll(FONT_FAMILY_DECLARATION)]
-    .map(
-      (declaration) =>
-        // A class writes a space as an underscore (`[font-family:Geist_Mono,monospace]`), and a family may be quoted
-        (declaration[1] ?? '')
-          .split(',')[0]
-          ?.replaceAll('_', ' ')
-          .replaceAll(/["'`]/gu, '')
-          .trim() ?? '',
-    )
+  return firstFamiliesIn(text)
     .filter(
       (first) => !SERVED_FACE.test(first) && !INHERITED_FAMILY.test(first),
     )
     .map((first) => `a font family that starts with ${first}`)
+}
+
+/**
+ * Reads the CSS a fragment of markup carries: its `<style>` elements and its `style` attributes. A sentence that quotes
+ * a declaration (`<code>font-family: ui-monospace, monospace</code>`, which a typeface specimen shows as text) is no
+ * declaration and is left out.
+ *
+ * @param markup - The text of a static specimen (`.html`).
+ * @returns The CSS, one rule or declaration list to a line.
+ */
+function cssOfMarkup(markup: string): string {
+  const document = new PARSING_WINDOW.DOMParser().parseFromString(
+    markup,
+    'text/html',
+  )
+  return [
+    ...[...document.querySelectorAll('style')].map(
+      (style) => style.textContent,
+    ),
+    ...[...document.querySelectorAll('[style]')].map(
+      (element) => `{${element.getAttribute('style') ?? ''}}`,
+    ),
+  ].join('\n')
+}
+
+/**
+ * Lists the declarations of a specimen's file that set the machine's own monospace face first: `ui-monospace`,
+ * `monospace`, `SF Mono`, `Menlo`, `Consolas` and the like. The check holds every specimen, whatever day it was added:
+ * the pictures of one that stands in a machine face differ from one machine to the next, and the page serves Geist Mono.
+ *
+ * What a class sets is no declaration of the file: Tailwind's `font-mono` takes the face from `--blume-font-mono`,
+ * which the document sets to Geist Mono (the last test of this file holds that).
+ *
+ * @param fileName - The file's name, whose ending says whether it is markup (`.html`) or code.
+ * @param text - The file's text.
+ * @returns One line for each declaration, none for a file that sets no machine monospace face first.
+ *
+ * @example
+ * ```ts
+ * machineMonospaceIn('x.html', '<style>.a { font-family: ui-monospace, monospace; }</style>') // => ['a machine monospace face first: ui-monospace']
+ * ```
+ */
+function machineMonospaceIn(fileName: string, text: string): string[] {
+  const css = fileName.endsWith('.html') ? cssOfMarkup(text) : text
+  return firstFamiliesIn(css)
+    .filter((first) => MACHINE_MONOSPACE.test(first))
+    .map((first) => `a machine monospace face first: ${first}`)
 }
 
 /**
@@ -273,7 +348,22 @@ function filesOfSpecimen(
 }
 
 /**
- * Lists the specimen of every variant that this test reads: the variants added on or after {@link CHECKED_FROM}.
+ * Lists the specimen of every variant of the catalog, whatever day it was added.
+ *
+ * @returns The `specimen` key of each, such as `drawer/Push.tsx`, sorted.
+ */
+function allSpecimens(): string[] {
+  return readdirSync('variants', { recursive: true, encoding: 'utf8' })
+    .filter((path) => path.endsWith('.json'))
+    .map((path) =>
+      VARIANT.parse(JSON.parse(readFileSync(join('variants', path), 'utf8'))),
+    )
+    .map((variant) => variant.specimen)
+    .toSorted()
+}
+
+/**
+ * Lists the specimen of every variant that the dated test reads: the variants added on or after {@link CHECKED_FROM}.
  *
  * @returns The `specimen` key of each, such as `drawer/Push.tsx`.
  */
@@ -287,6 +377,23 @@ function specimensToCheck(): string[] {
     .map((variant) => variant.specimen)
     .toSorted()
 }
+
+test('has no specimen of any date that declares the machine monospace face first (ui-monospace, monospace, SF Mono, Menlo, Consolas): its text would be drawn at a width that differs from one machine to the next', () => {
+  // Arrange
+  const specimens = allSpecimens()
+
+  // Act
+  const causes = [...new Set(specimens)].flatMap((specimen) =>
+    filesOfSpecimen(specimen).flatMap((file) =>
+      machineMonospaceIn(file.path, file.text).map(
+        (cause) => `${file.path}: ${cause}`,
+      ),
+    ),
+  )
+
+  // Assert
+  expect(causes).toEqual([])
+})
 
 test('has no specimen added from 7 December on that shows a cause of a box that differs between machines: a field with no width, a ch length, a machine face, a character the faces lack, a text-rendering of its own, a mono size that the runner lifts', () => {
   // Arrange
@@ -436,7 +543,7 @@ test('finds Geist Mono set at a size where the runner lifts its lines a pixel (1
   })
 })
 
-test('keeps the rules of the specimen document that give every control the page text-rendering and every specimen the served mono face', () => {
+test('keeps the rules of the specimen document that give every control the page text-rendering and every specimen the served mono and sans faces, for what a variable, a reset and a Tailwind utility read', () => {
   // Arrange
   const document = readFileSync('specimens/SpecimenDocument.astro', 'utf8')
 
@@ -451,6 +558,16 @@ test('keeps the rules of the specimen document that give every control the page 
       /body\.specimen-body\s*\{[^}]*--font-mono:\s*'Geist Mono'[^}]*--default-mono-font-family:\s*var\(--font-mono\);/u.test(
         document,
       ),
+    // Tailwind's `font-mono` reads `--blume-font-mono`, which Blume gives the machine's stack on `:root`
+    monoForTheUtility:
+      /body\.specimen-body\s*\{[^}]*--blume-font-mono:\s*var\(--font-mono\);/u.test(
+        document,
+      ),
+    // And `font-sans` reads `--blume-font-body`
+    sansForTheUtility:
+      /body\.specimen-body\s*\{[^}]*--blume-font-body:\s*'Albert Sans'/u.test(
+        document,
+      ),
   }
 
   // Assert
@@ -458,5 +575,48 @@ test('keeps the rules of the specimen document that give every control the page 
     controlsTakeThePageRendering: true,
     pageRendering: true,
     monoOnTheBody: true,
+    monoForTheUtility: true,
+    sansForTheUtility: true,
+  })
+})
+
+test('finds a declaration that starts with the machine monospace face in a style sheet, a style attribute, a class and a style object, and none that starts with Geist Mono, names a sans face or only quotes the declaration in a sentence', () => {
+  // Arrange
+  const sheet =
+    '<style>.a { font-family: ui-monospace, "SF Mono", monospace; }</style>'
+  const attribute = '<p style="font-family: Menlo, monospace">Hi</p>'
+  const generic =
+    '<style>.a { font: 13px/1.5 monospace; font-family: monospace; }</style>'
+  const aClass = '<p class="[font-family:Consolas,monospace]">Hi</p>'
+  const styleObject =
+    '<p style={{ fontFamily: "Courier New, monospace" }}>Hi</p>'
+  const served =
+    "<style>.a { font-family: 'Geist Mono', ui-monospace, monospace; }</style>"
+  const sans = '<style>.a { font-family: system-ui, sans-serif; }</style>'
+  const quoted =
+    '<p>Write <code>font-family: ui-monospace, monospace</code>.</p>'
+
+  // Act
+  const found = {
+    sheet: machineMonospaceIn('x.html', sheet),
+    attribute: machineMonospaceIn('x.html', attribute),
+    generic: machineMonospaceIn('x.html', generic),
+    aClass: machineMonospaceIn('x.tsx', aClass),
+    styleObject: machineMonospaceIn('x.tsx', styleObject),
+    served: machineMonospaceIn('x.html', served),
+    sans: machineMonospaceIn('x.html', sans),
+    quoted: machineMonospaceIn('x.html', quoted),
+  }
+
+  // Assert
+  expect(found).toEqual({
+    sheet: ['a machine monospace face first: ui-monospace'],
+    attribute: ['a machine monospace face first: Menlo'],
+    generic: ['a machine monospace face first: monospace'],
+    aClass: ['a machine monospace face first: Consolas'],
+    styleObject: ['a machine monospace face first: Courier New'],
+    served: [],
+    sans: [],
+    quoted: [],
   })
 })

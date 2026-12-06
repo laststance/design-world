@@ -139,3 +139,20 @@ test('keeps the SIL Open Font License and the copyright notice of Albert Sans be
   )
   expect(licence).not.toContain('with Reserved Font Name')
 })
+
+test('has the specimen document serve the same four files of Albert Sans that the site serves, each declared once, and no Albert Sans of Fontsource, so that tabular-nums draws digits of one width in a specimen', () => {
+  // Arrange
+  const document = readFileSync('specimens/SpecimenDocument.astro', 'utf8')
+
+  // Act
+  const declaredFiles = [
+    ...document.matchAll(/url\('\.\.\/(fonts\/albert-sans\/[^']+\.woff2)'\)/gu),
+  ].map((match) => match[1])
+  const importsFontsourceAlbertSans = /@fontsource\/albert-sans/u.test(
+    document.slice(0, document.indexOf('---', 3)),
+  )
+
+  // Assert
+  expect(declaredFiles.toSorted()).toEqual(SERVED_FACES.toSorted())
+  expect(importsFontsourceAlbertSans).toBe(false)
+})

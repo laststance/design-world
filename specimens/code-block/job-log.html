@@ -423,25 +423,23 @@
     font-size: 0.8125rem;
     line-height: 1.6;
   }
+  /* A line wraps at the log's edge, whatever the window: a path that runs past it would be cut through a letter, and the
+     digest's failures are the lines a reader came to read. The number stays at the first line of what it numbers. */
   .sp .lines {
-    min-width: max-content;
     padding: 4px 0;
   }
   .sp .lines li {
     display: grid;
-    grid-template-columns: 4.25rem auto;
-    align-items: center;
+    grid-template-columns: 4.25rem minmax(0, 1fr);
+    align-items: start;
     border-left: 3px solid transparent;
     scroll-margin: 40px;
   }
   .sp .ln {
-    position: sticky;
-    left: 0;
-    z-index: 1;
     display: flex;
     align-items: center;
     justify-content: flex-end;
-    min-height: 26px;
+    min-height: 40px;
     padding: 0 12px 0 8px;
     background: #0b0f14;
     color: #8b95a3;
@@ -449,8 +447,11 @@
     font-variant-numeric: tabular-nums;
   }
   .sp .tx {
-    padding: 0 16px 0 8px;
-    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 8px 16px 8px 8px;
+    overflow-wrap: anywhere;
   }
   .sp .dim {
     color: #8b95a3;
@@ -517,8 +518,11 @@
       min-height: 44px;
       min-width: 44px;
     }
+    .sp .tx {
+      min-height: 44px;
+    }
     .sp .lines li {
-      grid-template-columns: 4.75rem auto;
+      grid-template-columns: 4.75rem minmax(0, 1fr);
     }
   }
   @media (prefers-reduced-motion: no-preference) {

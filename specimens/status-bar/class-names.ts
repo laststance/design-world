@@ -54,8 +54,8 @@ export const CELL_CLASS = 'px-2 py-1.5 text-left align-middle'
 /** A column that a phone leaves out. */
 export const WIDE_CELL_CLASS = 'max-sm:hidden'
 
-/** A figure of the table, with every digit one width. */
-export const FIGURE_CLASS = 'font-mono tabular-nums'
+/** A figure of the table, with every digit one width, and kept on one line: a reading never parts a figure from its unit ("40 / GB"). */
+export const FIGURE_CLASS = 'font-mono tabular-nums whitespace-nowrap'
 
 /** The row that says no service is running. */
 export const EMPTY_CLASS = 'px-2 py-4 text-sm text-neutral-300'

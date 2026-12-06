@@ -6,8 +6,11 @@
  * and Blume's own layouts leave it out for the same reason.
  *
  * It is the one place that brings in Blume's internal sheet for bare pages, `blume:examples-theme` (Tailwind's reset
- * and utilities, and Blume's tokens): if Blume renames that sheet, this file alone changes. It also serves Albert
- * Sans, so that a still taken on one machine and the specimen running on another set their text alike.
+ * and utilities, and Blume's tokens): if Blume renames that sheet, this file alone changes. It also serves the site's
+ * two faces, so that a still taken on one machine and the specimen running on another set their text alike: Geist Mono
+ * as Fontsource has it, and Albert Sans as the site serves it (the four faces of `fonts/albert-sans/`, which hold the
+ * `tnum` feature that Fontsource's lack, so that `tabular-nums` draws digits of one width in a specimen as it does on
+ * the site's own pages).
  *
  * Rendered by the specimen route (`pages/_specimens/[id].astro`) around the specimen host.
  *
@@ -18,9 +21,6 @@
  * </SpecimenDocument>
  * ```
  */
-import '@fontsource/albert-sans/latin-400.css'
-import '@fontsource/albert-sans/latin-500.css'
-import '@fontsource/albert-sans/latin-600.css'
 import '@fontsource/geist-mono/latin-400.css'
 import '@fontsource/geist-mono/latin-500.css'
 import 'blume:examples-theme'
@@ -47,6 +47,42 @@ const { title } = Astro.props
 </html>
 
 <style is:global>
+  /* The site's own Albert Sans: the files that `blume.config.ts` serves on every page, with `tnum` added. Fontsource's
+     build of the face has no tabular figures, so `font-variant-numeric: tabular-nums` did nothing in a specimen: a
+     "1" was half as wide as a "0". Each face is declared once, here, and the document loads no other Albert Sans. */
+  @font-face {
+    font-family: 'Albert Sans';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('../fonts/albert-sans/albert-sans-latin-400-normal.woff2')
+      format('woff2');
+  }
+  @font-face {
+    font-family: 'Albert Sans';
+    font-style: italic;
+    font-weight: 400;
+    font-display: swap;
+    src: url('../fonts/albert-sans/albert-sans-latin-400-italic.woff2')
+      format('woff2');
+  }
+  @font-face {
+    font-family: 'Albert Sans';
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url('../fonts/albert-sans/albert-sans-latin-500-normal.woff2')
+      format('woff2');
+  }
+  @font-face {
+    font-family: 'Albert Sans';
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url('../fonts/albert-sans/albert-sans-latin-600-normal.woff2')
+      format('woff2');
+  }
+
   /* Blume's sheet leaves a bare page's body transparent for its own preview frames; a specimen paints its own. */
   body.specimen-body {
     margin: 0;
@@ -56,13 +92,21 @@ const { title } = Astro.props
        length, a shrink-to-fit item, a line that wraps) came out a pixel apart: this gives every browser the font's own
        advances. */
     text-rendering: geometricPrecision;
-    /* The monospace face of every specimen is Geist Mono, which the page serves: Tailwind's `font-mono` is the machine's
-       own face (SF Mono, DejaVu Sans Mono), whose width and height differ from one machine to the next. The theme
-       declares `--font-mono` on `:root`, and a `:root` rule here lost to it (twelve specimens drew their code in the
-       machine's face); the reset's `code`, `kbd`, `samp` and `pre` read `--default-mono-font-family`, which the theme
-       worked out on `:root` from its own `--font-mono`. The body is below the root, so both are set here. */
+    /* The monospace face of every specimen is Geist Mono, which the page serves: the machine's own face (SF Mono,
+       DejaVu Sans Mono) differs in width and height from one machine to the next. Three names lead to a face, and each
+       is set here, on the body, because the theme declares its own on `:root` and a `:root` rule here lost to it
+       (twelve specimens drew their code in the machine's face, #218):
+       - `--font-mono` is what `var(--font-mono)` reads;
+       - `--default-mono-font-family` is what the reset's `code`, `kbd`, `samp` and `pre` read;
+       - `--blume-font-mono` is what Tailwind's `font-mono` utility reads (the utility takes its `font-family` from
+         `var(--blume-font-mono)`: Blume's theme is `@theme inline`, so the utility skips `--font-mono`), and Blume
+         gives it the machine's stack (`ui-monospace`, `SF Mono`, `Cascadia Code` and others). Forty-five specimens set
+         their code with the utility, and 50 variant pages drew it in the machine's face. */
     --font-mono: 'Geist Mono', ui-monospace, monospace;
     --default-mono-font-family: var(--font-mono);
+    --blume-font-mono: var(--font-mono);
+    /* The same for `font-sans`, which reads `--blume-font-body` (Blume gives it `ui-sans-serif, system-ui, ...`). */
+    --blume-font-body: 'Albert Sans', ui-sans-serif, system-ui, sans-serif;
   }
 
   /* A button, a field and the rest of the controls take `text-rendering: auto` from the browser's own sheet, not the

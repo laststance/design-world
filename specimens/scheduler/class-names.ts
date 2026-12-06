@@ -48,9 +48,13 @@ export const SCHEDULER_TOOLBAR_CLASS =
 /** A button of the toolbar: 44 px tall, with a ring for the keyboard and a darker shade while it is pressed. */
 export const SCHEDULER_BUTTON_CLASS = `inline-flex h-11 min-w-11 cursor-pointer items-center justify-center rounded-lg border border-white/30 bg-white/10 px-3 text-sm font-medium text-white hover:bg-white/20 active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-not-allowed disabled:border-dashed disabled:text-white/70 disabled:hover:bg-white/10 disabled:active:brightness-100 motion-safe:transition-[background-color,filter] motion-safe:duration-150 ${PRESS_GIVE_CLASS}`
 
-/** The grid: an hours column, then a column for each day shown. `--hour` is the height of an hour: 44 px, and 96 px where the pointer is a finger. */
+/**
+ * The grid: an hours column, then a column for each day shown. `--hour` is the height of an hour: 84 px, so that the block
+ * of a half hour (84 / 2 - 2 px of margin) is a 40 px target for a mouse, and 96 px where the pointer is a finger, whose
+ * half hour is 46 px (the finger asks for 44).
+ */
 export const SCHEDULER_GRID_CLASS =
-  'flex [--hour:44px] any-pointer-coarse:[--hour:96px]'
+  'flex [--hour:84px] any-pointer-coarse:[--hour:96px]'
 
 /** The hours column: labels at the top of each hour, drawn, and read by nobody. */
 export const SCHEDULER_HOURS_CLASS =
