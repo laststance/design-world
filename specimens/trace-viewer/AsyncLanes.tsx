@@ -30,6 +30,7 @@ import {
   PANE_PICKER_CLASS,
   PANE_TITLE_CLASS,
   PANES_CLASS,
+  ROWS_SUBJECT,
   SPAN_BOX_CLASS,
   SPAN_COUNT_CLASS,
   SPAN_FN_CLASS,
@@ -207,7 +208,7 @@ export default function AsyncLanes(): ReactElement {
                     {/* The rows stay in the page and fold by height; a closed chain's rows are out of the tree and the Tab order */}
                     <div
                       className={CHAIN_FOLD_CLASS}
-                      data-layout-motion="grid-template-rows"
+                      {...ROWS_SUBJECT}
                       data-open={isOpen}
                     >
                       <div className={CHAIN_CLIP_CLASS}>
@@ -309,7 +310,7 @@ export default function AsyncLanes(): ReactElement {
             <div
               aria-label="Boxes by lane and step. The arrow keys, Home and End move between them."
               className={LANES_GRID_CLASS}
-              data-layout-motion="grid-template-rows"
+              {...ROWS_SUBJECT}
               data-zoom={state.zoom}
               role="group"
               style={{

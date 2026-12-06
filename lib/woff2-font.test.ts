@@ -12,9 +12,14 @@ import {
   substitutionsOfFeature,
 } from './woff2-font.ts'
 
-/** Fontsource's Albert Sans 400: the unmodified face, which has neither a `tnum` feature nor a tabular digit. */
-const FONTSOURCE_ALBERT_SANS_400 =
-  'node_modules/@fontsource/albert-sans/files/albert-sans-latin-400-normal.woff2'
+/**
+ * Fontsource's Albert Sans 400: the unmodified face, which has neither a `tnum` feature nor a tabular digit. It is found
+ * through the package by name, as `blume.config.ts` finds Geist Mono's files.
+ */
+const FONTSOURCE_ALBERT_SANS_400 = new URL(
+  import.meta
+    .resolve('@fontsource/albert-sans/files/albert-sans-latin-400-normal.woff2'),
+)
 
 test('lists the features of the Latin default language system of Fontsource’s Albert Sans 400, which has no tnum', () => {
   // Arrange

@@ -75,6 +75,11 @@ export const LANE_HEADINGS_CLASS = 'mb-1 grid grid-cols-3 gap-x-2'
 export const LANE_HEADING_CLASS =
   'truncate text-center text-xs font-semibold text-neutral-200'
 
+/** What the diagram's zoom and a chain's fold say they are about: the height of the rows, so that the motion of a layout property is the subject and no accident (`DESIGN.md`, "A movement is drawn by the graphics processor"). */
+export const ROWS_SUBJECT = {
+  'data-layout-motion': 'grid-template-rows',
+} as const
+
 /**
  * The grid of boxes: a column for each lane and a row for each step. The row height is set from the zoom (inline, 72px or
  * 48px, so that a box keeps 44px of height with its 2px margins) and moves between the two over 200ms: zooming is the

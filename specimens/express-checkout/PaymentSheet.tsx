@@ -33,6 +33,7 @@ import {
   CHECKOUT_METHODS_CLASS,
   CHECKOUT_MORE_CLASS,
   CHECKOUT_MORE_PANEL_CLASS,
+  CHECKOUT_MORE_PANEL_SUBJECT,
   CHECKOUT_PAY_CLASS,
   CHECKOUT_RADIO_DOT_CLASS,
   CHECKOUT_RADIO_MARK_CLASS,
@@ -197,7 +198,7 @@ export function PaymentSheet({
           </Collapsible.Trigger>
           <Collapsible.Panel
             className={CHECKOUT_MORE_PANEL_CLASS}
-            data-layout-motion="height"
+            {...CHECKOUT_MORE_PANEL_SUBJECT}
           >
             <div className="flex flex-col gap-2 px-1 pt-1 pb-2">
               {OTHER_WALLETS.map((wallet) => (

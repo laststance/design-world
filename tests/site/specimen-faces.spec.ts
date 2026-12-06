@@ -137,6 +137,7 @@ const SPECIMEN_ADDRESSES = builtAddresses('.html').filter((address) =>
   SPECIMEN_PAGE.test(address),
 )
 
+// Each part of ten pages gets a test of its own
 for (const part of pagesInParts(SPECIMEN_ADDRESSES)) {
   test(`no text of the specimens ${part.name} is drawn in the machine's monospace face, and the digits of a text that asks for tabular figures in Albert Sans are all one width`, async ({
     page,

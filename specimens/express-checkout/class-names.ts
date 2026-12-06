@@ -55,6 +55,11 @@ export const CHECKOUT_OTHER_WALLET_CLASS = `flex min-h-12 w-full cursor-pointer 
 export const CHECKOUT_MORE_PANEL_CLASS =
   '-mx-1 h-(--collapsible-panel-height) overflow-hidden data-ending-style:h-0 data-starting-style:h-0 motion-safe:transition-[height] motion-safe:duration-200 motion-safe:ease-out'
 
+/** What the panel of the other wallets says it is about: the height it opens by, so that the motion of a layout property is the subject and no accident (`DESIGN.md`, "A movement is drawn by the graphics processor"). */
+export const CHECKOUT_MORE_PANEL_SUBJECT = {
+  'data-layout-motion': 'height',
+} as const
+
 /** The "See more" control: words and a chevron, in a blue that reads on white. */
 export const CHECKOUT_MORE_CLASS = `mx-auto flex min-h-11 min-w-28 cursor-pointer items-center justify-center gap-1 rounded-lg px-3 text-sm font-medium text-blue-700 hover:underline active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 ${PRESS_GIVE_CLASS}`
 

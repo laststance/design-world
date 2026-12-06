@@ -199,6 +199,9 @@ test('on a phone the lines of the log wrap inside its frame, so that no line is 
   baseURL,
 }) => {
   await onTouchScreen(baseURL, LOG_PAGE, async (page) => {
+    // Arrange
+    await expect(page.locator('.lines .tx').first()).toBeVisible()
+
     // Act
     const cut = await page.evaluate(() => {
       const log = document.querySelector('.log')
@@ -313,7 +316,9 @@ const PRESSES = [
   { page: RETURN_PAGE, name: 'Return to Tillow' },
 ] as const
 
+// Each of the presses, in each window
 for (const press of PRESSES) {
+  // Each window gets a test of its own
   for (const width of [390, 1280]) {
     test(`a press on "${press.name}" moves no text below it, in a window ${String(width)}px wide`, async ({
       page,
@@ -416,6 +421,7 @@ test('zooming out the trace and folding a chain move the diagram over frames, an
             heights.push(
               Math.round(measured?.getBoundingClientRect().height ?? 0),
             )
+            // The frames go on for 400 ms
             if (performance.now() - start < 400) {
               requestAnimationFrame(sample)
             } else {
@@ -489,6 +495,7 @@ test('"See more" opens the other wallets downward: the pressed button and the sh
           places.push(
             `${String(Math.round(button?.getBoundingClientRect().top ?? 0))} ${String(Math.round(sheet?.getBoundingClientRect().top ?? 0))}`,
           )
+          // The frames go on for 400 ms
           if (performance.now() - start < 400) {
             requestAnimationFrame(sample)
           } else {
