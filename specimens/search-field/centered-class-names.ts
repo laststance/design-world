@@ -43,7 +43,7 @@ export const HINT_SLOT_CLASS = 'absolute inset-y-0 right-3 flex items-center'
  * through a stretched `::after`. It is dim while the field is empty (`aria-disabled`) and ready once there is text.
  */
 export const HINT_CLASS =
-  'group relative inline-flex h-8 min-w-14 items-center justify-center rounded-md border border-white/20 bg-white/10 px-2 text-[13px] font-medium text-neutral-300 select-none after:absolute after:-inset-2 after:content-[""] hover:bg-white/20 active:brightness-[0.82] aria-[disabled=false]:bg-white/25 aria-[disabled=false]:text-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[filter,background-color,color]'
+  'group relative inline-flex h-8 min-w-14 items-center justify-center rounded-md border border-white/20 bg-white/10 px-2 text-[13px] font-medium text-neutral-300 select-none after:absolute after:-inset-2 after:content-[""] hover:bg-white/20 active:brightness-[0.82] aria-[disabled=false]:bg-white/25 aria-[disabled=false]:text-neutral-50 aria-[disabled=false]:hover:bg-white/35 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[filter,background-color,color]'
 
 /** The words on the key cap, which give a little when it is pressed. */
 export const HINT_FACE_CLASS = 'motion-safe:group-active:scale-[0.96]'

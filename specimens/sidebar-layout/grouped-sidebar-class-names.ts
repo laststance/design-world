@@ -12,7 +12,7 @@ const ROW_SHAPE_CLASS =
 export const GROUP_ROW_CLASS = `${ROW_SHAPE_CLASS} text-neutral-200 hover:bg-white/10 hover:text-white ${PRESS_CLASS} ${RING_DARK_CLASS} motion-safe:transition-colors motion-safe:duration-150`
 
 /** A page row under a group: it stands on the group's guide line, and the current one is lit and carries a bar at its start. */
-export const PAGE_ROW_CLASS = `${ROW_SHAPE_CLASS} px-3 text-neutral-300 hover:bg-white/10 hover:text-white aria-[current=page]:bg-white/10 aria-[current=page]:font-medium aria-[current=page]:text-white aria-[current=page]:shadow-[inset_2px_0_0_var(--color-sky-400)] ${PRESS_CLASS} ${RING_DARK_CLASS} motion-safe:transition-colors motion-safe:duration-150`
+export const PAGE_ROW_CLASS = `${ROW_SHAPE_CLASS} px-3 text-neutral-300 hover:bg-white/10 hover:text-white aria-[current=page]:bg-white/10 aria-[current=page]:font-medium aria-[current=page]:text-white aria-[current=page]:shadow-[inset_2px_0_0_var(--color-sky-400)] aria-[current=page]:hover:bg-white/20 ${PRESS_CLASS} ${RING_DARK_CLASS} motion-safe:transition-colors motion-safe:duration-150`
 
 /** The list of pages that opens under a group's row, on a thin vertical guide line. */
 export const PAGE_LIST_CLASS =

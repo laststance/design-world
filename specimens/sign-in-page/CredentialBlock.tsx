@@ -14,6 +14,7 @@ import {
   BOX_CLASS,
   BOX_ROW_CLASS,
   KEYPAD_BUTTON_CLASS,
+  KEYPAD_SLOT_CLASS,
   PASSWORD_BOX_CLASS,
   RULES_CLASS,
   SHOW_BUTTON_CLASS,
@@ -103,7 +104,19 @@ function KeypadSection({
   onClose,
 }: KeypadSectionProps): ReactElement {
   return (
-    <>
+    <div
+      className={KEYPAD_SLOT_CLASS}
+      onBlur={(event) => {
+        // The focus left the button and the keypad for another control: the keypad lies over it, so it folds away
+        if (
+          isOpen &&
+          event.relatedTarget instanceof Node &&
+          !event.currentTarget.contains(event.relatedTarget)
+        ) {
+          onClose()
+        }
+      }}
+    >
       <button
         aria-controls={`keypad-${field}`}
         aria-expanded={isOpen}
@@ -121,7 +134,7 @@ function KeypadSection({
           onKey={onKey}
         />
       ) : null}
-    </>
+    </div>
   )
 }
 

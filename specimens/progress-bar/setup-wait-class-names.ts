@@ -18,10 +18,11 @@ export const TRACK_CLASS =
 
 /**
  * The fill: as wide as the track and scaled from its left end, so that a step of the bar moves a layer and no layout.
- * The scale eases over one step of the clock where motion is welcome.
+ * The scale eases over 250 ms of the clock's 300 ms step where motion is welcome, so that a transition has ended before
+ * the next step starts one (a step that cut the one before it short would leave a transition cancelled).
  */
 export const FILL_CLASS =
-  'block h-full w-full origin-left rounded-full motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-linear'
+  'block h-full w-full origin-left rounded-full motion-safe:transition-transform motion-safe:duration-250 motion-safe:ease-linear'
 
 /** The colour of the fill in each phase: blue while it creeps, green when done, red when it failed. */
 export const FILL_TONE: Readonly<Record<WaitPhase, string>> = {

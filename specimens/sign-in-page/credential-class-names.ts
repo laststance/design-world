@@ -58,19 +58,25 @@ export const PINNED_BOX_CLASS = {
 
 /** The show control inside the password box: 44 px high in a box of 48. */
 export const SHOW_BUTTON_CLASS =
-  'absolute top-0.5 right-1 inline-flex h-11 min-w-24 cursor-pointer items-center justify-center gap-1.5 rounded-md px-3 text-sm font-medium text-neutral-100 hover:bg-white/10 active:brightness-[.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[background-color,filter] motion-safe:duration-150'
+  'absolute top-0.5 right-1 inline-flex h-11 min-w-24 cursor-pointer items-center justify-center gap-1.5 rounded-md pr-3 pl-2.5 text-sm font-medium text-neutral-100 hover:bg-white/10 active:brightness-[.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[background-color,filter] motion-safe:duration-150'
 
 /** The show control as a picture on a sample of the state key. */
 export const PINNED_SHOW_CLASS =
-  'absolute top-0.5 right-1 inline-flex h-11 min-w-24 items-center justify-center gap-1.5 rounded-md px-3 text-sm font-medium text-neutral-100'
+  'absolute top-0.5 right-1 inline-flex h-11 min-w-24 items-center justify-center gap-1.5 rounded-md pr-3 pl-2.5 text-sm font-medium text-neutral-100'
 
 /** The outlined button that opens the on-page keypad: it fills its row. */
 export const KEYPAD_BUTTON_CLASS =
   'mt-3 inline-flex min-h-11 w-full cursor-pointer items-center justify-center rounded-lg border border-white/50 px-4 text-sm font-medium text-neutral-50 hover:bg-white/10 active:brightness-[.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[background-color,filter] motion-safe:duration-150'
 
-/** The keypad: a panel of three columns. */
+/** The keypad's place: the button and, while it is open, the keypad laid over what stands under the button. */
+export const KEYPAD_SLOT_CLASS = 'relative'
+
+/**
+ * The keypad: a panel of three columns. It lies over the blocks under its button, as a menu lies over a document, so that
+ * opening it moves nothing: the Sign in button and the key below stay where they were.
+ */
 export const KEYPAD_CLASS =
-  'mt-3 grid grid-cols-3 gap-2 rounded-xl border border-white/15 bg-neutral-900 p-3'
+  'absolute inset-x-0 top-full z-20 mt-3 grid grid-cols-3 gap-2 rounded-xl border border-white/15 bg-neutral-900 p-3 shadow-[0_16px_48px_rgb(0_0_0/0.55)]'
 
 /** One key of the keypad: 44 px high, the shade of a press stands outside the motion block. */
 export const KEY_CLASS =
@@ -92,7 +98,7 @@ export const ROUTES_CLASS = 'mt-6 grid border-t border-white/15 pt-3'
 
 /** One recovery route: a chevron and underlined words, in a row 44 px high. */
 export const ROUTE_CLASS =
-  'inline-flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-md text-left text-base text-sky-300 underline underline-offset-4 hover:text-sky-200 active:brightness-[.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
+  'inline-flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-md text-left text-base text-sky-300 underline underline-offset-4 hover:text-sky-200 active:brightness-[.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[color,filter] motion-safe:duration-150'
 
 /** The specimen's own button: 40 px with a mouse, 44 px on a touch screen. */
 export const SAMPLE_FILL_CLASS =

@@ -16,7 +16,7 @@ import {
   HOLD_BOX_CLASS,
   HOLD_ROW_CLASS,
   LIVE_BOX_CLASS,
-  TOAST_HOST_CLASS,
+  TOAST_SLOT_CLASS,
 } from './toast-class-names.ts'
 import { ROW_CLASS, TRASH_HEADING_CLASS } from './undo-class-names.ts'
 import {
@@ -185,8 +185,7 @@ export default function UndoLinks({
             />
           </ul>
         </section>
-        <UndoKey />
-        <div className={TOAST_HOST_CLASS}>
+        <div className={TOAST_SLOT_CLASS}>
           <div className={LIVE_BOX_CLASS} role="status">
             {toast === null ? null : (
               <UndoToastCard
@@ -208,6 +207,7 @@ export default function UndoLinks({
             )}
           </div>
         </div>
+        <UndoKey />
       </div>
     </AppScreen>
   )
