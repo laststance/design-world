@@ -336,14 +336,14 @@ test('on a phone the scan reads a scrolling row at rest: its last link is a targ
 
   // Assert
   // The row's last link lies under the step for as long as the row has not marked that it is at its end
-  expect(areas.map((area) => [area.target.split('"')[1], area.isEnough])).toEqual(
-    [
-      ['One', true],
-      ['Two', true],
-      ['Three', true],
-      ['Four', true],
-    ],
-  )
+  expect(
+    areas.map((area) => [area.target.split('"')[1], area.isEnough]),
+  ).toEqual([
+    ['One', true],
+    ['Two', true],
+    ['Three', true],
+    ['Four', true],
+  ])
   expect(areas.at(-1)?.hit.width).toBe(80)
 })
 

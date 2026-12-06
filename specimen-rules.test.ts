@@ -554,3 +554,66 @@ test('the scan of control names names a radio, a check box and a button that sta
     'variants/wrong/wrong.aria.yml: button "✓ Done"',
   ])
 })
+
+/**
+ * The utility Tailwind writes as `:is(:where(.group):focus-within .x)`. WebKit keeps that form on its list of rules that
+ * depend on the focus and, on every focus change, pays for it on every page that carries the style sheet: the site's
+ * one sheet holds the utilities of every specimen, and one such rule took a Tab press on the Variants index from 7 ms
+ * to 16 ms, the whole walk of the focus mark from 4 seconds to 10 on a Mac. The same state written as a variant with a
+ * selector, `[.group:focus-within_&]:x`, comes out as `.group:focus-within .x`, which costs nothing.
+ */
+const GROUP_FOCUS_WITHIN = /(?<![\w-])group-focus-within:/u
+
+/** The files of the specimens that may carry a class: React code and static markup, never a test. */
+const SPECIMEN_CLASS_SOURCE = /^specimens\/.+\.(?:tsx?|html)$/u
+
+/**
+ * Names the specimen text that writes the `group-focus-within:` utility.
+ *
+ * @param text - One specimen file's text.
+ * @param file - The file's path, which the finding names.
+ * @returns One line when the text holds the utility, none otherwise.
+ *
+ * @example
+ * ```ts
+ * groupFocusWithinIn('opacity-0 group-focus-within:opacity-100', 'specimens/a/A.tsx') // => ['specimens/a/A.tsx: group-focus-within:']
+ * ```
+ */
+function groupFocusWithinIn(text: string, file: string): Findings {
+  return GROUP_FOCUS_WITHIN.test(text) ? [`${file}: group-focus-within:`] : []
+}
+
+test('no specimen writes group-focus-within:, whose rule makes every Tab press on every page of the site slower in WebKit', () => {
+  // Arrange
+  const sources = projectFiles().filter(
+    (file) => SPECIMEN_CLASS_SOURCE.test(file) && !TEST_FILE.test(file),
+  )
+
+  // Act
+  const found = sources.flatMap((file) =>
+    groupFocusWithinIn(readFileSync(file, 'utf8'), file),
+  )
+
+  // Assert
+  // A scan that read no source would pass on nothing
+  expect(sources.length).toBeGreaterThan(1000)
+  expect(found).toEqual([])
+})
+
+test('the scan of group-focus-within: names the utility among other classes and passes the same state written as a selector, a plain focus-within and a hover of the group', () => {
+  // Arrange
+  const wrong =
+    'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100'
+  const right =
+    'opacity-0 [.group:focus-within_&]:opacity-100 group-hover:opacity-100 focus-within:outline-2 has-focus-within:ring-2'
+
+  // Act
+  const foundInWrong = groupFocusWithinIn(wrong, 'specimens/wrong/Wrong.tsx')
+  const foundInRight = groupFocusWithinIn(right, 'specimens/right/Right.tsx')
+
+  // Assert
+  expect(foundInWrong).toEqual([
+    'specimens/wrong/Wrong.tsx: group-focus-within:',
+  ])
+  expect(foundInRight).toEqual([])
+})
