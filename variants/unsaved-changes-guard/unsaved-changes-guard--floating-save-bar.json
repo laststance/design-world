@@ -1,0 +1,15 @@
+{
+  "id": "unsaved-changes-guard--floating-save-bar",
+  "entry": "unsaved-changes-guard",
+  "title": "Floating save bar",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "A bar rises at the bottom on the first change and leaves on Reset or Save; on save the same bar says it is saved in the same place, and typing the old value back makes it go away.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "open",
+  "specimen": "unsaved-changes-guard/SaveBar.tsx",
+  "position": 1,
+  "sourceHash": "f8ff30a6382a349c6ab5eb35eaf594af5fdaf06673a30c2f2a3adf4d6c4aa47a"
+}

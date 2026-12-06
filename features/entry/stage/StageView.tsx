@@ -58,6 +58,7 @@ export function StageView({
   onPlay,
   onRetry,
 }: StageViewProps): ReactElement {
+  const moreBelowId = `${view.subjectId}-stage-more`
   return (
     <div
       aria-labelledby={`${view.subjectId}-stage-tab-${selected.id}`}
@@ -92,12 +93,15 @@ export function StageView({
       />
       <PlayButton isShown={isWaitingForPlay && !isTreeShown} onPlay={onPlay} />
       <OperateButton
+        describedById={moreBelowId}
+        isDescribed={hasMoreBelow}
         isShown={
           frame.state.phase === 'ready' && !frame.entered && !isTreeShown
         }
         onEnter={frame.enter}
         operateRef={operateRef}
       />
+      <MoreBelowHint id={moreBelowId} />
       <LeaveStrip isShown={frame.entered} onLeave={frame.leaveToOperate} />
       {view.variants.map((variant) => (
         <StageTree isShown={isTreeShown} key={variant.id} variant={variant} />
@@ -274,18 +278,57 @@ function PlayButton({
 }
 
 /**
+ * What the cut at the foot of the view says while more of the specimen lies below: how to see the rest. A wheel over
+ * the stage scrolls the page, and a press on it lets the reader into the specimen, whose own scroll then answers. The
+ * words and a chevron are the same at every state of every specimen (which is why they stand where a count of what lies
+ * below does not). The page's CSS shows them with the fade, takes them away once the reader is inside, and gives their
+ * place to the label of "Operate the specimen" where that shows at the same place. It is a picture that takes no press
+ * and no focus, and no screen reader reads it where it stands: it is the description of "Operate the specimen" while the
+ * fade shows (`aria-describedby` there).
+ *
+ * @param props - The element's id, which "Operate the specimen" names as its description.
+ * @returns The hint.
+ */
+function MoreBelowHint({ id }: { readonly id: string }): ReactElement {
+  return (
+    <span aria-hidden="true" className="stage-more" id={id}>
+      <svg
+        aria-hidden="true"
+        fill="none"
+        focusable="false"
+        height="12"
+        stroke="currentColor"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth="1.5"
+        viewBox="0 0 12 12"
+        width="12"
+      >
+        <path d="M2 4.5 6 8.5 10 4.5" />
+      </svg>
+      Press the stage to scroll it
+    </span>
+  )
+}
+
+/**
  * The stage's one keyboard stop: a button over the frame that lets the reader in. It covers the whole view, so a
  * press anywhere on the stage enters it too; its label shows on hover and focus, and always on a device with a touch
  * screen, where the page's CSS gives it a strip of its own above the specimen.
  *
- * @param props - Whether it shows, what pressing it does, and its ref (focus returns to it on Escape).
+ * @param props - The id of the words at the cut and whether they describe it now (while more of the specimen lies below),
+ * whether it shows, what pressing it does, and its ref (focus returns to it on Escape).
  * @returns The button, or nothing while the reader is inside the frame or there is nothing to operate.
  */
 function OperateButton({
+  describedById,
+  isDescribed,
   isShown,
   onEnter,
   operateRef,
 }: {
+  readonly describedById: string
+  readonly isDescribed: boolean
   readonly isShown: boolean
   readonly onEnter: () => void
   readonly operateRef: RefObject<HTMLButtonElement | null>
@@ -296,6 +339,7 @@ function OperateButton({
   }
   return (
     <button
+      aria-describedby={isDescribed ? describedById : undefined}
       className="stage-operate"
       onClick={onEnter}
       ref={operateRef}

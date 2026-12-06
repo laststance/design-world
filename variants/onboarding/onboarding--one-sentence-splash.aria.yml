@@ -1,0 +1,20 @@
+- main:
+  - region "Welcome":
+    - heading "Make room for your week." [level=1]
+    - button "Next"
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: "Each look of the arrow, held still and named. The arrow above is the live one, and here it does nothing: a real welcome would take the reader on to its next screen."
+    - list:
+      - listitem:
+        - heading "Rest" [level=3]
+        - paragraph: "One sentence and one arrow. There is no form, no choice and no Skip: the way on is the only control."
+      - listitem:
+        - heading "Arrow hovered" [level=3]
+        - paragraph: Under a mouse the disc turns solid white and the arrow moves 4px to the right. A touch screen has no hover.
+      - listitem:
+        - heading "Arrow focused" [level=3]
+        - paragraph: "The keyboard is on the arrow: a dark ring and a white ring stand off it, so that the focus shows on any part of the gradient."
+      - listitem:
+        - heading "Arrow pressed" [level=3]
+        - paragraph: While it is held down the disc is darker than it is under a mouse, with or without reduced motion.

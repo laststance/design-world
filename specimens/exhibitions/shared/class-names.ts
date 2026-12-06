@@ -23,11 +23,12 @@ export const RANGE = 'drawn-range h-11 w-full cursor-pointer'
 
 /**
  * A native select: 44px high, the field surface, white words at the size of text, and the site's own chevron
- * (`drawn-select` of `theme.css`, which also sets the end padding that clears it). Drawn, so that WebKit keeps the inner
- * ring of the focus mark, which it clears from a native select.
+ * (`drawn-select` of `theme.css`, which also sets the end padding that clears it, the field's corners and the answer to a
+ * hovering pointer and to a press). Drawn, so that WebKit keeps the inner ring of the focus mark, which it clears from a
+ * native select.
  */
 export const SELECT =
-  'drawn-select h-11 w-full rounded-lg border border-[var(--line-2)] bg-[var(--s3)] ps-4 text-[16px] text-[var(--fg)]'
+  'drawn-select h-11 w-full border border-[var(--line-2)] bg-[var(--s3)] ps-4 text-[16px] text-[var(--fg)]'
 
 /**
  * A button that is a pill of the site. The pill's colours are `theme.css`'s, which no utility class outranks; what a

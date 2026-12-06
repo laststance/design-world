@@ -498,3 +498,33 @@ publisher, a CSS name with hyphens (`accent-color`, `prefers-color-scheme`, `col
 quotes, code, an address, and the page's own title and other names where a sentence repeats them. The verbs ending in
 `-ize` are British too, and are not flagged. A word the list in `lib/writing-rules.ts` lacks is added there, with its
 British form.
+
+## Japanese names
+
+An entry may hold the names that Japanese pages write for it, in `namesJa`: each a `name` and the `url` of a Japanese
+page that holds it. The search puts the entry first for a name typed whole (`DESIGN.md`, "Search"), and the build keeps
+the names to what a name is.
+
+### DW3401
+
+**A Japanese name of an entry is no name.**
+
+A name holds at least one hiragana, katakana or kanji, is at most 24 characters long and holds no stop (`。`, `.`) and no
+comma (`、`, `,`): it is the few words that a Japanese page calls the thing by, such as `ドロワー` or `パンくずリスト`. A
+sentence that describes the thing belongs in `describedAsJa`. A name that Japanese writes only in Latin letters
+(`z-index`) is no entry of `namesJa`: the English name already finds the entry.
+
+### DW3402
+
+**A Japanese name of an entry is written twice.**
+
+Write each name of `namesJa` once: a second line of the same name adds nothing to the index. The message names the line
+to remove. Two names that differ in a letter, a long vowel mark or the width of a letter are two names, and both may stay
+where a Japanese page writes each.
+
+### DW3403
+
+**The address of a Japanese name is no https address.**
+
+The `url` of a name is the full address of the page that holds the name, starting with `https://`, so that a reader
+can open it and see the name in use. A name no page holds is never written: the entry keeps the names it has.

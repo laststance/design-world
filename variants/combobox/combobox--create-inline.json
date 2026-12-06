@@ -4,7 +4,7 @@
   "title": "Create inline",
   "origin": "trial",
   "credit": "Made for this site, December 2026, from an idea tried in a product",
-  "keptBecause": "A name that matches nothing adds a Create row that makes the option and picks it in one keystroke, and none is offered for a name that exists, so creating never leaves the flow.",
+  "keptBecause": "In a journal's category field: a name that matches nothing adds a Create row that makes the option and picks it in one keystroke, and none is offered for a name that exists, so creating never leaves the flow.",
   "platform": "desktop",
   "movesByItself": false,
   "stillState": "closed",

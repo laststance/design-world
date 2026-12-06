@@ -49,7 +49,7 @@
     {
       "hash": "aa294b2886747982ed46f9f20ecbe27818a796ae7f2fb4884512849fd9f2900f",
       "manifest": "aa294b2886747982ed46f9f20ecbe27818a796ae7f2fb4884512849fd9f2900f",
-      "entry": "live-activity"
+      "entry": "menu-bar-extra"
     }
   ],
   "files": [
@@ -113,7 +113,7 @@
       "hash": "0467586837a68182b5649dfa2a05fa82dff1a9e8adc20db0a76c47210e6734fb",
       "to": {
         "kind": "variant",
-        "variant": "live-activity--overflow-fold"
+        "variant": "menu-bar-extra--overflow-fold"
       }
     },
     {
@@ -121,6 +121,13 @@
       "to": {
         "kind": "variant",
         "variant": "image-well--gallery"
+      }
+    },
+    {
+      "hash": "0687562e75f933f91f0a23ff3ab26d04e51ccf7efff1352c6c0658f66cf018db",
+      "to": {
+        "kind": "variant",
+        "variant": "cookie-consent-banner--preference-dialog"
       }
     },
     {
@@ -155,7 +162,7 @@
       "hash": "0821c2f9f5b339b6b9368cd4057f6a28655ab9a5061128f50ee7dbe693f9cfef",
       "to": {
         "kind": "variant",
-        "variant": "live-activity--notch-island"
+        "variant": "menu-bar-extra--notch-island"
       }
     },
     {
@@ -183,7 +190,7 @@
       "hash": "09bd87e87f965651cfd21931abbaa2c1a9ace9d26c521422f91370acca12155f",
       "to": {
         "kind": "variant",
-        "variant": "live-activity--leading-chip"
+        "variant": "menu-bar-extra--leading-chip"
       }
     },
     {
@@ -197,7 +204,7 @@
       "hash": "0aea865d777f3fac67eef8aeb23744ff98f08279c4abc355d69aecb8b6769d08",
       "to": {
         "kind": "variant",
-        "variant": "live-activity--overflow-fold"
+        "variant": "menu-bar-extra--overflow-fold"
       }
     },
     {
@@ -349,6 +356,13 @@
       }
     },
     {
+      "hash": "1213b879f70447dfca121e92ea562f708b86766154e7123d777ef8a9367c6997",
+      "to": {
+        "kind": "variant",
+        "variant": "social-login--one-card-two-modes"
+      }
+    },
+    {
       "hash": "122be40b11c966ae84e6e817808018599317845e2ca427a55faba91382eb0183",
       "to": {
         "kind": "not-brought-in",
@@ -360,6 +374,13 @@
       "to": {
         "kind": "not-brought-in",
         "reason": "product-specific"
+      }
+    },
+    {
+      "hash": "13f1c48d85c2d697ae033bf007ae023a5311418494f1b98edbdc9c769c7a9001",
+      "to": {
+        "kind": "variant",
+        "variant": "pop-up-button--sort-key-direction"
       }
     },
     {
@@ -450,7 +471,7 @@
       "hash": "1a9ab493fd309f716dbea567ca2f7f8ae1ef15acd24625195e9d8657ef03bae2",
       "to": {
         "kind": "variant",
-        "variant": "live-activity--notch-island"
+        "variant": "menu-bar-extra--notch-island"
       }
     },
     {
@@ -464,7 +485,7 @@
       "hash": "1ba890aa4f4ea8ba38ebe988a9fd4a966efe9689de87e25393a20619e819061e",
       "to": {
         "kind": "variant",
-        "variant": "live-activity--icon-ring"
+        "variant": "menu-bar-extra--icon-ring"
       }
     },
     {
@@ -583,7 +604,7 @@
       "hash": "214ad5a20e4b805093977da9abf7d33a0f604589491fa3f4fee6bb8d43516984",
       "to": {
         "kind": "variant",
-        "variant": "live-activity--stop-pill"
+        "variant": "menu-bar-extra--stop-pill"
       }
     },
     {
@@ -604,7 +625,7 @@
       "hash": "225e2bebb319780a7785540e68ec777bf69147cda50cb8c3ed0011a773fa711d",
       "to": {
         "kind": "variant",
-        "variant": "live-activity--leading-chip"
+        "variant": "menu-bar-extra--leading-chip"
       }
     },
     {
@@ -633,7 +654,7 @@
       "hash": "23383f34fa4a414cb18725a587385e42127c3eeea4be280a6d20644caf6da63a",
       "to": {
         "kind": "variant",
-        "variant": "live-activity--overflow-fold"
+        "variant": "menu-bar-extra--overflow-fold"
       }
     },
     {
@@ -787,7 +808,7 @@
       "hash": "301c088e17b036bb2b8703c435f7cb348e5389e72fd2787e085485e728ccdcb4",
       "to": {
         "kind": "variant",
-        "variant": "live-activity--notch-island"
+        "variant": "menu-bar-extra--notch-island"
       }
     },
     {
@@ -836,7 +857,7 @@
       "hash": "34988a4721962322d3871c146d839cef9ccf02943f2e994b091241d81c231595",
       "to": {
         "kind": "variant",
-        "variant": "live-activity--stop-pill"
+        "variant": "menu-bar-extra--stop-pill"
       }
     },
     {
@@ -892,7 +913,7 @@
       "hash": "386b8de0cb5d1e95958ff1f85b8c9d2a58f8bd08286fcfe08e8125331c345f1f",
       "to": {
         "kind": "variant",
-        "variant": "live-activity--notch-island"
+        "variant": "menu-bar-extra--notch-island"
       }
     },
     {
@@ -907,6 +928,13 @@
       "to": {
         "kind": "not-brought-in",
         "reason": "product-specific"
+      }
+    },
+    {
+      "hash": "39732f2310836de90a9ecd77d5fa367b0300d0c5591757df79705b1f99847048",
+      "to": {
+        "kind": "variant",
+        "variant": "sign-in-page--credential-blocks-on-a-phone"
       }
     },
     {
@@ -938,6 +966,13 @@
       }
     },
     {
+      "hash": "3b23f6a935ecc02d47caf1cbb97ecf668eecbb1281f045321143767166c8f402",
+      "to": {
+        "kind": "variant",
+        "variant": "transactional-email--code-in-a-monospace-chip"
+      }
+    },
+    {
       "hash": "3b861cd48d7fd57e0fa8b9661d18a8aea4c0f384c5b0b19dcb3466c93d1f814e",
       "to": {
         "kind": "variant",
@@ -962,7 +997,7 @@
       "hash": "3c931dbd8ac5e7d518d5db3e5914b596006509fc7bc860e12089d582c0c6bb05",
       "to": {
         "kind": "variant",
-        "variant": "live-activity--leading-chip"
+        "variant": "menu-bar-extra--leading-chip"
       }
     },
     {
@@ -976,7 +1011,7 @@
       "hash": "3da974e31b50b1be865ab2dd9a6092302f3d06fd0e8137eca1fcd76f5d39c31d",
       "to": {
         "kind": "variant",
-        "variant": "live-activity--stop-pill"
+        "variant": "menu-bar-extra--stop-pill"
       }
     },
     {
@@ -991,6 +1026,13 @@
       "to": {
         "kind": "variant",
         "variant": "chat-bubble--terminal-transcript"
+      }
+    },
+    {
+      "hash": "3f300cf9c151d97b00b3dd470a910b0445ce81ccf4847282d9a839d909d16bb9",
+      "to": {
+        "kind": "variant",
+        "variant": "onboarding--one-sentence-splash"
       }
     },
     {
@@ -1046,7 +1088,7 @@
       "hash": "41f773a6bd76e7d427635e1d3c516ada236820cd17055bc7ab6e3d2c24aa3ec5",
       "to": {
         "kind": "variant",
-        "variant": "live-activity--overflow-fold"
+        "variant": "menu-bar-extra--overflow-fold"
       }
     },
     {
@@ -1109,7 +1151,14 @@
       "hash": "449a49612b38e78332a0469d38b78b7dd9f4fda0f31a033b1b3641dd17fe2dd3",
       "to": {
         "kind": "variant",
-        "variant": "live-activity--stop-pill"
+        "variant": "menu-bar-extra--stop-pill"
+      }
+    },
+    {
+      "hash": "44c8aceeac836b9708e9fe754786061ddfff3341ea9a062dab2bb6349288da64",
+      "to": {
+        "kind": "variant",
+        "variant": "cookie-consent-banner--three-button-card"
       }
     },
     {
@@ -1176,10 +1225,17 @@
       }
     },
     {
+      "hash": "4b3a4324806e3550a595323b3299360e52cb4876cbc2f3a63bd81e9db05aa6ec",
+      "to": {
+        "kind": "variant",
+        "variant": "one-thing-per-page--full-screen-question"
+      }
+    },
+    {
       "hash": "4c0eb60be6ec15a4f0dd2f96d8862403d3faf4bf2f837dad3ece3fd2d052033c",
       "to": {
         "kind": "variant",
-        "variant": "live-activity--icon-ring"
+        "variant": "menu-bar-extra--icon-ring"
       }
     },
     {
@@ -1207,7 +1263,7 @@
       "hash": "4d50d554e8393c1e87144dbca732c90ece65a7c39fef538d0c0d18c6d3e20216",
       "to": {
         "kind": "variant",
-        "variant": "live-activity--icon-ring"
+        "variant": "menu-bar-extra--icon-ring"
       }
     },
     {
@@ -1277,7 +1333,7 @@
       "hash": "51ca81149871efe4187b5e57a4f0e4485cc5fa3aa1bf4bd77f2edba62a4b9648",
       "to": {
         "kind": "variant",
-        "variant": "live-activity--leading-chip"
+        "variant": "menu-bar-extra--leading-chip"
       }
     },
     {
@@ -1291,7 +1347,7 @@
       "hash": "51eb9d2dc76e108a46bd786c800c5f19b752b1bdebd5715114b454736509c3d3",
       "to": {
         "kind": "variant",
-        "variant": "live-activity--leading-chip"
+        "variant": "menu-bar-extra--leading-chip"
       }
     },
     {
@@ -1340,7 +1396,14 @@
       "hash": "5489ec6356e350e8af7d4ed05dc246a380bf7183415a1877e55a5b61132076d3",
       "to": {
         "kind": "variant",
-        "variant": "live-activity--icon-ring"
+        "variant": "menu-bar-extra--icon-ring"
+      }
+    },
+    {
+      "hash": "54cb6f21c6195836672a9a692ab0e1852176c38207da2d722f20cbd66867b3b7",
+      "to": {
+        "kind": "variant",
+        "variant": "floating-navbar--inset-blurred-bar"
       }
     },
     {
@@ -1417,7 +1480,7 @@
       "hash": "5837db1760b27be70785aa8c5169feba79a42e673f1e8ede99d99601d9caa8e4",
       "to": {
         "kind": "variant",
-        "variant": "live-activity--icon-ring"
+        "variant": "menu-bar-extra--icon-ring"
       }
     },
     {
@@ -1462,6 +1525,13 @@
       "to": {
         "kind": "not-brought-in",
         "reason": "test-output"
+      }
+    },
+    {
+      "hash": "5ae38dad4e410e69070a9624c490fc1d4be6c8d4f5b2bdaa1a2ace9f9bf60d09",
+      "to": {
+        "kind": "variant",
+        "variant": "transactional-email--illustrated-confirm-email"
       }
     },
     {
@@ -1517,7 +1587,7 @@
       "hash": "5f15721dd17dc44eeaaf63c94158df4a65cbcbaee009b4d98651efad48c76e32",
       "to": {
         "kind": "variant",
-        "variant": "live-activity--icon-ring"
+        "variant": "menu-bar-extra--icon-ring"
       }
     },
     {
@@ -1531,7 +1601,7 @@
       "hash": "62aeb23dd72dc539e7bc9dadf093393d82de540e415d6e3febab01392a2d6ecc",
       "to": {
         "kind": "variant",
-        "variant": "live-activity--overflow-fold"
+        "variant": "menu-bar-extra--overflow-fold"
       }
     },
     {
@@ -1594,7 +1664,7 @@
       "hash": "662488d2ad80cd89dc760e9386b6d9429c625c3635aa8d0ce8e7cb7f5022afde",
       "to": {
         "kind": "variant",
-        "variant": "live-activity--icon-ring"
+        "variant": "menu-bar-extra--icon-ring"
       }
     },
     {
@@ -1706,7 +1776,7 @@
       "hash": "6a514b1f8ab5d654114803ef048187dadfd7b65db8391567ebfd95b22d7e5ded",
       "to": {
         "kind": "variant",
-        "variant": "live-activity--leading-chip"
+        "variant": "menu-bar-extra--leading-chip"
       }
     },
     {
@@ -1762,7 +1832,7 @@
       "hash": "6cdcf0ac32ed821d670a85e74edbc06e29b2850041384816b693006f291339ab",
       "to": {
         "kind": "variant",
-        "variant": "live-activity--icon-ring"
+        "variant": "menu-bar-extra--icon-ring"
       }
     },
     {
@@ -1860,7 +1930,7 @@
       "hash": "74aca94541cf1ce52854d125574f127aeb035e690df29ecc383f52e8ac605d02",
       "to": {
         "kind": "variant",
-        "variant": "live-activity--leading-chip"
+        "variant": "menu-bar-extra--leading-chip"
       }
     },
     {
@@ -1881,7 +1951,7 @@
       "hash": "761f24ad93d62e0b522f305bbb5d4967b4038708e86650485e9eea75db0b4652",
       "to": {
         "kind": "variant",
-        "variant": "live-activity--overflow-fold"
+        "variant": "menu-bar-extra--overflow-fold"
       }
     },
     {
@@ -1902,7 +1972,7 @@
       "hash": "78714064b39cd677c3b6ad1be049a92167ddd0ea19403c99bcf95c43039f3abb",
       "to": {
         "kind": "variant",
-        "variant": "live-activity--icon-ring"
+        "variant": "menu-bar-extra--icon-ring"
       }
     },
     {
@@ -1920,10 +1990,17 @@
       }
     },
     {
+      "hash": "79dea3203d9b968be44a3542991e880f8379441246752471298b5eccba707a47",
+      "to": {
+        "kind": "variant",
+        "variant": "cookie-consent-banner--bottom-bar-manage"
+      }
+    },
+    {
       "hash": "7b22435f70ba985c1221f8d16f1a0376b8fd6f1203945d50f3a867a90e7c99e7",
       "to": {
         "kind": "variant",
-        "variant": "live-activity--stop-pill"
+        "variant": "menu-bar-extra--stop-pill"
       }
     },
     {
@@ -1976,6 +2053,13 @@
       }
     },
     {
+      "hash": "7dffd9334196a3848939acfe4a07c911d2cbb4e83b60aceb2756b7b2de954617",
+      "to": {
+        "kind": "variant",
+        "variant": "social-login--providers-above-email"
+      }
+    },
+    {
       "hash": "7f76b53a2e48816d03460269fdeaa9df413fecd61238d6110d0b6c88caf447b9",
       "to": {
         "kind": "variant",
@@ -2000,7 +2084,7 @@
       "hash": "809c46d4e3a8acc9f7501d359275a7f93457abf218b1f0f2a50e2b4c55a8a49a",
       "to": {
         "kind": "variant",
-        "variant": "live-activity--overflow-fold"
+        "variant": "menu-bar-extra--overflow-fold"
       }
     },
     {
@@ -2018,6 +2102,13 @@
       }
     },
     {
+      "hash": "81775347a80063d2097e6ae4f8d2d317a4a8b63223c06c255600b7c438240d94",
+      "to": {
+        "kind": "variant",
+        "variant": "hero--poster-cards"
+      }
+    },
+    {
       "hash": "8286222c61a67d51e46356e5a91b547d8dbbc217acca5c01a2072db2f4ad9e3a",
       "to": {
         "kind": "variant",
@@ -2028,14 +2119,14 @@
       "hash": "82f0a77dc803c41852a7e29794f62b031e48752c566d60b0f92b72b69091e9de",
       "to": {
         "kind": "variant",
-        "variant": "live-activity--stop-pill"
+        "variant": "menu-bar-extra--stop-pill"
       }
     },
     {
       "hash": "82f4062f06835fe994af11de269d62d3f0d3db5de1a8a8ca6eadcd83f595661f",
       "to": {
         "kind": "variant",
-        "variant": "live-activity--stop-pill"
+        "variant": "menu-bar-extra--stop-pill"
       }
     },
     {
@@ -2120,7 +2211,7 @@
       "hash": "8ae4bd40e68cc87a5b2d289db42d3c468a69ea060ff792516c08659016fac253",
       "to": {
         "kind": "variant",
-        "variant": "live-activity--overflow-fold"
+        "variant": "menu-bar-extra--overflow-fold"
       }
     },
     {
@@ -2179,7 +2270,7 @@
       "hash": "8e7ad1baa69c1ec20c8f219a8fc4edaa185cee656a2302af3e1d1262de7bc99a",
       "to": {
         "kind": "variant",
-        "variant": "live-activity--stop-pill"
+        "variant": "menu-bar-extra--stop-pill"
       }
     },
     {
@@ -2222,7 +2313,7 @@
       "hash": "912739a3d0d60fda6619195de8be31fb56e29ed931294c38e3f40ad7e2055871",
       "to": {
         "kind": "variant",
-        "variant": "live-activity--overflow-fold"
+        "variant": "menu-bar-extra--overflow-fold"
       }
     },
     {
@@ -2285,7 +2376,7 @@
       "hash": "956072f4756043a8787cb3d062819a743ce22eca7213156a0348c85fa3ee038c",
       "to": {
         "kind": "variant",
-        "variant": "live-activity--stop-pill"
+        "variant": "menu-bar-extra--stop-pill"
       }
     },
     {
@@ -2341,7 +2432,7 @@
       "hash": "97ca5368cb928d0e70a0f21bcb9662f6fe949571858151235736c8d348427014",
       "to": {
         "kind": "variant",
-        "variant": "live-activity--icon-ring"
+        "variant": "menu-bar-extra--icon-ring"
       }
     },
     {
@@ -2373,6 +2464,13 @@
       }
     },
     {
+      "hash": "98449015c64d33333241e215369b7cc8e447d864bcb7a59d9ee5125c547cd51f",
+      "to": {
+        "kind": "variant",
+        "variant": "cookie-consent-banner--corner-accept-reject"
+      }
+    },
+    {
       "hash": "98f885c2d9f63d0c790f819f83a4651a693e569fb89e52dbcd863ec28b1b57d4",
       "to": {
         "kind": "not-brought-in",
@@ -2390,7 +2488,7 @@
       "hash": "99ba7be1fc1bd18358763f53f5cf0502f5fea7339745232fde3107b79cc6b5df",
       "to": {
         "kind": "variant",
-        "variant": "live-activity--notch-island"
+        "variant": "menu-bar-extra--notch-island"
       }
     },
     {
@@ -2601,7 +2699,7 @@
       "hash": "a42fd4115e75914077045263c271ce61b00cf44bbcc75aeed736380118cb6a65",
       "to": {
         "kind": "variant",
-        "variant": "live-activity--stop-pill"
+        "variant": "menu-bar-extra--stop-pill"
       }
     },
     {
@@ -2728,6 +2826,13 @@
       "to": {
         "kind": "not-brought-in",
         "reason": "recording"
+      }
+    },
+    {
+      "hash": "acf9a99096ced94e23a69e65058a4690f46f5eb770a4e2ad661f1d5ab62e66d4",
+      "to": {
+        "kind": "variant",
+        "variant": "transactional-email--verify-button-with-paste-link"
       }
     },
     {
@@ -2867,7 +2972,7 @@
       "hash": "b315e5150dcc5853261db4aab27c7bc81c68f7392f7376965e0b8c2d55e1e2a1",
       "to": {
         "kind": "variant",
-        "variant": "live-activity--icon-ring"
+        "variant": "menu-bar-extra--icon-ring"
       }
     },
     {
@@ -2909,7 +3014,7 @@
       "hash": "b534b8e7f0daf18081e61a29e214e1e73c5a9ea315b2231206b332ae17f97252",
       "to": {
         "kind": "variant",
-        "variant": "live-activity--icon-ring"
+        "variant": "menu-bar-extra--icon-ring"
       }
     },
     {
@@ -2969,6 +3074,13 @@
       }
     },
     {
+      "hash": "b794cc344d7f13c197045bf9c215b4ea9402c7a9bbb05a81d79c75b9a9eb65bd",
+      "to": {
+        "kind": "variant",
+        "variant": "cookie-consent-banner--corner-switch-panel"
+      }
+    },
+    {
       "hash": "b7dbf427baa9dea2b016e8f5a32a287ac710832546fd9104d09a5ef49067fd85",
       "to": {
         "kind": "not-brought-in",
@@ -3004,6 +3116,13 @@
       }
     },
     {
+      "hash": "b8dc8f09291cecf53c7d008126b02a9efaca5843e73573ac2bc736653fda878d",
+      "to": {
+        "kind": "variant",
+        "variant": "drawer--edge-handle"
+      }
+    },
+    {
       "hash": "bafa0d791d8dc90fcfb2bc3b91e493af61ae9a29c5e6c0d3dcbdc0278b5ac3aa",
       "to": {
         "kind": "check",
@@ -3029,7 +3148,7 @@
       "hash": "bb70796a9655466fa7ddfd75ff4eb636c2cba4102c1aacd68d5f79c7b71d1ea4",
       "to": {
         "kind": "variant",
-        "variant": "live-activity--stop-pill"
+        "variant": "menu-bar-extra--stop-pill"
       }
     },
     {
@@ -3064,14 +3183,14 @@
       "hash": "be11ca0cc88ad5628054dd2f865e95b40a939c6a8364a77cf98a558cba753aca",
       "to": {
         "kind": "variant",
-        "variant": "live-activity--icon-ring"
+        "variant": "menu-bar-extra--icon-ring"
       }
     },
     {
       "hash": "be26fc3626ad6c478dddd1e5daaada3f980838be62e657fa90eb39a1f7563c30",
       "to": {
         "kind": "variant",
-        "variant": "live-activity--notch-island"
+        "variant": "menu-bar-extra--notch-island"
       }
     },
     {
@@ -3176,7 +3295,7 @@
       "hash": "c3c2d4c5233b50d9817e9e047c0f2b734551c858c4900680c86c5a2eae9488ae",
       "to": {
         "kind": "variant",
-        "variant": "live-activity--overflow-fold"
+        "variant": "menu-bar-extra--overflow-fold"
       }
     },
     {
@@ -3205,6 +3324,13 @@
       "to": {
         "kind": "not-brought-in",
         "reason": "log"
+      }
+    },
+    {
+      "hash": "c67fe82cda2ae8c495408a89ecd2e2d5120a294068b364f8d94c70bcf7d386ca",
+      "to": {
+        "kind": "variant",
+        "variant": "hero--platform-download"
       }
     },
     {
@@ -3240,6 +3366,13 @@
       "to": {
         "kind": "not-brought-in",
         "reason": "log"
+      }
+    },
+    {
+      "hash": "c96e9638338f0628db2d69183dbaac4192f435693a0f3b4843b3b64f0e03a692",
+      "to": {
+        "kind": "variant",
+        "variant": "combo-button--option-with-consequence"
       }
     },
     {
@@ -3292,6 +3425,13 @@
       }
     },
     {
+      "hash": "ce824dece8924a5593fdcc2a42bece48b43d8f6a19e67bbfb33fbd29ecd8d95b",
+      "to": {
+        "kind": "variant",
+        "variant": "bento-grid--mini-ui-tiles"
+      }
+    },
+    {
       "hash": "cee98304efbe09bc9ce150c3f8cfd819fbad709bc173bd8df1657a782929479b",
       "to": {
         "kind": "variant",
@@ -3309,7 +3449,7 @@
       "hash": "cf5420686c22874b48c812c65f03d2e20a59f42f1714199b6dd0d5902db91c7f",
       "to": {
         "kind": "variant",
-        "variant": "live-activity--icon-ring"
+        "variant": "menu-bar-extra--icon-ring"
       }
     },
     {
@@ -3323,7 +3463,7 @@
       "hash": "d0fc53962eaa3b155cdba53e69e63f92e2a22811c2448e6aa9f6ffc31ae6cca1",
       "to": {
         "kind": "variant",
-        "variant": "live-activity--leading-chip"
+        "variant": "menu-bar-extra--leading-chip"
       }
     },
     {
@@ -3383,6 +3523,13 @@
       }
     },
     {
+      "hash": "d3472be509f3abcdaca4157840febb4f3e28c73c439e050cc92040063456acbb",
+      "to": {
+        "kind": "variant",
+        "variant": "cookie-consent-banner--modal-decline-accept"
+      }
+    },
+    {
       "hash": "d37da5b70762ca60b4045da92b843e330001862e4159411cc565e59047f67ad7",
       "to": {
         "kind": "variant",
@@ -3432,6 +3579,13 @@
       }
     },
     {
+      "hash": "d66710f503f1f2090d8ebe831937617f3c675a17acf34521eb86672e017bc3d7",
+      "to": {
+        "kind": "variant",
+        "variant": "cookie-consent-banner--three-column-bar"
+      }
+    },
+    {
       "hash": "d6a5fe39cd672781b256e0e3102f7022635f1d4bb7cfcc90a80fffe4d0f3877e",
       "to": {
         "kind": "not-brought-in",
@@ -3456,7 +3610,7 @@
       "hash": "d7144f19d5bf598a16516747fc264632913d114cdf332ffc870afc117fdd31c0",
       "to": {
         "kind": "variant",
-        "variant": "live-activity--leading-chip"
+        "variant": "menu-bar-extra--leading-chip"
       }
     },
     {
@@ -3485,6 +3639,13 @@
       "to": {
         "kind": "not-brought-in",
         "reason": "product-specific"
+      }
+    },
+    {
+      "hash": "d9a83e41e5e5f0c8570499fb8a2692a1f94e3e01f1cf8d95b50edbf3f21f67bf",
+      "to": {
+        "kind": "variant",
+        "variant": "product-tour--modal-pager-tour"
       }
     },
     {
@@ -3540,7 +3701,7 @@
       "hash": "dc1d8400284edb4c112b8e40ae1a6022d263f7cc9a288d0599223dc6f763cb37",
       "to": {
         "kind": "variant",
-        "variant": "live-activity--notch-island"
+        "variant": "menu-bar-extra--notch-island"
       }
     },
     {
@@ -3579,6 +3740,13 @@
       }
     },
     {
+      "hash": "dfa5c9e2970fb42a18f3f632afe271a618a54b723bf58832dfeee0d64ea0a3fe",
+      "to": {
+        "kind": "variant",
+        "variant": "card--platform-downloads"
+      }
+    },
+    {
       "hash": "e072ff2d3d81abac65571b4693bf2c84c05df84ce656a4c332de1b42fb178af3",
       "to": {
         "kind": "variant",
@@ -3600,6 +3768,13 @@
       }
     },
     {
+      "hash": "e16abd0d405119c4c9f28ee9baa07dcb2c01f0d8755ebe4ebf974d918bc2b2a9",
+      "to": {
+        "kind": "variant",
+        "variant": "visual-effect-material--translucent-rail"
+      }
+    },
+    {
       "hash": "e1ffd6e4695f64751adff03019ac5967f948f4e4c885651eb67a22d5075339ac",
       "to": {
         "kind": "not-brought-in",
@@ -3617,7 +3792,7 @@
       "hash": "e2f774bc6683f8ff504aad59f41a3a2241bfa7552101a18ad26ee18088084580",
       "to": {
         "kind": "variant",
-        "variant": "live-activity--notch-island"
+        "variant": "menu-bar-extra--notch-island"
       }
     },
     {
@@ -3666,7 +3841,7 @@
       "hash": "e5c31c8331d099e4c5a2dd6c6a40b40b30bc5b9ed568a3bdd78ad9382598a7e6",
       "to": {
         "kind": "variant",
-        "variant": "live-activity--icon-ring"
+        "variant": "menu-bar-extra--icon-ring"
       }
     },
     {
@@ -3804,10 +3979,17 @@
       }
     },
     {
+      "hash": "ecaaa8406b89d2e898cd508507a2b4926e611b943501e403f61c4554e91e098f",
+      "to": {
+        "kind": "variant",
+        "variant": "onboarding--stepped-welcome-dialog"
+      }
+    },
+    {
       "hash": "ecfe42617c7b755458980388a66db60c4281f2c153d9e0d93afc4d1305a1e1c7",
       "to": {
         "kind": "variant",
-        "variant": "live-activity--icon-ring"
+        "variant": "menu-bar-extra--icon-ring"
       }
     },
     {
@@ -3870,7 +4052,14 @@
       "hash": "ef9e2aaefd097fdbeca4870dd025c81354cad440bf40188dbbf353ae9f245538",
       "to": {
         "kind": "variant",
-        "variant": "live-activity--icon-ring"
+        "variant": "menu-bar-extra--icon-ring"
+      }
+    },
+    {
+      "hash": "f002f37df596e86ad89b40686712fe594a06d118f46010f8c2d653874fa943e9",
+      "to": {
+        "kind": "variant",
+        "variant": "cookie-consent-banner--ok-only-notice"
       }
     },
     {
@@ -3891,7 +4080,7 @@
       "hash": "f08f70cdad80f351058521b0e1ae9ce44d638d6885fdbb61133f6ed332de6e8f",
       "to": {
         "kind": "variant",
-        "variant": "live-activity--notch-island"
+        "variant": "menu-bar-extra--notch-island"
       }
     },
     {
@@ -3937,6 +4126,20 @@
       }
     },
     {
+      "hash": "f319fb2538067f1611342930920c48610a261e5e80a10d098ae5d9464c0e82e0",
+      "to": {
+        "kind": "variant",
+        "variant": "spinner--sending-line-under-button"
+      }
+    },
+    {
+      "hash": "f36d01b1453175e094da7a7dcf2337ea6f93c6c9f597280894a5f407a2a2be56",
+      "to": {
+        "kind": "variant",
+        "variant": "confirmation-dialog--name-and-phrase"
+      }
+    },
+    {
       "hash": "f36e29fd22db2bed5e5b56734fc3b4ca2f6e5cd82667d69dc64f73434dbc5a85",
       "to": {
         "kind": "variant",
@@ -3947,7 +4150,7 @@
       "hash": "f444481835d5333226e3239697a47a18064549c3046b48625289ca2ad24d398e",
       "to": {
         "kind": "variant",
-        "variant": "live-activity--overflow-fold"
+        "variant": "menu-bar-extra--overflow-fold"
       }
     },
     {
@@ -3979,10 +4182,17 @@
       }
     },
     {
+      "hash": "f5ab0431090a5948eb798dd8ab925bccab1447c4737f6a78a9a2964e5d0e94a0",
+      "to": {
+        "kind": "variant",
+        "variant": "cookie-consent-banner--illustrated-three-choice"
+      }
+    },
+    {
       "hash": "f60c9f1baa0fc89f74d5e29cdd1864b7469cefacb06a52039aaf715a00c5034d",
       "to": {
         "kind": "variant",
-        "variant": "live-activity--icon-ring"
+        "variant": "menu-bar-extra--icon-ring"
       }
     },
     {
@@ -4010,7 +4220,7 @@
       "hash": "f69eef7b290c8cb9dc1b4d478b86c8ed8f024e05f75c98e465a01141976ab12d",
       "to": {
         "kind": "variant",
-        "variant": "live-activity--notch-island"
+        "variant": "menu-bar-extra--notch-island"
       }
     },
     {
@@ -4059,7 +4269,14 @@
       "hash": "f8ca17d2c88230cc0c8e66585f1095b5fc9f26a5b95826298c5c7d588f3d2264",
       "to": {
         "kind": "variant",
-        "variant": "live-activity--leading-chip"
+        "variant": "menu-bar-extra--leading-chip"
+      }
+    },
+    {
+      "hash": "f8ff30a6382a349c6ab5eb35eaf594af5fdaf06673a30c2f2a3adf4d6c4aa47a",
+      "to": {
+        "kind": "variant",
+        "variant": "unsaved-changes-guard--floating-save-bar"
       }
     },
     {
@@ -4114,6 +4331,13 @@
       }
     },
     {
+      "hash": "fcd958e439decc7a7dbf1cef4c0b9828fcb7413060255e8d618292ab0a61cc72",
+      "to": {
+        "kind": "variant",
+        "variant": "timeline--release-notes-by-kind"
+      }
+    },
+    {
       "hash": "fd185fee705ac0eded201ab49b6689eddb54a123d2b2180f29961393c9e67ed0",
       "to": {
         "kind": "not-brought-in",
@@ -4145,7 +4369,7 @@
       "hash": "fe93f802eac187ec54ead98a3a947028d4339042e4cb7c691f384ebc95266b9e",
       "to": {
         "kind": "variant",
-        "variant": "live-activity--notch-island"
+        "variant": "menu-bar-extra--notch-island"
       }
     },
     {
@@ -4180,7 +4404,7 @@
       "hash": "ff893f2bdf0baa245683d6aa1effb63f6c0c81baebf4f21cd89a1187fcd9cb26",
       "to": {
         "kind": "variant",
-        "variant": "live-activity--leading-chip"
+        "variant": "menu-bar-extra--leading-chip"
       }
     }
   ]

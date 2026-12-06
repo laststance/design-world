@@ -2,40 +2,40 @@
   - 'heading "HUD panel: a settings panel with a section list" [level=1]'
   - paragraph: The settings button opens a small panel with its own list of sections. Settings added later become one more section.
   - heading "Rest" [level=2]
-  - paragraph: "Press the settings button: a small panel opens with a list of sections on the left and the chosen section on the right. A new group of settings is a new row in the list, not a longer card."
+  - paragraph: "Press the settings button: a small panel opens with a list of sections on the left and the chosen section on the right. A new group of settings is a new row in the list, not a longer card. In a narrow window the list moves above the chosen section. Stop ends the session and becomes Start; the transcript button shows the last lines under the bar."
   - group "Cueboard bar, panel open":
     - text: Running
     - button "Show transcript"
-    - group:
-      - group "Settings panel":
-        - text: Cueboard settings
-        - group "Settings sections":
-          - text: Settings sections
-          - radio "Transcript" [checked]
-          - text: Transcript
-          - radio "Bar"
-          - text: Bar
-          - radio "Confirm"
-          - text: Confirm
-          - radio "General"
-          - text: General
-        - heading "Transcript" [level=3]
-        - text: Show transcript
-        - switch "Show transcript" [checked]
-        - text: Fold long lines
-        - switch "Fold long lines" [checked]
-        - text: Text size
-        - slider "Text size": "40"
-        - text: Background opacity
-        - slider "Background opacity": "90"
-        - button "Reset position"
+    - group
     - button "Stop"
+  - group "Settings panel":
+    - text: Cueboard settings
+    - group "Settings sections":
+      - text: Settings sections
+      - radio "Transcript" [checked]
+      - text: Transcript
+      - radio "Bar"
+      - text: Bar
+      - radio "Confirm"
+      - text: Confirm
+      - radio "General"
+      - text: General
+    - heading "Transcript" [level=3]
+    - text: Show transcript
+    - switch "Show transcript" [checked]
+    - text: Fold long lines
+    - switch "Fold long lines" [checked]
+    - text: Text size
+    - slider "Text size": "40"
+    - text: Background opacity
+    - slider "Background opacity": "90"
+    - button "Reset position"
   - heading "Folded" [level=2]
   - paragraph: "With the settings folded away the bar holds only what a running session needs: its state, the transcript and one red Stop."
   - group "Cueboard bar, panel folded":
     - text: Running
     - button "Show transcript"
-    - group
+    - button "Settings"
     - button "Stop"
   - heading "Hover" [level=2]
   - paragraph: The control under the pointer brightens. The second bar holds the settings button hovered.
