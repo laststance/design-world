@@ -813,7 +813,7 @@ What a specimen's rows, headings and introductions do when the window is narrow 
   pointer (a mouse or a trackpad, also on a laptop with a touch screen) the window is scaled to the stage's width (never
   above 1, never below 0.85) and the stage takes the scaled height; otherwise, and where the stage is narrower than
   870.4px (0.85 of 1024px), the specimen lays out at the stage's own width, unscaled, so that no text of it is ever
-  drawn under 0.85 of its size: a specimen's 12px text is drawn at 10.2px at the least. The scale follows the window.
+  drawn under 0.85 of its size: a specimen's 13px text (the floor, "Specimens: feedback, motion and states") is drawn at 11px at the least. The scale follows the window.
 - The still shows first, and the whole pattern is in it at every screen, never cropped: the one at the variant's
   window, or the one taken at a phone's stage (342 by 576) on a screen under 663px. The running specimen replaces it
   once its frame reports ready (fading in over 200ms where motion is welcome). After 8 seconds without a ready frame:
@@ -964,6 +964,15 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   variant: `lib/specimen-window.ts`) and written by `pnpm specimens:record`. Tests: `specimen-files.test.ts` (a narrow
   still beside every variant file, a mobile variant's too), `lib/specimen-window.test.ts` (the window each platform
   gets) and `scripts/specimen-recording.test.ts` (the recorder takes both pictures of a variant).
+  **The narrow still is taken as a phone** (the visual review of #186, `pr186-vl-2`): the stage shows it only to a reader on
+  a phone, whose pointer is coarse, and the specimen that replaces it lays out with a finger's 44px targets
+  (`any-pointer-coarse:`). Taken with a mouse's 40px, the content of the still stood 8 to 24px away from the content of the
+  frame (132 of the 159 elements of `action-sheet--note-actions`, 151 of 211 of `app-shortcut--home-screen`), and the page
+  moved when the specimen came in. A variant's own still is taken with a mouse in its own window, as a laptop shows it;
+  its narrow still with a touch screen (`narrowStillContextOf`, `lib/specimen-window.ts`: `isMobile`, `hasTouch`), by the
+  recorder and by `tests/site/stills.spec.ts` alike. Proof: `tests/site/narrow-still-phone.spec.ts` holds the box of every
+  element of the specimen page opened as the recording opens it to the box in the stage's live frame on a phone (no box
+  more than a pixel apart) for six variants, and finds the fault on a still taken with a mouse.
 - **A Tab stop lies whole inside the window.** The specimen's document keeps a band of 240px above and below the middle
   of its window (`SpecimenDocument.astro`: `scroll-padding-block: min(240px, 35vh)`), so that a control at an edge is
   revealed whole; a stop up to 224px high comes in whole, and a taller one (a table's scrolling region of 553px, a
@@ -1281,7 +1290,7 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
     every specimen of the catalog, whatever day it was added (its other causes are read from 7 December on), and keeps
     the document's variables; `tests/site/specimen-faces.spec.ts` reads the computed first family of every text of every
     specimen page, in a browser, and fails on a machine's monospace face from a class or a declaration alike.
-  - Geist Mono is set at 12px, 13px or 16px, where the runner's rounding of the face's descent (0.295 em) agrees with the
+  - Geist Mono is set at 13px or 16px (12px lies under the floor of text, "Specimens: feedback, motion and states"), where the runner's rounding of the face's descent (0.295 em) agrees with the
     Mac's. At 14px (4.13px of descent) and 15px (4.43px) the descent rounds down, and Blink on Linux then borrows a pixel
     from the ascent: every line of that size stands a pixel higher than in the still, 6% of the pixels of a page of
     mono text (the terminal transcript of the Chat bubble). A page of mono text sets its lines at whole pixels too
@@ -2258,3 +2267,28 @@ antialiased`, `-moz-osx-font-smoothing: grayscale`), breaks a heading in balance
   A specimen never sets `vertical-align` on inline code to another value to lift it. Test:
   `tests/site/specimen-document.spec.ts` puts a marker with no size on the baseline inside every inline code and right
   after it, on every static specimen page, and fails on a difference of half a pixel.
+- **No text of a specimen is drawn under 13px** (the visual review of version 1, `S6` and `W5`: 73 of 211 pages had text
+  under 13px, chart labels were 10 to 11px and the stop names of the delivery card 11px). The floor is the site's own label
+  step (`--type-label`, "Type": nothing goes below 13px), and it holds for every text a reader is meant to read, at 342,
+  390, 768 and 1280px, whether the text stands in HTML, in an SVG drawn smaller than its `viewBox`, under a `transform` or
+  a `scale`, or inside an `aria-hidden` picture (the key's samples and a chart are read by the eye all the same). The
+  document raises Tailwind's smallest step to 13px (`--text-xs`, line height kept at 16px, `SpecimenDocument.astro`), and
+  a specimen writes no size under `0.8125rem` or `13px`: not in a class (`text-[11px]`), not in a style sheet
+  (`font-size: 0.75rem`, the `font:` shorthand, the lower end of a `max()` or a `clamp()`), not in an SVG's user units. An
+  SVG that scales with its box is set in user units that hold 13px at its narrowest box, the stage's 342px window: a chart
+  of a `viewBox` 340 wide whose box is 282px at 342px takes 16 units (`specimens/chart/sales-three-ways.html`). A picture
+  whose subject is small text (the words inside an app icon at 24px, a page shrunk to fit a phone, a wireframe whose
+  words only stand for words) says so in its markup, `data-small-text="<why, in 20 characters or more>"`, and the test
+  leaves its text out: a rule has no list of exceptions kept in a test, and a reason that is no reason is a fault of its
+  own. Test: `tests/site/specimen-text.spec.ts` reads every text node that a reader sees (`checkVisibility`, no clipped
+  text for a screen reader) on every specimen page, its computed size times the scale of its drawing (the screen matrix of an
+  SVG, the `transform` and `scale` above an HTML element), at the four widths, and is proved on a page that is wrong in
+  each way.
+- **A press on a control that only a hover opened holds what the hover opened** (the E2E failure of
+  `specimen-feedback.spec.ts` on `floating-navbar--inset-blurred-bar`: "its press looks like its hover or like rest"). The
+  link "Build" had a press (`active:brightness-[.82]`), but the panel it stands in was gone by then: a mouse that
+  opens the "Product" panel by hovering and goes down on the button without letting it up there (the walk of the feedback
+  spec, a reader who changes their mind) left the panel to close 140ms after the pointer went, and the next control's
+  pictures at rest, hovered and pressed were the picture of an empty page. The button going down pins the panel it hovered
+  open (a mouse or a pen; a finger has no hover), and the click that ends that press does not close it again.
+  Test: `specimens/floating-navbar/BarDropdown.test.tsx` and `tests/site/specimen-feedback.spec.ts`.
