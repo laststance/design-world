@@ -1,0 +1,15 @@
+{
+  "id": "transactional-email--verify-button-with-paste-link",
+  "entry": "transactional-email",
+  "title": "Verify button with paste link",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "One sentence names the step, one big button does it, and the same address is also written out as a plain link under the words paste this link for a mail app that blocks buttons.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "transactional-email/verify-paste-link.html",
+  "position": 3,
+  "sourceHash": "acf9a99096ced94e23a69e65058a4690f46f5eb770a4e2ad661f1d5ab62e66d4"
+}

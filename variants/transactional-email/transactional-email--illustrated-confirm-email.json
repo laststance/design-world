@@ -1,0 +1,15 @@
+{
+  "id": "transactional-email--illustrated-confirm-email",
+  "entry": "transactional-email",
+  "title": "Illustrated confirm email",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "A drawing of the message itself sets a friendly tone, two short lines say why the mail came, and one centred button finishes the job.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "transactional-email/confirm-illustrated.html",
+  "position": 2,
+  "sourceHash": "5ae38dad4e410e69070a9624c490fc1d4be6c8d4f5b2bdaa1a2ace9f9bf60d09"
+}

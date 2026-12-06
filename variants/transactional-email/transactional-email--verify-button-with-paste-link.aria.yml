@@ -1,0 +1,28 @@
+- main:
+  - region "Verify your email for Cindermoss":
+    - heading "Verify your email for Cindermoss" [level=1]
+    - paragraph: The Cindermoss Company to me
+    - paragraph: Almost there. To finish verifying your email, press the big blue button.
+    - link "Verify email address":
+      - /url: "#evl-result"
+    - paragraph: "Or paste this link into Cindermoss:"
+    - link "https://cindermoss.example/verify?mode=email&token=demo-7xq2-not-real":
+      - /url: "#evl-result"
+    - paragraph: Thanks,
+    - paragraph: The Membership Team
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: The button answers a pointer, the keyboard and a press. A mail app that blocks buttons, or a reader who copies the link into another browser, is served by the same address written out in plain text. Each look is held still here and named.
+    - list:
+      - listitem:
+        - heading "Hover" [level=3]
+        - paragraph: Under a pointer the button turns a shade lighter.
+      - listitem:
+        - heading "Focus" [level=3]
+        - paragraph: A double ring stands off the button for the keyboard.
+      - listitem:
+        - heading "Press" [level=3]
+        - paragraph: The button darkens and its words give a little while held.
+      - listitem:
+        - heading "Plain text copy" [level=3]
+        - paragraph: With no button, the same sentence and the written-out link do the whole job.

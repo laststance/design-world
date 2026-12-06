@@ -1,0 +1,23 @@
+- main:
+  - region "Your Tarnbook sign-in code":
+    - heading "Your Tarnbook sign-in code" [level=1]
+    - paragraph: Tarnbook to me
+    - paragraph: Tarnbook
+    - paragraph: Welcome to Tarnbook, the notebook for slow thinking.
+    - paragraph: "Copy this code and paste it into your Tarnbook sign-in screen:"
+    - paragraph:
+      - code: WZRHMNK
+    - paragraph: Having trouble? Reply to this email and a person will help you.
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: A click on the code above selects all seven letters at once. The mail looks different when a mail app blocks pictures or when the code is selected, and each look is held still here and named.
+    - list:
+      - listitem:
+        - heading "Default" [level=3]
+        - paragraph: The logo is a picture. The code is real text in a white chip of monospace letters.
+      - listitem:
+        - heading "Pictures blocked" [level=3]
+        - paragraph: The logo gives way to its alt text. The code is text, so the mail still works.
+      - listitem:
+        - heading "Code selected" [level=3]
+        - paragraph: One click highlights the whole code, ready to copy. No letter is picked up by hand.

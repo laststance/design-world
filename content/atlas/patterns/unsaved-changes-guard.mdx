@@ -1,0 +1,109 @@
+---
+title: 'Unsaved changes guard'
+description: 'An unsaved changes guard tells a person that their edits are not kept yet, and asks them to save or discard before a way out is allowed to throw the edits away.'
+type: term
+mode: wide
+area: patterns
+otherNames:
+  - 'Dirty state warning'
+  - 'Leave site dialog'
+  - 'Communicating unsaved changes'
+  - 'Beforeunload prompt'
+  - 'Discard changes prompt'
+describedAs:
+  - 'a bar that slides up at the bottom of the page as soon as I change something, with Reset and Save'
+  - 'the question I get when I press Back after typing in a form: leave anyway?'
+  - 'a warning that what I typed will be lost if I close this tab'
+  - 'a form that notices I touched it and does not let me walk away without choosing save or discard'
+  - 'a floating strip with a red Reset and a green Save that disappears once I save'
+describedAsJa:
+  - '何か変えた途端に画面の下に出てきて、リセットと保存が並ぶ細い帯'
+  - 'フォームに入力したあとに戻るボタンを押すと、このまま離れますかと聞かれる画面'
+  - 'タブを閉じると、書いた内容が消えますよと知らせてくれる警告'
+  - '触ったことを覚えていて、保存か破棄を選ぶまで離れさせない入力画面'
+  - '保存を押すと消えて、保存しましたの一言に変わる、浮かんだボタンの帯'
+notTheSameAs:
+  - entry: autosave
+    difference: 'autosave keeps the work without asking; a guard exists for the work that is not kept and would be lost'
+  - entry: confirmation-dialog
+    difference: 'a confirmation dialog asks before any weighty action; a guard asks only while unsaved edits would be thrown away'
+usedFor: 'Settings pages, long forms, editors and admin screens use it wherever edits wait for a press of Save. It keeps the page honest about what is changed and what is not, in a bar that appears on the first edit or in a question before a way out. The aim is to stop one stray click from throwing work away, and to stay silent when nothing would be lost.'
+checks:
+  - 'The bar or the question shows only while the values differ from the saved ones, so typing the old value back makes it go away.'
+  - 'Its buttons say what they do, such as Save, Reset, Keep editing and Discard changes, and the safe one is the default.'
+  - 'While the save runs the buttons dim, and the same place then says in words that the changes are saved.'
+  - 'A screen reader is told that there are unsaved changes without the focus being taken from the field being edited.'
+  - 'Every way out that would throw the edits away is covered, and a way out that loses nothing asks no question.'
+read:
+  - title: 'Unsaved changes guard'
+    url: 'https://vocab.design/unsaved-changes-guard'
+    publisher: 'vocab.design'
+    kind: 'Glossary'
+    lookFor: 'the heading "Unsaved changes guard" with its other names, the dirty flag that is true only when the values differ, and the advice that the buttons say what they do'
+  - title: 'Communicating unsaved changes'
+    url: 'https://cloudscape.design/patterns/general/unsaved-changes/'
+    publisher: 'Cloudscape Design System'
+    kind: 'Guidelines'
+    lookFor: 'the key concepts of data loss prevention and the heading "Confirm only when necessary"'
+  - title: 'BeforeUnloadEvent'
+    url: 'https://developer.mozilla.org/en-US/docs/Web/API/BeforeUnloadEvent'
+    publisher: 'MDN Web Docs'
+    kind: 'Documentation'
+    lookFor: 'the event that lets a page ask the browser to confirm before the tab or window closes'
+see: []
+platform: web
+tier: 2
+search:
+  keywords:
+    - dirty state warning
+    - leave site dialog
+    - communicating unsaved changes
+    - beforeunload prompt
+    - discard changes prompt
+    - bar
+    - slides
+    - bottom
+    - page
+    - soon
+    - i
+    - change
+    - something
+    - reset
+    - save
+    - question
+    - get
+    - press
+    - back
+    - typing
+    - form
+    - anyway
+    - what
+    - typed
+    - will
+    - lost
+    - if
+    - close
+    - tab
+    - notices
+    - touched
+    - does
+    - let
+    - me
+    - walk
+    - away
+    - without
+    - choosing
+    - floating
+    - strip
+    - red
+    - green
+    - disappears
+    - once
+    - 何か変えた途端に画面の下に出てきて、リセットと保存が並ぶ細い帯
+    - フォームに入力したあとに戻るボタンを押すと、このまま離れますかと聞かれる画面
+    - タブを閉じると、書いた内容が消えますよと知らせてくれる警告
+    - 触ったことを覚えていて、保存か破棄を選ぶまで離れさせない入力画面
+    - 保存を押すと消えて、保存しましたの一言に変わる、浮かんだボタンの帯
+---
+
+<EntryPage />
