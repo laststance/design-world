@@ -440,8 +440,9 @@ text, and at least 95 in 100 of them with the right entry among the first three 
 - **Round 8 (2026-12-06, #361).** The proof was asked with a filter that kept the counts alone, by an author who never
   read it: 170 of 180 on the search as it is, as #358 measured. A variant of the fusion (the words' value to the power
   0.7) was asked once more, 169, and was taken out because its gain on the read sets (3 of 917) was the noise of choosing
-  one of sixty variants, not because of that count. The proof stays under the 171 it needs; `CLAUDE.md` (round 8) says
-  what was tried.
+  one of sixty variants, not because of that count. Round 9 (#361) kept nothing either (a stronger meaning model, and
+  phrases added to the entries nearest another, each under the bar of 9 more of the scored half), so the proof was not
+  asked again. It stays at 170, under the 171 it needs; `CLAUDE.md` (rounds 8 and 9) says what was tried.
 - `tests/site/search-proof.spec.ts` types each active question into the search box of the build, in a browser, once the
   box has fetched the meaning layer, and fails when the rows differ from the file, so a results file that is out of date, or that the box would not give, fails the
   end-to-end run. The unit test of the file fails below 95 in 100.

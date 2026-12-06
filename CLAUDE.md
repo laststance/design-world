@@ -163,6 +163,35 @@ A reference site about interface design for developers who build UI with a codin
   writers had not touched lost 6), so the phrases were taken back. The proof, asked once on the search as it is, counts
   only: 170 of 180 (English 85, Japanese 85), as #358 measured. From round 8 on a change is kept only when B rises by 9
   or more (a point of 917) and no language falls.
+- Round 9 (2026-12-07, issue #361) kept nothing either: neither of the two levers that round 8 left reached the bar of
+  B 842 (833 and 9) with no language lower, so the proof was not asked again and stays at 170. Lever 1, a stronger
+  meaning signal, measured offline (each model's own tokenizer and mean in Python, the questions read through the table
+  cut to the catalog's pieces as the site's file holds it, the same three bags, the share of each language chosen on A;
+  sizes are the cut table and the entries' vectors in int8, gzipped). Today's `potion-multilingual-128M` gives B 685
+  there by the meaning alone (English 355, Japanese 330; 690 on the site) and 831 fused (411, 420; 833 on the site),
+  3.1 MB. English: `minishlab/potion-retrieval-32M` (MIT; alone 378, fused 405, 4.0 MB), `minishlab/potion-base-32M`
+  (MIT; 400, 414, 3.7 MB; 413 at 256 numbers, 2.0 MB), `sentence-transformers/static-retrieval-mrl-en-v1` (Apache-2.0;
+  361, 407, 7.6 MB; 340 and 402 at 256), `sentence-transformers/static-similarity-mrl-multilingual-v1` (Apache-2.0;
+  387, 416, 8.7 MB; 379 and 417 at 256, 2.2 MB). Japanese: the same multilingual model (339, 415 at 1,024 numbers; 420
+  at 512, 4.4 MB) and `hotchpotch/static-embedding-japanese` (MIT; 383 alone, 424 fused with its Japanese bag alone,
+  7.8 MB; 422 at 512, 3.9 MB; 418 at 256, 2.0 MB). The best pair, the multilingual similarity model at 256 numbers for
+  English and the Japanese model at 1,024 for Japanese, gives B 841 (417, 424) for about 10 MB against today's 3.3; an
+  average of either with today's model gives 840 for about 13 MB. Read through the whole tables, not cut, the averages
+  reached 844 and 845, which a file of the catalog's pieces cannot give. The meaning alone gained up to 45 for
+  English and 53 for Japanese, and the fusion kept 6 and 4 of them (against 831 in the same measure): the words already
+  find what the better meaning finds. A sentence encoder run at build time embeds the entries but not a reader's question, so it cannot help, and a
+  model in the browser stays out of bounds for its weight. Lever 2, phrases added and none replaced: with the cap raised
+  to thirty for the trial, four fresh writers, who saw each entry's page and the pages of its `notTheSameAs` entries and
+  its three nearest by meaning and never a question, added up to ten phrases of each language (1,540 English, 1,540
+  Japanese) to the 154 entries nearest another entry by meaning (a cosine of 0.829 or more), saying what tells each from
+  its neighbours. A 788 to 787 (English 385 to 381, Japanese 403 to 406), B 833 to 816 (English 411 to 409, Japanese
+  422 to 407); a field length of 0.5 or 0.75 (B 818, 821) or a coverage power of 2.5 (817) did not mend it. The loss is
+  in the words (alone, B 806 to 791; the meaning of the new phrases with the old words gives 832): a third of the
+  entries holding half as many phrases again draws the questions of the other two thirds (the Japanese questions of
+  untouched entries in B lost 16 and gained none). The phrases and the cap were taken back. What the evidence leaves:
+  phrases added to every entry alike, as round 5 added its second ten, so that no third outweighs the rest, or a words'
+  coverage that a page's number of phrases does not tilt; a meaning model alone is worth at most 8 of B at three times
+  the file.
 - The same patch also changes what a reader sees of a search, and none of how it ranks (the little words, the plural
   fold and the separator moved from `orama-index.ts` to `src/search/words.ts`, which the dialog's marks read too):
   the dialog's `highlight` marks whole words the way the index matches them, its windows of text begin and end
