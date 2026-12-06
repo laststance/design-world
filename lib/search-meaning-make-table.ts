@@ -59,12 +59,14 @@ export function piecesUsedBy(
   const used = new Set<number>()
   // Each text is cut as a query would be, and every piece of the cut is kept
   for (const text of texts) {
+    // Every piece of the cut is kept
     for (const index of tokenizeMeaning(unigram, text)) {
       used.add(index)
     }
   }
   // The pieces that spell a word out, whether or not a text used them
   for (const [index, [piece]] of vocabulary.entries()) {
+    // A piece that is one letter, digit, mark or kana is kept
     if (SPELLED_CHARACTER.test(piece.replace(SPACE_MARK, ''))) {
       used.add(index)
     }

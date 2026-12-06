@@ -3,7 +3,6 @@ import { expect, test } from 'vitest'
 import {
   embedMeaning,
   fuseMeaning,
-  MEANING_BAGS,
   meaningDataOf,
   meaningScoresOf,
   packMeaning,
@@ -67,7 +66,8 @@ test('reads back the table, the pieces and the entries’ vectors that were pack
   expect(data.routes).toEqual(['/atlas/a', '/atlas/b'])
   expect([...data.table]).toEqual([127, 0, 120, 30, 0, 127, 90, 90])
   expect(data.unigram.pieces).toEqual(['▁cat', '▁feline', '▁dog', '▁pet'])
-  expect(data.bags.length).toBe(2 * MEANING_BAGS * 2)
+  // Two entries, three vectors each, two numbers in each
+  expect(data.bags.length).toBe(12)
 })
 
 test('refuses bytes that are no meaning file, and a file cut short', () => {

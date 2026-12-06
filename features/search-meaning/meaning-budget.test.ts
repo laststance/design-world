@@ -59,8 +59,10 @@ test('cuts the phrases of every entry, in both languages, with fewer than one ch
   // Act
   let characters = 0
   let heldByAPiece = 0
+  // Each phrase of each entry is cut and counted
   for (const phrase of phrases) {
     characters += [...phrase.normalize('NFKC').replaceAll(/\s/gu, '')].length
+    // Each piece of the cut holds its characters
     for (const piece of tokenizeMeaning(unigram, phrase)) {
       heldByAPiece += [...(unigram.pieces[piece] ?? '').replace('▁', '')].length
     }

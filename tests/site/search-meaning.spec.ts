@@ -80,6 +80,7 @@ test.describe('the meaning layer of the search', { tag: '@desktop' }, () => {
     // Arrange
     const requested: string[] = []
     page.on('request', (request) => {
+      // Only the meaning file's requests are of interest
       if (request.url().includes('search-meaning')) {
         requested.push(request.url())
       }

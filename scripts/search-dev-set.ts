@@ -67,6 +67,7 @@ if (!existsSync(SEARCH_INDEX)) {
 const isHeld = process.argv.includes('--held')
 // The words alone, as the dialog ranks until the meaning layer has been fetched; otherwise the layer is read from the build
 const wordsOnly = process.argv.includes('--words')
+// Without the meaning layer's file there is nothing to fuse with
 if (!wordsOnly && !existsSync(MEANING_FILE)) {
   console.error(`${MEANING_FILE} is missing: run pnpm build first.`)
   process.exit(2)

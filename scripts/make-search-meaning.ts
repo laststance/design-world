@@ -33,6 +33,7 @@ const MODEL_FOLDER =
  */
 async function fetchModel(): Promise<void> {
   mkdirSync(MODEL_FOLDER, { recursive: true })
+  // Each file the maker reads
   for (const [name, hash] of Object.entries(MODEL.files)) {
     const path = join(MODEL_FOLDER, name)
     // A file kept from an earlier run is not fetched again
