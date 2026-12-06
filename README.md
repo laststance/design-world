@@ -437,6 +437,11 @@ text, and at least 95 in 100 of them with the right entry among the first three 
     entry in the first three 19 times (the 22 questions they replaced, 21 times); the 158 kept questions 151 times, as
     before. The proof is under the 171 it needs, and the test of the 95 % rate says so: it was not changed, and nothing was
     tuned, rewritten or run again after the number was known.
+- **Round 8 (2026-12-06, #361).** The proof was asked twice, with a filter that kept the counts alone, by an author who
+  never read it: 170 of 180 on the search of round 7, as #358 measured, and **169** (English 84, Japanese 85) once the
+  fusion raised the words' value to the power 0.7, a change kept because the half of the read sets that was only scored
+  rose by 3 of 917 with no language and no group lower. Nothing was tuned after either number. The proof stays under the
+  171 it needs; `CLAUDE.md` (round 8) says what was tried and what the numbers leave as the next step.
 - `tests/site/search-proof.spec.ts` types each active question into the search box of the build, in a browser, once the
   box has fetched the meaning layer, and fails when the rows differ from the file, so a results file that is out of date, or that the box would not give, fails the
   end-to-end run. The unit test of the file fails below 95 in 100.

@@ -136,6 +136,38 @@ test('puts the entry that is close in meaning above an entry the words rank high
   expect(fused).toEqual(['/atlas/b', '/atlas/a'])
 })
 
+test('lifts the entry closest in meaning above one the words rank four times higher, since the words count on a gentle scale', () => {
+  // Arrange
+  const routes = ['/atlas/worded', '/atlas/meant']
+  const words = [
+    { route: '/atlas/worded', tier: 0, value: 10 },
+    { route: '/atlas/meant', tier: 0, value: 2.5 },
+  ]
+  const scores = new Float32Array([0.1, 0.9])
+
+  // Act
+  const fused = fuseMeaning(words, scores, routes, 12)
+
+  // Assert
+  expect(fused).toEqual(['/atlas/meant', '/atlas/worded'])
+})
+
+test('keeps the order of the words when the entry closest in meaning holds a fifth of the best words value', () => {
+  // Arrange
+  const routes = ['/atlas/worded', '/atlas/meant']
+  const words = [
+    { route: '/atlas/worded', tier: 0, value: 10 },
+    { route: '/atlas/meant', tier: 0, value: 2 },
+  ]
+  const scores = new Float32Array([0.1, 0.9])
+
+  // Act
+  const fused = fuseMeaning(words, scores, routes, 12)
+
+  // Assert
+  expect(fused).toEqual(['/atlas/worded', '/atlas/meant'])
+})
+
 test('keeps the page the question names above an entry that is closer in meaning', () => {
   // Arrange
   const routes = ['/atlas/named', '/atlas/close']

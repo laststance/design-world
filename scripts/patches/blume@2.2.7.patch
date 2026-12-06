@@ -4484,7 +4484,7 @@ diff --git a/b/dist/types/search/meaning.d.ts b/dist/types/search/meaning.d.ts
 new file mode 100644
 --- /dev/null
 +++ b/dist/types/search/meaning.d.ts
-@@ -0,0 +1,191 @@
+@@ -0,0 +1,202 @@
 +/**
 + * The meaning layer of the search: a static table of word vectors, a Unigram
 + * tokenizer that cuts a text into the pieces of the table, the mean of their
@@ -4642,6 +4642,16 @@ new file mode 100644
 +export declare const meaningScoresOf: (data: MeaningData, query: Float32Array) => Float32Array;
 +/** How much of a page's fused value its words' value is; the rest is its closeness in meaning. */
 +export declare const WORD_SHARE = 0.6;
++/**
++ * The power the words' value, over the largest of the question, is raised to
++ * before it is weighed. A question's words' values fall steeply from its best
++ * page (the coverage counts squared), so that a page they rank a little lower
++ * kept almost nothing of its words' part; below 1 the scale is gentler, and
++ * its closeness in meaning can still count. Round 8 (#361): 0.7 of the read
++ * sets' half that was only scored rose by 3 of 917, and the half tuned on
++ * stayed as it was.
++ */
++export declare const WORD_POWER = 0.7;
 +/** What the fusion needs of a page the words found. */
 +export interface WordPage {
 +    /** The page's route. */
@@ -4657,9 +4667,10 @@ new file mode 100644
 +}
 +/**
 + * Puts the pages the words found in an order that counts their closeness in
-+ * meaning too. A page's value is `WORD_SHARE * word / largest word + (1 -
-+ * WORD_SHARE) * meaning`, the word value divided by the largest of the
-+ * question, the closeness in meaning scaled from 0 at the 20th best entry to 1
++ * meaning too. A page's value is `WORD_SHARE * (word / largest word) **
++ * WORD_POWER + (1 - WORD_SHARE) * meaning`, the word value divided by the
++ * largest of the question and raised to {@link WORD_POWER}, the closeness in
++ * meaning scaled from 0 at the 20th best entry to 1
 + * at the best (an entry below the 20th, or a page that is no entry, has 0). The
 + * pages the question names stay first, by {@link WordPage.tier}. A page that no
 + * word of the question found is never brought in: of the 1,835 questions read
@@ -4710,7 +4721,7 @@ diff --git a/b/src/search/meaning.ts b/src/search/meaning.ts
 new file mode 100644
 --- /dev/null
 +++ b/src/search/meaning.ts
-@@ -0,0 +1,472 @@
+@@ -0,0 +1,484 @@
 +/**
 + * The meaning layer of the search: a static table of word vectors, a Unigram
 + * tokenizer that cuts a text into the pieces of the table, the mean of their
@@ -5110,6 +5121,17 @@ new file mode 100644
 +/** How much of a page's fused value its words' value is; the rest is its closeness in meaning. */
 +export const WORD_SHARE = 0.6;
 +
++/**
++ * The power the words' value, over the largest of the question, is raised to
++ * before it is weighed. A question's words' values fall steeply from its best
++ * page (the coverage counts squared), so that a page they rank a little lower
++ * kept almost nothing of its words' part; below 1 the scale is gentler, and
++ * its closeness in meaning can still count. Round 8 (#361): 0.7 of the read
++ * sets' half that was only scored rose by 3 of 917, and the half tuned on
++ * stayed as it was.
++ */
++export const WORD_POWER = 0.7;
++
 +/** The entry whose closeness in meaning marks the foot of the scale: the 20th best, which scores 0. */
 +const SCALE_FOOT = 20;
 +
@@ -5129,9 +5151,10 @@ new file mode 100644
 +
 +/**
 + * Puts the pages the words found in an order that counts their closeness in
-+ * meaning too. A page's value is `WORD_SHARE * word / largest word + (1 -
-+ * WORD_SHARE) * meaning`, the word value divided by the largest of the
-+ * question, the closeness in meaning scaled from 0 at the 20th best entry to 1
++ * meaning too. A page's value is `WORD_SHARE * (word / largest word) **
++ * WORD_POWER + (1 - WORD_SHARE) * meaning`, the word value divided by the
++ * largest of the question and raised to {@link WORD_POWER}, the closeness in
++ * meaning scaled from 0 at the 20th best entry to 1
 + * at the best (an entry below the 20th, or a page that is no entry, has 0). The
 + * pages the question names stay first, by {@link WordPage.tier}. A page that no
 + * word of the question found is never brought in: of the 1,835 questions read
@@ -5174,7 +5197,7 @@ new file mode 100644
 +      route: page.route,
 +      tier: page.tier,
 +      value:
-+        WORD_SHARE * (page.value / largest) +
++        WORD_SHARE * (page.value / largest) ** WORD_POWER +
 +        (1 - WORD_SHARE) * meaningOf(page.route),
 +    }))
 +    .toSorted(

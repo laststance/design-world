@@ -613,6 +613,9 @@ test("Blume's search fuses the words' order with the entries' closeness in meani
     meaningWeighsTheWordsAtSixTenths: meaning.includes(
       'export const WORD_SHARE = 0.6;',
     ),
+    meaningEasesTheWordsScaleToSevenTenths:
+      meaning.includes('export const WORD_POWER = 0.7;') &&
+      meaning.includes('WORD_SHARE * (page.value / largest) ** WORD_POWER +'),
     meaningNeverAnswersAlone: meaning.includes('if (words.length === 0) {'),
     indexExposesTheWordsValue: index.includes('export const queryOramaScored'),
     indexFusesAnAnswer: index.includes('export const queryOramaFused'),
@@ -639,6 +642,7 @@ test("Blume's search fuses the words' order with the entries' closeness in meani
     meaningExportsTheFusion: true,
     meaningExportsTheTokenizer: true,
     meaningWeighsTheWordsAtSixTenths: true,
+    meaningEasesTheWordsScaleToSevenTenths: true,
     meaningNeverAnswersAlone: true,
     indexExposesTheWordsValue: true,
     indexFusesAnAnswer: true,
