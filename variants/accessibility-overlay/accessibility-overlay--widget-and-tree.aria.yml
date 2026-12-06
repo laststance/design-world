@@ -4,22 +4,22 @@
   - heading "Widget panel (made up)" [level=2]
   - group "Text size":
     - text: Text size
-    - radio "● Normal" [checked]
-    - text: ● Normal
-    - radio "○ Larger"
-    - text: ○ Larger
+    - radio "Normal" [checked]
+    - text: Normal
+    - radio "Larger"
+    - text: Larger
   - group "Contrast":
     - text: Contrast
-    - radio "● Normal" [checked]
-    - text: ● Normal
-    - radio "○ High"
-    - text: ○ High
+    - radio "Normal" [checked]
+    - text: Normal
+    - radio "High"
+    - text: High
   - group "Spacing":
     - text: Spacing
-    - radio "● Normal" [checked]
-    - text: ● Normal
-    - radio "○ Wide"
-    - text: ○ Wide
+    - radio "Normal" [checked]
+    - text: Normal
+    - radio "Wide"
+    - text: Wide
   - paragraph: These three settings change the page beside this panel. Nothing else happens.
   - heading "The page under the widget (made up)" [level=2]
   - heading "The page's accessibility tree, whatever the settings" [level=2]

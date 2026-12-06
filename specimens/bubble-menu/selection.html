@@ -149,7 +149,7 @@
           >
             <span class="i" aria-hidden="true">I</span>
           </button>
-          <button type="button" class="f is-focus" aria-label="Link">
+          <button inert type="button" class="f is-focus" aria-label="Link">
             <svg class="ic" viewBox="0 0 20 20" aria-hidden="true">
               <path
                 d="M8.5 11.5l3-3M7 9l-2 2a2.8 2.8 0 0 0 4 4l2-2M13 11l2-2a2.8 2.8 0 0 0-4-4l-2 2"
@@ -414,9 +414,13 @@
     font-family: Georgia, 'Times New Roman', serif;
     font-weight: 600;
   }
-  .sp .f:hover,
   .sp .f.is-hover {
     background: #444444;
+  }
+  @media (hover: hover) {
+    .sp .f:hover {
+      background: #444444;
+    }
   }
   .sp .f.on {
     background: #f5f5f5;
@@ -432,8 +436,10 @@
     color: #8a8a8a;
     cursor: not-allowed;
   }
-  .sp .f:disabled:hover {
-    background: transparent;
+  @media (hover: hover) {
+    .sp .f:disabled:hover {
+      background: transparent;
+    }
   }
 
   /* The two things that are not a bubble menu, drawn as pictures. */
@@ -494,5 +500,27 @@
     .sp .f {
       transition: background-color 0.15s ease;
     }
+  }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  @media (hover: hover) {
+    .sp button.f.on:hover:not(:disabled, [aria-disabled='true']) {
+      filter: brightness(1.12);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp button.f.on {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out,
+        opacity 150ms ease-out;
+    }
+  }
+
+  .sp button.f:active:not(:disabled, [aria-disabled='true']),
+  .sp button.f.on:active:not(:disabled, [aria-disabled='true']) {
+    filter: brightness(0.82);
   }
 </style>

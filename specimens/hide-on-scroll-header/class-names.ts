@@ -38,9 +38,9 @@ export const BRAND_MARK_CLASS = 'size-6 rounded-md bg-neutral-200'
 export const SEARCH_FIELD_CLASS =
   'h-11 min-w-0 flex-1 rounded-md border border-white/20 bg-neutral-950 px-3 text-sm text-neutral-50 placeholder:text-neutral-400 hover:border-white/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
 
-/** The header's menu button: 44 px tall, lighter while the menu is open. */
+/** The header's menu button: 44 px tall, lighter while the menu is open. Its icon comes last, so the icon's side (`pr-2.5`) has 2px less room than the words' side (`pl-3`). */
 export const MENU_BUTTON_CLASS =
-  'inline-flex h-11 shrink-0 items-center gap-2 rounded-md border border-white/20 bg-white/5 px-3 text-sm font-medium text-neutral-50 hover:border-white/40 hover:bg-white/10 active:border-white/70 active:bg-white/5 data-popup-open:border-white/60 data-popup-open:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+  'inline-flex h-11 shrink-0 items-center gap-2 rounded-md border border-white/20 bg-white/5 pl-3 pr-2.5 text-sm font-medium text-neutral-50 hover:border-white/40 hover:bg-white/10 active:border-white/70 active:bg-white/5 data-popup-open:border-white/60 data-popup-open:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
 /** The box that holds the open menu, above the page and the header. */
 export const MENU_POSITIONER_CLASS = 'z-50'

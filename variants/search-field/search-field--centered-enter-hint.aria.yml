@@ -1,0 +1,26 @@
+- main:
+  - heading "Fernlight home" [level=1]
+  - search:
+    - text: Search the notebook
+    - searchbox "Search the notebook": soil
+    - button "Enter, run the search": Enter
+  - status
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Each look the field takes, held still. The live field above is the real thing.
+    - list:
+      - listitem:
+        - heading "Empty" [level=3]
+        - paragraph: "The placeholder shows, and the Enter hint is dim: there is nothing to submit yet."
+      - listitem:
+        - heading "Focused" [level=3]
+        - paragraph: A blue border and the white ring on the field. The blurred page behind stays out of the way.
+      - listitem:
+        - heading "Typing" [level=3]
+        - paragraph: "Once the field holds text the hint turns brighter: Enter, or a press on the hint, will search."
+      - listitem:
+        - heading "Hint pressed" [level=3]
+        - paragraph: "The hint is a button: a press darkens it and its word gives a little, and it submits like Enter."
+      - listitem:
+        - heading "Submitted" [level=3]
+        - paragraph: A line under the field says how many pages matched, and the pages are listed. It is read out as it appears.

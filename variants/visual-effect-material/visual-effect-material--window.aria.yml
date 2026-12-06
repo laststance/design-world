@@ -1,6 +1,6 @@
 - main:
   - heading "Visual effect material" [level=1]
-  - paragraph: The frosted, see-through layer behind a Mac sidebar, title bar, popover or heads-up panel. Each region blurs what lies behind it by its own amount.
+  - paragraph: The frosted, see-through layer behind a desktop sidebar, title bar, popover or heads-up panel. Each region blurs what lies behind it by its own amount.
   - checkbox "Reduce transparency"
   - text: Reduce transparency
   - heading "Active window" [level=2]

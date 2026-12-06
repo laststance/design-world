@@ -1,0 +1,33 @@
+- main:
+  - heading "Agent working pill" [level=1]
+  - region "Workspace":
+    - group "Brindle status":
+      - paragraph: Brindle is using the computer
+      - button "Stop"
+  - paragraph: Press Stop and the pill says "Stopping", then settles on "stopped". Resume starts the work again.
+  - status: Brindle is using the computer.
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every look of the pill above, held still and named.
+    - list:
+      - listitem:
+        - heading "Working" [level=3]
+        - paragraph: The orb glows, the label ends in dots that count up to three and a band of light crosses its words. The pill keeps one width.
+      - listitem:
+        - heading "Hover on Stop" [level=3]
+        - paragraph: The button under the pointer is a shade lighter, so a press that stops the work is no surprise.
+      - listitem:
+        - heading "Focus on Stop" [level=3]
+        - paragraph: A white ring stands round the button for a reader on the keyboard, whatever the pill is doing.
+      - listitem:
+        - heading "Press on Stop" [level=3]
+        - paragraph: The button darkens and its words give a little while it is held. Under reduced motion only the shade shows.
+      - listitem:
+        - heading "Stopping" [level=3]
+        - paragraph: The button is dimmed and says "Stopping". It still takes the keyboard, so the focus never falls to the page.
+      - listitem:
+        - heading "Stopped" [level=3]
+        - paragraph: The orb goes grey, the dots and the light stop, and the button becomes Resume in the same place.
+      - listitem:
+        - heading "Reduced motion" [level=3]
+        - paragraph: Three still dots, a steady orb and plain grey words say the same as the moving pill. Nothing sweeps and nothing glows.

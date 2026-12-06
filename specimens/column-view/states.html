@@ -111,7 +111,7 @@
           >
         </div>
         <div class="col" role="radiogroup" aria-label="Focus, held on">
-          <label class="rw is-focus"
+          <label inert class="rw is-focus"
             ><input class="vh" type="radio" name="cv-f2" checked /><span
               >Website</span
             ></label
@@ -326,10 +326,15 @@
     cursor: pointer;
     justify-self: start;
   }
-  .sp .btn:hover:not(:disabled),
   .sp .btn.is-hover {
     border-color: #b3b3b3;
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .btn:hover:not(:disabled) {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .btn:disabled {
     opacity: 0.5;
@@ -392,10 +397,15 @@
     font-weight: 500;
     cursor: pointer;
   }
-  .sp .seg:hover,
   .sp .seg.is-hover {
     border-color: #b3b3b3;
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .seg:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .seg:has(input:checked) {
     border-color: #7cb7ff;
@@ -460,9 +470,13 @@
     border-width: 2px 2px 0 0;
     transform: rotate(45deg);
   }
-  .sp label.rw:hover,
   .sp .rw.is-hover {
     background: #2a2a2a;
+  }
+  @media (hover: hover) {
+    .sp label.rw:hover {
+      background: #2a2a2a;
+    }
   }
   .sp .rw:has(input:checked),
   .sp .rw.on {

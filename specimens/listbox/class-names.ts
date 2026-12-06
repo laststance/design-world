@@ -16,7 +16,7 @@ export const LISTBOX_CLASS =
  * disabled option dims and cannot be chosen, and the one with the keyboard's focus takes an inset white outline.
  */
 export const OPTION_CLASS =
-  'flex min-h-9 any-pointer-coarse:min-h-11 cursor-default select-none items-center gap-2 rounded-md px-3 py-1.5 text-sm text-neutral-100 outline-0 hover:bg-white/10 active:bg-white/20 aria-selected:bg-white/15 aria-selected:text-white aria-disabled:text-neutral-500 aria-disabled:hover:bg-transparent aria-disabled:active:bg-transparent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-100'
+  'flex min-h-9 any-pointer-coarse:min-h-11 cursor-default select-none items-center gap-2 rounded-md px-3 py-1.5 text-sm text-neutral-100 outline-0 hover:bg-white/10 active:bg-white/20 aria-selected:bg-white/15 aria-selected:text-white aria-selected:hover:bg-white/20 aria-selected:active:bg-white/30 aria-disabled:text-neutral-500 aria-disabled:hover:bg-transparent aria-disabled:active:bg-transparent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-100'
 
 /** The box of a group of options: a little room above it to set it off from the group before. */
 export const GROUP_CLASS = 'pt-1 first:pt-0'

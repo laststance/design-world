@@ -646,7 +646,17 @@ test.describe('the four static form specimens', () => {
     await openSpecimen(page, FLOATING_PAGE)
     const field = page.getByRole('textbox', { name: 'Full name' }).first()
     const label = page.locator('label[for="fl-empty"]')
-    const topAtRest = await label.evaluate((node) => getComputedStyle(node).top)
+    // Where the label's drawn box stands under the top edge of its field, and how tall it is (a scale shrinks the box)
+    const drawnBox = async (): Promise<{ top: number; height: number }> =>
+      label.evaluate((node) => {
+        const field = node.parentElement?.getBoundingClientRect()
+        const drawn = node.getBoundingClientRect()
+        return {
+          top: Math.round((drawn.top - (field?.top ?? 0)) * 100) / 100,
+          height: Math.round(drawn.height * 100) / 100,
+        }
+      })
+    const boxAtRest = await drawnBox()
 
     // Act
     await field.focus()
@@ -654,9 +664,9 @@ test.describe('the four static form specimens', () => {
     await field.blur()
 
     // Assert
-    expect(topAtRest).toBe('16px')
-    await expect(label).toHaveCSS('top', '6px')
-    await expect(label).toHaveCSS('font-size', '13px')
+    // At rest the 20 px line of 16 px text is 16 px under the top edge; risen it is 13 px text in a 16.25 px line, 6 px under it
+    expect(boxAtRest).toEqual({ top: 16, height: 20 })
+    await expect.poll(drawnBox).toEqual({ top: 6, height: 16.25 })
   })
 
   test('the fieldset: the arrow keys move the choice inside a radio group, and a disabled fieldset takes no focus', async ({

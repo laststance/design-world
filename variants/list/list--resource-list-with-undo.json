@@ -1,0 +1,14 @@
+{
+  "id": "list--resource-list-with-undo",
+  "entry": "list",
+  "title": "Resource list with row actions and Undo",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "Removing a row never asks 'are you sure': the hover button removes it at once and a message with Undo waits for a few seconds, while the same hover shows send, edit and remove with tooltips that name the list they act on.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "list/ResourceList.tsx",
+  "sourceHash": "8575f259fab0c666f27ba37267749aa991725a23f45df9754c9a06006f2c9668"
+}

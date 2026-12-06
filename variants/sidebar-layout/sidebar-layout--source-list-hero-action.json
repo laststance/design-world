@@ -1,0 +1,14 @@
+{
+  "id": "sidebar-layout--source-list-hero-action",
+  "entry": "sidebar-layout",
+  "title": "Source list with one hero action",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "The first screen of a utility is calm: a source list of destinations at the left and, in the content area, one illustration, one greeting and one round button that overhangs the window edge, so the app reads as one action first and a toolbox second.",
+  "platform": "desktop",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "sidebar-layout/HeroSourceList.tsx",
+  "sourceHash": "9738fd92dd7a42a08728334bb57b609f793ed81d03ca3381d8ac1da8bd7adde0"
+}

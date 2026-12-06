@@ -169,7 +169,7 @@
         >
       </div>
       <div class="segs" role="radiogroup" aria-label="Photo, held on">
-        <label class="seg is-focus"
+        <label inert class="seg is-focus"
           ><input class="vh" type="radio" name="lb-f2" checked /><span
             >Photo 1</span
           ></label
@@ -370,10 +370,15 @@
     cursor: pointer;
     justify-self: start;
   }
-  .sp .btn:hover:not(:disabled),
   .sp .btn.is-hover {
     border-color: #b3b3b3;
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .btn:hover:not(:disabled) {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .btn:disabled {
     opacity: 0.5;
@@ -436,10 +441,15 @@
     font-weight: 500;
     cursor: pointer;
   }
-  .sp .seg:hover,
   .sp .seg.is-hover {
     border-color: #b3b3b3;
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .seg:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .seg:has(input:checked) {
     border-color: #7cb7ff;
@@ -475,10 +485,15 @@
     border-radius: 6px;
     cursor: pointer;
   }
-  .sp .th:hover,
   .sp .th.is-hover {
     outline: 3px solid #fff;
     outline-offset: -1px;
+  }
+  @media (hover: hover) {
+    .sp .th:hover {
+      outline: 3px solid #fff;
+      outline-offset: -1px;
+    }
   }
   .sp .p1 {
     background: linear-gradient(#f6c177, #f2e3c6 50%, #3b6a8a 50%, #1e3f58);
@@ -609,9 +624,11 @@
     color: #f5f5f5;
     cursor: pointer;
   }
-  .sp .nv:hover {
-    background: #3a3a3a;
-    border-color: #fff;
+  @media (hover: hover) {
+    .sp .nv:hover {
+      background: #3a3a3a;
+      border-color: #fff;
+    }
   }
   .sp .nv.off {
     opacity: 0.45;

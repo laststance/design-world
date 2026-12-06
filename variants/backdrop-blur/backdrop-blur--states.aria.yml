@@ -20,12 +20,12 @@
   - heading "Scroll under the bar" [level=2]
   - group "Blur of the bar":
     - text: Blur of the bar
-    - radio "○ None"
-    - text: ○ None
-    - radio "● 8 px" [checked]
-    - text: ● 8 px
-    - radio "○ 20 px"
-    - text: ○ 20 px
+    - radio "None"
+    - text: None
+    - radio "8 px" [checked]
+    - text: 8 px
+    - radio "20 px"
+    - text: 20 px
   - region "Scrollable preview":
     - paragraph: Invoices
   - paragraph: "At rest the bar sits over three colour stripes: with no blur they show sharp, with 20 px they melt. Scroll the box with a finger, wheel or arrow keys."

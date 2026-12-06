@@ -1,0 +1,412 @@
+import { expect } from '@playwright/test'
+import type { Page } from '@playwright/test'
+
+/**
+ * A specimen's controls answer a reader the way the site's own do (`DESIGN.md`, "Specimens: feedback, motion and
+ * states"): with a mouse every operable control shows a hover, a press unlike its hover and unlike rest, and eases
+ * between them for a reader who welcomes motion. The spec (`specimen-feedback.spec.ts`) and a script that checks one specimen call this module: it moves a mouse over every control of every specimen page,
+ * takes a picture of the control at rest, hovered and pressed, and reads the transitions it computes.
+ */
+
+/** The time a specimen has to start running: its script comes from the build, and a loaded machine is slow to run it. */
+const SPECIMEN_READY_MS = 15_000
+
+/** The most controls of one page that the test moves a mouse over: the largest specimen has 60, a page with more is cut. */
+const MOST_CONTROLS = 80
+
+/** How far round a control the picture reaches, so that a ring or a shadow that the state draws is in it. */
+const PICTURE_MARGIN_PX = 4
+
+/** The time a state is given to be drawn after the mouse moved, in ms: with a reader's reduced motion nothing eases. */
+const SETTLE_MS = 30
+
+/** What the page says of one control, in the order of the page. */
+interface ControlFound {
+  /** The control's `data-probe` mark: its place in the page's order. */
+  readonly index: number
+  /** The control as a line to read: its tag, id, first classes and the words it carries. */
+  readonly name: string
+}
+
+/** Where a control stands once the page has scrolled it into the middle of the window. */
+interface ControlPlace {
+  /** The box that draws the control: its own, or its label's for a check box or radio. */
+  readonly box: {
+    readonly x: number
+    readonly y: number
+    readonly width: number
+    readonly height: number
+  }
+  /** Whether the control's centre shows the control (or what draws it): nothing lies over it. */
+  readonly isReached: boolean
+}
+
+/**
+ * Marks every operable control of the page with `data-probe`, so that the test can find it again, and says where each
+ * stands. A control is operable when a reader can press it: a button, a link with an address, a summary, an ARIA
+ * widget that takes a press, and a check box or radio (drawn by its label). A picture is no control:
+ * a copy of a state held on by a class, a disabled or inert control, and what stands in `aria-hidden` are left out.
+ *
+ * It runs in the page.
+ *
+ * @param limit - The most controls to mark.
+ * @returns The controls found, in the order of the page.
+ *
+ * @example
+ * ```ts
+ * const controls = await page.evaluate(findControls, 80) // => [{ index: 0, name: 'button.btn "Save"' }]
+ * ```
+ */
+function findControls(limit: number): ControlFound[] {
+  const operable = [
+    'button',
+    'a[href]',
+    'summary',
+    '[role="button"]',
+    '[role="tab"]',
+    '[role="menuitem"]',
+    '[role="menuitemcheckbox"]',
+    '[role="menuitemradio"]',
+    '[role="option"]',
+    '[role="switch"]',
+    '[role="link"]',
+    'input[type="checkbox"]',
+    'input[type="radio"]',
+  ].join(', ')
+  const pictures =
+    '[inert], [aria-hidden="true"], .is-hover, .is-focus, .is-active, .is-pressed, .is-drag'
+  const choice = 'input[type="checkbox"], input[type="radio"]'
+  /**
+   * Says whether a reader can press an element: it is no picture, is not disabled and takes a pointer.
+   *
+   * @param control - The element.
+   * @returns Whether it is the reader's.
+   */
+  const isPressable = (control: Element): boolean =>
+    control.closest(pictures) === null &&
+    !control.matches(':disabled') &&
+    control.getAttribute('aria-disabled') !== 'true' &&
+    getComputedStyle(control).pointerEvents !== 'none'
+  /**
+   * Says whether a check box or radio is the browser's own, with no label round it: it answers a mouse in the
+   * browser's way, which CSS cannot ease.
+   *
+   * @param control - The element.
+   * @returns Whether it is.
+   */
+  const isBrowserDrawn = (control: Element): boolean =>
+    control.matches(choice) &&
+    control.closest('label') === null &&
+    getComputedStyle(control).appearance !== 'none'
+  /**
+   * Finds the element that draws a control: a check box or radio is drawn by its label, the label is what a reader sees
+   * light up and sink.
+   *
+   * @param control - The element.
+   * @returns The element whose box a reader sees.
+   */
+  const drawnBy = (control: Element): Element =>
+    control.matches(choice) ? (control.closest('label') ?? control) : control
+  /**
+   * Says whether an element is drawn at a size that can be pressed: not a speck, not hidden.
+   *
+   * @param drawn - The element that draws a control.
+   * @returns Whether it can be pressed.
+   */
+  const isBigEnough = (drawn: Element): boolean => {
+    const { width, height } = drawn.getBoundingClientRect()
+    return (
+      width >= 6 &&
+      height >= 6 &&
+      drawn.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })
+    )
+  }
+  /**
+   * Names a control by its tag, id, first classes and the start of its words.
+   *
+   * @param control - The element.
+   * @returns The name.
+   */
+  const nameOf = (control: Element): string => {
+    const classes =
+      typeof control.className === 'string'
+        ? control.className.trim().split(/\s+/u).slice(0, 3).join('.')
+        : ''
+    const words = (control.getAttribute('aria-label') ?? control.textContent)
+      .replaceAll(/\s+/gu, ' ')
+      .trim()
+      .slice(0, 24)
+    return `${control.localName}${control.id === '' ? '' : `#${control.id}`}${classes === '' ? '' : `.${classes}`} "${words}"`
+  }
+  const found: ControlFound[] = []
+  // Each element a reader could press, in the order of the page
+  for (const control of document.querySelectorAll(operable)) {
+    // A picture, a disabled control, one that takes no pointer, the browser's own box, a speck and a hidden one are no controls of the reader's
+    if (
+      isPressable(control) &&
+      !isBrowserDrawn(control) &&
+      isBigEnough(drawnBy(control))
+    ) {
+      control.setAttribute('data-probe', String(found.length))
+      found.push({ index: found.length, name: nameOf(control) })
+    }
+    // A page with more controls than the test can take is cut, not walked for ever
+    if (found.length >= limit) {
+      break
+    }
+  }
+  return found
+}
+
+/**
+ * Scrolls a marked control to the middle of the window and says where it stands, and whether anything lies over its
+ * centre. Each control is placed on its own, just before the mouse goes to it: the page scrolls to the next control,
+ * and a box read before that is no longer where the control is.
+ *
+ * It runs in the page.
+ *
+ * @param index - The control's `data-probe` mark.
+ * @returns Where the control stands, and whether its centre shows it.
+ *
+ * @example
+ * ```ts
+ * const place = await page.evaluate(placeOf, 3) // => { box: { x: 120, y: 340, width: 96, height: 40 }, isReached: true }
+ * ```
+ */
+function placeOf(index: number): ControlPlace {
+  const control = document.querySelector(`[data-probe="${String(index)}"]`)
+  // A control that left the page stands nowhere
+  if (control === null) {
+    return { box: { x: 0, y: 0, width: 0, height: 0 }, isReached: false }
+  }
+  const drawn = control.matches('input[type="checkbox"], input[type="radio"]')
+    ? (control.closest('label') ?? control)
+    : control
+  drawn.scrollIntoView({ block: 'center', inline: 'center' })
+  const { left, top, width, height } = drawn.getBoundingClientRect()
+  const hit = document.elementFromPoint(left + width / 2, top + height / 2)
+  return {
+    box: { x: left, y: top, width, height },
+    isReached:
+      hit !== null &&
+      (drawn.contains(hit) || hit.contains(drawn) || control.contains(hit)),
+  }
+}
+
+/**
+ * Says whether a marked control is still on the page: a list that loads its next batch as its end comes into view
+ * (Infinite scroll) replaces its Load more button with placeholder rows the moment the walk scrolls it into view, and
+ * what is gone shows no hover to judge.
+ *
+ * It runs in the page.
+ *
+ * @param index - The control's `data-probe` mark.
+ * @returns Whether the control is still in the document.
+ *
+ * @example
+ * ```ts
+ * const isThere = await page.evaluate(isOnPage, 3) // => true
+ * ```
+ */
+function isOnPage(index: number): boolean {
+  return document.querySelector(`[data-probe="${String(index)}"]`) !== null
+}
+
+/**
+ * Says whether a control, or anything inside it, eases a change over a transition that has a time.
+ *
+ * It runs in the page.
+ *
+ * @param index - The control's `data-probe` mark.
+ * @returns Whether the control eases.
+ */
+function easesOver(index: number): boolean {
+  const control = document.querySelector(`[data-probe="${String(index)}"]`)
+  // A control that left the page eases nothing
+  if (control === null) {
+    return false
+  }
+  const drawn = control.matches('input[type="checkbox"], input[type="radio"]')
+    ? (control.closest('label') ?? control)
+    : control
+  return [drawn, ...drawn.querySelectorAll('*')].some((element) => {
+    const style = getComputedStyle(element)
+    return (
+      style.transitionProperty !== 'none' &&
+      style.transitionDuration
+        .split(',')
+        .some((duration) => Number.parseFloat(duration) > 0)
+    )
+  })
+}
+
+/**
+ * Takes the picture of a control's box with the mouse where it is.
+ *
+ * @param page - The page.
+ * @param box - The control's box.
+ * @returns The picture's PNG.
+ */
+async function pictureOf(
+  page: Page,
+  box: ControlPlace['box'],
+): Promise<Buffer> {
+  await page.waitForTimeout(SETTLE_MS)
+  return page.screenshot({
+    clip: {
+      x: Math.max(0, box.x - PICTURE_MARGIN_PX),
+      y: Math.max(0, box.y - PICTURE_MARGIN_PX),
+      width: Math.min(box.width + 2 * PICTURE_MARGIN_PX, 1280),
+      height: Math.min(box.height + 2 * PICTURE_MARGIN_PX, 790),
+    },
+    animations: 'disabled',
+    caret: 'hide',
+  })
+}
+
+/** What a control did to a mouse: whether it showed a hover and a press unlike the hover and unlike rest. */
+interface ControlAnswer {
+  /** The control. */
+  readonly control: ControlFound
+  /** Whether the hovered control looked unlike the one at rest. */
+  readonly hasHover: boolean
+  /** Whether the pressed control looked unlike the hovered one and unlike the one at rest. */
+  readonly hasPress: boolean
+}
+
+/**
+ * Moves the mouse to one control, takes its pictures at rest, hovered and pressed, and lets the button go away from it.
+ *
+ * @param page - The page, with the reader's reduced motion on.
+ * @param control - The control to try.
+ * @returns What the control did, or undefined when another element lies over it or it left the page on the way.
+ */
+async function answerOf(
+  page: Page,
+  control: ControlFound,
+): Promise<ControlAnswer | undefined> {
+  const { box, isReached } = await page.evaluate(placeOf, control.index)
+  // A control that another element lies over cannot be pressed, and a picture of it would say nothing
+  if (!isReached) {
+    return undefined
+  }
+  const centre = { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+  await page.mouse.move(2, 2)
+  const rest = await pictureOf(page, box)
+  await page.mouse.move(centre.x, centre.y)
+  const hovered = await pictureOf(page, box)
+  await page.mouse.down()
+  const pressed = await pictureOf(page, box)
+  // The button goes up away from the control, so that nothing is clicked
+  await page.mouse.move(2, 2)
+  await page.mouse.up()
+  // A control that left the page while it was walked has no pictures worth comparing
+  if (!(await page.evaluate(isOnPage, control.index))) {
+    return undefined
+  }
+  return {
+    control,
+    hasHover: !rest.equals(hovered),
+    hasPress: !pressed.equals(hovered) && !pressed.equals(rest),
+  }
+}
+
+/**
+ * Turns what a control did into the lines that name its faults, reading its transitions for a reader who welcomes motion.
+ *
+ * @param page - The page, with motion welcome.
+ * @param answer - What the control did.
+ * @returns One line for each fault: no hover, a press like the hover or like rest, a hover that snaps.
+ */
+async function faultsOf(page: Page, answer: ControlAnswer): Promise<string[]> {
+  const { control, hasHover, hasPress } = answer
+  const faults: string[] = []
+  // A hover that shows nothing is the first way to answer wrongly
+  if (!hasHover) {
+    faults.push(`${control.name}: it shows no hover`)
+  }
+  // A press that looks like the hover, or like rest, is the second
+  if (!hasPress) {
+    faults.push(`${control.name}: its press looks like its hover or like rest`)
+  }
+  // Only a control that shows a hover has one to ease, and one that left the page since its pictures (a popup closes while the browser records a trace) has none left to read
+  if (
+    hasHover &&
+    (await page.evaluate(isOnPage, control.index)) &&
+    !(await page.evaluate(easesOver, control.index))
+  ) {
+    faults.push(
+      `${control.name}: its hover snaps, with no transition for a reader who welcomes motion`,
+    )
+  }
+  return faults
+}
+
+/**
+ * Moves a mouse over every operable control of the open page and lists what answers wrongly: no hover, no press, a
+ * press that looks like the hover, or a hover that snaps where motion is welcome.
+ *
+ * Pictures are taken for a reader who asked for less motion, since the hover and the press must show for every
+ * reader; the transitions are read for one who welcomes motion. It lets the button go away from the control, so
+ * that nothing is clicked and the page stays as it was.
+ *
+ * @param page - The page, open, with its specimen running.
+ * @returns One line for each fault: the control and what it does not do.
+ *
+ * @example
+ * ```ts
+ * await feedbackProblemsOf(page) // => ['button.btn "Save draft": its press looks like its hover']
+ * ```
+ */
+export async function feedbackProblemsOf(page: Page): Promise<string[]> {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  // A specimen that reads the setting (Typewriter, Text scramble, Keyframe) disables its controls once the browser has
+  // told it, a frame or two later: the controls are listed after that, so that a control the setting turns off is left
+  // out as the picture it has become
+  await page.evaluate(async () => {
+    await new Promise<void>((resolve) => {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          resolve()
+        })
+      })
+    })
+  })
+  const controls = await page.evaluate(findControls, MOST_CONTROLS)
+  const answers: ControlAnswer[] = []
+  // Each control in turn: at rest, hovered, pressed
+  for (const control of controls) {
+    const answer = await answerOf(page, control)
+    // A control that could not be tried leaves no answer to judge
+    if (answer !== undefined) {
+      answers.push(answer)
+    }
+  }
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  const problems: string[] = []
+  // With motion welcome each control's eases are read, and each way a control answers wrongly is a line of its own
+  for (const answer of answers) {
+    problems.push(...(await faultsOf(page, answer)))
+  }
+  return problems
+}
+
+/**
+ * Opens a specimen page and waits until its specimen runs: a rule read before that would pass on an empty page.
+ *
+ * @param page - The browser's page.
+ * @param address - The specimen's page, from the build's own files.
+ *
+ * @example
+ * ```ts
+ * await openSpecimen(page, '/specimens/button--states')
+ * ```
+ */
+export async function openSpecimen(page: Page, address: string): Promise<void> {
+  await page.goto(address)
+  await expect(page.locator('html')).toHaveAttribute(
+    'data-specimen-ready',
+    '',
+    { timeout: SPECIMEN_READY_MS },
+  )
+}

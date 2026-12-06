@@ -1,0 +1,49 @@
+- main:
+  - heading "Orchard Plus" [level=1]
+  - paragraph: Everything in the free plan, and more.
+  - region "Sharing":
+    - heading "Sharing" [level=2]
+    - list:
+      - listitem: Share a plot with up to ten people
+      - listitem: Shared shopping lists
+      - listitem: Comments on any note
+      - listitem: Guest links that expire
+  - region "Planning":
+    - heading "Planning" [level=2]
+    - list:
+      - listitem: Frost alerts for your area
+      - listitem: Succession planting planner
+      - listitem: Seed stock tracking
+      - listitem: Yearly harvest report
+      - listitem: Custom plot colours
+  - region "Keeping":
+    - heading "Keeping" [level=2]
+    - list:
+      - listitem: Notes kept for ten years
+      - listitem: Export every plot as a file
+      - listitem: Photos on every note
+  - radiogroup "Billing period":
+    - radio "Yearly Save 26% $84 / year $7 a month, billed yearly" [checked]
+    - radio "Monthly $9.50 / month $114 a year, billed monthly"
+  - button "Upgrade and pay $84"
+  - status
+  - paragraph: Renews each year until you cancel. Cancel at any time in settings. You are charged when you pay, and your plan starts at once.
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Each look the bar takes, held still. The live bar above is the real thing.
+    - list:
+      - listitem:
+        - heading "Yearly chosen" [level=3]
+        - paragraph: Chosen before the reader does anything. A badge names the saving, and the large type is what is really charged.
+      - listitem:
+        - heading "Monthly chosen" [level=3]
+        - paragraph: The border, the tint and the check move to the other card, and the amount on the button changes with them.
+      - listitem:
+        - heading "Card under the pointer" [level=3]
+        - paragraph: A lighter ground. A tap on a phone leaves nothing lit.
+      - listitem:
+        - heading "Card with the keyboard" [level=3]
+        - paragraph: The white ring stands round the whole card. The arrow keys move between the two cards and choose as they go.
+      - listitem:
+        - heading "Pay pressed, processing" [level=3]
+        - paragraph: The button dims, shows a spinner and says Processing. It stays in its place, and a second press starts nothing.

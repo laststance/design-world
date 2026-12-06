@@ -29,6 +29,9 @@ export const CHEVRON_CLASS =
 export const PANEL_CLASS =
   'h-(--accordion-panel-height) overflow-hidden text-sm text-neutral-300 data-ending-style:h-0 data-starting-style:h-0 motion-safe:transition-[height] motion-safe:duration-200'
 
+/** What says that the panel's height is what the accordion shows (`DESIGN.md`, "Specimens: feedback, motion and states"). */
+export const PANEL_SUBJECT = { 'data-layout-motion': 'height' } as const
+
 /** The words inside a panel. */
 export const PANEL_BODY_CLASS = 'px-4 pt-1 pb-4 leading-relaxed'
 

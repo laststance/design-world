@@ -151,7 +151,7 @@ export function Desk({
         <div className="flex flex-wrap gap-2">
           {PHASES.map((option) => (
             <label
-              className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-white/25 px-3 text-sm has-checked:border-sky-300 has-checked:bg-sky-950 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-white"
+              className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-white/25 px-3 text-sm hover:bg-white/10 active:bg-white/20 has-checked:border-sky-300 has-checked:bg-sky-950 has-checked:hover:bg-sky-900 has-checked:active:bg-sky-800 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150"
               key={option}
             >
               <input

@@ -11,7 +11,7 @@
         A ring with a visible word. It turns only while Play is ticked.
       </p>
       <div class="row" role="status">
-        <span class="ring" aria-hidden="true"></span
+        <span class="spin-ring" aria-hidden="true"></span
         ><span>Loading invoices</span>
       </div>
     </section>
@@ -19,7 +19,7 @@
       <h2 class="state">Small</h2>
       <p class="note">Sixteen pixels, for a line of text.</p>
       <div class="row" role="status">
-        <span class="ring sm" aria-hidden="true"></span
+        <span class="spin-ring sm" aria-hidden="true"></span
         ><span class="small">Checking files</span>
       </div>
     </section>
@@ -27,7 +27,7 @@
       <h2 class="state">Large</h2>
       <p class="note">Forty-eight pixels, for a whole panel.</p>
       <div class="row" role="status">
-        <span class="ring lg" aria-hidden="true"></span
+        <span class="spin-ring lg" aria-hidden="true"></span
         ><span>Preparing the project</span>
       </div>
     </section>
@@ -39,7 +39,7 @@
       <div class="row">
         <button type="button" class="btn">Save invoice</button>
         <button type="button" class="btn" aria-disabled="true" aria-busy="true">
-          <span class="ring sm" aria-hidden="true"></span>Saving…
+          <span class="spin-ring sm" aria-hidden="true"></span>Saving…
         </button>
       </div>
     </section>
@@ -50,7 +50,7 @@
         words carry the meaning.
       </p>
       <div class="row" role="status">
-        <span class="ring still" aria-hidden="true"></span
+        <span class="spin-ring still" aria-hidden="true"></span
         ><span>Loading invoices… (still)</span>
       </div>
     </section>
@@ -175,9 +175,11 @@
     cursor: pointer;
     justify-self: start;
   }
-  .sp .btn:hover {
-    border-color: #b3b3b3;
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .btn:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .cap {
     font-size: 0.875rem;
@@ -190,7 +192,7 @@
     align-items: center;
     gap: 12px;
   }
-  .sp .ring {
+  .sp .spin-ring {
     display: inline-block;
     flex: none;
     width: 24px;
@@ -199,17 +201,17 @@
     border-top-color: #7cb7ff;
     border-radius: 50%;
   }
-  .sp .ring.sm {
+  .sp .spin-ring.sm {
     width: 16px;
     height: 16px;
     border-width: 2px;
   }
-  .sp .ring.lg {
+  .sp .spin-ring.lg {
     width: 48px;
     height: 48px;
     border-width: 5px;
   }
-  .sp .ring.still {
+  .sp .spin-ring.still {
     border-color: #7cb7ff #7cb7ff #4a4a4a #4a4a4a;
   }
   .sp .small {
@@ -226,16 +228,33 @@
         transform: rotate(360deg);
       }
     }
-    .sp:has(#sp-play:checked) .ring:not(.still) {
+    .sp:has(#sp-play:checked) .spin-ring:not(.still) {
       animation: sp-turn 0.9s linear infinite;
     }
   }
   /* The width of a word decides no place: a box that holds a ring starts its content at the left edge. */
-  .sp :has(> .ring.sm) {
+  .sp :has(> .spin-ring.sm) {
     justify-content: flex-start;
   }
   /* The two buttons of the row have a set width, so that the width of a word decides no place of the ring. */
   .sp .row > .btn {
     width: 8.5rem;
+  }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  @media (prefers-reduced-motion: no-preference) {
+    .sp label.opt,
+    .sp button.btn {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out,
+        opacity 150ms ease-out;
+    }
+  }
+
+  .sp button.btn:active:not(:disabled, [aria-disabled='true']) {
+    filter: brightness(0.82);
   }
 </style>

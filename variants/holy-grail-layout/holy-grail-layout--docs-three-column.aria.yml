@@ -1,0 +1,143 @@
+- banner:
+  - text: Tallyfox docs
+  - navigation "Sections":
+    - link "Start":
+      - /url: "#start"
+    - link "Guides":
+      - /url: "#guides"
+    - link "Reference":
+      - /url: "#reference"
+  - button "Search"
+- navigation "Manual":
+  - paragraph: Start
+  - list "Start":
+    - listitem:
+      - link "Introduction":
+        - /url: "#intro"
+    - listitem:
+      - link "How it fits together":
+        - /url: "#fit"
+    - listitem:
+      - button "Install"
+  - paragraph: Ledgers
+  - list "Ledgers":
+    - listitem:
+      - button "Accounts"
+    - listitem:
+      - button "Importing" [expanded]
+      - list:
+        - listitem:
+          - link "From a file":
+            - /url: "#from-file"
+        - listitem:
+          - link "Adopting an existing ledger":
+            - /url: "#adopting"
+        - listitem:
+          - link "Checking an import":
+            - /url: "#checking-import"
+    - listitem:
+      - button "History"
+    - listitem:
+      - link "Exports Preview":
+        - /url: "#exports"
+  - paragraph: Tools
+  - list "Tools":
+    - listitem:
+      - button "Command line"
+    - listitem:
+      - button "Schedules"
+- main:
+  - article:
+    - navigation "Breadcrumb":
+      - list:
+        - listitem:
+          - link "Ledgers":
+            - /url: "#ledgers"
+        - listitem:
+          - link "Importing":
+            - /url: "#importing"
+        - listitem: Adopting an existing ledger
+    - status
+    - heading "Adopting an existing ledger" [level=1]
+    - paragraph: "Adopting is the step that tells Tallyfox to treat the entries that already exist as settled history. It fits a ledger that:"
+    - list:
+      - listitem: was kept before you started using Tallyfox
+      - listitem: holds figures that must be kept, so it cannot be wiped and started again
+    - paragraph:
+      - text: Adopting tells Tallyfox that one or more years are
+      - strong: already closed
+      - text: . That keeps a first sync from posting the same entries a second time.
+    - note:
+      - strong: "Note:"
+      - text: We assume a practice ledger can be wiped and filled again.
+    - paragraph: Adopting is one step of moving a team over from another tool.
+    - note:
+      - paragraph: Warning
+      - paragraph:
+        - text: This guide
+        - strong: does not apply to a ledger kept in a shared sheet
+        - text: . Instead of
+        - code: tally mark
+        - text: ", use"
+        - code: tally copy
+        - text: for those.
+    - heading "Why the first import is marked" [level=2]
+    - paragraph:
+      - text: When you add Tallyfox to a team that already keeps books, the first sync contains every entry needed to rebuild the books
+      - strong: as they stood before Tallyfox
+      - text: . Without a mark, that sync would try to post them all again.
+    - group "The ledger, the mark and the new history":
+      - paragraph: Existing ledger
+      - paragraph: 18 accounts, 340 entries
+      - paragraph: Mark
+      - paragraph: Settled through entry 0042
+      - paragraph: New history
+      - paragraph: Starts after the mark
+    - heading "Marking the import" [level=2]
+    - paragraph: "Run the mark once, from the folder that holds the ledger, and name the last entry that is settled:"
+    - region "The command":
+      - code: tally mark --through 0042
+    - paragraph: The mark is kept with the ledger. A later import starts after it, so that no settled entry is posted twice.
+    - paragraph: If a team keeps several ledgers, mark each one on its own. A mark never carries over from one ledger to another, so a ledger that was adopted last year still needs its own line today.
+    - heading "Checking the result" [level=2]
+    - paragraph: Open the history and look for the mark. Every entry before it is read only, and the first entry after it is the first one that a sync posted. If the two do not meet, run the mark again with the right entry.
+    - list:
+      - listitem: every entry before the mark is read only
+      - listitem: the first entry after the mark is the first one a sync posted
+      - listitem: the totals of the two sides match the figures you adopted
+    - paragraph: When all three hold, the ledger is adopted and the next import can run as it would on any other day.
+  - button "Ask the guide"
+- navigation "On this page":
+  - paragraph: On this page
+  - list:
+    - listitem:
+      - link "Why the first import is marked":
+        - /url: "#why"
+    - listitem:
+      - link "Marking the import":
+        - /url: "#marking"
+    - listitem:
+      - link "Checking the result":
+        - /url: "#checking"
+- region "States":
+  - heading "States" [level=2]
+  - paragraph: "Every look of the docs layout, held still and named. The live screen above is the real thing: open a group of the tree, scroll the article, press a heading of the outline, or narrow the window."
+  - list:
+    - listitem:
+      - heading "Group folded" [level=3]
+      - paragraph: A right chevron before the name and none of the group's pages in view.
+    - listitem:
+      - heading "Group open" [level=3]
+      - paragraph: A down chevron, and the pages on a thin rule under the row.
+    - listitem:
+      - heading "Current page" [level=3]
+      - paragraph: Teal, heavier words and a bar at the start, so that the colour is not the only mark.
+    - listitem:
+      - heading "Heading being read" [level=3]
+      - paragraph: The outline marks the heading nearest the top of the article the same way, and follows the scroll.
+    - listitem:
+      - heading "Quiet note" [level=3]
+      - paragraph: A grey bar at the start and soft words; it can be skipped.
+    - listitem:
+      - heading "Warning" [level=3]
+      - paragraph: An orange frame, an icon and the word Warning, so that its weight is said in words and not in colour alone.

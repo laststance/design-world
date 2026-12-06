@@ -309,10 +309,15 @@
     font-size: 0.875rem;
     cursor: pointer;
   }
-  .sp .opt:hover,
   .sp .opt.is-hover {
     border-color: #b3b3b3;
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .opt:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .opt:has(input:checked) {
     border-color: #7cb7ff;
@@ -324,7 +329,7 @@
     outline-offset: 2px;
   }
   .sp .opt span::before {
-    content: '' / '\25CB  ';
+    content: '' / '';
     display: inline-block;
     width: 12px;
     height: 12px;
@@ -334,15 +339,15 @@
     vertical-align: -1px;
   }
   .sp .opt input:checked + span::before {
-    content: '' / '\25CF  ';
+    content: '' / '';
     background: currentColor;
   }
   .sp .opt.chk span::before {
-    content: '' / '\25A1  ';
+    content: '' / '';
     border-radius: 2px;
   }
   .sp .opt.chk input:checked + span::before {
-    content: '' / '\25A0  ';
+    content: '' / '';
     background: currentColor;
   }
 
@@ -506,10 +511,15 @@
   .sp .btn.tgl {
     position: relative;
   }
-  .sp .btn:hover,
   .sp .btn.is-hover {
     border-color: #d4d4d4;
     background: linear-gradient(#383838, #2a2a2a);
+  }
+  @media (hover: hover) {
+    .sp .btn:hover {
+      border-color: #d4d4d4;
+      background: linear-gradient(#383838, #2a2a2a);
+    }
   }
   .sp .btn.is-focus,
   .sp .btn.tgl:has(input:focus-visible) {
@@ -623,5 +633,38 @@
   }
   .sp .arch.gone {
     visibility: hidden;
+  }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  @media (hover: hover) {
+    .sp label.hrow:hover:not(:has(input:disabled, input[aria-disabled='true'])),
+    .sp
+      label.hrow.sign:hover:not(
+        :has(input:disabled, input[aria-disabled='true'])
+      ) {
+      filter: brightness(1.12);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp label.btn.tgl,
+    .sp label.hrow,
+    .sp label.hrow.sign {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out,
+        opacity 150ms ease-out;
+    }
+  }
+
+  .sp
+    label.btn.tgl:active:not(:has(input:disabled, input[aria-disabled='true'])),
+  .sp label.hrow:active:not(:has(input:disabled, input[aria-disabled='true'])),
+  .sp
+    label.hrow.sign:active:not(
+      :has(input:disabled, input[aria-disabled='true'])
+    ) {
+    filter: brightness(0.82);
   }
 </style>

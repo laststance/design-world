@@ -5,7 +5,7 @@
   "origin": "trial",
   "credit": "Made for this site, December 2026, from an idea tried in a product",
   "added": "2026-12-06",
-  "keptBecause": "One row for each project shows thirteen weeks as merged bands, with its own band for weeks in which only automation touched the project.",
+  "keptBecause": "In a health view of a team's projects: one row for each project shows thirteen weeks as merged bands, with its own band for weeks in which only automation touched the project.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "open",

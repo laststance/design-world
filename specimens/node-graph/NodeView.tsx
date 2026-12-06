@@ -133,9 +133,15 @@ export function GraphNodeView({
           onClick={() => {
             handlers.onNodeClick(node)
           }}
-          // A node that Tab reaches is brought wholly into the sideways scroller: a browser leaves it where it is when
-          // most of it shows, so on a phone the focus ring of a node at the edge would be cut off
+          // A node that the keyboard reaches is brought wholly into the sideways scroller: a browser leaves it where it
+          // is when most of it shows, so on a phone the focus ring of a node at the edge would be cut off. A press or
+          // a tap focuses the node too, and must not slide the canvas under the pointer: only a focus that shows a
+          // focus ring (`:focus-visible`) is the keyboard's
           onFocus={(event) => {
+            // A focus that arrived by a pointer leaves the canvas where it is
+            if (!event.currentTarget.matches(':focus-visible')) {
+              return
+            }
             event.currentTarget.scrollIntoView({
               block: 'nearest',
               inline: 'nearest',

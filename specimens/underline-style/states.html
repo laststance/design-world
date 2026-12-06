@@ -41,7 +41,7 @@
           ><span class="role">Hover held on</span>
         </li>
         <li>
-          <a class="lnk is-focus" href="#sp-top">Open invoice</a
+          <a inert class="lnk is-focus" href="#sp-top">Open invoice</a
           ><span class="role">Focus held on</span>
         </li>
       </ul>
@@ -212,9 +212,11 @@
     font-size: 0.875rem;
     cursor: pointer;
   }
-  .sp .opt:hover {
-    border-color: #b3b3b3;
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .opt:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .opt:has(input:checked) {
     border-color: #7cb7ff;
@@ -227,7 +229,7 @@
   /* The marks are drawn, not typed: the letters ○ ● □ ■ are not in Albert Sans, and a machine's own font would give
      each a width of its own. The alternative text after the slash keeps the accessible name. */
   .sp .opt span::before {
-    content: '' / '\25CB ';
+    content: '' / '';
     display: inline-block;
     box-sizing: border-box;
     width: 0.75rem;
@@ -238,15 +240,15 @@
     vertical-align: middle;
   }
   .sp .opt input:checked + span::before {
-    content: '' / '\25CF ';
+    content: '' / '';
     background: currentColor;
   }
   .sp .opt.chk span::before {
-    content: '' / '\25A1 ';
+    content: '' / '';
     border-radius: 2px;
   }
   .sp .opt.chk input:checked + span::before {
-    content: '' / '\25A0 ';
+    content: '' / '';
     background: currentColor;
   }
   .sp .list {
@@ -310,15 +312,23 @@
     text-decoration-thickness: 2px;
     text-underline-offset: 4px;
   }
-  .sp .lnk:hover,
-  .sp .lnk.is-hover,
-  .sp .hint:hover {
+  .sp .lnk.is-hover {
     color: #a9d0ff;
     text-decoration-thickness: 4px;
     text-underline-offset: 6px;
   }
-  .sp .hint:hover {
-    color: #ffffff;
+  @media (hover: hover) {
+    .sp .lnk:hover,
+    .sp .hint:hover {
+      color: #a9d0ff;
+      text-decoration-thickness: 4px;
+      text-underline-offset: 6px;
+    }
+  }
+  @media (hover: hover) {
+    .sp .hint:hover {
+      color: #ffffff;
+    }
   }
   .sp .lnk:focus-visible,
   .sp .lnk.is-focus,
@@ -370,5 +380,29 @@
         text-decoration-thickness 0.15s ease,
         text-underline-offset 0.15s ease;
     }
+  }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  @media (hover: hover) {
+    .sp a.pv:hover:not(:disabled, [aria-disabled='true']) {
+      filter: brightness(1.12);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp a.pv {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out,
+        opacity 150ms ease-out;
+    }
+  }
+
+  .sp a.lnk:active:not(:disabled, [aria-disabled='true']),
+  .sp button.hint:active:not(:disabled, [aria-disabled='true']),
+  .sp a.lnk.dash:active:not(:disabled, [aria-disabled='true']),
+  .sp a.pv:active:not(:disabled, [aria-disabled='true']) {
+    filter: brightness(0.82);
   }
 </style>

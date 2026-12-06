@@ -70,7 +70,7 @@
         </button>
         <div class="bub">
           <p class="bt">
-            <span class="ring" aria-hidden="true"></span> Loading teams…
+            <span class="spin-ring" aria-hidden="true"></span> Loading teams…
           </p>
           <span class="sk"></span><span class="sk s"></span>
         </div>
@@ -106,7 +106,7 @@
           ><span class="cn">Real focus</span>
         </div>
         <div class="it">
-          <button type="button" class="btn is-focus">
+          <button inert type="button" class="btn is-focus">
             Notify team<span class="dn" aria-hidden="true"></span></button
           ><span class="cn">Focus, held on</span>
         </div>
@@ -289,10 +289,15 @@
     min-width: 9.5rem;
     justify-content: space-between;
   }
-  .sp .btn:hover,
   .sp .btn.is-hover {
     border-color: #b3b3b3;
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .btn:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .btn:active,
   .sp .btn.is-pressed {
@@ -330,7 +335,7 @@
     transform: rotate(225deg);
     margin-top: 3px;
   }
-  .sp .ring {
+  .sp .spin-ring {
     display: inline-block;
     flex: none;
     width: 16px;
@@ -432,6 +437,18 @@
     }
     .sp .dn {
       transition: transform 0.15s ease;
+    }
+  }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  @media (prefers-reduced-motion: no-preference) {
+    .sp label.op {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out,
+        opacity 150ms ease-out;
     }
   }
 </style>

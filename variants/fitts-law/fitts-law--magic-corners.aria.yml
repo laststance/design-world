@@ -11,4 +11,4 @@
     - text: In the top right corner
   - heading "The pointer's path" [level=2]
   - paragraph: In the middle the pointer can stop short or run past the target, so you slow down to stop on it. The room to stop in is the target's own width.
-  - paragraph: On a touch screen there is no pointer to stop at the edge, so this help does not carry over. Nielsen Norman Group reports that edge targets took longer to hit with a finger, possibly because fingers overshoot past the edge.
+  - paragraph: On a touch screen there is no pointer to stop at the edge, so this help does not carry over. Usability research reports that edge targets took longer to hit with a finger, possibly because fingers overshoot past the edge.

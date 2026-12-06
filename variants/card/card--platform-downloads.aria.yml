@@ -4,14 +4,14 @@
     - article "Desktop app":
       - heading "Desktop app" [level=2]
       - paragraph: Write on your desktop
-      - link "Download for macOS":
+      - link "Download for laptop":
         - /url: "#pd-top"
         - img
-        - text: Download for macOS
-      - link "Download for Windows":
+        - text: Download for laptop
+      - link "Download for desktop":
         - /url: "#pd-top"
         - img
-        - text: Download for Windows
+        - text: Download for desktop
     - article "Phone app":
       - heading "Phone app" [level=2]
       - paragraph: Take your notes along
