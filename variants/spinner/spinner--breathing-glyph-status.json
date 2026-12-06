@@ -1,0 +1,14 @@
+{
+  "id": "spinner--breathing-glyph-status",
+  "entry": "spinner",
+  "title": "Status line with a breathing glyph",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "One fixed two-row block carries a glyph that breathes in place, a label with a band of light, a timer, a token count and a tip, so nothing shifts while a long job runs.",
+  "platform": "terminal",
+  "movesByItself": true,
+  "stillState": "closed",
+  "specimen": "spinner/GlyphStatus.tsx",
+  "sourceHash": "4739dafc1b2c7bcf145a16de783e8b20cb9c3fbba570fd8ae24abc8041cc12fe"
+}

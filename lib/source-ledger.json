@@ -82,6 +82,13 @@
       }
     },
     {
+      "hash": "0255a3bbda8a1cb95083db94b9fef968a118c4898f9670a25c109653063e37fe",
+      "to": {
+        "kind": "variant",
+        "variant": "spinner--breathing-arc"
+      }
+    },
+    {
       "hash": "028580c16accff8d7592cc3901a1afb1709c6d7e1a9007ef9006bb4c59eec2d2",
       "to": {
         "kind": "variant",
@@ -1211,6 +1218,13 @@
       }
     },
     {
+      "hash": "4739dafc1b2c7bcf145a16de783e8b20cb9c3fbba570fd8ae24abc8041cc12fe",
+      "to": {
+        "kind": "variant",
+        "variant": "spinner--breathing-glyph-status"
+      }
+    },
+    {
       "hash": "48dc8b9acbedb0b7de6579f89e873e9434ca389b8c6ed986f705c86fd2819599",
       "to": {
         "kind": "not-brought-in",
@@ -1836,6 +1850,13 @@
       }
     },
     {
+      "hash": "6b2100667e5dedd03e008e0fc775259a5ad8f12c2483b03aa197716fe0019dea",
+      "to": {
+        "kind": "variant",
+        "variant": "progress-bar--pinned-terminal-bar"
+      }
+    },
+    {
       "hash": "6b6b7e1bde476a3576db8e99907cd5c0fee0758f78f8f2cb8c9975fdd20c0935",
       "to": {
         "kind": "not-brought-in",
@@ -2190,6 +2211,13 @@
       "to": {
         "kind": "variant",
         "variant": "applied-filters--two-selects"
+      }
+    },
+    {
+      "hash": "864441cca2194879e96ee00de246fb5a4e61c3208e429f1af1e2ac3f0a2b6db4",
+      "to": {
+        "kind": "variant",
+        "variant": "progress-bar--setup-wait-with-tip"
       }
     },
     {
@@ -3684,6 +3712,13 @@
       }
     },
     {
+      "hash": "d97c03d4f620da2b1c10a5046025f1af491a354f13f4c1f81aff255d2e8eb84d",
+      "to": {
+        "kind": "variant",
+        "variant": "steps--setup-step-log"
+      }
+    },
+    {
       "hash": "d97fd99e4fcaca2334c17bfb8eaefa986ff8fb2dc89e440d9a232731bbe9a5a9",
       "to": {
         "kind": "not-brought-in",
@@ -3716,6 +3751,13 @@
       "to": {
         "kind": "not-brought-in",
         "reason": "product-specific"
+      }
+    },
+    {
+      "hash": "daf3a5ab65a6bd85f962b143b253d5426a751321a167a8a52afe91381d670e6d",
+      "to": {
+        "kind": "variant",
+        "variant": "visibility-of-system-status--agent-takeover-cues"
       }
     },
     {
@@ -4175,6 +4217,13 @@
       }
     },
     {
+      "hash": "f2e139bd0c6e2ead0677fab5ba55e78066dc728c54ab13f13d17d04ad24921fb",
+      "to": {
+        "kind": "variant",
+        "variant": "steps--task-steps-with-results"
+      }
+    },
+    {
       "hash": "f2fabf515bb3700f42eeb05dd810ce0116e719c4597b756af9a686a6f040e32b",
       "to": {
         "kind": "not-brought-in",
@@ -4207,6 +4256,13 @@
       "to": {
         "kind": "variant",
         "variant": "menu-bar-extra--overflow-fold"
+      }
+    },
+    {
+      "hash": "f4915910106cd3c3a34e7d1327e57dc73bf83a7d5ceeab4f3d1be20058850dfa",
+      "to": {
+        "kind": "variant",
+        "variant": "live-activity--agent-working-pill"
       }
     },
     {
