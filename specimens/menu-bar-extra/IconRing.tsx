@@ -176,7 +176,7 @@ function Ring({ bar }: { readonly bar: BarControls }): ReactElement {
   }, [isRecent, seenPhase])
   const wordsClass = isRecent
     ? 'translate-y-0 opacity-100'
-    : '-translate-y-1 opacity-0 group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:translate-y-0 group-hover:opacity-100'
+    : '-translate-y-1 opacity-0 [.group:focus-within_&]:translate-y-0 [.group:focus-within_&]:opacity-100 group-hover:translate-y-0 group-hover:opacity-100'
   const action = ringActionOf(bar)
   return (
     <div className="group relative">

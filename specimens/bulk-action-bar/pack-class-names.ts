@@ -18,7 +18,7 @@ export const PACK_CHECK_CELL_CLASS = 'flex w-10 shrink-0 justify-center'
 
 /** A check box that stays out of sight until the pointer is on its row or the keyboard is inside it. */
 export const PACK_CHECK_HIDDEN_CLASS =
-  'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 any-pointer-coarse:opacity-100 motion-safe:transition-opacity motion-safe:duration-150'
+  'opacity-0 group-hover:opacity-100 [.group:focus-within_&]:opacity-100 any-pointer-coarse:opacity-100 motion-safe:transition-opacity motion-safe:duration-150'
 
 /** A check box of a row that is shown. */
 export const PACK_CHECK_SHOWN_CLASS = 'opacity-100'

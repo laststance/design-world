@@ -52,4 +52,4 @@ export const POPUP_MOTION_CLASS =
  * no `data-closed` mark ({@link POPUP_MOTION_CLASS} has one): the group decides when it is open.
  */
 export const TIP_MOTION_CLASS =
-  'invisible scale-95 opacity-0 motion-safe:transition-[opacity,scale,visibility] motion-safe:duration-150 group-focus-within:visible group-focus-within:scale-100 group-focus-within:opacity-100 group-hover:visible group-hover:scale-100 group-hover:opacity-100'
+  'invisible scale-95 opacity-0 motion-safe:transition-[opacity,scale,visibility] motion-safe:duration-150 [.group:focus-within_&]:visible [.group:focus-within_&]:scale-100 [.group:focus-within_&]:opacity-100 group-hover:visible group-hover:scale-100 group-hover:opacity-100'

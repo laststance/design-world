@@ -1798,7 +1798,11 @@ its miss state). Its values are tokens of `theme.css`:
   or a range, is `appearance: none` with a look of its own (`select.pill`, `select.drawn-select` and `input.drawn-range`
   of `theme.css`: a chevron; a 4px track and a 20px thumb on the control's 44px height), because WebKit sets a native
   one back to its own look and clears its `box-shadow`, which is the black inner ring: the ring would stand as a white
-  outline alone there. `tests/site/native-controls.spec.ts` reads the ring on each.
+  outline alone there. `tests/site/native-controls.spec.ts` reads the ring on each. A check box or a radio does the same
+  in WebKit, so none that a reader sees is a native one on a page of the site: home's unseen inputs take
+  `appearance: none` (`.home-choice > input`, with the face drawn beside them), and an exhibition's piece writes a choice
+  as a switch (`role="switch"` on a `pill`, with a `CheckMark`), as every other piece does. The focus-mark rule of
+  `tests/site/site-rules.spec.ts` reads the ring of every Tab stop of every page.
 - **A control the site draws itself answers as a pill does.** Drawing a native control with `appearance: none` takes
   from it what the browser drew for hover and press, so the site gives both back (the review's H2-9: a drawn select and
   range showed 0 differing pixels at rest, under the pointer and pressed, in three engines). A drawn select is a field,
@@ -2005,6 +2009,14 @@ no list of exceptions kept in a test.
   recorded accessibility tree (`variants/**/*.aria.yml`) and fails on a control whose name opens with one, and reads
   every static specimen and fails on an alternative text that opens with a pictograph or a space: a merge once gave
   nine specimens their glyphs back, which only the comparison of the trees in a browser showed.
+- **A group's focus is written as a selector, never as `group-focus-within:`.** Tailwind writes that utility as
+  `:is(:where(.group):focus-within .x)`, a form that WebKit keeps on its list of rules that depend on the focus: on every
+  focus change of every page that carries the style sheet (the site's one sheet holds the utilities of every specimen)
+  it pays for the rule, and the five such rules of the specimens took a Tab press on the Variants index from 7 to 16 ms
+  on a Mac and a stop of the focus mark's walk (a Tab press and the read of the ring) from 140 to 88 ms on the Linux
+  runner, so that the walk of the last pages of the site ran out of its time there. A variant with a selector,
+  `[.group:focus-within_&]:opacity-100`, comes out as `.group:focus-within .x`, which costs nothing. Test:
+  `specimen-rules.test.ts` reads every specimen file.
 - **A scroll never moves for a stop in view.** The specimen page's scroll padding is 64px (`scroll-padding` of every
   element), which reveals a focused control whole; the 240px that Firefox needs (it scrolls a focused control into view
   only when none of it lies inside the padded scroller) stands under `@supports (-moz-appearance: none)` and so is

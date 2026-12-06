@@ -307,6 +307,53 @@ test('on a phone the scan names a link of 44 px that a bar fixed over its lower 
   ).toEqual([[44, 200, 30, false]])
 })
 
+test('on a phone the scan reads a scrolling row at rest: its last link is a target 80 px wide, though the step over the end of the row is still drawn when the scan brings the link to the middle', async ({
+  page,
+}) => {
+  // Arrange
+  // The row marks its end from its scroll event, as the stage's tab track does: a step stands over the right end while
+  // more links lie beyond it, and goes once the row has come to its end
+  await page.setContent(`
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+      #frame { position: relative; width: 160px; }
+      #row { display: flex; overflow-x: auto; scrollbar-width: none; }
+      #row a { flex: none; box-sizing: border-box; width: 80px; height: 44px; }
+      #step { position: absolute; top: 0; right: 0; width: 44px; height: 44px; background: #444; }
+    </style>
+    <body style="margin: 0">
+      <div id="frame">
+        <div id="row"><a href="#a">One</a><a href="#b">Two</a><a href="#c">Three</a><a href="#d">Four</a></div>
+        <div id="step"></div>
+      </div>
+      <script>
+        const row = document.getElementById('row')
+        const step = document.getElementById('step')
+        const mark = () => {
+          const isMoreAfter = row.scrollLeft + row.clientWidth < row.scrollWidth - 1
+          step.style.visibility = isMoreAfter ? 'visible' : 'hidden'
+        }
+        row.addEventListener('scroll', mark)
+        mark()
+      </script>
+    </body>`)
+
+  // Act
+  const areas = await measureHitAreas(page.locator('html'))
+
+  // Assert
+  // The row's last link lies under the step for as long as the row has not marked that it is at its end
+  expect(
+    areas.map((area) => [area.target.split('"')[1], area.isEnough]),
+  ).toEqual([
+    ['One', true],
+    ['Two', true],
+    ['Three', true],
+    ['Four', true],
+  ])
+  expect(areas.at(-1)?.hit.width).toBe(80)
+})
+
 test('on a phone the scan passes a row link whose box is 20 px high when its stretched ::after makes the whole row, 340 by 80 px, the target', async ({
   page,
 }) => {

@@ -80,11 +80,11 @@ export const ROW_STATUS_CLASS = 'truncate text-xs text-neutral-300'
  * always, and the date goes to the status instead.
  */
 export const ROW_DATE_CLASS =
-  'shrink-0 text-xs text-neutral-300 group-focus-within:opacity-0 group-hover:opacity-0 any-pointer-coarse:hidden'
+  'shrink-0 text-xs text-neutral-300 [.group:focus-within_&]:opacity-0 group-hover:opacity-0 any-pointer-coarse:hidden'
 
 /** The removal control of a row: it takes the date's place on hover and focus, and is always there for a finger. */
 export const ROW_REMOVE_CLASS =
-  'absolute end-1 top-1/2 inline-flex size-10 -translate-y-1/2 select-none items-center justify-center rounded-full text-neutral-100 opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 any-pointer-coarse:size-11 any-pointer-coarse:opacity-100 hover:bg-white/15 active:brightness-[.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[background-color,filter,opacity] motion-safe:duration-150'
+  'absolute end-1 top-1/2 inline-flex size-10 -translate-y-1/2 select-none items-center justify-center rounded-full text-neutral-100 opacity-0 [.group:focus-within_&]:opacity-100 group-hover:opacity-100 any-pointer-coarse:size-11 any-pointer-coarse:opacity-100 hover:bg-white/15 active:brightness-[.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[background-color,filter,opacity] motion-safe:duration-150'
 
 /** The line that stands in the list when it is empty. */
 export const EMPTY_CLASS =
