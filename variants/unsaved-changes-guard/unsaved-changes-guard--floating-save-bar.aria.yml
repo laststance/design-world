@@ -1,0 +1,43 @@
+- main:
+  - heading "Fieldnote" [level=1]
+  - paragraph: Created on 12 March 2026
+  - text: Application name
+  - paragraph: Shown in the console and in the messages it sends.
+  - textbox "Application name": Fieldnote Beta
+  - text: Support email
+  - paragraph: Shown to the people who use the application, when they need help.
+  - textbox "Support email":
+    - /placeholder: Enter a support email
+  - text: Test mode
+  - switch "Test mode" [checked]
+  - paragraph: Sign in and sign up with test credentials, with no real messages sent.
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every look of the bar, held still and named. Change the name above to raise the live bar, then press Reset or Save.
+    - list:
+      - listitem:
+        - heading "Clean" [level=3]
+        - paragraph: Nothing differs from the last save, so no bar stands. Typing the saved value back brings this state again.
+      - listitem:
+        - heading "Unsaved" [level=3]
+        - paragraph: The first change raises the bar with a label, a red Reset and a green Save. A line that is a live region says it in words too.
+      - listitem:
+        - heading "Focus" [level=3]
+        - paragraph: A white ring stands off a button of the bar for the keyboard.
+      - listitem:
+        - heading "Press" [level=3]
+        - paragraph: The button darkens and its words give a little while held.
+      - listitem:
+        - heading "Name needed" [level=3]
+        - paragraph: With the name empty the bar stays, its label says what is missing, and Save is dimmed and takes no press.
+      - listitem:
+        - heading "Saving" [level=3]
+        - paragraph: Both buttons are dimmed and take no press, and the label says it is saving. The controls above are off.
+      - listitem:
+        - heading "Saved" [level=3]
+        - paragraph: The same bar fades into a tick and the words that say the changes were saved, in the same place, and then leaves. The heading takes the new name at once.
+  - status: You have unsaved changes.
+  - region "Page changes":
+    - text: Unsaved changes
+    - button "Reset"
+    - button "Save"

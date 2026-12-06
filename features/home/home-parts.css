@@ -89,6 +89,19 @@
   }
 }
 
+/* With a mouse the link is a 40px target (`--hit-mouse`, DESIGN.md, "Hit areas"): it is as wide as that, with its words at
+   the end where the row's other words are not, and the row grows to its height. Its words were 21px high, and "Slider"
+   36px wide. */
+@media not (any-pointer: coarse) {
+  [data-home-parts] .home-part-name {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    min-width: var(--hit-mouse);
+    min-height: var(--hit-mouse);
+  }
+}
+
 /* On a touch screen the link is a 44px target: it is as wide as that, with its words at the end where the row's other words
    are not, and the row grows to its height. */
 @media (any-pointer: coarse) {

@@ -129,7 +129,7 @@ test('every transition and animation of the site’s own style sheets stands und
   ])
 })
 
-test('the pill is drawn by one rule: only the pill’s rule in theme.css gives a control the pill’s radius, and the track of the stage’s tabs is the one other part with it', () => {
+test('the pill is drawn by one rule: only the pill’s rule in theme.css gives a control the pill’s radius, and the capsule that holds the stage’s tabs is the one other part with it', () => {
   // Arrange
   const rules = ownStyleRules()
 
@@ -146,7 +146,7 @@ test('the pill is drawn by one rule: only the pill’s rule in theme.css gives a
 
   // Assert
   expect(rulesWithThePillsRadius).toEqual([
-    'features/entry/entry-page.css: [data-entry-page] .stage-tabs',
+    'features/entry/entry-page.css: [data-entry-page] .stage-tabs-frame',
     "theme.css: .pill, [data-blume-search-open], [data-entry-page] .entry-actions [data-blume-copy-page], body > a[href='#blume-content']",
   ])
 })
@@ -192,32 +192,38 @@ test('the theme rounds a corner by its role: 8 px for a picture, 14 px for a car
   ])
 })
 
-test('the stage’s tabs fade and keep room for a focus mark as wide as the margin that a tab brought into view keeps: 32 px, the --space-32 step', () => {
+test('the stage’s tabs keep room for a step as wide as the fade and the margin that a tab brought into view keeps: 56 px, the --space-56 step', () => {
   // Arrange
   const themeStylesheet = readFileSync(
     new URL('./theme.css', import.meta.url),
     'utf8',
   )
-  const tabRules = ownStyleRules().filter(({ selector }) =>
-    selector.startsWith('[data-entry-page] .stage-tabs'),
+  const rules = ownStyleRules().filter(({ file }) =>
+    file.endsWith('entry-page.css'),
   )
+  const valueOf = (selector: string, property: string): string | undefined =>
+    rules
+      .filter((rule) => rule.selector === selector)
+      .flatMap(({ declarations }) => declarations)
+      .find((declaration) => declaration.property === property)?.value
 
   // Act
-  const step = readCustomProperty(themeStylesheet, '--space-32')
-  const scrollPadding = tabRules
-    .flatMap(({ declarations }) => declarations)
-    .find(({ property }) => property === 'scroll-padding-inline')?.value
-  const fades = tabRules
-    .flatMap(({ declarations }) => declarations)
-    .filter(({ property }) => property === 'mask-image')
-    .map(({ value }) => value.includes('var(--space-32)'))
+  const step = readCustomProperty(themeStylesheet, '--space-56')
+  const scrollPadding = valueOf(
+    '[data-entry-page] .stage-tabs',
+    'scroll-padding-inline',
+  )
+  const fadeWidth = valueOf(
+    '[data-entry-page] .stage-tabs-frame::before, [data-entry-page] .stage-tabs-frame::after',
+    'width',
+  )
 
   // Assert
-  // The sign (`TAB_REVEAL_MARGIN_PX` in `features/entry/stage/tab-scroll.ts`) is 32 px, which the three rules read as a step
-  expect([step, scrollPadding, fades]).toEqual([
-    '32px',
-    'var(--space-32)',
-    [true, true, true],
+  // The sign (`TAB_REVEAL_MARGIN_PX` in `features/entry/stage/tab-scroll.ts`) is 56 px, which the two rules read as a step
+  expect([step, scrollPadding, fadeWidth]).toEqual([
+    '56px',
+    'var(--space-56)',
+    'var(--space-56)',
   ])
 })
 

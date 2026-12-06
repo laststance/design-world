@@ -298,8 +298,8 @@ test('on a phone the track of tabs that do not fit tells on which side there is 
         const trackBox = list?.getBoundingClientRect()
         const tabBox = selected?.getBoundingClientRect()
         return [
-          // The tab lies whole inside the track, 32 px from its start: clear of the fade
-          Math.round(tabBox?.left ?? 0) >= Math.round(trackBox?.left ?? 0) + 32,
+          // The tab lies whole inside the track, 56 px from its start: clear of the step and its fade
+          Math.round(tabBox?.left ?? 0) >= Math.round(trackBox?.left ?? 0) + 56,
           Math.round(tabBox?.right ?? 0) <= Math.round(trackBox?.right ?? 0),
         ]
       }),

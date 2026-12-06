@@ -108,6 +108,12 @@
     "specimens/stacking-cards/Deck.tsx",
     "specimens/back-to-top/Article.tsx",
     "specimens/tooltip/Toolbar.tsx",
+    "specimens/one-thing-per-page/FullScreenQuestion.tsx",
+    "specimens/onboarding/SteppedWelcome.tsx",
+    "specimens/product-tour/PagerTour.tsx",
+    "specimens/confirmation-dialog/NamePhraseConfirm.tsx",
+    "specimens/combo-button/PublishCombo.tsx",
+    "specimens/pop-up-button/SortMenu.tsx",
     "specimens/dropdown-menu/FileActions.tsx",
     "specimens/pull-down-button/NewMenu.tsx",
     "specimens/account-menu/TopBar.tsx",
@@ -195,7 +201,12 @@
     "specimens/three-d-tilt/KeepsakeCard.tsx",
     "specimens/inspector/TokenInspector.tsx",
     "specimens/status-bar/EngineBar.tsx",
-    "specimens/trace-viewer/AsyncLanes.tsx"
+    "specimens/trace-viewer/AsyncLanes.tsx",
+    "specimens/spinner/SendingLine.tsx",
+    "specimens/sign-in-page/CredentialBlocks.tsx",
+    "specimens/social-login/OneCard.tsx",
+    "specimens/social-login/ProvidersAboveEmail.tsx",
+    "specimens/unsaved-changes-guard/SaveBar.tsx"
   ],
   "boundaries": {
     "zones": [

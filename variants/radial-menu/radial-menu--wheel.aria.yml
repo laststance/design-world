@@ -10,3 +10,31 @@
     - text: "Menu:"
     - strong: closed
   - status: Nothing chosen yet.
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every look of the wheel, held still and named. Make each one happen with the Tools button and the Arc row above.
+    - list:
+      - listitem:
+        - heading "Closed" [level=3]
+        - paragraph: One round Tools button with nothing round it, and the status line says closed.
+      - listitem:
+        - heading "Open, full circle" [level=3]
+        - paragraph: Six items stand round the button, the first at the top, and focus goes to it.
+      - listitem:
+        - heading "Open, half circle" [level=3]
+        - paragraph: Four items stand on the upper half, from the left edge to the right edge.
+      - listitem:
+        - heading "Open, quarter circle" [level=3]
+        - paragraph: Three items stand on the upper right quarter, from the top to the right.
+      - listitem:
+        - heading "Hover" [level=3]
+        - paragraph: "The pointer is over an item: its border and its ground turn lighter. A touch screen has no hover."
+      - listitem:
+        - heading "Focus" [level=3]
+        - paragraph: "The keys are on an item: a white outline stands off it, and the Arrow keys go round the circle."
+      - listitem:
+        - heading "Press" [level=3]
+        - paragraph: An item under a finger or a pressed mouse button turns darker than it is at rest.
+      - listitem:
+        - heading "Chosen" [level=3]
+        - paragraph: Choosing an item closes the wheel, gives focus back to Tools and names the choice in the status line.

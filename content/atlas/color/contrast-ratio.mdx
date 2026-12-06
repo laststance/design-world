@@ -19,6 +19,16 @@ describedAs:
   - washed-out lettering on a pale panel that low-vision readers cannot make out
   - dark theme where the body copy is too dim against the black
   - is faint hint text inside a field legible enough to ship
+  - luminance difference between text and background
+  - wcag 4.5 to 1 for body text
+  - 3 to 1 for large text and icons
+  - checker tools with a pass fail result
+  - grey on white too faint
+  - white on yellow fails
+  - dark mode contrast
+  - relative luminance formula
+  - enhanced 7 to 1 level aaa
+  - tested with a color contrast analyser
 describedAsJa:
   - '文字が背景の色からどれだけはっきり浮き出るか'
   - '白地に薄い灰色で読みにくい文字'
@@ -30,6 +40,16 @@ describedAsJa:
   - ダークテーマで本文が暗すぎて背景に埋もれて読めない
   - 入力欄のうすいヒント文字や線が見えるか、公開前に確かめる作業
   - おしゃれな淡い灰色の注釈が、実は目の悪い人には読めないこと
+  - 文字と背景の輝度の差
+  - 本文のためのWCAGの4.5対1
+  - 大きな文字とアイコンのための3対1
+  - 合否が出る確認の道具
+  - 白地に薄すぎる灰色
+  - 黄色の上の白が落ちる
+  - ダークモードの対比
+  - 相対輝度の式
+  - 強化された7対1のAAAの水準
+  - カラーコントラストアナライザーで試す
 notTheSameAs: []
 usedFor: 'Anyone reading in bright sunlight, on a cheap monitor or with weak eyesight depends on the gap between a colour and the one behind it. Teams measure that gap for body text, placeholder text, icons and input borders and compare it with an accessibility minimum before a colour pair ships. It decides whether pale grey captions are readable or only stylish, and every theme gets its own check.'
 checks:
@@ -132,6 +152,23 @@ search:
     - legible
     - enough
     - ship
+    - difference
+    - wcag
+    - '3'
+    - large
+    - icons
+    - tools
+    - result
+    - fails
+    - mode
+    - relative
+    - formula
+    - enhanced
+    - '7'
+    - level
+    - aaa
+    - tested
+    - analyser
     - 文字が背景の色からどれだけはっきり浮き出るか
     - 白地に薄い灰色で読みにくい文字
     - 背景と文字の色を入れると出る、4.5対1のような数字
@@ -142,6 +179,16 @@ search:
     - ダークテーマで本文が暗すぎて背景に埋もれて読めない
     - 入力欄のうすいヒント文字や線が見えるか、公開前に確かめる作業
     - おしゃれな淡い灰色の注釈が、実は目の悪い人には読めないこと
+    - 文字と背景の輝度の差
+    - 本文のためのWCAGの4.5対1
+    - 大きな文字とアイコンのための3対1
+    - 合否が出る確認の道具
+    - 白地に薄すぎる灰色
+    - 黄色の上の白が落ちる
+    - ダークモードの対比
+    - 相対輝度の式
+    - 強化された7対1のAAAの水準
+    - カラーコントラストアナライザーで試す
 ---
 
 <EntryPage />

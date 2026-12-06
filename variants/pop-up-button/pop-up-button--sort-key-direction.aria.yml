@@ -1,0 +1,57 @@
+- main:
+  - heading "Garden files" [level=1]
+  - 'button "Sort by: Size , ascending" [expanded]'
+  - 'menu "Sort by: Size , ascending"':
+    - group "Sort key":
+      - group:
+        - menuitemradio "Name"
+        - menuitemradio "Size" [checked]
+        - menuitemradio "Date edited"
+    - separator
+    - group "Direction":
+      - group:
+        - menuitemradio "Ascending" [checked]
+        - menuitemradio "Descending"
+  - list "Garden files":
+    - listitem: Tool list 7 KB 2 days ago
+    - listitem: Kiln rota 18 KB 9 days ago
+    - listitem: Bee notes 44 KB 21 days ago
+    - listitem: Seed orders 96 KB 1 day ago
+    - listitem: Market prices 150 KB 5 days ago
+    - listitem: Garden plan 420 KB 3 days ago
+    - listitem: Rain chart 880 KB 30 days ago
+    - listitem: Harvest log 2.3 MB 14 days ago
+    - listitem: Pond sketch 5.2 MB 6 days ago
+    - listitem: Shed photos 12.4 MB 11 days ago
+  - status: "Last choice: The list is sorted by size, ascending."
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: "Each look of the sort button and its menu, held still and named. The button above is the live one: the list under it follows every choice."
+    - list:
+      - listitem:
+        - 'heading "Closed: the value is in the label" [level=3]'
+        - paragraph: The key stands in the accent colour inside the label and a small arrow gives the direction, so that the current sort reads without opening anything.
+      - listitem:
+        - heading "Open" [level=3]
+        - paragraph: "One menu answers two questions: which key, and which direction. A thin line splits the two groups, and each group has one check."
+      - listitem:
+        - heading "Item lit" [level=3]
+        - paragraph: The arrow keys, a hovering mouse or a finger light one item, with an inset ring so that it is not colour alone.
+      - listitem:
+        - 'heading "Key chosen: the check moves" [level=3]'
+        - paragraph: Choosing Name moves the check of the first group and changes the label. The menu stays open, so that the direction can be chosen next.
+      - listitem:
+        - 'heading "Direction chosen: the check moves" [level=3]'
+        - paragraph: Choosing Descending moves the check of the second group and turns the small arrow in the label.
+      - listitem:
+        - heading "List reordered" [level=3]
+        - paragraph: The rows under the button take the new order at once, and the line under the list says it in words.
+      - listitem:
+        - heading "Button hovered" [level=3]
+        - paragraph: Under a mouse the button turns a step lighter. A touch screen has no hover.
+      - listitem:
+        - heading "Button focused" [level=3]
+        - paragraph: "The keyboard is on the button: a white ring stands off it. Enter, Space and the Down arrow key open the menu."
+      - listitem:
+        - heading "Button pressed" [level=3]
+        - paragraph: While it is held down the button is darker than it is under a mouse, with or without reduced motion.

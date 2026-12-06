@@ -334,16 +334,19 @@ export async function arrival(page: Page, state: WalkState): Promise<void> {
  * The parts of an entry's stage, each by its name and what only it has, so that one a page before left behind alone is
  * found too: the stage, its bar, the tabs, its view and its frame, and the side column beside it (its "Used for" and
  * its checks), and each control a reader can operate on its own, whatever holds it: "Skip the specimen", a tab, the
- * bar's tools ("Accessibility tree", "Open in a new tab"), "Operate the specimen", the view's other buttons and links
- * ("Play", "Try again", the notice's "Open in a new tab"), the strip that says how to leave the specimen, its "Leave the
- * specimen" and its words (whose own style sheet hides them only on an entry page), and the accessibility tree.
+ * bar's tools ("Accessibility tree", "Open in a new tab"), a step at an end of the tabs ("Show 3 later variants"),
+ * "Operate the specimen", the view's other buttons and links ("Play", "Try again", the notice's "Open in a new tab"), the
+ * strip that says how to leave the specimen, its "Leave the specimen" and its words (whose own style sheet hides them
+ * only on an entry page), the words at the cut that say how to scroll the specimen, and the accessibility tree.
  */
 const STAGE_PARTS: readonly (readonly [string, string])[] = [
   ['a stage', '.stage'],
   ['a link that skips a specimen', '.stage-skip'],
   ['a stage bar', '.stage-bar'],
+  ['a capsule that holds tabs of variants', '.stage-tabs-frame'],
   ['tabs of variants', '.stage-tabs'],
   ['a tab of a variant', '.stage-tab'],
+  ['a step at an end of tabs of variants', '.stage-tabs-step'],
   ['a tool of a stage bar', '.stage-tool'],
   ['a stage view', '.stage-view'],
   ['a button that lets a reader into a specimen', '.stage-operate'],
@@ -351,6 +354,7 @@ const STAGE_PARTS: readonly (readonly [string, string])[] = [
   ['a strip that says how to leave a specimen', '.stage-leave'],
   ['a button that lets a reader out of a specimen', '.stage-leave-button'],
   ['words that say how to leave a specimen', '.stage-leave-hint'],
+  ['words that say how to scroll a specimen', '.stage-more'],
   ['an accessibility tree of a variant', '.stage-tree'],
   ['a stage frame', '.stage-frame'],
   ['a side column beside a stage', '.first-screen-side'],

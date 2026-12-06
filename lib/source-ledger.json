@@ -363,6 +363,13 @@
       }
     },
     {
+      "hash": "1213b879f70447dfca121e92ea562f708b86766154e7123d777ef8a9367c6997",
+      "to": {
+        "kind": "variant",
+        "variant": "social-login--one-card-two-modes"
+      }
+    },
+    {
       "hash": "122be40b11c966ae84e6e817808018599317845e2ca427a55faba91382eb0183",
       "to": {
         "kind": "not-brought-in",
@@ -374,6 +381,13 @@
       "to": {
         "kind": "not-brought-in",
         "reason": "product-specific"
+      }
+    },
+    {
+      "hash": "13f1c48d85c2d697ae033bf007ae023a5311418494f1b98edbdc9c769c7a9001",
+      "to": {
+        "kind": "variant",
+        "variant": "pop-up-button--sort-key-direction"
       }
     },
     {
@@ -924,6 +938,13 @@
       }
     },
     {
+      "hash": "39732f2310836de90a9ecd77d5fa367b0300d0c5591757df79705b1f99847048",
+      "to": {
+        "kind": "variant",
+        "variant": "sign-in-page--credential-blocks-on-a-phone"
+      }
+    },
+    {
       "hash": "39ed1a4662e7d188b3cace1a94e8505ccee9978026c57b77a80e7c7c30f55532",
       "to": {
         "kind": "not-brought-in",
@@ -949,6 +970,13 @@
       "to": {
         "kind": "not-brought-in",
         "reason": "capture-script"
+      }
+    },
+    {
+      "hash": "3b23f6a935ecc02d47caf1cbb97ecf668eecbb1281f045321143767166c8f402",
+      "to": {
+        "kind": "variant",
+        "variant": "transactional-email--code-in-a-monospace-chip"
       }
     },
     {
@@ -1005,6 +1033,13 @@
       "to": {
         "kind": "variant",
         "variant": "chat-bubble--terminal-transcript"
+      }
+    },
+    {
+      "hash": "3f300cf9c151d97b00b3dd470a910b0445ce81ccf4847282d9a839d909d16bb9",
+      "to": {
+        "kind": "variant",
+        "variant": "onboarding--one-sentence-splash"
       }
     },
     {
@@ -1194,6 +1229,13 @@
       "to": {
         "kind": "not-brought-in",
         "reason": "duplicate"
+      }
+    },
+    {
+      "hash": "4b3a4324806e3550a595323b3299360e52cb4876cbc2f3a63bd81e9db05aa6ec",
+      "to": {
+        "kind": "variant",
+        "variant": "one-thing-per-page--full-screen-question"
       }
     },
     {
@@ -1504,6 +1546,13 @@
       "to": {
         "kind": "not-brought-in",
         "reason": "test-output"
+      }
+    },
+    {
+      "hash": "5ae38dad4e410e69070a9624c490fc1d4be6c8d4f5b2bdaa1a2ace9f9bf60d09",
+      "to": {
+        "kind": "variant",
+        "variant": "transactional-email--illustrated-confirm-email"
       }
     },
     {
@@ -2022,6 +2071,13 @@
       "to": {
         "kind": "not-brought-in",
         "reason": "build-output"
+      }
+    },
+    {
+      "hash": "7dffd9334196a3848939acfe4a07c911d2cbb4e83b60aceb2756b7b2de954617",
+      "to": {
+        "kind": "variant",
+        "variant": "social-login--providers-above-email"
       }
     },
     {
@@ -2815,6 +2871,13 @@
       }
     },
     {
+      "hash": "acf9a99096ced94e23a69e65058a4690f46f5eb770a4e2ad661f1d5ab62e66d4",
+      "to": {
+        "kind": "variant",
+        "variant": "transactional-email--verify-button-with-paste-link"
+      }
+    },
+    {
       "hash": "ae4f3375d93aa07dcd234e20f9e4dd5e3294f750dfd6bb0789eb6e495d5ca7a1",
       "to": {
         "kind": "not-brought-in",
@@ -3355,6 +3418,13 @@
       }
     },
     {
+      "hash": "c96e9638338f0628db2d69183dbaac4192f435693a0f3b4843b3b64f0e03a692",
+      "to": {
+        "kind": "variant",
+        "variant": "combo-button--option-with-consequence"
+      }
+    },
+    {
       "hash": "ca9dab0986d7ebef821e51afb0921e618aa17b94c937929e57fce4c516b37b20",
       "to": {
         "kind": "variant",
@@ -3618,6 +3688,13 @@
       "to": {
         "kind": "not-brought-in",
         "reason": "product-specific"
+      }
+    },
+    {
+      "hash": "d9a83e41e5e5f0c8570499fb8a2692a1f94e3e01f1cf8d95b50edbf3f21f67bf",
+      "to": {
+        "kind": "variant",
+        "variant": "product-tour--modal-pager-tour"
       }
     },
     {
@@ -3958,6 +4035,13 @@
       }
     },
     {
+      "hash": "ecaaa8406b89d2e898cd508507a2b4926e611b943501e403f61c4554e91e098f",
+      "to": {
+        "kind": "variant",
+        "variant": "onboarding--stepped-welcome-dialog"
+      }
+    },
+    {
       "hash": "ecfe42617c7b755458980388a66db60c4281f2c153d9e0d93afc4d1305a1e1c7",
       "to": {
         "kind": "variant",
@@ -4098,6 +4182,20 @@
       }
     },
     {
+      "hash": "f319fb2538067f1611342930920c48610a261e5e80a10d098ae5d9464c0e82e0",
+      "to": {
+        "kind": "variant",
+        "variant": "spinner--sending-line-under-button"
+      }
+    },
+    {
+      "hash": "f36d01b1453175e094da7a7dcf2337ea6f93c6c9f597280894a5f407a2a2be56",
+      "to": {
+        "kind": "variant",
+        "variant": "confirmation-dialog--name-and-phrase"
+      }
+    },
+    {
       "hash": "f36e29fd22db2bed5e5b56734fc3b4ca2f6e5cd82667d69dc64f73434dbc5a85",
       "to": {
         "kind": "variant",
@@ -4228,6 +4326,13 @@
       "to": {
         "kind": "variant",
         "variant": "menu-bar-extra--leading-chip"
+      }
+    },
+    {
+      "hash": "f8ff30a6382a349c6ab5eb35eaf594af5fdaf06673a30c2f2a3adf4d6c4aa47a",
+      "to": {
+        "kind": "variant",
+        "variant": "unsaved-changes-guard--floating-save-bar"
       }
     },
     {

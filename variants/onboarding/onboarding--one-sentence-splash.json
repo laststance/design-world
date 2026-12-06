@@ -1,0 +1,14 @@
+{
+  "id": "onboarding--one-sentence-splash",
+  "entry": "onboarding",
+  "title": "One sentence and an arrow",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "A first run that opens on one large sentence and one icon-only arrow over a soft grainy gradient: no form, no choice and no Skip, and the arrow is a real button with a name and a 64 by 44 target.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "onboarding/one-sentence-splash.html",
+  "sourceHash": "3f300cf9c151d97b00b3dd470a910b0445ce81ccf4847282d9a839d909d16bb9"
+}

@@ -4,15 +4,24 @@ import { StateKeyList } from '../shared/StateKeyList.tsx'
 import type { NamedState } from '../shared/StateKeyList.tsx'
 
 import {
+  SAMPLE_COLUMN_CLASS,
   SAMPLE_FRAME_CLASS,
   SAMPLE_PANEL_CLASS,
   SAMPLE_SCRIM_CLASS,
+  SAMPLE_WORD_CLASS,
 } from './edges-class-names.ts'
 import type { PanelEdge } from './edges-class-names.ts'
 
+/** The word each open picture sets in its panel, so that the three are told apart without their place or their colour. */
+const EDGE_WORD: Readonly<Record<PanelEdge, string>> = {
+  left: 'Left',
+  right: 'Right',
+  bottom: 'Bottom',
+}
+
 /**
  * A small window with the panel of one edge open over a scrim, for the state key. It is a picture, so it holds no
- * control.
+ * control. The panel is a light surface that says its side in a word.
  *
  * @param props - The edge the panel comes from.
  * @returns The sample.
@@ -21,7 +30,9 @@ function OpenSample({ edge }: { readonly edge: PanelEdge }): ReactElement {
   return (
     <div className={SAMPLE_FRAME_CLASS} data-sample={`open-${edge}`}>
       <span className={SAMPLE_SCRIM_CLASS} />
-      <span className={SAMPLE_PANEL_CLASS[edge]} />
+      <span className={SAMPLE_PANEL_CLASS[edge]} data-sample-part="panel">
+        {EDGE_WORD[edge]}
+      </span>
     </div>
   )
 }
@@ -36,6 +47,7 @@ const NAMED_STATES: readonly NamedState[] = [
     sample: (
       <div className={SAMPLE_FRAME_CLASS} data-sample="closed">
         <span className="absolute top-3 left-3 h-3 w-16 rounded bg-white/40" />
+        <span className={SAMPLE_WORD_CLASS}>Closed</span>
       </div>
     ),
   },
@@ -68,7 +80,9 @@ const NAMED_STATES: readonly NamedState[] = [
     sample: (
       <div className={SAMPLE_FRAME_CLASS} data-sample="persistent">
         <span className="absolute top-3 left-3 h-3 w-12 rounded bg-white/40" />
-        <span className="absolute inset-y-0 right-0 w-2/5 border-l border-white/40 bg-neutral-900" />
+        <span className={SAMPLE_COLUMN_CLASS} data-sample-part="panel">
+          Form
+        </span>
       </div>
     ),
   },

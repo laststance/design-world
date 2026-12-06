@@ -28,3 +28,31 @@
   - paragraph:
     - text: "Viewer:"
     - strong: closed
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every look of the gallery and its viewer, held still and named. Make each one happen with the tiles above.
+    - list:
+      - listitem:
+        - heading "Closed" [level=3]
+        - paragraph: The tiles stand on the page with their captions, nothing lies over them, and the status line says closed.
+      - listitem:
+        - heading "Open" [level=3]
+        - paragraph: The viewer lies over the page on a dark scrim with one picture, its counter and its controls; the page behind is inert.
+      - listitem:
+        - heading "Zoomed" [level=3]
+        - paragraph: The picture is larger than its frame, which scrolls with the Arrow keys and keeps the focus ring.
+      - listitem:
+        - heading "First picture" [level=3]
+        - paragraph: "Previous is off: it is drawn dashed and dimmer, and it stays on the Tab path so that a press does not drop focus."
+      - listitem:
+        - heading "Last picture" [level=3]
+        - paragraph: Next is off in the same way; Zoom out and Zoom in are off at the ends of the zoom.
+      - listitem:
+        - heading "Hover" [level=3]
+        - paragraph: "The pointer is over a tile or a button: its border turns white or lighter. A touch screen has no hover."
+      - listitem:
+        - heading "Focus" [level=3]
+        - paragraph: "The keys are on a tile or a button: a white outline stands off it."
+      - listitem:
+        - heading "Press" [level=3]
+        - paragraph: A button under a finger or a pressed mouse button turns darker than it is at rest.
