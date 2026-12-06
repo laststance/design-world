@@ -16,7 +16,7 @@
       </p>
       <div class="stage rest">
         <div
-          class="grow"
+          class="growing-bar"
           role="group"
           aria-label="Cueboard bar that grows into a tray"
         >
@@ -399,7 +399,7 @@
               <circle cx="9" cy="17" r="2.5" />
             </svg></button
           ><span class="sep" aria-hidden="true"></span
-          ><button class="stop is-press" type="button">
+          ><button inert class="stop is-press" type="button">
             <span class="sq" aria-hidden="true"></span>Stop
           </button>
         </div>
@@ -687,7 +687,7 @@
 
   /* The bar */
   .sp .stage.rest > .hudbar,
-  .sp .grow > .hudbar {
+  .sp .growing-bar > .hudbar {
     grid-row: 2;
   }
   .sp .hudbar {
@@ -795,7 +795,7 @@
     gap: 8px;
     flex: none;
     min-height: 44px;
-    padding: 0 14px;
+    padding: 0 14px 0 12px;
     border: 1px solid transparent;
     border-radius: 10px;
     background: #b73530;
@@ -1097,14 +1097,14 @@
     }
   }
 
-  .sp .grow {
+  .sp .growing-bar {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     justify-items: center;
     row-gap: 12px;
     width: min(100%, 34rem);
   }
-  .sp .grow .hudbar {
+  .sp .growing-bar .hudbar {
     justify-self: center;
   }
   .sp .tray {

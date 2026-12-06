@@ -78,9 +78,9 @@ export const PACK_STICKY_HEADER_CLASS =
 export const PACK_STICKY_TOOLBAR_CLASS =
   'sticky top-0 z-20 flex h-14 items-center gap-2 bg-neutral-950'
 
-/** The sort button of a header: the word "Name" and an arrow. */
+/** The sort button of a header: the word "Name" and an arrow, which takes 2px less room on its side than the word does. */
 export const PACK_SORT_CLASS =
-  'inline-flex h-10 any-pointer-coarse:h-11 items-center gap-1 rounded-md px-2 text-xs font-semibold tracking-wide text-neutral-200 uppercase hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
+  'inline-flex h-10 any-pointer-coarse:h-11 items-center gap-1 rounded-md pl-2 pr-1.5 text-xs font-semibold tracking-wide text-neutral-200 uppercase hover:bg-white/10 active:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
 /** The count of a header, at its right edge. */
 export const PACK_COUNT_RIGHT_CLASS = 'ml-auto text-xs text-neutral-300'

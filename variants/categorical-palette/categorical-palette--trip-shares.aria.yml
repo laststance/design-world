@@ -51,4 +51,4 @@
         - rowheader "Protanopia"
         - cell "9.8"
         - cell "Walk and Ferry"
-  - paragraph: "Under 2, two colours read as one: that is the smallest difference CSS Color 4 counts as noticeable. The two ways of seeing are simulated with the matrices of Machado, Oliveira and Fernandes (2009) at full severity, applied in linear sRGB. A search raised the least of the three distances while it kept the lightness level, and tritanopia (blue and yellow) is not simulated here."
+  - paragraph: "Under 2, two colours read as one: that is the smallest difference CSS Color 4 counts as noticeable. The two ways of seeing are simulated with a published physiologically-based model of colour-vision deficiency (2009), at full severity, applied in linear sRGB. A search raised the least of the three distances while it kept the lightness level, and tritanopia (blue and yellow) is not simulated here."

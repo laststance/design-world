@@ -40,7 +40,7 @@ function SectionHead({
       </h2>
       <button
         aria-label={`View all of ${title}`}
-        className="min-h-10 any-pointer-coarse:min-h-11 cursor-pointer rounded-lg px-3 text-sm font-medium text-neutral-900 hover:bg-neutral-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 active:brightness-[0.82]"
+        className="min-h-10 any-pointer-coarse:min-h-11 cursor-pointer rounded-lg px-3 text-sm font-medium text-neutral-900 hover:bg-neutral-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 active:brightness-[0.82] motion-safe:transition-colors motion-safe:duration-150"
         onClick={() => {
           dispatch({
             type: 'announce',
@@ -236,7 +236,7 @@ function RecentFiles({ dispatch }: SectionProps): ReactElement {
             </span>
             <button
               aria-label={`Open ${file.name}`}
-              className="min-h-10 any-pointer-coarse:min-h-11 shrink-0 cursor-pointer rounded-lg px-3 text-sm font-medium text-neutral-900 hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 active:brightness-[0.82]"
+              className="min-h-10 any-pointer-coarse:min-h-11 shrink-0 cursor-pointer rounded-lg px-3 text-sm font-medium text-neutral-900 hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 active:brightness-[0.82] motion-safe:transition-colors motion-safe:duration-150"
               onClick={() => {
                 dispatch({
                   type: 'announce',
