@@ -30,7 +30,7 @@
   - button "Archive"
   - text: Focus, held on
   - heading "Disabled action" [level=2]
-  - paragraph: Create stays dimmed until the field has a name, and a line of text says why.
+  - paragraph: Create stays dimmed until the field has a name, and a line of text says why. Here the field is held empty.
   - paragraph: New invoice
   - text: Invoice name
   - textbox "Invoice name":

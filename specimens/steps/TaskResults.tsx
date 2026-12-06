@@ -55,7 +55,8 @@ export default function TaskResults(): ReactElement {
   const canWork = isRunning(state)
   return (
     <AppScreen>
-      <div className={STATUS_PAGE_CLASS}>
+      {/* `relative`: the hidden status line (`sr-only` is absolute) lies against this box inside the scrolling area, and never grows the page past the window */}
+      <div className={`relative ${STATUS_PAGE_CLASS}`}>
         <section aria-labelledby="task-title" className={CARD_CLASS}>
           <header className={HEADER_CLASS}>
             <svg

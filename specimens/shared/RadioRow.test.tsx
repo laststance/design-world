@@ -78,6 +78,49 @@ test('stands the choices in one column when the row is narrower than one row of 
   ).toBe(true)
 })
 
+test('puts the setting name above a stacked column of choices, so that the name and its choices still read as one row', async () => {
+  // Arrange
+  layOutWith(250)
+
+  // Act
+  await act(async () => {
+    root.render(
+      <RadioRow
+        choices={CHOICES}
+        label="Range"
+        onChange={() => undefined}
+        value="day"
+      />,
+    )
+  })
+
+  // Assert
+  const row = container.querySelector('[role="radiogroup"]')?.parentElement
+  expect(row?.hasAttribute('data-stacked')).toBe(true)
+  expect(row?.firstElementChild?.textContent).toBe('Range')
+})
+
+test('keeps the setting name beside the choices while they stand in one row', async () => {
+  // Arrange
+  layOutWith(320)
+
+  // Act
+  await act(async () => {
+    root.render(
+      <RadioRow
+        choices={CHOICES}
+        label="Range"
+        onChange={() => undefined}
+        value="day"
+      />,
+    )
+  })
+
+  // Assert
+  const row = container.querySelector('[role="radiogroup"]')?.parentElement
+  expect(row?.hasAttribute('data-stacked')).toBe(false)
+})
+
 test('keeps the choices in one row when the row holds them all', async () => {
   // Arrange
   layOutWith(320)
