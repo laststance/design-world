@@ -42,6 +42,13 @@ const STACKED_GROUP_CLASS =
   'data-stacked:flex-col data-stacked:items-start data-stacked:rounded-[27px]'
 
 /**
+ * The classes that put the setting's name above its choices while the row is `data-stacked`: a name that stood beside a
+ * column of choices was centred against its height, and the two no longer read as one row (the visual scan of version 1,
+ * `v1-scan-S01-17`).
+ */
+const STACKED_ROW_CLASS = 'data-stacked:flex-col data-stacked:items-start'
+
+/**
  * Tells how wide the choices of a group are in one row: the width of each choice, the gaps between them, and the group's own
  * padding and edge.
  *
@@ -110,7 +117,11 @@ export function RadioRow<Value extends string>({
     }
   }, [choices])
   return (
-    <div className={RADIO_ROW_CLASS} ref={rowRef}>
+    <div
+      className={`${RADIO_ROW_CLASS} ${STACKED_ROW_CLASS}`}
+      data-stacked={isStacked ? '' : undefined}
+      ref={rowRef}
+    >
       <span className={RADIO_LABEL_CLASS} id={labelId}>
         {label}
       </span>

@@ -244,7 +244,7 @@ export const PREVIEW_STATES: readonly NamedState[] = [
     id: 'position-left',
     name: 'Position Left',
     description:
-      'The picture is pushed to the left edge of its box; Right, Top and Bottom push it to the other edges and Center puts it in the middle.',
+      'The picture is pushed to the left edge of its box; Right, Top and Bottom push it to the other edges and Centre puts it in the middle.',
     sample: (
       <div
         className="h-16 w-28 rounded-lg border border-white/20"

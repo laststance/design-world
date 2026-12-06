@@ -345,6 +345,7 @@
     border-color: #7cb7ff;
   }
   .sp .frame {
+    container-type: inline-size;
     display: grid;
     gap: 8px;
     min-width: 0;
@@ -450,6 +451,13 @@
   }
   .sp .w768 .cards {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  /* A frame drawn narrower than 16rem inside (the 768 frame in a phone's stage) holds three cards no wider than their words:
+     the cards stand in one column there, as the 390 frame has them, so that no word breaks inside itself. */
+  @container (max-width: 16rem) {
+    .sp .w768 .cards {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
   .sp .w390 .copy .mb {
     justify-self: stretch;

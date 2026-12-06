@@ -2399,8 +2399,13 @@ min-width: max-content`: the basis is huge under the row's own width, so that ea
   The boxes of a diagram, set by hand in a lane and a row of their own (the spans of the trace viewer), are no set of
   equal choices: their grid says so, `data-placed-by-hand="<why>"`, on the grid that places them and on nothing above it.
   A drawing of a page at a width is no diagram: the three cards of its wireframe stand in one row or one column like any
-  other three cards, and a grid broken on purpose lays out its cards as the page says, which the read passes as it is. A grid of five cards or more is the page's own layout
-  of its parts and is no set, so the card read counts three or four. Test: `tests/site/specimen-fit.spec.ts` reads
+  other three cards, and a grid broken on purpose lays out its cards as the page says, which the read passes as it is. The
+  frame of such a drawing is a container (`container-type: inline-size`): where a frame is drawn narrower than its cards'
+  words need (the 768px frame of `home-page--states` is 186px inside in a phone's stage, and three columns of 38px broke
+  "Proje|cts" and "all invoic|es", the visual scan of production, finding `v1-scan-S02-2`), its cards stand in one column by a
+  container query on the frame, as the 390px frame has them. The cause was the page's own `overflow-wrap: anywhere` in cells
+  too narrow for a word, no rule of the document's `text-wrap`: the break stayed with that rule set aside. A grid of five cards
+  or more is the page's own layout of its parts and is no set, so the card read counts three or four. Test: `tests/site/specimen-fit.spec.ts` reads
   `readLoneChoices` and `readLoneCards` at 342, 390, 656, 736 (the two widths of the stage's frame read the sets alone),
   768 and 1280px on every specimen page, and proves each on a page that is wrong in one way; `specimens/shared/RadioRow.test.tsx`
   holds the stacking of the switch.
@@ -2512,7 +2517,10 @@ antialiased`, `-moz-osx-font-smoothing: grayscale`), breaks a heading in balance
   Notes", the label of an option named after the CSS keyword `center`). A sentence that says one of these names quotes it or
   sets it in `code`. Test: `specimens/specimen-spelling.test.ts` reads every specimen through `specimens/shown-words.ts`, the
   one reader of the words of a specimen (`real-names.test.ts` reads through it too) and applies the rule of the pages
-  (`americanSpellingsIn`).
+  (`americanSpellingsIn`). The reader takes a sentence that holds a semicolon and the `label` of a choice in a list of data
+  as well (the visual scan of production, finding `v1-scan-S03-11`: the image well's "Center" choice and the sentence that
+  names it passed because a lone word and a `;` were taken for code); a new spot where words hide from the reader widens
+  `specimens/shown-words.ts` with a proof in the test.
 - **A mark that decorates is drawn, and a CSS escape of a character the faces lack is that character** (the visual scan of
   production, finding `v1-scan-P01-9`). The tick of the selected choice card read "✓Archive": the space after
   `content: '\2713 '` is the end of the escape and no space of the text, and the tick itself is a character that the
@@ -2531,3 +2539,68 @@ antialiased`, `-moz-osx-font-smoothing: grayscale`), breaks a heading in balance
   toggle read "Following" with its tick on a line above the word before it was pressed, and "Follow" after (the rule that hid one
   label hid the wrong one, and the tick of an `svg` is `display: block` in the page's reset). The label that names the state
   that is on shows when the toggle is on, and its tick stands level with the word. Test: `tests/site/profile-follow-toggle.spec.ts`.
+- **A specimen page ends where its own content ends** (the visual scan of production, finding `v1-scan-S02-1`). The fake
+  application is one window tall and scrolls inside itself (`AppScreen`: `h-dvh overflow-hidden`, a `main` that scrolls),
+  but an element that is `position: absolute` and has no positioned parent lies against the page, not against the scrolling
+  area, and takes the place it would have had in the scrolling content: the hidden words of a row (`sr-only` is absolute)
+  stood 1,597px down on `file-upload--drop-and-paste`, so the document scrolled past the app into a black screen (3,062px
+  against an 844px window at 390px). Five pages had it: the file upload, the password rules, the task steps, the node graph's hidden hints (at
+  390px) and the sign-in keypad's sample (an `absolute` panel in the key, with no parent to lie against). An absolute element of a specimen has a
+  positioned parent (`relative`) inside the scrolling area, and a sample that is no layer over a block carries no position.
+  The page below the app may hold content of its own (a key of states in the flow): the measure is how far the document
+  reaches past the window and past its own body, not past the window alone. Test: `tests/site/specimen-page-height.spec.ts`
+  reads every specimen page at 1280px and at 390px as a phone and names the element that lies against the page and reaches
+  furthest, and proves the measure on three pages (a hidden word against the page, one against a positioned parent, and
+  content in the flow under the app).
+- **A phone's first screen holds some of the specimen** (the visual scan of production, finding `v1-scan-S02-7`). The choices
+  that tune a specimen stand in as few rows as the rule of equal choices allows: five numbers and three pages in one row, four
+  corners or four filters two by two (below the width that holds them in one row), two labels in one row; each choice keeps its
+  44px height and its own width; the fieldsets of a row of controls grow (`flex: 1 1 auto`) so that a row's own width is the
+  width of its card and not of its widest choice. On `floating-action-button--app-screens` the nine choices were nine
+  full-width rows and the three app screens began at 843px (687px now, the Mail screen's header and first row in view); on
+  `css-grid-layout--columns-and-gap` the fifteen rows put the first tile at 863px (641px now). At 390 by 844 the first screen
+  holds the first row of the specimen's own picture. Test: `tests/site/specimen-first-screen.spec.ts` reads the two pages as a
+  phone and proves the measure on a page whose fifteen choices push its picture to 810px. `columns--two-columns` (frame at
+  759px) and `holy-grail-layout--three-columns` (681px) show their frame's top in the first screen and are left as they are.
+- **A specimen of a gesture can be done by a mouse, a finger and the keyboard, beside the named states.** `drag-and-drop--states`
+  held every moment of a drag as a picture, and the lead said "Pick an item up, move it, and drop it", so that the page's own
+  action was not there (the visual scan of production, finding `v1-scan-S02-4`). It is one live list now (`BacklogList.tsx`): a
+  mouse or a finger drags a task by its grip (a button 40px with a mouse, 44px under a finger, `touch-action: none`, so that a
+  finger on the words scrolls and a finger on the grip drags), the task stays as a dashed slot and says "Picked up", a copy
+  follows the pointer, a blue line shows where it lands, and the drop says where it went in a line that keeps the room of its
+  longest sentence, with Undo. The keyboard reaches each grip by Tab: Space or Enter picks up, the arrows and Home and End move
+  the line, Space or Enter drops, Escape puts it back, and the list says it is open (`data-open` on `data-specimen-overlay`) so
+  that Escape is the list's and not the frame's. The key under it names the moments the list cannot hold still (the drop
+  targets that accept and refuse, which belong to a list that sends rows to other places). Test: `tests/site/drag-and-drop.spec.ts`
+  drags with a mouse and with a finger (CDP touch), cancels with Escape, reorders by the keyboard, and runs axe with a task in hand;
+  `specimens/drag-and-drop/*.test.ts(x)` hold the order, the sentences and the keys.
+- **A menu of a specimen is a menu to the keyboard** (the visual scan of production, finding `v1-scan-S02-8`). The context menu
+  was a `details` with plain buttons: after Enter the focus stayed on the row, ArrowDown scrolled the page, and the entries were
+  five Tab stops with no role. It is a Base UI context menu now (`ContextArea.tsx`): a right click opens it at the pointer, a long
+  press of a finger beside the finger, Shift+F10 or the Menu key on the focused row (every platform: the row asks for the event
+  that macOS lacks a key for), and a plain press on a row stands in for the right click for a screen with no right button. Once
+  open the focus is in the menu (`role="menu"`, `menuitem`, `menuitemcheckbox`), the arrows move through the entries, a letter
+  jumps, Enter chooses, the right arrow opens a submenu, Escape closes it and the focus goes back to the row. An unavailable
+  entry stays in the list with its reason on a line of its own. Test: `tests/site/context-menu.spec.ts` (every way to open it, the
+  walk, the focus back, the checked entry, and a tap on a phone) and `specimens/context-menu/ContextMenuStates.test.tsx`.
+  The menus arrive shut, so the sweeps of every page never open them: the same spec opens each menu as a phone and holds
+  every entry to the 44px of a finger.
+- **A chart's value is read by a finger as well as by a pointer** (the visual scan of production, finding
+  `v1-scan-S03-1`). The five points of the line chart showed their value on `:hover` and on `:focus-visible`, and a tap sets
+  neither (and a button in some engines takes no focus at all from a tap), so a phone could focus a point and never read its
+  value. A mark of a chart that shows a value for a pointer or for the keyboard is a choice of one group, a radio drawn by its
+  label (`input.vh` inside the mark's `label`, as in the pie chart and the bar chart's "Selected bar"): a tap, a click and
+  the arrow keys each choose it, a chosen mark keeps its value, and the look a hover gives it also stands on the chosen one.
+  A mark that a link or a button draws, and whose only answer is a hover, is a mark no finger reads. A card that holds a
+  state held on shows its marks as a picture, with no link in it. A hover that repeats numbers the chart prints (the bars'
+  own labels, a table of the figures in plain text) says so on the control with `data-values-elsewhere` and a reason of 20
+  characters or more, and is not read. Test: `tests/site/chart-reading.spec.ts` opens every variant of the five chart entries
+  twice, with a mouse and as a phone (390px, `isMobile`, `hasTouch`), hovers each control on a fresh load, and fails on a
+  control whose hover shows words in its card that its tap on a phone does not; its proof builds a page wrong in that one
+  way. The tooltips of the chart specimen's two plots carry the attribute: their numbers stand in its table.
+- **A pop-up button that a reader opens is the browser's own select** (the visual scan of production, finding
+  `v1-scan-S03-5`). The list of a `details` element could not be left but by going back to the button: Escape did not close
+  it and a pick left it open, and a page with no script cannot close a `details` on Escape. The live samples of the pop-up button are a `select`
+  drawn as the button, so that Escape closes the list, a pick closes it, a keyboard opens and moves through it, and a phone
+  shows its own picker; the open list is shown as a picture (`inert`, `aria-hidden`), the way a held-on state is. Test:
+  `tests/site/pop-up-button.spec.ts`.

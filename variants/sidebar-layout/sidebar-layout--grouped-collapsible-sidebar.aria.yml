@@ -40,6 +40,19 @@
       - listitem: Schedules
   - heading "Schedules" [level=1]
   - status: Showing Schedules under Pipelines.
+  - term: Open items
+  - definition: "12"
+  - term: Changed today
+  - definition: "3"
+  - term: Waiting for review
+  - definition: "2"
+  - region "Recent changes":
+    - heading "Recent changes" [level=2]
+    - list:
+      - listitem: The nightly run moved to 02:00 Today, 09:40
+      - listitem: A token was rotated Today, 08:15
+      - listitem: A member joined the workspace Yesterday
+      - listitem: An image was pushed Monday
 - region "States":
   - heading "States" [level=2]
   - paragraph: "Every look of the sidebar, held still and named. The live screen above is the real thing: press a group, choose a page, hide the sidebar or open the switcher."

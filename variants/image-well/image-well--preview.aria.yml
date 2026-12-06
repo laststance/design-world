@@ -17,7 +17,7 @@
     - text: Image position
     - radiogroup "Image position":
       - radio "Left"
-      - radio "Center" [checked]
+      - radio "Centre" [checked]
       - radio "Right"
       - radio "Top"
       - radio "Bottom"
@@ -32,7 +32,7 @@
     - list:
       - listitem:
         - heading "Position Left" [level=3]
-        - paragraph: The picture is pushed to the left edge of its box; Right, Top and Bottom push it to the other edges and Center puts it in the middle.
+        - paragraph: The picture is pushed to the left edge of its box; Right, Top and Bottom push it to the other edges and Centre puts it in the middle.
       - listitem:
         - heading "Empty well" [level=3]
         - paragraph: "No picture is in use: a dashed box says in words that an image can be dropped here or the box pressed."

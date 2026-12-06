@@ -350,8 +350,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    height: 3rem;
-    overflow: hidden;
+    /* At least three rem, and as tall as its lines where the title wraps: a fixed height cut 3px off the second line */
+    min-height: 3rem;
     padding: 4px 8px;
     border: 3px ridge #c0a0ff;
     background: #000;
