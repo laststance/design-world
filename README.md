@@ -78,8 +78,8 @@ file.
   - `namesJa`: the names that Japanese pages write for it (`ドロワー`), each with the address of a Japanese page that
     holds it (`name` and `url`); none where no such page is known. The search puts the entry first for a name typed
     whole. A name is never made up (`DW3401` to `DW3403`).
-  - `describedAs`: two to ten phrases people use before they know the name.
-  - `describedAsJa`: two to ten such phrases in Japanese.
+  - `describedAs`: two to twenty phrases people use before they know the name.
+  - `describedAsJa`: two to twenty such phrases in Japanese.
   - `notTheSameAs`: near entries, each with `entry` (an entry id) and `difference`; none by default.
   - `usedFor`: where the thing is usually used and the job it does there (feedback, choice, navigation, waiting and so
     on), in 2 to 4 sentences of 200 to 400 characters, in the site's own words and never holding the retired word

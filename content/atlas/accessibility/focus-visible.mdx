@@ -19,6 +19,16 @@ describedAs:
   - losing track of the active link while stepping through a navigation bar
   - browser default outline reset to nothing by a stylesheet
   - edge two pixels wide that stands out against its surroundings
+  - keyboard focus ring on links and buttons
+  - 'outline: none that breaks keyboard use'
+  - the pseudo-class that appears on tab only
+  - seeing where you are when navigating without a mouse
+  - high-contrast ring around the active element
+  - removing the blue box after mouse clicks only
+  - indicator thick enough to notice
+  - default browser focus style restored
+  - custom glow on inputs when tabbed into
+  - accessibility audit failure for invisible focus
 describedAsJa:
   - 'キーボードがいまどのボタンやリンクにあるかを示す、はっきりした枠'
   - 'Tabで入力欄に移ると、そのまわりに出る光'
@@ -30,6 +40,16 @@ describedAsJa:
   - ナビゲーションバーをキーで進んでいて、いまどのリンクか見失ってしまう
   - リセットCSSでoutlineをなくした結果、アクセシビリティ診断で指摘された
   - 周囲の色とはっきり区別できる、太さ2ピクセル以上の目立つ縁
+  - リンクとボタンにつくキーボード用の囲み
+  - 'キーボード操作をだめにするoutline: none'
+  - タブのときだけ現れる擬似クラス
+  - マウスなしで移動しているとき、いまどこか分かること
+  - 操作中の要素の周りの高コントラストの輪
+  - マウスのクリック後だけ青い箱を消す
+  - 気づけるだけの太さの目印
+  - 元に戻したブラウター標準の囲み
+  - タブで入ると入力欄に出る独自の光
+  - 見えないフォーカスで落ちるアクセシビリティ診断
 notTheSameAs:
   - entry: focus-ring
     difference: 'the drawn ring itself; focus visible is the rule that it must be seen, and :focus-visible says when it shows'
@@ -129,6 +149,28 @@ search:
     - stands
     - against
     - surroundings
+    - links
+    - buttons
+    - none
+    - breaks
+    - seeing
+    - navigating
+    - high-contrast
+    - element
+    - removing
+    - box
+    - clicks
+    - thick
+    - enough
+    - notice
+    - style
+    - restored
+    - custom
+    - inputs
+    - tabbed
+    - accessibility
+    - failure
+    - invisible
     - キーボードがいまどのボタンやリンクにあるかを示す、はっきりした枠
     - Tabで入力欄に移ると、そのまわりに出る光
     - Tabで移ったのに何の印も出なくて、今どこか分からない部品
@@ -139,6 +181,16 @@ search:
     - ナビゲーションバーをキーで進んでいて、いまどのリンクか見失ってしまう
     - リセットCSSでoutlineをなくした結果、アクセシビリティ診断で指摘された
     - 周囲の色とはっきり区別できる、太さ2ピクセル以上の目立つ縁
+    - リンクとボタンにつくキーボード用の囲み
+    - 'キーボード操作をだめにするoutline: none'
+    - タブのときだけ現れる擬似クラス
+    - マウスなしで移動しているとき、いまどこか分かること
+    - 操作中の要素の周りの高コントラストの輪
+    - マウスのクリック後だけ青い箱を消す
+    - 気づけるだけの太さの目印
+    - 元に戻したブラウター標準の囲み
+    - タブで入ると入力欄に出る独自の光
+    - 見えないフォーカスで落ちるアクセシビリティ診断
 ---
 
 <EntryPage />

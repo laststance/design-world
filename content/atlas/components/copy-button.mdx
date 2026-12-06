@@ -19,6 +19,16 @@ describedAs:
   - screen reader says Copied after the press without moving focus
   - invoice number with a tiny action beside it for pasting elsewhere
   - text gets auto-selected for me when the browser blocks the action
+  - clipboard icon that says copied after a click
+  - one click to copy a command
+  - copy link in a share panel
+  - api key reveal and copy
+  - check mark replacing the icon for a second
+  - navigator.clipboard.writeText
+  - code snippet corner control
+  - feedback announced to screen readers
+  - tooltip copy turns to copied
+  - avoid selecting text by hand
 describedAsJa:
   - 'コマンドやキーの横にあって、押すとそれをコピーしてくれる小さなボタン'
   - '重なった二枚の四角が、一瞬だけチェックマークに変わるアイコン'
@@ -30,6 +40,16 @@ describedAsJa:
   - 請求書番号の横に付いていて、貼り付け用に控えを取る小さな操作
   - インストール用のコマンドをそのまま貼れるよう、表示のすみに置かれた部品
   - ブラウザが許可しないとき、文字を自動で選択状態にして手動コピーさせる
+  - 押すと「コピーしました」に変わるクリップボードの絵
+  - 一回でコマンドをコピーする
+  - 共有の板にあるリンクのコピー
+  - APIキーの表示とコピー
+  - 一秒だけ絵に代わるチェック印
+  - navigator.clipboard.writeTextで書き込む
+  - コードの抜粋の隅の操作
+  - 読み上げにも告げる反応
+  - ヒントの「コピー」が「コピー済み」になる
+  - 手で文字を選ばなくて済む
 notTheSameAs:
   - entry: button
     difference: 'any control that runs an action; a copy button is the one whose result is invisible, so its confirmation is the only evidence that the press worked'
@@ -131,6 +151,22 @@ search:
     - auto-selected
     - browser
     - blocks
+    - one
+    - panel
+    - reveal
+    - check
+    - mark
+    - replacing
+    - navigator.clipboard.writetext
+    - snippet
+    - control
+    - feedback
+    - announced
+    - readers
+    - tooltip
+    - turns
+    - avoid
+    - selecting
     - コマンドやキーの横にあって、押すとそれをコピーしてくれる小さなボタン
     - 重なった二枚の四角が、一瞬だけチェックマークに変わるアイコン
     - コードブロックの角にあり、押すと「Copied」と表示されるボタン
@@ -141,6 +177,16 @@ search:
     - 請求書番号の横に付いていて、貼り付け用に控えを取る小さな操作
     - インストール用のコマンドをそのまま貼れるよう、表示のすみに置かれた部品
     - ブラウザが許可しないとき、文字を自動で選択状態にして手動コピーさせる
+    - 押すと「コピーしました」に変わるクリップボードの絵
+    - 一回でコマンドをコピーする
+    - 共有の板にあるリンクのコピー
+    - APIキーの表示とコピー
+    - 一秒だけ絵に代わるチェック印
+    - navigator.clipboard.writeTextで書き込む
+    - コードの抜粋の隅の操作
+    - 読み上げにも告げる反応
+    - ヒントの「コピー」が「コピー済み」になる
+    - 手で文字を選ばなくて済む
 ---
 
 <EntryPage />

@@ -19,6 +19,16 @@ describedAs:
   - choose whether an edit hits this date, later dates or every date
   - monthly bill reminder or class slot that fills in on its own
   - stop after ten times or on a chosen date, or go on forever
+  - meeting that repeats every week
+  - repeat daily, monthly or yearly
+  - edit only this one or all of them
+  - exception for a single date
+  - ends after a number of times
+  - habit that comes back by itself
+  - rrule rules in calendars
+  - bill due on the first of each month
+  - skip a holiday week
+  - series of appointments made once
 describedAsJa:
   - '毎日や毎週、自分でもう一度追加しなくても勝手に戻ってくる予定やタスク'
   - '繰り返しの会議の一日だけを変えようとすると、「この日だけ」か「全部」かを聞かれる場面'
@@ -30,6 +40,16 @@ describedAsJa:
   - 変更した内容がどの日付に及ぶのかを、保存の前に日付つきで見せてくれる確認
   - 明日から追加されることを文章で説明してから保存させてくれる入力画面
   - 毎月第二火曜日のように、日付ではなく規則で次回の日が決まる仕組み
+  - 毎週繰り返す会議
+  - 毎日や毎月や毎年に繰り返す
+  - これだけか全部かを選んで直す
+  - ある日だけの例外
+  - 何回かの後に終わる
+  - ひとりでに戻ってくる習慣
+  - 暦のRRULEの決まり
+  - 毎月一日が期日の請求
+  - 休みの週を飛ばす
+  - 一度で作った一連の予定
 notTheSameAs:
   - entry: date-picker
     difference: 'a date picker chooses one day; a recurring event is a rule that makes many days'
@@ -144,6 +164,20 @@ search:
     - chosen
     - go
     - forever
+    - repeats
+    - yearly
+    - exception
+    - single
+    - ends
+    - number
+    - rules
+    - calendars
+    - due
+    - first
+    - month
+    - holiday
+    - appointments
+    - made
     - 毎日や毎週、自分でもう一度追加しなくても勝手に戻ってくる予定やタスク
     - 繰り返しの会議の一日だけを変えようとすると、「この日だけ」か「全部」かを聞かれる場面
     - 「毎日繰り返す」と設定すると、毎朝リストに自動で現れるようになるスイッチ
@@ -154,6 +188,16 @@ search:
     - 変更した内容がどの日付に及ぶのかを、保存の前に日付つきで見せてくれる確認
     - 明日から追加されることを文章で説明してから保存させてくれる入力画面
     - 毎月第二火曜日のように、日付ではなく規則で次回の日が決まる仕組み
+    - 毎週繰り返す会議
+    - 毎日や毎月や毎年に繰り返す
+    - これだけか全部かを選んで直す
+    - ある日だけの例外
+    - 何回かの後に終わる
+    - ひとりでに戻ってくる習慣
+    - 暦のRRULEの決まり
+    - 毎月一日が期日の請求
+    - 休みの週を飛ばす
+    - 一度で作った一連の予定
 ---
 
 <EntryPage />

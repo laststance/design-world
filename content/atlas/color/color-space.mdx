@@ -20,6 +20,16 @@ describedAs:
   - converting a colour between notations without it shifting slightly
   - lighter and darker steps that look evenly spaced to the eye
   - which kind of maths a CSS colour function calculates in
+  - coordinate system describing colours
+  - rgb, hsl, lab and oklch
+  - device dependent versus perceptual
+  - gamut of the space
+  - converting between spaces
+  - css color function with a space name
+  - mixing in a different space gives different results
+  - profiles in images
+  - lightness chroma hue axes
+  - wide gamut display p3 definitions
 describedAsJa:
   - '色を表すために使う軸の組み合わせで、赤・緑・青や、明るさ・鮮やかさ・色相などがある'
   - '同じ色のコードなのに、アプリや画面によって見え方が変わることがある理由'
@@ -31,6 +41,16 @@ describedAsJa:
   - 明るさが同じはずなのに、色相が違うと明るさがばらばらに見える理由
   - 色を混ぜる計算をどの方式で行うかを、CSSで指定する部分
   - 段階的な色を作るとき、目で見て等間隔になるよう計算の土台を選ぶこと
+  - 色を表す座標系
+  - RGBやHSLやLabやOKLCHの違い
+  - 機器依存と知覚に基づくもの
+  - その空間の色域
+  - 空間の間の変換
+  - 空間の名前を持つCSSのcolor関数
+  - 空間を変えて混ぜると結果が変わる
+  - 画像の中のプロファイル
+  - 明るさ、彩度、色相の軸
+  - 広色域のDisplay P3の定義
 notTheSameAs:
   - entry: color-gamut
     difference: 'the set of colours a space or a screen can produce, where the space is the coordinate system that gives a colour its numbers'
@@ -141,6 +161,25 @@ search:
     - css
     - function
     - calculates
+    - coordinate
+    - system
+    - describing
+    - rgb
+    - hsl
+    - lab
+    - device
+    - dependent
+    - versus
+    - perceptual
+    - gamut
+    - space
+    - spaces
+    - name
+    - mixing
+    - profiles
+    - images
+    - wide
+    - definitions
     - 色を表すために使う軸の組み合わせで、赤・緑・青や、明るさ・鮮やかさ・色相などがある
     - 同じ色のコードなのに、アプリや画面によって見え方が変わることがある理由
     - 青から黄色へのグラデーションが、真ん中で灰色になるか鮮やかなままかを決める選び方
@@ -151,6 +190,16 @@ search:
     - 明るさが同じはずなのに、色相が違うと明るさがばらばらに見える理由
     - 色を混ぜる計算をどの方式で行うかを、CSSで指定する部分
     - 段階的な色を作るとき、目で見て等間隔になるよう計算の土台を選ぶこと
+    - 色を表す座標系
+    - RGBやHSLやLabやOKLCHの違い
+    - 機器依存と知覚に基づくもの
+    - その空間の色域
+    - 空間の間の変換
+    - 空間の名前を持つCSSのcolor関数
+    - 空間を変えて混ぜると結果が変わる
+    - 画像の中のプロファイル
+    - 明るさ、彩度、色相の軸
+    - 広色域のDisplay P3の定義
 ---
 
 <EntryPage />

@@ -19,6 +19,16 @@ describedAs:
   - positive tabindex values making the cursor leap about unpredictably
   - sidebar link that gets reached only after twenty other stops
   - making keyboard movement match the way the eyes read left to right
+  - tab sequence through links and fields
+  - where the keyboard goes next
+  - skipping around the page when I press tab
+  - DOM order versus what the eye sees
+  - unreachable button because the order skips it
+  - modal that traps tab in the right sequence
+  - check that every stop makes sense in turn
+  - keyboard route through a form
+  - reading order and tab order not matching
+  - tabindex hacks that scramble the route
 describedAsJa:
   - 'タブキーでボタンやリンクを巡る順番'
   - '変な順に飛ぶ強調の枠'
@@ -30,6 +40,16 @@ describedAsJa:
   - tabindexに正の数を付けたせいで、順番がめちゃくちゃになったページ
   - 検索欄に行く前に、サイドバーのリンクを何十個も通らされる不満
   - 目で読む左から右、上から下の流れと、キーの進み方を一致させる設計
+  - リンクと入力欄を巡るタブの順
+  - キーボードが次にどこへ行くか
+  - タブを押すとページのあちこちに飛ぶ
+  - DOMの順番と目で見た並び
+  - 順番から外れて届かないボタン
+  - タブを正しい順に閉じ込めるダイアログ
+  - どの停止点も順番に意味が通るかの確認
+  - フォームの中でキーボードがたどる道
+  - 読む順番とタブの順番が一致しない
+  - tabindexの小細工で道がばらばらになる
 notTheSameAs:
   - entry: focus-ring
     difference: 'the mark that shows where focus is, not the order of the stops'
@@ -115,6 +135,34 @@ search:
     - read
     - left
     - right
+    - fields
+    - goes
+    - next
+    - skipping
+    - around
+    - press
+    - dom
+    - versus
+    - what
+    - eye
+    - sees
+    - unreachable
+    - button
+    - because
+    - skips
+    - modal
+    - traps
+    - check
+    - every
+    - stop
+    - makes
+    - sense
+    - turn
+    - route
+    - reading
+    - matching
+    - hacks
+    - scramble
     - タブキーでボタンやリンクを巡る順番
     - 変な順に飛ぶ強調の枠
     - Tabを押すたびに、枠が飛んでいく道筋
@@ -125,6 +173,16 @@ search:
     - tabindexに正の数を付けたせいで、順番がめちゃくちゃになったページ
     - 検索欄に行く前に、サイドバーのリンクを何十個も通らされる不満
     - 目で読む左から右、上から下の流れと、キーの進み方を一致させる設計
+    - リンクと入力欄を巡るタブの順
+    - キーボードが次にどこへ行くか
+    - タブを押すとページのあちこちに飛ぶ
+    - DOMの順番と目で見た並び
+    - 順番から外れて届かないボタン
+    - タブを正しい順に閉じ込めるダイアログ
+    - どの停止点も順番に意味が通るかの確認
+    - フォームの中でキーボードがたどる道
+    - 読む順番とタブの順番が一致しない
+    - tabindexの小細工で道がばらばらになる
 ---
 
 <EntryPage />

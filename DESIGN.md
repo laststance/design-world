@@ -275,6 +275,14 @@ field keeps its name, "Search".
   phrase of `describedAsJa` is a sentence. No page shows `namesJa`: the entry page, its Markdown copy and the dialog's
   preview say what they said before. A name is one that a Japanese page holds (its `url` is beside it): a name that is
   made up, a sentence or a name in Latin letters alone is no entry of the list (`DW3401` to `DW3403`).
+- **Phrases.** An entry's `describedAs` and `describedAsJa` hold two to twenty phrases each, the words a person says
+  before the name is known. The first ten are the vague descriptions of someone who does not know the name; each
+  phrase after the tenth brings words that no other field of the entry holds yet: another noun the person calls the
+  thing by, another verb for what it does, the moment one meets it, what one would say to a colleague or type into a
+  search box when the name is gone, in the same voice and, in Japanese, in plain spoken words. A phrase never names
+  another entry's thing as its own and never carries the words of a question of the development set: the writer sees
+  the entry's title, area, description and phrases only. `pnpm keywords:fix` writes the keywords from them. A search
+  miss is first a word that no field of the entry holds, so a miss is answered by a phrase and not by a rule.
 - **Marks.** A mark stands on a whole word that the index matched, in white (`--fg`) on `--line-2` (11.4:1): never on
   a little word of a question ("the", "a", "in", "that"), never on a direction or a joining word the index reads
   ("on", "off", "up", "out", "over", "to", "one", "something", "between", "after"; a word still being typed that
