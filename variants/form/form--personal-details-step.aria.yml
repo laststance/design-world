@@ -1,0 +1,62 @@
+- main:
+  - 'group "Library card: your details"':
+    - 'heading "Library card: your details" [level=1]'
+    - group "Your name":
+      - text: Your name Family name
+      - textbox "Family name": Brindle
+      - text: Given name
+      - textbox "Given name": Alder
+      - text: Family name, as it is said
+      - textbox "Family name, as it is said": Brin-dul
+      - text: Given name, as it is said
+      - textbox "Given name, as it is said": Awl-der
+      - text: Family name, in capitals
+      - textbox "Family name, in capitals": BRINDLE
+      - text: Given name, in capitals
+      - textbox "Given name, in capitals": ALDER
+      - paragraph: "We made the capitals from your name. Check them: this is how your name is printed on the card."
+    - group "Date of birth":
+      - text: Date of birth Year
+      - textbox "Year": "2004"
+      - text: Month
+      - textbox "Month": "9"
+      - text: Day
+      - textbox "Day": "14"
+      - paragraph: Members must be 8 or older on the day the card is made.
+    - group "Card type":
+      - text: Card type
+      - radio "Standard" [checked]
+      - text: Standard
+      - radio "Large print"
+      - text: Large print
+      - paragraph: Both cards open every branch. Large print costs the same.
+    - text: Home branch
+    - combobox "Home branch":
+      - option "Alder Row" [selected]
+      - option "Brindle Lane"
+      - option "Cinder Hall"
+    - paragraph: By pressing the button below you agree that the library keeps these details to make your card and to send it to you.
+    - link "Agree and continue":
+      - /url: "#pd-next"
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: "The form asks for what the card will print and says so: the capitals are made for the reader and a warning asks them to check, and the consent sits right above the one button that gives it. Each look is held still here and named."
+    - list:
+      - listitem:
+        - heading "Made for the reader" [level=3]
+        - paragraph: A form that fills a box by itself says so, with an icon and words, because the value ends up on the card.
+      - listitem:
+        - heading "Focus" [level=3]
+        - paragraph: A double ring stands off the box for the keyboard.
+      - listitem:
+        - heading "Date in three boxes" [level=3]
+        - paragraph: Each box is as wide as its digits and is followed by its unit word, so nobody guesses the order.
+      - listitem:
+        - heading "Choice selected" [level=3]
+        - paragraph: The chosen button has a tick, a lighter edge and a fill, so colour is not the only sign.
+      - listitem:
+        - heading "Choice focused" [level=3]
+        - paragraph: The ring goes round the whole button, not the hidden radio.
+      - listitem:
+        - heading "Consent and press" [level=3]
+        - paragraph: The one button gives the consent. Held down, it darkens and its words give a little.

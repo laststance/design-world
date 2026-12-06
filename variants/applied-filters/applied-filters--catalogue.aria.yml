@@ -67,10 +67,10 @@
         - paragraph: The row is empty but keeps its height, and the count line says that every item shows.
       - listitem:
         - heading "Filters applied" [level=3]
-        - paragraph: Each filter in force is one chip, in a fixed order, with a Clear all button set apart at the end.
+        - paragraph: Each filter in force is one chip, in a fixed order, with a Clear all button in a row of its own under them.
       - listitem:
         - heading "One removed" [level=3]
-        - paragraph: A chip went. Its check box in the rail is unticked in the same beat, and the focus moved to a neighbour chip.
+        - paragraph: A chip went. Its check box in the rail is unticked in the same beat and the focus moved to a neighbour chip. The chip's room stays empty until the pointer leaves the row, so that no other chip slides under the point that was pressed.
       - listitem:
         - heading "No results" [level=3]
         - paragraph: The filters leave nothing. The chips stay, so the reader sees why, and a Clear all filters button stands in the empty list.

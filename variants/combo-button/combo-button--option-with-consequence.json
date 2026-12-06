@@ -8,7 +8,7 @@
   "keptBecause": "Each option in the menu has a title and a line on what it will do, and choosing one only relabels the main half and its check: nothing happens until the main half is pressed, which shows a spinner and then the post's new status.",
   "platform": "web",
   "movesByItself": false,
-  "stillState": "open",
+  "stillState": "closed",
   "specimen": "combo-button/PublishCombo.tsx",
   "sourceHash": "c96e9638338f0628db2d69183dbaac4192f435693a0f3b4843b3b64f0e03a692"
 }

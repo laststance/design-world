@@ -1,0 +1,49 @@
+- main:
+  - region "Terms and data notice":
+    - paragraph: Alder is an assistant and can make mistakes, so check its answers before you rely on them. Some conversations may be reviewed to improve it, and your choices decide which.
+    - list:
+      - listitem:
+        - link "Terms":
+          - /url: "#strip-note"
+      - listitem:
+        - link "Usage policy":
+          - /url: "#strip-note"
+      - listitem:
+        - link "Privacy notice":
+          - /url: "#strip-note"
+      - listitem:
+        - link "Your choices":
+          - /url: "#strip-note"
+      - listitem:
+        - link "Accuracy":
+          - /url: "#strip-note"
+    - button "Close the notice"
+  - heading "Drafts" [level=1]
+  - list:
+    - listitem: Welcome note Edited today
+    - listitem: Release plan Edited yesterday
+    - listitem: Reading list Edited last week
+  - button "Load the page again"
+  - text: Page loaded 1 time
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: The strip above is the real one. Each look of it is held still here and named. At a narrow width the sentence and the links wrap onto more lines.
+    - list:
+      - listitem:
+        - heading "Shown" [level=3]
+        - paragraph: "A tinted band above the page: the sentence, a row of links of its own and a close control at the end of the first line."
+      - listitem:
+        - heading "Link focus" [level=3]
+        - paragraph: A dark ring stands off the link for the keyboard, since the band is light and a white ring would vanish on it.
+      - listitem:
+        - heading "Close hover" [level=3]
+        - paragraph: The close control takes a darker ground under the pointer.
+      - listitem:
+        - heading "Close focus" [level=3]
+        - paragraph: The same dark ring stands off the close control.
+      - listitem:
+        - heading "Close press" [level=3]
+        - paragraph: The close control darkens while it is held down.
+      - listitem:
+        - heading "Closed and remembered" [level=3]
+        - paragraph: A dashed slot of the same height stands where the strip was, so nothing below it moves. It says the choice is kept and offers the way back.

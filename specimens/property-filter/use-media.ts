@@ -1,4 +1,4 @@
-import { useMediaQuery } from '../shared/use-media-query.ts'
+import { useMediaMatch } from '../shared/use-media-match.ts'
 
 /** The width from which the groups of the form are open sections and no disclosures: Tailwind's `md`, 48rem. */
 const TABLET_AND_WIDER = '(min-width: 48rem)'
@@ -19,7 +19,7 @@ const SIDE_BY_SIDE = '(min-width: 64rem)'
  * ```
  */
 export function useIsNarrow(): boolean {
-  return !useMediaQuery(TABLET_AND_WIDER)
+  return !useMediaMatch(TABLET_AND_WIDER)
 }
 
 /**
@@ -34,5 +34,5 @@ export function useIsNarrow(): boolean {
  * ```
  */
 export function useIsSideBySide(): boolean {
-  return useMediaQuery(SIDE_BY_SIDE)
+  return useMediaMatch(SIDE_BY_SIDE)
 }

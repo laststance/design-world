@@ -8,7 +8,7 @@ import {
 } from '../shared/screen-class-names.ts'
 import { ScreenIcon } from '../shared/screen-icons.tsx'
 import { StateKeyList } from '../shared/StateKeyList.tsx'
-import { useMediaQuery } from '../shared/use-media-query.ts'
+import { useMediaMatch } from '../shared/use-media-match.ts'
 
 import {
   PLACEHOLDER_CLASS,
@@ -50,7 +50,7 @@ const NARROW_QUERY = '(max-width: 47.99rem)'
  * ```
  */
 export default function GroupedSidebar(): ReactElement {
-  const isNarrow = useMediaQuery(NARROW_QUERY)
+  const isNarrow = useMediaMatch(NARROW_QUERY)
   const [state, dispatch] = useReducer(
     sidebarReducer,
     isNarrow,

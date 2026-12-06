@@ -46,16 +46,24 @@
         <span style="--l: 0.22; --c: 0.06"></span>
       </div>
       <div class="labels" aria-hidden="true">
-        <span>50</span><span>100</span><span>200</span><span>300</span
-        ><span>400</span><span>500</span><span class="on">600</span
-        ><span>700</span><span>800</span><span>900</span><span>950</span>
+        <span style="--i: 1">50</span>
+        <span style="--i: 2">100</span>
+        <span style="--i: 3">200</span>
+        <span style="--i: 4">300</span>
+        <span style="--i: 5">400</span>
+        <span style="--i: 6">500</span>
+        <span class="on" style="--i: 7">600</span>
+        <span style="--i: 8">700</span>
+        <span style="--i: 9">800</span>
+        <span style="--i: 10">900</span>
+        <span style="--i: 11">950</span>
       </div>
       <p class="note">
         Chroma tapers at the light and dark ends, because the most colour a
         screen can show depends on lightness. Step 600 is marked: the accent.
       </p>
     </section>
-    <section class="cell">
+    <section class="cell fit">
       <h2 class="state">The same step numbers for the same jobs</h2>
       <div class="mock">
         <span class="m-row">100 fill, 900 text: selected row</span>
@@ -85,33 +93,17 @@
       <div
         class="stack"
         role="img"
-        aria-label="Three colour ramps, slate, indigo and amber, stacked, then the same three ramps in greyscale"
+        aria-label="Three colour ramps, slate, indigo and amber, stacked under the step numbers 50, 200, 400, 600, 800 and 950, then the same three ramps in greyscale"
       >
-        <div class="ramp s-slate">
-          <span style="--l: 0.97; --c: 0.02"></span
-          ><span style="--l: 0.87; --c: 0.07"></span
-          ><span style="--l: 0.7; --c: 0.13"></span
-          ><span class="accent" style="--l: 0.54; --c: 0.15"></span
-          ><span style="--l: 0.38; --c: 0.11"></span
-          ><span style="--l: 0.22; --c: 0.06"></span>
+        <div class="line">
+          <span class="hue"></span>
+          <div class="cols">
+            <span>50</span><span>200</span><span>400</span
+            ><span class="on">600</span><span>800</span><span>950</span>
+          </div>
         </div>
-        <div class="ramp s-indigo">
-          <span style="--l: 0.97; --c: 0.02"></span
-          ><span style="--l: 0.87; --c: 0.07"></span
-          ><span style="--l: 0.7; --c: 0.13"></span
-          ><span class="accent" style="--l: 0.54; --c: 0.15"></span
-          ><span style="--l: 0.38; --c: 0.11"></span
-          ><span style="--l: 0.22; --c: 0.06"></span>
-        </div>
-        <div class="ramp s-amber">
-          <span style="--l: 0.97; --c: 0.02"></span
-          ><span style="--l: 0.87; --c: 0.07"></span
-          ><span style="--l: 0.7; --c: 0.13"></span
-          ><span class="accent" style="--l: 0.54; --c: 0.15"></span
-          ><span style="--l: 0.38; --c: 0.11"></span
-          ><span style="--l: 0.22; --c: 0.06"></span>
-        </div>
-        <div class="gray">
+        <div class="line">
+          <span class="hue">Slate</span>
           <div class="ramp s-slate">
             <span style="--l: 0.97; --c: 0.02"></span
             ><span style="--l: 0.87; --c: 0.07"></span
@@ -120,6 +112,9 @@
             ><span style="--l: 0.38; --c: 0.11"></span
             ><span style="--l: 0.22; --c: 0.06"></span>
           </div>
+        </div>
+        <div class="line">
+          <span class="hue">Indigo</span>
           <div class="ramp s-indigo">
             <span style="--l: 0.97; --c: 0.02"></span
             ><span style="--l: 0.87; --c: 0.07"></span
@@ -128,6 +123,9 @@
             ><span style="--l: 0.38; --c: 0.11"></span
             ><span style="--l: 0.22; --c: 0.06"></span>
           </div>
+        </div>
+        <div class="line">
+          <span class="hue">Amber</span>
           <div class="ramp s-amber">
             <span style="--l: 0.97; --c: 0.02"></span
             ><span style="--l: 0.87; --c: 0.07"></span
@@ -137,11 +135,48 @@
             ><span style="--l: 0.22; --c: 0.06"></span>
           </div>
         </div>
+        <p class="group">The same three rows in greyscale</p>
+        <div class="gray">
+          <div class="line">
+            <span class="hue">Slate</span>
+            <div class="ramp s-slate">
+              <span style="--l: 0.97; --c: 0.02"></span
+              ><span style="--l: 0.87; --c: 0.07"></span
+              ><span style="--l: 0.7; --c: 0.13"></span
+              ><span class="accent" style="--l: 0.54; --c: 0.15"></span
+              ><span style="--l: 0.38; --c: 0.11"></span
+              ><span style="--l: 0.22; --c: 0.06"></span>
+            </div>
+          </div>
+          <div class="line">
+            <span class="hue">Indigo</span>
+            <div class="ramp s-indigo">
+              <span style="--l: 0.97; --c: 0.02"></span
+              ><span style="--l: 0.87; --c: 0.07"></span
+              ><span style="--l: 0.7; --c: 0.13"></span
+              ><span class="accent" style="--l: 0.54; --c: 0.15"></span
+              ><span style="--l: 0.38; --c: 0.11"></span
+              ><span style="--l: 0.22; --c: 0.06"></span>
+            </div>
+          </div>
+          <div class="line">
+            <span class="hue">Amber</span>
+            <div class="ramp s-amber">
+              <span style="--l: 0.97; --c: 0.02"></span
+              ><span style="--l: 0.87; --c: 0.07"></span
+              ><span style="--l: 0.7; --c: 0.13"></span
+              ><span class="accent" style="--l: 0.54; --c: 0.15"></span
+              ><span style="--l: 0.38; --c: 0.11"></span
+              ><span style="--l: 0.22; --c: 0.06"></span>
+            </div>
+          </div>
+        </div>
       </div>
       <p class="note">
-        Holding lightness and chroma and varying only hue keeps step 600 at step
-        600 whatever colour it is made of: the greyscale rows below the colour
-        rows line up column by column.
+        Each column holds one lightness in every hue, and only the hue and its
+        chroma scale change, so step 600 stays step 600 whatever colour it is
+        made of: the greyscale rows below the colour rows line up column by
+        column.
       </p>
     </section>
   </div>
@@ -197,6 +232,11 @@
   }
   .sp .wide {
     grid-column: 1 / -1;
+    container-type: inline-size;
+  }
+  /* A card beside a taller one is as tall as its own words: it is not stretched to the row */
+  .sp .fit {
+    align-self: start;
   }
   .sp .state {
     font-size: 0.875rem;
@@ -217,7 +257,7 @@
     overflow-wrap: anywhere;
   }
   .sp code {
-    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-family: 'Geist Mono', monospace;
     font-size: 0.8125rem;
     color: #d4d4d4;
   }
@@ -277,10 +317,20 @@
     font-size: 0.875rem;
     cursor: pointer;
   }
-  .sp .opt:hover,
   .sp .opt.is-hover {
     border-color: #b3b3b3;
     background: #2c2c2c;
+  }
+  /* A hover lights only where a pointer hovers: a tap leaves nothing lit */
+  @media (hover: hover) {
+    .sp .opt:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
+    .sp .opt:hover:has(input:checked) {
+      border-color: #7cb7ff;
+      background: #1b3350;
+    }
   }
   .sp .opt:has(input:checked) {
     border-color: #7cb7ff;
@@ -290,6 +340,25 @@
   .sp .opt.is-focus {
     outline: 3px solid #7cb7ff;
     outline-offset: 2px;
+  }
+  /* A press shows as a shade for every reader */
+  .sp .opt:active {
+    filter: brightness(0.82);
+  }
+  /* The give of a press and the fade of a hover only where motion is welcome */
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .opt {
+      transition:
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        filter 150ms ease-out;
+    }
+    .sp .opt span {
+      transition: scale 150ms ease-out;
+    }
+    .sp .opt:active span {
+      scale: 0.96;
+    }
   }
   .sp .opt span::before {
     content: '' / '\25CB  ';
@@ -322,7 +391,7 @@
     border-radius: 8px;
     background: #0f0f0f;
     color: #d4d4d4;
-    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-family: 'Geist Mono', monospace;
     font-size: 0.8125rem;
     line-height: 1.55;
     white-space: pre-wrap;
@@ -380,17 +449,31 @@
   .sp .ramp .accent {
     box-shadow: inset 0 -4px 0 #f5f5f5;
   }
+  /* The step numbers: one under each chip, at 13px. Where a column is narrower than a number the odd steps keep the first
+     row and the even steps take a second, so that no number is squeezed and each stays under its own chip. */
   .sp .labels {
     display: grid;
     grid-template-columns: repeat(11, minmax(0, 1fr));
     gap: 2px;
     color: #b3b3b3;
-    font-size: 0.6875rem;
-    text-align: center;
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.3;
+  }
+  .sp .labels span {
+    grid-column: var(--i);
+    grid-row: 1;
+    justify-self: center;
+    white-space: nowrap;
   }
   .sp .labels .on {
     color: #f5f5f5;
     font-weight: 700;
+  }
+  @container (width < 36rem) {
+    .sp .labels span:nth-child(even) {
+      grid-row: 2;
+    }
   }
 
   /* A made-up component set that asks for steps by number. */
@@ -432,10 +515,43 @@
   .sp .stack .ramp {
     height: 2rem;
   }
+  /* A row of the stack: its hue's name, then its six steps. The row of numbers above stands in the same columns. */
+  .sp .stack .line {
+    display: grid;
+    grid-template-columns: 3.75rem minmax(0, 1fr);
+    gap: 8px;
+    align-items: center;
+  }
+  .sp .stack .cols {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 2px;
+    color: #b3b3b3;
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.3;
+    text-align: center;
+  }
+  .sp .stack .cols .on {
+    color: #f5f5f5;
+    font-weight: 700;
+  }
+  .sp .stack .hue {
+    color: #d4d4d4;
+    font-size: 0.8125rem;
+    line-height: 1.3;
+  }
+  .sp .stack .group {
+    margin-top: 6px;
+    color: #b3b3b3;
+    font-size: 0.8125rem;
+    line-height: 1.3;
+  }
   .sp .stack .gray {
     display: grid;
     gap: 4px;
-    margin-top: 6px;
+  }
+  .sp .stack .gray .ramp {
     filter: grayscale(1);
   }
 </style>

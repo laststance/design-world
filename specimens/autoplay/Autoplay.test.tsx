@@ -74,6 +74,21 @@ async function press(name: string): Promise<void> {
 }
 
 /**
+ * Finds the Sound control, the one button that carries `aria-pressed`.
+ *
+ * @returns The button.
+ * @throws When the page has none.
+ */
+function soundControl(): HTMLElement {
+  const found = container.querySelector<HTMLElement>('button[aria-pressed]')
+  // A page with no Sound control is a mistake of the test
+  if (found === null) {
+    throw new Error('The page has no Sound control.')
+  }
+  return found
+}
+
+/**
  * Reads the state the page names on itself.
  *
  * @returns The state as a data attribute holds it.
@@ -94,7 +109,7 @@ test('a page that asks for a muted clip starts playing by itself with a Pause co
   // Assert
   expect(phase()).toBe('playing')
   expect(container.textContent).toContain('Pause the loop')
-  expect(container.textContent).toContain('Sound off')
+  expect(soundControl().getAttribute('aria-pressed')).toBe('false')
 })
 
 test('Pause stops the loop and the control becomes Play', async () => {
@@ -125,7 +140,7 @@ test('asking for sound with no press is refused, and a press on Play grants the 
   expect(blockedPhase).toBe('blocked')
   expect(blockedText).toContain('rejected (NotAllowedError)')
   expect(phase()).toBe('playing')
-  expect(container.textContent).toContain('Sound on')
+  expect(soundControl().getAttribute('aria-pressed')).toBe('true')
 })
 
 test('a reader who asked for less motion gets a held clip that does not start by itself', async () => {
@@ -141,19 +156,42 @@ test('a reader who asked for less motion gets a held clip that does not start by
   expect(container.textContent).toContain('Play the loop')
 })
 
-test('the Sound switch reports its state as pressed', async () => {
+test('the Sound control keeps its name Sound whether sound is off or on, and aria-pressed carries the state', async () => {
   // Arrange
   setReducedMotion(false)
   await drawSpecimen()
+  const nameWhileOff = soundControl().textContent
+  const pressedWhileOff = soundControl().getAttribute('aria-pressed')
 
   // Act
-  await press('Sound off')
+  await press('Sound')
 
   // Assert
-  const sound = Array.from(container.querySelectorAll('button')).find(
-    (button) => button.textContent === 'Sound on',
-  )
-  expect(sound?.getAttribute('aria-pressed')).toBe('true')
+  expect(nameWhileOff).toBe('Sound')
+  expect(pressedWhileOff).toBe('false')
+  expect(soundControl().textContent).toBe('Sound')
+  expect(soundControl().getAttribute('aria-pressed')).toBe('true')
+  expect(soundControl().hasAttribute('aria-label')).toBe(false)
+})
+
+test('the meter has no bars while sound is off, five bars with five different motions while sound plays, and its room stays', async () => {
+  // Arrange
+  setReducedMotion(false)
+  await drawSpecimen()
+  const meter = (): Element | null => soundControl().nextElementSibling
+
+  // Act
+  const roomWhileOff = meter()?.className
+  const barsWhileOff = meter()?.children.length
+  await press('Sound')
+  const bars = Array.from(meter()?.children ?? [])
+  const motions = new Set(bars.map((bar) => bar.className))
+
+  // Assert
+  expect(barsWhileOff).toBe(0)
+  expect(bars).toHaveLength(5)
+  expect(motions.size).toBe(5)
+  expect(meter()?.className).toBe(roomWhileOff)
 })
 
 test('the key names the four states', async () => {

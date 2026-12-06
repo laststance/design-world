@@ -1,0 +1,36 @@
+- main:
+  - heading "Deploy board" [level=1]
+  - button "Play the loop"
+  - button "Cut the connection" [disabled]
+  - list:
+    - listitem: 18 Deployed
+    - listitem: 0 Failed
+    - listitem: 4 Waiting
+  - list:
+    - listitem: web-shell Deployed in 41 s
+    - listitem: api-gateway Deployed in 38 s
+    - listitem: worker-pool Waiting for a slot
+  - button "Try again now"
+  - status: Disconnected
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: The dashboard above is the real thing, and the loop is a simulation of a connection that drops. Each look of the overlay is held still here and named.
+    - list:
+      - listitem:
+        - heading "Connected" [level=3]
+        - paragraph: "No overlay: the dashboard is sharp and reachable, and a live region on the page says \"Connected.\" when the overlay has just left."
+      - listitem:
+        - heading "Disconnected" [level=3]
+        - paragraph: "The dashboard is blurred and dimmed past reading and inert. One block stands in the middle: a cut-signal icon, a bright word and a hint that never changes."
+      - listitem:
+        - heading "Connecting" [level=3]
+        - paragraph: "About every three seconds the page tries again on its own: the icon turns where motion is welcome and the word is a step dimmer. Try again now starts a try at once."
+      - listitem:
+        - heading "Reconnected" [level=3]
+        - paragraph: The third try connects. The overlay leaves, the dashboard is sharp again, and focus that was on Try again now goes to the bar above, never to the page body.
+      - listitem:
+        - heading "Reduced motion" [level=3]
+        - paragraph: For a reader who asked for less motion the loop starts stopped on Disconnected and the icon never turns. Play the loop runs it on request.
+      - listitem:
+        - heading "Paused" [level=3]
+        - paragraph: "Pause the loop stops the tries where they are, so that the words can be read as long as needed. The loop is a simulation: a real page keeps trying."
