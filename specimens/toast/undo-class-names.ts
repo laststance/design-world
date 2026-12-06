@@ -46,11 +46,18 @@ export const TRASH_HEADING_CLASS =
   'text-base font-semibold text-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white'
 
 /**
- * The room of a workspace that is not in this list: a dashed box as high as a row (a button of 36 px, or 44 px with a
- * finger, between a padding of 8 px and a border of 1 px), which holds the words of an empty list in the first one.
+ * A list of workspaces (the page's and the trash's): a column of rows 8 px apart. An empty one lets go of the 8 px that
+ * a row's neighbour would have had (`empty:-mb-2`), so that the page's two lists together are as tall as four rows and
+ * their gaps whichever way the four are shared: a workspace that goes to the trash or comes back moves nothing under it
+ * (`DESIGN.md`, "A press moves nothing under the pointer").
  */
-export const ROOM_CLASS =
-  'flex min-h-[3.625rem] any-pointer-coarse:min-h-[3.875rem] items-center rounded-lg border border-dashed border-white/20 px-4 text-sm text-neutral-300'
+export const LIST_CLASS = 'flex flex-col gap-2 empty:-mb-2'
+
+/** A heading and, beside it, the words of an empty list: the heading's own line, so that the empty list adds no height. */
+export const HEADING_ROW_CLASS = 'flex items-baseline gap-3'
+
+/** The words that say a list is empty: quiet, in the line of the heading they stand beside. */
+export const EMPTY_NOTE_CLASS = 'text-sm text-neutral-300'
 
 /** The sample card of the state key: the same card, smaller. */
 export const SAMPLE_CARD_CLASS =

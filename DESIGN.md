@@ -1059,9 +1059,11 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   each sentence it can ever say (the words painted by `content: attr(data-sentence)`, so that the page holds no second
   copy of a sentence for a reader or a test to find), so that its box is as tall as the tallest sentence at the width the
   page has now (`specimens/shared/ReservedNote.tsx`; `specimens/shared/ReservedLines.tsx`, which keeps an icon's width in
-  front, for an error line under a box); a list and the list it exchanges rows with keep one dashed room of a row's height
-  for each row that is not there (`specimens/toast/UndoRooms.tsx`). The sentences are read from the model, never typed a
-  second time. What a reader types into the line is the one thing that cannot be reserved. The States key, and the
+  front, for an error line under a box); two lists that exchange rows (a workspace to the trash and back) are as tall
+  together whichever way the rows are shared: an empty list says so beside its heading, where it adds no row, and lets go
+  of the gap a row's neighbour would have had (`empty:-mb-2`, `specimens/toast/undo-class-names.ts`). The sentences are
+  read from the model, never typed a second time.
+  What a reader types into the line is the one thing that cannot be reserved. The States key, and the
   button that was pressed, are measured against the page's heading before and after every press, at 342, 390, 768 and
   1280px: `tests/site/press-keeps-place.spec.ts`.
 - **A part that arrives and a part that leaves cross-fade.** A strip that a press closes and the slot that takes its

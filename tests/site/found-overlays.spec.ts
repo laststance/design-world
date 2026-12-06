@@ -761,8 +761,9 @@ test.describe('the three toasts', () => {
         .filter({ hasText: 'Lantern is back in the list' }),
     ).toBeVisible()
     found.push(...(await violationsIn(page, 'restored')))
+    // The list stands after the row that holds the page's heading
     const names = await page
-      .locator('h1 + ul li > span:first-child')
+      .locator('div:has(> h1) + ul li > span:first-child')
       .allTextContents()
 
     // Assert

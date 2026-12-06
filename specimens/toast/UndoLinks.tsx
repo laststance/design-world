@@ -18,7 +18,13 @@ import {
   LIVE_BOX_CLASS,
   TOAST_SLOT_CLASS,
 } from './toast-class-names.ts'
-import { ROW_CLASS, TRASH_HEADING_CLASS } from './undo-class-names.ts'
+import {
+  EMPTY_NOTE_CLASS,
+  HEADING_ROW_CLASS,
+  LIST_CLASS,
+  ROW_CLASS,
+  TRASH_HEADING_CLASS,
+} from './undo-class-names.ts'
 import {
   initialUndoState,
   MOVED_DURATION_MS,
@@ -28,7 +34,6 @@ import {
   visibleWorkspaces,
 } from './undo-model.ts'
 import { UndoKey } from './UndoKey.tsx'
-import { UndoRooms } from './UndoRooms.tsx'
 import { UndoToastCard } from './UndoToastCard.tsx'
 import { useToastLifetime } from './use-toast-lifetime.ts'
 
@@ -101,16 +106,22 @@ export default function UndoLinks({
   return (
     <AppScreen>
       <div className={PAGE_CLASS}>
-        <h1
-          className={PAGE_HEADING_CLASS}
-          id="workspaces-heading"
-          ref={listHeading}
-          tabIndex={-1}
-        >
-          Workspaces
-        </h1>
-        {/* Each workspace not in the list leaves a dashed room, so that a move to the trash or back moves nothing below */}
-        <ul className="flex flex-col gap-2">
+        <div className={HEADING_ROW_CLASS}>
+          <h1
+            className={PAGE_HEADING_CLASS}
+            id="workspaces-heading"
+            ref={listHeading}
+            tabIndex={-1}
+          >
+            Workspaces
+          </h1>
+          {/* An empty list says so in the line of its heading, where it adds no height */}
+          {visible.length === 0 ? (
+            <p className={EMPTY_NOTE_CLASS}>All are in the trash.</p>
+          ) : null}
+        </div>
+        {/* The two lists are as tall together whichever way the four workspaces are shared, so that a move moves nothing below */}
+        <ul className={LIST_CLASS}>
           {visible.map((workspace) => (
             <li className={ROW_CLASS} key={workspace.id}>
               <span className="font-medium">{workspace.name}</span>
@@ -136,10 +147,6 @@ export default function UndoLinks({
               </Button>
             </li>
           ))}
-          <UndoRooms
-            count={visible.length}
-            emptyWords="Every workspace is in the trash."
-          />
         </ul>
         <label className={HOLD_ROW_CLASS}>
           <input
@@ -156,15 +163,21 @@ export default function UndoLinks({
           aria-labelledby="trash-heading"
           className="flex flex-col gap-2"
         >
-          <h2
-            className={TRASH_HEADING_CLASS}
-            id="trash-heading"
-            ref={trashHeading}
-            tabIndex={-1}
-          >
-            Trash ({trashed.length})
-          </h2>
-          <ul className="flex flex-col gap-2">
+          <div className={HEADING_ROW_CLASS}>
+            <h2
+              className={TRASH_HEADING_CLASS}
+              id="trash-heading"
+              ref={trashHeading}
+              tabIndex={-1}
+            >
+              Trash ({trashed.length})
+            </h2>
+            {/* An empty trash says so in the line of its heading, where it adds no height */}
+            {trashed.length === 0 ? (
+              <p className={EMPTY_NOTE_CLASS}>The trash is empty.</p>
+            ) : null}
+          </div>
+          <ul className={LIST_CLASS}>
             {trashed.map((workspace) => (
               <li className={ROW_CLASS} key={workspace.id}>
                 <span className="font-medium">{workspace.name}</span>
@@ -179,10 +192,6 @@ export default function UndoLinks({
                 </Button>
               </li>
             ))}
-            <UndoRooms
-              count={trashed.length}
-              emptyWords="The trash is empty."
-            />
           </ul>
         </section>
         <div className={TOAST_SLOT_CLASS}>
