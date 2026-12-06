@@ -199,3 +199,179 @@ test('the key under the list names every moment of a drag', async () => {
     'Disabled',
   ])
 })
+
+/**
+ * Gives each slot and row of the list a box, one under another, since happy-dom has no layout: 48px tall every 60px.
+ */
+function layOutRows(): void {
+  const boxOf = (index: number): DOMRect => new DOMRect(0, index * 60, 300, 48)
+  container.querySelectorAll('[data-item-id]').forEach((slot, index) => {
+    slot.getBoundingClientRect = () => boxOf(index)
+  })
+  container.querySelectorAll('[data-item-row]').forEach((row, index) => {
+    row.getBoundingClientRect = () => boxOf(index)
+  })
+}
+
+/**
+ * Sends a pointer event of a primary pointer, as a mouse sends it.
+ *
+ * @param target - The element or the window the event goes to.
+ * @param type - The event's name.
+ * @param init - What differs from a left press of pointer 1 at the origin.
+ */
+async function pointer(
+  target: EventTarget,
+  type: string,
+  init: PointerEventInit = {},
+): Promise<void> {
+  await act(async () => {
+    target.dispatchEvent(
+      new PointerEvent(type, {
+        bubbles: true,
+        cancelable: true,
+        isPrimary: true,
+        pointerId: 1,
+        button: 0,
+        ...init,
+      }),
+    )
+  })
+}
+
+test('a drag of a grip past the middles of the tasks below it drops the task after them, with a copy under the pointer while it moves', async () => {
+  // Arrange
+  await drawSpecimen()
+  layOutRows()
+  const brief = grip('Draft the brief')
+
+  // Act
+  await pointer(brief, 'pointerdown', { clientX: 20, clientY: 24 })
+  await pointer(window, 'pointermove', { clientX: 20, clientY: 200 })
+  const hasCopy = container.querySelector('[data-ghost]') !== null
+  const statusWhileDragged = statusText()
+  await pointer(window, 'pointerup', { clientX: 20, clientY: 200 })
+
+  // Assert
+  expect(hasCopy).toBe(true)
+  expect(statusWhileDragged).toBe('Draft the brief picked up.')
+  expect(order()).toEqual([
+    'Reorder Send invoice',
+    'Reorder Review files',
+    'Reorder Draft the brief',
+    'Reorder Book the demo',
+  ])
+  expect(statusText()).toBe('Draft the brief moved to 3 of 4.')
+  expect(container.querySelector('[data-ghost]')).toBeNull()
+})
+
+test('a press that moves less than a few pixels is a click and drags nothing', async () => {
+  // Arrange
+  await drawSpecimen()
+  layOutRows()
+  const invoice = grip('Send invoice')
+
+  // Act
+  await pointer(invoice, 'pointerdown', { clientX: 20, clientY: 84 })
+  await pointer(window, 'pointermove', { clientX: 21, clientY: 85 })
+  const hasCopy = container.querySelector('[data-ghost]') !== null
+  await pointer(window, 'pointerup', { clientX: 21, clientY: 85 })
+
+  // Assert
+  expect(hasCopy).toBe(false)
+  expect(statusText()).toBe('Nothing moved yet.')
+})
+
+test('the right button of a mouse, and a second pointer, start no drag and end none', async () => {
+  // Arrange
+  await drawSpecimen()
+  layOutRows()
+  const files = grip('Review files')
+
+  // Act
+  await pointer(files, 'pointerdown', { button: 2, clientX: 20, clientY: 144 })
+  await pointer(window, 'pointermove', { clientX: 20, clientY: 10 })
+  const afterRightButton = container.querySelector('[data-ghost]') !== null
+  await pointer(files, 'pointerdown', { clientX: 20, clientY: 144 })
+  await pointer(window, 'pointermove', {
+    clientX: 20,
+    clientY: 10,
+    pointerId: 2,
+  })
+  const afterOtherPointer = container.querySelector('[data-ghost]') !== null
+  await pointer(window, 'pointerup', { pointerId: 2 })
+  await pointer(window, 'pointerup', { clientX: 20, clientY: 144 })
+
+  // Assert
+  expect(afterRightButton).toBe(false)
+  expect(afterOtherPointer).toBe(false)
+  expect(statusText()).toBe('Nothing moved yet.')
+})
+
+test('Escape while a task is dragged puts it back and takes the copy away', async () => {
+  // Arrange
+  await drawSpecimen()
+  layOutRows()
+  await pointer(grip('Book the demo'), 'pointerdown', {
+    clientX: 20,
+    clientY: 204,
+  })
+  await pointer(window, 'pointermove', { clientX: 20, clientY: 10 })
+
+  // Act
+  await act(async () => {
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+  })
+  await pointer(window, 'pointerup', { clientX: 20, clientY: 10 })
+
+  // Assert
+  expect(order()[3]).toBe('Reorder Book the demo')
+  expect(statusText()).toBe('Book the demo put back at 4 of 4, the last place.')
+  expect(container.querySelector('[data-ghost]')).toBeNull()
+})
+
+test('a pointer that the browser takes away puts the dragged task back', async () => {
+  // Arrange
+  await drawSpecimen()
+  layOutRows()
+  await pointer(grip('Send invoice'), 'pointerdown', {
+    clientX: 20,
+    clientY: 84,
+  })
+  await pointer(window, 'pointermove', { clientX: 20, clientY: 300 })
+
+  // Act
+  await pointer(window, 'pointercancel', {})
+
+  // Assert
+  expect(order()[1]).toBe('Reorder Send invoice')
+  expect(statusText()).toBe('Send invoice put back at 2 of 4.')
+})
+
+test('a drag that is still on when the page goes leaves no listener on the window', async () => {
+  // Arrange
+  await drawSpecimen()
+  layOutRows()
+  await pointer(grip('Draft the brief'), 'pointerdown', {
+    clientX: 20,
+    clientY: 24,
+  })
+
+  // Act
+  act(() => {
+    root.unmount()
+  })
+  // A move that nothing hears: the page is gone, and no copy or message is left to change
+  window.dispatchEvent(
+    new PointerEvent('pointermove', {
+      pointerId: 1,
+      clientX: 20,
+      clientY: 300,
+    }),
+  )
+
+  // Assert
+  expect(container.querySelector('[data-ghost]')).toBeNull()
+  // The root is mounted again so that the cleanup of the test has one to unmount
+  root = createRoot(container)
+})
