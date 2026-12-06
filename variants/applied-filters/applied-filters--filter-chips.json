@@ -12,5 +12,11 @@
   "added": "2026-12-06",
   "position": 4,
   "chosen": false,
-  "sourceHash": "d37da5b70762ca60b4045da92b843e330001862e4159411cc565e59047f67ad7"
+  "sourceHash": "d37da5b70762ca60b4045da92b843e330001862e4159411cc565e59047f67ad7",
+  "areaCover": true,
+  "areaCrop": {
+    "x": 84,
+    "y": 108,
+    "width": 352
+  }
 }

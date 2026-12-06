@@ -275,16 +275,23 @@ test.describe('with a mouse and a keyboard, in a laptop window', () => {
     isMobile: false,
   })
 
-  test('a link of the footer turns white and is underlined under the pointer, so that the change is no colour alone', async ({
+  test('a link of the footer turns white and its underline shows under the pointer, so that the change is no colour alone', async ({
     page,
   }) => {
     // Arrange
+    // The look is read as it stands: for this reader no colour eases in over a moment
+    await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto('/')
     const link = page.locator('footer').getByRole('link', { name: 'Licence' })
+    // The line under the words is always drawn (`text-decoration-line`), and its colour is what arrives: clear at rest
     const lookOf = async (): Promise<string[]> =>
       link.evaluate((anchor) => {
         const style = getComputedStyle(anchor)
-        return [style.color, style.textDecorationLine]
+        return [
+          style.color,
+          style.textDecorationLine,
+          style.textDecorationColor,
+        ]
       })
     const before = await lookOf()
 
@@ -293,8 +300,16 @@ test.describe('with a mouse and a keyboard, in a laptop window', () => {
     const under = await lookOf()
 
     // Assert
-    expect(before).toEqual(['rgb(182, 182, 182)', 'none'])
-    expect(under).toEqual(['rgb(255, 255, 255)', 'underline'])
+    expect(before).toEqual([
+      'rgb(182, 182, 182)',
+      'underline',
+      'rgba(0, 0, 0, 0)',
+    ])
+    expect(under).toEqual([
+      'rgb(255, 255, 255)',
+      'underline',
+      'rgb(255, 255, 255)',
+    ])
   })
 
   test('the keyboard reaches each link of the footer, and the focus mark shows on it', async ({

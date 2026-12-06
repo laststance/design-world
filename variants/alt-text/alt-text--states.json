@@ -9,5 +9,11 @@
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",
-  "specimen": "alt-text/states.html"
+  "specimen": "alt-text/states.html",
+  "areaCover": true,
+  "areaCrop": {
+    "x": 148,
+    "y": 160,
+    "width": 352
+  }
 }

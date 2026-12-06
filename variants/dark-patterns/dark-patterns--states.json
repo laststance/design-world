@@ -10,5 +10,10 @@
   "movesByItself": false,
   "stillState": "closed",
   "specimen": "dark-patterns/states.html",
-  "areaCover": true
+  "areaCover": true,
+  "areaCrop": {
+    "x": 540,
+    "y": 212,
+    "width": 320
+  }
 }

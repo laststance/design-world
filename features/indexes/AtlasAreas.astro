@@ -2,7 +2,7 @@
 /**
  * The Atlas index's body, in the site's frame at the whole width: the opening (the eyebrow, the headline at the display
  * step, the lead, the counts and the main action, the white pill to every entry by name), one tile for each area with
- * something published (the centre of the still of the variant marked `areaCover`, enlarged by `--still-zoom` inside a
+ * something published (the part of the still of the variant marked `areaCover` that its `areaCrop` boxes, inside a
  * box with the image outline, its name as the tile's link, its number of entries and its sentence), and the newest
  * decisions. "Nothing is published yet." alone replaces the tiles while there is none, so
  * that the page links nowhere empty.
@@ -66,6 +66,7 @@ const tiles = atlasTiles(catalog)
                 height={tile.cover.stillHeight}
                 loading={tile.cover.loading}
                 src={tile.cover.still}
+                style={tile.coverStyle}
                 width={tile.cover.stillWidth}
               />
             )}
