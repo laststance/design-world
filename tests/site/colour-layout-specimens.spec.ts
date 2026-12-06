@@ -86,20 +86,52 @@ const PAGES: readonly ColourPage[] = [
   },
 ]
 
+/** What a press gives under each preference for motion: the shade stands for both, the give only where motion is welcome. */
+const GIVE_OF_A_PRESS = { 'no-preference': '0.96', reduce: 'none' } as const
+
+// ---------------------------------------------------------------------------------------------------------------
+// Small helpers every test of the file uses
+// ---------------------------------------------------------------------------------------------------------------
+
 /**
- * Looks a page of {@link PAGES} up by its variant.
+ * Unwraps a value that a test knows is there, so that a read of nothing fails and never passes.
  *
- * @param id - The variant.
- * @returns The page's entry.
- * @throws When no page of this file has the variant.
+ * @param value - The value, or `undefined` when an index or a lookup found none.
+ * @returns The value.
+ * @throws When the value is `undefined`.
  */
-function pageOf(id: string): ColourPage {
-  const found = PAGES.find((candidate) => candidate.id === id)
-  // A name that no page has is a fault of the test, and a read of nothing would pass
-  if (found === undefined) {
-    throw new Error(`No colour page has the variant ${id}.`)
+function must<Value>(value: Value | undefined): Value {
+  // A missing value is a fault of the page or of the test, and a test that went on with it would pass on nothing
+  if (value === undefined) {
+    throw new Error('A value the test needs is not there.')
   }
-  return found
+  return value
+}
+
+/**
+ * Says that the same reading is expected in every window.
+ *
+ * @param reading - What each window must read.
+ * @returns The reading by window, as {@link inEachWindow} returns it.
+ */
+function inEveryWindow<Reading>(reading: Reading): Record<number, Reading> {
+  return Object.fromEntries(WINDOWS.map((width) => [width, reading]))
+}
+
+/**
+ * Finds the two first words of a list of options.
+ *
+ * @param options - The page's options.
+ * @returns The first and the second.
+ * @throws When the page has fewer than two options.
+ */
+function firstTwo(options: readonly string[]): [string, string] {
+  const [first, second] = options
+  // A page with fewer than two options has no choice to move
+  if (first === undefined || second === undefined) {
+    throw new Error('A page of this file has two options at least.')
+  }
+  return [first, second]
 }
 
 /**
@@ -126,15 +158,17 @@ async function openSpecimen(
  *
  * @param page - The page that has the specimen open.
  * @param read - What to read once the window is set.
+ * @param widths - The windows to read, the four of {@link WINDOWS} unless the test asks for fewer.
  * @returns What each window read, by the window's width.
  */
 async function inEachWindow<Reading>(
   page: Page,
   read: () => Promise<Reading>,
+  widths: readonly number[] = WINDOWS,
 ): Promise<Record<number, Reading>> {
   const readings: Record<number, Reading> = {}
   // One window after the other, since each read sets the one window of the page
-  for (const width of WINDOWS) {
+  for (const width of widths) {
     await page.setViewportSize({ width, height: 900 })
     readings[width] = await read()
   }
@@ -176,86 +210,170 @@ function faceOf(kind: ColourPage['kind'], option: Locator): Locator {
   return kind === 'chip' ? option.locator('span') : option
 }
 
-/** What the page's text says of where a word stands: the lines of one run of text, by their left edges. */
-interface LineBox {
+/**
+ * Chooses each option in turn and reads the page after each.
+ *
+ * @param page - The page that has the specimen open.
+ * @param options - The words of the options to choose.
+ * @param read - What to read once an option is chosen.
+ * @returns What each option read, by the option's words.
+ */
+async function eachOption<Reading>(
+  page: Page,
+  options: readonly string[],
+  read: () => Promise<Reading>,
+): Promise<Record<string, Reading>> {
+  const readings: Record<string, Reading> = {}
+  // One option after the other: a click moves the page to the option's state
+  for (const words of options) {
+    await optionOf(page, words).click()
+    readings[words] = await read()
+  }
+  return readings
+}
+
+/**
+ * Builds what a reading must be in every window for every option.
+ *
+ * @param options - The words of the options.
+ * @param reading - What each option must read.
+ * @returns The expected reading by window and option.
+ */
+function inEveryOption<Reading>(
+  options: readonly string[],
+  reading: Reading,
+): Record<number, Record<string, Reading>> {
+  return inEveryWindow(
+    Object.fromEntries(options.map((words) => [words, reading])),
+  )
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Readers of the page: what is drawn, in raw numbers, and small judges of them
+// ---------------------------------------------------------------------------------------------------------------
+
+/** The edges of a box, in the window's px. */
+interface Edges {
   readonly left: number
   readonly right: number
   readonly top: number
 }
 
+/** Two tokens of one row, each with the lines it is drawn on, and the row's words. */
+interface TokenPair {
+  readonly first: Edges[]
+  readonly second: Edges[]
+  readonly words: string
+}
+
 /**
- * Measures where the words of an element are drawn, one box for each line they stand on.
+ * Reads the two tokens of each row of a list, so that a token drawn on two lines, or a value that is not where it
+ * should be, shows.
  *
- * @param target - The element whose own text is measured.
- * @returns The boxes of its lines, from the top.
+ * @param page - The page that has the specimen open.
+ * @param rows - The selector of the rows that are drawn.
+ * @param tokens - The selectors, inside a row, of its first and its second token.
+ * @returns One pair for each row, from the top.
  */
-async function lineBoxesOf(target: Locator): Promise<LineBox[]> {
-  return target.evaluate((element) => {
-    const run = document.createRange()
-    run.selectNodeContents(element)
-    return Array.from(run.getClientRects(), ({ left, right, top }) => ({
-      left,
-      right,
-      top,
+async function tokenPairsOf(
+  page: Page,
+  rows: string,
+  tokens: readonly [string, string],
+): Promise<TokenPair[]> {
+  return page.locator(rows).evaluateAll((elements, [first, second]) => {
+    const part = (row: Element, selector: string): Element => {
+      const found = row.querySelector(selector)
+      // A row without its token is a fault of the page
+      if (found === null) {
+        throw new Error(`A row has no ${selector}.`)
+      }
+      return found
+    }
+    const linesOf = (element: Element): Edges[] => {
+      const run = document.createRange()
+      run.selectNodeContents(element)
+      return Array.from(run.getClientRects(), ({ left, right, top }) => ({
+        left,
+        right,
+        top,
+      }))
+    }
+    return elements.map((row) => ({
+      first: linesOf(part(row, first)),
+      second: linesOf(part(row, second)),
+      words: row.textContent.replace(/\s+/gu, ' ').trim(),
     }))
-  })
+  }, tokens)
 }
 
 /**
- * Lists every word of the specimen that is drawn on two lines, so that no token (a hex value, a role name, a token
- * of the design) is broken inside, and no word of a sentence either.
+ * Lists the words of the rows whose tokens are drawn on more than one line.
  *
- * @param page - The page that has the specimen open.
- * @returns The words that stand on more than one line, empty when none does.
+ * @param pairs - The rows' tokens.
+ * @returns The words of each row that has a broken token.
  */
-async function wordsOnTwoLines(page: Page): Promise<string[]> {
-  return page.evaluate(() => {
-    const broken: string[] = []
-    const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
-    // Each run of text the page draws
-    for (let node = texts.nextNode(); node !== null; node = texts.nextNode()) {
-      const words = (node.textContent ?? '').matchAll(/\S+/gu)
-      // Each word of the run: a word drawn on two lines has two boxes at two heights
-      for (const word of words) {
-        const place = document.createRange()
-        place.setStart(node, word.index)
-        place.setEnd(node, word.index + word[0].length)
-        const heights = new Set(
-          Array.from(place.getClientRects(), (box) => Math.round(box.top / 4)),
-        )
-        // A word drawn at two heights is broken
-        if (heights.size > 1) {
-          broken.push(word[0])
-        }
-      }
-    }
-    return broken
-  })
+function brokenRows(pairs: readonly TokenPair[]): string[] {
+  return pairs
+    .filter((pair) => pair.first.length !== 1 || pair.second.length !== 1)
+    .map((pair) => pair.words)
 }
 
 /**
- * Finds the least size of any text the page draws.
+ * Reads the text of the page: the words that are drawn on two lines, and the least size of any text.
  *
  * @param page - The page that has the specimen open.
- * @returns The least computed font size, in px, of a text that is on the screen.
+ * @returns The broken words, and the least font size in px.
  */
-async function leastTextSize(page: Page): Promise<number> {
+async function readTextOf(
+  page: Page,
+): Promise<{ broken: string[]; least: number }> {
   return page.evaluate(() => {
-    const sizes: number[] = []
-    const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
-    // Each run of text with a letter in it, in an element that is drawn
-    for (let node = texts.nextNode(); node !== null; node = texts.nextNode()) {
-      const holder = node.parentElement
-      // Only text that has a letter and is drawn counts
-      if (
-        holder !== null &&
-        /\S/u.test(node.textContent ?? '') &&
-        holder.getClientRects().length > 0
+    const runsOfText = (): Node[] => {
+      const found: Node[] = []
+      const walker = document.createTreeWalker(
+        document.body,
+        NodeFilter.SHOW_TEXT,
+      )
+      // Each run of text of the document
+      for (
+        let node = walker.nextNode();
+        node !== null;
+        node = walker.nextNode()
       ) {
-        sizes.push(parseFloat(getComputedStyle(holder).fontSize))
+        found.push(node)
       }
+      return found
     }
-    return Math.min(...sizes)
+    const linesOfWord = (node: Node, word: RegExpExecArray): number => {
+      const place = document.createRange()
+      place.setStart(node, word.index)
+      place.setEnd(node, word.index + word[0].length)
+      const heights = Array.from(place.getClientRects(), (box) =>
+        Math.round(box.top / 4),
+      )
+      return new Set(heights).size
+    }
+    const brokenWordsOf = (node: Node): string[] =>
+      Array.from((node.textContent ?? '').matchAll(/\S+/gu))
+        .filter((word) => linesOfWord(node, word) > 1)
+        .map((word) => word[0])
+    const drawnHolderOf = (node: Node): Element | null => {
+      const holder = node.parentElement
+      return holder !== null && holder.getClientRects().length > 0
+        ? holder
+        : null
+    }
+    const sizeOf = (node: Node): number[] => {
+      const holder = drawnHolderOf(node)
+      const hasLetter = /\S/u.test(node.textContent ?? '')
+      return holder === null || !hasLetter
+        ? []
+        : [parseFloat(getComputedStyle(holder).fontSize)]
+    }
+    return {
+      broken: runsOfText().flatMap(brokenWordsOf),
+      least: Math.min(...runsOfText().flatMap(sizeOf)),
+    }
   })
 }
 
@@ -271,111 +389,156 @@ async function scrollsSideways(page: Page): Promise<boolean> {
   )
 }
 
-/** The cards of a grid, as the rows they stand in: for each row its left edge, its right edge and the gaps inside it. */
-interface CardRow {
-  readonly left: number
-  readonly right: number
-  readonly gaps: number[]
-  readonly cards: number
-}
-
 /**
- * Reads how the cards of the page's grid stand in rows, so that a row that leaves a half of itself empty shows.
+ * Reads the edges of the page's grid and of each card that stands in it.
  *
  * @param page - The page that has the specimen open.
- * @returns The rows from the top, and the grid's own left and right edges.
+ * @returns The grid's edges and the edges of its cards, in the page's order.
+ * @throws When the page has no grid.
  */
-async function cardRowsOf(
-  page: Page,
-): Promise<{ grid: { left: number; right: number }; rows: CardRow[] }> {
+async function cardsOf(page: Page): Promise<{ grid: Edges; cards: Edges[] }> {
   return page.evaluate(() => {
     const grid = document.querySelector('.grid')
     // A page with no grid is a fault of the page, and a read of nothing would pass
     if (grid === null) {
       throw new Error('The page has no grid of cards.')
     }
-    const frame = grid.getBoundingClientRect()
-    const byTop = new Map<number, DOMRect[]>()
-    // Each card, put with the cards that stand at its height
-    for (const card of grid.querySelectorAll(':scope > .cell')) {
-      const box = card.getBoundingClientRect()
-      const row = byTop.get(Math.round(box.top))
-      // The first card of a row opens it, the others join it
-      if (row === undefined) {
-        byTop.set(Math.round(box.top), [box])
-      } else {
-        row.push(box)
-      }
+    const edgesOf = (element: Element): Edges => {
+      const { left, right, top } = element.getBoundingClientRect()
+      return { left, right, top }
     }
-    const rows = [...byTop.entries()]
-      .sort(([topA], [topB]) => topA - topB)
-      .map(([, boxes]) => {
-        const sorted = boxes.sort((first, second) => first.left - second.left)
-        return {
-          left: sorted[0]?.left ?? 0,
-          right: sorted.at(-1)?.right ?? 0,
-          gaps: sorted
-            .slice(1)
-            .map((box, at) => box.left - (sorted[at]?.right ?? 0)),
-          cards: sorted.length,
-        }
-      })
-    return { grid: { left: frame.left, right: frame.right }, rows }
+    return {
+      grid: edgesOf(grid),
+      cards: Array.from(grid.querySelectorAll(':scope > .cell'), edgesOf),
+    }
   })
 }
 
 /**
- * Lists the rules of the specimen's own style that break the site's rules of the pointer and of motion: a `:hover`
- * that is not inside `(hover: hover)`, and a transition, an animation or a give (`scale`) that is not inside
+ * Sets cards in the rows they stand in, each row from the left.
+ *
+ * @param cards - The edges of the cards.
+ * @returns The rows from the top.
+ */
+function rowsOfCards(cards: readonly Edges[]): Edges[][] {
+  const tops = [...new Set(cards.map((card) => Math.round(card.top)))].sort(
+    (one, other) => one - other,
+  )
+  return tops.map((top) =>
+    cards
+      .filter((card) => Math.round(card.top) === top)
+      .sort((one, other) => one.left - other.left),
+  )
+}
+
+/**
+ * Says whether the cards of a row reach from the grid's left edge to its right edge, with its gap between them.
+ *
+ * @param row - The cards of one row, from the left.
+ * @param grid - The grid's edges.
+ * @returns Whether no half of the row stands empty.
+ */
+function rowFillsGrid(row: readonly Edges[], grid: Edges): boolean {
+  const gaps = row.slice(1).map((card, at) => card.left - must(row[at]).right)
+  return (
+    Math.abs(must(row[0]).left - grid.left) < 1 &&
+    Math.abs(must(row.at(-1)).right - grid.right) < 1 &&
+    gaps.every((gap) => Math.abs(gap - 16) < 1)
+  )
+}
+
+/**
+ * Reads whether the cards of the page's grid fill their rows.
+ *
+ * @param page - The page that has the specimen open.
+ * @returns Whether every row of cards reaches from edge to edge.
+ */
+async function cardsFillTheirRows(page: Page): Promise<boolean> {
+  const { grid, cards } = await cardsOf(page)
+  return rowsOfCards(cards).every((row) => rowFillsGrid(row, grid))
+}
+
+/** What one style rule of the specimen says of itself. */
+interface RuleReading {
+  /** The rule's selector. */
+  readonly selector: string
+  /** The conditions of the at-rules the rule stands in. */
+  readonly under: string
+  /** Whether the rule sets a transition, an animation or a give (`scale`). */
+  readonly moves: boolean
+}
+
+/**
+ * Reads every style rule of the page's sheets, with the conditions of the media and container rules it stands in.
+ *
+ * @param page - The page that has the specimen open.
+ * @returns One reading for each style rule.
+ */
+async function readRulesOf(page: Page): Promise<RuleReading[]> {
+  return page.evaluate(() => {
+    const conditionOf = (rule: CSSRule): string =>
+      'conditionText' in rule ? String(rule.conditionText) : ''
+    const readStyleRule = (rule: CSSStyleRule, under: string): RuleReading => ({
+      selector: rule.selectorText,
+      under,
+      moves: ['transition-property', 'animation-name', 'scale'].some(
+        (name) => rule.style.getPropertyValue(name) !== '',
+      ),
+    })
+    const readOne = (rule: CSSRule, under: string): RuleReading[] => {
+      // A style rule is read as it stands
+      if (rule instanceof CSSStyleRule) {
+        return [readStyleRule(rule, under)]
+      }
+      return 'cssRules' in rule && rule.cssRules instanceof CSSRuleList
+        ? readRules(rule.cssRules, `${under} ${conditionOf(rule)}`)
+        : []
+    }
+    const readRules = (rules: CSSRuleList, under: string): RuleReading[] =>
+      Array.from(rules).flatMap((rule) => readOne(rule, under))
+    return Array.from(document.styleSheets).flatMap((sheet) =>
+      readRules(sheet.cssRules, ''),
+    )
+  })
+}
+
+/**
+ * Names the way a rule breaks the site's rule of the pointer: a `:hover` that is not inside `(hover: hover)`.
+ *
+ * @param rule - A rule of the specimen.
+ * @returns One line, or none.
+ */
+function hoverBreak(rule: RuleReading): string[] {
+  return rule.selector.includes(':hover') &&
+    !rule.under.includes('hover: hover')
+    ? [`hover outside (hover: hover): ${rule.selector}`]
+    : []
+}
+
+/**
+ * Names the way a rule breaks the site's rule of motion: a transition, an animation or a give outside
  * `(prefers-reduced-motion: no-preference)`.
+ *
+ * @param rule - A rule of the specimen.
+ * @returns One line, or none.
+ */
+function motionBreak(rule: RuleReading): string[] {
+  return rule.moves && !rule.under.includes('no-preference')
+    ? [`motion outside no-preference: ${rule.selector}`]
+    : []
+}
+
+/**
+ * Lists the rules of the specimen's own style that break the site's rules of the pointer and of motion.
  *
  * @param page - The page that has the specimen open.
  * @returns One line for each rule that breaks one, empty when none does.
  */
 async function unguardedRules(page: Page): Promise<string[]> {
-  return page.evaluate(() => {
-    const found: string[] = []
-    /**
-     * Visits the rules of a list, and the rules inside the at-rules it holds, with the conditions they stand under.
-     *
-     * @param rules - A sheet's rules or an at-rule's.
-     * @param under - The conditions of the at-rules on the way down.
-     */
-    const visit = (rules: CSSRuleList, under: string): void => {
-      // Each rule: a style rule is judged, an at-rule is entered
-      for (const rule of Array.from(rules)) {
-        // A style rule of the specimen is judged, an at-rule is entered
-        if (
-          rule instanceof CSSStyleRule &&
-          /(^|[\s,])\.sp\b/u.test(rule.selectorText)
-        ) {
-          const moves = ['transition-property', 'animation-name', 'scale'].some(
-            (name) => rule.style.getPropertyValue(name) !== '',
-          )
-          // A hover rule must stand inside (hover: hover)
-          if (
-            rule.selectorText.includes(':hover') &&
-            !under.includes('hover: hover')
-          ) {
-            found.push(`hover outside (hover: hover): ${rule.selectorText}`)
-          }
-          // A movement must stand inside no-preference
-          if (moves && !under.includes('no-preference')) {
-            found.push(`motion outside no-preference: ${rule.selectorText}`)
-          }
-        } else if ('cssRules' in rule && rule.cssRules instanceof CSSRuleList) {
-          const condition =
-            'conditionText' in rule ? String(rule.conditionText) : ''
-          visit(rule.cssRules, `${under} ${condition}`)
-        }
-      }
-    }
-    // Each sheet of the page
-    for (const sheet of Array.from(document.styleSheets)) {
-      visit(sheet.cssRules, '')
-    }
-    return found
-  })
+  const own = /(^|[\s,])\.sp\b/u
+  return (await readRulesOf(page))
+    .filter((rule) => own.test(rule.selector))
+    .flatMap((rule) => [...hoverBreak(rule), ...motionBreak(rule)])
 }
 
 /**
@@ -390,10 +553,24 @@ async function unguardedRules(page: Page): Promise<string[]> {
  * ```
  */
 function rgbOfHex(hex: string): string {
-  const [red = 0, green = 0, blue = 0] = [1, 3, 5].map((at) =>
-    parseInt(hex.slice(at, at + 2), 16),
-  )
-  return `rgb(${String(red)}, ${String(green)}, ${String(blue)})`
+  const channels = [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16))
+  return `rgb(${channels.join(', ')})`
+}
+
+/**
+ * Computes the relative luminance of a colour written as a hex value.
+ *
+ * @param hex - `#rrggbb`.
+ * @returns Its luminance, 0 to 1.
+ */
+function luminanceOf(hex: string): number {
+  const [red = 0, green = 0, blue = 0] = [1, 3, 5].map((at) => {
+    const channel = parseInt(hex.slice(at, at + 2), 16) / 255
+    return channel <= 0.04045
+      ? channel / 12.92
+      : ((channel + 0.055) / 1.055) ** 2.4
+  })
+  return 0.2126 * red + 0.7152 * green + 0.0722 * blue
 }
 
 /**
@@ -404,24 +581,8 @@ function rgbOfHex(hex: string): string {
  * @returns The ratio, 1 to 21, unrounded.
  */
 function contrastOf(first: string, second: string): number {
-  /**
-   * Computes the relative luminance of a colour.
-   *
-   * @param hex - `#rrggbb`.
-   * @returns Its luminance, 0 to 1.
-   */
-  const luminance = (hex: string): number => {
-    const [red = 0, green = 0, blue = 0] = [1, 3, 5].map((at) => {
-      const channel = parseInt(hex.slice(at, at + 2), 16) / 255
-      return channel <= 0.04045
-        ? channel / 12.92
-        : ((channel + 0.055) / 1.055) ** 2.4
-    })
-    return 0.2126 * red + 0.7152 * green + 0.0722 * blue
-  }
-  const [lighter = 0, darker = 0] = [luminance(first), luminance(second)].sort(
-    (one, other) => other - one,
-  )
+  const lighter = Math.max(luminanceOf(first), luminanceOf(second))
+  const darker = Math.min(luminanceOf(first), luminanceOf(second))
   return (lighter + 0.05) / (darker + 0.05)
 }
 
@@ -438,20 +599,19 @@ for (const { id, name } of PAGES) {
     await openSpecimen(page, id)
 
     // Act
-    const readings = await inEachWindow(page, async () => ({
-      broken: await wordsOnTwoLines(page),
-      sideways: await scrollsSideways(page),
-      small: (await leastTextSize(page)) < 12,
-    }))
+    const readings = await inEachWindow(page, async () => {
+      const text = await readTextOf(page)
+      return {
+        broken: text.broken,
+        sideways: await scrollsSideways(page),
+        small: text.least < 12,
+      }
+    })
 
     // Assert
-    const whole = { broken: [], sideways: false, small: false }
-    expect(readings).toEqual({
-      342: whole,
-      390: whole,
-      768: whole,
-      1280: whole,
-    })
+    expect(readings).toEqual(
+      inEveryWindow({ broken: [], sideways: false, small: false }),
+    )
   })
 
   // protects=the cards of the grid stand in whole rows: the cards of a row reach from the grid's left edge to its right edge with the grid's gap between them, so that no half of a row stands empty; fails_when=one card stands alone in a half row with room beside it; no_claim=the height of a card, which a card beside a taller one may leave to its words
@@ -462,24 +622,12 @@ for (const { id, name } of PAGES) {
     await openSpecimen(page, id)
 
     // Act
-    const readings = await inEachWindow(page, async () => {
-      const { grid, rows } = await cardRowsOf(page)
-      return rows.map((row) => ({
-        fromEdge: Math.abs(row.left - grid.left) < 1,
-        toEdge: Math.abs(row.right - grid.right) < 1,
-        gapsAre16: row.gaps.every((gap) => Math.abs(gap - 16) < 1),
-      }))
-    })
+    const readings = await inEachWindow(page, async () =>
+      cardsFillTheirRows(page),
+    )
 
     // Assert
-    for (const width of WINDOWS) {
-      expect(
-        (readings[width] ?? []).every(
-          (row) => row.fromEdge && row.toEdge && row.gapsAre16,
-        ),
-        `a row of the grid leaves room empty at ${String(width)} px`,
-      ).toBe(true)
-    }
+    expect(readings).toEqual(inEveryWindow(true))
   })
 
   // protects=the specimen's hover stands under (hover: hover), its motion under no-preference, and its code is set in Geist Mono and never in the machine's face; fails_when=a :hover rule stands outside its media query, a transition, an animation or a give runs for a reader who asked for none, or any text is set in ui-monospace; no_claim=the stage that frames the specimen
@@ -508,6 +656,86 @@ for (const { id, name } of PAGES) {
 // The choice of every page: mouse, keyboard, touch, axe, press
 // ---------------------------------------------------------------------------------------------------------------
 
+/**
+ * Chooses each option in turn, takes a picture of the specimen and runs axe on the page in that state.
+ *
+ * @param page - The page that has the specimen open.
+ * @param options - The words of the options.
+ * @returns The picture of each option, and the ids of axe's violations in each state.
+ */
+async function chooseAndScan(
+  page: Page,
+  options: readonly string[],
+): Promise<{ pictures: Buffer[]; violations: Record<string, string[]> }> {
+  const pictures: Buffer[] = []
+  const violations: Record<string, string[]> = {}
+  // Each option in turn: chosen, checked, drawn and scanned
+  for (const words of options) {
+    await optionOf(page, words).click()
+    await expect(radioOf(page, words)).toBeChecked()
+    pictures.push(await page.locator('.sp').screenshot())
+    violations[words] = (await axeResultsOf(page)).violations.map(
+      (violation) => violation.id,
+    )
+  }
+  return { pictures, violations }
+}
+
+/**
+ * Names the options whose picture is the same as another option's.
+ *
+ * @param options - The words of the options.
+ * @param pictures - The picture of each option, in the same order.
+ * @returns The words of each option that paints a page another option paints.
+ */
+function repeatedOptions(
+  options: readonly string[],
+  pictures: readonly Buffer[],
+): string[] {
+  return options.filter((_words, at) =>
+    pictures.some(
+      (other, otherAt) => otherAt !== at && other.equals(must(pictures[at])),
+    ),
+  )
+}
+
+/**
+ * Reads the outline of the part of a choice that wears the focus ring.
+ *
+ * @param face - The part.
+ * @returns The outline's style and width, as `solid 3px`.
+ */
+async function ringOf(face: Locator): Promise<string> {
+  return face.evaluate((element) => {
+    const style = getComputedStyle(element)
+    return `${style.outlineStyle} ${style.outlineWidth}`
+  })
+}
+
+/**
+ * Reads what a press shows of an option: the shade of its face, and the give of its words.
+ *
+ * @param page - The page that has the specimen open.
+ * @param option - The option's label.
+ * @param face - The part that takes the shade.
+ * @returns The face's `filter`, and the `scale` of the span inside the face.
+ */
+async function pressedLookOf(
+  page: Page,
+  option: Locator,
+  face: Locator,
+): Promise<{ shade: string; give: string }> {
+  await option.hover()
+  await page.mouse.down()
+  const look = await face.evaluate((element) => ({
+    shade: getComputedStyle(element).filter,
+    give: getComputedStyle(element.querySelector('span') ?? element).scale,
+  }))
+  await page.mouse.up()
+  return look
+}
+
+// Each page in turn: its choice is chosen, reached by the keyboard and pressed
 for (const { id, name, kind, options } of PAGES) {
   // protects=each option of the page is chosen by a click and redraws the page, and axe finds no violation in the page for any option; fails_when=a click leaves the option unchosen, two options paint the same page, or an option's state has a violation of axe; no_claim=the words of each state, which the specs of the findings read
   test(`${name}: a click on each option chooses it, paints a page of its own and leaves axe nothing to report`, async ({
@@ -516,33 +744,15 @@ for (const { id, name, kind, options } of PAGES) {
     // Arrange
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await openSpecimen(page, id)
-    const pictures: Buffer[] = []
-    const violations: Record<string, string[]> = {}
 
     // Act
-    // Each option in turn: chosen, drawn and checked
-    for (const words of options) {
-      await optionOf(page, words).click()
-      await expect(radioOf(page, words)).toBeChecked()
-      pictures.push(await page.locator('.sp').screenshot())
-      violations[words] = (await axeResultsOf(page)).violations.map(
-        (violation) => violation.id,
-      )
-    }
+    const { pictures, violations } = await chooseAndScan(page, options)
 
     // Assert
     expect(violations).toEqual(
       Object.fromEntries(options.map((words) => [words, []])),
     )
-    // Every picture differs from the pictures of the other options
-    for (const [at, picture] of pictures.entries()) {
-      expect(
-        pictures.some(
-          (other, otherAt) => otherAt !== at && other.equals(picture),
-        ),
-        `${options[at] ?? ''} paints the same page as another option`,
-      ).toBe(false)
-    }
+    expect(repeatedOptions(options, pictures)).toEqual([])
   })
 
   // protects=the keyboard reaches the choice with a 3 px ring on it, and an arrow key moves the choice to the next option, which is checked, focused and lit; fails_when=Tab skips the choice, the first option shows no ring, or an arrow key leaves the choice where it was; no_claim=the ring on an option reached by an arrow key, which WebKit does not draw for any radio button, and the ring's colour against the page, which axe reads
@@ -553,32 +763,27 @@ for (const { id, name, kind, options } of PAGES) {
     // The lit border is read at its end, not half way through its fade
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await openSpecimen(page, id)
-    const [first = '', second = ''] = options
+    const [first, second] = firstTwo(options)
 
     // Act
     await pressTabToControl(page)
-    const onFirst = await page.evaluate(() =>
+    const focusedType = await page.evaluate(() =>
       document.activeElement?.getAttribute('type'),
     )
-    const ringOnFirst = await faceOf(kind, optionOf(page, first)).evaluate(
-      (face) => {
-        const style = getComputedStyle(face)
-        return `${style.outlineStyle} ${style.outlineWidth}`
-      },
-    )
+    const ringOnFirst = await ringOf(faceOf(kind, optionOf(page, first)))
     await page.keyboard.press('ArrowDown')
 
     // Assert
-    expect(onFirst).toBe('radio')
+    expect(focusedType).toBe('radio')
     expect(ringOnFirst).toBe('solid 3px')
     await expect(radioOf(page, second)).toBeChecked()
     await expect(radioOf(page, second)).toBeFocused()
     // WebKit moves the focus between the buttons of a group by an arrow key without :focus-visible, so the chosen option
     // is read by its lit border, which every engine draws
-    const borderOnSecond = await faceOf(kind, optionOf(page, second)).evaluate(
-      (face) => getComputedStyle(face).borderTopColor,
+    await expect(faceOf(kind, optionOf(page, second))).toHaveCSS(
+      'border-top-color',
+      'rgb(124, 183, 255)',
     )
-    expect(borderOnSecond).toBe('rgb(124, 183, 255)')
   })
 
   // protects=a press on an option darkens it for every reader, and gives under it by 4 percent only where motion is welcome; fails_when=a press shows nothing, or the give runs under reduced motion; no_claim=the fade to the pressed values, which the transitions' own rule holds
@@ -593,23 +798,42 @@ for (const { id, name, kind, options } of PAGES) {
       await page.addStyleTag({
         content: '.sp * { transition: none !important; }',
       })
-      const option = optionOf(page, options[1] ?? '')
-      const face = faceOf(kind, option)
+      const [, second] = firstTwo(options)
+      const option = optionOf(page, second)
 
       // Act
-      await option.hover()
-      await page.mouse.down()
-      const pressed = await face.evaluate((element) => ({
-        shade: getComputedStyle(element).filter,
-        give: getComputedStyle(element.querySelector('span') ?? element).scale,
-      }))
-      await page.mouse.up()
+      const pressed = await pressedLookOf(page, option, faceOf(kind, option))
 
       // Assert
-      expect(pressed.shade).toBe('brightness(0.82)')
-      expect(pressed.give).toBe(motion === 'reduce' ? 'none' : '0.96')
+      expect(pressed).toEqual({
+        shade: 'brightness(0.82)',
+        give: GIVE_OF_A_PRESS[motion],
+      })
     })
   }
+}
+
+/**
+ * Taps each option in turn and lists the ones that were chosen by the tap.
+ *
+ * @param page - The page that has the specimen open, on a touch screen.
+ * @param options - The words of the options.
+ * @returns The words of each option that the tap chose.
+ */
+async function tapEach(
+  page: Page,
+  options: readonly string[],
+): Promise<string[]> {
+  const taken: string[] = []
+  // One option after the other
+  for (const words of options) {
+    await optionOf(page, words).tap()
+    // A tap that chose the option is counted
+    if (await radioOf(page, words).isChecked()) {
+      taken.push(words)
+    }
+  }
+  return taken
 }
 
 test.describe('on a touch screen', () => {
@@ -625,15 +849,7 @@ test.describe('on a touch screen', () => {
       await openSpecimen(page, id, 390)
 
       // Act
-      const taken: string[] = []
-      // Each option in turn
-      for (const words of options) {
-        await optionOf(page, words).tap()
-        // A tap that chose the option is counted
-        if (await radioOf(page, words).isChecked()) {
-          taken.push(words)
-        }
-      }
+      const taken = await tapEach(page, options)
       const small = (await measureHitAreas(page.locator('html'))).filter(
         (area) => !area.isEnough,
       )
@@ -651,33 +867,49 @@ test.describe('on a touch screen', () => {
 // ---------------------------------------------------------------------------------------------------------------
 
 /** What each scheme of the page prints for its six roles, in the page's order: the role, its value and its contrast. */
-const SCHEMES: Record<string, readonly (readonly [string, string, string])[]> =
-  {
-    Light: [
-      ['surface', '#f7f5ef', 'background'],
-      ['on-surface', '#1d1b16', '15.78 to 1 on surface'],
-      ['outline', '#6b6a64', '4.98 to 1 on surface'],
-      ['error', '#b42318', '6.03 to 1 on surface'],
-      ['primary', '#1f5fd1', '5.33 to 1 on surface'],
-      ['on-primary', '#ffffff', '5.81 to 1 on primary'],
-    ],
-    Dark: [
-      ['surface', '#16181d', 'background'],
-      ['on-surface', '#e8e9ee', '14.65 to 1 on surface'],
-      ['outline', '#8b8f9a', '5.49 to 1 on surface'],
-      ['error', '#ff8a80', '7.78 to 1 on surface'],
-      ['primary', '#8fb4ff', '8.58 to 1 on surface'],
-      ['on-primary', '#0b2a63', '6.65 to 1 on primary'],
-    ],
-    'High contrast': [
-      ['surface', '#000000', 'background'],
-      ['on-surface', '#ffffff', '21.00 to 1 on surface'],
-      ['outline', '#ffffff', '21.00 to 1 on surface'],
-      ['error', '#ffb4ab', '12.37 to 1 on surface'],
-      ['primary', '#9ec1ff', '11.53 to 1 on surface'],
-      ['on-primary', '#000000', '11.53 to 1 on primary'],
-    ],
-  }
+const SCHEMES: Record<string, string[][]> = {
+  Light: [
+    ['surface', '#f7f5ef', 'background'],
+    ['on-surface', '#1d1b16', '15.78 to 1 on surface'],
+    ['outline', '#6b6a64', '4.98 to 1 on surface'],
+    ['error', '#b42318', '6.03 to 1 on surface'],
+    ['primary', '#1f5fd1', '5.33 to 1 on surface'],
+    ['on-primary', '#ffffff', '5.81 to 1 on primary'],
+  ],
+  Dark: [
+    ['surface', '#16181d', 'background'],
+    ['on-surface', '#e8e9ee', '14.65 to 1 on surface'],
+    ['outline', '#8b8f9a', '5.49 to 1 on surface'],
+    ['error', '#ff8a80', '7.78 to 1 on surface'],
+    ['primary', '#8fb4ff', '8.58 to 1 on surface'],
+    ['on-primary', '#0b2a63', '6.65 to 1 on primary'],
+  ],
+  'High contrast': [
+    ['surface', '#000000', 'background'],
+    ['on-surface', '#ffffff', '21.00 to 1 on surface'],
+    ['outline', '#ffffff', '21.00 to 1 on surface'],
+    ['error', '#ffb4ab', '12.37 to 1 on surface'],
+    ['primary', '#9ec1ff', '11.53 to 1 on surface'],
+    ['on-primary', '#000000', '11.53 to 1 on primary'],
+  ],
+}
+
+/**
+ * Judges the roles of the scheme on show: whether each name and value keeps its line, and whether each value stands at
+ * least 16 px from its role's name.
+ *
+ * @param page - The page that has the specimen open, with a scheme chosen.
+ * @returns The words of each role with a broken token, and whether the least gap is 16 px or more.
+ */
+async function judgeRoles(
+  page: Page,
+): Promise<{ broken: string[]; farEnough: boolean }> {
+  const pairs = await tokenPairsOf(page, '.roles:visible > div', ['dt', '.val'])
+  const gaps = pairs.map(
+    (pair) => must(pair.second[0]).left - must(pair.first[0]).right,
+  )
+  return { broken: brokenRows(pairs), farEnough: Math.min(...gaps) >= 16 }
+}
 
 // protects=every role name and every hex value of the three schemes is drawn on one line in the stage's window, a phone, a tablet and a laptop, and each value stands at least 16 px from its role's name; fails_when=a hex value breaks mid-token (#f7f5e / f), on-surface breaks after its hyphen, or a name ends 6 to 8 px from its value; no_claim=the contrast column, which the next tests read
 test('color role: each role name and hex value stands on one line, 16 px or more apart, in every scheme and every window', async ({
@@ -685,53 +917,86 @@ test('color role: each role name and hex value stands on one line, 16 px or more
 }) => {
   // Arrange
   await openSpecimen(page, 'color-role--schemes')
+  const schemes = Object.keys(SCHEMES)
 
   // Act
-  const readings = await inEachWindow(page, async () => {
-    const found: Record<string, { broken: string[]; closest: number }> = {}
-    // Each scheme in turn
-    for (const scheme of Object.keys(SCHEMES)) {
-      await optionOf(page, scheme).click()
-      const broken: string[] = []
-      let closest = Infinity
-      // Each role of the scheme: its name and its value, and how far apart they stand
-      for (const row of await page.locator('.roles:visible > div').all()) {
-        const nameLines = await lineBoxesOf(row.locator('dt'))
-        const valueLines = await lineBoxesOf(row.locator('.val'))
-        // A name on more than one line is broken
-        if (nameLines.length !== 1) {
-          broken.push(await row.locator('dt').innerText())
-        }
-        // A value on more than one line is broken
-        if (valueLines.length !== 1) {
-          broken.push(await row.locator('.val').innerText())
-        }
-        closest = Math.min(
-          closest,
-          (valueLines[0]?.left ?? 0) - (nameLines[0]?.right ?? 0),
-        )
-      }
-      found[scheme] = { broken, closest: Math.round(closest) }
-    }
-    return found
-  })
+  const readings = await inEachWindow(page, async () =>
+    eachOption(page, schemes, async () => judgeRoles(page)),
+  )
 
   // Assert
-  for (const width of WINDOWS) {
-    // Each scheme in turn
-    for (const scheme of Object.keys(SCHEMES)) {
-      const reading = readings[width]?.[scheme]
-      expect(reading?.broken, `${scheme} at ${String(width)} px`).toEqual([])
-      expect(
-        reading?.closest,
-        `${scheme} at ${String(width)} px`,
-      ).toBeGreaterThanOrEqual(16)
-    }
-  }
+  expect(readings).toEqual(
+    inEveryOption(schemes, { broken: [], farEnough: true }),
+  )
 })
 
+/**
+ * Lists the roles whose printed ratio is not the WCAG ratio of their printed value against the colour they stand on.
+ *
+ * @param rows - The printed rows: the role, its value and its contrast.
+ * @returns The names of the roles whose ratio is off by more than the rounding of the page's two places.
+ */
+function wrongRatios(rows: readonly string[][]): string[] {
+  const values = new Map(rows.map((row) => [must(row[0]), must(row[1])]))
+  const standsOn = (role: string): string =>
+    must(values.get(role === 'on-primary' ? 'primary' : 'surface'))
+  return rows
+    .filter((row) => must(row[0]) !== 'surface')
+    .filter((row) => {
+      const stated = Number(/^([\d.]+) to 1/u.exec(must(row[2]))?.[1])
+      const found = contrastOf(must(row[1]), standsOn(must(row[0])))
+      return Math.abs(found - stated) >= 0.006
+    })
+    .map((row) => must(row[0]))
+}
+
+/**
+ * Reads the colours the card of the page is painted with.
+ *
+ * @param page - The page that has the specimen open.
+ * @returns The card's panel, its title, its border, its error line, its button and the button's words.
+ */
+async function paintedCardOf(page: Page): Promise<Record<string, string>> {
+  return page.evaluate(() => {
+    const colour = (
+      selector: string,
+      property: 'backgroundColor' | 'color' | 'borderTopColor',
+    ): string => {
+      const element = document.querySelector(selector)
+      return element === null ? '' : getComputedStyle(element)[property]
+    }
+    return {
+      surface: colour('.card', 'backgroundColor'),
+      onSurface: colour('.card-title', 'color'),
+      outline: colour('.card', 'borderTopColor'),
+      error: colour('.card-error', 'color'),
+      primary: colour('.card-button', 'backgroundColor'),
+      onPrimary: colour('.card-button', 'color'),
+    }
+  })
+}
+
+/**
+ * Says what colours the card must be painted with when a scheme's roles resolve to the printed values.
+ *
+ * @param rows - The scheme's printed rows.
+ * @returns The same record that {@link paintedCardOf} reads.
+ */
+function cardColoursOf(rows: readonly string[][]): Record<string, string> {
+  const valueOf = (role: string): string =>
+    rgbOfHex(must(rows.find((row) => row[0] === role)?.[1]))
+  return {
+    surface: valueOf('surface'),
+    onSurface: valueOf('on-surface'),
+    outline: valueOf('outline'),
+    error: valueOf('error'),
+    primary: valueOf('primary'),
+    onPrimary: valueOf('on-primary'),
+  }
+}
+
 // protects=what the page prints for each role is what a role resolves to: the printed ratios are the WCAG ratios of the printed values, and the card is painted with the printed values; fails_when=a printed value or ratio is wrong, or the card paints a colour other than the table's; no_claim=the contrast of the card's words against its panels beyond the six pairs the table prints
-for (const scheme of Object.keys(SCHEMES)) {
+for (const [scheme, rows] of Object.entries(SCHEMES)) {
   test(`color role, ${scheme}: the printed ratios follow from the printed values, and the card is painted with them`, async ({
     page,
   }) => {
@@ -742,57 +1007,19 @@ for (const scheme of Object.keys(SCHEMES)) {
     // Act
     const printed = await page
       .locator('.roles:visible > div')
-      .evaluateAll((rows) =>
-        rows.map((row) => [
-          row.querySelector('dt')?.textContent ?? '',
-          row.querySelector('.val')?.textContent ?? '',
-          row.querySelector('.ratio')?.textContent ?? '',
-        ]),
+      .evaluateAll((elements) =>
+        elements.map((row) =>
+          ['dt', '.val', '.ratio'].map(
+            (selector) => row.querySelector(selector)?.textContent ?? '',
+          ),
+        ),
       )
-    const painted = await page.evaluate(() => {
-      const colour = (
-        selector: string,
-        property: 'backgroundColor' | 'color' | 'borderTopColor',
-      ): string => {
-        const element = document.querySelector(selector)
-        return element === null ? '' : getComputedStyle(element)[property]
-      }
-      return {
-        surface: colour('.card', 'backgroundColor'),
-        onSurface: colour('.card-title', 'color'),
-        outline: colour('.card', 'borderTopColor'),
-        error: colour('.card-error', 'color'),
-        primary: colour('.card-button', 'backgroundColor'),
-        onPrimary: colour('.card-button', 'color'),
-      }
-    })
+    const painted = await paintedCardOf(page)
 
     // Assert
-    expect(printed).toEqual(SCHEMES[scheme])
-    const values = Object.fromEntries(
-      printed.map(([role, value]) => [role, value]),
-    )
-    const against = (role: string): string =>
-      role === 'on-primary' ? (values.primary ?? '') : (values.surface ?? '')
-    // Each printed ratio against the ratio of the printed values
-    for (const [role, value, ratio] of printed) {
-      // The surface row prints "background", not a ratio
-      if (role !== 'surface') {
-        const stated = Number(/^([\d.]+) to 1/u.exec(ratio ?? '')?.[1])
-        expect(
-          Math.abs(contrastOf(value ?? '', against(role ?? '')) - stated),
-          role,
-        ).toBeLessThan(0.006)
-      }
-    }
-    expect(painted).toEqual({
-      surface: rgbOfHex(values.surface ?? ''),
-      onSurface: rgbOfHex(values['on-surface'] ?? ''),
-      outline: rgbOfHex(values.outline ?? ''),
-      error: rgbOfHex(values.error ?? ''),
-      primary: rgbOfHex(values.primary ?? ''),
-      onPrimary: rgbOfHex(values['on-primary'] ?? ''),
-    })
+    expect(printed).toEqual(rows)
+    expect(wrongRatios(printed)).toEqual([])
+    expect(painted).toEqual(cardColoursOf(rows))
   })
 }
 
@@ -801,10 +1028,33 @@ for (const scheme of Object.keys(SCHEMES)) {
 // ---------------------------------------------------------------------------------------------------------------
 
 /** The four percentages each sample of the CMYK page prints, in the order C, M, Y, K. */
-const INKS: Record<string, readonly number[]> = {
+const INKS: Record<string, number[]> = {
   Teal: [80, 10, 30, 0],
   Plum: [40, 85, 10, 20],
   Gold: [5, 30, 90, 0],
+}
+
+/**
+ * Reads where the picture and the words of the key plate stand, so that a plate with room beside its picture shows its
+ * words there.
+ *
+ * @param page - The page that has the specimen open.
+ * @returns Whether the plate's words begin to the right of its picture.
+ */
+async function keyPlateSideBySide(page: Page): Promise<boolean> {
+  return page
+    .locator('.cell', { hasText: 'The key plate (K)' })
+    .evaluate((card) => {
+      const edgeOf = (selector: string): DOMRect => {
+        const found = card.querySelector(selector)
+        // A plate without its picture or its words is a fault of the page
+        if (found === null) {
+          throw new Error(`The key plate has no ${selector}.`)
+        }
+        return found.getBoundingClientRect()
+      }
+      return edgeOf('.note').left > edgeOf('.pair').right
+    })
 }
 
 // protects=the key plate has a row of its own that reaches from edge to edge of the grid, with its picture and its words side by side where the grid holds two columns; fails_when=the key plate stands alone in half a row beside blank space; no_claim=the other cards' heights
@@ -816,52 +1066,97 @@ test('cmyk: the key plate takes the whole of its row and stands under the two pa
 
   // Act
   const readings = await inEachWindow(page, async () => {
-    const { grid, rows } = await cardRowsOf(page)
-    const key = await page
-      .locator('.cell', { hasText: 'The key plate (K)' })
-      .evaluate((card) => {
-        const picture = card.querySelector('.pair')?.getBoundingClientRect()
-        const words = card.querySelector('.note')?.getBoundingClientRect()
-        return {
-          sideBySide: (words?.left ?? 0) > (picture?.right ?? 0),
-        }
-      })
+    const { grid, cards } = await cardsOf(page)
+    const rows = rowsOfCards(cards)
     return {
-      rowSizes: rows.map((row) => row.cards),
-      keyRowReachesBothEdges:
-        rows[1] !== undefined &&
-        Math.abs(rows[1].left - grid.left) < 1 &&
-        Math.abs(rows[1].right - grid.right) < 1,
-      sideBySide: key.sideBySide,
+      rowSizes: rows.map((row) => row.length),
+      fillsGrid: rows.every((row) => rowFillsGrid(row, grid)),
+      sideBySide: await keyPlateSideBySide(page),
     }
   })
 
   // Assert
-  expect(readings[1280]).toEqual({
-    rowSizes: [2, 1, 1, 1],
-    keyRowReachesBothEdges: true,
-    sideBySide: true,
-  })
-  expect(readings[768]).toEqual({
-    rowSizes: [2, 1, 1, 1],
-    keyRowReachesBothEdges: true,
-    sideBySide: true,
-  })
-  expect(readings[390]).toEqual({
-    rowSizes: [1, 1, 1, 1, 1],
-    keyRowReachesBothEdges: true,
-    sideBySide: false,
-  })
-  expect(readings[342]).toEqual({
-    rowSizes: [1, 1, 1, 1, 1],
-    keyRowReachesBothEdges: true,
-    sideBySide: false,
-  })
+  expect(readings).toEqual(
+    Object.fromEntries(
+      WINDOWS.map((width) => [
+        width,
+        {
+          rowSizes: width >= 768 ? [2, 1, 1, 1] : [1, 1, 1, 1, 1],
+          fillsGrid: true,
+          sideBySide: width >= 768,
+        },
+      ]),
+    ),
+  )
 })
 
+/** What the page shows of one ink's bar: the number its label counts to, and where its track and its fill stand. */
+interface BarReading {
+  readonly counter: string
+  readonly track: Edges & { width: number }
+  readonly fill: Edges
+}
+
+/**
+ * Reads the four bars of the mixer.
+ *
+ * @param page - The page that has the specimen open.
+ * @returns One reading for each bar, from cyan to key.
+ */
+async function barsOf(page: Page): Promise<BarReading[]> {
+  return page.locator('.bar').evaluateAll((bars) => {
+    const part = (bar: Element, selector: string): Element => {
+      const found = bar.querySelector(selector)
+      // A bar without its track, fill or number is a fault of the page
+      if (found === null) {
+        throw new Error(`A bar has no ${selector}.`)
+      }
+      return found
+    }
+    return bars.map((bar) => {
+      const track = part(bar, '.track').getBoundingClientRect()
+      const fill = part(bar, 'i').getBoundingClientRect()
+      return {
+        counter: getComputedStyle(part(bar, 'b')).counterReset,
+        track: {
+          left: track.left,
+          right: track.right,
+          top: track.top,
+          width: track.width,
+        },
+        fill: { left: fill.left, right: fill.right, top: fill.top },
+      }
+    })
+  })
+}
+
+/**
+ * Reads the number a bar's label counts to.
+ *
+ * @param bar - The bar's reading.
+ * @returns The percentage the label prints.
+ */
+function printedPercent(bar: BarReading): number {
+  return Number(/\d+/u.exec(bar.counter)?.[0])
+}
+
+/**
+ * Reads how much of its track a bar's fill covers.
+ *
+ * @param bar - The bar's reading.
+ * @returns The covered part of the track, in whole percent.
+ */
+function filledPercent(bar: BarReading): number {
+  const covered = Math.min(
+    Math.max(bar.fill.right - bar.track.left, 0),
+    bar.track.width,
+  )
+  return Math.round((covered / bar.track.width) * 100)
+}
+
 // protects=each ink's bar is filled to the percentage printed beside it in every sample, and the bars move by a transform, never by their width; fails_when=a bar is filled to another share than its number, or the specimen animates width; no_claim=the bar's easing
-for (const sample of Object.keys(INKS)) {
-  test(`cmyk, ${sample}: each bar is filled to its printed percentage and slides by transform only`, async ({
+for (const [sample, percents] of Object.entries(INKS)) {
+  test(`cmyk, ${sample}: each bar is filled to its printed percentage`, async ({
     page,
   }) => {
     // Arrange
@@ -870,28 +1165,26 @@ for (const sample of Object.keys(INKS)) {
 
     // Act
     await optionOf(page, sample).click()
-    const bars = await page.locator('.bar').evaluateAll((elements) =>
-      elements.map((bar) => {
-        const track = bar.querySelector('.track')?.getBoundingClientRect()
-        const fill = bar.querySelector('i')?.getBoundingClientRect()
-        const printed = getComputedStyle(
-          bar.querySelector('b') ?? bar,
-        ).counterReset
-        const covered = Math.min(
-          Math.max((fill?.right ?? 0) - (track?.left ?? 0), 0),
-          track?.width ?? 1,
-        )
-        return {
-          printed: Number(/\d+/u.exec(printed)?.[0]),
-          filled: Math.round((covered / (track?.width ?? 1)) * 100),
-        }
-      }),
-    )
+    const bars = await barsOf(page)
 
     // Assert
-    expect(bars.map((bar) => bar.printed)).toEqual(INKS[sample])
-    expect(bars.map((bar) => bar.filled)).toEqual(INKS[sample])
+    expect(bars.map(printedPercent)).toEqual(percents)
+    expect(bars.map(filledPercent)).toEqual(percents)
   })
+}
+
+/**
+ * Reads the width of a bar's fill as the layout has it, which a transform does not change.
+ *
+ * @param page - The page that has the specimen open.
+ * @returns The fill's layout width in px.
+ */
+async function fillWidthOf(page: Page): Promise<number> {
+  return page
+    .locator('.bar.m i')
+    .evaluate((element) =>
+      element instanceof HTMLElement ? element.offsetWidth : 0,
+    )
 }
 
 // protects=a bar that changes with the sample moves by transform alone and keeps its box, and does not move at all for a reader who asked for reduced motion; fails_when=a bar animates width, or moves under reduced motion; no_claim=the length of the slide
@@ -902,10 +1195,7 @@ for (const motion of ['no-preference', 'reduce'] as const) {
     // Arrange
     await page.emulateMedia({ reducedMotion: motion })
     await openSpecimen(page, 'cmyk--ink-and-light')
-    const fill = page.locator('.bar.m i')
-    const widthBefore = await fill.evaluate((element) =>
-      element instanceof HTMLElement ? element.offsetWidth : 0,
-    )
+    const widthBefore = await fillWidthOf(page)
 
     // Act
     await optionOf(page, 'Plum').click()
@@ -915,13 +1205,11 @@ for (const motion of ['no-preference', 'reduce'] as const) {
         .filter((animation) => animation instanceof CSSTransition)
         .map((animation) => animation.transitionProperty),
     )
-    const widthDuring = await fill.evaluate((element) =>
-      element instanceof HTMLElement ? element.offsetWidth : 0,
-    )
+    const widthDuring = await fillWidthOf(page)
 
     // Assert
     expect(widthDuring).toBe(widthBefore)
-    expect(running.includes('width')).toBe(false)
+    expect(running).not.toContain('width')
     // A bar slides where motion is welcome, and stands where it is told under reduced motion
     expect(running.includes('transform')).toBe(motion === 'no-preference')
   })
@@ -931,8 +1219,8 @@ for (const motion of ['no-preference', 'reduce'] as const) {
 // pr187-vl-13 (T2-2 b): the tiers of the token
 // ---------------------------------------------------------------------------------------------------------------
 
-/** What each primitive the accent token points at prints in the tiers, and the colour the made-up screen paints with it. */
-const TIERS: Record<string, readonly (readonly [string, string, string])[]> = {
+/** What each primitive the accent token points at prints in the tiers: the tier, its token and its value. */
+const TIERS: Record<string, string[][]> = {
   'blue.600': [
     ['primitive', 'blue.600', '#1f5fd1'],
     ['semantic', 'color.accent', '{blue.600}'],
@@ -950,64 +1238,81 @@ const TIERS: Record<string, readonly (readonly [string, string, string])[]> = {
   ],
 }
 
+/**
+ * Judges the tiers on show: whether each token keeps its line, whether the three values stand in one column, and
+ * whether a value ever stands left of its token's start.
+ *
+ * @param page - The page that has the specimen open, with a primitive chosen.
+ * @returns The words of each broken row, the number of columns the values stand in, and whether a value hangs under its
+ * tier's name.
+ */
+async function judgeTiers(page: Page): Promise<{
+  broken: string[]
+  valueColumns: number
+  hangsUnderName: boolean
+}> {
+  const pairs = await tokenPairsOf(page, '.tiers:visible > div', [
+    '.name',
+    '.value',
+  ])
+  const valueLefts = pairs.map((pair) => Math.round(must(pair.second[0]).left))
+  return {
+    broken: brokenRows(pairs),
+    valueColumns: new Set(valueLefts).size,
+    hangsUnderName: pairs.some(
+      (pair) => must(pair.second[0]).left < must(pair.first[0]).left,
+    ),
+  }
+}
+
 // protects=each token of the three tiers stands on one line in every window, the three values stand in one column, and the value of a row never hangs under the tier's name; fails_when={color.accent} wraps under component, a token breaks, or the values stand at different places; no_claim=the words of the tiers' note
 test('color token: every token of the tiers keeps its line and the three values stand in one column, in every primitive and every window', async ({
   page,
 }) => {
   // Arrange
   await openSpecimen(page, 'color-token--accent')
+  const primitives = Object.keys(TIERS)
 
   // Act
-  const readings = await inEachWindow(page, async () => {
-    const found: Record<
-      string,
-      { broken: string[]; valueColumns: number; hangsUnderName: boolean }
-    > = {}
-    // Each primitive in turn
-    for (const primitive of Object.keys(TIERS)) {
-      await optionOf(page, primitive).click()
-      const broken: string[] = []
-      const valueLefts: number[] = []
-      let hangsUnderName = false
-      // Each row of the tiers: the name's token and the value's token
-      for (const row of await page.locator('.tiers:visible > div').all()) {
-        const name = await lineBoxesOf(row.locator('.name'))
-        const value = await lineBoxesOf(row.locator('.value'))
-        // A token on more than one line is broken
-        if (name.length !== 1 || value.length !== 1) {
-          broken.push(await row.innerText())
-        }
-        valueLefts.push(Math.round(value[0]?.left ?? 0))
-        // The value is on the line below its name, or to the right of it: never left of the name's start
-        hangsUnderName ||= (value[0]?.left ?? 0) < (name[0]?.left ?? 0)
-      }
-      found[primitive] = {
-        broken,
-        valueColumns: new Set(valueLefts).size,
-        hangsUnderName,
-      }
-    }
-    return found
-  })
+  const readings = await inEachWindow(page, async () =>
+    eachOption(page, primitives, async () => judgeTiers(page)),
+  )
 
   // Assert
-  for (const width of WINDOWS) {
-    // Each primitive in turn
-    for (const primitive of Object.keys(TIERS)) {
-      expect(
-        readings[width]?.[primitive],
-        `${primitive} at ${String(width)} px`,
-      ).toEqual({
-        broken: [],
-        valueColumns: 1,
-        hangsUnderName: false,
-      })
-    }
-  }
+  expect(readings).toEqual(
+    inEveryOption(primitives, {
+      broken: [],
+      valueColumns: 1,
+      hangsUnderName: false,
+    }),
+  )
 })
 
-// protects=the tiers print the primitive the radio group names and the made-up screen is painted with the accent that primitive gives; fails_when=a tier names another primitive than the choice, or the button is painted another colour than the hex the tiers print; no_claim=the other three places that ask for the token
-for (const primitive of Object.keys(TIERS)) {
+/**
+ * Reads the colours the made-up screen of the token page is painted with.
+ *
+ * @param page - The page that has the specimen open.
+ * @returns The button's fill, the link's colour and the fill of the badge that reads a primitive directly.
+ */
+async function paintedScreenOf(page: Page): Promise<Record<string, string>> {
+  return page.evaluate(() => {
+    const colourOf = (
+      selector: string,
+      property: 'backgroundColor' | 'color',
+    ): string => {
+      const element = document.querySelector(selector)
+      return element === null ? '' : getComputedStyle(element)[property]
+    }
+    return {
+      button: colourOf('.m-btn', 'backgroundColor'),
+      link: colourOf('.m-link', 'color'),
+      stuck: colourOf('.m-stuck', 'backgroundColor'),
+    }
+  })
+}
+
+// protects=the tiers print the primitive the radio group names and the made-up screen is painted with the accent that primitive gives; fails_when=a tier names another primitive than the choice, or the button is painted another colour than the hex the tiers print; no_claim=the other two places that ask for the token
+for (const [primitive, rows] of Object.entries(TIERS)) {
   test(`color token, ${primitive}: the tiers print this primitive and the screen paints its colour`, async ({
     page,
   }) => {
@@ -1018,30 +1323,23 @@ for (const primitive of Object.keys(TIERS)) {
     // Act
     const printed = await page
       .locator('.tiers:visible > div')
-      .evaluateAll((rows) =>
-        rows.map((row) => [
-          row.querySelector('dt')?.textContent ?? '',
-          row.querySelector('.name')?.textContent ?? '',
-          row.querySelector('.value')?.textContent ?? '',
-        ]),
+      .evaluateAll((elements) =>
+        elements.map((row) =>
+          ['dt', '.name', '.value'].map(
+            (selector) => row.querySelector(selector)?.textContent ?? '',
+          ),
+        ),
       )
-    const painted = await page.evaluate(() => ({
-      button: getComputedStyle(
-        document.querySelector('.m-btn') ?? document.body,
-      ).backgroundColor,
-      link: getComputedStyle(document.querySelector('.m-link') ?? document.body)
-        .color,
-      stuck: getComputedStyle(
-        document.querySelector('.m-stuck') ?? document.body,
-      ).backgroundColor,
-    }))
+    const painted = await paintedScreenOf(page)
 
     // Assert
-    expect(printed).toEqual(TIERS[primitive])
-    expect(painted.button).toBe(rgbOfHex(TIERS[primitive]?.[0]?.[2] ?? ''))
-    expect(painted.link).toBe(painted.button)
-    // The badge that reads a primitive directly stays blue
-    expect(painted.stuck).toBe('rgb(31, 95, 209)')
+    expect(printed).toEqual(rows)
+    expect(painted).toEqual({
+      button: rgbOfHex(must(rows[0]?.[2])),
+      link: rgbOfHex(must(rows[0]?.[2])),
+      // The badge that reads a primitive directly stays blue
+      stuck: 'rgb(31, 95, 209)',
+    })
   })
 }
 
@@ -1050,7 +1348,7 @@ for (const primitive of Object.keys(TIERS)) {
 // ---------------------------------------------------------------------------------------------------------------
 
 /** The lines of hue shifts each seed of the harmonization page prints. */
-const SHIFTS: Record<string, readonly string[]> = {
+const SHIFTS: Record<string, string[]> = {
   'Blue, 260': [
     'Brand red: hue 28 to 13.0 (-15.0)',
     'Partner green: hue 150 to 165.0 (+15.0)',
@@ -1073,64 +1371,119 @@ const SHIFTS: Record<string, readonly string[]> = {
   ],
 }
 
+/**
+ * Reads how far the lines of shifts, and the heading above them, start from the first card's content edge.
+ *
+ * @param page - The page that has the specimen open, with a seed chosen.
+ * @returns The offsets in whole px: the three lines, then the heading.
+ */
+async function shiftOffsetsOf(page: Page): Promise<number[]> {
+  return page.evaluate(() => {
+    const first = document.querySelector('.cell')
+    // A page with no card is a fault of the page
+    if (first === null) {
+      throw new Error('The page has no card.')
+    }
+    const style = getComputedStyle(first)
+    const edge =
+      first.getBoundingClientRect().left +
+      parseFloat(style.borderLeftWidth) +
+      parseFloat(style.paddingLeft)
+    const startOf = (element: Element): number => {
+      const run = document.createRange()
+      run.selectNodeContents(element)
+      return Math.round(run.getBoundingClientRect().left - edge)
+    }
+    return [
+      ...Array.from(document.querySelectorAll('.shifts li'), (line) =>
+        line.getClientRects().length > 0 ? startOf(line) : NaN,
+      ).filter((offset) => !Number.isNaN(offset)),
+      ...Array.from(first.querySelectorAll('h2'), startOf),
+    ]
+  })
+}
+
 // protects=the three lines of hue shifts start at the card's own left edge, like every other line of the card, in every seed and every window; fails_when=the lines start 18 px right of the card's other lines; no_claim=the numbers of the shifts, which the next test holds
 test('color harmonization: the lines of hue shifts start at the card edge where its other lines start, in every seed and every window', async ({
   page,
 }) => {
   // Arrange
   await openSpecimen(page, 'color-harmonization--seeds')
+  const seeds = Object.keys(SHIFTS)
 
   // Act
-  const readings = await inEachWindow(page, async () => {
-    const found: Record<string, number[]> = {}
-    // Each seed in turn
-    for (const seed of Object.keys(SHIFTS)) {
-      await optionOf(page, seed).click()
-      const card = await page
-        .locator('.cell')
-        .first()
-        .evaluate((element) => {
-          const box = element.getBoundingClientRect()
-          const style = getComputedStyle(element)
-          return (
-            box.left +
-            parseFloat(style.borderLeftWidth) +
-            parseFloat(style.paddingLeft)
-          )
-        })
-      const heading =
-        (await lineBoxesOf(page.locator('.cell h2').first()))[0]?.left ?? 0
-      const starts = await page
-        .locator('.shifts:visible li')
-        .evaluateAll((items) =>
-          items.map((item) => {
-            const line = document.createRange()
-            line.selectNodeContents(item)
-            return line.getClientRects()[0]?.left ?? 0
-          }),
-        )
-      // How far each line starts from the card's content edge, and from the heading above it
-      found[seed] = [
-        ...starts.map((left) => Math.round(left - card)),
-        Math.round(heading - card),
-      ]
-    }
-    return found
-  })
+  const readings = await inEachWindow(page, async () =>
+    eachOption(page, seeds, async () => shiftOffsetsOf(page)),
+  )
 
   // Assert
-  for (const width of WINDOWS) {
-    // Each seed in turn
-    for (const seed of Object.keys(SHIFTS)) {
-      expect(readings[width]?.[seed], `${seed} at ${String(width)} px`).toEqual(
-        [0, 0, 0, 0],
-      )
-    }
-  }
+  expect(readings).toEqual(inEveryOption(seeds, [0, 0, 0, 0]))
 })
 
+/** What the page shows of one half of a pair: its words, its size, and where its chip and its label stand. */
+interface HalfReading {
+  readonly words: string
+  readonly size: number
+  readonly chipLeft: number
+  readonly chipBottom: number
+  readonly labelLeft: number
+  readonly labelTop: number
+}
+
+/**
+ * Reads each half of each pair of outside colours.
+ *
+ * @param page - The page that has the specimen open.
+ * @returns For each pair, its name and its two halves.
+ */
+async function pairsOf(
+  page: Page,
+): Promise<{ name: string; halves: HalfReading[] }[]> {
+  return page.locator('.fig').evaluateAll((figures) => {
+    const part = (root: Element, selector: string): Element => {
+      const found = root.querySelector(selector)
+      // A figure without its parts is a fault of the page
+      if (found === null) {
+        throw new Error(`A figure has no ${selector}.`)
+      }
+      return found
+    }
+    const readHalf = (half: Element): HalfReading => {
+      const chip = part(half, '.chip').getBoundingClientRect()
+      const label = part(half, '.label')
+      const box = label.getBoundingClientRect()
+      return {
+        words: label.textContent,
+        size: parseFloat(getComputedStyle(label).fontSize),
+        chipLeft: chip.left,
+        chipBottom: chip.bottom,
+        labelLeft: box.left,
+        labelTop: box.top,
+      }
+    }
+    return figures.map((figure) => ({
+      name: part(figure, '.cap').textContent,
+      halves: Array.from(figure.querySelectorAll('.half'), readHalf),
+    }))
+  })
+}
+
+/**
+ * Says whether a label stands under its own chip, at 12 px or more.
+ *
+ * @param half - The half's reading.
+ * @returns Whether the label begins at the chip's left edge, below it.
+ */
+function labelUnderItsChip(half: HalfReading): boolean {
+  return (
+    Math.abs(half.labelLeft - half.chipLeft) < 1 &&
+    half.labelTop >= half.chipBottom &&
+    half.size >= 12
+  )
+}
+
 // protects=each pair of chips is labelled on the picture, "As given" under the left chip and "Harmonized" under the right one, at 12 px or more, and the lines of shifts print the numbers of the chosen seed; fails_when=a pair stands with no key, a label stands under the wrong chip, or the shifts are those of another seed; no_claim=the hues the chips paint
-for (const seed of Object.keys(SHIFTS)) {
+for (const [seed, shifts] of Object.entries(SHIFTS)) {
   test(`color harmonization, ${seed}: each pair says "As given" and "Harmonized" under its chips, and the shifts are the seed's`, async ({
     page,
   }) => {
@@ -1139,42 +1492,28 @@ for (const seed of Object.keys(SHIFTS)) {
     await optionOf(page, seed).click()
 
     // Act
-    const pairs = await page.locator('.fig').evaluateAll((figures) =>
-      figures.map((figure) => {
-        const halves = [...figure.querySelectorAll('.half')]
-        return {
-          name: figure.querySelector('.cap')?.textContent ?? '',
-          labels: halves.map(
-            (half) => half.querySelector('.label')?.textContent ?? '',
-          ),
-          underItsChip: halves.map((half) => {
-            const chip = half.querySelector('.chip')?.getBoundingClientRect()
-            const label = half.querySelector('.label')
-            const box = label?.getBoundingClientRect()
-            return (
-              Math.abs((box?.left ?? 0) - (chip?.left ?? 0)) < 1 &&
-              (box?.top ?? 0) >= (chip?.bottom ?? 0) &&
-              parseFloat(getComputedStyle(label ?? half).fontSize) >= 12
-            )
-          }),
-        }
-      }),
-    )
-    const shifts = await page
+    const pairs = await pairsOf(page)
+    const printed = await page
       .locator('.shifts:visible li')
       .evaluateAll((items) =>
         items.map((item) => item.textContent.replace(/\s+/gu, ' ').trim()),
       )
 
     // Assert
-    expect(pairs).toEqual(
+    expect(
+      pairs.map((pair) => ({
+        name: pair.name,
+        labels: pair.halves.map((half) => half.words),
+        underItsChip: pair.halves.map(labelUnderItsChip),
+      })),
+    ).toEqual(
       ['Brand red', 'Partner green', 'Status amber'].map((name) => ({
         name,
         labels: ['As given', 'Harmonized'],
         underItsChip: [true, true],
       })),
     )
-    expect(shifts).toEqual(SHIFTS[seed])
+    expect(printed).toEqual(shifts)
   })
 }
 
@@ -1183,49 +1522,49 @@ for (const seed of Object.keys(SHIFTS)) {
 // ---------------------------------------------------------------------------------------------------------------
 
 /** The wheel pages: what each option prints on the wheel, the lead first, and the word that names the lead. */
-const WHEELS: Record<
-  string,
-  { lead: string; hues: Record<string, readonly number[]> }
-> = {
-  'color-harmony--rules': {
-    lead: 'Lead',
-    hues: {
-      Complementary: [250, 70],
-      Analogous: [250, 220, 280],
-      Triad: [250, 10, 130],
-      'Split complementary': [250, 40, 100],
-      Tetrad: [250, 310, 70, 130],
-      Monochromatic: [250],
+const WHEELS: Record<string, { lead: string; hues: Record<string, number[]> }> =
+  {
+    'color-harmony--rules': {
+      lead: 'Lead',
+      hues: {
+        Complementary: [250, 70],
+        Analogous: [250, 220, 280],
+        Triad: [250, 10, 130],
+        'Split complementary': [250, 40, 100],
+        Tetrad: [250, 310, 70, 130],
+        Monochromatic: [250],
+      },
     },
-  },
-  'color-wheel--relationships': {
-    lead: 'Base',
-    hues: {
-      'Neighbour, 30 degrees': [25, 55],
-      'Triad, 120 degrees': [25, 145, 265],
-      'Opposite, 180 degrees': [25, 205],
+    'color-wheel--relationships': {
+      lead: 'Base',
+      hues: {
+        'Neighbour, 30 degrees': [25, 55],
+        'Triad, 120 degrees': [25, 145, 265],
+        'Opposite, 180 degrees': [25, 205],
+      },
     },
-  },
-  'complementary-colors--pairs': {
-    lead: 'Lead',
-    hues: {
-      'Blue, 250': [250, 70],
-      'Red, 25': [25, 205],
-      'Green, 145': [145, 325],
-      'Purple, 300': [300, 120],
+    'complementary-colors--pairs': {
+      lead: 'Lead',
+      hues: {
+        'Blue, 250': [250, 70],
+        'Red, 25': [25, 205],
+        'Green, 145': [145, 325],
+        'Purple, 300': [300, 120],
+      },
     },
-  },
+  }
+
+/** A box in the window's px. */
+interface Box {
+  readonly left: number
+  readonly right: number
+  readonly top: number
+  readonly bottom: number
 }
 
-/** What the page shows of one marker on a wheel. */
+/** What the page shows of one marker on a wheel, as drawn. */
 interface MarkerReading {
-  /** The degree the marker's label prints. */
-  readonly printed: number
-  /** The angle the marker's dot stands at, clockwise from the top of the wheel, read from where it is drawn. */
-  readonly angle: number
-  /** How far the dot's middle lies from the wheel's middle, in px. */
-  readonly radius: number
-  /** The label's words. */
+  /** The label's words, on one line. */
   readonly words: string
   /** The label's font size in px. */
   readonly size: number
@@ -1233,124 +1572,263 @@ interface MarkerReading {
   readonly dot: number
   /** The dot's fill. */
   readonly fill: string
-  /** The box of the label's text, for what it must not cover. */
-  readonly label: { left: number; right: number; top: number; bottom: number }
-  /** The middle of the dot, and how far its ring and the dark halo round it reach from the middle. */
-  readonly mark: { x: number; y: number; reach: number }
+  /** The middle of the dot in the window's px. */
+  readonly centre: { x: number; y: number }
+  /** The box of the label's text. */
+  readonly label: Box
+}
+
+/** The markers that are drawn on a wheel, and the middle of the wheel. */
+interface WheelReading {
+  readonly middle: { x: number; y: number }
+  readonly markers: MarkerReading[]
 }
 
 /**
  * Reads every marker that is on the wheel: where its dot stands, and what its label says.
  *
  * @param page - The page that has the specimen open.
- * @returns One reading for each marker that is drawn.
+ * @returns The wheel's middle and one reading for each marker that is drawn.
  */
-async function markersOf(page: Page): Promise<MarkerReading[]> {
+async function wheelOf(page: Page): Promise<WheelReading> {
   return page.evaluate(() => {
-    const wheel = document.querySelector('.wheel')?.getBoundingClientRect()
-    // A page with no wheel is a fault of the page, and a read of nothing would pass
-    if (wheel === undefined) {
-      throw new Error('The page has no wheel.')
+    const part = (root: Element, selector: string): Element => {
+      const found = root.querySelector(selector)
+      // A marker without its dot or label, or a page without its wheel, is a fault of the page
+      if (found === null) {
+        throw new Error(`There is no ${selector}.`)
+      }
+      return found
     }
-    const middle = {
-      x: wheel.left + wheel.width / 2,
-      y: wheel.top + wheel.height / 2,
+    const centreOf = (box: DOMRect): { x: number; y: number } => ({
+      x: box.left + box.width / 2,
+      y: box.top + box.height / 2,
+    })
+    const widthOf = (element: Element): number =>
+      element instanceof HTMLElement ? element.offsetWidth : 0
+    const textOf = (element: Element): string =>
+      element instanceof HTMLElement
+        ? element.innerText.replace(/\s+/gu, ' ').trim()
+        : ''
+    const readMarker = (marker: Element): MarkerReading => {
+      const dot = part(marker, '.dot')
+      const label = part(marker, '.deg')
+      const run = document.createRange()
+      run.selectNodeContents(label)
+      const text = run.getBoundingClientRect()
+      return {
+        words: textOf(label),
+        size: parseFloat(getComputedStyle(label).fontSize),
+        dot: widthOf(dot),
+        fill: getComputedStyle(dot).backgroundColor,
+        centre: centreOf(dot.getBoundingClientRect()),
+        label: {
+          left: text.left,
+          right: text.right,
+          top: text.top,
+          bottom: text.bottom,
+        },
+      }
     }
-    return Array.from(document.querySelectorAll('.pt'))
-      .filter((marker) => marker.getClientRects().length > 0)
-      .map((marker) => {
-        const dotElement = marker.querySelector('.dot')
-        const dot = dotElement?.getBoundingClientRect()
-        const dotWidth =
-          dotElement instanceof HTMLElement ? dotElement.offsetWidth : 0
-        const label = marker.querySelector('.deg')
-        const run = document.createRange()
-        run.selectNodeContents(label ?? marker)
-        const text = run.getBoundingClientRect()
-        const across = (dot?.left ?? 0) + (dot?.width ?? 0) / 2 - middle.x
-        const down = (dot?.top ?? 0) + (dot?.height ?? 0) / 2 - middle.y
-        const words = label instanceof HTMLElement ? label.innerText : ''
-        return {
-          printed: Number(/(\d+)°/u.exec(words)?.[1]),
-          angle: ((Math.atan2(across, -down) * 180) / Math.PI + 360) % 360,
-          radius: Math.hypot(across, down),
-          words: words.replace(/\s+/gu, ' ').trim(),
-          size: parseFloat(getComputedStyle(label ?? marker).fontSize),
-          dot: dotWidth,
-          fill: getComputedStyle(marker.querySelector('.dot') ?? marker)
-            .backgroundColor,
-          label: {
-            left: text.left,
-            right: text.right,
-            top: text.top,
-            bottom: text.bottom,
-          },
-          // The halo round the ring is 2px wide
-          mark: {
-            x: middle.x + across,
-            y: middle.y + down,
-            reach: dotWidth / 2 + 2,
-          },
-        }
-      })
+    return {
+      middle: centreOf(part(document.body, '.wheel').getBoundingClientRect()),
+      markers: Array.from(document.querySelectorAll('.pt'))
+        .filter((marker) => marker.getClientRects().length > 0)
+        .map(readMarker),
+    }
   })
 }
 
 /**
- * Says whether the dots of two markers touch: the distance of their middles is less than the two reaches.
+ * Reads the degree a marker's label prints.
  *
- * @param first - One dot.
+ * @param marker - The marker's reading.
+ * @returns The number before the degree sign.
+ */
+function printedDegree(marker: MarkerReading): number {
+  return Number(/(\d+)°/u.exec(marker.words)?.[1])
+}
+
+/**
+ * Computes how far a marker's dot lies from the wheel's middle, and at what angle clockwise from the top.
+ *
+ * @param marker - The marker's reading.
+ * @param middle - The wheel's middle.
+ * @returns The angle in degrees, 0 to 360, and the distance in px.
+ */
+function placeOf(
+  marker: MarkerReading,
+  middle: { x: number; y: number },
+): { angle: number; radius: number } {
+  const across = marker.centre.x - middle.x
+  const down = marker.centre.y - middle.y
+  return {
+    angle: ((Math.atan2(across, -down) * 180) / Math.PI + 360) % 360,
+    radius: Math.hypot(across, down),
+  }
+}
+
+/**
+ * Lists the markers that are not drawn at the angle their label prints, or not on the ring the others stand on.
+ *
+ * @param wheel - The wheel's reading.
+ * @returns The labels of the markers that are off by 0.6 degrees or 0.6 px.
+ */
+function markersOffTheirDegrees(wheel: WheelReading): string[] {
+  const radii = wheel.markers.map(
+    (marker) => placeOf(marker, wheel.middle).radius,
+  )
+  return wheel.markers
+    .filter((marker) => {
+      const place = placeOf(marker, wheel.middle)
+      const gap = Math.abs(
+        ((place.angle - printedDegree(marker) + 540) % 360) - 180,
+      )
+      return gap >= 0.6 || Math.abs(place.radius - must(radii[0])) >= 0.6
+    })
+    .map((marker) => marker.words)
+}
+
+/**
+ * Says whether the dots of two markers touch: the distance of their middles is less than the two reaches, each the
+ * dot's radius and its 2 px halo.
+ *
+ * @param first - One marker.
  * @param second - The other.
  * @returns Whether the rings, with their halos, overlap.
  */
-function dotsTouch(
-  first: MarkerReading['mark'],
-  second: MarkerReading['mark'],
-): boolean {
+function dotsTouch(first: MarkerReading, second: MarkerReading): boolean {
+  const reach = first.dot / 2 + second.dot / 2 + 4
   return (
-    Math.hypot(first.x - second.x, first.y - second.y) <
-    first.reach + second.reach
+    Math.hypot(
+      first.centre.x - second.centre.x,
+      first.centre.y - second.centre.y,
+    ) < reach
   )
 }
 
 /**
  * Says whether a label's box reaches into a dot: the nearest point of the box to the dot's middle lies inside its reach.
  *
- * @param label - The box of a label's text.
- * @param dot - A dot.
+ * @param label - The marker whose label is judged.
+ * @param dot - The marker whose dot is judged.
  * @returns Whether the label's words lie on the dot.
  */
-function labelOnDot(
-  label: MarkerReading['label'],
-  dot: MarkerReading['mark'],
-): boolean {
-  const nearestX = Math.min(Math.max(dot.x, label.left), label.right)
-  const nearestY = Math.min(Math.max(dot.y, label.top), label.bottom)
-  return Math.hypot(dot.x - nearestX, dot.y - nearestY) < dot.reach
+function labelOnDot(label: MarkerReading, dot: MarkerReading): boolean {
+  const nearestX = Math.min(
+    Math.max(dot.centre.x, label.label.left),
+    label.label.right,
+  )
+  const nearestY = Math.min(
+    Math.max(dot.centre.y, label.label.top),
+    label.label.bottom,
+  )
+  return (
+    Math.hypot(dot.centre.x - nearestX, dot.centre.y - nearestY) <
+    dot.dot / 2 + 2
+  )
 }
 
 /**
- * Says whether two boxes cover each other, with a pixel to spare.
+ * Says whether two label boxes cover each other, with a pixel to spare.
  *
- * @param first - One box.
+ * @param first - One marker.
  * @param second - The other.
- * @returns Whether they overlap by more than a pixel each way.
+ * @returns Whether the two labels overlap by more than a pixel each way.
  */
-function covers(
-  first: { left: number; right: number; top: number; bottom: number },
-  second: { left: number; right: number; top: number; bottom: number },
-): boolean {
+function labelsCover(first: MarkerReading, second: MarkerReading): boolean {
+  const one = first.label
+  const other = second.label
   return (
-    first.left < second.right - 1 &&
-    second.left < first.right - 1 &&
-    first.top < second.bottom - 1 &&
-    second.top < first.bottom - 1
+    one.left < other.right - 1 &&
+    other.left < one.right - 1 &&
+    one.top < other.bottom - 1 &&
+    other.top < one.bottom - 1
+  )
+}
+
+/**
+ * Lists every pair of items, each pair once.
+ *
+ * @param items - The items.
+ * @returns The pairs, in order.
+ */
+function pairsIn<Item>(items: readonly Item[]): [Item, Item][] {
+  return items.flatMap((item, at) =>
+    items.slice(at + 1).map((other): [Item, Item] => [item, other]),
+  )
+}
+
+/**
+ * Names the marks of a wheel that lie on each other: two labels, two dots, or a label on a dot.
+ *
+ * @param markers - The markers that are drawn.
+ * @returns A line for each pair that covers.
+ */
+function coveredMarks(markers: readonly MarkerReading[]): string[] {
+  return [
+    ...pairsIn(markers)
+      .filter(([first, second]) => labelsCover(first, second))
+      .map(([first, second]) => `labels ${first.words} and ${second.words}`),
+    ...pairsIn(markers)
+      .filter(([first, second]) => dotsTouch(first, second))
+      .map(([first, second]) => `dots ${first.words} and ${second.words}`),
+    ...markers.flatMap((label) =>
+      markers
+        .filter((dot) => labelOnDot(label, dot))
+        .map((dot) => `label ${label.words} on dot ${dot.words}`),
+    ),
+  ]
+}
+
+/**
+ * Sums up what a wheel shows, in the terms the findings are stated in.
+ *
+ * @param wheel - The wheel's reading.
+ * @param lead - The word that names the lead.
+ * @returns The printed degrees from the least, the markers off their degrees, and what tells the lead from the added hues.
+ */
+function summaryOf(wheel: WheelReading, lead: string): Record<string, unknown> {
+  const [first, ...added] = wheel.markers
+  const leader = must(first)
+  return {
+    degrees: wheel.markers.map(printedDegree).sort((one, other) => one - other),
+    offTheirDegrees: markersOffTheirDegrees(wheel),
+    leadNamed: leader.words.startsWith(lead),
+    leadLarger: added.every((marker) => leader.dot > marker.dot * 1.3),
+    leadSolid: leader.fill === 'rgb(245, 245, 245)',
+    addedOnlyDegrees: added.every(
+      (marker) => marker.words === `${String(printedDegree(marker))}°`,
+    ),
+    addedRings: added.every((marker) => marker.fill !== leader.fill),
+    leastLabel: Math.min(...wheel.markers.map((marker) => marker.size)) >= 12,
+    covered: coveredMarks(wheel.markers),
+  }
+}
+
+/**
+ * Says whether every label of the wheel lies inside the wheel's card.
+ *
+ * @param page - The page that has the specimen open.
+ * @returns Whether no label is cut by the card's edge.
+ */
+async function labelsInsideCard(page: Page): Promise<boolean> {
+  const card = await page.locator('.wheel-cell').evaluate((element) => {
+    const { left, right, top, bottom } = element.getBoundingClientRect()
+    return { left, right, top, bottom }
+  })
+  return (await wheelOf(page)).markers.every(
+    ({ label }) =>
+      label.left >= card.left &&
+      label.right <= card.right &&
+      label.top >= card.top &&
+      label.bottom <= card.bottom,
   )
 }
 
 // Each wheel page in turn
 for (const [id, { lead, hues }] of Object.entries(WHEELS)) {
-  const name = pageOf(id).name
+  const name = must(PAGES.find((candidate) => candidate.id === id)).name
   // Each option of the page in turn
   for (const [option, degrees] of Object.entries(hues)) {
     // protects=each hue on the wheel is drawn at the angle its label prints, the lead is told from the added hues by its size, its fill and its name, and no label covers another label or a dot; fails_when=a marker stands at another angle than its degree, the lead is the same ring as the others, or a label is hidden under another mark; no_claim=the hue the wheel's ring paints at that angle
@@ -1362,105 +1840,108 @@ for (const [id, { lead, hues }] of Object.entries(WHEELS)) {
       await optionOf(page, option).click()
 
       // Act
-      const markers = await markersOf(page)
-      const [first, ...added] = markers
+      const summary = summaryOf(await wheelOf(page), lead)
 
       // Assert
-      expect(
-        markers
-          .map((marker) => marker.printed)
-          .sort((one, other) => one - other),
-      ).toEqual([...degrees].sort((one, other) => one - other))
-      // Each marker's angle against the degree it prints, and the radius they share
-      for (const marker of markers) {
-        const gap = Math.abs(
-          ((marker.angle - marker.printed + 540) % 360) - 180,
-        )
-        expect(
-          gap,
-          `${marker.words} is drawn ${gap.toFixed(2)} degrees from its label`,
-        ).toBeLessThan(0.6)
-        expect(
-          Math.abs(marker.radius - (markers[0]?.radius ?? 0)),
-        ).toBeLessThan(0.6)
-        expect(marker.size).toBeGreaterThanOrEqual(12)
-      }
-      // The lead is first in the page, says its name, and is a larger solid disc
-      expect(first?.words.startsWith(lead)).toBe(true)
-      expect(first?.printed).toBe(degrees[0])
-      // Each added hue is read against the lead
-      for (const other of added) {
-        expect(other.words).toBe(`${String(other.printed)}°`)
-        expect(first?.dot ?? 0).toBeGreaterThan(other.dot * 1.3)
-        expect(first?.fill).toBe('rgb(245, 245, 245)')
-        expect(other.fill).not.toBe('rgb(245, 245, 245)')
-      }
-      // No label lies on another label or on a dot
-      for (const [at, marker] of markers.entries()) {
-        // Each marker against every marker after it
-        for (const [otherAt, other] of markers.entries()) {
-          // A pair is judged once, and a label against every dot
-          if (otherAt > at) {
-            expect(
-              covers(marker.label, other.label),
-              `${marker.words} and ${other.words}`,
-            ).toBe(false)
-            expect(
-              dotsTouch(marker.mark, other.mark),
-              `${marker.words} and ${other.words}`,
-            ).toBe(false)
-          }
-          expect(
-            labelOnDot(marker.label, other.mark),
-            `${marker.words} on ${other.words}`,
-          ).toBe(false)
-        }
-      }
+      expect(summary).toEqual({
+        degrees: [...degrees].sort((one, other) => one - other),
+        offTheirDegrees: [],
+        leadNamed: true,
+        leadLarger: true,
+        leadSolid: true,
+        addedOnlyDegrees: true,
+        addedRings: true,
+        leastLabel: true,
+        covered: [],
+      })
     })
   }
 
-  // protects=every label of the wheel lies inside its card and the window in every window; fails_when=a label is cut off by the card's edge or leaves the window; no_claim=the words of the label
-  test(`${name}: every degree on the wheel lies inside its card and the window in a 342, 390, 768 and 1280 px window`, async ({
+  // protects=every label of the wheel lies inside its card in every window; fails_when=a label is cut off by the card's edge or leaves the card; no_claim=the words of the label
+  test(`${name}: every degree on the wheel lies inside its card in a 342, 390, 768 and 1280 px window`, async ({
     page,
   }) => {
     // Arrange
     await openSpecimen(page, id)
-    const [option = ''] = Object.keys(hues)
+    const options = Object.keys(hues)
 
     // Act
-    const readings = await inEachWindow(page, async () => {
-      const found: Record<string, boolean> = {}
-      // Each option in turn: the lead's label is the widest
-      for (const words of Object.keys(hues)) {
-        await optionOf(page, words).click()
-        const card = await page.locator('.wheel-cell').evaluate((element) => {
-          const box = element.getBoundingClientRect()
-          return {
-            left: box.left,
-            right: box.right,
-            top: box.top,
-            bottom: box.bottom,
-          }
-        })
-        found[words] = (await markersOf(page)).every(
-          (marker) =>
-            marker.label.left >= card.left &&
-            marker.label.right <= card.right &&
-            marker.label.top >= card.top &&
-            marker.label.bottom <= card.bottom,
-        )
-      }
-      return found
-    })
+    const readings = await inEachWindow(page, async () =>
+      eachOption(page, options, async () => labelsInsideCard(page)),
+    )
 
     // Assert
-    for (const width of WINDOWS) {
-      expect(
-        Object.values(readings[width] ?? {}).every(Boolean),
-        `a label leaves its card at ${String(width)} px (${option})`,
-      ).toBe(true)
+    expect(readings).toEqual(inEveryOption(options, true))
+  })
+}
+
+/** What the card of the colours a rule gives shows: the room under its last line, and what each chip says of its hue. */
+interface ChipsCardReading {
+  readonly empty: number
+  readonly chips: { tag: string; hue: string }[]
+}
+
+/**
+ * Reads the card of the colours the chosen rule gives.
+ *
+ * @param page - The page that has the specimen open.
+ * @returns The px that stand empty under the card's last line, and the tag and the hue of each chip that is drawn.
+ */
+async function chipsCardOf(page: Page): Promise<ChipsCardReading> {
+  return page.locator('.fit').evaluate((card) => {
+    const last = card.lastElementChild
+    // A card with nothing in it is a fault of the page
+    if (last === null) {
+      throw new Error('The card is empty.')
+    }
+    const style = getComputedStyle(card)
+    const insideBottom =
+      card.getBoundingClientRect().bottom -
+      parseFloat(style.paddingBottom) -
+      parseFloat(style.borderBottomWidth)
+    const textOf = (selector: string, root: Element): string =>
+      root.querySelector(selector)?.textContent ?? ''
+    return {
+      empty: Math.round(insideBottom - last.getBoundingClientRect().bottom),
+      chips: Array.from(card.querySelectorAll('.sw'))
+        .filter((swatch) => swatch.getClientRects().length > 0)
+        .map((swatch) => ({
+          tag: textOf('.tag', swatch),
+          hue: getComputedStyle(swatch.querySelector('.chip') ?? swatch)
+            .getPropertyValue('--h')
+            .trim(),
+        })),
     }
   })
+}
+
+/**
+ * Says whether a chip's tag says what the chip is: its degree for a chip of a hue, its lightness for a step of the
+ * monochromatic rule.
+ *
+ * @param chip - The tag and the hue of a chip; the hue is empty for a monochromatic step.
+ * @returns Whether the tag is right.
+ */
+function chipSaysWhatItIs(chip: { tag: string; hue: string }): boolean {
+  return chip.hue === ''
+    ? /^L 0\.\d\d$/u.test(chip.tag)
+    : chip.tag === `${chip.hue}°`
+}
+
+/**
+ * Judges the card of the colours a rule gives.
+ *
+ * @param reading - The card's reading.
+ * @returns Whether the card is as tall as its words, and whether every chip says what it is.
+ */
+function judgeChipsCard(reading: ChipsCardReading): {
+  asTallAsItsWords: boolean
+  everyChipSays: boolean
+} {
+  return {
+    asTallAsItsWords: reading.empty <= 1,
+    everyChipSays: reading.chips.every(chipSaysWhatItIs),
+  }
 }
 
 // protects=the card of the colours a harmony rule gives is as tall as its own words, and each chip says the degree of its hue or the lightness of its step; fails_when=the card is stretched about 144 px past its last line, or a chip carries no number; no_claim=the wheel card's height
@@ -1469,71 +1950,128 @@ test('color harmony: the card of the colours the rule gives is sized to its word
 }) => {
   // Arrange
   await openSpecimen(page, 'color-harmony--rules')
+  const rules = Object.keys(must(WHEELS['color-harmony--rules']).hues)
 
   // Act
-  const readings: Record<
-    string,
-    { empty: number; tags: string[]; hues: string[] }
-  > = {}
-  // Each rule in turn, in the two widths where the cards stand side by side
-  for (const width of [768, 1280]) {
-    await page.setViewportSize({ width, height: 900 })
-    // Each rule in turn
-    for (const rule of Object.keys(
-      WHEELS['color-harmony--rules']?.hues ?? {},
-    )) {
-      await optionOf(page, rule).click()
-      readings[`${rule} at ${String(width)}`] = await page
-        .locator('.fit')
-        .evaluate((card) => {
-          const last = card.lastElementChild?.getBoundingClientRect()
-          const box = card.getBoundingClientRect()
-          const style = getComputedStyle(card)
-          const chips = [...card.querySelectorAll('.sw')].filter(
-            (swatch) => swatch.getClientRects().length > 0,
-          )
-          return {
-            empty: Math.round(
-              box.bottom -
-                parseFloat(style.paddingBottom) -
-                parseFloat(style.borderBottomWidth) -
-                (last?.bottom ?? 0),
-            ),
-            tags: chips.map(
-              (swatch) => swatch.querySelector('.tag')?.textContent ?? '',
-            ),
-            hues: chips.map((swatch) => {
-              const hue = getComputedStyle(
-                swatch.querySelector('.chip') ?? swatch,
-              )
-                .getPropertyValue('--h')
-                .trim()
-              return hue === '' ? 'lightness' : `${hue}°`
-            }),
-          }
-        })
-    }
-  }
+  // The two windows where the two cards stand side by side
+  const readings = await inEachWindow(
+    page,
+    async () =>
+      eachOption(page, rules, async () =>
+        judgeChipsCard(await chipsCardOf(page)),
+      ),
+    [768, 1280],
+  )
 
   // Assert
-  for (const [reading, { empty, tags, hues }] of Object.entries(readings)) {
-    expect(
-      empty,
-      `${reading} leaves ${String(empty)} px empty under its note`,
-    ).toBeLessThanOrEqual(1)
-    // A chip of a hue says its degree; a chip of a lightness says its step
-    expect(
-      tags.every((tag, at) =>
-        hues[at] === 'lightness' ? /^L 0\.\d\d$/u.test(tag) : tag === hues[at],
-      ),
-      reading,
-    ).toBe(true)
-  }
+  expect(readings).toEqual(
+    Object.fromEntries(
+      [768, 1280].map((width) => [
+        width,
+        Object.fromEntries(
+          rules.map((rule) => [
+            rule,
+            { asTallAsItsWords: true, everyChipSays: true },
+          ]),
+        ),
+      ]),
+    ),
+  )
 })
 
 // ---------------------------------------------------------------------------------------------------------------
 // pr187-wd-13 (T2-3 b): the ramp
 // ---------------------------------------------------------------------------------------------------------------
+
+/** What the page shows of one number under the ramp: its words, its size and its box. */
+interface StepLabel {
+  readonly words: string
+  readonly size: number
+  readonly pieces: number
+  readonly box: Box & { width: number }
+}
+
+/**
+ * Reads the eleven step numbers under the first ramp, and the chips they stand under.
+ *
+ * @param page - The page that has the specimen open.
+ * @returns The number of each step, and the middle of each chip.
+ */
+async function stepLabelsOf(
+  page: Page,
+): Promise<{ labels: StepLabel[]; chipMiddles: number[] }> {
+  return page.evaluate(() => {
+    const readLabel = (label: Element): StepLabel => {
+      const box = label.getBoundingClientRect()
+      return {
+        words: label.textContent,
+        size: parseFloat(getComputedStyle(label).fontSize),
+        pieces: label.getClientRects().length,
+        box: {
+          left: box.left,
+          right: box.right,
+          top: box.top,
+          bottom: box.bottom,
+          width: box.width,
+        },
+      }
+    }
+    const middleOf = (chip: Element): number => {
+      const box = chip.getBoundingClientRect()
+      return box.left + box.width / 2
+    }
+    return {
+      labels: Array.from(document.querySelectorAll('.labels span'), readLabel),
+      chipMiddles: Array.from(
+        document.querySelectorAll('.cell.wide .ramp > span'),
+        middleOf,
+      ),
+    }
+  })
+}
+
+/**
+ * Judges the eleven step numbers: which they are, their size, whether each stands under its own chip, on one line, and
+ * clear of the others.
+ *
+ * @param reading - The numbers and the chips' middles.
+ * @returns The words, whether the least size is 12 px or more, the largest distance of a number from its chip's middle
+ * in px, whether every number stands on one line, and whether any two numbers overlap.
+ */
+function judgeStepLabels(reading: {
+  labels: StepLabel[]
+  chipMiddles: number[]
+}): Record<string, unknown> {
+  const { labels, chipMiddles } = reading
+  const offCentre = labels.map((label, at) =>
+    Math.abs(label.box.left + label.box.width / 2 - must(chipMiddles[at])),
+  )
+  return {
+    words: labels.map((label) => label.words),
+    leastSizeIs12: Math.min(...labels.map((label) => label.size)) >= 12,
+    underItsChip: Math.max(...offCentre) < 2,
+    oneLineEach: labels.every((label) => label.pieces === 1),
+    overlapping: pairsIn(labels).some(([first, second]) =>
+      boxesOverlap(first.box, second.box),
+    ),
+  }
+}
+
+/**
+ * Says whether two boxes overlap.
+ *
+ * @param first - One box.
+ * @param second - The other.
+ * @returns Whether they share an area.
+ */
+function boxesOverlap(first: Box, second: Box): boolean {
+  return (
+    first.left < second.right &&
+    second.left < first.right &&
+    first.top < second.bottom &&
+    second.top < first.bottom
+  )
+}
 
 // protects=the eleven step numbers stand under their own chips at 12 px or more, none over another, in every window; fails_when=a step number is 11 px, is squeezed to a fragment, or stands under another chip; no_claim=the colour of the chips
 test('color ramp: the eleven step numbers are at least 12 px, each under its own chip and none over another, in every window', async ({
@@ -1544,67 +2082,107 @@ test('color ramp: the eleven step numbers are at least 12 px, each under its own
 
   // Act
   const readings = await inEachWindow(page, async () =>
-    page.evaluate(() => {
-      const chips = [
-        ...document.querySelectorAll('.cell.wide .ramp > span'),
-      ].map((chip) => chip.getBoundingClientRect())
-      const labels = [...document.querySelectorAll('.labels span')].map(
-        (label) => ({
-          words: label.textContent ?? '',
-          size: parseFloat(getComputedStyle(label).fontSize),
-          box: label.getBoundingClientRect(),
-          pieces: label.getClientRects().length,
-        }),
-      )
-      return {
-        words: labels.map((label) => label.words),
-        leastSize: Math.min(...labels.map((label) => label.size)),
-        offCentre: Math.max(
-          ...labels.map((label, at) =>
-            Math.abs(
-              label.box.left +
-                label.box.width / 2 -
-                ((chips[at]?.left ?? 0) + (chips[at]?.width ?? 0) / 2),
-            ),
-          ),
-        ),
-        pieces: Math.max(...labels.map((label) => label.pieces)),
-        overlaps: labels.some((label, at) =>
-          labels.some(
-            (other, otherAt) =>
-              otherAt > at &&
-              label.box.left < other.box.right &&
-              other.box.left < label.box.right &&
-              label.box.top < other.box.bottom &&
-              other.box.top < label.box.bottom,
-          ),
-        ),
-      }
-    }),
+    judgeStepLabels(await stepLabelsOf(page)),
   )
 
   // Assert
-  for (const width of WINDOWS) {
-    const reading = readings[width]
-    expect(reading?.words, `${String(width)} px`).toEqual([
-      '50',
-      '100',
-      '200',
-      '300',
-      '400',
-      '500',
-      '600',
-      '700',
-      '800',
-      '900',
-      '950',
-    ])
-    expect(reading?.leastSize, `${String(width)} px`).toBeGreaterThanOrEqual(12)
-    expect(reading?.offCentre, `${String(width)} px`).toBeLessThan(2)
-    expect(reading?.pieces, `${String(width)} px`).toBe(1)
-    expect(reading?.overlaps, `${String(width)} px`).toBe(false)
-  }
+  expect(readings).toEqual(
+    inEveryWindow({
+      words: [
+        '50',
+        '100',
+        '200',
+        '300',
+        '400',
+        '500',
+        '600',
+        '700',
+        '800',
+        '900',
+        '950',
+      ],
+      leastSizeIs12: true,
+      underItsChip: true,
+      oneLineEach: true,
+      overlapping: false,
+    }),
+  )
 })
+
+/** What the page shows of the stack of three hues: its names, its step numbers and where they stand. */
+interface StackReading {
+  readonly hues: string[]
+  readonly steps: string[]
+  readonly stepsOffCentre: number
+  readonly namesBesideRows: boolean[]
+  readonly sizes: number[]
+}
+
+/**
+ * Reads the stack of three hues and its greyscale copy.
+ *
+ * @param page - The page that has the specimen open.
+ * @returns The hue name of each row, the step numbers, how far each number is from the middle of its column, whether each
+ * name stands left of its row and level with it, and the size of every word.
+ */
+async function stackOf(page: Page): Promise<StackReading> {
+  return page.evaluate(() => {
+    const boxOf = (element: Element | null): DOMRect => {
+      // A stack without a part is a fault of the page
+      if (element === null) {
+        throw new Error('The stack lacks a part.')
+      }
+      return element.getBoundingClientRect()
+    }
+    const middleOf = (box: DOMRect): number => box.left + box.width / 2
+    const rows = Array.from(document.querySelectorAll('.stack .line')).slice(1)
+    const steps = Array.from(document.querySelectorAll('.stack .cols span'))
+    const firstRamp = document.querySelector('.stack .ramp')
+    const chips = firstRamp === null ? [] : Array.from(firstRamp.children)
+    const beside = (row: Element): boolean => {
+      const name = boxOf(row.querySelector('.hue'))
+      const ramp = boxOf(row.querySelector('.ramp'))
+      return (
+        name.right <= ramp.left &&
+        Math.abs(name.top + name.height / 2 - (ramp.top + ramp.height / 2)) < 3
+      )
+    }
+    return {
+      hues: rows.map((row) => row.querySelector('.hue')?.textContent ?? ''),
+      steps: steps.map((step) => step.textContent),
+      stepsOffCentre: Math.max(
+        ...steps.map((step, at) =>
+          Math.abs(middleOf(boxOf(step)) - middleOf(boxOf(chips[at] ?? null))),
+        ),
+      ),
+      namesBesideRows: rows.map(beside),
+      sizes: Array.from(
+        document.querySelectorAll(
+          '.stack .hue, .stack .cols span, .stack .group',
+        ),
+      )
+        .filter((word) => word.textContent !== '')
+        .map((word) => parseFloat(getComputedStyle(word).fontSize)),
+    }
+  })
+}
+
+/**
+ * Judges the stack of three hues.
+ *
+ * @param reading - The stack's reading.
+ * @returns The names and the step numbers it prints, and whether each number stands over its column, each name beside its
+ * row, and every word is 12 px or more.
+ */
+function judgeStack(reading: StackReading): Record<string, unknown> {
+  return {
+    hues: reading.hues,
+    steps: reading.steps,
+    stepsOverTheirColumns: reading.stepsOffCentre < 2,
+    namesBesideTheirRows: reading.namesBesideRows.every(Boolean),
+    leastSizeIs12: Math.min(...reading.sizes) >= 12,
+  }
+}
 
 // protects=the stack of three hues names each of its rows (Slate, Indigo, Amber, in colour and in greyscale) and numbers each of its six columns (50, 200, 400, 600, 800, 950) over the chip it belongs to; fails_when=a row has no hue name, a column no step number, or a number stands over another column; no_claim=the hue the rows paint
 test('color ramp: each row of the stack names its hue and each column carries its step number, in every window', async ({
@@ -1615,72 +2193,17 @@ test('color ramp: each row of the stack names its hue and each column carries it
 
   // Act
   const readings = await inEachWindow(page, async () =>
-    page.evaluate(() => {
-      const rows = [...document.querySelectorAll('.stack .line')].slice(1)
-      const head = [...document.querySelectorAll('.stack .cols span')]
-      const first = document.querySelector('.stack .line .ramp')
-      const chips = [...(first?.children ?? [])].map((chip) =>
-        chip.getBoundingClientRect(),
-      )
-      return {
-        hues: rows.map((row) => row.querySelector('.hue')?.textContent ?? ''),
-        steps: head.map((step) => step.textContent ?? ''),
-        stepsOffCentre: Math.max(
-          ...head.map((step, at) => {
-            const box = step.getBoundingClientRect()
-            return Math.abs(
-              box.left +
-                box.width / 2 -
-                ((chips[at]?.left ?? 0) + (chips[at]?.width ?? 0) / 2),
-            )
-          }),
-        ),
-        namesBesideRow: rows.every((row) => {
-          const name = row.querySelector('.hue')?.getBoundingClientRect()
-          const ramp = row.querySelector('.ramp')?.getBoundingClientRect()
-          return (
-            (name?.right ?? 0) <= (ramp?.left ?? 0) &&
-            Math.abs(
-              (name?.top ?? 0) +
-                (name?.height ?? 0) / 2 -
-                ((ramp?.top ?? 0) + (ramp?.height ?? 0) / 2),
-            ) < 3
-          )
-        }),
-        leastSize: Math.min(
-          ...[
-            ...document.querySelectorAll(
-              '.stack .hue, .stack .cols span, .stack .group',
-            ),
-          ]
-            .filter((word) => (word.textContent ?? '') !== '')
-            .map((word) => parseFloat(getComputedStyle(word).fontSize)),
-        ),
-      }
-    }),
+    judgeStack(await stackOf(page)),
   )
 
   // Assert
-  for (const width of WINDOWS) {
-    const reading = readings[width]
-    expect(reading?.hues, `${String(width)} px`).toEqual([
-      'Slate',
-      'Indigo',
-      'Amber',
-      'Slate',
-      'Indigo',
-      'Amber',
-    ])
-    expect(reading?.steps, `${String(width)} px`).toEqual([
-      '50',
-      '200',
-      '400',
-      '600',
-      '800',
-      '950',
-    ])
-    expect(reading?.stepsOffCentre, `${String(width)} px`).toBeLessThan(2)
-    expect(reading?.namesBesideRow, `${String(width)} px`).toBe(true)
-    expect(reading?.leastSize, `${String(width)} px`).toBeGreaterThanOrEqual(12)
-  }
+  expect(readings).toEqual(
+    inEveryWindow({
+      hues: ['Slate', 'Indigo', 'Amber', 'Slate', 'Indigo', 'Amber'],
+      steps: ['50', '200', '400', '600', '800', '950'],
+      stepsOverTheirColumns: true,
+      namesBesideTheirRows: true,
+      leastSizeIs12: true,
+    }),
+  )
 })
