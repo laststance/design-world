@@ -215,8 +215,8 @@
   "variants/bulk-action-bar/bulk-action-bar--parcel-list.png": "7fd09fba98387ba5",
   "variants/bulk-action-bar/bulk-action-bar--smart-select.narrow.png": "d46352eadd089c6e",
   "variants/bulk-action-bar/bulk-action-bar--smart-select.png": "6c464c2391beed81",
-  "variants/bulk-action-bar/bulk-action-bar--sticky-header.narrow.png": "58ae3541700b354c",
-  "variants/bulk-action-bar/bulk-action-bar--sticky-header.png": "dee7ee013e124f7c",
+  "variants/bulk-action-bar/bulk-action-bar--sticky-header.narrow.png": "fc40f7e8d73a5b46",
+  "variants/bulk-action-bar/bulk-action-bar--sticky-header.png": "35ae002bcee0d17d",
   "variants/bulk-action-bar/bulk-action-bar--toolbar-swap.narrow.png": "1a107fc656f5a4db",
   "variants/bulk-action-bar/bulk-action-bar--toolbar-swap.png": "64d3a22838931fd1",
   "variants/busy-state/busy-state--results.narrow.png": "98974cab6114a347",
@@ -1262,4 +1262,3 @@
   "variants/z-index/z-index--states.narrow.png": "4b0a0c70bdb0c1b1",
   "variants/z-index/z-index--states.png": "f7b3cafbea73a995"
 }
-
