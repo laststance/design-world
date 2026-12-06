@@ -1,33 +1,10 @@
-import { useSyncExternalStore } from 'react'
+import { useMediaQuery } from '../shared/use-media-query.ts'
 
 /** The width from which the groups of the form are open sections and no disclosures: Tailwind's `md`, 48rem. */
 const TABLET_AND_WIDER = '(min-width: 48rem)'
 
 /** The width from which the results stand beside the form: Tailwind's `lg`, 64rem. */
 const SIDE_BY_SIDE = '(min-width: 64rem)'
-
-/**
- * Tells whether a media query matches, and draws again when it starts or stops matching.
- *
- * The specimen page renders only in the browser, so the server has no answer to give and the query is taken not to
- * match.
- *
- * @param query - A media query.
- * @returns Whether the screen matches it.
- */
-function useMedia(query: string): boolean {
-  return useSyncExternalStore(
-    (notify) => {
-      const list = window.matchMedia(query)
-      list.addEventListener('change', notify)
-      return (): void => {
-        list.removeEventListener('change', notify)
-      }
-    },
-    () => window.matchMedia(query).matches,
-    () => false,
-  )
-}
 
 /**
  * Tells whether the screen is narrower than a tablet, which is where the form's groups fold into disclosures.
@@ -42,7 +19,7 @@ function useMedia(query: string): boolean {
  * ```
  */
 export function useIsNarrow(): boolean {
-  return !useMedia(TABLET_AND_WIDER)
+  return !useMediaQuery(TABLET_AND_WIDER)
 }
 
 /**
@@ -57,5 +34,5 @@ export function useIsNarrow(): boolean {
  * ```
  */
 export function useIsSideBySide(): boolean {
-  return useMedia(SIDE_BY_SIDE)
+  return useMediaQuery(SIDE_BY_SIDE)
 }

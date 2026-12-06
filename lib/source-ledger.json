@@ -208,6 +208,13 @@
       }
     },
     {
+      "hash": "0b0301033e87a6e17554ab67993ea98f616d9c9f85e234a482b4b4cdd6916ce8",
+      "to": {
+        "kind": "variant",
+        "variant": "card-grid--catalogue-with-category-rail"
+      }
+    },
+    {
       "hash": "0bca0dfa3b3b195bf208ac398e65a8c36cbcda02d9a79a4887360faf19607460",
       "to": {
         "kind": "variant",
@@ -1239,6 +1246,13 @@
       }
     },
     {
+      "hash": "4dff2d3235a8af1d4929053bfcfb4abbe6620a309b188c2d4de265cf0ca52ac9",
+      "to": {
+        "kind": "variant",
+        "variant": "holy-grail-layout--docs-three-column"
+      }
+    },
+    {
       "hash": "4e19db84e31dd2646e63796870faa052a70baef6ecb5082d2437b55d536c4d48",
       "to": {
         "kind": "not-brought-in",
@@ -1468,6 +1482,13 @@
         "kind": "check",
         "entry": "dashboard",
         "check": 3
+      }
+    },
+    {
+      "hash": "5accb05b4a9ffcf2cf0ecf1d971c4529fe494bf792bf44b0327ad23fe729c6b3",
+      "to": {
+        "kind": "variant",
+        "variant": "sidebar-layout--tinted-tab-sidebar"
       }
     },
     {
@@ -2088,6 +2109,13 @@
       }
     },
     {
+      "hash": "8575f259fab0c666f27ba37267749aa991725a23f45df9754c9a06006f2c9668",
+      "to": {
+        "kind": "variant",
+        "variant": "list--resource-list-with-undo"
+      }
+    },
+    {
       "hash": "866dfa3874b0bade8c06ccca741bb826b4d00c189bd61342c4d3e99aa2b993cd",
       "to": {
         "kind": "not-brought-in",
@@ -2370,6 +2398,13 @@
       "to": {
         "kind": "variant",
         "variant": "reading-progress--combo-gems"
+      }
+    },
+    {
+      "hash": "9738fd92dd7a42a08728334bb57b609f793ed81d03ca3381d8ac1da8bd7adde0",
+      "to": {
+        "kind": "variant",
+        "variant": "sidebar-layout--source-list-hero-action"
       }
     },
     {
@@ -2696,6 +2731,13 @@
       }
     },
     {
+      "hash": "a8a530b3f83bb975cf1cc512cfd1f23533e8cf56052f1959e7de4fdbed1fd10e",
+      "to": {
+        "kind": "variant",
+        "variant": "data-table--tabbed-selectable-table"
+      }
+    },
+    {
       "hash": "a8c33b8f9bc00b2bb7100c9f5f183f20213632b1d2c50a31097e755e6b6e3447",
       "to": {
         "kind": "variant",
@@ -2917,6 +2959,13 @@
       "to": {
         "kind": "variant",
         "variant": "dashboard--decay-timeline"
+      }
+    },
+    {
+      "hash": "b3ac886da547ec9b68fb24438cbd09a413c9bd98937b8e4a6961995a598f903b",
+      "to": {
+        "kind": "variant",
+        "variant": "sidebar-layout--grouped-collapsible-sidebar"
       }
     },
     {
@@ -3681,6 +3730,13 @@
       "to": {
         "kind": "not-brought-in",
         "reason": "test-output"
+      }
+    },
+    {
+      "hash": "e0a149e8ade88b3eb89913d9d6f47faf642c99cb310106f1f7b525b656d742db",
+      "to": {
+        "kind": "variant",
+        "variant": "dashboard--launcher-home"
       }
     },
     {
