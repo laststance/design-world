@@ -1485,7 +1485,7 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
       '@chromium',
     ],
     'specimen-mouse-targets.spec.ts': ['@desktop'],
-    'specimen-opening.spec.ts': ['@desktop', '@chromium'],
+    'specimen-opening.spec.ts': ['@desktop', '@chromium', '@chromium'],
     'specimen-scroll-cues.spec.ts': ['@desktop', '@chromium'],
     'specimen-shared-parts.spec.ts': [
       '@desktop',

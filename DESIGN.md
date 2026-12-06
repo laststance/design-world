@@ -2540,11 +2540,20 @@ antialiased`, `-moz-osx-font-smoothing: grayscale`), breaks a heading in balance
   its title (nine pages at 768px), while a page that fills its window starts at 24px: opened on its own, a static specimen stands
   under its padding (`align-items: start` on `.static-specimen` where `html` has no `data-framed`; framed in the stage, where its
   title and lead are hidden, the sample stays in the middle of the stage's window). An introduction, the paragraph that follows the
-  page's first heading, ran 1,158px on one line in an app screen: the document sets `max-width: 38rem` on `h1 + p` at no
-  specificity (a specimen that sets a narrower measure keeps it), so that the introduction of every app screen stands in it.
+  page's first heading, ran 1,158px on one line in an app screen: the document sets `max-width: 38rem` on the specimen's own
+  introduction (`[data-specimen-intro]`, the mark that `PickerPage`, `PopupDemoPage` and each specimen that writes a header of its
+  own put on the paragraph under their title, and the `.sp > h1 + .lead` of a static specimen) in `@layer base`, the layer under
+  Tailwind's utilities, so that a specimen that sets a narrower measure keeps it (`max-w-[572px]`). The rule never reads `h1 + p`:
+  a heading of a drawn sample (a shop's hero, an article's byline, a confirmation page's title, an email's header) has no
+  introduction, and the first version of the rule reached 564 paragraphs of the 631 pages, changed the used width or the lines of
+  132 of them, and overrode the `max-w-*` of 20, of which 14 stood in a drawn sample (nine cookie banners' shop page, a
+  confirmation page, a landing hero's three headlines and a product page's lead). A document rule that sets `max-width` on
+  anything else fails `specimens/specimen-document.test.ts`.
   Test: `tests/site/specimen-opening.spec.ts` opens every specimen page at 390, 768 and 1280px in a window of 1024px and reads where a
-  static specimen's first box starts (at most 32px: its padding and a little) and the widest line of the introduction (at most
-  38rem), proved on a page that is wrong in one way each.
+  static specimen's first box starts (at most 32px: its padding and a little) and the widest line of the introduction the rule
+  reaches (at most 38rem), and of the paragraph under the first heading when it lacks the mark (at most 38rem: an introduction
+  without its `data-specimen-intro` fails), proved on a page that is wrong in one way each and on three built pages (an
+  introduction, an introduction with a narrower measure of its own, a drawn sample).
 - **A scroll area shows that more lies beyond its edge** (the visual scan of production, `v1-scan-S04-11` and issue #249: 24 regions at
   390px, none with the fade of the blame view). A phone draws no scroll bar until the reader scrolls, so a table that ends flush at a
   column, a box that shows three whole rows and a code block that stops mid-line say nothing of what lies past them. An area gives

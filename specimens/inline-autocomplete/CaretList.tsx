@@ -124,7 +124,7 @@ export default function CaretList({
     <AppScreen>
       <div className={PAGE_CLASS}>
         <h1 className={TITLE_CLASS}>Shelf notes</h1>
-        <p className={LEAD_CLASS}>
+        <p data-specimen-intro className={LEAD_CLASS}>
           Type a letter and the guess fills in, selected. Keep typing to replace
           it.
         </p>

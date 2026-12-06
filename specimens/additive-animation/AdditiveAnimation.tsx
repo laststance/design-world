@@ -114,7 +114,7 @@ export default function AdditiveAnimation(): ReactElement {
           <h1 className="text-xl font-semibold text-neutral-50">
             Additive animation
           </h1>
-          <p className="text-sm text-neutral-300">
+          <p data-specimen-intro className="text-sm text-neutral-300">
             Press a direction, then press another while the box is still moving.
             Replace jumps; Add carries on.
           </p>

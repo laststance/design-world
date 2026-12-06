@@ -215,7 +215,7 @@ export default function ComboGems(): ReactElement {
           <h1 className="text-lg font-semibold">
             How a returned book finds its shelf
           </h1>
-          <p className="mt-1 text-sm text-neutral-300">
+          <p data-specimen-intro className="mt-1 text-sm text-neutral-300">
             Press the gem beside a block when you have read it. Marks within ten
             seconds of each other build a combo.
           </p>

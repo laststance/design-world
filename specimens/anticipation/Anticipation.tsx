@@ -82,7 +82,7 @@ export default function Anticipation(): ReactElement {
       <div className={PAGE_CLASS}>
         <header>
           <h1 className={TITLE_CLASS}>Anticipation</h1>
-          <p className={LEAD_CLASS}>
+          <p data-specimen-intro className={LEAD_CLASS}>
             A small move the other way, just before the main move, tells the eye
             what is about to happen. Press Go to play both icons, then compare.
           </p>

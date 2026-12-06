@@ -78,7 +78,7 @@ export default function TimeField(): ReactElement {
           <h1 className="text-xl font-semibold text-neutral-50">
             Book a visit
           </h1>
-          <p className="text-sm text-neutral-300">
+          <p data-specimen-intro className="text-sm text-neutral-300">
             Type a time into the first field, or step it with the arrow keys.
             Nothing is sent: the value is only written below.
           </p>

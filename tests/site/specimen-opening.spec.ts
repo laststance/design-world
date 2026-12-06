@@ -82,10 +82,16 @@ for (const part of pagesInParts(SPECIMEN_ADDRESSES)) {
               `${where}: the sample starts ${String(opening.sampleTopPx)}px from the top of the page`,
             )
           }
-          // An introduction that runs past 38rem
+          // An introduction that runs past 38rem, though the document's rule reaches it
           if (opening.introLinePx > INTRODUCTION_MAX_PX) {
             found.push(
               `${where}: a line of the introduction is ${String(opening.introLinePx)}px wide`,
+            )
+          }
+          // A sentence under the first heading that runs past 38rem and that no rule reaches: an introduction that lacks its mark
+          if (opening.unmarkedLinePx > INTRODUCTION_MAX_PX) {
+            found.push(
+              `${where}: a line of the paragraph under the first heading is ${String(opening.unmarkedLinePx)}px wide and it has no data-specimen-intro, the mark of the introduction (a drawn sample's own paragraph needs a measure of its own)`,
             )
           }
         }
@@ -103,7 +109,7 @@ for (const part of pagesInParts(SPECIMEN_ADDRESSES)) {
 // The read is tried here on pages that are wrong in one way each, so that a read that finds nothing can be told from a page
 // that has nothing to find
 test(
-  'the opening read names a short static page that a window centres and an introduction wider than 38rem, and passes a page at the top and an introduction in 38rem',
+  'the opening read names a short static page that a window centres, an introduction wider than 38rem and an unmarked first paragraph wider than 38rem, and passes a page at the top, an introduction in 38rem and a drawn sample that the rule does not reach',
   { tag: '@chromium' },
   async ({ page }) => {
     // Arrange
@@ -111,8 +117,8 @@ test(
     const words = 'A sentence of words that runs on and on. '.repeat(30)
     const staticPage = (placement: string): string =>
       `<style>body { margin: 0 } .static-specimen { display: grid; ${placement}; min-height: 100vh; padding: 24px; font: 16px/1.5 sans-serif }</style><div class="static-specimen"><main class="sp"><h1>Title</h1><p style="max-width: 37.75rem">A short lead.</p></main></div>`
-    const lead = (width: string): string =>
-      `<body style="margin: 0; font: 14px/1.5 sans-serif"><h1>Title</h1><p style="width: ${width}">${words}</p></body>`
+    const lead = (width: string, mark: string): string =>
+      `<body style="margin: 0; font: 14px/1.5 sans-serif"><h1>Title</h1><p ${mark} style="width: ${width}">${words}</p></body>`
 
     // Act
     await page.setContent(staticPage('place-items: center'))
@@ -121,15 +127,60 @@ test(
       staticPage('align-items: start; justify-items: center'),
     )
     const atTheTop = await fromPage(page)
-    await page.setContent(lead('1100px'))
+    await page.setContent(lead('1100px', 'data-specimen-intro'))
     const wide = await fromPage(page)
-    await page.setContent(lead('38rem'))
+    await page.setContent(lead('38rem', 'data-specimen-intro'))
     const narrow = await fromPage(page)
+    await page.setContent(lead('1100px', ''))
+    const unmarkedWide = await fromPage(page)
+    await page.setContent(lead('32rem', ''))
+    const sample = await fromPage(page)
 
     // Assert
     expect(centred.sampleTopPx).toBeGreaterThan(SAMPLE_TOP_MAX_PX)
     expect(atTheTop.sampleTopPx).toBe(24)
     expect(wide.introLinePx).toBeGreaterThan(INTRODUCTION_MAX_PX)
     expect(narrow.introLinePx).toBeLessThanOrEqual(INTRODUCTION_MAX_PX)
+    // A paragraph that no mark makes the introduction is read apart, and only when it runs wide
+    expect(unmarkedWide.introLinePx).toBe(0)
+    expect(unmarkedWide.unmarkedLinePx).toBeGreaterThan(INTRODUCTION_MAX_PX)
+    expect(sample.unmarkedLinePx).toBeLessThanOrEqual(INTRODUCTION_MAX_PX)
+  },
+)
+
+// The rule is tried on three built pages, one of each kind of paragraph that follows a first-level heading: the document
+// caps the introduction of a specimen at 38rem, lets a specimen's own narrower measure stand, and does not reach the
+// paragraph of a drawn sample (the shop's hero of a cookie banner's page, which sets 512px for itself)
+test(
+  'the document caps a specimen introduction at 38rem, keeps the narrower measure of one that sets it and leaves the paragraph of a drawn sample as its specimen set it',
+  { tag: '@chromium' },
+  async ({ page }) => {
+    // Arrange
+    await page.setViewportSize({ width: 1280, height: WINDOW_HEIGHT_PX })
+    const measureAfterFirstHeading = async (
+      address: string,
+    ): Promise<string> => {
+      await openWhole(page, address)
+      return page
+        .locator('h1 + p')
+        .first()
+        .evaluate((paragraph) => getComputedStyle(paragraph).maxWidth)
+    }
+
+    // Act
+    const introduction = await measureAfterFirstHeading(
+      '/specimens/back-to-top--article',
+    )
+    const narrowerIntroduction = await measureAfterFirstHeading(
+      '/specimens/hover--input-states',
+    )
+    const sample = await measureAfterFirstHeading(
+      '/specimens/cookie-consent-banner--modal-decline-accept',
+    )
+
+    // Assert
+    expect(introduction).toBe('608px')
+    expect(narrowerIntroduction).toBe('572px')
+    expect(sample).toBe('512px')
   },
 )
