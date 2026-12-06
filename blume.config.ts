@@ -28,6 +28,7 @@ import {
   atlasAreasMarkdown,
 } from './features/indexes/index-markdown.ts'
 import { licenceLinksMarkdown } from './features/licence/licence-links.ts'
+import { MEANING_FILE_NAME } from './features/search-meaning/meaning-file.ts'
 import {
   systemPageMarkdown,
   systemsIndexMarkdown,
@@ -249,6 +250,14 @@ const buildSteps: AstroIntegration = {
       injectRoute({
         pattern: '/variants/[id].json',
         entrypoint: projectFile('./features/variant-files/variant-endpoint.ts'),
+        prerender: true,
+      })
+      // The file the search dialog fetches beside its index when it first opens: the meaning layer's table and vectors
+      injectRoute({
+        pattern: `/${MEANING_FILE_NAME}`,
+        entrypoint: projectFile(
+          './features/search-meaning/meaning-endpoint.ts',
+        ),
         prerender: true,
       })
       injectRoute({

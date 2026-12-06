@@ -6,7 +6,13 @@ import {
   RESULT_POOL,
   type IndexedDocument,
 } from 'blume/components/layout/search/types.ts'
-import { buildOramaIndex, queryOramaIndex } from 'blume/search/orama-index.ts'
+import {
+  buildOramaIndex,
+  queryOramaFused,
+  queryOramaIndex,
+} from 'blume/search/orama-index.ts'
+
+import type { MeaningData } from './search-meaning.ts'
 
 /**
  * Asks Blume's own search, the engine the site's search box runs in a reader's browser, which pages it finds for each
@@ -21,6 +27,9 @@ import { buildOramaIndex, queryOramaIndex } from 'blume/search/orama-index.ts'
  *
  * @param documents - The documents of a search index, as `blume-search.json` holds them.
  * @param queries - The words typed into the search box, one string for each search.
+ * @param meaning - The meaning layer's files, read ({@link readMeaningFile}): with them the pages the words found are
+ * put in one order with the entries that are close in meaning, as the dialog does once it has fetched the layer; without
+ * them the words alone rank, as the dialog does until then.
  * @returns For each query, the routes of the pages the search ranks, best first, at most {@link RESULT_POOL}; an empty
  * list for a query that matches nothing.
  *
@@ -33,15 +42,30 @@ import { buildOramaIndex, queryOramaIndex } from 'blume/search/orama-index.ts'
 export async function searchRoutes(
   documents: readonly IndexedDocument[],
   queries: readonly string[],
+  meaning?: MeaningData,
 ): Promise<string[][]> {
   const database = await buildOramaIndex([...documents], undefined)
+  const byRoute = new Map(
+    documents.map((document) => [document.route, document]),
+  )
+  const filters = { locale: undefined, version: undefined }
   const answers: string[][] = []
   // One search after the other, on the one index, as a reader's searches are
   for (const query of queries) {
-    const pages = await queryOramaIndex(database, query, RESULT_POOL, {
-      locale: undefined,
-      version: undefined,
-    })
+    // With the meaning layer the dialog answers by the fused order, without it by the words
+    const pages =
+      meaning === undefined
+        ? await queryOramaIndex(database, query, RESULT_POOL, filters)
+        : (
+            await queryOramaFused(
+              database,
+              query,
+              RESULT_POOL,
+              filters,
+              meaning,
+              byRoute,
+            )
+          ).documents
     answers.push(pages.map((page) => page.route))
   }
   return answers

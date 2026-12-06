@@ -311,7 +311,13 @@ field keeps its name, "Search".
   out over `--dur-answer` and `--dur-leave`. If the dialog ever fades, it stays under those two times and only under
   `prefers-reduced-motion: no-preference`.
 - **Names.** A name typed whole puts its entry first: the title in English, and in Japanese a name the entry holds in
-  `namesJa` (`ドロワー`, `パンくずリスト`), which the build writes among the entry's search keywords. The question and
+  `namesJa` (`ドロワー`, `パンくずリスト`), which the build writes among the entry's search keywords. A name typed alone
+  (one English word, or one Japanese name that stands for one English word, "ダイアログ" for "dialog") has two more tiers
+  under that first one, each above every page that only holds the word: the pages it is another name of (the line "Also
+  called: Modal dialog, Dialog." of the entry's copy), then the pages whose title holds it ("Alert dialog"). A name
+  written in Katakana alone lists the pages that write it, or the English words it stands for, and no page that holds
+  only a pair of its letters: such a row carries no mark and gives the reader nothing to read; a name no page writes
+  keeps the pages it matches by pairs, as a description does. The question and
   each Japanese keyword are compared with the width of the letters, the spaces, the middle dot and every mark folded,
   so "ドラッグ・アンド・ドロップ" and "ドラッグアンドドロップ" are one name; only a name can equal a question, since a
   phrase of `describedAsJa` is a sentence. No page shows `namesJa`: the entry page, its Markdown copy and the dialog's
@@ -325,6 +331,21 @@ field keeps its name, "Search".
   another entry's thing as its own and never carries the words of a question of the development set: the writer sees
   the entry's title, area, description and phrases only. `pnpm keywords:fix` writes the keywords from them. A search
   miss is first a word that no field of the entry holds, so a miss is answered by a phrase and not by a rule.
+- **Meaning.** The words answer first and at once. The dialog fetches `search-meaning.bin.gz` beside the index when it
+  first opens, once the index is built (no page loads any of it before: a page weighs what it weighed), and when the file
+  has arrived it puts the pages the words found and the entries that are close in meaning in one order: a page's value is
+  0.6 of its words' value (divided by the largest of the question) and 0.4 of the entry's closeness in meaning (the
+  mean and the best of the cosines of the question's vector with the entry's three vectors, scaled from 0 at the 20th
+  best entry to 1 at the best). The pages the question names stay first. A question that no word found finds nothing
+  ("the a of an" is still a miss: the layer never answers alone). The list on screen is answered again only if the
+  reader has not moved in it (an arrow or page key, the wheel, a finger, a press, a pointer that moved onto a row; a row
+  that slid under a pointer at rest is no move), and the new list replaces the old in one step, with no empty frame between,
+  so that no row blinks or moves; a query typed after the file has arrived is answered in the fused order at once. A row
+  that no word of the question found, which the meaning put in the list, says so under its title: "Close in meaning"
+  (`[data-blume-search-meaning]`, the excerpt's small grey type), so that no row stands in the list with no reason. The
+  file is 3.3 MB over the wire (the table of word vectors of `potion-multilingual-128M`, cut to the pieces the catalog's
+  text uses, in int8, and the entries' vectors; `features/search-meaning/meaning-budget.test.ts` holds the budget at
+  4.6 MB), and the model's licence stands beside it and on `/licence`.
 - **Marks.** A mark stands on a whole word that the index matched, in white (`--fg`) on `--line-2` (11.4:1): never on
   a little word of a question ("the", "a", "in", "that"), never on a direction or a joining word the index reads
   ("on", "off", "up", "out", "over", "to", "one", "something", "between", "after"; a word still being typed that
@@ -340,8 +361,10 @@ field keeps its name, "Search".
   fences it stands only where the text goes on in the middle of a sentence: none after a full stop or before a line, and
   none before a sentence's first word. The count in a filter chip is `--fg-3` on an unselected chip and the chip's own black on the selected
   one, with no opacity: Blume's count, the chip's grey at 0.6 of its strength, was 4.05:1.
-- **Excerpt.** The excerpt under a result's title is cut from one part of the entry: the line of the page's plain text
-  that holds the match (its definition, its other names, a near entry, its used-for text, a variant's line), never across
+- **Excerpt.** The excerpt under a result's title is cut from one part of the entry: the first line of the page's plain text
+  that holds the match and says something about the thing (its definition, a near entry, its used-for text, a variant's
+  line), and not the line of its other names ("Also called: …"), a credit or a citation ("… Look for: …") unless only such
+  a line holds the match, never across
   the end of one part into the next ("…lets the reader dismiss it sooner Used for Dialogs…" ran two parts into one run of
   words). A line that is a label standing alone ("Used for", "Variants") goes on into the line under it, so that no row
   shows a bare label. The window follows the rules of "Marks": it begins and ends between words, opens on the part's

@@ -7,6 +7,13 @@ import {
   shownOf,
   snippetOf,
 } from './blume-search.ts'
+import {
+  embedMeaning,
+  meaningDataOf,
+  packMeaning,
+  parseMeaning,
+  quantiseVectors,
+} from './search-meaning.ts'
 
 /** A page of a made-up index, as `blume-search.json` writes one. */
 function pageOf(
@@ -453,6 +460,231 @@ test('marks the word of a result that holds another form of the verb the questio
 
   // Assert
   expect(marked).toEqual(['tip', 'hovered'])
+})
+
+test('puts the pages named dialog ahead of a page that only mentions dialogs, for the Japanese name of a dialog typed alone', async () => {
+  // Arrange
+  const documents = [
+    pageOf(
+      '/things/elevation',
+      'Elevation',
+      ['shadow', 'dialog dialog dialog'],
+      'Elevation lifts cards, menus and dialogs. A dialog sits above a dialog.',
+    ),
+    pageOf('/things/alert-dialog', 'Alert dialog', ['warning']),
+    pageOf(
+      '/things/modal',
+      'Modal',
+      ['blocking'],
+      'A modal blocks the page.\nAlso called: Modal dialog, Dialog.',
+    ),
+  ]
+
+  // Act
+  const [routes] = await searchRoutes(documents, ['ダイアログ'])
+
+  // Assert
+  expect(routes).toEqual([
+    '/things/modal',
+    '/things/alert-dialog',
+    '/things/elevation',
+  ])
+})
+
+test('puts the page that is also called the one word of the question ahead of a page that holds the word in its title', async () => {
+  // Arrange
+  const documents = [
+    pageOf('/things/alert-dialog', 'Alert dialog', ['warning']),
+    pageOf(
+      '/things/modal',
+      'Modal',
+      ['blocking'],
+      'A modal blocks the page.\nAlso called: Modal dialog, Dialog.',
+    ),
+  ]
+
+  // Act
+  const [routes] = await searchRoutes(documents, ['dialog'])
+
+  // Assert
+  expect(routes).toEqual(['/things/modal', '/things/alert-dialog'])
+})
+
+test('lists, for a name written in Katakana and typed alone, the pages that write the name and not a page that holds only pairs of its letters', async () => {
+  // Arrange
+  const documents = [
+    pageOf('/things/lamp', 'Lamp', ['light', 'ランプのあかり']),
+    pageOf('/things/pager', 'Pager', [
+      'beeper',
+      'ランドセルを背負う',
+      'インプットの欄',
+    ]),
+  ]
+
+  // Act
+  const [routes] = await searchRoutes(documents, ['ランプ'])
+
+  // Assert
+  expect(routes).toEqual(['/things/lamp'])
+})
+
+test('keeps the pairs of letters for a Katakana name that no page writes, as it does for a description', async () => {
+  // Arrange
+  const documents = [
+    pageOf('/things/pager', 'Pager', [
+      'beeper',
+      'ランドセルを背負う',
+      'インプットの欄',
+    ]),
+  ]
+
+  // Act
+  const [routes] = await searchRoutes(documents, ['ランプ'])
+
+  // Assert
+  expect(routes).toEqual(['/things/pager'])
+})
+
+test('shows the sentence about the thing under a result and not the line of its other names, though that line is where the word first stands', () => {
+  // Arrange
+  const document = {
+    route: '/atlas/components/button',
+    title: 'Button',
+    description: 'A control that runs one action.',
+    content:
+      'A control that runs one action.\nAlso called: Push button, Command button.\nUsed for\nA button stands where a person commits to something.',
+  }
+
+  // Act
+  const shown = shownOf(document, 'button')
+
+  // Assert
+  expect(shown.excerpt).toBe(
+    'A <mark>button</mark> stands where a person commits to something.',
+  )
+})
+
+test('shows the line of other names when it is the only line that holds the word', () => {
+  // Arrange
+  const document = {
+    route: '/atlas/components/select',
+    title: 'Select',
+    description: 'A form control that opens a list of options.',
+    content:
+      'A form control that opens a list of options.\nAlso called: Dropdown, Select box.\nUsed for\nForms that need one answer.',
+  }
+
+  // Act
+  const shown = shownOf(document, 'dropdown')
+
+  // Assert
+  expect(shown.excerpt).toBe('Also called: <mark>Dropdown</mark>, Select box.')
+})
+
+test('does not show a citation or a credit while a sentence about the thing holds the word', () => {
+  // Arrange
+  const document = {
+    route: '/atlas/components/button',
+    title: 'Button',
+    description: '',
+    content:
+      'Read\nButton (The Component Gallery, Reference). Look for: the heading "Button" and the text under it.\nCheck\nThe button is at least 44 by 44 px.',
+  }
+
+  // Act
+  const shown = shownOf(document, 'button')
+
+  // Assert
+  expect(shown.excerpt).toBe('The <mark>button</mark> is at least 44 by 44 px.')
+})
+
+/**
+ * Makes the made-up meaning files of the tests below: "cat" and "feline" point along the first of two numbers, "dog"
+ * along the second, "pet" between them, and each entry has the one text for its three vectors.
+ *
+ * @param entries - Each entry's route and the one text of its vectors.
+ * @returns The files, read as the dialog reads them.
+ */
+function madeUpMeaning(entries: readonly { route: string; text: string }[]) {
+  const base = {
+    bagScales: new Float32Array(0),
+    bags: new Int8Array(0),
+    dim: 2,
+    pieces: [
+      ['▁cat', -1],
+      ['▁feline', -1],
+      ['▁dog', -1],
+      ['▁pet', -1],
+    ] as const,
+    routes: [],
+    scales: new Float32Array([1 / 127, 1 / 127, 1 / 127, 1 / 127]),
+    table: new Int8Array([127, 0, 120, 30, 0, 127, 90, 90]),
+  }
+  const data = meaningDataOf(base)
+  const vectors = entries.flatMap(({ text }) =>
+    [text, text, text].map((bag) => embedMeaning(data, bag)),
+  )
+  const { rows, scales } = quantiseVectors(vectors)
+  return parseMeaning(
+    packMeaning({
+      ...base,
+      bagScales: scales,
+      bags: rows,
+      routes: entries.map(({ route }) => route),
+    }),
+  )
+}
+
+test('puts the entry close in meaning ahead of an entry that the words rank first, when the words tell them apart by little', async () => {
+  // Arrange
+  const documents = [
+    pageOf('/things/dog', 'Dog', ['pet', 'pet']),
+    pageOf('/things/cat', 'Cat', ['pet']),
+  ]
+  const meaning = madeUpMeaning([
+    { route: '/things/dog', text: 'dog' },
+    { route: '/things/cat', text: 'cat' },
+  ])
+
+  // Act
+  const [byWords] = await searchRoutes(documents, ['feline pet'])
+  const [byMeaning] = await searchRoutes(documents, ['feline pet'], meaning)
+
+  // Assert
+  expect(byWords).toEqual(['/things/dog', '/things/cat'])
+  expect(byMeaning).toEqual(['/things/cat', '/things/dog'])
+})
+
+test('brings in an entry that no word of the question found when its vectors are close to the question', async () => {
+  // Arrange
+  const documents = [
+    pageOf('/things/pet-shop', 'Pet shop', ['pet']),
+    pageOf('/things/tabby', 'Tabby', ['whiskers']),
+    pageOf('/things/hound', 'Hound', ['bark']),
+  ]
+  const meaning = madeUpMeaning([
+    { route: '/things/pet-shop', text: 'dog' },
+    { route: '/things/tabby', text: 'cat' },
+    { route: '/things/hound', text: 'dog' },
+  ])
+
+  // Act
+  const [routes] = await searchRoutes(documents, ['feline pet'], meaning)
+
+  // Assert
+  expect(routes).toEqual(['/things/pet-shop', '/things/tabby'])
+})
+
+test('finds nothing for a sentence of little words even with the meaning layer, so that the site still says there is no match', async () => {
+  // Arrange
+  const documents = [pageOf('/things/dog', 'Dog', ['pet'])]
+  const meaning = madeUpMeaning([{ route: '/things/dog', text: 'dog' }])
+
+  // Act
+  const [routes] = await searchRoutes(documents, ['the a of an'], meaning)
+
+  // Assert
+  expect(routes).toEqual([])
 })
 
 test('puts the page that holds two of the three words of the question above a page that holds one of them in every field', async () => {

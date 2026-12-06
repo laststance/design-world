@@ -13,6 +13,10 @@
  * `lib/search-names-questions.json` (the Japanese names of plain parts that a reviewer typed alone); their rules are in
  * `lib/search-dev-set.ts`. The report counts each file as a group.
  *
+ * It ranks as a reader's browser does once it has fetched the meaning layer: the words' order fused with the entries'
+ * closeness in meaning (`dist/search-meaning.bin.gz`, which the build writes). `pnpm search:dev --words` ranks by the
+ * words alone, as the dialog does until the layer arrives.
+ *
  * `pnpm search:dev --held` asks the held-aside questions of `lib/search-held-questions.json` instead and prints counts
  * alone, with no question and no miss: that set is never read while tuning, and is asked once, at the end of a piece
  * of work, for the number that forecasts a frozen proof.
@@ -30,6 +34,7 @@ import {
   rankQuestions,
   rateWithin,
 } from '../lib/search-dev-set.ts'
+import { readMeaningFile } from '../lib/search-meaning.ts'
 
 /** Where the build writes the index the search box reads. */
 const SEARCH_INDEX = 'dist/blume-search.json'
@@ -50,6 +55,9 @@ const TUNED_FILES = [
 /** The file of the questions held aside. */
 const HELD_FILE = 'lib/search-held-questions.json'
 
+/** Where the build writes the meaning layer's file, which the dialog fetches beside the index. */
+const MEANING_FILE = 'dist/search-meaning.bin.gz'
+
 // Without a build there is no index to ask
 if (!existsSync(SEARCH_INDEX)) {
   console.error(`${SEARCH_INDEX} is missing: run pnpm build first.`)
@@ -57,6 +65,13 @@ if (!existsSync(SEARCH_INDEX)) {
 }
 
 const isHeld = process.argv.includes('--held')
+// The words alone, as the dialog ranks until the meaning layer has been fetched; otherwise the layer is read from the build
+const wordsOnly = process.argv.includes('--words')
+if (!wordsOnly && !existsSync(MEANING_FILE)) {
+  console.error(`${MEANING_FILE} is missing: run pnpm build first.`)
+  process.exit(2)
+}
+const meaning = wordsOnly ? undefined : readMeaningFile(MEANING_FILE)
 const catalog = loadCatalog()
 const documents: Parameters<typeof searchRoutes>[0] = JSON.parse(
   readFileSync(SEARCH_INDEX, 'utf8'),
@@ -75,6 +90,7 @@ const groups = new Map(
 const results = await searchRoutes(
   documents,
   questions.map((question) => question.question),
+  meaning,
 )
 const ranked = rankQuestions(
   questions,
