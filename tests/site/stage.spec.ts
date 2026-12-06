@@ -298,9 +298,10 @@ test('the stage of an entry with one variant is named after that variant', async
   await page.setViewportSize({ width: 1280, height: 720 })
 
   // Act
-  await page.goto('/atlas/components/modal')
+  // Modal had one variant until #266 gave it three: the Abbreviation entry has the one
+  await page.goto('/atlas/typography/abbreviation')
   const stageView = page.getByRole('group', {
-    name: 'Confirmation',
+    name: 'The short form after the full phrase',
     exact: true,
   })
 
