@@ -116,64 +116,105 @@ function readChunks(file: Uint8Array): {
   return { header, compressed }
 }
 
-/**
- * Predicts a byte from the bytes around it, by the filter its row names (PNG specification, 9.2).
- *
- * @param filter - The row's filter type, 0 to 4.
- * @param left - The byte of the same channel in the pixel to the left.
- * @param above - The byte of the same channel in the pixel above.
- * @param upperLeft - The byte of the same channel in the pixel above and to the left.
- * @returns The prediction, which the stored byte is added to.
- * @throws When the filter is none of the five the specification names.
- */
-function predictionOf(
-  filter: number,
-  left: number,
-  above: number,
-  upperLeft: number,
-): number {
-  const predictions: Readonly<Record<number, number>> = {
-    0: 0,
-    1: left,
-    2: above,
-    3: Math.floor((left + above) / 2),
-    4: paeth(left, above, upperLeft),
-  }
-  const prediction = predictions[filter]
-  // A filter the specification does not know makes the file unreadable
-  if (prediction === undefined) {
-    throw new Error(`The PNG file has an unknown filter, ${String(filter)}.`)
-  }
-  return prediction
+/** What a row's filter is undone with. */
+interface FilteredRow {
+  /** The row's bytes as they were stored, which the filter is undone in. */
+  readonly row: Uint8Array
+  /** The bytes of the row above, already read; zeros above the first row. */
+  readonly above: Uint8Array
+  /** How many bytes a pixel takes: the pixel to the left of a byte stands that many bytes before it. */
+  readonly channels: number
 }
 
 /**
- * Reads the three pixels that a byte is predicted from: the one to its left, the one above it and the one above and to
- * its left, in the same channel. Outside the picture they are 0.
+ * Leaves a row of the None filter (0) as it was stored (PNG specification, 9.2).
  *
- * {@link unfilter} calls it for every byte.
- *
- * @param pixels - The pixels read so far.
- * @param at - Where the byte stands in `pixels`.
- * @param place - The byte's row, and its place in its row.
- * @param header - The picture's size and channels.
- * @returns The byte to the left, the byte above and the byte above and to the left.
+ * {@link unfilter} calls it through {@link UNDO_FILTER}.
  */
-function neighboursOf(
-  pixels: Uint8Array,
-  at: number,
-  place: { row: number; index: number },
-  header: PngHeader,
-): [number, number, number] {
-  const stride = header.width * header.channels
-  const hasLeft = place.index >= header.channels
-  const hasAbove = place.row > 0
-  return [
-    hasLeft ? (pixels[at - header.channels] ?? 0) : 0,
-    hasAbove ? (pixels[at - stride] ?? 0) : 0,
-    hasLeft && hasAbove ? (pixels[at - stride - header.channels] ?? 0) : 0,
-  ]
+function undoNone(): void {
+  // The stored bytes are the pixels
 }
+
+/**
+ * Undoes the Sub filter (1) of a row: each byte is stored as its difference from the same channel of the pixel to its
+ * left (PNG specification, 9.2).
+ *
+ * {@link unfilter} calls it through {@link UNDO_FILTER}.
+ *
+ * @param filtered - The row, the row above it and the bytes of a pixel.
+ */
+function undoSub({ row, channels }: FilteredRow): void {
+  // The first pixel has nothing to its left and stays as stored
+  for (let index = channels; index < row.length; index += 1) {
+    row[index] = ((row[index] ?? 0) + (row[index - channels] ?? 0)) & 0xff
+  }
+}
+
+/**
+ * Undoes the Up filter (2) of a row: each byte is stored as its difference from the same byte of the row above (PNG
+ * specification, 9.2).
+ *
+ * {@link unfilter} calls it through {@link UNDO_FILTER}.
+ *
+ * @param filtered - The row, the row above it and the bytes of a pixel.
+ */
+function undoUp({ row, above }: FilteredRow): void {
+  // Each byte of the row
+  for (let index = 0; index < row.length; index += 1) {
+    row[index] = ((row[index] ?? 0) + (above[index] ?? 0)) & 0xff
+  }
+}
+
+/**
+ * Undoes the Average filter (3) of a row: each byte is stored as its difference from the mean, rounded down, of the
+ * byte to its left and the byte above it (PNG specification, 9.2).
+ *
+ * {@link unfilter} calls it through {@link UNDO_FILTER}.
+ *
+ * @param filtered - The row, the row above it and the bytes of a pixel.
+ */
+function undoAverage({ row, above, channels }: FilteredRow): void {
+  // Each byte of the row; a place before the row's first pixel holds nothing and reads as 0
+  for (let index = 0; index < row.length; index += 1) {
+    const mean = Math.floor(
+      ((row[index - channels] ?? 0) + (above[index] ?? 0)) / 2,
+    )
+    row[index] = ((row[index] ?? 0) + mean) & 0xff
+  }
+}
+
+/**
+ * Undoes the Paeth filter (4) of a row: each byte is stored as its difference from the {@link paeth} predictor of the
+ * bytes to its left, above it and above and to its left (PNG specification, 9.2).
+ *
+ * {@link unfilter} calls it through {@link UNDO_FILTER}.
+ *
+ * @param filtered - The row, the row above it and the bytes of a pixel.
+ */
+function undoPaeth({ row, above, channels }: FilteredRow): void {
+  // Each byte of the row; a place before the row's first pixel holds nothing and reads as 0
+  for (let index = 0; index < row.length; index += 1) {
+    const predicted = paeth(
+      row[index - channels] ?? 0,
+      above[index] ?? 0,
+      above[index - channels] ?? 0,
+    )
+    row[index] = ((row[index] ?? 0) + predicted) & 0xff
+  }
+}
+
+/**
+ * How a row of each filter type is read, by the number its first byte names (PNG specification, 9.2). A row is undone by
+ * one loop of its own filter, with nothing made for a byte: a still is a few million bytes, and the unit suite decodes
+ * the cover of every area under coverage.
+ */
+const UNDO_FILTER: readonly ((filtered: FilteredRow) => void)[] = [
+  undoNone,
+  undoSub,
+  undoUp,
+  undoAverage,
+  undoPaeth,
+]
 
 /**
  * Undoes the filters of the rows: each byte of a row is stored as its difference from a prediction made out of the
@@ -189,24 +230,22 @@ function neighboursOf(
 function unfilter(rows: Uint8Array, header: PngHeader): Uint8Array {
   const stride = header.width * header.channels
   const pixels = new Uint8Array(header.height * stride)
+  // Above the first row there is nothing: every byte predicted from it is predicted from 0
+  let above: Uint8Array = new Uint8Array(stride)
   // Each row starts with the byte that names how it was filtered
-  for (let row = 0; row < header.height; row += 1) {
-    const filter = rows[row * (stride + 1)] ?? 0
-    const source = row * (stride + 1) + 1
-    // Each byte is added to the prediction from the pixels already read
-    for (let index = 0; index < stride; index += 1) {
-      const at = row * stride + index
-      const [left, above, upperLeft] = neighboursOf(
-        pixels,
-        at,
-        { row, index },
-        header,
-      )
-      pixels[at] =
-        ((rows[source + index] ?? 0) +
-          predictionOf(filter, left, above, upperLeft)) &
-        0xff
+  for (let line = 0; line < header.height; line += 1) {
+    const source = line * (stride + 1)
+    const filter = rows[source] ?? 0
+    const undo = UNDO_FILTER[filter]
+    // A filter the specification does not know makes the file unreadable
+    if (undo === undefined) {
+      throw new Error(`The PNG file has an unknown filter, ${String(filter)}.`)
     }
+    const row = pixels.subarray(line * stride, (line + 1) * stride)
+    // The stored bytes go in as they are, and the filter is undone where they stand
+    row.set(rows.subarray(source + 1, source + 1 + stride))
+    undo({ row, above, channels: header.channels })
+    above = row
   }
   return pixels
 }
