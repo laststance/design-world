@@ -347,15 +347,28 @@ test.describe('the wheel closing where motion is welcome', () => {
       .getByRole('menuitem', { name: 'Brush' })
       .evaluate((item) => {
         const style = getComputedStyle(item)
+        const properties = style.transitionProperty.split(', ')
+        const seconds = style.transitionDuration
+          .split(', ')
+          .map((duration) => Number.parseFloat(duration))
         return {
-          properties: style.transitionProperty,
-          seconds: Number.parseFloat(style.transitionDuration),
+          properties,
+          // A list of durations shorter than the properties' repeats from its start, as CSS reads it (one duration serves them all)
+          opacitySeconds:
+            seconds[properties.indexOf('opacity') % seconds.length],
         }
       })
 
     // Assert
-    expect(motion.properties).toBe('translate, opacity')
-    expect(motion.seconds).toBeGreaterThanOrEqual(0.1)
+    // The properties are named, one by one (the hover and the press of an item move its border and its ground too), and
+    // never `all`
+    expect(motion.properties).toEqual([
+      'translate',
+      'opacity',
+      'border-color',
+      'background-color',
+    ])
+    expect(motion.opacitySeconds).toBeGreaterThanOrEqual(0.1)
   })
 })
 
