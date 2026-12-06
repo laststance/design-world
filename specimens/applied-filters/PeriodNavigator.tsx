@@ -8,6 +8,7 @@ import { RadioRow } from '../shared/RadioRow.tsx'
 import {
   ARROW_CLASS,
   BUTTON_CLASS,
+  ICON_FIRST_BUTTON_CLASS,
   NAVIGATOR_LABEL_CLASS,
   STEPPER_CLASS,
   TOOLBAR_CLASS,
@@ -130,7 +131,7 @@ export default function PeriodNavigator(): ReactElement {
               </button>
               <button
                 aria-label="Reset the view"
-                className={BUTTON_CLASS}
+                className={ICON_FIRST_BUTTON_CLASS}
                 onClick={() => {
                   setState(STARTING_NAVIGATOR)
                 }}

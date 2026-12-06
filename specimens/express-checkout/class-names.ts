@@ -22,11 +22,13 @@ export const CHECKOUT_BACKDROP_CLASS =
   'fixed inset-0 bg-black/60 motion-safe:transition-opacity motion-safe:duration-300 data-ending-style:opacity-0 data-starting-style:opacity-0'
 
 /**
- * The sheet: a white panel in the middle of the window that scrolls inside itself when the window is short. On a phone it
- * is almost the window's whole width.
+ * The sheet: a white panel with its top edge fixed near the top of the window (the larger of 1rem and 8% of the window's
+ * height), which scrolls inside itself when the window is short. Its top never moves, so that "See more" opens the other
+ * wallets downward and the pressed button stays under the pointer (a sheet centred on the window re-centred, and moved
+ * the button 40px, when its height changed). On a phone it is almost the window's whole width.
  */
 export const CHECKOUT_POPUP_CLASS =
-  'fixed top-1/2 left-1/2 max-h-[calc(100dvh-1rem)] w-[min(26rem,calc(100vw-1rem))] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-3xl bg-white px-5 pt-5 text-neutral-900 shadow-[0_24px_64px_rgb(0_0_0/0.45)] outline-none data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 motion-safe:transition-[scale,opacity] motion-safe:duration-200 motion-safe:ease-out'
+  'fixed top-[max(1rem,8dvh)] left-1/2 max-h-[calc(100dvh-max(1rem,8dvh)-1rem)] w-[min(26rem,calc(100vw-1rem))] -translate-x-1/2 overflow-y-auto rounded-3xl bg-white px-5 pt-5 text-neutral-900 shadow-[0_24px_64px_rgb(0_0_0/0.45)] outline-none data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 motion-safe:transition-[scale,opacity] motion-safe:duration-200 motion-safe:ease-out'
 
 /** The head of the sheet: the round picture, the title, the sum and the close button. */
 export const CHECKOUT_HEAD_CLASS =
@@ -45,8 +47,21 @@ export const CHECKOUT_WALLET_CLASS = `flex min-h-14 w-full cursor-pointer flex-w
 /** A second wallet inside "See more": the same shape with a quieter fill. */
 export const CHECKOUT_OTHER_WALLET_CLASS = `flex min-h-12 w-full cursor-pointer items-center justify-center gap-3 rounded-lg border border-neutral-400 bg-white px-4 text-base font-medium text-neutral-900 hover:bg-neutral-100 active:brightness-[0.82] aria-busy:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 motion-safe:transition-[background-color,filter] motion-safe:duration-150 ${PRESS_GIVE_CLASS}`
 
-/** The "See more" control: words and a chevron, in a blue that reads on white. */
-export const CHECKOUT_MORE_CLASS = `mx-auto flex min-h-11 min-w-28 cursor-pointer items-center justify-center gap-1 rounded-lg px-3 text-sm font-medium text-blue-700 hover:underline active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 ${PRESS_GIVE_CLASS}`
+/**
+ * The panel of the other wallets: it opens from 0 to its height over 200ms (Base UI sets `--collapsible-panel-height`), so
+ * that the rows come in under the pressed "See more" and the rows below follow. Its content keeps 4px round the buttons,
+ * inside the clip, so that their focus rings (2px wide, 2px off) are not cut; the panel's own margin gives that room back.
+ */
+export const CHECKOUT_MORE_PANEL_CLASS =
+  '-mx-1 h-(--collapsible-panel-height) overflow-hidden data-ending-style:h-0 data-starting-style:h-0 motion-safe:transition-[height] motion-safe:duration-200 motion-safe:ease-out'
+
+/** What the panel of the other wallets says it is about: the height it opens by, so that the motion of a layout property is the subject and no accident (`DESIGN.md`, "A movement is drawn by the graphics processor"). */
+export const CHECKOUT_MORE_PANEL_SUBJECT = {
+  'data-layout-motion': 'height',
+} as const
+
+/** The "See more" control: words and a chevron after them, in a blue that reads on white. The chevron's side (the right) has 2px less room than the words' side (`pr-2.5`, `pl-3`). */
+export const CHECKOUT_MORE_CLASS = `mx-auto flex min-h-11 min-w-28 cursor-pointer items-center justify-center gap-1 rounded-lg pr-2.5 pl-3 text-sm font-medium text-blue-700 hover:underline active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 ${PRESS_GIVE_CLASS}`
 
 /** The divider with its words: a line, "Pay with", a line. */
 export const CHECKOUT_DIVIDER_CLASS =
@@ -62,12 +77,12 @@ export const CHECKOUT_FIELD_CLASS =
 /** The sentence under a wrong field. */
 export const CHECKOUT_ERROR_CLASS = 'text-sm font-medium text-red-700'
 
-/** The saved ways to pay: one rounded box that holds a row for each. */
+/** The saved ways to pay: one rounded box (16px corners) that holds a row for each, 9px in from its edge. */
 export const CHECKOUT_METHODS_CLASS =
   'flex flex-col gap-2 rounded-2xl border border-neutral-300 p-2'
 
-/** One saved way to pay: a row 56 px tall with a round mark that is filled when it is the one chosen. */
-export const CHECKOUT_METHOD_CLASS = `group flex min-h-14 w-full cursor-pointer items-center gap-3 rounded-xl border border-transparent bg-neutral-100 px-3 text-left text-base text-neutral-900 hover:bg-neutral-200 active:brightness-[0.82] data-checked:border-neutral-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 motion-safe:transition-[background-color,filter] motion-safe:duration-150 ${PRESS_GIVE_CLASS}`
+/** One saved way to pay: a row 56 px tall with a round mark that is filled when it is the one chosen. Its corners are the box's minus the 9px between their edges (16 - 9 = 7px). */
+export const CHECKOUT_METHOD_CLASS = `group flex min-h-14 w-full cursor-pointer items-center gap-3 rounded-[7px] border border-transparent bg-neutral-100 px-3 text-left text-base text-neutral-900 hover:bg-neutral-200 active:brightness-[0.82] data-checked:border-neutral-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 motion-safe:transition-[background-color,filter] motion-safe:duration-150 ${PRESS_GIVE_CLASS}`
 
 /** The round mark of a saved way to pay. */
 export const CHECKOUT_RADIO_MARK_CLASS =

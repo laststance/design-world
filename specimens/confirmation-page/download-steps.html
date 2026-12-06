@@ -483,16 +483,27 @@
     text-underline-offset: 4px;
   }
   .cp-again {
-    display: none;
     padding: 8px 14px;
     border-radius: 10px;
     background: rgba(255, 255, 255, 0.16);
     font-size: 0.9375rem;
     line-height: 1.45;
+    visibility: hidden;
+    opacity: 0;
   }
   .cp-again:target,
   .cp-again.is-shown {
-    display: block;
+    visibility: visible;
+    opacity: 1;
+  }
+  /* The line is kept in its place from the start: a press only shows it, so nothing under the pressed control moves. It
+     fades in and out, and a hidden line is out of the page's tree until it shows. */
+  @media (prefers-reduced-motion: no-preference) {
+    .cp-again {
+      transition:
+        opacity 0.2s ease,
+        visibility 0.2s;
+    }
   }
 
   /* Hover answers only where a pointer hovers; a tap leaves nothing lit */

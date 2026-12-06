@@ -135,7 +135,7 @@ const NAMED_STATES: readonly NamedState[] = [
       'Log in with a wrong box gives it a rose edge and a sentence with the word Error and a cross.',
     sample: (
       <BoxSample
-        error="Enter your email address, like name@example.com."
+        error="Enter an email address."
         look={PINNED_DIALOG_BOX_CLASS.invalid}
       />
     ),

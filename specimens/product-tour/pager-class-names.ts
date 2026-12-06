@@ -7,6 +7,8 @@
  * once behind its own selector on the real button, and once pinned as plain classes on the sample of the state key.
  */
 
+import { SCRIM_FADE_CLASS } from '../shared/modal-class-names.ts'
+
 /** The keyframes of a picture coming in: it fades in and slides 28 px, from the right as the reader goes on and from the left as they go back. */
 export const PAGER_KEYFRAMES = `
 @keyframes pager-in-forward {
@@ -22,10 +24,10 @@ export const PAGER_KEYFRAMES = `
 /**
  * The layer the tour stands on: the whole window, with the card and the pager in its middle and the close button at its
  * corner. It takes no press itself, so that a press beside the card reaches the backdrop and closes the tour; the card,
- * the pager and the close button take their own.
+ * the pager and the close button take their own. It fades with the backdrop, on the backdrop's own duration and curve
+ * ({@link SCRIM_FADE_CLASS}), so that the card and the dimming arrive and leave together.
  */
-export const TOUR_LAYER_CLASS =
-  'pointer-events-none fixed inset-0 flex flex-col items-center justify-center gap-4 p-4 outline-none data-ending-style:opacity-0 data-starting-style:opacity-0 motion-safe:transition-opacity motion-safe:duration-200'
+export const TOUR_LAYER_CLASS = `pointer-events-none fixed inset-0 flex flex-col items-center justify-center gap-4 p-4 outline-none data-ending-style:opacity-0 data-starting-style:opacity-0 ${SCRIM_FADE_CLASS}`
 
 /** The card: a light surface that holds the picture and its caption. */
 export const TOUR_CARD_CLASS =

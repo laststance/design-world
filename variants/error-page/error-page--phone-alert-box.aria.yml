@@ -7,6 +7,7 @@
   - link "Go to the forms service":
     - /url: "#sp-top"
   - paragraph: The second document did not upload. Try it again once the first step is done.
+  - paragraph: "The Menu button stands in for the service's own menu: it opens nothing here."
   - region "States":
     - heading "States" [level=2]
     - list:

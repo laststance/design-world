@@ -147,12 +147,6 @@ export function QuestionPanel({
           type={question.inputType}
           value={state.answers[question.id]}
         />
-        {state.error === null ? null : (
-          <p className={ERROR_CLASS} id={ERROR_ID} role="alert">
-            <ErrorIcon className="mt-0.5 size-4 shrink-0" />
-            {state.error}
-          </p>
-        )}
         <div className={SUBMIT_ROW_CLASS}>
           <button
             aria-disabled={isSending ? true : undefined}
@@ -173,6 +167,13 @@ export function QuestionPanel({
             <EnterIcon />
           </span>
         </div>
+        {/* What a failed press brings stands under the button, so that OK is still in its window (DESIGN.md, "A press moves nothing under the pointer") */}
+        {state.error === null ? null : (
+          <p className={ERROR_CLASS} id={ERROR_ID} role="alert">
+            <ErrorIcon className="mt-0.5 size-4 shrink-0" />
+            {state.error}
+          </p>
+        )}
       </div>
     </form>
   )
