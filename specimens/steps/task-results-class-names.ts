@@ -24,10 +24,11 @@ export const ROWS_CLASS = 'divide-y divide-neutral-200'
 
 /**
  * One row: the glyph, the sentence with its chip, and the result figure. In a narrow card the figure drops under the
- * sentence; from 640 px it stands at the right. The row is at least 44 px high.
+ * sentence; from 640 px it stands at the right. The row is at least 44 px high. It is `relative` so that its hidden words
+ * (`sr-only` is absolute) lie against the row and not against the page, whose height they would grow past the window.
  */
 export const ROW_CLASS =
-  'grid min-h-11 grid-cols-[1.5rem_minmax(0,1fr)] items-center gap-x-3 gap-y-0.5 py-3 sm:grid-cols-[1.5rem_minmax(0,1fr)_auto]'
+  'relative grid min-h-11 grid-cols-[1.5rem_minmax(0,1fr)] items-center gap-x-3 gap-y-0.5 py-3 sm:grid-cols-[1.5rem_minmax(0,1fr)_auto]'
 
 /** The result figure of a row, under the sentence in a narrow card and at the right from 640 px. */
 export const RESULT_CLASS =

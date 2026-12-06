@@ -34,8 +34,13 @@ export const REVEAL_ICON_CLASS =
 /** The list of rules under the box. Its rows keep one height whatever their mark, so that nothing moves as a rule is met. */
 export const RULE_LIST_CLASS = 'grid gap-2'
 
-/** One row of the list: the mark, then the rule. */
-export const RULE_ROW_CLASS = 'flex items-start gap-2 text-sm leading-5'
+/**
+ * One row of the list: the mark, then the rule. It is `relative` so that the hidden words of the row (`sr-only` is
+ * absolute) lie against the row inside the scrolling area, and never against the page, whose height they would grow past
+ * the window.
+ */
+export const RULE_ROW_CLASS =
+  'relative flex items-start gap-2 text-sm leading-5'
 
 /** The words of a rule in each status: quiet while it waits, plain when it is met, rose when it failed. */
 export const RULE_WORDS_CLASS: Record<RuleStatus, string> = {

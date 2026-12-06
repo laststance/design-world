@@ -1,64 +1,35 @@
 - main:
-  - heading "Closed" [level=2]
-  - paragraph: A real one opens on a right-click, a long press or the menu key. Here, press the row to stand in for that.
-  - group: Invoice-1041.pdf 84 KB
-  - heading "Open on a file" [level=2]
-  - paragraph: "The menu starts at the pointer. Entries are for this file: shortcuts at the end, a submenu arrow, Delete last."
-  - group:
-    - text: Invoice-1041.pdf 84 KB
+  - 'heading "Folder: Invoices" [level=1]'
+  - paragraph: "Right click a file, hold a finger on it, or Tab to it and press Shift+F10. Pressing a row stands in for the right click. Nothing is changed: the line under the folder says what a choice would do."
+  - region "Try it":
+    - list "Files in Invoices":
+      - listitem:
+        - button "Invoice-1041.pdf 84 KB"
+      - listitem:
+        - button "Receipt-0312.png 212 KB"
+      - listitem:
+        - button "Quote-0907.pdf 61 KB"
+    - button "Empty space in Invoices"
+    - status: "Last choice: Nothing chosen yet."
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the context menu, held still and named. Use the folder above to see each one as it happens.
     - list:
       - listitem:
-        - button "Open Enter"
+        - heading "Closed" [level=3]
+        - paragraph: Nothing shows but the file. A real menu opens on a right click, a long press or the Menu key; here a press on the row stands in for them.
       - listitem:
-        - button "Rename F2"
+        - heading "Open on a file" [level=3]
+        - paragraph: "The menu starts at the pointer. Its entries are for this file: keys at the end, a pin that can be ticked, a submenu arrow, and Delete last."
       - listitem:
-        - button "Duplicate Ctrl+D"
+        - heading "Open on empty space" [level=3]
+        - paragraph: The same gesture on another target gives other entries. The menu follows what was pointed at.
       - listitem:
-        - button "Move to"
+        - heading "Entry highlighted" [level=3]
+        - paragraph: The pointer over an entry, or the arrow keys, lighten it and draw an outline inside it. The first entry has the highlight when the keyboard opens the menu.
       - listitem:
-        - button "Delete Del"
-  - heading "Open on empty space" [level=2]
-  - paragraph: Same gesture, other target, other entries. The menu follows what was pointed at.
-  - group:
-    - text: Empty space in Invoices
-    - list:
+        - heading "Unavailable entry" [level=3]
+        - paragraph: Paste stays in the list, dimmed, with its reason on a line under it. The arrow keys still stop on it, so a keyboard reader learns that it exists and is off.
       - listitem:
-        - button "New folder Ctrl+N"
-      - listitem:
-        - button "Paste Ctrl+V"
-      - listitem:
-        - button "Select all Ctrl+A"
-  - heading "Hover" [level=2]
-  - paragraph: Hover any entry for the real fill. Rename holds it on.
-  - list:
-    - listitem:
-      - button "Open"
-    - listitem:
-      - button "Rename"
-    - listitem:
-      - button "Duplicate"
-  - heading "Focus" [level=2]
-  - paragraph: Tab to an entry for the real ring. Rename holds the focus on.
-  - list:
-    - listitem:
-      - button "Open"
-    - listitem:
-      - button "Rename"
-    - listitem:
-      - button "Duplicate"
-  - heading "Unavailable entry" [level=2]
-  - paragraph: Paste stays in the list, dimmed, with its reason. It takes no focus.
-  - list:
-    - listitem:
-      - button "Copy Ctrl+C"
-    - listitem:
-      - button "Paste Ctrl+V Nothing copied yet" [disabled]
-  - heading "Checked entry" [level=2]
-  - paragraph: A toggle entry shows a check mark while it is on. Press one to flip it.
-  - list:
-    - listitem:
-      - checkbox "Pin to top" [checked]
-      - text: Pin to top
-    - listitem:
-      - checkbox "Show file size"
-      - text: Show file size
+        - heading "Checked entry" [level=3]
+        - paragraph: A toggle entry shows a tick while it is on and keeps the menu open. Pinning a file moves it to the top and puts the word Pinned beside it.

@@ -42,3 +42,20 @@ test('asking for the context menu dispatches a contextmenu event at the middle o
   expect(seen).toEqual([{ x: 30, y: 50, bubbled: true }])
   parent.remove()
 })
+
+test('asking for the context menu at a place dispatches the event there and not at the middle of the element', () => {
+  // Arrange
+  const child = document.body.appendChild(document.createElement('button'))
+  const seen: { x: number; y: number }[] = []
+  child.addEventListener('contextmenu', (event) => {
+    seen.push({ x: event.clientX, y: event.clientY })
+  })
+  child.getBoundingClientRect = () => new DOMRect(10, 20, 40, 60)
+
+  // Act
+  requestContextMenu(child, { x: 12, y: 24 })
+
+  // Assert
+  expect(seen).toEqual([{ x: 12, y: 24 }])
+  child.remove()
+})

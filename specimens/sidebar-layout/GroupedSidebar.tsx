@@ -11,7 +11,6 @@ import { StateKeyList } from '../shared/StateKeyList.tsx'
 import { useMediaMatch } from '../shared/use-media-match.ts'
 
 import {
-  PLACEHOLDER_CLASS,
   SIDEBAR_CLASS,
   STRIP_CLASS,
   TOGGLE_CLASS,
@@ -21,6 +20,7 @@ import {
   initialSidebarState,
   sidebarReducer,
 } from './grouped-sidebar-model.ts'
+import { GroupedSidebarPage } from './grouped-sidebar-page.tsx'
 import {
   Breadcrumb,
   SidebarSections,
@@ -126,15 +126,9 @@ export default function GroupedSidebar(): ReactElement {
               {state.message}
             </p>
           </div>
-          <div
-            aria-hidden="true"
-            className="grid grid-cols-1 gap-4 sm:grid-cols-3"
-          >
-            <div className={`${PLACEHOLDER_CLASS} h-24`} />
-            <div className={`${PLACEHOLDER_CLASS} h-24`} />
-            <div className={`${PLACEHOLDER_CLASS} h-24`} />
-          </div>
-          <div aria-hidden="true" className={`${PLACEHOLDER_CLASS} h-56`} />
+          <GroupedSidebarPage
+            isSidebarShut={isNarrow && !state.isSidebarOpen}
+          />
         </div>
         <div ref={setPopupHost} />
       </AppScreen>
