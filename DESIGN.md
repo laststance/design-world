@@ -907,6 +907,56 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   Measured as `document.activeElement` after the keyboard press: `tests/site/ten-foot-ui.spec.ts`.
 - Read without scripts, a specimen's page says that the specimen runs only as a script, and shows the variant's still
   in its place once the variant has one; until then it promises no picture.
+- **What a specimen says is what its pixels do** (the review of #187, groups Q and T2). A figure that a specimen states (a
+  colour, a chroma, a hue, a lightness, a distance, a limit, an angle, a count, a height, a ratio, a curve, the markup
+  it prints) is what the painted page has, and the specimen's spec reads it back from what the browser draws (a decoded
+  screenshot, a computed style, `getAnimations()`, a box), never from the source. A figure that is computed comes from
+  code under unit test, and a test holds the literals a static specimen prints to that code's output. The page says how a
+  chosen number was chosen, and a row that cannot paint a number says what it paints instead. What a specimen says an
+  engine does (how a browser paints a colour outside the screen's range) is measured in Chromium, Firefox and WebKit and
+  dated on the page, and what a standard asks is said apart from what the engines do. A comparison of two rows differs
+  in what it compares alone (the same hue, the same lightness). Code a specimen prints is what it shows: copying the
+  printed text paints the same pixels. Proof: `tests/site/chroma-gamut-specimens.spec.ts`,
+  `tests/site/palette-banding-specimens.spec.ts` and `tests/site/glass-scroll-chart-specimens.spec.ts`.
+- **A palette is judged under colour-vision simulation and in greyscale.** A specimen that shows categories states the
+  method of its simulation (Machado, Oliveira and Fernandes 2009, severity 1.0, applied in linear sRGB) and, for normal
+  vision, deuteranopia and protanopia, the least pairwise OKLab distance (times 100; under 2 reads as one colour), and
+  offers each view beside greyscale. The colours are found by a search, never by eye, and every mark carries its name
+  beside it. A claim of equal lightness states the range that the painted bars measure.
+  Proof: `tests/site/palette-banding-specimens.spec.ts`, `lib/palette-search.test.ts`, `lib/colour-vision.test.ts`.
+- **A demonstration of a blur, a grain or a banding is drawn at the size its arithmetic names, over something that
+  shows it.** A panel has a fixed height in pixels and the arithmetic prints it; simulated steps are at least 8px wide
+  and at least 3 of 255 apart in every channel; grain adds noise of mean zero in whole 8-bit levels, so that no
+  engine's rounding moves the level (the mean of the grain panel equals the smooth one within 0.5 of 255); a blur is
+  shown over a backdrop with edges (shapes, stripes or text drawn for the site), where the same panel with the effect on
+  and off differs by at least 20 of 255 a pixel, and the words on it hold 4.5:1 against the brightest pixel behind them.
+  Proof: `tests/site/palette-banding-specimens.spec.ts`, `tests/site/glass-scroll-chart-specimens.spec.ts`.
+- **A state the platform draws or hides is also drawn by the specimen.** A box that overflows shows a cut row and an edge
+  of its own where the platform hides its scrollbar until the reader scrolls, and the page says so; a box with its bar
+  hidden shows neither. A chart's marks are proportional to the figures it names (each bar is its figure's share of one
+  baseline, within 1px), a number a sentence gives (the gridlines left, a count) equals the number painted, and a control
+  that opens and closes shows a drawn mark that differs in shape, not in colour alone. A smooth shape is read at its
+  joints: a curve a label calls smooth is drawn from 60 points or more through a spline, and its spec measures the turn at
+  every joint. A rising sequence of swatches stands in one row or in equal rows, never cut with half of the second row
+  empty. Proof: `tests/site/glass-scroll-chart-specimens.spec.ts`, `tests/site/chroma-gamut-specimens.spec.ts`.
+- **A link that leads inside a specimen does not scroll the page, and a button that does something says it.** The place
+  a link leads to stands in the window's own foot, and no link moves by more than 40px at 342, 390, 768 and 1280; a
+  button that acts changes the words of a `role="status"` line (a static specimen holds the state with a popover that a
+  button opens, no script). A short specimen page keeps its heading and the control just pressed where they are,
+  whatever is chosen (`align-self: start`, or the room of the tallest choice reserved). A code listing is set so that no
+  value breaks inside (`nowrap`), at 342px too. A class name that a Tailwind utility owns (`ring`, `grid`, `container`,
+  `table`) is never a specimen's own. Proof: `tests/site/glass-scroll-chart-specimens.spec.ts`,
+  `tests/site/palette-banding-specimens.spec.ts`, `tests/site/chroma-gamut-specimens.spec.ts`.
+- **A specimen that plays once has a Replay button, and a motion under a second has a Speed choice.** Replay is a button
+  (Enter and Space work, its name never changes) that plays the thing again from its start in one press, and
+  "Four times slower" is a choice that every duration and every caption of the page follows. A caption that names a
+  timing curve names the curve the animation runs, written as CSS writes it (`cubic-bezier(0, 0, 0.2, 1)`, never
+  `ease-out` for another curve), with the length in milliseconds in use; the spec reads the running animation back. A
+  mark that says where a thing is stands where the thing is, within 0.5px, and a thing held at its start stands inside
+  its frame. A swap of two faces (a flip) draws one of its faces in every frame except within 2 degrees of edge-on: a face
+  that arrives is visible from its first frame, a face that leaves stays until the turn is over, `backface-visibility`
+  stops the one pointing away, and no `visibility` change is timed against an angle. A frame that holds nothing while its
+  thing is away names itself with a word and keeps its size. Proof: `tests/site/motion-static-specimens.spec.ts`.
 - A specimen lays out so that no box depends on a machine's own measure. The stills are recorded on one machine and
   compared on another (`tests/site/stills.spec.ts` compares each element's styles, sizes and places exactly, and the
   daily run of CI reads it on a Linux runner: that is the measure of this rule), and a box that a machine measures its
