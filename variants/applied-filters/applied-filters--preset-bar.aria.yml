@@ -46,7 +46,7 @@
         - paragraph: A period from the More menu (This year, Last 30 days) puts its own name on the button, and the three presets have none chosen.
       - listitem:
         - heading "Category select" [level=3]
-        - paragraph: A select with All categories and four categories; it keeps the browser’s own list, keyboard and touch behaviour.
+        - paragraph: A select with All categories and four categories; it keeps the browser's own list, keyboard and touch behaviour.
       - listitem:
         - heading "Count of wins" [level=3]
         - paragraph: A pill in the heading says how many jobs match. It is a live line, so a screen reader hears each change, and it is a number, never a percentage or a goal.
