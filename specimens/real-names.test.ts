@@ -226,6 +226,11 @@ const REAL_NAMES: readonly KindOfName[] = [
     exactCase: ['Slack', 'Notion', 'Stripe', 'Amazon', 'Claude', 'Outlook'],
   },
   {
+    kind: 'author of a published method',
+    names: ['Machado', 'Oliveira', 'Fernandes'],
+    exactCase: [],
+  },
+  {
     kind: 'payment brand',
     names: [
       'PayPal',
@@ -836,6 +841,30 @@ export const RULES = \`/* Safari draws this */ .a { -webkit-appearance: none; }\
       'specimens/shared/data.ts: package manager or store "Google Play" in "Google Play"',
     ],
     notShown: [],
+  })
+})
+
+test('finds the authors of a published simulation named in the note of a colour specimen, so that the method is said without its authors', () => {
+  // Arrange
+  const withAuthors =
+    '<p class="note">Simulated with the matrices of Machado, Oliveira and Fernandes (2009) at full severity.</p>'
+  const withoutAuthors =
+    '<p class="note">Simulated with a published physiologically-based model of colour-vision deficiency (2009) at full severity.</p>'
+
+  // Act
+  const found = {
+    withAuthors: realNamesIn('specimens/x/a.html', withAuthors),
+    withoutAuthors: realNamesIn('specimens/x/a.html', withoutAuthors),
+  }
+
+  // Assert
+  expect(found).toEqual({
+    withAuthors: [
+      'specimens/x/a.html: author of a published method "Machado" in "ed with the matrices of Machado, Oliveira and Fernandes"',
+      'specimens/x/a.html: author of a published method "Oliveira" in "he matrices of Machado, Oliveira and Fernandes (2009) at"',
+      'specimens/x/a.html: author of a published method "Fernandes" in "f Machado, Oliveira and Fernandes (2009) at full severity"',
+    ],
+    withoutAuthors: [],
   })
 })
 

@@ -219,7 +219,7 @@ export default function Inspector(): ReactElement {
                 </span>
                 <button
                   aria-pressed={isTapAdding}
-                  className={`${PACK_TEXT_BUTTON_CLASS} max-md:scroll-mb-56 aria-pressed:bg-white aria-pressed:text-neutral-950 aria-pressed:no-underline`}
+                  className={`${PACK_TEXT_BUTTON_CLASS} max-md:scroll-mb-56 active:bg-white/20 motion-safe:transition-colors motion-safe:duration-150 aria-pressed:bg-white aria-pressed:text-neutral-950 aria-pressed:no-underline aria-pressed:hover:bg-neutral-200 aria-pressed:active:bg-neutral-400`}
                   onClick={() => {
                     setIsTapAdding(!isTapAdding)
                   }}

@@ -245,7 +245,9 @@
     align-items: center;
     gap: 8px;
     min-height: 44px;
-    margin-right: auto;
+    margin: 0 auto 0 -6px;
+    padding: 0 8px 0 6px;
+    border-radius: 10px;
     color: #fff;
     font-size: 1.0625rem;
     font-weight: 600;
@@ -490,7 +492,7 @@
     justify-content: center;
     min-width: 11rem;
     min-height: 44px;
-    padding: 0 18px;
+    padding: 0 18px 0 16px;
     border-radius: 10px;
     font-size: 0.9375rem;
     font-weight: 500;
@@ -552,7 +554,7 @@
   /* On a phone the buttons keep one line each */
   @media (max-width: 479px) {
     .hp-btn {
-      padding: 0 12px;
+      padding: 0 12px 0 10px;
     }
     .hp-copy {
       padding: 28px 4px;
@@ -628,7 +630,7 @@
       display: none;
     }
     .hp-brand {
-      margin-right: 0;
+      margin-right: -8px;
     }
     .hp-nav {
       margin: 0 auto;
@@ -655,6 +657,7 @@
   /* A hover is for a pointer that hovers: a tap leaves nothing lit */
   @media (hover: hover) {
     .hp-link:hover,
+    .hp-brand:hover,
     .hp-account:hover {
       background: rgba(255, 255, 255, 0.1);
       color: #fff;
@@ -703,6 +706,8 @@
   .hp-btn:active,
   .hp-btn.is-press,
   .hp-link:active,
+  .hp-brand:active,
+  .hp-account:active,
   .hp-announce:active,
   .hp-summary:active {
     filter: brightness(0.82);
@@ -712,6 +717,8 @@
   @media (prefers-reduced-motion: no-preference) {
     .hp-btn,
     .hp-link,
+    .hp-brand,
+    .hp-account,
     .hp-announce,
     .hp-summary {
       transition:
@@ -779,7 +786,7 @@
   }
   .hp-sample .hp-btn {
     display: inline-flex;
-    padding: 0 18px;
+    padding: 0 18px 0 16px;
   }
   .hp-key-name {
     font-size: 0.9375rem;

@@ -69,7 +69,7 @@ export const LIST_CLASS =
 
 /** One row: an icon, the name in mono and what it does at the right. */
 export const ROW_CLASS =
-  'flex min-h-10 any-pointer-coarse:min-h-[46px] cursor-default items-center gap-2 rounded px-2 text-sm text-neutral-50 select-none hover:bg-white/10 active:brightness-[0.82] aria-selected:bg-white/15 aria-selected:outline-2 aria-selected:-outline-offset-2 aria-selected:outline-white/70 motion-safe:transition-[filter,background-color]'
+  'flex min-h-10 any-pointer-coarse:min-h-[46px] cursor-default items-center gap-2 rounded px-2 text-sm text-neutral-50 select-none hover:bg-white/10 active:brightness-[0.82] aria-selected:bg-white/15 aria-selected:hover:bg-white/25 aria-selected:outline-2 aria-selected:-outline-offset-2 aria-selected:outline-white/70 motion-safe:transition-[filter,background-color]'
 
 /** The name in a row. */
 export const ROW_NAME_CLASS = '[font-family:Geist_Mono,monospace] leading-5'

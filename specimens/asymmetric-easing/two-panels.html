@@ -97,7 +97,7 @@
       </p>
     </section>
   </div>
-  <section class="cell wide">
+  <section class="cell wide curves-cell">
     <h2 class="state">The three curves</h2>
     <div class="curves">
       <figure class="curve-fig">
@@ -282,6 +282,10 @@
       border-color: #b3b3b3;
       background: #2c2c2c;
     }
+    .sp .opt:hover:has(input:checked) {
+      border-color: #7cb7ff;
+      background: #1b3350;
+    }
   }
   .sp .opt:active {
     filter: brightness(0.82);
@@ -411,10 +415,19 @@
   }
 
   /* The curves: three small drawings */
+  /* The three curves stand in one column or in one row of three, never two and one: the cell they stand in decides by its own width (a code value keeps its line, so each of three needs 14rem) */
+  .sp .curves-cell {
+    container-type: inline-size;
+  }
   .sp .curves {
     display: grid;
     gap: 12px;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    grid-template-columns: minmax(0, 1fr);
+  }
+  @container (min-width: 43.5rem) {
+    .sp .curves {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
   }
   .sp .curve-fig {
     display: grid;

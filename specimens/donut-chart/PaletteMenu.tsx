@@ -71,7 +71,12 @@ export function PaletteMenu({
         <ChevronDownIcon />
       </Menu.Trigger>
       <Menu.Portal container={host}>
-        <Menu.Positioner align="end" collisionPadding={8} sideOffset={6}>
+        <Menu.Positioner
+          align="end"
+          collisionPadding={8}
+          positionMethod="fixed"
+          sideOffset={6}
+        >
           <Menu.Popup className={POPUP_CLASS} data-specimen-overlay="">
             <Menu.RadioGroup
               onValueChange={(next) => {

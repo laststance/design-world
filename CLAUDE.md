@@ -81,7 +81,14 @@ A reference site about interface design for developers who build UI with a codin
   as it was. Tried on the content of the day before and left out: the folds of -er, -or and -tion (neutral, and four
   questions lost), one folded stem in place of the word on the index and the query (the reviewers' set lost three),
   the stems as plain extra terms with no part credit (14 lost), the stems asked on the query side alone, a credit of
-  1 for a stem (a group lost), and a list of nouns that end like a verb form. An upgrade of Blume needs it made anew;
+  1 for a stem (a group lost), and a list of nouns that end like a verb form. The index is built faster since the round
+  (2026-12-06, #325): each distinct word is folded once (`termsOfWord`, in the order `addWordTerms` adds its terms), each
+  text is tokenized once for the two sets of a page's terms (`termsOfPages`), and `foldLatin` leaves ASCII text as it is.
+  The index is the same: 88,872 token lists (every text of the index, every question and every start of one) are equal in
+  order, and the first 48 answers of the 1,835 read questions are equal place by place. On the catalog's 461 entries the
+  build took 712 ms and takes 448 ms (the real index 838 ms and 545 ms; the first build of a fresh process 640 ms and
+  520 ms), and most of what is left is Orama's own insertion (about four fifths). The reader's browser pays that build
+  when the dialog first opens, and it grows with each entry. An upgrade of Blume needs it made anew;
   `lib/blume-search.test.ts` and `scripts/blume-search-patch.test.ts` fail without it.
 - The same patch also changes what a reader sees of a search, and none of how it ranks (the little words, the plural
   fold and the separator moved from `orama-index.ts` to `src/search/words.ts`, which the dialog's marks read too):
