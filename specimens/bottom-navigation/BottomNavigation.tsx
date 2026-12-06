@@ -3,7 +3,6 @@ import type { ReactElement } from 'react'
 
 import { AppScreen } from '../shared/AppScreen.tsx'
 import { PopupDemoPage } from '../shared/PopupDemoPage.tsx'
-import type { SpecimenProps } from '../specimen-state.ts'
 
 import { BARS, barsReducer, initialBarsState } from './bar-model.ts'
 import { BARS_CLASS, BARS_GRID_CLASS, STATUS_CLASS } from './class-names.ts'
@@ -18,17 +17,16 @@ import { PhoneBar } from './PhoneBar.tsx'
  * holds each state of an item still and names it. Nothing leaves the page.
  *
  * Loaded through the specimen registry by the specimen host, on the specimen page of `bottom-navigation--states`. The
- * state a specimen starts in makes no difference to the bars, so it ignores it.
+ * state a specimen starts in makes no difference to the bars, so it takes no props.
  *
- * @param props - The state the specimen starts in, which the bars do not use.
  * @returns The page with the three bars, the status line and the key of states.
  *
  * @example
  * ```tsx
- * <BottomNavigation initialState="closed" />
+ * <BottomNavigation />
  * ```
  */
-export default function BottomNavigation(_props: SpecimenProps): ReactElement {
+export default function BottomNavigation(): ReactElement {
   const [state, dispatch] = useReducer(barsReducer, undefined, initialBarsState)
   return (
     <AppScreen hasRail={false}>

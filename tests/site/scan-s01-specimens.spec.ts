@@ -186,11 +186,13 @@ test('a breadcrumb trail that wraps at 390px ends its line with a separator and 
     trail.afterEach.slice(0, 3).map((content) => content.startsWith('"/"')),
   ).toEqual([true, true, true])
   expect(trail.afterEach[3]).not.toContain('/')
+  // No item begins with a separator
   for (const content of trail.beforeEach) {
     expect(content).not.toContain('/')
   }
 })
 
+// One test of each kind for each width a specimen holds in
 for (const width of WINDOW_WIDTHS) {
   test(`the related pane of the expanded window keeps the words "Nothing related" whole at ${String(width)}px`, async ({
     page,
@@ -206,12 +208,14 @@ for (const width of WINDOW_WIDTHS) {
           label.getClientRects().length > 0,
       )
       const brokenWords: string[] = []
+      // Each shown label is read word by word
       for (const label of labels) {
         const text = label.firstChild
         // A label that holds no text node has nothing to read
         if (text === null) {
           continue
         }
+        // Each word's boxes must stand on one line
         for (const word of (text.textContent ?? '').matchAll(/\S+/gu)) {
           const range = document.createRange()
           range.setStart(text, word.index)
@@ -245,6 +249,7 @@ for (const width of WINDOW_WIDTHS) {
     const found = await page.evaluate(() => {
       const touching: string[] = []
       const charts = Array.from(document.querySelectorAll('svg.svg'))
+      // Each chart is read on its own
       for (const chart of charts) {
         const title = Array.from(
           chart.querySelectorAll('text.axis-title'),
@@ -254,6 +259,7 @@ for (const width of WINDOW_WIDTHS) {
         if (titleBox === undefined) {
           continue
         }
+        // Each tick number is compared with the title
         for (const tick of chart.querySelectorAll('text.tick')) {
           const box = tick.getBoundingClientRect()
           const isTouching =
@@ -314,6 +320,7 @@ test('the tooltip held on Saturday leaves the Saturday bar, its number and the l
         a.bottom > b.top
       )
     }
+    // The two key samples that hold the peak tooltip on
     for (const id of ['sp-s-hover', 'sp-s-focus']) {
       const section = document.querySelector(`section[aria-labelledby="${id}"]`)
       const tip = section?.querySelector('.col.peak .tip rect')
@@ -325,7 +332,9 @@ test('the tooltip held on Saturday leaves the Saturday bar, its number and the l
         names.push(`${id}: no tooltip`)
         continue
       }
+      // Each thing the sample is about must stay clear of the tooltip
       for (const subject of subjects) {
+        // A subject the tooltip's box meets is covered by it
         if (overlaps(tip, subject)) {
           names.push(
             `${id}: ${subject.getAttribute('class') ?? subject.tagName}`,
@@ -356,6 +365,7 @@ test('the brand accent colours the upload progress bar, which the default accent
   expect(brandPicture.equals(defaultPicture)).toBe(false)
 })
 
+// The five specimens that share the done-list frame
 for (const address of [
   'applied-filters--filter-chips',
   'applied-filters--period-navigator',
@@ -405,6 +415,7 @@ test('a setting whose choices stack in one column puts its name above them, and 
       const name = group?.previousElementSibling
       const groupBox = group?.getBoundingClientRect()
       const nameBox = name?.getBoundingClientRect()
+      // A page without the group has nothing to measure
       if (groupBox === undefined || nameBox === undefined) {
         return { isStacked: false, isNameAbove: false, isNameBeside: false }
       }

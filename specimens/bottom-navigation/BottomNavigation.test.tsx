@@ -16,7 +16,7 @@ beforeEach(async () => {
   container = document.body.appendChild(document.createElement('div'))
   root = createRoot(container)
   await act(async () => {
-    root.render(<BottomNavigation initialState="closed" />)
+    root.render(<BottomNavigation />)
   })
 })
 
