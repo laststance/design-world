@@ -1,0 +1,15 @@
+{
+  "id": "required-field-indicator--required-word-after-label",
+  "entry": "required-field-indicator",
+  "title": "Required word after the label",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "The marker is a short red word on the label line, so it needs no legend, and the hint that helps comes under the label before the box.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "required-field-indicator/required-word-after-label.html",
+  "position": 3,
+  "sourceHash": "39189d76517a8000e92c2833eba644092b12b1343dcee5f974310d63d77ab4b4"
+}

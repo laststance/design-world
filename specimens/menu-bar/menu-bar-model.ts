@@ -172,3 +172,9 @@ export function menuBarReducer(
     message: `The text is ${labelOfTextSize(event.textSize).toLowerCase()}. The menu stayed open.`,
   }
 }
+
+/**
+ * Who lit the item that stands highlighted: the keys (an arrow, a typed letter, the opening of a menu by the keyboard) or
+ * the pointer (a mouse, a pen or a finger). The fill of the highlight is both's; the outline inside it is the keys' alone.
+ */
+export type LitBy = 'keys' | 'pointer'

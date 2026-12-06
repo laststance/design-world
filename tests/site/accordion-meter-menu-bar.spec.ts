@@ -1,6 +1,9 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
+import { axeResultsOf } from './axe-results.ts'
+import { measureHitAreas } from './hit-area.ts'
+
 /** The three specimens this file operates: the accordion, the meter and the menu bar. */
 const ACCORDION_PAGE = '/specimens/accordion--help-list'
 const METER_PAGE = '/specimens/meter--drive-and-battery'
@@ -166,4 +169,1007 @@ test('choosing Save in the File menu closes it and the status line says so; tick
   await expect(page.getByRole('status')).toHaveText(
     'Last choice: The ruler is shown. The menu stayed open.',
   )
+})
+
+/** The widths the menu bar and the meter are read at: the stage's own window, a phone, a tablet and a laptop. */
+const WIDTHS = [
+  { width: 342, height: 700 },
+  { width: 390, height: 844 },
+  { width: 768, height: 1024 },
+  { width: 1280, height: 800 },
+] as const
+
+/**
+ * Tells the finding that WebKit shows, and no other browser, while a menu of the bar is open: Base UI's portal puts two
+ * focus guards between the words of the bar, and in Safari they are buttons for VoiceOver (the project's patch of
+ * `@base-ui/react` names them), which axe's `aria-required-children` does not allow among the children of a `menubar`.
+ * The guards belong to Base UI's Menubar and the patch, not to the specimen (the same finding stands on `origin/main`,
+ * measured with axe 4.14.1 in WebKit 27.2, where it stands beside the `region` finding that this change ends), and only a change of that patch can end it (issue 239); no other finding is let through.
+ *
+ * @param page - The page the finding is of.
+ * @param violation - One violation of axe's results.
+ * @returns Whether the page is in WebKit and the violation is `aria-required-children` on the menubar alone.
+ */
+function isGuardInMenubarOfWebKit(
+  page: Page,
+  violation: { id: string; nodes: { html: string }[] },
+): boolean {
+  return (
+    page.context().browser()?.browserType().name() === 'webkit' &&
+    violation.id === 'aria-required-children' &&
+    violation.nodes.every((node) => node.html.includes('role="menubar"'))
+  )
+}
+
+/**
+ * Runs axe on the page as it stands and says what it finds, one line for each violated rule.
+ *
+ * @param page - The page, in the state to check.
+ * @param state - The name of the state, which every line starts with.
+ * @returns `<state>: <rule id> (<how many elements>)` for each violation; none when axe finds nothing.
+ */
+async function violationsIn(page: Page, state: string): Promise<string[]> {
+  const results = await axeResultsOf(page)
+  return results.violations
+    .filter((violation) => !isGuardInMenubarOfWebKit(page, violation))
+    .map(
+      (violation) =>
+        `${state}: ${violation.id} (${String(violation.nodes.length)} elements)`,
+    )
+}
+
+/**
+ * Waits two frames, so that a popup Base UI has just opened has been placed and has finished any enter that a switch skips.
+ *
+ * @param page - The page.
+ */
+async function settle(page: Page): Promise<void> {
+  await page.evaluate(
+    async () =>
+      new Promise<void>((resolve) => {
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            resolve()
+          })
+        })
+      }),
+  )
+}
+
+/**
+ * Opens a menu of the menu bar by pressing its word, and waits until it stands in place.
+ *
+ * @param page - The page of the menu bar specimen.
+ * @param word - The word on the bar: File, Edit or View.
+ */
+async function openMenu(page: Page, word: string): Promise<void> {
+  await page.getByRole('menuitem', { name: word, exact: true }).click()
+  await expect(page.getByRole('menu')).toBeVisible()
+  await settle(page)
+}
+
+/**
+ * Waits until no menu stands on the page any more: a closing menu is still on the page while it fades, and a role query
+ * counts it as hidden before that, so the count of the elements themselves is what says the close is over.
+ *
+ * @param page - The page.
+ */
+async function waitForNoMenu(page: Page): Promise<void> {
+  await expect.poll(async () => page.locator('[role="menu"]').count()).toBe(0)
+}
+
+/**
+ * Names the element that has the focus as the keys see it: its role, its words, and whether Base UI has lit it
+ * (`data-highlighted`).
+ *
+ * @param page - The page.
+ * @returns `<role>|<words>|lit` or `<role>|<words>|unlit`; `none` when nothing has the focus.
+ */
+async function focusedItem(page: Page): Promise<string> {
+  return page.evaluate(() => {
+    const element = document.activeElement
+    // Nothing has the focus
+    if (element === null) {
+      return 'none'
+    }
+    const lit = element.hasAttribute('data-highlighted') ? 'lit' : 'unlit'
+    return `${element.getAttribute('role') ?? element.tagName}|${(element.textContent ?? '').trim()}|${lit}`
+  })
+}
+
+/** What the sampler notes at each frame about the menus on the page. */
+interface MenuSample {
+  /** How many `role=menu` elements stand on the page. */
+  readonly standing: number
+  /** How many of them are drawn (opacity above 0.01). */
+  readonly drawn: number
+  /** How many of them are part way through a fade (opacity between 0.01 and 0.99). */
+  readonly fading: number
+  /** How many animations and transitions run on the page. */
+  readonly running: number
+  /** The longest of them, in milliseconds. */
+  readonly longestMs: number
+}
+
+/**
+ * Starts a sampler that notes, at every frame, how many menus stand on the page and how many are drawn.
+ *
+ * @param page - The page.
+ */
+async function startMenuSampler(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    const samples: MenuSample[] = []
+    Reflect.set(window, 'menuSamples', samples)
+    Reflect.set(window, 'menuSamplerStopped', false)
+    const sample = (): void => {
+      const opacities = [...document.querySelectorAll('[role="menu"]')].map(
+        (menu) => Number(getComputedStyle(menu).opacity),
+      )
+      samples.push({
+        standing: opacities.length,
+        drawn: opacities.filter((opacity) => opacity > 0.01).length,
+        fading: opacities.filter((opacity) => opacity > 0.01 && opacity < 0.99)
+          .length,
+        running: document.getAnimations().length,
+        longestMs: Math.max(
+          0,
+          ...document
+            .getAnimations()
+            .map((animation) => Number(animation.effect?.getTiming().duration)),
+        ),
+      })
+      // Sampling goes on until the test stops it
+      if (Reflect.get(window, 'menuSamplerStopped') !== true) {
+        requestAnimationFrame(sample)
+      }
+    }
+    requestAnimationFrame(sample)
+  })
+}
+
+/**
+ * Stops the sampler and gives what it saw.
+ *
+ * @param page - The page.
+ * @returns One sample for each frame since {@link startMenuSampler}.
+ */
+async function stopMenuSampler(page: Page): Promise<MenuSample[]> {
+  return page.evaluate(() => {
+    Reflect.set(window, 'menuSamplerStopped', true)
+    const samples: MenuSample[] = Reflect.get(window, 'menuSamples')
+    return samples
+  })
+}
+
+/**
+ * Reads how an item of the open menu is drawn: its outline and whether it has a fill.
+ *
+ * @param page - The page.
+ * @param name - The start of the item's words.
+ * @returns The outline's width and style, and the item's background colour.
+ */
+async function lookOf(
+  page: Page,
+  name: RegExp,
+): Promise<{ outline: string; style: string; fill: string }> {
+  return page
+    .getByRole('menuitem', { name })
+    .or(page.getByRole('menuitemcheckbox', { name }))
+    .or(page.getByRole('menuitemradio', { name }))
+    .evaluate((element) => {
+      const look = getComputedStyle(element)
+      return {
+        outline: look.outlineWidth,
+        style: look.outlineStyle,
+        fill: look.backgroundColor,
+      }
+    })
+}
+
+// protects=a keyboard reader moves from one menu of the bar to its neighbour with the Right and Left arrows and lands on
+// the neighbour's first usable item, lit, wrapping at both ends, as the page's own key says ("the first item has the
+// focus"); fails_when=the focus stays on the menu's box with no item lit, or the arrows stop at the ends;
+// no_claim=the pointer's way of switching, and the order of the keys beyond the first item
+test('with a menu open, the Right and Left arrows move to the neighbour menu and light its first usable item, wrapping at both ends', async ({
+  page,
+}) => {
+  // Arrange
+  await openSpecimen(page, MENU_BAR_PAGE)
+  await page.getByRole('menuitem', { name: 'File', exact: true }).focus()
+  await page.keyboard.press('ArrowDown')
+  await expect
+    .poll(async () => focusedItem(page))
+    .toBe('menuitem|New noteCtrl+N|lit')
+  const seen: string[] = []
+
+  // Act
+  for (const key of ['ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowLeft']) {
+    await page.keyboard.press(key)
+    await expect.poll(async () => focusedItem(page)).not.toContain('menu|')
+    await settle(page)
+    seen.push(await focusedItem(page))
+  }
+
+  // Assert
+  expect(seen).toEqual([
+    'menuitem|CutCtrl+X|lit',
+    'menuitemcheckbox|Show ruler|lit',
+    'menuitem|New noteCtrl+N|lit',
+    'menuitemcheckbox|Show ruler|lit',
+  ])
+})
+
+// protects=the Right and Left arrows hand over to the neighbour menu also when the menu was opened with the mouse, where
+// the focus stands on the menu's box and Firefox's own arrows moved the focus to the neighbour's word with no menu open;
+// fails_when=the neighbour menu stays closed or its first item is not lit; no_claim=a touch screen, which has no arrow keys
+test('with a menu opened by a mouse press, the Right and Left arrows light the first usable item of the neighbour menu', async ({
+  page,
+}) => {
+  // Arrange
+  await openSpecimen(page, MENU_BAR_PAGE)
+  await openMenu(page, 'File')
+
+  // Act
+  await page.keyboard.press('ArrowRight')
+  await expect
+    .poll(async () => focusedItem(page))
+    .toBe('menuitem|CutCtrl+X|lit')
+  const afterRight = await focusedItem(page)
+  await page.keyboard.press('ArrowLeft')
+  await expect
+    .poll(async () => focusedItem(page))
+    .toBe('menuitem|New noteCtrl+N|lit')
+  const afterLeft = await focusedItem(page)
+
+  // Assert
+  expect([afterRight, afterLeft]).toEqual([
+    'menuitem|CutCtrl+X|lit',
+    'menuitem|New noteCtrl+N|lit',
+  ])
+  await expect(
+    page.getByRole('menuitem', { name: 'File', exact: true }),
+  ).toHaveAttribute('aria-expanded', 'true')
+})
+
+// protects=the menu bar's other keys keep working after the arrows were fixed: Down and Enter on a word open its menu
+// on the first usable item, Escape closes it and puts the focus back on the word, Home and End go to the ends, a typed
+// letter goes to the item that starts with it, and the arrows stop on an item that is switched off;
+// fails_when=any of them stops, or the arrows skip a switched-off item; no_claim=the keys of a submenu, which the bar has
+// none of
+test('Down and Enter open a menu on its first usable item, and Home, End, a typed letter and the arrows move through the Edit menu, stopping on the switched-off items', async ({
+  page,
+}) => {
+  // Arrange
+  await openSpecimen(page, MENU_BAR_PAGE)
+  const edit = page.getByRole('menuitem', { name: 'Edit', exact: true })
+  await edit.focus()
+
+  // Act
+  await page.keyboard.press('Enter')
+  await expect
+    .poll(async () => focusedItem(page))
+    .toBe('menuitem|CutCtrl+X|lit')
+  const afterEnter = await focusedItem(page)
+  await page.keyboard.press('ArrowUp')
+  await expect.poll(async () => focusedItem(page)).toContain('|Redo')
+  const afterUp = await focusedItem(page)
+  await page.keyboard.press('Home')
+  await expect.poll(async () => focusedItem(page)).toContain('|Undo')
+  const afterHome = await focusedItem(page)
+  await page.keyboard.press('End')
+  await expect.poll(async () => focusedItem(page)).toContain('|Paste')
+  const afterEnd = await focusedItem(page)
+  await page.keyboard.press('c')
+  await expect.poll(async () => focusedItem(page)).toContain('|Cut')
+  const afterLetter = await focusedItem(page)
+  await page.keyboard.press('Escape')
+
+  // Assert
+  expect([afterEnter, afterUp, afterHome, afterEnd, afterLetter]).toEqual([
+    'menuitem|CutCtrl+X|lit',
+    'menuitem|RedoCtrl+Y|lit',
+    'menuitem|UndoCtrl+Z|lit',
+    'menuitem|PasteCtrl+V|lit',
+    'menuitem|CutCtrl+X|lit',
+  ])
+  await expect(page.getByRole('menu')).toBeHidden()
+  await expect(edit).toBeFocused()
+})
+
+// protects=the "Last choice" line of the menu bar is always readable: no open menu, at any of the four widths, covers
+// it; fails_when=a popup's box meets the line's box;
+// no_claim=where a menu opens when the window is far shorter than the specimen
+test('no open menu covers the Last choice line at 342, 390, 768 and 1280 px', async ({
+  page,
+}) => {
+  // Arrange
+  const covered: string[] = []
+
+  // Each width reads the three menus in turn
+  for (const size of WIDTHS) {
+    await page.setViewportSize(size)
+    await openSpecimen(page, MENU_BAR_PAGE)
+
+    // Act
+    for (const word of ['File', 'Edit', 'View']) {
+      await openMenu(page, word)
+      const meeting = await page.evaluate(() => {
+        const menu = document
+          .querySelector('[role="menu"]')
+          ?.getBoundingClientRect()
+        const line = document
+          .querySelector('[role="status"]')
+          ?.getBoundingClientRect()
+        // A page without the two has nothing to compare
+        if (menu === undefined || line === undefined) {
+          return 'a box is missing'
+        }
+        const isOverlapping =
+          menu.left < line.right &&
+          line.left < menu.right &&
+          menu.top < line.bottom &&
+          line.top < menu.bottom
+        return isOverlapping ? 'covered' : 'clear'
+      })
+      // A menu that meets the line is named with its width and its word
+      if (meeting !== 'clear') {
+        covered.push(`${String(size.width)} ${word}: ${meeting}`)
+      }
+      await page.keyboard.press('Escape')
+      await waitForNoMenu(page)
+    }
+  }
+
+  // Assert
+  expect(covered).toEqual([])
+})
+
+// protects=a switch from one menu to its neighbour by the Right arrow is one swap: at no frame are two menus drawn, and
+// none is left without a menu in the middle of it; fails_when=the old menu fades out over the new one as it did for 165 ms;
+// no_claim=the pointer's switch (the next test), and what a screen reader says
+test('switching to the neighbour menu with the Right arrow never draws two menus at one frame', async ({
+  page,
+}) => {
+  // Arrange
+  await openSpecimen(page, MENU_BAR_PAGE)
+  await openMenu(page, 'File')
+  await startMenuSampler(page)
+
+  // Act
+  await page.keyboard.press('ArrowRight')
+  await expect(page.getByRole('menuitem', { name: /^Cut/u })).toBeFocused()
+  await page.waitForTimeout(300)
+  const samples = await stopMenuSampler(page)
+
+  // Assert
+  expect(Math.max(...samples.map((sample) => sample.drawn))).toBe(1)
+  expect(Math.min(...samples.map((sample) => sample.drawn))).toBe(1)
+})
+
+// protects=a switch by the pointer is the same single swap: with the File menu open, moving to the Edit word draws one
+// menu at every frame; fails_when=two menus cross-fade, or a frame has none; no_claim=a touch screen, which has no hover
+test(
+  'switching to the neighbour menu by hovering its word never draws two menus at one frame',
+  { tag: '@desktop' },
+  async ({ page }) => {
+    // Arrange
+    await openSpecimen(page, MENU_BAR_PAGE)
+    await openMenu(page, 'File')
+    await startMenuSampler(page)
+    const edit = await page
+      .getByRole('menuitem', { name: 'Edit', exact: true })
+      .boundingBox()
+
+    // Act
+    await page.mouse.move((edit?.x ?? 0) + 10, (edit?.y ?? 0) + 10)
+    await expect(page.getByRole('menuitem', { name: /^Cut/u })).toBeVisible()
+    await page.waitForTimeout(300)
+    const samples = await stopMenuSampler(page)
+
+    // Assert
+    expect(Math.max(...samples.map((sample) => sample.drawn))).toBe(1)
+    expect(Math.min(...samples.map((sample) => sample.drawn))).toBe(1)
+  },
+)
+
+// protects=a close still fades, and quickly: the menu's opacity passes through the values between 0 and 1 and the
+// transition lasts 150 ms at most (an opening takes 150 ms); fails_when=a close is abrupt (no frame between) or slower
+// than an opening; no_claim=the exact curve
+test('closing a menu with Escape fades it out over 150 ms or less', async ({
+  page,
+}) => {
+  // Arrange
+  await openSpecimen(page, MENU_BAR_PAGE)
+  await openMenu(page, 'File')
+  await startMenuSampler(page)
+
+  // Act
+  await page.keyboard.press('Escape')
+  await waitForNoMenu(page)
+  const samples = await stopMenuSampler(page)
+
+  // Assert
+  expect(samples.some((sample) => sample.fading > 0)).toBe(true)
+  expect(
+    Math.max(...samples.map((sample) => sample.longestMs)),
+  ).toBeLessThanOrEqual(150)
+})
+
+test.describe('with reduced motion', () => {
+  test.use({ reducedMotion: 'reduce' })
+
+  // protects=a reader who asked for no motion sees the menus open, switch and close in one frame, with no transition
+  // running; fails_when=any transition or animation runs while a menu opens, switches or closes; no_claim=the length of
+  // the frame
+  test('a menu opens, switches to its neighbour and closes with no animation running', async ({
+    page,
+  }) => {
+    // Arrange
+    await openSpecimen(page, MENU_BAR_PAGE)
+    await startMenuSampler(page)
+
+    // Act
+    await openMenu(page, 'File')
+    await page.keyboard.press('ArrowRight')
+    await expect(page.getByRole('menuitem', { name: /^Cut/u })).toBeFocused()
+    await page.keyboard.press('Escape')
+    await waitForNoMenu(page)
+    const samples = await stopMenuSampler(page)
+
+    // Assert
+    expect(Math.max(...samples.map((sample) => sample.running))).toBe(0)
+    expect(Math.max(...samples.map((sample) => sample.drawn))).toBe(1)
+    expect(Math.max(...samples.map((sample) => sample.fading))).toBe(0)
+  })
+})
+
+// protects=the ring inside an item is the keyboard's: Down on a word lights the first item with the 2 px outline;
+// fails_when=the keyboard's highlight loses its outline; no_claim=the colour of the outline
+test('the item that the keys light draws a 2 px outline and a fill', async ({
+  page,
+}) => {
+  // Arrange
+  await openSpecimen(page, MENU_BAR_PAGE)
+  await page.getByRole('menuitem', { name: 'File', exact: true }).focus()
+
+  // Act
+  await page.keyboard.press('ArrowDown')
+  await expect
+    .poll(async () => focusedItem(page))
+    .toBe('menuitem|New noteCtrl+N|lit')
+  const lit = await lookOf(page, /^New note/u)
+  const plain = await lookOf(page, /^Close note/u)
+
+  // Assert
+  expect([lit.outline, lit.style]).toEqual(['2px', 'solid'])
+  expect(lit.fill).not.toBe(plain.fill)
+})
+
+// protects=an item under the pointer lightens and draws no outline, and the outline comes back as soon as a key moves
+// the highlight and goes again when the pointer does; fails_when=the pointer draws the keyboard's 2 px ring;
+// no_claim=touch, which the next group reads
+test(
+  'the item under the pointer has the fill and no outline, and the outline is the keys',
+  { tag: '@desktop' },
+  async ({ page }) => {
+    // Arrange
+    await openSpecimen(page, MENU_BAR_PAGE)
+    await openMenu(page, 'File')
+    const save = await page
+      .getByRole('menuitem', { name: /^Save/u })
+      .boundingBox()
+    const saveAt = { x: (save?.x ?? 0) + 30, y: (save?.y ?? 0) + 10 }
+
+    // Act
+    await page.mouse.move(saveAt.x, saveAt.y)
+    await expect(
+      page.getByRole('menuitem', { name: /^Save/u }),
+    ).toHaveAttribute('data-highlighted', '')
+    const underPointer = await lookOf(page, /^Save/u)
+    const other = await lookOf(page, /^New note/u)
+    await page.keyboard.press('ArrowDown')
+    await expect.poll(async () => focusedItem(page)).toContain('|Close note')
+    const byKeys = await lookOf(page, /^Close note/u)
+    await page.mouse.move(saveAt.x + 5, saveAt.y + 2)
+    await expect(
+      page.getByRole('menuitem', { name: /^Save/u }),
+    ).toHaveAttribute('data-highlighted', '')
+    const backUnderPointer = await lookOf(page, /^Save/u)
+
+    // Assert
+    expect(underPointer.outline).toBe('0px')
+    expect(underPointer.fill).not.toBe(other.fill)
+    expect([byKeys.outline, byKeys.style]).toEqual(['2px', 'solid'])
+    expect(backUnderPointer.outline).toBe('0px')
+  },
+)
+
+test.describe('with a finger', () => {
+  test.use({ hasTouch: true })
+
+  // protects=a finger leaves no ring on the row it tapped while the menu stays open, and the tapped items change
+  // their setting; fails_when=a tapped checkbox or radio row keeps the outline, or the tap does nothing;
+  // no_claim=a finger that holds a row down (the press shade)
+  test('tapping the ruler checkbox and the Large radio item leaves no outline on any row while the menu stays open', async ({
+    page,
+  }) => {
+    // Arrange
+    await openSpecimen(page, MENU_BAR_PAGE)
+    await page.getByRole('menuitem', { name: 'View', exact: true }).tap()
+    await expect(page.getByRole('menu')).toBeVisible()
+    await settle(page)
+
+    // Act
+    await page.getByRole('menuitemcheckbox', { name: 'Show ruler' }).tap()
+    await expect(
+      page.getByRole('menuitemcheckbox', { name: 'Show ruler' }),
+    ).toHaveAttribute('aria-checked', 'true')
+    await page.getByRole('menuitemradio', { name: 'Large' }).tap()
+    await expect(
+      page.getByRole('menuitemradio', { name: 'Large' }),
+    ).toHaveAttribute('aria-checked', 'true')
+    await settle(page)
+    const outlines = await page.evaluate(() =>
+      [
+        ...document.querySelectorAll(
+          '[role="menuitemcheckbox"], [role="menuitemradio"]',
+        ),
+      ].map((item) => {
+        const look = getComputedStyle(item)
+        return look.outlineStyle === 'none' || look.outlineWidth === '0px'
+          ? 'none'
+          : look.outlineWidth
+      }),
+    )
+
+    // Assert
+    expect(outlines).toEqual(['none', 'none', 'none', 'none'])
+    await expect(page.getByRole('menu')).toBeVisible()
+  })
+
+  // protects=every row of each open menu of the bar is a target that a finger presses over 44 by 44 px, the switched-off
+  // rows left out; fails_when=a row is lower than 44 px or something lies over it; no_claim=the words on the bar, which the
+  // sweep of every page reads (`touch.spec.ts`)
+  test('every row of the File, Edit and View menus is a target over 44 by 44 px for a finger', async ({
+    page,
+  }) => {
+    // Arrange
+    // A menu that is still growing into place (95 % of its size) would be measured 2 px short
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.setViewportSize({ width: 390, height: 844 })
+    await openSpecimen(page, MENU_BAR_PAGE)
+    const small: string[] = []
+
+    // Act
+    // Each menu is opened by a tap and its rows measured where a finger lands
+    for (const word of ['File', 'Edit', 'View']) {
+      await page.getByRole('menuitem', { name: word, exact: true }).tap()
+      await expect(page.getByRole('menu')).toBeVisible()
+      await settle(page)
+      const areas = await measureHitAreas(page.getByRole('menu'))
+      small.push(
+        ...areas
+          .filter((area) => !area.isEnough)
+          .map(
+            (area) =>
+              `${word}: ${area.target}: box ${String(area.box.width)}x${String(area.box.height)}, hit ${String(area.hit.width)}x${String(area.hit.height)}`,
+          ),
+      )
+      await page.keyboard.press('Escape')
+      await waitForNoMenu(page)
+    }
+
+    // Assert
+    expect(small).toEqual([])
+  })
+
+  // protects=every action of the menu bar works with a finger: tapping a word opens its menu and tapping Save chooses it;
+  // fails_when=a tap on a word or an item does nothing; no_claim=a swipe
+  test('tapping File and then Save opens the menu, chooses Save and closes the menu', async ({
+    page,
+  }) => {
+    // Arrange
+    await openSpecimen(page, MENU_BAR_PAGE)
+
+    // Act
+    await page.getByRole('menuitem', { name: 'File', exact: true }).tap()
+    await page.getByRole('menuitem', { name: /^Save/u }).tap()
+
+    // Assert
+    await expect(page.getByRole('status')).toHaveText(
+      'Last choice: Chose Save. The menu closed.',
+    )
+    await expect(page.getByRole('menu')).toBeHidden()
+  })
+})
+
+// protects=axe finds nothing in any state of the menu bar: arrived, each menu open (the items that act, the switched-off
+// ones, the checkbox, the radios and the group label), after a tick and a choice, and closed; fails_when=a popup lies
+// outside a landmark, an item or a group has no name, or contrast fails; no_claim=the stage's frame around the page
+test('the menu bar has no axe violation arrived, with each menu open, after a tick, a radio choice and a close', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await openSpecimen(page, MENU_BAR_PAGE)
+  const found: string[] = []
+
+  // Act
+  found.push(...(await violationsIn(page, 'arrived')))
+  await openMenu(page, 'File')
+  found.push(...(await violationsIn(page, 'File open')))
+  await page.keyboard.press('ArrowRight')
+  await expect(page.getByRole('menuitem', { name: /^Cut/u })).toBeFocused()
+  await settle(page)
+  found.push(...(await violationsIn(page, 'Edit open, items off')))
+  await page.keyboard.press('ArrowRight')
+  await expect(
+    page.getByRole('menuitemcheckbox', { name: 'Show ruler' }),
+  ).toBeFocused()
+  await settle(page)
+  found.push(...(await violationsIn(page, 'View open')))
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('status')).toHaveText(
+    'Last choice: The ruler is shown. The menu stayed open.',
+  )
+  found.push(...(await violationsIn(page, 'ruler ticked, menu open')))
+  await page.getByRole('menuitemradio', { name: 'Large' }).click()
+  found.push(...(await violationsIn(page, 'radio chosen, menu open')))
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('menu')).toBeHidden()
+  found.push(...(await violationsIn(page, 'closed')))
+
+  // Assert
+  expect(found).toEqual([])
+})
+
+// protects=the menu bar and the meter fit their window: no horizontal scroll at the stage's 342 px window, a phone, a
+// tablet and a laptop, also with the widest menu open; fails_when=a menu or a line is wider than the window;
+// no_claim=the height
+test('the menu bar and the meter never scroll sideways at 342, 390, 768 and 1280 px', async ({
+  page,
+}) => {
+  // Arrange
+  const wide: string[] = []
+
+  // Each width reads the menu bar, then the meter
+  for (const size of WIDTHS) {
+    await page.setViewportSize(size)
+
+    // Act
+    await openSpecimen(page, MENU_BAR_PAGE)
+    await openMenu(page, 'View')
+    const withMenu = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    )
+    await openSpecimen(page, METER_PAGE)
+    const withMeter = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    )
+    // A page wider than its window is named with its width
+    if (withMenu > 0 || withMeter > 0) {
+      wide.push(
+        `${String(size.width)}: menu ${String(withMenu)}, meter ${String(withMeter)}`,
+      )
+    }
+  }
+
+  // Assert
+  expect(wide).toEqual([])
+})
+
+/** What the meter's sampler notes at each frame. */
+interface MeterSample {
+  /** The slider's value. */
+  readonly value: number
+  /** How much of the track the fill paints, in percent of the track's width. */
+  readonly fillPercent: number
+  /** The fill's colour. */
+  readonly fillColour: string
+  /** The region dot's colour. */
+  readonly dotColour: string
+  /** The words of the region chip. */
+  readonly chip: string
+  /** How many width transitions run on the fill, and the longest of them in milliseconds. */
+  readonly easing: { readonly count: number; readonly longestMs: number }
+}
+
+/**
+ * Starts a sampler that notes, at every frame, the slider's value and what the fill, the dot and the chip show.
+ *
+ * @param page - The page of the meter specimen.
+ */
+async function startMeterSampler(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    const samples: MeterSample[] = []
+    Reflect.set(window, 'meterSamples', samples)
+    Reflect.set(window, 'meterSamplerStopped', false)
+    const sample = (): void => {
+      const fill = document.querySelector('[role="meter"] [data-region]')
+      const dot = document.querySelector('p > span[aria-hidden][data-region]')
+      const chip = document.querySelector('p > span:not([aria-hidden])')
+      const slider = document.querySelector('input[type="range"]')
+      const track = fill?.parentElement
+      // A page that has none of them yet has nothing to note
+      if (
+        fill !== null &&
+        dot !== null &&
+        chip !== null &&
+        slider instanceof HTMLInputElement &&
+        track instanceof Element
+      ) {
+        const widths = fill
+          .getAnimations()
+          .map((animation) => Number(animation.effect?.getTiming().duration))
+        samples.push({
+          value: Number(slider.value),
+          fillPercent:
+            (fill.getBoundingClientRect().width /
+              track.getBoundingClientRect().width) *
+            100,
+          fillColour: getComputedStyle(fill).backgroundColor,
+          dotColour: getComputedStyle(dot).backgroundColor,
+          chip: chip.textContent,
+          easing: { count: widths.length, longestMs: Math.max(0, ...widths) },
+        })
+      }
+      // Sampling goes on until the test stops it
+      if (Reflect.get(window, 'meterSamplerStopped') !== true) {
+        requestAnimationFrame(sample)
+      }
+    }
+    requestAnimationFrame(sample)
+  })
+}
+
+/**
+ * Stops the meter's sampler and gives what it saw.
+ *
+ * @param page - The page.
+ * @returns One sample for each frame since {@link startMeterSampler}.
+ */
+async function stopMeterSampler(page: Page): Promise<MeterSample[]> {
+  return page.evaluate(() => {
+    Reflect.set(window, 'meterSamplerStopped', true)
+    const samples: MeterSample[] = Reflect.get(window, 'meterSamples')
+    return samples
+  })
+}
+
+/**
+ * Names the region a value is in for a drive, where a lower value is the good one.
+ *
+ * @param value - The meter's value.
+ * @returns The chip's words for it.
+ */
+function regionNameOfDrive(value: number): string {
+  // Up to 40 is the good part of the range, 80 and over the bad part
+  if (value <= 40) {
+    return 'Optimum'
+  }
+  return value < 80 ? 'Sub-optimal' : 'Even less good'
+}
+
+/**
+ * Says how far the fill, the dot and the chip stood from the slider across a run of frames.
+ *
+ * @param samples - The frames.
+ * @returns The widest gap between the value and the fill in percentage points, how many frames the dot's colour differed
+ * from the fill's, and how many frames the chip's words differed from the value's region.
+ */
+function followingOf(samples: readonly MeterSample[]): {
+  widestGap: number
+  dotApart: number
+  chipApart: number
+} {
+  return {
+    widestGap: Math.max(
+      ...samples.map((sample) => Math.abs(sample.value - sample.fillPercent)),
+    ),
+    dotApart: samples.filter((sample) => sample.dotColour !== sample.fillColour)
+      .length,
+    chipApart: samples.filter(
+      (sample) => sample.chip !== regionNameOfDrive(sample.value),
+    ).length,
+  }
+}
+
+// protects=the meter's fill is where the slider is while it is held: dragged from 30 % to 90 % of its length in steps of
+// 17 ms, the fill's width is the value within one percentage point at every frame, and the chip, the dot and the fill
+// change region together; fails_when=a width transition that restarts at each input leaves the fill behind (it stayed at
+// 62 % for 240 ms and reached 91 % at 423 ms); no_claim=a touch drag, which makes the same input events
+test(
+  'dragging the slider keeps the fill within one point of the value at every frame, and the chip and the dot change region with it',
+  { tag: '@desktop' },
+  async ({ page }) => {
+    // Arrange
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await openSpecimen(page, METER_PAGE)
+    const box = await page
+      .getByRole('slider', { name: 'Set the value' })
+      .boundingBox()
+    const middle = (box?.y ?? 0) + (box?.height ?? 0) / 2
+    const at = (share: number): number =>
+      (box?.x ?? 0) + (box?.width ?? 0) * share
+    await startMeterSampler(page)
+
+    // Act
+    await page.mouse.move(at(0.3), middle)
+    await page.mouse.down()
+    // The pointer moves in twenty steps, 17 ms apart, as a hand drags
+    for (let step = 1; step <= 20; step++) {
+      await page.mouse.move(at(0.3 + (0.6 * step) / 20), middle)
+      await page.waitForTimeout(17)
+    }
+    await page.mouse.up()
+    await page.waitForTimeout(100)
+    const samples = await stopMeterSampler(page)
+    const following = followingOf(samples)
+    const values = samples.map((sample) => sample.value)
+
+    // Assert
+    expect(Math.max(...values) - Math.min(...values)).toBeGreaterThan(40)
+    expect(following.widestGap).toBeLessThanOrEqual(1)
+    expect(following.dotApart).toBe(0)
+    expect(following.chipApart).toBe(0)
+  },
+)
+
+// protects=the same holds for a key held on the slider: twenty-five presses of the Right arrow take the value across the
+// bad limit at 80 and the fill, the dot and the chip follow it frame by frame; fails_when=the fill lags or the colours
+// part; no_claim=the key's repeat rate
+test('holding the Right arrow on the slider keeps the fill on the value, across the limit at 80', async ({
+  page,
+}) => {
+  // Arrange
+  await openSpecimen(page, METER_PAGE)
+  await page.getByRole('slider', { name: 'Set the value' }).focus()
+  await startMeterSampler(page)
+
+  // Act
+  for (let press = 0; press < 25; press++) {
+    await page.keyboard.press('ArrowRight')
+  }
+  await expect(page.getByRole('meter')).toHaveAttribute('aria-valuenow', '87')
+  await page.waitForTimeout(100)
+  const samples = await stopMeterSampler(page)
+  const following = followingOf(samples)
+
+  // Assert
+  expect(following.widestGap).toBeLessThanOrEqual(1)
+  expect(following.dotApart).toBe(0)
+  expect(following.chipApart).toBe(0)
+  expect(samples.at(-1)?.chip).toBe('Even less good')
+})
+
+// protects=the four buttons still ease the fill to their value, in 200 ms or less, while the region's colours change at
+// once with the chip; fails_when=a button's jump has no easing, or the colour eases behind the chip; no_claim=the curve
+test('Down 5, Up 5, Empty and Full ease the fill in 200 ms or less, with the dot and the chip changing at once', async ({
+  page,
+}) => {
+  // Arrange
+  await openSpecimen(page, METER_PAGE)
+  const eased: string[] = []
+
+  // Act
+  for (const [button, value] of [
+    ['Full', '100'],
+    ['Down 5', '95'],
+    ['Empty', '0'],
+    ['Up 5', '5'],
+  ] as const) {
+    await startMeterSampler(page)
+    await page.getByRole('button', { name: button, exact: true }).click()
+    await expect(page.getByRole('meter')).toHaveAttribute(
+      'aria-valuenow',
+      value,
+    )
+    await page.waitForTimeout(350)
+    const samples = await stopMeterSampler(page)
+    const longest = Math.max(
+      ...samples.map((sample) => sample.easing.longestMs),
+    )
+    const isEasing = samples.some(
+      (sample) =>
+        sample.easing.count > 0 &&
+        sample.fillPercent > Math.min(sample.value, 62) + 1 &&
+        sample.fillPercent < Math.max(sample.value, 62) - 1,
+    )
+    eased.push(
+      `${button}: ${isEasing ? 'eases' : 'jumps'}, at most ${String(longest)} ms, dot apart ${String(followingOf(samples).dotApart)}`,
+    )
+  }
+
+  // Assert
+  expect(eased).toEqual([
+    'Full: eases, at most 200 ms, dot apart 0',
+    'Down 5: jumps, at most 200 ms, dot apart 0',
+    'Empty: eases, at most 200 ms, dot apart 0',
+    'Up 5: jumps, at most 200 ms, dot apart 0',
+  ])
+})
+
+test.describe('with reduced motion', () => {
+  test.use({ reducedMotion: 'reduce' })
+
+  // protects=a reader who asked for no motion sees the fill stand on the value the moment a button is pressed, with no
+  // transition running; fails_when=a transition runs on the fill; no_claim=the length of the frame
+  test('Full puts the fill at 100 % at once and runs no transition on it', async ({
+    page,
+  }) => {
+    // Arrange
+    await openSpecimen(page, METER_PAGE)
+    await startMeterSampler(page)
+
+    // Act
+    await page.getByRole('button', { name: 'Full', exact: true }).click()
+    await expect(page.getByRole('meter')).toHaveAttribute(
+      'aria-valuenow',
+      '100',
+    )
+    await page.waitForTimeout(100)
+    const samples = await stopMeterSampler(page)
+    const afterPress = samples.filter((sample) => sample.value === 100)
+
+    // Assert
+    expect(afterPress.length).toBeGreaterThan(0)
+    expect(afterPress.map((sample) => sample.fillPercent)).toEqual(
+      afterPress.map(() => 100),
+    )
+    expect(Math.max(...samples.map((sample) => sample.easing.count))).toBe(0)
+  })
+})
+
+test.describe('with a finger', () => {
+  test.use({ hasTouch: true })
+
+  // protects=every control of the meter works with a finger: the step buttons and the switch of the good end;
+  // fails_when=a tap does nothing; no_claim=dragging the slider with a finger
+  test('tapping Up 5, Full and the battery switch moves the value and rewords the meter', async ({
+    page,
+  }) => {
+    // Arrange
+    await openSpecimen(page, METER_PAGE)
+
+    // Act
+    await page.getByRole('button', { name: 'Up 5', exact: true }).tap()
+    const afterUp = await page.getByRole('meter').getAttribute('aria-valuenow')
+    await page.getByRole('button', { name: 'Full', exact: true }).tap()
+    await page.getByRole('radio', { name: 'High (a battery)' }).tap()
+
+    // Assert
+    expect(afterUp).toBe('67')
+    await expect(page.getByRole('meter')).toHaveAttribute(
+      'aria-valuetext',
+      '100 percent charged',
+    )
+  })
+})
+
+// protects=axe finds nothing in any state of the meter: arrived, in each of its three regions, empty and full, and with
+// the battery as the good end; fails_when=a region's colour or a chip fails contrast, or a control has no name;
+// no_claim=the colours a person who cannot tell them apart sees (the chip names the region in words)
+test('the meter has no axe violation arrived, in each region, empty, full and as a battery', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await openSpecimen(page, METER_PAGE)
+  const slider = page.getByRole('slider', { name: 'Set the value' })
+  const found: string[] = []
+
+  // Act
+  found.push(...(await violationsIn(page, 'arrived, sub-optimal')))
+  await slider.focus()
+  await page.keyboard.press('Home')
+  found.push(...(await violationsIn(page, 'empty, optimum')))
+  await page.keyboard.press('End')
+  found.push(...(await violationsIn(page, 'full, even less good')))
+  await page.getByRole('radio', { name: 'High (a battery)' }).click()
+  found.push(...(await violationsIn(page, 'battery, full, optimum')))
+  await page.getByRole('button', { name: 'Down 5', exact: true }).click()
+  found.push(...(await violationsIn(page, 'battery, 95')))
+
+  // Assert
+  expect(found).toEqual([])
 })

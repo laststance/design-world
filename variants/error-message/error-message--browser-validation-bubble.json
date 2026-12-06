@@ -1,0 +1,14 @@
+{
+  "id": "error-message--browser-validation-bubble",
+  "entry": "error-message",
+  "title": "Browser validation bubble",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "The browser raises the message itself, anchored to the first invalid field, so the page needs only the right input type and the required attribute; the page repeats it in a line of its own that a screen reader can find.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "error-message/BrowserBubble.tsx",
+  "sourceHash": "ec4155bee5f4dd4ca01c31d4d16133813ed9913baa48703583aacf585abfcaf7"
+}

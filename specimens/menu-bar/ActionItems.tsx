@@ -2,11 +2,11 @@ import { Menu } from '@base-ui/react/menu'
 import type { ReactElement } from 'react'
 
 import {
-  MENU_ITEM_CLASS,
   MENU_SEPARATOR_CLASS,
   MENU_SHORTCUT_CLASS,
 } from '../shared/popup-class-names.ts'
 
+import { BAR_ITEM_CLASS } from './class-names.ts'
 import type { ActionRow } from './menu-bar-model.ts'
 
 /** What {@link ActionItems} draws. */
@@ -43,7 +43,7 @@ export function ActionItems({
           <Menu.Separator className={MENU_SEPARATOR_CLASS} key={row.key} />
         ) : (
           <Menu.Item
-            className={MENU_ITEM_CLASS}
+            className={BAR_ITEM_CLASS}
             disabled={row.isDisabled}
             key={row.label}
             onClick={() => {

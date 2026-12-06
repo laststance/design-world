@@ -5,12 +5,7 @@
     - paragraph: Status Draft
     - group "Publish the post":
       - button "Publish now"
-      - button "Choose how to publish" [expanded]
-      - menu "Choose how to publish":
-        - group:
-          - menuitemradio "Publish now Readers see the post at once, and followers get an email about it." [checked]
-          - menuitemradio "Publish tomorrow The post stays hidden until 9:00 tomorrow, then goes live by itself."
-          - menuitemradio "Save as a draft Only you can see it. Nothing goes live and nothing is sent."
+      - button "Choose how to publish"
     - status: The preview check passes.
     - checkbox "Make the preview check fail, to see both halves off"
     - text: Make the preview check fail, to see both halves off
