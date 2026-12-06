@@ -10,7 +10,7 @@
     <div class="controls">
       <fieldset>
         <legend class="cap">Columns</legend>
-        <div class="row">
+        <div class="row five">
           <label class="pick"
             ><input class="vh" type="radio" name="sp-cols" id="c-1" /> 1</label
           >
@@ -93,7 +93,7 @@
     <div class="controls">
       <fieldset>
         <legend class="cap">Filter</legend>
-        <div class="row">
+        <div class="row four">
           <label class="pick"
             ><input
               class="vh"
@@ -120,7 +120,7 @@
       </fieldset>
       <fieldset>
         <legend class="cap">Page, 6 tiles each</legend>
-        <div class="row">
+        <div class="row three">
           <label class="pick"
             ><input class="vh" type="radio" name="sp-page" id="p-1" checked />
             Page 1</label
@@ -316,6 +316,9 @@
     display: flex;
     flex-wrap: wrap;
     gap: 16px 24px;
+  }
+  .sp .controls > fieldset {
+    flex: 1 1 auto;
   }
   .sp .pick {
     display: inline-flex;
@@ -518,5 +521,17 @@
   .sp .row > label.pick {
     flex: 0 1 calc((385px - 100%) * 999);
     min-width: max-content;
+  }
+
+  /* The first screen of a phone holds the tiles, not a column of choices: the short sets stand in one row (five numbers,
+     three pages), and a set of four stands two by two below the width that holds it in one row, never three and one. */
+  .sp .row.five > label.pick {
+    flex: 0 1 calc((260px - 100%) * 999);
+  }
+  .sp .row.three > label.pick {
+    flex: 0 1 calc((290px - 100%) * 999);
+  }
+  .sp .row.four > label.pick {
+    flex: 0 1 min(calc((385px - 100%) * 999), calc(50% - 4px));
   }
 </style>

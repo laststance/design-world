@@ -10,7 +10,7 @@
     <div class="controls">
       <fieldset>
         <legend class="cap">Corner</legend>
-        <div class="row">
+        <div class="row four">
           <label class="pick"
             ><input class="vh" type="radio" name="sp-pos" id="p-br" checked />
             Bottom right</label
@@ -48,7 +48,7 @@
       </fieldset>
       <fieldset>
         <legend class="cap">Label</legend>
-        <div class="row">
+        <div class="row two">
           <label class="pick"
             ><input
               class="vh"
@@ -314,6 +314,9 @@
     display: flex;
     flex-wrap: wrap;
     gap: 16px 24px;
+  }
+  .sp .controls > fieldset {
+    flex: 1 1 auto;
   }
   .sp .pick {
     display: inline-flex;
@@ -608,6 +611,15 @@
   .sp .row > label.pick {
     flex: 0 1 calc((467px - 100%) * 999);
     min-width: max-content;
+  }
+
+  /* The first screen of a phone holds the screens, not a column of choices: the two labels stand in one row, and the four
+     corners stand two by two below the width that holds them in one row, never three and one. */
+  .sp .row.two > label.pick {
+    flex: 0 1 calc((250px - 100%) * 999);
+  }
+  .sp .row.four > label.pick {
+    flex: 0 1 min(calc((467px - 100%) * 999), calc(50% - 4px));
   }
 
   /* Equal cards stand in one row where their grid holds each at its own width, and in one column below that, never two
