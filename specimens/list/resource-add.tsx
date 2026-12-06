@@ -6,7 +6,7 @@ import { ScreenIcon } from '../shared/screen-icons.tsx'
 
 import {
   ADD_POPOVER_CLASS,
-  QUIET_BUTTON_CLASS,
+  ICON_QUIET_BUTTON_CLASS,
   RESULT_ADD_CLASS,
   SOURCE_BUTTON_CLASS,
 } from './resource-class-names.ts'
@@ -49,7 +49,7 @@ export function AddPopover({
     SOURCES.find((candidate) => candidate.id === sourceId) ?? SOURCES[0]
   return (
     <Popover.Root>
-      <Popover.Trigger className={QUIET_BUTTON_CLASS}>
+      <Popover.Trigger className={ICON_QUIET_BUTTON_CLASS}>
         <ScreenIcon className="size-4" name="plus" />
         Add resource
       </Popover.Trigger>

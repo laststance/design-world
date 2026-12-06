@@ -531,15 +531,16 @@
   .sp summary::-webkit-details-marker {
     display: none;
   }
-  .sp summary:active {
-    border-color: #b3b3b3;
-    background: #070b1f;
-  }
   @media (hover: hover) {
     .sp summary:hover {
       border-color: #b3b3b3;
       background: #2c2c2c;
     }
+  }
+  /* After the hover: a pressed summary is hovered too, and of two rules of one weight the later one wins */
+  .sp summary:active {
+    border-color: #b3b3b3;
+    background: #070b1f;
   }
   .sp summary:focus-visible {
     outline: 3px solid #7cb7ff;
@@ -813,6 +814,11 @@
     }
     .sp .s {
       transition: background-color 250ms ease-out;
+    }
+    .sp summary {
+      transition:
+        background-color 150ms ease-out,
+        border-color 150ms ease-out;
     }
     .sp details[open] .win {
       animation: flash 600ms ease-out both;

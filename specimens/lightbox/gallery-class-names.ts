@@ -37,11 +37,11 @@ export const GRID_CLASS = {
 } as const
 
 /** A tile: a square picture that opens the viewer, its caption laid over its foot. */
-export const TILE_CLASS = `group relative block aspect-square w-full overflow-hidden rounded-lg border border-white/20 text-left hover:border-white ${FOCUS_RING_CLASS}`
+export const TILE_CLASS = `group relative block aspect-square w-full overflow-hidden rounded-lg border border-white/20 text-left hover:border-white active:brightness-[.82] motion-safe:transition-[border-color,filter] motion-safe:duration-150 ${FOCUS_RING_CLASS}`
 
 /** The caption laid over the picture's foot: a dark band, so the words stay readable on any drawing. */
 export const CAPTION_CLASS =
-  'absolute inset-x-0 bottom-0 truncate bg-black/80 px-2 py-1 text-xs font-medium text-neutral-50 group-hover:bg-black'
+  'absolute inset-x-0 bottom-0 truncate bg-black/80 px-2 py-1 text-xs font-medium text-neutral-50 group-hover:bg-black motion-safe:transition-colors motion-safe:duration-150'
 
 /** The scrim behind the viewer. */
 export const SCRIM_CLASS =

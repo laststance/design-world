@@ -71,6 +71,13 @@ export const KEEPSAKE_GLARE_CLASS =
 /** The numbers under the card. */
 export const KEEPSAKE_READOUT_CLASS = 'text-center text-sm text-neutral-100'
 
+/**
+ * One angle of the readout: a box as wide as its longest value (3.5rem holds "−12.0°"), with every digit one width, so
+ * that the readout does not shift sideways when a sign comes or goes or a digit changes under the moving pointer.
+ */
+export const KEEPSAKE_ANGLE_CLASS =
+  'inline-block min-w-14 text-right tabular-nums'
+
 /** The reply form's frame: its own panel, which does not move while the card does. */
 export const KEEPSAKE_FORM_CLASS =
   'flex w-full max-w-sm flex-col gap-4 rounded-2xl border border-white/10 bg-neutral-900 p-5'

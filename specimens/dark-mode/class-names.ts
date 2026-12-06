@@ -48,9 +48,9 @@ export const MODE_SWITCH_CLASS = `m-0 inline-flex min-w-0 gap-1 rounded-full bor
  */
 export const MODE_OPTION_CLASS = `inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-full px-4 text-sm font-medium select-none hover:brightness-125 active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 motion-safe:transition-[background-color,color,filter] motion-safe:duration-250 ${PRESS_GIVE_CLASS}`
 
-/** The row of the system setting's stand-in: a check box and its words, 44 px tall. */
+/** The row of the system setting's stand-in: a check box and its words, 44 px tall. The row answers a mouse (a shade lighter, a shade darker, eased), whatever the browser draws in the box. */
 export const MODE_SYSTEM_ROW_CLASS =
-  'flex min-h-11 w-fit cursor-pointer items-center gap-3 text-sm text-neutral-100'
+  'flex min-h-11 w-fit cursor-pointer items-center gap-3 rounded-lg text-sm text-neutral-100 hover:brightness-125 active:brightness-[0.82] motion-safe:transition-[filter] motion-safe:duration-150'
 
 /** The check box of the stand-in: a native one, drawn larger than the browser's own so that a finger finds it. */
 export const MODE_SYSTEM_BOX_CLASS =

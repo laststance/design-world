@@ -40,13 +40,11 @@ const PASSWORD_MIN = 8
  *
  * @example
  * ```ts
- * emailError('') // => 'Enter your email address, like name@example.com.'
+ * emailError('') // => 'Enter an email address.'
  * ```
  */
 export function emailError(email: string): string | undefined {
-  return EMAIL_PATTERN.test(email)
-    ? undefined
-    : 'Enter your email address, like name@example.com.'
+  return EMAIL_PATTERN.test(email) ? undefined : 'Enter an email address.'
 }
 
 /**
@@ -57,13 +55,13 @@ export function emailError(email: string): string | undefined {
  *
  * @example
  * ```ts
- * passwordError('short') // => 'Enter your password, at least 8 characters.'
+ * passwordError('short') // => 'Use at least 8 characters.'
  * ```
  */
 export function passwordError(password: string): string | undefined {
   return password.length >= PASSWORD_MIN
     ? undefined
-    : 'Enter your password, at least 8 characters.'
+    : 'Use at least 8 characters.'
 }
 
 /**

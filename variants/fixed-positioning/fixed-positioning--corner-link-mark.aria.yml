@@ -5,6 +5,7 @@
   - button "Open menu"
   - heading "A page with a corner link" [level=1]
   - paragraph: "The mark in the top right corner is a link to the source. It is fixed to the window: scroll this page and it stays where it is, while the header keeps its own controls clear of it."
+  - paragraph: "The menu button in the header is a stand-in: it opens nothing here, and only shows where a control stands clear of the corner."
   - list:
     - listitem: No room It is out of the flow, so nothing on the page moves to make space.
     - listitem: Clear The menu button stands left of the corner's footprint, never under it.

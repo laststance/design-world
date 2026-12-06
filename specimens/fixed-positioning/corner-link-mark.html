@@ -31,7 +31,12 @@
 
   <header class="cl-head">
     <span class="cl-brand">Alder docs</span>
-    <button class="cl-menu" type="button" aria-label="Open menu">
+    <button
+      class="cl-menu"
+      type="button"
+      aria-label="Open menu"
+      aria-describedby="cl-standin"
+    >
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="M4 7h16M4 12h16M4 17h16" />
       </svg>
@@ -43,6 +48,10 @@
     The mark in the top right corner is a link to the source. It is fixed to the
     window: scroll this page and it stays where it is, while the header keeps
     its own controls clear of it.
+  </p>
+  <p class="cl-text" id="cl-standin">
+    The menu button in the header is a stand-in: it opens nothing here, and only
+    shows where a control stands clear of the corner.
   </p>
   <ul class="cl-rules">
     <li>
