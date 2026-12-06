@@ -80,9 +80,9 @@ export const SAMPLE_ITEM_CLASS =
 export const SAMPLE_ITEM_HIGHLIGHTED_CLASS =
   'flex items-start gap-1.5 rounded-md bg-white/10 px-1.5 py-1 outline-2 -outline-offset-2 outline-white/70'
 
-/** The row of the switch that makes the preview check fail: the whole row is the target, 44 px tall, and it draws the keyboard's ring for the box. */
+/** The row of the switch that makes the preview check fail: the whole row is the target, 44 px tall, and it draws the keyboard's ring for the box, and a shade under the pointer and under a press. */
 export const SWITCH_ROW_CLASS =
-  'flex min-h-11 cursor-pointer items-center gap-3 rounded-md text-sm text-neutral-100 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-white'
+  '-mx-2 flex min-h-11 cursor-pointer items-center gap-3 rounded-md px-2 text-sm text-neutral-100 hover:bg-white/10 active:bg-white/20 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
 /** The check box of the switch, drawn in white. */
 export const SWITCH_BOX_CLASS = 'size-5 shrink-0 accent-white'

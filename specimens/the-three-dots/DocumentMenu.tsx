@@ -1,8 +1,9 @@
 import { Menu } from '@base-ui/react/menu'
 import { Separator } from '@base-ui/react/separator'
-import { Fragment } from 'react'
+import { Fragment, useRef } from 'react'
 import type { ReactElement } from 'react'
 
+import { returnFocusAfterClose } from '../shared/return-focus.ts'
 import { rowIdOf, startMarkOf } from '../shared/sample-files.ts'
 import type { SampleFile } from '../shared/sample-files.ts'
 
@@ -65,11 +66,14 @@ export function DocumentMenu({
   onOpenChange,
   onChoose,
 }: DocumentMenuProps): ReactElement {
+  const triggerRef = useRef<HTMLButtonElement>(null)
   return (
     <Menu.Root
       onOpenChange={(open, details) => {
         onOpenChange(open, details.reason === 'item-press')
       }}
+      // A press on empty space moves the focus to the screen's scrolling area: once the menu is gone the button gets it back
+      onOpenChangeComplete={returnFocusAfterClose(triggerRef)}
       // A menu that is open from the first render waits one render for the element it is drawn in
       open={isOpen && container !== null}
     >
@@ -77,6 +81,7 @@ export function DocumentMenu({
         aria-label={`More actions for ${file.name}`}
         className={DOTS_BUTTON_CLASS}
         id={rowIdOf(file.id)}
+        ref={triggerRef}
         {...startMarkOf(file.id)}
       >
         <DotsIcon orientation={orientation} />

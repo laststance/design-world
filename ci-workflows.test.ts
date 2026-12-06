@@ -1426,6 +1426,7 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
     'kanban-board.spec.ts': ['@desktop', '@chromium', '@chromium', '@chromium'],
     'lists-specimens.spec.ts': Array.from({ length: 7 }, () => '@chromium'),
     'menus-specimens.spec.ts': Array.from({ length: 5 }, () => '@chromium'),
+    'modal-popup-axe.spec.ts': ['@chromium'],
     'motion.spec.ts': ['@chromium'],
     'mui-layouts-columns.spec.ts': ['@chromium', '@chromium'],
     'mui-layouts-b.spec.ts': [

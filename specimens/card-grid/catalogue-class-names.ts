@@ -24,8 +24,8 @@ export const RAIL_CLASS =
 export const RAIL_LIST_CLASS =
   'flex gap-1 overflow-x-auto md:flex-col md:overflow-x-visible'
 
-/** The look of a category row: dark and filled when it is the chosen one, a lighter ground under the pointer. */
-export const CATEGORY_FACE_CLASS = `flex min-h-11 items-center whitespace-nowrap rounded-lg px-3 text-sm font-medium text-neutral-800 hover:bg-neutral-200 peer-checked:bg-neutral-900 peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-neutral-900 motion-safe:transition-colors motion-safe:duration-150`
+/** The look of a category row: dark and filled when it is the chosen one, a lighter ground under the pointer (the row's label is the `group`, since the radio covers it and takes the pointer). */
+export const CATEGORY_FACE_CLASS = `flex min-h-11 items-center whitespace-nowrap rounded-lg px-3 text-sm font-medium text-neutral-800 group-hover:bg-neutral-200 peer-checked:bg-neutral-900 peer-checked:text-white peer-checked:group-hover:bg-neutral-700 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-neutral-900 motion-safe:transition-colors motion-safe:duration-150`
 
 /** The search field: a full-width field with room for the magnifier at its start. */
 export const SEARCH_FIELD_CLASS = `h-11 w-full rounded-lg border border-neutral-300 bg-white pr-3 pl-10 text-sm text-neutral-900 placeholder:text-neutral-600 ${RING_LIGHT_CLASS}`
@@ -37,11 +37,11 @@ export const GRID_SCROLLER_CLASS = `min-h-0 flex-1 overflow-y-auto bg-neutral-50
 export const GRID_CLASS =
   'grid grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] items-start gap-3'
 
-/** A card: one white box, a ring while the title inside it has the keyboard, a lifted edge under the pointer. */
-export const CARD_CLASS = `relative flex flex-col items-center gap-2 rounded-2xl border border-neutral-200 bg-white p-4 text-center hover:border-neutral-400 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-neutral-900 has-active:brightness-[0.82] motion-safe:transition-colors motion-safe:duration-150`
+/** A card: one white box, a ring while the title inside it has the keyboard, a lifted edge and a shade of grey under the pointer, so that the title's own box shows the hover. */
+export const CARD_CLASS = `relative flex flex-col items-center gap-2 rounded-2xl border border-neutral-200 bg-white p-4 text-center hover:border-neutral-400 hover:bg-neutral-100 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-neutral-900 has-active:brightness-[0.82] motion-safe:transition-colors motion-safe:duration-150`
 
-/** The title of a card: a button whose box is stretched over the whole card, so that the card is one target. */
-export const CARD_BUTTON_CLASS = `cursor-pointer text-sm font-semibold text-neutral-900 after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none`
+/** The title of a card: a button whose box is stretched over the whole card, so that the card is one target; the pointer over the card underlines the title, which is the button's own mark of a hover. */
+export const CARD_BUTTON_CLASS = `cursor-pointer text-sm font-semibold text-neutral-900 underline decoration-transparent underline-offset-4 after:absolute after:inset-0 after:rounded-2xl hover:decoration-neutral-900 focus-visible:outline-none motion-safe:transition-[text-decoration-color] motion-safe:duration-150`
 
 /** The words under a title: three lines at most, and always the room of three, so that every card is as tall as the next. */
 export const CARD_TEXT_CLASS =

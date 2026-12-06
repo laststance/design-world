@@ -68,7 +68,7 @@ export const DIALOG_FOOT_CLASS =
 
 /** The one light control of the dialog: its main action. */
 export const USE_BUTTON_CLASS =
-  'inline-flex h-10 any-pointer-coarse:h-11 min-w-36 items-center justify-center rounded-md bg-neutral-50 px-4 text-sm font-medium text-neutral-950 active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[filter,background-color]'
+  'inline-flex h-10 any-pointer-coarse:h-11 min-w-36 items-center justify-center rounded-md bg-neutral-50 px-4 text-sm font-medium text-neutral-950 hover:bg-neutral-200 active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[filter,background-color]'
 
 /**
  * One card: the whole card is the target. A phone stacks its parts; from 640 px the name and swatches stand in a

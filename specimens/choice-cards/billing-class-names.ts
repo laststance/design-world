@@ -64,7 +64,7 @@ export const MARKER_CLASS =
 
 /** The pay button: the bar's one light control, the whole width, 48 px tall, with a deliberate shape while it works. */
 export const PAY_CLASS =
-  'mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-neutral-50 px-4 text-base font-semibold text-neutral-950 active:brightness-[0.82] aria-busy:bg-neutral-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[filter,background-color]'
+  'mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-neutral-50 px-4 text-base font-semibold text-neutral-950 hover:bg-neutral-200 active:brightness-[0.82] aria-busy:bg-neutral-300 aria-busy:hover:bg-neutral-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[filter,background-color]'
 
 /** The words of the pay button, which give a little when it is pressed. */
 export const PAY_FACE_CLASS =

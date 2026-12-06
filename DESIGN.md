@@ -936,6 +936,12 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   `specimens/real-names.test.ts`, which reads the files a reader sees (only the files that can hold a name are
   parsed), lists the names by kind, proves itself on one wrong specimen of each kind, and fails on an allowance that
   no longer finds its words. A new name goes in its list.
+- **A specimen names no real person either** (the review of #235, `pr235-dr-1`). A colour specimen that states the
+  method of a published simulation says what the method is ("a published physiologically-based model of colour-vision
+  deficiency, 2009, at full severity, applied in linear sRGB") and never the surnames of the paper's authors: the paper
+  is cited whole where sources stand, in the entry's `read` list, and a code comment keeps its citation
+  (`lib/colour-vision.ts`). Held by `specimens/real-names.test.ts` (the kind "author of a published method": Machado,
+  Oliveira, Fernandes); a new paper's authors go in that list.
 - Sibling variants share one fake application (`specimens/shared/`) and its sample data, so they differ only in the
   pattern itself. One exception: a set of ideas tried in a product (variants of `origin: trial`) that joins an entry
   which already has a variant of another origin runs on its own made-up application, shared inside the set. A tab
@@ -1084,6 +1090,18 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   on arrival and its key said "Press Place order above to watch the send" while the button was dimmed and then gone
   (`pr245-wd-2`). It arrives with the button lit and the status line empty (`stillState: "closed"`), the run is one press
   away and a named, pinned state of the key, and `?state=open` still gives the run. Proof: `tests/site/found-forms-b.spec.ts`.
+- **The trigger of a modal popup stands off the five points that axe reads, and the popup is positioned fixed** (the
+  production QA of `donut-chart--palette-menu-with-ramps`). A modal Base UI popup has focus guards that are `aria-hidden`
+  and focusable by design; axe excuses them while a modal is open (`isModalOpen`: an element at least 75 per cent of the
+  window in size, positioned, that lies under all of five points: an eighth in from each corner, and the middle). Base UI
+  cuts a hole in the backdrop where the trigger is, so a trigger that covers one of the five points takes the backdrop out
+  of that stack and the guards are reported (`aria-hidden-focus`, serious): a phone's 44px trigger stood at the first point
+  (48px from the left, 105px from the top of a 390 by 844 window). A trigger on its own row at a phone's width stands at
+  the middle (`mx-auto`), clear of both side points. A popup that a specimen draws inside its page takes
+  `positionMethod="fixed"`: its first position is read before its offset parent is known, and WebKit keeps the sideways
+  scroll that the first position made (40px at 768 and 1280) after the popup has settled. Proof:
+  `tests/site/modal-popup-axe.spec.ts` (axe on arrival and with the menu open at 342, 390, 768 and 1280px in every
+  project, and as the QA opens a phone), `tests/site/found-search.spec.ts` (no sideways scroll).
 - **A phone's stage is 342px, not 390px.** The stage of an entry frames a mobile specimen at 342px (390 less the page's
   sides and the stage's own padding), and the specimen is laid out for that width: nothing runs under a control, no name
   breaks word by word, and no title of one line wraps. A row that cannot hold its parts at 342px wraps by the width of
@@ -1159,6 +1177,16 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   `finalFocus`); "Cookie settings" hands it on to the notice's first control (`data-specimen-start`), scrolled into
   view, and a mouse answer draws no ring on the control it lands on. Measured in each of the nine cookie variants, with and without
   motion: `tests/site/cookie-focus.spec.ts`.
+- **A popup that a press outside closes gives the focus back to its button, unless the press chose a control.** The
+  fake application's scrolling area has `tabindex="-1"` (`AppScreen`), so a press on empty space moves the focus to it,
+  in Chromium, Firefox and WebKit alike. Base UI returns the focus only from inside the popup or from the page body,
+  and a popover not at all after a press outside, so the focus stayed on the screen's scrolling area: the reader's
+  place in the list was lost and the next Tab began at its top. A popup whose button must get the focus back (a menu,
+  a panel) gives its root `onOpenChangeComplete={returnFocusAfterClose(buttonRef)}` (`specimens/shared/return-focus.ts`),
+  which focuses the button once the popup is gone, from the page and from an element that takes no press of its own,
+  and leaves the focus on a control that the reader pressed or that a choice focused on purpose. Measured as
+  `document.activeElement` after a mouse press on empty space: `tests/site/the-three-dots.spec.ts` and
+  `tests/site/waffle-menu.spec.ts`.
 - Read without scripts, a specimen's page says that the specimen runs only as a script, and shows the variant's still
   in its place once the variant has one; until then it promises no picture.
 - **What a specimen says is what its pixels do** (the review of #187, groups Q and T2). A figure that a specimen states (a
@@ -1175,7 +1203,9 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   printed text paints the same pixels. Proof: `tests/site/chroma-gamut-specimens.spec.ts`,
   `tests/site/palette-banding-specimens.spec.ts` and `tests/site/glass-scroll-chart-specimens.spec.ts`.
 - **A palette is judged under colour-vision simulation and in greyscale.** A specimen that shows categories states the
-  method of its simulation (Machado, Oliveira and Fernandes 2009, severity 1.0, applied in linear sRGB) and, for normal
+  method of its simulation without the names of its authors, since a specimen names no real person (a published
+  physiologically-based model of colour-vision deficiency, 2009, severity 1.0, applied in linear sRGB; the paper stands
+  in the entry's `read` list, where sources are named whole) and, for normal
   vision, deuteranopia and protanopia, the least pairwise OKLab distance (times 100; under 2 reads as one colour), and
   offers each view beside greyscale. The colours are found by a search, never by eye, and every mark carries its name
   beside it. A claim of equal lightness states the range that the painted bars measure.
