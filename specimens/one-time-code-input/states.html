@@ -333,11 +333,9 @@
     margin: 0;
     accent-color: #7cb7ff;
   }
-  /* The hint stands under the words on a line of its own, so that no word of it is left alone on a last line */
-  .sp .opt span:has(> small) {
-    display: grid;
-  }
+  /* The aside stands on its own line under the name, so that no phone's width leaves "on)" alone on a second line */
   .sp .opt small {
+    display: block;
     font-size: 0.8125rem;
     color: #b3b3b3;
   }
