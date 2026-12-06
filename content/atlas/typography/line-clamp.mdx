@@ -20,6 +20,16 @@ describedAs:
   - CSS showing just the opening rows of a paragraph and hiding the rest
   - "'Show more' link under a summary that stops after a few rows"
   - news feed teaser limited to a couple of lines
+  - truncate a paragraph after n lines with an ellipsis
+  - -webkit-line-clamp
+  - read more link under the clipped text
+  - card preview text limited to three lines
+  - overflow hidden and display box
+  - multi-line text-overflow
+  - consistent card heights
+  - title cut after two lines
+  - js free truncation
+  - expand to show the whole text
 describedAsJa:
   - '説明文が3行で止まり、最後に「…」が付いているカードの表示'
   - '長い文章の一部だけを見せて、カードの高さをそろえる方法'
@@ -31,6 +41,16 @@ describedAsJa:
   - 段落の最初の数行だけ見せて、残りは隠すCSS
   - 要約の下に「もっと見る」があり、数行で切られている表示
   - ニュースフィードの紹介文を、最大何行かに制限する書き方
+  - n行のあとで省略記号で切る
+  - -webkit-line-clampで切る
+  - 切られた文の下の「続きを読む」のリンク
+  - 三行までに限ったカードの下見の文
+  - overflow hiddenとdisplay box
+  - 複数行のtext-overflow
+  - 揃ったカードの高さ
+  - 二行で切れる題名
+  - JavaScriptなしでの省略
+  - 全文を見せるための展開
 notTheSameAs:
   - entry: text-truncation
     difference: 'the wider idea of cutting text that does not fit, usually held on one line with an ellipsis; a line clamp counts lines and lets the text wrap before the cut'
@@ -124,6 +144,21 @@ search:
     - feed
     - teaser
     - couple
+    - truncate
+    - n
+    - webkit-line-clamp
+    - read
+    - clipped
+    - overflow
+    - display
+    - box
+    - text-overflow
+    - consistent
+    - cut
+    - js
+    - free
+    - expand
+    - whole
     - 説明文が3行で止まり、最後に「…」が付いているカードの表示
     - 長い文章の一部だけを見せて、カードの高さをそろえる方法
     - 投稿の冒頭を2行だけ見せて、残りを隠したプレビュー
@@ -134,6 +169,16 @@ search:
     - 段落の最初の数行だけ見せて、残りは隠すCSS
     - 要約の下に「もっと見る」があり、数行で切られている表示
     - ニュースフィードの紹介文を、最大何行かに制限する書き方
+    - n行のあとで省略記号で切る
+    - -webkit-line-clampで切る
+    - 切られた文の下の「続きを読む」のリンク
+    - 三行までに限ったカードの下見の文
+    - overflow hiddenとdisplay box
+    - 複数行のtext-overflow
+    - 揃ったカードの高さ
+    - 二行で切れる題名
+    - JavaScriptなしでの省略
+    - 全文を見せるための展開
 ---
 
 <EntryPage />

@@ -1,0 +1,14 @@
+{
+  "id": "confirmation-dialog--name-and-phrase",
+  "entry": "confirmation-dialog",
+  "title": "Name and phrase",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "Delete waits for two typed answers, the project's name and a fixed phrase, each shown in its label; the way it should work: a press keeps what was typed, says Deleting with a spinner, and a failure says so, where the design it came from emptied both fields and dimmed the button with no word for about a minute.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "open",
+  "specimen": "confirmation-dialog/NamePhraseConfirm.tsx",
+  "sourceHash": "f36d01b1453175e094da7a7dcf2337ea6f93c6c9f597280894a5f407a2a2be56"
+}

@@ -1,0 +1,35 @@
+- main:
+  - heading "Icon ring" [level=1]
+  - paragraph: The state and the stop are one ring at the right end of the menu bar. Its words open under it for a few seconds after a change, and while you hover it or focus it.
+  - region "A screen with a menu bar along its top":
+    - paragraph: Step 3 of 8 · Renaming invoices
+    - button "Steps panel"
+    - button "Log panel"
+    - button "Settings panel"
+    - button "Playing. Stop the macro"
+  - group "Put the macro in a phase":
+    - text: Put the macro in a phase
+    - radio "Playing" [checked]
+    - text: Playing
+    - radio "Waiting for you"
+    - text: Waiting for you
+    - radio "Stopped"
+    - text: Stopped
+    - radio "Idle"
+    - text: Idle
+  - status: "Macro state: Playing"
+  - paragraph: "Open panels: none"
+  - region "States":
+    - heading "States" [level=2]
+    - term: Playing
+    - definition: A red stop disc with an orange arc running around it. One press stops the macro.
+    - term: Words after a change
+    - definition: For five seconds after the phase changes, its words open under the ring; then they fold away and only the mark stays.
+    - term: Hover and focus
+    - definition: The words open again while the pointer rests on the ring or the keyboard is on it.
+    - term: Waiting for you
+    - definition: A pause mark in an amber ring; pressing it answers the question.
+    - term: Stopped
+    - definition: An outlined ring with a return arrow; pressing it clears the stop.
+    - term: Idle
+    - definition: A grey dot in a plain ring that holds no action.

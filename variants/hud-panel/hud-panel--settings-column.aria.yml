@@ -28,7 +28,7 @@
   - paragraph: "With the settings folded away the bar holds only what a running session needs: its state, the transcript and one red Stop."
   - group "Transcript window, column folded":
     - text: Transcript
-    - checkbox "Settings column"
+    - button "Settings column"
     - text: You Open the report and check the totals. Cueboard Opened the report. Totals match the sheet. Asking Create the folder "Q3 notes"? Press OK to continue. Cueboard Created the folder and moved three files.
   - heading "Hover" [level=2]
   - paragraph: The control under the pointer brightens. The second bar holds the settings button hovered.

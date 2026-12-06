@@ -1,0 +1,27 @@
+- main:
+  - region "Confirm your email address":
+    - heading "Confirm your email address" [level=1]
+    - paragraph: Hi there,
+    - paragraph: "You just made a Pebblefield account with this address. One step is left: press the button so that we know the address is yours."
+    - link "Confirm email":
+      - /url: "#ecf-result"
+    - paragraph: The Pebblefield team
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: The button answers a pointer, the keyboard and a press, and a mail app that shows no pictures leaves the drawing out. Each look is held still here and named.
+    - list:
+      - listitem:
+        - heading "Hover" [level=3]
+        - paragraph: Under a pointer the button turns a shade lighter.
+      - listitem:
+        - heading "Focus" [level=3]
+        - paragraph: A double ring stands off the button for the keyboard.
+      - listitem:
+        - heading "Press" [level=3]
+        - paragraph: The button darkens and its words give a little while held.
+      - listitem:
+        - heading "Pictures blocked" [level=3]
+        - paragraph: The drawing is a flourish, not the message. Heading, reason and button are all text.
+      - listitem:
+        - heading "After the press" [level=3]
+        - paragraph: The browser opens a page that says the address is confirmed. The mail has done its job.

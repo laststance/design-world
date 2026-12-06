@@ -93,8 +93,11 @@ delegates are `pstack:poteto-agent` subagents.
 ### What every entry holds
 
 - `title`: a name a source holds. `otherNames` where sources give them.
-- 5 `describedAs` and 5 `describedAsJa`: vague descriptions in your own words, the way someone who does not know the
-  name would say it. Then run `pnpm keywords:fix`.
+- 5 to 20 `describedAs` and 5 to 20 `describedAsJa`: vague descriptions in your own words, the way someone who does not
+  know the name would say it. A phrase past the tenth brings words that no other field of the entry holds yet: another
+  noun for the thing, another verb for what it does, the moment one meets it, what one would say to a colleague or
+  type into a search box when the name is gone. Never a question's words, never another entry's thing as its own. Then
+  run `pnpm keywords:fix`.
 - A one-sentence definition, and `usedFor`: 2 to 4 sentences in your own words on where it is commonly used and what it
   does there. Never the word "prompt".
 - The words follow `DESIGN.md`, "The site's words", which the catalog checks: the title in sentence case (`Bar chart`,
@@ -108,6 +111,12 @@ delegates are `pstack:poteto-agent` subagents.
 - 1 or more specimens that run on the page. A specimen works with mouse, keyboard and touch, shows every state the thing
   has (hover, focus, press, disabled, loading, empty, error, dragging, drop target, after paste) and names each state. It
   holds at 390, 768 and 1280 px. A thing whose form changes by device gets a variant per device.
+- The variants of an entry run on one made-up application. A set of ideas tried in a product (`origin: trial`) added
+  to an entry that already has a variant of another origin may run on its own application, shared inside the set: each
+  such variant's `keptBecause` then opens with where it runs (`In a macro player's menu bar: …`), so that the reader
+  knows before a tab change that the subject changes with the idea (`DESIGN.md`, "Specimens"; the test is
+  `lib/trial-variants.test.ts`). A variant whose entry is wrong moves to the entry whose name a source holds for what
+  it is, and leaves a redirect from each of its old addresses.
 - A static specimen (`.html`, markup and style, no script) fits a thing that is only looked at. A thing whose defining
   behaviour needs script gets a React specimen (`.tsx`).
 - Every page: axe 0, every action by keyboard, a visible focus, 44 by 44 px touch targets, no link inside a sentence,

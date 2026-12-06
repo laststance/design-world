@@ -21,6 +21,16 @@ describedAs:
   - width and height attributes on an image so proportions are known early
   - square thumbnails that stay square in a responsive gallery grid
   - fixed-proportion box bursting because the words inside need more height
+  - reserved space with a fixed width to height proportion
+  - padding-bottom hack for 56.25 percent
+  - video embed that stays 16 by 9
+  - square thumbnails in a grid
+  - cards of one proportion whatever the image
+  - stopping content from jumping while images load
+  - css aspect-ratio property
+  - letterbox bars when the content differs
+  - cropped cover or contained image inside
+  - responsive iframe wrapper
 describedAsJa:
   - '画像がまだ届いていないうちから、その画像にふさわしい形の空きを確保しておく箱'
   - '画像の読み込みが終わった瞬間に、下の文章がガクッとずれるのを防ぐ仕組み'
@@ -32,6 +42,15 @@ describedAsJa:
   - imgタグに幅と高さの属性を付けて、比率を早めにブラウザへ知らせる方法
   - レスポンシブなギャラリーで、正方形のサムネイルを正方形のまま保つ
   - 比率を固定した箱の中の文字が多くて、はみ出したり広がったりする不具合
+  - 幅と高さの比が決まった確保した場所
+  - 56.25パーセントのpadding-bottomの小技
+  - 16対9のままの動画の埋め込み
+  - 格子の中の正方形のサムネイル
+  - 画像によらず比が一つのカード
+  - CSSのaspect-ratioの項目
+  - 内容が違うときの上下の黒い帯
+  - 切り抜きか収めた画像が中に入る
+  - 画面幅に応じて変わるiframeの包み
 notTheSameAs:
   - entry: object-fit
     difference: 'decides what the media does inside a box that already has its shape; the ratio box is what gives the box that shape'
@@ -137,6 +156,29 @@ search:
     - inside
     - need
     - more
+    - reserved
+    - fixed
+    - proportion
+    - padding-bottom
+    - '56.25'
+    - percent
+    - embed
+    - cards
+    - one
+    - whatever
+    - stopping
+    - content
+    - images
+    - load
+    - aspect-ratio
+    - letterbox
+    - bars
+    - differs
+    - cropped
+    - cover
+    - contained
+    - iframe
+    - wrapper
     - 画像がまだ届いていないうちから、その画像にふさわしい形の空きを確保しておく箱
     - 画像の読み込みが終わった瞬間に、下の文章がガクッとずれるのを防ぐ仕組み
     - ページ幅がどれだけ狭くなっても、動画の枠が同じ横長の形を保つ指定
@@ -147,6 +189,15 @@ search:
     - imgタグに幅と高さの属性を付けて、比率を早めにブラウザへ知らせる方法
     - レスポンシブなギャラリーで、正方形のサムネイルを正方形のまま保つ
     - 比率を固定した箱の中の文字が多くて、はみ出したり広がったりする不具合
+    - 幅と高さの比が決まった確保した場所
+    - 56.25パーセントのpadding-bottomの小技
+    - 16対9のままの動画の埋め込み
+    - 格子の中の正方形のサムネイル
+    - 画像によらず比が一つのカード
+    - CSSのaspect-ratioの項目
+    - 内容が違うときの上下の黒い帯
+    - 切り抜きか収めた画像が中に入る
+    - 画面幅に応じて変わるiframeの包み
 ---
 
 <EntryPage />

@@ -19,6 +19,16 @@ describedAs:
   - designers editing a swatch in the design file and the code following
   - a forgotten banner still showing the old brand colour after the update
   - rebranding in minutes because no component stores its own hex value
+  - named colour variable shared by design and code
+  - color-text-primary style naming
+  - single source of truth for hex values
+  - style dictionary output
+  - variables in figma synced to css
+  - rename once and everything updates
+  - tokens for states like hover and disabled
+  - no hard-coded hex in components
+  - scale from brand to semantic names
+  - json file of colour decisions
 describedAsJa:
   - '「アクセント」のような名前で一度だけ保存された色で、変えると製品全体が変わる'
   - 'ブランドの色を変えたいとき、あらゆるファイルから16進コードを探し回らずに済ませる仕組み'
@@ -30,6 +40,16 @@ describedAsJa:
   - ウェブとスマホアプリで、同じ一組の色の名前を共有する書き出し方
   - リブランディングで、ボタンから背景までの色を数分で差し替える方法
   - コードレビューで、色が生の値のまま書かれていると指摘される理由
+  - デザインとコードが共有する名前付きの色の変数
+  - color-text-primaryのような名づけ
+  - 色コードの唯一の正しい出どころ
+  - Style Dictionaryの出力
+  - CSSと同期するFigmaの変数
+  - 一度名前を変えればすべてが更新される
+  - ホバーや無効などの状態のためのトークン
+  - 部品の中に16進を直接書かない
+  - ブランドから意味の名前までの段
+  - 色の決定を記したJSONのファイル
 notTheSameAs:
   - entry: design-tokens
     difference: 'the whole practice and file format for named design decisions of every kind, where a colour token is one such decision'
@@ -144,6 +164,30 @@ search:
     - stores
     - own
     - value
+    - shared
+    - color-text-primary
+    - style
+    - naming
+    - single
+    - source
+    - truth
+    - dictionary
+    - output
+    - variables
+    - synced
+    - rename
+    - everything
+    - tokens
+    - states
+    - like
+    - hover
+    - disabled
+    - hard-coded
+    - components
+    - scale
+    - semantic
+    - json
+    - decisions
     - 「アクセント」のような名前で一度だけ保存された色で、変えると製品全体が変わる
     - ブランドの色を変えたいとき、あらゆるファイルから16進コードを探し回らずに済ませる仕組み
     - デザイナーと開発者が同じ名前で指し示す、色に付けられた変数
@@ -154,6 +198,16 @@ search:
     - ウェブとスマホアプリで、同じ一組の色の名前を共有する書き出し方
     - リブランディングで、ボタンから背景までの色を数分で差し替える方法
     - コードレビューで、色が生の値のまま書かれていると指摘される理由
+    - デザインとコードが共有する名前付きの色の変数
+    - color-text-primaryのような名づけ
+    - 色コードの唯一の正しい出どころ
+    - Style Dictionaryの出力
+    - CSSと同期するFigmaの変数
+    - 一度名前を変えればすべてが更新される
+    - ホバーや無効などの状態のためのトークン
+    - 部品の中に16進を直接書かない
+    - ブランドから意味の名前までの段
+    - 色の決定を記したJSONのファイル
 ---
 
 <EntryPage />

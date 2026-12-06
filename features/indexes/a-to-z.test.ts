@@ -202,7 +202,7 @@ test('gives the letters that have a name a heading id of their own, # last-named
   ])
 })
 
-test('gives each group the rows it fills down each column for two and for three columns: 1 name, 2 names, 4 names and 7 names', () => {
+test('splits the names of each group in their order into the lists of at most three columns, as even as they can be with the longer lists first, and into no empty list: 1 name, 2 names, 4 names and 7 names', () => {
   // Arrange
   const catalog = buildCatalog({
     contentFiles: [
@@ -225,16 +225,20 @@ test('gives each group the rows it fills down each column for two and for three 
   // Act
   const groups = aToZView(catalog).groups.map((group) => [
     group.letter,
-    group.rows.length,
-    group.rowsStyle,
+    group.columns.map((column) => column.length),
+    group.columns.flat().map(({ name }) => name),
   ])
 
   // Assert
   expect(groups).toEqual([
-    ['D', 1, '--rows-2: 1; --rows-3: 1'],
-    ['M', 2, '--rows-2: 1; --rows-3: 1'],
-    ['S', 7, '--rows-2: 4; --rows-3: 3'],
-    ['T', 4, '--rows-2: 2; --rows-3: 2'],
+    ['D', [1], ['Drawer']],
+    ['M', [1, 1], ['mega', 'Menu']],
+    [
+      'S',
+      [3, 2, 2],
+      ['side a', 'side b', 'side c', 'side d', 'side e', 'side f', 'side g'],
+    ],
+    ['T', [2, 1, 1], ['tab a', 'tab b', 'tab c', 'Tabs']],
   ])
 })
 

@@ -20,6 +20,16 @@ describedAs:
   - pasted code only fills the first slot and the rest stay empty
   - phone keyboard offers the number from my messages above the keys
   - build split-digit slots backed by a single hidden text field
+  - six little boxes for a verification code
+  - autocomplete one-time-code
+  - autofill from sms
+  - paste fills all boxes
+  - auto advance to the next digit
+  - backspace goes back a box
+  - inputmode numeric
+  - two factor login screen
+  - resend code link
+  - error shake on a wrong code
 describedAsJa:
   - 'SMSで届いた6桁の数字を、1桁ずつ入れる横並びの四角い枠'
   - 'ログインのあとに出てくる、確認コードを入れる小さなマス目'
@@ -31,6 +41,16 @@ describedAsJa:
   - 一桁打つと自動で隣の枠に移ってくれる、確認用の数字入力
   - コピーした数字を貼っても最初の一桁にしか入らなくて困る
   - 銀行アプリで送金前に求められる、使い捨ての数字を打つ所
+  - 確認の番号のための六つの小さな箱
+  - autocompleteのone-time-code
+  - SMSから自動で入る
+  - 貼り付けると全部の箱が埋まる
+  - 次の桁へ自動で進む
+  - バックスペースで一つ戻る
+  - inputmodeのnumeric
+  - 二要素のログインの画面
+  - 番号の再送のリンク
+  - 間違うと震える
 notTheSameAs:
   - entry: text-input
     difference: 'takes free text of any length in one box, where this field takes a fixed-length code shown as separate boxes'
@@ -138,6 +158,27 @@ search:
     - single
     - hidden
     - text
+    - autocomplete
+    - one-time-code
+    - autofill
+    - sms
+    - paste
+    - auto
+    - advance
+    - backspace
+    - goes
+    - back
+    - box
+    - inputmode
+    - numeric
+    - two
+    - factor
+    - screen
+    - resend
+    - link
+    - error
+    - shake
+    - wrong
     - SMSで届いた6桁の数字を、1桁ずつ入れる横並びの四角い枠
     - ログインのあとに出てくる、確認コードを入れる小さなマス目
     - 数字が1文字ずつ別のマスに入っていく入力欄
@@ -148,6 +189,16 @@ search:
     - 一桁打つと自動で隣の枠に移ってくれる、確認用の数字入力
     - コピーした数字を貼っても最初の一桁にしか入らなくて困る
     - 銀行アプリで送金前に求められる、使い捨ての数字を打つ所
+    - 確認の番号のための六つの小さな箱
+    - autocompleteのone-time-code
+    - SMSから自動で入る
+    - 貼り付けると全部の箱が埋まる
+    - 次の桁へ自動で進む
+    - バックスペースで一つ戻る
+    - inputmodeのnumeric
+    - 二要素のログインの画面
+    - 番号の再送のリンク
+    - 間違うと震える
 ---
 
 <EntryPage />

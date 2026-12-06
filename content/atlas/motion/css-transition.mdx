@@ -18,6 +18,16 @@ describedAs:
   - hover look that eases back to normal once the pointer leaves
   - brief in-between movement that proves my click was registered
   - animating every property by default makes my page sluggish and strange
+  - property change animated over a duration
+  - 'transition: all 0.2s ease'
+  - hover colour fade
+  - height or opacity easing in
+  - transitionend event
+  - cannot animate display none
+  - transition-delay and timing function
+  - reduced motion override
+  - toggling a class to trigger it
+  - smooth state changes without keyframes
 describedAsJa:
   - 'ホバーすると、いきなりではなくなめらかに色が変わるボタン'
   - '少し時間をかけて大きさや色が変わる動き'
@@ -29,6 +39,16 @@ describedAsJa:
   - クリックが効いたことを、短い間の変化で利用者に知らせたい
   - 動きを減らす設定の人には、変化をすぐに終わらせる対応
   - キーボードでフォーカスしたときも、ホバーと同じように色をじわっと変えたい
+  - 一定の時間をかけて動く項目の変化
+  - 'transition: all 0.2s easeと書く'
+  - ホバーの色の薄れ
+  - 高さや不透明度のゆるやかな変化
+  - transitionendのイベント
+  - display noneは動かせない
+  - transition-delayとタイミング関数
+  - 動きを減らす設定での上書き
+  - クラスを切り替えて引き起こす
+  - keyframesなしのなめらかな状態の変化
 notTheSameAs:
   - entry: keyframe-animation
     difference: 'runs through set steps with no change of state to start it'
@@ -128,6 +148,33 @@ search:
     - page
     - sluggish
     - strange
+    - animated
+    - duration
+    - all
+    - 0.2s
+    - ease
+    - height
+    - opacity
+    - easing
+    - transitionend
+    - event
+    - cannot
+    - animate
+    - display
+    - none
+    - transition-delay
+    - timing
+    - function
+    - reduced
+    - motion
+    - override
+    - toggling
+    - class
+    - trigger
+    - smooth
+    - changes
+    - without
+    - keyframes
     - ホバーすると、いきなりではなくなめらかに色が変わるボタン
     - 少し時間をかけて大きさや色が変わる動き
     - クリックしたとき、一瞬で現れずにすっと開くメニュー
@@ -138,6 +185,16 @@ search:
     - クリックが効いたことを、短い間の変化で利用者に知らせたい
     - 動きを減らす設定の人には、変化をすぐに終わらせる対応
     - キーボードでフォーカスしたときも、ホバーと同じように色をじわっと変えたい
+    - 一定の時間をかけて動く項目の変化
+    - 'transition: all 0.2s easeと書く'
+    - ホバーの色の薄れ
+    - 高さや不透明度のゆるやかな変化
+    - transitionendのイベント
+    - display noneは動かせない
+    - transition-delayとタイミング関数
+    - 動きを減らす設定での上書き
+    - クラスを切り替えて引き起こす
+    - keyframesなしのなめらかな状態の変化
 ---
 
 <EntryPage />

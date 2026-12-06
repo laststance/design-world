@@ -1,0 +1,8 @@
+- dialog "Brindle tour":
+  - button "Close tour"
+  - heading "Brindle tour" [level=2]
+  - paragraph: Three steps. The arrow buttons and the left and right arrow keys move between them, and Escape closes the tour.
+  - status: Drag across the hours you are free
+  - button "Previous step"
+  - paragraph: 1 of 3
+  - button "Next step"

@@ -1,0 +1,7 @@
+- dialog "Welcome to Pinewick":
+  - status: Step 1 of 3
+  - heading "Welcome to Pinewick" [level=2]
+  - paragraph: Pinewick keeps one shared shopping list for a household. This welcome has three short steps, and you can leave it at any one of them.
+  - button "Close"
+  - button "Back" [disabled]
+  - button "Next"

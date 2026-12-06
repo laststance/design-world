@@ -10,6 +10,8 @@ interface WheelMenuProps {
   readonly state: WheelState
   /** Whether the items have left the centre yet. */
   readonly isOut: boolean
+  /** Whether the wheel has closed and its items are on their way back: the menu then takes no focus and no press. */
+  readonly isInert: boolean
   /** Where the item buttons are kept, so that the wheel can move focus to the one the keys are on. */
   readonly itemRefs: RefObject<(HTMLButtonElement | null)[]>
   /** Called with an item's id when the reader chooses it. */
@@ -21,21 +23,22 @@ interface WheelMenuProps {
 /**
  * The menu of an open wheel: one button for each item, each a pill with its label, standing in its place round the
  * centre (the item the keys are on takes the tab stop, the others do not). The items sit on the centre with no opacity
- * until `isOut` says they may travel to their places.
+ * until `isOut` says they may travel to their places, and go back the same way once it says they may not.
  *
- * Drawn by the wheel's main component while the wheel is open.
+ * Drawn by the wheel's main component while the wheel is open and while its items go back after it closes.
  *
- * @param props - The state, whether the items are out, the refs, and the two handlers.
+ * @param props - The state, whether the items are out, whether the menu is inert, the refs, and the two handlers.
  * @returns The menu.
  *
  * @example
  * ```tsx
- * <WheelMenu isOut itemRefs={itemRefs} onChoose={choose} onKeyDown={keys} state={state} />
+ * <WheelMenu isInert={false} isOut itemRefs={itemRefs} onChoose={choose} onKeyDown={keys} state={state} />
  * ```
  */
 export function WheelMenu({
   state,
   isOut,
+  isInert,
   itemRefs,
   onChoose,
   onKeyDown,
@@ -44,6 +47,7 @@ export function WheelMenu({
     <div
       aria-label="Tools"
       className={MENU_CLASS}
+      inert={isInert}
       onKeyDown={onKeyDown}
       role="menu"
     >

@@ -18,6 +18,16 @@ describedAs:
   - breakpoints never fire when I test my site on a real handset
   - locking the zoom level hurts readers with weak eyesight
   - page scrolls sideways on a handset despite a narrow-screen design
+  - meta name viewport in the head
+  - width equals device width
+  - initial-scale one
+  - without it phones render at desktop width
+  - mobile friendly page needs it
+  - user-scalable no hurts accessibility
+  - responsive design starter
+  - text too small on mobile
+  - layout viewport versus visual
+  - zoom out looks like a tiny website
 describedAsJa:
   - '携帯でページを縮小されたものではなく実際の幅で表示させる、ページの先頭にある1行'
   - '携帯でページが小さく見えるのを防ぐ設定'
@@ -29,6 +39,16 @@ describedAsJa:
   - 拡大を禁止する設定が、視力の弱い人の読み方を邪魔してしまう理由
   - モバイルで横にスクロールできてしまうとき、まず確かめるページ先頭の記述
   - ブラウザに端末の画面の大きさを教えて、スマホ向けの表示を始めさせる指定
+  - headの中のmeta name viewport
+  - 幅が機器の幅
+  - initial-scaleが一
+  - これがないと携帯がデスクトップの幅で描く
+  - 携帯向けのページに必要
+  - user-scalable noは使いやすさを損なう
+  - 応答する設計の最初の一行
+  - 携帯で文字が小さすぎる
+  - 配置の表示領域と見える表示領域
+  - 縮んだ小さなサイトに見える
 notTheSameAs:
   - entry: responsive-layout
     difference: 'a layout that changes with the width; the tag only tells the phone to use its real width'
@@ -121,6 +141,24 @@ search:
     - despite
     - narrow-screen
     - design
+    - name
+    - equals
+    - device
+    - initial-scale
+    - without
+    - phones
+    - render
+    - friendly
+    - needs
+    - user-scalable
+    - no
+    - accessibility
+    - responsive
+    - too
+    - layout
+    - versus
+    - visual
+    - website
     - 携帯でページを縮小されたものではなく実際の幅で表示させる、ページの先頭にある1行
     - 携帯でページが小さく見えるのを防ぐ設定
     - スマホで開くと、パソコン用の画面がそのまま縮んで見えてしまう理由
@@ -131,6 +169,16 @@ search:
     - 拡大を禁止する設定が、視力の弱い人の読み方を邪魔してしまう理由
     - モバイルで横にスクロールできてしまうとき、まず確かめるページ先頭の記述
     - ブラウザに端末の画面の大きさを教えて、スマホ向けの表示を始めさせる指定
+    - headの中のmeta name viewport
+    - 幅が機器の幅
+    - initial-scaleが一
+    - これがないと携帯がデスクトップの幅で描く
+    - 携帯向けのページに必要
+    - user-scalable noは使いやすさを損なう
+    - 応答する設計の最初の一行
+    - 携帯で文字が小さすぎる
+    - 配置の表示領域と見える表示領域
+    - 縮んだ小さなサイトに見える
 ---
 
 <EntryPage />

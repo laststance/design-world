@@ -597,7 +597,7 @@ test('runs the end-to-end matrix over the five projects of the config, each in t
   })
 })
 
-test('deals the end-to-end tests of each project out to its jobs one by one: the jobs of a project are numbered 1 to its total with no gap, Chromium has 24 jobs (12 took 11.8 to 16.0 minutes each with 6,784 tests, and 8,000 are on their way) and an iPhone has as many as WebKit or more, the shard reporter is a reporter of the suite, and the limit of a job is 20 minutes', () => {
+test('deals the end-to-end tests of each project out to its jobs one by one: the jobs of a project are numbered 1 to its total with no gap, Chromium has 24 jobs (12 took 11.8 to 16.0 minutes each with 6,784 tests, and 8,000 are on their way), Firefox 24, WebKit 28, an iPhone 32 and an iPad 28 (with 7,470 tests each of the 8 jobs of Firefox was cancelled at the limit), the shard reporter is a reporter of the suite, and the limit of a job is 20 minutes', () => {
   // Arrange
   const workflow = readWorkflow('e2e.yml')
   const jobsOfTheWorkflow = E2E_JOBS.map((name) => workflow.jobs[name])
@@ -625,9 +625,12 @@ test('deals the end-to-end tests of each project out to its jobs one by one: the
     )
   }
   expect(jobsOf('chromium')).toHaveLength(24)
-  expect(jobsOf('iphone').length).toBeGreaterThanOrEqual(
-    jobsOf('webkit').length,
-  )
+  // The other four projects, scaled from their last whole run by Chromium's growth: a count that fell back would
+  // have every job of the project cancelled at the limit, and a cancelled job reports nothing
+  expect(jobsOf('firefox')).toHaveLength(24)
+  expect(jobsOf('webkit')).toHaveLength(28)
+  expect(jobsOf('iphone')).toHaveLength(32)
+  expect(jobsOf('ipad')).toHaveLength(28)
   expect(jobsOfTheWorkflow.map((job) => job?.['timeout-minutes'])).toEqual(
     E2E_JOBS.map(() => 20),
   )
@@ -1348,6 +1351,7 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
     'feedback.spec.ts': ['@chromium'],
     'file-upload.spec.ts': ['@desktop'],
     'first-screen.spec.ts': ['@desktop', '@desktop'],
+    'header-clearance.spec.ts': ['@desktop', '@desktop'],
     'header.spec.ts': ['@chromium', '@desktop', '@desktop'],
     'hide-on-scroll-header.spec.ts': ['@chromium', '@chromium'],
     'home-parts.spec.ts': ['@desktop', '@desktop', '@chromium', '@chromium'],
@@ -1366,9 +1370,19 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
     'kanban-board.spec.ts': ['@desktop', '@chromium', '@chromium', '@chromium'],
     'menus-specimens.spec.ts': Array.from({ length: 5 }, () => '@chromium'),
     'motion.spec.ts': ['@chromium'],
+    'mui-layouts-columns.spec.ts': ['@chromium', '@chromium'],
+    'mui-layouts-b.spec.ts': [
+      '@chromium',
+      '@chromium',
+      '@desktop',
+      '@chromium',
+      '@chromium',
+    ],
+    'mui-tokens-pages.spec.ts': ['@chromium', '@chromium', '@chromium'],
+    'native-controls.spec.ts': ['@desktop', '@desktop'],
     'node-graph.spec.ts': ['@desktop', '@chromium', '@chromium', '@chromium'],
     'page-tree.spec.ts': Array.from({ length: 10 }, () => '@desktop'),
-    'pointer-targets.spec.ts': ['@desktop'],
+    'pointer-targets.spec.ts': ['@desktop', '@desktop'],
     'scroll-reveal.spec.ts': ['@chromium'],
     'shell.spec.ts': ['@desktop'],
     'specimens.spec.ts': ['@chromium'],
@@ -1380,7 +1394,8 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
     'site-rules.spec.ts': ['@desktop'],
     'still-pictures.spec.ts': ['@desktop', '@desktop', '@desktop', '@desktop'],
     'stage-keyboard.spec.ts': ['@desktop'],
-    'stage.spec.ts': ['@desktop', '@desktop'],
+    'stage-more-below.spec.ts': ['@desktop'],
+    'stage.spec.ts': Array.from({ length: 4 }, () => '@desktop'),
     'systems.spec.ts': ['@desktop'],
     'ten-foot-ui.spec.ts': [
       '@desktop',

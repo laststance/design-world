@@ -225,11 +225,14 @@ function measureInPage(
       ? [...target.labels].filter((label) => label instanceof HTMLElement)
       : []
 
-  /** Whether no finger can press the target at all: it is disabled, inert, not drawn, or takes no pointer event. */
+  /**
+   * Whether no finger can press the target at all: it is disabled, inert, not drawn (`display` or `visibility`: a control
+   * that fades out stays in the page, hidden, until it is wanted again), or takes no pointer event.
+   */
   const isDead = (target: Element): boolean =>
     target.matches(':disabled') ||
     target.closest('[inert]') !== null ||
-    !target.checkVisibility() ||
+    !target.checkVisibility({ visibilityProperty: true }) ||
     getComputedStyle(target).pointerEvents === 'none'
 
   /** Whether a box lies, wholly or in part, on the screen. */

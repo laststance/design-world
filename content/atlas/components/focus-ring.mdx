@@ -20,6 +20,16 @@ describedAs:
   - stripping the browser's default highlight made keyboard use impossible
   - something visible so pressing Enter does not hit the wrong control
   - edge of the marker chopped off by a parent that hides overflow
+  - visible outline on the control that has the keyboard
+  - outline-offset and a two tone ring
+  - double ring for light and dark backgrounds
+  - focus-visible style on buttons
+  - removed by css reset by mistake
+  - thick enough to see on any colour
+  - follows the rounded corners of the element
+  - inset glow inside an input
+  - appears on tab but not on click
+  - indicator for the current stop
 describedAsJa:
   - 'キーボードで選んだ部品を囲む線'
   - 'タブで移ると光る枠'
@@ -31,6 +41,16 @@ describedAsJa:
   - CSSで標準の縁取りを消したらキーボード操作が分かりにくくなった問題
   - ダークテーマでも見える色で、現在のボタンやリンクを示す縁の線
   - Enterを押したらどれが反応するのか、押す前に分かるようにする表示
+  - キーボードが乗っている部品の見える縁
+  - outline-offsetと二重の輪
+  - 明るい背景と暗い背景のための二重の輪
+  - ボタンのfocus-visibleのスタイル
+  - リセットのCSSで誤って消される
+  - どんな色の上でも見える太さ
+  - 要素の角丸に沿う
+  - 入力欄の内側の光
+  - タブでは出てクリックでは出ない
+  - いまの停止点を示す印
 notTheSameAs: []
 usedFor: 'A person who moves through a page with the Tab key needs a sign of where they are among many buttons, links and fields. The ring marks the one control that will react to the next key press. That is orientation for keyboard users, and also protection against mistakes: Enter on the wrong control does the wrong thing. Mouse users rarely see it on buttons, so the page stays calm for them.'
 checks:
@@ -125,6 +145,37 @@ search:
     - parent
     - hides
     - overflow
+    - has
+    - outline-offset
+    - two
+    - tone
+    - ring
+    - double
+    - light
+    - dark
+    - backgrounds
+    - focus-visible
+    - style
+    - buttons
+    - removed
+    - css
+    - reset
+    - mistake
+    - enough
+    - see
+    - any
+    - colour
+    - follows
+    - rounded
+    - corners
+    - element
+    - inset
+    - inside
+    - input
+    - appears
+    - click
+    - current
+    - stop
     - キーボードで選んだ部品を囲む線
     - タブで移ると光る枠
     - Tabキーを押すたびに、次のリンクへ移っていく青い枠
@@ -135,6 +186,16 @@ search:
     - CSSで標準の縁取りを消したらキーボード操作が分かりにくくなった問題
     - ダークテーマでも見える色で、現在のボタンやリンクを示す縁の線
     - Enterを押したらどれが反応するのか、押す前に分かるようにする表示
+    - キーボードが乗っている部品の見える縁
+    - outline-offsetと二重の輪
+    - 明るい背景と暗い背景のための二重の輪
+    - ボタンのfocus-visibleのスタイル
+    - リセットのCSSで誤って消される
+    - どんな色の上でも見える太さ
+    - 要素の角丸に沿う
+    - 入力欄の内側の光
+    - タブでは出てクリックでは出ない
+    - いまの停止点を示す印
 ---
 
 <EntryPage />

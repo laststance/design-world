@@ -141,8 +141,10 @@
           </figcaption>
         </figure>
         <figure class="pair">
+          <!-- A picture of a pair that fails on purpose: inert, so that no checker reads its colours as the page's own -->
           <div
             aria-hidden="true"
+            inert
             class="swatch"
             style="background: #d8eddc; color: #2f7a3d"
           >
@@ -211,8 +213,10 @@
           </figcaption>
         </figure>
         <figure class="pair">
+          <!-- A picture of a pair that fails on purpose: inert, so that no checker reads its colours as the page's own -->
           <div
             aria-hidden="true"
+            inert
             class="swatch"
             style="background: #c9a227; color: #ffffff"
           >
@@ -413,10 +417,22 @@
   .sp:has(#r-sand:checked) .role-sand {
     display: grid;
   }
+  /* Four pairs stand in one column, in two by two, or in one row of four: a count that divides four, so that no window
+     leaves one pair alone on a row */
   .sp .pairs {
     display: grid;
     gap: 12px;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    grid-template-columns: minmax(0, 1fr);
+  }
+  @media (min-width: 40rem) {
+    .sp .pairs {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 64rem) {
+    .sp .pairs {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
   }
   .sp .pair {
     display: grid;

@@ -20,6 +20,16 @@ describedAs:
   - same letter on two items, pressed twice to reach the second
   - page shortcut letters that collide with screen reader commands
   - operating Save and Cancel buttons without touching the mouse
+  - keyboard shortcut letter underlined in a label
+  - alt plus a letter to open a menu
+  - accesskey attribute on an input
+  - mnemonic shortcuts in a desktop app
+  - press the underlined character to activate
+  - menu bar letters like F for File
+  - different browsers use different modifier combinations
+  - conflicts with screen reader keys
+  - jump to the search field with one key
+  - hidden shortcuts that need to be discoverable
 describedAsJa:
   - 'ボタンの名前の中の一文字に線が引かれていて、その文字を押すとボタンが使えるもの'
   - '修飾キーを押しながら一文字叩くと、マウスなしでコマンドに飛べる操作'
@@ -31,6 +41,15 @@ describedAsJa:
   - 同じ頭文字の項目が二つあるとき、その文字をもう一度押すと次へ移る動き
   - ブラウザごとに押すキーの組み合わせが違って、他のショートカットとぶつかる問題
   - マウスに手を伸ばさず、「保存」や「キャンセル」を押す方法
+  - ラベルの中の下線付きの近道の文字
+  - input要素のaccesskey属性
+  - デスクトップアプリの記憶しやすい近道
+  - 下線の文字を押すと作動する
+  - ファイルのFのようなメニューバーの文字
+  - ブラウザごとに修飾キーの組み合わせが違う
+  - 読み上げのキーと衝突する
+  - 一つのキーで検索欄へ飛ぶ
+  - 見つけられるようにしておくべき隠れた近道
 notTheSameAs:
   - entry: keyboard-accessibility
     difference: 'keyboard accessibility is the requirement that everything works from the keyboard; an access key is one faster way to reach a control, and never a substitute for the tab order'
@@ -148,6 +167,24 @@ search:
     - cancel
     - buttons
     - touching
+    - label
+    - plus
+    - menu
+    - input
+    - shortcuts
+    - desktop
+    - app
+    - activate
+    - like
+    - different
+    - browsers
+    - combinations
+    - conflicts
+    - keys
+    - search
+    - hidden
+    - need
+    - discoverable
     - ボタンの名前の中の一文字に線が引かれていて、その文字を押すとボタンが使えるもの
     - 修飾キーを押しながら一文字叩くと、マウスなしでコマンドに飛べる操作
     - 画面上部のバーにある文字を押すと、ドロップダウンが開く昔のWindowsの操作
@@ -158,6 +195,15 @@ search:
     - 同じ頭文字の項目が二つあるとき、その文字をもう一度押すと次へ移る動き
     - ブラウザごとに押すキーの組み合わせが違って、他のショートカットとぶつかる問題
     - マウスに手を伸ばさず、「保存」や「キャンセル」を押す方法
+    - ラベルの中の下線付きの近道の文字
+    - input要素のaccesskey属性
+    - デスクトップアプリの記憶しやすい近道
+    - 下線の文字を押すと作動する
+    - ファイルのFのようなメニューバーの文字
+    - ブラウザごとに修飾キーの組み合わせが違う
+    - 読み上げのキーと衝突する
+    - 一つのキーで検索欄へ飛ぶ
+    - 見つけられるようにしておくべき隠れた近道
 ---
 
 <EntryPage />

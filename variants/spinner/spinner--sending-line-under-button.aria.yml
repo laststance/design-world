@@ -1,0 +1,40 @@
+- main:
+  - heading "Review your order" [level=1]
+  - region "Wrenfield shop, order of 3 items":
+    - heading "Wrenfield shop, order of 3 items" [level=2]
+    - list:
+      - listitem: Linen apron $24.00
+      - listitem: Clay mug, set of two $18.00
+      - listitem: Delivery $4.00
+    - paragraph: Total $46.00
+    - button "Place order" [disabled]
+    - status: Sending your order…
+  - text: Next send
+  - radiogroup "Next send":
+    - radio "Order is taken" [checked]
+    - radio "Send fails"
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every look of the order button and its line, held still and named. Press Place order above to watch the send, and choose Send fails first to see the last one.
+    - list:
+      - listitem:
+        - heading "Ready" [level=3]
+        - paragraph: The button is lit and waits for a press. Nothing stands under it yet.
+      - listitem:
+        - heading "Hover" [level=3]
+        - paragraph: Under a pointer the button turns a shade lighter.
+      - listitem:
+        - heading "Focus" [level=3]
+        - paragraph: A white ring stands off the button for the keyboard.
+      - listitem:
+        - heading "Press" [level=3]
+        - paragraph: The button darkens and its words give a little while held.
+      - listitem:
+        - heading "Sending" [level=3]
+        - paragraph: The button keeps its words but is dimmed and takes no press. A spinner and a sentence under its end say what is being sent.
+      - listitem:
+        - heading "Sent" [level=3]
+        - paragraph: The button says the order is placed and stays off. The line says it in words, with a tick.
+      - listitem:
+        - heading "Failed" [level=3]
+        - paragraph: The button is lit again as Try again. The line says in words that nothing was charged, with a cross.

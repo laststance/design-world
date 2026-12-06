@@ -16,12 +16,32 @@ describedAs:
   - 'columns of small labelled boxes joined by dotted lines that show what waited for what'
   - 'a timeline of function calls with a count of how often each one ran'
   - 'the chart next to the code that shows which step of an async chain was slow'
+  - flame chart of one request
+  - waterfall of spans
+  - distributed tracing ui
+  - click a span for its details
+  - timing bars nested by call
+  - slow service stands out
+  - opentelemetry spans
+  - profile of where the time went
+  - span tree with durations
+  - jaeger like view
 describedAsJa:
   - '一つのリクエストを色付きの棒で描き、呼んだ処理の続きから次の棒が始まる図'
   - 'デバッガで箱を押すと、その箱の元になったコードの行が囲まれて光る画面'
   - '名前の付いた小さな箱が縦に並び、点線で「何が何を待ったか」を結んでいる図'
   - '関数の呼び出しを時間順に並べ、それぞれが何回動いたかの数も書いてある表'
   - 'コードの隣にあって、非同期の連なりのどこが遅かったかが分かる図'
+  - ひとつの要求の炎のような図
+  - 区間の滝の図
+  - 分散追跡の画面
+  - 区間を押すと詳しい内容が出る
+  - 呼び出しで入れ子になった時間の棒
+  - 遅いサービスが目立つ
+  - OpenTelemetryのスパン
+  - 時間がどこに使われたかの記録
+  - 長さのある区間の木
+  - Jaegerのような表示
 notTheSameAs:
   - entry: timeline
     difference: 'lays events of one thing along a line in order; a trace viewer nests each step under the call that made it and ties it to a line of code'
@@ -103,11 +123,39 @@ search:
     - chain
     - was
     - slow
+    - flame
+    - spans
+    - tracing
+    - ui
+    - details
+    - timing
+    - nested
+    - call
+    - service
+    - stands
+    - opentelemetry
+    - profile
+    - time
+    - went
+    - tree
+    - durations
+    - jaeger
+    - like
     - 一つのリクエストを色付きの棒で描き、呼んだ処理の続きから次の棒が始まる図
     - デバッガで箱を押すと、その箱の元になったコードの行が囲まれて光る画面
     - 名前の付いた小さな箱が縦に並び、点線で「何が何を待ったか」を結んでいる図
     - 関数の呼び出しを時間順に並べ、それぞれが何回動いたかの数も書いてある表
     - コードの隣にあって、非同期の連なりのどこが遅かったかが分かる図
+    - ひとつの要求の炎のような図
+    - 区間の滝の図
+    - 分散追跡の画面
+    - 区間を押すと詳しい内容が出る
+    - 呼び出しで入れ子になった時間の棒
+    - 遅いサービスが目立つ
+    - OpenTelemetryのスパン
+    - 時間がどこに使われたかの記録
+    - 長さのある区間の木
+    - Jaegerのような表示
 ---
 
 <EntryPage />
