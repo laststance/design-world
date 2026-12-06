@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
 import { axeResultsOf } from './axe-results.ts'
+import { filmOfTransitionsWhile } from './transition-film.ts'
 
 /** The five layouts of the entry, by the slug that follows `menu-bar-extra--`. */
 const LAYOUTS = [
@@ -168,50 +169,23 @@ async function violationsIn(page: Page, state: string): Promise<string[]> {
 }
 
 /**
- * Looks at the elements a selector names on every frame for a while, while the test does something. The sample starts in
- * the page before the action, so that the first frames of a change are not lost to the round trip of a command.
+ * Looks at the elements a selector names at every picture of the film of their transitions, while the test does something.
+ *
+ * The film is read from the transitions' own timeline ({@link filmOfTransitionsWhile}), not from the frames the machine
+ * drew: a loaded machine stalls for a few hundred milliseconds right after the first frame of a fade, and a film of the
+ * frames it drew then holds one picture of a fade that has four.
  *
  * @param page - The page.
  * @param selector - The elements to look at.
  * @param action - What the test does while the page is looked at.
- * @returns For each frame, how each element was drawn: its `visibility` and its opacity.
+ * @returns For each picture, how each element was drawn: its `visibility` and its opacity.
  */
 async function framesWhile(
   page: Page,
   selector: string,
   action: () => Promise<void>,
 ): Promise<FrameLook[][]> {
-  const SAMPLE_MS = 600
-  const sampling = page.evaluate(
-    async ([selectorToLook, durationMs]) =>
-      new Promise<FrameLook[][]>((resolve) => {
-        const frames: FrameLook[][] = []
-        const startedAt = performance.now()
-        const look = (): void => {
-          frames.push(
-            Array.from(document.querySelectorAll(selectorToLook)).map(
-              (element) => {
-                const style = getComputedStyle(element)
-                return {
-                  visibility: style.visibility,
-                  opacity: Number(style.opacity),
-                }
-              },
-            ),
-          )
-          // Looking goes on until the time is up
-          if (performance.now() - startedAt < durationMs) {
-            requestAnimationFrame(look)
-          } else {
-            resolve(frames)
-          }
-        }
-        requestAnimationFrame(look)
-      }),
-    [selector, SAMPLE_MS] as const,
-  )
-  await action()
-  return sampling
+  return filmOfTransitionsWhile(page, selector, action)
 }
 
 /**

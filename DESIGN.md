@@ -1863,8 +1863,9 @@ no list of exceptions kept in a test.
 - **A group's focus is written as a selector, never as `group-focus-within:`.** Tailwind writes that utility as
   `:is(:where(.group):focus-within .x)`, a form that WebKit keeps on its list of rules that depend on the focus: on every
   focus change of every page that carries the style sheet (the site's one sheet holds the utilities of every specimen)
-  it pays for the rule, and one such rule took a Tab press on the Variants index from 7 to 16 ms, so that the walk of the
-  focus mark through the last pages of the site ran out of its time on the runner. A variant with a selector,
+  it pays for the rule, and the five such rules of the specimens took a Tab press on the Variants index from 7 to 16 ms
+  on a Mac and a stop of the focus mark's walk (a Tab press and the read of the ring) from 140 to 88 ms on the Linux
+  runner, so that the walk of the last pages of the site ran out of its time there. A variant with a selector,
   `[.group:focus-within_&]:opacity-100`, comes out as `.group:focus-within .x`, which costs nothing. Test:
   `specimen-rules.test.ts` reads every specimen file.
 - **A scroll never moves for a stop in view.** The specimen page's scroll padding is 64px (`scroll-padding` of every
