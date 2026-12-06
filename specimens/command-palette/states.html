@@ -552,7 +552,9 @@
     color: #d4d4d4;
     cursor: pointer;
   }
+  /* The shortcut keeps its own width, so that a narrow button wraps its sentence and never breaks "Ctrl" inside itself. */
   .sp .trg .sc {
+    flex: none;
     margin-left: auto;
   }
   @media (hover: hover) {

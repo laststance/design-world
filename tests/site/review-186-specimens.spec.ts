@@ -154,6 +154,64 @@ test.describe('a menu on arrival', () => {
       // Assert
       expect(covered).toEqual([])
     })
+
+    // The scan of production, finding `v1-scan-P01-2`: the donut chart's palette menu lay over the whole ring and the
+    // legend, and no control, so the control test above passed
+    test(`${variant.id} arrives with no open menu over the words or the figures of the page, unless the menu says it covers them by design`, async ({
+      page,
+    }) => {
+      // Arrange
+      await openSpecimen(page, `/specimens/${variant.id}`)
+
+      // Act
+      const covered = await page.evaluate(() => {
+        const menus = Array.from(
+          document.querySelectorAll<HTMLElement>('[role="menu"]'),
+        ).filter(
+          (menu) =>
+            menu.getBoundingClientRect().width > 0 &&
+            !menu.hasAttribute('data-covers-by-design'),
+        )
+        // What a reader reads or looks at: an element with words of its own, a drawing or a picture
+        const shown = Array.from(
+          document.querySelectorAll<HTMLElement>('body *'),
+        ).filter((element) => {
+          const box = element.getBoundingClientRect()
+          const hasWords = Array.from(element.childNodes).some(
+            (node) =>
+              node.nodeType === Node.TEXT_NODE &&
+              (node.textContent ?? '').trim() !== '',
+          )
+          return (
+            box.width > 0 &&
+            box.height > 0 &&
+            (hasWords || ['svg', 'canvas', 'img'].includes(element.localName))
+          )
+        })
+        return menus.flatMap((menu) =>
+          shown
+            .filter(
+              (element) => !menu.contains(element) && !element.contains(menu),
+            )
+            .filter((element) => {
+              const box = element.getBoundingClientRect()
+              const top = document.elementFromPoint(
+                box.left + box.width / 2,
+                box.top + box.height / 2,
+              )
+              // An element whose middle shows the menu, or what is in it, is covered by it
+              return top !== null && menu.contains(top)
+            })
+            .map(
+              (element) =>
+                `${element.localName}: ${(element.textContent ?? '').trim().slice(0, 24)}`,
+            ),
+        )
+      })
+
+      // Assert
+      expect(covered).toEqual([])
+    })
   }
 })
 

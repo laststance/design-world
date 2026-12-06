@@ -312,7 +312,10 @@
   .sp .sg {
     display: grid;
     grid-auto-flow: column;
-    grid-auto-columns: minmax(0, 1fr);
+    /* Equal columns while the bar is wide; no column narrower than its own word and check mark, so that "Week" and
+       "Wed" stay whole ("anywhere" on the card counted every letter as a place to break). */
+    grid-auto-columns: minmax(min-content, 1fr);
+    overflow-wrap: break-word;
     gap: 2px;
     padding: 4px;
     border: 1px solid #7a7a7a;
@@ -397,6 +400,21 @@
   .sp .demo:has(#sm2:checked) .o2,
   .sp .demo:has(#sm3:checked) .o3 {
     display: block;
+  }
+  /* The card is the container that its bars answer to (the stage's window is no measure of it: the card holds 260px in a
+     342px window and in a 656px one). In a card under 18rem a bar of four or five segments no longer fits its check mark
+     and its word in equal columns, so each of its segments gives up 4px of padding and 4px of the check mark's margin
+     and every segment keeps one width. */
+  .sp .cell {
+    container-type: inline-size;
+  }
+  @container (max-width: 18rem) {
+    .sp .sg:has(> .sl:nth-child(4)) .sl {
+      padding: 0 2px;
+    }
+    .sp .sg:has(> .sl:nth-child(4)) .sl:has(input:checked)::before {
+      margin-right: 4px;
+    }
   }
   @media (prefers-reduced-motion: no-preference) {
     .sp .sl {

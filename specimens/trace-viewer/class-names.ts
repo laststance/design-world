@@ -154,3 +154,10 @@ export const CHEVRON_CLOSED_CLASS =
 /** The arrow of a chain row that is open: the same chevron, turned to point down. */
 export const CHEVRON_OPEN_CLASS =
   'inline-block size-2 shrink-0 rotate-45 border-r-2 border-b-2 border-current'
+
+/**
+ * The key's list in two columns from 1024 px. The shared key stands three in a row from there, which leaves the fourth of
+ * four states alone in its row (3 + 1, the visual scan of production, `v1-scan-P01-10`); two and two keep each card as
+ * wide as its sample and its words need.
+ */
+export const KEY_TWO_COLUMNS_CLASS = 'lg:[&_ul]:grid-cols-2'

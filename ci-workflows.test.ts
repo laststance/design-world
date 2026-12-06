@@ -1467,6 +1467,7 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
       '@chromium',
       '@chromium',
       '@chromium',
+      '@chromium',
     ],
     'specimen-utilities.spec.ts': ['@chromium', '@chromium'],
     'specimens.spec.ts': ['@chromium'],

@@ -194,4 +194,14 @@
     color: #b3b3b3;
     text-wrap: pretty;
   }
+
+  /* Equal cards stand in one row where their grid holds each at its own width, and in one column below that, never two
+     and one: the basis is huge under that width and nothing from it on. */
+  .sp .cp-flow {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .sp .cp-flow > li.cp-step {
+    flex: 1 1 calc((744px - 100%) * 999);
+  }
 </style>

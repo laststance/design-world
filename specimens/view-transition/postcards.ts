@@ -47,7 +47,7 @@ export const POSTCARDS: readonly Postcard[] = [
   },
   {
     id: 'harbor-mist',
-    name: 'Harbor Mist',
+    name: 'Harbour Mist',
     note: 'On still mornings the cranes stand in the fog like tall, quiet guests waiting for a bell.',
     tileClass: 'bg-linear-to-br from-slate-300 to-cyan-700',
   },

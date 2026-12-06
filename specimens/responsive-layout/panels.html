@@ -520,4 +520,14 @@
   .sp nav.p-nav a:active:not(:disabled, [aria-disabled='true']) {
     filter: brightness(0.82);
   }
+
+  /* Equal cards stand in one row where their grid holds each at its own width, and in one column below that, never two
+     and one: the basis is huge under that width and nothing from it on. */
+  .sp .rules {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .sp .rules > div {
+    flex: 1 1 calc((856px - 100%) * 999);
+  }
 </style>

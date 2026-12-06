@@ -46,7 +46,12 @@
       <div class="swap">
         <p class="tag">1. fallback text</p>
         <p class="face fb">Send the March invoice today.</p>
-        <p class="arrow">then the text swaps</p>
+        <p class="arrow">
+          <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
+            <path d="M6 1v9M2.5 6.5L6 10l3.5-3.5" />
+          </svg>
+          then the text swaps
+        </p>
         <p class="tag">2. web font</p>
         <p class="face web">Send the March invoice today.</p>
       </div>
@@ -311,11 +316,19 @@
     gap: 8px;
   }
   .sp .arrow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
     font-size: 0.8125rem;
     color: #7cb7ff;
   }
-  .sp .arrow::before {
-    content: '\2193  ';
+  .sp .arrow svg {
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
   .sp .ghost {
     display: grid;

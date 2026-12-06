@@ -67,8 +67,14 @@ const MACHINE_MONOSPACE =
 /** What a family list may start with besides a served face: a value that is taken from the page. */
 const INHERITED_FAMILY = /^(?:inherit|initial|unset|var\(.*)$/u
 
-/** The characters that the served faces lack, which a machine draws in its own face at its own width. */
-const MISSING_CHARACTERS = /[←→↑↓▾›‹✓]/u
+/**
+ * The characters that the served faces lack, which a machine draws in its own face at its own width: written as
+ * themselves, or as the CSS escape in a `content` (`content: '\2713'`; the `quotes` of a page about quotation marks are its
+ * subject), which hides the character from a search for it and takes the space after it as its own end (the tick of the choice card read "✓Archive": the visual scan of
+ * production, finding `v1-scan-P01-9`).
+ */
+const MISSING_CHARACTERS =
+  /[←→↑↓▾›‹✓]|content\s*:[^;}]*\\(?:2190|2191|2192|2193|25be|203a|2039|2713)(?![0-9a-f])/iu
 
 /** A length in `ch` or `ex`, which comes to a different thousandth on each machine, or Tailwind's 65ch measure. */
 const MACHINE_LENGTH =
@@ -568,11 +574,14 @@ test('finds a font family that starts with a face the page does not serve, and n
   })
 })
 
-test('finds a ch length, the prose measure, a character the faces lack and a text-rendering of its own, and none in plain text of pixels', () => {
+test('finds a ch length, the prose measure, a character the faces lack, written as itself or as a CSS escape, and a text-rendering of its own, and none in plain text of pixels', () => {
   // Arrange
   const ch = '<p style="max-width: 60ch">Hi</p>'
   const prose = '<p class="max-w-prose">Hi</p>'
   const arrow = '<span>Next →</span>'
+  const tickEscape = ".a::before { content: '\\2713 ' / ''; }"
+  const triangleEscape = ".a::before { content: '\\25BE'; }"
+  const otherEscape = ".a::before { content: '\\2022'; }"
   const rendering = '.a { text-rendering: optimizeLegibility; }'
   const plain =
     '<p style="max-width: 572px; text-rendering: geometricPrecision">Hi</p>'
@@ -582,6 +591,9 @@ test('finds a ch length, the prose measure, a character the faces lack and a tex
     ch: machineMeasuresIn('x.tsx', ch),
     prose: machineMeasuresIn('x.tsx', prose),
     arrow: machineMeasuresIn('x.tsx', arrow),
+    tickEscape: machineMeasuresIn('x.tsx', tickEscape),
+    triangleEscape: machineMeasuresIn('x.tsx', triangleEscape),
+    otherEscape: machineMeasuresIn('x.tsx', otherEscape),
     rendering: machineMeasuresIn('x.tsx', rendering),
     plain: machineMeasuresIn('x.tsx', plain),
   }
@@ -591,6 +603,9 @@ test('finds a ch length, the prose measure, a character the faces lack and a tex
     ch: ['a length in ch or ex, or the prose measure'],
     prose: ['a length in ch or ex, or the prose measure'],
     arrow: ['a character that the served faces lack'],
+    tickEscape: ['a character that the served faces lack'],
+    triangleEscape: ['a character that the served faces lack'],
+    otherEscape: [],
     rendering: ['a text-rendering of its own'],
     plain: [],
   })

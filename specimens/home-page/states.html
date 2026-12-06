@@ -68,7 +68,10 @@
     </section>
     <section class="cell">
       <h2 class="state">At 768&nbsp;px</h2>
-      <div class="frame w768">
+      <div
+        class="frame w768"
+        data-placed-by-hand="a drawing of the page at 768 px, whose three cards stand two and one as that width lays them"
+      >
         <div class="r r-header">
           <span class="tag">Header</span>
           <div class="flex">
@@ -477,5 +480,12 @@
         color 150ms ease-out,
         opacity 150ms ease-out;
     }
+  }
+
+  /* A set of equal choices stands in one row where its card holds the whole row, and in one column below that, never two
+     and one: the basis is huge under the width of the row and nothing from it on, and each choice keeps its own width. */
+  .sp .opts > label.ctl.opt {
+    flex: 0 1 calc((587px - 100%) * 999);
+    min-width: max-content;
   }
 </style>

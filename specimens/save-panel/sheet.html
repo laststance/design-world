@@ -20,7 +20,7 @@
               class="fld nm"
               id="sp-n1"
               type="text"
-              value="Seed catalog"
+              value="Seed catalogue"
               placeholder="Untitled"
               autocomplete="off"
             />
@@ -59,7 +59,7 @@
         </div>
         <div class="browser">
           <div class="places" role="radiogroup" aria-labelledby="sp-fav-1">
-            <p class="cap" id="sp-fav-1">Favorites</p>
+            <p class="cap" id="sp-fav-1">Favourites</p>
             <label class="place"
               ><input
                 class="vh"
@@ -108,7 +108,7 @@
                 </li>
                 <li class="dim">
                   <span class="ic doc" aria-hidden="true"></span>Seed
-                  catalog<span class="ext">.csv</span>
+                  catalogue<span class="ext">.csv</span>
                 </li>
                 <li class="dim">
                   <span class="ic doc" aria-hidden="true"></span>Swap dates<span
@@ -158,7 +158,7 @@
     <section class="cell wide">
       <h2 class="state">Expanded</h2>
       <p class="note">
-        The browser opens under the name: Favorites on the left, the folder's
+        The browser opens under the name: Favourites on the left, the folder's
         contents on the right. Folders can be opened; files are dimmed because a
         Save panel only picks a place. Desktop shows an empty folder.
       </p>
@@ -170,7 +170,7 @@
               class="fld nm"
               id="sp-n2"
               type="text"
-              value="Seed catalog"
+              value="Seed catalogue"
               placeholder="Untitled"
               autocomplete="off"
             />
@@ -209,7 +209,7 @@
         </div>
         <div class="browser">
           <div class="places" role="radiogroup" aria-labelledby="sp-fav-2">
-            <p class="cap" id="sp-fav-2">Favorites</p>
+            <p class="cap" id="sp-fav-2">Favourites</p>
             <label class="place"
               ><input
                 class="vh"
@@ -258,7 +258,7 @@
                 </li>
                 <li class="dim">
                   <span class="ic doc" aria-hidden="true"></span>Seed
-                  catalog<span class="ext">.csv</span>
+                  catalogue<span class="ext">.csv</span>
                 </li>
                 <li class="dim">
                   <span class="ic doc" aria-hidden="true"></span>Swap dates<span
@@ -356,12 +356,12 @@
       <div class="sheet pic" aria-hidden="true">
         <div class="form">
           <span class="lbl">Save As:</span>
-          <span class="fld ro">Seed catalog</span>
+          <span class="fld ro">Seed catalogue</span>
           <span class="lbl">Where:</span>
           <span class="fld ro">Documents</span>
         </div>
         <div class="alertpic">
-          <p class="at">“Seed catalog.csv” already exists.</p>
+          <p class="at">“Seed catalogue.csv” already exists.</p>
           <p class="ad">
             Replacing it overwrites the file in Documents. This cannot be
             undone.
@@ -393,7 +393,7 @@
         sheets above for the real one.
       </p>
       <div class="pair" aria-hidden="true">
-        <span class="fld ro is-focus">Seed catalog</span>
+        <span class="fld ro is-focus">Seed catalogue</span>
         <span class="btn is-focus">Cancel</span>
         <span class="btn go is-focus">Save</span>
       </div>
@@ -1017,6 +1017,17 @@
     }
     .sp .form {
       gap: 12px 8px;
+    }
+  }
+
+  /* The browser is the container that its list of places answers to: two columns of places need about 130px each, so
+     under that width the four places stand in one column and "Documents" and "Downloads" keep their letters together */
+  .sp .browser {
+    container-type: inline-size;
+  }
+  @container (max-width: 16.5rem) {
+    .sp .places {
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 

@@ -4,7 +4,7 @@ import type { Page } from '@playwright/test'
  * The reads of how a specimen fits its window (`DESIGN.md`, "Specimens: feedback, motion and states", the rule "A
  * specimen fits its card at every width a reader gives it"). Each read runs in the browser's page and returns the lines
  * of the faults it finds: {@link readFitFaults}, {@link readStretchedCells}, {@link readBrokenFigures},
- * {@link readBrokenWords} and {@link readLoneChoices}.
+ * {@link readBrokenWords}, {@link readLoneChoices} and {@link readLoneCards}.
  *
  * A read is a set of small function declarations that use nothing outside themselves but one another: {@link fromPage}
  * sends the source of every one of them to the page and calls the read there, so that each function is as small as a
@@ -432,13 +432,13 @@ export function readFitFaults(): string[] {
 }
 
 /**
- * Tells whether a box is a card of a row: an item of a grid that is drawn, in the flow, and no part of a picture.
+ * Tells whether a box is drawn as a card in the flow: a background or an edge on both its sides, not placed out of the
+ * flow and no part of a picture.
  *
  * @param cell - An element.
- * @returns Whether the element is a drawn grid item whose height a neighbour may decide.
+ * @returns Whether the element is a drawn box that a reader meets as a card.
  */
-function isCardOfARow(cell: Element): boolean {
-  const parent = cell.parentElement
+function isDrawnBoxInFlow(cell: Element): boolean {
   const style = getComputedStyle(cell)
   const isInFlow = style.position !== 'absolute' && style.position !== 'fixed'
   const isInPicture =
@@ -447,12 +447,21 @@ function isCardOfARow(cell: Element): boolean {
     ) !== null
   const isDrawnBox =
     isPainted(style.backgroundColor) || hasEdgesOnBothSides(style)
+  return isInFlow && !isInPicture && isDrawnBox
+}
+
+/**
+ * Tells whether a box is a card of a row: an item of a grid that is drawn, in the flow, and no part of a picture.
+ *
+ * @param cell - An element.
+ * @returns Whether the element is a drawn grid item whose height a neighbour may decide.
+ */
+function isCardOfARow(cell: Element): boolean {
+  const parent = cell.parentElement
   return (
     parent !== null &&
     getComputedStyle(parent).display.includes('grid') &&
-    isInFlow &&
-    !isInPicture &&
-    isDrawnBox
+    isDrawnBoxInFlow(cell)
   )
 }
 
@@ -720,7 +729,9 @@ export function readBrokenWords(): string[] {
 }
 
 /**
- * Lists the choices of the page, with the set each stands in: its parent.
+ * Lists the choices of the page, with the set each stands in: its parent. What says it is placed by hand
+ * (`data-placed-by-hand`, on it or on an ancestor: the boxes of a diagram, set in a lane and a row of their own) is no
+ * set of equal choices and joins none.
  *
  * @returns The choices that are shown, by their parent.
  */
@@ -733,8 +744,9 @@ function choiceSets(): Map<Element, Element[]> {
     const parent = choice.parentElement
     const isShown =
       choice.getBoundingClientRect().width > 0 && !isHidden(choice)
-    // A choice that is not shown joins no set
-    if (parent !== null && isShown) {
+    const isPlacedByHand = choice.closest('[data-placed-by-hand]') !== null
+    // A choice that is not shown, or that is placed by hand, joins no set
+    if (parent !== null && isShown && !isPlacedByHand) {
       sets.set(parent, [...(sets.get(parent) ?? []), choice])
     }
   }
@@ -792,6 +804,105 @@ export function readLoneChoices(): string[] {
     .filter((fault) => fault !== null)
 }
 
+/**
+ * Lists the sets of cards of the page: the drawn boxes in the flow that share a grid or a flex box and are as wide as
+ * each other (a set of equal cards, such as the three angles of the linear gradient or the four directions of the
+ * chevron), by their parent. A control (a button, a link, a label, a choice) is no card: the sets of choices have their
+ * own read. A box that says it is placed by hand (`data-placed-by-hand`, on it or on an ancestor: a drawing of a page at
+ * a width, a grid broken on purpose) is no set of equal cards.
+ *
+ * @returns The cards, by their parent. A parent with fewer than three or more than four equal cards is left out.
+ */
+function cardSets(): Map<Element, Element[]> {
+  const sets = new Map<Element, Element[]>()
+  // The most cards a set holds: three or four equal cards stand in one row, in one column or two by two, and a reader
+  // counts them at a glance. A grid of five or more is the page's own layout of its parts, and no set
+  const mostCards = 4
+  const controlSelector =
+    'button, a[href], label, summary, input, select, textarea, [role="radio"], [role="tab"], [role="option"], [aria-pressed]'
+  // Each element of the body that is a drawn box in a grid or a flex box
+  for (const cell of document.body.querySelectorAll('*')) {
+    const parent = cell.parentElement
+    const display = parent === null ? '' : getComputedStyle(parent).display
+    const isInContainer = display.includes('grid') || display.includes('flex')
+    const isShown = cell.getBoundingClientRect().width > 0 && !isHidden(cell)
+    // A drawn box that the layout of its parent places, and that is no control and not placed by hand
+    if (
+      parent !== null &&
+      isInContainer &&
+      isShown &&
+      !cell.matches(controlSelector) &&
+      cell.closest('[data-placed-by-hand]') === null &&
+      !isLeftOutOfFit(cell) &&
+      isDrawnBoxInFlow(cell)
+    ) {
+      sets.set(parent, [...(sets.get(parent) ?? []), cell])
+    }
+  }
+  // Equal cards only: a set whose cards differ in width (a wide cell and two narrow ones) is a layout of its own
+  return new Map(
+    Array.from(sets).filter(([, cards]) => {
+      const widths = cards.map((card) => card.getBoundingClientRect().width)
+      return (
+        cards.length >= 3 &&
+        cards.length <= mostCards &&
+        Math.max(...widths) - Math.min(...widths) <= 2
+      )
+    }),
+  )
+}
+
+/**
+ * Counts how many cards of a set stand on each row: cards whose vertical spans overlap stand on one row, whatever their
+ * tops (cards of different heights centred in a row start at different tops).
+ *
+ * @param cards - The cards of a set.
+ * @returns The number of cards on each row, from the top.
+ */
+function rowCountsByOverlapOf(cards: Element[]): number[] {
+  const boxes = cards
+    .map((card) => card.getBoundingClientRect())
+    .toSorted((first, second) => first.top - second.top)
+  const counts: number[] = []
+  let rowBottom = Number.NEGATIVE_INFINITY
+  // Each card joins the row it overlaps, or starts a new one under it
+  for (const box of boxes) {
+    if (box.top < rowBottom - 1) {
+      counts[counts.length - 1] = (counts[counts.length - 1] ?? 0) + 1
+      rowBottom = Math.max(rowBottom, box.bottom)
+    } else {
+      counts.push(1)
+      rowBottom = box.bottom
+    }
+  }
+  return counts
+}
+
+/**
+ * Finds the sets of equal cards that leave one card alone on a row while another row holds more: the three angles of the
+ * linear gradient that stand as two and one at 1280px, the four directions of the chevron that stand as three and one
+ * (the visual scan of production, finding `v1-scan-P01-10`, the class of `pr235-mi-3`). A set of equal cards stands in
+ * one row, in one column, or in a count of columns that divides it.
+ *
+ * @returns One line for each set, none for a page whose cards never stand one alone.
+ *
+ * @example
+ * ```ts
+ * await fromPage(page, readLoneCards) // => ['3 cards in div.grid stand 2 and 1 on 2 rows']
+ * ```
+ */
+export function readLoneCards(): string[] {
+  return Array.from(cardSets())
+    .map(([parent, cards]) => {
+      const counts = rowCountsByOverlapOf(cards)
+      const isLone = counts.includes(1) && counts.some((count) => count > 1)
+      return isLone
+        ? `${String(cards.length)} cards in ${nameOf(parent)} stand ${counts.join(' and ')} on ${String(counts.length)} rows`
+        : null
+    })
+    .filter((fault) => fault !== null)
+}
+
 /** Every function that a read needs in the page: {@link fromPage} sends the source of each. */
 const PAGE_FUNCTIONS: readonly ((...args: never[]) => unknown)[] = [
   nameOf,
@@ -814,6 +925,7 @@ const PAGE_FUNCTIONS: readonly ((...args: never[]) => unknown)[] = [
   faultOfControl,
   readControlFaults,
   readFitFaults,
+  isDrawnBoxInFlow,
   isCardOfARow,
   emptyRoomOf,
   readStretchedCells,
@@ -832,6 +944,9 @@ const PAGE_FUNCTIONS: readonly ((...args: never[]) => unknown)[] = [
   rowCountsOf,
   loneChoiceOf,
   readLoneChoices,
+  cardSets,
+  rowCountsByOverlapOf,
+  readLoneCards,
 ]
 
 /**
@@ -842,7 +957,7 @@ const PAGE_FUNCTIONS: readonly ((...args: never[]) => unknown)[] = [
  *
  * @param page - The browser's page, with a specimen on it.
  * @param read - One of {@link readFitFaults}, {@link readStretchedCells}, {@link readBrokenFigures},
- * {@link readBrokenWords} and {@link readLoneChoices}.
+ * {@link readBrokenWords}, {@link readLoneChoices} and {@link readLoneCards}.
  * @returns What the read returns in the page: one line for each fault.
  *
  * @example

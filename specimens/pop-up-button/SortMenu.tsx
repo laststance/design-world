@@ -173,6 +173,7 @@ export default function SortMenu({
                 <Menu.Positioner align="end" sideOffset={MENU_GAP_PX}>
                   <Menu.Popup
                     className={MENU_POPUP_CLASS}
+                    data-covers-by-design="the entry is the pop-up menu itself, and its open list lies over the file list it sorts"
                     data-specimen-overlay=""
                   >
                     <ChoiceGroup

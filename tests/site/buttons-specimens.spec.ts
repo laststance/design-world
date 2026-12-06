@@ -534,7 +534,7 @@ test('the switch groove flips with Space and a locked switch takes no Tab stop',
   // Assert
   await expect(wifi).toBeChecked()
   await expect(
-    page.getByRole('switch', { name: 'Airplane mode, off and locked' }),
+    page.getByRole('switch', { name: 'Aeroplane mode, off and locked' }),
   ).toBeDisabled()
 })
 

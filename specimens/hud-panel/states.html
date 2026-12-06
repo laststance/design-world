@@ -582,4 +582,11 @@
   .sp button.btn:active:not(:disabled, [aria-disabled='true']) {
     filter: brightness(0.82);
   }
+
+  /* A set of equal choices stands in one row where its card holds the whole row, and in one column below that, never two
+     and one: the basis is huge under the width of the row and nothing from it on, and each choice keeps its own width. */
+  .sp .segs > label.seg {
+    flex: 0 1 calc((284px - 100%) * 999);
+    min-width: max-content;
+  }
 </style>

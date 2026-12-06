@@ -652,7 +652,11 @@ test('a tap on the palette button and on a row recolours the donut on a phone @c
   baseURL,
 }) => {
   // Arrange
-  const screen = await openOnTouchScreen(baseURL, PALETTE_PAGE, WIDTHS[1])
+  const screen = await openOnTouchScreen(
+    baseURL,
+    `${PALETTE_PAGE}?state=open`,
+    WIDTHS[1],
+  )
   const { page } = screen
 
   // Act
