@@ -47,7 +47,7 @@
     - listitem: Lc 45 Least for headlines and fine icons
     - listitem: "Lc 30 Spot reading only: placeholder and disabled text"
     - listitem: Lc 15 Dividers that must show; below it, treat as invisible
-  - paragraph: The preliminary levels of apcacontrast.com. A lookup table by font size and weight refines them, which is why a score alone is not a verdict.
+  - paragraph: The preliminary levels that APCA publishes. A lookup table by font size and weight refines them, which is why a score alone is not a verdict.
   - heading "Four pairs that pass WCAG 2 AA, two kinds of answer" [level=2]
   - paragraph: Field notes for the morning walk
   - paragraph:

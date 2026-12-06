@@ -17,12 +17,12 @@
   - region "Open anything in one keystroke.":
     - heading "Open anything in one keystroke." [level=1]
     - paragraph: Alder is a small launcher for the files, links and commands you reach for every day.
-    - link "Download for macOS":
+    - link "Download for laptop":
       - /url: "#hp-top"
-    - link "Join the Windows waitlist":
+    - link "Join the desktop waitlist":
       - /url: "#hp-top"
-    - paragraph: v2.9.4 macOS 13 or later brew install alder
-    - link "New Alder for iPhone Download now":
+    - paragraph: v2.9.4 System 13 or later $ get alder
+    - link "New Alder for phones Download now":
       - /url: "#hp-top"
   - region "States":
     - heading "States" [level=2]
@@ -30,7 +30,7 @@
     - list:
       - listitem:
         - heading "Main action at rest" [level=3]
-        - paragraph: The one white button of the page. It names the system it downloads for.
+        - paragraph: The one white button of the page. It names the device it downloads for.
       - listitem:
         - heading "Main action, hover" [level=3]
         - paragraph: A violet glow and a faint halo stand round the button. A touch screen shows neither.
@@ -42,7 +42,7 @@
         - paragraph: The button darkens and its words give a little, which a hover does not do.
       - listitem:
         - heading "Waitlist button, hover" [level=3]
-        - paragraph: The other system's button is dark and quiet; the pointer lightens it.
+        - paragraph: The other device's button is dark and quiet; the pointer lightens it.
       - listitem:
         - heading "Announcement, hover" [level=3]
         - paragraph: The pill's border brightens and its arrow moves 4px to the right.
