@@ -27,7 +27,7 @@ export const TRACK_CLASS =
  * `no-preference`) only to the jump of a button, which the specimen marks `data-eased`.
  */
 export const INDICATOR_CLASS =
-  'h-full rounded-full data-[region=even-less-good]:bg-rose-400 data-[region=optimum]:bg-emerald-400 data-[region=suboptimal]:bg-amber-300 data-eased:motion-safe:transition-[width] data-eased:motion-safe:duration-200'
+  'h-full rounded-full data-[region=even-less-good]:bg-rose-400 data-[region=optimum]:bg-emerald-400 data-[region=suboptimal]:bg-amber-300 data-eased:motion-safe:transition-[translate] data-eased:motion-safe:duration-200'
 
 /** The thin lines on the track that mark where the low and the high part of the range end. */
 export const TICK_CLASS = 'absolute inset-y-0 w-0.5 bg-neutral-950'

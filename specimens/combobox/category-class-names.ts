@@ -27,15 +27,18 @@ export const JOURNAL_BAR_CLASS = 'flex flex-wrap items-center gap-3'
 
 /** The trigger of the picker and the field of the combobox: 44 px tall, with a visible ring for the keyboard. */
 export const CATEGORY_FIELD_CLASS =
-  'inline-flex h-11 min-w-0 items-center gap-2 rounded-md bg-neutral-950 px-3 text-sm text-neutral-50 ring-1 ring-white/20 ring-inset hover:ring-white/50 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-white data-popup-open:ring-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
+  'inline-flex h-11 min-w-0 items-center gap-2 rounded-md bg-neutral-950 px-3 text-sm text-neutral-50 ring-1 ring-white/20 ring-inset hover:ring-white/50 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-white data-popup-open:ring-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-shadow motion-safe:duration-150'
 
 /** The text field inside the combobox: it takes the room the dot and the chevron leave. */
 export const COMBOBOX_INPUT_CLASS =
   'h-full min-w-0 flex-1 bg-transparent text-sm text-neutral-50 outline-none placeholder:text-neutral-400'
 
-/** The small button beside the field that opens the list: 44 px wide for a finger, out of the Tab order. */
+/**
+ * The small button beside the field that opens the list: 44 px wide for a finger, out of the Tab order. A shade lighter
+ * under the pointer and a stronger one while pressed, eased over 150 ms where motion is welcome.
+ */
 export const COMBOBOX_CHEVRON_CLASS =
-  'inline-flex h-11 w-11 shrink-0 items-center justify-center text-neutral-200 hover:text-white'
+  'inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-neutral-200 hover:bg-white/10 hover:text-white active:bg-white/20 motion-safe:transition-colors motion-safe:duration-150'
 
 /**
  * The list of the combobox: it opens over the page under the field. It fades in from 95 % of its size and fades out to it
@@ -49,7 +52,7 @@ export const COMBOBOX_LIST_CLASS =
 
 /** A row of a list: 44 px tall, lighter while it is the highlighted one, with an inset outline so it is not colour alone. */
 export const OPTION_CLASS =
-  'flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-3 text-sm text-neutral-100 hover:bg-white/10 data-highlighted:bg-white/10 data-highlighted:outline-2 data-highlighted:-outline-offset-2 data-highlighted:outline-white/70'
+  'flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-3 text-sm text-neutral-100 hover:bg-white/10 active:bg-white/20 data-highlighted:bg-white/10 data-highlighted:outline-2 data-highlighted:-outline-offset-2 data-highlighted:outline-white/70 data-highlighted:active:bg-white/20 motion-safe:transition-colors motion-safe:duration-150'
 
 /** The row that creates the typed name. */
 export const CREATE_OPTION_CLASS = `${OPTION_CLASS} border border-dashed border-white/30`
@@ -63,7 +66,7 @@ export const SELECT_POPUP_CLASS =
 
 /** A row of the select's popup. */
 export const SELECT_ITEM_CLASS =
-  'flex min-h-11 cursor-default select-none items-center gap-2 rounded-lg px-3 outline-0 data-highlighted:bg-white/10 data-highlighted:outline-2 data-highlighted:-outline-offset-2 data-highlighted:outline-white/70'
+  'flex min-h-11 cursor-default select-none items-center gap-2 rounded-lg px-3 outline-0 data-highlighted:bg-white/10 data-highlighted:outline-2 data-highlighted:-outline-offset-2 data-highlighted:outline-white/70 data-highlighted:active:bg-white/20 motion-safe:transition-colors motion-safe:duration-150'
 
 /** The thin line above the footer row. */
 export const SELECT_SEPARATOR_CLASS = 'mx-1 my-1 h-px bg-white/10'

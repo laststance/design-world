@@ -44,7 +44,7 @@
       <p class="note">The focus ring held on, so a phone shows it.</p>
       <div class="field">
         <label for="sp-t5">Project name</label>
-        <input id="sp-t5" type="text" class="is-focus" />
+        <input inert id="sp-t5" type="text" class="is-focus" />
       </div>
     </section>
     <section class="cell">
@@ -205,10 +205,15 @@
     color: #f5f5f5;
     font: inherit;
   }
-  .sp .field input:hover,
   .sp .field input.is-hover {
     border-color: #d4d4d4;
     background: #1a1a1a;
+  }
+  @media (hover: hover) {
+    .sp .field input:hover {
+      border-color: #d4d4d4;
+      background: #1a1a1a;
+    }
   }
   .sp .field input:focus-visible,
   .sp .field input.is-focus {
@@ -216,11 +221,17 @@
     outline-offset: 2px;
     border-color: #7cb7ff;
   }
-  .sp .field input[readonly],
-  .sp .field input[readonly]:hover {
+  .sp .field input[readonly] {
     border-style: dashed;
     border-color: #8a8a8a;
     background: #141414;
+  }
+  @media (hover: hover) {
+    .sp .field input[readonly]:hover {
+      border-style: dashed;
+      border-color: #8a8a8a;
+      background: #141414;
+    }
   }
   .sp .field input:disabled {
     border-style: dashed;

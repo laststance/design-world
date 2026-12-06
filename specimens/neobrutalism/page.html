@@ -298,9 +298,11 @@
   .sp .nb-link[aria-current='page'] {
     background: #ffd93d;
   }
-  .sp .nb-link:hover {
-    transform: translate(2px, 2px);
-    box-shadow: 1px 1px 0 var(--ink);
+  @media (hover: hover) {
+    .sp .nb-link:hover {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 var(--ink);
+    }
   }
   .sp .nb-link:active {
     transform: translate(3px, 3px);
@@ -385,10 +387,15 @@
   .sp .nb-btn.yellow {
     background: #ffd93d;
   }
-  .sp .nb-btn:hover,
   .sp .nb-btn.is-hover {
     transform: translate(2px, 2px);
     box-shadow: 2px 2px 0 var(--ink);
+  }
+  @media (hover: hover) {
+    .sp .nb-btn:hover {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0 var(--ink);
+    }
   }
   .sp .nb-btn:active,
   .sp .nb-btn.is-active {
@@ -432,10 +439,15 @@
   .sp .nb-card.violet {
     background: #b9a2ff;
   }
-  .sp .nb-card:hover,
   .sp .nb-card.is-hover {
     transform: translate(3px, 3px);
     box-shadow: 3px 3px 0 var(--ink);
+  }
+  @media (hover: hover) {
+    .sp .nb-card:hover {
+      transform: translate(3px, 3px);
+      box-shadow: 3px 3px 0 var(--ink);
+    }
   }
   .sp .nb-card:active,
   .sp .nb-card.is-active {
@@ -504,10 +516,15 @@
   .sp .nb-in.ph {
     color: #5a5648;
   }
-  .sp .nb-in:hover,
   .sp .nb-in.is-hover {
     transform: translate(2px, 2px);
     box-shadow: 2px 2px 0 var(--ink);
+  }
+  @media (hover: hover) {
+    .sp .nb-in:hover {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0 var(--ink);
+    }
   }
   .sp .nb-in:disabled {
     border-style: dashed;
@@ -594,5 +611,26 @@
         transform 0.08s steps(2, end),
         box-shadow 0.08s steps(2, end);
     }
+  }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  @media (hover: hover) {
+    .sp a.nb-logo:hover:not(:disabled, [aria-disabled='true']) {
+      filter: brightness(1.12);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp a.nb-logo {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out,
+        opacity 150ms ease-out;
+    }
+  }
+
+  .sp a.nb-logo:active:not(:disabled, [aria-disabled='true']) {
+    filter: brightness(0.82);
   }
 </style>

@@ -432,7 +432,9 @@
                     ><span class="av" aria-hidden="true">TR</span
                     ><span class="nm">Tomas Reyes</span></span
                   >
-                  <a class="msg is-focus" href="#bv-s-focus">Focus held</a>
+                  <a inert class="msg is-focus" href="#bv-s-focus"
+                    >Focus held</a
+                  >
                   <span class="meta"
                     ><time datetime="2025-10-02">14 months ago</time>
                     <code class="hash">7be03d1</code></span
@@ -720,11 +722,15 @@
   }
 
   /* One group answers hover, selection and focus as a whole: every line of the commit lights together. */
-  .sp .grp:hover .ln,
-  .sp .grp:hover .code,
   .sp .grp.is-hover .ln,
   .sp .grp.is-hover .code {
     background: #1b2a3a;
+  }
+  @media (hover: hover) {
+    .sp .grp:hover .ln,
+    .sp .grp:hover .code {
+      background: #1b2a3a;
+    }
   }
   .sp .grp:target .ln,
   .sp .grp:target .code,

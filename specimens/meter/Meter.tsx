@@ -122,6 +122,11 @@ export default function Meter(): ReactElement {
                 className={INDICATOR_CLASS}
                 data-eased={easesFill(source) ? '' : undefined}
                 data-region={report.region}
+                // The fill is as wide as its track and slides in from the left: a movement the graphics processor draws
+                style={{
+                  width: '100%',
+                  translate: `${String(((value - METER_MIN) / (METER_MAX - METER_MIN)) * 100 - 100)}% 0`,
+                }}
               />
               <span
                 aria-hidden="true"

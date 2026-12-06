@@ -4,6 +4,7 @@ import type { Dispatch, ReactElement } from 'react'
 import {
   CONTROL_BASE_CLASS,
   CONTROL_CLASS,
+  CONTROL_ICON_FIRST_CLASS,
   CONTROLS_CLASS,
 } from '../shared/transport-class-names.ts'
 import { TransportIcon } from '../shared/transport-icons.tsx'
@@ -43,13 +44,15 @@ export function KeyframeControls({
   dispatch,
 }: KeyframeControlsProps): ReactElement {
   const buttonClass = `${CONTROL_BASE_CLASS} ${CONTROL_CLASS}`
+  // Play, Pause and Reset hold an icon before their words: the icon's side gives up 2px
+  const iconButtonClass = `${buttonClass} ${CONTROL_ICON_FIRST_CLASS}`
   const canRemove =
     state.selectedId !== null &&
     canMoveInTime(state.keyframes, state.selectedId)
   return (
     <div className={CONTROLS_CLASS}>
       <Button
-        className={buttonClass}
+        className={iconButtonClass}
         disabled={isMotionReduced}
         focusableWhenDisabled
         onClick={() => {
@@ -80,7 +83,7 @@ export function KeyframeControls({
         Remove keyframe
       </Button>
       <Button
-        className={buttonClass}
+        className={iconButtonClass}
         onClick={() => {
           dispatch({ type: 'reset' })
         }}

@@ -3,10 +3,10 @@
   - paragraph: Four grey texts on white, each with its measured ratio. A number alone does not tell you the result, so each line says passes or fails.
   - group "Sample text size":
     - text: Sample text size
-    - radio "● Body 16 px" [checked]
-    - text: ● Body 16 px
-    - radio "○ Large 28 px bold"
-    - text: ○ Large 28 px bold
+    - radio "Body 16 px" [checked]
+    - text: Body 16 px
+    - radio "Large 28 px bold"
+    - text: Large 28 px bold
   - heading "Below 3:1" [level=2]
   - paragraph: 2.32:1
   - paragraph: "Text #aaaaaa on #ffffff"

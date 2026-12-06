@@ -344,13 +344,17 @@
     background: var(--copper);
     color: var(--deep);
   }
-  .sp .af-link:hover {
-    border-color: var(--gold);
-    color: var(--gold);
+  @media (hover: hover) {
+    .sp .af-link:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
   }
-  .sp .af-link[aria-current='page']:hover {
-    background: var(--gold);
-    color: var(--deep);
+  @media (hover: hover) {
+    .sp .af-link[aria-current='page']:hover {
+      background: var(--gold);
+      color: var(--deep);
+    }
   }
 
   /* A pattern drawn from triangles: used as a column and a divider, not as wallpaper */
@@ -593,11 +597,17 @@
     background: transparent;
     color: var(--ivory);
   }
-  .sp .af-btn:hover,
   .sp .af-btn.is-hover {
     border-color: var(--copper);
     background: var(--copper);
     color: var(--deep);
+  }
+  @media (hover: hover) {
+    .sp .af-btn:hover {
+      border-color: var(--copper);
+      background: var(--copper);
+      color: var(--deep);
+    }
   }
   .sp .af-btn:active,
   .sp .af-btn.is-pressed {
@@ -655,5 +665,28 @@
     to {
       transform: rotate(360deg);
     }
+  }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  @media (hover: hover) {
+    .sp a.af-logo:hover:not(:disabled, [aria-disabled='true']) {
+      filter: brightness(1.12);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp a.af-logo,
+    .sp a.af-link {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out,
+        opacity 150ms ease-out;
+    }
+  }
+
+  .sp a.af-logo:active:not(:disabled, [aria-disabled='true']),
+  .sp a.af-link:active:not(:disabled, [aria-disabled='true']) {
+    filter: brightness(0.82);
   }
 </style>

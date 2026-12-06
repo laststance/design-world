@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { projectFiles } from './git-files.ts'
 
 /** A rule of a style sheet: its selector as written, on one line, what it stands under, and its declarations. */
-interface StyleRule {
+export interface StyleRule {
   readonly file: string
   readonly selector: string
   /** What stands before each block the rule is inside, outermost first: `@media (…)`, `@keyframes …`. */
@@ -68,9 +68,18 @@ function declarationsIn(block: string): StyleDeclaration[] {
  * is a rule; a block that holds blocks (`@media`, `@keyframes`) is what its rules stand under, and declarations of
  * its own, which the site's style sheets do not write there, would not be read.
  *
+ * The guard tests of the site's own style sheets call it through {@link ownStyleRules}; the guard of the static
+ * specimens calls it through {@link readStaticSpecimen}.
+ *
  * @param css - The style sheet's text, without comments.
  * @param file - The file it is from, which each rule is given.
  * @returns The rules, in the order their blocks close.
+ *
+ * @example
+ * ```ts
+ * rulesIn('@media (hover: hover) { .a:hover { color: red } }', 'a.css')
+ * // => [{ file: 'a.css', selector: '.a:hover', conditions: ['@media (hover: hover)'], declarations: [{ property: 'color', value: 'red' }] }]
+ * ```
  */
 function rulesIn(css: string, file: string): StyleRule[] {
   const rules: StyleRule[] = []
@@ -133,4 +142,66 @@ export function ownStyleRules(): StyleRule[] {
   return projectFiles()
     .filter((file) => OWN_STYLE_FILE.test(file))
     .flatMap((file) => rulesIn(cssOf(file), file))
+}
+
+/** A static specimen (an `.html` file under `specimens/`): its markup, and the rules of its style blocks. */
+interface StaticSpecimen {
+  /** The file's path from the project's root. */
+  readonly file: string
+  /** The markup, with the style blocks taken out. */
+  readonly markup: string
+  /** The rules of the style blocks. */
+  readonly rules: readonly StyleRule[]
+}
+
+/** The path of a static specimen: a fragment of markup in a folder of `specimens/`. */
+const STATIC_SPECIMEN_FILE = /^specimens\/[^/]+\/[^/]+\.html$/u
+
+/**
+ * Splits the text of a static specimen into its markup and the rules of its style blocks.
+ *
+ * It exists so that the guard of the static specimens and the proofs of its checks read a specimen the same way: the
+ * guard reads each file of the project through {@link staticSpecimens}, and a proof hands it a specimen written in the
+ * test.
+ *
+ * @param file - The path to name the rules after.
+ * @param text - The file's text: markup with an optional `<style>` block.
+ * @returns The specimen.
+ *
+ * @example
+ * ```ts
+ * readStaticSpecimen('specimens/a/b.html', '<b class="x"></b><style>.x:hover { color: red }</style>').rules.length // => 1
+ * ```
+ */
+export function readStaticSpecimen(file: string, text: string): StaticSpecimen {
+  const styleBlock = /<style[^>]*>(?<css>[\s\S]*?)<\/style>/gu
+  const css = [...text.matchAll(styleBlock)]
+    .map((block) => block.groups?.css ?? '')
+    .join('\n')
+    .replaceAll(/\/\*[\s\S]*?\*\//gu, '')
+  return {
+    file,
+    markup: text.replaceAll(styleBlock, ''),
+    rules: rulesIn(css, file),
+  }
+}
+
+/**
+ * Reads every static specimen of the project: each `.html` file under `specimens/`, a fragment of markup with an
+ * optional style block that a document of its own draws.
+ *
+ * The guard of the specimens' own rules (`specimen-rules.test.ts`) reads them through it. A specimen is no part of
+ * {@link ownStyleRules}, whose rules are the site's.
+ *
+ * @returns Each static specimen, in the order of its path.
+ *
+ * @example
+ * ```ts
+ * staticSpecimens().find(({ file }) => file === 'specimens/badge/states.html')?.rules[0]?.selector // => '.sp'
+ * ```
+ */
+export function staticSpecimens(): StaticSpecimen[] {
+  return projectFiles()
+    .filter((file) => STATIC_SPECIMEN_FILE.test(file))
+    .map((file) => readStaticSpecimen(file, readFileSync(file, 'utf8')))
 }

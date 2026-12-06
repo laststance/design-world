@@ -206,7 +206,7 @@
           ><span class="val" aria-hidden="true">12</span
           ><span class="bar v12"></span
           ><span class="cat">Jan<span class="vh">: 12 invoices</span></span></a
-        ><a href="#sp-top" class="col is-focus"
+        ><a inert href="#sp-top" class="col is-focus"
           ><span class="val" aria-hidden="true">18</span
           ><span class="bar v18"></span
           ><span class="cat">Feb<span class="vh">: 18 invoices</span></span></a
@@ -378,10 +378,15 @@
     font-size: 0.875rem;
     cursor: pointer;
   }
-  .sp .opt:hover,
   .sp .opt.is-hover {
     border-color: #b3b3b3;
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .opt:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .opt:has(input:checked) {
     border-color: #7cb7ff;
@@ -393,7 +398,7 @@
     outline-offset: 2px;
   }
   .sp .opt span::before {
-    content: '' / '\25CB  ';
+    content: '' / '';
     display: inline-block;
     box-sizing: border-box;
     width: 12px;
@@ -404,15 +409,15 @@
     vertical-align: -1px;
   }
   .sp .opt input:checked + span::before {
-    content: '' / '\25CF  ';
+    content: '' / '';
     background: currentColor;
   }
   .sp .opt.chk span::before {
-    content: '' / '\25A1  ';
+    content: '' / '';
     border-radius: 2px;
   }
   .sp .opt.chk input:checked + span::before {
-    content: '' / '\25A0  ';
+    content: '' / '';
     background: currentColor;
   }
 
@@ -531,16 +536,24 @@
   .sp .tip .val {
     visibility: hidden;
   }
-  .sp .tip .col:hover .val,
   .sp .tip .col:focus-visible .val,
   .sp .tip .is-hover .val,
   .sp .tip .is-focus .val,
   .sp .tip .col:has(input:checked) .val {
     visibility: visible;
   }
-  .sp .tip .col:hover .bar,
+  @media (hover: hover) {
+    .sp .tip .col:hover .val {
+      visibility: visible;
+    }
+  }
   .sp .tip .is-hover .bar {
     background: #cfe5ff;
+  }
+  @media (hover: hover) {
+    .sp .tip .col:hover .bar {
+      background: #cfe5ff;
+    }
   }
   .sp .col:focus-visible,
   .sp .col.is-focus,
@@ -597,7 +610,31 @@
     top: 0;
     left: 0;
   }
+  /* A column's hidden radio fills its column: a browser scrolls to the box of the control that has the focus, and a box a pixel high at the column's top lets WebKit stop with most of the column below the fold */
+  .sp label.col input.vh {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+  }
   .sp :has(> input.vh) {
     position: relative;
+  }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  @media (prefers-reduced-motion: no-preference) {
+    .sp a.col,
+    .sp label.col {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out,
+        opacity 150ms ease-out;
+    }
+  }
+
+  .sp a.col:active:not(:disabled, [aria-disabled='true']),
+  .sp label.col:active:not(:has(input:disabled, input[aria-disabled='true'])) {
+    filter: brightness(0.82);
   }
 </style>

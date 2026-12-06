@@ -6,14 +6,14 @@
     - text: hue angles. Pick a lead hue.
   - group "Lead hue":
     - text: Lead hue
-    - radio "● Blue, 250" [checked]
-    - text: ● Blue, 250
-    - radio "○ Red, 25"
-    - text: ○ Red, 25
-    - radio "○ Green, 145"
-    - text: ○ Green, 145
-    - radio "○ Purple, 300"
-    - text: ○ Purple, 300
+    - radio "Blue, 250" [checked]
+    - text: Blue, 250
+    - radio "Red, 25"
+    - text: Red, 25
+    - radio "Green, 145"
+    - text: Green, 145
+    - radio "Purple, 300"
+    - text: Purple, 300
   - heading "The lead and what sits opposite it" [level=2]
   - img "A colour wheel with the lead hue marked and named, and the hue directly opposite it marked, each with its degree": Lead 250° 70°
   - paragraph: Blue at hue 250 and orange at hue 70, 180 degrees apart.

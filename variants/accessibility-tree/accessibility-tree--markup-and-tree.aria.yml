@@ -3,12 +3,12 @@
   - paragraph: The browser builds a second tree from the markup. A screen reader reads that tree, not the picture. The same screen is drawn three times below, and only the markup changes.
   - group "Markup of the same screen":
     - text: Markup of the same screen
-    - radio "● Good markup" [checked]
-    - text: ● Good markup
-    - radio "○ Poor markup"
-    - text: ○ Poor markup
-    - radio "○ Parts left out"
-    - text: ○ Parts left out
+    - radio "Good markup" [checked]
+    - text: Good markup
+    - radio "Poor markup"
+    - text: Poor markup
+    - radio "Parts left out"
+    - text: Parts left out
   - 'heading "Good markup: what the eye sees" [level=2]'
   - paragraph: A made-up notes app. A keyboard user can reach three controls on it.
   - heading "Markup (made up)" [level=2]

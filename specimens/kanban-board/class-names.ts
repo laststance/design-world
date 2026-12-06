@@ -12,12 +12,21 @@
 export const BOARD_SCROLLER_CLASS =
   '-mx-4 snap-x snap-mandatory overflow-x-auto px-4 pb-2 data-dragging:snap-none md:-mx-6 md:snap-none md:px-6'
 
-/** The row of columns: side by side at their own width on a phone, three equal columns from 768 px up. */
-export const COLUMNS_CLASS = 'flex items-start gap-3 md:grid md:grid-cols-3'
+/**
+ * The row of columns: side by side at their own width on a phone, where they may differ in height, and three equal
+ * columns from 768 px up, which stretch to the tallest so that their bottom edges stand on one line.
+ */
+export const COLUMNS_CLASS =
+  'flex items-start gap-3 md:grid md:grid-cols-3 md:items-stretch'
 
-/** A column: a panel with a heading and its cards. It lights up while a dragged card would land in it. */
+/**
+ * A column: a panel with a heading and its cards. It lights up while a dragged card would land in it.
+ *
+ * Its corners are concentric with the cards and the drop zone it holds (radius 8 px): the radius of an outer corner is
+ * the inner radius plus the inset between them, 8 + 12 (`p-3`) + 1 (the border) = 21 px, so `rounded-[21px]`.
+ */
 export const COLUMN_CLASS =
-  'flex min-h-56 w-[82vw] shrink-0 snap-center flex-col rounded-xl border border-white/10 bg-neutral-900/50 p-3 data-target:border-white/70 data-target:bg-neutral-800/60 motion-safe:transition-colors motion-safe:duration-150 md:w-auto md:shrink md:snap-align-none'
+  'flex min-h-56 w-[82vw] shrink-0 snap-center flex-col rounded-[21px] border border-white/10 bg-neutral-900/50 p-3 data-target:border-white/70 data-target:bg-neutral-800/60 motion-safe:transition-colors motion-safe:duration-150 md:w-auto md:shrink md:snap-align-none'
 
 /** The place in a column with no cards: a dashed box that becomes the drop target in words and in colour. */
 export const EMPTY_SLOT_CLASS =
@@ -82,9 +91,9 @@ export const PINNED_CARD_CLASS = {
 export const SAMPLE_CARD_BASE_CLASS =
   'flex min-h-14 w-full items-stretch gap-2 rounded-lg border text-left text-sm text-neutral-100'
 
-/** A sample of a column on the key: a small column panel, lit when it shows the drop target. */
+/** A sample of a column on the key: a small column panel, lit when it shows the drop target; its corners are those of {@link COLUMN_CLASS}. */
 export const SAMPLE_COLUMN_BASE_CLASS =
-  'relative flex min-h-24 w-full flex-col justify-center gap-2 rounded-xl border border-white/10 bg-neutral-900/50 p-3'
+  'relative flex min-h-24 w-full flex-col justify-center gap-2 rounded-[21px] border border-white/10 bg-neutral-900/50 p-3'
 
 /** The pinned look of a column that is the drop target. */
 export const PINNED_TARGET_COLUMN_CLASS = 'border-white/70 bg-neutral-800/60'

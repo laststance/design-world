@@ -20,7 +20,7 @@
       <p class="note">Step 2 of 5. About 20 seconds left.</p>
       <div class="row">
         <button type="button" class="btn" disabled aria-busy="true">
-          <span class="ring" aria-hidden="true"></span>Uploading…
+          <span class="spin-ring" aria-hidden="true"></span>Uploading…
         </button>
         <button type="button" class="btn">Cancel</button>
       </div>
@@ -75,7 +75,7 @@
       <p class="bar">
         <span class="v v-i">Ready. Press Upload.</span
         ><span class="v v-w"
-          ><span class="ring" aria-hidden="true"></span>Uploading, 3 files
+          ><span class="spin-ring" aria-hidden="true"></span>Uploading, 3 files
           left…</span
         ><span class="v v-d"
           ><svg
@@ -263,19 +263,26 @@
     cursor: pointer;
     justify-self: start;
   }
-  .sp .btn:hover,
   .sp .btn.is-hover {
     border-color: #b3b3b3;
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .btn:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .btn.primary {
     border-color: #7cb7ff;
     background: #7cb7ff;
     color: #0a0a0a;
   }
-  .sp .btn.primary:hover {
-    border-color: #a3cdff;
-    background: #a3cdff;
+  @media (hover: hover) {
+    .sp .btn.primary:hover {
+      border-color: #a3cdff;
+      background: #a3cdff;
+    }
   }
   .sp .btn:disabled {
     opacity: 0.55;
@@ -296,7 +303,7 @@
     line-height: 1;
   }
 
-  .sp .ring {
+  .sp .spin-ring {
     display: inline-block;
     flex: none;
     width: 16px;
@@ -357,8 +364,28 @@
         transform: rotate(360deg);
       }
     }
-    .sp:has(#sp-play:checked) .ring {
+    .sp:has(#sp-play:checked) .spin-ring {
       animation: sp-turn 0.9s linear infinite;
     }
+  }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  @media (prefers-reduced-motion: no-preference) {
+    .sp label.opt,
+    .sp button.btn.primary,
+    .sp button.btn,
+    .sp label.pick {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out,
+        opacity 150ms ease-out;
+    }
+  }
+
+  .sp button.btn.primary:active:not(:disabled, [aria-disabled='true']),
+  .sp button.btn:active:not(:disabled, [aria-disabled='true']) {
+    filter: brightness(0.82);
   }
 </style>

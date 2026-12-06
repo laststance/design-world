@@ -106,7 +106,7 @@
       <nav class="rl" aria-label="Focus example">
         <a class="lk cur" href="#sp-top">Overview</a
         ><a class="lk" href="#sp-top">Setup</a
-        ><a class="lk is-focus" href="#sp-top">Usage</a>
+        ><a inert class="lk is-focus" href="#sp-top">Usage</a>
       </nav>
     </section>
     <section class="cell">
@@ -276,9 +276,11 @@
     font-weight: 500;
     cursor: pointer;
   }
-  .sp .pick:hover {
-    box-shadow: inset 0 0 0 1px #b3b3b3;
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .pick:hover {
+      box-shadow: inset 0 0 0 1px #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .pick:has(input:checked) {
     box-shadow: inset 0 0 0 1px #7cb7ff;
@@ -354,12 +356,19 @@
     font-size: 0.875rem;
     text-decoration: none;
   }
-  .sp a.lk:hover,
   .sp .lk.is-hover {
     color: #fff;
     border-left-color: #b3b3b3;
     background: #242424;
     text-decoration: underline;
+  }
+  @media (hover: hover) {
+    .sp a.lk:hover {
+      color: #fff;
+      border-left-color: #b3b3b3;
+      background: #242424;
+      text-decoration: underline;
+    }
   }
   .sp a.lk:active,
   .sp .lk.is-pressed {
@@ -491,5 +500,30 @@
         }
       }
     }
+  }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  @media (prefers-reduced-motion: no-preference) {
+    .sp a.lk.l1,
+    .sp a.lk.l2,
+    .sp a.lk.l3,
+    .sp a.lk.l4,
+    .sp a.lk.m1,
+    .sp a.lk.m2,
+    .sp a.lk.m3,
+    .sp a.lk.m4,
+    .sp a.lk.cur,
+    .sp a.lk {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out,
+        opacity 150ms ease-out;
+    }
+  }
+
+  .sp a.lk.m1:active:not(:disabled, [aria-disabled='true']) {
+    filter: brightness(0.82);
   }
 </style>
