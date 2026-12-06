@@ -105,7 +105,7 @@ export const EDITOR_BOX_CLASS =
 
 /** The mark beside a refused value: a word that stands in for the rose of the line, so that colour is never alone. */
 export const ERROR_MARK_CLASS =
-  'pointer-events-none absolute top-1 right-1.5 rounded-sm bg-rose-400 px-1 text-[0.625rem] leading-4 font-bold text-neutral-950'
+  'pointer-events-none absolute top-1 right-1.5 rounded-sm bg-rose-400 px-1 text-[13px] leading-4 font-bold text-neutral-950'
 
 /** The drawn box of a check box: 20 px, filled and marked when checked or mixed. */
 export const BOX_CLASS =

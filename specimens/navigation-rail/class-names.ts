@@ -132,7 +132,7 @@ export const SELECTED_LABEL_CLASS = 'font-semibold'
 
 /** The count badge on an icon of the collapsed rail: a small red pill at the icon's top right. */
 export const COUNT_BADGE_CLASS =
-  'absolute -top-1 right-1 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-400 px-1 text-[0.6875rem] leading-none font-bold text-neutral-950'
+  'absolute -top-1 right-1 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-400 px-1 text-[13px] leading-none font-bold text-neutral-950'
 
 /** The dot badge on an icon of the collapsed rail: a 8 px red dot with a ring that matches the rail. */
 export const DOT_BADGE_CLASS =

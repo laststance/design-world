@@ -106,7 +106,7 @@ export function Stage({ keyframes, playheadMs }: StageProps): ReactElement {
       {/* The numbers of the keyframes stand under the lane, where nothing is drawn over them */}
       {keyframes.map((keyframe, index) => (
         <span
-          className="absolute bottom-0 -translate-x-1/2 text-[11px] font-semibold text-amber-200"
+          className="absolute bottom-0 -translate-x-1/2 text-[13px] font-semibold text-amber-200"
           key={keyframe.id}
           style={{ left: leftOf(keyframe.x) }}
         >

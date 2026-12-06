@@ -78,4 +78,4 @@ export const SAMPLE_FILL_CLASS =
 
 /** The line under a sample: what tells the state apart. */
 export const SAMPLE_CODE_CLASS =
-  'font-mono text-[0.6875rem] text-neutral-300 [overflow-wrap:anywhere]'
+  'font-mono text-[13px] text-neutral-300 [overflow-wrap:anywhere]'

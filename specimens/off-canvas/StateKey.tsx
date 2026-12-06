@@ -59,7 +59,7 @@ function MiniWindow({ kind }: MiniWindowProps): ReactElement {
             className={`absolute inset-0 bg-black ${MINI_SCRIM_CLASS[kind]}`}
           />
           <span
-            className={`absolute inset-y-0 left-0 grid w-14 place-items-center border-r border-white/20 bg-neutral-800 text-[9px] text-neutral-300 ${MINI_PANEL_CLASS[kind]}`}
+            className={`absolute inset-y-0 left-0 grid w-14 place-items-center border-r border-white/20 bg-neutral-800 text-[13px] text-neutral-300 ${MINI_PANEL_CLASS[kind]}`}
           >
             {kind === 'opening' ? (
               <ArrowIcon className="size-3" direction="right" />

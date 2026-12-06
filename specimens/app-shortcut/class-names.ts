@@ -71,8 +71,7 @@ export const ICON_TONE_CLASS: Readonly<Record<IconTone, string>> = {
 }
 
 /** The quiet word under the name of an app that is updating. */
-export const UPDATING_NOTE_CLASS =
-  'text-[0.6875rem] font-normal text-neutral-400'
+export const UPDATING_NOTE_CLASS = 'text-[13px] font-normal text-neutral-400'
 
 /** A shortcut of the menu: a menu item with its picture and its words stacked. */
 export const QUICK_ACTION_CLASS = `${MENU_ITEM_CLASS} gap-3`

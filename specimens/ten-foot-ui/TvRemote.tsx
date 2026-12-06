@@ -19,7 +19,7 @@ import { TvScreen } from './TvScreen.tsx'
 
 /**
  * 10-foot UI, driven by a remote: the home screen of a made-up TV app in a 16 by 9 frame that scales with the window down
- * to 960 px, and below that is drawn at 960 px in a window that scrolls sideways and follows the ring. The arrow keys,
+ * to 1056 px, and below that is drawn at 1056 px in a window that scrolls sideways and follows the ring. The arrow keys,
  * Enter (OK) and Escape or Backspace (Back) work on the screen once it has the focus, and the same buttons are on the page
  * as a remote. The focus moves to the nearest tile in the direction pressed, wears a large white ring and a lift, and
  * keeps its poster inside the safe margin by scrolling the row; at an edge it stays and says so; a tile that is not out

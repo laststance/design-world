@@ -226,7 +226,7 @@ export const NAMED_STATES: readonly NamedState[] = [
     description:
       'On a 390 px phone ten letter keys share the width: each target is about 32 px wide and 48 px tall. The keys touch, so that no press falls between two of them.',
     sample: (
-      <span className="grid h-12 w-8 place-items-center rounded-sm border border-dashed border-white/40 text-[0.6875rem] text-neutral-300">
+      <span className="grid h-12 w-8 place-items-center rounded-sm border border-dashed border-white/40 text-[13px] text-neutral-300">
         32 × 48
       </span>
     ),

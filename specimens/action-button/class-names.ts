@@ -30,15 +30,15 @@ export const SCREEN_CLASS =
 
 /** The key of the phone: on the left edge, 44 px wide at least and held down, with a ring for the keyboard. */
 export const PHONE_KEY_CLASS =
-  'relative -mr-px flex h-16 w-12 shrink-0 touch-none items-center justify-center rounded-l-lg border-2 border-r-0 border-orange-300/60 bg-orange-500 text-[11px] font-semibold text-neutral-950 select-none hover:bg-orange-400 active:bg-orange-300 data-[hold=holding]:bg-orange-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+  'relative -mr-px flex h-16 w-12 shrink-0 touch-none items-center justify-center rounded-l-lg border-2 border-r-0 border-orange-300/60 bg-orange-500 text-[13px] font-semibold text-neutral-950 select-none hover:bg-orange-400 active:bg-orange-300 data-[hold=holding]:bg-orange-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
 /** The Action button of the watch: on the right edge, 44 px tall, pressed once. */
 export const WATCH_KEY_CLASS =
-  'relative -ml-px flex h-11 w-14 shrink-0 items-center justify-center rounded-r-lg border-2 border-l-0 border-orange-300/60 bg-orange-500 text-[11px] font-semibold text-neutral-950 select-none hover:bg-orange-400 active:bg-orange-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+  'relative -ml-px flex h-11 w-14 shrink-0 items-center justify-center rounded-r-lg border-2 border-l-0 border-orange-300/60 bg-orange-500 text-[13px] font-semibold text-neutral-950 select-none hover:bg-orange-400 active:bg-orange-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
 /** The side key of the watch: a picture of a second key, which the Both keys button presses with the Action button. */
 export const SIDE_KEY_CLASS =
-  'grid h-11 w-14 shrink-0 place-items-center rounded-r-lg border-2 border-l-0 border-white/25 bg-neutral-700 text-[11px] font-semibold text-neutral-100 select-none'
+  'grid h-11 w-14 shrink-0 place-items-center rounded-r-lg border-2 border-l-0 border-white/25 bg-neutral-700 text-[13px] font-semibold text-neutral-100 select-none'
 
 /** The column of the watch's two keys. */
 export const WATCH_KEYS_CLASS = 'flex flex-col gap-4'
@@ -56,7 +56,7 @@ export const CHIPS_CLASS = 'flex flex-wrap gap-1'
 
 /** One chip: a state of the phone, filled while it is on. */
 export const CHIP_CLASS =
-  'rounded-full border border-current/40 px-2 py-0.5 text-[11px] font-medium data-[on=true]:border-transparent data-[on=true]:bg-orange-400 data-[on=true]:text-neutral-950'
+  'rounded-full border border-current/40 px-2 py-0.5 text-[13px] font-medium data-[on=true]:border-transparent data-[on=true]:bg-orange-400 data-[on=true]:text-neutral-950'
 
 /** The message on a screen: what just happened, in words. It keeps room for two lines. */
 export const MESSAGE_CLASS = 'min-h-12 text-base leading-snug font-semibold'
@@ -76,7 +76,7 @@ export const METER_FILL_CLASS =
 
 /** The little screen of one state in the key. */
 export const MINI_SCREEN_CLASS =
-  'flex h-20 w-full max-w-40 flex-col justify-between rounded-xl border border-white/20 bg-neutral-900 p-2 text-[11px] leading-tight text-neutral-100'
+  'flex h-20 w-full max-w-40 flex-col justify-between rounded-xl border border-white/20 bg-neutral-900 p-2 text-[13px] leading-tight text-neutral-100'
 
 /** The fill of a sample's meter: the shape of the real fill without its width, which a state gives whole. */
 export const MINI_FILL_CLASS = 'block h-full rounded-full bg-orange-500'

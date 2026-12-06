@@ -45,7 +45,7 @@ export const STICKY_HEADER_CLASS = 'sticky left-0 z-10'
  * edges and a recalculated one has a dotted underline. A cell is 36 px tall, and 44 px on a device with a touch screen.
  */
 export const CELL_CLASS =
-  "relative flex h-9 min-w-0 items-center gap-1 overflow-hidden border-r border-b border-white/10 bg-neutral-950 px-2 text-sm text-neutral-100 select-none any-pointer-coarse:h-11 before:pointer-events-none before:absolute before:inset-0 hover:before:bg-white/5 aria-selected:before:bg-white/10 aria-selected:hover:before:bg-white/15 data-active:inset-ring-1 data-active:inset-ring-white/60 data-active:before:bg-transparent data-active:hover:before:bg-white/5 focus:outline-2 focus:-outline-offset-2 focus:outline-white data-[kind=number]:justify-end data-[kind=number]:tabular-nums data-error:bg-red-950 data-error:text-red-200 data-pasted:bg-emerald-950 data-copied:border-dashed data-copied:border-white/70 data-recalculated:underline data-recalculated:decoration-dotted data-recalculated:decoration-white/70 data-recalculated:underline-offset-4 data-formula:after:pointer-events-none data-formula:after:absolute data-formula:after:top-0.5 data-formula:after:left-1 data-formula:after:text-[10px] data-formula:after:leading-none data-formula:after:font-medium data-formula:after:text-neutral-400 data-formula:after:content-['fx']"
+  "relative flex h-9 min-w-0 items-center gap-1 overflow-hidden border-r border-b border-white/10 bg-neutral-950 px-2 text-sm text-neutral-100 select-none any-pointer-coarse:h-11 before:pointer-events-none before:absolute before:inset-0 hover:before:bg-white/5 aria-selected:before:bg-white/10 aria-selected:hover:before:bg-white/15 data-active:inset-ring-1 data-active:inset-ring-white/60 data-active:before:bg-transparent data-active:hover:before:bg-white/5 focus:outline-2 focus:-outline-offset-2 focus:outline-white data-[kind=number]:justify-end data-[kind=number]:tabular-nums data-error:bg-red-950 data-error:text-red-200 data-pasted:bg-emerald-950 data-copied:border-dashed data-copied:border-white/70 data-recalculated:underline data-recalculated:decoration-dotted data-recalculated:decoration-white/70 data-recalculated:underline-offset-4 data-formula:after:pointer-events-none data-formula:after:absolute data-formula:after:top-0.5 data-formula:after:left-1 data-formula:after:text-[13px] data-formula:after:leading-none data-formula:after:font-medium data-formula:after:text-neutral-400 data-formula:after:content-['fx']"
 
 /** The text of a cell: it may be shortened with an ellipsis, never wrapped. */
 export const CELL_TEXT_CLASS = 'min-w-0 truncate'
@@ -79,7 +79,7 @@ export const RANGE_BUTTON_ON_CLASS =
 export const PINNED_CELL_CLASS = {
   idle: 'bg-neutral-950',
   formula:
-    "bg-neutral-950 after:pointer-events-none after:absolute after:top-0.5 after:left-1 after:text-[10px] after:leading-none after:font-medium after:text-neutral-400 after:content-['fx']",
+    "bg-neutral-950 after:pointer-events-none after:absolute after:top-0.5 after:left-1 after:text-[13px] after:leading-none after:font-medium after:text-neutral-400 after:content-['fx']",
   hover: 'bg-neutral-950 before:bg-white/5',
   focus:
     'bg-neutral-950 inset-ring-1 inset-ring-white/60 outline-2 -outline-offset-2 outline-white',

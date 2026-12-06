@@ -36,7 +36,7 @@ function SamplePoster({ sample, tileId }: SamplePosterProps): ReactElement {
       <span className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
       <span className="relative">{tile.title}</span>
       {sample === 'selected' ? (
-        <span className="absolute top-1 left-1 rounded-md bg-emerald-300 px-1.5 py-0.5 text-[10px] font-bold text-neutral-950">
+        <span className="absolute top-1 left-1 rounded-md bg-emerald-300 px-1.5 py-0.5 text-[13px] font-bold text-neutral-950">
           Selected
         </span>
       ) : null}

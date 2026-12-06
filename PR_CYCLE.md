@@ -128,10 +128,11 @@ delegates are `pstack:poteto-agent` subagents.
   that is about one names it with `data-layout-motion`); every control answers a mouse with a hover, a press unlike it
   and an ease; an icon beside words with 2px less on its side; no class of a static specimen that a Tailwind utility
   draws; a static specimen's title and lead stand directly under its `.sp` (the title first, the `.lead` right after it), so
-  that the stage can leave them out, and inline `code`, `kbd` and `samp` take no `vertical-align` of their own.
+  that the stage can leave them out, and inline `code`, `kbd` and `samp` take no `vertical-align` of their own; no text a
+  reader is meant to read is drawn under 13px (a picture whose subject is small text says so, `data-small-text="<why>"`).
   `specimen-rules.test.ts`, `tests/site/specimen-feedback.spec.ts`, `tests/site/specimen-controls.spec.ts`,
-  `tests/site/specimen-utilities.spec.ts`, `tests/site/specimen-document.spec.ts` and `specimen-keyboard.spec.ts` fail on
-  a specimen that repeats one of these faults.
+  `tests/site/specimen-utilities.spec.ts`, `tests/site/specimen-document.spec.ts`, `tests/site/specimen-text.spec.ts` and
+  `specimen-keyboard.spec.ts` fail on a specimen that repeats one of these faults.
 - Every page: axe 0, every action by keyboard, a visible focus, 44 by 44 px touch targets, no link inside a sentence,
   motion only under `prefers-reduced-motion: no-preference`, no horizontal overflow at 390, 768 and 1280.
 - `lib/inventory.json` holds a row that names the entry (`lib/inventory.test.ts`). If none does, add a row made from

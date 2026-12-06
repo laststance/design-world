@@ -4,8 +4,8 @@
  *
  * The TV screen is drawn in `em`: its frame sets `font-size` to a 192nd of the window's width (one unit of the 192 by 108
  * screen, which is ten pixels of a 1920 by 1080 TV), so every size inside it scales with the screen, and a ring written as
- * `0.5em` is the same share of the screen at every width. A unit is never under 5 px, so that the smallest word is 12 px:
- * where the window is narrower than the 960 px that this takes, the frame keeps its size and the window scrolls. The look
+ * `0.5em` is the same share of the screen at every width. A unit is never under 5.5 px, so that the smallest word is 13 px:
+ * where the window is narrower than the 1056 px that this takes, the frame keeps its size and the window scrolls. The look
  * of a tile in each state is written once, whole, in a record: the live tile and the pinned sample of the state key draw
  * from the same record.
  */
@@ -22,7 +22,7 @@ export const SCREEN_WINDOW_CLASS =
 
 /**
  * The frame: a 16 by 9 screen with the TV's dark ground, clipping what runs past its edge. The screen sets its width (as
- * wide as the window from 960 px up, 960 px below that) and its `font-size` (one unit), and `aspect-video` gives its height.
+ * wide as the window from 1056 px up, 1056 px below that) and its `font-size` (one unit), and `aspect-video` gives its height.
  */
 export const FRAME_CLASS =
   'relative aspect-video overflow-hidden bg-[radial-gradient(ellipse_at_30%_20%,#1f2a44_0%,#0b0f1a_70%)] text-white'

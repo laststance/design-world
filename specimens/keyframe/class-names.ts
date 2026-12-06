@@ -28,7 +28,7 @@ export const GHOST_BOX_CLASS =
 
 /** The marker of a keyframe on the lane: the pose the keyframe pins, outlined and numbered. */
 export const POSE_MARK_CLASS =
-  'absolute top-1 flex size-12 items-end justify-center rounded-md border-2 border-amber-300 bg-transparent pb-px text-[10px] font-semibold text-amber-200'
+  'absolute top-1 flex size-12 items-end justify-center rounded-md border-2 border-amber-300 bg-transparent pb-px text-[13px] font-semibold text-amber-200'
 
 /** The timeline: a padded box that leaves room for the handles at both ends. */
 export const TIMELINE_CLASS = 'relative px-[22px]'

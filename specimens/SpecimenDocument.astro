@@ -110,6 +110,11 @@ const { title } = Astro.props
     /* Letters are drawn in grey, as on the site, not in the heavier subpixel weight a Mac gives light text on dark. */
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    /* Tailwind's smallest step (`text-xs`) is the site's label step: 13px, never 12px (`DESIGN.md`, "Type": nothing goes
+       below 13px). Its line height stays 16px, so that a line of `text-xs` is as tall as it was and only its letters
+       grow. A specimen's own sizes follow the same floor (`tests/site/specimen-text.spec.ts`). */
+    --text-xs: 13px;
+    --text-xs--line-height: calc(16 / 13);
   }
 
   /* A heading breaks its lines in balance, and a block of words with no line that ends on one word alone, as the

@@ -248,7 +248,7 @@ for (const width of PHONE_WIDTHS) {
       expect(Math.min(...sizes)).toBeGreaterThanOrEqual(SMALLEST_WORD_PX)
     })
 
-    test(`the page is no wider than a ${String(width)}px window, though the screen inside it is 960px wide`, async ({
+    test(`the page is no wider than a ${String(width)}px window, though the screen inside it is 1056px wide`, async ({
       page,
     }) => {
       // protects=the wide screen scrolls inside its window and never widens the page; fails_when=the document scrolls sideways;
@@ -267,7 +267,7 @@ for (const width of PHONE_WIDTHS) {
       }))
 
       // Assert
-      expect(sizes).toEqual({ document: 0, frame: 960 })
+      expect(sizes).toEqual({ document: 0, frame: 1056 })
     })
 
     test(`tapping Right on the remote to the end of the Continue watching row keeps the ringed tile in the window at ${String(width)}px`, async ({
@@ -630,7 +630,7 @@ test.describe(
       test('the screen that holds the focus lies inside the viewport and draws a ring that the page did not have', async ({
         page,
       }) => {
-        // protects=the Tab stop of the screen is whole in the window and shows the focus; fails_when=the stop is 960px wide (outside a 390px viewport) or draws nothing;
+        // protects=the Tab stop of the screen is whole in the window and shows the focus; fails_when=the stop is 1056px wide (outside a 390px viewport) or draws nothing;
         // no_claim=the other stops of the page, which the site's Tab-walk holds for every specimen
         // Arrange
         await page.emulateMedia({ reducedMotion: 'reduce' })
