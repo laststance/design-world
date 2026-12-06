@@ -11,13 +11,59 @@ import {
   specimenFileOfPiece,
   stillFile,
 } from './lib/catalog.ts'
+import type { Catalog } from './lib/catalog.ts'
+
+/** The catalog, read once for the whole file: a read of all the content takes seconds under coverage in CI. */
+let catalogOfTheFile: Catalog | undefined
+
+/**
+ * Reads the catalog the first time a test of the file asks for it, and hands the same one to every test after.
+ *
+ * @returns The catalog.
+ * @throws When the content has a problem, as {@link loadCatalog} does.
+ *
+ * @example
+ * ```ts
+ * catalogOnce().variants.length // => 1004
+ * ```
+ */
+function catalogOnce(): Catalog {
+  catalogOfTheFile ??= loadCatalog()
+  return catalogOfTheFile
+}
+
+/** The text of each file of the project that a test has read, so that the tests of the file read each file once. */
+const textsRead = new Map<string, string>()
+
+/**
+ * Reads the text of a file of the project, once.
+ *
+ * @param path - The path from the project root.
+ * @returns The file's text.
+ * @throws When the file is not there.
+ *
+ * @example
+ * ```ts
+ * textOf('specimens/drawer/Overlay.tsx').startsWith('import') // => true
+ * ```
+ */
+function textOf(path: string): string {
+  const known = textsRead.get(path)
+  // A file that an earlier test read is not read again
+  if (known !== undefined) {
+    return known
+  }
+  const text = readFileSync(path, 'utf8')
+  textsRead.set(path, text)
+  return text
+}
 
 /** A recording that stands beside a variant's file: its still, its still for a phone's stage, its accessibility tree. */
 const RECORDING_NAME = /\.(?:narrow\.png|png|aria\.yml)$/u
 
 test('has the file every variant names as its specimen under specimens/, so that no specimen page loads nothing', () => {
   // Arrange
-  const catalog = loadCatalog()
+  const catalog = catalogOnce()
 
   // Act
   const variantsWithoutSpecimenFile = catalog.variants
@@ -31,7 +77,7 @@ test('has the file every variant names as its specimen under specimens/, so that
 
 test("has the still of a phone's stage beside every variant file, a mobile variant's too, so that the stage never draws a still of another width than the specimen that replaces it", () => {
   // Arrange
-  const catalog = loadCatalog()
+  const catalog = catalogOnce()
 
   // Act
   const variantsWithoutNarrowStill = catalog.variants
@@ -45,7 +91,7 @@ test("has the still of a phone's stage beside every variant file, a mobile varia
 
 test('has a variant file for every committed still and accessibility tree, so that no recording outlives its variant', () => {
   // Arrange
-  const catalog = loadCatalog()
+  const catalog = catalogOnce()
   const variantIds = new Set(catalog.variants.map((variant) => variant.id))
   const entryFolders = readdirSync('variants', { withFileTypes: true })
     .filter((directory) => directory.isDirectory())
@@ -79,16 +125,34 @@ const IMPORT_QUERY = /\?.*$/u
  * @returns The file's text, or `undefined`.
  */
 function readIfThere(path: string): string | undefined {
-  return existsSync(path) ? readFileSync(path, 'utf8') : undefined
+  return existsSync(path) ? textOf(path) : undefined
 }
+
+/** The files of the specimens' folders, listed once for the tests of the file. */
+let specimenFilesListed: string[] | undefined
 
 /**
  * Lists every file under `specimens/<folder>/` that a specimen is made of: not the tests beside the code, and not the
  * files at the top of `specimens/`, which are the host's.
  *
- * @returns The paths from the project root, sorted.
+ * @returns The paths from the project root, sorted; the same list for every call.
+ *
+ * @example
+ * ```ts
+ * specimenFilesOnDisk()[0] // => 'specimens/accessibility-annotation/design-layers.html'
+ * ```
  */
 function specimenFilesOnDisk(): string[] {
+  specimenFilesListed ??= listSpecimenFiles()
+  return specimenFilesListed
+}
+
+/**
+ * Walks `specimens/<folder>/` for the files a specimen is made of.
+ *
+ * @returns The paths from the project root, sorted.
+ */
+function listSpecimenFiles(): string[] {
   return readdirSync('specimens', { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
     .flatMap((folder) =>
@@ -147,14 +211,63 @@ function filesLoadedFrom(
  */
 const PARSING_WINDOW = new Window()
 
+/** A script element, as a browser starts one: `<script`, in any letter case. */
+const SCRIPT_TAG = /<script/iu
+
+/**
+ * A start tag: `<` and a letter, then everything up to the `>` that no pair of quotes encloses (a `>` inside a value is
+ * no end of the tag), and a quote with no partner counts as one more character of the tag.
+ */
+const START_TAG = /<[a-zA-Z](?:[^>"']|"[^"]*"|'[^']*'|["'])*/gu
+
+/** A value in quotes, which holds words but no attribute name. */
+const QUOTED_VALUE = /"[^"]*"|'[^']*'/gu
+
+/**
+ * An attribute name that starts with `on`, as the parser reads one: after white space, a slash, or the quote that ends
+ * the value before it (`<a href="#"onclick="go()">`), in any letter case.
+ */
+const HANDLER_NAME = /[\s/"']on/iu
+
+/**
+ * Tells whether the markup can hold what a browser runs: a `<script` anywhere, or an attribute name that starts with
+ * `on` inside a start tag, outside the quotes of a value. Most of the words "on", "one" and "only" of a fragment are text,
+ * and none of them stands in a tag as a name, so the parser reads the fragments for which this holds and no others: a
+ * window's parser is the cost of the scan, and under coverage it took 2 s of the test's 5 on a runner of CI.
+ *
+ * @param markup - The fragment's text.
+ * @returns Whether the fragment has to be read by the parser.
+ *
+ * @example
+ * ```ts
+ * mayHoldMarkupThatRuns('<button onclick="go()">Go</button>') // => true
+ * mayHoldMarkupThatRuns('<p title="Turn on">Only one</p>') // => false
+ * ```
+ */
+function mayHoldMarkupThatRuns(markup: string): boolean {
+  // A script element is written `<script`, whatever the case
+  if (SCRIPT_TAG.test(markup)) {
+    return true
+  }
+  // A handler is an attribute, so it stands in a start tag and not in a value or in the text between the tags
+  return [...markup.matchAll(START_TAG)].some(([tag]) =>
+    HANDLER_NAME.test(tag.replaceAll(QUOTED_VALUE, '""')),
+  )
+}
+
 /**
  * Finds what a browser would run in a fragment of markup: a `<script>` element and an event-handler attribute
- * (`onclick`, `onerror`), read from the document the parser makes of it, as a browser does.
+ * (`onclick`, `onerror`), read from the document the parser makes of it, as a browser does. A fragment whose text
+ * cannot hold either ({@link mayHoldMarkupThatRuns}) is not parsed.
  *
  * @param markup - The fragment's text.
  * @returns One line for each, such as `<script>` or `onclick on <button>`; none for markup and styles alone.
  */
 function runnableIn(markup: string): string[] {
+  // A fragment with no script and no attribute that starts with "on" runs nothing
+  if (!mayHoldMarkupThatRuns(markup)) {
+    return []
+  }
   // The parser reads the markup as a browser does, and runs none of it
   const document = new PARSING_WINDOW.DOMParser().parseFromString(
     markup,
@@ -173,7 +286,7 @@ function runnableIn(markup: string): string[] {
 
 test('has every file under specimens/<folder>/ loaded by some variant or some exhibition piece: named as its specimen, or imported, however deep, by a file that is', () => {
   // Arrange
-  const catalog = loadCatalog()
+  const catalog = catalogOnce()
   const onDisk = specimenFilesOnDisk()
 
   // Act
@@ -235,9 +348,7 @@ test('has no .html specimen with a script element or an event-handler attribute,
   const runnable = onDisk
     .filter((file) => file.endsWith('.html'))
     .flatMap((file) =>
-      runnableIn(readFileSync(file, 'utf8')).map(
-        (found) => `${file}: ${found}`,
-      ),
+      runnableIn(textOf(file)).map((found) => `${file}: ${found}`),
     )
 
   // Assert
@@ -270,6 +381,76 @@ test('finds a script element and an event-handler attribute in a fragment, and n
   })
 })
 
+test('parses every fragment that can run something, however it writes the script or the handler, and no fragment whose words "on", "one" and "only" are text or values, so that the scan reads the fragments that can matter and none goes unread', () => {
+  // Arrange
+  const fragmentsThatRun = {
+    script: '<p>Hi</p><script>alert(1)</script>',
+    upperCaseScript: '<SCRIPT>alert(1)</SCRIPT>',
+    handler: '<button onclick="go()">Go</button>',
+    upperCaseHandler: '<IMG SRC="x" ONERROR="alert(1)">',
+    handlerAfterAGreaterThanInAValue: '<a title="1 > 0" onclick="go()">Go</a>',
+    handlerGluedToTheQuoteBefore: '<a href="#"onclick="go()">Go</a>',
+    handlerAfterASlash: '<img/onerror=alert(1)>',
+    handlerOnSvg: '<svg onload="go()"></svg>',
+    handlerOnAnotherLine: '<input\n  onfocus="go()">',
+    handlerWithNoValue: '<button onclick>Go</button>',
+    handlerAfterAnApostropheInAnUnquotedValue:
+      "<p title=it's onclick=go()>Go</p>",
+    handlerAfterTwoValues:
+      '<a title=\'say "on"\' class="one" onmouseover="go()">Go</a>',
+  }
+  const fragmentsThatRunNothing = {
+    wordOnInText: '<p>Turn it on. Only one, once.</p>',
+    wordOnInValues:
+      '<button aria-label="Turn on" title=\'Only one\' data-state="on">Go</button>',
+    wordOnInStyle:
+      '<style>.row > .on { color: red; } .only { margin: 0; }</style><span class="on">on</span>',
+    namesThatHoldOnInsideThem:
+      '<input data-icon="x" aria-description="y" min="0">',
+  }
+
+  // Act
+  const readOfThoseThatRun = Object.fromEntries(
+    Object.entries(fragmentsThatRun).map(([name, markup]) => [
+      name,
+      mayHoldMarkupThatRuns(markup),
+    ]),
+  )
+  const readOfThoseThatRunNothing = Object.fromEntries(
+    Object.entries(fragmentsThatRunNothing).map(([name, markup]) => [
+      name,
+      mayHoldMarkupThatRuns(markup),
+    ]),
+  )
+  const fragmentsTheParserFindsNothingIn = Object.entries(fragmentsThatRun)
+    .filter(([, markup]) => runnableIn(markup).length === 0)
+    .map(([name]) => name)
+
+  // Assert
+  expect(readOfThoseThatRun).toEqual({
+    script: true,
+    upperCaseScript: true,
+    handler: true,
+    upperCaseHandler: true,
+    handlerAfterAGreaterThanInAValue: true,
+    handlerGluedToTheQuoteBefore: true,
+    handlerAfterASlash: true,
+    handlerOnSvg: true,
+    handlerOnAnotherLine: true,
+    handlerWithNoValue: true,
+    handlerAfterAnApostropheInAnUnquotedValue: true,
+    handlerAfterTwoValues: true,
+  })
+  expect(readOfThoseThatRunNothing).toEqual({
+    wordOnInText: false,
+    wordOnInValues: false,
+    wordOnInStyle: false,
+    namesThatHoldOnInsideThem: false,
+  })
+  // The parser finds a script or a handler in each fragment that the gate reads, so the gate leaves out none it would flag
+  expect(fragmentsTheParserFindsNothingIn).toEqual([])
+})
+
 /** A line height of 0 written as a class (`leading-[0]`) or as a style (`line-height: 0`, never `0.9`). */
 const ZERO_LINE_HEIGHT = /leading-\[0\]|line-height:\s*0(?![\d.])/u
 
@@ -279,7 +460,7 @@ test('has no specimen with a line height of 0 but the time field, whose two word
 
   // Act
   const withZeroLineHeight = onDisk.filter((path) =>
-    ZERO_LINE_HEIGHT.test(readFileSync(path, 'utf8')),
+    ZERO_LINE_HEIGHT.test(textOf(path)),
   )
 
   // Assert

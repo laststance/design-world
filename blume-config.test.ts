@@ -2,10 +2,13 @@ import { expect, onTestFinished, test, vi } from 'vitest'
 
 import type * as CatalogModule from './lib/catalog.ts'
 
-/** The time a test here may take: each loads Blume's whole configuration, which takes seconds on a busy machine. */
-const LOADING_THE_CONFIGURATION_TIMEOUT_MS = 30_000
-
-vi.setConfig({ testTimeout: LOADING_THE_CONFIGURATION_TIMEOUT_MS })
+// Blume's `defineConfig` is `(config) => config` (`src/core/config.ts` of the package): it hands the configuration back
+// unchanged. Importing `blume` for that one line loads Blume's whole core (its schemas, its GraphQL and OpenAPI readers),
+// which took 1.5 s of the 1.7 s that the first test spent in CI, and these tests are about what the configuration holds,
+// not about Blume's core.
+vi.mock('blume', () => ({
+  defineConfig: <Configuration>(configuration: Configuration) => configuration,
+}))
 
 // The catalog of a fixture's content in place of the checkout's, so that nothing in the real files stops the
 // configuration before the test's assertions

@@ -1,647 +1,406 @@
-import { readFileSync } from 'node:fs'
-import { basename } from 'node:path'
+import { Worker } from 'node:worker_threads'
 
-import ts from 'typescript'
-import { expect, test, vi } from 'vitest'
+import { afterAll, expect, test } from 'vitest'
 
-import { projectFiles } from './git-files.ts'
-
-/** The parts of a function that its docstring must cover. */
-interface FunctionParts {
-  readonly parameters: readonly ts.ParameterDeclaration[]
-  readonly type?: ts.TypeNode | undefined
-  readonly body?: ts.Node | undefined
-}
-
-/** What a docstring says, read from its text. */
-interface Docstring {
-  readonly description: string
-  readonly tags: ReadonlySet<string>
-  readonly parameterNames: ReadonlySet<string>
-}
-
-/** The calls on `test`, `it` and `describe` that skip, focus or postpone a test, which no test may use. */
-const CALLS_THAT_SKIP = ['skip', 'only', 'todo', 'fixme']
-
-/** The short forms of a test call, which the project does not use: its word is `test`. */
-const SHORT_FORMS_OF_TEST = ['it', 'xit', 'fit', 'xtest', 'xdescribe']
-
-/** How a test's title opens when it names what the code returns or ought to do, where the rule asks for what a reader can observe. */
-const TITLE_OPENING_OF_IMPLEMENTATION = /^(?:returns?|should)\b/iu
-
-/** The names Astro asks of a route's exports: a docstring names one as Astro's word, not as one symbol of the project. */
-const NAMES_ASTRO_ASKS_OF_A_ROUTE = ['getStaticPaths']
+import { createProjectScanner } from './code-rules.ts'
+import type { RuleFindings, RuleName } from './code-rules.ts'
 
 /**
- * The time the scan may take: it reads every source file of the project, so its time grows with the project, and a
- * run that measures coverage on a machine with two cores takes several times as long as a laptop does.
- */
-const SCANNING_EVERY_FILE_TIMEOUT_MS = 60_000
-
-vi.setConfig({ testTimeout: SCANNING_EVERY_FILE_TIMEOUT_MS })
-
-/** The syntax tree of each file parsed so far, by its path: every rule reads the one tree of a file. */
-const parsedFiles = new Map<string, ts.SourceFile>()
-
-/**
- * Parses a source file, once: four rules read each file, and each of them parsing it anew doubled the scan's time.
+ * The owner's code rules, applied to every file the project has. The rules are in `code-rules.ts`, and the scan of the
+ * project's own files runs in a worker thread (`code-rules-worker.ts`): the TypeScript parser is what the scan costs,
+ * and under V8's coverage, which every shard of CI runs with, it is five times slower than it is without (the one test
+ * that read all 2,200 files took 24 s of its 60, and the file raised its own limit to pass). The worker measures no
+ * coverage, and none of what it runs is a file the coverage is for, so the same files are read by the same rules. Each
+ * rule is a test of its own, so that a failure names its rule, and each reads only the files whose text can hold what
+ * the rule looks for; the worker keeps the tree of a file it parsed for the rules after.
  *
- * @param file - The file's path from the project's root.
- * @returns The file's syntax tree, with parents set.
+ * The tests after the five run the same scan on wrong files, one of each kind, and on files that hold none of a rule's
+ * words, so that a rule that stops finding what it looks for, or a gate that leaves out a file it should read, fails
+ * here and not by a project that passes unseen.
  */
-function parse(file: string): ts.SourceFile {
-  const parsed = parsedFiles.get(file)
-  // A file already parsed keeps its tree
-  if (parsed !== undefined) {
-    return parsed
-  }
-  const sourceFile = ts.createSourceFile(
-    file,
-    readFileSync(file, 'utf8'),
-    ts.ScriptTarget.Latest,
-    true,
-    file.endsWith('x') ? ts.ScriptKind.TSX : ts.ScriptKind.TS,
-  )
-  parsedFiles.set(file, sourceFile)
-  return sourceFile
-}
+
+/** The worker that scans the project's files, started when the first test asks it for a rule. */
+let worker: Worker | undefined
+
+afterAll(async () => {
+  await worker?.terminate()
+})
 
 /**
- * Reads the JSDoc block right before a node.
+ * Asks the worker thread for one rule's findings on the project's files.
  *
- * @param sourceFile - The file the node is in.
- * @param node - The declaration whose docstring to read.
- * @returns The docstring's description and tags, or `undefined` when the node has none.
- */
-function docstringBefore(
-  sourceFile: ts.SourceFile,
-  node: ts.Node,
-): Docstring | undefined {
-  const text = sourceFile.getFullText()
-  const comments = ts.getLeadingCommentRanges(text, node.getFullStart()) ?? []
-  const docComment = comments
-    .filter((range) => text.startsWith('/**', range.pos))
-    .at(-1)
-  // A declaration with no docstring right before it has none
-  if (docComment === undefined) {
-    return undefined
-  }
-  const lines = text
-    .slice(docComment.pos + 3, docComment.end - 2)
-    .split('\n')
-    .map((line) => line.replace(/^\s*\*? ?/u, ''))
-  const firstTag = lines.findIndex((line) => line.startsWith('@'))
-  const tagLines = firstTag === -1 ? [] : lines.slice(firstTag)
-  const valueOf = (pattern: RegExp): string[] =>
-    tagLines.flatMap((line) => {
-      const value = pattern.exec(line)?.[1]
-      return value === undefined ? [] : [value]
-    })
-  return {
-    description: lines
-      .slice(0, firstTag === -1 ? lines.length : firstTag)
-      .join(' ')
-      .trim(),
-    tags: new Set(valueOf(/^@(\w+)/u)),
-    parameterNames: new Set(
-      valueOf(/^@param\s+(?:\{[^}]*\}\s+)?\[?([A-Za-z_$][\w$]*)/u),
-    ),
-  }
-}
-
-/**
- * Says whether a statement carries the `export` keyword.
+ * @param rule - The rule's name.
+ * @returns What the rule read and found.
+ * @throws When the scan stopped in the worker, with the text of its error.
  *
- * @param statement - A top-level statement.
- * @returns Whether it is exported.
+ * @example
+ * ```ts
+ * await scanProject('branches') // => { filesRead: 1950, findings: [] }
+ * ```
  */
-function isExported(statement: ts.Statement): boolean {
-  return (
-    ts.canHaveModifiers(statement) &&
-    (ts.getModifiers(statement) ?? []).some(
-      (modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword,
-    )
-  )
-}
-
-/**
- * Says whether a function's own body throws, not counting the functions inside it.
- *
- * @param body - The function's body.
- * @returns Whether a `throw` statement is in the body itself.
- */
-function throwsItself(body: ts.Node): boolean {
-  let throws = false
-  const visit = (node: ts.Node): void => {
-    // A function inside this one throws for itself
-    if (node !== body && ts.isFunctionLike(node)) {
-      return
-    }
-    throws = throws || ts.isThrowStatement(node)
-    ts.forEachChild(node, visit)
-  }
-  visit(body)
-  return throws
-}
-
-/**
- * Lists what a docstring lacks for the function it describes: a `@param` for each parameter, a `@returns` unless the
- * function returns nothing, a `@throws` when its own body throws, and an `@example`.
- *
- * @param parts - The function's parameters, return type and body.
- * @param docstring - The docstring of the function.
- * @returns What is missing, one finding for each part.
- */
-function functionGaps(parts: FunctionParts, docstring: Docstring): string[] {
-  const returnsNothing = /^(?:void|Promise<void>)$/u.test(
-    parts.type?.getText() ?? '',
-  )
-  const parametersWithoutTag = parts.parameters
-    .filter((parameter) =>
-      // A destructured parameter has no name to match, so any @param describes it
-      ts.isIdentifier(parameter.name)
-        ? !docstring.parameterNames.has(parameter.name.text)
-        : docstring.parameterNames.size === 0,
-    )
-    .map((parameter) => `@param ${parameter.name.getText()}`)
-  const doesThrow = parts.body !== undefined && throwsItself(parts.body)
-  return [
-    ...parametersWithoutTag,
-    ...(returnsNothing || docstring.tags.has('returns') ? [] : ['@returns']),
-    ...(doesThrow && !docstring.tags.has('throws') ? ['@throws'] : []),
-    ...(docstring.tags.has('example') ? [] : ['@example']),
-  ]
-}
-
-/**
- * Gives the function that a constant holds, when its value is an arrow function or a function expression (a
- * component).
- *
- * @param statement - A top-level statement.
- * @returns The function's name and parts, or `undefined` when the statement is no such constant.
- */
-function functionInConstant(
-  statement: ts.Statement,
-): { name: string; parts: FunctionParts } | undefined {
-  const declaration = ts.isVariableStatement(statement)
-    ? statement.declarationList.declarations[0]
-    : undefined
-  const initializer = declaration?.initializer
-  const isFunction =
-    initializer !== undefined &&
-    (ts.isArrowFunction(initializer) || ts.isFunctionExpression(initializer))
-  return declaration !== undefined && isFunction
-    ? { name: declaration.name.getText(), parts: initializer }
-    : undefined
-}
-
-/**
- * Gives the function an exported declaration holds, when it holds one: a function declaration, or a constant that is
- * an arrow function or a function expression (a component).
- *
- * @param statement - An exported top-level statement.
- * @returns The function's name and parts, or `undefined` for a class, a constant or anything else.
- */
-function functionOf(
-  statement: ts.Statement,
-): { name: string; parts: FunctionParts } | undefined {
-  return ts.isFunctionDeclaration(statement)
-    ? { name: statement.name?.text ?? 'default', parts: statement }
-    : functionInConstant(statement)
-}
-
-/**
- * Lists what the docstrings of a file's exported functions, classes and constants lack of the owner's docstring rule.
- *
- * @param file - The file's path from the project's root.
- * @returns One finding for each gap, as `file:line name: what is missing`.
- */
-function docstringGapsIn(file: string): string[] {
-  const sourceFile = parse(file)
-  const declarations = sourceFile.statements.filter(
-    (statement) =>
-      isExported(statement) &&
-      (ts.isFunctionDeclaration(statement) ||
-        ts.isClassDeclaration(statement) ||
-        ts.isVariableStatement(statement)),
-  )
-  return declarations.flatMap((statement) => {
-    const { line } = sourceFile.getLineAndCharacterOfPosition(
-      statement.getStart(),
-    )
-    const function_ = functionOf(statement)
-    const name =
-      function_?.name ??
-      (ts.isClassDeclaration(statement)
-        ? (statement.name?.text ?? 'default')
-        : 'constant')
-    const where = `${file}:${line + 1} ${name}`
-    const docstring = docstringBefore(sourceFile, statement)
-    // Every exported function, class and constant has a docstring that says what it is for
-    if (docstring === undefined || docstring.description === '') {
-      return [`${where}: no docstring`]
-    }
-    // A class or a constant is described by its description alone
-    if (function_ === undefined) {
-      return []
-    }
-    return functionGaps(function_.parts, docstring).map(
-      (gap) => `${where}: no ${gap}`,
-    )
+async function scanProject(rule: RuleName): Promise<RuleFindings> {
+  worker ??= new Worker(new URL('./code-rules-worker.ts', import.meta.url), {
+    execArgv: [],
   })
-}
-
-/**
- * Lists the names a source file exports: its functions, classes, constants, types, interfaces and enums.
- *
- * @param file - The file's path from the project's root.
- * @returns The exported names, as the file declares them.
- */
-function exportedNamesIn(file: string): string[] {
-  return parse(file)
-    .statements.filter(isExported)
-    .flatMap((statement) => {
-      // One constant statement may declare several names
-      if (ts.isVariableStatement(statement)) {
-        return statement.declarationList.declarations.map((declaration) =>
-          declaration.name.getText(),
-        )
+  const thread = worker
+  return new Promise((resolve, reject) => {
+    // The worker answers each request once, so the listeners are taken off with the answer
+    function answered(answer: RuleFindings | { error: string }): void {
+      thread.off('error', failed)
+      // A scan that stopped says why
+      if ('error' in answer) {
+        reject(new Error(answer.error))
+        return
       }
-      const isNamed =
-        ts.isFunctionDeclaration(statement) ||
-        ts.isClassDeclaration(statement) ||
-        ts.isInterfaceDeclaration(statement) ||
-        ts.isTypeAliasDeclaration(statement) ||
-        ts.isEnumDeclaration(statement)
-      return isNamed && statement.name !== undefined
-        ? [statement.name.text]
-        : []
-    })
-}
-
-/**
- * Lists the docstrings of a file that name a symbol of the project in backticks, where the owner's rule asks for a
- * `{@link}` of it.
- *
- * @param file - The path of a source file or an Astro component from the project's root.
- * @param symbols - The names the project's files export, and the names of its components.
- * @returns One finding for each mention, as `file:line` with the name as it is written.
- */
-function backtickedSymbolsIn(
-  file: string,
-  symbols: ReadonlySet<string>,
-): string[] {
-  const text = readFileSync(file, 'utf8')
-  return [...text.matchAll(/\/\*\*[\s\S]*?\*\//gu)].flatMap((docstring) =>
-    [...docstring[0].matchAll(/`([A-Za-z_$][\w$]*)(?:\(\))?`/gu)]
-      .filter((mention) => symbols.has(mention[1] ?? ''))
-      .map((mention) => {
-        const lineNumber = text
-          .slice(0, docstring.index + mention.index)
-          .split('\n').length
-        return `${file}:${lineNumber} ${mention[0]}`
-      }),
-  )
-}
-
-/**
- * Says whether a node is a branch or a loop that the owner's rule gives a comment of its own: an `if` that opens a
- * chain (an `else if` belongs to its chain), a loop statement or a `switch`.
- *
- * @param node - A node of a source file.
- * @returns Whether a comment is asked for right before it.
- */
-function isBranchOrLoop(node: ts.Node): boolean {
-  const isElseIf =
-    ts.isIfStatement(node) &&
-    ts.isIfStatement(node.parent) &&
-    node.parent.elseStatement === node
-  return (
-    (ts.isIfStatement(node) && !isElseIf) ||
-    ts.isIterationStatement(node, false) ||
-    ts.isSwitchStatement(node)
-  )
-}
-
-/**
- * Lists the branches and loops of a file that no comment stands before: an `if`, a loop or a `switch` says why it is
- * there on a line of its own between the code before it and itself.
- *
- * @param file - The file's path from the project's root.
- * @returns One finding for each, as `file:line` with the statement's first line.
- */
-function uncommentedBranchesIn(file: string): string[] {
-  const sourceFile = parse(file)
-  const text = sourceFile.getFullText()
-  const found: string[] = []
-  const visit = (node: ts.Node): void => {
-    // A comment on the line of the statement before it belongs to that statement, and TypeScript does not list it here
-    if (
-      isBranchOrLoop(node) &&
-      (ts.getLeadingCommentRanges(text, node.getFullStart()) ?? []).length === 0
-    ) {
-      const { line } = sourceFile.getLineAndCharacterOfPosition(node.getStart())
-      found.push(
-        `${file}:${line + 1} ${node.getText().split('\n', 1).join('')}`,
-      )
+      resolve(answer)
     }
-    ts.forEachChild(node, visit)
-  }
-  visit(sourceFile)
-  return found
-}
-
-/**
- * Says whether the body of a test holds its Arrange, Act and Assert comments, in that order.
- *
- * @param body - The source text of the test's function.
- * @returns Whether `// Arrange`, `// Act` and `// Assert` are all there, each after the one before.
- */
-function hasArrangeActAssertInOrder(body: string): boolean {
-  const arrange = body.indexOf('// Arrange')
-  const act = body.indexOf('// Act')
-  const assert = body.indexOf('// Assert')
-  return arrange >= 0 && act > arrange && assert > act
-}
-
-/**
- * Describes a call of a short form of `test`: `it(`, `xit(` and the others.
- *
- * @param callee - The expression a call calls.
- * @returns One description when the callee is such a short form, none otherwise.
- */
-function shortFormBreaks(callee: ts.Expression): string[] {
-  const name = ts.isIdentifier(callee) ? callee.text : ''
-  return SHORT_FORMS_OF_TEST.includes(name) ? [`calls ${name}(`] : []
-}
-
-/**
- * Describes a call that skips, focuses or postpones a test: `test.skip(`, `test.only(`, `test.todo(`, `test.fixme(`.
- *
- * @param callee - The expression a call calls.
- * @returns One description when the callee is such a call, none otherwise.
- */
-function skipBreaks(callee: ts.Expression): string[] {
-  const skips =
-    ts.isPropertyAccessExpression(callee) &&
-    ts.isIdentifier(callee.expression) &&
-    ['test', 'it', 'describe'].includes(callee.expression.text) &&
-    CALLS_THAT_SKIP.includes(callee.name.text)
-  return skips ? [`calls ${callee.getText()}(`] : []
-}
-
-/**
- * Describes a `test(` whose body lacks the Arrange, Act and Assert comments in order.
- *
- * @param call - A call expression of a test file.
- * @returns One description when the call is such a test, none otherwise.
- */
-function arrangeActAssertBreaks(call: ts.CallExpression): string[] {
-  const isTest =
-    ts.isIdentifier(call.expression) && call.expression.text === 'test'
-  const body = call.arguments
-    .find(
-      (argument) =>
-        ts.isArrowFunction(argument) || ts.isFunctionExpression(argument),
-    )
-    ?.getText()
-  return isTest && body !== undefined && !hasArrangeActAssertInOrder(body)
-    ? ['has a test body without // Arrange, // Act, // Assert in order']
-    : []
-}
-
-/**
- * Describes a `test(` whose title opens with what the code returns or should do, where the owner's rule asks for the
- * behaviour a reader can observe.
- *
- * @param call - A call expression of a test file.
- * @returns One description when the call is such a test, none otherwise.
- */
-function titleBreaks(call: ts.CallExpression): string[] {
-  const isTest =
-    ts.isIdentifier(call.expression) && call.expression.text === 'test'
-  const title = call.arguments[0]
-  const words =
-    title !== undefined && ts.isStringLiteralLike(title) ? title.text : ''
-  return isTest && TITLE_OPENING_OF_IMPLEMENTATION.test(words)
-    ? [`has a test whose title opens with what the code returns: ${words}`]
-    : []
-}
-
-/**
- * Describes an assertion with `toBeInTheDocument`, where `toBeVisible` is the owner's word for what is on screen.
- *
- * @param callee - The expression a call calls.
- * @returns One description when the callee is that assertion, none otherwise.
- */
-function inTheDocumentBreaks(callee: ts.Expression): string[] {
-  return ts.isPropertyAccessExpression(callee) &&
-    callee.name.text === 'toBeInTheDocument'
-    ? ['asserts with toBeInTheDocument, where toBeVisible is the word']
-    : []
-}
-
-/**
- * Lists the names an import clause brings into a file as values: its default name, its namespace or its named
- * imports, without the ones marked as types.
- *
- * @param clause - The clause of an import that is no type's import as a whole.
- * @returns The names as the file uses them.
- */
-function valueNamesOf(clause: ts.ImportClause): string[] {
-  const defaultName = clause.name === undefined ? [] : [clause.name.text]
-  const bindings = clause.namedBindings
-  // `import * as name` brings in the one name
-  if (bindings !== undefined && ts.isNamespaceImport(bindings)) {
-    return [...defaultName, bindings.name.text]
-  }
-  const namedImports = (bindings?.elements ?? [])
-    .filter((element) => !element.isTypeOnly)
-    .map((element) => element.name.text)
-  return [...defaultName, ...namedImports]
-}
-
-/**
- * Lists the names a test file imports as values from other files of the project (a relative path): the code under
- * test and its helpers, from which no assertion may take its expected value.
- *
- * @param sourceFile - The test file's syntax tree.
- * @returns The imported names, as the file uses them.
- */
-function namesImportedFromTheProject(
-  sourceFile: ts.SourceFile,
-): ReadonlySet<string> {
-  const clauses = sourceFile.statements.flatMap((statement) => {
-    const clause = ts.isImportDeclaration(statement)
-      ? statement.importClause
-      : undefined
-    const isValueImportOfTheProject =
-      clause !== undefined &&
-      clause.phaseModifier !== ts.SyntaxKind.TypeKeyword &&
-      ts.isImportDeclaration(statement) &&
-      ts.isStringLiteral(statement.moduleSpecifier) &&
-      statement.moduleSpecifier.text.startsWith('.')
-    return clause !== undefined && isValueImportOfTheProject ? [clause] : []
+    function failed(error: Error): void {
+      thread.off('message', answered)
+      reject(error)
+    }
+    thread.once('message', answered)
+    thread.once('error', failed)
+    thread.postMessage(rule)
   })
-  return new Set(clauses.flatMap(valueNamesOf))
 }
 
-/**
- * Says whether an expression is the subject of an assertion: `expect(…)`, also with `.not`, `.resolves` or
- * `.poll(…)` on the way to the matcher.
- *
- * @param expression - What a matcher is called on.
- * @returns Whether the chain's first word is `expect`.
- */
-function startsAtExpect(expression: ts.Expression): boolean {
-  let first: ts.Expression = expression
-  // Each call and each property of the chain is left behind until its first word is reached
-  while (ts.isPropertyAccessExpression(first) || ts.isCallExpression(first)) {
-    first = first.expression
-  }
-  return ts.isIdentifier(first) && first.text === 'expect'
-}
-
-/**
- * Lists the names an expression refers to: each identifier in it that is no property's name.
- *
- * @param expression - An argument of a matcher.
- * @returns The names, one for each mention.
- */
-function namesReferredToIn(expression: ts.Node): string[] {
-  const names: string[] = []
-  const visit = (node: ts.Node): void => {
-    const isPropertyName =
-      (ts.isPropertyAccessExpression(node.parent) ||
-        ts.isPropertyAssignment(node.parent)) &&
-      node.parent.name === node
-    // A property's name, after a dot or as an object's key, names no value of the file
-    if (ts.isIdentifier(node) && !isPropertyName) {
-      names.push(node.text)
-    }
-    ts.forEachChild(node, visit)
-  }
-  visit(expression)
-  return names
-}
-
-/**
- * Describes an assertion that takes its expected value from another file of the project, where the owner's rule asks
- * for the value written out: such an assertion holds whatever that file says.
- *
- * @param call - A call expression of a test file.
- * @param importedNames - The names the file imports as values from the project.
- * @returns One description for each such name in the arguments of a `to…` matcher, none otherwise.
- */
-function expectedValueBreaks(
-  call: ts.CallExpression,
-  importedNames: ReadonlySet<string>,
-): string[] {
-  const callee = call.expression
-  const isMatcher =
-    ts.isPropertyAccessExpression(callee) &&
-    /^to[A-Z]/u.test(callee.name.text) &&
-    startsAtExpect(callee.expression)
-  const namesInArguments = isMatcher
-    ? new Set(call.arguments.flatMap(namesReferredToIn))
-    : new Set<string>()
-  return [...namesInArguments]
-    .filter((name) => importedNames.has(name))
-    .map(
-      (name) =>
-        `takes the expected value of an assertion from another file of the project: ${name}`,
-    )
-}
-
-/**
- * Lists the ways one call breaks the owner's test rules: a short form of `test`, a skipped or focused test, a
- * `test(` without its three comments in order or with a title that opens with what the code returns, an assertion
- * with `toBeInTheDocument`, or one whose expected value comes from another file of the project.
- *
- * @param call - A call expression of a test file.
- * @param importedNames - The names the file imports as values from the project.
- * @returns One description for each break, empty when the call breaks no rule.
- */
-function testCallBreaks(
-  call: ts.CallExpression,
-  importedNames: ReadonlySet<string>,
-): string[] {
-  const callee = call.expression
-  return [
-    ...shortFormBreaks(callee),
-    ...skipBreaks(callee),
-    ...arrangeActAssertBreaks(call),
-    ...titleBreaks(call),
-    ...inTheDocumentBreaks(callee),
-    ...expectedValueBreaks(call, importedNames),
-  ]
-}
-
-/**
- * Lists the ways the tests of a file break the owner's test rules.
- *
- * @param file - The path of a test file from the project's root.
- * @returns One finding for each break, as `file:line what`.
- */
-function testRuleBreaksIn(file: string): string[] {
-  const sourceFile = parse(file)
-  const importedNames = namesImportedFromTheProject(sourceFile)
-  const breaks: string[] = []
-  const visit = (node: ts.Node): void => {
-    // Only a call can break a rule of the tests: every other node is just walked through
-    if (ts.isCallExpression(node)) {
-      const { line } = sourceFile.getLineAndCharacterOfPosition(node.getStart())
-      breaks.push(
-        ...testCallBreaks(node, importedNames).map(
-          (found) => `${file}:${line + 1} ${found}`,
-        ),
-      )
-    }
-    ts.forEachChild(node, visit)
-  }
-  visit(sourceFile)
-  return breaks
-}
-
-test("applies the owner's code rules to every file written: each exported function, class and constant has a docstring with its @param, @returns, @throws and @example, each .astro component opens with one, a docstring names a symbol of the project with {@link}, each if, loop and switch has a comment before it, and no test calls it, skips or focuses a test, lacks its Arrange, Act and Assert comments, opens its title with what the code returns, or takes the expected value of an assertion from another file of the project", () => {
+test('each exported function, class and constant of the project has a docstring, and each function has its @param, @returns, @throws and @example', async () => {
   // Arrange
-  const files = projectFiles()
-  const sourceFiles = files.filter((file) =>
-    /\.(?:ts|tsx|mts|mjs)$/u.test(file),
-  )
-  const testFiles = sourceFiles.filter((file) =>
-    /\.(?:test|spec)\.tsx?$/u.test(file),
-  )
-  const astroFiles = files.filter((file) => file.endsWith('.astro'))
-  const symbols = new Set(
-    [
-      ...sourceFiles.flatMap(exportedNamesIn),
-      ...astroFiles.map((file) => basename(file, '.astro')),
-    ].filter((name) => !NAMES_ASTRO_ASKS_OF_A_ROUTE.includes(name)),
-  )
+  const rule = 'docstrings'
 
   // Act
-  const docstringGaps = sourceFiles.flatMap(docstringGapsIn)
-  const backtickedSymbols = [...sourceFiles, ...astroFiles].flatMap((file) =>
-    backtickedSymbolsIn(file, symbols),
-  )
-  const uncommentedBranches = sourceFiles.flatMap(uncommentedBranchesIn)
-  const testRuleBreaks = testFiles.flatMap(testRuleBreaksIn)
-  const astroFilesWithoutDocstring = astroFiles.filter(
-    (file) =>
-      !/^---\n\/\*\*[\s\S]*?@example[\s\S]*?\*\//u.test(
-        readFileSync(file, 'utf8'),
-      ),
-  )
+  const { filesRead, findings } = await scanProject(rule)
 
   // Assert
-  // A scan that found no source file, no test file and no component would pass on nothing
-  expect(sourceFiles.length).toBeGreaterThan(100)
-  expect(testFiles.length).toBeGreaterThan(100)
-  expect(astroFiles.length).toBeGreaterThan(0)
-  expect(docstringGaps).toEqual([])
-  expect(backtickedSymbols).toEqual([])
-  expect(uncommentedBranches).toEqual([])
-  expect(testRuleBreaks).toEqual([])
-  expect(astroFilesWithoutDocstring).toEqual([])
+  // A scan that read no file with an export would pass on nothing
+  expect(filesRead).toBeGreaterThan(100)
+  expect(findings).toEqual([])
+})
+
+test('no docstring of the project names one of its symbols in backticks where {@link} is the rule', async () => {
+  // Arrange
+  const rule = 'backticked-symbols'
+
+  // Act
+  const { filesRead, findings } = await scanProject(rule)
+
+  // Assert
+  // A scan that read no file would pass on nothing
+  expect(filesRead).toBeGreaterThan(100)
+  expect(findings).toEqual([])
+})
+
+test('each if, loop and switch of the project has a comment before it', async () => {
+  // Arrange
+  const rule = 'branches'
+
+  // Act
+  const { filesRead, findings } = await scanProject(rule)
+
+  // Assert
+  // A scan that read no file with a branch would pass on nothing
+  expect(filesRead).toBeGreaterThan(100)
+  expect(findings).toEqual([])
+})
+
+test('no test of the project calls it, skips or focuses a test, lacks its Arrange, Act and Assert comments, opens its title with what the code returns, or takes the expected value of an assertion from another file of the project', async () => {
+  // Arrange
+  const rule = 'test-rules'
+
+  // Act
+  const { filesRead, findings } = await scanProject(rule)
+
+  // Assert
+  // A scan that found no test file would pass on nothing
+  expect(filesRead).toBeGreaterThan(100)
+  expect(findings).toEqual([])
+})
+
+test('each .astro component of the project opens with a docstring that has an @example', async () => {
+  // Arrange
+  const rule = 'astro-docstrings'
+
+  // Act
+  const { filesRead, findings } = await scanProject(rule)
+
+  // Assert
+  // A scan that found no component would pass on nothing
+  expect(filesRead).toBeGreaterThan(0)
+  expect(findings).toEqual([])
+})
+
+/**
+ * Scans a few files written for a test with one rule.
+ *
+ * @param rule - The rule's name.
+ * @param texts - Each file's path, with the text it holds.
+ * @returns What the rule read and found in those files.
+ *
+ * @example
+ * ```ts
+ * scanFiles('branches', { 'lib/a.ts': 'if (x) {}' }) // => { filesRead: 1, findings: ['lib/a.ts:1 if (x) {}'] }
+ * ```
+ */
+function scanFiles(
+  rule: RuleName,
+  texts: Readonly<Record<string, string>>,
+): RuleFindings {
+  return createProjectScanner(
+    Object.keys(texts),
+    (file) => texts[file] ?? '',
+  )(rule)
+}
+
+test('the docstring rule names an exported function, class and constant with no docstring, and each part of a function that its docstring lacks', () => {
+  // Arrange
+  const texts = {
+    'lib/undocumented.ts': [
+      'export function undocumented() {}',
+      'export class Undocumented {}',
+      'export const UNDOCUMENTED = 1',
+      '',
+    ].join('\n'),
+    'lib/incomplete.ts': [
+      '/** Adds one to a number. */',
+      'export function addOne(value: number): number {',
+      '  return value + 1',
+      '}',
+      '',
+      '/**',
+      ' * Fails whatever it is asked.',
+      ' *',
+      ' * @returns Never.',
+      ' * @example',
+      ' * fail()',
+      ' */',
+      'export function fail(): never {',
+      "  throw new Error('no')",
+      '}',
+      '',
+    ].join('\n'),
+    'lib/complete.ts': [
+      '/**',
+      ' * Adds one to a number.',
+      ' *',
+      ' * @param value - The number.',
+      ' * @returns The number and one more.',
+      ' * @example',
+      ' * addOne(1) // => 2',
+      ' */',
+      'export function addOne(value: number): number {',
+      '  return value + 1',
+      '}',
+      '',
+    ].join('\n'),
+  }
+
+  // Act
+  const { filesRead, findings } = scanFiles('docstrings', texts)
+
+  // Assert
+  expect(filesRead).toBe(3)
+  expect(findings).toEqual([
+    'lib/undocumented.ts:1 undocumented: no docstring',
+    'lib/undocumented.ts:2 Undocumented: no docstring',
+    'lib/undocumented.ts:3 constant: no docstring',
+    'lib/incomplete.ts:2 addOne: no @param value',
+    'lib/incomplete.ts:2 addOne: no @returns',
+    'lib/incomplete.ts:2 addOne: no @example',
+    'lib/incomplete.ts:13 fail: no @throws',
+  ])
+})
+
+test('the docstring rule reads a file that writes export, even through an escape, and leaves out a file that exports nothing', () => {
+  // Arrange
+  const texts = {
+    'lib/exports.ts': 'export const NAME = 1\n',
+    'lib/escaped.ts': "const name = 'ex\\u0070ort'\n",
+    'lib/private.ts': 'const NAME = 1\nfunction name() {}\n',
+  }
+
+  // Act
+  const { filesRead } = scanFiles('docstrings', texts)
+
+  // Assert
+  expect(filesRead).toBe(2)
+})
+
+test('the backticked-symbols rule names a docstring that writes in backticks a name that a file of the project exports or an Astro component carries, and none that writes another word or the name of a route that Astro asks for', () => {
+  // Arrange
+  const texts = {
+    'lib/probe-widget.ts': 'export function ProbeWidget() {}\n',
+    'pages/post.ts': 'export function getStaticPaths() {}\n',
+    'components/ProbeCard.astro': '---\n/** A card. */\n---\n<p />\n',
+    'lib/notes.ts': [
+      '/** Wraps `ProbeWidget`, draws a `ProbeCard`, and is no `plain` word. */',
+      'const wrapped = 1',
+      '/**',
+      ' * Written for `getStaticPaths` of a page, and for `ProbeWidget()` too.',
+      ' */',
+      'const written = 2',
+      '',
+    ].join('\n'),
+  }
+
+  // Act
+  const { findings } = scanFiles('backticked-symbols', texts)
+
+  // Assert
+  expect(findings).toEqual([
+    'lib/notes.ts:1 `ProbeWidget`',
+    'lib/notes.ts:1 `ProbeCard`',
+    'lib/notes.ts:4 `ProbeWidget()`',
+  ])
+})
+
+test('the comment rule names an if, a for, a while, a do and a switch with no comment before it, and none that has one, nor an else if', () => {
+  // Arrange
+  const texts = {
+    'lib/uncommented.ts': [
+      'export function pick(values: number[]): number {',
+      '  if (values.length > 0) { values.pop() }',
+      '  for (const value of values) { void value }',
+      '  while (values.length > 5) { values.pop() }',
+      '  do { values.pop() } while (values.length > 9)',
+      '  switch (values.length) { default: return 0 }',
+      '  return 1',
+      '}',
+      '',
+    ].join('\n'),
+    'lib/commented.ts': [
+      'export function pick(values: number[]): number {',
+      '  // An empty list has nothing to drop',
+      '  if (values.length === 0) {',
+      '    values.pop()',
+      '  } else if (values.length === 1) {',
+      '    values.pop()',
+      '  }',
+      '  // Each value is looked at once',
+      '  for (const value of values) { void value }',
+      '  /* The loop runs while the list is long */',
+      '  while (values.length > 5) { values.pop() }',
+      '  // The list is cut once more',
+      '  do { values.pop() } while (values.length > 9)',
+      '  // The length picks the answer',
+      '  switch (values.length) { default: return 0 }',
+      '}',
+      '',
+    ].join('\n'),
+  }
+
+  // Act
+  const { filesRead, findings } = scanFiles('branches', texts)
+
+  // Assert
+  expect(filesRead).toBe(2)
+  expect(findings).toEqual([
+    'lib/uncommented.ts:2 if (values.length > 0) { values.pop() }',
+    'lib/uncommented.ts:3 for (const value of values) { void value }',
+    'lib/uncommented.ts:4 while (values.length > 5) { values.pop() }',
+    'lib/uncommented.ts:5 do { values.pop() } while (values.length > 9)',
+    'lib/uncommented.ts:6 switch (values.length) { default: return 0 }',
+  ])
+})
+
+test('the comment rule reads a file that writes a branch keyword, even through an escape, and leaves out a file that writes none', () => {
+  // Arrange
+  const texts = {
+    'lib/branches.ts':
+      'export const run = (x: number) => { if (x) return 1 }\n',
+    'lib/escaped.ts': "const keyword = 'sw\\u0069tch'\n",
+    'lib/flat.ts': 'export const NAME = 1\nexport const OTHER = 2\n',
+  }
+
+  // Act
+  const { filesRead } = scanFiles('branches', texts)
+
+  // Assert
+  expect(filesRead).toBe(2)
+})
+
+test('the test rule names a short form of test, a skipped or focused test, a test without its three comments, a title that opens with what the code returns, toBeInTheDocument, and an expected value taken from another file', () => {
+  // Arrange
+  const texts = {
+    'lib/wrong.test.ts': [
+      "import { expect, test } from 'vitest'",
+      "import { EXPECTED } from './expected.ts'",
+      '',
+      "it('adds', () => {})",
+      "test.skip('is postponed', () => {})",
+      "test('returns the sum', () => {",
+      '  expect(1).toBe(1)',
+      '})',
+      "test('shows the label', () => {",
+      '  // Arrange',
+      '  // Act',
+      '  // Assert',
+      '  expect(document.body).toBeInTheDocument()',
+      '})',
+      "test('adds one', () => {",
+      '  // Arrange',
+      '  // Act',
+      '  // Assert',
+      '  expect(1 + 1).toBe(EXPECTED)',
+      '})',
+      '',
+    ].join('\n'),
+    'lib/right.test.ts': [
+      "import { expect, test } from 'vitest'",
+      '',
+      "test('adds one to a number', () => {",
+      '  // Arrange',
+      '  const one = 1',
+      '',
+      '  // Act',
+      '  const sum = one + 1',
+      '',
+      '  // Assert',
+      '  expect(sum).toBe(2)',
+      '})',
+      '',
+    ].join('\n'),
+  }
+
+  // Act
+  const { filesRead, findings } = scanFiles('test-rules', texts)
+
+  // Assert
+  expect(filesRead).toBe(2)
+  expect(findings).toEqual([
+    'lib/wrong.test.ts:4 calls it(',
+    'lib/wrong.test.ts:5 calls test.skip(',
+    'lib/wrong.test.ts:6 has a test body without // Arrange, // Act, // Assert in order',
+    'lib/wrong.test.ts:6 has a test whose title opens with what the code returns: returns the sum',
+    'lib/wrong.test.ts:13 asserts with toBeInTheDocument, where toBeVisible is the word',
+    'lib/wrong.test.ts:19 takes the expected value of an assertion from another file of the project: EXPECTED',
+  ])
+})
+
+test('the Astro rule names a component that opens with no docstring or with one that has no @example, and none that opens with a complete one', () => {
+  // Arrange
+  const texts = {
+    'components/Bare.astro': '---\nconst title = "A"\n---\n<p>{title}</p>\n',
+    'components/Short.astro':
+      '---\n/** A title. */\nconst title = "A"\n---\n<p />\n',
+    'components/Whole.astro': [
+      '---',
+      '/**',
+      ' * A title.',
+      ' *',
+      ' * @example',
+      ' * <Whole />',
+      ' */',
+      'const title = "A"',
+      '---',
+      '<p>{title}</p>',
+      '',
+    ].join('\n'),
+  }
+
+  // Act
+  const { filesRead, findings } = scanFiles('astro-docstrings', texts)
+
+  // Assert
+  expect(filesRead).toBe(3)
+  expect(findings).toEqual(['components/Bare.astro', 'components/Short.astro'])
 })

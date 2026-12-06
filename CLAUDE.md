@@ -491,7 +491,13 @@ no-preference`.
   the test shows with one wrong file of each kind that the words leave out none. The parser is the cost, several times
   higher under coverage, and the specimens are nearly all of the files: a test that parses every file takes longer with
   each entry batch and no test of the unit suite may take over 2 s in CI. Never answer a slow scan with a longer
-  timeout.
+  timeout. A file's tests read the content once (`catalogOnce`, as `lib/japanese-names.test.ts` does, or the memoized
+  `loadCatalog` of `features/indexes/index-markdown.test.ts`): each call of `loadCatalog` outside a Blume command reads
+  every file again. A scan of every file whose rules can find something in nearly all of them (`code-rules.test.ts`:
+  the docstrings, the comments before the branches, the test rules) runs in a worker thread, `code-rules-worker.ts`,
+  which measures no coverage: V8's coverage makes the TypeScript parser five times slower (6.4 s against 1.3 s for the
+  2,200 files), and the rules (`code-rules.ts`) hold the proof, with one wrong file of each kind, that each is still
+  found.
 - End-to-end tests: `pnpm test:e2e` makes the hosted build and the build (`pnpm build:e2e`), then runs Playwright
   (`pnpm test:e2e:built`) in five projects, all of them in parallel (`fullyParallel`): `chromium` (Desktop Chrome),
   `firefox` (Desktop Firefox), `webkit` (Desktop Safari), `iphone` (iPhone 15) and `ipad` (iPad Pro 11)

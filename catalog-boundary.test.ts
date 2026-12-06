@@ -405,6 +405,8 @@ test('the content comes from its files through the catalog alone: of the modules
   expect(modulesThatOpenFiles).toEqual([
     // theme.css, for the two colours Blume is given
     'blume.config.ts',
+    // The project's own source files, which the owner's code rules are checked on (code-rules.test.ts asks it in a worker thread)
+    'code-rules.ts',
     // The real path of the command that runs, to tell which of Blume's commands it is
     'lib/blume-command.ts',
     // The content: every page, source and variant file, and whether a variant has its stills and its tree

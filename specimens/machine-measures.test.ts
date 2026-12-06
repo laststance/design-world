@@ -5,6 +5,7 @@ import { Window } from 'happy-dom'
 import { expect, test } from 'vitest'
 
 import { VARIANT } from '../lib/schemas.ts'
+import type { VariantData } from '../lib/schemas.ts'
 
 /**
  * The first day of the variants whose specimens this test reads. A still is recorded on one machine and compared on
@@ -353,6 +354,26 @@ function machineMeasuresIn(fileName: string, text: string): string[] {
 /** A test beside a specimen's code: it is no part of the specimen. */
 const TEST_FILE = /\.test\.tsx?$/u
 
+/** The text of each file that a test has read, so that the two tests of the file read each file once. */
+const textsRead = new Map<string, string>()
+
+/**
+ * Reads the text of a file, once.
+ *
+ * @param path - The file's path from the project's root.
+ * @returns The file's text.
+ */
+function textOf(path: string): string {
+  const known = textsRead.get(path)
+  // A file that an earlier read took is not read again
+  if (known !== undefined) {
+    return known
+  }
+  const text = readFileSync(path, 'utf8')
+  textsRead.set(path, text)
+  return text
+}
+
 /**
  * Reads the files that make a variant's specimen: the file the variant names, and for a script specimen the files
  * beside it in its folder (its class names and its parts), which are where its fields and its faces are written.
@@ -366,7 +387,7 @@ function filesOfSpecimen(
   const path = `specimens/${specimen}`
   // A fragment of markup is the one file
   if (specimen.endsWith('.html')) {
-    return existsSync(path) ? [{ path, text: readFileSync(path, 'utf8') }] : []
+    return existsSync(path) ? [{ path, text: textOf(path) }] : []
   }
   const folder = dirname(path)
   return readdirSync(folder, { withFileTypes: true })
@@ -377,7 +398,48 @@ function filesOfSpecimen(
         !TEST_FILE.test(entry.name),
     )
     .map((entry) => join(folder, entry.name))
-    .map((file) => ({ path: file, text: readFileSync(file, 'utf8') }))
+    .map((file) => ({ path: file, text: textOf(file) }))
+}
+
+/**
+ * Collects the files of some specimens, each once: the specimens of one folder share its files, and a file that is
+ * read and scanned for each of them is read and scanned that many times.
+ *
+ * @param specimens - The `specimen` keys of the variants.
+ * @returns The files, each with its path and its text, in the order they are first met.
+ */
+function distinctFilesOf(
+  specimens: readonly string[],
+): { readonly path: string; readonly text: string }[] {
+  const files = new Map<string, string>()
+  // Each specimen adds the files it is made of, and a file met before is the same file
+  for (const specimen of new Set(specimens)) {
+    // Each file of the specimen is kept under its path, so that a file two specimens share is one entry
+    for (const file of filesOfSpecimen(specimen)) {
+      files.set(file.path, file.text)
+    }
+  }
+  return [...files].map(([path, text]) => ({ path, text }))
+}
+
+/** The variants of the catalog as their files write them, read and checked once for the tests of the file. */
+let variantsOnDisk: VariantData[] | undefined
+
+/**
+ * Reads every variant file of the project, once.
+ *
+ * @returns Each variant, as the schema reads it.
+ */
+function variantsRead(): VariantData[] {
+  variantsOnDisk ??= readdirSync('variants', {
+    recursive: true,
+    encoding: 'utf8',
+  })
+    .filter((path) => path.endsWith('.json'))
+    .map((path) =>
+      VARIANT.parse(JSON.parse(readFileSync(join('variants', path), 'utf8'))),
+    )
+  return variantsOnDisk
 }
 
 /**
@@ -386,11 +448,7 @@ function filesOfSpecimen(
  * @returns The `specimen` key of each, such as `drawer/Push.tsx`, sorted.
  */
 function allSpecimens(): string[] {
-  return readdirSync('variants', { recursive: true, encoding: 'utf8' })
-    .filter((path) => path.endsWith('.json'))
-    .map((path) =>
-      VARIANT.parse(JSON.parse(readFileSync(join('variants', path), 'utf8'))),
-    )
+  return variantsRead()
     .map((variant) => variant.specimen)
     .toSorted()
 }
@@ -401,11 +459,7 @@ function allSpecimens(): string[] {
  * @returns The `specimen` key of each, such as `drawer/Push.tsx`.
  */
 function specimensToCheck(): string[] {
-  return readdirSync('variants', { recursive: true, encoding: 'utf8' })
-    .filter((path) => path.endsWith('.json'))
-    .map((path) =>
-      VARIANT.parse(JSON.parse(readFileSync(join('variants', path), 'utf8'))),
-    )
+  return variantsRead()
     .filter((variant) => (variant.added ?? '') >= CHECKED_FROM)
     .map((variant) => variant.specimen)
     .toSorted()
@@ -416,11 +470,9 @@ test('has no specimen of any date that declares the machine monospace face first
   const specimens = allSpecimens()
 
   // Act
-  const causes = [...new Set(specimens)].flatMap((specimen) =>
-    filesOfSpecimen(specimen).flatMap((file) =>
-      machineMonospaceIn(file.path, file.text).map(
-        (cause) => `${file.path}: ${cause}`,
-      ),
+  const causes = distinctFilesOf(specimens).flatMap((file) =>
+    machineMonospaceIn(file.path, file.text).map(
+      (cause) => `${file.path}: ${cause}`,
     ),
   )
 
@@ -433,11 +485,9 @@ test('has no specimen added from 7 December on that shows a cause of a box that 
   const specimens = specimensToCheck()
 
   // Act
-  const causes = [...new Set(specimens)].flatMap((specimen) =>
-    filesOfSpecimen(specimen).flatMap((file) =>
-      machineMeasuresIn(file.path, file.text).map(
-        (cause) => `${file.path}: ${cause}`,
-      ),
+  const causes = distinctFilesOf(specimens).flatMap((file) =>
+    machineMeasuresIn(file.path, file.text).map(
+      (cause) => `${file.path}: ${cause}`,
     ),
   )
 

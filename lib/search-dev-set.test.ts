@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs'
 import { expect, test } from 'vitest'
 
 import { entryById, loadCatalog, shownVariantsOf } from './catalog.ts'
+import type { Catalog } from './catalog.ts'
 import {
   copiedRun,
   formatReport,
@@ -13,6 +14,25 @@ import {
   rateWithin,
   textsOfEntry,
 } from './search-dev-set.ts'
+
+/** The catalog, read once for the whole file: a read of all the content takes seconds under coverage in CI. */
+let catalogOfTheFile: Catalog | undefined
+
+/**
+ * Reads the catalog the first time a test of the file asks for it, and hands the same one to every test after.
+ *
+ * @returns The catalog.
+ * @throws When the content has a problem, as {@link loadCatalog} does.
+ *
+ * @example
+ * ```ts
+ * catalogOnce().entries.length // => 461
+ * ```
+ */
+function catalogOnce(): Catalog {
+  catalogOfTheFile ??= loadCatalog()
+  return catalogOfTheFile
+}
 
 test('reports a question that repeats four words in a row of the entry text as a copy', () => {
   // Arrange
@@ -338,7 +358,7 @@ function questionsOf(
 
 test('the first set has 243 English and 243 Japanese questions, the fresh set 183 and 183, the spent set 206 and 206, the meaning set 216 and 216, the held-aside set 188 and 188, the reviewers group 54 and 59, the names group 0 and 26, each about an entry that exists', () => {
   // Arrange
-  const catalog = loadCatalog()
+  const catalog = catalogOnce()
 
   // Act
   const counts = Object.entries(QUESTION_FILES).map(([name, file]) => {
@@ -447,7 +467,7 @@ test('round 4 questions stand for every entry of its 404 once in each language, 
 
 test('no question of the development set repeats four words or eight Japanese characters of any text of its entry, or is only a name of it', () => {
   // Arrange
-  const catalog = loadCatalog()
+  const catalog = catalogOnce()
 
   // Act
   const breaches = Object.values(QUESTION_FILES)
@@ -476,7 +496,7 @@ test('no question of the development set repeats four words or eight Japanese ch
 
 test('the definition of Primary color shares no run of four words with the two sentences it replaced, so that a person who describes the colour loosely repeats neither', () => {
   // Arrange
-  const entry = entryById(loadCatalog(), 'primary-color')
+  const entry = entryById(catalogOnce(), 'primary-color')
   const replaced = [
     'A primary colour is the main brand colour of an interface, used for key actions and prominent components.',
     'A primary color is the main brand color of an interface, used for key actions and prominent components.',

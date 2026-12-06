@@ -88,6 +88,15 @@ function selectorsThatSwallowAnAtRule(
  */
 const PARSING_WINDOW = new Window()
 
+/**
+ * The words that a specimen with a held-on copy of the focus holds: the class `is-focus`, in any letter case (a page
+ * with no doctype is in quirks mode, where a class selector ignores the case), or a class attribute that holds a
+ * character reference, which the parser reads as the characters it stands for (`is&#45;focus`). A specimen whose markup
+ * holds neither has no copy for the parser to find, so it is not parsed: the parser is the cost of the scan, and under
+ * coverage it took 2.4 s of the test's 5 on a runner of CI.
+ */
+const HELD_COPY_WORDS = /is-focus|class\s*=\s*(?:"[^"]*&|'[^']*&|[^\s"'>]*&)/iu
+
 /** The elements that take the focus from a Tab or a press. */
 const FOCUSABLE =
   'button, a[href], input:not([type="hidden"]), select, textarea, summary, [tabindex]:not([tabindex="-1"]), [contenteditable=""], [contenteditable="true"], iframe, audio[controls], video[controls]'
@@ -108,6 +117,10 @@ const FOCUSABLE =
  * ```
  */
 function focusableHeldCopies(markup: string, file: string): Findings {
+  // A specimen that cannot write the class has no held-on copy
+  if (!HELD_COPY_WORDS.test(markup)) {
+    return []
+  }
   // The parser reads the markup as a browser does, and runs none of it
   const document = new PARSING_WINDOW.DOMParser().parseFromString(
     markup,
@@ -458,9 +471,36 @@ test('the scan of held-on focus copies names a button, a link, a field and a lab
     <button class="btn is-focus" disabled>Disabled button</button>
     <button class="btn">Not held on</button>
   `
+  const writtenWithOtherLetters =
+    '<button class="Btn IS-FOCUS">Upper case</button>'
+  const writtenWithAReference =
+    '<button class="btn is&#45;focus">Reference</button>'
+  const writtenWithAReferenceInSingleQuotes =
+    "<button class='is&#x2d;focus btn'>Reference</button>"
+  const writtenWithAReferenceUnquoted =
+    '<button class=is&#45;focus>Reference</button>'
+  const holdingNoCopy =
+    '<button class="btn" title="Fish &amp; chips">Not held on</button><p>is not the focus</p>'
 
   // Act
   const found = focusableHeldCopies(markup, 'specimens/wrong/states.html')
+  const isReadWithOtherLetters = HELD_COPY_WORDS.test(writtenWithOtherLetters)
+  const foundWithAReference = focusableHeldCopies(
+    writtenWithAReference,
+    'b.html',
+  )
+  const foundWithAReferenceInSingleQuotes = focusableHeldCopies(
+    writtenWithAReferenceInSingleQuotes,
+    'c.html',
+  )
+  const foundWithAReferenceUnquoted = focusableHeldCopies(
+    writtenWithAReferenceUnquoted,
+    'd.html',
+  )
+  const foundInAFragmentWithNoCopy = focusableHeldCopies(
+    holdingNoCopy,
+    'e.html',
+  )
 
   // Assert
   expect(found).toEqual([
@@ -468,6 +508,19 @@ test('the scan of held-on focus copies names a button, a link, a field and a lab
     'specimens/wrong/states.html: <a class="lnk is-focus"> holds <a>',
     'specimens/wrong/states.html: <label class="opt is-focus"> holds <input>',
   ])
+  // The class is found however it is written: with a character reference for a character of it, and, since a browser in
+  // quirks mode matches a class in any letter case, another letter case is read too (the parser of the test is not)
+  expect(isReadWithOtherLetters).toBe(true)
+  expect(foundWithAReference).toEqual([
+    'b.html: <button class="btn is-focus"> holds <button>',
+  ])
+  expect(foundWithAReferenceInSingleQuotes).toEqual([
+    'c.html: <button class="is-focus btn"> holds <button>',
+  ])
+  expect(foundWithAReferenceUnquoted).toEqual([
+    'd.html: <button class="is-focus"> holds <button>',
+  ])
+  expect(foundInAFragmentWithNoCopy).toEqual([])
 })
 
 test('no specimen animates a layout property unless it says that property is its subject, so that a movement is drawn by the graphics processor and never lays the page out on every frame', () => {

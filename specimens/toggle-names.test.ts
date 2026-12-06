@@ -8,6 +8,15 @@ import { expect, test } from 'vitest'
 const TEST_FILE = /\.test\.tsx?$/u
 
 /**
+ * The word that a file with a toggle button holds: the name of the attribute that makes a control one. A file whose text
+ * lacks it has no toggle button to look at and is not parsed, which leaves out the specimens that carry no
+ * `aria-pressed`: most of the 700 files of the folder. A JSX attribute name has no escape (`aria-pr\u0065ssed` is no
+ * name), so the plain word is the whole gate, where the guard of `text-words.ts` would add the escapes that a string can
+ * hold (the specimens' folder may not import the root's guards, `.fallowrc.json`).
+ */
+const TOGGLE_WORDS = /aria-pressed/u
+
+/**
  * Tells whether an expression writes words: a string, a template or a template with parts.
  *
  * @param expression - An expression of a branch.
@@ -195,6 +204,9 @@ function hasConditionalLabel(
  * condition on anything else (whether a time shows) is the same in both states and stands. The WAI-ARIA toggle button pattern keeps the name and lets `aria-pressed` say
  * the state: with both, a screen reader says "Sound off, toggle button, not pressed".
  *
+ * A file whose text holds no `aria-pressed` has no such button and is not parsed: the parser is the
+ * cost of the scan, and under coverage it took 5 s of the test's 5 on a runner of CI.
+ *
  * @param fileName - The file's name, for the report.
  * @param source - The file's TSX text.
  * @returns One line for each such button, with its place in the file; none for a file that has none.
@@ -206,6 +218,10 @@ function hasConditionalLabel(
  * ```
  */
 function togglesWithChangingNames(fileName: string, source: string): string[] {
+  // A file that never writes the attribute has no toggle button
+  if (!TOGGLE_WORDS.test(source)) {
+    return []
+  }
   const file = ts.createSourceFile(
     fileName,
     source,
@@ -253,14 +269,19 @@ test('a toggle button that carries aria-pressed keeps its name when its state ch
   const files = readdirSync(folder, { recursive: true, encoding: 'utf8' })
     .map((file) => file.replaceAll('\\', '/'))
     .filter((file) => file.endsWith('.tsx') && !TEST_FILE.test(file))
+  const sources = files.map((file) => readFileSync(join(folder, file), 'utf8'))
 
   // Act
-  const problems = files.flatMap((file) =>
-    togglesWithChangingNames(file, readFileSync(join(folder, file), 'utf8')),
+  const problems = files.flatMap((file, at) =>
+    togglesWithChangingNames(file, sources[at] ?? ''),
   )
 
   // Assert
   expect(files.length).toBeGreaterThan(100)
+  // A scan that reads no file with a toggle button would pass on nothing
+  expect(
+    sources.filter((source) => TOGGLE_WORDS.test(source)).length,
+  ).toBeGreaterThan(20)
   expect(problems).toEqual([])
 })
 
@@ -294,4 +315,23 @@ test('the scan names a toggle whose words or label a condition chooses, and lets
     conditionOnSomethingElse: [],
     conditionOnAPartOfTheState: ['x.tsx:1 words that a condition chooses'],
   })
+})
+
+test('the scan reads a file that writes aria-pressed, and leaves out one that does not, so that the specimens that carry no toggle button cost nothing and none that carries one goes unread', () => {
+  // Arrange
+  const withToggle = `<button aria-pressed={on}>{on ? 'Sound on' : 'Sound off'}</button>`
+  const withToggleAmongOtherAttributes = `<button type="button" className="chip" aria-pressed={on} aria-label={on ? 'Mute' : 'Unmute'} />`
+  const withoutToggle = `<button type="button" onClick={() => setOn(!on)}>{on ? 'Sound on' : 'Sound off'}</button>`
+
+  // Act
+  const areRead = [
+    withToggle,
+    withToggleAmongOtherAttributes,
+    withoutToggle,
+  ].map((source) => TOGGLE_WORDS.test(source))
+  const problems = togglesWithChangingNames('x.tsx', withoutToggle)
+
+  // Assert
+  expect(areRead).toEqual([true, true, false])
+  expect(problems).toEqual([])
 })

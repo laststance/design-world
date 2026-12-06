@@ -1,20 +1,38 @@
 import { expect, test } from 'vitest'
 
 import { loadCatalog } from './lib/catalog.ts'
+import type { Catalog } from './lib/catalog.ts'
+
+/** The catalog, read once for the whole file: a read of all the content takes seconds under coverage in CI. */
+let catalogOfTheFile: Catalog | undefined
+
+/**
+ * Reads the catalog the first time a test of the file asks for it, and hands the same one to every test after.
+ *
+ * @returns The catalog.
+ * @throws When the content has a problem, as {@link loadCatalog} does.
+ *
+ * @example
+ * ```ts
+ * catalogOnce().decisions.length // => 3
+ * ```
+ */
+function catalogOnce(): Catalog {
+  catalogOfTheFile ??= loadCatalog()
+  return catalogOfTheFile
+}
 
 /** One sentence: it opens with a capital letter and holds one full stop, its last character. */
 const ONE_SENTENCE = /^[A-Z][^.!?]*\.$/u
 
 test('the content on disk builds one catalog of entries, variants and decisions, every entry indexed by exactly the keywords derived from its names and descriptions', () => {
-  // Arrange
-  const build = () => loadCatalog()
+  // Arrange: nothing but the content on disk
 
   // Act
-  const catalog = build()
+  // A wrong keyword list, a missing specimen file or a draft key fails the build with its code, which fails this line
+  const catalog = catalogOnce()
 
   // Assert
-  // A wrong keyword list, a missing specimen file or a draft key fails the build with its code
-  expect(build).not.toThrow()
   expect(catalog.entries.length).toBeGreaterThan(0)
   expect(catalog.variants.length).toBeGreaterThan(0)
   expect(catalog.decisions.length).toBeGreaterThan(0)
@@ -22,7 +40,7 @@ test('the content on disk builds one catalog of entries, variants and decisions,
 
 test('the first decision on disk compares the overlay drawer with the push drawer, each with the condition that favours it, names five sources with what to look for in each, and has six checks of one sentence each', () => {
   // Arrange
-  const catalog = loadCatalog()
+  const catalog = catalogOnce()
   const decision = catalog.decisions.find(
     (candidate) => candidate.id === 'drawer-over-or-beside',
   )

@@ -9,12 +9,7 @@ import {
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { expect, onTestFinished, test, vi } from 'vitest'
-
-/** The time the test may take: it runs a command of Blume's, which loads a configuration in a process of its own. */
-const RUNNING_A_COMMAND_TIMEOUT_MS = 60_000
-
-vi.setConfig({ testTimeout: RUNNING_A_COMMAND_TIMEOUT_MS })
+import { expect, onTestFinished, test } from 'vitest'
 
 /** An entry whose frontmatter lacks its Used for. */
 const ENTRY_WITHOUT_USED_FOR = [
@@ -56,11 +51,13 @@ test('a command stopped by a content problem ends with status 1 and writes the p
   writeFileSync(
     join(fixture, 'blume.config.ts'),
     [
-      "import { defineConfig } from 'blume'",
+      // The configuration is a plain object, as `defineConfig` of Blume hands it back: importing `blume` for that makes
+      // Blume's loader compile the 250 files of its core from source, which took 0.9 s of this test's 1.4 s on a machine
+      // with no cache of the compiled files, as a runner of CI has
       `import { loadCatalog } from ${JSON.stringify(join(projectRoot, 'lib/catalog.ts'))}`,
       'loadCatalog({ projectRoot: import.meta.dirname })',
       // With a content root of its own, the fixture's command ends well unless the catalog stops it
-      "export default defineConfig({ title: 'A fixture', content: { root: 'content' } })",
+      "export default { title: 'A fixture', content: { root: 'content' } }",
       '',
     ].join('\n'),
   )
@@ -79,9 +76,11 @@ test('a command stopped by a content problem ends with status 1 and writes the p
   )
 
   // Act
+  // Every command loads the configuration first; `validate` starts the least of Blume after that, where `check` starts
+  // Astro's language server (0.4 s more)
   const run = spawnSync(
     process.execPath,
-    [join(projectRoot, 'node_modules/blume/bin/blume.mjs'), 'check'],
+    [join(projectRoot, 'node_modules/blume/bin/blume.mjs'), 'validate'],
     {
       cwd: fixture,
       encoding: 'utf8',
