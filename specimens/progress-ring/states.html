@@ -314,6 +314,10 @@
     margin: 0;
     accent-color: #7cb7ff;
   }
+  /* The hint stands under the words on a line of its own, so that no word of it is left alone on a last line */
+  .sp .opt span:has(> small) {
+    display: grid;
+  }
   .sp .opt small {
     font-size: 0.8125rem;
     color: #b3b3b3;

@@ -403,7 +403,8 @@
   }
   .sp .ins {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    /* The canvas and the pane stand side by side only where each is 10rem wide, so that "Clear selection" stays on one line; a phone's card stacks them */
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
     gap: 8px;
   }
   .sp .canvas {
