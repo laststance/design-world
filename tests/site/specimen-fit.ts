@@ -573,39 +573,76 @@ function brokenFiguresOf(node: Text): string[] {
 }
 
 /**
+ * Tells whether an element is a short piece of code (48 characters or fewer) set in a line of text.
+ *
+ * @param code - A `code` element.
+ * @returns Whether it is short, outside a `pre`, and inline.
+ */
+function isShortCodeInLine(code: Element): boolean {
+  const length = (code.textContent ?? '').trim().length
+  return (
+    length > 0 &&
+    length <= 48 &&
+    code.closest('pre') === null &&
+    getComputedStyle(code).display === 'inline'
+  )
+}
+
+/**
+ * Measures the width of the room a line of text has in its block: the block's width less its padding.
+ *
+ * @param block - The block that holds the line, none when there is none.
+ * @returns The width in px, 0 for no block.
+ */
+function contentWidthOf(block: Element | null): number {
+  // No block holds the line
+  if (block === null) {
+    return 0
+  }
+  const style = getComputedStyle(block)
+  return (
+    block.clientWidth -
+    parseFloat(style.paddingLeft) -
+    parseFloat(style.paddingRight)
+  )
+}
+
+/**
+ * Measures how wide a piece of code is on one line, with its line breaks taken away for the moment of a measure.
+ *
+ * @param code - A `code` element.
+ * @returns The width in px.
+ */
+function oneLineWidthOf(code: HTMLElement): number {
+  const before = code.style.whiteSpace
+  code.style.whiteSpace = 'nowrap'
+  const width = code.getBoundingClientRect().width
+  code.style.whiteSpace = before
+  return width
+}
+
+/**
  * Tells whether a short piece of code in a line of text breaks in the middle though it would fit a line on its own.
  *
  * @param code - A `code` element.
  * @returns The line of the fault, none for a code that stays whole or is not short.
  */
 function brokenCodeOf(code: Element): string | null {
-  const text = (code.textContent ?? '').trim()
-  const isShort = text.length > 0 && text.length <= 48
-  const isInLine =
-    isShort &&
-    code.closest('pre') === null &&
-    getComputedStyle(code).display === 'inline'
   // Only a short code set in a line of text, which a reader sees, is kept whole
-  if (!isInLine || !(code instanceof HTMLElement) || isHidden(code)) {
+  if (
+    !isShortCodeInLine(code) ||
+    !(code instanceof HTMLElement) ||
+    isHidden(code)
+  ) {
     return null
   }
   const range = document.createRange()
   range.selectNodeContents(code)
-  const isBroken = isOnManyLines(range)
-  code.style.whiteSpace = 'nowrap'
-  const wholeWidth = code.getBoundingClientRect().width
-  code.style.whiteSpace = ''
   const block = code.closest('p, li, dd, td, th, figcaption, div, section')
-  const blockStyle = block === null ? null : getComputedStyle(block)
-  const room =
-    block === null || blockStyle === null
-      ? 0
-      : block.clientWidth -
-        parseFloat(blockStyle.paddingLeft) -
-        parseFloat(blockStyle.paddingRight)
+  const fits = oneLineWidthOf(code) <= contentWidthOf(block)
   // It breaks although it fits one line, so the break is the page's fault
-  return isBroken && wholeWidth <= room
-    ? `"${text}" breaks across two lines though it fits one`
+  return isOnManyLines(range) && fits
+    ? `"${(code.textContent ?? '').trim()}" breaks across two lines though it fits one`
     : null
 }
 
@@ -783,6 +820,9 @@ const PAGE_FUNCTIONS: readonly ((...args: never[]) => unknown)[] = [
   isOnManyLines,
   shownTextNodes,
   brokenFiguresOf,
+  isShortCodeInLine,
+  contentWidthOf,
+  oneLineWidthOf,
   brokenCodeOf,
   readBrokenFigures,
   isWordBroken,
