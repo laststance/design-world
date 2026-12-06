@@ -30,7 +30,8 @@ interface BarDropdownProps {
 /**
  * The bar's "Product" dropdown: a button with `aria-expanded` that opens a panel of four destinations, each a title
  * over one line. It opens when a mouse or a pen hovers it, and on a press, a tap, Enter or Space; a hover that is
- * followed by a press pins it, so that the reader is not shut out of what they were reading. It stays open while the
+ * followed by a press pins it at the moment of the press (a mouse button that goes down on the trigger, wherever it
+ * comes up), so that the reader is not shut out of what they were reading. It stays open while the
  * pointer crosses the gap into the panel, and closes on Escape (the focus going back to the button), on a press
  * elsewhere, when the page scrolls, when the focus leaves, and when a destination is chosen.
  *
@@ -53,6 +54,8 @@ export function BarDropdown({ initialState }: BarDropdownProps): ReactElement {
   const frameRef = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
   const leaveTimer = useRef<number | undefined>(undefined)
+  // Whether the press that is under the pointer now has pinned the panel already: set at its start, read by the click that ends it
+  const pinnedByThisPress = useRef(false)
   const panelId = useId()
 
   // A press anywhere else on the page, or a scroll of it, puts the panel away; the listeners stand only while the panel does
@@ -119,7 +122,28 @@ export function BarDropdown({ initialState }: BarDropdownProps): ReactElement {
     }, LEAVE_GRACE_MS)
   }
 
-  const closeOnEscape = (event: KeyboardEvent<HTMLDivElement>): void => {
+  const pinOnPress = (pointerType: string): void => {
+    // Only a mouse or a pen that hovered the panel open pins it by a press: a closed panel or a pinned one waits for the click
+    pinnedByThisPress.current =
+      canHover(pointerType) && state.isOpen && !state.isPinned
+    // A press on a panel that only the hover opened holds it open, whether or not the button comes up on the trigger
+    if (pinnedByThisPress.current) {
+      dispatch('press')
+    }
+  }
+
+  const toggleOnClick = (): void => {
+    // The click that ends a press that pinned the panel has nothing left to do: a second press would close it
+    if (pinnedByThisPress.current) {
+      pinnedByThisPress.current = false
+      return
+    }
+    dispatch('press')
+  }
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
+    // A key starts something new: a press that was let go elsewhere has no click left to swallow
+    pinnedByThisPress.current = false
     // Only an Escape of the page, with something to close, is the dropdown's
     if (!isEscapeOfPage(event.nativeEvent) || !state.isOpen) {
       return
@@ -140,7 +164,7 @@ export function BarDropdown({ initialState }: BarDropdownProps): ReactElement {
     <div
       className="relative"
       onBlur={closeWhenFocusLeaves}
-      onKeyDown={closeOnEscape}
+      onKeyDown={handleKeyDown}
       onPointerEnter={(event) => {
         enter(event.pointerType)
       }}
@@ -155,8 +179,9 @@ export function BarDropdown({ initialState }: BarDropdownProps): ReactElement {
         className={BAR_DROPDOWN_ITEM_CLASS}
         data-popup-open={state.isOpen ? '' : undefined}
         data-specimen-start=""
-        onClick={() => {
-          dispatch('press')
+        onClick={toggleOnClick}
+        onPointerDown={(event) => {
+          pinOnPress(event.pointerType)
         }}
         ref={triggerRef}
       >
