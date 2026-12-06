@@ -56,6 +56,13 @@ const RULE_BODY = /\{([^{}]*)\}/gu
 /** A length of the text in a rule that names Geist Mono: a size in `px` or `rem`. */
 const FONT_SIZE_DECLARATION = /font-size:\s*(\d*\.?\d+)(px|rem)/iu
 
+/** A quoted piece of text on one line: where a class list stands in code. */
+const QUOTED_TEXT = /["'`]([^"'`\n]*)["'`]/gu
+
+/** A Tailwind class that sets a text size where Geist Mono's descent rounds down (14px and 15px), with any variant before it. */
+const LIFTED_SIZE_CLASS =
+  /^(?:[\w-]+:)*text-(?:sm|\[(?:14px|15px|0\.875rem|0\.9375rem)\])$/u
+
 /** A `font-family` declaration in a style sheet or in a class written as `[font-family:…]`. */
 const FONT_FAMILY_DECLARATION = /font-family:\s*([^;}\]\n]+)/giu
 
@@ -294,6 +301,31 @@ function liftedMonoSizesIn(text: string): string[] {
 }
 
 /**
+ * Lists the class lists that set Geist Mono (`font-mono`) at a size where the Linux runner lifts its lines a pixel: Tailwind's
+ * `text-sm` (14px) and the 14px and 15px written out. A class list is a quoted piece of text on one line.
+ *
+ * @param text - The file's text.
+ * @returns One line for each class list that has `font-mono` and such a size, none for a file that has none.
+ *
+ * @example
+ * ```ts
+ * liftedMonoClassesIn('const X = "rounded font-mono text-sm leading-5"') // => ['font-mono with text-sm, 14px or 15px, whose descent the runner rounds down']
+ * ```
+ */
+function liftedMonoClassesIn(text: string): string[] {
+  return [...text.matchAll(QUOTED_TEXT)].flatMap(([, classes = '']) => {
+    const names = classes.split(/\s+/u)
+    // A list that is not Geist Mono, or sets no lifted size, says nothing of its lines
+    return names.includes('font-mono') &&
+      names.some((name) => LIFTED_SIZE_CLASS.test(name))
+      ? [
+          'font-mono with text-sm, 14px or 15px, whose descent the runner rounds down',
+        ]
+      : []
+  })
+}
+
+/**
  * Lists the causes that the text of a specimen's file shows.
  *
  * @param fileName - The file's name, whose ending says whether it is markup (`.html`) or code.
@@ -309,6 +341,7 @@ function machineMeasuresIn(fileName: string, text: string): string[] {
   return [
     ...unservedFamiliesIn(text),
     ...liftedMonoSizesIn(text),
+    ...liftedMonoClassesIn(text),
     ...CAUSES_OF_THE_TEXT.filter(({ pattern }) => pattern.test(text)).map(
       ({ words }) => words,
     ),
@@ -395,7 +428,7 @@ test('has no specimen of any date that declares the machine monospace face first
   expect(causes).toEqual([])
 })
 
-test('has no specimen added from 7 December on that shows a cause of a box that differs between machines: a field with no width, a ch length, a machine face, a character the faces lack, a text-rendering of its own, a mono size that the runner lifts', () => {
+test('has no specimen added from 7 December on that shows a cause of a box that differs between machines: a field with no width, a ch length, a machine face, a character the faces lack, a text-rendering of its own, a mono size that the runner lifts (in a style sheet or in a class list)', () => {
   // Arrange
   const specimens = specimensToCheck()
 
@@ -540,6 +573,45 @@ test('finds Geist Mono set at a size where the runner lifts its lines a pixel (1
     mono16: [],
     noSize: [],
     sans14: [],
+  })
+})
+
+test('finds a class list that sets font-mono at text-sm, 14px or 15px, and not one at text-xs, 13px or 16px, nor a list with another face', () => {
+  // Arrange
+  const sm = 'const A = "rounded bg-white/10 font-mono text-sm leading-5"'
+  const smInVariant = "const A = 'font-mono sm:text-sm'"
+  const fourteen = 'const A = `font-mono text-[14px] leading-4`'
+  const fifteen = 'const A = "text-[15px] font-mono"'
+  const thirteen = 'const A = "font-mono text-[13px] leading-4"'
+  const extraSmall = 'const A = "font-mono text-xs leading-4"'
+  const sixteen = 'const A = "font-mono text-base"'
+  const sans = 'const A = "font-sans text-sm leading-5"'
+  const monoNoSize = 'const A = "font-mono leading-4"'
+
+  // Act
+  const found = {
+    sm: liftedMonoClassesIn(sm).length,
+    smInVariant: liftedMonoClassesIn(smInVariant).length,
+    fourteen: liftedMonoClassesIn(fourteen).length,
+    fifteen: liftedMonoClassesIn(fifteen).length,
+    thirteen: liftedMonoClassesIn(thirteen).length,
+    extraSmall: liftedMonoClassesIn(extraSmall).length,
+    sixteen: liftedMonoClassesIn(sixteen).length,
+    sans: liftedMonoClassesIn(sans).length,
+    monoNoSize: liftedMonoClassesIn(monoNoSize).length,
+  }
+
+  // Assert
+  expect(found).toEqual({
+    sm: 1,
+    smInVariant: 1,
+    fourteen: 1,
+    fifteen: 1,
+    thirteen: 0,
+    extraSmall: 0,
+    sixteen: 0,
+    sans: 0,
+    monoNoSize: 0,
   })
 })
 

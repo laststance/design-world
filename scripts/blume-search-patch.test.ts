@@ -21,9 +21,9 @@ test("Blume's search tokenizer for a site with no locale drops the little words 
   const marks = {
     dropsLittleWords: body.includes('STOP_WORDS.has(piece)'),
     foldsPlurals: body.includes('foldPlural(piece)'),
-    marksWholeWords: code.includes(
-      'tokens.add(isTyped ? word : `${word}${WORD_END}`);',
-    ),
+    marksWholeWords:
+      code.includes('tokens.add(wordTerm(word, isTyped));') &&
+      code.includes('isTyped ? word : `${word}${WORD_END}`;'),
     leavesTheTypedWordOpen: body.includes(
       'property === undefined && position === pieces.length - 1',
     ),
@@ -296,7 +296,7 @@ test("Blume's search indexes a word also as the name of each group of words that
       index.includes('for (const group of synonymGroupsOf(word))') &&
       index.includes('`${SYNONYM_MARK}${group}${WORD_END}`'),
     indexKeepsTheWordItself: index.includes(
-      'tokens.add(isTyped ? word : `${word}${WORD_END}`);',
+      'tokens.add(wordTerm(word, isTyped));',
     ),
     indexTranslatesOnlyAQuery:
       index.includes('if (property === undefined) {') &&
@@ -538,6 +538,47 @@ test("Blume's search dialog answers a typed query once the field has rested for 
     dropsAKeyForANewerAnswer: true,
     enterWaits: true,
     closeStopsTheTimer: true,
+  })
+})
+
+test("Blume's search indexes the stem of an English verb form as one more term of a page, asks the stems of the query's words, counts a page that holds only a stem for 0.4 of the word, and lets the dialog's marks read the same forms", () => {
+  // Arrange
+  const index = readFileSync(BLUME_SEARCH_INDEX, 'utf8')
+  const words = readFileSync(BLUME_SEARCH_WORDS, 'utf8')
+  const marks = readFileSync(BLUME_SEARCH_MARKS, 'utf8')
+
+  // Act
+  const reading = {
+    wordsExportTheFold: words.includes('export const foldInflection'),
+    wordsExportTheAbleForms: words.includes('export const ableFormsOf'),
+    wordsExportTheStems: words.includes('export const stemsOf'),
+    wordsListWhatOnlyLooksInflected: words.includes(
+      'const NOT_INFLECTED: ReadonlySet<string> = new Set([',
+    ),
+    indexAddsTheStemsOfAWord: index.includes(
+      'for (const stem of stemsOf(word)) {\n    tokens.add(wordTerm(stem, isTyped));',
+    ),
+    indexAsksTheStemsOfTheQuery: index.includes(
+      'const stemTermsOfQuery = (query: string): Map<string, string[]> => {',
+    ),
+    indexCountsAStemForPartOfTheWord: index.includes('const STEM_SHARE = 0.4;'),
+    indexWeighsNoStemInTheTotal: index.includes(
+      '(sum, weight, position) => sum + (isStem.has(position) ? 0 : weight),',
+    ),
+    marksReadTheForms: marks.includes('forms: [term, ...stemsOf(term)],'),
+  }
+
+  // Assert
+  expect(reading).toEqual({
+    wordsExportTheFold: true,
+    wordsExportTheAbleForms: true,
+    wordsExportTheStems: true,
+    wordsListWhatOnlyLooksInflected: true,
+    indexAddsTheStemsOfAWord: true,
+    indexAsksTheStemsOfTheQuery: true,
+    indexCountsAStemForPartOfTheWord: true,
+    indexWeighsNoStemInTheTotal: true,
+    marksReadTheForms: true,
   })
 })
 

@@ -333,7 +333,8 @@ field keeps its name, "Search".
   so that a result found through them shows its reason in its row and in its preview. The last word of the
   query, still being typed, marks the word it begins, even when its letters spell a little word and it is the whole
   query ("an" marks "animation", never "an"); every other word marks that word alone, a plural folded to its
-  singular and an American spelling to the British one as the index folds them. A window of text shown under a result's title or in the preview begins and ends
+  singular, an American spelling to the British one and a verb form to its stem ("hovering" marks "hovered") as the
+  index folds them. A window of text shown under a result's title or in the preview begins and ends
   between words: never inside a word that its hyphen or apostrophe joins ("signed-in", "person's") or a token that a dot
   or colon joins ("4.5:1", "llms-full.txt"), and the `…` that
   fences it stands only where the text goes on in the middle of a sentence: none after a full stop or before a line, and
@@ -1193,7 +1194,11 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
     inside the line's is not seen by it. Never `line-height: 0` on a block or a flex item: it collapses the box (a chip
     was 4px high, a label 0px); only a word that stands inside a line, with no box of its own, can carry it
     (`specimen-files.test.ts` lists the files that have one). A chip that stands beside a label is as tall as the
-    label's line and centred with it (`items-center`), not on its baseline.
+    label's line and centred with it (`items-center`), not on its baseline. A class list that sets `font-mono` at
+    `text-sm` (14px) is the same fault as a rule that names the face at 14px, and `specimens/machine-measures.test.ts`
+    finds it from 7 December on (the code of `specimens/holy-grail-layout` and the symbols of
+    `specimens/inline-validation` stood at 14px on a 20px line: the line was two pixels taller on the Mac, and the
+    look of the still differed on the runner).
   - Words in a picture are HTML over the drawing, in a box of a set width at a place of whole pixels, never SVG
     `<text>` in a scaled `viewBox`, whose box is at a fraction of a pixel.
   - A length is in pixels or `em`, not `ch`, `max-w-prose` or `translate(-50%)` of words: a `ch` comes to a different
@@ -1202,6 +1207,10 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
     neighbours' words, which each machine measures its own way.
   - A row of items of different sizes or faces is not aligned on their baseline (`align-items: baseline`): each machine
     puts the baselines a pixel apart. Stand the items at the top (with the offset the baseline gave) or in the middle.
+  - A box that stands inside a sentence and is nearly as tall as its line (the 26px chip of a 28px line) hangs from the
+    top of the line (`align-top`), moved down to the middle by `relative top-px`, which moves what is drawn and no box.
+    `align-middle` stands it by the machine's own measure of the letters' x-height and the line came out a pixel taller
+    on the Mac than on the runner (`specimens/steps/task-results-class-names.ts`).
   - A size that a container decides (`cqw`) is written once, as a registered length (`@property --u`) set on the
     drawing inside the container, which computes to pixels and inherits; the rest of the drawing takes shares of it
     (`calc(var(--u) * 3)`). Forty-nine `cqw` in eight containers took a third of a second to lay out on one machine and
@@ -1211,6 +1220,13 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
 
 The rules a specimen keeps in how it moves and where its controls stand. Each is held by the specs of the specimens that
 state them (`tests/site/hud-panel.spec.ts`, `menu-bar-extra.spec.ts`, `combobox.spec.ts`, `applied-filters.spec.ts`).
+
+- **What a specimen plays once on arrival ends within 2.5 seconds.** A specimen page is ready (`data-specimen-ready`, the
+  mark the stage and the tests wait for) once its fonts have loaded, it has painted and every animation that ends by
+  itself has ended, so a demonstration that plays once for 4.5 seconds kept its page unready for 5.3 seconds, over the
+  five that a test waits (`specimens/spinner/breathing-arc.html` plays its load in 2.1 seconds now, and "Replay the
+  load" runs it again). An animation that repeats for ever is not waited for. Proof: `tests/site/accessibility.spec.ts`
+  waits five seconds, hydration included, for each specimen page to be ready, and names the page that is not.
 
 - **Every state change moves, and only under `prefers-reduced-motion: no-preference`:** a switch's knob and track, a tab,
   a tile, a row, a check mark, a swapped word or glyph, and the entrance and the exit of a popup, card, tray or column.
@@ -1806,7 +1822,11 @@ its miss state). Its values are tokens of `theme.css`:
   or a range, is `appearance: none` with a look of its own (`select.pill`, `select.drawn-select` and `input.drawn-range`
   of `theme.css`: a chevron; a 4px track and a 20px thumb on the control's 44px height), because WebKit sets a native
   one back to its own look and clears its `box-shadow`, which is the black inner ring: the ring would stand as a white
-  outline alone there. `tests/site/native-controls.spec.ts` reads the ring on each.
+  outline alone there. `tests/site/native-controls.spec.ts` reads the ring on each. A check box or a radio does the same
+  in WebKit, so none that a reader sees is a native one on a page of the site: home's unseen inputs take
+  `appearance: none` (`.home-choice > input`, with the face drawn beside them), and an exhibition's piece writes a choice
+  as a switch (`role="switch"` on a `pill`, with a `CheckMark`), as every other piece does. The focus-mark rule of
+  `tests/site/site-rules.spec.ts` reads the ring of every Tab stop of every page.
 - **A control the site draws itself answers as a pill does.** Drawing a native control with `appearance: none` takes
   from it what the browser drew for hover and press, so the site gives both back (the review's H2-9: a drawn select and
   range showed 0 differing pixels at rest, under the pointer and pressed, in three engines). A drawn select is a field,
@@ -1995,6 +2015,14 @@ no list of exceptions kept in a test.
   recorded accessibility tree (`variants/**/*.aria.yml`) and fails on a control whose name opens with one, and reads
   every static specimen and fails on an alternative text that opens with a pictograph or a space: a merge once gave
   nine specimens their glyphs back, which only the comparison of the trees in a browser showed.
+- **A group's focus is written as a selector, never as `group-focus-within:`.** Tailwind writes that utility as
+  `:is(:where(.group):focus-within .x)`, a form that WebKit keeps on its list of rules that depend on the focus: on every
+  focus change of every page that carries the style sheet (the site's one sheet holds the utilities of every specimen)
+  it pays for the rule, and the five such rules of the specimens took a Tab press on the Variants index from 7 to 16 ms
+  on a Mac and a stop of the focus mark's walk (a Tab press and the read of the ring) from 140 to 88 ms on the Linux
+  runner, so that the walk of the last pages of the site ran out of its time there. A variant with a selector,
+  `[.group:focus-within_&]:opacity-100`, comes out as `.group:focus-within .x`, which costs nothing. Test:
+  `specimen-rules.test.ts` reads every specimen file.
 - **A scroll never moves for a stop in view.** The specimen page's scroll padding is 64px (`scroll-padding` of every
   element), which reveals a focused control whole; the 240px that Firefox needs (it scrolls a focused control into view
   only when none of it lies inside the padded scroller) stands under `@supports (-moz-appearance: none)` and so is

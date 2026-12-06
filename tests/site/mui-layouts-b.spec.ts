@@ -268,8 +268,12 @@ async function traceWheelClosing(page: Page): Promise<ExitFrame[]> {
         ),
     )
     .toBe(1)
-  const tracing = page.evaluate(
-    async () =>
+  // The recorder stands in the page before the key is pressed (this call has returned): the key travels to the page by
+  // another road than a script, and one that arrived first would find no listener and leave the trace waiting for ever
+  await page.evaluate(() => {
+    Reflect.set(
+      window,
+      'wheelTrace',
       new Promise<ExitFrame[]>((resolve) => {
         const frames: ExitFrame[] = []
         addEventListener(
@@ -301,9 +305,13 @@ async function traceWheelClosing(page: Page): Promise<ExitFrame[]> {
           { capture: true, once: true },
         )
       }),
-  )
+    )
+  })
   await page.keyboard.press('Escape')
-  return tracing
+  return page.evaluate(async () => {
+    const trace: Promise<ExitFrame[]> = Reflect.get(window, 'wheelTrace')
+    return trace
+  })
 }
 
 test.describe('the wheel closing where motion is welcome', () => {
@@ -347,15 +355,28 @@ test.describe('the wheel closing where motion is welcome', () => {
       .getByRole('menuitem', { name: 'Brush' })
       .evaluate((item) => {
         const style = getComputedStyle(item)
+        const properties = style.transitionProperty.split(', ')
+        const seconds = style.transitionDuration
+          .split(', ')
+          .map((duration) => Number.parseFloat(duration))
         return {
-          properties: style.transitionProperty,
-          seconds: Number.parseFloat(style.transitionDuration),
+          properties,
+          // A list of durations shorter than the properties' repeats from its start, as CSS reads it (one duration serves them all)
+          opacitySeconds:
+            seconds[properties.indexOf('opacity') % seconds.length],
         }
       })
 
     // Assert
-    expect(motion.properties).toBe('translate, opacity')
-    expect(motion.seconds).toBeGreaterThanOrEqual(0.1)
+    // The properties are named, one by one (the hover and the press of an item move its border and its ground too), and
+    // never `all`
+    expect(motion.properties).toEqual([
+      'translate',
+      'opacity',
+      'border-color',
+      'background-color',
+    ])
+    expect(motion.opacitySeconds).toBeGreaterThanOrEqual(0.1)
   })
 })
 
