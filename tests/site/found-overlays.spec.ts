@@ -195,7 +195,7 @@ for (const address of PAGES) {
     })
   }
 
-  test(`${address} gives every control a 44 px target on a touch screen`, async ({
+  test(`${address} gives every control a 44 px target on a touch screen @chromium`, async ({
     baseURL,
   }) => {
     // Arrange
@@ -372,7 +372,7 @@ test.describe('the keyboard shortcuts dialog', () => {
     expect(narrowRight).toBe(narrowLeft)
   })
 
-  test('on a touch screen the button opens the list and the close control closes it', async ({
+  test('on a touch screen the button opens the list and the close control closes it @chromium', async ({
     baseURL,
   }) => {
     // Arrange
@@ -619,7 +619,7 @@ test.describe('the notification center', () => {
     expect(insets).toEqual(['1280: true', '768: true', '390: true'])
   })
 
-  test('on a touch screen a row opens its notice and the removal control is there without a hover', async ({
+  test('on a touch screen a row opens its notice and the removal control is there without a hover @chromium', async ({
     baseURL,
   }) => {
     // Arrange
@@ -711,7 +711,7 @@ test.describe('the three toasts', () => {
     await expect(toast).toBeHidden()
   })
 
-  test('the promo card has its close disc outside its corner, a 44 px target, and a dismissal that is kept', async ({
+  test('the promo card has its close disc outside its corner, a 44 px target, and a dismissal that is kept @chromium', async ({
     baseURL,
   }) => {
     // Arrange
@@ -808,7 +808,7 @@ test.describe('the toggletip', () => {
     expect(found).toEqual([])
   })
 
-  test('at 342 and 390 px every tip stays inside the window with an 8 px gutter and its arrow points at its term', async ({
+  test('at 342 and 390 px every tip stays inside the window with an 8 px gutter and its arrow points at its term @chromium', async ({
     baseURL,
   }) => {
     // Arrange

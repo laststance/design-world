@@ -144,7 +144,7 @@ for (const address of PAGES) {
     })
   }
 
-  test(`${address} gives every control a 44 px target on a touch screen`, async ({
+  test(`${address} gives every control a 44 px target on a touch screen @chromium`, async ({
     baseURL,
   }) => {
     // Arrange
@@ -328,7 +328,7 @@ test.describe('the personal details step', () => {
     expect(ring).toBe('solid')
   })
 
-  test('a tap on a choice selects it on a touch screen', async ({
+  test('a tap on a choice selects it on a touch screen @chromium', async ({
     baseURL,
   }) => {
     // Arrange
@@ -503,7 +503,7 @@ test.describe('the password rule checklist', () => {
     expect(found).toEqual([])
   })
 
-  test('on a touch screen a tap on the eye shows the characters', async ({
+  test('on a touch screen a tap on the eye shows the characters @chromium', async ({
     baseURL,
   }) => {
     // Arrange
@@ -587,7 +587,7 @@ test.describe('the per-field limits', () => {
     expect(found).toEqual([])
   })
 
-  test('on a touch screen a tap on Overfill the boxes marks all four boxes over their limits', async ({
+  test('on a touch screen a tap on Overfill the boxes marks all four boxes over their limits @chromium', async ({
     baseURL,
   }) => {
     // Arrange
@@ -685,7 +685,7 @@ test.describe('the browser validation bubble', () => {
     expect(found).toEqual([])
   })
 
-  test('on a touch screen a tap on Log in with an empty box shows the page line', async ({
+  test('on a touch screen a tap on Log in with an empty box shows the page line @chromium', async ({
     baseURL,
   }) => {
     // Arrange
@@ -788,7 +788,7 @@ test.describe('all errors at once, per part', () => {
     expect(found).toEqual([])
   })
 
-  test('on a touch screen a tap on Send membership shows every sentence and keeps each box a 44 px target', async ({
+  test('on a touch screen a tap on Send membership shows every sentence and keeps each box a 44 px target @chromium', async ({
     baseURL,
   }) => {
     // Arrange
