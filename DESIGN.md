@@ -309,7 +309,8 @@ field keeps its name, "Search".
   so that a result found through them shows its reason in its row and in its preview. The last word of the
   query, still being typed, marks the word it begins, even when its letters spell a little word and it is the whole
   query ("an" marks "animation", never "an"); every other word marks that word alone, a plural folded to its
-  singular and an American spelling to the British one as the index folds them. A window of text shown under a result's title or in the preview begins and ends
+  singular, an American spelling to the British one and a verb form to its stem ("hovering" marks "hovered") as the
+  index folds them. A window of text shown under a result's title or in the preview begins and ends
   between words: never inside a word that its hyphen or apostrophe joins ("signed-in", "person's") or a token that a dot
   or colon joins ("4.5:1", "llms-full.txt"), and the `…` that
   fences it stands only where the text goes on in the middle of a sentence: none after a full stop or before a line, and

@@ -321,6 +321,140 @@ test('keeps a word that only looks like a plural, such as a status, whole, so th
   expect(routes).toEqual(['/things/badge'])
 })
 
+test('finds the page that holds a verb ending in ed for a question that says it ending in ing', async () => {
+  // Arrange
+  const documents = [
+    pageOf('/things/rope', 'Rope', ['hovered', 'knot']),
+    pageOf('/things/anchor', 'Anchor', ['mooring']),
+  ]
+
+  // Act
+  const [routes] = await searchRoutes(documents, ['hovering drawn'])
+
+  // Assert
+  expect(routes).toEqual(['/things/rope'])
+})
+
+test('finds the page that holds a verb ending in ing for a question that says it ending in ed', async () => {
+  // Arrange
+  const documents = [
+    pageOf('/things/rope', 'Rope', ['hovering', 'knot']),
+    pageOf('/things/anchor', 'Anchor', ['mooring']),
+  ]
+
+  // Act
+  const [routes] = await searchRoutes(documents, ['hovered drawn'])
+
+  // Assert
+  expect(routes).toEqual(['/things/rope'])
+})
+
+test('finds the page that holds the bare verb for a question that doubles its last letter before ing, and the other way round', async () => {
+  // Arrange
+  const documents = [
+    pageOf('/things/rope', 'Rope', ['drag', 'knot']),
+    pageOf('/things/anchor', 'Anchor', ['mooring']),
+  ]
+  const reversed = [
+    pageOf('/things/rope', 'Rope', ['dragging', 'knot']),
+    pageOf('/things/anchor', 'Anchor', ['mooring']),
+  ]
+
+  // Act
+  const [forIng] = await searchRoutes(documents, ['dragging drawn'])
+  const [forBare] = await searchRoutes(reversed, ['drag drawn'])
+
+  // Assert
+  expect(forIng).toEqual(['/things/rope'])
+  expect(forBare).toEqual(['/things/rope'])
+})
+
+test('finds the page that holds a verb with its final e for a question that says it ending in ed', async () => {
+  // Arrange
+  const documents = [
+    pageOf('/things/rope', 'Rope', ['collapse', 'knot']),
+    pageOf('/things/anchor', 'Anchor', ['mooring']),
+  ]
+
+  // Act
+  const [routes] = await searchRoutes(documents, ['collapsed drawn'])
+
+  // Assert
+  expect(routes).toEqual(['/things/rope'])
+})
+
+test('finds the page that holds a verb for a question that says the adjective made of it, such as scrollable and clickable', async () => {
+  // Arrange
+  const documents = [
+    pageOf('/things/rope', 'Rope', ['scroll', 'knot']),
+    pageOf('/things/lamp', 'Lamp', ['click', 'bulb']),
+    pageOf('/things/anchor', 'Anchor', ['mooring']),
+  ]
+
+  // Act
+  const [scrollable, clickable] = await searchRoutes(documents, [
+    'scrollable drawn',
+    'clickable drawn',
+  ])
+
+  // Assert
+  expect(scrollable).toEqual(['/things/rope'])
+  expect(clickable).toEqual(['/things/lamp'])
+})
+
+test('keeps a short word whole, so that tapped meets tap and never tape', async () => {
+  // Arrange
+  const documents = [
+    pageOf('/things/finger', 'Finger', ['tap', 'press']),
+    pageOf('/things/ribbon', 'Ribbon', ['tape', 'sticky']),
+  ]
+
+  // Act
+  const [routes] = await searchRoutes(documents, ['tapped drawn'])
+
+  // Assert
+  expect(routes).toEqual(['/things/finger'])
+})
+
+test('keeps a word that only ends like a verb form, such as sacred, whole, so that it does not match the word it would fold to', async () => {
+  // Arrange
+  const documents = [
+    pageOf('/things/temple', 'Temple', ['sacred', 'holy']),
+    pageOf('/things/rope', 'Rope', ['sacr']),
+  ]
+
+  // Act
+  const [routes] = await searchRoutes(documents, ['sacred drawn'])
+
+  // Assert
+  expect(routes).toEqual(['/things/temple'])
+})
+
+test('puts the page that holds the very word of the question above a page that holds only another form of it', async () => {
+  // Arrange
+  const documents = [
+    pageOf('/things/rope', 'Rope', ['hovered']),
+    pageOf('/things/lamp', 'Lamp', ['hovering']),
+  ]
+
+  // Act
+  const [routes] = await searchRoutes(documents, ['hovering drawn'])
+
+  // Assert
+  expect(routes).toEqual(['/things/lamp', '/things/rope'])
+})
+
+test('marks the word of a result that holds another form of the verb the question names', () => {
+  // Arrange
+  const text = 'The tip stays open while the pointer hovered over its control.'
+
+  // Act
+  const marked = markedWords(text, 'hovering tip')
+
+  // Assert
+  expect(marked).toEqual(['tip', 'hovered'])
+})
+
 test('puts the page that holds two of the three words of the question above a page that holds one of them in every field', async () => {
   // Arrange
   const holdsOneEverywhere = {
@@ -446,7 +580,7 @@ test('ranks a page that asks for a lower rank (search.boost below 1) below a pag
 
 test('marks the words of a result that a long question matches, and none of its little words or directions', () => {
   // Arrange
-  const text = 'The dot on the icon shows a number in a corner.'
+  const text = 'The dot on the icon sits by a number in a corner.'
 
   // Act
   const marked = markedWords(text, 'little dot on an icon showing a number')
@@ -479,7 +613,7 @@ test('marks the words that begin with a little word that is the whole of the que
 
 test('marks a finished word of the question whole and never as the letters that begin a longer word', () => {
   // Arrange
-  const text = 'A dotted line and a dot.'
+  const text = 'A dotty line and a dot.'
 
   // Act
   const marked = markedWords(text, 'dot line')

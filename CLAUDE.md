@@ -66,8 +66,23 @@ A reference site about interface design for developers who build UI with a codin
   ten nor any other field of the entry hold (another noun, another verb, the moment one meets the thing, what one types
   when the name is gone), and the read questions' top-three rate rose from 86.7% to 88.6% (the search file grew by
   13.6%, 661,915 to 768,511 bytes gzipped). With the lists doubled, a field length of 0.10, 0.40, 0.55 or 0.75 and a
-  keyword weight of 2 or 4 each moved that rate by under 0.5 point, so none was changed. An upgrade of Blume needs it
-  made anew; `lib/blume-search.test.ts` and `scripts/blume-search-patch.test.ts` fail without it.
+  keyword weight of 2 or 4 each moved that rate by under 0.5 point, so none was changed. Round 6 (2026-12-06) folds an
+  English verb form to its stem (`foldInflection`, `ableFormsOf` and `stemsOf` of `src/search/words.ts`; `NOT_INFLECTED`
+  lists the words that only end like a verb form): the index holds the stem of each English word as one more term of
+  its page, the query asks the stems of its words, and a page that holds only a stem of a word of the question counts
+  for 0.4 of that word (`STEM_SHARE`) in the share of the question's weight, so that "hovering" meets "hovered",
+  "dragging" "drag", "collapsed" "collapse" and "scrollable" "scroll" while a page that holds the very word still
+  outranks a page that holds another form of it. It is a rule of endings and no dictionary, the same on the index and
+  the query, so a word it gets wrong still meets itself, and the dialog's marks read the same forms (`types.ts`). 36 of
+  the 101 English read questions that missed the first three held a word whose form was absent from the right entry
+  while another form of its stem was present (35.6 %; the bar was 10 %). On the content of 2026-12-06 the read
+  questions rose from 1624 to 1632 of 1835 in the first three (English 801 to 805, Japanese 823 to 827, no group
+  lower); the Orama index in Node grew by 7.1 % (17.2 to 18.4 MB, 3.78 to 3.89 MB gzipped) and the search file stayed
+  as it was. Tried on the content of the day before and left out: the folds of -er, -or and -tion (neutral, and four
+  questions lost), one folded stem in place of the word on the index and the query (the reviewers' set lost three),
+  the stems as plain extra terms with no part credit (14 lost), the stems asked on the query side alone, a credit of
+  1 for a stem (a group lost), and a list of nouns that end like a verb form. An upgrade of Blume needs it made anew;
+  `lib/blume-search.test.ts` and `scripts/blume-search-patch.test.ts` fail without it.
 - The same patch also changes what a reader sees of a search, and none of how it ranks (the little words, the plural
   fold and the separator moved from `orama-index.ts` to `src/search/words.ts`, which the dialog's marks read too):
   the dialog's `highlight` marks whole words the way the index matches them, its windows of text begin and end
