@@ -805,50 +805,65 @@ export function readLoneChoices(): string[] {
 }
 
 /**
+ * Tells whether an element is a card that a set may hold: a drawn box in the flow that a grid or a flex box places, no
+ * control (a button, a link, a label, a choice: the sets of choices have their own read), not left out of the fit
+ * measure, and not placed by hand (`data-placed-by-hand`, on it or on an ancestor: a drawing of a page at a width, a grid
+ * broken on purpose).
+ *
+ * @param cell - An element of the page.
+ * @returns Whether the element is a card of a set.
+ */
+function isCardOfASet(cell: Element): boolean {
+  const controlSelector =
+    'button, a[href], label, summary, input, select, textarea, [role="radio"], [role="tab"], [role="option"], [aria-pressed]'
+  const parent = cell.parentElement
+  const display = parent === null ? '' : getComputedStyle(parent).display
+  const isPlaced = display.includes('grid') || display.includes('flex')
+  // A box in a grid or a flex box that no control, no hand and no picture explains
+  return (
+    isPlaced &&
+    !cell.matches(controlSelector) &&
+    cell.closest('[data-placed-by-hand]') === null &&
+    !isLeftOutOfFit(cell) &&
+    isDrawnBoxInFlow(cell)
+  )
+}
+
+/**
+ * Tells whether the cards of a parent are a set of equal cards: three or four as wide as each other. Three or four equal
+ * cards stand in one row, in one column or two by two, and a reader counts them at a glance; a grid of five or more is the
+ * page's own layout of its parts, and no set.
+ *
+ * @param cards - The cards of one parent.
+ * @returns Whether they are a set.
+ */
+function isSetOfEqualCards(cards: Element[]): boolean {
+  const widths = cards.map((card) => card.getBoundingClientRect().width)
+  const isCountedAtAGlance = cards.length >= 3 && cards.length <= 4
+  return isCountedAtAGlance && Math.max(...widths) - Math.min(...widths) <= 2
+}
+
+/**
  * Lists the sets of cards of the page: the drawn boxes in the flow that share a grid or a flex box and are as wide as
  * each other (a set of equal cards, such as the three angles of the linear gradient or the four directions of the
- * chevron), by their parent. A control (a button, a link, a label, a choice) is no card: the sets of choices have their
- * own read. A box that says it is placed by hand (`data-placed-by-hand`, on it or on an ancestor: a drawing of a page at
- * a width, a grid broken on purpose) is no set of equal cards.
+ * chevron), by their parent.
  *
  * @returns The cards, by their parent. A parent with fewer than three or more than four equal cards is left out.
  */
 function cardSets(): Map<Element, Element[]> {
   const sets = new Map<Element, Element[]>()
-  // The most cards a set holds: three or four equal cards stand in one row, in one column or two by two, and a reader
-  // counts them at a glance. A grid of five or more is the page's own layout of its parts, and no set
-  const mostCards = 4
-  const controlSelector =
-    'button, a[href], label, summary, input, select, textarea, [role="radio"], [role="tab"], [role="option"], [aria-pressed]'
-  // Each element of the body that is a drawn box in a grid or a flex box
+  // Each element of the body that is a card joins the set of its parent
   for (const cell of document.body.querySelectorAll('*')) {
     const parent = cell.parentElement
-    const display = parent === null ? '' : getComputedStyle(parent).display
-    const isInContainer = display.includes('grid') || display.includes('flex')
     const isShown = cell.getBoundingClientRect().width > 0 && !isHidden(cell)
-    // A drawn box that the layout of its parent places, and that is no control and not placed by hand
-    if (
-      parent !== null &&
-      isInContainer &&
-      isShown &&
-      !cell.matches(controlSelector) &&
-      cell.closest('[data-placed-by-hand]') === null &&
-      !isLeftOutOfFit(cell) &&
-      isDrawnBoxInFlow(cell)
-    ) {
+    // A shown card that a grid or a flex box places
+    if (parent !== null && isShown && isCardOfASet(cell)) {
       sets.set(parent, [...(sets.get(parent) ?? []), cell])
     }
   }
   // Equal cards only: a set whose cards differ in width (a wide cell and two narrow ones) is a layout of its own
   return new Map(
-    Array.from(sets).filter(([, cards]) => {
-      const widths = cards.map((card) => card.getBoundingClientRect().width)
-      return (
-        cards.length >= 3 &&
-        cards.length <= mostCards &&
-        Math.max(...widths) - Math.min(...widths) <= 2
-      )
-    }),
+    Array.from(sets).filter(([, cards]) => isSetOfEqualCards(cards)),
   )
 }
 
@@ -867,6 +882,7 @@ function rowCountsByOverlapOf(cards: Element[]): number[] {
   let rowBottom = Number.NEGATIVE_INFINITY
   // Each card joins the row it overlaps, or starts a new one under it
   for (const box of boxes) {
+    // A card that starts above the bottom of the row joins it
     if (box.top < rowBottom - 1) {
       counts[counts.length - 1] = (counts[counts.length - 1] ?? 0) + 1
       rowBottom = Math.max(rowBottom, box.bottom)
@@ -944,6 +960,8 @@ const PAGE_FUNCTIONS: readonly ((...args: never[]) => unknown)[] = [
   rowCountsOf,
   loneChoiceOf,
   readLoneChoices,
+  isCardOfASet,
+  isSetOfEqualCards,
   cardSets,
   rowCountsByOverlapOf,
   readLoneCards,

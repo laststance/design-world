@@ -158,6 +158,6 @@ export const CHEVRON_OPEN_CLASS =
 /**
  * The key's list in two columns from 1024 px. The shared key stands three in a row from there, which leaves the fourth of
  * four states alone in its row (3 + 1, the visual scan of production, `v1-scan-P01-10`); two and two keep each card as
- * wide as its sample and its words need.
+ * wide as its sample and its words need, and each card is as tall as its words (`items-start`).
  */
-export const KEY_TWO_COLUMNS_CLASS = 'lg:[&_ul]:grid-cols-2'
+export const KEY_TWO_COLUMNS_CLASS = 'lg:[&_ul]:grid-cols-2 [&_ul]:items-start'

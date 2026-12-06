@@ -28,6 +28,7 @@ async function openProfile(page: Page): Promise<void> {
   await expect(page.locator('html')).toHaveAttribute('data-specimen-ready', '')
 }
 
+// Each window in turn, in every project
 for (const size of WINDOWS) {
   test(`the Follow toggle reads Follow with no tick before a press, and Following with its tick beside the word on the white ground after it, at ${String(size.width)}px`, async ({
     page,

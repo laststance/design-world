@@ -117,6 +117,7 @@ function shownInMarkup(markup: string, options: ShownOptions): string[] {
         options.isProse &&
         (node.parentElement?.closest([...CODE_LIKE_ELEMENTS].join(',')) ??
           null) !== null
+      // A run that is no code is kept
       if (!isInCode) {
         texts.push(node.textContent ?? '')
       }
@@ -192,6 +193,7 @@ function isProseString(words: string): boolean {
 function isInsideCodeElement(node: ts.Node): boolean {
   // Up the tree to the first element that is a piece of code
   for (let parent = node.parent; parent !== undefined; parent = parent.parent) {
+    // An element of that kind holds the node
     if (
       ts.isJsxElement(parent) &&
       CODE_LIKE_ELEMENTS.has(parent.openingElement.tagName.getText())
@@ -303,6 +305,11 @@ function shownInVariant(text: string): string[] {
  * @param text - The file's text.
  * @param options - How the read is narrowed; every string a reader may see or hear, when none is given.
  * @returns The shown strings.
+ *
+ * @example
+ * ```ts
+ * shownIn('specimens/x/a.html', '<p>Go <code>color</code></p>', { isProse: true }) // => ['Go ']
+ * ```
  */
 export function shownIn(
   file: string,
@@ -333,6 +340,11 @@ const NOT_SHOWN = /(?:\.test\.tsx?|\.d\.ts)$/u
  * file.
  *
  * @returns The files' paths from the project's root, sorted.
+ *
+ * @example
+ * ```ts
+ * shownFiles() // => ['specimens/accent-color/states.html', …, 'variants/zoom/zoom--states.json']
+ * ```
  */
 export function shownFiles(): string[] {
   return projectFiles().filter(
