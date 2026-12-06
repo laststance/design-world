@@ -317,7 +317,13 @@ field keeps its name, "Search".
   out over `--dur-answer` and `--dur-leave`. If the dialog ever fades, it stays under those two times and only under
   `prefers-reduced-motion: no-preference`.
 - **Names.** A name typed whole puts its entry first: the title in English, and in Japanese a name the entry holds in
-  `namesJa` (`ドロワー`, `パンくずリスト`), which the build writes among the entry's search keywords. The question and
+  `namesJa` (`ドロワー`, `パンくずリスト`), which the build writes among the entry's search keywords. A name typed alone
+  (one English word, or one Japanese name that stands for one English word, "ダイアログ" for "dialog") has two more tiers
+  under that first one, each above every page that only holds the word: the pages it is another name of (the line "Also
+  called: Modal dialog, Dialog." of the entry's copy), then the pages whose title holds it ("Alert dialog"). A name
+  written in Katakana alone lists the pages that write it, or the English words it stands for, and no page that holds
+  only a pair of its letters: such a row carries no mark and gives the reader nothing to read; a name no page writes
+  keeps the pages it matches by pairs, as a description does. The question and
   each Japanese keyword are compared with the width of the letters, the spaces, the middle dot and every mark folded,
   so "ドラッグ・アンド・ドロップ" and "ドラッグアンドドロップ" are one name; only a name can equal a question, since a
   phrase of `describedAsJa` is a sentence. No page shows `namesJa`: the entry page, its Markdown copy and the dialog's
@@ -331,6 +337,34 @@ field keeps its name, "Search".
   another entry's thing as its own and never carries the words of a question of the development set: the writer sees
   the entry's title, area, description and phrases only. `pnpm keywords:fix` writes the keywords from them. A search
   miss is first a word that no field of the entry holds, so a miss is answered by a phrase and not by a rule.
+- **Meaning.** The words answer first and at once. The dialog fetches `search-meaning.bin.gz` beside the index when it
+  first opens, once the index is built (no page loads any of it before: a page weighs what it weighed), and when the file
+  has arrived it puts the pages the words found in an order that counts their closeness in meaning too: a page's value is
+  0.6 of its words' value (divided by the largest of the question) and 0.4 of the entry's closeness in meaning (the
+  mean and the best of the cosines of the question's vector with the entry's three vectors, scaled from 0 at the 20th
+  best entry to 1 at the best; a page that is no entry has no vector and scores 0, so the fusion can only move it
+  down). The pages the question names stay first. The layer lists no page that no word of the question found: of the
+  1,835 questions read while tuning, none had its entry in the first twelve by the meaning alone, and the rows that the
+  first design brought in were noise ("drawer" listed a window, a data table and a tree grid below the pages that hold
+  the word). A question that no word found finds nothing ("the a of an" is still a miss: the layer never answers
+  alone). The list on screen is put in the fused order when the file arrives only while all four guards hold, and the
+  new list replaces the old in one step, with no empty frame between, so that no row blinks or moves:
+  1. the focus is in the field (`document.activeElement` is the input): a Tab to a row or to a pill puts the focus
+     inside the list, and replacing the rows would drop it to the page;
+  2. the reader has not moved in the list: an arrow or page key, the wheel, a finger, a press, or a `pointermove` over
+     the list that moved (`movementX` or `movementY` is not 0). A row that slides under a pointer at rest fires
+     `mouseenter` with no movement and no such `pointermove`, so it is no move, and a pointer that moved onto a row
+     before the file arrived keeps that row under it;
+  3. the question was asked less than a second ago (`REFINE_WINDOW_MS`, 1000, read from `performance.now()`): later the
+     reader, or a screen reader's cursor, is already in the list, and a slow line must not move the rows under them;
+  4. no newer query waits for the field to rest.
+
+  A list that one guard keeps stays as the words made it, and a question typed after the file has arrived is answered in
+  the fused order at once. The file is 3.3 MB over the wire (the table of word vectors of `potion-multilingual-128M`,
+  cut to the pieces the catalog's text uses, in int8, and the entries' vectors; `features/search-meaning/meaning-budget.test.ts`
+  holds the budget at 4.6 MB). The notices that the model's licence asks for, and the corpus its card names, are served
+  at `/search-meaning-licence.txt` and linked as a row of `/licence`.
+
 - **Marks.** A mark stands on a whole word that the index matched, in white (`--fg`) on `--line-2` (11.4:1): never on
   a little word of a question ("the", "a", "in", "that"), never on a direction or a joining word the index reads
   ("on", "off", "up", "out", "over", "to", "one", "something", "between", "after"; a word still being typed that
@@ -346,8 +380,10 @@ field keeps its name, "Search".
   fences it stands only where the text goes on in the middle of a sentence: none after a full stop or before a line, and
   none before a sentence's first word. The count in a filter chip is `--fg-3` on an unselected chip and the chip's own black on the selected
   one, with no opacity: Blume's count, the chip's grey at 0.6 of its strength, was 4.05:1.
-- **Excerpt.** The excerpt under a result's title is cut from one part of the entry: the line of the page's plain text
-  that holds the match (its definition, its other names, a near entry, its used-for text, a variant's line), never across
+- **Excerpt.** The excerpt under a result's title is cut from one part of the entry: the first line of the page's plain text
+  that holds the match and says something about the thing (its definition, a near entry, its used-for text, a variant's
+  line), and not the line of its other names ("Also called: …"), a credit or a citation ("… Look for: …") unless only such
+  a line holds the match, never across
   the end of one part into the next ("…lets the reader dismiss it sooner Used for Dialogs…" ran two parts into one run of
   words). A line that is a label standing alone ("Used for", "Variants") goes on into the line under it, so that no row
   shows a bare label. The window follows the rules of "Marks": it begins and ends between words, opens on the part's
