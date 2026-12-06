@@ -71,7 +71,7 @@ export const RULE_NOTE_CLASS =
  * width, so that each button takes a line of its own, and nothing from it on).
  */
 export const CHOICE_ROW_CLASS =
-  'flex flex-wrap items-center gap-2 [&>*]:basis-[calc((392px_-_100%)*999)] [&>*]:min-w-max'
+  'flex flex-wrap items-center gap-2 [&>*]:basis-[calc((392px_-_100%)*999)] [&>*]:min-w-max [&>*]:shrink'
 
 /** The look of a button face on a sample of the state key: smaller than a real button, which a sample is not for pressing. */
 export const SAMPLE_BUTTON_CLASS =
