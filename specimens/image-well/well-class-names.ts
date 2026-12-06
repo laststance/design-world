@@ -94,7 +94,7 @@ export const WELL_CUSTOM_LOOK_EMPTY_THUMB_CLASS =
 
 /** The button laid over the corner of the preview that opens the quick-change menu. */
 export const WELL_CHANGE_CLASS =
-  'absolute top-2 right-2 inline-flex h-9 any-pointer-coarse:h-11 items-center gap-2 rounded-md border border-white/30 bg-neutral-950/90 px-3 text-sm font-medium text-neutral-50 hover:bg-neutral-800 active:bg-neutral-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white data-popup-open:border-white motion-safe:transition-colors motion-safe:duration-150'
+  'absolute top-2 right-2 inline-flex h-10 any-pointer-coarse:h-11 items-center gap-2 rounded-md border border-white/30 bg-neutral-950/90 px-3 text-sm font-medium text-neutral-50 hover:bg-neutral-800 active:bg-neutral-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white data-popup-open:border-white motion-safe:transition-colors motion-safe:duration-150'
 
 /** The line under the preview that says which picture and layout are in use. */
 export const WELL_SUMMARY_CLASS = 'text-sm text-neutral-300'

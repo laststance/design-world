@@ -10,11 +10,11 @@
  */
 
 /**
- * The shape of the pull-down button: 32 px tall as a desktop toolbar button is, 44 px on a device with a touch screen.
+ * The shape of the pull-down button: 40 px tall with a mouse, 44 px on a device with a touch screen.
  * Its chevron comes last, so the chevron's side (`pr-2.5`) has 2px less room than the words' side (`pl-3`).
  */
 export const PULL_DOWN_SHAPE_CLASS =
-  'relative inline-flex h-8 any-pointer-coarse:h-11 shrink-0 select-none items-center justify-center gap-1.5 rounded-md border pl-3 pr-2.5 text-[13px] font-medium'
+  'relative inline-flex h-10 any-pointer-coarse:h-11 shrink-0 select-none items-center justify-center gap-1.5 rounded-md border pl-3 pr-2.5 text-[13px] font-medium'
 
 /**
  * The pull-down button's looks: a raised grey surface that lightens under the pointer and while its menu is open, a
@@ -70,7 +70,7 @@ export const TOOLBAR_CLASS =
 
 /** The lock toggle: a quiet button that is lighter while it is on (`aria-pressed`). */
 export const LOCK_TOGGLE_CLASS =
-  'inline-flex h-8 any-pointer-coarse:h-11 items-center justify-center rounded-md border border-white/15 bg-transparent px-3 text-[13px] font-medium text-neutral-100 hover:bg-white/10 active:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white aria-pressed:border-white/60 aria-pressed:bg-white/15 motion-safe:transition-colors motion-safe:duration-150'
+  'inline-flex h-10 any-pointer-coarse:h-11 items-center justify-center rounded-md border border-white/15 bg-transparent px-3 text-[13px] font-medium text-neutral-100 hover:bg-white/10 active:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white aria-pressed:border-white/60 aria-pressed:bg-white/15 motion-safe:transition-colors motion-safe:duration-150'
 
 /** The place the list shows while the folder is empty: a dashed box with a sentence. */
 export const EMPTY_LIST_CLASS =

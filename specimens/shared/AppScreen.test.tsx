@@ -82,3 +82,22 @@ test('stands a bar across the top over a row of columns when it is given one', a
     'NAV',
   )
 })
+
+test('draws four marks on the rail, hidden from assistive technology and out of the Tab order, so that the rail never reads as four blank squares', async () => {
+  // Arrange
+  const screen = <AppScreen>Files</AppScreen>
+
+  // Act
+  await act(async () => {
+    root.render(screen)
+  })
+
+  // Assert
+  const rail = container.querySelector('[aria-hidden="true"]')
+  expect(rail?.querySelectorAll('svg path')).toHaveLength(4)
+  expect(rail?.querySelectorAll('a, button, input, [tabindex]')).toHaveLength(0)
+  expect(rail?.querySelectorAll('svg')[1]?.parentElement?.className).toContain(
+    'bg-neutral-200',
+  )
+  expect(container.querySelector('main')?.getAttribute('tabindex')).toBe('-1')
+})

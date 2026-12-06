@@ -167,7 +167,6 @@ export const SendingKey = memo(function SendingKey(): ReactElement {
   return (
     <StateKeyList
       intro="Every look of the order button and its line, held still and named. Press Place order above to watch the send, and choose Send fails first to see the last one."
-      layout="stacked"
       states={NAMED_STATES}
     />
   )

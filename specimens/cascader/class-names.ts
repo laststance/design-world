@@ -33,11 +33,11 @@ export const COLUMN_CLASS =
 export const DRILL_LIST_CLASS = 'max-h-72 overflow-y-auto p-1'
 
 /**
- * An option: 36 px tall, 44 on a device with a touch screen. The next level it opens (`data-expanded`), a place on the
+ * An option: 40 px tall with a mouse, 44 on a device with a touch screen. The next level it opens (`data-expanded`), a place on the
  * chosen path (`aria-selected`) and a disabled option (`aria-disabled`) each look different from rest.
  */
 export const OPTION_CLASS =
-  'flex min-h-9 any-pointer-coarse:min-h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-md px-3 py-1.5 text-left text-sm text-neutral-100 outline-none select-none hover:bg-white/10 active:bg-white/5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white data-expanded:bg-white/15 aria-selected:font-semibold aria-selected:text-white aria-disabled:cursor-not-allowed aria-disabled:text-neutral-400 aria-disabled:hover:bg-transparent aria-disabled:active:bg-transparent motion-safe:transition-colors motion-safe:duration-150'
+  'flex min-h-10 any-pointer-coarse:min-h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-md px-3 py-1.5 text-left text-sm text-neutral-100 outline-none select-none hover:bg-white/10 active:bg-white/5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white data-expanded:bg-white/15 aria-selected:font-semibold aria-selected:text-white aria-disabled:cursor-not-allowed aria-disabled:text-neutral-400 aria-disabled:hover:bg-transparent aria-disabled:active:bg-transparent motion-safe:transition-colors motion-safe:duration-150'
 
 /** The pinned look of an option in each state the pointer and the keyboard make, for the samples of the state key. */
 export const PINNED_OPTION_CLASS = {

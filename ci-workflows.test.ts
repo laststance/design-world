@@ -1459,6 +1459,13 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
     'shell.spec.ts': ['@desktop'],
     'specimen-controls.spec.ts': ['@chromium', '@chromium'],
     'specimen-feedback.spec.ts': ['@chromium', '@chromium'],
+    'specimen-mouse-targets.spec.ts': ['@desktop'],
+    'specimen-shared-parts.spec.ts': [
+      '@desktop',
+      '@desktop',
+      '@desktop',
+      '@desktop',
+    ],
     'specimen-utilities.spec.ts': ['@chromium', '@chromium'],
     'specimens.spec.ts': ['@chromium'],
     'rotating-words.spec.ts': ['@desktop'],

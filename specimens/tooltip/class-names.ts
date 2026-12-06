@@ -20,8 +20,8 @@ const BUTTON_SHAPE_CLASS =
 const BUTTON_LOOK_CLASS =
   'border-white/15 bg-white/5 text-neutral-100 hover:bg-white/10 active:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white aria-pressed:border-white/60 aria-pressed:bg-white/20 aria-disabled:border-dashed aria-disabled:text-neutral-400 aria-disabled:hover:bg-white/5 aria-disabled:active:bg-white/5 motion-safe:transition-colors motion-safe:duration-150'
 
-/** The shape of the toolbar's icon button: 36 px square, 44 px on a device with a touch screen. */
-export const ICON_BUTTON_SHAPE_CLASS = `${BUTTON_SHAPE_CLASS} size-9 any-pointer-coarse:size-11`
+/** The shape of the toolbar's icon button: 40 px square with a mouse, 44 px on a device with a touch screen. */
+export const ICON_BUTTON_SHAPE_CLASS = `${BUTTON_SHAPE_CLASS} size-10 any-pointer-coarse:size-11`
 
 /** The toolbar's icon button, with every look the pointer, the keyboard and the attributes give it. */
 export const ICON_BUTTON_CLASS = `${ICON_BUTTON_SHAPE_CLASS} ${BUTTON_LOOK_CLASS}`
@@ -41,15 +41,15 @@ export const PINNED_ICON_BUTTON_CLASS = {
   off: 'border-dashed border-white/15 bg-white/5 text-neutral-400',
 } as const
 
-/** The shape of a text button on the box's edges (Archive, Trash): 36 px tall with room for a word. */
-export const EDGE_BUTTON_SHAPE_CLASS = `${BUTTON_SHAPE_CLASS} h-9 any-pointer-coarse:h-11 px-3`
+/** The shape of a text button on the box's edges (Archive, Trash): 40 px tall with room for a word. */
+export const EDGE_BUTTON_SHAPE_CLASS = `${BUTTON_SHAPE_CLASS} h-10 any-pointer-coarse:h-11 px-3`
 
 /** A text button on the box's edges: the icon button's looks with room for a word. */
 export const EDGE_BUTTON_CLASS = `${EDGE_BUTTON_SHAPE_CLASS} ${BUTTON_LOOK_CLASS}`
 
-/** A quiet text button for the controls under the toolbar (Save note, Reset): 36 px tall, 44 px on a touch screen. */
+/** A quiet text button for the controls under the toolbar (Save note, Reset): 40 px tall with a mouse, 44 px on a touch screen. */
 export const PLAIN_BUTTON_CLASS =
-  'inline-flex h-9 any-pointer-coarse:h-11 items-center justify-center rounded-md border border-white/15 bg-white/5 px-3 text-sm font-medium text-neutral-100 hover:bg-white/10 active:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+  'inline-flex h-10 any-pointer-coarse:h-11 items-center justify-center rounded-md border border-white/15 bg-white/5 px-3 text-sm font-medium text-neutral-100 hover:bg-white/10 active:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
 /**
  * The tooltip's popup: a small light label with no border, so that it reads as a label of the button and never as a

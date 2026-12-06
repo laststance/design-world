@@ -40,10 +40,10 @@ export const CHIP_ROW_CLASS =
  * A status chip: a pill that is on while its status is chosen. A chip that is on keeps its look under the pointer,
  * so its `data-pressed` pairs with `hover:` and `active:`.
  */
-export const CHIP_CLASS = `inline-flex h-9 any-pointer-coarse:h-11 any-pointer-coarse:min-w-11 items-center justify-center rounded-full border border-white/15 px-3 text-sm font-medium text-neutral-200 hover:bg-white/10 active:bg-white/20 data-pressed:border-white data-pressed:bg-white data-pressed:text-neutral-950 data-pressed:hover:bg-neutral-100 data-pressed:active:bg-neutral-300 ${FOCUS_RING_CLASS} motion-safe:transition-colors motion-safe:duration-150`
+export const CHIP_CLASS = `inline-flex h-10 any-pointer-coarse:h-11 any-pointer-coarse:min-w-11 items-center justify-center rounded-full border border-white/15 px-3 text-sm font-medium text-neutral-200 hover:bg-white/10 active:bg-white/20 data-pressed:border-white data-pressed:bg-white data-pressed:text-neutral-950 data-pressed:hover:bg-neutral-100 data-pressed:active:bg-neutral-300 ${FOCUS_RING_CLASS} motion-safe:transition-colors motion-safe:duration-150`
 
 /** A quiet button of the table: Reload, Publish, Clear, Clear filters, Try again. */
-export const BUTTON_CLASS = `inline-flex h-9 any-pointer-coarse:h-11 shrink-0 items-center justify-center rounded-md border border-white/15 bg-white/5 px-3 text-sm font-medium text-neutral-100 hover:bg-white/10 active:bg-white/20 aria-pressed:border-white aria-pressed:bg-white/15 aria-pressed:hover:bg-white/20 aria-pressed:active:bg-white/25 ${FOCUS_RING_CLASS} motion-safe:transition-colors motion-safe:duration-150`
+export const BUTTON_CLASS = `inline-flex h-10 any-pointer-coarse:h-11 shrink-0 items-center justify-center rounded-md border border-white/15 bg-white/5 px-3 text-sm font-medium text-neutral-100 hover:bg-white/10 active:bg-white/20 aria-pressed:border-white aria-pressed:bg-white/15 aria-pressed:hover:bg-white/20 aria-pressed:active:bg-white/25 ${FOCUS_RING_CLASS} motion-safe:transition-colors motion-safe:duration-150`
 
 /** The line that says how many files show and how they are sorted. */
 export const SUMMARY_CLASS = 'text-sm text-neutral-200'
@@ -96,7 +96,7 @@ export const COLUMN_WIDTH_CLASS = {
  * The button on a sortable header: the column's name and its arrow. Hover and press answer a pointer, the outline
  * answers the keyboard, and a sorted column keeps a brighter face and underline so that it reads without colour.
  */
-export const SORT_BUTTON_CLASS = `-mx-2 inline-flex h-9 any-pointer-coarse:h-11 w-[calc(100%+1rem)] items-center rounded-md px-2 text-left font-semibold hover:bg-white/10 active:bg-white/5 data-[sort=ascending]:underline data-[sort=descending]:underline underline-offset-4 ${FOCUS_RING_CLASS} motion-safe:transition-colors motion-safe:duration-150`
+export const SORT_BUTTON_CLASS = `-mx-2 inline-flex h-10 any-pointer-coarse:h-11 w-[calc(100%+1rem)] items-center rounded-md px-2 text-left font-semibold hover:bg-white/10 active:bg-white/5 data-[sort=ascending]:underline data-[sort=descending]:underline underline-offset-4 ${FOCUS_RING_CLASS} motion-safe:transition-colors motion-safe:duration-150`
 
 /** The same button with its press pinned, on the sample of the press state. */
 export const PINNED_SORT_PRESS_CLASS = 'bg-white/5'
@@ -147,11 +147,11 @@ export const CHECKBOX_BOX_CLASS =
   'grid size-5 place-items-center rounded border border-white/50 bg-transparent text-neutral-950 data-[state=checked]:border-white data-[state=checked]:bg-white data-[state=indeterminate]:border-white data-[state=indeterminate]:bg-white data-[state=disabled]:border-dashed data-[state=disabled]:border-white/25 group-focus-visible/checkbox:outline-2 group-focus-visible/checkbox:outline-offset-2 group-focus-visible/checkbox:outline-white'
 
 /**
- * The checkbox's hit area: 32 px square with a mouse and 44 px on a device with a touch screen, with the 20 px box in
+ * The checkbox's hit area: 40 px square with a mouse and 44 px on a device with a touch screen, with the 20 px box in
  * its middle.
  */
 export const CHECKBOX_HIT_CLASS =
-  'group/checkbox flex size-8 any-pointer-coarse:size-11 items-center justify-center rounded-md outline-none data-disabled:cursor-not-allowed'
+  'group/checkbox flex size-10 any-pointer-coarse:size-11 items-center justify-center rounded-md outline-none data-disabled:cursor-not-allowed'
 
 /** The empty row and the error row: one cell as wide as the table with a message and a button in it. */
 export const MESSAGE_CELL_CLASS = 'h-48 px-3 text-center'
@@ -200,11 +200,11 @@ export const NEXT_BUTTON_WIDTH_CLASS = 'w-16'
 export const PAGE_LIST_CLASS = 'flex flex-wrap items-center gap-1'
 
 /**
- * A page button: 36 px square, 44 px on a device with a touch screen. The current page is white, and an end button that
+ * A page button: 40 px square with a mouse, 44 px on a device with a touch screen. The current page is white, and an end button that
  * leads nowhere (Previous on the first page) is `aria-disabled`, dashed and dim, and stays a stop of the keyboard so
  * that the focus is not lost when the reader presses Next on the last page.
  */
-export const PAGE_BUTTON_CLASS = `inline-flex h-9 min-w-9 any-pointer-coarse:h-11 any-pointer-coarse:min-w-11 items-center justify-center rounded-md border border-white/15 px-3 text-sm font-medium text-neutral-100 hover:bg-white/10 active:bg-white/20 aria-[current=page]:border-white aria-[current=page]:bg-white aria-[current=page]:text-neutral-950 aria-[current=page]:hover:bg-neutral-100 aria-[current=page]:active:bg-neutral-300 aria-disabled:border-dashed aria-disabled:text-neutral-400 aria-disabled:hover:bg-transparent aria-disabled:active:bg-transparent ${FOCUS_RING_CLASS} motion-safe:transition-colors motion-safe:duration-150`
+export const PAGE_BUTTON_CLASS = `inline-flex h-10 min-w-10 any-pointer-coarse:h-11 any-pointer-coarse:min-w-11 items-center justify-center rounded-md border border-white/15 px-3 text-sm font-medium text-neutral-100 hover:bg-white/10 active:bg-white/20 aria-[current=page]:border-white aria-[current=page]:bg-white aria-[current=page]:text-neutral-950 aria-[current=page]:hover:bg-neutral-100 aria-[current=page]:active:bg-neutral-300 aria-disabled:border-dashed aria-disabled:text-neutral-400 aria-disabled:hover:bg-transparent aria-disabled:active:bg-transparent ${FOCUS_RING_CLASS} motion-safe:transition-colors motion-safe:duration-150`
 
 /** The status panel: the name of the table's states and the live region that says each change in words. */
 export const STATUS_PANEL_CLASS =

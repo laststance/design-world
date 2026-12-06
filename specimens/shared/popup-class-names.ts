@@ -14,12 +14,12 @@ export const MENU_POPUP_CLASS =
   'min-w-52 max-w-[calc(100vw-1.5rem)] origin-(--transform-origin) rounded-xl border border-white/10 bg-neutral-900 p-1 text-sm text-neutral-100 shadow-[0_16px_48px_rgb(0_0_0/0.55)] outline-none data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 motion-safe:transition-[opacity,scale] motion-safe:duration-150 motion-safe:ease-out'
 
 /**
- * The shape and the highlight every menu item shares: 36 px tall, 44 px on a device with a touch screen. The item the
+ * The shape and the highlight every menu item shares: 40 px tall with a mouse, 44 px on a device with a touch screen. The item the
  * keyboard or the pointer is on (`data-highlighted`) lightens and takes an inset outline, and a disabled item
  * (`data-disabled`) dims and cannot be chosen, though the keys still stop on it.
  */
 const ITEM_BASE_CLASS =
-  'flex min-h-9 any-pointer-coarse:min-h-11 cursor-default select-none items-center gap-2 rounded-lg px-3 py-1.5 outline-0 data-disabled:pointer-events-none data-disabled:text-neutral-500 data-highlighted:bg-white/10 data-highlighted:outline-2 data-highlighted:-outline-offset-2 data-highlighted:outline-white/70 motion-safe:transition-colors motion-safe:duration-150'
+  'flex min-h-10 any-pointer-coarse:min-h-11 cursor-default select-none items-center gap-2 rounded-lg px-3 py-1.5 outline-0 data-disabled:pointer-events-none data-disabled:text-neutral-500 data-highlighted:bg-white/10 data-highlighted:outline-2 data-highlighted:-outline-offset-2 data-highlighted:outline-white/70 motion-safe:transition-colors motion-safe:duration-150'
 
 /** A menu item that does something: neutral text. */
 export const MENU_ITEM_CLASS = `${ITEM_BASE_CLASS} text-neutral-100 data-highlighted:text-white data-highlighted:active:bg-white/20`
@@ -42,9 +42,9 @@ export const MENU_MARK_CLASS =
 export const MENU_SHORTCUT_CLASS =
   'ms-auto ps-4 text-xs text-neutral-400 data-highlighted:text-neutral-200'
 
-/** The shape of the button that opens a menu: 36 px tall, 44 px on a device with a touch screen. */
+/** The shape of the button that opens a menu: 40 px tall with a mouse, 44 px on a device with a touch screen. */
 export const MENU_TRIGGER_SHAPE_CLASS =
-  'relative inline-flex h-9 shrink-0 any-pointer-coarse:h-11 items-center justify-center gap-2 rounded-md border px-3 text-sm font-medium'
+  'relative inline-flex h-10 shrink-0 any-pointer-coarse:h-11 items-center justify-center gap-2 rounded-md border px-3 text-sm font-medium'
 
 /**
  * The button that opens a menu: the site's quiet button, a step lighter while its menu is open (`data-popup-open`, and

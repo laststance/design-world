@@ -39,9 +39,9 @@ export const FIELD_ERROR_CLASS =
 /** The mark in front of an error message. */
 export const ERROR_ICON_CLASS = 'mt-0.5 size-4 shrink-0'
 
-/** The shape every button of these specimens shares: 36 px tall, 44 px on a device with a touch screen. */
+/** The shape every button of these specimens shares: 40 px tall with a mouse, 44 px on a device with a touch screen. */
 const BUTTON_SHAPE_CLASS =
-  'relative inline-flex h-9 any-pointer-coarse:h-11 shrink-0 items-center justify-center gap-2 rounded-md border px-4 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+  'relative inline-flex h-10 any-pointer-coarse:h-11 shrink-0 items-center justify-center gap-2 rounded-md border px-4 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
 /** The main action of a form: the one light button of the page. A disabled one dims and keeps its shape. */
 export const PRIMARY_BUTTON_CLASS = `${BUTTON_SHAPE_CLASS} border-transparent bg-neutral-100 text-neutral-950 hover:bg-white active:bg-neutral-300 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-neutral-100`
