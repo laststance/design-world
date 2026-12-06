@@ -32,7 +32,7 @@
     - list:
       - listitem:
         - heading "Ready, with Load more" [level=3]
-        - paragraph: The list rests with more to load, and the button is the keyboard’s way to the next batch.
+        - paragraph: The list rests with more to load, and the button is the keyboard's way to the next batch.
       - listitem:
         - heading "Loading" [level=3]
         - paragraph: Placeholder rows keep the room the next notes will take, so nothing below jumps.

@@ -72,7 +72,7 @@ export default function AestheticUsability(): ReactElement {
           <h1 className="text-xl font-semibold text-neutral-50">
             Aesthetic-usability effect
           </h1>
-          <p className="text-sm text-neutral-300">
+          <p data-specimen-intro className="text-sm text-neutral-300">
             Do the same task on the same form four times, once plain and once
             polished, twice each. Tap how easy it felt first. Then see how it
             went.

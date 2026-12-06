@@ -12,7 +12,7 @@
   - paragraph: From tomorrow the task is added to each day as not done. Turn it off to stop; what is already done stays.
   - checkbox "Leave it out of today only"
   - text: Leave it out of today only Reading
-  - paragraph: "Next added: tomorrow. Today’s choice is not undone by reopening the app."
+  - paragraph: "Next added: tomorrow. Today's choice is not undone by reopening the app."
   - region "States":
     - heading "States" [level=2]
     - paragraph: The screen is live. Each state the idea has is named here.
@@ -21,8 +21,8 @@
     - term: "On"
     - definition: "The switch is green and the note says what will happen from tomorrow: added as not done, never as done."
     - term: Left out of today only
-    - definition: A second check box, shown while the switch is on, takes today’s copy off the list. The task stays on the routine and comes back tomorrow.
+    - definition: A second check box, shown while the switch is on, takes today's copy off the list. The task stays on the routine and comes back tomorrow.
     - term: Hover and focus
-    - definition: The switch’s edge brightens under the pointer, and a blue ring stands off it while the keyboard is on it.
+    - definition: The switch's edge brightens under the pointer, and a blue ring stands off it while the keyboard is on it.
     - term: Press
     - definition: The knob stretches while the switch is held. Space or a tap flips the switch at once; there is no Save to forget.

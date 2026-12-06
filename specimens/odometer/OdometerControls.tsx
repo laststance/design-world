@@ -141,6 +141,7 @@ export function OdometerControls({
         Reset to 0
       </Button>
       <NumberField.Root
+        className="max-[30rem]:basis-full"
         id={FIELD_ID}
         max={MAX_VALUE}
         min={MIN_VALUE}

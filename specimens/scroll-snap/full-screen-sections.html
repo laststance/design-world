@@ -332,7 +332,8 @@
     align-content: center;
     justify-items: start;
     gap: 8px;
-    height: 100%;
+    /* A strip of the next section shows under this one, so that a phone, which draws no scroll bar, says the box holds more. */
+    height: calc(100% - 2.5rem);
     padding: 20px 24px;
     scroll-snap-align: start;
     scroll-snap-stop: normal;

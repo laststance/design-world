@@ -66,7 +66,7 @@ export default function PromoCorner({
         <h1 className={PAGE_HEADING_CLASS} ref={heading} tabIndex={-1}>
           Plans
         </h1>
-        <p className={PAGE_TEXT_CLASS}>
+        <p data-specimen-intro className={PAGE_TEXT_CLASS}>
           A page with its own work to do: the card below it asks for nothing and
           waits until it is closed.
         </p>

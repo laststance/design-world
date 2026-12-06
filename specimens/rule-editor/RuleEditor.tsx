@@ -99,7 +99,7 @@ export default function RuleEditor(): ReactElement {
             <h1 className="text-xl font-semibold text-neutral-50">
               Smart folder rules
             </h1>
-            <p className="text-sm text-neutral-300">
+            <p data-specimen-intro className="text-sm text-neutral-300">
               Choose what a file must be to appear in this folder. The files
               below follow every change you make.
             </p>

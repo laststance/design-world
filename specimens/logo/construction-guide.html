@@ -324,11 +324,15 @@
   }
 
   .sp .lg-measures {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr));
+    display: flex;
+    flex-wrap: wrap;
     gap: 6px 16px;
     font-size: 0.875rem;
     color: #d4d4d4;
+  }
+  .sp .lg-measures > * {
+    flex: 1 1 min(100%, 10.5rem);
+    min-width: 0;
   }
   .sp .lg-m-name {
     display: block;
@@ -370,10 +374,14 @@
 
   /* The key: each state held still as a picture that takes no focus */
   .sp .lg-states {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+    display: flex;
+    flex-wrap: wrap;
     gap: 12px;
     align-items: start;
+  }
+  .sp .lg-states > * {
+    flex: 1 1 min(100%, 9rem);
+    min-width: 0;
   }
   .sp .lg-states li {
     display: grid;

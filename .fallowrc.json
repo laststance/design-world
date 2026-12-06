@@ -263,6 +263,7 @@
           "specimens/machine-measures.test.ts",
           "specimens/real-names.test.ts",
           "specimens/shown-words.ts",
+          "specimens/specimen-marks.test.ts",
           "specimens/specimen-spelling.test.ts"
         ]
       },

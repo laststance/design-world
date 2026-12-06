@@ -56,7 +56,7 @@
         - paragraph: "A tile with no focus: flat, in its row, with no ring. Only one tile of the screen has the focus at a time."
       - listitem:
         - heading "Focus moved" [level=3]
-        - paragraph: The tile that an arrow reached takes a big white ring and a lift. The ring is the reader’s place, so it is large and never off.
+        - paragraph: The tile that an arrow reached takes a big white ring and a lift. The ring is the reader's place, so it is large and never off.
       - listitem:
         - heading "Pressed" [level=3]
         - paragraph: "OK is held down: the lifted tile sinks back and darkens, with an amber ring. Letting go selects it."

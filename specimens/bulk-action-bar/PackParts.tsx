@@ -736,7 +736,9 @@ export function PackPageFrame({
     <div className={`${PACK_PAGE_CLASS} ${hasFloatingBar ? 'pb-44' : 'pb-8'}`}>
       <header className="flex flex-col gap-2">
         <h1 className="text-xl font-semibold text-neutral-50">{title}</h1>
-        <p className={PACK_LEAD_CLASS}>{lead}</p>
+        <p data-specimen-intro className={PACK_LEAD_CLASS}>
+          {lead}
+        </p>
       </header>
       {children}
     </div>

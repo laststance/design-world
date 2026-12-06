@@ -179,7 +179,7 @@
       </p>
       <div class="cb"><span class="tl"></span><span class="bl cl"></span></div>
     </section>
-    <section class="cell">
+    <section class="cell wide">
       <h2 class="state">Reduced motion</h2>
       <p class="note">
         With reduced motion the ball jumps straight to the settled position. No
@@ -429,9 +429,13 @@
     display: inline;
   }
   .sp .pls {
-    display: grid;
+    display: flex;
+    flex-wrap: wrap;
     gap: 16px;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  }
+  .sp .pls > * {
+    flex: 1 1 min(100%, 9rem);
+    min-width: 0;
   }
   .sp .pl {
     display: grid;

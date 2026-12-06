@@ -63,6 +63,7 @@ function DeclineAcceptDialog({ consent }: NoticeProps): ReactElement {
         <Dialog.Backdrop className={DIALOG_BACKDROP_CLASS} />
         <Dialog.Popup
           className={DIALOG_POPUP_CLASS}
+          data-covers-by-design="the variant is the cookie notice as a modal, and its open card lies over the page it asks about"
           data-specimen-overlay=""
           // The dialog is the first layer and has no opener: its answer hands the focus to "Cookie settings", not the body
           finalFocus={consent.settingsRef}

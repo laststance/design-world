@@ -531,9 +531,13 @@
 
   /* Desktop and phone side by side, and the phone's own button under the launcher. */
   .sp .pair {
-    display: grid;
+    display: flex;
+    flex-wrap: wrap;
     gap: 16px;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  }
+  .sp .pair > * {
+    flex: 1 1 min(100%, 13rem);
+    min-width: 0;
   }
   .sp .tagged {
     display: grid;

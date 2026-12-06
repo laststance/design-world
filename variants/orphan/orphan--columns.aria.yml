@@ -40,4 +40,4 @@
   - paragraph: For a short paragraph, a caption or a table row, the block is not allowed to split at all.
   - heading "The rules that draw these pages" [level=2]
   - code: ".page { columns: 2; orphans: 2; } .page h3 { break-after: avoid; } .page figure { break-inside: avoid; }"
-  - paragraph: "Ask for the outcome and let the browser place the break: the reader’s window, font size and zoom all move where a column ends. These rules only mean something where there are fragments to break between, such as columns and print."
+  - paragraph: "Ask for the outcome and let the browser place the break: the reader's window, font size and zoom all move where a column ends. These rules only mean something where there are fragments to break between, such as columns and print."

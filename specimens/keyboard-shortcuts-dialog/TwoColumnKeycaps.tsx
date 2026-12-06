@@ -150,6 +150,7 @@ export default function TwoColumnKeycaps({
         <Dialog.Backdrop className={BACKDROP_CLASS} />
         <Dialog.Popup
           className={POPUP_CLASS}
+          data-covers-by-design="the entry is the shortcuts dialog itself, and its open card lies over the page it lists keys for"
           data-specimen-overlay=""
           finalFocus={() => previousFocus.current ?? opener.current}
           initialFocus={closeControl}

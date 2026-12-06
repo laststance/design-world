@@ -143,7 +143,7 @@ export const NAMED_STATES: readonly NamedState[] = [
     id: 'events',
     name: 'Has events',
     description:
-      'A dot under the number marks a day with events. The dot is only a picture: the day’s name says how many, and the list beside the grid names them.',
+      "A dot under the number marks a day with events. The dot is only a picture: the day's name says how many, and the list beside the grid names them.",
     sample: <DaySample hasEvents number={11} />,
   },
   {

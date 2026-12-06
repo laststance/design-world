@@ -8,7 +8,7 @@
   "keptBecause": "Each option card shows its name, its palette as swatches and two thumbnails of the same sample content, a page and a phone, so the reader compares looks and not names, and the card under the pointer lifts to a lighter panel.",
   "platform": "desktop",
   "movesByItself": false,
-  "stillState": "open",
+  "stillState": "closed",
   "specimen": "choice-cards/StylePicker.tsx",
   "sourceHash": "107538f1c1d69495fb403b73f4479076cc5811e5f7e8281f348bed2b9a324a66"
 }

@@ -77,7 +77,7 @@ export function EmptyBody({ filter }: EmptyBodyProps): ReactElement {
     <p className={EMPTY_BODY_CLASS} data-empty="">
       {filter.trim() === ''
         ? 'The grid holds no record.'
-        : `No record matches “${filter.trim()}”. Clear the filter to see every record again.`}
+        : `No record matches "${filter.trim()}". Clear the filter to see every record again.`}
     </p>
   )
 }

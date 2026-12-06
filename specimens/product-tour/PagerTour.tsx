@@ -146,6 +146,7 @@ export default function PagerTour({
         <Dialog.Backdrop className={BACKDROP_CLASS} />
         <Dialog.Popup
           className={TOUR_LAYER_CLASS}
+          data-covers-by-design="the variant is the modal tour itself, and its open card lies over the page it tours"
           data-specimen-overlay=""
           initialFocus={nextRef}
           onKeyDown={moveByKey}

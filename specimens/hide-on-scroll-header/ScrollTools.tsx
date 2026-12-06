@@ -68,7 +68,7 @@ export function ScrollTools({
           px. Last move: {DIRECTION_WORDS[direction]}.
         </p>
       </div>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2 max-[30rem]:[&>*]:grow">
         <Button className={TOOL_BUTTON_CLASS} onClick={onScrollDown}>
           Scroll down 240 px
         </Button>

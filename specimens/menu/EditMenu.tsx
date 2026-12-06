@@ -133,7 +133,10 @@ export default function EditMenu({
             <span className={STATUS_LABEL_CLASS}>Last choice: </span>
             {state.message}
           </p>
-          <KeyList heading="Keys" rows={KEY_ROWS} />
+          {/* From 40rem the open menu (13rem wide and a gap) hangs at the right: the keys stand in a column that ends before it */}
+          <div className="min-[40rem]:pr-[14.5rem]">
+            <KeyList heading="Keys" rows={KEY_ROWS} />
+          </div>
         </PopupDemoPage>
       </div>
     </AppScreen>

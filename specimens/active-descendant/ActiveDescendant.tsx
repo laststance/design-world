@@ -91,7 +91,7 @@ export default function ActiveDescendant(): ReactElement {
           <h1 className="text-xl font-semibold text-neutral-50">
             Active descendant
           </h1>
-          <p className="text-sm text-neutral-300">
+          <p data-specimen-intro className="text-sm text-neutral-300">
             The field keeps the focus and an attribute names the option the
             arrow keys have highlighted. Type, press Down Arrow, then Enter.
           </p>

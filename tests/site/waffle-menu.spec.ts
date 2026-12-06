@@ -7,8 +7,8 @@ import { pressTab, pressTabToControl } from './tab-key.ts'
 /** The page of the Waffle menu specimen, which the tests open on its own, with the panel closed. */
 const WAFFLE_PAGE = '/specimens/waffle-menu--app-launcher?state=closed'
 
-/** The same page as a reader finds it from the start: the variant's still state, with the panel open. */
-const WAFFLE_PAGE_AS_STILL = '/specimens/waffle-menu--app-launcher'
+/** The same page asked to start with the panel open: the variant arrives shut (v1-scan-S04-1), and the address gives the open panel. */
+const WAFFLE_PAGE_ASKED_OPEN = '/specimens/waffle-menu--app-launcher?state=open'
 
 /**
  * Opens the page and waits until its island has run.
@@ -499,14 +499,14 @@ test('with no apps the panel says No apps yet, closes with Escape and returns th
   await expect(appsButton(page)).toBeFocused()
 })
 
-test('the page as its still shows it starts with the panel open, and Escape closes the panel and leaves the page', async ({
+test('the page asked to start open has the panel open, and Escape closes the panel and leaves the page', async ({
   page,
 }) => {
   // Arrange
   await page.setViewportSize({ width: 1280, height: 800 })
 
   // Act
-  await openPage(page, WAFFLE_PAGE_AS_STILL)
+  await openPage(page, WAFFLE_PAGE_ASKED_OPEN)
 
   // Assert
   await expect(page.getByRole('dialog', { name: 'Apps' })).toBeVisible()

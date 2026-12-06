@@ -28,6 +28,6 @@
     - term: Switch off
     - definition: A routine whose switch is off stays in the list.
     - term: Press on the switch
-    - definition: The knob stretches while the switch is held, as it does in the task’s own edit screen.
+    - definition: The knob stretches while the switch is held, as it does in the task's own edit screen.
     - term: Hover, press and focus
     - definition: A tab brightens under the pointer and darkens while it is pressed; a blue ring runs round it while the keyboard is on it. Arrow keys move between tabs.

@@ -1,5 +1,46 @@
-- alertdialog "Discard this draft?":
-  - heading "Discard this draft?" [level=2]
-  - paragraph: Trip ideas has 214 unsaved words. If you discard it, they cannot be brought back.
-  - button "Keep editing"
-  - button "Discard draft"
+- main:
+  - heading "Notes" [level=1]
+  - paragraph: "Press an opener. Each dialog needs an answer: the buttons and Escape close it, and a press on the dimmed page does not. Nothing is saved or discarded."
+  - region "Try it":
+    - list "Interruptions":
+      - listitem:
+        - button "Sync notes"
+        - paragraph: "An error to acknowledge: one button, because there is nothing to decide."
+      - listitem:
+        - button "Close draft"
+        - paragraph: "A question with a cost: two buttons, and focus starts on the safe one."
+      - listitem:
+        - button "Import a file"
+        - paragraph: "Long words: the text wraps, an unbroken name breaks, and the buttons stack on a narrow screen."
+    - status: "Last answer: No dialog has been answered yet."
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the alert dialog, held still and named. Use the openers above to see each one as it happens.
+    - list:
+      - listitem:
+        - heading "Closed" [level=3]
+        - paragraph: "Until an opener is pressed the dialog is not in the page: Tab cannot reach it and a screen reader finds nothing."
+      - listitem:
+        - heading "Open, one button" [level=3]
+        - paragraph: An error the reader must acknowledge has one button, and focus lands on it. The title and the words are read when it opens.
+      - listitem:
+        - heading "Open, two buttons" [level=3]
+        - paragraph: A question with a cost opens with focus on the safe answer, never on the one that cannot be taken back.
+      - listitem:
+        - heading "Focus on the danger button" [level=3]
+        - paragraph: Tab moves to the second button, which gets the same white ring. Tab goes on round the dialog and never leaves it.
+      - listitem:
+        - heading "Hover" [level=3]
+        - paragraph: "The pointer is over a button: its surface gets lighter. A touch screen has no hover."
+      - listitem:
+        - heading "Press" [level=3]
+        - paragraph: "A mouse button or a finger is down on a button: its surface is at its darkest until it is let go."
+      - listitem:
+        - heading "Disabled while working" [level=3]
+        - paragraph: After the danger answer both buttons go dashed and dim, and the label says what is happening. They keep the focus, so the keyboard does not lose its place.
+      - listitem:
+        - heading "Press outside ignored" [level=3]
+        - paragraph: A press on the dimmed page does not close an alert dialog. The card takes a ring and says so, because the question still needs an answer.
+      - listitem:
+        - heading "Long text" [level=3]
+        - paragraph: A long title, a long file name and long labels wrap inside the card. The buttons stack on a narrow screen, and a long body scrolls above them.

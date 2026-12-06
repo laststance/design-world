@@ -162,7 +162,7 @@ export function nameProblemOf(
   )
   return twin === undefined
     ? null
-    : `A category named “${twin.name}” already exists.`
+    : `A category named "${twin.name}" already exists.`
 }
 
 /**
@@ -320,7 +320,7 @@ export function categoryReducer(
         ],
         activeId: id,
         nextNumber: state.nextNumber + 1,
-        message: `Created “${name}” and switched to it.`,
+        message: `Created "${name}" and switched to it.`,
       }
     }
     case 'edit': {

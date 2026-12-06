@@ -11,10 +11,10 @@
   - paragraph: Numbers are the order of the stops, as a swipe goes.
   - heading "Stops and what each says" [level=2]
   - list:
-    - listitem: 1 “Moss green mug, image”
-    - listitem: 2 “Moss mug”
-    - listitem: 3 “$18”
-    - listitem: 4 “Add to basket, button”
+    - listitem: 1 "Moss green mug, image"
+    - listitem: 2 "Moss mug"
+    - listitem: 3 "$18"
+    - listitem: 4 "Add to basket, button"
   - paragraph: "Works, but slow: four swipes to pass one card, and the price stands alone"
   - heading "Markup (made up, for a declarative phone toolkit)" [level=2]
   - text: "Column { Image(photo, contentDescription = \"Moss green mug\") Text(\"Moss mug\") Text(\"$18\") Button(onClick = addToBasket) { Text(\"Add to basket\") } }"

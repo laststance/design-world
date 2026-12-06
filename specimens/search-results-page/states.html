@@ -31,7 +31,7 @@
         <div class="col">
           <div class="reg">
             <p class="rn">Result count</p>
-            <p class="rc">24 results for &ldquo;invoice&rdquo;</p>
+            <p class="rc">24 results for "invoice"</p>
           </div>
           <div class="reg">
             <p class="rn">Result list</p>
@@ -58,7 +58,7 @@
           </div>
           <div class="reg">
             <p class="rn">Pager</p>
-            <div class="row">
+            <div class="row pager">
               <a
                 class="pg cur"
                 href="#sp-top"
@@ -93,7 +93,7 @@
         </div>
         <div class="reg">
           <p class="rn">Result count</p>
-          <p class="rc">24 results for &ldquo;invoice&rdquo;</p>
+          <p class="rc">24 results for "invoice"</p>
         </div>
         <div class="reg">
           <p class="rn">Result list</p>
@@ -165,7 +165,7 @@
         </details>
         <div class="reg">
           <p class="rn">Result count</p>
-          <p class="rc">24 results for &ldquo;invoice&rdquo;</p>
+          <p class="rc">24 results for "invoice"</p>
         </div>
         <div class="reg">
           <p class="rn">Result list</p>
@@ -276,6 +276,12 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 12px;
+  }
+  .sp .row.pager {
+    gap: 4px;
+  }
+  .sp .row.pager > * {
+    flex-grow: 1;
   }
   .sp .stack {
     display: grid;

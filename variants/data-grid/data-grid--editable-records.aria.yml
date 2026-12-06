@@ -204,7 +204,7 @@
         - paragraph: "The value is not allowed: the line round the field turns dashed and rose, the word Not allowed marks the cell, and the status says why."
       - listitem:
         - heading "Selected row" [level=3]
-        - paragraph: The row’s check box is ticked and its surface is lighter; the page counts the selected rows in words.
+        - paragraph: The row's check box is ticked and its surface is lighter; the page counts the selected rows in words.
       - listitem:
         - heading "Sorted ascending" [level=3]
         - paragraph: The header of the sorted column carries an arrow that points up and says ascending to a screen reader; the smallest value is first.
