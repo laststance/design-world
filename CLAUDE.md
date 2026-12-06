@@ -192,6 +192,23 @@ A reference site about interface design for developers who build UI with a codin
   phrases added to every entry alike, as round 5 added its second ten, so that no third outweighs the rest, or a words'
   coverage that a page's number of phrases does not tilt; a meaning model alone is worth at most 8 of B at three times
   the file.
+- Round 10 (2026-12-07, issue #361) kept nothing, and stopped at its pilot. The lever was phrases added evenly to every
+  live entry, up to ten more of each language (the cap raised to thirty for the trial), by fresh writers who saw each
+  entry's page and its `notTheSameAs` entries' pages and never a question, each new phrase checked by a script to bring a
+  content word (a pair of characters with a kanji or katakana in Japanese) that no field of the entry held, and to be no
+  name of the entry or of a neighbour. A pilot of 60 entries (`sha256("round10:<id>")`, 30 of A's and 30 of B's) was to
+  decide before the other 401 were written: 59 got ten of each language (text-truncation none, two writers crossed on it),
+  with no phrase the check flagged. A 788 to 786, B 833 to 821 (English 411 to 408, Japanese 422 to 413; dev 438 to 436,
+  fresh 320 to 315, spent 353 to 345, meaning 381 to 382, reviewers and names as they were). B's questions of the 30
+  pilot entries went from 100 to 99 of 109, the rest of B from 733 to 722 of 808 (Japanese 374 to 365), so the rule of the
+  pilot (its B entries do not rise and the rest of B falls) stopped the round. Both signals lost: the words alone on B 806
+  to 797, the meaning alone 690 to 676 (English 356 to 350, Japanese 334 to 326). An entry with thirty phrases matches more
+  questions in the words (its keyword field's median grew to 1,739 characters against 1,079) and its bags' means lie
+  nearer more questions in the meaning, and the ten new phrases did not lift its own questions. The search file grew
+  from 787,637 to 818,194 bytes gzipped for the 60 entries (3.9 %, about 30 % if all 461 had theirs); the index build was
+  timed at 611 to 775 ms on the base and 976 to 1,142 ms on the pilot on a loaded machine, not alternated, so no number of
+  the build is claimed. Round 5's second ten gained 1.9 points when every entry had ten; a third ten does not gain on the
+  entries that get it, so writing it for all 461 was not done. The proof was not asked again and stays at 170.
 - The same patch also changes what a reader sees of a search, and none of how it ranks (the little words, the plural
   fold and the separator moved from `orama-index.ts` to `src/search/words.ts`, which the dialog's marks read too):
   the dialog's `highlight` marks whole words the way the index matches them, its windows of text begin and end
