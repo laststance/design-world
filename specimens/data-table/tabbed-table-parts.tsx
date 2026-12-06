@@ -149,7 +149,7 @@ export function RowMenu({
     <Menu.Root>
       <Menu.Trigger
         aria-label={`Actions for ${task.title}`}
-        className="grid size-11 cursor-pointer place-items-center rounded-lg text-neutral-300 hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:brightness-[0.82] data-popup-open:bg-white/10"
+        className="grid size-11 cursor-pointer place-items-center rounded-lg text-neutral-300 hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:brightness-[0.82] data-popup-open:bg-white/10 motion-safe:transition-colors motion-safe:duration-150"
       >
         <ScreenIcon className="size-5" name="kebab" />
       </Menu.Trigger>

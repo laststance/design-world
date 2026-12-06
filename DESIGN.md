@@ -896,6 +896,12 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   `specimens/real-names.test.ts`, which reads the files a reader sees (only the files that can hold a name are
   parsed), lists the names by kind, proves itself on one wrong specimen of each kind, and fails on an allowance that
   no longer finds its words. A new name goes in its list.
+- **A specimen names no real person either** (the review of #235, `pr235-dr-1`). A colour specimen that states the
+  method of a published simulation says what the method is ("a published physiologically-based model of colour-vision
+  deficiency, 2009, at full severity, applied in linear sRGB") and never the surnames of the paper's authors: the paper
+  is cited whole where sources stand, in the entry's `read` list, and a code comment keeps its citation
+  (`lib/colour-vision.ts`). Held by `specimens/real-names.test.ts` (the kind "author of a published method": Machado,
+  Oliveira, Fernandes); a new paper's authors go in that list.
 - Sibling variants share one fake application (`specimens/shared/`) and its sample data, so they differ only in the
   pattern itself. One exception: a set of ideas tried in a product (variants of `origin: trial`) that joins an entry
   which already has a variant of another origin runs on its own made-up application, shared inside the set. A tab
@@ -1036,7 +1042,9 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   printed text paints the same pixels. Proof: `tests/site/chroma-gamut-specimens.spec.ts`,
   `tests/site/palette-banding-specimens.spec.ts` and `tests/site/glass-scroll-chart-specimens.spec.ts`.
 - **A palette is judged under colour-vision simulation and in greyscale.** A specimen that shows categories states the
-  method of its simulation (Machado, Oliveira and Fernandes 2009, severity 1.0, applied in linear sRGB) and, for normal
+  method of its simulation without the names of its authors, since a specimen names no real person (a published
+  physiologically-based model of colour-vision deficiency, 2009, severity 1.0, applied in linear sRGB; the paper stands
+  in the entry's `read` list, where sources are named whole) and, for normal
   vision, deuteranopia and protanopia, the least pairwise OKLab distance (times 100; under 2 reads as one colour), and
   offers each view beside greyscale. The colours are found by a search, never by eye, and every mark carries its name
   beside it. A claim of equal lightness states the range that the painted bars measure.

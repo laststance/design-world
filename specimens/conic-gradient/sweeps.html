@@ -272,6 +272,10 @@ background: conic-gradient(
       border-color: #b3b3b3;
       background: #2c2c2c;
     }
+    .sp .opt:hover:has(input:checked) {
+      border-color: #7cb7ff;
+      background: #1b3350;
+    }
   }
   .sp .opt:has(input:checked) {
     border-color: #7cb7ff;
@@ -281,6 +285,10 @@ background: conic-gradient(
   .sp .opt.is-focus {
     outline: 3px solid #7cb7ff;
     outline-offset: 2px;
+  }
+  /* A press shows as a shade for every reader */
+  .sp .opt:active {
+    filter: brightness(0.82);
   }
   .sp .opt span::before {
     content: '' / '\25CB  ';
@@ -303,6 +311,21 @@ background: conic-gradient(
   .sp .opt.chk input:checked + span::before {
     content: '' / '\25A0  ';
     background: currentColor;
+  }
+  /* The give of a press and the fade of a hover only where motion is welcome */
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .opt {
+      transition:
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        filter 150ms ease-out;
+    }
+    .sp .opt span {
+      transition: scale 150ms ease-out;
+    }
+    .sp .opt:active span {
+      scale: 0.96;
+    }
   }
 
   /* A listing of made-up markup or values */

@@ -12,7 +12,7 @@ export const DOCS_HEADER_CLASS =
   'shrink-0 border-b border-white/10 bg-slate-900 text-slate-100'
 
 /** A section link of the header: a pill, the current one lit and heavier. */
-export const SECTION_LINK_CLASS = `flex min-h-10 any-pointer-coarse:min-h-11 items-center rounded-full px-4 text-sm font-medium text-slate-300 hover:bg-white/10 hover:text-white aria-[current=true]:bg-white/15 aria-[current=true]:text-white ${ANSWER_CLASS}`
+export const SECTION_LINK_CLASS = `flex min-h-10 any-pointer-coarse:min-h-11 items-center rounded-full px-4 text-sm font-medium text-slate-300 hover:bg-white/10 hover:text-white aria-[current=true]:bg-white/15 aria-[current=true]:text-white aria-[current=true]:hover:bg-white/25 ${ANSWER_CLASS}`
 
 /** The search button: a pill with its words and the key that opens it. */
 export const SEARCH_BUTTON_CLASS = `ml-auto flex min-h-10 any-pointer-coarse:min-h-11 cursor-pointer items-center gap-2 rounded-full bg-white/10 px-4 text-sm text-slate-200 hover:bg-white/15 ${ANSWER_CLASS}`
