@@ -75,7 +75,7 @@ test('names the text-wrap shorthand, text-wrap-mode and white-space of a style s
 
 /**
  * Tells whether a document holds the rule that keeps the line of an inline code from growing a pixel on the runner:
- * every `code` that is not in a `pre`, a `div` or a `section` and has no `leading-*` class has a line height of `1`
+ * every `code` that is not in a `pre`, a `div` or a `section` and has no `leading-*` class and is no `code.whole` has a line height of `1`
  * (`DESIGN.md`, "An inline `code` has a line height under its line's, and the document gives it one").
  *
  * The tests below call it with the text of `SpecimenDocument.astro` and with documents that lack the rule.
@@ -85,14 +85,14 @@ test('names the text-wrap shorthand, text-wrap-mode and white-space of a style s
  *
  * @example
  * ```ts
- * hasCodeLineHeightRule("<style>:where(:not(pre, div, section) > code:not([class*='leading-'])) { line-height: 1; }</style>") // => true
+ * hasCodeLineHeightRule("<style>:where(:not(pre, div, section) > code:not([class*='leading-'], .whole)) { line-height: 1; }</style>") // => true
  * ```
  */
 function hasCodeLineHeightRule(source: string): boolean {
   const sheets = [...source.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/gu)]
     .map((block) => (block[1] ?? '').replaceAll(/\/\*[\s\S]*?\*\//gu, ''))
     .join('\n')
-  return /:where\(:not\(pre, div, section\) > code:not\(\[class\*=["']leading-["']\]\)\)\s*\{\s*line-height:\s*1;\s*\}/u.test(
+  return /:where\(:not\(pre, div, section\) > code:not\(\[class\*=["']leading-["']\], \.whole\)\)\s*\{\s*line-height:\s*1;\s*\}/u.test(
     sheets,
   )
 }
@@ -112,10 +112,10 @@ test('names a document that has no line height for the code, a rule that a comme
   // Arrange
   const neither = '<style>code { color: red; }</style>'
   const commentedOut =
-    "<style>/* :where(:not(pre, div, section) > code:not([class*='leading-'])) { line-height: 1; } */ p { color: red; }</style>"
+    "<style>/* :where(:not(pre, div, section) > code:not([class*='leading-'], .whole)) { line-height: 1; } */ p { color: red; }</style>"
   const forEveryCode = '<style>:where(code) { line-height: 1; }</style>'
   const intended =
-    "<style>:where(:not(pre, div, section) > code:not([class*='leading-'])) { line-height: 1; }</style>"
+    "<style>:where(:not(pre, div, section) > code:not([class*='leading-'], .whole)) { line-height: 1; }</style>"
 
   // Act
   const found = {
@@ -173,7 +173,7 @@ test('the specimen document sets a line height only on the page, the waiting tex
   // Assert
   expect(rules).toEqual([
     '.static-specimen: 1.5',
-    ":where(:not(pre, div, section) > code:not([class*='leading-'])): 1",
+    ":where(:not(pre, div, section) > code:not([class*='leading-'], .whole)): 1",
     '.specimen-waiting: 1.5',
   ])
 })

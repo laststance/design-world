@@ -186,8 +186,9 @@ const { title } = Astro.props
      (`DESIGN.md`, "An inline code has a line height under its line's"). No specificity, and no layer: it beats a
      utility (`text-xs`), and a rule of the specimen's own (`.sp code`) beats it. A code inside a `pre` keeps its lines, a
      code that is the item of a flex or grid box (a `div` or a `section` holds it) is a box of its own with the height its
-     parent gives it, and a code with a `leading-*` of its own keeps it (a rule of no layer would beat the utility). */
-  :where(:not(pre, div, section) > code:not([class*='leading-'])) {
+     parent gives it, a code with a `leading-*` of its own keeps it (a rule of no layer would beat the utility), and a code
+     that stands whole (`code.whole`, an inline-block that can take two lines) keeps the line height of its line. */
+  :where(:not(pre, div, section) > code:not([class*='leading-'], .whole)) {
     line-height: 1;
   }
 

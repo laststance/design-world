@@ -1361,7 +1361,7 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
     `specimens/inline-validation` stood at 14px on a 20px line: the line was two pixels taller on the Mac, and the
     look of the still differed on the runner).
   - **An inline `code` has a line height under its line's, and the document gives it one.** `SpecimenDocument.astro`
-    sets `line-height: 1` on every `code` that is not in a `pre`, a `div` or a `section` and has no `leading-*` class (no
+    sets `line-height: 1` on every `code` that is not in a `pre`, a `div` or a `section` and has no `leading-*` class and is no `code.whole` (no
     specificity and no layer: it beats a utility such as `text-xs`, so a `code` that needs its own line height sets a
     `leading-*`, which it then keeps, or a rule of its own, which beats it; a `code` that a `div` or a `section`
     holds is the item of a flex or grid box, a box of its own with the height its parent gives it: the rows of the type
