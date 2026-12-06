@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
@@ -23,6 +25,37 @@ const LEAST_LUMINANCE_SPREAD = 0.05
 
 /** The least share of its natural size at which a tile draws its still, so that a specimen's print stays readable. */
 const LEAST_STILL_SCALE = 0.55
+
+/** The most that a tile enlarges its still: a quarter, past which a recorded still's print goes soft. */
+const MOST_STILL_SCALE = 1.25
+
+/**
+ * Reads the crop that a cover's variant file names.
+ *
+ * @param stillAddress - The address of the cover's still, `/stills/<variant id>.png`.
+ * @returns The crop (`x`, `y` and `width`, in the still's own pixels).
+ * @throws When the variant file names no crop.
+ */
+function cropOfStill(stillAddress: string): {
+  x: number
+  y: number
+  width: number
+} {
+  const variantId = (stillAddress.split('/').at(-1) ?? '').replace('.png', '')
+  const entryId = variantId.split('--')[0] ?? ''
+  const variant: { areaCrop?: { x: number; y: number; width: number } } =
+    JSON.parse(
+      readFileSync(
+        new URL(`../../variants/${entryId}/${variantId}.json`, import.meta.url),
+        'utf8',
+      ),
+    )
+  // A cover with no crop would be shown whole, which a marked cover never is
+  if (variant.areaCrop === undefined) {
+    throw new Error(`${variantId} names no areaCrop`)
+  }
+  return variant.areaCrop
+}
 
 /**
  * Opens a page at a width and waits until the blocks of its arrival have settled, so that a tile is measured where it
@@ -340,11 +373,12 @@ for (const width of WIDTHS_PX) {
     expect(edgesByPage['/variants']?.inside).toBe(0)
   })
 
-  // protects=the 13 tiles of the Atlas show the centre of a marked still, enlarged 1.8 times, which has light, structure
-  // and a size to read, and no two tiles show one entry; fails_when=a tile goes back to a whole window at a third, a
-  // cover is a near-black block or one picture stands for two areas; no_claim=which still tells an area best is chosen
-  // by looking, and the choice is not judged here
-  test(`each tile of the Atlas shows a crop of its area's still: enlarged 1.8 times, lit, with structure, and drawn at 0.55 of its size or more (${width}px)`, async ({
+  // protects=the 13 tiles of the Atlas show the box that the marked variant's `areaCrop` names, which has light, structure
+  // and a size to read, drawn at 0.55 to 1.25 of the still's size, and no two tiles show one entry; fails_when=a tile goes
+  // back to a whole window at a third, shows another place than its crop, a cover is a near-black block or one picture
+  // stands for two areas; no_claim=which still tells an area best is chosen by looking, and that the crop's edges cross
+  // nothing is held by `features/indexes/area-cover-crops.test.ts`, which reads the pixels
+  test(`each tile of the Atlas shows the crop of its area's still: the box its variant names, lit, with structure, and drawn at 0.55 to 1.25 of its size (${width}px)`, async ({
     page,
   }) => {
     // Arrange
@@ -410,8 +444,13 @@ for (const width of WIDTHS_PX) {
           src: image.getAttribute('src') ?? '',
           mean,
           spread: Math.sqrt(variance),
-          zoom: imageRect.width / boxRect.width,
           drawnScale,
+          // The part of the still the box shows, in the still's own pixels from its top left corner
+          shown: {
+            x: (boxRect.left - imageRect.left) / drawnScale,
+            y: (boxRect.top - imageRect.top) / drawnScale,
+            width: boxRect.width / drawnScale,
+          },
         }
       })
     })
@@ -436,10 +475,24 @@ for (const width of WIDTHS_PX) {
         .filter(({ drawnScale }) => drawnScale < LEAST_STILL_SCALE)
         .map(({ src, drawnScale }) => `${src} at ${drawnScale.toFixed(2)}`),
     ).toEqual([])
-    // The still is enlarged 1.8 times inside its box (--still-zoom), not shown whole
-    expect(tiles.map(({ zoom }) => Math.round(zoom * 100) / 100)).toEqual(
-      tiles.map(() => 1.8),
-    )
+    expect(
+      tiles
+        .filter(({ drawnScale }) => drawnScale > MOST_STILL_SCALE)
+        .map(({ src, drawnScale }) => `${src} at ${drawnScale.toFixed(2)}`),
+    ).toEqual([])
+    // Each tile shows the box its variant names (the margins and the width are the style sheet's, from the tile's style),
+    // within a pixel of the still
+    expect(
+      tiles.map(({ src, shown }) => {
+        const crop = cropOfStill(src)
+        return [
+          src,
+          Math.abs(shown.x - crop.x) < 1,
+          Math.abs(shown.y - crop.y) < 1,
+          Math.abs(shown.width - crop.width) < 1,
+        ]
+      }),
+    ).toEqual(tiles.map(({ src }) => [src, true, true, true]))
     // No picture stands for two areas, and no entry for two
     expect(new Set(tiles.map(({ src }) => src)).size).toBe(tiles.length)
     expect(new Set(tiles.map(({ src }) => entryOf(src))).size).toBe(

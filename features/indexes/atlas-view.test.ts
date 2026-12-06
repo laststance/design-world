@@ -271,6 +271,33 @@ test('draws the tile’s picture from the marked variant of each area', () => {
   ])
 })
 
+test('gives the tile’s picture the style of the marked variant’s crop, and none to a cover that is shown whole', () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [
+      ...INDEX_FILES,
+      entryFile('grid', 'Grid', 'layout'),
+      entryFile('drawer', 'Drawer', 'components'),
+    ],
+    variantFiles: [
+      variantFile('grid--marked', 'grid', {
+        areaCover: true,
+        areaCrop: { x: 256, y: 144, width: 512 },
+      }),
+      variantFile('drawer--states', 'drawer'),
+    ],
+  })
+
+  // Act
+  const styles = atlasTiles(catalog).map((tile) => [tile.id, tile.coverStyle])
+
+  // Assert
+  expect(styles).toEqual([
+    ['components', ''],
+    ['layout', '--crop-zoom:2;--crop-left:0.5;--crop-top:0.28125'],
+  ])
+})
+
 test('gives an area whose entries have no still no picture, and still a tile with its name, count and sentence', () => {
   // Arrange
   const catalog = buildCatalog({

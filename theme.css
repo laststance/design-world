@@ -30,10 +30,6 @@
   --r-panel: 22px;
   --r-pill: 999px;
 
-  /* How much a tile of the Atlas enlarges a still, from its centre, so that the picture shows the part that tells the
-     area and not a whole window at a third (DESIGN.md, "A still in a tile"). */
-  --still-zoom: 1.8;
-
   /* The top bar's height. The bar itself, what sticks under it (Blume's sidebar and its contents column, the menu) and
      where a heading stops when a link scrolls to it all follow this one value. */
   --header-height: 4rem;
@@ -352,7 +348,7 @@ input[type='range'].drawn-range {
 
 /* The press: what a control does under the finger or the button, on every control of the site: a button, a tab, a
    pill drawn from a link, a select or a range the site draws, Blume's search button and "Skip to content", a row of the
-   page tree and the link to report a problem. Its face darkens. The shade is the static cue and stands for every
+   page tree, a link of the footer and the link to report a problem. Its face darkens. The shade is the static cue and stands for every
    reader, under reduced motion too; only what moves stands under `no-preference`: what is on the control gives a
    little, and the shade, the give and the fade of a hover run over one short time, so that a release in the middle of
    a press eases back and never snaps. The control itself keeps its size, because one that shrank would slip away from
@@ -373,6 +369,7 @@ input[type='range'].drawn-range {
   [data-blume-search-open],
   body > a[href='#blume-content'],
   [data-blume-nav-tree] a,
+  [data-blume-footer] a,
   .entry-report,
   [data-blume-search-dialog] [role='option'],
   [data-blume-search-miss] a,
@@ -391,13 +388,22 @@ input[type='range'].drawn-range {
         color var(--dur-hint) ease-out,
         filter var(--dur-hint) ease-out,
         rotate var(--dur-hint) var(--ease-out),
-        scale var(--dur-hint) var(--ease-out);
+        scale var(--dur-hint) var(--ease-out),
+        text-decoration-color var(--dur-hint) ease-out;
     }
 
     &:active > * {
       scale: var(--press-scale);
     }
   }
+}
+
+/* A drawn select keeps the press's shade for as long as its picker is open. A press on a select opens the browser's own
+   picker, and Chromium then ends the select's `:active` at once (WebKit and Firefox hold it for as long as the button is
+   down), so the press of the list above never showed there: the select looked as it did under the pointer. `:open` is
+   true in the three engines from the press on, and the shade is the same token, outside the motion block. */
+select.drawn-select:open {
+  filter: brightness(var(--press-brightness));
 }
 
 /* A pill with an icon at its start has 14px before the icon and 16px after its words: the icon's own side is lighter,
@@ -562,12 +568,15 @@ body {
     min-height: 0;
   }
 
+  /* The tree's box is the one that scrolls in the menu, so a row that the keyboard brings into view stops below the two stuck
+     names here too: the drawer's own scroll padding (page-tree.css) is another scroller's. */
   [data-menu-tree] {
     flex: 1 1 auto;
     min-height: 0;
     padding-block-end: var(--space-48);
     overflow-y: auto;
     overscroll-behavior: contain;
+    scroll-padding-block-start: calc(2 * var(--tree-row));
   }
 
   /* The menu covers the whole page under the bar, so the cover Blume lays over the page to take a press outside its
@@ -577,10 +586,33 @@ body {
   }
 }
 
-/* A window too short for the sections and a stretch of tree both (a phone on its side): the whole menu scrolls
-   instead, the sections with it. */
-@media (width < 64rem) and (height < 30rem) {
+/* A window too short for the sections above a stretch of tree (a phone on its side, 844 by 390) has the two side by
+   side: the sections stand still in a column at the menu's start (MobileNav.astro and SectionLinks.astro draw it: seven
+   rows of 44px, which a window of 390px holds whole and a lower one scrolls), and the tree, in the other column, is the one box that scrolls, as it is
+   in portrait, with its names stuck at its very top. The menu's own box does not scroll and has no padding above the
+   names, where a row would show as the tree scrolls (DESIGN.md, "The frame"). */
+@media (36rem <= width < 64rem) and (height < 30rem) {
   [data-blume-nav-drawer] {
+    padding-block-start: 0;
+  }
+
+  [data-blume-nav-tree] > div:first-child {
+    flex-direction: row;
+    column-gap: var(--space-16);
+  }
+
+  [data-menu-tree] {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+}
+
+/* A window that is short and too narrow for two columns (under 36rem wide: the tree would have under 140px) has the
+   whole menu scroll, the sections with it. Its padding goes to the sections (MobileNav.astro), so that no row shows
+   above the stuck names as it scrolls. */
+@media (width < 36rem) and (height < 30rem) {
+  [data-blume-nav-drawer] {
+    padding-block-start: 0;
     overflow-y: auto;
   }
 

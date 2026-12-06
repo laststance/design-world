@@ -1,6 +1,7 @@
 import { useOptimistic, useState, useTransition } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 
+import { CheckMark } from '../shared/CheckMark.tsx'
 import { PANEL, PILL, SENTENCE } from '../shared/class-names.ts'
 
 import { useWaitRun } from './use-wait-run.ts'
@@ -456,17 +457,18 @@ export function OptimisticCard({ durationMs }: TimedCardProps): ReactElement {
           >
             Add a task
           </button>
-          <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-[16px] text-[var(--fg-2)]">
-            <input
-              checked={shouldFail}
-              className="size-5 accent-[var(--fg-2)]"
-              onChange={(event) => {
-                setShouldFail(event.currentTarget.checked)
-              }}
-              type="checkbox"
-            />
+          <button
+            aria-checked={shouldFail}
+            className={PILL}
+            onClick={() => {
+              setShouldFail((isOn) => !isOn)
+            }}
+            role="switch"
+            type="button"
+          >
+            <CheckMark isOn={shouldFail} />
             Make the save fail
-          </label>
+          </button>
         </div>
       }
       fits="the action nearly always works, such as a like or a rename, and waiting for the answer would feel slower than the rare failure costs."

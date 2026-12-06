@@ -123,7 +123,7 @@ test('DESIGN.md lists the radii that theme.css declares', () => {
   expect(documentedRadii).toEqual(themeRadii)
 })
 
-test('DESIGN.md gives the image outline the values that theme.css declares, pure white at 10% and at 30% under a pointer, and the still in a tile its zoom of 1.8, and names the rule that every still drawn as a picture has the outline', () => {
+test('DESIGN.md gives the image outline the values that theme.css declares, pure white at 10% and at 30% under a pointer, and names the rule that every still drawn as a picture has the outline', () => {
   // Arrange
   const designFile = readFileSync(
     new URL('./DESIGN.md', import.meta.url),
@@ -134,11 +134,7 @@ test('DESIGN.md gives the image outline the values that theme.css declares, pure
     new URL('./theme.css', import.meta.url),
     'utf8',
   )
-  const tokens = [
-    '--image-outline',
-    '--image-outline-hover',
-    '--still-zoom',
-  ] as const
+  const tokens = ['--image-outline', '--image-outline-hover'] as const
 
   // Act
   const documentedValues = new Map(
@@ -158,7 +154,6 @@ test('DESIGN.md gives the image outline the values that theme.css declares, pure
   expect(declared).toEqual([
     '--image-outline: oklch(1 0 0 / 0.1)',
     '--image-outline-hover: oklch(1 0 0 / 0.3)',
-    '--still-zoom: 1.8',
   ])
   expect(documented).toEqual(declared)
   expect(designDocument).toContain(
@@ -585,7 +580,6 @@ test('DESIGN.md lists exactly the tokens that the comparisons check', () => {
     '--r-card',
     '--r-panel',
     '--r-pill',
-    '--still-zoom',
     '--press-brightness',
     '--press-scale',
     '--dur-hint',

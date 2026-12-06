@@ -8,20 +8,28 @@ otherNames:
   - 'Dirty state warning'
   - 'Leave site dialog'
   - 'Communicating unsaved changes'
-  - 'Beforeunload prompt'
-  - 'Discard changes prompt'
 describedAs:
   - 'a bar that slides up at the bottom of the page as soon as I change something, with Reset and Save'
   - 'the question I get when I press Back after typing in a form: leave anyway?'
   - 'a warning that what I typed will be lost if I close this tab'
   - 'a form that notices I touched it and does not let me walk away without choosing save or discard'
   - 'a floating strip with a red Reset and a green Save that disappears once I save'
+  - 'a prompt that stops me closing the page halfway through typing'
+  - 'a pop-up asking if I really want to throw away what I wrote'
+  - 'the page that nags me when I go elsewhere with half-filled boxes'
+  - 'a small notice that says there is work I have not kept yet'
+  - 'a dialog with two choices to stay here or go and lose it'
 describedAsJa:
   - '何か変えた途端に画面の下に出てきて、リセットと保存が並ぶ細い帯'
   - 'フォームに入力したあとに戻るボタンを押すと、このまま離れますかと聞かれる画面'
   - 'タブを閉じると、書いた内容が消えますよと知らせてくれる警告'
   - '触ったことを覚えていて、保存か破棄を選ぶまで離れさせない入力画面'
   - '保存を押すと消えて、保存しましたの一言に変わる、浮かんだボタンの帯'
+  - '途中まで打ったページを閉じようとすると止めてくる確認の画面'
+  - '書いたものを本当に捨てていいかと聞いてくる小さな窓'
+  - '入力しかけの欄があるまま別のページへ行こうとすると出てくる注意'
+  - 'まだしまっていない作業があると教えてくれる小さな知らせ'
+  - '残るか出ていって消えるかの二択を迫ってくるメッセージ'
 notTheSameAs:
   - entry: autosave
     difference: 'autosave keeps the work without asking; a guard exists for the work that is not kept and would be lost'
@@ -58,8 +66,6 @@ search:
     - dirty state warning
     - leave site dialog
     - communicating unsaved changes
-    - beforeunload prompt
-    - discard changes prompt
     - bar
     - slides
     - bottom
@@ -93,17 +99,50 @@ search:
     - away
     - without
     - choosing
+    - discard
     - floating
     - strip
     - red
     - green
     - disappears
     - once
+    - stops
+    - closing
+    - halfway
+    - pop-up
+    - asking
+    - really
+    - want
+    - throw
+    - wrote
+    - nags
+    - go
+    - elsewhere
+    - half-filled
+    - boxes
+    - small
+    - notice
+    - says
+    - there
+    - work
+    - have
+    - kept
+    - yet
+    - two
+    - choices
+    - stay
+    - here
+    - lose
     - 何か変えた途端に画面の下に出てきて、リセットと保存が並ぶ細い帯
     - フォームに入力したあとに戻るボタンを押すと、このまま離れますかと聞かれる画面
     - タブを閉じると、書いた内容が消えますよと知らせてくれる警告
     - 触ったことを覚えていて、保存か破棄を選ぶまで離れさせない入力画面
     - 保存を押すと消えて、保存しましたの一言に変わる、浮かんだボタンの帯
+    - 途中まで打ったページを閉じようとすると止めてくる確認の画面
+    - 書いたものを本当に捨てていいかと聞いてくる小さな窓
+    - 入力しかけの欄があるまま別のページへ行こうとすると出てくる注意
+    - まだしまっていない作業があると教えてくれる小さな知らせ
+    - 残るか出ていって消えるかの二択を迫ってくるメッセージ
 ---
 
 <EntryPage />

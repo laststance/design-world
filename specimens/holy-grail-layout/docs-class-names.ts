@@ -65,9 +65,12 @@ export const NOTE_CLASS =
 export const WARNING_CLASS =
   'my-5 rounded-xl border-2 border-amber-500 bg-amber-950/40 px-4 py-3 text-slate-100'
 
-/** A piece of code inside a sentence: set smaller than its line, so that the line keeps its height. */
+/**
+ * A piece of code inside a sentence: 13px (Geist Mono's descent rounds the same on every machine at 12, 13 and 16px) with
+ * a line height under its line's (16px in a 20px or a 24px line), so that the line keeps its height on every machine.
+ */
 export const INLINE_CODE_CLASS =
-  'rounded bg-white/10 px-1.5 py-0.5 font-mono text-sm leading-5'
+  'rounded bg-white/10 px-1.5 py-0.5 font-mono text-[13px] leading-4'
 
 /** The floating assistant button: a round button pinned to the foot of the scroller, in the gutter at the article's end, clear of the text. */
 export const ASSISTANT_BUTTON_CLASS = `grid size-12 cursor-pointer place-items-center rounded-full bg-teal-300 text-slate-950 shadow-[0_8px_24px_rgb(0_0_0/0.5)] hover:bg-teal-200 ${ANSWER_CLASS}`
