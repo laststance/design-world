@@ -82,7 +82,7 @@
           ><span class="note">Hover, held on</span>
         </li>
         <li>
-          <label class="d is-focus"
+          <label inert class="d is-focus"
             ><input class="vh" type="radio" name="dk" />10</label
           ><span class="note">Focus, held on</span>
         </li>
@@ -123,7 +123,7 @@
         ><i></i><i></i><i></i><i></i>
       </div>
       <p class="ld" aria-hidden="true">
-        <span class="ring"></span>Checking which days are free…
+        <span class="spin-ring"></span>Checking which days are free…
       </p>
     </section>
     <section class="cell">
@@ -367,9 +367,13 @@
     color: #0a0a0a;
     font-weight: 700;
   }
-  .sp .d:hover:not(:has(input:checked)):not(.out),
   .sp .d.is-hover {
     background: #333;
+  }
+  @media (hover: hover) {
+    .sp .d:hover:not(:has(input:checked)):not(.out) {
+      background: #333;
+    }
   }
   .sp .d:has(input:focus-visible),
   .sp .d.is-focus {
@@ -428,7 +432,7 @@
     gap: 8px;
     color: #d4d4d4;
   }
-  .sp .ring {
+  .sp .spin-ring {
     flex: none;
     width: 18px;
     height: 18px;
@@ -460,8 +464,10 @@
   .sp .dt input:focus-visible {
     outline: none;
   }
-  .sp .dt:hover {
-    border-color: #e5e5e5;
+  @media (hover: hover) {
+    .sp .dt:hover {
+      border-color: #e5e5e5;
+    }
   }
   .sp .dt:has(input:focus-visible) {
     border-color: #7cb7ff;
@@ -525,8 +531,20 @@
         background-color 0.15s ease,
         border-color 0.15s ease;
     }
-    .sp:has(#sp-play:checked) .ring {
+    .sp:has(#sp-play:checked) .spin-ring {
       animation: sp-turn 0.9s linear infinite;
+    }
+  }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  @media (prefers-reduced-motion: no-preference) {
+    .sp label.opt {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out,
+        opacity 150ms ease-out;
     }
   }
 </style>

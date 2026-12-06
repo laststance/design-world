@@ -15,12 +15,14 @@ import { useRowDialog } from '../shared/row-dialog.ts'
 import { rowIdOf, startMarkOf } from '../shared/sample-files.ts'
 import type { SpecimenProps } from '../specimen-state.ts'
 
-import { ROW_OPENER_CLASS } from './class-names.ts'
+import { DRAWER_EASE_CLASS, ROW_OPENER_CLASS } from './class-names.ts'
+import { StateKey } from './StateKey.tsx'
 
 /**
  * Drawer, Overlay: a modal drawer from the right that covers part of the page and dims the rest. The page behind it
  * is inert while it is open; Escape, its close button and a press outside close it, and focus returns to the row
  * that opened it. On a touch screen a swipe to the right closes it too.
+ * Under the list stands the key of its states, in the same scrolling area, so that it never moves the drawer.
  *
  * Loaded through the specimen registry by the specimen host, on the specimen page of `drawer--overlay`.
  *
@@ -57,12 +59,13 @@ export default function Overlay({ initialState }: SpecimenProps): ReactElement {
             </Drawer.Trigger>
           )}
         />
+        <StateKey kind="overlay" />
       </AppScreen>
       <Drawer.Portal>
         <Drawer.Backdrop className={BACKDROP_CLASS} />
         <Drawer.Viewport className="fixed inset-0 flex justify-end">
           <Drawer.Popup
-            className={`${PANEL_SURFACE_CLASS} h-full w-[min(360px,90vw)] border-l border-white/10 shadow-[-24px_0_64px_rgb(0_0_0/0.5)] outline-none [transform:translateX(var(--drawer-swipe-movement-x))] data-ending-style:[transform:translateX(100%)] data-starting-style:[transform:translateX(100%)] motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out`}
+            className={`${PANEL_SURFACE_CLASS} h-full w-[min(360px,90vw)] border-l border-white/10 shadow-[-24px_0_64px_rgb(0_0_0/0.5)] outline-none [transform:translateX(var(--drawer-swipe-movement-x))] data-ending-style:[transform:translateX(100%)] data-starting-style:[transform:translateX(100%)] motion-safe:transition-transform motion-safe:duration-300 motion-safe:data-ending-style:duration-150 ${DRAWER_EASE_CLASS}`}
             data-specimen-overlay=""
           >
             <Drawer.Content className="h-full min-w-[min(320px,90vw)]">

@@ -184,6 +184,44 @@ test('the Up 5 and Down 5 buttons move the value by five and Empty and Full jump
   ])
 })
 
+/**
+ * Tells whether the fill of the track eases to its value (`data-eased`), as the Down 5, Up 5, Empty and Full buttons ask.
+ *
+ * @returns Whether the fill carries the mark that lets its width transition run.
+ */
+function fillEases(): boolean {
+  return (
+    container
+      .querySelector('[role="meter"] [data-region]')
+      ?.hasAttribute('data-eased') ?? false
+  )
+}
+
+test("the fill stands on the slider's value at once, with no easing to restart at every input of a drag", async () => {
+  // Arrange
+  await drawSpecimen()
+
+  // Act
+  setSlider(91)
+
+  // Assert
+  expect(fillEases()).toBe(false)
+})
+
+test("the fill eases to a button's jump, and stands again on the slider's next value", async () => {
+  // Arrange
+  await drawSpecimen()
+
+  // Act
+  press('Full')
+  const afterButton = fillEases()
+  setSlider(35)
+  const afterSlider = fillEases()
+
+  // Assert
+  expect([afterButton, afterSlider]).toEqual([true, false])
+})
+
 test('switching to a battery makes a high value the optimum and rewords the value text', async () => {
   // Arrange
   await drawSpecimen()

@@ -150,7 +150,7 @@ for (const address of PAGES) {
     })
   }
 
-  test(`${address} gives every control a 44 px target on a touch screen`, async ({
+  test(`${address} gives every control a 44 px target on a touch screen @chromium`, async ({
     baseURL,
   }) => {
     // Arrange
@@ -277,7 +277,7 @@ test.describe('the sending line under the button', () => {
     expect(violations).toEqual([])
   })
 
-  test('on a touch screen a tap on the button starts the send', async ({
+  test('on a touch screen a tap on the button starts the send @chromium', async ({
     baseURL,
   }) => {
     // Arrange
@@ -375,7 +375,7 @@ test.describe('the credential blocks', () => {
     )
   })
 
-  test('on a touch screen a tap on Show reveals the password', async ({
+  test('on a touch screen a tap on Show reveals the password @chromium', async ({
     baseURL,
   }) => {
     // Arrange
@@ -466,7 +466,7 @@ test.describe('the one card with two modes', () => {
     expect(violations).toEqual([])
   })
 
-  test('on a touch screen a tap on the footer button switches the mode', async ({
+  test('on a touch screen a tap on the footer button switches the mode @chromium', async ({
     baseURL,
   }) => {
     // Arrange
@@ -597,7 +597,7 @@ test.describe('the providers above the email form', () => {
     )
   })
 
-  test('on a touch screen a tap on Log in opens the dialog', async ({
+  test('on a touch screen a tap on Log in opens the dialog @chromium', async ({
     baseURL,
   }) => {
     // Arrange
@@ -737,7 +737,7 @@ test.describe('the floating save bar', () => {
     expect(violations).toEqual([])
   })
 
-  test('on a touch screen a tap on the switch raises the bar and a tap on Reset takes it away', async ({
+  test('on a touch screen a tap on the switch raises the bar and a tap on Reset takes it away @chromium', async ({
     baseURL,
   }) => {
     // Arrange

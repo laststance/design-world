@@ -3,12 +3,12 @@
   - paragraph: A keyboard and a screen reader follow the order of the source, not the order of the picture. Pick a version, then press Tab through the buttons and watch the ring.
   - group "Show the café page with":
     - text: Show the café page with
-    - radio "● Order matches" [checked]
-    - text: ● Order matches
-    - radio "○ Order differs"
-    - text: ○ Order differs
-    - radio "○ Order fixed"
-    - text: ○ Order fixed
+    - radio "Order matches" [checked]
+    - text: Order matches
+    - radio "Order differs"
+    - text: Order differs
+    - radio "Order fixed"
+    - text: Order fixed
   - paragraph: The number Tab and a screen reader give the card, in source order. The number the eye gives it, reading the picture left to right and top to bottom.
   - heading "Order matches" [level=2]
   - heading "Menu" [level=3]

@@ -42,7 +42,7 @@
     </section>
     <section class="cell">
       <h2 class="state">Focus (held on)</h2>
-      <button type="button" class="btn is-focus">
+      <button inert type="button" class="btn is-focus">
         Inbox<span class="badge">3<span class="vh"> new items</span></span>
       </button>
     </section>
@@ -141,10 +141,15 @@
     font-weight: 500;
     cursor: pointer;
   }
-  .sp .btn:hover,
   .sp .btn.is-hover {
     border-color: #8a8a8a;
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .btn:hover {
+      border-color: #8a8a8a;
+      background: #2c2c2c;
+    }
   }
   .sp .btn:active,
   .sp .btn.is-active {

@@ -176,9 +176,11 @@
     font-weight: 500;
     cursor: pointer;
   }
-  .sp .pick:hover {
-    box-shadow: inset 0 0 0 1px #b3b3b3;
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .pick:hover {
+      box-shadow: inset 0 0 0 1px #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .pick:has(input:checked) {
     box-shadow: inset 0 0 0 1px #7cb7ff;
@@ -217,6 +219,7 @@
   }
   .sp .track {
     position: relative;
+    container-type: inline-size;
     height: 28px;
     border-radius: 14px;
     background: #0f0f0f;
@@ -232,11 +235,11 @@
     background: #7cb7ff;
   }
   .sp:has(#sp-run:checked) .dot {
-    left: calc(100% - 24px);
+    translate: calc(100cqw - 28px) 0;
   }
   @media (prefers-reduced-motion: no-preference) {
     .sp .dot {
-      transition: left 700ms;
+      transition: translate 700ms;
     }
     .sp .dot.dec {
       transition-timing-function: cubic-bezier(0.05, 0.7, 0.1, 1);

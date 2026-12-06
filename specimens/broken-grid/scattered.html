@@ -131,7 +131,7 @@
       </p>
       <div class="pair">
         <a class="cta" href="#sp-top">Get it now</a>
-        <a class="cta is-focus" href="#sp-top">Get it now</a>
+        <a inert class="cta is-focus" href="#sp-top">Get it now</a>
       </div>
     </section>
   </div>
@@ -269,9 +269,11 @@
     font-weight: 500;
     cursor: pointer;
   }
-  .sp .pick:hover {
-    box-shadow: inset 0 0 0 1px #b3b3b3;
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .pick:hover {
+      box-shadow: inset 0 0 0 1px #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .pick:has(input:checked) {
     box-shadow: inset 0 0 0 1px #f5a524;
@@ -479,9 +481,13 @@
     font-weight: 600;
     text-decoration: none;
   }
-  .sp .cta:hover,
   .sp .cta.is-hover {
     background: #f5a524;
+  }
+  @media (hover: hover) {
+    .sp .cta:hover {
+      background: #f5a524;
+    }
   }
   .sp .pair {
     display: flex;
@@ -518,5 +524,11 @@
     .sp .msg {
       animation: sp-in 0.25s ease-out;
     }
+  }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+
+  .sp a.cta:active:not(:disabled, [aria-disabled='true']) {
+    filter: brightness(0.82);
   }
 </style>

@@ -42,23 +42,44 @@
     </div>
   </fieldset>
   <div class="grid">
-    <section class="cell">
+    <section class="cell wheel-cell">
       <h2 class="state">Where the rule puts its hues</h2>
       <div
         class="wheel-box"
         role="img"
-        aria-label="A colour wheel with the lead hue 250 marked and the hues the chosen rule adds marked around it"
+        aria-label="A colour wheel with the lead hue 250 marked and named, and the hues the chosen rule adds marked, each with its degree"
       >
         <span class="wheel"></span>
-        <span class="pt base" style="--h: 250"></span>
-        <span class="pt k-comp k-tet" style="--h: 70"></span>
-        <span class="pt k-ana" style="--h: 220"></span>
-        <span class="pt k-ana" style="--h: 280"></span>
-        <span class="pt k-tri" style="--h: 10"></span>
-        <span class="pt k-tri k-tet" style="--h: 130"></span>
-        <span class="pt k-spl" style="--h: 40"></span>
-        <span class="pt k-spl" style="--h: 100"></span>
-        <span class="pt k-tet" style="--h: 310"></span>
+        <span class="pt base" style="--h: 250"
+          ><i class="dot"></i
+          ><b class="deg"
+            ><span class="ln">Lead</span><span class="ln">250°</span></b
+          ></span
+        >
+        <span class="pt k-comp k-tet" style="--h: 70"
+          ><i class="dot"></i><b class="deg">70°</b></span
+        >
+        <span class="pt k-ana" style="--h: 220"
+          ><i class="dot"></i><b class="deg">220°</b></span
+        >
+        <span class="pt k-ana" style="--h: 280"
+          ><i class="dot"></i><b class="deg">280°</b></span
+        >
+        <span class="pt k-tri" style="--h: 10"
+          ><i class="dot"></i><b class="deg">10°</b></span
+        >
+        <span class="pt k-tri k-tet" style="--h: 130"
+          ><i class="dot"></i><b class="deg">130°</b></span
+        >
+        <span class="pt k-spl" style="--h: 40"
+          ><i class="dot"></i><b class="deg">40°</b></span
+        >
+        <span class="pt k-spl" style="--h: 100"
+          ><i class="dot"></i><b class="deg">100°</b></span
+        >
+        <span class="pt k-tet" style="--h: 310"
+          ><i class="dot"></i><b class="deg">310°</b></span
+        >
       </div>
       <p class="note mode m-comp">
         Complementary: the lead and the hue directly opposite it, 250 and 70.
@@ -87,39 +108,85 @@
         and chroma.
       </p>
     </section>
-    <section class="cell">
+    <section class="cell fit">
       <h2 class="state">The colours the rule gives</h2>
       <div class="chips mode m-comp" aria-hidden="true">
-        <span class="chip" style="--h: 250"></span
-        ><span class="chip" style="--h: 70"></span>
+        <span class="sw"
+          ><span class="chip" style="--h: 250"></span
+          ><span class="tag">250°</span></span
+        ><span class="sw"
+          ><span class="chip" style="--h: 70"></span
+          ><span class="tag">70°</span></span
+        >
       </div>
       <div class="chips mode m-ana" aria-hidden="true">
-        <span class="chip" style="--h: 220"></span
-        ><span class="chip" style="--h: 250"></span
-        ><span class="chip" style="--h: 280"></span>
+        <span class="sw"
+          ><span class="chip" style="--h: 220"></span
+          ><span class="tag">220°</span></span
+        ><span class="sw"
+          ><span class="chip" style="--h: 250"></span
+          ><span class="tag">250°</span></span
+        ><span class="sw"
+          ><span class="chip" style="--h: 280"></span
+          ><span class="tag">280°</span></span
+        >
       </div>
       <div class="chips mode m-tri" aria-hidden="true">
-        <span class="chip" style="--h: 250"></span
-        ><span class="chip" style="--h: 10"></span
-        ><span class="chip" style="--h: 130"></span>
+        <span class="sw"
+          ><span class="chip" style="--h: 250"></span
+          ><span class="tag">250°</span></span
+        ><span class="sw"
+          ><span class="chip" style="--h: 10"></span
+          ><span class="tag">10°</span></span
+        ><span class="sw"
+          ><span class="chip" style="--h: 130"></span
+          ><span class="tag">130°</span></span
+        >
       </div>
       <div class="chips mode m-spl" aria-hidden="true">
-        <span class="chip" style="--h: 250"></span
-        ><span class="chip" style="--h: 40"></span
-        ><span class="chip" style="--h: 100"></span>
+        <span class="sw"
+          ><span class="chip" style="--h: 250"></span
+          ><span class="tag">250°</span></span
+        ><span class="sw"
+          ><span class="chip" style="--h: 40"></span
+          ><span class="tag">40°</span></span
+        ><span class="sw"
+          ><span class="chip" style="--h: 100"></span
+          ><span class="tag">100°</span></span
+        >
       </div>
       <div class="chips mode m-tet" aria-hidden="true">
-        <span class="chip" style="--h: 250"></span
-        ><span class="chip" style="--h: 310"></span
-        ><span class="chip" style="--h: 70"></span
-        ><span class="chip" style="--h: 130"></span>
+        <span class="sw"
+          ><span class="chip" style="--h: 250"></span
+          ><span class="tag">250°</span></span
+        ><span class="sw"
+          ><span class="chip" style="--h: 310"></span
+          ><span class="tag">310°</span></span
+        ><span class="sw"
+          ><span class="chip" style="--h: 70"></span
+          ><span class="tag">70°</span></span
+        ><span class="sw"
+          ><span class="chip" style="--h: 130"></span
+          ><span class="tag">130°</span></span
+        >
       </div>
       <div class="chips mode m-mono" aria-hidden="true">
-        <span class="chip mono" style="--l: 0.9"></span
-        ><span class="chip mono" style="--l: 0.75"></span
-        ><span class="chip mono" style="--l: 0.6"></span
-        ><span class="chip mono" style="--l: 0.45"></span
-        ><span class="chip mono" style="--l: 0.3"></span>
+        <span class="sw"
+          ><span class="chip mono" style="--l: 0.9"></span
+          ><span class="tag">L 0.90</span></span
+        ><span class="sw"
+          ><span class="chip mono" style="--l: 0.75"></span
+          ><span class="tag">L 0.75</span></span
+        ><span class="sw"
+          ><span class="chip mono" style="--l: 0.6"></span
+          ><span class="tag">L 0.60</span></span
+        ><span class="sw"
+          ><span class="chip mono" style="--l: 0.45"></span
+          ><span class="tag">L 0.45</span></span
+        ><span class="sw"
+          ><span class="chip mono" style="--l: 0.3"></span
+          ><span class="tag">L 0.30</span></span
+        >
       </div>
       <p class="note">
         All chips share one lightness and one chroma, so the rule alone decides
@@ -231,7 +298,7 @@
     overflow-wrap: anywhere;
   }
   .sp code {
-    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-family: 'Geist Mono', monospace;
     font-size: 0.8125rem;
     color: #d4d4d4;
   }
@@ -291,10 +358,20 @@
     font-size: 0.875rem;
     cursor: pointer;
   }
-  .sp .opt:hover,
   .sp .opt.is-hover {
     border-color: #b3b3b3;
     background: #2c2c2c;
+  }
+  /* A hover lights only where a pointer hovers: a tap leaves nothing lit */
+  @media (hover: hover) {
+    .sp .opt:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
+    .sp .opt:hover:has(input:checked) {
+      border-color: #7cb7ff;
+      background: #1b3350;
+    }
   }
   .sp .opt:has(input:checked) {
     border-color: #7cb7ff;
@@ -304,6 +381,25 @@
   .sp .opt.is-focus {
     outline: 3px solid #7cb7ff;
     outline-offset: 2px;
+  }
+  /* A press shows as a shade for every reader */
+  .sp .opt:active {
+    filter: brightness(0.82);
+  }
+  /* The give of a press and the fade of a hover only where motion is welcome */
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .opt {
+      transition:
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        filter 150ms ease-out;
+    }
+    .sp .opt span {
+      transition: scale 150ms ease-out;
+    }
+    .sp .opt:active span {
+      scale: 0.96;
+    }
   }
   .sp .opt span::before {
     content: '' / '\25CB  ';
@@ -336,23 +432,38 @@
     border-radius: 8px;
     background: #0f0f0f;
     color: #d4d4d4;
-    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-family: 'Geist Mono', monospace;
     font-size: 0.8125rem;
     line-height: 1.55;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
 
-  /* The hue wheel and the dots of the chosen rule. */
+  /* The hue wheel and the markers of the chosen hues. A marker is an arm, as long as nothing, that turns about the wheel's
+     centre by the hue; its dot lies on the ring at the end of the arm's length --r, and its label lies outside the ring at --rl
+     and turns back, so that its words stand upright. The lead is a solid disc, larger than the dot of an added hue, and says
+     its name; an added hue is a ring that says its degree. The wheel is as wide as the card allows: 9.5rem, and 11rem where
+     the card holds the box that goes with it. */
+  .sp .wheel-cell {
+    container-type: inline-size;
+  }
   .sp .wheel-box {
+    --d: 9.5rem;
+    --r: calc(var(--d) * 0.3727);
+    --rl: calc(var(--d) / 2 + 1.65rem);
     position: relative;
-    width: 12rem;
-    height: 12rem;
+    width: calc(var(--d) + 5.5rem);
+    height: calc(var(--d) + 5.5rem);
     margin: 4px auto;
+  }
+  @container (min-width: 17.5rem) {
+    .sp .wheel-box {
+      --d: 11rem;
+    }
   }
   .sp .wheel {
     position: absolute;
-    inset: 0.5rem;
+    inset: 2.75rem;
     border-radius: 50%;
     background:
       radial-gradient(circle closest-side, #141414 0 52%, transparent 52.5%),
@@ -378,13 +489,56 @@
     left: 50%;
     top: 50%;
     display: none;
+    width: 0;
+    height: 0;
+    transform: rotate(var(--turn));
+  }
+  .sp .pt .dot {
+    position: absolute;
+    left: -0.625rem;
+    top: calc(-1 * var(--r) - 0.625rem);
+    display: block;
     width: 1.25rem;
     height: 1.25rem;
-    margin: -0.625rem 0 0 -0.625rem;
     border: 2px solid #f5f5f5;
     border-radius: 50%;
-    background: oklch(0.78 0.12 var(--h));
-    transform: rotate(calc(var(--h) * 1deg)) translateY(-4.1rem);
+    background: var(--tint);
+    box-shadow: 0 0 0 2px #141414;
+  }
+  .sp .pt .deg {
+    position: absolute;
+    left: -1.25rem;
+    top: calc(-1 * var(--rl) - 0.625rem);
+    width: 2.5rem;
+    color: #f5f5f5;
+    font-family: 'Geist Mono', monospace;
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 500;
+    line-height: 1.25rem;
+    text-align: center;
+    rotate: calc(-1 * var(--turn));
+  }
+  .sp .pt .deg .ln {
+    display: block;
+  }
+  .sp .pt.base .dot {
+    left: -0.875rem;
+    top: calc(-1 * var(--r) - 0.875rem);
+    width: 1.75rem;
+    height: 1.75rem;
+    border: 3px solid #141414;
+    background: #f5f5f5;
+    box-shadow: 0 0 0 2px #f5f5f5;
+  }
+  .sp .pt.base .deg {
+    top: calc(-1 * var(--rl) - 1.25rem);
+    font-weight: 600;
+  }
+
+  .sp .pt {
+    --turn: calc(var(--h) * 1deg);
+    --tint: oklch(0.78 0.12 var(--h));
   }
   .sp .pt.base {
     display: block;
@@ -425,13 +579,31 @@
   .sp .chips {
     gap: 6px;
   }
-  .sp .chip {
+  .sp .sw {
+    display: grid;
     flex: 1 1 0;
+    gap: 4px;
+    align-content: start;
     min-width: 0;
     max-width: 5rem;
+  }
+  .sp .chip {
+    display: block;
     height: 3.5rem;
     border-radius: 8px;
     background: oklch(0.74 0.12 var(--h));
+  }
+  .sp .tag {
+    color: #d4d4d4;
+    font-family: 'Geist Mono', monospace;
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+  /* A card beside a taller one is as tall as its own words: it is not stretched to the row */
+  .sp .fit {
+    align-self: start;
   }
   .sp .chip.mono {
     background: oklch(var(--l) 0.12 250);

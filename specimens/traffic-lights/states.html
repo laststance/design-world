@@ -82,7 +82,12 @@
       </div>
       <p class="cap">Held on</p>
       <div class="tb">
-        <div class="lights is-focus" role="group" aria-label="Window controls">
+        <div
+          inert
+          class="lights is-focus"
+          role="group"
+          aria-label="Window controls"
+        >
           <button type="button" class="dot close" aria-label="Close window">
             <span class="disc"></span>
           </button>
@@ -299,9 +304,11 @@
     cursor: pointer;
     justify-self: start;
   }
-  .sp .btn:hover {
-    border-color: #b3b3b3;
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .btn:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .cap {
     font-size: 0.875rem;
@@ -367,8 +374,6 @@
   .sp .zoom .disc::after {
     transform: rotate(90deg);
   }
-  .sp .lights:hover .disc::before,
-  .sp .lights:hover .disc::after,
   .sp .lights:focus-within .disc::before,
   .sp .lights:focus-within .disc::after,
   .sp .lights.is-hover .disc::before,
@@ -378,6 +383,12 @@
   .sp .lights.is-pressed .disc::before,
   .sp .lights.is-pressed .disc::after {
     opacity: 1;
+  }
+  @media (hover: hover) {
+    .sp .lights:hover .disc::before,
+    .sp .lights:hover .disc::after {
+      opacity: 1;
+    }
   }
   .sp .dot:focus-visible .disc,
   .sp .lights.is-focus .close .disc {
@@ -428,14 +439,39 @@
   .sp .full .lights {
     opacity: 0;
   }
-  .sp .full:hover .lights,
   .sp .full:focus-within .lights,
   .sp:has(#sp-edge:checked) .full .lights {
     opacity: 1;
   }
+  @media (hover: hover) {
+    .sp .full:hover .lights {
+      opacity: 1;
+    }
+  }
   @media (prefers-reduced-motion: no-preference) {
     .sp .full .lights {
       transition: opacity 0.2s ease;
+    }
+  }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  @media (hover: hover) {
+    .sp button.dot.mini:hover:not(:disabled, [aria-disabled='true']),
+    .sp button.dot.zoom:hover:not(:disabled, [aria-disabled='true']) {
+      filter: brightness(1.12);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp button.dot.close,
+    .sp button.dot.mini,
+    .sp button.dot.zoom,
+    .sp label.opt {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out,
+        opacity 150ms ease-out;
     }
   }
 </style>

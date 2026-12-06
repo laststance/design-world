@@ -2,23 +2,23 @@
   - heading "Captions on a video" [level=1]
   - paragraph: Captions turn speech and key sounds into text under the picture. Try the switch in the fourth cell.
   - heading "Off" [level=2]
-  - paragraph: "○ Captions: off"
+  - paragraph: "Captions: off"
   - paragraph: With the sound off, nothing tells the viewer what is said.
   - heading "On" [level=2]
   - paragraph: "Host: Your invoice is ready to send."
-  - paragraph: "● Captions: on"
+  - paragraph: "Captions: on"
   - paragraph: The words match what is said, in time with the speech.
   - heading "Speaker and sound" [level=2]
   - paragraph: "Host: The report is saved. [soft chime]"
-  - paragraph: "● Captions: on"
+  - paragraph: "Captions: on"
   - paragraph: Captions name who speaks and write the sounds that matter.
   - heading "Switch it yourself" [level=2]
-  - paragraph: "○ Captions: off"
-  - checkbox "□ Captions"
-  - text: □ Captions
+  - paragraph: "Captions: off"
+  - checkbox "Captions"
+  - text: Captions
   - heading "Hover (held on)" [level=2]
-  - checkbox "□ Captions"
-  - text: □ Captions
+  - checkbox "Captions"
+  - text: Captions
   - heading "Focus (held on)" [level=2]
-  - checkbox "□ Captions"
-  - text: □ Captions
+  - checkbox "Captions"
+  - text: Captions

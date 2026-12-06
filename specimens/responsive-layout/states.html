@@ -233,9 +233,11 @@
     font-size: 0.875rem;
     cursor: pointer;
   }
-  .sp .opt:hover {
-    border-color: #b3b3b3;
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .opt:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .opt input {
     width: 16px;
@@ -340,9 +342,11 @@
   .sp .menu summary::-webkit-details-marker {
     display: none;
   }
-  .sp .menu summary:hover {
-    border-color: #b3b3b3;
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .menu summary:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .menu summary:focus-visible,
   .sp .menu a:focus-visible,
@@ -364,9 +368,11 @@
     color: #f5f5f5;
     text-decoration: none;
   }
-  .sp .menu a:hover,
-  .sp .links a:hover {
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .menu a:hover,
+    .sp .links a:hover {
+      background: #2c2c2c;
+    }
   }
   .sp .links {
     display: none;
@@ -424,5 +430,21 @@
     .sp .links {
       display: flex;
     }
+  }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  @media (prefers-reduced-motion: no-preference) {
+    .sp nav.links a {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out,
+        opacity 150ms ease-out;
+    }
+  }
+
+  .sp nav.links a:active:not(:disabled, [aria-disabled='true']) {
+    filter: brightness(0.82);
   }
 </style>

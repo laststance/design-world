@@ -7,12 +7,14 @@ import { RadioRow } from '../shared/RadioRow.tsx'
 
 import {
   busyReducer,
+  EMPTY_LINE,
   FAILURE_LINE,
   initialBusyModel,
   isRegionBusy,
   ROW_DELAY_MS,
   ROWS,
   shouldFinish,
+  skeletonRowCount,
   stateOf,
   STATE_NAMES,
 } from './busy-model.ts'
@@ -22,10 +24,15 @@ import {
   BUTTON_CLASS,
   COLUMNS_CLASS,
   CONTROLS_CLASS,
+  EMPTY_CLASS,
   EXPLAIN_CLASS,
   FAILURE_ROW_CLASS,
   REGION_CLASS,
   ROW_CLASS,
+  SKELETON_BAR_CLASS,
+  SKELETON_BAR_WIDTHS,
+  SKELETON_PULSE_CLASS,
+  SKELETON_ROW_CLASS,
   SPOKEN_CLASS,
   SPOKEN_LIST_CLASS,
   STATUS_CLASS,
@@ -96,6 +103,11 @@ export default function BusyState(): ReactElement {
 
   const isBusy = isRegionBusy(model)
   const arrivedRows = ROWS.slice(0, model.arrived)
+  // One skeleton row for each row still to come, at the place the row will stand
+  const skeletonPlaces = Array.from(
+    { length: skeletonRowCount(model) },
+    (_, index) => model.arrived + index,
+  )
   const status = statusOf(model.phase, model.arrived)
   return (
     <AppScreen>
@@ -142,9 +154,26 @@ export default function BusyState(): ReactElement {
               aria-live="polite"
               className={REGION_CLASS}
             >
+              {/* Before the first load the frame names itself, in words, so that the box is never bare */}
+              {model.phase === 'idle' ? (
+                <li className={EMPTY_CLASS}>{EMPTY_LINE}</li>
+              ) : null}
               {arrivedRows.map((row) => (
                 <li className={ROW_CLASS} key={row}>
                   {row}
+                </li>
+              ))}
+              {/* A row still to come is a picture of a row: hidden from a screen reader, which hears the real row */}
+              {skeletonPlaces.map((place) => (
+                <li
+                  aria-hidden="true"
+                  className={SKELETON_ROW_CLASS}
+                  data-skeleton=""
+                  key={`skeleton-${String(place)}`}
+                >
+                  <span
+                    className={`${SKELETON_BAR_CLASS} ${SKELETON_PULSE_CLASS} ${SKELETON_BAR_WIDTHS[place] ?? 'w-1/2'}`}
+                  />
                 </li>
               ))}
               {model.phase === 'failed' ? (
@@ -203,6 +232,6 @@ function statusOf(phase: LoadPhase, arrived: number): string {
     case 'done':
       return `Loaded ${String(arrived)} results.`
     case 'failed':
-      return 'Loading stopped. The results above are partial.'
+      return 'Loading stopped. The results below are partial.'
   }
 }

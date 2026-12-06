@@ -118,7 +118,7 @@
           <p class="hint">X 24, Y 48</p>
         </details>
         <details>
-          <summary class="is-focus">Fill (held on)</summary>
+          <summary inert class="is-focus">Fill (held on)</summary>
           <p class="hint">#1D3558</p>
         </details>
       </div>
@@ -310,10 +310,15 @@
     cursor: pointer;
     justify-self: start;
   }
-  .sp .btn:hover:not(:disabled),
   .sp .btn.is-hover {
     border-color: #b3b3b3;
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .btn:hover:not(:disabled) {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .btn:disabled {
     opacity: 0.5;
@@ -376,10 +381,15 @@
     font-weight: 500;
     cursor: pointer;
   }
-  .sp .seg:hover,
   .sp .seg.is-hover {
     border-color: #b3b3b3;
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .seg:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .seg:has(input:checked) {
     border-color: #7cb7ff;
@@ -428,8 +438,10 @@
     background: transparent;
     color: #b3b3b3;
   }
-  .sp .ob:hover {
-    border-color: #d4d4d4;
+  @media (hover: hover) {
+    .sp .ob:hover {
+      border-color: #d4d4d4;
+    }
   }
   .sp .ob:has(input:checked) {
     border-color: #7cb7ff;
@@ -502,9 +514,13 @@
   .sp details[open] > summary::before {
     transform: rotate(90deg);
   }
-  .sp summary:hover,
   .sp summary.is-hover {
     background: #2e2e2e;
+  }
+  @media (hover: hover) {
+    .sp summary:hover {
+      background: #2e2e2e;
+    }
   }
   .sp .fld {
     display: grid;
@@ -590,5 +606,23 @@
   }
   .sp .bar + .bar {
     width: 60%;
+  }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  @media (prefers-reduced-motion: no-preference) {
+    .sp div.pa.pa1 summary,
+    .sp div.pane.lone summary {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out,
+        opacity 150ms ease-out;
+    }
+  }
+
+  .sp div.pa.pa1 summary:active:not(:disabled, [aria-disabled='true']),
+  .sp div.pane.lone summary:active:not(:disabled, [aria-disabled='true']) {
+    filter: brightness(0.82);
   }
 </style>

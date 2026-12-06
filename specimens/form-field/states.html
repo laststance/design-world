@@ -17,6 +17,7 @@
       <div class="field">
         <label for="ff-focus">Project name</label
         ><input
+          inert
           id="ff-focus"
           type="text"
           class="is-focus"
@@ -169,10 +170,15 @@
     font-weight: 500;
     cursor: pointer;
   }
-  .sp .btn:hover,
   .sp .btn.is-hover {
     border-color: #8a8a8a;
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .btn:hover {
+      border-color: #8a8a8a;
+      background: #2c2c2c;
+    }
   }
   .sp .btn:active,
   .sp .btn.is-active {
@@ -211,8 +217,10 @@
     color: #8f8f8f;
     opacity: 1;
   }
-  .field input:hover {
-    border-color: #9a9a9a;
+  @media (hover: hover) {
+    .field input:hover {
+      border-color: #9a9a9a;
+    }
   }
   .field input:focus-visible,
   .field input.is-focus {

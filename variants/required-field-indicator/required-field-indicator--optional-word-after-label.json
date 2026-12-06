@@ -1,0 +1,15 @@
+{
+  "id": "required-field-indicator--optional-word-after-label",
+  "entry": "required-field-indicator",
+  "title": "Optional word after the label",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "Marks the exception and not the rule: the one field that may stay empty gets a quiet word after its label, its placeholder shows a sample value, and the main button is live with nothing typed.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "required-field-indicator/optional-word-after-label.html",
+  "position": 2,
+  "sourceHash": "232f672bf4deba61a0906de8aca8049bd57a8a76b9cc5bb5f5851ebb0de201c5"
+}

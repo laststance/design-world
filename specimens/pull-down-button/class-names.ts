@@ -9,9 +9,12 @@
  * source file.
  */
 
-/** The shape of the pull-down button: 32 px tall as a desktop toolbar button is, 44 px on a device with a touch screen. */
+/**
+ * The shape of the pull-down button: 32 px tall as a desktop toolbar button is, 44 px on a device with a touch screen.
+ * Its chevron comes last, so the chevron's side (`pr-2.5`) has 2px less room than the words' side (`pl-3`).
+ */
 export const PULL_DOWN_SHAPE_CLASS =
-  'relative inline-flex h-8 any-pointer-coarse:h-11 shrink-0 select-none items-center justify-center gap-1.5 rounded-md border px-3 text-[13px] font-medium'
+  'relative inline-flex h-8 any-pointer-coarse:h-11 shrink-0 select-none items-center justify-center gap-1.5 rounded-md border pl-3 pr-2.5 text-[13px] font-medium'
 
 /**
  * The pull-down button's looks: a raised grey surface that lightens under the pointer and while its menu is open, a

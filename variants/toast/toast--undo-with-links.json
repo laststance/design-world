@@ -1,0 +1,14 @@
+{
+  "id": "toast--undo-with-links",
+  "entry": "toast",
+  "title": "Undo toast with two follow-ups",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "After a move to the trash the toast does not ask first: it says it is done and offers Go to trash and Restore on a row of their own.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "open",
+  "specimen": "toast/UndoLinks.tsx",
+  "sourceHash": "21acc779fad07b0a001937b9ac91f9c105b4a0741722d12bdf8e73e3b5af0087"
+}

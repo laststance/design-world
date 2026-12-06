@@ -5,6 +5,8 @@ import type { ActionDispatch, ReactElement } from 'react'
 import {
   CONTROL_BASE_CLASS,
   CONTROL_CLASS,
+  CONTROL_ICON_FIRST_CLASS,
+  CONTROL_ICON_LAST_CLASS,
   CONTROLS_CLASS,
 } from '../shared/transport-class-names.ts'
 import { TransportIcon } from '../shared/transport-icons.tsx'
@@ -42,10 +44,13 @@ export function RotationControls({
   dispatch,
 }: RotationControlsProps): ReactElement {
   const buttonClass = `${CONTROL_BASE_CLASS} ${CONTROL_CLASS}`
+  // The icon's side gives up 2px: before the words for Previous word and Play or Pause, after them for Next word
+  const iconFirstClass = `${buttonClass} ${CONTROL_ICON_FIRST_CLASS}`
+  const iconLastClass = `${buttonClass} ${CONTROL_ICON_LAST_CLASS}`
   return (
     <div className={CONTROLS_CLASS}>
       <Button
-        className={buttonClass}
+        className={iconFirstClass}
         disabled={isSingle}
         onClick={() => {
           dispatch({ type: 'step', direction: -1 })
@@ -55,7 +60,7 @@ export function RotationControls({
         Previous word
       </Button>
       <Button
-        className={buttonClass}
+        className={iconFirstClass}
         disabled={isSingle}
         onClick={() => {
           dispatch({ type: 'toggle-play' })
@@ -65,7 +70,7 @@ export function RotationControls({
         {isPlaying ? 'Pause' : 'Play'}
       </Button>
       <Button
-        className={buttonClass}
+        className={iconLastClass}
         disabled={isSingle}
         onClick={() => {
           dispatch({ type: 'step', direction: 1 })

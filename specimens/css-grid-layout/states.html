@@ -63,7 +63,7 @@
           ><b class="w2">2 columns: the aside moves under main</b
           ><b class="w3">3 columns: nav, main and aside side by side</b>
         </p>
-        <div class="lg2">
+        <div class="lg2" data-layout-motion="gap">
           <div class="gi a-h">Header</div>
           <div class="gi a-n">Nav</div>
           <div class="gi a-m">Main</div>
@@ -223,9 +223,11 @@
     font-size: 0.875rem;
     cursor: pointer;
   }
-  .sp .opt:hover {
-    border-color: #b3b3b3;
-    background: #2c2c2c;
+  @media (hover: hover) {
+    .sp .opt:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .opt input {
     width: 16px;
@@ -347,6 +349,18 @@
   @media (prefers-reduced-motion: no-preference) {
     .sp .lg2 {
       transition: gap 0.2s;
+    }
+  }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  @media (prefers-reduced-motion: no-preference) {
+    .sp label.opt {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out,
+        opacity 150ms ease-out;
     }
   }
 </style>

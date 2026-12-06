@@ -5,6 +5,7 @@ import {
   MENU_GROUP_LABEL_CLASS,
   MENU_SEPARATOR_CLASS,
   MENU_TRIGGER_CLASS,
+  MENU_TRIGGER_ICON_LAST_CLASS,
 } from '../shared/popup-class-names.ts'
 import { ChevronDownIcon } from '../shared/popup-icons.tsx'
 
@@ -58,7 +59,10 @@ export function EditMenuPopup({
   const available = availabilityOf(state)
   return (
     <Menu.Root defaultOpen={isStartOpen}>
-      <Menu.Trigger className={MENU_TRIGGER_CLASS} data-specimen-start="">
+      <Menu.Trigger
+        className={`${MENU_TRIGGER_CLASS} ${MENU_TRIGGER_ICON_LAST_CLASS}`}
+        data-specimen-start=""
+      >
         Edit
         <ChevronDownIcon />
       </Menu.Trigger>

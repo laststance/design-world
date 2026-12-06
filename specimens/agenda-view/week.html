@@ -304,7 +304,7 @@
         </li>
         <li class="ev" style="--cal: #7cb7ff">
           <details>
-            <summary class="is-focus">
+            <summary inert class="is-focus">
               <span class="time"
                 ><time datetime="2026-12-07T11:00">11:00</time
                 ><span class="vh"> to </span
@@ -560,9 +560,13 @@
   }
 
   /* The rows answer the pointer and the keyboard as a whole row. */
-  .sp .ev summary:hover,
   .sp .ev summary.is-hover {
     background: #1f2a36;
+  }
+  @media (hover: hover) {
+    .sp .ev summary:hover {
+      background: #1f2a36;
+    }
   }
   .sp .ev summary:active,
   .sp .ev summary.is-active {
@@ -623,5 +627,20 @@
     border-radius: 10px;
     background: #0c0c0c;
     overflow: hidden;
+  }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  @media (prefers-reduced-motion: no-preference) {
+    .sp li.ev.past summary,
+    .sp li.ev summary,
+    .sp li.ev.allday summary,
+    .sp li.ev.cancelled summary {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out,
+        opacity 150ms ease-out;
+    }
   }
 </style>

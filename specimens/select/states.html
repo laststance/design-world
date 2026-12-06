@@ -40,7 +40,7 @@
       <div class="field">
         <label for="se-3">Project</label>
         <div class="sel">
-          <select id="se-3" class="is-focus">
+          <select inert id="se-3" class="is-focus">
             <option>Spring campaign</option>
             <option selected>Billing</option>
             <option>Hiring</option>
@@ -232,7 +232,7 @@
     position: relative;
   }
   .sp .sel::after {
-    content: '' / '\25BE';
+    content: '' / '';
     position: absolute;
     top: 50%;
     right: 14px;
@@ -255,10 +255,15 @@
     appearance: none;
     cursor: pointer;
   }
-  .sp .sel select:hover,
   .sp .sel select.is-hover {
     border-color: #b3b3b3;
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .sel select:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .sel select:focus-visible,
   .sp .sel select.is-focus {

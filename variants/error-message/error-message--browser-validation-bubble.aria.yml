@@ -1,0 +1,31 @@
+- main:
+  - form "Sign in":
+    - heading "Sign in" [level=1]
+    - paragraph: Press Log in with a wrong address. The browser draws its own bubble under the box; the line under the box says the same in the page's words.
+    - text: Email address
+    - textbox "Email address"
+    - button "Log in"
+    - button "Type a wrong address"
+    - button "Type a good address"
+    - paragraph:
+      - text: "Said aloud:"
+      - status
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the form, held still and named. Use the card above to see each one as it happens.
+    - list:
+      - listitem:
+        - heading "Valid" [level=3]
+        - paragraph: "An address of the right shape: the browser says nothing and the form is sent. The page styles no state of its own."
+      - listitem:
+        - 'heading "Invalid on send: the browser''s bubble" [level=3]'
+        - paragraph: The browser refuses the send, moves the focus to the box and draws its own bubble, in its own words, anchored to the box. It goes after a few seconds. A recording of the page cannot show it, so it is drawn here.
+      - listitem:
+        - heading "The page's own line" [level=3]
+        - paragraph: The box takes the rose edge from the browser's own invalid state, and a line under it says the same in the page's words, with an icon, tied to the box. It stays when the bubble is gone.
+      - listitem:
+        - heading "Focus" [level=3]
+        - paragraph: A white ring stands off the box for the keyboard. After a refused send the browser puts the focus here by itself.
+      - listitem:
+        - heading "Fixed" [level=3]
+        - paragraph: Once the value is valid the edge and the line go, and a green line with a tick says it is fixed. A second send then goes through.
