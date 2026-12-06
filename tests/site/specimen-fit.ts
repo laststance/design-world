@@ -788,7 +788,8 @@ function choicesByParent(): EqualSet[] {
 /**
  * Lists the plain controls of the page (buttons, links with an address, summaries) by the set each stands in: the
  * controls of one parent that look alike ({@link lookOfControl}). A link inside a line of text is no control of a row
- * (its box is inline), and a choice that {@link choicesByParent} lists is not listed twice.
+ * (its box is inline), neither is a control placed out of the flow (the pins of a map) or in the columns of a masonry wall, and a
+ * choice that {@link choicesByParent} lists is not listed twice.
  *
  * @param taken - The choices that stand in a set already.
  * @returns The plain controls that are shown, by their parent and their look.
@@ -799,13 +800,20 @@ function plainControlsByLook(taken: ReadonlySet<Element>): EqualSet[] {
   // Each control joins the set of its parent that looks like it
   for (const control of document.body.querySelectorAll(selector)) {
     const parent = control.parentElement
-    const isInLine = getComputedStyle(control).display === 'inline'
+    const { display, position } = getComputedStyle(control)
+    const isInLine = display === 'inline'
+    const isOutOfFlow = position === 'absolute' || position === 'fixed'
     const isPlacedByHand = parent?.hasAttribute('data-placed-by-hand') === true
+    // A column of a masonry wall has no row
+    const isInColumns =
+      parent !== null && getComputedStyle(parent).columnCount !== 'auto'
     // A control that is no part of a row of controls joins no set
     if (
       parent !== null &&
       !taken.has(control) &&
       !isInLine &&
+      !isOutOfFlow &&
+      !isInColumns &&
       !isPlacedByHand &&
       isShownControl(control)
     ) {
@@ -833,42 +841,66 @@ function choiceSets(): EqualSet[] {
 }
 
 /**
- * Counts how many members of a set stand on each row: members whose vertical spans overlap stand on one row, whatever
+ * Sorts the members of a set into the rows they stand on: members whose vertical spans overlap stand on one row, whatever
  * their tops (members of different heights centred in a row start at different tops).
  *
  * @param members - The controls or cards of a set.
- * @returns The number of members on each row, from the top.
+ * @returns The members of each row, from the top.
  */
-function rowCountsByOverlapOf(members: Element[]): number[] {
-  const boxes = members
-    .map((member) => member.getBoundingClientRect())
-    .toSorted((first, second) => first.top - second.top)
-  const counts: number[] = []
+function rowsOfMembers(members: Element[]): Element[][] {
+  const sorted = members.toSorted(
+    (first, second) =>
+      first.getBoundingClientRect().top - second.getBoundingClientRect().top,
+  )
+  const rows: Element[][] = []
   let rowBottom = Number.NEGATIVE_INFINITY
   // Each member joins the row it overlaps, or starts a new one under it
-  for (const box of boxes) {
+  for (const member of sorted) {
+    const box = member.getBoundingClientRect()
     // A member that starts above the bottom of the row joins it
     if (box.top < rowBottom - 1) {
-      counts[counts.length - 1] = (counts[counts.length - 1] ?? 0) + 1
+      rows[rows.length - 1]?.push(member)
       rowBottom = Math.max(rowBottom, box.bottom)
     } else {
-      counts.push(1)
+      rows.push([member])
       rowBottom = box.bottom
     }
   }
-  return counts
+  return rows
 }
 
 /**
- * Finds the fault of one set: one member alone on a row while another row holds more.
+ * Tells whether a member fills the whole row of its parent: a control or a card that takes the width of the row stands
+ * alone by choice, as the last of a row of buttons that grow does, and is no member left over.
+ *
+ * @param member - A control or a card of a set.
+ * @param parent - The box that places it.
+ * @returns Whether the member is as wide as its parent's content.
+ */
+function fillsItsRow(member: Element, parent: Element): boolean {
+  const style = getComputedStyle(parent)
+  const inner =
+    parent.clientWidth -
+    parseFloat(style.paddingLeft) -
+    parseFloat(style.paddingRight)
+  return member.getBoundingClientRect().width >= inner - 2
+}
+
+/**
+ * Finds the fault of one set: one member alone on a row, and not as wide as the row, while another row holds more.
  *
  * @param set - The set and its parent.
  * @param noun - What the members are called in the line: `choices` or `cards`.
- * @returns The line of the fault, none for a set that stands in a row, in a column or in equal rows.
+ * @returns The line of the fault, none for a set that stands in a row, in a column, in equal rows or with its last member
+ * across the whole row.
  */
 function loneMemberOf(set: EqualSet, noun: string): string | null {
-  const counts = rowCountsByOverlapOf(set.members)
-  const isLone = counts.includes(1) && counts.some((count) => count > 1)
+  const rows = rowsOfMembers(set.members)
+  const counts = rows.map((row) => row.length)
+  const hasLeftOver = rows.some(
+    (row) => row.length === 1 && !fillsItsRow(row[0] ?? set.parent, set.parent),
+  )
+  const isLone = hasLeftOver && counts.some((count) => count > 1)
   return set.members.length >= 3 && isLone
     ? `${String(set.members.length)} ${noun} in ${nameOf(set.parent)} stand ${counts.join(' and ')} on ${String(counts.length)} rows`
     : null
@@ -1049,7 +1081,8 @@ const PAGE_FUNCTIONS: readonly ((...args: never[]) => unknown)[] = [
   choicesByParent,
   plainControlsByLook,
   choiceSets,
-  rowCountsByOverlapOf,
+  rowsOfMembers,
+  fillsItsRow,
   loneMemberOf,
   readLoneChoices,
   isCardOfASet,

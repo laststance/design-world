@@ -32,7 +32,7 @@ const BAR_CLASS =
 
 /** The columns of the bar: one on a phone, two from 768px, three of text and the buttons from 1280px. */
 const COLUMNS_CLASS =
-  'mx-auto grid w-full max-w-7xl gap-x-8 gap-y-2 px-4 py-3 md:grid-cols-2 md:px-6 xl:grid-cols-[1fr_1fr_1fr_11rem]'
+  'mx-auto grid w-full max-w-7xl gap-x-8 gap-y-2 px-4 py-3 md:grid-cols-2 md:px-6 md:max-xl:[&>:nth-child(3)]:col-span-2 xl:grid-cols-[1fr_1fr_1fr_11rem]'
 
 /** One column of the bar's text. */
 const COLUMN_TEXT_CLASS = 'text-sm leading-relaxed text-pretty text-neutral-800'

@@ -367,9 +367,13 @@
 
   /* color-mix(): three shares of the same pair. */
   .sp .mixes {
-    display: grid;
+    display: flex;
+    flex-wrap: wrap;
     gap: 12px;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  }
+  .sp .mixes > * {
+    flex: 1 1 min(100%, 12rem);
+    min-width: 0;
   }
   .sp .mix {
     display: grid;

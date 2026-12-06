@@ -321,11 +321,15 @@
     gap: 16px;
   }
   .sp .four {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(4.25rem, 1fr));
+    display: flex;
+    flex-wrap: wrap;
     justify-items: center;
     align-items: start;
     gap: 16px 8px;
+  }
+  .sp .four > * {
+    flex: 1 1 4.25rem;
+    min-width: 0;
   }
   .sp .four li {
     display: grid;

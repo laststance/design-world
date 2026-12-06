@@ -485,9 +485,13 @@
   }
 
   .sp .pair {
-    display: grid;
+    display: flex;
+    flex-wrap: wrap;
     gap: 12px;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+  }
+  .sp .pair > * {
+    flex: 1 1 min(100%, 8.5rem);
+    min-width: 0;
   }
   .sp .mini {
     display: grid;

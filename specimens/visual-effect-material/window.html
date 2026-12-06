@@ -831,9 +831,13 @@
 
   /* Thickness steps and the solid fallback */
   .sp .steps {
-    display: grid;
+    display: flex;
+    flex-wrap: wrap;
     gap: 12px;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.5rem), 1fr));
+  }
+  .sp .steps > * {
+    flex: 1 1 min(100%, 6.5rem);
+    min-width: 0;
   }
   .sp .steps > div {
     display: grid;

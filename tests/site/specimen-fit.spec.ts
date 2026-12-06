@@ -416,3 +416,59 @@ test(
     expect(markAbove).toEqual(['3 cards in div stand 2 and 1 on 2 rows'])
   },
 )
+
+test(
+  'the lone measures name four plain buttons that stand three and one and three narrow cards that stand two and one beside a card as wide as the row, and pass buttons that grow, a row of four, two by two, links in a line of text and a card that fills its row',
+  { tag: '@chromium' },
+  async ({ page }) => {
+    // Arrange
+    await page.setViewportSize({ width: 800, height: 600 })
+    const buttons = (style = ''): string =>
+      ['Left', 'Up', 'Down', 'Right']
+        .map(
+          (label) =>
+            `<button style="height: 44px; width: 80px; ${style}">${label}</button>`,
+        )
+        .join('')
+    const rowOf = (inner: string, width: string): string =>
+      `<div style="display: flex; flex-wrap: wrap; gap: 8px; width: ${width}">${inner}</div>`
+    const cards = (thirdStyle: string): string =>
+      ['width: auto', 'width: auto', thirdStyle, 'grid-column: 1 / -1']
+        .map(
+          (style) =>
+            `<section style="${style}; height: 60px; border: 1px solid #888; background: #222">A state</section>`,
+        )
+        .join('')
+    const gridOf = (inner: string): string =>
+      `<div style="display: grid; grid-template-columns: repeat(2, 150px); gap: 8px">${inner}</div>`
+
+    // Act
+    await page.setContent(rowOf(buttons(), '270px'))
+    const threeAndOne = await fromPage(page, readLoneChoices)
+    await page.setContent(rowOf(buttons('flex-grow: 1'), '270px'))
+    const grown = await fromPage(page, readLoneChoices)
+    await page.setContent(rowOf(buttons(), '400px'))
+    const oneRow = await fromPage(page, readLoneChoices)
+    await page.setContent(
+      `<div style="display: grid; grid-template-columns: repeat(2, 80px); gap: 8px">${buttons()}</div>`,
+    )
+    const twoByTwo = await fromPage(page, readLoneChoices)
+    await page.setContent(
+      '<p style="width: 120px; font: 16px sans-serif">See <a href="#a">one</a>, <a href="#b">two</a>, <a href="#c">three</a> and <a href="#d">four</a>.</p>',
+    )
+    const linksInText = await fromPage(page, readLoneChoices)
+    await page.setContent(gridOf(cards('width: auto')))
+    const besideAWideCard = await fromPage(page, readLoneCards)
+    await page.setContent(gridOf(cards('grid-column: 1 / -1')))
+    const fillsItsRow = await fromPage(page, readLoneCards)
+
+    // Assert
+    expect(threeAndOne).toEqual(['4 choices in div stand 3 and 1 on 2 rows'])
+    expect(grown).toEqual([])
+    expect(oneRow).toEqual([])
+    expect(twoByTwo).toEqual([])
+    expect(linksInText).toEqual([])
+    expect(besideAWideCard).toEqual(['3 cards in div stand 2 and 1 on 2 rows'])
+    expect(fillsItsRow).toEqual([])
+  },
+)

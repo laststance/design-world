@@ -29,7 +29,7 @@ export function StatusPanel({
 }: StatusPanelProps): ReactElement {
   return (
     <section aria-label="Status" className="flex flex-col gap-3">
-      <p className="text-sm text-neutral-300">
+      <p className="max-w-[38rem] text-sm text-neutral-300">
         The nine dots at the top right open the panel of apps. Arrow keys move
         over the tiles, Home and End jump to the first and the last, Enter opens
         the tile, and Escape or a press outside closes the panel and puts the

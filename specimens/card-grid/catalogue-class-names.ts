@@ -22,7 +22,7 @@ export const RAIL_CLASS =
 
 /** The list of category rows inside the rail's fieldset. */
 export const RAIL_LIST_CLASS =
-  'flex gap-1 overflow-x-auto md:flex-col md:overflow-x-visible'
+  'flex gap-1 overflow-x-auto md:flex-col md:overflow-x-visible max-md:pr-8 max-md:[mask-image:linear-gradient(to_right,#000_calc(100%-2rem),transparent)]'
 
 /** The look of a category row: dark and filled when it is the chosen one, a lighter ground under the pointer (the row's label is the `group`, since the radio covers it and takes the pointer). */
 export const CATEGORY_FACE_CLASS = `flex min-h-11 items-center whitespace-nowrap rounded-lg px-3 text-sm font-medium text-neutral-800 group-hover:bg-neutral-200 peer-checked:bg-neutral-900 peer-checked:text-white peer-checked:group-hover:bg-neutral-700 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-neutral-900 motion-safe:transition-colors motion-safe:duration-150`

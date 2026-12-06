@@ -38,7 +38,7 @@ export function WellButtons({
   onRemove,
 }: WellButtonsProps): ReactElement {
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="flex flex-wrap gap-2 max-[30rem]:[&>*]:grow">
       <button className={QUIET_BUTTON_CLASS} onClick={onChoose} type="button">
         Choose a file
       </button>

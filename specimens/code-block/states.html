@@ -339,4 +339,15 @@
   .sp label.btn:active:not(:has(input:disabled, input[aria-disabled='true'])) {
     filter: brightness(0.82);
   }
+
+  /* A scroll shadow: an edge shows while more waits past it, and is covered once the reader has reached it (the two covers
+     move with the content), so that a phone, which draws no scroll bar, says the box holds more. */
+  .sp .code {
+    background:
+      linear-gradient(to right, #0a0a0a 40%, rgb(10 10 10 / 0)) 0 0 / 28px 100% no-repeat local,
+      linear-gradient(to left, #0a0a0a 40%, rgb(10 10 10 / 0)) 100% 0 / 28px 100% no-repeat local,
+      linear-gradient(to right, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0)) 0 0 / 14px 100% no-repeat scroll,
+      linear-gradient(to left, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0)) 100% 0 / 14px 100% no-repeat scroll,
+      #0a0a0a;
+  }
 </style>

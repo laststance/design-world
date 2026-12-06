@@ -10,7 +10,8 @@
  */
 
 /** The row of controls above the grid. */
-export const TOOLBAR_CLASS = 'flex flex-wrap items-center gap-2'
+export const TOOLBAR_CLASS =
+  'flex flex-wrap items-center gap-2 max-[30rem]:[&>*]:grow'
 
 /**
  * The filter field: 40 px tall, and 44 px on a device with a touch screen. From the width of a small screen it is 432

@@ -1,0 +1,136 @@
+import type { Page } from '@playwright/test'
+
+/**
+ * The read of how a specimen page opens (`DESIGN.md`, "Specimens: feedback, motion and states", the rules "A specimen page
+ * opens at its title" and "A specimen's introduction stops at 38rem"). It runs in the browser's page and returns what the
+ * first screen holds of the heading and of the introduction after it: {@link readOpening}.
+ *
+ * A read is a set of small function declarations that use nothing outside themselves but one another: {@link fromPage}
+ * sends the source of every one of them to the page and calls the read there.
+ */
+
+/** What the first screen shows of the page's opening: where a static specimen's sample starts and how wide its introduction runs. */
+export interface Opening {
+  /**
+   * The distance from the top of the page to the first box of a static specimen, in px, as the page lies before any scroll;
+   * `null` for a page that is no static specimen (a fake application fills the window from its top).
+   */
+  readonly sampleTopPx: number | null
+  /** The widest line of the paragraph directly after the page's first heading, in px; 0 when the page has none. */
+  readonly introLinePx: number
+}
+
+/**
+ * Tells whether an element is drawn: it has a box and nothing hides it.
+ *
+ * @param element - An element of the page.
+ * @returns Whether a reader could see it.
+ */
+function isShown(element: Element): boolean {
+  return (
+    element.getBoundingClientRect().width > 0 &&
+    element.checkVisibility({ visibilityProperty: true })
+  )
+}
+
+/**
+ * Finds the introduction of a page: the paragraph that stands directly after its first heading, as the specimen's title
+ * and its lead do (`.sp > h1 + .lead`) and as the title of an app screen and its sentence do.
+ *
+ * @param heading - The page's first heading.
+ * @returns The paragraph, `null` for a page whose first heading is followed by none.
+ */
+function introductionAfter(heading: Element): Element | null {
+  const next = heading.nextElementSibling
+  return next !== null && next.localName === 'p' && isShown(next) ? next : null
+}
+
+/**
+ * Measures the widest line of a paragraph from the boxes of its letters, so that a block wider than its words (a paragraph
+ * that stands in a wide column) is judged by the line it holds.
+ *
+ * @param paragraph - A paragraph of the page.
+ * @returns The widest line's width in px.
+ */
+function widestLineOf(paragraph: Element): number {
+  const lines = new Map<number, { left: number; right: number }>()
+  const walker = document.createTreeWalker(paragraph, NodeFilter.SHOW_TEXT)
+  // Each text node of the paragraph, letter by letter
+  for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+    const range = document.createRange()
+    // Each letter's box joins the line that its top stands on
+    for (let index = 0; index < (node.textContent ?? '').length; index += 1) {
+      range.setStart(node, index)
+      range.setEnd(node, index + 1)
+      const box = range.getBoundingClientRect()
+      const key = Math.round(box.top / 6)
+      const line = lines.get(key)
+      // A letter with no box, a space at the end of a line, joins no line
+      if (box.width > 0) {
+        lines.set(key, {
+          left: Math.min(line?.left ?? box.left, box.left),
+          right: Math.max(line?.right ?? box.right, box.right),
+        })
+      }
+    }
+  }
+  return Math.round(
+    Math.max(
+      0,
+      ...Array.from(lines.values(), (line) => line.right - line.left),
+    ),
+  )
+}
+
+/**
+ * Reads how a specimen page opens: where a static specimen's first box stands from the top of the page, and how wide the
+ * widest line of the introduction after the first heading runs.
+ *
+ * @returns The opening of the page.
+ *
+ * @example
+ * ```ts
+ * await fromPage(page) // => { sampleTopPx: 24, introLinePx: 570 }
+ * ```
+ */
+export function readOpening(): Opening {
+  const sample = document.querySelector('.static-specimen')?.firstElementChild
+  const heading = Array.from(
+    document.body.querySelectorAll('h1, h2, h3, [role="heading"]'),
+  ).find(isShown)
+  const introduction = heading === undefined ? null : introductionAfter(heading)
+  return {
+    sampleTopPx:
+      sample === undefined || sample === null
+        ? null
+        : Math.round(sample.getBoundingClientRect().top + window.scrollY),
+    introLinePx: introduction === null ? 0 : widestLineOf(introduction),
+  }
+}
+
+/** Every function that the read needs in the page: {@link fromPage} sends the source of each. */
+const PAGE_FUNCTIONS: readonly ((...args: never[]) => unknown)[] = [
+  isShown,
+  introductionAfter,
+  widestLineOf,
+  readOpening,
+]
+
+/**
+ * Runs {@link readOpening} in a page: the source of every function of this file goes to the page, and the read is called
+ * there.
+ *
+ * Called by `tests/site/specimen-opening.spec.ts` for every specimen page.
+ *
+ * @param page - The browser's page, with a specimen on it.
+ * @returns The opening of the page.
+ *
+ * @example
+ * ```ts
+ * await fromPage(page) // => { sampleTopPx: 24, introLinePx: 570 }
+ * ```
+ */
+export async function fromPage(page: Page): Promise<Opening> {
+  const sources = PAGE_FUNCTIONS.map((fn) => fn.toString()).join('\n')
+  return page.evaluate(`(() => {\n${sources}\nreturn readOpening()\n})()`)
+}

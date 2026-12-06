@@ -14,7 +14,8 @@ export const STATUS_PANEL_CLASS =
   'min-h-28 rounded-lg border border-white/10 bg-neutral-900 px-3 py-2 sm:min-h-24'
 
 /** The row of Try buttons and Reset. */
-export const TOOLBAR_CLASS = 'flex flex-wrap items-center gap-2'
+export const TOOLBAR_CLASS =
+  'flex flex-wrap items-center gap-2 max-[30rem]:[&>*]:grow'
 
 /** The side column and the Parcel desk side by side from 1024 px up, one over the other below. */
 export const LAYOUT_CLASS =

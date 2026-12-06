@@ -68,7 +68,7 @@ export const TEXT_BUTTON_CLASS =
   'inline-flex min-h-11 shrink-0 cursor-default items-center justify-center gap-2 rounded-md border border-white/20 bg-white/5 px-3 text-sm font-medium text-neutral-100 select-none hover:border-white/50 hover:bg-white/10 active:border-white/70 active:bg-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white data-disabled:border-dashed data-disabled:border-white/15 data-disabled:bg-transparent data-disabled:text-neutral-400 data-disabled:hover:border-white/15 data-disabled:hover:bg-transparent data-disabled:active:border-white/15 data-disabled:active:bg-transparent motion-safe:transition-colors motion-safe:duration-150'
 
 /** The row of buttons that load an example: they wrap onto more lines on a narrow screen. */
-export const EXAMPLES_ROW_CLASS = 'flex flex-wrap gap-2'
+export const EXAMPLES_ROW_CLASS = 'flex flex-wrap gap-2 max-[30rem]:[&>*]:grow'
 
 /** The list of rows and groups of one group. */
 export const CHILDREN_CLASS = 'flex flex-col gap-2'

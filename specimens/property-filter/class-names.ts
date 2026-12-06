@@ -94,7 +94,8 @@ export const DISCLOSURE_ARROW_CLASS =
   'size-4 shrink-0 text-neutral-300 group-data-panel-open:rotate-180 motion-safe:transition-transform motion-safe:duration-150'
 
 /** The fields of a group: one column on a phone and in the narrow column beside the results, two on a tablet. */
-export const FIELDS_CLASS = 'grid gap-4 p-3 md:max-lg:grid-cols-2'
+export const FIELDS_CLASS =
+  'grid gap-4 p-3 md:max-lg:grid-cols-2 md:max-lg:[&>:last-child:nth-child(odd)]:col-span-2'
 
 /** The panel that says the state of the search and holds the live region. */
 export const STATUS_CLASS =

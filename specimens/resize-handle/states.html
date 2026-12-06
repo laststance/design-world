@@ -508,9 +508,13 @@ Sending to the team…</textarea>
     min-height: 84px;
   }
   .sp .three {
-    display: grid;
+    display: flex;
+    flex-wrap: wrap;
     gap: 16px;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  }
+  .sp .three > * {
+    flex: 1 1 min(100%, 8rem);
+    min-width: 0;
   }
   .sp .three > div {
     display: grid;

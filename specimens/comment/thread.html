@@ -602,6 +602,9 @@
     flex-wrap: wrap;
     gap: 4px 8px;
   }
+  .sp .actions:has(> :nth-child(3)) > * {
+    flex-grow: 1;
+  }
 
   /* The thread: each reply steps in by one level, and the last level a thread has stays where it is. */
   .sp .thread {
