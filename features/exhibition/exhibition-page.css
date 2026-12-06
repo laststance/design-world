@@ -252,7 +252,7 @@
 }
 
 .exhibition-page[data-exhibition-page]
-  :where(.exhibition-opening, .exhibition-pills)
+  :where(.exhibition-opening)
   :where(ul, ol) {
   padding: 0;
   list-style: none;
@@ -325,18 +325,11 @@
   justify-content: center;
 }
 
-/* The pills lead to the sections of the article. From 40rem they float under the top bar while the page scrolls, over
-   the pieces and the words. Below it they stand where they are: a row of pills that wraps would take too much of a
-   phone's window to float. */
+/* The pills lead to the sections of the article, in the section track of `theme.css` (DESIGN.md, "Section track"). From
+   40rem the track floats under the top bar while the page scrolls, over the pieces and the words; below it the track
+   stands where it is. It never wraps: a window too narrow for every pill scrolls the track inside itself. */
 [data-exhibition-page] .exhibition-pills {
   margin-top: var(--space-40);
-}
-
-[data-exhibition-page] .exhibition-pills ol {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--space-8);
 }
 
 @media (min-width: 40rem) {
@@ -344,12 +337,6 @@
     position: sticky;
     top: calc(var(--header-height) + var(--space-12));
     z-index: 10;
-    /* Only the pills take a press: the gaps between them leave the page under them in reach */
-    pointer-events: none;
-  }
-
-  [data-exhibition-page] .exhibition-pills a {
-    pointer-events: auto;
   }
 }
 
@@ -486,8 +473,11 @@
   margin-top: var(--space-24);
 }
 
-/* The sections after the article keep the measure of the article, in the middle of the body. */
+/* "In the Atlas" and "Read", which come after the article, stand in its column: 680px in the middle of the body, where
+   their headings, rules and rows would otherwise start at the body's edge 250px to the left of the words they follow
+   (at 1280). "Keep looking" is a grid of tiles as wide as the body, as a piece is. */
 [data-exhibition-page] .entry-page[data-entry-page] .entry-section {
+  max-width: 680px;
   margin-right: auto;
   margin-left: auto;
 }

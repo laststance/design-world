@@ -250,6 +250,10 @@ test('DESIGN.md holds the patterns of the code under Patterns, each with a headi
   // Assert
   expect(names).toEqual([
     'Link rows',
+    'The pager',
+    'Section track',
+    'Equal cards',
+    'The foot of a page',
     'Section head with its count',
     'State key',
     'Check cards',
