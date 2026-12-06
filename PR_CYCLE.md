@@ -81,6 +81,10 @@ delegates are `pstack:poteto-agent` subagents.
   cite it. Every source must pass the link check.
 - Other people's material stays out: no real product name, text, logo, picture or personal data in a specimen or a page.
   Every specimen, picture and sample text is made for this site. Never copy a sentence of a source.
+  A real name in what a specimen shows (an operating system, a device, a browser, a package manager, a store, a toolkit,
+  a company, a service, a font, a payment brand) fails `specimens/real-names.test.ts`: say a platform by its form ("the
+  desktop app", "a phone", "the command line", "one browser and another"), never by its maker (`DESIGN.md`,
+  "Specimens").
 - The owner's source folders (the captures, the trials and the inspiration folders `PRODUCT_GOAL.md` names) are off
   limits: do not read them, and put nothing of them in the repository, a pull request or a build.
 - No purchase and no paid plan. Never change a licence.

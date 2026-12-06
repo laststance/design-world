@@ -854,6 +854,20 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   Tailwind. The stage frames it from the same origin: the frame keeps the reader's keyboard out until they enter, and
   is no security boundary (a specimen is the site's own code; nothing else may ever be put in the frame). It shows neutral sample content only: no real person, no e-mail address, phone number or street address,
   no real product's copy, no brand name, no outside picture.
+- **A specimen names no real product, and says a platform by its form** (the review of #229, `pr229-wd-1`). What a
+  reader sees or hears of a specimen holds no real operating system, device, browser, package manager, store, toolkit,
+  company, service, font or payment brand: not in its text, its `aria-label`, `alt`, `title` or `placeholder`, the words
+  a rule paints with `content`, the strings and data files of a script specimen, or the title, the reason and the
+  credit of its variant's file. The words say what the thing is to the reader: "Download for laptop", "the desktop
+  app", "a phone", "a tablet", "the command line", "one browser and another", "a rounded-square mask", "an adaptive
+  icon in layers", never the maker's name. A made-up product keeps its made-up name. A name that is also an ordinary
+  word (`chrome`, `windows`, `stripe`, `zoom`, `linear`) is no fault in its ordinary use, and the few places that
+  would trip the check carry their reason in `ALLOWED_WORDS`. A code comment, a CSS name and an API name that code
+  needs (`-webkit-`, `backdrop-filter`) stay: no reader sees them as words. The citation of a source stays on the
+  page that names its sources whole, and an entry's own name is a word that a source holds. Held by
+  `specimens/real-names.test.ts`, which reads the files a reader sees (only the files that can hold a name are
+  parsed), lists the names by kind, proves itself on one wrong specimen of each kind, and fails on an allowance that
+  no longer finds its words. A new name goes in its list.
 - Sibling variants share one fake application (`specimens/shared/`) and its sample data, so they differ only in the
   pattern itself. One exception: a set of ideas tried in a product (variants of `origin: trial`) that joins an entry
   which already has a variant of another origin runs on its own made-up application, shared inside the set. A tab
