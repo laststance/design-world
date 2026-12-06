@@ -56,7 +56,7 @@ afterEach(() => {
  * @returns A paragraph with `narrow` or `wide`.
  */
 function Probe(): ReactElement {
-  return <p>{useNarrowWindow() ? 'narrow' : 'wide'}</p>
+  return <p>{useNarrowWindow('(width < 48rem)') ? 'narrow' : 'wide'}</p>
 }
 
 test('a window under 768px is narrow and one at or over it is wide', async () => {

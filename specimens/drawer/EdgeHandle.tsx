@@ -11,6 +11,7 @@ import type { ReactElement } from 'react'
 
 import { isEscapeOfPage } from '../escape-key.ts'
 import { AppScreen } from '../shared/AppScreen.tsx'
+import { useNarrowWindow } from '../shared/use-narrow-window.ts'
 import type { SpecimenProps } from '../specimen-state.ts'
 
 import {
@@ -30,7 +31,9 @@ import { EdgeHandleKey } from './EdgeHandleKey.tsx'
 import { GameDrawerContent } from './GameDrawer.tsx'
 import { HubPanel } from './HubPanel.tsx'
 import { Stage } from './Stage.tsx'
-import { useNarrowWindow } from './use-narrow-window.ts'
+
+/** The media query of a window narrower than 768px, where the drawer is a sheet over the whole hub. */
+const NARROW_QUERY = '(width < 48rem)'
 
 /**
  * Drawer, Secondary drawer on an edge handle: a games hub whose detail drawer hangs off the hub's inner edge. A small
@@ -62,7 +65,7 @@ export default function EdgeHandle({
   const closeRef = useRef<HTMLButtonElement>(null)
   const drawerId = useId()
   const headingId = useId()
-  const isNarrow = useNarrowWindow()
+  const isNarrow = useNarrowWindow(NARROW_QUERY)
   const game = gameById(drawer.gameId)
   // A sheet that covers the whole hub leaves the hub nothing to be reached by
   const isHubBehind = isNarrow && drawer.isOpen

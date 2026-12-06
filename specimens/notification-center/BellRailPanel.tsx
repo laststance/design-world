@@ -10,6 +10,7 @@ import {
   PAGE_HEADING_CLASS,
   PAGE_TEXT_CLASS,
 } from '../shared/overlay-class-names.ts'
+import { useNarrowWindow } from '../shared/use-narrow-window.ts'
 import type { SpecimenProps } from '../specimen-state.ts'
 
 import {
@@ -35,7 +36,9 @@ import { NoticeIcon } from './NoticeIcons.tsx'
 import { NoticeKey } from './NoticeKey.tsx'
 import { NoticePanel } from './NoticePanel.tsx'
 import { SettingsDialog } from './SettingsDialog.tsx'
-import { useNarrowWindow } from './use-narrow-window.ts'
+
+/** The media query of a window narrower than a tablet's: where the panel becomes a sheet above the bell. */
+const NARROW_QUERY = '(max-width: 639px)'
 
 /** How far the panel stands from the bell, in pixels. */
 const PANEL_GAP_PX = 12
@@ -70,7 +73,7 @@ export default function BellRailPanel({
   const [isOpen, setIsOpen] = useState(initialState === 'open')
   const [isSettingsOpen, setIsSettingsOpen] = useState(false)
   const [host, setHost] = useState<HTMLDivElement | null>(null)
-  const isNarrow = useNarrowWindow()
+  const isNarrow = useNarrowWindow(NARROW_QUERY)
   const panel = useRef<HTMLDivElement>(null)
   // The id of the element that takes the focus once the next draw has put it on the page; the panel when none is named
   const pendingFocusId = useRef<string | null>(null)
