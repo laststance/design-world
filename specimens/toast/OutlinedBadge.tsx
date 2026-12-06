@@ -24,7 +24,7 @@ import {
   HOLD_BOX_CLASS,
   HOLD_ROW_CLASS,
   LIVE_BOX_CLASS,
-  TOAST_HOST_CLASS,
+  TOAST_SLOT_CLASS,
 } from './toast-class-names.ts'
 import { useToastLifetime } from './use-toast-lifetime.ts'
 
@@ -135,9 +135,8 @@ export default function OutlinedBadge({
             Keep messages until I close them
           </label>
         </div>
-        <OutlinedKey />
         {/* The two live regions are on the page before any words come, so that a screen reader hears them when they do */}
-        <div className={TOAST_HOST_CLASS}>
+        <div className={TOAST_SLOT_CLASS}>
           <div className={LIVE_BOX_CLASS} role="status">
             {shown?.kind === 'error' ? null : toast}
           </div>
@@ -145,6 +144,7 @@ export default function OutlinedBadge({
             {shown?.kind === 'error' ? toast : null}
           </div>
         </div>
+        <OutlinedKey />
       </div>
     </AppScreen>
   )

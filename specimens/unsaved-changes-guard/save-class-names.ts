@@ -44,7 +44,7 @@ export const SWITCH_ROW_CLASS =
 
 /** The switch's track: it turns light when test mode is on, and a stretched `::after` makes its hit area 66 by 46 px. */
 export const SWITCH_CLASS =
-  'relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full after:absolute after:-inset-2.5 border border-white/25 bg-neutral-800 p-0.5 data-checked:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+  'relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full after:absolute after:-inset-2.5 border border-white/25 bg-neutral-800 p-0.5 hover:bg-neutral-700 data-checked:bg-neutral-100 data-checked:hover:bg-white active:brightness-[.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[background-color,filter] motion-safe:duration-150'
 
 /** The switch's thumb: it slides, which moves a transform and not a margin. */
 export const THUMB_CLASS =

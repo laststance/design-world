@@ -63,9 +63,9 @@ export const SEARCH_ICON_CLASS =
 export const SEARCH_INPUT_CLASS =
   'h-10 any-pointer-coarse:h-11 w-full rounded-md border border-white/25 bg-neutral-950 pr-3 pl-9 text-sm text-neutral-50 placeholder:text-neutral-400 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-white [&::-webkit-search-cancel-button]:appearance-none'
 
-/** The Filter button. */
+/** The Filter button: its icon is at the start, so that side takes 2 px less room than the words' side. */
 export const FILTER_BUTTON_CLASS =
-  'inline-flex h-10 any-pointer-coarse:h-11 min-w-20 shrink-0 items-center justify-center gap-2 rounded-md border border-white/20 bg-white/5 px-3 text-sm text-neutral-100 hover:bg-white/10 active:brightness-[0.82] data-popup-open:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-white motion-safe:transition-[filter,background-color]'
+  'inline-flex h-10 any-pointer-coarse:h-11 min-w-20 shrink-0 items-center justify-center gap-2 rounded-md border border-white/20 bg-white/5 pr-3 pl-2.5 text-sm text-neutral-100 hover:bg-white/10 active:brightness-[0.82] data-popup-open:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-white motion-safe:transition-[filter,background-color]'
 
 /** The scope select: full width, blue, with its icon at the left and its drawn chevron at the right. */
 export const SCOPE_BOX_CLASS = 'relative'

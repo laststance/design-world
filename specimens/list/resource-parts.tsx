@@ -16,6 +16,8 @@ import {
   QUIET_BUTTON_CLASS,
   ROW_ACTIONS_CLASS,
   ROW_CLASS,
+  ROW_LINK_CLASS,
+  SECTION_MENU_BUTTON_CLASS,
   TOAST_CLASS,
   TOAST_SLOT_CLASS,
   TOOLTIP_CLASS,
@@ -112,7 +114,7 @@ function ResourceRow({
         <ScreenIcon className="size-5" name={KIND_ICONS[resource.kind]} />
       </span>
       <a
-        className="flex min-h-11 min-w-0 flex-1 flex-col justify-center rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+        className={ROW_LINK_CLASS}
         href={`#${resource.id}`}
         onClick={(event) => {
           event.preventDefault()
@@ -204,7 +206,7 @@ export function SectionBlock({
         <Menu.Root>
           <Menu.Trigger
             aria-label={`Actions for the section ${section.title}`}
-            className="grid size-11 cursor-pointer place-items-center rounded-lg text-stone-300 hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:brightness-[0.82] data-popup-open:bg-white/10"
+            className={SECTION_MENU_BUTTON_CLASS}
           >
             <ScreenIcon className="size-5" name="kebab" />
           </Menu.Trigger>

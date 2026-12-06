@@ -147,6 +147,7 @@ export function OutlinedKey(): ReactElement {
   return (
     <StateKeyList
       intro="Save name above raises the real toast. Each look of it is held still here and named."
+      layout="samples-above"
       states={NAMED_STATES}
     />
   )

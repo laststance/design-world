@@ -338,6 +338,15 @@
   .rw-link:active {
     filter: brightness(0.82);
   }
+  /* The ease between rest, hover and press, for a reader who welcomes motion */
+  @media (prefers-reduced-motion: no-preference) {
+    .rw-link {
+      transition:
+        color 150ms ease-out,
+        text-decoration-thickness 150ms ease-out,
+        filter 150ms ease-out;
+    }
+  }
   /* The double ring: black against the control, then white */
   .rw-input:focus-visible,
   .rw-input.is-focus,

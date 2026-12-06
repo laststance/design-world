@@ -1000,6 +1000,18 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   its own panel (a container query, `specimens/calendar/class-names.ts`) or takes the key to a row of its own
   (`specimens/virtual-keyboard/class-names.ts`), and a phone's columns are narrower and set in `text-xs`
   (`specimens/tree-grid/class-names.ts`). Measured at 342px with a touch screen: `tests/site/review-186-specimens.spec.ts`.
+- **A key's sample is the thing it names, whole** (the review of #266, `pr266-dr-1`, `pr266-mi-3`, `pr266-vl-1`, `pr266-wd-2`
+  and `pr266-wd-4`). A sample that stands beside its words in a cell of 9.5rem is 100 to 140px wide, and a toast's
+  follow-ups broke word by word ("Go / to / trash"), a card's last word left it and a notification's title was cut to
+  "Weekly su…": a picture of a thing that the thing is not. A key whose samples hold a row of words, a card or a list
+  row lays itself out with `layout="samples-above"` (`StateKeyList`), the sample at the item's whole width. At 342, 390,
+  768 and 1280px no text of a sample is cut (`scrollWidth` at most `clientWidth`), none reaches past the sample's right
+  edge, and a one-line follow-up stands on one line. Proof: `tests/site/set-g-specimens.spec.ts`.
+- **A message stands in a slot of its own, above the key** (`pr266-dr-3`). A toast that sticks to the window's foot lies
+  over the lower states of the key on arrival and hides their words. The toast of a page with a key stands in a slot
+  between the controls that raise it and the key (`TOAST_SLOT_CLASS`): as tall as the tallest toast, so that a message that
+  comes or goes moves nothing, with a quiet dashed line while nothing is in it. At 342, 390, 768 and 1280px the toast on
+  arrival overlaps no sample of the key. Proof: `tests/site/set-g-specimens.spec.ts`.
 - **A region that scrolls sideways shows that more lies beyond its edge.** A code column cut through a letter says
   nothing, and a sentence above it is read after the fact. The region fades at each edge that holds more: two sticky
   edges of no width inside the region, each drawing a gradient to the region's ground, so that neither a scroll bar nor the
@@ -1826,6 +1838,15 @@ no list of exceptions kept in a test.
   `tests/site/specimen-feedback.spec.ts` moves a mouse over every control of every specimen page and compares the pictures
   of the control at rest, hovered and pressed. A check box that the browser draws itself, with no label round it, answers
   a mouse in the browser's own way and is left to it.
+- **A control that stays lit shows a hover of its own, and a press stands after the hover.** The current page, the open
+  popup's trigger, a pressed toggle and a ready key cap already stand on a lit ground, and a hover that is the same
+  ground (`hover:bg-white/10` under `aria-[current=page]:bg-white/10`) shows nothing: eight specimens had it. The lit
+  state names its own hover, one shade lighter (`aria-[current=page]:hover:bg-white/20`). A control that is a transparent
+  button laid over a pill or a ring carries the shade itself (`OVERLAY_BUTTON_CLASS`, `specimens/menu-bar-extra/class-names.ts`):
+  the pointer is on the button, and the box under it eases nothing the button can be asked about. In a style sheet of a
+  static specimen the `:active` rule stands after the `:hover` rule, since a pressed control is hovered too and the later
+  rule of equal weight wins; `summary:hover` written last made the press look like the hover. Test:
+  `tests/site/specimen-feedback.spec.ts`.
 - **A movement is drawn by the graphics processor.** A specimen moves `transform` (`translate`, `scale`, `rotate`),
   `opacity`, `filter` and colours, and never a layout property: `top`, `right`, `bottom`, `left`, `inset`, `width`,
   `height`, `min-*` and `max-*`, `margin*`, `padding*`, `gap`, `font-size`, `line-height`, `letter-spacing`, `flex*`,
