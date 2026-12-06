@@ -18,6 +18,9 @@ const FILM_MS = 600
 /** The least time the page has to start the transitions of a change after the action: a transition begins on the frame after it. */
 const SETTLE_MS = 250
 
+/** How often the page is asked for its transitions while the film is on, so that each is held soon after the change starts it. */
+const HOLD_EVERY_MS = 2
+
 /** The fewest frames the page draws after the action before the film is taken: a stalled machine draws them late. */
 const SETTLE_FRAMES = 5
 
@@ -30,9 +33,11 @@ const SETTLE_FRAMES = 5
  * each transition at its first frame, then sets each one to every 40 ms of its length and looks at the elements, so the
  * pictures are those of a 25 frames a second film with no frame lost.
  *
- * It catches a CSS transition the moment the page runs it (`transitionrun`) and pauses it, runs `action`, waits until the
- * page has had the time and the frames to start the transitions the action caused, looks at the elements at each
- * picture, and finishes the transitions so the page goes on as it would have. A change with no transition (reduced motion,
+ * It catches each CSS transition the moment the page starts it and pauses it (the page tells of a transition at its next
+ * frame, `transitionrun`, which a stall can put after the end of the transition, so a timer of 2 ms asks the page for its
+ * animations, which makes the page resolve its style and start them), runs `action`, waits until the page has had the time
+ * and the frames to start the transitions the action caused, looks at the elements at each picture, and finishes the
+ * transitions so the page goes on as it would have. A change with no transition (reduced motion,
  * an instant change) has the two pictures that bound it: the page before the action and the page after it.
  *
  * Called by the specs of the moving specimens that count the pictures of a fade (`combobox.spec.ts`,
@@ -58,45 +63,53 @@ export async function filmOfTransitionsWhile(
   action: () => Promise<void>,
 ): Promise<TransitionLook[][]> {
   // The catcher goes in before the action, so that no transition of the change starts unseen
-  const catcher = await page.evaluateHandle((watched) => {
-    const heldBefore = new Set(document.getAnimations())
-    const held: Animation[] = []
-    /** How each element the selector matches is drawn now. */
-    const look = (): TransitionLook[] =>
-      Array.from(document.querySelectorAll(watched)).map((element) => {
-        const style = getComputedStyle(element)
-        return {
-          visibility: style.visibility,
-          opacity: Number(style.opacity),
-          transform: style.transform,
-          heightPx: element instanceof HTMLElement ? element.offsetHeight : 0,
-        }
-      })
-    /** Holds each transition that started since the catcher went in at its first frame. */
-    const hold = (): void => {
-      // Each animation of the page that is a transition nobody has held yet
-      for (const animation of document.getAnimations()) {
-        // Only a transition that started after the catcher went in, and that no earlier event held already
-        if (
-          animation instanceof CSSTransition &&
-          !heldBefore.has(animation) &&
-          !held.includes(animation)
-        ) {
-          animation.pause()
-          held.push(animation)
+  const catcher = await page.evaluateHandle(
+    ({ watched, holdEveryMs }) => {
+      const heldBefore = new Set(document.getAnimations())
+      const held: Animation[] = []
+      /** How each element the selector matches is drawn now. */
+      const look = (): TransitionLook[] =>
+        Array.from(document.querySelectorAll(watched)).map((element) => {
+          const style = getComputedStyle(element)
+          return {
+            visibility: style.visibility,
+            opacity: Number(style.opacity),
+            transform: style.transform,
+            heightPx: element instanceof HTMLElement ? element.offsetHeight : 0,
+          }
+        })
+      /** Holds each transition that started since the catcher went in at its first frame. */
+      const hold = (): void => {
+        // Each animation of the page that is a transition nobody has held yet
+        for (const animation of document.getAnimations()) {
+          // Only a transition that started after the catcher went in, and that no earlier event held already
+          if (
+            animation instanceof CSSTransition &&
+            !heldBefore.has(animation) &&
+            !held.includes(animation)
+          ) {
+            animation.pause()
+            held.push(animation)
+          }
         }
       }
-    }
-    document.addEventListener('transitionrun', hold, true)
-    return {
-      held,
-      look,
-      before: look(),
-      stop: (): void => {
-        document.removeEventListener('transitionrun', hold, true)
-      },
-    }
-  }, selector)
+      document.addEventListener('transitionrun', hold, true)
+      // A transition is created when the page resolves its style, and the page tells of it (`transitionrun`) at its next
+      // frame: a machine that stalls between the two has run the whole transition by then. Asking the page for its animations
+      // makes it resolve its style, so a timer holds each transition within a few milliseconds of the change.
+      const timer = setInterval(hold, holdEveryMs)
+      return {
+        held,
+        look,
+        before: look(),
+        stop: (): void => {
+          clearInterval(timer)
+          document.removeEventListener('transitionrun', hold, true)
+        },
+      }
+    },
+    { watched: selector, holdEveryMs: HOLD_EVERY_MS },
+  )
 
   await action()
 

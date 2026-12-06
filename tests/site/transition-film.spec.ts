@@ -50,11 +50,12 @@ async function opacitiesOfTurningOn(page: Page): Promise<number[]> {
   )
 }
 
-test('the film shows every 40 ms of a 200 ms fade though the page stalls for 600 ms right after the first frame', async ({
+test('the film shows every 40 ms of a 200 ms fade though the page stalls for 600 ms from 30 ms after the click', async ({
   page,
 }) => {
   // Arrange
-  // The stall is the one a loaded machine makes: the page cannot draw for 600 ms, and a fade of 200 ms runs through it
+  // The stall is the one a loaded machine makes: the page cannot draw for 600 ms, and a fade of 200 ms runs through it.
+  // It begins 30 ms after the click, about the time of the second frame, at which the page would tell of the fade
   await openBox(
     page,
     'transition: opacity 200ms linear;',
