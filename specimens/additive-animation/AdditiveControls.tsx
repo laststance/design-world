@@ -5,6 +5,7 @@ import { ArrowIcon } from '../shared/popup-icons.tsx'
 import {
   CONTROL_BASE_CLASS,
   CONTROL_CLASS,
+  CONTROL_ICON_FIRST_CLASS,
   CONTROLS_CLASS,
 } from '../shared/transport-class-names.ts'
 
@@ -49,6 +50,8 @@ export function AdditiveControls({
   onReset,
 }: AdditiveControlsProps): ReactElement {
   const buttonClass = `${CONTROL_BASE_CLASS} ${CONTROL_CLASS}`
+  // The four direction buttons hold an arrow before their words: its side takes 2px less room than the words' side
+  const arrowButtonClass = `${buttonClass} ${CONTROL_ICON_FIRST_CLASS}`
   return (
     <div className={CONTROL_GROUP_CLASS}>
       <p className={CONTROL_LABEL_CLASS}>
@@ -57,7 +60,7 @@ export function AdditiveControls({
       <div className={CONTROLS_CLASS}>
         {DIRECTIONS.map((direction) => (
           <Button
-            className={buttonClass}
+            className={arrowButtonClass}
             data-specimen-start={direction === 'left' ? '' : undefined}
             disabled={!canMove(place, direction)}
             focusableWhenDisabled

@@ -1,0 +1,53 @@
+// @vitest-environment happy-dom
+import { act } from 'react'
+import { createRoot } from 'react-dom/client'
+import type { Root } from 'react-dom/client'
+import { afterEach, beforeEach, expect, test } from 'vitest'
+
+import { StateKeyList } from './StateKeyList.tsx'
+
+// React's act() expects to know it runs in a test
+Reflect.set(globalThis, 'IS_REACT_ACT_ENVIRONMENT', true)
+
+let root: Root
+let container: HTMLElement
+
+beforeEach(() => {
+  container = document.body.appendChild(document.createElement('div'))
+  root = createRoot(container)
+})
+
+afterEach(() => {
+  act(() => {
+    root.unmount()
+  })
+  document.body.replaceChildren()
+})
+
+test('the sentences of a key keep each number with its unit, so that "14 px" never breaks between the two at 342px', async () => {
+  // Arrange
+  const states = [
+    {
+      id: 'wound',
+      name: 'Wound up',
+      description: 'The icon leans back 14 px first, then travels for 900 ms.',
+      sample: <span>sample</span>,
+    },
+  ]
+
+  // Act
+  await act(async () => {
+    root.render(
+      <StateKeyList intro="The target is 44 px tall." states={states} />,
+    )
+  })
+
+  // Assert
+  const sentences = [...container.querySelectorAll('p')].map(
+    (sentence) => sentence.textContent,
+  )
+  expect(sentences).toEqual([
+    'The target is 44 px tall.',
+    'The icon leans back 14 px first, then travels for 900 ms.',
+  ])
+})

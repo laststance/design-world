@@ -37,22 +37,24 @@
       <div class="mid-row">
         <span class="mid" aria-hidden="true"></span>
         <p class="cap">
-          The midpoint, <code>color-mix(in <span class="name"></span>)</code>
+          The midpoint,
+          <code class="whole">color-mix(in <span class="name"></span>)</code>
         </p>
       </div>
       <p class="note mode m-srgb">
         sRGB averages the raw channels, so blue and amber meet in a flat grey
-        (about <code>#888a86</code>), because the two sit on opposite sides.
+        (about <code class="whole">#888a86</code>), because the two sit on
+        opposite sides.
       </p>
       <p class="note mode m-oklab">
         Oklab blends along a straight line through its lightness and colour
         axes. The middle is a little lighter than sRGB's, and still close to
-        grey (about <code>#8e949f</code>) for the same reason.
+        grey (about <code class="whole">#8e949f</code>) for the same reason.
       </p>
       <p class="note mode m-oklch">
         OKLCH travels around the hue circle, here through purple and pink (about
-        <code>#db62a3</code> in the middle), so the middle stays colourful at a
-        steady lightness.
+        <code class="whole">#db62a3</code> in the middle), so the middle stays
+        colourful at a steady lightness.
       </p>
     </section>
     <section class="cell">
@@ -83,8 +85,9 @@ oklch(0.524 0.185 259.8)</pre>
             <span class="chip hsl-a"></span><span class="chip hsl-b"></span>
           </div>
           <p class="cap">
-            <code>hsl(60 100% 55%)</code> and <code>hsl(240 100% 55%)</code>:
-            one lightness figure, a glaring yellow and a deep blue
+            <code class="whole">hsl(60 100% 55%)</code> and
+            <code class="whole">hsl(240 100% 55%)</code>: one lightness figure,
+            a glaring yellow and a deep blue
           </p>
         </div>
         <div class="fig">
@@ -95,8 +98,9 @@ oklch(0.524 0.185 259.8)</pre>
             <span class="chip ok-a"></span><span class="chip ok-b"></span>
           </div>
           <p class="cap">
-            <code>oklch(0.7 0.1 100)</code> and <code>oklch(0.7 0.1 260)</code>:
-            equal lightness looks equal, and the grey views match
+            <code class="whole">oklch(0.7 0.1 100)</code> and
+            <code class="whole">oklch(0.7 0.1 260)</code>: equal lightness looks
+            equal, and the grey views match
           </p>
         </div>
       </div>
@@ -140,6 +144,7 @@ oklch(0.524 0.185 259.8)</pre>
     display: grid;
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    align-items: start;
   }
   .sp .cell {
     display: grid;
@@ -426,5 +431,12 @@ oklch(0.524 0.185 259.8)</pre>
 
   .sp label.opt:active:not(:has(input:disabled, input[aria-disabled='true'])) {
     filter: brightness(0.82);
+  }
+  /* A short piece of code stays whole: it moves to the next line before it breaks in the middle of a name, and breaks
+     only where it is wider than the line itself. */
+  .sp code.whole {
+    display: inline-block;
+    max-width: 100%;
+    overflow-wrap: anywhere;
   }
 </style>

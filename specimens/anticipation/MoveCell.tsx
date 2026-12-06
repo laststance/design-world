@@ -1,5 +1,7 @@
 import type { ReactElement, Ref } from 'react'
 
+import { holdFigures } from '../shared/hold-figures.ts'
+
 import {
   CELL_CLASS,
   CELL_HEADING_CLASS,
@@ -58,7 +60,7 @@ export function MoveCell({
           placeClass={ICON_PLACE_CLASS[place]}
         />
       </Track>
-      <p className={VALUE_CLASS}>{value}</p>
+      <p className={VALUE_CLASS}>{holdFigures(value)}</p>
       <p className={NOTE_CLASS}>{note}</p>
     </section>
   )
