@@ -159,7 +159,7 @@ const NAMED_STATES: readonly NamedState[] = [
     id: 'pinned-by-menu',
     name: 'Pinned by a menu',
     description:
-      'The header’s menu is open, so the header stays while the page scrolls under the open menu.',
+      "The header's menu is open, so the header stays while the page scrolls under the open menu.",
     sample: <SamplePage hasMenu id="pinned-by-menu" slide="in" thumb="low" />,
   },
   {

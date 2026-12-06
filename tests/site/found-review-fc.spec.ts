@@ -709,7 +709,9 @@ test('the corners of a box inside a rounded box are the outer corners less the d
 // Sets G and H1: pr245-mi-1, pr245-vl-1, pr218-mi-3 and pr218-wd-3
 
 const ONE_THING_PAGE = '/specimens/one-thing-per-page--full-screen-question'
-const PROVIDERS_PAGE = '/specimens/social-login--providers-above-email'
+/** The providers dialog asked open: the page arrives with it shut (`v1-scan-S04-1`), and the address gives the open dialog. */
+const PROVIDERS_PAGE =
+  '/specimens/social-login--providers-above-email?state=open'
 const NAME_PHRASE_PAGE = '/specimens/confirmation-dialog--name-and-phrase'
 const PROJECT_PAGE = '/specimens/confirmation-dialog--project-settings'
 const FILTER_PAGES = [

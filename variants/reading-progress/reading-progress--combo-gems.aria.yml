@@ -4,20 +4,20 @@
   - text: Combo ×0 0 / 5
   - list:
     - listitem:
-      - button "Mark “Introduction” as read"
+      - button "Mark \"Introduction\" as read"
       - paragraph: A returned book passes four stations before it is back on a shelf. Knowing what each one looks at tells you where to search when a book goes missing.
     - listitem:
-      - button "Mark “Route diagram” as read"
+      - button "Mark \"Route diagram\" as read"
       - img "Drop box, then Sorting, then Check, then Cart, then Shelf"
     - listitem:
-      - button "Mark “The four stations” as read"
+      - button "Mark \"The four stations\" as read"
       - list:
         - listitem: 1. Sorting reads the barcode and picks a bin.
         - listitem: 2. Check looks at the cover and the pages.
         - listitem: 3. Cart groups books by floor.
         - listitem: 4. Shelf puts each book where its call number says.
     - listitem:
-      - button "Mark “Where a failure shows up” as read"
+      - button "Mark \"Where a failure shows up\" as read"
       - table:
         - rowgroup:
           - row "Station Looks at If it stops":
@@ -42,7 +42,7 @@
             - cell "Call number"
             - cell "Misplaced"
     - listitem:
-      - button "Mark “Summary” as read"
+      - button "Mark \"Summary\" as read"
       - paragraph: Read the stations in order. A book that stopped early is found by the station before the one that never saw it.
   - status: Nothing marked yet.
   - button "Next page"

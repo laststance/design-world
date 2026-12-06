@@ -48,7 +48,7 @@ export default function Statistics(): ReactElement {
           <h1 className="text-xl font-semibold text-neutral-50">
             Statistics that count up
           </h1>
-          <p className="mt-1 text-sm text-neutral-300">
+          <p data-specimen-intro className="mt-1 text-sm text-neutral-300">
             The figures count from zero to their totals once, when the group
             first scrolls into view. Replay count runs it again.
           </p>

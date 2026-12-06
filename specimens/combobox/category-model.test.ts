@@ -58,7 +58,7 @@ test('no Create row is offered for a name that exists, whatever its case, or for
   expect(tooLong).toEqual([])
 })
 
-test('a name is refused when it is empty, over 30 characters or another category’s, and the refusal says why', () => {
+test("a name is refused when it is empty, over 30 characters or another category's, and the refusal says why", () => {
   // Arrange
   const categories = initialCategoryState().categories
 
@@ -75,7 +75,7 @@ test('a name is refused when it is empty, over 30 characters or another category
   expect(results).toEqual([
     'Type a name first.',
     'A name has at most 30 characters.',
-    'A category named “General” already exists.',
+    'A category named "General" already exists.',
     null,
     null,
   ])
@@ -114,12 +114,12 @@ test('creating a category adds it, makes it active and says so, and a refused na
     'Health',
   ])
   expect(activeCategoryOf(created).name).toBe('Health')
-  expect(created.message).toBe('Created “Health” and switched to it.')
+  expect(created.message).toBe('Created "Health" and switched to it.')
   expect(refused.categories).toHaveLength(4)
-  expect(refused.message).toBe('A category named “Health” already exists.')
+  expect(refused.message).toBe('A category named "Health" already exists.')
 })
 
-test('renaming keeps the category’s entries, takes its new colour and refuses another category’s name', () => {
+test("renaming keeps the category's entries, takes its new colour and refuses another category's name", () => {
   // Arrange
   const renamed = after({
     type: 'edit',

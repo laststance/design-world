@@ -70,7 +70,7 @@ export default function AccessibleAuthentication(): ReactElement {
           <h1 className="text-xl font-semibold text-neutral-50">
             Three ways to sign in
           </h1>
-          <p className="text-sm text-neutral-300">
+          <p data-specimen-intro className="text-sm text-neutral-300">
             Three pretend forms of a made-up app. Nothing is sent. Paste into
             each field with Ctrl+V or Command+V, or press Paste a sample, and
             read what the field says. The forms show what a person meets; the

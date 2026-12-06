@@ -48,7 +48,8 @@ export const OPTION_TITLE_CLASS = 'text-sm font-semibold text-neutral-50'
 export const OPTION_DETAIL_CLASS = 'text-xs text-neutral-300'
 
 /** The row of example queries. */
-export const EXAMPLES_CLASS = 'flex flex-wrap items-center gap-2'
+export const EXAMPLES_CLASS =
+  'flex flex-wrap items-center gap-2 max-[30rem]:[&>*]:grow'
 
 /** The word before the examples. */
 export const EXAMPLES_LABEL_CLASS = 'text-xs text-neutral-300'

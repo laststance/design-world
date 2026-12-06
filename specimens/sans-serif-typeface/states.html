@@ -283,9 +283,12 @@
     height: auto;
   }
   .sp .trio {
-    display: grid;
+    display: flex;
+    flex-wrap: wrap;
     gap: 12px;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
+  }
+  .sp .trio > .tile {
+    flex: 1 1 7rem;
   }
   .sp .ch {
     font-family: system-ui, sans-serif;

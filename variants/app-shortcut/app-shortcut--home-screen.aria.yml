@@ -20,7 +20,7 @@
       - term: Long press
       - definition: "On an icon with a finger: hold for half a second without moving, and they open under the finger."
       - term: Shift + F10, Menu
-      - definition: "On a focused icon: the keyboard’s way to the quick actions, since Enter opens the app."
+      - definition: "On a focused icon: the keyboard's way to the quick actions, since Enter opens the app."
       - term: Enter, Space
       - definition: "On a focused icon: open the app itself, on its start screen."
       - term: Up, Down, Home, End

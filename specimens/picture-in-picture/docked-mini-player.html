@@ -476,9 +476,13 @@
 
   /* Four corners and other side-by-side figures. */
   .sp .four {
-    display: grid;
+    display: flex;
+    flex-wrap: wrap;
     gap: 12px;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  }
+  .sp .four > * {
+    flex: 1 1 min(100%, 9rem);
+    min-width: 0;
   }
   .sp .pair {
     display: grid;

@@ -33,7 +33,7 @@ export function UploadHeader({
         <h1 className="text-xl font-semibold text-neutral-50">
           Add files to the project
         </h1>
-        <p className="text-sm text-neutral-300">
+        <p data-specimen-intro className="text-sm text-neutral-300">
           Nothing is sent: each upload is a pretend one that runs in this page.
         </p>
       </header>

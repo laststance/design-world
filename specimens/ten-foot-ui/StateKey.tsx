@@ -85,7 +85,7 @@ const NAMED_STATES: readonly NamedState[] = [
     id: 'moved',
     name: 'Focus moved',
     description:
-      'The tile that an arrow reached takes a big white ring and a lift. The ring is the reader’s place, so it is large and never off.',
+      "The tile that an arrow reached takes a big white ring and a lift. The ring is the reader's place, so it is large and never off.",
     sample: <SampleTile look="focused" sample="moved" tileId="continue-2" />,
   },
   {

@@ -21,7 +21,8 @@ export const CONTROL_INSIDE_CLASS =
   'inline-flex items-center justify-center gap-2 text-center motion-safe:transition-transform motion-safe:duration-150 motion-safe:[.group:active:not([data-disabled])_&]:scale-[.96]'
 
 /** The row that holds the specimen's controls: they wrap under each other in a narrow window. */
-export const CONTROL_ROW_CLASS = 'flex flex-wrap items-center gap-2'
+export const CONTROL_ROW_CLASS =
+  'flex flex-wrap items-center gap-2 max-[30rem]:[&>*]:grow'
 
 /** The page of a status specimen: padding at the sides and room under the last block, so that a Tab stop is never at an edge. */
 export const STATUS_PAGE_CLASS =

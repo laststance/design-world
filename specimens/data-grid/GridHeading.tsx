@@ -46,7 +46,11 @@ export function GridHeading({
         <h1 className="text-xl font-semibold text-neutral-50">
           Stockroom records
         </h1>
-        <p className="text-sm text-neutral-300" id={HELP_ID}>
+        <p
+          data-specimen-intro
+          className="text-sm text-neutral-300"
+          id={HELP_ID}
+        >
           Move between cells with the arrow keys. Press Enter or F2 to edit a
           cell, Enter to save and Escape to cancel. Press a column header to
           sort it, and drag the edge of a header to resize its column.

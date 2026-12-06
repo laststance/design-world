@@ -47,8 +47,8 @@
         - listitem:
           - radio "kelp-tools no checks configured —"
           - text: kelp-tools no checks configured —
-    - region "Looks active, isn’t 3 touched lately, no real work behind it":
-      - heading "Looks active, isn’t 3 touched lately, no real work behind it" [level=2]
+    - region "Looks active, isn't 3 touched lately, no real work behind it":
+      - heading "Looks active, isn't 3 touched lately, no real work behind it" [level=2]
       - list:
         - listitem:
           - radio "linden-api touched 14d ago · last real change 3mo automation +61d 3mo"

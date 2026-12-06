@@ -94,7 +94,7 @@ export function DemoControls({
         Demo controls: they stand in for the network, and are no part of the
         pattern.
       </p>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2 max-[30rem]:[&>*]:grow">
         <button
           aria-disabled={isLoading}
           className={BUTTON_CLASS}

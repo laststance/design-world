@@ -126,7 +126,7 @@ export default function PerFieldLimits(): ReactElement {
               )
             })}
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 max-[30rem]:[&>*]:grow">
             <FormButton
               onClick={() => {
                 dispatch({ type: 'set-all', values: SHORT_VALUES })

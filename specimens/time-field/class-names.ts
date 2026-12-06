@@ -49,7 +49,7 @@ export const ERROR_CLASS = 'mt-1.5 text-sm font-medium text-rose-300'
 export const CONTROLS_CLASS = 'flex flex-wrap items-center gap-x-5 gap-y-3'
 
 /** The row of buttons that fill the field. */
-export const BUTTONS_CLASS = 'flex flex-wrap gap-2'
+export const BUTTONS_CLASS = 'flex flex-wrap gap-2 max-[30rem]:[&>*]:grow'
 
 /** A button with words, 44 px tall. */
 export const TEXT_BUTTON_CLASS =

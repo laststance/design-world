@@ -39,6 +39,6 @@
     - code: font-size
     - text: "itself an em reads the parent:"
     - code: 1.5em
-    - text: is 30px. On any other property it reads the element’s own size, so the
+    - text: is 30px. On any other property it reads the element's own size, so the
     - code: "padding: 1em"
     - text: on the same box is also 30px.

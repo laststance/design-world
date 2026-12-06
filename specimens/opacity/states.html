@@ -321,11 +321,15 @@
 
   /* Faded text: one line of text at four values. */
   .sp .fades {
-    display: grid;
+    display: flex;
+    flex-wrap: wrap;
     gap: 4px 16px;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
     padding: 8px 0;
     background: #141414;
+  }
+  .sp .fades > * {
+    flex: 1 1 min(100%, 9rem);
+    min-width: 0;
   }
   /* The sample text is generated content: it is a picture, not text to read. */
   .sp .fade {

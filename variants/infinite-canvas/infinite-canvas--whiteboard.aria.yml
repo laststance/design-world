@@ -39,7 +39,7 @@
         - paragraph: "The object is chosen: it has a white border and a white ring. The arrow keys move it, Delete removes it."
       - listitem:
         - heading "Editing" [level=3]
-        - paragraph: A note’s text is open for typing, with a ring on the note. Escape finishes and the note keeps what was typed.
+        - paragraph: A note's text is open for typing, with a ring on the note. Escape finishes and the note keeps what was typed.
       - listitem:
         - heading "Dragging" [level=3]
         - paragraph: "A pointer carries the object: its border turns dashed and it turns a little see-through while it moves."

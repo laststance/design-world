@@ -10,7 +10,7 @@
     - listitem: "Date: any time"
     - listitem: "Owner: anyone"
   - paragraph: Result count
-  - paragraph: 24 results for “invoice”
+  - paragraph: 24 results for "invoice"
   - paragraph: Result list
   - list:
     - listitem:
@@ -51,7 +51,7 @@
   - button "Date"
   - button "Owner"
   - paragraph: Result count
-  - paragraph: 24 results for “invoice”
+  - paragraph: 24 results for "invoice"
   - paragraph: Result list
   - list:
     - listitem:
@@ -83,7 +83,7 @@
   - searchbox "Search": invoice
   - group: Filters
   - paragraph: Result count
-  - paragraph: 24 results for “invoice”
+  - paragraph: 24 results for "invoice"
   - paragraph: Result list
   - list:
     - listitem:

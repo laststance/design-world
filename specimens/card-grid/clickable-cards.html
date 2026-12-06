@@ -180,10 +180,14 @@
     color: #b3b3b3;
   }
   .sp .grid {
-    display: grid;
+    display: flex;
+    flex-wrap: wrap;
     align-items: start;
     gap: 16px;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .grid > .cell {
+    flex: 1 1 min(100%, 16rem);
+    min-width: 0;
   }
   .sp .trio {
     display: grid;
@@ -204,6 +208,9 @@
   }
   .sp .wide {
     grid-column: 1/-1;
+  }
+  .sp .grid > .wide {
+    flex-basis: 100%;
   }
   .sp .state {
     font-size: 0.875rem;

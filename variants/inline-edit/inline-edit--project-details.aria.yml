@@ -26,7 +26,7 @@
         - paragraph: "Tab onto the value: a white outline stands off it. Enter, Space or F2 opens the input. The read view is a button, 44 px tall, so a finger can open it too."
       - listitem:
         - heading "Editing" [level=3]
-        - paragraph: The input takes the value’s place with the text selected and the focus on it. Enter or Save keeps the change, Escape or Cancel throws it away.
+        - paragraph: The input takes the value's place with the text selected and the focus on it. Enter or Save keeps the change, Escape or Cancel throws it away.
       - listitem:
         - heading "Saving" [level=3]
         - paragraph: "A kept change is on its way: the input is read-only but keeps the focus, and a spinner with words says Saving. Save and Cancel are off."

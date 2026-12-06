@@ -3,8 +3,8 @@
   - paragraph: A small library for setting one box next to another.
   - paragraph:
     - text: A small library that sets a box beside its
-    - button "anchor" [expanded]
-    - status: The anchor is the element a small box is attached to. The box follows it when the page scrolls.
+    - button "anchor"
+    - status
     - text: and keeps it on the screen. When a
     - button "collision"
     - status

@@ -7,16 +7,9 @@
         - button "Journal"
       - listitem:
         - button "Plots"
-  - search:
-    - searchbox "Search the guides": se
-    - button "Close search"
-  - list "Results":
-    - listitem:
-      - button "Seed storage Guides"
-    - listitem:
-      - button "Seasonal checklist Guides"
+  - button "Search"
   - heading "Guides" [level=1]
-  - status: 2 pages match se.
+  - status
   - region "States":
     - heading "States" [level=2]
     - paragraph: Each look the header takes, held still. The live header above is the real thing.

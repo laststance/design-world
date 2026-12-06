@@ -142,7 +142,7 @@ export const PRESET_BAR_STATES: readonly NamedState[] = [
     id: 'category-select',
     name: 'Category select',
     description:
-      'A select with All categories and four categories; it keeps the browser’s own list, keyboard and touch behaviour.',
+      "A select with All categories and four categories; it keeps the browser's own list, keyboard and touch behaviour.",
     sample: <Pill look="border-white/20 bg-neutral-950">Garden ▾</Pill>,
   },
   ...SHARED_STATES,
