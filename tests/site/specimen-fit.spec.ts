@@ -225,10 +225,11 @@ test(
       expect.stringMatching(
         /^"Words that a box cuts without a " is cut by div: \d+px of it is hidden$/u,
       ),
-      expect.stringMatching(/^button lies \d+px past section$/u),
+      // The lines of the page are read before its controls
       expect.stringMatching(
-        /^"Inside a box that carries the mar" lies \d+px past section$/u,
+        /^"Inside a box that carries the ma" lies \d+px past section$/u,
       ),
+      expect.stringMatching(/^button lies \d+px past section$/u),
     ])
   },
 )
