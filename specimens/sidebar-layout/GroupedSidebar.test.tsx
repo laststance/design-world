@@ -114,3 +114,68 @@ test('hides the sidebar with its toggle and names the toggle for what it does ne
     container.querySelector('nav[aria-label="Workspace"]')?.className,
   ).toContain('hidden')
 })
+
+/**
+ * Draws the specimen again in a window narrower than 768px, where the sidebar lies over the page.
+ */
+async function showInNarrowWindow(): Promise<void> {
+  act(() => {
+    root.unmount()
+  })
+  document.body.replaceChildren()
+  vi.restoreAllMocks()
+  vi.spyOn(window, 'matchMedia').mockImplementation(
+    (query) =>
+      ({
+        matches: true,
+        media: query,
+        addEventListener: () => undefined,
+        removeEventListener: () => undefined,
+      }) as unknown as MediaQueryList,
+  )
+  container = document.body.appendChild(document.createElement('div'))
+  root = createRoot(container)
+  await act(async () => {
+    root.render(<GroupedSidebar />)
+  })
+}
+
+/**
+ * Presses a key on the sidebar's navigation, the way a reader's keyboard does once the focus is inside it.
+ *
+ * @param key - The key's name.
+ */
+async function pressKeyInSidebar(key: string): Promise<void> {
+  const sidebar = container.querySelector('nav[aria-label="Workspace"]')
+  await act(async () => {
+    sidebar?.dispatchEvent(
+      new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }),
+    )
+  })
+}
+
+test('puts a sidebar that lies over the page away with Escape, and gives the focus back to the toggle that opened it', async () => {
+  // Arrange
+  await showInNarrowWindow()
+  const toggle = find('button', 'Show sidebar')
+  await press(toggle)
+  expect(toggle.getAttribute('aria-expanded')).toBe('true')
+
+  // Act
+  await pressKeyInSidebar('Escape')
+
+  // Assert
+  expect(toggle.getAttribute('aria-expanded')).toBe('false')
+  expect(document.activeElement).toBe(toggle)
+})
+
+test('leaves a sidebar that stands beside the page open when Escape is pressed in it', async () => {
+  // Arrange
+  const toggle = find('button', 'Hide sidebar')
+
+  // Act
+  await pressKeyInSidebar('Escape')
+
+  // Assert
+  expect(toggle.getAttribute('aria-expanded')).toBe('true')
+})
