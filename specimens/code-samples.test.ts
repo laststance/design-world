@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 
 import { Window } from 'happy-dom'
+import type { Element as ParsedElement } from 'happy-dom'
 import { expect, test } from 'vitest'
 
 import { mayHold } from '../text-words.ts'
@@ -44,46 +45,57 @@ function printedSourceWhiteSpaceIn(markup: string): string[] {
     markup,
     'text/html',
   )
-  const faults: string[] = []
-  // Each code and each preformatted block of the file
-  for (const element of document.querySelectorAll('code, pre')) {
-    const whiteSpace = PARSING_WINDOW.getComputedStyle(element).whiteSpace
-    // A `pre` that names no `white-space` keeps it, as every browser's own sheet says
-    const keepsWhiteSpace =
-      whiteSpace.startsWith('pre') ||
-      whiteSpace === 'break-spaces' ||
-      (element.localName === 'pre' && whiteSpace === '')
-    // A text that collapses its white space prints none of the source's
-    if (!keepsWhiteSpace) {
-      continue
-    }
-    const text = element.textContent ?? ''
-    const words = text.replaceAll(/\s+/gu, ' ').trim().slice(0, 40)
-    // A code in a `pre` is the block's own text: the block is judged below
-    if (element.localName === 'code' && element.closest('pre') === null) {
-      // A line break inside a code that sits in a line of text is the source's, not the sample's
-      if (text.includes('\n')) {
-        faults.push(
-          `a code of a line of text prints the source's line breaks: "${words}"`,
-        )
-      }
-    } else if (element.localName === 'pre') {
-      const deepest = Math.max(
-        0,
-        ...text
-          .split('\n')
-          .slice(1)
-          .map((line) => line.length - line.trimStart().length),
-      )
-      // A line that begins with the indentation the source gave it, not the sample
-      if (deepest > LONGEST_SAMPLE_INDENT) {
-        faults.push(
-          `a line of a pre begins with ${String(deepest)} spaces, the source's indentation: "${words}"`,
-        )
-      }
-    }
+  return Array.from(document.querySelectorAll('code, pre'))
+    .filter(keepsWhiteSpace)
+    .map(faultOfSample)
+    .filter((fault) => fault !== null)
+}
+
+/**
+ * Tells whether a `code` or a `pre` keeps the white space of its source when it is drawn.
+ *
+ * @param element - A `code` or a `pre` of a fragment.
+ * @returns Whether its `white-space` is `pre`, `pre-wrap`, `pre-line` or `break-spaces`, or it is a `pre` that names none
+ * (a browser's own sheet keeps it).
+ */
+function keepsWhiteSpace(element: ParsedElement): boolean {
+  const whiteSpace = PARSING_WINDOW.getComputedStyle(element).whiteSpace
+  return (
+    whiteSpace.startsWith('pre') ||
+    whiteSpace === 'break-spaces' ||
+    (element.localName === 'pre' && whiteSpace === '')
+  )
+}
+
+/**
+ * Judges one sample that keeps white space: a `code` in a line of text holds no line break, and no line of a `pre`
+ * begins with the indentation of the source.
+ *
+ * @param element - A `code` or a `pre` that keeps white space.
+ * @returns The line of the fault, none for a sample that prints what it means (a `code` in a `pre` is judged with it).
+ */
+function faultOfSample(element: ParsedElement): string | null {
+  const text = element.textContent ?? ''
+  const words = text.replaceAll(/\s+/gu, ' ').trim().slice(0, 40)
+  const deepest = Math.max(
+    0,
+    ...text
+      .split('\n')
+      .slice(1)
+      .map((line) => line.length - line.trimStart().length),
+  )
+  // A line break inside a code that sits in a line of text is the source's, not the sample's
+  if (
+    element.localName === 'code' &&
+    element.closest('pre') === null &&
+    text.includes('\n')
+  ) {
+    return `a code of a line of text prints the source's line breaks: "${words}"`
   }
-  return faults
+  // A line that begins with the indentation the source gave it, not the sample
+  return element.localName === 'pre' && deepest > LONGEST_SAMPLE_INDENT
+    ? `a line of a pre begins with ${String(deepest)} spaces, the source's indentation: "${words}"`
+    : null
 }
 
 /**

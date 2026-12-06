@@ -85,10 +85,10 @@
       </div>
       <p class="note">
         Now: <code class="fd-r whole">flex-direction: row</code
-        ><code class="fd-c">flex-direction: column</code>;
-        <code class="fj-s">justify-content: flex-start</code
-        ><code class="fj-c">justify-content: center</code
-        ><code class="fj-b">justify-content: space-between</code>
+        ><code class="fd-c whole">flex-direction: column</code>;
+        <code class="fj-s whole">justify-content: flex-start</code
+        ><code class="fj-c whole">justify-content: center</code
+        ><code class="fj-b whole">justify-content: space-between</code>
       </p>
     </section>
   </div>
@@ -360,6 +360,14 @@
         color 150ms ease-out,
         opacity 150ms ease-out;
     }
+  }
+
+  /* A short piece of code stays whole: it moves to the next line before it breaks in the middle of a name, and breaks
+     only where it is wider than the line itself. */
+  .sp code.whole {
+    display: inline-block;
+    max-width: 100%;
+    overflow-wrap: anywhere;
   }
 
   /* A short piece of code stays whole: it moves to the next line before it breaks in the middle of a name, and breaks

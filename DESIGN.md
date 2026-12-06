@@ -2073,8 +2073,15 @@ no list of exceptions kept in a test.
   container query on the card. At 342, 390, 768 and 1280px no line of text is cut by a box that clips it (an ellipsis
   says so, and the frame of an `aria-hidden` picture crops what it draws), no line lies past the nearest drawn box that
   is 160px wide or more (a card has a background or an edge on both its sides; a rule above or below is a divider), no
-  control in the flow leaves its card, and the page does not scroll sideways. A specimen whose subject is a box that
-  reaches out (a marquee's window onto longer text, a number marker on the corner of the stop it numbers) says so in its
+  control in the flow leaves its card, and the page does not scroll sideways. Nothing need leave its box for a specimen to
+  break in a narrow window, so two more things are read (the visual scan of production, finding `v1-scan-P02-1`): no word
+  of a control or a link breaks inside itself (a line box that ends in a word that has no hyphen and no soft break:
+  the scrollspy's contents links shrank to their letters and broke "Overvie" and "w"; a link that cannot fit its row
+  wraps the row and keeps its own width, `flex: none`), and a set of three or more equal choices (radios, check boxes,
+  tabs, buttons that hold a state) stands in one row, in one column, or in a count of columns that divides it, never two
+  and one (the 12-column grid's gutter choices). A specimen whose subject is a box that
+  reaches out (a marquee's window onto longer text, a number marker on the corner of the stop it numbers, a tile that fills
+  its row, a half of a split screen) says so in its
   markup, `data-reaches-out="<why>"`, and a rule keeps no list of such specimens in a test. Test:
   `tests/site/specimen-fit.spec.ts` opens every specimen page at the four widths and is proved on a page that is wrong
   in one way each (`tests/site/specimen-fit.ts`).

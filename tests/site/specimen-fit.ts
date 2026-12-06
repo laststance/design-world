@@ -1,393 +1,507 @@
+import type { Page } from '@playwright/test'
+
 /**
- * Finds where a specimen's words and controls do not fit its cards, at the window the page is in: a line of text that is
- * cut by a box that clips it, or that lies past the left or the right edge of the card that holds it, and a control in
- * the flow of the page that leaves its card. It is the fault of a specimen in the stage's window on a phone, which is
- * 342px wide (the visual review of #128, finding Y2): a grid track that grew to the width of a figure inside it, a line
- * that cannot break, a diagram laid out for a laptop's width, its labels standing outside the card.
+ * The reads of how a specimen fits its window (`DESIGN.md`, "Specimens: feedback, motion and states", the rule "A
+ * specimen fits its card at every width a reader gives it"). Each read runs in the browser's page and returns the lines
+ * of the faults it finds: {@link readFitFaults}, {@link readStretchedCells}, {@link readBrokenFigures},
+ * {@link readBrokenWords} and {@link readLoneChoices}.
  *
- * The card of a line or a control is the nearest box round it that is drawn (a background or a border) and at least 160px
- * wide, the window where there is none. What a reader reads and presses is measured, and a
+ * A read is a set of small function declarations that use nothing outside themselves but one another: {@link fromPage}
+ * sends the source of every one of them to the page and calls the read there, so that each function is as small as a
+ * function of a unit-tested module and no read is one function of three hundred lines.
+ */
+
+/** What a reader sees of one line or one box: its sides after every box that clips it, and the card that holds it. */
+interface Seen {
+  readonly left: number
+  readonly right: number
+  /** The first box that cut it, none when nothing did. */
+  readonly cutBy: Element | null
+  /** The nearest drawn box that is wide enough to be a card, or the window. */
+  readonly card: {
+    readonly left: number
+    readonly right: number
+    readonly name: string
+  }
+  /** Whether it lies where no measure applies: in a scroller or a fixed box. */
+  readonly isLeftOut: boolean
+}
+
+/**
+ * Names an element for a line to read: its tag and its first classes.
+ *
+ * @param element - The element.
+ * @returns For example `section.cell.wide`.
+ */
+function nameOf(element: Element): string {
+  return [element.localName, ...Array.from(element.classList).slice(0, 3)].join(
+    '.',
+  )
+}
+
+/**
+ * Tells whether a computed colour is not wholly clear.
+ *
+ * @param colour - A computed colour, `rgba(0, 0, 0, 0)` for none.
+ * @returns Whether it paints anything.
+ */
+function isPainted(colour: string): boolean {
+  return (
+    colour !== 'transparent' &&
+    !/^rgba\([^)]*,\s*0\)$/u.test(colour) &&
+    !/\/\s*0(?:\.0+)?\s*\)$/u.test(colour)
+  )
+}
+
+/**
+ * Tells whether a box has an edge on both its sides, which a card has and a rule above or below it does not.
+ *
+ * @param style - The box's computed style.
+ * @returns Whether its left and its right side are drawn.
+ */
+function hasEdgesOnBothSides(style: CSSStyleDeclaration): boolean {
+  return ['left', 'right'].every(
+    (side) =>
+      parseFloat(style.getPropertyValue(`border-${side}-width`)) > 0 &&
+      !['none', 'hidden'].includes(
+        style.getPropertyValue(`border-${side}-style`),
+      ),
+  )
+}
+
+/**
+ * Tells whether a box is drawn as a card: a background, a picture, or an edge on both its sides.
+ *
+ * @param style - The box's computed style.
+ * @returns Whether it is drawn.
+ */
+function isDrawn(style: CSSStyleDeclaration): boolean {
+  return (
+    isPainted(style.backgroundColor) ||
+    style.backgroundImage !== 'none' ||
+    hasEdgesOnBothSides(style)
+  )
+}
+
+/**
+ * Tells whether an element or a box above it is clipped to nothing: text kept for a screen reader.
+ *
+ * @param element - The element.
+ * @returns Whether it or an ancestor has `clip` or a `clip-path` that cuts everything.
+ */
+function isClippedToNothing(element: Element): boolean {
+  // Up the chain of parents
+  for (
+    let node: Element | null = element;
+    node !== null;
+    node = node.parentElement
+  ) {
+    const { clip, clipPath } = getComputedStyle(node)
+    // A box clipped to nothing
+    if (clip !== 'auto' || /inset\((?:50|100)%/u.test(clipPath)) {
+      return true
+    }
+  }
+  return false
+}
+
+/**
+ * Tells whether nothing of an element is drawn: part of a picture, hidden, or at `opacity: 0`.
+ *
+ * @param element - The element.
+ * @returns Whether a reader sees none of it.
+ */
+function isHidden(element: Element): boolean {
+  return (
+    element.closest('svg') !== null ||
+    !element.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })
+  )
+}
+
+/**
+ * Tells whether an element is left out of the fit measure: text kept for a screen reader, a picture, a hidden box, or
+ * a thing that says it reaches out by design (`data-reaches-out`, on it or on an ancestor).
+ *
+ * @param element - The element.
+ * @returns Whether the measure leaves it out.
+ */
+function isLeftOutOfFit(element: Element): boolean {
+  return (
+    isClippedToNothing(element) ||
+    isHidden(element) ||
+    element.closest('[data-reaches-out]') !== null
+  )
+}
+
+/**
+ * Tells whether what a box clips is cut on purpose: with an ellipsis, which says so, or by the frame of a picture
+ * (`aria-hidden`), which crops what it draws.
+ *
+ * @param clipper - The box that cuts the line.
+ * @returns Whether the cut is no fault.
+ */
+function saysItIsCut(clipper: Element): boolean {
+  return (
+    getComputedStyle(clipper).textOverflow === 'ellipsis' ||
+    clipper.closest('[aria-hidden="true"]') !== null
+  )
+}
+
+/**
+ * Lists the boxes above an element, nearest first, up to the page's root.
+ *
+ * @param element - The element.
+ * @param includeSelf - Whether the element's own box is the first of them (a line of its own text is clipped by it).
+ * @returns The ancestors.
+ */
+function ancestorsOf(element: Element, includeSelf: boolean): Element[] {
+  const chain: Element[] = []
+  // Up the chain of parents, until the root
+  for (
+    let node = includeSelf ? element : element.parentElement;
+    node !== null && node !== document.documentElement;
+    node = node.parentElement
+  ) {
+    chain.push(node)
+  }
+  return chain
+}
+
+/**
+ * Tells whether what lies in a box has a place of its own: a box fixed to the window, or one that scrolls sideways.
+ *
+ * @param style - The box's computed style.
+ * @returns Whether the measure leaves what is inside it out.
+ */
+function isOwnPlace(style: CSSStyleDeclaration): boolean {
+  return (
+    style.position === 'fixed' ||
+    style.overflowX === 'auto' ||
+    style.overflowX === 'scroll'
+  )
+}
+
+/**
+ * Finds the box that an absolutely placed element is placed in: only it and what is above it clip the element.
+ *
+ * @param element - The element.
+ * @returns Its containing block, none for an element that is not absolutely placed.
+ */
+function containingBlockOf(element: Element): Element | null {
+  const isAbsolute = getComputedStyle(element).position === 'absolute'
+  return isAbsolute && element instanceof HTMLElement
+    ? element.offsetParent
+    : null
+}
+
+/**
+ * Cuts what is seen of a line or a box at the edges of a box that clips it.
+ *
+ * @param seen - What is seen so far.
+ * @param clipper - The box that clips.
+ * @returns What is seen after the cut, with the first box that cut it.
+ */
+function clippedBy(seen: Seen, clipper: Element): Seen {
+  const edge = clipper.getBoundingClientRect()
+  const left = Math.max(seen.left, edge.left)
+  const right = Math.min(seen.right, edge.right)
+  const hasCut = left > seen.left + 1 || right < seen.right - 1
+  return {
+    ...seen,
+    left,
+    right,
+    cutBy: seen.cutBy ?? (hasCut ? clipper : null),
+  }
+}
+
+/**
+ * Takes a box as the card of what lies in it, when it is one: drawn, 160px wide or more, and not the body.
+ *
+ * @param box - The box.
+ * @param style - Its computed style.
+ * @returns Its edges and its name, none when it is no card.
+ */
+function cardOf(box: Element, style: CSSStyleDeclaration): Seen['card'] | null {
+  const edge = box.getBoundingClientRect()
+  const isCard = box !== document.body && edge.width >= 160 && isDrawn(style)
+  return isCard
+    ? { left: edge.left, right: edge.right, name: nameOf(box) }
+    : null
+}
+
+/**
+ * Reads what a reader sees of a line or a box that an element holds, and the card round it.
+ *
+ * @param element - The element that holds the line or is the box.
+ * @param left - The left edge of the line or the box.
+ * @param right - The right edge of the line or the box.
+ * @param isLine - Whether it is a line of the element's own text, which the element's own box clips too.
+ * @returns The sides seen, the box that cut it, the card, and whether it is left out.
+ */
+function readSeen(
+  element: Element,
+  left: number,
+  right: number,
+  isLine: boolean,
+): Seen {
+  const windowCard = {
+    left: 0,
+    right: document.documentElement.clientWidth,
+    name: 'the window',
+  }
+  const containingBlock = containingBlockOf(element)
+  let seen: Seen = {
+    left,
+    right,
+    cutBy: null,
+    card: windowCard,
+    isLeftOut: false,
+  }
+  let isBeforeContainingBlock = containingBlock !== null
+  let hasCard = false
+  // Up the chain of boxes: clipping boxes cut what is seen, and the first wide drawn box is the card
+  for (const ancestor of ancestorsOf(element, isLine)) {
+    const style = getComputedStyle(ancestor)
+    // What lies in a fixed box or a scroller has a place of its own
+    if (isOwnPlace(style)) {
+      return { ...seen, isLeftOut: true }
+    }
+    // The containing block of an absolute element is the first box that clips it
+    if (ancestor === containingBlock) {
+      isBeforeContainingBlock = false
+    }
+    // A box that clips cuts what it holds at its own edge
+    if (style.overflowX !== 'visible' && !isBeforeContainingBlock) {
+      seen = clippedBy(seen, ancestor)
+    }
+    const card = hasCard ? null : cardOf(ancestor, style)
+    // The first card is the card
+    if (card !== null) {
+      seen = { ...seen, card }
+      hasCard = true
+    }
+  }
+  return seen
+}
+
+/**
+ * Judges what a reader sees of a line or a control against its card.
+ *
+ * @param label - What to call it in the line.
+ * @param width - Its width before any box cut it.
+ * @param seen - What is seen of it.
+ * @param cutTolerance - How much a box may clip before a letter is cut: the side bearing of a glyph.
+ * @returns The line of the fault, none when it fits.
+ */
+function faultOfSeen(
+  label: string,
+  width: number,
+  seen: Seen,
+  cutTolerance: number,
+): string | null {
+  const visibleWidth = seen.right - seen.left
+  const cut = width - visibleWidth
+  const past = Math.max(
+    seen.right - seen.card.right,
+    seen.card.left - seen.left,
+  )
+  // What nothing is seen of (hidden by a box, or in a scroller) is no fault
+  if (seen.isLeftOut || visibleWidth <= 1) {
+    return null
+  }
+  // A box cuts it, with no ellipsis to say so
+  if (seen.cutBy !== null && cut > cutTolerance && !saysItIsCut(seen.cutBy)) {
+    return `${label} is cut by ${nameOf(seen.cutBy)}: ${String(Math.round(cut))}px of it is hidden`
+  }
+  return past > 1
+    ? `${label} lies ${String(Math.round(past))}px past ${seen.card.name}`
+    : null
+}
+
+/**
+ * Finds the faults of the lines of one text node: each line box that is cut or lies past its card.
+ *
+ * @param node - A text node of the body.
+ * @returns One line for each fault.
+ */
+function faultsOfTextNode(node: Node): string[] {
+  const holder = node.parentElement
+  const text = node.textContent ?? ''
+  const isNotText =
+    holder === null ||
+    text.trim() === '' ||
+    ['SCRIPT', 'STYLE', 'TEMPLATE'].includes(holder.tagName)
+  // A blank text, a script or a style, and what the measure leaves out, has no line to read
+  if (isNotText || isLeftOutOfFit(holder)) {
+    return []
+  }
+  const range = document.createRange()
+  range.selectNodeContents(node)
+  const label = `"${text.trim().slice(0, 32)}"`
+  return Array.from(range.getClientRects())
+    .filter((line) => line.width > 0)
+    .map((line) =>
+      faultOfSeen(
+        label,
+        line.width,
+        readSeen(holder, line.left, line.right, true),
+        2,
+      ),
+    )
+    .filter((fault) => fault !== null)
+}
+
+/**
+ * Finds the faults of the lines of text of the page.
+ *
+ * @returns One line for each line that is cut or lies past its card.
+ */
+function readLineFaults(): string[] {
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+  const faults: string[] = []
+  // Each text node of the body
+  for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+    faults.push(...faultsOfTextNode(node))
+  }
+  return faults
+}
+
+/**
+ * Finds the fault of one control in the flow of the page: it is cut by a box, or it leaves its card.
+ *
+ * @param control - A control or a link.
+ * @returns The line of the fault, none when it fits.
+ */
+function faultOfControl(control: Element): string | null {
+  const box = control.getBoundingClientRect()
+  const isPlaced = !['static', 'relative'].includes(
+    getComputedStyle(control).position,
+  )
+  // A control that is placed on purpose, hidden, or with no room is no control to measure
+  if (isPlaced || box.width === 0 || isLeftOutOfFit(control)) {
+    return null
+  }
+  return faultOfSeen(
+    nameOf(control),
+    box.width,
+    readSeen(control, box.left, box.right, false),
+    1,
+  )
+}
+
+/**
+ * Finds the faults of the controls of the page.
+ *
+ * @returns One line for each control that is cut by a box or leaves its card.
+ */
+function readControlFaults(): string[] {
+  const controls = document.body.querySelectorAll(
+    'a[href], button, input:not([type="hidden"]), select, textarea, summary',
+  )
+  return Array.from(controls)
+    .map(faultOfControl)
+    .filter((fault) => fault !== null)
+}
+
+/**
+ * Finds where a specimen's words and controls do not fit its cards, at the window the page is in: a line of text that
+ * is cut by a box that clips it, or that lies past the left or the right edge of the card that holds it, and a control
+ * in the flow of the page that leaves its card (the visual review of #128, finding Y2: the stage lays a phone's
+ * specimen out at 342px, and ascender, z-index, bidirectional-text, columns, baseline and orphan let their labels,
+ * lines and figures leave their card there).
+ *
+ * The card of a line or a control is the nearest box round it that is drawn (a background, or an edge on both its
+ * sides) and at least 160px wide, the window where there is none. What a reader reads and presses is measured, and a
  * drawing is not: an empty box that hangs from a corner (a badge, a fill, a blob) is no line to read.
  *
- * What it leaves out, each for the reason that no reader sees a fault there:
- * - a line that is wholly hidden by a box that clips it, or by `opacity: 0` or `visibility: hidden` (a closed drawer, a
- *   slide that is not shown);
- * - a line that a box cuts with an ellipsis (`text-overflow: ellipsis`), which says so;
- * - what lies inside a box that scrolls (`overflow: auto` or `scroll`) or is fixed to the window: its own place;
- * - an element of a picture (`svg`);
- * - an element that says it reaches out by design (`data-reaches-out="<why>"`, on it or on an ancestor): a specimen
- *   whose subject is a box that leaves its container (a tooltip beside its anchor, a carousel's next slide, a marquee)
- *   names the reason in its own markup, so that no list of exceptions is kept in a test.
- *
- * It is a function that runs in the browser's page, and so it uses nothing outside itself: the spec of the fit
- * (`tests/site/specimen-fit.spec.ts`) hands it to `page.evaluate` at each window width, and the page's own overflow is
- * measured by the function of `lib/page-overflow.ts`.
+ * What it leaves out, each for the reason that no reader sees a fault there: a line that is wholly hidden by a box that
+ * clips it, or by `opacity: 0` or `visibility: hidden`; a line cut with an ellipsis (`text-overflow: ellipsis`) or by the
+ * frame of a picture (`aria-hidden`); what lies in a box that scrolls sideways or is fixed to the window; an element of
+ * a picture (`svg`); and an element that says it reaches out by design (`data-reaches-out="<why>"`, on it or on an
+ * ancestor), so that no list of exceptions is kept in a test.
  *
  * @returns One line for each fault, none for a specimen that fits.
  *
  * @example
  * ```ts
- * await page.evaluate(readFitFaults) // => ['"ascender" lies 25px past section.cell.wide']
+ * await fromPage(page, readFitFaults) // => ['"ascender" lies 25px past section.cell.wide']
  * ```
  */
 export function readFitFaults(): string[] {
-  const cardMinWidthPx = 160
-  const tolerancePx = 1
-  /** How much of a line a box may clip before a letter is cut: the side bearing of a glyph. */
-  const glyphOverhangPx = 2
-  const windowWidthPx = document.documentElement.clientWidth
-  const faults: string[] = []
-  /**
-   * Names an element for a line to read: its tag and its first classes.
-   *
-   * @param element - The element.
-   * @returns For example `section.cell.wide`.
-   */
-  const nameOf = (element: Element): string =>
-    `${element.localName}${[...element.classList]
-      .slice(0, 3)
-      .map((name) => `.${name}`)
-      .join('')}`
-  /**
-   * Tells whether a computed colour is not wholly clear.
-   *
-   * @param colour - A computed colour, `rgba(0, 0, 0, 0)` for none.
-   * @returns Whether it paints anything.
-   */
-  const isPainted = (colour: string): boolean =>
-    colour !== 'transparent' &&
-    !/^rgba\([^)]*,\s*0\)$/u.test(colour) &&
-    !/\/\s*0(?:\.0+)?\s*\)$/u.test(colour)
-  /**
-   * Tells whether a box is drawn as a card: a background, a picture, or an edge on both its sides (a rule above or below
-   * it is a divider, not a card).
-   *
-   * @param style - The box's computed style.
-   * @returns Whether it is drawn.
-   */
-  const isDrawn = (style: CSSStyleDeclaration): boolean =>
-    isPainted(style.backgroundColor) ||
-    style.backgroundImage !== 'none' ||
-    ['left', 'right'].every(
-      (side) =>
-        parseFloat(style.getPropertyValue(`border-${side}-width`)) > 0 &&
-        !['none', 'hidden'].includes(
-          style.getPropertyValue(`border-${side}-style`),
-        ),
-    )
-  /** What a reader sees of one line or one box: its sides after every box that clips it, and the box that cut it. */
-  interface Seen {
-    readonly left: number
-    readonly right: number
-    readonly cutBy: Element | null
-    /** The card that holds it: the edges of the nearest drawn box that is wide enough, or the window's. */
-    readonly cardLeft: number
-    readonly cardRight: number
-    readonly cardName: string
-    /** Whether the element lies where no measure applies: in a scroller, a fixed box or a hidden one. */
-    readonly isLeftOut: boolean
-  }
-  /**
-   * Reads what a reader sees of a line or a box that the element holds, and the card round it.
-   *
-   * @param element - The element that holds the line or is the box.
-   * @param left - The left edge of the line or the box.
-   * @param right - The right edge of the line or the box.
-   * @param isLine - Whether it is a line of the element's own text, which the element's own box clips too.
-   * @returns The sides seen, the box that cut it, the card, and whether it is left out.
-   */
-  const seenOf = (
-    element: Element,
-    left: number,
-    right: number,
-    isLine: boolean,
-  ): Seen => {
-    let seenLeft = left
-    let seenRight = right
-    let cutBy: Element | null = null
-    let cardLeft = 0
-    let cardRight = windowWidthPx
-    let cardName = 'the window'
-    let hasCard = false
-    // An absolutely placed element is clipped by its containing block and what is above it, not by the boxes between
-    const own = getComputedStyle(element)
-    const unclippedUntil =
-      own.position === 'absolute' && element instanceof HTMLElement
-        ? element.offsetParent
-        : null
-    let isBeforeContainingBlock = unclippedUntil !== null
-    let isLeftOut = false
-    // Up the chain of parents: clipping boxes cut what is seen, and the first wide drawn box is the card
-    for (
-      let ancestor: Element | null = isLine ? element : element.parentElement;
-      ancestor !== null && ancestor !== document.documentElement;
-      ancestor = ancestor.parentElement
-    ) {
-      const above = getComputedStyle(ancestor)
-      // What lies in a fixed box or a scroller has a place of its own
-      if (
-        above.position === 'fixed' ||
-        above.overflowX === 'auto' ||
-        above.overflowX === 'scroll'
-      ) {
-        isLeftOut = true
-        break
-      }
-      const edge = ancestor.getBoundingClientRect()
-      // The containing block of an absolute element is the first box that clips it
-      if (ancestor === unclippedUntil) {
-        isBeforeContainingBlock = false
-      }
-      // A box that clips cuts what it holds at its own edge
-      if (above.overflowX !== 'visible' && !isBeforeContainingBlock) {
-        const clippedLeft = Math.max(seenLeft, edge.left)
-        const clippedRight = Math.min(seenRight, edge.right)
-        // Only the first cut of a line is the one to name
-        if (
-          cutBy === null &&
-          (clippedLeft > seenLeft + tolerancePx ||
-            clippedRight < seenRight - tolerancePx)
-        ) {
-          cutBy = ancestor
-        }
-        seenLeft = clippedLeft
-        seenRight = clippedRight
-      }
-      // The first drawn box that is wide enough is the card
-      if (
-        !hasCard &&
-        ancestor !== document.body &&
-        edge.width >= cardMinWidthPx &&
-        isDrawn(above)
-      ) {
-        cardLeft = edge.left
-        cardRight = edge.right
-        cardName = nameOf(ancestor)
-        hasCard = true
-      }
-    }
-    return {
-      left: seenLeft,
-      right: seenRight,
-      cutBy,
-      cardLeft,
-      cardRight,
-      cardName,
-      isLeftOut,
-    }
-  }
-  /**
-   * Tells whether nothing of an element is drawn: a box with no box, a hidden one, one at `opacity: 0`, or a part of a
-   * picture or of a thing that reaches out by its own account.
-   *
-   * @param element - The element.
-   * @returns Whether it is left out of the measure.
-   */
-  const isNotShown = (element: Element): boolean => {
-    // Text that is hidden from the eye and kept for a screen reader: a box clipped to nothing
-    for (
-      let ancestor: Element | null = element;
-      ancestor !== null;
-      ancestor = ancestor.parentElement
-    ) {
-      const { clip, clipPath } = getComputedStyle(ancestor)
-      // A box clipped to nothing is text kept for a screen reader
-      if (clip !== 'auto' || /inset\((?:50|100)%/u.test(clipPath)) {
-        return true
-      }
-    }
-    return (
-      element.closest('svg') !== null ||
-      element.closest('[data-reaches-out]') !== null ||
-      !element.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })
-    )
-  }
-  /**
-   * Tells whether what a box clips is cut on purpose: with an ellipsis, which says so, or by the frame of a picture.
-   *
-   * @param clipper - The box that cuts the line.
-   * @returns Whether the box shows an ellipsis or is a picture.
-   */
-  const saysItIsCut = (clipper: Element): boolean =>
-    getComputedStyle(clipper).textOverflow === 'ellipsis' ||
-    // A picture (`aria-hidden`) crops what it draws at its own frame: a column view scrolled to its last column
-    clipper.closest('[aria-hidden="true"]') !== null
-
-  // Each line of text of the body: a text node's line boxes
-  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
-  // Each text node of the body, line by line
-  for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
-    const holder = node.parentElement
-    // A text with no words, or in a script, a style or a hidden box, has no line to read
-    if (
-      holder === null ||
-      (node.textContent ?? '').trim() === '' ||
-      ['SCRIPT', 'STYLE', 'TEMPLATE'].includes(holder.tagName) ||
-      isNotShown(holder)
-    ) {
-      continue
-    }
-    const range = document.createRange()
-    range.selectNodeContents(node)
-    // A text of several lines has a box for each
-    for (const line of range.getClientRects()) {
-      // A box of no width holds no line
-      if (line.width === 0) {
-        continue
-      }
-      const seen = seenOf(holder, line.left, line.right, true)
-      const visibleWidth = seen.right - seen.left
-      // A line that nothing of is seen (hidden by a box, or off in a scroller) is no line to read
-      if (seen.isLeftOut || visibleWidth <= tolerancePx) {
-        continue
-      }
-      const words = (node.textContent ?? '').trim().slice(0, 32)
-      const lineCut = line.width - visibleWidth
-      const past = Math.max(
-        seen.right - seen.cardRight,
-        seen.cardLeft - seen.left,
-      )
-      // A line that a box cuts, with no ellipsis to say so
-      if (
-        seen.cutBy !== null &&
-        lineCut > glyphOverhangPx &&
-        !saysItIsCut(seen.cutBy)
-      ) {
-        faults.push(
-          `"${words}" is cut by ${nameOf(seen.cutBy)}: ${String(Math.round(lineCut))}px of it is hidden`,
-        )
-      } else if (past > tolerancePx) {
-        faults.push(
-          `"${words}" lies ${String(Math.round(past))}px past ${seen.cardName}`,
-        )
-      }
-    }
-  }
-
-  // Each control in the flow of the page: it stands in its card, and no box cuts it
-  for (const control of document.body.querySelectorAll(
-    'a[href], button, input:not([type="hidden"]), select, textarea, summary',
-  )) {
-    const style = getComputedStyle(control)
-    // A control that is placed (absolute, fixed, sticky) is placed on purpose, and a hidden one is none
-    if (
-      style.position !== 'static' &&
-      style.position !== 'relative' &&
-      style.position !== 'inherit'
-    ) {
-      continue
-    }
-    // A hidden control has no box to read
-    if (isNotShown(control)) {
-      continue
-    }
-    const box = control.getBoundingClientRect()
-    // A control that takes no room reaches nowhere
-    if (box.width === 0) {
-      continue
-    }
-    const seen = seenOf(control, box.left, box.right, false)
-    const visibleWidth = seen.right - seen.left
-    // A control that nothing of is seen (hidden by a box, or off in a scroller) is no control to press
-    if (seen.isLeftOut || visibleWidth <= tolerancePx) {
-      continue
-    }
-    const past = Math.max(
-      seen.right - seen.cardRight,
-      seen.cardLeft - seen.left,
-    )
-    const cut = box.width - visibleWidth
-    // A control that a box cuts, or that lies past its card
-    if (seen.cutBy !== null && cut > tolerancePx) {
-      // A picture crops its own controls at its frame
-      if (saysItIsCut(seen.cutBy)) {
-        continue
-      }
-      faults.push(
-        `${nameOf(control)} is cut by ${nameOf(seen.cutBy)}: ${String(Math.round(cut))}px of it is hidden`,
-      )
-    } else if (past > tolerancePx) {
-      faults.push(
-        `${nameOf(control)} lies ${String(Math.round(past))}px past ${seen.cardName}`,
-      )
-    }
-  }
-  return faults
+  return [...readLineFaults(), ...readControlFaults()]
 }
 
 /**
- * Finds the cells of a grid that are taller than their words: a drawn box that is a grid item and that holds more than
- * 80px of empty room because the row stretched it to its taller neighbour (the visual review of #128, finding Y7: 15
- * cells on 13 specimens, up to 260px of empty room under the text). A card is as tall as its words, so a grid that holds
- * cards of different heights starts them at the top (`align-items: start`).
+ * Tells whether a box is a card of a row: an item of a grid that is drawn, in the flow, and no part of a picture.
  *
- * A card inside a picture (`aria-hidden` or `role="img"`) is a drawn shape and is left out. It runs in the browser's page and uses nothing outside itself: the spec of the fit hands it to `page.evaluate`. To
- * know how tall a card would be on its own, it sets `align-self: start` on the card for the moment of a measure and puts
- * it back.
+ * @param cell - An element.
+ * @returns Whether the element is a drawn grid item whose height a neighbour may decide.
+ */
+function isCardOfARow(cell: Element): boolean {
+  const parent = cell.parentElement
+  const style = getComputedStyle(cell)
+  const isInFlow = style.position !== 'absolute' && style.position !== 'fixed'
+  const isInPicture =
+    cell.closest(
+      'svg, [aria-hidden="true"], [role="img"], [data-reaches-out]',
+    ) !== null
+  const isDrawnBox =
+    isPainted(style.backgroundColor) || hasEdgesOnBothSides(style)
+  return (
+    parent !== null &&
+    getComputedStyle(parent).display.includes('grid') &&
+    isInFlow &&
+    !isInPicture &&
+    isDrawnBox
+  )
+}
+
+/**
+ * Measures how much taller a card is than its words: its height in its row less its height started at the top of its
+ * row, which it would have on its own.
+ *
+ * @param cell - A card of a row.
+ * @returns The room in px, 0 for a card that is as tall as its words.
+ */
+function emptyRoomOf(cell: Element): number {
+  const stretched = cell.getBoundingClientRect().height
+  // A box that is no HTML element, or takes no room, shows no empty room
+  if (!(cell instanceof HTMLElement) || stretched === 0) {
+    return 0
+  }
+  const before = cell.style.alignSelf
+  cell.style.alignSelf = 'start'
+  const own = cell.getBoundingClientRect().height
+  cell.style.alignSelf = before
+  return stretched - own
+}
+
+/**
+ * Finds the cards of a grid that are taller than their words: a drawn box that is a grid item and that holds more than
+ * 80px of empty room because the row stretched it to its taller neighbour (the visual review of #128, finding Y7: 15
+ * cells on 13 specimens, up to 260px of empty room under the text). A card is as tall as its words, so a grid that
+ * holds cards of different heights starts them at the top (`align-items: start`). A card inside a picture (`aria-hidden`
+ * or `role="img"`) is a drawn shape and is left out, and so is a thing that says it reaches out by design.
+ *
+ * To know how tall a card would be on its own, it sets `align-self: start` on the card for the moment of a measure and
+ * puts it back.
  *
  * @returns One line for each stretched card, none for a page whose cards are as tall as their words.
  *
  * @example
  * ```ts
- * await page.evaluate(readStretchedCells) // => ['section.cell in div.grid is 259px taller than its words: a neighbour stretches it']
+ * await fromPage(page, readStretchedCells) // => ['section.cell in div.grid is 259px taller than its words: a neighbour stretches it']
  * ```
  */
 export function readStretchedCells(): string[] {
-  const emptyRoomLimitPx = 80
   const faults: string[] = []
-  // Each element that is the item of a grid and is drawn as a card of its own
+  // Each element of the body
   for (const cell of document.body.querySelectorAll('*')) {
-    const parent = cell.parentElement
-    const style = getComputedStyle(cell)
-    // A box that is no grid item, is placed, or is part of a picture is no card of a row
-    if (
-      parent === null ||
-      !getComputedStyle(parent).display.includes('grid') ||
-      style.position === 'absolute' ||
-      style.position === 'fixed' ||
-      cell.closest('svg') !== null ||
-      // A picture draws its columns and panes as it means them
-      cell.closest('[aria-hidden="true"], [role="img"]') !== null ||
-      cell.closest('[data-reaches-out]') !== null
-    ) {
-      continue
-    }
-    const isDrawn =
-      (style.backgroundColor !== 'rgba(0, 0, 0, 0)' &&
-        style.backgroundColor !== 'transparent') ||
-      (parseFloat(style.borderLeftWidth) > 0 &&
-        parseFloat(style.borderRightWidth) > 0)
-    const stretchedHeight = cell.getBoundingClientRect().height
-    // A box that is not drawn shows no empty room, and a hidden one has no height
-    if (!isDrawn || stretchedHeight === 0) {
-      continue
-    }
-    // The card's own height: the same card started at the top of its row
-    const before = cell instanceof HTMLElement ? cell.style.alignSelf : ''
-    // Start the card at the top of its row for the measure
-    if (cell instanceof HTMLElement) {
-      cell.style.alignSelf = 'start'
-    }
-    const ownHeight = cell.getBoundingClientRect().height
-    // Put the card back as it was
-    if (cell instanceof HTMLElement) {
-      cell.style.alignSelf = before
-    }
-    const emptyRoom = stretchedHeight - ownHeight
+    const room = isCardOfARow(cell) ? emptyRoomOf(cell) : 0
     // A card that a neighbour stretches by more than a few lines
-    if (emptyRoom > emptyRoomLimitPx) {
-      /**
-       * Names an element for a line to read: its tag and its first classes.
-       *
-       * @param element - The element.
-       * @returns For example `div.grid`.
-       */
-      const nameOf = (element: Element): string =>
-        [element.localName, ...Array.from(element.classList).slice(0, 3)].join(
-          '.',
-        )
+    if (room > 80 && cell.parentElement !== null) {
       faults.push(
-        `${nameOf(cell)} in ${nameOf(parent)} is ${String(Math.round(emptyRoom))}px taller than its words: a neighbour stretches it`,
+        `${nameOf(cell)} in ${nameOf(cell.parentElement)} is ${String(Math.round(room))}px taller than its words: a neighbour stretches it`,
       )
     }
   }
@@ -395,108 +509,311 @@ export function readStretchedCells(): string[] {
 }
 
 /**
- * Finds the lines of a page that break where a reader needs them whole: between a number and its unit ("7" at the end of
- * a line and "px" at the start of the next), and inside a short piece of code (a CSS name, a value, an identifier such as
- * `requestPictureInPicture()`) that would fit a line on its own (the visual review of #128, finding Y8: 20 splits on 10
- * specimens, 29 on 11). A number takes its unit with a no-break space, and a short code does not wrap
- * (`white-space: nowrap`).
+ * Tells whether the boxes of a range stand on more than one line.
  *
- * It runs in the browser's page and uses nothing outside itself: the spec of the fit hands it to `page.evaluate`.
+ * @param range - A range of text.
+ * @returns Whether two of its boxes lie more than a third of a line apart.
+ */
+function isOnManyLines(range: Range): boolean {
+  const boxes = Array.from(range.getClientRects()).filter(
+    (box) => box.width > 0,
+  )
+  const tops = boxes.map((box) => box.top)
+  const lineHeight = Math.min(...boxes.map((box) => box.height))
+  return (
+    tops.length > 1 && Math.max(...tops) - Math.min(...tops) > lineHeight / 3
+  )
+}
+
+/**
+ * Lists the text nodes of the body that a reader sees, in order.
+ *
+ * @returns The text nodes that are no script, no style and not hidden.
+ */
+function shownTextNodes(): Text[] {
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+  const nodes: Text[] = []
+  // Each text node of the body
+  for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+    const holder = node.parentElement
+    const isScript =
+      holder !== null &&
+      ['SCRIPT', 'STYLE', 'TEMPLATE'].includes(holder.tagName)
+    // Only text that a reader sees
+    if (
+      node instanceof Text &&
+      holder !== null &&
+      !isScript &&
+      !isHidden(holder)
+    ) {
+      nodes.push(node)
+    }
+  }
+  return nodes
+}
+
+/**
+ * Finds the numbers of a text node that are cut from their unit by a line break.
+ *
+ * @param node - A text node.
+ * @returns One line for each number and unit that stand on two lines.
+ */
+function brokenFiguresOf(node: Text): string[] {
+  /** A number, white space (a space or a line break of the source) and a unit that a reader takes as one figure. */
+  const figure =
+    /\d(?:[.,]\d+)?\s+(?:px|em|rem|ms|s|deg|percent|pt|fr|vh|vw|to 1)(?![\w-])/gu
+  return Array.from((node.textContent ?? '').matchAll(figure))
+    .filter((match) => {
+      const range = document.createRange()
+      range.setStart(node, match.index)
+      range.setEnd(node, match.index + match[0].length)
+      return isOnManyLines(range)
+    })
+    .map((match) => `"${match[0]}" breaks across two lines`)
+}
+
+/**
+ * Tells whether a short piece of code in a line of text breaks in the middle though it would fit a line on its own.
+ *
+ * @param code - A `code` element.
+ * @returns The line of the fault, none for a code that stays whole or is not short.
+ */
+function brokenCodeOf(code: Element): string | null {
+  const text = (code.textContent ?? '').trim()
+  const isShort = text.length > 0 && text.length <= 48
+  const isInLine =
+    isShort &&
+    code.closest('pre') === null &&
+    getComputedStyle(code).display === 'inline'
+  // Only a short code set in a line of text, which a reader sees, is kept whole
+  if (!isInLine || !(code instanceof HTMLElement) || isHidden(code)) {
+    return null
+  }
+  const range = document.createRange()
+  range.selectNodeContents(code)
+  const isBroken = isOnManyLines(range)
+  code.style.whiteSpace = 'nowrap'
+  const wholeWidth = code.getBoundingClientRect().width
+  code.style.whiteSpace = ''
+  const block = code.closest('p, li, dd, td, th, figcaption, div, section')
+  const blockStyle = block === null ? null : getComputedStyle(block)
+  const room =
+    block === null || blockStyle === null
+      ? 0
+      : block.clientWidth -
+        parseFloat(blockStyle.paddingLeft) -
+        parseFloat(blockStyle.paddingRight)
+  // It breaks although it fits one line, so the break is the page's fault
+  return isBroken && wholeWidth <= room
+    ? `"${text}" breaks across two lines though it fits one`
+    : null
+}
+
+/**
+ * Finds the lines of a page that break where a reader needs them whole: between a number and its unit ("7" at the end
+ * of a line and "px" at the start of the next), and inside a short piece of code (a CSS name, a value, an identifier
+ * such as `requestPictureInPicture()`) that would fit a line on its own (the visual review of #128, finding Y8: 20
+ * splits on 10 specimens, 29 on 11). A number takes its unit with a no-break space, and a short code does not wrap
+ * (`code.whole`).
  *
  * @returns One line for each break, none for a page whose figures and names stay whole.
  *
  * @example
  * ```ts
- * await page.evaluate(readBrokenFigures) // => ['"7 px" breaks across two lines', '"outline-variant" breaks across two lines']
+ * await fromPage(page, readBrokenFigures) // => ['"7 px" breaks across two lines', '"outline-variant" breaks across two lines though it fits one']
  * ```
  */
 export function readBrokenFigures(): string[] {
-  const faults: string[] = []
-  /** A number, white space (a space or a line break of the source) and a unit that a reader takes as one figure. */
-  const figure =
-    /\d(?:[.,]\d+)?\s+(?:px|em|rem|ms|s|deg|percent|pt|fr|vh|vw|to 1)(?![\w-])/gu
-  /** The longest piece of code that is kept whole, in characters: longer ones are sentences and wrap where they must. */
-  const longestWholeCode = 48
-  /**
-   * Tells whether the boxes of a range stand on more than one line.
-   *
-   * @param range - A range of text.
-   * @returns Whether two of its boxes lie more than a third of a line apart.
-   */
-  const isOnManyLines = (range: Range): boolean => {
-    const boxes = [...range.getClientRects()].filter((box) => box.width > 0)
-    const tops = boxes.map((box) => box.top)
-    const lineHeight = Math.min(...boxes.map((box) => box.height))
-    return (
-      tops.length > 1 && Math.max(...tops) - Math.min(...tops) > lineHeight / 3
-    )
+  const figures = shownTextNodes().flatMap(brokenFiguresOf)
+  const codes = Array.from(document.body.querySelectorAll('code'))
+    .map(brokenCodeOf)
+    .filter((fault) => fault !== null)
+  return [...figures, ...codes]
+}
+
+/**
+ * Tells whether a word of a control or a link breaks inside itself: its boxes stand on two lines.
+ *
+ * @param node - A text node.
+ * @param word - A word of it, with no hyphen or soft break to break at.
+ * @returns Whether the word is broken.
+ */
+function isWordBroken(node: Text, word: RegExpExecArray): boolean {
+  const range = document.createRange()
+  range.setStart(node, word.index)
+  range.setEnd(node, word.index + word[0].length)
+  return isOnManyLines(range)
+}
+
+/**
+ * Finds the words of one text node of a control or a link that break inside themselves.
+ *
+ * @param node - A text node.
+ * @returns One line for each broken word.
+ */
+function brokenWordsOf(node: Text): string[] {
+  const controlSelector =
+    'a[href], button, summary, label, [role="tab"], [role="menuitem"], [role="option"], [role="button"], [role="link"]'
+  const control = node.parentElement?.closest(controlSelector) ?? null
+  // Only the words of a control or a link
+  if (control === null) {
+    return []
   }
-  /**
-   * Tells whether nothing of an element is drawn.
-   *
-   * @param element - The element.
-   * @returns Whether it is hidden or part of a picture.
-   */
-  const isNotShown = (element: Element): boolean =>
-    element.closest('svg') !== null ||
-    !element.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })
-  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
-  // Each text node of the body
-  for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
-    const holder = node.parentElement
-    const text = node.textContent ?? ''
-    // A text in a script, a style or a hidden box is no figure to read
-    if (
-      holder === null ||
-      ['SCRIPT', 'STYLE', 'TEMPLATE'].includes(holder.tagName) ||
-      isNotShown(holder)
-    ) {
-      continue
-    }
-    // Each number and its unit in the text
-    for (const match of text.matchAll(figure)) {
-      const range = document.createRange()
-      range.setStart(node, match.index)
-      range.setEnd(node, match.index + match[0].length)
-      // A number cut from its unit
-      if (isOnManyLines(range)) {
-        faults.push(`"${match[0]}" breaks across two lines`)
-      }
-    }
-  }
-  // Each short piece of code that is set in a line of text
-  for (const code of document.body.querySelectorAll('code')) {
-    const text = (code.textContent ?? '').trim()
-    // Only a short piece of code in a line of text is kept whole
-    if (
-      text.length === 0 ||
-      text.length > longestWholeCode ||
-      code.closest('pre') !== null ||
-      getComputedStyle(code).display !== 'inline' ||
-      isNotShown(code)
-    ) {
-      continue
-    }
-    const range = document.createRange()
-    range.selectNodeContents(code)
-    // A short piece of code that stands on two lines although it would fit one
-    if (isOnManyLines(range)) {
-      const before = code.style.whiteSpace
-      code.style.whiteSpace = 'nowrap'
-      const wholeWidth = code.getBoundingClientRect().width
-      code.style.whiteSpace = before
-      const block = code.closest('p, li, dd, td, th, figcaption, div, section')
-      const room =
-        block === null
-          ? 0
-          : block.clientWidth -
-            parseFloat(getComputedStyle(block).paddingLeft) -
-            parseFloat(getComputedStyle(block).paddingRight)
-      // It would fit a line on its own, so the break is the page's fault
-      if (wholeWidth <= room) {
-        faults.push(`"${text}" breaks across two lines though it fits one`)
-      }
+  return Array.from((node.textContent ?? '').matchAll(/[^\s­-]+/gu))
+    .filter((word) => word[0].length <= 24 && isWordBroken(node, word))
+    .map((word) => `"${word[0]}" in ${nameOf(control)} breaks inside the word`)
+}
+
+/**
+ * Finds the words of a control or a link that break inside themselves: a line box that ends in the middle of a word
+ * that has no hyphen and no soft break ("Overvie" and "w", in the scrollspy's contents links in the stage's 342px
+ * window: the links shrank to the width of their letters and `overflow-wrap: anywhere` let each word break, though
+ * nothing left its box). The visual scan of production, finding `v1-scan-P02-1`. A token longer than 24 characters (an
+ * address, an identifier) may break where it must, and a word broken at a hyphen is a break the writer allowed.
+ *
+ * @returns One line for each word, none for a page whose controls keep every word whole.
+ *
+ * @example
+ * ```ts
+ * await fromPage(page, readBrokenWords) // => ['"Overview" in a.lk breaks inside the word']
+ * ```
+ */
+export function readBrokenWords(): string[] {
+  return shownTextNodes().flatMap(brokenWordsOf)
+}
+
+/**
+ * Lists the choices of the page, with the set each stands in: its parent.
+ *
+ * @returns The choices that are shown, by their parent.
+ */
+function choiceSets(): Map<Element, Element[]> {
+  const selector =
+    'label:has(> input[type="radio"], > input[type="checkbox"]), [role="radio"], [role="tab"], [aria-pressed]'
+  const sets = new Map<Element, Element[]>()
+  // Each choice joins the set of its parent
+  for (const choice of document.body.querySelectorAll(selector)) {
+    const parent = choice.parentElement
+    const isShown =
+      choice.getBoundingClientRect().width > 0 && !isHidden(choice)
+    // A choice that is not shown joins no set
+    if (parent !== null && isShown) {
+      sets.set(parent, [...(sets.get(parent) ?? []), choice])
     }
   }
-  return faults
+  return sets
+}
+
+/**
+ * Counts how many choices of a set stand on each row: choices whose tops lie within 4px stand on one row.
+ *
+ * @param choices - The choices of a set.
+ * @returns The number of choices on each row, from the top.
+ */
+function rowCountsOf(choices: Element[]): number[] {
+  const rows = new Map<number, number>()
+  // Each choice counts on its row
+  for (const choice of choices) {
+    const row = Math.round(choice.getBoundingClientRect().top / 4)
+    rows.set(row, (rows.get(row) ?? 0) + 1)
+  }
+  return [...rows.values()]
+}
+
+/**
+ * Finds the fault of one set of choices: one choice alone on a row while another row holds more than one.
+ *
+ * @param parent - The parent of the set.
+ * @param choices - The choices of the set.
+ * @returns The line of the fault, none for a set that stands in a row, in a column or in equal rows.
+ */
+function loneChoiceOf(parent: Element, choices: Element[]): string | null {
+  const counts = rowCountsOf(choices)
+  const isLone = counts.includes(1) && counts.some((count) => count > 1)
+  return choices.length >= 3 && isLone
+    ? `${String(choices.length)} choices in ${nameOf(parent)} stand ${counts.join(' and ')} on ${String(counts.length)} rows`
+    : null
+}
+
+/**
+ * Finds the rows of equal choices that leave one choice alone on a row while another row holds more: three gutter
+ * choices that stand as "4 px" and "8 px" on one row and "12 px" alone on the next (the 12-column grid in the stage's
+ * 342px window, `v1-scan-P02-1`). A set of equal choices stands in one row, in one column, or in a count of columns
+ * that divides it. The choices are the check boxes and radios with their labels, the tabs, the radio buttons and the
+ * buttons that hold a state (`aria-pressed`).
+ *
+ * @returns One line for each set, none for a page whose choices never stand one alone.
+ *
+ * @example
+ * ```ts
+ * await fromPage(page, readLoneChoices) // => ['3 choices in fieldset.choices stand 2 and 1 on 2 rows']
+ * ```
+ */
+export function readLoneChoices(): string[] {
+  return Array.from(choiceSets())
+    .map(([parent, choices]) => loneChoiceOf(parent, choices))
+    .filter((fault) => fault !== null)
+}
+
+/** Every function that a read needs in the page: {@link fromPage} sends the source of each. */
+const PAGE_FUNCTIONS: readonly ((...args: never[]) => unknown)[] = [
+  nameOf,
+  isPainted,
+  hasEdgesOnBothSides,
+  isDrawn,
+  isClippedToNothing,
+  isHidden,
+  isLeftOutOfFit,
+  saysItIsCut,
+  ancestorsOf,
+  isOwnPlace,
+  containingBlockOf,
+  clippedBy,
+  cardOf,
+  readSeen,
+  faultOfSeen,
+  faultsOfTextNode,
+  readLineFaults,
+  faultOfControl,
+  readControlFaults,
+  readFitFaults,
+  isCardOfARow,
+  emptyRoomOf,
+  readStretchedCells,
+  isOnManyLines,
+  shownTextNodes,
+  brokenFiguresOf,
+  brokenCodeOf,
+  readBrokenFigures,
+  isWordBroken,
+  brokenWordsOf,
+  readBrokenWords,
+  choiceSets,
+  rowCountsOf,
+  loneChoiceOf,
+  readLoneChoices,
+]
+
+/**
+ * Runs one of the reads of this file in a page: the source of every function of the file goes to the page, and the read
+ * is called there. The page needs no copy of the file: a function declaration carries its own name and its body.
+ *
+ * Called by `tests/site/specimen-fit.spec.ts` at each window width.
+ *
+ * @param page - The browser's page, with a specimen on it.
+ * @param read - One of {@link readFitFaults}, {@link readStretchedCells}, {@link readBrokenFigures},
+ * {@link readBrokenWords} and {@link readLoneChoices}.
+ * @returns What the read returns in the page: one line for each fault.
+ *
+ * @example
+ * ```ts
+ * await fromPage(page, readFitFaults) // => []
+ * ```
+ */
+export async function fromPage(
+  page: Page,
+  read: () => string[],
+): Promise<string[]> {
+  const sources = PAGE_FUNCTIONS.map((fn) => fn.toString()).join('\n')
+  return page.evaluate(`(() => {\n${sources}\nreturn ${read.name}()\n})()`)
 }

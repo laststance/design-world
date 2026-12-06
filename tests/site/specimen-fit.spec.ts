@@ -5,8 +5,11 @@ import { readPageOverflow } from '../../lib/page-overflow.ts'
 
 import { builtAddresses, pagesInParts } from './built-pages.ts'
 import {
+  fromPage,
   readBrokenFigures,
+  readBrokenWords,
   readFitFaults,
+  readLoneChoices,
   readStretchedCells,
 } from './specimen-fit.ts'
 
@@ -17,7 +20,8 @@ import {
  * 342 (the visual review of #128, finding Y2: ascender, z-index, bidirectional-text, columns, baseline, orphan). This
  * file opens every specimen page at 342, 390, 768 and 1280px and fails on a line of text that a box cuts or that lies
  * past its card, on a control that leaves its card, on a page that scrolls sideways, on a number cut from its unit, on a
- * short piece of code that breaks in the middle, and (at 768 and 1280px, where cards stand side by side) on a card that a
+ * short piece of code that breaks in the middle, on a word of a control or a link that breaks inside itself, on one of a
+ * set of equal choices that stands alone on a row, and (at 768 and 1280px, where cards stand side by side) on a card that a
  * neighbour stretches past its words.
  */
 
@@ -77,10 +81,12 @@ async function faultsOfSpecimen(
             `the page is ${String(overflow.overflowPx)}px wider than its window, at ${overflow.furthest ?? 'nothing'}`,
           ]
         : []),
-      ...(await page.evaluate(readFitFaults)),
-      ...(await page.evaluate(readBrokenFigures)),
+      ...(await fromPage(page, readFitFaults)),
+      ...(await fromPage(page, readBrokenFigures)),
+      ...(await fromPage(page, readBrokenWords)),
+      ...(await fromPage(page, readLoneChoices)),
       // Cards stand side by side from a tablet's width
-      ...(width >= 768 ? await page.evaluate(readStretchedCells) : []),
+      ...(width >= 768 ? await fromPage(page, readStretchedCells) : []),
     ]
     faults.push(
       ...found.map((fault) => `${address} at ${String(width)}px: ${fault}`),
@@ -178,7 +184,7 @@ test(
     )
 
     // Act
-    const faults = await page.evaluate(readFitFaults)
+    const faults = await fromPage(page, readFitFaults)
 
     // Assert
     expect(faults).toEqual([
@@ -206,9 +212,9 @@ test(
 
     // Act
     await page.setContent(stretchedGrid)
-    const stretched = await page.evaluate(readStretchedCells)
+    const stretched = await fromPage(page, readStretchedCells)
     await page.setContent(startedGrid)
-    const started = await page.evaluate(readStretchedCells)
+    const started = await fromPage(page, readStretchedCells)
 
     // Assert
     expect(stretched).toEqual([
@@ -234,12 +240,63 @@ test(
     </body>`)
 
     // Act
-    const faults = await page.evaluate(readBrokenFigures)
+    const faults = await fromPage(page, readBrokenFigures)
 
     // Assert
     expect(faults).toEqual([
       '"7 px" breaks across two lines',
       '"outline-variant" breaks across two lines though it fits one',
     ])
+  },
+)
+
+test(
+  'the word measure names a word of a link that breaks inside itself, and passes a word broken at a hyphen, a long token and a word that stays whole',
+  { tag: '@chromium' },
+  async ({ page }) => {
+    // Arrange
+    await page.setViewportSize({ width: 800, height: 600 })
+    await page.setContent(`<body style="margin: 0; font: 16px monospace">
+      <a href="#a" style="display: block; width: 40px; overflow-wrap: anywhere">Overview</a>
+      <a href="#b" style="display: block; width: 60px; overflow-wrap: anywhere">well-known</a>
+      <a href="#c" style="display: block; width: 100px; overflow-wrap: anywhere">averyveryverylongtokenthatcannotfit</a>
+      <a href="#d" style="display: block; width: 100px">Overview</a>
+    </body>`)
+
+    // Act
+    const faults = await fromPage(page, readBrokenWords)
+
+    // Assert
+    expect(faults).toEqual(['"Overview" in a breaks inside the word'])
+  },
+)
+
+test(
+  'the lone-choice measure names a set of three choices that stand two and one on two rows, and passes a row of three and a column of three',
+  { tag: '@chromium' },
+  async ({ page }) => {
+    // Arrange
+    await page.setViewportSize({ width: 800, height: 600 })
+    const choices = ['4 px', '8 px', '12 px']
+      .map(
+        (words, index) =>
+          `<label style="display: inline-flex; width: 90px; height: 44px"><input type="radio" name="g" value="${String(index)}">${words}</label>`,
+      )
+      .join('')
+    const setIn = (width: string): string =>
+      `<fieldset style="display: flex; flex-wrap: wrap; width: ${width}; border: 0; margin: 0; padding: 0">${choices}</fieldset>`
+
+    // Act
+    await page.setContent(setIn('200px'))
+    const twoAndOne = await fromPage(page, readLoneChoices)
+    await page.setContent(setIn('300px'))
+    const oneRow = await fromPage(page, readLoneChoices)
+    await page.setContent(setIn('95px'))
+    const oneColumn = await fromPage(page, readLoneChoices)
+
+    // Assert
+    expect(twoAndOne).toEqual(['3 choices in fieldset stand 2 and 1 on 2 rows'])
+    expect(oneRow).toEqual([])
+    expect(oneColumn).toEqual([])
   },
 )
