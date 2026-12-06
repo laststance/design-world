@@ -48,7 +48,7 @@ export const DIALOG_NUDGED_CLASS =
   'data-nudged:ring-2 data-nudged:ring-white/70'
 
 /**
- * The shape every button of these dialogs shares: 40 px tall with a mouse (`--hit-mouse`, `DESIGN.md`, "Hit areas"), 44 px
+ * The shape every button of these dialogs shares: 40 px tall with a mouse (the least a dense desktop control has), 44 px
  * on a device with a touch screen, with room for a label of two lines.
  */
 const DIALOG_BUTTON_SHAPE_CLASS =

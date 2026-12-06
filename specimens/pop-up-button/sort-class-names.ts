@@ -39,18 +39,17 @@ export const FILE_OTHER_CLASS = 'text-neutral-400'
 export const FILE_FACTS_CLASS = 'flex shrink-0 items-center gap-4'
 
 /**
- * The size cell of a row: Geist Mono at 12 px, whose digits all have one width (`tabular-nums`; the document's Albert
- * Sans has no such feature, so the mono face is what makes the figures of a column line up), in a box of one fixed
- * width, so that the cell ends at the same place in every row. Its figure is right aligned inside it
- * ({@link FILE_SIZE_FIGURE_CLASS}). The face is named by `font-family`, not by Tailwind's mono-face utility: in a specimen's
- * document that utility reads Blume's `--blume-font-mono`, which is the machine's own face (`ui-monospace`).
+ * The size cell of a row: Geist Mono at 12 px, whose digits all have one width (`tabular-nums` says it where a face
+ * has the feature), in a box of one fixed width, so that the cell ends at the same place in every row. Its figure is
+ * right aligned inside it ({@link FILE_SIZE_FIGURE_CLASS}). The mono face is Tailwind's `font-mono`, which a specimen's
+ * document makes Geist Mono (`SpecimenDocument.astro`).
  */
 export const FILE_SIZE_CELL_CLASS =
-  'w-16 shrink-0 [font-family:Geist_Mono,ui-monospace,monospace] text-xs whitespace-nowrap tabular-nums'
+  'w-16 shrink-0 font-mono text-xs whitespace-nowrap tabular-nums'
 
 /** The age cell of a row: the size cell's look in a wider box, for `30 days ago`. */
 export const FILE_AGE_CELL_CLASS =
-  'w-22 shrink-0 [font-family:Geist_Mono,ui-monospace,monospace] text-xs whitespace-nowrap tabular-nums'
+  'w-22 shrink-0 font-mono text-xs whitespace-nowrap tabular-nums'
 
 /**
  * The figure of a size, in a box wide enough for `12.4`, right aligned: the last digits of every row stand in one

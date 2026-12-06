@@ -232,15 +232,26 @@
     display: block;
   }
   .cp-after {
-    display: none;
     padding: 8px 12px;
     border-radius: 8px;
     background: #23382c;
     color: #bdeccf;
     font-size: 0.9375rem;
+    visibility: hidden;
+    opacity: 0;
   }
   .cp-after:target {
-    display: block;
+    visibility: visible;
+    opacity: 1;
+  }
+  /* The line is kept in its place from the start: a press only shows it, so nothing under the pressed control moves. It
+     fades in and out, and a hidden line is out of the page's tree until it shows. */
+  @media (prefers-reduced-motion: no-preference) {
+    .cp-after {
+      transition:
+        opacity 0.2s ease,
+        visibility 0.2s;
+    }
   }
 
   /* The slip: paper on the dark ground, a row of notches along its top edge */

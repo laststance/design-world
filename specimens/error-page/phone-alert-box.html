@@ -9,7 +9,7 @@
         Town Desk
       </span>
       <span class="ep-badge">Signed in</span>
-      <button class="ep-menu" type="button">
+      <button class="ep-menu" type="button" aria-describedby="ep-standin">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M4 7h16M4 12h16M4 17h16" />
         </svg>
@@ -55,6 +55,10 @@
       </p>
     </div>
   </div>
+
+  <p class="ep-standin" id="ep-standin">
+    The Menu button stands in for the service's own menu: it opens nothing here.
+  </p>
 
   <section class="ep-key" aria-labelledby="ep-keyhead">
     <h2 class="ep-keyhead" id="ep-keyhead">States</h2>
@@ -218,6 +222,13 @@
     stroke: currentcolor;
     stroke-width: 2.4;
     stroke-linecap: round;
+  }
+  .sp .ep-standin {
+    margin: 0;
+    padding: 0 24px;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
   }
   .sp .ep-title {
     padding: 14px 16px;

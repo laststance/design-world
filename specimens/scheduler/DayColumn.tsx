@@ -23,7 +23,7 @@ import type { SchedulerEvent } from './scheduler-model.ts'
 
 /**
  * The height of the grid under a day's header: the hours the grid shows, each as tall as `--hour`, which the board sets
- * (44 px for a pointer that hovers, 96 px for a touch screen, where a half hour must still be 44 px tall).
+ * (84 px for a pointer that hovers, where a half hour must be 40 px tall; 96 px for a touch screen, where it must be 44).
  */
 const GRID_HEIGHT = `calc(var(--hour) * ${String(LAST_HOUR - FIRST_HOUR)})`
 

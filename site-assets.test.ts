@@ -66,9 +66,10 @@ function isStillOfAVariant(file: string, files: readonly string[]): boolean {
 test("holds no third-party image or OpenAI asset: every picture is the still of one of the site's variants, no film or sound file is kept and no font file but the four faces of the site's own build of Albert Sans, the fonts are the two open ones of Fontsource, and nothing of the site loads from another address or names OpenAI Sans", () => {
   // Arrange
   const files = projectFiles()
-  const manifest: { dependencies: Record<string, string> } = JSON.parse(
-    readFileSync('package.json', 'utf8'),
-  )
+  const manifest: {
+    dependencies: Record<string, string>
+    devDependencies: Record<string, string>
+  } = JSON.parse(readFileSync('package.json', 'utf8'))
   const siteFiles = files.filter(
     (file) => SITE_FILE.test(file) && !TEST_FILE.test(file),
   )
@@ -80,9 +81,14 @@ test("holds no third-party image or OpenAI asset: every picture is the still of 
   const fontFilmAndSoundFiles = files.filter((file) =>
     FONT_OR_FILM_FILE.test(file),
   )
-  const fontPackages = Object.keys(manifest.dependencies).filter((name) =>
-    name.startsWith('@fontsource/'),
-  )
+  // Geist Mono is served from its package; Albert Sans's package is the source of the site's own build of the face
+  // (`fonts/albert-sans/`), which a build script and a test read, so it is a development dependency
+  const fontPackages = Object.keys({
+    ...manifest.dependencies,
+    ...manifest.devDependencies,
+  })
+    .filter((name) => name.startsWith('@fontsource/'))
+    .toSorted()
   const loadsFromAnotherAddress = siteFiles.flatMap((file) => {
     const text = readFileSync(file, 'utf8')
     return Object.entries(LOADS_FROM_ANOTHER_ADDRESS)

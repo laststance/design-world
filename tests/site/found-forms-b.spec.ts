@@ -596,12 +596,10 @@ test.describe('the providers above the email form', () => {
 
     // Assert
     await expect(
-      dialog.getByText(
-        'Error: Enter your email address, like name@example.com.',
-      ),
+      dialog.getByText('Error: Enter an email address.'),
     ).toBeVisible()
     await expect(
-      dialog.getByText('Error: Enter your password, at least 8 characters.'),
+      dialog.getByText('Error: Use at least 8 characters.'),
     ).toBeVisible()
     expect(violations).toEqual([])
   })
