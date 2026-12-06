@@ -3,10 +3,10 @@
   - paragraph: "A second name pointing at an existing scale. An alias holds no colour of its own: the value stays one layer down, and the alias says what the colour is for. One amber scale can answer to several meanings. Switch the theme and watch which names move."
   - group "Theme":
     - text: Theme
-    - radio "● Light" [checked]
-    - text: ● Light
-    - radio "○ Dark"
-    - text: ○ Dark
+    - radio "Light" [checked]
+    - text: Light
+    - radio "Dark"
+    - text: Dark
   - heading "Three aliases over one amber scale" [level=2]
   - table:
     - rowgroup:

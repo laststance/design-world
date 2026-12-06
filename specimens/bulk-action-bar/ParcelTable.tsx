@@ -11,7 +11,7 @@ import {
   EMPTY_CLASS,
   HEAD_CELL_CLASS,
   MESSAGE_CLASS,
-  QUIET_BUTTON_CLASS,
+  LIST_BUTTON_CLASS,
   ROW_CLASS,
   STATUS_CLASS,
   TABLE_CLASS,
@@ -90,7 +90,7 @@ export default function ParcelTable(): ReactElement {
               {state.message}
             </p>
             <button
-              className={QUIET_BUTTON_CLASS}
+              className={LIST_BUTTON_CLASS}
               onClick={() => {
                 dispatch({ type: 'reset' })
               }}
@@ -161,7 +161,7 @@ export default function ParcelTable(): ReactElement {
                       <td className={`${CELL_CLASS} text-right`}>
                         <button
                           aria-label={`Details of ${parcel.name}`}
-                          className={QUIET_BUTTON_CLASS}
+                          className={LIST_BUTTON_CLASS}
                           disabled={count > 0}
                           onClick={() => {
                             dispatch({ type: 'details', id: parcel.id })

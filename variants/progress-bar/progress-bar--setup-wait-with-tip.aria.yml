@@ -1,0 +1,38 @@
+- main:
+  - region "Saving setup":
+    - heading "Saving setup of field-notes-app" [level=1]:
+      - text: Saving setup of
+      - strong: field-notes-app
+    - progressbar "Saving setup"
+    - paragraph: "Tip: Brindle is good at small fixes and tidy-ups. Hand it a short backlog and see what comes back."
+    - link "See how teams use it":
+      - /url: "#teams"
+    - status
+  - button "Play"
+  - button "Finish now"
+  - button "Fail"
+  - button "Restart"
+  - paragraph: Finish now and Fail show the two endings of the wait; Restart begins it again from its first third.
+  - status: Saving setup, 30 percent.
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every look of the wait above, held still and named.
+    - list:
+      - listitem:
+        - heading "Starting partly filled" [level=3]
+        - paragraph: The bar begins a third full, so the wait looks started before a single step has run.
+      - listitem:
+        - heading "Creeping" [level=3]
+        - paragraph: It grows in small even steps and never stands still on a number, so the page never looks frozen.
+      - listitem:
+        - heading "Nearly done" [level=3]
+        - paragraph: The steps get smaller the nearer the bar gets to the end, and only the finished job fills it.
+      - listitem:
+        - heading "Finished" [level=3]
+        - paragraph: The bar fills, turns green and the words change to say the setup is saved.
+      - listitem:
+        - heading "Failed with a retry" [level=3]
+        - paragraph: The bar stops where it was and turns red, the words say what failed, and Try again starts the wait over.
+      - listitem:
+        - heading "Hover, press and focus on a control" [level=3]
+        - paragraph: A hovering pointer lightens the control, a press darkens it and its words give a little, and the keyboard draws a white ring.

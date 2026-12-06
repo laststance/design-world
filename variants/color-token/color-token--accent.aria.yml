@@ -5,12 +5,12 @@
     - text: Point
     - code: color.accent
     - text: at
-    - radio "● blue.600" [checked]
-    - text: ● blue.600
-    - radio "○ orange.600"
-    - text: ○ orange.600
-    - radio "○ green.600"
-    - text: ○ green.600
+    - radio "blue.600" [checked]
+    - text: blue.600
+    - radio "orange.600"
+    - text: orange.600
+    - radio "green.600"
+    - text: green.600
   - heading "Four places that ask for the token" [level=2]
   - 'img "A small made-up screen: a filled button, a link, a focus ring and a selected row, all drawn in the accent token, and one badge that still uses a primitive directly"': Save changes View history Focus ring Selected row Reads blue.600 directly
   - paragraph:

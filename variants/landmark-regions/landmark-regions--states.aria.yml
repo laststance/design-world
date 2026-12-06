@@ -25,11 +25,11 @@
   - heading "Jump to a region" [level=2]
   - group "Jump to":
     - text: Jump to
-    - radio "○ banner"
-    - text: ○ banner
-    - radio "○ navigation"
-    - text: ○ navigation
-    - radio "● main" [checked]
-    - text: ● main
-    - radio "○ contentinfo"
-    - text: ○ contentinfo
+    - radio "banner"
+    - text: banner
+    - radio "navigation"
+    - text: navigation
+    - radio "main" [checked]
+    - text: main
+    - radio "contentinfo"
+    - text: contentinfo

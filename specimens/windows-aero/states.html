@@ -65,9 +65,13 @@
       </p>
       <div class="stage">
         <button type="button" class="btn">Send invoice</button
-        ><button type="button" class="btn is-focus">Send invoice</button
+        ><button inert type="button" class="btn is-focus">Send invoice</button
         ><label class="field"
-          >Client<input type="text" class="is-focus" value="Northwind Studio"
+          >Client<input
+            inert
+            type="text"
+            class="is-focus"
+            value="Northwind Studio"
         /></label>
       </div>
     </section>
@@ -456,15 +460,25 @@
     font-size: 1.25rem;
     line-height: 1;
   }
-  .sp .cb:hover,
   .sp .cb.is-hover {
     background-color: #4aa8ee;
     box-shadow: 0 0 10px rgba(120, 210, 255, 0.95);
   }
-  .sp .cb.x:hover,
+  @media (hover: hover) {
+    .sp .cb:hover {
+      background-color: #4aa8ee;
+      box-shadow: 0 0 10px rgba(120, 210, 255, 0.95);
+    }
+  }
   .sp .cb.x.is-hover {
     background-color: #d83a2a;
     box-shadow: 0 0 12px rgba(255, 70, 50, 0.95);
+  }
+  @media (hover: hover) {
+    .sp .cb.x:hover {
+      background-color: #d83a2a;
+      box-shadow: 0 0 12px rgba(255, 70, 50, 0.95);
+    }
   }
   .sp .body {
     background: #f6f9fd;
@@ -491,7 +505,6 @@
     background: linear-gradient(#f6fafd, #e3edf7 48%, #cddff0 50%, #dfeefa);
     box-shadow: inset 0 0 0 1px rgba(120, 200, 250, 0.9);
   }
-  .sp .btn:hover:not(:disabled),
   .sp .btn.is-hover {
     text-decoration: underline;
     border-color: #2f7fb8;
@@ -499,6 +512,16 @@
     box-shadow:
       inset 0 0 0 1px rgba(255, 255, 255, 0.8),
       0 0 8px rgba(60, 170, 240, 0.95);
+  }
+  @media (hover: hover) {
+    .sp .btn:hover:not(:disabled) {
+      text-decoration: underline;
+      border-color: #2f7fb8;
+      background: linear-gradient(#eaf6fd, #d9f0fc 48%, #bee6fd 50%, #a7d9f5);
+      box-shadow:
+        inset 0 0 0 1px rgba(255, 255, 255, 0.8),
+        0 0 8px rgba(60, 170, 240, 0.95);
+    }
   }
   .sp .btn:active:not(:disabled),
   .sp .btn.is-pressed {
@@ -559,5 +582,33 @@
       linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.7))
         right/30% 100% no-repeat,
       linear-gradient(#b6f2a6, #37c24e 50%, #1fa63c 52%, #6fe08a);
+  }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  @media (hover: hover) {
+    .sp label.sw:hover:not(:has(input:disabled, input[aria-disabled='true'])) {
+      filter: brightness(1.12);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp label.sw,
+    .sp button.btn,
+    .sp button.cb.m,
+    .sp button.cb.z,
+    .sp button.cb.x {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out,
+        opacity 150ms ease-out;
+    }
+  }
+
+  .sp label.sw:active:not(:has(input:disabled, input[aria-disabled='true'])),
+  .sp button.cb.m:active:not(:disabled, [aria-disabled='true']),
+  .sp button.cb.z:active:not(:disabled, [aria-disabled='true']),
+  .sp button.cb.x:active:not(:disabled, [aria-disabled='true']) {
+    filter: brightness(0.82);
   }
 </style>

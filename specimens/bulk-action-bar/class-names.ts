@@ -7,6 +7,8 @@
  * Tailwind class has to appear whole in a source file, so the two cannot be built from one string.
  */
 
+import { QUIET_BUTTON_CLASS } from '../shared/class-names.ts'
+
 /** The table of parcels: it takes the width of the page and never more. */
 export const TABLE_CLASS = 'w-full border-collapse text-left text-sm'
 
@@ -32,7 +34,7 @@ export const CONTENT_CLASS = 'block text-neutral-300'
  * ticked or mixed, and a white outline stands off it while the keyboard is on it.
  */
 export const CHECKBOX_CLASS =
-  'relative inline-flex size-5 shrink-0 scroll-mb-44 cursor-pointer items-center justify-center rounded border border-white/50 bg-neutral-900 text-neutral-950 after:absolute after:-inset-3.5 after:content-[""] hover:border-white data-checked:border-white data-checked:bg-white data-indeterminate:border-white data-indeterminate:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+  'relative inline-flex size-5 shrink-0 scroll-mb-44 cursor-pointer items-center justify-center rounded border border-white/50 bg-neutral-900 text-neutral-950 after:absolute after:-inset-3.5 after:content-[""] hover:border-white active:bg-white/20 data-checked:border-white data-checked:bg-white data-checked:hover:bg-neutral-100 data-checked:active:bg-neutral-300 data-indeterminate:border-white data-indeterminate:bg-white data-indeterminate:hover:bg-neutral-100 data-indeterminate:active:bg-neutral-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
 /** The pinned look of a check box in the states of the key. */
 export const PINNED_CHECKBOX_CLASS = {
@@ -53,9 +55,11 @@ export const MARK_CLASS = 'inline-flex items-center justify-center'
 /** A parcel's status: a word, never a colour alone. */
 export const STATUS_CLASS = 'text-neutral-100'
 
-/** A control of the list that is not a check box: the row's Details, the Reset button. 36 px, 44 on a touch screen. */
-export const QUIET_BUTTON_CLASS =
-  'relative inline-flex h-9 shrink-0 any-pointer-coarse:h-11 items-center justify-center rounded-md border border-white/15 bg-white/5 px-3 text-sm font-medium text-neutral-100 hover:bg-white/10 active:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-not-allowed disabled:border-white/10 disabled:bg-transparent disabled:text-neutral-400 motion-safe:transition-colors motion-safe:duration-150'
+/**
+ * A control of the list that is not a check box: the row's Details, the Reset button. It is the site's quiet button
+ * (36 px, 44 on a touch screen, with its hover, its press and the ease between them) and a disabled one is dim.
+ */
+export const LIST_BUTTON_CLASS = `${QUIET_BUTTON_CLASS} disabled:cursor-not-allowed disabled:border-white/10 disabled:bg-transparent disabled:text-neutral-400`
 
 /** The face of a row's Details button while it is off, for the state key. */
 export const SAMPLE_QUIET_OFF_CLASS =
@@ -77,14 +81,14 @@ export const COUNT_CLASS = 'mr-auto text-sm font-semibold text-neutral-50'
  * keyboard can reach it and says why in words beside it.
  */
 export const ACTION_CLASS =
-  'inline-flex h-10 any-pointer-coarse:h-11 shrink-0 cursor-pointer items-center justify-center rounded-md border border-white/20 bg-white/5 px-3 text-sm font-medium text-neutral-50 hover:bg-white/15 active:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white aria-disabled:cursor-not-allowed aria-disabled:border-dashed aria-disabled:border-white/20 aria-disabled:bg-transparent aria-disabled:text-neutral-400 aria-disabled:hover:bg-transparent motion-safe:transition-colors motion-safe:duration-150'
+  'inline-flex h-10 any-pointer-coarse:h-11 shrink-0 cursor-pointer items-center justify-center rounded-md border border-white/20 bg-white/5 px-3 text-sm font-medium text-neutral-50 hover:bg-white/15 active:bg-white/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white aria-disabled:cursor-not-allowed aria-disabled:border-dashed aria-disabled:border-white/20 aria-disabled:bg-transparent aria-disabled:text-neutral-400 aria-disabled:hover:bg-transparent aria-disabled:active:bg-transparent motion-safe:transition-colors motion-safe:duration-150'
 
 /** The pinned look of an action in each state the pointer and the keyboard make, for the samples of the state key. */
 export const PINNED_ACTION_CLASS = {
   rest: 'border-white/20 bg-white/5',
   hover: 'border-white/20 bg-white/15',
   focus: 'border-white/20 bg-white/5 outline-2 outline-offset-2 outline-white',
-  press: 'border-white/20 bg-white/5',
+  press: 'border-white/20 bg-white/25',
   off: 'border-dashed border-white/20 bg-transparent text-neutral-400',
 } as const
 

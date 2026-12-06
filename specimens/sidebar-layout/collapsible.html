@@ -146,7 +146,9 @@
     <div class="rows">
       <div class="sample"><a href="#sp-top">Normal row</a></div>
       <div class="sample"><a class="is-hover" href="#sp-top">Hover row</a></div>
-      <div class="sample"><a class="is-focus" href="#sp-top">Focus row</a></div>
+      <div class="sample">
+        <a inert class="is-focus" href="#sp-top">Focus row</a>
+      </div>
       <div class="sample">
         <a href="#sp-top" aria-current="page">Current row</a>
       </div>
@@ -319,10 +321,15 @@
     font-weight: 500;
     cursor: pointer;
   }
-  .sp .pick:hover,
   .sp .pick.is-hover {
     box-shadow: inset 0 0 0 1px #b3b3b3;
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .pick:hover {
+      box-shadow: inset 0 0 0 1px #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .pick:has(input:checked) {
     box-shadow: inset 0 0 0 1px #f5a524;
@@ -438,9 +445,11 @@
     box-shadow: inset 0 0 0 1px #7a7a7a;
     cursor: pointer;
   }
-  .sp .fold:hover {
-    background: #2c2c2c;
-    box-shadow: inset 0 0 0 1px #b3b3b3;
+  @media (hover: hover) {
+    .sp .fold:hover {
+      background: #2c2c2c;
+      box-shadow: inset 0 0 0 1px #b3b3b3;
+    }
   }
   .sp .fold:has(input:focus-visible) {
     outline: 3px solid #7cb7ff;
@@ -465,10 +474,14 @@
     font-size: 0.875rem;
     text-decoration: none;
   }
-  .sp .sb a:hover,
-  .sp .sample a:hover,
   .sp .sample a.is-hover {
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .sb a:hover,
+    .sp .sample a:hover {
+      background: #2c2c2c;
+    }
   }
   .sp .sb a[aria-current],
   .sp .sample a[aria-current] {
@@ -625,5 +638,45 @@
     height: 5px;
     border-radius: 2px;
     background: #8a8a8a;
+  }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  @media (hover: hover) {
+    .sp div.sample a:hover:not(:disabled, [aria-disabled='true']) {
+      filter: brightness(1.12);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp nav.sb a,
+    .sp div.sample a {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out,
+        opacity 150ms ease-out;
+    }
+  }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  @media (hover: hover) {
+    .sp nav.sb a:hover:not(:disabled, [aria-disabled='true']) {
+      filter: brightness(1.12);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp nav.sb a {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out,
+        opacity 150ms ease-out;
+    }
+  }
+
+  .sp nav.sb a:active:not(:disabled, [aria-disabled='true']),
+  .sp div.sample a:active:not(:disabled, [aria-disabled='true']) {
+    filter: brightness(0.82);
   }
 </style>

@@ -3,18 +3,18 @@
   - paragraph: "A muted companion to an accent: the same hue pulled to a tone light enough (or, in a dark theme, deep enough) that ordinary text reads on it. The solid accent is the fill a button takes; its container shades a region without shouting. Pick an accent and a theme."
   - group "Accent":
     - text: Accent
-    - radio "● Blue" [checked]
-    - text: ● Blue
-    - radio "○ Green"
-    - text: ○ Green
-    - radio "○ Purple"
-    - text: ○ Purple
+    - radio "Blue" [checked]
+    - text: Blue
+    - radio "Green"
+    - text: Green
+    - radio "Purple"
+    - text: Purple
   - group "Theme":
     - text: Theme
-    - radio "● Light" [checked]
-    - text: ● Light
-    - radio "○ Dark"
-    - text: ○ Dark
+    - radio "Light" [checked]
+    - text: Light
+    - radio "Dark"
+    - text: Dark
   - heading "Fill and container, each with its on-colour" [level=2]
   - paragraph: primary
   - paragraph: on-primary

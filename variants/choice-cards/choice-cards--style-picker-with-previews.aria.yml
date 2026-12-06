@@ -1,0 +1,15 @@
+- dialog "Choose a style":
+  - heading "Choose a style" [level=2]
+  - button "Close the style picker"
+  - radiogroup "Style":
+    - radio "Chalk Plain"
+    - radio "Chalk Rose"
+    - radio "Embers Night"
+    - radio "Harbour Day" [checked]
+    - radio "Harbour Dusk"
+    - radio "Marsh Sage"
+    - radio "Orchard Warm"
+    - radio "Plum Evening"
+    - radio "Slate Mist"
+  - button "Cancel"
+  - button "Use this style"

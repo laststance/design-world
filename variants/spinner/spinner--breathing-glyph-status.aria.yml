@@ -1,0 +1,33 @@
+- main:
+  - heading "Status line with a breathing glyph" [level=1]
+  - group "Indexing status":
+    - paragraph: Waiting for the index worker to start
+    - paragraph: /index notes
+    - status: Indexing notes…
+    - text: (13s · 736 tokens)
+    - paragraph: "Tip: Use --watch to keep the index fresh"
+  - button "Play"
+  - button "Stop"
+  - paragraph: The glyph, the label, the timer and the tip stand in a block that keeps its size while the numbers change.
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every look of the status block above, held still and named.
+    - list:
+      - listitem:
+        - heading "Working, counters climbing" [level=3]
+        - paragraph: The glyph breathes in one cell, a band of light crosses the label, the seconds tick and the token count climbs. Nothing around them moves.
+      - listitem:
+        - heading "The six steps of the glyph" [level=3]
+        - paragraph: From a speck to its full size and back, about eight steps a second. It stays in its one cell, so the label never shifts.
+      - listitem:
+        - heading "Paused" [level=3]
+        - paragraph: The glyph and the light stop, the counters stand where they were and the label says it is paused. The control says Resume.
+      - listitem:
+        - heading "Done, with final figures" [level=3]
+        - paragraph: The glyph becomes a check mark in the same cell, the label turns green and the counters keep the figures the job ended with.
+      - listitem:
+        - heading "Reduced motion, glyph fixed" [level=3]
+        - paragraph: The glyph stands still at three quarters of its size and the label has no light over it. The seconds and the tokens still count, once a reader presses Resume.
+      - listitem:
+        - heading "Hover, press and focus on a control" [level=3]
+        - paragraph: A hovering pointer lightens the control, a press darkens it and its words give a little, and the keyboard draws a white ring.

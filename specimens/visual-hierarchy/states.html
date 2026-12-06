@@ -218,4 +218,29 @@
   .sp:has(#sp-squint:checked) .card {
     filter: blur(3px);
   }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  @media (hover: hover) {
+    .sp button.btn.main:hover:not(:disabled, [aria-disabled='true']),
+    .sp button.btn.alt:hover:not(:disabled, [aria-disabled='true']) {
+      filter: brightness(1.12);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp label.toggle,
+    .sp button.btn.main,
+    .sp button.btn.alt {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out,
+        opacity 150ms ease-out;
+    }
+  }
+
+  .sp button.btn.main:active:not(:disabled, [aria-disabled='true']),
+  .sp button.btn.alt:active:not(:disabled, [aria-disabled='true']) {
+    filter: brightness(0.82);
+  }
 </style>

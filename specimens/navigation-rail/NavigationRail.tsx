@@ -21,6 +21,7 @@ import {
   PANE_LIST_CLASS,
   PANE_ROW_CLASS,
   RAIL_SLOT_CLASS,
+  RAIL_WINDOW_SUBJECT,
 } from './class-names.ts'
 import { NAMED_STATES, STATES_INTRO } from './named-states.tsx'
 import {
@@ -82,6 +83,7 @@ export default function NavigationRail({
                   ? EXPANDED_WINDOW_CLASS
                   : COLLAPSED_WINDOW_CLASS
               }
+              {...RAIL_WINDOW_SUBJECT}
             >
               <nav
                 aria-label="Main"

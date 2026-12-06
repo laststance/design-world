@@ -69,7 +69,7 @@
     </section>
     <section class="cell">
       <h2 class="state">Focus (held on)</h2>
-      <label class="opt chk is-focus"
+      <label inert class="opt chk is-focus"
         ><input class="vh" type="checkbox" id="cp-foc" /><span
           >Captions</span
         ></label
@@ -195,10 +195,15 @@
     font-size: 0.875rem;
     cursor: pointer;
   }
-  .sp .opt:hover,
   .sp .opt.is-hover {
     border-color: #b3b3b3;
     background: #2c2c2c;
+  }
+  @media (hover: hover) {
+    .sp .opt:hover {
+      border-color: #b3b3b3;
+      background: #2c2c2c;
+    }
   }
   .sp .opt:has(input:checked) {
     border-color: #7cb7ff;
@@ -210,7 +215,7 @@
     outline-offset: 2px;
   }
   .sp .opt span::before {
-    content: '' / '\25CB  ';
+    content: '' / '';
     display: inline-block;
     box-sizing: border-box;
     width: 12px;
@@ -221,15 +226,15 @@
     vertical-align: -1px;
   }
   .sp .opt input:checked + span::before {
-    content: '' / '\25CF  ';
+    content: '' / '';
     background: currentColor;
   }
   .sp .opt.chk span::before {
-    content: '' / '\25A1  ';
+    content: '' / '';
     border-radius: 2px;
   }
   .sp .opt.chk input:checked + span::before {
-    content: '' / '\25A0  ';
+    content: '' / '';
     background: currentColor;
   }
 
@@ -306,7 +311,7 @@
   .sp .st-on::before,
   .sp .s-off::before,
   .sp .s-on::before {
-    content: '' / '\25CB  ';
+    content: '' / '';
     display: inline-block;
     box-sizing: border-box;
     width: 12px;
@@ -318,7 +323,25 @@
   }
   .sp .st-on::before,
   .sp .s-on::before {
-    content: '' / '\25CF  ';
+    content: '' / '';
     background: currentColor;
+  }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  .sp
+    label.opt.chk:active:not(
+      :has(input:disabled, input[aria-disabled='true'])
+    ) {
+    filter: brightness(0.82);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp label.opt.chk {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out,
+        opacity 150ms ease-out;
+    }
   }
 </style>

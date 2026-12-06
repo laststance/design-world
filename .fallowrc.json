@@ -149,6 +149,12 @@
     "specimens/menu-bar-extra/StopPill.tsx",
     "specimens/menu-bar-extra/OverflowFold.tsx",
     "specimens/menu-bar-extra/LeadingChip.tsx",
+    "specimens/live-activity/WorkingPill.tsx",
+    "specimens/progress-bar/PinnedBar.tsx",
+    "specimens/progress-bar/SetupWait.tsx",
+    "specimens/spinner/GlyphStatus.tsx",
+    "specimens/steps/TaskResults.tsx",
+    "specimens/visibility-of-system-status/Takeover.tsx",
     "specimens/additive-animation/AdditiveAnimation.tsx",
     "specimens/hover/InputStates.tsx",
     "specimens/keyframe/KeyframeTimeline.tsx",
@@ -222,7 +228,15 @@
     "specimens/sign-in-page/CredentialBlocks.tsx",
     "specimens/social-login/OneCard.tsx",
     "specimens/social-login/ProvidersAboveEmail.tsx",
-    "specimens/unsaved-changes-guard/SaveBar.tsx"
+    "specimens/unsaved-changes-guard/SaveBar.tsx",
+    "specimens/inline-autocomplete/CaretList.tsx",
+    "specimens/search-field/CenteredField.tsx",
+    "specimens/search-field/ExpandingField.tsx",
+    "specimens/combobox/UpwardPanel.tsx",
+    "specimens/popover/OverridesPopover.tsx",
+    "specimens/donut-chart/PaletteDonut.tsx",
+    "specimens/choice-cards/StylePicker.tsx",
+    "specimens/choice-cards/BillingBar.tsx"
   ],
   "boundaries": {
     "zones": [

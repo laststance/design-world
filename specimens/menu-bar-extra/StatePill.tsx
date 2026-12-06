@@ -33,15 +33,15 @@ const PILL_LOOK: Readonly<
 > = {
   playing: {
     rest: 'border-transparent bg-red-600 text-white',
-    hover: 'hover:bg-red-700',
+    hover: 'hover:bg-red-700 active:bg-red-800',
   },
   waiting: {
     rest: 'border-transparent bg-amber-400 text-neutral-950',
-    hover: 'hover:bg-amber-300',
+    hover: 'hover:bg-amber-300 active:bg-amber-500',
   },
   stopped: {
     rest: 'border-red-300 bg-transparent text-red-100',
-    hover: 'hover:bg-white/15',
+    hover: 'hover:bg-white/15 active:bg-white/30',
   },
   idle: {
     rest: 'border-white/20 bg-transparent text-neutral-300',

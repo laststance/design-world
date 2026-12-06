@@ -110,7 +110,7 @@
           ></span
           ><span class="ti">Starter</span><span class="pr">Free</span
           ><span class="de">One project.</span></label
-        ><label class="cd is-focus"
+        ><label inert class="cd is-focus"
           ><input class="vh" type="radio" name="cf2" /><span
             class="mk"
             aria-hidden="true"
@@ -366,14 +366,21 @@
     border-width: 0 2px 2px 0;
     transform: rotate(45deg);
   }
-  .sp .cd:hover,
   .sp .cd.is-hover {
     background: #262626;
     box-shadow: inset 0 0 0 2px #e5e5e5;
   }
-  .sp .cd:has(input:checked):hover {
-    background: #22364f;
-    box-shadow: inset 0 0 0 2px #7cb7ff;
+  @media (hover: hover) {
+    .sp .cd:hover {
+      background: #262626;
+      box-shadow: inset 0 0 0 2px #e5e5e5;
+    }
+  }
+  @media (hover: hover) {
+    .sp .cd:has(input:checked):hover {
+      background: #22364f;
+      box-shadow: inset 0 0 0 2px #7cb7ff;
+    }
   }
   .sp .cd:active,
   .sp .cd.is-pressed {

@@ -1,0 +1,14 @@
+{
+  "id": "combobox--upward-list-add-chip",
+  "entry": "combobox",
+  "title": "Upward list that adds a chip",
+  "origin": "found",
+  "credit": "Made for this site, December 2026, from a design seen in a product",
+  "added": "2026-12-06",
+  "keptBecause": "The list opens upward from an input pinned at the foot of a panel, is capped and scrolls, narrows live as letters are typed, previews what each row does at its right, and a plus button shows only once the input has text.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "open",
+  "specimen": "combobox/UpwardPanel.tsx",
+  "sourceHash": "5e33116b3f68216917d964fab4af5dd524b45cb6922722bef54e506773398f5b"
+}

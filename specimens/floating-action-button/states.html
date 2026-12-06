@@ -67,7 +67,12 @@
       <div class="stage">
         <button type="button" class="fab" aria-label="New invoice">
           <i class="pl"></i></button
-        ><button type="button" class="fab is-focus" aria-label="New invoice">
+        ><button
+          inert
+          type="button"
+          class="fab is-focus"
+          aria-label="New invoice"
+        >
           <i class="pl"></i>
         </button>
       </div>
@@ -292,7 +297,6 @@
   .sp .lg .pl {
     transform: scale(1.4);
   }
-  .sp .fab:hover:not(:disabled),
   .sp .fab.is-hover {
     background: #b3d6ff;
     transform: translateY(-3px);
@@ -300,6 +304,16 @@
       0 0 0 1px rgba(255, 255, 255, 0.3),
       0 12px 20px rgba(0, 0, 0, 0.7),
       0 4px 8px rgba(0, 0, 0, 0.5);
+  }
+  @media (hover: hover) {
+    .sp .fab:hover:not(:disabled) {
+      background: #b3d6ff;
+      transform: translateY(-3px);
+      box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.3),
+        0 12px 20px rgba(0, 0, 0, 0.7),
+        0 4px 8px rgba(0, 0, 0, 0.5);
+    }
   }
   .sp .fab:active:not(:disabled),
   .sp .fab.is-pressed {
@@ -338,8 +352,31 @@
     font-weight: 600;
     white-space: nowrap;
   }
-  .sp .act:hover {
-    background: #3d3d3d;
-    text-decoration: underline;
+  @media (hover: hover) {
+    .sp .act:hover {
+      background: #3d3d3d;
+      text-decoration: underline;
+    }
+  }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
+  @media (prefers-reduced-motion: no-preference) {
+    .sp button.fab,
+    .sp summary.fab,
+    .sp a.act,
+    .sp button.fab.sm,
+    .sp button.fab.lg,
+    .sp button.fab.ext {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out,
+        opacity 150ms ease-out;
+    }
+  }
+
+  .sp a.act:active:not(:disabled, [aria-disabled='true']) {
+    filter: brightness(0.82);
   }
 </style>
