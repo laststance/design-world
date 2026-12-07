@@ -93,7 +93,7 @@ function Banner({ dispatch }: SectionProps): ReactElement {
       <h2 className="max-w-md text-2xl font-bold" id="launcher-banner">
         Pick up where you left off
       </h2>
-      <p className="mt-2 mb-4 max-w-md text-sm text-white/90">
+      <p className="mt-2 mb-4 max-w-sm text-sm text-white/90">
         One home for the layout, drawing and film tools you use, and for the
         files they make.
       </p>

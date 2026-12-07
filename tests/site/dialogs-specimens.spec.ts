@@ -109,6 +109,8 @@ async function violationsOf(page: Page): Promise<unknown[]> {
  */
 async function settle(page: Page): Promise<void> {
   await page.evaluate(async () => {
+    // The faces are in: a box read before they are is where the fallback face's lines put it, and the swap moves it
+    await document.fonts.ready
     // A transition starts a frame after the style that begins it, so the animations are asked for two frames on
     await new Promise<void>((resolve) => {
       requestAnimationFrame(() => {
