@@ -61,11 +61,11 @@ export function CanvasHeader({
             {phaseName}
           </strong>
           {' · '}
-          <span data-object-count={objectCount}>
+          <span className="tabular-nums" data-object-count={objectCount}>
             {objectCount === 1 ? '1 object' : `${String(objectCount)} objects`}
           </span>
         </p>
-        <p className="mt-1 text-sm text-neutral-100" role="status">
+        <p className="mt-1 text-sm text-neutral-100 tabular-nums" role="status">
           {message}
         </p>
       </div>

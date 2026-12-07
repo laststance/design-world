@@ -263,7 +263,7 @@ export default function TabbedTable(): ReactElement {
             </Tabs.Root>
             <p
               aria-live="polite"
-              className="min-h-5 text-sm text-neutral-300"
+              className="min-h-5 text-sm text-neutral-300 tabular-nums"
               role="status"
             >
               {state.selectedIds.length} of {visible.length} rows ticked.{' '}

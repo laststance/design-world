@@ -56,11 +56,15 @@ export function CropHeader({
           <strong className="font-semibold text-neutral-50" data-crop-phase="">
             {phaseName}
           </strong>
-          <span aria-hidden="true" className="ml-3" data-crop-numbers="">
+          <span
+            aria-hidden="true"
+            className="ml-3 tabular-nums"
+            data-crop-numbers=""
+          >
             {numbers}
           </span>
         </p>
-        <p className="mt-1 text-sm text-neutral-100" role="status">
+        <p className="mt-1 text-sm text-neutral-100 tabular-nums" role="status">
           {message}
         </p>
         <p hidden id={readoutId}>

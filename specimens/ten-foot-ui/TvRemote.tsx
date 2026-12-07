@@ -126,7 +126,10 @@ export default function TvRemote({
                 {OUTCOME_NAMES[state.outcome]}
               </strong>
             </p>
-            <p className="mt-1 text-sm text-neutral-100" data-focus="">
+            <p
+              className="mt-1 text-sm text-neutral-100 tabular-nums"
+              data-focus=""
+            >
               Focus: {focused.title}, {placeOf(focused)}
             </p>
             <p

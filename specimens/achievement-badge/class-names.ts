@@ -44,9 +44,9 @@ export const STATUS_PILL_CLASS: Readonly<Record<BadgeStatus, string>> = {
   hidden: 'border-white/25 text-neutral-300',
 }
 
-/** The shape of the status pill. */
+/** The shape of the status pill; its "1 of 4" changes in place and the pill takes its width from its words, so its figures are tabular. */
 export const STATUS_PILL_BASE_CLASS =
-  'inline-flex w-fit items-center rounded-full border px-2 py-0.5 font-medium'
+  'inline-flex w-fit items-center rounded-full border px-2 py-0.5 font-medium tabular-nums'
 
 /** The groove a badge's progress fills. */
 export const PROGRESS_TRACK_CLASS =

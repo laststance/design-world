@@ -46,7 +46,7 @@ export const CHIP_CLASS = `inline-flex h-10 any-pointer-coarse:h-11 any-pointer-
 export const BUTTON_CLASS = `inline-flex h-10 any-pointer-coarse:h-11 shrink-0 items-center justify-center rounded-md border border-white/15 bg-white/5 px-3 text-sm font-medium text-neutral-100 hover:bg-white/10 active:bg-white/20 aria-pressed:border-white aria-pressed:bg-white/15 aria-pressed:hover:bg-white/20 aria-pressed:active:bg-white/25 ${FOCUS_RING_CLASS} motion-safe:transition-colors motion-safe:duration-150`
 
 /** The line that says how many files show and how they are sorted. */
-export const SUMMARY_CLASS = 'text-sm text-neutral-200'
+export const SUMMARY_CLASS = 'text-sm text-neutral-200 tabular-nums'
 
 /** The slot of the bulk actions: it keeps its height with or without a selection, so that the table never shifts. */
 export const BULK_SLOT_CLASS = 'flex min-h-11 flex-wrap items-center gap-3'
