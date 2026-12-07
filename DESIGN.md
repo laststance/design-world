@@ -2530,6 +2530,15 @@ min-width: max-content`: the basis is huge under the row's own width, so that ea
   white space (`pre-wrap`) printed the source's own line breaks and the eight spaces of its indentation in five
   specimens. Test: `specimens/code-samples.test.ts` reads every static specimen: a `code` outside a `pre` that keeps
   white space holds no line break, and no line of a `pre` begins with eight spaces or more.
+- **A swatch keeps its edge where it meets a ground within 1.3 to 1 of it** (the review of round 3, `pr292-mi-101`,
+  `pr268-mi-102`). The 950 step of every colour ramp (about 1.1 to 1 on its card) and the dark thumbnails of the image well's
+  presets ("Dusk": rgb(24, 27, 31) on rgb(20, 20, 20)) vanished into the card with no outline, border or shadow. A box
+  whose fill is what it shows, a swatch or a picture's thumbnail, has a 1px inside edge of white at 10%
+  (`box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1)`, Tailwind's `ring-1 ring-inset ring-white/10`), which a light step
+  does not need and does not show. Proof: `tests/site/specimen-swatches.spec.ts` reads every step of the ramp and every
+  thumbnail of the presets and the gallery, and builds a page with a dark swatch and no edge to prove the measure. The
+  survey of 2026-12-07 found 33 more pages with a flat box of 20px or more within 1.3 to 1 of its ground and no edge
+  (wireframe parts, dots, overlays: most are drawings and are no swatch); they are listed in issue #391.
 - **A scrim and the card it dims fade as one.** The layer behind a modal and the card (or the layer that holds the card)
   take one duration and one curve in both directions: the shared scrim's 300ms in and 150ms out on `--ease-out`
   (`SCRIM_FADE_CLASS`, `specimens/shared/modal-class-names.ts`), or the dialog's 200ms on `ease-out`
