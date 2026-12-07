@@ -362,9 +362,17 @@
     position: relative;
   }
   .sp .ctl {
+    container: ctl / inline-size;
     display: flex;
     flex-wrap: wrap;
     gap: 16px 32px;
+  }
+  /* Where the two groups cannot stand side by side (Role is 302px and Text size 239px, and the gap is 32px) each takes the
+     whole width of its card, so that the choices of both end at one edge where they stand in a column */
+  @container ctl (max-width: 36rem) {
+    .sp .ctl > fieldset {
+      flex: 1 1 100%;
+    }
   }
   .sp .row {
     display: flex;

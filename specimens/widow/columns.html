@@ -252,11 +252,15 @@ widows: 2;</code></pre>
     border: 1px dashed #6b6b6b;
     border-radius: 8px;
   }
+  /* The samples show the browser's plain wrap, which the page's own list of fixes is compared against: the document's
+     `pretty` (every p of a specimen) pulled "of" down in Chromium and five words in WebKit, so that the sample of one word
+     on the last line drew two and five, and only Firefox, which has no `pretty`, drew the widow the heading names. */
   .sp .lines {
     width: 15rem;
     max-width: 100%;
     font-size: 0.875rem;
     line-height: 1.4;
+    text-wrap-style: auto;
   }
 
   /* A short piece of code stays whole: it moves to the next line before it breaks in the middle of a name, and breaks
@@ -283,6 +287,11 @@ widows: 2;</code></pre>
     .sp .labels {
       gap: 4px;
       padding: 0 4px;
+    }
+    /* The box of the flowed samples is 15rem wide (240px): its padding gives up 3px each side here, so that the card's 260px
+       hold it and the words wrap as they do at every other width (234px wide, "of" went down to the last line) */
+    .sp .web {
+      padding: 9px;
     }
   }
 </style>

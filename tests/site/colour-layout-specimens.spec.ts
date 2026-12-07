@@ -1150,7 +1150,12 @@ async function swatchPairsOf(
       return {
         words: label.textContent,
         size: parseFloat(getComputedStyle(label).fontSize),
-        paint: getComputedStyle(swatch).backgroundColor,
+        // The key plate's swatch is a sheet of paper with the ink laid on it (`::before`); the others are the colour itself
+        paint:
+          getComputedStyle(swatch, '::before').backgroundColor !==
+          'rgba(0, 0, 0, 0)'
+            ? getComputedStyle(swatch, '::before').backgroundColor
+            : getComputedStyle(swatch).backgroundColor,
         swatchLeft: picture.left,
         swatchBottom: picture.bottom,
         labelLeft: words.left,
@@ -1178,6 +1183,32 @@ function labelledUnderItself(swatch: SwatchReading): boolean {
     !swatch.labelHidden
   )
 }
+
+// protects=the clean black of the key plate stands out from the dark card on its sheet of paper, beside the muddy brown; fails_when=the black swatch is drawn on the card's own near-black, where only its hairline shows; no_claim=the swatches' size and labels
+test('cmyk: each ink of the key plate lies on white paper, so that the clean black shows against it, in every window', async ({
+  page,
+}) => {
+  // Arrange
+  await openSpecimen(page, 'cmyk--ink-and-light')
+
+  // Act
+  const readings = await inEachWindow(page, async () =>
+    page.locator('.chip-swatch').evaluateAll((swatches) =>
+      swatches.map((swatch) => ({
+        paper: getComputedStyle(swatch).backgroundColor,
+        ink: getComputedStyle(swatch, '::before').backgroundColor,
+      })),
+    ),
+  )
+
+  // Assert
+  for (const reading of Object.values(readings)) {
+    expect(reading).toEqual([
+      { paper: 'rgb(255, 255, 255)', ink: 'rgb(59, 45, 39)' },
+      { paper: 'rgb(255, 255, 255)', ink: 'rgb(11, 11, 11)' },
+    ])
+  }
+})
 
 // protects=each swatch of the two pairs (three inks and three inks with the key, on screen and in print) carries its own words under it, at 12 px or more and readable to a screen reader, so that the picture says which is which without the sentence beside it; fails_when=a swatch of a pair has no label, a label stands under the other swatch, a label is under 12 px or is hidden from a screen reader; no_claim=the colours the swatches paint, which the mixer's tests do not read
 test('cmyk: each swatch of the key plate and of the out of print gamut says what it is in words under it, in every window', async ({
