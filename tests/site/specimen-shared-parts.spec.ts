@@ -171,16 +171,20 @@ interface SharedText {
  * take two lines in the key and one in the page show a sample that is not the thing it names (the review of round 3:
  * "Mar 5" over "Mar" and "5"; "Notes on tide tables" over two lines at 1280px).
  *
- * It runs in the page, so it takes no closure: Playwright sends its source.
+ * It runs in the page, so it takes no closure: Playwright sends its source, and the lengths come in as its argument.
  *
+ * @param length - The shortest and the longest text to compare, in characters ({@link COMPARED_LENGTH}).
  * @returns One entry for each text found in both places.
  *
  * @example
  * ```ts
- * await page.evaluate(readSharedTexts) // => [{ text: 'Mar 5', sampleLines: 2, liveLines: 1 }]
+ * await page.evaluate(readSharedTexts, COMPARED_LENGTH) // => [{ text: 'Mar 5', sampleLines: 2, liveLines: 1 }]
  * ```
  */
-function readSharedTexts(): SharedText[] {
+function readSharedTexts(length: {
+  readonly least: number
+  readonly most: number
+}): SharedText[] {
   const keySections = [...document.querySelectorAll('h2')]
     .filter((heading) => heading.textContent.trim() === 'States')
     .map((heading) => heading.closest('section') ?? heading.parentElement)
@@ -234,8 +238,8 @@ function readSharedTexts(): SharedText[] {
       .trim()
     // A mark is no text to compare, a sentence takes the lines its column gives it, and a hidden text is none that a reader sees
     if (
-      text.length < COMPARED_LENGTH.least ||
-      text.length > COMPARED_LENGTH.most ||
+      text.length < length.least ||
+      text.length > length.most ||
       !element.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })
     ) {
       continue
@@ -487,7 +491,7 @@ for (const part of pagesInParts(SPECIMEN_PAGES)) {
         // The words are counted again at each window, with no reload: the page lays itself out again
         for (const width of WIDTHS_PX) {
           await page.setViewportSize({ width, height: 800 })
-          const texts = await page.evaluate(readSharedTexts)
+          const texts = await page.evaluate(readSharedTexts, COMPARED_LENGTH)
           faults.push(
             ...extraLinesOf(texts).map(
               (fault) => `${address} at ${String(width)}: ${fault}`,
@@ -522,7 +526,7 @@ test(
 
     // Act
     const withoutSample = await page.evaluate(readStatesWithoutSample)
-    const texts = await page.evaluate(readSharedTexts)
+    const texts = await page.evaluate(readSharedTexts, COMPARED_LENGTH)
 
     // Assert
     expect(withoutSample).toEqual(['Words only'])
