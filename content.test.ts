@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 
-import { loadCatalog } from './lib/catalog.ts'
+import { loadCatalog, shownEntries, shownVariantsOf } from './lib/catalog.ts'
 import type { Catalog } from './lib/catalog.ts'
 
 /** The catalog, read once for the whole file: a read of all the content takes seconds under coverage in CI. */
@@ -36,6 +36,46 @@ test('the content on disk builds one catalog of entries, variants and decisions,
   expect(catalog.entries.length).toBeGreaterThan(0)
   expect(catalog.variants.length).toBeGreaterThan(0)
   expect(catalog.decisions.length).toBeGreaterThan(0)
+})
+
+/** Splits an English text into sentences, so that "e.g." and a decimal point end none. */
+const SENTENCE_SEGMENTER = new Intl.Segmenter('en', {
+  granularity: 'sentence',
+})
+
+/**
+ * Counts the sentences in a text as English rules divide them.
+ *
+ * @param text - The text to count.
+ * @returns How many non-empty sentences {@link SENTENCE_SEGMENTER} finds.
+ */
+function sentenceCountOf(text: string): number {
+  return [...SENTENCE_SEGMENTER.segment(text)].filter(
+    ({ segment }) => segment.trim() !== '',
+  ).length
+}
+
+test('the catalog holds at least 400 live entries, and every live entry has a one-sentence definition, at least two read sources and at least one variant', () => {
+  // Arrange
+  const catalog = catalogOnce()
+
+  // Act
+  const entries = shownEntries(catalog)
+  const entriesWithFewerThanTwoSources = entries
+    .filter((entry) => entry.read.length < 2)
+    .map((entry) => entry.id)
+  const entriesWithoutAVariant = entries
+    .filter((entry) => shownVariantsOf(catalog, entry).length < 1)
+    .map((entry) => entry.id)
+  const entriesWhoseDefinitionIsNotOneSentence = entries
+    .filter((entry) => sentenceCountOf(entry.definition) !== 1)
+    .map((entry) => `${entry.id} (${sentenceCountOf(entry.definition)})`)
+
+  // Assert
+  expect(entries.length).toBeGreaterThanOrEqual(400)
+  expect(entriesWithFewerThanTwoSources).toEqual([])
+  expect(entriesWithoutAVariant).toEqual([])
+  expect(entriesWhoseDefinitionIsNotOneSentence).toEqual([])
 })
 
 test('the first decision on disk compares the overlay drawer with the push drawer, each with the condition that favours it, names five sources with what to look for in each, and has six checks of one sentence each', () => {

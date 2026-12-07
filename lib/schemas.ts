@@ -339,9 +339,51 @@ function countSentences(text: string): number {
 }
 
 /**
+ * Escapes regex special characters in a literal text so it matches as plain characters.
+ *
+ * @param text - The literal text.
+ * @returns The escaped pattern text.
+ */
+function escapeRegExp(text: string): string {
+  return text.replaceAll(/[.*+?^${}()|[\]\\]/gu, '\\$&')
+}
+
+/**
+ * Finds the first occurrence of {@link RETIRED_WORD} in a Used for text that does not stand inside one of the entry's
+ * own names (its `title` or `otherNames`, matched case-insensitively as whole words, singular or plural).
+ *
+ * {@link TERM_PAGE} calls it so that an entry whose real UI name contains the word ("Prompt input", "Rating prompt")
+ * can name itself while every other occurrence of the word is still refused.
+ *
+ * @param text - The entry's `usedFor` text.
+ * @param ownNames - The entry's `title` and `otherNames`.
+ * @returns The disallowed word as the text writes it, or `undefined` when every occurrence stands inside an own name.
+ */
+function retiredWordOutsideNames(
+  text: string,
+  ownNames: readonly string[],
+): string | undefined {
+  const allowedNames = ownNames
+    .filter((name) => RETIRED_WORD.test(name))
+    .toSorted((first, second) => second.length - first.length)
+  let remaining = text
+  // Blank each occurrence of an own name (longest first) before checking for any stray retired word
+  for (const name of allowedNames) {
+    const pattern = new RegExp(
+      `(?<![\\p{L}\\p{N}])${escapeRegExp(name)}(?:e?s)?(?![\\p{L}\\p{N}])`,
+      'giu',
+    )
+    remaining = remaining.replaceAll(pattern, (match) =>
+      ' '.repeat(match.length),
+    )
+  }
+  return RETIRED_WORD.exec(remaining)?.[0]
+}
+
+/**
  * An entry's Used for: where the thing is usually used and the job it does there, in 2 to 4 sentences of 200 to 400
- * characters, written in the site's own words. It never holds the word the site retired on 2026-12-05
- * ({@link RETIRED_WORD}).
+ * characters, written in the site's own words. {@link TERM_PAGE} also refuses the word the site retired on 2026-12-05
+ * ({@link RETIRED_WORD}) everywhere outside the entry's own `title` and `otherNames`.
  *
  * {@link TERM_KEYS} declares it as `usedFor`. A text that breaks the rule reports `DW1112`, once for each part it breaks,
  * each saying what is wrong and what to do.
@@ -367,15 +409,6 @@ const USED_FOR = TEXT.superRefine((text, context) => {
     context.addIssue({
       code: 'custom',
       message: `has ${text.length} characters: write ${USED_FOR_CHARACTERS_MIN} to ${USED_FOR_CHARACTERS_MAX}.`,
-      params: problemOf('DW1112'),
-    })
-  }
-  const retiredWord = RETIRED_WORD.exec(text)?.[0]
-  // The retired word may not come back: the text says where the thing is used and what job it does there
-  if (retiredWord !== undefined) {
-    context.addIssue({
-      code: 'custom',
-      message: `holds the retired word "${retiredWord}": say where the thing is usually used and what job it does there.`,
       params: problemOf('DW1112'),
     })
   }
@@ -449,14 +482,30 @@ export const TERM_KEYS = {
  * The title is the entry's name and the description its one-sentence definition; both are required for an entry,
  * although Blume leaves them optional on other pages. Other Blume keys (`type`, `mode`, ...) pass through.
  */
-export const TERM_PAGE = z.looseObject({
-  title: TEXT,
-  description: TEXT,
-  search: z
-    .looseObject({ keywords: z.array(z.string()).default([]) })
-    .default({ keywords: [] }),
-  ...TERM_KEYS,
-})
+export const TERM_PAGE = z
+  .looseObject({
+    title: TEXT,
+    description: TEXT,
+    search: z
+      .looseObject({ keywords: z.array(z.string()).default([]) })
+      .default({ keywords: [] }),
+    ...TERM_KEYS,
+  })
+  .superRefine((page, context) => {
+    const retiredWord = retiredWordOutsideNames(page.usedFor, [
+      page.title,
+      ...page.otherNames,
+    ])
+    // The retired word may not come back outside the entry's own title or other names
+    if (retiredWord !== undefined) {
+      context.addIssue({
+        code: 'custom',
+        path: ['usedFor'],
+        message: `holds the retired word "${retiredWord}": say where the thing is usually used and what job it does there.`,
+        params: problemOf('DW1112'),
+      })
+    }
+  })
 
 /** Where a variant came from: found in the wild, kept from a trial, or made for this site. */
 export const ORIGINS = ['found', 'trial', 'original'] as const

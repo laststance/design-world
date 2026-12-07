@@ -1,3 +1,4 @@
+import { format, resolveConfig } from 'prettier'
 import { expect, test } from 'vitest'
 
 import { withDerivedKeywords } from './entry-keywords.ts'
@@ -193,6 +194,42 @@ test('gives the file back as it is when its keywords are the derived ones alread
 
   // Assert
   expect(written).toBe(file)
+})
+
+test('writes numeric keywords with single quotes that match Prettier, so a second run and format:check change nothing', async () => {
+  // Arrange
+  const file = [
+    '---',
+    'type: term',
+    'title: RGB',
+    'otherNames:',
+    "  - 'rgb()'",
+    'describedAs:',
+    '  - three numbers up to 255 like 128 and 0',
+    '  - color channels between 0 and 255',
+    'describedAsJa:',
+    '  - 255と128と0の三つの数字',
+    '  - 0から255までの色の値',
+    '---',
+    '',
+    '<EntryPage />',
+    '',
+  ].join('\n')
+  const filepath = 'content/atlas/color/rgb-color.mdx'
+
+  // Act
+  const written = withDerivedKeywords(file)
+  const secondRun = withDerivedKeywords(written)
+  const prettierConfig = await resolveConfig(filepath)
+  const formatted = await format(written, { ...prettierConfig, filepath })
+
+  // Assert
+  expect(written).toContain("    - '255'\n")
+  expect(written).toContain("    - '128'\n")
+  expect(written).toContain("    - '0'\n")
+  expect(written).not.toContain('    - "255"')
+  expect(secondRun).toBe(written)
+  expect(formatted).toBe(written)
 })
 
 test('keeps the comments of the frontmatter', () => {

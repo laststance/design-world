@@ -186,6 +186,24 @@ test("names Blume's folders as fallow entry points (content, pages and the varia
   expect(configuration.ignoreDependencies).toEqual(['astro:*', 'blume:*'])
 })
 
+test('every script entry point of .fallowrc.json matches a file on disk, so no retired script stays listed', () => {
+  // Arrange
+  const configuration = readConfiguration()
+  const scripts = configuration.framework.find(
+    (framework) => framework.name === 'scripts',
+  )
+  const files = projectFiles()
+
+  // Act
+  const entryPointsWithNoFile = (scripts?.entryPoints ?? []).filter(
+    (pattern) => !files.some((file) => matchesGlob(file, pattern)),
+  )
+
+  // Assert
+  expect(scripts?.entryPoints.length).toBeGreaterThan(0)
+  expect(entryPointsWithNoFile).toEqual([])
+})
+
 test('has fallow architecture fail for a source file that no zone holds: requireAllFiles is on in .fallowrc.json, and a folder that no zone names is reported', () => {
   // Arrange
   const { boundaries } = readConfiguration()
