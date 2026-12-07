@@ -55,7 +55,8 @@ export const CELL_CLASS = 'px-2 py-1.5 text-left align-middle'
 export const WIDE_CELL_CLASS = 'max-sm:hidden'
 
 /** A figure of the table, with every digit one width, and kept on one line: a reading never parts a figure from its unit ("40 / GB"). */
-export const FIGURE_CLASS = 'font-mono tabular-nums whitespace-nowrap'
+export const FIGURE_CLASS =
+  'font-mono leading-none tabular-nums whitespace-nowrap'
 
 /** The row that says no service is running. */
 export const EMPTY_CLASS = 'px-2 py-4 text-sm text-neutral-300'
@@ -92,7 +93,7 @@ export const HIGH_CLASS = 'font-semibold text-amber-300'
 
 /** The small warning triangle before the word High, drawn with borders so that no character stands in for it. */
 export const HIGH_MARK_CLASS =
-  'mr-1 inline-block size-0 border-x-4 border-b-8 border-x-transparent border-b-current'
+  'relative top-1 mr-1 inline-block size-0 align-top border-x-4 border-b-8 border-x-transparent border-b-current'
 
 /** The version at the bar's far end. */
 export const BAR_VERSION_CLASS = 'ml-auto font-mono text-neutral-300'

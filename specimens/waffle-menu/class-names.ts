@@ -56,7 +56,7 @@ export const PANEL_CLASS =
 
 /** The panel's top line: its title on the left, a short caption on the right. */
 export const PANEL_HEAD_CLASS =
-  'mb-2 flex items-baseline justify-between gap-3 px-1'
+  'mb-2 flex items-center justify-between gap-3 px-1'
 
 /** The panel's title. */
 export const PANEL_TITLE_CLASS = 'text-sm font-semibold text-neutral-50'

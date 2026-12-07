@@ -142,4 +142,4 @@ export const PINNED_OK_CLASS = {
 
 /** The shape of the OK button in a sample. */
 export const SAMPLE_OK_CLASS =
-  'inline-flex min-h-6 w-fit items-center rounded-full px-3 text-xs font-semibold'
+  'flex min-h-6 w-fit items-center rounded-full px-3 text-xs font-semibold'

@@ -493,4 +493,10 @@
     color: #d4d4d4;
     font-weight: 500;
   }
+  /* A code that is the item of a grid or a flex box is a box of its own: it keeps its parent's line height, which the document's
+     rule for a code inside a line (`line-height: 1`) would take away. */
+  figcaption > code,
+  li > code {
+    line-height: inherit;
+  }
 </style>
