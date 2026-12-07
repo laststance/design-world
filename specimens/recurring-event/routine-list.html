@@ -39,7 +39,7 @@
       </div>
       <div class="card">
         <details class="add">
-          <summary>Add from existing tasks</summary>
+          <summary class="add-row">Add from existing tasks</summary>
           <div class="addlist inner">
             <label class="chk"
               ><input class="vh" type="checkbox" id="m1" /><span
@@ -65,52 +65,178 @@
   <section class="states" aria-labelledby="st-h">
     <h2 id="st-h">States</h2>
     <p class="intro">
-      The screen is live. Each state the idea has is named here.
+      The screen is live. Each look of a routine's row, of its switch and of the
+      list of tasks to add is held still here and named.
     </p>
-    <dl>
-      <div class="s">
-        <dt>Overview</dt>
-        <dd>
-          Every routine is listed with how often it is added, so what runs by
-          itself is never hidden.
-        </dd>
-      </div>
-      <div class="s">
-        <dt>Open</dt>
-        <dd>
-          Pressing a row opens its switch; it is the same control as in the
-          task's own edit screen.
-        </dd>
-      </div>
-      <div class="s">
-        <dt>Off</dt>
-        <dd>
-          Switching a routine off keeps its row, now saying "Off", so it can be
-          turned on again.
-        </dd>
-      </div>
-      <div class="s">
-        <dt>Press</dt>
-        <dd>
-          The knob of the switch stretches while the switch is held, as it does
-          in the task's own edit screen.
-        </dd>
-      </div>
-      <div class="s">
-        <dt>Add from existing tasks</dt>
-        <dd>
-          The last row opens a list of tasks that are not routines yet, each
-          with a check box.
-        </dd>
-      </div>
-      <div class="s">
-        <dt>Hover, press and focus</dt>
-        <dd>
-          A row brightens under the pointer and darkens while it is pressed; a
-          blue ring runs round it while the keyboard is on it.
-        </dd>
-      </div>
-    </dl>
+    <ul class="keys">
+      <li class="k">
+        <div class="smp" aria-hidden="true" inert>
+          <div class="card">
+            <details class="item">
+              <summary><span>Reading</span><span class="when">Every day</span></summary>
+            </details>
+            <details class="item">
+              <summary><span>English</span><span class="when">Every day</span></summary>
+            </details>
+          </div>
+        </div>
+        <div class="kw">
+          <h3>Overview</h3>
+          <p>
+            Every routine is listed with how often it is added, so what runs by
+            itself is never hidden.
+          </p>
+        </div>
+      </li>
+      <li class="k">
+        <div class="smp" aria-hidden="true" inert>
+          <div class="card">
+            <details class="item" open>
+              <summary>
+                <span>Reading</span><span class="when">Every day</span>
+              </summary>
+              <div class="inner">
+                <div class="sw is-on"><span>Add every day, automatically</span><span class="track"></span></div>
+              </div>
+            </details>
+          </div>
+        </div>
+        <div class="kw">
+          <h3>Open</h3>
+          <p>
+            Pressing a row opens its switch; it is the same control as in the
+            task's own edit screen.
+          </p>
+        </div>
+      </li>
+      <li class="k">
+        <div class="smp" aria-hidden="true" inert>
+          <div class="card">
+            <details class="item" open>
+              <summary>
+                <span>English</span><span class="when">Off</span>
+              </summary>
+              <div class="inner">
+                <div class="sw"><span>Add every day, automatically</span><span class="track"></span></div>
+              </div>
+            </details>
+          </div>
+        </div>
+        <div class="kw">
+          <h3>Off</h3>
+          <p>
+            Switching a routine off keeps its row, now saying "Off", so it can
+            be turned on again.
+          </p>
+        </div>
+      </li>
+      <li class="k">
+        <div class="smp" aria-hidden="true" inert>
+          <div class="card">
+            <div class="add-row">Add from existing tasks</div>
+            <div class="inner">
+              <div class="chk"><span class="box"></span><span>Work</span></div>
+              <div class="chk"><span class="box"></span><span>Exercise</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="kw">
+          <h3>Add from existing tasks</h3>
+          <p>
+            The last row opens a list of tasks that are not routines yet, each
+            with a check box.
+          </p>
+        </div>
+      </li>
+      <li class="k">
+        <div class="smp" aria-hidden="true" inert>
+          <div class="card">
+            <details class="item" open>
+              <summary class="is-hover">
+                <span>Reading</span><span class="when">Every day</span>
+              </summary>
+              <div class="inner">
+                <div class="sw is-on is-hover"><span>Add every day, automatically</span><span class="track"></span></div>
+              </div>
+            </details>
+            <details class="item" open>
+              <summary>
+                <span>English</span><span class="when">Off</span>
+              </summary>
+              <div class="inner">
+                <div class="sw is-hover"><span>Add every day, automatically</span><span class="track"></span></div>
+              </div>
+            </details>
+          </div>
+        </div>
+        <div class="kw">
+          <h3>Hover</h3>
+          <p>
+            A row's ground lightens under the pointer. A switch's edge turns
+            light, and a green one a shade lighter. A touch screen has no hover.
+          </p>
+        </div>
+      </li>
+      <li class="k">
+        <div class="smp" aria-hidden="true" inert>
+          <div class="card">
+            <details class="item" open>
+              <summary class="is-hover is-active">
+                <span>Reading</span><span class="when">Every day</span>
+              </summary>
+              <div class="inner">
+                <div class="sw is-on is-hover is-active"><span>Add every day, automatically</span><span class="track"></span></div>
+              </div>
+            </details>
+            <details class="item" open>
+              <summary>
+                <span>English</span><span class="when">Off</span>
+              </summary>
+              <div class="inner">
+                <div class="sw is-hover is-active"><span>Add every day, automatically</span><span class="track"></span></div>
+              </div>
+            </details>
+          </div>
+        </div>
+        <div class="kw">
+          <h3>Press</h3>
+          <p>
+            A row's ground turns a shade while it is held. The knob of a switch
+            stretches, and a green switch turns a shade darker, an empty one
+            lighter.
+          </p>
+        </div>
+      </li>
+      <li class="k">
+        <div class="smp" aria-hidden="true" inert>
+          <div class="card">
+            <details class="item" open>
+              <summary class="is-focus">
+                <span>Reading</span><span class="when">Every day</span>
+              </summary>
+              <div class="inner">
+                <div class="sw is-on is-focus"><span>Add every day, automatically</span><span class="track"></span></div>
+              </div>
+            </details>
+            <details class="item" open>
+              <summary>
+                <span>English</span><span class="when">Off</span>
+              </summary>
+              <div class="inner">
+                <div class="sw is-focus"><span>Add every day, automatically</span><span class="track"></span></div>
+              </div>
+            </details>
+          </div>
+        </div>
+        <div class="kw">
+          <h3>Focus</h3>
+          <p>
+            A blue ring runs round the row while the keyboard is on it, and one
+            stands off the switch.
+          </p>
+        </div>
+      </li>
+    </ul>
   </section>
 </main>
 <style>
@@ -143,8 +269,6 @@
   .sp h3,
   .sp p,
   .sp ul,
-  .sp dl,
-  .sp dd,
   .sp fieldset {
     margin: 0;
   }
@@ -210,6 +334,8 @@
     border: 1px solid #262a33;
     border-radius: 14px;
     background: #171a21;
+    /* An opened row's ground stops at the card's rounded corners */
+    overflow: hidden;
   }
   .sp .row {
     display: flex;
@@ -294,29 +420,46 @@
     background: #d4d7de;
     transform-origin: 0 50%;
   }
-  .sp .sw:has(input:checked) .track {
+  /* A switch that is on: the key's sample (.is-on) is drawn by the same rule as the live one */
+  .sp .sw:has(input:checked) .track,
+  .sp .sw.is-on .track {
     border-color: #6ee7b7;
     background: #14532d;
   }
-  .sp .sw:has(input:checked) .track::after {
+  .sp .sw:has(input:checked) .track::after,
+  .sp .sw.is-on .track::after {
     transform: translateX(20px);
     background: #6ee7b7;
-  }
-  .sp .sw:active .track::after {
-    transform: scaleX(1.2);
-  }
-  .sp .sw:has(input:checked):active .track::after {
-    transform: translateX(16px) scaleX(1.2);
   }
   .sp .sw:has(input:focus-visible) .track,
   .sp .chk:has(input:focus-visible) .box {
     outline: 3px solid #7cb7ff;
     outline-offset: 3px;
   }
+  /* A switch that is on shows a hover of its own, a shade lighter: the plain hover stands under the rule above and
+     would show nothing on it */
   @media (hover: hover) {
     .sp .sw:hover .track {
       border-color: #b8bdc9;
     }
+    .sp .sw:has(input:checked):hover .track {
+      border-color: #a7f3d0;
+      background: #1b6b3a;
+    }
+  }
+  /* The press stands after the hover, since a pressed switch is hovered too: the knob stretches and the ground changes,
+     lighter for an empty switch and a shade darker for one that is on */
+  .sp .sw:active .track {
+    background: #1d2129;
+  }
+  .sp .sw:active .track::after {
+    transform: scaleX(1.2);
+  }
+  .sp .sw:has(input:checked):active .track {
+    background: #0f3d21;
+  }
+  .sp .sw:has(input:checked):active .track::after {
+    transform: translateX(16px) scaleX(1.2);
   }
   .sp .chk {
     position: relative;
@@ -344,7 +487,8 @@
     font-size: 0.875rem;
     line-height: 1;
   }
-  .sp .chk:has(input:checked) .box {
+  .sp .chk:has(input:checked) .box,
+  .sp .chk.is-on .box {
     border-color: #6ee7b7;
     background: #6ee7b7;
   }
@@ -358,14 +502,22 @@
     transform: rotate(45deg);
     opacity: 0;
   }
-  .sp .chk:has(input:checked) .box::after {
+  .sp .chk:has(input:checked) .box::after,
+  .sp .chk.is-on .box::after {
     opacity: 1;
   }
+  /* A box that is ticked shows a hover of its own, a shade lighter: the plain hover stands under the rule above and
+     would show nothing on it */
   @media (hover: hover) {
     .sp .chk:hover .box {
       border-color: #d4d7de;
     }
+    .sp .chk:has(input:checked):hover .box {
+      border-color: #a7f3d0;
+      background: #8bf0c8;
+    }
   }
+  /* The press stands after the hover, since a pressed row is hovered too */
   .sp .chk:active .box {
     background: #3a3f4b;
   }
@@ -378,7 +530,7 @@
   }
   .sp .states {
     display: grid;
-    gap: 10px;
+    gap: 12px;
   }
   .sp .states h2 {
     font-size: 1rem;
@@ -388,24 +540,44 @@
     color: #b8bdc9;
     font-size: 0.875rem;
   }
-  .sp .states dl {
+  /* The key: a hairline over a sample and its words, in as many columns of 18rem as the room holds */
+  .sp .keys {
     display: grid;
-    gap: 8px;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+    gap: 24px 16px;
+    align-items: start;
   }
-  .sp .states .s {
-    padding: 10px 12px;
-    border: 1px solid #262a33;
-    border-radius: 10px;
-    background: #14171d;
+  .sp .k {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 12px;
+    min-width: 0;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
   }
-  .sp .states dt {
+  .sp .smp {
+    display: grid;
+    gap: 14px;
+    min-width: 0;
+  }
+  /* What a sample draws of the screen is as wide as the screen's own body (about 20rem), never the width of its column */
+  .sp .smp > * {
+    max-width: 20rem;
+  }
+  .sp .kw {
+    max-width: 32rem;
+  }
+  .sp .kw h3 {
     font-size: 0.875rem;
+    line-height: 1.4;
     font-weight: 600;
   }
-  .sp .states dd {
-    margin-top: 2px;
+  .sp .kw p {
+    margin-top: 4px;
     color: #b8bdc9;
     font-size: 0.875rem;
+    line-height: 1.4;
   }
   .sp .primary {
     display: inline-flex;
@@ -524,6 +696,57 @@
     border-top: 1px solid #262a33;
     background: #14171d;
   }
+  /* The key's held copies of the hover, the press and the focus: plain classes, outside the hover media, so that the
+     picture of the state is the same on every device */
+  .sp details.item > summary.is-hover {
+    background: #1d212a;
+  }
+  .sp details.item > summary.is-active {
+    background: #232833;
+  }
+  .sp details.item > summary.is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: -3px;
+  }
+  /* The key's held copies of the hover, the press and the focus: plain classes, outside the hover media, so that the
+     picture of the state is the same on every device */
+  .sp .sw.is-hover .track {
+    border-color: #b8bdc9;
+  }
+  .sp .sw.is-on.is-hover .track {
+    border-color: #a7f3d0;
+    background: #1b6b3a;
+  }
+  .sp .sw.is-active .track {
+    background: #1d2129;
+  }
+  .sp .sw.is-active .track::after {
+    transform: scaleX(1.2);
+  }
+  .sp .sw.is-on.is-active .track {
+    background: #0f3d21;
+  }
+  .sp .sw.is-on.is-active .track::after {
+    transform: translateX(16px) scaleX(1.2);
+  }
+  .sp .sw.is-focus .track,
+  .sp .chk.is-focus .box {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 3px;
+  }
+  .sp .chk.is-hover .box {
+    border-color: #d4d7de;
+  }
+  .sp .chk.is-on.is-hover .box {
+    border-color: #a7f3d0;
+    background: #8bf0c8;
+  }
+  .sp .chk.is-active .box {
+    background: #3a3f4b;
+  }
+  .sp .chk.is-on.is-active .box {
+    background: #4cc79a;
+  }
   .sp .when {
     color: #b8bdc9;
     font-size: 0.875rem;
@@ -540,7 +763,7 @@
   .sp details.add[open] .addlist {
     display: block;
   }
-  .sp details.add > summary {
+  .sp .add-row {
     display: flex;
     align-items: center;
     gap: 10px;
@@ -550,11 +773,11 @@
     color: #a9d0ff;
     list-style: none;
   }
-  .sp details.add > summary::-webkit-details-marker {
+  .sp .add-row::-webkit-details-marker {
     display: none;
   }
   /* The plus is drawn, not a character: two bars of the summary's own colour. */
-  .sp details.add > summary::before {
+  .sp .add-row::before {
     content: '';
     flex: none;
     width: 14px;
@@ -564,11 +787,11 @@
       linear-gradient(currentColor, currentColor) center / 2px 100% no-repeat;
   }
   @media (hover: hover) {
-    .sp details.add > summary:hover {
+    .sp .add-row:hover {
       background: #1d212a;
     }
   }
-  .sp details.add > summary:active {
+  .sp .add-row:active {
     background: #232833;
   }
   /* A row's contents fade in as it opens and fade out as it closes; a browser without the pseudo-element opens at once. */
@@ -591,7 +814,7 @@
         content-visibility 200ms allow-discrete;
     }
   }
-  .sp details.add > summary:focus-visible {
+  .sp .add-row:focus-visible {
     outline: 3px solid #7cb7ff;
     outline-offset: -3px;
   }
