@@ -62,10 +62,12 @@ export function useFlyout(): Flyout {
       }
     },
     onKeyDown: (event) => {
-      // Escape closes the panel and gives the focus back to the button that opened it
+      // Escape closes the panel and gives the focus back to the button that opened it; the desk's own Escape, which closes
+      // a panel of the screen, waits for the next press
       if (event.key === 'Escape' && isOpen) {
         setIsOpen(false)
         triggerRef.current?.focus()
+        event.stopPropagation()
       }
     },
     onPointerDown: (event) => {

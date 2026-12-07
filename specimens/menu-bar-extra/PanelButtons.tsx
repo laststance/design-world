@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
 
+import type { BarControls, PanelId } from './bar-controls.ts'
 import { LABELLED_BUTTON_CLASS, ROUND_BUTTON_CLASS } from './class-names.ts'
-import type { BarControls, PanelId } from './Desk.tsx'
 import { Glyph } from './Glyph.tsx'
 import type { GlyphName } from './Glyph.tsx'
 
