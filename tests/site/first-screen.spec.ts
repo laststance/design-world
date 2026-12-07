@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test'
 
+import { waitForArrivalToEnd } from './arrival-settled.ts'
+import { definitionExtraPx } from './entry-definition.ts'
 import { waitForScrollToSettle } from './scroll-settled.ts'
 import { pressTab } from './tab-key.ts'
 
@@ -16,6 +18,9 @@ test(
       'data-phase',
       'ready',
     )
+    // The figures are of the page at rest: its blocks stand 28px lower until they have risen
+    await waitForArrivalToEnd(page)
+    const extraDefinitionPx = await definitionExtraPx(page)
     const boxes = await page.evaluate(() => {
       const box = (
         selector: string,
@@ -40,7 +45,8 @@ test(
         boxes.definition.top >= 0 && boxes.definition.bottom <= 800,
       barInView: boxes.bar.top >= 0 && boxes.bar.bottom <= 800,
       viewStartsUnderDefinition: boxes.view.top > boxes.definition.bottom,
-      viewTopAtMost: boxes.view.top <= 320,
+      // 320px for a definition of two lines; each line the machine's letters add moves the view down by as much
+      viewTopAtMost: boxes.view.top <= 320 + extraDefinitionPx,
       viewWidth: Math.round(boxes.view.width),
     }).toEqual({
       definitionInView: true,

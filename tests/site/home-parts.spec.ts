@@ -81,6 +81,8 @@ function controlOf(stage: Locator, id: string): Locator {
 async function boxesOf(stage: Locator): Promise<string[]> {
   return stage.evaluate((panel) => {
     const panelBox = panel.getBoundingClientRect()
+    // Hundredths of a pixel: Firefox lays out in sixtieths and a box of 173.8px reads 173.79998 on one frame and 173.80000 on the next
+    const rounded = (value: number): number => Math.round(value * 100) / 100
     return [
       ...panel.querySelectorAll(
         'input, button, progress, a, .home-face, .home-caption',
@@ -88,7 +90,7 @@ async function boxesOf(stage: Locator): Promise<string[]> {
     ].map((element) => {
       const box = element.getBoundingClientRect()
       // Measured from the panel's corner, since a hover scrolls the page
-      return `${element.localName}.${element.className} ${element.textContent.trim().slice(0, 20)} ${box.x - panelBox.x},${box.y - panelBox.y},${box.width},${box.height}`
+      return `${element.localName}.${element.className} ${element.textContent.trim().slice(0, 20)} ${rounded(box.x - panelBox.x)},${rounded(box.y - panelBox.y)},${rounded(box.width)},${rounded(box.height)}`
     })
   })
 }

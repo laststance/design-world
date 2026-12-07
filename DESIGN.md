@@ -810,7 +810,12 @@ characters (`DW1112`).
   is in the first screen from 831px high, and at 720px high the top 79% of it is. The page scrolls to the rest: the first screen is not narrowed to fit a short
   window, since a narrower stage would draw the specimen's text smaller. Under a coarse primary pointer (a tablet) the
   window is not scaled and keeps its height at any width: the view is 636px high (the 576px window under the label's
-  strip), and the whole stage is in the first screen from 977px high at 768 wide.
+  strip), and the whole stage is in the first screen from 977px high at 768 wide. These figures are of the Drawer's
+  definition set in two lines. It stands at the edge between two lines and three (132 letters in 512px), and the letters
+  of a Linux runner, a little wider than a laptop's, set it in three: the stage then stands 28px lower and every height
+  above is 28px more. The tests of the first screen (`first-screen.spec.ts`, `touch-laptop.spec.ts`,
+  `touch-tablet.spec.ts`) add the lines beyond two that the machine sets (`definitionExtraPx` of
+  `tests/site/entry-definition.ts`).
 - A mobile variant's 390 by 844 window is 844px high at any width (904px under a touch screen's label strip), and
   stands in the middle of the stage at its own size, which the scale of a fine primary pointer leaves and a tablet lays
   out unscaled. The specimen runs on below the first screen; the layout does not shrink it to fit.

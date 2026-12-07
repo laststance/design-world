@@ -190,7 +190,7 @@ test.describe('with a mouse and a keyboard, on a laptop', () => {
     const field = page.getByRole('combobox', { name: 'Category' })
     await field.fill('Health')
     await expect(
-      page.getByRole('option', { name: 'Create “Health”' }),
+      page.getByRole('option', { name: 'Create "Health"' }),
     ).toBeVisible()
     // The list has finished fading in, so that the fade out starts from a list that is all there
     await page.waitForTimeout(300)
@@ -206,7 +206,7 @@ test.describe('with a mouse and a keyboard, on a laptop', () => {
     )
     expect(fadingFrames.length).toBeGreaterThanOrEqual(2)
     expect(new Set(fadingFrames.map((frame) => frame.firstRow))).toEqual(
-      new Set(['+Create “Health”']),
+      new Set(['+Create "Health"']),
     )
     await expect(field).toHaveValue('Health')
   })
@@ -330,7 +330,7 @@ test.describe('with a mouse and a keyboard, on a laptop', () => {
     found.push(...(await violationsIn(page, 'list open')))
     await field.fill('Health')
     await expect(
-      page.getByRole('option', { name: 'Create “Health”' }),
+      page.getByRole('option', { name: 'Create "Health"' }),
     ).toBeVisible()
     found.push(...(await violationsIn(page, 'new name typed')))
     await page.keyboard.press('Enter')
