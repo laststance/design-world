@@ -1692,6 +1692,7 @@ function builtSiteOf(
   )
   // A build that wrote the layer's files leaves them beside the index, gzipped (the made-up table stands for both)
   if (meaningEntries !== undefined) {
+    // The layer's file and the Japanese table's, each the same made-up table
     for (const name of ['search-meaning.bin.gz', 'search-meaning-ja.bin.gz']) {
       writeFileSync(
         join(root, 'dist', name),
