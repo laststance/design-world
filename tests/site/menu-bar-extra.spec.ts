@@ -22,6 +22,13 @@ const PHASE_WORDS = ['Playing', 'Waiting for you', 'Stopped', 'Idle'] as const
 /** One phase of the macro. */
 type PhaseWords = (typeof PHASE_WORDS)[number]
 
+/**
+ * The live screen with the menu bar along its top. The key under it draws the same parts in pictures (a ring, a pill, a fan),
+ * so a test of what the live bar does reads the live screen alone.
+ */
+const LIVE_SCREEN =
+  'section[aria-label="A screen with a menu bar along its top"]'
+
 /** The width of the stage's window on a 390 px phone: the specimen runs in a window this wide there. */
 const STAGE_WINDOW_WIDTH_PX = 342
 
@@ -475,7 +482,7 @@ test.describe('with a mouse, on a laptop', () => {
     // Act
     const frames = await framesWhile(
       page,
-      '[data-fade-layer="stop"], [data-fade-layer="pause"]',
+      `${LIVE_SCREEN} [data-fade-layer="stop"], ${LIVE_SCREEN} [data-fade-layer="pause"]`,
       async () => {
         await page.getByRole('radio', { name: 'Waiting for you' }).check()
       },
@@ -496,7 +503,7 @@ test.describe('with a mouse, on a laptop', () => {
     // Act
     const chipFrames = await framesWhile(
       page,
-      '[data-fade-layer="playing"], [data-fade-layer="waiting"]',
+      `${LIVE_SCREEN} [data-fade-layer="playing"], ${LIVE_SCREEN} [data-fade-layer="waiting"]`,
       async () => {
         await page.getByRole('radio', { name: 'Waiting for you' }).check()
       },
@@ -504,7 +511,7 @@ test.describe('with a mouse, on a laptop', () => {
     await openLayout(page, 'stop-pill')
     const pillFrames = await framesWhile(
       page,
-      '[data-fade-layer="playing"], [data-fade-layer="waiting"]',
+      `${LIVE_SCREEN} [data-fade-layer="playing"], ${LIVE_SCREEN} [data-fade-layer="waiting"]`,
       async () => {
         await page.getByRole('radio', { name: 'Waiting for you' }).check()
       },
@@ -590,7 +597,7 @@ test.describe('with a mouse, on a laptop', () => {
     await openLayout(page, 'icon-ring')
     const swap = await framesWhile(
       page,
-      '[data-fade-layer="stop"], [data-fade-layer="pause"]',
+      `${LIVE_SCREEN} [data-fade-layer="stop"], ${LIVE_SCREEN} [data-fade-layer="pause"]`,
       async () => {
         await page.getByRole('radio', { name: 'Waiting for you' }).check()
       },
@@ -792,6 +799,7 @@ function sampleOf(page: Page, name: string): Locator {
 
 // The key of every layout, at every width it is read at
 for (const layout of LAYOUTS) {
+  // Each width the key is read at
   for (const width of KEY_WIDTHS_PX) {
     test(`the ${layout} key names ${String(KEY_STATES[layout].length)} states, each over a sample that holds in its column with every part of it inside, at ${String(width)} px`, async ({
       page,
@@ -891,20 +899,14 @@ test('each state of the stop pill key shows its state in its own sample: its wor
         item.children[0]?.querySelectorAll('[data-fade-stack]') ?? [],
       ).map((stack) => {
         const layer = stack.querySelector('[data-fade-layer][data-shown]')
-        const words = Array.from(layer?.querySelectorAll('span') ?? [])
-          .filter(
-            (span) =>
-              span.children.length === 0 &&
-              getComputedStyle(span).display !== 'none',
-          )
-          .map((span) => span.textContent.trim())
-          .filter((text) => text !== '')
+        // The words that the layer draws: the text a reader gets, where a hidden word is left out
+        const words = layer instanceof HTMLElement ? layer.innerText.trim() : ''
         const button = stack.parentElement?.querySelector('button')
         const isLit =
           button !== null &&
           button !== undefined &&
           getComputedStyle(button).backgroundColor !== 'rgba(0, 0, 0, 0)'
-        return `${words.join(' ')}${isLit ? ' (lit)' : ''}`
+        return `${words}${isLit ? ' (lit)' : ''}`
       })
     }
     return result
@@ -919,37 +921,45 @@ test('each state of the stop pill key shows its state in its own sample: its wor
   expect(looks['Same width']).toEqual(['Waiting for you', 'Idle'])
 })
 
-test('the key of the stop pill and of the leading chip shows the same width in Waiting for you and Idle: the two bars of the sample line up', async ({
+test('the key of the stop pill and of the leading chip shows the same width in Waiting for you and Idle: the panel buttons and the stop stand where they stand in the other bar of the sample', async ({
   page,
 }) => {
   // Arrange
-  const widths: Record<string, number[][]> = {}
+  const stands: Record<string, string[][]> = {}
 
   // Act
   for (const layout of ['stop-pill', 'leading-chip'] as const) {
     await page.setViewportSize({ width: 1280, height: 900 })
     await openLayout(page, layout)
-    widths[layout] = await sampleOf(page, 'Same width').evaluate((sample) =>
-      Array.from(sample.children).map((bar) =>
-        // Each bar's buttons and chip: where each stands from the bar's right end, and how wide it is
-        Array.from(
-          bar.querySelectorAll('button, span.rounded-full.bg-slate-950'),
-        ).flatMap((part) => {
-          const box = part.getBoundingClientRect()
-          return [
-            Math.round(bar.getBoundingClientRect().right - box.right),
-            Math.round(box.width),
-          ]
-        }),
-      ),
+    stands[layout] = await sampleOf(page, 'Same width').evaluate((sample) =>
+      Array.from(sample.firstElementChild?.children ?? []).map((bar) => {
+        const barRight = bar.getBoundingClientRect().right
+        // Each panel button and the last button of the bar (the stop slot): its name, its distance from the bar's right end and its width
+        return Array.from(bar.querySelectorAll('button'))
+          .filter(
+            (button, index, buttons) =>
+              /^(Steps|Log|Settings) panel$/u.test(
+                button.getAttribute('aria-label') ?? '',
+              ) || index === buttons.length - 1,
+          )
+          .map((button) => {
+            const box = button.getBoundingClientRect()
+            return `${button.getAttribute('aria-label') ?? ''}: ${String(Math.round(barRight - box.right))} from the right, ${String(Math.round(box.width))} wide`
+          })
+      }),
     )
   }
 
   // Assert
-  // The two bars of a sample hold the three panel buttons and the stop slot where they stand in the other, and the pill or chip as wide
   for (const layout of ['stop-pill', 'leading-chip'] as const) {
-    const [waiting, idle] = widths[layout] ?? []
-    expect(waiting?.slice(-8)).toEqual(idle?.slice(-8))
+    const [waiting, idle] = stands[layout] ?? []
+    expect(waiting).toHaveLength(4)
+    expect(idle).toHaveLength(4)
+    // The stop's name differs (the pill's words, the disc's), so its place is compared and the panel buttons' names too
+    expect(waiting?.slice(0, 3)).toEqual(idle?.slice(0, 3))
+    expect(waiting?.at(-1)?.replace(/^[^:]*/u, '')).toEqual(
+      idle?.at(-1)?.replace(/^[^:]*/u, ''),
+    )
   }
 })
 
@@ -1150,6 +1160,53 @@ for (const [layout, stopName] of [
 }
 
 /**
+ * Waits until every CSS transition of the page has ended, so that a press lands on a part that has come to rest: a flyout
+ * that is still fading in is a moving target, which a mouse press chases (and a loaded machine scrolls the page for).
+ *
+ * @param page - The page.
+ */
+async function settled(page: Page): Promise<void> {
+  await page.evaluate(async () => {
+    // Two frames first, so that a transition that the last change has to start is running when the animations are asked for
+    await new Promise((resolve) => {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(resolve)
+      })
+    })
+    // The transitions end; an animation that runs for ever (the turning ring, the pulsing dot) is no transition and is not waited for
+    await Promise.allSettled(
+      document
+        .getAnimations()
+        .filter((animation) => animation instanceof CSSTransition)
+        .map(async (animation) => animation.finished),
+    )
+  })
+}
+
+/**
+ * Reads where the rows under the bar stand, as distances that a scroll of the page does not change: the screen's height, how
+ * far the switch under it starts below the screen's top, and the switch's height.
+ *
+ * @param screen - The screen with the menu bar along its top.
+ * @param fieldset - The switch that puts the macro in a phase.
+ * @returns The three distances, to a tenth of a pixel.
+ */
+async function rowsUnderBar(
+  screen: Locator,
+  fieldset: Locator,
+): Promise<Record<string, number>> {
+  const screenBox = await screen.boundingBox()
+  const fieldsetBox = await fieldset.boundingBox()
+  const tenth = (value: number | undefined): number =>
+    Math.round((value ?? Number.NaN) * 10) / 10
+  return {
+    screenHeight: tenth(screenBox?.height),
+    switchBelowScreenTop: tenth((fieldsetBox?.y ?? 0) - (screenBox?.y ?? 0)),
+    switchHeight: tenth(fieldsetBox?.height),
+  }
+}
+
+/**
  * Opens the part of a layout that holds its panel buttons, so that a press can reach them: the island's panel and the
  * fold's fan open on a press of their own button; the other layouts show the buttons in the bar.
  *
@@ -1167,6 +1224,7 @@ async function showPanelButtons(page: Page, layout: Layout): Promise<void> {
     await page.getByRole('button', { name: /More controls/u }).click()
     await expect(page.locator('#fold-panels')).toBeVisible()
   }
+  await settled(page)
 }
 
 /**
@@ -1184,6 +1242,7 @@ function panelToggle(page: Page, panel: 'Steps' | 'Log' | 'Settings'): Locator {
 
 // Each layout draws the panels its buttons open, over the screen, with nothing under the bar moved
 for (const layout of LAYOUTS) {
+  // The stage's narrowest window and a laptop's
   for (const width of [STAGE_WINDOW_WIDTH_PX, 1280]) {
     test(`the ${layout} layout draws the Steps panel in the screen when its button is pressed and keeps the screen's height and the rows under the bar where they were, at ${String(width)} px`, async ({
       page,
@@ -1195,10 +1254,7 @@ for (const layout of LAYOUTS) {
         'section[aria-label="A screen with a menu bar along its top"]',
       )
       const fieldset = page.locator('fieldset')
-      const before = {
-        screen: await screen.boundingBox(),
-        fieldset: await fieldset.boundingBox(),
-      }
+      const before = await rowsUnderBar(screen, fieldset)
       await showPanelButtons(page, layout)
 
       // Act
@@ -1206,10 +1262,8 @@ for (const layout of LAYOUTS) {
       const region = page.getByRole('region', { name: 'Steps panel' })
       await expect(region).toBeVisible()
       await expect(region).toContainText('3. Rename invoices')
-      const open = {
-        screen: await screen.boundingBox(),
-        fieldset: await fieldset.boundingBox(),
-      }
+      await settled(page)
+      const open = await rowsUnderBar(screen, fieldset)
       const overScreen = await region.evaluate((element) => {
         const box = element.getBoundingClientRect()
         const screenBox = element.closest('section')?.getBoundingClientRect()

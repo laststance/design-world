@@ -72,15 +72,26 @@ export const TIP_MOTION_CLASS =
   'invisible scale-95 opacity-0 motion-safe:transition-[opacity,scale,visibility] motion-safe:duration-150 [.group:focus-within_&]:visible [.group:focus-within_&]:scale-100 [.group:focus-within_&]:opacity-100 group-hover:visible group-hover:scale-100 group-hover:opacity-100 group-data-[held]:visible group-data-[held]:scale-100 group-data-[held]:opacity-100'
 
 /**
- * The frame of the menu bar's row: a bar-like strip with its own padding, wrapping where the controls alone fill a phone's
- * width, and a container (`@container/bar`), so that a part of the bar that must choose between two places asks the width
- * of the bar it stands in and never the window's (`DESIGN.md`, "A bar folds by the width of its own frame, never the
- * window's"). It stands above the screen under it (`z-10`), so that the popups that hang from the bar are drawn over the
- * panels of the screen. The live bar and the bar of every sample of the key share it, so that the key cannot differ from the
- * live bar.
+ * The container of a menu bar (`@container/bar`): the screen that holds the live bar and the box that holds the bar of a
+ * sample of the key. A part of the bar that must choose between two places (the row's one line or two, the fan of the
+ * panel buttons) asks the width of this container and never the window's (`DESIGN.md`, "A bar folds by the width of its own
+ * frame, never the window's"), so that a small bar in the key and the live bar choose by their own width.
+ */
+export const BAR_CONTAINER_CLASS = '@container/bar'
+
+/**
+ * The frame of the menu bar's row: a bar-like strip with its own padding, wrapping where the container is narrower than
+ * 38rem (608 px: the lead, the status line and the controls of the widest layout with the bar's padding and a status line of a
+ * few words), where the lead and the status line keep the first row and the controls stand together on the row under it. It stands above the screen under it (`z-10`), so that the popups that hang from the bar are drawn over
+ * the panels of the screen. The live bar and the bar of every sample of the key share it, so that the key cannot differ from
+ * the live bar.
  */
 export const BAR_FRAME_CLASS =
-  '@container/bar relative z-10 flex min-h-14 flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2 sm:flex-nowrap sm:py-1'
+  'relative z-10 flex min-h-14 flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2 @min-[38rem]/bar:flex-nowrap @min-[38rem]/bar:py-1'
+
+/** The box of the controls at the right end of the bar's row: a row of its own under the lead, and the row's end from 38rem of the container. */
+export const BAR_CONTROLS_CLASS =
+  'min-w-0 basis-full @min-[38rem]/bar:ml-auto @min-[38rem]/bar:basis-auto'
 
 /**
  * A panel of the made-up screen: a dark card over the grey lines, which comes and goes by a fade of 150 ms where motion is

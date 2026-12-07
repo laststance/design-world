@@ -2,7 +2,11 @@ import type { ReactElement, ReactNode } from 'react'
 
 import { pinnedBarOf } from './bar-controls.ts'
 import type { BarControls, DeskState } from './bar-controls.ts'
-import { BAR_FRAME_CLASS } from './class-names.ts'
+import {
+  BAR_CONTAINER_CLASS,
+  BAR_CONTROLS_CLASS,
+  BAR_FRAME_CLASS,
+} from './class-names.ts'
 
 /** What {@link BarContents} draws. */
 interface BarContentsProps {
@@ -18,8 +22,8 @@ interface BarContentsProps {
 
 /**
  * Draws what stands in the menu bar's row: the layout's lead, the status line that takes the room that is left (and ends
- * in an ellipsis where it is too long), and the macro's controls at the right end. Under 640 px, where the controls alone
- * fill most of a phone's width, the controls take the row under the lead and the status line and stand together at its
+ * in an ellipsis where it is too long), and the macro's controls at the right end. Where the bar's container is under
+ * 38rem, the lead and the status line keep the first row, and the controls stand together on the row under it, at its
  * right end.
  *
  * The live bar of {@link Desk} and every sample of the state key draw it, with the same markup, so that a sample is the
@@ -47,9 +51,7 @@ export function BarContents({
           {statusLine}
         </p>
       )}
-      <div className="min-w-0 basis-full sm:ml-auto sm:basis-auto">
-        {children(bar)}
-      </div>
+      <div className={BAR_CONTROLS_CLASS}>{children(bar)}</div>
     </>
   )
 }
@@ -90,7 +92,10 @@ export function BarSample({
     <div className="grid gap-2">
       {state.phases.map((phase) => (
         // The room under the bar is a box of its own, so that the bar keeps its height and a popup hangs into the room
-        <div className={state.roomClass} key={phase}>
+        <div
+          className={`${BAR_CONTAINER_CLASS} ${state.roomClass ?? ''}`}
+          key={phase}
+        >
           <div className={`${BAR_FRAME_CLASS} rounded-xl bg-slate-800`}>
             <BarContents
               bar={pinnedBarOf(

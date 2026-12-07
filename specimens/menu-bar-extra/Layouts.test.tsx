@@ -385,6 +385,7 @@ for (const [name, Layout, names, heldNames] of KEYS) {
 
     // Assert
     expect(items.map(stateNameOf)).toEqual(names)
+    // Each state of the key has a sample that is a picture of the layout's own controls
     for (const item of items) {
       const sample = item.children[0]
       expect(sample?.getAttribute('aria-hidden')).toBe('true')
@@ -519,9 +520,9 @@ function pressByKeyboard(button: HTMLButtonElement): void {
 }
 
 /**
- * Finds the button of the live bar that has the focus, by its accessible name.
+ * Names the element that has the focus.
  *
- * @returns The name of the element that has the focus, or `body` when the focus has fallen to the page.
+ * @returns The accessible name of the element that has the focus, or its tag (`body` when the focus has fallen to the page).
  */
 function nameOfFocus(): string {
   const focused = document.activeElement
@@ -673,13 +674,13 @@ test('hands the focus of the island panel to its stop button when the keyboard p
     waiting?.click()
   })
   const answer = Array.from(
-    container.querySelectorAll('#island-panel button'),
+    container.querySelectorAll<HTMLButtonElement>('#island-panel button'),
   ).find((button) => button.textContent === 'Answer')
 
   // Act
-  ;(answer as HTMLElement | undefined)?.focus()
+  answer?.focus()
   act(() => {
-    ;(answer as HTMLElement | undefined)?.click()
+    answer?.click()
   })
 
   // Assert

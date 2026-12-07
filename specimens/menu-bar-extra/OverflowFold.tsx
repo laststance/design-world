@@ -68,18 +68,18 @@ const STATES: readonly DeskState[] = [
 
 /**
  * Where the fan of the panel buttons opens: under the "more" button, and to its left from the width at which the bar's own
- * row holds the fan beside the button (26rem, the width of the fan, the pill and the button with the bar's padding). The
+ * row holds the fan beside the button (30rem: the width of the fan, the pill and the button with the bar's padding, and room to spare). The
  * bar is the container, so that a sample of the key (a small bar) and the live bar choose by their own width and never the
  * window's (`DESIGN.md`, "A bar folds by the width of its own frame, never the window's").
  */
 const FAN_PLACE_CLASS =
-  'top-full right-0 mt-2 origin-top-right @min-[26rem]/bar:top-1/2 @min-[26rem]/bar:right-full @min-[26rem]/bar:mt-0 @min-[26rem]/bar:mr-1 @min-[26rem]/bar:origin-right @min-[26rem]/bar:-translate-y-1/2'
+  'top-full right-0 mt-2 origin-top-right @min-[30rem]/bar:top-1/2 @min-[30rem]/bar:right-full @min-[30rem]/bar:mt-0 @min-[30rem]/bar:mr-1 @min-[30rem]/bar:origin-right @min-[30rem]/bar:-translate-y-1/2'
 
 /**
  * Draws the fold: one "more" button that holds the three panel buttons, with a dot for each open panel, and the capsule
  * they fan out into. The capsule opens under the mouse pointer, on a press and on the keyboard, and closes when the
  * pointer or the focus leaves it and on Escape, which hands the focus back to the "more" button. The capsule fans out to
- * the left of the button where the bar is 26rem wide or more, and opens under it below that, where the room to its left
+ * the left of the button where the bar is 30rem wide or more, and opens under it below that, where the room to its left
  * is less than its width ({@link FAN_PLACE_CLASS}). It is always in the page and closed by a mark (`data-closed`): it
  * fades in from 95 % of its size and fades out to it, and under reduced motion it shows and goes at once. A sample of the
  * state key holds it open by the bar's `isHeld` mark, with no `id` (the live fan owns it).

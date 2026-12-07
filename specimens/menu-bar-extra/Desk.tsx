@@ -8,7 +8,7 @@ import type { NamedState } from '../shared/StateKeyList.tsx'
 import { PANEL_WORDS } from './bar-controls.ts'
 import type { BarControls, DeskState, PanelId } from './bar-controls.ts'
 import { BarContents, BarSample } from './BarParts.tsx'
-import { BAR_FRAME_CLASS } from './class-names.ts'
+import { BAR_CONTAINER_CLASS, BAR_FRAME_CLASS } from './class-names.ts'
 import {
   macroReducer,
   PHASE_STATUS_LINE,
@@ -51,17 +51,24 @@ const PLACEHOLDER_LINES: readonly string[] = [
 
 /**
  * The made-up desktop every menu bar extra layout runs on: the menu bar along the top of a screen with the macro player's part
- * at its right end, a screen below it, a switch that puts the macro in any phase (so that each look can be reached
- * without waiting), a status line that says the phase in words, and the list of the layout's states.
+ * at its right end, a screen below it that draws the panels the bar's buttons open (each over the grey lines, in a place of
+ * its own, so that the screen keeps its height), a switch that puts the macro in any phase (so that each look can be
+ * reached without waiting), a status line that says the phase in words, and the key of the layout's states.
+ *
+ * The key draws each state as the layout's own part of the bar, held in that state ({@link BarSample}): the same functions
+ * that draw the live bar draw it, with a fixed phase and controls that do nothing.
  *
  * The five layouts (notch island, stop pill, icon ring, overflow and leading chip) render it and draw only the part of
  * the bar that differs.
  *
- * The bar is one row from 640 px up: the chip when the layout has one, the status line (which takes the room that is
- * left and ends in an ellipsis where it is too long) and the macro's controls at the right end. Under 640 px, where the
+ * The bar is one row where its screen is 38rem (608 px) wide or more: the chip when the layout has one, the status line (which takes the room that is
+ * left and ends in an ellipsis where it is too long) and the macro's controls at the right end. Under it, where the
  * controls alone fill most of a phone's width (292 px in the stage's window), the status line keeps its place at the
  * start of a row of its own, and the controls stand together on the row under it, at the right end: a phase that adds
  * a control (Answer) takes room at their left and moves none of the others.
+ *
+ * Escape closes the panel that was opened last, wherever the focus is. A popup of the bar that is open (the island, the fan)
+ * takes the first Escape, and the panel the second.
  *
  * @param props - The layout's title, its sentence, its named states and the function that draws its part of the bar.
  * @returns The desk.
@@ -136,7 +143,7 @@ export function Desk({
       </header>
       <section
         aria-label="A screen with a menu bar along its top"
-        className="rounded-xl border border-white/15 bg-neutral-900"
+        className={`${BAR_CONTAINER_CLASS} rounded-xl border border-white/15 bg-neutral-900`}
       >
         <div className={`${BAR_FRAME_CLASS} rounded-t-xl bg-slate-800`}>
           <span
