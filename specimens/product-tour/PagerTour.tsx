@@ -120,7 +120,8 @@ export default function PagerTour({
       <style>{PAGER_KEYFRAMES}</style>
       <AppScreen inert={state.isOpen}>
         <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-4 md:px-8 md:py-6">
-          <header className="flex flex-wrap items-center justify-between gap-3">
+          {/* The tour's Close stands 12px in from the window's corner and is 44px wide: the header leaves that corner free at every width, so that the Close never lies over the Start the tour button under the scrim */}
+          <header className="flex flex-wrap items-center justify-between gap-3 pr-12">
             <h1 className="text-xl font-semibold text-neutral-50">Week plan</h1>
             <Dialog.Trigger
               className={`${QUIET_SIZED_BUTTON_CLASS} min-w-36`}
