@@ -27,7 +27,7 @@ interface PanelButtonsProps {
 /**
  * Draws the three panel buttons of the bar. Each is a toggle: pressing it opens its panel, pressing it again closes it,
  * and `aria-pressed` says which are open. The round form is a bare icon at rest and a tinted disc while its panel is
- * open; the labelled form, which the opened island and the fan-out use, writes the name beside the icon.
+ * open; the labelled form, which the opened island uses, writes the name under the icon.
  *
  * The five layouts of the menu bar extra entry draw it.
  *

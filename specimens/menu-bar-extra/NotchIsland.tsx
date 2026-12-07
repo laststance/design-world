@@ -47,7 +47,7 @@ const STATES: readonly DeskState[] = [
     text: 'The island opens below the bar with the words, labelled buttons and a larger stop. It closes when the pointer or the keyboard leaves, and on Escape.',
     phases: ['playing'],
     isHeld: true,
-    roomClass: 'pb-60',
+    roomClass: 'pb-48',
   },
 ]
 
@@ -151,7 +151,7 @@ function Island({ bar }: { readonly bar: BarControls }): ReactElement {
       >
         <p className="text-sm font-semibold">{PHASE_WORDS[bar.phase]}</p>
         <IslandActions bar={bar} />
-        <div className="flex flex-wrap gap-2">
+        <div className="grid grid-cols-3 gap-2">
           <PanelButtons bar={bar} isLabelled />
         </div>
       </div>

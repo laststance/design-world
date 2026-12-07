@@ -43,9 +43,13 @@ export const PILL_CLASS =
  */
 export const OVERLAY_BUTTON_CLASS = `absolute -inset-px cursor-pointer rounded-full hover:bg-white/15 active:bg-black/25 group-data-[held]:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${DISABLED_CLASS} motion-safe:transition-colors motion-safe:duration-150`
 
-/** A labelled button of an opened panel: an icon and its name, 44 px high, with 2 px less room on the icon's side. */
+/**
+ * A labelled button of an opened panel: an icon over its name, 56 px high and as wide as its column of three in the island's
+ * panel (80 px, where the longest name, "Settings", is 56 px and the button keeps 8 px on each side). The three stand in one
+ * row, never two and one (`DESIGN.md`, "A set of equal choices or equal cards stands in one row or in one column").
+ */
 export const LABELLED_BUTTON_CLASS =
-  'inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-white/25 bg-white/10 pr-4 pl-3.5 text-sm font-medium text-neutral-50 hover:bg-white/20 active:bg-white/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white aria-pressed:border-sky-300 aria-pressed:bg-sky-900 aria-pressed:hover:bg-sky-800 aria-pressed:active:bg-sky-700 motion-safe:transition-colors motion-safe:duration-150'
+  'inline-flex min-h-14 min-w-0 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-xl border border-white/25 bg-white/10 px-2 py-1 text-sm font-medium text-neutral-50 hover:bg-white/20 active:bg-white/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white aria-pressed:border-sky-300 aria-pressed:bg-sky-900 aria-pressed:hover:bg-sky-800 aria-pressed:active:bg-sky-700 motion-safe:transition-colors motion-safe:duration-150'
 
 /** The row of the bar: the three panel buttons and the macro's own part. */
 export const BAR_ROW_CLASS =
