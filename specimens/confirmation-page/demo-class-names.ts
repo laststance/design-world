@@ -65,7 +65,7 @@ export const ASK_LABEL_CLASS = 'text-xs text-neutral-400'
 
 /** The caret that stands after the typed letters. */
 export const CARET_CLASS =
-  'ml-px inline-block h-4 w-0.5 translate-y-0.5 bg-neutral-100'
+  'ml-px inline-block h-4 w-0.5 translate-y-0.5 align-top bg-neutral-100'
 
 /** One line of the agent's answer. */
 export const ANSWER_LINE_CLASS = 'flex items-center gap-2 text-neutral-200'

@@ -1372,8 +1372,8 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
     mono text (the terminal transcript of the Chat bubble). A page of mono text sets its lines at whole pixels too
     (`line-height: 22px`). `specimens/machine-measures.test.ts` finds a rule that names the face and sets one of these
     sizes, in every specimen.
-  - An inline `code` (or `strong` in a mono face) in a line of text has a set line height smaller than the line's:
-    `leading-4` (16px) in a `leading-5` (20px) line. Where its face stands at a different distance from the baseline
+  - An inline `strong` in a mono face (the document gives a `code` its own line height, below) in a line of text has a set
+    line height smaller than the line's: `leading-4` (16px) in a `leading-5` (20px) line. Where its face stands at a different distance from the baseline
     than the text's and its box is as tall as the line's, the line is a pixel taller on one machine; a box that lies
     inside the line's is not seen by it. Never `line-height: 0` on a block or a flex item: it collapses the box (a chip
     was 4px high, a label 0px); only a word that stands inside a line, with no box of its own, can carry it
@@ -1383,6 +1383,41 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
     finds it in every specimen (the code of `specimens/holy-grail-layout` and the symbols of
     `specimens/inline-validation` stood at 14px on a 20px line: the line was two pixels taller on the Mac, and the
     look of the still differed on the runner).
+  - **An inline `code` has a line height under its line's, and the document gives it one.** `SpecimenDocument.astro`
+    sets `line-height: 1` on every `code` that is not in a `pre`, a `div` or a `section` and has no `leading-*` class and is no `code.whole` (no
+    specificity and no layer: it beats a utility such as `text-xs`, so a `code` that needs its own line height sets a
+    `leading-*`, which it then keeps, or a rule of its own, which beats it; a `code` that a `div` or a `section`
+    holds is the item of a flex or grid box, a box of its own with the height its parent gives it: the rows of the type
+    scale and of the token tree stood a few pixels closer when the rule took it too), so that the box of the code lies inside the line's. With the
+    line's own height the box of a mono word stood a pixel outside the line's on the runner (the two faces' ascents and
+    descents are rounded by each machine its own way, and Blink on Linux borrows a pixel from the ascent where the
+    descent rounds down), and the line was a pixel taller than on the Mac: 14 variants (anchor positioning, APCA,
+    aspect ratio box, asymmetric easing, blame view, breakout, colour wheel, counter, em, linear gradient, object fit,
+    path bar, picture-in-picture, accessible authentication) failed `tests/site/stills.spec.ts` on the runner for this
+    alone. A short code that stands whole (`code.whole`, a rule of its specimen) is an inline-block set by the words'
+    baseline in most specimens, and a box set by the baseline stood a pixel apart on each machine. Where that failed
+    (eight specimens: all caps, bidirectional text, outline colour, scrollbar colour, floating navbar, flexbox layout,
+    colour space and path bar) the specimen's rule is an inline box that does not wrap (`white-space: nowrap`,
+    `line-height: 1`): it moves to the next line whole, has no box of its own for the still to read, and stands on the
+    baseline. A code hung from the top of its line (`vertical-align: top`, with the offset the baseline had given) stood
+    1px off the words' baseline on the runner, which the baseline test of `tests/site/specimen-document.spec.ts`
+    (`readCodeOffsets`) measures; a rule for every `code.whole` in the document put each 1 to 3px above the words on 20
+    pages. A specimen that sets a line height of its own on a `code` sets one under its line's. Test:
+    `specimens/specimen-document.test.ts` holds the rule of the document and the list of every rule of it that sets a line
+    height (a new one fails the test), and
+    `tests/site/specimen-document.spec.ts` reads every specimen page for a `code` in a line of words whose line height is
+    its line's or more (none may be).
+  - **A box that stands in a line of words does not stand on the words' baseline, and a row of different sizes is not
+    aligned on it.** An inline-block, inline-flex or inline-grid box (a chip, a badge, a tag, a key, a dot) in a line
+    of words hangs from the top of the line (`vertical-align: top`, moved down by `margin-top` or `position: relative;
+top: Npx` where it stood lower), or is a block of its own (`flex w-fit`, `block w-fit`) where it stands alone in its
+    container; an inline word set in another face or size has a line height of `1`; a row of items of different sizes
+    or faces is `items-center` or `items-start`, never `items-baseline`. A box set by the baseline stood a pixel higher
+    or lower on the runner, and the look of the still, which reads the box, differed (accessibility annotation, agenda
+    view, check answers, dark patterns, hover, one thing per page, bulk action bar, dashboard, floating navbar,
+    kanban board, waffle menu, status bar, visual effect material, z-index, form label, gutter, flexbox layout).
+    `tests/site/specimen-document.spec.ts` reads every specimen page for the three and lists the pages that still hold
+    one (`BASELINE_BOXES_LEFT`, `BASELINE_ROWS_LEFT`), a list that only shrinks.
   - `specimens/machine-measures.test.ts` reads every specimen (it read only those added from 7 December on until the
     visual review of #185 found 21 pages with a close, a tick, a caret or an arrow typed as a character). A page whose
     subject is the cause says so in its markup, with its reason in words of 20 characters or more:

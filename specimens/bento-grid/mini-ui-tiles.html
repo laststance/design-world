@@ -17,7 +17,7 @@
         </p>
         <p class="bt-ln bt-add">
           <span class="bt-no">2</span><span class="bt-ind"></span>return
-          items.reduce(sum, 0)
+          sum(items)
         </p>
         <p class="bt-ln"><span class="bt-no">3</span>}</p>
         <p class="bt-ln"><span class="bt-no">4</span></p>
@@ -324,7 +324,9 @@
     color: #d5dedb;
     font-family: 'Geist Mono', ui-monospace, monospace;
     font-size: 0.8125rem;
-    line-height: 1.7;
+    /* Whole pixels: six lines of 13px mono and the 8px above them stand inside the 132px of the code and log tiles, so
+       the tile's foot never crosses a row (1.7 made 22.1px and the sixth row crossed it) */
+    line-height: 20px;
     white-space: nowrap;
   }
   .bt-ind {
