@@ -1544,7 +1544,10 @@ top: Npx` where it stood lower), or is a block of its own (`flex w-fit`, `block 
   widths, a drawer's column by 100px, one new overflow), and the same rule on the whole body changed 287 pages and the line
   count of 30, so each specimen sets the figures of its own numbers. Measured as every element whose digits
   changed while each control of a page was pressed once (the words around them the same, a number in place and no sentence
-  swapped for another), in the proportional face, at 1280px: `tests/site/specimen-numerals.spec.ts`.
+  swapped for another), in the proportional face, at 1280px: `tests/site/specimen-numerals.spec.ts`. The read has three
+  limits, and no other: it presses the first thirty controls of a page (a calendar's days or a table's rows show the same
+  of each kind), it does not press a control that an earlier press took away, and a press that leaves the page ends the
+  round of that page. A form with a password box is pressed like any other, its sending button too.
 - **A press on a link that leads inside a specimen leaves the page where it is, and a press on a control throws nothing
   from under the pointer; one read presses every shown one** (the reviews of #242, #264, #265, #279, #306 and #318:
   `pr242-vl-104`, `pr242-wd-102`, `pr264-vl-103`, `pr265-wd-104`, `pr306-wd-102`, `pr279-wd-101`, `pr318-wd-102`,

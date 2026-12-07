@@ -29,12 +29,6 @@ const MOST_CONTROLS_PRESSED = 30
 const CONTROLS =
   'button, [role="button"], summary, [role="tab"], [role="switch"], [role="checkbox"], [role="radio"], [role="menuitem"], [role="option"], [role="slider"], input[type="checkbox"], input[type="radio"], input[type="range"]'
 
-/**
- * How long one press may take, in ms, before the page is left alone: a page that stood still for 30s after a press
- * (`Clear` and `Clear all` of the applied filters did, in headless Chromium) would stand still again at the next one.
- */
-const LONGEST_PRESS_MS = 5_000
-
 /** The window the page is read in: a laptop's, where every control has a mouse's room. */
 const WINDOW = { width: 1280, height: 900 } as const
 
@@ -66,16 +60,7 @@ async function markControls(page: Page): Promise<number> {
           box.height > 0 &&
           control.checkVisibility() &&
           control.closest('[inert]') === null &&
-          !control.matches(':disabled, [aria-disabled="true"]') &&
-          // The button that sends a form with a password box is left to its own specs: the browser's own password prompt
-          // freezes the page for 30s; every other control of that form is pressed
-          !(
-            control.matches(
-              'button:not([type]), button[type="submit"], input[type="submit"]',
-            ) &&
-            (control.closest('form')?.querySelector('input[type="password"]') ??
-              null) !== null
-          )
+          !control.matches(':disabled, [aria-disabled="true"]')
         )
       },
     )
@@ -106,16 +91,14 @@ async function pressControls(page: Page, count: number): Promise<void> {
       continue
     }
     const address = page.url()
-    const startedAt = Date.now()
+    // Read before the press, while the control is there: a press can take its own control away (a Clear that empties its
+    // row, a Dismiss), and a read of a control that is gone waits for it until the test's own time is out
+    const isSlider = await control.evaluate((element) =>
+      element.matches('[role="slider"], input[type="range"]'),
+    )
     await control.click({ force: true, timeout: 1_000 }).catch(() => null)
     // A slider answers the arrow keys, which change its number as a drag does
-    if (
-      await control
-        .evaluate((element) =>
-          element.matches('[role="slider"], input[type="range"]'),
-        )
-        .catch(() => false)
-    ) {
+    if (isSlider) {
       await page.keyboard.press('ArrowRight')
     }
     // Let the page draw what the press changed
@@ -130,10 +113,6 @@ async function pressControls(page: Page, count: number): Promise<void> {
     // A press that left the page (a link in a button's clothes): come back and stop
     if (page.url().split('#')[0] !== address.split('#')[0]) {
       await openSpecimen(page, address)
-      return
-    }
-    // A page that stood still for seconds after a press is not pressed again
-    if (Date.now() - startedAt > LONGEST_PRESS_MS) {
       return
     }
   }

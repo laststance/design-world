@@ -1,4 +1,4 @@
-import { expect } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
 /**
@@ -41,5 +41,10 @@ export async function definitionExtraPx(page: Page): Promise<number> {
   const extraPx = Math.round(heightPx - TWO_LINES_PX)
   // Two lines on a laptop's letters, or three on the runner's (a line is 28px), and nothing else: a longer definition fails
   expect([0, ONE_LINE_PX]).toContain(extraPx)
+  // A run of the suite shows which letters it was set in: 0 on a laptop, 28 on the runner
+  test.info().annotations.push({
+    type: 'definition-extra-px',
+    description: String(extraPx),
+  })
   return extraPx
 }
