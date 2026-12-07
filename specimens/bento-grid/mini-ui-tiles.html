@@ -388,8 +388,7 @@
     display: grid;
     align-content: start;
     gap: 8px;
-    /* The fake card's 8px corner stands 17px from the mini window's 16px one: the room is wider than the corner */
-    padding: 16px 16px 0 18px;
+    padding: 12px 12px 0 18px;
     background: #17201d;
   }
   .bt-divider {
@@ -429,7 +428,8 @@
   }
   .bt-fake-card {
     height: 3rem;
-    border-radius: 5px;
+    /* The mini window's 16px corner less the fake card's 12px or more of room: 3px is within it everywhere */
+    border-radius: 3px;
     background: #22302b;
   }
 

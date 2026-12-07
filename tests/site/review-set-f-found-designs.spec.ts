@@ -351,8 +351,8 @@ interface SurfacePair {
 const SURFACE_PAIRS: readonly SurfacePair[] = [
   {
     variantId: 'floating-navbar--inset-blurred-bar',
-    holder: '.overflow-hidden.rounded-\\[20px\\]',
-    held: '.overflow-hidden.rounded-\\[20px\\] > .backdrop-blur-xl',
+    holder: '.overflow-hidden.rounded-3xl',
+    held: '.overflow-hidden.rounded-3xl > .backdrop-blur-xl',
     name: 'the key sample strip and its bar',
   },
   {
