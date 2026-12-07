@@ -28,11 +28,11 @@
       "entry": "alt-text",
       "language": "en",
       "address": "/atlas/accessibility/alt-text",
-      "rank": 3,
+      "rank": 1,
       "top3": [
+        "/atlas/accessibility/alt-text",
         "/atlas/components/quote",
-        "/atlas/pages/blog-post",
-        "/atlas/accessibility/alt-text"
+        "/atlas/accessibility/audio-description"
       ],
       "hit": true
     },
@@ -43,8 +43,8 @@
       "rank": 1,
       "top3": [
         "/atlas/components/avatar",
-        "/atlas/pages/profile-page",
-        "/atlas/components/status-dot"
+        "/atlas/components/status-dot",
+        "/atlas/pages/profile-page"
       ],
       "hit": true
     },
@@ -55,8 +55,8 @@
       "rank": 1,
       "top3": [
         "/atlas/effects/backdrop-blur",
-        "/atlas/effects/bevel-and-emboss",
-        "/atlas/components/visual-effect-material"
+        "/atlas/styles/glassmorphism",
+        "/atlas/color/alpha-compositing"
       ],
       "hit": true
     },
@@ -79,8 +79,8 @@
       "rank": 1,
       "top3": [
         "/atlas/components/bar-chart",
-        "/atlas/patterns/chartjunk",
-        "/atlas/components/pie-chart"
+        "/atlas/components/pie-chart",
+        "/atlas/layout/masonry-layout"
       ],
       "hit": true
     },
@@ -115,8 +115,8 @@
       "rank": 1,
       "top3": [
         "/atlas/components/bottom-navigation",
-        "/atlas/components/dock-badge",
-        "/atlas/components/app-shortcut"
+        "/atlas/components/app-shortcut",
+        "/atlas/components/app-bar"
       ],
       "hit": true
     },
@@ -128,7 +128,7 @@
       "top3": [
         "/atlas/effects/box-shadow",
         "/atlas/effects/elevation",
-        "/atlas/styles/glassmorphism"
+        "/atlas/styles/aurora-ui"
       ],
       "hit": true
     },
@@ -139,8 +139,8 @@
       "rank": 1,
       "top3": [
         "/atlas/components/breadcrumbs",
-        "/atlas/pages/home-page",
-        "/atlas/components/site-header"
+        "/atlas/components/site-header",
+        "/atlas/components/navigation-bar"
       ],
       "hit": true
     },
@@ -188,7 +188,7 @@
       "top3": [
         "/atlas/layout/centering",
         "/atlas/components/notification-center",
-        "/atlas/layout/margin"
+        "/atlas/typography/text-alignment"
       ],
       "hit": true
     },
@@ -208,10 +208,10 @@
       "entry": "checkout-page",
       "language": "en",
       "address": "/atlas/pages/checkout-page",
-      "rank": 2,
+      "rank": 1,
       "top3": [
-        "/atlas/patterns/express-checkout",
         "/atlas/pages/checkout-page",
+        "/atlas/patterns/express-checkout",
         "/atlas/patterns/autofill"
       ],
       "hit": true
@@ -220,11 +220,11 @@
       "entry": "code-block",
       "language": "en",
       "address": "/atlas/components/code-block",
-      "rank": 3,
+      "rank": 2,
       "top3": [
         "/atlas/typography/monospaced-font",
-        "/atlas/motion/typewriter",
-        "/atlas/components/code-block"
+        "/atlas/components/code-block",
+        "/atlas/motion/typewriter"
       ],
       "hit": true
     },
@@ -236,7 +236,7 @@
       "top3": [
         "/atlas/color/dark-mode",
         "/atlas/devices/dark-mode-system-setting",
-        "/atlas/effects/box-shadow"
+        "/atlas/color/color-theme"
       ],
       "hit": true
     },
@@ -260,7 +260,7 @@
       "top3": [
         "/atlas/ux/dark-patterns",
         "/atlas/components/list",
-        "/atlas/components/confirmation-dialog"
+        "/atlas/layout/visual-hierarchy"
       ],
       "hit": true
     },
@@ -296,7 +296,7 @@
       "top3": [
         "/atlas/motion/ease-out",
         "/atlas/motion/spring-animation",
-        "/atlas/motion/asymmetric-easing"
+        "/atlas/motion/count-up"
       ],
       "hit": true
     },
@@ -307,8 +307,8 @@
       "rank": 1,
       "top3": [
         "/atlas/patterns/empty-state",
-        "/atlas/components/figure",
-        "/atlas/pages/product-listing-page"
+        "/atlas/components/image",
+        "/atlas/components/app-shortcut"
       ],
       "hit": true
     },
@@ -340,13 +340,13 @@
       "entry": "gutter",
       "language": "en",
       "address": "/atlas/layout/gutter",
-      "rank": 8,
+      "rank": 2,
       "top3": [
         "/atlas/layout/columns",
-        "/atlas/components/divider",
-        "/atlas/typography/orphan"
+        "/atlas/layout/gutter",
+        "/atlas/typography/word-spacing"
       ],
-      "hit": false
+      "hit": true
     },
     {
       "entry": "heading-structure",
@@ -367,7 +367,7 @@
       "rank": 1,
       "top3": [
         "/atlas/components/hero",
-        "/atlas/pages/home-page",
+        "/atlas/components/navigation-bar",
         "/atlas/components/site-header"
       ],
       "hit": true
@@ -476,7 +476,7 @@
       "top3": [
         "/atlas/layout/whitespace",
         "/atlas/typography/line-height",
-        "/atlas/typography/widow"
+        "/atlas/typography/word-spacing"
       ],
       "hit": true
     },
@@ -556,10 +556,10 @@
       "entry": "modal",
       "language": "en",
       "address": "/atlas/components/modal",
-      "rank": 1,
+      "rank": 2,
       "top3": [
+        "/atlas/components/confirmation-dialog",
         "/atlas/components/modal",
-        "/atlas/components/sheet",
         "/atlas/components/alert-dialog"
       ],
       "hit": true
@@ -583,8 +583,8 @@
       "rank": 1,
       "top3": [
         "/atlas/components/pagination",
-        "/atlas/components/rule-editor",
-        "/atlas/components/dropdown-menu"
+        "/atlas/components/dropdown-menu",
+        "/atlas/components/rule-editor"
       ],
       "hit": true
     },
@@ -644,7 +644,7 @@
       "top3": [
         "/atlas/motion/reduced-motion",
         "/atlas/patterns/autoplay",
-        "/atlas/interactions/affordance"
+        "/atlas/motion/parallax-scrolling"
       ],
       "hit": true
     },
@@ -679,7 +679,7 @@
       "rank": 1,
       "top3": [
         "/atlas/accessibility/screen-reader-only-text",
-        "/atlas/accessibility/alt-text",
+        "/atlas/accessibility/reading-order",
         "/atlas/accessibility/busy-state"
       ],
       "hit": true
@@ -752,7 +752,7 @@
       "top3": [
         "/atlas/patterns/social-login",
         "/atlas/pages/sign-in-page",
-        "/atlas/patterns/transactional-email"
+        "/atlas/patterns/autofill"
       ],
       "hit": true
     },
@@ -763,8 +763,8 @@
       "rank": 1,
       "top3": [
         "/atlas/components/skeleton",
-        "/atlas/components/image",
-        "/atlas/components/hero"
+        "/atlas/components/hero",
+        "/atlas/components/image"
       ],
       "hit": true
     },
@@ -772,10 +772,10 @@
       "entry": "skip-link",
       "language": "en",
       "address": "/atlas/accessibility/skip-link",
-      "rank": 2,
+      "rank": 1,
       "top3": [
-        "/atlas/accessibility/focus-order",
         "/atlas/accessibility/skip-link",
+        "/atlas/accessibility/focus-order",
         "/atlas/components/menu"
       ],
       "hit": true
@@ -788,7 +788,7 @@
       "top3": [
         "/atlas/components/slider",
         "/atlas/components/menu-bar-extra",
-        "/atlas/components/resize-handle"
+        "/atlas/components/track"
       ],
       "hit": true
     },
@@ -796,11 +796,11 @@
       "entry": "spinner",
       "language": "en",
       "address": "/atlas/components/spinner",
-      "rank": 6,
+      "rank": 12,
       "top3": [
         "/atlas/effects/border-radius",
-        "/atlas/components/radial-menu",
-        "/atlas/components/progress-ring"
+        "/atlas/components/floating-action-button",
+        "/atlas/components/radial-menu"
       ],
       "hit": false
     },
@@ -808,10 +808,10 @@
       "entry": "sticky-positioning",
       "language": "en",
       "address": "/atlas/layout/sticky-positioning",
-      "rank": 1,
+      "rank": 2,
       "top3": [
-        "/atlas/layout/sticky-positioning",
         "/atlas/layout/fixed-positioning",
+        "/atlas/layout/sticky-positioning",
         "/atlas/motion/hide-on-scroll-header"
       ],
       "hit": true
@@ -823,8 +823,8 @@
       "rank": 1,
       "top3": [
         "/atlas/components/switch",
-        "/atlas/components/drawer",
-        "/atlas/devices/off-canvas"
+        "/atlas/devices/off-canvas",
+        "/atlas/components/drawer"
       ],
       "hit": true
     },
@@ -942,9 +942,9 @@
       "address": "/atlas/accessibility/form-labels",
       "rank": 41,
       "top3": [
-        "/atlas/typography/body-text",
+        "/atlas/components/form-label",
         "/atlas/components/confirmation-dialog",
-        "/atlas/accessibility/captions"
+        "/atlas/accessibility/atomic-live-region"
       ],
       "hit": false
     },
@@ -967,8 +967,8 @@
       "rank": 42,
       "top3": [
         "/atlas/color/complementary-colors",
-        "/atlas/color/outline-color",
-        "/atlas/styles/glassmorphism"
+        "/atlas/layout/visual-hierarchy",
+        "/atlas/color/color-harmony"
       ],
       "hit": false
     },
@@ -991,8 +991,8 @@
       "rank": 1,
       "top3": [
         "/atlas/color/primary-color",
-        "/atlas/components/toggle-group",
-        "/atlas/components/floating-action-button"
+        "/atlas/components/color-well",
+        "/atlas/color/sixty-thirty-ten-rule"
       ],
       "hit": true
     },
@@ -1039,8 +1039,8 @@
       "rank": 1,
       "top3": [
         "/atlas/components/steps",
-        "/atlas/components/pagination",
-        "/atlas/pages/home-page"
+        "/atlas/pages/profile-page",
+        "/atlas/components/form"
       ],
       "hit": true
     },
@@ -1064,7 +1064,7 @@
       "top3": [
         "/atlas/components/radio-button",
         "/atlas/components/choice-cards",
-        "/atlas/components/radial-menu"
+        "/atlas/components/chip"
       ],
       "hit": true
     },
@@ -1111,8 +1111,8 @@
       "rank": 1,
       "top3": [
         "/atlas/components/toast",
-        "/atlas/components/drawer",
-        "/atlas/components/bottom-sheet"
+        "/atlas/components/bottom-sheet",
+        "/atlas/motion/stacking-cards"
       ],
       "hit": true
     },
@@ -1132,11 +1132,11 @@
       "entry": "combobox",
       "language": "en",
       "address": "/atlas/components/combobox",
-      "rank": 2,
+      "rank": 1,
       "top3": [
-        "/atlas/components/select",
         "/atlas/components/combobox",
-        "/atlas/patterns/address-autocomplete"
+        "/atlas/patterns/address-autocomplete",
+        "/atlas/accessibility/active-descendant"
       ],
       "hit": true
     },
@@ -1159,8 +1159,8 @@
       "rank": 1,
       "top3": [
         "/atlas/components/banner",
-        "/atlas/layout/top-shelf",
-        "/atlas/components/bottom-sheet"
+        "/atlas/components/menu-bar-extra",
+        "/atlas/layout/top-shelf"
       ],
       "hit": true
     },
@@ -1183,8 +1183,8 @@
       "rank": 1,
       "top3": [
         "/atlas/components/inline-alert",
-        "/atlas/components/callout",
-        "/atlas/components/banner"
+        "/atlas/components/alert",
+        "/atlas/components/callout"
       ],
       "hit": true
     },
@@ -1204,11 +1204,11 @@
       "entry": "image",
       "language": "en",
       "address": "/atlas/components/image",
-      "rank": 3,
+      "rank": 2,
       "top3": [
-        "/atlas/components/icon-button",
         "/atlas/layout/css-box-model",
-        "/atlas/components/image"
+        "/atlas/components/image",
+        "/atlas/components/icon-button"
       ],
       "hit": true
     },
@@ -1228,10 +1228,10 @@
       "entry": "disclosure-triangle",
       "language": "en",
       "address": "/atlas/components/disclosure-triangle",
-      "rank": 1,
+      "rank": 2,
       "top3": [
-        "/atlas/components/disclosure-triangle",
         "/atlas/components/chevron",
+        "/atlas/components/disclosure-triangle",
         "/atlas/components/submenu"
       ],
       "hit": true
@@ -1280,7 +1280,7 @@
       "top3": [
         "/atlas/components/calendar",
         "/atlas/components/date-picker",
-        "/atlas/components/scheduler"
+        "/atlas/components/widget"
       ],
       "hit": true
     },
@@ -1324,11 +1324,11 @@
       "entry": "placeholder",
       "language": "en",
       "address": "/atlas/components/placeholder",
-      "rank": 1,
+      "rank": 2,
       "top3": [
-        "/atlas/components/placeholder",
         "/atlas/ux/placeholder-text",
-        "/atlas/layout/visual-hierarchy"
+        "/atlas/components/placeholder",
+        "/atlas/components/floating-label"
       ],
       "hit": true
     },
@@ -1351,7 +1351,7 @@
       "rank": 4,
       "top3": [
         "/atlas/components/checkbox",
-        "/atlas/components/bulk-action-bar",
+        "/atlas/components/listbox",
         "/atlas/components/select"
       ],
       "hit": false
@@ -1376,7 +1376,7 @@
       "top3": [
         "/atlas/devices/media-queries",
         "/atlas/devices/breakpoints",
-        "/atlas/layout/css-box-model"
+        "/atlas/accessibility/reading-flow"
       ],
       "hit": true
     },
@@ -1399,8 +1399,8 @@
       "rank": 1,
       "top3": [
         "/atlas/interactions/drag-and-drop",
-        "/atlas/interactions/affordance",
-        "/atlas/components/resize-handle"
+        "/atlas/components/resize-handle",
+        "/atlas/motion/cursor-spotlight"
       ],
       "hit": true
     },
@@ -1420,10 +1420,10 @@
       "entry": "twelve-column-grid",
       "language": "en",
       "address": "/atlas/layout/twelve-column-grid",
-      "rank": 1,
+      "rank": 2,
       "top3": [
-        "/atlas/layout/twelve-column-grid",
         "/atlas/layout/columns",
+        "/atlas/layout/twelve-column-grid",
         "/atlas/layout/css-grid-layout"
       ],
       "hit": true
@@ -1468,10 +1468,10 @@
       "entry": "layout-grid",
       "language": "en",
       "address": "/atlas/layout/layout-grid",
-      "rank": 2,
+      "rank": 1,
       "top3": [
-        "/atlas/layout/baseline-grid",
         "/atlas/layout/layout-grid",
+        "/atlas/layout/baseline-grid",
         "/atlas/color/color-ramp"
       ],
       "hit": true
@@ -1495,8 +1495,8 @@
       "rank": 1,
       "top3": [
         "/atlas/motion/parallax-scrolling",
-        "/atlas/motion/scroll-reveal",
-        "/atlas/layout/scroll-snap"
+        "/atlas/layout/scroll-snap",
+        "/atlas/components/scrollbar"
       ],
       "hit": true
     },
@@ -1567,8 +1567,8 @@
       "rank": 1,
       "top3": [
         "/atlas/styles/skeuomorphism",
-        "/atlas/styles/flat-design",
-        "/atlas/styles/glassmorphism"
+        "/atlas/styles/aqua",
+        "/atlas/styles/y2k-digital-aesthetic"
       ],
       "hit": true
     },
@@ -1640,7 +1640,7 @@
       "top3": [
         "/atlas/typography/sans-serif-typeface",
         "/atlas/typography/serif-typeface",
-        "/atlas/typography/letter-spacing"
+        "/atlas/typography/ascender"
       ],
       "hit": true
     },
@@ -1664,7 +1664,7 @@
       "top3": [
         "/atlas/ux/visibility-of-system-status",
         "/atlas/components/save-panel",
-        "/atlas/layout/top-shelf"
+        "/atlas/components/app-shortcut"
       ],
       "hit": true
     },
@@ -1700,7 +1700,7 @@
       "top3": [
         "/atlas/components/live-activity",
         "/atlas/components/widget",
-        "/atlas/motion/flip-clock"
+        "/atlas/components/app-shortcut"
       ],
       "hit": true
     },
@@ -1723,7 +1723,7 @@
       "rank": 1,
       "top3": [
         "/atlas/components/chat-launcher",
-        "/atlas/pages/error-page",
+        "/atlas/components/chat-bubble",
         "/atlas/components/form"
       ],
       "hit": true
@@ -1744,10 +1744,10 @@
       "entry": "pill",
       "language": "en",
       "address": "/atlas/components/pill",
-      "rank": 2,
+      "rank": 1,
       "top3": [
-        "/atlas/effects/border-radius",
         "/atlas/components/pill",
+        "/atlas/effects/border-radius",
         "/atlas/components/icon-button"
       ],
       "hit": true
@@ -1772,7 +1772,7 @@
       "top3": [
         "/atlas/components/action-sheet",
         "/atlas/components/bottom-sheet",
-        "/atlas/components/floating-action-button"
+        "/atlas/ux/dark-patterns"
       ],
       "hit": true
     },
@@ -1792,13 +1792,13 @@
       "entry": "button-group",
       "language": "en",
       "address": "/atlas/components/button-group",
-      "rank": 3,
+      "rank": 4,
       "top3": [
         "/atlas/components/toggle-group",
         "/atlas/components/rich-text-editor",
-        "/atlas/components/button-group"
+        "/atlas/components/floating-toolbar"
       ],
-      "hit": true
+      "hit": false
     },
     {
       "entry": "fixed-positioning",
@@ -1820,7 +1820,7 @@
       "top3": [
         "/atlas/typography/baseline",
         "/atlas/layout/baseline-grid",
-        "/atlas/components/column-view"
+        "/atlas/typography/cap-height"
       ],
       "hit": true
     },
@@ -1844,7 +1844,7 @@
       "top3": [
         "/atlas/typography/blockquote",
         "/atlas/components/quote",
-        "/atlas/typography/text-alignment"
+        "/atlas/typography/hanging-punctuation"
       ],
       "hit": true
     },
@@ -1888,10 +1888,10 @@
       "entry": "sixty-thirty-ten-rule",
       "language": "en",
       "address": "/atlas/color/sixty-thirty-ten-rule",
-      "rank": 2,
+      "rank": 1,
       "top3": [
-        "/atlas/color/color-harmony",
         "/atlas/color/sixty-thirty-ten-rule",
+        "/atlas/color/color-harmony",
         "/atlas/color/complementary-colors"
       ],
       "hit": true
@@ -1912,11 +1912,11 @@
       "entry": "description-list",
       "language": "en",
       "address": "/atlas/components/description-list",
-      "rank": 1,
+      "rank": 2,
       "top3": [
+        "/atlas/components/action-sheet",
         "/atlas/components/description-list",
-        "/atlas/typography/abbreviation",
-        "/atlas/components/action-sheet"
+        "/atlas/typography/abbreviation"
       ],
       "hit": true
     },
@@ -1940,7 +1940,7 @@
       "top3": [
         "/atlas/interactions/access-key",
         "/atlas/components/keyboard-shortcuts-dialog",
-        "/atlas/accessibility/keyboard-accessibility"
+        "/atlas/components/focus-ring"
       ],
       "hit": true
     },
@@ -1963,8 +1963,8 @@
       "rank": 1,
       "top3": [
         "/atlas/typography/text-box-trim",
-        "/atlas/layout/css-box-model",
-        "/atlas/layout/padding"
+        "/atlas/typography/text-alignment",
+        "/atlas/typography/word-spacing"
       ],
       "hit": true
     },
@@ -1987,8 +1987,8 @@
       "rank": 1,
       "top3": [
         "/atlas/accessibility/log-role",
-        "/atlas/components/chat-launcher",
-        "/atlas/components/status-bar"
+        "/atlas/patterns/activity-feed",
+        "/atlas/components/chat-launcher"
       ],
       "hit": true
     },
@@ -2012,7 +2012,7 @@
       "top3": [
         "/atlas/devices/adaptive-layout",
         "/atlas/devices/media-queries",
-        "/atlas/motion/view-transition"
+        "/atlas/layout/responsive-layout"
       ],
       "hit": true
     },
@@ -2060,7 +2060,7 @@
       "top3": [
         "/atlas/typography/baseline",
         "/atlas/effects/underline-style",
-        "/atlas/components/textarea"
+        "/atlas/typography/text-box-trim"
       ],
       "hit": true
     },
@@ -2080,10 +2080,10 @@
       "entry": "icon-button",
       "language": "en",
       "address": "/atlas/components/icon-button",
-      "rank": 2,
+      "rank": 1,
       "top3": [
-        "/atlas/components/icon",
         "/atlas/components/icon-button",
+        "/atlas/components/icon",
         "/atlas/interactions/affordance"
       ],
       "hit": true
@@ -2131,7 +2131,7 @@
       "rank": 1,
       "top3": [
         "/atlas/styles/neobrutalism",
-        "/atlas/color/neutral-colors",
+        "/atlas/styles/neumorphism",
         "/atlas/color/alpha-channel"
       ],
       "hit": true
@@ -2156,7 +2156,7 @@
       "top3": [
         "/atlas/motion/additive-animation",
         "/atlas/motion/view-transition",
-        "/atlas/motion/spring-animation"
+        "/atlas/motion/keyframe"
       ],
       "hit": true
     },

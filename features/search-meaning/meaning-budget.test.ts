@@ -4,11 +4,11 @@ import { gzipSync } from 'node:zlib'
 import { expect, test } from 'vitest'
 
 import { loadCatalog } from '../../lib/catalog.ts'
+import { entryBagTexts } from '../../lib/search-meaning-entry-texts.ts'
 import {
   TABLE_FOLDER,
   readTableFiles,
 } from '../../lib/search-meaning-table-files.ts'
-import { entryBagTexts } from '../../lib/search-meaning-entry-texts.ts'
 import {
   bagPiecesOf,
   createUnigram,
@@ -87,7 +87,7 @@ test('cuts the phrases of every entry, in both languages, with fewer than one ch
   expect(phrases.length).toBeGreaterThan(18000)
 })
 
-test('keeps the pieces of the entries\' texts, which the late interaction of the reranker reads, within 0.3 MB gzipped', () => {
+test("keeps the pieces of the entries' texts, which the late interaction of the reranker reads, within 0.3 MB gzipped", () => {
   // Arrange
   const table = readTableFiles()
   const unigram = createUnigram(
@@ -108,7 +108,9 @@ test('keeps the pieces of the entries\' texts, which the late interaction of the
   }
 
   // Act
-  const withPieces = gzipSync(packMeaning({ ...empty, bagPieces }), { level: 9 })
+  const withPieces = gzipSync(packMeaning({ ...empty, bagPieces }), {
+    level: 9,
+  })
   const withoutPieces = gzipSync(packMeaning({ ...empty, bagPieces: [] }), {
     level: 9,
   })

@@ -674,9 +674,7 @@ test("Blume's search puts the first thirty rows of the fused order in the order 
       'readonly bagPieces: readonly Uint16Array[];',
     ),
     meaningFileIsTheSecondForm: meaning.includes('const MAGIC = "DWSM2\\n";'),
-    indexFusesThirtyRowsAtLeast: index.includes(
-      'Math.max(limit, RERANK_ROWS)',
-    ),
+    indexFusesThirtyRowsAtLeast: index.includes('Math.max(limit, RERANK_ROWS)'),
     indexReordersTheFusedOrder: index.includes(
       'return rerankFused(fused, words, meaning, query, term)',
     ),

@@ -235,6 +235,21 @@ A reference site about interface design for developers who build UI with a codin
   development machine under a load average near 30, which claims nothing for a reader's device). What the evidence
   leaves: the late interaction is a better meaning signal than the bags, and a reranker over it lifts English questions
   on three sets of questions it was not fitted on; neither moves B by 9 with Japanese held.
+- Round 12 (2026-12-07, issue #410) kept round 11's reranker for English questions. The one candidate was written down
+  before anything was scored: the reranker with its weights as fitted reorders the first 30 rows of a question that
+  holds no Japanese character, and a question that holds one is ranked as before (that choice came from B's Japanese
+  count, so B could not judge it). It was judged once on a new set C, `lib/search-round12-questions.json`: four fresh
+  writers, from each entry's title, area and names to avoid, wrote 1,844 questions; the proof's guards dropped 553, and
+  a script dropped 462 near a question of the proof, the held half, A, B or round 11's training set, printing counts
+  only; 829 stayed (English 382, Japanese 447, 414 entries). The bar, also written before: English up by 1 % of C's
+  English questions (wins minus losses) and every Japanese row as before. English rose from 316 to 331 (+20, -5; first
+  one 229 to 255), Japanese stayed at 391 with every row in place, and the harness agreed with `searchRoutes` on every
+  place. Built into the patch (`rerankFused` in `src/search/meaning.ts`, called by `queryOramaFused`), it gives A 798
+  (English 395) and B 844 (English 422) exactly as the fit did. The meaning file holds each entry's three texts as their
+  distinct pieces (its second form, `DWSM2`) and weighs 3,538,261 bytes (193,047 more); in Chromium on the development
+  machine at rest an English question's reorder takes a median of 52 ms (p90 65 ms), a Japanese question nothing more.
+  The proof, asked once: 170 of 180 (English 85, Japanese 85), as before. The held half, asked once: 326 of 360
+  (English 169 of 178, Japanese 157 of 182). C is a read set from now on: the next round must write its own.
 - The same patch also changes what a reader sees of a search, and none of how it ranks (the little words, the plural
   fold and the separator moved from `orama-index.ts` to `src/search/words.ts`, which the dialog's marks read too):
   the dialog's `highlight` marks whole words the way the index matches them, its windows of text begin and end
@@ -427,7 +442,7 @@ no-preference`.
   `CHANGELOG.md`: the counts of the catalog and the names added since the last tag.
   `search-dev-set.ts` (`pnpm search:dev`, after `pnpm build`) ranks the development questions with the search box's own
   engine and prints the top-3 rate (by language, by area and by group, a group being a file) and the misses. The
-  questions are in seven files of `lib/`:
+  questions are in eight files of `lib/`:
   `search-dev-questions.json` (the first set, tuned on), `search-fresh-questions.json` (one English and one Japanese
   question for each of 183 entries, written by subagents that saw only the title and the area),
   `search-spent-questions.json` (round 3's held half: asked at the end of round 3, so read like the others since),
@@ -435,13 +450,15 @@ no-preference`.
   that a hash of the entry id, `sha256("round4:<id>")`, sends to reading), `search-reviewers-questions.json` (what four
   reviewers typed into the deployed box), `search-names-questions.json` (the Japanese names of plain parts that a
   reviewer typed alone, katakana and nothing else: they are names, so the test that no question is only a name of its
-  entry reads the English names) and `search-held-questions.json` (round 4's other 188 entries, held aside:
+  entry reads the English names), `search-round12-questions.json` (round 12's set C: two questions of each language
+  for each entry, written from its title and area alone, which judged the reranker once before it was read) and
+  `search-held-questions.json` (round 4's other 188 entries, held aside:
   `pnpm search:dev --held` prints counts alone, is asked once at the end of a piece of work and its file is never read
   while tuning; the next round needs a new held half). No question repeats four words or eight Japanese characters
   of any text of its entry, its sources and its variants, or is only a name of it (`lib/search-dev-set.test.ts`). The
   sets are read while tuning the ranking: never add a question's words to an entry, never let a rule name one entry, and
   write the phrases of an entry (`describedAs`, up to twenty of each language) without opening any of the question files,
-  the seven above and `lib/search-questions.json`, the search proof's frozen questions (below), which nobody who tunes
+  the eight above and `lib/search-questions.json`, the search proof's frozen questions (below), which nobody who tunes
   the search or writes an entry's phrases ever opens. 75 questions that nearly repeated a proof question were taken out
   of the sets on 2026-12-06 (#357): the first set is 223 English and 235 Japanese, the fresh set 181 and 181, the spent
   set 197 and 201, the meaning set 208 and 215, the held set 178 and 183, the reviewers' group 50 and 58, so an entry no

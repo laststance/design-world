@@ -370,11 +370,24 @@ field keeps its name, "Search".
   4. no newer query waits for the field to rest.
 
   A list that one guard keeps stays as the words made it, and a question typed after the file has arrived is answered in
-  the fused order at once. The file is 3.3 MB over the wire (the table of word vectors of `potion-multilingual-128M`,
-  cut to the pieces the catalog's text uses, in int8, and the entries' vectors; `features/search-meaning/meaning-budget.test.ts`
-  holds the budget at 4.6 MB). The notices that the model's licence asks for, and the corpus its card names, are served
+  the fused order at once. The file is 3.5 MB over the wire (the table of word vectors of `potion-multilingual-128M`,
+  cut to the pieces the catalog's text uses, in int8, the entries' vectors, and the pieces of the entries' texts that
+  the reranker reads, 0.2 MB of it; `features/search-meaning/meaning-budget.test.ts` holds the table at 3.7 MB and the
+  pieces at 0.3 MB, and `tests/site/search-meaning.spec.ts` the whole at 4.6 MB). The notices that the model's licence asks for, and the corpus its card names, are served
   at `/search-meaning-licence.txt` and linked as a row of `/licence`.
 
+- **Reranker.** For a question that holds no Japanese character, the first thirty rows of the fused order are put in the
+  order of a linear reranker over what the dialog already holds: the words' value and place, the cosine of each of the
+  entry's three vectors with the question's, a late interaction of each of the entry's three texts with the question
+  (each piece of the question matched with the closest piece of the text, weighted by the length of its vector, and
+  averaged), each scaled as the closeness in meaning is, and whether the page is an entry (`rerankFused` in the patch's
+  `src/search/meaning.ts`). The pages the question names stay first, and the rows below the thirtieth keep their places.
+  A question that holds a Japanese character keeps the fused order: the reranker held on English questions it was never
+  fitted on and did not hold on Japanese ones. Its weights were fitted once, on questions written for the purpose, and
+  judged once, on a set nobody had scored, by a rule written down before (round 12: English 316 to 331 of 382, Japanese
+  as before). A change of the weights, of the rows or of the languages is a new candidate, judged the same way on a set
+  of its own. An English question costs a reader's browser about 50 ms more (a median of 52 ms, p90 65 ms, in Chromium on
+  the development machine at rest), a Japanese one nothing.
 - **Marks.** A mark stands on a whole word that the index matched, in white (`--fg`) on `--line-2` (11.4:1): never on
   a little word of a question ("the", "a", "in", "that"), never on a direction or a joining word the index reads
   ("on", "off", "up", "out", "over", "to", "one", "something", "between", "after"; a word still being typed that

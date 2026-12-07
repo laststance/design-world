@@ -28,6 +28,7 @@ export const DEVELOPMENT_QUESTION_FILES = [
   'lib/search-meaning-questions.json',
   'lib/search-reviewers-questions.json',
   'lib/search-names-questions.json',
+  'lib/search-round12-questions.json',
   'lib/search-held-questions.json',
 ] as const
 
@@ -42,9 +43,10 @@ const DEV_QUESTION = z.strictObject({
    * round 3 and is spent now (asked, so read like the others); an `m` marks a question of round 4, read while tuning;
    * a `k` marks a question of round 4 that is kept aside (asked once, never read while tuning); an `r` marks a
    * description a reviewer typed into the deployed search box; an `n` marks the Japanese name of a part, typed alone
-   * as a reviewer typed it.
+   * as a reviewer typed it; a `c` marks a question of round 12's set (written from the title and the area of its entry
+   * to judge one change of the ranking, scored once by a rule written before, and read like the others since).
    */
-  id: z.string().regex(/^(?:en|ja)-[fhkmnr]?\d{3}$/u),
+  id: z.string().regex(/^(?:en|ja)-[cfhkmnr]?\d{3}$/u),
   language: z.enum(LANGUAGES),
   /** The words typed into the search box. */
   question: z.string().min(1),
