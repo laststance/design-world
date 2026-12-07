@@ -71,6 +71,11 @@ function noteChange(
  * is a number changing in place.
  *
  * @returns Nothing; the watch lives as long as the page.
+ *
+ * @example
+ * ```ts
+ * await watchNumbersIn(page) // runs this in the page, before the presses
+ * ```
  */
 export function watchNumbers(): void {
   const watch = new MutationObserver((records) => {
