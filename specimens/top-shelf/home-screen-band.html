@@ -7,6 +7,84 @@
   </p>
   <div class="grid">
     <section class="cell wide">
+      <h2 class="state">Move the focus</h2>
+      <div
+        class="tv live"
+        role="group"
+        aria-label="Home screen: the band follows the app that holds the focus"
+      >
+        <div class="bands" aria-live="polite">
+          <div class="shelf art-a b-films">
+            <span class="say">New this week</span>
+            <span class="go">Play</span>
+          </div>
+          <div class="shelf art-b b-music">
+            <span class="say">Fresh mixes</span>
+            <span class="go">Listen</span>
+          </div>
+          <div class="shelf empty b-cook">
+            <span class="none">No content supplied</span>
+          </div>
+          <div class="shelf inset b-sport">
+            <div class="banner art-c">
+              <span class="say">Match day</span>
+              <i class="dots" aria-hidden="true"
+                ><b class="d on"></b><b class="d"></b><b class="d"></b
+              ></i>
+            </div>
+          </div>
+          <div class="shelf sect b-kids">
+            <span class="lbl">Continue</span>
+            <span class="items">
+              <span class="it"><i class="art-a"></i>Part 1</span>
+              <span class="it on"><i class="art-b"></i>Part 2</span>
+              <span class="it"><i class="art-c"></i>Part 3</span>
+            </span>
+          </div>
+        </div>
+        <div class="apps" role="radiogroup" aria-label="Focused app">
+          <label class="app"
+            ><input
+              class="vh"
+              type="radio"
+              name="ts-app"
+              value="films"
+              checked
+            /><i class="i1"></i>Films</label
+          >
+          <label class="app"
+            ><input class="vh" type="radio" name="ts-app" value="music" /><i
+              class="i2"
+            ></i
+            >Music</label
+          >
+          <label class="app"
+            ><input class="vh" type="radio" name="ts-app" value="cook" /><i
+              class="i3"
+            ></i
+            >Cook</label
+          >
+          <label class="app"
+            ><input class="vh" type="radio" name="ts-app" value="sport" /><i
+              class="i4"
+            ></i
+            >Sport</label
+          >
+          <label class="app"
+            ><input class="vh" type="radio" name="ts-app" value="kids" /><i
+              class="i5"
+            ></i
+            >Kids</label
+          >
+        </div>
+      </div>
+      <p class="note">
+        Press an app, or move along the row with the arrow keys: the whole band
+        changes to the one that app supplies. Cook supplies nothing, so a static
+        picture fills the band.
+      </p>
+    </section>
+    <section class="cell wide">
       <h2 class="state">The focused app fills the band</h2>
       <div class="pair">
         <figure class="fig">
@@ -572,6 +650,111 @@
   }
   .sp .i5 {
     background: #6a4aa8;
+  }
+
+  /* The live television: the row of apps is one group of radio buttons drawn by their labels, and the band is the one that the
+     checked app supplies. The bands lie in one cell of a grid, so that the band keeps its place and its size whichever is
+     shown; the others are hidden (and out of the page's tree) and cross-fade only for a reader who welcomes motion. */
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    clip: auto;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp .live .bands {
+    display: grid;
+    min-width: 0;
+    min-height: 0;
+  }
+  .sp .live .bands > .shelf {
+    grid-area: 1 / 1;
+    visibility: hidden;
+    opacity: 0;
+  }
+  .sp .live:has(input[value='films']:checked) .b-films,
+  .sp .live:has(input[value='music']:checked) .b-music,
+  .sp .live:has(input[value='cook']:checked) .b-cook,
+  .sp .live:has(input[value='sport']:checked) .b-sport,
+  .sp .live:has(input[value='kids']:checked) .b-kids {
+    visibility: visible;
+    opacity: 1;
+  }
+  /* A tile of the row is a target of 44px each way, wherever the television is drawn small (a phone's 342px holds the five
+     tiles in 220px of its 258px) */
+  .sp .live .apps {
+    gap: 0;
+    justify-content: space-evenly;
+    padding: 0 calc(var(--u) * 2);
+  }
+  .sp .live .app {
+    position: relative;
+    align-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    cursor: pointer;
+  }
+  .sp .live .app:has(input:checked) {
+    color: #f5f5f5;
+    font-weight: 600;
+    transform: scale(1.12);
+  }
+  .sp .live .app:has(input:checked) i {
+    outline: 2px solid #f5f5f5;
+    outline-offset: 1px;
+  }
+  .sp .live .app:has(input:focus-visible) i {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  @media (hover: hover) {
+    .sp .live .app:hover {
+      color: #f5f5f5;
+    }
+    .sp .live .app:hover i {
+      outline: 2px solid #b3b3b3;
+      outline-offset: 1px;
+    }
+    .sp .live .app:has(input:checked):hover {
+      filter: brightness(1.15);
+    }
+  }
+  /* After the hover: a pressed tile is hovered too, and of two rules of one weight the later one wins */
+  .sp .live .app:active,
+  .sp .live .app:has(input:checked):active {
+    filter: brightness(0.82);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .live .bands > .shelf {
+      transition:
+        opacity 200ms ease,
+        visibility 200ms ease;
+    }
+    .sp .live .app {
+      transition:
+        color 150ms ease-out,
+        filter 150ms ease-out;
+    }
+    .sp .live .app i {
+      transition: outline-color 150ms ease-out;
+    }
   }
 
   /* The safe area: a dashed line inset from the edges. */
