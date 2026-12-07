@@ -3,23 +3,32 @@ import type { ReactElement, ReactNode } from 'react'
 import { ArrowIcon } from '../shared/popup-icons.tsx'
 import type { NamedState } from '../shared/StateKeyList.tsx'
 
+import { CrossIcon } from './pack-icons.tsx'
 import {
   BAR_NOTE_CLASS,
   COUNT_CLASS,
   EMPTY_CLASS,
   SAMPLE_BAR_CLASS,
+  SAMPLE_PANEL_CLASS,
+  SAMPLE_REMOVE_CLASS,
 } from './class-names.ts'
 import {
+  PACK_KEY_HINT_CLASS,
   PACK_META_CLASS,
   PACK_NAME_CLASS,
+  PACK_SAMPLE_CLEAR_CLASS,
   PACK_TAG_CLASS,
   PACK_UNDERLINED_CLASS,
 } from './pack-class-names.ts'
 import { SampleAction, SampleCheckbox } from './StateKey.tsx'
 
-/** The sentence under the States heading of the five bulk-selection variants. */
+/** The sentence under the States heading of the four bulk-selection variants that have check boxes. */
 export const PACK_STATES_INTRO =
   'Every state of the list, its check boxes and its actions, held still and named. Use the list above to see each one as it happens.'
+
+/** The sentence under the States heading of the inspector, which has no check box: it names the list and its panel. */
+export const INSPECTOR_STATES_INTRO =
+  'Every state of the list and its panel, held still and named. Use the list above to see each one as it happens.'
 
 /** The face of a field of the toolbar in a sample: a bordered box with its words. */
 const SAMPLE_FIELD_CLASS =
@@ -114,7 +123,7 @@ const CHECK_BOX_STATES: readonly NamedState[] = [
   },
 ]
 
-/** The states of the actions, which every one of the variants has: hover, focus, press and the question Delete asks. */
+/** The states of the actions, which every one of the variants has: hover, focus and press. */
 const ACTION_STATES: readonly NamedState[] = [
   {
     id: 'action-hover',
@@ -135,20 +144,98 @@ const ACTION_STATES: readonly NamedState[] = [
       'A mouse button or a finger is down on an action: it turns a little darker.',
     sample: <SampleAction label="Copy to…" pinned="press" />,
   },
-  {
-    id: 'delete-asks',
-    name: 'Delete asks again',
-    description:
-      'Delete turns the bar into a question with Cancel and Delete, and the focus goes to Cancel, the safe answer.',
-    sample: (
-      <div className={SAMPLE_BAR_CLASS}>
-        <p className={COUNT_CLASS}>Delete 3 packs?</p>
-        <SampleAction label="Cancel" pinned="rest" />
-        <SampleAction isDanger label="Delete 3" pinned="rest" />
-      </div>
-    ),
-  },
 ]
+
+/** The question that Delete asks in the bar of the variants that have one, and in the sticky header's row. */
+const BAR_DELETE_ASKS_STATE: NamedState = {
+  id: 'delete-asks',
+  name: 'Delete asks again',
+  description:
+    'Delete turns the bar into a question with Cancel and Delete, and the focus goes to Cancel, the safe answer.',
+  sample: (
+    <div className={SAMPLE_BAR_CLASS}>
+      <p className={COUNT_CLASS}>Delete 3 packs?</p>
+      <SampleAction label="Cancel" pinned="rest" />
+      <SampleAction isDanger label="Delete 3" pinned="rest" />
+    </div>
+  ),
+}
+
+/** The names of the four packs the several-selected panel's sample lists. */
+const SELECTED_NAMES: readonly string[] = [
+  'Oak timeline',
+  'Pebble budget',
+  'Quill snippets',
+  'Sage handbook',
+]
+
+/** What {@link SamplePanel} draws. */
+interface SamplePanelProps {
+  /** The panel's heading: the pack's name, or how many are selected. */
+  readonly title: string
+  /** Whether the panel is the sheet at the foot of a phone's window, which has a shadow over the list. */
+  readonly isSheet?: boolean
+  /** What stands under the heading. */
+  readonly children: ReactNode
+}
+
+/**
+ * The inspector's panel held still: its heading, and what the state puts under it, in the box of the live panel.
+ *
+ * The panel samples of the inspector's key draw it.
+ *
+ * @param props - The heading, whether it is the phone's sheet and the panel's content.
+ * @returns The sample panel.
+ *
+ * @example
+ * ```tsx
+ * <SamplePanel title="Oak timeline"><p>Alder shelf · Linked</p></SamplePanel>
+ * ```
+ */
+function SamplePanel({
+  title,
+  isSheet = false,
+  children,
+}: SamplePanelProps): ReactElement {
+  return (
+    <div
+      className={`${SAMPLE_PANEL_CLASS} ${isSheet ? 'shadow-[0_8px_32px_rgb(0_0_0/0.7)]' : ''}`}
+    >
+      <p className={COUNT_CLASS}>{title}</p>
+      {children}
+    </div>
+  )
+}
+
+/**
+ * The actions a panel holds, held still: Copy to…, the Delete that names its count and the word Clear with the key it
+ * answers to, as the live panel draws them.
+ *
+ * @param props - The words of the Delete button.
+ * @returns The row of actions.
+ *
+ * @example
+ * ```tsx
+ * <SamplePanelActions deleteLabel="Delete 1 pack" />
+ * ```
+ */
+function SamplePanelActions({
+  deleteLabel,
+}: {
+  /** The words of the Delete button: `Delete 4 packs`. */
+  readonly deleteLabel: string
+}): ReactElement {
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <SampleAction label="Copy to…" pinned="rest" />
+      <SampleAction isDanger label={deleteLabel} pinned="rest" />
+      <span className={PACK_SAMPLE_CLEAR_CLASS}>
+        Clear
+        <span className={PACK_KEY_HINT_CLASS}>Esc</span>
+      </span>
+    </div>
+  )
+}
 
 /**
  * The state of a locked pack in the selection, drawn with the row the variant has (with a check box, or without).
@@ -184,6 +271,7 @@ const EMPTY_LIST_STATE: NamedState = {
 const SHARED_STATES: readonly NamedState[] = [
   ...CHECK_BOX_STATES,
   ...ACTION_STATES,
+  BAR_DELETE_ASKS_STATE,
   lockedState(
     <SampleRow isSelected>
       <span className={PACK_TAG_CLASS}>Locked</span>
@@ -396,9 +484,12 @@ export const INSPECTOR_STATES: readonly NamedState[] = [
     description:
       'The panel says Nothing selected and how to select. It stands beside the list from 768 px and under the list, as a sheet at the foot of the window, below.',
     sample: (
-      <div className="flex flex-col gap-2 rounded-lg border border-white/10 bg-neutral-900 p-3">
+      <div className={SAMPLE_PANEL_CLASS}>
         <p className={PACK_NAME_CLASS}>Nothing selected</p>
-        <p className={PACK_META_CLASS}>Select a pack to see what it is.</p>
+        <p className={PACK_META_CLASS}>
+          Select a pack to see what it is. Hold Ctrl or Command, or Shift, to
+          select more.
+        </p>
       </div>
     ),
   },
@@ -406,13 +497,12 @@ export const INSPECTOR_STATES: readonly NamedState[] = [
     id: 'inspector-one',
     name: 'Panel with one pack',
     description:
-      'The panel shows the pack: its name, its shelf and its link, with Copy to… and Delete 1 pack under them.',
+      'The panel shows the pack: its name, its shelf and its link, with Copy to…, Delete 1 pack and Clear under them.',
     sample: (
-      <div className="flex flex-col gap-2 rounded-lg border border-white/10 bg-neutral-900 p-3">
-        <p className={COUNT_CLASS}>Oak timeline</p>
+      <SamplePanel title="Oak timeline">
         <p className={PACK_META_CLASS}>Alder shelf · Linked</p>
-        <SampleAction isDanger label="Delete 1 pack" pinned="rest" />
-      </div>
+        <SamplePanelActions deleteLabel="Delete 1 pack" />
+      </SamplePanel>
     ),
   },
   {
@@ -421,11 +511,39 @@ export const INSPECTOR_STATES: readonly NamedState[] = [
     description:
       'With two or more packs selected, the panel says how many, lists them with a cross each, and holds the actions.',
     sample: (
-      <div className="flex flex-col gap-2 rounded-lg border border-white/10 bg-neutral-900 p-3">
-        <p className={COUNT_CLASS}>4 packs selected</p>
+      <SamplePanel title="4 packs selected">
         <p className={PACK_META_CLASS}>Across all shelves</p>
-        <SampleAction isDanger label="Delete 4 packs" pinned="rest" />
-      </div>
+        <ul className="flex flex-col">
+          {SELECTED_NAMES.map((name) => (
+            <li
+              className="flex items-center justify-between gap-2 py-1 text-sm text-neutral-100"
+              key={name}
+            >
+              {name}
+              <span className={SAMPLE_REMOVE_CLASS}>
+                <CrossIcon className="size-3.5" />
+              </span>
+            </li>
+          ))}
+        </ul>
+        <SamplePanelActions deleteLabel="Delete 4 packs" />
+      </SamplePanel>
+    ),
+  },
+  {
+    id: 'inspector-delete-asks',
+    name: 'Delete asks again',
+    description:
+      "Delete turns the panel's actions into a question with Cancel and Delete, and the focus goes to Cancel, the safe answer.",
+    sample: (
+      <SamplePanel title="4 packs selected">
+        <div className="flex flex-wrap items-center gap-2">
+          <p className={COUNT_CLASS}>Delete 4 packs?</p>
+          <SampleAction label="Cancel" pinned="focus" />
+          <SampleAction isDanger label="Delete 4" pinned="rest" />
+          <p className={BAR_NOTE_CLASS}>This takes 4 packs out of the list.</p>
+        </div>
+      </SamplePanel>
     ),
   },
   {
@@ -434,10 +552,10 @@ export const INSPECTOR_STATES: readonly NamedState[] = [
     description:
       'Below 768 px the panel stays at the foot of the window, over the list, so that the result of a tap is where the finger is. It is at most half the window high.',
     sample: (
-      <div className="flex w-full flex-col gap-1 rounded-lg border border-white/10 bg-neutral-900 p-3 shadow-[0_8px_32px_rgb(0_0_0/0.7)]">
-        <p className={COUNT_CLASS}>Oak timeline</p>
-        <SampleAction label="Copy to…" pinned="rest" />
-      </div>
+      <SamplePanel isSheet title="Oak timeline">
+        <p className={PACK_META_CLASS}>Alder shelf · Linked</p>
+        <SamplePanelActions deleteLabel="Delete 1 pack" />
+      </SamplePanel>
     ),
   },
   {
