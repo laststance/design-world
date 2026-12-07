@@ -131,5 +131,5 @@ test('shares the project skills: a file under .claude/skills/ is no ignored path
 
   // Assert
   expect(isSkillIgnored, 'a project skill is ignored').toBe(false)
-  expect(isAgentStateIgnored, 'the agents\' own state is ignored').toBe(true)
+  expect(isAgentStateIgnored, "the agents' own state is ignored").toBe(true)
 })
