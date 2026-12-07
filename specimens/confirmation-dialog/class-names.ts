@@ -42,7 +42,7 @@ export const SAMPLE_RESULT_CLASS =
   'w-full max-w-60 rounded-md border border-white/10 bg-neutral-950 px-2 py-1.5 text-xs text-neutral-200'
 
 /**
- * The row of buttons of the two confirmations: the shared row (`DIALOG_ACTIONS_CLASS`) with 8px under it in place of 24px,
+ * The row of buttons of the two confirmations: the dialogs' shared row of buttons with 8px under it in place of 24px,
  * because the line that says what the work does ({@link WORKING_LINE_ROOM_CLASS}) stands under the buttons and takes the rest
  * of the card's foot. The card is 20px taller than it was, not 50: at a phone's 342px stage it held 548px of the 576px that
  * the window leaves it, and a card that outgrew them scrolled its body with no sign of more.

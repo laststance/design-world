@@ -2794,11 +2794,13 @@ more>"`, and the test leaves that file out: a rule has no list of exceptions kep
   hidden from assistive technology from its first frame (`specimens/toast/use-toast-layers.ts`; one frame under reduced
   motion); the promo card stands in a slot of its own above the key like the other toasts; a dialog's waiting line stands
   **under** its buttons, over an invisible copy of its sentence, so that the centred card does not grow when the work starts
-  (`specimens/confirmation-dialog/WorkingLine.tsx`); the virtual keyboard sticks to the foot of the screen while it is raised
+  (`specimens/confirmation-dialog/WorkingLine.tsx`; it takes 20px of the card's foot, since a phone's 342px stage leaves the card 28px
+  of the 576px its window gives it, and a card that outgrew them scrolled its body with no sign of more); the virtual keyboard sticks to the foot of the screen while it is raised
   and only a field that it would cover is scrolled above it (`scrollDeltaToClearKeyboard`), so that a press on a field in view
   moves nothing; a copy button's glyphs all stand in one cell and cross-fade, so that the button is never empty between two
   of them, and its refusal line names the keys that copy by hand only where the main pointer is not a finger; a log that is
-  read from its end opens on its last lines (a column that stacks from its foot, `flex-direction: column-reverse`); a
+  read from its end opens on its last lines (a column that stacks from its foot, `flex-direction: column-reverse`, with a scroll
+  shadow at the edge it opens past, so that the area says there is more above); a
   catalogue page holds 24 cards, so that its grid is taller than a laptop's window and the one box that scrolls; a
   quick-action menu that the keyboard opened has its first shortcut focused; the label of a button on a rail stands on one
   line. Test: `tests/site/interaction-one-offs.spec.ts` reads each of them, and fails on the build of f916adbc.
