@@ -58,9 +58,21 @@ export const PINNED_REGION_CLASS = {
   focus: 'outline-2 -outline-offset-2 outline-white',
 } as const
 
-/** The box that shows what the editor keeps: monospace markup, wrapped, never wider than the page. */
-export const KEPT_CLASS =
-  'overflow-x-auto whitespace-pre-wrap break-words rounded-lg border border-white/10 bg-neutral-950 p-3 font-mono text-xs leading-5 text-neutral-200'
+/**
+ * A scroll shadow on the box's ground (`--color-neutral-950`): two covers that move with the content and hide an edge
+ * once the reader has reached it, over two light edges that stay with the box, so that a phone, which draws no scroll
+ * bar, shows that more waits past a side. The pattern of the scroll view's `pane-cue`, along the x axis.
+ */
+const SCROLL_SHADOW_X_CLASS =
+  '[background:linear-gradient(to_right,var(--color-neutral-950)_30%,transparent)_0_0/28px_100%_no-repeat_local,linear-gradient(to_left,var(--color-neutral-950)_30%,transparent)_100%_0/28px_100%_no-repeat_local,linear-gradient(to_right,rgb(255_255_255/0.2),transparent)_0_0/14px_100%_no-repeat_scroll,linear-gradient(to_left,rgb(255_255_255/0.2),transparent)_100%_0/14px_100%_no-repeat_scroll,var(--color-neutral-950)]'
+
+/**
+ * The box that shows what the editor keeps: monospace markup, never wider than the page. A tag or a word never breaks
+ * inside itself (`whitespace-pre`, where a wrap broke "Saturday.</p>" in the stage's 342px), so a line wider than the box
+ * scrolls inside it: the box is a named region that the keyboard reaches (`tabIndex`, `role`, `aria-label` on the
+ * element), with the ring that every control of the page draws.
+ */
+export const KEPT_CLASS = `overflow-x-auto rounded-lg border border-white/10 p-3 font-mono text-xs leading-5 whitespace-pre text-neutral-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${SCROLL_SHADOW_X_CLASS}`
 
 /** The small heading of a part of the page. */
 export const PART_HEADING_CLASS = 'text-sm font-semibold text-neutral-50'

@@ -606,6 +606,8 @@
     border-radius: 12px;
     background: #141414;
     overflow-wrap: anywhere;
+    /* The card is the container the room's side padding is measured against. */
+    container-type: inline-size;
   }
   .sp .wide {
     grid-column: 1 / -1;
@@ -702,6 +704,12 @@
     border: 1px solid #2e2e2e;
     border-radius: 14px;
     background: radial-gradient(120% 120% at 20% 0%, #26304a 0%, #121620 70%);
+  }
+  /* In a card under 17rem the room gives up 8px a side, so that a window beside a widened ornament keeps the width of "Evening". */
+  @container (max-width: 17rem) {
+    .sp .room {
+      padding-inline: 12px;
+    }
   }
   .sp .stack {
     display: grid;

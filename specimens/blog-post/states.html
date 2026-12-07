@@ -127,6 +127,8 @@
   }
   .sp .wide {
     grid-column: 1 / -1;
+    /* The card is the container the wireframes' widths are measured against. */
+    container-type: inline-size;
   }
   .sp .state {
     font-size: 0.875rem;
@@ -302,5 +304,11 @@
   }
   .sp .w768 .rel {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  /* In a card under 18rem the 768px frame takes more of it, so that each of its three related posts is as wide as the word "Related". */
+  @container (max-width: 18rem) {
+    .sp .w768 {
+      width: 92%;
+    }
   }
 </style>

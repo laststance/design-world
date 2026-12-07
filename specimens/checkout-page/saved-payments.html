@@ -409,6 +409,8 @@
     width: 100%;
     border-collapse: collapse;
     font-size: 0.875rem;
+    /* A column is as wide as its longest word at least: the card's break-anywhere would squeeze "Refunded" to the column's share. */
+    overflow-wrap: normal;
   }
   .sp .hist th,
   .sp .hist td {
