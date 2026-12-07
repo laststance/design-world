@@ -23,7 +23,7 @@ import { CATALOGUE_STATES } from './catalogue-states.tsx'
 /**
  * Card grid, Catalogue with category rail and pager: a made-up shelf of connectors. A rail of categories stands at the
  * start (a row of chips on a phone), the heading, the search field and the pager stay where they are, and only the grid
- * between them scrolls. Every card is as tall as the next, because the description is clamped to three lines. Choosing a
+ * between them scrolls. Every card is as tall as the next, because the description is clamped to three lines, and a page holds 24 of them, so that at a laptop's width the grid is taller than its window and is the one box that scrolls. Choosing a
  * category or typing in the search narrows the catalogue and goes back to page one; the count is said in a live region and
  * an empty result says so. Pressing a card only says which one it was.
  *
@@ -66,7 +66,7 @@ export default function CatalogueGrid(): ReactElement {
         <div className="flex shrink-0 flex-col gap-2 border-b border-neutral-200 bg-white p-4 pb-3">
           <div className="flex flex-wrap items-baseline justify-between gap-x-4">
             <h1 className="text-xl font-semibold">Connectors</h1>
-            <p className="text-sm text-neutral-600" role="status">
+            <p className="text-sm text-neutral-600 tabular-nums" role="status">
               {matches.length}{' '}
               {matches.length === 1 ? 'connector' : 'connectors'}
               {opened === ''

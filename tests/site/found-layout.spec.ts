@@ -368,14 +368,14 @@ test('the catalogue narrows to a category, counts what is left and goes back to 
   await page.setViewportSize({ width: 1280, height: 720 })
   await openSpecimen(page, CATALOGUE)
   await page.getByRole('button', { name: 'Next page' }).click()
-  await expect(page.getByText('Page 2 of 10')).toBeVisible()
+  await expect(page.getByText('Page 2 of 5')).toBeVisible()
 
   // Act
   await page.getByRole('radio', { name: 'Security' }).check()
 
   // Assert
   await expect(page.getByRole('status')).toContainText('14 connectors')
-  await expect(page.getByText('Page 1 of 2')).toBeVisible()
+  await expect(page.getByText('Page 1 of 1')).toBeVisible()
   await expectNoViolations(page)
 })
 
