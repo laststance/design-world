@@ -43,6 +43,7 @@ async function shownBands(page: Page): Promise<string[]> {
   )
 }
 
+// Each window gets its tests: the stage's phone window, a phone, a tablet and a laptop
 for (const width of [342, 390, 768, 1280]) {
   test.describe(`at ${String(width)} px`, () => {
     // protects=the band changes with the focused app by a press; fails_when=a press on an app leaves the band as it was, or shows two bands at once

@@ -38,6 +38,7 @@ async function lastLinesOf(
         node !== null;
         node = walker.nextNode()
       ) {
+        // Each word of the text node
         for (const match of node.textContent?.matchAll(/\S+/gu) ?? []) {
           const range = document.createRange()
           range.setStart(node, match.index)
@@ -60,6 +61,7 @@ async function lastLinesOf(
   )
 }
 
+// Each window gets a test of its own
 for (const width of WIDTHS) {
   // protects=the sample of one word on the last line draws one word, as its heading says, and the tied sample two, in the three engines; fails_when=the document's text-wrap-style: pretty pulls "of" (Chromium) or five words (WebKit) down to the last line of the first sample; no_claim=the columns drawn by hand above them
   test(`at ${String(width)} px the web sample ends on one word and the sample with the no-break space on two`, async ({

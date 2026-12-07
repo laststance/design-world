@@ -500,6 +500,7 @@ for (const { width, height } of [
   })
 }
 
+// Each window gets its tests of the arrow and the key's window
 for (const width of [342, 390, 768, 1280]) {
   test.describe(
     `level up at ${String(width)} px: the arrow and the key's window`,

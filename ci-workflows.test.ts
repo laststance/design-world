@@ -1455,6 +1455,7 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
       '@chromium',
       '@desktop',
       '@desktop',
+      '@desktop',
       '@chromium',
       '@desktop',
       '@chromium',

@@ -825,6 +825,7 @@ for (const variant of ['card', 'menu', 'panel', 'tray', 'column'] as const) {
   })
 }
 
+// One test for each of the five variants
 for (const variant of ['card', 'menu', 'panel', 'tray', 'column'] as const) {
   test(`the ${variant} variant's corners are concentric at every window width: the stage's 26px hold the bar's 17px, which hold the buttons' 10px`, async ({
     page,

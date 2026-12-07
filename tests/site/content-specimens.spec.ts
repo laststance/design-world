@@ -687,6 +687,7 @@ test('description list breaks the long values of its list between words and neve
         // Each word of each long value
         for (const value of values) {
           const walker = document.createTreeWalker(value, NodeFilter.SHOW_TEXT)
+          // Each text node of the value
           for (
             let node = walker.nextNode();
             node !== null;
