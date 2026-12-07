@@ -1,20 +1,29 @@
+import { readFileSync } from 'node:fs'
+
 import { expect, test } from 'vitest'
 
-import { loadCatalog } from './catalog.ts'
+import { entryById, loadCatalog, shownVariantsOf } from './catalog.ts'
+import {
+  DEVELOPMENT_QUESTION_FILES,
+  parseDevQuestions,
+} from './search-dev-set.ts'
+import { flaggedQuestions, nearRepeatsOf } from './search-proof-guards.ts'
 import {
   charactersOf,
-  isOnlyAName,
+  differencesOf,
+  isQuestionOnlyAName,
   languageGap,
   parseProof,
   parseQuestions,
   proofOf,
   proofPasses,
+  questionsHashOf,
   readProof,
   readQuestions,
   requiredQuestionCount,
   sharedRun,
   splitByLiveness,
-  textsOfEntry,
+  textsNotToCopy,
   wordsOf,
 } from './search-proof.ts'
 import type { SearchQuestion } from './search-proof.ts'
@@ -230,7 +239,7 @@ test('a question that is only the name of an entry, or one of its other names, i
 
   // Act
   const results = [name, otherName, description].map((question) =>
-    isOnlyAName(question, names),
+    isQuestionOnlyAName(question, names),
   )
 
   // Assert
@@ -276,58 +285,170 @@ test('the question file refuses a second question of an entry in a language, an 
   ])
 })
 
-test('the entries of an entry list give the texts a question must not copy: name, other names, both kinds of phrase, definition, use and checks', () => {
+test('the entries of an entry list give the texts a question must not copy: everything the development sets read, and the Japanese names', () => {
   // Arrange
   const entry = {
     title: 'Badge',
     otherNames: ['Count badge'],
+    namesJa: [{ name: 'バッジ', url: 'https://example.test/badge' }],
     describedAs: ['a number on an icon'],
     describedAsJa: ['アイコンの角の数字'],
     definition: 'A badge is a very small count.',
     usedFor: 'It shows how many.',
     checks: ['The count is read out.'],
+    notTheSameAs: [
+      { entry: 'tag', difference: 'A tag names, a badge counts.' },
+    ],
+    read: [
+      {
+        title: 'Badges',
+        url: 'https://example.test/read',
+        publisher: 'Example',
+        kind: 'article',
+        lookFor: 'The count.',
+      },
+    ],
+    see: [
+      {
+        title: 'A badge',
+        url: 'https://example.test/see',
+        publisher: 'Example',
+        kind: 'article',
+        lookFor: 'The corner.',
+      },
+    ],
   }
+  const variants = [{ title: 'Dot', keptBecause: 'It needs no number.' }]
 
   // Act
-  const texts = textsOfEntry(entry)
+  const texts = textsNotToCopy(entry, variants)
 
   // Assert
   expect(texts).toEqual([
     'Badge',
+    'A badge is a very small count.',
     'Count badge',
     'a number on an icon',
     'アイコンの角の数字',
-    'A badge is a very small count.',
     'It shows how many.',
     'The count is read out.',
+    'A tag names, a badge counts.',
+    'Badges',
+    'The count.',
+    'A badge',
+    'The corner.',
+    'Dot',
+    'It needs no number.',
+    'バッジ',
   ])
 })
 
 // What follows reads the files of the site, so that a new entry or a new question is judged at once
 
-test('no question of the search proof repeats a run of its entry’s text: four words in English, eight characters in Japanese', () => {
+/**
+ * A proof of two questions, as {@link proofOf} makes it, for the tests of what differs between two proofs.
+ *
+ * @param ranks - The rank of each of the two questions' entries.
+ * @param hash - The hash of the questions ranked.
+ * @returns The proof.
+ */
+function proofOfTwoQuestions(
+  ranks: [number | null, number | null],
+  hash: string,
+) {
+  return proofOf({
+    questionsSha256: hash,
+    ranking: 'words and meaning',
+    liveEntries: 2,
+    indexedPages: 4,
+    pending: 0,
+    questions: [
+      { entry: 'badge', language: 'en', text: 'one' },
+      { entry: 'drawer', language: 'ja', text: '二' },
+    ],
+    addressOf: new Map([
+      ['badge', BADGE],
+      ['drawer', DRAWER],
+    ]),
+    routesOf: ranks.map((rank) =>
+      rank === null
+        ? ['/atlas/other']
+        : [
+            ...Array(rank - 1).fill('/atlas/other'),
+            rank === 1 ? BADGE : DRAWER,
+          ],
+    ),
+  })
+}
+
+test('finds no difference between a proof and itself', () => {
   // Arrange
-  const catalog = loadCatalog()
-  const activeQuestions = splitByLiveness(
-    readQuestions(),
-    new Set(catalog.entries.map((entry) => entry.id)),
-  ).active
+  const proof = proofOfTwoQuestions([1, 2], 'a'.repeat(64))
 
   // Act
-  const copies = activeQuestions.flatMap((question) => {
-    const entry = catalog.entries.find(({ id }) => id === question.entry)
-    // An active question has its entry, so a missing one is no copy to report here
-    if (entry === undefined) {
-      return []
-    }
-    const run = sharedRun(question, textsOfEntry(entry))
-    return run === undefined
-      ? []
-      : [`${question.entry}:${question.language} copies "${run}"`]
-  })
+  const differences = differencesOf(proof, proof)
 
   // Assert
-  expect(copies).toEqual([])
+  expect(differences).toEqual([])
+})
+
+test('names a question whose rank moved by its entry and language, with the pages first, and the totals and the hash that moved, and never a word', () => {
+  // Arrange
+  const committed = proofOfTwoQuestions([1, 2], 'a'.repeat(64))
+  const fresh = proofOfTwoQuestions([1, 5], 'b'.repeat(64))
+
+  // Act
+  const differences = differencesOf(committed, fresh)
+
+  // Assert
+  expect(differences).toEqual([
+    `questionsSha256: ${'a'.repeat(64)} -> ${'b'.repeat(64)}`,
+    'totals.all.hits: 2 -> 1',
+    'totals.japanese.hits: 1 -> 0',
+    'drawer:ja: rank 2 -> 5, first /atlas/other, /atlas/components/drawer -> /atlas/other, /atlas/other, /atlas/other',
+  ])
+})
+
+test('names a question that only one of the two proofs holds, in either direction', () => {
+  // Arrange
+  const both = proofOfTwoQuestions([1, 2], 'a'.repeat(64))
+  const first = {
+    ...both,
+    questions: both.questions.slice(0, 1),
+  }
+
+  // Act
+  const lacking = differencesOf(first, both)
+  const surplus = differencesOf(both, first)
+
+  // Assert
+  expect(lacking).toEqual(['drawer:ja: not in the committed results'])
+  expect(surplus).toEqual(['drawer:ja: not in the fresh ranking'])
+})
+
+/**
+ * The questions that the proof's checks flag and that wait for their replacement, each as `entry:language rule`, in the
+ * order of the file. The list is empty: the 22 questions that the checks flagged when they were widened (#357) were
+ * replaced by a writer who saw only an entry's title and its area (README, "The search proof"), the replacements were
+ * frozen, and no question is flagged now. A question flagged that is not listed fails the test below; a list that holds
+ * ids holds questions that await a writer who has never seen the entry's text, and says so in the pull request.
+ */
+const FLAGGED_AND_AWAITING_REPLACEMENT: string[] = []
+
+test('the questions that the proof’s checks flag are the ones listed as awaiting their replacement, and none is listed: a name held, or a run of the entry’s texts copied, whatever the entry’s page, its sources and its variants say', () => {
+  // Arrange
+  const catalog = loadCatalog()
+
+  // Act
+  const flagged = flaggedQuestions(readQuestions(), (id) => {
+    const entry = entryById(catalog, id)
+    return entry === undefined
+      ? undefined
+      : { entry, variants: shownVariantsOf(catalog, entry) }
+  }).map(({ entryId, language, rule }) => `${entryId}:${language} ${rule}`)
+
+  // Assert
+  expect(flagged).toEqual(FLAGGED_AND_AWAITING_REPLACEMENT)
 })
 
 test('no question of the search proof is only the name of an entry or one of its other names', () => {
@@ -340,7 +461,7 @@ test('no question of the search proof is only the name of an entry or one of its
 
   // Act
   const justNames = readQuestions()
-    .filter((question) => isOnlyAName(question, names))
+    .filter((question) => isQuestionOnlyAName(question, names))
     .map((question) => `${question.entry}:${question.language}`)
 
   // Assert
@@ -404,6 +525,7 @@ test('puts the rank of the entry a question asks for into the proof, with the fi
 
   // Act
   const proof = proofOf({
+    questionsSha256: '0'.repeat(64),
     ranking: 'words and meaning',
     liveEntries: 2,
     indexedPages: 5,
@@ -430,7 +552,6 @@ test('puts the rank of the entry a question asks for into the proof, with the fi
     {
       entry: 'badge',
       language: 'en',
-      text: 'the little red number on an app icon',
       address: BADGE,
       rank: 5,
       top3: [
@@ -443,7 +564,6 @@ test('puts the rank of the entry a question asks for into the proof, with the fi
     {
       entry: 'drawer',
       language: 'ja',
-      text: '画面の端からすっと出てくる板のようなもの',
       address: DRAWER,
       rank: 1,
       top3: [DRAWER, BADGE],
@@ -464,6 +584,7 @@ test('counts a question whose entry the search did not rank at all as a miss wit
 
   // Act
   const proof = proofOf({
+    questionsSha256: '0'.repeat(64),
     ranking: 'words and meaning',
     liveEntries: 1,
     indexedPages: 3,
@@ -489,6 +610,7 @@ test('totals the hits of all the questions and of each language, with the share 
 
   // Act
   const proof = proofOf({
+    questionsSha256: '0'.repeat(64),
     ranking: 'words and meaning',
     liveEntries: 4,
     indexedPages: 9,
@@ -523,6 +645,7 @@ test('refuses to pair the questions with answers when there are not as many answ
   // Act
   const pairing = () =>
     proofOf({
+      questionsSha256: '0'.repeat(64),
       ranking: 'words and meaning',
       liveEntries: 1,
       indexedPages: 1,
@@ -544,6 +667,7 @@ test('the proof passes at 19 hits of 20 questions and fails at 18, whatever the 
         topRanks: 3,
         requiredHitPercent: 95,
         ranking: 'words and meaning',
+        questionsSha256: '0'.repeat(64),
         totals: {
           liveEntries: active,
           indexedPages: active,
@@ -579,7 +703,7 @@ test('the proof file refuses a key it does not know', () => {
   expect(parsing).toThrow('lib/search-results.json is wrong')
 })
 
-test('the recorded results are those of the questions asked now: the same entries, languages and words, in the order of the question file, with the counts of the live entries', () => {
+test('the recorded results are those of the questions asked now: the same entries and languages, in the order of the question file, with the counts of the live entries', () => {
   // Arrange
   const catalog = loadCatalog()
   const { active, pending } = splitByLiveness(
@@ -592,12 +716,8 @@ test('the recorded results are those of the questions asked now: the same entrie
 
   // Assert
   expect(
-    proof.questions.map(({ entry, language, text }) => ({
-      entry,
-      language,
-      text,
-    })),
-  ).toEqual(active)
+    proof.questions.map(({ entry, language }) => ({ entry, language })),
+  ).toEqual(active.map(({ entry, language }) => ({ entry, language })))
   expect(proof.totals.liveEntries).toBe(catalog.entries.length)
   expect(proof.totals.pending).toBe(pending.length)
   expect(proof.totals.all.active).toBe(active.length)
@@ -636,6 +756,54 @@ test('the recorded results were ranked as the search box ranks, by the words and
 
   // Assert
   expect(ranking).toBe('words and meaning')
+})
+
+/**
+ * The SHA-256 of the frozen questions ({@link questionsHashOf}: entry, language and words, in the order of the file).
+ * Changing it takes a new measure of the proof and the reason in the pull request, with the ids of the questions touched
+ * (written at {@link readQuestions}); nobody who has read the questions while the search was tuned changes it.
+ */
+const FROZEN_QUESTIONS_SHA256 =
+  '29fd1b6359fbe2454ec2b2419c36c1a0c7b30b35446dbcae5ff107139d221365'
+
+test('the questions are the frozen ones: a question reworded, added, removed or moved fails until the hash is changed on purpose, with a new measure and the reason in the pull request', () => {
+  // Arrange
+  const questions = readQuestions()
+
+  // Act
+  const hash = questionsHashOf(questions)
+
+  // Assert
+  expect(hash).toBe(FROZEN_QUESTIONS_SHA256)
+})
+
+test('the recorded results were ranked from the frozen questions, so that a results file of other questions is never the proof', () => {
+  // Arrange
+  const proof = readProof()
+
+  // Act
+  const hash = proof.questionsSha256
+
+  // Assert
+  expect(hash).toBe(FROZEN_QUESTIONS_SHA256)
+})
+
+test('no development question nearly repeats a question of the proof of the same entry and language, by a run of four words or eight characters or by an overlap of 0.6 of the shorter one’s content words or character pairs: the exam is not in the practice book', () => {
+  // Arrange
+  const developmentQuestions = DEVELOPMENT_QUESTION_FILES.flatMap((file) =>
+    parseDevQuestions(JSON.parse(readFileSync(file, 'utf8'))).map(
+      (question) => ({ ...question, id: `${file} ${question.id}` }),
+    ),
+  )
+
+  // Act
+  const pairs = nearRepeatsOf(readQuestions(), developmentQuestions).map(
+    ({ entryId, language, developmentId }) =>
+      `${entryId}:${language} is repeated by ${developmentId}`,
+  )
+
+  // Assert
+  expect(pairs).toEqual([])
 })
 
 test('at least 95 in 100 of the active questions find their entry among the first three results of the site’s search', () => {

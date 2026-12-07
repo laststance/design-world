@@ -439,6 +439,8 @@ test('the content comes from its files through the catalog alone: of the modules
     'scripts/fix-writing.ts',
     // The proof file by which a script knows the server of the build it started
     'scripts/own-build-server.ts',
+    // The development questions it takes the near-repeats of the search proof out of (pnpm search:dev:prune)
+    'scripts/prune-near-repeats.ts',
     // The result files of the production QA that its page jobs wrote, the merged result and the summary it writes, and the code of the folders a page is made from, to find the files of lib/ it is rendered from
     'scripts/pull-request-qa.ts',
     // The plan file of a run of the production QA (the pages it opens)
@@ -449,6 +451,8 @@ test('the content comes from its files through the catalog alone: of the modules
     'scripts/qa-record.ts',
     // The search index a build writes (dist/blume-search.json) and the development questions (lib/search-dev-questions.json), neither of them content
     'scripts/search-dev-set.ts',
+    // The two files for the writer of the questions that replace the flagged ones, in a folder outside the repository (pnpm search:proof:flags)
+    'scripts/search-proof-flags.ts',
     // The search proof's results, which it writes (pnpm search:proof)
     'scripts/search-proof.ts',
     // The files of the owner's tried ideas, which the ledger of destinations counts by hash; no content of the site

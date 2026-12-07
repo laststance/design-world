@@ -134,6 +134,149 @@ A reference site about interface design for developers who build UI with a codin
   float in place of int8 (the same, within one question); lower-casing the text before the tokenizer (1675 against 1677);
   the entries that no word found (above). An upgrade of Blume needs the layer made anew; `lib/search-meaning.test.ts`,
   `lib/blume-search.test.ts`, `scripts/blume-search-patch.test.ts` and `tests/site/search-meaning.spec.ts` fail without it.
+- Round 8 (2026-12-06, issue #361) kept nothing, and says why. The read questions (1,774 once the proof's near repeats
+  were pruned) were split once by `sha256("round8:<entry id>")`: a first byte that is even sends the entry's questions to
+  a half that is read and tuned on (A, 857), an odd one to a half that is only scored (B, 917). Round 7 gives A 788 and B
+  833 (English 411 of 444, Japanese 422 of 473). Of A's 69 misses the words' pool of 200 held the entry 67 times; 41
+  stood 4th to 12th (behind a `notTheSameAs` sibling 20, an entry of the same area 16, another 5) and 26 further down
+  (8, 9 and 9). Either signal alone puts the entry in the first three for 849 of B against the fusion's 833, so no
+  fusion of these two signals can gain more than 16 there, and the meaning alone puts it there for 690. Some sixty
+  variants moved B by 3 or less, or lowered it (A and B, B first): the words' share at 0.5 and 0.4 (826, 802), the words'
+  value to the power 0.9, 0.8, 0.75, 0.7, 0.65, 0.5 and 0.33 (834, 834, 835, 836, 834, 834, 823; 0.7 was first kept and
+  then taken out: one of sixty variants at 3 of 917 is the noise of the choice, and with it the proof gave 169), the
+  words' rank in place of their value (826), the meaning's foot at the 10th or the 40th entry (827, 832), a share for
+  each language (825 to 834), a weight for each bag and each language fitted on A (834), a share that follows the words'
+  confidence (827 to 835), the coverage power at 1.5 and 3 (833, 827), a text-only share of 0.3 and 0.7 (832, 830),
+  other field weights (831 to 833), a pool of 500 (833), a second coverage by the rarity of a term among the first 10, 20
+  or 40 pages (826 to 829), Japanese questions without their all-hiragana pairs or their lone Han characters (827, 821),
+  a Japanese pair's weight of 0.5 or 1.5 in the coverage (828, 831), the meaning of the vocabulary's English beside a
+  Japanese question's (825 to 832), the bags centred (830, 832), each entry's bags minus its siblings' or its nearest
+  entries' (811 to 830), each phrase's own vector, best or best three (810 to 829), the siblings' differences in a bag
+  or a fourth bag (836 with English lower, 825), the "Not the same as" lines left out or moved to the entry they describe
+  (829 to 833), and a penalty for the entries that stand in the first three for many other entries' phrases (807 to
+  834). Half of the Japanese vocabulary dropped costs 7 of the 1,774, so more rows are no lever either. The misses
+  gather on the entries whose meaning stands nearest another entry's: the third most alike (a cosine of 0.825 or more to
+  its nearest) misses 12.4 % of its questions, the other two thirds 7.6 % and 6.0 %. Four fresh writers, who saw the
+  entry pages and never a question, rewrote 141 of those 154 entries: they replaced the phrases all of whose words the
+  entry held elsewhere (283 English, 85 Japanese) with phrases that tell the entry from its nearest, and filled the lists
+  to twenty (101 more). A rose to 790, B fell to 826 (English 413, Japanese 413: the Japanese questions of entries the
+  writers had not touched lost 6), so the phrases were taken back. The proof, asked once on the search as it is, counts
+  only: 170 of 180 (English 85, Japanese 85), as #358 measured. From round 8 on a change is kept only when B rises by 9
+  or more (a point of 917) and no language falls.
+- Round 9 (2026-12-07, issue #361) kept nothing either: neither of the two levers that round 8 left reached the bar of
+  B 842 (833 and 9) with no language lower, so the proof was not asked again and stays at 170. Lever 1, a stronger
+  meaning signal, measured offline (each model's own tokenizer and mean in Python, the questions read through the table
+  cut to the catalog's pieces as the site's file holds it, the same three bags, the share of each language chosen on A;
+  sizes are the cut table and the entries' vectors in int8, gzipped). Today's `potion-multilingual-128M` gives B 685
+  there by the meaning alone (English 355, Japanese 330; 690 on the site) and 831 fused (411, 420; 833 on the site),
+  3.1 MB. English: `minishlab/potion-retrieval-32M` (MIT; alone 378, fused 405, 4.0 MB), `minishlab/potion-base-32M`
+  (MIT; 400, 414, 3.7 MB; 413 at 256 numbers, 2.0 MB), `sentence-transformers/static-retrieval-mrl-en-v1` (Apache-2.0;
+  361, 407, 7.6 MB; 340 and 402 at 256), `sentence-transformers/static-similarity-mrl-multilingual-v1` (Apache-2.0;
+  387, 416, 8.7 MB; 379 and 417 at 256, 2.2 MB). Japanese: the same multilingual model (339, 415 at 1,024 numbers; 420
+  at 512, 4.4 MB) and `hotchpotch/static-embedding-japanese` (MIT; 383 alone, 424 fused with its Japanese bag alone,
+  7.8 MB; 422 at 512, 3.9 MB; 418 at 256, 2.0 MB). The best pair, the multilingual similarity model at 256 numbers for
+  English and the Japanese model at 1,024 for Japanese, gives B 841 (417, 424) for about 10 MB against today's 3.3; an
+  average of either with today's model gives 840 for about 13 MB. Read through the whole tables, not cut, the averages
+  reached 844 and 845, which a file of the catalog's pieces cannot give. The meaning alone gained up to 45 for
+  English and 53 for Japanese, and the fusion kept 6 and 4 of them (against 831 in the same measure): the words already
+  find what the better meaning finds. A sentence encoder run at build time embeds the entries but not a reader's question, so it cannot help, and a
+  model in the browser stays out of bounds for its weight. Lever 2, phrases added and none replaced: with the cap raised
+  to thirty for the trial, four fresh writers, who saw each entry's page and the pages of its `notTheSameAs` entries and
+  its three nearest by meaning and never a question, added up to ten phrases of each language (1,540 English, 1,540
+  Japanese) to the 154 entries nearest another entry by meaning (a cosine of 0.829 or more), saying what tells each from
+  its neighbours. A 788 to 787 (English 385 to 381, Japanese 403 to 406), B 833 to 816 (English 411 to 409, Japanese
+  422 to 407); a field length of 0.5 or 0.75 (B 818, 821) or a coverage power of 2.5 (817) did not mend it. The loss is
+  in the words (alone, B 806 to 791; the meaning of the new phrases with the old words gives 832): a third of the
+  entries holding half as many phrases again draws the questions of the other two thirds (the Japanese questions of
+  untouched entries in B lost 16 and gained none). The phrases and the cap were taken back. What the evidence leaves:
+  phrases added to every entry alike, as round 5 added its second ten, so that no third outweighs the rest, or a words'
+  coverage that a page's number of phrases does not tilt; a meaning model alone is worth at most 8 of B at three times
+  the file.
+- Round 10 (2026-12-07, issue #361) kept nothing, and stopped at its pilot. The lever was phrases added evenly to every
+  live entry, up to ten more of each language (the cap raised to thirty for the trial), by fresh writers who saw each
+  entry's page and its `notTheSameAs` entries' pages and never a question, each new phrase checked by a script to bring a
+  content word (a pair of characters with a kanji or katakana in Japanese) that no field of the entry held, and to be no
+  name of the entry or of a neighbour. A pilot of 60 entries (`sha256("round10:<id>")`, 30 of A's and 30 of B's) was to
+  decide before the other 401 were written: 59 got ten of each language (text-truncation none, two writers crossed on it),
+  with no phrase the check flagged. A 788 to 786, B 833 to 821 (English 411 to 408, Japanese 422 to 413; dev 438 to 436,
+  fresh 320 to 315, spent 353 to 345, meaning 381 to 382, reviewers and names as they were). B's questions of the 30
+  pilot entries went from 100 to 99 of 109, the rest of B from 733 to 722 of 808 (Japanese 374 to 365), so the rule of the
+  pilot (its B entries do not rise and the rest of B falls) stopped the round. Both signals lost: the words alone on B 806
+  to 797, the meaning alone 690 to 676 (English 356 to 350, Japanese 334 to 326). An entry with thirty phrases matches more
+  questions in the words (its keyword field's median grew to 1,739 characters against 1,079) and its bags' means lie
+  nearer more questions in the meaning, and the ten new phrases did not lift its own questions. The search file grew
+  from 787,637 to 818,194 bytes gzipped for the 60 entries (3.9 %, about 30 % if all 461 had theirs); the index build was
+  timed at 611 to 775 ms on the base and 976 to 1,142 ms on the pilot on a loaded machine, not alternated, so no number of
+  the build is claimed. Round 5's second ten gained 1.9 points when every entry had ten; a third ten does not gain on the
+  entries that get it, so writing it for all 461 was not done. The proof was not asked again and stays at 170.
+- Round 11 (2026-12-07, issue #407) kept nothing. Round 8's split and bar held, and on `main` of that day the base was A
+  788 (English 385, Japanese 403) and B 833 (411, 422). Three levers of different kinds each missed the bar, so the
+  round stopped by its rule and the proof was not asked. The first kept a family together: after the fusion, a row near
+  the top was followed at once by its best-ranked `notTheSameAs` sibling that the words found in the first twelve. With
+  the first row's sibling pulled up, A was 786 and B 834 (413, 421). The settings best on A pulled a sibling only when it
+  held 0.8 or 0.7 of its anchor's value (A 790), and gave B 830 and 829. A pull lifts a sibling into the first three as
+  often as it pushes a right entry out of third place (on A, 5 to 10 lifted against 7 to 25 pushed out). The second was a
+  late interaction over the table the dialog already fetches. Each piece of the question is matched with the closest
+  piece of each of the entry's three texts (the cosine of the table's rows), weighted by the piece's norm, and averaged.
+  Alone it puts the entry in the first three for B 768 against the bags' 690 (A 733 against 645), the strongest meaning
+  signal measured so far. Fused beside the words and the bags at 0.55, 0.25 and 0.20, chosen on A among some twenty
+  shares and ten ways of weighting, cutting and thresholding, it gave A 799 (391, 408) and B 840 (418, 422). The third
+  was a listwise linear reranker of the fusion's first 30 pages over nine features: the words' value and place, each
+  bag's cosine and each bag's late interaction scaled as the meaning is, and whether the page is an entry, with a second
+  weight vector for Japanese. It was fitted only on questions written for it. Four fresh writers, who saw each entry's
+  title, its area and the names to avoid and never a question, wrote 1,844. The proof's own guards (`flagOf`) dropped 470
+  that copied a run of the entry's texts and 68 that the vocabulary turns into a name, and a script dropped 57 that
+  nearly repeated a question of the proof or the held half and printed only their count. That left 1,249 (English 602,
+  Japanese 647, 450 entries). The rule of the choice among 50 settings was written down before any was scored: the best
+  of a two-fold cross-validation on those questions (1,104 to 1,137 of 1,249), with no look at A or B. It gave A 801
+  (395, 406) and B 841 (422, 419). English rose on every set (training +20, A +10, B +11) and Japanese did not hold
+  (+13, +3, -3), so B rose by 8 with Japanese lower. A reader would have paid the entries' pieces in the meaning file
+  (192,183 bytes gzipped, 5.7 % of its 3,345,214) and the late interaction on each question (a median of 58 ms on the
+  development machine under a load average near 30, which claims nothing for a reader's device). What the evidence
+  leaves: the late interaction is a better meaning signal than the bags, and a reranker over it lifts English questions
+  on three sets of questions it was not fitted on; neither moves B by 9 with Japanese held.
+- Round 12 (2026-12-07, issue #410) kept round 11's reranker for English questions. The one candidate was written down
+  before anything was scored: the reranker with its weights as fitted reorders the first 30 rows of a question that
+  holds no Japanese character, and a question that holds one is ranked as before (that choice came from B's Japanese
+  count, so B could not judge it). It was judged once on a new set C, `lib/search-round12-questions.json`: four fresh
+  writers, from each entry's title, area and names to avoid, wrote 1,844 questions; the proof's guards dropped 553, and
+  a script dropped 462 near a question of the proof, the held half, A, B or round 11's training set, printing counts
+  only; 829 stayed (English 382, Japanese 447, 414 entries). The bar, also written before: English up by 1 % of C's
+  English questions (wins minus losses) and every Japanese row as before. English rose from 316 to 331 (+20, -5; first
+  one 229 to 255), Japanese stayed at 391 with every row in place, and the harness agreed with `searchRoutes` on every
+  place. Built into the patch (`rerankFused` in `src/search/meaning.ts`, called by `queryOramaFused`), it gives A 798
+  (English 395) and B 844 (English 422) exactly as the fit did. The meaning file holds each entry's three texts as their
+  distinct pieces (its second form, `DWSM2`) and weighs 3,538,261 bytes (193,047 more); in Chromium on the development
+  machine at rest an English question's reorder takes a median of 52 ms (p90 65 ms), a Japanese question nothing more.
+  The proof, asked once: 170 of 180 (English 85, Japanese 85), as before. The held half, asked once: 326 of 360
+  (English 169 of 178, Japanese 157 of 182). C is a read set from now on: the next round must write its own.
+- Round 13 (2026-12-08, issue #417) gave a question that holds a Japanese character a reranker of its own. Round 7's
+  fusion, the order a Japanese question had, missed 39 of A's 442 Japanese questions and 56 of C's 447, most within the
+  first 30 rows, and the meaning was the weak side (the entry beyond the 30th by the meaning alone for a third of the
+  misses). Measured on A, C and round 11's training set T (1,536 Japanese questions; B unread): a second table,
+  `hotchpotch/static-embedding-japanese` (MIT), fused with no fitting moved A and C by -5 to +7; whole words of
+  `Intl.Segmenter('ja')` beside the pairs lowered A and C in every form (so the engines' segmenters were not compared); a
+  reranker over 50 rows gained nothing over 30; the English words the vocabulary gives a question, as features, gained
+  nothing. A reranker over round 11's features and the second table's cosine and late interaction of each text gave a
+  three-fold cross-validation over the entries of T, A and C a paired gain of +26 at 512 numbers (+27 at 1,024, +23 at
+  256, +18 without the table). The candidate was written down at 00:39:16 JST, before the set that judged it existed:
+  those weights, fitted at L2 10 on the 1,536 questions, at 512 numbers, a page that is no entry keeping its place (its
+  weight was taught by 10 rows of 1,536), English as round 12 ranks it; the bar, Japanese wins minus losses of at least
+  1 % of the new set's Japanese questions and every English row in place. The set D: four fresh writers (opus), from
+  each entry's title, area and names to avoid, wrote 1,844 questions; the proof's guards dropped 530, and a script
+  dropped 499 near a question of the proof, the held half, A, B, C or T, printing counts only; 815 stayed (English 389,
+  Japanese 426, 406 entries). Scored once: Japanese 374 to 386 (+15, -3; first one 310 to 322), English 348 with every
+  row in place, the harness agreeing with `searchRoutes` on every place. Built into the patch (`rerankFused` with
+  `RERANK_WEIGHTS_JAPANESE`; the dialog's client fetches `/search-meaning-ja.bin.gz` the first time a question holds a
+  Japanese character, `holdsJapanese`), it gives every Japanese question of A, C, T and D the harness's place and every
+  English question round 12's. The Japanese table is cut by `pnpm meaning:make` (`JAPANESE_MODEL` in
+  `lib/search-meaning-model-files.ts`, a fixed revision and the files' hashes) into `features/search-meaning/data-ja/`,
+  and its file weighs 4,215,004 bytes gzipped, fetched only for a question that holds a Japanese character
+  (`tests/site/search-meaning.spec.ts` counts the requests). In Chromium on the development machine (load average 5 to 7) a Japanese question's reorder takes a median of 135 ms (p90 157 ms) and its whole answer 170 ms (p90 197 ms), an
+  English one's reorder 60 ms (p90 69 ms) as before. The proof, asked once: 172 of 180 (95.6 %; English 85 of 90,
+  Japanese 87 of 90), over the 171 it needs. D is a read set
+  from now on (`lib/search-round13-questions.json`, 814 questions: one of D's that the development set's guard catches
+  and the proof's `flagOf` did not is left out); the next round must write its own.
 - The same patch also changes what a reader sees of a search, and none of how it ranks (the little words, the plural
   fold and the separator moved from `orama-index.ts` to `src/search/words.ts`, which the dialog's marks read too):
   the dialog's `highlight` marks whole words the way the index matches them, its windows of text begin and end
@@ -178,7 +321,7 @@ A reference site about interface design for developers who build UI with a codin
   The procedure lives there, not here.
 - Production is this project's staging: a merge to `main` is the production deploy, and the production QA is the
   judgement. CI is a rough cutoff ahead of it, never a gate that lengthens the cycle. A pull request merges when its
-  quick checks (Build, TypeCheck, Lint, Format, Test and Fallow) are green and its diff is read. E2E and Walk run on
+  quick checks (Build, Search proof, TypeCheck, Lint, Format, Test and Fallow) are green and its diff is read. E2E and Walk run on
   every pull request and on `main`, and are no merge gate: what they find is fixed in a later pull request. No check is
   removed or weakened, and `main` must be all green when a version is tagged (`pnpm qa:release`).
 - Nobody answers a question in any of the three skills: take the recommended option, write the choice down, and never
@@ -263,8 +406,9 @@ A reference site about interface design for developers who build UI with a codin
   - `galleries/`: the Galleries page's two lists and the pick page (`gallery-lists.ts`, `pick-view.ts`,
     `gallery-markdown.ts`, `GalleryRows.astro`, `PickRows.astro`, `PickPage.astro`).
   - `licence/`: the licence page's links. `page-actions/`: "Copy page" and "Report a problem".
-  - `search-meaning/`: the meaning layer's file (`meaning-file.ts` packs the committed table in `data/` with the entries'
-    vectors; `meaning-endpoint.ts` is the prerendered route `/search-meaning.bin.gz`, an entry point of `.fallowrc.json`),
+  - `search-meaning/`: the meaning layer's files (`meaning-file.ts` packs the committed table in `data/` with the entries'
+    vectors, and the Japanese table in `data-ja/` the same way; `meaning-endpoint.ts` and `meaning-ja-endpoint.ts` are
+    the prerendered routes `/search-meaning.bin.gz` and `/search-meaning-ja.bin.gz`, entry points of `.fallowrc.json`),
     the model's licence (`data/LICENSE-MODEL.txt`), the tokenizer's proof against the model's own and the budget of the
     file (`tokenizer.test.ts`, `meaning-budget.test.ts`). The maker's modules are in `lib/search-meaning-*.ts`
     (`lib/search-meaning.ts` is the one file that imports the layer of Blume's patch) and `scripts/make-search-meaning.ts`.
@@ -326,7 +470,7 @@ no-preference`.
   `CHANGELOG.md`: the counts of the catalog and the names added since the last tag.
   `search-dev-set.ts` (`pnpm search:dev`, after `pnpm build`) ranks the development questions with the search box's own
   engine and prints the top-3 rate (by language, by area and by group, a group being a file) and the misses. The
-  questions are in seven files of `lib/`:
+  questions are in nine files of `lib/`:
   `search-dev-questions.json` (the first set, tuned on), `search-fresh-questions.json` (one English and one Japanese
   question for each of 183 entries, written by subagents that saw only the title and the area),
   `search-spent-questions.json` (round 3's held half: asked at the end of round 3, so read like the others since),
@@ -334,15 +478,50 @@ no-preference`.
   that a hash of the entry id, `sha256("round4:<id>")`, sends to reading), `search-reviewers-questions.json` (what four
   reviewers typed into the deployed box), `search-names-questions.json` (the Japanese names of plain parts that a
   reviewer typed alone, katakana and nothing else: they are names, so the test that no question is only a name of its
-  entry reads the English names) and `search-held-questions.json` (round 4's other 188 entries, held aside:
+  entry reads the English names), `search-round12-questions.json` (round 12's set C: two questions of each language
+  for each entry, written from its title and area alone, which judged the reranker once before it was read),
+  `search-round13-questions.json` (round 13's set D, made the same way, which judged the Japanese reranker once) and
+  `search-held-questions.json` (round 4's other 188 entries, held aside:
   `pnpm search:dev --held` prints counts alone, is asked once at the end of a piece of work and its file is never read
   while tuning; the next round needs a new held half). No question repeats four words or eight Japanese characters
   of any text of its entry, its sources and its variants, or is only a name of it (`lib/search-dev-set.test.ts`). The
   sets are read while tuning the ranking: never add a question's words to an entry, never let a rule name one entry, and
-  write the phrases of an entry (`describedAs`, up to twenty of each language) without opening any of the question files.
-  `check-live-site.ts` (`pnpm live production` or `pnpm live preview <branch>`; its rules in `live-site.ts`) asks the
-  deployed site what it answers. `daily-rebuild.ts` (`pnpm rebuild:daily`) asks Vercel for a new production build.
-  `.fallowrc.json` names each script as an entry point, one by one.
+  write the phrases of an entry (`describedAs`, up to twenty of each language) without opening any of the question files,
+  the nine above and `lib/search-questions.json`, the search proof's frozen questions (below), which nobody who tunes
+  the search or writes an entry's phrases ever opens. 75 questions that nearly repeated a proof question were taken out
+  of the sets on 2026-12-06 (#357): the first set is 223 English and 235 Japanese, the fresh set 181 and 181, the spent
+  set 197 and 201, the meaning set 208 and 215, the held set 178 and 183, the reviewers' group 50 and 58, so an entry no
+  longer has a question in each language in every set (the read sets are 1,775 questions, 1622 of them in the first three,
+  91.4 % as before).
+  - The search proof (`PRODUCT_GOAL.md`, "Proof"; `README.md`, "The search proof"): `lib/search-questions.json` holds the
+    questions (an entry, a language and the words), `lib/search-results.json` what the search gave (for each question
+    the rank of its entry and the three pages first, never a word of the question, and the SHA-256 of the questions that
+    were ranked), `pnpm search:proof` builds and writes it, and `lib/search-proof.test.ts` holds it: the questions are
+    frozen by a hash (a question reworded, added, removed or moved fails until the hash is changed on purpose, which
+    takes a new measure and the reason in the pull request; `readQuestions` says so), the results must carry that hash,
+    and the 95 % test reads the committed results. Because that test reads a file, the pull-request check "Search proof"
+    (the second job of `build.yml`, after Build: `pnpm search:proof:check`) ranks the questions again from the build's
+    files with the code the dialog runs (`readBuiltSearch` and `searchRoutes` of `lib/blume-search.ts`, also what
+    `pnpm search:dev` uses) and fails when the committed results differ from the fresh ranking, naming each difference
+    by an id, a rank and the pages, or when the rate is under 95 in 100; `tests/site/search-proof.spec.ts` still types
+    the questions into the real box, in Chromium, on `main`. The proof's copy check holds every question against the
+    texts the development sets read (and `namesJa`) and a name check flags a question that is a name of its entry, holds
+    its title or another name as whole words, holds a Japanese name after the search's own fold, or holds Japanese
+    words that the site's vocabulary turns into a name (`lib/search-proof-guards.ts`; `pnpm search:proof:flags --out
+<folder>` writes, outside the repository, the ids with the rule that flagged them and a brief of an entry's title,
+    its area's title and the language for a writer who has never seen the entry). The 22 questions that the widened checks flagged were replaced on 2026-12-06 by a writer who saw only each entry's title,
+    its area and the language, in four rounds (the third and fourth for `pointer:ja`, whose brief gained an `avoid` list of
+    names, vocabulary keys and synonym words); none is flagged now, and `FLAGGED_AND_AWAITING_REPLACEMENT` of
+    `lib/search-proof.test.ts` is empty (`README.md`, "The search proof", tells the story). Measured once after the hash
+    was set: 170 of 180, under the 171 needed, so the test of the 95 % rate is red, which is the proof's state: whoever
+    tunes the search starts from that number and never reads the proof's questions. No development question may nearly repeat a
+    proof question (a run of four words or eight characters, or 0.6 of the shorter question's content words or
+    character pairs): `pnpm search:dev:prune` removes them from the development sets, never from the proof, and the
+    test fails on a pair. A script that runs the proof or its checks prints ids, ranks and pages, never a question's
+    words; whoever tunes the search never reads the proof's questions or writes one.
+    `check-live-site.ts` (`pnpm live production` or `pnpm live preview <branch>`; its rules in `live-site.ts`) asks the
+    deployed site what it answers. `daily-rebuild.ts` (`pnpm rebuild:daily`) asks Vercel for a new production build.
+    `.fallowrc.json` names each script as an entry point, one by one.
   - The PR cycle's scripts. `qa-production.ts` (`pnpm qa:production`; its rules in `production-qa.ts`) opens every
     address of the deployed sitemap and every specimen page in three engines at three widths; on a deploy the workflow
     gives it the plan of `qa-plan.ts` (the pages the merge changed and a fixed sample; rules in `production-plan.ts`),

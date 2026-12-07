@@ -111,6 +111,25 @@ test('refuses a model whose table has no vector for some piece of the vocabulary
   )
 })
 
+test('reads a model whose table holds spare rows past its vocabulary, as the Japanese model does (32,768 rows for 32,702 pieces)', () => {
+  // Arrange
+  const folder = modelFolderOf('F32', [
+    [1, 2],
+    [3, 4],
+    [5, 6],
+    [7, 8],
+  ])
+
+  // Act
+  const model = openModel(folder)
+  const row = model.readRow(2)
+  model.close()
+
+  // Assert
+  expect(model.vocabulary).toHaveLength(3)
+  expect([...row]).toEqual([5, 6])
+})
+
 test('refuses to read a row outside the table', () => {
   // Arrange
   const model = openModel(

@@ -621,7 +621,7 @@ test("Blume's search fuses the words' order with the entries' closeness in meani
     ),
     clientFetchesAfterTheIndex:
       client.indexOf('await buildOramaIndex(') <
-      client.indexOf('void loadMeaning(opts.indexUrl)'),
+      client.indexOf('void loadMeaning(opts.indexUrl, MEANING_FILE)'),
     clientUnzipsInTheBrowser: client.includes(
       'new DecompressionStream("gzip")',
     ),
@@ -647,6 +647,98 @@ test("Blume's search fuses the words' order with the entries' closeness in meani
     clientUnzipsInTheBrowser: true,
     clientTellsTheWindow: true,
     clientKeepsTheWordsWithoutTheFile: true,
+  })
+})
+
+test("Blume's search puts the first thirty rows of the fused order in the order of round 11's reranker for a question that holds no Japanese character (and keeps a Japanese one in the fused order until the Japanese table has arrived), from the pieces of the entries' texts that the meaning file holds", () => {
+  // Arrange
+  const meaning = readFileSync(BLUME_MEANING, 'utf8')
+  const index = readFileSync(BLUME_SEARCH_INDEX, 'utf8')
+
+  // Act
+  const reading = {
+    meaningExportsTheReranker: meaning.includes('export const rerankFused'),
+    meaningReordersThirtyRows: meaning.includes(
+      'export const RERANK_ROWS = 30;',
+    ),
+    meaningWeighsTheWordsAsFitted: meaning.includes(
+      'words: 1.8717362433458484,',
+    ),
+    meaningWeighsTheLateInteractionAsFitted: meaning.includes(
+      'late: [1.2656139330167038, 1.5797858461327734, 1.0187924451404293],',
+    ),
+    meaningKeepsAJapaneseQuestionInTheFusedOrder: meaning.includes(
+      'if (fused.length < 2 || (isJapanese && japanese === undefined)) {',
+    ),
+    meaningFileHoldsTheTextsPieces: meaning.includes(
+      'readonly bagPieces: readonly Uint16Array[];',
+    ),
+    meaningFileIsTheSecondForm: meaning.includes('const MAGIC = "DWSM2\\n";'),
+    indexFusesThirtyRowsAtLeast: index.includes('Math.max(limit, RERANK_ROWS)'),
+    indexReordersTheFusedOrder: index.includes(
+      'return rerankFused(fused, words, meaning, query, term, japanese)',
+    ),
+  }
+
+  // Assert
+  expect(reading).toEqual({
+    meaningExportsTheReranker: true,
+    meaningReordersThirtyRows: true,
+    meaningWeighsTheWordsAsFitted: true,
+    meaningWeighsTheLateInteractionAsFitted: true,
+    meaningKeepsAJapaneseQuestionInTheFusedOrder: true,
+    meaningFileHoldsTheTextsPieces: true,
+    meaningFileIsTheSecondForm: true,
+    indexFusesThirtyRowsAtLeast: true,
+    indexReordersTheFusedOrder: true,
+  })
+})
+
+test("Blume's search puts the first thirty rows of a question that holds a Japanese character in the order of round 13's reranker, which reads the Japanese table beside the first and keeps a page that is no entry in its place, and the dialog fetches that table the first time a question holds a Japanese character", () => {
+  // Arrange
+  const meaning = readFileSync(BLUME_MEANING, 'utf8')
+  const client = readFileSync(BLUME_SEARCH_CLIENT, 'utf8')
+
+  // Act
+  const reading = {
+    meaningWeighsTheWordsAsFitted: meaning.includes(
+      'words: 1.999617784815197,',
+    ),
+    meaningWeighsTheJapaneseTableAsFitted: meaning.includes(
+      'japaneseCosines: [0.11444506057418306, 0.180860887199241, 1.9515750820258928],',
+    ),
+    meaningReadsTheJapaneseTableInLowerCase: meaning.includes(
+      'const japaneseText = term.toLowerCase();',
+    ),
+    meaningKeepsAPageThatIsNoEntryInItsPlace: meaning.includes(
+      'const entries = head.filter(({ isEntry }) => isEntry).toSorted(byReranker);',
+    ),
+    meaningTellsAJapaneseQuestion: meaning.includes(
+      'export const holdsJapanese = (term: string): boolean =>',
+    ),
+    clientNamesTheJapaneseFile: client.includes(
+      'const JAPANESE_MEANING_FILE = "search-meaning-ja.bin.gz";',
+    ),
+    clientFetchesItOnTheFirstJapaneseQuestion: client.includes(
+      'if (!isJapaneseAsked && holdsJapanese(query)) {',
+    ),
+    clientHandsItToTheFusedQuery: client.includes(
+      `        meaning,
+        japanese
+      );`,
+    ),
+  }
+
+  // Assert
+  expect(reading).toEqual({
+    meaningWeighsTheWordsAsFitted: true,
+    meaningWeighsTheJapaneseTableAsFitted: true,
+    meaningReadsTheJapaneseTableInLowerCase: true,
+    meaningKeepsAPageThatIsNoEntryInItsPlace: true,
+    meaningTellsAJapaneseQuestion: true,
+    clientNamesTheJapaneseFile: true,
+    clientFetchesItOnTheFirstJapaneseQuestion: true,
+    clientHandsItToTheFusedQuery: true,
   })
 })
 

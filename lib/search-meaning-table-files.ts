@@ -13,6 +13,15 @@ export const TABLE_FOLDER = pathToFileURL(
 )
 
 /** The file of the pieces, one on each line with its log probability after a tab (a plain text no formatter rewrites). */
+/**
+ * The folder of the Japanese table (search round 13): the same three files and the model's notice, cut from
+ * `hotchpotch/static-embedding-japanese` by `pnpm meaning:make`, and read by the build into the file a Japanese
+ * question fetches (`features/search-meaning/meaning-file.ts`).
+ */
+export const JAPANESE_TABLE_FOLDER = pathToFileURL(
+  join(process.cwd(), 'features', 'search-meaning', 'data-ja', '/'),
+)
+
 const PIECES_FILE = 'pieces.tsv'
 
 /** The file of the table: one int8 row of numbers for each piece. */

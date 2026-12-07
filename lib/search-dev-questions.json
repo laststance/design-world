@@ -1,11 +1,5 @@
 [
   {
-    "id": "en-001",
-    "language": "en",
-    "question": "small red circle with a count on top of a bell",
-    "entry": "badge"
-  },
-  {
     "id": "en-002",
     "language": "en",
     "question": "row of links at the top showing how deep in the site I am",
@@ -54,22 +48,10 @@
     "entry": "focus-ring"
   },
   {
-    "id": "en-010",
-    "language": "en",
-    "question": "blinking vertical line where I am typing",
-    "entry": "insertion-caret"
-  },
-  {
     "id": "en-011",
     "language": "en",
     "question": "popup in the middle that dims everything behind it",
     "entry": "modal"
-  },
-  {
-    "id": "en-012",
-    "language": "en",
-    "question": "page numbers under the search results for moving on to the following batch",
-    "entry": "pagination"
   },
   {
     "id": "en-013",
@@ -100,12 +82,6 @@
     "language": "en",
     "question": "circle that keeps rotating while the page loads",
     "entry": "spinner"
-  },
-  {
-    "id": "en-018",
-    "language": "en",
-    "question": "toggle that slides left or right to turn wifi on",
-    "entry": "switch"
   },
   {
     "id": "en-019",
@@ -174,18 +150,6 @@
     "entry": "hover-effect"
   },
   {
-    "id": "en-030",
-    "language": "en",
-    "question": "long title that is chopped short and ends in dot dot dot",
-    "entry": "text-truncation"
-  },
-  {
-    "id": "en-031",
-    "language": "en",
-    "question": "gap between lines of a paragraph that makes it cramped or airy",
-    "entry": "line-height"
-  },
-  {
     "id": "en-032",
     "language": "en",
     "question": "css way to line up buttons in a row and push the last one to the end",
@@ -228,12 +192,6 @@
     "entry": "banner"
   },
   {
-    "id": "en-039",
-    "language": "en",
-    "question": "notice inside the page, next to the thing it is about, not a popup",
-    "entry": "inline-alert"
-  },
-  {
     "id": "en-040",
     "language": "en",
     "question": "little arrow that moves with my mouse and becomes a hand on links",
@@ -268,12 +226,6 @@
     "language": "en",
     "question": "why my div ends up bigger than I asked once I add padding and a border",
     "entry": "css-box-model"
-  },
-  {
-    "id": "en-046",
-    "language": "en",
-    "question": "gap that separates one column from the next in a layout",
-    "entry": "gutter"
   },
   {
     "id": "en-047",
@@ -336,12 +288,6 @@
     "entry": "italic"
   },
   {
-    "id": "en-057",
-    "language": "en",
-    "question": "typewriter style code font where all letters are equally wide",
-    "entry": "monospaced-font"
-  },
-  {
     "id": "en-058",
     "language": "en",
     "question": "newspaper style font with tiny strokes sticking out from the tips of letters",
@@ -364,12 +310,6 @@
     "language": "en",
     "question": "row of small round faces stacked on top of each other with a +4 at the end",
     "entry": "avatar-group"
-  },
-  {
-    "id": "en-062",
-    "language": "en",
-    "question": "mobile app tab bar at the foot of the display with icons for home, search and profile",
-    "entry": "bottom-navigation"
   },
   {
     "id": "en-063",
@@ -516,22 +456,10 @@
     "entry": "status-dot"
   },
   {
-    "id": "en-087",
-    "language": "en",
-    "question": "the screen where I type my card number and shipping address to finish buying",
-    "entry": "checkout-page"
-  },
-  {
     "id": "en-088",
     "language": "en",
     "question": "page that lists what I put in my basket with quantities and the total price",
     "entry": "shopping-cart-page"
-  },
-  {
-    "id": "en-089",
-    "language": "en",
-    "question": "page with email and password boxes where I get into my account",
-    "entry": "sign-in-page"
   },
   {
     "id": "en-090",
@@ -684,12 +612,6 @@
     "entry": "orphan"
   },
   {
-    "id": "en-115",
-    "language": "en",
-    "question": "indented quotation set apart from the text with a vertical bar on its left",
-    "entry": "blockquote"
-  },
-  {
     "id": "en-116",
     "language": "en",
     "question": "forcing a really long word or url to wrap rather than overflow the container",
@@ -744,12 +666,6 @@
     "entry": "marquee"
   },
   {
-    "id": "en-125",
-    "language": "en",
-    "question": "background that moves slower than the front as I scroll so the page feels deep",
-    "entry": "parallax-scrolling"
-  },
-  {
     "id": "en-126",
     "language": "en",
     "question": "soft extruded buttons that share the page colour, lit by one bright shadow and one dark shadow",
@@ -766,12 +682,6 @@
     "language": "en",
     "question": "widths where the responsive layout flips to another arrangement",
     "entry": "breakpoints"
-  },
-  {
-    "id": "en-129",
-    "language": "en",
-    "question": "box that opens with a keyboard shortcut where I type the action I want to run",
-    "entry": "command-palette"
   },
   {
     "id": "en-130",
@@ -816,12 +726,6 @@
     "entry": "data-table"
   },
   {
-    "id": "en-137",
-    "language": "en",
-    "question": "little calendar that opens under a field so I can pick a day",
-    "entry": "date-picker"
-  },
-  {
     "id": "en-138",
     "language": "en",
     "question": "tiny arrow beside a folder label that rotates to open or close its contents",
@@ -850,12 +754,6 @@
     "language": "en",
     "question": "a wiggly line across a graph that shows how a number changes over weeks",
     "entry": "line-chart"
-  },
-  {
-    "id": "en-143",
-    "language": "en",
-    "question": "dropdown where I can tick several options and they all show in the box",
-    "entry": "multi-select"
   },
   {
     "id": "en-144",
@@ -1308,12 +1206,6 @@
     "entry": "breakout"
   },
   {
-    "id": "en-219",
-    "language": "en",
-    "question": "the imaginary line on which most letters stand",
-    "entry": "baseline"
-  },
-  {
     "id": "en-220",
     "language": "en",
     "question": "the height of uppercase letters, measured from where they sit",
@@ -1324,12 +1216,6 @@
     "language": "en",
     "question": "css unit that scales along with whatever text size the surrounding element has",
     "entry": "em"
-  },
-  {
-    "id": "en-222",
-    "language": "en",
-    "question": "shaving the dead space off the top and bottom of a block of text so it hugs its edges",
-    "entry": "text-box-trim"
   },
   {
     "id": "en-223",
@@ -1372,12 +1258,6 @@
     "language": "en",
     "question": "a guideline splitting a palette into a main, a secondary and an accent share",
     "entry": "sixty-thirty-ten-rule"
-  },
-  {
-    "id": "en-230",
-    "language": "en",
-    "question": "style conditions that apply only when the screen is a certain width or the user prefers dark",
-    "entry": "media-queries"
   },
   {
     "id": "en-231",
@@ -1866,18 +1746,6 @@
     "entry": "floating-action-button"
   },
   {
-    "id": "ja-069",
-    "language": "ja",
-    "question": "横線が三本重なったアイコンを押すとナビゲーションが開く",
-    "entry": "hamburger-menu"
-  },
-  {
-    "id": "ja-070",
-    "language": "ja",
-    "question": "名前の上にカーソルを置くだけで、その人の簡単な紹介がふわっと出る小さな枠",
-    "entry": "hover-card"
-  },
-  {
     "id": "ja-071",
     "language": "ja",
     "question": "サムネイルを押すと、暗くなった背景の上に大きく写真が開いて、矢印で次の写真に行けるもの",
@@ -1912,12 +1780,6 @@
     "language": "ja",
     "question": "操作の結果をひとこと知らせて、触らなくても自然に消える小さな通知",
     "entry": "toast"
-  },
-  {
-    "id": "ja-077",
-    "language": "ja",
-    "question": "ボタンにカーソルを重ねるとふわっと出る、機能名を示す小さなラベル",
-    "entry": "tooltip"
   },
   {
     "id": "ja-078",
@@ -1968,12 +1830,6 @@
     "entry": "comparison-slider"
   },
   {
-    "id": "ja-086",
-    "language": "ja",
-    "question": "名前の横についていて、オンラインか離席中かを色で伝える小さな点",
-    "entry": "status-dot"
-  },
-  {
     "id": "ja-087",
     "language": "ja",
     "question": "カード番号と届け先を入れて、買い物を完了させる画面",
@@ -1990,12 +1846,6 @@
     "language": "ja",
     "question": "会員がIDとパスの入力でサイトに入る玄関のページ",
     "entry": "sign-in-page"
-  },
-  {
-    "id": "ja-090",
-    "language": "ja",
-    "question": "大きな見出しと登録ボタンだけで、訪れた人に行動してもらうための一枚のページ",
-    "entry": "landing-page"
   },
   {
     "id": "ja-091",
@@ -2188,12 +2038,6 @@
     "language": "ja",
     "question": "表示されるとき、ゼロから最終の数字まで勢いよく増えていく数字",
     "entry": "count-up"
-  },
-  {
-    "id": "ja-123",
-    "language": "ja",
-    "question": "一文字ずつ打たれているように、順番に現れる文字",
-    "entry": "typewriter"
   },
   {
     "id": "ja-124",
@@ -2682,12 +2526,6 @@
     "entry": "icon"
   },
   {
-    "id": "ja-205",
-    "language": "ja",
-    "question": "クリックすると別のページに移れる、下に線の引かれた青い言葉",
-    "entry": "link"
-  },
-  {
     "id": "ja-206",
     "language": "ja",
     "question": "会社のサイトの隅に出ている、その会社を表す小さなマークや文字",
@@ -2860,12 +2698,6 @@
     "language": "ja",
     "question": "目的の位置を行き過ぎて、揺れ戻ってから落ち着く動き",
     "entry": "spring-animation"
-  },
-  {
-    "id": "ja-235",
-    "language": "ja",
-    "question": "アニメーションの途中の、決めた時点で押さえておく瞬間の状態",
-    "entry": "keyframe"
   },
   {
     "id": "ja-236",

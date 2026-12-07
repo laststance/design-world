@@ -1,16 +1,38 @@
 import { statSync } from 'node:fs'
+import { gzipSync } from 'node:zlib'
 
 import { expect, test } from 'vitest'
 
 import { loadCatalog } from '../../lib/catalog.ts'
+import { entryBagTexts } from '../../lib/search-meaning-entry-texts.ts'
 import {
+  JAPANESE_TABLE_FOLDER,
   TABLE_FOLDER,
   readTableFiles,
 } from '../../lib/search-meaning-table-files.ts'
-import { createUnigram, tokenizeMeaning } from '../../lib/search-meaning.ts'
+import {
+  bagPiecesOf,
+  createUnigram,
+  packMeaning,
+  tokenizeMeaning,
+} from '../../lib/search-meaning.ts'
 
 /** The most the committed table's three files may weigh together, before the build gzips them: 3.7 MB. */
 const TABLE_BUDGET_BYTES = 3_700_000
+
+/**
+ * The most the pieces of the entries' texts may weigh in the file, gzipped: 0.3 MB. Round 12 measured 193,047 bytes
+ * for 461 entries (the file grew from 3,345,214 to 3,538,261 bytes), so the budget leaves room for about half as many
+ * entries again, and the table and the pieces together stay inside the 4.6 MB of #204.
+ */
+const PIECES_BUDGET_BYTES = 300_000
+
+/**
+ * The most the committed Japanese table's three files may weigh together, before the build gzips them: 3.7 MB. Round 13
+ * cut it to 6,914 pieces of 512 numbers (3,676,624 bytes); the file a Japanese question fetches is 4,215,004 bytes
+ * gzipped with the entries' vectors and pieces, inside the 4.4 MB that `tests/site/search-meaning.spec.ts` allows.
+ */
+const JAPANESE_TABLE_BUDGET_BYTES = 3_700_000
 
 test('keeps the committed table within 3.7 MB, so that the file the dialog fetches stays inside the 4.6 MB over the wire of #204', () => {
   // Arrange
@@ -71,4 +93,72 @@ test('cuts the phrases of every entry, in both languages, with fewer than one ch
   // Assert
   expect((characters - heldByAPiece) / characters).toBeLessThan(0.001)
   expect(phrases.length).toBeGreaterThan(18000)
+})
+
+test("keeps the pieces of the entries' texts, which the late interaction of the reranker reads, within 0.3 MB gzipped", () => {
+  // Arrange
+  const table = readTableFiles()
+  const unigram = createUnigram(
+    table.pieces.map(([piece]) => piece),
+    table.pieces.map(([, score]) => score),
+  )
+  const bagPieces = loadCatalog()
+    .entries.flatMap((entry) => entryBagTexts(entry))
+    .map((text) => bagPiecesOf(unigram, text))
+  const empty = {
+    bagScales: new Float32Array(0),
+    bags: new Int8Array(0),
+    dim: 0,
+    pieces: [],
+    routes: [],
+    scales: new Float32Array(0),
+    table: new Int8Array(0),
+  }
+
+  // Act
+  const withPieces = gzipSync(packMeaning({ ...empty, bagPieces }), {
+    level: 9,
+  })
+  const withoutPieces = gzipSync(packMeaning({ ...empty, bagPieces: [] }), {
+    level: 9,
+  })
+
+  // Assert
+  expect(withPieces.byteLength - withoutPieces.byteLength).toBeLessThanOrEqual(
+    PIECES_BUDGET_BYTES,
+  )
+})
+
+test('keeps the committed Japanese table within 3.7 MB, so that the file a Japanese question fetches stays inside 4.4 MB over the wire', () => {
+  // Arrange
+  const names = ['pieces.tsv', 'table.i8', 'scales.f32']
+
+  // Act
+  const bytes = names.map(
+    (name) => statSync(new URL(name, JAPANESE_TABLE_FOLDER)).size,
+  )
+
+  // Assert
+  expect(bytes.reduce((sum, size) => sum + size, 0)).toBeLessThanOrEqual(
+    JAPANESE_TABLE_BUDGET_BYTES,
+  )
+})
+
+test('holds one row of 512 numbers and one scale for each piece of the Japanese table, the length its reranker was fitted at', () => {
+  // Arrange
+  const table = readTableFiles(JAPANESE_TABLE_FOLDER)
+
+  // Act
+  const counts = {
+    dim: table.dim,
+    rowsMatchPieces: table.table.length === table.pieces.length * table.dim,
+    scalesMatchPieces: table.scales.length === table.pieces.length,
+  }
+
+  // Assert
+  expect(counts).toEqual({
+    dim: 512,
+    rowsMatchPieces: true,
+    scalesMatchPieces: true,
+  })
 })

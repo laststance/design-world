@@ -37,3 +37,42 @@ jobs:
       # Every internal link, anchor and asset in the content; warnings fail it too.
       - name: Run blume validate
         run: pnpm validate
+
+      # The three files of the search that the proof ranks from, kept for the job below: the index and the two meaning layers.
+      - name: Keep the search files for the search proof
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: search-files
+          path: |
+            dist/blume-search.json
+            dist/search-meaning.bin.gz
+            dist/search-meaning-ja.bin.gz
+          if-no-files-found: error
+          retention-days: 1
+
+  # The search proof, as a quick check of every pull request, after Build: the questions are ranked again from the files
+  # of the build, with the code the search box runs (readBuiltSearch and searchRoutes), and the job fails when the
+  # committed results (lib/search-results.json) are not what the search gives now, or the rate is under 95 in 100. The
+  # unit tests read the committed file; this is the check that ranks again, on every pull request and not only in the
+  # browser run on main. It prints ids, ranks and pages, never a word of a question.
+  search-proof:
+    name: Search proof
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Prepare environment
+        uses: ./.github/actions/prepare
+
+      - name: Fetch the search files of the build
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: search-files
+          path: dist
+
+      - name: Rank the proof's questions again and hold the committed results against them
+        run: pnpm search:proof:check
