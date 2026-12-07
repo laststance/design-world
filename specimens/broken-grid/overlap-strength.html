@@ -447,7 +447,8 @@
     display: block;
     min-height: 7rem;
     border: 1px solid #5a5a5a;
-    border-radius: 10px;
+    /* The tiles overlap and come within 11px to 13px of their card's 16px corner at 342px, which a concentric corner there is 3px */
+    border-radius: 3px;
     color: #fff;
     text-decoration: none;
   }

@@ -294,7 +294,7 @@ function faultOfPair(
  * Reads every surface of the page that stands inside a rounded surface and lists those whose radius breaks the rule: as
  * round as, or rounder than, the holder's, or rounder than the holder's radius minus the gap where the gap is narrower
  * than that radius. A capsule or a circle is its own shape, a box that lies outside its holder is left alone, and an
- * element that carries `data-own-shape` (with its reason written in it) is not held to the surface that holds it; what
+ * element that carries `data-own-shape` (with its reason written in it; an empty one exempts nothing) is not held to the surface that holds it; what
  * it holds is still held to it.
  *
  * @returns How many surfaces were compared, and a line for each that breaks the rule.
@@ -313,7 +313,7 @@ export function readShapeFaults(): ShapeReading {
     // A box that is no surface, says it keeps its own shape or is hidden is no held surface
     if (
       !isSurface(element, getComputedStyle(element)) ||
-      element.hasAttribute('data-own-shape') ||
+      (element.getAttribute('data-own-shape') ?? '').trim() !== '' ||
       !isShownBox(element)
     ) {
       continue

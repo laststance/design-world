@@ -177,7 +177,7 @@ function heldOf(radius: string, extra = ''): string {
 }
 
 test(
-  'the shape measure names a surface as round as its holder far from it, one rounder than its holder near it, one over the concentric corner of a narrow gap, one rounder than a holder it fills, one under the floor of 2px and one inside a box that keeps its own shape',
+  'the shape measure names a surface as round as its holder far from it, one rounder than its holder near it, one over the concentric corner of a narrow gap, one rounder than a holder it fills, one under the floor of 2px, one inside a box that keeps its own shape and one that says it keeps its own shape and gives no reason',
   { tag: '@chromium' },
   async ({ page }) => {
     // Arrange
@@ -193,6 +193,8 @@ test(
       rounderThanWhatItFills: `<body style="margin: 0"><div class="holder" style="width: 300px; border-radius: 12px; background: #141414">${heldOf('16px')}</div></body>`,
       // A 6px holder with 5px between the edges: the concentric corner is 1px, which the floor makes 2px
       underTheFloor: holderOf(6, 4, heldOf('4px')),
+      // A mark with no reason written in it exempts nothing
+      ownShapeWithNoReason: holderOf(8, 4, heldOf('16px', 'data-own-shape=""')),
       // A device that keeps its own corner is not held to its holder, but what it holds is held to it
       insideAnOwnShape: holderOf(
         12,
@@ -239,6 +241,12 @@ test(
         compared: 1,
         faults: [
           'div.held (4px) in div.holder (6px), 5px in: takes at most 2px',
+        ],
+      },
+      ownShapeWithNoReason: {
+        compared: 1,
+        faults: [
+          'div.held (16px) in div.holder (8px), 5px in: takes at most 3px',
         ],
       },
       insideAnOwnShape: {
