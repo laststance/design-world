@@ -1420,6 +1420,17 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   `role="alert"`, `output`, `aria-live`) of every variant whose file says `stillState: "open"`, at 342 and 1280px: they
   are the lines of the same page at `?state=closed`, or an open layer stands on the arrival that the closed page lacks.
   Proof: `tests/site/specimen-arrival.spec.ts`.
+- **A number that changes in place is set in tabular figures** (the review of #218, `pr218-mi-102`). A count, an angle, "Page
+  1 of 2", "n of 10 rows ticked" and "Trash (n)" that a press changes move the words beside them when their digits are of
+  different widths: the tilt's angle line was 148.6px for 1.1 degrees, 168.1px for 4.4 and 166.8px for 8.8, a jump of
+  19.5px of a centred line. The element whose digits change carries `tabular-nums` (`font-variant-numeric` in a static
+  specimen's style; the served Albert Sans has the `tnum` feature, "Typefaces"), or is set in Geist Mono. The document sets
+  no figures of its own: a rule for the live lines (`role="status"`, `role="alert"`, `aria-live`, `output`) in
+  `@layer base` was measured over all 631 pages at 342, 390, 768 and 1280px and changed the boxes of 37 pages (289 elements'
+  widths, a drawer's column by 100px, one new overflow), and the same rule on the whole body changed 287 pages and the line
+  count of 30, so each specimen sets the figures of its own numbers. Measured as every element whose digits
+  changed while each control of a page was pressed once (the words around them the same, a number in place and no sentence
+  swapped for another), in the proportional face, at 1280px: `tests/site/specimen-numerals.spec.ts`.
 
 ### Motion and place in a specimen
 
