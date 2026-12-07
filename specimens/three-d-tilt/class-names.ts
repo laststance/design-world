@@ -53,7 +53,7 @@ export const STRIPES_CLASS =
   'relative block h-6 w-36 bg-[repeating-linear-gradient(90deg,rgba(255,255,255,0.7)_0_3px,transparent_3px_7px)]'
 
 /** The numbers under the card. */
-export const READOUT_CLASS = 'text-center text-sm text-neutral-100'
+export const READOUT_CLASS = 'text-center text-sm text-neutral-100 tabular-nums'
 
 /** The code under the numbers: the CSS that makes the tilt. */
 export const CSS_LINE_CLASS =
