@@ -366,6 +366,11 @@
   .sp .why .n {
     margin-right: 0;
   }
+  /* A badge in a line of words hangs from the top of the line, so that no machine sets its box by the words' baseline */
+  .sp span > .n {
+    vertical-align: top;
+    margin-top: 2px;
+  }
   .sp input.vh {
     top: 0;
     left: 0;

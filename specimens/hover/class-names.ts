@@ -62,7 +62,7 @@ export const QUERY_CLASS = 'font-mono text-[13px] leading-5 text-neutral-50'
 
 /** The value a feature gave, as a small pill. */
 export const VALUE_PILL_CLASS =
-  'inline-flex w-fit items-center rounded-full border border-white/25 px-2 py-0.5 text-xs font-semibold text-neutral-100'
+  'flex w-fit items-center rounded-full border border-white/25 px-2 py-0.5 text-xs font-semibold text-neutral-100'
 
 /** The note that states the rule, set apart from the rest. */
 export const RULE_NOTE_CLASS =

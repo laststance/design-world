@@ -570,4 +570,11 @@
     flex: 0 1 calc((437px - 100%) * 999);
     min-width: max-content;
   }
+  /* A code that is the item of a grid or a flex box is a box of its own: it keeps its parent's line height, which the document's
+     rule for a code inside a line (`line-height: 1`) would take away. */
+  summary > code,
+  .val > code,
+  li > code {
+    line-height: inherit;
+  }
 </style>

@@ -892,31 +892,35 @@ test.describe('on a touch screen', () => {
 // pr187-vl-2 (T2-1): the roles of a scheme
 // ---------------------------------------------------------------------------------------------------------------
 
-/** What each scheme of the page prints for its six roles, in the page's order: the role, its value and its contrast. */
+/**
+ * What each scheme of the page prints for its six roles, in the page's order: the role, its value and its contrast. The
+ * ratio keeps its number with its unit, so "to" has a no-break space on each side (`DESIGN.md`, "A number stays with its
+ * unit").
+ */
 const SCHEMES: Record<string, string[][]> = {
   Light: [
     ['surface', '#f7f5ef', 'background'],
-    ['on-surface', '#1d1b16', '15.78 to 1 on surface'],
-    ['outline', '#6b6a64', '4.98 to 1 on surface'],
-    ['error', '#b42318', '6.03 to 1 on surface'],
-    ['primary', '#1f5fd1', '5.33 to 1 on surface'],
-    ['on-primary', '#ffffff', '5.81 to 1 on primary'],
+    ['on-surface', '#1d1b16', '15.78\u00a0to\u00a01 on surface'],
+    ['outline', '#6b6a64', '4.98\u00a0to\u00a01 on surface'],
+    ['error', '#b42318', '6.03\u00a0to\u00a01 on surface'],
+    ['primary', '#1f5fd1', '5.33\u00a0to\u00a01 on surface'],
+    ['on-primary', '#ffffff', '5.81\u00a0to\u00a01 on primary'],
   ],
   Dark: [
     ['surface', '#16181d', 'background'],
-    ['on-surface', '#e8e9ee', '14.65 to 1 on surface'],
-    ['outline', '#8b8f9a', '5.49 to 1 on surface'],
-    ['error', '#ff8a80', '7.78 to 1 on surface'],
-    ['primary', '#8fb4ff', '8.58 to 1 on surface'],
-    ['on-primary', '#0b2a63', '6.65 to 1 on primary'],
+    ['on-surface', '#e8e9ee', '14.65\u00a0to\u00a01 on surface'],
+    ['outline', '#8b8f9a', '5.49\u00a0to\u00a01 on surface'],
+    ['error', '#ff8a80', '7.78\u00a0to\u00a01 on surface'],
+    ['primary', '#8fb4ff', '8.58\u00a0to\u00a01 on surface'],
+    ['on-primary', '#0b2a63', '6.65\u00a0to\u00a01 on primary'],
   ],
   'High contrast': [
     ['surface', '#000000', 'background'],
-    ['on-surface', '#ffffff', '21.00 to 1 on surface'],
-    ['outline', '#ffffff', '21.00 to 1 on surface'],
-    ['error', '#ffb4ab', '12.37 to 1 on surface'],
-    ['primary', '#9ec1ff', '11.53 to 1 on surface'],
-    ['on-primary', '#000000', '11.53 to 1 on primary'],
+    ['on-surface', '#ffffff', '21.00\u00a0to\u00a01 on surface'],
+    ['outline', '#ffffff', '21.00\u00a0to\u00a01 on surface'],
+    ['error', '#ffb4ab', '12.37\u00a0to\u00a01 on surface'],
+    ['primary', '#9ec1ff', '11.53\u00a0to\u00a01 on surface'],
+    ['on-primary', '#000000', '11.53\u00a0to\u00a01 on primary'],
   ],
 }
 
@@ -969,7 +973,7 @@ function wrongRatios(rows: readonly string[][]): string[] {
   return rows
     .filter((row) => must(row[0]) !== 'surface')
     .filter((row) => {
-      const stated = Number(/^([\d.]+) to 1/u.exec(must(row[2]))?.[1])
+      const stated = Number(/^([\d.]+)\u00a0to\u00a01/u.exec(must(row[2]))?.[1])
       const found = contrastOf(must(row[1]), standsOn(must(row[0])))
       return Math.abs(found - stated) >= 0.006
     })

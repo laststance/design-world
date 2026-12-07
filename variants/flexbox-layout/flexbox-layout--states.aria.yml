@@ -34,8 +34,5 @@
   - paragraph:
     - text: "Now:"
     - code: "flex-direction: row"
-    - code: "flex-direction: column"
     - text: ;
     - code: "justify-content: flex-start"
-    - code: "justify-content: center"
-    - code: "justify-content: space-between"
