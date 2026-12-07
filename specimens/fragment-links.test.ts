@@ -1,0 +1,417 @@
+// @vitest-environment happy-dom
+import { expect, onTestFinished, test, vi } from 'vitest'
+
+import { holdFragmentLinks, targetOfFragment } from './fragment-links.ts'
+
+/**
+ * Puts markup into the document for the length of one test and starts the hold on its links.
+ *
+ * @param markup - What the specimen's page holds.
+ * @returns Nothing; the document is emptied and the hold is taken away when the test ends.
+ */
+function openPage(markup: string): void {
+  document.body.replaceChildren(
+    ...new DOMParser().parseFromString(markup, 'text/html').body.childNodes,
+  )
+  const release = holdFragmentLinks(window)
+  onTestFinished(() => {
+    release()
+    document.body.innerHTML = ''
+  })
+}
+
+/**
+ * Presses an element the way a mouse does and says whether the browser's own answer to the press was called off.
+ *
+ * @param selector - The element to press.
+ * @param init - What differs from a plain press with the main button.
+ * @returns Whether the press was kept from doing what a press on a link does (a jump to the place it leads to).
+ */
+function isPressHeld(selector: string, init: MouseEventInit = {}): boolean {
+  const element = document.querySelector(selector)
+  // A selector that finds nothing is a mistake of the test
+  if (element === null) {
+    throw new Error(`The test page has no ${selector}.`)
+  }
+  const press = new MouseEvent('click', {
+    bubbles: true,
+    cancelable: true,
+    button: 0,
+    ...init,
+  })
+  // The hold listens first; this one reads its answer and then stops happy-dom from following the link, which would
+  // fetch an address
+  let isHeld = false
+  const read = (event: Event): void => {
+    isHeld = event.defaultPrevented
+    event.preventDefault()
+  }
+  document.addEventListener('click', read)
+  element.dispatchEvent(press)
+  document.removeEventListener('click', read)
+  return isHeld
+}
+
+test('holds a press on a link whose place is the specimen\'s own top that holds the link, so that "opens the app" does not throw the page', () => {
+  // Arrange
+  openPage(
+    '<main id="sp-top"><nav><a id="open" href="#sp-top">Open the app</a></nav></main>',
+  )
+
+  // Act
+  const isHeld = isPressHeld('#open')
+
+  // Assert
+  expect(isHeld).toBe(true)
+})
+
+test('leaves a press on a link whose place is a group that holds the link, so that the group takes its selected state', () => {
+  // Arrange
+  openPage(
+    '<main id="sp-top"><table><tbody id="group"><tr><td><a id="msg" href="#group">Add timetable reader</a></td></tr></tbody></table></main>',
+  )
+
+  // Act
+  const isHeld = isPressHeld('#msg')
+
+  // Assert
+  expect(isHeld).toBe(false)
+})
+
+test('holds a press on a part of a link, such as the icon inside it', () => {
+  // Arrange
+  openPage(
+    '<main id="sp-top"><a href="#sp-top"><svg id="icon" width="16" height="16"></svg>Open</a></main>',
+  )
+
+  // Act
+  const isHeld = isPressHeld('#icon')
+
+  // Assert
+  expect(isHeld).toBe(true)
+})
+
+test('leaves a press on a link to a section that does not hold it, which is a jump a reader asked for', () => {
+  // Arrange
+  openPage(
+    '<main id="sp-top"><a id="jump" href="#later">Later</a><section id="later">Later</section></main>',
+  )
+
+  // Act
+  const isHeld = isPressHeld('#jump')
+
+  // Assert
+  expect(isHeld).toBe(false)
+})
+
+test('holds a press on a link to the empty place and to top, which lead to the top of the document that holds the link', () => {
+  // Arrange
+  openPage(
+    '<main><a id="empty" href="#">Back</a><a id="top" href="#TOP">Back to top</a></main>',
+  )
+
+  // Act
+  const isEmptyHeld = isPressHeld('#empty')
+  const isTopHeld = isPressHeld('#top')
+
+  // Assert
+  expect(isEmptyHeld).toBe(true)
+  expect(isTopHeld).toBe(true)
+})
+
+test('leaves a press on a link to top when the page has an element with that id elsewhere', () => {
+  // Arrange
+  openPage(
+    '<main><a id="top-link" href="#top">Top</a></main><section id="top">The place</section>',
+  )
+
+  // Act
+  const isHeld = isPressHeld('#top-link')
+
+  // Assert
+  expect(isHeld).toBe(false)
+})
+
+test('holds a press on a link whose place is named with percent-encoding', () => {
+  // Arrange
+  openPage('<main id="a b"><a id="open" href="#a%20b">Open the app</a></main>')
+
+  // Act
+  const isHeld = isPressHeld('#open')
+
+  // Assert
+  expect(isHeld).toBe(true)
+})
+
+test('leaves a press on a link to a place that no element has', () => {
+  // Arrange
+  openPage('<main id="sp-top"><a id="gone" href="#missing">Gone</a></main>')
+
+  // Act
+  const isHeld = isPressHeld('#gone')
+
+  // Assert
+  expect(isHeld).toBe(false)
+})
+
+test('leaves a press on a link that opens in another window or leads to another address', () => {
+  // Arrange
+  openPage(
+    '<main id="sp-top"><a id="blank" href="#sp-top" target="_blank">New</a><a id="other" href="/atlas#sp-top">Atlas</a></main>',
+  )
+
+  // Act
+  const isBlankHeld = isPressHeld('#blank')
+  const isOtherHeld = isPressHeld('#other')
+
+  // Assert
+  expect(isBlankHeld).toBe(false)
+  expect(isOtherHeld).toBe(false)
+})
+
+test('leaves a press on a link that says its scroll is the subject, on the link or on a box above it', () => {
+  // Arrange
+  openPage(
+    '<main id="sp-top"><a id="own" href="#sp-top" data-scrolls-by-design="a skip link moves the focus to the content">Skip</a><nav data-scrolls-by-design="the dots of a snapping scroller"><a id="boxed" href="#sp-top">One</a></nav></main>',
+  )
+
+  // Act
+  const isOwnHeld = isPressHeld('#own')
+  const isBoxedHeld = isPressHeld('#boxed')
+
+  // Assert
+  expect(isOwnHeld).toBe(false)
+  expect(isBoxedHeld).toBe(false)
+})
+
+test('holds a press on a link whose mark of scroll has no reason, since a mark that says nothing excuses nothing', () => {
+  // Arrange
+  openPage(
+    '<main id="sp-top"><a id="open" href="#sp-top" data-scrolls-by-design="">Open</a></main>',
+  )
+
+  // Act
+  const isHeld = isPressHeld('#open')
+
+  // Assert
+  expect(isHeld).toBe(true)
+})
+
+test('leaves a press on a link in an inert part, a picture of a link that no reader presses', () => {
+  // Arrange
+  openPage(
+    '<main id="sp-top"><div inert><a id="picture" href="#sp-top">Open</a></div></main>',
+  )
+
+  // Act
+  const isHeld = isPressHeld('#picture')
+
+  // Assert
+  expect(isHeld).toBe(false)
+})
+
+test('leaves a press with a modifier key or with another button, which open the link elsewhere', () => {
+  // Arrange
+  openPage('<main id="sp-top"><a id="open" href="#sp-top">Open</a></main>')
+
+  // Act
+  const isControlHeld = isPressHeld('#open', { ctrlKey: true })
+  const isMetaHeld = isPressHeld('#open', { metaKey: true })
+  const isShiftHeld = isPressHeld('#open', { shiftKey: true })
+  const isMiddleHeld = isPressHeld('#open', { button: 1 })
+
+  // Assert
+  expect(isControlHeld).toBe(false)
+  expect(isMetaHeld).toBe(false)
+  expect(isShiftHeld).toBe(false)
+  expect(isMiddleHeld).toBe(false)
+})
+
+test('leaves a press on something that is no link', () => {
+  // Arrange
+  openPage(
+    '<main id="sp-top"><button id="plain" type="button">Open</button></main>',
+  )
+
+  // Act
+  const isHeld = isPressHeld('#plain')
+
+  // Assert
+  expect(isHeld).toBe(false)
+})
+
+test('stops holding presses once it is released', () => {
+  // Arrange
+  document.body.innerHTML =
+    '<main id="sp-top"><a id="open" href="#sp-top">Open</a></main>'
+  onTestFinished(() => {
+    document.body.innerHTML = ''
+  })
+  const release = holdFragmentLinks(window)
+
+  // Act
+  release()
+  const isHeld = isPressHeld('#open')
+
+  // Assert
+  expect(isHeld).toBe(false)
+})
+
+test('finds the place a fragment names, raw or decoded, and the document for the empty fragment', () => {
+  // Arrange
+  document.body.innerHTML =
+    '<main id="sp-top"><section id="a b"></section></main>'
+  onTestFinished(() => {
+    document.body.innerHTML = ''
+  })
+
+  // Act
+  const raw = targetOfFragment('sp-top', document)
+  const decoded = targetOfFragment('a%20b', document)
+  const empty = targetOfFragment('', document)
+  const missing = targetOfFragment('nowhere', document)
+
+  // Assert
+  expect(raw?.localName).toBe('main')
+  expect(decoded?.localName).toBe('section')
+  expect(empty?.localName).toBe('html')
+  expect(missing).toBeNull()
+})
+
+/**
+ * Waits for some frames of the page to be drawn.
+ *
+ * @param count - How many frames.
+ * @returns Nothing, when they have been drawn.
+ */
+async function framesPass(count: number): Promise<void> {
+  // One frame at a time
+  for (let frame = 0; frame < count; frame += 1) {
+    await new Promise<void>((resolve) => {
+      window.requestAnimationFrame(() => {
+        resolve()
+      })
+    })
+  }
+}
+
+/**
+ * Stands the window at a scroll position and gives the test the spy that sees every scroll asked of the window.
+ *
+ * @param top - Where the window stands, in px from the top.
+ * @returns The spy of `window.scrollTo`, which also moves the window as the browser's own does.
+ */
+function standWindowAt(top: number): ReturnType<typeof vi.spyOn> {
+  let current = top
+  Object.defineProperty(window, 'scrollY', {
+    configurable: true,
+    get: () => current,
+  })
+  const scrolls = vi
+    .spyOn(window, 'scrollTo')
+    .mockImplementation((options?: ScrollToOptions | number) => {
+      current = typeof options === 'object' ? (options.top ?? current) : current
+    })
+  onTestFinished(() => {
+    scrolls.mockRestore()
+    Reflect.deleteProperty(window, 'scrollY')
+  })
+  return scrolls
+}
+
+/**
+ * Does what a browser does when it answers a press on a link to a place: it scrolls the window to the place, and the
+ * scroll event comes with the next frame.
+ *
+ * @param top - Where the browser takes the window, in px from the top.
+ */
+async function jumpWindowTo(top: number): Promise<void> {
+  Object.defineProperty(window, 'scrollY', {
+    configurable: true,
+    get: () => top,
+  })
+  window.dispatchEvent(new Event('scroll'))
+  await framesPass(1)
+}
+
+test('puts the window back where it stood when the browser jumps to the place of a link, so that the pressed link stays under the pointer', async () => {
+  // Arrange
+  openPage(
+    '<main id="sp-top"><a id="show" href="#result">Show the result</a><p id="result">The result</p></main>',
+  )
+  const scrolls = standWindowAt(700)
+
+  // Act
+  isPressHeld('#show')
+  await jumpWindowTo(974)
+
+  // Assert
+  expect(scrolls).toHaveBeenCalledWith({
+    left: 0,
+    top: 700,
+    behavior: 'instant',
+  })
+})
+
+test('stops undoing scrolls once the jump has had its frames, so that a reader who scrolls afterwards is not pulled back', async () => {
+  // Arrange
+  openPage(
+    '<main id="sp-top"><a id="show" href="#result">Show the result</a><p id="result">The result</p></main>',
+  )
+  const scrolls = standWindowAt(700)
+  isPressHeld('#show')
+  await framesPass(4)
+
+  // Act
+  await jumpWindowTo(300)
+
+  // Assert
+  expect(scrolls).not.toHaveBeenCalled()
+})
+
+test('leaves the window alone when a link says its scroll is the subject', async () => {
+  // Arrange
+  openPage(
+    '<main id="sp-top"><a id="show" href="#result" data-scrolls-by-design="the link takes the reader to the field it names">Show</a><p id="result">The result</p></main>',
+  )
+  const scrolls = standWindowAt(700)
+
+  // Act
+  isPressHeld('#show')
+  await jumpWindowTo(974)
+
+  // Assert
+  expect(scrolls).not.toHaveBeenCalled()
+})
+
+test('puts a box that scrolls back where it stood, with the window', async () => {
+  // Arrange
+  openPage('<main id="sp-top"></main>')
+  const box = document.createElement('div')
+  const link = document.createElement('a')
+  link.id = 'show'
+  link.href = '#result'
+  const result = document.createElement('p')
+  result.id = 'result'
+  box.append(link, result)
+  document.querySelector('main')?.append(box)
+  // A box that scrolls: happy-dom lays out nothing, so the test gives it a height to scroll and a place
+  Object.defineProperty(box, 'scrollHeight', { value: 900 })
+  Object.defineProperty(box, 'clientHeight', { value: 300 })
+  const boxScrolls = vi.fn()
+  box.scrollTop = 120
+  box.scrollTo = boxScrolls
+  standWindowAt(0)
+
+  // Act
+  isPressHeld('#show')
+  box.scrollTop = 600
+  await jumpWindowTo(0)
+
+  // Assert
+  expect(boxScrolls).toHaveBeenCalledWith({
+    left: 0,
+    top: 120,
+    behavior: 'instant',
+  })
+})

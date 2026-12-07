@@ -1461,6 +1461,36 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   count of 30, so each specimen sets the figures of its own numbers. Measured as every element whose digits
   changed while each control of a page was pressed once (the words around them the same, a number in place and no sentence
   swapped for another), in the proportional face, at 1280px: `tests/site/specimen-numerals.spec.ts`.
+- **A press on a link that leads inside a specimen leaves the page where it is, and a press on a control throws nothing
+  from under the pointer; one read presses every shown one** (the reviews of #242, #264, #265, #279, #306 and #318:
+  `pr242-vl-104`, `pr242-wd-102`, `pr264-vl-103`, `pr265-wd-104`, `pr306-wd-102`, `pr279-wd-101`, `pr318-wd-102`,
+  `pr306-wd-101`, `pr265-wd-105`). A made-up application's link has nowhere to go (a menu row, a header's Download,
+  "open the app"), and 397 static specimens give it the specimen's own top, `#sp-top`, the `id` of the `main` that holds
+  it: a browser answers with a jump that puts the top of the `main` at the top of the window, and the pressed link left
+  the screen by 189 to 1113px. The specimen host installs `specimens/fragment-links.ts` (as it does `focus-reveal.ts`),
+  which answers a press on a link to a place of the page. The specimen's own top (its `main`, the empty place, `top`)
+  that holds the link is called off: no scroll, no change of address, the focus stays on the link. Any other place, one
+  that holds the link too (the group of lines that a blame view's message selects), takes its `:target` state, and the
+  window and every box that scrolls around the link and the place go back where they stood in
+  the scroll event that the browser sends before it paints the next frame (Chromium's screencast paints no frame at the
+  place; the order of the events is the same in the three engines). A link whose subject is the scroll (a skip link, an
+  error summary's link to its field, a dot of a snapping scroller, the links of a table of contents that a scroll spy
+  follows, the policy that a notice links to) carries `data-scrolls-by-design="<why>"`, on the link or on a box above
+  it, with the reason in the attribute: the host leaves it to the browser and the read does not press it. A press that
+  its page already answered (`preventDefault`), one with a modifier key or another button, a link with a `target` and a
+  link in an `inert` part are left alone. `tests/site/specimen-presses.spec.ts` presses every shown `a[href^="#"]`, each
+  brought to the window's middle first, by a mouse at 1280 and by a finger at 390, and wants the link within 40px of
+  where it was 100ms after the press. It presses every shown button, `[role=button]`, summary and field the same way on
+  one load of the page (each is numbered first, so that a removed one does not shift the others; a control that an
+  earlier press took away or covered, the Delete of a dialog that Cancel closed, is pressed on a fresh load; a field
+  whose label says "Type <the words> to" is filled first, so that the control it keeps off is pressed on), and wants the pressed
+  control within 40px of where it was and, past 8px, still holding the point of the press (a Delete that a line above
+  moved by 23px is no longer under the pointer), the window to stay within 40px when the control is gone, and no other
+  control named remove, delete, trash, discard, clear, erase or archive under the point after 100ms. It reads the
+  controls that stand on arrival: the items of a menu and the buttons of a dialog that a press brings are pressed only
+  when the page arrives with them. The proofs are small pages built with `setContent`, each wrong in one way (a link to
+  a far place, a line inserted above a button, a press that sends the focus to a far field, a Remove that slides the
+  next Remove under the pointer, a gate that keeps a button off) beside a page that is right.
 
 ### Motion and place in a specimen
 

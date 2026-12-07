@@ -1,0 +1,298 @@
+/**
+ * The attribute that a link (or a box above it) carries to say that moving the page is what the link is for, with the
+ * reason as its value: a link of an error summary that takes the reader to the field it names, a dot of a snapping
+ * scroller, a link of a table of contents that a scroll spy follows.
+ */
+const SCROLLS_BY_DESIGN_ATTRIBUTE = 'data-scrolls-by-design'
+
+/** The selector of an element that says its links scroll by design, and says why (an empty reason says nothing). */
+const SCROLLS_BY_DESIGN_SELECTOR = `[${SCROLLS_BY_DESIGN_ATTRIBUTE}]:not([${SCROLLS_BY_DESIGN_ATTRIBUTE}=""])`
+
+/** How many frames after a press the page's own jump to a place is watched for: the scroll comes in the first, and an
+ * engine that delivers it a frame late has the second. */
+const FRAMES_WATCHED = 3
+
+/** Where one scroller stood: the window (`scroller` is `null`) or a box with its own scrolling. */
+interface ScrollOffset {
+  /** The box that scrolls, or `null` for the window. */
+  readonly scroller: Element | null
+  /** How far it was scrolled from the left, in px. */
+  readonly left: number
+  /** How far it was scrolled from the top, in px. */
+  readonly top: number
+}
+
+/**
+ * Decodes the text of a fragment the way a browser does when the raw text names no element, and leaves a text that is
+ * not valid percent-encoding as it is.
+ *
+ * @param fragment - The text after the `#` of an address.
+ * @returns The decoded text, or the text itself when it cannot be decoded.
+ */
+function decodedFragment(fragment: string): string {
+  try {
+    return decodeURIComponent(fragment)
+  } catch {
+    // A lone `%` is no escape: the raw text is the name
+    return fragment
+  }
+}
+
+/**
+ * Finds the element that a fragment of an address leads to, by the rules of a browser's own jump to a fragment: the
+ * element whose `id` is the fragment, raw or decoded; the whole document for an empty fragment and for `top`, which
+ * no element answers to.
+ *
+ * @param fragment - The text after the `#` of an address.
+ * @param doc - The document the address is in.
+ * @returns The element the browser would scroll to, or `null` when it would scroll to nothing.
+ *
+ * @example
+ * ```ts
+ * targetOfFragment('sp-top', document) // => the element with id="sp-top"
+ * targetOfFragment('', document) // => document.documentElement
+ * ```
+ */
+export function targetOfFragment(
+  fragment: string,
+  doc: Document,
+): Element | null {
+  const named =
+    doc.getElementById(fragment) ??
+    doc.getElementById(decodedFragment(fragment))
+  // An element that has the name is the target
+  if (named !== null) {
+    return named
+  }
+  // The empty fragment and `top` lead to the top of the document
+  if (fragment === '' || fragment.toLowerCase() === 'top') {
+    return doc.documentElement
+  }
+  return null
+}
+
+/**
+ * Tells whether a press is one that opens a link in this page: the main button, no modifier key, and nothing has
+ * answered it yet.
+ *
+ * @param event - The press.
+ * @returns Whether it is a plain press.
+ */
+function isPlainPress(event: MouseEvent): boolean {
+  return (
+    !event.defaultPrevented &&
+    event.button === 0 &&
+    !event.metaKey &&
+    !event.ctrlKey &&
+    !event.shiftKey &&
+    !event.altKey
+  )
+}
+
+/**
+ * Tells whether a link is one the page answers with a jump inside itself: it leads to a place of this document and opens
+ * here, it stands in no `inert` part, and it does not say that its scroll is the subject.
+ *
+ * @param link - The link.
+ * @returns Whether the page's jump is the answer to a press on it.
+ */
+function isJumpInsidePage(link: HTMLAnchorElement): boolean {
+  const isHere = link.target === '' || link.target === '_self'
+  return (
+    (link.getAttribute('href') ?? '').startsWith('#') &&
+    isHere &&
+    link.closest(`${SCROLLS_BY_DESIGN_SELECTOR}, [inert]`) === null
+  )
+}
+
+/**
+ * Tells whether a place is the top of the specimen's page: the document, its body, or the page's own `main`, which is
+ * what 397 static specimens call `#sp-top`. A link to it that stands inside it leads nowhere.
+ *
+ * @param place - The element a fragment leads to.
+ * @param doc - The document it is in.
+ * @returns Whether the place is the page's top.
+ */
+function isTopOfPage(place: Element, doc: Document): boolean {
+  return (
+    place === doc.documentElement ||
+    place === doc.body ||
+    place.localName === 'main'
+  )
+}
+
+/**
+ * Finds the link a press landed on, when the press is one that the page is to answer with a jump inside itself.
+ *
+ * @param event - The press.
+ * @returns The link, or `null` for any other press.
+ */
+function fragmentLinkOf(event: MouseEvent): HTMLAnchorElement | null {
+  // A press that another handler answered, or that opens the link elsewhere, is not ours
+  if (!isPlainPress(event) || !(event.target instanceof Element)) {
+    return null
+  }
+  const link = event.target.closest<HTMLAnchorElement>('a[href]')
+  return link !== null && isJumpInsidePage(link) ? link : null
+}
+
+/**
+ * Reads where the window and every box that scrolls around a link and its place stand, so that a jump to the place can
+ * be undone. The page's own scroller is the window's: boxes with their own scrolling are the ones between the link or
+ * the place and the document.
+ *
+ * @param link - The link that was pressed.
+ * @param target - The place it leads to.
+ * @param view - The window of the document.
+ * @returns The window's offset first, then the offset of each scroller that holds the link or the place.
+ */
+function scrollOffsetsAround(
+  link: Element,
+  target: Element,
+  view: Window,
+): ScrollOffset[] {
+  const offsets: ScrollOffset[] = [
+    { scroller: null, left: view.scrollX, top: view.scrollY },
+  ]
+  const seen = new Set<Element>()
+  // The link's boxes and the place's boxes, from each one up to the document
+  for (const start of [link, target]) {
+    // Each box above it, up to the document
+    for (let box = start.parentElement; box !== null; box = box.parentElement) {
+      // The document's own scroller is the window, and a box is read once
+      if (box === view.document.scrollingElement || seen.has(box)) {
+        continue
+      }
+      seen.add(box)
+      // A box that scrolls, or has been scrolled, is a place the jump can take the page from
+      if (
+        box.scrollHeight > box.clientHeight ||
+        box.scrollWidth > box.clientWidth ||
+        box.scrollTop !== 0 ||
+        box.scrollLeft !== 0
+      ) {
+        offsets.push({
+          scroller: box,
+          left: box.scrollLeft,
+          top: box.scrollTop,
+        })
+      }
+    }
+  }
+  return offsets
+}
+
+/**
+ * Puts every scroller back where it stood, at once (never as a smooth scroll), and leaves alone one that has not moved.
+ *
+ * @param offsets - Where the scrollers stood.
+ * @param view - The window of the document.
+ */
+function putScrollersBack(
+  offsets: readonly ScrollOffset[],
+  view: Window,
+): void {
+  // Each scroller that has moved goes back
+  for (const { scroller, left, top } of offsets) {
+    const reach = scroller ?? view
+    const nowLeft = scroller === null ? view.scrollX : scroller.scrollLeft
+    const nowTop = scroller === null ? view.scrollY : scroller.scrollTop
+    // A scroller that stands where it stood has nothing to undo
+    if (nowLeft !== left || nowTop !== top) {
+      reach.scrollTo({ left, top, behavior: 'instant' })
+    }
+  }
+}
+
+/**
+ * Undoes the page's jump to a place before it is drawn: a browser scrolls to the place when the press is answered and
+ * tells the page in the scroll events of the next frame, which come before that frame is painted, so that putting the
+ * scrollers back there leaves no frame at the place. The `:target` state of the place, which is the thing the press
+ * changes, stays.
+ *
+ * @param offsets - Where the scrollers stood before the press.
+ * @param view - The window of the document.
+ */
+function keepScrollThroughJump(
+  offsets: readonly ScrollOffset[],
+  view: Window,
+): void {
+  const putBack = (): void => {
+    putScrollersBack(offsets, view)
+  }
+  // A scroll event of a box does not bubble, so the window listens while the event travels down
+  view.addEventListener('scroll', putBack, true)
+  let framesLeft = FRAMES_WATCHED
+  const watch = (): void => {
+    framesLeft -= 1
+    // The watch ends once the jump has had its frames
+    if (framesLeft <= 0) {
+      view.removeEventListener('scroll', putBack, true)
+      return
+    }
+    view.requestAnimationFrame(watch)
+  }
+  view.requestAnimationFrame(watch)
+}
+
+/**
+ * Keeps a press on a link that leads inside a specimen from scrolling the page, and says how it answers the press.
+ *
+ * It exists because a made-up application has links with nowhere to go (a menu row, a "Download" in a header, "open the
+ * app"), and because a link of a static specimen shows its state by the `:target` of the place it leads to. A browser
+ * answers either with a jump that puts the place at the top of the window, so that a link in the middle of a page was
+ * thrown by 189 to 1113px and the thing pressed left the screen (the reviews of #242, #264, #265 and #306: 397 static
+ * specimens give the links the specimen's own top, `#sp-top`). A reader pressed a link of a picture of an application,
+ * and a real one would have opened another page: the page stays and the focus stays on the link.
+ *
+ * - The specimen's own top (its `main`, the empty place, `top`) that holds the link is a link to nowhere: the press is
+ *   called off, and the address does not change.
+ * - Any other place in the page, one that holds the link too included, is let be: the address changes and the place
+ *   takes its `:target` state, and the scrollers go back to where they stood before the browser's jump is drawn
+ *   ({@link keepScrollThroughJump}).
+ * - A link that says its scroll is the subject (`data-scrolls-by-design` with the reason, on the link or on a box above
+ *   it: an error summary's link to its field, a dot of a snapping scroller) is left to the browser, as is a press that
+ *   something else already answered, a press with a modifier key or with another button, a link with a `target`, and
+ *   a link in an `inert` part.
+ *
+ * Called by the specimen host once the specimen has mounted (the way {@link revealFocusedElements} is), and undone when the
+ * host unmounts.
+ *
+ * @param view - The window of the specimen's document.
+ * @returns The function that takes the listener away.
+ *
+ * @example
+ * ```ts
+ * const release = holdFragmentLinks(window)
+ * release()
+ * ```
+ */
+export function holdFragmentLinks(view: Window): () => void {
+  const hold = (event: MouseEvent): void => {
+    const link = fragmentLinkOf(event)
+    // Nothing for this listener to do for a press that is no jump inside the page
+    if (link === null) {
+      return
+    }
+    const target = targetOfFragment(
+      (link.getAttribute('href') ?? '').slice(1),
+      view.document,
+    )
+    // A place that no element has is a jump to nowhere: the browser scrolls nothing
+    if (target === null) {
+      return
+    }
+    // The page's own top holds the link: the link leads nowhere, so the page stays, and so does the address
+    if (isTopOfPage(target, view.document) && target.contains(link)) {
+      event.preventDefault()
+      return
+    }
+    // Any other place, one that holds the link too (the group of lines that a blame view's message selects): the browser
+    // may take its state, and the scrollers go back before the frame is drawn
+    keepScrollThroughJump(scrollOffsetsAround(link, target, view), view)
+  }
+  view.document.addEventListener('click', hold)
+  return (): void => {
+    view.document.removeEventListener('click', hold)
+  }
+}
