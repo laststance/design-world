@@ -174,7 +174,7 @@ test.describe('the meaning layer of the search', { tag: '@desktop' }, () => {
     expect(body.length).toBeLessThanOrEqual(BUDGET_BYTES)
     // The preview server and some hosts send the file with the encoding already undone
     const isStillGzip = body[0] === 0x1f && body[1] === 0x8b
-    const isUnzipped = body.subarray(0, 5).toString('utf8') === 'DWSM1'
+    const isUnzipped = body.subarray(0, 5).toString('utf8') === 'DWSM2'
     expect(isStillGzip || isUnzipped).toBe(true)
   })
 

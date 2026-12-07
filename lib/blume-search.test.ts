@@ -14,6 +14,7 @@ import {
   snippetOf,
 } from './blume-search.ts'
 import {
+  bagPiecesOf,
   embedMeaning,
   meaningDataOf,
   packMeaning,
@@ -615,6 +616,7 @@ function madeUpMeaningParts(
   entries: readonly { route: string; text: string }[],
 ) {
   const base = {
+    bagPieces: [],
     bagScales: new Float32Array(0),
     bags: new Int8Array(0),
     dim: 2,
@@ -635,6 +637,9 @@ function madeUpMeaningParts(
   const { rows, scales } = quantiseVectors(vectors)
   return {
     ...base,
+    bagPieces: entries.flatMap(({ text }) =>
+      [text, text, text].map((bag) => bagPiecesOf(data.unigram, bag)),
+    ),
     bagScales: scales,
     bags: rows,
     routes: entries.map(({ route }) => route),

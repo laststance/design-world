@@ -650,6 +650,52 @@ test("Blume's search fuses the words' order with the entries' closeness in meani
   })
 })
 
+test("Blume's search puts the first thirty rows of the fused order in the order of round 11's reranker for a question that holds no Japanese character, from the pieces of the entries' texts that the meaning file holds", () => {
+  // Arrange
+  const meaning = readFileSync(BLUME_MEANING, 'utf8')
+  const index = readFileSync(BLUME_SEARCH_INDEX, 'utf8')
+
+  // Act
+  const reading = {
+    meaningExportsTheReranker: meaning.includes('export const rerankFused'),
+    meaningReordersThirtyRows: meaning.includes(
+      'export const RERANK_ROWS = 30;',
+    ),
+    meaningWeighsTheWordsAsFitted: meaning.includes(
+      'words: 1.8717362433458484,',
+    ),
+    meaningWeighsTheLateInteractionAsFitted: meaning.includes(
+      'late: [1.2656139330167038, 1.5797858461327734, 1.0187924451404293],',
+    ),
+    meaningKeepsAJapaneseQuestionInTheFusedOrder: meaning.includes(
+      'if (JAPANESE_CHARACTER.test(term) || fused.length < 2) {',
+    ),
+    meaningFileHoldsTheTextsPieces: meaning.includes(
+      'readonly bagPieces: readonly Uint16Array[];',
+    ),
+    meaningFileIsTheSecondForm: meaning.includes('const MAGIC = "DWSM2\\n";'),
+    indexFusesThirtyRowsAtLeast: index.includes(
+      'Math.max(limit, RERANK_ROWS)',
+    ),
+    indexReordersTheFusedOrder: index.includes(
+      'return rerankFused(fused, words, meaning, query, term)',
+    ),
+  }
+
+  // Assert
+  expect(reading).toEqual({
+    meaningExportsTheReranker: true,
+    meaningReordersThirtyRows: true,
+    meaningWeighsTheWordsAsFitted: true,
+    meaningWeighsTheLateInteractionAsFitted: true,
+    meaningKeepsAJapaneseQuestionInTheFusedOrder: true,
+    meaningFileHoldsTheTextsPieces: true,
+    meaningFileIsTheSecondForm: true,
+    indexFusesThirtyRowsAtLeast: true,
+    indexReordersTheFusedOrder: true,
+  })
+})
+
 test("Blume's search dialog puts the open list in the fused order when the layer arrives only while the focus is in the field, the reader has not moved in the list and the query was asked less than a second ago, and replaces it in one step", () => {
   // Arrange
   const dialog = readFileSync(BLUME_SEARCH_DIALOG, 'utf8')

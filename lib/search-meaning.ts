@@ -1,7 +1,7 @@
 /**
  * The one file of the site that imports the meaning layer of Blume's search (`src/search/meaning.ts`, which the site's
- * patch of Blume adds): a table of word vectors, a Unigram tokenizer, the mean of the vectors of a text, and the fusion
- * of the words' order with the entries' closeness in meaning.
+ * patch of Blume adds): a table of word vectors, a Unigram tokenizer, the mean of the vectors of a text, the fusion
+ * of the words' order with the entries' closeness in meaning, and the reranker of its first rows.
  *
  * The table maker (`scripts/make-search-meaning.ts`), the build step that packs the files the dialog fetches
  * (`features/search-meaning/`), the index tests (`lib/blume-search.ts`) and the unit tests all read the layer through
@@ -12,6 +12,7 @@ import { readFileSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
 
 import {
+  bagPiecesOf,
   createUnigram,
   embedMeaning,
   fuseMeaning,
@@ -21,6 +22,7 @@ import {
   parseMeaning,
   prepareMeaningText,
   quantiseVectors,
+  rerankFused,
   tokenizeMeaning,
   type MeaningData,
   type MeaningParts,
@@ -47,6 +49,7 @@ export function readMeaningFile(path: string): MeaningData {
 }
 
 export {
+  bagPiecesOf,
   createUnigram,
   embedMeaning,
   fuseMeaning,
@@ -56,6 +59,7 @@ export {
   parseMeaning,
   prepareMeaningText,
   quantiseVectors,
+  rerankFused,
   tokenizeMeaning,
 }
 export type { MeaningData, MeaningParts }

@@ -1,4 +1,5 @@
 import { statSync } from 'node:fs'
+import { gzipSync } from 'node:zlib'
 
 import { expect, test } from 'vitest'
 
@@ -7,10 +8,23 @@ import {
   TABLE_FOLDER,
   readTableFiles,
 } from '../../lib/search-meaning-table-files.ts'
-import { createUnigram, tokenizeMeaning } from '../../lib/search-meaning.ts'
+import { entryBagTexts } from '../../lib/search-meaning-entry-texts.ts'
+import {
+  bagPiecesOf,
+  createUnigram,
+  packMeaning,
+  tokenizeMeaning,
+} from '../../lib/search-meaning.ts'
 
 /** The most the committed table's three files may weigh together, before the build gzips them: 3.7 MB. */
 const TABLE_BUDGET_BYTES = 3_700_000
+
+/**
+ * The most the pieces of the entries' texts may weigh in the file, gzipped: 0.3 MB. Round 12 measured 193,047 bytes
+ * for 461 entries (the file grew from 3,345,214 to 3,538,261 bytes), so the budget leaves room for about half as many
+ * entries again, and the table and the pieces together stay inside the 4.6 MB of #204.
+ */
+const PIECES_BUDGET_BYTES = 300_000
 
 test('keeps the committed table within 3.7 MB, so that the file the dialog fetches stays inside the 4.6 MB over the wire of #204', () => {
   // Arrange
@@ -71,4 +85,36 @@ test('cuts the phrases of every entry, in both languages, with fewer than one ch
   // Assert
   expect((characters - heldByAPiece) / characters).toBeLessThan(0.001)
   expect(phrases.length).toBeGreaterThan(18000)
+})
+
+test('keeps the pieces of the entries\' texts, which the late interaction of the reranker reads, within 0.3 MB gzipped', () => {
+  // Arrange
+  const table = readTableFiles()
+  const unigram = createUnigram(
+    table.pieces.map(([piece]) => piece),
+    table.pieces.map(([, score]) => score),
+  )
+  const bagPieces = loadCatalog()
+    .entries.flatMap((entry) => entryBagTexts(entry))
+    .map((text) => bagPiecesOf(unigram, text))
+  const empty = {
+    bagScales: new Float32Array(0),
+    bags: new Int8Array(0),
+    dim: 0,
+    pieces: [],
+    routes: [],
+    scales: new Float32Array(0),
+    table: new Int8Array(0),
+  }
+
+  // Act
+  const withPieces = gzipSync(packMeaning({ ...empty, bagPieces }), { level: 9 })
+  const withoutPieces = gzipSync(packMeaning({ ...empty, bagPieces: [] }), {
+    level: 9,
+  })
+
+  // Assert
+  expect(withPieces.byteLength - withoutPieces.byteLength).toBeLessThanOrEqual(
+    PIECES_BUDGET_BYTES,
+  )
 })

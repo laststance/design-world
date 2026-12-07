@@ -5,6 +5,7 @@ import { entryBagTexts } from '../../lib/search-meaning-entry-texts.ts'
 import type { MeaningTable } from '../../lib/search-meaning-make-table.ts'
 import { readTableFiles } from '../../lib/search-meaning-table-files.ts'
 import {
+  bagPiecesOf,
   embedMeaning,
   meaningDataOf,
   packMeaning,
@@ -19,8 +20,9 @@ export const MEANING_FILE_NAME = 'search-meaning.bin.gz'
 const GZIP_LEVEL = 9
 
 /**
- * Embeds each entry's three texts with the table and takes the vectors to int8, so that the file the dialog fetches
- * holds the table and what each entry means.
+ * Embeds each entry's three texts with the table and takes the vectors to int8, and cuts each text into its distinct
+ * pieces, so that the file the dialog fetches holds the table, what each entry means and the pieces its late
+ * interaction reads.
  *
  * The build step calls it with the committed table, so a change to an entry needs no run of the table maker.
  *
@@ -35,17 +37,19 @@ const GZIP_LEVEL = 9
  */
 function meaningPartsOf(catalog: Catalog, table: MeaningTable): MeaningParts {
   const empty = {
+    bagPieces: [],
     bagScales: new Float32Array(0),
     bags: new Int8Array(0),
     routes: [],
   }
   const data = meaningDataOf({ ...table, ...empty })
-  const vectors = catalog.entries.flatMap((entry) =>
-    entryBagTexts(entry).map((text) => embedMeaning(data, text)),
+  const texts = catalog.entries.flatMap((entry) => entryBagTexts(entry))
+  const { rows, scales } = quantiseVectors(
+    texts.map((text) => embedMeaning(data, text)),
   )
-  const { rows, scales } = quantiseVectors(vectors)
   return {
     ...table,
+    bagPieces: texts.map((text) => bagPiecesOf(data.unigram, text)),
     bagScales: scales,
     bags: rows,
     routes: catalog.entries.map((entry) => entry.address),
