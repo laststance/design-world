@@ -58,7 +58,7 @@ const CODE_RULE_MODULES = ['code-rules.ts', 'code-rules-worker.ts']
 
 /**
  * Lists the paths a build's style sheets must not read for classes, beside what Blume has them read (the whole
- * project): the tests, the scripts, every test file, the documents at the root, the modules of the code rules, the inventory of names and the version files of the reviews. None of
+ * project): the tests, the scripts, every test file, the documents at the root, the modules of the code rules, the inventory of names, the version files of the reviews and the agents' folder `.claude/`, whose skills git tracks. None of
  * them is a source of the site's styles, and they name classes in prose, in expected values and in a list of the
  * world's interface names (`container`, `table`, `grid`), for which Tailwind would otherwise write rules. Every specimen is part of every build, so nothing of `specimens/` is left out.
  *
@@ -84,6 +84,7 @@ export function sourcesLeftOutOfStyles(projectRoot: string): string[] {
     ...CODE_RULE_MODULES.map((module) => join(projectRoot, module)),
     join(projectRoot, INVENTORY_FILE),
     join(projectRoot, REVIEWS_FOLDER),
+    join(projectRoot, '.claude'),
   ].map((path) => toVitePath(path))
 }
 
