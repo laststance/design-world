@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
 import { recordedVariants } from './recorded-variants.ts'
+import { filmOfTransitionsWhile } from './transition-film.ts'
 
 /**
  * Holds what the four visual reviews of #186 measured on the specimens of batch 8 (J3 to J9 of their record): each test
@@ -524,6 +525,35 @@ test.describe('the navigation rail', () => {
     )
   }
 
+  /**
+   * Presses Menu and films the transition it starts: the width of the rail's window and of the rail in each picture, one
+   * for each 40 ms of the transition's own length, so that a machine that draws few frames (the iPhone's WebKit on the
+   * runner drew none between the two forms while closing) cannot lose a width the transition passes through.
+   *
+   * @param page - The page.
+   * @returns Each picture's width of the window and of the rail, in whole pixels, from the first picture of the transition to the one after it ended.
+   */
+  async function filmAfterMenu(
+    page: Page,
+  ): Promise<{ readonly window: number; readonly rail: number }[]> {
+    const pictures = await filmOfTransitionsWhile(
+      page,
+      'nav[aria-label="Main"], :has(> nav[aria-label="Main"])',
+      async () => {
+        await page
+          .locator('button[aria-label="Menu"]')
+          .evaluate((menu: HTMLElement) => {
+            menu.click()
+          })
+      },
+    )
+    // The first picture is the page before the press, in the form it was in
+    return pictures.slice(1).map(([window, rail]) => ({
+      window: window?.widthPx ?? 0,
+      rail: rail?.widthPx ?? 0,
+    }))
+  }
+
   // A phone, where the open rail lies over the pane, and a laptop, where it pushes the pane
   for (const width of [390, 1280]) {
     test(`opens and closes through more than one width of its window at ${String(width)} px, with the rail itself whole in every frame`, async ({
@@ -534,8 +564,8 @@ test.describe('the navigation rail', () => {
       await openSpecimen(page, '/specimens/navigation-rail--workspace')
 
       // Act
-      const opening = await framesAfterMenu(page, 600)
-      const closing = await framesAfterMenu(page, 600)
+      const opening = await filmAfterMenu(page)
+      const closing = await filmAfterMenu(page)
       const between = (frames: { window: number }[]): number[] =>
         frames
           .map((frame) => frame.window)

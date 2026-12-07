@@ -208,12 +208,15 @@ test('a specimen that sets tabular-nums on Albert Sans draws a 1 and a 0 as wide
   })
 
   // Assert
-  // Ten digits of the widest digit's advance of the 400 face (655 units of 1000, 13.1px at 20px), and ten of the face's
-  // own advances: a 1 of 306 units (6.12px) and a 0 of 629 (12.58px)
-  expect(widths).toEqual({
-    tabularOnes: 131,
-    tabularZeros: 131,
-    proportionalOnes: 61.2,
-    proportionalZeros: 125.81,
-  })
+  // Ten digits of the widest digit's advance of the 400 face (655 units of 1000, 13.1px at 20px) are 131 in every engine
+  expect({
+    tabularOnes: widths.tabularOnes,
+    tabularZeros: widths.tabularZeros,
+  }).toEqual({ tabularOnes: 131, tabularZeros: 131 })
+  // Ten of the face's own advances: a 1 of 306 units (6.12px) and a 0 of 629 (12.58px). Firefox lays each glyph out in
+  // whole sixtieths of a pixel (its app unit), so its digit is 367 sixtieths (6.1167px, ten of them 61.17) where the
+  // others keep 6.12, and a 0 is 755 sixtieths (12.5833px, ten of them 125.83) where they keep 12.581: each width is
+  // one of the two values the arithmetic gives, no tolerance in between
+  expect([61.2, 61.17]).toContain(widths.proportionalOnes)
+  expect([125.81, 125.83]).toContain(widths.proportionalZeros)
 })

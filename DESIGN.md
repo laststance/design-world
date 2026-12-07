@@ -2545,7 +2545,10 @@ no list of exceptions kept in a test.
   `text-neutral-400` on the panel: 8 to 1; `bg-emerald-700/50` with `text-neutral-200`: 8 to 1), never by words alone sunk
   toward the ground and never by `opacity` on a control that holds words. Test: `tests/site/set-g-specimens.spec.ts` runs
   axe on the overrides panel closed and open at 390, 768 and 1280px, and on a touch screen at 768 and 1024px on the panel
-  and the save bar, unsaved and after Save.
+  and the save bar, unsaved and after Save. The same holds for the small words of a row on a lit ground: a description or a
+  trailing hint in `text-neutral-400` measures 3.7 to 1 on the pressed row (`bg-white/20`) and 4.4 to 1 on the chosen one
+  (`bg-white/15`), so the action list's are `text-neutral-300`; and the accordion's disabled header, live and pinned, is
+  `text-neutral-400` (`text-neutral-500` held 3.8 to 1, which axe read on a tablet, where the key is in the window).
 - **A movement is drawn by the graphics processor.** A specimen moves `transform` (`translate`, `scale`, `rotate`),
   `opacity`, `filter` and colours, and never a layout property: `top`, `right`, `bottom`, `left`, `inset`, `width`,
   `height`, `min-*` and `max-*`, `margin*`, `padding*`, `gap`, `font-size`, `line-height`, `letter-spacing`, `flex*`,
@@ -2578,6 +2581,12 @@ no list of exceptions kept in a test.
   recorded accessibility tree (`variants/**/*.aria.yml`) and fails on a control whose name opens with one, and reads
   every static specimen and fails on an alternative text that opens with a pictograph or a space: a merge once gave
   nine specimens their glyphs back, which only the comparison of the trees in a browser showed.
+- **A field that has no outline of its own shows its focus on the surface round it.** The grown search bar's field is
+  `focus-visible:outline-0`, since the bar is the surface, and drew nothing at all when it took the focus: a caret and
+  the selected words, which a Tab selects in Chromium, Firefox and desktop WebKit and does not select on a phone. The box
+  that holds it draws the focus mark when the field inside has it (`has-[input:focus-visible]:outline-2
+has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-white`, as the image well does). Test: the
+  walk of `tests/site/specimen-keyboard.spec.ts` reads a stop whose focus changes nothing that the page draws.
 - **A group's focus is written as a selector, never as `group-focus-within:`.** Tailwind writes that utility as
   `:is(:where(.group):focus-within .x)`, a form that WebKit keeps on its list of rules that depend on the focus: on every
   focus change of every page that carries the style sheet (the site's one sheet holds the utilities of every specimen)
@@ -2745,7 +2754,9 @@ antialiased`, `-moz-osx-font-smoothing: grayscale`), breaks a heading in balance
   five menu-bar-extra bars, made to end in an ellipsis on one line, took two and three lines at 342 and 390px, and the
   numbers and units that a specimen keeps on one line broke. The document writes `text-wrap-style` alone, and never a
   `white-space`, a `text-wrap` or a `text-wrap-mode` on a text element; a specimen that wants a plain wrap on its own
-  text writes `text-wrap-style: auto`. Test: `specimens/specimen-document.test.ts` reads the document's rules, and
+  text writes `text-wrap-style: auto`. A specimen whose subject is the length of a line (the text columns) does: WebKit's
+  `pretty` breaks a short paragraph again so that its last line is not short, and takes words from the lines before it
+  (18 characters in a column of 192px, where Chromium and Firefox kept 22 or more). Test: `specimens/specimen-document.test.ts` reads the document's rules, and
   `tests/site/specimen-document.spec.ts` computes `white-space` of a `truncate` and a `whitespace-nowrap` on each of
   those elements in the document, on a real specimen page, and on a page that is wrong in this way.
 - **A specimen drawn in the stage starts at its sample.** The entry page above the stage says what the thing is, so a

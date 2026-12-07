@@ -26,7 +26,7 @@ export const TAB_CLASS =
  * grown. The grow runs only where motion is welcome; otherwise it is at once.
  */
 export const SEARCH_BOX_CLASS =
-  'absolute inset-y-2 right-3 w-11 rounded-full bg-neutral-800 sm:w-55 data-open:w-[calc(100%-1.5rem)] data-open:bg-neutral-100 data-open:shadow-[0_8px_24px_rgb(0_0_0/0.5)] motion-safe:transition-[width,background-color,box-shadow] motion-safe:duration-200 motion-safe:ease-out'
+  'absolute inset-y-2 right-3 w-11 rounded-full bg-neutral-800 sm:w-55 data-open:w-[calc(100%-1.5rem)] data-open:bg-neutral-100 data-open:shadow-[0_8px_24px_rgb(0_0_0/0.5)] has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-white motion-safe:transition-[width,background-color,box-shadow] motion-safe:duration-200 motion-safe:ease-out'
 
 /**
  * The box's width is this specimen's subject (`DESIGN.md`, "Specimens: feedback, motion and states", "A movement is

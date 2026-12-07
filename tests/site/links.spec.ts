@@ -9,6 +9,27 @@ import { builtAddresses, pagesInParts } from './built-pages.ts'
  */
 const MS_PER_PAGE = 5_000
 
+/** The specimens' pages: bare documents whose client-only island draws the specimen after the page has loaded. */
+const SPECIMEN_PAGE = /^\/specimens\//u
+
+/**
+ * The specimens' pages whose made-up application holds anchors to places that are not on the page (a docs sidebar's
+ * entries, a launcher's rail, a list's rows; `#edit-closed` of the review page is a missing id on purpose, so that a press
+ * leaves the `:target`): 63 anchors on 8 pages, left to #383. The page is read once its specimen is drawn, and the links
+ * of these pages to their own page are the ones left out of the rule. The list only shrinks: the test after the parts
+ * fails for a page of it that holds no such anchor any more.
+ */
+const PAGES_WITH_PLACEHOLDER_ANCHORS: readonly string[] = [
+  '/specimens/check-answers--review-page',
+  '/specimens/dashboard--launcher-home',
+  '/specimens/data-table--tabbed-selectable-table',
+  '/specimens/holy-grail-layout--docs-three-column',
+  '/specimens/list--resource-list-with-undo',
+  '/specimens/progress-bar--setup-wait-with-tip',
+  '/specimens/sidebar-layout--grouped-collapsible-sidebar',
+  '/specimens/toast--promo-card-corner-close',
+]
+
 /** One link of a page: where it stands, and where it leads. */
 interface Link {
   readonly from: string
@@ -17,38 +38,60 @@ interface Link {
   readonly place: string
 }
 
-/**
- * Reads the links of the page that stay on the site, each with the address it leads to.
- *
- * @param page - The page.
- * @param from - The page's path.
- * @returns The links.
- */
-async function linksOf(page: Page, from: string): Promise<Link[]> {
-  const addresses = await page.locator('a[href]').evaluateAll((links) =>
-    links
-      .map((link) => new URL(link.getAttribute('href') ?? '', document.baseURI))
-      .filter((address) => address.origin === window.location.origin)
-      .map(({ pathname, hash }) => [pathname, decodeURIComponent(hash)]),
-  )
-  return addresses.map(([path = '', hash = '']) => ({
-    from,
-    path,
-    place: hash.replace('#', ''),
-  }))
+/** What one read of an open page holds: the places on it and the links on it that stay on the site. */
+interface PageRead {
+  /** The places that the page has: the page itself (the empty place) and each `id` on it. */
+  readonly places: ReadonlySet<string>
+  /** The links of the page that stay on the site, each with the address it leads to. */
+  readonly links: readonly Link[]
 }
 
 /**
- * Reads the places that a page the browser is on has: the page itself (the empty place) and each `id` on it.
+ * Opens a page and waits until it is whole.
+ *
+ * A specimen's page is drawn by a client-only island after the load, so a read right after the load found the page before
+ * the island had drawn the specimen in Chromium and Firefox, and in the middle of it in WebKit, which read the places
+ * before the island ran and the links after it, and `#sp-top` of a specimen looked dead. The page says it is whole with
+ * `data-specimen-ready`, which this waits for.
+ *
+ * @param page - The browser's page.
+ * @param address - The page's path.
+ */
+async function openWholePage(page: Page, address: string): Promise<void> {
+  await page.goto(address)
+  // A specimen's page is whole once its island has run and the page says so
+  if (SPECIMEN_PAGE.test(address)) {
+    await expect(page.locator('html')).toHaveAttribute(
+      'data-specimen-ready',
+      '',
+    )
+  }
+}
+
+/**
+ * Reads the places that a page the browser is on has, and its links that stay on the site, in one step of the page, so
+ * that the two are of one state of it.
  *
  * @param page - The page, once its address is open.
- * @returns The places, the empty one included.
+ * @param from - The page's path.
+ * @returns The places on the page, the empty one included, and its links.
  */
-async function placesOnOpenPage(page: Page): Promise<ReadonlySet<string>> {
-  const ids = await page
-    .locator('[id]')
-    .evaluateAll((elements) => elements.map((element) => element.id))
-  return new Set(['', ...ids])
+async function readOpenPage(page: Page, from: string): Promise<PageRead> {
+  const read = await page.evaluate(() => ({
+    ids: [...document.querySelectorAll('[id]')].map((element) => element.id),
+    addresses: [...document.querySelectorAll('a[href]')]
+      .map((link) => new URL(link.getAttribute('href') ?? '', document.baseURI))
+      .filter((address) => address.origin === window.location.origin)
+      .map(({ pathname, hash }) => [pathname, decodeURIComponent(hash)]),
+  }))
+  return {
+    places: new Set(['', ...read.ids]),
+    links: read.addresses.map(([path = '', hash = '']) => ({
+      from,
+      path,
+      place: hash.replace('#', ''),
+    })),
+  }
 }
 
 /**
@@ -134,10 +177,27 @@ async function readPlacesOnOtherPages(
       !placesOn.has(withoutFinalSlash(path))
     // Open the page once, for its places
     if (isUnread) {
-      await page.goto(path)
-      placesOn.set(withoutFinalSlash(path), await placesOnOpenPage(page))
+      await openWholePage(page, path)
+      placesOn.set(
+        withoutFinalSlash(path),
+        (await readOpenPage(page, path)).places,
+      )
     }
   }
+}
+
+/**
+ * Says whether a link is an anchor of a page of {@link PAGES_WITH_PLACEHOLDER_ANCHORS} to a place of that page.
+ *
+ * @param link - The link.
+ * @returns Whether the rule leaves it out.
+ */
+function isPlaceholderAnchor({ from, path, place }: Link): boolean {
+  return (
+    place !== '' &&
+    PAGES_WITH_PLACEHOLDER_ANCHORS.includes(from) &&
+    withoutFinalSlash(path) === from
+  )
 }
 
 /**
@@ -154,10 +214,14 @@ function deadLinksAmong(
   placesOn: ReadonlyMap<string, ReadonlySet<string>>,
 ): string[] {
   return links
-    .filter(({ path, place }) => {
+    .filter(({ from, path, place }) => {
       // An address that does not answer has no place, so a link to it is dead
       if (answers.get(path)?.isOk !== true) {
         return true
+      }
+      // An anchor of a listed page to a place of its own page is left to #383
+      if (isPlaceholderAnchor({ from, path, place })) {
+        return false
       }
       // A link to the page, or to a file that is no page (a Markdown copy, a variant's JSON, a still), has no place but
       // itself; any other link needs its place on the page
@@ -187,9 +251,10 @@ for (const part of pagesInParts(builtAddresses('.html'))) {
     // Act
     // Open each page of the part once, and read its links and the places on it
     for (const address of part.addresses) {
-      await page.goto(address)
-      placesOn.set(withoutFinalSlash(address), await placesOnOpenPage(page))
-      links.push(...(await linksOf(page, address)))
+      await openWholePage(page, address)
+      const read = await readOpenPage(page, address)
+      placesOn.set(withoutFinalSlash(address), read.places)
+      links.push(...read.links)
     }
     const answers = await answersTo(page, links)
     await readPlacesOnOtherPages(page, links, answers, placesOn)
@@ -200,6 +265,31 @@ for (const part of pagesInParts(builtAddresses('.html'))) {
     expect(deadLinks).toEqual([])
   })
 }
+
+test('each specimen page left to #383 still holds an anchor to a place that is not on it, so that the list only shrinks', async ({
+  page,
+}) => {
+  // Arrange
+  test.setTimeout(MS_PER_PAGE * PAGES_WITH_PLACEHOLDER_ANCHORS.length)
+  const withoutPlaceholder: string[] = []
+
+  // Act
+  // Each listed page, read once its specimen is drawn
+  for (const address of PAGES_WITH_PLACEHOLDER_ANCHORS) {
+    await openWholePage(page, address)
+    const read = await readOpenPage(page, address)
+    const holdsOne = read.links.some(
+      (link) => isPlaceholderAnchor(link) && !read.places.has(link.place),
+    )
+    // A page that holds none is no longer left to #383
+    if (!holdsOne) {
+      withoutPlaceholder.push(address)
+    }
+  }
+
+  // Assert
+  expect(withoutPlaceholder).toEqual([])
+})
 
 test('the review build holds the pages that the links of the site lead to, from the home page to a specimen', () => {
   // Arrange

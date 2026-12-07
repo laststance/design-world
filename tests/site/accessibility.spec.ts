@@ -1,8 +1,34 @@
 import { expect, test } from '@playwright/test'
+import type { Page } from '@playwright/test'
 
 import { waitForArrivalToEnd } from './arrival-settled.ts'
 import { axeResultsOf } from './axe-results.ts'
 import { recordedVariants } from './recorded-variants.ts'
+
+/**
+ * Makes a page that plays an iPhone or an iPad report the platform that device reports.
+ *
+ * Playwright's iPhone and iPad take the device's user agent and keep the machine's `navigator.platform`, which is
+ * `Linux x86_64` on CI. Base UI reads that platform to know it may be on VoiceOver, and only then gives its focus guards a
+ * `button` role and the name the site's patch adds; on Linux they stay `aria-hidden` and focusable, which axe reports
+ * (`aria-hidden-focus`) on an open menu in the iPad's tall window, where its test for an open modal finds none. A real
+ * iPhone says `iPhone` and a real iPad `iPad` (`MacIntel` since iPadOS 13, with touch points), so this is the device's
+ * own answer and no change to the page.
+ *
+ * @param page - The page, before its first address is opened.
+ */
+async function reportTheDevicesOwnPlatform(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    const device = /iPad|iPhone/u.exec(navigator.userAgent)?.[0]
+    // A browser that does not play an Apple device keeps the platform it has
+    if (device !== undefined) {
+      Object.defineProperty(Navigator.prototype, 'platform', {
+        configurable: true,
+        get: () => device,
+      })
+    }
+  })
+}
 
 test('the home page has no accessibility violations that axe finds', async ({
   page,
@@ -342,6 +368,7 @@ for (const { id: specimenId } of recordedVariants()) {
     page,
   }) => {
     // Arrange
+    await reportTheDevicesOwnPlatform(page)
     await page.goto(`/specimens/${specimenId}`)
     await expect(page.locator('html')).toHaveAttribute(
       'data-specimen-ready',
