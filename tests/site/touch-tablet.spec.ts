@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test'
 
+import { definitionExtraPx } from './entry-definition.ts'
+
 // A tablet: its one pointer is coarse (the screen), and it has no hover. Chromium takes both from the Blink settings it
 // is launched with, so that the page matches `(any-pointer: coarse)` and not `(pointer: fine)`: the stage lays the
 // window out unscaled, at its own height
@@ -140,7 +142,11 @@ test("on a tablet of 1366 by 1024 the stage lays the window out unscaled, at the
   // Act
   const view = await page.locator('.stage-view').boundingBox()
   const specimen = await page.locator('iframe.stage-frame').boundingBox()
-  await page.setViewportSize({ width: 1366, height: 977 })
+  // 977px is the window for a definition of two lines; each line the machine's letters add takes the stage down by as much
+  await page.setViewportSize({
+    width: 1366,
+    height: 977 + (await definitionExtraPx(page)),
+  })
   const isWholeStageInView = await page
     .locator('.stage-view')
     .evaluate((element) => {

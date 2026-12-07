@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 
 import { axeResultsOf } from './axe-results.ts'
+import { definitionExtraPx } from './entry-definition.ts'
 
 // A laptop with a touch screen: its primary pointer is fine (a trackpad) and a coarse one is there beside it (the
 // screen). Chromium takes both from the Blink settings it is launched with, so that the page matches
@@ -318,6 +319,9 @@ test('on a laptop with a touch screen at 1280 by 930 the definition and the whol
     'data-phase',
     'ready',
   )
+  // 930px is the window for a definition of two lines; each line the machine's letters add takes the stage down by as much
+  const windowHeightPx = 930 + (await definitionExtraPx(page))
+  await page.setViewportSize({ width: 1280, height: windowHeightPx })
   const boxes = await page.evaluate(() => {
     const box = (selector: string): { top: number; bottom: number } => {
       const rect = document.querySelector(selector)?.getBoundingClientRect()
@@ -333,9 +337,9 @@ test('on a laptop with a touch screen at 1280 by 930 the definition and the whol
   // Assert
   expect({
     definitionInView:
-      boxes.definition.top >= 0 && boxes.definition.bottom <= 930,
-    barInView: boxes.bar.top >= 0 && boxes.bar.bottom <= 930,
-    viewInView: boxes.view.top >= 0 && boxes.view.bottom <= 930,
+      boxes.definition.top >= 0 && boxes.definition.bottom <= windowHeightPx,
+    barInView: boxes.bar.top >= 0 && boxes.bar.bottom <= windowHeightPx,
+    viewInView: boxes.view.top >= 0 && boxes.view.bottom <= windowHeightPx,
   }).toEqual({
     definitionInView: true,
     barInView: true,
