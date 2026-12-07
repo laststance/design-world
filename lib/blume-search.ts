@@ -192,6 +192,8 @@ export function markedWords(text: string, query: string): string[] {
  * @param text - The text a result shows, as `blume-search.json` holds it.
  * @param query - The words typed into the search box.
  * @param radius - How many characters the window holds, at most.
+ * @param opensOnLine - Whether the window opens on the first word of a line (the preview pane, one line for each part of
+ * an entry) and never inside one; a row's excerpt, one part of an entry, does not.
  * @returns The window, cut between words and fenced with `…` where the text goes on; the head of the text when the
  * query matches nowhere in it.
  *
@@ -201,8 +203,13 @@ export function markedWords(text: string, query: string): string[] {
  * // => '…the page behind it.'
  * ```
  */
-export function snippetOf(text: string, query: string, radius: number): string {
-  return matchSnippet(text, query, radius)
+export function snippetOf(
+  text: string,
+  query: string,
+  radius: number,
+  opensOnLine = false,
+): string {
+  return matchSnippet(text, query, radius, opensOnLine)
 }
 
 /**

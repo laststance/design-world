@@ -198,7 +198,9 @@ const { rows, columns = 1 } = Astro.props
     content: '';
   }
 
+  /* The row reaches the column's edge; its words stop at the measure (DESIGN.md, "Measure") */
   p {
+    max-width: var(--measure);
     margin: var(--space-6) 0 0;
     color: var(--fg-2);
     font-size: var(--type-lead);

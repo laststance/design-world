@@ -255,7 +255,7 @@ test('a link of the footer rests with its line under the words drawn and clear, 
   expect(underPointer).toEqual(['text-decoration-color: var(--fg)'])
 })
 
-test('text-wrap: pretty covers a paragraph, a definition, a table cell and a caption of a documentation page and of an entry page, so that none ends on a word alone', () => {
+test('text-wrap: pretty covers a paragraph, a list item, a definition, a table cell and a caption of a documentation page and of an entry page, so that none ends on a word alone', () => {
   // Arrange
   const prettyRules = ownStyleRules().filter(({ declarations }) =>
     declarations.some(
@@ -277,9 +277,26 @@ test('text-wrap: pretty covers a paragraph, a definition, a table cell and a cap
 
   // Assert
   expect(Object.fromEntries(elementsOfScope)).toEqual({
-    '.prose': ['dd', 'figcaption', 'p', 'td'],
+    '.prose': ['dd', 'figcaption', 'li', 'p', 'td'],
     '[data-entry-page]': ['dd', 'figcaption', 'li', 'p', 'td'],
   })
+})
+
+test('the title of a pager card is balanced, which Firefox draws and its text-wrap: pretty it does not, so that none ends on one word alone', () => {
+  // Arrange
+  const pagerTitleRules = ownStyleRules().filter(({ selector }) =>
+    selector.includes("a[class*='max-w-[48%]'] span.font-medium"),
+  )
+
+  // Act
+  const wraps = pagerTitleRules.flatMap(({ declarations }) =>
+    declarations
+      .filter(({ property }) => property === 'text-wrap')
+      .map(({ value }) => value),
+  )
+
+  // Assert
+  expect(wraps).toEqual(['balance'])
 })
 
 test('every transition of the site’s own style sheets names the properties it moves, none is all, and the press, the hover and the arrow of a row take the time of a hint, 150ms at most', () => {

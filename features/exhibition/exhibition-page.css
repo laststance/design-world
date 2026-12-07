@@ -161,7 +161,7 @@
 }
 
 .exhibitions-index .exhibitions-intro {
-  max-width: 640px;
+  max-width: var(--measure);
   margin-top: var(--space-16);
   color: var(--fg-2);
   font-size: var(--type-lead);
@@ -314,7 +314,7 @@
 }
 
 [data-exhibition-page] .exhibition-lead {
-  max-width: 640px;
+  max-width: var(--measure);
   color: var(--fg-2);
   font-size: var(--type-lead);
   line-height: 1.65;
@@ -350,7 +350,7 @@
 }
 
 [data-exhibition-page] .exhibition-article > :not(.exhibition-piece) {
-  max-width: 680px;
+  max-width: var(--measure);
   margin-right: auto;
   margin-left: auto;
 }
@@ -379,7 +379,7 @@
 }
 
 [data-exhibition-page] .exhibition-piece figcaption {
-  max-width: 680px;
+  max-width: var(--measure);
   margin: var(--space-16) auto 0;
 }
 
@@ -473,11 +473,11 @@
   margin-top: var(--space-24);
 }
 
-/* "In the Atlas" and "Read", which come after the article, stand in its column: 680px in the middle of the body, where
+/* "In the Atlas" and "Read", which come after the article, stand in its column: the measure, in the middle of the body, where
    their headings, rules and rows would otherwise start at the body's edge 250px to the left of the words they follow
    (at 1280). "Keep looking" is a grid of tiles as wide as the body, as a piece is. */
 [data-exhibition-page] .entry-page[data-entry-page] .entry-section {
-  max-width: 680px;
+  max-width: var(--measure);
   margin-right: auto;
   margin-left: auto;
 }

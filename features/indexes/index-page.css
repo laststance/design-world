@@ -31,7 +31,7 @@
 }
 
 [data-index-page] .index-lead {
-  max-width: 640px;
+  max-width: var(--measure);
   margin-top: var(--space-20);
   color: var(--fg-2);
   font-size: var(--type-lead);

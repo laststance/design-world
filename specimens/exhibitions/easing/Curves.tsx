@@ -107,7 +107,8 @@ function CurveCard({
       </p>
       <p className={SENTENCE}>{curve.feel}</p>
       {onPlay !== null && (
-        <div>
+        // The button stands at the card's foot, so that equal cards of a row hold it at one height whatever their words take
+        <div className="mt-auto">
           <button
             aria-label={`Play ${curve.name}`}
             className={PILL}

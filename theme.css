@@ -47,9 +47,10 @@
   --type-ui: 14px;
   --type-label: 13px;
 
-  /* The measure: the widest a run of text to read is set, about 75 characters at the reading size (17px). Rules, rows and
-     blocks go to the column's edge; the words inside them stop here. */
-  --measure: 540px;
+  /* The measure: the widest a run of text to read is set, 75 characters at the reading size (17px) at the most: a line of
+     narrow letters packs 78 into 540px, which is why it is 512px. Rules, rows and blocks go to the column's edge; the
+     words inside them stop here. */
+  --measure: 512px;
 
   /* Spacing: the lengths a margin, a padding or a gap of the site's own styles may take. Up to 16px they rise by 2,
      for the inside of a control; above it by wider steps, for the room between blocks. */
@@ -369,8 +370,48 @@ input[type='range'].drawn-range {
   border-radius: var(--r-panel);
   background: var(--s3);
   list-style: none;
+  /* A pill brought into view by the keyboard stops short of the fade, whose width it is */
+  scroll-padding-inline: var(--space-56);
   scrollbar-width: none;
   pointer-events: auto;
+}
+
+.section-track::-webkit-scrollbar {
+  display: none;
+}
+
+/* The sign that more pills lie beyond an edge, as the stage's row of tabs has it: the row fades into the capsule's ground
+   there, over as wide as a pill brought into view keeps clear. `installSectionTracks` marks the sides that hold pills out
+   of sight (`data-more-before`, `data-more-after`); the fades are the track's own first and last items, stuck to the
+   edges of the box that scrolls, so that they stay where they are while the pills pass under them and take no press. Each
+   takes back its width and the gap beside it with a negative margin, so that no pill moves for it. */
+.section-track::before,
+.section-track::after {
+  position: sticky;
+  z-index: 1;
+  flex: none;
+  align-self: stretch;
+  width: var(--space-56);
+  content: '';
+  opacity: 0;
+  pointer-events: none;
+}
+
+.section-track::before {
+  inset-inline-start: 0;
+  margin-inline-end: calc(-1 * (var(--space-56) + var(--space-2)));
+  background: linear-gradient(to right, var(--s3) var(--space-24), transparent);
+}
+
+.section-track::after {
+  inset-inline-end: 0;
+  margin-inline-start: calc(-1 * (var(--space-56) + var(--space-2)));
+  background: linear-gradient(to left, var(--s3) var(--space-24), transparent);
+}
+
+.section-track[data-more-before]::before,
+.section-track[data-more-after]::after {
+  opacity: 1;
 }
 
 /* A pill keeps its own width: a row item that shrank would stand under the pill beside it, and the track scrolls instead. */
@@ -733,7 +774,7 @@ body {
 }
 
 #blume-content article > h1 + p.text-lg {
-  max-width: 760px;
+  max-width: var(--measure);
   margin-top: var(--space-16);
   color: var(--fg);
   font-size: var(--type-lead);
@@ -763,9 +804,18 @@ body {
   text-wrap: balance;
 }
 
-.prose :where(p, dd, td, figcaption),
+.prose :where(p, li, dd, td, figcaption),
 [data-entry-page] :where(p, li, dd, td, figcaption) {
   text-wrap: pretty;
+}
+
+/* Running text stops at the measure (DESIGN.md, "Measure"): a paragraph, a list and a quotation of an article, the blocks
+   the article's own Markdown writes, are 75 characters of 17px at most, where Blume's column (54rem less its sides) set
+   85 to 94 on the About pages, the Licence, the Changelog and an area's lead. Only the article's own children: a list
+   that a component draws inside the article (the Atlas index's tiles) sets its own width. Rules, rows and tables go to
+   the column's edge; a list of rows keeps the words of each row at the measure itself (`LinkRows.astro`). */
+.prose > :where(p, ul, ol, dl, blockquote) {
+  max-width: var(--measure);
 }
 
 /* The page's headline is set with the plain `wrap`, not `balance` or `pretty`: balancing the lines of a name with a hyphen
@@ -791,9 +841,22 @@ a[class*='max-w-[48%]'] span.font-medium {
   font-size: var(--type-lead);
   text-overflow: clip;
   overflow-wrap: break-word;
+  /* A title is a short block of two or three lines: balanced, so that it never ends on one word alone ("layer by" over
+     "layer"), in Firefox too, which draws `balance` and not `pretty` */
+  text-wrap: balance;
   white-space: normal;
   -webkit-line-clamp: unset;
   line-clamp: none;
+}
+
+/* A pager with one card (the page after the last, the page before the first) has no empty half: the card is the whole
+   row, and the empty stand-in Blume keeps for the missing card takes no room, not even the gap. */
+nav > a[class*='max-w-[48%]']:only-of-type {
+  max-width: none;
+}
+
+nav:has(> a[class*='max-w-[48%]']) > span:empty {
+  display: none;
 }
 
 /* Below 40rem two cards side by side leave a title 105px at 390 (a word of 12 letters broke in two), so each card has
@@ -808,10 +871,6 @@ a[class*='max-w-[48%]'] span.font-medium {
     max-width: none;
     /* The page after has `ms-auto` to stand at the end of a row; in a column it would shrink the card to its words */
     margin-inline-start: 0;
-  }
-
-  nav:has(> a[class*='max-w-[48%]']) > span:empty {
-    display: none;
   }
 }
 
@@ -935,10 +994,22 @@ a[class*='max-w-[48%]'] span.font-medium {
   padding-inline: 0;
 }
 
-/* A list of rows that ends a page (an area's index, the licence, the Galleries) has no rule under its last row: the
-   pager draws the one rule between the page and itself, as it does on an entry page, whose last row has none either. */
+/* The words that lead into a list of rows (LinkRows.astro) are running text: they stop at the measure, where the list's
+   own rules and rows go to the column's edge. */
+.not-prose > .list-lead {
+  max-width: var(--measure);
+}
+
+/* A list of rows that ends a page (an area's index, the licence, the Galleries, and the home page's and the Atlas index's
+   list of decisions) has no rule under its last row: the pager draws the one rule between the page and itself, as it does
+   on an entry page, whose last row has none either. */
 #blume-content
   article
+  > .not-prose:last-child
+  > .link-rows:last-child
+  > li:last-child,
+[data-index-page]
+  > .index-section:last-child
   > .not-prose:last-child
   > .link-rows:last-child
   > li:last-child {

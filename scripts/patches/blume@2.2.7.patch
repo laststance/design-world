@@ -1,4 +1,5 @@
 diff --git a/dist/cli/chunk-8qc6p7b7.js b/dist/cli/chunk-8qc6p7b7.js
+index b7fe6a45a7e103b38c4faf6e299e54b768e5c878..b376aef9b46ce913ba2ecae1648e5b9bbc219654 100644
 --- a/dist/cli/chunk-8qc6p7b7.js
 +++ b/dist/cli/chunk-8qc6p7b7.js
 @@ -2892,7 +2892,7 @@ var readUserCss = async (file, outputDir) => {
@@ -20,6 +21,7 @@ diff --git a/dist/cli/chunk-8qc6p7b7.js b/dist/cli/chunk-8qc6p7b7.js
    });
    const contents = await pMap(files, (file) => readOptional(join11(root, file)), {
 diff --git a/dist/cli/chunk-mpx8er7q.js b/dist/cli/chunk-mpx8er7q.js
+index a2716b352b90ddf24032c0184d9cc99a2872b3e5..5c4d7f08b3736adb309da206b48015560cfa361b 100644
 --- a/dist/cli/chunk-mpx8er7q.js
 +++ b/dist/cli/chunk-mpx8er7q.js
 @@ -73,6 +73,7 @@ var pageFacets = (page, config) => {
@@ -57,7 +59,370 @@ diff --git a/dist/cli/chunk-mpx8er7q.js b/dist/cli/chunk-mpx8er7q.js
  };
  var buildCrumbIndex = (sidebar) => {
    const index = new Map;
+diff --git a/dist/cli/chunk-vnr4fm5s.js b/dist/cli/chunk-vnr4fm5s.js
+index 677151a352814e88dad99f26dd782bb429a5b4b6..2d2e2192086f474c46264c6f4a7c87d39f237fc1 100644
+--- a/dist/cli/chunk-vnr4fm5s.js
++++ b/dist/cli/chunk-vnr4fm5s.js
+@@ -14956,7 +14956,7 @@ var uiStringsObject = z68.object({
+     assistantHint: z68.string().default("Get an instant answer from AI"),
+     button: z68.string().default("Search"),
+     devOnly: z68.string().default("Search is available in the production build."),
+-    docs: z68.string().default("Docs"),
++    docs: z68.string().default("About"),
+     error: z68.string().default("Something went wrong. Please try again."),
+     label: z68.string().default("Search docs"),
+     latest: z68.string().default("latest"),
+diff --git a/dist/types/components/layout/search/types.d.ts b/dist/types/components/layout/search/types.d.ts
+index 335ff4e22c00fc4f59db2d033f7b7debe6ef0f18..5cee289373a4d20b08fc36b8f4d1cdeccf4bf489 100644
+--- a/dist/types/components/layout/search/types.d.ts
++++ b/dist/types/components/layout/search/types.d.ts
+@@ -104,7 +104,17 @@ export declare const sanitizeExcerpt: (html: string) => string;
+  * A plain-text window around the first query match, fenced with ellipses.
+  * Falls back to the head of the text when nothing matches.
+  */
+-export declare const matchSnippet: (text: string, query: string, radius: number) => string;
++export declare const matchSnippet: (text: string, query: string, radius: number, opensOnLine?: boolean) => string;
++/**
++ * The preview pane's body for a window of a page's plain text, one block for
++ * each line, with the query marked and a label set apart from its text.
++ */
++export declare const previewHtml: (text: string, query: string) => string;
++/**
++ * A page's plain text without the lines that are for a coding agent, so that
++ * neither a row's excerpt nor the preview shows what the entry's page does not.
++ */
++export declare const withoutAgentLines: (text: string) => string;
+ /** Build the excerpt shown under a result title. */
+ export declare const excerptFor: (description: string, content: string, query?: string) => string;
+ /**
+diff --git a/dist/types/search/meaning.d.ts b/dist/types/search/meaning.d.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..1bee0b06d3adad293bfbdafc036f9c7cd3d40b26
+--- /dev/null
++++ b/dist/types/search/meaning.d.ts
+@@ -0,0 +1,191 @@
++/**
++ * The meaning layer of the search: a static table of word vectors, a Unigram
++ * tokenizer that cuts a text into the pieces of the table, the mean of their
++ * vectors, and the fusion of the words' order with the entries' closeness in
++ * meaning. It imports nothing, so that the index build (Node), the site's
++ * build step and the search dialog (a reader's browser) run the one
++ * implementation, and so that the files that hold the table are plain bytes
++ * ({@link packMeaning}, {@link parseMeaning}).
++ *
++ * The table is a cut of a static embedding model (Model2Vec, a distillation of
++ * a sentence encoder) to the pieces that the site's text uses, one vector of
++ * {@link MeaningData.dim} numbers for each piece, in int8 with one scale for
++ * each row. A text's vector is the mean of the vectors of its pieces, taken to
++ * length one: no neural network runs in the browser, only a tokenizer pass, a
++ * mean and a dot product for each entry.
++ */
++/** The three texts of an entry that each get one vector: its names and sentences, its English phrases, its Japanese phrases. */
++export declare const MEANING_BAGS = 3;
++/**
++ * Prepares a text the way the model's tokenizer does before it cuts it: the
++ * compatibility fold of Unicode (NFKC), runs of spaces as one, each ASCII mark
++ * set apart by spaces, all white space as one space, no space at either end,
++ * and a space mark at the start and in place of each space.
++ *
++ * @param text - A text as written or typed.
++ * @returns The text the Unigram pass cuts.
++ *
++ * @example
++ * ```ts
++ * prepareMeaningText("Drag-and-drop") // => "▁Drag▁-▁and▁-▁drop"
++ * ```
++ */
++export declare const prepareMeaningText: (text: string) => string;
++/** A Unigram tokenizer over a list of pieces: what {@link createUnigram} makes. */
++export interface Unigram {
++    /** The piece of each index, in the order given. */
++    readonly pieces: readonly string[];
++    /** The index of each piece. */
++    readonly indexOf: ReadonlyMap<string, number>;
++    /** Every start of a piece, so that a cut stops looking for longer pieces at the first start no piece has. */
++    readonly prefixes: ReadonlySet<string>;
++    /** The log probability of each piece. */
++    readonly scores: ArrayLike<number>;
++}
++/**
++ * Makes a Unigram tokenizer of a list of pieces and their scores.
++ *
++ * @param pieces - The pieces, each a string of code points.
++ * @param scores - The log probability of each piece, in the same order.
++ * @returns The tokenizer's tables.
++ */
++export declare const createUnigram: (pieces: readonly string[], scores: ArrayLike<number>) => Unigram;
++/**
++ * Cuts a text into the pieces whose log probabilities sum highest (Viterbi over
++ * the code points of {@link prepareMeaningText}), as a Unigram model does. A
++ * character that no piece holds is skipped.
++ *
++ * @param unigram - The tokenizer's tables.
++ * @param text - A text as written or typed.
++ * @returns The index of each piece of the cut, in order.
++ *
++ * @example
++ * ```ts
++ * unigram.pieces[tokenizeMeaning(unigram, "tooltip")[0]] // => "▁tooltip"
++ * ```
++ */
++export declare const tokenizeMeaning: (unigram: Unigram, text: string) => number[];
++/** What the meaning files hold once read: the table, the entries' vectors and the tokenizer over the table's pieces. */
++export interface MeaningData {
++    /** The numbers in each vector. */
++    readonly dim: number;
++    /** The tokenizer over the table's pieces. */
++    readonly unigram: Unigram;
++    /** The table: {@link MeaningData.dim} int8 numbers for each piece. */
++    readonly table: Int8Array;
++    /** The scale of each piece's row. */
++    readonly scales: Float32Array;
++    /** The route of each entry, in the order of its vectors. */
++    readonly routes: readonly string[];
++    /** The entries' vectors: {@link MEANING_BAGS} rows of {@link MeaningData.dim} int8 numbers for each entry. */
++    readonly bags: Int8Array;
++    /** The scale of each of the entries' rows. */
++    readonly bagScales: Float32Array;
++}
++/** What {@link packMeaning} takes: a {@link MeaningData} without the tokenizer, which the pieces and scores make. */
++export interface MeaningParts {
++    readonly dim: number;
++    /** Each piece with its log probability. */
++    readonly pieces: readonly (readonly [string, number])[];
++    readonly table: Int8Array;
++    readonly scales: Float32Array;
++    readonly routes: readonly string[];
++    readonly bags: Int8Array;
++    readonly bagScales: Float32Array;
++}
++/**
++ * Writes the meaning files as one run of bytes (before gzip): a mark, the
++ * length of the head, the head (the numbers' count, the entries' routes, the
++ * pieces with their scores, as JSON, padded to four bytes), then the scales and
++ * the int8 numbers of the table and of the entries' vectors.
++ *
++ * @param parts - The table, the pieces and the entries' vectors.
++ * @returns The bytes {@link parseMeaning} reads.
++ *
++ * @example
++ * ```ts
++ * gzipSync(packMeaning(parts)) // the file the site serves
++ * ```
++ */
++export declare const packMeaning: (parts: MeaningParts) => Uint8Array;
++/**
++ * Makes the tokenizer over the pieces of the parts and gives the parts as the data the search reads.
++ *
++ * @param parts - The table, the pieces and the entries' vectors.
++ * @returns The same tables, with the tokenizer made.
++ */
++export declare const meaningDataOf: (parts: MeaningParts) => MeaningData;
++/**
++ * Reads the bytes {@link packMeaning} wrote.
++ *
++ * @param bytes - The file's bytes, gunzipped.
++ * @returns The tables, with the tokenizer made.
++ * @throws When the bytes are no meaning file, or are cut short.
++ */
++export declare const parseMeaning: (bytes: Uint8Array) => MeaningData;
++/**
++ * Takes the vector of a text: the mean of the vectors of the pieces it is cut
++ * into, taken to length one. A text with no piece in the table has the zero
++ * vector.
++ *
++ * @param data - The meaning files, read.
++ * @param text - A text as written or typed.
++ * @returns A vector of {@link MeaningData.dim} numbers.
++ */
++export declare const embedMeaning: (data: MeaningData, text: string) => Float32Array;
++/**
++ * Takes vectors to int8 with one scale for each row, as the files hold them.
++ *
++ * @param vectors - The vectors, each of the same length.
++ * @returns The rows as int8, and each row's scale.
++ */
++export declare const quantiseVectors: (vectors: readonly Float32Array[]) => {
++    rows: Int8Array;
++    scales: Float32Array;
++};
++/**
++ * The closeness in meaning of each entry to a question: for each of the entry's
++ * {@link MEANING_BAGS} vectors the cosine with the question's, and the mean of
++ * those and the best of them, halved.
++ *
++ * @param data - The meaning files, read.
++ * @param query - The question's vector ({@link embedMeaning}).
++ * @returns One number for each entry, in the order of {@link MeaningData.routes}.
++ */
++export declare const meaningScoresOf: (data: MeaningData, query: Float32Array) => Float32Array;
++/** How much of a page's fused value its words' value is; the rest is its closeness in meaning. */
++export declare const WORD_SHARE = 0.6;
++/** What the fusion needs of a page the words found. */
++export interface WordPage {
++    /** The page's route. */
++    readonly route: string;
++    /** The page's value in the words' ranking ({@link rerankByCoverage}). */
++    readonly value: number;
++    /**
++     * How well the page is named by the question: 3 for the page the question is the name of, 2 for a page it is another
++     * name of, 1 for a page whose title holds it, 0 for the rest. A page of a higher tier stays above every page of a
++     * lower one.
++     */
++    readonly tier: number;
++}
++/**
++ * Puts the pages the words found in an order that counts their closeness in
++ * meaning too. A page's value is `WORD_SHARE * word / largest word + (1 -
++ * WORD_SHARE) * meaning`, the word value divided by the largest of the
++ * question, the closeness in meaning scaled from 0 at the 20th best entry to 1
++ * at the best (an entry below the 20th, or a page that is no entry, has 0). The
++ * pages the question names stay first, by {@link WordPage.tier}. A page that no
++ * word of the question found is never brought in: of the 1,835 questions read
++ * while tuning none had its entry in the first twelve by the meaning alone, and
++ * the rows it brought were noise ("drawer" listed a window and a data table
++ * below the pages that hold the word). So the layer never answers alone either:
++ * a sentence of little words, or letters that mean nothing, still meets the
++ * site's "no match".
++ *
++ * @param words - The pages the words found, with their values, best first.
++ * @param scores - The entries' closeness in meaning ({@link meaningScoresOf}).
++ * @param routes - The entries' routes, in the order of `scores`.
++ * @param limit - How many pages to give back.
++ * @returns The routes of the pages in the fused order, at most `limit`.
++ */
++export declare const fuseMeaning: (words: readonly WordPage[], scores: Float32Array, routes: readonly string[], limit: number) => string[];
+diff --git a/dist/types/search/orama-index.d.ts b/dist/types/search/orama-index.d.ts
+index 2ec5e638d061db890393322af2cc09a3364224c6..328763c80859bcac6b92676a57bd1f86c07dfae8 100644
+--- a/dist/types/search/orama-index.d.ts
++++ b/dist/types/search/orama-index.d.ts
+@@ -1,3 +1,4 @@
++import type { MeaningData } from "./meaning";
+ import type { AnyOrama } from "@orama/orama";
+ /**
+  * The minimal document shape both the client-side search dialog and the
+@@ -72,3 +73,21 @@ export interface OramaQueryFilters {
+  * search runs over the one index, so their scores share its term statistics.
+  */
+ export declare const queryOramaIndex: (db: AnyOrama, term: string, limit: number, filters?: OramaQueryFilters) => Promise<OramaDoc[]>;
++/** A page of the words' ranking with the value it was ranked by. */
++export interface ScoredDoc {
++    document: OramaDoc;
++    /** How well the question names the page, from 3 (its title, or a Japanese name it holds) to 0. */
++    tier: number;
++    /** The page's value in the ranking by words, which the fusion with the meaning reads. */
++    value: number;
++}
++/**
++ * Query the index as {@link queryOramaIndex} does for a site with no
++ * translations, and give each page with the value the words ranked it by.
++ */
++export declare const queryOramaScored: (db: AnyOrama, term: string, limit: number, filters?: OramaQueryFilters) => Promise<ScoredDoc[]>;
++/**
++ * Query the index by words, then put the pages the words found in the order
++ * that also counts their closeness in meaning to the question.
++ */
++export declare const queryOramaFused: (db: AnyOrama, term: string, limit: number, filters: OramaQueryFilters | undefined, meaning: MeaningData) => Promise<OramaDoc[]>;
+diff --git a/src/components/layout/NavTree.astro b/src/components/layout/NavTree.astro
+index 477584d844b8e3ae0e9345dd3a90abbeb5d4e461..b65dc927e736bfbe221a43de1b0ec3200c3f2492 100644
+--- a/src/components/layout/NavTree.astro
++++ b/src/components/layout/NavTree.astro
+@@ -399,42 +399,21 @@ const initialId =
+             <li class={spacing}>
+               <details open={open}>
+                 <summary class="blume-nav-summary">
+-                  {item.route ? (
+-                    <a
+-                      aria-current={
+-                        isGroupRowCurrent(item, currentRoute)
+-                          ? "page"
+-                          : undefined
+-                      }
+-                      class="blume-nav-summary-link"
+-                      href={withMountedBase(item.route)}
+-                    >
+-                      {item.icon && (
+-                        <Icon
+-                          class="shrink-0 text-muted-foreground"
+-                          name={item.icon}
+-                          size={14}
+-                        />
+-                      )}
+-                      <span class="flex-1 truncate">{item.label}</span>
+-                      {item.badge && (
+-                        <span class={badgeClassFor(item.badge)}>{item.badge}</span>
+-                      )}
+-                    </a>
+-                  ) : (
+-                    <>
+-                      {item.icon && (
+-                        <Icon
+-                          class="shrink-0 text-muted-foreground"
+-                          name={item.icon}
+-                          size={14}
+-                        />
+-                      )}
+-                      <span class="flex-1 truncate">{item.label}</span>
+-                      {item.badge && (
+-                        <span class={badgeClassFor(item.badge)}>{item.badge}</span>
+-                      )}
+-                    </>
++                  {/* The summary holds no link: a link inside a summary is
++                      interactive content inside an interactive element (axe's
++                      nested-interactive), and a summary is one stop of the
++                      keyboard that opens and closes. The group's own page is
++                      the first row inside the group (below). */}
++                  {item.icon && (
++                    <Icon
++                      class="shrink-0 text-muted-foreground"
++                      name={item.icon}
++                      size={14}
++                    />
++                  )}
++                  <span class="flex-1 truncate">{item.label}</span>
++                  {item.badge && (
++                    <span class={badgeClassFor(item.badge)}>{item.badge}</span>
+                   )}
+                   {/* Scope the rotation to this group's own `details` — the
+                       `group-open` variant matches any open ancestor `.group`,
+@@ -448,6 +427,35 @@ const initialId =
+                   class="space-y-0.5 border-border border-s ps-3"
+                   data-nav-src={open ? undefined : fragmentFor(item, id)}
+                 >
++                  {/* The group's own page is its first row, so that the row of
++                      the group opens and closes it and nothing else; its name
++                      says whose overview it is, since a list of links reads
++                      without the summary above it. It is in
++                      the page even where the rest of the group is deferred (the
++                      fetched rows are appended after it), and a group whose
++                      index page is listed among its children has it already. */}
++                  {item.route &&
++                    !item.children.some(
++                      (child) =>
++                        child.kind === "page" && child.route === item.route
++                    ) && (
++                      <ul class="m-0 list-none space-y-px p-0">
++                        <li>
++                          <a
++                            aria-current={
++                              isGroupRowCurrent(item, currentRoute)
++                                ? "page"
++                                : undefined
++                            }
++                            aria-label={`Overview of ${item.label}`}
++                            class="blume-nav-link truncate"
++                            href={withMountedBase(item.route)}
++                          >
++                            Overview
++                          </a>
++                        </li>
++                      </ul>
++                    )}
+                   {/* A closed group's children are deferred (fetched into this
+                       element on first open) when it has a fragment. */}
+                   {!open && fragmentFor(item, id) ? null : active ? (
 diff --git a/src/components/layout/Search.astro b/src/components/layout/Search.astro
+index a95c8951b0a961b6f23750ce7c8ef578298c499d..041e9d01754d15caeef950ad06db325399c637f5 100644
 --- a/src/components/layout/Search.astro
 +++ b/src/components/layout/Search.astro
 @@ -138,27 +138,15 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
@@ -448,16 +813,130 @@ diff --git a/src/components/layout/Search.astro b/src/components/layout/Search.a
          }
  
          this.tracker.settled(query, result.hits.length);
-@@ -953,7 +1134,7 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -850,6 +1031,11 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+         item.el.addEventListener("mouseenter", () => {
+           this.selectIndex(this.selectables.indexOf(item));
+         });
++        // Tab takes the browser's focus from the field to a row, and the row that has the ring is the one that is filled
++        // and previewed, and the one Enter opens: never one row with the ring and another with the fill
++        item.el.addEventListener("focus", () => {
++          this.selectIndex(this.selectables.indexOf(item));
++        });
+         if (item.kind === "ask") {
+           item.el.addEventListener("click", (event) => {
+             event.preventDefault();
+@@ -953,7 +1139,7 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
          const hit = item.hit;
          const query = this.input.value.trim();
          const body = hit.content
 -          ? highlight(matchSnippet(hit.content, query, 600), query)
-+          ? previewHtml(matchSnippet(hit.content, query, 600), query)
++          ? previewHtml(matchSnippet(hit.content, query, 600, true), query)
            : (hit.excerpt ?? "");
          this.preview.innerHTML = `
            <h3 class="m-0 mb-3 font-medium text-foreground text-lg ${MARK}">${hit.title}</h3>
+diff --git a/src/components/layout/search/orama.ts b/src/components/layout/search/orama.ts
+index a5f293201411c863b30215678cac9ded502d5f00..a664e94adf800adc7bbbcd96514153b2030594e7 100644
+--- a/src/components/layout/search/orama.ts
++++ b/src/components/layout/search/orama.ts
+@@ -1,10 +1,57 @@
++import { parseMeaning } from "../../../search/meaning.ts";
++import type { MeaningData } from "../../../search/meaning.ts";
+ import {
+   buildOramaIndex,
++  queryOramaFused,
+   queryOramaIndex,
+ } from "../../../search/orama-index.ts";
+ import { buildResult, RESULT_POOL } from "./types.ts";
+ import type { IndexedDocument, SearchFn } from "./types.ts";
+ 
++/**
++ * The file the site serves beside the index: the meaning layer's table of word
++ * vectors and the entries' vectors, gzipped. A site that has none (a 404)
++ * keeps the words' order.
++ */
++const MEANING_FILE = "search-meaning.bin.gz";
++
++/** The event the window gets when the meaning layer has been read: the dialog may put its open list in the fused order. */
++export const MEANING_READY_EVENT = "blume:search-meaning";
++
++/** Whether a run of bytes starts with the two bytes of a gzip stream. */
++const isGzip = (bytes: Uint8Array): boolean =>
++  bytes[0] === 0x1f && bytes[1] === 0x8b;
++
++/**
++ * Fetch the meaning layer's file and read it. A host that sent it with
++ * `Content-Encoding: gzip` has had the browser unzip it already; otherwise the
++ * browser unzips it here. A browser with no `DecompressionStream`, a failed
++ * fetch or a file that is no meaning file leave the words as the whole search.
++ */
++const loadMeaning = async (
++  indexUrl: string
++): Promise<MeaningData | undefined> => {
++  try {
++    const response = await fetch(
++      indexUrl.replace(/blume-search\.json$/u, MEANING_FILE)
++    );
++    if (!response.ok) {
++      return undefined;
++    }
++    const bytes = new Uint8Array(await response.arrayBuffer());
++    const plain = isGzip(bytes)
++      ? new Uint8Array(
++          await new Response(
++            new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))
++          ).arrayBuffer()
++        )
++      : bytes;
++    return parseMeaning(plain);
++  } catch {
++    return undefined;
++  }
++};
++
+ /**
+  * Orama (default): fetch the static `blume-search.json` index, build an
+  * in-memory full-text database in the browser, and query it. Keyless and
+@@ -25,11 +72,34 @@ export const createSearch = async (opts: {
+   const documents = (await response.json()) as IndexedDocument[];
+   const db = await buildOramaIndex(documents, opts.locale);
+ 
++  // The words answer from here on; the meaning layer is fetched after the
++  // index is built, so that the first answer never waits for its megabytes, and
++  // answers the queries that come once it has been read. The dialog is told, so
++  // that it can put the list it shows in the fused order if the reader has not
++  // moved in it.
++  let meaning: MeaningData | undefined;
++  performance.mark("blume-search-index-ready");
++  void loadMeaning(opts.indexUrl).then((data) => {
++    meaning = data;
++    if (data) {
++      performance.mark("blume-search-meaning-ready");
++      window.dispatchEvent(new CustomEvent(MEANING_READY_EVENT));
++    }
++  });
++
+   return async (query, options) => {
+-    const docs = await queryOramaIndex(db, query, RESULT_POOL, {
+-      locale: options?.locale,
+-      version: options?.version,
+-    });
++    const filters = { locale: options?.locale, version: options?.version };
++    if (meaning) {
++      const docs = await queryOramaFused(
++        db,
++        query,
++        RESULT_POOL,
++        filters,
++        meaning
++      );
++      return buildResult(docs, query, options?.section);
++    }
++    const docs = await queryOramaIndex(db, query, RESULT_POOL, filters);
+     return buildResult(docs, query, options?.section);
+   };
+ };
 diff --git a/src/components/layout/search/types.ts b/src/components/layout/search/types.ts
+index 8336f5fb4ad1a146098176b32a545ba1cc03cae6..7df7aeb31f785b182465181cbc8e6d59265b377d 100644
 --- a/src/components/layout/search/types.ts
 +++ b/src/components/layout/search/types.ts
 @@ -1,6 +1,16 @@
@@ -648,7 +1127,7 @@ diff --git a/src/components/layout/search/types.ts b/src/components/layout/searc
  };
  
  // Either a tag-shaped run — an opening `<` with a letter or `/` after it,
-@@ -165,51 +286,212 @@ export const sanitizeExcerpt = (html: string): string =>
+@@ -165,51 +286,226 @@ export const sanitizeExcerpt = (html: string): string =>
      .join("");
  
  /**
@@ -710,11 +1189,19 @@ diff --git a/src/components/layout/search/types.ts b/src/components/layout/searc
 + * goes on in the middle of a sentence; a window that starts or ends where a
 + * sentence or a line does is whole there, and its ellipsis would only follow a
 + * full stop (".…"). Falls back to the head of the text when nothing matches.
++ *
++ * With `opensOnLine` (the preview pane, which shows one line for each part of
++ * an entry) a window that would open inside a line opens on the first word of
++ * that line instead, while the match keeps a third of the window after it, so
++ * that the pane never begins with the tail of a line ("…shows." above "Also
++ * called"). The row's excerpt is one part of the entry and opens as it did.
   */
  export const matchSnippet = (
    text: string,
    query: string,
-   radius: number
+-  radius: number
++  radius: number,
++  opensOnLine = false
  ): string => {
 -  const index = matchIndex(text, query);
 -  if (index < 0) {
@@ -723,14 +1210,21 @@ diff --git a/src/components/layout/search/types.ts b/src/components/layout/searc
 +  // Where the match begins, which the window keeps; the head of the text when nothing matches
 +  const keep = Math.max(0, matchIndex(text, query));
 +  let start = Math.max(0, keep - Math.floor(radius / 3));
-+  let end = Math.min(text.length, start + radius);
-+  while (start < keep && cutsAWord(text, start)) {
-+    start += 1;
++  // The window opens on its line's first word when the match stays well inside it
++  if (opensOnLine && start > 0) {
++    const lineStart = text.lastIndexOf("\n", start - 1) + 1;
++    if (keep - lineStart <= radius - Math.floor(radius / 3)) {
++      start = lineStart;
++    }
    }
 -  const start = Math.max(0, index - Math.floor(radius / 3));
 -  const end = Math.min(text.length, start + radius);
 -  const slice = text.slice(start, end).trim();
 -  return `${start > 0 ? "…" : ""}${slice}${end < text.length ? "…" : ""}`;
++  let end = Math.min(text.length, start + radius);
++  while (start < keep && cutsAWord(text, start)) {
++    start += 1;
++  }
 +  // A window never opens on the mark that closes the sentence before it
 +  while (start < keep && CLOSING_MARK.test(text[start] ?? "")) {
 +    start += 1;
@@ -753,9 +1247,8 @@ diff --git a/src/components/layout/search/types.ts b/src/components/layout/searc
 +    SENTENCE_END.test(slice) ||
 +    /^\s*\n/u.test(text.slice(end));
 +  return `${beginsASentence ? "" : "…"}${slice}${endsASentence ? "" : "…"}`;
- };
- 
--/** Build the excerpt shown under a result title. */
++};
++
 +/**
 + * How the preview shows one line of a page's plain text: a label that stands
 + * alone ("Used for", "Not the same as:"), a label before its text ("Also
@@ -818,8 +1311,9 @@ diff --git a/src/components/layout/search/types.ts b/src/components/layout/searc
 +const isLoneLabel = (line: string): boolean => {
 +  const parts = PREVIEW_LABEL.exec(line.trim())?.groups;
 +  return parts?.label !== undefined && parts.rest === undefined;
-+};
-+
+ };
+ 
+-/** Build the excerpt shown under a result title. */
 +/**
 + * The part of a page's plain text that the character at `index` stands in: its
 + * line (the plain text ends each block, a heading, a paragraph or a list item,
@@ -884,7 +1378,7 @@ diff --git a/src/components/layout/search/types.ts b/src/components/layout/searc
  };
  
  /** Tally how many matches fall into each section, in first-seen order. */
-@@ -239,8 +521,11 @@ export const buildResult = (
+@@ -239,8 +535,11 @@ export const buildResult = (
      : docs;
    const hits = filtered.slice(0, SEARCH_LIMIT).map((doc) => ({
      breadcrumb: doc.breadcrumb ?? [],
@@ -898,7 +1392,539 @@ diff --git a/src/components/layout/search/types.ts b/src/components/layout/searc
      section: doc.section ?? "",
      title: highlight(doc.title, query),
      url: doc.route,
+diff --git a/src/core/i18n-ui.ts b/src/core/i18n-ui.ts
+index 09925672d4c16e186c3d70d30be4243aec87d725..752bcb4f76d2f1ab9bbdcc5e0d47d8e90f6cb1e7 100644
+--- a/src/core/i18n-ui.ts
++++ b/src/core/i18n-ui.ts
+@@ -487,7 +487,7 @@ const uiStringsObject = z.object({
+         .string()
+         .default("Search is available in the production build."),
+       // The section a hit falls under when its page sits in no sidebar group.
+-      docs: z.string().default("Docs"),
++      docs: z.string().default("About"),
+       error: z.string().default("Something went wrong. Please try again."),
+       label: z.string().default("Search docs"),
+       // The version tag on a result from the current docs in an all-versions
+diff --git a/src/search/fold.ts b/src/search/fold.ts
+index 46ae4afb41debb64c86f163ed05950a942fe4f18..9610f610b13f5cdcb4f3aa0c2a317e6a930edd18 100644
+--- a/src/search/fold.ts
++++ b/src/search/fold.ts
+@@ -36,6 +36,9 @@ const LATIN_FOLDS = new Map([
+  */
+ const SOFT_HYPHEN = /\u00AD/gu;
+ 
++/** Text of ASCII characters alone. */
++const ASCII_ONLY = /^[\x00-\x7F]*$/u;
++
+ /** `text` without its soft hyphens. */
+ export const stripSoftHyphens = (text: string): string =>
+   text.replace(SOFT_HYPHEN, "");
+@@ -49,14 +52,17 @@ export const stripSoftHyphens = (text: string): string =>
+  * (the keycap in 1️⃣), stay.
+  */
+ export const foldLatin = (lowered: string): string =>
+-  stripSoftHyphens(lowered)
+-    .normalize("NFD")
+-    .replace(
+-      NON_ASCII_LATIN,
+-      (letter) =>
+-        LATIN_FOLDS.get(letter) ?? letter.normalize("NFKD").toLowerCase()
+-    )
+-    .replace(LATIN_ACCENTS, "$<letter>");
++  // ASCII has no accent, no soft hyphen and no compatibility form to fold: most of the site's text is as it stands
++  ASCII_ONLY.test(lowered)
++    ? lowered
++    : stripSoftHyphens(lowered)
++        .normalize("NFD")
++        .replace(
++          NON_ASCII_LATIN,
++          (letter) =>
++            LATIN_FOLDS.get(letter) ?? letter.normalize("NFKD").toLowerCase()
++        )
++        .replace(LATIN_ACCENTS, "$<letter>");
+ 
+ /**
+  * A run of Latin letters and the marks on them (lowercase İ is i plus a
+diff --git a/src/search/meaning.ts b/src/search/meaning.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..28769623609cc3300d3a26bc9bf5ce1c516c2889
+--- /dev/null
++++ b/src/search/meaning.ts
+@@ -0,0 +1,472 @@
++/**
++ * The meaning layer of the search: a static table of word vectors, a Unigram
++ * tokenizer that cuts a text into the pieces of the table, the mean of their
++ * vectors, and the fusion of the words' order with the entries' closeness in
++ * meaning. It imports nothing, so that the index build (Node), the site's
++ * build step and the search dialog (a reader's browser) run the one
++ * implementation, and so that the files that hold the table are plain bytes
++ * ({@link packMeaning}, {@link parseMeaning}).
++ *
++ * The table is a cut of a static embedding model (Model2Vec, a distillation of
++ * a sentence encoder) to the pieces that the site's text uses, one vector of
++ * {@link MeaningData.dim} numbers for each piece, in int8 with one scale for
++ * each row. A text's vector is the mean of the vectors of its pieces, taken to
++ * length one: no neural network runs in the browser, only a tokenizer pass, a
++ * mean and a dot product for each entry.
++ */
++
++/** The three texts of an entry that each get one vector: its names and sentences, its English phrases, its Japanese phrases. */
++export const MEANING_BAGS = 3;
++
++/** The mark that stands for a space at the start of a piece, as the model's tokenizer writes it. */
++const SPACE_MARK = "▁";
++
++/** The characters the model's normalizer sets apart with a space on each side. */
++const SET_APART = /[!"#$%&'()*+,\-./:;<=>?@[\\\]^_`{|}~]/gu;
++
++/**
++ * Prepares a text the way the model's tokenizer does before it cuts it: the
++ * compatibility fold of Unicode (NFKC), runs of spaces as one, each ASCII mark
++ * set apart by spaces, all white space as one space, no space at either end,
++ * and a space mark at the start and in place of each space.
++ *
++ * @param text - A text as written or typed.
++ * @returns The text the Unigram pass cuts.
++ *
++ * @example
++ * ```ts
++ * prepareMeaningText("Drag-and-drop") // => "▁Drag▁-▁and▁-▁drop"
++ * ```
++ */
++export const prepareMeaningText = (text: string): string =>
++  `${SPACE_MARK}${text
++    .normalize("NFKC")
++    .replaceAll(/ {2,}/gu, " ")
++    .replaceAll(SET_APART, " $& ")
++    .replaceAll(/\s+/gu, " ")
++    .trim()
++    .replaceAll(" ", SPACE_MARK)}`;
++
++/** A Unigram tokenizer over a list of pieces: what {@link createUnigram} makes. */
++export interface Unigram {
++  /** The piece of each index, in the order given. */
++  readonly pieces: readonly string[];
++  /** The index of each piece. */
++  readonly indexOf: ReadonlyMap<string, number>;
++  /** Every start of a piece, so that a cut stops looking for longer pieces at the first start no piece has. */
++  readonly prefixes: ReadonlySet<string>;
++  /** The log probability of each piece. */
++  readonly scores: ArrayLike<number>;
++}
++
++/**
++ * Makes a Unigram tokenizer of a list of pieces and their scores.
++ *
++ * @param pieces - The pieces, each a string of code points.
++ * @param scores - The log probability of each piece, in the same order.
++ * @returns The tokenizer's tables.
++ */
++export const createUnigram = (
++  pieces: readonly string[],
++  scores: ArrayLike<number>
++): Unigram => {
++  const indexOf = new Map<string, number>();
++  const prefixes = new Set<string>();
++  for (const [index, piece] of pieces.entries()) {
++    indexOf.set(piece, index);
++    // Every start of the piece, up to the whole of it
++    let start = "";
++    for (const character of piece) {
++      start += character;
++      prefixes.add(start);
++    }
++  }
++  return { indexOf, pieces, prefixes, scores };
++};
++
++/** What a character that no piece holds costs: it is skipped, and a cut that skips fewer is better. */
++const SKIP_COST = 20;
++
++/**
++ * Cuts a text into the pieces whose log probabilities sum highest (Viterbi over
++ * the code points of {@link prepareMeaningText}), as a Unigram model does. A
++ * character that no piece holds is skipped.
++ *
++ * @param unigram - The tokenizer's tables.
++ * @param text - A text as written or typed.
++ * @returns The index of each piece of the cut, in order.
++ *
++ * @example
++ * ```ts
++ * unigram.pieces[tokenizeMeaning(unigram, "tooltip")[0]] // => "▁tooltip"
++ * ```
++ */
++export const tokenizeMeaning = (unigram: Unigram, text: string): number[] => {
++  const characters = [...prepareMeaningText(text)];
++  const size = characters.length;
++  const best = new Float64Array(size + 1).fill(Number.NEGATIVE_INFINITY);
++  // The length of the piece that ends at each place, 0 for a skipped character
++  const length = new Int32Array(size + 1);
++  best[0] = 0;
++  for (let start = 0; start < size; start += 1) {
++    const reached = best[start] ?? Number.NEGATIVE_INFINITY;
++    if (reached === Number.NEGATIVE_INFINITY) {
++      continue;
++    }
++    // A character that no piece holds is skipped, at a cost
++    if (reached - SKIP_COST > (best[start + 1] ?? Number.NEGATIVE_INFINITY)) {
++      best[start + 1] = reached - SKIP_COST;
++      length[start + 1] = 0;
++    }
++    // Every piece that starts here, from the shortest, while the text is the start of a piece
++    let candidate = "";
++    for (let end = start + 1; end <= size; end += 1) {
++      candidate += characters[end - 1];
++      if (!unigram.prefixes.has(candidate)) {
++        break;
++      }
++      const index = unigram.indexOf.get(candidate);
++      if (index === undefined) {
++        continue;
++      }
++      const total = reached + (unigram.scores[index] ?? 0);
++      if (total > (best[end] ?? Number.NEGATIVE_INFINITY)) {
++        best[end] = total;
++        length[end] = end - start;
++      }
++    }
++  }
++  const cut: number[] = [];
++  for (let end = size; end > 0; ) {
++    const piece = length[end] ?? 0;
++    // A skipped character leaves no piece
++    if (piece === 0) {
++      end -= 1;
++      continue;
++    }
++    const index = unigram.indexOf.get(characters.slice(end - piece, end).join(""));
++    if (index !== undefined) {
++      cut.push(index);
++    }
++    end -= piece;
++  }
++  return cut.reverse();
++};
++
++/** What the meaning files hold once read: the table, the entries' vectors and the tokenizer over the table's pieces. */
++export interface MeaningData {
++  /** The numbers in each vector. */
++  readonly dim: number;
++  /** The tokenizer over the table's pieces. */
++  readonly unigram: Unigram;
++  /** The table: {@link MeaningData.dim} int8 numbers for each piece. */
++  readonly table: Int8Array;
++  /** The scale of each piece's row. */
++  readonly scales: Float32Array;
++  /** The route of each entry, in the order of its vectors. */
++  readonly routes: readonly string[];
++  /** The entries' vectors: {@link MEANING_BAGS} rows of {@link MeaningData.dim} int8 numbers for each entry. */
++  readonly bags: Int8Array;
++  /** The scale of each of the entries' rows. */
++  readonly bagScales: Float32Array;
++}
++
++/** The first bytes of a meaning file, which a reader checks before it reads on. */
++const MAGIC = "DWSM1\n";
++
++/** What {@link packMeaning} takes: a {@link MeaningData} without the tokenizer, which the pieces and scores make. */
++export interface MeaningParts {
++  readonly dim: number;
++  /** Each piece with its log probability. */
++  readonly pieces: readonly (readonly [string, number])[];
++  readonly table: Int8Array;
++  readonly scales: Float32Array;
++  readonly routes: readonly string[];
++  readonly bags: Int8Array;
++  readonly bagScales: Float32Array;
++}
++
++/**
++ * Writes the meaning files as one run of bytes (before gzip): a mark, the
++ * length of the head, the head (the numbers' count, the entries' routes, the
++ * pieces with their scores, as JSON, padded to four bytes), then the scales and
++ * the int8 numbers of the table and of the entries' vectors.
++ *
++ * @param parts - The table, the pieces and the entries' vectors.
++ * @returns The bytes {@link parseMeaning} reads.
++ *
++ * @example
++ * ```ts
++ * gzipSync(packMeaning(parts)) // the file the site serves
++ * ```
++ */
++export const packMeaning = (parts: MeaningParts): Uint8Array => {
++  const head = new TextEncoder().encode(
++    JSON.stringify({
++      dim: parts.dim,
++      pieces: parts.pieces,
++      routes: parts.routes,
++    })
++  );
++  const start = MAGIC.length + 4;
++  const headLength = Math.ceil(head.length / 4) * 4;
++  const total =
++    start +
++    headLength +
++    parts.scales.byteLength +
++    parts.table.byteLength +
++    parts.bagScales.byteLength +
++    parts.bags.byteLength;
++  const bytes = new Uint8Array(total);
++  const view = new DataView(bytes.buffer);
++  bytes.set(new TextEncoder().encode(MAGIC), 0);
++  view.setUint32(MAGIC.length, headLength, true);
++  // The head ends in spaces up to the next multiple of four bytes, which JSON ignores
++  bytes.fill(0x20, start, start + headLength);
++  bytes.set(head, start);
++  // Each section stands at a multiple of four bytes, so that the scales can be read as Float32Array
++  let offset = start + headLength;
++  for (const section of [
++    new Uint8Array(parts.scales.buffer, parts.scales.byteOffset, parts.scales.byteLength),
++    new Uint8Array(parts.table.buffer, parts.table.byteOffset, parts.table.byteLength),
++    new Uint8Array(parts.bagScales.buffer, parts.bagScales.byteOffset, parts.bagScales.byteLength),
++    new Uint8Array(parts.bags.buffer, parts.bags.byteOffset, parts.bags.byteLength),
++  ]) {
++    bytes.set(section, offset);
++    offset += section.byteLength;
++  }
++  return bytes;
++};
++
++/**
++ * Makes the tokenizer over the pieces of the parts and gives the parts as the data the search reads.
++ *
++ * @param parts - The table, the pieces and the entries' vectors.
++ * @returns The same tables, with the tokenizer made.
++ */
++export const meaningDataOf = (parts: MeaningParts): MeaningData => ({
++  bagScales: parts.bagScales,
++  bags: parts.bags,
++  dim: parts.dim,
++  routes: parts.routes,
++  scales: parts.scales,
++  table: parts.table,
++  unigram: createUnigram(
++    parts.pieces.map(([piece]) => piece),
++    parts.pieces.map(([, score]) => score)
++  ),
++});
++
++/**
++ * Reads the bytes {@link packMeaning} wrote.
++ *
++ * @param bytes - The file's bytes, gunzipped.
++ * @returns The tables, with the tokenizer made.
++ * @throws When the bytes are no meaning file, or are cut short.
++ */
++export const parseMeaning = (bytes: Uint8Array): MeaningData => {
++  const mark = new TextDecoder().decode(bytes.subarray(0, MAGIC.length));
++  if (mark !== MAGIC) {
++    throw new Error("Not a meaning file");
++  }
++  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
++  const headLength = view.getUint32(MAGIC.length, true);
++  const start = MAGIC.length + 4;
++  const head = JSON.parse(
++    new TextDecoder().decode(bytes.subarray(start, start + headLength))
++  ) as {
++    dim: number;
++    pieces: [string, number][];
++    routes: string[];
++  };
++  const { dim, pieces, routes } = head;
++  // The sections stand one after the other, from a multiple of four bytes
++  let offset = bytes.byteOffset + start + headLength;
++  const take = (count: number, bytesEach: number): ArrayBuffer => {
++    const end = offset + count * bytesEach;
++    if (end > bytes.byteOffset + bytes.byteLength) {
++      throw new Error("The meaning file is cut short");
++    }
++    const section = bytes.buffer.slice(offset, end);
++    offset = end;
++    return section as ArrayBuffer;
++  };
++  const scales = new Float32Array(take(pieces.length, 4));
++  const table = new Int8Array(take(pieces.length * dim, 1));
++  const bagScales = new Float32Array(take(routes.length * MEANING_BAGS, 4));
++  const bags = new Int8Array(take(routes.length * MEANING_BAGS * dim, 1));
++  return meaningDataOf({ bagScales, bags, dim, pieces, routes, scales, table });
++};
++
++/**
++ * Takes the vector of a text: the mean of the vectors of the pieces it is cut
++ * into, taken to length one. A text with no piece in the table has the zero
++ * vector.
++ *
++ * @param data - The meaning files, read.
++ * @param text - A text as written or typed.
++ * @returns A vector of {@link MeaningData.dim} numbers.
++ */
++export const embedMeaning = (data: MeaningData, text: string): Float32Array => {
++  const { dim, scales, table } = data;
++  const vector = new Float32Array(dim);
++  for (const piece of tokenizeMeaning(data.unigram, text)) {
++    const scale = scales[piece] ?? 0;
++    const row = piece * dim;
++    for (let at = 0; at < dim; at += 1) {
++      vector[at] = (vector[at] ?? 0) + (table[row + at] ?? 0) * scale;
++    }
++  }
++  let norm = 0;
++  for (const value of vector) {
++    norm += value * value;
++  }
++  norm = Math.sqrt(norm);
++  // The zero vector stays the zero vector
++  if (norm === 0) {
++    return vector;
++  }
++  for (let at = 0; at < dim; at += 1) {
++    vector[at] = (vector[at] ?? 0) / norm;
++  }
++  return vector;
++};
++
++/**
++ * Takes vectors to int8 with one scale for each row, as the files hold them.
++ *
++ * @param vectors - The vectors, each of the same length.
++ * @returns The rows as int8, and each row's scale.
++ */
++export const quantiseVectors = (
++  vectors: readonly Float32Array[]
++): { rows: Int8Array; scales: Float32Array } => {
++  const dim = vectors[0]?.length ?? 0;
++  const rows = new Int8Array(vectors.length * dim);
++  const scales = new Float32Array(vectors.length);
++  for (const [index, vector] of vectors.entries()) {
++    let largest = 0;
++    for (const value of vector) {
++      largest = Math.max(largest, Math.abs(value));
++    }
++    // Float32 holds the scale as the file will
++    const scale = Math.fround(largest / 127);
++    scales[index] = scale;
++    if (scale > 0) {
++      for (let at = 0; at < dim; at += 1) {
++        rows[index * dim + at] = Math.round((vector[at] ?? 0) / scale);
++      }
++    }
++  }
++  return { rows, scales };
++};
++
++/**
++ * The closeness in meaning of each entry to a question: for each of the entry's
++ * {@link MEANING_BAGS} vectors the cosine with the question's, and the mean of
++ * those and the best of them, halved.
++ *
++ * @param data - The meaning files, read.
++ * @param query - The question's vector ({@link embedMeaning}).
++ * @returns One number for each entry, in the order of {@link MeaningData.routes}.
++ */
++export const meaningScoresOf = (
++  data: MeaningData,
++  query: Float32Array
++): Float32Array => {
++  const { bagScales, bags, dim, routes } = data;
++  const scores = new Float32Array(routes.length);
++  for (let entry = 0; entry < routes.length; entry += 1) {
++    let sum = 0;
++    let best = Number.NEGATIVE_INFINITY;
++    for (let bag = 0; bag < MEANING_BAGS; bag += 1) {
++      const row = entry * MEANING_BAGS + bag;
++      let dot = 0;
++      for (let at = 0; at < dim; at += 1) {
++        dot += (bags[row * dim + at] ?? 0) * (query[at] ?? 0);
++      }
++      const cosine = dot * (bagScales[row] ?? 0);
++      sum += cosine;
++      best = Math.max(best, cosine);
++    }
++    scores[entry] = (sum / MEANING_BAGS + best) / 2;
++  }
++  return scores;
++};
++
++/** How much of a page's fused value its words' value is; the rest is its closeness in meaning. */
++export const WORD_SHARE = 0.6;
++
++/** The entry whose closeness in meaning marks the foot of the scale: the 20th best, which scores 0. */
++const SCALE_FOOT = 20;
++
++/** What the fusion needs of a page the words found. */
++export interface WordPage {
++  /** The page's route. */
++  readonly route: string;
++  /** The page's value in the words' ranking ({@link rerankByCoverage}). */
++  readonly value: number;
++  /**
++   * How well the page is named by the question: 3 for the page the question is the name of, 2 for a page it is another
++   * name of, 1 for a page whose title holds it, 0 for the rest. A page of a higher tier stays above every page of a
++   * lower one.
++   */
++  readonly tier: number;
++}
++
++/**
++ * Puts the pages the words found in an order that counts their closeness in
++ * meaning too. A page's value is `WORD_SHARE * word / largest word + (1 -
++ * WORD_SHARE) * meaning`, the word value divided by the largest of the
++ * question, the closeness in meaning scaled from 0 at the 20th best entry to 1
++ * at the best (an entry below the 20th, or a page that is no entry, has 0). The
++ * pages the question names stay first, by {@link WordPage.tier}. A page that no
++ * word of the question found is never brought in: of the 1,835 questions read
++ * while tuning none had its entry in the first twelve by the meaning alone, and
++ * the rows it brought were noise ("drawer" listed a window and a data table
++ * below the pages that hold the word). So the layer never answers alone either:
++ * a sentence of little words, or letters that mean nothing, still meets the
++ * site's "no match".
++ *
++ * @param words - The pages the words found, with their values, best first.
++ * @param scores - The entries' closeness in meaning ({@link meaningScoresOf}).
++ * @param routes - The entries' routes, in the order of `scores`.
++ * @param limit - How many pages to give back.
++ * @returns The routes of the pages in the fused order, at most `limit`.
++ */
++export const fuseMeaning = (
++  words: readonly WordPage[],
++  scores: Float32Array,
++  routes: readonly string[],
++  limit: number
++): string[] => {
++  if (words.length === 0) {
++    return [];
++  }
++  const largest = Math.max(...words.map((page) => page.value), Number.MIN_VALUE);
++  const ordered = [...scores].toSorted((a, b) => b - a);
++  const foot = ordered[Math.min(SCALE_FOOT, ordered.length) - 1] ?? 0;
++  const top = ordered[0] ?? 0;
++  const span = Math.max(top - foot, 1e-9);
++  const entryOf = new Map(routes.map((route, index) => [route, index]));
++  const meaningOf = (route: string): number => {
++    const index = entryOf.get(route);
++    return index === undefined
++      ? 0
++      : Math.max(0, ((scores[index] ?? 0) - foot) / span);
++  };
++  return words
++    .map((page, place) => ({
++      place,
++      route: page.route,
++      tier: page.tier,
++      value:
++        WORD_SHARE * (page.value / largest) +
++        (1 - WORD_SHARE) * meaningOf(page.route),
++    }))
++    .toSorted(
++      (a, b) => b.tier - a.tier || b.value - a.value || a.place - b.place
++    )
++    .slice(0, limit)
++    .map(({ route }) => route);
++};
 diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
+index 6023fdd59861df0bcc90889cb03610c7e24d33ff..7f86e0f7e8f4d1be28b07c67b1cf655d554c57fd 100644
 --- a/src/search/orama-index.ts
 +++ b/src/search/orama-index.ts
 @@ -9,6 +9,22 @@ import type {
@@ -1757,8 +2783,9 @@ diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
 +    return document ? [document] : [];
 +  });
 +};
-diff --git a/b/src/search/words.ts b/src/search/words.ts
+diff --git a/src/search/words.ts b/src/search/words.ts
 new file mode 100644
+index 0000000000000000000000000000000000000000..8504dbead973cc41327dfad63acc8c0d8cb02920
 --- /dev/null
 +++ b/src/search/words.ts
 @@ -0,0 +1,2577 @@
@@ -4339,986 +5366,3 @@ new file mode 100644
 +  }
 +  return [...words];
 +};
-diff --git a/src/components/layout/NavTree.astro b/src/components/layout/NavTree.astro
---- a/src/components/layout/NavTree.astro
-+++ b/src/components/layout/NavTree.astro
-@@ -399,42 +399,21 @@ const initialId =
-             <li class={spacing}>
-               <details open={open}>
-                 <summary class="blume-nav-summary">
--                  {item.route ? (
--                    <a
--                      aria-current={
--                        isGroupRowCurrent(item, currentRoute)
--                          ? "page"
--                          : undefined
--                      }
--                      class="blume-nav-summary-link"
--                      href={withMountedBase(item.route)}
--                    >
--                      {item.icon && (
--                        <Icon
--                          class="shrink-0 text-muted-foreground"
--                          name={item.icon}
--                          size={14}
--                        />
--                      )}
--                      <span class="flex-1 truncate">{item.label}</span>
--                      {item.badge && (
--                        <span class={badgeClassFor(item.badge)}>{item.badge}</span>
--                      )}
--                    </a>
--                  ) : (
--                    <>
--                      {item.icon && (
--                        <Icon
--                          class="shrink-0 text-muted-foreground"
--                          name={item.icon}
--                          size={14}
--                        />
--                      )}
--                      <span class="flex-1 truncate">{item.label}</span>
--                      {item.badge && (
--                        <span class={badgeClassFor(item.badge)}>{item.badge}</span>
--                      )}
--                    </>
-+                  {/* The summary holds no link: a link inside a summary is
-+                      interactive content inside an interactive element (axe's
-+                      nested-interactive), and a summary is one stop of the
-+                      keyboard that opens and closes. The group's own page is
-+                      the first row inside the group (below). */}
-+                  {item.icon && (
-+                    <Icon
-+                      class="shrink-0 text-muted-foreground"
-+                      name={item.icon}
-+                      size={14}
-+                    />
-+                  )}
-+                  <span class="flex-1 truncate">{item.label}</span>
-+                  {item.badge && (
-+                    <span class={badgeClassFor(item.badge)}>{item.badge}</span>
-                   )}
-                   {/* Scope the rotation to this group's own `details` — the
-                       `group-open` variant matches any open ancestor `.group`,
-@@ -448,6 +427,35 @@ const initialId =
-                   class="space-y-0.5 border-border border-s ps-3"
-                   data-nav-src={open ? undefined : fragmentFor(item, id)}
-                 >
-+                  {/* The group's own page is its first row, so that the row of
-+                      the group opens and closes it and nothing else; its name
-+                      says whose overview it is, since a list of links reads
-+                      without the summary above it. It is in
-+                      the page even where the rest of the group is deferred (the
-+                      fetched rows are appended after it), and a group whose
-+                      index page is listed among its children has it already. */}
-+                  {item.route &&
-+                    !item.children.some(
-+                      (child) =>
-+                        child.kind === "page" && child.route === item.route
-+                    ) && (
-+                      <ul class="m-0 list-none space-y-px p-0">
-+                        <li>
-+                          <a
-+                            aria-current={
-+                              isGroupRowCurrent(item, currentRoute)
-+                                ? "page"
-+                                : undefined
-+                            }
-+                            aria-label={`Overview of ${item.label}`}
-+                            class="blume-nav-link truncate"
-+                            href={withMountedBase(item.route)}
-+                          >
-+                            Overview
-+                          </a>
-+                        </li>
-+                      </ul>
-+                    )}
-                   {/* A closed group's children are deferred (fetched into this
-                       element on first open) when it has a fragment. */}
-                   {!open && fragmentFor(item, id) ? null : active ? (
-diff --git a/dist/cli/chunk-vnr4fm5s.js b/dist/cli/chunk-vnr4fm5s.js
---- a/dist/cli/chunk-vnr4fm5s.js
-+++ b/dist/cli/chunk-vnr4fm5s.js
-@@ -14956,7 +14956,7 @@ var uiStringsObject = z68.object({
-     assistantHint: z68.string().default("Get an instant answer from AI"),
-     button: z68.string().default("Search"),
-     devOnly: z68.string().default("Search is available in the production build."),
--    docs: z68.string().default("Docs"),
-+    docs: z68.string().default("About"),
-     error: z68.string().default("Something went wrong. Please try again."),
-     label: z68.string().default("Search docs"),
-     latest: z68.string().default("latest"),
-diff --git a/dist/types/components/layout/search/types.d.ts b/dist/types/components/layout/search/types.d.ts
---- a/dist/types/components/layout/search/types.d.ts
-+++ b/dist/types/components/layout/search/types.d.ts
-@@ -105,6 +105,16 @@ export declare const sanitizeExcerpt: (html: string) => string;
-  * Falls back to the head of the text when nothing matches.
-  */
- export declare const matchSnippet: (text: string, query: string, radius: number) => string;
-+/**
-+ * The preview pane's body for a window of a page's plain text, one block for
-+ * each line, with the query marked and a label set apart from its text.
-+ */
-+export declare const previewHtml: (text: string, query: string) => string;
-+/**
-+ * A page's plain text without the lines that are for a coding agent, so that
-+ * neither a row's excerpt nor the preview shows what the entry's page does not.
-+ */
-+export declare const withoutAgentLines: (text: string) => string;
- /** Build the excerpt shown under a result title. */
- export declare const excerptFor: (description: string, content: string, query?: string) => string;
- /**
-diff --git a/src/core/i18n-ui.ts b/src/core/i18n-ui.ts
---- a/src/core/i18n-ui.ts
-+++ b/src/core/i18n-ui.ts
-@@ -487,7 +487,7 @@ const uiStringsObject = z.object({
-         .string()
-         .default("Search is available in the production build."),
-       // The section a hit falls under when its page sits in no sidebar group.
--      docs: z.string().default("Docs"),
-+      docs: z.string().default("About"),
-       error: z.string().default("Something went wrong. Please try again."),
-       label: z.string().default("Search docs"),
-       // The version tag on a result from the current docs in an all-versions
-diff --git a/b/dist/types/search/meaning.d.ts b/dist/types/search/meaning.d.ts
-new file mode 100644
---- /dev/null
-+++ b/dist/types/search/meaning.d.ts
-@@ -0,0 +1,191 @@
-+/**
-+ * The meaning layer of the search: a static table of word vectors, a Unigram
-+ * tokenizer that cuts a text into the pieces of the table, the mean of their
-+ * vectors, and the fusion of the words' order with the entries' closeness in
-+ * meaning. It imports nothing, so that the index build (Node), the site's
-+ * build step and the search dialog (a reader's browser) run the one
-+ * implementation, and so that the files that hold the table are plain bytes
-+ * ({@link packMeaning}, {@link parseMeaning}).
-+ *
-+ * The table is a cut of a static embedding model (Model2Vec, a distillation of
-+ * a sentence encoder) to the pieces that the site's text uses, one vector of
-+ * {@link MeaningData.dim} numbers for each piece, in int8 with one scale for
-+ * each row. A text's vector is the mean of the vectors of its pieces, taken to
-+ * length one: no neural network runs in the browser, only a tokenizer pass, a
-+ * mean and a dot product for each entry.
-+ */
-+/** The three texts of an entry that each get one vector: its names and sentences, its English phrases, its Japanese phrases. */
-+export declare const MEANING_BAGS = 3;
-+/**
-+ * Prepares a text the way the model's tokenizer does before it cuts it: the
-+ * compatibility fold of Unicode (NFKC), runs of spaces as one, each ASCII mark
-+ * set apart by spaces, all white space as one space, no space at either end,
-+ * and a space mark at the start and in place of each space.
-+ *
-+ * @param text - A text as written or typed.
-+ * @returns The text the Unigram pass cuts.
-+ *
-+ * @example
-+ * ```ts
-+ * prepareMeaningText("Drag-and-drop") // => "▁Drag▁-▁and▁-▁drop"
-+ * ```
-+ */
-+export declare const prepareMeaningText: (text: string) => string;
-+/** A Unigram tokenizer over a list of pieces: what {@link createUnigram} makes. */
-+export interface Unigram {
-+    /** The piece of each index, in the order given. */
-+    readonly pieces: readonly string[];
-+    /** The index of each piece. */
-+    readonly indexOf: ReadonlyMap<string, number>;
-+    /** Every start of a piece, so that a cut stops looking for longer pieces at the first start no piece has. */
-+    readonly prefixes: ReadonlySet<string>;
-+    /** The log probability of each piece. */
-+    readonly scores: ArrayLike<number>;
-+}
-+/**
-+ * Makes a Unigram tokenizer of a list of pieces and their scores.
-+ *
-+ * @param pieces - The pieces, each a string of code points.
-+ * @param scores - The log probability of each piece, in the same order.
-+ * @returns The tokenizer's tables.
-+ */
-+export declare const createUnigram: (pieces: readonly string[], scores: ArrayLike<number>) => Unigram;
-+/**
-+ * Cuts a text into the pieces whose log probabilities sum highest (Viterbi over
-+ * the code points of {@link prepareMeaningText}), as a Unigram model does. A
-+ * character that no piece holds is skipped.
-+ *
-+ * @param unigram - The tokenizer's tables.
-+ * @param text - A text as written or typed.
-+ * @returns The index of each piece of the cut, in order.
-+ *
-+ * @example
-+ * ```ts
-+ * unigram.pieces[tokenizeMeaning(unigram, "tooltip")[0]] // => "▁tooltip"
-+ * ```
-+ */
-+export declare const tokenizeMeaning: (unigram: Unigram, text: string) => number[];
-+/** What the meaning files hold once read: the table, the entries' vectors and the tokenizer over the table's pieces. */
-+export interface MeaningData {
-+    /** The numbers in each vector. */
-+    readonly dim: number;
-+    /** The tokenizer over the table's pieces. */
-+    readonly unigram: Unigram;
-+    /** The table: {@link MeaningData.dim} int8 numbers for each piece. */
-+    readonly table: Int8Array;
-+    /** The scale of each piece's row. */
-+    readonly scales: Float32Array;
-+    /** The route of each entry, in the order of its vectors. */
-+    readonly routes: readonly string[];
-+    /** The entries' vectors: {@link MEANING_BAGS} rows of {@link MeaningData.dim} int8 numbers for each entry. */
-+    readonly bags: Int8Array;
-+    /** The scale of each of the entries' rows. */
-+    readonly bagScales: Float32Array;
-+}
-+/** What {@link packMeaning} takes: a {@link MeaningData} without the tokenizer, which the pieces and scores make. */
-+export interface MeaningParts {
-+    readonly dim: number;
-+    /** Each piece with its log probability. */
-+    readonly pieces: readonly (readonly [string, number])[];
-+    readonly table: Int8Array;
-+    readonly scales: Float32Array;
-+    readonly routes: readonly string[];
-+    readonly bags: Int8Array;
-+    readonly bagScales: Float32Array;
-+}
-+/**
-+ * Writes the meaning files as one run of bytes (before gzip): a mark, the
-+ * length of the head, the head (the numbers' count, the entries' routes, the
-+ * pieces with their scores, as JSON, padded to four bytes), then the scales and
-+ * the int8 numbers of the table and of the entries' vectors.
-+ *
-+ * @param parts - The table, the pieces and the entries' vectors.
-+ * @returns The bytes {@link parseMeaning} reads.
-+ *
-+ * @example
-+ * ```ts
-+ * gzipSync(packMeaning(parts)) // the file the site serves
-+ * ```
-+ */
-+export declare const packMeaning: (parts: MeaningParts) => Uint8Array;
-+/**
-+ * Makes the tokenizer over the pieces of the parts and gives the parts as the data the search reads.
-+ *
-+ * @param parts - The table, the pieces and the entries' vectors.
-+ * @returns The same tables, with the tokenizer made.
-+ */
-+export declare const meaningDataOf: (parts: MeaningParts) => MeaningData;
-+/**
-+ * Reads the bytes {@link packMeaning} wrote.
-+ *
-+ * @param bytes - The file's bytes, gunzipped.
-+ * @returns The tables, with the tokenizer made.
-+ * @throws When the bytes are no meaning file, or are cut short.
-+ */
-+export declare const parseMeaning: (bytes: Uint8Array) => MeaningData;
-+/**
-+ * Takes the vector of a text: the mean of the vectors of the pieces it is cut
-+ * into, taken to length one. A text with no piece in the table has the zero
-+ * vector.
-+ *
-+ * @param data - The meaning files, read.
-+ * @param text - A text as written or typed.
-+ * @returns A vector of {@link MeaningData.dim} numbers.
-+ */
-+export declare const embedMeaning: (data: MeaningData, text: string) => Float32Array;
-+/**
-+ * Takes vectors to int8 with one scale for each row, as the files hold them.
-+ *
-+ * @param vectors - The vectors, each of the same length.
-+ * @returns The rows as int8, and each row's scale.
-+ */
-+export declare const quantiseVectors: (vectors: readonly Float32Array[]) => {
-+    rows: Int8Array;
-+    scales: Float32Array;
-+};
-+/**
-+ * The closeness in meaning of each entry to a question: for each of the entry's
-+ * {@link MEANING_BAGS} vectors the cosine with the question's, and the mean of
-+ * those and the best of them, halved.
-+ *
-+ * @param data - The meaning files, read.
-+ * @param query - The question's vector ({@link embedMeaning}).
-+ * @returns One number for each entry, in the order of {@link MeaningData.routes}.
-+ */
-+export declare const meaningScoresOf: (data: MeaningData, query: Float32Array) => Float32Array;
-+/** How much of a page's fused value its words' value is; the rest is its closeness in meaning. */
-+export declare const WORD_SHARE = 0.6;
-+/** What the fusion needs of a page the words found. */
-+export interface WordPage {
-+    /** The page's route. */
-+    readonly route: string;
-+    /** The page's value in the words' ranking ({@link rerankByCoverage}). */
-+    readonly value: number;
-+    /**
-+     * How well the page is named by the question: 3 for the page the question is the name of, 2 for a page it is another
-+     * name of, 1 for a page whose title holds it, 0 for the rest. A page of a higher tier stays above every page of a
-+     * lower one.
-+     */
-+    readonly tier: number;
-+}
-+/**
-+ * Puts the pages the words found in an order that counts their closeness in
-+ * meaning too. A page's value is `WORD_SHARE * word / largest word + (1 -
-+ * WORD_SHARE) * meaning`, the word value divided by the largest of the
-+ * question, the closeness in meaning scaled from 0 at the 20th best entry to 1
-+ * at the best (an entry below the 20th, or a page that is no entry, has 0). The
-+ * pages the question names stay first, by {@link WordPage.tier}. A page that no
-+ * word of the question found is never brought in: of the 1,835 questions read
-+ * while tuning none had its entry in the first twelve by the meaning alone, and
-+ * the rows it brought were noise ("drawer" listed a window and a data table
-+ * below the pages that hold the word). So the layer never answers alone either:
-+ * a sentence of little words, or letters that mean nothing, still meets the
-+ * site's "no match".
-+ *
-+ * @param words - The pages the words found, with their values, best first.
-+ * @param scores - The entries' closeness in meaning ({@link meaningScoresOf}).
-+ * @param routes - The entries' routes, in the order of `scores`.
-+ * @param limit - How many pages to give back.
-+ * @returns The routes of the pages in the fused order, at most `limit`.
-+ */
-+export declare const fuseMeaning: (words: readonly WordPage[], scores: Float32Array, routes: readonly string[], limit: number) => string[];
-diff --git a/dist/types/search/orama-index.d.ts b/dist/types/search/orama-index.d.ts
---- a/dist/types/search/orama-index.d.ts
-+++ b/dist/types/search/orama-index.d.ts
-@@ -1,3 +1,4 @@
-+import type { MeaningData } from "./meaning";
- import type { AnyOrama } from "@orama/orama";
- /**
-  * The minimal document shape both the client-side search dialog and the
-@@ -72,3 +73,21 @@ export interface OramaQueryFilters {
-  * search runs over the one index, so their scores share its term statistics.
-  */
- export declare const queryOramaIndex: (db: AnyOrama, term: string, limit: number, filters?: OramaQueryFilters) => Promise<OramaDoc[]>;
-+/** A page of the words' ranking with the value it was ranked by. */
-+export interface ScoredDoc {
-+    document: OramaDoc;
-+    /** How well the question names the page, from 3 (its title, or a Japanese name it holds) to 0. */
-+    tier: number;
-+    /** The page's value in the ranking by words, which the fusion with the meaning reads. */
-+    value: number;
-+}
-+/**
-+ * Query the index as {@link queryOramaIndex} does for a site with no
-+ * translations, and give each page with the value the words ranked it by.
-+ */
-+export declare const queryOramaScored: (db: AnyOrama, term: string, limit: number, filters?: OramaQueryFilters) => Promise<ScoredDoc[]>;
-+/**
-+ * Query the index by words, then put the pages the words found in the order
-+ * that also counts their closeness in meaning to the question.
-+ */
-+export declare const queryOramaFused: (db: AnyOrama, term: string, limit: number, filters: OramaQueryFilters | undefined, meaning: MeaningData) => Promise<OramaDoc[]>;
-diff --git a/b/src/search/meaning.ts b/src/search/meaning.ts
-new file mode 100644
---- /dev/null
-+++ b/src/search/meaning.ts
-@@ -0,0 +1,472 @@
-+/**
-+ * The meaning layer of the search: a static table of word vectors, a Unigram
-+ * tokenizer that cuts a text into the pieces of the table, the mean of their
-+ * vectors, and the fusion of the words' order with the entries' closeness in
-+ * meaning. It imports nothing, so that the index build (Node), the site's
-+ * build step and the search dialog (a reader's browser) run the one
-+ * implementation, and so that the files that hold the table are plain bytes
-+ * ({@link packMeaning}, {@link parseMeaning}).
-+ *
-+ * The table is a cut of a static embedding model (Model2Vec, a distillation of
-+ * a sentence encoder) to the pieces that the site's text uses, one vector of
-+ * {@link MeaningData.dim} numbers for each piece, in int8 with one scale for
-+ * each row. A text's vector is the mean of the vectors of its pieces, taken to
-+ * length one: no neural network runs in the browser, only a tokenizer pass, a
-+ * mean and a dot product for each entry.
-+ */
-+
-+/** The three texts of an entry that each get one vector: its names and sentences, its English phrases, its Japanese phrases. */
-+export const MEANING_BAGS = 3;
-+
-+/** The mark that stands for a space at the start of a piece, as the model's tokenizer writes it. */
-+const SPACE_MARK = "▁";
-+
-+/** The characters the model's normalizer sets apart with a space on each side. */
-+const SET_APART = /[!"#$%&'()*+,\-./:;<=>?@[\\\]^_`{|}~]/gu;
-+
-+/**
-+ * Prepares a text the way the model's tokenizer does before it cuts it: the
-+ * compatibility fold of Unicode (NFKC), runs of spaces as one, each ASCII mark
-+ * set apart by spaces, all white space as one space, no space at either end,
-+ * and a space mark at the start and in place of each space.
-+ *
-+ * @param text - A text as written or typed.
-+ * @returns The text the Unigram pass cuts.
-+ *
-+ * @example
-+ * ```ts
-+ * prepareMeaningText("Drag-and-drop") // => "▁Drag▁-▁and▁-▁drop"
-+ * ```
-+ */
-+export const prepareMeaningText = (text: string): string =>
-+  `${SPACE_MARK}${text
-+    .normalize("NFKC")
-+    .replaceAll(/ {2,}/gu, " ")
-+    .replaceAll(SET_APART, " $& ")
-+    .replaceAll(/\s+/gu, " ")
-+    .trim()
-+    .replaceAll(" ", SPACE_MARK)}`;
-+
-+/** A Unigram tokenizer over a list of pieces: what {@link createUnigram} makes. */
-+export interface Unigram {
-+  /** The piece of each index, in the order given. */
-+  readonly pieces: readonly string[];
-+  /** The index of each piece. */
-+  readonly indexOf: ReadonlyMap<string, number>;
-+  /** Every start of a piece, so that a cut stops looking for longer pieces at the first start no piece has. */
-+  readonly prefixes: ReadonlySet<string>;
-+  /** The log probability of each piece. */
-+  readonly scores: ArrayLike<number>;
-+}
-+
-+/**
-+ * Makes a Unigram tokenizer of a list of pieces and their scores.
-+ *
-+ * @param pieces - The pieces, each a string of code points.
-+ * @param scores - The log probability of each piece, in the same order.
-+ * @returns The tokenizer's tables.
-+ */
-+export const createUnigram = (
-+  pieces: readonly string[],
-+  scores: ArrayLike<number>
-+): Unigram => {
-+  const indexOf = new Map<string, number>();
-+  const prefixes = new Set<string>();
-+  for (const [index, piece] of pieces.entries()) {
-+    indexOf.set(piece, index);
-+    // Every start of the piece, up to the whole of it
-+    let start = "";
-+    for (const character of piece) {
-+      start += character;
-+      prefixes.add(start);
-+    }
-+  }
-+  return { indexOf, pieces, prefixes, scores };
-+};
-+
-+/** What a character that no piece holds costs: it is skipped, and a cut that skips fewer is better. */
-+const SKIP_COST = 20;
-+
-+/**
-+ * Cuts a text into the pieces whose log probabilities sum highest (Viterbi over
-+ * the code points of {@link prepareMeaningText}), as a Unigram model does. A
-+ * character that no piece holds is skipped.
-+ *
-+ * @param unigram - The tokenizer's tables.
-+ * @param text - A text as written or typed.
-+ * @returns The index of each piece of the cut, in order.
-+ *
-+ * @example
-+ * ```ts
-+ * unigram.pieces[tokenizeMeaning(unigram, "tooltip")[0]] // => "▁tooltip"
-+ * ```
-+ */
-+export const tokenizeMeaning = (unigram: Unigram, text: string): number[] => {
-+  const characters = [...prepareMeaningText(text)];
-+  const size = characters.length;
-+  const best = new Float64Array(size + 1).fill(Number.NEGATIVE_INFINITY);
-+  // The length of the piece that ends at each place, 0 for a skipped character
-+  const length = new Int32Array(size + 1);
-+  best[0] = 0;
-+  for (let start = 0; start < size; start += 1) {
-+    const reached = best[start] ?? Number.NEGATIVE_INFINITY;
-+    if (reached === Number.NEGATIVE_INFINITY) {
-+      continue;
-+    }
-+    // A character that no piece holds is skipped, at a cost
-+    if (reached - SKIP_COST > (best[start + 1] ?? Number.NEGATIVE_INFINITY)) {
-+      best[start + 1] = reached - SKIP_COST;
-+      length[start + 1] = 0;
-+    }
-+    // Every piece that starts here, from the shortest, while the text is the start of a piece
-+    let candidate = "";
-+    for (let end = start + 1; end <= size; end += 1) {
-+      candidate += characters[end - 1];
-+      if (!unigram.prefixes.has(candidate)) {
-+        break;
-+      }
-+      const index = unigram.indexOf.get(candidate);
-+      if (index === undefined) {
-+        continue;
-+      }
-+      const total = reached + (unigram.scores[index] ?? 0);
-+      if (total > (best[end] ?? Number.NEGATIVE_INFINITY)) {
-+        best[end] = total;
-+        length[end] = end - start;
-+      }
-+    }
-+  }
-+  const cut: number[] = [];
-+  for (let end = size; end > 0; ) {
-+    const piece = length[end] ?? 0;
-+    // A skipped character leaves no piece
-+    if (piece === 0) {
-+      end -= 1;
-+      continue;
-+    }
-+    const index = unigram.indexOf.get(characters.slice(end - piece, end).join(""));
-+    if (index !== undefined) {
-+      cut.push(index);
-+    }
-+    end -= piece;
-+  }
-+  return cut.reverse();
-+};
-+
-+/** What the meaning files hold once read: the table, the entries' vectors and the tokenizer over the table's pieces. */
-+export interface MeaningData {
-+  /** The numbers in each vector. */
-+  readonly dim: number;
-+  /** The tokenizer over the table's pieces. */
-+  readonly unigram: Unigram;
-+  /** The table: {@link MeaningData.dim} int8 numbers for each piece. */
-+  readonly table: Int8Array;
-+  /** The scale of each piece's row. */
-+  readonly scales: Float32Array;
-+  /** The route of each entry, in the order of its vectors. */
-+  readonly routes: readonly string[];
-+  /** The entries' vectors: {@link MEANING_BAGS} rows of {@link MeaningData.dim} int8 numbers for each entry. */
-+  readonly bags: Int8Array;
-+  /** The scale of each of the entries' rows. */
-+  readonly bagScales: Float32Array;
-+}
-+
-+/** The first bytes of a meaning file, which a reader checks before it reads on. */
-+const MAGIC = "DWSM1\n";
-+
-+/** What {@link packMeaning} takes: a {@link MeaningData} without the tokenizer, which the pieces and scores make. */
-+export interface MeaningParts {
-+  readonly dim: number;
-+  /** Each piece with its log probability. */
-+  readonly pieces: readonly (readonly [string, number])[];
-+  readonly table: Int8Array;
-+  readonly scales: Float32Array;
-+  readonly routes: readonly string[];
-+  readonly bags: Int8Array;
-+  readonly bagScales: Float32Array;
-+}
-+
-+/**
-+ * Writes the meaning files as one run of bytes (before gzip): a mark, the
-+ * length of the head, the head (the numbers' count, the entries' routes, the
-+ * pieces with their scores, as JSON, padded to four bytes), then the scales and
-+ * the int8 numbers of the table and of the entries' vectors.
-+ *
-+ * @param parts - The table, the pieces and the entries' vectors.
-+ * @returns The bytes {@link parseMeaning} reads.
-+ *
-+ * @example
-+ * ```ts
-+ * gzipSync(packMeaning(parts)) // the file the site serves
-+ * ```
-+ */
-+export const packMeaning = (parts: MeaningParts): Uint8Array => {
-+  const head = new TextEncoder().encode(
-+    JSON.stringify({
-+      dim: parts.dim,
-+      pieces: parts.pieces,
-+      routes: parts.routes,
-+    })
-+  );
-+  const start = MAGIC.length + 4;
-+  const headLength = Math.ceil(head.length / 4) * 4;
-+  const total =
-+    start +
-+    headLength +
-+    parts.scales.byteLength +
-+    parts.table.byteLength +
-+    parts.bagScales.byteLength +
-+    parts.bags.byteLength;
-+  const bytes = new Uint8Array(total);
-+  const view = new DataView(bytes.buffer);
-+  bytes.set(new TextEncoder().encode(MAGIC), 0);
-+  view.setUint32(MAGIC.length, headLength, true);
-+  // The head ends in spaces up to the next multiple of four bytes, which JSON ignores
-+  bytes.fill(0x20, start, start + headLength);
-+  bytes.set(head, start);
-+  // Each section stands at a multiple of four bytes, so that the scales can be read as Float32Array
-+  let offset = start + headLength;
-+  for (const section of [
-+    new Uint8Array(parts.scales.buffer, parts.scales.byteOffset, parts.scales.byteLength),
-+    new Uint8Array(parts.table.buffer, parts.table.byteOffset, parts.table.byteLength),
-+    new Uint8Array(parts.bagScales.buffer, parts.bagScales.byteOffset, parts.bagScales.byteLength),
-+    new Uint8Array(parts.bags.buffer, parts.bags.byteOffset, parts.bags.byteLength),
-+  ]) {
-+    bytes.set(section, offset);
-+    offset += section.byteLength;
-+  }
-+  return bytes;
-+};
-+
-+/**
-+ * Makes the tokenizer over the pieces of the parts and gives the parts as the data the search reads.
-+ *
-+ * @param parts - The table, the pieces and the entries' vectors.
-+ * @returns The same tables, with the tokenizer made.
-+ */
-+export const meaningDataOf = (parts: MeaningParts): MeaningData => ({
-+  bagScales: parts.bagScales,
-+  bags: parts.bags,
-+  dim: parts.dim,
-+  routes: parts.routes,
-+  scales: parts.scales,
-+  table: parts.table,
-+  unigram: createUnigram(
-+    parts.pieces.map(([piece]) => piece),
-+    parts.pieces.map(([, score]) => score)
-+  ),
-+});
-+
-+/**
-+ * Reads the bytes {@link packMeaning} wrote.
-+ *
-+ * @param bytes - The file's bytes, gunzipped.
-+ * @returns The tables, with the tokenizer made.
-+ * @throws When the bytes are no meaning file, or are cut short.
-+ */
-+export const parseMeaning = (bytes: Uint8Array): MeaningData => {
-+  const mark = new TextDecoder().decode(bytes.subarray(0, MAGIC.length));
-+  if (mark !== MAGIC) {
-+    throw new Error("Not a meaning file");
-+  }
-+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-+  const headLength = view.getUint32(MAGIC.length, true);
-+  const start = MAGIC.length + 4;
-+  const head = JSON.parse(
-+    new TextDecoder().decode(bytes.subarray(start, start + headLength))
-+  ) as {
-+    dim: number;
-+    pieces: [string, number][];
-+    routes: string[];
-+  };
-+  const { dim, pieces, routes } = head;
-+  // The sections stand one after the other, from a multiple of four bytes
-+  let offset = bytes.byteOffset + start + headLength;
-+  const take = (count: number, bytesEach: number): ArrayBuffer => {
-+    const end = offset + count * bytesEach;
-+    if (end > bytes.byteOffset + bytes.byteLength) {
-+      throw new Error("The meaning file is cut short");
-+    }
-+    const section = bytes.buffer.slice(offset, end);
-+    offset = end;
-+    return section as ArrayBuffer;
-+  };
-+  const scales = new Float32Array(take(pieces.length, 4));
-+  const table = new Int8Array(take(pieces.length * dim, 1));
-+  const bagScales = new Float32Array(take(routes.length * MEANING_BAGS, 4));
-+  const bags = new Int8Array(take(routes.length * MEANING_BAGS * dim, 1));
-+  return meaningDataOf({ bagScales, bags, dim, pieces, routes, scales, table });
-+};
-+
-+/**
-+ * Takes the vector of a text: the mean of the vectors of the pieces it is cut
-+ * into, taken to length one. A text with no piece in the table has the zero
-+ * vector.
-+ *
-+ * @param data - The meaning files, read.
-+ * @param text - A text as written or typed.
-+ * @returns A vector of {@link MeaningData.dim} numbers.
-+ */
-+export const embedMeaning = (data: MeaningData, text: string): Float32Array => {
-+  const { dim, scales, table } = data;
-+  const vector = new Float32Array(dim);
-+  for (const piece of tokenizeMeaning(data.unigram, text)) {
-+    const scale = scales[piece] ?? 0;
-+    const row = piece * dim;
-+    for (let at = 0; at < dim; at += 1) {
-+      vector[at] = (vector[at] ?? 0) + (table[row + at] ?? 0) * scale;
-+    }
-+  }
-+  let norm = 0;
-+  for (const value of vector) {
-+    norm += value * value;
-+  }
-+  norm = Math.sqrt(norm);
-+  // The zero vector stays the zero vector
-+  if (norm === 0) {
-+    return vector;
-+  }
-+  for (let at = 0; at < dim; at += 1) {
-+    vector[at] = (vector[at] ?? 0) / norm;
-+  }
-+  return vector;
-+};
-+
-+/**
-+ * Takes vectors to int8 with one scale for each row, as the files hold them.
-+ *
-+ * @param vectors - The vectors, each of the same length.
-+ * @returns The rows as int8, and each row's scale.
-+ */
-+export const quantiseVectors = (
-+  vectors: readonly Float32Array[]
-+): { rows: Int8Array; scales: Float32Array } => {
-+  const dim = vectors[0]?.length ?? 0;
-+  const rows = new Int8Array(vectors.length * dim);
-+  const scales = new Float32Array(vectors.length);
-+  for (const [index, vector] of vectors.entries()) {
-+    let largest = 0;
-+    for (const value of vector) {
-+      largest = Math.max(largest, Math.abs(value));
-+    }
-+    // Float32 holds the scale as the file will
-+    const scale = Math.fround(largest / 127);
-+    scales[index] = scale;
-+    if (scale > 0) {
-+      for (let at = 0; at < dim; at += 1) {
-+        rows[index * dim + at] = Math.round((vector[at] ?? 0) / scale);
-+      }
-+    }
-+  }
-+  return { rows, scales };
-+};
-+
-+/**
-+ * The closeness in meaning of each entry to a question: for each of the entry's
-+ * {@link MEANING_BAGS} vectors the cosine with the question's, and the mean of
-+ * those and the best of them, halved.
-+ *
-+ * @param data - The meaning files, read.
-+ * @param query - The question's vector ({@link embedMeaning}).
-+ * @returns One number for each entry, in the order of {@link MeaningData.routes}.
-+ */
-+export const meaningScoresOf = (
-+  data: MeaningData,
-+  query: Float32Array
-+): Float32Array => {
-+  const { bagScales, bags, dim, routes } = data;
-+  const scores = new Float32Array(routes.length);
-+  for (let entry = 0; entry < routes.length; entry += 1) {
-+    let sum = 0;
-+    let best = Number.NEGATIVE_INFINITY;
-+    for (let bag = 0; bag < MEANING_BAGS; bag += 1) {
-+      const row = entry * MEANING_BAGS + bag;
-+      let dot = 0;
-+      for (let at = 0; at < dim; at += 1) {
-+        dot += (bags[row * dim + at] ?? 0) * (query[at] ?? 0);
-+      }
-+      const cosine = dot * (bagScales[row] ?? 0);
-+      sum += cosine;
-+      best = Math.max(best, cosine);
-+    }
-+    scores[entry] = (sum / MEANING_BAGS + best) / 2;
-+  }
-+  return scores;
-+};
-+
-+/** How much of a page's fused value its words' value is; the rest is its closeness in meaning. */
-+export const WORD_SHARE = 0.6;
-+
-+/** The entry whose closeness in meaning marks the foot of the scale: the 20th best, which scores 0. */
-+const SCALE_FOOT = 20;
-+
-+/** What the fusion needs of a page the words found. */
-+export interface WordPage {
-+  /** The page's route. */
-+  readonly route: string;
-+  /** The page's value in the words' ranking ({@link rerankByCoverage}). */
-+  readonly value: number;
-+  /**
-+   * How well the page is named by the question: 3 for the page the question is the name of, 2 for a page it is another
-+   * name of, 1 for a page whose title holds it, 0 for the rest. A page of a higher tier stays above every page of a
-+   * lower one.
-+   */
-+  readonly tier: number;
-+}
-+
-+/**
-+ * Puts the pages the words found in an order that counts their closeness in
-+ * meaning too. A page's value is `WORD_SHARE * word / largest word + (1 -
-+ * WORD_SHARE) * meaning`, the word value divided by the largest of the
-+ * question, the closeness in meaning scaled from 0 at the 20th best entry to 1
-+ * at the best (an entry below the 20th, or a page that is no entry, has 0). The
-+ * pages the question names stay first, by {@link WordPage.tier}. A page that no
-+ * word of the question found is never brought in: of the 1,835 questions read
-+ * while tuning none had its entry in the first twelve by the meaning alone, and
-+ * the rows it brought were noise ("drawer" listed a window and a data table
-+ * below the pages that hold the word). So the layer never answers alone either:
-+ * a sentence of little words, or letters that mean nothing, still meets the
-+ * site's "no match".
-+ *
-+ * @param words - The pages the words found, with their values, best first.
-+ * @param scores - The entries' closeness in meaning ({@link meaningScoresOf}).
-+ * @param routes - The entries' routes, in the order of `scores`.
-+ * @param limit - How many pages to give back.
-+ * @returns The routes of the pages in the fused order, at most `limit`.
-+ */
-+export const fuseMeaning = (
-+  words: readonly WordPage[],
-+  scores: Float32Array,
-+  routes: readonly string[],
-+  limit: number
-+): string[] => {
-+  if (words.length === 0) {
-+    return [];
-+  }
-+  const largest = Math.max(...words.map((page) => page.value), Number.MIN_VALUE);
-+  const ordered = [...scores].toSorted((a, b) => b - a);
-+  const foot = ordered[Math.min(SCALE_FOOT, ordered.length) - 1] ?? 0;
-+  const top = ordered[0] ?? 0;
-+  const span = Math.max(top - foot, 1e-9);
-+  const entryOf = new Map(routes.map((route, index) => [route, index]));
-+  const meaningOf = (route: string): number => {
-+    const index = entryOf.get(route);
-+    return index === undefined
-+      ? 0
-+      : Math.max(0, ((scores[index] ?? 0) - foot) / span);
-+  };
-+  return words
-+    .map((page, place) => ({
-+      place,
-+      route: page.route,
-+      tier: page.tier,
-+      value:
-+        WORD_SHARE * (page.value / largest) +
-+        (1 - WORD_SHARE) * meaningOf(page.route),
-+    }))
-+    .toSorted(
-+      (a, b) => b.tier - a.tier || b.value - a.value || a.place - b.place
-+    )
-+    .slice(0, limit)
-+    .map(({ route }) => route);
-+};
-diff --git a/src/components/layout/search/orama.ts b/src/components/layout/search/orama.ts
---- a/src/components/layout/search/orama.ts
-+++ b/src/components/layout/search/orama.ts
-@@ -1,10 +1,57 @@
-+import { parseMeaning } from "../../../search/meaning.ts";
-+import type { MeaningData } from "../../../search/meaning.ts";
- import {
-   buildOramaIndex,
-+  queryOramaFused,
-   queryOramaIndex,
- } from "../../../search/orama-index.ts";
- import { buildResult, RESULT_POOL } from "./types.ts";
- import type { IndexedDocument, SearchFn } from "./types.ts";
- 
-+/**
-+ * The file the site serves beside the index: the meaning layer's table of word
-+ * vectors and the entries' vectors, gzipped. A site that has none (a 404)
-+ * keeps the words' order.
-+ */
-+const MEANING_FILE = "search-meaning.bin.gz";
-+
-+/** The event the window gets when the meaning layer has been read: the dialog may put its open list in the fused order. */
-+export const MEANING_READY_EVENT = "blume:search-meaning";
-+
-+/** Whether a run of bytes starts with the two bytes of a gzip stream. */
-+const isGzip = (bytes: Uint8Array): boolean =>
-+  bytes[0] === 0x1f && bytes[1] === 0x8b;
-+
-+/**
-+ * Fetch the meaning layer's file and read it. A host that sent it with
-+ * `Content-Encoding: gzip` has had the browser unzip it already; otherwise the
-+ * browser unzips it here. A browser with no `DecompressionStream`, a failed
-+ * fetch or a file that is no meaning file leave the words as the whole search.
-+ */
-+const loadMeaning = async (
-+  indexUrl: string
-+): Promise<MeaningData | undefined> => {
-+  try {
-+    const response = await fetch(
-+      indexUrl.replace(/blume-search\.json$/u, MEANING_FILE)
-+    );
-+    if (!response.ok) {
-+      return undefined;
-+    }
-+    const bytes = new Uint8Array(await response.arrayBuffer());
-+    const plain = isGzip(bytes)
-+      ? new Uint8Array(
-+          await new Response(
-+            new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))
-+          ).arrayBuffer()
-+        )
-+      : bytes;
-+    return parseMeaning(plain);
-+  } catch {
-+    return undefined;
-+  }
-+};
-+
- /**
-  * Orama (default): fetch the static `blume-search.json` index, build an
-  * in-memory full-text database in the browser, and query it. Keyless and
-@@ -25,11 +72,34 @@ export const createSearch = async (opts: {
-   const documents = (await response.json()) as IndexedDocument[];
-   const db = await buildOramaIndex(documents, opts.locale);
- 
-+  // The words answer from here on; the meaning layer is fetched after the
-+  // index is built, so that the first answer never waits for its megabytes, and
-+  // answers the queries that come once it has been read. The dialog is told, so
-+  // that it can put the list it shows in the fused order if the reader has not
-+  // moved in it.
-+  let meaning: MeaningData | undefined;
-+  performance.mark("blume-search-index-ready");
-+  void loadMeaning(opts.indexUrl).then((data) => {
-+    meaning = data;
-+    if (data) {
-+      performance.mark("blume-search-meaning-ready");
-+      window.dispatchEvent(new CustomEvent(MEANING_READY_EVENT));
-+    }
-+  });
-+
-   return async (query, options) => {
--    const docs = await queryOramaIndex(db, query, RESULT_POOL, {
--      locale: options?.locale,
--      version: options?.version,
--    });
-+    const filters = { locale: options?.locale, version: options?.version };
-+    if (meaning) {
-+      const docs = await queryOramaFused(
-+        db,
-+        query,
-+        RESULT_POOL,
-+        filters,
-+        meaning
-+      );
-+      return buildResult(docs, query, options?.section);
-+    }
-+    const docs = await queryOramaIndex(db, query, RESULT_POOL, filters);
-     return buildResult(docs, query, options?.section);
-   };
- };
-diff --git a/src/search/fold.ts b/src/search/fold.ts
---- a/src/search/fold.ts
-+++ b/src/search/fold.ts
-@@ -36,6 +36,9 @@ const LATIN_FOLDS = new Map([
-  */
- const SOFT_HYPHEN = /\u00AD/gu;
- 
-+/** Text of ASCII characters alone. */
-+const ASCII_ONLY = /^[\x00-\x7F]*$/u;
-+
- /** `text` without its soft hyphens. */
- export const stripSoftHyphens = (text: string): string =>
-   text.replace(SOFT_HYPHEN, "");
-@@ -49,14 +52,17 @@ export const stripSoftHyphens = (text: string): string =>
-  * (the keycap in 1️⃣), stay.
-  */
- export const foldLatin = (lowered: string): string =>
--  stripSoftHyphens(lowered)
--    .normalize("NFD")
--    .replace(
--      NON_ASCII_LATIN,
--      (letter) =>
--        LATIN_FOLDS.get(letter) ?? letter.normalize("NFKD").toLowerCase()
--    )
--    .replace(LATIN_ACCENTS, "$<letter>");
-+  // ASCII has no accent, no soft hyphen and no compatibility form to fold: most of the site's text is as it stands
-+  ASCII_ONLY.test(lowered)
-+    ? lowered
-+    : stripSoftHyphens(lowered)
-+        .normalize("NFD")
-+        .replace(
-+          NON_ASCII_LATIN,
-+          (letter) =>
-+            LATIN_FOLDS.get(letter) ?? letter.normalize("NFKD").toLowerCase()
-+        )
-+        .replace(LATIN_ACCENTS, "$<letter>");
- 
- /**
-  * A run of Latin letters and the marks on them (lowercase İ is i plus a
