@@ -300,6 +300,7 @@
   .sp .flt summary {
     display: flex;
     align-items: center;
+    gap: 8px;
     min-height: 44px;
     padding: 0 12px;
     border: 1px solid #767676;
@@ -311,11 +312,19 @@
   .sp .flt summary::-webkit-details-marker {
     display: none;
   }
-  .sp .flt summary::before {
-    content: '+  ';
+  /* The drawn chevron points down while the filters are folded and up while they are open */
+  .sp .flt summary::after {
+    content: '';
+    flex: none;
+    width: 8px;
+    height: 8px;
+    margin-left: auto;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg);
   }
-  .sp .flt[open] summary::before {
-    content: '\2212  ';
+  .sp .flt[open] > summary::after {
+    transform: rotate(-135deg);
   }
   @media (hover: hover) {
     .sp .flt summary:hover {
@@ -333,6 +342,9 @@
 
   /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
   @media (prefers-reduced-motion: no-preference) {
+    .sp .flt summary::after {
+      transition: transform 150ms ease-out;
+    }
     .sp details.flt summary {
       transition:
         filter 150ms ease-out,

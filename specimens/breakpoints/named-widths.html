@@ -193,6 +193,8 @@
     border-radius: 12px;
     background: #141414;
     overflow-wrap: anywhere;
+    /* The card is the container the ruler's columns are measured against. */
+    container-type: inline-size;
   }
   .sp .wide {
     grid-column: 1/-1;
@@ -291,6 +293,12 @@
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 4px;
+  }
+  /* In a card under 18rem four segments leave "desktop" less than its own width, so the ruler stands two by two. */
+  @container (max-width: 18rem) {
+    .sp .ruler {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
   .sp .seg {
     display: grid;

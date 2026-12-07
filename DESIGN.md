@@ -987,6 +987,67 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   rests on colour alone), and the picture says its state in a word.
 - **One name per window width across specimens:** `responsive-layout` takes the names of `breakpoints` (phone, tablet,
   laptop from 1024px, desktop from 1360px), and a unit test reads both.
+- **A button's label of five words or fewer stands on one line at 342, 390, 768 and 1280px, on every specimen page** (the
+  review of round 3, `pr218-wd-102` and `pr251-wd-102`: "BUY THE" over "TAPE" at 390px, "Show the suggestion again" on two
+  lines at 1280px). A button is a `button`, an element with the role of a button or a tab, or a link drawn as a button (a
+  box with a ground, an edge or a ring of shadow); its label is the words it holds. The lines are counted in each box that
+  starts lines of its own, so a title over its figure (two flex or grid items) is two boxes of one line each, and a title
+  that sets `line-clamp` says it takes more than one. A label that stacks on purpose says so: `data-stacked-label="<why>"`
+  on the button itself (the equal-height state of `button-group`, whose subject is a label that wraps). A label keeps its
+  line by `white-space: nowrap` and by room, never by a letter under 13px: a row that wraps, tracks of `minmax(0, 1fr)` in
+  the card, and a button that gives up padding, spacing or size under 30rem. The read opens each folded disclosure to read
+  the buttons in it. Proof: `tests/site/specimen-fit.spec.ts` opens every specimen page at the four widths (`readBrokenLabels`
+  in `tests/site/specimen-fit.ts`) and is proved on pages that are wrong in one way each.
+- **No word of a specimen breaks inside itself at any width, in any text a reader sees** (the review of round 3,
+  `pr264-vl-101` and `pr268-vl-102`: "color.action.prim" and "ary" in the token tree, "Statio" and "n" in a sample table,
+  whole at 390, 768 and 1280px but broken in the stage's 342px). The read covers every text, a name in code and a cell of a
+  table as well as a control or a link, and the text inside each folded disclosure once it is open. A token of more than 24
+  characters, a word broken at a hyphen, a word the browser hyphenates (`hyphens: auto`, which marks the break) and Hangul,
+  kana and han (a line breaks between their letters) are no fault; a box whose subject is where a word breaks says so
+  (`data-breaks-words="<why>"` on it or on the box that holds it: the `break-all` box of `word-break`). A cell's
+  `overflow-wrap: anywhere` is a net for a long address and never what decides where a word breaks: the box grows, stacks
+  its parts or scrolls in a labelled region, so that a name and a value keep one line (`white-space: nowrap`), a table that
+  cannot hold its longest word stands its rows as a stack, and a card too narrow for a name and its tier side by side puts
+  the tier under the name by its own width (a container query: the token tree). Proof: `tests/site/specimen-fit.spec.ts`
+  (`readBrokenWords`), proved on pages that are wrong in one way each.
+- **A choice changes no chip's width or place: the dot of a chip is drawn on every chip, an empty ring at rest and a filled
+  one on the chosen chip** (the review of round 3, `pr264-vl-102`: the chosen chip of the token tree and of the column
+  rules took a leading dot and the chip before it lost it, so that its neighbours moved 1 to 16px on every choice;
+  `color-ramp--steps` draws both and keeps one width). What a chosen chip gains (a dot, a tick, a heavier weight) takes
+  its room on every chip. The ring is the chip's edge colour (3:1 against the chip) and the filled dot the chosen colour.
+  Proof: `tests/site/specimen-fit.spec.ts` chooses every chip of the token tree and of the
+  column rules by mouse, by the arrow keys and by touch at 342, 390, 768 and 1280px and measures every chip again.
+- **A surface inside a surface is under its holder's radius, and concentric where the gap is narrow** (the reviews of
+  #218 and #272, `pr218-mi-101`, `pr272-mi-102`). A surface is a box with a fill (a colour or a picture; an `img`, `video`
+  or `canvas` is one) or a border on all four sides and a rounded corner; its holder is the nearest box above it that is
+  such a surface. The corners are read as the browser draws them (a radius over half a side is cut to half, and two corners
+  that ask for more than their side shrink together). At each corner, where the least distance between the two boxes'
+  edges (padding plus border) is under the holder's radius, the held corner is at most the holder's radius less that
+  distance and never under 2px (a box that fills its holder takes the holder's own corner, no more); where the distance is
+  as wide as the radius, the held corner is under the holder's radius, never equal to it. The holder grows to the held
+  corner, and a sample's radius is never made smaller to fit it; a frame of the specimen's own (a window, a panel, a stage)
+  may take the smaller one instead. Left out of the read: a capsule or a circle (every corner as round as its smaller side
+  allows: its own shape), a box that lies outside its holder (a badge on a corner), a holder with square corners (the next
+  rounded box above holds), a pseudo-element, a ring or an outline that `box-shadow` or `outline` draws, and what lies
+  inside an `svg`. One exemption, `data-own-shape="<why>"` on the element (an empty reason exempts nothing): the outer frame of a drawn device (a phone, a
+  tablet, a watch, a television) keeps the device's own corner, so does an app icon's mask (its corner is a share of the
+  icon's own size, the subject of `app-icons`), and so does the bad example of a specimen whose subject is the fault
+  (`border-radius`, "pinch"); what the box holds is still held to it. Measured on every specimen page at 342,
+  390, 768 and 1280px in parts of ten, with pages that are wrong in one way each (as round, rounder, off the concentric
+  corner, a box that fills its holder, under the floor of 2px, inside a device) beside the right ones:
+  `tests/site/specimen-shapes.spec.ts`. The first read of 2026-12-07 named 318 of 631 pages.
+- **A disclosure's marker is a drawing that differs between open and closed, and turns only where motion is welcome**
+  (the review of #264, `pr264-wd-101`). Every shown `summary` of every specimen page is opened and shut (its `details` put
+  back as the page arrived) and shows the browser's own triangle, an inline `svg`, a box with a border or a ground and no
+  words, or a pseudo-element that draws a border, a ground or a mask; a character is none of them (`content: '+'`), and a
+  summary with `display: flex` or `list-style: none` and no drawing of its own has lost the triangle and says nothing. The
+  marker's shape (its content, box, turn, borders and picture; never its colour alone) differs between the two states, and
+  in a window that asks for reduced motion no part of it has a transition or an animation with a time: the turn is
+  written under `@media (prefers-reduced-motion: no-preference)`. A summary that looks like a button (a menu, a chip, a
+  round button) takes a marker as well (a chevron, or a plus that turns into a cross). Measured on every specimen page at
+  342, 390, 768 and 1280px with the transitions the toggle starts finished at once, and with pages that are wrong in
+  one way each (no marker, a character, the same marker in both states, a turn under reduced motion) beside the right
+  ones: `tests/site/specimen-shapes.spec.ts`.
 
 ### Specimens
 
@@ -1449,6 +1510,61 @@ top: Npx` where it stood lower), or is a block of its own (`flex w-fit`, `block 
     drawing inside the container, which computes to pixels and inherits; the rest of the drawing takes shares of it
     (`calc(var(--u) * 3)`). Forty-nine `cqw` in eight containers took a third of a second to lay out on one machine and
     a second on another, and the page was not ready for two (`specimens/top-shelf/home-screen-band.html`).
+- **A page arrives at rest, and `?state=open` is what a reader's actions make** (the review of #245 and #356, `pr245-mi-101`,
+  `pr245-dr-102`, `pr220-wd-101`, `pr356-mi-101`, `pr356-dr-101`, `pr356-vl-101`). An open state that a reader's own
+  actions would make takes the page away from the reader: the save bar stood raised over a name already typed over
+  (`Fieldnote Beta` under the saved `Fieldnote`) while its key said "Change the name above to raise the live bar", and the
+  TV remote arrived after five presses, its line saying "Button: Right" and its window panned to tile 6 of 7 with the title,
+  Home and Play off the screen at 342, 390 and 768px. A page whose still is a state that presses, typing or taps make
+  arrives at rest (`stillState: "closed"`; the save bar, the TV remote, the touched TV screen and the habit log), the
+  actions are one press away and a named state of the key, and `?state=open` gives the state the still shows. A layer
+  that is the entry itself (a menu, a dialog, a list, a panel) may stand open on arrival, and a live line that the open
+  state owns (a toast, an overlay a lost connection raises, a wait that runs by itself) says so in its markup,
+  `data-open-by-design="<why>"` on the line or a box above it. Measured as the live lines (`role="status"`,
+  `role="alert"`, `output`, `aria-live`) of every variant whose file says `stillState: "open"`, at 342 and 1280px: they
+  are the lines of the same page at `?state=closed`, or an open layer stands on the arrival that the closed page lacks.
+  Proof: `tests/site/specimen-arrival.spec.ts`.
+- **A number that changes in place is set in tabular figures** (the review of #218, `pr218-mi-102`). A count, an angle, "Page
+  1 of 2", "n of 10 rows ticked" and "Trash (n)" that a press changes move the words beside them when their digits are of
+  different widths: the tilt's angle line was 148.6px for 1.1 degrees, 168.1px for 4.4 and 166.8px for 8.8, a jump of
+  19.5px of a centred line. The element whose digits change carries `tabular-nums` (`font-variant-numeric` in a static
+  specimen's style; the served Albert Sans has the `tnum` feature, "Typefaces"), or is set in Geist Mono. The document sets
+  no figures of its own: a rule for the live lines (`role="status"`, `role="alert"`, `aria-live`, `output`) in
+  `@layer base` was measured over all 631 pages at 342, 390, 768 and 1280px and changed the boxes of 37 pages (289 elements'
+  widths, a drawer's column by 100px, one new overflow), and the same rule on the whole body changed 287 pages and the line
+  count of 30, so each specimen sets the figures of its own numbers. Measured as every element whose digits
+  changed while each control of a page was pressed once (the words around them the same, a number in place and no sentence
+  swapped for another), in the proportional face, at 1280px: `tests/site/specimen-numerals.spec.ts`.
+- **A press on a link that leads inside a specimen leaves the page where it is, and a press on a control throws nothing
+  from under the pointer; one read presses every shown one** (the reviews of #242, #264, #265, #279, #306 and #318:
+  `pr242-vl-104`, `pr242-wd-102`, `pr264-vl-103`, `pr265-wd-104`, `pr306-wd-102`, `pr279-wd-101`, `pr318-wd-102`,
+  `pr306-wd-101`, `pr265-wd-105`). A made-up application's link has nowhere to go (a menu row, a header's Download,
+  "open the app"), and 397 static specimens give it the specimen's own top, `#sp-top`, the `id` of the `main` that holds
+  it: a browser answers with a jump that puts the top of the `main` at the top of the window, and the pressed link left
+  the screen by 189 to 1113px. The specimen host installs `specimens/fragment-links.ts` (as it does `focus-reveal.ts`),
+  which answers a press on a link to a place of the page. The specimen's own top (its `main`, the empty place, `top`)
+  that holds the link is called off: no scroll, no change of address, the focus stays on the link. Any other place, one
+  that holds the link too (the group of lines that a blame view's message selects), takes its `:target` state, and the
+  window and every box that scrolls around the link and the place go back where they stood in
+  the scroll event that the browser sends before it paints the next frame (Chromium's screencast paints no frame at the
+  place; the order of the events is the same in the three engines). A link whose subject is the scroll (a skip link, an
+  error summary's link to its field, a dot of a snapping scroller, the links of a table of contents that a scroll spy
+  follows, the policy that a notice links to) carries `data-scrolls-by-design="<why>"`, on the link or on a box above
+  it, with the reason in the attribute: the host leaves it to the browser and the read does not press it. A press that
+  its page already answered (`preventDefault`), one with a modifier key or another button, a link with a `target` and a
+  link in an `inert` part are left alone. `tests/site/specimen-presses.spec.ts` presses every shown `a[href^="#"]`, each
+  brought to the window's middle first, by a mouse at 1280 and by a finger at 390, and wants the link within 40px of
+  where it was 100ms after the press. It presses every shown button, `[role=button]`, summary and field the same way on
+  one load of the page (each is numbered first, so that a removed one does not shift the others; a control that an
+  earlier press took away or covered, the Delete of a dialog that Cancel closed, is pressed on a fresh load; a field
+  whose label says "Type <the words> to" is filled first, so that the control it keeps off is pressed on), and wants the pressed
+  control within 40px of where it was and, past 8px, still holding the point of the press (a Delete that a line above
+  moved by 23px is no longer under the pointer), the window to stay within 40px when the control is gone, and no other
+  control named remove, delete, trash, discard, clear, erase or archive under the point after 100ms. It reads the
+  controls that stand on arrival: the items of a menu and the buttons of a dialog that a press brings are pressed only
+  when the page arrives with them. The proofs are small pages built with `setContent`, each wrong in one way (a link to
+  a far place, a line inserted above a button, a press that sends the focus to a far field, a Remove that slides the
+  next Remove under the pointer, a gate that keeps a button off) beside a page that is right.
 
 ### Motion and place in a specimen
 

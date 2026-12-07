@@ -180,9 +180,9 @@ export const PINNED_DARK_PROVIDER_CLASS = {
   loading: 'bg-neutral-300 text-neutral-950',
 } as const
 
-/** A sample of the dialog's surface in the key. */
+/** A sample of the dialog's surface in the key, at the dialog's own 16px corner, so that its 12px boxes stand under it. */
 export const SAMPLE_DIALOG_CLASS =
-  'grid gap-3 rounded-xl border border-white/10 bg-black p-4 text-neutral-50'
+  'grid gap-3 rounded-2xl border border-white/10 bg-black p-4 text-neutral-50'
 
 /** The surface of a sample of the light card's button: the card's own white, with room round the button. */
 export const SAMPLE_LIGHT_SURFACE_CLASS = `${SAMPLE_CARD_CLASS} p-4`

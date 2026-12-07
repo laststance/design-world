@@ -438,7 +438,7 @@
     min-width: 0;
     padding: 16px;
     border: 1px solid #2e2e2e;
-    border-radius: 12px;
+    border-radius: 16px;
     background: #141414;
   }
   .sp .cell.wide {
@@ -506,7 +506,8 @@
     position: relative;
     height: 112px;
     border: 1px dashed #6b6b6b;
-    border-radius: 8px;
+    /* The anchors, tips and panels it holds are placed by hand 4px to 13px from its edge: their 2px corners are the least a concentric corner may take, so they are right at every one of those places in a 10px stage */
+    border-radius: 10px;
     background: #0f0f0f;
     overflow: hidden;
   }
@@ -522,7 +523,7 @@
     width: 48px;
     height: 28px;
     border: 1px solid #7a8fb8;
-    border-radius: 6px;
+    border-radius: 2px;
     background: #2b3a55;
     color: #e6eeff;
     font-size: 0.8125rem;
@@ -577,7 +578,7 @@
     width: 40px;
     height: 24px;
     border: 1px solid #e0b64a;
-    border-radius: 6px;
+    border-radius: 2px;
     background: #6b4a00;
     color: #fff1c9;
     font-size: 0.8125rem;
@@ -644,7 +645,7 @@
     height: 32px;
     padding: 0 10px;
     border: 1px solid #7a8fb8;
-    border-radius: 6px;
+    border-radius: 2px;
     background: #2b3a55;
     color: #e6eeff;
     font-size: 0.8125rem;
@@ -660,7 +661,7 @@
     position: absolute;
     padding: 4px;
     border: 1px solid #7aa2f7;
-    border-radius: 6px;
+    border-radius: 2px;
     background: #17202f;
     color: #e6eeff;
     font-size: 0.8125rem;

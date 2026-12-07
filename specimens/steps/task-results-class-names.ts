@@ -6,6 +6,8 @@
  * it: 4.5 to 1 at the least.
  */
 
+import { CONTROL_ROW_CLASS } from '../shared/status-class-names.ts'
+
 import type { RowKind } from './task-results-model.ts'
 
 /**
@@ -47,6 +49,14 @@ export const RESULT_CLASS =
  */
 export const SENTENCE_CLASS = 'text-[17px] leading-7 text-wrap!'
 
+/**
+ * The row of the card's controls ("Advance", "Fail this step", "Start over"): the shared row, with each button taking the
+ * width of its own words (`flex-auto`, where the shared button shares the row in thirds) and keeping them on one line. In
+ * thirds the longest label had 114px at 390px, 3px short of its words, and broke over two lines; now the three stand on
+ * one row while they fit and the row wraps below that, each button growing to fill its line.
+ */
+export const CONTROLS_CLASS = `${CONTROL_ROW_CLASS} [&>button]:flex-auto [&>button]:whitespace-nowrap`
+
 /** The colour of a row's sentence and figure by its kind. */
 export const KIND_TONE: Readonly<
   Record<RowKind, { sentence: string; result: string }>
@@ -66,10 +76,11 @@ export const KIND_TONE: Readonly<
  * The chip inside a sentence: the place a step works in, a drawn mark and its name. It is 26px tall in a line of 28px and
  * hangs from the top of the line (`align-top`), moved down a pixel to stand in the middle (`top-px`, which moves what is
  * drawn and no box). `align-middle` stood the chip on a line that each machine measured its own way, from the height of
- * the letters' x, and a line came out a pixel taller on one machine than on the other.
+ * the letters' x, and a line came out a pixel taller on one machine than on the other. Its corner is 10px, so that the
+ * 4px corner of its mark, 5px in from the chip's edge, is concentric with it (4px + 5px is under 10px).
  */
 export const CHIP_CLASS =
-  'relative top-px mx-0.5 inline-flex items-center gap-1.5 rounded-md border border-neutral-300 bg-white px-2 py-0.5 align-top text-sm leading-5 font-medium text-neutral-800'
+  'relative top-px mx-0.5 inline-flex items-center gap-1.5 rounded-[10px] border border-neutral-300 bg-white px-2 py-0.5 align-top text-sm leading-5 font-medium text-neutral-800'
 
 /** The mark of a chip: a rounded square with a letter, in a colour of its own. */
 export const CHIP_MARK_CLASS =

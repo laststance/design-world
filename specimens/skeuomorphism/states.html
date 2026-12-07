@@ -181,7 +181,7 @@
     min-width: 0;
     padding: 16px;
     border: 1px solid #2e2e2e;
-    border-radius: 12px;
+    border-radius: 16px;
     background: #141414;
     overflow-wrap: anywhere;
   }
@@ -366,7 +366,8 @@
   }
   .sp .card {
     padding: 16px;
-    border-radius: 3px;
+    /* 8px: the 6px field sits 16px in from the edge, so it is under the corner */
+    border-radius: 8px;
     color: #2b2118;
     background:
       repeating-linear-gradient(

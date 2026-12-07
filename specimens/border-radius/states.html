@@ -46,14 +46,19 @@
     <section class="cell">
       <h2 class="state">Inner corners</h2>
       <div class="nest">
-        <div class="in bad">Inner 16&nbsp;px: pinched</div>
+        <div
+          class="in bad"
+          data-own-shape="the bad example of a nested corner, drawn on purpose"
+        >
+          Inner 16&nbsp;px: pinched
+        </div>
       </div>
       <div class="nest">
-        <div class="in good">Inner 8&nbsp;px: follows</div>
+        <div class="in good">Inner 6&nbsp;px: follows</div>
       </div>
       <p class="note">
-        Outer 16&nbsp;px, padding 8&nbsp;px. The inner radius is 16 minus 8 =
-        8&nbsp;px.
+        Outer 16&nbsp;px, border 2&nbsp;px and padding 8&nbsp;px, so 10&nbsp;px
+        in. The inner radius is 16 minus 10 = 6&nbsp;px.
       </p>
     </section>
     <section class="cell">
@@ -140,9 +145,9 @@
     gap: 12px;
     align-content: start;
     min-width: 0;
-    padding: 16px;
+    padding: 20px;
     border: 1px solid #2e2e2e;
-    border-radius: 12px;
+    border-radius: 20px;
     background: #141414;
   }
   .sp .wide {
@@ -351,7 +356,7 @@
     border-radius: 16px;
   }
   .sp .good {
-    border-radius: 8px;
+    border-radius: 6px;
   }
   .sp .tcard {
     overflow: hidden;

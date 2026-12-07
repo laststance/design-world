@@ -292,7 +292,7 @@
     min-width: 0;
     padding: 16px;
     border: 1px solid #2e2e2e;
-    border-radius: 12px;
+    border-radius: 16px;
     background: #141414;
     overflow-wrap: anywhere;
   }
@@ -392,7 +392,7 @@
     display: grid;
     overflow: hidden;
     border: 1px solid #5a5a5a;
-    border-radius: 12px;
+    border-radius: 13px;
     background: #0f0f0f;
   }
   .sp .fd,
@@ -496,7 +496,7 @@
   .sp .hint {
     padding: 2px 8px;
     border: 1px solid #7a7a7a;
-    border-radius: 10px;
+    border-radius: 999px;
     font-size: 0.8125rem;
     font-weight: 600;
     color: #d4d4d4;
@@ -544,11 +544,17 @@
     width: 55%;
   }
   .sp .trg {
+    /* The label stands on one line; where the shortcut has no room beside it, the shortcut takes the next row */
+    flex-wrap: wrap;
+    row-gap: 6px;
+    padding-block: 6px;
+    white-space: nowrap;
     width: 100%;
     max-width: 22rem;
     justify-self: start;
     border: 1px solid #7a7a7a;
-    border-radius: 10px;
+    /* The shortcut's 6px corner stands 7px in when it takes its own row at 342px: the trigger takes 13px */
+    border-radius: 13px;
     background: #1f1f1f;
     color: #d4d4d4;
     cursor: pointer;

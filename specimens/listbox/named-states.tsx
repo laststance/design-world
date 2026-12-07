@@ -64,7 +64,7 @@ interface ListSampleProps {
  */
 function ListSample({ children }: ListSampleProps): ReactElement {
   return (
-    <div className="overflow-hidden rounded-lg border border-white/15 bg-neutral-950 p-1">
+    <div className="overflow-hidden rounded-[11px] border border-white/15 bg-neutral-950 p-1">
       {children}
     </div>
   )
@@ -226,7 +226,7 @@ export const NAMED_STATES: readonly NamedState[] = [
     description:
       'Past about six options the list scrolls inside its own box, and the focus scrolls the option it lands on into view.',
     sample: (
-      <div className="h-14 overflow-hidden rounded-lg border border-white/15 bg-neutral-950 p-1">
+      <div className="h-14 overflow-hidden rounded-[11px] border border-white/15 bg-neutral-950 p-1">
         <OptionSample kind="check" label="Lantern" pinned="rest" />
         <OptionSample kind="check" label="Marimba" pinned="rest" />
       </div>

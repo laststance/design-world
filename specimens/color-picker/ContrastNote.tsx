@@ -39,7 +39,7 @@ export function ContrastNote({ hex }: ContrastNoteProps): ReactElement {
           >
             Aa
           </span>
-          <span>
+          <span className="tabular-nums">
             {row.label}: {row.ratio} to 1. {row.grade}.
           </span>
         </li>

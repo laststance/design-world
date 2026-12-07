@@ -118,7 +118,7 @@ export default function HeroSourceList(): ReactElement {
               >
                 {state.phase === 'done' ? 'All done' : destination.heading}
               </h1>
-              <p className="text-sm text-white/85" role="status">
+              <p className="text-sm text-white/85 tabular-nums" role="status">
                 {sentence}
               </p>
             </section>

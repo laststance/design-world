@@ -17,7 +17,7 @@ export const TOOL_BUTTON_CLASS =
  * name and a tab stop), and keeps a focused control below the header with `scroll-pt-16`, the header's height.
  */
 export const SCROLLER_CLASS =
-  'relative h-[min(30rem,62dvh)] overflow-y-auto scroll-pt-16 rounded-xl border border-white/15 bg-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
+  'relative h-[min(30rem,62dvh)] overflow-y-auto scroll-pt-16 rounded-[10px] border border-white/15 bg-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
 
 /**
  * The header: sticky at the top of the scroller, and moved out of it by its own height when the page says it is not

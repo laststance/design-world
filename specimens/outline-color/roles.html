@@ -257,6 +257,9 @@
   }
   .sp .cell {
     display: grid;
+    /* One column that may shrink: a pair of wells whose words cannot break was wider than the card's room at 342px and
+       stood 4px from its edge */
+    grid-template-columns: minmax(0, 1fr);
     gap: 12px;
     align-content: start;
     min-width: 0;
@@ -293,7 +296,8 @@
     gap: 8px;
     align-content: start;
     padding: 12px;
-    border-radius: 8px;
+    /* The cards it holds have 8px corners and stand 12px in: the surface takes 10px, under the 12px of its own card */
+    border-radius: 10px;
     background: var(--surface);
   }
   .sp .well.light {

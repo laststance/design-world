@@ -197,7 +197,11 @@ export default function ReconnectOverlay({
           )}
         </div>
         {/* A live region that is on the page before it speaks: it says every change of the connection in words */}
-        <p className="sr-only" role="status">
+        <p
+          className="sr-only"
+          data-open-by-design="the entry is the overlay that a lost connection raises, so the page arrives disconnected"
+          role="status"
+        >
           {isConnected ? 'Connected.' : phaseWord(state.phase)}
         </p>
         <ReconnectKey />

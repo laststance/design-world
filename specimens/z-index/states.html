@@ -484,6 +484,8 @@
     width: 240px;
     max-width: 100%;
     height: 168px;
+    /* 10px: over the 8px of the two contexts, which stand 10px or more in from its edge */
+    border-radius: 10px;
   }
   .sp .steps {
     flex: 1 1 14rem;
@@ -513,16 +515,16 @@
     gap: 2px;
   }
   .sp .ctx-a {
-    left: 6px;
-    top: 8px;
+    left: 10px;
+    top: 10px;
     width: 112px;
     height: 70px;
   }
   .sp .ctx-b {
     left: 128px;
     top: 56px;
-    width: 104px;
-    height: 104px;
+    width: 100px;
+    height: 100px;
     justify-content: flex-end;
     border-color: #6fcf97;
     background: #172a21;
@@ -593,7 +595,8 @@
 
   /* Cell seven: six named layers in a cascade, written in the opposite order of the scale. */
   .sp .stage.scale {
-    height: 200px;
+    /* 204px, so that the last layer stands 9px from the bottom edge, over the 8px of the stage's corner */
+    height: 204px;
   }
   .sp .scale .layer {
     width: 130px;

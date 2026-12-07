@@ -95,7 +95,7 @@ export const KEY_NAME_CLASS =
 
 /** A sample of a field on the state key: the frame without its paint, which the state gives. */
 export const SAMPLE_FIELD_CLASS =
-  'inline-flex w-fit items-center gap-1 rounded-lg border p-1'
+  'inline-flex w-fit items-center gap-1 rounded-xl border p-1'
 
 /** The pinned look of a sample field in each state a whole field can be in. */
 export const PINNED_FIELD_CLASS = {

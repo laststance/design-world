@@ -23,18 +23,18 @@
           ></i>
           <i class="ln w90" aria-hidden="true"></i>
           <i class="ln w70" aria-hidden="true"></i>
-          <div class="tbl">
-            <b>Region</b><b>Units</b><b>Revenue</b><b>Share</b>
-            <span>North</span><span>120</span><span>4.1k</span><span>31%</span>
-            <span>South</span><span>96</span><span>3.3k</span><span>25%</span>
+          <div class="tbl starved">
+            <b>Region</b><b>Units</b><b>Sales</b><b>Share</b> <span>North</span
+            ><span>120</span><span>4.1k</span><span>31%</span> <span>South</span
+            ><span>96</span><span>3.3k</span><span>25%</span>
           </div>
           <i class="ln w80" aria-hidden="true"></i>
           <i class="ln w50" aria-hidden="true"></i>
         </div>
       </div>
       <p class="note">
-        A table is no text, and the width that suits prose squeezes it: the
-        words in its headings break in the middle.
+        A table is no text, and the width that suits prose squeezes it: its
+        headings and its figures are cut short.
       </p>
     </section>
     <section class="cell">
@@ -51,9 +51,9 @@
           <i class="ln w90" aria-hidden="true"></i>
           <i class="ln w70" aria-hidden="true"></i>
           <div class="tbl breakout">
-            <b>Region</b><b>Units</b><b>Revenue</b><b>Share</b>
-            <span>North</span><span>120</span><span>4.1k</span><span>31%</span>
-            <span>South</span><span>96</span><span>3.3k</span><span>25%</span>
+            <b>Region</b><b>Units</b><b>Sales</b><b>Share</b> <span>North</span
+            ><span>120</span><span>4.1k</span><span>31%</span> <span>South</span
+            ><span>96</span><span>3.3k</span><span>25%</span>
           </div>
           <i class="ln w80" aria-hidden="true"></i>
           <i class="ln w50" aria-hidden="true"></i>
@@ -359,21 +359,33 @@
   }
 
   /* The table whose words need room. */
+  /* A column is as wide as its longest word at least, so that a word is never broken. */
   .sp .tbl {
     position: relative;
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 4px 2px;
+    grid-template-columns: repeat(4, minmax(max-content, 1fr));
+    gap: 4px 8px;
     padding: 6px 8px;
     border-radius: 6px;
     background: #2b3a55;
     color: #e6eeff;
     font-size: 0.8125rem;
     line-height: 1.3;
-    overflow-wrap: anywhere;
   }
   .sp .tbl b {
     font-weight: 600;
+  }
+
+  /* The squeezed table keeps each word whole on one line and cuts what does not fit with an ellipsis. */
+  .sp .tbl.starved {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px 2px;
+  }
+  .sp .tbl.starved > * {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   /* Labelled blocks for the three widths. */

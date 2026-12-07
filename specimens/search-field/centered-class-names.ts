@@ -11,7 +11,7 @@ export const PAGE_CLASS = 'flex flex-col gap-4 p-3 md:p-4'
 
 /** The stage: a home screen with a blurred backdrop, whose one sharp thing is the field. */
 export const STAGE_CLASS =
-  'relative isolate min-h-[26rem] overflow-hidden rounded-xl border border-white/10 bg-neutral-950'
+  'relative isolate min-h-[26rem] overflow-hidden rounded-[28px] border border-white/10 bg-neutral-950'
 
 /** The made-up page under the blur: soft colour fields. It is a picture, drawn with no text. */
 export const BACKDROP_CLASS =

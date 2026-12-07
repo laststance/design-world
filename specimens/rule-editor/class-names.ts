@@ -112,7 +112,7 @@ export const HINT_CLASS = 'mt-1 text-xs text-neutral-300'
 
 /** The nested group: a rule down its left edge and a little room, so that the rows under it stand in. */
 export const NESTED_GROUP_CLASS =
-  'flex flex-col gap-2 rounded-lg border-l-2 border-white/40 bg-white/[0.04] py-2 pr-2 pl-3'
+  'flex flex-col gap-2 rounded-[10px] border-l-2 border-white/40 bg-white/[0.04] py-2.5 pr-2.5 pl-3'
 
 /** The compound row of a group: "Match [all] of the following" and, at the end, the group's buttons. */
 export const GROUP_HEADER_CLASS =
@@ -128,8 +128,8 @@ export const GROUP_ACTIONS_CLASS = 'ml-auto flex gap-1'
 export const EMPTY_RULES_CLASS =
   'flex flex-col items-start gap-3 rounded-lg border border-dashed border-white/25 px-3 py-4 text-sm text-neutral-300 sm:flex-row sm:items-center sm:justify-between'
 
-/** The line under the rows that says how many of the most rows are used. */
-export const CAPTION_CLASS = 'mt-3 text-xs text-neutral-300'
+/** The line under the rows that says how many of the most rows are used; the count changes in place, so its figures are tabular. */
+export const CAPTION_CLASS = 'mt-3 text-xs text-neutral-300 tabular-nums'
 
 /** The list of results: two columns from 640 px up. */
 export const RESULTS_LIST_CLASS = 'mt-3 grid gap-2 sm:grid-cols-2'
@@ -154,7 +154,7 @@ export const SAMPLE_EMPTY_CLASS =
 
 /** A sample row on the state key: a small row of shapes that stand for the pop-ups, the value and the buttons. */
 export const SAMPLE_ROW_BASE_CLASS =
-  'flex w-full items-center gap-1 rounded-md border p-1'
+  'flex w-full items-center gap-1 rounded-[10px] border p-1'
 
 /** The pinned look of a sample row in each state a whole row can be in. */
 export const SAMPLE_ROW_TONE_CLASS = {
@@ -180,7 +180,7 @@ export const SAMPLE_BUTTON_CLASS =
 
 /** A nested group in a sample: the rule down its left edge. */
 export const SAMPLE_GROUP_CLASS =
-  'flex w-full flex-col gap-1 rounded-md border-l-2 border-white/40 bg-white/[0.04] py-1 pr-1 pl-2'
+  'flex w-full flex-col gap-1 rounded-[14px] border-l-2 border-white/40 bg-white/[0.04] py-1 pr-1 pl-2'
 
 /** The pinned look of the line of small print under a sample row: the rose line of an error, the grey one of a hint. */
 export const SAMPLE_NOTE_CLASS = {

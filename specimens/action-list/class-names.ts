@@ -9,7 +9,7 @@
 
 /** The surface of the list: a panel of the kind that a menu, a side sheet or a page holds. */
 export const LIST_CLASS =
-  'rounded-xl border border-white/10 bg-neutral-900 p-1 text-sm'
+  'rounded-[10px] border border-white/10 bg-neutral-900 p-1 text-sm'
 
 /** A group of items: a line above it, except for the first group, which opens the list. */
 export const GROUP_CLASS =
@@ -21,7 +21,7 @@ export const GROUP_LABEL_CLASS =
 
 /** The shape every item shares: 44 px tall at least, the picture and the words in a row, whether button or option. */
 const ITEM_SHAPE_CLASS =
-  'flex min-h-11 w-full items-start gap-3 rounded-lg px-3 py-2 text-start text-sm outline-0'
+  'flex min-h-11 w-full items-start gap-3 rounded-[5px] px-3 py-2 text-start text-sm outline-0'
 
 /**
  * An item that does something or can be chosen: a lighter surface under the pointer, a white outline inside it for the

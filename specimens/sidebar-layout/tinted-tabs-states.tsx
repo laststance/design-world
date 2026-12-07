@@ -5,9 +5,12 @@ import type { NamedState } from '../shared/StateKeyList.tsx'
 
 import { SPACE_TINT } from './tinted-tabs-class-names.ts'
 
-/** The ground of a pinned sample: the Work space's tint. */
+/**
+ * The ground of a pinned sample: the Work space's tint. Its corner is 20px, so that a row at the real 12px radius, 8px
+ * in from the edge, sits in a concentric corner (12px + 8px).
+ */
 const GROUND_CLASS =
-  'flex flex-col gap-0.5 rounded-xl bg-indigo-950 p-2 text-sm text-neutral-100'
+  'flex flex-col gap-0.5 rounded-[1.25rem] bg-indigo-950 p-2 text-sm text-neutral-100'
 
 /** A pinned row of the tab list, with its look held on by plain classes. */
 function RowSample({
@@ -94,7 +97,8 @@ export const TINTED_TABS_STATES: readonly NamedState[] = [
     description:
       'A filled tile for a pinned tab, ringed in white while it is on screen, beside an empty dashed slot.',
     sample: (
-      <div className="grid grid-cols-2 gap-2 rounded-xl bg-indigo-950 p-2">
+      // The ground's corner is 20px, so that the tiles at the real 12px radius, 8px in from the edge, sit in a concentric corner
+      <div className="grid grid-cols-2 gap-2 rounded-[1.25rem] bg-indigo-950 p-2">
         <span className="grid h-14 place-items-center rounded-xl bg-white/30 text-white shadow-[inset_0_0_0_2px_white]">
           <ScreenIcon className="size-5" name="mail" />
         </span>

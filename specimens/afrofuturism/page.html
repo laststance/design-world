@@ -84,7 +84,7 @@
           <button type="button" class="af-btn">Reserve</button>
         </div>
         <div class="af-row">
-          <a class="af-btn ghost" href="#sp-top">See the opening hours</a>
+          <a class="af-btn ghost" href="#sp-top">Opening hours</a>
           <button type="button" class="af-btn" disabled>
             Late night: full
           </button>
@@ -101,7 +101,7 @@
       </p>
       <div class="af-stage" aria-hidden="true">
         <span class="af-btn">Reserve</span>
-        <span class="af-btn ghost">See the opening hours</span>
+        <span class="af-btn ghost">Opening hours</span>
       </div>
     </section>
     <section class="cell">
@@ -111,7 +111,7 @@
       </p>
       <div class="af-stage" aria-hidden="true">
         <span class="af-btn is-hover">Reserve</span>
-        <span class="af-btn ghost is-hover">See the opening hours</span>
+        <span class="af-btn ghost is-hover">Opening hours</span>
       </div>
     </section>
     <section class="cell">
@@ -122,7 +122,7 @@
       </p>
       <div class="af-stage" aria-hidden="true">
         <span class="af-btn is-focus">Reserve</span>
-        <span class="af-btn ghost is-focus">See the opening hours</span>
+        <span class="af-btn ghost is-focus">Opening hours</span>
       </div>
     </section>
     <section class="cell">
@@ -288,6 +288,7 @@
     isolation: isolate;
     min-width: 0;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 22px;
     padding: 16px;
     border: 3px solid var(--gold);
@@ -514,6 +515,7 @@
   }
   .sp .af-card {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 12px;
     padding: 16px;
     border: 2px solid var(--copper);
@@ -593,8 +595,17 @@
     letter-spacing: 0.08em;
     text-decoration: none;
     text-transform: uppercase;
+    white-space: nowrap;
     cursor: pointer;
     box-shadow: 4px 4px 0 var(--copper);
+  }
+  /* A phone's stage is 342px: the label stands on one line, so the button gives up some padding, spacing and size */
+  @media (max-width: 30rem) {
+    .sp .af-btn {
+      padding: 0 12px;
+      font-size: 0.875rem;
+      letter-spacing: 0.03em;
+    }
   }
   .sp .af-btn.ghost {
     border-color: var(--ivory);

@@ -9,9 +9,12 @@
 
 import type { CardState } from './hover-model.ts'
 
-/** The shape every card shares, whatever its state. */
+/**
+ * The shape every card shares, whatever its state. Its corner is 17px: the sample cards of the state key hold an 8px
+ * details panel 9px in (`p-2!` and the border), so the card's corner is that radius plus that gap.
+ */
 export const CARD_BASE_CLASS =
-  'flex min-w-0 flex-col gap-3 rounded-xl border p-4 text-neutral-100 motion-safe:transition-[translate,scale,background-color,border-color,box-shadow] motion-safe:duration-150'
+  'flex min-w-0 flex-col gap-3 rounded-[17px] border p-4 text-neutral-100 motion-safe:transition-[translate,scale,background-color,border-color,box-shadow] motion-safe:duration-150'
 
 /** The paint of a card for each state: a lift while hovered, a brighter edge while focused, a push while pressed. */
 export const CARD_STATE_CLASS: Readonly<Record<CardState, string>> = {

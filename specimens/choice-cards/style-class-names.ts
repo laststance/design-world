@@ -84,8 +84,8 @@ export const CARD_CLASS =
 /** The name and the swatches of a card. */
 export const CARD_INFO_CLASS = 'flex min-w-0 flex-col gap-2'
 
-/** The name tile of a card: its name and the word that parts it from a style of the same name. */
-export const NAME_TILE_CLASS = 'rounded-md bg-neutral-800 px-2 py-1.5'
+/** The name tile of a card: its name and the word that parts it from a style of the same name. Its corner is 3px, as the thumbnails' are. */
+export const NAME_TILE_CLASS = 'rounded-[3px] bg-neutral-800 px-2 py-1.5'
 
 /** The name of a style. */
 export const NAME_CLASS = 'block text-sm font-medium text-neutral-50'
@@ -106,13 +106,13 @@ export const THUMBS_CLASS = 'flex items-start gap-1.5'
 export const MARKER_CLASS =
   'absolute -top-2 -right-2 inline-flex size-6 items-center justify-center rounded-full bg-sky-300 text-neutral-950 shadow-[0_0_0_2px_rgb(10_10_10)]'
 
-/** A thumbnail's frame: the page, 128 by 80. */
+/** A thumbnail's frame: the page, 128 by 80. Its corner is 3px: the card's 12px less the 9px between their edges. */
 export const WIDE_THUMB_CLASS =
-  'relative h-20 w-32 shrink-0 overflow-hidden rounded-sm border'
+  'relative h-20 w-32 shrink-0 overflow-hidden rounded-[3px] border'
 
 /** A thumbnail's frame: the phone, 45 by 80. */
 export const PHONE_THUMB_CLASS =
-  'relative h-20 w-[45px] shrink-0 overflow-hidden rounded-sm border'
+  'relative h-20 w-[45px] shrink-0 overflow-hidden rounded-[3px] border'
 
 /** A shape drawn in a thumbnail: it is placed with pixel boxes, never with shares of the frame. */
 export const SHAPE_CLASS = 'absolute'

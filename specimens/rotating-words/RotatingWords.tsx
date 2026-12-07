@@ -7,6 +7,7 @@ import { canHover, isKeyboardFocus } from '../shared/pointer-kind.ts'
 import {
   EYEBROW_CLASS,
   PAGE_COLUMN_CLASS,
+  STATUS_PANEL_CLASS,
   SUBLINE_CLASS,
 } from '../shared/transport-class-names.ts'
 import { useReducedMotion } from '../shared/use-reduced-motion.ts'
@@ -118,6 +119,7 @@ export default function RotatingWords(): ReactElement {
           <EffectStatus
             detail={`Word ${String(state.index + 1)} of ${String(words.length)}`}
             message={state.message}
+            panelClassName={`${STATUS_PANEL_CLASS} tabular-nums`}
             phaseName={PHASE_NAMES[phase]}
           />
           <RotationControls

@@ -12,7 +12,11 @@
         on screen where the browser supports scroll-driven animation.
       </p>
       <div class="doc" tabindex="0" role="region" aria-label="Sample article">
-        <nav class="rail" aria-label="On this page">
+        <nav
+          class="rail"
+          aria-label="On this page"
+          data-scrolls-by-design="the links take the reader to the section a scroll spy follows"
+        >
           <a class="lk l1" href="#sp-a1">Overview</a
           ><a class="lk l2" href="#sp-a2">Setup</a
           ><a class="lk l3" href="#sp-a3">Usage</a
@@ -326,7 +330,7 @@
     display: flex;
     flex-wrap: wrap;
     gap: 4px;
-    padding: 8px 0;
+    padding: 10px 0;
     background: #0f0f0f;
   }
   .sp .rail:has(> :nth-child(3)) > .lk {

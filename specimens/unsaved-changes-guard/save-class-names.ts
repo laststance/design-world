@@ -50,9 +50,14 @@ export const SWITCH_CLASS =
 export const THUMB_CLASS =
   'block size-5 rounded-full bg-neutral-100 data-checked:translate-x-5 data-checked:bg-neutral-900 motion-safe:transition-transform motion-safe:duration-150'
 
-/** The strip over the content at the bottom of the window, which blurs what is behind the bar. */
+/**
+ * The strip over the content at the bottom of the window, which blurs what is behind the bar. It is as wide as the bar
+ * and a little more (32rem, the bar's 28rem and 1rem on each side), and fades out at both of its ends as well as at its
+ * top: a strip that ran the window's whole width turned the samples of the page's key, which lie under its right end,
+ * into two smudges (the review of #245, `pr245-dr-103`).
+ */
 export const BLUR_CLASS =
-  'pointer-events-none fixed inset-x-0 bottom-0 z-10 h-32 bg-gradient-to-t from-neutral-950/90 to-transparent backdrop-blur-sm [mask-image:linear-gradient(to_top,black_45%,transparent)] data-hidden:invisible data-hidden:opacity-0 motion-safe:transition-[opacity,visibility] motion-safe:duration-300'
+  'pointer-events-none fixed inset-x-0 bottom-0 z-10 mx-auto h-32 w-full max-w-lg bg-gradient-to-t from-neutral-950/90 to-transparent backdrop-blur-sm [mask-composite:intersect] [mask-image:linear-gradient(to_top,black_45%,transparent),linear-gradient(to_right,transparent,black_20%,black_80%,transparent)] data-hidden:invisible data-hidden:opacity-0 motion-safe:transition-[opacity,visibility] motion-safe:duration-300'
 
 /** The room the bar stands in, at the bottom of the window. It takes no press itself. */
 export const BAR_ROOM_CLASS =

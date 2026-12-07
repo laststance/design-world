@@ -186,6 +186,8 @@
     border: 1px solid #2e2e2e;
     border-radius: 12px;
     background: #141414;
+    /* The card is the container the one-run key's size is measured against. */
+    container-type: inline-size;
   }
   .sp .state {
     font-size: 0.875rem;
@@ -321,6 +323,8 @@
   }
   .sp:has(#sp-run:checked) .key.run {
     display: block;
+    /* Sixteen characters are about 10.3em of this face and tracking: the size gives way before the key is wider than its box, and never goes under 13px. */
+    font-size: min(1.4375rem, max(0.8125rem, calc((100cqw - 34px) / 10.8)));
   }
   .sp:has(#sp-groups:checked) .key.groups {
     display: flex;

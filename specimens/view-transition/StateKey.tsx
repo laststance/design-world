@@ -18,6 +18,9 @@ import { POSTCARDS } from './postcards.ts'
 /** The tile drawn small, in the picture of a view: a gradient and nothing else. */
 const MINI_TILE_CLASS = 'block rounded-sm'
 
+/** The same tile in the small frame, whose own corner is 4px: a corner of 2px is under it, as a tile inside a frame must be. */
+const MINI_TILE_SMALL_CLASS = 'block rounded-xs'
+
 /** What {@link MiniList} and {@link MiniDetail} draw. */
 interface MiniViewProps {
   /** Whether the picture is the small one, for the pair of a plain swap. */
@@ -36,7 +39,8 @@ function MiniList({ isSmall = false }: MiniViewProps): ReactElement {
       <span className={MINI_GRID_CLASS}>
         {POSTCARDS.map((postcard) => (
           <span
-            className={`${MINI_TILE_CLASS} ${postcard.tileClass}`}
+            // The small frame has a smaller corner, so its tiles take a smaller one
+            className={`${isSmall ? MINI_TILE_SMALL_CLASS : MINI_TILE_CLASS} ${postcard.tileClass}`}
             key={postcard.id}
           />
         ))}
@@ -55,7 +59,8 @@ function MiniDetail({ isSmall = false }: MiniViewProps): ReactElement {
   return (
     <span className={isSmall ? MINI_FRAME_SMALL_CLASS : MINI_FRAME_CLASS}>
       <span
-        className={`absolute inset-x-[6%] top-[8%] h-[50%] rounded ${POSTCARDS[0]?.tileClass ?? ''}`}
+        // The small frame has a smaller corner, so its tile takes a smaller one
+        className={`absolute inset-x-[6%] top-[8%] h-[50%] ${isSmall ? 'rounded-xs' : 'rounded'} ${POSTCARDS[0]?.tileClass ?? ''}`}
       />
       <span className="absolute top-[68%] left-[6%] block h-[8%] w-[35%] rounded bg-white/60" />
       <span className="absolute top-[82%] left-[6%] block h-[6%] w-[55%] rounded bg-white/25" />

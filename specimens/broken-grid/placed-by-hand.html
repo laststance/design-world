@@ -40,9 +40,9 @@
           <p class="e e2">
             Cut, pasted and pinned, then left where each piece landed.
           </p>
-          <a class="e e3" href="#sp-top"><span>Folded map</span></a>
+          <a class="e e3" href="#sp-top"><span>Map</span></a>
           <a class="e e4" href="#sp-top"><span>Field list</span></a>
-          <a class="e e5" href="#sp-top"><span>Loose sheets</span></a>
+          <a class="e e5" href="#sp-top"><span>Sheets</span></a>
           <span class="d d1" aria-hidden="true"></span>
           <span class="d d2" aria-hidden="true"></span>
           <span class="d d3" aria-hidden="true"></span>
@@ -57,10 +57,8 @@
         brightens. The second holds hover on.
       </p>
       <div class="two">
-        <a class="piece" href="#sp-top"><span>Folded map</span></a>
-        <a inert class="piece is-hover" href="#sp-top"
-          ><span>Folded map</span></a
-        >
+        <a class="piece" href="#sp-top"><span>Map</span></a>
+        <a inert class="piece is-hover" href="#sp-top"><span>Map</span></a>
       </div>
     </section>
 
@@ -87,9 +85,9 @@
       <ol class="order">
         <li>Notes from a slow week</li>
         <li>Cut, pasted and pinned</li>
-        <li>Folded map</li>
+        <li>Map</li>
         <li>Field list</li>
-        <li>Loose sheets</li>
+        <li>Sheets</li>
       </ol>
     </section>
   </div>
@@ -153,7 +151,7 @@
     min-width: 0;
     padding: 16px;
     border: 1px solid #2e2e2e;
-    border-radius: 12px;
+    border-radius: 16px;
     background: #141414;
     overflow-wrap: anywhere;
   }
@@ -284,7 +282,7 @@
     --r: -3deg;
     --z: 3;
     padding: 12px 14px;
-    border-radius: 6px;
+    border-radius: 2px;
     background: #f5a524;
     color: #1a1204;
     font-size: 1.5rem;
@@ -326,6 +324,7 @@
     padding: 2px 6px;
     border-radius: 6px;
     background: rgba(0, 0, 0, 0.72);
+    white-space: nowrap;
   }
   .sp .e3 {
     --x: 62%;
@@ -355,7 +354,7 @@
     --s: 1.05;
     --z: 3;
     aspect-ratio: 1;
-    border-radius: 6px;
+    border-radius: 8px;
     background-image: repeating-linear-gradient(
       45deg,
       #7a3d0c 0 10px,
@@ -496,13 +495,14 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px;
-    padding: 12px;
-    border-radius: 10px;
+    /* A piece held in its hover look lifts 4px and grows by 5%, which takes about 12px of the room: 28px leaves 16px, wider than the box's 12px corner */
+    padding: 28px;
+    border-radius: 12px;
     background: #0d0d0d;
   }
   .sp .piece {
     min-height: 88px;
-    border-radius: 14px;
+    border-radius: 8px;
     background-image: radial-gradient(circle at 35% 35%, #4c8fc7, #14293d 75%);
     rotate: 5deg;
   }

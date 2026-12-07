@@ -25,7 +25,7 @@ export const LEAD_CLASS = 'mt-3 max-w-[37.75rem] text-base text-neutral-300'
 
 /** One cell of the page: a card that holds its heading and what it teaches. */
 export const CELL_CLASS =
-  'grid min-w-0 content-start gap-3 rounded-xl border border-white/10 bg-neutral-900/60 p-4'
+  'grid min-w-0 content-start gap-3 rounded-2xl border border-white/10 bg-neutral-900/60 p-4'
 
 /** The two moves, side by side where the window is wide enough for two cells of 18 rem. */
 export const MOVES_GRID_CLASS =
@@ -69,7 +69,7 @@ export const CHOICE_DOT_CLASS =
  * window narrows) never lengthens the page's scrollable area.
  */
 export const TRACK_CLASS =
-  '@container relative h-16 overflow-hidden rounded-[10px] border border-[#4a4a4a] bg-[#0f0f0f]'
+  '@container relative h-16 overflow-hidden rounded-xl border border-[#4a4a4a] bg-[#0f0f0f]'
 
 /** The line at the end of a track. */
 export const FINISH_LINE_CLASS =
@@ -77,7 +77,7 @@ export const FINISH_LINE_CLASS =
 
 /** The icon: 40 px, 18 px in from the start of its track. */
 export const ICON_CLASS =
-  'absolute top-[11px] left-[18px] block size-10 rounded-xl bg-[#7cb7ff]'
+  'absolute top-[11px] left-[18px] block size-10 rounded-md bg-[#7cb7ff]'
 
 /** Where an icon rests when no animation is on it: at the start of the track, or at its end. */
 export const ICON_PLACE_CLASS = {
@@ -104,7 +104,7 @@ export const POSE_NAME_CLASS = 'font-semibold text-neutral-50'
 
 /** The outline of where the icon started, drawn on a held track. */
 export const GHOST_CLASS =
-  'absolute top-[11px] left-[18px] block size-10 rounded-xl border-2 border-dashed border-[#4a4a4a]'
+  'absolute top-[11px] left-[18px] block size-10 rounded-md border-2 border-dashed border-[#4a4a4a]'
 
 /** Where the icon is held in each of the three poses: leaning back, half way, settled at the end. */
 export const POSE_PLACE_CLASS = {
@@ -119,7 +119,7 @@ export const MARK_CLASS =
 
 /** A sample of the state key: a small track. */
 export const SAMPLE_TRACK_CLASS =
-  'relative block h-10 w-full overflow-hidden rounded-lg border border-white/15 bg-[#0f0f0f]'
+  'relative block h-10 w-full overflow-hidden rounded-[14px] border border-white/15 bg-[#0f0f0f]'
 
 /** The line at the end of a sample's track. */
 export const SAMPLE_FINISH_CLASS =

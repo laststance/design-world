@@ -264,8 +264,9 @@
     display: grid;
     gap: 6px;
   }
+  /* The menu column is as wide as the word "Menu" at least, so that the word is never broken. */
   .sp .m3 {
-    grid-template-columns: 1fr 2fr 2fr;
+    grid-template-columns: minmax(max-content, 1fr) 2fr 2fr;
   }
   .sp .m2 {
     grid-template-columns: 1fr 1fr;

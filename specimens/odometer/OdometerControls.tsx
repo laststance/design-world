@@ -57,7 +57,10 @@ export function StatusPanel({
         {' · '}
         Digits {isMotionReduced ? 'change at once' : 'roll'}
       </p>
-      <p className="mt-1 text-sm text-neutral-100" data-odometer-message="">
+      <p
+        className="mt-1 text-sm text-neutral-100 tabular-nums"
+        data-odometer-message=""
+      >
         {message}
       </p>
     </div>

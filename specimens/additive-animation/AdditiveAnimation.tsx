@@ -3,6 +3,7 @@ import type { ReactElement } from 'react'
 
 import { AppScreen } from '../shared/AppScreen.tsx'
 import { EffectStatus } from '../shared/EffectStatus.tsx'
+import { STATUS_PANEL_CLASS } from '../shared/transport-class-names.ts'
 import { useReducedMotion } from '../shared/use-reduced-motion.ts'
 
 import { canAnimate, hasCompositeAdd } from './additive-dom.ts'
@@ -122,6 +123,7 @@ export default function AdditiveAnimation(): ReactElement {
         <EffectStatus
           detail={`Replace ends at ${describePoint(place)} · Add ends at ${describePoint(place)}`}
           message={state.message}
+          panelClassName={`${STATUS_PANEL_CLASS} tabular-nums`}
           phaseName={PHASE_NAMES[phaseOf(state)]}
         />
         <AdditiveControls

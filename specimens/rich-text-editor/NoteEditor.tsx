@@ -117,7 +117,12 @@ export default function NoteEditor(): ReactElement {
           <h2 className={PART_HEADING_CLASS} id={keptId}>
             What the editor keeps
           </h2>
-          <pre className={KEPT_CLASS}>
+          <pre
+            aria-label="The markup the editor keeps, scroll to read every line"
+            className={KEPT_CLASS}
+            role="region"
+            tabIndex={0}
+          >
             {state.kept === '' ? '(nothing yet)' : state.kept}
           </pre>
         </section>

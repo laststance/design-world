@@ -3,7 +3,6 @@ import type { ReactElement } from 'react'
 
 import { AppScreen } from '../shared/AppScreen.tsx'
 import {
-  CONTROL_ROW_CLASS,
   STATUS_NOTE_CLASS,
   STATUS_PAGE_CLASS,
 } from '../shared/status-class-names.ts'
@@ -11,6 +10,7 @@ import { StatusButton } from '../shared/StatusButton.tsx'
 
 import {
   CARD_CLASS,
+  CONTROLS_CLASS,
   HEADER_CLASS,
   PILL_CLASS,
   PILL_TONE,
@@ -97,7 +97,7 @@ export default function TaskResults(): ReactElement {
             ))}
           </ol>
         </section>
-        <div className={CONTROL_ROW_CLASS}>
+        <div className={CONTROLS_CLASS}>
           <StatusButton
             isDimmed={!canWork}
             isStart

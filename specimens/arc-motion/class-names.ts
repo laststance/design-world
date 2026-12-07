@@ -21,25 +21,25 @@ export const FLAT_STAGE_CLASS =
 
 /** The dashed square a card is going to. */
 export const GOAL_CLASS =
-  'absolute top-2.5 right-2.5 size-11 rounded-xl border-2 border-dashed border-neutral-500'
+  'absolute top-2.5 right-2.5 size-11 rounded-lg border-2 border-dashed border-neutral-500'
 
 /** The goal of the one-axis stage. */
 export const FLAT_GOAL_CLASS =
-  'absolute top-[13px] right-2.5 size-11 rounded-xl border-2 border-dashed border-neutral-500'
+  'absolute top-[13px] right-2.5 size-11 rounded-lg border-2 border-dashed border-neutral-500'
 
 /** A card, standing at the start in the stage's bottom left corner. */
 export const CARD_CLASS =
-  'absolute bottom-2.5 left-2.5 size-11 rounded-xl bg-[#7cb7ff]'
+  'absolute bottom-2.5 left-2.5 size-11 rounded-lg bg-[#7cb7ff]'
 
 /** The card of the one-axis stage. */
 export const FLAT_CARD_CLASS =
-  'absolute bottom-[13px] left-2.5 size-11 rounded-xl bg-[#7cb7ff]'
+  'absolute bottom-[13px] left-2.5 size-11 rounded-lg bg-[#7cb7ff]'
 
 /** The box that moves the arc's card sideways; the card inside it moves up. */
 export const ARC_CARD_BOX_CLASS = 'absolute bottom-2.5 left-2.5 size-11'
 
 /** The arc's card itself, which fills its box. */
-export const ARC_CARD_CLASS = 'absolute inset-0 rounded-xl bg-[#7cb7ff]'
+export const ARC_CARD_CLASS = 'absolute inset-0 rounded-lg bg-[#7cb7ff]'
 
 /** A dot: 8px across, its centre on the card's centre line (28px and 4px of radius make the card's 32px). */
 export const DOT_CLASS =

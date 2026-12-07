@@ -26,9 +26,13 @@ export const PANE_PICKER_CLASS = 'flex gap-2 md:hidden'
 export const PANE_CHOICE_CLASS =
   'inline-flex h-11 min-w-11 flex-1 cursor-pointer items-center justify-center rounded-md border border-white/20 bg-neutral-800 px-3 text-sm font-medium text-neutral-50 hover:bg-neutral-700 active:brightness-[0.82] data-checked:border-white data-checked:bg-white data-checked:text-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[filter,background-color]'
 
-/** The panes: the source beside the lanes from 768px with the chains in a row above them, all three side by side from 1024px; on a narrower window one stands at a time. */
+/**
+ * The panes: the source beside the lanes from 768px with the chains in a row above them, all three side by side from
+ * 1024px; on a narrower window one stands at a time. The chains' column is 14rem: its widest row, "getCovers · app.js:5",
+ * takes 172px at 13px in mono, and a column of 13rem left the row 162px, so that its words broke over two lines.
+ */
 export const PANES_CLASS =
-  'grid items-start gap-3 md:grid-cols-[13rem_minmax(0,1fr)] lg:grid-cols-[13rem_19rem_minmax(0,1fr)]'
+  'grid items-start gap-3 md:grid-cols-[13rem_minmax(0,1fr)] lg:grid-cols-[14rem_19rem_minmax(0,1fr)]'
 
 /** One pane. A narrow window hides the ones it is not showing. */
 export const PANE_CLASS =
@@ -50,7 +54,7 @@ export const CHAIN_ROW_CLASS =
 
 /** A row of the tree that is a span: indented under its chain, and ringed while it is the choice. */
 export const SPAN_ROW_CLASS =
-  'ml-4 flex min-h-10 any-pointer-coarse:min-h-11 w-[calc(100%-1rem)] items-center gap-2 rounded-md px-2 text-left font-mono text-xs text-neutral-100 hover:bg-white/10 active:brightness-[0.82] aria-pressed:bg-yellow-300/20 aria-pressed:hover:bg-yellow-300/30 aria-pressed:ring-2 aria-pressed:ring-yellow-300 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white motion-safe:transition-[filter,background-color]'
+  'ml-4 flex min-h-10 any-pointer-coarse:min-h-11 w-[calc(100%-1rem)] items-center gap-2 rounded-md px-2 text-left font-mono text-xs whitespace-nowrap text-neutral-100 hover:bg-white/10 active:brightness-[0.82] aria-pressed:bg-yellow-300/20 aria-pressed:hover:bg-yellow-300/30 aria-pressed:ring-2 aria-pressed:ring-yellow-300 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white motion-safe:transition-[filter,background-color]'
 
 /** The box that scrolls the source: it takes focus, so that its lines can be reached with the arrow keys. */
 export const CODE_SCROLLER_CLASS =
@@ -129,15 +133,15 @@ export const SPAN_REF_CLASS = 'text-neutral-100 group-data-[zoom=out]:hidden'
 
 /** A sample of the state key: a small panel in the pane's own look. */
 export const SAMPLE_CLASS =
-  'rounded-sm border border-white/10 bg-neutral-950 p-2 font-mono text-xs text-neutral-100'
+  'rounded-md border border-white/10 bg-neutral-950 p-2 font-mono text-xs text-neutral-100'
 
 /** A sample box, pinned as the choice. */
 export const SAMPLE_CHOSEN_BOX_CLASS =
-  'flex items-center gap-1.5 rounded-xs border border-emerald-300/70 bg-emerald-800 px-2 py-1.5 font-mono text-xs text-white ring-4 ring-yellow-300'
+  'flex items-center gap-1.5 rounded-sm border border-emerald-300/70 bg-emerald-800 px-2 py-1.5 font-mono text-xs text-white ring-4 ring-yellow-300'
 
 /** A sample box that is not the choice. */
 export const SAMPLE_BOX_CLASS =
-  'flex items-center gap-1.5 rounded-xs border border-indigo-300/70 bg-indigo-800 px-2 py-1.5 font-mono text-xs text-white'
+  'flex items-center gap-1.5 rounded-sm border border-indigo-300/70 bg-indigo-800 px-2 py-1.5 font-mono text-xs text-white'
 
 /** The count in a sample box: 2px corners inside the box's 4px, 9px in from its edge. */
 export const SAMPLE_COUNT_CLASS =

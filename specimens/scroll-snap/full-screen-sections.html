@@ -36,7 +36,11 @@
       </fieldset>
       <p class="rule"></p>
       <div class="stagebox">
-        <nav class="dots" aria-label="Jump to a section">
+        <nav
+          class="dots"
+          aria-label="Jump to a section"
+          data-scrolls-by-design="the dots jump between the full-screen sections of the scroller"
+        >
           <a href="#sp-s1"><span class="vh">Section 1, Arrive</span></a>
           <a href="#sp-s2"><span class="vh">Section 2, Read on</span></a>
           <a href="#sp-s3"><span class="vh">Section 3, Join</span></a>
@@ -117,7 +121,10 @@
       <p class="note">
         A dot grows under the pointer. The second holds hover on.
       </p>
-      <div class="dots pin">
+      <div
+        class="dots pin"
+        data-scrolls-by-design="the dots jump between the full-screen sections of the scroller"
+      >
         <a href="#sp-s1"><span class="vh">Section 1</span></a>
         <a inert class="is-hover" href="#sp-s2"
           ><span class="vh">Section 2</span></a
@@ -130,7 +137,10 @@
       <p class="note">
         Tab reaches the dots, then the box. The second dot holds focus on.
       </p>
-      <div class="dots pin">
+      <div
+        class="dots pin"
+        data-scrolls-by-design="the dots jump between the full-screen sections of the scroller"
+      >
         <a href="#sp-s1"><span class="vh">Section 1</span></a>
         <a inert class="is-focus" href="#sp-s2"
           ><span class="vh">Section 2</span></a
@@ -477,7 +487,7 @@
     place-items: center;
     aspect-ratio: 4/3;
     border: 1px solid #5a5a5a;
-    border-radius: 10px;
+    border-radius: 8px;
     scroll-snap-align: center;
     font-weight: 600;
   }

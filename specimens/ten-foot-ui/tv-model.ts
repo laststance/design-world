@@ -247,7 +247,7 @@ export function initialTvState(): TvState {
   }
 }
 
-/** The presses that put the TV in the state its still shows: down to the first poster, then right to a poster past the edge. */
+/** The presses that `?state=open` plays before the page is shown: down to the first poster, then right to a poster past the edge. The page arrives without them. */
 const OPEN_PRESSES: readonly TvAction[] = [
   { type: 'move', direction: 'down' },
   { type: 'move', direction: 'right' },

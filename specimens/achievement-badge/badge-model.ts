@@ -105,7 +105,7 @@ export interface BadgeProgress {
 const START_MESSAGE =
   'Nothing logged yet. Log a walk or write a note to fill the badges.'
 
-/** The actions that put the log in the state its still shows: two walks and three notes, the last of which unlocks a badge. */
+/** The actions that `?state=open` plays before the page is shown: two walks and three notes, the last of which unlocks a badge. The page arrives without them. */
 const SEED_ACTIONS: readonly HabitAction[] = [
   { type: 'log', habit: 'walk' },
   { type: 'log', habit: 'walk' },
