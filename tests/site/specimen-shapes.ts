@@ -327,7 +327,7 @@ function faultOfPair(
 
 /**
  * Tells whether an element is a surface that the rule holds to its holder: it is drawn as a surface, is shown as one box,
- * and does not say it keeps its own shape (`data-own-shape`, with its reason written in it).
+ * and does not say it keeps its own shape (`data-own-shape`, with its reason written in it: an empty reason exempts nothing).
  *
  * @param element - An element of the page.
  * @returns Whether it is compared with the surface that holds it.
@@ -335,7 +335,7 @@ function faultOfPair(
 function isHeldCandidate(element: Element): boolean {
   return (
     isSurface(element, getComputedStyle(element)) &&
-    !element.hasAttribute('data-own-shape') &&
+    (element.getAttribute('data-own-shape') ?? '').trim() === '' &&
     isShownBox(element)
   )
 }
@@ -372,7 +372,7 @@ function heldPairOf(element: Element): { holder: Element; gap: number } | null {
  * Reads every surface of the page that stands inside a rounded surface and lists those whose radius breaks the rule: as
  * round as, or rounder than, the holder's, or rounder than the holder's radius minus the gap where the gap is narrower
  * than that radius. A capsule or a circle is its own shape, a box that lies outside its holder is left alone, and an
- * element that carries `data-own-shape` (with its reason written in it) is not held to the surface that holds it; what
+ * element that carries `data-own-shape` (with its reason written in it; an empty one exempts nothing) is not held to the surface that holds it; what
  * it holds is still held to it.
  *
  * @returns How many surfaces were compared, and a line for each that breaks the rule.
