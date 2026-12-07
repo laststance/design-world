@@ -7,12 +7,14 @@ import type { NamedState } from '../shared/StateKeyList.tsx'
 
 import {
   PINNED_BUTTON_CLASS,
+  QUIET_BUTTON_CLASS,
   SAMPLE_BAR_CLASS,
   SAMPLE_BUTTON_CLASS,
   SAMPLE_CHIP_CLASS,
   SAMPLE_COLUMNS_CLASS,
   SAMPLE_HEADING_CLASS,
   SAMPLE_PANEL_CLASS,
+  SAMPLE_WIDE_PANEL_CLASS,
 } from './class-names.ts'
 
 /** What {@link SamplePanel} draws. */
@@ -21,18 +23,26 @@ interface SamplePanelProps {
   readonly id: string
   /** What stands in the panel. */
   readonly children: ReactNode
+  /** Whether the panel takes the whole width of its column, for words that a thumbnail would break. */
+  readonly isWide?: boolean
 }
 
 /**
  * A little panel pinned in one state, for the state key. It is a picture, so it holds nothing that takes focus, and it
  * shows no number: the bars stand where a measured value would be.
  *
- * @param props - The sample's id and what stands in it.
+ * @param props - The sample's id, what stands in it and whether it takes the column's whole width.
  * @returns The sample panel.
  */
-function SamplePanel({ id, children }: SamplePanelProps): ReactElement {
+function SamplePanel({
+  id,
+  children,
+  isWide = false,
+}: SamplePanelProps): ReactElement {
+  // A wide panel is the same card without the thumbnail's width limit
+  const className = isWide ? SAMPLE_WIDE_PANEL_CLASS : SAMPLE_PANEL_CLASS
   return (
-    <span className={SAMPLE_PANEL_CLASS} data-sample={id}>
+    <span className={className} data-sample={id}>
       {children}
     </span>
   )
@@ -84,9 +94,10 @@ const NAMED_STATES: readonly NamedState[] = [
     description:
       'No run is on. Two buttons offer the crowded form and the staged flow, and the order is yours.',
     sample: (
-      <SamplePanel id="choosing">
-        <span className={SAMPLE_CHIP_CLASS}>Try the crowded form</span>
-        <span className={SAMPLE_CHIP_CLASS}>Try the staged flow</span>
+      <SamplePanel id="choosing" isWide>
+        {/* The page's own Try button, so that its label stands on one line as it does in the page */}
+        <span className={QUIET_BUTTON_CLASS}>Try the crowded form</span>
+        <span className={QUIET_BUTTON_CLASS}>Try the staged flow</span>
       </SamplePanel>
     ),
   },
