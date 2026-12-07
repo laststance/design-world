@@ -15,7 +15,7 @@ export interface NamedState {
   readonly name: string
   /** One sentence about what the state looks like. */
   readonly description: string
-  /** The sample, held still in the state; it is hidden from assistive technology, so it holds nothing that takes focus. */
+  /** The sample, held still in the state: a picture, `aria-hidden` and `inert`, so that nothing in it takes focus or a press. */
   readonly sample: ReactElement
 }
 
@@ -60,7 +60,10 @@ export function StateKeyList({
       <ul className={STATE_LIST_CLASS}>
         {states.map((state) => (
           <li className={STATE_ITEM_CLASS} key={state.id}>
-            <div aria-hidden="true">{state.sample}</div>
+            {/* A sample is a picture: out of the reading order and out of reach of Tab and of a press (`DESIGN.md`, "State key") */}
+            <div aria-hidden="true" inert>
+              {state.sample}
+            </div>
             <div className={STATE_WORDS_CLASS}>
               <h3 className="text-sm font-semibold text-neutral-50">
                 {state.name}

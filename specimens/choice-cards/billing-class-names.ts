@@ -38,9 +38,9 @@ export const BAR_CLASS =
 /** The two cards side by side, as tall as the taller one: they are two answers to one question, so they stand level whichever of their lines wraps. */
 export const CARDS_CLASS = 'grid grid-cols-2 gap-2'
 
-/** One plan card: its whole face is the target, and the chosen one has a sky border, a tint and a drawn check. */
+/** One plan card: its whole face is the target, and the chosen one has a sky border, a tint (one shade stronger under the pointer) and a drawn check. */
 export const CARD_CLASS =
-  'relative flex min-h-24 cursor-pointer flex-col gap-1 rounded-xl border border-white/20 bg-neutral-900 p-3 text-left text-neutral-100 hover:bg-neutral-800 active:brightness-[0.82] data-checked:border-sky-300 data-checked:bg-sky-300/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[filter,background-color]'
+  'relative flex min-h-24 cursor-pointer flex-col gap-1 rounded-xl border border-white/20 bg-neutral-900 p-3 text-left text-neutral-100 hover:bg-neutral-800 active:brightness-[0.82] data-checked:border-sky-300 data-checked:bg-sky-300/10 data-checked:hover:bg-sky-300/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[filter,background-color]'
 
 /** The card's top line: the period and, on the yearly card, the saving. */
 export const CARD_TOP_CLASS = 'flex flex-wrap items-center gap-x-2 gap-y-1'
