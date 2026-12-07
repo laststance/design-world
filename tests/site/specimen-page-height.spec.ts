@@ -85,11 +85,14 @@ async function openShellWithHiddenWord(
   page: Page,
   parentStyle: string,
 ): Promise<void> {
-  await page.setContent(`<!doctype html><html><head><style>
+  // The viewport line makes the layout viewport the window's own on a phone's engine (without it the page lays out 980px wide
+  // and scales down, so `innerHeight` is 735 in a window of 600). `clip-path` hides the word as the legacy `clip` does, and
+  // Firefox alone counts a word that `clip: rect(0 0 0 0)` hides as no overflow of the document
+  await page.setContent(`<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><style>
     html, body { margin: 0; }
     .shell { display: flex; height: 100vh; overflow: hidden; }
     .shell > main { flex: 1; overflow-y: auto; }
-    .hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   </style></head><body><div class="shell"><main>
     <div style="height: 2000px"></div>
     <div style="${parentStyle}"><span class="hidden">Uploading</span></div>
@@ -181,7 +184,8 @@ test('a page that has content in the flow under its app is taller than the windo
 }) => {
   // Arrange
   await page.setViewportSize({ width: 800, height: 600 })
-  await page.setContent(`<!doctype html><html><head><style>
+  // The viewport line makes the layout viewport the window's own on a phone's engine, as in the page above
+  await page.setContent(`<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><style>
     html, body { margin: 0; }
     .shell { height: 100vh; overflow: hidden; }
   </style></head><body><div class="shell"></div><section style="height: 500px"></section></body></html>`)
