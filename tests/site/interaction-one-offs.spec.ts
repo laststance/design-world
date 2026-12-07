@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import type { Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 
 import { filmOfTransitionsWhile } from './transition-film.ts'
 
@@ -50,6 +50,44 @@ async function buttonUnder(
 }
 
 /**
+ * Finds the middle of a control, where a press lands.
+ *
+ * @param control - The control.
+ * @returns The point, in CSS px.
+ * @throws When the control has no box: it is not on the page, which a test that presses it cannot go on from.
+ */
+async function middleOf(
+  control: Locator,
+): Promise<{ readonly x: number; readonly y: number }> {
+  const box = await control.boundingBox()
+  // A control with no box is a fault of the page
+  if (box === null) {
+    throw new Error('The control has no box.')
+  }
+  return { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+}
+
+/**
+ * Presses at a point the way the reader's hand does: a tap with a finger, a click with a mouse.
+ *
+ * @param page - The page.
+ * @param point - The point, in CSS px.
+ * @param isTouch - Whether the reader's hand is a finger.
+ */
+async function pressAt(
+  page: Page,
+  point: { readonly x: number; readonly y: number },
+  isTouch: boolean,
+): Promise<void> {
+  // A finger taps and a mouse clicks
+  if (isTouch) {
+    await page.touchscreen.tap(point.x, point.y)
+  } else {
+    await page.mouse.click(point.x, point.y)
+  }
+}
+
+/**
  * Reads where the States key starts, from the page's first heading, so that a scroll of the page does not count as a move.
  *
  * @param page - The page.
@@ -82,16 +120,12 @@ test.describe('the undo toast, with a mouse on a laptop', () => {
     await openSpecimen(page, '/specimens/toast--undo-with-links?state=closed')
     const orchard = page.getByRole('button', { name: 'Move to trash: Orchard' })
     const lantern = page.getByRole('button', { name: 'Move to trash: Lantern' })
-    const pressed = await orchard.boundingBox()
+    const point = await middleOf(orchard)
     const lanternBefore = await lantern.boundingBox()
     const keyBefore = await keyTopOf(page)
-    const point = {
-      x: (pressed?.x ?? 0) + (pressed?.width ?? 0) / 2,
-      y: (pressed?.y ?? 0) + (pressed?.height ?? 0) / 2,
-    }
 
     // Act
-    await page.mouse.click(point.x, point.y)
+    await pressAt(page, point, false)
     await expect(
       page.getByRole('button', { name: 'Put back: Orchard' }),
     ).toBeVisible()
@@ -244,15 +278,11 @@ test.describe('the undo toast, with a finger on a phone', () => {
     await openSpecimen(page, '/specimens/toast--undo-with-links?state=closed')
     const orchard = page.getByRole('button', { name: 'Move to trash: Orchard' })
     const lantern = page.getByRole('button', { name: 'Move to trash: Lantern' })
-    const pressed = await orchard.boundingBox()
+    const point = await middleOf(orchard)
     const lanternBefore = await lantern.boundingBox()
-    const point = {
-      x: (pressed?.x ?? 0) + (pressed?.width ?? 0) / 2,
-      y: (pressed?.y ?? 0) + (pressed?.height ?? 0) / 2,
-    }
 
     // Act
-    await page.touchscreen.tap(point.x, point.y)
+    await pressAt(page, point, true)
     await expect(
       page.getByRole('button', { name: 'Put back: Orchard' }),
     ).toBeVisible()
@@ -393,17 +423,10 @@ for (const { name, size, isTouch } of [
       const email = page.getByRole('textbox', { name: 'Email' })
       await email.scrollIntoViewIfNeeded()
       const before = await email.boundingBox()
-      const point = {
-        x: (before?.x ?? 0) + (before?.width ?? 0) / 2,
-        y: (before?.y ?? 0) + (before?.height ?? 0) / 2,
-      }
+      const point = await middleOf(email)
 
       // Act
-      if (isTouch) {
-        await page.touchscreen.tap(point.x, point.y)
-      } else {
-        await page.mouse.click(point.x, point.y)
-      }
+      await pressAt(page, point, isTouch)
       await expect(
         page.getByRole('button', { name: 'Hide keyboard' }),
       ).toBeVisible()
@@ -717,18 +740,10 @@ for (const { name, size, isTouch } of [
       const remove = page.getByRole('button', {
         name: /^Remove Notes on tide tables/u,
       })
-      const box = await remove.boundingBox()
-      const point = {
-        x: (box?.x ?? 0) + (box?.width ?? 0) / 2,
-        y: (box?.y ?? 0) + (box?.height ?? 0) / 2,
-      }
+      const point = await middleOf(remove)
 
       // Act
-      if (isTouch) {
-        await page.touchscreen.tap(point.x, point.y)
-      } else {
-        await page.mouse.click(point.x, point.y)
-      }
+      await pressAt(page, point, isTouch)
       await expect(page.getByRole('button', { name: 'Undo' })).toBeVisible()
 
       // Assert
@@ -801,17 +816,10 @@ for (const { name, size, isTouch } of [
       const del = page.getByRole('button', { name: 'Delete project' }).last()
       const cardBefore = await dialog.boundingBox()
       const before = await del.boundingBox()
-      const point = {
-        x: (before?.x ?? 0) + (before?.width ?? 0) / 2,
-        y: (before?.y ?? 0) + (before?.height ?? 0) / 2,
-      }
+      const point = await middleOf(del)
 
       // Act
-      if (isTouch) {
-        await page.touchscreen.tap(point.x, point.y)
-      } else {
-        await page.mouse.click(point.x, point.y)
-      }
+      await pressAt(page, point, isTouch)
       await expect(
         page.getByRole('button', { name: /Deleting/u }),
       ).toBeVisible()
