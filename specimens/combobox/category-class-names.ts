@@ -97,3 +97,29 @@ export const COLOR_BUTTON_CLASS =
 
 /** The count of entries in a row. */
 export const MANAGER_COUNT_CLASS = 'ml-auto text-xs text-neutral-300'
+
+/**
+ * A button of the manager held still in a sample of the state key: the shape and the colours of the site's quiet button
+ * (`QUIET_BUTTON_CLASS`) less what the pointer and the keyboard add, since a sample is a picture and takes neither.
+ */
+export const SAMPLE_QUIET_BUTTON_CLASS =
+  'relative inline-flex h-10 any-pointer-coarse:h-11 shrink-0 items-center justify-center rounded-md border border-white/15 bg-white/5 px-3 text-sm font-medium text-neutral-100'
+
+/** The ring the keyboard puts on a button, held on a sample by plain classes (the focus is on Cancel in the question). */
+export const SAMPLE_FOCUS_RING_CLASS =
+  'outline-2 outline-offset-2 outline-white'
+
+/** The dangerous answer of the delete question: the quiet button with a rose border, as the live Delete is. */
+export const SAMPLE_DANGER_BUTTON_CLASS = `${SAMPLE_QUIET_BUTTON_CLASS} border-rose-400/60`
+
+/** A colour button of a sample row being renamed: the live dot (24 px, a thin ring) without the hit area it stretches. */
+export const SAMPLE_COLOR_BUTTON_CLASS =
+  'inline-flex size-6 shrink-0 rounded-full border border-white/30'
+
+/** The ring of the colour in force in a sample row being renamed, as `aria-pressed` draws it on the live button. */
+export const SAMPLE_COLOR_PRESSED_CLASS =
+  'outline-2 outline-offset-2 outline-white'
+
+/** A text field of the manager held still in a sample: the live field's box with its words, and no caret. */
+export const SAMPLE_MANAGER_FIELD_CLASS =
+  'flex h-11 min-w-0 flex-1 items-center rounded-md border border-white/20 bg-neutral-950 px-3 text-sm text-neutral-50'
