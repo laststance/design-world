@@ -67,8 +67,9 @@ export const WELL_PANE_CLASS = 'flex flex-col gap-2 p-3 text-xs'
 export const WELL_TILE_CLASS =
   'relative flex min-h-11 cursor-pointer flex-col gap-1 rounded-lg border border-white/15 bg-neutral-950 p-1.5 text-left text-xs text-neutral-100 outline-0 hover:border-white/60 active:bg-white/20 data-checked:border-white data-checked:bg-white/10 data-checked:hover:bg-white/15 data-checked:active:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
-/** The thumbnail of a tile. */
-export const WELL_TILE_THUMB_CLASS = 'block h-14 w-full rounded'
+/** The thumbnail of a tile, with a 1px inside edge of white at 10% (a dark picture stands within 1.1 to 1 of its card). */
+export const WELL_TILE_THUMB_CLASS =
+  'block h-14 w-full rounded ring-1 ring-white/10 ring-inset'
 
 /** The grid of the gallery's tiles. */
 export const WELL_TILES_CLASS = 'grid grid-cols-3 gap-2'
@@ -77,8 +78,9 @@ export const WELL_TILES_CLASS = 'grid grid-cols-3 gap-2'
 export const WELL_PRESET_CLASS =
   'flex min-h-16 cursor-pointer items-center gap-3 rounded-lg border border-white/15 bg-neutral-950 p-2 text-left text-sm text-neutral-100 outline-0 hover:border-white/60 active:bg-white/20 data-checked:border-white data-checked:bg-white/10 data-checked:hover:bg-white/15 data-checked:active:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
-/** The thumbnail of a preset. */
-export const WELL_PRESET_THUMB_CLASS = 'block h-12 w-16 shrink-0 rounded'
+/** The thumbnail of a preset, with the same inside edge: "Dusk" is rgb(24, 27, 31) on a card of rgb(20, 20, 20). */
+export const WELL_PRESET_THUMB_CLASS =
+  'block h-12 w-16 shrink-0 rounded ring-1 ring-white/10 ring-inset'
 
 /**
  * The card of the custom look: the fourth of the presets, made by the settings below and never pressed. It has the other

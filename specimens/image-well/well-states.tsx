@@ -301,7 +301,7 @@ export const PRESETS_STATES: readonly NamedState[] = [
     sample: (
       <div className="flex w-full items-center gap-3 rounded-lg border border-white/15 bg-neutral-950 p-2 text-sm text-neutral-100">
         <span
-          className="block h-12 w-16 rounded"
+          className="block h-12 w-16 rounded ring-1 ring-white/10 ring-inset"
           style={{ backgroundImage: SAMPLE_DUNES, backgroundSize: 'cover' }}
         />
         <span>
@@ -320,7 +320,7 @@ export const PRESETS_STATES: readonly NamedState[] = [
     sample: (
       <div className="flex w-full items-center gap-3 rounded-lg border border-white bg-white/10 p-2 text-sm text-neutral-100">
         <span
-          className="block h-12 w-16 rounded"
+          className="block h-12 w-16 rounded ring-1 ring-white/10 ring-inset"
           style={{ backgroundImage: SAMPLE_DUNES, backgroundSize: 'cover' }}
         />
         <span>
@@ -339,7 +339,7 @@ export const PRESETS_STATES: readonly NamedState[] = [
     sample: (
       <div className="flex w-full items-center gap-3 rounded-lg border border-white bg-white/10 p-2 text-sm text-neutral-100">
         <span
-          className="block h-12 w-16 rounded"
+          className="block h-12 w-16 rounded ring-1 ring-white/10 ring-inset"
           style={{ backgroundImage: SAMPLE_DUNES, backgroundSize: 'cover' }}
         />
         <span>
