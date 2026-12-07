@@ -1406,6 +1406,20 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
     drawing inside the container, which computes to pixels and inherits; the rest of the drawing takes shares of it
     (`calc(var(--u) * 3)`). Forty-nine `cqw` in eight containers took a third of a second to lay out on one machine and
     a second on another, and the page was not ready for two (`specimens/top-shelf/home-screen-band.html`).
+- **A page arrives at rest, and `?state=open` is what a reader's actions make** (the review of #245 and #356, `pr245-mi-101`,
+  `pr245-dr-102`, `pr220-wd-101`, `pr356-mi-101`, `pr356-dr-101`, `pr356-vl-101`). An open state that a reader's own
+  actions would make takes the page away from the reader: the save bar stood raised over a name already typed over
+  (`Fieldnote Beta` under the saved `Fieldnote`) while its key said "Change the name above to raise the live bar", and the
+  TV remote arrived after five presses, its line saying "Button: Right" and its window panned to tile 6 of 7 with the title,
+  Home and Play off the screen at 342, 390 and 768px. A page whose still is a state that presses, typing or taps make
+  arrives at rest (`stillState: "closed"`; the save bar, the TV remote, the touched TV screen and the habit log), the
+  actions are one press away and a named state of the key, and `?state=open` gives the state the still shows. A layer
+  that is the entry itself (a menu, a dialog, a list, a panel) may stand open on arrival, and a live line that the open
+  state owns (a toast, an overlay a lost connection raises, a wait that runs by itself) says so in its markup,
+  `data-open-by-design="<why>"` on the line or a box above it. Measured as the live lines (`role="status"`,
+  `role="alert"`, `output`, `aria-live`) of every variant whose file says `stillState: "open"`, at 342 and 1280px: they
+  are the lines of the same page at `?state=closed`, or an open layer stands on the arrival that the closed page lacks.
+  Proof: `tests/site/specimen-arrival.spec.ts`.
 
 ### Motion and place in a specimen
 

@@ -1462,7 +1462,12 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
     'narrow-still-phone.spec.ts': ['@chromium', '@chromium'],
     'scroll-reveal.spec.ts': ['@chromium'],
     'shell.spec.ts': ['@desktop'],
-    'specimen-arrival.spec.ts': ['@desktop', '@chromium'],
+    'specimen-arrival.spec.ts': [
+      '@desktop',
+      '@desktop',
+      '@chromium',
+      '@chromium',
+    ],
     'specimen-controls.spec.ts': ['@chromium', '@chromium'],
     'specimen-document.spec.ts': [
       '@chromium',
@@ -1489,6 +1494,7 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
       '@chromium',
     ],
     'specimen-mouse-targets.spec.ts': ['@desktop'],
+    'specimen-numerals.spec.ts': ['@desktop', '@chromium'],
     'specimen-opening.spec.ts': ['@desktop', '@chromium', '@chromium'],
     'specimen-scroll-cues.spec.ts': ['@desktop', '@chromium'],
     'specimen-shared-parts.spec.ts': [
