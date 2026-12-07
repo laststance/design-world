@@ -51,9 +51,11 @@ export default function Push({ initialState }: SpecimenProps): ReactElement {
     <AppScreen
       aside={
         // Closed it keeps its place in the page, hidden and without a width, so that it can push and give way
+        // Under 768px its width is `auto`, which fills the column and cannot be animated: a window that crosses 768px then
+        // never slides the panel from the full width to 360px, which squeezed the list's names onto two lines on the way
         <div
           aria-labelledby={headingId}
-          className={`${PANEL_SURFACE_CLASS} invisible max-h-[60dvh] w-full shrink-0 overflow-y-auto border-t border-white/10 outline-none not-data-open:max-md:hidden data-open:visible md:h-full md:max-h-none md:w-0 md:overflow-hidden md:border-t-0 md:data-open:w-[360px] md:data-open:border-l motion-safe:md:transition-[width,visibility] motion-safe:md:duration-150 motion-safe:md:data-open:transition-[width] motion-safe:md:data-open:duration-300 ${DRAWER_EASE_CLASS}`}
+          className={`${PANEL_SURFACE_CLASS} invisible max-h-[60dvh] shrink-0 max-md:w-auto overflow-y-auto border-t border-white/10 outline-none not-data-open:max-md:hidden data-open:visible md:h-full md:max-h-none md:w-0 md:overflow-hidden md:border-t-0 md:data-open:w-[360px] md:data-open:border-l motion-safe:md:transition-[width,visibility] motion-safe:md:duration-150 motion-safe:md:data-open:transition-[width] motion-safe:md:data-open:duration-300 ${DRAWER_EASE_CLASS}`}
           data-layout-motion="width"
           data-open={panel.isOpen ? '' : undefined}
           data-specimen-overlay=""

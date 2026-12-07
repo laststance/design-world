@@ -571,11 +571,19 @@
     right: 0;
     bottom: 0;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0;
     padding: 6px 8px;
     background: rgba(0, 0, 0, 0.82);
     font-size: 0.8125rem;
     line-height: 1.3;
+  }
+  /* A caption stands on one line, and where its column is too narrow for it an ellipsis says that it goes on */
+  .sp .c .t,
+  .sp .c .k {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .sp .c .t {
     font-weight: 600;

@@ -713,6 +713,10 @@
     color: #e6e6ec;
     font-size: 0.875rem;
   }
+  /* The count keeps its own width and the name takes what is left, so that a digit never stands alone on a line. */
+  .sp .docs li > span:last-child {
+    flex: none;
+  }
   .sp .menu {
     position: absolute;
     top: 50px;

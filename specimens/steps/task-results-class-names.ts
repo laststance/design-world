@@ -6,6 +6,8 @@
  * it: 4.5 to 1 at the least.
  */
 
+import { CONTROL_ROW_CLASS } from '../shared/status-class-names.ts'
+
 import type { RowKind } from './task-results-model.ts'
 
 /** The card: a light surface with the task in it. */
@@ -33,6 +35,14 @@ export const ROW_CLASS =
 /** The result figure of a row, under the sentence in a narrow card and at the right from 640 px. */
 export const RESULT_CLASS =
   'col-start-2 text-sm leading-5 whitespace-nowrap tabular-nums sm:col-start-3 sm:row-start-1 sm:text-right'
+
+/**
+ * The row of the card's controls ("Advance", "Fail this step", "Start over"): the shared row, with each button taking the
+ * width of its own words (`flex-auto`, where the shared button shares the row in thirds) and keeping them on one line. In
+ * thirds the longest label had 114px at 390px, 3px short of its words, and broke over two lines; now the three stand on
+ * one row while they fit and the row wraps below that, each button growing to fill its line.
+ */
+export const CONTROLS_CLASS = `${CONTROL_ROW_CLASS} [&>button]:flex-auto [&>button]:whitespace-nowrap`
 
 /** The colour of a row's sentence and figure by its kind. */
 export const KIND_TONE: Readonly<

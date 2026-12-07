@@ -61,7 +61,12 @@
       </section>
       <section class="cell">
         <h2 class="state">Markup (made up)</h2>
-        <pre class="code">
+        <pre
+          class="code"
+          tabindex="0"
+          role="region"
+          aria-label="Good markup of the notes screen: scroll to read every line"
+        >
 &lt;header&gt;
   &lt;h1&gt;Notes&lt;/h1&gt;
   &lt;button aria-label="Search notes"&gt;
@@ -183,7 +188,12 @@
       </section>
       <section class="cell">
         <h2 class="state">Markup (made up)</h2>
-        <pre class="code">&lt;div class="bar"&gt;
+        <pre
+          class="code"
+          tabindex="0"
+          role="region"
+          aria-label="Poor markup of the notes screen: scroll to read every line"
+        >&lt;div class="bar"&gt;
   &lt;div class="title"&gt;Notes&lt;/div&gt;
   <span class="bad">&lt;div class="icon"&gt;</span>
     &lt;svg&gt;…&lt;/svg&gt;
@@ -292,7 +302,12 @@
       </section>
       <section class="cell">
         <h2 class="state">Markup (made up)</h2>
-        <pre class="code">&lt;button&gt;Save&lt;/button&gt;
+        <pre
+          class="code"
+          tabindex="0"
+          role="region"
+          aria-label="Markup of the notes screen with parts left out: scroll to read every line"
+        >&lt;button&gt;Save&lt;/button&gt;
 <span class="good">&lt;button hidden&gt;Discard&lt;/button&gt;</span>
 <span class="good">&lt;span aria-hidden="true"&gt;★&lt;/span&gt;</span>
 &lt;div class="wrap"&gt;
@@ -542,13 +557,26 @@
     padding: 12px;
     border: 1px solid #2e2e2e;
     border-radius: 8px;
-    background: #0f0f0f;
     color: #d4d4d4;
     font-family: 'Geist Mono', ui-monospace, monospace;
     font-size: 0.8125rem;
     line-height: 1.55;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
+    /* A line of markup keeps its words whole: a line wider than the card scrolls inside the listing, which is a named region a keyboard reaches. */
+    white-space: pre;
+    overflow-wrap: normal;
+    overflow: auto;
+    /* A scroll shadow says that more waits past an edge, and goes once the reader has reached it: the two covers move with the
+       content, the two light edges stay with the box */
+    background:
+      linear-gradient(to right, #0f0f0f 30%, rgb(15 15 15 / 0)) 0 0 / 28px 100%
+        no-repeat local,
+      linear-gradient(to left, #0f0f0f 30%, rgb(15 15 15 / 0)) 100% 0 / 28px
+        100% no-repeat local,
+      linear-gradient(to right, rgb(255 255 255 / 0.2), rgb(255 255 255 / 0)) 0
+        0 / 14px 100% no-repeat scroll,
+      linear-gradient(to left, rgb(255 255 255 / 0.2), rgb(255 255 255 / 0))
+        100% 0 / 14px 100% no-repeat scroll,
+      #0f0f0f;
   }
   .sp .code .bad {
     color: #ff8a8a;

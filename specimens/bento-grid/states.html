@@ -8,8 +8,9 @@
     <section class="cell wide">
       <h2 class="state">Bento, 4 columns</h2>
       <p class="note">
-        Seven tiles on four columns and three rows. The hero spans 2 &times; 2,
-        two tiles span 2 &times; 1, and one gap value separates all of them.
+        Seven tiles on four columns and three rows (three columns and four rows
+        in a narrow card). The hero spans 2 &times; 2, two tiles span 2 &times;
+        1, and one gap value separates all of them.
       </p>
       <div class="bg main">
         <div
@@ -229,6 +230,8 @@
   }
   .sp .wide {
     grid-column: 1/-1;
+    /* The card is the container the bento's columns are measured against. */
+    container-type: inline-size;
   }
   .sp .state {
     font-size: 0.875rem;
@@ -333,6 +336,13 @@
   .sp .main {
     grid-template-areas: 'a a b c' 'a a d d' 'e f g g';
     grid-auto-rows: 5rem;
+  }
+  /* In a card narrower than 22rem four columns leave a tile less than its longest word ("Users"), so the same tiles stand on three. */
+  @container (max-width: 22rem) {
+    .sp .main {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-areas: 'a a b' 'a a c' 'd d e' 'f g g';
+    }
   }
   .sp .a {
     grid-area: a;

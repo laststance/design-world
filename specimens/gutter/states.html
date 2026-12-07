@@ -124,6 +124,8 @@
   }
   .sp .wide {
     grid-column: 1/-1;
+    /* The card is the container the real grid's columns are measured against. */
+    container-type: inline-size;
   }
   .sp .state {
     font-size: 0.875rem;
@@ -270,6 +272,12 @@
     border-radius: 6px;
     overflow: hidden;
     background: #f5a524;
+  }
+  /* In a card under 19rem three columns leave a tile less than the word "Projects" at a 32px gutter, so the tiles stand in one column and the gutter lies between rows. */
+  @container (max-width: 19rem) {
+    .sp .glv {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
   .sp .glv div {
     display: grid;

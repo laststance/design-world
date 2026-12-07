@@ -38,6 +38,24 @@ export const HANDLE_CHEVRON_CLASS =
 /** A tile of the hub: a drawn picture over the game's title, the whole tile one button. The tile that the drawer shows is lit (`aria-expanded`), so its hover is one step brighter than its lit look. */
 export const TILE_CLASS = `group flex min-h-11 w-full cursor-pointer flex-col gap-1.5 rounded-xl p-1 text-left hover:bg-white/10 active:brightness-[.82] aria-expanded:bg-white/10 aria-expanded:hover:bg-white/20 motion-safe:transition-[background-color,filter] motion-safe:duration-150 ${FOCUS_RING}`
 
+/**
+ * The section that holds the grid of tiles, as a size container, so that the grid's columns follow the room the hub
+ * gives it and not the window (the hub is 342px, 320px or 352px wide, whatever the window is).
+ */
+export const TILE_SECTION_CLASS = '@container grid gap-2'
+
+/**
+ * The grid of tiles: two columns, and three once the section is 19.75rem (316px) wide. A tile of three columns takes
+ * 101px at the least, which holds the longest title ("Word Orchard", 89px at 13px) on one line with the tile's
+ * padding; the hub's 290px and 288px in a phone's and a tablet's window hold two columns, its 320px in a laptop's three.
+ */
+export const TILE_GRID_CLASS =
+  'grid grid-cols-2 gap-2 @min-[19.75rem]:grid-cols-3'
+
+/** The title under a tile's picture: one line, at the tile's edge, so that no title breaks over two lines. */
+export const TILE_TITLE_CLASS =
+  'text-xs leading-tight font-medium whitespace-nowrap text-neutral-100'
+
 /** What is inside a tile or a button, which gives a little under a press (never the control itself). */
 export const GIVE_CLASS =
   'motion-safe:transition-transform motion-safe:duration-150 motion-safe:group-active:scale-[.96]'

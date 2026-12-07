@@ -282,6 +282,8 @@
     border-radius: 12px;
     background: #141414;
     overflow-wrap: anywhere;
+    /* The card is the container the three panes' widths are measured against. */
+    container-type: inline-size;
   }
   .sp .wide {
     grid-column: 1/-1;
@@ -485,6 +487,12 @@
   .sp .cell:has(#sv-ww:checked) .live {
     grid-template-columns: 12rem 8px minmax(0, 1fr);
   }
+  /* In a card under 17rem the wide list takes 10rem, so that the detail pane keeps the width of "approved." */
+  @container (max-width: 17rem) {
+    .sp .cell:has(#sv-ww:checked) .live {
+      grid-template-columns: 10rem 8px minmax(0, 1fr);
+    }
+  }
   .sp .rw {
     position: relative;
     display: flex;
@@ -576,6 +584,12 @@
   }
   .sp .three .rw {
     padding: 0 8px;
+  }
+  /* In a card under 17rem the two lists take less, so that the detail pane keeps the width of "Invoice". */
+  @container (max-width: 17rem) {
+    .sp .three {
+      grid-template-columns: 4.25rem 8px 5.5rem 8px minmax(0, 1fr);
+    }
   }
   .sp .cell:has(#sv-hide:checked) .fold {
     grid-template-columns: minmax(0, 1fr);
