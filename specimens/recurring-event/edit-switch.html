@@ -549,6 +549,10 @@
   .sp .smp {
     min-width: 0;
   }
+  /* What a sample draws of the screen is as wide as the screen's own body (about 20rem), never the width of its column */
+  .sp .smp > * {
+    max-width: 20rem;
+  }
   .sp .kw {
     max-width: 32rem;
   }

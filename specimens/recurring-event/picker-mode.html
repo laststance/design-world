@@ -37,11 +37,7 @@
         >
         <p class="empty">No routine tasks. Nothing will be added by itself.</p>
       </div>
-      <p
-        class="count sub"
-        role="status"
-        style="font-weight: 600; color: #f5f5f5"
-      ></p>
+      <p class="count sub" role="status"></p>
       <details class="saved">
         <summary class="primary">Save routine</summary>
         <div class="done" role="status"><span class="n"></span></div>
@@ -51,46 +47,130 @@
   <section class="states" aria-labelledby="st-h">
     <h2 id="st-h">States</h2>
     <p class="intro">
-      The screen is live. Each state the idea has is named here.
+      The screen is live. Each look of a task's box, of the count and of the
+      Save routine button is held still here and named.
     </p>
-    <dl>
-      <div class="s">
-        <dt>Ticked</dt>
-        <dd>
-          A filled box means the task is added every day from tomorrow, and the
-          count under the list grows.
-        </dd>
-      </div>
-      <div class="s">
-        <dt>Nothing ticked</dt>
-        <dd>
-          The list says nothing will be added, so an empty choice is never a
-          silent one.
-        </dd>
-      </div>
-      <div class="s">
-        <dt>Saved</dt>
-        <dd>
-          Pressing Save routine says how many tasks will be added and from when.
-        </dd>
-      </div>
-      <div class="s">
-        <dt>Not today's list</dt>
-        <dd>
-          The title is "Every day" with a Routine tag and the save button says
-          "Save routine", so it is not taken for the screen that picks today's
-          tasks.
-        </dd>
-      </div>
-      <div class="s">
-        <dt>Hover, press and focus</dt>
-        <dd>
-          A row brightens its box under the pointer and darkens it while the row
-          is pressed; a blue ring stands off the box while the keyboard is on
-          it.
-        </dd>
-      </div>
-    </dl>
+    <ul class="keys">
+      <li class="k">
+        <div class="smp n-1" aria-hidden="true" inert>
+          <div class="card">
+            <div class="chk is-on">
+              <span class="box"></span><span>Reading</span>
+            </div>
+            <div class="chk"><span class="box"></span><span>Work</span></div>
+          </div>
+          <p class="count sub"></p>
+        </div>
+        <div class="kw">
+          <h3>Ticked</h3>
+          <p>
+            A filled box means the task is added every day from tomorrow, and
+            the count under the list grows.
+          </p>
+        </div>
+      </li>
+      <li class="k">
+        <div class="smp" aria-hidden="true" inert>
+          <div class="card">
+            <div class="chk"><span class="box"></span><span>Reading</span></div>
+            <div class="chk"><span class="box"></span><span>Work</span></div>
+            <p class="empty-note">
+              No routine tasks. Nothing will be added by itself.
+            </p>
+          </div>
+          <p class="count sub"></p>
+        </div>
+        <div class="kw">
+          <h3>Nothing ticked</h3>
+          <p>
+            The list says nothing will be added, so an empty choice is never a
+            silent one.
+          </p>
+        </div>
+      </li>
+      <li class="k">
+        <div class="smp" aria-hidden="true" inert>
+          <div class="saved">
+            <span class="primary is-open">Save routine</span>
+            <div class="msg">2 tasks will be added every day from tomorrow.</div>
+          </div>
+        </div>
+        <div class="kw">
+          <h3>Saved</h3>
+          <p>
+            Pressing Save routine says how many tasks will be added and from
+            when.
+          </p>
+        </div>
+      </li>
+      <li class="k">
+        <div class="smp" aria-hidden="true" inert>
+          <div class="top">
+            <span class="ttl">Every day</span><span class="tag">Routine</span>
+          </div>
+          <span class="primary">Save routine</span>
+        </div>
+        <div class="kw">
+          <h3>Not today's list</h3>
+          <p>
+            The title is "Every day" with a Routine tag and the save button says
+            "Save routine", so it is not taken for the screen that picks today's
+            tasks.
+          </p>
+        </div>
+      </li>
+      <li class="k">
+        <div class="smp" aria-hidden="true" inert>
+          <div class="set">
+            <span class="chk is-hover"><span class="box"></span></span
+            ><span class="chk is-on is-hover"><span class="box"></span></span
+            ><span class="primary is-hover">Save routine</span>
+          </div>
+        </div>
+        <div class="kw">
+          <h3>Hover</h3>
+          <p>
+            A row brightens its box under the pointer: an empty box's edge turns
+            light and a green one a shade lighter. The button's ground lightens
+            too. A touch screen has no hover.
+          </p>
+        </div>
+      </li>
+      <li class="k">
+        <div class="smp" aria-hidden="true" inert>
+          <div class="set">
+            <span class="chk is-hover is-active"
+              ><span class="box"></span></span
+            ><span class="chk is-on is-hover is-active"
+              ><span class="box"></span></span
+            ><span class="primary is-hover is-active">Save routine</span>
+          </div>
+        </div>
+        <div class="kw">
+          <h3>Press</h3>
+          <p>
+            A box turns a shade while its row is held: a green box darker, an
+            empty one lighter. The button darkens.
+          </p>
+        </div>
+      </li>
+      <li class="k">
+        <div class="smp" aria-hidden="true" inert>
+          <div class="set">
+            <span class="chk is-focus"><span class="box"></span></span
+            ><span class="chk is-on is-focus"><span class="box"></span></span
+            ><span class="primary is-focus">Save routine</span>
+          </div>
+        </div>
+        <div class="kw">
+          <h3>Focus</h3>
+          <p>
+            A blue ring stands off the box, or the button, while the keyboard is
+            on it.
+          </p>
+        </div>
+      </li>
+    </ul>
   </section>
 </main>
 <style>
@@ -123,8 +203,6 @@
   .sp h3,
   .sp p,
   .sp ul,
-  .sp dl,
-  .sp dd,
   .sp fieldset {
     margin: 0;
   }
@@ -176,7 +254,8 @@
     border-bottom: 1px solid #23262e;
     font-weight: 600;
   }
-  .sp .top h1 {
+  .sp .top h1,
+  .sp .top .ttl {
     font-size: 1rem;
     line-height: 1.3;
     font-weight: 600;
@@ -324,7 +403,8 @@
     font-size: 0.875rem;
     line-height: 1;
   }
-  .sp .chk:has(input:checked) .box {
+  .sp .chk:has(input:checked) .box,
+  .sp .chk.is-on .box {
     border-color: #6ee7b7;
     background: #6ee7b7;
   }
@@ -338,14 +418,22 @@
     transform: rotate(45deg);
     opacity: 0;
   }
-  .sp .chk:has(input:checked) .box::after {
+  .sp .chk:has(input:checked) .box::after,
+  .sp .chk.is-on .box::after {
     opacity: 1;
   }
+  /* A box that is ticked shows a hover of its own, a shade lighter: the plain hover stands under the rule above and
+     would show nothing on it */
   @media (hover: hover) {
     .sp .chk:hover .box {
       border-color: #d4d7de;
     }
+    .sp .chk:has(input:checked):hover .box {
+      border-color: #a7f3d0;
+      background: #8bf0c8;
+    }
   }
+  /* The press stands after the hover, since a pressed row is hovered too */
   .sp .chk:active .box {
     background: #3a3f4b;
   }
@@ -358,7 +446,7 @@
   }
   .sp .states {
     display: grid;
-    gap: 10px;
+    gap: 12px;
   }
   .sp .states h2 {
     font-size: 1rem;
@@ -368,24 +456,44 @@
     color: #b8bdc9;
     font-size: 0.875rem;
   }
-  .sp .states dl {
+  /* The key: a hairline over a sample and its words, in as many columns of 18rem as the room holds */
+  .sp .keys {
     display: grid;
-    gap: 8px;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+    gap: 24px 16px;
+    align-items: start;
   }
-  .sp .states .s {
-    padding: 10px 12px;
-    border: 1px solid #262a33;
-    border-radius: 10px;
-    background: #14171d;
+  .sp .k {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 12px;
+    min-width: 0;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
   }
-  .sp .states dt {
+  .sp .smp {
+    display: grid;
+    gap: 14px;
+    min-width: 0;
+  }
+  /* What a sample draws of the screen is as wide as the screen's own body (about 20rem), never the width of its column */
+  .sp .smp > * {
+    max-width: 20rem;
+  }
+  .sp .kw {
+    max-width: 32rem;
+  }
+  .sp .kw h3 {
     font-size: 0.875rem;
+    line-height: 1.4;
     font-weight: 600;
   }
-  .sp .states dd {
-    margin-top: 2px;
+  .sp .kw p {
+    margin-top: 4px;
     color: #b8bdc9;
     font-size: 0.875rem;
+    line-height: 1.4;
   }
   .sp .primary {
     display: inline-flex;
@@ -415,6 +523,45 @@
   .sp .primary:focus-visible {
     outline: 3px solid #7cb7ff;
     outline-offset: 3px;
+  }
+  /* The key's held copies of the hover, the press and the focus: plain classes, outside the hover media, so that the
+     picture of the state is the same on every device */
+  .sp .primary.is-hover {
+    background: #1b6b3a;
+  }
+  .sp .primary.is-active {
+    background: #0f3d21;
+  }
+  .sp .primary.is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 3px;
+  }
+  .sp .chk.is-hover .box {
+    border-color: #d4d7de;
+  }
+  .sp .chk.is-on.is-hover .box {
+    border-color: #a7f3d0;
+    background: #8bf0c8;
+  }
+  .sp .chk.is-active .box {
+    background: #3a3f4b;
+  }
+  .sp .chk.is-on.is-active .box {
+    background: #4cc79a;
+  }
+  .sp .chk.is-focus .box {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 3px;
+  }
+  .sp .set {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 24px;
+  }
+  .sp .set .chk {
+    min-height: 0;
+    padding: 0;
   }
   .sp .tag {
     display: inline-block;
@@ -464,14 +611,25 @@
   .sp .pick .chk:has(input:checked) {
     counter-increment: n;
   }
+  .sp .count {
+    color: #f5f5f5;
+    font-weight: 600;
+  }
   .sp .count::after {
     content: counter(n) ' selected';
   }
-  .sp .empty {
-    display: none;
+  /* One ticked task, in the key's first sample */
+  .sp .n-1 {
+    counter-reset: n 1;
+  }
+  .sp .empty,
+  .sp .empty-note {
     padding: 12px 14px;
     color: #f2d58a;
     font-size: 0.875rem;
+  }
+  .sp .empty {
+    display: none;
   }
   .sp .pick:not(:has(input:checked)) .empty {
     display: block;
@@ -480,7 +638,8 @@
     display: grid;
     gap: 8px;
   }
-  .sp .done {
+  .sp .done,
+  .sp .msg {
     margin-top: 10px;
     padding: 12px 14px;
     border: 1px solid #6ee7b7;
@@ -488,7 +647,8 @@
     background: #0e2a1c;
     font-size: 0.875rem;
   }
-  .sp details[open] .primary {
+  .sp details[open] .primary,
+  .sp .primary.is-open {
     background: #1b6b3a;
   }
   .sp .done .n::after {
