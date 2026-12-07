@@ -109,7 +109,7 @@ export const MINI_CAPTION_CLASS = 'mt-1 block text-xs text-neutral-300'
 /**
  * A button of the row, held in one look for the key: the same box as {@link TiltControls} draws (44 px tall, the arrow
  * first, 2 px less room on the arrow's side), less the pointer's cursor, since a sample is a picture. The look's colours
- * come from `PINNED_CONTROL_CLASS`.
+ * come from the pinned looks of a control that the transport specimens share.
  */
 export const TILT_FACE_CLASS =
   'inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-lg border px-4 pl-3.5 text-sm font-medium select-none'

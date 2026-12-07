@@ -100,7 +100,7 @@ export const MANAGER_COUNT_CLASS = 'ml-auto text-xs text-neutral-300'
 
 /**
  * A button of the manager held still in a sample of the state key: the shape and the colours of the site's quiet button
- * (`QUIET_BUTTON_CLASS`) less what the pointer and the keyboard add, since a sample is a picture and takes neither.
+ * less what the pointer and the keyboard add, since a sample is a picture and takes neither.
  */
 export const SAMPLE_QUIET_BUTTON_CLASS =
   'relative inline-flex h-10 any-pointer-coarse:h-11 shrink-0 items-center justify-center rounded-md border border-white/15 bg-white/5 px-3 text-sm font-medium text-neutral-100'

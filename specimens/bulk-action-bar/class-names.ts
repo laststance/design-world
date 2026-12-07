@@ -115,8 +115,8 @@ export const EMPTY_CLASS =
   'grid min-h-24 place-items-center rounded-lg border border-dashed border-white/25 px-3 text-center text-sm text-neutral-300'
 
 /**
- * The panel of the inspector held still in a sample of the state key: the live panel's box (`PACK_INSPECTOR_CLASS`) less
- * the sheet behaviour it takes below 768 px, since a sample stands in its own cell.
+ * The panel of the inspector held still in a sample of the state key: the live panel's box less the
+ * sheet behaviour it takes below 768 px, since a sample stands in its own cell.
  */
 export const SAMPLE_PANEL_CLASS =
   'flex flex-col gap-2 rounded-lg border border-white/10 bg-neutral-900 p-3 md:gap-3'
