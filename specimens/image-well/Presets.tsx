@@ -32,7 +32,7 @@ const CUSTOM_LOOK_ID = 'custom'
  * one radio group, and the one whose picture, colours and opacity all match the settings is the one in use; changing the
  * picture or the opacity by hand leaves the look custom, which a fourth card, "Custom look", says: it is dashed and empty
  * while a preset is in use, and solid and checked, with the picture in use, once the settings match none. It is never
- * pressed, so it is off for the keyboard and the pointer. Under the four cards, in Customize, stand the image well (a
+ * pressed, so it is off for the keyboard and the pointer. Under the four cards, in Customise, stand the image well (a
  * press, a drop or a paste takes a new picture), Choose image…, Remove image, the image layout and the opacity.
  *
  * Loaded through the specimen registry by the specimen host, on the specimen page of `image-well--presets`. The state a
@@ -123,7 +123,7 @@ export default function Presets(): ReactElement {
                 </span>
               </Radio.Root>
             </RadioGroup>
-            <h3 className="text-sm font-medium text-neutral-100">Customize</h3>
+            <h3 className="text-sm font-medium text-neutral-100">Customise</h3>
             <ThumbnailRow
               dispatch={dispatch}
               hintId={hintId}
