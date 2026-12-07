@@ -309,6 +309,20 @@
     font-weight: 600;
     cursor: pointer;
   }
+  /* The marker: a chevron of two borders at the row's end, down while the form is folded and up while it is open */
+  .sp .add summary::after {
+    content: '';
+    flex: none;
+    width: 7px;
+    height: 7px;
+    margin-left: auto;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: translateY(-2px) rotate(45deg);
+  }
+  .sp .add[open] > summary::after {
+    transform: translateY(2px) rotate(-135deg);
+  }
   @media (hover: hover) {
     .sp .add summary:hover {
       background: #2c2c2c;
@@ -432,6 +446,9 @@
 
   /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
   @media (prefers-reduced-motion: no-preference) {
+    .sp .add summary::after {
+      transition: transform 150ms ease-out;
+    }
     .sp details.add summary,
     .sp a.btn.primary {
       transition:

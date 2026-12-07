@@ -177,7 +177,7 @@ function heldOf(radius: string, extra = ''): string {
 }
 
 test(
-  'the shape measure names a surface as round as its holder far from it, one rounder than its holder near it, one over the concentric corner of a narrow gap, one rounder than a holder it fills and one under the floor of 2px',
+  'the shape measure names a surface as round as its holder far from it, one rounder than its holder near it, one over the concentric corner of a narrow gap, one rounder than a holder it fills, one under the floor of 2px and one inside a box that keeps its own shape',
   { tag: '@chromium' },
   async ({ page }) => {
     // Arrange
@@ -193,6 +193,12 @@ test(
       rounderThanWhatItFills: `<body style="margin: 0"><div class="holder" style="width: 300px; border-radius: 12px; background: #141414">${heldOf('16px')}</div></body>`,
       // A 6px holder with 5px between the edges: the concentric corner is 1px, which the floor makes 2px
       underTheFloor: holderOf(6, 4, heldOf('4px')),
+      // A device that keeps its own corner is not held to its holder, but what it holds is held to it
+      insideAnOwnShape: holderOf(
+        12,
+        24,
+        `<div class="device" data-own-shape="a phone's own corner, which belongs to the device" style="padding: 4px; border-radius: 20px; background: #222">${heldOf('18px')}</div>`,
+      ),
     }
 
     // Act
@@ -233,6 +239,12 @@ test(
         compared: 1,
         faults: [
           'div.held (4px) in div.holder (6px), 5px in: takes at most 2px',
+        ],
+      },
+      insideAnOwnShape: {
+        compared: 1,
+        faults: [
+          'div.held (18px) in div.device (20px), 4px in: takes at most 16px',
         ],
       },
     })
@@ -284,7 +296,6 @@ test(
           'data-own-shape="the bad example of a nested corner, drawn on purpose"',
         ),
       ),
-      holderOwnShape: `<body style="margin: 0"><div data-own-shape="a device's bezel is the device's own shape" style="box-sizing: border-box; width: 300px; padding: 4px; border-radius: 8px; background: #141414">${heldOf('16px')}</div></body>`,
     }
 
     // Act
@@ -307,7 +318,6 @@ test(
       noFill: { compared: 0, faults: [] },
       floorOfTwo: { compared: 1, faults: [] },
       ownShape: { compared: 0, faults: [] },
-      holderOwnShape: { compared: 0, faults: [] },
     })
   },
 )

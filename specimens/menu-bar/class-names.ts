@@ -7,9 +7,12 @@ import { MENU_POPUP_CLASS } from '../shared/popup-class-names.ts'
  * rules that a button's menu does not (a switch is at once, and the outline is the keys').
  */
 
-/** The made-up window: a title strip, the menu bar and the note. */
+/**
+ * The made-up window: a title strip, the menu bar and the note. Its 8 px corner is under the 12 px of the card that
+ * holds it, which stands 17 px away.
+ */
 export const WINDOW_CLASS =
-  'overflow-hidden rounded-xl border border-white/15 bg-neutral-950'
+  'overflow-hidden rounded-lg border border-white/15 bg-neutral-950'
 
 /** The window's title strip. It is only a picture of a title, so it takes no focus. */
 export const TITLE_STRIP_CLASS =
@@ -44,9 +47,12 @@ export const RULER_CLASS =
 /** The note: a few lines of made-up text in the window. */
 export const NOTE_CLASS = 'grid gap-2 p-4 text-neutral-100'
 
-/** A sample of the state key that holds a whole bar. */
+/**
+ * A sample of the state key that holds a whole bar. The triggers it holds have 6 px corners and stand 5 px in (4 px of
+ * padding and 1 px of border), so its corner is 12 px: the held corner plus the room, as a concentric corner is.
+ */
 export const SAMPLE_BAR_CLASS =
-  'flex items-center gap-0.5 rounded-md border border-white/10 bg-neutral-900/70 p-1 [&>span]:px-2'
+  'flex items-center gap-0.5 rounded-xl border border-white/10 bg-neutral-900/70 p-1 [&>span]:px-2'
 
 /**
  * The popup of one menu of the bar: the shared surface, with two changes of the bar's own.
@@ -63,7 +69,7 @@ export const BAR_POPUP_CLASS = `group/menu ${MENU_POPUP_CLASS} motion-safe:data-
 
 /** The shape of an item of the bar's menus: 40 px tall with a mouse, 44 px on a device with a touch screen. */
 const BAR_ITEM_SHAPE_CLASS =
-  'flex min-h-10 any-pointer-coarse:min-h-11 cursor-default select-none items-center gap-2 rounded-lg px-3 py-1.5 outline-0 data-disabled:pointer-events-none data-disabled:text-neutral-500 active:brightness-75'
+  'flex min-h-10 any-pointer-coarse:min-h-11 cursor-default select-none items-center gap-2 rounded-md px-3 py-1.5 outline-0 data-disabled:pointer-events-none data-disabled:text-neutral-500 active:brightness-75'
 
 /**
  * What the highlight of an item draws, by who lit it (`data-lit-by` on the popup, set from the reason of Base UI's

@@ -294,8 +294,8 @@ function faultOfPair(
  * Reads every surface of the page that stands inside a rounded surface and lists those whose radius breaks the rule: as
  * round as, or rounder than, the holder's, or rounder than the holder's radius minus the gap where the gap is narrower
  * than that radius. A capsule or a circle is its own shape, a box that lies outside its holder is left alone, and an
- * element that carries `data-own-shape` (with its reason written in it) is neither held to its holder nor holds
- * what is inside it to itself.
+ * element that carries `data-own-shape` (with its reason written in it) is not held to the surface that holds it; what
+ * it holds is still held to it.
  *
  * @returns How many surfaces were compared, and a line for each that breaks the rule.
  *
@@ -325,8 +325,8 @@ export function readShapeFaults(): ShapeReading {
       continue
     }
     const holder = holderOf(element)
-    // A surface that stands on the page, or in a holder that keeps its own shape, has nothing to be round beside
-    if (holder === null || holder.hasAttribute('data-own-shape')) {
+    // A surface that stands on the page has nothing to be round beside
+    if (holder === null) {
       continue
     }
     const gap = gapBetween(rect, holder.getBoundingClientRect())
