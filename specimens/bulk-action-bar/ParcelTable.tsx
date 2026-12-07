@@ -109,7 +109,7 @@ export default function ParcelTable(): ReactElement {
               <thead>
                 <tr>
                   <th
-                    className={`${HEAD_CELL_CLASS} w-14 text-center`}
+                    className={`${HEAD_CELL_CLASS} w-14 text-center [&>[role=checkbox]]:mx-auto [&>[role=checkbox]]:flex`}
                     scope="col"
                   >
                     <ParcelCheckbox

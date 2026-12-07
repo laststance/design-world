@@ -77,7 +77,7 @@ function Banner({ dispatch }: SectionProps): ReactElement {
           <div className="size-24 rounded-full bg-white/25" />
         </div>
       </div>
-      <p className="mb-3 inline-block rounded-full bg-white/20 px-3 py-0.5 text-xs font-semibold">
+      <p className="mb-3 block w-fit rounded-full bg-white/20 px-3 py-0.5 text-xs font-semibold">
         New season
       </p>
       <h2 className="max-w-md text-2xl font-bold" id="launcher-banner">

@@ -27,7 +27,7 @@ const PARAGRAPHS: readonly string[] = [
 export function ArticlePage(): ReactElement {
   return (
     <article className={`${COLUMN_CLASS} scroll-mt-24 pt-12`} id="article">
-      <span className="inline-block rounded-md bg-white/10 px-2.5 py-1 text-xs font-medium text-neutral-100">
+      <span className="block w-fit rounded-md bg-white/10 px-2.5 py-1 text-xs font-medium text-neutral-100">
         Company
       </span>
       <h1 className="mt-4 text-4xl leading-[1.1] font-medium tracking-tight text-balance text-white">

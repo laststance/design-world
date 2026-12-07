@@ -1474,6 +1474,8 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
       '@chromium',
       '@chromium',
       '@chromium',
+      '@chromium',
+      '@chromium',
     ],
     'specimen-feedback.spec.ts': ['@chromium', '@chromium'],
     'specimen-fit.spec.ts': [
