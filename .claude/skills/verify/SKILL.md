@@ -56,6 +56,7 @@ A journey is a `*.journey.ts` file of Playwright tests that use `journeyTest` fr
 .claude/skills/verify/verify.sh run <journey> -- --grep "keyboard"                                   # Playwright options after --
 ```
 
+- `-- --project iphone` after `--project chromium` runs both in one run; the run's folder names the first.
 - Projects (`tests/verify/verify.config.ts`), the names of the E2E suite: `chromium` (Desktop Chrome, 1280 by 720),
   `firefox`, `webkit` (Desktop Safari), `iphone` (iPhone 15: WebKit, a 393 by 659 window, touch, `isMobile`) and `ipad`
   (iPad Pro 11: WebKit, 834 by 1194, touch). A test tagged `@touch` runs on `iphone` and `ipad` only, one tagged `@desktop` on the other three only.
