@@ -1,40 +1,21 @@
 import { useReducer, useState } from 'react'
-import type { ReactElement, ReactNode } from 'react'
+import type { KeyboardEvent, ReactElement, ReactNode } from 'react'
 
+import { isEscapeOfPage } from '../escape-key.ts'
+import { StateKeyList } from '../shared/StateKeyList.tsx'
+import type { NamedState } from '../shared/StateKeyList.tsx'
+
+import { PANEL_WORDS } from './bar-controls.ts'
+import type { BarControls, DeskState, PanelId } from './bar-controls.ts'
+import { BarContents, BarSample } from './BarParts.tsx'
+import { BAR_CONTAINER_CLASS, BAR_FRAME_CLASS } from './class-names.ts'
 import {
   macroReducer,
   PHASE_STATUS_LINE,
   PHASE_WORDS,
   PHASES,
 } from './macro-model.ts'
-import type { MacroPhase } from './macro-model.ts'
-
-/** The three panels a button of the bar opens. */
-export type PanelId = 'steps' | 'log' | 'settings'
-
-/** What a layout of the bar gets from the desk: the phase and what its controls do. */
-export interface BarControls {
-  /** The phase of the macro player. */
-  readonly phase: MacroPhase
-  /** The panels that are open now. */
-  readonly openPanels: readonly PanelId[]
-  /** Opens a closed panel, or closes an open one. */
-  readonly onTogglePanel: (panel: PanelId) => void
-  /** Stops the macro. */
-  readonly onStop: () => void
-  /** Clears a stop, which takes the macro back to idle. */
-  readonly onClear: () => void
-  /** Answers the question a waiting macro asked, so that it plays on. */
-  readonly onAnswer: () => void
-}
-
-/** One named state of a layout, for the list under the desk. */
-export interface DeskState {
-  /** The state's name. */
-  readonly name: string
-  /** One sentence about what it looks like in this layout. */
-  readonly text: string
-}
+import { ScreenPanels } from './ScreenPanels.tsx'
 
 /** What {@link Desk} draws. */
 interface DeskProps {
@@ -50,26 +31,44 @@ interface DeskProps {
   readonly lead?: (bar: BarControls) => ReactNode
 }
 
-/** The words of the panel readout. */
-const PANEL_WORDS: Readonly<Record<PanelId, string>> = {
-  steps: 'Steps',
-  log: 'Log',
-  settings: 'Settings',
-}
+/** The grey lines of the made-up screen, one width each: a page of text that the panels lie over, as full as the screen is tall. */
+const PLACEHOLDER_LINES: readonly string[] = [
+  'w-2/5',
+  'w-4/5',
+  'w-3/5',
+  'w-2/3',
+  'w-1/2',
+  'w-3/4',
+  'w-2/5',
+  'w-5/6',
+  'w-3/5',
+  'w-2/3',
+  'w-1/2',
+  'w-4/5',
+  'w-2/5',
+  'w-3/5',
+]
 
 /**
  * The made-up desktop every menu bar extra layout runs on: the menu bar along the top of a screen with the macro player's part
- * at its right end, a screen below it, a switch that puts the macro in any phase (so that each look can be reached
- * without waiting), a status line that says the phase in words, and the list of the layout's states.
+ * at its right end, a screen below it that draws the panels the bar's buttons open (each over the grey lines, in a place of
+ * its own, so that the screen keeps its height), a switch that puts the macro in any phase (so that each look can be
+ * reached without waiting), a status line that says the phase in words, and the key of the layout's states.
+ *
+ * The key draws each state as the layout's own part of the bar, held in that state ({@link BarSample}): the same functions
+ * that draw the live bar draw it, with a fixed phase and controls that do nothing.
  *
  * The five layouts (notch island, stop pill, icon ring, overflow and leading chip) render it and draw only the part of
  * the bar that differs.
  *
- * The bar is one row from 640 px up: the chip when the layout has one, the status line (which takes the room that is
- * left and ends in an ellipsis where it is too long) and the macro's controls at the right end. Under 640 px, where the
+ * The bar is one row where its screen is 38rem (608 px) wide or more: the chip when the layout has one, the status line (which takes the room that is
+ * left and ends in an ellipsis where it is too long) and the macro's controls at the right end. Under it, where the
  * controls alone fill most of a phone's width (292 px in the stage's window), the status line keeps its place at the
  * start of a row of its own, and the controls stand together on the row under it, at the right end: a phase that adds
  * a control (Answer) takes room at their left and moves none of the others.
+ *
+ * Escape closes the panel that was opened last, wherever the focus is. A popup of the bar that is open (the island, the fan)
+ * takes the first Escape, and the panel the second.
  *
  * @param props - The layout's title, its sentence, its named states and the function that draws its part of the bar.
  * @returns The desk.
@@ -107,9 +106,35 @@ export function Desk({
     onAnswer: () => {
       dispatch({ type: 'answer' })
     },
+    isPinned: false,
+    isHeld: false,
+  }
+  // The key draws each state of the layout as the layout's own part of the bar, held in that state
+  const namedStates: readonly NamedState[] = states.map((state) => ({
+    id: state.id,
+    name: state.name,
+    description: state.text,
+    sample: (
+      <BarSample lead={lead} state={state}>
+        {children}
+      </BarSample>
+    ),
+  }))
+  // Escape closes the panel that was opened last, wherever the focus is; a popup of the bar that is open takes it first
+  const closeLastPanel = (event: KeyboardEvent): void => {
+    const lastPanel = openPanels.at(-1)
+    // Nothing is open, or the key is an input method's: the page leaves it alone
+    if (lastPanel === undefined || !isEscapeOfPage(event.nativeEvent)) {
+      return
+    }
+    bar.onTogglePanel(lastPanel)
+    event.preventDefault()
   }
   return (
-    <div className="mx-auto flex w-full max-w-4xl min-w-0 flex-col gap-4 p-3 text-neutral-100">
+    <div
+      className="mx-auto flex w-full max-w-4xl min-w-0 flex-col gap-4 p-3 text-neutral-100"
+      onKeyDown={closeLastPanel}
+    >
       <header>
         <h1 className="text-lg font-semibold">{heading}</h1>
         <p data-specimen-intro className="mt-1 text-sm text-neutral-300">
@@ -118,9 +143,9 @@ export function Desk({
       </header>
       <section
         aria-label="A screen with a menu bar along its top"
-        className="rounded-xl border border-white/15 bg-neutral-900"
+        className={`${BAR_CONTAINER_CLASS} rounded-xl border border-white/15 bg-neutral-900`}
       >
-        <div className="flex min-h-14 flex-wrap items-center gap-x-3 gap-y-1 rounded-t-xl bg-slate-800 px-3 py-2 sm:flex-nowrap sm:py-1">
+        <div className={`${BAR_FRAME_CLASS} rounded-t-xl bg-slate-800`}>
           <span
             aria-hidden="true"
             className="hidden shrink-0 gap-4 text-sm text-neutral-300 lg:flex"
@@ -129,21 +154,28 @@ export function Desk({
             <span>Edit</span>
             <span>View</span>
           </span>
-          {lead === undefined ? null : lead(bar)}
-          <p className="min-w-0 flex-1 truncate text-sm text-neutral-200">
-            {PHASE_STATUS_LINE[phase]}
-          </p>
-          <div className="min-w-0 basis-full sm:ml-auto sm:basis-auto">
-            {children(bar)}
-          </div>
+          <BarContents
+            bar={bar}
+            lead={lead}
+            statusLine={PHASE_STATUS_LINE[phase]}
+          >
+            {children}
+          </BarContents>
         </div>
-        <div
-          aria-hidden="true"
-          className="grid min-h-44 content-start gap-3 p-4"
-        >
-          <span className="h-3 w-2/5 rounded bg-white/15" />
-          <span className="h-3 w-4/5 rounded bg-white/10" />
-          <span className="h-3 w-3/5 rounded bg-white/10" />
+        {/* The screen keeps its height whichever panels are open: the panels lie over the grey lines, each in its own place */}
+        <div className="@container/screen relative">
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 grid content-start gap-3 overflow-hidden p-4"
+          >
+            {PLACEHOLDER_LINES.map((width, index) => (
+              <span
+                className={`h-3 rounded ${width} ${index === 0 ? 'bg-white/15' : 'bg-white/10'}`}
+                key={`${width}-${String(index)}`}
+              />
+            ))}
+          </div>
+          <ScreenPanels openPanels={openPanels} />
         </div>
       </section>
       <fieldset className="grid gap-2">
@@ -182,22 +214,10 @@ export function Desk({
             : openPanels.map((panel) => PANEL_WORDS[panel]).join(', ')}
         </p>
       </div>
-      <section aria-labelledby="bar-states">
-        <h2 className="text-base font-semibold" id="bar-states">
-          States
-        </h2>
-        <dl className="mt-2 grid gap-2 sm:grid-cols-2">
-          {states.map((state) => (
-            <div
-              className="rounded-lg border border-white/10 bg-neutral-900/50 p-3"
-              key={state.name}
-            >
-              <dt className="text-sm font-semibold">{state.name}</dt>
-              <dd className="mt-1 text-sm text-neutral-300">{state.text}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
+      <StateKeyList
+        intro="Each state of this layout's part of the bar, held still in the same parts as the live bar above. The bar above is the real thing."
+        states={namedStates}
+      />
     </div>
   )
 }

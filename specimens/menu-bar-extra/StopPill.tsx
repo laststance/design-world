@@ -2,37 +2,50 @@ import type { ReactElement } from 'react'
 
 import { AppScreen } from '../shared/AppScreen.tsx'
 
+import type { DeskState } from './bar-controls.ts'
 import { BAR_ROW_CLASS } from './class-names.ts'
 import { Desk } from './Desk.tsx'
-import type { DeskState } from './Desk.tsx'
 import { PanelButtons } from './PanelButtons.tsx'
 import { StatePill } from './StatePill.tsx'
 
-/** The states of the stop pill, named. */
+/** The states of the stop pill, named; each is drawn as a sample of the key by the pill itself. */
 const STATES: readonly DeskState[] = [
   {
+    id: 'playing',
     name: 'Playing',
-    text: 'A red pill: a pulsing dot, "Playing" and a stop square. The whole pill is the stop.',
+    text: 'A red pill: a dot, "Playing" and a stop square (the dot pulses on the live bar). The whole pill is the stop.',
+    phases: ['playing'],
   },
   {
+    id: 'hover-focus',
     name: 'Hover and focus',
     text: 'The word "Playing" turns into "Stop" and the pill brightens, so a press is no surprise.',
+    phases: ['playing'],
+    isHeld: true,
   },
   {
+    id: 'waiting',
     name: 'Waiting for you',
     text: 'An amber pill of the same width says "Waiting for you"; pressing it answers the question.',
+    phases: ['waiting'],
   },
   {
+    id: 'stopped',
     name: 'Stopped',
     text: 'An outlined pill with a return arrow says "Clear stop"; pressing it takes the macro back to idle.',
+    phases: ['stopped'],
   },
   {
+    id: 'idle',
     name: 'Idle',
-    text: 'A quiet pill says "Idle". It holds no action, and the words stay on screen.',
+    text: 'A quiet pill says "Idle". It has nothing to do, so it answers no pointer, but it stays on the Tab path and the words stay on screen.',
+    phases: ['idle'],
   },
   {
+    id: 'same-width',
     name: 'Same width',
-    text: 'The pill keeps one width in every phase, so the panel buttons beside it never move.',
+    text: 'The pill is as wide in Idle as in Waiting for you, so the panel buttons beside it never move.',
+    phases: ['waiting', 'idle'],
   },
 ]
 
