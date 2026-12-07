@@ -41,11 +41,14 @@ async function draw(isWorking: boolean): Promise<void> {
 }
 
 test('before the work the live line is on the page and empty, over an invisible copy of the sentence that holds its room', async () => {
-  // Arrange and Act
+  // Arrange
+  const line = (): Element | null => container.querySelector('[role="status"]')
+
+  // Act
   await draw(false)
 
   // Assert
-  expect(container.querySelector('[role="status"]')?.textContent).toBe('')
+  expect(line()?.textContent).toBe('')
   expect(
     container
       .querySelector('[aria-hidden="true"]')

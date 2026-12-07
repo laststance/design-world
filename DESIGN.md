@@ -1158,8 +1158,9 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   copy of a sentence for a reader or a test to find), so that its box is as tall as the tallest sentence at the width the
   page has now (`specimens/shared/ReservedNote.tsx`; `specimens/shared/ReservedLines.tsx`, which keeps an icon's width in
   front, for an error line under a box); two lists that exchange rows (a workspace to the trash and back) are as tall
-  together whichever way the rows are shared: an empty list says so beside its heading, where it adds no row, and lets go
-  of the gap a row's neighbour would have had (`empty:-mb-2`, `specimens/toast/undo-class-names.ts`). The sentences are
+  together whichever way the rows are shared: each workspace keeps its place in the list while it is in the trash, empty and
+  dashed, and the trash holds the room of four rows (`PLACE_CLASS`, `TRASH_CLASS`, `specimens/toast/undo-class-names.ts`).
+  The sentences are
   read from the model, never typed a second time.
   What a reader types into the line is the one thing that cannot be reserved. The States key, and the
   button that was pressed, are measured against the page's heading before and after every press, at 342, 390, 768 and
@@ -2743,3 +2744,26 @@ more>"`, and the test leaves that file out: a rule has no list of exceptions kep
   drawn as the button, so that Escape closes the list, a pick closes it, a keyboard opens and moves through it, and a phone
   shows its own picker; the open list is shown as a picture (`inert`, `aria-hidden`), the way a held-on state is. Test:
   `tests/site/pop-up-button.spec.ts`.
+- **One-off faults of how single specimens behave** (the version round 3, slice S3: `pr318-vl-101`, `pr318-dr-101`, `pr318-wd-101`,
+  `pr318-wd-102`, `pr318-mi-101`, `pr265-dr-101`, `pr265-mi-102`, `pr265-wd-105`, `pr251-wd-101`, `pr265-wd-103`, `pr265-mi-103`,
+  `pr265-dr-102`, `pr306-wd-103`, `pr306-wd-101`, `pr279-wd-101`, `pr279-wd-102`). What each page does is held by a test of
+  its own, in `tests/site/interaction-one-offs.spec.ts`, and each rule above holds for it as it holds for the others. The
+  decisions that the rules left open: a row that goes to the trash leaves its **place** standing, empty and dashed, until it
+  is put back (the undo toast's list: no row slides, by a mouse, a finger or the keyboard, so the key and every Move to trash
+  stay where they were), and the trash holds the room of four rows from the first frame; a list with one trash and an Undo in
+  its foot (the resource list) leaves the **room** of a row that a press removed until the pointer leaves the list (a finger's:
+  1.5 seconds later), puts the focus on the next row's Remove button and scrolls nothing (`focus({ preventScroll: true })`),
+  and never on a control in the foot, which scrolled the window 365px; a toast comes and goes by `data-phase` (`entering`,
+  `shown`, `leaving`, 200ms on `opacity` and `translate`), a toast that replaces another leaves under it so that the two
+  cross-fade, a toast that is on the page when the specimen opens has no entrance, and a toast that leaves is `inert` and
+  hidden from assistive technology from its first frame (`specimens/toast/use-toast-layers.ts`; one frame under reduced
+  motion); the promo card stands in a slot of its own above the key like the other toasts; a dialog's waiting line stands
+  **under** its buttons, over an invisible copy of its sentence, so that the centred card does not grow when the work starts
+  (`specimens/confirmation-dialog/WorkingLine.tsx`); the virtual keyboard sticks to the foot of the screen while it is raised
+  and only a field that it would cover is scrolled above it (`scrollDeltaToClearKeyboard`), so that a press on a field in view
+  moves nothing; a copy button's glyphs all stand in one cell and cross-fade, so that the button is never empty between two
+  of them, and its refusal line names the keys that copy by hand only where the main pointer is not a finger; a log that is
+  read from its end opens on its last lines (a column that stacks from its foot, `flex-direction: column-reverse`); a
+  catalogue page holds 24 cards, so that its grid is taller than a laptop's window and the one box that scrolls; a
+  quick-action menu that the keyboard opened has its first shortcut focused; the label of a button on a rail stands on one
+  line. Test: `tests/site/interaction-one-offs.spec.ts` reads each of them, and fails on the build of f916adbc.

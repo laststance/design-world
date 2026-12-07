@@ -38,10 +38,11 @@ export function listSlotsOf<Item extends { readonly id: string }>(
   rooms: readonly HeldRoom[],
 ): ListSlot<Item>[] {
   const slots: ListSlot<Item>[] = items.map((item) => ({ type: 'item', item }))
-  // Each room goes back to the place its row stood at, the upper ones first so that the lower places stay true
+  // A room whose row is back in the list holds nothing
   const stillRooms = rooms.filter(
     (room) => !items.some((item) => item.id === room.id),
   )
+  // Each room goes back to the place its row stood at, the upper ones first so that the lower places stay true
   for (const room of stillRooms.toSorted((a, b) => a.index - b.index)) {
     slots.splice(Math.min(room.index, slots.length), 0, {
       type: 'room',

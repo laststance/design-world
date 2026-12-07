@@ -643,8 +643,9 @@ test.describe('the glyph of the copy button', () => {
         await new Promise((resolve) => {
           requestAnimationFrame(resolve)
         })
+        // The glyph of the busy ring is the one that arrives at the press, in a cell of its own beside the three that are away
         const computed = getComputedStyle(
-          button.querySelector('span') ?? button,
+          button.querySelector('[data-glyph="copying"]') ?? button,
         )
         return {
           scale: computed.scale,
@@ -681,7 +682,10 @@ test.describe('the glyph of the copy button', () => {
         await new Promise((resolve) => {
           requestAnimationFrame(resolve)
         })
-        const transitions = (button.querySelector('span') ?? button)
+        // The glyph of the busy ring arrives at the press, in a cell of its own beside the three that are away
+        const transitions = (
+          button.querySelector('[data-glyph="copying"]') ?? button
+        )
           .getAnimations()
           .filter((animation) => animation instanceof CSSTransition)
         // The first keyframe of a transition is the value it starts from

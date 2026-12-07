@@ -151,7 +151,7 @@ test.describe('the undo toast, with a mouse on a laptop', () => {
     expect(crossed.length).toBeGreaterThanOrEqual(3)
     expect(
       crossed.every((picture) => {
-        const sum = picture[0].opacity + picture[1].opacity
+        const sum = picture.reduce((total, look) => total + look.opacity, 0)
         return sum > 0.9 && sum < 1.1
       }),
     ).toBe(true)
@@ -445,6 +445,7 @@ for (const { name, size, isTouch } of [
   })
 }
 
+// Each window of a phone and of the stage's phone
 for (const width of [342, 390]) {
   // protects=the two attribute chips under a field stand a gap apart when they wrap; fails_when=the second chip lies over the first; no_claim=the chips' words
   test(`the two attribute chips of a field never overlap, wrapped or not, at ${String(width)} px`, async ({
@@ -534,6 +535,7 @@ test.describe('the scheduler, with a finger on a phone', () => {
   })
 })
 
+// Each window where the rail stands beside the board
 for (const width of [1024, 1280]) {
   // protects=a button's label stands on one line wherever the page lays its buttons out; fails_when=Show the suggestion again breaks over two lines in the rail; no_claim=the other buttons of the page
   test(`"Show the suggestion again" stands on one line at ${String(width)} px`, async ({
@@ -736,6 +738,7 @@ for (const { name, size, isTouch } of [
   })
 }
 
+// Each window the rule holds in
 for (const width of [342, 390, 768, 1280]) {
   // protects=a sample of the list's key holds the title of a row on the line the live row holds it; fails_when=a title breaks over two lines in a column of 100px; no_claim=the live row, whose title is cut with an ellipsis by design
   test(`every title in the samples of the list's key stands on one line at ${String(width)} px`, async ({

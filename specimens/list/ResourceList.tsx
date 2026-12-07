@@ -100,6 +100,7 @@ export default function ResourceList(): ReactElement {
   useEffect(() => {
     const before = previousRemoval.current
     previousRemoval.current = state.removal
+    // The message went while the focus was on it, so that nothing the reader can use has the focus any more
     if (
       before !== null &&
       state.removal === null &&

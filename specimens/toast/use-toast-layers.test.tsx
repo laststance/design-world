@@ -88,8 +88,11 @@ async function pass(ms: number): Promise<void> {
 }
 
 test('a toast that is on the page when the specimen opens stands in its place with no entrance', async () => {
-  // Arrange and Act
-  await draw(FIRST)
+  // Arrange
+  const first = FIRST
+
+  // Act
+  await draw(first)
 
   // Assert
   expect(container.textContent).toBe('1:shown')

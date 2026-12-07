@@ -136,6 +136,7 @@ export function PhaseIcon({ phase }: PhaseIconProps): ReactElement {
       {PHASES.map((glyphPhase) => (
         <span
           className={`${GLYPH_CELL_CLASS} ${glyphPhase === phase ? GLYPH_SHOWN_CLASS : GLYPH_AWAY_CLASS}`}
+          data-glyph={glyphPhase}
           key={glyphPhase}
         >
           {glyphOf(glyphPhase, glyphPhase === phase)}
