@@ -250,6 +250,33 @@ A reference site about interface design for developers who build UI with a codin
   machine at rest an English question's reorder takes a median of 52 ms (p90 65 ms), a Japanese question nothing more.
   The proof, asked once: 170 of 180 (English 85, Japanese 85), as before. The held half, asked once: 326 of 360
   (English 169 of 178, Japanese 157 of 182). C is a read set from now on: the next round must write its own.
+- Round 13 (2026-12-08, issue #417) gave a question that holds a Japanese character a reranker of its own. Round 7's
+  fusion, the order a Japanese question had, missed 39 of A's 442 Japanese questions and 56 of C's 447, most within the
+  first 30 rows, and the meaning was the weak side (the entry beyond the 30th by the meaning alone for a third of the
+  misses). Measured on A, C and round 11's training set T (1,536 Japanese questions; B unread): a second table,
+  `hotchpotch/static-embedding-japanese` (MIT), fused with no fitting moved A and C by -5 to +7; whole words of
+  `Intl.Segmenter('ja')` beside the pairs lowered A and C in every form (so the engines' segmenters were not compared); a
+  reranker over 50 rows gained nothing over 30; the English words the vocabulary gives a question, as features, gained
+  nothing. A reranker over round 11's features and the second table's cosine and late interaction of each text gave a
+  three-fold cross-validation over the entries of T, A and C a paired gain of +26 at 512 numbers (+27 at 1,024, +23 at
+  256, +18 without the table). The candidate was written down at 00:39:16 JST, before the set that judged it existed:
+  those weights, fitted at L2 10 on the 1,536 questions, at 512 numbers, a page that is no entry keeping its place (its
+  weight was taught by 10 rows of 1,536), English as round 12 ranks it; the bar, Japanese wins minus losses of at least
+  1 % of the new set's Japanese questions and every English row in place. The set D: four fresh writers (opus), from
+  each entry's title, area and names to avoid, wrote 1,844 questions; the proof's guards dropped 530, and a script
+  dropped 499 near a question of the proof, the held half, A, B, C or T, printing counts only; 815 stayed (English 389,
+  Japanese 426, 406 entries). Scored once: Japanese 374 to 386 (+15, -3; first one 310 to 322), English 348 with every
+  row in place, the harness agreeing with `searchRoutes` on every place. Built into the patch (`rerankFused` with
+  `RERANK_WEIGHTS_JAPANESE`; the dialog's client fetches `/search-meaning-ja.bin.gz` the first time a question holds a
+  Japanese character, `holdsJapanese`), it gives every Japanese question of A, C, T and D the harness's place and every
+  English question round 12's. The Japanese table is cut by `pnpm meaning:make` (`JAPANESE_MODEL` in
+  `lib/search-meaning-model-files.ts`, a fixed revision and the files' hashes) into `features/search-meaning/data-ja/`,
+  and its file weighs 4,215,004 bytes gzipped, fetched only for a question that holds a Japanese character
+  (`tests/site/search-meaning.spec.ts` counts the requests). In Chromium on the development machine (load average 5 to 7) a Japanese question's reorder takes a median of 135 ms (p90 157 ms) and its whole answer 170 ms (p90 197 ms), an
+  English one's reorder 60 ms (p90 69 ms) as before. The proof, asked once: 172 of 180 (95.6 %; English 85 of 90,
+  Japanese 87 of 90), over the 171 it needs. D is a read set
+  from now on (`lib/search-round13-questions.json`, 814 questions: one of D's that the development set's guard catches
+  and the proof's `flagOf` did not is left out); the next round must write its own.
 - The same patch also changes what a reader sees of a search, and none of how it ranks (the little words, the plural
   fold and the separator moved from `orama-index.ts` to `src/search/words.ts`, which the dialog's marks read too):
   the dialog's `highlight` marks whole words the way the index matches them, its windows of text begin and end
@@ -379,8 +406,9 @@ A reference site about interface design for developers who build UI with a codin
   - `galleries/`: the Galleries page's two lists and the pick page (`gallery-lists.ts`, `pick-view.ts`,
     `gallery-markdown.ts`, `GalleryRows.astro`, `PickRows.astro`, `PickPage.astro`).
   - `licence/`: the licence page's links. `page-actions/`: "Copy page" and "Report a problem".
-  - `search-meaning/`: the meaning layer's file (`meaning-file.ts` packs the committed table in `data/` with the entries'
-    vectors; `meaning-endpoint.ts` is the prerendered route `/search-meaning.bin.gz`, an entry point of `.fallowrc.json`),
+  - `search-meaning/`: the meaning layer's files (`meaning-file.ts` packs the committed table in `data/` with the entries'
+    vectors, and the Japanese table in `data-ja/` the same way; `meaning-endpoint.ts` and `meaning-ja-endpoint.ts` are
+    the prerendered routes `/search-meaning.bin.gz` and `/search-meaning-ja.bin.gz`, entry points of `.fallowrc.json`),
     the model's licence (`data/LICENSE-MODEL.txt`), the tokenizer's proof against the model's own and the budget of the
     file (`tokenizer.test.ts`, `meaning-budget.test.ts`). The maker's modules are in `lib/search-meaning-*.ts`
     (`lib/search-meaning.ts` is the one file that imports the layer of Blume's patch) and `scripts/make-search-meaning.ts`.
@@ -442,7 +470,7 @@ no-preference`.
   `CHANGELOG.md`: the counts of the catalog and the names added since the last tag.
   `search-dev-set.ts` (`pnpm search:dev`, after `pnpm build`) ranks the development questions with the search box's own
   engine and prints the top-3 rate (by language, by area and by group, a group being a file) and the misses. The
-  questions are in eight files of `lib/`:
+  questions are in nine files of `lib/`:
   `search-dev-questions.json` (the first set, tuned on), `search-fresh-questions.json` (one English and one Japanese
   question for each of 183 entries, written by subagents that saw only the title and the area),
   `search-spent-questions.json` (round 3's held half: asked at the end of round 3, so read like the others since),
@@ -451,14 +479,15 @@ no-preference`.
   reviewers typed into the deployed box), `search-names-questions.json` (the Japanese names of plain parts that a
   reviewer typed alone, katakana and nothing else: they are names, so the test that no question is only a name of its
   entry reads the English names), `search-round12-questions.json` (round 12's set C: two questions of each language
-  for each entry, written from its title and area alone, which judged the reranker once before it was read) and
+  for each entry, written from its title and area alone, which judged the reranker once before it was read),
+  `search-round13-questions.json` (round 13's set D, made the same way, which judged the Japanese reranker once) and
   `search-held-questions.json` (round 4's other 188 entries, held aside:
   `pnpm search:dev --held` prints counts alone, is asked once at the end of a piece of work and its file is never read
   while tuning; the next round needs a new held half). No question repeats four words or eight Japanese characters
   of any text of its entry, its sources and its variants, or is only a name of it (`lib/search-dev-set.test.ts`). The
   sets are read while tuning the ranking: never add a question's words to an entry, never let a rule name one entry, and
   write the phrases of an entry (`describedAs`, up to twenty of each language) without opening any of the question files,
-  the eight above and `lib/search-questions.json`, the search proof's frozen questions (below), which nobody who tunes
+  the nine above and `lib/search-questions.json`, the search proof's frozen questions (below), which nobody who tunes
   the search or writes an entry's phrases ever opens. 75 questions that nearly repeated a proof question were taken out
   of the sets on 2026-12-06 (#357): the first set is 223 English and 235 Japanese, the fresh set 181 and 181, the spent
   set 197 and 201, the meaning set 208 and 215, the held set 178 and 183, the reviewers' group 50 and 58, so an entry no

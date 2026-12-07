@@ -41,6 +41,13 @@ test('the search box answers each question of the search proof with the pages th
   await page.waitForFunction(
     () => performance.getEntriesByName('blume-search-meaning-ready').length > 0,
   )
+  // A question that holds a Japanese character is ranked with the Japanese table too, which the dialog fetches the first
+  // time such a question is typed: one is typed first, and the questions are asked once the table has been read
+  await searchBox.fill('日本語')
+  await page.waitForFunction(
+    () =>
+      performance.getEntriesByName('blume-search-japanese-ready').length > 0,
+  )
   const rows = page.locator('[data-blume-search-results] a')
   const routesInDialog = async () =>
     rows.evaluateAll((links) =>

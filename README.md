@@ -448,8 +448,12 @@ text, and at least 95 in 100 of them with the right entry among the first three 
   840 and 841, each under the 842 it needed, so the proof was not asked again. Round 12 (#410) judged round 11's
   reranker on English questions alone, by a rule written before a new set of 829 questions was scored: English rose
   from 316 to 331 of 382 with every Japanese row in place, so the dialog reorders an English question's first 30 rows
-  by it. The proof, asked once with it: 170 of 180 (English 85, Japanese 85). It stays under the 171 it needs;
-  `CLAUDE.md` (rounds 8 to 12) says what was tried.
+  by it. The proof, asked once with it: 170 of 180 (English 85, Japanese 85). Round 13 (#417) gave a Japanese question
+  a reranker of its own, which also reads a second table of word vectors (`hotchpotch/static-embedding-japanese`) that
+  the dialog fetches the first time a question holds a Japanese character, judged by a rule written before a new set of
+  815 questions was scored: Japanese rose from 374 to 386 of 426 with every English row in place. The proof, asked once
+  with it: 172 of 180 (English 85, Japanese 87), over the 171 it needs; `CLAUDE.md` (rounds 8 to 13) says what was
+  tried.
 - `tests/site/search-proof.spec.ts` types each active question into the search box of the build, in a browser, once the
   box has fetched the meaning layer, and fails when the rows differ from the file, so a results file that is out of date, or that the box would not give, fails the
   end-to-end run. The unit test of the file fails below 95 in 100.

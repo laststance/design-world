@@ -1,3 +1,5 @@
+import { gzipSync } from 'node:zlib'
+
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
@@ -8,6 +10,12 @@ const MEANING_FILE = '/search-meaning.bin.gz'
 
 /** What the budget of #204 allows over the wire: 4.6 MB. */
 const BUDGET_BYTES = 4_600_000
+
+/** The address of the Japanese table's file, which the dialog fetches the first time a question holds a Japanese character. */
+const JAPANESE_MEANING_FILE = '/search-meaning-ja.bin.gz'
+
+/** What round 13 allows the Japanese table over the wire: 4.4 MB (it measured 4,215,004 bytes). */
+const JAPANESE_BUDGET_BYTES = 4_400_000
 
 /**
  * A description of a switch. The words alone put the carousel first (a "control" with a "sliding" part); with the
@@ -176,6 +184,58 @@ test.describe('the meaning layer of the search', { tag: '@desktop' }, () => {
     const isStillGzip = body[0] === 0x1f && body[1] === 0x8b
     const isUnzipped = body.subarray(0, 5).toString('utf8') === 'DWSM2'
     expect(isStillGzip || isUnzipped).toBe(true)
+  })
+
+  test('fetches the Japanese table only once a question holds a Japanese character, and once, so that a reader who asks in English alone fetches nothing more', async ({
+    page,
+  }) => {
+    // Arrange
+    const requested: string[] = []
+    page.on('request', (request) => {
+      // Only the Japanese table's requests are of interest
+      if (request.url().includes(JAPANESE_MEANING_FILE)) {
+        requested.push(request.url())
+      }
+    })
+
+    // Act
+    await page.goto('/')
+    const dialog = await askInDialog(page, 'drawer')
+    await meaningIsRead(page)
+    await dialog
+      .getByRole('combobox')
+      .fill('a panel that slides in from the edge')
+    await answerIsShown(dialog)
+    const afterEnglish = [...requested]
+    await dialog.getByRole('combobox').fill('画面の端から出てくるパネル')
+    await answerIsShown(dialog)
+    await expect.poll(() => requested.length).toBe(1)
+    await dialog.getByRole('combobox').fill('横から出てくるメニュー')
+    await answerIsShown(dialog)
+
+    // Assert
+    expect(afterEnglish).toEqual([])
+    expect(requested).toHaveLength(1)
+  })
+
+  test('serves the Japanese table in 4.4 MB or less over the wire, as a gzip file the dialog unzips itself', async ({
+    page,
+  }) => {
+    // Arrange
+    const response = await page.request.get(JAPANESE_MEANING_FILE)
+
+    // Act
+    const body = await response.body()
+    // The preview server and some hosts send the file with the encoding already undone: gzipped again as the build
+    // gzips it, it is the bytes a host that sends it as it stands puts on the wire
+    const isStillGzip = body[0] === 0x1f && body[1] === 0x8b
+    const isUnzipped = body.subarray(0, 5).toString('utf8') === 'DWSM2'
+    const overTheWire = isStillGzip ? body : gzipSync(body, { level: 9 })
+
+    // Assert
+    expect(response.ok()).toBe(true)
+    expect(isStillGzip || isUnzipped).toBe(true)
+    expect(overTheWire.length).toBeLessThanOrEqual(JAPANESE_BUDGET_BYTES)
   })
 
   test('serves the notices of the model as plain text and links them from the licence page as a row of its own', async ({
