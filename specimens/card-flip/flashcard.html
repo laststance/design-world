@@ -323,6 +323,13 @@
     perspective: 800px;
     cursor: pointer;
   }
+  /* The face is a control, a label that turns the card: it answers a pointer with a shade lighter and a press with a shade
+     darker, whichever face is showing, and the press stands after the hover since a pressed face is hovered too */
+  @media (hover: hover) {
+    .sp .scene:hover {
+      filter: brightness(1.12);
+    }
+  }
   .sp .scene:active {
     filter: brightness(0.82);
   }

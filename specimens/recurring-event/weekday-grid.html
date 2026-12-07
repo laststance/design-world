@@ -145,42 +145,94 @@
   <section class="states" aria-labelledby="st-h">
     <h2 id="st-h">States</h2>
     <p class="intro">
-      The screen is live. Each state the idea has is named here.
+      The screen is live. Each look of a day square and of the line under a task
+      is held still here and named.
     </p>
-    <dl>
-      <div class="s">
-        <dt>Day on</dt>
-        <dd>
-          A green square with a bold abbreviation: the task is added on that
-          day.
-        </dd>
-      </div>
-      <div class="s">
-        <dt>Day off</dt>
-        <dd>A grey outlined square: the task is skipped that day.</dd>
-      </div>
-      <div class="s">
-        <dt>Next added</dt>
-        <dd>
-          Under each task a line says in words whether it is added tomorrow, so
-          the grid is never the only answer.
-        </dd>
-      </div>
-      <div class="s">
-        <dt>Small screens</dt>
-        <dd>
-          Each task keeps its own row of seven 44&nbsp;px squares, so the grid
-          never needs a column of names that squeezes the days.
-        </dd>
-      </div>
-      <div class="s">
-        <dt>Hover, press and focus</dt>
-        <dd>
-          A square brightens its edge under the pointer and darkens while it is
-          pressed; a blue ring stands off it while the keyboard is on it.
-        </dd>
-      </div>
-    </dl>
+    <ul class="keys">
+      <li class="k">
+        <div class="smp" aria-hidden="true" inert>
+          <div class="days"><span class="day is-on">Fr</span></div>
+        </div>
+        <div class="kw">
+          <h3>Day on</h3>
+          <p>
+            A green square with a bold abbreviation: the task is added on that
+            day.
+          </p>
+        </div>
+      </li>
+      <li class="k">
+        <div class="smp" aria-hidden="true" inert>
+          <div class="days"><span class="day">Sa</span></div>
+        </div>
+        <div class="kw">
+          <h3>Day off</h3>
+          <p>A grey outlined square: the task is skipped that day.</p>
+        </div>
+      </li>
+      <li class="k">
+        <div class="smp" aria-hidden="true" inert>
+          <div class="days">
+            <span class="day is-on is-hover">Fr</span
+            ><span class="day is-hover">Sa</span>
+          </div>
+        </div>
+        <div class="kw">
+          <h3>Hover</h3>
+          <p>
+            An off square's edge turns light. An on square turns a shade lighter
+            green. A touch screen has no hover.
+          </p>
+        </div>
+      </li>
+      <li class="k">
+        <div class="smp" aria-hidden="true" inert>
+          <div class="days">
+            <span class="day is-on is-hover is-active">Fr</span
+            ><span class="day is-hover is-active">Sa</span>
+          </div>
+        </div>
+        <div class="kw">
+          <h3>Press</h3>
+          <p>
+            While a button or a finger is down, an on square turns a shade
+            darker and an off square's ground turns lighter.
+          </p>
+        </div>
+      </li>
+      <li class="k">
+        <div class="smp" aria-hidden="true" inert>
+          <div class="days">
+            <span class="day is-on is-focus">Fr</span
+            ><span class="day is-focus">Sa</span>
+          </div>
+        </div>
+        <div class="kw">
+          <h3>Focus</h3>
+          <p>
+            A blue ring stands off the square while the keyboard is on it, and
+            Space turns it on or off.
+          </p>
+        </div>
+      </li>
+      <li class="k">
+        <div class="smp" aria-hidden="true" inert>
+          <p class="nx">
+            <span class="y">Tomorrow (Thu): Reading is added.</span>
+          </p>
+          <p class="nx">
+            <span class="n">Tomorrow (Thu): Reading is not added.</span>
+          </p>
+        </div>
+        <div class="kw">
+          <h3>Tomorrow's line</h3>
+          <p>
+            Under each task one line says in words whether it is added tomorrow,
+            so the grid is never the only answer.
+          </p>
+        </div>
+      </li>
+    </ul>
   </section>
 </main>
 <style>
@@ -213,8 +265,6 @@
   .sp h3,
   .sp p,
   .sp ul,
-  .sp dl,
-  .sp dd,
   .sp fieldset {
     margin: 0;
   }
@@ -448,7 +498,7 @@
   }
   .sp .states {
     display: grid;
-    gap: 10px;
+    gap: 12px;
   }
   .sp .states h2 {
     font-size: 1rem;
@@ -458,24 +508,38 @@
     color: #b8bdc9;
     font-size: 0.875rem;
   }
-  .sp .states dl {
+  /* The key: a hairline over a sample and its words, in as many columns of 18rem as the room holds */
+  .sp .keys {
     display: grid;
-    gap: 8px;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+    gap: 24px 16px;
+    align-items: start;
   }
-  .sp .states .s {
-    padding: 10px 12px;
-    border: 1px solid #262a33;
-    border-radius: 10px;
-    background: #14171d;
+  .sp .k {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 12px;
+    min-width: 0;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
   }
-  .sp .states dt {
+  .sp .smp {
+    min-width: 0;
+  }
+  .sp .kw {
+    max-width: 32rem;
+  }
+  .sp .kw h3 {
     font-size: 0.875rem;
+    line-height: 1.4;
     font-weight: 600;
   }
-  .sp .states dd {
-    margin-top: 2px;
+  .sp .kw p {
+    margin-top: 4px;
     color: #b8bdc9;
     font-size: 0.875rem;
+    line-height: 1.4;
   }
   .sp .primary {
     display: inline-flex;
@@ -624,15 +688,67 @@
   .sp .day:active {
     background: #1d2129;
   }
-  .sp .day:has(input:checked) {
+  /* A square that is on: the key's sample (.is-on) is drawn by the same rule as the live one */
+  .sp .day:has(input:checked),
+  .sp .day.is-on {
     border-color: #6ee7b7;
     background: #14532d;
     color: #eafff5;
     font-weight: 700;
   }
+  /* A lit square shows a hover of its own, a shade lighter, and a press after it, a shade darker: the hover and the press
+     of a square that is off stand under the rule above and would show nothing on it */
+  @media (hover: hover) {
+    .sp .day:has(input:checked):hover {
+      border-color: #a7f3d0;
+      background: #1b6b3a;
+    }
+  }
+  .sp .day:has(input:checked):active {
+    border-color: #6ee7b7;
+    background: #0f3d21;
+  }
   .sp .day:has(input:focus-visible) {
     outline: 3px solid #7cb7ff;
     outline-offset: 2px;
+  }
+  /* The key's held copies of the hover, the press and the focus: plain classes, outside the hover media, so that the
+     picture of the state is the same on every device */
+  .sp .day.is-hover {
+    border-color: #d4d7de;
+  }
+  .sp .day.is-active {
+    background: #1d2129;
+  }
+  .sp .day.is-on.is-hover {
+    border-color: #a7f3d0;
+    background: #1b6b3a;
+  }
+  .sp .day.is-on.is-active {
+    border-color: #6ee7b7;
+    background: #0f3d21;
+  }
+  .sp .day.is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  /* A sample of the key: squares of 44px with room between them for a ring, and the line under a task as the page writes
+     it */
+  .sp .smp .days {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .sp .smp .day {
+    flex: none;
+    width: 44px;
+  }
+  .sp .smp .nx {
+    padding: 0;
+  }
+  .sp .smp .nx .y,
+  .sp .smp .nx .n {
+    display: inline;
   }
   .sp .nx {
     padding: 8px 0 0;
