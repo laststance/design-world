@@ -383,7 +383,7 @@ test(
 )
 
 test(
-  'the label measure names a button, a role of a button and a link drawn as a button whose short label stands on two lines, also inside a folded disclosure, and passes a label on one line, a sentence of six words, a label that two spans stack, a title that clamps its lines, a link in a line of text and text kept for a screen reader',
+  'the label measure names a button, a role of a button and a link drawn as a button whose short label stands on two lines, also inside a folded disclosure, and passes a label on one line, a sentence of six words, a label that two spans stack, a title that clamps its lines, a label that says it stacks, a link in a line of text and text kept for a screen reader',
   { tag: '@chromium' },
   async ({ page }) => {
     // Arrange
@@ -397,6 +397,7 @@ test(
       <button type="button" style="width: 90px">Buy this tape and the case today</button>
       <button type="button" style="width: 90px; display: flex; flex-direction: column"><span>Pay</span><span>12 euros</span></button>
       <button type="button" style="width: 90px"><span style="display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden">Choir concert</span></button>
+      <button type="button" data-stacked-label="the subject of this state is a label that wraps" style="width: 70px">Buy the tape</button>
       <p style="width: 120px">See <a href="#b">the whole page of notes</a> for more.</p>
       <button type="button" style="width: 90px; white-space: nowrap">Save<span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">the current page as a bookmark</span></button>
       <details><summary>More</summary><button type="button" style="width: 60px">Folded away</button></details>
@@ -588,7 +589,7 @@ const CHIP_PAGES: readonly {
   },
 ]
 
-/** Where a chip stands in the document and how big it is, to a tenth of a pixel. */
+/** Where a chip stands in its row and how big it is, to a tenth of a pixel. */
 interface ChipBox {
   readonly name: string
   readonly left: number
@@ -598,7 +599,9 @@ interface ChipBox {
 }
 
 /**
- * Reads the box of every chip of the page: its words, its place in the document and its size.
+ * Reads the box of every chip of the page: its words, its place in the row that holds it and its size. The place is
+ * counted from the row's own corner, so that a choice that makes the demonstration under the chips taller moves the
+ * groups below it and no chip within its row.
  *
  * @param page - The browser's page, with a specimen on it.
  * @returns One box for each chip, in the order of the page.
@@ -607,10 +610,11 @@ async function chipBoxesOf(page: Page): Promise<ChipBox[]> {
   return page.locator('label.pick').evaluateAll((chips) =>
     chips.map((chip) => {
       const box = chip.getBoundingClientRect()
+      const row = chip.parentElement?.getBoundingClientRect()
       return {
         name: (chip.textContent ?? '').trim(),
-        left: Math.round((box.left + window.scrollX) * 10) / 10,
-        top: Math.round((box.top + window.scrollY) * 10) / 10,
+        left: Math.round((box.left - (row?.left ?? 0)) * 10) / 10,
+        top: Math.round((box.top - (row?.top ?? 0)) * 10) / 10,
         width: Math.round(box.width * 10) / 10,
         height: Math.round(box.height * 10) / 10,
       }
@@ -639,9 +643,10 @@ async function openChipPage(
   )
 }
 
+// Each page that draws a dot on the chosen chip is held by a mouse, by the keys and by touch
 for (const chipPage of CHIP_PAGES) {
   test(
-    `choosing a chip with a mouse changes no chip's width or place on the ${chipPage.name} at 342, 390, 768 and 1280 px`,
+    `choosing a chip with a mouse changes no chip's width or place in its row on the ${chipPage.name} at 342, 390, 768 and 1280 px`,
     { tag: '@desktop' },
     async ({ page }) => {
       // Arrange
@@ -671,7 +676,7 @@ for (const chipPage of CHIP_PAGES) {
   )
 
   test(
-    `choosing a chip with the arrow keys changes no chip's width or place on the ${chipPage.name} at 342 and 1280 px`,
+    `choosing a chip with the arrow keys changes no chip's width or place in its row on the ${chipPage.name} at 342 and 1280 px`,
     { tag: '@desktop' },
     async ({ page }) => {
       // Arrange
@@ -709,8 +714,9 @@ for (const chipPage of CHIP_PAGES) {
 test.describe('on a phone with a touch screen', () => {
   test.use({ hasTouch: true, isMobile: true })
 
+  // The same two pages, by touch
   for (const chipPage of CHIP_PAGES) {
-    test(`a tap on a chip changes no chip's width or place on the ${chipPage.name} at 342 and 390 px`, async ({
+    test(`a tap on a chip changes no chip's width or place in its row on the ${chipPage.name} at 342 and 390 px`, async ({
       page,
     }) => {
       // Arrange

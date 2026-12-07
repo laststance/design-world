@@ -987,6 +987,36 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   rests on colour alone), and the picture says its state in a word.
 - **One name per window width across specimens:** `responsive-layout` takes the names of `breakpoints` (phone, tablet,
   laptop from 1024px, desktop from 1360px), and a unit test reads both.
+- **A button's label of five words or fewer stands on one line at 342, 390, 768 and 1280px, on every specimen page** (the
+  review of round 3, `pr218-wd-102` and `pr251-wd-102`: "BUY THE" over "TAPE" at 390px, "Show the suggestion again" on two
+  lines at 1280px). A button is a `button`, an element with the role of a button or a tab, or a link drawn as a button (a
+  box with a ground, an edge or a ring of shadow); its label is the words it holds. The lines are counted in each box that
+  starts lines of its own, so a title over its figure (two flex or grid items) is two boxes of one line each, and a title
+  that sets `line-clamp` says it takes more than one. A label that stacks on purpose says so: `data-stacked-label="<why>"`
+  on the button itself (the equal-height state of `button-group`, whose subject is a label that wraps). A label keeps its
+  line by `white-space: nowrap` and by room, never by a letter under 13px: a row that wraps, tracks of `minmax(0, 1fr)` in
+  the card, and a button that gives up padding, spacing or size under 30rem. The read opens each folded disclosure to read
+  the buttons in it. Proof: `tests/site/specimen-fit.spec.ts` opens every specimen page at the four widths (`readBrokenLabels`
+  in `tests/site/specimen-fit.ts`) and is proved on pages that are wrong in one way each.
+- **No word of a specimen breaks inside itself at any width, in any text a reader sees** (the review of round 3,
+  `pr264-vl-101` and `pr268-vl-102`: "color.action.prim" and "ary" in the token tree, "Statio" and "n" in a sample table,
+  whole at 390, 768 and 1280px but broken in the stage's 342px). The read covers every text, a name in code and a cell of a
+  table as well as a control or a link, and the text inside each folded disclosure once it is open. A token of more than 24
+  characters, a word broken at a hyphen, a word the browser hyphenates (`hyphens: auto`, which marks the break) and Hangul,
+  kana and han (a line breaks between their letters) are no fault; a box whose subject is where a word breaks says so
+  (`data-breaks-words="<why>"` on it or on the box that holds it: the `break-all` box of `word-break`). A cell's
+  `overflow-wrap: anywhere` is a net for a long address and never what decides where a word breaks: the box grows, stacks
+  its parts or scrolls in a labelled region, so that a name and a value keep one line (`white-space: nowrap`), a table that
+  cannot hold its longest word stands its rows as a stack, and a card too narrow for a name and its tier side by side puts
+  the tier under the name by its own width (a container query: the token tree). Proof: `tests/site/specimen-fit.spec.ts`
+  (`readBrokenWords`), proved on pages that are wrong in one way each.
+- **A choice changes no chip's width or place: the dot of a chip is drawn on every chip, an empty ring at rest and a filled
+  one on the chosen chip** (the review of round 3, `pr264-vl-102`: the chosen chip of the token tree and of the column
+  rules took a leading dot and the chip before it lost it, so that its neighbours moved 1 to 16px on every choice;
+  `color-ramp--steps` draws both and keeps one width). What a chosen chip gains (a dot, a tick, a heavier weight) takes
+  its room on every chip. The ring is the chip's edge colour (3:1 against the chip) and the filled dot the chosen colour.
+  Proof: `tests/site/specimen-fit.spec.ts` chooses every chip of the token tree and of the
+  column rules by mouse, by the arrow keys and by touch at 342, 390, 768 and 1280px and measures every chip again.
 
 ### Specimens
 

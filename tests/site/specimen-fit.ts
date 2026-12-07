@@ -535,8 +535,9 @@ function countLines(boxes: DOMRect[]): number {
   const lineHeight = Math.min(...shown.map((box) => box.height))
   let lines = 0
   let lineTop = Number.NEGATIVE_INFINITY
-  // Each box starts a new line when it lies lower than a third of a line under the top of the line before it
+  // Each box, from the top
   for (const box of shown) {
+    // A box lower than a third of a line under the top of its line starts the next line
     if (box.top - lineTop > lineHeight / 3) {
       lines += 1
       lineTop = box.top
@@ -884,6 +885,10 @@ function lineHolderOf(node: Text, control: Element): Element {
  * @returns The line of the fault, none for a label on one line, a text of six words or more, or a button with no words.
  */
 function brokenLabelOf(control: Element, nodes: Text[]): string | null {
+  // A button that says its label stacks on purpose (`data-stacked-label="<why>"`, on the button itself) is no fault
+  if (control.hasAttribute('data-stacked-label')) {
+    return null
+  }
   const own = nodes.filter((node) => control.contains(node))
   const label = own
     .map((node) => node.textContent ?? '')
@@ -936,8 +941,9 @@ function readLabelFaults(): string[] {
  * button is a `button`, an element with the role of a button or a tab, or a link drawn as a button; its label is the
  * words it holds, and a label of five words or fewer stands on one line. The lines are counted for each box that starts
  * lines of its own, so a label that two spans stack (a title over its figure) is two boxes of one line each, and a
- * title that sets `line-clamp` says it takes more than one. A button inside a folded disclosure is read once the
- * disclosure is open.
+ * title that sets `line-clamp` says it takes more than one, and a button whose label stacks on purpose says so
+ * (`data-stacked-label="<why>"` on the button itself). A button inside a folded disclosure is read once the disclosure
+ * is open.
  *
  * @returns One line for each button whose label breaks, none for a page whose labels stand on one line.
  *
