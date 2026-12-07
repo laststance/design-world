@@ -1,4 +1,19 @@
 - main:
+  - heading "Move the focus" [level=2]
+  - 'group "Home screen: the band follows the app that holds the focus"':
+    - text: New this week Play
+    - radiogroup "Focused app":
+      - radio "Films" [checked]
+      - text: Films
+      - radio "Music"
+      - text: Music
+      - radio "Cook"
+      - text: Cook
+      - radio "Sport"
+      - text: Sport
+      - radio "Kids"
+      - text: Kids
+  - paragraph: "Press an app, or move along the row with the arrow keys: the whole band changes to the one that app supplies. Cook supplies nothing, so a static picture fills the band."
   - heading "The focused app fills the band" [level=2]
   - figure "Focus on Films":
     - group "Home screen with the Films app in focus": New this week Play Films Music Cook Sport Kids

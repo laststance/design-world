@@ -4,7 +4,7 @@
   - list:
     - listitem:
       - link "Home":
-        - /url: "#home"
+        - /url: "#"
     - listitem:
       - button "Apps 3"
     - listitem:
@@ -18,7 +18,7 @@
     - listitem:
       - button "Resources"
   - link "Settings":
-    - /url: "#settings"
+    - /url: "#"
   - text: Wren Plus
 - main:
   - button "Hide sidebar" [expanded]
@@ -36,9 +36,8 @@
   - button "New project"
   - status
   - tabpanel "Home":
-    - region "Welcome to Foldwork Studio":
-      - paragraph: New season
-      - heading "Welcome to Foldwork Studio" [level=2]
+    - region "Pick up where you left off":
+      - heading "Pick up where you left off" [level=2]
       - paragraph: One home for the layout, drawing and film tools you use, and for the files they make.
       - button "Explore plans"
       - button "Take a tour"

@@ -15,3 +15,4 @@
   - status: Delete stays off until the name and the phrase are both typed exactly.
   - button "Cancel"
   - button "Delete project" [disabled]
+  - status

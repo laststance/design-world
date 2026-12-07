@@ -22,15 +22,23 @@
   - paragraph: "Open panels: none"
   - region "States":
     - heading "States" [level=2]
-    - term: Playing
-    - definition: The chip at the start of the status line says "Playing" with a turning ring. The red stop stands at the far end of the bar.
-    - term: Waiting for you
-    - definition: The chip says it in words with a pause mark, and a small Answer button follows it.
-    - term: Stopped
-    - definition: The chip says "Stopped"; the stop slot becomes a clear-stop disc.
-    - term: Idle
-    - definition: The chip says "Idle"; the stop slot stays, empty, so nothing moves when it fills again.
-    - term: Hover and focus
-    - definition: The stop shows its name under it ("Stop the macro") while the pointer rests on it or the keyboard is on it.
-    - term: Same width
-    - definition: The chip has one width, so the status line beside it never jumps when the state changes.
+    - paragraph: Each state of this layout's part of the bar, held still in the same parts as the live bar above. The bar above is the real thing.
+    - list:
+      - listitem:
+        - heading "Playing" [level=3]
+        - paragraph: The chip at the start of the status line says "Playing" with a ring (it turns on the live bar). The red stop stands at the far end of the bar.
+      - listitem:
+        - heading "Waiting for you" [level=3]
+        - paragraph: The chip says it in words with a pause mark, and a small Answer button stands at the left of the panel buttons.
+      - listitem:
+        - heading "Stopped" [level=3]
+        - paragraph: The chip says "Stopped"; the stop slot becomes a clear-stop disc.
+      - listitem:
+        - heading "Idle" [level=3]
+        - paragraph: The chip says "Idle"; the stop slot keeps its place with a dimmed disc that has nothing to do, so nothing moves when it fills again.
+      - listitem:
+        - heading "Hover and focus" [level=3]
+        - paragraph: The stop shows its name under it ("Stop the macro") while the pointer rests on it or the keyboard is on it.
+      - listitem:
+        - heading "Same width" [level=3]
+        - paragraph: The chip is as wide in Idle as in Waiting for you, and the panel buttons and the stop stand where they stood, so nothing jumps when the state changes.

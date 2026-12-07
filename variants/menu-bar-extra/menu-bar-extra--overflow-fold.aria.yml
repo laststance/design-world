@@ -1,5 +1,5 @@
 - main:
-  - heading "Overflow" [level=1]
+  - heading "Overflow fold" [level=1]
   - paragraph: The menu bar's panel buttons fold into one more button. Hover, press or focus it to fan them out. The state pill stays in view.
   - region "A screen with a menu bar along its top":
     - paragraph: Step 3 of 8 · Renaming invoices
@@ -19,13 +19,23 @@
   - paragraph: "Open panels: none"
   - region "States":
     - heading "States" [level=2]
-    - term: Folded
-    - definition: The three panel buttons fold into one "more" button. A small coloured dot on it marks each panel that is open.
-    - term: Fanned out
-    - definition: Hovering, pressing or focusing the "more" button fans the three buttons out to its left in a capsule. Escape folds them back.
-    - term: Playing
-    - definition: The state pill stays outside the fold and says "Playing"; the whole pill is the stop.
-    - term: Waiting for you
-    - definition: The pill says it in words, and an Answer button stands next to the fold, so the question is never a press further away.
-    - term: Stopped and idle
-    - definition: "\"Clear stop\" while stopped, \"Idle\" when nothing runs. The fold is the same in both."
+    - paragraph: Each state of this layout's part of the bar, held still in the same parts as the live bar above. The bar above is the real thing.
+    - list:
+      - listitem:
+        - heading "Folded" [level=3]
+        - paragraph: The three panel buttons fold into one "more" button. A small coloured dot on it marks each panel that is open (here Steps and Log).
+      - listitem:
+        - heading "Fanned out" [level=3]
+        - paragraph: Hovering, pressing or focusing the "more" button fans the three buttons out in a capsule, under it where the bar is narrow and to its left where the bar is wide. Escape folds them back.
+      - listitem:
+        - heading "Playing" [level=3]
+        - paragraph: The state pill stays outside the fold and says "Playing"; the whole pill is the stop.
+      - listitem:
+        - heading "Waiting for you" [level=3]
+        - paragraph: The pill says it in words, and an Answer button stands next to the fold, so the question is never a press further away.
+      - listitem:
+        - heading "Stopped" [level=3]
+        - paragraph: The pill says "Clear stop" and takes the macro back to idle. The fold is the same.
+      - listitem:
+        - heading "Idle" [level=3]
+        - paragraph: The pill says "Idle" and has nothing to do; it stays on the Tab path, dimmed. The fold is the same.

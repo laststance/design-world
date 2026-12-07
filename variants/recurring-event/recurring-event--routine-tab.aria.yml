@@ -18,16 +18,26 @@
     - text: Stats
   - region "States":
     - heading "States" [level=2]
-    - paragraph: The screen is live. Each state the idea has is named here.
-    - term: Routines tab
-    - definition: A tab of its own lists every routine with its switch, so the whole set can be seen and changed in one place.
-    - term: Selected tab
-    - definition: The chosen tab is green with a bar on its top edge and bold words; the others are grey.
-    - term: Auto tag
-    - definition: On the Today tab a task that a routine added carries an "auto" tag, so it is plain which tasks came by themselves.
-    - term: Switch off
-    - definition: A routine whose switch is off stays in the list.
-    - term: Press on the switch
-    - definition: The knob stretches while the switch is held, as it does in the task's own edit screen.
-    - term: Hover, press and focus
-    - definition: A tab brightens under the pointer and darkens while it is pressed; a blue ring runs round it while the keyboard is on it. Arrow keys move between tabs.
+    - paragraph: The screen is live. Each look of the tabs, the switches and the "auto" tag is held still here and named.
+    - list:
+      - listitem:
+        - heading "Routines tab" [level=3]
+        - paragraph: A tab of its own lists every routine with its switch, so the whole set can be seen and changed in one place.
+      - listitem:
+        - heading "Selected tab" [level=3]
+        - paragraph: The chosen tab is green with a bar on its top edge and bold words; the others are grey.
+      - listitem:
+        - heading "Auto tag" [level=3]
+        - paragraph: On the Today tab a task that a routine added carries an "auto" tag, so it is plain which tasks came by themselves.
+      - listitem:
+        - heading "Switch off" [level=3]
+        - paragraph: A routine whose switch is off stays in the list.
+      - listitem:
+        - heading "Hover" [level=3]
+        - paragraph: A tab's ground lightens under the pointer, the chosen tab included. A switch's edge turns light, and a green one a shade lighter. A touch screen has no hover.
+      - listitem:
+        - heading "Press" [level=3]
+        - paragraph: A tab's ground turns a shade while it is held. The knob of a switch stretches, and a green switch turns a shade darker, an empty one lighter.
+      - listitem:
+        - heading "Focus" [level=3]
+        - paragraph: A blue ring runs round the tab while the keyboard is on it, and one stands off the switch. Arrow keys move between tabs.

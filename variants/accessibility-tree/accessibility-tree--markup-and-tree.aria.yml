@@ -10,7 +10,7 @@
   - 'heading "Good markup: what the eye sees" [level=2]'
   - paragraph: A made-up notes app. A keyboard user can reach three controls on it.
   - heading "Markup (made up)" [level=2]
-  - text: <header> <h1>Notes</h1> <button aria-label="Search notes"> <svg aria-hidden="true">…</svg> </button> </header> <main> <label for="t">Title</label> <input id="t" value="Weekly plan"> <button aria-pressed="true"> Pin note </button> </main>
+  - 'region "Good markup of the notes screen: scroll to read every line"': <header> <h1>Notes</h1> <button aria-label="Search notes"> <svg aria-hidden="true">…</svg> </button> </header> <main> <label for="t">Title</label> <input id="t" value="Weekly plan"> <button aria-pressed="true"> Pin note </button> </main>
   - heading "Tree the browser builds" [level=2]
   - list:
     - listitem:

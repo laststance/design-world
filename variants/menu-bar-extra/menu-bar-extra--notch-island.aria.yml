@@ -19,15 +19,20 @@
   - paragraph: "Open panels: none"
   - region "States":
     - heading "States" [level=2]
-    - term: Playing
-    - definition: A turning ring and a red stop disc in a small black capsule. The bar keeps the room it had.
-    - term: Waiting for you
-    - definition: The ring becomes a pause mark and the stop stays. Opening the island says "Waiting for you" and offers Answer.
-    - term: Stopped
-    - definition: A red square and a clear-stop disc. The island, when open, says "Stopped" and offers Clear stop.
-    - term: Idle
-    - definition: "A grey dot alone: the capsule holds nothing to press but the dot that opens it."
-    - term: Hover and focus
-    - definition: The island opens below the bar with the words, labelled buttons and a larger stop. It closes when the pointer or the keyboard leaves, and on Escape.
-    - term: Press
-    - definition: The ring or the disc takes the press; Enter and Space work on each. Touch opens the island with one tap.
+    - paragraph: Each state of this layout's part of the bar, held still in the same parts as the live bar above. The bar above is the real thing.
+    - list:
+      - listitem:
+        - heading "Playing" [level=3]
+        - paragraph: A ring (it turns on the live bar) and a red stop disc in a small black capsule. The bar keeps the room it had.
+      - listitem:
+        - heading "Waiting for you" [level=3]
+        - paragraph: The ring becomes a pause mark and the stop stays.
+      - listitem:
+        - heading "Stopped" [level=3]
+        - paragraph: A red square and a clear-stop disc.
+      - listitem:
+        - heading "Idle" [level=3]
+        - paragraph: "A grey dot and a dimmed stop disc that has nothing to do: the capsule keeps its two places, and the keyboard keeps its place on the disc."
+      - listitem:
+        - heading "Hover and focus" [level=3]
+        - paragraph: The island opens below the bar with the words, labelled buttons and a larger stop. It closes when the pointer or the keyboard leaves, and on Escape.

@@ -28,7 +28,7 @@
         - paragraph: "The menu closes and the main half takes the chosen title. Nothing is published by choosing: the next press does it."
       - listitem:
         - heading "Hover" [level=3]
-        - paragraph: Under a mouse each half turns a step lighter on its own. A touch screen has no hover.
+        - paragraph: "Under a mouse each half turns a step lighter on its own: the pointer is on one half, and the other stays as it was. A touch screen has no hover."
       - listitem:
         - heading "Focus" [level=3]
         - paragraph: "The keyboard is on a half: a white ring stands off it. The arrow half opens with Enter, Space or the Down arrow key."

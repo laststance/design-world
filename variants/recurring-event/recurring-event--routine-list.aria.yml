@@ -8,16 +8,26 @@
   - paragraph: Press a routine to open the same switch the task's edit screen has.
   - region "States":
     - heading "States" [level=2]
-    - paragraph: The screen is live. Each state the idea has is named here.
-    - term: Overview
-    - definition: Every routine is listed with how often it is added, so what runs by itself is never hidden.
-    - term: Open
-    - definition: Pressing a row opens its switch; it is the same control as in the task's own edit screen.
-    - term: "Off"
-    - definition: Switching a routine off keeps its row, now saying "Off", so it can be turned on again.
-    - term: Press
-    - definition: The knob of the switch stretches while the switch is held, as it does in the task's own edit screen.
-    - term: Add from existing tasks
-    - definition: The last row opens a list of tasks that are not routines yet, each with a check box.
-    - term: Hover, press and focus
-    - definition: A row brightens under the pointer and darkens while it is pressed; a blue ring runs round it while the keyboard is on it.
+    - paragraph: The screen is live. Each look of a routine's row, of its switch and of the list of tasks to add is held still here and named.
+    - list:
+      - listitem:
+        - heading "Overview" [level=3]
+        - paragraph: Every routine is listed with how often it is added, so what runs by itself is never hidden.
+      - listitem:
+        - heading "Open" [level=3]
+        - paragraph: Pressing a row opens its switch; it is the same control as in the task's own edit screen.
+      - listitem:
+        - heading "Off" [level=3]
+        - paragraph: Switching a routine off keeps its row, now saying "Off", so it can be turned on again.
+      - listitem:
+        - heading "Add from existing tasks" [level=3]
+        - paragraph: The last row opens a list of tasks that are not routines yet, each with a check box.
+      - listitem:
+        - heading "Hover" [level=3]
+        - paragraph: A row's ground lightens under the pointer. A switch's edge turns light, and a green one a shade lighter. A touch screen has no hover.
+      - listitem:
+        - heading "Press" [level=3]
+        - paragraph: A row's ground turns a shade while it is held. The knob of a switch stretches, and a green switch turns a shade darker, an empty one lighter.
+      - listitem:
+        - heading "Focus" [level=3]
+        - paragraph: A blue ring runs round the row while the keyboard is on it, and one stands off the switch.

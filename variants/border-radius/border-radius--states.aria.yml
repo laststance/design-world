@@ -20,8 +20,8 @@
   - paragraph: "border-radius: 9999px"
   - paragraph: "Full round ends: a pill. The value is clamped to half the shorter side."
   - heading "Inner corners" [level=2]
-  - text: "Inner 16 px: pinched Inner 8 px: follows"
-  - paragraph: Outer 16 px, padding 8 px. The inner radius is 16 minus 8 = 8 px.
+  - text: "Inner 16 px: pinched Inner 6 px: follows"
+  - paragraph: Outer 16 px, border 2 px and padding 8 px, so 10 px in. The inner radius is 16 minus 10 = 6 px.
   - heading "Try a radius" [level=2]
   - group "Radius":
     - text: Radius

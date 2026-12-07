@@ -3,7 +3,7 @@
   - paragraph: Created on 12 March 2026
   - text: Application name
   - paragraph: Shown in the console and in the messages it sends.
-  - textbox "Application name": Fieldnote Beta
+  - textbox "Application name": Fieldnote
   - text: Support email
   - paragraph: Shown to the people who use the application, when they need help.
   - textbox "Support email":
@@ -36,8 +36,4 @@
       - listitem:
         - heading "Saved" [level=3]
         - paragraph: The same bar fades into a tick and the words that say the changes were saved, in the same place, and then leaves. The heading takes the new name at once.
-  - status: You have unsaved changes.
-  - region "Page changes":
-    - text: Unsaved changes
-    - button "Reset"
-    - button "Save"
+  - status

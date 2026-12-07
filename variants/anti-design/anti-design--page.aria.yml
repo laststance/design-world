@@ -33,8 +33,6 @@
     - listitem: 04 Jam Jar Choir
   - heading "Rest" [level=2]
   - paragraph: The browser's own button, field and select, with only a minimum size added.
-  - button "Buy"
-  - textbox "Sample field at rest": Maya
   - heading "Hover (held on)" [level=2]
   - paragraph: Browsers lighten or darken their grey button a little. This picture stands in for it.
   - heading "Focus (held on)" [level=2]

@@ -9,7 +9,7 @@
     - button "My list"
     - heading "Continue watching" [level=3]
     - button "Tide Tables"
-    - button "Night Ferry Selected"
+    - button "Night Ferry"
     - button "Salt Flats"
     - button "Lamp Street"
     - button "Paper Boats"
@@ -24,8 +24,8 @@
     - button "Tin Roofs"
     - button "Low Tide"
     - button "Coming soon" [disabled]
-    - text: "Now showing: Night Ferry"
-    - button "Close"
+    - text: Nothing is showing
+    - button "Close" [disabled]
     - navigation "Tabs":
       - button "Home"
       - button "Search"
@@ -33,7 +33,7 @@
       - button "Settings"
   - region "What changes":
     - heading "What changes" [level=2]
-    - status: Night Ferry is showing. Tap Close to put it away.
+    - status: Tap a poster, a button or a tab. Nothing needs a focus to be moved first.
     - list:
       - listitem:
         - paragraph: Distance

@@ -13,11 +13,13 @@
   - button "Pause"
   - button "Open app"
   - heading "Hover" [level=2]
-  - paragraph: A faint pill shows on hover. The second one holds it on.
+  - paragraph: A faint pill shows on hover and a dark one while the icon is pressed. The second and the third hold them on.
   - checkbox "Time tracker"
   - text: Time tracker Real hover
   - checkbox "Time tracker"
   - text: Time tracker Hover, held on
+  - checkbox "Time tracker"
+  - text: Time tracker Press, held on
   - heading "Focus" [level=2]
   - paragraph: Tab to the first for the real ring. The second holds the focus on.
   - checkbox "Time tracker"

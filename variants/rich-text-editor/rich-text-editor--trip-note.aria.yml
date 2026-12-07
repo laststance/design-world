@@ -26,7 +26,7 @@
     - button "Load sample"
     - region "What the editor keeps":
       - heading "What the editor keeps" [level=2]
-      - text: <p><strong>Packing list</strong> for the lake weekend. Bring <em>warm layers</em> and a <u>paper map</u>.</p> <ul> <li>Tent and stakes</li> <li>Water filter</li> <li>Card games</li> </ul> <p>Leave by nine on Saturday.</p>
+      - region "The markup the editor keeps, scroll to read every line": <p><strong>Packing list</strong> for the lake weekend. Bring <em>warm layers</em> and a <u>paper map</u>.</p> <ul> <li>Tent and stakes</li> <li>Water filter</li> <li>Card games</li> </ul> <p>Leave by nine on Saturday.</p>
     - status: "Last action: Nothing formatted yet."
   - region "States":
     - heading "States" [level=2]

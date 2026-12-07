@@ -15,14 +15,23 @@
   - paragraph: "Next added: tomorrow. Today's choice is not undone by reopening the app."
   - region "States":
     - heading "States" [level=2]
-    - paragraph: The screen is live. Each state the idea has is named here.
-    - term: "Off"
-    - definition: The switch is empty and the note says the task is not added to a day by itself.
-    - term: "On"
-    - definition: "The switch is green and the note says what will happen from tomorrow: added as not done, never as done."
-    - term: Left out of today only
-    - definition: A second check box, shown while the switch is on, takes today's copy off the list. The task stays on the routine and comes back tomorrow.
-    - term: Hover and focus
-    - definition: The switch's edge brightens under the pointer, and a blue ring stands off it while the keyboard is on it.
-    - term: Press
-    - definition: The knob stretches while the switch is held. Space or a tap flips the switch at once; there is no Save to forget.
+    - paragraph: The screen is live. Each look of the switch, the check box and the row of today's list is held still here and named.
+    - list:
+      - listitem:
+        - heading "Off" [level=3]
+        - paragraph: The switch is empty and the note says the task is not added to a day by itself.
+      - listitem:
+        - heading "On" [level=3]
+        - paragraph: "The switch is green and the note says what will happen from tomorrow: added as not done, never as done."
+      - listitem:
+        - heading "Left out of today only" [level=3]
+        - paragraph: A second check box, shown while the switch is on, takes today's copy off the list. The task stays on the routine and comes back tomorrow.
+      - listitem:
+        - heading "Hover" [level=3]
+        - paragraph: The edge of an empty switch or box turns light, and a green one turns a shade lighter. A touch screen has no hover.
+      - listitem:
+        - heading "Press" [level=3]
+        - paragraph: "The knob stretches while the switch is held, and the ground changes: a green one turns a shade darker, an empty one lighter. Space or a tap flips the switch at once; there is no Save to forget."
+      - listitem:
+        - heading "Focus" [level=3]
+        - paragraph: A blue ring stands off the switch or the box while the keyboard is on it.

@@ -20,4 +20,4 @@
   - list:
     - listitem: "Body text, 4.5:1: passes"
     - listitem: "Large text, 3:1: passes"
-  - group: + How to read the numbers
+  - group: How to read the numbers

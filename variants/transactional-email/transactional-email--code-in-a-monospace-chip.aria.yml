@@ -6,11 +6,11 @@
     - paragraph: Welcome to Tarnbook, the notebook for slow thinking.
     - paragraph: "Copy this code and paste it into your Tarnbook sign-in screen:"
     - paragraph:
-      - code: WZRHMNK
+      - group "Sign-in code": WZRHMNK
     - paragraph: Having trouble? Reply to this email and a person will help you.
   - region "States":
     - heading "States" [level=2]
-    - paragraph: A click on the code above selects all seven letters at once. The mail looks different when a mail app blocks pictures or when the code is selected, and each look is held still here and named.
+    - paragraph: A click on the code above selects all seven letters at once, and the Tab key stops on it. The mail looks different when a mail app blocks pictures, when the code is selected or when the keyboard is on it, and each look is held still here and named.
     - list:
       - listitem:
         - heading "Default" [level=3]
@@ -21,3 +21,6 @@
       - listitem:
         - heading "Code selected" [level=3]
         - paragraph: One click highlights the whole code, ready to copy. No letter is picked up by hand.
+      - listitem:
+        - heading "Code focused" [level=3]
+        - paragraph: The Tab key stops on the code, and a dark blue ring stands off its chip.

@@ -61,9 +61,45 @@
       - listitem:
         - button "Lumen Cohorts"
         - paragraph: Turns a long list into a tidy summary that you can read in a minute. Set it up once, with no code, and change it later from the same screen.
+      - listitem:
+        - button "Moss Counter"
+        - paragraph: Sends a short note to the right channel each time something changes. You choose which fields travel, and nothing else leaves your workspace.
+      - listitem:
+        - button "Nettle Funnel"
+        - paragraph: Copies every new record into your workspace as soon as it appears. Every change is dated, so you can see who switched it on and when.
+      - listitem:
+        - button "Dune Relay"
+        - paragraph: Keeps a running tally and shows how it moved since the week before. It pauses by itself when something looks wrong and says why.
+      - listitem:
+        - button "Ember Inbox"
+        - paragraph: Collects the pieces that belong together and files them in one place. It keeps a short log of each run, so that a failed one can be sent again.
+      - listitem:
+        - button "Fjord Pager"
+        - paragraph: Watches a folder and tells you when a file is added, moved or removed. Set it up once, with no code, and change it later from the same screen.
+      - listitem:
+        - button "Gale Digest"
+        - paragraph: Turns a long list into a tidy summary that you can read in a minute. You choose which fields travel, and nothing else leaves your workspace.
+      - listitem:
+        - button "Heron Relay"
+        - paragraph: Sends a short note to the right channel each time something changes. Every change is dated, so you can see who switched it on and when.
+      - listitem:
+        - button "Iris Inbox"
+        - paragraph: Copies every new record into your workspace as soon as it appears. It pauses by itself when something looks wrong and says why.
+      - listitem:
+        - button "Juniper Pager"
+        - paragraph: Keeps a running tally and shows how it moved since the week before. It keeps a short log of each run, so that a failed one can be sent again.
+      - listitem:
+        - button "Kiln Digest"
+        - paragraph: Collects the pieces that belong together and files them in one place. Set it up once, with no code, and change it later from the same screen.
+      - listitem:
+        - button "Lumen Relay"
+        - paragraph: Watches a folder and tells you when a file is added, moved or removed. You choose which fields travel, and nothing else leaves your workspace.
+      - listitem:
+        - button "Moss Inbox"
+        - paragraph: Turns a long list into a tidy summary that you can read in a minute. Every change is dated, so you can see who switched it on and when.
   - navigation "Pages":
     - button "Previous page" [disabled]
-    - paragraph: Page 1 of 10
+    - paragraph: Page 1 of 5
     - button "Next page"
 - region "States":
   - heading "States" [level=2]

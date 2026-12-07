@@ -8,3 +8,4 @@
   - status: Delete project stays off until the name matches.
   - button "Keep project"
   - button "Delete project" [disabled]
+  - status

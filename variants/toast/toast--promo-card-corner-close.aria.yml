@@ -2,6 +2,11 @@
   - heading "Plans" [level=1]
   - paragraph: "A page with its own work to do: the card below it asks for nothing and waits until it is closed."
   - button "Show the card again"
+  - status:
+    - paragraph: Try the Team plan free for up to 14 days!
+    - link "Start the free trial":
+      - /url: "#"
+    - button "Close the offer"
   - region "States":
     - heading "States" [level=2]
     - paragraph: The card at the foot of the page is the real one. Each look of it is held still here and named.
@@ -24,8 +29,3 @@
       - listitem:
         - heading "Dismissed and remembered" [level=3]
         - paragraph: The card is gone and stays away on later visits. The page says so and offers the way back; focus went to the page heading.
-  - status:
-    - paragraph: Try the Team plan free for up to 14 days!
-    - link "Start the free trial":
-      - /url: "#promo-note"
-    - button "Close the offer"
