@@ -1,17 +1,34 @@
 import { expect } from '@playwright/test'
+import type { Page } from '@playwright/test'
 
 import { journeyTest as test } from '../journey.ts'
+
+/**
+ * Opens the Drawer entry and waits until its stage runs the first variant's specimen (the stage's `data-phase` is
+ * `ready`): a press before that lands on the still.
+ *
+ * @param page - The page a journey drives.
+ * @returns Once the stage is ready.
+ *
+ * @example
+ * ```ts
+ * await openDrawerStage(page)
+ * ```
+ */
+async function openDrawerStage(page: Page): Promise<void> {
+  await page.goto('/atlas/components/drawer')
+  await expect(page.locator('.stage-view')).toHaveAttribute(
+    'data-phase',
+    'ready',
+  )
+}
 
 test(
   'a reader switches the Drawer stage to Push with the mouse and back to Overlay with the arrow keys, and the address follows each switch',
   { tag: '@desktop' },
   async ({ page, evidence }) => {
     // Arrange
-    await page.goto('/atlas/components/drawer')
-    await expect(page.locator('.stage-view')).toHaveAttribute(
-      'data-phase',
-      'ready',
-    )
+    await openDrawerStage(page)
     await evidence.capture('opened-on-overlay')
 
     // Act
@@ -47,11 +64,7 @@ test(
   { tag: '@desktop' },
   async ({ page, evidence }) => {
     // Arrange
-    await page.goto('/atlas/components/drawer')
-    await expect(page.locator('.stage-view')).toHaveAttribute(
-      'data-phase',
-      'ready',
-    )
+    await openDrawerStage(page)
     const operate = page.getByRole('button', { name: 'Operate the specimen' })
     const specimen = page.frameLocator('iframe.stage-frame')
     await page.getByRole('tab', { name: 'Overlay' }).focus()
@@ -93,11 +106,7 @@ test(
   { tag: '@touch' },
   async ({ page, evidence }) => {
     // Arrange
-    await page.goto('/atlas/components/drawer')
-    await expect(page.locator('.stage-view')).toHaveAttribute(
-      'data-phase',
-      'ready',
-    )
+    await openDrawerStage(page)
     await evidence.capture('opened-on-a-phone')
 
     // Act

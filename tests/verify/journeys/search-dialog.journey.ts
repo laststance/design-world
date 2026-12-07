@@ -45,15 +45,31 @@ async function firstThreePages(
 }
 
 /**
- * Waits for the search's meaning file, which the dialog fetches when it first opens.
+ * Opens the home page and its search dialog the way the reader's device does, and waits for the dialog and for the
+ * meaning file it fetches when it first opens, so that the order of the rows read next is the one a reader keeps.
  *
- * @param page - The page whose dialog is opening.
- * @returns Once the file has arrived.
+ * @param page - The page a journey drives.
+ * @param press - The reader's own way to open the dialog: a key, or a tap on the top bar's Search.
+ * @returns The open dialog.
+ *
+ * @example
+ * ```ts
+ * const dialog = await openSearch(page, () => page.keyboard.press('ControlOrMeta+k'))
+ * ```
  */
-async function meaningArrives(page: Page): Promise<void> {
-  await page.waitForResponse((response) =>
+async function openSearch(
+  page: Page,
+  press: () => Promise<void>,
+): Promise<Locator> {
+  await page.goto('/')
+  const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+  const meaning = page.waitForResponse((response) =>
     response.url().endsWith('/search-meaning.bin.gz'),
   )
+  await press()
+  await expect(dialog).toBeVisible()
+  await meaning
+  return dialog
 }
 
 test(
@@ -61,12 +77,9 @@ test(
   { tag: '@desktop' },
   async ({ page, evidence }) => {
     // Arrange
-    await page.goto('/')
-    const dialog = page.getByRole('dialog', { name: 'Search Design World' })
-    const meaning = meaningArrives(page)
-    await page.keyboard.press('ControlOrMeta+k')
-    await expect(dialog).toBeVisible()
-    await meaning
+    const dialog = await openSearch(page, async () =>
+      page.keyboard.press('ControlOrMeta+k'),
+    )
     await evidence.capture('dialog-opened-by-keyboard', dialog)
 
     // Act
@@ -93,15 +106,12 @@ test(
   { tag: '@touch' },
   async ({ page, evidence }) => {
     // Arrange
-    await page.goto('/')
-    const dialog = page.getByRole('dialog', { name: 'Search Design World' })
-    const meaning = meaningArrives(page)
-    await page
-      .locator('[data-blume-header]')
-      .getByRole('button', { name: 'Search' })
-      .tap()
-    await expect(dialog).toBeVisible()
-    await meaning
+    const dialog = await openSearch(page, async () =>
+      page
+        .locator('[data-blume-header]')
+        .getByRole('button', { name: 'Search' })
+        .tap(),
+    )
     await evidence.capture('dialog-opened-by-tap', dialog)
 
     // Act
