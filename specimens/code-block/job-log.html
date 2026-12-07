@@ -417,7 +417,27 @@
     overflow: auto;
     border: 1px solid #2e2e2e;
     border-radius: 12px;
-    background: #0b0f14;
+    /* A scroll shadow: an edge that shows while more waits past it (the log opens on its last lines, so more waits above
+       the first one) and is covered once the reader has reached it. The covers move with the content (`local`), the
+       shadows stay with the box. */
+    background:
+      linear-gradient(#0b0f14 30%, rgba(11, 15, 20, 0)) center top / 100% 40px
+        local no-repeat,
+      linear-gradient(rgba(11, 15, 20, 0), #0b0f14 70%) center bottom / 100%
+        40px local no-repeat,
+      radial-gradient(
+          farthest-side at 50% 0,
+          rgba(124, 183, 255, 0.4),
+          rgba(124, 183, 255, 0)
+        )
+        center top / 100% 14px scroll no-repeat,
+      radial-gradient(
+          farthest-side at 50% 100%,
+          rgba(124, 183, 255, 0.4),
+          rgba(124, 183, 255, 0)
+        )
+        center bottom / 100% 14px scroll no-repeat,
+      #0b0f14;
     color: #d7dde5;
     font-family: 'Geist Mono', ui-monospace, monospace;
     font-size: 0.8125rem;
@@ -518,6 +538,7 @@
   .sp .pic.log.mini {
     max-height: none;
     overflow: hidden;
+    background: #0b0f14;
   }
   @media (hover: hover) {
     .sp .head:hover {

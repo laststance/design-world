@@ -42,10 +42,13 @@ export const SAMPLE_RESULT_CLASS =
   'w-full max-w-60 rounded-md border border-white/10 bg-neutral-950 px-2 py-1.5 text-xs text-neutral-200'
 
 /**
- * What the invisible copy and the live line of the work's words share: a box with an edge and 8 px of room above and
- * below its one line, so that the two are as tall as each other.
+ * The row of buttons of the two confirmations: the shared row (`DIALOG_ACTIONS_CLASS`) with 8px under it in place of 24px,
+ * because the line that says what the work does ({@link WORKING_LINE_ROOM_CLASS}) stands under the buttons and takes the rest
+ * of the card's foot. The card is 20px taller than it was, not 50: at a phone's 342px stage it held 548px of the 576px that
+ * the window leaves it, and a card that outgrew them scrolled its body with no sign of more.
  */
-const WORKING_LINE_BOX_CLASS = 'rounded-md border px-3 py-2 text-sm'
+export const ACTIONS_OVER_LINE_CLASS =
+  'flex shrink-0 flex-col gap-2 px-6 pt-2 pb-2 sm:flex-row sm:flex-wrap sm:justify-end'
 
 /**
  * The line under the buttons that says what the dialog is doing: a grid of one cell that holds an invisible copy of the
@@ -55,10 +58,12 @@ const WORKING_LINE_BOX_CLASS = 'rounded-md border px-3 py-2 text-sm'
  * the card by 46px and moved the Delete button 23px under the pointer, `pr306-wd-101`). It stands under the buttons, where
  * what a run brings belongs.
  */
-export const WORKING_LINE_ROOM_CLASS = 'mx-6 -mt-3 mb-6 grid shrink-0'
+export const WORKING_LINE_ROOM_CLASS = 'mx-6 mb-4 grid shrink-0'
 
 /** The invisible copy of the sentence: laid out, never drawn, painted by `content` so that the page holds one copy to read. */
-export const WORKING_LINE_RESERVE_CLASS = `${WORKING_LINE_BOX_CLASS} invisible col-start-1 row-start-1 border-transparent before:content-[attr(data-sentence)]`
+export const WORKING_LINE_RESERVE_CLASS =
+  'invisible col-start-1 row-start-1 text-sm before:content-[attr(data-sentence)]'
 
-/** The live line: a faint edge and ground while it says something, nothing at all while it is empty. */
-export const WORKING_LINE_CLASS = `${WORKING_LINE_BOX_CLASS} col-start-1 row-start-1 border-white/20 bg-white/5 text-neutral-100 empty:border-transparent empty:bg-transparent`
+/** The live line: quiet words under the buttons, nothing at all while it is empty. */
+export const WORKING_LINE_CLASS =
+  'col-start-1 row-start-1 text-sm text-neutral-200'

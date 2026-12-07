@@ -2,7 +2,6 @@ import { AlertDialog } from '@base-ui/react/alert-dialog'
 import type { ReactElement, RefObject, SubmitEvent } from 'react'
 
 import {
-  DIALOG_ACTIONS_CLASS,
   DIALOG_BODY_CLASS,
   DIALOG_DANGER_BUTTON_CLASS,
   DIALOG_DESCRIPTION_CLASS,
@@ -12,6 +11,7 @@ import {
 } from '../shared/dialog-class-names.ts'
 
 import {
+  ACTIONS_OVER_LINE_CLASS,
   FIELD_INPUT_CLASS,
   FIELD_LABEL_CLASS,
   GATE_HINT_CLASS,
@@ -230,7 +230,7 @@ function ConfirmActions({
 }: ConfirmActionsProps): ReactElement {
   const isOff = !isMet || isWorking
   return (
-    <div className={DIALOG_ACTIONS_CLASS}>
+    <div className={ACTIONS_OVER_LINE_CLASS}>
       <AlertDialog.Close
         aria-disabled={isWorking ? true : undefined}
         className={DIALOG_QUIET_BUTTON_CLASS}

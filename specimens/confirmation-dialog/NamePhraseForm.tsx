@@ -2,7 +2,6 @@ import { AlertDialog } from '@base-ui/react/alert-dialog'
 import type { ReactElement, RefObject, SubmitEvent } from 'react'
 
 import {
-  DIALOG_ACTIONS_CLASS,
   DIALOG_BODY_CLASS,
   DIALOG_DESCRIPTION_CLASS,
   DIALOG_TITLE_CLASS,
@@ -15,6 +14,7 @@ import {
 } from '../shared/sized-button-class-names.ts'
 
 import {
+  ACTIONS_OVER_LINE_CLASS,
   FIELD_INPUT_CLASS,
   FIELD_LABEL_CLASS,
   GATE_HINT_CLASS,
@@ -219,7 +219,7 @@ export function NamePhraseForm({
           </p>
         ) : null}
       </div>
-      <div className={DIALOG_ACTIONS_CLASS}>
+      <div className={ACTIONS_OVER_LINE_CLASS}>
         <AlertDialog.Close
           aria-disabled={isWorking ? true : undefined}
           className={`${QUIET_SIZED_BUTTON_CLASS} sm:min-w-24`}
