@@ -343,7 +343,7 @@
       </p>
       <div class="held-list">
         <div class="held">
-          <a class="la pill is-hover" href="#sp-top"
+          <a inert class="la pill is-hover" href="#sp-top"
             ><span class="badge" aria-hidden="true"
               ><svg
                 class="ic"
@@ -371,7 +371,7 @@
           ><span class="note">Focus held</span>
         </div>
         <div class="held">
-          <a class="la pill is-active" href="#sp-top"
+          <a inert class="la pill is-active" href="#sp-top"
             ><span class="badge" aria-hidden="true"
               ><svg
                 class="ic"
@@ -602,11 +602,26 @@
     height: 16px;
     flex: none;
   }
+  /* The four stops stand in one row while their labels hold their own words with room between them, and in two rows of two
+     below that, by the width of the card that holds them (a container query, so that the card in the island and the
+     banner on the lock screen answer for their own room, and not the window's): "On the way" in bold needs 71px, and a
+     track that gave it 48 to 67px broke it over two lines beside labels of one line, and ended 4px before "Delivered". */
+  .sp .la:has(> .steps) {
+    container: stops / inline-size;
+  }
   .sp .la .steps {
     display: grid;
     grid-auto-flow: column;
-    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-columns: minmax(max-content, 1fr);
     gap: 4px;
+  }
+  @container stops (max-width: 16.5rem) {
+    .sp .la .steps {
+      grid-auto-flow: row;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-auto-columns: auto;
+      gap: 8px 4px;
+    }
   }
   .sp .la .steps li {
     display: grid;
@@ -636,9 +651,12 @@
       0 0 0 2px #26282e,
       0 0 0 3px #4ade80;
   }
+  /* A stop's name never breaks, and a stop leaves 4px after its words so that two names are never closer than a word space */
   .sp .la .sn {
     overflow-wrap: normal;
     hyphens: none;
+    white-space: nowrap;
+    padding-right: 4px;
   }
   .sp .la.banner {
     gap: 10px;
@@ -673,6 +691,8 @@
       0 0 0 2px #26241a,
       0 0 0 3px #8a8466;
   }
+  /* The island's corners are the corners of what it holds plus the gap to it (12px of padding and 1px of edge): the pill's
+     22px make 35px, a capsule, and the expanded card's 32px make 45px (DESIGN.md, "Specimens": a box inside a rounded box). */
   .sp .island {
     display: grid;
     justify-items: center;
@@ -680,8 +700,11 @@
     min-height: 68px;
     padding: 12px;
     border: 1px solid #2e2e2e;
-    border-radius: 30px;
+    border-radius: 35px;
     background: #050505;
+  }
+  .sp .island:has(> .exp) {
+    border-radius: 45px;
   }
   .sp .island.two {
     grid-auto-flow: column;
