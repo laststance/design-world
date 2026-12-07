@@ -29,6 +29,12 @@ const MOST_CONTROLS_PRESSED = 30
 const CONTROLS =
   'button, [role="button"], summary, [role="tab"], [role="switch"], [role="checkbox"], [role="radio"], [role="menuitem"], [role="option"], [role="slider"], input[type="checkbox"], input[type="radio"], input[type="range"]'
 
+/**
+ * How long one press may take, in ms, before the page is left alone: a page that stood still for 30s after a press
+ * (`Clear` and `Clear all` of the applied filters did, in headless Chromium) would stand still again at the next one.
+ */
+const LONGEST_PRESS_MS = 5_000
+
 /** The window the page is read in: a laptop's, where every control has a mouse's room. */
 const WINDOW = { width: 1280, height: 900 } as const
 
@@ -94,6 +100,7 @@ async function pressControls(page: Page, count: number): Promise<void> {
       continue
     }
     const address = page.url()
+    const startedAt = Date.now()
     await control.click({ force: true, timeout: 1_000 }).catch(() => null)
     // A slider answers the arrow keys, which change its number as a drag does
     if (
@@ -117,6 +124,10 @@ async function pressControls(page: Page, count: number): Promise<void> {
     // A press that left the page (a link in a button's clothes): come back and stop
     if (page.url().split('#')[0] !== address.split('#')[0]) {
       await openSpecimen(page, address)
+      return
+    }
+    // A page that stood still for seconds after a press is not pressed again
+    if (Date.now() - startedAt > LONGEST_PRESS_MS) {
       return
     }
   }
