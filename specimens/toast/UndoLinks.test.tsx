@@ -64,20 +64,23 @@ async function press(name: string): Promise<void> {
  * @returns The names, in order.
  */
 function listedNames(): string[] {
-  // The list stands after the row that holds the page's heading
+  // The list stands after the row that holds the page's heading; a place that stands empty holds no name
   const list = container.querySelector('h1')?.parentElement?.nextElementSibling
-  return Array.from(list?.querySelectorAll('li > span:first-child') ?? []).map(
-    (name) => name.textContent,
-  )
+  return Array.from(
+    list?.querySelectorAll('li:not([aria-hidden]) > span:first-child') ?? [],
+  ).map((name) => name.textContent)
 }
 
 /**
- * Reads the toast's live region.
+ * Reads the toast that is on screen: a toast that is going out is hidden from assistive technology and is no part of it.
  *
  * @returns Its text.
  */
 function toastText(): string {
-  return container.querySelector('[role="status"]')?.textContent ?? ''
+  return (
+    container.querySelector('[role="status"] [data-kind]:not([aria-hidden])')
+      ?.textContent ?? ''
+  )
 }
 
 test('moving a workspace to the trash shows a toast that names it and offers Go to trash and Restore', async () => {
@@ -182,4 +185,44 @@ test('a page whose four workspaces are all in the trash says so beside its own h
     'WorkspacesAll are in the trash.',
   )
   expect(listedNames()).toEqual([])
+})
+
+test('a workspace in the trash leaves its place standing, so that the Move to trash of the next row stays where it was', async () => {
+  // Arrange
+  await drawSpecimen('closed')
+  // The place a workspace's button stands at in the list, counted from the first
+  const placeOf = (name: string): number => {
+    const button = container.querySelector(
+      `[aria-label="Move to trash: ${name}"]`,
+    )
+    return Array.from(button?.closest('ul')?.children ?? []).findIndex((item) =>
+      item.contains(button),
+    )
+  }
+  const before = placeOf('Lantern')
+
+  // Act
+  await press('Move to trash: Orchard')
+
+  // Assert
+  expect(before).toBe(1)
+  expect(placeOf('Lantern')).toBe(1)
+  expect(
+    container
+      .querySelector('li[data-place="orchard"]')
+      ?.getAttribute('aria-hidden'),
+  ).toBe('true')
+})
+
+test('a workspace that is put back takes its own place again', async () => {
+  // Arrange
+  await drawSpecimen('closed')
+  await press('Move to trash: Lantern')
+
+  // Act
+  await press('Put back: Lantern')
+
+  // Assert
+  expect(container.querySelector('li[data-place]')).toBeNull()
+  expect(listedNames()).toEqual(['Orchard', 'Lantern', 'Quarry', 'Meadow'])
 })

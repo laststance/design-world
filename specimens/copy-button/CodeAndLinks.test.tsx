@@ -30,6 +30,7 @@ afterEach(() => {
   })
   document.body.replaceChildren()
   window.getSelection()?.removeAllRanges()
+  vi.restoreAllMocks()
   vi.useRealTimers()
 })
 
@@ -235,6 +236,30 @@ test('with the clipboard blocked a press ends in Copy failed, says what to do by
   )
   expect(field?.selectionStart).toBe(0)
   expect(field?.selectionEnd).toBe(37)
+})
+
+test('after a refused copy on a phone the line tells to touch and hold the text, not to press keys the phone has none of', async () => {
+  // Arrange
+  const realMatchMedia = window.matchMedia.bind(window)
+  vi.spyOn(window, 'matchMedia').mockImplementation((query: string) => {
+    const list = realMatchMedia(query)
+    return Object.defineProperty(list, 'matches', {
+      value: query === '(pointer: coarse)',
+    })
+  })
+  await drawSpecimen()
+  await flipBlockSwitch()
+
+  // Act
+  await act(async () => {
+    buttonShowing('Copy invite link').click()
+  })
+  await wait(400)
+
+  // Assert
+  expect(statusLines()[1]).toBe(
+    'Could not copy the invite link. It is selected: touch and hold it, then choose Copy.',
+  )
 })
 
 test('a failed copy selects the command in the code block, and resets after 6 seconds', async () => {

@@ -221,6 +221,31 @@ test('Shift and F10 on a focused icon open its shortcuts, and Enter on it opens 
   ])
 })
 
+test('after Shift and F10 the first shortcut has the focus, so that the keyboard needs no more key to reach it', async () => {
+  // Arrange
+  await drawSpecimen('closed')
+  const beacon = icon('Beacon')
+
+  // Act
+  await act(async () => {
+    beacon.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key: 'F10',
+        shiftKey: true,
+        bubbles: true,
+        cancelable: true,
+      }),
+    )
+  })
+  await act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 100))
+  })
+
+  // Assert
+  expect(document.activeElement?.getAttribute('role')).toBe('menuitem')
+  expect(document.activeElement?.textContent.trim()).toBe('New message')
+})
+
 test('the Menu key coming up on an icon with shortcuts is stopped, so that the browser asks for no second menu, and Enter coming up is left alone', async () => {
   // Arrange
   await drawSpecimen('closed')

@@ -17,12 +17,29 @@ const GLYPH_PROPS = {
 } as const
 
 /**
- * The wrapper of a glyph: the way a glyph that has just arrived settles into its place. A contextual icon swap starts at a
- * quarter of its size, with no opacity and 4 px of blur, and settles in 300 ms (`make-interfaces-feel-better`,
- * "Contextual Icon Animations": never a start at 0.5).
+ * The cell the four glyphs share: one grid cell, so that every glyph a button can show stays on the page, in the same
+ * box, and a change of phase is a cross-fade of two glyphs and never a button with none (`DESIGN.md`, "A state glyph that
+ * is swapped cross-fades").
  */
-const GLYPH_SWAP_CLASS =
-  'inline-flex shrink-0 motion-safe:transition-[opacity,scale,filter] motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.2,0,0,1)] starting:scale-25 starting:opacity-0 starting:blur-[4px]'
+const GLYPH_STACK_CLASS = 'inline-grid size-5 shrink-0 place-items-center'
+
+/**
+ * One glyph in the stack. The glyph that is shown stands at full size and opacity; one that is away is at a quarter of its
+ * size, with no opacity and 4 px of blur (`make-interfaces-feel-better`, "Contextual Icon Animations": never a start at
+ * 0.5). A glyph that arrives and the glyph that leaves move together and settle in 300 ms, so that the old glyph is on the
+ * button until the new one shows; nothing moves for a reader who asks for less.
+ */
+const GLYPH_CELL_CLASS =
+  'col-start-1 row-start-1 inline-flex motion-safe:transition-[opacity,scale,filter] motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.2,0,0,1)]'
+
+/** The look of the glyph that is shown. */
+const GLYPH_SHOWN_CLASS = 'scale-100 opacity-100 blur-none'
+
+/** The look of a glyph that is away. */
+const GLYPH_AWAY_CLASS = 'scale-25 opacity-0 blur-[4px]'
+
+/** The phases whose glyphs the stack holds, in the order of a press. */
+const PHASES: readonly CopyPhase[] = ['idle', 'copying', 'copied', 'failed']
 
 /**
  * The copy glyph: two rounded squares, one behind the other. It stands for the idle button and is hidden from
@@ -70,22 +87,24 @@ function WarningIcon(): ReactElement {
 
 /**
  * The busy ring of the copying phase: an arc that turns while the reader allows motion and stands still, as a ring
- * with one dark arc, when they ask for less.
+ * with one dark arc, when they ask for less. It turns only while it is the glyph that is shown, so that a ring that is
+ * away turns nothing.
  *
  * {@link PhaseIcon} draws it.
  *
+ * @param props - Whether the ring is the glyph that is shown.
  * @returns The ring.
  *
  * @example
  * ```tsx
- * <BusyRing />
+ * <BusyRing isShown />
  * ```
  */
-function BusyRing(): ReactElement {
+function BusyRing({ isShown }: { readonly isShown: boolean }): ReactElement {
   return (
     <span
       aria-hidden="true"
-      className="block size-4 shrink-0 rounded-full border-2 border-white/30 border-t-white motion-safe:animate-spin"
+      className={`block size-4 shrink-0 rounded-full border-2 border-white/30 border-t-white ${isShown ? 'motion-safe:animate-spin' : ''}`}
     />
   )
 }
@@ -98,12 +117,13 @@ interface PhaseIconProps {
 
 /**
  * The glyph of a phase: the copy glyph at rest, a busy ring while copying, a tick once copied and a warning when the
- * copy failed. Every glyph has the same box, so the button keeps its size while it changes.
+ * copy failed. The four stand in one box of one size, so that the button keeps its size while it changes, and a change of
+ * phase cross-fades the glyph that goes with the glyph that comes: the button is never empty between them.
  *
  * Both kinds of copy button draw it, and so do the samples of the state key.
  *
  * @param props - The phase.
- * @returns The glyph.
+ * @returns The stack of glyphs, one of them shown.
  *
  * @example
  * ```tsx
@@ -112,10 +132,15 @@ interface PhaseIconProps {
  */
 export function PhaseIcon({ phase }: PhaseIconProps): ReactElement {
   return (
-    // A new glyph arrives small, faint and blurred and settles in 300 ms while the tint of the button changes, so that the
-    // change reads as one move and not as a cut (nothing moves for a reader who asks for less)
-    <span className={GLYPH_SWAP_CLASS} key={phase}>
-      {glyphOf(phase)}
+    <span aria-hidden="true" className={GLYPH_STACK_CLASS}>
+      {PHASES.map((glyphPhase) => (
+        <span
+          className={`${GLYPH_CELL_CLASS} ${glyphPhase === phase ? GLYPH_SHOWN_CLASS : GLYPH_AWAY_CLASS}`}
+          key={glyphPhase}
+        >
+          {glyphOf(glyphPhase, glyphPhase === phase)}
+        </span>
+      ))}
     </span>
   )
 }
@@ -126,13 +151,14 @@ export function PhaseIcon({ phase }: PhaseIconProps): ReactElement {
  * {@link PhaseIcon} calls it.
  *
  * @param phase - The phase.
+ * @param isShown - Whether the glyph is the one that is shown now.
  * @returns The glyph.
  */
-function glyphOf(phase: CopyPhase): ReactElement {
+function glyphOf(phase: CopyPhase, isShown: boolean): ReactElement {
   // Each phase has its own glyph, all in one box
   switch (phase) {
     case 'copying':
-      return <BusyRing />
+      return <BusyRing isShown={isShown} />
     case 'copied':
       return <CheckIcon className="size-5 shrink-0" />
     case 'failed':

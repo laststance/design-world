@@ -90,26 +90,36 @@ export function resetDelayOf(phase: CopyPhase): number | null {
 }
 
 /**
- * Writes the sentence a live region says for a phase: what happened to what, and what to do after a failure.
+ * Writes the sentence a live region says for a phase: what happened to what, and what to do after a failure. After a
+ * refusal the text is selected, and a keyboard copies it with Ctrl+C or Command+C; a screen that has only a finger has no
+ * such keys, so its sentence says to touch and hold the text and choose Copy.
  *
  * @param phase - The phase now.
  * @param subject - What the button copies, as a short noun phrase ("install command").
+ * @param isTouchScreen - Whether the main pointer is a finger, which has no Ctrl or Command key to press.
  * @returns The sentence, or an empty string for a phase that says nothing: idle clears the region, and copying stays
  * silent so that a press is announced once, by its result.
  *
  * @example
  * ```ts
- * announcementFor('copied', 'install command') // => 'Copied the install command to the clipboard.'
- * announcementFor('copying', 'install command') // => ''
+ * announcementFor('copied', 'install command', false) // => 'Copied the install command to the clipboard.'
+ * announcementFor('failed', 'invite link', true) // => 'Could not copy the invite link. It is selected: touch and hold it, then choose Copy.'
+ * announcementFor('copying', 'install command', false) // => ''
  * ```
  */
-export function announcementFor(phase: CopyPhase, subject: string): string {
+export function announcementFor(
+  phase: CopyPhase,
+  subject: string,
+  isTouchScreen: boolean,
+): string {
   // Only the two answers of the clipboard say anything
   switch (phase) {
     case 'copied':
       return `Copied the ${subject} to the clipboard.`
     case 'failed':
-      return `Could not copy the ${subject}. It is selected: press Ctrl+C or Command+C to copy it.`
+      return isTouchScreen
+        ? `Could not copy the ${subject}. It is selected: touch and hold it, then choose Copy.`
+        : `Could not copy the ${subject}. It is selected: press Ctrl+C or Command+C to copy it.`
     case 'idle':
     case 'copying':
       return ''
