@@ -811,38 +811,42 @@ for (const layout of LAYOUTS) {
       // Act
       const names = await keyItemsOf(page).locator('h3').allTextContents()
       const faults = await page.evaluate(() => {
-        const found: string[] = []
-        // Each state of the key
-        for (const item of document.querySelectorAll(
-          'section[aria-labelledby="states-heading"] > ul > li',
-        )) {
+        // Tells whether a part of a sample is drawn: it has a box, is not hidden and is not clear
+        const isDrawn = (part: Element): boolean => {
+          const style = getComputedStyle(part)
+          return (
+            part.getBoundingClientRect().width > 0 &&
+            style.visibility !== 'hidden' &&
+            Number(style.opacity) > 0
+          )
+        }
+        // How far a part reaches past the sides of the state's column, in px
+        const overhangOf = (part: Element, column: DOMRect): number => {
+          const box = part.getBoundingClientRect()
+          return Math.max(column.left - box.left, box.right - column.right)
+        }
+        // What one state of the key gets wrong: a sample wider than its column, or a drawn part that reaches past it
+        const faultsOf = (item: Element): string[] => {
           const name = item.querySelector('h3')?.textContent ?? 'a state'
           const sample = item.children[0]
           const column = item.getBoundingClientRect()
-          // A picture that holds more than its column draws is cut or spills
-          if (sample !== undefined && sample.scrollWidth > sample.clientWidth) {
-            found.push(`${name}: the sample is wider than its column`)
-          }
-          // Every drawn part of the sample stands inside the state's own column
-          for (const part of sample?.querySelectorAll('*') ?? []) {
-            const box = part.getBoundingClientRect()
-            const style = getComputedStyle(part)
-            const isDrawn =
-              box.width > 0 &&
-              style.visibility !== 'hidden' &&
-              Number(style.opacity) > 0
-            // A part that is drawn and reaches past the column
-            if (
-              isDrawn &&
-              (box.left < column.left - 1 || box.right > column.right + 1)
-            ) {
-              found.push(
-                `${name}: ${part.localName} reaches ${String(Math.round(Math.max(column.left - box.left, box.right - column.right)))}px past the column`,
-              )
-            }
-          }
+          const spills =
+            sample !== undefined && sample.scrollWidth > sample.clientWidth
+              ? [`${name}: the sample is wider than its column`]
+              : []
+          const reaching = Array.from(sample?.querySelectorAll('*') ?? [])
+            .filter((part) => isDrawn(part) && overhangOf(part, column) > 1)
+            .map(
+              (part) =>
+                `${name}: ${part.localName} reaches ${String(Math.round(overhangOf(part, column)))}px past the column`,
+            )
+          return [...spills, ...reaching]
         }
-        return found
+        return Array.from(
+          document.querySelectorAll(
+            'section[aria-labelledby="states-heading"] > ul > li',
+          ),
+        ).flatMap(faultsOf)
       })
 
       // Assert
