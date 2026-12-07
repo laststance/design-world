@@ -74,7 +74,7 @@
         The browser's own button, field and select, with only a minimum size
         added.
       </p>
-      <div class="ad-stage">
+      <div class="ad-stage" aria-hidden="true" inert>
         <button type="button">Buy</button>
         <input type="text" value="Maya" aria-label="Sample field at rest" />
       </div>
@@ -86,7 +86,9 @@
         stands in for it.
       </p>
       <div class="ad-stage" aria-hidden="true">
-        <span class="fake is-hover">Buy</span>
+        <button type="button" class="fake is-hover" tabindex="-1" inert>
+          Buy
+        </button>
       </div>
     </section>
     <section class="cell">
@@ -96,14 +98,18 @@
         two-tone ring, dark inside and light outside. Tab for the real one.
       </p>
       <div class="ad-stage" aria-hidden="true">
-        <span class="fake is-focus">Buy</span>
+        <button type="button" class="fake is-focus" tabindex="-1" inert>
+          Buy
+        </button>
       </div>
     </section>
     <section class="cell">
       <h2 class="state">Pressed (held on)</h2>
       <p class="note">The grey goes darker and the edge looks pushed in.</p>
       <div class="ad-stage" aria-hidden="true">
-        <span class="fake is-pressed">Buy</span>
+        <button type="button" class="fake is-pressed" tabindex="-1" inert>
+          Buy
+        </button>
       </div>
     </section>
     <section class="cell">
@@ -443,6 +449,11 @@
   .sp .ad-buy select {
     background-color: #ffffff;
   }
+  /* WebKit draws the native select 23px tall whatever its min-height (computed 18px), and takes a height: the select is
+     as tall as the page says it is (44px) in the three engines, and keeps the browser's own arrow and look */
+  .sp .ad-buy select {
+    height: 44px;
+  }
   /* A field's own width comes from the machine (twenty of its letters, which each machine measures its own way: 174px on
      one, 215px on another), and the stage that holds it is as wide as its content: the field is set to a width */
   .sp .ad-stage input[type='text'] {
@@ -458,13 +469,16 @@
   .sp .ad-check input {
     margin: 0;
   }
+  /* The label stands on one line at every width: it is 237px at 32px, and the button is 200px wide in a phone's 342px stage
+     (232px inside at 390), so the size follows the window down to 20px and stops at 32px */
   .sp .ad .ad-big {
     width: 100%;
     min-height: 4rem;
     margin-top: 6px;
     font-family: 'Albert Sans', sans-serif;
-    font-size: 2rem;
+    font-size: clamp(1.25rem, calc((100vw - 170px) * 0.13), 2rem);
     letter-spacing: 0.04em;
+    white-space: nowrap;
   }
   .sp .ad-grid {
     display: grid;
@@ -506,30 +520,26 @@
     gap: 14px;
     padding: 14px;
   }
-  /* Held-on pictures of the browser's own button states */
-  .sp .fake {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 44px;
-    min-height: 44px;
-    padding: 0 14px;
+  /* Held-on pictures of the browser's own button states. Each is a real button, so that its face (the browser's own, the
+     same as the live button's) and its size come from the browser as the live button's do: the page paints only the state,
+     and takes the browser's look off (`appearance`) to do it. A held copy is inert: a picture and never a Tab stop. */
+  .sp .ad-stage button.fake {
+    appearance: none;
     border: 2px solid #767676;
     border-radius: 4px;
     background: #efefef;
     color: #000;
-    font-size: 1rem;
   }
-  .sp .fake.is-hover {
+  .sp .ad-stage button.fake.is-hover {
     background: #e5e5e5;
     border-color: #4f4f4f;
   }
-  .sp .fake.is-focus {
+  .sp .ad-stage button.fake.is-focus {
     outline: 2px solid #101010;
     outline-offset: 2px;
     box-shadow: 0 0 0 5px #fff;
   }
-  .sp .fake.is-pressed {
+  .sp .ad-stage button.fake.is-pressed {
     background: #d0d0d0;
     border-color: #767676;
     box-shadow: inset 1px 2px 3px rgb(0 0 0 / 0.4);

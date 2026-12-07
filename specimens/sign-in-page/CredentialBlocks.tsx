@@ -154,7 +154,9 @@ export default function CredentialBlocks(): ReactElement {
         </div>
         <p className={`${STATUS_LINE_CLASS} mt-5`}>
           <span className={STATUS_LABEL_CLASS}>Last step: </span>
-          <span role="status">{state.message}</span>
+          <span className="tabular-nums" role="status">
+            {state.message}
+          </span>
         </p>
         <button
           className={`${SAMPLE_FILL_CLASS} mt-3`}

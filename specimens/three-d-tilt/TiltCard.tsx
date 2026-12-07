@@ -9,6 +9,7 @@ import {
   GLARE_CLASS,
   STAGE_CLASS,
   STRIPES_CLASS,
+  WAVES_CLASS,
 } from './class-names.ts'
 import { PERSPECTIVE_PX, cardTransform, glareOf } from './tilt-model.ts'
 import type { Tilt, TiltAction, TiltKey } from './tilt-model.ts'
@@ -75,7 +76,9 @@ export function TiltCard({
           transform: isMotionReduced ? 'none' : cardTransform(tilt),
         }}
       >
-        <div>
+        {/* The pass's own art: the water along its foot, behind the words */}
+        <span aria-hidden="true" className={WAVES_CLASS} />
+        <div className="relative">
           <p className={CARD_EYEBROW_CLASS}>Ferry pass</p>
           <p className={`${CARD_TITLE_CLASS} mt-2`}>Pier 4 to Lantern Bay</p>
           <p className={`${CARD_LINE_CLASS} mt-1`}>Sat 09:40 · Seat 12B</p>

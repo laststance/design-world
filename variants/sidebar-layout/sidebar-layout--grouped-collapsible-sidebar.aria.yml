@@ -7,13 +7,13 @@
       - list:
         - listitem:
           - link "Runs":
-            - /url: "#runs"
+            - /url: "#"
         - listitem:
           - link "Schedules":
-            - /url: "#schedules"
+            - /url: "#"
         - listitem:
           - link "Settings":
-            - /url: "#pipeline-settings"
+            - /url: "#"
     - listitem:
       - button "Registry"
     - listitem:
@@ -24,13 +24,13 @@
   - list "Projects":
     - listitem:
       - link "Harbour redesign":
-        - /url: "#harbour"
+        - /url: "#"
     - listitem:
       - link "Quarterly review":
-        - /url: "#quarterly"
+        - /url: "#"
     - listitem:
       - link "Field trips":
-        - /url: "#field-trips"
+        - /url: "#"
 - main:
   - button "Hide sidebar" [expanded]
   - navigation "Breadcrumb":

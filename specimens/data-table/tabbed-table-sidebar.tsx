@@ -57,7 +57,7 @@ function RowList({
           <a
             aria-current={row.label === current ? 'page' : undefined}
             className={TABLE_NAV_ROW_CLASS}
-            href={`#${row.label.toLowerCase()}`}
+            href="#"
             onClick={(event) => {
               event.preventDefault()
               dispatch({

@@ -1,17 +1,19 @@
 import type { ReactElement } from 'react'
 
+import { SpinnerIcon } from '../shared/form-icons.tsx'
 import type { NamedState } from '../shared/StateKeyList.tsx'
 
 import {
   PINNED_OK_CLASS,
+  SAMPLE_AGAIN_CLASS,
   SAMPLE_ERROR_CLASS,
   SAMPLE_FIELD_FOCUS_CLASS,
   SAMPLE_FIELD_REST_CLASS,
   SAMPLE_FIELD_WRONG_CLASS,
   SAMPLE_OK_CLASS,
+  SAMPLE_OK_SENDING_CLASS,
   SAMPLE_PROMPT_CLASS,
   SAMPLE_SCREEN_CLASS,
-  SAMPLE_STATUS_CLASS,
 } from './class-names.ts'
 
 /** The sentence under the States heading: what the key is of, and where the live screen is. */
@@ -49,6 +51,24 @@ function SampleScreen({ words, children }: SampleScreenProps): ReactElement {
   )
 }
 
+/**
+ * The OK button of a sample, in the look the state holds (rest by default), with the live button's word.
+ *
+ * Every sample of a question draws it under the field.
+ *
+ * @returns The sample button.
+ *
+ * @example
+ * ```tsx
+ * <SampleOk />
+ * ```
+ */
+function SampleOk(): ReactElement {
+  return (
+    <span className={`${SAMPLE_OK_CLASS} ${PINNED_OK_CLASS.rest}`}>OK</span>
+  )
+}
+
 /** The states of the one-question screen, named. The screen above is the real thing; here each look is held still. */
 export const NAMED_STATES: readonly NamedState[] = [
   {
@@ -58,7 +78,10 @@ export const NAMED_STATES: readonly NamedState[] = [
       'One question, one bare field and the OK button. Nothing else on the screen asks for an answer.',
     sample: (
       <SampleScreen words="What should we call you?">
-        <p className={SAMPLE_FIELD_REST_CLASS}>Your first name</p>
+        <>
+          <p className={SAMPLE_FIELD_REST_CLASS}>Your first name</p>
+          <SampleOk />
+        </>
       </SampleScreen>
     ),
   },
@@ -78,7 +101,10 @@ export const NAMED_STATES: readonly NamedState[] = [
       'The keyboard is in the field: its line turns white and a ring stands off it. The focus is a shape, not a colour alone.',
     sample: (
       <SampleScreen words="What should we call you?">
-        <p className={SAMPLE_FIELD_FOCUS_CLASS}>Mira</p>
+        <>
+          <p className={SAMPLE_FIELD_FOCUS_CLASS}>Mira</p>
+          <SampleOk />
+        </>
       </SampleScreen>
     ),
   },
@@ -100,6 +126,7 @@ export const NAMED_STATES: readonly NamedState[] = [
       <SampleScreen words="Where can we send your invitation?">
         <>
           <p className={SAMPLE_FIELD_WRONG_CLASS}>mira.example.org</p>
+          <SampleOk />
           <p className={SAMPLE_ERROR_CLASS}>
             That address needs an @ sign and a domain.
           </p>
@@ -114,7 +141,15 @@ export const NAMED_STATES: readonly NamedState[] = [
       'The field is read-only, the button says Sending and cannot be pressed again, and the form is marked busy.',
     sample: (
       <SampleScreen words="What would you plan with Brindle first?">
-        <p className={SAMPLE_STATUS_CLASS}>Sending your answers</p>
+        <>
+          <p className={SAMPLE_FIELD_REST_CLASS}>A week of choir rehearsals</p>
+          <span
+            className={`${SAMPLE_OK_CLASS} ${PINNED_OK_CLASS.rest} ${SAMPLE_OK_SENDING_CLASS}`}
+          >
+            <SpinnerIcon className="size-3" isStill />
+            Sending
+          </span>
+        </>
       </SampleScreen>
     ),
   },
@@ -125,7 +160,10 @@ export const NAMED_STATES: readonly NamedState[] = [
       'The up arrow returns to the question before. Nothing is asked of the answer that is on screen, and the answer given earlier is still in the field.',
     sample: (
       <SampleScreen words="What should we call you?">
-        <p className={SAMPLE_FIELD_REST_CLASS}>Mira</p>
+        <>
+          <p className={SAMPLE_FIELD_REST_CLASS}>Mira</p>
+          <SampleOk />
+        </>
       </SampleScreen>
     ),
   },
@@ -136,7 +174,7 @@ export const NAMED_STATES: readonly NamedState[] = [
       'After the last answer the screen says so and offers Answer again, so that the form never ends on a blank page.',
     sample: (
       <SampleScreen words="You are on the list">
-        <p className={SAMPLE_STATUS_CLASS}>Answer again</p>
+        <span className={SAMPLE_AGAIN_CLASS}>Answer again</span>
       </SampleScreen>
     ),
   },

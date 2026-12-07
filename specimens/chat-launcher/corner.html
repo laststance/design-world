@@ -22,6 +22,7 @@
       <div class="site">
         <div class="bars" aria-hidden="true"><i></i><i></i><i></i></div>
         <button
+          inert
           type="button"
           class="lau is-hover"
           aria-label="Chat with Help desk, hover held"
@@ -53,6 +54,7 @@
       <div class="site">
         <div class="bars" aria-hidden="true"><i></i><i></i><i></i></div>
         <button
+          inert
           type="button"
           class="lau is-active"
           aria-label="Chat with Help desk, press held"
@@ -165,7 +167,10 @@
         </div>
         <div class="tagged">
           <p class="tag">Phone: above the page's own button</p>
-          <div class="site phone-site">
+          <div
+            class="site phone-site"
+            data-own-shape="a phone's own corner, which belongs to the device"
+          >
             <div class="bars" aria-hidden="true"><i></i><i></i></div>
             <button
               type="button"
@@ -182,7 +187,11 @@
         </div>
         <div class="tagged">
           <p class="tag">Wrong: it covers the page's button</p>
-          <div class="site phone-site" aria-hidden="true">
+          <div
+            class="site phone-site"
+            aria-hidden="true"
+            data-own-shape="a phone's own corner, which belongs to the device"
+          >
             <div class="bars"><i></i><i></i></div>
             <span class="own pic">Add to basket</span>
             <span class="lau pic over">
@@ -247,9 +256,9 @@
     gap: 12px;
     align-content: start;
     min-width: 0;
-    padding: 16px;
+    padding: 20px;
     border: 1px solid #2e2e2e;
-    border-radius: 12px;
+    border-radius: 20px;
     background: #141414;
   }
   .sp .cell.wide {
@@ -286,7 +295,7 @@
     height: 10rem;
     overflow: hidden;
     border: 1px solid #3a3a3a;
-    border-radius: 10px;
+    border-radius: 16px;
     background: #0f0f0f;
   }
   .sp .site.tall {
@@ -296,7 +305,7 @@
     width: min(100%, 12rem);
     height: 18rem;
     margin-inline: auto;
-    border-radius: 24px;
+    border-radius: 28px;
   }
   .sp .bars {
     display: grid;
@@ -455,6 +464,7 @@
   }
   .sp .msgs {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     align-content: start;
     gap: 8px;
     padding: 12px 16px;
@@ -481,14 +491,14 @@
   .sp .compose {
     display: flex;
     gap: 8px;
-    padding: 8px;
+    padding: 14px;
     border-top: 1px solid #333333;
   }
   /* A field's own width comes from the machine (twenty of its letters, which each machine measures its own way), and a
      window that is as wide as its content widened with it: the field is set to a width */
   .sp .compose input {
     flex: 1;
-    width: 9rem;
+    width: 7rem;
     min-width: 0;
     min-height: 44px;
     padding: 0 12px;

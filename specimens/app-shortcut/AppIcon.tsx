@@ -1,5 +1,5 @@
 import { ContextMenu } from '@base-ui/react/context-menu'
-import { useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 import type { ReactElement } from 'react'
 
 import {
@@ -114,8 +114,8 @@ interface AppIconProps {
 /**
  * One icon of the home screen. A press, Enter or Space opens the app. An app that offers shortcuts is wrapped in a Base UI
  * context menu, so a right click or a long press (half a second, with a finger that stays) opens the quick actions beside
- * the pointer, and Shift+F10 or the Menu key opens them beside the focused icon. An app that is updating takes the focus
- * and says aria-disabled, and opens nothing. Escape closes the menu and the focus returns to the icon.
+ * the pointer, and Shift+F10 or the Menu key opens them beside the focused icon with the first shortcut already focused.
+ * An app that is updating takes the focus and says aria-disabled, and opens nothing. Escape closes the menu and the focus returns to the icon.
  *
  * The home screen draws one for every app.
  *
@@ -136,7 +136,28 @@ export function AppIcon({
   onShortcut,
 }: AppIconProps): ReactElement {
   const buttonRef = useRef<HTMLButtonElement>(null)
+  // Set while the menu that is open (or about to open) was asked for by the keyboard, which has the first shortcut take the focus
+  const isAskedByKeyboard = useRef(false)
   const hasShortcuts = app.actions.length > 0 && app.isUpdating !== true
+
+  // The page asks for the context menu with an event of a mouse, which Base UI takes for a pointer's, so that the menu
+  // takes the focus itself and the keyboard has one more key to press before it reaches a shortcut: the first shortcut
+  // takes the focus when the menu opened by the keyboard
+  const focusFirstShortcutOfKeyboardMenu = useCallback(
+    (popup: HTMLDivElement | null): void => {
+      // The popup is going away, or a pointer opened it
+      if (popup === null || !isAskedByKeyboard.current) {
+        return
+      }
+      // Base UI puts the focus on the popup in the frame after it is drawn; the first shortcut takes it in the next
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          popup.querySelector<HTMLElement>('[role="menuitem"]')?.focus()
+        })
+      })
+    },
+    [],
+  )
 
   // The open state starts with the quick actions out: the page asks for them as the keyboard would
   useEffect(() => {
@@ -158,6 +179,7 @@ export function AppIcon({
         // Shift+F10 and the Menu key ask for the quick actions, which Enter and Space do not
         if (hasShortcuts && isQuickActionKey(event)) {
           event.preventDefault()
+          isAskedByKeyboard.current = true
           requestContextMenu(event.currentTarget)
         }
       }}
@@ -179,7 +201,14 @@ export function AppIcon({
     return <div>{button}</div>
   }
   return (
-    <ContextMenu.Root>
+    <ContextMenu.Root
+      onOpenChange={(isOpen) => {
+        // A menu that is shut leaves no memory of how it was asked for
+        if (!isOpen) {
+          isAskedByKeyboard.current = false
+        }
+      }}
+    >
       <ContextMenu.Trigger className={ICON_TRIGGER_CLASS}>
         {button}
       </ContextMenu.Trigger>
@@ -189,6 +218,7 @@ export function AppIcon({
             className={QUICK_ACTIONS_POPUP_CLASS}
             data-specimen-overlay=""
             finalFocus={buttonRef}
+            ref={focusFirstShortcutOfKeyboardMenu}
           >
             {app.actions.map((action) => (
               <ContextMenu.Item

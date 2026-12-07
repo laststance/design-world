@@ -45,9 +45,13 @@ export const SHAPE_ROW_CLASS =
 /** The small word that says a row is a frame or a shape. */
 export const KIND_WORD_CLASS = 'ml-auto text-xs font-normal text-neutral-300'
 
-/** The canvas: twice as wide as it is high, and a container, so that sizes in `cqw` follow its width. */
+/**
+ * The canvas: twice as wide as it is high, and a container, so that sizes in `cqw` follow its width. Its 30px corner is
+ * more than a drawn frame's corner plus that frame's distance from the edge at the widest the canvas gets, about 740px
+ * (each frame's radius and place are a share of the canvas's width), so that the frames' corners stay inside it.
+ */
 export const CANVAS_CLASS =
-  'relative aspect-[2/1] w-full min-w-0 overflow-hidden rounded-sm border border-white/10 bg-neutral-800 [container-type:inline-size]'
+  'relative aspect-[2/1] w-full min-w-0 overflow-hidden rounded-[30px] border border-white/10 bg-neutral-800 [container-type:inline-size]'
 
 /** A frame or a shape drawn on the canvas: a picture the pointer can also choose. */
 export const DRAWN_CLASS =

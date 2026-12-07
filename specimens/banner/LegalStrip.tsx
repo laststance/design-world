@@ -162,7 +162,7 @@ export default function LegalStrip({
           >
             <span className={BUTTON_WORDS_CLASS}>Load the page again</span>
           </Button>
-          <span className="text-sm text-neutral-300">
+          <span className="text-sm text-neutral-300 tabular-nums">
             Page loaded {state.loadCount}{' '}
             {state.loadCount === 1 ? 'time' : 'times'}
           </span>

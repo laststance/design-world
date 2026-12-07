@@ -19,7 +19,7 @@
             <button type="button" class="mtext">View list</button>
           </div>
         </article>
-        <article class="mcard surf s-rest hov is-hover">
+        <article inert class="mcard surf s-rest hov is-hover">
           <h3 class="mband">Hover held: raised</h3>
           <div class="mbody">
             <p>The card rises one height on hover.</p>
@@ -61,6 +61,7 @@
         </div>
         <div class="fabi">
           <button
+            inert
             type="button"
             class="fab is-hover"
             aria-label="Create invoice, hover held"
@@ -72,6 +73,7 @@
         </div>
         <div class="fabi">
           <button
+            inert
             type="button"
             class="fab is-active"
             aria-label="Create invoice, pressed held"
@@ -111,8 +113,10 @@
       <h2 class="state">Button</h2>
       <div class="row">
         <button type="button" class="mfill">Rest</button>
-        <button type="button" class="mfill is-hover">Hover held</button>
-        <button type="button" class="mfill is-active">Pressed held</button>
+        <button inert type="button" class="mfill is-hover">Hover held</button>
+        <button inert type="button" class="mfill is-active">
+          Pressed held
+        </button>
         <button inert type="button" class="mfill is-focus">Focus held</button>
         <button type="button" class="mfill" disabled>Disabled</button>
       </div>
@@ -203,7 +207,7 @@
     min-width: 0;
     padding: 16px;
     border: 1px solid #2e2e2e;
-    border-radius: 12px;
+    border-radius: 16px;
     background: #141414;
     overflow-wrap: anywhere;
   }
@@ -412,7 +416,7 @@
     gap: 24px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
     padding: 24px 16px 40px;
-    border-radius: 8px;
+    border-radius: 14px;
     background: #232323;
   }
   .sp .stage .surf {

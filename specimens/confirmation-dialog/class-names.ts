@@ -40,3 +40,30 @@ export const SAMPLE_FIELD_MATCHED_CLASS =
 /** The line of the status of a pinned result in the state key. */
 export const SAMPLE_RESULT_CLASS =
   'w-full max-w-60 rounded-md border border-white/10 bg-neutral-950 px-2 py-1.5 text-xs text-neutral-200'
+
+/**
+ * The row of buttons of the two confirmations: the dialogs' shared row of buttons with 8px under it in place of 24px,
+ * because the line that says what the work does ({@link WORKING_LINE_ROOM_CLASS}) stands under the buttons and takes the rest
+ * of the card's foot. The card is 20px taller than it was, not 50: at a phone's 342px stage it held 548px of the 576px that
+ * the window leaves it, and a card that outgrew them scrolled its body with no sign of more.
+ */
+export const ACTIONS_OVER_LINE_CLASS =
+  'flex shrink-0 flex-col gap-2 px-6 pt-2 pb-2 sm:flex-row sm:flex-wrap sm:justify-end'
+
+/**
+ * The line under the buttons that says what the dialog is doing: a grid of one cell that holds an invisible copy of the
+ * sentence under the live line, so that the box has the height of the sentence from the first frame, at the width the card
+ * has now, and the press that starts the work moves nothing, the button just pressed least of all (`DESIGN.md`, "A press
+ * moves nothing under the pointer": the card is centred in the window, and a line that came into it above the buttons grew
+ * the card by 46px and moved the Delete button 23px under the pointer, `pr306-wd-101`). It stands under the buttons, where
+ * what a run brings belongs.
+ */
+export const WORKING_LINE_ROOM_CLASS = 'mx-6 mb-4 grid shrink-0'
+
+/** The invisible copy of the sentence: laid out, never drawn, painted by `content` so that the page holds one copy to read. */
+export const WORKING_LINE_RESERVE_CLASS =
+  'invisible col-start-1 row-start-1 text-sm before:content-[attr(data-sentence)]'
+
+/** The live line: quiet words under the buttons, nothing at all while it is empty. */
+export const WORKING_LINE_CLASS =
+  'col-start-1 row-start-1 text-sm text-neutral-200'

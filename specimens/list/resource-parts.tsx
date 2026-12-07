@@ -1,5 +1,5 @@
 import { Menu } from '@base-ui/react/menu'
-import type { Dispatch, ReactElement } from 'react'
+import type { Dispatch, MouseEvent, ReactElement } from 'react'
 
 import {
   MENU_DESTRUCTIVE_ITEM_CLASS,
@@ -10,9 +10,12 @@ import {
 import { ScreenIcon } from '../shared/screen-icons.tsx'
 import type { ScreenIconName } from '../shared/screen-icons.tsx'
 
+import { listSlotsOf, slotIndexOf } from './held-rooms.ts'
+import type { HeldRoom } from './held-rooms.ts'
 import {
   EMPTY_SECTION_CLASS,
   ICON_BUTTON_CLASS,
+  ROOM_CLASS,
   QUIET_BUTTON_CLASS,
   ROW_ACTIONS_CLASS,
   ROW_CLASS,
@@ -33,12 +36,14 @@ import type {
 
 /** What {@link IconButton} draws. */
 interface IconButtonProps {
+  /** The id of the button, for the control that hands the focus to it; none by default. */
+  readonly id?: string
   /** The drawing. */
   readonly icon: ScreenIconName
   /** The button's accessible name and the words of its tooltip: the job, the row and the list it acts on. */
   readonly label: string
-  /** What a press does. */
-  readonly onPress: () => void
+  /** What a press does, with the press itself so that a button can tell a pointer's from the keyboard's. */
+  readonly onPress: (event: MouseEvent<HTMLButtonElement>) => void
 }
 
 /**
@@ -56,11 +61,17 @@ interface IconButtonProps {
  * <IconButton icon="trash" label="Remove Notes from Reading" onPress={remove} />
  * ```
  */
-function IconButton({ icon, label, onPress }: IconButtonProps): ReactElement {
+function IconButton({
+  id,
+  icon,
+  label,
+  onPress,
+}: IconButtonProps): ReactElement {
   return (
     <button
       aria-label={label}
       className={ICON_BUTTON_CLASS}
+      id={id}
       onClick={onPress}
       type="button"
     >
@@ -82,6 +93,16 @@ interface ResourceRowProps {
   readonly dispatch: Dispatch<ResourceAction>
   /** What the Edit button does: it opens the edit dialog for this row. */
   readonly onEdit: (id: string) => void
+  /** What the Remove button does: the row goes, with how the button was pressed and how tall the row was. */
+  readonly onRemove: (removal: RowRemoval) => void
+}
+
+/** How a Remove button was pressed: what the section needs to leave the room of the row, or none. */
+interface RowRemoval {
+  /** Whether a pointer pressed it (a mouse, a pen or a finger) and not the keyboard, whose focus moves to the neighbour. */
+  readonly isPress: boolean
+  /** The height of the row that goes, in pixels. */
+  readonly heightPx: number
 }
 
 /**
@@ -91,12 +112,12 @@ interface ResourceRowProps {
  *
  * The page draws one for each resource.
  *
- * @param props - The resource, its section's title, the dispatcher and the edit handler.
+ * @param props - The resource, its section's title, the dispatcher and the edit and remove handlers.
  * @returns The row's list item.
  *
  * @example
  * ```tsx
- * <ResourceRow dispatch={dispatch} onEdit={edit} resource={resource} sectionTitle="Reading" />
+ * <ResourceRow dispatch={dispatch} onEdit={edit} onRemove={remove} resource={resource} sectionTitle="Reading" />
  * ```
  */
 function ResourceRow({
@@ -104,9 +125,11 @@ function ResourceRow({
   sectionTitle,
   dispatch,
   onEdit,
+  onRemove,
 }: ResourceRowProps): ReactElement {
   return (
-    <li className={ROW_CLASS}>
+    // The row is the place its title's link leads to, so that the link points at a place that is on the page
+    <li className={ROW_CLASS} id={resource.id}>
       <span
         aria-hidden="true"
         className="grid size-9 shrink-0 place-items-center rounded-lg bg-white/10 text-stone-200"
@@ -152,9 +175,16 @@ function ResourceRow({
         />
         <IconButton
           icon="trash"
+          id={`remove-${resource.id}`}
           label={`Remove ${resource.title} from ${sectionTitle}`}
-          onPress={() => {
-            dispatch({ type: 'remove-resource', id: resource.id })
+          onPress={(event) => {
+            // A press (detail above 0) is a pointer's; the keyboard's has none
+            onRemove({
+              isPress: event.detail > 0,
+              heightPx:
+                event.currentTarget.closest('li')?.getBoundingClientRect()
+                  .height ?? 0,
+            })
           }}
         />
       </div>
@@ -172,28 +202,44 @@ interface SectionBlockProps {
   readonly onEdit: (id: string) => void
   /** Where the section menu's popup is drawn. */
   readonly popupHost: HTMLElement | null
+  /** The rooms that rows a press has just removed still hold, of every section; the section draws its own. */
+  readonly rooms: readonly HeldRoom[]
+  /** What the Remove button of a row does: the row, how the button was pressed and the place the row stood at. */
+  readonly onRemove: (
+    resource: Resource,
+    removal: RowRemoval & { readonly index: number },
+  ) => void
 }
 
 /**
  * A section: its title with a three-dot menu of its own (add a note here, delete the section), then its rows, or a dashed
  * zone with a sentence when it has none.
  *
+ * A row removed by a press leaves its room standing, empty and dashed, so that the Remove button of the next row does not
+ * slide under the point that was pressed ({@link listSlotsOf}).
+ *
  * The page draws one for each section of the board.
  *
- * @param props - The section, the dispatcher, the edit handler and where to draw the menu.
+ * @param props - The section, the dispatcher, the edit and remove handlers, where to draw the menu and the rooms held.
  * @returns The section.
  *
  * @example
  * ```tsx
- * <SectionBlock dispatch={dispatch} onEdit={edit} popupHost={host} section={section} />
+ * <SectionBlock dispatch={dispatch} onEdit={edit} onRemove={remove} popupHost={host} rooms={[]} section={section} />
  * ```
  */
 export function SectionBlock({
   section,
   dispatch,
   onEdit,
+  onRemove,
   popupHost,
+  rooms,
 }: SectionBlockProps): ReactElement {
+  const slots = listSlotsOf(
+    section.resources,
+    rooms.filter((room) => room.listId === section.id),
+  )
   return (
     <section aria-labelledby={`section-${section.id}`} className="mt-4">
       <div className="mb-1 flex items-center justify-between px-2">
@@ -240,22 +286,39 @@ export function SectionBlock({
           </Menu.Portal>
         </Menu.Root>
       </div>
-      {section.resources.length === 0 ? (
+      {slots.length === 0 ? (
         <p className={EMPTY_SECTION_CLASS}>
           Nothing in {section.title} yet. Add a resource, or use the section
           menu to add a note.
         </p>
       ) : (
         <ul>
-          {section.resources.map((resource) => (
-            <ResourceRow
-              dispatch={dispatch}
-              key={resource.id}
-              onEdit={onEdit}
-              resource={resource}
-              sectionTitle={section.title}
-            />
-          ))}
+          {slots.map((slot) =>
+            // A room stands where a removed row stood, as tall as the row was
+            slot.type === 'room' ? (
+              <li
+                aria-hidden="true"
+                className={ROOM_CLASS}
+                data-room={slot.id}
+                key={slot.id}
+                style={{ height: slot.heightPx }}
+              />
+            ) : (
+              <ResourceRow
+                dispatch={dispatch}
+                key={slot.item.id}
+                onEdit={onEdit}
+                onRemove={(removal) => {
+                  onRemove(slot.item, {
+                    ...removal,
+                    index: slotIndexOf(slots, slot.item.id),
+                  })
+                }}
+                resource={slot.item}
+                sectionTitle={section.title}
+              />
+            ),
+          )}
         </ul>
       )}
     </section>

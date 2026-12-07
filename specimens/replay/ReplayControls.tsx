@@ -95,7 +95,11 @@ export function ReplayControls({
           </span>
         </button>
       </div>
-      <p aria-live="polite" className="text-sm text-neutral-300" role="status">
+      <p
+        aria-live="polite"
+        className="text-sm text-neutral-300 tabular-nums"
+        role="status"
+      >
         {status}
       </p>
     </div>

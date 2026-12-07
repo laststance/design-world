@@ -136,7 +136,7 @@
     <section class="cell">
       <h2 class="state">Table control, hover (held on)</h2>
       <details class="data">
-        <summary class="is-hover">
+        <summary inert class="is-hover">
           <svg
             class="chev"
             viewBox="0 0 12 12"
@@ -300,13 +300,14 @@
     border-radius: 10px;
     background: #1b1b1b;
   }
+  /* The summary's corner is the box's 10px less its 1px border, so that its hover fill follows the box's own corner */
   .sp .data summary {
     display: flex;
     align-items: center;
     gap: 10px;
     min-height: 44px;
     padding: 0 12px;
-    border-radius: 10px;
+    border-radius: 9px;
     list-style: none;
     cursor: pointer;
     font-weight: 500;

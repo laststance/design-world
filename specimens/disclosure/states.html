@@ -21,7 +21,7 @@
     </section>
     <section class="cell">
       <h2 class="state">Hover (held on)</h2>
-      <details class="disc is-hover">
+      <details inert class="disc is-hover">
         <summary>Shipping notes</summary>
         <p>Parcels leave on weekdays. Allow two days for packing.</p>
       </details>
@@ -170,7 +170,8 @@
     gap: 10px;
     min-height: 44px;
     padding: 0 12px;
-    border-radius: 10px;
+    /* The holder's 10px corner less its 1px edge: the summary's corner stands concentric inside it */
+    border-radius: 9px;
     cursor: pointer;
     list-style: none;
     font-weight: 500;

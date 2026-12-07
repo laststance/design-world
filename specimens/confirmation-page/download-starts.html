@@ -72,7 +72,10 @@
         </div>
         <div class="cp-state-words">
           <h3>Hover</h3>
-          <p>The words of the link underline under the pointer.</p>
+          <p>
+            A pale ground comes behind the row and the underline thickens from
+            1px to 2px.
+          </p>
         </div>
       </li>
       <li class="cp-state">
@@ -155,7 +158,8 @@
     align-content: start;
     gap: 24px;
     padding: 12px 16px 24px;
-    border-radius: 14px;
+    /* The bar's 14px corner plus the 12px it stands in from the window's top: the corners stand concentric */
+    border-radius: 26px;
     background:
       radial-gradient(34rem 22rem at 0% 0%, #ffd8c4 0, transparent 70%),
       radial-gradient(34rem 22rem at 100% 0%, #cdd8ff 0, transparent 70%),
@@ -212,7 +216,8 @@
     min-width: 8rem;
     min-height: 44px;
     padding: 0 18px;
-    border-radius: 10px;
+    /* The bar's 14px corner less the 7px of its padding and border: the corners stand concentric */
+    border-radius: 7px;
     background: #17161a;
     color: #fff;
     font-size: 0.9375rem;
@@ -471,7 +476,7 @@
   }
   .cp-lines {
     position: absolute;
-    inset: 8px 12px;
+    inset: 8px 4px;
     display: grid;
     align-content: space-between;
   }
@@ -485,7 +490,7 @@
     position: relative;
     display: grid;
     align-items: center;
-    width: calc(100% - 16px);
+    width: 100%;
     min-height: 40px;
     padding: 0 12px;
     border: 1px solid rgba(27, 26, 31, 0.08);

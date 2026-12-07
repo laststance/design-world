@@ -139,7 +139,7 @@ const NAMED_STATES: readonly NamedState[] = [
         <span className="rounded-md bg-black/60 p-2 text-neutral-400">
           Notifications
         </span>
-        <span className="rounded-lg border border-white/10 bg-neutral-900 p-2 text-neutral-50">
+        <span className="rounded-md border border-white/10 bg-neutral-900 p-2 text-neutral-50">
           Choose what rings the bell
         </span>
       </span>

@@ -69,7 +69,12 @@
     </section>
     <section class="cell">
       <h2 class="state">word-break: break-all chops every word</h2>
-      <div class="box ba">Send the summary to the front desk before noon.</div>
+      <div
+        class="box ba"
+        data-breaks-words="the subject of this box is break-all, which breaks a word wherever the line ends"
+      >
+        Send the summary to the front desk before noon.
+      </div>
       <p class="note">
         Lines break wherever they run out, so ordinary words are cut as readily
         as the long one. Keep this for columns of identifiers, and never put it
@@ -196,9 +201,9 @@
     align-items: flex-start;
     gap: 8px;
     width: 11.75rem;
-    padding: 8px;
+    padding: 10px;
     border: 1px dashed #5b8def;
-    border-radius: 6px;
+    border-radius: 10px;
   }
   .sp .av {
     flex: none;

@@ -41,7 +41,7 @@
     - paragraph: Select a pack to see what it is. Hold Ctrl or Command, or Shift, to select more.
   - region "States":
     - heading "States" [level=2]
-    - paragraph: Every state of the list, its check boxes and its actions, held still and named. Use the list above to see each one as it happens.
+    - paragraph: Every state of the list and its panel, held still and named. Use the list above to see each one as it happens.
     - list:
       - listitem:
         - heading "Row under the pointer" [level=3]
@@ -63,10 +63,13 @@
         - paragraph: The panel says Nothing selected and how to select. It stands beside the list from 768 px and under the list, as a sheet at the foot of the window, below.
       - listitem:
         - heading "Panel with one pack" [level=3]
-        - paragraph: "The panel shows the pack: its name, its shelf and its link, with Copy to… and Delete 1 pack under them."
+        - paragraph: "The panel shows the pack: its name, its shelf and its link, with Copy to…, Delete 1 pack and Clear under them."
       - listitem:
         - heading "Panel with several" [level=3]
         - paragraph: With two or more packs selected, the panel says how many, lists them with a cross each, and holds the actions.
+      - listitem:
+        - heading "Delete asks again" [level=3]
+        - paragraph: Delete turns the panel's actions into a question with Cancel and Delete, and the focus goes to Cancel, the safe answer.
       - listitem:
         - heading "Panel as a sheet on a phone" [level=3]
         - paragraph: Below 768 px the panel stays at the foot of the window, over the list, so that the result of a tap is where the finger is. It is at most half the window high.
@@ -82,9 +85,6 @@
       - listitem:
         - heading "Action press" [level=3]
         - paragraph: "A mouse button or a finger is down on an action: it turns a little darker."
-      - listitem:
-        - heading "Delete asks again" [level=3]
-        - paragraph: Delete turns the bar into a question with Cancel and Delete, and the focus goes to Cancel, the safe answer.
       - listitem:
         - heading "Locked pack skipped" [level=3]
         - paragraph: A locked pack can be selected, and Delete says in words that it will be left alone; the count on the button is of the packs that go.

@@ -159,6 +159,7 @@
       <div class="room">
         <div class="across">
           <div
+            inert
             class="orn side is-hover"
             role="group"
             aria-label="Sections, widened"
@@ -447,7 +448,7 @@
         </div>
         <div class="held">
           <div class="orn bottom">
-            <button type="button" class="ob is-hover">
+            <button inert type="button" class="ob is-hover">
               <svg
                 class="ic"
                 viewBox="0 0 24 24"
@@ -477,7 +478,7 @@
         </div>
         <div class="held">
           <div class="orn bottom">
-            <button type="button" class="ob is-active">
+            <button inert type="button" class="ob is-active">
               <svg
                 class="ic"
                 viewBox="0 0 24 24"
@@ -603,9 +604,11 @@
     min-width: 0;
     padding: 16px;
     border: 1px solid #2e2e2e;
-    border-radius: 12px;
+    border-radius: 16px;
     background: #141414;
     overflow-wrap: anywhere;
+    /* The card is the container the room's side padding is measured against. */
+    container-type: inline-size;
   }
   .sp .wide {
     grid-column: 1 / -1;
@@ -700,8 +703,16 @@
     padding: 20px;
     overflow: clip;
     border: 1px solid #2e2e2e;
-    border-radius: 14px;
+    /* The windows it holds have 12px corners and stand 13px in at 342px, so the room takes 13px: no wider a corner than
+       the distance they stand in */
+    border-radius: 13px;
     background: radial-gradient(120% 120% at 20% 0%, #26304a 0%, #121620 70%);
+  }
+  /* In a card under 17rem the room gives up 8px a side, so that a window beside a widened ornament keeps the width of "Evening". */
+  @container (max-width: 17rem) {
+    .sp .room {
+      padding-inline: 12px;
+    }
   }
   .sp .stack {
     display: grid;
@@ -723,7 +734,7 @@
     min-width: 0;
     padding: 14px;
     border: 1px solid #3a3d46;
-    border-radius: 18px;
+    border-radius: 12px;
     background: #23252b;
     box-shadow: 0 6px 18px rgb(0 0 0 / 0.35);
   }
@@ -770,7 +781,7 @@
     flex-direction: column;
     align-items: stretch;
     flex: none;
-    border-radius: 26px;
+    border-radius: 12px;
   }
   .sp .orn .sep {
     width: 1px;

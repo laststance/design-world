@@ -13,6 +13,7 @@ import {
   SAMPLE_PICTURE_CLASS,
   SAMPLE_PILL_CLASS,
 } from './pager-class-names.ts'
+import { PagerScene } from './PagerScenes.tsx'
 
 /** What {@link SamplePager} draws. */
 interface SamplePagerProps {
@@ -79,7 +80,10 @@ const NAMED_STATES: readonly NamedState[] = [
     sample: (
       <div className="flex flex-col gap-2">
         <div className={SAMPLE_CARD_CLASS}>
-          <div className={SAMPLE_PICTURE_CLASS} />
+          {/* The picture of the live first step, the week with a block of free hours dragged out */}
+          <div className={SAMPLE_PICTURE_CLASS}>
+            <PagerScene scene="hours" />
+          </div>
           <p className="px-1 text-center text-xs font-semibold">
             Drag across the hours you are free
           </p>

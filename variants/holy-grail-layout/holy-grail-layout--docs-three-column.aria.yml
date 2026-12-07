@@ -2,21 +2,21 @@
   - text: Tallyfox docs
   - navigation "Sections":
     - link "Start":
-      - /url: "#start"
+      - /url: "#"
     - link "Guides":
-      - /url: "#guides"
+      - /url: "#"
     - link "Reference":
-      - /url: "#reference"
+      - /url: "#"
   - button "Search"
 - navigation "Manual":
   - paragraph: Start
   - list "Start":
     - listitem:
       - link "Introduction":
-        - /url: "#intro"
+        - /url: "#"
     - listitem:
       - link "How it fits together":
-        - /url: "#fit"
+        - /url: "#"
     - listitem:
       - button "Install"
   - paragraph: Ledgers
@@ -28,18 +28,18 @@
       - list:
         - listitem:
           - link "From a file":
-            - /url: "#from-file"
+            - /url: "#"
         - listitem:
           - link "Adopting an existing ledger":
-            - /url: "#adopting"
+            - /url: "#"
         - listitem:
           - link "Checking an import":
-            - /url: "#checking-import"
+            - /url: "#"
     - listitem:
       - button "History"
     - listitem:
       - link "Exports Preview":
-        - /url: "#exports"
+        - /url: "#"
   - paragraph: Tools
   - list "Tools":
     - listitem:
@@ -52,10 +52,10 @@
       - list:
         - listitem:
           - link "Ledgers":
-            - /url: "#ledgers"
+            - /url: "#"
         - listitem:
           - link "Importing":
-            - /url: "#importing"
+            - /url: "#"
         - listitem: Adopting an existing ledger
     - status
     - heading "Adopting an existing ledger" [level=1]

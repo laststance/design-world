@@ -52,7 +52,7 @@ export const BLOCK_CLASS =
 
 /** The sample of the state key: a small picture on the key's own ground, with room above for a tip. */
 export const SAMPLE_CLASS =
-  'relative flex w-full flex-col gap-2 rounded-md border border-white/10 bg-neutral-950 px-2 pt-14 pb-2 text-xs text-neutral-200'
+  'relative flex w-full flex-col gap-2 rounded-[14px] border border-white/10 bg-neutral-950 px-2 pt-14 pb-2 text-xs text-neutral-200'
 
 /** The tip of a sample: the real tip's look, smaller, placed by hand. */
 export const SAMPLE_TIP_CLASS =

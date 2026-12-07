@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test'
 
+import { waitForArrivalToEnd } from './arrival-settled.ts'
+import { definitionExtraPx } from './entry-definition.ts'
 import { waitForScrollToSettle } from './scroll-settled.ts'
 import { pressTab } from './tab-key.ts'
 
@@ -16,6 +18,9 @@ test(
       'data-phase',
       'ready',
     )
+    // The figures are of the page at rest: its blocks stand 28px lower until they have risen
+    await waitForArrivalToEnd(page)
+    const extraDefinitionPx = await definitionExtraPx(page)
     const boxes = await page.evaluate(() => {
       const box = (
         selector: string,
@@ -40,7 +45,8 @@ test(
         boxes.definition.top >= 0 && boxes.definition.bottom <= 800,
       barInView: boxes.bar.top >= 0 && boxes.bar.bottom <= 800,
       viewStartsUnderDefinition: boxes.view.top > boxes.definition.bottom,
-      viewTopAtMost: boxes.view.top <= 320,
+      // 320px for a definition of two lines; each line the machine's letters add moves the view down by as much
+      viewTopAtMost: boxes.view.top <= 320 + extraDefinitionPx,
       viewWidth: Math.round(boxes.view.width),
     }).toEqual({
       definitionInView: true,
@@ -241,4 +247,26 @@ test('between a tablet and a wide window the stage and Used for stand below each
     '1500: beside',
     '1600: beside',
   ])
+})
+
+test('the extra height of an entry definition is read for two lines and for three, and a definition of four lines fails the read', async ({
+  page,
+}) => {
+  // Arrange
+  // The lines are set apart by line breaks and a fixed line height, so that no machine's letters decide how many there are
+  const definitionOf = (lines: number): string =>
+    `<div id="blume-content"><article><h1>Drawer</h1><p style="margin: 0; line-height: 28.05px; white-space: pre">${Array.from({ length: lines }, (_, index) => `line ${String(index + 1)}`).join('\n')}</p></article></div>`
+
+  // Act
+  await page.setContent(definitionOf(2))
+  const twoLines = await definitionExtraPx(page)
+  await page.setContent(definitionOf(3))
+  const threeLines = await definitionExtraPx(page)
+  await page.setContent(definitionOf(4))
+  const fourLines = definitionExtraPx(page)
+
+  // Assert
+  expect(twoLines).toBe(0)
+  expect(threeLines).toBe(28)
+  await expect(fourLines).rejects.toThrow()
 })

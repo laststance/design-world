@@ -134,6 +134,38 @@ export function visibleWorkspaces(state: UndoState): Workspace[] {
   )
 }
 
+/** One place of the list of workspaces: the workspace that belongs there, and whether it is there now. */
+interface WorkspacePlace {
+  /** The workspace whose place it is. */
+  readonly workspace: Workspace
+  /** `true` while the workspace is in the list; `false` while it is in the trash, when its place stands empty. */
+  readonly isHere: boolean
+}
+
+/**
+ * Lists every place of the list, in the list's own order. A workspace that is in the trash leaves its place standing,
+ * empty and dashed, and takes it again when it comes back: no other row slides into the place, so that the Move to trash
+ * button of the next row never lands under the pointer that pressed the one before it, and the list is as tall at every
+ * moment (`DESIGN.md`, "A control that removes something from a flow leaves no destructive control under the pointer after
+ * the press").
+ *
+ * The page draws one item for each place.
+ *
+ * @param state - The page's state.
+ * @returns A place for each workspace, whether it is in the list or in the trash.
+ *
+ * @example
+ * ```ts
+ * workspacePlaces(initialUndoState('open')).map((place) => place.isHere) // => [true, true, false, true]
+ * ```
+ */
+export function workspacePlaces(state: UndoState): WorkspacePlace[] {
+  return WORKSPACES.map((workspace) => ({
+    workspace,
+    isHere: !state.trashedIds.includes(workspace.id),
+  }))
+}
+
 /**
  * Lists the workspaces that are in the trash, the last one moved first.
  *

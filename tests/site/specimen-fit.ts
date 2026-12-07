@@ -4,7 +4,7 @@ import type { Page } from '@playwright/test'
  * The reads of how a specimen fits its window (`DESIGN.md`, "Specimens: feedback, motion and states", the rule "A
  * specimen fits its card at every width a reader gives it"). Each read runs in the browser's page and returns the lines
  * of the faults it finds: {@link readFitFaults}, {@link readStretchedCells}, {@link readBrokenFigures},
- * {@link readBrokenWords}, {@link readLoneChoices} and {@link readLoneCards}.
+ * {@link readBrokenWords}, {@link readBrokenLabels}, {@link readLoneChoices} and {@link readLoneCards}.
  *
  * A read is a set of small function declarations that use nothing outside themselves but one another: {@link fromPage}
  * sends the source of every one of them to the page and calls the read there, so that each function is as small as a
@@ -32,8 +32,13 @@ interface Seen {
  *
  * @param element - The element.
  * @returns For example `section.cell.wide`.
+ *
+ * @example
+ * ```ts
+ * nameOf(document.querySelector('section.cell.wide')) // => 'section.cell.wide'
+ * ```
  */
-function nameOf(element: Element): string {
+export function nameOf(element: Element): string {
   return [element.localName, ...Array.from(element.classList).slice(0, 3)].join(
     '.',
   )
@@ -44,8 +49,14 @@ function nameOf(element: Element): string {
  *
  * @param colour - A computed colour, `rgba(0, 0, 0, 0)` for none.
  * @returns Whether it paints anything.
+ *
+ * @example
+ * ```ts
+ * isPainted('rgba(0, 0, 0, 0)') // => false
+ * isPainted('rgb(20, 20, 20)') // => true
+ * ```
  */
-function isPainted(colour: string): boolean {
+export function isPainted(colour: string): boolean {
   return (
     colour !== 'transparent' &&
     !/^rgba\([^)]*,\s*0\)$/u.test(colour) &&
@@ -88,8 +99,13 @@ function isDrawn(style: CSSStyleDeclaration): boolean {
  *
  * @param element - The element.
  * @returns Whether it or an ancestor has `clip` or a `clip-path` that cuts everything.
+ *
+ * @example
+ * ```ts
+ * isClippedToNothing(document.querySelector('.visually-hidden')) // => true
+ * ```
  */
-function isClippedToNothing(element: Element): boolean {
+export function isClippedToNothing(element: Element): boolean {
   // Up the chain of parents
   for (
     let node: Element | null = element;
@@ -110,8 +126,13 @@ function isClippedToNothing(element: Element): boolean {
  *
  * @param element - The element.
  * @returns Whether a reader sees none of it.
+ *
+ * @example
+ * ```ts
+ * isHidden(document.querySelector('[hidden]')) // => true
+ * ```
  */
-function isHidden(element: Element): boolean {
+export function isHidden(element: Element): boolean {
   return (
     element.closest('svg') !== null ||
     !element.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })
@@ -522,26 +543,45 @@ export function readStretchedCells(): string[] {
 }
 
 /**
+ * Counts the lines that boxes of text stand on: boxes whose tops lie within a third of the smallest box's height of the
+ * top of a line are on that line.
+ *
+ * @param boxes - The client rects of a text, or of several texts that share a box.
+ * @returns The number of lines, 0 for no box that takes room.
+ */
+function countLines(boxes: DOMRect[]): number {
+  const shown = boxes
+    .filter((box) => box.width > 0)
+    .toSorted((first, second) => first.top - second.top)
+  const lineHeight = Math.min(...shown.map((box) => box.height))
+  let lines = 0
+  let lineTop = Number.NEGATIVE_INFINITY
+  // Each box, from the top
+  for (const box of shown) {
+    // A box lower than a third of a line under the top of its line starts the next line
+    if (box.top - lineTop > lineHeight / 3) {
+      lines += 1
+      lineTop = box.top
+    }
+  }
+  return lines
+}
+
+/**
  * Tells whether the boxes of a range stand on more than one line.
  *
  * @param range - A range of text.
  * @returns Whether two of its boxes lie more than a third of a line apart.
  */
 function isOnManyLines(range: Range): boolean {
-  const boxes = Array.from(range.getClientRects()).filter(
-    (box) => box.width > 0,
-  )
-  const tops = boxes.map((box) => box.top)
-  const lineHeight = Math.min(...boxes.map((box) => box.height))
-  return (
-    tops.length > 1 && Math.max(...tops) - Math.min(...tops) > lineHeight / 3
-  )
+  return countLines(Array.from(range.getClientRects())) > 1
 }
 
 /**
  * Lists the text nodes of the body that a reader sees, in order.
  *
- * @returns The text nodes that are no script, no style and not hidden.
+ * @returns The text nodes that are no script, no style, not hidden and not kept for a screen reader (a box clipped to
+ * nothing is a one-pixel box in which every word breaks, and no reader sees it).
  */
 function shownTextNodes(): Text[] {
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
@@ -557,7 +597,8 @@ function shownTextNodes(): Text[] {
       node instanceof Text &&
       holder !== null &&
       !isScript &&
-      !isHidden(holder)
+      !isHidden(holder) &&
+      !isClippedToNothing(holder)
     ) {
       nodes.push(node)
     }
@@ -682,7 +723,7 @@ export function readBrokenFigures(): string[] {
 }
 
 /**
- * Tells whether a word of a control or a link breaks inside itself: its boxes stand on two lines.
+ * Tells whether a word of a text breaks inside itself: its boxes stand on two lines.
  *
  * @param node - A text node.
  * @param word - A word of it, with no hyphen or soft break to break at.
@@ -696,32 +737,101 @@ function isWordBroken(node: Text, word: RegExpExecArray): boolean {
 }
 
 /**
- * Finds the words of one text node of a control or a link that break inside themselves.
+ * Runs a read on the page as it arrives, and again with each closed disclosure open in turn (and the disclosures that
+ * hold it), so that the words and the buttons inside a folded group are read as a reader meets them once they open it. The
+ * disclosures are put back as they were, and a disclosure of an exclusive group (`name`) is opened alone, as the browser
+ * would open it.
  *
- * @param node - A text node.
- * @returns One line for each broken word.
+ * @param read - A read that returns the lines of the faults it finds in the page's open state.
+ * @returns The lines of every state, each once.
+ */
+function readInEachDisclosure(read: () => string[]): string[] {
+  const all = Array.from(document.body.querySelectorAll('details'))
+  const wasOpen = all.map((details) => details.open)
+  const lines = new Set(read())
+  // Each disclosure that arrives closed is opened with those that hold it, read, and put back
+  for (const closed of all.filter((details) => !details.open)) {
+    // Up the chain of disclosures that hold it
+    for (
+      let holder: HTMLDetailsElement | null = closed;
+      holder !== null;
+      holder = holder.parentElement?.closest('details') ?? null
+    ) {
+      holder.open = true
+    }
+    read().forEach((line) => lines.add(line))
+    all.forEach((details, index) => {
+      details.open = wasOpen[index] ?? false
+    })
+  }
+  return Array.from(lines)
+}
+
+/**
+ * Tells whether the page asks for the words of an element to break inside themselves: the browser hyphenates them
+ * (`hyphens: auto`, which marks each break with a hyphen, as a hyphen the writer typed is marked), or a box that says its
+ * subject is where a word breaks (`data-breaks-words="<why>"` on the element or the box that holds it: the word-break
+ * specimen's boxes).
+ *
+ * @param holder - The element that holds the text.
+ * @returns Whether a break inside a word of it is no fault.
+ */
+function asksForBrokenWords(holder: Element): boolean {
+  return (
+    getComputedStyle(holder).hyphens === 'auto' ||
+    holder.closest('[data-breaks-words]') !== null
+  )
+}
+
+/**
+ * Finds the words of one text node that break inside themselves.
+ *
+ * @param node - A text node that a reader sees.
+ * @returns One line for each broken word, named by the control or the link that holds it, else by the element.
  */
 function brokenWordsOf(node: Text): string[] {
   const controlSelector =
     'a[href], button, summary, label, [role="tab"], [role="menuitem"], [role="option"], [role="button"], [role="link"]'
-  const control = node.parentElement?.closest(controlSelector) ?? null
-  // Only the words of a control or a link
-  if (control === null) {
+  const holder = node.parentElement
+  const range = document.createRange()
+  range.selectNodeContents(node)
+  // A text that stands on one line holds no word that breaks, which is nearly every text of a page
+  if (holder === null || !isOnManyLines(range) || asksForBrokenWords(holder)) {
     return []
   }
+  const named = holder.closest(controlSelector) ?? holder
   return Array.from((node.textContent ?? '').matchAll(/[^\s­-]+/gu))
-    .filter((word) => word[0].length <= 24 && isWordBroken(node, word))
-    .map((word) => `"${word[0]}" in ${nameOf(control)} breaks inside the word`)
+    .filter(
+      (word) =>
+        word[0].length <= 24 &&
+        // Hangul, kana and han have no words between spaces: a line breaks between their letters
+        !/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/u.test(word[0]) &&
+        isWordBroken(node, word),
+    )
+    .map((word) => `"${word[0]}" in ${nameOf(named)} breaks inside the word`)
 }
 
 /**
- * Finds the words of a control or a link that break inside themselves: a line box that ends in the middle of a word
- * that has no hyphen and no soft break ("Overvie" and "w", in the scrollspy's contents links in the stage's 342px
- * window: the links shrank to the width of their letters and `overflow-wrap: anywhere` let each word break, though
- * nothing left its box). The visual scan of production, finding `v1-scan-P02-1`. A token longer than 24 characters (an
- * address, an identifier) may break where it must, and a word broken at a hyphen is a break the writer allowed.
+ * Finds the words of the page in its open state that break inside themselves.
  *
- * @returns One line for each word, none for a page whose controls keep every word whole.
+ * @returns One line for each word of the text a reader sees.
+ */
+function readWordFaults(): string[] {
+  return shownTextNodes().flatMap(brokenWordsOf)
+}
+
+/**
+ * Finds the words of a page that break inside themselves: a line box that ends in the middle of a word that has no
+ * hyphen and no soft break ("Overvie" and "w", in the scrollspy's contents links in the stage's 342px window: the links
+ * shrank to the width of their letters and `overflow-wrap: anywhere` let each word break, though nothing left its box;
+ * the visual scan of production, finding `v1-scan-P02-1`). The read covers every text a reader sees, a name in code and a
+ * cell of a table as well as a control or a link, and the text inside each folded disclosure once it is open (the review
+ * of round 3, `pr264-vl-101` and `pr268-vl-102`: "color.action.prim" and "ary", "Statio" and "n" in the stage's 342px
+ * window, whole at 390, 768 and 1280). A token longer than 24 characters (an address, an identifier) may break where it
+ * must, a word broken at a hyphen is a break the writer allowed, one that the browser hyphenates (`hyphens: auto`) is
+ * marked with a hyphen, and a box whose subject is where a word breaks says so (`data-breaks-words="<why>"`).
+ *
+ * @returns One line for each word, none for a page whose words stay whole.
  *
  * @example
  * ```ts
@@ -729,7 +839,142 @@ function brokenWordsOf(node: Text): string[] {
  * ```
  */
 export function readBrokenWords(): string[] {
-  return shownTextNodes().flatMap(brokenWordsOf)
+  return readInEachDisclosure(readWordFaults)
+}
+
+/**
+ * Tells whether a link is drawn as a button: a box of its own (a link in a line of text is inline) that has a ground, a
+ * picture, an edge or a ring of shadow.
+ *
+ * @param link - A link with an address.
+ * @returns Whether the link is a button to the eye.
+ */
+function isButtonLink(link: Element): boolean {
+  const style = getComputedStyle(link)
+  return (
+    style.display !== 'inline' && (isDrawn(style) || style.boxShadow !== 'none')
+  )
+}
+
+/**
+ * Lists the buttons of the page that a reader sees: a button, an element with the role of a button or a tab, and a link
+ * drawn as a button ({@link isButtonLink}). An input of the kind `button` or `submit` draws its value on one line
+ * whatever the width, so it has no label to break.
+ *
+ * @returns The buttons that take room and that nothing hides.
+ */
+function shownButtons(): Element[] {
+  const selector = 'button, [role="button"], [role="tab"], a[href]'
+  return Array.from(document.body.querySelectorAll(selector)).filter(
+    (control) =>
+      (!control.matches('a[href]') || isButtonLink(control)) &&
+      isShownControl(control),
+  )
+}
+
+/**
+ * Finds the box that starts the lines of a text inside a control: the nearest box above the text that is no part of a
+ * line of its parent (an inline box or an inline-block stands in the line of the box that holds it), the control itself
+ * when there is none. A flex or grid item is a box of its own, so a label that two spans stack on purpose is two boxes
+ * of one line each.
+ *
+ * @param node - A text node inside the control.
+ * @param control - The control.
+ * @returns The box whose lines the text stands on.
+ */
+function lineHolderOf(node: Text, control: Element): Element {
+  // Up the chain of parents, until a box that starts lines of its own
+  for (
+    let box = node.parentElement;
+    box !== null && box !== control;
+    box = box.parentElement
+  ) {
+    const { display } = getComputedStyle(box)
+    // An inline box stands in the line of its parent
+    if (!display.startsWith('inline') && display !== 'contents') {
+      return box
+    }
+  }
+  return control
+}
+
+/**
+ * Finds the fault of one button: a label of five words or fewer that stands on two lines or more.
+ *
+ * @param control - A button that is shown.
+ * @param nodes - The text nodes of the page that a reader sees.
+ * @returns The line of the fault, none for a label on one line, a text of six words or more, or a button with no words.
+ */
+function brokenLabelOf(control: Element, nodes: Text[]): string | null {
+  // A button that says its label stacks on purpose (`data-stacked-label="<why>"`, on the button itself) is no fault
+  if (control.hasAttribute('data-stacked-label')) {
+    return null
+  }
+  const own = nodes.filter((node) => control.contains(node))
+  const label = own
+    .map((node) => node.textContent ?? '')
+    .join('')
+    .replace(/\s+/gu, ' ')
+    .trim()
+  const wordCount = label === '' ? 0 : label.split(' ').length
+  const boxesByHolder = new Map<Element, DOMRect[]>()
+  // Each text of the button gives its boxes to the box that holds its lines
+  for (const node of own) {
+    const holder = lineHolderOf(node, control)
+    const range = document.createRange()
+    range.selectNodeContents(node)
+    boxesByHolder.set(holder, [
+      ...(boxesByHolder.get(holder) ?? []),
+      ...Array.from(range.getClientRects()),
+    ])
+  }
+  const lines = Math.max(
+    0,
+    ...Array.from(boxesByHolder, ([holder, boxes]) =>
+      // A title that says how many lines it may take (`line-clamp`) is a title that wraps on purpose
+      getComputedStyle(holder).webkitLineClamp === 'none'
+        ? countLines(boxes)
+        : 0,
+    ),
+  )
+  // A short label that breaks is the page's fault; a longer text is a sentence, which wraps where it must
+  return wordCount > 0 && wordCount <= 5 && lines > 1
+    ? `"${label}" in ${nameOf(control)} stands on ${String(lines)} lines`
+    : null
+}
+
+/**
+ * Finds the buttons of the page in its open state whose label stands on more than one line.
+ *
+ * @returns One line for each broken label.
+ */
+function readLabelFaults(): string[] {
+  const nodes = shownTextNodes()
+  return shownButtons()
+    .map((control) => brokenLabelOf(control, nodes))
+    .filter((fault) => fault !== null)
+}
+
+/**
+ * Finds the buttons whose label stands on more than one line: "BUY THE" over "TAPE" in a 248px button at 390px, "Show the
+ * suggestion again" on two lines in a box of 198px at 1280px (the review of round 3, `pr218-wd-102` and `pr251-wd-102`;
+ * the rule is the review of #229's, "A button's label stands on one line wherever the page lays its buttons out"). A
+ * button is a `button`, an element with the role of a button or a tab, or a link drawn as a button; its label is the
+ * words it holds, and a label of five words or fewer stands on one line. The lines are counted for each box that starts
+ * lines of its own, so a label that two spans stack (a title over its figure) is two boxes of one line each, and a
+ * title that sets `line-clamp` says it takes more than one, and a button whose label stacks on purpose says so
+ * (`data-stacked-label="<why>"` on the button itself). A button inside a folded disclosure is read once the disclosure
+ * is open.
+ *
+ * @returns One line for each button whose label breaks, none for a page whose labels stand on one line.
+ *
+ * @example
+ * ```ts
+ * await fromPage(page, readBrokenLabels) // => ['"BUY THE TAPE" in button.cta stands on 2 lines']
+ * ```
+ */
+export function readBrokenLabels(): string[] {
+  return readInEachDisclosure(readLabelFaults)
 }
 
 /** One set of equal controls or equal cards: the parent that places them and the members. */
@@ -1074,6 +1319,7 @@ const PAGE_FUNCTIONS: readonly ((...args: never[]) => unknown)[] = [
   isCardOfARow,
   emptyRoomOf,
   readStretchedCells,
+  countLines,
   isOnManyLines,
   shownTextNodes,
   brokenFiguresOf,
@@ -1082,10 +1328,19 @@ const PAGE_FUNCTIONS: readonly ((...args: never[]) => unknown)[] = [
   oneLineWidthOf,
   brokenCodeOf,
   readBrokenFigures,
+  readInEachDisclosure,
+  asksForBrokenWords,
   isWordBroken,
   brokenWordsOf,
+  readWordFaults,
   readBrokenWords,
   isShownControl,
+  isButtonLink,
+  shownButtons,
+  lineHolderOf,
+  brokenLabelOf,
+  readLabelFaults,
+  readBrokenLabels,
   isInARow,
   lookOfControl,
   choicesByParent,
@@ -1109,7 +1364,7 @@ const PAGE_FUNCTIONS: readonly ((...args: never[]) => unknown)[] = [
  *
  * @param page - The browser's page, with a specimen on it.
  * @param read - One of {@link readFitFaults}, {@link readStretchedCells}, {@link readBrokenFigures},
- * {@link readBrokenWords}, {@link readLoneChoices} and {@link readLoneCards}.
+ * {@link readBrokenWords}, {@link readBrokenLabels}, {@link readLoneChoices} and {@link readLoneCards}.
  * @returns What the read returns in the page: one line for each fault.
  *
  * @example

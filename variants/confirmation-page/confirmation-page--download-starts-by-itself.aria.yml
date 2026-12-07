@@ -37,7 +37,7 @@
     - list:
       - listitem:
         - heading "Hover" [level=3]
-        - paragraph: The words of the link underline under the pointer.
+        - paragraph: A pale ground comes behind the row and the underline thickens from 1px to 2px.
       - listitem:
         - heading "Focus" [level=3]
         - paragraph: A dark ring stands off the whole row for the keyboard.

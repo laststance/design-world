@@ -187,7 +187,7 @@
     min-width: 0;
     padding: 16px;
     border: 1px solid #2e2e2e;
-    border-radius: 12px;
+    border-radius: 16px;
     background: #141414;
     overflow-wrap: anywhere;
   }
@@ -391,14 +391,15 @@
     gap: 8px;
     padding: 12px;
     border: 1px solid #3a3a3a;
-    border-radius: 10px;
+    /* 12px: the message's 10px corners sit 13px in from the edge, so they are under it */
+    border-radius: 12px;
     background: #0a0a0a;
   }
   .sp .you {
     justify-self: end;
     max-width: 90%;
     padding: 8px 12px;
-    border-radius: 14px 14px 4px 14px;
+    border-radius: 10px 10px 4px 10px;
     background: #2a2a2a;
     font-size: 0.9375rem;
     line-height: 1.35;
@@ -451,6 +452,31 @@
   @media (prefers-reduced-motion: reduce) {
     .sp .only-reduce {
       display: block;
+    }
+  }
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): the label that draws a check box or radio answers a mouse with a hover one shade lighter, also when it is the lit one, a press a shade darker, after the hover, an ease over 150ms where motion is welcome. */
+  @media (hover: hover) {
+    .sp label.sg:has(input:checked):hover {
+      filter: brightness(1.12);
+    }
+  }
+  .sp label.opt:active,
+  .sp label.sg:active,
+  .sp label.sg:has(input:checked):active {
+    filter: brightness(0.82);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp label.opt {
+      transition-property: background-color, border-color, filter;
+      transition-duration: 0.15s, 0.15s, 150ms;
+      transition-timing-function: ease, ease, ease-out;
+      transition-delay: 0s, 0s, 0s;
+    }
+    .sp label.sg {
+      transition-property: background-color, border-color, filter;
+      transition-duration: 0.15s, 0.15s, 150ms;
+      transition-timing-function: ease, ease, ease-out;
+      transition-delay: 0s, 0s, 0s;
     }
   }
 </style>

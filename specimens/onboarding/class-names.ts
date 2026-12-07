@@ -38,7 +38,7 @@ export const HEADING_CLASS =
 export const BODY_CLASS = 'text-sm leading-relaxed text-neutral-300'
 
 /** The small count above a heading: "Step 2 of 4", "2 of 4 done". It is words first and a bar second. */
-export const COUNT_CLASS = 'text-xs font-medium text-neutral-300'
+export const COUNT_CLASS = 'text-xs font-medium text-neutral-300 tabular-nums'
 
 /** The row of segments that shows how far the welcome has got: one segment for each step. */
 export const SEGMENTS_CLASS = 'grid grid-flow-col gap-1.5'
@@ -86,7 +86,11 @@ export const SAMPLE_CARD_CLASS =
   'flex flex-col gap-2 rounded-lg border border-white/15 bg-neutral-900 p-3'
 
 /** The row of sample buttons under a sample card's words. */
-export const SAMPLE_ROW_CLASS = 'flex flex-wrap gap-1.5'
+export const SAMPLE_ROW_CLASS = 'flex flex-wrap items-center gap-1.5'
+
+/** The buttons of a sample card that stand at the row's right end, as Back and Next do on the live card. */
+export const SAMPLE_ROW_END_CLASS =
+  'ml-auto flex flex-wrap items-center gap-1.5'
 
 /** The text field of the checklist's fake application: 44 px tall, a lighter border under the pointer. */
 export const FIELD_CLASS =
@@ -126,7 +130,8 @@ export const APP_CARD_CLASS =
   'flex flex-col gap-3 rounded-xl border border-white/10 bg-neutral-900/60 p-4'
 
 /** The title of a card of the fake application. */
-export const APP_CARD_TITLE_CLASS = 'text-sm font-semibold text-neutral-50'
+export const APP_CARD_TITLE_CLASS =
+  'text-sm font-semibold text-neutral-50 tabular-nums'
 
 /** A pretend note in the fake application's list. */
 export const NOTE_CLASS =

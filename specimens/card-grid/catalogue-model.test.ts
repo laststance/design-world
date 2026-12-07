@@ -9,7 +9,7 @@ import {
   pageOf,
 } from './catalogue-model.ts'
 
-test('holds 112 connectors that fill ten pages of twelve', () => {
+test('holds 112 connectors that fill five pages of twenty-four', () => {
   // Arrange
   const count = CONNECTORS.length
 
@@ -18,21 +18,21 @@ test('holds 112 connectors that fill ten pages of twelve', () => {
 
   // Assert
   expect(count).toBe(112)
-  expect(pages).toBe(10)
+  expect(pages).toBe(5)
 })
 
-test('shows the first twelve connectors on the first page and the last four on the tenth', () => {
+test('shows the first twenty-four connectors on the first page and the last sixteen on the fifth', () => {
   // Arrange
   const first = initialCatalogueState()
-  const last = { ...first, page: 10 }
+  const last = { ...first, page: 5 }
 
   // Act
   const firstPage = pageOf(first)
   const lastPage = pageOf(last)
 
   // Assert
-  expect(firstPage).toHaveLength(12)
-  expect(lastPage).toHaveLength(4)
+  expect(firstPage).toHaveLength(24)
+  expect(lastPage).toHaveLength(16)
 })
 
 test('narrows the catalogue to one category of fourteen', () => {
@@ -89,7 +89,7 @@ test('goes back to the first page when the category or the search changes', () =
 test('stops stepping at the first and the last page', () => {
   // Arrange
   const first = initialCatalogueState()
-  const last = { ...first, page: 10 }
+  const last = { ...first, page: 5 }
 
   // Act
   const before = catalogueReducer(first, { type: 'step', by: -1 })
@@ -97,5 +97,5 @@ test('stops stepping at the first and the last page', () => {
 
   // Assert
   expect(before.page).toBe(1)
-  expect(after.page).toBe(10)
+  expect(after.page).toBe(5)
 })

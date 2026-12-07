@@ -64,7 +64,11 @@
       </p>
       <div class="bg tall" role="group" aria-label="Project actions">
         <button type="button" class="m">Share</button
-        ><button type="button" class="m long">
+        ><button
+          type="button"
+          class="m long"
+          data-stacked-label="this state shows a label that wraps onto two lines, and the neighbours growing to the same height"
+        >
           Move to another project folder</button
         ><button type="button" class="m">Archive</button>
       </div>
@@ -76,7 +80,7 @@
       </p>
       <div class="bg" role="group" aria-label="Hover example">
         <button type="button" class="m">Copy</button
-        ><button type="button" class="m is-hover">Hover held</button
+        ><button inert type="button" class="m is-hover">Hover held</button
         ><button type="button" class="m">Archive</button>
       </div>
     </section>
@@ -100,7 +104,7 @@
       </p>
       <div class="bg" role="group" aria-label="Pressed example">
         <button type="button" class="m">Copy</button
-        ><button type="button" class="m is-active">Pressed held</button
+        ><button inert type="button" class="m is-active">Pressed held</button
         ><button type="button" class="m">Archive</button>
       </div>
     </section>
@@ -182,7 +186,7 @@
     min-width: 0;
     padding: 16px;
     border: 1px solid #2e2e2e;
-    border-radius: 12px;
+    border-radius: 16px;
     background: #141414;
     overflow-wrap: anywhere;
   }
@@ -214,7 +218,9 @@
     stroke-linejoin: round;
   }
 
-  /* One member: a native button, at least 44 px each way. */
+  /* One member: a native button, at least 44 px each way. Its side padding is 12px so that a row of three one-word members
+     fits the narrowest card (342px window) without reaching past the card's padding, which would put a rounded button
+     closer to the card's corner than the card's own radius allows. */
   .sp .m {
     display: inline-flex;
     align-items: center;
@@ -222,7 +228,7 @@
     gap: 8px;
     min-width: 44px;
     min-height: 44px;
-    padding: 0 16px;
+    padding: 0 12px;
     border: 1px solid #7a7a7a;
     border-radius: 10px;
     background: #1f1f1f;
@@ -231,7 +237,14 @@
     font-weight: 600;
     text-align: center;
     overflow-wrap: normal;
+    white-space: nowrap;
     cursor: pointer;
+  }
+  /* A phone's stage is 342px: three members share one row, each label on one line, so they give up some padding */
+  @media (max-width: 30rem) {
+    .sp .m {
+      padding: 0 10px;
+    }
   }
 
   /* The group: members sit flush, one shared edge between neighbours, rounded outer corners only. */
@@ -298,7 +311,7 @@
   .sp .frame {
     width: 15rem;
     max-width: 100%;
-    padding: 8px;
+    padding: 16px;
     border: 1px dashed #6a6a6a;
     border-radius: 12px;
     container-type: inline-size;

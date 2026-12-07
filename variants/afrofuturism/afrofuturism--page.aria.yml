@@ -24,7 +24,7 @@
     - textbox "Your email for the confirmation":
       - /placeholder: you@example.test
     - button "Reserve"
-    - link "See the opening hours":
+    - link "Opening hours":
       - /url: "#sp-top"
     - 'button "Late night: full" [disabled]'
   - heading "Rest" [level=2]

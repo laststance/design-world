@@ -9,7 +9,7 @@
       - gridcell "Library"
       - gridcell "Settings"
     - row "Featured":
-      - gridcell "Play"
+      - gridcell "Play" [selected]
       - gridcell "My list"
     - row "Continue watching":
       - gridcell "Tide Tables"
@@ -17,7 +17,7 @@
       - gridcell "Salt Flats"
       - gridcell "Lamp Street"
       - gridcell "Paper Boats"
-      - gridcell "Quiet Harbour" [selected]
+      - gridcell "Quiet Harbour"
       - gridcell "Old Lighthouse"
     - row "New this week":
       - gridcell "Dock Cats"
@@ -41,11 +41,11 @@
     - button "Reset"
   - paragraph:
     - text: "Button:"
-    - strong: Right
+    - strong: none yet
     - text: "· State:"
-    - strong: Focus moved
-  - paragraph: "Focus: Quiet Harbour, Continue watching, 6 of 7"
-  - status: "Right: Quiet Harbour, Continue watching, 6 of 7."
+    - strong: Rest
+  - paragraph: "Focus: Play, Featured, 1 of 2"
+  - status: The focus is on Play. Press an arrow key, or a button of the remote below.
   - paragraph: "On a narrow window the screen is drawn at a size you can read, so it is wider than the window: it follows the ring, and a swipe moves it. This panel says what the ring is on."
   - region "States":
     - heading "States" [level=2]

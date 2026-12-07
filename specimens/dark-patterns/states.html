@@ -120,7 +120,7 @@
     min-width: 0;
     padding: 16px;
     border: 1px solid #2e2e2e;
-    border-radius: 12px;
+    border-radius: 16px;
     background: #141414;
   }
   .sp .wide {
@@ -243,6 +243,7 @@
     color: #f5f5f5;
     font: inherit;
     font-weight: 500;
+    white-space: nowrap;
     cursor: pointer;
   }
   .sp .btn.sq {
@@ -298,6 +299,12 @@
     background: #f5f5f5;
     color: #0a0a0a;
     font-weight: 700;
+  }
+  /* A phone's stage is 342px: the label stands on one line, so the big button gives up some padding */
+  @media (max-width: 30rem) {
+    .sp .btn.big {
+      padding: 0 12px;
+    }
   }
   @media (hover: hover) {
     .sp .btn.big:hover {

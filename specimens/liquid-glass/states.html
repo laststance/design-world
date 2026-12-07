@@ -54,7 +54,7 @@
       </p>
       <div class="stage">
         <button type="button" class="btn">Send invoice</button
-        ><button type="button" class="btn is-hover">Send invoice</button>
+        ><button inert type="button" class="btn is-hover">Send invoice</button>
       </div>
     </section>
     <section class="cell">
@@ -83,7 +83,9 @@
       </p>
       <div class="stage">
         <button type="button" class="btn">Send invoice</button
-        ><button type="button" class="btn is-pressed">Send invoice</button>
+        ><button inert type="button" class="btn is-pressed">
+          Send invoice
+        </button>
       </div>
     </section>
     <section class="cell">
@@ -179,7 +181,7 @@
     min-width: 0;
     padding: 16px;
     border: 1px solid #2e2e2e;
-    border-radius: 12px;
+    border-radius: 16px;
     background: #141414;
     overflow-wrap: anywhere;
   }
@@ -215,7 +217,8 @@
   }
   .sp .stage {
     padding: 16px;
-    border-radius: 12px;
+    /* 15px: one under the 16px card that holds it, the most a corner 17px inside it may take; the sheet in it is 14px */
+    border-radius: 15px;
   }
   .sp .body {
     padding: 16px;
@@ -334,7 +337,7 @@
   }
   .sp .card {
     padding: 16px;
-    border-radius: 28px;
+    border-radius: 14px;
     background: #f4f6fb;
     color: #0b1b33;
     box-shadow: 0 12px 30px rgba(0, 0, 30, 0.5);
@@ -428,7 +431,7 @@
   }
   .sp .field input {
     border: 1px solid #8a94ad;
-    border-radius: 14px;
+    border-radius: 12px;
     background: #f4f6fb;
     color: #0b1b33;
   }

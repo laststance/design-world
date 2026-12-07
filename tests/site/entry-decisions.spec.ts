@@ -7,6 +7,7 @@ import { axeResultsOf } from './axe-results.ts'
 import { decisionStates, entryStates } from './content-state.ts'
 import { hitAreaOf } from './hit-area.ts'
 import { pressTab } from './tab-key.ts'
+import { filmOfTransitionsWhile } from './transition-film.ts'
 
 // The Decisions section of an entry page: a reader of an entry finds the decision that compares its variants (review
 // round 1, finding C4). Each test says what it protects (what the reader sees) and what it rejects (the wrong result).
@@ -433,16 +434,22 @@ test.describe(
           throw new Error('The Decisions row is not on the page.')
         }
 
-        // Act
         await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
-        await page.mouse.down()
-        await page.waitForTimeout(300)
-        const pressed = await rowLookOf(page)
+
+        // Act
+        // The press's own transition is held and read to its end: a wait on the wall's clock reads it part way on a slow machine
+        const pictures = await filmOfTransitionsWhile(
+          page,
+          '.entry-decision',
+          async () => {
+            await page.mouse.down()
+          },
+        )
         await page.mouse.move(2, 2)
         await page.mouse.up()
 
         // Assert
-        expect(pressed.shade).toBe('brightness(0.82)')
+        expect(pictures.at(-1)?.[0]?.filter).toBe('brightness(0.82)')
       })
     }
   },

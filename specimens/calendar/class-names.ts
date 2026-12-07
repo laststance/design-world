@@ -39,6 +39,17 @@ export const PINNED_DAY_CLASS = {
 /** The spare row under a month of five weeks: as tall as a row of days, so that every month has the height of six. */
 export const SPARE_WEEK_CLASS = 'h-10 any-pointer-coarse:h-11 p-0'
 
+/**
+ * The box a day stands in on a sample of the state key: 44 px wide, which is the live day's width on a phone and its least
+ * width anywhere (the grid's seven columns share the panel, 53 px at the panel's 24rem). A day's own width is the column's
+ * (`w-full`), and the key's cell is a whole line wide, so a sample with no box drew each day as a bar as wide as the cell
+ * (the review of #265, `pr265-wd-102`).
+ */
+export const SAMPLE_DAY_BOX_CLASS = 'block w-11'
+
+/** The three days of the range sample: three boxes of {@link SAMPLE_DAY_BOX_CLASS} side by side, with no gap, as the grid has none. */
+export const SAMPLE_RANGE_CLASS = 'grid w-33 grid-cols-3'
+
 /** A day of the month before or after, drawn for the sake of whole weeks: faint, and never a button. */
 export const OUTSIDE_DAY_CLASS = `${DAY_SHAPE_CLASS} text-neutral-400`
 

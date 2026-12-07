@@ -67,6 +67,10 @@ export function EditMenuPopup({
         <ChevronDownIcon />
       </Menu.Trigger>
       <Menu.Portal container={host}>
+        {/* The menu is modal: the page behind it takes no press and an outside press closes it, which the backdrop (clear,
+            over the whole window) says in the markup, and which a checker that looks for the layer that shuts the page
+            off (axe, for the focus guards that Base UI puts round a popup) finds in a window of any shape */}
+        <Menu.Backdrop className="fixed inset-0" />
         {/* Fixed to the window: a box that is absolute still stands where the wider window put it for one frame after the
             window narrows, and a phone's browser zooms the page out to hold it (2px past the 342px window) */}
         <Menu.Positioner

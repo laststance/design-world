@@ -82,7 +82,7 @@ beforeEach(async () => {
   await show(<CatalogueGrid />)
 })
 
-test('draws twelve cards on the first page of a hundred and twelve connectors', () => {
+test('draws twenty-four cards on the first page of a hundred and twelve connectors', () => {
   // Arrange
   const cards = container.querySelectorAll('button[aria-describedby]')
 
@@ -90,9 +90,9 @@ test('draws twelve cards on the first page of a hundred and twelve connectors', 
   const status = container.querySelector('[role="status"]')?.textContent
 
   // Assert
-  expect(cards).toHaveLength(12)
+  expect(cards).toHaveLength(24)
   expect(status).toBe('112 connectors')
-  expect(container.textContent).toContain('Page 1 of 10')
+  expect(container.textContent).toContain('Page 1 of 5')
 })
 
 test('narrows the catalogue to a category and goes back to its first page', async () => {
@@ -111,7 +111,7 @@ test('narrows the catalogue to a category and goes back to its first page', asyn
   expect(container.querySelector('[role="status"]')?.textContent).toBe(
     '14 connectors',
   )
-  expect(container.textContent).toContain('Page 1 of 2')
+  expect(container.textContent).toContain('Page 1 of 1')
 })
 
 test('says when nothing matches the typed words and offers to clear the search', async () => {

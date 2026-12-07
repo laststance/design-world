@@ -626,6 +626,9 @@ test('with the reduced motion setting on, the menu opens with no transition, and
     await dotsOf(page, 'Quarterly plan').click()
     const menu = page.getByRole('menu')
     await expect(menu).toBeVisible()
+    // In the menu's first frame (`data-starting-style`) a phone's engine reports no transition at all (`none`, 0s): the
+    // duration is read once the menu says that frame is over
+    await expect(menu).not.toHaveAttribute('data-starting-style')
     const duration = await menu.evaluate(
       (element) => getComputedStyle(element).transitionDuration,
     )

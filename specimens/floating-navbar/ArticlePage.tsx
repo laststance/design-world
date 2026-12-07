@@ -42,7 +42,7 @@ export function ArticlePage(): ReactElement {
       >
         <span className="absolute -top-10 -left-8 size-56 rounded-full bg-white/70" />
         <span className="absolute right-10 bottom-8 size-40 rounded-full bg-indigo-900/60" />
-        <span className="absolute bottom-16 left-1/3 h-24 w-48 rounded-3xl bg-rose-500/70" />
+        <span className="absolute bottom-16 left-1/3 h-24 w-48 rounded-full bg-rose-500/70" />
       </div>
       {PARAGRAPHS.map((paragraph) => (
         <p

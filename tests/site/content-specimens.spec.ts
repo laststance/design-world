@@ -539,6 +539,8 @@ const ADDRESS_WINDOWS = [342, 390, 768, 1280] as const
 interface ContactPlace {
   /** How many lines the address takes. */
   readonly lines: number
+  /** How many lines each part of the address (each run of its text, between two `<wbr>`) takes: a part never breaks. */
+  readonly partLines: readonly number[]
   /** Whether the address and the button share no space: one is left of the other, or above it. */
   readonly isClearOfButton: boolean
   /** Whether the address stays inside its row. */
@@ -569,9 +571,28 @@ async function contactPlace(page: Page): Promise<ContactPlace> {
     const range = document.createRange()
     range.selectNodeContents(address)
     const words = range.getBoundingClientRect()
+    // A box with no width is the place of a break (`<wbr>`), which Firefox reports with a top of its own
     const lines = new Set(
-      Array.from(range.getClientRects(), (rect) => Math.round(rect.top)),
+      Array.from(range.getClientRects())
+        .filter((rect) => rect.width > 0)
+        .map((rect) => Math.round(rect.top)),
     ).size
+    // Each part of the address (a run of its text, ended by a `<wbr>` or the end) is read alone: a break inside a part, in
+    // the middle of "northquay", is a part on two lines, which the lines of the whole address would not tell from a break
+    // between two parts
+    const partLines = Array.from(address.childNodes)
+      .filter(
+        (node) => node.nodeType === Node.TEXT_NODE && node.textContent !== '',
+      )
+      .map((node) => {
+        const part = document.createRange()
+        part.selectNodeContents(node)
+        return new Set(
+          Array.from(part.getClientRects())
+            .filter((rect) => rect.width > 0)
+            .map((rect) => Math.round(rect.top)),
+        ).size
+      })
     const pressed = button.getBoundingClientRect()
     const inside = row.getBoundingClientRect()
     // Half a pixel is the browser's rounding of a box
@@ -579,6 +600,7 @@ async function contactPlace(page: Page): Promise<ContactPlace> {
     const isAboveButton = words.bottom <= pressed.top + 0.5
     return {
       lines,
+      partLines,
       isClearOfButton: isLeftOfButton || isAboveButton,
       isInsideRow: words.right <= inside.right + 0.5,
       button: isLeftOfButton ? 'beside' : 'under',
@@ -586,10 +608,10 @@ async function contactPlace(page: Page): Promise<ContactPlace> {
   })
 }
 
-test('description list keeps the address of its summary list whole on one line, clear of the Change button and inside its row, at 342, 390, 768 and 1280 px', async ({
+test('description list wraps the address of its summary list only before the @, clear of the Change button, which stands beside it at 342, 390, 768 and 1280 px', async ({
   page,
 }) => {
-  // protects=the address of the Contact row never breaks inside, so no last letters stand alone beside the Change button; fails_when=the address takes a second line (the finding: "ample" alone beside the button at 390), runs under the button or past its row; no_claim=the Departure value, which is made of words and may wrap
+  // protects=the address of the Contact row never breaks inside a word, so no last letters stand alone beside the Change button, and the button stands beside the address in every window; fails_when=the address breaks inside "northquay" (the finding: "ample" alone beside the button at 390), runs under the button or past its row, or the button drops under it; no_claim=the Departure value, which is made of words and may wrap
   // Arrange
   const found: Record<string, ContactPlace> = {}
 
@@ -608,18 +630,223 @@ test('description list keeps the address of its summary list whole on one line, 
         width,
         {
           lines: place.lines,
+          partLines: place.partLines,
           isClearOfButton: place.isClearOfButton,
           isInsideRow: place.isInsideRow,
+          button: place.button,
         },
       ]),
     ),
   ).toEqual({
-    '342': { lines: 1, isClearOfButton: true, isInsideRow: true },
-    '390': { lines: 1, isClearOfButton: true, isInsideRow: true },
-    '768': { lines: 1, isClearOfButton: true, isInsideRow: true },
-    '1280': { lines: 1, isClearOfButton: true, isInsideRow: true },
+    '342': {
+      lines: 2,
+      partLines: [1, 1],
+      isClearOfButton: true,
+      isInsideRow: true,
+      button: 'beside',
+    },
+    '390': {
+      lines: 2,
+      partLines: [1, 1],
+      isClearOfButton: true,
+      isInsideRow: true,
+      button: 'beside',
+    },
+    '768': {
+      lines: 1,
+      partLines: [1, 1],
+      isClearOfButton: true,
+      isInsideRow: true,
+      button: 'beside',
+    },
+    '1280': {
+      lines: 1,
+      partLines: [1, 1],
+      isClearOfButton: true,
+      isInsideRow: true,
+      button: 'beside',
+    },
   })
-  // A button that does not fit beside the address goes under it, and one that fits stays beside it
-  expect(found['342']?.button).toBe('under')
-  expect(found['1280']?.button).toBe('beside')
+})
+
+/**
+ * A made-up Contact row in a fixed monospace face, so that the place of a break does not depend on the machine's fonts:
+ * the address is 200px wide beside its button, `<wbr>` before the `@` and the given style on the address.
+ *
+ * @param addressStyle - The style of the address.
+ * @returns The page's HTML.
+ */
+function contactRowWith(addressStyle: string): string {
+  return `<!doctype html><body style="margin: 0; font: 16px/20px monospace"><dl id="dl-summary" style="margin: 0"><div class="srow" style="display: flex; gap: 8px"><dt>Contact</dt><dd class="addr" style="flex: none; width: 200px; margin: 0; ${addressStyle}">noor.haddad<wbr>@northquay.example</dd><dd class="act" style="margin: 0"><button type="button">Change</button></dd></div></dl></body>`
+}
+
+test('the address read tells a break inside "northquay" from a break before the @, which the lines of the whole address alone do not', async ({
+  page,
+}) => {
+  // protects=the read of the Contact row names a part of the address that breaks inside itself; fails_when=a page whose address breaks anywhere ("word-break: break-all") reads like one that breaks only before the @; no_claim=the real page, which the test above reads
+  // Arrange
+  await page.setViewportSize({ width: 600, height: 400 })
+
+  // Act
+  await page.setContent(contactRowWith(''))
+  const breaksBeforeTheAt = await contactPlace(page)
+  await page.setContent(contactRowWith('word-break: break-all'))
+  const breaksAnywhere = await contactPlace(page)
+
+  // Assert
+  expect([breaksBeforeTheAt.lines, breaksBeforeTheAt.partLines]).toEqual([
+    2,
+    [1, 1],
+  ])
+  expect([breaksAnywhere.lines, breaksAnywhere.partLines]).toEqual([2, [1, 2]])
+})
+
+test('description list stands every row of its summary list at one height, so that no button drops under its value, at 342, 390, 768 and 1280 px', async ({
+  page,
+}) => {
+  // protects=the four rows of the summary list are built alike; fails_when=a Change button drops to a line of its own and leaves one row taller than the others; no_claim=the words of the values
+  // Arrange
+  const heights: Record<string, number[]> = {}
+
+  // Act
+  for (const width of ADDRESS_WINDOWS) {
+    await page.setViewportSize({ width, height: 900 })
+    await openSpecimen(page, 'description-list--pairs')
+    heights[String(width)] = await page
+      .locator('#dl-summary > .srow')
+      .evaluateAll((rows) =>
+        rows.map((row) => Math.round(row.getBoundingClientRect().height)),
+      )
+  }
+
+  // Assert
+  expect(heights).toEqual({
+    '342': [73, 73, 73, 73],
+    '390': [73, 73, 73, 73],
+    '768': [53, 53, 53, 53],
+    '1280': [53, 53, 53, 53],
+  })
+})
+
+test('description list breaks the long values of its list between words and never inside one, at 342, 390, 768 and 1280 px', async ({
+  page,
+}) => {
+  // protects=the long e-mail address and the path break at their dots and slashes; fails_when="office" is split as "offic" over "e" (the finding at 390)
+  // Arrange
+  const broken: Record<string, string[]> = {}
+
+  // Act
+  for (const width of ADDRESS_WINDOWS) {
+    await page.setViewportSize({ width, height: 900 })
+    await openSpecimen(page, 'description-list--pairs')
+    broken[String(width)] = await page
+      .locator('#dl-long dd')
+      .evaluateAll((values) => {
+        const found: string[] = []
+        // Each word of each long value
+        for (const value of values) {
+          const walker = document.createTreeWalker(value, NodeFilter.SHOW_TEXT)
+          // Each text node of the value
+          for (
+            let node = walker.nextNode();
+            node !== null;
+            node = walker.nextNode()
+          ) {
+            // A part of the value between two places where it may break
+            for (const match of node.textContent?.matchAll(/[^\s.\-/@]+/gu) ??
+              []) {
+              const range = document.createRange()
+              range.setStart(node, match.index)
+              range.setEnd(node, match.index + match[0].length)
+              const lines = new Set(
+                [...range.getClientRects()]
+                  .filter((rect) => rect.width > 0)
+                  .map((rect) => Math.round(rect.top / 4)),
+              )
+              // A part on two lines is a word that broke inside itself
+              if (lines.size > 1) {
+                found.push(match[0])
+              }
+            }
+          }
+        }
+        return found
+      })
+  }
+
+  // Assert
+  expect(broken).toEqual({ '342': [], '390': [], '768': [], '1280': [] })
+})
+
+test('a press on a Change button of the summary list says which row is being changed, by a mouse, by Enter and Space, and Escape puts it away', async ({
+  page,
+}) => {
+  // protects=the one control of the summary list answers, in words, and leaves the page where it was; fails_when=a press shows only the pressed shade, or the line under the list moves
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await openSpecimen(page, 'description-list--pairs')
+  const status = page.locator('#dl-summary + .status')
+  const shown = async (): Promise<string> =>
+    await status.evaluate((line) =>
+      [...line.querySelectorAll('.say')]
+        .filter(
+          (sentence) => getComputedStyle(sentence).visibility === 'visible',
+        )
+        .map((sentence) => sentence.textContent.trim().replace(/\s+/gu, ' '))
+        .join(' | '),
+    )
+  const bottomOf = async (): Promise<number> =>
+    await status.evaluate(
+      (line) => line.getBoundingClientRect().bottom + window.scrollY,
+    )
+  const bottomAtRest = await bottomOf()
+
+  // Act
+  const atRest = await shown()
+  await page
+    .getByRole('button', { name: 'Change departure', exact: true })
+    .click()
+  const afterMouse = await shown()
+  const bottomAfterPress = await bottomOf()
+  await page
+    .getByRole('button', { name: 'Change contact', exact: true })
+    .focus()
+  await page.keyboard.press('Enter')
+  const afterEnter = await shown()
+  await page.keyboard.press('Escape')
+  const afterEscape = await shown()
+  await page.keyboard.press('Space')
+  const afterSpace = await shown()
+
+  // Assert
+  expect(atRest).toBe('Press Change on a row to edit it.')
+  expect(afterMouse).toBe(
+    'Change departure: a form with the date and the time would open here. Nothing is saved.',
+  )
+  expect(afterEnter).toBe(
+    'Change contact: a form with the address would open here. Nothing is saved.',
+  )
+  expect(afterEscape).toBe('Press Change on a row to edit it.')
+  expect(afterSpace).toBe(afterEnter)
+  // Firefox keeps a scroll offset to a thousandth of a pixel
+  expect(bottomAfterPress).toBeCloseTo(bottomAtRest, 0)
+})
+
+test('the held hover and press copies of the Change button are pictures that no key reaches', async ({
+  page,
+}) => {
+  // protects=the key's samples are never a Tab stop; fails_when=Tab lands on "Change passenger, hover held" or "Change contact, press held"
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await openSpecimen(page, 'description-list--pairs')
+
+  // Act
+  const reachable = await page.evaluate(() =>
+    [...document.querySelectorAll('button')]
+      .filter((button) => button.closest('[inert]') === null)
+      .map((button) => button.getAttribute('aria-label') ?? button.textContent),
+  )
+
+  // Assert
+  expect(reachable.filter((name) => name.includes('held'))).toEqual([])
 })

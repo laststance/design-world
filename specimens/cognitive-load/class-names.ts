@@ -234,6 +234,14 @@ export const SAMPLE_CHIP_CLASS =
 export const SAMPLE_PANEL_CLASS =
   'flex min-h-20 w-full max-w-[9.5rem] flex-col justify-center gap-1.5 rounded-lg border border-white/15 bg-neutral-900 p-2 text-xs leading-tight text-neutral-200'
 
+/**
+ * The panel of a sample whose words are wider than a thumbnail: the same card, in the whole width of its column. The
+ * page's own Try buttons hold "Try the crowded form" on one line, so the sample of the Choosing state holds those
+ * buttons in a panel that is as wide as they need, never one that breaks their words.
+ */
+export const SAMPLE_WIDE_PANEL_CLASS =
+  'flex min-h-20 w-full flex-col justify-center gap-1.5 rounded-lg border border-white/15 bg-neutral-900 p-2 text-xs leading-tight text-neutral-200'
+
 /** A bar of a sample, which stands for a value or a line of words. */
 export const SAMPLE_BAR_CLASS = 'block h-1.5 rounded-full bg-white/25'
 

@@ -224,13 +224,19 @@
   .sp summary::-webkit-details-marker {
     display: none;
   }
+  /* The marker is a drawn chevron: it points right while the details are shut and down while they are open. */
   .sp summary::before {
-    content: '+';
-    width: 1em;
-    font-weight: 700;
+    content: '';
+    flex: none;
+    width: 8px;
+    height: 8px;
+    margin: 0 4px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(-45deg);
   }
   .sp details[open] > summary::before {
-    content: '\2212';
+    transform: rotate(45deg);
   }
   .sp .paper {
     display: grid;
@@ -327,6 +333,9 @@
         border-color 150ms ease-out,
         color 150ms ease-out,
         opacity 150ms ease-out;
+    }
+    .sp summary::before {
+      transition: transform 150ms ease-out;
     }
   }
 

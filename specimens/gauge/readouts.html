@@ -260,7 +260,7 @@
           >
         </li>
         <li>
-          <a class="tile is-hover" href="#sp-top"
+          <a inert class="tile is-hover" href="#sp-top"
             ><svg class="arc mini" viewBox="0 0 200 112" aria-hidden="true">
               <use href="#sp-g-bands" />
               <line class="needle" x1="100" y1="100" x2="93.1" y2="34.36" />
@@ -343,7 +343,7 @@
     min-width: 0;
     padding: 16px;
     border: 1px solid #2e2e2e;
-    border-radius: 12px;
+    border-radius: 16px;
     background: #141414;
     overflow-wrap: anywhere;
   }
@@ -570,9 +570,9 @@
   .sp .tile {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
     min-height: 56px;
-    padding: 8px 14px;
+    padding: 8px 12px;
     border: 1px solid #4a4a4a;
     border-radius: 12px;
     background: #1f1f1f;
@@ -580,8 +580,12 @@
     text-decoration: none;
   }
   .sp .tile .mini {
-    width: 3.5rem;
+    width: 3rem;
     flex: none;
+  }
+  /* The reading stands on one line: the tile gives the arc and the sides less room before the reading breaks */
+  .sp .tt > span {
+    white-space: nowrap;
   }
   .sp .tt {
     display: grid;

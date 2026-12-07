@@ -61,7 +61,7 @@ export function DocsArticle({
             <li className="flex items-center" key={ancestor}>
               <a
                 className="flex min-h-10 any-pointer-coarse:min-h-11 items-center rounded-lg px-1 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:brightness-[0.82] motion-safe:transition-colors motion-safe:duration-150"
-                href={`#${ancestor.toLowerCase()}`}
+                href="#"
                 onClick={(event) => {
                   event.preventDefault()
                   dispatch({

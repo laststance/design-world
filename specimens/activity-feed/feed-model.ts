@@ -482,6 +482,10 @@ function succeededLoad(state: FeedState, kind: LoadKind): FeedState {
   }
 }
 
+/** What the status line says while the feed's first load has failed: the list is gone, so no filter has anything to say. */
+const RELOAD_FAILED_MESSAGE =
+  'Could not load the feed. Press Try again to ask once more.'
+
 /**
  * Ends a load that failed: keeps what the page holds and names what went wrong.
  *
@@ -497,7 +501,7 @@ function failedLoad(state: FeedState, kind: LoadKind): FeedState {
     error: kind,
     message:
       kind === 'reload'
-        ? 'Could not load the feed. Press Try again to ask once more.'
+        ? RELOAD_FAILED_MESSAGE
         : 'Could not load earlier events. The events above are still here. Press Try again to ask once more.',
   }
 }
@@ -635,6 +639,10 @@ export function feedReducer(state: FeedState, action: FeedAction): FeedState {
   switch (action.type) {
     case 'filter': {
       const next = { ...state, filter: action.filter, focus: null }
+      // A failed first load left no list for the filter to look in: the line goes on saying why (the review of #220, `pr220-vl-101`)
+      if (next.error === 'reload') {
+        return { ...next, message: RELOAD_FAILED_MESSAGE }
+      }
       return { ...next, message: filterMessageOf(next) }
     }
     case 'toggle-read':

@@ -3,10 +3,11 @@ import type { Page } from '@playwright/test'
 
 import { readPageOverflow } from '../../lib/page-overflow.ts'
 
-import { builtAddresses, pagesInParts } from './built-pages.ts'
+import { builtAddresses, pagesInParts, withOpenStates } from './built-pages.ts'
 import {
   fromPage,
   readBrokenFigures,
+  readBrokenLabels,
   readBrokenWords,
   readFitFaults,
   readLoneCards,
@@ -21,16 +22,20 @@ import {
  * 342 (the visual review of #128, finding Y2: ascender, z-index, bidirectional-text, columns, baseline, orphan). This
  * file opens every specimen page at 342, 390, 768 and 1280px and fails on a line of text that a box cuts or that lies
  * past its card, on a control that leaves its card, on a page that scrolls sideways, on a number cut from its unit, on a
- * short piece of code that breaks in the middle, on a word of a control or a link that breaks inside itself, on one of a
- * set of equal choices or equal cards that stands alone on a row, and (at 768 and 1280px, where cards stand side by side)
- * on a card that a neighbour stretches past its words. Each page opens in the window the page before it left (390px), so
+ * short piece of code that breaks in the middle, on a word of any text that breaks inside itself, on a button whose label
+ * of five words or fewer stands on two lines, on one of a set of equal choices or equal cards that stands alone on a
+ * row, and (at 768 and 1280px, where cards stand side by side) on a card that a neighbour stretches past its words. The
+ * last tests hold the two pages whose chips draw a dot on the chosen one: a choice moves no chip, by mouse, keyboard and
+ * touch. Each page opens in the window the page before it left (390px), so
  * the window narrows to 342px under it: a popup that is open on arrival and is positioned absolutely stands past the narrow
  * window for a frame, and a phone's browser zooms the page out to hold it.
  */
 
 /** The specimens' pages, from the review build's own files, so that a specimen is under the rule from the build that first writes it. */
-const SPECIMEN_PAGES = builtAddresses('.html').filter((address) =>
-  address.startsWith('/specimens/'),
+const SPECIMEN_PAGES = withOpenStates(
+  builtAddresses('.html').filter((address) =>
+    address.startsWith('/specimens/'),
+  ),
 )
 
 /** The time a test that opens a part of the specimens allows for each page: its load, and its measures at two widths. */
@@ -117,6 +122,7 @@ async function faultsOfSpecimen(
       ...(await fromPage(page, readFitFaults)),
       ...(await fromPage(page, readBrokenFigures)),
       ...(await fromPage(page, readBrokenWords)),
+      ...(await fromPage(page, readBrokenLabels)),
       ...(await fromPage(page, readLoneChoices)),
       ...(await fromPage(page, readLoneCards)),
       // Cards stand side by side from a tablet's width
@@ -336,7 +342,7 @@ test(
 )
 
 test(
-  'the word measure names a word of a link that breaks inside itself, and passes a word broken at a hyphen, a long token and a word that stays whole',
+  'the word measure names a word of a link, a name in code and a cell of a table that breaks inside itself, also inside a folded disclosure, and passes a word broken at a hyphen, a hyphenated word, a box that says its subject is the break, a long token, a word that wraps between words, text kept for a screen reader, Korean text and a text on one line',
   { tag: '@chromium' },
   async ({ page }) => {
     // Arrange
@@ -346,13 +352,69 @@ test(
       <a href="#b" style="display: block; width: 60px; overflow-wrap: anywhere">well-known</a>
       <a href="#c" style="display: block; width: 100px; overflow-wrap: anywhere">averyveryverylongtokenthatcannotfit</a>
       <a href="#d" style="display: block; width: 100px">Overview</a>
+      <div style="display: grid; grid-template-columns: minmax(0, 1fr) auto; width: 150px; overflow-wrap: anywhere">
+        <code class="name">color.action.primary</code><span>reference</span>
+      </div>
+      <table style="width: 40px; overflow-wrap: anywhere"><tr><td>Station</td></tr></table>
+      <p style="width: 120px; overflow-wrap: anywhere">Words wrap between their spaces</p>
+      <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Kept for a screen reader</span>
+      <p style="width: 400px; overflow-wrap: anywhere">A text that stands on one line</p>
+      <p lang="en" style="width: 64px; hyphens: auto">The postcards are addressed</p>
+      <p data-breaks-words="the subject of this box is where a word breaks" style="width: 64px; word-break: break-all">Send the summary</p>
+      <p lang="ko" style="width: 40px">새로운 기능을 사용해</p>
+      <details><summary>Open</summary><p id="inside" style="width: 40px; overflow-wrap: anywhere">Hidden words</p></details>
     </body>`)
 
     // Act
     const faults = await fromPage(page, readBrokenWords)
+    const isStillClosed = await page.evaluate(
+      () => !document.querySelector('details')?.open,
+    )
 
     // Assert
-    expect(faults).toEqual(['"Overview" in a breaks inside the word'])
+    expect(faults).toEqual([
+      '"Overview" in a breaks inside the word',
+      '"color.action.primary" in code.name breaks inside the word',
+      '"Station" in td breaks inside the word',
+      '"Hidden" in p breaks inside the word',
+      '"words" in p breaks inside the word',
+    ])
+    // The disclosure is put back as it was
+    expect(isStillClosed).toBe(true)
+  },
+)
+
+test(
+  'the label measure names a button, a role of a button and a link drawn as a button whose short label stands on two lines, also inside a folded disclosure, and passes a label on one line, a sentence of six words, a label that two spans stack, a title that clamps its lines, a label that says it stacks, a link in a line of text and text kept for a screen reader',
+  { tag: '@chromium' },
+  async ({ page }) => {
+    // Arrange
+    await page.setViewportSize({ width: 800, height: 600 })
+    await page.setContent(`<body style="margin: 0; font: 16px/1.4 sans-serif">
+      <button type="button" style="width: 70px">Buy the tape</button>
+      <div role="button" style="width: 70px">Show the suggestion again</div>
+      <a href="#a" style="display: inline-flex; width: 80px; padding: 8px; background: #333; color: #eee">Download for laptop</a>
+      <button type="button" style="width: 400px">Buy the tape</button>
+      <button type="button" style="width: 90px; white-space: nowrap">Show the suggestion again</button>
+      <button type="button" style="width: 90px">Buy this tape and the case today</button>
+      <button type="button" style="width: 90px; display: flex; flex-direction: column"><span>Pay</span><span>12 euros</span></button>
+      <button type="button" style="width: 90px"><span style="display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden">Choir concert</span></button>
+      <button type="button" data-stacked-label="the subject of this state is a label that wraps" style="width: 70px">Buy the tape</button>
+      <p style="width: 120px">See <a href="#b">the whole page of notes</a> for more.</p>
+      <button type="button" style="width: 90px; white-space: nowrap">Save<span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">the current page as a bookmark</span></button>
+      <details><summary>More</summary><button type="button" style="width: 60px">Folded away</button></details>
+    </body>`)
+
+    // Act
+    const faults = await fromPage(page, readBrokenLabels)
+
+    // Assert
+    expect(faults).toEqual([
+      '"Buy the tape" in button stands on 2 lines',
+      '"Show the suggestion again" in div stands on 3 lines',
+      '"Download for laptop" in a stands on 2 lines',
+      '"Folded away" in button stands on 2 lines',
+    ])
   },
 )
 
@@ -510,3 +572,177 @@ test(
     expect(fillsItsRow).toEqual([])
   },
 )
+
+/** The pages whose chips draw a dot on the chosen one: a choice must move no chip on them (`pr264-vl-102`). */
+const CHIP_PAGES: readonly {
+  readonly name: string
+  readonly address: string
+  readonly chipCount: number
+}[] = [
+  {
+    name: 'token tree',
+    address: '/specimens/design-tokens--tree',
+    chipCount: 5,
+  },
+  {
+    name: 'column rules',
+    address: '/specimens/columns--column-rules',
+    chipCount: 10,
+  },
+]
+
+/** Where a chip stands in its row and how big it is, to a tenth of a pixel. */
+interface ChipBox {
+  readonly name: string
+  readonly left: number
+  readonly top: number
+  readonly width: number
+  readonly height: number
+}
+
+/**
+ * Reads the box of every chip of the page: its words, its place in the row that holds it and its size. The place is
+ * counted from the row's own corner, so that a choice that makes the demonstration under the chips taller moves the
+ * groups below it and no chip within its row.
+ *
+ * @param page - The browser's page, with a specimen on it.
+ * @returns One box for each chip, in the order of the page.
+ */
+async function chipBoxesOf(page: Page): Promise<ChipBox[]> {
+  return page.locator('label.pick').evaluateAll((chips) =>
+    chips.map((chip) => {
+      const box = chip.getBoundingClientRect()
+      const row = chip.parentElement?.getBoundingClientRect()
+      return {
+        name: (chip.textContent ?? '').trim(),
+        left: Math.round((box.left - (row?.left ?? 0)) * 10) / 10,
+        top: Math.round((box.top - (row?.top ?? 0)) * 10) / 10,
+        width: Math.round(box.width * 10) / 10,
+        height: Math.round(box.height * 10) / 10,
+      }
+    }),
+  )
+}
+
+/**
+ * Opens a chip page at a width, once the specimen runs.
+ *
+ * @param page - The browser's page.
+ * @param address - The specimen's page.
+ * @param width - The window's width in px.
+ */
+async function openChipPage(
+  page: Page,
+  address: string,
+  width: number,
+): Promise<void> {
+  await page.setViewportSize({ width, height: WINDOW_HEIGHT_PX })
+  await page.goto(address)
+  await expect(page.locator('html')).toHaveAttribute(
+    'data-specimen-ready',
+    '',
+    { timeout: SPECIMEN_READY_MS },
+  )
+}
+
+// Each page that draws a dot on the chosen chip is held by a mouse, by the keys and by touch
+for (const chipPage of CHIP_PAGES) {
+  test(
+    `choosing a chip with a mouse changes no chip's width or place in its row on the ${chipPage.name} at 342, 390, 768 and 1280 px`,
+    { tag: '@desktop' },
+    async ({ page }) => {
+      // Arrange
+      const moved: string[] = []
+
+      // Act
+      for (const width of [342, 390, 768, 1280]) {
+        await openChipPage(page, chipPage.address, width)
+        const atRest = await chipBoxesOf(page)
+        expect(atRest).toHaveLength(chipPage.chipCount)
+        // Each chip is chosen in turn, and every chip is measured again
+        for (let index = 0; index < atRest.length; index += 1) {
+          await page.locator('label.pick').nth(index).click()
+          const afterwards = await chipBoxesOf(page)
+          // A chip that is no longer where it was, or is not as wide, is a move
+          if (JSON.stringify(afterwards) !== JSON.stringify(atRest)) {
+            moved.push(
+              `${String(width)}px: choosing ${atRest[index]?.name ?? ''} moved a chip`,
+            )
+          }
+        }
+      }
+
+      // Assert
+      expect(moved).toEqual([])
+    },
+  )
+
+  test(
+    `choosing a chip with the arrow keys changes no chip's width or place in its row on the ${chipPage.name} at 342 and 1280 px`,
+    { tag: '@desktop' },
+    async ({ page }) => {
+      // Arrange
+      const moved: string[] = []
+
+      // Act
+      for (const width of [342, 1280]) {
+        await openChipPage(page, chipPage.address, width)
+        const atRest = await chipBoxesOf(page)
+        const groups = page.locator('fieldset')
+        // Each group of chips: the arrow keys walk the chosen chip all the way round
+        for (let group = 0; group < (await groups.count()); group += 1) {
+          const radios = groups.nth(group).locator('input[type="radio"]')
+          await groups.nth(group).locator('input[type="radio"]:checked').focus()
+          // One press for each chip of the group
+          for (let press = 0; press < (await radios.count()); press += 1) {
+            await page.keyboard.press('ArrowRight')
+            const afterwards = await chipBoxesOf(page)
+            // A chip that is no longer where it was, or is not as wide, is a move
+            if (JSON.stringify(afterwards) !== JSON.stringify(atRest)) {
+              moved.push(
+                `${String(width)}px: arrow press ${String(press + 1)} in group ${String(group + 1)} moved a chip`,
+              )
+            }
+          }
+        }
+      }
+
+      // Assert
+      expect(moved).toEqual([])
+    },
+  )
+}
+
+test.describe('on a phone with a touch screen', () => {
+  test.use({ hasTouch: true, isMobile: true })
+
+  // The same two pages, by touch
+  for (const chipPage of CHIP_PAGES) {
+    test(`a tap on a chip changes no chip's width or place in its row on the ${chipPage.name} at 342 and 390 px`, async ({
+      page,
+    }) => {
+      // Arrange
+      const moved: string[] = []
+
+      // Act
+      for (const width of [342, 390]) {
+        await openChipPage(page, chipPage.address, width)
+        const atRest = await chipBoxesOf(page)
+        // Each chip is tapped in turn, and every chip is measured again
+        for (let index = 0; index < atRest.length; index += 1) {
+          await page.locator('label.pick').nth(index).tap()
+          const afterwards = await chipBoxesOf(page)
+          // A chip that is no longer where it was, or is not as wide, is a move
+          if (JSON.stringify(afterwards) !== JSON.stringify(atRest)) {
+            moved.push(
+              `${String(width)}px: tapping ${atRest[index]?.name ?? ''} moved a chip`,
+            )
+          }
+        }
+      }
+
+      // Assert
+      expect(moved).toEqual([])
+    })
+  }
+})

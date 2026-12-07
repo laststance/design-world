@@ -249,7 +249,7 @@
     grid-template-rows: auto 1fr;
     min-height: 26rem;
     border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 14px;
+    border-radius: 20px;
     background: #0b0b0e;
     overflow: hidden;
   }
@@ -510,7 +510,7 @@
     min-height: 76px;
     padding: 8px;
     border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 10px;
+    border-radius: 16px;
     background:
       radial-gradient(
         60% 70% at 25% 20%,
@@ -636,5 +636,14 @@
     .sp .os-side .os-extra {
       display: none;
     }
+  }
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): the label that draws a check box or radio answers a mouse with a hover one shade lighter, also when it is the lit one, a press a shade darker, after the hover. */
+  @media (hover: hover) {
+    .sp label.os-switch:hover {
+      filter: brightness(1.12);
+    }
+  }
+  .sp label.os-switch:active {
+    filter: brightness(0.82);
   }
 </style>

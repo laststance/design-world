@@ -17,9 +17,9 @@ export const BARS_CLASS = '@container grid'
 export const BARS_GRID_CLASS =
   'grid grid-cols-[minmax(0,1fr)] items-start gap-4 @min-[56rem]:grid-cols-3'
 
-/** One bar's card: its heading, its sentence and its phone. */
+/** One bar's card: its heading, its sentence and its phone. Its corner is 10px, under the 12px panel that holds it. */
 export const BAR_CARD_CLASS =
-  'grid min-w-0 content-start gap-3 rounded-xl border border-white/10 bg-neutral-900 p-4'
+  'grid min-w-0 content-start gap-3 rounded-[10px] border border-white/10 bg-neutral-900 p-4'
 
 /** A card's heading. */
 export const BAR_HEADING_CLASS = 'text-sm font-semibold text-neutral-200'
@@ -27,9 +27,9 @@ export const BAR_HEADING_CLASS = 'text-sm font-semibold text-neutral-200'
 /** The sentence under a card's heading. */
 export const BAR_NOTE_CLASS = 'text-sm text-neutral-300'
 
-/** The phone: a rounded frame as wide as its card up to 18rem, with the bar at its foot. */
+/** The phone: a rounded frame (8px, under the 10px corner of its card) as wide as its card up to 18rem, with the bar at its foot. */
 export const PHONE_CLASS =
-  'grid w-full max-w-[18rem] overflow-hidden rounded-[20px] border-2 border-neutral-600 bg-neutral-950'
+  'grid w-full max-w-[18rem] overflow-hidden rounded-lg border-2 border-neutral-600 bg-neutral-950'
 
 /** The phone's screen, a picture of the place the bar is on: a title and two lines. */
 export const SCREEN_CLASS = 'grid min-h-28 content-start gap-2 p-4'

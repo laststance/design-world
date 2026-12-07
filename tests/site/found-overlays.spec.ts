@@ -864,8 +864,10 @@ test.describe('the reconnect overlay, Offline indicator', () => {
 
     // Act
     await expect(page.getByText('Disconnected').first()).toBeVisible()
-    found.push(...(await violationsIn(page, 'disconnected')))
+    // The loop is stopped before anything slow: it steps from Disconnected to Connecting by itself 1.5 s after it starts,
+    // and a scan by axe takes longer than that on a phone's engine, which left "Try again now" disabled (a try is under way)
     await page.getByRole('button', { name: 'Pause the loop' }).click()
+    found.push(...(await violationsIn(page, 'disconnected')))
     await page.getByRole('button', { name: 'Try again now' }).click()
     await expect(page.getByText('Connecting…').first()).toBeVisible()
     found.push(...(await violationsIn(page, 'connecting')))

@@ -772,3 +772,132 @@ for (const variant of ['card', 'menu', 'panel', 'tray', 'column'] as const) {
     expect(found).toEqual([])
   })
 }
+
+// Round 3, slice S5: the dim sample, the focus ring, the held copies, the corners and the lit tile
+for (const variant of ['card', 'menu', 'panel', 'tray', 'column'] as const) {
+  test(`the ${variant} variant's Not in front bar has an opaque ground, so that the page's lines never run through its words`, async ({
+    page,
+  }) => {
+    // Arrange
+    await openSpecimen(page, variant, 390)
+
+    // Act
+    const ground = await page
+      .locator('.stage.dim .hudbar')
+      .evaluate((bar) => getComputedStyle(bar).backgroundColor)
+
+    // Assert
+    expect(ground).toBe('rgb(27, 36, 51)')
+  })
+
+  test(`the ${variant} variant draws one ring round a focused slider, the row's own, and none round the slider inside it`, async ({
+    page,
+  }) => {
+    // Arrange
+    await openSpecimen(page, variant, 1280)
+    const slider = restCell(page).locator('input[type="range"]').first()
+
+    // Act
+    await focusByKeyboard(page, slider)
+    const rings = await slider.evaluate((input) => {
+      const row = input.closest('.row')
+      return {
+        input: getComputedStyle(input).outlineStyle,
+        row: row === null ? 'no row' : getComputedStyle(row).outlineStyle,
+      }
+    })
+
+    // Assert
+    expect(rings).toEqual({ input: 'none', row: 'solid' })
+  })
+
+  test(`the ${variant} variant's held hover copy of the settings button is a picture that no key reaches`, async ({
+    page,
+  }) => {
+    // Arrange
+    await openSpecimen(page, variant, 1280)
+
+    // Act
+    const held = page.locator('.ib.is-hover')
+
+    // Assert
+    await expect(held).toHaveJSProperty('inert', true)
+  })
+}
+
+// One test for each of the five variants
+for (const variant of ['card', 'menu', 'panel', 'tray', 'column'] as const) {
+  test(`the ${variant} variant's corners are concentric at every window width: the stage's 26px hold the bar's 17px, which hold the buttons' 10px`, async ({
+    page,
+  }) => {
+    // Arrange
+    const found: string[] = []
+
+    // The stage's phone window, a phone, a tablet and a laptop
+    for (const width of WINDOWS) {
+      await openSpecimen(page, variant, width)
+
+      // Act
+      const radii = await page
+        .locator('.stage.short')
+        .first()
+        .evaluate((stage) => {
+          const bar = stage.querySelector('.hudbar, .mirror')
+          const button = stage.querySelector('.ib')
+          // The first short stage always holds a bar (the column's window) with buttons
+          if (bar === null || button === null) {
+            return 'no bar'
+          }
+          return [stage, bar, button]
+            .map((box) => getComputedStyle(box).borderTopLeftRadius)
+            .join(' ')
+        })
+      found.push(`${String(width)}: ${radii}`)
+    }
+
+    // Assert
+    expect(found).toEqual(
+      WINDOWS.map((width) => `${String(width)}: 26px 17px 10px`),
+    )
+  })
+}
+
+test('a lit tray tile shows a hover of its own, and a press that differs from it', async ({
+  page,
+}) => {
+  // Arrange
+  await openSpecimen(page, 'tray', 1280)
+  const tile = restCell(page).locator('label.tile:has(input:checked)').first()
+  // The look once the tile's transitions have ended, on their own timeline: each animation of the tile says when it is finished
+  const look = async (): Promise<string> =>
+    await tile.evaluate(async (box) => {
+      // Reading a style resolves it, and so starts the transition
+      void getComputedStyle(box).backgroundColor
+      await Promise.all(
+        box.getAnimations().map(async (animation) => animation.finished),
+      )
+      const style = getComputedStyle(box)
+      return `${style.backgroundColor} ${style.borderTopColor}`
+    })
+  const box = await tile.boundingBox()
+  // The tile is laid out on arrival
+  if (box === null) {
+    throw new Error('the lit tile has no box')
+  }
+
+  // Act
+  await page.mouse.move(0, 0)
+  const rest = await look()
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+  const hovered = await look()
+  await page.mouse.down()
+  const pressed = await look()
+  await page.mouse.up()
+
+  // Assert
+  expect({ rest, hovered, pressed }).toEqual({
+    rest: 'rgb(47, 95, 168) rgb(124, 183, 255)',
+    hovered: 'rgb(58, 111, 192) rgb(163, 205, 255)',
+    pressed: 'rgb(36, 77, 138) rgb(163, 205, 255)',
+  })
+})

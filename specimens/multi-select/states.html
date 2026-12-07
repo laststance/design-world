@@ -106,7 +106,7 @@
           >
         </li>
         <li>
-          <label class="rw is-hover"
+          <label inert class="rw is-hover"
             ><input class="vh" type="checkbox" name="mh2" /><span
               class="bx"
               aria-hidden="true"
@@ -566,5 +566,17 @@
 
   .sp summary.trg:active:not(:disabled, [aria-disabled='true']) {
     filter: brightness(0.82);
+  }
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): the label that draws a check box or radio answers a mouse with a press a shade darker, after the hover, an ease over 150ms where motion is welcome. */
+  .sp label.rw:not(:has(input:disabled)):active {
+    filter: brightness(0.82);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp label.rw:not(:has(input:disabled)) {
+      transition-property: border-color, background-color, filter;
+      transition-duration: 0.15s, 0.15s, 150ms;
+      transition-timing-function: ease, ease, ease-out;
+      transition-delay: 0s, 0s, 0s;
+    }
   }
 </style>

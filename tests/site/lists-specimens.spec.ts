@@ -968,7 +968,7 @@ test.describe('the app shortcut, Home screen', () => {
     // Act
     await page.keyboard.press('Shift+F10')
     await expect(page.getByRole('menu')).toBeVisible()
-    await page.keyboard.press('ArrowDown')
+    // The first shortcut has the focus at once, as the key's "Shortcuts open" says: no more key is needed to reach it
     await expect(page.getByRole('menuitem', { name: 'New note' })).toBeFocused()
     await page.keyboard.press('Escape')
     await expect(page.getByRole('menu')).toHaveCount(0)
@@ -992,7 +992,6 @@ test.describe('the app shortcut, Home screen', () => {
     // Act
     await page.keyboard.press('ContextMenu')
     await expect(page.getByRole('menu')).toBeVisible()
-    await page.keyboard.press('ArrowDown')
     await expect(
       page.getByRole('menuitem', { name: 'Add an expense' }),
     ).toBeFocused()

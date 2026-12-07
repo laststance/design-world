@@ -60,7 +60,8 @@
     <section class="cell">
       <h2 class="state">Hover</h2>
       <p class="note">
-        A faint pill shows on hover. The second one holds it on.
+        A faint pill shows on hover and a dark one while the icon is pressed.
+        The second and the third hold them on.
       </p>
       <div class="row">
         <div class="it">
@@ -77,7 +78,7 @@
         </div>
         <div class="it">
           <div class="mb m">
-            <label class="xi is-hover"
+            <label inert class="xi is-hover"
               ><input class="vh" type="checkbox" /><span
                 class="gl"
                 aria-hidden="true"
@@ -86,6 +87,18 @@
             >
           </div>
           <span class="cn">Hover, held on</span>
+        </div>
+        <div class="it">
+          <div class="mb m">
+            <label inert class="xi is-hover is-active"
+              ><input class="vh" type="checkbox" /><span
+                class="gl"
+                aria-hidden="true"
+              ></span
+              ><span class="vh">Time tracker</span></label
+            >
+          </div>
+          <span class="cn">Press, held on</span>
         </div>
       </div>
     </section>
@@ -478,9 +491,26 @@
       background: rgba(255, 255, 255, 0.16);
     }
   }
+  /* The press stands after the hover, since a pressed icon is hovered too: a dent under the icon, darker than rest */
+  .sp .xi:active {
+    background: rgba(0, 0, 0, 0.4);
+  }
   .sp .xi:has(input:checked),
   .sp .xi.on {
     background: rgba(255, 255, 255, 0.28);
+  }
+  /* An icon that stays lit (its panel is open) shows a hover of its own, a shade lighter, and a press after it, a shade
+     darker: the plain hover and press stand under the rule above and would show nothing on it */
+  @media (hover: hover) {
+    .sp .xi:has(input:checked):hover {
+      background: rgba(255, 255, 255, 0.4);
+    }
+  }
+  .sp .xi:has(input:checked):active {
+    background: rgba(255, 255, 255, 0.16);
+  }
+  .sp .xi.is-active {
+    background: rgba(0, 0, 0, 0.4);
   }
   .sp .gl {
     position: relative;
@@ -590,7 +620,8 @@
   }
   @media (prefers-reduced-motion: no-preference) {
     .sp .btn,
-    .sp .mi {
+    .sp .mi,
+    .sp .xi {
       transition:
         background-color 0.15s ease,
         border-color 0.15s ease;

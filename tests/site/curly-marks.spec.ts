@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-import { builtAddresses, pagesInParts } from './built-pages.ts'
+import { builtAddresses, pagesInParts, withOpenStates } from './built-pages.ts'
 import { curlyMarksOn, curlyMarksOutsideCode } from './curly-marks.ts'
 
 /**
@@ -19,7 +19,7 @@ const MS_PER_PAGE = 5_000
 const MS_PER_FILE = 1_000
 
 /** Every page of the build, the specimens' pages too (their titles and descriptions are the site's words). */
-const PAGES = builtAddresses('.html')
+const PAGES = withOpenStates(builtAddresses('.html'))
 
 // One test for each part of the build's pages, so that the parts run side by side
 for (const part of pagesInParts(PAGES)) {

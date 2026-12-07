@@ -681,6 +681,35 @@ for (const size of WINDOWS) {
   })
 }
 
+// Each window gets a test of its own
+for (const size of WINDOWS) {
+  test(`at ${String(size.width)} px the choices of Role and of Text size end at one edge where the two groups stand one above the other`, async ({
+    page,
+  }) => {
+    // protects=the column of choices has one right edge; fails_when=Role is 302px wide and Text size 239px, two edges 63px apart
+    // no_claim=the width of a choice
+    // Arrange
+    await openSpecimen(page, PALETTE, size)
+
+    // Act
+    const groups = await page.evaluate(() =>
+      [...document.querySelectorAll('.ctl > fieldset')].map((group) => {
+        const box = group.getBoundingClientRect()
+        return { left: Math.round(box.left), right: Math.round(box.right) }
+      }),
+    )
+
+    // Assert
+    const isStacked = groups[0]?.left === groups[1]?.left
+    // Side by side the groups keep their own widths; one above the other they end at one edge
+    if (isStacked) {
+      expect(groups[0]?.right).toBe(groups[1]?.right)
+    } else {
+      expect(groups[1]?.left).toBeGreaterThan(groups[0]?.right ?? 0)
+    }
+  })
+}
+
 test('at 768 px the arrow keys walk through the four roles and each keeps its pairs two by two', async ({
   page,
 }) => {

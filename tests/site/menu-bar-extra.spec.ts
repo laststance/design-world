@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
+import { unfinishedAnimationsOf } from './animation-end.ts'
 import { axeResultsOf } from './axe-results.ts'
 import { filmOfTransitionsWhile } from './transition-film.ts'
 
@@ -21,6 +22,13 @@ const PHASE_WORDS = ['Playing', 'Waiting for you', 'Stopped', 'Idle'] as const
 
 /** One phase of the macro. */
 type PhaseWords = (typeof PHASE_WORDS)[number]
+
+/**
+ * The live screen with the menu bar along its top. The key under it draws the same parts in pictures (a ring, a pill, a fan),
+ * so a test of what the live bar does reads the live screen alone.
+ */
+const LIVE_SCREEN =
+  'section[aria-label="A screen with a menu bar along its top"]'
 
 /** The width of the stage's window on a 390 px phone: the specimen runs in a window this wide there. */
 const STAGE_WINDOW_WIDTH_PX = 342
@@ -475,7 +483,7 @@ test.describe('with a mouse, on a laptop', () => {
     // Act
     const frames = await framesWhile(
       page,
-      '[data-fade-layer="stop"], [data-fade-layer="pause"]',
+      `${LIVE_SCREEN} [data-fade-layer="stop"], ${LIVE_SCREEN} [data-fade-layer="pause"]`,
       async () => {
         await page.getByRole('radio', { name: 'Waiting for you' }).check()
       },
@@ -496,7 +504,7 @@ test.describe('with a mouse, on a laptop', () => {
     // Act
     const chipFrames = await framesWhile(
       page,
-      '[data-fade-layer="playing"], [data-fade-layer="waiting"]',
+      `${LIVE_SCREEN} [data-fade-layer="playing"], ${LIVE_SCREEN} [data-fade-layer="waiting"]`,
       async () => {
         await page.getByRole('radio', { name: 'Waiting for you' }).check()
       },
@@ -504,7 +512,7 @@ test.describe('with a mouse, on a laptop', () => {
     await openLayout(page, 'stop-pill')
     const pillFrames = await framesWhile(
       page,
-      '[data-fade-layer="playing"], [data-fade-layer="waiting"]',
+      `${LIVE_SCREEN} [data-fade-layer="playing"], ${LIVE_SCREEN} [data-fade-layer="waiting"]`,
       async () => {
         await page.getByRole('radio', { name: 'Waiting for you' }).check()
       },
@@ -590,7 +598,7 @@ test.describe('with a mouse, on a laptop', () => {
     await openLayout(page, 'icon-ring')
     const swap = await framesWhile(
       page,
-      '[data-fade-layer="stop"], [data-fade-layer="pause"]',
+      `${LIVE_SCREEN} [data-fade-layer="stop"], ${LIVE_SCREEN} [data-fade-layer="pause"]`,
       async () => {
         await page.getByRole('radio', { name: 'Waiting for you' }).check()
       },
@@ -726,3 +734,669 @@ for (const layout of LAYOUTS) {
     expect(found).toEqual([])
   })
 }
+
+/** The states each layout's key names, in the order it names them. */
+const KEY_STATES: Readonly<Record<Layout, readonly string[]>> = {
+  'icon-ring': ['Playing', 'Words open', 'Waiting for you', 'Stopped', 'Idle'],
+  'leading-chip': [
+    'Playing',
+    'Waiting for you',
+    'Stopped',
+    'Idle',
+    'Hover and focus',
+    'Same width',
+  ],
+  'notch-island': [
+    'Playing',
+    'Waiting for you',
+    'Stopped',
+    'Idle',
+    'Hover and focus',
+  ],
+  'overflow-fold': [
+    'Folded',
+    'Fanned out',
+    'Playing',
+    'Waiting for you',
+    'Stopped',
+    'Idle',
+  ],
+  'stop-pill': [
+    'Playing',
+    'Hover and focus',
+    'Waiting for you',
+    'Stopped',
+    'Idle',
+    'Same width',
+  ],
+}
+
+/** The widths the key is read at: the stage's narrowest window, a phone, a tablet's frame, a tablet and a laptop. */
+const KEY_WIDTHS_PX = [STAGE_WINDOW_WIDTH_PX, 390, 656, 768, 1280] as const
+
+/**
+ * Finds the items of a layout's key: the list items of the section named "States".
+ *
+ * @param page - The page.
+ * @returns The items, in the order the page names them.
+ */
+function keyItemsOf(page: Page): Locator {
+  return page.locator('section[aria-labelledby="states-heading"] > ul > li')
+}
+
+/**
+ * Finds the sample of one state of the key: the picture over the state's name.
+ *
+ * @param page - The page.
+ * @param name - The state's name.
+ * @returns The picture of the state.
+ */
+function sampleOf(page: Page, name: string): Locator {
+  return keyItemsOf(page)
+    .filter({ has: page.getByRole('heading', { name, exact: true }) })
+    .locator('> div')
+    .first()
+}
+
+// The key of every layout, at every width it is read at
+for (const layout of LAYOUTS) {
+  // Each width the key is read at
+  for (const width of KEY_WIDTHS_PX) {
+    test(`the ${layout} key names ${String(KEY_STATES[layout].length)} states, each over a sample that holds in its column with every part of it inside, at ${String(width)} px`, async ({
+      page,
+    }) => {
+      // Arrange
+      await page.setViewportSize({ width, height: 900 })
+      await openLayout(page, layout)
+
+      // Act
+      const names = await keyItemsOf(page).locator('h3').allTextContents()
+      const faults = await page.evaluate(() => {
+        // Tells whether a part of a sample is drawn: it has a box, is not hidden and is not clear
+        const isDrawn = (part: Element): boolean => {
+          const style = getComputedStyle(part)
+          return (
+            part.getBoundingClientRect().width > 0 &&
+            style.visibility !== 'hidden' &&
+            Number(style.opacity) > 0
+          )
+        }
+        // How far a part reaches past the sides of the state's column, in px
+        const overhangOf = (part: Element, column: DOMRect): number => {
+          const box = part.getBoundingClientRect()
+          return Math.max(column.left - box.left, box.right - column.right)
+        }
+        // What one state of the key gets wrong: a sample wider than its column, or a drawn part that reaches past it
+        const faultsOf = (item: Element): string[] => {
+          const name = item.querySelector('h3')?.textContent ?? 'a state'
+          const sample = item.children[0]
+          const column = item.getBoundingClientRect()
+          const spills =
+            sample !== undefined && sample.scrollWidth > sample.clientWidth
+              ? [`${name}: the sample is wider than its column`]
+              : []
+          const reaching = Array.from(sample?.querySelectorAll('*') ?? [])
+            .filter((part) => isDrawn(part) && overhangOf(part, column) > 1)
+            .map(
+              (part) =>
+                `${name}: ${part.localName} reaches ${String(Math.round(overhangOf(part, column)))}px past the column`,
+            )
+          return [...spills, ...reaching]
+        }
+        return Array.from(
+          document.querySelectorAll(
+            'section[aria-labelledby="states-heading"] > ul > li',
+          ),
+        ).flatMap(faultsOf)
+      })
+
+      // Assert
+      expect(names).toEqual([...KEY_STATES[layout]])
+      expect(faults).toEqual([])
+    })
+  }
+}
+
+test('the key of every layout draws no animation that never ends: a sample is held still', async ({
+  page,
+}) => {
+  // Arrange
+  const running: string[] = []
+
+  // Act
+  for (const layout of LAYOUTS) {
+    await openLayout(page, layout)
+    const count = await page.evaluate(
+      () =>
+        document
+          .querySelector('section[aria-labelledby="states-heading"]')
+          ?.getAnimations({ subtree: true }).length ?? -1,
+    )
+    running.push(`${layout}: ${String(count)}`)
+  }
+
+  // Assert
+  expect(running).toEqual([
+    'icon-ring: 0',
+    'leading-chip: 0',
+    'notch-island: 0',
+    'overflow-fold: 0',
+    'stop-pill: 0',
+  ])
+})
+
+test('each state of the stop pill key shows its state in its own sample: its words, and held, the word Stop on a lit pill', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await openLayout(page, 'stop-pill')
+
+  // Act
+  const looks = await page.evaluate(() => {
+    const result: Record<string, string[]> = {}
+    // Each state of the key: the words of the layers that show on each pill, and whether the pill's button is lit
+    for (const item of document.querySelectorAll(
+      'section[aria-labelledby="states-heading"] > ul > li',
+    )) {
+      const name = item.querySelector('h3')?.textContent ?? ''
+      result[name] = Array.from(
+        item.children[0]?.querySelectorAll('[data-fade-stack]') ?? [],
+      ).map((stack) => {
+        const layer = stack.querySelector('[data-fade-layer][data-shown]')
+        // The words that the layer draws: the text a reader gets, where a hidden word is left out
+        const words = layer instanceof HTMLElement ? layer.innerText.trim() : ''
+        const button = stack.parentElement?.querySelector('button')
+        const isLit =
+          button !== null &&
+          button !== undefined &&
+          getComputedStyle(button).backgroundColor !== 'rgba(0, 0, 0, 0)'
+        return `${words}${isLit ? ' (lit)' : ''}`
+      })
+    }
+    return result
+  })
+
+  // Assert
+  expect(looks['Playing']).toEqual(['Playing'])
+  expect(looks['Hover and focus']).toEqual(['Stop (lit)'])
+  expect(looks['Waiting for you']).toEqual(['Waiting for you'])
+  expect(looks['Stopped']).toEqual(['Clear stop'])
+  expect(looks['Idle']).toEqual(['Idle'])
+  expect(looks['Same width']).toEqual(['Waiting for you', 'Idle'])
+})
+
+test('the key of the stop pill and of the leading chip shows the same width in Waiting for you and Idle: the panel buttons and the stop stand where they stand in the other bar of the sample', async ({
+  page,
+}) => {
+  // Arrange
+  const stands: Record<string, string[][]> = {}
+
+  // Act
+  for (const layout of ['stop-pill', 'leading-chip'] as const) {
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await openLayout(page, layout)
+    stands[layout] = await sampleOf(page, 'Same width').evaluate((sample) =>
+      Array.from(sample.firstElementChild?.children ?? []).map((bar) => {
+        const barRight = bar.getBoundingClientRect().right
+        // Each panel button and the last button of the bar (the stop slot): its name, its distance from the bar's right end and its width
+        return Array.from(bar.querySelectorAll('button'))
+          .filter(
+            (button, index, buttons) =>
+              /^(Steps|Log|Settings) panel$/u.test(
+                button.getAttribute('aria-label') ?? '',
+              ) || index === buttons.length - 1,
+          )
+          .map((button) => {
+            const box = button.getBoundingClientRect()
+            return `${button.getAttribute('aria-label') ?? ''}: ${String(Math.round(barRight - box.right))} from the right, ${String(Math.round(box.width))} wide`
+          })
+      }),
+    )
+  }
+
+  // Assert
+  for (const layout of ['stop-pill', 'leading-chip'] as const) {
+    const [waiting, idle] = stands[layout] ?? []
+    expect(waiting).toHaveLength(4)
+    expect(idle).toHaveLength(4)
+    // The stop's name differs (the pill's words, the disc's), so its place is compared and the panel buttons' names too
+    expect(waiting?.slice(0, 3)).toEqual(idle?.slice(0, 3))
+    expect(waiting?.at(-1)?.replace(/^[^:]*/u, '')).toEqual(
+      idle?.at(-1)?.replace(/^[^:]*/u, ''),
+    )
+  }
+})
+
+/**
+ * Lists the states of a key in which an element is drawn: it is there, `visible` and not clear.
+ *
+ * @param page - The page.
+ * @param selector - The element, searched for inside each state's sample.
+ * @returns The names of the states whose sample draws it.
+ */
+async function statesDrawing(page: Page, selector: string): Promise<string[]> {
+  return page.evaluate((query) => {
+    const names: string[] = []
+    // Each state of the key
+    for (const item of document.querySelectorAll(
+      'section[aria-labelledby="states-heading"] > ul > li',
+    )) {
+      const element = item.children[0]?.querySelector(query)
+      // The state draws it when it is in the sample and neither hidden nor clear
+      if (
+        element !== null &&
+        element !== undefined &&
+        getComputedStyle(element).visibility === 'visible' &&
+        Number(getComputedStyle(element).opacity) === 1
+      ) {
+        names.push(item.querySelector('h3')?.textContent ?? '')
+      }
+    }
+    return names
+  }, selector)
+}
+
+test('the key of each layout draws what a hover, the keyboard or an open popup brings in the one state that names it, and nowhere else', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 900 })
+  const found: Record<string, string[]> = {}
+
+  // Act
+  await openLayout(page, 'icon-ring')
+  found['ring words'] = await statesDrawing(page, 'span.rounded-full.bg-black')
+  await openLayout(page, 'leading-chip')
+  found['stop name'] = await statesDrawing(page, '[role="tooltip"]')
+  await openLayout(page, 'notch-island')
+  found['island panel'] = await statesDrawing(
+    page,
+    '[aria-label="Macro controls"]',
+  )
+  await openLayout(page, 'overflow-fold')
+  found['fan'] = await statesDrawing(page, '[aria-label="Panels"]')
+
+  // Assert
+  expect(found).toEqual({
+    'ring words': ['Words open'],
+    'stop name': ['Hover and focus'],
+    'island panel': ['Hover and focus'],
+    fan: ['Fanned out'],
+  })
+})
+
+test('the folded state of the overflow key shows a dot on the more button for each open panel, and no other state shows one', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await openLayout(page, 'overflow-fold')
+
+  // Act
+  const dots = await keyItemsOf(page).evaluateAll((items) =>
+    items.map(
+      (item) =>
+        `${item.querySelector('h3')?.textContent ?? ''}: ${String(item.children[0]?.querySelectorAll('button > span > span.size-1\\.5').length ?? 0)}`,
+    ),
+  )
+
+  // Assert
+  expect(dots).toEqual([
+    'Folded: 2',
+    'Fanned out: 0',
+    'Playing: 0',
+    'Waiting for you: 0',
+    'Stopped: 0',
+    'Idle: 0',
+  ])
+})
+
+// Each layout that has a stop keeps the keyboard on it from the first Enter on Stop to Idle
+for (const [layout, stopName, idleName] of [
+  ['stop-pill', /^Playing\. Stop the macro$/u, /^Idle\. Nothing to stop$/u],
+  ['icon-ring', /^Playing\. Stop the macro$/u, /^Idle\. Nothing to stop$/u],
+  ['overflow-fold', /^Playing\. Stop the macro$/u, /^Idle\. Nothing to stop$/u],
+  ['leading-chip', /^Stop the macro$/u, /^Nothing to stop$/u],
+  ['notch-island', /^Stop the macro$/u, /^Nothing to stop$/u],
+] as const) {
+  test(`the focus stays on the stop of the ${layout} layout when Enter takes the macro from Playing to Stopped to Idle, where the stop is aria-disabled`, async ({
+    page,
+  }) => {
+    // Arrange
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await openLayout(page, layout)
+    const stop = menuBar(page).getByRole('button', { name: stopName })
+    await stop.focus()
+
+    // Act
+    await page.keyboard.press('Enter')
+    await expect(stateLine(page)).toHaveText('Macro state: Stopped')
+    const afterStop = await page.evaluate(
+      () => document.activeElement?.localName,
+    )
+    await page.keyboard.press('Enter')
+    await expect(stateLine(page)).toHaveText('Macro state: Idle')
+    const afterClear = await page.evaluate(() => ({
+      tag: document.activeElement?.localName,
+      disabled: document.activeElement?.getAttribute('aria-disabled'),
+      hasDisabledAttribute: document.activeElement?.hasAttribute('disabled'),
+      name: document.activeElement?.getAttribute('aria-label'),
+    }))
+    await page.keyboard.press('Enter')
+    const afterThird = await page.evaluate(
+      () => document.activeElement?.localName,
+    )
+
+    // Assert
+    expect(afterStop).toBe('button')
+    expect(afterClear.tag).toBe('button')
+    expect(afterClear.disabled).toBe('true')
+    expect(afterClear.hasDisabledAttribute).toBe(false)
+    expect(afterClear.name).toMatch(idleName)
+    expect(afterThird).toBe('button')
+    await expect(stateLine(page)).toHaveText('Macro state: Idle')
+    await expect(
+      menuBar(page).getByRole('button', { name: idleName }),
+    ).toBeFocused()
+  })
+}
+
+test('the focus stays on the stop button of the island panel when Enter takes the macro from Playing to Stopped to Idle', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await openLayout(page, 'notch-island')
+  const trigger = page.getByRole('button', { name: /Open the controls/u })
+  await trigger.focus()
+  await page.keyboard.press('Enter')
+  await expect(page.locator('#island-panel')).toBeVisible()
+  await page.keyboard.press('Tab')
+  await page.keyboard.press('Tab')
+  const panelStop = page
+    .locator('#island-panel')
+    .getByRole('button', { name: 'Stop', exact: true })
+  await expect(panelStop).toBeFocused()
+
+  // Act
+  await page.keyboard.press('Enter')
+  await expect(stateLine(page)).toHaveText('Macro state: Stopped')
+  await page.keyboard.press('Enter')
+  await expect(stateLine(page)).toHaveText('Macro state: Idle')
+
+  // Assert
+  const focused = await page.evaluate(() => ({
+    tag: document.activeElement?.localName,
+    disabled: document.activeElement?.getAttribute('aria-disabled'),
+    inPanel: document.activeElement?.closest('#island-panel') !== null,
+  }))
+  expect(focused).toEqual({ tag: 'button', disabled: 'true', inPanel: true })
+})
+
+// Each layout with an Answer button hands the focus to the stop when Enter answers and the button goes
+for (const [layout, stopName] of [
+  ['leading-chip', /^Stop the macro$/u],
+  ['overflow-fold', /^Playing\. Stop the macro$/u],
+] as const) {
+  test(`the focus goes to the stop of the ${layout} layout when Enter on Answer answers the question and the Answer button goes`, async ({
+    page,
+  }) => {
+    // Arrange
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await openLayout(page, layout)
+    await putInPhase(page, 'Waiting for you')
+    const answer = menuBar(page).getByRole('button', {
+      name: 'Answer',
+      exact: true,
+    })
+    await answer.focus()
+
+    // Act
+    await page.keyboard.press('Enter')
+
+    // Assert
+    await expect(stateLine(page)).toHaveText('Macro state: Playing')
+    await expect(answer).toHaveCount(0)
+    await expect(
+      menuBar(page).getByRole('button', { name: stopName }),
+    ).toBeFocused()
+  })
+}
+
+/**
+ * Waits until every CSS transition of the page has ended, so that a press lands on a part that has come to rest: a flyout
+ * that is still fading in is a moving target, which a mouse press chases (and a loaded machine scrolls the page for).
+ *
+ * @param page - The page.
+ */
+async function settled(page: Page): Promise<void> {
+  await page.evaluate(async () => {
+    // Two frames first, so that a transition that the last change has to start is running when the animations are asked for
+    await new Promise((resolve) => {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(resolve)
+      })
+    })
+    // The transitions end; an animation that runs for ever (the turning ring, the pulsing dot) is no transition and is not waited for
+    await Promise.allSettled(
+      document
+        .getAnimations()
+        .filter((animation) => animation instanceof CSSTransition)
+        .map(async (animation) => animation.finished),
+    )
+  })
+}
+
+/**
+ * Reads where the rows under the bar stand, as distances that a scroll of the page does not change: the screen's height, how
+ * far the switch under it starts below the screen's top, and the switch's height.
+ *
+ * @param screen - The screen with the menu bar along its top.
+ * @param fieldset - The switch that puts the macro in a phase.
+ * @returns The three distances, to a tenth of a pixel.
+ */
+async function rowsUnderBar(
+  screen: Locator,
+  fieldset: Locator,
+): Promise<Record<string, number>> {
+  const screenBox = await screen.boundingBox()
+  const fieldsetBox = await fieldset.boundingBox()
+  const tenth = (value: number | undefined): number =>
+    Math.round((value ?? Number.NaN) * 10) / 10
+  return {
+    screenHeight: tenth(screenBox?.height),
+    switchBelowScreenTop: tenth((fieldsetBox?.y ?? 0) - (screenBox?.y ?? 0)),
+    switchHeight: tenth(fieldsetBox?.height),
+  }
+}
+
+/**
+ * Opens the part of a layout that holds its panel buttons, so that a press can reach them: the island's panel and the
+ * fold's fan open on a press of their own button; the other layouts show the buttons in the bar.
+ *
+ * @param page - The page.
+ * @param layout - The layout's slug.
+ */
+async function showPanelButtons(page: Page, layout: Layout): Promise<void> {
+  // The island holds the labelled buttons in its panel
+  if (layout === 'notch-island') {
+    await page.getByRole('button', { name: /Open the controls/u }).click()
+    await expect(page.locator('#island-panel')).toBeVisible()
+  }
+  // The fold holds the three buttons in its fan
+  if (layout === 'overflow-fold') {
+    await page.getByRole('button', { name: /More controls/u }).click()
+    await expect(page.locator('#fold-panels')).toBeVisible()
+  }
+  await settled(page)
+}
+
+/**
+ * Finds the button that toggles a panel in the live bar, whatever the layout calls it.
+ *
+ * @param page - The page.
+ * @param panel - The panel's name.
+ * @returns The toggle.
+ */
+function panelToggle(page: Page, panel: 'Steps' | 'Log' | 'Settings'): Locator {
+  return menuBar(page).locator(
+    `button[aria-pressed][aria-label="${panel} panel"], button[aria-pressed]:text-is("${panel}")`,
+  )
+}
+
+// Each layout draws the panels its buttons open, over the screen, with nothing under the bar moved
+for (const layout of LAYOUTS) {
+  // The stage's narrowest window and a laptop's
+  for (const width of [STAGE_WINDOW_WIDTH_PX, 1280]) {
+    test(`the ${layout} layout draws the Steps panel in the screen when its button is pressed and keeps the screen's height and the rows under the bar where they were, at ${String(width)} px`, async ({
+      page,
+    }) => {
+      // Arrange
+      await page.setViewportSize({ width, height: 900 })
+      await openLayout(page, layout)
+      const screen = page.locator(
+        'section[aria-label="A screen with a menu bar along its top"]',
+      )
+      const fieldset = page.locator('fieldset')
+      const before = await rowsUnderBar(screen, fieldset)
+      await showPanelButtons(page, layout)
+
+      // Act
+      await panelToggle(page, 'Steps').click()
+      const region = page.getByRole('region', { name: 'Steps panel' })
+      await expect(region).toBeVisible()
+      await expect(region).toContainText('3. Rename invoices')
+      await settled(page)
+      const open = await rowsUnderBar(screen, fieldset)
+      const overScreen = await region.evaluate((element) => {
+        const box = element.getBoundingClientRect()
+        const screenBox = element.closest('section')?.getBoundingClientRect()
+        return (
+          screenBox !== undefined &&
+          box.left >= screenBox.left &&
+          box.right <= screenBox.right &&
+          box.bottom <= screenBox.bottom
+        )
+      })
+
+      // Assert
+      expect(open).toEqual(before)
+      expect(overScreen).toBe(true)
+      await expect(page.getByText('Open panels: Steps')).toBeVisible()
+    })
+  }
+
+  test(`the ${layout} layout takes a panel away when its button is pressed again, and on Escape`, async ({
+    page,
+  }) => {
+    // Arrange
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await openLayout(page, layout)
+    await showPanelButtons(page, layout)
+    const steps = panelToggle(page, 'Steps')
+    const settings = panelToggle(page, 'Settings')
+    await steps.click()
+    await expect(
+      page.getByRole('region', { name: 'Steps panel' }),
+    ).toBeVisible()
+
+    // Act
+    await steps.click()
+    await expect(page.getByRole('region', { name: 'Steps panel' })).toBeHidden()
+    await settings.click()
+    await expect(
+      page.getByRole('region', { name: 'Settings panel' }),
+    ).toBeVisible()
+    await settings.focus()
+    await page.keyboard.press('Escape')
+
+    // Assert
+    // The island and the fan take the first Escape for themselves, and a second one closes the panel
+    if (layout === 'notch-island' || layout === 'overflow-fold') {
+      await expect(page.getByText('Open panels: Settings')).toBeVisible()
+      await page.keyboard.press('Escape')
+    }
+    await expect(
+      page.getByRole('region', { name: 'Settings panel' }),
+    ).toBeHidden()
+    await expect(page.getByText('Open panels: none')).toBeVisible()
+  })
+}
+
+test.describe('with a mouse, on a laptop, the panels fade', () => {
+  test.use({
+    viewport: { width: 1280, height: 800 },
+    hasTouch: false,
+    isMobile: false,
+  })
+
+  test('a panel fades in and out over 150 ms where motion is welcome, and shows and goes at once under reduced motion', async ({
+    page,
+  }) => {
+    // Arrange
+    await openLayout(page, 'stop-pill')
+    const steps = page.getByRole('button', { name: 'Steps panel' })
+
+    // Act
+    const entering = await framesWhile(
+      page,
+      'section[aria-label="Steps panel"]',
+      async () => {
+        await steps.click()
+      },
+    )
+    // The fade in is taken to its end on its own timing, never waited out on the clock
+    const unendedAfterEntering = await unfinishedAnimationsOf(page, 300)
+    const leaving = await framesWhile(
+      page,
+      'section[aria-label="Steps panel"]',
+      async () => {
+        await steps.click()
+      },
+    )
+    // The fade out is taken to its end the same way
+    const unendedAfterLeaving = await unfinishedAnimationsOf(page, 300)
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    const quickEntering = await framesWhile(
+      page,
+      'section[aria-label="Steps panel"]',
+      async () => {
+        await steps.click()
+      },
+    )
+
+    // Assert
+    expect(unendedAfterEntering).toEqual([])
+    expect(unendedAfterLeaving).toEqual([])
+    expect(
+      inBetweenOpacities(framesOf(entering, 0)).length,
+    ).toBeGreaterThanOrEqual(2)
+    expect(
+      inBetweenOpacities(framesOf(leaving, 0)).length,
+    ).toBeGreaterThanOrEqual(2)
+    expect(inBetweenOpacities(framesOf(quickEntering, 0))).toEqual([])
+  })
+})
+
+test('every specimen page heads itself with the title of its variant: the overflow layout says Overflow fold', async ({
+  page,
+}) => {
+  // Arrange
+  const headings: string[] = []
+
+  // Act
+  for (const layout of LAYOUTS) {
+    await openLayout(page, layout)
+    headings.push((await page.locator('h1').textContent()) ?? '')
+  }
+
+  // Assert
+  expect(headings).toEqual([
+    'Icon ring',
+    'Leading chip',
+    'Notch island',
+    'Overflow fold',
+    'Stop pill',
+  ])
+})

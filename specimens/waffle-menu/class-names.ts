@@ -90,7 +90,8 @@ export const SAMPLE_TILE_CLASS =
   'flex min-h-24 w-28 flex-col items-center gap-1 rounded-xl border px-1 pt-3 pb-2 text-center text-sm text-neutral-100'
 
 /** The square behind a tile's icon. */
-export const GLYPH_CLASS = 'flex size-10 items-center justify-center rounded-xl'
+export const GLYPH_CLASS =
+  'flex size-10 items-center justify-center rounded-[10px]'
 
 /** The dimmer look of the icon of a locked app. */
 export const LOCKED_GLYPH_CLASS = 'opacity-60'

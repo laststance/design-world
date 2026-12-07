@@ -9,6 +9,7 @@ import {
   CONTROLS_CLASS,
   EYEBROW_CLASS,
   PAGE_COLUMN_CLASS,
+  STATUS_PANEL_CLASS,
 } from '../shared/transport-class-names.ts'
 import type { SpecimenProps } from '../specimen-state.ts'
 
@@ -95,16 +96,23 @@ export default function Habits({ initialState }: SpecimenProps): ReactElement {
           </div>
           <p className={COUNTS_CLASS}>
             <span>
-              Walks logged: <strong data-count="walks">{state.walks}</strong>
+              Walks logged:{' '}
+              <strong className="tabular-nums" data-count="walks">
+                {state.walks}
+              </strong>
             </span>
             <span>
-              Notes written: <strong data-count="notes">{state.notes}</strong>
+              Notes written:{' '}
+              <strong className="tabular-nums" data-count="notes">
+                {state.notes}
+              </strong>
             </span>
           </p>
         </section>
         <EffectStatus
           detail={`Walks ${String(state.walks)}, notes ${String(state.notes)}`}
           message={state.message}
+          panelClassName={`${STATUS_PANEL_CLASS} tabular-nums`}
           phaseName={`${String(unlockedCount)} of ${String(BADGE_IDS.length)} badges unlocked`}
         />
         <section aria-labelledby="badges-heading">

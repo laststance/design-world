@@ -80,6 +80,7 @@
   - term: Reference
   - definition: NQ-4821
   - definition: Fixed
+  - status: Press Change on a row to edit it.
   - button "Change passenger, hover held": Change
   - text: Hover held
   - button "Change departure, focus held": Change

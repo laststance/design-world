@@ -6,7 +6,10 @@ import { ScreenIcon } from '../shared/screen-icons.tsx'
 import { StateKeyList } from '../shared/StateKeyList.tsx'
 
 import { DocsArticle } from './docs-article.tsx'
-import { ASSISTANT_BUTTON_CLASS } from './docs-class-names.ts'
+import {
+  ASSISTANT_BUTTON_CLASS,
+  OPEN_PANEL_SCRIM_CLASS,
+} from './docs-class-names.ts'
 import {
   activeHeadingOf,
   docsReducer,
@@ -94,7 +97,7 @@ export default function DocsThreeColumn(): ReactElement {
       <AppScreen
         aside={<DocsOutline {...part} onJump={jump} />}
         hasRail={false}
-        mainClassName="scroll-pb-24 bg-slate-950 text-slate-100"
+        mainClassName={`scroll-pb-24 bg-slate-950 text-slate-100 ${state.panel === null ? '' : OPEN_PANEL_SCRIM_CLASS}`}
         start={<DocsTree {...part} />}
         top={<DocsHeader {...part} />}
       >

@@ -17,6 +17,7 @@
       "site-marks.test.ts",
       "social-cards.test.ts",
       "specimen-files.test.ts",
+      "specimen-lit-hover.test.ts",
       "specimen-rules.test.ts",
       "text-words.test.ts",
       "text-words.ts",

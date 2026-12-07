@@ -3,9 +3,12 @@ import type { ReactElement } from 'react'
 import { ScreenIcon } from '../shared/screen-icons.tsx'
 import type { NamedState } from '../shared/StateKeyList.tsx'
 
-/** The ground a pinned sample stands on: the sidebar's own. */
+/**
+ * The ground a pinned sample stands on: the sidebar's own colour. Its corner is 16px, so that a row at the real 8px
+ * radius, 8px in from the edge, sits in a concentric corner (8px + 8px).
+ */
 const SAMPLE_GROUND_CLASS =
-  'flex flex-col gap-0.5 rounded-lg bg-neutral-900 p-2 text-sm text-neutral-200'
+  'flex flex-col gap-0.5 rounded-2xl bg-neutral-900 p-2 text-sm text-neutral-200'
 
 /** A pinned row: the same shape as a real one, with the state held on by plain classes. */
 const SAMPLE_ROW_CLASS = 'flex min-h-10 items-center gap-2 rounded-lg px-2'

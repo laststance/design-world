@@ -290,7 +290,7 @@
       <ol class="events solo">
         <li class="ev" style="--cal: #7cb7ff">
           <details>
-            <summary class="is-hover">
+            <summary inert class="is-hover">
               <span class="time"
                 ><time datetime="2026-12-07T11:00">11:00</time
                 ><span class="vh"> to </span
@@ -318,7 +318,7 @@
         </li>
         <li class="ev" style="--cal: #7cb7ff">
           <details>
-            <summary class="is-active">
+            <summary inert class="is-active">
               <span class="time"
                 ><time datetime="2026-12-07T11:00">11:00</time
                 ><span class="vh"> to </span
@@ -490,15 +490,17 @@
     display: none;
   }
   .sp .ev summary::after {
-    content: '+';
-    content: '+' / '';
+    content: '';
     align-self: center;
-    font-weight: 700;
-    color: #b3b3b3;
+    justify-self: center;
+    width: 8px;
+    height: 8px;
+    border-right: 2px solid #b3b3b3;
+    border-bottom: 2px solid #b3b3b3;
+    transform: rotate(45deg);
   }
   .sp .ev details[open] > summary::after {
-    content: '\2212';
-    content: '\2212' / '';
+    transform: rotate(-135deg);
   }
   .sp .time {
     display: grid;
@@ -631,6 +633,9 @@
 
   /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
   @media (prefers-reduced-motion: no-preference) {
+    .sp .ev summary::after {
+      transition: transform 150ms ease-out;
+    }
     .sp li.ev.past summary,
     .sp li.ev summary,
     .sp li.ev.allday summary,

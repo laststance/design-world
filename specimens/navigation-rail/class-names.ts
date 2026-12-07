@@ -14,10 +14,11 @@
  * lie over the pane (and not push it to nothing) while the window is narrow. It is 32rem (512 px) high, which holds the
  * rail's parts whole: the menu button (48 px), the compose button (56 px) and the five destinations (348 px collapsed),
  * with 12 px between them and 12 px above and below, come to 500 px, and a window of 30rem squeezed the compose button
- * to 34 px.
+ * to 34 px. Its corner is 11px: the panel that holds it (12px, 17px away, in `shared/PopupDemoPage.tsx`) must stay the
+ * rounder, and the compose button lies 13px inside it.
  */
 export const FRAME_CLASS =
-  '@container relative flex h-[32rem] overflow-hidden rounded-xl border border-white/10 bg-neutral-950'
+  '@container relative flex h-[32rem] overflow-hidden rounded-[11px] border border-white/10 bg-neutral-950'
 
 /**
  * The place the rail keeps in the layout. In a wide window it is the width of the rail's window, which moves while the
@@ -78,11 +79,12 @@ const MENU_SHAPE_CLASS =
 export const MENU_BUTTON_CLASS = `${MENU_SHAPE_CLASS} hover:bg-white/10 active:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150`
 
 /**
- * The floating action button of the rail's top slot, as a 56 px square with rounded corners. It never gives way when the
- * rail's column is short (`shrink-0`): a button squeezed under 44 px is no target for a finger.
+ * The floating action button of the rail's top slot, as a 56 px square with 10px corners (under the window's 11px, which
+ * it lies 13px inside). It never gives way when the rail's column is short (`shrink-0`): a button squeezed under 44 px
+ * is no target for a finger.
  */
 export const FAB_CLASS =
-  'inline-flex h-14 shrink-0 items-center justify-center gap-3 rounded-2xl bg-sky-200 text-sky-950 hover:bg-sky-100 active:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+  'inline-flex h-14 shrink-0 items-center justify-center gap-3 rounded-[10px] bg-sky-200 text-sky-950 hover:bg-sky-100 active:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
 /** The width of the floating action button: a square when the rail is collapsed, the rail's width when it is expanded. */
 export const FAB_WIDTH_CLASS = {

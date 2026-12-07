@@ -65,8 +65,10 @@
       <h2 class="state">Button</h2>
       <div class="row">
         <button type="button" class="mnbtn">Rest</button>
-        <button type="button" class="mnbtn is-hover">Hover held</button>
-        <button type="button" class="mnbtn is-active">Pressed held</button>
+        <button inert type="button" class="mnbtn is-hover">Hover held</button>
+        <button inert type="button" class="mnbtn is-active">
+          Pressed held
+        </button>
         <button inert type="button" class="mnbtn is-focus">Focus held</button>
         <button type="button" class="mnbtn" disabled>Disabled</button>
       </div>
@@ -132,7 +134,7 @@
     min-width: 0;
     padding: 16px;
     border: 1px solid #2e2e2e;
-    border-radius: 12px;
+    border-radius: 16px;
     background: #141414;
     overflow-wrap: anywhere;
   }

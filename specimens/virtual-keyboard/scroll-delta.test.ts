@@ -1,26 +1,38 @@
 import { expect, test } from 'vitest'
 
-import { scrollDeltaToReveal } from './scroll-delta.ts'
+import { scrollDeltaToClearKeyboard } from './scroll-delta.ts'
 
-test("asks for the distance between the keyboard's bottom edge and the window's when the keyboard lies below it", () => {
+test('asks for the distance that brings a field out from behind the keyboard, with room for its focus ring', () => {
   // Arrange
-  const keyboardBottomPx = 1236
-  const windowBottomPx = 844
+  const fieldBottomPx = 700
+  const keyboardTopPx = 564
 
   // Act
-  const delta = scrollDeltaToReveal(keyboardBottomPx, windowBottomPx)
+  const delta = scrollDeltaToClearKeyboard(fieldBottomPx, keyboardTopPx)
 
   // Assert
-  expect(delta).toBe(392)
+  expect(delta).toBe(144)
 })
 
-test('asks for no scroll when the keyboard ends inside the window already', () => {
+test('asks for no scroll when the field is above the keyboard already, so that a press on a field in view moves nothing', () => {
   // Arrange
-  const keyboardBottomPx = 700
-  const windowBottomPx = 844
+  const fieldBottomPx = 444
+  const keyboardTopPx = 564
 
   // Act
-  const delta = scrollDeltaToReveal(keyboardBottomPx, windowBottomPx)
+  const delta = scrollDeltaToClearKeyboard(fieldBottomPx, keyboardTopPx)
+
+  // Assert
+  expect(delta).toBe(0)
+})
+
+test('asks for no scroll when the field ends within the room of its ring above the keyboard', () => {
+  // Arrange
+  const fieldBottomPx = 556
+  const keyboardTopPx = 564
+
+  // Act
+  const delta = scrollDeltaToClearKeyboard(fieldBottomPx, keyboardTopPx)
 
   // Assert
   expect(delta).toBe(0)

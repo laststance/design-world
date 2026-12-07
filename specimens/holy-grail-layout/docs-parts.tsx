@@ -75,7 +75,7 @@ export function DocsHeader({
             <a
               aria-current={label === 'Guides' ? 'true' : undefined}
               className={SECTION_LINK_CLASS}
-              href={`#${label.toLowerCase()}`}
+              href="#"
               key={label}
               onClick={(event) => {
                 event.preventDefault()
@@ -201,7 +201,7 @@ function TreeEntry({
       <a
         aria-current={entry.id === CURRENT_PAGE_ID ? 'page' : undefined}
         className={TREE_ROW_CLASS}
-        href={`#${entry.id}`}
+        href="#"
         onClick={(event) => {
           event.preventDefault()
           dispatch({

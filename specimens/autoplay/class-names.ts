@@ -99,9 +99,32 @@ export const FACT_VALUE_CLASS =
 /** The pinned samples of the state key: a small clip, a picture of the state. */
 export const SAMPLE_CLASS = 'grid gap-1 text-xs text-neutral-200'
 
-/** A small clip in a sample. */
+/**
+ * The clip in a sample: the live clip's box (16 to 9, the same gradient and edge, clipped) at the width of the key's cell,
+ * at most 24rem. It is a container, so that its square and its disc keep the share of its width they have in the live
+ * clip (80px and 40px in 576px: 14 and 7 per cent).
+ */
 export const SAMPLE_CLIP_CLASS =
-  'grid h-14 place-items-center rounded border border-white/15 bg-gradient-to-br from-indigo-950 to-teal-950 font-mono text-neutral-100'
+  '@container relative grid aspect-video w-full max-w-sm place-items-center overflow-hidden rounded-lg border border-white/15 bg-gradient-to-br from-indigo-950 via-neutral-950 to-teal-950'
+
+/** The square of a sample clip: the live square at the same share of the clip's width, rested. */
+export const SAMPLE_SQUARE_CLASS =
+  'size-[14cqw] rounded-[18%] border-2 border-sky-300 bg-sky-400/20'
+
+/** The square of the playing sample: a turn in, which a picture can show where the live clip moves. */
+export const SAMPLE_SQUARE_TURNED_CLASS = `${SAMPLE_SQUARE_CLASS} rotate-[24deg]`
+
+/** The disc of a sample clip: the live disc at the same share of the clip's width, in the same place. */
+export const SAMPLE_DISC_CLASS =
+  'absolute right-[18%] bottom-[22%] size-[7cqw] rounded-full bg-amber-300/70'
+
+/** The poster words of a sample clip: the live poster's look, over the foot of the picture. */
+export const SAMPLE_POSTER_CLASS =
+  'absolute inset-x-0 bottom-0 bg-neutral-950/80 px-2 py-1 text-xs text-neutral-100'
+
+/** The control of a sample: the live Pause and Play button (44 px tall, words alone) less the pointer's and the keyboard's looks. */
+export const SAMPLE_CONTROL_CLASS =
+  'inline-flex h-11 min-w-11 w-fit items-center justify-center rounded-md border border-white/20 bg-white/5 px-4 text-sm font-medium text-neutral-50'
 
 /** The line under a sample: what tells the state apart. */
 export const SAMPLE_CODE_CLASS =

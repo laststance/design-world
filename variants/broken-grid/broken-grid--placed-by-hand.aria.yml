@@ -9,17 +9,17 @@
     - text: Numbered
   - heading "Notes from a slow week" [level=3]
   - paragraph: Cut, pasted and pinned, then left where each piece landed.
-  - link "Folded map":
+  - link "Map":
     - /url: "#sp-top"
   - link "Field list":
     - /url: "#sp-top"
-  - link "Loose sheets":
+  - link "Sheets":
     - /url: "#sp-top"
   - heading "Hover" [level=2]
   - paragraph: A pinned piece lifts and grows a little under the pointer, and its edge brightens. The second holds hover on.
-  - link "Folded map":
+  - link "Map":
     - /url: "#sp-top"
-  - link "Folded map":
+  - link "Map":
     - /url: "#sp-top"
   - heading "Focus" [level=2]
   - paragraph: Tab to the first piece. The ring is drawn outside its turned edge. The second holds focus on.
@@ -32,6 +32,6 @@
   - list:
     - listitem: Notes from a slow week
     - listitem: Cut, pasted and pinned
-    - listitem: Folded map
+    - listitem: Map
     - listitem: Field list
-    - listitem: Loose sheets
+    - listitem: Sheets

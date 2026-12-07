@@ -128,10 +128,6 @@ export const SAMPLE_FIELD_WRONG_CLASS =
 /** The message of a sample with a wrong answer. */
 export const SAMPLE_ERROR_CLASS = 'text-xs font-medium text-rose-200'
 
-/** A line of a sample that says what is happening or that it is done. */
-export const SAMPLE_STATUS_CLASS =
-  'flex items-center gap-1.5 text-xs font-medium text-white'
-
 /** The OK button in a sample, pinned in a look the pointer or the keyboard would make. */
 export const PINNED_OK_CLASS = {
   rest: 'bg-white text-neutral-950',
@@ -143,3 +139,10 @@ export const PINNED_OK_CLASS = {
 /** The shape of the OK button in a sample. */
 export const SAMPLE_OK_CLASS =
   'flex min-h-6 w-fit items-center rounded-full px-3 text-xs font-semibold'
+
+/** The OK button of the sample that sends the last answer: the live button's `aria-disabled` look, with the spinner before its word. */
+export const SAMPLE_OK_SENDING_CLASS = 'gap-1.5 opacity-70'
+
+/** The Answer again button of the done sample: the live button's look (a pale ground and a white edge) at the sample's size. */
+export const SAMPLE_AGAIN_CLASS =
+  'flex min-h-6 w-fit items-center rounded-full border border-white/40 bg-white/10 px-3 text-xs font-medium text-white'

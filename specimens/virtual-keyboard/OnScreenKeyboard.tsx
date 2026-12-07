@@ -27,7 +27,7 @@ import { FIELDS, fieldOf, layoutFor } from './keyboard-layouts.ts'
 import type { FieldId, Key } from './keyboard-layouts.ts'
 import { KeyboardPad } from './KeyboardPad.tsx'
 import { NAMED_STATES, STATES_INTRO } from './named-states.tsx'
-import { scrollDeltaToReveal } from './scroll-delta.ts'
+import { scrollDeltaToClearKeyboard } from './scroll-delta.ts'
 import {
   initialTypingState,
   returnOutcome,
@@ -67,7 +67,7 @@ export default function OnScreenKeyboard({
   const inputs = useRef(
     new Map<FieldId, HTMLInputElement | HTMLTextAreaElement>(),
   )
-  // The zone of the keyboard, which the window scrolls to when a field raises it
+  // The zone of the keyboard, which sticks to the foot of the scroller while it is raised
   const zoneRef = useRef<HTMLElement>(null)
   // Set while the specimen puts the focus back in a field itself, so that the focus does not raise the keyboard again
   const isRestoringFocus = useRef(false)
@@ -85,29 +85,32 @@ export default function OnScreenKeyboard({
           hasText: text.trim() !== '',
         })
 
-  // The keyboard rises below the card, which on a phone is below the window: the window scrolls to it, as a device brings
-  // its keyboard up, and scrolls no page round the frame
+  // The keyboard sticks to the foot of the screen, as a device's does, and lies over the fields behind it: a field that it
+  // covers is scrolled out from behind it, and a field in view stays where it is, under the pointer that pressed it
   useLayoutEffect(() => {
     const zone = zoneRef.current
     const scroller = zone?.closest('main')
+    const field =
+      state.activeField === null
+        ? undefined
+        : inputs.current.get(state.activeField)
     // Nothing is raised, or the zone is not on the page
-    if (state.activeField === null || !zone || !scroller) {
+    if (!field || !zone || !scroller) {
       return undefined
     }
     // A raise that has been put away, or another that has taken its place, is no longer this one's to scroll for
     let isCurrent = true
-    // The page's own faces are in before the zone is measured: with the machine's face in their place the card above the
+    // The page's own faces are in before the field is measured: with the machine's face in their place the card above the
     // keys is a pixel or more higher or lower, and the scroll came out differently on each machine
     void whenFacesAreIn(document).then(() => {
       // The raise ended while the faces were on their way
       if (!isCurrent) {
         return
       }
-      const delta = scrollDeltaToReveal(
-        zone.getBoundingClientRect().bottom,
-        scroller.getBoundingClientRect().bottom,
+      scroller.scrollTop += scrollDeltaToClearKeyboard(
+        field.getBoundingClientRect().bottom,
+        zone.getBoundingClientRect().top,
       )
-      scroller.scrollTop += delta
     })
     return (): void => {
       isCurrent = false
@@ -221,6 +224,7 @@ export default function OnScreenKeyboard({
           <section
             aria-label="On-screen keyboard"
             className={KEYBOARD_ZONE_CLASS}
+            data-raised={activeField === null ? undefined : ''}
             ref={zoneRef}
           >
             {activeField === null || layout === null ? (
@@ -269,7 +273,11 @@ export default function OnScreenKeyboard({
           <span className={STATUS_LABEL_CLASS}>Last key: </span>
           {state.lastKey ?? 'none yet'}
         </p>
-        <p className={STATUS_LINE_CLASS} role="status">
+        <p
+          className={STATUS_LINE_CLASS}
+          data-open-by-design="the entry is the raised keyboard itself: the page arrives with a field focused and the keyboard up"
+          role="status"
+        >
           <span className={STATUS_LABEL_CLASS}>Status: </span>
           {state.message}
         </p>

@@ -15,9 +15,12 @@ export const PHONE_CLASS =
 export const RAIL_CLASS =
   'flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pt-1 pb-3 scroll-px-4 [scrollbar-width:thin]'
 
-/** The look every poster shares: 144 by 96 px, a button of any size above 44 px. */
+/**
+ * The look every poster shares: 144 by 96 px, a button of any size above 44 px. Its corner is 14px, so that the 6px
+ * corner of the "Selected" badge, 8px in from the edge (6px of offset and the 2px border), sits in a concentric corner.
+ */
 export const POSTER_BASE_CLASS =
-  'relative flex h-24 w-36 shrink-0 snap-start cursor-pointer flex-col justify-end overflow-hidden rounded-xl border-2 border-transparent p-2 text-left text-sm leading-tight font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[translate,scale,filter,border-color] motion-safe:duration-150'
+  'relative flex h-24 w-36 shrink-0 snap-start cursor-pointer flex-col justify-end overflow-hidden rounded-[14px] border-2 border-transparent p-2 text-left text-sm leading-tight font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[translate,scale,filter,border-color] motion-safe:duration-150'
 
 /** The looks a poster answers: a mouse lifts it, a finger sinks it, a selected one is ringed, a disabled one is dashed. */
 export const POSTER_LIVE_CLASS =
@@ -60,9 +63,12 @@ export const TAB_BAR_CLASS =
 export const TAB_CLASS =
   'inline-flex h-12 cursor-pointer items-center justify-center text-sm font-medium text-white/90 hover:bg-white/10 active:bg-white/20 data-[selected=true]:text-emerald-300 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
-/** The strip that says what is showing, with a Close button. */
+/**
+ * The strip that says what is showing, with a Close button. Its 10px of room above and below the 44px button, with the
+ * border, are as wide as its 10px corner, so that the 8px corner of the button is under it.
+ */
 export const NOW_STRIP_CLASS =
-  'mx-4 flex min-h-12 items-center justify-between gap-3 rounded-lg border border-emerald-300/50 bg-emerald-300/10 px-3 py-2 text-sm'
+  'mx-4 flex min-h-12 items-center justify-between gap-3 rounded-[10px] border border-emerald-300/50 bg-emerald-300/10 px-3 py-2.5 text-sm'
 
 /** The table of what changes between the remote and the touch. */
 export const CHANGE_ROW_CLASS =
@@ -72,6 +78,6 @@ export const CHANGE_ROW_CLASS =
 export const CHANGE_LABEL_CLASS =
   'text-xs font-semibold tracking-wide text-neutral-400 uppercase md:hidden'
 
-/** A sample of the state key: a poster pinned in its size, which the narrow cell fits. */
+/** A sample of the state key: a poster pinned in its size, which the narrow cell fits, at the poster's own corner. */
 export const SAMPLE_POSTER_CLASS =
-  'relative flex h-20 w-32 flex-col justify-end overflow-hidden rounded-xl border-2 border-transparent p-2 text-left text-xs leading-tight font-semibold text-white'
+  'relative flex h-20 w-32 flex-col justify-end overflow-hidden rounded-[14px] border-2 border-transparent p-2 text-left text-xs leading-tight font-semibold text-white'

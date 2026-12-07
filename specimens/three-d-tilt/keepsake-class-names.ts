@@ -69,7 +69,8 @@ export const KEEPSAKE_GLARE_CLASS =
   'pointer-events-none absolute inset-0 rounded-3xl'
 
 /** The numbers under the card. */
-export const KEEPSAKE_READOUT_CLASS = 'text-center text-sm text-neutral-100'
+export const KEEPSAKE_READOUT_CLASS =
+  'text-center text-sm text-neutral-100 tabular-nums'
 
 /**
  * One angle of the readout: a box as wide as its longest value (3.5rem holds "−12.0°"), with every digit one width, so

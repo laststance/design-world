@@ -64,7 +64,7 @@
     - list:
       - listitem:
         - heading "No filters" [level=3]
-        - paragraph: The row is empty but keeps its height, and the count line says that every item shows.
+        - paragraph: The row says so in words and keeps its height, and the count line says that every item shows.
       - listitem:
         - heading "Filters applied" [level=3]
         - paragraph: Each filter in force is one chip, in a fixed order, with a Clear all button in a row of its own under them.

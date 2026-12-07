@@ -9,6 +9,9 @@ import {
   QUIET_CLASS,
   SEARCH_CLASS,
   TILE_CLASS,
+  TILE_GRID_CLASS,
+  TILE_SECTION_CLASS,
+  TILE_TITLE_CLASS,
 } from './edge-handle-class-names.ts'
 import {
   filterGames,
@@ -72,11 +75,7 @@ function GameTile({
       }}
     >
       <GameArt className="aspect-square w-full rounded-lg" id={game.id} />
-      <span
-        className={`${GIVE_CLASS} px-0.5 text-xs leading-tight font-medium text-neutral-100`}
-      >
-        {game.title}
-      </span>
+      <span className={`${GIVE_CLASS} ${TILE_TITLE_CLASS}`}>{game.title}</span>
     </Button>
   )
 }
@@ -181,7 +180,7 @@ export function HubPanel({
           </span>
         </Button>
         <div className="flex items-center justify-between gap-2">
-          <p className="text-sm text-neutral-300">
+          <p className="text-sm text-neutral-300 tabular-nums">
             {pickIndex + 1} of {STAFF_PICK_IDS.length}
           </p>
           <Button
@@ -209,7 +208,7 @@ export function HubPanel({
           </div>
         )}
       </section>
-      <section aria-labelledby="more-title" className="grid gap-2">
+      <section aria-labelledby="more-title" className={TILE_SECTION_CLASS}>
         <h2 className="text-sm font-semibold text-neutral-50" id="more-title">
           Recommended for you
         </h2>
@@ -232,7 +231,7 @@ export function HubPanel({
             </Button>
           </div>
         ) : (
-          <ul className="grid grid-cols-3 gap-2">
+          <ul className={TILE_GRID_CLASS}>
             {games.map((game) => (
               <li key={game.id}>
                 <GameTile

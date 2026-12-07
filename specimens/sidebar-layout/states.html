@@ -138,7 +138,7 @@
     min-width: 0;
     padding: 16px;
     border: 1px solid #2e2e2e;
-    border-radius: 12px;
+    border-radius: 16px;
     background: #141414;
   }
   .sp .wide {
@@ -324,7 +324,7 @@
     grid-template-columns: minmax(0, 1fr);
     padding: 12px;
     border: 1px dashed #8a8a8a;
-    border-radius: 8px;
+    border-radius: 12px;
     background: #0f0f0f;
   }
   .sp .drawer summary {
@@ -342,6 +342,26 @@
   }
   .sp .drawer summary::-webkit-details-marker {
     display: none;
+  }
+
+  /* The marker: a chevron of two borders, down while the menu is shut and up while it is open */
+  .sp .drawer summary::after {
+    content: '';
+    flex: none;
+    width: 7px;
+    height: 7px;
+    margin-left: 8px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: translateY(-2px) rotate(45deg);
+  }
+  .sp .drawer[open] > summary::after {
+    transform: translateY(2px) rotate(-135deg);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .drawer summary::after {
+      transition: transform 150ms ease-out;
+    }
   }
   .sp .drawer summary:focus-visible,
   .sp .drawer a:focus-visible,

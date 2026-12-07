@@ -31,14 +31,16 @@ import {
   promoReducer,
 } from './promo-model.ts'
 import { PromoKey } from './PromoKey.tsx'
-import { LIVE_BOX_CLASS, TOAST_HOST_CLASS } from './toast-class-names.ts'
+import { LIVE_BOX_CLASS, PROMO_SLOT_CLASS } from './toast-class-names.ts'
 
 /**
  * Toast, Promo card with a corner close: a promotional card held at the foot of a made-up page. A picture, one sentence
  * with one phrase in bold violet and one gradient call to action make up the card, and a close disc straddles its
- * top-right corner, so that the way out stands outside the content and never competes with the button. There is no
- * timer: the card stays until it is dismissed, and the dismissal is kept; a button on the page brings it back. A press
- * on the call to action only says what a real page would do. A key under the page names every state.
+ * top-right corner, so that the way out stands outside the content and never competes with the button. The card stands in a
+ * slot of its own between the page's controls and the key, as tall as the card, so that it lies over no sample of the key and
+ * a card that goes or comes moves nothing. There is no timer: the card stays until it is dismissed, and the dismissal is
+ * kept; a button on the page brings it back. A press on the call to action only says what a real page would do. A key
+ * under the page names every state.
  *
  * Loaded through the specimen registry by the specimen host, on the specimen page of
  * `toast--promo-card-corner-close`. The state a specimen starts in decides whether the card starts on screen.
@@ -86,11 +88,15 @@ export default function PromoCorner({
           sentences={PROMO_SENTENCES}
           words={promoNoteWords(state.note)}
         />
-        <PromoKey />
-        <div className={TOAST_HOST_CLASS}>
-          <div className={LIVE_BOX_CLASS} role="status">
+        {/* The card stands in a slot of its own above the key, as tall as the card, so that it lies over no sample */}
+        <div className={PROMO_SLOT_CLASS}>
+          <div
+            className={LIVE_BOX_CLASS}
+            data-open-by-design="the entry is the promo card itself: the page arrives with the offer on screen, as the app would raise it"
+            role="status"
+          >
             {state.isDismissed ? null : (
-              <div className={CARD_CLASS}>
+              <div className={CARD_CLASS} data-kind="promo">
                 <div className={CARD_ROW_CLASS}>
                   <span className={PICTURE_CLASS}>
                     <Cup />
@@ -103,7 +109,7 @@ export default function PromoCorner({
                 <a
                   className={ACTION_CLASS}
                   data-specimen-start=""
-                  href="#promo-note"
+                  href="#"
                   onClick={(event) => {
                     // The link is a stand-in: the page stays where it is and says what a real one would do
                     event.preventDefault()
@@ -129,6 +135,7 @@ export default function PromoCorner({
             )}
           </div>
         </div>
+        <PromoKey />
       </div>
     </AppScreen>
   )

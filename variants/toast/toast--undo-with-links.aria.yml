@@ -38,7 +38,7 @@
         - paragraph: A blue ring stands off the follow-up for the keyboard, and the timer waits while the focus is on the toast.
       - listitem:
         - heading "Follow-up press" [level=3]
-        - paragraph: The follow-up darkens while it is held down.
+        - paragraph: The follow-up takes a deeper blue ground than under the pointer and darkens while it is held down.
       - listitem:
         - heading "Restored" [level=3]
         - paragraph: Restore puts the workspace back in its own place in the list and the toast changes to a short confirmation with no follow-ups. Focus goes to the restored row.

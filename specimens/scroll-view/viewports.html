@@ -248,11 +248,12 @@
     display: flex;
     gap: 12px;
     height: 9.5rem;
-    padding: 8px;
+    /* 10px of padding and 1px of border: the room is wider than the box's 10px corner, which then only has to be rounder than the card's 8px */
+    padding: 10px;
     overflow-x: auto;
     overflow-y: hidden;
     scroll-snap-type: x mandatory;
-    scroll-padding: 8px;
+    scroll-padding: 10px;
   }
   .sp .card {
     flex: 0 0 72%;

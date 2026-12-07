@@ -185,6 +185,49 @@ test('takes the name of a dialog from aria-labelledby and reports a dialog that 
   ).toEqual(['aria-dialog-name #nameless-dialog'])
 })
 
+test('reads a page whose clock is held and leaves the page’s own timer unfired, and the timer fires when the test turns the clock', async ({
+  page,
+}) => {
+  // Arrange
+  await page.clock.install()
+  await page.route('**/axe-proof-held.html', async (route) => {
+    await route.fulfill({
+      contentType: 'text/html',
+      body: `<!doctype html>
+<html lang="en">
+  <head><title>Held clock</title></head>
+  <body>
+    <main aria-label="Held content">
+      <h1>Held clock</h1>
+      <img id="held-image" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7">
+    </main>
+    <script>
+      setTimeout(() => {
+        document.title = 'Timer fired'
+      }, 1200)
+    </script>
+  </body>
+</html>`,
+    })
+  })
+  await page.goto('/axe-proof-held.html')
+  await page.clock.pauseAt(Date.now() + 100)
+
+  // Act
+  const results = await axeResultsOf(page, { isClockHeld: true })
+  const titleDuringTheScan = await page.title()
+  await page.clock.runFor(1200)
+
+  // Assert
+  expect(
+    results.violations.flatMap(({ id, nodes }) =>
+      nodes.map(({ target }) => `${id} ${target.join(' >> ')}`),
+    ),
+  ).toEqual(['image-alt #held-image'])
+  expect(titleDuringTheScan).toBe('Held clock')
+  await expect(page).toHaveTitle('Timer fired')
+})
+
 test('the build reads and sets no reflected ARIA property that holds elements, which the helper hides from axe', () => {
   // Arrange
   const output = fileURLToPath(new URL('../../dist/', import.meta.url))

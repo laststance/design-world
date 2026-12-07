@@ -1,6 +1,6 @@
 - main:
   - heading "Bento, 4 columns" [level=2]
-  - paragraph: Seven tiles on four columns and three rows. The hero spans 2 × 2, two tiles span 2 × 1, and one gap value separates all of them.
+  - paragraph: Seven tiles on four columns and three rows (three columns and four rows in a narrow card). The hero spans 2 × 2, two tiles span 2 × 1, and one gap value separates all of them.
   - text: Revenue $48.2k Users 2.4k Tasks 18 Team activity 14 updates today Files 312 Paid 12 Next deadline Friday
   - group "Gap":
     - text: Gap

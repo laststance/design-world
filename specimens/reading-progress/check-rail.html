@@ -451,6 +451,9 @@
     width: 100%;
     border-collapse: collapse;
     font-size: 0.875rem;
+    /* The block's overflow-wrap: anywhere lets a column shrink to its letters ("Statio" over "n" at 342px): a cell breaks
+       between words only, and the table is as wide as its longest words need */
+    overflow-wrap: normal;
   }
   .sp th,
   .sp td {

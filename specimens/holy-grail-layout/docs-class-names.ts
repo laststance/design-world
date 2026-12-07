@@ -24,13 +24,25 @@ export const KEY_HINT_CLASS =
 /** A button of the bar under the header on a window too narrow for three columns. */
 export const FOLD_BUTTON_CLASS = `flex min-h-10 any-pointer-coarse:min-h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg bg-white/5 px-3 text-sm font-medium text-slate-100 hover:bg-white/10 aria-expanded:bg-white/15 ${ANSWER_CLASS}`
 
-/** The tree: a column from 896 px; below it a panel that lies over the article while it is open. */
+/**
+ * The tree: a column from 896 px; below it a panel that lies over the article while it is open. The panel stands a step
+ * lighter than the article under it, with a rule of 2px at its foot (the review of #279, `pr279-wd-104`: on the
+ * article's own ground, with a rule of 10 per cent white and a shadow that a dark ground hides, its edge cut the title
+ * through its letters and read as part of the menu), and the article under it is dimmed ({@link OPEN_PANEL_SCRIM_CLASS}).
+ */
 export const TREE_CLASS =
-  'flex-col gap-0.5 overflow-y-auto border-white/10 bg-slate-950 p-3 text-sm text-slate-200 max-[55.99rem]:absolute max-[55.99rem]:inset-x-0 max-[55.99rem]:top-0 max-[55.99rem]:z-20 max-[55.99rem]:max-h-full max-[55.99rem]:border-b max-[55.99rem]:shadow-[0_20px_40px_rgb(0_0_0/0.5)] min-[56rem]:w-60 min-[56rem]:shrink-0 min-[56rem]:border-r'
+  'flex-col gap-0.5 overflow-y-auto border-white/10 bg-slate-950 p-3 text-sm text-slate-200 max-[55.99rem]:absolute max-[55.99rem]:inset-x-0 max-[55.99rem]:top-0 max-[55.99rem]:z-20 max-[55.99rem]:max-h-full max-[55.99rem]:border-b-2 max-[55.99rem]:border-white/30 max-[55.99rem]:bg-slate-900 max-[55.99rem]:shadow-[0_20px_40px_rgb(0_0_0/0.5)] min-[56rem]:w-[16.5rem] min-[56rem]:shrink-0 min-[56rem]:border-r'
 
-/** The outline: a column from 896 px; below it a panel that lies over the article while it is open. */
+/** The outline: a column from 896 px; below it a panel that lies over the article while it is open, with the edge of {@link TREE_CLASS}. */
 export const OUTLINE_CLASS =
-  'flex-col gap-1 overflow-y-auto border-white/10 bg-slate-950 p-3 text-sm text-slate-300 max-[55.99rem]:absolute max-[55.99rem]:inset-x-0 max-[55.99rem]:top-0 max-[55.99rem]:z-20 max-[55.99rem]:border-b max-[55.99rem]:shadow-[0_20px_40px_rgb(0_0_0/0.5)] min-[56rem]:w-48 min-[56rem]:shrink-0 min-[56rem]:border-l'
+  'flex-col gap-1 overflow-y-auto border-white/10 bg-slate-950 p-3 text-sm text-slate-300 max-[55.99rem]:absolute max-[55.99rem]:inset-x-0 max-[55.99rem]:top-0 max-[55.99rem]:z-20 max-[55.99rem]:border-b-2 max-[55.99rem]:border-white/30 max-[55.99rem]:bg-slate-900 max-[55.99rem]:shadow-[0_20px_40px_rgb(0_0_0/0.5)] min-[56rem]:w-48 min-[56rem]:shrink-0 min-[56rem]:border-l'
+
+/**
+ * The scrim of an open panel: the article's scroller is dimmed while a panel lies over it, below 896 px, where the panels
+ * are layers. It is a filter, so nothing moves, and it comes over 200 ms for a reader who welcomes motion.
+ */
+export const OPEN_PANEL_SCRIM_CLASS =
+  'max-[55.99rem]:brightness-50 motion-safe:transition-[filter] motion-safe:duration-200'
 
 /** The small capital label of a section of the tree. */
 export const TREE_LABEL_CLASS =
@@ -48,9 +60,12 @@ export const OUTLINE_LINK_CLASS = `flex min-h-10 any-pointer-coarse:min-h-11 ite
 
 /** The article's column: a reading width, centred in what the middle column leaves, with a gutter at its end where the floating button stands. */
 export const ARTICLE_CLASS =
-  'mx-auto w-full max-w-[44rem] py-6 pr-16 pl-5 md:pl-8'
+  'mx-auto w-full max-w-[44rem] py-6 pr-16 pl-5 md:pl-8 [&>p+p]:mt-4'
 
-/** A paragraph of the article. */
+/**
+ * A paragraph of the article. Two paragraphs in a row stand 16px apart ({@link ARTICLE_CLASS}): they had no margin, and
+ * "The mark is kept with the ledger..." ran into "If a team keeps several ledgers..." (the review of #279, `pr279-mi-101`).
+ */
 export const PARAGRAPH_CLASS = 'text-base leading-7 text-slate-200'
 
 /** A heading of the second level: it keeps room under the top of the scroller, so that a jump to it lands clear. */

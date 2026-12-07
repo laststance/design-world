@@ -368,14 +368,14 @@ test('the catalogue narrows to a category, counts what is left and goes back to 
   await page.setViewportSize({ width: 1280, height: 720 })
   await openSpecimen(page, CATALOGUE)
   await page.getByRole('button', { name: 'Next page' }).click()
-  await expect(page.getByText('Page 2 of 10')).toBeVisible()
+  await expect(page.getByText('Page 2 of 5')).toBeVisible()
 
   // Act
   await page.getByRole('radio', { name: 'Security' }).check()
 
   // Assert
   await expect(page.getByRole('status')).toContainText('14 connectors')
-  await expect(page.getByText('Page 1 of 2')).toBeVisible()
+  await expect(page.getByText('Page 1 of 1')).toBeVisible()
   await expectNoViolations(page)
 })
 
@@ -545,6 +545,71 @@ test('on a narrow window the tree of the docs layout folds into a button, opens 
     page.getByRole('navigation', { name: 'On this page' }),
   ).toBeVisible()
   await expectNoViolations(page)
+})
+
+test('two paragraphs of the docs article in a row stand 16px apart at every width', async ({
+  page,
+}) => {
+  // Arrange
+  const found: number[] = []
+
+  // The stage's phone window, a phone, a tablet and a laptop
+  for (const { width, height } of WIDTHS) {
+    await page.setViewportSize({ width, height })
+    await openSpecimen(page, DOCS)
+
+    // Act
+    const gap = await page.evaluate(() => {
+      const first = [...document.querySelectorAll('article > p')].find(
+        (paragraph) => paragraph.textContent.startsWith('The mark is kept'),
+      )
+      const next = first?.nextElementSibling
+      // The mark's paragraph is followed by the paragraph about several ledgers
+      if (first === undefined || next === null || next === undefined) {
+        throw new Error('the two paragraphs are not in the article')
+      }
+      return (
+        next.getBoundingClientRect().top - first.getBoundingClientRect().bottom
+      )
+    })
+    found.push(gap)
+  }
+
+  // Assert
+  expect(found).toEqual([16, 16, 16, 16])
+})
+
+test('the panel that the docs layout opens over the article has an edge of its own below 896 px: a lighter ground, a rule of 2px and a dimmed article', async ({
+  page,
+}) => {
+  // Arrange
+  // Reduced motion shows the dimmed article at once, so that no fade is read half way
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.setViewportSize({ width: 390, height: 844 })
+  await openSpecimen(page, DOCS)
+
+  // Act
+  await page.getByRole('button', { name: 'On this page' }).click()
+  const looks = await page.evaluate(() => {
+    const panel = document.querySelector('nav[aria-label="On this page"]')
+    const article = document.querySelector('main')
+    // Both stand in the screen once the panel is open
+    if (panel === null || article === null) {
+      throw new Error('the screen has no panel or no article')
+    }
+    const edge = getComputedStyle(panel)
+    return {
+      panelGround: edge.backgroundColor,
+      articleGround: getComputedStyle(article).backgroundColor,
+      rule: edge.borderBottomWidth,
+      articleFilter: getComputedStyle(article).filter,
+    }
+  })
+
+  // Assert
+  expect(looks.panelGround).not.toBe(looks.articleGround)
+  expect(looks.rule).toBe('2px')
+  expect(looks.articleFilter).toBe('brightness(0.5)')
 })
 
 test('the callouts of the docs layout say their weight in words: a note and a warning with its label', async ({
@@ -770,7 +835,7 @@ test('the menu of a row marks it done and drops it from a tab that shows another
   await expect(page.getByRole('tab', { name: /Blocked/u })).toContainText('2')
 })
 
-test('removing a row of the list takes it away at once with no question, offers Undo with the focus on it, and Undo brings the row back in its place', async ({
+test('removing a row of the list takes it away at once with no question, keeps the focus in the list, offers Undo, and Undo brings the row back in its place', async ({
   page,
 }) => {
   // Arrange
@@ -785,7 +850,14 @@ test('removing a row of the list takes it away at once with no question, offers 
     })
     .click()
   await expect(row).toHaveCount(0)
-  await expect(page.getByRole('button', { name: 'Undo' })).toBeFocused()
+  // The focus goes to the Remove button of the next row, in the list, and never to Undo in the foot, which scrolled the window
+  await expect(
+    page.getByRole('button', {
+      name: 'Remove Paper weights compared from Reading',
+    }),
+  ).toBeFocused()
+  await expect(page.getByRole('button', { name: 'Undo' })).toBeVisible()
+  expect(await page.evaluate(() => window.scrollY)).toBe(0)
   await expectNoViolations(page)
   await page.getByRole('button', { name: 'Undo' }).click()
 

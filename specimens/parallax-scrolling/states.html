@@ -252,7 +252,7 @@
     min-width: 0;
     padding: 16px;
     border: 1px solid #2e2e2e;
-    border-radius: 12px;
+    border-radius: 16px;
     background: #141414;
     overflow-wrap: anywhere;
   }
@@ -359,7 +359,7 @@
     height: 11rem;
     overflow: hidden;
     border: 1px solid #3a3a3a;
-    border-radius: 10px;
+    border-radius: 12px;
     background: linear-gradient(#142033, #2a3550);
   }
   .sp .mini {
@@ -370,6 +370,7 @@
     right: 6px;
     bottom: 6px;
     padding: 6px 4px;
+    border-radius: 4px;
     text-align: center;
   }
   .sp .mini .cap {
@@ -432,7 +433,7 @@
     justify-self: start;
     padding: 2px 8px;
     border: 1px solid #7a7a7a;
-    border-radius: 10px;
+    border-radius: 8px;
     background: #0a0a0a;
     font-size: 0.8125rem;
     line-height: 1.3;
@@ -572,5 +573,25 @@
   .sp .row > label.pick {
     flex: 0 1 calc((368px - 100%) * 999);
     min-width: max-content;
+  }
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): the label that draws a check box or radio answers a mouse with a hover one shade lighter, also when it is the lit one, a press a shade darker, after the hover, an ease over 150ms where motion is welcome. */
+  @media (hover: hover) {
+    .sp label.pick:has(input:checked):hover {
+      filter: brightness(1.12);
+    }
+  }
+  .sp label.pick:active,
+  .sp label.pick:has(input:checked):active {
+    filter: brightness(0.82);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp label.pick {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        box-shadow 150ms ease-out,
+        color 150ms ease-out;
+    }
   }
 </style>

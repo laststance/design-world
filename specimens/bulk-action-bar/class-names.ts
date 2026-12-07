@@ -74,7 +74,8 @@ export const BAR_CLASS =
   'fixed inset-x-0 bottom-4 z-10 mx-auto flex w-[min(36rem,calc(100vw-1.5rem))] flex-wrap items-center gap-2 rounded-xl border border-white/20 bg-neutral-800 p-2 pl-4 shadow-[0_16px_48px_rgb(0_0_0/0.6)] motion-safe:transition-[opacity,translate] motion-safe:duration-150 starting:translate-y-2 starting:opacity-0 data-leaving:translate-y-2 data-leaving:opacity-0'
 
 /** The count in the bar. */
-export const COUNT_CLASS = 'mr-auto text-sm font-semibold text-neutral-50'
+export const COUNT_CLASS =
+  'mr-auto text-sm font-semibold text-neutral-50 tabular-nums'
 
 /**
  * An action of the bar: 40 px tall, 44 on a touch screen. An action that is off (`aria-disabled`) stays where the
@@ -103,7 +104,7 @@ export const DANGER_CLASS = 'border-rose-400/60'
 export const BAR_NOTE_CLASS = 'basis-full text-xs text-neutral-300'
 
 /** The sentence above the table that says what the last move did. */
-export const MESSAGE_CLASS = 'min-h-5 text-sm text-neutral-300'
+export const MESSAGE_CLASS = 'min-h-5 text-sm text-neutral-300 tabular-nums'
 
 /** A sample bar in the state key: the bar's look in flow, not floating. */
 export const SAMPLE_BAR_CLASS =
@@ -112,3 +113,14 @@ export const SAMPLE_BAR_CLASS =
 /** The words that stand where the list is empty. */
 export const EMPTY_CLASS =
   'grid min-h-24 place-items-center rounded-lg border border-dashed border-white/25 px-3 text-center text-sm text-neutral-300'
+
+/**
+ * The panel of the inspector held still in a sample of the state key: the live panel's box less the
+ * sheet behaviour it takes below 768 px, since a sample stands in its own cell.
+ */
+export const SAMPLE_PANEL_CLASS =
+  'flex flex-col gap-2 rounded-lg border border-white/10 bg-neutral-900 p-3 md:gap-3'
+
+/** The cross of a member row in a sample panel: the live remove button's box, less its hit area and its pointer looks. */
+export const SAMPLE_REMOVE_CLASS =
+  'relative inline-flex size-6 shrink-0 items-center justify-center rounded text-neutral-200'

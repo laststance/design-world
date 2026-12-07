@@ -495,10 +495,10 @@ test(
         )
         await scan(`overrides panel ${state}`)
       }
-      // The save bar, unsaved on arrival, and after Save has dimmed both buttons and said it is saved
+      // The save bar, unsaved (the open state: the page itself arrives with no bar), and after Save has dimmed both buttons and said it is saved
       await openSpecimen(
         page,
-        '/specimens/unsaved-changes-guard--floating-save-bar',
+        '/specimens/unsaved-changes-guard--floating-save-bar?state=open',
       )
       await scan('save bar unsaved')
       await page.getByRole('button', { name: 'Save' }).tap()

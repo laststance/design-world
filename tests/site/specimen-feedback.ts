@@ -1,6 +1,8 @@
 import { expect } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
+import { PICTURE_SELECTOR } from '../../lib/held-states.ts'
+
 /**
  * A specimen's controls answer a reader the way the site's own do (`DESIGN.md`, "Specimens: feedback, motion and
  * states"): with a mouse every operable control shows a hover, a press unlike its hover and unlike rest, and eases
@@ -49,15 +51,20 @@ interface ControlPlace {
  *
  * It runs in the page.
  *
- * @param limit - The most controls to mark.
+ * @param search - The most controls to mark, and the selector of what is a picture and no control
+ * ({@link PICTURE_SELECTOR}: it is read in the test, since a function that runs in the page uses nothing outside itself).
  * @returns The controls found, in the order of the page.
  *
  * @example
  * ```ts
- * const controls = await page.evaluate(findControls, 80) // => [{ index: 0, name: 'button.btn "Save"' }]
+ * const controls = await page.evaluate(findControls, { limit: 80, pictures: PICTURE_SELECTOR }) // => [{ index: 0, name: 'button.btn "Save"' }]
  * ```
  */
-function findControls(limit: number): ControlFound[] {
+function findControls(search: {
+  readonly limit: number
+  readonly pictures: string
+}): ControlFound[] {
+  const { limit, pictures } = search
   const operable = [
     'button',
     'a[href]',
@@ -69,15 +76,26 @@ function findControls(limit: number): ControlFound[] {
     '[role="menuitemradio"]',
     '[role="option"]',
     '[role="switch"]',
+    '[role="radio"]',
+    '[role="checkbox"]',
     '[role="link"]',
     'input[type="checkbox"]',
     'input[type="radio"]',
   ].join(', ')
-  const pictures =
-    '[inert], [aria-hidden="true"], .is-hover, .is-focus, .is-active, .is-pressed, .is-drag'
   const choice = 'input[type="checkbox"], input[type="radio"]'
   /**
-   * Says whether a reader can press an element: it is no picture, is not disabled and takes a pointer.
+   * Finds the element that draws a control: a check box or radio is drawn by its label, the label is what a reader sees
+   * light up and sink.
+   *
+   * @param control - The element.
+   * @returns The element whose box a reader sees.
+   */
+  const drawnBy = (control: Element): Element =>
+    control.matches(choice) ? (control.closest('label') ?? control) : control
+  /**
+   * Says whether a reader can press an element: it is no picture, is not disabled and takes a pointer. A check box or
+   * radio that a label draws is hidden with `pointer-events: none` (`.sp input.vh`) and the label takes the pointer, so
+   * the pointer is read on the element that draws it: the walk once asked the hidden input and passed every lit tile.
    *
    * @param control - The element.
    * @returns Whether it is the reader's.
@@ -86,7 +104,7 @@ function findControls(limit: number): ControlFound[] {
     control.closest(pictures) === null &&
     !control.matches(':disabled') &&
     control.getAttribute('aria-disabled') !== 'true' &&
-    getComputedStyle(control).pointerEvents !== 'none'
+    getComputedStyle(drawnBy(control)).pointerEvents !== 'none'
   /**
    * Says whether a check box or radio is the browser's own, with no label round it: it answers a mouse in the
    * browser's way, which CSS cannot ease.
@@ -98,15 +116,6 @@ function findControls(limit: number): ControlFound[] {
     control.matches(choice) &&
     control.closest('label') === null &&
     getComputedStyle(control).appearance !== 'none'
-  /**
-   * Finds the element that draws a control: a check box or radio is drawn by its label, the label is what a reader sees
-   * light up and sink.
-   *
-   * @param control - The element.
-   * @returns The element whose box a reader sees.
-   */
-  const drawnBy = (control: Element): Element =>
-    control.matches(choice) ? (control.closest('label') ?? control) : control
   /**
    * Says whether an element is drawn at a size that can be pressed: not a speck, not hidden.
    *
@@ -184,11 +193,44 @@ function placeOf(index: number): ControlPlace {
     : control
   drawn.scrollIntoView({ block: 'center', inline: 'center' })
   const { left, top, width, height } = drawn.getBoundingClientRect()
-  const hit = document.elementFromPoint(left + width / 2, top + height / 2)
+  const centreX = left + width / 2
+  const centreY = top + height / 2
+  const hit = document.elementFromPoint(centreX, centreY)
+  /**
+   * Says whether a box that clips its content (a window onto a wheel of rows, a scroller) lies between the control and
+   * its centre: a row scrolled out of its window is no place for a mouse, whatever the page holds there.
+   *
+   * @returns Whether an ancestor clips the centre of the control away.
+   */
+  const isCentreClipped = (): boolean => {
+    // Each ancestor, nearest first
+    for (
+      let ancestor = drawn.parentElement;
+      ancestor !== null;
+      ancestor = ancestor.parentElement
+    ) {
+      const style = getComputedStyle(ancestor)
+      // Only a box that clips or scrolls its content hides what lies outside it
+      if (style.overflowX !== 'visible' || style.overflowY !== 'visible') {
+        const box = ancestor.getBoundingClientRect()
+        // The centre lies outside that box: the box cuts the control away
+        if (
+          centreX < box.left ||
+          centreX > box.right ||
+          centreY < box.top ||
+          centreY > box.bottom
+        ) {
+          return true
+        }
+      }
+    }
+    return false
+  }
   return {
     box: { x: left, y: top, width, height },
     isReached:
       hit !== null &&
+      !isCentreClipped() &&
       (drawn.contains(hit) || hit.contains(drawn) || control.contains(hit)),
   }
 }
@@ -372,7 +414,10 @@ export async function feedbackProblemsOf(page: Page): Promise<string[]> {
       })
     })
   })
-  const controls = await page.evaluate(findControls, MOST_CONTROLS)
+  const controls = await page.evaluate(findControls, {
+    limit: MOST_CONTROLS,
+    pictures: PICTURE_SELECTOR,
+  })
   const answers: ControlAnswer[] = []
   // Each control in turn: at rest, hovered, pressed
   for (const control of controls) {

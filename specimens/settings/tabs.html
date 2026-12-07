@@ -250,7 +250,7 @@
         /></label>
       </div>
       <div class="win" role="group" aria-label="Hover, held on">
-        <label class="row is-hover"
+        <label inert class="row is-hover"
           ><span class="txt"
             ><b>Show in menu bar</b
             ><small>Keep a small icon in the menu bar.</small></span
@@ -302,7 +302,7 @@
         <label class="row"
           ><span class="txt"
             ><b>Roomy lines</b><small>Add space between lines.</small></span
-          ><input class="swt is-press" type="checkbox" role="switch"
+          ><input inert class="swt is-press" type="checkbox" role="switch"
         /></label>
       </div>
     </section>
@@ -442,7 +442,7 @@
     min-width: 0;
     padding: 16px;
     border: 1px solid #2e2e2e;
-    border-radius: 12px;
+    border-radius: 16px;
     background: #141414;
     overflow-wrap: anywhere;
   }
@@ -734,6 +734,11 @@
   .sp .row:last-child {
     border-bottom: 0;
   }
+  /* A button on the last row of the window keeps the room its corner needs: 13px and the border are the window's 14px */
+  .sp .win > .row:last-child:has(> .btn),
+  .sp .win > .pane > .row:last-child:has(> .btn) {
+    padding-block: 13px;
+  }
   .sp label.row {
     cursor: pointer;
   }
@@ -890,5 +895,17 @@
     .win:has(input[name='tb-section'][value='shortcuts']:checked)
     .p-shortcuts {
     display: block;
+  }
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): the label that draws a check box or radio answers a mouse with a press a shade darker, after the hover, an ease over 150ms where motion is welcome. */
+  .sp label.tb:has(input:checked):active {
+    filter: brightness(0.82);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp label.tb {
+      transition-property: background-color, color, border-bottom-color, filter;
+      transition-duration: 0.15s, 0.15s, 0.15s, 150ms;
+      transition-timing-function: ease-out, ease-out, ease-out, ease-out;
+      transition-delay: 0s, 0s, 0s, 0s;
+    }
   }
 </style>

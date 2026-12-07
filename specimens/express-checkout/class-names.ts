@@ -28,7 +28,7 @@ export const CHECKOUT_BACKDROP_CLASS =
  * the button 40px, when its height changed). On a phone it is almost the window's whole width.
  */
 export const CHECKOUT_POPUP_CLASS =
-  'fixed top-[max(1rem,8dvh)] left-1/2 max-h-[calc(100dvh-max(1rem,8dvh)-1rem)] w-[min(26rem,calc(100vw-1rem))] -translate-x-1/2 overflow-y-auto rounded-3xl bg-white px-5 pt-5 text-neutral-900 shadow-[0_24px_64px_rgb(0_0_0/0.45)] outline-none data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 motion-safe:transition-[scale,opacity] motion-safe:duration-200 motion-safe:ease-out'
+  'fixed top-[max(1rem,8dvh)] left-1/2 max-h-[calc(100dvh-max(1rem,8dvh)-1rem)] w-[min(26rem,calc(100vw-1rem))] -translate-x-1/2 overflow-y-auto rounded-[20px] bg-white px-5 pt-5 text-neutral-900 shadow-[0_24px_64px_rgb(0_0_0/0.45)] outline-none data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 motion-safe:transition-[scale,opacity] motion-safe:duration-200 motion-safe:ease-out'
 
 /** The head of the sheet: the round picture, the title, the sum and the close button. */
 export const CHECKOUT_HEAD_CLASS =

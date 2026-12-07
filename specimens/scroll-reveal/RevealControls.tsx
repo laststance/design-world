@@ -66,7 +66,7 @@ export function RevealControls({
             {phaseName}
           </strong>
           {' · '}
-          <span data-reveal-counts="">
+          <span className="tabular-nums" data-reveal-counts="">
             {counts.waiting} waiting · {counts.revealing} revealing ·{' '}
             {counts.revealed} revealed
           </span>

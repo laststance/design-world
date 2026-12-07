@@ -64,7 +64,7 @@ export const CHIP_REMOVE_CLASS =
 
 /** The count on the Filter button. */
 export const BADGE_CLASS =
-  'inline-flex min-w-5 items-center justify-center rounded-full bg-white px-1.5 text-xs font-semibold text-neutral-950'
+  'inline-flex min-w-5 items-center justify-center rounded-full bg-white px-1.5 text-xs font-semibold text-neutral-950 tabular-nums'
 
 /** The popup of a popover: a panel under its button that never outgrows the window. */
 export const POPUP_CLASS =

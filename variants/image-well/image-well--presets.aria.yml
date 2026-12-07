@@ -8,7 +8,7 @@
       - radio "Sunny Light · 75% opacity"
       - radio "Quiet Dark · 80% opacity"
       - radio "Custom look Made by the settings below" [checked] [disabled]
-    - heading "Customize" [level=3]
+    - heading "Customise" [level=3]
     - 'button "Background picture: Dunes"'
     - paragraph: Dunes
     - button "Choose image…"
@@ -40,10 +40,10 @@
         - paragraph: The fourth card. Changing the picture or the opacity by hand leaves no preset in use, and this card takes the white border and the picture in use; while a preset is in use it is dashed and empty. It is never pressed.
       - listitem:
         - heading "Empty well" [level=3]
-        - paragraph: "No picture is in use: a dashed box says in words that an image can be dropped here or the box pressed."
+        - paragraph: "No picture is in use: a small dashed box and the name beside it say so in words, and a drop or a press gives it one."
       - listitem:
         - heading "Well with a picture" [level=3]
-        - paragraph: The well shows the picture in use, with its name on a solid chip so that it reads over any picture.
+        - paragraph: The well shows the picture in use as a thumbnail, and its name stands beside it.
       - listitem:
         - heading "Well hover" [level=3]
         - paragraph: "The pointer is over the well: its border turns white. A touch screen has no hover."
@@ -52,7 +52,7 @@
         - paragraph: "The keyboard is on the well: a white outline stands off it. Enter or Space opens the chooser, Delete clears it, and a paste replaces it."
       - listitem:
         - heading "Drop target" [level=3]
-        - paragraph: "A picture is being dragged over the well: its border turns solid white, its fill lightens and the chip says Drop to use this image."
+        - paragraph: "A picture is being dragged over the well: its border turns solid white and its fill lightens."
       - listitem:
         - heading "File refused" [level=3]
         - paragraph: A file that is no PNG, JPEG or WebP picture, or is over 2 MB, is refused with the reason in a dashed amber box, and the background stays as it was.

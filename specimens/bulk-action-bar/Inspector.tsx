@@ -28,7 +28,7 @@ import {
   remainingPacks,
   visiblePacks,
 } from './pack-model.ts'
-import { INSPECTOR_STATES } from './pack-states.tsx'
+import { INSPECTOR_STATES, INSPECTOR_STATES_INTRO } from './pack-states.tsx'
 import {
   NoPacks,
   PackListMessage,
@@ -96,6 +96,7 @@ export default function Inspector(): ReactElement {
     <AppScreen>
       <PackPage
         lead="No check boxes: click a pack to see it, Ctrl, Command or Shift with a click to select more, or switch on Tap adds. The panel holds the actions."
+        intro={INSPECTOR_STATES_INTRO}
         states={INSPECTOR_STATES}
         title="Template packs"
       >
@@ -210,7 +211,7 @@ export default function Inspector(): ReactElement {
                 </ContextMenu.Root>
               )}
               <div className={PACK_STATUS_LINE_CLASS}>
-                <span>
+                <span className="tabular-nums">
                   {count} of {remainingPacks(state).length} selected
                 </span>
                 <span>

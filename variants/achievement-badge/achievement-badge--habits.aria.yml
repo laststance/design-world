@@ -8,25 +8,25 @@
     - button "Reset"
     - paragraph:
       - text: "Walks logged:"
-      - strong: "2"
+      - strong: "0"
       - text: "Notes written:"
-      - strong: "3"
+      - strong: "0"
   - paragraph:
     - text: "State:"
-    - strong: 2 of 4 badges unlocked
-    - text: · Walks 2, notes 3
-  - status: "Note 3 logged. Unlocked: Three notes."
+    - strong: 0 of 4 badges unlocked
+    - text: · Walks 0, notes 0
+  - status: Nothing logged yet. Log a walk or write a note to fill the badges.
   - region "Your badges":
     - heading "Your badges" [level=2]
     - list:
       - listitem:
-        - text: "Three walks Log 3 walks In progress: 2 of 3"
+        - text: "Three walks Log 3 walks Locked: 0 of 3"
         - progressbar "Three walks progress"
       - listitem:
-        - text: Three notes New Earned by writing 3 notes Just unlocked
+        - text: "Three notes Write 3 notes Locked: 0 of 3"
         - progressbar "Three notes progress"
       - listitem:
-        - text: Both feet Earned by logging 2 walks and writing 2 notes Unlocked
+        - text: "Both feet Log 2 walks and write 2 notes Locked: 0 of 4"
         - progressbar "Both feet progress"
       - listitem: Hidden badge Keep logging to find it. Hidden until earned
   - region "States":

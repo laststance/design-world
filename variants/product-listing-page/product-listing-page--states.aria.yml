@@ -13,7 +13,7 @@
     - listitem: "3 Sort: beside Filters"
     - listitem: "4 Grid: 3 columns of product cards"
     - listitem: "5 Pagination: below the grid"
-  - group: + Filters (2 on)
+  - group: Filters (2 on)
   - heading "At 390 px" [level=2]
   - list:
     - listitem: "1 Header: logo, search, cart"
@@ -21,4 +21,4 @@
     - listitem: "3 Sort: beside Filters"
     - listitem: "4 Grid: 2 columns of product cards"
     - listitem: 5 Load more, or pages
-  - group: + Filters (2 on)
+  - group: Filters (2 on)

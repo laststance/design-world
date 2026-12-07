@@ -280,11 +280,17 @@ async function waitForTheMovesToEnd(page: Page): Promise<void> {
  *
  * @param page - The page, in the state to check.
  * @param state - The name of the state, which every line starts with.
+ * @param options - `isClockHeld`: the page's clock is held by the test, so a state that the page's own timers would leave
+ *   is read as it stands ({@link axeResultsOf}).
  * @returns `<state>: <rule id> (<count> elements)` for each violation; none when axe finds nothing.
  */
-async function violationsIn(page: Page, state: string): Promise<string[]> {
+async function violationsIn(
+  page: Page,
+  state: string,
+  options: { readonly isClockHeld?: boolean } = {},
+): Promise<string[]> {
   await waitForTheMovesToEnd(page)
-  const results = await axeResultsOf(page)
+  const results = await axeResultsOf(page, options)
   return results.violations.map(
     (violation) =>
       `${state}: ${violation.id} (${String(violation.nodes.length)} elements)`,
@@ -677,25 +683,26 @@ test.describe('autosave note, Trip note', () => {
     // protects=each of the four states is readable and named for assistive technology; fails_when=a state's dot, words
     // or Retry breaks an axe rule; no_claim=the rules axe cannot run in a browser
     // Arrange
-    await openSpecimen(page, AUTOSAVE_PAGE)
+    // The states "Unsaved changes" (1.2 s) and "Saving." (0.9 s) are the page's timers' to end, so the clock is held at
+    // each of them while axe reads it: a scan on the machine's own clock took longer than they last on a phone's engine
+    await openSpecimenOnAHeldClock(page, AUTOSAVE_PAGE)
     const found: string[] = []
+    const held = { isClockHeld: true }
 
     // Act
-    found.push(...(await violationsIn(page, 'saved')))
+    found.push(...(await violationsIn(page, 'saved', held)))
     await page.getByRole('radio', { name: 'Offline' }).click()
     await page.locator('#autosave-note').click()
     await page.keyboard.press('End')
     await page.keyboard.type('!')
     await expect(page.getByRole('status')).toContainText('Unsaved changes')
-    found.push(...(await violationsIn(page, 'unsaved')))
-    await expect(page.getByRole('status')).toContainText('Saving.', {
-      timeout: 4000,
-    })
-    found.push(...(await violationsIn(page, 'saving')))
-    await expect(page.getByRole('button', { name: 'Retry' })).toBeVisible({
-      timeout: 4000,
-    })
-    found.push(...(await violationsIn(page, 'not saved')))
+    found.push(...(await violationsIn(page, 'unsaved', held)))
+    await page.clock.runFor(AUTOSAVE_PAUSE_MS)
+    await expect(page.getByRole('status')).toContainText('Saving.')
+    found.push(...(await violationsIn(page, 'saving', held)))
+    await page.clock.runFor(AUTOSAVE_SAVE_MS)
+    await expect(page.getByRole('button', { name: 'Retry' })).toBeVisible()
+    found.push(...(await violationsIn(page, 'not saved', held)))
 
     // Assert
     expect(found).toEqual([])
@@ -926,7 +933,10 @@ test.describe('autoplay loop, Hero loop', () => {
     await soundControl(page).click()
     found.push(...(await violationsIn(page, 'sound on')))
     await page.getByRole('radio', { name: 'With sound' }).click()
-    await expect(page.getByText('Waiting for a press')).toBeVisible()
+    // The key's Blocked sample draws the same poster words, so the live clip is found by its own box
+    await expect(
+      page.locator('[data-clip-phase]').getByText('Waiting for a press'),
+    ).toBeVisible()
     found.push(...(await violationsIn(page, 'sound refused')))
 
     // Assert

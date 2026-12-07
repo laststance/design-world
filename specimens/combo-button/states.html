@@ -82,9 +82,9 @@
         <span class="cn">Real hover</span>
       </div>
       <div class="it">
-        <div class="cmb">
+        <div class="cmb" inert>
           <div class="cb">
-            <button type="button" class="cm is-hover">Save</button
+            <button inert type="button" class="cm is-hover">Save</button
             ><label class="ca"
               ><input class="vh" type="checkbox" /><span
                 class="dn"
@@ -102,10 +102,10 @@
         <span class="cn">Main half, hover held on</span>
       </div>
       <div class="it">
-        <div class="cmb">
+        <div class="cmb" inert>
           <div class="cb">
             <button type="button" class="cm">Save</button
-            ><label class="ca is-hover"
+            ><label inert class="ca is-hover"
               ><input class="vh" type="checkbox" /><span
                 class="dn"
                 aria-hidden="true"
@@ -149,7 +149,7 @@
         <span class="cn">Real focus</span>
       </div>
       <div class="it">
-        <div class="cmb">
+        <div class="cmb" inert>
           <div class="cb">
             <button inert type="button" class="cm is-focus">Save</button
             ><label class="ca"
@@ -169,7 +169,7 @@
         <span class="cn">Main half, focus held on</span>
       </div>
       <div class="it">
-        <div class="cmb">
+        <div class="cmb" inert>
           <div class="cb">
             <button type="button" class="cm">Save</button
             ><label inert class="ca is-focus"
@@ -193,9 +193,9 @@
       <h2 class="state">Pressed</h2>
       <p class="note">The half that is held down turns darker.</p>
       <div class="it">
-        <div class="cmb">
+        <div class="cmb" inert>
           <div class="cb">
-            <button type="button" class="cm is-pressed">Save</button
+            <button inert type="button" class="cm is-pressed">Save</button
             ><label class="ca"
               ><input class="vh" type="checkbox" /><span
                 class="dn"
@@ -213,10 +213,10 @@
         <span class="cn">Main half, pressed</span>
       </div>
       <div class="it">
-        <div class="cmb">
+        <div class="cmb" inert>
           <div class="cb">
             <button type="button" class="cm">Save</button
-            ><label class="ca is-pressed"
+            ><label inert class="ca is-pressed"
               ><input class="vh" type="checkbox" /><span
                 class="dn"
                 aria-hidden="true"
@@ -754,5 +754,25 @@
 
   .sp button.mi:active:not(:disabled, [aria-disabled='true']) {
     filter: brightness(0.82);
+  }
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): the label that draws a check box or radio answers a mouse with a hover one shade lighter, also when it is the lit one, an ease over 150ms where motion is welcome. */
+  @media (hover: hover) {
+    .sp
+      label.ca:has(input:checked):not(
+        :has(input:disabled),
+        [aria-disabled='true']
+      ):hover {
+      filter: brightness(1.12);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp label.ca:not(:has(input:disabled), [aria-disabled='true']) {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        box-shadow 150ms ease-out,
+        color 150ms ease-out;
+    }
   }
 </style>

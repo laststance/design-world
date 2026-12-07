@@ -1,9 +1,9 @@
 - main:
   - 'heading "Without it: the figure starves" [level=2]'
-  - group "A table kept at the width of the text": Region Units Revenue Share North 120 4.1k 31% South 96 3.3k 25%
-  - paragraph: "A table is no text, and the width that suits prose squeezes it: the words in its headings break in the middle."
+  - group "A table kept at the width of the text": Region Units Sales Share North 120 4.1k 31% South 96 3.3k 25%
+  - paragraph: "A table is no text, and the width that suits prose squeezes it: its headings and its figures are cut short."
   - 'heading "Breakout: the same table on the wide track" [level=2]'
-  - group "The same table on the breakout track": Region Units Revenue Share North 120 4.1k 31% South 96 3.3k 25%
+  - group "The same table on the breakout track": Region Units Sales Share North 120 4.1k 31% South 96 3.3k 25%
   - paragraph: One line of CSS and the table asks for the wider track by name. Every word fits, and the text above and below does not move.
   - heading "The named-line grid" [level=2]
   - code: ".page { display: grid; grid-template-columns: [full-start] 1fr [breakout-start] 1fr [content-start] min(60ch, 100%) [content-end] 1fr [breakout-end] 1fr [full-end]; } .page > * { grid-column: content } .figure { grid-column: breakout } .banner { grid-column: full }"

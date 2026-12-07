@@ -3,9 +3,9 @@ import type { ReactElement, ReactNode } from 'react'
 import type { NamedState } from '../shared/StateKeyList.tsx'
 
 import {
+  CELL_CLASS,
   CHEVRON_BOX_CLASS,
   LEVEL_INDENT_CLASS,
-  PINNED_CELL_CLASS,
   PINNED_CELL_FOCUS_CLASS,
   PINNED_ROW_CLASS,
   PINNED_ROW_SHAPE_CLASS,
@@ -62,7 +62,7 @@ function RowSample({
           <TaskTitle isArchived={isArchived} title={title} />
         </span>
       </div>
-      <div className={PINNED_CELL_CLASS}>Mar 5</div>
+      <div className={CELL_CLASS}>Mar 5</div>
     </div>
   )
 }

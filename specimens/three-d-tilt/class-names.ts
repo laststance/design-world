@@ -21,7 +21,15 @@ export const STAGE_CLASS =
 
 /** The card: it fills the stage and turns inside it. */
 export const CARD_CLASS =
-  'absolute inset-0 flex flex-col justify-between overflow-hidden rounded-2xl bg-linear-to-br from-indigo-600 to-fuchsia-700 p-4 text-white shadow-xl ring-1 ring-white/25'
+  'absolute inset-0 flex flex-col justify-between overflow-hidden rounded-2xl bg-teal-900 p-4 text-white shadow-xl ring-1 ring-white/25'
+
+/**
+ * The water drawn along the foot of the pass: rows of scallops, one thin line each, made by a radial gradient and no picture.
+ * It stands behind the words (the words and the stripes take `relative`), and it is the pass's own art in place of a stock gradient
+ * (the review of #218, `pr218-dr-105`).
+ */
+export const WAVES_CLASS =
+  'pointer-events-none absolute inset-x-0 bottom-0 block h-20 bg-[radial-gradient(circle_at_50%_0,transparent_0_10px,rgb(255_255_255/0.16)_10px_11px,transparent_11px)] bg-size-[28px_14px] opacity-80'
 
 /** What lets the card ease back to flat once the pointer lets go: only a card nobody is holding eases. */
 export const CARD_EASE_CLASS =
@@ -42,10 +50,10 @@ export const CARD_LINE_CLASS = 'text-sm text-white/90'
 
 /** The stripes at the foot of the card: a drawing, made by a repeating gradient. */
 export const STRIPES_CLASS =
-  'block h-6 w-36 bg-[repeating-linear-gradient(90deg,rgba(255,255,255,0.7)_0_3px,transparent_3px_7px)]'
+  'relative block h-6 w-36 bg-[repeating-linear-gradient(90deg,rgba(255,255,255,0.7)_0_3px,transparent_3px_7px)]'
 
 /** The numbers under the card. */
-export const READOUT_CLASS = 'text-center text-sm text-neutral-100'
+export const READOUT_CLASS = 'text-center text-sm text-neutral-100 tabular-nums'
 
 /** The code under the numbers: the CSS that makes the tilt. */
 export const CSS_LINE_CLASS =
@@ -72,7 +80,7 @@ export const DIAGRAM_LABEL_CLASS =
   'pointer-events-none absolute block h-2.5 w-10 text-[13px] leading-[10px] text-neutral-300 select-none'
 
 /** The caption of a diagram. */
-export const DIAGRAM_CAPTION_CLASS = 'text-xs text-neutral-300'
+export const DIAGRAM_CAPTION_CLASS = 'text-xs text-neutral-300 tabular-nums'
 
 /** The row of buttons. */
 export const CONTROL_GROUP_CLASS = 'flex flex-col gap-2'
@@ -89,7 +97,7 @@ export const MINI_STAGE_CLASS = 'relative block h-20 w-32'
 
 /** The small card of a picture: the card's colours at a fifth of its size. */
 export const MINI_CARD_CLASS =
-  'absolute inset-2 block rounded-lg bg-linear-to-br from-indigo-600 to-fuchsia-700 ring-1 ring-white/25'
+  'absolute inset-2 block rounded-lg bg-teal-900 ring-1 ring-white/25'
 
 /** The dot that stands for the pointer in a picture. */
 export const MINI_POINTER_CLASS =
@@ -97,3 +105,11 @@ export const MINI_POINTER_CLASS =
 
 /** The line under a picture in the key. */
 export const MINI_CAPTION_CLASS = 'mt-1 block text-xs text-neutral-300'
+
+/**
+ * A button of the row, held in one look for the key: the same box as {@link TiltControls} draws (44 px tall, the arrow
+ * first, 2 px less room on the arrow's side), less the pointer's cursor, since a sample is a picture. The look's colours
+ * come from the pinned looks of a control that the transport specimens share.
+ */
+export const TILT_FACE_CLASS =
+  'inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-lg border px-4 pl-3.5 text-sm font-medium select-none'

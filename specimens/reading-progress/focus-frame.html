@@ -522,6 +522,9 @@
     width: 100%;
     border-collapse: collapse;
     font-size: 0.875rem;
+    /* The block's overflow-wrap: anywhere lets a column shrink to its letters ("Statio" over "n" at 342px): a cell breaks
+       between words only, and the table is as wide as its longest words need */
+    overflow-wrap: normal;
   }
   .sp th,
   .sp td {
@@ -981,6 +984,45 @@
     to {
       transform: none;
       opacity: 1;
+    }
+  }
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): the label that draws a check box or radio answers a mouse with a hover one shade lighter, also when it is the lit one, a press a shade darker, after the hover, an ease over 150ms where motion is welcome. */
+  @media (hover: hover) {
+    .sp label.sw:hover {
+      filter: brightness(1.12);
+    }
+  }
+  .sp label.pick:active,
+  .sp label.sw:active {
+    filter: brightness(0.82);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp label.pick,
+    .sp label.sw {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        box-shadow 150ms ease-out,
+        color 150ms ease-out;
+    }
+  }
+
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): the face of a block's mark lights on hover and sinks on press, read or not, one shade each, eased over 150ms where motion is welcome. */
+  @media (hover: hover) {
+    .sp .mark:hover .face {
+      filter: brightness(1.12);
+    }
+  }
+  .sp .mark:active .face {
+    filter: brightness(0.82);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .face {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out;
     }
   }
 </style>

@@ -194,7 +194,7 @@
         /></label>
       </div>
       <div class="win" role="group" aria-label="Hover, held on">
-        <label class="row is-hover"
+        <label inert class="row is-hover"
           ><span class="txt"
             ><b>Show in menu bar</b
             ><small>Keep a small icon in the menu bar.</small></span
@@ -246,7 +246,7 @@
         <label class="row"
           ><span class="txt"
             ><b>Roomy lines</b><small>Add space between lines.</small></span
-          ><input class="swt is-press" type="checkbox" role="switch"
+          ><input inert class="swt is-press" type="checkbox" role="switch"
         /></label>
       </div>
     </section>
@@ -386,7 +386,7 @@
     min-width: 0;
     padding: 16px;
     border: 1px solid #2e2e2e;
-    border-radius: 12px;
+    border-radius: 16px;
     background: #141414;
     overflow-wrap: anywhere;
   }
@@ -678,6 +678,11 @@
   .sp .row:last-child {
     border-bottom: 0;
   }
+  /* A button on the last row of the window keeps the room its corner needs: 13px and the border are the window's 14px */
+  .sp .win > .row:last-child:has(> .btn),
+  .sp .win > .pane > .row:last-child:has(> .btn) {
+    padding-block: 13px;
+  }
   .sp label.row {
     cursor: pointer;
   }
@@ -763,7 +768,8 @@
     font-weight: 600;
   }
   .sp .wh:has(.secsel) {
-    padding-block: 6px;
+    padding-block: 13px;
+    padding-right: 14px;
   }
   .sp .pane {
     display: none;
@@ -777,10 +783,10 @@
   .sp .menu-picture {
     display: grid;
     gap: 2px;
-    margin: 0 12px 12px 90px;
+    margin: 0 14px 14px 90px;
     padding: 6px;
     border: 1px solid #5a5a5a;
-    border-radius: 10px;
+    border-radius: 13px;
     background: #262626;
     box-shadow: 0 10px 24px rgba(0, 0, 0, 0.6);
   }

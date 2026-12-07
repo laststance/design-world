@@ -25,6 +25,11 @@ interface SampleComboProps {
   readonly look: keyof typeof PINNED_HALF_CLASS
   /** Whether the main half shows a spinner before its words: the work runs. */
   readonly isBusy?: boolean
+  /**
+   * The look held on the arrow half; the main half's by default. The pointer and the keyboard are on one half at a time,
+   * so the samples of hover, focus and press hold their look on the main half and leave the arrow half at rest.
+   */
+  readonly arrowLook?: keyof typeof PINNED_HALF_CLASS
 }
 
 /**
@@ -33,7 +38,7 @@ interface SampleComboProps {
  *
  * {@link ComboKey} draws one for each look of the control.
  *
- * @param props - The main half's words, the look and whether it is busy.
+ * @param props - The main half's words, the look, whether it is busy and the look of the arrow half.
  * @returns The sample combo button.
  *
  * @example
@@ -45,6 +50,7 @@ function SampleCombo({
   label,
   look,
   isBusy = false,
+  arrowLook = look,
 }: SampleComboProps): ReactElement {
   return (
     <div className="flex w-fit items-stretch">
@@ -52,7 +58,7 @@ function SampleCombo({
         {isBusy ? <SpinnerIcon className="size-4" isStill /> : null}
         {label}
       </span>
-      <span className={`${SAMPLE_ARROW_CLASS} ${PINNED_HALF_CLASS[look]}`}>
+      <span className={`${SAMPLE_ARROW_CLASS} ${PINNED_HALF_CLASS[arrowLook]}`}>
         <ChevronDownIcon className="size-3.5" />
       </span>
     </div>
@@ -144,22 +150,22 @@ const NAMED_STATES: readonly NamedState[] = [
     id: 'hover',
     name: 'Hover',
     description:
-      'Under a mouse each half turns a step lighter on its own. A touch screen has no hover.',
-    sample: <SampleCombo label="Publish now" look="hover" />,
+      'Under a mouse each half turns a step lighter on its own: the pointer is on one half, and the other stays as it was. A touch screen has no hover.',
+    sample: <SampleCombo arrowLook="rest" label="Publish now" look="hover" />,
   },
   {
     id: 'focus',
     name: 'Focus',
     description:
       'The keyboard is on a half: a white ring stands off it. The arrow half opens with Enter, Space or the Down arrow key.',
-    sample: <SampleCombo label="Publish now" look="focus" />,
+    sample: <SampleCombo arrowLook="rest" label="Publish now" look="focus" />,
   },
   {
     id: 'press',
     name: 'Press',
     description:
       'While a half is held down it is darker than it is under a mouse, with or without reduced motion.',
-    sample: <SampleCombo label="Publish now" look="press" />,
+    sample: <SampleCombo arrowLook="rest" label="Publish now" look="press" />,
   },
   {
     id: 'working',

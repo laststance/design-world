@@ -4,30 +4,30 @@
   - list:
     - listitem:
       - link "Overview":
-        - /url: "#overview"
+        - /url: "#"
     - listitem:
       - link "Plans":
-        - /url: "#plans"
+        - /url: "#"
     - listitem:
       - link "Reports":
-        - /url: "#reports"
+        - /url: "#"
     - listitem:
       - link "Projects":
-        - /url: "#projects"
+        - /url: "#"
     - listitem:
       - link "People":
-        - /url: "#people"
+        - /url: "#"
   - paragraph: Library
   - list:
     - listitem:
       - link "Files":
-        - /url: "#files"
+        - /url: "#"
     - listitem:
       - link "Templates":
-        - /url: "#templates"
+        - /url: "#"
     - listitem:
       - link "Help":
-        - /url: "#help"
+        - /url: "#"
 - main:
   - heading "Launch plan" [level=1]
   - button "Columns"

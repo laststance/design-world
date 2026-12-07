@@ -46,7 +46,7 @@ export const CHIP_CLASS = `inline-flex h-10 any-pointer-coarse:h-11 any-pointer-
 export const BUTTON_CLASS = `inline-flex h-10 any-pointer-coarse:h-11 shrink-0 items-center justify-center rounded-md border border-white/15 bg-white/5 px-3 text-sm font-medium text-neutral-100 hover:bg-white/10 active:bg-white/20 aria-pressed:border-white aria-pressed:bg-white/15 aria-pressed:hover:bg-white/20 aria-pressed:active:bg-white/25 ${FOCUS_RING_CLASS} motion-safe:transition-colors motion-safe:duration-150`
 
 /** The line that says how many files show and how they are sorted. */
-export const SUMMARY_CLASS = 'text-sm text-neutral-200'
+export const SUMMARY_CLASS = 'text-sm text-neutral-200 tabular-nums'
 
 /** The slot of the bulk actions: it keeps its height with or without a selection, so that the table never shifts. */
 export const BULK_SLOT_CLASS = 'flex min-h-11 flex-wrap items-center gap-3'
@@ -141,10 +141,12 @@ export const LOCKED_WORD_CLASS = 'ml-2 text-xs font-medium text-neutral-300'
 
 /**
  * The checkbox's own box: 20 px with its tick or its dash. It is drawn from `data-state`, which the table sets from
- * the selection, so that the sample of a state carries the same attribute and draws the same box.
+ * the selection, so that the sample of a state carries the same attribute and draws the same box. It answers a mouse that is on its hit area
+ * ({@link CHECKBOX_HIT_CLASS}): a light edge and a soft halo under the pointer, which a box that is already white keeps,
+ * a shade darker while pressed, eased over 150ms where motion is welcome; a disabled box answers nothing.
  */
 export const CHECKBOX_BOX_CLASS =
-  'grid size-5 place-items-center rounded border border-white/50 bg-transparent text-neutral-950 data-[state=checked]:border-white data-[state=checked]:bg-white data-[state=indeterminate]:border-white data-[state=indeterminate]:bg-white data-[state=disabled]:border-dashed data-[state=disabled]:border-white/25 group-focus-visible/checkbox:outline-2 group-focus-visible/checkbox:outline-offset-2 group-focus-visible/checkbox:outline-white'
+  'grid size-5 place-items-center rounded border border-white/50 bg-transparent text-neutral-950 data-[state=checked]:border-white data-[state=checked]:bg-white data-[state=indeterminate]:border-white data-[state=indeterminate]:bg-white data-[state=disabled]:border-dashed data-[state=disabled]:border-white/25 group-focus-visible/checkbox:outline-2 group-focus-visible/checkbox:outline-offset-2 group-focus-visible/checkbox:outline-white group-hover/checkbox:border-white group-hover/checkbox:shadow-[0_0_0_3px_rgb(255_255_255/0.2)] group-active/checkbox:brightness-[0.82] data-[state=disabled]:group-hover/checkbox:border-white/25 data-[state=disabled]:group-hover/checkbox:shadow-none data-[state=disabled]:group-active/checkbox:brightness-100 motion-safe:transition-[border-color,background-color,box-shadow,filter] motion-safe:duration-150'
 
 /**
  * The checkbox's hit area: 40 px square with a mouse and 44 px on a device with a touch screen, with the 20 px box in
@@ -212,7 +214,7 @@ export const STATUS_PANEL_CLASS =
 
 /** The frame of a sample in the key: a box of fixed height, so that the samples line up. */
 export const SAMPLE_FRAME_CLASS =
-  'flex min-h-14 items-center overflow-hidden rounded-md border border-white/10 bg-neutral-950'
+  'flex min-h-14 items-center overflow-hidden rounded-lg border border-white/10 bg-neutral-950'
 
 /** A sample of a body row: the row's own pieces laid out in a line, the way the cells lay them out. */
 export const SAMPLE_ROW_CLASS =

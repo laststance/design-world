@@ -46,7 +46,7 @@
         - paragraph: A tick and the word Copied on a green surface, and a polite live region says it once. After about two seconds the button goes back to rest by itself.
       - listitem:
         - heading "Failed" [level=3]
-        - paragraph: The browser refused the clipboard. The button turns rose with a warning glyph, the text is selected, and the line under it says to press Ctrl+C or Command+C.
+        - paragraph: "The browser refused the clipboard. The button turns rose with a warning glyph, the text is selected, and the line under it says how to copy by hand: Ctrl+C or Command+C with a keyboard, a touch and hold with a finger."
       - listitem:
         - heading "Disabled" [level=3]
         - paragraph: With nothing to copy yet the button is dashed and dim, and takes no focus. The words beside it say why.

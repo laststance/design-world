@@ -8,7 +8,7 @@
   "keptBecause": "Real actions fill the progress bars of locked badges, a full bar unlocks one with a live announcement and a New tag, and a hidden badge waits until earned.",
   "platform": "web",
   "movesByItself": false,
-  "stillState": "open",
+  "stillState": "closed",
   "specimen": "achievement-badge/Habits.tsx",
   "position": 1
 }

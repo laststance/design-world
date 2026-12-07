@@ -21,15 +21,20 @@
   - paragraph: "Open panels: none"
   - region "States":
     - heading "States" [level=2]
-    - term: Playing
-    - definition: A red stop disc with an orange arc running around it. One press stops the macro.
-    - term: Words after a change
-    - definition: For five seconds after the phase changes, its words open under the ring; then they fold away and only the mark stays.
-    - term: Hover and focus
-    - definition: The words open again while the pointer rests on the ring or the keyboard is on it.
-    - term: Waiting for you
-    - definition: A pause mark in an amber ring; pressing it answers the question.
-    - term: Stopped
-    - definition: An outlined ring with a return arrow; pressing it clears the stop.
-    - term: Idle
-    - definition: A grey dot in a plain ring that holds no action.
+    - paragraph: Each state of this layout's part of the bar, held still in the same parts as the live bar above. The bar above is the real thing.
+    - list:
+      - listitem:
+        - heading "Playing" [level=3]
+        - paragraph: A red stop disc with an orange arc around it (the arc runs round on the live bar). One press stops the macro.
+      - listitem:
+        - heading "Words open" [level=3]
+        - paragraph: For five seconds after the phase changes, and while the pointer rests on the ring or the keyboard is on it, its words open under the ring. Then they fold away and only the mark stays.
+      - listitem:
+        - heading "Waiting for you" [level=3]
+        - paragraph: A pause mark in an amber ring; pressing it answers the question.
+      - listitem:
+        - heading "Stopped" [level=3]
+        - paragraph: An outlined ring with a return arrow; pressing it clears the stop.
+      - listitem:
+        - heading "Idle" [level=3]
+        - paragraph: A grey dot in a plain ring that has nothing to do. The ring stays on the Tab path, dimmed, so that the keyboard keeps its place.

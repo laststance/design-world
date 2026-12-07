@@ -8,7 +8,7 @@
   "keptBecause": "The same made-up app drawn for a finger or a mouse: posters as buttons in swipeable rows, hover and press looks instead of a large focus ring, a Close button where the remote's Back was, and a table of what changes.",
   "platform": "mobile",
   "movesByItself": false,
-  "stillState": "open",
+  "stillState": "closed",
   "specimen": "ten-foot-ui/TouchScreen.tsx",
   "position": 2
 }

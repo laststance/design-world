@@ -16,6 +16,7 @@
       </h2>
       <div
         class="phone"
+        data-own-shape="a phone's own corner, which belongs to the device"
         role="region"
         aria-label="Landing page of a made-up habit app, scrollable"
         tabindex="0"
@@ -215,7 +216,8 @@
     max-height: max(18rem, min(34rem, calc(100vh - 17.5rem)));
     overflow: auto;
     border: 2px solid #8a8a8a;
-    border-radius: 22px;
+    /* The device's own corner; the dock's 12px button stands 12px in and the hero's 16px, so 28px keeps them concentric */
+    border-radius: 28px;
     background: #f6f7f9;
     color: #1b2430;
   }
@@ -237,6 +239,7 @@
   .sp .menu summary {
     display: flex;
     align-items: center;
+    gap: 8px;
     min-width: 44px;
     min-height: 44px;
     padding: 0 12px;
@@ -357,10 +360,28 @@
   .sp .faq summary {
     display: flex;
     align-items: center;
+    gap: 8px;
     min-height: 44px;
     padding: 0 12px;
     font-weight: 600;
     cursor: pointer;
+  }
+  /* The marker of both disclosures: a chevron of two borders, down while folded and up while open */
+  .sp .menu summary::after,
+  .sp .faq summary::after {
+    content: '';
+    flex: none;
+    width: 7px;
+    height: 7px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: translateY(-2px) rotate(45deg);
+  }
+  .sp .faq summary::after {
+    margin-left: auto;
+  }
+  .sp details[open] > summary::after {
+    transform: translateY(2px) rotate(-135deg);
   }
   .sp .faq p {
     padding: 0 12px 12px;
@@ -455,6 +476,10 @@
     }
   }
   @media (prefers-reduced-motion: no-preference) {
+    .sp .menu summary::after,
+    .sp .faq summary::after {
+      transition: transform 150ms ease-out;
+    }
     .sp details.menu summary,
     .sp a.btn.primary,
     .sp a.btn.ghost,

@@ -672,13 +672,21 @@ test.describe('motion', () => {
       },
     ],
     'section-menu': [],
-    'sticky-headings': [],
+    // The segments of this page are labels that draw a choice: they ease a filter too (the hover and press of a lit one)
+    'sticky-headings': [
+      {
+        part: 'a segment',
+        selector: '.cell.wide .seg',
+        property: 'background-color, border-color, box-shadow, filter',
+        duration: '0.15s, 0.15s, 0.15s, 0.15s',
+      },
+    ],
     tabs: [
       {
         part: 'a tab',
         selector: '.cell.wide .tb',
-        property: 'background-color, color, border-bottom-color',
-        duration: '0.15s, 0.15s, 0.15s',
+        property: 'background-color, color, border-bottom-color, filter',
+        duration: '0.15s, 0.15s, 0.15s, 0.15s',
       },
     ],
   }

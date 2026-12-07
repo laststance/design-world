@@ -8,6 +8,8 @@ import type { NamedState } from '../shared/StateKeyList.tsx'
 import {
   MINI_CAPTION_CLASS,
   MINI_DIAMOND_CLASS,
+  MINI_DIAMOND_FILLED_CLASS,
+  MINI_DIAMOND_HOLLOW_CLASS,
   MINI_PLAYHEAD_CLASS,
   MINI_TRACK_CLASS,
 } from './class-names.ts'
@@ -55,12 +57,12 @@ function MiniTimeline({
             {/* A diamond that was dragged leaves a dashed outline where it stood */}
             {diamond.wasAt === undefined ? null : (
               <span
-                className={`${MINI_DIAMOND_CLASS} border-dashed opacity-60`}
+                className={`${MINI_DIAMOND_CLASS} ${MINI_DIAMOND_HOLLOW_CLASS} border-dashed opacity-60`}
                 style={{ left: `${String(diamond.wasAt)}%` }}
               />
             )}
             <span
-              className={`${MINI_DIAMOND_CLASS} ${diamond.isSelected === true ? 'bg-amber-300' : ''}`}
+              className={`${MINI_DIAMOND_CLASS} ${diamond.isSelected === true ? MINI_DIAMOND_FILLED_CLASS : MINI_DIAMOND_HOLLOW_CLASS}`}
               style={{ left: `${String(diamond.at)}%` }}
             />
           </span>

@@ -13,7 +13,10 @@
         Two corners, an inline line, a rectangle and three circles, each filled
         by the same made-up plants app.
       </p>
-      <div class="wf full">
+      <div
+        class="wf full"
+        data-own-shape="a watch's own corner, which belongs to the device"
+      >
         <div class="r1">
           <a class="cp corner tl" href="#sp-top"
             ><span class="vh">Plants: fern water level 68&nbsp;percent</span
@@ -137,7 +140,10 @@
         The wearer picks one tint and the face draws every complication in it:
         the figure and its shape must say everything without colour.
       </p>
-      <div class="wf tint">
+      <div
+        class="wf tint"
+        data-own-shape="a watch's own corner, which belongs to the device"
+      >
         <div class="r1">
           <a class="cp corner tl" href="#sp-top"
             ><span class="vh">Plants: fern water level 68&nbsp;percent</span
@@ -447,7 +453,7 @@
       </p>
       <div class="forms">
         <div class="held">
-          <a class="cp circ is-hover" href="#sp-top"
+          <a inert class="cp circ is-hover" href="#sp-top"
             ><span class="vh"
               >Plants: water level 68&nbsp;percent, hover held</span
             ><svg
@@ -509,7 +515,7 @@
           ><span class="note">Focus held</span>
         </div>
         <div class="held">
-          <a class="cp circ is-active" href="#sp-top"
+          <a inert class="cp circ is-active" href="#sp-top"
             ><span class="vh"
               >Plants: water level 68&nbsp;percent, press held</span
             ><svg
@@ -633,7 +639,7 @@
     min-width: 0;
     padding: 16px;
     border: 1px solid #2e2e2e;
-    border-radius: 12px;
+    border-radius: 16px;
     background: #141414;
     overflow-wrap: anywhere;
   }

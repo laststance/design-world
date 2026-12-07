@@ -60,7 +60,7 @@
           <ul>
             <li><a href="#sp-top">Projects</a></li>
             <li>
-              <a href="#sp-top" aria-current="page" class="is-hover"
+              <a inert href="#sp-top" aria-current="page" class="is-hover"
                 >Invoices</a
               >
             </li>
@@ -224,7 +224,7 @@
     min-width: 0;
     padding: 16px;
     border: 1px solid #2e2e2e;
-    border-radius: 12px;
+    border-radius: 16px;
     background: #141414;
     overflow-wrap: anywhere;
   }
@@ -312,7 +312,8 @@
     min-height: 56px;
     padding: 0 8px;
     border: 1px solid #4a4a4a;
-    border-radius: 10px;
+    /* 14px: a link of 8px sits 6px in from the bar's edge, and 8px + 6px fills it */
+    border-radius: 14px;
     background: #1a1a1a;
     overflow: auto hidden;
   }
@@ -423,8 +424,10 @@
   .sp .bar:has(.skip.is-focus) {
     padding-top: 52px;
   }
+  /* 6px, not 8px: a classic scroll bar of 10px (WebKit draws the one this page styles beside the bar) leaves the bar 296px
+     wide in a 390px window, and the bar's links need 293px, where at 8px they needed 305px and the bar scrolled by itself */
   .sp .stick a {
-    padding: 0 8px;
+    padding: 0 6px;
     font-size: 0.875rem;
   }
   .sp .is-scrolled {
@@ -503,6 +506,24 @@
   }
   .sp .menu[open] summary {
     background: #2c2c2c;
+  }
+  /* The drawn marker: a chevron of two borders, pointing down while the Menu is shut and up while it is open */
+  .sp .menu summary::after {
+    content: '';
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: translateY(-2px) rotate(45deg);
+  }
+  .sp .menu[open] summary::after {
+    transform: translateY(2px) rotate(-135deg);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .menu summary::after {
+      transition: transform 150ms ease-out;
+    }
   }
   @media (hover: hover) {
     .sp .menu summary:hover {

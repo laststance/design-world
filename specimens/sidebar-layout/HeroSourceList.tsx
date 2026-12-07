@@ -78,7 +78,11 @@ export default function HeroSourceList(): ReactElement {
                 <span className="size-3 rounded-full bg-white/35" />
                 <span className="size-3 rounded-full bg-white/35" />
               </span>
-              <ul className="flex gap-1 overflow-x-auto md:flex-col md:overflow-visible max-md:pr-8 max-md:[mask-image:linear-gradient(to_right,#000_calc(100%-2rem),transparent)]">
+              {/* The row scrolls on a phone, and Firefox makes a scrolling box a Tab stop of its own that no reader needs: each button takes the focus and the row scrolls to it */}
+              <ul
+                className="flex gap-1 overflow-x-auto md:flex-col md:overflow-visible max-md:pr-8 max-md:[mask-image:linear-gradient(to_right,#000_calc(100%-2rem),transparent)]"
+                tabIndex={-1}
+              >
                 {DESTINATIONS.map((item) => (
                   <li key={item.id}>
                     <button
@@ -118,7 +122,7 @@ export default function HeroSourceList(): ReactElement {
               >
                 {state.phase === 'done' ? 'All done' : destination.heading}
               </h1>
-              <p className="text-sm text-white/85" role="status">
+              <p className="text-sm text-white/85 tabular-nums" role="status">
                 {sentence}
               </p>
             </section>

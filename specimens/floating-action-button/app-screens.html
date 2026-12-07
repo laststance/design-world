@@ -73,7 +73,10 @@
       ><span class="out" id="o-feed">Opened: a new post.</span>
     </p>
     <div class="phones">
-      <div class="ph">
+      <div
+        class="ph"
+        data-own-shape="a phone's own corner, which belongs to the device"
+      >
         <h3 class="pn">Mail</h3>
         <ul class="rows">
           <li><b>Harbour office</b><span>Berth 12 inspection</span></li>
@@ -87,7 +90,10 @@
           ><span class="vh"> a new message</span></a
         >
       </div>
-      <div class="ph">
+      <div
+        class="ph"
+        data-own-shape="a phone's own corner, which belongs to the device"
+      >
         <h3 class="pn">Chat</h3>
         <ul class="rows chat">
           <li>
@@ -108,7 +114,10 @@
           ><span class="lb">New chat</span></a
         >
       </div>
-      <div class="ph">
+      <div
+        class="ph"
+        data-own-shape="a phone's own corner, which belongs to the device"
+      >
         <h3 class="pn">Feed</h3>
         <ul class="rows feed">
           <li>
@@ -147,7 +156,7 @@
         <figcaption class="cap">Rest</figcaption>
       </figure>
       <figure class="st">
-        <a class="fab fixed is-hover" href="#o-mail"
+        <a inert class="fab fixed is-hover" href="#o-mail"
           ><span class="ico" aria-hidden="true"></span
           ><span class="vh">Hover held on</span></a
         >
@@ -417,7 +426,7 @@
     height: 26rem;
     overflow: hidden;
     border: 2px solid #6b6b6b;
-    border-radius: 20px;
+    border-radius: 22px;
     background: #181818;
   }
   .sp .pn {
@@ -637,5 +646,25 @@
   }
   .sp .phones > div.ph {
     flex: 1 1 calc((656px - 100%) * 999);
+  }
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): the label that draws a check box or radio answers a mouse with a hover one shade lighter, also when it is the lit one, a press a shade darker, after the hover, an ease over 150ms where motion is welcome. */
+  @media (hover: hover) {
+    .sp label.pick:has(input:checked):hover {
+      filter: brightness(1.12);
+    }
+  }
+  .sp label.pick:active,
+  .sp label.pick:has(input:checked):active {
+    filter: brightness(0.82);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp label.pick {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        box-shadow 150ms ease-out,
+        color 150ms ease-out;
+    }
   }
 </style>

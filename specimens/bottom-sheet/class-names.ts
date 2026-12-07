@@ -96,9 +96,9 @@ export const SAMPLE_FRAME_CLASS =
 /** The dimmed layer of a sample frame. */
 export const SAMPLE_SCRIM_CLASS = 'absolute inset-0 bg-black/60'
 
-/** The sample sheet itself: a card at the bottom edge of its frame, whose height the sample sets. */
+/** The sample sheet itself: a card at the bottom edge of its frame, whose height the sample sets. Its top corners are 6px, under the 8px corner of the frame that holds it one pixel in. */
 export const SAMPLE_SHEET_CLASS =
-  'absolute inset-x-2 bottom-0 flex flex-col items-center rounded-t-2xl border-t border-white/10 bg-neutral-900 px-2 pt-1 text-center text-xs text-neutral-100'
+  'absolute inset-x-2 bottom-0 flex flex-col items-center rounded-t-md border-t border-white/10 bg-neutral-900 px-2 pt-1 text-center text-xs text-neutral-100'
 
 /** How tall a sample sheet is at each height, inside the sample's frame. */
 export const SAMPLE_SHEET_HEIGHT_CLASS = {

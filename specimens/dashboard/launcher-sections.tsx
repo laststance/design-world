@@ -6,6 +6,9 @@ import {
   APP_CARD_CLASS,
   BANNER_BUTTON_CLASS,
   BANNER_CLASS,
+  BANNER_FOLD_CLASS,
+  BANNER_SHEET_CLASS,
+  BANNER_SHEETS_CLASS,
   CARD_OPEN_CLASS,
   PANEL_CLASS,
   STAR_BUTTON_CLASS,
@@ -56,7 +59,7 @@ function SectionHead({
 }
 
 /**
- * The welcome banner: a gradient with a badge, a heading, a sentence, two buttons and concentric circles drawn at its end.
+ * The welcome banner: a flat ink surface with a heading, a sentence, two buttons and three folded sheets drawn at its end.
  *
  * @param props - The dispatcher.
  * @returns The banner.
@@ -69,27 +72,34 @@ function SectionHead({
 function Banner({ dispatch }: SectionProps): ReactElement {
   return (
     <section aria-labelledby="launcher-banner" className={BANNER_CLASS}>
-      <div
-        aria-hidden="true"
-        className="absolute top-1/2 -right-10 -z-10 hidden size-56 -translate-y-1/2 place-items-center rounded-full bg-white/10 lg:grid"
-      >
-        <div className="grid size-40 place-items-center rounded-full bg-white/15">
-          <div className="size-24 rounded-full bg-white/25" />
-        </div>
+      {/* The banner's own art: three folded sheets at its end, drawn with clip paths and no picture */}
+      <div aria-hidden="true" className={BANNER_SHEETS_CLASS}>
+        <span
+          className={`${BANNER_SHEET_CLASS} top-4 left-2 -rotate-12 bg-amber-100`}
+        >
+          <span className={`${BANNER_FOLD_CLASS} bg-amber-300`} />
+        </span>
+        <span
+          className={`${BANNER_SHEET_CLASS} top-8 left-20 rotate-3 bg-neutral-100`}
+        >
+          <span className={`${BANNER_FOLD_CLASS} bg-neutral-300`} />
+        </span>
+        <span
+          className={`${BANNER_SHEET_CLASS} top-6 left-36 rotate-12 bg-sky-100`}
+        >
+          <span className={`${BANNER_FOLD_CLASS} bg-sky-300`} />
+        </span>
       </div>
-      <p className="mb-3 block w-fit rounded-full bg-white/20 px-3 py-0.5 text-xs font-semibold">
-        New season
-      </p>
       <h2 className="max-w-md text-2xl font-bold" id="launcher-banner">
-        Welcome to Foldwork Studio
+        Pick up where you left off
       </h2>
-      <p className="mt-2 mb-4 max-w-md text-sm text-white/90">
+      <p className="mt-2 mb-4 max-w-sm text-sm text-white/90">
         One home for the layout, drawing and film tools you use, and for the
         files they make.
       </p>
       <div className="flex flex-wrap gap-2">
         <button
-          className={`${BANNER_BUTTON_CLASS} bg-white text-violet-900 hover:bg-violet-100`}
+          className={`${BANNER_BUTTON_CLASS} bg-white text-neutral-900 hover:bg-neutral-200`}
           onClick={() => {
             dispatch({
               type: 'announce',

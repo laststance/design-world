@@ -138,7 +138,11 @@ export default function PendingStep({
                 <span id="receipt-button-label">{words.button}</span>
               </span>
             </Button>
-            <p className={STATUS_CLASS} role="status">
+            <p
+              className={STATUS_CLASS}
+              data-open-by-design="the entry is the wait itself: the card arrives while the receipt is being made, as the payment's own next step"
+              role="status"
+            >
               {words.status}
             </p>
           </section>

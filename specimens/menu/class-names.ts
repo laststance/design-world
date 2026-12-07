@@ -9,8 +9,11 @@ import {
   MENU_POPUP_CLASS,
 } from '../shared/popup-class-names.ts'
 
-/** The popup of a menu that may be taller than the room it has: it scrolls instead of running off the window. */
-export const EDIT_MENU_POPUP_CLASS = `${MENU_POPUP_CLASS} max-h-(--available-height) overflow-y-auto`
+/**
+ * The popup of a menu that may be taller than the room it has: it scrolls instead of running off the window. Its corner
+ * is 13px, the item's 8px corner plus the 5px (padding and border) between them, so that the item's corner is concentric.
+ */
+export const EDIT_MENU_POPUP_CLASS = `${MENU_POPUP_CLASS} max-h-(--available-height) overflow-y-auto rounded-[13px]!`
 
 /** The item that opens a submenu: an item, which stays lit while its submenu is open. */
 export const SUBMENU_TRIGGER_CLASS = `${MENU_ITEM_CLASS} data-popup-open:bg-white/10`
@@ -42,9 +45,9 @@ export const TEXT_SIZE_CLASS = {
 /** What the note says when no line is left: quiet text in the place the lines were. */
 export const EMPTY_NOTE_CLASS = 'p-4 text-sm text-neutral-400'
 
-/** The sample popup of the state key: a menu's surface without a position, as wide as its sample's column. */
+/** The sample popup of the state key: a menu's surface without a position, as wide as its sample's column. Its corner is the real popup's 13px. */
 export const SAMPLE_POPUP_CLASS =
-  'w-full rounded-xl border border-white/10 bg-neutral-900 p-1 text-sm text-neutral-100 shadow-[0_16px_48px_rgb(0_0_0/0.55)]'
+  'w-full rounded-[13px] border border-white/10 bg-neutral-900 p-1 text-sm text-neutral-100 shadow-[0_16px_48px_rgb(0_0_0/0.55)]'
 
 /** The shape every row of a sample shares: the real item's, without the pointer's looks. */
 export const SAMPLE_ROW_CLASS =

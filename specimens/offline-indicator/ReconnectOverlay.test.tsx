@@ -77,12 +77,13 @@ function spoken(): string {
 }
 
 /**
- * Says whether the dashboard behind the overlay is set apart.
+ * Says whether the dashboard behind the overlay is set apart. The samples of the key are inert pictures
+ * (`aria-hidden`), which no dashboard is.
  *
  * @returns Whether it is inert.
  */
 function isDashboardInert(): boolean {
-  return container.querySelector('[inert]') !== null
+  return container.querySelector('[inert]:not([aria-hidden="true"])') !== null
 }
 
 test('the open state shows the overlay with the word Disconnected, the constant hint and an inert dashboard', async () => {

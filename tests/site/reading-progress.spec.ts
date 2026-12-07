@@ -281,7 +281,7 @@ test.describe(
         .getByText('Page not complete')
         .isVisible()
       await page
-        .getByRole('checkbox', { name: 'Mark “Introduction” as read' })
+        .getByRole('checkbox', { name: 'Mark "Introduction" as read' })
         .focus()
       await page.keyboard.press('Space')
 
@@ -297,7 +297,7 @@ test.describe(
       expect(opened).toBe(true)
       await expect(page.getByText('4 of 5 blocks unread.')).toHaveCount(0)
       await expect(
-        page.getByRole('checkbox', { name: 'Mark “Introduction” as read' }),
+        page.getByRole('checkbox', { name: 'Mark "Introduction" as read' }),
       ).toBeChecked()
     })
 
@@ -449,8 +449,119 @@ for (const { width, height } of [
         // Assert
         expect(overflow).toBeLessThanOrEqual(0)
       })
+
+      // protects=the table of the sample page reads whole; fails_when=a column shrinks to its letters ("Statio" over "n")
+      test(`${variant}: no word of the page breaks inside itself`, async ({
+        page,
+      }) => {
+        // Arrange
+        await openSpecimen(page, variant)
+
+        // Act
+        const broken = await page.evaluate(() => {
+          const found: string[] = []
+          const walker = document.createTreeWalker(
+            document.body,
+            NodeFilter.SHOW_TEXT,
+          )
+          // Each word of each text a reader sees
+          for (
+            let node = walker.nextNode();
+            node !== null;
+            node = walker.nextNode()
+          ) {
+            // Text that is hidden from the eye is no word to read
+            if (node.parentElement?.checkVisibility() !== true) {
+              continue
+            }
+            // A word whose letters stand on more than one line of its own box
+            for (const match of node.textContent?.matchAll(/\S+/gu) ?? []) {
+              const range = document.createRange()
+              range.setStart(node, match.index)
+              range.setEnd(node, match.index + match[0].length)
+              const lines = new Set(
+                [...range.getClientRects()]
+                  .filter((rect) => rect.width > 0)
+                  .map((rect) => Math.round(rect.top / 4)),
+              )
+              // A hyphen or a dot is a place where a word may end a line
+              if (lines.size > 1 && !/[-./]/u.test(match[0].slice(1, -1))) {
+                found.push(match[0])
+              }
+            }
+          }
+          return found
+        })
+
+        // Assert
+        expect(broken).toEqual([])
+      })
     }
   })
+}
+
+// Each window gets its tests of the arrow and the key's window
+for (const width of [342, 390, 768, 1280]) {
+  test.describe(
+    `level up at ${String(width)} px: the arrow and the key's window`,
+    { tag: '@desktop' },
+    () => {
+      test.use({ viewport: { width, height: 900 } })
+
+      // protects=the arrow points at the block and is no notch in its box; fails_when=the arrow's point lies on the box's edge or above its middle
+      test('the next-block arrow stands 4px or more left of the box and level with its middle', async ({
+        page,
+      }) => {
+        // Arrange
+        await openSpecimen(page, 'level-up')
+
+        // Act
+        const { arrowRight, arrowMiddle, boxLeft, boxMiddle } =
+          await page.evaluate(() => {
+            const arrow = document
+              .querySelector('.b1 .cur path')
+              ?.getBoundingClientRect()
+            const box = document
+              .querySelector('.b1 .face')
+              ?.getBoundingClientRect()
+            // The first block holds the arrow and the box on arrival
+            if (arrow === undefined || box === undefined) {
+              throw new Error('the first block has no arrow or no box')
+            }
+            return {
+              arrowRight: arrow.right,
+              arrowMiddle: arrow.top + arrow.height / 2,
+              boxLeft: box.left,
+              boxMiddle: box.top + box.height / 2,
+            }
+          })
+
+        // Assert
+        expect(boxLeft - arrowRight).toBeGreaterThanOrEqual(4)
+        expect(Math.abs(arrowMiddle - boxMiddle)).toBeLessThanOrEqual(1)
+      })
+
+      // protects=the key's sample is drawn as the page draws the part; fails_when=the window's title breaks over two lines in a narrow cell
+      test('the key sets the title of the not-enough window on one line, as the live window does', async ({
+        page,
+      }) => {
+        // Arrange
+        await openSpecimen(page, 'level-up')
+
+        // Act
+        const { height, line } = await page
+          .locator('.smp .win.is-todo strong')
+          .evaluate((title) => ({
+            height: title.getBoundingClientRect().height,
+            line: Number.parseFloat(getComputedStyle(title).lineHeight),
+          }))
+
+        // Assert
+        expect(height).toBeGreaterThan(0)
+        expect(height).toBeLessThanOrEqual(line + 1)
+      })
+    },
+  )
 }
 
 test.describe('the look of the statics', { tag: '@desktop' }, () => {
@@ -574,10 +685,10 @@ test.describe('the combo-gems page by touch', { tag: '@chromium' }, () => {
 
     // Act
     await page
-      .getByRole('button', { name: 'Mark “Introduction” as read' })
+      .getByRole('button', { name: 'Mark "Introduction" as read' })
       .tap()
     await page
-      .getByRole('button', { name: 'Mark “Route diagram” as read' })
+      .getByRole('button', { name: 'Mark "Route diagram" as read' })
       .tap()
     await page.getByRole('button', { name: 'Next page' }).tap()
 
@@ -609,10 +720,10 @@ test.describe(
 
       // Act
       await page
-        .getByRole('button', { name: 'Mark “Introduction” as read' })
+        .getByRole('button', { name: 'Mark "Introduction" as read' })
         .click()
       await page
-        .getByRole('button', { name: 'Mark “Route diagram” as read' })
+        .getByRole('button', { name: 'Mark "Route diagram" as read' })
         .focus()
       await page.keyboard.press('Space')
 
@@ -621,7 +732,7 @@ test.describe(
         'Combo ×2. 2 of 5 blocks read.',
       )
       await expect(
-        page.getByRole('button', { name: 'Mark “Route diagram” as read' }),
+        page.getByRole('button', { name: 'Mark "Route diagram" as read' }),
       ).toHaveAttribute('aria-pressed', 'true')
     })
   },
@@ -688,7 +799,7 @@ test.describe(
       // Act
       found.push(...(await violationsIn(page, 'arrived')))
       await page
-        .getByRole('button', { name: 'Mark “Introduction” as read' })
+        .getByRole('button', { name: 'Mark "Introduction" as read' })
         .tap()
       found.push(...(await violationsIn(page, 'marked')))
       await page.getByRole('button', { name: 'Next page' }).tap()

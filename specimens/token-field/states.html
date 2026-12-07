@@ -312,7 +312,7 @@
     min-height: 28px;
     padding: 0 10px;
     border: 1px solid #5d82b3;
-    border-radius: 14px;
+    border-radius: 999px;
     background: #1f3350;
     color: #e3efff;
     font-size: 0.8125rem;
@@ -529,5 +529,17 @@
 
   .sp button.btn:active:not(:disabled, [aria-disabled='true']) {
     filter: brightness(0.82);
+  }
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): the label that draws a check box or radio answers a mouse with a press a shade darker, after the hover, an ease over 150ms where motion is welcome. */
+  .sp label.xb:active {
+    filter: brightness(0.82);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp label.xb {
+      transition-property: background-color, border-color, filter;
+      transition-duration: 0.15s, 0.15s, 150ms;
+      transition-timing-function: ease, ease, ease-out;
+      transition-delay: 0s, 0s, 0s;
+    }
   }
 </style>

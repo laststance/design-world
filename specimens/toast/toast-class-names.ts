@@ -5,11 +5,12 @@
  */
 
 /**
- * Where the toasts stand: the last block of the page, held at the foot of the area that scrolls, so that a message is
- * in sight whatever the page's length and lies over nothing it must not hide.
+ * What every toast slot shares: a slot of its own in the page, under the controls that raise the toast and above the key,
+ * with a quiet dashed line that holds the room while no toast is in it (`has-data-kind` hides the line while a toast is).
+ * `relative` is the place the dashed line and a toast that is leaving lie against.
  */
-export const TOAST_HOST_CLASS =
-  'sticky bottom-4 z-10 flex flex-col items-stretch ps-1 pe-3 pt-5 pb-1'
+const TOAST_SLOT_BASE_CLASS =
+  'relative flex flex-col items-stretch ps-1 pe-3 pt-5 pb-1 before:pointer-events-none before:absolute before:inset-x-1 before:top-5 before:bottom-1 before:rounded-xl before:border before:border-dashed before:border-white/15 has-data-kind:before:hidden'
 
 /**
  * Where the toast of the undo and outlined specimens stands: a slot of its own in the page, under the controls that raise
@@ -19,8 +20,15 @@ export const TOAST_HOST_CLASS =
  * so that a message that comes or goes moves nothing under it, and lies over no state of the key. A quiet dashed line
  * holds the room while no toast is in it.
  */
-export const TOAST_SLOT_CLASS =
-  'relative flex min-h-37 flex-col items-stretch ps-1 pe-3 pt-5 pb-1 before:pointer-events-none before:absolute before:inset-x-1 before:top-5 before:bottom-1 before:rounded-xl before:border before:border-dashed before:border-white/15 has-data-kind:before:hidden'
+export const TOAST_SLOT_CLASS = `${TOAST_SLOT_BASE_CLASS} min-h-37`
+
+/**
+ * Where the promo card stands: the same slot, as tall as the card is at its tallest (196px in a phone's 342px stage, with
+ * the 12px its close disc stands above it, the slot's 20px above and 4px below: 14 rem), so that a card that is closed or
+ * brought back moves nothing under it, and the card lies over no state of the key (`pr318-vl-101`: the card stuck to the
+ * window's foot and hid the words of the key's lowest samples).
+ */
+export const PROMO_SLOT_CLASS = `${TOAST_SLOT_BASE_CLASS} min-h-56`
 
 /** The box a toast stands in: a live region that is on the page, with no height, before any words come. */
 export const LIVE_BOX_CLASS = 'min-w-0'

@@ -9,7 +9,7 @@
 
 /** The window of the made-up text editor: the menu bar, the open menu and the document. */
 export const WINDOW_CLASS =
-  'overflow-hidden rounded-xl border border-white/15 bg-neutral-900'
+  'overflow-hidden rounded-2xl border border-white/15 bg-neutral-900'
 
 /** The row of menu names. */
 export const MENU_BAR_CLASS =

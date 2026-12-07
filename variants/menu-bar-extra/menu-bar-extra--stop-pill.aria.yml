@@ -21,15 +21,23 @@
   - paragraph: "Open panels: none"
   - region "States":
     - heading "States" [level=2]
-    - term: Playing
-    - definition: "A red pill: a pulsing dot, \"Playing\" and a stop square. The whole pill is the stop."
-    - term: Hover and focus
-    - definition: The word "Playing" turns into "Stop" and the pill brightens, so a press is no surprise.
-    - term: Waiting for you
-    - definition: An amber pill of the same width says "Waiting for you"; pressing it answers the question.
-    - term: Stopped
-    - definition: An outlined pill with a return arrow says "Clear stop"; pressing it takes the macro back to idle.
-    - term: Idle
-    - definition: A quiet pill says "Idle". It holds no action, and the words stay on screen.
-    - term: Same width
-    - definition: The pill keeps one width in every phase, so the panel buttons beside it never move.
+    - paragraph: Each state of this layout's part of the bar, held still in the same parts as the live bar above. The bar above is the real thing.
+    - list:
+      - listitem:
+        - heading "Playing" [level=3]
+        - paragraph: "A red pill: a dot, \"Playing\" and a stop square (the dot pulses on the live bar). The whole pill is the stop."
+      - listitem:
+        - heading "Hover and focus" [level=3]
+        - paragraph: The word "Playing" turns into "Stop" and the pill brightens, so a press is no surprise.
+      - listitem:
+        - heading "Waiting for you" [level=3]
+        - paragraph: An amber pill of the same width says "Waiting for you"; pressing it answers the question.
+      - listitem:
+        - heading "Stopped" [level=3]
+        - paragraph: An outlined pill with a return arrow says "Clear stop"; pressing it takes the macro back to idle.
+      - listitem:
+        - heading "Idle" [level=3]
+        - paragraph: A quiet pill says "Idle". It has nothing to do, so it answers no pointer, but it stays on the Tab path and the words stay on screen.
+      - listitem:
+        - heading "Same width" [level=3]
+        - paragraph: The pill is as wide in Idle as in Waiting for you, so the panel buttons beside it never move.

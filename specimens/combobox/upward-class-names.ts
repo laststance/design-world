@@ -50,7 +50,7 @@ export const LABEL_ROW_CLASS =
 export const LABEL_CLASS = 'font-semibold text-neutral-100'
 
 /** The readout beside the label. */
-export const READOUT_CLASS = 'text-neutral-300'
+export const READOUT_CLASS = 'text-neutral-300 tabular-nums'
 
 /** The row of the input and its plus button. */
 export const INPUT_ROW_CLASS = 'flex items-center gap-2'

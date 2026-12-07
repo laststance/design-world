@@ -464,9 +464,14 @@
   .sp .key.k-rec {
     background: #e879b9;
   }
+  /* The outline of visible colour is a line in the diagram, so its key is a short line: a hollow square read as an unticked
+     check box, a control to press */
   .sp .key.k-locus {
-    border: 1px solid #767676;
-    background: #1f1f1f;
+    width: 1rem;
+    height: 0;
+    border-top: 2px solid #767676;
+    border-radius: 0;
+    background: none;
   }
   .sp .mode {
     display: none;

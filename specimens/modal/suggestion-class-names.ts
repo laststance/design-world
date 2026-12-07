@@ -10,7 +10,7 @@ export const SOFT_BACKDROP_CLASS =
 
 /** The card: a frosted ground (solid where the browser cannot blur), soft corners, as wide as 620 px. */
 export const CARD_CLASS =
-  'fixed top-1/2 left-1/2 w-[min(38.75rem,calc(100vw-1rem))] -translate-x-1/2 -translate-y-1/2 rounded-3xl border border-white/25 bg-neutral-800 p-5 text-neutral-50 shadow-[0_24px_64px_rgb(0_0_0/0.5)] outline-none supports-[backdrop-filter]:bg-neutral-800/60 supports-[backdrop-filter]:backdrop-blur-2xl data-ending-style:opacity-0 data-starting-style:opacity-0 motion-safe:transition-opacity motion-safe:duration-200 md:p-6'
+  'fixed top-1/2 left-1/2 w-[min(38.75rem,calc(100vw-1rem))] -translate-x-1/2 -translate-y-1/2 rounded-[20px] border border-white/25 bg-neutral-800 p-5 text-neutral-50 shadow-[0_24px_64px_rgb(0_0_0/0.5)] outline-none supports-[backdrop-filter]:bg-neutral-800/60 supports-[backdrop-filter]:backdrop-blur-2xl data-ending-style:opacity-0 data-starting-style:opacity-0 motion-safe:transition-opacity motion-safe:duration-200 md:p-6'
 
 /** The question row: the sparkle at the start and the words beside it. */
 export const QUESTION_ROW_CLASS = 'flex items-start gap-3 pe-10'
@@ -41,7 +41,7 @@ export const TILE_CLASS =
 
 /** The sample of the state key: a small frosted card, on the key's own ground. */
 export const SAMPLE_CARD_CLASS =
-  'flex w-full flex-col gap-2 rounded-xl border border-white/25 bg-neutral-800 p-2 text-xs text-neutral-100'
+  'flex w-full flex-col gap-2 rounded-[17px] border border-white/25 bg-neutral-800 p-2 text-xs text-neutral-100'
 
 /** The answers of a sample: two columns of one width. */
 export const SAMPLE_ANSWERS_CLASS = 'grid grid-cols-2 gap-2'

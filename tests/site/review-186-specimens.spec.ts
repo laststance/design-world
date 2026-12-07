@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
 import { recordedVariants } from './recorded-variants.ts'
+import { filmOfTransitionsWhile } from './transition-film.ts'
 
 /**
  * Holds what the four visual reviews of #186 measured on the specimens of batch 8 (J3 to J9 of their record): each test
@@ -524,6 +525,41 @@ test.describe('the navigation rail', () => {
     )
   }
 
+  /**
+   * Presses Menu and films the transition it starts: the width of the rail's window and of the rail in each picture, one
+   * for each 40 ms of the transition's own length, so that a machine that draws few frames (the iPhone's WebKit on the
+   * runner drew none between the two forms while closing) cannot lose a width the transition passes through. The rail
+   * is read by its layout width and by the width it is drawn at, which a `scale` squeezes and the layout width does not tell.
+   *
+   * @param page - The page.
+   * @returns Each picture's width of the window, and of the rail laid out and drawn, in whole pixels, from the first picture of the transition to the one after it ended.
+   */
+  async function filmAfterMenu(page: Page): Promise<
+    {
+      readonly window: number
+      readonly rail: number
+      readonly railDrawn: number
+    }[]
+  > {
+    const pictures = await filmOfTransitionsWhile(
+      page,
+      'nav[aria-label="Main"], :has(> nav[aria-label="Main"])',
+      async () => {
+        await page
+          .locator('button[aria-label="Menu"]')
+          .evaluate((menu: HTMLElement) => {
+            menu.click()
+          })
+      },
+    )
+    // The first picture is the page before the press, in the form it was in
+    return pictures.slice(1).map(([window, rail]) => ({
+      window: window?.widthPx ?? 0,
+      rail: rail?.widthPx ?? 0,
+      railDrawn: rail?.drawnWidthPx ?? 0,
+    }))
+  }
+
   // A phone, where the open rail lies over the pane, and a laptop, where it pushes the pane
   for (const width of [390, 1280]) {
     test(`opens and closes through more than one width of its window at ${String(width)} px, with the rail itself whole in every frame`, async ({
@@ -534,8 +570,8 @@ test.describe('the navigation rail', () => {
       await openSpecimen(page, '/specimens/navigation-rail--workspace')
 
       // Act
-      const opening = await framesAfterMenu(page, 600)
-      const closing = await framesAfterMenu(page, 600)
+      const opening = await filmAfterMenu(page)
+      const closing = await filmAfterMenu(page)
       const between = (frames: { window: number }[]): number[] =>
         frames
           .map((frame) => frame.window)
@@ -545,13 +581,19 @@ test.describe('the navigation rail', () => {
       // The window passes through widths between the two forms, one way and the other
       expect(between(opening).length).toBeGreaterThanOrEqual(1)
       expect(between(closing).length).toBeGreaterThanOrEqual(1)
-      expect(opening.at(-1)).toEqual({ window: 224, rail: 224 })
-      expect(closing.at(-1)).toEqual({ window: 80, rail: 80 })
-      // The rail is as wide as its form in every frame: nothing is squeezed on the way
+      expect(opening.at(-1)).toEqual({ window: 224, rail: 224, railDrawn: 224 })
+      expect(closing.at(-1)).toEqual({ window: 80, rail: 80, railDrawn: 80 })
+      // The rail is as wide as its form in every frame, laid out and drawn: nothing is squeezed on the way
       expect(new Set(opening.map((frame) => frame.rail))).toEqual(
         new Set([224]),
       )
+      expect(new Set(opening.map((frame) => frame.railDrawn))).toEqual(
+        new Set([224]),
+      )
       expect(new Set(closing.map((frame) => frame.rail))).toEqual(new Set([80]))
+      expect(new Set(closing.map((frame) => frame.railDrawn))).toEqual(
+        new Set([80]),
+      )
     })
   }
 
@@ -600,22 +642,43 @@ test.describe('the navigation rail', () => {
             return
           }
           menu.click()
-          // Part of the way out, the second press turns the move round
-          setTimeout(() => {
+          const pressedAt = performance.now()
+          // The second press comes once the rail is at least half of the way out (152 of the 80 to 224px), which the move's
+          // own width says: a count of milliseconds fell before the move had begun on a phone's engine that is slow to start it
+          const pressAgain = (): void => {
             const before = read()
+            const isHalfWayOut = before >= 152 && before < 224
+            // Not yet half of the way: the next frame asks again, for a second at most
+            if (!isHalfWayOut && performance.now() - pressedAt < 1000) {
+              requestAnimationFrame(pressAgain)
+              return
+            }
             menu.click()
-            const after = read()
-            setTimeout(() => {
-              resolve([before, after, read()])
-            }, 600)
-          }, 80)
+            // The press is drawn by the page's own update, after this task: the width one frame later is where the turned
+            // move goes on from, and a jump to either form shows there
+            requestAnimationFrame(() => {
+              const after = read()
+              // The turned move is over when every transition of the page has ended, whatever the clock says
+              requestAnimationFrame(() => {
+                void Promise.allSettled(
+                  document
+                    .getAnimations()
+                    .map(async (animation) => animation.finished),
+                ).then(() => {
+                  resolve([before, after, read()])
+                })
+              })
+            })
+          }
+          requestAnimationFrame(pressAgain)
         }),
     )
 
     // Assert
     const [before = 0, after = 0, settled = 0] = widths
-    // It was between the forms, did not jump to either at the second press, and ended collapsed
-    expect(before).toBeGreaterThan(80)
+    // It was at least half of the way out, did not jump to either form at the second press (one frame later it stood within
+    // 24px of where it was), and ended collapsed
+    expect(before).toBeGreaterThanOrEqual(152)
     expect(before).toBeLessThan(224)
     expect(Math.abs(after - before)).toBeLessThanOrEqual(24)
     expect(settled).toBe(80)
@@ -643,8 +706,9 @@ test.describe('the glyph of the copy button', () => {
         await new Promise((resolve) => {
           requestAnimationFrame(resolve)
         })
+        // The glyph of the busy ring is the one that arrives at the press, in a cell of its own beside the three that are away
         const computed = getComputedStyle(
-          button.querySelector('span') ?? button,
+          button.querySelector('[data-glyph="copying"]') ?? button,
         )
         return {
           scale: computed.scale,
@@ -681,7 +745,10 @@ test.describe('the glyph of the copy button', () => {
         await new Promise((resolve) => {
           requestAnimationFrame(resolve)
         })
-        const transitions = (button.querySelector('span') ?? button)
+        // The glyph of the busy ring arrives at the press, in a cell of its own beside the three that are away
+        const transitions = (
+          button.querySelector('[data-glyph="copying"]') ?? button
+        )
           .getAnimations()
           .filter((animation) => animation instanceof CSSTransition)
         // The first keyframe of a transition is the value it starts from

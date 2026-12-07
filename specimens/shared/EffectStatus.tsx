@@ -37,7 +37,7 @@ export function EffectStatus({
 }: EffectStatusProps): ReactElement {
   return (
     <div className={panelClassName}>
-      <p className="text-xs text-neutral-300">
+      <p className="text-xs text-neutral-300 tabular-nums">
         State:{' '}
         <strong className="font-semibold text-neutral-50" data-effect-phase="">
           {phaseName}
@@ -50,7 +50,7 @@ export function EffectStatus({
           </>
         )}
       </p>
-      <p className="mt-1 text-sm text-neutral-100" role="status">
+      <p className="mt-1 text-sm text-neutral-100 tabular-nums" role="status">
         {message}
       </p>
     </div>

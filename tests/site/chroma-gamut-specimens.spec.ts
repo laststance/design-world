@@ -1303,6 +1303,34 @@ test.describe('on a touch screen', () => {
     expect(areas.filter(({ isEnough }) => !isEnough)).toEqual([])
   })
 
+  // protects=the key of the outline of visible colour is a line, as the outline is in the diagram; fails_when=the key is a hollow rounded square that reads as an unticked check box; no_claim=the keys of the three triangles
+  test('the key of "All visible colours" is a line and the three triangles keep a filled square', async ({
+    page,
+  }) => {
+    // Arrange
+    await openSpecimen(page, GAMUT_PAGE, 390)
+
+    // Act
+    const keys = await page.locator('.legend .key').evaluateAll((elements) =>
+      elements.map((element) => {
+        const style = getComputedStyle(element)
+        const box = element.getBoundingClientRect()
+        return {
+          height: box.height,
+          fill: style.backgroundColor !== 'rgba(0, 0, 0, 0)',
+        }
+      }),
+    )
+
+    // Assert
+    expect(keys).toEqual([
+      { height: 12, fill: true },
+      { height: 12, fill: true },
+      { height: 12, fill: true },
+      { height: 2, fill: false },
+    ])
+  })
+
   // protects=neither page scrolls sideways on a phone with a touch screen; fails_when=a token or a listing spills past a 390 px window that has a coarse pointer; no_claim=the other windows
   test('both pages hold in a 390 px window with a touch screen without a sideways scroll', async ({
     page,

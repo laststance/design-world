@@ -238,7 +238,7 @@
         /></label>
       </div>
       <div class="win" role="group" aria-label="Hover, held on">
-        <label class="row is-hover"
+        <label inert class="row is-hover"
           ><span class="txt"
             ><b>Show in menu bar</b
             ><small>Keep a small icon in the menu bar.</small></span
@@ -290,7 +290,7 @@
         <label class="row"
           ><span class="txt"
             ><b>Roomy lines</b><small>Add space between lines.</small></span
-          ><input class="swt is-press" type="checkbox" role="switch"
+          ><input inert class="swt is-press" type="checkbox" role="switch"
         /></label>
       </div>
     </section>
@@ -430,7 +430,7 @@
     min-width: 0;
     padding: 16px;
     border: 1px solid #2e2e2e;
-    border-radius: 12px;
+    border-radius: 16px;
     background: #141414;
     overflow-wrap: anywhere;
   }
@@ -721,6 +721,11 @@
   }
   .sp .row:last-child {
     border-bottom: 0;
+  }
+  /* A button on the last row of the window keeps the room its corner needs: 13px and the border are the window's 14px */
+  .sp .win > .row:last-child:has(> .btn),
+  .sp .win > .pane > .row:last-child:has(> .btn) {
+    padding-block: 13px;
   }
   .sp label.row {
     cursor: pointer;

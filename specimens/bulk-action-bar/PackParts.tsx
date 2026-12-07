@@ -378,7 +378,7 @@ export function SelectionActions({
   }
   // An icon below 768 px keeps the words as the button's name, hidden from the eye
   const iconClass = isCompact ? 'max-md:w-11 max-md:px-0' : ''
-  const wordsClass = isCompact ? 'max-md:sr-only' : ''
+  const wordsClass = isCompact ? 'max-md:sr-only tabular-nums' : 'tabular-nums'
   return (
     <>
       <button
@@ -501,7 +501,10 @@ export function PackListMessage({
 }: PackListMessageProps): ReactElement {
   return (
     <div className="flex items-center justify-between gap-2">
-      <p className="min-h-5 min-w-0 text-sm text-neutral-300" role="status">
+      <p
+        className="min-h-5 min-w-0 text-sm text-neutral-300 tabular-nums"
+        role="status"
+      >
         {state.message}
       </p>
       <button
@@ -753,6 +756,8 @@ interface PackPageProps {
   readonly lead: string
   /** The named states of the variant, shown under the live list. */
   readonly states: readonly NamedState[]
+  /** The sentence under the States heading; the one of the variants with check boxes by default. */
+  readonly intro?: string
   /** Whether the end of the page keeps room for a bar that floats over it; not by default. */
   readonly hasFloatingBar?: boolean
   /** The live part: the section with the list. */
@@ -765,7 +770,7 @@ interface PackPageProps {
  *
  * Every one of the five variants renders it once.
  *
- * @param props - The title, the sentence, the states, whether a bar floats and the live part.
+ * @param props - The title, the sentence, the states, the sentence of the key, whether a bar floats and the live part.
  * @returns The page's content.
  *
  * @example
@@ -777,13 +782,14 @@ export function PackPage({
   title,
   lead,
   states,
+  intro = PACK_STATES_INTRO,
   hasFloatingBar = false,
   children,
 }: PackPageProps): ReactElement {
   return (
     <PackPageFrame hasFloatingBar={hasFloatingBar} lead={lead} title={title}>
       {children}
-      <StateKeyList intro={PACK_STATES_INTRO} states={states} />
+      <StateKeyList intro={intro} states={states} />
     </PackPageFrame>
   )
 }

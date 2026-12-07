@@ -72,16 +72,20 @@
                       <code class="nm">color.blue.600</code
                       ><span class="tier">reference</span
                       ><span class="val"
-                        ><i class="sw" style="background: #1d5fbf"></i
-                        >#1d5fbf</span
+                        ><span class="hex"
+                          ><i class="sw" style="background: #1d5fbf"></i
+                          >#1d5fbf</span
+                        ></span
                       >
                     </li>
                     <li>
                       <code class="nm">color.blue.100</code
                       ><span class="tier">reference</span
                       ><span class="val"
-                        ><i class="sw" style="background: #d6e4fb"></i
-                        >#d6e4fb</span
+                        ><span class="hex"
+                          ><i class="sw" style="background: #d6e4fb"></i
+                          >#d6e4fb</span
+                        ></span
                       >
                     </li>
                     <li>
@@ -89,8 +93,10 @@
                       ><span class="tier">system</span
                       ><span class="val"
                         >&rarr; <code>color.blue.600</code> &rarr;
-                        <i class="sw" style="background: #1d5fbf"></i
-                        >#1d5fbf</span
+                        <span class="hex"
+                          ><i class="sw" style="background: #1d5fbf"></i
+                          >#1d5fbf</span
+                        ></span
                       >
                     </li>
                     <li>
@@ -98,8 +104,10 @@
                       ><span class="tier">system</span
                       ><span class="val"
                         >&rarr; <code>color.blue.100</code> &rarr;
-                        <i class="sw" style="background: #d6e4fb"></i
-                        >#d6e4fb</span
+                        <span class="hex"
+                          ><i class="sw" style="background: #d6e4fb"></i
+                          >#d6e4fb</span
+                        ></span
                       >
                     </li>
                     <li>
@@ -107,8 +115,10 @@
                       ><span class="tier">component</span
                       ><span class="val"
                         >&rarr; <code>color.action.primary</code> &rarr;
-                        <i class="sw" style="background: #1d5fbf"></i
-                        >#1d5fbf</span
+                        <span class="hex"
+                          ><i class="sw" style="background: #1d5fbf"></i
+                          >#1d5fbf</span
+                        ></span
                       >
                     </li>
                   </ul>
@@ -123,8 +133,10 @@
                       ><span class="tier">system</span
                       ><span class="val"
                         >&rarr; <code>color.gray.900</code> &rarr;
-                        <i class="sw" style="background: #1b2430"></i
-                        >#1b2430</span
+                        <span class="hex"
+                          ><i class="sw" style="background: #1b2430"></i
+                          >#1b2430</span
+                        ></span
                       >
                     </li>
                     <li>
@@ -132,8 +144,10 @@
                       ><span class="tier">system</span
                       ><span class="val"
                         >&rarr; <code>color.gray.600</code> &rarr;
-                        <i class="sw" style="background: #5a6677"></i
-                        >#5a6677</span
+                        <span class="hex"
+                          ><i class="sw" style="background: #5a6677"></i
+                          >#5a6677</span
+                        ></span
                       >
                     </li>
                   </ul>
@@ -293,6 +307,7 @@
     border-radius: 12px;
     background: #141414;
     overflow-wrap: anywhere;
+    container-type: inline-size;
   }
   .sp .state {
     font-size: 0.875rem;
@@ -372,11 +387,18 @@
     background: #1d3350;
     color: #fff;
   }
-  .sp .pick:has(input:checked)::before {
+  /* The dot is drawn on every chip, an empty ring at rest and a filled one on the chosen chip, so that a choice changes
+     no chip's width or place */
+  .sp .pick::before {
     content: '';
-    width: 8px;
-    height: 8px;
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border: 2px solid #7a7a7a;
     border-radius: 50%;
+  }
+  .sp .pick:has(input:checked)::before {
+    border-color: #7cb7ff;
     background: #7cb7ff;
   }
   .sp .pick:has(input:focus-visible) {
@@ -455,6 +477,7 @@
   .sp .nm {
     grid-area: nm;
     color: #f5f5f5;
+    white-space: nowrap;
   }
   .sp .tier {
     grid-area: tier;
@@ -475,6 +498,13 @@
     color: #b3b3b3;
     font-family: 'Geist Mono', ui-monospace, monospace;
     font-size: 0.8125rem;
+    white-space: nowrap;
+  }
+  /* A swatch and its value are one token: they stand on one line, or the pair moves to the next */
+  .sp .hex {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
   }
   .sp .sw {
     display: inline-block;
@@ -514,11 +544,51 @@
     filter: brightness(0.82);
   }
 
+  /* A card narrower than 24rem (a phone's stage is 308px inside its card) gives the name the whole row: the tier stands
+     under it, and the nested groups indent less, so that no name or value breaks inside */
+  @container (max-width: 24rem) {
+    .sp .tree ul:not(.leaves) {
+      margin-left: 4px;
+      padding-left: 8px;
+    }
+    .sp .leaves {
+      margin-left: 4px;
+    }
+    .sp .leaves li {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: 'nm' 'tier' 'val';
+    }
+    .sp .tier {
+      justify-self: start;
+    }
+  }
+
   /* A set of equal choices stands in one row where its card holds the whole row, and in one column below that, never two
-     and one: the basis is huge under the width of the row and nothing from it on, and each choice keeps its own width. */
+     and one: the basis is huge under the width of the row (437px, the five chips with their dots and gaps) and nothing from
+     it on, and each choice keeps its own width. */
   .sp .row > label.pick {
-    flex: 0 1 calc((373px - 100%) * 999);
+    flex: 0 1 calc((437px - 100%) * 999);
     min-width: max-content;
+  }
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): the label that draws a check box or radio answers a mouse with a hover one shade lighter, also when it is the lit one, a press a shade darker, after the hover, an ease over 150ms where motion is welcome. */
+  @media (hover: hover) {
+    .sp label.pick:has(input:checked):hover {
+      filter: brightness(1.12);
+    }
+  }
+  .sp label.pick:active,
+  .sp label.pick:has(input:checked):active {
+    filter: brightness(0.82);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp label.pick {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        box-shadow 150ms ease-out,
+        color 150ms ease-out;
+    }
   }
   /* A code that is the item of a grid or a flex box is a box of its own: it keeps its parent's line height, which the document's
      rule for a code inside a line (`line-height: 1`) would take away. */

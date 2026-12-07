@@ -22,7 +22,8 @@ export const STEP_HEADING_CLASS =
   'rounded-sm text-lg font-semibold text-neutral-50 outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white'
 
 /** The line that says which step it is: a live region, quiet. */
-export const STEP_COUNT_CLASS = 'text-sm font-medium text-neutral-300'
+export const STEP_COUNT_CLASS =
+  'text-sm font-medium text-neutral-300 tabular-nums'
 
 /** The row of bars that shows how far the welcome has gone. */
 export const BARS_CLASS = 'mt-5 flex gap-1.5'

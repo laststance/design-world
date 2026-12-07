@@ -173,8 +173,8 @@ export const FIGURE_CLASS =
 export const FIGURE_PICTURE_CLASS =
   'block h-52 w-full overflow-hidden rounded-md bg-neutral-950'
 
-/** A figure's caption. */
-export const CAPTION_CLASS = 'text-sm text-neutral-300'
+/** A figure's caption, which names the crop's size in figures that change as the box does. */
+export const CAPTION_CLASS = 'text-sm text-neutral-300 tabular-nums'
 
 /** The layer over the stage while the picture loads or has failed: it stands where the picture was. */
 export const COVER_CLASS =
@@ -182,7 +182,7 @@ export const COVER_CLASS =
 
 /** The pulse of a loading picture's skeleton. */
 export const SKELETON_CLASS =
-  'h-3/5 w-3/5 rounded-lg bg-white/10 motion-safe:animate-pulse'
+  'h-3/5 w-3/5 rounded-md bg-white/10 motion-safe:animate-pulse'
 
 /** The words of the failed picture's cover. */
 export const ERROR_TEXT_CLASS = 'text-sm font-medium text-rose-300'

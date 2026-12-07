@@ -54,7 +54,7 @@ export const PACK_SWAP_TEXT_CLASS =
 
 /** The count, or the delete question, of the swapped row. */
 export const PACK_SWAP_COUNT_CLASS =
-  'text-sm leading-5 font-semibold text-neutral-50'
+  'text-sm leading-5 font-semibold text-neutral-50 tabular-nums'
 
 /** What the delete will do, under its question in the swapped row. */
 export const PACK_SWAP_NOTE_CLASS = 'text-xs leading-4 text-neutral-300'
@@ -83,7 +83,8 @@ export const PACK_SORT_CLASS =
   'inline-flex h-10 any-pointer-coarse:h-11 items-center gap-1 rounded-md pl-2 pr-1.5 text-xs font-semibold tracking-wide text-neutral-200 uppercase hover:bg-white/10 active:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
 /** The count of a header, at its right edge. */
-export const PACK_COUNT_RIGHT_CLASS = 'ml-auto text-xs text-neutral-300'
+export const PACK_COUNT_RIGHT_CLASS =
+  'ml-auto text-xs text-neutral-300 tabular-nums'
 
 /**
  * The chip that says which search and shelf the count belongs to while the toolbar is swapped. It is one line of 16 px,
@@ -106,6 +107,9 @@ export const PACK_KEY_HINT_CLASS =
 /** A text button of a banner or a status line: 44 px on a touch screen, with an underline so that it reads as a button. */
 export const PACK_TEXT_BUTTON_CLASS = `${PACK_UNDERLINED_CLASS} inline-flex h-10 any-pointer-coarse:h-11 items-center rounded-md px-2 text-sm font-medium text-neutral-50 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white`
 
+/** The word Clear with the key it answers to, in a sample of the state key: the text button's box, less its pointer and keyboard looks. */
+export const PACK_SAMPLE_CLEAR_CLASS = `${PACK_UNDERLINED_CLASS} inline-flex h-10 any-pointer-coarse:h-11 items-center rounded-md px-2 text-sm font-medium text-neutral-50`
+
 /** The inspector's row: a pack the pointer or the keyboard can select, with no check box. */
 export const PACK_OPTION_CLASS =
   'flex min-h-14 cursor-default select-none items-center gap-3 border-b border-l-2 border-white/10 border-l-transparent px-3 outline-0 last:border-b-0 max-md:scroll-mb-56 hover:bg-white/5 active:bg-white/15 aria-selected:border-l-white aria-selected:bg-white/10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
@@ -119,9 +123,9 @@ export const PACK_OPTION_CLASS =
 export const PACK_INSPECTOR_CLASS =
   'flex flex-col gap-2 rounded-lg border border-white/10 bg-neutral-900 p-3 md:min-h-48 md:gap-3 max-md:sticky max-md:bottom-2 max-md:z-10 max-md:max-h-[50dvh] max-md:overflow-y-auto max-md:shadow-[0_8px_32px_rgb(0_0_0/0.7)]'
 
-/** The status line under the inspector's list. */
+/** The status line under the inspector's list. Its count changes in place with every pack selected, so its figures are tabular. */
 export const PACK_STATUS_LINE_CLASS =
-  'flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md border border-white/10 bg-neutral-950 px-3 py-1 text-xs text-neutral-300'
+  'flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md border border-white/10 bg-neutral-950 px-3 py-1 text-xs text-neutral-300 tabular-nums'
 
 /** The small remove button of an inspector's member row: a cross with a 44 px target. */
 export const PACK_REMOVE_CLASS =

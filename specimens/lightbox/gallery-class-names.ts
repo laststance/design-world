@@ -74,7 +74,7 @@ export const SAMPLE_TILE_LEFT_CLASS = [
 
 /** One small tile of the closed picture: a drawn square with its caption band at the foot. */
 export const SAMPLE_SMALL_TILE_CLASS =
-  'absolute top-[33px] size-7 overflow-hidden rounded-md border border-white/20'
+  'absolute top-[33px] size-7 overflow-hidden rounded-sm border border-white/20'
 
 /** The dark band at a small tile's foot, where its caption stands. */
 export const SAMPLE_BAND_CLASS = 'absolute inset-x-0 bottom-0 h-1.5 bg-black/80'
@@ -84,7 +84,7 @@ export const SAMPLE_SCRIM_CLASS = 'absolute inset-0 bg-black/80'
 
 /** The viewer of the open pictures: a panel above the scrim. */
 export const SAMPLE_VIEWER_CLASS =
-  'absolute inset-x-5 inset-y-3 rounded-lg border border-white/30 bg-neutral-900'
+  'absolute inset-x-5 inset-y-3 rounded-[11px] border border-white/30 bg-neutral-900'
 
 /** The picture's frame inside the viewer of a picture; it clips what is larger than itself. */
 export const SAMPLE_PICTURE_FRAME_CLASS =

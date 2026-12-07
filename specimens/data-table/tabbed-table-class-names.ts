@@ -30,7 +30,7 @@ export const TAB_CLASS = `flex min-h-10 any-pointer-coarse:min-h-11 shrink-0 cur
 
 /** The count on a tab. */
 export const TAB_BADGE_CLASS =
-  'rounded-full bg-white/15 px-2 text-xs font-medium text-neutral-100'
+  'rounded-full bg-white/15 px-2 text-xs font-medium text-neutral-100 tabular-nums'
 
 /** A button of the toolbar: an outlined dark one, whose first icon takes 2px less room on its side than its words do. */
 export const TOOLBAR_BUTTON_CLASS = `flex min-h-10 any-pointer-coarse:min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-white/20 bg-neutral-900 pr-3 pl-2.5 text-sm font-medium text-neutral-100 hover:bg-neutral-800 data-popup-open:bg-neutral-800 ${ANSWER_CLASS}`

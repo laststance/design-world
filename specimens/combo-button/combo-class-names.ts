@@ -51,11 +51,15 @@ export const POST_CARD_CLASS =
 export const STATUS_WORD_CLASS =
   'inline-flex w-fit items-center rounded-full border border-white/20 px-2.5 py-0.5 text-sm font-medium text-neutral-100'
 
-/** The pinned look of a half in the state key. */
+/**
+ * The pinned look of a half in the state key. The focus look lifts its half over the other (`z-10`), as the live half does
+ * while it has the keyboard, so that the ring stands whole beside the seam.
+ */
 export const PINNED_HALF_CLASS = {
   rest: 'bg-emerald-800 text-white',
   hover: 'bg-emerald-700 text-white',
-  focus: 'bg-emerald-800 text-white outline-2 outline-offset-2 outline-white',
+  focus:
+    'relative z-10 bg-emerald-800 text-white outline-2 outline-offset-2 outline-white',
   press: 'bg-emerald-800 text-white brightness-[.82]',
   off: 'bg-neutral-800 text-neutral-400 shadow-[inset_0_0_0_1px_rgb(255_255_255/0.2)]',
 } as const

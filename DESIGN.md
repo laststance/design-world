@@ -810,7 +810,12 @@ characters (`DW1112`).
   is in the first screen from 831px high, and at 720px high the top 79% of it is. The page scrolls to the rest: the first screen is not narrowed to fit a short
   window, since a narrower stage would draw the specimen's text smaller. Under a coarse primary pointer (a tablet) the
   window is not scaled and keeps its height at any width: the view is 636px high (the 576px window under the label's
-  strip), and the whole stage is in the first screen from 977px high at 768 wide.
+  strip), and the whole stage is in the first screen from 977px high at 768 wide. These figures are of the Drawer's
+  definition set in two lines. It stands at the edge between two lines and three (132 letters in 512px), and the letters
+  of a Linux runner, a little wider than a laptop's, set it in three: the stage then stands 28px lower and every height
+  above is 28px more. The tests of the first screen (`first-screen.spec.ts`, `touch-laptop.spec.ts`,
+  `touch-tablet.spec.ts`) add the lines beyond two that the machine sets (`definitionExtraPx` of
+  `tests/site/entry-definition.ts`).
 - A mobile variant's 390 by 844 window is 844px high at any width (904px under a touch screen's label strip), and
   stands in the middle of the stage at its own size, which the scale of a fine primary pointer leaves and a tablet lays
   out unscaled. The specimen runs on below the first screen; the layout does not shrink it to fit.
@@ -987,6 +992,67 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   rests on colour alone), and the picture says its state in a word.
 - **One name per window width across specimens:** `responsive-layout` takes the names of `breakpoints` (phone, tablet,
   laptop from 1024px, desktop from 1360px), and a unit test reads both.
+- **A button's label of five words or fewer stands on one line at 342, 390, 768 and 1280px, on every specimen page** (the
+  review of round 3, `pr218-wd-102` and `pr251-wd-102`: "BUY THE" over "TAPE" at 390px, "Show the suggestion again" on two
+  lines at 1280px). A button is a `button`, an element with the role of a button or a tab, or a link drawn as a button (a
+  box with a ground, an edge or a ring of shadow); its label is the words it holds. The lines are counted in each box that
+  starts lines of its own, so a title over its figure (two flex or grid items) is two boxes of one line each, and a title
+  that sets `line-clamp` says it takes more than one. A label that stacks on purpose says so: `data-stacked-label="<why>"`
+  on the button itself (the equal-height state of `button-group`, whose subject is a label that wraps). A label keeps its
+  line by `white-space: nowrap` and by room, never by a letter under 13px: a row that wraps, tracks of `minmax(0, 1fr)` in
+  the card, and a button that gives up padding, spacing or size under 30rem. The read opens each folded disclosure to read
+  the buttons in it. Proof: `tests/site/specimen-fit.spec.ts` opens every specimen page at the four widths (`readBrokenLabels`
+  in `tests/site/specimen-fit.ts`) and is proved on pages that are wrong in one way each.
+- **No word of a specimen breaks inside itself at any width, in any text a reader sees** (the review of round 3,
+  `pr264-vl-101` and `pr268-vl-102`: "color.action.prim" and "ary" in the token tree, "Statio" and "n" in a sample table,
+  whole at 390, 768 and 1280px but broken in the stage's 342px). The read covers every text, a name in code and a cell of a
+  table as well as a control or a link, and the text inside each folded disclosure once it is open. A token of more than 24
+  characters, a word broken at a hyphen, a word the browser hyphenates (`hyphens: auto`, which marks the break) and Hangul,
+  kana and han (a line breaks between their letters) are no fault; a box whose subject is where a word breaks says so
+  (`data-breaks-words="<why>"` on it or on the box that holds it: the `break-all` box of `word-break`). A cell's
+  `overflow-wrap: anywhere` is a net for a long address and never what decides where a word breaks: the box grows, stacks
+  its parts or scrolls in a labelled region, so that a name and a value keep one line (`white-space: nowrap`), a table that
+  cannot hold its longest word stands its rows as a stack, and a card too narrow for a name and its tier side by side puts
+  the tier under the name by its own width (a container query: the token tree). Proof: `tests/site/specimen-fit.spec.ts`
+  (`readBrokenWords`), proved on pages that are wrong in one way each.
+- **A choice changes no chip's width or place: the dot of a chip is drawn on every chip, an empty ring at rest and a filled
+  one on the chosen chip** (the review of round 3, `pr264-vl-102`: the chosen chip of the token tree and of the column
+  rules took a leading dot and the chip before it lost it, so that its neighbours moved 1 to 16px on every choice;
+  `color-ramp--steps` draws both and keeps one width). What a chosen chip gains (a dot, a tick, a heavier weight) takes
+  its room on every chip. The ring is the chip's edge colour (3:1 against the chip) and the filled dot the chosen colour.
+  Proof: `tests/site/specimen-fit.spec.ts` chooses every chip of the token tree and of the
+  column rules by mouse, by the arrow keys and by touch at 342, 390, 768 and 1280px and measures every chip again.
+- **A surface inside a surface is under its holder's radius, and concentric where the gap is narrow** (the reviews of
+  #218 and #272, `pr218-mi-101`, `pr272-mi-102`). A surface is a box with a fill (a colour or a picture; an `img`, `video`
+  or `canvas` is one) or a border on all four sides and a rounded corner; its holder is the nearest box above it that is
+  such a surface. The corners are read as the browser draws them (a radius over half a side is cut to half, and two corners
+  that ask for more than their side shrink together). At each corner, where the least distance between the two boxes'
+  edges (padding plus border) is under the holder's radius, the held corner is at most the holder's radius less that
+  distance and never under 2px (a box that fills its holder takes the holder's own corner, no more); where the distance is
+  as wide as the radius, the held corner is under the holder's radius, never equal to it. The holder grows to the held
+  corner, and a sample's radius is never made smaller to fit it; a frame of the specimen's own (a window, a panel, a stage)
+  may take the smaller one instead. Left out of the read: a capsule or a circle (every corner as round as its smaller side
+  allows: its own shape), a box that lies outside its holder (a badge on a corner), a holder with square corners (the next
+  rounded box above holds), a pseudo-element, a ring or an outline that `box-shadow` or `outline` draws, and what lies
+  inside an `svg`. One exemption, `data-own-shape="<why>"` on the element (an empty reason exempts nothing): the outer frame of a drawn device (a phone, a
+  tablet, a watch, a television) keeps the device's own corner, so does an app icon's mask (its corner is a share of the
+  icon's own size, the subject of `app-icons`), and so does the bad example of a specimen whose subject is the fault
+  (`border-radius`, "pinch"); what the box holds is still held to it. Measured on every specimen page at 342,
+  390, 768 and 1280px in parts of ten, with pages that are wrong in one way each (as round, rounder, off the concentric
+  corner, a box that fills its holder, under the floor of 2px, inside a device) beside the right ones:
+  `tests/site/specimen-shapes.spec.ts`. The first read of 2026-12-07 named 318 of 631 pages.
+- **A disclosure's marker is a drawing that differs between open and closed, and turns only where motion is welcome**
+  (the review of #264, `pr264-wd-101`). Every shown `summary` of every specimen page is opened and shut (its `details` put
+  back as the page arrived) and shows the browser's own triangle, an inline `svg`, a box with a border or a ground and no
+  words, or a pseudo-element that draws a border, a ground or a mask; a character is none of them (`content: '+'`), and a
+  summary with `display: flex` or `list-style: none` and no drawing of its own has lost the triangle and says nothing. The
+  marker's shape (its content, box, turn, borders and picture; never its colour alone) differs between the two states, and
+  in a window that asks for reduced motion no part of it has a transition or an animation with a time: the turn is
+  written under `@media (prefers-reduced-motion: no-preference)`. A summary that looks like a button (a menu, a chip, a
+  round button) takes a marker as well (a chevron, or a plus that turns into a cross). Measured on every specimen page at
+  342, 390, 768 and 1280px with the transitions the toggle starts finished at once, and with pages that are wrong in
+  one way each (no marker, a character, the same marker in both states, a turn under reduced motion) beside the right
+  ones: `tests/site/specimen-shapes.spec.ts`.
 
 ### Specimens
 
@@ -1158,8 +1224,9 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   copy of a sentence for a reader or a test to find), so that its box is as tall as the tallest sentence at the width the
   page has now (`specimens/shared/ReservedNote.tsx`; `specimens/shared/ReservedLines.tsx`, which keeps an icon's width in
   front, for an error line under a box); two lists that exchange rows (a workspace to the trash and back) are as tall
-  together whichever way the rows are shared: an empty list says so beside its heading, where it adds no row, and lets go
-  of the gap a row's neighbour would have had (`empty:-mb-2`, `specimens/toast/undo-class-names.ts`). The sentences are
+  together whichever way the rows are shared: each workspace keeps its place in the list while it is in the trash, empty and
+  dashed, and the trash holds the room of four rows (`PLACE_CLASS`, `TRASH_CLASS`, `specimens/toast/undo-class-names.ts`).
+  The sentences are
   read from the model, never typed a second time.
   What a reader types into the line is the one thing that cannot be reserved. The States key, and the
   button that was pressed, are measured against the page's heading before and after every press, at 342, 390, 768 and
@@ -1267,8 +1334,11 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   column. Proof: the sort menu's tests in `tests/site/found-onboarding.spec.ts`.
 - **Focus never falls to the page body.** A control that takes itself away or goes inactive when it is pressed (a Close
   that empties a strip) hands the focus to the control that opened the thing, or to the heading that takes its place. A
-  control with nothing to do stays on the Tab path as `aria-disabled`, not `disabled`, which would drop the focus.
-  Measured as `document.activeElement` after the keyboard press: `tests/site/ten-foot-ui.spec.ts`. A notice that is
+  control with nothing to do stays on the Tab path as `aria-disabled`, not `disabled`, which would drop the focus: the
+  stop of the menu bar extra's macro player (the pill, the ring, the disc) is one real button in every phase and is
+  `aria-disabled` at Idle, so that Enter at Stopped, which takes the macro to Idle, leaves the focus on it (the review of
+  round 3, `pr242-vl-102`). Measured as `document.activeElement` after the keyboard press: `tests/site/ten-foot-ui.spec.ts`
+  and `tests/site/menu-bar-extra.spec.ts`. A notice that is
   answered (a cookie notice's card, bar or dialog) hands the focus to the control that brings it back ("Cookie
   settings"), in the commit of the answer and without scrolling the page (`useNoticeFocus`; a dialog's own
   `finalFocus`); "Cookie settings" hands it on to the notice's first control (`data-specimen-start`), scrolled into
@@ -1286,6 +1356,11 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   `tests/site/waffle-menu.spec.ts`.
 - Read without scripts, a specimen's page says that the specimen runs only as a script, and shows the variant's still
   in its place once the variant has one; until then it promises no picture.
+- **A button that says it opens a panel opens one that is drawn.** The menu bar extra's Steps, Log and Settings buttons
+  lit up and the line said "Open panels: Steps" while the window drew nothing (`pr242-wd-107`, `pr242-mi-102`,
+  `pr367-wd-103`). Each open panel is a region of the made-up window, named by its button, over the grey lines of the
+  screen, whose height does not change when it comes or goes; it fades under `no-preference` only and a second press, or
+  Escape, closes it. Proof: `tests/site/menu-bar-extra.spec.ts`.
 - **What a specimen says is what its pixels do** (the review of #187, groups Q and T2). A figure that a specimen states (a
   colour, a chroma, a hue, a lightness, a distance, a limit, an angle, a count, a height, a ratio, a curve, the markup
   it prints) is what the painted page has, and the specimen's spec reads it back from what the browser draws (a decoded
@@ -1441,6 +1516,72 @@ top: Npx` where it stood lower), or is a block of its own (`flex w-fit`, `block 
     drawing inside the container, which computes to pixels and inherits; the rest of the drawing takes shares of it
     (`calc(var(--u) * 3)`). Forty-nine `cqw` in eight containers took a third of a second to lay out on one machine and
     a second on another, and the page was not ready for two (`specimens/top-shelf/home-screen-band.html`).
+- **A page arrives at rest, and `?state=open` is what a reader's actions make** (the review of #245 and #356, `pr245-mi-101`,
+  `pr245-dr-102`, `pr220-wd-101`, `pr356-mi-101`, `pr356-dr-101`, `pr356-vl-101`). An open state that a reader's own
+  actions would make takes the page away from the reader: the save bar stood raised over a name already typed over
+  (`Fieldnote Beta` under the saved `Fieldnote`) while its key said "Change the name above to raise the live bar", and the
+  TV remote arrived after five presses, its line saying "Button: Right" and its window panned to tile 6 of 7 with the title,
+  Home and Play off the screen at 342, 390 and 768px. A page whose still is a state that presses, typing or taps make
+  arrives at rest (`stillState: "closed"`; the save bar, the TV remote, the touched TV screen and the habit log), the
+  actions are one press away and a named state of the key, and `?state=open` gives the state that the presses make. The
+  still and the accessibility tree of such a variant are its arrival, the rest state, since a still stands for what a
+  reader meets first; no recording keeps the open state, so every rule of every page reads both addresses
+  (`withOpenStates` of `tests/site/built-pages.ts`: the axe run of each variant, the fit, faces, controls, document,
+  utilities and shared-parts reads, the curly marks and the rules of the site). A layer
+  that is the entry itself (a menu, a dialog, a list, a panel) may stand open on arrival, and a live line that the open
+  state owns (a toast, an overlay a lost connection raises, a wait that runs by itself) says so in its markup,
+  `data-open-by-design="<why>"` on the line or a box above it. Measured as the live lines (`role="status"`,
+  `role="alert"`, `output`, `aria-live`) of every variant whose file says `stillState: "open"`, at 342 and 1280px: they
+  are the lines of the same page at `?state=closed`, or an open layer stands on the arrival that the closed page lacks.
+  Proof: `tests/site/specimen-arrival.spec.ts`.
+- **A number that changes in place is set in tabular figures** (the review of #218, `pr218-mi-102`). A count, an angle, "Page
+  1 of 2", "n of 10 rows ticked" and "Trash (n)" that a press changes move the words beside them when their digits are of
+  different widths: the tilt's angle line was 148.6px for 1.1 degrees, 168.1px for 4.4 and 166.8px for 8.8, a jump of
+  19.5px of a centred line. The element whose digits change carries `tabular-nums` (`font-variant-numeric` in a static
+  specimen's style; the served Albert Sans has the `tnum` feature, "Typefaces"), or is set in Geist Mono. The document sets
+  no figures of its own: a rule for the live lines (`role="status"`, `role="alert"`, `aria-live`, `output`) in
+  `@layer base` was measured over all 631 pages at 342, 390, 768 and 1280px and changed the boxes of 37 pages (289 elements'
+  widths, a drawer's column by 100px, one new overflow), and the same rule on the whole body changed 287 pages and the line
+  count of 30, so each specimen sets the figures of its own numbers. Measured as every element whose digits
+  changed while each control of a page was pressed once (the words around them the same, a number in place and no sentence
+  swapped for another), in the proportional face, at 1280px: `tests/site/specimen-numerals.spec.ts`. The read has three
+  limits, and no other: it presses the first thirty controls of a page (a calendar's days or a table's rows show the same
+  of each kind), it does not press a control that an earlier press took away, and a press that leaves the page ends the
+  round of that page. A form with a password box is pressed like any other, its sending button too.
+- **A press on a link that leads inside a specimen leaves the page where it is, and a press on a control throws nothing
+  from under the pointer; one read presses every shown one** (the reviews of #242, #264, #265, #279, #306 and #318:
+  `pr242-vl-104`, `pr242-wd-102`, `pr264-vl-103`, `pr265-wd-104`, `pr306-wd-102`, `pr279-wd-101`, `pr318-wd-102`,
+  `pr306-wd-101`, `pr265-wd-105`). A made-up application's link has nowhere to go (a menu row, a header's Download,
+  "open the app"), and 397 static specimens give it the specimen's own top, `#sp-top`, the `id` of the `main` that holds
+  it: a browser answers with a jump that puts the top of the `main` at the top of the window, and the pressed link left
+  the screen by 189 to 1113px. The specimen host installs `specimens/fragment-links.ts` (as it does `focus-reveal.ts`),
+  which answers a press on a link to a place of the page. The specimen's own top (its `main`, the empty place, `top`)
+  that holds the link is called off: no scroll, no change of address, the focus stays on the link. Any other place, one
+  that holds the link too (the group of lines that a blame view's message selects), takes its `:target` state, and the
+  window and every box that scrolls around the link and the place go back where they stood in
+  the scroll event that the browser sends before it paints the next frame (Chromium's screencast paints no frame at the
+  place; the order of the events is the same in the three engines). A link or a button whose subject is the scroll or
+  the focus's move to a far place (a skip link, an error summary's link to its field, a dot of a snapping scroller, a
+  link of a page list or of a table of contents that a scroll spy follows, the policy that a notice links to, a button
+  that takes the reader past a list to the footer, a follow-up that puts the focus on the heading it names) carries
+  `data-scrolls-by-design="<why>"` on that one control, with the reason in the attribute: the host leaves it to the
+  browser and the read does not press it. A mark on a box above a control exempts nothing: each control of a list of
+  such links carries its own (`tests/site/specimen-presses.spec.ts` proves a link under a marked box is pressed and
+  named, and `specimens/fragment-links.test.ts` that the host holds its press). A press that
+  its page already answered (`preventDefault`), one with a modifier key or another button, a link with a `target` and a
+  link in an `inert` part are left alone. `tests/site/specimen-presses.spec.ts` presses every shown `a[href^="#"]`, each
+  brought to the window's middle first, by a mouse at 1280 and by a finger at 390, and wants the link within 40px of
+  where it was 100ms after the press. It presses every shown button, `[role=button]`, summary and field the same way on
+  one load of the page (each is numbered first, so that a removed one does not shift the others; a control that an
+  earlier press took away or covered, the Delete of a dialog that Cancel closed, is pressed on a fresh load; a field
+  whose label says "Type <the words> to" is filled first, so that the control it keeps off is pressed on), and wants the pressed
+  control within 40px of where it was and, past 8px, still holding the point of the press (a Delete that a line above
+  moved by 23px is no longer under the pointer), the window to stay within 40px when the control is gone, and no other
+  control named remove, delete, trash, discard, clear, erase or archive under the point after 100ms. It reads the
+  controls that stand on arrival: the items of a menu and the buttons of a dialog that a press brings are pressed only
+  when the page arrives with them. The proofs are small pages built with `setContent`, each wrong in one way (a link to
+  a far place, a line inserted above a button, a press that sends the focus to a far field, a Remove that slides the
+  next Remove under the pointer, a gate that keeps a button off) beside a page that is right.
 
 ### Motion and place in a specimen
 
@@ -1672,8 +1813,29 @@ and inline drawers) or in a narrow column needs nothing of its own: the list has
   key drawn the old way to prove the measure.
 - The live specimen is the real thing, and the key is the page naming what each look is. A sample is held in its state
   by plain classes, not by the pointer, the keyboard or the board.
-- A sample is a picture: `aria-hidden`, with nothing in it that takes focus, so that it is never a Tab stop
-  (`tests/site/specimen-keyboard.spec.ts`).
+- A sample is a picture: `aria-hidden` and `inert`, with nothing in it that takes focus, so that it is never a Tab stop
+  (`StateKeyList` draws every React sample so; a static key writes `inert` on the sample's box, or on the held copy that
+  holds a control, "Specimens: feedback, motion and states"). `tests/site/specimen-keyboard.spec.ts` fails on a Tab stop
+  in any held class and in any `aria-hidden` box: the Rest sample of `anti-design--page` (a live button and a field) was a
+  stop with neither.
+- **A sample of a part that has several layouts is that part, drawn by the part's own function.** The five bars of the
+  menu bar extra draw each sample with the layout's own `children(bar)` and `lead` on a bar-like ground, in a fixed phase
+  and with no-op handlers; a state that only the pointer or the keyboard gives (the stop's "Stop", the name under a disc,
+  the fan) is held by a `data-held` mark that the part reads beside its `group-hover`, so that the key can never differ from
+  the live part. `tests/site/menu-bar-extra.spec.ts` reads the names of the key's states at 342, 390, 768 and 1280px.
+- **Every state of the key has a sample, and a key names only states.** The section whose `h2` says "States" is a list
+  of items, each a pinned sample over its name and its sentence: a `dl` of cards of words (the menu bar extra's five bars
+  and the five recurring-event pages had one) shows no state. A name that is no state of the thing (a width that stays,
+  "Small screens"; a line the page writes, "Next added") is not in the key, or its sample shows what it names (two pills
+  of one width). Proof: `tests/site/specimen-shared-parts.spec.ts` reads every specimen page for a `States` heading, React
+  or static, and fails on an item with no drawn `aria-hidden` box.
+- **A sample's words break as the page's own.** A name, a label, a title or a date (5 to 32 characters) takes no more
+  lines in a sample than the same words take in the live part, at 342, 390, 768 and 1280px: a date in a cell that wraps
+  ("Mar" over "5"), a title in a column of 100px, a window title that takes two lines in a sample and one in the page are
+  a picture of a thing the thing is not. A sentence takes the lines its column gives it and is no part of the rule. A
+  sample takes the live part's own class list (`CELL_CLASS`, not a copy that wraps). Proof:
+  `tests/site/specimen-shared-parts.spec.ts` counts the lines of every such text that a key's sample shares with the live
+  part.
 - A key of four states stands two and two (or four in a row), never three and one: where the shared list's three columns
   from 1024px would leave one card alone, the specimen sets two columns in its own `StateKey.tsx`
   (`lg:[&_ul]:grid-cols-2`). Proof: `tests/site/status-specimens.spec.ts` and `tests/site/applied-filters.spec.ts`.
@@ -1681,6 +1843,14 @@ and inline drawers) or in a narrow column needs nothing of its own: the list has
   only them: a state it does not have is not in the key (a page with no check box names no check-box state), and the key
   stands under the stage, not in a sentence (`tests/site/reading-progress.spec.ts`, `bulk-action-bar.spec.ts`,
   `mui-layouts-b.spec.ts`).
+- **A key shared by sibling variants draws each variant's own part, whole** (the review of #268, `pr268-dr-101`,
+  `pr268-wd-101` and `pr268-wd-102`). The five image-well variants shared one list of samples, drawn for the two that
+  have a well as wide as the page (the gallery and the quick change); the compact, preview and presets variants have a
+  96 by 64px thumbnail with its name beside it, and their key drew a wide well with a "Dunes" chip, Dusk as the dunes
+  and a Tile layout that showed one picture. A shared key is a function of the variant's part (`wellStatesOf` of
+  `specimens/image-well/well-states.tsx`), and a card, a picture or a layout in a sample is the live one: the thumbnail
+  of Dusk is the harbour that the live card draws, and a Tile swatch repeats its picture. Proof:
+  `tests/site/key-samples.spec.ts`.
 
 ### Check cards
 
@@ -1703,6 +1873,11 @@ both through `features/entry/EntryFirstScreen.astro`.
 - The first screen is rendered on the server for every variant at once; CSS shows the one that `data-entry-variant`
   names, which the inline head line sets from `?variant=` before the first paint.
 - The measures of "The first screen" and "The stage" hold on every page that uses it.
+- **An entry opens on its own variant.** The order of an entry's variants is `position` in their files; where positions do
+  not say, the entry's own variants (`origin: original`) come before the finds and the trials, each group by title.
+  Variants with no position sorted by title alone, so Menu bar extra opened on "Icon ring", a tried idea, with its own
+  "Menu bar extra states" third, and Toast on "Outlined toast with a corner badge" (`pr242-dr-102`: 21 entries opened on a
+  find or a trial). A variant that should come first writes `position: 1`. Proof: `lib/catalog.test.ts`.
 
 ## Colours
 
@@ -2333,11 +2508,15 @@ no list of exceptions kept in a test.
   that also names a held-on class (`.is-hover`) is split in two: the held-on class stays outside the media query, so
   that the picture of the state is the same on every device. Test: `specimen-rules.test.ts`.
 - **A held-on state is a picture.** A specimen shows a state that can only be reached by acting (hover, focus, press,
-  drag) held on by a class (`is-hover`, `is-focus`, `is-active`) beside its name, as the state key does ("State
-  key"). A held-on copy of the focus is `inert`, so that Tab never lands on a control that already looks focused,
-  a press on it takes no focus, and the accessibility tree does not list a second copy of the control. Tests:
-  `specimen-rules.test.ts`, and the walk of `tests/site/specimen-keyboard.spec.ts`, which fails on a Tab stop inside
-  `.is-focus`.
+  drag) held on by a class (`is-hover`, `is-focus`, `is-active`, `is-pressed`, `is-press`, `is-drag`: the one list is
+  `lib/held-states.ts`) beside its name, as the state key does ("State key"). A held-on copy of any of them is `inert`,
+  so that Tab never lands on a control that already looks hovered, pressed or focused, a press on it takes no focus, and
+  the accessibility tree does not list a second copy of the control; `inert` stands on the outermost held element that
+  holds a control. A copy that is only `aria-hidden` with a live link or button inside is still a Tab stop. The round-3
+  review found 135 static files with a live copy of a hover or a press while only `is-focus` was read
+  (`pr218-wd-101`, `pr218-dr-101`, `pr242-wd-103`). Tests: `specimen-rules.test.ts` (every static specimen, every held
+  class, proved on a copy of each kind), and the walk of `tests/site/specimen-keyboard.spec.ts`, which fails on a Tab stop
+  inside any held class and inside any `aria-hidden` box (a key's sample too).
 - **Every control answers a mouse.** With a mouse, each operable control of a specimen (a button, a summary, a link
   with an address, a tab, a menu item, an option, a switch, and the label that draws a check box or a radio) shows
   three things, all of them at 1280 px wide and with no preference about motion: a **hover** (a shade lighter, under
@@ -2352,7 +2531,13 @@ no list of exceptions kept in a test.
   part once (`QUIET_BUTTON_CLASS` in `specimens/shared/class-names.ts`), never a copy of it in each specimen. Test:
   `tests/site/specimen-feedback.spec.ts` moves a mouse over every control of every specimen page and compares the pictures
   of the control at rest, hovered and pressed. A check box that the browser draws itself, with no label round it, answers
-  a mouse in the browser's own way and is left to it.
+  a mouse in the browser's own way and is left to it. **The walk reads the controls that a label or Base UI draws:**
+  a Base UI radio and check box is a `span role="radio"` or `role="checkbox"` (not a `button`), and a static specimen
+  hides its input with `.sp input.vh { pointer-events: none }` and lets its `label` draw the choice, so the walk asks the
+  pointer of the element that draws the control (the label) and not of the hidden input: it read the input and passed every
+  lit tile, pill and square that showed no hover (the review of round 3, `pr272-mi-101`, `pr268-vl-104`, `pr319-vl-101`: the
+  walk listed 135 pages that it had passed). Proof: `tests/site/specimen-feedback.spec.ts` builds a lit radio and a lit
+  label with no hover and finds both.
 - **A control that stays lit shows a hover of its own, and a press stands after the hover.** The current page, the open
   popup's trigger, a pressed toggle and a ready key cap already stand on a lit ground, and a hover that is the same
   ground (`hover:bg-white/10` under `aria-[current=page]:bg-white/10`) shows nothing: eight specimens had it. The lit
@@ -2360,8 +2545,14 @@ no list of exceptions kept in a test.
   button laid over a pill or a ring carries the shade itself (`OVERLAY_BUTTON_CLASS`, `specimens/menu-bar-extra/class-names.ts`):
   the pointer is on the button, and the box under it eases nothing the button can be asked about. In a style sheet of a
   static specimen the `:active` rule stands after the `:hover` rule, since a pressed control is hovered too and the later
-  rule of equal weight wins; `summary:hover` written last made the press look like the hover. Test:
-  `tests/site/specimen-feedback.spec.ts`.
+  rule of equal weight wins; `summary:hover` written last made the press look like the hover. A choice that a label draws
+  and that is lit by `:has(input:checked)` (specificity 0,3,1) outranks the label's `:hover` and `:active`, so the lit look
+  writes its own (`:has(input:checked):hover`, `:has(input:checked):active`); in a class list, `data-checked:` beats `hover:`
+  and the lit hover is `data-checked:hover:` and never the lit colour again (`data-checked:hover:bg-neutral-100` under
+  `data-checked:bg-neutral-100` was the shared choice switch, 24 pages). Test:
+  `tests/site/specimen-feedback.spec.ts`, and `specimen-lit-hover.test.ts`, which reads every class list of the specimens
+  and fails on a lit variant (`data-checked:`, `aria-pressed:`, `aria-selected:`, `data-popup-open:` and the others) whose
+  hover is its lit look again (the selected row of the data grid and the open trigger of the three dots had it).
 - **A dim control keeps its words at 4.5 to 1.** An `aria-disabled` control is no `disabled` one, so axe reads its words
   (`color-contrast`), and a sample of the key is no control at all: the Apply button dimmed as 45% of a light ground with
   grey words (`text-neutral-700`) held 2 to 1, the dim Share's `text-neutral-500` 4.1 to 1, and the save bar's dim Save
@@ -2370,7 +2561,10 @@ no list of exceptions kept in a test.
   `text-neutral-400` on the panel: 8 to 1; `bg-emerald-700/50` with `text-neutral-200`: 8 to 1), never by words alone sunk
   toward the ground and never by `opacity` on a control that holds words. Test: `tests/site/set-g-specimens.spec.ts` runs
   axe on the overrides panel closed and open at 390, 768 and 1280px, and on a touch screen at 768 and 1024px on the panel
-  and the save bar, unsaved and after Save.
+  and the save bar, unsaved and after Save. The same holds for the small words of a row on a lit ground: a description or a
+  trailing hint in `text-neutral-400` measures 3.7 to 1 on the pressed row (`bg-white/20`) and 4.4 to 1 on the chosen one
+  (`bg-white/15`), so the action list's are `text-neutral-300`; and the accordion's disabled header, live and pinned, is
+  `text-neutral-400` (`text-neutral-500` held 3.8 to 1, which axe read on a tablet, where the key is in the window).
 - **A movement is drawn by the graphics processor.** A specimen moves `transform` (`translate`, `scale`, `rotate`),
   `opacity`, `filter` and colours, and never a layout property: `top`, `right`, `bottom`, `left`, `inset`, `width`,
   `height`, `min-*` and `max-*`, `margin*`, `padding*`, `gap`, `font-size`, `line-height`, `letter-spacing`, `flex*`,
@@ -2403,6 +2597,12 @@ no list of exceptions kept in a test.
   recorded accessibility tree (`variants/**/*.aria.yml`) and fails on a control whose name opens with one, and reads
   every static specimen and fails on an alternative text that opens with a pictograph or a space: a merge once gave
   nine specimens their glyphs back, which only the comparison of the trees in a browser showed.
+- **A field that has no outline of its own shows its focus on the surface round it.** The grown search bar's field is
+  `focus-visible:outline-0`, since the bar is the surface, and drew nothing at all when it took the focus: a caret and
+  the selected words, which a Tab selects in Chromium, Firefox and desktop WebKit and does not select on a phone. The box
+  that holds it draws the focus mark when the field inside has it (`has-[input:focus-visible]:outline-2
+has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-white`, as the image well does). Test: the
+  walk of `tests/site/specimen-keyboard.spec.ts` reads a stop whose focus changes nothing that the page draws.
 - **A group's focus is written as a selector, never as `group-focus-within:`.** Tailwind writes that utility as
   `:is(:where(.group):focus-within .x)`, a form that WebKit keeps on its list of rules that depend on the focus: on every
   focus change of every page that carries the style sheet (the site's one sheet holds the utilities of every specimen)
@@ -2528,6 +2728,15 @@ min-width: max-content`: the basis is huge under the row's own width, so that ea
   white space (`pre-wrap`) printed the source's own line breaks and the eight spaces of its indentation in five
   specimens. Test: `specimens/code-samples.test.ts` reads every static specimen: a `code` outside a `pre` that keeps
   white space holds no line break, and no line of a `pre` begins with eight spaces or more.
+- **A swatch keeps its edge where it meets a ground within 1.3 to 1 of it** (the review of round 3, `pr292-mi-101`,
+  `pr268-mi-102`). The 950 step of every colour ramp (about 1.1 to 1 on its card) and the dark thumbnails of the image well's
+  presets ("Dusk": rgb(24, 27, 31) on rgb(20, 20, 20)) vanished into the card with no outline, border or shadow. A box
+  whose fill is what it shows, a swatch or a picture's thumbnail, has a 1px inside edge of white at 10%
+  (`box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1)`, Tailwind's `ring-1 ring-inset ring-white/10`), which a light step
+  does not need and does not show. Proof: `tests/site/specimen-swatches.spec.ts` reads every step of the ramp and every
+  thumbnail of the presets and the gallery, and builds a page with a dark swatch and no edge to prove the measure. The
+  survey of 2026-12-07 found 33 more pages with a flat box of 20px or more within 1.3 to 1 of its ground and no edge
+  (wireframe parts, dots, overlays: most are drawings and are no swatch); they are listed in issue #391.
 - **A scrim and the card it dims fade as one.** The layer behind a modal and the card (or the layer that holds the card)
   take one duration and one curve in both directions: the shared scrim's 300ms in and 150ms out on `--ease-out`
   (`SCRIM_FADE_CLASS`, `specimens/shared/modal-class-names.ts`), or the dialog's 200ms on `ease-out`
@@ -2561,7 +2770,9 @@ antialiased`, `-moz-osx-font-smoothing: grayscale`), breaks a heading in balance
   five menu-bar-extra bars, made to end in an ellipsis on one line, took two and three lines at 342 and 390px, and the
   numbers and units that a specimen keeps on one line broke. The document writes `text-wrap-style` alone, and never a
   `white-space`, a `text-wrap` or a `text-wrap-mode` on a text element; a specimen that wants a plain wrap on its own
-  text writes `text-wrap-style: auto`. Test: `specimens/specimen-document.test.ts` reads the document's rules, and
+  text writes `text-wrap-style: auto`. A specimen whose subject is the length of a line (the text columns) does: WebKit's
+  `pretty` breaks a short paragraph again so that its last line is not short, and takes words from the lines before it
+  (18 characters in a column of 192px, where Chromium and Firefox kept 22 or more). Test: `specimens/specimen-document.test.ts` reads the document's rules, and
   `tests/site/specimen-document.spec.ts` computes `white-space` of a `truncate` and a `whitespace-nowrap` on each of
   those elements in the document, on a real specimen page, and on a page that is wrong in this way.
 - **A specimen drawn in the stage starts at its sample.** The entry page above the stage says what the thing is, so a
@@ -2778,3 +2989,38 @@ more>"`, and the test leaves that file out: a rule has no list of exceptions kep
   drawn as the button, so that Escape closes the list, a pick closes it, a keyboard opens and moves through it, and a phone
   shows its own picker; the open list is shown as a picture (`inert`, `aria-hidden`), the way a held-on state is. Test:
   `tests/site/pop-up-button.spec.ts`.
+- **One-off faults of how single specimens behave** (the version round 3, slice S3: `pr318-vl-101`, `pr318-dr-101`, `pr318-wd-101`,
+  `pr318-wd-102`, `pr318-mi-101`, `pr265-dr-101`, `pr265-mi-102`, `pr265-wd-105`, `pr251-wd-101`, `pr265-wd-103`, `pr265-mi-103`,
+  `pr265-dr-102`, `pr306-wd-103`, `pr306-wd-101`, `pr279-wd-101`, `pr279-wd-102`). What each page does is held by a test of
+  its own, in `tests/site/interaction-one-offs.spec.ts`, and each rule above holds for it as it holds for the others. The
+  decisions that the rules left open: a row that goes to the trash leaves its **place** standing, empty and dashed, until it
+  is put back (the undo toast's list: no row slides, by a mouse, a finger or the keyboard, so the key and every Move to trash
+  stay where they were), and the trash holds the room of four rows from the first frame; a list with one trash and an Undo in
+  its foot (the resource list) leaves the **room** of a row that a press removed until the pointer leaves the list (a finger's:
+  1.5 seconds later), puts the focus on the next row's Remove button and scrolls nothing (`focus({ preventScroll: true })`),
+  and never on a control in the foot, which scrolled the window 365px; a toast comes and goes by `data-phase` (`entering`,
+  `shown`, `leaving`, 200ms on `opacity` and `translate`), a toast that replaces another leaves under it so that the two
+  cross-fade, a toast that is on the page when the specimen opens has no entrance, and a toast that leaves is `inert` and
+  hidden from assistive technology from its first frame (`specimens/toast/use-toast-layers.ts`; one frame under reduced
+  motion); the promo card stands in a slot of its own above the key like the other toasts; a dialog's waiting line stands
+  **under** its buttons, over an invisible copy of its sentence, so that the centred card does not grow when the work starts
+  (`specimens/confirmation-dialog/WorkingLine.tsx`; it takes 20px of the card's foot, since a phone's 342px stage leaves the card 28px
+  of the 576px its window gives it, and a card that outgrew them scrolled its body with no sign of more); the virtual keyboard sticks to the foot of the screen while it is raised
+  and only a field that it would cover is scrolled above it (`scrollDeltaToClearKeyboard`), so that a press on a field in view
+  moves nothing; a copy button's glyphs all stand in one cell and cross-fade, so that the button is never empty between two
+  of them, and its refusal line names the keys that copy by hand only where the main pointer is not a finger; a log that is
+  read from its end opens on its last lines (a column that stacks from its foot, `flex-direction: column-reverse`, with a scroll
+  shadow at the edge it opens past, so that the area says there is more above); a
+  catalogue page holds 24 cards, so that its grid is taller than a laptop's window and the one box that scrolls; a
+  quick-action menu that the keyboard opened has its first shortcut focused; the label of a button on a rail stands on one
+  line. Test: `tests/site/interaction-one-offs.spec.ts` reads each of them, and fails on the build of f916adbc.
+- **A focused row has one ring, and a layer that lies over a page has an edge of its own** (the visual review of version 1,
+  round 3, `pr242-wd-106` and `pr279-wd-104`). The HUD settings rows drew two rings round a focused slider, the row's
+  rounded one and the slider's own square one poking out below it: a control inside a row that rings itself
+  (`.row:has(input:focus-visible)`) draws none (`outline: none` on the input), so that one ring says where the focus is. The
+  docs layout's "On this page" panel lay over the article on the article's own ground, with a rule of 10 per cent white and a
+  shadow that a dark ground hides, and its edge cut the title through its letters: a panel that opens over a page takes a ground
+  a step lighter, a rule of 2px, and the page under it is dimmed by a filter (`brightness(0.5)`, a fade of 200ms only for a
+  reader who welcomes motion). A "dimmed" sample of a bar that floats over a page has an opaque ground, since the page's lines
+  that ran through its words read as a struck-through bar. Test: `tests/site/hud-panel.spec.ts` (one ring in each of the five
+  variants, the dim bar's ground) and `tests/site/found-layout.spec.ts` (the panel's edge).

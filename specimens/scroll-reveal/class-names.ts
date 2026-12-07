@@ -50,10 +50,10 @@ export const PAGE_TITLE_CLASS = 'text-xl font-semibold text-neutral-50'
  * is marked shown. With less motion asked for, a block that changes status is in its new place at once.
  */
 export const BLOCK_CLASS =
-  'flex min-h-32 items-center gap-4 rounded-xl border border-white/10 bg-neutral-900 p-4 group-data-[reveal=waiting]/reveal:translate-y-6 group-data-[reveal=waiting]/reveal:opacity-0 motion-safe:group-data-[reveal=revealing]/reveal:transition-[opacity,translate] motion-safe:group-data-[reveal=revealing]/reveal:duration-500 motion-safe:group-data-[reveal=revealing]/reveal:ease-out motion-safe:group-data-[reveal=revealed]/reveal:transition-[opacity,translate] motion-safe:group-data-[reveal=revealed]/reveal:duration-500 motion-safe:group-data-[reveal=revealed]/reveal:ease-out'
+  'flex min-h-32 items-center gap-4 rounded-lg border border-white/10 bg-neutral-900 p-4 group-data-[reveal=waiting]/reveal:translate-y-6 group-data-[reveal=waiting]/reveal:opacity-0 motion-safe:group-data-[reveal=revealing]/reveal:transition-[opacity,translate] motion-safe:group-data-[reveal=revealing]/reveal:duration-500 motion-safe:group-data-[reveal=revealing]/reveal:ease-out motion-safe:group-data-[reveal=revealed]/reveal:transition-[opacity,translate] motion-safe:group-data-[reveal=revealed]/reveal:duration-500 motion-safe:group-data-[reveal=revealed]/reveal:ease-out'
 
 /** The colour square before a block's title; each block gives it its own colour. */
-export const SWATCH_CLASS = 'size-14 shrink-0 rounded-xl'
+export const SWATCH_CLASS = 'size-14 shrink-0 rounded-md'
 
 /** A block's title. */
 export const BLOCK_TITLE_CLASS = 'text-base font-semibold text-neutral-50'
@@ -63,7 +63,7 @@ export const BLOCK_TEXT_CLASS = 'mt-1 text-sm text-neutral-300'
 
 /** The sample frame: a small container that clips what stands outside it. */
 export const SAMPLE_FRAME_CLASS =
-  'relative h-28 w-full overflow-hidden rounded-lg border border-white/15 bg-neutral-950'
+  'relative h-30 w-full overflow-hidden rounded-lg border border-white/15 bg-neutral-950'
 
 /** One block of a sample: a small card, placed by a key of {@link SAMPLE_TOP_CLASS}, drawn as a key of {@link SAMPLE_LOOK_CLASS}. */
 export const SAMPLE_BLOCK_CLASS =

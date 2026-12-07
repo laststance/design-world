@@ -37,8 +37,12 @@ export const CATEGORIES: readonly CatalogueCategory[] = [
   { id: 'support', label: 'Support' },
 ]
 
-/** How many cards one page holds. */
-const PAGE_SIZE = 12
+/**
+ * How many cards one page holds: 24, four rows of six at a laptop's 1280px, so that the grid is taller than the window it
+ * stands in and is the one box that scrolls, as the page says (twelve cards ended 246px above the grid's foot at 1280 by
+ * 800px and the grid never scrolled, `pr279-wd-102`).
+ */
+const PAGE_SIZE = 24
 
 /** The first words of a connector's name, which come round after sixteen. */
 const NAME_STARTS = [
@@ -203,7 +207,7 @@ export function filterConnectors(
  *
  * @example
  * ```ts
- * pageCountOf(25) // => 3
+ * pageCountOf(25) // => 2
  * ```
  */
 export function pageCountOf(count: number): number {

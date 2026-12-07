@@ -117,11 +117,11 @@ export const POLICY_ROW_LIGHT_CLASS =
 
 /** The dark card of the first layer: a dark grey surface with a thin edge, over the dark page. */
 export const DARK_CARD_CLASS =
-  'rounded-[22px] border border-white/15 bg-neutral-800 p-4 text-neutral-100 shadow-[0_16px_48px_rgb(0_0_0/0.55)]'
+  'rounded-[24px] border border-white/15 bg-neutral-800 p-4 text-neutral-100 shadow-[0_16px_48px_rgb(0_0_0/0.55)]'
 
 /** The light card of the first layer: a near-white surface with dark words, over the dark page. */
 export const LIGHT_CARD_CLASS =
-  'rounded-[22px] border border-neutral-300 bg-neutral-50 p-4 text-neutral-900 shadow-[0_16px_48px_rgb(0_0_0/0.55)]'
+  'rounded-[24px] border border-neutral-300 bg-neutral-50 p-4 text-neutral-900 shadow-[0_16px_48px_rgb(0_0_0/0.55)]'
 
 /**
  * The scrim behind a dialog of the cookie notices: the shared scrim at layer 20, over the first layer (10), which it
@@ -135,7 +135,7 @@ export const DIALOG_POPUP_CLASS =
 
 /** The part of a dialog that scrolls when the words are taller than the window; a focused control scrolls clear of its edges. */
 export const DIALOG_BODY_CLASS =
-  'min-h-0 flex-1 overflow-y-auto scroll-py-6 px-5 pt-5 pb-4 sm:px-6'
+  'min-h-0 flex-1 overflow-y-auto scroll-py-6 px-6 pt-5 pb-4'
 
 /** The foot of a dialog: it stays in view and holds the button that stores the choices. */
 export const DIALOG_FOOT_CLASS =

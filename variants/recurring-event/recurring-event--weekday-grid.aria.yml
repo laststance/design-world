@@ -54,14 +54,23 @@
     - paragraph: "Tomorrow (Thu): Exercise is not added."
   - region "States":
     - heading "States" [level=2]
-    - paragraph: The screen is live. Each state the idea has is named here.
-    - term: Day on
-    - definition: "A green square with a bold abbreviation: the task is added on that day."
-    - term: Day off
-    - definition: "A grey outlined square: the task is skipped that day."
-    - term: Next added
-    - definition: Under each task a line says in words whether it is added tomorrow, so the grid is never the only answer.
-    - term: Small screens
-    - definition: Each task keeps its own row of seven 44 px squares, so the grid never needs a column of names that squeezes the days.
-    - term: Hover, press and focus
-    - definition: A square brightens its edge under the pointer and darkens while it is pressed; a blue ring stands off it while the keyboard is on it.
+    - paragraph: The screen is live. Each look of a day square and of the line under a task is held still here and named.
+    - list:
+      - listitem:
+        - heading "Day on" [level=3]
+        - paragraph: "A green square with a bold abbreviation: the task is added on that day."
+      - listitem:
+        - heading "Day off" [level=3]
+        - paragraph: "A grey outlined square: the task is skipped that day."
+      - listitem:
+        - heading "Hover" [level=3]
+        - paragraph: An off square's edge turns light. An on square turns a shade lighter green. A touch screen has no hover.
+      - listitem:
+        - heading "Press" [level=3]
+        - paragraph: While a button or a finger is down, an on square turns a shade darker and an off square's ground turns lighter.
+      - listitem:
+        - heading "Focus" [level=3]
+        - paragraph: A blue ring stands off the square while the keyboard is on it, and Space turns it on or off.
+      - listitem:
+        - heading "Tomorrow's line" [level=3]
+        - paragraph: Under each task one line says in words whether it is added tomorrow, so the grid is never the only answer.

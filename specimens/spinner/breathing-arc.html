@@ -142,11 +142,13 @@
   }
   .ba-cell {
     display: grid;
+    /* One column that may shrink under its content: the demo's chips would otherwise push it 12px past the card at 342px */
+    grid-template-columns: minmax(0, 1fr);
     gap: 12px;
     min-width: 0;
     padding: 16px;
     border: 1px solid #2f2f2f;
-    border-radius: 14px;
+    border-radius: 16px;
     background: #141414;
   }
   .ba-state {
@@ -175,11 +177,13 @@
     display: grid;
     gap: 10px;
     padding: 12px;
-    border-radius: 10px;
+    /* 12px: the panel's 10px corner sits 12px in, so it is under it */
+    border-radius: 12px;
     background: #1d2733;
   }
   .ba-page {
     display: flex;
+    flex-wrap: wrap;
     gap: 8px;
   }
   .ba-chip {

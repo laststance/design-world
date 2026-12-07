@@ -29,7 +29,14 @@
         Copy this code and paste it into your Tarnbook sign-in screen:
       </p>
       <p class="ecc-code-row">
-        <code class="ecc-code" id="ecc-code">WZRHMNK</code>
+        <code
+          class="ecc-code"
+          id="ecc-code"
+          role="group"
+          aria-label="Sign-in code"
+          tabindex="0"
+          >WZRHMNK</code
+        >
       </p>
       <p class="ecc-help">
         Having trouble? Reply to this email and a person will help you.
@@ -40,9 +47,10 @@
   <section class="ecc-key" aria-labelledby="ecc-key-title">
     <h2 id="ecc-key-title">States</h2>
     <p class="ecc-key-intro">
-      A click on the code above selects all seven letters at once. The mail
-      looks different when a mail app blocks pictures or when the code is
-      selected, and each look is held still here and named.
+      A click on the code above selects all seven letters at once, and the Tab
+      key stops on it. The mail looks different when a mail app blocks pictures,
+      when the code is selected or when the keyboard is on it, and each look is
+      held still here and named.
     </p>
     <ul class="ecc-states">
       <li class="ecc-state">
@@ -121,6 +129,20 @@
           </p>
         </div>
       </li>
+      <li class="ecc-state">
+        <div class="ecc-sample" aria-hidden="true">
+          <p class="ecc-code-row">
+            <span class="ecc-code is-focus">WZRHMNK</span>
+          </p>
+        </div>
+        <div class="ecc-state-words">
+          <h3>Code focused</h3>
+          <p>
+            The Tab key stops on the code, and a dark blue ring stands off its
+            chip.
+          </p>
+        </div>
+      </li>
     </ul>
   </section>
 </main>
@@ -155,7 +177,7 @@
     gap: 16px;
     min-width: 0;
     padding: 20px;
-    border-radius: 14px;
+    border-radius: 16px;
     background: #17181b;
     border: 1px solid #2c2e33;
   }
@@ -239,6 +261,12 @@
   .ecc-code.is-selected {
     background: #b9d3ff;
   }
+  /* The keyboard on the code: a dark ring off the chip, which stands on a light card */
+  .ecc-code:focus-visible,
+  .ecc-code.is-focus {
+    outline: 3px solid #1d5fbf;
+    outline-offset: 2px;
+  }
   .ecc-help {
     font-size: 0.875rem;
     line-height: 1.45;
@@ -302,7 +330,7 @@
     justify-items: start;
     min-width: 0;
     padding: 14px;
-    border-radius: 8px;
+    border-radius: 10px;
     background: #e2e1df;
     overflow-wrap: anywhere;
   }

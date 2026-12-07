@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
-import { builtAddresses, pagesInParts } from './built-pages.ts'
+import { builtAddresses, pagesInParts, withOpenStates } from './built-pages.ts'
 
 /**
  * The size and the shape of a specimen's controls (`DESIGN.md`, "Specimens: feedback, motion and states"). Each test
@@ -10,8 +10,10 @@ import { builtAddresses, pagesInParts } from './built-pages.ts'
  */
 
 /** The specimens' pages, from the review build's own files, so that a specimen is under the rule from the build that first writes it. */
-const SPECIMEN_PAGES = builtAddresses('.html').filter((address) =>
-  address.startsWith('/specimens/'),
+const SPECIMEN_PAGES = withOpenStates(
+  builtAddresses('.html').filter((address) =>
+    address.startsWith('/specimens/'),
+  ),
 )
 
 /** The time a test that opens a part of the specimens allows for each page: its load and its measures. */

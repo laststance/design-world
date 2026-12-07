@@ -361,16 +361,16 @@ test.describe('motion', () => {
       {
         part: 'a project row',
         selector: '.row label',
-        property: 'background-color, border-color',
-        duration: '0.15s, 0.15s',
+        property: 'background-color, border-color, filter',
+        duration: '0.15s, 0.15s, 0.15s',
       },
     ],
     'morning-delta': [
       {
         part: 'a segment of Look back',
         selector: '.seg',
-        property: 'background-color, border-color, box-shadow',
-        duration: '0.15s, 0.15s, 0.15s',
+        property: 'background-color, border-color, box-shadow, filter',
+        duration: '0.15s, 0.15s, 0.15s, 0.15s',
       },
       {
         part: 'a heading of the unchanged projects',
@@ -390,8 +390,8 @@ test.describe('motion', () => {
       {
         part: 'a project row',
         selector: '.row label',
-        property: 'background-color, border-color',
-        duration: '0.15s, 0.15s',
+        property: 'background-color, border-color, filter',
+        duration: '0.15s, 0.15s, 0.15s',
       },
       {
         part: 'the heading of the quiet projects',
