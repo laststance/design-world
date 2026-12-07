@@ -1,6 +1,4 @@
 - main:
-  - heading "Carousel" [level=1]
-  - paragraph: A frame that shows one slide of a longer row. Arrows and dots move the row. The first cell below really works.
   - checkbox "Play motion"
   - text: Play motion
   - heading "Rest" [level=2]

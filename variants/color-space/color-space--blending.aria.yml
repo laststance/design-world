@@ -1,6 +1,4 @@
 - main:
-  - heading "Color space" [level=1]
-  - paragraph: A coordinate system for colour. The axes decide whether arithmetic such as mixing two colours or stepping a ramp matches what the eye sees. A browser must pick a space to walk in whenever it blends, so pick the space and see what changes.
   - group "Blend blue into amber in":
     - text: Blend blue into amber in
     - radio "sRGB" [checked]

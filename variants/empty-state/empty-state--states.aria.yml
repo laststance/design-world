@@ -1,6 +1,4 @@
 - main:
-  - heading "Empty states" [level=1]
-  - paragraph: A list area with nothing in it says why and offers one main action. The words change with the reason.
   - heading "First use" [level=2]
   - heading "No projects yet" [level=3]
   - paragraph: Projects you create will show up here.

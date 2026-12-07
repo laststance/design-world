@@ -3,7 +3,8 @@
   <p class="lead">
     Between two colours there is a route, and where it goes depends on the
     colour space it is walked in. Every bar below joins the same two colours,
-    pure blue and pure yellow. Only the method after <code>in</code> changes.
+    pure blue and pure yellow. Only the method after
+    <code class="whole">in</code> changes.
   </p>
   <div class="grid">
     <section class="cell">
@@ -15,16 +16,18 @@
       ></div>
       <p class="mid">
         <span class="chip c-srgb" aria-hidden="true"></span>
-        <code>color-mix(in srgb, blue, yellow)</code>
+        <code class="whole">color-mix(in srgb, blue, yellow)</code>
       </p>
       <p class="code-line">
-        <code>linear-gradient(to right in srgb, blue, yellow)</code>
+        <code class="whole"
+          >linear-gradient(to right in srgb, blue, yellow)</code
+        >
       </p>
       <p class="note">
         In srgb the two colours are points in a box whose edges are red, green
         and blue, and the blend runs straight from one point to the other. Its
-        middle is <code>rgb(128 128 128)</code>: two vivid ends with a dull
-        patch between them, the dead zone.
+        middle is <code class="whole">rgb(128 128 128)</code>: two vivid ends
+        with a dull patch between them, the dead zone.
       </p>
     </section>
     <section class="cell">
@@ -36,10 +39,12 @@
       ></div>
       <p class="mid">
         <span class="chip c-oklab" aria-hidden="true"></span>
-        <code>color-mix(in oklab, blue, yellow)</code>
+        <code class="whole">color-mix(in oklab, blue, yellow)</code>
       </p>
       <p class="code-line">
-        <code>linear-gradient(to right in oklab, blue, yellow)</code>
+        <code class="whole"
+          >linear-gradient(to right in oklab, blue, yellow)</code
+        >
       </p>
       <p class="note">
         Lightness gets its own axis, so the ramp climbs evenly from dark to
@@ -57,10 +62,12 @@
       ></div>
       <p class="mid">
         <span class="chip c-oklch" aria-hidden="true"></span>
-        <code>color-mix(in oklch, blue, yellow)</code>
+        <code class="whole">color-mix(in oklch, blue, yellow)</code>
       </p>
       <p class="code-line">
-        <code>linear-gradient(to right in oklch, blue, yellow)</code>
+        <code class="whole"
+          >linear-gradient(to right in oklch, blue, yellow)</code
+        >
       </p>
       <p class="note">
         Hue is an angle, so the walk turns instead of cutting across. The
@@ -77,10 +84,12 @@
       ></div>
       <p class="mid">
         <span class="chip c-longer" aria-hidden="true"></span>
-        <code>color-mix(in oklch longer hue, blue, yellow)</code>
+        <code class="whole">color-mix(in oklch longer hue, blue, yellow)</code>
       </p>
       <p class="code-line">
-        <code>linear-gradient(to right in oklch longer hue, blue, yellow)</code>
+        <code class="whole"
+          >linear-gradient(to right in oklch longer hue, blue, yellow)</code
+        >
       </p>
       <p class="note">
         The same ends, the other arc: through magenta, red and orange. Use it
@@ -121,7 +130,8 @@
       <p class="note">
         The scale is a circle laid flat, so its right end meets its left end.
         Two keywords pin the direction outright instead:
-        <code>increasing hue</code> and <code>decreasing hue</code>.
+        <code class="whole">increasing hue</code> and
+        <code class="whole">decreasing hue</code>.
       </p>
     </section>
     <section class="cell wide">
@@ -129,21 +139,21 @@
       <div class="mixes">
         <div class="mix">
           <span class="chip big m25" aria-hidden="true"></span>
-          <code>color-mix(in oklab, blue 25%, yellow)</code>
+          <code class="whole">color-mix(in oklab, blue 25%, yellow)</code>
         </div>
         <div class="mix">
           <span class="chip big m50" aria-hidden="true"></span>
-          <code>color-mix(in oklab, blue, yellow)</code>
+          <code class="whole">color-mix(in oklab, blue, yellow)</code>
         </div>
         <div class="mix">
           <span class="chip big m75" aria-hidden="true"></span>
-          <code>color-mix(in oklab, blue 75%, yellow)</code>
+          <code class="whole">color-mix(in oklab, blue 75%, yellow)</code>
         </div>
       </div>
       <p class="note">
-        <code>color-mix()</code> names the method before the colours, and each
-        colour may carry a share. That picks a single point on the route without
-        drawing the whole gradient.
+        <code class="whole">color-mix()</code> names the method before the
+        colours, and each colour may carry a share. That picks a single point on
+        the route without drawing the whole gradient.
       </p>
     </section>
   </div>
@@ -367,9 +377,13 @@
 
   /* color-mix(): three shares of the same pair. */
   .sp .mixes {
-    display: grid;
+    display: flex;
+    flex-wrap: wrap;
     gap: 12px;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  }
+  .sp .mixes > * {
+    flex: 1 1 min(100%, 12rem);
+    min-width: 0;
   }
   .sp .mix {
     display: grid;
@@ -388,5 +402,12 @@
   }
   .sp .m75 {
     background: color-mix(in oklab, blue 75%, yellow);
+  }
+  /* A short piece of code stays whole: it moves to the next line before it breaks in the middle of a name, and breaks
+     only where it is wider than the line itself. */
+  .sp code.whole {
+    display: inline-block;
+    max-width: 100%;
+    overflow-wrap: anywhere;
   }
 </style>

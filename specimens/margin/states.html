@@ -17,16 +17,16 @@
       </p>
     </section>
     <section class="cell">
-      <h2 class="state">16 px</h2>
+      <h2 class="state">16&nbsp;px</h2>
       <div class="mp m16" aria-hidden="true">
         <div class="mb a">Box</div>
         <div class="mb">Neighbour</div>
       </div>
       <p class="note">
-        <code>margin: 16px</code><br />16 px of space on every side.
+        <code>margin: 16px</code><br />16&nbsp;px of space on every side.
       </p>
     </section>
-    <section class="cell">
+    <section class="cell wide">
       <h2 class="state">Auto</h2>
       <div class="mp ma" aria-hidden="true">
         <div class="mb a">Box</div>
@@ -46,13 +46,14 @@
             ><input type="radio" name="mg" id="mg-0" /> 0</label
           >
           <label class="opt"
-            ><input type="radio" name="mg" id="mg-8" /> 8 px</label
+            ><input type="radio" name="mg" id="mg-8" /> 8&nbsp;px</label
           >
           <label class="opt"
-            ><input type="radio" name="mg" id="mg-16" checked /> 16 px</label
+            ><input type="radio" name="mg" id="mg-16" checked />
+            16&nbsp;px</label
           >
           <label class="opt"
-            ><input type="radio" name="mg" id="mg-32" /> 32 px</label
+            ><input type="radio" name="mg" id="mg-32" /> 32&nbsp;px</label
           >
           <label class="opt"
             ><input type="radio" name="mg" id="mg-a" /> Auto</label
@@ -113,6 +114,7 @@
     display: grid;
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    align-items: start;
   }
   .sp .cell {
     display: grid;
@@ -154,7 +156,7 @@
     border-radius: 4px;
     background: #f5a524;
     color: #0a0a0a;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     font-weight: 600;
     line-height: 1.4;
   }
@@ -178,7 +180,7 @@
     border-radius: 4px;
     background: #262626;
     color: #f5f5f5;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     line-height: 1.2;
   }
   .sp .ac {

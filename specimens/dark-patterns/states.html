@@ -109,6 +109,7 @@
   }
   .sp .grid {
     display: grid;
+    align-items: start;
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
   }
@@ -310,7 +311,7 @@
     background: transparent;
     color: #b3b3b3;
     font: inherit;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     text-align: left;
     text-decoration: underline;
     cursor: pointer;
@@ -351,12 +352,17 @@
     border-radius: 50%;
     background: #ffb86b;
     color: #0a0a0a;
-    font-size: 0.6875rem;
+    font-size: 0.8125rem;
     font-weight: 700;
     line-height: 1;
   }
   .sp .why .n {
     margin-right: 0;
+  }
+  /* A badge in a line of words hangs from the top of the line, so that no machine sets its box by the words' baseline */
+  .sp span > .n {
+    vertical-align: top;
+    margin-top: 2px;
   }
   .sp input.vh {
     top: 0;

@@ -1,6 +1,4 @@
 - main:
-  - heading "Switch" [level=1]
-  - paragraph: A native checkbox with role switch. The state shows by position and by the word On or Off.
   - checkbox "Play"
   - text: Play
   - heading "Off" [level=2]

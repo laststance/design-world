@@ -17,7 +17,7 @@ import {
   PINNED_KEY_CLASS,
   PINNED_SHOW_CLASS,
   SAMPLE_BLOCK_CLASS,
-  KEYPAD_CLASS,
+  SAMPLE_KEYPAD_CLASS,
 } from './credential-class-names.ts'
 import { EyeIcon, EyeOffIcon } from './credential-icons.tsx'
 import { BLOCKS } from './credential-model.ts'
@@ -130,7 +130,7 @@ const NAMED_STATES: readonly NamedState[] = [
     description:
       'The outlined button under a box opens a panel of digit keys that type into that box. The same button closes it.',
     sample: (
-      <div className={`${KEYPAD_CLASS} mt-0`}>
+      <div className={SAMPLE_KEYPAD_CLASS}>
         {SAMPLE_KEYS.map((key) => (
           <span className={`${PINNED_KEY_CLASS} text-sm`} key={key}>
             {key}
@@ -158,7 +158,6 @@ export const CredentialKey = memo(function CredentialKey(): ReactElement {
   return (
     <StateKeyList
       intro="Every look of a credential block, held still and named. Press Sign in with the boxes empty to see the last of the errors, and open a keypad to see the keys."
-      layout="stacked"
       states={NAMED_STATES}
     />
   )

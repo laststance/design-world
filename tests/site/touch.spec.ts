@@ -1,7 +1,7 @@
 import { expect } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
-import { builtAddresses, pagesInParts } from './built-pages.ts'
+import { builtAddresses, pagesInParts, withOpenStates } from './built-pages.ts'
 import { hitAreaOf, measureHitAreas } from './hit-area.ts'
 import { touchScreenTest as test } from './touch-screen.ts'
 
@@ -98,7 +98,7 @@ for (const screen of SCREENS) {
     })
 
     // Each part of the build's pages
-    for (const part of pagesInParts(builtAddresses('.html'))) {
+    for (const part of pagesInParts(withOpenStates(builtAddresses('.html')))) {
       test(`on ${screen.name} every link and control of ${part.name} takes a press of a finger over 44 by 44 px`, async ({
         page,
       }) => {

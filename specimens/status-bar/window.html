@@ -70,8 +70,12 @@
         <div class="tagged">
           <p class="tag">Path bar: it moves you</p>
           <nav class="path" aria-label="Path to this folder">
-            <a href="#sp-top">Disk</a><span aria-hidden="true">›</span
-            ><a href="#sp-top">Work</a><span aria-hidden="true">›</span
+            <a href="#sp-top">Disk</a
+            ><svg class="ic" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M6 3.5L10.5 8 6 12.5" /></svg
+            ><a href="#sp-top">Work</a
+            ><svg class="ic" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M6 3.5L10.5 8 6 12.5" /></svg
             ><a inert href="#sp-top" class="is-focus">Projects</a>
           </nav>
         </div>
@@ -503,5 +507,19 @@
   .sp nav.path a:active:not(:disabled, [aria-disabled='true']),
   .sp button.sq:active:not(:disabled, [aria-disabled='true']) {
     filter: brightness(0.82);
+  }
+
+  /* Marks drawn as shapes, never as characters: a machine draws a character in its own face, at its own weight. */
+  .sp .ic {
+    display: inline-block;
+    flex: none;
+    width: 1em;
+    height: 1em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vertical-align: -0.125em;
   }
 </style>

@@ -5,13 +5,13 @@
     layout. A real media query marks the frame that matches your window.
   </p>
   <p class="you">
-    Your window now: <strong class="y-narrow">narrow, under 600 px</strong
-    ><strong class="y-mid">medium, 600 to 1023 px</strong
-    ><strong class="y-wide">wide, 1024 px or more</strong>
+    Your window now: <strong class="y-narrow">narrow, under 600&nbsp;px</strong
+    ><strong class="y-mid">medium, 600 to 1023&nbsp;px</strong
+    ><strong class="y-wide">wide, 1024&nbsp;px or more</strong>
   </p>
   <div class="grid">
     <section class="cell c-1280">
-      <h2 class="state">at 1280 px</h2>
+      <h2 class="state">at 1280&nbsp;px</h2>
       <p class="here">
         <span class="mark play" aria-hidden="true"></span>Your window matches
         this frame
@@ -27,7 +27,7 @@
       <p class="note">This rule matches: three columns.</p>
     </section>
     <section class="cell c-768">
-      <h2 class="state">at 768 px</h2>
+      <h2 class="state">at 768&nbsp;px</h2>
       <p class="here">
         <span class="mark play" aria-hidden="true"></span>Your window matches
         this frame
@@ -45,7 +45,7 @@
       </p>
     </section>
     <section class="cell c-390">
-      <h2 class="state">at 390 px</h2>
+      <h2 class="state">at 390&nbsp;px</h2>
       <p class="here">
         <span class="mark play" aria-hidden="true"></span>Your window matches
         this frame
@@ -104,6 +104,7 @@
   }
   .sp .grid {
     display: grid;
+    align-items: start;
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
   }
@@ -283,7 +284,7 @@
     border-radius: 6px;
     background: #1a1a1a;
     color: #d4d4d4;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     line-height: 1.3;
   }
   @media (min-width: 600px) {
@@ -361,5 +362,15 @@
     border-style: solid;
     border-width: 5px 0 5px 8px;
     border-color: transparent transparent transparent currentColor;
+  }
+
+  /* Equal cards stand in one row where their grid holds each at its own width, and in one column below that, never two
+     and one: the basis is huge under that width and nothing from it on. */
+  .sp .grid {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .sp .grid > section.cell.c-1280 {
+    flex: 1 1 calc((800px - 100%) * 999);
   }
 </style>

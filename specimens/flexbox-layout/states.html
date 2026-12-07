@@ -12,7 +12,7 @@
         ><span class="it">3</span>
       </div>
       <p class="note">
-        <code>flex-direction: row</code><br /><span class="tag"
+        <code class="whole">flex-direction: row</code><br /><span class="tag"
           >main axis: left to right</span
         >
       </p>
@@ -25,8 +25,8 @@
         ><span class="it">5</span><span class="it">6</span>
       </div>
       <p class="note">
-        <code>flex-wrap: wrap</code><br />Items that do not fit move to the next
-        line.
+        <code class="whole">flex-wrap: wrap</code><br />Items that do not fit
+        move to the next line.
       </p>
     </section>
     <section class="cell">
@@ -36,7 +36,7 @@
         ><span class="it">3</span>
       </div>
       <p class="note">
-        <code>flex-direction: column</code><br /><span class="tag"
+        <code class="whole">flex-direction: column</code><br /><span class="tag"
           >main axis: top to bottom</span
         >
       </p>
@@ -48,8 +48,8 @@
         ><span class="it">3</span>
       </div>
       <p class="note">
-        <code>justify-content: space-between</code><br />The free space goes
-        between the items.
+        <code class="whole">justify-content: space-between</code><br />The free
+        space goes between the items.
       </p>
     </section>
     <section class="cell wide">
@@ -84,11 +84,11 @@
         ><span class="fi">C</span><span class="fi">D</span>
       </div>
       <p class="note">
-        Now: <code class="fd-r">flex-direction: row</code
-        ><code class="fd-c">flex-direction: column</code>;
-        <code class="fj-s">justify-content: flex-start</code
-        ><code class="fj-c">justify-content: center</code
-        ><code class="fj-b">justify-content: space-between</code>
+        Now: <code class="fd-r whole">flex-direction: row</code
+        ><code class="fd-c whole">flex-direction: column</code>;
+        <code class="fj-s whole">justify-content: flex-start</code
+        ><code class="fj-c whole">justify-content: center</code
+        ><code class="fj-b whole">justify-content: space-between</code>
       </p>
     </section>
   </div>
@@ -131,6 +131,7 @@
   }
   .sp .grid {
     display: grid;
+    align-items: start;
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
   }
@@ -174,9 +175,13 @@
     border-radius: 4px;
     background: #f5a524;
     color: #0a0a0a;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     font-weight: 600;
     line-height: 1.4;
+  }
+  /* A tag inside a line of words is shorter than the line, so that no machine grows the line for it */
+  .sp .note .tag {
+    line-height: 1;
   }
   .sp .draw {
     display: grid;
@@ -198,7 +203,7 @@
     border-radius: 4px;
     background: #262626;
     color: #f5f5f5;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     line-height: 1.2;
   }
   .sp .ac {
@@ -280,7 +285,7 @@
     border-radius: 6px;
     background: #3d3d3d;
     color: #f5f5f5;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     font-weight: 600;
   }
   .sp .fx.w {
@@ -359,5 +364,21 @@
         color 150ms ease-out,
         opacity 150ms ease-out;
     }
+  }
+
+  /* A short piece of code stays whole: nowrap, so that it moves to the next line before it breaks in the middle of a name. It is
+     an inline box, not an inline-block: an inline-block set by the words' baseline stood a pixel apart on each machine,
+     and at the top of its line it stood a pixel off the words' baseline on the runner. Its line height is `1`, under the
+     line's (`DESIGN.md`). */
+  .sp code.whole {
+    white-space: nowrap;
+    line-height: 1;
+  }
+
+  /* A set of equal choices stands in one row where its card holds the whole row, and in one column below that, never two
+     and one: the basis is huge under the width of the row and nothing from it on, and each choice keeps its own width. */
+  .sp .opts > label.opt {
+    flex: 0 1 calc((363px - 100%) * 999);
+    min-width: max-content;
   }
 </style>

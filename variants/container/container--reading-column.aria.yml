@@ -1,6 +1,4 @@
 - main:
-  - heading "Reading column" [level=1]
-  - paragraph: One column in the middle holds all the text. The window around it can be any width; the column stops growing at a set number of characters, and the hatched space on both sides stays equal.
   - 'heading "Try it: width and alignment" [level=2]'
   - group "Column width":
     - text: Column width

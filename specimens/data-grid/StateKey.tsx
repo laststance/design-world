@@ -1,5 +1,6 @@
 import type { ReactElement, ReactNode } from 'react'
 
+import { CheckIcon } from '../shared/popup-icons.tsx'
 import { StateKeyList } from '../shared/StateKeyList.tsx'
 import type { NamedState } from '../shared/StateKeyList.tsx'
 
@@ -91,7 +92,7 @@ function SampleCell({
 function CheckedBox(): ReactElement {
   return (
     <span className={BOX_CLASS} data-checked="">
-      ✓
+      <CheckIcon className="size-3.5" />
     </span>
   )
 }
@@ -178,7 +179,7 @@ const NAMED_STATES: readonly NamedState[] = [
     id: 'selected-row',
     name: 'Selected row',
     description:
-      'The row’s check box is ticked and its surface is lighter; the page counts the selected rows in words.',
+      "The row's check box is ticked and its surface is lighter; the page counts the selected rows in words.",
     sample: (
       <SampleRow id="selected-row" pinned="selected">
         <SampleCell width="w-12">

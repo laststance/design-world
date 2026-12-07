@@ -1,6 +1,4 @@
 - main:
-  - heading "Accessibility grouping" [level=1]
-  - paragraph: A screen reader user moves from stop to stop, not from pixel to pixel. Grouping decides which parts of a card share one stop. The same made-up product card is drawn three ways, with its stop numbers.
   - group "How the card is exposed":
     - text: How the card is exposed
     - radio "Every part a stop" [checked]
@@ -13,10 +11,10 @@
   - paragraph: Numbers are the order of the stops, as a swipe goes.
   - heading "Stops and what each says" [level=2]
   - list:
-    - listitem: 1 “Moss green mug, image”
-    - listitem: 2 “Moss mug”
-    - listitem: 3 “$18”
-    - listitem: 4 “Add to basket, button”
+    - listitem: 1 "Moss green mug, image"
+    - listitem: 2 "Moss mug"
+    - listitem: 3 "$18"
+    - listitem: 4 "Add to basket, button"
   - paragraph: "Works, but slow: four swipes to pass one card, and the price stands alone"
   - heading "Markup (made up, for a declarative phone toolkit)" [level=2]
   - text: "Column { Image(photo, contentDescription = \"Moss green mug\") Text(\"Moss mug\") Text(\"$18\") Button(onClick = addToBasket) { Text(\"Add to basket\") } }"

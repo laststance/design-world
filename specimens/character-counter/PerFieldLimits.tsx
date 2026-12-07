@@ -126,7 +126,7 @@ export default function PerFieldLimits(): ReactElement {
               )
             })}
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 max-[30rem]:[&>*]:grow">
             <FormButton
               onClick={() => {
                 dispatch({ type: 'set-all', values: SHORT_VALUES })
@@ -160,11 +160,7 @@ export default function PerFieldLimits(): ReactElement {
             <span role="status">{state.announcement}</span>
           </p>
         </section>
-        <StateKeyList
-          intro={LIMITS_STATES_INTRO}
-          layout="samples-above"
-          states={LIMIT_STATES}
-        />
+        <StateKeyList intro={LIMITS_STATES_INTRO} states={LIMIT_STATES} />
       </div>
     </AppScreen>
   )

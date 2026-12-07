@@ -208,6 +208,7 @@
   }
   .sp .grid {
     display: grid;
+    align-items: start;
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
   }
@@ -287,6 +288,11 @@
     align-content: start;
     min-width: 0;
   }
+  /* The plain rule for a caption: under the document's `pretty` Chromium lays this page's figures out in more than one way
+     (a figure 157px wide in one load and 62px in another, one in six under load), and the still's look flipped. */
+  .sp figcaption {
+    text-wrap-style: auto;
+  }
   .sp .sheet {
     display: grid;
     gap: 8px;
@@ -299,7 +305,7 @@
     background: #0f0f0f;
   }
   .sp .cap {
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     line-height: 1.2;
     color: #d4d4d4;
   }
@@ -365,7 +371,7 @@
     background: #0a0a0a;
     color: #f5f5f5;
     font-family: 'Geist Mono', ui-monospace, monospace;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     line-height: 1.3;
   }
   .sp .heights {
@@ -410,7 +416,7 @@
     border-radius: 6px;
     background: #2b3a55;
     color: #e6eeff;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     line-height: 1.3;
     overflow-wrap: anywhere;
   }

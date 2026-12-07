@@ -1,6 +1,4 @@
 - main:
-  - heading "One icon, seven ways" [level=1]
-  - paragraph: A small drawn sign that stands for an action or a status. Here it is a bell for notifications.
   - heading "Default" [level=2]
   - paragraph: Notifications
   - paragraph: "An icon beside its label: the drawing and the word agree."
@@ -13,9 +11,9 @@
   - heading "Sizes" [level=2]
   - paragraph: 16 px 24 px 32 px 48 px
   - paragraph: The same drawing at four sizes.
-  - heading "Colored" [level=2]
+  - heading "Coloured" [level=2]
   - paragraph: Quiet Accent Alert
-  - paragraph: The color follows the text color. The word names it, so color is never alone.
+  - paragraph: The colour follows the text colour. The word names it, so colour is never alone.
   - heading "In a button" [level=2]
   - button "Notifications"
   - button "Add task"

@@ -1,6 +1,4 @@
 - main:
-  - heading "Icon button" [level=1]
-  - paragraph: A button whose whole label is a drawing. The glyph is 20 to 24 px, the target around it is 44 px, and the name lives in the code.
   - checkbox "Play the loading ring"
   - text: Play the loading ring
   - heading "Four looks" [level=2]

@@ -55,7 +55,7 @@
         ><span class="r3"
           >Stiffness 60, damping 30, mass 1: slow, no overshoot.</span
         ><span class="r4"
-          >Not a spring: a curve over a fixed 0.6 s that never crosses the
+          >Not a spring: a curve over a fixed 0.6&nbsp;s that never crosses the
           target.</span
         >
       </p>
@@ -64,7 +64,7 @@
     <section class="cell wide">
       <h2 class="state">Curves</h2>
       <p class="note">
-        Position over time on the same 2.4 s scale. The dashed line is the
+        Position over time on the same 2.4&nbsp;s scale. The dashed line is the
         target.
       </p>
       <div class="pls">
@@ -133,7 +133,7 @@
             />
           </svg>
           <p class="note">
-            duration 0.6 s: slows into the target, never crosses it
+            duration 0.6&nbsp;s: slows into the target, never crosses it
           </p>
         </div>
       </div>
@@ -141,32 +141,32 @@
     <section class="cell">
       <h2 class="state">Still frames, bouncy</h2>
       <p class="note">
-        The ball at six moments. At 0.20 s and 0.30 s it is past the dashed
-        target.
+        The ball at six moments. At 0.20&nbsp;s and 0.30&nbsp;s it is past the
+        dashed target.
       </p>
       <ul class="fl">
         <li>
-          <span class="tm">0.00 s</span
+          <span class="tm">0.00&nbsp;s</span
           ><span class="rw"><i class="q v0"></i></span>
         </li>
         <li>
-          <span class="tm">0.10 s</span
+          <span class="tm">0.10&nbsp;s</span
           ><span class="rw"><i class="q v1"></i></span>
         </li>
         <li>
-          <span class="tm">0.20 s</span
+          <span class="tm">0.20&nbsp;s</span
           ><span class="rw"><i class="q v2"></i></span>
         </li>
         <li>
-          <span class="tm">0.30 s</span
+          <span class="tm">0.30&nbsp;s</span
           ><span class="rw"><i class="q v3"></i></span>
         </li>
         <li>
-          <span class="tm">0.45 s</span
+          <span class="tm">0.45&nbsp;s</span
           ><span class="rw"><i class="q v4"></i></span>
         </li>
         <li>
-          <span class="tm">0.70 s</span
+          <span class="tm">0.70&nbsp;s</span
           ><span class="rw"><i class="q v5"></i></span>
         </li>
       </ul>
@@ -179,7 +179,7 @@
       </p>
       <div class="cb"><span class="tl"></span><span class="bl cl"></span></div>
     </section>
-    <section class="cell">
+    <section class="cell wide">
       <h2 class="state">Reduced motion</h2>
       <p class="note">
         With reduced motion the ball jumps straight to the settled position. No
@@ -241,6 +241,7 @@
   }
   .sp .grid {
     display: grid;
+    align-items: start;
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
   }
@@ -428,9 +429,13 @@
     display: inline;
   }
   .sp .pls {
-    display: grid;
+    display: flex;
+    flex-wrap: wrap;
     gap: 16px;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  }
+  .sp .pls > * {
+    flex: 1 1 min(100%, 9rem);
+    min-width: 0;
   }
   .sp .pl {
     display: grid;
@@ -623,5 +628,12 @@
         color 150ms ease-out,
         opacity 150ms ease-out;
     }
+  }
+
+  /* A set of equal choices stands in one row where its card holds the whole row, and in one column below that, never two
+     and one: the basis is huge under the width of the row and nothing from it on, and each choice keeps its own width. */
+  .sp .row > label.pick {
+    flex: 0 1 calc((353px - 100%) * 999);
+    min-width: max-content;
   }
 </style>

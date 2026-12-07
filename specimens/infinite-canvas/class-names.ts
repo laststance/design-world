@@ -69,11 +69,11 @@ export const TOOLBAR_GROUP_CLASS = 'flex flex-wrap items-center gap-2'
 
 /** A toolbar button that holds only a sign (a minus or a plus): square, so a finger has its 44 px target each way. */
 export const SIGN_BUTTON_CLASS =
-  'min-w-9 any-pointer-coarse:min-w-11 text-base disabled:cursor-not-allowed disabled:opacity-50'
+  'min-w-10 any-pointer-coarse:min-w-11 text-base disabled:cursor-not-allowed disabled:opacity-50'
 
 /** A toolbar button of words: it dims while it has nothing to act on. */
 export const WORD_BUTTON_CLASS =
-  'disabled:cursor-not-allowed disabled:opacity-50'
+  'max-[30rem]:grow disabled:cursor-not-allowed disabled:opacity-50'
 
 /** The zoom level between the two signs. */
 export const ZOOM_LEVEL_CLASS =

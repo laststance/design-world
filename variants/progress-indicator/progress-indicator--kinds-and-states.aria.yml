@@ -1,6 +1,4 @@
 - main:
-  - heading "Progress indicator" [level=1]
-  - paragraph: It says that work is under way, and, when the total is known, how much is done. Each indicator here is a native progress element with a name, and its value is also written as text.
   - checkbox "Play the unknown-length loops"
   - text: Play the unknown-length loops
   - heading "Which kind for which task" [level=2]

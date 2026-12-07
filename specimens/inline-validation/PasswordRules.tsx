@@ -149,11 +149,7 @@ export default function PasswordRules(): ReactElement {
             <span role="status">{state.announcement}</span>
           </p>
         </form>
-        <StateKeyList
-          intro={STATES_INTRO}
-          layout="samples-above"
-          states={NAMED_STATES}
-        />
+        <StateKeyList intro={STATES_INTRO} states={NAMED_STATES} />
       </div>
     </AppScreen>
   )

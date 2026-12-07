@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client'
 import type { Root } from 'react-dom/client'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
+import { LEAVE_GRACE_MS } from './bar-menu-model.ts'
 import { BarDropdown } from './BarDropdown.tsx'
 
 // React's act() expects to know it runs in a test
@@ -219,6 +220,112 @@ test('closes when the focus goes to a control outside the dropdown', async () =>
   // Act
   await act(async () => {
     elsewhere?.focus()
+  })
+
+  // Assert
+  expect(trigger().getAttribute('aria-expanded')).toBe('false')
+})
+
+/**
+ * Moves a mouse onto the trigger: the pointer enters the dropdown's frame from outside the window.
+ */
+async function hoverTrigger(): Promise<void> {
+  await act(async () => {
+    trigger().dispatchEvent(
+      new PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse' }),
+    )
+  })
+}
+
+/**
+ * Presses the mouse button down on the trigger, without letting it up.
+ */
+async function pressTriggerDown(): Promise<void> {
+  await act(async () => {
+    trigger().dispatchEvent(
+      new PointerEvent('pointerdown', { bubbles: true, pointerType: 'mouse' }),
+    )
+  })
+}
+
+/**
+ * Moves the mouse off the trigger and the panel, and lets the grace period of the dropdown pass.
+ */
+async function leaveTriggerAndWait(): Promise<void> {
+  await act(async () => {
+    trigger().dispatchEvent(
+      new PointerEvent('pointerout', {
+        bubbles: true,
+        pointerType: 'mouse',
+        relatedTarget: document.body,
+      }),
+    )
+    await vi.advanceTimersByTimeAsync(LEAVE_GRACE_MS + 60)
+  })
+}
+
+test('keeps a panel that the hover opened open when the button goes down on the trigger and comes up elsewhere', async () => {
+  // Arrange
+  vi.useFakeTimers()
+  await draw('closed')
+  await hoverTrigger()
+
+  // Act
+  await pressTriggerDown()
+  await leaveTriggerAndWait()
+
+  // Assert
+  expect(trigger().getAttribute('aria-expanded')).toBe('true')
+})
+
+test('closes a panel that only the hover opened when the pointer leaves it with no press', async () => {
+  // Arrange
+  vi.useFakeTimers()
+  await draw('closed')
+  await hoverTrigger()
+
+  // Act
+  await leaveTriggerAndWait()
+
+  // Assert
+  expect(trigger().getAttribute('aria-expanded')).toBe('false')
+})
+
+test('leaves the panel open at the click that ends a press which pinned it, and closes it at the next click', async () => {
+  // Arrange
+  vi.useFakeTimers()
+  await draw('closed')
+  await hoverTrigger()
+  await pressTriggerDown()
+
+  // Act
+  await act(async () => {
+    trigger().click()
+  })
+  const afterTheClickOfThePress = trigger().getAttribute('aria-expanded')
+  await act(async () => {
+    trigger().click()
+  })
+
+  // Assert
+  expect(afterTheClickOfThePress).toBe('true')
+  expect(trigger().getAttribute('aria-expanded')).toBe('false')
+})
+
+test('closes a pinned panel at the first key press of the keyboard after a press that was let go elsewhere', async () => {
+  // Arrange
+  vi.useFakeTimers()
+  await draw('closed')
+  await hoverTrigger()
+  await pressTriggerDown()
+  await leaveTriggerAndWait()
+
+  // Act
+  await act(async () => {
+    trigger().dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }),
+    )
+    trigger().click()
   })
 
   // Assert

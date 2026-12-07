@@ -20,7 +20,7 @@ export const PINNED_DIAL_FOCUS_CLASS =
 
 /** A number on the face: a circle of an eighth of the face, which a hand can end on. */
 export const NUMBER_CLASS =
-  'absolute flex size-[12cqw] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full text-[6cqw] text-neutral-100 hover:bg-white/10 data-closed:text-neutral-400 data-closed:line-through data-closed:hover:bg-transparent'
+  'absolute flex size-[12cqw] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full text-[max(13px,6cqw)] text-neutral-100 hover:bg-white/10 data-closed:text-neutral-400 data-closed:line-through data-closed:hover:bg-transparent'
 
 /** A number pinned as the pointer is over it. */
 export const PINNED_NUMBER_HOVER_CLASS = 'bg-white/10'
@@ -39,7 +39,7 @@ export const HAND_LINE_CLASS =
 
 /** The knob at the end of the hand: it holds the value, and a ring shows that a pointer has hold of it. */
 export const KNOB_CLASS =
-  'absolute left-0 flex size-[14cqw] items-center justify-center rounded-full bg-white text-[6.4cqw] font-semibold text-neutral-950 tabular-nums motion-safe:transition-transform motion-safe:duration-200 data-dragging:ring-4 data-dragging:ring-white/40 data-dragging:motion-safe:transition-none'
+  'absolute left-0 flex size-[14cqw] items-center justify-center rounded-full bg-white text-[max(13px,6.4cqw)] font-semibold text-neutral-950 tabular-nums motion-safe:transition-transform motion-safe:duration-200 data-dragging:ring-4 data-dragging:ring-white/40 data-dragging:motion-safe:transition-none'
 
 /** The dot at the middle of the face. */
 export const HUB_CLASS =

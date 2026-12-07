@@ -1,6 +1,4 @@
 - main:
-  - heading "Floating lens-like glass controls" [level=1]
-  - paragraph: "Bars, buttons and knobs are clear glass floating above the screen: a bright rim, a curved shine, blurred and tinted. The content below stays solid."
   - heading "Rest" [level=2]
   - paragraph: "One work screen: a glass bar and a glass button float; the card stays solid."
   - text: Invoice 1041 Draft Client

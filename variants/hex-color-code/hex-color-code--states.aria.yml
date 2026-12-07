@@ -1,6 +1,4 @@
 - main:
-  - heading "Hex color code" [level=1]
-  - paragraph: A hex code writes a color as a hash sign and hexadecimal digits. Each pair of digits is one channel of light.
   - heading "#3366ff" [level=2]
   - paragraph: "Six digits: one pair for each channel, from 00 to ff."
   - list:
@@ -8,14 +6,14 @@
     - listitem: 66 green 102
     - listitem: ff blue 255
   - heading "#fff" [level=2]
-  - paragraph: "Three digits: each digit is doubled. #fff is the same color as #ffffff."
+  - paragraph: "Three digits: each digit is doubled. #fff is the same colour as #ffffff."
   - list:
     - listitem: f → ff red 255
     - listitem: f → ff green 255
     - listitem: f → ff blue 255
   - heading "Letter case" [level=2]
   - paragraph: "#3366FF and #3366ff"
-  - paragraph: Upper case and lower case give the same color.
+  - paragraph: Upper case and lower case give the same colour.
   - heading "With transparency" [level=2]
   - paragraph: "#3366ff80"
   - paragraph: "Eight digits: the last pair is transparency. 80 is about half."

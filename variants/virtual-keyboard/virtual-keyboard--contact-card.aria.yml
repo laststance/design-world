@@ -85,7 +85,7 @@
         - paragraph: A return key that goes, searches or sends does nothing on an empty field, so it is dim and takes no focus until a character is typed.
       - listitem:
         - heading "Return key words" [level=3]
-        - paragraph: "The field’s enterkeyhint chooses the word on the return key: return, next, go, done or search. It changes the key and nothing the field accepts."
+        - paragraph: "The field's enterkeyhint chooses the word on the return key: return, next, go, done or search. It changes the key and nothing the field accepts."
       - listitem:
         - heading "Layers" [level=3]
         - paragraph: "The letters have two more sets of keys behind a layer key: 123 for the digits and everyday marks, then #+= for the rarer symbols. ABC goes back."

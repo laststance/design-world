@@ -65,7 +65,7 @@
       </nav>
       <p class="note">
         Invoices is the current page: bold, with a bar under it, and
-        <code>aria-current="page"</code>.
+        <code class="whole">aria-current="page"</code>.
       </p>
     </section>
     <section class="cell">
@@ -379,5 +379,28 @@
   .sp ul.bar summary:active:not(:disabled, [aria-disabled='true']),
   .sp ul.panel a:active:not(:disabled, [aria-disabled='true']) {
     filter: brightness(0.82);
+  }
+
+  /* A short piece of code stays whole: it moves to the next line before it breaks in the middle of a name, and breaks
+     only where it is wider than the line itself. */
+  .sp code.whole {
+    display: inline-block;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  /* A scroll shadow: an edge shows while more waits past it, and is covered once the reader has reached it (the two covers
+     move with the content), so that a phone, which draws no scroll bar, says the box holds more. */
+  .sp .bar {
+    background:
+      linear-gradient(to right, #0f0f0f 40%, rgb(15 15 15 / 0)) 0 0 / 28px 100%
+        no-repeat local,
+      linear-gradient(to left, #0f0f0f 40%, rgb(15 15 15 / 0)) 100% 0 / 28px
+        100% no-repeat local,
+      linear-gradient(to right, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0)) 0
+        0 / 14px 100% no-repeat scroll,
+      linear-gradient(to left, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0))
+        100% 0 / 14px 100% no-repeat scroll,
+      #0f0f0f;
   }
 </style>

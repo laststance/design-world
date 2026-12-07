@@ -41,16 +41,16 @@
         </div>
       </div>
       <p class="cap mode m-warm">
-        Warm greys hold a trace of yellow or red. Text on the card: 14.91 to 1,
-        muted text: 7.01 to 1.
+        Warm greys hold a trace of yellow or red. Text on the card:
+        14.91&nbsp;to&nbsp;1, muted text: 7.01&nbsp;to&nbsp;1.
       </p>
       <p class="cap mode m-neutral">
         Neutral greys hold no hue at all, which reads inert. Text on the card:
-        14.85 to 1, muted text: 6.91 to 1.
+        14.85&nbsp;to&nbsp;1, muted text: 6.91&nbsp;to&nbsp;1.
       </p>
       <p class="cap mode m-cool">
-        Cool greys hold a trace of blue. Text on the card: 14.95 to 1, muted
-        text: 6.98 to 1.
+        Cool greys hold a trace of blue. Text on the card: 14.95&nbsp;to&nbsp;1,
+        muted text: 6.98&nbsp;to&nbsp;1.
       </p>
       <p class="cap mode m-mixed">
         A warm set with a cool border: the same lightness steps, and one edge
@@ -391,7 +391,7 @@
     display: grid;
     grid-template-columns: repeat(6, 1fr);
     color: #b3b3b3;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     text-align: center;
   }
 
@@ -414,5 +414,12 @@
 
   .sp label.opt:active:not(:has(input:disabled, input[aria-disabled='true'])) {
     filter: brightness(0.82);
+  }
+
+  /* A set of equal choices stands in one row where its card holds the whole row, and in one column below that, never two
+     and one: the basis is huge under the width of the row and nothing from it on, and each choice keeps its own width. */
+  .sp .opts > label.opt {
+    flex: 0 1 calc((522px - 100%) * 999);
+    min-width: max-content;
   }
 </style>

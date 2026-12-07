@@ -1,6 +1,4 @@
 - main:
-  - heading "Chevron" [level=1]
-  - paragraph: Two strokes that meet at a point, and the only thing they carry is a direction. A chevron rides inside a control; the row or the button around it is what you press.
   - heading "Four directions" [level=2]
   - paragraph: One glyph turned four ways. These are pictures, not controls.
   - list:

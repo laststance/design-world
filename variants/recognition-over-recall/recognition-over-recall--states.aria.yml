@@ -1,11 +1,9 @@
 - main:
-  - heading "Recognition rather than recall" [level=1]
-  - paragraph: Show people their choices so they can pick one, instead of making them remember a word and type it. The same job is done two ways below.
   - heading "Command line" [level=2]
   - paragraph: Nothing on screen lists the commands or the files. You must remember the word and the file name, and spell both right.
   - text: Command
   - textbox "Command"
-  - paragraph: "You typed “opn inv1041”. Result: command not found."
+  - paragraph: "You typed \"opn inv1041\". Result: command not found."
   - paragraph: "You must remember: the command and the file name"
   - heading "Menu" [level=2]
   - paragraph: The recent files are listed. Pick one. There is no name to remember or spell.

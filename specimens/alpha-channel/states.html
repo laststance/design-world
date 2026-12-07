@@ -35,14 +35,14 @@
         </div>
       </div>
       <ul class="labels">
-        <li><code>/ 1</code></li>
-        <li><code>/ 0.75</code></li>
-        <li><code>/ 0.5</code></li>
-        <li><code>/ 0.25</code></li>
+        <li><code class="whole">/ 1</code></li>
+        <li><code class="whole">/ 0.75</code></li>
+        <li><code class="whole">/ 0.5</code></li>
+        <li><code class="whole">/ 0.25</code></li>
       </ul>
       <p class="note">
-        The colour is <code>rgb(214 51 132 / alpha)</code> in all eight
-        swatches. Only the surface changed, and the same value lands on
+        The colour is <code class="whole">rgb(214 51 132 / alpha)</code> in all
+        eight swatches. Only the surface changed, and the same value lands on
         different colours.
       </p>
     </section>
@@ -53,25 +53,26 @@
           <span class="chip checker" aria-hidden="true"
             ><span class="ink"></span
           ></span>
-          <code>rgb(214 51 132 / 0.5)</code>
+          <code class="whole">rgb(214 51 132 / 0.5)</code>
         </li>
         <li>
           <span class="chip checker" aria-hidden="true"
             ><span class="ink"></span
           ></span>
-          <code>rgba(214, 51, 132, 0.5)</code>
+          <code class="whole">rgba(214, 51, 132, 0.5)</code>
         </li>
         <li>
           <span class="chip checker" aria-hidden="true"
             ><span class="ink"></span
           ></span>
-          <code>#D6338480</code>
+          <code class="whole">#D6338480</code>
         </li>
       </ul>
       <p class="note">
-        The slash form, the older <code>rgba()</code> alias and eight-digit hex
-        all describe the same half-transparent pink. In hex the fourth pair is
-        the alpha: <code>80</code> is 128 of 255, a hair over a half.
+        The slash form, the older <code class="whole">rgba()</code> alias and
+        eight-digit hex all describe the same half-transparent pink. In hex the
+        fourth pair is the alpha: <code class="whole">80</code> is 128 of 255, a
+        hair over a half.
       </p>
     </section>
     <section class="cell">
@@ -87,9 +88,10 @@
         <div class="wash-row green on"><span>Wash</span></div>
       </div>
       <p class="note">
-        The wash is white at 14 percent,
-        <code>rgb(255 255 255 / 0.14)</code>, laid over the row colour. A hover
-        state does not need its own palette: this one wash suits every row.
+        The wash is white at 14&nbsp;percent,
+        <code class="whole">rgb(255 255 255 / 0.14)</code>, laid over the row
+        colour. A hover state does not need its own palette: this one wash suits
+        every row.
       </p>
     </section>
     <section class="cell">
@@ -113,10 +115,11 @@
         </div>
       </div>
       <p class="note">
-        Left of each pair: an opaque grey border, <code>#d4d4d8</code>. Right:
-        black at 18 percent on the light surfaces and white at 18 percent on the
-        dark one. Whatever the surface, the alpha line comes out as a darker or
-        lighter version of that surface.
+        Left of each pair: an opaque grey border,
+        <code class="whole">#d4d4d8</code>. Right: black at 18&nbsp;percent on
+        the light surfaces and white at 18&nbsp;percent on the dark one.
+        Whatever the surface, the alpha line comes out as a darker or lighter
+        version of that surface.
       </p>
     </section>
     <section class="cell">
@@ -124,22 +127,26 @@
       <ul class="inks">
         <li>
           <p class="ink-sample on-white" aria-hidden="true"></p>
-          <p class="fig">Over white: 5.74 to 1, passes AA (4.5 to 1)</p>
+          <p class="fig">
+            Over white: 5.74&nbsp;to&nbsp;1, passes AA (4.5&nbsp;to&nbsp;1)
+          </p>
         </li>
         <li>
           <p class="ink-sample on-sky" aria-hidden="true"></p>
-          <p class="fig">Over light blue: 4.68 to 1, passes AA by a hair</p>
+          <p class="fig">
+            Over light blue: 4.68&nbsp;to&nbsp;1, passes AA by a hair
+          </p>
         </li>
         <li>
           <p class="ink-sample on-slate" aria-hidden="true"></p>
-          <p class="fig">Over dark slate: 2.11 to 1, fails AA</p>
+          <p class="fig">Over dark slate: 2.11&nbsp;to&nbsp;1, fails AA</p>
         </li>
       </ul>
       <p class="note">
-        The colour is <code>rgb(0 0 0 / 0.6)</code>, and each ratio is computed
-        from the WCAG formula on the composited colour. No ratio can be stated
-        until the surface is known. Text is safer in a solid colour, and alpha
-        belongs on lines, fills and washes.
+        The colour is <code class="whole">rgb(0 0 0 / 0.6)</code>, and each
+        ratio is computed from the WCAG formula on the composited colour. No
+        ratio can be stated until the surface is known. Text is safer in a solid
+        colour, and alpha belongs on lines, fills and washes.
       </p>
     </section>
   </div>
@@ -186,6 +193,7 @@
     display: grid;
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    align-items: start;
   }
   .sp .cell {
     display: grid;
@@ -404,5 +412,13 @@
   }
   .sp .on-slate {
     background: #475569;
+  }
+
+  /* A short piece of code stays whole: it moves to the next line before it breaks in the middle of a name, and breaks
+     only where it is wider than the line itself. */
+  .sp code.whole {
+    display: inline-block;
+    max-width: 100%;
+    overflow-wrap: anywhere;
   }
 </style>

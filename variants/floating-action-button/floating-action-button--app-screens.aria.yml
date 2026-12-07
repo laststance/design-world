@@ -1,6 +1,4 @@
 - main:
-  - heading "Button on app screens" [level=1]
-  - paragraph: "One round button holds the main action of a screen and floats above its content in a corner. Here it sits on three made-up screens: mail, chat and a feed. Choose its corner, its size and whether it carries a label."
   - 'heading "Try it: corner, size and label" [level=2]'
   - group "Corner":
     - text: Corner

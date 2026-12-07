@@ -154,7 +154,7 @@
         </section>
       </div>
     </section>
-    <section class="cell">
+    <section class="cell wide">
       <h2 class="state">Resizing</h2>
       <p class="note">
         Drag the grip at the lower right corner. The dashed edge is the resizing
@@ -363,6 +363,7 @@
     --b: #7a7a7a;
     --c: #7a7a7a;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto 1fr;
     position: relative;
     min-width: 0;
@@ -412,7 +413,7 @@
     padding: 2px 8px;
     border: 1px solid currentColor;
     border-radius: 10px;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     line-height: 1.4;
     white-space: nowrap;
   }

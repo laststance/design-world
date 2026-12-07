@@ -58,27 +58,27 @@
           <div>
             <dt>on-surface</dt>
             <dd class="val">#1d1b16</dd>
-            <dd class="ratio">15.78 to 1 on surface</dd>
+            <dd class="ratio">15.78&nbsp;to&nbsp;1 on surface</dd>
           </div>
           <div>
             <dt>outline</dt>
             <dd class="val">#6b6a64</dd>
-            <dd class="ratio">4.98 to 1 on surface</dd>
+            <dd class="ratio">4.98&nbsp;to&nbsp;1 on surface</dd>
           </div>
           <div>
             <dt>error</dt>
             <dd class="val">#b42318</dd>
-            <dd class="ratio">6.03 to 1 on surface</dd>
+            <dd class="ratio">6.03&nbsp;to&nbsp;1 on surface</dd>
           </div>
           <div>
             <dt>primary</dt>
             <dd class="val">#1f5fd1</dd>
-            <dd class="ratio">5.33 to 1 on surface</dd>
+            <dd class="ratio">5.33&nbsp;to&nbsp;1 on surface</dd>
           </div>
           <div>
             <dt>on-primary</dt>
             <dd class="val">#ffffff</dd>
-            <dd class="ratio">5.81 to 1 on primary</dd>
+            <dd class="ratio">5.81&nbsp;to&nbsp;1 on primary</dd>
           </div>
         </dl>
       </section>
@@ -93,27 +93,27 @@
           <div>
             <dt>on-surface</dt>
             <dd class="val">#e8e9ee</dd>
-            <dd class="ratio">14.65 to 1 on surface</dd>
+            <dd class="ratio">14.65&nbsp;to&nbsp;1 on surface</dd>
           </div>
           <div>
             <dt>outline</dt>
             <dd class="val">#8b8f9a</dd>
-            <dd class="ratio">5.49 to 1 on surface</dd>
+            <dd class="ratio">5.49&nbsp;to&nbsp;1 on surface</dd>
           </div>
           <div>
             <dt>error</dt>
             <dd class="val">#ff8a80</dd>
-            <dd class="ratio">7.78 to 1 on surface</dd>
+            <dd class="ratio">7.78&nbsp;to&nbsp;1 on surface</dd>
           </div>
           <div>
             <dt>primary</dt>
             <dd class="val">#8fb4ff</dd>
-            <dd class="ratio">8.58 to 1 on surface</dd>
+            <dd class="ratio">8.58&nbsp;to&nbsp;1 on surface</dd>
           </div>
           <div>
             <dt>on-primary</dt>
             <dd class="val">#0b2a63</dd>
-            <dd class="ratio">6.65 to 1 on primary</dd>
+            <dd class="ratio">6.65&nbsp;to&nbsp;1 on primary</dd>
           </div>
         </dl>
       </section>
@@ -128,27 +128,27 @@
           <div>
             <dt>on-surface</dt>
             <dd class="val">#ffffff</dd>
-            <dd class="ratio">21.00 to 1 on surface</dd>
+            <dd class="ratio">21.00&nbsp;to&nbsp;1 on surface</dd>
           </div>
           <div>
             <dt>outline</dt>
             <dd class="val">#ffffff</dd>
-            <dd class="ratio">21.00 to 1 on surface</dd>
+            <dd class="ratio">21.00&nbsp;to&nbsp;1 on surface</dd>
           </div>
           <div>
             <dt>error</dt>
             <dd class="val">#ffb4ab</dd>
-            <dd class="ratio">12.37 to 1 on surface</dd>
+            <dd class="ratio">12.37&nbsp;to&nbsp;1 on surface</dd>
           </div>
           <div>
             <dt>primary</dt>
             <dd class="val">#9ec1ff</dd>
-            <dd class="ratio">11.53 to 1 on surface</dd>
+            <dd class="ratio">11.53&nbsp;to&nbsp;1 on surface</dd>
           </div>
           <div>
             <dt>on-primary</dt>
             <dd class="val">#000000</dd>
-            <dd class="ratio">11.53 to 1 on primary</dd>
+            <dd class="ratio">11.53&nbsp;to&nbsp;1 on primary</dd>
           </div>
         </dl>
       </section>
@@ -527,5 +527,12 @@
     padding-left: 18px;
     font-size: 0.875rem;
     color: #d4d4d4;
+  }
+
+  /* A set of equal choices stands in one row where its card holds the whole row, and in one column below that, never two
+     and one: the basis is huge under the width of the row and nothing from it on, and each choice keeps its own width. */
+  .sp .opts > label.opt {
+    flex: 0 1 calc((323px - 100%) * 999);
+    min-width: max-content;
   }
 </style>

@@ -59,7 +59,7 @@ export default function Deck(): ReactElement {
           <h1 className="text-xl font-semibold text-neutral-50">
             Stacking cards
           </h1>
-          <p className="mt-1 text-sm text-neutral-300">
+          <p data-specimen-intro className="mt-1 text-sm text-neutral-300">
             Scroll the box. Each card sticks a little lower than the one before
             it, and the next card rises over it.
           </p>

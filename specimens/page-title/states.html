@@ -74,7 +74,7 @@
         </ul>
       </div>
     </section>
-    <section class="cell">
+    <section class="cell wide">
       <h2 class="state">No title</h2>
       <p class="note">
         <span class="mark cross" aria-hidden="true"></span>Broken: with no title
@@ -367,5 +367,12 @@
         color 150ms ease-out,
         opacity 150ms ease-out;
     }
+  }
+
+  /* A set of equal choices stands in one row where its card holds the whole row, and in one column below that, never two
+     and one: the basis is huge under the width of the row and nothing from it on, and each choice keeps its own width. */
+  .sp .opts > label.opt {
+    flex: 0 1 calc((370px - 100%) * 999);
+    min-width: max-content;
   }
 </style>

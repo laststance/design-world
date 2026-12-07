@@ -1,6 +1,4 @@
 - main:
-  - heading "12-column grid" [level=1]
-  - paragraph: Twelve equal columns with one gutter. A block takes any number of them. Pick a gutter and watch every row change together.
   - heading "Columns and spans" [level=2]
   - group "Gutter between columns":
     - text: Gutter between columns

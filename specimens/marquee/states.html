@@ -13,7 +13,10 @@
         are named by made-up sample names.
       </p>
       <div class="mq">
-        <div class="mw fade">
+        <div
+          class="mw fade"
+          data-reaches-out="a marquee is a window onto a strip of text that is longer than the window"
+        >
           <div class="mt">
             <div class="gp">
               <span class="lg c1"><i></i>Pinecrest</span
@@ -33,7 +36,10 @@
         half its width, then repeats. Pick a speed.
       </p>
       <div class="mq run">
-        <div class="mw fade">
+        <div
+          class="mw fade"
+          data-reaches-out="a marquee is a window onto a strip of text that is longer than the window"
+        >
           <div class="mt">
             <div class="gp">
               <span class="lg c1"><i></i>Pinecrest</span
@@ -91,7 +97,10 @@
       </p>
       <div class="mq run m3">
         <span class="bd"><i></i>Paused</span>
-        <div class="mw fade">
+        <div
+          class="mw fade"
+          data-reaches-out="a marquee is a window onto a strip of text that is longer than the window"
+        >
           <div class="mt">
             <div class="gp">
               <a class="lg c1" href="#sp-top"><i></i>Pinecrest</a
@@ -112,7 +121,10 @@
       </div>
       <div class="mq run m3 is-hover">
         <span class="bd"><i></i>Paused</span>
-        <div class="mw fade">
+        <div
+          class="mw fade"
+          data-reaches-out="a marquee is a window onto a strip of text that is longer than the window"
+        >
           <div class="mt">
             <div class="gp">
               <span class="lg c1"><i></i>Pinecrest</span
@@ -139,7 +151,10 @@
       </p>
       <p class="cap">No fade</p>
       <div class="mq">
-        <div class="mw">
+        <div
+          class="mw"
+          data-reaches-out="a marquee is a window onto a strip of text that is longer than the window"
+        >
           <div class="mt">
             <div class="gp">
               <span class="lg c1"><i></i>Pinecrest</span
@@ -151,7 +166,10 @@
       </div>
       <p class="cap">With fade</p>
       <div class="mq">
-        <div class="mw fade">
+        <div
+          class="mw fade"
+          data-reaches-out="a marquee is a window onto a strip of text that is longer than the window"
+        >
           <div class="mt">
             <div class="gp">
               <span class="lg c1"><i></i>Pinecrest</span
@@ -184,7 +202,10 @@
         in the strip.
       </p>
       <div class="mq run">
-        <div class="mw fade">
+        <div
+          class="mw fade"
+          data-reaches-out="a marquee is a window onto a strip of text that is longer than the window"
+        >
           <div class="mt">
             <div class="gp tk">
               <span>Invoice 1041 paid</span><span>Stand-up moved to 10:30</span
@@ -266,6 +287,7 @@
   }
   .sp .grid {
     display: grid;
+    align-items: start;
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
   }
@@ -491,11 +513,15 @@
     border-radius: 50%;
     background: #7cb7ff;
   }
+  /* Room above each strip for its badge, which stands on the strip's top edge and never over the pills in it */
+  .sp .m3 {
+    margin-top: 16px;
+  }
   .sp .bd {
     display: none;
     position: absolute;
     z-index: 1;
-    top: -12px;
+    bottom: calc(100% - 1px);
     right: 12px;
     align-items: center;
     gap: 6px;

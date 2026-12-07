@@ -19,11 +19,11 @@
           <span class="badge">New</span>
         </div>
       </div>
-      <p class="code-line"><code>opacity: 0.6</code></p>
+      <p class="code-line"><code class="whole">opacity: 0.6</code></p>
       <p class="note">
         The browser first draws the card complete, then lays that picture over
-        the backdrop at 60 percent. Title, text, badge and border therefore thin
-        out together, and no part of the card can stay solid.
+        the backdrop at 60&nbsp;percent. Title, text, badge and border therefore
+        thin out together, and no part of the card can stay solid.
       </p>
     </section>
     <section class="cell">
@@ -39,7 +39,9 @@
           <span class="badge">New</span>
         </div>
       </div>
-      <p class="code-line"><code>background: rgb(30 47 85 / 0.6)</code></p>
+      <p class="code-line">
+        <code class="whole">background: rgb(30 47 85 / 0.6)</code>
+      </p>
       <p class="note">
         The same card with the alpha written inside the fill colour. Only that
         one paint is see-through and the text on it stays solid. This is how an
@@ -47,7 +49,7 @@
       </p>
     </section>
     <section class="cell wide">
-      <h2 class="state">Steps from 100 to 0 percent</h2>
+      <h2 class="state">Steps from 100 to 0&nbsp;percent</h2>
       <div
         class="stage checker steps"
         role="img"
@@ -60,16 +62,16 @@
         <div class="block o0"></div>
       </div>
       <ul class="labels">
-        <li><code>1</code></li>
-        <li><code>0.75</code></li>
-        <li><code>0.5</code></li>
-        <li><code>0.25</code></li>
-        <li><code>0</code></li>
+        <li><code class="whole">1</code></li>
+        <li><code class="whole">0.75</code></li>
+        <li><code class="whole">0.5</code></li>
+        <li><code class="whole">0.25</code></li>
+        <li><code class="whole">0</code></li>
       </ul>
       <p class="note">
         One block at five values. At 0 nothing is drawn, yet the element still
         takes its space in the layout and still receives clicks, so it is not
-        the same as <code>display: none</code>.
+        the same as <code class="whole">display: none</code>.
       </p>
     </section>
     <section class="cell wide">
@@ -81,17 +83,33 @@
         <p class="fade f25"></p>
       </div>
       <ul class="figures">
-        <li><code>opacity: 1</code> 16.90 to 1, passes AA (4.5 to 1)</li>
-        <li><code>opacity: 0.75</code> 9.78 to 1, passes AA</li>
-        <li><code>opacity: 0.5</code> 4.96 to 1, passes AA by a hair</li>
-        <li><code>opacity: 0.25</code> 2.15 to 1, fails AA</li>
+        <li>
+          <code class="whole">opacity: 1</code>
+          <span class="ratio">16.90&nbsp;to&nbsp;1</span>
+          <span class="verdict">passes AA (4.5&nbsp;to&nbsp;1)</span>
+        </li>
+        <li>
+          <code class="whole">opacity: 0.75</code>
+          <span class="ratio">9.78&nbsp;to&nbsp;1</span>
+          <span class="verdict">passes AA</span>
+        </li>
+        <li>
+          <code class="whole">opacity: 0.5</code>
+          <span class="ratio">4.96&nbsp;to&nbsp;1</span>
+          <span class="verdict">passes AA by a hair</span>
+        </li>
+        <li>
+          <code class="whole">opacity: 0.25</code>
+          <span class="ratio">2.15&nbsp;to&nbsp;1</span>
+          <span class="verdict">fails AA</span>
+        </li>
       </ul>
       <p class="note">
-        Light grey text (<code>#f5f5f5</code>) over this cell
-        (<code>#141414</code>), with each ratio computed from the WCAG formula
-        on the composited colour. Over another backdrop the same four values
-        give four other ratios, because the faded colour depends on what is
-        behind it.
+        Light grey text (<code class="whole">#f5f5f5</code>) over this cell
+        (<code class="whole">#141414</code>), with each ratio computed from the
+        WCAG formula on the composited colour. Over another backdrop the same
+        four values give four other ratios, because the faded colour depends on
+        what is behind it.
       </p>
     </section>
     <section class="cell">
@@ -250,7 +268,7 @@
     border-radius: 999px;
     background: #e6eeff;
     color: #1e2f55;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     font-weight: 600;
     line-height: 1.3;
   }
@@ -303,11 +321,15 @@
 
   /* Faded text: one line of text at four values. */
   .sp .fades {
-    display: grid;
+    display: flex;
+    flex-wrap: wrap;
     gap: 4px 16px;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
     padding: 8px 0;
     background: #141414;
+  }
+  .sp .fades > * {
+    flex: 1 1 min(100%, 9rem);
+    min-width: 0;
   }
   /* The sample text is generated content: it is a picture, not text to read. */
   .sp .fade {
@@ -336,8 +358,31 @@
     line-height: 1.4;
     color: #d4d4d4;
   }
+  /* The value, its ratio and the verdict stand in three columns, so that a ratio is never read as part of the value. */
   .sp .figures li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 16px;
     overflow-wrap: anywhere;
+  }
+  .sp .figures code {
+    flex: none;
+    min-width: 8rem;
+    white-space: nowrap;
+  }
+  .sp .figures .ratio {
+    flex: none;
+    min-width: 6rem;
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.8125rem;
+    color: #d4d4d4;
+    text-align: right;
+    white-space: nowrap;
+  }
+  .sp .figures .verdict {
+    flex: 1 1 9rem;
+    min-width: 0;
   }
 
   /* Stacking: a holder, its child with a high z-index and a rival with a low one. */
@@ -366,7 +411,7 @@
     display: grid;
     padding: 6px 8px;
     border-radius: 6px;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     font-weight: 600;
     line-height: 1.2;
     text-align: center;
@@ -390,5 +435,13 @@
     place-items: end end;
     background: #f5c26b;
     color: #2a1a00;
+  }
+
+  /* A short piece of code stays whole: it moves to the next line before it breaks in the middle of a name, and breaks
+     only where it is wider than the line itself. */
+  .sp code.whole {
+    display: inline-block;
+    max-width: 100%;
+    overflow-wrap: anywhere;
   }
 </style>

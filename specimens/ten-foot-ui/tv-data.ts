@@ -13,8 +13,11 @@ export const SCREEN_WIDTH = 192
 export const SCREEN_HEIGHT = 108
 
 /**
- * The smallest a unit is drawn, in px: the smallest word of the screen is 2.4 units, so a unit of 5 px keeps every word at
- * 12 px or more, and a window narrower than 192 of these (960 px) scrolls sideways instead of shrinking the screen.
+ * The smallest a unit is drawn, in px: the smallest word of the screen is 2.6 units, so a unit of 5 px keeps every word at
+ * 13 px or more (`DESIGN.md`, "Specimens: feedback, motion and states", the floor of text), and a window narrower than 192
+ * of these (960 px) scrolls sideways instead of shrinking the screen. The stage frames a specimen in a 1024 px window, which
+ * leaves the screen 918 px beside the rail, so a unit of more than 5 px (a 1020 px screen) made the first view pan 102 px to
+ * the ring and cut the left of the screen ("Home", the title) off the still and the stage.
  */
 export const MIN_UNIT_PX = 5
 

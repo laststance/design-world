@@ -1,6 +1,4 @@
 - main:
-  - heading "Named layers" [level=1]
-  - paragraph: "A z-index scale names each layer of an interface and leaves gaps between the numbers. Pick a view, then pick a layer: it is lit in the drawing and described below. The names and numbers are this page's own."
   - heading "View" [level=2]
   - group "Draw the layers as":
     - text: Draw the layers as

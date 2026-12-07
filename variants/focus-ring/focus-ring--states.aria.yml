@@ -1,6 +1,4 @@
 - main:
-  - heading "Focus ring" [level=1]
-  - paragraph: Four ways to draw focus on one button. Press Tab to see each real ring; the second button of each pair holds its focus on.
   - heading "None" [level=2]
   - paragraph: "The ring is removed: a keyboard reader cannot tell where they are. A picture only, never a Tab stop."
   - heading "Focus" [level=2]

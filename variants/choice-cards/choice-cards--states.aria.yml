@@ -1,6 +1,4 @@
 - main:
-  - heading "Choice cards" [level=1]
-  - paragraph: Options drawn as large cards. The whole card is the control, and the marker in its corner says which kind of choice it is.
   - heading "Rest and selected, pick one" [level=2]
   - paragraph: "Press any part of a card. Round markers mean one choice: picking another card releases this one."
   - group "Plan":

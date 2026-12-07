@@ -1,6 +1,7 @@
 import { memo } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 
+import { ChevronDownIcon } from '../shared/popup-icons.tsx'
 import { StateKeyList } from '../shared/StateKeyList.tsx'
 import type { NamedState } from '../shared/StateKeyList.tsx'
 
@@ -185,7 +186,10 @@ const NAMED_STATES: readonly NamedState[] = [
       'The task is on the page. It is open when a run starts, and that first reading does not count against you.',
     sample: (
       <SamplePanel id="task-open">
-        <span className={SAMPLE_CHIP_CLASS}>▾ Show the task</span>
+        <span className={SAMPLE_CHIP_CLASS}>
+          <ChevronDownIcon className="mr-1 inline-block size-3.5 align-text-bottom" />
+          Show the task
+        </span>
         <span className={`${SAMPLE_BAR_CLASS} w-full`} />
         <span className={`${SAMPLE_BAR_CLASS} w-5/6`} />
         <span className={`${SAMPLE_BAR_CLASS} w-2/3`} />

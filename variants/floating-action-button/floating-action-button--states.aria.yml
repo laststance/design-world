@@ -1,6 +1,4 @@
 - main:
-  - heading "Floating action button" [level=1]
-  - paragraph: A round raised button that floats in a corner above the content and carries the one main action of the screen.
   - heading "Rest" [level=2]
   - paragraph: "A round button fixed in the corner. Scroll the list: rows slide under it, and the last row clears it."
   - list "Invoices":

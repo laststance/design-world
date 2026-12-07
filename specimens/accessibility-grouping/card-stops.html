@@ -31,10 +31,34 @@
       <section class="cell">
         <h2 class="state">Every part a stop: the card</h2>
         <div class="card" aria-hidden="true">
-          <div class="pt photo"><span class="num bd">1</span></div>
-          <div class="pt">Moss mug<span class="num bd">2</span></div>
-          <div class="pt">$18<span class="num bd">3</span></div>
-          <div class="pt cbtn">Add to basket<span class="num bd">4</span></div>
+          <div class="pt photo">
+            <span
+              class="num bd"
+              data-reaches-out="the number marker sits on the corner of the stop it numbers"
+              >1</span
+            >
+          </div>
+          <div class="pt">
+            Moss mug<span
+              class="num bd"
+              data-reaches-out="the number marker sits on the corner of the stop it numbers"
+              >2</span
+            >
+          </div>
+          <div class="pt">
+            $18<span
+              class="num bd"
+              data-reaches-out="the number marker sits on the corner of the stop it numbers"
+              >3</span
+            >
+          </div>
+          <div class="pt cbtn">
+            Add to basket<span
+              class="num bd"
+              data-reaches-out="the number marker sits on the corner of the stop it numbers"
+              >4</span
+            >
+          </div>
         </div>
         <p class="note">Numbers are the order of the stops, as a swipe goes.</p>
       </section>
@@ -42,12 +66,12 @@
         <h2 class="state">Stops and what each says</h2>
         <ol class="stops">
           <li>
-            <span class="num">1</span><span>“Moss green mug, image”</span>
+            <span class="num">1</span><span>"Moss green mug, image"</span>
           </li>
-          <li><span class="num">2</span><span>“Moss mug”</span></li>
-          <li><span class="num">3</span><span>“$18”</span></li>
+          <li><span class="num">2</span><span>"Moss mug"</span></li>
+          <li><span class="num">3</span><span>"$18"</span></li>
           <li>
-            <span class="num">4</span><span>“Add to basket, button”</span>
+            <span class="num">4</span><span>"Add to basket, button"</span>
           </li>
         </ol>
         <p class="verdict wn">
@@ -92,12 +116,22 @@ Column {
         <h2 class="state">Info grouped, button apart: the card</h2>
         <div class="card" aria-hidden="true">
           <div class="grp">
-            <span class="num bd">1</span>
+            <span
+              class="num bd"
+              data-reaches-out="the number marker sits on the corner of the stop it numbers"
+              >1</span
+            >
             <div class="photo"></div>
             <div>Moss mug</div>
             <div>$18</div>
           </div>
-          <div class="pt cbtn">Add to basket<span class="num bd">2</span></div>
+          <div class="pt cbtn">
+            Add to basket<span
+              class="num bd"
+              data-reaches-out="the number marker sits on the corner of the stop it numbers"
+              >2</span
+            >
+          </div>
         </div>
         <p class="note">
           The dashed frame is one stop. The button keeps a stop of its own.
@@ -106,9 +140,9 @@ Column {
       <section class="cell">
         <h2 class="state">Stops and what each says</h2>
         <ol class="stops">
-          <li><span class="num">1</span><span>“Moss mug, $18”</span></li>
+          <li><span class="num">1</span><span>"Moss mug, $18"</span></li>
           <li>
-            <span class="num">2</span><span>“Add to basket, button”</span>
+            <span class="num">2</span><span>"Add to basket, button"</span>
           </li>
         </ol>
         <p class="verdict ok">
@@ -157,7 +191,11 @@ Column {
         <h2 class="state">Whole card one stop: the card</h2>
         <div class="card" aria-hidden="true">
           <div class="grp">
-            <span class="num bd">1</span>
+            <span
+              class="num bd"
+              data-reaches-out="the number marker sits on the corner of the stop it numbers"
+              >1</span
+            >
             <div class="photo"></div>
             <div>Moss mug</div>
             <div>$18</div>
@@ -173,7 +211,7 @@ Column {
         <ol class="stops">
           <li>
             <span class="num">1</span
-            ><span>“Moss mug, $18, Add to basket”</span>
+            ><span>"Moss mug, $18, Add to basket"</span>
           </li>
         </ol>
         <p class="verdict no">
@@ -281,6 +319,7 @@ Column {
   }
   .sp .grid {
     display: grid;
+    align-items: start;
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
   }
@@ -480,7 +519,7 @@ Column {
     line-height: 1.35;
   }
   .sp .seg small {
-    font-size: 0.6875rem;
+    font-size: 0.8125rem;
     font-weight: 600;
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -647,5 +686,10 @@ Column {
 
   .sp label.opt:active:not(:has(input:disabled, input[aria-disabled='true'])) {
     filter: brightness(0.82);
+  }
+  /* A code that is the item of a grid or a flex box is a box of its own: it keeps its parent's line height, which the document's
+     rule for a code inside a line (`line-height: 1`) would take away. */
+  li > code {
+    line-height: inherit;
   }
 </style>

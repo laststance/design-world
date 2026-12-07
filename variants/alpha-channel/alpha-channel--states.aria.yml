@@ -1,6 +1,4 @@
 - main:
-  - heading "Alpha channel" [level=1]
-  - paragraph: Next to the red, green and blue numbers a colour can carry a fourth one, running from 0 for nothing to 1 for fully solid. Because the paint is only part strength, one written value looks different on every surface.
   - heading "One colour, four alphas, two surfaces" [level=2]
   - paragraph: Over a light surface
   - 'img "A pink swatch at alpha 1, 0.75, 0.5 and 0.25 over a light surface: it fades towards the surface"'

@@ -20,7 +20,7 @@ const NAMED_STATES: readonly NamedState[] = [
     id: 'ready',
     name: 'Ready, with Load more',
     description:
-      'The list rests with more to load, and the button is the keyboard’s way to the next batch.',
+      "The list rests with more to load, and the button is the keyboard's way to the next batch.",
     sample: (
       <div className={`${SAMPLE_FRAME_CLASS} ${TAIL_CLASS}`}>
         <span className={SAMPLE_BUTTON_CLASS}>Load more</span>
@@ -72,7 +72,7 @@ const NAMED_STATES: readonly NamedState[] = [
       'A search that matches nothing says so, names the words, and offers Clear search.',
     sample: (
       <div className={`${SAMPLE_FRAME_CLASS} ${TAIL_CLASS}`}>
-        <p>No items match “zzz”.</p>
+        <p>No items match "zzz".</p>
         <span className={SAMPLE_BUTTON_CLASS}>Clear search</span>
       </div>
     ),

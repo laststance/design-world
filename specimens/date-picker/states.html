@@ -17,7 +17,10 @@
         <span class="arw pv"></span><b>December 2026</b
         ><span class="arw nx"></span>
       </div>
-      <fieldset class="cal">
+      <fieldset
+        class="cal"
+        data-placed-by-hand="a month: its days stand in seven columns by the calendar, and the days of the months beside it fill the first and last rows"
+      >
         <legend class="vh">Due date, December 2026</legend>
         <div class="wk" aria-hidden="true">
           <span>Mo</span><span>Tu</span><span>We</span><span>Th</span
@@ -225,6 +228,7 @@
   }
   .sp .grid {
     display: grid;
+    align-items: start;
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
   }

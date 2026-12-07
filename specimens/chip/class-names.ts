@@ -8,9 +8,9 @@
  * attribute holds (`aria-pressed`, `disabled`) is written once: the sample carries the same attribute.
  */
 
-/** The shape every chip shares: a pill 32 px tall, 44 px on a device with a touch screen. */
+/** The shape every chip shares: a pill 40 px tall with a mouse, 44 px on a device with a touch screen. */
 export const CHIP_SHAPE_CLASS =
-  'relative inline-flex min-h-8 any-pointer-coarse:min-h-11 shrink-0 select-none items-center gap-1.5 rounded-full border px-3 text-sm font-medium'
+  'relative inline-flex min-h-10 any-pointer-coarse:min-h-11 shrink-0 select-none items-center gap-1.5 rounded-full border px-3 text-sm font-medium'
 
 /**
  * The filter chip's looks. Hover and press answer the pointer; a white outline stands off it for the keyboard; a chip
@@ -55,7 +55,7 @@ export const FIELD_CLASS =
 
 /** The text box inside the field: no edge of its own, so the field is the one box a reader sees. */
 export const FIELD_INPUT_CLASS =
-  'h-8 any-pointer-coarse:h-11 min-w-32 flex-1 bg-transparent px-1 text-sm text-neutral-50 outline-none placeholder:text-neutral-400'
+  'h-10 any-pointer-coarse:h-11 min-w-32 flex-1 bg-transparent px-1 text-sm text-neutral-50 outline-none placeholder:text-neutral-400'
 
 /** What the field says while it holds no chip: quiet text in the place the chips would stand. */
 export const FIELD_EMPTY_CLASS = 'px-1 text-sm text-neutral-400'

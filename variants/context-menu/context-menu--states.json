@@ -4,9 +4,9 @@
   "title": "Context menu states",
   "origin": "original",
   "credit": "Made for this site, December 2026",
-  "keptBecause": "A context menu shown closed, open on a file, open on empty space, with a hovered, focused, unavailable and checked entry.",
+  "keptBecause": "A context menu on three files and the empty space of a folder that opens by right click, long press, Shift+F10 and a press on the row, works as a menu by keyboard, and is held still and named closed, open on a file, open on empty space, highlighted, unavailable and checked.",
   "platform": "desktop",
   "movesByItself": false,
   "stillState": "closed",
-  "specimen": "context-menu/states.html"
+  "specimen": "context-menu/ContextMenuStates.tsx"
 }

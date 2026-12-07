@@ -207,6 +207,7 @@
   }
   .sp .grid {
     display: grid;
+    align-items: start;
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
   }
@@ -263,10 +264,25 @@
   .sp [dir='rtl'] .cv.next {
     transform: scaleX(-1);
   }
+  /* Four equal cards stand in one column, two by two, or in one row of four, never three and one: the card that holds
+     them gives each count its own width (a row of four needs 644px). */
+  .sp .cell {
+    container-type: inline-size;
+  }
   .sp .dirs {
     display: grid;
     gap: 12px;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+    grid-template-columns: minmax(0, 1fr);
+  }
+  @container (min-width: 24rem) {
+    .sp .dirs {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @container (min-width: 41rem) {
+    .sp .dirs {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
   }
   .sp .dirs li {
     display: grid;

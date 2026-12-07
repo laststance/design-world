@@ -8,20 +8,24 @@
     <section class="cell">
       <h2 class="state">With tag</h2>
       <p class="note">
-        The head holds the tag. The page uses the phone’s real width, so text
+        The head holds the tag. The page uses the phone's real width, so text
         stays readable.
       </p>
       <code class="src"
         >&lt;meta name="viewport" content="width=device-width,
         initial-scale=1"&gt;</code
       >
-      <div class="ph2" aria-hidden="true">
+      <div
+        class="ph2"
+        aria-hidden="true"
+        data-small-text="the page is about a phone shrinking a wide page to fit, so its words look about 6 pixels"
+      >
         <p class="tt">Invoices</p>
         <p class="tx">Invoice 1041 is paid.</p>
         <p class="tx">Invoice 1042 is due soon.</p>
         <span class="bt">New invoice</span>
       </div>
-      <p class="says">Page width used: 390 px. Text looks 16 px.</p>
+      <p class="says">Page width used: 390&nbsp;px. Text looks 16&nbsp;px.</p>
       <p class="verdict ok">
         <svg
           viewBox="0 0 24 24"
@@ -48,7 +52,11 @@
         then shrinks it.
       </p>
       <p class="says">No viewport meta tag in the head.</p>
-      <div class="ph2" aria-hidden="true">
+      <div
+        class="ph2"
+        aria-hidden="true"
+        data-small-text="the page is about a phone shrinking a wide page to fit, so its words look about 6 pixels"
+      >
         <div class="nv"><i></i><i></i><i></i><i></i></div>
         <p class="tiny">Invoices</p>
         <div class="cols">
@@ -59,7 +67,8 @@
         <span class="bt s">New invoice</span>
       </div>
       <p class="says">
-        Page width used: about 980 px, shrunk to fit. Text looks about 6 px.
+        Page width used: about 980&nbsp;px, shrunk to fit. Text looks about
+        6&nbsp;px.
       </p>
       <p class="verdict no">
         <svg
@@ -92,7 +101,11 @@
         <p class="tx">Invoice 1042 is due soon.</p>
         <span class="bt">New invoice</span>
       </div>
-      <div class="ph2 off" aria-hidden="true">
+      <div
+        class="ph2 off"
+        aria-hidden="true"
+        data-small-text="the page is about a phone shrinking a wide page to fit, so its words look about 6 pixels"
+      >
         <div class="nv"><i></i><i></i><i></i><i></i></div>
         <p class="tiny">Invoices</p>
         <div class="cols">
@@ -103,9 +116,10 @@
         <span class="bt s">New invoice</span>
       </div>
       <p class="says">
-        <span class="on">Page width used: 390 px. Text looks 16 px.</span
+        <span class="on"
+          >Page width used: 390&nbsp;px. Text looks 16&nbsp;px.</span
         ><span class="off"
-          >Page width used: about 980 px. Text looks about 6 px.</span
+          >Page width used: about 980&nbsp;px. Text looks about 6&nbsp;px.</span
         >
       </p>
     </section>
@@ -158,6 +172,7 @@
     display: grid;
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    align-items: start;
   }
   .sp .cell {
     display: grid;

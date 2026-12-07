@@ -1,6 +1,4 @@
 - main:
-  - heading "A form in numbered sections" [level=1]
-  - paragraph: "One request form laid out three ways: sections in a plain stack, as an accordion where one is open at a time, and as steps. Numbers can be switched off, and the error and sending states stand beside them."
   - heading "Numbers" [level=2]
   - group "Section numbers":
     - text: Section numbers

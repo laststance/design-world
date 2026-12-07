@@ -1,46 +1,51 @@
 - main:
-  - heading "Drag & drop" [level=1]
-  - paragraph: Pick an item up, move it, and drop it where it is accepted. Each cell holds one moment of the gesture, and the last list can be reordered without dragging.
-  - heading "Rest" [level=2]
-  - paragraph: Each row has a grip of dots that says it can be picked up. The pointer turns into an open hand over it.
-  - heading "Grab handle hover" [level=2]
-  - paragraph: The grip brightens and the pointer shows an open hand. The second row holds hover on.
-  - heading "Focus" [level=2]
-  - paragraph: The grip is a button, so the keyboard can reach it. Tab to the first; the second holds focus on.
-  - button "Reorder Send invoice"
-  - text: Send invoice
-  - button "Reorder Review files"
-  - text: Review files
-  - heading "Picked up" [level=2]
-  - paragraph: The item lifts with a shadow and tilt. Its slot stays open so the list does not jump.
-  - heading "Dragging over a target" [level=2]
-  - paragraph: A copy follows the pointer. An accent line shows where the drop will land, between the first and second rows.
-  - heading "Drop target accepting" [level=2]
-  - paragraph: The zone says yes in words, with a tick and a solid accent edge, before the item is released.
-  - heading "Drop target refusing" [level=2]
-  - paragraph: The zone says no in words, with a cross and a red edge. Releasing here sends the item back to its slot.
-  - heading "Dropped" [level=2]
-  - paragraph: The item rests in its new place with a brief outline, and the result is stated with a way to undo it.
-  - status: Send invoice moved to 1 of 3.
-  - button "Undo"
-  - heading "Disabled" [level=2]
-  - paragraph: A locked item has no grip to press and cannot be moved. The reason is given in words.
-  - button "Reorder Sign contract" [disabled]
-  - text: "Sign contract Locked: signed"
-  - heading "Keyboard-reordered" [level=2]
-  - paragraph: The same job without dragging. Pick a position with the arrow keys, or press the Up and Down arrows on the row. The status line says where it landed.
-  - group "Send invoice, position":
-    - text: Send invoice, position
-    - radio "1" [checked]
-    - text: "1"
-    - radio "2"
-    - text: "2"
-    - radio "3"
-    - text: "3"
-    - radio "4"
-    - text: "4"
-  - group "Backlog":
-    - text: Draft the brief Send invoice
-    - button "Move up" [disabled]
-    - text: Review files Book the demo
-  - status: Send invoice moved up to 1 of 4.
+  - heading "Backlog" [level=1]
+  - paragraph: "Drag a task by its grip with a mouse or a finger, or Tab to a grip and use the keys. Nothing is saved: the line under the list says where each task went."
+  - region "Try it":
+    - paragraph: Drag the grip. Or press Space on it to pick the task up, the Up and Down arrows to move it, Space to drop it and Escape to put it back.
+    - list:
+      - listitem:
+        - button "Reorder Draft the brief"
+        - text: Draft the brief
+      - listitem:
+        - button "Reorder Send invoice"
+        - text: Send invoice
+      - listitem:
+        - button "Reorder Review files"
+        - text: Review files
+      - listitem:
+        - button "Reorder Book the demo"
+        - text: Book the demo
+    - status: Nothing moved yet.
+    - button "Undo move" [disabled]
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every moment of a drag, held still and named. Drag a grip in the list above to see each one as it happens; the zones that accept and refuse belong to a list that sends rows to other places.
+    - list:
+      - listitem:
+        - heading "Rest" [level=3]
+        - paragraph: Each row has a grip of dots that says it can be picked up. The pointer turns into an open hand over it.
+      - listitem:
+        - heading "Grab handle hover" [level=3]
+        - paragraph: The grip brightens and the pointer shows an open hand. A touch screen has no hover.
+      - listitem:
+        - heading "Focus" [level=3]
+        - paragraph: "The grip is a button, so the keyboard reaches it: Tab to one and a white outline stands off it. Space picks the row up."
+      - listitem:
+        - heading "Picked up" [level=3]
+        - paragraph: The row lifts with a shadow and a tilt, and says so in a word. Its slot stays open as a dashed box so that the list does not jump.
+      - listitem:
+        - heading "Dragging over a target" [level=3]
+        - paragraph: A copy follows the pointer. A blue line shows where the drop will land, between the first and the second row.
+      - listitem:
+        - heading "Drop target accepting" [level=3]
+        - paragraph: A place that takes the item says yes in words, with a tick and a solid blue edge, before the item is released.
+      - listitem:
+        - heading "Drop target refusing" [level=3]
+        - paragraph: A place that does not take the item says no in words, with a cross and a dashed rose edge. Releasing there sends the item back to its slot.
+      - listitem:
+        - heading "Dropped" [level=3]
+        - paragraph: The row rests in its new place with a blue edge and the word Moved. The line under the list says where it went, and Undo puts it back.
+      - listitem:
+        - heading "Disabled" [level=3]
+        - paragraph: A locked row has no grip to press and cannot be moved. The reason is given in words.

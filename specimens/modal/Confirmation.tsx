@@ -19,7 +19,7 @@ import type { SpecimenProps } from '../specimen-state.ts'
  * file every build that shows another specimen would hold their rules.
  */
 const STRONG_BUTTON_CLASS =
-  'inline-flex h-9 shrink-0 any-pointer-coarse:h-11 items-center justify-center rounded-md bg-neutral-100 px-3 text-sm font-semibold text-neutral-950 hover:bg-white active:bg-neutral-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+  'inline-flex h-10 shrink-0 any-pointer-coarse:h-11 items-center justify-center rounded-md bg-neutral-100 px-3 text-sm font-semibold text-neutral-950 hover:bg-white active:bg-neutral-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
 /**
  * Modal, Confirmation: a modal dialog centred on the screen with a title, one sentence and two buttons, opened by a
@@ -71,6 +71,7 @@ export default function Confirmation({
         <AlertDialog.Backdrop className={BACKDROP_CLASS} />
         <AlertDialog.Popup
           className={`${PANEL_SURFACE_CLASS} fixed top-1/2 left-1/2 w-[min(400px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-xl border border-white/10 p-6 shadow-[0_24px_64px_rgb(0_0_0/0.6)] outline-none data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 motion-safe:transition-[scale,opacity] motion-safe:duration-200 motion-safe:ease-out`}
+          data-covers-by-design="the entry is the modal dialog itself, and its open card lies over the page it interrupts"
           data-specimen-overlay=""
           initialFocus={safeAnswer}
         >

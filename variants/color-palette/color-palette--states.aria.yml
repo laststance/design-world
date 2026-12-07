@@ -1,8 +1,6 @@
 - main:
-  - heading "Color palette" [level=1]
-  - paragraph: Seven named colors make one palette. Each name keeps its job in the light theme and in the dark theme.
   - heading "Light" [level=2]
-  - paragraph: Seven named colors. Each name has a value for the light theme.
+  - paragraph: Seven named colours. Each name has a value for the light theme.
   - list:
     - listitem: "Brand #2f5fe0 Main actions and links"
     - listitem: "Ink #171717 Body text"
@@ -28,7 +26,7 @@
     - text: Light
     - radio "Dark"
     - text: Dark
-  - paragraph: Project Harbor
+  - paragraph: Project Harbour
   - paragraph: Three invoices wait for review.
   - button "Review now"
   - text: ✓ Saved ! Check ✕ Failed

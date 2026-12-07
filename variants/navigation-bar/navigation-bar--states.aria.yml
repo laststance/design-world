@@ -1,6 +1,4 @@
 - main:
-  - heading "Navigation bar" [level=1]
-  - paragraph: "A row of links to the main sections of a site. Every bar here is a real labelled nav with real links: hover and Tab to any link to see it live."
   - heading "Rest" [level=2]
   - navigation "Sections at rest":
     - list:

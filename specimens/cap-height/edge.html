@@ -1,4 +1,8 @@
-<main class="sp" id="sp-top">
+<main
+  class="sp"
+  id="sp-top"
+  data-machine-length="the page is about the ex unit, and draws a bar one ex tall"
+>
   <h1>Cap height</h1>
   <p class="lead">
     The height of a capital letter above the baseline, and the edge that
@@ -20,9 +24,9 @@
       </div>
       <p class="note">
         The measurement is taken from flat capitals such as H and E: from the
-        baseline to their top edge, 0.7 em in this face. Round capitals like O
-        are drawn a few units taller so that they do not look short, so they are
-        not the ones measured.
+        baseline to their top edge, 0.7&nbsp;em in this face. Round capitals
+        like O are drawn a few units taller so that they do not look short, so
+        they are not the ones measured.
       </p>
     </section>
     <section class="cell">
@@ -47,8 +51,8 @@
       </div>
       <p class="note">
         An icon sized to the em is drawn against the em box. It sits on the
-        baseline and towers 0.3 em over the capital F next to it, so it reads as
-        a thing beside the line, not part of it.
+        baseline and towers 0.3&nbsp;em over the capital F next to it, so it
+        reads as a thing beside the line, not part of it.
       </p>
     </section>
     <section class="cell">
@@ -72,9 +76,9 @@
         <span class="rule base"></span>
       </div>
       <p class="note">
-        <code>height: 1cap</code> stops where the capitals stop. The icon meets
-        the cap line and the baseline, and a change of typeface changes the icon
-        with it, which a fixed pixel size would not.
+        <code class="whole">height: 1cap</code> stops where the capitals stop.
+        The icon meets the cap line and the baseline, and a change of typeface
+        changes the icon with it, which a fixed pixel size would not.
       </p>
     </section>
     <section class="cell wide">
@@ -92,7 +96,7 @@
           </div>
           <p class="note">
             Both boxes start at the top, yet the caption's capitals stand about
-            10 px above the numeral's.
+            10&nbsp;px above the numeral's.
           </p>
         </div>
         <div class="tops-wrap">
@@ -108,9 +112,9 @@
           <p class="note">
             Each box is pulled up by the space above its capitals, so both meet
             the blue line. In CSS this is
-            <code>text-box-trim: trim-start</code> with
-            <code>text-box-edge: cap alphabetic</code>; here it is drawn with
-            margins, which works in every browser.
+            <code class="whole">text-box-trim: trim-start</code> with
+            <code class="whole">text-box-edge: cap alphabetic</code>; here it is
+            drawn with margins, which works in every browser.
           </p>
         </div>
       </div>
@@ -136,10 +140,11 @@
         </div>
       </div>
       <p class="note">
-        Left to right: <code>1cap</code> is as tall as the H,
-        <code>1ex</code> is as tall as the x, and <code>1em</code> is taller
-        than both because it is the size of the font and not the size of a
-        letter. The first two follow the typeface; a pixel value does not.
+        Left to right: <code class="whole">1cap</code> is as tall as the H,
+        <code class="whole">1ex</code> is as tall as the x, and
+        <code class="whole">1em</code> is taller than both because it is the
+        size of the font and not the size of a letter. The first two follow the
+        typeface; a pixel value does not.
       </p>
     </section>
   </div>
@@ -256,7 +261,7 @@
     background: #141414;
     color: var(--c);
     font:
-      500 0.75rem/1 'Geist Mono',
+      500 0.8125rem/1 'Geist Mono',
       ui-monospace,
       monospace;
     transform: translateY(-50%);
@@ -396,5 +401,13 @@
   .sp .unit .bar.emu {
     height: 1em;
     background: #ffb86b;
+  }
+
+  /* A short piece of code stays whole: it moves to the next line before it breaks in the middle of a name, and breaks
+     only where it is wider than the line itself. */
+  .sp code.whole {
+    display: inline-block;
+    max-width: 100%;
+    overflow-wrap: anywhere;
   }
 </style>

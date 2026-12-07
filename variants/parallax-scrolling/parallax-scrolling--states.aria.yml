@@ -1,6 +1,4 @@
 - main:
-  - heading "Parallax scrolling" [level=1]
-  - paragraph: "Layers move at different speeds as the page scrolls, which fakes depth. Nothing here moves by itself: pick a scroll position, or scroll the live frame."
   - heading "Rest" [level=2]
   - paragraph: Three layers in one frame. Pick how far the page has scrolled and which speed rule applies; each layer shows its own factor.
   - text: Far 0.15× Mid 0.45×

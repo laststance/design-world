@@ -1,6 +1,4 @@
 - main:
-  - heading "Container" [level=1]
-  - paragraph: A container caps the width of the page content and centres it. The amber dashed edge is the container. Drawings are at 20% scale.
   - heading "At 1280 px" [level=2]
   - paragraph: "max-width: 960px · margin-inline: auto Equal space of 160 px on both sides."
   - heading "At 768 px" [level=2]

@@ -138,7 +138,7 @@ export const NAMED_STATES: readonly NamedState[] = [
     id: 'return-words',
     name: 'Return key words',
     description:
-      'The field’s enterkeyhint chooses the word on the return key: return, next, go, done or search. It changes the key and nothing the field accepts.',
+      "The field's enterkeyhint chooses the word on the return key: return, next, go, done or search. It changes the key and nothing the field accepts.",
     sample: (
       <Strip
         keys={[
@@ -198,7 +198,7 @@ export const NAMED_STATES: readonly NamedState[] = [
     id: 'numeric',
     name: 'Number pad',
     description:
-      'An inputmode of numeric or tel swaps the whole keyboard for a pad of digits, with keys more than 90 px wide on a phone. The phone pad adds star, pound and plus.',
+      'An inputmode of numeric or tel swaps the whole keyboard for a pad of digits, with keys more than 90\u00a0px wide on a phone. The phone pad adds star, pound and plus.',
     sample: (
       <Strip
         keys={[
@@ -224,9 +224,9 @@ export const NAMED_STATES: readonly NamedState[] = [
     id: 'small-target',
     name: 'Smallest honest size',
     description:
-      'On a 390 px phone ten letter keys share the width: each target is about 32 px wide and 48 px tall. The keys touch, so that no press falls between two of them.',
+      'On a 390\u00a0px phone ten letter keys share the width: each target is about 32\u00a0px wide and 48\u00a0px tall. The keys touch, so that no press falls between two of them.',
     sample: (
-      <span className="grid h-12 w-8 place-items-center rounded-sm border border-dashed border-white/40 text-[0.6875rem] text-neutral-300">
+      <span className="grid h-12 w-8 place-items-center rounded-sm border border-dashed border-white/40 text-[13px] text-neutral-300">
         32 × 48
       </span>
     ),

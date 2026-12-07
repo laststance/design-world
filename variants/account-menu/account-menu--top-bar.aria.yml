@@ -21,7 +21,7 @@
         - paragraph: "Tab onto the avatar: a white outline stands off its edge. Enter, Space or the Down arrow opens the menu."
       - listitem:
         - heading "Open" [level=3]
-        - paragraph: A white ring with a gap rings the avatar while its menu hangs from it, lined up with the avatar’s right edge.
+        - paragraph: A white ring with a gap rings the avatar while its menu hangs from it, lined up with the avatar's right edge.
       - listitem:
         - heading "Header" [level=3]
         - paragraph: "The first thing in the panel says who is signed in: a name and an address as plain text. It is not an item, so no key stops on it."

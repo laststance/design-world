@@ -3,6 +3,13 @@ import type { ReactElement } from 'react'
 /** The four ways an {@link ArrowIcon} points. */
 export type ArrowDirection = 'up' | 'down' | 'left' | 'right'
 
+/**
+ * The stroke of every icon of this file, in the 24 by 24 units of its grid: 2, which the method sets for an icon beside
+ * text of weight 400 and 500 (1.5 to 2; the review of #187, `pr187-mi-16`, found 2.5). At the sizes the specimens use
+ * (14 and 16px) it draws a line of about 1.2 to 1.3px.
+ */
+const ICON_STROKE_WIDTH = '2'
+
 /** What every icon of this file takes. */
 interface IconProps {
   /** The classes of the `<svg>`: its size, mostly. */
@@ -32,7 +39,7 @@ export function CheckIcon({ className = 'size-4' }: IconProps): ReactElement {
       stroke="currentColor"
       strokeLinecap="round"
       strokeLinejoin="round"
-      strokeWidth="2.5"
+      strokeWidth={ICON_STROKE_WIDTH}
       viewBox="0 0 24 24"
     >
       <path d="m5 12.5 4.5 4.5L19 7.5" />
@@ -65,7 +72,7 @@ export function ChevronDownIcon({
       stroke="currentColor"
       strokeLinecap="round"
       strokeLinejoin="round"
-      strokeWidth="2.5"
+      strokeWidth={ICON_STROKE_WIDTH}
       viewBox="0 0 24 24"
     >
       <path d="m6 9 6 6 6-6" />
@@ -101,7 +108,7 @@ export function NextLevelIcon({
       stroke="currentColor"
       strokeLinecap="round"
       strokeLinejoin="round"
-      strokeWidth="2.5"
+      strokeWidth={ICON_STROKE_WIDTH}
       viewBox="0 0 24 24"
     >
       <path d="m9 6 6 6-6 6" />
@@ -136,7 +143,7 @@ export function PreviousLevelIcon({
       stroke="currentColor"
       strokeLinecap="round"
       strokeLinejoin="round"
-      strokeWidth="2.5"
+      strokeWidth={ICON_STROKE_WIDTH}
       viewBox="0 0 24 24"
     >
       <path d="m15 6-6 6 6 6" />
@@ -173,7 +180,7 @@ export function ArrowIcon({
       stroke="currentColor"
       strokeLinecap="round"
       strokeLinejoin="round"
-      strokeWidth="2.5"
+      strokeWidth={ICON_STROKE_WIDTH}
       viewBox="0 0 24 24"
     >
       <g transform={`rotate(${String(turn)} 12 12)`}>

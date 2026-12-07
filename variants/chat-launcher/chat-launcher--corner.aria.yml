@@ -1,6 +1,4 @@
 - main:
-  - heading "Chat launcher" [level=1]
-  - paragraph: A round button in the corner of a made-up site that opens a conversation with a made-up Help desk. On a real site it is fixed to the window. Here each frame stands for the window, so every state can be seen at once.
   - heading "Rest" [level=2]
   - button "Chat with Help desk"
   - heading "Hover (held)" [level=2]

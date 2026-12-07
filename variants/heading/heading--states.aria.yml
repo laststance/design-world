@@ -1,6 +1,4 @@
 - main:
-  - heading "Heading" [level=1]
-  - paragraph: A heading is a line set larger than the body text. It names the section below it and gives the page its outline.
   - checkbox "Show full text"
   - text: Show full text
   - heading "Level 1" [level=2]
@@ -10,10 +8,10 @@
   - paragraph: "Names a main section. Drawn as a size sample: 1.25rem, weight 600. On a page it is an h2."
   - paragraph: Open invoices
   - heading "Level 3" [level=2]
-  - paragraph: "Names a part of a section. A real h3 under this cell’s h2: 1.0625rem, weight 600."
+  - paragraph: "Names a part of a section. A real h3 under this cell's h2: 1.0625rem, weight 600."
   - heading "Due this week" [level=3]
   - heading "With anchor link" [level=2]
-  - paragraph: "The # link points at the heading’s own address so a section can be shared. It stays visible and brightens on hover."
+  - paragraph: "The # link points at the heading's own address so a section can be shared. It stays visible and brightens on hover."
   - heading "Open invoices Link to Open invoices" [level=3]:
     - text: Open invoices
     - link "Link to Open invoices":

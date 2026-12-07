@@ -1,26 +1,14 @@
 - main:
-  - heading "Pop-up button" [level=1]
-  - paragraph: A button that shows the current choice. Press it to open the list of values.
   - heading "Closed" [level=2]
-  - paragraph: The button shows the current value. The two small arrows say it opens a list. Press it to open.
-  - group: In progress
+  - paragraph: The button shows the current value. The two small arrows say it opens a list. Press it to open the list, pick a value and the button follows. Escape closes the list and leaves the value as it was.
+  - text: Status
+  - combobox "Status":
+    - option "Not started"
+    - option "In progress" [selected]
+    - option "Blocked"
+    - option "Done"
   - heading "Open" [level=2]
-  - paragraph: The checked row is the current value. Pick another one and the button label follows. Press the button again to close.
-  - group:
-    - text: In progress
-    - list:
-      - listitem:
-        - radio "Not started"
-        - text: Not started
-      - listitem:
-        - radio "In progress" [checked]
-        - text: In progress
-      - listitem:
-        - radio "Blocked"
-        - text: Blocked
-      - listitem:
-        - radio "Done"
-        - text: Done
+  - paragraph: The list as it stands open, drawn here as a picture. The checked row is the current value, and the button shows the row picked.
   - heading "Hover" [level=2]
   - paragraph: A lighter fill on hover. The second one holds it on.
   - button "In progress"
@@ -41,7 +29,12 @@
   - text: Pressed, held on
   - heading "No value chosen" [level=2]
   - paragraph: Before anything is picked the button shows a prompt in place of a value, and no row is checked.
-  - group: Choose status
+  - text: Status
+  - combobox "Status":
+    - option "Not started"
+    - option "In progress"
+    - option "Blocked"
+    - option "Done"
   - heading "Disabled" [level=2]
   - paragraph: Dimmed, with its value still readable. It takes no focus.
   - button "In progress" [disabled]

@@ -1,18 +1,16 @@
 - main:
-  - heading "Em" [level=1]
-  - paragraph: "A relative unit equal to the current font size: 1em is whatever size the text beside it has. This is the unit, not the emphasis element that shares its spelling."
   - 'heading "Pixels: the padding ignores the text" [level=2]'
   - group "Three chips with padding in pixels": Label Label Label
   - paragraph:
     - code: "padding: 8px 12px"
-    - text: on text of 12, 16 and 24px
+    - text: on text of 14, 16 and 24px
   - paragraph: The same fixed padding is loose around small text and tight around large text. Change the type size and the rule has to be edited.
   - 'heading "Em: the padding follows the text" [level=2]'
   - group "Three chips with padding in em": Label Label Label
   - paragraph:
     - code: "padding: 0.5em 0.75em"
-    - text: on text of 12, 16 and 24px
-  - paragraph: One declaration resolves to 6 by 9px, 8 by 12px and 12 by 18px. The chip keeps its shape at every size, so a value that belongs to the text is written as a fraction of it.
+    - text: on text of 14, 16 and 24px
+  - paragraph: One declaration resolves to 7 by 10.5px, 8 by 12px and 12 by 18px. The chip keeps its shape at every size, so a value that belongs to the text is written as a fraction of it.
   - heading "The square the size sets" [level=2]
   - group "Squares one em wide and one em tall at three font sizes": m 24px m 40px m 64px
   - paragraph:
@@ -41,6 +39,6 @@
     - code: font-size
     - text: "itself an em reads the parent:"
     - code: 1.5em
-    - text: is 30px. On any other property it reads the element’s own size, so the
+    - text: is 30px. On any other property it reads the element's own size, so the
     - code: "padding: 1em"
     - text: on the same box is also 30px.

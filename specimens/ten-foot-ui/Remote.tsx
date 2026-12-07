@@ -85,6 +85,7 @@ export function Remote({ dispatch }: RemoteProps): ReactElement {
     <div
       aria-label="Remote"
       className={REMOTE_GRID_CLASS}
+      data-placed-by-hand="the pad of a remote: its arrows stand in a cross round OK, and Back under the down arrow"
       data-remote=""
       role="group"
     >

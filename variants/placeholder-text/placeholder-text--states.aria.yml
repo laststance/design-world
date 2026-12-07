@@ -1,6 +1,4 @@
 - main:
-  - 'heading "Placeholder: kept and broken" [level=1]'
-  - paragraph: A placeholder is a faint example inside an empty box. It goes away on the first key, so it cannot be the label.
   - heading "Empty" [level=2]
   - text: Work email
   - textbox "Work email":

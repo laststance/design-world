@@ -1,6 +1,4 @@
 - main:
-  - heading "8 point grid" [level=1]
-  - paragraph: A spacing convention in which every size and gap is a multiple of eight, with four as the half step. A faint 8 px lattice is drawn over each layout here, so that every edge can be checked against it.
   - 'heading "Off the grid: 13, 29 and 45 px" [level=2]'
   - 'img "A card laid out with sizes of 13, 29 and 45 pixels over an 8 pixel lattice: its edges miss the lines"'
   - paragraph: Padding of 11 and 13, a thumbnail of 45, a button of 29 by 91. Every edge lands between lines of the lattice, and nobody can say whether the next value should be 14 or 12.

@@ -1,6 +1,4 @@
 - main:
-  - heading "Callout" [level=1]
-  - paragraph: "A tinted box inside the content, next to the text it is about. Each kind has its own icon and its own word, so colour is never the only sign. A callout has no close button: it stays where the author put it."
   - heading "Note" [level=2]
   - note "Note":
     - heading "Note" [level=3]

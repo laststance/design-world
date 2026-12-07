@@ -1,6 +1,4 @@
 - main:
-  - heading "App bar" [level=1]
-  - paragraph: "The bar across the top of an app screen: a leading navigation icon, a title, and a few action icons with an overflow for the rest. It comes in small, medium and large forms, and turns into a contextual bar while items are selected. Every icon is a 44 px target."
   - heading "Small" [level=2]
   - paragraph: "The base form: one row at 64 px. A navigation icon, a title that stops with an ellipsis, two actions and the overflow."
   - button "Open menu"

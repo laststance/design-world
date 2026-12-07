@@ -1,6 +1,4 @@
 - main:
-  - heading "Mobile-first design" [level=1]
-  - paragraph: Write the small layout first, then add one layer for each wider screen. Pick a layer below to see what it adds.
   - heading "At 390 px" [level=2]
   - paragraph: "Base styles: one column. Width 390 px, 30% of 1280. No media query yet."
   - text: Header Menu Main Tips

@@ -1,6 +1,4 @@
 - main:
-  - heading "Full-screen sections that snap" [level=1]
-  - paragraph: A scroller whose sections each fill its height and stop on a set position. Choose how firmly it stops, jump with the dots, and scroll a strip on the other axis.
   - heading "Sections, snapping on the block axis" [level=2]
   - paragraph: Scroll the box with a wheel, a swipe or the arrow keys, or use the dots. The dot marks the section the last jump went to.
   - group "Snap strictness":

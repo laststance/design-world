@@ -1,8 +1,8 @@
 <main class="sp" id="sp-top">
   <h1>A cart page at three widths</h1>
   <p class="lead">
-    The items, the totals and the way to pay, laid out for 1280, 768 and 390 px.
-    Each frame is narrower than the one before.
+    The items, the totals and the way to pay, laid out for 1280, 768 and
+    390&nbsp;px. Each frame is narrower than the one before.
   </p>
   <fieldset class="mark">
     <legend class="state">Mark a region</legend>
@@ -23,7 +23,7 @@
   </fieldset>
   <div class="grid one">
     <section class="cell">
-      <h2 class="state">At 1280 px</h2>
+      <h2 class="state">At 1280&nbsp;px</h2>
       <div class="frame w1280">
         <div class="r r-header">
           <span class="tag">Header</span>
@@ -60,7 +60,7 @@
       </div>
     </section>
     <section class="cell">
-      <h2 class="state">At 768 px</h2>
+      <h2 class="state">At 768&nbsp;px</h2>
       <div class="frame w768">
         <div class="r r-header">
           <span class="tag">Header</span>
@@ -97,7 +97,7 @@
       </div>
     </section>
     <section class="cell">
-      <h2 class="state">At 390 px</h2>
+      <h2 class="state">At 390&nbsp;px</h2>
       <div class="frame w390">
         <div class="r r-header">
           <span class="tag">Header</span>
@@ -355,13 +355,13 @@
     border: 1px solid #4a4a4a;
     border-radius: 6px;
     background: #141414;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     line-height: 1.4;
     color: #d4d4d4;
     overflow-wrap: anywhere;
   }
   .sp .tag {
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     font-weight: 700;
     line-height: 1.4;
     color: #b3b3b3;
@@ -374,9 +374,11 @@
     padding: 0 10px;
     border: 1px solid #8a8a8a;
     border-radius: 999px;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     line-height: 1.2;
     color: #f5f5f5;
+    /* A drawn button keeps its word whole: the frame's `overflow-wrap: anywhere` broke "Checkout" in the narrow column */
+    white-space: nowrap;
   }
   .sp .mb.main {
     border-color: #7cb7ff;
@@ -400,8 +402,9 @@
     gap: 8px;
     min-width: 0;
   }
+  /* The summary column keeps the room of its button (80px) and the frame's padding, and the items take what is left */
   .sp .w1280 .body {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 2fr) minmax(6.25rem, 1fr);
     align-items: start;
   }
   .sp .li {
@@ -477,5 +480,12 @@
         color 150ms ease-out,
         opacity 150ms ease-out;
     }
+  }
+
+  /* A set of equal choices stands in one row where its card holds the whole row, and in one column below that, never two
+     and one: the basis is huge under the width of the row and nothing from it on, and each choice keeps its own width. */
+  .sp .opts > label.ctl.opt {
+    flex: 0 1 calc((643px - 100%) * 999);
+    min-width: max-content;
   }
 </style>

@@ -187,14 +187,15 @@ export default function WeekGrid({
             </div>
           </section>
         </div>
-        <SuggestionCard
-          onPutAway={putCardAway}
-          onYes={() => {
-            dispatch({ type: 'answer-yes' })
-          }}
-          phase={state.suggestion}
-        />
       </div>
+      {/* The card stands beside the scene and not inside it: the scene is a backdrop root, so a card inside it blurs only the landscape and the States key scrolling under it would show through crisp */}
+      <SuggestionCard
+        onPutAway={putCardAway}
+        onYes={() => {
+          dispatch({ type: 'answer-yes' })
+        }}
+        phase={state.suggestion}
+      />
       <div className="bg-neutral-950 px-4 py-5">
         <SchedulerKey />
       </div>

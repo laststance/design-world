@@ -1,6 +1,8 @@
 import { memo } from 'react'
 import type { CSSProperties, ReactElement } from 'react'
 
+import { CheckIcon } from '../shared/popup-icons.tsx'
+
 import { displayOf } from './cell-values.ts'
 import { CellEditor } from './CellEditor.tsx'
 import {
@@ -80,7 +82,7 @@ function CellWords({
           className={BOX_CLASS}
           data-checked={record.inStock ? '' : undefined}
         >
-          {record.inStock ? '✓' : ''}
+          {record.inStock ? <CheckIcon className="size-3.5" /> : null}
         </span>
         <span>{words}</span>
       </span>

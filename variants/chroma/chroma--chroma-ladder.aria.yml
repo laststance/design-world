@@ -1,6 +1,4 @@
 - main:
-  - heading "Chroma" [level=1]
-  - paragraph: Chroma is how much colour a colour has, counted from grey. Pick a hue and watch the same lightness go from grey to vivid as chroma rises. Then compare a row with a fixed chroma against a row with a fixed HSL saturation.
   - heading "Chroma rising at one lightness" [level=2]
   - group "Hue":
     - text: Hue

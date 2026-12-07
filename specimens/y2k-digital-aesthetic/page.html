@@ -188,6 +188,7 @@
   }
   .sp .grid {
     display: grid;
+    align-items: start;
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
   }
@@ -300,14 +301,16 @@
     right: 6px;
     transform: scale(1.15);
   }
+  /* The two lower stars stand at the panel's rim, in its padding, where no control can come: the nav wraps by the
+     panel's width, and a star put by a share of the height lay on a wrapped pill's end and under a track's edge */
   .sp .y2-star.s2 {
-    top: 120px;
-    left: -10px;
+    bottom: -14px;
+    left: -14px;
     transform: scale(0.8);
   }
   .sp .y2-star.s3 {
-    right: 10px;
-    bottom: 40%;
+    top: 40%;
+    right: -14px;
     transform: scale(0.65);
   }
   .sp .y2 > * {
@@ -389,6 +392,9 @@
     flex-wrap: wrap;
     gap: 8px;
   }
+  .sp .y2-nav:has(> :nth-child(3)) > * {
+    flex-grow: 1;
+  }
   .sp .y2-tab {
     display: inline-flex;
     align-items: center;
@@ -463,8 +469,10 @@
     backdrop-filter: blur(6px);
     color: var(--navy);
   }
+  /* The song's words stand whole: where the disc and 8.5rem of words do not fit side by side, the words go under the disc ("Aluminium" broke into two lines in a phone's stage) */
   .sp .y2-now {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 14px;
   }
@@ -499,6 +507,7 @@
   }
   .sp .y2-meta {
     display: grid;
+    flex: 1 1 8.5rem;
     gap: 2px;
     min-width: 0;
   }
@@ -509,7 +518,7 @@
     background: #07194d;
     color: #dbe7ff;
     font-family: 'Geist Mono', ui-monospace, monospace;
-    font-size: 0.6875rem;
+    font-size: 0.8125rem;
     letter-spacing: 0.08em;
     text-transform: uppercase;
   }

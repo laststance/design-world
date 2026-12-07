@@ -1,6 +1,4 @@
 - main:
-  - heading "Letter spacing" [level=1]
-  - paragraph: The even gap between all letters. Each cell shows lowercase text and a small capital label at one value.
   - heading "-0.02em" [level=2]
   - paragraph: "letter-spacing: -0.02em"
   - paragraph: Open invoices

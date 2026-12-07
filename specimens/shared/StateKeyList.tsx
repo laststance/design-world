@@ -1,11 +1,10 @@
 import type { ReactElement } from 'react'
 
+import { holdFigures } from './hold-figures.ts'
 import {
-  STATE_ITEM_ABOVE_CLASS,
   STATE_ITEM_CLASS,
   STATE_LIST_CLASS,
-  STATE_STACKED_ITEM_CLASS,
-  STATE_STACKED_LIST_CLASS,
+  STATE_WORDS_CLASS,
 } from './state-key-class-names.ts'
 
 /** One named state: its name, one sentence about it and a pinned sample of it. */
@@ -20,51 +19,24 @@ export interface NamedState {
   readonly sample: ReactElement
 }
 
-/** The classes of a key's list for each layout. */
-const LIST_CLASS = {
-  columns: STATE_LIST_CLASS,
-  stacked: STATE_STACKED_LIST_CLASS,
-  'samples-above': STATE_LIST_CLASS,
-} as const
-
-/** The classes of one state of a key for each layout. */
-const ITEM_CLASS = {
-  columns: STATE_ITEM_CLASS,
-  stacked: STATE_STACKED_ITEM_CLASS,
-  'samples-above': STATE_ITEM_ABOVE_CLASS,
-} as const
-
 /** What {@link StateKeyList} draws. */
 interface StateKeyListProps {
   /** The sentence under the heading, which says what the key is of and where the live thing is. */
   readonly intro: string
   /** The states, in the order the page names them. */
   readonly states: readonly NamedState[]
-  /**
-   * How the list stands: `columns` (the default) puts the states in one column on a phone, two from 768 px and three
-   * from 1024 px, each sample beside its words from 640 px; `stacked` keeps one column at every width and each sample
-   * above its words, for a page whose column is narrower than that and whose samples are wider than 9.5rem;
-   * `samples-above` keeps the columns of `columns` and puts each sample above its words at the item's whole width, for
-   * samples too wide to stand beside them.
-   */
-  readonly layout?: 'columns' | 'stacked' | 'samples-above'
-  /**
-   * The classes of the list where no layout fits; the layout's own by default. A key that shares the window with
-   * another column (the drawers') lays itself out by the room it has.
-   */
-  readonly listClass?: string
-  /** The classes of one state where no layout fits; the layout's own by default. */
-  readonly itemClass?: string
 }
 
 /**
- * The key of a specimen's states: a heading, a sentence, and a list with a pinned sample of each state beside its name
- * and a sentence. The specimen's live part is the real thing; this is the page naming what each look is.
+ * The key of a specimen's states: a heading, a sentence, and a list with a pinned sample of each state over its name and
+ * a sentence. The specimen's live part is the real thing; this is the page naming what each look is.
  *
- * The Kanban board's key and the file upload's key both draw it from their own states.
+ * The list has as many columns as its own width holds (each 18rem or more), so one component serves a key beside a
+ * panel, a key in a narrow column and a key that has the page; a sample stands over its words in the whole width of its
+ * column and never beside them (`DESIGN.md`, "State key"). Every key of the site's specimens draws it from its own states.
+ * Each sentence goes through {@link holdFigures}, so that a number never leaves its unit at the end of a line.
  *
- * @param props - The sentence under the heading, the states, how the list stands, and the classes of the list and of a
- *   state where no layout fits.
+ * @param props - The sentence under the heading and the states.
  * @returns The key's section.
  *
  * @example
@@ -75,9 +47,6 @@ interface StateKeyListProps {
 export function StateKeyList({
   intro,
   states,
-  layout = 'columns',
-  listClass,
-  itemClass,
 }: StateKeyListProps): ReactElement {
   return (
     <section aria-labelledby="states-heading">
@@ -87,17 +56,17 @@ export function StateKeyList({
       >
         States
       </h2>
-      <p className="mt-1 mb-3 text-sm text-neutral-300">{intro}</p>
-      <ul className={listClass ?? LIST_CLASS[layout]}>
+      <p className="mt-1 mb-3 text-sm text-neutral-300">{holdFigures(intro)}</p>
+      <ul className={STATE_LIST_CLASS}>
         {states.map((state) => (
-          <li className={itemClass ?? ITEM_CLASS[layout]} key={state.id}>
+          <li className={STATE_ITEM_CLASS} key={state.id}>
             <div aria-hidden="true">{state.sample}</div>
-            <div>
+            <div className={STATE_WORDS_CLASS}>
               <h3 className="text-sm font-semibold text-neutral-50">
                 {state.name}
               </h3>
               <p className="mt-1 text-sm text-neutral-300">
-                {state.description}
+                {holdFigures(state.description)}
               </p>
             </div>
           </li>

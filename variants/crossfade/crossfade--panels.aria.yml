@@ -1,6 +1,4 @@
 - main:
-  - heading "Crossfade" [level=1]
-  - paragraph: Two panels take turns in one spot. A crossfade fades the old one out while the new one fades in, at the same time. Pick a panel, then compare the three ways to change.
   - group "Show panel":
     - text: Show panel
     - radio "Week" [checked]

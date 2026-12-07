@@ -114,6 +114,7 @@
     display: grid;
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    align-items: start;
   }
   .sp .cell {
     display: grid;
@@ -204,6 +205,8 @@
   }
   .crumbs li {
     position: relative;
+    display: flex;
+    align-items: center;
   }
   .crumbs a,
   .crumbs summary,
@@ -214,6 +217,9 @@
     min-width: 44px;
     padding: 0 8px;
     border-radius: 8px;
+  }
+  .crumbs summary {
+    justify-content: center;
   }
   .crumbs a,
   .crumbs summary {
@@ -246,17 +252,24 @@
     outline: 3px solid #7cb7ff;
     outline-offset: -3px;
   }
-  .sep > li + li::before,
-  .chev > li + li::before {
+  /* The separator ends its item (not begins the next one), so that a trail that wraps leaves it at the end of the line above */
+  .sep > li:not(:last-child)::after,
+  .chev > li:not(:last-child)::after {
     color: #8f8f8f;
   }
-  .sep > li + li::before {
+  .sep > li:not(:last-child)::after {
     content: '/';
     content: '/' / '';
   }
-  .chev > li + li::before {
-    content: '\203A';
-    content: '\203A' / '';
+  .chev > li:not(:last-child)::after {
+    content: '' / '';
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin: 0 2px 1px -2px;
+    border: solid currentColor;
+    border-width: 2px 2px 0 0;
+    transform: rotate(45deg);
   }
   .more .inner {
     position: absolute;

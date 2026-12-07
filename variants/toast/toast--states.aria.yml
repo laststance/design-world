@@ -1,6 +1,4 @@
 - main:
-  - heading "Toast" [level=1]
-  - paragraph: A small message that appears over the page, confirms what just happened and leaves by itself.
   - checkbox "Play"
   - text: Play
   - heading "Rest" [level=2]

@@ -217,6 +217,7 @@
   }
   .sp .grid {
     display: grid;
+    align-items: start;
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
   }
@@ -327,6 +328,9 @@
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
+  }
+  .sp .af-nav:has(> :nth-child(3)) > * {
+    flex-grow: 1;
   }
   .sp .af-link {
     display: inline-flex;
@@ -688,5 +692,15 @@
   .sp a.af-logo:active:not(:disabled, [aria-disabled='true']),
   .sp a.af-link:active:not(:disabled, [aria-disabled='true']) {
     filter: brightness(0.82);
+  }
+
+  /* Equal cards stand in one row where their grid holds each at its own width, and in one column below that, never two
+     and one: the basis is huge under that width and nothing from it on. */
+  .sp .af-rooms {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .sp .af-rooms > li {
+    flex: 1 1 calc((596px - 100%) * 999);
   }
 </style>

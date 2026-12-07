@@ -1,8 +1,6 @@
 - main:
-  - heading "Wheel picker" [level=1]
-  - paragraph: Columns of values spin under a fixed band. The value that stops inside the band is the chosen one.
   - heading "Rest" [level=2]
-  - paragraph: An alarm set to 7:30 AM. Press a row, or Tab in and use the arrow keys. A column stops at its first and last value; it does not wrap.
+  - paragraph: "An alarm set to 7:30 AM. Press a row, or Tab in and use the arrow keys. A column wraps: Down from its last value goes to its first."
   - text: Hour
   - radiogroup "Hour":
     - radio "1"

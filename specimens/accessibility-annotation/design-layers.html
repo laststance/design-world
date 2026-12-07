@@ -215,6 +215,7 @@
   }
   .sp .grid {
     display: grid;
+    align-items: start;
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
   }
@@ -414,7 +415,7 @@
     line-height: 1.35;
   }
   .sp .seg small {
-    font-size: 0.6875rem;
+    font-size: 0.8125rem;
     font-weight: 600;
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -538,7 +539,7 @@
     background: #14243a;
     border: 1px solid #7cb7ff;
     color: #ffffff;
-    font-size: 0.6875rem;
+    font-size: 0.8125rem;
     font-weight: 700;
     letter-spacing: 0.04em;
     text-transform: uppercase;
@@ -636,9 +637,14 @@
     border-radius: 6px;
     background: #2a2145;
     color: #ffffff;
-    font-size: 0.6875rem;
+    font-size: 0.8125rem;
     font-weight: 700;
-    vertical-align: 2px;
+    vertical-align: top;
+    position: relative;
+  }
+  /* In the heading's line of 30px the mark stands 5px below the top of the line */
+  .sp .h1 .hd {
+    top: 5px;
   }
   .sp .fo {
     position: absolute;
@@ -652,7 +658,7 @@
     border-radius: 50%;
     background: #fbbf24;
     color: #0a0a0a;
-    font-size: 0.6875rem;
+    font-size: 0.8125rem;
     font-weight: 700;
   }
   .sp .alt {
@@ -666,7 +672,7 @@
     border-radius: 2px 8px 8px 2px;
     background: #0f2a1a;
     color: #ffffff;
-    font-size: 0.6875rem;
+    font-size: 0.8125rem;
     font-weight: 600;
   }
   .sp .wave .alt {
@@ -691,7 +697,7 @@
     border-radius: 3px;
     background: #5eead4;
     color: #0a0a0a;
-    font-size: 0.6875rem;
+    font-size: 0.8125rem;
     font-weight: 700;
   }
 
@@ -731,5 +737,12 @@
         color 150ms ease-out,
         opacity 150ms ease-out;
     }
+  }
+
+  /* A set of equal choices stands in one row where its card holds the whole row, and in one column below that, never two
+     and one: the basis is huge under the width of the row and nothing from it on, and each choice keeps its own width. */
+  .sp .opts > label.opt.chk {
+    flex: 0 1 calc((719px - 100%) * 999);
+    min-width: max-content;
   }
 </style>

@@ -1,6 +1,4 @@
 - main:
-  - heading "Textarea" [level=1]
-  - paragraph: One message box in seven states. Tab into the first one for the real focus ring, and drag the corner of any box that allows it.
   - heading "Rest" [level=2]
   - paragraph: Empty, with an example in grey. The label stays visible.
   - text: Message

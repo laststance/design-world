@@ -46,6 +46,3 @@ export const CRUMB_BUTTON_CLASS = `min-h-10 any-pointer-coarse:min-h-11 max-w-40
 /** The current level of the breadcrumb: plain white words, not a control. */
 export const CRUMB_CURRENT_CLASS =
   'truncate px-2 text-sm font-medium text-white'
-
-/** A drawn placeholder block of the page, which stands where content would. */
-export const PLACEHOLDER_CLASS = 'rounded-2xl bg-white/[0.06]'

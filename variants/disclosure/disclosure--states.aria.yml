@@ -1,6 +1,4 @@
 - main:
-  - heading "Disclosure states" [level=1]
-  - paragraph: Native details and summary elements. Press Enter or Space on a heading to open or close it.
   - heading "Collapsed" [level=2]
   - group: Shipping notes
   - heading "Expanded" [level=2]

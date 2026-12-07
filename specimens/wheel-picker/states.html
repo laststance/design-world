@@ -9,7 +9,7 @@
       <h2 class="state">Rest</h2>
       <p class="note">
         An alarm set to 7:30 AM. Press a row, or Tab in and use the arrow keys.
-        A column stops at its first and last value; it does not wrap.
+        A column wraps: Down from its last value goes to its first.
       </p>
       <div class="cols">
         <div class="cw">
@@ -281,6 +281,7 @@
     display: grid;
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    align-items: start;
   }
   .sp .cell {
     display: grid;
@@ -346,7 +347,9 @@
     border: 1px solid #2e2e2e;
     border-radius: 12px;
     background: #0d0d0d;
-    overflow: hidden;
+    /* Clip, never hidden: a hidden box is a scroll container, and the browser scrolls it to a row that takes the focus,
+       which left the chosen row 20px above the band */
+    overflow: clip;
   }
   .sp .col::before {
     content: '';
@@ -369,7 +372,7 @@
   .sp .win {
     position: relative;
     height: 220px;
-    overflow: hidden;
+    overflow: clip;
     mask-image: linear-gradient(
       to bottom,
       rgba(0, 0, 0, 0.2),

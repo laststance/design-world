@@ -1,6 +1,4 @@
 - main:
-  - heading "Glassmorphism" [level=1]
-  - paragraph: Frosted, see-through panels over a vivid backdrop. Switch the blur and the light edge on the first panel to see what each one adds, then compare it with the same panel over a plain backdrop.
   - heading "Over a vivid backdrop" [level=2]
   - checkbox "Blur" [checked]
   - text: Blur

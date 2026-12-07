@@ -1,6 +1,4 @@
 - main:
-  - heading "Agenda view" [level=1]
-  - paragraph: The events of a calendar as a list, grouped by day, with the next thing as the first row. Day headings stick to the top while their events pass. Each row opens for its details. The week, the people and the events are made up; the week is shown as if it were Monday 7 December 2026, 10:42.
   - heading "A week as an agenda" [level=2]
   - 'region "Agenda for the week of 7 December 2026: scroll to see every day"':
     - heading "Monday 7 December Today" [level=3]:

@@ -487,4 +487,14 @@
     left: 2.25rem;
     top: 1.75rem;
   }
+
+  /* Equal cards stand in one row where their grid holds each at its own width, and in one column below that, never two
+     and one: the basis is huge under that width and nothing from it on. */
+  .sp .ladder.three {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .sp .ladder.three > div.card.adhoc1 {
+    flex: 1 1 calc((412px - 100%) * 999);
+  }
 </style>

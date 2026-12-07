@@ -1,6 +1,7 @@
 import { memo } from 'react'
 import type { ReactElement } from 'react'
 
+import { CheckIcon } from '../shared/popup-icons.tsx'
 import { StateKeyList } from '../shared/StateKeyList.tsx'
 import type { NamedState } from '../shared/StateKeyList.tsx'
 
@@ -35,7 +36,7 @@ function SampleItem({ id, isDone }: SampleItemProps): ReactElement {
   return (
     <div className={ITEM_CLASS} data-done={doneAttribute} data-sample={id}>
       <span className={MARK_CLASS} data-done={doneAttribute}>
-        ✓
+        <CheckIcon className="size-3.5" />
       </span>
       <div className={ITEM_TEXT_CLASS}>
         <p className={ITEM_TITLE_CLASS}>Invite a teammate</p>

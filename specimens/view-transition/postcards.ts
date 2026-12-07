@@ -42,12 +42,12 @@ export const POSTCARDS: readonly Postcard[] = [
   {
     id: 'birch-row',
     name: 'Birch Row',
-    note: 'Twelve white trunks in a line along the canal, each one carved with someone’s initials.',
+    note: "Twelve white trunks in a line along the canal, each one carved with someone's initials.",
     tileClass: 'bg-linear-to-br from-sky-300 to-indigo-600',
   },
   {
     id: 'harbor-mist',
-    name: 'Harbor Mist',
+    name: 'Harbour Mist',
     note: 'On still mornings the cranes stand in the fog like tall, quiet guests waiting for a bell.',
     tileClass: 'bg-linear-to-br from-slate-300 to-cyan-700',
   },

@@ -1,6 +1,4 @@
 - main:
-  - heading "Hero" [level=1]
-  - paragraph: The large block at the top of a page. Six sketches, one made-up headline. The video one moves only while Play is ticked.
   - checkbox "Play"
   - text: Play
   - heading "Default" [level=2]
@@ -21,7 +19,7 @@
   - link "Start a project":
     - /url: "#sp-top"
   - paragraph: A looping drawing stands in for a video. It plays only while Play is ticked, and the words are the same without it.
-  - heading "Centered" [level=2]
+  - heading "Centred" [level=2]
   - heading "Plan work with your team" [level=3]
   - paragraph: Tasks, files and invoices in one place.
   - link "Start a project":

@@ -1,35 +1,13 @@
 - main:
   - paragraph: Current app
   - heading "Notes" [level=1]
-  - button "Apps" [expanded]
-  - dialog "Apps":
-    - heading "Apps" [level=2]
-    - paragraph: Arrows move, Enter opens
-    - list:
-      - listitem:
-        - button "Notes Current"
-      - listitem:
-        - button "Calendar"
-      - listitem:
-        - button "Files"
-      - listitem:
-        - button "Chat"
-      - listitem:
-        - button "Tables"
-      - listitem:
-        - button "Forms"
-      - listitem:
-        - button "Tasks"
-      - listitem:
-        - button "Photos"
-      - listitem:
-        - button "Vault Locked" [disabled]
+  - button "Apps"
   - region "Status":
     - paragraph: The nine dots at the top right open the panel of apps. Arrow keys move over the tiles, Home and End jump to the first and the last, Enter opens the tile, and Escape or a press outside closes the panel and puts the focus back on the button.
     - paragraph:
       - text: "State:"
-      - strong: Open
-    - status: Apps panel open.
+      - strong: Closed
+    - status: Press the Apps button to open the panel.
   - text: Network
   - radiogroup "Network":
     - radio "Apps load" [checked]

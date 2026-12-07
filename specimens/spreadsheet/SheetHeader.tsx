@@ -36,7 +36,11 @@ export function SheetHeader({
         <h1 className="text-xl font-semibold text-neutral-50">
           Quarterly budget
         </h1>
-        <p className="text-sm text-neutral-300" id={HELP_ID}>
+        <p
+          data-specimen-intro
+          className="text-sm text-neutral-300"
+          id={HELP_ID}
+        >
           Arrow keys move and Shift with an arrow selects a block. Type to
           replace a cell; F2 or a double click edits it in place; Enter finishes
           and Escape cancels. A value that starts with = is a formula. Tab moves

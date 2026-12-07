@@ -1,6 +1,4 @@
 - main:
-  - heading "Breakpoints" [level=1]
-  - paragraph: "The widths at which a layout changes. This made-up page has two: 600 px and 1024 px. Three window widths show what each side does."
   - heading "The two breakpoints" [level=2]
   - list:
     - listitem: 0 to 599 px 1 column, menu button

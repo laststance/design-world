@@ -1,6 +1,4 @@
 - main:
-  - heading "Scrollbar styles" [level=1]
-  - paragraph: Each box is a real scroll area. Scroll with the wheel, drag a bar, click a track, or press Tab and use the keys. A still picture hides native bars, so a drawn bar under each box shows how its bar looks.
   - heading "Default bar" [level=2]
   - paragraph: The browser draws it. The thumb is as long as the share of rows you can see. Click the track to move one page. It is drawn as a classic bar here, so it shows in a still picture.
   - region "Default bar, invoice list":

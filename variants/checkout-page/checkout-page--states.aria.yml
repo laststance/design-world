@@ -1,6 +1,4 @@
 - main:
-  - heading "Checkout page" [level=1]
-  - paragraph: Four steps of one made-up order. Each step asks for one kind of detail and keeps the total in view.
   - heading "Address" [level=2]
   - paragraph: "Step 1 of 4: where the order goes."
   - list:

@@ -48,10 +48,10 @@
     </fieldset>
     <p class="note rm-off">
       Motion is allowed: the card turns over in
-      <span class="at-1">600 ms</span><span class="at-4">2400 ms</span>. The
-      back is already waiting at 180 degrees, so no fading is involved. Both
-      faces stay in the page until the turn is over, and the browser stops
-      drawing whichever one points away.
+      <span class="at-1">600&nbsp;ms</span
+      ><span class="at-4">2400&nbsp;ms</span>. The back is already waiting at
+      180 degrees, so no fading is involved. Both faces stay in the page until
+      the turn is over, and the browser stops drawing whichever one points away.
     </p>
     <p class="note rm-on">
       Your system asks for reduced motion: the card shows the other face at
@@ -357,7 +357,7 @@
   }
   .sp .tag {
     font-family: 'Geist Mono', ui-monospace, monospace;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     letter-spacing: 0.04em;
     text-transform: uppercase;
     color: #b3b3b3;
@@ -471,9 +471,13 @@
 
   /* The poses: a slab turned by a given angle, with the perspective of its own container */
   .sp .poses {
-    display: grid;
+    display: flex;
+    flex-wrap: wrap;
     gap: 12px;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  }
+  .sp .poses > * {
+    flex: 1 1 min(100%, 9rem);
+    min-width: 0;
   }
   .sp .pose {
     display: grid;

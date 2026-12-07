@@ -1,6 +1,4 @@
 - main:
-  - heading "Token field" [level=1]
-  - paragraph: A text field that turns each finished entry into a small rounded token. Every token can be selected or removed on its own.
   - heading "Rest" [level=2]
   - paragraph: Press the cross on a token to remove only that one. Restore brings them back. The caret waits after the last token.
   - text: design@example.com

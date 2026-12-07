@@ -1,6 +1,4 @@
 - main:
-  - heading "Live activity" [level=1]
-  - paragraph: "A persistent view of something that is still happening, drawn outside the app that owns it: on the lock screen, and as a compact, expanded or minimal island near the top of the display. One made-up bread delivery runs through every form. Each form is a real link that opens the app."
   - heading "Lock screen banner" [level=2]
   - paragraph: "The full form: what, when, one sentence of status and the stops. The stop in progress says so with aria-current."
   - link "Bread order Arrives 12:40 Courier is 2 stops away Packed (done) Picked up (done) On the way Delivered":

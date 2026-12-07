@@ -1,6 +1,4 @@
 - main:
-  - heading "Scattered around one message" [level=1]
-  - paragraph: Shapes are strewn around a single central message. The message does the work; the shapes are decoration, hidden from a screen reader, and carry no information.
   - heading "An occasion, a form and the decoration" [level=2]
   - paragraph: Choose the occasion, a compact or a tall form, and whether the decoration shows. The words and the button stay the same when the shapes go.
   - group "Occasion":

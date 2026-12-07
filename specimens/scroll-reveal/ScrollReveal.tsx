@@ -46,7 +46,7 @@ export default function ScrollReveal(): ReactElement {
           <h1 className="text-xl font-semibold text-neutral-50">
             Scroll reveal
           </h1>
-          <p className="text-sm text-neutral-300">
+          <p data-specimen-intro className="text-sm text-neutral-300">
             Scroll the page below: each block fades up about 24 px as it comes
             in. Focus the page and press Page Down, or use Replay.
           </p>

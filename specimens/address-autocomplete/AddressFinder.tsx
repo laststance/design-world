@@ -100,7 +100,7 @@ export default function AddressFinder(): ReactElement {
           <h1 className="text-xl font-semibold text-neutral-50">
             Delivery address
           </h1>
-          <p className="text-sm text-neutral-300">
+          <p data-specimen-intro className="text-sm text-neutral-300">
             A made-up address finder. Every street, town and postcode here is
             invented, and nothing is looked up or sent.
           </p>

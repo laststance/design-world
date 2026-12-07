@@ -75,4 +75,4 @@ export const SAMPLE_ROW_CLASS =
 
 /** The line of an attribute under a sample. */
 export const SAMPLE_CODE_CLASS =
-  'font-mono text-[0.6875rem] whitespace-pre-line text-neutral-300 [overflow-wrap:anywhere]'
+  'font-mono text-[13px] whitespace-pre-line text-neutral-300 [overflow-wrap:anywhere]'

@@ -1,6 +1,4 @@
 - main:
-  - heading "Landing page" [level=1]
-  - paragraph: A landing page is built around one goal. The same page is drawn at three widths, with each region named. Tick the box to mark the goal.
   - checkbox "Mark the one goal"
   - text: Mark the one goal
   - heading "At 1280 px" [level=2]

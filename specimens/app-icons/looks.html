@@ -158,7 +158,11 @@
     </section>
     <section class="cell">
       <h2 class="state">Too much detail (a bad example)</h2>
-      <div class="pair" aria-hidden="true">
+      <div
+        class="pair"
+        aria-hidden="true"
+        data-small-text="the page is about words inside an icon, which blur into noise at 72 and 24 pixels"
+      >
         <span class="ic s72 busy"
           ><i class="l-bg"></i><i class="b-lines"></i><i class="b-dots"></i
           ><i class="b-ring"></i><i class="b-text">TIDES NOW</i></span
@@ -588,5 +592,15 @@
         color 150ms ease-out,
         opacity 150ms ease-out;
     }
+  }
+
+  /* Equal cards stand in one row where their grid holds each at its own width, and in one column below that, never two
+     and one: the basis is huge under that width and nothing from it on. */
+  .sp .grid {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .sp .grid > section.cell {
+    flex: 1 1 calc((800px - 100%) * 999);
   }
 </style>

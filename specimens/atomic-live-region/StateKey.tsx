@@ -84,9 +84,11 @@ const NAMED_STATES: readonly NamedState[] = [
  */
 export const StateKey = memo(function StateKey(): ReactElement {
   return (
-    <StateKeyList
-      intro="Every setting of the region, held still and named. Use Change a part above to see the first two on live regions."
-      states={NAMED_STATES}
-    />
+    <div className="[&_ul]:grid-cols-1 lg:[&_ul]:grid-cols-3">
+      <StateKeyList
+        intro="Every setting of the region, held still and named. Use Change a part above to see the first two on live regions."
+        states={NAMED_STATES}
+      />
+    </div>
   )
 })

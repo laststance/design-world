@@ -1,6 +1,4 @@
 - main:
-  - heading "Radio button" [level=1]
-  - paragraph: One round control from a group, of which exactly one is chosen. Click a label to choose it. Tab enters a group once and the arrow keys move the choice.
   - heading "Unselected" [level=2]
   - group "Delivery":
     - text: Delivery

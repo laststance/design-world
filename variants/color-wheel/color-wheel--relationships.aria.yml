@@ -1,9 +1,4 @@
 - main:
-  - heading "Color wheel" [level=1]
-  - paragraph:
-    - text: Hue has no ends, so the hues sit on a circle and a relationship between colours becomes an angle. This wheel is drawn from
-    - code: oklch
-    - text: hue angles. Pick a relationship and read where it lands.
   - group "Relationship to the base hue 25":
     - text: Relationship to the base hue 25
     - radio "Neighbour, 30 degrees" [checked]

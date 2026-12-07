@@ -1,6 +1,4 @@
 - main:
-  - heading "Layout grid" [level=1]
-  - paragraph: A layout grid is the set of columns that every block lines up with. The amber stripes are the columns, the dark space between them is the gutter, and each number is how many columns a block spans.
   - heading "4 columns" [level=2]
   - paragraph: 4 columns · margin 16px · gutter 16px Used on a phone.
   - heading "8 columns" [level=2]

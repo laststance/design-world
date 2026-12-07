@@ -12,6 +12,9 @@ const UPWARD_PAGE = '/specimens/combobox--upward-list-add-chip'
 const OVERRIDES_PAGE = '/specimens/popover--overrides-panel-with-apply'
 const PALETTE_PAGE = '/specimens/donut-chart--palette-menu-with-ramps'
 const STYLE_PAGE = '/specimens/choice-cards--style-picker-with-previews'
+
+/** The style picker asked open: the page arrives shut (`v1-scan-S01-11`), and the address gives the open dialog. */
+const STYLE_PAGE_OPEN = `${STYLE_PAGE}?state=open`
 const BILLING_PAGE = '/specimens/choice-cards--billing-period-bar'
 
 /** Every page of the group, for the checks that hold for each. */
@@ -22,7 +25,12 @@ const ALL_PAGES = [
   UPWARD_PAGE,
   OVERRIDES_PAGE,
   PALETTE_PAGE,
+  // The palette menu asked open: the page arrives shut, and its rows are measured here
+  `${PALETTE_PAGE}?state=open`,
   STYLE_PAGE,
+  STYLE_PAGE_OPEN,
+  // The header field asked open: the page arrives shut (`v1-scan-S04-1`)
+  `${EXPANDING_PAGE}?state=open`,
   BILLING_PAGE,
 ] as const
 
@@ -652,7 +660,11 @@ test('a tap on the palette button and on a row recolours the donut on a phone @c
   baseURL,
 }) => {
   // Arrange
-  const screen = await openOnTouchScreen(baseURL, PALETTE_PAGE, WIDTHS[1])
+  const screen = await openOnTouchScreen(
+    baseURL,
+    `${PALETTE_PAGE}?state=open`,
+    WIDTHS[1],
+  )
   const { page } = screen
 
   // Act
@@ -671,7 +683,7 @@ test('the style dialog holds nine cards, the arrow keys move the choice between 
 }) => {
   // Arrange
   await page.setViewportSize(WIDTHS[3])
-  await openSpecimen(page, STYLE_PAGE)
+  await openSpecimen(page, STYLE_PAGE_OPEN)
   const dialog = page.getByRole('dialog')
 
   // Act
@@ -703,7 +715,7 @@ test('Escape shuts the style dialog and forgets the choice, and the grid scrolls
 }) => {
   // Arrange
   await page.setViewportSize({ width: 1280, height: 480 })
-  await openSpecimen(page, STYLE_PAGE)
+  await openSpecimen(page, STYLE_PAGE_OPEN)
   const dialog = page.getByRole('dialog')
   const useButton = dialog.getByRole('button', { name: 'Use this style' })
 
@@ -727,7 +739,7 @@ test('a tap on a style card and on Use this style recolours the preview on a pho
   baseURL,
 }) => {
   // Arrange
-  const screen = await openOnTouchScreen(baseURL, STYLE_PAGE, WIDTHS[1])
+  const screen = await openOnTouchScreen(baseURL, STYLE_PAGE_OPEN, WIDTHS[1])
   const { page } = screen
   const dialog = page.getByRole('dialog')
 

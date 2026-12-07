@@ -1,6 +1,4 @@
 - main:
-  - heading "Chartjunk" [level=1]
-  - paragraph: Ink on a chart that carries no data. The test is to erase a mark and ask whether any number got harder to read. Tick a mark below to erase it.
   - group "Erase":
     - text: Erase
     - checkbox "Gradient fills"

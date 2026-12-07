@@ -1,6 +1,4 @@
 - main:
-  - heading "Alternating timeline" [level=1]
-  - paragraph: Events in time order along a vertical line. In the alternating form they take turns on the left and the right of a centre line; in the left-aligned form they all stand on one side. A narrow window always uses the second.
   - 'heading "Try it: alignment and cards" [level=2]'
   - group "Events stand":
     - text: Events stand

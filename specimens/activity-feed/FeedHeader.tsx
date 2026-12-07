@@ -38,7 +38,7 @@ export function FeedHeader({
         <h1 className="text-xl font-semibold text-neutral-50">
           Workspace activity
         </h1>
-        <p className="text-sm text-neutral-300">
+        <p data-specimen-intro className="text-sm text-neutral-300">
           A pretend workspace of made-up people. Nothing is sent: each load is a
           wait that runs in this page.
         </p>

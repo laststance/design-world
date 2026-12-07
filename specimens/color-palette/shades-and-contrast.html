@@ -466,7 +466,7 @@
     justify-self: start;
     padding: 1px 8px;
     border-radius: 999px;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     font-weight: 700;
   }
   .sp .ok {
@@ -487,5 +487,17 @@
   }
   .sp:has(#z-l:checked) .vl {
     display: inline-block;
+  }
+
+  /* A set of equal choices stands in one row where its card holds the whole row, and in one column below that, never two
+     and one: the basis is huge under the width of the row and nothing from it on, and each choice keeps its own width. */
+  .sp .row > label.pick {
+    flex: 0 1 calc((310px - 100%) * 999);
+    min-width: max-content;
+  }
+  /* A code that is the item of a grid or a flex box is a box of its own: it keeps its parent's line height, which the document's
+     rule for a code inside a line (`line-height: 1`) would take away. */
+  figcaption > code {
+    line-height: inherit;
   }
 </style>

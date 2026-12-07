@@ -112,7 +112,7 @@
         </figure>
       </div>
     </section>
-    <section class="cell">
+    <section class="cell wide">
       <h2 class="state">Bar, a native meter</h2>
       <p class="note">
         A meter element with low, high and optimum set. For disks, a low number
@@ -332,6 +332,7 @@
   }
   .sp .grid {
     display: grid;
+    align-items: start;
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
   }
@@ -549,14 +550,22 @@
 
   /* Edge values and tiles. */
   .sp .edges {
-    display: grid;
+    display: flex;
+    flex-wrap: wrap;
     gap: 16px;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  }
+  .sp .edges > * {
+    flex: 1 1 min(100%, 11rem);
+    min-width: 0;
   }
   .sp .tiles {
-    display: grid;
+    display: flex;
+    flex-wrap: wrap;
     gap: 12px;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  }
+  .sp .tiles > * {
+    flex: 1 1 min(100%, 13rem);
+    min-width: 0;
   }
   .sp .tile {
     display: flex;

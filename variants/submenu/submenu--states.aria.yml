@@ -1,6 +1,4 @@
 - main:
-  - heading "Submenu" [level=1]
-  - paragraph: A menu row that ends in an arrow opens a second menu beside it.
   - heading "Closed" [level=2]
   - paragraph: Hover Sort by, or Tab to it, to open its submenu. A tap does the same on a touch screen.
   - list:

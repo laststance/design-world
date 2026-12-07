@@ -1,6 +1,4 @@
 - main:
-  - heading "Choice overload" [level=1]
-  - paragraph: "The same shelf of tea blends shown three ways. Pick one in each, then notice how long the decision takes: six blends are quick, twenty-four are tiring, and twenty-four with a filter are quick again."
   - heading "Six options" [level=2]
   - group "Choose a blend, six options":
     - text: Choose a blend, six options

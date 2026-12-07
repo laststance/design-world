@@ -151,7 +151,6 @@ export const OneCardKey = memo(function OneCardKey(): ReactElement {
   return (
     <StateKeyList
       intro="Every look of the card, held still and named. Press the footer to switch modes, press the button to watch the hand-off, and choose Refuses first to see the last state."
-      layout="stacked"
       states={NAMED_STATES}
     />
   )

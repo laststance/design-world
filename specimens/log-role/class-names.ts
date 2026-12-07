@@ -22,7 +22,7 @@ export const LOG_BOX_CLASS = 'relative'
  * reader can scroll it with the arrow keys, and shows the ring of the site's controls.
  */
 export const LOG_CLASS =
-  'h-44 overflow-y-auto rounded-lg border border-white/15 bg-neutral-950 p-2 font-mono text-sm text-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
+  'h-44 overflow-y-auto rounded-lg border border-white/15 bg-neutral-950 p-2 font-mono text-[13px] leading-5 text-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
 
 /** One line of the log: its number, then its words. A line the last press added has a bar at its left and a word. */
 export const LINE_CLASS =
@@ -48,7 +48,7 @@ export const ANNOUNCEMENT_CLASS =
 
 /** The lines read aloud, as a numbered list. */
 export const SPOKEN_LIST_CLASS =
-  'list-decimal pl-6 font-mono text-sm text-neutral-50'
+  'list-decimal pl-6 font-mono text-[13px] leading-5 text-neutral-50'
 
 /** The pairs of the report: a name and its value, wrapping where a long value needs it. */
 export const REPORT_LIST_CLASS =
@@ -63,4 +63,4 @@ export const SAMPLE_LINE_CLASS =
 
 /** The line under a sample: what tells the state apart. */
 export const SAMPLE_CODE_CLASS =
-  'font-mono text-[0.6875rem] whitespace-pre-line text-neutral-300 [overflow-wrap:anywhere]'
+  'font-mono text-[13px] whitespace-pre-line text-neutral-300 [overflow-wrap:anywhere]'

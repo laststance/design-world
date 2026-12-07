@@ -94,7 +94,7 @@ Please send the signed invoice by Friday, and copy the finance team.</textarea>
         and never leaves its container.
       </p>
       <div class="rb lim" aria-hidden="true">
-        <span class="gp"></span>Minimum, 144 px
+        <span class="gp"></span>Minimum, 144&nbsp;px
       </div>
       <div class="rb" aria-hidden="true">
         <span class="gp"></span>Maximum, full width
@@ -176,6 +176,7 @@ Sending to the team…</textarea>
     display: grid;
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    align-items: start;
   }
   .sp .cell {
     display: grid;
@@ -508,9 +509,13 @@ Sending to the team…</textarea>
     min-height: 84px;
   }
   .sp .three {
-    display: grid;
+    display: flex;
+    flex-wrap: wrap;
     gap: 16px;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  }
+  .sp .three > * {
+    flex: 1 1 min(100%, 8rem);
+    min-width: 0;
   }
   .sp .three > div {
     display: grid;

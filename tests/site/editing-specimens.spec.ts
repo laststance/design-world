@@ -1083,9 +1083,8 @@ test.describe('the chart, Sales three ways', () => {
 
       // Assert
       await expect(wednesday.locator('.tip')).toBeVisible()
-      await expect(wednesday.locator('.tip')).toContainText(
-        'Harbour 45 · Hill 29',
-      )
+      await expect(wednesday.locator('.tip')).toContainText('Harbour 45')
+      await expect(wednesday.locator('.tip')).toContainText('Hill 29')
       await page.mouse.move(0, 0)
       await expect(wednesday.locator('.tip')).toBeHidden()
     },

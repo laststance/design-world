@@ -1,6 +1,4 @@
 - main:
-  - heading "Neobrutalism" [level=1]
-  - paragraph: Flat, saturated blocks outlined in thick black, with hard offset shadows that never blur. A made-up seed swap club page wears the style, and each control state is named below it.
   - heading "The page" [level=2]
   - paragraph: Every element has the same black outline and the same hard shadow. Hover, press and focus all act on that shadow. Try the controls.
   - link "Seed Swap Club":

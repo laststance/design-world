@@ -1,14 +1,12 @@
 - main:
-  - heading "Accessible name" [level=1]
-  - paragraph: The name a screen reader says for a control. It comes from the control’s text, its label or an aria-label, and it must hold the words people see.
   - heading "Icon button (no name)" [level=2]
-  - paragraph: A drawn X with no name. A screen reader says only “button”, so nobody learns what it does. This one is a drawing, not a live control.
-  - paragraph: "Says: “button”"
+  - paragraph: A drawn X with no name. A screen reader says only "button", so nobody learns what it does. This one is a drawing, not a live control.
+  - paragraph: "Says: \"button\""
   - paragraph: "Fails: no name"
   - heading "With aria-label" [level=2]
   - paragraph: The icon is hidden from assistive technology. The aria-label gives the name.
   - button "Close dialog"
-  - paragraph: "Says: “Close dialog, button”"
+  - paragraph: "Says: \"Close dialog, button\""
   - paragraph: "Passes: the name says the action"
   - heading "Hover" [level=2]
   - paragraph: The first button answers the real pointer. The second holds hover on.
@@ -25,19 +23,19 @@
   - heading "Name from text" [level=2]
   - paragraph: A button with words inside needs no aria-label. The words are the name.
   - button "Save invoice"
-  - paragraph: "Says: “Save invoice, button”"
+  - paragraph: "Says: \"Save invoice, button\""
   - heading "Name from a label" [level=2]
   - paragraph: A visible label tied to the field by for and id gives the field its name.
   - text: Invoice number
   - textbox "Invoice number"
-  - paragraph: "Says: “Invoice number, edit text”"
+  - paragraph: "Says: \"Invoice number, edit text\""
   - heading "Label in name" [level=2]
-  - paragraph: The name must hold the visible words, so a voice user can say “click Send”.
+  - paragraph: The name must hold the visible words, so a voice user can say "click Send".
   - button "Send invoice": Send
-  - paragraph: "Name: “Send invoice”"
-  - paragraph: "Passes: the name keeps “Send”"
-  - paragraph: "Name: “Submit form”"
-  - paragraph: "Fails: the name loses “Send”"
+  - paragraph: "Name: \"Send invoice\""
+  - paragraph: "Passes: the name keeps \"Send\""
+  - paragraph: "Name: \"Submit form\""
+  - paragraph: "Fails: the name loses \"Send\""
   - heading "Order of sources" [level=2]
   - paragraph: When a control has more than one source, the first in this list wins.
   - group: Show the order

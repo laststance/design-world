@@ -1,6 +1,4 @@
 - main:
-  - heading "Bubble menu" [level=1]
-  - paragraph: A small strip of formatting buttons that floats just above selected text and goes when the selection does. In a live editor the arrow keys move between its buttons. Here each button is its own Tab stop, because a page with no script cannot move the focus for you.
   - heading "Text selected" [level=2]
   - toolbar "Format selection":
     - button "Bold"

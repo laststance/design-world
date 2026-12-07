@@ -304,7 +304,7 @@
 
   .sp .val {
     font-family: 'Geist Mono', ui-monospace, monospace;
-    font-size: 0.875rem;
+    font-size: 0.8125rem;
     line-height: 1.4;
     color: #b3b3b3;
   }
@@ -352,7 +352,7 @@
     width: max-content;
     padding: 8px 12px;
     border-left: 3px solid #7cb7ff;
-    font-size: clamp(0.5rem, 1.4vw, 0.875rem);
+    font-size: clamp(0.8125rem, 1.4vw, 0.875rem);
     line-height: 1.5;
   }
   .sp .m24 {
@@ -388,5 +388,27 @@
         color 150ms ease-out,
         opacity 150ms ease-out;
     }
+  }
+
+  /* A set of equal choices stands in one row where its card holds the whole row, and in one column below that, never two
+     and one: the basis is huge under the width of the row and nothing from it on, and each choice keeps its own width. */
+  .sp .choices > label.choice {
+    flex: 0 1 calc((491px - 100%) * 999);
+    min-width: max-content;
+  }
+
+  /* A scroll shadow: an edge shows while more waits past it, and is covered once the reader has reached it (the two covers
+     move with the content), so that a phone, which draws no scroll bar, says the box holds more. */
+  .sp .mbox {
+    background:
+      linear-gradient(to right, #0a0a0a 40%, rgb(10 10 10 / 0)) 0 0 / 28px 100%
+        no-repeat local,
+      linear-gradient(to left, #0a0a0a 40%, rgb(10 10 10 / 0)) 100% 0 / 28px
+        100% no-repeat local,
+      linear-gradient(to right, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0)) 0
+        0 / 14px 100% no-repeat scroll,
+      linear-gradient(to left, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0))
+        100% 0 / 14px 100% no-repeat scroll,
+      #0a0a0a;
   }
 </style>

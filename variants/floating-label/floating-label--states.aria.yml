@@ -1,6 +1,4 @@
 - main:
-  - heading "Floating label" [level=1]
-  - paragraph: "The label rests inside an empty field and rises to its top edge when the field takes focus or holds a value. Pure CSS: the field keeps a blank placeholder, and the rule reads whether it is shown. A made-up lending desk, nothing is sent."
   - heading "Empty" [level=2]
   - paragraph: The label sits where the text will go. Click the field or press Tab and it rises.
   - textbox "Full name":

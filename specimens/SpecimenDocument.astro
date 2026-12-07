@@ -107,6 +107,27 @@ const { title } = Astro.props
     --blume-font-mono: var(--font-mono);
     /* The same for `font-sans`, which reads `--blume-font-body` (Blume gives it `ui-sans-serif, system-ui, ...`). */
     --blume-font-body: 'Albert Sans', ui-sans-serif, system-ui, sans-serif;
+    /* Letters are drawn in grey, as on the site, not in the heavier subpixel weight a Mac gives light text on dark. */
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    /* Tailwind's smallest step (`text-xs`) is the site's label step: 13px, never 12px (`DESIGN.md`, "Type": nothing goes
+       below 13px). Its line height stays 16px, so that a line of `text-xs` is as tall as it was and only its letters
+       grow. A specimen's own sizes follow the same floor (`tests/site/specimen-text.spec.ts`). */
+    --text-xs: 13px;
+    --text-xs--line-height: calc(16 / 13);
+  }
+
+  /* A heading breaks its lines in balance, and a block of words with no line that ends on one word alone, as the
+     site's own do (`DESIGN.md`, "Specimens: feedback, motion and states", "The document sets its type as the site
+     does"). No specificity: a specimen that sets its own wrap keeps it. Only the style: `text-wrap` is a shorthand
+     that sets `text-wrap-mode: wrap` as well, and a rule of no layer beats Tailwind's layered `truncate` and
+     `whitespace-nowrap` (`white-space: nowrap` is `text-wrap-mode: nowrap`) on every one of these elements, so that a
+     status line made to end in an ellipsis wrapped to three lines. */
+  :where(h1, h2, h3) {
+    text-wrap-style: balance;
+  }
+  :where(p, li, dd, figcaption, blockquote, td) {
+    text-wrap-style: pretty;
   }
 
   /* A button, a field and the rest of the controls take `text-rendering: auto` from the browser's own sheet, not the
@@ -150,12 +171,59 @@ const { title } = Astro.props
     line-height: 1.5;
   }
 
+  /* A static specimen opened on its own starts at the top of its window, under its padding. Centred in a window of 1024px
+     a short page opened with 120 to 206px of empty room above its title, while the pages that fill their window start at
+     24px (the visual scan of production, finding `v1-scan-S04-13`: nine pages at 768). Drawn in the stage, where the title
+     and its lead are hidden, the sample stays in the middle of the stage's window. */
+  html:not([data-framed]) .static-specimen {
+    align-items: start;
+  }
+
   /* The monospace face is Geist Mono, served with the page like Albert Sans (a specimen names it first: `'Geist Mono',
-     ui-monospace, monospace`), so that the letters of a mono text are as wide on every machine. A face whose ascent and
-     descent differ from the text's lifts the line box when it sits on the baseline: top-aligned, the line stays as
-     tall as its line height on every machine. */
+     ui-monospace, monospace`), so that its ascent and descent are the same on every machine and the code stands on the
+     baseline of the words beside it. It once sat at `vertical-align: top`, to keep a line as tall as its line height
+     while the machine's own face was drawn; that raised the code 3px above the words of a 16px line and 1px in a
+     14px note (v1-scan-P01-5: "oklch", "reading-flow"). */
   .static-specimen :is(code, kbd, samp) {
-    vertical-align: top;
+    vertical-align: baseline;
+  }
+
+  /* An inline code has a line height of its own, 13px at 13px (`1`), under its line's, so that its box lies inside the
+     line's: where its line height was the line's, the two faces' ascents and descents (which the machines round their
+     own way) put the box a pixel outside the line's on the runner, and the line was a pixel taller than on the Mac
+     (`DESIGN.md`, "An inline code has a line height under its line's"). No specificity, and no layer: it beats a
+     utility (`text-xs`), and a rule of the specimen's own (`.sp code`) beats it. A code inside a `pre` keeps its lines, a
+     code that is the item of a flex or grid box (a `div` or a `section` holds it) is a box of its own with the height its
+     parent gives it, a code with a `leading-*` of its own keeps it (a rule of no layer would beat the utility), and a code
+     that stands whole (`code.whole`, an inline-block that can take two lines) keeps the line height of its line. */
+  :where(:not(pre, div, section) > code:not([class*='leading-'], .whole)) {
+    line-height: 1;
+  }
+
+  /* A static specimen drawn as the stage frames it starts at its sample: the entry page above the stage says what the
+     thing is, and the specimen's title and the paragraph under it restate that (`DESIGN.md`, "A page says each thing
+     once"). The page opened on its own keeps them, as a page of its own needs a title. Only a title that a lead follows
+     is that head: a title that stands alone (a chat's name, a file's name) is part of the sample. */
+  html[data-framed] .static-specimen .sp > h1:has(+ .lead),
+  html[data-framed] .static-specimen .sp > h1 + .lead {
+    display: none;
+  }
+
+  /* A specimen's own introduction stops at 38rem whatever the specimen draws round it: a lead in an app screen ran
+     1,158px on one line at 1280 (the visual scan of production, finding `v1-scan-S04-7`). The introduction is the
+     paragraph that the specimen marks `data-specimen-intro` (the shells of the fake application, `PickerPage` and
+     `PopupDemoPage`, and each specimen that writes a header of its own) and the lead of a static specimen's title
+     (`.sp > h1 + .lead`, the pair that the rule above hides in the stage). A paragraph that follows a heading in a drawn
+     sample (a shop's hero, an article's byline, a confirmation page) is no introduction and never reaches this rule
+     (`DESIGN.md`, "A static specimen opens at the top of its window, and an introduction stops at 38rem": the rule
+     once read `h1 + p`, reached 14 paragraphs of drawn samples and overrode the `max-w-*` of 20 paragraphs).
+     The layer is `base`, the one under Tailwind's utilities: a specimen that sets a narrower measure keeps it
+     (`max-w-[572px]`), and a wider one fails `tests/site/specimen-opening.spec.ts`. No other rule of the document sets
+     a `max-width` but the waiting text's (`specimen-document.test.ts`). */
+  @layer base {
+    :where([data-specimen-intro], .static-specimen .sp > h1 + .lead) {
+      max-width: 38rem;
+    }
   }
 
   /* What stands in for the specimen until its script is there. A reader whose script comes never sees it; it shows

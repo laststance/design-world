@@ -1,6 +1,4 @@
 - main:
-  - heading "Dark mode by system setting" [level=1]
-  - paragraph: The page does not ask. It reads the device's light or dark setting and matches it.
   - heading "Light" [level=2]
   - paragraph: "System setting: light"
   - paragraph: Weekly report
@@ -23,13 +21,13 @@
     - radio "Dark"
     - text: Dark
   - paragraph: Weekly report
-  - paragraph: Same page, same words, new colors
+  - paragraph: Same page, same words, new colours
   - paragraph: 12 tasks done
   - paragraph: On time
   - button "Open report"
   - paragraph: On a real device you change this in the system settings, not on the page.
   - heading "What the page reads" [level=2]
   - paragraph: "@media (prefers-color-scheme: dark)"
-  - paragraph: True when the system is set to dark. The page then uses its dark colors.
+  - paragraph: True when the system is set to dark. The page then uses its dark colours.
   - paragraph: "color-scheme: light dark"
   - paragraph: Lets built-in parts, such as form controls, follow the same setting.

@@ -1,6 +1,4 @@
 - main:
-  - heading "Widget" [level=1]
-  - paragraph: A small view of one app, placed on a surface the app does not own, in a size the system offers. The whole widget is one target that opens the app. Every widget below is a drawing with a real, working link.
   - heading "Small" [level=2]
   - paragraph: "One figure: the next high tide. The whole square is one link."
   - link "Marlow Quay 14:20 High tide in 1 h 15 min":

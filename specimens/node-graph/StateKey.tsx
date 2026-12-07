@@ -96,7 +96,7 @@ const NAMED_STATES: readonly NamedState[] = [
     id: 'hover',
     name: 'Hover',
     description:
-      'The pointer is over a node’s title or a port: the title’s surface and the port’s ring get lighter. A touch screen has no hover.',
+      "The pointer is over a node's title or a port: the title's surface and the port's ring get lighter. A touch screen has no hover.",
     sample: (
       <div className="flex items-center gap-3">
         <SampleNode header="hover" id="hover" status="rest" />
@@ -112,14 +112,14 @@ const NAMED_STATES: readonly NamedState[] = [
     id: 'focus',
     name: 'Focus',
     description:
-      'The keyboard is on a node, a port or a line’s handle: a white outline stands off its edge.',
+      "The keyboard is on a node, a port or a line's handle: a white outline stands off its edge.",
     sample: <SampleNode header="focus" id="focus" status="rest" />,
   },
   {
     id: 'press',
     name: 'Press',
     description:
-      'A mouse button or a finger is down on a node’s title or a port: the title turns darker.',
+      "A mouse button or a finger is down on a node's title or a port: the title turns darker.",
     sample: <SampleNode header="press" id="press" status="rest" />,
   },
   {

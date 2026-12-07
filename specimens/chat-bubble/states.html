@@ -159,9 +159,9 @@
       <p class="none">No messages yet. Write the first one below.</p>
     </section>
     <section class="cell">
-      <h2 class="state">Without color</h2>
+      <h2 class="state">Without colour</h2>
       <p class="note">
-        In grayscale the side, the name and the tail still show who spoke.
+        In greyscale the side, the name and the tail still show who spoke.
       </p>
       <div class="thread gray">
         <div class="m">
@@ -221,6 +221,7 @@
   }
   .sp .grid {
     display: grid;
+    align-items: start;
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
   }
@@ -278,7 +279,9 @@
     margin: 0;
     accent-color: #7cb7ff;
   }
+  /* The aside stands on its own line under the name, so that no phone's width leaves "on)" alone on a second line */
   .sp .opt small {
+    display: block;
     font-size: 0.8125rem;
     color: #b3b3b3;
   }
@@ -345,7 +348,7 @@
   }
   .sp .who {
     padding: 0 4px;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     color: #b3b3b3;
   }
   .sp .bb {
@@ -383,7 +386,7 @@
     justify-content: flex-end;
     gap: 4px 8px;
     padding: 0 4px;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     color: #b3b3b3;
   }
   .sp .s {
@@ -435,12 +438,16 @@
     gap: 8px;
   }
   .sp .rows {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+    display: flex;
+    flex-wrap: wrap;
     gap: 8px;
   }
+  /* A set of equal choices stands in one row where its card holds the whole row, and in one column below that, never two
+     and one: the basis is huge under the width of the row and nothing from it on, and each choice keeps its own width
+     (a grid track a few pixels short of "Delivered" broke the word). */
   .sp .rows .opt {
-    justify-self: stretch;
+    flex: 0 1 calc((480px - 100%) * 999);
+    min-width: max-content;
   }
   .sp .opt:has(input:checked) {
     border-color: #7cb7ff;

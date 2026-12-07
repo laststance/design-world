@@ -66,7 +66,10 @@ export default function TvRemote({
           <h1 className="text-2xl font-semibold text-neutral-50">
             10-foot UI with a remote
           </h1>
-          <p className="mt-2 max-w-[572px] text-sm text-neutral-300">
+          <p
+            data-specimen-intro
+            className="mt-2 max-w-[572px] text-sm text-neutral-300"
+          >
             Tab to the screen, then use the arrow keys, Enter for OK and Escape
             for Back. Or press the remote&apos;s buttons below. There is no
             pointer on a TV: the ring is the only sign of where you are.

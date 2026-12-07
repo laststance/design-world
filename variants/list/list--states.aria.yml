@@ -1,6 +1,4 @@
 - main:
-  - heading "Lists in six forms" [level=1]
-  - paragraph: "A list groups short related items, one under another. Pick the marker by what the reader needs: order, count or nothing."
   - heading "Default" [level=2]
   - list:
     - listitem: Draft the plan

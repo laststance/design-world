@@ -7,7 +7,7 @@
     <div class="body pick">
       <p class="sub">
         Tick the tasks that should be added to every day, from tomorrow. This is
-        not today’s list.
+        not today's list.
       </p>
       <div class="card">
         <label class="chk"
@@ -75,10 +75,10 @@
         </dd>
       </div>
       <div class="s">
-        <dt>Not today’s list</dt>
+        <dt>Not today's list</dt>
         <dd>
           The title is "Every day" with a Routine tag and the save button says
-          "Save routine", so it is not taken for the screen that picks today’s
+          "Save routine", so it is not taken for the screen that picks today's
           tasks.
         </dd>
       </div>
@@ -423,7 +423,7 @@
     border-radius: 8px;
     background: #112437;
     color: #a9d0ff;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
   }
   .sp .sub {
     font-size: 0.8125rem;
@@ -493,6 +493,15 @@
   }
   .sp .done .n::after {
     content: counter(n) ' tasks will be added every day from tomorrow.';
+  }
+  /* Exactly one task ticked: a sentence that agrees with its count. */
+  .sp
+    .pick:has(.chk input:checked):not(
+      :has(.chk:has(input:checked) ~ .chk:has(input:checked))
+    )
+    .done
+    .n::after {
+    content: counter(n) ' task will be added every day from tomorrow.';
   }
   /* The note and the saved message fade in as they come. */
   @media (prefers-reduced-motion: no-preference) {

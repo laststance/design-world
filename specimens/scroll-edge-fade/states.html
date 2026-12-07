@@ -130,7 +130,8 @@
     <section class="cell">
       <h2 class="state">Fade length</h2>
       <p class="note">
-        About 32 px reads well. At 64 px a partly hidden row is erased.
+        About 32&nbsp;px reads well. At 64&nbsp;px a partly hidden row is
+        erased.
       </p>
       <ul class="trio">
         <li>
@@ -143,7 +144,7 @@
               </div>
             </div>
           </div>
-          <span>16 px</span>
+          <span>16&nbsp;px</span>
         </li>
         <li>
           <div class="pic" aria-hidden="true">
@@ -155,7 +156,7 @@
               </div>
             </div>
           </div>
-          <span>32 px</span>
+          <span>32&nbsp;px</span>
         </li>
         <li>
           <div class="pic" aria-hidden="true">
@@ -167,12 +168,12 @@
               </div>
             </div>
           </div>
-          <span>64 px</span>
+          <span>64&nbsp;px</span>
         </li>
       </ul>
     </section>
     <section class="cell">
-      <h2 class="state">Over a colored ground</h2>
+      <h2 class="state">Over a coloured ground</h2>
       <p class="note">
         A flat overlay paints a band. A mask lets the ground show through.
       </p>
@@ -278,6 +279,7 @@
   }
   .sp .grid {
     display: grid;
+    align-items: start;
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
   }
@@ -419,7 +421,7 @@
   }
   .sp .pic .rw {
     padding: 0 8px;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
   }
   .sp .st {
     mask-image: linear-gradient(to bottom, #000 calc(100% - 32px), transparent);
@@ -480,7 +482,7 @@
     border-radius: 8px;
     background: rgba(255, 255, 255, 0.22);
     color: #fff;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
   }
   .sp .ov::after {
     content: '';

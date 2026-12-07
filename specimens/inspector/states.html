@@ -233,6 +233,7 @@
   }
   .sp .grid {
     display: grid;
+    align-items: start;
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
   }
@@ -402,7 +403,8 @@
   }
   .sp .ins {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    /* The canvas and the pane stand side by side only where each is 10rem wide, so that "Clear selection" stays on one line; a phone's card stacks them */
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
     gap: 8px;
   }
   .sp .canvas {
@@ -568,7 +570,7 @@
     border-radius: 50%;
     background: #ff9b9b;
     color: #0a0a0a;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     font-weight: 700;
     line-height: 1;
   }

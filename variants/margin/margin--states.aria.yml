@@ -1,6 +1,4 @@
 - main:
-  - heading "Margin" [level=1]
-  - paragraph: Margin is the space outside a box's border. It pushes other boxes away. The amber area is the margin of the top box. Margin shows no background of its own.
   - heading "0" [level=2]
   - paragraph:
     - code: "margin: 0"

@@ -1,6 +1,4 @@
 - main:
-  - heading "Floating toolbar" [level=1]
-  - paragraph: A pill of icon actions that floats near the bottom of a document and folds into one round button. Try the buttons, fold it, and Tab through it.
   - heading "Live toolbar over a note" [level=2]
   - paragraph: "Bold, Italic and List change the sample text. Link is a plain action, Undo is disabled until there is something to undo, and the last button folds the pill away and brings it back. Scroll the note: the pill stays near the bottom."
   - region "Sample note, scrollable":

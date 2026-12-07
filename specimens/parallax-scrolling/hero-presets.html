@@ -188,6 +188,7 @@
     display: grid;
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    align-items: start;
   }
   .sp .cell {
     display: grid;
@@ -504,5 +505,12 @@
     .sp:not(:has(#px-flat:checked)) .rule::before {
       content: 'Depth: a layer 1 step back moves at half the speed, 2 at a third, 3 at a quarter.';
     }
+  }
+
+  /* A set of equal choices stands in one row where its card holds the whole row, and in one column below that, never two
+     and one: the basis is huge under the width of the row and nothing from it on, and each choice keeps its own width. */
+  .sp .row > label.pick {
+    flex: 0 1 calc((384px - 100%) * 999);
+    min-width: max-content;
   }
 </style>

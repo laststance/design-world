@@ -1,6 +1,4 @@
 - main:
-  - heading "Choice cards" [level=1]
-  - paragraph: "Each card is a real radio button inside a label: choose with a press or with the arrow keys."
   - group "Choose a plan":
     - text: Choose a plan
     - heading "Rest" [level=2]

@@ -112,7 +112,9 @@ export function Desk({
     <div className="mx-auto flex w-full max-w-4xl min-w-0 flex-col gap-4 p-3 text-neutral-100">
       <header>
         <h1 className="text-lg font-semibold">{heading}</h1>
-        <p className="mt-1 text-sm text-neutral-300">{intro}</p>
+        <p data-specimen-intro className="mt-1 text-sm text-neutral-300">
+          {intro}
+        </p>
       </header>
       <section
         aria-label="A screen with a menu bar along its top"
@@ -148,7 +150,8 @@ export function Desk({
         <legend className="mb-1 text-sm font-semibold">
           Put the macro in a phase
         </legend>
-        <div className="flex flex-wrap gap-2">
+        {/* Four equal choices stand in one row from their own width (446px) and in one column below, never three and one */}
+        <div className="flex flex-wrap gap-2 [&>*]:basis-[calc((454px_-_100%)*999)] [&>*]:min-w-max [&>*]:shrink">
           {PHASES.map((option) => (
             <label
               className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-white/25 px-3 text-sm hover:bg-white/10 active:bg-white/20 has-checked:border-sky-300 has-checked:bg-sky-950 has-checked:hover:bg-sky-900 has-checked:active:bg-sky-800 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150"

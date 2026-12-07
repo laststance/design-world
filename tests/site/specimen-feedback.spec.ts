@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-import { builtAddresses, pagesInParts } from './built-pages.ts'
+import { builtAddresses, pagesInParts, withOpenStates } from './built-pages.ts'
 import { feedbackProblemsOf, openSpecimen } from './specimen-feedback.ts'
 
 /**
@@ -11,8 +11,10 @@ import { feedbackProblemsOf, openSpecimen } from './specimen-feedback.ts'
  */
 
 /** The specimens' pages, from the review build's own files, so that a specimen is under the rule from the build that first writes it. */
-const SPECIMEN_PAGES = builtAddresses('.html').filter((address) =>
-  address.startsWith('/specimens/'),
+const SPECIMEN_PAGES = withOpenStates(
+  builtAddresses('.html').filter((address) =>
+    address.startsWith('/specimens/'),
+  ),
 )
 
 /** The time a test that opens a part of the specimens allows for each page: its load, its controls and their pictures. */

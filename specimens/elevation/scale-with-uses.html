@@ -138,6 +138,7 @@
   }
   .sp .grid {
     display: grid;
+    align-items: start;
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
   }
@@ -369,5 +370,10 @@
 
   .sp a.lift:active:not(:disabled, [aria-disabled='true']) {
     filter: brightness(0.82);
+  }
+  /* A code that is the item of a grid or a flex box is a box of its own: it keeps its parent's line height, which the document's
+     rule for a code inside a line (`line-height: 1`) would take away. */
+  .meta > code {
+    line-height: inherit;
   }
 </style>

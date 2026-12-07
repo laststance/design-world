@@ -217,6 +217,7 @@
     display: grid;
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    align-items: start;
   }
   .sp .cell {
     display: grid;
@@ -248,6 +249,9 @@
     flex-wrap: wrap;
     gap: 12px;
     align-items: center;
+  }
+  .sp .row:has(> :nth-child(3)) > * {
+    flex-grow: 1;
   }
   .sp .btn {
     display: inline-flex;

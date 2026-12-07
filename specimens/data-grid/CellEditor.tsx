@@ -6,6 +6,8 @@ import type {
   RefObject,
 } from 'react'
 
+import { CheckIcon } from '../shared/popup-icons.tsx'
+
 import {
   BOX_CLASS,
   BOX_INPUT_CLASS,
@@ -218,7 +220,7 @@ function BoxEditor({ editing, label, update }: FieldProps): ReactElement {
         className={BOX_CLASS}
         data-checked={isChecked ? '' : undefined}
       >
-        {isChecked ? '✓' : ''}
+        {isChecked ? <CheckIcon className="size-3.5" /> : null}
       </span>
       <span aria-hidden="true">{isChecked ? 'Yes' : 'No'}</span>
     </div>

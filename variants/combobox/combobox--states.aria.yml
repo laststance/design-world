@@ -1,6 +1,4 @@
 - main:
-  - heading "Combobox" [level=1]
-  - paragraph: A text field joined to a popup list. Typing narrows the list, and choosing an option puts its value in the field.
   - checkbox "Play"
   - text: Play
   - heading "Rest" [level=2]

@@ -1,6 +1,4 @@
 - main:
-  - heading "Gestalt principles" [level=1]
-  - paragraph: Three grouping principles, each with a small made-up example that keeps the rule and one that breaks it.
   - checkbox "Outline the groups"
   - text: Outline the groups
   - heading "Proximity" [level=2]

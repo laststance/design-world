@@ -1,6 +1,4 @@
 - main:
-  - 'heading "HUD panel: a bar that grows into a tray" [level=1]'
-  - paragraph: The settings button makes the floating bar itself grow upward into a tray of tiles, sliders and buttons. The same surface changes shape.
   - heading "Rest" [level=2]
   - paragraph: "Press the settings button: the bar itself grows upward into a tray. Switches become big tiles that show On or Off at a glance, values become sliders, and actions become buttons. No new window appears. Press the button again to shrink it. Stop ends the session and becomes Start; the transcript button shows the last lines under the bar."
   - group "Cueboard bar that grows into a tray":

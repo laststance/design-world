@@ -1,6 +1,4 @@
 - main:
-  - heading "Window buttons" [level=1]
-  - paragraph: "Three round buttons at the start of a title bar: close, minimise and zoom. Each dot is a 44 px button with a name."
   - heading "Active" [level=2]
   - paragraph: "The window is in front: red, amber and green dots. Tab to each button; its symbol shows."
   - group "Window controls":

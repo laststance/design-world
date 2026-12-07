@@ -502,9 +502,13 @@
     content: counter(shown) ' products on this page';
   }
   .sp .items {
-    display: grid;
+    display: flex;
+    flex-wrap: wrap;
     gap: 10px;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr));
+  }
+  .sp .items > * {
+    flex: 1 1 min(100%, 9rem);
+    min-width: 0;
   }
   .sp .items.two {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -727,5 +731,12 @@
   .sp button.pick.clear:active:not(:disabled, [aria-disabled='true']),
   .sp a.card:active:not(:disabled, [aria-disabled='true']) {
     filter: brightness(0.82);
+  }
+
+  /* A set of equal choices stands in one row where its card holds the whole row, and in one column below that, never two
+     and one: the basis is huge under the width of the row and nothing from it on, and each choice keeps its own width. */
+  .sp .row > label.pick {
+    flex: 0 1 calc((441px - 100%) * 999);
+    min-width: max-content;
   }
 </style>

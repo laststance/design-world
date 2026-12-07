@@ -1,6 +1,4 @@
 - main:
-  - heading "Landmark regions of a page" [level=1]
-  - paragraph: Each box is a named region. A screen reader lists them and jumps straight to one.
   - heading "Banner" [level=2]
   - paragraph:
     - code: header

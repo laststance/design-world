@@ -13,8 +13,8 @@ import { TileFace } from './TileFace.tsx'
 import type { TileLook } from './TileFace.tsx'
 import { tileOf } from './tv-data.ts'
 
-/** The size of one unit of a sample, in px: small enough that a poster fits the key's narrow cell. */
-const SAMPLE_UNIT_PX = 4.5
+/** The size of one unit of a sample, in px: the smallest word of a tile (2.2 units) stays at 13 px, and a poster still fits the key's cell. */
+const SAMPLE_UNIT_PX = 6
 
 /** What {@link SampleTile} draws. */
 interface SampleTileProps {
@@ -85,7 +85,7 @@ const NAMED_STATES: readonly NamedState[] = [
     id: 'moved',
     name: 'Focus moved',
     description:
-      'The tile that an arrow reached takes a big white ring and a lift. The ring is the reader’s place, so it is large and never off.',
+      "The tile that an arrow reached takes a big white ring and a lift. The ring is the reader's place, so it is large and never off.",
     sample: <SampleTile look="focused" sample="moved" tileId="continue-2" />,
   },
   {

@@ -1,6 +1,4 @@
 - main:
-  - heading "Footer" [level=1]
-  - paragraph: "The closing region of a page: the second tier of links, the legal line and the settings that must exist but should not compete with the content. The links stand as rows with 44 px targets and each group of links is a named navigation. The site and its words are made up."
   - heading "Full footer" [level=2]
   - paragraph: Northquay Ferries
   - paragraph: Crossings, quays and timetables (made up).
@@ -121,9 +119,9 @@
   - heading "Landmarks and headings" [level=2]
   - list:
     - listitem: footer the page contentinfo, once and at the top level
-    - listitem: "nav named “Footer: site links”"
+    - listitem: "nav named \"Footer: site links\""
     - listitem: h3 one heading for each column
     - listitem: ul links as rows, 44 px high
-    - listitem: "nav named “Footer: legal”"
+    - listitem: "nav named \"Footer: legal\""
     - listitem: label + select language, theme
   - paragraph: A second navigation of the same page needs its own name, so a screen reader can tell the groups apart.

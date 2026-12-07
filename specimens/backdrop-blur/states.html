@@ -19,7 +19,7 @@
       <p class="note">The shapes show through the panel as they are.</p>
     </section>
     <section class="cell">
-      <h2 class="state">8 px</h2>
+      <h2 class="state">8&nbsp;px</h2>
       <div class="scene">
         <div class="art" aria-hidden="true">
           <i class="a1"></i><i class="a2"></i><i class="a3"></i>
@@ -32,7 +32,7 @@
       <p class="note">A soft haze. Shapes are still easy to guess.</p>
     </section>
     <section class="cell">
-      <h2 class="state">20 px</h2>
+      <h2 class="state">20&nbsp;px</h2>
       <div class="scene">
         <div class="art" aria-hidden="true">
           <i class="a1"></i><i class="a2"></i><i class="a3"></i>
@@ -42,7 +42,7 @@
           <p class="val">blur(20px)</p>
         </div>
       </div>
-      <p class="note">Only broad patches of color stay.</p>
+      <p class="note">Only broad patches of colour stay.</p>
     </section>
     <section class="cell">
       <h2 class="state">Solid fallback</h2>
@@ -71,12 +71,12 @@
           >
           <label class="opt"
             ><input class="vh" type="radio" name="bb" id="bb-8" checked /><span
-              >8 px</span
+              >8&nbsp;px</span
             ></label
           >
           <label class="opt"
             ><input class="vh" type="radio" name="bb" id="bb-20" /><span
-              >20 px</span
+              >20&nbsp;px</span
             ></label
           >
         </div>
@@ -97,7 +97,7 @@
       </div>
       <p class="note">
         At rest the bar sits over three colour stripes: with no blur they show
-        sharp, with 20 px they melt. Scroll the box with a finger, wheel or
+        sharp, with 20&nbsp;px they melt. Scroll the box with a finger, wheel or
         arrow keys.
       </p>
     </section>
@@ -452,5 +452,12 @@
       -webkit-backdrop-filter: none;
       backdrop-filter: none;
     }
+  }
+
+  /* A set of equal choices stands in one row where its card holds the whole row, and in one column below that, never two
+     and one: the basis is huge under the width of the row and nothing from it on, and each choice keeps its own width. */
+  .sp .opts > label.opt {
+    flex: 0 1 calc((272px - 100%) * 999);
+    min-width: max-content;
   }
 </style>

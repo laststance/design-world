@@ -9,7 +9,7 @@
     <section class="cell">
       <h2 class="state">Closed</h2>
       <p class="note">
-        Press the button and a sheet drops from this window’s title bar. Cancel
+        Press the button and a sheet drops from this window's title bar. Cancel
         or Archive closes it again.
       </p>
       <form class="win l">
@@ -18,7 +18,7 @@
           ><span class="wt">Brand site</span>
         </div>
         <div class="sh">
-          <p class="stt">Archive project “Brand site”?</p>
+          <p class="stt">Archive project "Brand site"?</p>
           <p class="cn">It leaves the active list. You can restore it later.</p>
           <div class="row">
             <button type="reset" class="btn">Cancel</button
@@ -47,7 +47,7 @@
           ><span class="wt">Brand site</span>
         </div>
         <div class="sh on">
-          <p class="stt">Archive project “Brand site”?</p>
+          <p class="stt">Archive project "Brand site"?</p>
           <p class="cn">It leaves the active list. You can restore it later.</p>
           <div class="row">
             <button type="button" class="btn">Cancel</button
@@ -112,11 +112,11 @@
       <h2 class="state">Disabled action</h2>
       <p class="note">
         Create stays dimmed until the field has a name, and a line of text says
-        why.
+        why. Here the field is held empty.
       </p>
       <div class="sh on flat">
         <p class="stt">New invoice</p>
-        <label class="fld"
+        <label class="fld" inert
           >Invoice name<input
             type="text"
             placeholder="For example, Spring retainer"
@@ -227,6 +227,7 @@
     display: grid;
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    align-items: start;
   }
   .sp .cell {
     display: grid;

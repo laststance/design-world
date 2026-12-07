@@ -1,6 +1,4 @@
 - main:
-  - heading "Reading order" [level=1]
-  - paragraph: A keyboard and a screen reader follow the order of the source, not the order of the picture. Pick a version, then press Tab through the buttons and watch the ring.
   - group "Show the café page with":
     - text: Show the café page with
     - radio "Order matches" [checked]

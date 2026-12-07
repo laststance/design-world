@@ -129,8 +129,8 @@ test('create inline: typing a new name offers a Create row, and Enter creates th
   await press(find('input[role="combobox"]'), 'Enter')
 
   // Assert
-  expect(offered).toEqual(['+Create “Health”'])
-  expect(message()).toBe('Created “Health” and switched to it.')
+  expect(offered).toEqual(['+Create "Health"'])
+  expect(message()).toBe('Created "Health" and switched to it.')
   expect(find('input[role="combobox"]').getAttribute('aria-expanded')).toBe(
     'false',
   )
@@ -162,9 +162,9 @@ test('create inline: the Create row stands beside categories that match, and the
   await press(field, 'Enter')
 
   // Assert
-  expect(offered).toEqual(['Errands', '+Create “Err”'])
-  expect(highlighted).toBe('+Create “Err”')
-  expect(message()).toBe('Created “Err” and switched to it.')
+  expect(offered).toEqual(['Errands', '+Create "Err"'])
+  expect(highlighted).toBe('+Create "Err"')
+  expect(message()).toBe('Created "Err" and switched to it.')
 })
 
 test('create inline: a press on a row chooses that category, Escape closes the list and gives the field its category back', async () => {
@@ -368,8 +368,8 @@ test('picker footer: the manager creates a category from its field, with Enter o
   await press(find('input[aria-label="New category name"]'), 'Enter')
 
   // Assert
-  expect(created).toBe('Created “Health” and switched to it.')
-  expect(dialogMessage()).toBe('A category named “Health” already exists.')
+  expect(created).toBe('Created "Health" and switched to it.')
+  expect(dialogMessage()).toBe('A category named "Health" already exists.')
   expect(find('[role="dialog"] ul').textContent).toContain('Health')
 })
 

@@ -26,7 +26,8 @@
         </div>
       </div>
       <p class="note">
-        The card fill <code>#232323</code> on the surface <code>#1b1b1b</code>
+        The card fill <code class="whole">#232323</code> on the surface
+        <code class="whole">#1b1b1b</code>
         is only 1.10:1. The cards hint at a shape but no edge can be traced.
         That can be enough for plain content in a clear layout and is not enough
         for a control.
@@ -51,9 +52,10 @@
         </div>
       </div>
       <p class="note">
-        <code>outline</code> at 4.67:1 against the card fill. Every edge can be
-        seen, and every edge shouts. A card holds several elements of its own,
-        so it does not need the value kept for edges that must be seen.
+        <code class="whole">outline</code> at 4.67:1 against the card fill.
+        Every edge can be seen, and every edge shouts. A card holds several
+        elements of its own, so it does not need the value kept for edges that
+        must be seen.
       </p>
     </section>
     <section class="cell">
@@ -77,27 +79,29 @@
         </div>
       </div>
       <p class="note">
-        <code>outline-variant</code> draws the card edge and the divider between
-        two rows. At 1.38:1 it only suggests structure, and the text and the
-        fill already say what each card is.
+        <code class="whole">outline-variant</code> draws the card edge and the
+        divider between two rows. At 1.38:1 it only suggests structure, and the
+        text and the fill already say what each card is.
       </p>
     </section>
     <section class="cell">
       <h2 class="state">Strong outline on a control</h2>
       <div
-        class="pair"
+        class="pair fields"
         role="group"
         aria-label="A field and a check box in both values"
       >
         <div class="well">
-          <p class="cap">With <code>outline-variant</code>, 1.51:1</p>
+          <p class="cap">
+            With <code class="whole">outline-variant</code>, 1.51:1
+          </p>
           <div class="field weak" aria-hidden="true">Type to search</div>
           <div class="check-row" aria-hidden="true">
             <span class="box weak"></span><span>Remember me</span>
           </div>
         </div>
         <div class="well">
-          <p class="cap">With <code>outline</code>, 5.12:1</p>
+          <p class="cap">With <code class="whole">outline</code>, 5.12:1</p>
           <div class="field strong" aria-hidden="true">Type to search</div>
           <div class="check-row" aria-hidden="true">
             <span class="box strong"></span><span>Remember me</span>
@@ -111,7 +115,7 @@
       </p>
     </section>
     <section class="cell">
-      <h2 class="state">Black at 12 percent, two surfaces</h2>
+      <h2 class="state">Black at 12&nbsp;percent, two surfaces</h2>
       <div
         class="pair"
         role="group"
@@ -120,18 +124,19 @@
         <div class="well light">
           <div class="card recipe light">
             <p class="t">Light surface</p>
-            <p class="m">edge <code>#dcdcdc</code></p>
+            <p class="m">edge <code class="whole">#dcdcdc</code></p>
           </div>
         </div>
         <div class="well">
           <div class="card recipe">
             <p class="t">Dark surface</p>
-            <p class="m">edge <code>#181818</code></p>
+            <p class="m">edge <code class="whole">#181818</code></p>
           </div>
         </div>
       </div>
       <p class="note">
-        The shortcut <code>border: 1px solid rgb(0 0 0 / 0.12)</code> is not a
+        The shortcut
+        <code class="whole">border: 1px solid rgb(0 0 0 / 0.12)</code> is not a
         colour but a recipe. It leaves a pale grey edge on the light card and an
         edge nearly equal to the dark surface on the other. A named role lets
         each theme resolve its own value.
@@ -145,25 +150,41 @@
         aria-label="The two tokens resolved in a dark and in a light theme"
       >
         <div class="well">
-          <p class="cap">Dark theme, surface <code>#1b1b1b</code></p>
+          <p class="cap">
+            Dark theme, surface <code class="whole">#1b1b1b</code>
+          </p>
           <div class="tok">
             <span class="bar dark-strong" aria-hidden="true"></span>
-            <p><code>outline</code> <code>#8c8c8c</code> 5.12:1</p>
+            <p>
+              <code class="whole">outline</code>
+              <code class="whole">#8c8c8c</code> 5.12:1
+            </p>
           </div>
           <div class="tok">
             <span class="bar dark-weak" aria-hidden="true"></span>
-            <p><code>outline-variant</code> <code>#3a3a3a</code> 1.51:1</p>
+            <p>
+              <code class="whole">outline-variant</code>
+              <code class="whole">#3a3a3a</code> 1.51:1
+            </p>
           </div>
         </div>
         <div class="well light">
-          <p class="cap">Light theme, surface <code>#fafafa</code></p>
+          <p class="cap">
+            Light theme, surface <code class="whole">#fafafa</code>
+          </p>
           <div class="tok">
             <span class="bar light-strong" aria-hidden="true"></span>
-            <p><code>outline</code> <code>#707070</code> 4.74:1</p>
+            <p>
+              <code class="whole">outline</code>
+              <code class="whole">#707070</code> 4.74:1
+            </p>
           </div>
           <div class="tok">
             <span class="bar light-weak" aria-hidden="true"></span>
-            <p><code>outline-variant</code> <code>#d9d9d9</code> 1.35:1</p>
+            <p>
+              <code class="whole">outline-variant</code>
+              <code class="whole">#d9d9d9</code> 1.35:1
+            </p>
           </div>
         </div>
       </div>
@@ -184,9 +205,9 @@
       </div>
       <p class="note">
         A drawing, not a control. The ring is the CSS property
-        <code>outline-color</code> set to the strong token, so the value that
-        draws a field edge also draws the ring. A ring nobody can see is a
-        control nobody can use.
+        <code class="whole">outline-color</code> set to the strong token, so the
+        value that draws a field edge also draws the ring. A ring nobody can see
+        is a control nobody can use.
       </p>
     </section>
   </div>
@@ -230,6 +251,7 @@
   }
   .sp .grid {
     display: grid;
+    align-items: start;
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
   }
@@ -286,6 +308,12 @@
     gap: 8px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
   }
+  /* The two wells share the rows of the pair (caption, field, check box), so that a caption that wraps in one of them
+     leaves the fields that are compared starting at the same height. */
+  .sp .pair.fields > .well {
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+  }
   .sp .list {
     display: grid;
     gap: 8px;
@@ -295,6 +323,9 @@
     line-height: 1.3;
     color: #b3b3b3;
     overflow-wrap: anywhere;
+    /* The plain rule: under the document's `pretty` the line that a name ends is judged again when the baseline read
+       (`tests/site/specimen-document.spec.ts`) puts a marker beside the name, and the marker lands a line lower. */
+    text-wrap-style: auto;
   }
   .sp .well.light .cap,
   .sp .well.light .m {
@@ -400,6 +431,9 @@
     gap: 4px;
   }
   .sp .tok p {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.5em;
     font-size: 0.8125rem;
     line-height: 1.3;
     overflow-wrap: anywhere;
@@ -439,5 +473,14 @@
     outline: 3px solid;
     outline-color: var(--outline);
     outline-offset: 2px;
+  }
+
+  /* A short piece of code stays whole: nowrap, so that it moves to the next line before it breaks in the middle of a name. It is
+     an inline box, not an inline-block: an inline-block set by the words' baseline stood a pixel apart on each machine,
+     and at the top of its line it stood a pixel off the words' baseline on the runner. Its line height is `1`, under the
+     line's (`DESIGN.md`). */
+  .sp code.whole {
+    white-space: nowrap;
+    line-height: 1;
   }
 </style>

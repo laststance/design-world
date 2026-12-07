@@ -136,7 +136,7 @@ export default function Feed(): ReactElement {
       <div className="flex flex-col gap-5 px-4 py-5 md:px-6">
         <header className="flex flex-col gap-1">
           <h1 className="text-xl font-semibold text-neutral-50">Feed</h1>
-          <p className="text-sm text-neutral-300">
+          <p data-specimen-intro className="text-sm text-neutral-300">
             A feed loads more articles as you go. Tab to an article, then press
             Page Down to move through them.
           </p>

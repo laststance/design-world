@@ -1,6 +1,4 @@
 - main:
-  - heading "Fixed positioning" [level=1]
-  - paragraph: "A fixed element leaves the flow and is anchored to the window, so it stays put while the page scrolls. The bar along the bottom edge of this window is a real fixed element: scroll the page and it holds."
   - heading "Fixed to the viewport" [level=2]
   - paragraph:
     - text: The bar at the bottom edge has

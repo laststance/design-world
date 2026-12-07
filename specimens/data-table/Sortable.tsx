@@ -139,7 +139,7 @@ export default function Sortable(): ReactElement {
           <h1 className="text-xl font-semibold text-neutral-50">
             Shared folder
           </h1>
-          <p className="text-sm text-neutral-300">
+          <p data-specimen-intro className="text-sm text-neutral-300">
             Press a column name to sort. Type or choose a status to filter. Tick
             rows to act on them. Everything here works with the keyboard.
           </p>

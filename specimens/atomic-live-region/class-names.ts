@@ -18,7 +18,7 @@ export const CARD_CLASS =
   'flex min-w-0 flex-col gap-3 rounded-lg border border-white/10 bg-neutral-900 p-3'
 
 /** The name of the setting at the top of a card. */
-export const SETTING_CLASS = 'font-mono text-sm text-sky-200'
+export const SETTING_CLASS = 'font-mono text-[13px] leading-5 text-sky-200'
 
 /** The live region itself: the words a screen reader watches. It keeps room for four chat lines. */
 export const REGION_CLASS =
@@ -36,7 +36,7 @@ export const SPOKEN_CLASS =
 
 /** The numbered list of announcements. */
 export const SPOKEN_LIST_CLASS =
-  'list-decimal pl-6 font-mono text-sm text-neutral-50'
+  'list-decimal pl-6 font-mono text-[13px] leading-5 text-neutral-50'
 
 /** The words under a card that say what the setting does. */
 export const NOTE_CLASS = 'text-sm text-neutral-300'
@@ -50,4 +50,4 @@ export const SAMPLE_LINE_CLASS =
 
 /** The line under a sample: what tells the state apart. */
 export const SAMPLE_CODE_CLASS =
-  'font-mono text-[0.6875rem] whitespace-pre-line text-neutral-300 [overflow-wrap:anywhere]'
+  'font-mono text-[13px] whitespace-pre-line text-neutral-300 [overflow-wrap:anywhere]'

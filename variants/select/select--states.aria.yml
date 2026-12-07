@@ -1,6 +1,4 @@
 - main:
-  - 'heading "Select: pick one project" [level=1]'
-  - paragraph: A form control that shows the chosen value and opens a list of choices. The first cell is a real select.
   - heading "Closed" [level=2]
   - text: Project
   - combobox "Project":

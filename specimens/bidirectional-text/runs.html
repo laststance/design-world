@@ -10,7 +10,7 @@
     <section class="cell">
       <h2 class="state">Base direction left to right</h2>
       <p class="bx" lang="he" dir="ltr">ההזמנה 482 של Tavi הגיעה</p>
-      <p class="mini"><code>dir="ltr"</code>, the page default</p>
+      <p class="mini"><code class="whole">dir="ltr"</code>, the page default</p>
       <p class="note">
         A Hebrew sentence that holds a number and a Latin name: "order 482 of
         Tavi arrived". With the base direction left to right, the runs are laid
@@ -21,7 +21,7 @@
     <section class="cell">
       <h2 class="state">Base direction declared right to left</h2>
       <p class="bx" lang="he" dir="rtl">ההזמנה 482 של Tavi הגיעה</p>
-      <p class="mini"><code>dir="rtl"</code> on the element</p>
+      <p class="mini"><code class="whole">dir="rtl"</code> on the element</p>
       <p class="note">
         The same characters in the same memory order. The base direction now
         runs right to left, so the first word stands at the right edge and the
@@ -32,9 +32,9 @@
     <section class="cell">
       <h2 class="state">Where the question mark lands</h2>
       <p class="bx" lang="he" dir="ltr">האם ההזמנה הגיעה?</p>
-      <p class="mini"><code>dir="ltr"</code></p>
+      <p class="mini"><code class="whole">dir="ltr"</code></p>
       <p class="bx" lang="he" dir="rtl">האם ההזמנה הגיעה?</p>
-      <p class="mini"><code>dir="rtl"</code></p>
+      <p class="mini"><code class="whole">dir="rtl"</code></p>
       <p class="note">
         The phrase asks "did the order arrive?". A question mark has no
         direction of its own and takes one from its surroundings. At the end of
@@ -51,34 +51,39 @@
       <p class="bx" lang="en" dir="ltr">
         Reply from <bdi lang="he">כוכב</bdi>: 5 new
       </p>
-      <p class="mini">Name inside <code>&lt;bdi&gt;</code></p>
+      <p class="mini">Name inside <code class="whole">&lt;bdi&gt;</code></p>
       <p class="note">
         The name is a single Hebrew word, "star". Inserted as it is, it takes
         the colon and the number into its own run, and the 5 jumps in front of
-        the name. Inside <code>&lt;bdi&gt;</code> (or with
-        <code>unicode-bidi: isolate</code>) the name cannot reorder what is
-        around it, and the English sentence stays whole.
+        the name. Inside <code class="whole">&lt;bdi&gt;</code> (or with
+        <code class="whole">unicode-bidi: isolate</code>) the name cannot
+        reorder what is around it, and the English sentence stays whole.
       </p>
     </section>
     <section class="cell">
       <h2 class="state">One direction per item</h2>
       <div class="pair">
         <div class="list">
-          <span class="mini">Whole list <code>dir="ltr"</code></span>
+          <span class="mini"
+            >Whole list <code class="whole">dir="ltr"</code></span
+          >
           <p class="bx" lang="he" dir="ltr">ההזמנה הגיעה היום.</p>
           <p class="bx" lang="en" dir="ltr">The order arrived today.</p>
         </div>
         <div class="list">
-          <span class="mini">Each item <code>dir="auto"</code></span>
+          <span class="mini"
+            >Each item <code class="whole">dir="auto"</code></span
+          >
           <p class="bx" lang="he" dir="auto">ההזמנה הגיעה היום.</p>
           <p class="bx" lang="en" dir="auto">The order arrived today.</p>
         </div>
       </div>
       <p class="note">
-        User-written items come in any script. With <code>dir="auto"</code> the
-        browser takes each item's direction from its first strongly directional
-        character: the Hebrew item aligns to the right and keeps its full stop
-        at the left end, while the English item is unchanged.
+        User-written items come in any script. With
+        <code class="whole">dir="auto"</code> the browser takes each item's
+        direction from its first strongly directional character: the Hebrew item
+        aligns to the right and keeps its full stop at the left end, while the
+        English item is unchanged.
       </p>
     </section>
     <section class="cell">
@@ -163,11 +168,13 @@
   }
   .sp .grid {
     display: grid;
+    align-items: start;
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
   }
   .sp .cell {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 12px;
     align-content: start;
     min-width: 0;
@@ -189,7 +196,7 @@
     overflow-wrap: anywhere;
   }
   .sp .mini {
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     line-height: 1.3;
     color: #b3b3b3;
     overflow-wrap: anywhere;
@@ -219,10 +226,12 @@
   }
   .sp .pair {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 12px;
   }
   .sp .list {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 6px;
     align-content: start;
     min-width: 0;
@@ -278,6 +287,15 @@
     color: #e6eeff;
     font-size: 0.8125rem;
     font-weight: 600;
+    line-height: 1;
+  }
+
+  /* A short piece of code stays whole: nowrap, so that it moves to the next line before it breaks in the middle of a name. It is
+     an inline box, not an inline-block: an inline-block set by the words' baseline stood a pixel apart on each machine,
+     and at the top of its line it stood a pixel off the words' baseline on the runner. Its line height is `1`, under the
+     line's (`DESIGN.md`). */
+  .sp code.whole {
+    white-space: nowrap;
     line-height: 1;
   }
 </style>

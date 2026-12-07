@@ -1,23 +1,17 @@
 import { Button } from '@base-ui/react/button'
 import type { ReactElement } from 'react'
 
+import { ArrowIcon } from '../shared/popup-icons.tsx'
 import {
   CONTROL_BASE_CLASS,
   CONTROL_CLASS,
+  CONTROL_ICON_FIRST_CLASS,
   CONTROLS_CLASS,
 } from '../shared/transport-class-names.ts'
 
 import { DIRECTION_NAMES, canMove } from './additive-model.ts'
 import type { Direction, Point } from './additive-model.ts'
 import { CONTROL_GROUP_CLASS, CONTROL_LABEL_CLASS } from './class-names.ts'
-
-/** The arrow written before each direction's name. */
-const ARROWS: Readonly<Record<Direction, string>> = {
-  left: '←',
-  right: '→',
-  up: '↑',
-  down: '↓',
-}
 
 /** The directions, in the order the buttons stand. */
 const DIRECTIONS: readonly Direction[] = ['left', 'up', 'down', 'right']
@@ -56,6 +50,8 @@ export function AdditiveControls({
   onReset,
 }: AdditiveControlsProps): ReactElement {
   const buttonClass = `${CONTROL_BASE_CLASS} ${CONTROL_CLASS}`
+  // The four direction buttons hold an arrow before their words: its side takes 2px less room than the words' side
+  const arrowButtonClass = `${buttonClass} ${CONTROL_ICON_FIRST_CLASS}`
   return (
     <div className={CONTROL_GROUP_CLASS}>
       <p className={CONTROL_LABEL_CLASS}>
@@ -64,7 +60,7 @@ export function AdditiveControls({
       <div className={CONTROLS_CLASS}>
         {DIRECTIONS.map((direction) => (
           <Button
-            className={buttonClass}
+            className={arrowButtonClass}
             data-specimen-start={direction === 'left' ? '' : undefined}
             disabled={!canMove(place, direction)}
             focusableWhenDisabled
@@ -73,7 +69,7 @@ export function AdditiveControls({
               onPress(direction)
             }}
           >
-            <span aria-hidden="true">{ARROWS[direction]}</span>
+            <ArrowIcon className="size-4" direction={direction} />
             {DIRECTION_NAMES[direction]}
           </Button>
         ))}

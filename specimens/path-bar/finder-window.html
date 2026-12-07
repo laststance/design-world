@@ -517,8 +517,8 @@
     <section class="cell">
       <h2 class="state">Focus (held on)</h2>
       <p class="note">
-        A 3 px blue ring around the segment that holds the keyboard focus. Tab
-        into the live bar for the real ring.
+        A 3&nbsp;px blue ring around the segment that holds the keyboard focus.
+        Tab into the live bar for the real ring.
       </p>
       <div class="pbar" aria-hidden="true">
         <div class="crumbs short">
@@ -577,7 +577,7 @@
       <h2 class="state">Current (last) segment</h2>
       <p class="note">
         The last segment is the selected item. It is tinted, set heavier, and
-        carries <code>aria-current="location"</code>.
+        carries <code class="whole">aria-current="location"</code>.
       </p>
       <div class="pbar" aria-hidden="true">
         <div class="duo">
@@ -635,8 +635,8 @@
         As the window narrows, the names between the first and the last item
         hide and only their icons stay. Narrower still, the middle folders fold
         into one button that opens them as a list. The first and the last item
-        always keep their names. Shown here: a window up to 36 rem wide, then
-        one up to 17 rem wide. On a phone both fold.
+        always keep their names. Shown here: a window up to 36&nbsp;rem wide,
+        then one up to 17&nbsp;rem wide. On a phone both fold.
       </p>
       <div class="it long">
         <div class="pbar w36" aria-hidden="true">
@@ -685,10 +685,11 @@
           </div>
         </div>
         <p class="cn when-room">
-          Window wider than 30 rem: icons only between the ends.
+          Window wider than 30&nbsp;rem: icons only between the ends.
         </p>
         <p class="cn when-tight">
-          Window 30 rem wide or less, as on a phone: folded into one button.
+          Window 30&nbsp;rem wide or less, as on a phone: folded into one
+          button.
         </p>
       </div>
       <div class="it">
@@ -740,8 +741,8 @@
           </div>
         </div>
         <p class="cn">
-          Window up to 17 rem wide: folded into one button, here with the focus
-          on it.
+          Window up to 17&nbsp;rem wide: folded into one button, here with the
+          focus on it.
         </p>
       </div>
     </section>
@@ -883,6 +884,7 @@
     display: grid;
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    align-items: start;
   }
   .sp .cell {
     display: grid;
@@ -1422,5 +1424,13 @@
 
   .sp a.seg.cur:active:not(:disabled, [aria-disabled='true']) {
     filter: brightness(0.82);
+  }
+  /* A short piece of code stays whole: nowrap, so that it moves to the next line before it breaks in the middle of a name. It is
+     an inline box, not an inline-block: an inline-block set by the words' baseline stood a pixel apart on each machine,
+     and at the top of its line it stood a pixel off the words' baseline on the runner. Its line height is `1`, under the
+     line's (`DESIGN.md`). */
+  .sp code.whole {
+    white-space: nowrap;
+    line-height: 1;
   }
 </style>

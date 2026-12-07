@@ -4,9 +4,9 @@
   "title": "Drag and drop states",
   "origin": "original",
   "credit": "Made for this site, December 2026",
-  "keptBecause": "A reorderable list drawn at every moment of a drag, from rest and grip hover to dropped and disabled, with a keyboard reorder that works without dragging.",
+  "keptBecause": "A backlog of four tasks that a mouse, a finger and the keyboard reorder by a grip, with a dashed slot, a copy under the pointer, a landing line, a status line and Undo, and every moment of a drag held still and named under it.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",
-  "specimen": "drag-and-drop/states.html"
+  "specimen": "drag-and-drop/DragAndDropStates.tsx"
 }

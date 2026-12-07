@@ -1,6 +1,4 @@
 - main:
-  - heading "Plans, side by side" [level=1]
-  - paragraph: "One real table that compares three made-up plans: a highlighted plan, rows grouped by theme, and four forms of it. The first column stays in view when the table scrolls inside a narrow window."
   - heading "The table in four forms" [level=2]
   - paragraph: Pick a form. Dense packs the rows, Text only says every tick in words, and Pair compares two plans. Hover a row to lift it.
   - group "Form":

@@ -1,6 +1,4 @@
 - main:
-  - heading "Counter" [level=1]
-  - paragraph: "The white space that the strokes of a letter shut in: the ring of an o, the bowl of a b. It is letter anatomy, drawn on purpose, and it is not a CSS counter and not a count of characters. Here the counters are tinted blue."
   - 'heading "Closed counters: o, b and p" [level=2]'
   - img "The letters o, b and p with the closed white space inside each one tinted blue"
   - paragraph: The ring of the o and the bowls of the b and the p are fully shut in by strokes. That enclosed white is the counter.

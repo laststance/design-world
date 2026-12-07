@@ -69,7 +69,7 @@ export const DIAGRAM_FRAME_CLASS = 'relative h-[90px] w-36'
  * beside it), so that no machine's measure of the letters moves the box.
  */
 export const DIAGRAM_LABEL_CLASS =
-  'pointer-events-none absolute block h-2.5 w-10 text-[8px] leading-[10px] text-neutral-300 select-none'
+  'pointer-events-none absolute block h-2.5 w-10 text-[13px] leading-[10px] text-neutral-300 select-none'
 
 /** The caption of a diagram. */
 export const DIAGRAM_CAPTION_CLASS = 'text-xs text-neutral-300'

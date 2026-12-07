@@ -45,7 +45,7 @@ export function CropHeader({
         <h1 className="text-xl font-semibold text-neutral-50">
           Crop the picture
         </h1>
-        <p className="text-sm text-neutral-300">
+        <p data-specimen-intro className="text-sm text-neutral-300">
           Nothing is saved: the picture is drawn by this page, and the result
           stays here.
         </p>

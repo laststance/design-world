@@ -136,7 +136,11 @@
         >
           <div class="ctx ctx-a" style="z-index: 1">
             <span>Context A</span><span class="z">z 1</span>
-            <div class="layer tip" style="z-index: 9999">
+            <div
+              class="layer tip"
+              style="z-index: 9999"
+              data-reaches-out="the tooltip belongs to Context A and is drawn beyond its box"
+            >
               <span>Tooltip</span><span class="z">z 9999</span>
             </div>
           </div>
@@ -175,7 +179,11 @@
           >
             <div class="holder">
               <span>Parent</span>
-              <div class="layer tip2" style="z-index: 9">
+              <div
+                class="layer tip2"
+                style="z-index: 9"
+                data-reaches-out="the tooltip belongs to its parent and is drawn beyond its box"
+              >
                 <span>Tooltip</span><span class="z">z 9</span>
               </div>
             </div>
@@ -193,7 +201,11 @@
           >
             <div class="holder moved">
               <span>Parent</span>
-              <div class="layer tip2" style="z-index: 9">
+              <div
+                class="layer tip2"
+                style="z-index: 9"
+                data-reaches-out="the tooltip belongs to its parent and is drawn beyond its box"
+              >
                 <span>Tooltip</span><span class="z">z 9</span>
               </div>
             </div>
@@ -282,9 +294,11 @@
     display: grid;
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    align-items: start;
   }
   .sp .cell {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 12px;
     align-content: start;
     min-width: 0;
@@ -356,7 +370,8 @@
   }
   .sp .z {
     font-family: 'Geist Mono', ui-monospace, monospace;
-    font-size: 0.75rem;
+    line-height: 1;
+    font-size: 0.8125rem;
     font-weight: 400;
   }
   .sp .hdr {
@@ -389,9 +404,9 @@
     height: 72px;
   }
   .sp .a-ovl {
-    left: 144px;
+    left: 138px;
     top: 44px;
-    width: 124px;
+    width: 100px;
     height: 68px;
     justify-content: flex-end;
   }
@@ -466,9 +481,9 @@
   }
   .sp .stage.trap {
     flex: none;
-    width: 304px;
+    width: 240px;
     max-width: 100%;
-    height: 156px;
+    height: 168px;
   }
   .sp .steps {
     flex: 1 1 14rem;
@@ -498,25 +513,25 @@
     gap: 2px;
   }
   .sp .ctx-a {
-    left: 8px;
+    left: 6px;
     top: 8px;
-    width: 150px;
+    width: 112px;
     height: 70px;
   }
   .sp .ctx-b {
-    left: 164px;
+    left: 128px;
     top: 56px;
-    width: 128px;
-    height: 92px;
+    width: 104px;
+    height: 104px;
     justify-content: flex-end;
     border-color: #6fcf97;
     background: #172a21;
     color: #dff5ea;
   }
   .sp .tip {
-    left: 82px;
+    left: 70px;
     top: 42px;
-    width: 124px;
+    width: 112px;
     height: 52px;
     background: #6b4a00;
     color: #fff1c9;
@@ -596,35 +611,35 @@
     border-color: #8a8a8a;
   }
   .sp .s1 {
-    left: 42px;
+    left: 30px;
     top: 34px;
     background: #2b3a55;
     color: #e6eeff;
     border-color: #7a8fb8;
   }
   .sp .s2 {
-    left: 72px;
+    left: 48px;
     top: 60px;
     background: #1f4d3a;
     color: #dff5ea;
     border-color: #6fb292;
   }
   .sp .s3 {
-    left: 102px;
+    left: 66px;
     top: 86px;
     background: #6b3f16;
     color: #ffeccf;
     border-color: #c99560;
   }
   .sp .s4 {
-    left: 132px;
+    left: 84px;
     top: 112px;
     background: #4a2d66;
     color: #f1e4ff;
     border-color: #b48ad6;
   }
   .sp .s5 {
-    left: 162px;
+    left: 102px;
     top: 138px;
     background: #6b2330;
     color: #ffe3e8;

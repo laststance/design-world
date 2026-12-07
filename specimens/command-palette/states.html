@@ -83,7 +83,7 @@
           >
         </div>
         <div class="res r3">
-          <p class="none">No commands match &ldquo;zzz&rdquo;.</p>
+          <p class="none">No commands match "zzz".</p>
           <p class="note">Check the spelling, or try a shorter word.</p>
         </div>
       </div>
@@ -221,7 +221,7 @@
           <span class="mg"></span><span class="tx">zzz</span>
         </div>
         <div class="res">
-          <p class="none">No commands match &ldquo;zzz&rdquo;.</p>
+          <p class="none">No commands match "zzz".</p>
           <p class="note">Check the spelling, or try a shorter word.</p>
         </div>
       </div>
@@ -282,6 +282,7 @@
     display: grid;
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    align-items: start;
   }
   .sp .cell {
     display: grid;
@@ -447,7 +448,7 @@
   }
   .sp .gh2 {
     padding: 8px 8px 4px;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     line-height: 1.3;
     font-weight: 600;
     color: #b3b3b3;
@@ -488,7 +489,7 @@
     background: #1f1f1f;
     color: #d4d4d4;
     font:
-      500 0.75rem/1 'Geist Mono',
+      500 0.8125rem/1 'Geist Mono',
       ui-monospace,
       monospace;
   }
@@ -496,7 +497,7 @@
     padding: 2px 8px;
     border: 1px solid #7a7a7a;
     border-radius: 10px;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     font-weight: 600;
     color: #d4d4d4;
   }
@@ -552,7 +553,9 @@
     color: #d4d4d4;
     cursor: pointer;
   }
+  /* The shortcut keeps its own width, so that a narrow button wraps its sentence and never breaks "Ctrl" inside itself. */
   .sp .trg .sc {
+    flex: none;
     margin-left: auto;
   }
   @media (hover: hover) {

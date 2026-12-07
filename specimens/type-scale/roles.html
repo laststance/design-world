@@ -34,40 +34,40 @@
         <li>
           <p class="t-display">Display</p>
           <code class="m"
-            ><span class="lap">40 / 48 px</span
-            ><span class="pho">32 / 40 px</span> · 700 · -0.01em</code
+            ><span class="lap">40 / 48&nbsp;px</span
+            ><span class="pho">32 / 40&nbsp;px</span> · 700 · -0.01em</code
           >
         </li>
         <li>
           <p class="t-headline">Headline</p>
           <code class="m"
-            ><span class="lap">28 / 36 px</span
-            ><span class="pho">24 / 32 px</span> · 600 · -0.005em</code
+            ><span class="lap">28 / 36&nbsp;px</span
+            ><span class="pho">24 / 32&nbsp;px</span> · 600 · -0.005em</code
           >
         </li>
         <li>
           <p class="t-title">Title</p>
-          <code class="m">20 / 28 px · 600 · 0</code>
+          <code class="m">20 / 28&nbsp;px · 600 · 0</code>
         </li>
         <li>
           <p class="t-subtitle">Subtitle</p>
-          <code class="m">16 / 24 px · 500 · 0.005em</code>
+          <code class="m">16 / 24&nbsp;px · 500 · 0.005em</code>
         </li>
         <li>
           <p class="t-body">Body text runs at the size people read longest.</p>
-          <code class="m">16 / 24 px · 400 · 0</code>
+          <code class="m">16 / 24&nbsp;px · 400 · 0</code>
         </li>
         <li>
           <p class="t-label">Button label</p>
-          <code class="m">14 / 20 px · 600 · 0.04em · capitals</code>
+          <code class="m">14 / 20&nbsp;px · 600 · 0.04em · capitals</code>
         </li>
         <li>
           <p class="t-caption">Caption under a picture</p>
-          <code class="m">12 / 16 px · 400 · 0.02em</code>
+          <code class="m">13 / 16&nbsp;px · 400 · 0.02em</code>
         </li>
         <li>
           <p class="t-overline">Overline</p>
-          <code class="m">12 / 16 px · 600 · 0.08em · capitals</code>
+          <code class="m">13 / 16&nbsp;px · 600 · 0.08em · capitals</code>
         </li>
       </ol>
     </section>
@@ -312,14 +312,14 @@
     text-transform: uppercase;
   }
   .sp .t-caption {
-    font-size: 12px;
+    font-size: 13px;
     line-height: 16px;
     font-weight: 400;
     letter-spacing: 0.02em;
     color: #b3b3b3;
   }
   .sp .t-overline {
-    font-size: 12px;
+    font-size: 13px;
     line-height: 16px;
     font-weight: 600;
     letter-spacing: 0.08em;
@@ -334,5 +334,10 @@
     border: 1px dashed #7a7a7a;
     border-radius: 10px;
     background: #0f0f0f;
+  }
+  /* A code that is the item of a grid or a flex box is a box of its own: it keeps its parent's line height, which the document's
+     rule for a code inside a line (`line-height: 1`) would take away. */
+  li > code {
+    line-height: inherit;
   }
 </style>

@@ -1,9 +1,4 @@
 - main:
-  - heading "Complementary colors" [level=1]
-  - paragraph:
-    - text: Two hues half a turn apart on the colour wheel. Nothing separates two hues further, so the pair is loud on purpose. Which pairs count depends on the wheel; this page uses
-    - code: oklch
-    - text: hue angles. Pick a lead hue.
   - group "Lead hue":
     - text: Lead hue
     - radio "Blue, 250" [checked]

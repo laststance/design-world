@@ -6,39 +6,39 @@
   </p>
   <div class="grid">
     <section class="cell">
-      <h2 class="state">16 px</h2>
+      <h2 class="state">16&nbsp;px</h2>
       <div class="draw gt g16" aria-hidden="true">
         <span class="bx"></span><span class="bx"></span><span class="bx"></span
         ><span class="bx"></span><span class="bx"></span><span class="bx"></span
         ><span class="bx"></span><span class="bx"></span>
       </div>
       <p class="note">
-        <span class="tag">gutter: 16 px</span> <code>gap: 16px</code><br />The
-        amber lines are the space between columns.
+        <span class="tag">gutter: 16&nbsp;px</span> <code>gap: 16px</code
+        ><br />The amber lines are the space between columns.
       </p>
     </section>
     <section class="cell">
-      <h2 class="state">24 px</h2>
+      <h2 class="state">24&nbsp;px</h2>
       <div class="draw gt g24" aria-hidden="true">
         <span class="bx"></span><span class="bx"></span><span class="bx"></span
         ><span class="bx"></span><span class="bx"></span><span class="bx"></span
         ><span class="bx"></span><span class="bx"></span>
       </div>
       <p class="note">
-        <span class="tag">gutter: 24 px</span> <code>gap: 24px</code><br />The
-        amber lines are the space between columns.
+        <span class="tag">gutter: 24&nbsp;px</span> <code>gap: 24px</code
+        ><br />The amber lines are the space between columns.
       </p>
     </section>
-    <section class="cell">
-      <h2 class="state">32 px</h2>
+    <section class="cell wide">
+      <h2 class="state">32&nbsp;px</h2>
       <div class="draw gt g32" aria-hidden="true">
         <span class="bx"></span><span class="bx"></span><span class="bx"></span
         ><span class="bx"></span><span class="bx"></span><span class="bx"></span
         ><span class="bx"></span><span class="bx"></span>
       </div>
       <p class="note">
-        <span class="tag">gutter: 32 px</span> <code>gap: 32px</code><br />The
-        amber lines are the space between columns.
+        <span class="tag">gutter: 32&nbsp;px</span> <code>gap: 32px</code
+        ><br />The amber lines are the space between columns.
       </p>
     </section>
     <section class="cell wide">
@@ -47,13 +47,14 @@
         <legend>Gutter</legend>
         <div class="opts">
           <label class="opt"
-            ><input type="radio" name="gt" id="gt-16" /> 16 px</label
+            ><input type="radio" name="gt" id="gt-16" /> 16&nbsp;px</label
           >
           <label class="opt"
-            ><input type="radio" name="gt" id="gt-24" checked /> 24 px</label
+            ><input type="radio" name="gt" id="gt-24" checked />
+            24&nbsp;px</label
           >
           <label class="opt"
-            ><input type="radio" name="gt" id="gt-32" /> 32 px</label
+            ><input type="radio" name="gt" id="gt-32" /> 32&nbsp;px</label
           >
         </div>
       </fieldset>
@@ -151,9 +152,13 @@
     border-radius: 4px;
     background: #f5a524;
     color: #0a0a0a;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     font-weight: 600;
     line-height: 1.4;
+  }
+  /* A tag inside a line of words is shorter than the line, so that no machine grows the line for it */
+  .sp .note .tag {
+    line-height: 1;
   }
   .sp .draw {
     display: grid;
@@ -175,7 +180,7 @@
     border-radius: 4px;
     background: #262626;
     color: #f5f5f5;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     line-height: 1.2;
   }
   .sp .ac {
@@ -319,5 +324,12 @@
         color 150ms ease-out,
         opacity 150ms ease-out;
     }
+  }
+
+  /* A set of equal choices stands in one row where its card holds the whole row, and in one column below that, never two
+     and one: the basis is huge under the width of the row and nothing from it on, and each choice keeps its own width. */
+  .sp .opts > label.opt {
+    flex: 0 1 calc((291px - 100%) * 999);
+    min-width: max-content;
   }
 </style>

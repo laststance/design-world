@@ -3,7 +3,7 @@
   <p class="lead">
     The groove a thumb, a fill or a knob travels along. It states the whole
     range at once: filled up to the value, empty beyond it. The paint can be
-    thin, but the part a finger presses is 44 px tall.
+    thin, but the part a finger presses is 44&nbsp;px tall.
   </p>
   <div class="grid">
     <section class="cell">
@@ -11,7 +11,7 @@
       <p class="note">
         A range input with no styling but its accent colour. The browser draws
         the filled part, the empty part and the round thumb. The dashed box is
-        the 44 px hit area.
+        the 44&nbsp;px hit area.
       </p>
       <div class="hit">
         <input
@@ -27,9 +27,9 @@
     <section class="cell">
       <h2 class="state">Styled groove</h2>
       <p class="note">
-        The same input, drawn through its pseudo-elements: a 20 px pill, filled
-        up to a bar-shaped thumb and empty after it. The part before the thumb
-        is the filled half.
+        The same input, drawn through its pseudo-elements: a 20&nbsp;px pill,
+        filled up to a bar-shaped thumb and empty after it. The part before the
+        thumb is the filled half.
       </p>
       <div class="hit">
         <input
@@ -208,7 +208,7 @@
       <p class="note">
         A checkbox with the role of a switch. The pill is the groove and the
         knob is the thumb: empty and grey when off, filled when on. Press one to
-        flip it. The 44 px target is the row, not the pill.
+        flip it. The 44&nbsp;px target is the row, not the pill.
       </p>
       <div class="stack">
         <label class="swrow"
@@ -231,7 +231,7 @@
         >
         <label class="swrow"
           ><input class="sw" type="checkbox" role="switch" disabled /><span
-            >Airplane mode, off and locked</span
+            >Aeroplane mode, off and locked</span
           ></label
         >
         <label class="swrow"
@@ -290,6 +290,7 @@
   }
   .sp .grid {
     display: grid;
+    align-items: start;
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
   }
@@ -625,5 +626,20 @@
         color 150ms ease-out,
         opacity 150ms ease-out;
     }
+  }
+
+  /* A scroll shadow: an edge shows while more waits past it, and is covered once the reader has reached it (the two covers
+     move with the content), so that a phone, which draws no scroll bar, says the box holds more. */
+  .sp .scroller {
+    background:
+      linear-gradient(to bottom, #1a1a1a 40%, rgb(26 26 26 / 0)) 0 0 / 100% 28px
+        no-repeat local,
+      linear-gradient(to top, #1a1a1a 40%, rgb(26 26 26 / 0)) 0 100% / 100% 28px
+        no-repeat local,
+      linear-gradient(to bottom, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0))
+        0 0 / 100% 14px no-repeat scroll,
+      linear-gradient(to top, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0)) 0
+        100% / 100% 14px no-repeat scroll,
+      #1a1a1a;
   }
 </style>

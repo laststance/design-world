@@ -1,6 +1,4 @@
 - main:
-  - heading "Hover card" [level=1]
-  - paragraph: A small card that opens when the pointer rests on a link, or keyboard focus reaches it, and leaves with it.
   - heading "Closed" [level=2]
   - paragraph: Only the link shows. Rest the pointer on it, or Tab to it, and the card opens below after a moment.
   - link "Design team":

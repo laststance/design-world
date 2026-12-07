@@ -1,17 +1,21 @@
 - main:
-  - heading "Line chart" [level=1]
-  - paragraph: One made-up series of paid invoices over five weeks, drawn eight ways. Hover a point or Tab to it to read its value.
   - heading "Default" [level=2]
   - paragraph: One line through five weekly values, with a baseline.
   - 'img "Line chart of invoices paid per week: 4, 6, 5, 9, 10"'
   - heading "Hover point" [level=2]
-  - paragraph: "Hover a point or Tab to it: it grows and a label shows its value."
+  - paragraph: "Hover, tap or Tab to a point: it grows and a label shows its value."
   - 'img "Line chart of invoices paid per week: 4, 6, 5, 9, 10"'
-  - 'button "Week 1: 4 paid"'
-  - 'button "Week 2: 6 paid"'
-  - 'button "Week 3: 5 paid"'
-  - 'button "Week 4: 9 paid"'
-  - 'button "Week 5: 10 paid"'
+  - radiogroup "Invoices paid in each week":
+    - 'radio "Week 1: 4 paid"'
+    - text: "Week 1: 4 paid"
+    - 'radio "Week 2: 6 paid"'
+    - text: "Week 2: 6 paid"
+    - 'radio "Week 3: 5 paid"'
+    - text: "Week 3: 5 paid"
+    - 'radio "Week 4: 9 paid"'
+    - text: "Week 4: 9 paid"
+    - 'radio "Week 5: 10 paid"'
+    - text: "Week 5: 10 paid"
   - heading "Hover point (held on)" [level=2]
   - paragraph: The same hover look held on for week 3, so a phone shows it.
   - 'img "Line chart of invoices paid per week: 4, 6, 5, 9, 10"'

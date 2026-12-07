@@ -212,3 +212,116 @@ test('on a phone the two cards of the pager stand one above the other, each the 
   expect(only.count).toBe(1)
   expect(only.width).toBe(342)
 })
+
+// One test for each of the three windows
+for (const width of WIDTHS) {
+  test(`at ${String(width)}px a pager of one card is the whole row: the Licence's Previous and the home page's Next leave no empty half`, async ({
+    browser,
+  }) => {
+    // Arrange
+    const context = await browser.newContext({
+      viewport: width === PHONE.width ? PHONE : { width, height: 900 },
+      hasTouch: width === PHONE.width,
+    })
+    const page = await context.newPage()
+    const widthsOf = async (): Promise<{
+      cards: number
+      card: number
+      row: number
+    }> =>
+      page.locator('nav[aria-label="Pagination"]').evaluate((pager) => {
+        const cards = [...pager.querySelectorAll(':scope > a')]
+        const padding = Number.parseFloat(getComputedStyle(pager).paddingLeft)
+        return {
+          cards: cards.length,
+          card: Math.round(cards[0]?.getBoundingClientRect().width ?? 0),
+          row: Math.round(pager.getBoundingClientRect().width - 2 * padding),
+        }
+      })
+
+    // Act
+    await page.goto('/licence')
+    const licence = await widthsOf()
+    await page.goto('/')
+    const home = await widthsOf()
+    await context.close()
+
+    // Assert
+    expect(licence.cards).toBe(1)
+    expect(licence.card).toBe(licence.row)
+    expect(home.cards).toBe(1)
+    expect(home.card).toBe(home.row)
+  })
+}
+
+test('every kind of page of pages/ carries the pager, and Next from it leads to a page whose Previous leads back: an exhibition, a system, a decision, the indexes and the front doors', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 800 })
+  const pages = [
+    '/',
+    '/atlas',
+    '/decisions/drawer-over-or-beside',
+    '/systems',
+    '/systems/material-design',
+    '/exhibitions',
+    '/exhibitions/easing-twelve-curves',
+  ]
+  const faults: string[] = []
+
+  // Act
+  // Each page's Next, and the page it leads to, whose Previous must be the page we came from
+  for (const address of pages) {
+    await page.goto(address)
+    const next = await pagerAddress(page, 'Next')
+    // A page of the chain with no Next is a fault
+    if (next === null) {
+      faults.push(`${address} has no Next`)
+      continue
+    }
+    await page.goto(next)
+    const back = await pagerAddress(page, 'Previous')
+    // The way back must be the page we left
+    if (back !== address) {
+      faults.push(
+        `${address} leads to ${next}, whose Previous is ${String(back)}`,
+      )
+    }
+  }
+
+  // Assert
+  expect(faults).toEqual([])
+})
+
+test('the "Page not found" page has no pager, since the page tree has no row for it', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 800 })
+
+  // Act
+  await page.goto('/this-page-does-not-exist')
+  const pagers = await page.locator('nav[aria-label="Pagination"]').count()
+
+  // Assert
+  expect(pagers).toBe(0)
+})
+
+test('the title of a pager card is balanced, so that none ends on one word alone ("layer by" over "layer"), in the three engines', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 390, height: 844 })
+
+  // Act
+  await page.goto('/about')
+  const wraps = await page
+    .locator('nav[aria-label="Pagination"] a span.font-medium')
+    .evaluateAll((titles) =>
+      titles.map((title) => getComputedStyle(title).textWrap),
+    )
+
+  // Assert
+  expect(wraps).toEqual(['balance', 'balance'])
+})

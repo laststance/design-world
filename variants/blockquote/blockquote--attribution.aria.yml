@@ -1,8 +1,6 @@
 - main:
-  - heading "Blockquote" [level=1]
-  - paragraph: A passage quoted from another source, set off from the running text as a block of its own and carrying its attribution with it. The quotations below are invented for this page.
   - heading "Long quote set inline" [level=2]
-  - paragraph: Maren Oakhollow notes that “a good chair does not announce itself, you notice it only at the end of a long day, when the back still feels like yours, and by then the room has already learned to leave the chair alone” and that is why the chairs in our reading room are plain.
+  - paragraph: Maren Oakhollow notes that "a good chair does not announce itself, you notice it only at the end of a long day, when the back still feels like yours, and by then the room has already learned to leave the chair alone" and that is why the chairs in our reading room are plain.
   - paragraph: Past a few lines the marks are too far apart to hold the borrowed words together. The reader cannot tell where the quotation stops and the sentence carries on.
   - heading "Blockquote with its attribution" [level=2]
   - paragraph: "In her book on small rooms, Maren Oakhollow writes:"
@@ -26,7 +24,7 @@
   - figure:
     - blockquote:
       - paragraph: The plain room asks nothing of the people in it.
-  - paragraph: The block already says that these are someone else’s words, so quotation marks on top of it are a second signal and leave the first line dented.
+  - paragraph: The block already says that these are someone else's words, so quotation marks on top of it are a second signal and leave the first line dented.
   - heading "A short quotation stays inline" [level=2]
   - paragraph: Oakhollow calls the plain chair the one you stop noticing, and the phrase fits.
   - paragraph: A few words keep their real quotation marks inside the sentence. A rule of thumb from editorial style is to switch to a block at about forty words, or four lines.

@@ -1,14 +1,14 @@
 <main class="sp" id="sp-top">
   <h1>Accessible name</h1>
   <p class="lead">
-    The name a screen reader says for a control. It comes from the control’s
+    The name a screen reader says for a control. It comes from the control's
     text, its label or an aria-label, and it must hold the words people see.
   </p>
   <div class="grid">
     <section class="cell">
       <h2 class="state">Icon button (no name)</h2>
       <p class="note">
-        A drawn X with no name. A screen reader says only “button”, so nobody
+        A drawn X with no name. A screen reader says only "button", so nobody
         learns what it does. This one is a drawing, not a live control.
       </p>
       <div class="row">
@@ -30,7 +30,7 @@
             />
           </svg>
         </div>
-        <p class="says">Says: “button”</p>
+        <p class="says">Says: "button"</p>
       </div>
       <p class="verdict no">
         <svg
@@ -76,7 +76,7 @@
             />
           </svg>
         </button>
-        <p class="says">Says: “Close dialog, button”</p>
+        <p class="says">Says: "Close dialog, button"</p>
       </div>
       <p class="verdict ok">
         <svg
@@ -195,7 +195,7 @@
         A button with words inside needs no aria-label. The words are the name.
       </p>
       <button type="button" class="btn">Save invoice</button>
-      <p class="says">Says: “Save invoice, button”</p>
+      <p class="says">Says: "Save invoice, button"</p>
     </section>
     <section class="cell">
       <h2 class="state">Name from a label</h2>
@@ -207,19 +207,19 @@
         <label for="an-num">Invoice number</label
         ><input id="an-num" type="text" autocomplete="off" />
       </div>
-      <p class="says">Says: “Invoice number, edit text”</p>
+      <p class="says">Says: "Invoice number, edit text"</p>
     </section>
     <section class="cell">
       <h2 class="state">Label in name</h2>
       <p class="note">
-        The name must hold the visible words, so a voice user can say “click
-        Send”.
+        The name must hold the visible words, so a voice user can say "click
+        Send".
       </p>
       <div class="row">
         <button type="button" class="btn" aria-label="Send invoice">
           Send
         </button>
-        <p class="says">Name: “Send invoice”</p>
+        <p class="says">Name: "Send invoice"</p>
       </div>
       <p class="verdict ok">
         <svg
@@ -237,11 +237,11 @@
             stroke-linecap="round"
             stroke-linejoin="round"
           /></svg
-        >Passes: the name keeps “Send”
+        >Passes: the name keeps "Send"
       </p>
       <div class="row">
         <div class="fake" aria-hidden="true">Send</div>
-        <p class="says">Name: “Submit form”</p>
+        <p class="says">Name: "Submit form"</p>
       </div>
       <p class="verdict no">
         <svg
@@ -259,7 +259,7 @@
             stroke-linecap="round"
             stroke-linejoin="round"
           /></svg
-        >Fails: the name loses “Send”
+        >Fails: the name loses "Send"
       </p>
     </section>
     <section class="cell">
@@ -290,7 +290,7 @@
         <ol class="ord">
           <li>aria-labelledby</li>
           <li>aria-label</li>
-          <li>The control’s own label or text</li>
+          <li>The control's own label or text</li>
           <li>The title attribute</li>
         </ol>
       </details>
@@ -342,6 +342,7 @@
   }
   .sp .grid {
     display: grid;
+    align-items: start;
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
   }

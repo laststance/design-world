@@ -1,6 +1,4 @@
 - main:
-  - heading "Box shadow" [level=1]
-  - paragraph: Four shadow levels on one card, drawn on a light stage so each one shows. All of them fall from above.
   - heading "None" [level=2]
   - text: Invoice 1042 $1,280.00
   - paragraph: "box-shadow: none"

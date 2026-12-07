@@ -166,7 +166,10 @@ export function TableRow({
       data-row={id}
       role="group"
     >
-      <div className={LABEL_CELL_CLASS}>
+      <div
+        className={LABEL_CELL_CLASS}
+        data-reaches-out="a table row's grey label cell is as tall as the cell of boxes beside it, as a table's cells are"
+      >
         <span id={`row-${id}`}>{label}</span>
         {isRequired ? (
           <span className={REQUIRED_BADGE_CLASS}>Required</span>

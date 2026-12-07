@@ -29,7 +29,8 @@ export const STATUS_PANEL_CLASS =
   'min-h-24 rounded-lg border border-white/10 bg-neutral-900 px-3 py-2'
 
 /** The row of controls: wrapping on a phone. */
-export const CONTROLS_CLASS = 'flex flex-wrap items-center gap-2'
+export const CONTROLS_CLASS =
+  'flex flex-wrap items-center gap-2 max-[30rem]:[&>*]:grow'
 
 /** The shape every look of a control shares: a button 44 px tall, whatever the pointer. */
 export const CONTROL_BASE_CLASS =

@@ -1,6 +1,4 @@
 - main:
-  - heading "Clickable cards" [level=1]
-  - paragraph: A whole card is one press target. It holds exactly one link, and the link's own box is stretched over the card with a pseudo-element, so the pointer, the finger and the Enter key all open the card, and nothing interactive sits inside another interactive thing.
   - heading "Whole card is the link" [level=2]
   - status: Press a card, or Tab to it and press Enter.
   - list:

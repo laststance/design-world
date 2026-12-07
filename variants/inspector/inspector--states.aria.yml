@@ -1,6 +1,4 @@
 - main:
-  - heading "Inspector" [level=1]
-  - paragraph: A pane beside the work that shows the properties of whatever is selected. Select another object and the whole pane changes.
   - heading "Rest" [level=2]
   - paragraph: Choose Card or Button on the canvas and the inspector follows. Clear selection empties it. The two groups open and close.
   - radiogroup "Objects on the canvas":

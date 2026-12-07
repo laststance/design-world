@@ -312,7 +312,8 @@ test('a press anywhere else on the page closes a pinned dropdown', async ({
 }) => {
   // Arrange
   await page.setViewportSize({ width: 1280, height: 720 })
-  await openSpecimen(page, BAR_PAGE)
+  // The bar arrives with its dropdown shut (`v1-scan-S02-3`): the address asks for it open
+  await openSpecimen(page, `${BAR_PAGE}?state=open`)
   const pages = page.getByRole('list', { name: 'Product pages' })
   await expect(pages).toBeVisible()
 
@@ -326,7 +327,7 @@ test('a press anywhere else on the page closes a pinned dropdown', async ({
 test('choosing a destination closes the dropdown', async ({ page }) => {
   // Arrange
   await page.setViewportSize({ width: 1280, height: 720 })
-  await openSpecimen(page, BAR_PAGE)
+  await openSpecimen(page, `${BAR_PAGE}?state=open`)
   const pages = page.getByRole('list', { name: 'Product pages' })
 
   // Act

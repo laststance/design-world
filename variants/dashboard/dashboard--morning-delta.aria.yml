@@ -9,19 +9,19 @@
     - text: 14 days
     - radio "30 days"
     - text: 30 days
-  - paragraph: "No earlier snapshot exists for build state, replies or change requests: they cannot be read as of a past day, so they are left out here rather than shown as “no change”."
-  - region "↘ Worse 4 ordered by how far it fell":
-    - heading "↘ Worse 4 ordered by how far it fell" [level=2]
+  - paragraph: "No earlier snapshot exists for build state, replies or change requests: they cannot be read as of a past day, so they are left out here rather than shown as \"no change\"."
+  - region "Worse 4 ordered by how far it fell":
+    - heading "Worse 4 ordered by how far it fell" [level=2]
     - list:
-      - listitem: elm-sdk cooled from live to slipping 6d → 13d
-      - listitem: fern-ui started falling out of the live group 15d → 22d
-      - listitem: gale-bot cooled from live to slipping 1d → 8d
-      - listitem: harbor-api cooled from live to slipping 7d → 14d
-  - region "↗ Better 4 alphabetical":
-    - heading "↗ Better 4 alphabetical" [level=2]
+      - listitem: elm-sdk cooled from live to slipping 6d 13d
+      - listitem: fern-ui started falling out of the live group 15d 22d
+      - listitem: gale-bot cooled from live to slipping 1d 8d
+      - listitem: harbor-api cooled from live to slipping 7d 14d
+  - region "Better 4 alphabetical":
+    - heading "Better 4 alphabetical" [level=2]
     - list:
-      - listitem: amber-api warmed from slipping to live 27d → 6d
-      - listitem: birch-web warmed from cold to live 2mo → 2d
-      - listitem: cedar-docs warmed from dormant to live — → 1d
-      - listitem: dune-cli automation stopped hiding a quiet week +7d → +0d
+      - listitem: amber-api warmed from slipping to live 27d 6d
+      - listitem: birch-web warmed from cold to live 2mo 2d
+      - listitem: cedar-docs warmed from dormant to live — 1d
+      - listitem: dune-cli automation stopped hiding a quiet week +7d +0d
   - group: 16 unchanged

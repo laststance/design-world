@@ -14,6 +14,7 @@
  * ```
  */
 import { loadCatalog } from '../../lib/catalog.ts'
+import { codeSpansOf } from '../../lib/code-spans.ts'
 import './exhibition-page.css'
 import { exhibitionPieceView } from './exhibition-view.ts'
 
@@ -40,7 +41,10 @@ const view = exhibitionPieceView(loadCatalog(), Astro.url.pathname, id)
     <p class="exhibition-piece-position">{view.position}</p>
     <h3 class="exhibition-piece-title">{view.piece.title}</h3>
     <p class="exhibition-piece-try">
-      <span class="exhibition-piece-try-label">Try:</span> {view.piece.tryThis}
+      <span class="exhibition-piece-try-label">Try:</span>{' '}
+      {codeSpansOf(view.piece.tryThis).map((span) =>
+        span.isCode ? <code>{span.text}</code> : span.text,
+      )}
     </p>
   </figcaption>
 </figure>

@@ -61,9 +61,9 @@
       <p class="note">
         Capitals are wider and flat-sided, so at normal spacing they look
         cramped (first card). Opening the tracking by about
-        <code>0.08em</code> (second card) is the usual fix, and small sizes need
-        more of it. Two or three words is a label; a reader recognises it at a
-        glance.
+        <code class="whole">0.08em</code> (second card) is the usual fix, and
+        small sizes need more of it. Two or three words is a label; a reader
+        recognises it at a glance.
       </p>
     </section>
     <section class="cell">
@@ -74,11 +74,13 @@
         aria-label="Two capital labels: one made with text-transform, whose page text stays Shipping address, and one typed in capitals"
       >
         <div class="line">
-          <span class="mini">With <code>text-transform: uppercase</code></span>
+          <span class="mini"
+            >With <code class="whole">text-transform: uppercase</code></span
+          >
           <span class="out css">Shipping address</span>
           <span class="mini"
             >Page text, copy and search hold:
-            <code>Shipping address</code></span
+            <code class="whole">Shipping address</code></span
           >
         </div>
         <div class="line">
@@ -151,6 +153,7 @@
   }
   .sp .grid {
     display: grid;
+    align-items: start;
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
   }
@@ -204,7 +207,7 @@
     background: #0a0a0a;
   }
   .sp .mini {
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     line-height: 1.3;
     color: #b3b3b3;
     overflow-wrap: anywhere;
@@ -247,7 +250,7 @@
     background: #0a0a0a;
   }
   .sp .eyebrow {
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     font-weight: 600;
     line-height: 1.3;
     color: #8fb4ff;
@@ -285,5 +288,14 @@
   }
   .sp .source .out.css {
     text-transform: uppercase;
+  }
+
+  /* A short piece of code stays whole: nowrap, so that it moves to the next line before it breaks in the middle of a name. It is
+     an inline box, not an inline-block: an inline-block set by the words' baseline stood a pixel apart on each machine,
+     and at the top of its line it stood a pixel off the words' baseline on the runner. Its line height is `1`, under the
+     line's (`DESIGN.md`). */
+  .sp code.whole {
+    white-space: nowrap;
+    line-height: 1;
   }
 </style>

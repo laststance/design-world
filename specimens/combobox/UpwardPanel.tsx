@@ -190,6 +190,7 @@ export default function UpwardPanel({
                 <ul
                   aria-label="Tokens that match"
                   className={LIST_CLASS}
+                  data-covers-by-design="the variant is the list that opens upward, and its open list lies over the chips it adds to"
                   data-open=""
                   data-specimen-overlay=""
                   id={listId}

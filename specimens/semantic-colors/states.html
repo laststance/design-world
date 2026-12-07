@@ -1,8 +1,8 @@
 <main class="sp" id="sp-top">
   <h1>Semantic colors</h1>
   <p class="lead">
-    Four colors that each keep one meaning. Each message also has an icon and a
-    word, so color is never the only sign.
+    Four colours that each keep one meaning. Each message also has an icon and a
+    word, so colour is never the only sign.
   </p>
   <div class="grid">
     <section class="cell">
@@ -138,6 +138,7 @@
     display: grid;
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    align-items: start;
   }
   .sp .cell {
     display: grid;
@@ -307,10 +308,22 @@
     cursor: pointer;
   }
   .sp details summary::before {
-    content: '\25B8';
+    content: '' / '';
+    flex: none;
+    width: 6px;
+    height: 6px;
+    margin: 0 4px 0 2px;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: rotate(-45deg);
   }
   .sp details[open] summary::before {
-    content: '\25BE';
+    transform: rotate(45deg);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp details summary::before {
+      transition: transform 150ms ease-out;
+    }
   }
   .sp details summary:focus-visible {
     outline: 3px solid #7cb7ff;

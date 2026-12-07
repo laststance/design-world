@@ -1,6 +1,4 @@
 - main:
-  - heading "Button" [level=1]
-  - paragraph: One button in six states. Each state has a name, and the held-on copies show hover, focus and pressed on a phone.
   - checkbox "Play"
   - text: Play
   - heading "Rest" [level=2]

@@ -2,12 +2,12 @@
   <h1>8 point grid</h1>
   <p class="lead">
     A spacing convention in which every size and gap is a multiple of eight,
-    with four as the half step. A faint 8 px lattice is drawn over each layout
-    here, so that every edge can be checked against it.
+    with four as the half step. A faint 8&nbsp;px lattice is drawn over each
+    layout here, so that every edge can be checked against it.
   </p>
   <div class="grid">
     <section class="cell">
-      <h2 class="state">Off the grid: 13, 29 and 45 px</h2>
+      <h2 class="state">Off the grid: 13, 29 and 45&nbsp;px</h2>
       <div
         class="lat off"
         role="img"
@@ -49,7 +49,7 @@
       </p>
     </section>
     <section class="cell">
-      <h2 class="state">The half step: 4 px</h2>
+      <h2 class="state">The half step: 4&nbsp;px</h2>
       <div
         class="lat half"
         role="img"
@@ -62,9 +62,9 @@
         <div class="dots"><i></i><i></i><i></i></div>
       </div>
       <p class="note">
-        Eight halves once more. A 4 px gap between an icon and its label, 4 px
-        of padding above and below it, and a chip 24 px high: small parts stay
-        on the grid without a size that is too big.
+        Eight halves once more. A 4&nbsp;px gap between an icon and its label,
+        4&nbsp;px of padding above and below it, and a chip 24&nbsp;px high:
+        small parts stay on the grid without a size that is too big.
       </p>
     </section>
     <section class="cell">
@@ -78,9 +78,9 @@
         <div class="fake" aria-hidden="true">Save draft</div>
       </div>
       <p class="note">
-        The heading box is 32 px high and the button 40 px, both on the lattice.
-        The letters, 22 and 15 px, come from a type scale and are not made to
-        fit the grid.
+        The heading box is 32&nbsp;px high and the button 40&nbsp;px, both on
+        the lattice. The letters, 22 and 15&nbsp;px, come from a type scale and
+        are not made to fit the grid.
       </p>
     </section>
     <section class="cell">
@@ -211,6 +211,7 @@
     display: grid;
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    align-items: start;
   }
   .sp .cell {
     display: grid;
@@ -466,5 +467,10 @@
   }
   .sp .ladder .free span {
     color: #b3b3b3;
+  }
+  /* A code that is the item of a grid or a flex box is a box of its own: it keeps its parent's line height, which the document's
+     rule for a code inside a line (`line-height: 1`) would take away. */
+  li > code {
+    line-height: inherit;
   }
 </style>

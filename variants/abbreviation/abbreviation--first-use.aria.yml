@@ -1,9 +1,4 @@
 - main:
-  - heading "Abbreviation" [level=1]
-  - paragraph:
-    - text: A shortened form of a word or phrase. Written well, it gives the reader the full phrase once and then the short form, and marks the short form up with
-    - code: <abbr>
-    - text: so that software can find it. Every abbreviation here is invented for this page.
   - heading "Spelled out on first use" [level=2]
   - paragraph: The quarterly progress report (QPR) goes out on Friday. Please send your notes before the QPR is closed.
   - paragraph: "The first use writes the phrase in plain text and puts the short form in brackets. Later uses are the short form alone. This is the one way that reaches every reader: it needs no hover, no focus and no special software."

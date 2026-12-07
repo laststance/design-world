@@ -131,6 +131,7 @@
     display: grid;
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    align-items: start;
   }
   .sp .cell {
     display: grid;
@@ -313,10 +314,10 @@
   }
   .sp .float .in:focus + label,
   .sp .float .in:not(:placeholder-shown) + label {
-    /* 12px of 16px, lifted by 12.6px so that its text lands where 12px at top: 5px put it; the box is wider by the share it shrinks */
-    translate: 0 -12.6px;
-    scale: 0.75;
-    max-width: calc((100% - 26px) / 0.75);
+    /* 13px of 16px (the floor of text), lifted by 13.3px so that its text lands where it did at 12px; the box is wider by the share it shrinks */
+    translate: 0 -13.3px;
+    scale: 0.8125;
+    max-width: calc((100% - 26px) / 0.8125);
     color: #d4d4d4;
   }
   @media (prefers-reduced-motion: no-preference) {

@@ -1,9 +1,4 @@
 - main:
-  - heading "Reading flow" [level=1]
-  - paragraph:
-    - text: A grid can show its items in a different order from the source. Then Tab follows the source and the ring leaps about. The CSS property
-    - code: reading-flow
-    - text: lets Tab and a screen reader follow the picture instead.
   - heading "Without reading-flow" [level=2]
   - paragraph: The numbers are the Tab stops. They follow the source (Soup, Bread, Fish, Cheese, Apples, Tea), so the ring leaps back and forth across the picture instead of moving along it. A screen reader reads in this order too.
   - 'heading "With reading-flow: grid-rows" [level=2]'

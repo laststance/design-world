@@ -11,8 +11,13 @@ const PHONE = { width: 390, height: 844 }
 /** The widths the foot is read at. */
 const WIDTHS = [390, 768, 1280] as const
 
-/** The pages that a list of rows ends: the five area indexes the scan named twice over, three more and the Changelog. */
+/**
+ * The pages that a list of rows ends: the five area indexes the scan named twice over, three more, the Changelog, and the
+ * home page and the Atlas index, whose list of decisions ends them above the pager they now carry.
+ */
 const PAGES_ENDED_BY_A_LIST = [
+  '/',
+  '/atlas',
   '/atlas/devices',
   '/atlas/effects',
   '/atlas/interactions',
@@ -189,7 +194,7 @@ for (const slug of [
   'five-ways-to-wait',
   'liquid-glass-layer-by-layer',
 ] as const) {
-  test(`on the exhibition ${slug}, "In the Atlas" and "Read" start where the article's words start, 680px wide in the middle of the body`, async ({
+  test(`on the exhibition ${slug}, "In the Atlas" and "Read" start where the article's words start, as wide as the measure (512px) in the middle of the body`, async ({
     page,
   }) => {
     // Arrange
@@ -222,7 +227,7 @@ for (const slug of [
 
     // Assert
     expect(edges.sections).toEqual([edges.article, edges.article])
-    expect(edges.widths).toEqual([680, 680])
+    expect(edges.widths).toEqual([512, 512])
     // The tiles of "Keep looking" are as wide as the body, as a piece is: they start at the body's edge
     expect(edges.keepLooking).toBeLessThan(edges.article ?? 0)
   })

@@ -12,26 +12,47 @@
         two tiles span 2 &times; 1, and one gap value separates all of them.
       </p>
       <div class="bg main">
-        <div class="t a">
+        <div
+          class="t a"
+          data-reaches-out="a tile of a bento grid fills its rows"
+        >
           <span class="k">Revenue</span><span class="v h">$48.2k</span>
         </div>
-        <div class="t b">
+        <div
+          class="t b"
+          data-reaches-out="a tile of a bento grid fills its rows"
+        >
           <span class="k">Users</span><span class="v">2.4k</span>
         </div>
-        <div class="t c">
+        <div
+          class="t c"
+          data-reaches-out="a tile of a bento grid fills its rows"
+        >
           <span class="k">Tasks</span><span class="v">18</span>
         </div>
-        <div class="t d">
+        <div
+          class="t d"
+          data-reaches-out="a tile of a bento grid fills its rows"
+        >
           <span class="k">Team activity</span
           ><span class="v">14 updates today</span>
         </div>
-        <div class="t e">
+        <div
+          class="t e"
+          data-reaches-out="a tile of a bento grid fills its rows"
+        >
           <span class="k">Files</span><span class="v">312</span>
         </div>
-        <div class="t f">
+        <div
+          class="t f"
+          data-reaches-out="a tile of a bento grid fills its rows"
+        >
           <span class="k">Paid</span><span class="v">12</span>
         </div>
-        <div class="t g">
+        <div
+          class="t g"
+          data-reaches-out="a tile of a bento grid fills its rows"
+        >
           <span class="k">Next deadline</span><span class="v">Friday</span>
         </div>
       </div>
@@ -39,14 +60,29 @@
         <legend class="cap">Gap</legend>
         <div class="row">
           <label class="pick"
-            ><input class="vh" type="radio" name="sp-g" id="g8" />8 px</label
+            ><input
+              class="vh"
+              type="radio"
+              name="sp-g"
+              id="g8"
+            />8&nbsp;px</label
           >
           <label class="pick"
-            ><input class="vh" type="radio" name="sp-g" id="g16" checked />16
-            px</label
+            ><input
+              class="vh"
+              type="radio"
+              name="sp-g"
+              id="g16"
+              checked
+            />16&nbsp;px</label
           >
           <label class="pick"
-            ><input class="vh" type="radio" name="sp-g" id="g24" />24 px</label
+            ><input
+              class="vh"
+              type="radio"
+              name="sp-g"
+              id="g24"
+            />24&nbsp;px</label
           >
         </div>
       </fieldset>
@@ -78,7 +114,10 @@
         A 2-wide tile that does not fit the end of a row jumps down and leaves a
         hatched hole behind.
       </p>
-      <div class="bg mini hole">
+      <div
+        class="bg mini hole"
+        data-placed-by-hand="a bento grid drawn with a hole in it: the tiles stand where the grid puts them and the gap is the subject"
+      >
         <i class="x1">A</i><i class="x3">B</i><i>C</i><i class="x2">D</i><i>E</i
         ><i>F</i>
       </div>
@@ -172,6 +211,7 @@
   }
   .sp .grid {
     display: grid;
+    align-items: start;
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
   }
@@ -328,7 +368,7 @@
     text-decoration: none;
   }
   .sp .k {
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     line-height: 1.3;
     color: #b3b3b3;
   }

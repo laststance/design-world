@@ -6,7 +6,7 @@
   </p>
   <div class="grid one">
     <section class="cell">
-      <h2 class="state">At 1280 px</h2>
+      <h2 class="state">At 1280&nbsp;px</h2>
       <p class="note">
         Filters stand in a column beside the count, the list and the pager.
       </p>
@@ -31,7 +31,7 @@
         <div class="col">
           <div class="reg">
             <p class="rn">Result count</p>
-            <p class="rc">24 results for &ldquo;invoice&rdquo;</p>
+            <p class="rc">24 results for "invoice"</p>
           </div>
           <div class="reg">
             <p class="rn">Result list</p>
@@ -58,7 +58,7 @@
           </div>
           <div class="reg">
             <p class="rn">Pager</p>
-            <div class="row">
+            <div class="row pager">
               <a
                 class="pg cur"
                 href="#sp-top"
@@ -73,7 +73,7 @@
       </div>
     </section>
     <section class="cell">
-      <h2 class="state">At 768 px</h2>
+      <h2 class="state">At 768&nbsp;px</h2>
       <p class="note">The filters become a row of buttons above the list.</p>
       <div class="wire w768">
         <div class="reg">
@@ -93,7 +93,7 @@
         </div>
         <div class="reg">
           <p class="rn">Result count</p>
-          <p class="rc">24 results for &ldquo;invoice&rdquo;</p>
+          <p class="rc">24 results for "invoice"</p>
         </div>
         <div class="reg">
           <p class="rn">Result list</p>
@@ -126,7 +126,7 @@
       </div>
     </section>
     <section class="cell">
-      <h2 class="state">At 390 px</h2>
+      <h2 class="state">At 390&nbsp;px</h2>
       <p class="note">
         One column. The filters fold into one control, and a button replaces the
         pager.
@@ -165,7 +165,7 @@
         </details>
         <div class="reg">
           <p class="rn">Result count</p>
-          <p class="rc">24 results for &ldquo;invoice&rdquo;</p>
+          <p class="rc">24 results for "invoice"</p>
         </div>
         <div class="reg">
           <p class="rn">Result list</p>
@@ -276,6 +276,12 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 12px;
+  }
+  .sp .row.pager {
+    gap: 4px;
+  }
+  .sp .row.pager > * {
+    flex-grow: 1;
   }
   .sp .stack {
     display: grid;
@@ -433,14 +439,14 @@
     border-radius: 6px;
   }
   .sp .rn {
-    font-size: 0.75rem;
-    line-height: 1.3;
+    font-size: 0.8125rem;
+    line-height: 17px;
     font-weight: 600;
     color: #f5f5f5;
   }
   .sp .mini li {
-    font-size: 0.75rem;
-    line-height: 1.3;
+    font-size: 0.8125rem;
+    line-height: 17px;
     color: #b3b3b3;
     padding: 2px 0;
   }
@@ -466,8 +472,8 @@
   }
   .sp .code code {
     font-family: 'Geist Mono', ui-monospace, monospace;
-    font-size: 0.75rem;
-    line-height: 1.3;
+    font-size: 0.8125rem;
+    line-height: 17px;
     color: #d4d4d4;
   }
 
@@ -505,8 +511,8 @@
     text-underline-offset: 4px;
   }
   .sp .rs {
-    font-size: 0.75rem;
-    line-height: 1.3;
+    font-size: 0.8125rem;
+    line-height: 17px;
     color: #b3b3b3;
   }
   .sp .pg {

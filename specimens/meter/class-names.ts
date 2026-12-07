@@ -54,7 +54,8 @@ export const RANGE_CLASS =
   'h-11 w-full cursor-pointer accent-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
 
 /** The row of step buttons. */
-export const BUTTON_ROW_CLASS = 'flex flex-wrap items-center gap-2'
+export const BUTTON_ROW_CLASS =
+  'flex flex-wrap items-center gap-2 max-[30rem]:[&>*]:grow'
 
 /** A button: 44 px tall, with the ring of the site's controls on focus. */
 export const BUTTON_CLASS =
@@ -78,4 +79,4 @@ export const SAMPLE_FILL_CLASS =
 
 /** The line under a sample: what tells the state apart. */
 export const SAMPLE_CODE_CLASS =
-  'font-mono text-[0.6875rem] text-neutral-300 [overflow-wrap:anywhere]'
+  'font-mono text-[13px] text-neutral-300 [overflow-wrap:anywhere]'

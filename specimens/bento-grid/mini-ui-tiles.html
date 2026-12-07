@@ -1,6 +1,9 @@
 <main class="bt" id="bt-top">
   <h1 class="bt-title">What Gorsepath does while you work</h1>
-  <ul class="bt-grid">
+  <ul
+    class="bt-grid"
+    data-placed-by-hand="a bento grid: its tiles span columns and rows, and the tall ones are placed by the grid on purpose"
+  >
     <li class="bt-tile bt-wide">
       <h2 class="bt-claim">Read every change before it lands</h2>
       <p class="bt-sentence">
@@ -14,7 +17,7 @@
         </p>
         <p class="bt-ln bt-add">
           <span class="bt-no">2</span><span class="bt-ind"></span>return
-          items.reduce(sum, 0)
+          sum(items)
         </p>
         <p class="bt-ln"><span class="bt-no">3</span>}</p>
         <p class="bt-ln"><span class="bt-no">4</span></p>
@@ -320,8 +323,10 @@
     padding: 0 12px;
     color: #d5dedb;
     font-family: 'Geist Mono', ui-monospace, monospace;
-    font-size: 0.75rem;
-    line-height: 1.7;
+    font-size: 0.8125rem;
+    /* Whole pixels: six lines of 13px mono and the 8px above them stand inside the 132px of the code and log tiles, so
+       the tile's foot never crosses a row (1.7 made 22.1px and the sixth row crossed it) */
+    line-height: 20px;
     white-space: nowrap;
   }
   .bt-ind {
@@ -353,7 +358,7 @@
     border-radius: 999px;
     background: #7ee8c7;
     color: #06251c;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     font-weight: 500;
     line-height: 1.4;
     white-space: nowrap;
@@ -540,7 +545,7 @@
   }
   .bt-task i {
     color: #98a6a0;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     font-style: normal;
   }
 

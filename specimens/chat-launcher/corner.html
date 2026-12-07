@@ -149,7 +149,7 @@
       <h2 class="state">Desktop and phone</h2>
       <div class="pair">
         <div class="tagged">
-          <p class="tag">Desktop: bottom right, 16 px in</p>
+          <p class="tag">Desktop: bottom right, 16&nbsp;px in</p>
           <div class="site">
             <div class="bars" aria-hidden="true"><i></i><i></i><i></i></div>
             <button
@@ -240,6 +240,7 @@
     display: grid;
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    align-items: start;
   }
   .sp .cell {
     display: grid;
@@ -398,7 +399,7 @@
     border-radius: 999px;
     background: #c81e1e;
     color: #ffffff;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     font-weight: 700;
     line-height: 1;
   }
@@ -530,9 +531,13 @@
 
   /* Desktop and phone side by side, and the phone's own button under the launcher. */
   .sp .pair {
-    display: grid;
+    display: flex;
+    flex-wrap: wrap;
     gap: 16px;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  }
+  .sp .pair > * {
+    flex: 1 1 min(100%, 13rem);
+    min-width: 0;
   }
   .sp .tagged {
     display: grid;

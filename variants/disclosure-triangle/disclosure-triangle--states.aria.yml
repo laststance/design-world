@@ -1,6 +1,4 @@
 - main:
-  - heading "Disclosure triangle" [level=1]
-  - paragraph: A small triangle that points right while its rows are hidden and turns down when they show.
   - heading "Rest" [level=2]
   - paragraph: A folder tree. Press a row, or Tab to it and press Space or Enter. Rows with no children have no triangle.
   - group:

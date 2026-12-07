@@ -52,7 +52,10 @@ export default function Mnemonics({
         <header>
           <p className={EYEBROW_CLASS}>Keyboard mnemonics</p>
           <h1 className="text-2xl font-semibold text-neutral-50">Access key</h1>
-          <p className="mt-2 max-w-[572px] text-sm text-neutral-300">
+          <p
+            data-specimen-intro
+            className="mt-2 max-w-[572px] text-sm text-neutral-300"
+          >
             Each menu and item shows one underlined letter. Hold Alt (Option,
             where the keyboard has one) and press the letter of a menu. With a
             menu open, press the letter of an item on its own.

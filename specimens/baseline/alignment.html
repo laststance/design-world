@@ -65,11 +65,12 @@
         <span class="u">hours</span>
       </div>
       <p class="note">
-        <code>align-items: baseline</code> lines up the baselines, so the amber
-        and blue lines join into one. The boxes are of very different heights
-        and still read as one line of text. A sentence in normal flow already
-        does this by default (<code>vertical-align: baseline</code>); flex and
-        grid need the declaration.
+        <code class="whole">align-items: baseline</code> lines up the baselines,
+        so the amber and blue lines join into one. The boxes are of very
+        different heights and still read as one line of text. A sentence in
+        normal flow already does this by default (<code class="whole"
+          >vertical-align: baseline</code
+        >); flex and grid need the declaration.
       </p>
     </section>
     <section class="cell">
@@ -119,7 +120,9 @@
         <span class="rule base"></span>
       </div>
       <p class="note">
-        Moved down by a fraction of an em (<code>vertical-align: -0.15em</code>
+        Moved down by a fraction of an em (<code class="whole"
+          >vertical-align: -0.15em</code
+        >
         in a line of text), the icon's centre meets the middle of the capitals.
         Written in em, the nudge follows the typeface.
       </p>
@@ -166,6 +169,7 @@
   }
   .sp .cell {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 12px;
     align-content: start;
     min-width: 0;
@@ -244,7 +248,7 @@
     background: #141414;
     color: #d4d4d4;
     font:
-      500 0.75rem/1 'Geist Mono',
+      500 0.8125rem/1 'Geist Mono',
       ui-monospace,
       monospace;
     transform: translateY(-50%);
@@ -338,5 +342,13 @@
   }
   .sp .row .rule.base {
     top: 1.1em;
+  }
+
+  /* A short piece of code stays whole: it moves to the next line before it breaks in the middle of a name, and breaks
+     only where it is wider than the line itself. */
+  .sp code.whole {
+    display: inline-block;
+    max-width: 100%;
+    overflow-wrap: anywhere;
   }
 </style>

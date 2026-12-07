@@ -153,6 +153,7 @@
     display: grid;
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    align-items: start;
   }
   .sp .cell {
     display: grid;
@@ -315,7 +316,7 @@
     display: flex;
     min-width: 0;
     font-family: 'Geist Mono', ui-monospace, monospace;
-    font-size: 0.875rem;
+    font-size: 0.8125rem;
   }
   .sp .mid-a {
     flex: 0 1 auto;
@@ -420,5 +421,12 @@
   .sp summary.tsum:active:not(:disabled, [aria-disabled='true']),
   .sp button.peek:active:not(:disabled, [aria-disabled='true']) {
     filter: brightness(0.82);
+  }
+
+  /* A set of equal choices stands in one row where its card holds the whole row, and in one column below that, never two
+     and one: the basis is huge under the width of the row and nothing from it on, and each choice keeps its own width. */
+  .sp .opts > label.opt {
+    flex: 0 1 calc((451px - 100%) * 999);
+    min-width: max-content;
   }
 </style>

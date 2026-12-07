@@ -3,8 +3,8 @@
   <p class="lead">
     A grid can show its items in a different order from the source. Then Tab
     follows the source and the ring leaps about. The CSS property
-    <code>reading-flow</code> lets Tab and a screen reader follow the picture
-    instead.
+    <code class="whole">reading-flow</code> lets Tab and a screen reader follow
+    the picture instead.
   </p>
 
   <section class="cell">
@@ -97,12 +97,12 @@
       </div>
     </div>
     <p class="note yes">
-      This browser supports <code>reading-flow</code>. With the box ticked, Tab
-      follows the picture row by row.
+      This browser supports <code class="whole">reading-flow</code>. With the
+      box ticked, Tab follows the picture row by row.
     </p>
     <p class="note no">
-      This browser does not support <code>reading-flow</code> yet. Ticking the
-      box changes nothing here, and Tab keeps following the source.
+      This browser does not support <code class="whole">reading-flow</code> yet.
+      Ticking the box changes nothing here, and Tab keeps following the source.
     </p>
   </section>
 
@@ -111,22 +111,24 @@
     <p class="note">
       Support differs by browser: one family of browsers had it first, and the
       support table in the web documentation says where else it works. Write the
-      source in a sensible order first, and treat <code>reading-flow</code> as
-      an addition.
+      source in a sensible order first, and treat
+      <code class="whole">reading-flow</code> as an addition.
     </p>
     <ul class="values">
-      <li><code>normal</code>: the source order, as before.</li>
+      <li><code class="whole">normal</code>: the source order, as before.</li>
       <li>
-        <code>grid-rows</code>, <code>grid-columns</code>: a grid follows the
-        picture by rows or by columns.
+        <code class="whole">grid-rows</code>,
+        <code class="whole">grid-columns</code>: a grid follows the picture by
+        rows or by columns.
       </li>
       <li>
-        <code>flex-visual</code>, <code>flex-flow</code>: a flex container
-        follows the picture, or the direction of its flow.
+        <code class="whole">flex-visual</code>,
+        <code class="whole">flex-flow</code>: a flex container follows the
+        picture, or the direction of its flow.
       </li>
       <li>
-        <code>source-order</code>: keeps the source, so that
-        <code>reading-order</code> on single items can move them.
+        <code class="whole">source-order</code>: keeps the source, so that
+        <code class="whole">reading-order</code> on single items can move them.
       </li>
     </ul>
   </section>
@@ -272,13 +274,13 @@
     border-radius: 50%;
     background: #7cb7ff;
     color: #0a0a0a;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     font-weight: 700;
     line-height: 1;
   }
   .sp .src {
     width: 100%;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     line-height: 1.3;
     color: #b3b3b3;
   }
@@ -361,5 +363,12 @@
 
   .sp button.btn:active:not(:disabled, [aria-disabled='true']) {
     filter: brightness(0.82);
+  }
+  /* A short piece of code stays whole: it moves to the next line before it breaks in the middle of a name, and breaks
+     only where it is wider than the line itself. */
+  .sp code.whole {
+    display: inline-block;
+    max-width: 100%;
+    overflow-wrap: anywhere;
   }
 </style>

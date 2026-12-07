@@ -1,6 +1,4 @@
 - main:
-  - heading "Color token" [level=1]
-  - paragraph: A colour decision stored once under a name and asked for by that name everywhere. Change the value behind the name and every place that asks for it follows. Pick a brand colour and watch one token move four things.
   - group "Point color.accent at":
     - text: Point
     - code: color.accent

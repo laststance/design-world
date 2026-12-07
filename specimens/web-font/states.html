@@ -1,4 +1,8 @@
-<main class="sp" id="sp-top">
+<main
+  class="sp"
+  id="sp-top"
+  data-machine-face="the page is about a web font against the machine's own faces, which it shows as the machine draws them"
+>
   <h1>Web font</h1>
   <p class="lead">
     A font file that the page loads. Until it arrives, the reader sees a
@@ -33,7 +37,7 @@
         ><span class="seg seg-wf">web font</span>
       </div>
       <div class="axis">
-        <span>0 ms: page asks for the file</span><span>file arrives</span>
+        <span>0&nbsp;ms: page asks for the file</span><span>file arrives</span>
       </div>
     </section>
     <section class="cell">
@@ -42,7 +46,12 @@
       <div class="swap">
         <p class="tag">1. fallback text</p>
         <p class="face fb">Send the March invoice today.</p>
-        <p class="arrow">then the text swaps</p>
+        <p class="arrow">
+          <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
+            <path d="M6 1v9M2.5 6.5L6 10l3.5-3.5" />
+          </svg>
+          then the text swaps
+        </p>
         <p class="tag">2. web font</p>
         <p class="face web">Send the March invoice today.</p>
       </div>
@@ -56,7 +65,7 @@
         ><span class="seg seg-wf">web font</span>
       </div>
       <div class="axis">
-        <span>0 ms: page asks for the file</span><span>file arrives</span>
+        <span>0&nbsp;ms: page asks for the file</span><span>file arrives</span>
       </div>
     </section>
     <section class="cell">
@@ -307,11 +316,19 @@
     gap: 8px;
   }
   .sp .arrow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
     font-size: 0.8125rem;
     color: #7cb7ff;
   }
-  .sp .arrow::before {
-    content: '\2193  ';
+  .sp .arrow svg {
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
   .sp .ghost {
     display: grid;

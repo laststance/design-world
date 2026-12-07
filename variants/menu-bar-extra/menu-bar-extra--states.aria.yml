@@ -1,6 +1,4 @@
 - main:
-  - heading "Menu bar extra" [level=1]
-  - paragraph: A small icon an app keeps in the strip at the top right of the desktop. Click it to open a compact panel.
   - heading "Rest" [level=2]
   - paragraph: The icon sits among the system icons, next to the clock. Press it to open its panel.
   - checkbox "Time tracker"

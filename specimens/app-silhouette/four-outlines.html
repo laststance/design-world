@@ -17,6 +17,7 @@
       <h2 class="state">No silhouette chosen: every bar added</h2>
       <div
         class="win piled"
+        data-reaches-out="the page draws windows whose content area fills what the bars leave"
         role="group"
         aria-label="A window with every kind of bar"
       >
@@ -26,7 +27,12 @@
         <div class="bar-tabs"><span class="on">Tab</span><span>Tab</span></div>
         <div class="bar-nav band">Navigation band</div>
         <div class="bar-nav pane">Pane</div>
-        <div class="area">Content, what is left</div>
+        <div
+          class="area"
+          data-reaches-out="the content area fills what the bars of its window leave"
+        >
+          Content, what is left
+        </div>
       </div>
       <p class="note">
         Each control was added where there was room. Five bars share the top and
@@ -36,12 +42,20 @@
     </section>
     <section class="cell">
       <h2 class="state">Top navigation</h2>
-      <div class="win top" role="group" aria-label="Top navigation silhouette">
+      <div
+        class="win top"
+        data-reaches-out="the page draws windows whose content area fills what the bars leave"
+        role="group"
+        aria-label="Top navigation silhouette"
+      >
         <div class="bar-title">Title bar</div>
         <div class="bar-nav">
           <span class="on">Library</span><span>Albums</span><span>People</span>
         </div>
-        <div class="area">
+        <div
+          class="area"
+          data-reaches-out="the content area fills what the bars of its window leave"
+        >
           <i class="tile" aria-hidden="true"></i>
           <i class="tile" aria-hidden="true"></i>
           <i class="tile" aria-hidden="true"></i>
@@ -55,11 +69,19 @@
     </section>
     <section class="cell">
       <h2 class="state">Menu bar</h2>
-      <div class="win menubar" role="group" aria-label="Menu bar silhouette">
+      <div
+        class="win menubar"
+        data-reaches-out="the page draws windows whose content area fills what the bars leave"
+        role="group"
+        aria-label="Menu bar silhouette"
+      >
         <div class="bar-title">Title bar</div>
         <div class="bar-cmd">File · Edit · View</div>
         <div class="bar-cmd alt">Bold · Italic · Link</div>
-        <div class="area">
+        <div
+          class="area"
+          data-reaches-out="the content area fills what the bars of its window leave"
+        >
           <i class="line" aria-hidden="true"></i>
           <i class="line short" aria-hidden="true"></i>
           <i class="line" aria-hidden="true"></i>
@@ -74,6 +96,7 @@
       <h2 class="state">Left navigation</h2>
       <div
         class="win left"
+        data-reaches-out="the page draws windows whose content area fills what the bars leave"
         role="group"
         aria-label="Left navigation silhouette"
       >
@@ -82,7 +105,10 @@
           ><span>Account</span>
         </div>
         <div class="bar-title">Title bar</div>
-        <div class="area">
+        <div
+          class="area"
+          data-reaches-out="the content area fills what the bars of its window leave"
+        >
           <i class="line" aria-hidden="true"></i>
           <i class="line short" aria-hidden="true"></i>
           <i class="line" aria-hidden="true"></i>
@@ -95,12 +121,20 @@
     </section>
     <section class="cell">
       <h2 class="state">Tab view</h2>
-      <div class="win tabview" role="group" aria-label="Tab view silhouette">
+      <div
+        class="win tabview"
+        data-reaches-out="the page draws windows whose content area fills what the bars leave"
+        role="group"
+        aria-label="Tab view silhouette"
+      >
         <div class="bar-tabs">
           <span class="on">Draft</span><span>Plan</span><span>Log</span
           ><span>+</span>
         </div>
-        <div class="area">
+        <div
+          class="area"
+          data-reaches-out="the content area fills what the bars of its window leave"
+        >
           <i class="line" aria-hidden="true"></i>
           <i class="line short" aria-hidden="true"></i>
           <i class="line" aria-hidden="true"></i>
@@ -123,12 +157,16 @@
         <p class="arrow" aria-hidden="true">arranged as</p>
         <div
           class="win left small"
+          data-reaches-out="the page draws windows whose content area fills what the bars leave"
           role="group"
           aria-label="The pieces arranged as a left navigation silhouette"
         >
           <div class="bar-nav"><span class="on">One</span><span>Two</span></div>
           <div class="bar-title">Title bar</div>
-          <div class="area">
+          <div
+            class="area"
+            data-reaches-out="the content area fills what the bars of its window leave"
+          >
             <i class="line" aria-hidden="true"></i>
           </div>
         </div>
@@ -185,6 +223,8 @@
   }
   .sp .cell {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    container-type: inline-size;
     gap: 12px;
     align-content: start;
     min-width: 0;
@@ -215,7 +255,7 @@
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     line-height: 1.3;
   }
   .sp .key li,
@@ -254,7 +294,7 @@
     border: 1px solid #4a4a4a;
     border-radius: 8px;
     background: #0f0f0f;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     line-height: 1.3;
   }
   .sp .bar-title {
@@ -396,21 +436,23 @@
     padding: 4px 10px;
   }
 
-  /* Furniture beside the arrangement. */
+  /* Furniture, then the words "arranged as", then the arrangement: one under the other, and in a row where the card is
+     wide enough to hold the three, so that the words always stand between what they point from and what they point to. */
   .sp .split {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 16px;
-  }
-  .sp .split .parts {
-    flex: 0 1 12rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 12px;
   }
   .sp .arrow {
     color: #b3b3b3;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
   }
-  .sp .split .win {
-    flex: 1 1 12rem;
+  @container (min-width: 36rem) {
+    .sp .split {
+      grid-template-columns: minmax(0, 12rem) auto minmax(0, 1fr);
+      align-items: center;
+      gap: 16px;
+    }
   }
 </style>

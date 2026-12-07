@@ -1,4 +1,8 @@
-<main class="sp" id="sp-top">
+<main
+  class="sp"
+  id="sp-top"
+  data-machine-length="the sample prints the ch measure that the page is about, and the page draws it in pixels"
+>
   <h1>Breakout</h1>
   <p class="lead">
     A track wider than the reading column and narrower than the viewport, for
@@ -218,6 +222,7 @@
     display: grid;
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    align-items: start;
   }
   .sp .cell {
     display: grid;
@@ -349,7 +354,7 @@
     position: relative;
     padding-left: 4px;
     color: #b3b3b3;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     line-height: 1.3;
   }
 
@@ -363,7 +368,7 @@
     border-radius: 6px;
     background: #2b3a55;
     color: #e6eeff;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     line-height: 1.3;
     overflow-wrap: anywhere;
   }
@@ -376,7 +381,7 @@
     position: relative;
     padding: 10px 8px;
     border-radius: 6px;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     line-height: 1.3;
     font-weight: 600;
   }
@@ -410,7 +415,7 @@
     overflow-wrap: anywhere;
   }
   .sp .code code {
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     line-height: 1.5;
   }
 

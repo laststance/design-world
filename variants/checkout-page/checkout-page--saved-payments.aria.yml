@@ -1,6 +1,4 @@
 - main:
-  - heading "Pay with a saved method" [level=1]
-  - paragraph: "A payment step for someone who has paid before: saved methods to choose from, a way to add one, the total beside the button, and the past payments below. Every name and number here is made up."
   - heading "Choose how to pay" [level=2]
   - group "Saved methods":
     - text: Saved methods

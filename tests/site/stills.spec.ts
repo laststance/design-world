@@ -32,7 +32,6 @@ const STILLS = recordedVariants().flatMap(stillRecordings)
 
 // Letters drawn in grey, without the coloured edges an LCD setting adds, as the recording takes them
 test.use({
-  reducedMotion: 'reduce',
   launchOptions: { args: [...STILL_BROWSER_ARGS] },
 })
 
@@ -50,41 +49,50 @@ test('there are stills to compare', () => {
 // One test per still, named after its file, so that a failure says which one to look at and record again
 for (const still of STILLS) {
   test(`the still ${still.path}.png pictures its specimen as it is now (else run pnpm specimens:record and look at it)`, async ({
-    page,
+    baseURL,
+    browser,
   }) => {
     // Arrange
-    await page.setViewportSize({
-      width: still.window.widthPx,
-      height: still.window.heightPx,
+    // The page is opened as the recording opens it: a laptop's window with a mouse for a variant's own still, a phone
+    // with a touch screen for the still of a phone's stage (its controls have a finger's 44px there)
+    const context = await browser.newContext({
+      ...still.context,
+      baseURL,
+      reducedMotion: 'reduce',
     })
+    const page = await context.newPage()
 
-    // Act
-    await page.goto(still.address)
-    await expect(page.locator('html')).toHaveAttribute(
-      'data-specimen-ready',
-      '',
-    )
-    // The stage frames the specimen inert, so nothing in it has focus: neither does the still
-    await page.evaluate(() => {
-      // An element that holds focus lets it go, as nothing does in the stage's frame
-      if (document.activeElement instanceof HTMLElement) {
-        document.activeElement.blur()
-      }
-    })
+    try {
+      // Act
+      await page.goto(still.address)
+      await expect(page.locator('html')).toHaveAttribute(
+        'data-specimen-ready',
+        '',
+      )
+      // The stage frames the specimen inert, so nothing in it has focus: neither does the still
+      await page.evaluate(() => {
+        // An element that holds focus lets it go, as nothing does in the stage's frame
+        if (document.activeElement instanceof HTMLElement) {
+          document.activeElement.blur()
+        }
+      })
 
-    const look = fingerprintOf(
-      await page.evaluate(readLook, {
-        properties: LOOK_PROPERTIES,
-        boxed: BOXED_ELEMENTS,
-      }),
-    )
+      const look = fingerprintOf(
+        await page.evaluate(readLook, {
+          properties: LOOK_PROPERTIES,
+          boxed: BOXED_ELEMENTS,
+        }),
+      )
 
-    // Assert
-    // The styles, sizes and places exactly, on every machine; the picture with the tolerance that letters need
-    expect(LOOKS).toHaveProperty([`${still.path}.png`], look)
-    await expect(page).toHaveScreenshot(
-      `${still.path.replace('variants/', '')}.png`.split('/'),
-      { maxDiffPixelRatio: LETTER_EDGES_SHARE, threshold: 0.05 },
-    )
+      // Assert
+      // The styles, sizes and places exactly, on every machine; the picture with the tolerance that letters need
+      expect(LOOKS).toHaveProperty([`${still.path}.png`], look)
+      await expect(page).toHaveScreenshot(
+        `${still.path.replace('variants/', '')}.png`.split('/'),
+        { maxDiffPixelRatio: LETTER_EDGES_SHARE, threshold: 0.05 },
+      )
+    } finally {
+      await context.close()
+    }
   })
 }

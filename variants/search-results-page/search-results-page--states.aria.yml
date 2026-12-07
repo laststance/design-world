@@ -1,6 +1,4 @@
 - main:
-  - heading "Search results page" [level=1]
-  - paragraph: A made-up results page as a wireframe at three widths. Each region has its name. The filters move from a column to a row to a folded list.
   - heading "At 1280 px" [level=2]
   - paragraph: Filters stand in a column beside the count, the list and the pager.
   - paragraph: Search box
@@ -12,7 +10,7 @@
     - listitem: "Date: any time"
     - listitem: "Owner: anyone"
   - paragraph: Result count
-  - paragraph: 24 results for “invoice”
+  - paragraph: 24 results for "invoice"
   - paragraph: Result list
   - list:
     - listitem:
@@ -53,7 +51,7 @@
   - button "Date"
   - button "Owner"
   - paragraph: Result count
-  - paragraph: 24 results for “invoice”
+  - paragraph: 24 results for "invoice"
   - paragraph: Result list
   - list:
     - listitem:
@@ -85,7 +83,7 @@
   - searchbox "Search": invoice
   - group: Filters
   - paragraph: Result count
-  - paragraph: 24 results for “invoice”
+  - paragraph: 24 results for "invoice"
   - paragraph: Result list
   - list:
     - listitem:

@@ -1,6 +1,4 @@
 - main:
-  - heading "Gutter" [level=1]
-  - paragraph: A gutter is the empty space between columns, and between rows. Here it is amber. The same four columns, three gutter sizes.
   - heading "16 px" [level=2]
   - paragraph:
     - text: "gutter: 16 px"

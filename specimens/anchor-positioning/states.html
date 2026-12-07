@@ -429,6 +429,7 @@
     display: grid;
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    align-items: start;
   }
   .sp .cell {
     display: grid;
@@ -485,9 +486,13 @@
   }
 
   .sp .pair {
-    display: grid;
+    display: flex;
+    flex-wrap: wrap;
     gap: 12px;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+  }
+  .sp .pair > * {
+    flex: 1 1 min(100%, 8.5rem);
+    min-width: 0;
   }
   .sp .mini {
     display: grid;
@@ -520,7 +525,7 @@
     border-radius: 6px;
     background: #2b3a55;
     color: #e6eeff;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     line-height: 1;
   }
   .sp .a-left {
@@ -575,7 +580,7 @@
     border-radius: 6px;
     background: #6b4a00;
     color: #fff1c9;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     line-height: 1;
   }
 
@@ -642,7 +647,7 @@
     border-radius: 6px;
     background: #2b3a55;
     color: #e6eeff;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     line-height: 30px;
   }
   .sp .f-narrow {
@@ -658,7 +663,7 @@
     border-radius: 6px;
     background: #17202f;
     color: #e6eeff;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     line-height: 24px;
   }
   .sp .opt {

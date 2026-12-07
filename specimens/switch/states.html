@@ -321,6 +321,8 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
+    /* The word keeps its own width, so that a long label wraps at its spaces and "Off" never breaks into "O" and "ff" */
+    flex: none;
     margin-left: auto;
     font-size: 0.875rem;
     font-weight: 600;

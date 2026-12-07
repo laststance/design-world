@@ -48,7 +48,7 @@ export const EVENT_DOT_CLASS =
 
 /** The button that moves a month back or on, or goes to today: the site's quiet button at least 44 px square. */
 export const NAV_BUTTON_CLASS =
-  'relative inline-flex h-9 any-pointer-coarse:h-11 min-w-11 shrink-0 items-center justify-center rounded-md border border-white/15 bg-white/5 px-3 text-sm font-medium text-neutral-100 hover:bg-white/10 active:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+  'relative inline-flex h-10 any-pointer-coarse:h-11 min-w-11 shrink-0 items-center justify-center rounded-md border border-white/15 bg-white/5 px-3 text-sm font-medium text-neutral-100 hover:bg-white/10 active:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
 /**
  * The row above the grid: the arrows, the month and Today. It wraps where the panel cannot hold them in one row: the

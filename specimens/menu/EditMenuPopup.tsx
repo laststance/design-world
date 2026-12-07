@@ -67,9 +67,16 @@ export function EditMenuPopup({
         <ChevronDownIcon />
       </Menu.Trigger>
       <Menu.Portal container={host}>
-        <Menu.Positioner align="end" sideOffset={MENU_GAP_PX}>
+        {/* Fixed to the window: a box that is absolute still stands where the wider window put it for one frame after the
+            window narrows, and a phone's browser zooms the page out to hold it (2px past the 342px window) */}
+        <Menu.Positioner
+          align="end"
+          positionMethod="fixed"
+          sideOffset={MENU_GAP_PX}
+        >
           <Menu.Popup
             className={EDIT_MENU_POPUP_CLASS}
+            data-covers-by-design="the entry is the menu itself, and its open list lies over the note it edits"
             data-specimen-overlay=""
           >
             <CommandItem

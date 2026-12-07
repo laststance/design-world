@@ -37,7 +37,7 @@
         - paragraph: While a half is held down it is darker than it is under a mouse, with or without reduced motion.
       - listitem:
         - heading "Working" [level=3]
-        - paragraph: The main half takes the work’s word and a spinner, and both halves ignore a press until it ends.
+        - paragraph: The main half takes the work's word and a spinner, and both halves ignore a press until it ends.
       - listitem:
         - heading "Off by a failed check" [level=3]
         - paragraph: Both halves go dim and flat together and stay on the keyboard path. A line beside them says why, and the switch above puts it right.
