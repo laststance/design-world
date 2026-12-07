@@ -760,3 +760,92 @@ test('the raised letter keyboard has no accessibility violation that axe finds',
   // Assert
   expect(results.violations).toEqual([])
 })
+
+/** The delivery card of the live activity specimen, which the tests below open. */
+const DELIVERY_PAGE = '/specimens/live-activity--delivery'
+
+/** The stage's phone window, a phone, a tablet and a laptop. */
+const DELIVERY_WINDOWS = [342, 390, 768, 1280] as const
+
+// Each window gets a test of its own
+for (const width of DELIVERY_WINDOWS) {
+  test(`at ${String(width)} px every stop label of every bar of the delivery card stands on one line, with a word space or more to the next`, async ({
+    page,
+  }) => {
+    // protects=the four stops under a progress bar read as four names; fails_when="On the way" breaks over two lines beside labels of one line, or ends 4px before "Delivered"; no_claim=the number of rows the four stops stand in
+    // Arrange
+    await page.setViewportSize({ width, height: 900 })
+    await openSpecimen(page, DELIVERY_PAGE)
+
+    // Act
+    const bars = await page.locator('.la .steps').evaluateAll((lists) =>
+      lists.map((list) => {
+        const labels = [...list.querySelectorAll('.sn')].map((label) => {
+          const range = document.createRange()
+          // The visible words are the first text of the label; the words that only a screen reader hears follow
+          const [words] = label.childNodes
+          // A label starts with its own words
+          if (words === undefined) {
+            throw new Error('A stop has no label')
+          }
+          range.selectNodeContents(words)
+          const rects = [...range.getClientRects()]
+          return {
+            lines: new Set(rects.map((rect) => Math.round(rect.top))).size,
+            right: rects[0]?.right ?? 0,
+            left: rects[0]?.left ?? 0,
+            top: Math.round(rects[0]?.top ?? 0),
+          }
+        })
+        // The distance from each label to the next one on its row
+        const gaps = labels
+          .slice(1)
+          .map((label, index) =>
+            label.top === labels[index]?.top
+              ? label.left - (labels[index]?.right ?? 0)
+              : Number.POSITIVE_INFINITY,
+          )
+        return { allOnOneLine: labels.every(({ lines }) => lines === 1), gaps }
+      }),
+    )
+
+    // Assert
+    expect(bars.every(({ allOnOneLine }) => allOnOneLine)).toBe(true)
+    // A word space is about 4px at this size: the labels stand at least 8px apart
+    // Firefox reports a box to a millionth of a pixel under 8
+    expect(
+      Math.round(Math.min(...bars.flatMap(({ gaps }) => gaps))),
+    ).toBeGreaterThanOrEqual(8)
+  })
+}
+
+test('the island of the delivery card holds its card and its pill at their corners plus the gap, and the held links are pictures that no key reaches', async ({
+  page,
+}) => {
+  // protects=nested corners are concentric and the key's samples are no Tab stop; fails_when=a 32px card stands in a 30px island, or Tab lands on a link that is held hovered or pressed
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await openSpecimen(page, DELIVERY_PAGE)
+
+  // Act
+  const corners = await page
+    .locator('.island:has(> .exp), .island:has(> .pill)')
+    .evaluateAll((islands) =>
+      islands.map((island) => ({
+        island: getComputedStyle(island).borderTopLeftRadius,
+        held: getComputedStyle(island.firstElementChild ?? island)
+          .borderTopLeftRadius,
+      })),
+    )
+  const reachableHeld = await page.evaluate(
+    () =>
+      [...document.querySelectorAll('a.is-hover, a.is-active')].filter(
+        (link) => link.closest('[inert]') === null,
+      ).length,
+  )
+
+  // Assert
+  expect(corners).toContainEqual({ island: '45px', held: '32px' })
+  expect(corners).toContainEqual({ island: '35px', held: '22px' })
+  expect(reachableHeld).toBe(0)
+})

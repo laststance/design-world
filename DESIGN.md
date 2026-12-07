@@ -2987,3 +2987,13 @@ more>"`, and the test leaves that file out: a rule has no list of exceptions kep
   catalogue page holds 24 cards, so that its grid is taller than a laptop's window and the one box that scrolls; a
   quick-action menu that the keyboard opened has its first shortcut focused; the label of a button on a rail stands on one
   line. Test: `tests/site/interaction-one-offs.spec.ts` reads each of them, and fails on the build of f916adbc.
+- **A focused row has one ring, and a layer that lies over a page has an edge of its own** (the visual review of version 1,
+  round 3, `pr242-wd-106` and `pr279-wd-104`). The HUD settings rows drew two rings round a focused slider, the row's
+  rounded one and the slider's own square one poking out below it: a control inside a row that rings itself
+  (`.row:has(input:focus-visible)`) draws none (`outline: none` on the input), so that one ring says where the focus is. The
+  docs layout's "On this page" panel lay over the article on the article's own ground, with a rule of 10 per cent white and a
+  shadow that a dark ground hides, and its edge cut the title through its letters: a panel that opens over a page takes a ground
+  a step lighter, a rule of 2px, and the page under it is dimmed by a filter (`brightness(0.5)`, a fade of 200ms only for a
+  reader who welcomes motion). A "dimmed" sample of a bar that floats over a page has an opaque ground, since the page's lines
+  that ran through its words read as a struck-through bar. Test: `tests/site/hud-panel.spec.ts` (one ring in each of the five
+  variants, the dim bar's ground) and `tests/site/found-layout.spec.ts` (the panel's edge).

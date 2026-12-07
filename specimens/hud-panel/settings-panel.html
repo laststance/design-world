@@ -701,7 +701,7 @@
     row-gap: 12px;
     padding: 16px 8px;
     border: 1px solid #6a6a6a;
-    border-radius: 10px;
+    border-radius: 26px;
     background:
       linear-gradient(#e9eef5, #e9eef5) 16px 16px / 55% 14px no-repeat,
       linear-gradient(#cfd8e3, #cfd8e3) 16px 44px / 80% 10px no-repeat,
@@ -721,9 +721,19 @@
   .sp .stage.short {
     min-height: 9rem;
   }
+  /* The bar of a short stage fills its width, so that its corners (17px) stand 9px in from the stage's (26px), as at a
+     phone's width, and not 10 to 17px in where a wider window left it floating */
+  .sp .stage.short > .hudbar {
+    width: 100%;
+    justify-content: center;
+  }
   .sp .stage.dim .hudbar {
     border-color: rgba(255, 255, 255, 0.2);
-    background: rgba(18, 20, 28, 0.7);
+    background: #1b2433;
+    color: #c4c4c4;
+  }
+  .sp .stage.dim .ib {
+    color: #c4c4c4;
   }
   .sp .stage.dim .stop {
     background: #7a4a48;
@@ -742,7 +752,7 @@
     max-width: 100%;
     padding: 6px 8px;
     border: 1px solid rgba(255, 255, 255, 0.35);
-    border-radius: 16px;
+    border-radius: 17px;
     background: rgba(18, 20, 28, 0.94);
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
     font-size: 0.875rem;
@@ -911,7 +921,7 @@
     width: min(21rem, 100%);
     padding: 8px 14px;
     border: 1px solid rgba(255, 255, 255, 0.35);
-    border-radius: 14px;
+    border-radius: 17px;
     background: rgba(24, 26, 34, 0.97);
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
     font-size: 0.875rem;
@@ -943,7 +953,7 @@
     width: min(21rem, 100%);
     padding: 0 8px 8px;
     border: 1px solid rgba(255, 255, 255, 0.35);
-    border-radius: 14px;
+    border-radius: 17px;
     background: rgba(24, 26, 34, 0.97);
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
     overflow-wrap: normal;
@@ -1008,6 +1018,11 @@
   .sp .row:has(input:focus-visible) {
     outline: 3px solid #7cb7ff;
     outline-offset: -3px;
+  }
+  /* One ring for a focused row, the row's own inside its edge: the slider or the switch in it draws none, or its square ring
+     would stand round it and poke out below the row's rounded one */
+  .sp .row input:focus-visible {
+    outline: none;
   }
   .sp .row:active {
     background: rgba(255, 255, 255, 0.18);
