@@ -45,8 +45,8 @@ import { SaveKey } from './SaveKey.tsx'
  * live line says each look of the bar in words. Nothing is saved or sent.
  *
  * Loaded through the specimen registry by the specimen host, on the specimen page of
- * `unsaved-changes-guard--floating-save-bar`. Started open, the name has been typed over and the bar is up (which the
- * still shows); started closed, nothing is changed and no bar stands.
+ * `unsaved-changes-guard--floating-save-bar`. It arrives closed, with nothing changed and no bar standing; started open
+ * (`?state=open`), the name has been typed over and the bar is up.
  *
  * @param props - The state the specimen starts in.
  * @returns The settings page with the floating bar and the key of states.

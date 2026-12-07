@@ -54,12 +54,12 @@ const SAVED_VALUES: SettingsValues = {
   isTestMode: true,
 }
 
-/** The one edit that the still starts with: the name was typed over, so the bar is up. */
+/** The one edit that `?state=open` starts with: the name was typed over, so the bar is up. The page arrives without it. */
 const EDITED_NAME = 'Fieldnote Beta'
 
 /**
- * Gives the state the specimen starts in. With the specimen open the name has been typed over and the bar is up,
- * which is what the still shows; with it closed nothing is changed and no bar stands.
+ * Gives the state the specimen starts in. The page arrives closed: nothing is changed and no bar stands, as the key
+ * under the cards says. With `?state=open` the name has been typed over and the bar is up.
  *
  * The specimen calls it once, when it first renders.
  *

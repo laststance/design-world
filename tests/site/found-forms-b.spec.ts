@@ -5,13 +5,17 @@ import { axeResultsOf } from './axe-results.ts'
 import { measureHitAreas } from './hit-area.ts'
 import { pressTab } from './tab-key.ts'
 
-/** The five specimens of this group that run with script. */
+/**
+ * The five specimens of this group that run with script, and the save bar again with its bar raised: the page arrives at
+ * rest, and the bar that a typed name raises is held to the same rules as the page.
+ */
 const REACT_PAGES = [
   '/specimens/spinner--sending-line-under-button',
   '/specimens/sign-in-page--credential-blocks-on-a-phone',
   '/specimens/social-login--one-card-two-modes',
   '/specimens/social-login--providers-above-email',
   '/specimens/unsaved-changes-guard--floating-save-bar',
+  '/specimens/unsaved-changes-guard--floating-save-bar?state=open',
 ] as const
 
 /** The three specimens of this group that are markup and style: the three e-mails. */
@@ -645,8 +649,25 @@ test.describe('the providers above the email form', () => {
 })
 
 test.describe('the floating save bar', () => {
-  const ADDRESS = REACT_PAGES[4]
-  const CLOSED = `${ADDRESS}?state=closed`
+  const ADDRESS = `${REACT_PAGES[4]}?state=open`
+  const CLOSED = `${REACT_PAGES[4]}?state=closed`
+
+  test('the plain address arrives at rest: the name holds its saved value, no bar is up and the status line is empty', async ({
+    page,
+  }) => {
+    // Arrange
+    await openSpecimen(page, REACT_PAGES[4])
+
+    // Act
+    const name = page.getByRole('textbox', { name: 'Application name' })
+
+    // Assert
+    await expect(name).toHaveValue('Fieldnote')
+    await expect(
+      page.getByRole('region', { name: 'Page changes' }),
+    ).toBeHidden()
+    await expect(page.getByRole('status')).toHaveText('')
+  })
 
   test('started closed no bar is up, and the first change raises it', async ({
     page,

@@ -2,7 +2,9 @@ import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
 import { fromPage } from './arrival-layers.ts'
+import { arrivalFaultOf, arrivalFromPage } from './arrival-lines.ts'
 import { builtAddresses, pagesInParts } from './built-pages.ts'
+import { recordedVariants } from './recorded-variants.ts'
 
 /**
  * What a specimen shows on arrival covers none of what the page tells (the visual scan of production, findings
@@ -10,6 +12,11 @@ import { builtAddresses, pagesInParts } from './built-pages.ts'
  * stage, and the inline autocomplete's completion list lay over the States key under its field. Round 2 of the scan found
  * the same in a modal, a panel, a tip and a list of results (`v1-scan-S01-11`, `v1-scan-S02-3`, `v1-scan-S04-1`), so every
  * specimen page is read, in each window, for an open layer over the page's own words, controls and figures.
+ *
+ * Round 3 found the other half (`pr245-mi-101`, `pr356-mi-101`): two pages arrived as if the reader had already acted. The
+ * save bar stood raised over a name typed over, while its key said "Change the name above to raise the live bar", and the
+ * TV remote had played five presses, so that its line said "Button: Right" and its window was panned off the title. Every
+ * variant that arrives open is read against the same page at rest.
  */
 
 /** The specimens' pages, from the build's own files, so that a specimen is under the rule from the build that first writes it. */
@@ -130,6 +137,53 @@ for (const part of pagesInParts(SPECIMEN_PAGES)) {
   )
 }
 
+/** The specimens whose variant file says the still is the open state: each of them must arrive as it is at rest, or say why not. */
+const PAGES_THAT_ARRIVE_OPEN = recordedVariants()
+  .filter(({ stillState }) => stillState === 'open')
+  .map(({ id }) => `/specimens/${id}`)
+
+/** The windows an arrival is read in: the stage's phone and a laptop. */
+const ARRIVAL_WINDOWS = [
+  { width: 342, height: 844 },
+  { width: 1280, height: 720 },
+] as const
+
+// Every variant that arrives open, in parts of ten, each a test of its own so that the part that fails names itself
+for (const part of pagesInParts(PAGES_THAT_ARRIVE_OPEN)) {
+  test(
+    `a specimen arrives at rest, and ?state=open is what a reader's actions make: the live lines of an arrival are those of ?state=closed, unless a layer stands open as the entry itself or the line says it is by design (${part.name})`,
+    { tag: '@desktop' },
+    async ({ page }) => {
+      // Arrange
+      test.setTimeout(part.addresses.length * MS_PER_PAGE)
+      const found: string[] = []
+
+      // Act
+      for (const address of part.addresses) {
+        // Each window opens the page afresh at its own address and at rest
+        for (const size of ARRIVAL_WINDOWS) {
+          await page.setViewportSize(size)
+          await openSpecimen(page, address)
+          const arrival = await arrivalFromPage(page)
+          await openSpecimen(page, `${address}?state=closed`)
+          const atRest = await arrivalFromPage(page)
+          const fault = arrivalFaultOf(arrival, atRest)
+          // Only a page that arrives as if the reader had acted
+          if (fault !== null) {
+            found.push(`${address} at ${String(size.width)}px: ${fault}`)
+          }
+        }
+      }
+
+      // Assert
+      expect(PAGES_THAT_ARRIVE_OPEN.length).toBeGreaterThan(50)
+      // The full list is kept with the run, since an assertion's own message is cut short
+      await test.info().attach('problems', { body: found.join('\n') })
+      expect(found).toEqual([])
+    },
+  )
+}
+
 // The read is tried here on pages that are wrong in one way each, so that a read that finds nothing can be told from a page
 // that has nothing to find
 
@@ -184,6 +238,57 @@ test(
       byDesign: [],
       inFlow: [],
       picture: [],
+    })
+  },
+)
+
+test(
+  "the arrival read names a page that says more than it does at rest, and passes a page that says the same, a page whose open layer is the entry, and a line that says it is the open state's own",
+  { tag: '@chromium' },
+  async ({ page }) => {
+    // Arrange
+    const pageSaying = (line: string, rest = ''): string =>
+      `<!doctype html><body><p role="status">${line}</p>${rest}</body>`
+    const dialog = '<div role="dialog" aria-label="Welcome">Welcome</div>'
+    const arrivals = {
+      atRest: pageSaying(''),
+      raised: pageSaying('You have unsaved changes.'),
+      played: pageSaying('Right: Quiet Harbour, 6 of 7.'),
+      same: pageSaying('Nothing logged yet.'),
+      byDesign:
+        '<!doctype html><body><p role="status" data-open-by-design="the toast is the entry">Quarry moved to the trash</p></body>',
+      layer: pageSaying('The welcome is open.', dialog),
+    }
+    const reads: Record<
+      string,
+      Awaited<ReturnType<typeof arrivalFromPage>>
+    > = {}
+
+    // Act
+    // Each page is read as it arrives
+    for (const [name, html] of Object.entries(arrivals)) {
+      await page.setContent(html)
+      reads[name] = await arrivalFromPage(page)
+    }
+    const quiet = reads.atRest ?? { lines: [], layers: 0 }
+    const sameWords = { ...quiet, lines: ['Nothing logged yet.'] }
+    const faults = Object.fromEntries(
+      Object.entries(reads).map(([name, arrival]) => [
+        name,
+        arrivalFaultOf(arrival, name === 'same' ? sameWords : quiet),
+      ]),
+    )
+
+    // Assert
+    expect(faults).toEqual({
+      atRest: null,
+      raised:
+        'arrives saying "You have unsaved changes." where rest says nothing',
+      played:
+        'arrives saying "Right: Quiet Harbour, 6 of 7." where rest says nothing',
+      same: null,
+      byDesign: null,
+      layer: null,
     })
   },
 )
