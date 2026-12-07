@@ -343,7 +343,10 @@ export function CategoryManager({
               />
             ))}
           </ul>
-          <p className="min-h-5 text-sm text-neutral-300" role="status">
+          <p
+            className="min-h-5 text-sm text-neutral-300 tabular-nums"
+            role="status"
+          >
             {state.message}
           </p>
           <Dialog.Close className={`${QUIET_BUTTON_CLASS} self-end`}>

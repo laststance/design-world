@@ -200,7 +200,10 @@ interface StateProps {
 export function WellStatus({ state }: StateProps): ReactElement {
   return (
     <div className="flex flex-col gap-2">
-      <p className="min-h-5 text-sm text-neutral-300" role="status">
+      <p
+        className="min-h-5 text-sm text-neutral-300 tabular-nums"
+        role="status"
+      >
         {state.error === null ? state.message : ''}
       </p>
       {state.error === null ? null : (

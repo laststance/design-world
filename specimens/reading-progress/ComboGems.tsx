@@ -275,7 +275,10 @@ export default function ComboGems(): ReactElement {
             )
           })}
         </ol>
-        <p className="text-sm font-medium text-fuchsia-200" role="status">
+        <p
+          className="text-sm font-medium text-fuchsia-200 tabular-nums"
+          role="status"
+        >
           {statusLine}
         </p>
         {state.isFinished ? (

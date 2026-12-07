@@ -324,10 +324,14 @@
     cursor: pointer;
   }
   /* The face is a control, a label that turns the card: it answers a pointer with a shade lighter and a press with a shade
-     darker, whichever face is showing, and the press stands after the hover since a pressed face is hovered too */
+     darker, whichever face is showing. The hover is a lighter ground on the two faces and not a filter on the scene: a
+     filter on the box that holds the turning card flattens it, and a card turned under the pointer drew nothing. */
   @media (hover: hover) {
-    .sp .scene:hover {
-      filter: brightness(1.12);
+    .sp .scene:hover .front {
+      background: #1c3150;
+    }
+    .sp .scene:hover .back {
+      background: #352850;
     }
   }
   .sp .scene:active {
@@ -446,12 +450,17 @@
      the face that points away (backface-visibility), so every frame of the turn draws one of the two faces; a face
      that arrives is in the page from the first frame, and a face that leaves goes after the whole turn. */
   @media (prefers-reduced-motion: no-preference) {
+    .sp .front {
+      transition: background-color 150ms ease-out;
+    }
     .sp .back,
     .sp:has(#cf-flip:checked) .front {
-      transition: visibility 0s linear calc(600ms * var(--k));
+      transition:
+        visibility 0s linear calc(600ms * var(--k)),
+        background-color 150ms ease-out;
     }
     .sp:has(#cf-flip:checked) .back {
-      transition: none;
+      transition: background-color 150ms ease-out;
     }
     .sp .opt,
     .sp .switch,

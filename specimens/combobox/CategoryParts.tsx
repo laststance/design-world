@@ -104,14 +104,17 @@ export function JournalPage({
           >
             Add entry
           </button>
-          <p className="text-sm text-neutral-300">
+          <p className="text-sm text-neutral-300 tabular-nums">
             {active.name}: {entriesIn(active.count)}
           </p>
         </div>
         {children}
       </section>
       <div className="flex max-w-xl flex-wrap items-center justify-between gap-2">
-        <p className="min-h-5 text-sm text-neutral-300" role="status">
+        <p
+          className="min-h-5 text-sm text-neutral-300 tabular-nums"
+          role="status"
+        >
           {state.message}
         </p>
         <button

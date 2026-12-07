@@ -1196,6 +1196,8 @@ test.describe('Card flip', () => {
       return
     }
     await page.locator('.scene').click()
+    // The pointer leaves the card: the pixels are read for the turn's geometry, and a card under a pointer is a lighter one
+    await page.mouse.move(0, 0)
     const seen: { time: number; angle: number; front: number; back: number }[] =
       []
 
