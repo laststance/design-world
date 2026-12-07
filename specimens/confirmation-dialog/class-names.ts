@@ -40,3 +40,25 @@ export const SAMPLE_FIELD_MATCHED_CLASS =
 /** The line of the status of a pinned result in the state key. */
 export const SAMPLE_RESULT_CLASS =
   'w-full max-w-60 rounded-md border border-white/10 bg-neutral-950 px-2 py-1.5 text-xs text-neutral-200'
+
+/**
+ * What the invisible copy and the live line of the work's words share: a box with an edge and 8 px of room above and
+ * below its one line, so that the two are as tall as each other.
+ */
+const WORKING_LINE_BOX_CLASS = 'rounded-md border px-3 py-2 text-sm'
+
+/**
+ * The line under the buttons that says what the dialog is doing: a grid of one cell that holds an invisible copy of the
+ * sentence under the live line, so that the box has the height of the sentence from the first frame, at the width the card
+ * has now, and the press that starts the work moves nothing, the button just pressed least of all (`DESIGN.md`, "A press
+ * moves nothing under the pointer": the card is centred in the window, and a line that came into it above the buttons grew
+ * the card by 46px and moved the Delete button 23px under the pointer, `pr306-wd-101`). It stands under the buttons, where
+ * what a run brings belongs.
+ */
+export const WORKING_LINE_ROOM_CLASS = 'mx-6 -mt-3 mb-6 grid shrink-0'
+
+/** The invisible copy of the sentence: laid out, never drawn, painted by `content` so that the page holds one copy to read. */
+export const WORKING_LINE_RESERVE_CLASS = `${WORKING_LINE_BOX_CLASS} invisible col-start-1 row-start-1 border-transparent before:content-[attr(data-sentence)]`
+
+/** The live line: a faint edge and ground while it says something, nothing at all while it is empty. */
+export const WORKING_LINE_CLASS = `${WORKING_LINE_BOX_CLASS} col-start-1 row-start-1 border-white/20 bg-white/5 text-neutral-100 empty:border-transparent empty:bg-transparent`

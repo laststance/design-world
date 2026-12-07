@@ -5,7 +5,6 @@ import {
   DIALOG_ACTIONS_CLASS,
   DIALOG_BODY_CLASS,
   DIALOG_DESCRIPTION_CLASS,
-  DIALOG_STATUS_CLASS,
   DIALOG_TITLE_CLASS,
 } from '../shared/dialog-class-names.ts'
 import { SpinnerIcon } from '../shared/form-icons.tsx'
@@ -33,12 +32,16 @@ import {
   isGateMet,
 } from './name-phrase-model.ts'
 import type { NamePhraseState } from './name-phrase-model.ts'
+import { WorkingLine } from './WorkingLine.tsx'
 
 /** The id of the name field, which its label names. */
 const NAME_FIELD_ID = 'confirm-project-name'
 
 /** The id of the phrase field, which its label names. */
 const PHRASE_FIELD_ID = 'confirm-phrase'
+
+/** What the line under the buttons says while the work runs. */
+const WORKING_SENTENCE = `Deleting ${PROJECT_NAME}. Please wait.`
 
 /** The id of the line that says what turns Delete on, which the fields and the button name as their description. */
 const GATE_LINE_ID = 'confirm-gate-line'
@@ -216,9 +219,6 @@ export function NamePhraseForm({
           </p>
         ) : null}
       </div>
-      <p className={DIALOG_STATUS_CLASS} role="status">
-        {isWorking ? `Deleting ${PROJECT_NAME}. Please wait.` : ''}
-      </p>
       <div className={DIALOG_ACTIONS_CLASS}>
         <AlertDialog.Close
           aria-disabled={isWorking ? true : undefined}
@@ -243,6 +243,8 @@ export function NamePhraseForm({
           )}
         </button>
       </div>
+      {/* What the work says stands under the buttons, with its room from the first frame, so that the press moves nothing */}
+      <WorkingLine isWorking={isWorking} sentence={WORKING_SENTENCE} />
     </form>
   )
 }

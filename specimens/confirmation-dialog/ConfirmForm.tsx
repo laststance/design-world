@@ -7,7 +7,6 @@ import {
   DIALOG_DANGER_BUTTON_CLASS,
   DIALOG_DESCRIPTION_CLASS,
   DIALOG_QUIET_BUTTON_CLASS,
-  DIALOG_STATUS_CLASS,
   DIALOG_STRONG_BUTTON_CLASS,
   DIALOG_TITLE_CLASS,
 } from '../shared/dialog-class-names.ts'
@@ -21,6 +20,7 @@ import {
 } from './class-names.ts'
 import { gateLineOf, isGateMet } from './confirm-model.ts'
 import type { ConfirmCase, ConfirmState } from './confirm-model.ts'
+import { WorkingLine } from './WorkingLine.tsx'
 
 /** The id of the name field, which its label names. */
 const FIELD_ID = 'confirm-name-field'
@@ -96,14 +96,16 @@ export function ConfirmForm({
           state={state}
         />
       </div>
-      <p className={DIALOG_STATUS_CLASS} role="status">
-        {state.isWorking ? confirmCase.workingLine : ''}
-      </p>
       <ConfirmActions
         cancelButton={cancelButton}
         confirmCase={confirmCase}
         isMet={isMet}
         isWorking={state.isWorking}
+      />
+      {/* What the work says stands under the buttons, with its room from the first frame, so that the press moves nothing */}
+      <WorkingLine
+        isWorking={state.isWorking}
+        sentence={confirmCase.workingLine}
       />
     </form>
   )
