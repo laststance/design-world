@@ -3,7 +3,6 @@ import type { ReactElement, ReactNode } from 'react'
 import { ArrowIcon } from '../shared/popup-icons.tsx'
 import type { NamedState } from '../shared/StateKeyList.tsx'
 
-import { CrossIcon } from './pack-icons.tsx'
 import {
   BAR_NOTE_CLASS,
   COUNT_CLASS,
@@ -20,6 +19,7 @@ import {
   PACK_TAG_CLASS,
   PACK_UNDERLINED_CLASS,
 } from './pack-class-names.ts'
+import { CrossIcon } from './pack-icons.tsx'
 import { SampleAction, SampleCheckbox } from './StateKey.tsx'
 
 /** The sentence under the States heading of the four bulk-selection variants that have check boxes. */
