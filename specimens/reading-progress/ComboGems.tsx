@@ -115,10 +115,11 @@ function BlockBody({ block }: BlockBodyProps): ReactElement {
       </ol>
     )
   }
-  // A table has a header row and a row for each station
+  // A table has a header row and a row for each station, and its cells break between words only: the block's anywhere let
+  // a column shrink to its letters ("Statio" over "n" at 342px)
   if (block.kind === 'table') {
     return (
-      <table className="w-full border-collapse text-sm">
+      <table className="w-full border-collapse text-sm wrap-normal">
         <thead>
           <tr className="bg-neutral-900">
             {['Station', 'Looks at', 'If it stops'].map((heading) => (
