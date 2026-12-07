@@ -1648,11 +1648,13 @@ and inline drawers) or in a narrow column needs nothing of its own: the list has
   "Small screens"; a line the page writes, "Next added") is not in the key, or its sample shows what it names (two pills
   of one width). Proof: `tests/site/specimen-shared-parts.spec.ts` reads every specimen page for a `States` heading, React
   or static, and fails on an item with no drawn `aria-hidden` box.
-- **A sample's words break as the page's own.** The same words that take one line in the live part take no more than one
-  in a sample, at 342, 390, 768 and 1280px: a date in a cell that wraps ("Mar" over "5"), a title in a column of 100px,
-  a heading that takes two lines in a sample and one in the page are a picture of a thing the thing is not. A sample
-  takes the live part's own class list (`CELL_CLASS`, not a copy that wraps). Proof: `tests/site/specimen-shared-parts.spec.ts`
-  counts the lines of every text a key's sample shares with the live part.
+- **A sample's words break as the page's own.** A name, a label, a title or a date (5 to 32 characters) takes no more
+  lines in a sample than the same words take in the live part, at 342, 390, 768 and 1280px: a date in a cell that wraps
+  ("Mar" over "5"), a title in a column of 100px, a window title that takes two lines in a sample and one in the page are
+  a picture of a thing the thing is not. A sentence takes the lines its column gives it and is no part of the rule. A
+  sample takes the live part's own class list (`CELL_CLASS`, not a copy that wraps). Proof:
+  `tests/site/specimen-shared-parts.spec.ts` counts the lines of every such text that a key's sample shares with the live
+  part.
 - A key of four states stands two and two (or four in a row), never three and one: where the shared list's three columns
   from 1024px would leave one card alone, the specimen sets two columns in its own `StateKey.tsx`
   (`lg:[&_ul]:grid-cols-2`). Proof: `tests/site/status-specimens.spec.ts` and `tests/site/applied-filters.spec.ts`.

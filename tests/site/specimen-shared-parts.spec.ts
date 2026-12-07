@@ -147,6 +147,13 @@ function readStatesWithoutSample(): string[] {
 /** How many lines the text of a sample may take more than the same text takes in the live part of the page: none. */
 const MOST_EXTRA_LINES = 0
 
+/**
+ * The shortest and the longest text the read compares, in characters: a date, a name, a label and a title (5 to 32). A
+ * sentence takes the lines its column gives it, so it is no fault that a sample's narrower column breaks it more
+ * often; a name that stands on one line in the page has no reason to break in a column of 288px or more.
+ */
+const COMPARED_LENGTH = { least: 5, most: 32 } as const
+
 /** One text that a key's sample draws and the live part draws too, with the lines it takes at each place. */
 interface SharedText {
   /** The text, with its white space folded. */
@@ -225,9 +232,10 @@ function readSharedTexts(): SharedText[] {
       .join(' ')
       .replaceAll(/\s+/gu, ' ')
       .trim()
-    // A word or two of a mark is no text to compare, and a hidden one is no text that a reader sees
+    // A mark is no text to compare, a sentence takes the lines its column gives it, and a hidden text is none that a reader sees
     if (
-      text.length < 6 ||
+      text.length < COMPARED_LENGTH.least ||
+      text.length > COMPARED_LENGTH.most ||
       !element.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })
     ) {
       continue
