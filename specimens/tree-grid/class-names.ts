@@ -74,9 +74,14 @@ export const CHEVRON_OPEN_CLASS = 'rotate-0'
 export const BADGE_CLASS =
   'ms-0 sm:ms-2 shrink-0 rounded-full border border-white/20 px-2 py-0.5 text-xs text-neutral-400'
 
-/** The shape of a row as the state key holds it still: the task and one short column, since the key's sample is narrow. */
+/**
+ * The shape of a row as the state key holds it still: the task and the due column, which is as wide as the live grid's
+ * (3rem on a phone, 4.5rem from 640 px), so that the date has the room it has in the page. The sample's date cell is the
+ * live grid's own ({@link CELL_CLASS}), which keeps its words on one line (the review of round 3, `pr265-mi-101`,
+ * `pr265-wd-101`: a cell that wrapped broke "Mar 5" over two lines at every width).
+ */
 export const PINNED_ROW_SHAPE_CLASS =
-  'grid grid-cols-[minmax(0,1fr)_3rem] min-h-11 items-center border-b border-white/10 text-sm'
+  'grid grid-cols-[minmax(0,1fr)_3rem] sm:grid-cols-[minmax(0,1fr)_4.5rem] min-h-11 items-center border-b border-white/10 text-sm'
 
 /** The pinned looks of a row, one for each state of the key. */
 export const PINNED_ROW_CLASS = {
@@ -90,7 +95,3 @@ export const PINNED_ROW_CLASS = {
 /** The pinned look of one cell that has the keyboard. */
 export const PINNED_CELL_FOCUS_CLASS =
   'outline-2 -outline-offset-2 outline-white'
-
-/** The cell of a sample row, which holds one short word. */
-export const PINNED_CELL_CLASS =
-  'flex min-h-11 items-center px-2 text-xs text-neutral-400'

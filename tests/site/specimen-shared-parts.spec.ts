@@ -108,6 +108,177 @@ function readKeyStates(): KeyState[] {
 }
 
 /**
+ * Reads every key of the page by its heading, whatever drew it: a key is the section whose `h2` says "States", and a
+ * state of it is a `li` of its list (a `dl` item of words only is a state too, with no sample to find). It names each
+ * state that has no sample: no `aria-hidden` box in it, or one that draws nothing (no width or no height).
+ *
+ * It runs in the page, so it takes no closure: Playwright sends its source.
+ *
+ * @returns The name of each state that has no drawn sample, in the page's order; none for a page with no key or a key
+ * that holds a sample in every state.
+ *
+ * @example
+ * ```ts
+ * await page.evaluate(readStatesWithoutSample) // => ['Day on', 'Day off']
+ * ```
+ */
+function readStatesWithoutSample(): string[] {
+  const headings = [...document.querySelectorAll('h2')].filter(
+    (heading) => heading.textContent.trim() === 'States',
+  )
+  return headings.flatMap((heading) => {
+    const section = heading.closest('section') ?? heading.parentElement
+    const states = [...(section?.querySelectorAll('ul > li, dl > div') ?? [])]
+    return states
+      .filter(
+        (state) =>
+          ![...state.querySelectorAll('[aria-hidden="true"]')].some((box) => {
+            const { width, height } = box.getBoundingClientRect()
+            return width > 0 && height > 0
+          }),
+      )
+      .map(
+        (state) =>
+          state.querySelector('h3, dt')?.textContent.trim() ?? 'a state',
+      )
+  })
+}
+
+/** How many lines the text of a sample may take more than the same text takes in the live part of the page: none. */
+const MOST_EXTRA_LINES = 0
+
+/** One text that a key's sample draws and the live part draws too, with the lines it takes at each place. */
+interface SharedText {
+  /** The text, with its white space folded. */
+  readonly text: string
+  /** The most lines it takes in a sample of a key. */
+  readonly sampleLines: number
+  /** The most lines it takes in the live part of the page (outside every key). */
+  readonly liveLines: number
+}
+
+/**
+ * Finds the texts that a key's sample shares with the live part and counts the lines of each at the window the page has
+ * now. A text is the words of one element that holds words of its own; the sample is an `aria-hidden` box inside a key
+ * (the section whose `h2` says "States"), and the live part is every other element that a reader sees. The same words that
+ * take two lines in the key and one in the page show a sample that is not the thing it names (the review of round 3:
+ * "Mar 5" over "Mar" and "5"; "Notes on tide tables" over two lines at 1280px).
+ *
+ * It runs in the page, so it takes no closure: Playwright sends its source.
+ *
+ * @returns One entry for each text found in both places.
+ *
+ * @example
+ * ```ts
+ * await page.evaluate(readSharedTexts) // => [{ text: 'Mar 5', sampleLines: 2, liveLines: 1 }]
+ * ```
+ */
+function readSharedTexts(): SharedText[] {
+  const keySections = [...document.querySelectorAll('h2')]
+    .filter((heading) => heading.textContent.trim() === 'States')
+    .map((heading) => heading.closest('section') ?? heading.parentElement)
+  /**
+   * Counts the lines that the words of one element take: the distinct rows of the boxes of its own text.
+   *
+   * @param element - An element that holds words of its own.
+   * @returns The number of lines.
+   */
+  const linesOf = (element: Element): number => {
+    const centres: number[] = []
+    for (const node of element.childNodes) {
+      // Only the element's own words count, not those of an element inside it
+      if (
+        node.nodeType !== Node.TEXT_NODE ||
+        (node.textContent ?? '').trim() === ''
+      ) {
+        continue
+      }
+      const range = document.createRange()
+      range.selectNodeContents(node)
+      for (const box of range.getClientRects()) {
+        // A box of no width is a break, not a line
+        if (box.width > 0) {
+          centres.push(box.top + box.height / 2)
+        }
+      }
+    }
+    const rows: number[] = []
+    // A new row starts where the next box lies lower than half a line under the last one
+    for (const centre of centres.toSorted((first, second) => first - second)) {
+      const last = rows.at(-1)
+      if (last === undefined || centre - last > 6) {
+        rows.push(centre)
+      }
+    }
+    return rows.length
+  }
+  const sampleLines = new Map<string, number>()
+  const liveLines = new Map<string, number>()
+  // Each element that holds words of its own, once
+  for (const element of document.querySelectorAll('body *')) {
+    const text = [...element.childNodes]
+      .filter((node) => node.nodeType === Node.TEXT_NODE)
+      .map((node) => node.textContent ?? '')
+      .join(' ')
+      .replaceAll(/\s+/gu, ' ')
+      .trim()
+    // A word or two of a mark is no text to compare, and a hidden one is no text that a reader sees
+    if (
+      text.length < 6 ||
+      !element.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })
+    ) {
+      continue
+    }
+    const isInSample = keySections.some(
+      (section) =>
+        section?.contains(element) === true &&
+        element.closest('[aria-hidden="true"]') !== null,
+    )
+    const isInKey = keySections.some(
+      (section) => section?.contains(element) === true,
+    )
+    const isInHiddenBox = element.closest('[aria-hidden="true"]') !== null
+    const lines = linesOf(element)
+    // The live part is what a reader reads outside every key; the key's own words and any picture are no part of it
+    if (!isInKey && !isInHiddenBox) {
+      liveLines.set(text, Math.max(liveLines.get(text) ?? 0, lines))
+    }
+    if (isInSample) {
+      sampleLines.set(text, Math.max(sampleLines.get(text) ?? 0, lines))
+    }
+  }
+  return [...sampleLines].flatMap(([text, lines]) => {
+    const live = liveLines.get(text)
+    return live === undefined
+      ? []
+      : [{ text, sampleLines: lines, liveLines: live }]
+  })
+}
+
+/**
+ * Names the texts that take more lines in a key's sample than in the live part, as one line each.
+ *
+ * @param texts - What the page measured: {@link readSharedTexts}.
+ * @returns One line for each text that breaks more in the sample than where the page draws it.
+ *
+ * @example
+ * ```ts
+ * extraLinesOf([{ text: 'Mar 5', sampleLines: 2, liveLines: 1 }]) // => ['"Mar 5" takes 2 lines in a sample and 1 in the page']
+ * ```
+ */
+function extraLinesOf(texts: readonly SharedText[]): string[] {
+  return texts
+    .filter(
+      ({ sampleLines, liveLines }) =>
+        sampleLines > liveLines + MOST_EXTRA_LINES,
+    )
+    .map(
+      ({ text, sampleLines, liveLines }) =>
+        `"${text}" takes ${String(sampleLines)} lines in a sample and ${String(liveLines)} in the page`,
+    )
+}
+
+/**
  * Judges one state of a key: a sample beside its words (not over them), a sample squeezed under its column, words
  * narrower than a column, a sample that spills out of its state, a state drawn as a card, and a state with more than 80 px
  * of empty room under its words.
@@ -256,6 +427,99 @@ test(
     )
     expect(faults.join('\n')).toContain('Stepper: the state is drawn as a card')
     expect(faults.join('\n')).toContain('Stepper: the words are')
+  },
+)
+
+// Every state of every key holds a drawn sample, in parts of ten pages so that the part that fails names itself
+for (const part of pagesInParts(SPECIMEN_PAGES)) {
+  test(
+    `every state of the States key of the specimens ${part.name} holds a sample that is drawn, never words alone`,
+    { tag: '@desktop' },
+    async ({ page }) => {
+      // Arrange
+      test.setTimeout(MS_PER_PAGE * part.addresses.length)
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      await page.setViewportSize({ width: WIDTHS_PX[3], height: 800 })
+      const faults: string[] = []
+
+      // Act
+      for (const address of part.addresses) {
+        await openWhole(page, address)
+        const stateNames = await page.evaluate(readStatesWithoutSample)
+        faults.push(
+          ...stateNames.map((name) => `${address}: "${name}" has no sample`),
+        )
+      }
+
+      // Assert
+      expect(faults).toEqual([])
+    },
+  )
+}
+
+// The words of a sample take no more lines than the same words in the live part, at each window
+for (const part of pagesInParts(SPECIMEN_PAGES)) {
+  test(
+    `the words of a sample of the States key of the specimens ${part.name} break no more than the same words in the page`,
+    { tag: '@desktop' },
+    async ({ page }) => {
+      // Arrange
+      test.setTimeout(MS_PER_PAGE * part.addresses.length)
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      const faults: string[] = []
+
+      // Act
+      for (const address of part.addresses) {
+        await page.setViewportSize({ width: WIDTHS_PX[3], height: 800 })
+        await openWhole(page, address)
+        // The words are counted again at each window, with no reload: the page lays itself out again
+        for (const width of WIDTHS_PX) {
+          await page.setViewportSize({ width, height: 800 })
+          const texts = await page.evaluate(readSharedTexts)
+          faults.push(
+            ...extraLinesOf(texts).map(
+              (fault) => `${address} at ${String(width)}: ${fault}`,
+            ),
+          )
+        }
+      }
+
+      // Assert
+      expect(faults).toEqual([])
+    },
+  )
+}
+
+test(
+  'a key of words alone and a sample that breaks a date over two lines where the page keeps it on one are found by the reads',
+  { tag: '@desktop' },
+  async ({ page }) => {
+    // Arrange
+    await page.setViewportSize({ width: 800, height: 600 })
+    await page.setContent(`
+    <main>
+      <p>Due on Mar 5 by the team</p>
+      <section>
+        <h2>States</h2>
+        <ul style="list-style:none;padding:0;width:120px">
+          <li><div aria-hidden="true"><span style="display:block;width:40px">Due on Mar 5 by the team</span></div><h3>Rest</h3><p>A row.</p></li>
+        </ul>
+        <dl><div><dt>Words only</dt><dd>No picture here.</dd></div></dl>
+      </section>
+    </main>`)
+
+    // Act
+    const withoutSample = await page.evaluate(readStatesWithoutSample)
+    const texts = await page.evaluate(readSharedTexts)
+
+    // Assert
+    expect(withoutSample).toEqual(['Words only'])
+    // The count of lines of the narrow sample is the machine's own (its face), so the line says "more than one" and the page "1"
+    expect(extraLinesOf(texts)).toEqual([
+      expect.stringMatching(
+        /^"Due on Mar 5 by the team" takes [2-9] lines in a sample and 1 in the page$/u,
+      ),
+    ])
   },
 )
 

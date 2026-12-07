@@ -1637,8 +1637,22 @@ and inline drawers) or in a narrow column needs nothing of its own: the list has
   key drawn the old way to prove the measure.
 - The live specimen is the real thing, and the key is the page naming what each look is. A sample is held in its state
   by plain classes, not by the pointer, the keyboard or the board.
-- A sample is a picture: `aria-hidden`, with nothing in it that takes focus, so that it is never a Tab stop
-  (`tests/site/specimen-keyboard.spec.ts`).
+- A sample is a picture: `aria-hidden` and `inert`, with nothing in it that takes focus, so that it is never a Tab stop
+  (`StateKeyList` draws every React sample so; a static key writes `inert` on the sample's box, or on the held copy that
+  holds a control, "Specimens: feedback, motion and states"). `tests/site/specimen-keyboard.spec.ts` fails on a Tab stop
+  in any held class and in any `aria-hidden` box: the Rest sample of `anti-design--page` (a live button and a field) was a
+  stop with neither.
+- **Every state of the key has a sample, and a key names only states.** The section whose `h2` says "States" is a list
+  of items, each a pinned sample over its name and its sentence: a `dl` of cards of words (the menu bar extra's five bars
+  and the five recurring-event pages had one) shows no state. A name that is no state of the thing (a width that stays,
+  "Small screens"; a line the page writes, "Next added") is not in the key, or its sample shows what it names (two pills
+  of one width). Proof: `tests/site/specimen-shared-parts.spec.ts` reads every specimen page for a `States` heading, React
+  or static, and fails on an item with no drawn `aria-hidden` box.
+- **A sample's words break as the page's own.** The same words that take one line in the live part take no more than one
+  in a sample, at 342, 390, 768 and 1280px: a date in a cell that wraps ("Mar" over "5"), a title in a column of 100px,
+  a heading that takes two lines in a sample and one in the page are a picture of a thing the thing is not. A sample
+  takes the live part's own class list (`CELL_CLASS`, not a copy that wraps). Proof: `tests/site/specimen-shared-parts.spec.ts`
+  counts the lines of every text a key's sample shares with the live part.
 - A key of four states stands two and two (or four in a row), never three and one: where the shared list's three columns
   from 1024px would leave one card alone, the specimen sets two columns in its own `StateKey.tsx`
   (`lg:[&_ul]:grid-cols-2`). Proof: `tests/site/status-specimens.spec.ts` and `tests/site/applied-filters.spec.ts`.
@@ -1668,6 +1682,11 @@ both through `features/entry/EntryFirstScreen.astro`.
 - The first screen is rendered on the server for every variant at once; CSS shows the one that `data-entry-variant`
   names, which the inline head line sets from `?variant=` before the first paint.
 - The measures of "The first screen" and "The stage" hold on every page that uses it.
+- **An entry opens on its own variant.** The order of an entry's variants is `position` in their files; where positions do
+  not say, the entry's own variants (`origin: original`) come before the finds and the trials, each group by title.
+  Variants with no position sorted by title alone, so Menu bar extra opened on "Icon ring", a tried idea, with its own
+  "Menu bar extra states" third, and Toast on "Outlined toast with a corner badge" (`pr242-dr-102`: 21 entries opened on a
+  find or a trial). A variant that should come first writes `position: 1`. Proof: `lib/catalog.test.ts`.
 
 ## Colours
 
@@ -2298,11 +2317,15 @@ no list of exceptions kept in a test.
   that also names a held-on class (`.is-hover`) is split in two: the held-on class stays outside the media query, so
   that the picture of the state is the same on every device. Test: `specimen-rules.test.ts`.
 - **A held-on state is a picture.** A specimen shows a state that can only be reached by acting (hover, focus, press,
-  drag) held on by a class (`is-hover`, `is-focus`, `is-active`) beside its name, as the state key does ("State
-  key"). A held-on copy of the focus is `inert`, so that Tab never lands on a control that already looks focused,
-  a press on it takes no focus, and the accessibility tree does not list a second copy of the control. Tests:
-  `specimen-rules.test.ts`, and the walk of `tests/site/specimen-keyboard.spec.ts`, which fails on a Tab stop inside
-  `.is-focus`.
+  drag) held on by a class (`is-hover`, `is-focus`, `is-active`, `is-pressed`, `is-press`, `is-drag`: the one list is
+  `lib/held-states.ts`) beside its name, as the state key does ("State key"). A held-on copy of any of them is `inert`,
+  so that Tab never lands on a control that already looks hovered, pressed or focused, a press on it takes no focus, and
+  the accessibility tree does not list a second copy of the control; `inert` stands on the outermost held element that
+  holds a control. A copy that is only `aria-hidden` with a live link or button inside is still a Tab stop. The round-3
+  review found 135 static files with a live copy of a hover or a press while only `is-focus` was read
+  (`pr218-wd-101`, `pr218-dr-101`, `pr242-wd-103`). Tests: `specimen-rules.test.ts` (every static specimen, every held
+  class, proved on a copy of each kind), and the walk of `tests/site/specimen-keyboard.spec.ts`, which fails on a Tab stop
+  inside any held class and inside any `aria-hidden` box (a key's sample too).
 - **Every control answers a mouse.** With a mouse, each operable control of a specimen (a button, a summary, a link
   with an address, a tab, a menu item, an option, a switch, and the label that draws a check box or a radio) shows
   three things, all of them at 1280 px wide and with no preference about motion: a **hover** (a shade lighter, under
@@ -2317,7 +2340,13 @@ no list of exceptions kept in a test.
   part once (`QUIET_BUTTON_CLASS` in `specimens/shared/class-names.ts`), never a copy of it in each specimen. Test:
   `tests/site/specimen-feedback.spec.ts` moves a mouse over every control of every specimen page and compares the pictures
   of the control at rest, hovered and pressed. A check box that the browser draws itself, with no label round it, answers
-  a mouse in the browser's own way and is left to it.
+  a mouse in the browser's own way and is left to it. **The walk reads the controls that a label or Base UI draws:**
+  a Base UI radio and check box is a `span role="radio"` or `role="checkbox"` (not a `button`), and a static specimen
+  hides its input with `.sp input.vh { pointer-events: none }` and lets its `label` draw the choice, so the walk asks the
+  pointer of the element that draws the control (the label) and not of the hidden input: it read the input and passed every
+  lit tile, pill and square that showed no hover (the review of round 3, `pr272-mi-101`, `pr268-vl-104`, `pr319-vl-101`: the
+  walk listed 135 pages that it had passed). Proof: `tests/site/specimen-feedback.spec.ts` builds a lit radio and a lit
+  label with no hover and finds both.
 - **A control that stays lit shows a hover of its own, and a press stands after the hover.** The current page, the open
   popup's trigger, a pressed toggle and a ready key cap already stand on a lit ground, and a hover that is the same
   ground (`hover:bg-white/10` under `aria-[current=page]:bg-white/10`) shows nothing: eight specimens had it. The lit
@@ -2325,7 +2354,11 @@ no list of exceptions kept in a test.
   button laid over a pill or a ring carries the shade itself (`OVERLAY_BUTTON_CLASS`, `specimens/menu-bar-extra/class-names.ts`):
   the pointer is on the button, and the box under it eases nothing the button can be asked about. In a style sheet of a
   static specimen the `:active` rule stands after the `:hover` rule, since a pressed control is hovered too and the later
-  rule of equal weight wins; `summary:hover` written last made the press look like the hover. Test:
+  rule of equal weight wins; `summary:hover` written last made the press look like the hover. A choice that a label draws
+  and that is lit by `:has(input:checked)` (specificity 0,3,1) outranks the label's `:hover` and `:active`, so the lit look
+  writes its own (`:has(input:checked):hover`, `:has(input:checked):active`); in a class list, `data-checked:` beats `hover:`
+  and the lit hover is `data-checked:hover:` and never the lit colour again (`data-checked:hover:bg-neutral-100` under
+  `data-checked:bg-neutral-100` was the shared choice switch, 24 pages). Test:
   `tests/site/specimen-feedback.spec.ts`.
 - **A dim control keeps its words at 4.5 to 1.** An `aria-disabled` control is no `disabled` one, so axe reads its words
   (`color-contrast`), and a sample of the key is no control at all: the Apply button dimmed as 45% of a light ground with
