@@ -228,7 +228,11 @@ export default function UndoLinks({
           </div>
         </section>
         <div className={TOAST_SLOT_CLASS}>
-          <div className={UNDO_LIVE_BOX_CLASS} role="status">
+          <div
+            className={UNDO_LIVE_BOX_CLASS}
+            data-open-by-design="the entry is the toast itself: the page arrives with one workspace in the trash and its toast on screen"
+            role="status"
+          >
             {/* A toast that goes out stays under the one that comes, until its move is over */}
             {layers.map(({ toast: shownToast, phase }) => (
               <UndoToastCard

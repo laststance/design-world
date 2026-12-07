@@ -80,7 +80,11 @@ export function SuggestionCard({
         >
           <path d="M12 2l1.8 5.6L19.5 9l-5.7 1.4L12 16l-1.8-5.6L4.5 9l5.7-1.4zM19 15l.9 2.6L22.5 18.5l-2.6.9L19 22l-.9-2.6-2.6-.9 2.6-.9z" />
         </svg>
-        <p className="flex-1 pt-2.5 text-[15px] leading-snug" role="status">
+        <p
+          className="flex-1 pt-2.5 text-[15px] leading-snug"
+          data-open-by-design="the entry is the suggestion itself: the page arrives with the card offered, as the assistant would raise it"
+          role="status"
+        >
           {phase === 'offered'
             ? 'You have two meetings left today. Shall I play the Quiet afternoon playlist?'
             : 'Playing the Quiet afternoon playlist.'}

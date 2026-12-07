@@ -137,7 +137,11 @@ export default function OutlinedBadge({
         </div>
         {/* The two live regions are on the page before any words come, so that a screen reader hears them when they do */}
         <div className={TOAST_SLOT_CLASS}>
-          <div className={LIVE_BOX_CLASS} role="status">
+          <div
+            className={LIVE_BOX_CLASS}
+            data-open-by-design="the entry is the toast itself: the page arrives with the message on screen, as the app would show it after a save"
+            role="status"
+          >
             {shown?.kind === 'error' ? null : toast}
           </div>
           <div className={LIVE_BOX_CLASS} role="alert">

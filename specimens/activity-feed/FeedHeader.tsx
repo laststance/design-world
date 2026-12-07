@@ -50,7 +50,7 @@ export function FeedHeader({
             {phaseName}
           </strong>{' '}
           · Unread:{' '}
-          <strong className="font-semibold text-neutral-50">
+          <strong className="font-semibold text-neutral-50 tabular-nums">
             {unreadCount}
           </strong>
         </p>

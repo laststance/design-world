@@ -90,7 +90,11 @@ export default function PromoCorner({
         />
         {/* The card stands in a slot of its own above the key, as tall as the card, so that it lies over no sample */}
         <div className={PROMO_SLOT_CLASS}>
-          <div className={LIVE_BOX_CLASS} role="status">
+          <div
+            className={LIVE_BOX_CLASS}
+            data-open-by-design="the entry is the promo card itself: the page arrives with the offer on screen, as the app would raise it"
+            role="status"
+          >
             {state.isDismissed ? null : (
               <div className={CARD_CLASS} data-kind="promo">
                 <div className={CARD_ROW_CLASS}>

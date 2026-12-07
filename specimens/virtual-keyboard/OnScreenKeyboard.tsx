@@ -273,7 +273,11 @@ export default function OnScreenKeyboard({
           <span className={STATUS_LABEL_CLASS}>Last key: </span>
           {state.lastKey ?? 'none yet'}
         </p>
-        <p className={STATUS_LINE_CLASS} role="status">
+        <p
+          className={STATUS_LINE_CLASS}
+          data-open-by-design="the entry is the raised keyboard itself: the page arrives with a field focused and the keyboard up"
+          role="status"
+        >
           <span className={STATUS_LABEL_CLASS}>Status: </span>
           {state.message}
         </p>

@@ -86,7 +86,11 @@ export function UndoToastCard({
       {/* Only a move has somewhere to go and something to undo */}
       {toast.kind === 'moved' ? (
         <div className={FOLLOW_UPS_CLASS}>
-          <Button className={FOLLOW_UP_CLASS} onClick={onGoToTrash}>
+          <Button
+            className={FOLLOW_UP_CLASS}
+            data-scrolls-by-design="Go to trash puts the focus on the trash's heading, which scrolls the app to it"
+            onClick={onGoToTrash}
+          >
             <span className={FOLLOW_UP_WORDS_CLASS}>Go to trash</span>
           </Button>
           <span aria-hidden="true" className={SEPARATOR_CLASS} />
