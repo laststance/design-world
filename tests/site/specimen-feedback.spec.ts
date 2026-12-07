@@ -94,3 +94,43 @@ test(
     ])
   },
 )
+
+test(
+  'the feedback walk reads a Base UI radio and a check box that a label draws with a hidden input, and reports the lit one that shows no hover',
+  { tag: '@chromium' },
+  async ({ page }) => {
+    // Arrange
+    await page.setViewportSize({ width: 800, height: 600 })
+    await page.setContent(`
+    <style>
+      body { margin: 24px; font: 16px sans-serif; background: #111; color: #eee; }
+      [role="radio"], label.tile { display: inline-block; margin: 8px; padding: 12px 20px; border: 1px solid #555; background: #222; color: #eee; }
+      input.vh { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+      [role="radio"][aria-checked="true"], label.tile:has(input:checked) { background: #335; }
+      @media (prefers-reduced-motion: no-preference) {
+        [role="radio"], label.tile { transition: background-color 150ms, filter 150ms; }
+      }
+      @media (hover: hover) {
+        [role="radio"]:not([aria-checked="true"]):hover, label.tile:not(:has(input:checked)):hover, #lit-answers:hover, label.tile.answers:hover { background: #446; }
+      }
+      [role="radio"]:active, label.tile:active { filter: brightness(0.7); }
+    </style>
+    <span role="radio" aria-checked="false" id="radio-off">Radio off</span>
+    <span role="radio" aria-checked="true" id="radio-lit">Radio lit</span>
+    <span role="radio" aria-checked="true" id="lit-answers">Radio lit that answers</span>
+    <label class="tile"><input class="vh" type="radio" name="tile-off" id="tile-off">Tile off</label>
+    <label class="tile"><input class="vh" type="radio" name="tile-lit" id="tile-lit" checked>Tile lit</label>
+    <label class="tile answers"><input class="vh" type="radio" name="tile-lit-answers" id="tile-lit-answers" checked>Tile lit that answers</label>
+  `)
+
+    // Act
+    const problems = await feedbackProblemsOf(page)
+
+    // Assert
+    expect(problems).toEqual([
+      'span#radio-lit "Radio lit": it shows no hover',
+      'input#tile-lit.vh "": it shows no hover',
+    ])
+  },
+)
+

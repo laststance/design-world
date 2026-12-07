@@ -1337,6 +1337,75 @@ test('shows the variants without a position after those that have one, by title'
   ])
 })
 
+test('opens an entry on its own variant when positions do not say, before a find or a trial that sorts first by title', () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
+    variantFiles: [
+      {
+        ...INLINE_FILE,
+        data: {
+          ...INLINE_DATA,
+          title: 'A corner badge',
+          origin: 'found',
+          sourceHash: 'a'.repeat(64),
+        },
+      },
+      {
+        ...PUSH_FILE,
+        data: {
+          ...PUSH_DATA,
+          title: 'Another idea',
+          origin: 'trial',
+          sourceHash: 'b'.repeat(64),
+        },
+      },
+      OVERLAY_FILE,
+    ],
+  })
+  const drawer = entryTitled(catalog, 'Drawer')
+
+  // Act
+  const variantIds = drawer
+    ? shownVariantsOf(catalog, drawer).map((variant) => variant.id)
+    : []
+
+  // Assert
+  expect(variantIds).toEqual([
+    'drawer--overlay',
+    'drawer--inline',
+    'drawer--push',
+  ])
+})
+
+test("lets a position put a find before the entry's own variant", () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
+    variantFiles: [
+      OVERLAY_FILE,
+      {
+        ...INLINE_FILE,
+        data: {
+          ...INLINE_DATA,
+          origin: 'found',
+          sourceHash: 'a'.repeat(64),
+          position: 1,
+        },
+      },
+    ],
+  })
+  const drawer = entryTitled(catalog, 'Drawer')
+
+  // Act
+  const variantIds = drawer
+    ? shownVariantsOf(catalog, drawer).map((variant) => variant.id)
+    : []
+
+  // Assert
+  expect(variantIds).toEqual(['drawer--inline', 'drawer--overlay'])
+})
+
 test('fails on two variants of an entry at the same place, naming the second file and the first', () => {
   // Arrange
   const variantFiles: VariantFile[] = [
