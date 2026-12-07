@@ -64,7 +64,10 @@ export function ScrollTools({
           </strong>
         </p>
         <p className="mt-1 text-sm text-neutral-100">
-          Page offset <span data-scroll-top="">{Math.round(scrollTop)}</span>{' '}
+          Page offset{' '}
+          <span className="tabular-nums" data-scroll-top="">
+            {Math.round(scrollTop)}
+          </span>{' '}
           px. Last move: {DIRECTION_WORDS[direction]}.
         </p>
       </div>

@@ -43,7 +43,7 @@ export function Results({ files }: ResultsProps): ReactElement {
     >
       <h2 className={PANEL_HEADING_CLASS} id="results-heading">
         Matching files:{' '}
-        <span data-result-count="">
+        <span className="tabular-nums" data-result-count="">
           {files.length} of {DOCUMENTS.length}
         </span>
       </h2>

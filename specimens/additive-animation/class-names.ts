@@ -45,8 +45,8 @@ export const TONE_PATH_CLASS = {
   add: 'stroke-emerald-300',
 } as const
 
-/** The readout under a field. */
-export const READOUT_CLASS = 'text-xs text-neutral-200'
+/** The readout under a field: its place and its count of jumps change in place, so its figures are tabular. */
+export const READOUT_CLASS = 'text-xs text-neutral-200 tabular-nums'
 
 /** The sentence under a readout. */
 export const LANE_NOTE_CLASS = 'text-sm text-neutral-300'

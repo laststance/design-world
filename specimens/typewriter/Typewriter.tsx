@@ -6,6 +6,7 @@ import { EffectStatus } from '../shared/EffectStatus.tsx'
 import {
   EYEBROW_CLASS,
   PAGE_COLUMN_CLASS,
+  STATUS_PANEL_CLASS,
   SUBLINE_CLASS,
 } from '../shared/transport-class-names.ts'
 import { useReducedMotion } from '../shared/use-reduced-motion.ts'
@@ -89,6 +90,7 @@ export default function Typewriter(): ReactElement {
           <EffectStatus
             detail={`Line ${String(state.lineIndex + 1)} of ${String(LINES.length)}`}
             message={state.message}
+            panelClassName={`${STATUS_PANEL_CLASS} tabular-nums`}
             phaseName={PHASE_NAMES[phase]}
           />
           <TypewriterControls

@@ -116,7 +116,12 @@ function phase(): string {
  * @returns The text.
  */
 function message(): string {
-  return container.querySelector('p[role="status"]')?.textContent ?? ''
+  // The page joins each number to its unit with a no-break space, which the sentence's own words do not hold
+  return (
+    container
+      .querySelector('p[role="status"]')
+      ?.textContent?.replaceAll('\u00a0', ' ') ?? ''
+  )
 }
 
 /**

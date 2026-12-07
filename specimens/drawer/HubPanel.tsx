@@ -180,7 +180,7 @@ export function HubPanel({
           </span>
         </Button>
         <div className="flex items-center justify-between gap-2">
-          <p className="text-sm text-neutral-300">
+          <p className="text-sm text-neutral-300 tabular-nums">
             {pickIndex + 1} of {STAFF_PICK_IDS.length}
           </p>
           <Button

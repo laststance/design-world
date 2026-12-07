@@ -108,7 +108,9 @@ export function SheetBody({
           {trail.facts.map(([term, value]) => (
             <div className={FACT_ROW_CLASS} key={term}>
               <dt className="text-neutral-300">{term}</dt>
-              <dd className="font-medium text-neutral-50">{value}</dd>
+              <dd className="font-medium text-neutral-50 tabular-nums">
+                {value}
+              </dd>
             </div>
           ))}
         </dl>

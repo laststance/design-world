@@ -20,7 +20,7 @@ export const PINNED_DIAL_FOCUS_CLASS =
 
 /** A number on the face: a circle of an eighth of the face, which a hand can end on. */
 export const NUMBER_CLASS =
-  'absolute flex size-[12cqw] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full text-[max(13px,6cqw)] text-neutral-100 hover:bg-white/10 data-closed:text-neutral-400 data-closed:line-through data-closed:hover:bg-transparent'
+  'absolute flex size-[12cqw] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full text-[max(13px,6cqw)] text-neutral-100 tabular-nums hover:bg-white/10 data-closed:text-neutral-400 data-closed:line-through data-closed:hover:bg-transparent'
 
 /** A number pinned as the pointer is over it. */
 export const PINNED_NUMBER_HOVER_CLASS = 'bg-white/10'

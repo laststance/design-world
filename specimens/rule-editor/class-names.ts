@@ -128,8 +128,8 @@ export const GROUP_ACTIONS_CLASS = 'ml-auto flex gap-1'
 export const EMPTY_RULES_CLASS =
   'flex flex-col items-start gap-3 rounded-lg border border-dashed border-white/25 px-3 py-4 text-sm text-neutral-300 sm:flex-row sm:items-center sm:justify-between'
 
-/** The line under the rows that says how many of the most rows are used. */
-export const CAPTION_CLASS = 'mt-3 text-xs text-neutral-300'
+/** The line under the rows that says how many of the most rows are used; the count changes in place, so its figures are tabular. */
+export const CAPTION_CLASS = 'mt-3 text-xs text-neutral-300 tabular-nums'
 
 /** The list of results: two columns from 640 px up. */
 export const RESULTS_LIST_CLASS = 'mt-3 grid gap-2 sm:grid-cols-2'
