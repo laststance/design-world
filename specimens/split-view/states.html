@@ -279,7 +279,7 @@
     min-width: 0;
     padding: 16px;
     border: 1px solid #2e2e2e;
-    border-radius: 12px;
+    border-radius: 16px;
     background: #141414;
     overflow-wrap: anywhere;
   }
@@ -442,7 +442,8 @@
     grid-template-columns: 9rem 8px minmax(0, 1fr);
     min-height: 176px;
     border: 1px solid #6a6a6a;
-    border-radius: 10px;
+    /* 12px: a row of 6px sits 5px in from the edge (1px border and 4px of pane padding), and 6px + 5px is under it */
+    border-radius: 12px;
     overflow: hidden;
     background: #101010;
   }
@@ -452,7 +453,7 @@
   }
   .sp .lone {
     border: 1px solid #6a6a6a;
-    border-radius: 10px;
+    border-radius: 12px;
     background: #101010;
   }
   .sp .dp {
@@ -562,8 +563,9 @@
   }
   .sp .tip {
     position: absolute;
-    right: 8px;
-    bottom: 8px;
+    /* 12px in from the edge, as far as the frame's corner, so the 6px label is under it */
+    right: 12px;
+    bottom: 12px;
     padding: 2px 8px;
     border: 1px solid #7cb7ff;
     border-radius: 6px;
@@ -594,7 +596,8 @@
     gap: 4px;
     align-content: start;
     min-height: 132px;
-    padding: 8px;
+    /* 10px of padding and a 1px border leave 11px, more than the 10px corner, so the 6px row is under it */
+    padding: 10px;
     border: 1px solid #6a6a6a;
     border-radius: 10px;
     background: #101010;

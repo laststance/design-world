@@ -331,7 +331,8 @@
     display: grid;
     gap: 8px;
     min-width: 0;
-    padding: 8px;
+    /* 10px of padding and a 1px border leave 11px, more than the frame's 10px corner, so the 6px regions inside are under it */
+    padding: 10px;
     border: 1px solid #8a8a8a;
     border-radius: 10px;
     background: #0a0a0a;

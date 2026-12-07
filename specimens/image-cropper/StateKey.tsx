@@ -44,7 +44,7 @@ function MiniStage({
 }: MiniStageProps): ReactElement {
   return (
     <div
-      className={`relative aspect-[3/2] w-full overflow-hidden rounded-md border border-white/15 bg-linear-to-b from-indigo-900 via-purple-700 to-orange-400 ${extraClass}`}
+      className={`relative aspect-[3/2] w-full overflow-hidden rounded-[10px] border border-white/15 bg-linear-to-b from-indigo-900 via-purple-700 to-orange-400 ${extraClass}`}
       data-sample={id}
     >
       {children}

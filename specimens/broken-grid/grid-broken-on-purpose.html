@@ -247,7 +247,8 @@
     gap: 10px;
   }
 
-  /* The board draws the grid underneath: six tracks with a gap, as faint bands. */
+  /* The board draws the grid underneath: six tracks with a gap, as faint bands. Its corner is 6px and every piece on it is 4px,
+     so that a piece a few pixels off its track (the slip) still sits under the corner that holds it. */
   .sp .board {
     --g: 6px;
     position: relative;
@@ -255,7 +256,7 @@
     padding: 8px;
     overflow: hidden;
     border: 1px solid #4a4a4a;
-    border-radius: 8px;
+    border-radius: 6px;
     background: #0f0f0f;
   }
   .sp .lines {
@@ -282,7 +283,7 @@
   /* Pieces: a drawn picture, a text card and bars where lines of text would be. */
   .sp .img {
     display: block;
-    border-radius: 6px;
+    border-radius: 4px;
     background: linear-gradient(135deg, #3b5bdb, #9c36b5 60%, #e8590c);
   }
   .sp .card {
@@ -291,7 +292,7 @@
     align-content: start;
     min-width: 0;
     padding: 6px 8px;
-    border-radius: 6px;
+    border-radius: 4px;
     background: #2b3a55;
     color: #e6eeff;
     font-size: 0.8125rem;
@@ -380,7 +381,7 @@
   .sp .mess i {
     display: block;
     border: 2px solid #0f0f0f;
-    border-radius: 6px;
+    border-radius: 4px;
     opacity: 0.9;
   }
   .sp .m1 {
@@ -410,7 +411,7 @@
     min-width: 0;
     padding: 4px 8px;
     border: 2px solid #0f0f0f;
-    border-radius: 6px;
+    border-radius: 4px;
     font-size: 0.8125rem;
     line-height: 1.3;
   }

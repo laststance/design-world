@@ -182,7 +182,7 @@ export const COVER_CLASS =
 
 /** The pulse of a loading picture's skeleton. */
 export const SKELETON_CLASS =
-  'h-3/5 w-3/5 rounded-lg bg-white/10 motion-safe:animate-pulse'
+  'h-3/5 w-3/5 rounded-md bg-white/10 motion-safe:animate-pulse'
 
 /** The words of the failed picture's cover. */
 export const ERROR_TEXT_CLASS = 'text-sm font-medium text-rose-300'

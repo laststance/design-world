@@ -34,13 +34,16 @@ export const PINNED_PULL_DOWN_CLASS = {
   open: 'border-white/10 bg-neutral-500 text-neutral-50',
 } as const
 
-/** The popup of the New menu: a darker grey panel with a thin edge, narrower type than the web menus use. */
+/**
+ * The popup of the New menu: a darker grey panel with a thin edge, narrower type than the web menus use. Its corner is
+ * 11 px, the item's 6 px plus the 5 px of padding and edge between them, so that a highlighted item is concentric with it.
+ */
 export const PULL_DOWN_POPUP_CLASS =
-  'min-w-52 max-w-[calc(100vw-1.5rem)] origin-(--transform-origin) rounded-lg border border-white/15 bg-neutral-800 p-1 text-[13px] text-neutral-50 shadow-[0_12px_36px_rgb(0_0_0/0.6)] outline-none data-ending-style:opacity-0 data-starting-style:opacity-0 motion-safe:transition-opacity motion-safe:duration-100'
+  'min-w-52 max-w-[calc(100vw-1.5rem)] origin-(--transform-origin) rounded-[11px] border border-white/15 bg-neutral-800 p-1 text-[13px] text-neutral-50 shadow-[0_12px_36px_rgb(0_0_0/0.6)] outline-none data-ending-style:opacity-0 data-starting-style:opacity-0 motion-safe:transition-opacity motion-safe:duration-100'
 
 /** The popup as the state key holds it still. */
 export const PINNED_PULL_DOWN_POPUP_CLASS =
-  'w-full rounded-lg border border-white/15 bg-neutral-800 p-1 text-[13px] text-neutral-50 shadow-[0_12px_36px_rgb(0_0_0/0.6)]'
+  'w-full rounded-[11px] border border-white/15 bg-neutral-800 p-1 text-[13px] text-neutral-50 shadow-[0_12px_36px_rgb(0_0_0/0.6)]'
 
 /**
  * One command of the menu: 28 px tall, 44 px on a touch screen. The highlighted one (`data-highlighted`) fills with the
@@ -56,9 +59,12 @@ export const PULL_DOWN_SHORTCUT_CLASS =
 /** The thin line that splits the commands that make something from the ones that bring something in. */
 export const PULL_DOWN_SEPARATOR_CLASS = 'mx-1 my-1 h-px bg-white/15'
 
-/** The window the button lives in: a dark panel with rounded corners, a title bar, a toolbar and a list. */
+/**
+ * The window the button lives in: a dark panel with rounded corners, a title bar, a toolbar and a list. Its corner is
+ * 10 px, under the 12 px of the card that holds it and over the 8 px of the empty list inside it.
+ */
 export const WINDOW_CLASS =
-  'overflow-hidden rounded-xl border border-white/15 bg-neutral-900'
+  'overflow-hidden rounded-[10px] border border-white/15 bg-neutral-900'
 
 /** The title bar of the window: the three dots on the left, the name of the folder beside them. */
 export const TITLE_BAR_CLASS =

@@ -385,7 +385,7 @@
     height: 27.5rem;
     padding: 14px;
     overflow: hidden;
-    border-radius: 14px;
+    border-radius: 16px;
     background:
       radial-gradient(
         circle at 18% 66%,
@@ -820,7 +820,7 @@
     align-items: start;
     padding: 12px;
     border: 1px solid #2e2e2e;
-    border-radius: 14px;
+    border-radius: 24px;
     background: #141414;
   }
   /* A strip of the desktop picture with the material on it, so that a sample shows the tint */
@@ -829,8 +829,8 @@
     align-items: center;
     min-height: 6rem;
     padding: 12px;
-    /* The sheet's 10px corners and the 12px of padding round the strip's: 22px, concentric with the sheet's */
-    border-radius: 22px;
+    /* A square picture: a rounded one would have to be rounder than the 22px sheet it holds, and rounder than its card */
+    border-radius: 0;
     background:
       radial-gradient(
         circle at 18% 60%,
@@ -843,7 +843,8 @@
     display: grid;
     align-items: center;
     padding: 8px;
-    border-radius: 10px;
+    /* The row's 14px corners and the 8px of padding round the sheet's: 22px, concentric with the row's */
+    border-radius: 22px;
     background: rgba(12, 30, 42, 0.44);
     backdrop-filter: blur(20px) saturate(1.5);
     color: #eef3f6;

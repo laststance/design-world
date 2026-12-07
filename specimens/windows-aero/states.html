@@ -215,7 +215,7 @@
     min-width: 0;
     padding: 16px;
     border: 1px solid #2e2e2e;
-    border-radius: 12px;
+    border-radius: 16px;
     background: #141414;
     overflow-wrap: anywhere;
   }
@@ -394,6 +394,12 @@
   .sp .app {
     padding: 0 8px 8px;
     gap: 0;
+    /* 8px on all four corners: over the 6px of the body inside it, and over the 4px of the caption buttons 9px in */
+    border-radius: 8px;
+  }
+  .sp .glassy .tb {
+    /* The glass bar rounds its bottom corners as it does its top ones, so that a caption button 5px in is under them */
+    border-radius: 10px;
   }
   .sp .tb {
     display: flex;
@@ -485,7 +491,7 @@
     background: #f6f9fd;
     color: #12263f;
     border: 1px solid rgba(0, 30, 60, 0.6);
-    border-radius: 2px;
+    border-radius: 6px;
   }
   .sp .chip {
     border: 1px solid #7d93a8;

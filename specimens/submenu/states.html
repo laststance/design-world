@@ -233,7 +233,7 @@
     min-width: 0;
     padding: 16px;
     border: 1px solid #2e2e2e;
-    border-radius: 12px;
+    border-radius: 16px;
     background: #141414;
     overflow-wrap: anywhere;
   }
@@ -408,9 +408,10 @@
     gap: 2px;
     width: 100%;
     max-width: 14rem;
-    padding: 8px;
+    /* 9px of padding and a 1px border leave 10px, as much as the corner, so the 8px rows inside are under it */
+    padding: 9px;
     border: 1px solid #7a7a7a;
-    border-radius: 12px;
+    border-radius: 10px;
     background: #1f1f1f;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
   }
@@ -534,7 +535,8 @@
     display: none;
     position: absolute;
     z-index: 1;
-    top: -9px;
+    /* The menu's padding and border (10px) lift it, so that its first row stands level with the row that opens it */
+    top: -10px;
     left: calc(100% - 2px);
     width: 9.5rem;
     max-width: none;

@@ -4,9 +4,12 @@
  */
 import { PRESS_CLASS, RING_DARK_CLASS } from '../shared/screen-class-names.ts'
 
-/** The window: a rounded gradient panel that the round button overhangs at its lower edge. */
+/**
+ * The window: a rounded gradient panel that the round button overhangs at its lower edge. Its corner is 32px, so that a
+ * row of the source list, at the real 16px radius and 16px in from the edge, sits in a concentric corner (16px + 16px).
+ */
 export const UTILITY_WINDOW_CLASS =
-  'relative flex min-h-0 min-w-0 flex-1 flex-col rounded-[1.75rem] bg-linear-to-br from-teal-700 via-cyan-800 to-indigo-950 text-white ring-1 ring-white/20 md:flex-row'
+  'relative flex min-h-0 min-w-0 flex-1 flex-col rounded-[2rem] bg-linear-to-br from-teal-700 via-cyan-800 to-indigo-950 text-white ring-1 ring-white/20 md:flex-row'
 
 /** The source list: a column at the start from 768 px, a row of icons that scrolls by itself on a phone. */
 export const SOURCE_LIST_CLASS =

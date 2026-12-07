@@ -165,7 +165,7 @@
     min-width: 0;
     padding: 16px;
     border: 1px solid #2e2e2e;
-    border-radius: 12px;
+    border-radius: 16px;
     background: #141414;
     overflow-wrap: anywhere;
   }
@@ -329,8 +329,16 @@
     box-shadow: none;
     cursor: not-allowed;
   }
-  .sp .dial[open] .pl {
+  /* The two bars of the plus turn 45 degrees, so that the open dial's button draws a cross (the bars carry the turn, since a marker is read from what the element and its pseudo-elements draw) */
+  .sp .dial[open] .pl::before,
+  .sp .dial[open] .pl::after {
     transform: rotate(45deg);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .pl::before,
+    .sp .pl::after {
+      transition: transform 150ms ease-out;
+    }
   }
   .sp .dial ul {
     position: absolute;

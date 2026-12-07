@@ -315,7 +315,7 @@
     overflow: hidden;
     border: 1px solid rgba(255, 255, 255, 0.12);
     border-bottom: 0;
-    border-radius: 12px 12px 0 0;
+    border-radius: 16px 16px 0 0;
     background: #0b0f0d;
   }
   .bt-ln {
@@ -388,7 +388,8 @@
     display: grid;
     align-content: start;
     gap: 8px;
-    padding: 12px 12px 0 18px;
+    /* The fake card's 8px corner stands 17px from the mini window's 16px one: the room is wider than the corner */
+    padding: 16px 16px 0 18px;
     background: #17201d;
   }
   .bt-divider {
@@ -428,7 +429,7 @@
   }
   .bt-fake-card {
     height: 3rem;
-    border-radius: 8px;
+    border-radius: 5px;
     background: #22302b;
   }
 
@@ -447,7 +448,7 @@
     place-items: center;
     aspect-ratio: 1;
     border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 12px;
+    border-radius: 8px;
     background: rgba(255, 255, 255, 0.03);
   }
   .bt-lit {
@@ -488,7 +489,7 @@
   .bt-search {
     margin-bottom: 4px;
     border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 8px;
+    border-radius: 6px;
     color: #98a6a0;
   }
   .bt-search svg {
@@ -618,7 +619,7 @@
     align-items: start;
     padding: 12px;
     border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 14px;
+    border-radius: 32px;
     background: #0e1210;
   }
   .bt-sample {

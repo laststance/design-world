@@ -1000,8 +1000,9 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   allows: its own shape), a box that lies outside its holder (a badge on a corner), a holder with square corners (the next
   rounded box above holds), a pseudo-element, a ring or an outline that `box-shadow` or `outline` draws, and what lies
   inside an `svg`. One exemption, `data-own-shape="<why>"` on the element: the outer frame of a drawn device (a phone, a
-  tablet, a watch, a television) keeps the device's own corner, and so does the bad example of a specimen whose subject is
-  the fault (`border-radius`, "pinch"); what the device holds is still held to it. Measured on every specimen page at 342,
+  tablet, a watch, a television) keeps the device's own corner, so does an app icon's mask (its corner is a share of the
+  icon's own size, the subject of `app-icons`), and so does the bad example of a specimen whose subject is the fault
+  (`border-radius`, "pinch"); what the box holds is still held to it. Measured on every specimen page at 342,
   390, 768 and 1280px in parts of ten, with pages that are wrong in one way each (as round, rounder, off the concentric
   corner, a box that fills its holder, under the floor of 2px, inside a device) beside the right ones:
   `tests/site/specimen-shapes.spec.ts`. The first read of 2026-12-07 named 318 of 631 pages.

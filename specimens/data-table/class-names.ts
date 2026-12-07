@@ -212,7 +212,7 @@ export const STATUS_PANEL_CLASS =
 
 /** The frame of a sample in the key: a box of fixed height, so that the samples line up. */
 export const SAMPLE_FRAME_CLASS =
-  'flex min-h-14 items-center overflow-hidden rounded-md border border-white/10 bg-neutral-950'
+  'flex min-h-14 items-center overflow-hidden rounded-lg border border-white/10 bg-neutral-950'
 
 /** A sample of a body row: the row's own pieces laid out in a line, the way the cells lay them out. */
 export const SAMPLE_ROW_CLASS =

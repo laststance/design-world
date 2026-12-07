@@ -129,15 +129,15 @@ export const SPAN_REF_CLASS = 'text-neutral-100 group-data-[zoom=out]:hidden'
 
 /** A sample of the state key: a small panel in the pane's own look. */
 export const SAMPLE_CLASS =
-  'rounded-sm border border-white/10 bg-neutral-950 p-2 font-mono text-xs text-neutral-100'
+  'rounded-md border border-white/10 bg-neutral-950 p-2 font-mono text-xs text-neutral-100'
 
 /** A sample box, pinned as the choice. */
 export const SAMPLE_CHOSEN_BOX_CLASS =
-  'flex items-center gap-1.5 rounded-xs border border-emerald-300/70 bg-emerald-800 px-2 py-1.5 font-mono text-xs text-white ring-4 ring-yellow-300'
+  'flex items-center gap-1.5 rounded-sm border border-emerald-300/70 bg-emerald-800 px-2 py-1.5 font-mono text-xs text-white ring-4 ring-yellow-300'
 
 /** A sample box that is not the choice. */
 export const SAMPLE_BOX_CLASS =
-  'flex items-center gap-1.5 rounded-xs border border-indigo-300/70 bg-indigo-800 px-2 py-1.5 font-mono text-xs text-white'
+  'flex items-center gap-1.5 rounded-sm border border-indigo-300/70 bg-indigo-800 px-2 py-1.5 font-mono text-xs text-white'
 
 /** The count in a sample box: 2px corners inside the box's 4px, 9px in from its edge. */
 export const SAMPLE_COUNT_CLASS =

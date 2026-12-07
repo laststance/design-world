@@ -21,7 +21,7 @@ export const GRID_CLASS = 'grid max-w-3xl grid-cols-2 gap-3 md:grid-cols-3'
  * with a white outline; while a transition runs (`data-disabled`) it is dashed and dim, and stays on the Tab path.
  */
 export const CARD_CLASS =
-  'flex min-h-11 flex-col gap-2 rounded-xl border border-white/10 bg-neutral-900 p-2 text-left text-sm font-medium text-neutral-50 hover:border-white/40 active:border-white/70 data-disabled:border-dashed data-disabled:text-neutral-400 data-disabled:hover:border-white/10 data-disabled:active:border-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+  'flex min-h-11 flex-col gap-2 rounded-[20px] border border-white/10 bg-neutral-900 p-2 text-left text-sm font-medium text-neutral-50 hover:border-white/40 active:border-white/70 data-disabled:border-dashed data-disabled:text-neutral-400 data-disabled:hover:border-white/10 data-disabled:active:border-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
 /** The tile of a card: a drawing in the shape of a small picture. */
 export const TILE_CLASS =

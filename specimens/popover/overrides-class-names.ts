@@ -11,7 +11,7 @@ export const PAGE_CLASS = 'flex flex-col gap-4 p-3 md:p-4'
 
 /** The stage: the made-up product, whose right edge holds the pill and the panel's place. */
 export const STAGE_CLASS =
-  'relative min-h-[34rem] rounded-xl border border-white/10 bg-neutral-900/60 p-4'
+  'relative min-h-[34rem] rounded-2xl border border-white/10 bg-neutral-900/60 p-4'
 
 /** The stage's heading. */
 export const STAGE_TITLE_CLASS = 'text-base font-semibold text-neutral-50'
@@ -21,7 +21,7 @@ export const STAGE_LINE_CLASS = 'mt-3 h-3 rounded-full bg-white/10'
 
 /** The vertical pill on the stage's right edge: an eye and the list button that opens the panel. */
 export const EDGE_PILL_CLASS =
-  'absolute top-1/2 right-0 z-10 flex -translate-y-1/2 flex-col rounded-l-full border border-r-0 border-white/20 bg-neutral-800 p-1'
+  'absolute top-1/2 right-0 z-10 flex -translate-y-1/2 flex-col rounded-full border border-white/20 bg-neutral-800 p-1'
 
 /** One button of the pill: 40 px with a mouse, 44 px under a finger. */
 export const EDGE_BUTTON_CLASS =
@@ -175,7 +175,7 @@ export const SAMPLE_SHARE_DIM_CLASS =
 
 /** A sample menu of the key: the filter or the apply ways, held open. */
 export const SAMPLE_MENU_CLASS =
-  'rounded-xl border border-white/10 bg-neutral-900 p-1 text-sm text-neutral-100'
+  'rounded-2xl border border-white/10 bg-neutral-900 p-1 text-sm text-neutral-100'
 
 /** A sample menu row of the key. */
 export const SAMPLE_MENU_ROW_CLASS =

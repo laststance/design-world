@@ -43,7 +43,10 @@
           <p class="pd-sub">Take your notes along</p>
         </header>
         <div class="pd-art" aria-hidden="true">
-          <span class="pd-phone">
+          <span
+            class="pd-phone"
+            data-own-shape="a phone's own corner, which belongs to the device"
+          >
             <span class="pd-notch"></span>
             <i class="pd-dot"></i>
             <i class="pd-line pd-line-a"></i>
@@ -210,7 +213,7 @@
     gap: 24px;
     padding: 20px;
     border: 1px solid #262626;
-    border-radius: 22px;
+    border-radius: 16px;
     background: #141414;
   }
   .pd-title {
@@ -264,7 +267,7 @@
     display: grid;
     place-items: center;
     height: 9.5rem;
-    border-radius: 8px;
+    border-radius: 12px;
     background: radial-gradient(
       ellipse at 50% 55%,
       rgba(255, 255, 255, 0.07),
@@ -281,14 +284,14 @@
     height: 5.25rem;
     padding: 5px;
     border: 2px solid #4a4a4a;
-    border-radius: 9px 9px 2px 2px;
+    border-radius: 11px 11px 2px 2px;
     background: #0d0d0d;
   }
   .pd-screen {
     position: relative;
     display: block;
     height: 100%;
-    border-radius: 4px;
+    border-radius: 4px 4px 0 0;
     background: linear-gradient(160deg, #1f2a33, #101419);
   }
   .pd-line {
@@ -367,7 +370,7 @@
     bottom: 7px;
     left: 8px;
     height: 9px;
-    border-radius: 5px;
+    border-radius: 999px;
     background: #2f3b35;
   }
   .pd-window {
@@ -554,7 +557,7 @@
     display: grid;
     gap: 12px;
     align-items: start;
-    padding: 12px;
+    padding: 14px;
     border: 1px solid #2a2a2a;
     border-radius: 14px;
     background: #121212;
@@ -562,7 +565,7 @@
   .pd-sample {
     display: grid;
     padding: 12px;
-    border-radius: 8px;
+    border-radius: 12px;
     background: #1a1a1a;
   }
   .pd-key-name {

@@ -19,7 +19,7 @@ export const CANVAS_SCROLLER_CLASS = 'overflow-x-auto p-1'
  * has no border, which would shift the origin the pointer is measured from; its edge is a ring.
  */
 export const CANVAS_CLASS =
-  'relative mx-auto h-100 w-160 shrink-0 rounded-xl bg-neutral-900/50 bg-[radial-gradient(circle,rgb(255_255_255/0.12)_1px,transparent_1px)] bg-size-[24px_24px] ring-1 ring-white/10'
+  'relative mx-auto h-100 w-160 shrink-0 rounded-2xl bg-neutral-900/50 bg-[radial-gradient(circle,rgb(255_255_255/0.12)_1px,transparent_1px)] bg-size-[24px_24px] ring-1 ring-white/10'
 
 /** The words on an empty canvas: a dashed box in the middle, which takes no press. */
 export const EMPTY_CANVAS_CLASS =

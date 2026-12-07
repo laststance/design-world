@@ -76,9 +76,13 @@ export const TILE_TEXT_CLASS = {
 export const ACTION_SECONDARY_CLASS =
   'items-center justify-center bg-white/15 text-white'
 
-/** What the small tag on a selected tile shares at every size: its place, its shape and its paint. */
+/**
+ * What the small tag on a selected tile shares at every size: its place, its shape and its paint. Its corner is 0.3em
+ * (under a unit of the screen), so that it is under the 1em corner of the tile that holds it, which it stands too far in
+ * from for a concentric corner.
+ */
 const SELECTED_TAG_SHAPE_CLASS =
-  'absolute top-[1.2em] left-[1.2em] rounded-[0.8em] bg-emerald-300 px-[1.2em] py-[0.4em] leading-none font-bold text-neutral-950'
+  'absolute top-[1.2em] left-[1.2em] rounded-[0.3em] bg-emerald-300 px-[1.2em] py-[0.4em] leading-none font-bold text-neutral-950'
 
 /** The small tag on a tile that was selected: 2.6 units, which is 13 px at the smallest unit the screen is drawn at. */
 export const SELECTED_TAG_CLASS = `${SELECTED_TAG_SHAPE_CLASS} text-[2.6em]`

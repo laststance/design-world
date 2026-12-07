@@ -57,7 +57,7 @@ export function WideThumb({ colours }: ThumbProps): ReactElement {
         style={{ backgroundColor: colours.accent }}
       />
       <span
-        className={`${SHAPE_CLASS} top-5 right-2 h-12 w-12 rounded-md`}
+        className={`${SHAPE_CLASS} top-5 right-2 h-12 w-12 rounded-[2px]`}
         style={{ backgroundColor: colours.soft }}
       >
         <span
@@ -99,7 +99,7 @@ export function PhoneThumb({ colours }: ThumbProps): ReactElement {
         style={{ backgroundColor: colours.ink }}
       />
       <span
-        className={`${SHAPE_CLASS} top-10 left-1.5 h-4 w-8 rounded-sm`}
+        className={`${SHAPE_CLASS} top-10 left-1.5 h-4 w-8 rounded-[2px]`}
         style={{ backgroundColor: colours.soft }}
       >
         <span
@@ -108,7 +108,7 @@ export function PhoneThumb({ colours }: ThumbProps): ReactElement {
         />
       </span>
       <span
-        className={`${SHAPE_CLASS} top-15 left-1.5 h-4 w-8 rounded-sm`}
+        className={`${SHAPE_CLASS} top-15 left-1.5 h-4 w-8 rounded-[2px]`}
         style={{ backgroundColor: colours.soft }}
       >
         <span

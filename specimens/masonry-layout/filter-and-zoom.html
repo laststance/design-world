@@ -418,7 +418,7 @@
     min-width: 0;
     padding: 16px;
     border: 1px solid #2e2e2e;
-    border-radius: 12px;
+    border-radius: 16px;
     background: #141414;
     overflow-wrap: anywhere;
   }
@@ -775,14 +775,16 @@
     display: grid;
     place-items: center;
     padding: 16px;
-    border-radius: 10px;
+    /* 14px: the card in it is 12px and lies 16px inside, so its corner is the lesser one; the 16px card holding this is 17px away */
+    border-radius: 14px;
     background: #050505;
   }
   .sp .stillcard {
     display: grid;
     gap: 8px;
     width: min(100%, 12rem);
-    padding: 8px;
+    /* 12px, as the zoom's own: the picture's 6px corner lies 13px inside the card's 12px one */
+    padding: 12px;
     border: 1px solid #6a6a6a;
     border-radius: 12px;
     background: #141414;

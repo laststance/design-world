@@ -39,7 +39,7 @@ export const WORD_CLASS =
 
 /** A sample of the headline's block, a small copy of the real one. */
 export const SAMPLE_HERO_CLASS =
-  'relative flex flex-col gap-2 rounded-lg border bg-neutral-900/50 p-1.5'
+  'relative flex flex-col gap-2 rounded-lg border bg-neutral-900/50 p-2'
 
 /** The pinned border of a sample block by what holds the rotation. */
 export const PINNED_HERO_CLASS = {

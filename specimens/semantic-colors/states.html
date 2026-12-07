@@ -307,8 +307,11 @@
     color: #d4d4d4;
     cursor: pointer;
   }
+  .sp details summary::-webkit-details-marker {
+    display: none;
+  }
   .sp details summary::before {
-    content: '' / '';
+    content: '';
     flex: none;
     width: 6px;
     height: 6px;

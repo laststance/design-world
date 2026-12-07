@@ -31,7 +31,8 @@ export function GameArt({ id, className }: GameArtProps): ReactElement {
       className={`relative block shrink-0 overflow-hidden ${ART_BY_ID[id] ?? ''} ${className}`}
     >
       <span className="absolute -top-[12%] -right-[12%] block size-1/2 rounded-full bg-white/45" />
-      <span className="absolute bottom-[12%] left-[12%] block h-1/4 w-1/3 rounded-md bg-black/25" />
+      {/* The shade sits 12% in from the picture's edge, so its corner is 4px: tighter than the picture's corner it lies inside of */}
+      <span className="absolute bottom-[12%] left-[12%] block h-1/4 w-1/3 rounded-[4px] bg-black/25" />
     </span>
   )
 }

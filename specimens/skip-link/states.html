@@ -221,7 +221,8 @@
     position: relative;
     overflow: hidden;
     border: 1px solid #4a4a4a;
-    border-radius: 8px;
+    /* 10px, under the card's 12px; the skip link sits 11px in (10px and the border), so its 8px corner is under it */
+    border-radius: 10px;
     background: #0a0a0a;
   }
   .sp .menu {
@@ -263,8 +264,8 @@
   .sp .skip {
     position: absolute;
     z-index: 1;
-    top: 8px;
-    left: 8px;
+    top: 10px;
+    left: 10px;
     display: inline-flex;
     align-items: center;
     min-height: 44px;
