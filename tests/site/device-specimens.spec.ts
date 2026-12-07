@@ -812,8 +812,9 @@ for (const width of DELIVERY_WINDOWS) {
     // Assert
     expect(bars.every(({ allOnOneLine }) => allOnOneLine)).toBe(true)
     // A word space is about 4px at this size: the labels stand at least 8px apart
+    // Firefox reports a box to a millionth of a pixel under 8
     expect(
-      Math.min(...bars.flatMap(({ gaps }) => gaps)),
+      Math.round(Math.min(...bars.flatMap(({ gaps }) => gaps))),
     ).toBeGreaterThanOrEqual(8)
   })
 }

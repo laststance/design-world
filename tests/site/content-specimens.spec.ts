@@ -569,8 +569,11 @@ async function contactPlace(page: Page): Promise<ContactPlace> {
     const range = document.createRange()
     range.selectNodeContents(address)
     const words = range.getBoundingClientRect()
+    // A box with no width is the place of a break (`<wbr>`), which Firefox reports with a top of its own
     const lines = new Set(
-      Array.from(range.getClientRects(), (rect) => Math.round(rect.top)),
+      Array.from(range.getClientRects())
+        .filter((rect) => rect.width > 0)
+        .map((rect) => Math.round(rect.top)),
     ).size
     const pressed = button.getBoundingClientRect()
     const inside = row.getBoundingClientRect()
@@ -769,7 +772,8 @@ test('a press on a Change button of the summary list says which row is being cha
   )
   expect(afterEscape).toBe('Press Change on a row to edit it.')
   expect(afterSpace).toBe(afterEnter)
-  expect(bottomAfterPress).toBe(bottomAtRest)
+  // Firefox keeps a scroll offset to a thousandth of a pixel
+  expect(bottomAfterPress).toBeCloseTo(bottomAtRest, 0)
 })
 
 test('the held hover and press copies of the Change button are pictures that no key reaches', async ({
