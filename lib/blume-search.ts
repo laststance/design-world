@@ -62,6 +62,9 @@ const INDEX_DOCUMENT = z.looseObject({
  * @param meaning - The meaning layer's files, read ({@link readMeaningFile}): with them the pages the words found are
  * put in an order that counts their closeness in meaning too (and no page that no word found is added), as the dialog
  * does once it has fetched the layer; without them the words alone rank, as the dialog does until then.
+ * @param japanese - The Japanese table's file, read ({@link readMeaningFile}): with it a question that holds a Japanese
+ * character is put in the order of its own reranker, as the dialog does once such a question has fetched the table;
+ * without it such a question keeps the fused order.
  * @returns For each query, the routes of the pages the search ranks, best first, at most {@link RESULT_POOL}; an empty
  * list for a query that matches nothing.
  *
@@ -75,6 +78,7 @@ export async function searchRoutes(
   documents: readonly IndexedDocument[],
   queries: readonly string[],
   meaning?: MeaningData,
+  japanese?: MeaningData,
 ): Promise<string[][]> {
   const database = await buildOramaIndex([...documents], undefined)
   const filters = { locale: undefined, version: undefined }
@@ -85,7 +89,14 @@ export async function searchRoutes(
     const pages =
       meaning === undefined
         ? await queryOramaIndex(database, query, RESULT_POOL, filters)
-        : await queryOramaFused(database, query, RESULT_POOL, filters, meaning)
+        : await queryOramaFused(
+            database,
+            query,
+            RESULT_POOL,
+            filters,
+            meaning,
+            japanese,
+          )
     answers.push(pages.map((page) => page.route))
   }
   return answers
@@ -117,31 +128,39 @@ const BUILT_SEARCH_INDEX = 'dist/blume-search.json'
 /** Where a build writes the meaning layer's file, which the dialog fetches beside the index once it has opened. */
 const BUILT_MEANING_FILE = 'dist/search-meaning.bin.gz'
 
+/**
+ * Where a build writes the Japanese table's file, which the dialog fetches the first time a question holds a Japanese
+ * character (search round 13).
+ */
+const BUILT_JAPANESE_MEANING_FILE = 'dist/search-meaning-ja.bin.gz'
+
 /** What a build wrote for the search, as the dialog reads it once the layer has arrived. */
 interface BuiltSearch {
   /** The documents of the index. */
   readonly documents: IndexedDocument[]
   /** The meaning layer's files; none when the words alone rank. */
   readonly meaning: MeaningData | undefined
+  /** The Japanese table's file, which the reranker of a Japanese question reads; none when the words alone rank. */
+  readonly japanese: MeaningData | undefined
   /** How {@link searchRoutes} ranks with these: by the words alone or by the words and the meaning. */
   readonly ranking: Ranking
 }
 
 /**
  * Reads what a build wrote for the search: the index and, unless the words alone are asked for, the meaning layer's
- * file. It is the one place that finds them, so that `pnpm search:dev` and `pnpm search:proof` rank with the same
+ * file and the Japanese table's file. It is the one place that finds them, so that `pnpm search:dev` and `pnpm search:proof` rank with the same
  * calls on the same files, the dialog's, and never with a copy of them: each hands the result to {@link searchRoutes}.
  *
  * @param projectRoot - The project's folder, where `dist/` stands.
  * @param ranking - `words and meaning` (the dialog's order once it has fetched the layer, the default) or `words`
  * (its order until then).
- * @returns The documents, the layer's files (none for `words`) and the ranking they give.
- * @throws When the build did not write the index, or the layer's file when it is asked for: run `pnpm build` first.
+ * @returns The documents, the layer's files and the Japanese table's (none for `words`) and the ranking they give.
+ * @throws When the build did not write the index, or the layer's files when they are asked for: run `pnpm build` first.
  *
  * @example
  * ```ts
  * const built = readBuiltSearch(process.cwd())
- * const routesOf = await searchRoutes(built.documents, ['the little red number on an app icon'], built.meaning)
+ * const routesOf = await searchRoutes(built.documents, ['the little red number on an app icon'], built.meaning, built.japanese)
  * ```
  */
 export function readBuiltSearch(
@@ -156,14 +175,26 @@ export function readBuiltSearch(
   const documents = readSearchIndex(indexPath)
   // The words alone need no file beside the index
   if (ranking === 'words') {
-    return { documents, meaning: undefined, ranking }
+    return { documents, japanese: undefined, meaning: undefined, ranking }
   }
   const meaningPath = join(projectRoot, BUILT_MEANING_FILE)
-  // Without the meaning layer's file there is nothing to fuse with
-  if (!existsSync(meaningPath)) {
-    throw new Error(`${BUILT_MEANING_FILE} is missing: run pnpm build first.`)
+  const japanesePath = join(projectRoot, BUILT_JAPANESE_MEANING_FILE)
+  // Each file the dialog reads once it has them: without one, a question is not ranked as a reader's browser ranks it
+  for (const { path, name } of [
+    { name: BUILT_MEANING_FILE, path: meaningPath },
+    { name: BUILT_JAPANESE_MEANING_FILE, path: japanesePath },
+  ]) {
+    // A build that left out one of the files is no build of this site
+    if (!existsSync(path)) {
+      throw new Error(`${name} is missing: run pnpm build first.`)
+    }
   }
-  return { documents, meaning: readMeaningFile(meaningPath), ranking }
+  return {
+    documents,
+    japanese: readMeaningFile(japanesePath),
+    meaning: readMeaningFile(meaningPath),
+    ranking,
+  }
 }
 
 /** A `<mark>` of the dialog's highlight, with the words it holds. */

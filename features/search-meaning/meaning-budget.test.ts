@@ -6,6 +6,7 @@ import { expect, test } from 'vitest'
 import { loadCatalog } from '../../lib/catalog.ts'
 import { entryBagTexts } from '../../lib/search-meaning-entry-texts.ts'
 import {
+  JAPANESE_TABLE_FOLDER,
   TABLE_FOLDER,
   readTableFiles,
 } from '../../lib/search-meaning-table-files.ts'
@@ -25,6 +26,13 @@ const TABLE_BUDGET_BYTES = 3_700_000
  * entries again, and the table and the pieces together stay inside the 4.6 MB of #204.
  */
 const PIECES_BUDGET_BYTES = 300_000
+
+/**
+ * The most the committed Japanese table's three files may weigh together, before the build gzips them: 3.7 MB. Round 13
+ * cut it to 6,914 pieces of 512 numbers (3,676,624 bytes); the file a Japanese question fetches is 4,215,004 bytes
+ * gzipped with the entries' vectors and pieces, inside the 4.4 MB that `tests/site/search-meaning.spec.ts` allows.
+ */
+const JAPANESE_TABLE_BUDGET_BYTES = 3_700_000
 
 test('keeps the committed table within 3.7 MB, so that the file the dialog fetches stays inside the 4.6 MB over the wire of #204', () => {
   // Arrange
@@ -119,4 +127,38 @@ test("keeps the pieces of the entries' texts, which the late interaction of the 
   expect(withPieces.byteLength - withoutPieces.byteLength).toBeLessThanOrEqual(
     PIECES_BUDGET_BYTES,
   )
+})
+
+test('keeps the committed Japanese table within 3.7 MB, so that the file a Japanese question fetches stays inside 4.4 MB over the wire', () => {
+  // Arrange
+  const names = ['pieces.tsv', 'table.i8', 'scales.f32']
+
+  // Act
+  const bytes = names.map(
+    (name) => statSync(new URL(name, JAPANESE_TABLE_FOLDER)).size,
+  )
+
+  // Assert
+  expect(bytes.reduce((sum, size) => sum + size, 0)).toBeLessThanOrEqual(
+    JAPANESE_TABLE_BUDGET_BYTES,
+  )
+})
+
+test('holds one row of 512 numbers and one scale for each piece of the Japanese table, the length its reranker was fitted at', () => {
+  // Arrange
+  const table = readTableFiles(JAPANESE_TABLE_FOLDER)
+
+  // Act
+  const counts = {
+    dim: table.dim,
+    rowsMatchPieces: table.table.length === table.pieces.length * table.dim,
+    scalesMatchPieces: table.scales.length === table.pieces.length,
+  }
+
+  // Assert
+  expect(counts).toEqual({
+    dim: 512,
+    rowsMatchPieces: true,
+    scalesMatchPieces: true,
+  })
 })

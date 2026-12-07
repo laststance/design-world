@@ -49,7 +49,8 @@ interface TensorHead {
  *
  * @param folder - The model folder.
  * @returns The vocabulary and the row reader.
- * @throws When the folder holds no such files, or the vectors are no Float32 table of one tensor.
+ * @throws When the folder holds no such files, or the vectors are no Float32 table of one tensor with a row for each
+ * piece (a table may hold spare rows past the vocabulary, as the Japanese model's does: 32,768 rows for 32,702 pieces).
  *
  * @example
  * ```ts
@@ -76,7 +77,7 @@ export function openModel(folder: string): ModelSource {
     head === undefined ||
     others.length > 0 ||
     head.dtype !== 'F32' ||
-    head.shape[0] !== tokenizer.model.vocab.length
+    head.shape[0] < tokenizer.model.vocab.length
   ) {
     closeSync(file)
     throw new Error(

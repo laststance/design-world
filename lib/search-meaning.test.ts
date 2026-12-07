@@ -9,6 +9,7 @@ import {
   packMeaning,
   parseMeaning,
   quantiseVectors,
+  holdsJapanese,
   rerankFused,
 } from './search-meaning.ts'
 import type { MeaningParts } from './search-meaning.ts'
@@ -247,7 +248,7 @@ test('puts an entry whose texts hold a piece close to an English question above 
   expect(reranked).toEqual(['/atlas/close', '/atlas/far'])
 })
 
-test('keeps a question that holds a Japanese character in the fused order, since the reranker did not hold on Japanese questions', () => {
+test("keeps a question that holds a Japanese character in the fused order until the Japanese table has arrived, since round 11's reranker did not hold on Japanese questions", () => {
   // Arrange
   const data = farAndCloseEntries()
   const words = [
@@ -316,4 +317,133 @@ test('leaves the rows below the first thirty where the fusion put them, however 
   expect(fused.at(30)).toBe('/atlas/close')
   expect(reranked.at(30)).toBe('/atlas/close')
   expect(reranked.length).toBe(31)
+})
+
+test('puts an entry close to a Japanese question in both tables above an entry the fusion kept first on the words, once the Japanese table has arrived', () => {
+  // Arrange
+  const data = farAndCloseEntries()
+  const japanese = farAndCloseEntries()
+  const words = [
+    { route: '/atlas/far', tier: 0, value: 1 },
+    { route: '/atlas/close', tier: 0, value: 0.2 },
+  ]
+  const query = embedMeaning(data, 'feline 猫')
+  const fused = fuseMeaning(
+    words,
+    meaningScoresOf(data, query),
+    data.routes,
+    48,
+  )
+
+  // Act
+  const reranked = rerankFused(fused, words, data, query, 'feline 猫', japanese)
+
+  // Assert
+  expect(fused).toEqual(['/atlas/far', '/atlas/close'])
+  expect(reranked).toEqual(['/atlas/close', '/atlas/far'])
+})
+
+test('reads a Japanese question in the Japanese table in lower case, as its model reads a text, so that capitals typed in it change nothing', () => {
+  // Arrange
+  const data = farAndCloseEntries()
+  const japanese = farAndCloseEntries()
+  const words = [
+    { route: '/atlas/far', tier: 0, value: 1 },
+    { route: '/atlas/close', tier: 0, value: 0.2 },
+  ]
+  const fusedOf = (term: string) =>
+    fuseMeaning(
+      words,
+      meaningScoresOf(data, embedMeaning(data, term)),
+      data.routes,
+      48,
+    )
+
+  // Act
+  const lower = rerankFused(
+    fusedOf('feline 猫'),
+    words,
+    data,
+    embedMeaning(data, 'feline 猫'),
+    'feline 猫',
+    japanese,
+  )
+  const upper = rerankFused(
+    fusedOf('feline 猫'),
+    words,
+    data,
+    embedMeaning(data, 'feline 猫'),
+    'FELINE 猫',
+    japanese,
+  )
+
+  // Assert
+  expect(upper).toEqual(lower)
+})
+
+test("keeps a page that is no entry in its place for a Japanese question, the entries around it taking the reranker's order, so that a page about a decision or a pick is not pushed down by a weight no question taught", () => {
+  // Arrange
+  const data = farAndCloseEntries()
+  const japanese = farAndCloseEntries()
+  const words = [
+    { route: '/atlas/far', tier: 0, value: 1 },
+    { route: '/decisions/a-page', tier: 0, value: 0.9 },
+    { route: '/atlas/close', tier: 0, value: 0.2 },
+  ]
+  const query = embedMeaning(data, 'feline 猫')
+  const fused = fuseMeaning(
+    words,
+    meaningScoresOf(data, query),
+    data.routes,
+    48,
+  )
+
+  // Act
+  const reranked = rerankFused(fused, words, data, query, 'feline 猫', japanese)
+
+  // Assert
+  expect(fused).toEqual(['/atlas/far', '/decisions/a-page', '/atlas/close'])
+  expect(reranked).toEqual(['/atlas/close', '/decisions/a-page', '/atlas/far'])
+})
+
+test('puts an English question in the same order whether or not the Japanese table has arrived, so that a reader who asks in English alone is ranked as before', () => {
+  // Arrange
+  const data = farAndCloseEntries()
+  const japanese = farAndCloseEntries()
+  const words = [
+    { route: '/atlas/far', tier: 0, value: 1 },
+    { route: '/decisions/a-page', tier: 0, value: 0.9 },
+    { route: '/atlas/close', tier: 0, value: 0.2 },
+  ]
+  const query = embedMeaning(data, 'feline')
+  const fused = fuseMeaning(
+    words,
+    meaningScoresOf(data, query),
+    data.routes,
+    48,
+  )
+
+  // Act
+  const without = rerankFused(fused, words, data, query, 'feline')
+  const withTable = rerankFused(fused, words, data, query, 'feline', japanese)
+
+  // Assert
+  expect(withTable).toEqual(without)
+})
+
+test('tells a question that holds a Japanese character from one that holds none, so that the dialog fetches the Japanese table for the first alone', () => {
+  // Arrange
+  const questions = [
+    'a drawer that slides in',
+    '引き出しのように出る',
+    'カード',
+    'ひらがな',
+    'x 漢',
+  ]
+
+  // Act
+  const holds = questions.map((question) => holdsJapanese(question))
+
+  // Assert
+  expect(holds).toEqual([false, true, true, true, true])
 })

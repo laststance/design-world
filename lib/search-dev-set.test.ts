@@ -335,8 +335,8 @@ test('a report with groups counts the first three for each group, with each lang
 /**
  * The files of questions: the first set, the fresh questions read while tuning, the half that round 3 held aside and
  * has spent, round 4's questions read while tuning, the half round 4 keeps aside, the reviewers' descriptions, the
- * Japanese names of plain parts that a reviewer typed alone, and round 12's set, which judged one change before it was
- * read.
+ * Japanese names of plain parts that a reviewer typed alone, and the sets of rounds 12 and 13, each of which judged one
+ * change before it was read.
  */
 const QUESTION_FILES = {
   first: 'search-dev-questions.json',
@@ -347,6 +347,7 @@ const QUESTION_FILES = {
   reviewers: 'search-reviewers-questions.json',
   names: 'search-names-questions.json',
   round12: 'search-round12-questions.json',
+  round13: 'search-round13-questions.json',
 } as const
 
 /** The questions of one file of the development set, as the file holds them. */
@@ -358,7 +359,7 @@ function questionsOf(
   )
 }
 
-test('the first set has 223 English and 235 Japanese questions, the fresh set 181 and 180, the spent set 197 and 201, the meaning set 208 and 215, the held-aside set 178 and 182, the reviewers group 50 and 58, the names group 0 and 26 (77 questions that nearly repeated a proof question are taken out), round 12’s set 382 and 447, each about an entry that exists', () => {
+test('the first set has 223 English and 235 Japanese questions, the fresh set 181 and 180, the spent set 197 and 201, the meaning set 208 and 215, the held-aside set 178 and 182, the reviewers group 50 and 58, the names group 0 and 26 (77 questions that nearly repeated a proof question are taken out), round 12’s set 382 and 447, round 13’s set 389 and 425, each about an entry that exists', () => {
   // Arrange
   const catalog = catalogOnce()
 
@@ -387,6 +388,7 @@ test('the first set has 223 English and 235 Japanese questions, the fresh set 18
     { name: 'reviewers', english: 50, japanese: 58, withoutEntry: [] },
     { name: 'names', english: 0, japanese: 26, withoutEntry: [] },
     { name: 'round12', english: 382, japanese: 447, withoutEntry: [] },
+    { name: 'round13', english: 389, japanese: 425, withoutEntry: [] },
   ])
 })
 

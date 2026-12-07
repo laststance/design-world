@@ -79,6 +79,7 @@ const results = await searchRoutes(
   built.documents,
   questions.map((question) => question.question),
   built.meaning,
+  built.japanese,
 )
 const ranked = rankQuestions(
   questions,

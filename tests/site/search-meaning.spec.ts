@@ -188,7 +188,7 @@ test.describe('the meaning layer of the search', { tag: '@desktop' }, () => {
     const notices = await response.text()
     await page.goto('/licence')
     const row = page.getByRole('link', {
-      name: /Notices of the search's model/u,
+      name: /Notices of the search's models/u,
     })
 
     // Assert

@@ -1,0 +1,4886 @@
+[
+  {
+    "id": "ja-d001",
+    "language": "ja",
+    "question": "スタイルが一瞬でパッと変わって不自然なのを時間をかけて変化させたい",
+    "entry": "css-transition"
+  },
+  {
+    "id": "en-d001",
+    "language": "en",
+    "question": "need to collect a name, email and message from visitors and send it to us",
+    "entry": "form"
+  },
+  {
+    "id": "en-d002",
+    "language": "en",
+    "question": "soft shadow around the edges of a card so it lifts off the page",
+    "entry": "box-shadow"
+  },
+  {
+    "id": "en-d003",
+    "language": "en",
+    "question": "white cards disappear on a white background and need a soft darkness underneath to separate them",
+    "entry": "box-shadow"
+  },
+  {
+    "id": "ja-d002",
+    "language": "ja",
+    "question": "白い背景に白いカードが溶け込んで境目が分からないのをどうにかしたい",
+    "entry": "box-shadow"
+  },
+  {
+    "id": "ja-d003",
+    "language": "ja",
+    "question": "半円の弧に針が付いていて今の値を指し示すメーターのような表示",
+    "entry": "gauge"
+  },
+  {
+    "id": "ja-d004",
+    "language": "ja",
+    "question": "目標に対してどれくらい達成したかを車の計器みたいに見せたい",
+    "entry": "gauge"
+  },
+  {
+    "id": "en-d004",
+    "language": "en",
+    "question": "a long title overflows its box and pushes the layout wider, want it to stop at the edge",
+    "entry": "text-truncation"
+  },
+  {
+    "id": "en-d005",
+    "language": "en",
+    "question": "row of small segments that fill up and turn red when storage is almost full",
+    "entry": "level-indicator"
+  },
+  {
+    "id": "ja-d005",
+    "language": "ja",
+    "question": "小さな区切りのマスが順に埋まって残量や強さを段階で見せる表示",
+    "entry": "level-indicator"
+  },
+  {
+    "id": "ja-d006",
+    "language": "ja",
+    "question": "容量の使用率が危険域に近づいたら黄色や赤に変わるようにしたい",
+    "entry": "level-indicator"
+  },
+  {
+    "id": "en-d006",
+    "language": "en",
+    "question": "on touch phones my menu that appears under the cursor never shows up",
+    "entry": "hover"
+  },
+  {
+    "id": "en-d007",
+    "language": "en",
+    "question": "users select an item on the canvas and need a place to edit its settings",
+    "entry": "inspector"
+  },
+  {
+    "id": "ja-d007",
+    "language": "ja",
+    "question": "選んだ図形の幅や色や文字サイズを右側にまとめて表示する欄",
+    "entry": "inspector"
+  },
+  {
+    "id": "ja-d008",
+    "language": "ja",
+    "question": "キャンバスで選択したものの細かい設定値を横で編集できるようにしたい",
+    "entry": "inspector"
+  },
+  {
+    "id": "ja-d009",
+    "language": "ja",
+    "question": "デザインと実装で色の値がずれるので共通の変数として一元化したい",
+    "entry": "design-tokens"
+  },
+  {
+    "id": "en-d008",
+    "language": "en",
+    "question": "clashing neon colours, overlapping text and chaotic layout that breaks every rule on purpose",
+    "entry": "anti-design"
+  },
+  {
+    "id": "en-d009",
+    "language": "en",
+    "question": "tired of clean polished startup sites and want something deliberately messy and loud",
+    "entry": "anti-design"
+  },
+  {
+    "id": "ja-d010",
+    "language": "ja",
+    "question": "わざと配色をぶつけて文字も重ねて崩した、ごちゃごちゃな見た目のサイト",
+    "entry": "anti-design"
+  },
+  {
+    "id": "ja-d011",
+    "language": "ja",
+    "question": "整いすぎた無難なサイトに飽きたので、あえてルールを破る表現がしたい",
+    "entry": "anti-design"
+  },
+  {
+    "id": "en-d010",
+    "language": "en",
+    "question": "need to show a shopping cart or filters without leaving the current page",
+    "entry": "drawer"
+  },
+  {
+    "id": "ja-d012",
+    "language": "ja",
+    "question": "ページを移動せずに詳細や絞り込み条件を横から出して見せたい",
+    "entry": "drawer"
+  },
+  {
+    "id": "ja-d013",
+    "language": "ja",
+    "question": "階層の深いカテゴリをスマホで一段ずつ奥へ進んで選べるようにしたい",
+    "entry": "drill-down-menu"
+  },
+  {
+    "id": "en-d011",
+    "language": "en",
+    "question": "users lose their writing when the tab crashes because they forgot to press save",
+    "entry": "autosave"
+  },
+  {
+    "id": "ja-d014",
+    "language": "ja",
+    "question": "入力するたびに裏で記録され、保存中や保存済みと小さく出る表示",
+    "entry": "autosave"
+  },
+  {
+    "id": "ja-d015",
+    "language": "ja",
+    "question": "保存ボタンを押し忘れて書いた内容が消えたという苦情をなくしたい",
+    "entry": "autosave"
+  },
+  {
+    "id": "en-d012",
+    "language": "en",
+    "question": "building a messaging screen and want each reply to look like a phone text thread",
+    "entry": "chat-bubble"
+  },
+  {
+    "id": "ja-d016",
+    "language": "ja",
+    "question": "自分の発言は右に青、相手は左に灰色で並ぶ角丸のメッセージの枠",
+    "entry": "chat-bubble"
+  },
+  {
+    "id": "ja-d017",
+    "language": "ja",
+    "question": "上から下へ青から紫へ一直線に色がなめらかに移り変わる背景",
+    "entry": "linear-gradient"
+  },
+  {
+    "id": "ja-d018",
+    "language": "ja",
+    "question": "単色のボタンが地味なので斜め方向に二色が溶け合う塗りにしたい",
+    "entry": "linear-gradient"
+  },
+  {
+    "id": "en-d013",
+    "language": "en",
+    "question": "page divided into twelve equal vertical tracks so content can span halves, thirds or quarters",
+    "entry": "twelve-column-grid"
+  },
+  {
+    "id": "ja-d019",
+    "language": "ja",
+    "question": "2列にも3列にも4列にも割り切れる列数で画面を設計したい",
+    "entry": "twelve-column-grid"
+  },
+  {
+    "id": "en-d014",
+    "language": "en",
+    "question": "shiny water drop blue buttons with a glossy highlight and pinstripes from early mac os x",
+    "entry": "aqua"
+  },
+  {
+    "id": "en-d015",
+    "language": "en",
+    "question": "want a nostalgic 2000s apple desktop feel with juicy shiny controls",
+    "entry": "aqua"
+  },
+  {
+    "id": "en-d016",
+    "language": "en",
+    "question": "a paragraph has too many steps crammed into it, want to break them into separate lines",
+    "entry": "list"
+  },
+  {
+    "id": "ja-d020",
+    "language": "ja",
+    "question": "文章に詰め込んだ手順や要点を一項目ずつ分けて読みやすく並べたい",
+    "entry": "list"
+  },
+  {
+    "id": "en-d017",
+    "language": "en",
+    "question": "editor hides too many commands in menus, want the common ones always visible above the content",
+    "entry": "toolbar"
+  },
+  {
+    "id": "ja-d021",
+    "language": "ja",
+    "question": "エディタ上部に太字や斜体や揃えの小さなボタンが横一列に並んだ帯",
+    "entry": "toolbar"
+  },
+  {
+    "id": "ja-d022",
+    "language": "ja",
+    "question": "よく使う操作をメニューの奥ではなく作業画面の上に常に出しておきたい",
+    "entry": "toolbar"
+  },
+  {
+    "id": "ja-d023",
+    "language": "ja",
+    "question": "記事の下に話題を示す短い単語が小さな枠に入って並ぶ部品",
+    "entry": "tag"
+  },
+  {
+    "id": "ja-d024",
+    "language": "ja",
+    "question": "ポップアップの右上隅にあるバツ印を押して画面から消す部品",
+    "entry": "close-button"
+  },
+  {
+    "id": "ja-d025",
+    "language": "ja",
+    "question": "モーダルを出した後にユーザーが元の画面へ戻る方法が分からないと言われた",
+    "entry": "close-button"
+  },
+  {
+    "id": "en-d018",
+    "language": "en",
+    "question": "what sizes and corner shape do i need for the square image of my ios and android app",
+    "entry": "app-icons"
+  },
+  {
+    "id": "ja-d026",
+    "language": "ja",
+    "question": "ストア申請用にアプリの顔になる正方形画像の必要サイズを知りたい",
+    "entry": "app-icons"
+  },
+  {
+    "id": "en-d019",
+    "language": "en",
+    "question": "long extra information clutters the page, want readers to open it only if they need it",
+    "entry": "disclosure"
+  },
+  {
+    "id": "ja-d027",
+    "language": "ja",
+    "question": "三角の印をクリックすると隠れていた中身が下に開いて現れる部品",
+    "entry": "disclosure"
+  },
+  {
+    "id": "ja-d028",
+    "language": "ja",
+    "question": "補足説明が長くて邪魔なので必要な人だけ開いて読めるようにしたい",
+    "entry": "disclosure"
+  },
+  {
+    "id": "ja-d029",
+    "language": "ja",
+    "question": "四角い領域で点を動かして色味を決め、横のスライダーで色相を変える部品",
+    "entry": "color-picker"
+  },
+  {
+    "id": "ja-d030",
+    "language": "ja",
+    "question": "用意した数色だけでなくユーザーに好きな色を自由に選んでもらいたい",
+    "entry": "color-picker"
+  },
+  {
+    "id": "en-d020",
+    "language": "en",
+    "question": "users need to attach a pdf resume when applying through my site",
+    "entry": "file-upload"
+  },
+  {
+    "id": "ja-d031",
+    "language": "ja",
+    "question": "読みやすい本文幅を保ったまま一部の画像や表だけ横に広げたい",
+    "entry": "breakout"
+  },
+  {
+    "id": "en-d021",
+    "language": "en",
+    "question": "hues laid out round in a loop from red through yellow, green, blue and purple back to red",
+    "entry": "color-wheel"
+  },
+  {
+    "id": "ja-d032",
+    "language": "ja",
+    "question": "赤から黄、緑、青、紫と色がぐるっと円状に並んだ図",
+    "entry": "color-wheel"
+  },
+  {
+    "id": "ja-d033",
+    "language": "ja",
+    "question": "反対側にある色を見つけて目立つ組み合わせを選ぶための円形の図が欲しい",
+    "entry": "color-wheel"
+  },
+  {
+    "id": "en-d022",
+    "language": "en",
+    "question": "how a half transparent red layer over blue mixes into the colour you finally see",
+    "entry": "alpha-compositing"
+  },
+  {
+    "id": "en-d023",
+    "language": "en",
+    "question": "dark fringes appear around semi transparent edges when layering images, why",
+    "entry": "alpha-compositing"
+  },
+  {
+    "id": "ja-d034",
+    "language": "ja",
+    "question": "半透明の赤い層を青の上に重ねたとき最終的な色がどう混ざるかの計算",
+    "entry": "alpha-compositing"
+  },
+  {
+    "id": "en-d024",
+    "language": "en",
+    "question": "readers cannot tell which words in my paragraph are clickable",
+    "entry": "link"
+  },
+  {
+    "id": "ja-d035",
+    "language": "ja",
+    "question": "本文のどの言葉がクリックできるのか読み手に気づいてもらえない",
+    "entry": "link"
+  },
+  {
+    "id": "en-d025",
+    "language": "en",
+    "question": "my labels sit equally between two fields so users do not know which one they describe",
+    "entry": "law-of-proximity"
+  },
+  {
+    "id": "en-d026",
+    "language": "en",
+    "question": "set the start, middle and end poses of an animation and let the software fill between",
+    "entry": "keyframe"
+  },
+  {
+    "id": "en-d027",
+    "language": "en",
+    "question": "need an animation that goes through several steps, not just from one state to another",
+    "entry": "keyframe"
+  },
+  {
+    "id": "ja-d036",
+    "language": "ja",
+    "question": "2つの状態の切り替えだけでなく途中に何段階も動きを挟みたい",
+    "entry": "keyframe"
+  },
+  {
+    "id": "en-d028",
+    "language": "en",
+    "question": "text next to a field saying what went wrong, not just a red border",
+    "entry": "error-identification"
+  },
+  {
+    "id": "en-d029",
+    "language": "en",
+    "question": "colour blind and screen reader users cannot tell which field they filled in wrong",
+    "entry": "error-identification"
+  },
+  {
+    "id": "ja-d037",
+    "language": "ja",
+    "question": "入力欄の枠を赤くするだけでなく何が間違いかを文字で書いて示すこと",
+    "entry": "error-identification"
+  },
+  {
+    "id": "ja-d038",
+    "language": "ja",
+    "question": "送信に失敗しても、どの項目がなぜダメだったのか読み上げで伝わらない",
+    "entry": "error-identification"
+  },
+  {
+    "id": "ja-d039",
+    "language": "ja",
+    "question": "グリッドで並び替えた見た目の順番どおりにTabキーのフォーカスを進める指定",
+    "entry": "reading-flow"
+  },
+  {
+    "id": "en-d030",
+    "language": "en",
+    "question": "numbered markers on a mockup showing tab order, headings and landmarks for developers",
+    "entry": "accessibility-annotation"
+  },
+  {
+    "id": "en-d031",
+    "language": "en",
+    "question": "developers keep building my designs without the right heading levels and alt text, how do i hand that off",
+    "entry": "accessibility-annotation"
+  },
+  {
+    "id": "ja-d040",
+    "language": "ja",
+    "question": "読み上げ順や代替テキストの意図を実装者に漏れなく引き継ぎたい",
+    "entry": "accessibility-annotation"
+  },
+  {
+    "id": "ja-d041",
+    "language": "ja",
+    "question": "白と黒の間の色味の少ない段階的な色で文字や罫線や背景を塗る配色",
+    "entry": "neutral-colors"
+  },
+  {
+    "id": "ja-d042",
+    "language": "ja",
+    "question": "ブランド色が主張しすぎるので背景や枠線に控えめな地味な色を揃えたい",
+    "entry": "neutral-colors"
+  },
+  {
+    "id": "en-d032",
+    "language": "en",
+    "question": "too many nav links to fit on a phone screen, want them tucked outside the visible area",
+    "entry": "off-canvas"
+  },
+  {
+    "id": "ja-d043",
+    "language": "ja",
+    "question": "スマホで画面外に隠したメニューが本文を押しのけて横から現れる仕組み",
+    "entry": "off-canvas"
+  },
+  {
+    "id": "en-d033",
+    "language": "en",
+    "question": "colour named by its role like text primary or surface that points to a palette value",
+    "entry": "color-token"
+  },
+  {
+    "id": "en-d034",
+    "language": "en",
+    "question": "switching to dark mode means editing hundreds of hex codes, want colours named by purpose",
+    "entry": "color-token"
+  },
+  {
+    "id": "ja-d044",
+    "language": "ja",
+    "question": "背景用や本文用など役割の名前で色を呼び、実際の色コードは裏で差し替える仕組み",
+    "entry": "color-token"
+  },
+  {
+    "id": "ja-d045",
+    "language": "ja",
+    "question": "国名の選択肢が多すぎるので入力して候補を絞れるようにしたい",
+    "entry": "combobox"
+  },
+  {
+    "id": "en-d035",
+    "language": "en",
+    "question": "how vivid or intense a colour is compared to a grey of the same lightness",
+    "entry": "chroma"
+  },
+  {
+    "id": "en-d036",
+    "language": "en",
+    "question": "my palette colours look equally bright but some feel much more vivid than others",
+    "entry": "chroma"
+  },
+  {
+    "id": "ja-d046",
+    "language": "ja",
+    "question": "同じ明るさの灰色と比べてその色がどれだけ鮮やかかを表す値",
+    "entry": "chroma"
+  },
+  {
+    "id": "ja-d047",
+    "language": "ja",
+    "question": "明るさを揃えたのに色ごとに鮮やかさの強さがバラバラに見えて困る",
+    "entry": "chroma"
+  },
+  {
+    "id": "ja-d048",
+    "language": "ja",
+    "question": "会員が再訪したときに自分のアカウントへ安全に入り直せるようにしたい",
+    "entry": "sign-in-page"
+  },
+  {
+    "id": "en-d037",
+    "language": "en",
+    "question": "sneaky interface tricks like hidden unsubscribe buttons and pre ticked boxes that push people",
+    "entry": "dark-patterns"
+  },
+  {
+    "id": "en-d038",
+    "language": "en",
+    "question": "cancelling a subscription takes ten screens on purpose, is that an unethical trick",
+    "entry": "dark-patterns"
+  },
+  {
+    "id": "ja-d049",
+    "language": "ja",
+    "question": "わざと退会しにくくするような騙すUIを避けるために事例を知りたい",
+    "entry": "dark-patterns"
+  },
+  {
+    "id": "ja-d050",
+    "language": "ja",
+    "question": "送られてきた写真の顔の部分だけを正方形に切り出してもらいたい",
+    "entry": "image-cropper"
+  },
+  {
+    "id": "en-d039",
+    "language": "en",
+    "question": "as you type, the rest of the suggested word appears highlighted right in the same field",
+    "entry": "inline-autocomplete"
+  },
+  {
+    "id": "en-d040",
+    "language": "en",
+    "question": "want the browser address bar behaviour where pressing tab accepts the guessed ending",
+    "entry": "inline-autocomplete"
+  },
+  {
+    "id": "ja-d051",
+    "language": "ja",
+    "question": "入力中に残りの文字が同じ欄の中に選択状態で先回りして表示される動き",
+    "entry": "inline-autocomplete"
+  },
+  {
+    "id": "ja-d052",
+    "language": "ja",
+    "question": "よく使う語の続きを入力欄の中で予測して埋め、Tabで確定させたい",
+    "entry": "inline-autocomplete"
+  },
+  {
+    "id": "en-d041",
+    "language": "en",
+    "question": "big bold title text at the start of each section of an article, h1 to h6",
+    "entry": "heading"
+  },
+  {
+    "id": "en-d042",
+    "language": "en",
+    "question": "blind visitors cannot jump between parts of my long page because section titles are just bold text",
+    "entry": "heading"
+  },
+  {
+    "id": "ja-d053",
+    "language": "ja",
+    "question": "長いページを章ごとに拾い読みできるよう題の大きさに段階を付けたい",
+    "entry": "heading"
+  },
+  {
+    "id": "ja-d054",
+    "language": "ja",
+    "question": "説明文を3行目で打ち切り、その行の終わりに…を付けて残りを隠す表示",
+    "entry": "line-clamp"
+  },
+  {
+    "id": "ja-d055",
+    "language": "ja",
+    "question": "カードごとに本文の長さが違って高さが揃わないので2行までに抑えたい",
+    "entry": "line-clamp"
+  },
+  {
+    "id": "en-d043",
+    "language": "en",
+    "question": "everything on my page shouts at the same volume and the eye has nowhere to start",
+    "entry": "visual-hierarchy"
+  },
+  {
+    "id": "en-d044",
+    "language": "en",
+    "question": "need a consistent system so dialogs look higher than cards across the whole app",
+    "entry": "elevation"
+  },
+  {
+    "id": "en-d045",
+    "language": "en",
+    "question": "the system that turns colour into numbers, like srgb, display p3 or oklch",
+    "entry": "color-space"
+  },
+  {
+    "id": "en-d046",
+    "language": "en",
+    "question": "the first page at the root address that introduces the whole site and points everywhere",
+    "entry": "home-page"
+  },
+  {
+    "id": "en-d047",
+    "language": "en",
+    "question": "visitors arrive at my main url and do not know where to go next",
+    "entry": "home-page"
+  },
+  {
+    "id": "ja-d056",
+    "language": "ja",
+    "question": "サイトのルートURLで最初に表示され全体を紹介して各所へ案内する入口のページ",
+    "entry": "home-page"
+  },
+  {
+    "id": "ja-d057",
+    "language": "ja",
+    "question": "訪問者がサイトに来て最初に見る画面で次にどこへ行けばいいか迷う",
+    "entry": "home-page"
+  },
+  {
+    "id": "en-d048",
+    "language": "en",
+    "question": "friendly illustration and a create button shown when a new user has no projects yet",
+    "entry": "empty-state"
+  },
+  {
+    "id": "ja-d058",
+    "language": "ja",
+    "question": "まだデータが一件もないとき、イラストと最初の作成ボタンを見せる画面",
+    "entry": "empty-state"
+  },
+  {
+    "id": "ja-d059",
+    "language": "ja",
+    "question": "検索結果がゼロのときに真っ白な画面が出て壊れたと思われてしまう",
+    "entry": "empty-state"
+  },
+  {
+    "id": "en-d049",
+    "language": "en",
+    "question": "dots joined by a zigzag line showing how a number rose and fell over months",
+    "entry": "line-chart"
+  },
+  {
+    "id": "en-d050",
+    "language": "en",
+    "question": "need to show daily visitor counts so the trend over the year is obvious",
+    "entry": "line-chart"
+  },
+  {
+    "id": "ja-d060",
+    "language": "ja",
+    "question": "1年間のアクセス数が増えているか減っているか推移をひと目で示したい",
+    "entry": "line-chart"
+  },
+  {
+    "id": "ja-d061",
+    "language": "ja",
+    "question": "コード例の横にある重なった四角の印で、押すとチェックに変わるもの",
+    "entry": "copy-button"
+  },
+  {
+    "id": "en-d051",
+    "language": "en",
+    "question": "the structure of roles, names and states the browser builds from the dom for screen readers",
+    "entry": "accessibility-tree"
+  },
+  {
+    "id": "en-d052",
+    "language": "en",
+    "question": "tall strokes of my font get clipped at the top when i set tight line height",
+    "entry": "ascender"
+  },
+  {
+    "id": "ja-d062",
+    "language": "ja",
+    "question": "bやdやhの小文字で縦線がxの高さより上に伸びている部分",
+    "entry": "ascender"
+  },
+  {
+    "id": "en-d053",
+    "language": "en",
+    "question": "green tick or red hint appears beside a field right after you finish typing in it",
+    "entry": "inline-validation"
+  },
+  {
+    "id": "ja-d063",
+    "language": "ja",
+    "question": "送信ボタンを押すまで入力ミスに気づけないのをその場で知らせたい",
+    "entry": "inline-validation"
+  },
+  {
+    "id": "en-d054",
+    "language": "en",
+    "question": "picture drawn from rows of numbers with axes, a legend and coloured series",
+    "entry": "chart"
+  },
+  {
+    "id": "ja-d064",
+    "language": "ja",
+    "question": "数値の表から軸や凡例付きの図を描いて傾向を見せる部品",
+    "entry": "chart"
+  },
+  {
+    "id": "ja-d065",
+    "language": "ja",
+    "question": "数字の羅列では伝わらない売上の傾向を図にして直感的に見せたい",
+    "entry": "chart"
+  },
+  {
+    "id": "en-d055",
+    "language": "en",
+    "question": "hours down the left side and days across the top with meetings drawn as coloured blocks",
+    "entry": "scheduler"
+  },
+  {
+    "id": "ja-d066",
+    "language": "ja",
+    "question": "縦に時刻、横に曜日が並び予定が色付きの箱で配置される画面",
+    "entry": "scheduler"
+  },
+  {
+    "id": "ja-d067",
+    "language": "ja",
+    "question": "会議室の予約や打ち合わせの時間をドラッグで動かして調整できるようにしたい",
+    "entry": "scheduler"
+  },
+  {
+    "id": "en-d056",
+    "language": "en",
+    "question": "a sequence of pop ups pointing at buttons with next and skip, shown on first visit",
+    "entry": "product-tour"
+  },
+  {
+    "id": "ja-d068",
+    "language": "ja",
+    "question": "初回利用時に画面の要所を小窓で順番に指し示し、次へで進む案内",
+    "entry": "product-tour"
+  },
+  {
+    "id": "ja-d069",
+    "language": "ja",
+    "question": "新規登録したユーザーが主要機能の場所が分からず離脱してしまう",
+    "entry": "product-tour"
+  },
+  {
+    "id": "en-d057",
+    "language": "en",
+    "question": "plain unstyled looking sites with system fonts, blue underlined text and harsh black borders",
+    "entry": "web-brutalism"
+  },
+  {
+    "id": "ja-d070",
+    "language": "ja",
+    "question": "装飾をほぼせず標準フォントと太い黒枠だけで作った無骨なサイトの見た目",
+    "entry": "web-brutalism"
+  },
+  {
+    "id": "ja-d071",
+    "language": "ja",
+    "question": "作り込みすぎたサイトではなく素のHTMLのような飾らない表現をしたい",
+    "entry": "web-brutalism"
+  },
+  {
+    "id": "ja-d072",
+    "language": "ja",
+    "question": "合計金額が変わると数字だけ読まれて何の値か伝わらないのを直したい",
+    "entry": "atomic-live-region"
+  },
+  {
+    "id": "ja-d073",
+    "language": "ja",
+    "question": "スマホ画面の最上部に画面名と戻る矢印と操作ボタンが並ぶ帯",
+    "entry": "app-bar"
+  },
+  {
+    "id": "ja-d074",
+    "language": "ja",
+    "question": "アプリの全画面で上部にタイトルと主な操作を同じ形で置きたい",
+    "entry": "app-bar"
+  },
+  {
+    "id": "en-d058",
+    "language": "en",
+    "question": "a photo and its description and credit should stay together as one unit in the markup",
+    "entry": "figure"
+  },
+  {
+    "id": "en-d059",
+    "language": "en",
+    "question": "meeting set to happen every second tuesday until june, with options for weekly or monthly",
+    "entry": "recurring-event"
+  },
+  {
+    "id": "en-d060",
+    "language": "en",
+    "question": "users want to schedule a standup every weekday without making each one by hand",
+    "entry": "recurring-event"
+  },
+  {
+    "id": "ja-d075",
+    "language": "ja",
+    "question": "毎週月曜や毎月第2火曜のように同じ予定を定期的に入れる設定",
+    "entry": "recurring-event"
+  },
+  {
+    "id": "ja-d076",
+    "language": "ja",
+    "question": "毎朝の朝会を一件ずつ手で登録するのが面倒なのでまとめて決めたい",
+    "entry": "recurring-event"
+  },
+  {
+    "id": "en-d061",
+    "language": "en",
+    "question": "want client logos to keep drifting across the page like a stock price strip",
+    "entry": "marquee"
+  },
+  {
+    "id": "ja-d077",
+    "language": "ja",
+    "question": "文字やロゴが横にずっと流れ続けて途切れずにループする帯",
+    "entry": "marquee"
+  },
+  {
+    "id": "en-d062",
+    "language": "en",
+    "question": "my red error colour clashes with the wallpaper based palette, want it shifted slightly to fit",
+    "entry": "color-harmonization"
+  },
+  {
+    "id": "ja-d078",
+    "language": "ja",
+    "question": "壁紙から作られる配色の中で自社のブランド色だけ浮いてしまうのを馴染ませたい",
+    "entry": "color-harmonization"
+  },
+  {
+    "id": "en-d063",
+    "language": "en",
+    "question": "a user without a mouse cannot open my dropdown or get out of the popup",
+    "entry": "keyboard-accessibility"
+  },
+  {
+    "id": "en-d064",
+    "language": "en",
+    "question": "round or square clickable symbol like a pencil or a bin with no text on it",
+    "entry": "icon-button"
+  },
+  {
+    "id": "en-d065",
+    "language": "en",
+    "question": "my toolbar has no room for words, only symbols, so what name do screen readers hear",
+    "entry": "icon-button"
+  },
+  {
+    "id": "en-d066",
+    "language": "en",
+    "question": "my animations start too suddenly, want a little backward motion first so the move feels prepared",
+    "entry": "anticipation"
+  },
+  {
+    "id": "ja-d079",
+    "language": "ja",
+    "question": "動き出す前に一瞬だけ反対方向へ少し引いてから勢いよく進む動き",
+    "entry": "anticipation"
+  },
+  {
+    "id": "ja-d080",
+    "language": "ja",
+    "question": "アニメーションの動き出しが唐突なので、動く前に身構えるような一瞬を入れたい",
+    "entry": "anticipation"
+  },
+  {
+    "id": "en-d067",
+    "language": "en",
+    "question": "users need to choose any number of toppings from a list, not just one",
+    "entry": "checkbox"
+  },
+  {
+    "id": "ja-d081",
+    "language": "ja",
+    "question": "利用規約への同意や複数項目の選択をオンオフで受け付けたい",
+    "entry": "checkbox"
+  },
+  {
+    "id": "ja-d082",
+    "language": "ja",
+    "question": "スマホで時刻を入力させるとき、キーボードより丸い盤面で選ばせたい",
+    "entry": "clock-dial"
+  },
+  {
+    "id": "ja-d083",
+    "language": "ja",
+    "question": "粘土を押し出したような、背景から盛り上がった質感の画面を作りたい",
+    "entry": "neumorphism"
+  },
+  {
+    "id": "en-d068",
+    "language": "en",
+    "question": "colour combinations like complementary, analogous or triadic that feel balanced together",
+    "entry": "color-harmony"
+  },
+  {
+    "id": "ja-d084",
+    "language": "ja",
+    "question": "補色や類似色や三色配色のように、組み合わせて心地よく見える色の選び方",
+    "entry": "color-harmony"
+  },
+  {
+    "id": "ja-d085",
+    "language": "ja",
+    "question": "選んだ色同士がケンカして落ち着かないので相性のいい組み合わせを知りたい",
+    "entry": "color-harmony"
+  },
+  {
+    "id": "en-d069",
+    "language": "en",
+    "question": "translucent frosted window frames with the desktop showing through and glowing buttons, vista era",
+    "entry": "windows-aero"
+  },
+  {
+    "id": "ja-d086",
+    "language": "ja",
+    "question": "Vistaや7の頃のWindowsのようなガラス風の懐かしい画面を再現したい",
+    "entry": "windows-aero"
+  },
+  {
+    "id": "en-d070",
+    "language": "en",
+    "question": "the format note under my input is visible but screen readers never mention it",
+    "entry": "accessible-description"
+  },
+  {
+    "id": "ja-d087",
+    "language": "ja",
+    "question": "入力欄の下の注意書きが読み上げソフトでは無視されてしまう",
+    "entry": "accessible-description"
+  },
+  {
+    "id": "en-d071",
+    "language": "en",
+    "question": "the busy image behind my hero text makes it unreadable, want it fuzzy like a camera lens",
+    "entry": "gaussian-blur"
+  },
+  {
+    "id": "en-d072",
+    "language": "en",
+    "question": "want to compare totals across categories at a glance, which is biggest and smallest",
+    "entry": "bar-chart"
+  },
+  {
+    "id": "ja-d088",
+    "language": "ja",
+    "question": "項目ごとの数量を縦長の長方形の高さで並べて比べる図",
+    "entry": "bar-chart"
+  },
+  {
+    "id": "ja-d089",
+    "language": "ja",
+    "question": "支店ごとの売上を並べて、どこが一番多いか一目で比べさせたい",
+    "entry": "bar-chart"
+  },
+  {
+    "id": "ja-d090",
+    "language": "ja",
+    "question": "画像を落とすと中にその絵が表示される、くぼんだ四角い受け皿の部品",
+    "entry": "image-well"
+  },
+  {
+    "id": "ja-d091",
+    "language": "ja",
+    "question": "プロフィール写真の枠に画像を直接ドラッグして設定できるようにしたい",
+    "entry": "image-well"
+  },
+  {
+    "id": "en-d073",
+    "language": "en",
+    "question": "whole interface switches palette, like dark, light or the brand colours of a customer",
+    "entry": "color-theme"
+  },
+  {
+    "id": "en-d074",
+    "language": "en",
+    "question": "selling the same product to several clients and each wants their own colours on it",
+    "entry": "color-theme"
+  },
+  {
+    "id": "ja-d092",
+    "language": "ja",
+    "question": "ボタンや背景の配色一式をまとめて切り替えて見た目を変える仕組み",
+    "entry": "color-theme"
+  },
+  {
+    "id": "ja-d093",
+    "language": "ja",
+    "question": "導入先の会社ごとにブランドカラーへ画面全体の色を差し替えたい",
+    "entry": "color-theme"
+  },
+  {
+    "id": "en-d075",
+    "language": "en",
+    "question": "hints that appear on mouse over fail on phones, want the explanation to open on tap instead",
+    "entry": "toggletip"
+  },
+  {
+    "id": "ja-d094",
+    "language": "ja",
+    "question": "丸いiマークをクリックすると小さな説明の吹き出しが開いて、もう一度で閉じる",
+    "entry": "toggletip"
+  },
+  {
+    "id": "ja-d095",
+    "language": "ja",
+    "question": "マウスを乗せる説明はスマホで見られないので、タップで補足を開けるようにしたい",
+    "entry": "toggletip"
+  },
+  {
+    "id": "en-d076",
+    "language": "en",
+    "question": "columns, gutters and side margins laid over a page that change count at each screen width",
+    "entry": "layout-grid"
+  },
+  {
+    "id": "en-d077",
+    "language": "en",
+    "question": "elements on my pages never line up, want an underlying structure to align everything to",
+    "entry": "layout-grid"
+  },
+  {
+    "id": "ja-d096",
+    "language": "ja",
+    "question": "列と溝と左右の余白で画面を区切り、幅に応じて列数が変わる下敷き",
+    "entry": "layout-grid"
+  },
+  {
+    "id": "en-d078",
+    "language": "en",
+    "question": "ascii art and code samples lose their alignment because letters have different widths",
+    "entry": "monospaced-font"
+  },
+  {
+    "id": "ja-d097",
+    "language": "ja",
+    "question": "コード例の縦の位置が揃わないので文字幅が全部同じものを使いたい",
+    "entry": "monospaced-font"
+  },
+  {
+    "id": "ja-d098",
+    "language": "ja",
+    "question": "フォルダが入れ子で並び、矢印で子の階層を開閉できる一覧",
+    "entry": "outline-view"
+  },
+  {
+    "id": "ja-d099",
+    "language": "ja",
+    "question": "親子関係が何段にも続くデータを階層ごとに開いて見せたい",
+    "entry": "outline-view"
+  },
+  {
+    "id": "en-d079",
+    "language": "en",
+    "question": "people type birthdays in random formats, want them to pick a day instead",
+    "entry": "date-picker"
+  },
+  {
+    "id": "ja-d100",
+    "language": "ja",
+    "question": "予約日を手入力させると書式がバラバラになるので表から選ばせたい",
+    "entry": "date-picker"
+  },
+  {
+    "id": "en-d080",
+    "language": "en",
+    "question": "need people to enter an appointment hour and minute quickly by typing",
+    "entry": "time-field"
+  },
+  {
+    "id": "ja-d101",
+    "language": "ja",
+    "question": "予約の開始時刻をキーボードで素早く正確に入れてもらいたい",
+    "entry": "time-field"
+  },
+  {
+    "id": "ja-d102",
+    "language": "ja",
+    "question": "WHOやCSSのような頭文字の語に正式名称を添えて示す書き方",
+    "entry": "abbreviation"
+  },
+  {
+    "id": "ja-d103",
+    "language": "ja",
+    "question": "青から黄色へ移り変わる途中の色をどの計算で作るかという決まり",
+    "entry": "color-interpolation"
+  },
+  {
+    "id": "en-d081",
+    "language": "en",
+    "question": "logging in without memorising, transcribing codes or solving puzzles, with password managers and paste allowed",
+    "entry": "accessible-authentication"
+  },
+  {
+    "id": "en-d082",
+    "language": "en",
+    "question": "people with memory problems cannot get into my site because i block pasting the password",
+    "entry": "accessible-authentication"
+  },
+  {
+    "id": "en-d083",
+    "language": "en",
+    "question": "want my opening section to give equal weight to two choices, like for men and for women",
+    "entry": "split-screen-layout"
+  },
+  {
+    "id": "ja-d104",
+    "language": "ja",
+    "question": "トップで二つの選択肢を同じ重みで左右に見せて選んでもらいたい",
+    "entry": "split-screen-layout"
+  },
+  {
+    "id": "ja-d105",
+    "language": "ja",
+    "question": "通販で一つの品をじっくり検討して購入まで進んでもらうための画面を作りたい",
+    "entry": "product-page"
+  },
+  {
+    "id": "en-d084",
+    "language": "en",
+    "question": "running an ad campaign and need one focused page that turns visitors into sign ups",
+    "entry": "landing-page"
+  },
+  {
+    "id": "ja-d106",
+    "language": "ja",
+    "question": "広告から来た人を迷わせずに資料請求まで進めるための専用の一枚が欲しい",
+    "entry": "landing-page"
+  },
+  {
+    "id": "ja-d107",
+    "language": "ja",
+    "question": "全ページの訪問者に障害情報を邪魔にならない形で知らせたい",
+    "entry": "banner"
+  },
+  {
+    "id": "en-d085",
+    "language": "en",
+    "question": "png logo shows a white box behind it instead of letting the background through",
+    "entry": "alpha-channel"
+  },
+  {
+    "id": "ja-d108",
+    "language": "ja",
+    "question": "ロゴ画像の背景が白く残ってしまい下の色が透けて見えない",
+    "entry": "alpha-channel"
+  },
+  {
+    "id": "en-d086",
+    "language": "en",
+    "question": "pressing question mark opens a window listing all the key combos the app supports",
+    "entry": "keyboard-shortcuts-dialog"
+  },
+  {
+    "id": "en-d087",
+    "language": "en",
+    "question": "power users want to learn which keys do what without leaving the app",
+    "entry": "keyboard-shortcuts-dialog"
+  },
+  {
+    "id": "en-d088",
+    "language": "en",
+    "question": "a whole design of letters with matching regular, bold and italic styles",
+    "entry": "typeface"
+  },
+  {
+    "id": "en-d089",
+    "language": "en",
+    "question": "one hue in ten steps from very light to very dark, numbered 50 to 900",
+    "entry": "color-ramp"
+  },
+  {
+    "id": "ja-d109",
+    "language": "ja",
+    "question": "一つの色を薄い方から濃い方へ10段階ほど並べて番号を振った色の列",
+    "entry": "color-ramp"
+  },
+  {
+    "id": "en-d090",
+    "language": "en",
+    "question": "little red star next to field labels marking which ones you must fill in",
+    "entry": "required-field-indicator"
+  },
+  {
+    "id": "en-d091",
+    "language": "en",
+    "question": "users skip fields and only learn later that they were mandatory",
+    "entry": "required-field-indicator"
+  },
+  {
+    "id": "ja-d110",
+    "language": "ja",
+    "question": "入力しないと送れない項目の見出しの横に付く赤い小さな星印",
+    "entry": "required-field-indicator"
+  },
+  {
+    "id": "ja-d111",
+    "language": "ja",
+    "question": "どの項目が省略できて、どれが入力しなければいけないか分かりにくい",
+    "entry": "required-field-indicator"
+  },
+  {
+    "id": "en-d092",
+    "language": "en",
+    "question": "while my list refreshes the screen reader announces every half loaded item",
+    "entry": "busy-state"
+  },
+  {
+    "id": "ja-d112",
+    "language": "ja",
+    "question": "読み込み途中の中途半端な内容が次々と読み上げられてしまうのを防ぎたい",
+    "entry": "busy-state"
+  },
+  {
+    "id": "en-d093",
+    "language": "en",
+    "question": "want to show six features on one screen in a tidy mosaic instead of a long scroll",
+    "entry": "bento-grid"
+  },
+  {
+    "id": "ja-d113",
+    "language": "ja",
+    "question": "製品の特長をたくさん一画面にパズルのように整然と並べたい",
+    "entry": "bento-grid"
+  },
+  {
+    "id": "en-d094",
+    "language": "en",
+    "question": "carousel that stops exactly on each slide when you swipe instead of halfway between",
+    "entry": "scroll-snap"
+  },
+  {
+    "id": "en-d095",
+    "language": "en",
+    "question": "after scrolling, sections end up cut in half, want each one to settle aligned to the top",
+    "entry": "scroll-snap"
+  },
+  {
+    "id": "ja-d114",
+    "language": "ja",
+    "question": "サイトの左上に自社のシンボルをどれくらいの大きさで置けばいいか",
+    "entry": "logo"
+  },
+  {
+    "id": "en-d096",
+    "language": "en",
+    "question": "body text should feel modern and clean on screens, which letter style has no decorations",
+    "entry": "sans-serif-typeface"
+  },
+  {
+    "id": "ja-d115",
+    "language": "ja",
+    "question": "線の端に飾りのひげがなく、太さが均一ですっきりした欧文の字形",
+    "entry": "sans-serif-typeface"
+  },
+  {
+    "id": "ja-d116",
+    "language": "ja",
+    "question": "画面で読みやすい現代的で飾り気のない文字のスタイルを選びたい",
+    "entry": "sans-serif-typeface"
+  },
+  {
+    "id": "ja-d117",
+    "language": "ja",
+    "question": "1件のリクエスト内の各処理を時間軸上の横棒で入れ子に並べて所要時間を見せる画面",
+    "entry": "trace-viewer"
+  },
+  {
+    "id": "ja-d118",
+    "language": "ja",
+    "question": "マイクロサービスをまたぐ処理のどこで遅くなっているか突き止めたい",
+    "entry": "trace-viewer"
+  },
+  {
+    "id": "ja-d119",
+    "language": "ja",
+    "question": "解説記事の中で読み飛ばされたくない注意点だけを浮き立たせたい",
+    "entry": "callout"
+  },
+  {
+    "id": "en-d097",
+    "language": "en",
+    "question": "third party script adding a floating person button with font size and contrast controls",
+    "entry": "accessibility-overlay"
+  },
+  {
+    "id": "en-d098",
+    "language": "en",
+    "question": "users want to make the comment box taller or drag the divider between two panes",
+    "entry": "resize-handle"
+  },
+  {
+    "id": "ja-d120",
+    "language": "ja",
+    "question": "ウィンドウや入力欄の右下の斜線をつかんで引くと大きさが変わる部分",
+    "entry": "resize-handle"
+  },
+  {
+    "id": "ja-d121",
+    "language": "ja",
+    "question": "数値を入力させずに最小から最大の間で値を選ばせたい",
+    "entry": "slider"
+  },
+  {
+    "id": "en-d099",
+    "language": "en",
+    "question": "too many featured promos for the homepage banner, want them to take turns",
+    "entry": "carousel"
+  },
+  {
+    "id": "ja-d122",
+    "language": "ja",
+    "question": "左右の矢印と下のドットで画像が横に切り替わる表示",
+    "entry": "carousel"
+  },
+  {
+    "id": "ja-d123",
+    "language": "ja",
+    "question": "トップページで複数のおすすめを順番に自動で見せたい",
+    "entry": "carousel"
+  },
+  {
+    "id": "en-d100",
+    "language": "en",
+    "question": "clicking a question opens its answer underneath and closes the others",
+    "entry": "accordion"
+  },
+  {
+    "id": "en-d101",
+    "language": "en",
+    "question": "long faq page is overwhelming, want sections hidden until someone opens them",
+    "entry": "accordion"
+  },
+  {
+    "id": "ja-d124",
+    "language": "ja",
+    "question": "未着手・進行中・完了の列にタスクを並べてドラッグで移す画面",
+    "entry": "kanban-board"
+  },
+  {
+    "id": "ja-d125",
+    "language": "ja",
+    "question": "留守の間にメンバーが何を変更したか追えるようにしたい",
+    "entry": "activity-feed"
+  },
+  {
+    "id": "ja-d126",
+    "language": "ja",
+    "question": "本物の革や木目や紙の質感をそっくりまねた画面",
+    "entry": "skeuomorphism"
+  },
+  {
+    "id": "ja-d127",
+    "language": "ja",
+    "question": "昔のiPhoneのように現実の道具に似せたデザインにしたい",
+    "entry": "skeuomorphism"
+  },
+  {
+    "id": "en-d102",
+    "language": "en",
+    "question": "designing for people on a couch using a remote control, not a mouse",
+    "entry": "ten-foot-ui"
+  },
+  {
+    "id": "ja-d128",
+    "language": "ja",
+    "question": "テレビ画面で遠くから見る、大きな文字と目立つ選択枠",
+    "entry": "ten-foot-ui"
+  },
+  {
+    "id": "ja-d129",
+    "language": "ja",
+    "question": "文章を左寄せ・中央・右寄せのどれで並べるか決める",
+    "entry": "text-alignment"
+  },
+  {
+    "id": "en-d103",
+    "language": "en",
+    "question": "making a fake mac app screenshot frame for a landing page mockup",
+    "entry": "window"
+  },
+  {
+    "id": "ja-d130",
+    "language": "ja",
+    "question": "macアプリの画面を表すための外枠を描きたい",
+    "entry": "window"
+  },
+  {
+    "id": "en-d104",
+    "language": "en",
+    "question": "lock screen shows a delivery driver or sports score updating in real time",
+    "entry": "live-activity"
+  },
+  {
+    "id": "en-d105",
+    "language": "en",
+    "question": "want my ride app to show the arrival countdown on the iphone lock screen",
+    "entry": "live-activity"
+  },
+  {
+    "id": "ja-d131",
+    "language": "ja",
+    "question": "タクシーの到着までの時間をiPhoneのロック画面に出し続けたい",
+    "entry": "live-activity"
+  },
+  {
+    "id": "en-d106",
+    "language": "en",
+    "question": "bar that fills up or a spinning circle while something loads",
+    "entry": "progress-indicator"
+  },
+  {
+    "id": "ja-d132",
+    "language": "ja",
+    "question": "読み込み中に伸びていく棒やくるくる回る円",
+    "entry": "progress-indicator"
+  },
+  {
+    "id": "en-d107",
+    "language": "en",
+    "question": "code view showing who last changed each line and in which commit",
+    "entry": "blame-view"
+  },
+  {
+    "id": "en-d108",
+    "language": "en",
+    "question": "need to find out which teammate wrote this buggy line and why",
+    "entry": "blame-view"
+  },
+  {
+    "id": "ja-d133",
+    "language": "ja",
+    "question": "このおかしな行を誰がいつ書いたのか突き止めたい",
+    "entry": "blame-view"
+  },
+  {
+    "id": "en-d109",
+    "language": "en",
+    "question": "show an example email format inside the box before the user types anything",
+    "entry": "placeholder"
+  },
+  {
+    "id": "ja-d134",
+    "language": "ja",
+    "question": "入力欄が空のときだけ薄い灰色で出ている例の文字",
+    "entry": "placeholder"
+  },
+  {
+    "id": "ja-d135",
+    "language": "ja",
+    "question": "入力欄に記入例をうっすら表示しておきたい",
+    "entry": "placeholder"
+  },
+  {
+    "id": "en-d110",
+    "language": "en",
+    "question": "table where rows open with an arrow to show child rows indented underneath",
+    "entry": "tree-grid"
+  },
+  {
+    "id": "ja-d136",
+    "language": "ja",
+    "question": "行の矢印を押すと子の行が字下げされて開く表",
+    "entry": "tree-grid"
+  },
+  {
+    "id": "en-d111",
+    "language": "en",
+    "question": "list that slides in holding all past alerts so you can read them later",
+    "entry": "notification-center"
+  },
+  {
+    "id": "en-d112",
+    "language": "en",
+    "question": "users dismiss alerts and then cannot find them again anywhere",
+    "entry": "notification-center"
+  },
+  {
+    "id": "en-d113",
+    "language": "en",
+    "question": "moving things in a straight diagonal looks robotic and unnatural",
+    "entry": "arc-motion"
+  },
+  {
+    "id": "en-d114",
+    "language": "en",
+    "question": "photo gets squished or stretched inside a box with a set width and height",
+    "entry": "object-fit"
+  },
+  {
+    "id": "en-d115",
+    "language": "en",
+    "question": "make thumbnails fill their square without distortion, cropping the edges instead",
+    "entry": "object-fit"
+  },
+  {
+    "id": "ja-d137",
+    "language": "ja",
+    "question": "要素を横一列に並べて余った幅を伸び縮みで分け合う",
+    "entry": "flexbox-layout"
+  },
+  {
+    "id": "ja-d138",
+    "language": "ja",
+    "question": "CSSで横並びにして縦方向も中央に揃えたい",
+    "entry": "flexbox-layout"
+  },
+  {
+    "id": "en-d116",
+    "language": "en",
+    "question": "clear jelly like controls that bend and reflect the content behind them",
+    "entry": "liquid-glass"
+  },
+  {
+    "id": "ja-d139",
+    "language": "ja",
+    "question": "背景がゆがんで透けて見える、水滴のような透明感のボタン",
+    "entry": "liquid-glass"
+  },
+  {
+    "id": "ja-d140",
+    "language": "ja",
+    "question": "iOS 26のように透けて光を屈折させる見た目にしたい",
+    "entry": "liquid-glass"
+  },
+  {
+    "id": "en-d117",
+    "language": "en",
+    "question": "how much vertical room each line of text takes up in a paragraph",
+    "entry": "line-height"
+  },
+  {
+    "id": "ja-d141",
+    "language": "ja",
+    "question": "本文の行どうしが詰まっていて読みづらい",
+    "entry": "line-height"
+  },
+  {
+    "id": "en-d118",
+    "language": "en",
+    "question": "my site feels cluttered, want a clean stripped down look",
+    "entry": "minimalism"
+  },
+  {
+    "id": "ja-d142",
+    "language": "ja",
+    "question": "余白をたっぷりとり、飾りを削ぎ落とした画面デザイン",
+    "entry": "minimalism"
+  },
+  {
+    "id": "ja-d143",
+    "language": "ja",
+    "question": "ごちゃごちゃしたサイトを必要なものだけのすっきりした見た目にしたい",
+    "entry": "minimalism"
+  },
+  {
+    "id": "en-d119",
+    "language": "en",
+    "question": "need a visual break between topics in an article without adding a new heading",
+    "entry": "rule"
+  },
+  {
+    "id": "ja-d144",
+    "language": "ja",
+    "question": "セクションの間に引く細い横線",
+    "entry": "rule"
+  },
+  {
+    "id": "ja-d145",
+    "language": "ja",
+    "question": "見出しを付けずに話題の切り替わりを区切って見せたい",
+    "entry": "rule"
+  },
+  {
+    "id": "en-d120",
+    "language": "en",
+    "question": "page changes feel jarring, want an animated morph between two pages without a single page app",
+    "entry": "view-transition"
+  },
+  {
+    "id": "en-d121",
+    "language": "en",
+    "question": "changing our brand blue means editing dozens of places, want one source everything refers to",
+    "entry": "color-alias"
+  },
+  {
+    "id": "ja-d146",
+    "language": "ja",
+    "question": "色の変数が直接の値でなく別の色の変数を参照している",
+    "entry": "color-alias"
+  },
+  {
+    "id": "ja-d147",
+    "language": "ja",
+    "question": "ブランド色を変えるたびに何十か所も直すのをやめたい",
+    "entry": "color-alias"
+  },
+  {
+    "id": "en-d122",
+    "language": "en",
+    "question": "need a place where members can show who they are to others on the site",
+    "entry": "profile-page"
+  },
+  {
+    "id": "ja-d148",
+    "language": "ja",
+    "question": "検索から深いページに来た人が上の階層に戻れない",
+    "entry": "breadcrumbs"
+  },
+  {
+    "id": "en-d123",
+    "language": "en",
+    "question": "change the colors of the bar and handle you drag to move through a scrolling box",
+    "entry": "scrollbar-color"
+  },
+  {
+    "id": "en-d124",
+    "language": "en",
+    "question": "the default grey bar at the side looks ugly on my dark themed site",
+    "entry": "scrollbar-color"
+  },
+  {
+    "id": "ja-d149",
+    "language": "ja",
+    "question": "スクロールするときに出る横の棒とつまみの色を変える",
+    "entry": "scrollbar-color"
+  },
+  {
+    "id": "ja-d150",
+    "language": "ja",
+    "question": "暗い背景のサイトで灰色のスクロール用の棒が浮いて見える",
+    "entry": "scrollbar-color"
+  },
+  {
+    "id": "ja-d151",
+    "language": "ja",
+    "question": "スマホで記事を読むとき上のヘッダーが画面を狭くしている",
+    "entry": "hide-on-scroll-header"
+  },
+  {
+    "id": "en-d125",
+    "language": "en",
+    "question": "want a modern nav that does not stretch edge to edge across the page",
+    "entry": "floating-navbar"
+  },
+  {
+    "id": "ja-d152",
+    "language": "ja",
+    "question": "画面上端から少し浮いた角丸のナビゲーションバー",
+    "entry": "floating-navbar"
+  },
+  {
+    "id": "ja-d153",
+    "language": "ja",
+    "question": "端から端まで伸びないおしゃれなナビを上に浮かせたい",
+    "entry": "floating-navbar"
+  },
+  {
+    "id": "en-d126",
+    "language": "en",
+    "question": "show the steps of a company story or an order's journey by date",
+    "entry": "timeline"
+  },
+  {
+    "id": "ja-d154",
+    "language": "ja",
+    "question": "縦線に沿って日付と出来事が点で順に並ぶ表示",
+    "entry": "timeline"
+  },
+  {
+    "id": "ja-d155",
+    "language": "ja",
+    "question": "会社の沿革や注文の経過を日付順に見せたい",
+    "entry": "timeline"
+  },
+  {
+    "id": "ja-d156",
+    "language": "ja",
+    "question": "日・週・月の表示を小さなスペースで切り替えさせたい",
+    "entry": "segmented-control"
+  },
+  {
+    "id": "en-d127",
+    "language": "en",
+    "question": "draw a css loading ring or chart wedges using only a background, no svg",
+    "entry": "conic-gradient"
+  },
+  {
+    "id": "ja-d157",
+    "language": "ja",
+    "question": "SVGなしでCSSの背景だけで扇形に塗り分けた輪を描きたい",
+    "entry": "conic-gradient"
+  },
+  {
+    "id": "en-d128",
+    "language": "en",
+    "question": "people send forms with mistakes, want them to look over everything before sending",
+    "entry": "check-answers"
+  },
+  {
+    "id": "ja-d158",
+    "language": "ja",
+    "question": "送信前に利用者に入力内容を見直してもらいたい",
+    "entry": "check-answers"
+  },
+  {
+    "id": "en-d129",
+    "language": "en",
+    "question": "six characters after a hash sign that describe a color, like ff0000",
+    "entry": "hex-color-code"
+  },
+  {
+    "id": "en-d130",
+    "language": "en",
+    "question": "designer gave me a color in rgb, need the version with the pound sign for css",
+    "entry": "hex-color-code"
+  },
+  {
+    "id": "ja-d159",
+    "language": "ja",
+    "question": "#と6けたの英数字で色を表す書き方",
+    "entry": "hex-color-code"
+  },
+  {
+    "id": "ja-d160",
+    "language": "ja",
+    "question": "デザインの色をCSSに書くための#から始まる値を知りたい",
+    "entry": "hex-color-code"
+  },
+  {
+    "id": "en-d131",
+    "language": "en",
+    "question": "want that nostalgic windows vista era optimistic look for my site",
+    "entry": "frutiger-aero"
+  },
+  {
+    "id": "ja-d161",
+    "language": "ja",
+    "question": "ツールバーに並べきれない操作をひとつのボタンにまとめたい",
+    "entry": "pull-down-button"
+  },
+  {
+    "id": "en-d132",
+    "language": "en",
+    "question": "my gradient blends too early, want the second color to start at 70 percent",
+    "entry": "color-stop"
+  },
+  {
+    "id": "en-d133",
+    "language": "en",
+    "question": "vertical list of clickable items with icons, each doing something when pressed",
+    "entry": "action-list"
+  },
+  {
+    "id": "ja-d162",
+    "language": "ja",
+    "question": "メニュー内の操作を説明文や区切り付きで並べたい",
+    "entry": "action-list"
+  },
+  {
+    "id": "en-d134",
+    "language": "en",
+    "question": "landing page tagline should cycle through designers, developers and founders",
+    "entry": "rotating-words"
+  },
+  {
+    "id": "ja-d163",
+    "language": "ja",
+    "question": "スクリーンリーダーで入力欄の名前が読み上げられない",
+    "entry": "form-label"
+  },
+  {
+    "id": "en-d135",
+    "language": "en",
+    "question": "as you type a street, a list of matching full addresses drops down",
+    "entry": "address-autocomplete"
+  },
+  {
+    "id": "en-d136",
+    "language": "en",
+    "question": "shoppers make typos in their shipping details, want them to pick from suggestions",
+    "entry": "address-autocomplete"
+  },
+  {
+    "id": "ja-d164",
+    "language": "ja",
+    "question": "住所を数文字打つと候補が出て、選ぶと全項目が埋まる",
+    "entry": "address-autocomplete"
+  },
+  {
+    "id": "ja-d165",
+    "language": "ja",
+    "question": "郵便番号を入れたら住所が自動で入るようにしたい",
+    "entry": "address-autocomplete"
+  },
+  {
+    "id": "en-d137",
+    "language": "en",
+    "question": "shoppers abandon carts because typing card details on mobile takes too long",
+    "entry": "express-checkout"
+  },
+  {
+    "id": "ja-d166",
+    "language": "ja",
+    "question": "上部バーか左ナビかなど、アプリ全体の枠の形",
+    "entry": "app-silhouette"
+  },
+  {
+    "id": "ja-d167",
+    "language": "ja",
+    "question": "管理画面のナビを上に置くか左に置くか決めたい",
+    "entry": "app-silhouette"
+  },
+  {
+    "id": "ja-d168",
+    "language": "ja",
+    "question": "4・8・16・32のように段階を決めた余白の値の一式",
+    "entry": "spacing-scale"
+  },
+  {
+    "id": "ja-d169",
+    "language": "ja",
+    "question": "人によって余白の値がバラバラなので統一したい",
+    "entry": "spacing-scale"
+  },
+  {
+    "id": "en-d138",
+    "language": "en",
+    "question": "show what percentage of the budget goes to each department",
+    "entry": "pie-chart"
+  },
+  {
+    "id": "en-d139",
+    "language": "en",
+    "question": "motion that overshoots slightly and wobbles before settling, like rubber",
+    "entry": "spring-animation"
+  },
+  {
+    "id": "en-d140",
+    "language": "en",
+    "question": "my css eased animations feel stiff, want something that feels alive and physical",
+    "entry": "spring-animation"
+  },
+  {
+    "id": "ja-d170",
+    "language": "ja",
+    "question": "ゴムのように少し行き過ぎて揺れながら止まる動き",
+    "entry": "spring-animation"
+  },
+  {
+    "id": "ja-d171",
+    "language": "ja",
+    "question": "決まった時間のイージングだと硬いので物理っぽい自然な動きにしたい",
+    "entry": "spring-animation"
+  },
+  {
+    "id": "en-d141",
+    "language": "en",
+    "question": "the first thing visitors see should explain the product in one big statement",
+    "entry": "hero"
+  },
+  {
+    "id": "en-d142",
+    "language": "en",
+    "question": "users keep missing a tiny close icon in the far corner",
+    "entry": "fitts-law"
+  },
+  {
+    "id": "ja-d172",
+    "language": "ja",
+    "question": "ボタンが大きく近いほど速く正確に押せるという法則",
+    "entry": "fitts-law"
+  },
+  {
+    "id": "ja-d173",
+    "language": "ja",
+    "question": "小さくて遠いボタンが押しにくいと言われる理由を知りたい",
+    "entry": "fitts-law"
+  },
+  {
+    "id": "en-d143",
+    "language": "en",
+    "question": "need extra settings shown near the control without opening a full modal",
+    "entry": "popover"
+  },
+  {
+    "id": "ja-d174",
+    "language": "ja",
+    "question": "モーダルを出すほどではない補足や設定を近くに出したい",
+    "entry": "popover"
+  },
+  {
+    "id": "en-d144",
+    "language": "en",
+    "question": "small arrow that rotates to point down when nested items are shown",
+    "entry": "disclosure-triangle"
+  },
+  {
+    "id": "en-d145",
+    "language": "en",
+    "question": "centered box that keeps content from stretching too wide on big monitors",
+    "entry": "container"
+  },
+  {
+    "id": "en-d146",
+    "language": "en",
+    "question": "on a wide screen my text lines run across the whole display",
+    "entry": "container"
+  },
+  {
+    "id": "ja-d175",
+    "language": "ja",
+    "question": "大きなモニターでページの中身が横に広がりすぎる",
+    "entry": "container"
+  },
+  {
+    "id": "en-d147",
+    "language": "en",
+    "question": "need a consistent way to show help text and validation errors under every input",
+    "entry": "form-field"
+  },
+  {
+    "id": "en-d148",
+    "language": "en",
+    "question": "row of buttons that stay pressed in, like bold and underline in an editor",
+    "entry": "toggle-group"
+  },
+  {
+    "id": "ja-d176",
+    "language": "ja",
+    "question": "複数のオプションをボタンでオン・オフ切り替えさせたい",
+    "entry": "toggle-group"
+  },
+  {
+    "id": "en-d149",
+    "language": "en",
+    "question": "docs site needs a menu that stays beside the article on desktop",
+    "entry": "sidebar-layout"
+  },
+  {
+    "id": "ja-d177",
+    "language": "ja",
+    "question": "ドキュメントサイトでメニューを本文の横に常に出しておきたい",
+    "entry": "sidebar-layout"
+  },
+  {
+    "id": "ja-d178",
+    "language": "ja",
+    "question": "長いページの下から先頭まで戻るのが大変",
+    "entry": "back-to-top"
+  },
+  {
+    "id": "en-d150",
+    "language": "en",
+    "question": "short button text looks like shouting and is harder to read, should i do it",
+    "entry": "all-caps"
+  },
+  {
+    "id": "ja-d179",
+    "language": "ja",
+    "question": "英語の見出しを小文字を使わずに表示する",
+    "entry": "all-caps"
+  },
+  {
+    "id": "ja-d180",
+    "language": "ja",
+    "question": "チャットボタンを常に画面の右下に表示しておきたい",
+    "entry": "fixed-positioning"
+  },
+  {
+    "id": "en-d151",
+    "language": "en",
+    "question": "drawing app needs tools that stay near the work without a docked bar at the edge",
+    "entry": "floating-toolbar"
+  },
+  {
+    "id": "ja-d181",
+    "language": "ja",
+    "question": "キャンバスの上に浮かんで並ぶ道具ボタンの帯",
+    "entry": "floating-toolbar"
+  },
+  {
+    "id": "ja-d182",
+    "language": "ja",
+    "question": "画面端に固定せず作業領域の近くに操作ボタンを浮かせたい",
+    "entry": "floating-toolbar"
+  },
+  {
+    "id": "en-d152",
+    "language": "en",
+    "question": "one lonely word sits on the final line of my heading and looks bad",
+    "entry": "widow"
+  },
+  {
+    "id": "ja-d183",
+    "language": "ja",
+    "question": "文章を選択するとその真上に書式ボタンが小さく現れる",
+    "entry": "bubble-menu"
+  },
+  {
+    "id": "en-d153",
+    "language": "en",
+    "question": "region where new chat messages or console lines get read aloud as they are added",
+    "entry": "log-role"
+  },
+  {
+    "id": "ja-d184",
+    "language": "ja",
+    "question": "新しい行が追加されるたびに読み上げられるチャットやコンソールの領域",
+    "entry": "log-role"
+  },
+  {
+    "id": "ja-d185",
+    "language": "ja",
+    "question": "画像とタイトルと短い説明が角丸の箱にまとまった表示",
+    "entry": "card"
+  },
+  {
+    "id": "ja-d186",
+    "language": "ja",
+    "question": "記事や商品を同じ形の箱にそろえて何列も並べたい",
+    "entry": "card"
+  },
+  {
+    "id": "ja-d187",
+    "language": "ja",
+    "question": "句読点を行末の枠の外にはみ出させて揃える組み方",
+    "entry": "hanging-punctuation"
+  },
+  {
+    "id": "ja-d188",
+    "language": "ja",
+    "question": "段落の左端が引用符のせいで少しへこんで見える",
+    "entry": "hanging-punctuation"
+  },
+  {
+    "id": "en-d154",
+    "language": "en",
+    "question": "want to change the color of the blinking line inside my text inputs",
+    "entry": "insertion-caret"
+  },
+  {
+    "id": "ja-d189",
+    "language": "ja",
+    "question": "入力欄で点滅する縦線の色を変えたい",
+    "entry": "insertion-caret"
+  },
+  {
+    "id": "en-d155",
+    "language": "en",
+    "question": "google design language with paper like layers, shadows and bold colors",
+    "entry": "material-design"
+  },
+  {
+    "id": "en-d156",
+    "language": "en",
+    "question": "bar at the bottom asking visitors to accept or reject cookies",
+    "entry": "cookie-consent-banner"
+  },
+  {
+    "id": "ja-d190",
+    "language": "ja",
+    "question": "画面下に出る、クッキーの利用に同意するかを聞く帯",
+    "entry": "cookie-consent-banner"
+  },
+  {
+    "id": "ja-d191",
+    "language": "ja",
+    "question": "EUの訪問者に計測タグを動かす前に許可をもらいたい",
+    "entry": "cookie-consent-banner"
+  },
+  {
+    "id": "en-d157",
+    "language": "en",
+    "question": "blind visitors get nothing from the line chart on my report page",
+    "entry": "chart-description"
+  },
+  {
+    "id": "ja-d192",
+    "language": "ja",
+    "question": "目の見えない人にもグラフの内容を伝えたい",
+    "entry": "chart-description"
+  },
+  {
+    "id": "en-d158",
+    "language": "en",
+    "question": "headings nested in the right order from the page title down to subsections",
+    "entry": "heading-structure"
+  },
+  {
+    "id": "en-d159",
+    "language": "en",
+    "question": "audit says i skipped from h2 to h4, does the order of headings matter",
+    "entry": "heading-structure"
+  },
+  {
+    "id": "ja-d193",
+    "language": "ja",
+    "question": "ページの大見出しから小見出しまでの順序と入れ子",
+    "entry": "heading-structure"
+  },
+  {
+    "id": "ja-d194",
+    "language": "ja",
+    "question": "見出しタグを見た目の大きさで選んでいたら指摘された",
+    "entry": "heading-structure"
+  },
+  {
+    "id": "en-d160",
+    "language": "en",
+    "question": "small bar saying you lost your internet connection and changes are waiting",
+    "entry": "offline-indicator"
+  },
+  {
+    "id": "en-d161",
+    "language": "en",
+    "question": "users keep editing without wifi and lose work because nothing warns them",
+    "entry": "offline-indicator"
+  },
+  {
+    "id": "ja-d195",
+    "language": "ja",
+    "question": "電波がないときにデータが古いことを利用者に知らせたい",
+    "entry": "offline-indicator"
+  },
+  {
+    "id": "en-d162",
+    "language": "en",
+    "question": "small radio buttons feel cramped for choosing a subscription tier",
+    "entry": "choice-cards"
+  },
+  {
+    "id": "ja-d196",
+    "language": "ja",
+    "question": "説明付きの大きな箱をクリックしてひとつ選ぶ選択肢",
+    "entry": "choice-cards"
+  },
+  {
+    "id": "ja-d197",
+    "language": "ja",
+    "question": "ラジオボタンだと小さいので料金プランを大きく選ばせたい",
+    "entry": "choice-cards"
+  },
+  {
+    "id": "en-d163",
+    "language": "en",
+    "question": "dark see-through inspector box floating over a mac app, like in video editors",
+    "entry": "hud-panel"
+  },
+  {
+    "id": "en-d164",
+    "language": "en",
+    "question": "want quick adjustments to hover above my document instead of a separate preferences screen",
+    "entry": "hud-panel"
+  },
+  {
+    "id": "ja-d198",
+    "language": "ja",
+    "question": "Macアプリの上に浮かぶ黒くて半透明の小さな調整画面",
+    "entry": "hud-panel"
+  },
+  {
+    "id": "ja-d199",
+    "language": "ja",
+    "question": "文書の上に重ねて細かい設定をさっと変えられる場所がほしい",
+    "entry": "hud-panel"
+  },
+  {
+    "id": "en-d165",
+    "language": "en",
+    "question": "which color to use for thin borders and lines between sections",
+    "entry": "outline-color"
+  },
+  {
+    "id": "en-d166",
+    "language": "en",
+    "question": "my borders look too strong on a dark background, need a subtler line color",
+    "entry": "outline-color"
+  },
+  {
+    "id": "ja-d200",
+    "language": "ja",
+    "question": "暗い背景で枠の線が目立ちすぎるので弱めたい",
+    "entry": "outline-color"
+  },
+  {
+    "id": "ja-d201",
+    "language": "ja",
+    "question": "黒っぽい背景に明るい文字で表示する配色",
+    "entry": "dark-mode"
+  },
+  {
+    "id": "en-d167",
+    "language": "en",
+    "question": "blurred see-through background behind mac menus that lets colors show through",
+    "entry": "visual-effect-material"
+  },
+  {
+    "id": "en-d168",
+    "language": "en",
+    "question": "want my macos app side column to pick up the desktop colors behind it",
+    "entry": "visual-effect-material"
+  },
+  {
+    "id": "ja-d202",
+    "language": "ja",
+    "question": "Macのメニューの、背後がすりガラス越しのようにぼけて透ける見た目",
+    "entry": "visual-effect-material"
+  },
+  {
+    "id": "en-d169",
+    "language": "en",
+    "question": "need a standard frame for every screen of my app so regions line up",
+    "entry": "page-layout"
+  },
+  {
+    "id": "ja-d203",
+    "language": "ja",
+    "question": "ヘッダー、横のペイン、本文、フッターの領域を組む部品",
+    "entry": "page-layout"
+  },
+  {
+    "id": "ja-d204",
+    "language": "ja",
+    "question": "アプリの全画面で同じ領域の配置を使い回したい",
+    "entry": "page-layout"
+  },
+  {
+    "id": "en-d170",
+    "language": "en",
+    "question": "colors named by their job like primary, surface or error instead of by hue",
+    "entry": "color-role"
+  },
+  {
+    "id": "en-d171",
+    "language": "en",
+    "question": "want to theme the app without hard coding blue and red everywhere",
+    "entry": "color-role"
+  },
+  {
+    "id": "ja-d205",
+    "language": "ja",
+    "question": "青や赤でなく主要・背景・エラーといった役割で色を名付ける",
+    "entry": "color-role"
+  },
+  {
+    "id": "ja-d206",
+    "language": "ja",
+    "question": "長い文章や入力項目に圧倒されて離脱される",
+    "entry": "chunking"
+  },
+  {
+    "id": "ja-d207",
+    "language": "ja",
+    "question": "メニューが開く動きをきびきびさせつつ自然に止めたい",
+    "entry": "ease-out"
+  },
+  {
+    "id": "en-d172",
+    "language": "en",
+    "question": "stacked rows each saying something like subject contains invoice, with a plus to add another",
+    "entry": "rule-editor"
+  },
+  {
+    "id": "en-d173",
+    "language": "en",
+    "question": "let users build if sender contains this then move it logic themselves",
+    "entry": "rule-editor"
+  },
+  {
+    "id": "en-d174",
+    "language": "en",
+    "question": "need to tell users their changes saved without interrupting them",
+    "entry": "toast"
+  },
+  {
+    "id": "ja-d208",
+    "language": "ja",
+    "question": "保存できたことを作業を邪魔せずにさりげなく伝えたい",
+    "entry": "toast"
+  },
+  {
+    "id": "en-d175",
+    "language": "en",
+    "question": "my portfolio looks too boxy and predictable, want an editorial magazine feel",
+    "entry": "broken-grid"
+  },
+  {
+    "id": "ja-d209",
+    "language": "ja",
+    "question": "整いすぎた退屈なレイアウトに雑誌のような動きを出したい",
+    "entry": "broken-grid"
+  },
+  {
+    "id": "en-d176",
+    "language": "en",
+    "question": "how to make a button or tag shape with completely round sides",
+    "entry": "pill"
+  },
+  {
+    "id": "ja-d210",
+    "language": "ja",
+    "question": "両端が完全に丸い、細長い小さなラベルやボタンの形",
+    "entry": "pill"
+  },
+  {
+    "id": "ja-d211",
+    "language": "ja",
+    "question": "タグやボタンの左右の端を半円にした形にしたい",
+    "entry": "pill"
+  },
+  {
+    "id": "en-d177",
+    "language": "en",
+    "question": "page where a shopper enters a shipping address and card details to buy",
+    "entry": "checkout-page"
+  },
+  {
+    "id": "en-d178",
+    "language": "en",
+    "question": "lots of people add to cart but drop off when it is time to pay",
+    "entry": "checkout-page"
+  },
+  {
+    "id": "ja-d212",
+    "language": "ja",
+    "question": "カートに入れたのに支払いの段階で離脱される",
+    "entry": "checkout-page"
+  },
+  {
+    "id": "en-d179",
+    "language": "en",
+    "question": "users feel overwhelmed by too many options and numbers on the dashboard",
+    "entry": "cognitive-load"
+  },
+  {
+    "id": "ja-d213",
+    "language": "ja",
+    "question": "情報が多すぎて使う人の頭が疲れる画面を改善したい",
+    "entry": "cognitive-load"
+  },
+  {
+    "id": "en-d180",
+    "language": "en",
+    "question": "header scrolls normally then stays at the top until its section ends",
+    "entry": "sticky-positioning"
+  },
+  {
+    "id": "en-d181",
+    "language": "en",
+    "question": "want the section title to stay visible while scrolling through its items",
+    "entry": "sticky-positioning"
+  },
+  {
+    "id": "ja-d214",
+    "language": "ja",
+    "question": "スクロールで上端に来たらそこに留まり、範囲を過ぎると一緒に流れる",
+    "entry": "sticky-positioning"
+  },
+  {
+    "id": "ja-d215",
+    "language": "ja",
+    "question": "長い表のヘッダー行をスクロール中も見えるままにしたい",
+    "entry": "sticky-positioning"
+  },
+  {
+    "id": "en-d182",
+    "language": "en",
+    "question": "two paragraphs have a gap that collapses into one and i do not know why",
+    "entry": "margin"
+  },
+  {
+    "id": "ja-d216",
+    "language": "ja",
+    "question": "記事の下に名前と日時付きで読者の書き込みが並ぶ欄",
+    "entry": "comment"
+  },
+  {
+    "id": "ja-d217",
+    "language": "ja",
+    "question": "読者どうしが記事について返信し合えるようにしたい",
+    "entry": "comment"
+  },
+  {
+    "id": "en-d183",
+    "language": "en",
+    "question": "load a typeface from a file or service so it shows even if not installed",
+    "entry": "web-font"
+  },
+  {
+    "id": "ja-d218",
+    "language": "ja",
+    "question": "サーバーから書体ファイルを読み込んでページに表示する仕組み",
+    "entry": "web-font"
+  },
+  {
+    "id": "ja-d219",
+    "language": "ja",
+    "question": "閲覧者のPCにない書体でもサイトで表示させたい",
+    "entry": "web-font"
+  },
+  {
+    "id": "en-d184",
+    "language": "en",
+    "question": "calendar events all look the same, want to tell work and personal apart quickly",
+    "entry": "color-coding"
+  },
+  {
+    "id": "ja-d220",
+    "language": "ja",
+    "question": "予定の種類が見分けにくいので色で区別したい",
+    "entry": "color-coding"
+  },
+  {
+    "id": "ja-d221",
+    "language": "ja",
+    "question": "重なった要素のどちらが手前に表示されるかの順番",
+    "entry": "z-index"
+  },
+  {
+    "id": "ja-d222",
+    "language": "ja",
+    "question": "モーダルがヘッダーの下に隠れてしまう",
+    "entry": "z-index"
+  },
+  {
+    "id": "en-d185",
+    "language": "en",
+    "question": "row of removable tags above results showing each filter you turned on",
+    "entry": "applied-filters"
+  },
+  {
+    "id": "en-d186",
+    "language": "en",
+    "question": "shoppers forget which filters they set and cannot clear them easily",
+    "entry": "applied-filters"
+  },
+  {
+    "id": "ja-d223",
+    "language": "ja",
+    "question": "どの絞り込みが効いているのか分からずに困っている",
+    "entry": "applied-filters"
+  },
+  {
+    "id": "en-d187",
+    "language": "en",
+    "question": "page listing matches after you type a query, with a count and snippets",
+    "entry": "search-results-page"
+  },
+  {
+    "id": "en-d188",
+    "language": "en",
+    "question": "what should show after someone searches my site, including when nothing matches",
+    "entry": "search-results-page"
+  },
+  {
+    "id": "ja-d224",
+    "language": "ja",
+    "question": "検索語を入れたあとに件数と該当ページの抜粋が並ぶ画面",
+    "entry": "search-results-page"
+  },
+  {
+    "id": "ja-d225",
+    "language": "ja",
+    "question": "サイト内検索のあとに出す一覧の作り方を知りたい",
+    "entry": "search-results-page"
+  },
+  {
+    "id": "en-d189",
+    "language": "en",
+    "question": "object drops and hops a few smaller times before coming to rest like a ball",
+    "entry": "bounce"
+  },
+  {
+    "id": "en-d190",
+    "language": "en",
+    "question": "want a playful landing effect where an icon falls in and rebounds off the floor",
+    "entry": "bounce"
+  },
+  {
+    "id": "ja-d226",
+    "language": "ja",
+    "question": "グラフの系列ごとに見分けやすい色を割り当てた一式",
+    "entry": "categorical-palette"
+  },
+  {
+    "id": "ja-d227",
+    "language": "ja",
+    "question": "折れ線が8本あって色が似ていて区別できない",
+    "entry": "categorical-palette"
+  },
+  {
+    "id": "en-d191",
+    "language": "en",
+    "question": "testers forgave bugs in the pretty prototype but not in the plain one, why",
+    "entry": "aesthetic-usability-effect"
+  },
+  {
+    "id": "ja-d228",
+    "language": "ja",
+    "question": "見た目の良い試作品だと不具合が見逃されがちなのはなぜか",
+    "entry": "aesthetic-usability-effect"
+  },
+  {
+    "id": "en-d192",
+    "language": "en",
+    "question": "buyers cannot tell the difference between our basic and pro tiers",
+    "entry": "comparison-table"
+  },
+  {
+    "id": "ja-d229",
+    "language": "ja",
+    "question": "プランごとの列に機能の有無が丸やバツで並ぶ表",
+    "entry": "comparison-table"
+  },
+  {
+    "id": "ja-d230",
+    "language": "ja",
+    "question": "料金プランごとの違いを比べやすく見せたい",
+    "entry": "comparison-table"
+  },
+  {
+    "id": "en-d193",
+    "language": "en",
+    "question": "my slanted text looks fake and distorted because the font lacks that style",
+    "entry": "italic"
+  },
+  {
+    "id": "ja-d231",
+    "language": "ja",
+    "question": "強調や書名のために文字を右に傾けた書体",
+    "entry": "italic"
+  },
+  {
+    "id": "ja-d232",
+    "language": "ja",
+    "question": "日本語の文字を傾けると不自然になるので代わりを知りたい",
+    "entry": "italic"
+  },
+  {
+    "id": "en-d194",
+    "language": "en",
+    "question": "need to show what changed in a document before someone approves it",
+    "entry": "diff-viewer"
+  },
+  {
+    "id": "ja-d233",
+    "language": "ja",
+    "question": "二つの版の違いを削除は赤、追加は緑で並べて見せる",
+    "entry": "diff-viewer"
+  },
+  {
+    "id": "ja-d234",
+    "language": "ja",
+    "question": "レビュー前に変更点を分かりやすく見せたい",
+    "entry": "diff-viewer"
+  },
+  {
+    "id": "en-d195",
+    "language": "en",
+    "question": "want to show proportions in a round graphic but leave the center free for a big number",
+    "entry": "donut-chart"
+  },
+  {
+    "id": "ja-d235",
+    "language": "ja",
+    "question": "中央がくり抜かれた円形のグラフ",
+    "entry": "donut-chart"
+  },
+  {
+    "id": "ja-d236",
+    "language": "ja",
+    "question": "割合のグラフの中心に合計の数字を大きく載せたい",
+    "entry": "donut-chart"
+  },
+  {
+    "id": "en-d196",
+    "language": "en",
+    "question": "power users want to filter a large table by several attributes at once",
+    "entry": "property-filter"
+  },
+  {
+    "id": "ja-d237",
+    "language": "ja",
+    "question": "項目名・演算子・値を選んで検索欄に条件を足していく",
+    "entry": "property-filter"
+  },
+  {
+    "id": "ja-d238",
+    "language": "ja",
+    "question": "大量のリソース一覧を複数の属性で絞り込ませたい",
+    "entry": "property-filter"
+  },
+  {
+    "id": "ja-d239",
+    "language": "ja",
+    "question": "Tabを押すと画面のあちこちに飛んで操作しづらい",
+    "entry": "focus-order"
+  },
+  {
+    "id": "en-d197",
+    "language": "en",
+    "question": "how do I let users jump between our different products from one place in the top bar",
+    "entry": "waffle-menu"
+  },
+  {
+    "id": "ja-d240",
+    "language": "ja",
+    "question": "自社の複数のサービス間を一つの入口から行き来させたい",
+    "entry": "waffle-menu"
+  },
+  {
+    "id": "en-d198",
+    "language": "en",
+    "question": "hero headline should look like someone is writing it live, letter by letter",
+    "entry": "typewriter"
+  },
+  {
+    "id": "ja-d241",
+    "language": "ja",
+    "question": "見出しを誰かが今まさに打ち込んでいるように見せたい",
+    "entry": "typewriter"
+  },
+  {
+    "id": "en-d199",
+    "language": "en",
+    "question": "main action is save but sometimes users need save as draft, how to fit both in one control",
+    "entry": "combo-button"
+  },
+  {
+    "id": "ja-d242",
+    "language": "ja",
+    "question": "よく使う操作は1クリックで、他の似た操作もまとめて置きたい",
+    "entry": "combo-button"
+  },
+  {
+    "id": "ja-d243",
+    "language": "ja",
+    "question": "太字や箇条書きのツールバーが上についた文章入力欄",
+    "entry": "rich-text-editor"
+  },
+  {
+    "id": "en-d200",
+    "language": "en",
+    "question": "why does mixing colored light on a screen give white instead of brown",
+    "entry": "rgb-color"
+  },
+  {
+    "id": "ja-d244",
+    "language": "ja",
+    "question": "画面の色が光の三原色の足し算でできている仕組みを知りたい",
+    "entry": "rgb-color"
+  },
+  {
+    "id": "en-d201",
+    "language": "en",
+    "question": "page jumps around and feels slow while waiting for the api, what to show instead of a spinner",
+    "entry": "skeleton"
+  },
+  {
+    "id": "en-d202",
+    "language": "en",
+    "question": "first load should show the chrome of the web app instantly before data arrives",
+    "entry": "app-shell"
+  },
+  {
+    "id": "ja-d245",
+    "language": "ja",
+    "question": "PWAで最初に枠だけすぐ表示してから中身を読み込みたい",
+    "entry": "app-shell"
+  },
+  {
+    "id": "en-d203",
+    "language": "en",
+    "question": "range of colors a screen can actually show, like p3 versus srgb",
+    "entry": "color-gamut"
+  },
+  {
+    "id": "ja-d246",
+    "language": "ja",
+    "question": "ディスプレイが表示できる色の範囲をグラフで比べた図",
+    "entry": "color-gamut"
+  },
+  {
+    "id": "ja-d247",
+    "language": "ja",
+    "question": "P3対応の画面だと鮮やかな色が普通のモニタではくすんで見える",
+    "entry": "color-gamut"
+  },
+  {
+    "id": "ja-d248",
+    "language": "ja",
+    "question": "通販で大量の商品から目当ての物を探しやすい一覧画面を作りたい",
+    "entry": "product-listing-page"
+  },
+  {
+    "id": "en-d204",
+    "language": "en",
+    "question": "make a price change feel mechanical, the numbers should spin like little wheels",
+    "entry": "odometer"
+  },
+  {
+    "id": "ja-d249",
+    "language": "ja",
+    "question": "いいね数が増えたとき数字を機械式メーターみたいに回したい",
+    "entry": "odometer"
+  },
+  {
+    "id": "ja-d250",
+    "language": "ja",
+    "question": "最近使った項目や選択肢を見せて思い出さなくても選べるようにする",
+    "entry": "recognition-over-recall"
+  },
+  {
+    "id": "ja-d251",
+    "language": "ja",
+    "question": "スマホで記事の字が小さすぎて読みにくいと言われた",
+    "entry": "font-size"
+  },
+  {
+    "id": "en-d205",
+    "language": "en",
+    "question": "landing page stats like 10,000 users should climb from 0 to impress visitors",
+    "entry": "count-up"
+  },
+  {
+    "id": "ja-d252",
+    "language": "ja",
+    "question": "導入社数などの数字を、見えた時に0から増やして見せたい",
+    "entry": "count-up"
+  },
+  {
+    "id": "en-d206",
+    "language": "en",
+    "question": "text on my sticky header is unreadable over photos, I want the stuff underneath softened",
+    "entry": "backdrop-blur"
+  },
+  {
+    "id": "en-d207",
+    "language": "en",
+    "question": "where should the main sections of my mobile app go so thumbs can reach them",
+    "entry": "bottom-navigation"
+  },
+  {
+    "id": "ja-d253",
+    "language": "ja",
+    "question": "片手で親指が届く位置にアプリの主要画面の切り替えを置きたい",
+    "entry": "bottom-navigation"
+  },
+  {
+    "id": "en-d208",
+    "language": "en",
+    "question": "feature sections feel boring scrolling past, want them to pile up on each other",
+    "entry": "stacking-cards"
+  },
+  {
+    "id": "ja-d254",
+    "language": "ja",
+    "question": "LPの特徴紹介を順番に積み重なるように見せたい",
+    "entry": "stacking-cards"
+  },
+  {
+    "id": "en-d209",
+    "language": "en",
+    "question": "chrome liquid metal type, neon green, warped shapes and techno flyer vibes",
+    "entry": "acid-graphics"
+  },
+  {
+    "id": "en-d210",
+    "language": "en",
+    "question": "making a poster for an electronic music night that looks like a 90s club flyer",
+    "entry": "acid-graphics"
+  },
+  {
+    "id": "ja-d255",
+    "language": "ja",
+    "question": "メタリックな液体っぽい文字や蛍光色、歪んだ形のグラフィック",
+    "entry": "acid-graphics"
+  },
+  {
+    "id": "en-d211",
+    "language": "en",
+    "question": "minimum difference between text color and its background that normal sized text must meet",
+    "entry": "contrast-minimum-aa"
+  },
+  {
+    "id": "en-d212",
+    "language": "en",
+    "question": "game needs a quick weapon picker you choose by flicking the stick in a direction",
+    "entry": "radial-menu"
+  },
+  {
+    "id": "ja-d256",
+    "language": "ja",
+    "question": "クリックした位置の周りに選択肢が円形に並んで出てくるUI",
+    "entry": "radial-menu"
+  },
+  {
+    "id": "en-d213",
+    "language": "en",
+    "question": "show the email recipients someone typed as separate removable bits in the to field",
+    "entry": "chip"
+  },
+  {
+    "id": "ja-d257",
+    "language": "ja",
+    "question": "丸みのある小さなラベルに×が付いていて押すと消せるUI",
+    "entry": "chip"
+  },
+  {
+    "id": "en-d214",
+    "language": "en",
+    "question": "smooth dark gradient shows harsh steps like rings instead of blending",
+    "entry": "color-banding"
+  },
+  {
+    "id": "en-d215",
+    "language": "en",
+    "question": "page listing items I picked with quantity steppers, subtotal and a checkout link",
+    "entry": "shopping-cart-page"
+  },
+  {
+    "id": "en-d216",
+    "language": "en",
+    "question": "shoppers abandon before paying, how should the review of chosen items be laid out",
+    "entry": "shopping-cart-page"
+  },
+  {
+    "id": "en-d217",
+    "language": "en",
+    "question": "popup asking do you really want to delete this, with cancel and delete",
+    "entry": "confirmation-dialog"
+  },
+  {
+    "id": "en-d218",
+    "language": "en",
+    "question": "people keep deleting projects by accident with one click, need a safety step",
+    "entry": "confirmation-dialog"
+  },
+  {
+    "id": "ja-d258",
+    "language": "ja",
+    "question": "取り消せない操作の前にユーザーにもう一度確かめさせたい",
+    "entry": "confirmation-dialog"
+  },
+  {
+    "id": "en-d219",
+    "language": "en",
+    "question": "toolbar that slides in after ticking checkboxes in a list, showing 3 selected with delete",
+    "entry": "bulk-action-bar"
+  },
+  {
+    "id": "en-d220",
+    "language": "en",
+    "question": "building a desktop app with a custom title bar, where do close and minimize go",
+    "entry": "traffic-lights"
+  },
+  {
+    "id": "ja-d259",
+    "language": "ja",
+    "question": "Electronでタイトルバーを自作したときの閉じる・最小化の配置",
+    "entry": "traffic-lights"
+  },
+  {
+    "id": "en-d221",
+    "language": "en",
+    "question": "the line under my links cuts through letters like g and y, how to move it down",
+    "entry": "underline-style"
+  },
+  {
+    "id": "ja-d260",
+    "language": "ja",
+    "question": "リンク下の線がgやyの文字に重なって見にくいので位置を調整したい",
+    "entry": "underline-style"
+  },
+  {
+    "id": "en-d222",
+    "language": "en",
+    "question": "sidebar table of contents that highlights the heading you are currently reading",
+    "entry": "scrollspy"
+  },
+  {
+    "id": "en-d223",
+    "language": "en",
+    "question": "chrome paints my login inputs yellow and drops saved details in, how to support it properly",
+    "entry": "autofill"
+  },
+  {
+    "id": "ja-d261",
+    "language": "ja",
+    "question": "住所入力欄にブラウザの保存情報がうまく入らないのを直したい",
+    "entry": "autofill"
+  },
+  {
+    "id": "ja-d262",
+    "language": "ja",
+    "question": "widthを指定したのにpaddingを足すと要素がはみ出す理由を知りたい",
+    "entry": "css-box-model"
+  },
+  {
+    "id": "ja-d263",
+    "language": "ja",
+    "question": "CSSで行と列を同時に決めてfr単位で要素を配置するレイアウト",
+    "entry": "css-grid-layout"
+  },
+  {
+    "id": "ja-d264",
+    "language": "ja",
+    "question": "行の右端の縦の点々を押すとその他の操作が出てくる",
+    "entry": "the-three-dots"
+  },
+  {
+    "id": "ja-d265",
+    "language": "ja",
+    "question": "カードに操作ボタンが多すぎるので使用頻度の低いものを隠したい",
+    "entry": "the-three-dots"
+  },
+  {
+    "id": "en-d224",
+    "language": "en",
+    "question": "let users check their daily step count from the phone home screen without opening anything",
+    "entry": "widget"
+  },
+  {
+    "id": "en-d225",
+    "language": "en",
+    "question": "homemade 90s personal pages with tiled backgrounds, animated gifs, guestbooks and under construction signs",
+    "entry": "vernacular-web"
+  },
+  {
+    "id": "en-d226",
+    "language": "en",
+    "question": "want my site to feel like a hand coded fan page from the nineties, not a slick template",
+    "entry": "vernacular-web"
+  },
+  {
+    "id": "ja-d266",
+    "language": "ja",
+    "question": "テンプレ感のない手作り感あふれる昔の個人サイト風にしたい",
+    "entry": "vernacular-web"
+  },
+  {
+    "id": "en-d227",
+    "language": "en",
+    "question": "text in my two columns does not line up side by side, the rows drift apart",
+    "entry": "baseline-grid"
+  },
+  {
+    "id": "ja-d267",
+    "language": "ja",
+    "question": "段組みの全ての行が同じ間隔の横線の上に揃って並ぶ設計",
+    "entry": "baseline-grid"
+  },
+  {
+    "id": "en-d228",
+    "language": "en",
+    "question": "numbers on hinged cards that fold down one by one like an old airport departures board",
+    "entry": "flip-clock"
+  },
+  {
+    "id": "en-d229",
+    "language": "en",
+    "question": "countdown timer for a launch page that looks retro and mechanical",
+    "entry": "flip-clock"
+  },
+  {
+    "id": "en-d230",
+    "language": "en",
+    "question": "rows of equal boxes with image, title and short text that wrap to fit the screen",
+    "entry": "card-grid"
+  },
+  {
+    "id": "en-d231",
+    "language": "en",
+    "question": "blog index looks messy, I want entries shown as neat tiles of the same height",
+    "entry": "card-grid"
+  },
+  {
+    "id": "ja-d268",
+    "language": "ja",
+    "question": "記事一覧を同じ高さのタイルにして綺麗に並べたい",
+    "entry": "card-grid"
+  },
+  {
+    "id": "en-d232",
+    "language": "en",
+    "question": "landing page feels static, want blocks to appear gently when the visitor reaches them",
+    "entry": "scroll-reveal"
+  },
+  {
+    "id": "ja-d269",
+    "language": "ja",
+    "question": "LPの各セクションを見えたタイミングで順番に登場させたい",
+    "entry": "scroll-reveal"
+  },
+  {
+    "id": "en-d233",
+    "language": "en",
+    "question": "show the edited photo against the original so users can drag to compare",
+    "entry": "comparison-slider"
+  },
+  {
+    "id": "ja-d270",
+    "language": "ja",
+    "question": "レタッチ前と後の写真を同じ枠でずらしながら見比べさせたい",
+    "entry": "comparison-slider"
+  },
+  {
+    "id": "en-d234",
+    "language": "en",
+    "question": "on phones the typing panel covers my form fields and the submit control",
+    "entry": "virtual-keyboard"
+  },
+  {
+    "id": "ja-d271",
+    "language": "ja",
+    "question": "スマホで入力中に画面下から出るキーが送信ボタンを隠してしまう",
+    "entry": "virtual-keyboard"
+  },
+  {
+    "id": "ja-d272",
+    "language": "ja",
+    "question": "見出しをハッカー映画の暗号解読みたいに表示させたい",
+    "entry": "text-scramble"
+  },
+  {
+    "id": "en-d235",
+    "language": "en",
+    "question": "indented paragraph with a thick left line used to cite a long passage from another source",
+    "entry": "blockquote"
+  },
+  {
+    "id": "en-d236",
+    "language": "en",
+    "question": "how to mark up a few sentences I am citing from another article in markdown",
+    "entry": "blockquote"
+  },
+  {
+    "id": "ja-d273",
+    "language": "ja",
+    "question": "左に太い線があり字下げされた、他の文章から引いた段落",
+    "entry": "blockquote"
+  },
+  {
+    "id": "ja-d274",
+    "language": "ja",
+    "question": "記事中で他のサイトの文章を引用したことが分かる見た目にしたい",
+    "entry": "blockquote"
+  },
+  {
+    "id": "ja-d275",
+    "language": "ja",
+    "question": "スマホで月表示だと見づらいので今後の予定を一覧で見せたい",
+    "entry": "agenda-view"
+  },
+  {
+    "id": "en-d237",
+    "language": "en",
+    "question": "my full screen app draws under the clock and battery icons, how to handle that area",
+    "entry": "status-bar"
+  },
+  {
+    "id": "ja-d276",
+    "language": "ja",
+    "question": "スマホ最上部の時刻や電波、バッテリー残量が並ぶ細い帯",
+    "entry": "status-bar"
+  },
+  {
+    "id": "ja-d277",
+    "language": "ja",
+    "question": "同じ要素に複数のアニメーションの変化量を足し合わせて動かす",
+    "entry": "additive-animation"
+  },
+  {
+    "id": "ja-d278",
+    "language": "ja",
+    "question": "回転中の要素にホバーで拡大を加えると回転が止まってしまう",
+    "entry": "additive-animation"
+  },
+  {
+    "id": "en-d238",
+    "language": "en",
+    "question": "big banner area across the tv home screen that shows content from the app in the top row",
+    "entry": "top-shelf"
+  },
+  {
+    "id": "ja-d279",
+    "language": "ja",
+    "question": "Apple TVでアプリにフォーカスした時に新着作品を上に見せたい",
+    "entry": "top-shelf"
+  },
+  {
+    "id": "en-d239",
+    "language": "en",
+    "question": "people get overwhelmed by our huge application form, how to break it into simple steps",
+    "entry": "one-thing-per-page"
+  },
+  {
+    "id": "en-d240",
+    "language": "en",
+    "question": "single brand color used for buttons, links and active checkboxes across the interface",
+    "entry": "accent-color"
+  },
+  {
+    "id": "en-d241",
+    "language": "en",
+    "question": "default blue checkboxes and radio buttons do not match my brand, how to recolor them",
+    "entry": "accent-color"
+  },
+  {
+    "id": "en-d242",
+    "language": "en",
+    "question": "set of five or six chosen colors shown as squares with their hex codes",
+    "entry": "color-palette"
+  },
+  {
+    "id": "ja-d280",
+    "language": "ja",
+    "question": "サイトで使う数色を四角とカラーコードで並べた一覧",
+    "entry": "color-palette"
+  },
+  {
+    "id": "en-d243",
+    "language": "en",
+    "question": "glossy bubble buttons, translucent blue plastic, silver gradients and millennium era tech vibes",
+    "entry": "y2k-digital-aesthetic"
+  },
+  {
+    "id": "en-d244",
+    "language": "en",
+    "question": "want a site that feels like an mp3 player ad from 2000, futuristic and glossy",
+    "entry": "y2k-digital-aesthetic"
+  },
+  {
+    "id": "ja-d281",
+    "language": "ja",
+    "question": "平成レトロな近未来感のあるガジェット風ビジュアルにしたい",
+    "entry": "y2k-digital-aesthetic"
+  },
+  {
+    "id": "en-d245",
+    "language": "en",
+    "question": "pricing tiles need extra details on the reverse side without leaving the page",
+    "entry": "card-flip"
+  },
+  {
+    "id": "ja-d282",
+    "language": "ja",
+    "question": "単語帳みたいに表と裏を切り替えて答えを見せたい",
+    "entry": "card-flip"
+  },
+  {
+    "id": "en-d246",
+    "language": "en",
+    "question": "page after checkout with a big check mark, order number and what happens next",
+    "entry": "confirmation-page"
+  },
+  {
+    "id": "en-d247",
+    "language": "en",
+    "question": "after paying, customers email support asking if the purchase went through",
+    "entry": "confirmation-page"
+  },
+  {
+    "id": "ja-d283",
+    "language": "ja",
+    "question": "購入完了後に注文番号と次の流れが表示されるページ",
+    "entry": "confirmation-page"
+  },
+  {
+    "id": "ja-d284",
+    "language": "ja",
+    "question": "申し込みが終わったことをユーザーにはっきり伝える画面を作りたい",
+    "entry": "confirmation-page"
+  },
+  {
+    "id": "en-d248",
+    "language": "en",
+    "question": "tiny bits of wording on labels, empty states and error hints inside an app",
+    "entry": "microcopy"
+  },
+  {
+    "id": "en-d249",
+    "language": "en",
+    "question": "our error says invalid input and users have no idea what to fix",
+    "entry": "microcopy"
+  },
+  {
+    "id": "ja-d285",
+    "language": "ja",
+    "question": "ボタンのラベルやエラー文、入力欄の補足など画面内の短い言葉",
+    "entry": "microcopy"
+  },
+  {
+    "id": "ja-d286",
+    "language": "ja",
+    "question": "ボタンの文言ひとつでコンバージョンが変わると聞いて改善したい",
+    "entry": "microcopy"
+  },
+  {
+    "id": "en-d250",
+    "language": "en",
+    "question": "my electron app needs the usual top commands like copy and undo on mac",
+    "entry": "menu-bar"
+  },
+  {
+    "id": "ja-d287",
+    "language": "ja",
+    "question": "Macアプリで画面の一番上に自分のアプリの操作を並べたい",
+    "entry": "menu-bar"
+  },
+  {
+    "id": "ja-d288",
+    "language": "ja",
+    "question": "画面幅や解像度に合わせて別々の大きさの画像を読み込ませる仕組み",
+    "entry": "responsive-images"
+  },
+  {
+    "id": "en-d251",
+    "language": "en",
+    "question": "clear difference in size and weight between titles, subtitles and paragraph text",
+    "entry": "type-hierarchy"
+  },
+  {
+    "id": "ja-d289",
+    "language": "ja",
+    "question": "画面左端の細い縦帯にアイコンだけが並ぶ切り替え",
+    "entry": "navigation-rail"
+  },
+  {
+    "id": "en-d252",
+    "language": "en",
+    "question": "need users to choose prefecture then city then ward from one control",
+    "entry": "cascader"
+  },
+  {
+    "id": "ja-d290",
+    "language": "ja",
+    "question": "カテゴリを大分類から小分類まで段階的に選ばせるプルダウンが欲しい",
+    "entry": "cascader"
+  },
+  {
+    "id": "en-d253",
+    "language": "en",
+    "question": "monthly sales numbers by region should be readable and lined up, what html element",
+    "entry": "table"
+  },
+  {
+    "id": "ja-d291",
+    "language": "ja",
+    "question": "見出し行があって行と列にデータがマス目で並ぶ一覧",
+    "entry": "table"
+  },
+  {
+    "id": "ja-d292",
+    "language": "ja",
+    "question": "料金プランの比較を縦横のマス目で見やすく並べたい",
+    "entry": "table"
+  },
+  {
+    "id": "ja-d293",
+    "language": "ja",
+    "question": "見た目から押せる・動かせると自然に分かるデザインの性質",
+    "entry": "affordance"
+  },
+  {
+    "id": "en-d254",
+    "language": "en",
+    "question": "users need to go from folder to list to detail without changing pages",
+    "entry": "multi-column-layout"
+  },
+  {
+    "id": "en-d255",
+    "language": "en",
+    "question": "long reads on my blog feel cramped, how wide should the text column be",
+    "entry": "blog-post"
+  },
+  {
+    "id": "ja-d294",
+    "language": "ja",
+    "question": "タイトル、著者、日付、アイキャッチ画像と本文が続く記事の画面",
+    "entry": "blog-post"
+  },
+  {
+    "id": "ja-d295",
+    "language": "ja",
+    "question": "ブログの長文が読みづらいので読みやすい記事レイアウトを知りたい",
+    "entry": "blog-post"
+  },
+  {
+    "id": "en-d256",
+    "language": "en",
+    "question": "large italic sentence from a customer with their photo, name and company underneath",
+    "entry": "quote"
+  },
+  {
+    "id": "en-d257",
+    "language": "en",
+    "question": "landing page needs social proof, how to display what happy clients said",
+    "entry": "quote"
+  },
+  {
+    "id": "ja-d296",
+    "language": "ja",
+    "question": "顧客のひと言を大きな文字で載せ、下に名前と顔写真を添えた枠",
+    "entry": "quote"
+  },
+  {
+    "id": "en-d258",
+    "language": "en",
+    "question": "product photos are tiny, users want to see them full size without leaving",
+    "entry": "lightbox"
+  },
+  {
+    "id": "ja-d297",
+    "language": "ja",
+    "question": "ギャラリーの写真をページ遷移せずに拡大して次々に見せたい",
+    "entry": "lightbox"
+  },
+  {
+    "id": "ja-d298",
+    "language": "ja",
+    "question": "スマホ、タブレット、PCで何pxからレイアウトを変えればいいか",
+    "entry": "breakpoints"
+  },
+  {
+    "id": "ja-d299",
+    "language": "ja",
+    "question": "長い領域の右端に出る、今の位置を示してドラッグできるつまみ",
+    "entry": "scrollbar"
+  },
+  {
+    "id": "ja-d300",
+    "language": "ja",
+    "question": "ダークテーマのサイドバーで灰色の縦の帯が目立つので細く目立たなくしたい",
+    "entry": "scrollbar"
+  },
+  {
+    "id": "en-d259",
+    "language": "en",
+    "question": "extra narration in a film that tells blind viewers what is happening on screen",
+    "entry": "audio-description"
+  },
+  {
+    "id": "en-d260",
+    "language": "en",
+    "question": "our promo clip has no dialogue, how do blind users know what is shown",
+    "entry": "audio-description"
+  },
+  {
+    "id": "ja-d301",
+    "language": "ja",
+    "question": "セリフのない紹介動画を目の見えない人にも伝わるようにしたい",
+    "entry": "audio-description"
+  },
+  {
+    "id": "en-d261",
+    "language": "en",
+    "question": "split a design so one main color covers most, a second color some, and a pop color a little",
+    "entry": "sixty-thirty-ten-rule"
+  },
+  {
+    "id": "ja-d302",
+    "language": "ja",
+    "question": "ベースの色を大部分、補助の色を少し、差し色をほんの少し使う配分",
+    "entry": "sixty-thirty-ten-rule"
+  },
+  {
+    "id": "en-d262",
+    "language": "en",
+    "question": "background footage should autoplay muted and loop behind the hero heading",
+    "entry": "video"
+  },
+  {
+    "id": "ja-d303",
+    "language": "ja",
+    "question": "ヒーローの背景でムービーを無音で自動再生してループさせたい",
+    "entry": "video"
+  },
+  {
+    "id": "en-d263",
+    "language": "en",
+    "question": "pointing at a username pops up a small panel with their bio and follower count",
+    "entry": "hover-card"
+  },
+  {
+    "id": "en-d264",
+    "language": "en",
+    "question": "want people to peek at a linked profile without clicking through to it",
+    "entry": "hover-card"
+  },
+  {
+    "id": "ja-d304",
+    "language": "ja",
+    "question": "リンク先を開かずに中身をちょっと確認できるようにしたい",
+    "entry": "hover-card"
+  },
+  {
+    "id": "en-d265",
+    "language": "en",
+    "question": "too many actions for one toolbar, how to put them in a list that opens on click",
+    "entry": "menu"
+  },
+  {
+    "id": "ja-d305",
+    "language": "ja",
+    "question": "クリックすると下に操作の一覧が開いて選べる小さなパネル",
+    "entry": "menu"
+  },
+  {
+    "id": "ja-d306",
+    "language": "ja",
+    "question": "ツールバーに収まらない操作を押したときだけ一覧で出したい",
+    "entry": "menu"
+  },
+  {
+    "id": "en-d266",
+    "language": "en",
+    "question": "where should log out and my billing link live in a saas header",
+    "entry": "account-menu"
+  },
+  {
+    "id": "ja-d307",
+    "language": "ja",
+    "question": "ログアウトや個人情報の変更への入口をヘッダーにまとめたい",
+    "entry": "account-menu"
+  },
+  {
+    "id": "en-d267",
+    "language": "en",
+    "question": "whether a color leans toward orange and yellow or toward blue, like candlelight versus daylight",
+    "entry": "color-temperature"
+  },
+  {
+    "id": "ja-d308",
+    "language": "ja",
+    "question": "色がオレンジ寄りか青寄りかで感じる温かさや冷たさの違い",
+    "entry": "color-temperature"
+  },
+  {
+    "id": "en-d268",
+    "language": "en",
+    "question": "visitors cannot find the pricing and docs pages, the site needs clear links up top",
+    "entry": "navigation-bar"
+  },
+  {
+    "id": "en-d269",
+    "language": "en",
+    "question": "our site looks broken on phones, how to make one design that adapts to any screen",
+    "entry": "responsive-layout"
+  },
+  {
+    "id": "ja-d309",
+    "language": "ja",
+    "question": "PC用のサイトをスマホでもそのまま見やすくなるように作り直したい",
+    "entry": "responsive-layout"
+  },
+  {
+    "id": "ja-d310",
+    "language": "ja",
+    "question": "画像の内容を言葉で説明し、読み上げソフトが代わりに読む短い文",
+    "entry": "alt-text"
+  },
+  {
+    "id": "en-d270",
+    "language": "en",
+    "question": "my styled div is not clickable with the keyboard, which element should the submit action be",
+    "entry": "button"
+  },
+  {
+    "id": "ja-d311",
+    "language": "ja",
+    "question": "押すと送信や購入などの操作が実行される角丸の四角い部品",
+    "entry": "button"
+  },
+  {
+    "id": "ja-d312",
+    "language": "ja",
+    "question": "divにクリックイベントを付けたらキーボードで押せないと言われた",
+    "entry": "button"
+  },
+  {
+    "id": "en-d271",
+    "language": "en",
+    "question": "after using css order and flex reverse, screen reader reads sections in a weird sequence",
+    "entry": "reading-order"
+  },
+  {
+    "id": "ja-d313",
+    "language": "ja",
+    "question": "見た目の並びと読み上げられる順番が一致しているかどうか",
+    "entry": "reading-order"
+  },
+  {
+    "id": "ja-d314",
+    "language": "ja",
+    "question": "入力欄の下で今の長さと上限が数字で出て、超えると赤くなる",
+    "entry": "character-counter"
+  },
+  {
+    "id": "ja-d315",
+    "language": "ja",
+    "question": "自己紹介欄の上限を超えて送信エラーになるのを事前に知らせたい",
+    "entry": "character-counter"
+  },
+  {
+    "id": "ja-d316",
+    "language": "ja",
+    "question": "コードとプレビューを横に並べて同時に見られるようにしたい",
+    "entry": "split-view"
+  },
+  {
+    "id": "en-d272",
+    "language": "en",
+    "question": "pale tinted background version of the brand color behind a card, with dark text on top",
+    "entry": "container-color"
+  },
+  {
+    "id": "en-d273",
+    "language": "en",
+    "question": "solid brand color is too loud for large areas, need a lighter fill that still matches",
+    "entry": "container-color"
+  },
+  {
+    "id": "ja-d317",
+    "language": "ja",
+    "question": "ブランド色を薄くした背景色の上に濃い文字を載せる配色",
+    "entry": "container-color"
+  },
+  {
+    "id": "ja-d318",
+    "language": "ja",
+    "question": "メインカラーを面で使うと強すぎるので淡い版を背景に使いたい",
+    "entry": "container-color"
+  },
+  {
+    "id": "en-d274",
+    "language": "en",
+    "question": "round outline that fills clockwise with the percentage number in the middle",
+    "entry": "progress-ring"
+  },
+  {
+    "id": "ja-d319",
+    "language": "ja",
+    "question": "目標の達成率を小さなスペースで直感的に見せたい",
+    "entry": "progress-ring"
+  },
+  {
+    "id": "ja-d320",
+    "language": "ja",
+    "question": "プログラミングなしで処理の流れを線でつないで作れるツールを作りたい",
+    "entry": "node-graph"
+  },
+  {
+    "id": "en-d275",
+    "language": "en",
+    "question": "trendy style of translucent cards with soft borders floating over colorful gradient blobs",
+    "entry": "glassmorphism"
+  },
+  {
+    "id": "ja-d321",
+    "language": "ja",
+    "question": "記事の大部分を占める標準サイズの段落の文字",
+    "entry": "body-text"
+  },
+  {
+    "id": "en-d276",
+    "language": "en",
+    "question": "want my web app to show its own options instead of the browser ones on right click",
+    "entry": "context-menu"
+  },
+  {
+    "id": "ja-d322",
+    "language": "ja",
+    "question": "Webアプリでブラウザ標準ではなく独自の右クリック操作を出したい",
+    "entry": "context-menu"
+  },
+  {
+    "id": "ja-d323",
+    "language": "ja",
+    "question": "デザイナーごとに余白の値がバラバラなので統一の基準を作りたい",
+    "entry": "eight-point-grid"
+  },
+  {
+    "id": "ja-d324",
+    "language": "ja",
+    "question": "ファイルをブラウザの枠に放り込んでアップロードできるようにしたい",
+    "entry": "drag-and-drop"
+  },
+  {
+    "id": "en-d277",
+    "language": "en",
+    "question": "need to tell users their trial ends tomorrow in a banner that stands out on the page",
+    "entry": "alert"
+  },
+  {
+    "id": "ja-d325",
+    "language": "ja",
+    "question": "フォームの上に出るアイコン付きの赤や黄色の注意書きの枠",
+    "entry": "alert"
+  },
+  {
+    "id": "ja-d326",
+    "language": "ja",
+    "question": "お問い合わせ内容を長文で書いてもらえる広い入力欄を置きたい",
+    "entry": "textarea"
+  },
+  {
+    "id": "en-d278",
+    "language": "en",
+    "question": "people close the tab mid edit and lose a long form, how to warn them first",
+    "entry": "unsaved-changes-guard"
+  },
+  {
+    "id": "ja-d327",
+    "language": "ja",
+    "question": "編集中にページを離れようとすると変更が失われますと出る確認",
+    "entry": "unsaved-changes-guard"
+  },
+  {
+    "id": "en-d279",
+    "language": "en",
+    "question": "shiny medal icons users earn for milestones like first post or 30 day streak",
+    "entry": "achievement-badge"
+  },
+  {
+    "id": "ja-d328",
+    "language": "ja",
+    "question": "初投稿や連続ログインなどの節目でもらえるメダルのようなアイコン",
+    "entry": "achievement-badge"
+  },
+  {
+    "id": "ja-d329",
+    "language": "ja",
+    "question": "学習アプリで続ける動機になるご褒美の仕組みを入れたい",
+    "entry": "achievement-badge"
+  },
+  {
+    "id": "en-d280",
+    "language": "en",
+    "question": "swapping slideshow pictures feels harsh, want a smooth blend between them",
+    "entry": "crossfade"
+  },
+  {
+    "id": "en-d281",
+    "language": "en",
+    "question": "in my mac file browser users get lost and cannot tell which folder holds the current file",
+    "entry": "path-bar"
+  },
+  {
+    "id": "en-d282",
+    "language": "en",
+    "question": "let customers say how much they liked a recipe after cooking it",
+    "entry": "rating"
+  },
+  {
+    "id": "ja-d330",
+    "language": "ja",
+    "question": "5つの星をクリックして満足度を選べる入力部品",
+    "entry": "rating"
+  },
+  {
+    "id": "ja-d331",
+    "language": "ja",
+    "question": "レビュー投稿で商品の良さを星の数で付けてもらいたい",
+    "entry": "rating"
+  },
+  {
+    "id": "en-d283",
+    "language": "en",
+    "question": "css that ties a tooltip to a trigger element so it follows it without javascript",
+    "entry": "anchor-positioning"
+  },
+  {
+    "id": "en-d284",
+    "language": "en",
+    "question": "my popover drifts away from its trigger when scrolling, want pure css placement next to it",
+    "entry": "anchor-positioning"
+  },
+  {
+    "id": "ja-d332",
+    "language": "ja",
+    "question": "ツールチップを特定の要素の横にCSSだけで紐づけて配置する機能",
+    "entry": "anchor-positioning"
+  },
+  {
+    "id": "en-d285",
+    "language": "en",
+    "question": "designer removed the blue outline on click, now keyboard users cannot see where they are",
+    "entry": "focus-visible"
+  },
+  {
+    "id": "en-d286",
+    "language": "en",
+    "question": "icon only links need a label for blind users without changing the visual design",
+    "entry": "screen-reader-only-text"
+  },
+  {
+    "id": "en-d287",
+    "language": "en",
+    "question": "continue with google and continue with apple buttons above the email sign up form",
+    "entry": "social-login"
+  },
+  {
+    "id": "en-d288",
+    "language": "en",
+    "question": "my embedded map squashes on mobile, want it to keep its proportions when resizing",
+    "entry": "aspect-ratio-box"
+  },
+  {
+    "id": "ja-d333",
+    "language": "ja",
+    "question": "埋め込んだ動画がスマホで潰れるので形を保ったまま縮めたい",
+    "entry": "aspect-ratio-box"
+  },
+  {
+    "id": "en-d289",
+    "language": "en",
+    "question": "users cannot find articles on my site, want a place at the top to type keywords",
+    "entry": "search-field"
+  },
+  {
+    "id": "en-d290",
+    "language": "en",
+    "question": "list of common interface mistakes that look like good ideas but backfire",
+    "entry": "anti-pattern"
+  },
+  {
+    "id": "en-d291",
+    "language": "en",
+    "question": "our team keeps copying a ui trick that users hate, is there a term for that",
+    "entry": "anti-pattern"
+  },
+  {
+    "id": "ja-d334",
+    "language": "ja",
+    "question": "一見よさそうだが繰り返し問題を起こすUI設計の悪い例",
+    "entry": "anti-pattern"
+  },
+  {
+    "id": "ja-d335",
+    "language": "ja",
+    "question": "やりがちだけど避けるべきデザインのやり方をまとめて知りたい",
+    "entry": "anti-pattern"
+  },
+  {
+    "id": "en-d292",
+    "language": "en",
+    "question": "product page is too long, want specs, reviews and shipping info shown one group at a time",
+    "entry": "tabs"
+  },
+  {
+    "id": "ja-d336",
+    "language": "ja",
+    "question": "見出しを横に並べて、押した項目の内容だけ下に切り替わる表示",
+    "entry": "tabs"
+  },
+  {
+    "id": "en-d293",
+    "language": "en",
+    "question": "automatic email sent after an action, like an order receipt or password reset link",
+    "entry": "transactional-email"
+  },
+  {
+    "id": "en-d294",
+    "language": "en",
+    "question": "our password reset emails look plain and land in spam, how should they be designed",
+    "entry": "transactional-email"
+  },
+  {
+    "id": "en-d295",
+    "language": "en",
+    "question": "screen with toggles for notifications, theme, language and account grouped into sections",
+    "entry": "settings"
+  },
+  {
+    "id": "en-d296",
+    "language": "en",
+    "question": "where should users change their password and turn off email alerts in my app",
+    "entry": "settings"
+  },
+  {
+    "id": "ja-d337",
+    "language": "ja",
+    "question": "通知、テーマ、言語などのオンオフが項目ごとに並ぶ画面",
+    "entry": "settings"
+  },
+  {
+    "id": "ja-d338",
+    "language": "ja",
+    "question": "通知や見た目の好みをユーザー自身が切り替えられる場所が欲しい",
+    "entry": "settings"
+  },
+  {
+    "id": "en-d297",
+    "language": "en",
+    "question": "pressing alt plus a marked letter jumps straight to that command in a windows app",
+    "entry": "access-key"
+  },
+  {
+    "id": "en-d298",
+    "language": "en",
+    "question": "power users want to trigger form actions with a single key combo in the browser",
+    "entry": "access-key"
+  },
+  {
+    "id": "ja-d339",
+    "language": "ja",
+    "question": "Altキーと下線の付いた文字を押すとその項目が実行される仕組み",
+    "entry": "access-key"
+  },
+  {
+    "id": "ja-d340",
+    "language": "ja",
+    "question": "Webページの特定のボタンをキーボードの組み合わせ一発で押せるようにしたい",
+    "entry": "access-key"
+  },
+  {
+    "id": "ja-d341",
+    "language": "ja",
+    "question": "プルダウンにせず、候補をずっと表示したまま一つ選ばせたい",
+    "entry": "listbox"
+  },
+  {
+    "id": "ja-d342",
+    "language": "ja",
+    "question": "入力欄の左に通貨記号、右に単位がくっついた一体型のフォーム部品",
+    "entry": "input-group"
+  },
+  {
+    "id": "ja-d343",
+    "language": "ja",
+    "question": "URLを入れる欄の先頭にhttps://を固定表示して欄とつなげたい",
+    "entry": "input-group"
+  },
+  {
+    "id": "en-d299",
+    "language": "en",
+    "question": "bottom area of every page with columns of links, copyright and social icons",
+    "entry": "footer"
+  },
+  {
+    "id": "ja-d344",
+    "language": "ja",
+    "question": "ページ最下部にリンクの列やコピーライト表記が並ぶ領域",
+    "entry": "footer"
+  },
+  {
+    "id": "en-d300",
+    "language": "en",
+    "question": "text whose colour inverts depending on the photo underneath it, like photoshop layer effects",
+    "entry": "blend-mode"
+  },
+  {
+    "id": "en-d301",
+    "language": "en",
+    "question": "make a coloured shape darken the photo below it the way photoshop layers do, in css",
+    "entry": "blend-mode"
+  },
+  {
+    "id": "ja-d345",
+    "language": "ja",
+    "question": "重なった要素の色が下の写真と混ざり合って見えるCSSの合成効果",
+    "entry": "blend-mode"
+  },
+  {
+    "id": "en-d302",
+    "language": "en",
+    "question": "horizontal bar showing how full a storage quota is, turning from green to red",
+    "entry": "meter"
+  },
+  {
+    "id": "en-d303",
+    "language": "en",
+    "question": "show hundreds of orders with filtering, sorting and bulk actions in an admin panel",
+    "entry": "data-table"
+  },
+  {
+    "id": "ja-d346",
+    "language": "ja",
+    "question": "管理画面で大量の注文データを並べ替えや絞り込みしながら見せたい",
+    "entry": "data-table"
+  },
+  {
+    "id": "ja-d347",
+    "language": "ja",
+    "question": "注文詳細の配送先や支払い方法を見出しと中身の組で並べたい",
+    "entry": "description-list"
+  },
+  {
+    "id": "en-d304",
+    "language": "en",
+    "question": "a list of 5000 items is too long to load on one page, how to split it",
+    "entry": "pagination"
+  },
+  {
+    "id": "ja-d348",
+    "language": "ja",
+    "question": "検索結果の下に並ぶ、前へと次へと1 2 3の番号リンク",
+    "entry": "pagination"
+  },
+  {
+    "id": "ja-d349",
+    "language": "ja",
+    "question": "一覧が長すぎるので数十件ずつ区切って次のページへ移動させたい",
+    "entry": "pagination"
+  },
+  {
+    "id": "en-d305",
+    "language": "en",
+    "question": "want a dreamy colorful gradient background like modern saas landing pages",
+    "entry": "aurora-ui"
+  },
+  {
+    "id": "ja-d350",
+    "language": "ja",
+    "question": "背景に紫や青緑のぼやけた光がゆらめくように広がるデザイン",
+    "entry": "aurora-ui"
+  },
+  {
+    "id": "ja-d351",
+    "language": "ja",
+    "question": "SaaSのLPみたいなふんわり光る多色グラデーション背景を作りたい",
+    "entry": "aurora-ui"
+  },
+  {
+    "id": "ja-d352",
+    "language": "ja",
+    "question": "スマホをダークモードにしているのにサイトだけ白くてまぶしい",
+    "entry": "dark-mode-system-setting"
+  },
+  {
+    "id": "en-d306",
+    "language": "en",
+    "question": "invisible line the letters sit on, with descenders like g and p hanging below it",
+    "entry": "baseline"
+  },
+  {
+    "id": "en-d307",
+    "language": "en",
+    "question": "text in two side by side boxes with different font sizes does not line up at the bottom",
+    "entry": "baseline"
+  },
+  {
+    "id": "en-d308",
+    "language": "en",
+    "question": "buttons feel dead on desktop, nothing changes when the mouse sits on them",
+    "entry": "hover-effect"
+  },
+  {
+    "id": "ja-d353",
+    "language": "ja",
+    "question": "PCでボタンにマウスを重ねても何も反応がなく押せるか分からない",
+    "entry": "hover-effect"
+  },
+  {
+    "id": "en-d309",
+    "language": "en",
+    "question": "month view grid of days with arrows to go to the next or previous month",
+    "entry": "calendar"
+  },
+  {
+    "id": "en-d310",
+    "language": "en",
+    "question": "where should the logo and main navigation go so they appear on every page",
+    "entry": "site-header"
+  },
+  {
+    "id": "en-d311",
+    "language": "en",
+    "question": "write styles for small phones first, then add rules for wider screens",
+    "entry": "mobile-first"
+  },
+  {
+    "id": "en-d312",
+    "language": "en",
+    "question": "my desktop design breaks on phones and overriding everything for small screens is a mess",
+    "entry": "mobile-first"
+  },
+  {
+    "id": "ja-d354",
+    "language": "ja",
+    "question": "まずスマホ向けにCSSを書き、画面が広くなるにつれてスタイルを足す方法",
+    "entry": "mobile-first"
+  },
+  {
+    "id": "ja-d355",
+    "language": "ja",
+    "question": "PC版を作ってからスマホ対応すると上書きだらけになってつらい",
+    "entry": "mobile-first"
+  },
+  {
+    "id": "en-d313",
+    "language": "en",
+    "question": "my menu opening transition feels sluggish and slow, what length is right",
+    "entry": "animation-duration"
+  },
+  {
+    "id": "ja-d356",
+    "language": "ja",
+    "question": "メニューが開く動きがもっさりして遅く感じる、何秒にすべき？",
+    "entry": "animation-duration"
+  },
+  {
+    "id": "ja-d357",
+    "language": "ja",
+    "question": "購入手続きが何画面あってあと何画面残っているか見せたい",
+    "entry": "steps"
+  },
+  {
+    "id": "en-d314",
+    "language": "en",
+    "question": "my headings use random font sizes like 22, 27 and 31 and look inconsistent",
+    "entry": "type-scale"
+  },
+  {
+    "id": "en-d315",
+    "language": "en",
+    "question": "colours look bright on screen but come out dull when the flyer is printed",
+    "entry": "cmyk"
+  },
+  {
+    "id": "ja-d358",
+    "language": "ja",
+    "question": "シアン・マゼンタ・イエロー・黒のインクで色を表す印刷の方式",
+    "entry": "cmyk"
+  },
+  {
+    "id": "en-d316",
+    "language": "en",
+    "question": "keep watching a video while scrolling or switching to another app",
+    "entry": "picture-in-picture"
+  },
+  {
+    "id": "ja-d359",
+    "language": "ja",
+    "question": "読み上げソフトの利用者が本文やメニューへ一気に飛べるようにしたい",
+    "entry": "landmark-regions"
+  },
+  {
+    "id": "en-d317",
+    "language": "en",
+    "question": "the text in my button is touching the edges, how do i give it room",
+    "entry": "padding"
+  },
+  {
+    "id": "en-d318",
+    "language": "en",
+    "question": "users do not realise which label belongs to which field in my form layout",
+    "entry": "gestalt-principles"
+  },
+  {
+    "id": "ja-d360",
+    "language": "ja",
+    "question": "フォームの見出しがどの入力欄のものか分かりにくいと言われる",
+    "entry": "gestalt-principles"
+  },
+  {
+    "id": "en-d319",
+    "language": "en",
+    "question": "the ring silent switch on my iphone is gone, what does the new side key do",
+    "entry": "action-button"
+  },
+  {
+    "id": "ja-d361",
+    "language": "ja",
+    "question": "iPhone 15 Proでマナーモードのスイッチがなくなった代わりのボタン",
+    "entry": "action-button"
+  },
+  {
+    "id": "en-d320",
+    "language": "en",
+    "question": "need a bouncing icon that repeats forever without javascript or a hover",
+    "entry": "keyframe-animation"
+  },
+  {
+    "id": "ja-d362",
+    "language": "ja",
+    "question": "0%から100%までの途中の状態を決めて自動で繰り返し動かすCSS",
+    "entry": "keyframe-animation"
+  },
+  {
+    "id": "en-d321",
+    "language": "en",
+    "question": "boxes and buttons with softly curved corners instead of sharp square ones",
+    "entry": "border-radius"
+  },
+  {
+    "id": "en-d322",
+    "language": "en",
+    "question": "my cards look harsh and boxy, how do i soften their edges",
+    "entry": "border-radius"
+  },
+  {
+    "id": "ja-d363",
+    "language": "ja",
+    "question": "カードやボタンが角ばっていて硬い印象になるのを和らげたい",
+    "entry": "border-radius"
+  },
+  {
+    "id": "ja-d364",
+    "language": "ja",
+    "question": "数字の両側にマイナスとプラスのボタンがある入力欄",
+    "entry": "stepper"
+  },
+  {
+    "id": "ja-d365",
+    "language": "ja",
+    "question": "耳の不自由な人や音を出せない人にも動画の内容を伝えたい",
+    "entry": "captions"
+  },
+  {
+    "id": "en-d323",
+    "language": "en",
+    "question": "even space added between all the characters of a word or heading",
+    "entry": "letter-spacing"
+  },
+  {
+    "id": "en-d324",
+    "language": "en",
+    "question": "my all caps heading looks cramped, how do i spread the letters apart",
+    "entry": "letter-spacing"
+  },
+  {
+    "id": "en-d325",
+    "language": "en",
+    "question": "country field needs one choice out of 200 without taking up much room on the form",
+    "entry": "select"
+  },
+  {
+    "id": "ja-d366",
+    "language": "ja",
+    "question": "都道府県を47個の中から一つ選ばせたいけど場所を取りたくない",
+    "entry": "select"
+  },
+  {
+    "id": "en-d326",
+    "language": "en",
+    "question": "turning off big animations for people who set their device to show less movement",
+    "entry": "reduced-motion"
+  },
+  {
+    "id": "en-d327",
+    "language": "en",
+    "question": "screen readers do not announce that these radio choices all belong to one question",
+    "entry": "fieldset"
+  },
+  {
+    "id": "ja-d367",
+    "language": "ja",
+    "question": "複数の選択肢がどの質問に属するか読み上げで伝わらない",
+    "entry": "fieldset"
+  },
+  {
+    "id": "en-d328",
+    "language": "en",
+    "question": "my mac utility has no window, where can people reach it from anywhere",
+    "entry": "menu-bar-extra"
+  },
+  {
+    "id": "ja-d368",
+    "language": "ja",
+    "question": "ウィンドウを持たない常駐アプリをMacのどこからでも開けるようにしたい",
+    "entry": "menu-bar-extra"
+  },
+  {
+    "id": "ja-d369",
+    "language": "ja",
+    "question": "設定画面のグループ同士の境目が分からずごちゃっと見える",
+    "entry": "divider"
+  },
+  {
+    "id": "en-d329",
+    "language": "en",
+    "question": "error fields marked with an icon and text as well as red, not red only",
+    "entry": "use-of-color"
+  },
+  {
+    "id": "en-d330",
+    "language": "en",
+    "question": "colour blind users cannot tell which line in my chart is which",
+    "entry": "use-of-color"
+  },
+  {
+    "id": "ja-d370",
+    "language": "ja",
+    "question": "色覚に特性がある人がエラーの赤い枠に気づけない",
+    "entry": "use-of-color"
+  },
+  {
+    "id": "en-d331",
+    "language": "en",
+    "question": "need a warning that stays in the form section instead of a toast that disappears",
+    "entry": "inline-alert"
+  },
+  {
+    "id": "ja-d371",
+    "language": "ja",
+    "question": "消えてしまう通知ではなく該当箇所にずっと警告を出しておきたい",
+    "entry": "inline-alert"
+  },
+  {
+    "id": "en-d332",
+    "language": "en",
+    "question": "readers skip the first word of each line when every list item starts the same way",
+    "entry": "bypassing-pattern"
+  },
+  {
+    "id": "en-d333",
+    "language": "en",
+    "question": "my bullet list starts every item with the same word and people miss the key part",
+    "entry": "bypassing-pattern"
+  },
+  {
+    "id": "ja-d372",
+    "language": "ja",
+    "question": "どの行も同じ単語で始まると、読者がその先頭を飛ばして読む視線の動き",
+    "entry": "bypassing-pattern"
+  },
+  {
+    "id": "ja-d373",
+    "language": "ja",
+    "question": "箇条書きの先頭がすべて同じ言葉なので肝心な部分が読まれない",
+    "entry": "bypassing-pattern"
+  },
+  {
+    "id": "en-d334",
+    "language": "en",
+    "question": "which colour from our logo should our call to action buttons use everywhere",
+    "entry": "primary-color"
+  },
+  {
+    "id": "ja-d374",
+    "language": "ja",
+    "question": "ボタンやリンクなどアプリ全体で一番よく使う中心の色",
+    "entry": "primary-color"
+  },
+  {
+    "id": "ja-d375",
+    "language": "ja",
+    "question": "ロゴの色をサイトのボタンや強調部分にどう使えばいい？",
+    "entry": "primary-color"
+  },
+  {
+    "id": "en-d335",
+    "language": "en",
+    "question": "let users add several labels or recipients in one field and delete them one by one",
+    "entry": "token-field"
+  },
+  {
+    "id": "ja-d376",
+    "language": "ja",
+    "question": "入力した宛先がバツ付きの小さな塊になって並んでいく入力欄",
+    "entry": "token-field"
+  },
+  {
+    "id": "en-d336",
+    "language": "en",
+    "question": "my landing page feels cluttered and crowded, everything is packed too tightly",
+    "entry": "whitespace"
+  },
+  {
+    "id": "ja-d377",
+    "language": "ja",
+    "question": "ページがごちゃごちゃして詰め込みすぎに見えるのを直したい",
+    "entry": "whitespace"
+  },
+  {
+    "id": "en-d337",
+    "language": "en",
+    "question": "folders open in side by side panes, each click adding a new pane to the right",
+    "entry": "column-view"
+  },
+  {
+    "id": "en-d338",
+    "language": "en",
+    "question": "browse a deep folder tree without losing sight of the parent folders",
+    "entry": "column-view"
+  },
+  {
+    "id": "en-d339",
+    "language": "en",
+    "question": "want dark cards to light up where the mouse is, like trendy saas sites",
+    "entry": "cursor-spotlight"
+  },
+  {
+    "id": "ja-d378",
+    "language": "ja",
+    "question": "暗い背景のカードにマウスを乗せたら光が追いかけるようにしたい",
+    "entry": "cursor-spotlight"
+  },
+  {
+    "id": "en-d340",
+    "language": "en",
+    "question": "light sweeping across grey text like a gleam while an ai is thinking",
+    "entry": "text-shimmer"
+  },
+  {
+    "id": "en-d341",
+    "language": "en",
+    "question": "show that the assistant is still working on an answer without a spinner",
+    "entry": "text-shimmer"
+  },
+  {
+    "id": "ja-d379",
+    "language": "ja",
+    "question": "AIが考え中のときに文字の上を光が左から右へ流れる演出",
+    "entry": "text-shimmer"
+  },
+  {
+    "id": "ja-d380",
+    "language": "ja",
+    "question": "チャットの返答を作っている最中だと文字の表現だけで伝えたい",
+    "entry": "text-shimmer"
+  },
+  {
+    "id": "ja-d381",
+    "language": "ja",
+    "question": "その要素の文字サイズを1とする相対的な長さの単位",
+    "entry": "em"
+  },
+  {
+    "id": "ja-d382",
+    "language": "ja",
+    "question": "地図を見たまま下から詳細情報を出したい",
+    "entry": "bottom-sheet"
+  },
+  {
+    "id": "en-d342",
+    "language": "en",
+    "question": "spinning rolls of numbers you flick up and down to choose a time on iphone",
+    "entry": "wheel-picker"
+  },
+  {
+    "id": "en-d343",
+    "language": "en",
+    "question": "how do i make the ios style scrolling chooser for hours and minutes",
+    "entry": "wheel-picker"
+  },
+  {
+    "id": "ja-d383",
+    "language": "ja",
+    "question": "iPhoneで時刻を選ぶときの、くるくる回る円筒状の選択部品",
+    "entry": "wheel-picker"
+  },
+  {
+    "id": "ja-d384",
+    "language": "ja",
+    "question": "生年月日を上下にスワイプして回しながら選ばせたい",
+    "entry": "wheel-picker"
+  },
+  {
+    "id": "en-d344",
+    "language": "en",
+    "question": "e and c look closed up and hard to tell apart in tiny ui text",
+    "entry": "aperture"
+  },
+  {
+    "id": "ja-d385",
+    "language": "ja",
+    "question": "cやeやsの字の開いた口の部分がどれだけ広いか",
+    "entry": "aperture"
+  },
+  {
+    "id": "en-d345",
+    "language": "en",
+    "question": "a long list overflows the panel and pushes the page down, i want it to scroll inside",
+    "entry": "scroll-view"
+  },
+  {
+    "id": "ja-d387",
+    "language": "ja",
+    "question": "リストが長くてパネルからはみ出す、枠の中だけで動かしたい",
+    "entry": "scroll-view"
+  },
+  {
+    "id": "en-d346",
+    "language": "en",
+    "question": "screen reader does not announce the highlighted suggestion in my autocomplete as i arrow down",
+    "entry": "active-descendant"
+  },
+  {
+    "id": "ja-d388",
+    "language": "ja",
+    "question": "オートコンプリートの候補を矢印キーで選んでも読み上げられない",
+    "entry": "active-descendant"
+  },
+  {
+    "id": "en-d347",
+    "language": "en",
+    "question": "screen reader just says edit text for my inputs because they only have grey hints inside",
+    "entry": "form-labels"
+  },
+  {
+    "id": "ja-d389",
+    "language": "ja",
+    "question": "入力欄の上に置いて、何を入力するかをコード上でも結びつける文字",
+    "entry": "form-labels"
+  },
+  {
+    "id": "ja-d390",
+    "language": "ja",
+    "question": "入力欄に項目名がなく読み上げで何の欄か分からないと言われた",
+    "entry": "form-labels"
+  },
+  {
+    "id": "en-d348",
+    "language": "en",
+    "question": "want my landing page hero to feel 3d and layered when people scroll",
+    "entry": "parallax-scrolling"
+  },
+  {
+    "id": "ja-d391",
+    "language": "ja",
+    "question": "Cmd+Kで開く検索窓に入力して、アプリのあらゆる操作を実行できるもの",
+    "entry": "command-palette"
+  },
+  {
+    "id": "ja-d392",
+    "language": "ja",
+    "question": "画面幅などの条件に合うときだけ適用されるCSSの書き方",
+    "entry": "media-queries"
+  },
+  {
+    "id": "ja-d393",
+    "language": "ja",
+    "question": "スマホのときだけレイアウトを一列に切り替えたい",
+    "entry": "media-queries"
+  },
+  {
+    "id": "en-d349",
+    "language": "en",
+    "question": "my docs page shows code as plain text with no highlighting or line numbers",
+    "entry": "code-block"
+  },
+  {
+    "id": "ja-d394",
+    "language": "ja",
+    "question": "ドキュメントにプログラムを読みやすく色分けして載せたい",
+    "entry": "code-block"
+  },
+  {
+    "id": "en-d350",
+    "language": "en",
+    "question": "box that lets you pick several options from a list and shows them as chips",
+    "entry": "multi-select"
+  },
+  {
+    "id": "ja-d395",
+    "language": "ja",
+    "question": "長いリストからカテゴリーを何個でも選べるようにしたい",
+    "entry": "multi-select"
+  },
+  {
+    "id": "en-d351",
+    "language": "en",
+    "question": "one long vertical line of posts that keeps loading as you scroll, like twitter",
+    "entry": "feed-layout"
+  },
+  {
+    "id": "en-d352",
+    "language": "en",
+    "question": "how to lay out an endless timeline of updates from people you follow",
+    "entry": "feed-layout"
+  },
+  {
+    "id": "en-d353",
+    "language": "en",
+    "question": "grid of cells with lettered columns and numbered rows where you type formulas",
+    "entry": "spreadsheet"
+  },
+  {
+    "id": "ja-d396",
+    "language": "ja",
+    "question": "AやBの列と数字の行が並ぶマス目に数式を入力できる画面",
+    "entry": "spreadsheet"
+  },
+  {
+    "id": "en-d354",
+    "language": "en",
+    "question": "where to put controls in a visionos app so they do not cover the window content",
+    "entry": "ornament"
+  },
+  {
+    "id": "en-d355",
+    "language": "en",
+    "question": "too many actions on each row, want to hide them behind one small button",
+    "entry": "dropdown-menu"
+  },
+  {
+    "id": "en-d356",
+    "language": "en",
+    "question": "after tapping share or delete on mobile, ask which action to take with a cancel option",
+    "entry": "action-sheet"
+  },
+  {
+    "id": "ja-d397",
+    "language": "ja",
+    "question": "スマホで写真を長押ししたら保存や削除を選ばせたい",
+    "entry": "action-sheet"
+  },
+  {
+    "id": "en-d357",
+    "language": "en",
+    "question": "want a bold loud playful style like gumroad instead of soft corporate design",
+    "entry": "neobrutalism"
+  },
+  {
+    "id": "ja-d398",
+    "language": "ja",
+    "question": "おしゃれで尖った、わざと荒っぽく見えるUIの雰囲気にしたい",
+    "entry": "neobrutalism"
+  },
+  {
+    "id": "ja-d399",
+    "language": "ja",
+    "question": "縦長と横長の写真を並べると下に空いたところができてしまう",
+    "entry": "masonry-layout"
+  },
+  {
+    "id": "ja-d400",
+    "language": "ja",
+    "question": "処理中に止まったと思われないよう何割終わったか見せたい",
+    "entry": "progress-bar"
+  },
+  {
+    "id": "ja-d401",
+    "language": "ja",
+    "question": "立体効果や濃い罫線、飾りの絵などデータと関係ないグラフの装飾",
+    "entry": "chartjunk"
+  },
+  {
+    "id": "en-d358",
+    "language": "en",
+    "question": "single line box with a border where you type your name or email",
+    "entry": "text-input"
+  },
+  {
+    "id": "ja-d402",
+    "language": "ja",
+    "question": "名前やメールアドレスを一行で打ち込む枠線付きの欄",
+    "entry": "text-input"
+  },
+  {
+    "id": "en-d359",
+    "language": "en",
+    "question": "let users pick a highlight colour in my mac app settings with a little preview",
+    "entry": "color-well"
+  },
+  {
+    "id": "ja-d403",
+    "language": "ja",
+    "question": "Macアプリの設定でテーマの色を選ばせて、選んだ色も見せたい",
+    "entry": "color-well"
+  },
+  {
+    "id": "en-d360",
+    "language": "en",
+    "question": "our pricing page lists eight plans and conversions dropped, users cannot decide",
+    "entry": "choice-overload"
+  },
+  {
+    "id": "ja-d404",
+    "language": "ja",
+    "question": "選択肢が多すぎると人は迷って何も選ばなくなる心理",
+    "entry": "choice-overload"
+  },
+  {
+    "id": "ja-d405",
+    "language": "ja",
+    "question": "料金プランを増やしたら申込みが減った、迷わせているのかも",
+    "entry": "choice-overload"
+  },
+  {
+    "id": "en-d361",
+    "language": "en",
+    "question": "users get stuck when signup fails because the form just says invalid input",
+    "entry": "error-message"
+  },
+  {
+    "id": "ja-d406",
+    "language": "ja",
+    "question": "登録に失敗しても理由が書かれておらずユーザーが離脱する",
+    "entry": "error-message"
+  },
+  {
+    "id": "en-d362",
+    "language": "en",
+    "question": "making an element partly see through so what is behind it shows",
+    "entry": "opacity"
+  },
+  {
+    "id": "en-d363",
+    "language": "en",
+    "question": "want a faded disabled look on a button by letting the background show through",
+    "entry": "opacity"
+  },
+  {
+    "id": "ja-d407",
+    "language": "ja",
+    "question": "無効のボタンを薄くぼんやり見せたい、背景を少し透かして",
+    "entry": "opacity"
+  },
+  {
+    "id": "en-d364",
+    "language": "en",
+    "question": "users struggle to type the 6 digit login code from their text message",
+    "entry": "one-time-code-input"
+  },
+  {
+    "id": "ja-d408",
+    "language": "ja",
+    "question": "ログイン時にメールで届く確認用の数字を楽に打てるようにしたい",
+    "entry": "one-time-code-input"
+  },
+  {
+    "id": "en-d365",
+    "language": "en",
+    "question": "video that starts playing on its own when the page loads, usually without sound",
+    "entry": "autoplay"
+  },
+  {
+    "id": "ja-d409",
+    "language": "ja",
+    "question": "iPhoneで背景動画がタップしないと始まらない",
+    "entry": "autoplay"
+  },
+  {
+    "id": "en-d366",
+    "language": "en",
+    "question": "photos on my site load huge on phones and stretch out of shape",
+    "entry": "image"
+  },
+  {
+    "id": "ja-d410",
+    "language": "ja",
+    "question": "アイコンの右下に付く、オンラインなら緑の小さな丸",
+    "entry": "status-dot"
+  },
+  {
+    "id": "en-d367",
+    "language": "en",
+    "question": "every tab of my single page app says the same app name and screen reader users get lost",
+    "entry": "page-title"
+  },
+  {
+    "id": "ja-d411",
+    "language": "ja",
+    "question": "SPAで画面を移ってもタブの表示が変わらず迷うと言われた",
+    "entry": "page-title"
+  },
+  {
+    "id": "en-d368",
+    "language": "en",
+    "question": "classic page with left nav and right ads around the content, how with css grid",
+    "entry": "holy-grail-layout"
+  },
+  {
+    "id": "en-d369",
+    "language": "en",
+    "question": "want buttons that look like they pop out of the page in a retro 90s style",
+    "entry": "bevel-and-emboss"
+  },
+  {
+    "id": "ja-d412",
+    "language": "ja",
+    "question": "英単語やURLが長すぎてスマホで横にはみ出してしまう",
+    "entry": "word-break"
+  },
+  {
+    "id": "en-d370",
+    "language": "en",
+    "question": "want a classic bookish elegant font for the headings of my blog",
+    "entry": "serif-typeface"
+  },
+  {
+    "id": "ja-d413",
+    "language": "ja",
+    "question": "ブログの見出しを新聞や本のような上品な英字フォントにしたい",
+    "entry": "serif-typeface"
+  },
+  {
+    "id": "en-d371",
+    "language": "en",
+    "question": "users forget what a field asks for because the grey sample text disappears once they type",
+    "entry": "placeholder-text"
+  },
+  {
+    "id": "en-d372",
+    "language": "en",
+    "question": "popup asking are you sure you want to delete, with cancel and delete buttons",
+    "entry": "alert-dialog"
+  },
+  {
+    "id": "en-d373",
+    "language": "en",
+    "question": "stop users from deleting their account by accident without a second confirmation",
+    "entry": "alert-dialog"
+  },
+  {
+    "id": "ja-d414",
+    "language": "ja",
+    "question": "本当に削除しますか？とキャンセルと削除のボタンが出る確認の窓",
+    "entry": "alert-dialog"
+  },
+  {
+    "id": "ja-d415",
+    "language": "ja",
+    "question": "取り消せない操作の前に一度立ち止まって確認させたい",
+    "entry": "alert-dialog"
+  },
+  {
+    "id": "en-d374",
+    "language": "en",
+    "question": "mac button showing the current choice that opens a menu over itself when clicked",
+    "entry": "pop-up-button"
+  },
+  {
+    "id": "en-d375",
+    "language": "en",
+    "question": "managers want to see sales, signups and alerts at a glance on one screen",
+    "entry": "dashboard"
+  },
+  {
+    "id": "ja-d416",
+    "language": "ja",
+    "question": "ログイン後に主要な数値やグラフがカードでずらりと並ぶ画面",
+    "entry": "dashboard"
+  },
+  {
+    "id": "ja-d417",
+    "language": "ja",
+    "question": "売上や会員数などの指標を一画面でひと目で把握したい",
+    "entry": "dashboard"
+  },
+  {
+    "id": "en-d376",
+    "language": "en",
+    "question": "how do users know a list row opens another screen or a section expands",
+    "entry": "chevron"
+  },
+  {
+    "id": "ja-d418",
+    "language": "ja",
+    "question": "その項目を押すと次の画面に進むことを伝える目印が欲しい",
+    "entry": "chevron"
+  },
+  {
+    "id": "en-d377",
+    "language": "en",
+    "question": "menu opens with one speed curve and closes faster with a different curve",
+    "entry": "asymmetric-easing"
+  },
+  {
+    "id": "en-d378",
+    "language": "en",
+    "question": "my drawer feels slow to close, should closing be quicker than opening",
+    "entry": "asymmetric-easing"
+  },
+  {
+    "id": "ja-d419",
+    "language": "ja",
+    "question": "パネルを閉じる動きが開くときと同じ速さでもたついて感じる",
+    "entry": "asymmetric-easing"
+  },
+  {
+    "id": "en-d379",
+    "language": "en",
+    "question": "series of welcome screens and highlighted tips shown the first time someone opens the app",
+    "entry": "onboarding"
+  },
+  {
+    "id": "ja-d420",
+    "language": "ja",
+    "question": "初めてアプリを開いたときに出る使い方の案内画面や吹き出し",
+    "entry": "onboarding"
+  },
+  {
+    "id": "en-d380",
+    "language": "en",
+    "question": "need an accent hue that stands out strongly against my blue brand",
+    "entry": "complementary-colors"
+  },
+  {
+    "id": "ja-d421",
+    "language": "ja",
+    "question": "伸び縮みする一つの配置ではなく端末ごとに最適な画面を出したい",
+    "entry": "adaptive-layout"
+  },
+  {
+    "id": "en-d381",
+    "language": "en",
+    "question": "need users to finish or cancel a form before they can touch the rest of the page",
+    "entry": "modal"
+  },
+  {
+    "id": "ja-d422",
+    "language": "ja",
+    "question": "フォーム入力が終わるまで他の部分を触らせないポップアップを出したい",
+    "entry": "modal"
+  },
+  {
+    "id": "en-d382",
+    "language": "en",
+    "question": "mac app save prompt should belong to one document window, not block the whole app",
+    "entry": "sheet"
+  },
+  {
+    "id": "ja-d423",
+    "language": "ja",
+    "question": "iPhoneの自作タップ部品が読み上げでボタンだと伝わらない",
+    "entry": "accessibility-trait"
+  },
+  {
+    "id": "en-d383",
+    "language": "en",
+    "question": "users do not notice that my horizontal row of chips can scroll further",
+    "entry": "scroll-edge-fade"
+  },
+  {
+    "id": "en-d384",
+    "language": "en",
+    "question": "every developer picks a different red for errors, want named tokens by meaning",
+    "entry": "semantic-colors"
+  },
+  {
+    "id": "ja-d424",
+    "language": "ja",
+    "question": "エラーの赤がページごとに違うので意味で色を統一したい",
+    "entry": "semantic-colors"
+  },
+  {
+    "id": "en-d385",
+    "language": "en",
+    "question": "friendly screen shown when a url does not exist, with a search box and home link",
+    "entry": "error-page"
+  },
+  {
+    "id": "en-d386",
+    "language": "en",
+    "question": "visitors from old broken links hit a blank server message and leave",
+    "entry": "error-page"
+  },
+  {
+    "id": "ja-d425",
+    "language": "ja",
+    "question": "リンク切れで来た人が真っ白な画面を見て帰ってしまう",
+    "entry": "error-page"
+  },
+  {
+    "id": "en-d387",
+    "language": "en",
+    "question": "small rotating circle shown while something is loading",
+    "entry": "spinner"
+  },
+  {
+    "id": "en-d388",
+    "language": "en",
+    "question": "button needs to show it is busy after submit so people stop clicking twice",
+    "entry": "spinner"
+  },
+  {
+    "id": "en-d389",
+    "language": "en",
+    "question": "users click save and nothing seems to happen, so they are unsure it worked",
+    "entry": "visibility-of-system-status"
+  },
+  {
+    "id": "ja-d426",
+    "language": "ja",
+    "question": "保存を押しても反応がなく、本当に保存されたか不安になる",
+    "entry": "visibility-of-system-status"
+  }
+]

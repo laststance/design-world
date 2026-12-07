@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { gzipSync } from 'node:zlib'
@@ -1673,7 +1673,8 @@ test('asks a Japanese name written as a compound of loan words in English as wel
 })
 
 /**
- * Writes the files a build leaves for the search into a new folder: the index and, when given, the meaning layer's file.
+ * Writes the files a build leaves for the search into a new folder: the index and, when given, the meaning layer's two
+ * files.
  *
  * @param documents - The pages of the index.
  * @param meaningEntries - The entries of the meaning layer's file; none leaves the file out.
@@ -1689,12 +1690,14 @@ function builtSiteOf(
     join(root, 'dist', 'blume-search.json'),
     JSON.stringify(documents),
   )
-  // A build that wrote the layer's file leaves it beside the index, gzipped
+  // A build that wrote the layer's files leaves them beside the index, gzipped (the made-up table stands for both)
   if (meaningEntries !== undefined) {
-    writeFileSync(
-      join(root, 'dist', 'search-meaning.bin.gz'),
-      gzipSync(packMeaning(madeUpMeaningParts(meaningEntries))),
-    )
+    for (const name of ['search-meaning.bin.gz', 'search-meaning-ja.bin.gz']) {
+      writeFileSync(
+        join(root, 'dist', name),
+        gzipSync(packMeaning(madeUpMeaningParts(meaningEntries))),
+      )
+    }
   }
   return root
 }
@@ -1761,5 +1764,22 @@ test('says to build first when the build left no index, and when it left no mean
   )
   expect(withoutMeaning).toThrow(
     'dist/search-meaning.bin.gz is missing: run pnpm build first.',
+  )
+})
+
+test('says to build first when the build left the meaning layer but not the Japanese table, so that no Japanese question of the proof is ranked without the table a reader fetches', () => {
+  // Arrange
+  const root = builtSiteOf(
+    [pageOf('/things/dog', 'Dog', ['pet'])],
+    [{ route: '/things/dog', text: 'dog' }],
+  )
+  rmSync(join(root, 'dist', 'search-meaning-ja.bin.gz'))
+
+  // Act
+  const withoutJapanese = () => readBuiltSearch(root)
+
+  // Assert
+  expect(withoutJapanese).toThrow(
+    'dist/search-meaning-ja.bin.gz is missing: run pnpm build first.',
   )
 })

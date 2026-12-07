@@ -47,6 +47,7 @@ const routesOf = await searchRoutes(
   built.documents,
   active.map((question) => question.text),
   built.meaning,
+  built.japanese,
 )
 const proof = proofOf({
   questionsSha256: questionsHashOf(questions),

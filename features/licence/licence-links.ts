@@ -36,9 +36,9 @@ export const LICENCE_LINKS: readonly LicenceLink[] = [
     note: 'The licence of the code, as the repository holds it in LICENSE',
   },
   {
-    title: "Notices of the search's model",
+    title: "Notices of the search's models",
     address: `/${MEANING_LICENCE_FILE_NAME}`,
-    note: "The MIT notices of the model the search's table is cut from, and the corpus its card names, as plain text",
+    note: "The MIT notices of the models the search's two tables are cut from, and the corpus and datasets their cards name, as plain text",
     isFile: true,
   },
   {

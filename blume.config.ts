@@ -28,7 +28,10 @@ import {
   atlasAreasMarkdown,
 } from './features/indexes/index-markdown.ts'
 import { licenceLinksMarkdown } from './features/licence/licence-links.ts'
-import { MEANING_FILE_NAME } from './features/search-meaning/meaning-file.ts'
+import {
+  JAPANESE_MEANING_FILE_NAME,
+  MEANING_FILE_NAME,
+} from './features/search-meaning/meaning-file.ts'
 import { MEANING_LICENCE_FILE_NAME } from './features/search-meaning/meaning-licence.ts'
 import {
   systemPageMarkdown,
@@ -261,7 +264,15 @@ const buildSteps: AstroIntegration = {
         ),
         prerender: true,
       })
-      // The notices of the model that table is cut from, which the licence page links
+      // The file a question that holds a Japanese character fetches, once: the Japanese table and vectors
+      injectRoute({
+        pattern: `/${JAPANESE_MEANING_FILE_NAME}`,
+        entrypoint: projectFile(
+          './features/search-meaning/meaning-ja-endpoint.ts',
+        ),
+        prerender: true,
+      })
+      // The notices of the models those tables are cut from, which the licence page links
       injectRoute({
         pattern: `/${MEANING_LICENCE_FILE_NAME}`,
         entrypoint: projectFile(
