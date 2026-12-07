@@ -137,12 +137,18 @@ function readCodeOffsets(): string[] {
       marker.style.cssText =
         'display: inline-block; width: 0; height: 0; vertical-align: baseline'
     }
+    // The words stay on one line while the markers are measured: a marker is a break opportunity, and a code that ends its line would
+    // leave the second marker on the next line and read a whole line as an offset
+    const parent = code.parentElement
+    const whiteSpace = parent?.style.whiteSpace ?? ''
+    if (parent !== null) parent.style.whiteSpace = 'nowrap'
     code.append(inside)
     code.after(beside)
     const offset =
       inside.getBoundingClientRect().top - beside.getBoundingClientRect().top
     inside.remove()
     beside.remove()
+    if (parent !== null) parent.style.whiteSpace = whiteSpace
     return offset
   }
   // One line of words for a code that stands off, saying which way
@@ -750,6 +756,16 @@ test(
       <div class="static-specimen"><p>The property <code>reading-flow</code> sets the order.</p></div>`
     await page.setContent(markup('baseline'))
     const onBaseline = await page.evaluate(readCodeOffsets)
+    // A code that does not fit its line (a paragraph of 11 characters, a code of 12 that does not wrap): a plain marker after it
+    // would wrap to the next line and read a whole line as an offset
+    await page.setContent(`
+      <style>
+        .static-specimen { font: 16px/1.5 monospace; }
+        .static-specimen p { width: 11ch; margin: 0; }
+        .static-specimen code { font: 16px/1.5 monospace; white-space: nowrap; }
+      </style>
+      <div class="static-specimen"><p>Set <code>reading-flow</code> for readers.</p></div>`)
+    const tooWide = await page.evaluate(readCodeOffsets)
     await page.setContent(markup('top'))
 
     // Act
@@ -757,6 +773,7 @@ test(
 
     // Assert
     expect(onBaseline).toEqual([])
+    expect(tooWide).toEqual([])
     expect(raised).toHaveLength(1)
     expect(raised[0]).toContain('code "reading-flow" stands')
     expect(raised[0]).toContain('above the words beside it')

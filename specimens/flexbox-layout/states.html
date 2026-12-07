@@ -375,16 +375,6 @@
     line-height: 1;
   }
 
-  /* A short piece of code stays whole: it moves to the next line before it breaks in the middle of a name, and breaks
-     only where it is wider than the line itself. */
-  .sp code.whole {
-    display: inline-block;
-    max-width: 100%;
-    overflow-wrap: anywhere;
-    vertical-align: top;
-    line-height: inherit;
-  }
-
   /* A set of equal choices stands in one row where its card holds the whole row, and in one column below that, never two
      and one: the basis is huge under the width of the row and nothing from it on, and each choice keeps its own width. */
   .sp .opts > label.opt {
