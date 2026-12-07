@@ -9,6 +9,7 @@ import {
   DOT_CLASS,
   END_LINE_CLASS,
   EMPTY_PANEL_CLASS,
+  FACTS_CLASS,
   PINNED_BUTTON_CLASS,
   SAMPLE_BANNER_CLASS,
   SAMPLE_BUTTON_BASE_CLASS,
@@ -27,29 +28,40 @@ interface SampleRowProps {
   readonly id: string
   /** The words of the row. */
   readonly words: string
+  /** The time and the kind of the event, which the live row puts in a line of their own under its words. */
+  readonly facts: string
   /** Whether the row is unread: it gets the lighter border, the dot and the word Unread. */
   readonly isUnread: boolean
 }
 
 /**
- * A mini row of the feed pinned in one state, for the state key: the words, the word Unread when it applies, and the
- * dot filled or hollow. It is a picture, so it holds no button.
+ * A mini row of the feed pinned in one state, for the state key: the words, the line of facts with the word Unread when it
+ * applies, and the dot filled or hollow. It is a picture, so it holds no button.
  *
  * @param props - The sample's id, its words and whether it is unread.
  * @returns The sample row.
  */
-function SampleRow({ id, words, isUnread }: SampleRowProps): ReactElement {
+function SampleRow({
+  id,
+  words,
+  facts,
+  isUnread,
+}: SampleRowProps): ReactElement {
   const mark = isUnread ? '' : undefined
   return (
     <div className={SAMPLE_ROW_CLASS} data-sample={id} data-unread={mark}>
-      <span className="min-w-0 flex-1 py-2 break-words">
-        {words}
-        {isUnread ? (
-          <>
-            {' '}
-            · <span className={UNREAD_WORD_CLASS}>Unread</span>
-          </>
-        ) : null}
+      <span className="min-w-0 flex-1 py-2">
+        <span className="block break-words">{words}</span>
+        {/* The facts stand in a line of their own, as the live row's do, so that "· Unread" never starts a line */}
+        <span className={`${FACTS_CLASS} block whitespace-nowrap`}>
+          {facts}
+          {isUnread ? (
+            <>
+              {' '}
+              · <span className={UNREAD_WORD_CLASS}>Unread</span>
+            </>
+          ) : null}
+        </span>
       </span>
       <span className={SAMPLE_DOT_SLOT_CLASS} data-unread={mark}>
         <span aria-hidden="true" className={DOT_CLASS} />
@@ -106,6 +118,7 @@ const NAMED_STATES: readonly NamedState[] = [
       <div data-sample="loaded">
         <p className={DAY_HEADING_CLASS}>Today</p>
         <SampleRow
+          facts="08:31 · Task"
           id="loaded-row"
           isUnread={false}
           words="Tavi Lindqvist closed the task Fix footer links"
@@ -120,6 +133,7 @@ const NAMED_STATES: readonly NamedState[] = [
       'A filled dot, the word Unread and a lighter border mark an event not yet seen. The dot is a button that marks it read.',
     sample: (
       <SampleRow
+        facts="09:10 · File"
         id="unread"
         isUnread
         words="Kesh Rao uploaded brand-sheet-v3.pdf"
@@ -133,6 +147,7 @@ const NAMED_STATES: readonly NamedState[] = [
       'The dot is hollow and the word Unread is gone. The same button marks the event unread again, and keeps the keyboard where it is.',
     sample: (
       <SampleRow
+        facts="14:20 · Invite"
         id="read"
         isUnread={false}
         words="Ben Okoro invited Priya Nasser"
