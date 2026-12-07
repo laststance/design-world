@@ -4,13 +4,17 @@ import type { ReactElement } from 'react'
 import { StateKeyList } from '../shared/StateKeyList.tsx'
 import type { NamedState } from '../shared/StateKeyList.tsx'
 
-import { EMPTY_LINE, STATE_NAMES } from './busy-model.ts'
+import { EMPTY_LINE, FAILURE_LINE, STATE_NAMES } from './busy-model.ts'
 import {
+  EMPTY_CLASS,
+  FAILURE_ROW_CLASS,
   KEY_TWO_COLUMNS_CLASS,
+  ROW_BOX_CLASS,
   SAMPLE_CLASS,
   SAMPLE_CODE_CLASS,
-  SAMPLE_LINE_CLASS,
+  SAMPLE_REGION_CLASS,
   SKELETON_BAR_CLASS,
+  SKELETON_BAR_WIDTHS,
 } from './class-names.ts'
 
 /** What {@link Sample} draws. */
@@ -21,39 +25,53 @@ interface SampleProps {
   readonly skeletonRows?: number
   /** The words of an empty frame, which name it before the first load. */
   readonly emptyLine?: string
+  /** Whether the request failed: the row that says so stands after the rows. */
+  readonly hasFailure?: boolean
   /** The line under the picture: what tells the state apart. */
   readonly code: string
 }
 
 /**
- * A results region pinned in one state, for the state key: a few rows and the words that tell the state apart. It is a
+ * A results region pinned in one state, for the state key: the region as the page draws it (a list in a box, its rows in
+ * the page's own face and shading, its bars and its failure row) and the words that tell the state apart. It is a
  * picture, so it holds nothing that takes focus.
  *
- * @param props - The rows and the line under the picture.
+ * @param props - The rows, the skeleton rows, the empty frame's words, whether the request failed and the line under the picture.
  * @returns The sample.
  */
 function Sample({
   rows,
   skeletonRows = 0,
   emptyLine,
+  hasFailure = false,
   code,
 }: SampleProps): ReactElement {
   return (
     <div className={SAMPLE_CLASS}>
-      {emptyLine === undefined ? null : (
-        <p className={SAMPLE_LINE_CLASS}>{emptyLine}</p>
-      )}
-      {rows.map((row) => (
-        <p className={SAMPLE_LINE_CLASS} key={row}>
-          {row}
-        </p>
-      ))}
-      {/* A bar that stands still: a sample runs no animation */}
-      {Array.from({ length: skeletonRows }, (_, place) => (
-        <p className={SAMPLE_LINE_CLASS} key={`skeleton-${String(place)}`}>
-          <span className={`block w-1/2 ${SKELETON_BAR_CLASS}`} />
-        </p>
-      ))}
+      <ul className={SAMPLE_REGION_CLASS}>
+        {emptyLine === undefined ? null : (
+          <li className={EMPTY_CLASS}>{emptyLine}</li>
+        )}
+        {rows.map((row) => (
+          <li className={ROW_BOX_CLASS} key={row}>
+            {row}
+          </li>
+        ))}
+        {/* A bar that stands still: a sample runs no animation */}
+        {Array.from({ length: skeletonRows }, (_, place) => (
+          <li
+            className={ROW_BOX_CLASS}
+            key={`skeleton-${String(rows.length + place)}`}
+          >
+            <span
+              className={`${SKELETON_BAR_CLASS} ${SKELETON_BAR_WIDTHS[rows.length + place] ?? 'w-1/2'}`}
+            />
+          </li>
+        ))}
+        {hasFailure ? (
+          <li className={FAILURE_ROW_CLASS}>{FAILURE_LINE}</li>
+        ) : null}
+      </ul>
       <code className={SAMPLE_CODE_CLASS}>{code}</code>
     </div>
   )
@@ -107,7 +125,8 @@ const NAMED_STATES: readonly NamedState[] = [
     sample: (
       <Sample
         code={'aria-busy="true" forever\nsilent'}
-        rows={['Harbour tour', 'Could not load the rest of the results.']}
+        hasFailure
+        rows={['Harbour tour']}
       />
     ),
   },

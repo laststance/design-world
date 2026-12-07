@@ -28,7 +28,7 @@ export const REGION_CLASS =
 export const EMPTY_CLASS = 'px-2 py-1 text-neutral-200'
 
 /** The room one row takes, finished or still to come: the same 36 px, so that a row arriving moves nothing. */
-const ROW_BOX_CLASS =
+export const ROW_BOX_CLASS =
   'flex min-h-9 items-center rounded px-2 py-1 even:bg-white/5'
 
 /** One row of the region. A row that arrives fades in over 200 ms for a reader who allows motion. */
@@ -87,9 +87,13 @@ export const KEY_TWO_COLUMNS_CLASS = 'lg:[&_ul]:grid-cols-2'
 /** The pinned samples of the state key: a small region, a picture of the state. */
 export const SAMPLE_CLASS = 'grid gap-1 text-xs text-neutral-200'
 
-/** One line of a sample. */
-export const SAMPLE_LINE_CLASS =
-  'rounded border border-white/15 bg-neutral-950 px-2 py-1 font-mono'
+/**
+ * The region of a sample: the live region's box ({@link REGION_CLASS}) with its list, its border and its padding, less the
+ * room it keeps for five rows, since a sample holds the rows its state has. Its rows are the live rows' (Albert Sans, 36 px,
+ * every other one shaded), not boxes of code.
+ */
+export const SAMPLE_REGION_CLASS =
+  'list-none rounded-lg border border-white/15 bg-neutral-950 p-2 text-sm text-neutral-50'
 
 /** The line under a sample: what tells the state apart. */
 export const SAMPLE_CODE_CLASS =
