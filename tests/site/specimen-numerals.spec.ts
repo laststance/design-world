@@ -60,7 +60,10 @@ async function markControls(page: Page): Promise<number> {
           box.height > 0 &&
           control.checkVisibility() &&
           control.closest('[inert]') === null &&
-          !control.matches(':disabled, [aria-disabled="true"]')
+          !control.matches(':disabled, [aria-disabled="true"]') &&
+          // A form with a password box is left to its own specs: the browser's own password prompt freezes the page for 30s
+          (control.closest('form')?.querySelector('input[type="password"]') ??
+            null) === null
         )
       },
     )
@@ -91,7 +94,7 @@ async function pressControls(page: Page, count: number): Promise<void> {
       continue
     }
     const address = page.url()
-    await control.click({ trial: false, timeout: 2_000 }).catch(() => null)
+    await control.click({ force: true, timeout: 1_000 }).catch(() => null)
     // A slider answers the arrow keys, which change its number as a drag does
     if (
       await control

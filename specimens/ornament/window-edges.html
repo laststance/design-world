@@ -702,7 +702,9 @@
     padding: 20px;
     overflow: clip;
     border: 1px solid #2e2e2e;
-    border-radius: 14px;
+    /* The windows it holds have 12px corners and stand 13px in at 342px, so the room takes 13px: no wider a corner than
+       the distance they stand in */
+    border-radius: 13px;
     background: radial-gradient(120% 120% at 20% 0%, #26304a 0%, #121620 70%);
   }
   /* In a card under 17rem the room gives up 8px a side, so that a window beside a widened ornament keeps the width of "Evening". */

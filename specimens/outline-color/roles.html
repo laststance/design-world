@@ -257,6 +257,9 @@
   }
   .sp .cell {
     display: grid;
+    /* One column that may shrink: a pair of wells whose words cannot break was wider than the card's room at 342px and
+       stood 4px from its edge */
+    grid-template-columns: minmax(0, 1fr);
     gap: 12px;
     align-content: start;
     min-width: 0;
