@@ -103,7 +103,7 @@
                     <details>
                       <summary class="seg">
                         <span class="vh">Show hidden folders</span
-                        ><span class="dots" aria-hidden="true">&hellip;</span>
+                        ><span class="dots" aria-hidden="true"></span>
                       </summary>
                       <ul class="pop">
                         <li>
@@ -175,7 +175,7 @@
                     <details>
                       <summary class="seg">
                         <span class="vh">Show hidden folders</span
-                        ><span class="dots" aria-hidden="true">&hellip;</span>
+                        ><span class="dots" aria-hidden="true"></span>
                       </summary>
                       <ul class="pop">
                         <li>
@@ -253,7 +253,7 @@
                     <details>
                       <summary class="seg">
                         <span class="vh">Show hidden folders</span
-                        ><span class="dots" aria-hidden="true">&hellip;</span>
+                        ><span class="dots" aria-hidden="true"></span>
                       </summary>
                       <ul class="pop">
                         <li>
@@ -331,7 +331,7 @@
                     <details>
                       <summary class="seg">
                         <span class="vh">Show hidden folders</span
-                        ><span class="dots" aria-hidden="true">&hellip;</span>
+                        ><span class="dots" aria-hidden="true"></span>
                       </summary>
                       <ul class="pop">
                         <li>
@@ -409,7 +409,7 @@
                     <details>
                       <summary class="seg">
                         <span class="vh">Show hidden folders</span
-                        ><span class="dots" aria-hidden="true">&hellip;</span>
+                        ><span class="dots" aria-hidden="true"></span>
                       </summary>
                       <ul class="pop">
                         <li>
@@ -673,7 +673,7 @@
                 >
               </li>
               <li class="more">
-                <span class="seg"><span class="dots">&hellip;</span></span>
+                <span class="seg"><span class="dots"></span></span>
               </li>
               <li class="last">
                 <span class="seg cur"
@@ -727,9 +727,7 @@
                 >
               </li>
               <li class="more">
-                <span class="seg is-focus"
-                  ><span class="dots">&hellip;</span></span
-                >
+                <span class="seg is-focus"><span class="dots"></span></span>
               </li>
               <li class="last">
                 <span class="seg cur"
@@ -893,7 +891,7 @@
     min-width: 0;
     padding: 16px;
     border: 1px solid #2e2e2e;
-    border-radius: 12px;
+    border-radius: 16px;
     background: #141414;
     overflow-wrap: anywhere;
   }
@@ -1085,6 +1083,7 @@
   }
   .sp .clear {
     padding: 0 12px;
+    border-radius: 6px;
     font-size: 0.8125rem;
   }
   .sp .list {
@@ -1158,7 +1157,7 @@
     container: pb / inline-size;
     padding: 4px 8px;
     border: 1px solid #3a3a3c;
-    border-radius: 12px;
+    border-radius: 15px;
     background: #242426;
   }
   .sp .win .pbar {
@@ -1234,7 +1233,7 @@
     min-width: 44px;
     min-height: 44px;
     padding: 0 8px;
-    border-radius: 8px;
+    border-radius: 6px;
     color: #e6e6e6;
     font-size: 0.875rem;
     list-style: none;
@@ -1277,10 +1276,19 @@
     color: #d6e9ff;
     font-weight: 600;
   }
+  /* The three dots of the folded middle are drawn, not typed: they turn a quarter when the hidden folders are open */
   .sp .dots {
-    padding: 0 4px;
-    font-weight: 600;
-    letter-spacing: 1px;
+    flex: none;
+    width: 16px;
+    height: 16px;
+    margin: 0 auto;
+    background-image:
+      radial-gradient(circle at 2px 50%, currentColor 0 1.5px, transparent 2px),
+      radial-gradient(circle at 8px 50%, currentColor 0 1.5px, transparent 2px),
+      radial-gradient(circle at 14px 50%, currentColor 0 1.5px, transparent 2px);
+  }
+  .sp details[open] > summary .dots {
+    transform: rotate(90deg);
   }
   .sp .pbar.is-off .seg {
     border: 1px dashed #5a5a5c;
@@ -1391,6 +1399,9 @@
       transition:
         background-color 0.12s ease,
         color 0.12s ease;
+    }
+    .sp .dots {
+      transition: transform 150ms ease-out;
     }
     .sp .popstyle[open] .pop,
     .sp .more details[open] .pop {

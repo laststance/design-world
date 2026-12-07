@@ -17,7 +17,7 @@ export const LAYOUT_CLASS =
 
 /** The box the feed scrolls in: a fixed height, so that the report and the buttons stay where they are. */
 export const SCROLLER_CLASS =
-  'h-[26rem] overflow-y-auto rounded-lg border border-white/15 bg-neutral-900/40 p-2'
+  'h-[26rem] overflow-y-auto rounded-2xl border border-white/15 bg-neutral-900/40 p-2'
 
 /** The feed itself: a column of articles. */
 export const FEED_CLASS = 'grid gap-2'

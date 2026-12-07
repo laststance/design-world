@@ -304,7 +304,7 @@
     min-width: 0;
     padding: 16px;
     border: 1px solid #2e2e2e;
-    border-radius: 12px;
+    border-radius: 16px;
     background: #141414;
     overflow-wrap: anywhere;
   }
@@ -538,7 +538,8 @@
     gap: 8px;
     padding: 8px;
     border: 1px solid #9a9a9a;
-    border-radius: 10px;
+    /* The viewer lies 9px inside the page's 10px corner, so its own corner is 2px, the least a concentric corner has */
+    border-radius: 2px;
     background: #161616;
   }
   .sp .lb.show {
@@ -546,11 +547,17 @@
     display: grid;
     min-height: 236px;
     grid-template-rows: 176px auto;
+    /* 15px: the 6px corner of the scene 9px inside it, and under the card's 16px */
+    border-radius: 15px;
   }
   .sp .scn {
     position: relative;
     border-radius: 6px;
     overflow: hidden;
+  }
+  /* A scene 9px inside a 2px corner is square: a corner is no rounder than the one it lies in */
+  .sp .lb:not(.show) .scn {
+    border-radius: 0;
   }
   .sp .scn.soft::before {
     content: '';
@@ -574,7 +581,7 @@
     max-width: 90%;
     padding: 6px 12px;
     border: 1px solid #9a9a9a;
-    border-radius: 8px;
+    border-radius: 4px;
     background: #262626;
     font-size: 0.875rem;
     font-weight: 600;

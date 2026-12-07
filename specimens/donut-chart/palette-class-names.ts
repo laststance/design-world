@@ -77,7 +77,7 @@ export const TRIGGER_CLASS =
   'inline-flex h-10 any-pointer-coarse:h-11 min-w-44 max-[30rem]:mx-auto items-center justify-between gap-3 rounded-md border border-white/20 bg-white/5 px-3 text-sm text-neutral-100 hover:bg-white/10 active:brightness-[0.82] data-popup-open:border-white/60 data-popup-open:bg-white/15 data-popup-open:hover:bg-white/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[filter,background-color]'
 
 /** The menu's popup: the shared menu surface, 15 rem wide, as tall as the window leaves room for. */
-export const POPUP_CLASS = `${MENU_POPUP_CLASS} w-60 max-h-[min(30rem,var(--available-height))] overflow-y-auto`
+export const POPUP_CLASS = `${MENU_POPUP_CLASS} w-60 max-h-[min(30rem,var(--available-height))] overflow-y-auto rounded-[14px]!`
 
 /** The ramp of a menu row: five swatches at the row's right end. */
 export const SWATCHES_CLASS = 'ml-auto flex shrink-0 gap-0.5'
@@ -100,7 +100,7 @@ export const SAMPLE_ROW_ON_CLASS = `${SAMPLE_ROW_CLASS} bg-white/10 text-white o
 
 /** A sample menu surface of the key. */
 export const SAMPLE_MENU_CLASS =
-  'rounded-xl border border-white/10 bg-neutral-900 p-1 shadow-[0_16px_48px_rgb(0_0_0/0.55)]'
+  'rounded-[14px] border border-white/10 bg-neutral-900 p-1 shadow-[0_16px_48px_rgb(0_0_0/0.55)]'
 
 /** A sample palette button of the key. */
 export const SAMPLE_TRIGGER_CLASS =

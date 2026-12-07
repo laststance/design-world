@@ -342,7 +342,7 @@
     min-width: 0;
     padding: 16px;
     border: 1px solid #2e2e2e;
-    border-radius: 12px;
+    border-radius: 16px;
     background: #141414;
     overflow-wrap: anywhere;
   }
@@ -475,7 +475,7 @@
     container-type: inline-size;
     padding: 12px;
     border: 1px dashed #8a8a8a;
-    border-radius: 8px;
+    border-radius: 12px;
     background: #0f0f0f;
   }
   .sp .now b {
@@ -508,7 +508,8 @@
     align-content: start;
     min-width: 0;
     padding: 10px;
-    border-radius: 8px;
+    /* 11px: the folder button's 10px corner lies 11px inside it (10px of padding and the border), and it is under the frame's 12px */
+    border-radius: 11px;
     font-size: 0.875rem;
     line-height: 1.4;
   }

@@ -9,9 +9,9 @@ import type { CSSProperties } from 'react'
 export const PAGE_CLASS =
   'mx-auto flex w-full max-w-3xl min-w-0 flex-col gap-6 p-4 md:p-8'
 
-/** One demonstration: a heading, a sentence and the tabs. */
+/** One demonstration: a heading, a sentence and the tabs. Its 16px corner is over the 12px of the tab list inside it. */
 export const SECTION_CLASS =
-  'flex min-w-0 flex-col gap-3 rounded-xl border border-white/10 bg-neutral-900 p-4'
+  'flex min-w-0 flex-col gap-3 rounded-2xl border border-white/10 bg-neutral-900 p-4'
 
 /** The heading of a demonstration. */
 export const SECTION_TITLE_CLASS = 'text-base font-semibold text-neutral-50'
@@ -25,13 +25,16 @@ export const HORIZONTAL_ROOT_CLASS = 'flex min-w-0 flex-col gap-3'
 /** The root of a vertical tab set: the list beside the panel on a window that is wide enough, above it on a phone. */
 export const VERTICAL_ROOT_CLASS = 'flex min-w-0 flex-col gap-3 sm:flex-row'
 
-/** The list of a horizontal tab set: a row that scrolls sideways when its tabs do not fit. */
+/**
+ * The list of a horizontal tab set: a row that scrolls sideways when its tabs do not fit. Its corner is 12px, so that a
+ * tab at the real 6px radius, 5px in from the edge (4px of padding and the border), sits in a concentric corner.
+ */
 export const HORIZONTAL_LIST_CLASS =
-  'relative flex min-w-0 gap-1 overflow-x-auto rounded-lg border border-white/10 bg-neutral-950 p-1 [scrollbar-width:thin]'
+  'relative flex min-w-0 gap-1 overflow-x-auto rounded-xl border border-white/10 bg-neutral-950 p-1 [scrollbar-width:thin]'
 
-/** The list of a vertical tab set: a column that scrolls when its tabs do not fit. */
+/** The list of a vertical tab set: a column that scrolls when its tabs do not fit. Its corner is 12px, as the row's. */
 export const VERTICAL_LIST_CLASS =
-  'relative flex max-h-44 min-w-0 shrink-0 flex-col gap-1 overflow-y-auto rounded-lg border border-white/10 bg-neutral-950 p-1 [scrollbar-width:thin] sm:w-40'
+  'relative flex max-h-44 min-w-0 shrink-0 flex-col gap-1 overflow-y-auto rounded-xl border border-white/10 bg-neutral-950 p-1 [scrollbar-width:thin] sm:w-40'
 
 /** Added to a horizontal list that centres its tabs: the first and the last tab push the others to the middle, and give way when they do not fit. */
 export const CENTRED_LIST_CLASS =

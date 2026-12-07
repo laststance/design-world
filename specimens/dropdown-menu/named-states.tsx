@@ -50,7 +50,12 @@ interface PopupSampleProps {
  * @returns The sample.
  */
 function PopupSample({ children }: PopupSampleProps): ReactElement {
-  return <div className={PINNED_MENU_POPUP_CLASS}>{children}</div>
+  // The sample's surface is 14px round so that its 8px items, 5px in, stay inside its corners; the `!` outranks the shared 12px
+  return (
+    <div className={`${PINNED_MENU_POPUP_CLASS} rounded-[14px]!`}>
+      {children}
+    </div>
+  )
 }
 
 /**

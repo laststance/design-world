@@ -19,7 +19,7 @@ export const SLOT_CLASS = 'relative pb-2 last:pb-0'
  * until the next lift.
  */
 export const ROW_CLASS =
-  'flex min-h-12 w-full select-none items-center gap-1 rounded-lg border border-white/10 bg-neutral-900 pe-3 text-sm font-medium text-neutral-50 data-[status=held]:border-dashed data-[status=held]:border-white/40 data-[status=held]:bg-transparent data-[status=held]:text-neutral-300 data-[status=dropped]:border-blue-300 data-[status=dropped]:bg-blue-950 motion-safe:transition-colors motion-safe:duration-150'
+  'flex min-h-12 w-full select-none items-center gap-1 rounded-[10px] border border-white/10 bg-neutral-900 pe-3 text-sm font-medium text-neutral-50 data-[status=held]:border-dashed data-[status=held]:border-white/40 data-[status=held]:bg-transparent data-[status=held]:text-neutral-300 data-[status=dropped]:border-blue-300 data-[status=dropped]:bg-blue-950 motion-safe:transition-colors motion-safe:duration-150'
 
 /** The words of a row: they take the room the grip leaves. */
 export const ROW_TITLE_CLASS = 'min-w-0 flex-1'
@@ -43,11 +43,11 @@ export const INSERT_LINE_CLASS =
 
 /** The copy of a row that follows the pointer while the row is dragged: above everything, and out of the pointer's way. */
 export const GHOST_CLASS =
-  'pointer-events-none fixed top-0 left-0 z-50 flex items-center gap-1 rounded-lg border border-blue-300 bg-blue-950 pe-3 text-sm font-medium text-neutral-50 shadow-2xl shadow-black/60'
+  'pointer-events-none fixed top-0 left-0 z-50 flex items-center gap-1 rounded-[10px] border border-blue-300 bg-blue-950 pe-3 text-sm font-medium text-neutral-50 shadow-2xl shadow-black/60'
 
 /** The room that a pinned sample's row takes, the same as a real row's. */
 export const SAMPLE_ROW_CLASS =
-  'flex min-h-12 w-full select-none items-center gap-1 rounded-lg border border-white/10 bg-neutral-900 pe-3 text-sm font-medium text-neutral-50'
+  'flex min-h-12 w-full select-none items-center gap-1 rounded-[10px] border border-white/10 bg-neutral-900 pe-3 text-sm font-medium text-neutral-50'
 
 /** The pinned look of a sample's grip in each state the pointer and the keyboard make; the plain classes the real grip's selectors apply. */
 export const PINNED_GRIP_CLASS = {
@@ -76,16 +76,16 @@ export const ZONE_MARK_CLASS =
 
 /** The pinned lifted row of the key's "Picked up" and "Dragging" samples: the ghost without its position. */
 export const SAMPLE_GHOST_CLASS =
-  'flex min-h-12 w-full items-center gap-1 rounded-lg border border-blue-300 bg-blue-950 pe-3 text-sm font-medium text-neutral-50 shadow-2xl shadow-black/60'
+  'flex min-h-12 w-full items-center gap-1 rounded-[10px] border border-blue-300 bg-blue-950 pe-3 text-sm font-medium text-neutral-50 shadow-2xl shadow-black/60'
 
 /** The pinned dashed slot of a row in hand. */
 export const SAMPLE_SLOT_CLASS =
-  'flex min-h-12 w-full items-center gap-1 rounded-lg border border-dashed border-white/40 pe-3 text-sm font-medium text-neutral-300'
+  'flex min-h-12 w-full items-center gap-1 rounded-[10px] border border-dashed border-white/40 pe-3 text-sm font-medium text-neutral-300'
 
 /** The pinned row that a drop just moved. */
 export const SAMPLE_DROPPED_CLASS =
-  'flex min-h-12 w-full items-center gap-1 rounded-lg border border-blue-300 bg-blue-950 pe-3 text-sm font-medium text-neutral-50'
+  'flex min-h-12 w-full items-center gap-1 rounded-[10px] border border-blue-300 bg-blue-950 pe-3 text-sm font-medium text-neutral-50'
 
 /** The pinned locked row: dashed and dim, with no grip to press. */
 export const SAMPLE_LOCKED_CLASS =
-  'flex min-h-12 w-full items-center gap-3 rounded-lg border border-dashed border-white/25 bg-neutral-900 px-3 text-sm font-medium text-neutral-300'
+  'flex min-h-12 w-full items-center gap-3 rounded-[10px] border border-dashed border-white/25 bg-neutral-900 px-3 text-sm font-medium text-neutral-300'

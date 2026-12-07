@@ -145,7 +145,7 @@ const NAMED_STATES: readonly NamedState[] = [
       <span className={CHECKOUT_SAMPLE_CARD_CLASS}>
         {METHODS.map((method, index) => (
           <span
-            className={`flex min-h-12 items-center gap-3 rounded-xl border bg-neutral-100 px-3 text-sm ${index === 0 ? 'border-neutral-900' : 'border-transparent'}`}
+            className={`flex min-h-12 items-center gap-3 rounded-lg border bg-neutral-100 px-3 text-sm ${index === 0 ? 'border-neutral-900' : 'border-transparent'}`}
             key={method.id}
           >
             <span className="flex size-5 items-center justify-center rounded-full border-2 border-neutral-500">

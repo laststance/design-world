@@ -72,7 +72,7 @@ export const POSITIONER_CLASS = 'z-50 outline-none'
  * It scales in from its anchor, and only where motion is welcome.
  */
 export const MENU_POPUP_CLASS =
-  'w-56 max-w-[calc(100vw-1rem)] origin-(--transform-origin) rounded-xl border border-white/10 bg-neutral-900 p-1 text-neutral-100 shadow-2xl shadow-black/60 outline-none data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0 motion-safe:transition-[opacity,scale] motion-safe:duration-150'
+  'w-56 max-w-[calc(100vw-1rem)] origin-(--transform-origin) rounded-[14px] border border-white/10 bg-neutral-900 p-1 text-neutral-100 shadow-2xl shadow-black/60 outline-none data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0 motion-safe:transition-[opacity,scale] motion-safe:duration-150'
 
 /** The shape of every menu item: 44 px tall so that a finger has a target, with its words and its reason at the two ends. */
 export const MENU_ITEM_CLASS =
@@ -135,4 +135,4 @@ export const SAMPLE_EMPTY_CLASS =
 
 /** A menu drawn small on the key, as a card with the items inside it. */
 export const SAMPLE_MENU_CLASS =
-  'w-full rounded-xl border border-white/10 bg-neutral-900 p-1 text-neutral-100'
+  'w-full rounded-[14px] border border-white/10 bg-neutral-900 p-1 text-neutral-100'

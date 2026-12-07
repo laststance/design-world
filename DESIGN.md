@@ -1017,6 +1017,37 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   its room on every chip. The ring is the chip's edge colour (3:1 against the chip) and the filled dot the chosen colour.
   Proof: `tests/site/specimen-fit.spec.ts` chooses every chip of the token tree and of the
   column rules by mouse, by the arrow keys and by touch at 342, 390, 768 and 1280px and measures every chip again.
+- **A surface inside a surface is under its holder's radius, and concentric where the gap is narrow** (the reviews of
+  #218 and #272, `pr218-mi-101`, `pr272-mi-102`). A surface is a box with a fill (a colour or a picture; an `img`, `video`
+  or `canvas` is one) or a border on all four sides and a rounded corner; its holder is the nearest box above it that is
+  such a surface. The corners are read as the browser draws them (a radius over half a side is cut to half, and two corners
+  that ask for more than their side shrink together). At each corner, where the least distance between the two boxes'
+  edges (padding plus border) is under the holder's radius, the held corner is at most the holder's radius less that
+  distance and never under 2px (a box that fills its holder takes the holder's own corner, no more); where the distance is
+  as wide as the radius, the held corner is under the holder's radius, never equal to it. The holder grows to the held
+  corner, and a sample's radius is never made smaller to fit it; a frame of the specimen's own (a window, a panel, a stage)
+  may take the smaller one instead. Left out of the read: a capsule or a circle (every corner as round as its smaller side
+  allows: its own shape), a box that lies outside its holder (a badge on a corner), a holder with square corners (the next
+  rounded box above holds), a pseudo-element, a ring or an outline that `box-shadow` or `outline` draws, and what lies
+  inside an `svg`. One exemption, `data-own-shape="<why>"` on the element: the outer frame of a drawn device (a phone, a
+  tablet, a watch, a television) keeps the device's own corner, so does an app icon's mask (its corner is a share of the
+  icon's own size, the subject of `app-icons`), and so does the bad example of a specimen whose subject is the fault
+  (`border-radius`, "pinch"); what the box holds is still held to it. Measured on every specimen page at 342,
+  390, 768 and 1280px in parts of ten, with pages that are wrong in one way each (as round, rounder, off the concentric
+  corner, a box that fills its holder, under the floor of 2px, inside a device) beside the right ones:
+  `tests/site/specimen-shapes.spec.ts`. The first read of 2026-12-07 named 318 of 631 pages.
+- **A disclosure's marker is a drawing that differs between open and closed, and turns only where motion is welcome**
+  (the review of #264, `pr264-wd-101`). Every shown `summary` of every specimen page is opened and shut (its `details` put
+  back as the page arrived) and shows the browser's own triangle, an inline `svg`, a box with a border or a ground and no
+  words, or a pseudo-element that draws a border, a ground or a mask; a character is none of them (`content: '+'`), and a
+  summary with `display: flex` or `list-style: none` and no drawing of its own has lost the triangle and says nothing. The
+  marker's shape (its content, box, turn, borders and picture; never its colour alone) differs between the two states, and
+  in a window that asks for reduced motion no part of it has a transition or an animation with a time: the turn is
+  written under `@media (prefers-reduced-motion: no-preference)`. A summary that looks like a button (a menu, a chip, a
+  round button) takes a marker as well (a chevron, or a plus that turns into a cross). Measured on every specimen page at
+  342, 390, 768 and 1280px with the transitions the toggle starts finished at once, and with pages that are wrong in
+  one way each (no marker, a character, the same marker in both states, a turn under reduced motion) beside the right
+  ones: `tests/site/specimen-shapes.spec.ts`.
 
 ### Specimens
 

@@ -389,6 +389,23 @@
   .sp .chip::-webkit-details-marker {
     display: none;
   }
+  /* The drawn marker under the count: a chevron that points down while the names are shut and up while they are open */
+  .sp .chip {
+    align-content: center;
+    row-gap: 2px;
+  }
+  .sp .chip::after {
+    content: '';
+    width: 6px;
+    height: 6px;
+    margin-top: -2px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg);
+  }
+  .sp .more[open] .chip::after {
+    transform: rotate(-135deg);
+  }
   .sp .more.is-hover .chip {
     background: #454545;
   }
@@ -456,6 +473,9 @@
   @media (prefers-reduced-motion: no-preference) {
     .sp .chip {
       transition: background-color 0.12s ease;
+    }
+    .sp .chip::after {
+      transition: transform 150ms ease-out;
     }
   }
 

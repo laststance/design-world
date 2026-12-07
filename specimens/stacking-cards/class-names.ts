@@ -16,10 +16,11 @@ export const LIVE_CLASS = 'w-full max-w-3xl'
 /**
  * The scroll box: it holds the pile and scrolls it, by wheel, by finger and by the keyboard once it has focus. It has no
  * top padding, because a sticky card's `top` is measured from the top of the box's content: padding would be added to
- * the distance the cards stick at. A white outline stands off it while the keyboard is on it.
+ * the distance the cards stick at. A white outline stands off it while the keyboard is on it. Its side padding and
+ * border (17 px) are as wide as its 16 px corner, so that the 12 px corner of a card inside it is under it.
  */
 export const SCROLLER_CLASS =
-  'h-[min(26rem,70dvh)] overflow-y-auto rounded-xl border border-white/10 bg-neutral-950 px-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
+  'h-[min(26rem,70dvh)] overflow-y-auto rounded-xl border border-white/10 bg-neutral-950 px-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
 
 /** The column of cards inside the box: the cards sit one under another with room between them to scroll through. */
 export const PILE_CLASS = 'flex flex-col'
@@ -30,7 +31,7 @@ export const PILE_CLASS = 'flex flex-col'
  * separates it from the card it lies over.
  */
 export const CARD_CLASS =
-  'sticky h-48 shrink-0 rounded-xl border border-white/15 shadow-[0_-8px_16px_rgb(0_0_0/0.4)]'
+  'sticky h-48 shrink-0 rounded-lg border border-white/15 shadow-[0_-8px_16px_rgb(0_0_0/0.4)]'
 
 /**
  * The room under a card, which the page scrolls through before the next card arrives. The last card has none: a sticky
@@ -63,7 +64,7 @@ export const READOUT_CLASS = 'text-sm text-neutral-300'
 
 /** A sample of a card in the state key: the same look, a third of the height. */
 export const SAMPLE_CARD_CLASS =
-  'h-16 overflow-hidden rounded-xl border border-white/15 shadow-[0_-8px_16px_rgb(0_0_0/0.4)]'
+  'h-16 overflow-hidden rounded-lg border border-white/15 shadow-[0_-8px_16px_rgb(0_0_0/0.4)]'
 
 /** A sample of the pile in the state key: strips that overlap by the height of a card's body. */
 export const SAMPLE_PILE_CLASS = 'relative h-24'

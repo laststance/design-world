@@ -293,7 +293,8 @@
     gap: 8px;
     align-content: start;
     padding: 12px;
-    border-radius: 8px;
+    /* The cards it holds have 8px corners and stand 12px in: the surface takes 10px, under the 12px of its own card */
+    border-radius: 10px;
     background: var(--surface);
   }
   .sp .well.light {

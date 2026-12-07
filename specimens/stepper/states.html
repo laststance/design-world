@@ -230,7 +230,7 @@
     min-width: 0;
     padding: 16px;
     border: 1px solid #2e2e2e;
-    border-radius: 12px;
+    border-radius: 16px;
     background: #141414;
     overflow-wrap: anywhere;
   }
@@ -391,7 +391,8 @@
     min-height: 44px;
     padding: 0 4px 0 12px;
     border: 1px solid #7a7a7a;
-    border-radius: 10px;
+    /* 12px, as the stepper's: the 6px arrow keys sit 5px in from the edge, and 6px + 5px is under it */
+    border-radius: 12px;
     background: #0a0a0a;
   }
   .sp .ns input {

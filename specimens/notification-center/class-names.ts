@@ -8,7 +8,7 @@ export const NOTIFICATIONS_PAGE_CLASS = 'flex flex-col gap-6 px-4 py-6 md:px-8'
 
 /** The app window: a rail at the left and the content beside it, with a height of its own so that the bell is in sight. */
 export const APP_WINDOW_CLASS =
-  'relative flex h-[min(34rem,calc(100dvh-2rem))] overflow-hidden rounded-2xl border border-white/10 bg-neutral-900'
+  'relative flex h-[min(34rem,calc(100dvh-2rem))] overflow-hidden rounded-[28px] border border-white/10 bg-neutral-900'
 
 /** The rail: 72 px wide, the bell at its lower end. */
 export const RAIL_CLASS =

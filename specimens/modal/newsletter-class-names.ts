@@ -10,7 +10,7 @@ export const FROST_BACKDROP_CLASS =
 
 /** The card: a frosted ground (solid where the browser cannot blur), a bright thin edge, soft corners. */
 export const FROST_CARD_CLASS =
-  'fixed top-1/2 left-1/2 flex max-h-[calc(100dvh-1rem)] w-[min(42rem,calc(100vw-1rem))] -translate-x-1/2 -translate-y-1/2 flex-col items-center overflow-y-auto rounded-3xl border border-white/25 bg-neutral-800 px-5 pt-14 pb-8 text-center text-neutral-50 shadow-[0_24px_64px_rgb(0_0_0/0.5)] outline-none supports-[backdrop-filter]:bg-neutral-800/60 supports-[backdrop-filter]:backdrop-blur-2xl data-ending-style:opacity-0 data-starting-style:opacity-0 motion-safe:transition-opacity motion-safe:duration-200 md:px-12'
+  'fixed top-1/2 left-1/2 flex max-h-[calc(100dvh-1rem)] w-[min(42rem,calc(100vw-1rem))] -translate-x-1/2 -translate-y-1/2 flex-col items-center overflow-y-auto rounded-[20px] border border-white/25 bg-neutral-800 px-5 pt-14 pb-8 text-center text-neutral-50 shadow-[0_24px_64px_rgb(0_0_0/0.5)] outline-none supports-[backdrop-filter]:bg-neutral-800/60 supports-[backdrop-filter]:backdrop-blur-2xl data-ending-style:opacity-0 data-starting-style:opacity-0 motion-safe:transition-opacity motion-safe:duration-200 md:px-12'
 
 /** The place of the close control: the card's top-left corner, as in a desktop window. */
 export const CLOSE_CORNER_CLASS = 'absolute start-3 top-3 bg-white/10'
@@ -46,7 +46,7 @@ export const ROW_CLASS =
 
 /** The sample of the state key: a small frosted card, on the key's own ground. */
 export const SAMPLE_CARD_CLASS =
-  'flex w-full flex-col gap-2 rounded-xl border border-white/25 bg-neutral-800 p-2 text-xs text-neutral-100'
+  'flex w-full flex-col gap-2 rounded-[17px] border border-white/25 bg-neutral-800 p-2 text-xs text-neutral-100'
 
 /** The field of a sample. */
 export const SAMPLE_FIELD_CLASS =

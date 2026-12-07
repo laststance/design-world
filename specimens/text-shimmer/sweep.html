@@ -187,7 +187,7 @@
     min-width: 0;
     padding: 16px;
     border: 1px solid #2e2e2e;
-    border-radius: 12px;
+    border-radius: 16px;
     background: #141414;
     overflow-wrap: anywhere;
   }
@@ -391,14 +391,15 @@
     gap: 8px;
     padding: 12px;
     border: 1px solid #3a3a3a;
-    border-radius: 10px;
+    /* 12px: the message's 10px corners sit 13px in from the edge, so they are under it */
+    border-radius: 12px;
     background: #0a0a0a;
   }
   .sp .you {
     justify-self: end;
     max-width: 90%;
     padding: 8px 12px;
-    border-radius: 14px 14px 4px 14px;
+    border-radius: 10px 10px 4px 10px;
     background: #2a2a2a;
     font-size: 0.9375rem;
     line-height: 1.35;

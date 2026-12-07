@@ -57,7 +57,12 @@ function PopupSample({
 }: {
   readonly children: ReactNode
 }): ReactElement {
-  return <div className={PINNED_MENU_POPUP_CLASS}>{children}</div>
+  // The 8px items stand 5px in, so the sample's corner is 14px: the items' corner plus the room, over the shared 12px
+  return (
+    <div className={`${PINNED_MENU_POPUP_CLASS} rounded-[14px]!`}>
+      {children}
+    </div>
+  )
 }
 
 /**

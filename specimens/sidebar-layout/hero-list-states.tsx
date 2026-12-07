@@ -10,7 +10,8 @@ const GROUND_CLASS =
 /** A pinned row of the source list with its look held on by plain classes. */
 function RowSample({ look }: { readonly look: string }): ReactElement {
   return (
-    <div className="rounded-2xl bg-linear-to-br from-teal-700 via-cyan-800 to-indigo-950 p-3">
+    // The ground's corner is 28px, so that the row at the real 16px radius, 12px in from the edge, sits in a concentric corner
+    <div className="rounded-[1.75rem] bg-linear-to-br from-teal-700 via-cyan-800 to-indigo-950 p-3">
       <span
         className={`flex h-11 items-center gap-3 rounded-2xl px-3 text-sm font-medium ${look}`}
       >

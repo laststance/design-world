@@ -11,7 +11,7 @@
 
 /** The strip of buttons over the region: the top of the editor's one box. */
 export const TOOLBAR_CLASS =
-  'flex flex-wrap items-center gap-1 rounded-t-lg border border-white/20 bg-neutral-900 p-1'
+  'flex flex-wrap items-center gap-1 rounded-t-[11px] border border-white/20 bg-neutral-900 p-1'
 
 /** The thin line between the marks of text and the lists. */
 export const SEPARATOR_CLASS = 'mx-1 h-6 w-px bg-white/20'

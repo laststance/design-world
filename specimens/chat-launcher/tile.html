@@ -157,16 +157,17 @@
     padding: 0;
     list-style: none;
   }
+  /* A section is no card: the page and the tiles in it carry 22px and 39px corners, which no card can hold (a card's
+     corner is 32px at most, and a box inside one takes the corner minus the distance between their edges). A hairline
+     above each section stands in for the card's edge. */
   .sp .cell {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 12px;
     align-content: start;
     min-width: 0;
-    padding: 12px;
-    border: 1px solid #2e2e2e;
-    border-radius: 16px;
-    background: #141414;
+    padding: 16px 0 0;
+    border-top: 1px solid #2e2e2e;
     overflow-wrap: anywhere;
   }
   .sp .state {
@@ -223,9 +224,9 @@
     min-height: 21rem;
     padding: 16px;
     border: 1px solid #2e2e2e;
-    /* The tile's 22px corners stand 16px in from the page's corner, so the page's are 38px (22 + 16): the corners are
-       concentric. The Save button beside it takes the same 22px. */
-    border-radius: 38px;
+    /* The tile's 22px corners stand 17px in from the page's edge (16px of padding and the 1px border), so the page's
+       are 39px (22 + 17): the corners are concentric. The Save button beside it takes the same 22px. */
+    border-radius: 39px;
     background: #0f141a;
   }
   .sp .page:has(details[open]) {
@@ -291,6 +292,24 @@
   }
   .sp .tile::-webkit-details-marker {
     display: none;
+  }
+  /* A drawn chevron above the mark says whether the panel is shut or open: it points up while the panel is shut (it
+     opens upward) and down once it is open, which is also what the label Close says in words. */
+  .sp .tile::after {
+    content: '';
+    position: absolute;
+    top: 6px;
+    left: 50%;
+    width: 7px;
+    height: 7px;
+    margin-left: -3.5px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(-135deg);
+  }
+  .sp details[open] > .tile::after,
+  .sp .tile.is-open::after {
+    transform: rotate(45deg);
   }
   .sp .tile .in {
     position: absolute;
@@ -455,6 +474,9 @@
     }
     .sp .tile .in {
       transition: scale 0.15s ease;
+    }
+    .sp .tile::after {
+      transition: transform 0.15s ease;
     }
     .sp .tile:active .in,
     .sp .tile.is-pressed .in {

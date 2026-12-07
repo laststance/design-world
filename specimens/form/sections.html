@@ -361,7 +361,7 @@
     min-width: 0;
     padding: 16px;
     border: 1px solid #2e2e2e;
-    border-radius: 12px;
+    border-radius: 16px;
     background: #141414;
     overflow-wrap: anywhere;
   }
@@ -469,7 +469,7 @@
     gap: 10px;
     padding: 14px;
     border: 1px solid #3a3a3a;
-    border-radius: 10px;
+    border-radius: 12px;
     background: #181818;
   }
   .sp .sec legend {
@@ -572,14 +572,14 @@
   /* Accordion */
   .sp .acc {
     border: 1px solid #3a3a3a;
-    border-radius: 10px;
+    border-radius: 12px;
     background: #181818;
   }
   .sp .acc summary {
     display: flex;
     align-items: center;
     min-height: 44px;
-    padding: 6px 14px;
+    padding: 6px 18px 6px 14px;
     font-weight: 600;
     cursor: pointer;
     list-style: none;
@@ -587,15 +587,24 @@
   .sp .acc summary::-webkit-details-marker {
     display: none;
   }
+  /* The mark is a chevron drawn from two borders in the amber of the step number: down while the section is shut, up while it is open */
   .sp .acc summary::after {
-    content: '+';
+    content: '';
+    flex: none;
+    width: 8px;
+    height: 8px;
     margin-left: auto;
-    padding-left: 12px;
-    font-size: 1.25rem;
-    color: #f5a524;
+    border-right: 2px solid #f5a524;
+    border-bottom: 2px solid #f5a524;
+    transform: rotate(45deg);
   }
   .sp .acc[open] summary::after {
-    content: '−';
+    transform: rotate(-135deg);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .acc summary::after {
+      transition: transform 150ms ease-out;
+    }
   }
   .sp .accbody {
     display: grid;

@@ -112,7 +112,7 @@ export const HINT_CLASS = 'mt-1 text-xs text-neutral-300'
 
 /** The nested group: a rule down its left edge and a little room, so that the rows under it stand in. */
 export const NESTED_GROUP_CLASS =
-  'flex flex-col gap-2 rounded-lg border-l-2 border-white/40 bg-white/[0.04] py-2 pr-2 pl-3'
+  'flex flex-col gap-2 rounded-[10px] border-l-2 border-white/40 bg-white/[0.04] py-2.5 pr-2.5 pl-3'
 
 /** The compound row of a group: "Match [all] of the following" and, at the end, the group's buttons. */
 export const GROUP_HEADER_CLASS =
@@ -154,7 +154,7 @@ export const SAMPLE_EMPTY_CLASS =
 
 /** A sample row on the state key: a small row of shapes that stand for the pop-ups, the value and the buttons. */
 export const SAMPLE_ROW_BASE_CLASS =
-  'flex w-full items-center gap-1 rounded-md border p-1'
+  'flex w-full items-center gap-1 rounded-[10px] border p-1'
 
 /** The pinned look of a sample row in each state a whole row can be in. */
 export const SAMPLE_ROW_TONE_CLASS = {
@@ -180,7 +180,7 @@ export const SAMPLE_BUTTON_CLASS =
 
 /** A nested group in a sample: the rule down its left edge. */
 export const SAMPLE_GROUP_CLASS =
-  'flex w-full flex-col gap-1 rounded-md border-l-2 border-white/40 bg-white/[0.04] py-1 pr-1 pl-2'
+  'flex w-full flex-col gap-1 rounded-[14px] border-l-2 border-white/40 bg-white/[0.04] py-1 pr-1 pl-2'
 
 /** The pinned look of the line of small print under a sample row: the rose line of an error, the grey one of a hint. */
 export const SAMPLE_NOTE_CLASS = {

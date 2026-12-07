@@ -63,10 +63,11 @@ export const KIND_TONE: Readonly<
  * The chip inside a sentence: the place a step works in, a drawn mark and its name. It is 26px tall in a line of 28px and
  * hangs from the top of the line (`align-top`), moved down a pixel to stand in the middle (`top-px`, which moves what is
  * drawn and no box). `align-middle` stood the chip on a line that each machine measured its own way, from the height of
- * the letters' x, and a line came out a pixel taller on one machine than on the other.
+ * the letters' x, and a line came out a pixel taller on one machine than on the other. Its corner is 10px, so that the
+ * 4px corner of its mark, 5px in from the chip's edge, is concentric with it (4px + 5px is under 10px).
  */
 export const CHIP_CLASS =
-  'relative top-px mx-0.5 inline-flex items-center gap-1.5 rounded-md border border-neutral-300 bg-white px-2 py-0.5 align-top text-sm leading-5 font-medium text-neutral-800'
+  'relative top-px mx-0.5 inline-flex items-center gap-1.5 rounded-[10px] border border-neutral-300 bg-white px-2 py-0.5 align-top text-sm leading-5 font-medium text-neutral-800'
 
 /** The mark of a chip: a rounded square with a letter, in a colour of its own. */
 export const CHIP_MARK_CLASS =

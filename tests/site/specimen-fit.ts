@@ -32,8 +32,13 @@ interface Seen {
  *
  * @param element - The element.
  * @returns For example `section.cell.wide`.
+ *
+ * @example
+ * ```ts
+ * nameOf(document.querySelector('section.cell.wide')) // => 'section.cell.wide'
+ * ```
  */
-function nameOf(element: Element): string {
+export function nameOf(element: Element): string {
   return [element.localName, ...Array.from(element.classList).slice(0, 3)].join(
     '.',
   )
@@ -44,8 +49,14 @@ function nameOf(element: Element): string {
  *
  * @param colour - A computed colour, `rgba(0, 0, 0, 0)` for none.
  * @returns Whether it paints anything.
+ *
+ * @example
+ * ```ts
+ * isPainted('rgba(0, 0, 0, 0)') // => false
+ * isPainted('rgb(20, 20, 20)') // => true
+ * ```
  */
-function isPainted(colour: string): boolean {
+export function isPainted(colour: string): boolean {
   return (
     colour !== 'transparent' &&
     !/^rgba\([^)]*,\s*0\)$/u.test(colour) &&
@@ -88,8 +99,13 @@ function isDrawn(style: CSSStyleDeclaration): boolean {
  *
  * @param element - The element.
  * @returns Whether it or an ancestor has `clip` or a `clip-path` that cuts everything.
+ *
+ * @example
+ * ```ts
+ * isClippedToNothing(document.querySelector('.visually-hidden')) // => true
+ * ```
  */
-function isClippedToNothing(element: Element): boolean {
+export function isClippedToNothing(element: Element): boolean {
   // Up the chain of parents
   for (
     let node: Element | null = element;
@@ -110,8 +126,13 @@ function isClippedToNothing(element: Element): boolean {
  *
  * @param element - The element.
  * @returns Whether a reader sees none of it.
+ *
+ * @example
+ * ```ts
+ * isHidden(document.querySelector('[hidden]')) // => true
+ * ```
  */
-function isHidden(element: Element): boolean {
+export function isHidden(element: Element): boolean {
   return (
     element.closest('svg') !== null ||
     !element.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })

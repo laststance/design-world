@@ -283,7 +283,7 @@
     min-width: 0;
     padding: 16px;
     border: 1px solid #2e2e2e;
-    border-radius: 12px;
+    border-radius: 16px;
     background: #141414;
     overflow-wrap: anywhere;
   }
@@ -317,7 +317,7 @@
     padding: 16px;
     border: 1px solid #2e2e2e;
     border-top: 2px solid #5a5a5a;
-    border-radius: 10px;
+    border-radius: 12px;
     background: #0c0c0c;
   }
   .sp .logo {
@@ -494,14 +494,24 @@
   .sp .group summary::-webkit-details-marker {
     display: none;
   }
+  /* The mark is a chevron drawn from two borders: it points down while the group is shut and up while it is open */
   .sp .group summary::after {
-    content: '+';
-    content: '+' / '';
-    font-weight: 700;
+    content: '';
+    flex: none;
+    width: 8px;
+    height: 8px;
+    margin-right: 4px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg);
   }
   .sp .group[open] summary::after {
-    content: '\2212';
-    content: '\2212' / '';
+    transform: rotate(-135deg);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .group summary::after {
+      transition: transform 150ms ease-out;
+    }
   }
   .sp .group summary:focus-visible {
     outline-offset: -3px;
@@ -516,7 +526,7 @@
     grid-template-rows: auto 1fr auto;
     gap: 6px;
     min-height: 11rem;
-    padding: 8px;
+    padding: 10px;
     border: 1px dashed #7a7a7a;
     border-radius: 10px;
     background: #0c0c0c;

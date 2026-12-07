@@ -35,7 +35,7 @@ const PANEL_PURPOSES = PURPOSES.filter(
 
 /** The panel's surface: white, with the radius of a panel, as tall as the window allows. */
 const PANEL_CLASS =
-  'flex max-h-[calc(100dvh-2rem)] w-[min(22.5rem,calc(100%-2rem))] flex-col rounded-[22px] border border-neutral-300 bg-white text-neutral-900 shadow-[0_16px_48px_rgb(0_0_0/0.55)]'
+  'flex max-h-[calc(100dvh-2rem)] w-[min(22.5rem,calc(100%-2rem))] flex-col rounded-[24px] border border-neutral-300 bg-white text-neutral-900 shadow-[0_16px_48px_rgb(0_0_0/0.55)]'
 
 /**
  * The panel: a heading, a locked-on row for the necessary cookies and off switches for the others, two link rows, and

@@ -34,7 +34,7 @@ function AcknowledgeNotice({ consent }: NoticeProps): ReactElement {
   return (
     <section
       aria-label="Cookie notice"
-      className={`${DOCKED_CLASS} bottom-4 mx-auto w-[min(32.5rem,calc(100%-2rem))] rounded-[18px] border border-white/15 bg-neutral-900 p-3 text-neutral-100 shadow-[0_16px_48px_rgb(0_0_0/0.55)]`}
+      className={`${DOCKED_CLASS} bottom-4 mx-auto w-[min(32.5rem,calc(100%-2rem))] rounded-[20px] border border-white/15 bg-neutral-900 p-3 text-neutral-100 shadow-[0_16px_48px_rgb(0_0_0/0.55)]`}
     >
       <div className="grid gap-x-4 gap-y-1 sm:grid-cols-[1fr_auto]">
         <div className="flex gap-3">

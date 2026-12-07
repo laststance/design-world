@@ -49,7 +49,7 @@ export const SAMPLE_GUESS_CLASS = 'bg-sky-800 text-white'
 
 /** The list that hangs under the word being typed. */
 export const LIST_BOX_CLASS =
-  'absolute top-full z-10 mt-1 w-52 rounded-md border border-white/15 bg-neutral-900 p-1 shadow-[0_16px_48px_rgb(0_0_0/0.55)]'
+  'absolute top-full z-10 mt-1 w-52 rounded-[10px] border border-white/15 bg-neutral-900 p-1 shadow-[0_16px_48px_rgb(0_0_0/0.55)]'
 
 /** One row of the list: 40 px with a mouse, 44 px under a finger, and a line round the highlighted one. */
 export const ROW_CLASS =
@@ -76,7 +76,7 @@ export const SAMPLE_FOCUSED_FIELD_CLASS = `${SAMPLE_FIELD_CLASS} outline-2 outli
 
 /** A sample list of the key: the list's look in the column of its sample. */
 export const SAMPLE_LIST_CLASS =
-  'mt-1 w-40 rounded-md border border-white/15 bg-neutral-900 p-1'
+  'mt-1 w-40 rounded-[10px] border border-white/15 bg-neutral-900 p-1'
 
 /** A sample row of the key. */
 export const SAMPLE_ROW_CLASS =

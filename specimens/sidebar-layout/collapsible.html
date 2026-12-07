@@ -231,7 +231,7 @@
     min-width: 0;
     padding: 16px;
     border: 1px solid #2e2e2e;
-    border-radius: 12px;
+    border-radius: 16px;
     background: #141414;
     overflow-wrap: anywhere;
   }
@@ -406,7 +406,7 @@
     container-type: inline-size;
     padding: 12px;
     border: 1px dashed #8a8a8a;
-    border-radius: 8px;
+    border-radius: 12px;
     background: #0f0f0f;
   }
   .sp .fs {
@@ -420,7 +420,8 @@
     gap: 4px;
     align-content: start;
     min-width: 0;
-    padding: 8px;
+    /* 9px of padding and a 1px border leave 10px, as much as the corner, so the rows and the fold control inside are under it; the rail's 4rem still leaves the 44px of a row */
+    padding: 9px;
     border: 1px solid #f5a524;
     border-radius: 10px;
     background: rgba(245, 165, 36, 0.14);
@@ -445,7 +446,7 @@
     flex: none;
     width: 44px;
     height: 44px;
-    border-radius: 10px;
+    border-radius: 8px;
     background: #1f1f1f;
     box-shadow: inset 0 0 0 1px #7a7a7a;
     cursor: pointer;
@@ -552,7 +553,8 @@
   .sp .sample {
     padding: 4px;
     border: 1px solid #f5a524;
-    border-radius: 10px;
+    /* 14px: the 8px row sits 5px in from the edge, and 8px + 5px is under it */
+    border-radius: 14px;
     background: rgba(245, 165, 36, 0.14);
   }
   .sp:has(#c-fold:checked) .hd h3,

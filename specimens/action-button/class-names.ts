@@ -26,7 +26,7 @@ export const WATCH_BODY_CLASS =
  * what is written on it stays readable in both.
  */
 export const SCREEN_CLASS =
-  'flex h-full w-full min-w-0 flex-col gap-2 overflow-hidden rounded-[1.5rem] bg-neutral-900 p-3 text-neutral-100 data-[light=true]:bg-amber-100 data-[light=true]:text-neutral-900'
+  'flex h-full w-full min-w-0 flex-col gap-2 overflow-hidden rounded-[1.25rem] bg-neutral-900 p-3 text-neutral-100 data-[light=true]:bg-amber-100 data-[light=true]:text-neutral-900'
 
 /** The key of the phone: on the left edge, 44 px wide at least and held down, with a ring for the keyboard. */
 export const PHONE_KEY_CLASS =
