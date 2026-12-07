@@ -141,10 +141,12 @@ export const LOCKED_WORD_CLASS = 'ml-2 text-xs font-medium text-neutral-300'
 
 /**
  * The checkbox's own box: 20 px with its tick or its dash. It is drawn from `data-state`, which the table sets from
- * the selection, so that the sample of a state carries the same attribute and draws the same box.
+ * the selection, so that the sample of a state carries the same attribute and draws the same box. It answers a mouse that is on its hit area
+ * ({@link CHECKBOX_HIT_CLASS}): a light edge and a soft halo under the pointer, which a box that is already white keeps,
+ * a shade darker while pressed, eased over 150ms where motion is welcome; a disabled box answers nothing.
  */
 export const CHECKBOX_BOX_CLASS =
-  'grid size-5 place-items-center rounded border border-white/50 bg-transparent text-neutral-950 data-[state=checked]:border-white data-[state=checked]:bg-white data-[state=indeterminate]:border-white data-[state=indeterminate]:bg-white data-[state=disabled]:border-dashed data-[state=disabled]:border-white/25 group-focus-visible/checkbox:outline-2 group-focus-visible/checkbox:outline-offset-2 group-focus-visible/checkbox:outline-white'
+  'grid size-5 place-items-center rounded border border-white/50 bg-transparent text-neutral-950 data-[state=checked]:border-white data-[state=checked]:bg-white data-[state=indeterminate]:border-white data-[state=indeterminate]:bg-white data-[state=disabled]:border-dashed data-[state=disabled]:border-white/25 group-focus-visible/checkbox:outline-2 group-focus-visible/checkbox:outline-offset-2 group-focus-visible/checkbox:outline-white group-hover/checkbox:border-white group-hover/checkbox:shadow-[0_0_0_3px_rgb(255_255_255/0.2)] group-active/checkbox:brightness-[0.82] data-[state=disabled]:group-hover/checkbox:border-white/25 data-[state=disabled]:group-hover/checkbox:shadow-none data-[state=disabled]:group-active/checkbox:brightness-100 motion-safe:transition-[border-color,background-color,box-shadow,filter] motion-safe:duration-150'
 
 /**
  * The checkbox's hit area: 40 px square with a mouse and 44 px on a device with a touch screen, with the 20 px box in
