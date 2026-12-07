@@ -60,45 +60,127 @@
   <section class="states" aria-labelledby="st-h">
     <h2 id="st-h">States</h2>
     <p class="intro">
-      The screen is live. Each state the idea has is named here.
+      The screen is live. Each look of the switch, the check box and the row of
+      today's list is held still here and named.
     </p>
-    <dl>
-      <div class="s">
-        <dt>Off</dt>
-        <dd>
-          The switch is empty and the note says the task is not added to a day
-          by itself.
-        </dd>
-      </div>
-      <div class="s">
-        <dt>On</dt>
-        <dd>
-          The switch is green and the note says what will happen from tomorrow:
-          added as not done, never as done.
-        </dd>
-      </div>
-      <div class="s">
-        <dt>Left out of today only</dt>
-        <dd>
-          A second check box, shown while the switch is on, takes today's copy
-          off the list. The task stays on the routine and comes back tomorrow.
-        </dd>
-      </div>
-      <div class="s">
-        <dt>Hover and focus</dt>
-        <dd>
-          The switch's edge brightens under the pointer, and a blue ring stands
-          off it while the keyboard is on it.
-        </dd>
-      </div>
-      <div class="s">
-        <dt>Press</dt>
-        <dd>
-          The knob stretches while the switch is held. Space or a tap flips the
-          switch at once; there is no Save to forget.
-        </dd>
-      </div>
-    </dl>
+    <ul class="keys">
+      <li class="k">
+        <div class="smp" aria-hidden="true" inert>
+          <div class="card">
+            <div class="sw">
+              <span>Add every day, automatically</span
+              ><span class="track"></span>
+            </div>
+            <p class="help">This task is not added to a day by itself.</p>
+          </div>
+        </div>
+        <div class="kw">
+          <h3>Off</h3>
+          <p>
+            The switch is empty and the note says the task is not added to a
+            day by itself.
+          </p>
+        </div>
+      </li>
+      <li class="k">
+        <div class="smp" aria-hidden="true" inert>
+          <div class="card">
+            <div class="sw is-on">
+              <span>Add every day, automatically</span
+              ><span class="track"></span>
+            </div>
+            <p class="help">
+              From tomorrow the task is added to each day as not done. Turn it
+              off to stop; what is already done stays.
+            </p>
+          </div>
+        </div>
+        <div class="kw">
+          <h3>On</h3>
+          <p>
+            The switch is green and the note says what will happen from
+            tomorrow: added as not done, never as done.
+          </p>
+        </div>
+      </li>
+      <li class="k">
+        <div class="smp" aria-hidden="true" inert>
+          <div class="card">
+            <div class="chk is-on">
+              <span class="box"></span><span>Leave it out of today only</span>
+            </div>
+            <div class="item is-struck">
+              <span class="name">Reading</span
+              ><span class="gone">Left out of today</span>
+            </div>
+          </div>
+        </div>
+        <div class="kw">
+          <h3>Left out of today only</h3>
+          <p>
+            A second check box, shown while the switch is on, takes today's copy
+            off the list. The task stays on the routine and comes back tomorrow.
+          </p>
+        </div>
+      </li>
+      <li class="k">
+        <div class="smp" aria-hidden="true" inert>
+          <div class="set">
+            <span class="sw is-hover"><span class="track"></span></span
+            ><span class="sw is-on is-hover"><span class="track"></span></span
+            ><span class="chk is-hover"><span class="box"></span></span
+            ><span class="chk is-on is-hover"><span class="box"></span></span>
+          </div>
+        </div>
+        <div class="kw">
+          <h3>Hover</h3>
+          <p>
+            The edge of an empty switch or box turns light, and a green one
+            turns a shade lighter. A touch screen has no hover.
+          </p>
+        </div>
+      </li>
+      <li class="k">
+        <div class="smp" aria-hidden="true" inert>
+          <div class="set">
+            <span class="sw is-hover is-active"
+              ><span class="track"></span></span
+            ><span class="sw is-on is-hover is-active"
+              ><span class="track"></span></span
+            ><span class="chk is-hover is-active"
+              ><span class="box"></span></span
+            ><span class="chk is-on is-hover is-active"
+              ><span class="box"></span
+            ></span>
+          </div>
+        </div>
+        <div class="kw">
+          <h3>Press</h3>
+          <p>
+            The knob stretches while the switch is held, and the ground changes:
+            a green one turns a shade darker, an empty one lighter. Space or a
+            tap flips the switch at once; there is no Save to forget.
+          </p>
+        </div>
+      </li>
+      <li class="k">
+        <div class="smp" aria-hidden="true" inert>
+          <div class="set">
+            <span class="sw is-focus"><span class="track"></span></span
+            ><span class="sw is-on is-focus"><span class="track"></span></span
+            ><span class="chk is-focus"><span class="box"></span></span
+            ><span class="chk is-on is-focus"><span class="box"></span></span>
+          </div>
+        </div>
+        <div class="kw">
+          <h3>Focus</h3>
+          <p>
+            A blue ring stands off the switch or the box while the keyboard is
+            on it.
+          </p>
+        </div>
+      </li>
+    </ul>
   </section>
 </main>
 <style>
@@ -131,8 +213,6 @@
   .sp h3,
   .sp p,
   .sp ul,
-  .sp dl,
-  .sp dd,
   .sp fieldset {
     margin: 0;
   }
@@ -282,29 +362,46 @@
     background: #d4d7de;
     transform-origin: 0 50%;
   }
-  .sp .sw:has(input:checked) .track {
+  /* A switch that is on: the key's sample (.is-on) is drawn by the same rule as the live one */
+  .sp .sw:has(input:checked) .track,
+  .sp .sw.is-on .track {
     border-color: #6ee7b7;
     background: #14532d;
   }
-  .sp .sw:has(input:checked) .track::after {
+  .sp .sw:has(input:checked) .track::after,
+  .sp .sw.is-on .track::after {
     transform: translateX(20px);
     background: #6ee7b7;
-  }
-  .sp .sw:active .track::after {
-    transform: scaleX(1.2);
-  }
-  .sp .sw:has(input:checked):active .track::after {
-    transform: translateX(16px) scaleX(1.2);
   }
   .sp .sw:has(input:focus-visible) .track,
   .sp .chk:has(input:focus-visible) .box {
     outline: 3px solid #7cb7ff;
     outline-offset: 3px;
   }
+  /* A switch that is on shows a hover of its own, a shade lighter: the plain hover stands under the rule above and
+     would show nothing on it */
   @media (hover: hover) {
     .sp .sw:hover .track {
       border-color: #b8bdc9;
     }
+    .sp .sw:has(input:checked):hover .track {
+      border-color: #a7f3d0;
+      background: #1b6b3a;
+    }
+  }
+  /* The press stands after the hover, since a pressed switch is hovered too: the knob stretches and the ground changes,
+     lighter for an empty switch and a shade darker for one that is on */
+  .sp .sw:active .track {
+    background: #1d2129;
+  }
+  .sp .sw:active .track::after {
+    transform: scaleX(1.2);
+  }
+  .sp .sw:has(input:checked):active .track {
+    background: #0f3d21;
+  }
+  .sp .sw:has(input:checked):active .track::after {
+    transform: translateX(16px) scaleX(1.2);
   }
   .sp .chk {
     position: relative;
@@ -332,7 +429,8 @@
     font-size: 0.875rem;
     line-height: 1;
   }
-  .sp .chk:has(input:checked) .box {
+  .sp .chk:has(input:checked) .box,
+  .sp .chk.is-on .box {
     border-color: #6ee7b7;
     background: #6ee7b7;
   }
@@ -346,12 +444,17 @@
     transform: rotate(45deg);
     opacity: 0;
   }
-  .sp .chk:has(input:checked) .box::after {
+  .sp .chk:has(input:checked) .box::after,
+  .sp .chk.is-on .box::after {
     opacity: 1;
   }
   @media (hover: hover) {
     .sp .chk:hover .box {
       border-color: #d4d7de;
+    }
+    .sp .chk:has(input:checked):hover .box {
+      border-color: #a7f3d0;
+      background: #8bf0c8;
     }
   }
   .sp .chk:active .box {
@@ -360,13 +463,64 @@
   .sp .chk:has(input:checked):active .box {
     background: #4cc79a;
   }
+  /* The key's held copies of the hover, the press and the focus: plain classes, outside the hover media, so that the
+     picture of the state is the same on every device */
+  .sp .sw.is-hover .track {
+    border-color: #b8bdc9;
+  }
+  .sp .sw.is-on.is-hover .track {
+    border-color: #a7f3d0;
+    background: #1b6b3a;
+  }
+  .sp .sw.is-active .track {
+    background: #1d2129;
+  }
+  .sp .sw.is-active .track::after {
+    transform: scaleX(1.2);
+  }
+  .sp .sw.is-on.is-active .track {
+    background: #0f3d21;
+  }
+  .sp .sw.is-on.is-active .track::after {
+    transform: translateX(16px) scaleX(1.2);
+  }
+  .sp .sw.is-focus .track,
+  .sp .chk.is-focus .box {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 3px;
+  }
+  .sp .chk.is-hover .box {
+    border-color: #d4d7de;
+  }
+  .sp .chk.is-on.is-hover .box {
+    border-color: #a7f3d0;
+    background: #8bf0c8;
+  }
+  .sp .chk.is-active .box {
+    background: #3a3f4b;
+  }
+  .sp .chk.is-on.is-active .box {
+    background: #4cc79a;
+  }
+  /* A sample of the key: the controls alone, with room between them for a ring */
+  .sp .set {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 24px;
+  }
+  .sp .set .sw,
+  .sp .set .chk {
+    min-height: 0;
+    padding: 0;
+  }
   .sp .on,
   .sp .sel-only {
     display: none;
   }
   .sp .states {
     display: grid;
-    gap: 10px;
+    gap: 12px;
   }
   .sp .states h2 {
     font-size: 1rem;
@@ -376,24 +530,38 @@
     color: #b8bdc9;
     font-size: 0.875rem;
   }
-  .sp .states dl {
+  /* The key: a hairline over a sample and its words, in as many columns of 18rem as the room holds */
+  .sp .keys {
     display: grid;
-    gap: 8px;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+    gap: 24px 16px;
+    align-items: start;
   }
-  .sp .states .s {
-    padding: 10px 12px;
-    border: 1px solid #262a33;
-    border-radius: 10px;
-    background: #14171d;
+  .sp .k {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 12px;
+    min-width: 0;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
   }
-  .sp .states dt {
+  .sp .smp {
+    min-width: 0;
+  }
+  .sp .kw {
+    max-width: 32rem;
+  }
+  .sp .kw h3 {
     font-size: 0.875rem;
+    line-height: 1.4;
     font-weight: 600;
   }
-  .sp .states dd {
-    margin-top: 2px;
+  .sp .kw p {
+    margin-top: 4px;
     color: #b8bdc9;
     font-size: 0.875rem;
+    line-height: 1.4;
   }
   .sp .primary {
     display: inline-flex;
@@ -482,7 +650,10 @@
     display: block;
     border-top: 1px solid #262a33;
   }
-  .sp .today .item {
+  .sp .chk + .item {
+    border-top: 1px solid #262a33;
+  }
+  .sp .item {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -490,16 +661,18 @@
     min-height: 52px;
     padding: 0 14px;
   }
-  .sp:has(#skip:checked) .today .name {
+  .sp:has(#skip:checked) .today .name,
+  .sp .item.is-struck .name {
     text-decoration: line-through;
     color: #8b909c;
   }
-  .sp .today .gone {
+  .sp .gone {
     display: none;
     color: #f5b8b8;
     font-size: 0.8125rem;
   }
-  .sp:has(#skip:checked) .today .gone {
+  .sp:has(#skip:checked) .today .gone,
+  .sp .item.is-struck .gone {
     display: inline;
   }
   .sp .today-note {
