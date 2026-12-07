@@ -7,6 +7,7 @@ import {
   KIND_TONE,
   RESULT_CLASS,
   ROW_CLASS,
+  SENTENCE_CLASS,
 } from './task-results-class-names.ts'
 import { KIND_WORDS, leadOf, resultOf } from './task-results-model.ts'
 import type { RowKind, TaskRow } from './task-results-model.ts'
@@ -130,7 +131,7 @@ export function TaskRowView({ row, kind }: TaskRowViewProps): ReactElement {
   return (
     <div className={ROW_CLASS}>
       <RowGlyph kind={kind} />
-      <p className={`text-[17px] leading-7 ${tone.sentence}`}>
+      <p className={`${SENTENCE_CLASS} ${tone.sentence}`}>
         <span className="sr-only">{KIND_WORDS[kind]}: </span>
         {leadOf(row, kind)}{' '}
         <span className={CHIP_CLASS}>
