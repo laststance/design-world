@@ -600,15 +600,32 @@ test.describe('the navigation rail', () => {
             return
           }
           menu.click()
-          // Part of the way out, the second press turns the move round
-          setTimeout(() => {
+          const pressedAt = performance.now()
+          // The second press comes once the rail is part of the way out, which the move's own width says: a count of
+          // milliseconds fell before the move had begun on a phone's engine that is slow to start it
+          const pressAgain = (): void => {
             const before = read()
+            const isBetweenTheForms = before > 80 && before < 224
+            // Not yet in the middle of the move: the next frame asks again, for a second at most
+            if (!isBetweenTheForms && performance.now() - pressedAt < 1000) {
+              requestAnimationFrame(pressAgain)
+              return
+            }
             menu.click()
             const after = read()
-            setTimeout(() => {
-              resolve([before, after, read()])
-            }, 600)
-          }, 80)
+            // The turned move is over when every transition of the page has ended, whatever the clock says. The next frame
+            // has started it (the press is drawn by the page's own update, after this task)
+            requestAnimationFrame(() => {
+              void Promise.allSettled(
+                document
+                  .getAnimations()
+                  .map(async (animation) => animation.finished),
+              ).then(() => {
+                resolve([before, after, read()])
+              })
+            })
+          }
+          requestAnimationFrame(pressAgain)
         }),
     )
 

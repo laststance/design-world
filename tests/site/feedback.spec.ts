@@ -282,8 +282,21 @@ test('the give of a press, what is on the control drawn at 0.96 of its size, mov
     }
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
     await page.mouse.down()
-    // The give runs over 150ms where motion is welcome: wait for it to land
-    await page.waitForTimeout(400)
+    // The give runs over 150ms where motion is welcome: wait for the move's own end (the next frame has started it), not
+    // for a count of milliseconds, which a phone's engine overran with the give still at 0.960003
+    await copyPage
+      .locator('> *')
+      .first()
+      .evaluate(async (child) => {
+        await new Promise((resolve) => {
+          requestAnimationFrame(() => {
+            requestAnimationFrame(resolve)
+          })
+        })
+        await Promise.allSettled(
+          child.getAnimations().map(async (animation) => animation.finished),
+        )
+      })
     scalesWhilePressed[motion] = await copyPage
       .locator('> *')
       .first()

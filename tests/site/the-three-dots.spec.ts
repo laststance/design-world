@@ -622,7 +622,13 @@ test('with the reduced motion setting on, the menu opens with no transition, and
   // Arrange
   await page.setViewportSize({ width: 1280, height: 800 })
   await openPage(page)
-  const durationOf = async (): Promise<string> => {
+  const durationOf = async (isReduced: boolean): Promise<string> => {
+    // The browser applies the setting after the call returns: the menu is opened once the page reports it
+    await page.waitForFunction(
+      (reduced) =>
+        matchMedia('(prefers-reduced-motion: reduce)').matches === reduced,
+      isReduced,
+    )
     await dotsOf(page, 'Quarterly plan').click()
     const menu = page.getByRole('menu')
     await expect(menu).toBeVisible()
@@ -636,9 +642,9 @@ test('with the reduced motion setting on, the menu opens with no transition, and
 
   // Act
   await page.emulateMedia({ reducedMotion: 'no-preference' })
-  const withMotion = await durationOf()
+  const withMotion = await durationOf(false)
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  const withReducedMotion = await durationOf()
+  const withReducedMotion = await durationOf(true)
 
   // Assert
   expect(withMotion).toBe('0.15s')
