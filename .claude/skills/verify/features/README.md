@@ -45,7 +45,7 @@ observable result) and `Gotchas`.
 | Feature | File | Committed journey | Proved by the skill |
 | ------- | ---- | ----------------- | ------------------- |
 | An entry's stage: variant tabs, operating the specimen | [entry-stage.md](./entry-stage.md) | `tests/verify/journeys/entry-stage.journey.ts` | 2026-12-08, `chromium`, `iphone` |
-| The search dialog: words, described questions, Japanese | [search-dialog.md](./search-dialog.md) | `tests/verify/journeys/search-dialog.journey.ts` | 2026-12-08, `chromium`, `iphone` |
+| The search dialog: words, described questions, Japanese | [search-dialog.md](./search-dialog.md) | `tests/verify/journeys/search-dialog.journey.ts` | 2026-12-08, `chromium`, `iphone`; `chromium` on production |
 | The menu below 64rem and the page tree | [menu-and-page-tree.md](./menu-and-page-tree.md) | `tests/verify/journeys/menu.journey.ts` | 2026-12-08, `chromium`, `iphone` |
 | A specimen's own page | [specimen-page.md](./specimen-page.md) | none yet | not yet |
 | The Variants index and its filters | [variants-index.md](./variants-index.md) | none yet | not yet |
