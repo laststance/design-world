@@ -443,8 +443,10 @@ text, and at least 95 in 100 of them with the right entry among the first three 
   one of sixty variants, not because of that count. Round 9 (#361) kept nothing either (a stronger meaning model, and
   phrases added to the entries nearest another, each under the bar of 9 more of the scored half), so the proof was not
   asked again. Round 10 (#361) stopped at its pilot (ten more phrases of each language on 60 entries lowered the scored
-  half from 833 to 821) and kept nothing. The proof stays at 170, under the 171 it needs; `CLAUDE.md` (rounds 8 to 10)
-  says what was tried.
+  half from 833 to 821) and kept nothing. Round 11 (#407) kept nothing either: a family kept together, a late
+  interaction over the meaning table and a reranker fitted on 1,249 questions written for it gave the scored half 834,
+  840 and 841, each under the 842 it needed, so the proof was not asked again. The proof stays at 170, under the 171 it
+  needs; `CLAUDE.md` (rounds 8 to 11) says what was tried.
 - `tests/site/search-proof.spec.ts` types each active question into the search box of the build, in a browser, once the
   box has fetched the meaning layer, and fails when the rows differ from the file, so a results file that is out of date, or that the box would not give, fails the
   end-to-end run. The unit test of the file fails below 95 in 100.

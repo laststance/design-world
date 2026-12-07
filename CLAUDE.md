@@ -209,6 +209,32 @@ A reference site about interface design for developers who build UI with a codin
   timed at 611 to 775 ms on the base and 976 to 1,142 ms on the pilot on a loaded machine, not alternated, so no number of
   the build is claimed. Round 5's second ten gained 1.9 points when every entry had ten; a third ten does not gain on the
   entries that get it, so writing it for all 461 was not done. The proof was not asked again and stays at 170.
+- Round 11 (2026-12-07, issue #407) kept nothing. Round 8's split and bar held, and on `main` of that day the base was A
+  788 (English 385, Japanese 403) and B 833 (411, 422). Three levers of different kinds each missed the bar, so the
+  round stopped by its rule and the proof was not asked. The first kept a family together: after the fusion, a row near
+  the top was followed at once by its best-ranked `notTheSameAs` sibling that the words found in the first twelve. With
+  the first row's sibling pulled up, A was 786 and B 834 (413, 421). The settings best on A pulled a sibling only when it
+  held 0.8 or 0.7 of its anchor's value (A 790), and gave B 830 and 829. A pull lifts a sibling into the first three as
+  often as it pushes a right entry out of third place (on A, 5 to 10 lifted against 7 to 25 pushed out). The second was a
+  late interaction over the table the dialog already fetches. Each piece of the question is matched with the closest
+  piece of each of the entry's three texts (the cosine of the table's rows), weighted by the piece's norm, and averaged.
+  Alone it puts the entry in the first three for B 768 against the bags' 690 (A 733 against 645), the strongest meaning
+  signal measured so far. Fused beside the words and the bags at 0.55, 0.25 and 0.20, chosen on A among some twenty
+  shares and ten ways of weighting, cutting and thresholding, it gave A 799 (391, 408) and B 840 (418, 422). The third
+  was a listwise linear reranker of the fusion's first 30 pages over nine features: the words' value and place, each
+  bag's cosine and each bag's late interaction scaled as the meaning is, and whether the page is an entry, with a second
+  weight vector for Japanese. It was fitted only on questions written for it. Four fresh writers, who saw each entry's
+  title, its area and the names to avoid and never a question, wrote 1,844. The proof's own guards (`flagOf`) dropped 470
+  that copied a run of the entry's texts and 68 that the vocabulary turns into a name, and a script dropped 57 that
+  nearly repeated a question of the proof or the held half and printed only their count. That left 1,249 (English 602,
+  Japanese 647, 450 entries). The rule of the choice among 50 settings was written down before any was scored: the best
+  of a two-fold cross-validation on those questions (1,104 to 1,137 of 1,249), with no look at A or B. It gave A 801
+  (395, 406) and B 841 (422, 419). English rose on every set (training +20, A +10, B +11) and Japanese did not hold
+  (+13, +3, -3), so B rose by 8 with Japanese lower. A reader would have paid the entries' pieces in the meaning file
+  (192,183 bytes gzipped, 5.7 % of its 3,345,214) and the late interaction on each question (a median of 58 ms on the
+  development machine under a load average near 30, which claims nothing for a reader's device). What the evidence
+  leaves: the late interaction is a better meaning signal than the bags, and a reranker over it lifts English questions
+  on three sets of questions it was not fitted on; neither moves B by 9 with Japanese held.
 - The same patch also changes what a reader sees of a search, and none of how it ranks (the little words, the plural
   fold and the separator moved from `orama-index.ts` to `src/search/words.ts`, which the dialog's marks read too):
   the dialog's `highlight` marks whole words the way the index matches them, its windows of text begin and end
