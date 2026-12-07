@@ -96,7 +96,7 @@ export const RANGE_CLASS =
   'h-11 w-full cursor-pointer accent-sky-400 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
 
 /** The text that says why the sliders are off. */
-export const HINT_CLASS = 'text-xs text-neutral-300'
+export const HINT_CLASS = 'text-xs text-neutral-300 tabular-nums'
 
 /** The CSS the keyframes make, set in a code block that wraps instead of scrolling. */
 export const CODE_CLASS =

@@ -378,7 +378,7 @@ export function SelectionActions({
   }
   // An icon below 768 px keeps the words as the button's name, hidden from the eye
   const iconClass = isCompact ? 'max-md:w-11 max-md:px-0' : ''
-  const wordsClass = isCompact ? 'max-md:sr-only' : ''
+  const wordsClass = isCompact ? 'max-md:sr-only tabular-nums' : 'tabular-nums'
   return (
     <>
       <button

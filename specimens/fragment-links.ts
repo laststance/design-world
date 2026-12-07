@@ -101,7 +101,8 @@ function isJumpInsidePage(link: HTMLAnchorElement): boolean {
   return (
     (link.getAttribute('href') ?? '').startsWith('#') &&
     isHere &&
-    link.closest(`${SCROLLS_BY_DESIGN_SELECTOR}, [inert]`) === null
+    !link.matches(SCROLLS_BY_DESIGN_SELECTOR) &&
+    link.closest('[inert]') === null
   )
 }
 
@@ -250,8 +251,9 @@ function keepScrollThroughJump(
  * - Any other place in the page, one that holds the link too included, is let be: the address changes and the place
  *   takes its `:target` state, and the scrollers go back to where they stood before the browser's jump is drawn
  *   ({@link keepScrollThroughJump}).
- * - A link that says its scroll is the subject (`data-scrolls-by-design` with the reason, on the link or on a box above
- *   it: an error summary's link to its field, a dot of a snapping scroller) is left to the browser, as is a press that
+ * - A link that says its scroll is the subject (`data-scrolls-by-design` with the reason, on the link itself: an error
+ *   summary's link to its field, a dot of a snapping scroller; a mark on a box above it exempts nothing) is left to the
+ *   browser, as is a press that
  *   something else already answered, a press with a modifier key or with another button, a link with a `target`, and
  *   a link in an `inert` part.
  *

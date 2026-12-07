@@ -211,7 +211,7 @@ export default function Inspector(): ReactElement {
                 </ContextMenu.Root>
               )}
               <div className={PACK_STATUS_LINE_CLASS}>
-                <span>
+                <span className="tabular-nums">
                   {count} of {remainingPacks(state).length} selected
                 </span>
                 <span>

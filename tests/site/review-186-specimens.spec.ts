@@ -528,14 +528,19 @@ test.describe('the navigation rail', () => {
   /**
    * Presses Menu and films the transition it starts: the width of the rail's window and of the rail in each picture, one
    * for each 40 ms of the transition's own length, so that a machine that draws few frames (the iPhone's WebKit on the
-   * runner drew none between the two forms while closing) cannot lose a width the transition passes through.
+   * runner drew none between the two forms while closing) cannot lose a width the transition passes through. The rail
+   * is read by its layout width and by the width it is drawn at, which a `scale` squeezes and the layout width does not tell.
    *
    * @param page - The page.
-   * @returns Each picture's width of the window and of the rail, in whole pixels, from the first picture of the transition to the one after it ended.
+   * @returns Each picture's width of the window, and of the rail laid out and drawn, in whole pixels, from the first picture of the transition to the one after it ended.
    */
-  async function filmAfterMenu(
-    page: Page,
-  ): Promise<{ readonly window: number; readonly rail: number }[]> {
+  async function filmAfterMenu(page: Page): Promise<
+    {
+      readonly window: number
+      readonly rail: number
+      readonly railDrawn: number
+    }[]
+  > {
     const pictures = await filmOfTransitionsWhile(
       page,
       'nav[aria-label="Main"], :has(> nav[aria-label="Main"])',
@@ -551,6 +556,7 @@ test.describe('the navigation rail', () => {
     return pictures.slice(1).map(([window, rail]) => ({
       window: window?.widthPx ?? 0,
       rail: rail?.widthPx ?? 0,
+      railDrawn: rail?.drawnWidthPx ?? 0,
     }))
   }
 
@@ -575,13 +581,19 @@ test.describe('the navigation rail', () => {
       // The window passes through widths between the two forms, one way and the other
       expect(between(opening).length).toBeGreaterThanOrEqual(1)
       expect(between(closing).length).toBeGreaterThanOrEqual(1)
-      expect(opening.at(-1)).toEqual({ window: 224, rail: 224 })
-      expect(closing.at(-1)).toEqual({ window: 80, rail: 80 })
-      // The rail is as wide as its form in every frame: nothing is squeezed on the way
+      expect(opening.at(-1)).toEqual({ window: 224, rail: 224, railDrawn: 224 })
+      expect(closing.at(-1)).toEqual({ window: 80, rail: 80, railDrawn: 80 })
+      // The rail is as wide as its form in every frame, laid out and drawn: nothing is squeezed on the way
       expect(new Set(opening.map((frame) => frame.rail))).toEqual(
         new Set([224]),
       )
+      expect(new Set(opening.map((frame) => frame.railDrawn))).toEqual(
+        new Set([224]),
+      )
       expect(new Set(closing.map((frame) => frame.rail))).toEqual(new Set([80]))
+      expect(new Set(closing.map((frame) => frame.railDrawn))).toEqual(
+        new Set([80]),
+      )
     })
   }
 

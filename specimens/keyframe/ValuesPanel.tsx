@@ -46,7 +46,7 @@ export function ValuesPanel({
         <div className={VALUE_FIELD_CLASS}>
           <label className={VALUE_LABEL_CLASS} htmlFor={positionId}>
             <span>Position</span>
-            <span data-value="x">
+            <span className="tabular-nums" data-value="x">
               {selected === undefined ? '-' : `${String(selected.x)}%`}
             </span>
           </label>
@@ -71,7 +71,7 @@ export function ValuesPanel({
         <div className={VALUE_FIELD_CLASS}>
           <label className={VALUE_LABEL_CLASS} htmlFor={opacityId}>
             <span>Opacity</span>
-            <span data-value="opacity">
+            <span className="tabular-nums" data-value="opacity">
               {selected === undefined ? '-' : selected.opacity.toFixed(2)}
             </span>
           </label>

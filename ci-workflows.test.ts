@@ -1338,6 +1338,7 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
     ipad: '/@chromium|@firefox|@desktop/u',
   })
   expect(taggedIn).toEqual({
+    'accessibility.spec.ts': ['@desktop'],
     'accordion-meter-menu-bar.spec.ts': ['@desktop', '@desktop', '@desktop'],
     'advanced-search.spec.ts': ['@desktop', '@desktop'],
     'access-key.spec.ts': Array.from({ length: 8 }, () => '@desktop'),

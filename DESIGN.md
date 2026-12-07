@@ -1518,7 +1518,11 @@ top: Npx` where it stood lower), or is a block of its own (`flex w-fit`, `block 
   TV remote arrived after five presses, its line saying "Button: Right" and its window panned to tile 6 of 7 with the title,
   Home and Play off the screen at 342, 390 and 768px. A page whose still is a state that presses, typing or taps make
   arrives at rest (`stillState: "closed"`; the save bar, the TV remote, the touched TV screen and the habit log), the
-  actions are one press away and a named state of the key, and `?state=open` gives the state the still shows. A layer
+  actions are one press away and a named state of the key, and `?state=open` gives the state that the presses make. The
+  still and the accessibility tree of such a variant are its arrival, the rest state, since a still stands for what a
+  reader meets first; no recording keeps the open state, so every rule of every page reads both addresses
+  (`withOpenStates` of `tests/site/built-pages.ts`: the axe run of each variant, the fit, faces, controls, document,
+  utilities and shared-parts reads, the curly marks and the rules of the site). A layer
   that is the entry itself (a menu, a dialog, a list, a panel) may stand open on arrival, and a live line that the open
   state owns (a toast, an overlay a lost connection raises, a wait that runs by itself) says so in its markup,
   `data-open-by-design="<why>"` on the line or a box above it. Measured as the live lines (`role="status"`,
@@ -1548,10 +1552,14 @@ top: Npx` where it stood lower), or is a block of its own (`flex w-fit`, `block 
   that holds the link too (the group of lines that a blame view's message selects), takes its `:target` state, and the
   window and every box that scrolls around the link and the place go back where they stood in
   the scroll event that the browser sends before it paints the next frame (Chromium's screencast paints no frame at the
-  place; the order of the events is the same in the three engines). A link whose subject is the scroll (a skip link, an
-  error summary's link to its field, a dot of a snapping scroller, the links of a table of contents that a scroll spy
-  follows, the policy that a notice links to) carries `data-scrolls-by-design="<why>"`, on the link or on a box above
-  it, with the reason in the attribute: the host leaves it to the browser and the read does not press it. A press that
+  place; the order of the events is the same in the three engines). A link or a button whose subject is the scroll or
+  the focus's move to a far place (a skip link, an error summary's link to its field, a dot of a snapping scroller, a
+  link of a page list or of a table of contents that a scroll spy follows, the policy that a notice links to, a button
+  that takes the reader past a list to the footer, a follow-up that puts the focus on the heading it names) carries
+  `data-scrolls-by-design="<why>"` on that one control, with the reason in the attribute: the host leaves it to the
+  browser and the read does not press it. A mark on a box above a control exempts nothing: each control of a list of
+  such links carries its own (`tests/site/specimen-presses.spec.ts` proves a link under a marked box is pressed and
+  named, and `specimens/fragment-links.test.ts` that the host holds its press). A press that
   its page already answered (`preventDefault`), one with a modifier key or another button, a link with a `target` and a
   link in an `inert` part are left alone. `tests/site/specimen-presses.spec.ts` presses every shown `a[href^="#"]`, each
   brought to the window's middle first, by a mouse at 1280 and by a finger at 390, and wants the link within 40px of

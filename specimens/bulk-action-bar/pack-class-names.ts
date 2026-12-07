@@ -54,7 +54,7 @@ export const PACK_SWAP_TEXT_CLASS =
 
 /** The count, or the delete question, of the swapped row. */
 export const PACK_SWAP_COUNT_CLASS =
-  'text-sm leading-5 font-semibold text-neutral-50'
+  'text-sm leading-5 font-semibold text-neutral-50 tabular-nums'
 
 /** What the delete will do, under its question in the swapped row. */
 export const PACK_SWAP_NOTE_CLASS = 'text-xs leading-4 text-neutral-300'

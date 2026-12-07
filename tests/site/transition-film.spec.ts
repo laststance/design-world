@@ -212,3 +212,36 @@ test('the film holds the scale, the filter, the marks and the text of an element
     text: 'Saved',
   })
 })
+
+test('the film tells a box squeezed by a scale from a box that keeps its width: the drawn width follows the transform and the layout width does not', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setContent(`
+    <style>
+      #box { width: 100px; height: 40px; transition: scale 200ms linear; }
+      #box.on { scale: 0.5 1; }
+    </style>
+    <div id="box"></div>
+    <button id="squeeze">Squeeze</button>
+    <script>
+      document.getElementById('squeeze').addEventListener('click', () => {
+        document.getElementById('box').classList.add('on')
+      })
+    </script>`)
+
+  // Act
+  const pictures = await filmOfTransitionsWhile(page, '#box', async () => {
+    await page.getByRole('button', { name: 'Squeeze' }).click()
+  })
+  const looks = pictures.flat()
+
+  // Assert
+  // The layout width is 100 in every picture, though the box is drawn down to 50
+  expect(new Set(looks.map((look) => look.widthPx))).toEqual(new Set([100]))
+  expect(looks.at(0)?.drawnWidthPx).toBe(100)
+  expect(looks.at(-1)?.drawnWidthPx).toBe(50)
+  expect(new Set(looks.map((look) => look.drawnWidthPx)).size).toBeGreaterThan(
+    2,
+  )
+})

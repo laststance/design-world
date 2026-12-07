@@ -9,6 +9,8 @@ export interface TransitionLook {
   readonly heightPx: number
   /** The layout width, which a scale does not change. */
   readonly widthPx: number
+  /** The width as it is drawn, in whole pixels: a `scale` or another transform squeezes it, which the layout width does not tell. */
+  readonly drawnWidthPx: number
   /** The first number of the computed `scale` property: 1 where the element has none. */
   readonly scale: number
   /** The computed `filter`, `none` where the element has none. */
@@ -94,6 +96,7 @@ export async function filmOfTransitionsWhile(
             transform: style.transform,
             heightPx: element instanceof HTMLElement ? element.offsetHeight : 0,
             widthPx: element instanceof HTMLElement ? element.offsetWidth : 0,
+            drawnWidthPx: Math.round(element.getBoundingClientRect().width),
             scale: Number.parseFloat(style.scale) || 1,
             filter: style.filter,
             active: element.getAttribute('data-active'),

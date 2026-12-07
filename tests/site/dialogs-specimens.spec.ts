@@ -376,7 +376,10 @@ test.describe('the alert dialog', () => {
     await expect(page.getByRole('button', { name: 'Sync notes' })).toHaveCount(
       0,
     )
-    await expect(page.locator('[inert]')).toHaveCount(1)
+    // A held copy of a state in the States key is an inert picture in `aria-hidden`: only the page behind the dialog is inert and read
+    await expect(page.locator('[inert]:not([aria-hidden="true"])')).toHaveCount(
+      1,
+    )
   })
 
   test('a press on the dimmed page leaves the dialog open, rings it and says inside it that a press outside does not close it', async ({
@@ -847,7 +850,10 @@ test.describe('the modal bottom sheet', () => {
     expect(halfTop).toBeGreaterThan(380)
     expect(halfTop).toBeLessThan(480)
     await expect.poll(async () => (await boxOf(sheet)).y).toBeGreaterThan(380)
-    await expect(page.locator('[inert]')).toHaveCount(1)
+    // A held copy of a state in the States key is an inert picture in `aria-hidden`: only the page behind the dialog is inert and read
+    await expect(page.locator('[inert]:not([aria-hidden="true"])')).toHaveCount(
+      1,
+    )
   })
 
   test('a mouse drag on the handle up takes the sheet to full height and a drag down closes it, with the status line and focus back on the opener', async ({
@@ -1037,7 +1043,10 @@ test.describe('the standard bottom sheet', () => {
     await expect(pageStatus(page)).toContainText(
       'Selected Fox Ridge. The page behind stayed usable.',
     )
-    await expect(page.locator('[inert]')).toHaveCount(0)
+    // A held copy of a state in the States key is an inert picture in `aria-hidden`: no page is inert
+    await expect(page.locator('[inert]:not([aria-hidden="true"])')).toHaveCount(
+      0,
+    )
   })
 
   test('with the sheet closed a pin raises it at half height, and Escape closes it again', async ({

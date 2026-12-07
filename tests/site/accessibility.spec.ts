@@ -1,9 +1,16 @@
+import { readdirSync, readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
 import { waitForArrivalToEnd } from './arrival-settled.ts'
 import { axeResultsOf } from './axe-results.ts'
+import { withOpenStates } from './built-pages.ts'
 import { recordedVariants } from './recorded-variants.ts'
+
+/** The folder of the specimens' sources. */
+const SPECIMENS_FOLDER = new URL('../../specimens/', import.meta.url).pathname
 
 /**
  * Makes a page that plays an iPhone or an iPad report the platform that device reports.
@@ -362,14 +369,17 @@ for (const slug of [
   }
 }
 
-// Every variant that has a file
-for (const { id: specimenId } of recordedVariants()) {
-  test(`the specimen page of ${specimenId} has no accessibility violations that axe finds`, async ({
+// Every variant that has a file, at the address it arrives at, and again at the `?state=open` address of a variant that
+// arrives at rest but has an open state that a reader's presses make (`withOpenStates`)
+for (const address of withOpenStates(
+  recordedVariants().map(({ id }) => `/specimens/${id}`),
+)) {
+  test(`the specimen page of ${address.replace('/specimens/', '')} has no accessibility violations that axe finds`, async ({
     page,
   }) => {
     // Arrange
     await reportTheDevicesOwnPlatform(page)
-    await page.goto(`/specimens/${specimenId}`)
+    await page.goto(address)
     await expect(page.locator('html')).toHaveAttribute(
       'data-specimen-ready',
       '',
@@ -381,4 +391,50 @@ for (const { id: specimenId } of recordedVariants()) {
     // Assert
     expect(results.violations).toEqual([])
   })
+}
+
+/**
+ * The variants whose specimen holds a popup of Base UI (a menu, a dialog, a popover, a select, a combobox, a drawer and the
+ * like), read from the files of their folder: the focus guards of these popups are what the iPad's window shows to axe.
+ *
+ * @returns The variants' ids.
+ */
+function variantsWithABaseUiPopup(): string[] {
+  const popup =
+    /@base-ui\/react\/(?:menu|context-menu|menubar|select|popover|dialog|alert-dialog|navigation-menu|preview-card|combobox|autocomplete|drawer|tooltip|toast)\b/u
+  return recordedVariants()
+    .filter(({ specimen }) => {
+      const folder = dirname(join(SPECIMENS_FOLDER, specimen))
+      // Each source file of the specimen's folder, a React file or a static page
+      return readdirSync(folder)
+        .filter((name) => name.endsWith('.tsx') || name.endsWith('.ts'))
+        .some((name) => popup.test(readFileSync(join(folder, name), 'utf8')))
+    })
+    .map(({ id }) => id)
+}
+
+// The iPhone and the iPad take the device's own platform above, which gives Base UI's focus guards the role and the name
+// of VoiceOver's; a desktop project keeps the machine's platform, which leaves them `aria-hidden` and focusable. In the
+// iPad's tall window axe finds no open modal to excuse them (`aria-hidden-focus`, `focusable-not-tabbable`), so the
+// pages with a popup of Base UI are read again in that window with the platform the machine has
+for (const specimenId of variantsWithABaseUiPopup()) {
+  test(
+    `the specimen page of ${specimenId} has no accessibility violations that axe finds in the iPad's window with the machine's own platform`,
+    { tag: '@desktop' },
+    async ({ page }) => {
+      // Arrange
+      await page.setViewportSize({ width: 834, height: 1194 })
+      await page.goto(`/specimens/${specimenId}`)
+      await expect(page.locator('html')).toHaveAttribute(
+        'data-specimen-ready',
+        '',
+      )
+
+      // Act
+      const results = await axeResultsOf(page)
+
+      // Assert
+      expect(results.violations).toEqual([])
+    },
+  )
 }

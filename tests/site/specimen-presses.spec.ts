@@ -154,7 +154,7 @@ async function faultsOfBuiltPage(
   return read.faults
 }
 
-// protects=the link read names a link that scrolls the window to a place far from it, and passes a link that its page answers by itself, a link that says its scroll is the subject, and a link to a place that already stands under it; fails_when=the read presses nothing, or counts the scroll of the window for nothing; no_claim=how the specimen host answers a press (the host's own test holds that)
+// protects=the link read names a link that scrolls the window to a place far from it, and passes a link that its page answers by itself, a link that says its scroll is the subject, and a link to a place that already stands under it, and names a link under a box that says it (a mark on a box exempts nothing); fails_when=the read presses nothing, or counts the scroll of the window for nothing, or leaves a link out for a mark on a box above it; no_claim=how the specimen host answers a press (the host's own test holds that)
 test(
   'the link read names a link that throws the window to a far place, and passes a link its page answers itself, one that says its scroll is the subject, and one whose place is the link itself',
   { tag: '@chromium' },
@@ -184,6 +184,14 @@ test(
       ),
       'links',
     )
+    const underABox = await faultsOfBuiltPage(
+      page,
+      tallPageAround(
+        '<div data-scrolls-by-design="the links take the reader to the result"><a href="#far">Show the result</a></div>',
+        far,
+      ),
+      'links',
+    )
     const onItself = await faultsOfBuiltPage(
       page,
       `<body style="margin: 0"><main id="top-of-it"><div style="height: 1400px"></div><a href="#top-of-it" onclick="event.preventDefault()">Open the app</a><div style="height: 1400px"></div></main></body>`,
@@ -198,6 +206,8 @@ test(
     ])
     expect(answered).toEqual([])
     expect(saying).toEqual([])
+    // A mark on a box above a link exempts nothing: the link is pressed and named as the one without a mark
+    expect(underABox).toEqual(throwing)
     expect(onItself).toEqual([])
   },
 )

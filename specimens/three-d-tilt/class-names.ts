@@ -80,7 +80,7 @@ export const DIAGRAM_LABEL_CLASS =
   'pointer-events-none absolute block h-2.5 w-10 text-[13px] leading-[10px] text-neutral-300 select-none'
 
 /** The caption of a diagram. */
-export const DIAGRAM_CAPTION_CLASS = 'text-xs text-neutral-300'
+export const DIAGRAM_CAPTION_CLASS = 'text-xs text-neutral-300 tabular-nums'
 
 /** The row of buttons. */
 export const CONTROL_GROUP_CLASS = 'flex flex-col gap-2'

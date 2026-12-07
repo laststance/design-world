@@ -171,7 +171,8 @@ function controlSelector(): string {
 /**
  * Marks each shown link to a place of the page (or each shown control) with its number, so that a press that takes one
  * away or adds one leaves the others where they were counted. A link that says its scroll is the subject
- * (`data-scrolls-by-design` with its reason, on the link or on a box above it) is left out, and so is a control that
+ * (`data-scrolls-by-design` with its reason, on the link or the control itself; a mark on a box above it exempts nothing)
+ * is left out, and so is a control that
  * the browser disables: it takes no press.
  *
  * It marks the document too, so that a press that loads another one is told from one that does not.
@@ -189,9 +190,9 @@ function tagForPress(kind: PressKind): number {
     (element) =>
       isShownForPress(element) &&
       !element.matches(':disabled') &&
-      element.closest(
+      !element.matches(
         '[data-scrolls-by-design]:not([data-scrolls-by-design=""])',
-      ) === null,
+      ),
   )
   // Each one carries its place in the list, which no press of another can change
   found.forEach((element, index) => {

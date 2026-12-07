@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test'
 
 import { unfinishedAnimationsOf } from './animation-end.ts'
 import { axeResultsOf } from './axe-results.ts'
-import { builtAddresses, pagesInParts } from './built-pages.ts'
+import { builtAddresses, pagesInParts, withOpenStates } from './built-pages.ts'
 import { PAGE_TREE_SELECTOR, walksPageTree } from './page-tree.ts'
 import { waitForScrollToSettle } from './scroll-settled.ts'
 import { pressTab } from './tab-key.ts'
@@ -33,7 +33,7 @@ const MS_PER_TAB_STOP = 40
 const SPECIMEN_PAGE = /^\/specimens\//u
 
 /** Every page of the build, the specimens' pages too. A rule of every page reads them in parts, one test for each. */
-const PAGES = builtAddresses('.html')
+const PAGES = withOpenStates(builtAddresses('.html'))
 
 /** The site's own pages: every page of the build but the specimens' pages. */
 const SITE_PAGES = PAGES.filter((address) => !SPECIMEN_PAGE.test(address))

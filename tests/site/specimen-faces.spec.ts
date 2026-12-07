@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
-import { builtAddresses, pagesInParts } from './built-pages.ts'
+import { builtAddresses, pagesInParts, withOpenStates } from './built-pages.ts'
 
 /** The time a test that opens a part of the specimens' pages allows for each page: its load, its island and its measure. */
 const MS_PER_PAGE = 5_000
@@ -142,8 +142,8 @@ async function openWhole(page: Page, address: string): Promise<void> {
 
 // Every specimen's page, in parts of ten, each a test of its own so that the part that fails names itself. The pages
 // come from the build's own files, so a specimen is under the rule from the build that first writes it.
-const SPECIMEN_ADDRESSES = builtAddresses('.html').filter((address) =>
-  SPECIMEN_PAGE.test(address),
+const SPECIMEN_ADDRESSES = withOpenStates(
+  builtAddresses('.html').filter((address) => SPECIMEN_PAGE.test(address)),
 )
 
 // Each part of ten pages gets a test of its own
@@ -182,6 +182,7 @@ for (const part of pagesInParts(SPECIMEN_ADDRESSES)) {
 
 test('a specimen that sets tabular-nums on Albert Sans draws a 1 and a 0 as wide as each other, and the same digits without it keep their own widths', async ({
   page,
+  browserName,
 }) => {
   // Arrange
   await openWhole(page, '/specimens/code-block--job-log-with-digest')
@@ -215,8 +216,14 @@ test('a specimen that sets tabular-nums on Albert Sans draws a 1 and a 0 as wide
   }).toEqual({ tabularOnes: 131, tabularZeros: 131 })
   // Ten of the face's own advances: a 1 of 306 units (6.12px) and a 0 of 629 (12.58px). Firefox lays each glyph out in
   // whole sixtieths of a pixel (its app unit), so its digit is 367 sixtieths (6.1167px, ten of them 61.17) where the
-  // others keep 6.12, and a 0 is 755 sixtieths (12.5833px, ten of them 125.83) where they keep 12.581: each width is
-  // one of the two values the arithmetic gives, no tolerance in between
-  expect([61.2, 61.17]).toContain(widths.proportionalOnes)
-  expect([125.81, 125.83]).toContain(widths.proportionalZeros)
+  // others keep 6.12, and a 0 is 755 sixtieths (12.5833px, ten of them 125.83) where they keep 12.581: one value for each
+  // engine, no tolerance in between
+  const isFirefox = browserName === 'firefox'
+  expect({
+    proportionalOnes: widths.proportionalOnes,
+    proportionalZeros: widths.proportionalZeros,
+  }).toEqual({
+    proportionalOnes: isFirefox ? 61.17 : 61.2,
+    proportionalZeros: isFirefox ? 125.83 : 125.81,
+  })
 })

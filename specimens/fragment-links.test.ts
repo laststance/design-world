@@ -169,7 +169,7 @@ test('leaves a press on a link that opens in another window or leads to another 
   expect(isOtherHeld).toBe(false)
 })
 
-test('leaves a press on a link that says its scroll is the subject, on the link or on a box above it', () => {
+test('leaves a press on a link that says its scroll is the subject, and holds a press on a link under a box that says it, since a mark on a box exempts nothing', () => {
   // Arrange
   openPage(
     '<main id="sp-top"><a id="own" href="#sp-top" data-scrolls-by-design="a skip link moves the focus to the content">Skip</a><nav data-scrolls-by-design="the dots of a snapping scroller"><a id="boxed" href="#sp-top">One</a></nav></main>',
@@ -181,7 +181,7 @@ test('leaves a press on a link that says its scroll is the subject, on the link 
 
   // Assert
   expect(isOwnHeld).toBe(false)
-  expect(isBoxedHeld).toBe(false)
+  expect(isBoxedHeld).toBe(true)
 })
 
 test('holds a press on a link whose mark of scroll has no reason, since a mark that says nothing excuses nothing', () => {

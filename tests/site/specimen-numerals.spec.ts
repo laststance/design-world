@@ -67,9 +67,15 @@ async function markControls(page: Page): Promise<number> {
           control.checkVisibility() &&
           control.closest('[inert]') === null &&
           !control.matches(':disabled, [aria-disabled="true"]') &&
-          // A form with a password box is left to its own specs: the browser's own password prompt freezes the page for 30s
-          (control.closest('form')?.querySelector('input[type="password"]') ??
-            null) === null
+          // The button that sends a form with a password box is left to its own specs: the browser's own password prompt
+          // freezes the page for 30s; every other control of that form is pressed
+          !(
+            control.matches(
+              'button:not([type]), button[type="submit"], input[type="submit"]',
+            ) &&
+            (control.closest('form')?.querySelector('input[type="password"]') ??
+              null) !== null
+          )
         )
       },
     )
