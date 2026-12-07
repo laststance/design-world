@@ -130,7 +130,7 @@ export function BoardColumn({
       data-column-id={column.id}
       data-target={targetMark}
     >
-      <div className="mb-3 flex items-baseline justify-between gap-2">
+      <div className="mb-3 flex items-center justify-between gap-2">
         <h2 className="text-sm font-semibold text-neutral-50" id={headingId}>
           {column.title}
         </h2>

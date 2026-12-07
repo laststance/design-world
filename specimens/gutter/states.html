@@ -156,6 +156,10 @@
     font-weight: 600;
     line-height: 1.4;
   }
+  /* A tag inside a line of words is shorter than the line, so that no machine grows the line for it */
+  .sp .note .tag {
+    line-height: 1;
+  }
   .sp .draw {
     display: grid;
     gap: 6px;

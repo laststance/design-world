@@ -138,11 +138,11 @@ export const PINNED_OK_CLASS = {
 
 /** The shape of the OK button in a sample. */
 export const SAMPLE_OK_CLASS =
-  'inline-flex min-h-6 w-fit items-center rounded-full px-3 text-xs font-semibold'
+  'flex min-h-6 w-fit items-center rounded-full px-3 text-xs font-semibold'
 
 /** The OK button of the sample that sends the last answer: the live button's `aria-disabled` look, with the spinner before its word. */
 export const SAMPLE_OK_SENDING_CLASS = 'gap-1.5 opacity-70'
 
 /** The Answer again button of the done sample: the live button's look (a pale ground and a white edge) at the sample's size. */
 export const SAMPLE_AGAIN_CLASS =
-  'inline-flex min-h-6 w-fit items-center rounded-full border border-white/40 bg-white/10 px-3 text-xs font-medium text-white'
+  'flex min-h-6 w-fit items-center rounded-full border border-white/40 bg-white/10 px-3 text-xs font-medium text-white'
