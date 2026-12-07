@@ -993,8 +993,14 @@ function blankFrames(frames: readonly TurnFrame[]): TurnFrame[] {
 /** The fill of the flashcard's front, as red, green and blue. */
 const FRONT_FILL: readonly number[] = [20, 36, 58]
 
+/** The fill of the flashcard's front under the pointer (`#1c3150`), as red, green and blue: a click leaves the pointer there. */
+const FRONT_HOVER_FILL: readonly number[] = [28, 49, 80]
+
 /** The fill of the flashcard's back, as red, green and blue. */
 const BACK_FILL: readonly number[] = [42, 31, 61]
+
+/** The fill of the flashcard's back under the pointer (`#352850`), as red, green and blue. */
+const BACK_HOVER_FILL: readonly number[] = [53, 40, 80]
 
 /** How far a channel may stand from a fill and still count as it: antialiasing and the screenshot's colour handling. */
 const FILL_TOLERANCE = 6
@@ -1093,7 +1099,8 @@ async function cardAngleOf(page: Page): Promise<number> {
  *
  * @param page - The page with the flashcard.
  * @param picture - A screenshot of the card.
- * @returns The pixels of the front's blue (20, 36, 58), of the back's violet (42, 31, 61), and the card's angle in degrees.
+ * @returns The pixels of the front's blue (20, 36, 58, or 28, 49, 80 under the pointer), of the back's violet (42, 31, 61,
+ *   or 53, 40, 80 under the pointer), and the card's angle in degrees.
  */
 async function colourCountsOf(
   page: Page,
@@ -1101,8 +1108,12 @@ async function colourCountsOf(
 ): Promise<{ front: number; back: number; angle: number }> {
   const histogram = await colourHistogramOf(page, picture)
   return {
-    front: pixelsOfFill(histogram, FRONT_FILL),
-    back: pixelsOfFill(histogram, BACK_FILL),
+    front:
+      pixelsOfFill(histogram, FRONT_FILL) +
+      pixelsOfFill(histogram, FRONT_HOVER_FILL),
+    back:
+      pixelsOfFill(histogram, BACK_FILL) +
+      pixelsOfFill(histogram, BACK_HOVER_FILL),
     angle: await cardAngleOf(page),
   }
 }
@@ -1195,9 +1206,8 @@ test.describe('Card flip', () => {
       expect(browserName).toBe('webkit')
       return
     }
+    // The pointer stays on the card, where a click leaves it: a hover that flattened the turning card blanked it there
     await page.locator('.scene').click()
-    // The pointer leaves the card: the pixels are read for the turn's geometry, and a card under a pointer is a lighter one
-    await page.mouse.move(0, 0)
     const seen: { time: number; angle: number; front: number; back: number }[] =
       []
 
