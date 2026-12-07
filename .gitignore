@@ -6,8 +6,9 @@ reference/
 .gstack/*
 !.gstack/pregate.json
 
-# Local agent and editor state.
-.claude/
+# Local agent and editor state. The project's own skills under .claude/skills/ are shared.
+.claude/*
+!.claude/skills/
 .serena/
 .idea/
 .playwright-cli/
@@ -53,4 +54,5 @@ playwright-report/
 
 # Share this project's agent instructions despite the owner's global ignore rules.
 !/CLAUDE.md
+!/.claude/
 .hosted-build/

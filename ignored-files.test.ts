@@ -87,10 +87,11 @@ test('keeps .gstack/ out of git except for the pre-gate policy: only .gstack/pre
   )
 })
 
-test('ignores the local tool folders and the files that hold secrets (.claude/, .serena/, .idea/, .playwright-cli/, .vercel/, .env*), and tracks nothing in them', () => {
+test('ignores the local tool folders and the files that hold secrets (.claude/ but its skills, .serena/, .idea/, .playwright-cli/, .vercel/, .env*), and tracks nothing in them', () => {
   // Arrange
   const localPaths = [
     '.claude/settings.local.json',
+    '.claude/worktrees/some-agent/package.json',
     '.serena/memories/notes.md',
     '.idea/workspace.xml',
     '.playwright-cli/page.yml',
@@ -106,6 +107,7 @@ test('ignores the local tool folders and the files that hold secrets (.claude/, 
     'ls-files',
     '--',
     '.claude',
+    ':(exclude).claude/skills',
     '.serena',
     '.idea',
     '.playwright-cli',
@@ -116,4 +118,26 @@ test('ignores the local tool folders and the files that hold secrets (.claude/, 
   // Assert
   expect(notIgnored, 'local paths that .gitignore lets in').toEqual([])
   expect(trackedPaths, 'tracked paths of the local tool folders').toBe('')
+})
+
+test('shares the project skills: a file under .claude/skills/ is no ignored path, while the rest of .claude/ stays out', () => {
+  // Arrange
+  const skillPaths = [
+    '.claude/skills/entry-stage-switch/SKILL.md',
+    '.claude/skills/verify/SKILL.md',
+    '.claude/skills/verify/verify.sh',
+  ]
+  const agentPaths = [
+    '.claude/scheduled_tasks.lock',
+    '.claude/verify/journeys/my-change.journey.ts',
+    '.claude/verify/instances/8830.pid',
+  ]
+
+  // Act
+  const ignoredSkillPaths = skillPaths.filter(isIgnored)
+  const agentPathsLetIn = agentPaths.filter((path) => !isIgnored(path))
+
+  // Assert
+  expect(ignoredSkillPaths, 'project skills that are ignored').toEqual([])
+  expect(agentPathsLetIn, "the agents' own state that is let in").toEqual([])
 })

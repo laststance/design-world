@@ -15,6 +15,24 @@ import type { Entry, Variant } from './catalog.ts'
  * misses; `lib/search-dev-set.test.ts` holds the rules of the questions themselves.
  */
 
+/**
+ * The files of the development questions, each from the project's root, the ones read while tuning and then the one held
+ * aside: `pnpm search:dev` asks them, `pnpm search:dev:prune` takes from them the questions that nearly repeat a proof
+ * question, and the tests that guard the sets read them. A group of the report is a file, by its name between
+ * `lib/search-` and `-questions.json`.
+ */
+export const DEVELOPMENT_QUESTION_FILES = [
+  'lib/search-dev-questions.json',
+  'lib/search-fresh-questions.json',
+  'lib/search-spent-questions.json',
+  'lib/search-meaning-questions.json',
+  'lib/search-reviewers-questions.json',
+  'lib/search-names-questions.json',
+  'lib/search-round12-questions.json',
+  'lib/search-round13-questions.json',
+  'lib/search-held-questions.json',
+] as const
+
 /** The languages a question is written in. */
 const LANGUAGES = ['en', 'ja'] as const
 
@@ -26,9 +44,11 @@ const DEV_QUESTION = z.strictObject({
    * round 3 and is spent now (asked, so read like the others); an `m` marks a question of round 4, read while tuning;
    * a `k` marks a question of round 4 that is kept aside (asked once, never read while tuning); an `r` marks a
    * description a reviewer typed into the deployed search box; an `n` marks the Japanese name of a part, typed alone
-   * as a reviewer typed it.
+   * as a reviewer typed it; a `c` marks a question of round 12's set (written from the title and the area of its entry
+   * to judge one change of the ranking, scored once by a rule written before, and read like the others since); a `d`
+   * marks a question of round 13's set, made the same way to judge the reranker of a Japanese question.
    */
-  id: z.string().regex(/^(?:en|ja)-[fhkmnr]?\d{3}$/u),
+  id: z.string().regex(/^(?:en|ja)-[cdfhkmnr]?\d{3}$/u),
   language: z.enum(LANGUAGES),
   /** The words typed into the search box. */
   question: z.string().min(1),

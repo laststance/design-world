@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-import { readProof } from '../../lib/search-proof.ts'
+import { readProof, readQuestions } from '../../lib/search-proof.ts'
 
 /** How many results the search dialog lists: Blume's `SEARCH_LIMIT`. */
 const DIALOG_ROWS = 12
@@ -21,6 +21,13 @@ test('the search box answers each question of the search proof with the pages th
   // Arrange
   test.setTimeout(180_000)
   const { questions } = readProof()
+  // The results hold ids and no words: the words typed come from the frozen questions, by entry and language
+  const textOf = new Map(
+    readQuestions().map((question) => [
+      `${question.entry}:${question.language}`,
+      question.text,
+    ]),
+  )
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/')
   await page
@@ -34,6 +41,13 @@ test('the search box answers each question of the search proof with the pages th
   await page.waitForFunction(
     () => performance.getEntriesByName('blume-search-meaning-ready').length > 0,
   )
+  // A question that holds a Japanese character is ranked with the Japanese table too, which the dialog fetches the first
+  // time such a question is typed: one is typed first, and the questions are asked once the table has been read
+  await searchBox.fill('日本語')
+  await page.waitForFunction(
+    () =>
+      performance.getEntriesByName('blume-search-japanese-ready').length > 0,
+  )
   const rows = page.locator('[data-blume-search-results] a')
   const routesInDialog = async () =>
     rows.evaluateAll((links) =>
@@ -46,7 +60,7 @@ test('the search box answers each question of the search proof with the pages th
   // Act
   // Each question is typed in turn, and the dialog is given time to show what the search ranked
   for (const result of questions) {
-    await searchBox.fill(result.text)
+    await searchBox.fill(textOf.get(`${result.entry}:${result.language}`) ?? '')
     await expect
       .poll(async () => (await routesInDialog()).slice(0, 3), {
         timeout: RESULT_TIMEOUT_MS,
@@ -64,7 +78,7 @@ test('the search box answers each question of the search proof with the pages th
       rankInDialog !== rankRecorded
     ) {
       disagreements.push(
-        `${result.entry}:${result.language} "${result.text}" recorded rank ${result.rank} and ${result.top3.join(', ')}; the box gave rank ${rankInDialog} and ${routes.slice(0, 3).join(', ')}`,
+        `${result.entry}:${result.language} recorded rank ${result.rank} and ${result.top3.join(', ')}; the box gave rank ${rankInDialog} and ${routes.slice(0, 3).join(', ')}`,
       )
     }
   }

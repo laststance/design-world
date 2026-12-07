@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
+import { unfinishedAnimationsOf } from './animation-end.ts'
 import { axeResultsOf } from './axe-results.ts'
 import { filmOfTransitionsWhile } from './transition-film.ts'
 
@@ -1345,7 +1346,8 @@ test.describe('with a mouse, on a laptop, the panels fade', () => {
         await steps.click()
       },
     )
-    await page.waitForTimeout(300)
+    // The fade in is taken to its end on its own timing, never waited out on the clock
+    const unendedAfterEntering = await unfinishedAnimationsOf(page, 300)
     const leaving = await framesWhile(
       page,
       'section[aria-label="Steps panel"]',
@@ -1353,7 +1355,8 @@ test.describe('with a mouse, on a laptop, the panels fade', () => {
         await steps.click()
       },
     )
-    await page.waitForTimeout(300)
+    // The fade out is taken to its end the same way
+    const unendedAfterLeaving = await unfinishedAnimationsOf(page, 300)
     await page.emulateMedia({ reducedMotion: 'reduce' })
     const quickEntering = await framesWhile(
       page,
@@ -1364,6 +1367,8 @@ test.describe('with a mouse, on a laptop, the panels fade', () => {
     )
 
     // Assert
+    expect(unendedAfterEntering).toEqual([])
+    expect(unendedAfterLeaving).toEqual([])
     expect(
       inBetweenOpacities(framesOf(entering, 0)).length,
     ).toBeGreaterThanOrEqual(2)

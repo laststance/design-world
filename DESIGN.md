@@ -370,11 +370,36 @@ field keeps its name, "Search".
   4. no newer query waits for the field to rest.
 
   A list that one guard keeps stays as the words made it, and a question typed after the file has arrived is answered in
-  the fused order at once. The file is 3.3 MB over the wire (the table of word vectors of `potion-multilingual-128M`,
-  cut to the pieces the catalog's text uses, in int8, and the entries' vectors; `features/search-meaning/meaning-budget.test.ts`
-  holds the budget at 4.6 MB). The notices that the model's licence asks for, and the corpus its card names, are served
+  the fused order at once. The file is 3.5 MB over the wire (the table of word vectors of `potion-multilingual-128M`,
+  cut to the pieces the catalog's text uses, in int8, the entries' vectors, and the pieces of the entries' texts that
+  the reranker reads, 0.2 MB of it; `features/search-meaning/meaning-budget.test.ts` holds the table at 3.7 MB and the
+  pieces at 0.3 MB, and `tests/site/search-meaning.spec.ts` the whole at 4.6 MB). The notices that the model's licence asks for, and the corpus its card names, are served
   at `/search-meaning-licence.txt` and linked as a row of `/licence`.
 
+- **Reranker.** The first thirty rows of the fused order are put in the order of a linear reranker over what the
+  dialog holds: the words' value and place, the cosine of each of the entry's three vectors with the question's, a late
+  interaction of each of the entry's three texts with the question (each piece of the question matched with the closest
+  piece of the text, weighted by the length of its vector, and averaged), each scaled as the closeness in meaning is
+  (`rerankFused` in the patch's `src/search/meaning.ts`). The pages the question names stay first, and the rows below the
+  thirtieth keep their places. Each language has its own weights, each fitted once on questions read while tuning and
+  judged once, on a set nobody had scored, by a rule written down before:
+  1. a question with no Japanese character: round 11's weights, with a weight for a page that is no entry (round 12:
+     English 316 to 331 of 382 on its set C, Japanese as before);
+  2. a question that holds a Japanese character: round 13's weights, which also read the cosine and the late interaction
+     of each text in a second table, `hotchpotch/static-embedding-japanese` (MIT, the first 512 numbers of each row, cut
+     to the catalog's pieces, in int8; its model reads a text in lower case, and so does the reranker); a page that is no
+     entry keeps its place and the entries take the others, since no question taught a weight for such a page (round 13:
+     Japanese 374 to 386 of 426 on its set D, every English row as before).
+     The Japanese table is its own file, `/search-meaning-ja.bin.gz` (4.2 MB over the wire), fetched the first time a
+     question holds a Japanese character and never for a reader who asks in English alone; until it has arrived a Japanese
+     question keeps the fused order, and its arrival refines the list on screen under the same four guards as the layer
+     (`tests/site/search-meaning.spec.ts` counts the requests and holds it at 4.4 MB, `meaning-budget.test.ts` the table at
+     3.7 MB). Its notices are served with the first model's at `/search-meaning-licence.txt`. A change of the weights, of
+     the rows or of the languages is a new candidate, judged the same way on a set of its own. In Chromium on the
+     development machine at rest an English question's reorder takes a median of 52 ms (p90 65 ms); with the machine's load
+     average at 5 to 7 a Japanese one's takes a median of 135 ms (p90 157 ms; the whole answer 170 ms, p90 197 ms), since it
+     reads both tables. The Japanese file is fetched and read in about 21 ms from a local server; on a slower line the first
+     Japanese question keeps the fused order when the file arrives more than a second after it was asked.
 - **Marks.** A mark stands on a whole word that the index matched, in white (`--fg`) on `--line-2` (11.4:1): never on
   a little word of a question ("the", "a", "in", "that"), never on a direction or a joining word the index reads
   ("on", "off", "up", "out", "over", "to", "one", "something", "between", "after"; a word still being typed that

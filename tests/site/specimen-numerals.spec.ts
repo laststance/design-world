@@ -59,7 +59,7 @@ async function markControls(page: Page): Promise<number> {
           box.width > 0 &&
           box.height > 0 &&
           control.checkVisibility() &&
-          control.closest('[inert]') === null &&
+          control.closest('[inert], [aria-hidden="true"]') === null &&
           !control.matches(':disabled, [aria-disabled="true"]')
         )
       },
@@ -86,8 +86,8 @@ async function pressControls(page: Page, count: number): Promise<void> {
     index += 1
   ) {
     const control = page.locator(`[data-numeral-press="${String(index)}"]`)
-    // A control that an earlier press took away is not pressed
-    if ((await control.count()) === 0) {
+    // A control that an earlier press took away or hid is not pressed
+    if ((await control.count()) === 0 || !(await control.isVisible())) {
       continue
     }
     const address = page.url()
@@ -96,7 +96,7 @@ async function pressControls(page: Page, count: number): Promise<void> {
     const isSlider = await control.evaluate((element) =>
       element.matches('[role="slider"], input[type="range"]'),
     )
-    await control.click({ force: true, timeout: 1_000 }).catch(() => null)
+    await control.click({ force: true })
     // A slider answers the arrow keys, which change its number as a drag does
     if (isSlider) {
       await page.keyboard.press('ArrowRight')

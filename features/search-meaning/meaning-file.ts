@@ -3,8 +3,12 @@ import { gzipSync } from 'node:zlib'
 import type { Catalog } from '../../lib/catalog.ts'
 import { entryBagTexts } from '../../lib/search-meaning-entry-texts.ts'
 import type { MeaningTable } from '../../lib/search-meaning-make-table.ts'
-import { readTableFiles } from '../../lib/search-meaning-table-files.ts'
 import {
+  JAPANESE_TABLE_FOLDER,
+  readTableFiles,
+} from '../../lib/search-meaning-table-files.ts'
+import {
+  bagPiecesOf,
   embedMeaning,
   meaningDataOf,
   packMeaning,
@@ -19,13 +23,16 @@ export const MEANING_FILE_NAME = 'search-meaning.bin.gz'
 const GZIP_LEVEL = 9
 
 /**
- * Embeds each entry's three texts with the table and takes the vectors to int8, so that the file the dialog fetches
- * holds the table and what each entry means.
+ * Embeds each entry's three texts with the table and takes the vectors to int8, and cuts each text into its distinct
+ * pieces, so that the file the dialog fetches holds the table, what each entry means and the pieces its late
+ * interaction reads.
  *
  * The build step calls it with the committed table, so a change to an entry needs no run of the table maker.
  *
  * @param catalog - The catalog.
  * @param table - The table `pnpm meaning:make` wrote.
+ * @param prepare - What is done to each text before it is cut: nothing for the first table, lower case for the
+ * Japanese one, whose model lowercases what it reads (the reranker reads a question the same way).
  * @returns The parts of the file, before they are packed.
  *
  * @example
@@ -33,19 +40,27 @@ const GZIP_LEVEL = 9
  * meaningPartsOf(loadCatalog(), readTableFiles()).routes[0] // => '/atlas/accessibility/accessible-authentication'
  * ```
  */
-function meaningPartsOf(catalog: Catalog, table: MeaningTable): MeaningParts {
+function meaningPartsOf(
+  catalog: Catalog,
+  table: MeaningTable,
+  prepare: (text: string) => string,
+): MeaningParts {
   const empty = {
+    bagPieces: [],
     bagScales: new Float32Array(0),
     bags: new Int8Array(0),
     routes: [],
   }
   const data = meaningDataOf({ ...table, ...empty })
-  const vectors = catalog.entries.flatMap((entry) =>
-    entryBagTexts(entry).map((text) => embedMeaning(data, text)),
+  const texts = catalog.entries.flatMap((entry) =>
+    entryBagTexts(entry).map(prepare),
   )
-  const { rows, scales } = quantiseVectors(vectors)
+  const { rows, scales } = quantiseVectors(
+    texts.map((text) => embedMeaning(data, text)),
+  )
   return {
     ...table,
+    bagPieces: texts.map((text) => bagPiecesOf(data.unigram, text)),
     bagScales: scales,
     bags: rows,
     routes: catalog.entries.map((entry) => entry.address),
@@ -72,7 +87,37 @@ export function meaningFileOf(
   catalog: Catalog,
   table: MeaningTable = readTableFiles(),
 ): Buffer {
-  return gzipSync(packMeaning(meaningPartsOf(catalog, table)), {
+  return gzipSync(packMeaning(meaningPartsOf(catalog, table, (text) => text)), {
     level: GZIP_LEVEL,
   })
+}
+
+/** The name of the Japanese table's file, which a question that holds a Japanese character fetches (search round 13). */
+export const JAPANESE_MEANING_FILE_NAME = 'search-meaning-ja.bin.gz'
+
+/**
+ * Makes the file the search dialog fetches the first time a question holds a Japanese character: the Japanese table,
+ * the entries' vectors in it and the pieces of their texts, from the texts in lower case, packed and gzipped in the
+ * form of the first file.
+ *
+ * The site serves it as `/search-meaning-ja.bin.gz` (`meaning-ja-endpoint.ts`), and `pnpm search:dev` and
+ * `pnpm search:proof` read it from `dist/`, so that a Japanese question is ranked as a reader's browser ranks it.
+ *
+ * @param catalog - The catalog.
+ * @param table - The Japanese table; the committed one when none is given.
+ * @returns The gzipped bytes.
+ *
+ * @example
+ * ```ts
+ * japaneseMeaningFileOf(loadCatalog()).byteLength // => 3600000
+ * ```
+ */
+export function japaneseMeaningFileOf(
+  catalog: Catalog,
+  table: MeaningTable = readTableFiles(JAPANESE_TABLE_FOLDER),
+): Buffer {
+  return gzipSync(
+    packMeaning(meaningPartsOf(catalog, table, (text) => text.toLowerCase())),
+    { level: GZIP_LEVEL },
+  )
 }

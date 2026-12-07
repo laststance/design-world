@@ -22,9 +22,12 @@ pnpm preview          # serve the build at http://localhost:4321
 pnpm specimens:record # build, then record each variant's still and accessibility tree
 pnpm keywords:fix     # write each entry's derived search keywords
 pnpm search:proof     # build, ask the search every question of the search proof, write lib/search-results.json
+pnpm search:proof:check # after pnpm build: rank the proof again and fail when lib/search-results.json differs or the rate is under 95 in 100
+pnpm search:proof:flags # --out <folder>: write the ids the proof's checks flag, and a brief for their replacement, outside the repository
 pnpm names:check      # open the page of every Japanese name of an entry (`namesJa`) and check that it holds the name
 pnpm writing:fix      # write the sentence-case titles, the straight marks and the British spelling the catalog asks for (DW3101 to DW3103)
 pnpm changelog:draft  # print the next version's section for CHANGELOG.md, from the catalog and git
+pnpm search:dev:prune # take from the development sets the questions that nearly repeat a question of the search proof
 pnpm search:dev       # after pnpm build: rank the development questions with the search box's engine, print the top-3 rate
 pnpm sources:ledger   # on the owner's machine: walk the tried ideas, hash every file, and check each file and session has a row in the ledger
 pnpm live production  # ask the deployed site what it answers (the Live workflow runs it after each deployment)
@@ -35,6 +38,11 @@ pnpm qa:release 3     # the gate before version 3's tag: no merged pull request 
 
 Run by hand, `pnpm preview` serves at `http://localhost:4321`, which answers on `localhost` and not on `127.0.0.1`.
 Only the test suite adds `--host 127.0.0.1` and a port of its own to it (8821).
+
+To see a change work in the real site, an agent follows the project skill `verify` (`.claude/skills/verify/SKILL.md`):
+its `verify.sh` builds, serves `dist/` with `blume preview` on 127.0.0.1 at a port of 8830 to 8899, runs a journey of
+`tests/verify/journeys/` (Playwright, the suite's five devices) and keeps the video, the trace and the pictures outside
+the repository.
 
 `pnpm specimens:record` serves the build on port 8823 with `scripts/own-build-server.ts`, and refuses to start while
 anything answers on that port. It writes each file into a folder of its own beside the file's place (`.recording-*`),
@@ -393,9 +401,64 @@ text, and at least 95 in 100 of them with the right entry among the first three 
   its dialog has fetched the meaning layer (`readBuiltSearch` of `lib/blume-search.ts` reads `dist/blume-search.json` and
   `dist/search-meaning.bin.gz`, and `searchRoutes` builds the Orama index with Blume's `buildOramaIndex` and ranks with
   `queryOramaFused`: the same two calls, on the same files, as `pnpm search:dev`) and writes `lib/search-results.json`:
-  how the questions were ranked (`ranking`, which the unit test requires to be `words and meaning`), for each question
-  the rank of its entry and the first three pages, and the totals. Run it after a change of an entry, a question or the
-  search.
+  how the questions were ranked (`ranking`, which the unit test requires to be `words and meaning`), the SHA-256 of the
+  questions ranked, for each question its entry, its language, the rank of its entry and the first three pages, and the
+  totals. The file and the script's output hold ids, ranks and pages and no word of a question. Run it after a change of
+  an entry, a question or the search.
+- The questions are frozen: `lib/search-proof.test.ts` holds the SHA-256 of the file's questions, so that a question
+  reworded, added, removed or moved fails until the hash is changed on purpose, which takes a new measure and the reason
+  in the pull request (`readQuestions` of `lib/search-proof.ts` says so), and the results must carry that hash.
+- The pull-request check "Search proof" (the second job of `.github/workflows/build.yml`, after Build) runs
+  `pnpm search:proof:check`: it ranks the questions again from the build and fails when `lib/search-results.json` differs
+  from the fresh ranking, naming each difference by an id, a rank and the pages, or when the rate is under 95 in 100.
+- The copy check of the questions reads the texts the development sets read (an entry's page, its sources, its variants
+  and its Japanese names), and a name check flags a question that is a name of its entry, holds its title or another name
+  as whole words, holds a Japanese name (after the search's fold of width, spaces and marks), or holds Japanese words
+  that the site's vocabulary turns into a name (`lib/search-proof-guards.ts`). No question of the development sets may
+  nearly repeat a proof question; `pnpm search:dev:prune` takes such a question out of the development sets, never out of
+  the proof.
+- **The 22 replacements (2026-12-06, #357, #358).** An audit of the proof found its copy check narrower than the
+  development sets' and no check for a question that holds the entry's own name. When both were widened
+  (`lib/search-proof-guards.ts`) they flagged 22 of the 180 questions: 16 Japanese ones that held Japanese words which
+  the site's vocabulary turns into a name of the entry, 5 English ones that held the entry's title or another name, and 1
+  English one that copied a run of the entry's texts. Those 22 were replaced, by entry and language, and nothing else of
+  the file changed (the other 158 are byte-identical to the frozen file). The replaced ones are
+  `alert:ja`, `blog-post:ja`, `border-radius:ja`, `breakpoints:ja`, `checkbox:ja`, `pointer:ja`, `profile-page:ja`, `serif-typeface:ja`, `tag:ja`, `video:ja`, `landmark-regions:ja`, `accent-color:en`, `neutral-colors:ja`, `primary-color:en`, `icon:ja`, `image:en`, `floating-action-button:ja`, `hud-panel:ja`, `font-weight:en`, `body-text:ja`, `sans-serif-typeface:en`, `pill:en`.
+  - Who wrote them: one writer, an agent other than the one that tuned the search, who saw for each question only the
+    entry's title, its area's title and the language (`proof-replace-brief.json`, outside the repository), and no text of
+    the entry, no other question, no result and nothing of how the search works. The branch's author (who tuned the
+    search) never read a question's words: scripts read the file, and the author read ids, rules and counts.
+  - Four rounds, each checked by the widened rules before the next: round 1 replaced the 22 and 11 were still flagged
+    (7 Japanese by the vocabulary, 3 Japanese and 1 English by a copied run); round 2 rewrote the 11 and 2 were still
+    flagged (`pointer:ja` by the vocabulary, `profile-page:ja` by a copied run); round 3 rewrote the 2 and `pointer:ja` was
+    still flagged; round 4 rewrote `pointer:ja` with one more key in its brief, `avoid`: 15 words, the entry's title, its
+    other names and its Japanese names, the 8 keys of the site's vocabulary of Japanese words and the 3 words of a synonym
+    group that fold to them, because the writer said it was unsure what the thing was and could not know which everyday
+    word the vocabulary turns into the entry's name. The brief held names and vocabulary keys only, no definition, phrase
+    or check. Round 4 flagged nothing.
+  - Then, and only then, the list of flagged questions that the unit test holds was emptied, the development sets were
+    pruned of the questions that nearly repeat a new proof question (2 more were taken out), the hash was set, and the
+    proof was run once: **170 of 180 (94.44 %)**, English 85 of 90 and Japanese 85 of 90. The 22 replacements found their
+    entry in the first three 19 times (the 22 questions they replaced, 21 times); the 158 kept questions 151 times, as
+    before. The proof is under the 171 it needs, and the test of the 95 % rate says so: it was not changed, and nothing was
+    tuned, rewritten or run again after the number was known.
+- **Round 8 (2026-12-06, #361).** The proof was asked with a filter that kept the counts alone, by an author who never
+  read it: 170 of 180 on the search as it is, as #358 measured. A variant of the fusion (the words' value to the power
+  0.7) was asked once more, 169, and was taken out because its gain on the read sets (3 of 917) was the noise of choosing
+  one of sixty variants, not because of that count. Round 9 (#361) kept nothing either (a stronger meaning model, and
+  phrases added to the entries nearest another, each under the bar of 9 more of the scored half), so the proof was not
+  asked again. Round 10 (#361) stopped at its pilot (ten more phrases of each language on 60 entries lowered the scored
+  half from 833 to 821) and kept nothing. Round 11 (#407) kept nothing either: a family kept together, a late
+  interaction over the meaning table and a reranker fitted on 1,249 questions written for it gave the scored half 834,
+  840 and 841, each under the 842 it needed, so the proof was not asked again. Round 12 (#410) judged round 11's
+  reranker on English questions alone, by a rule written before a new set of 829 questions was scored: English rose
+  from 316 to 331 of 382 with every Japanese row in place, so the dialog reorders an English question's first 30 rows
+  by it. The proof, asked once with it: 170 of 180 (English 85, Japanese 85). Round 13 (#417) gave a Japanese question
+  a reranker of its own, which also reads a second table of word vectors (`hotchpotch/static-embedding-japanese`) that
+  the dialog fetches the first time a question holds a Japanese character, judged by a rule written before a new set of
+  815 questions was scored: Japanese rose from 374 to 386 of 426 with every English row in place. The proof, asked once
+  with it: 172 of 180 (English 85, Japanese 87), over the 171 it needs; `CLAUDE.md` (rounds 8 to 13) says what was
+  tried.
 - `tests/site/search-proof.spec.ts` types each active question into the search box of the build, in a browser, once the
   box has fetched the meaning layer, and fails when the rows differ from the file, so a results file that is out of date, or that the box would not give, fails the
   end-to-end run. The unit test of the file fails below 95 in 100.

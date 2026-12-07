@@ -97,10 +97,10 @@ index 335ff4e22c00fc4f59db2d033f7b7debe6ef0f18..5cee289373a4d20b08fc36b8f4d1cdec
  /**
 diff --git a/dist/types/search/meaning.d.ts b/dist/types/search/meaning.d.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..1bee0b06d3adad293bfbdafc036f9c7cd3d40b26
+index 0000000000000000000000000000000000000000..373f539ec50df1a6520a217a7e505a476320b32f
 --- /dev/null
 +++ b/dist/types/search/meaning.d.ts
-@@ -0,0 +1,191 @@
+@@ -0,0 +1,234 @@
 +/**
 + * The meaning layer of the search: a static table of word vectors, a Unigram
 + * tokenizer that cuts a text into the pieces of the table, the mean of their
@@ -184,6 +184,13 @@ index 0000000000000000000000000000000000000000..1bee0b06d3adad293bfbdafc036f9c7c
 +    readonly bags: Int8Array;
 +    /** The scale of each of the entries' rows. */
 +    readonly bagScales: Float32Array;
++    /**
++     * The pieces of the entries' texts: for each entry and each of its
++     * {@link MEANING_BAGS} texts, the distinct pieces the text is cut into,
++     * ascending ({@link bagPiecesOf}). The late interaction of
++     * {@link rerankFused} reads them.
++     */
++    readonly bagPieces: readonly Uint16Array[];
 +}
 +/** What {@link packMeaning} takes: a {@link MeaningData} without the tokenizer, which the pieces and scores make. */
 +export interface MeaningParts {
@@ -195,6 +202,7 @@ index 0000000000000000000000000000000000000000..1bee0b06d3adad293bfbdafc036f9c7c
 +    readonly routes: readonly string[];
 +    readonly bags: Int8Array;
 +    readonly bagScales: Float32Array;
++    readonly bagPieces: readonly Uint16Array[];
 +}
 +/**
 + * Writes the meaning files as one run of bytes (before gzip): a mark, the
@@ -292,8 +300,43 @@ index 0000000000000000000000000000000000000000..1bee0b06d3adad293bfbdafc036f9c7c
 + * @returns The routes of the pages in the fused order, at most `limit`.
 + */
 +export declare const fuseMeaning: (words: readonly WordPage[], scores: Float32Array, routes: readonly string[], limit: number) => string[];
++/**
++ * The distinct pieces a text is cut into, ascending: what the meaning file
++ * holds of each of an entry's texts, for the late interaction of
++ * {@link rerankFused}. The site's build step calls it for each text of each
++ * entry.
++ *
++ * @param unigram - The tokenizer over the table's pieces.
++ * @param text - One of an entry's texts.
++ * @returns The pieces, each once, ascending.
++ */
++export declare const bagPiecesOf: (unigram: Unigram, text: string) => Uint16Array;
++/** How many rows of the fused order {@link rerankFused} puts in an order of its own. */
++export declare const RERANK_ROWS = 30;
++/**
++ * Puts the first {@link RERANK_ROWS} rows of the fused order
++ * ({@link fuseMeaning}) in the order of a linear reranker over the words' value
++ * and place, the cosine of each of the entry's vectors with the question's, and
++ * a late interaction of each of the entry's texts with the question. The pages
++ * the question names stay first; a question that holds a Japanese character
++ * keeps the fused order.
++ *
++ * @param fused - The routes in the fused order.
++ * @param words - The pages the words found, with their values, best first.
++ * @param data - The meaning files, read.
++ * @param query - The question's vector ({@link embedMeaning}).
++ * @param term - The question as typed.
++ * @returns The same routes, the first {@link RERANK_ROWS} in the reranker's order.
++ */
++export declare const rerankFused: (fused: readonly string[], words: readonly WordPage[], data: MeaningData, query: Float32Array, term: string, japanese?: MeaningData) => string[];
++/**
++ * Whether a question holds a Japanese character, so that the dialog fetches
++ * the Japanese table the first time one does, and never for a reader who asks
++ * in English alone.
++ */
++export declare const holdsJapanese: (term: string) => boolean;
 diff --git a/dist/types/search/orama-index.d.ts b/dist/types/search/orama-index.d.ts
-index 2ec5e638d061db890393322af2cc09a3364224c6..328763c80859bcac6b92676a57bd1f86c07dfae8 100644
+index 2ec5e638d061db890393322af2cc09a3364224c6..a0f13ed9f82b42bab4543e0d93984a75129047c2 100644
 --- a/dist/types/search/orama-index.d.ts
 +++ b/dist/types/search/orama-index.d.ts
 @@ -1,3 +1,4 @@
@@ -322,7 +365,7 @@ index 2ec5e638d061db890393322af2cc09a3364224c6..328763c80859bcac6b92676a57bd1f86
 + * Query the index by words, then put the pages the words found in the order
 + * that also counts their closeness in meaning to the question.
 + */
-+export declare const queryOramaFused: (db: AnyOrama, term: string, limit: number, filters: OramaQueryFilters | undefined, meaning: MeaningData) => Promise<OramaDoc[]>;
++export declare const queryOramaFused: (db: AnyOrama, term: string, limit: number, filters: OramaQueryFilters | undefined, meaning: MeaningData, japanese?: MeaningData) => Promise<OramaDoc[]>;
 diff --git a/src/components/layout/NavTree.astro b/src/components/layout/NavTree.astro
 index 477584d844b8e3ae0e9345dd3a90abbeb5d4e461..b65dc927e736bfbe221a43de1b0ec3200c3f2492 100644
 --- a/src/components/layout/NavTree.astro
@@ -835,11 +878,11 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..041e9d01754d15caeef950ad06db3253
          this.preview.innerHTML = `
            <h3 class="m-0 mb-3 font-medium text-foreground text-lg ${MARK}">${hit.title}</h3>
 diff --git a/src/components/layout/search/orama.ts b/src/components/layout/search/orama.ts
-index a5f293201411c863b30215678cac9ded502d5f00..a664e94adf800adc7bbbcd96514153b2030594e7 100644
+index a5f293201411c863b30215678cac9ded502d5f00..796f874a8610db734c599298903353c07ba36e3d 100644
 --- a/src/components/layout/search/orama.ts
 +++ b/src/components/layout/search/orama.ts
-@@ -1,10 +1,57 @@
-+import { parseMeaning } from "../../../search/meaning.ts";
+@@ -1,10 +1,66 @@
++import { holdsJapanese, parseMeaning } from "../../../search/meaning.ts";
 +import type { MeaningData } from "../../../search/meaning.ts";
  import {
    buildOramaIndex,
@@ -856,6 +899,14 @@ index a5f293201411c863b30215678cac9ded502d5f00..a664e94adf800adc7bbbcd96514153b2
 + */
 +const MEANING_FILE = "search-meaning.bin.gz";
 +
++/**
++ * The Japanese table's file the site serves beside the index: a second
++ * meaning file, read by the reranker of a question that holds a Japanese
++ * character. It is fetched the first time a question holds one, so that a
++ * reader who asks in English alone never fetches it.
++ */
++const JAPANESE_MEANING_FILE = "search-meaning-ja.bin.gz";
++
 +/** The event the window gets when the meaning layer has been read: the dialog may put its open list in the fused order. */
 +export const MEANING_READY_EVENT = "blume:search-meaning";
 +
@@ -864,17 +915,18 @@ index a5f293201411c863b30215678cac9ded502d5f00..a664e94adf800adc7bbbcd96514153b2
 +  bytes[0] === 0x1f && bytes[1] === 0x8b;
 +
 +/**
-+ * Fetch the meaning layer's file and read it. A host that sent it with
++ * Fetch a meaning file (the layer's, or the Japanese table's) and read it. A host that sent it with
 + * `Content-Encoding: gzip` has had the browser unzip it already; otherwise the
 + * browser unzips it here. A browser with no `DecompressionStream`, a failed
 + * fetch or a file that is no meaning file leave the words as the whole search.
 + */
 +const loadMeaning = async (
-+  indexUrl: string
++  indexUrl: string,
++  file: string
 +): Promise<MeaningData | undefined> => {
 +  try {
 +    const response = await fetch(
-+      indexUrl.replace(/blume-search\.json$/u, MEANING_FILE)
++      indexUrl.replace(/blume-search\.json$/u, file)
 +    );
 +    if (!response.ok) {
 +      return undefined;
@@ -896,7 +948,7 @@ index a5f293201411c863b30215678cac9ded502d5f00..a664e94adf800adc7bbbcd96514153b2
  /**
   * Orama (default): fetch the static `blume-search.json` index, build an
   * in-memory full-text database in the browser, and query it. Keyless and
-@@ -25,11 +72,34 @@ export const createSearch = async (opts: {
+@@ -25,11 +81,49 @@ export const createSearch = async (opts: {
    const documents = (await response.json()) as IndexedDocument[];
    const db = await buildOramaIndex(documents, opts.locale);
  
@@ -906,8 +958,10 @@ index a5f293201411c863b30215678cac9ded502d5f00..a664e94adf800adc7bbbcd96514153b2
 +  // that it can put the list it shows in the fused order if the reader has not
 +  // moved in it.
 +  let meaning: MeaningData | undefined;
++  let japanese: MeaningData | undefined;
++  let isJapaneseAsked = false;
 +  performance.mark("blume-search-index-ready");
-+  void loadMeaning(opts.indexUrl).then((data) => {
++  void loadMeaning(opts.indexUrl, MEANING_FILE).then((data) => {
 +    meaning = data;
 +    if (data) {
 +      performance.mark("blume-search-meaning-ready");
@@ -921,13 +975,26 @@ index a5f293201411c863b30215678cac9ded502d5f00..a664e94adf800adc7bbbcd96514153b2
 -      version: options?.version,
 -    });
 +    const filters = { locale: options?.locale, version: options?.version };
++    // The first question that holds a Japanese character fetches the Japanese table, once; the dialog is told when
++    // it has been read, as for the layer, and refines under the same guards
++    if (!isJapaneseAsked && holdsJapanese(query)) {
++      isJapaneseAsked = true;
++      void loadMeaning(opts.indexUrl, JAPANESE_MEANING_FILE).then((data) => {
++        japanese = data;
++        if (data) {
++          performance.mark("blume-search-japanese-ready");
++          window.dispatchEvent(new CustomEvent(MEANING_READY_EVENT));
++        }
++      });
++    }
 +    if (meaning) {
 +      const docs = await queryOramaFused(
 +        db,
 +        query,
 +        RESULT_POOL,
 +        filters,
-+        meaning
++        meaning,
++        japanese
 +      );
 +      return buildResult(docs, query, options?.section);
 +    }
@@ -1447,10 +1514,10 @@ index 46ae4afb41debb64c86f163ed05950a942fe4f18..9610f610b13f5cdcb4f3aa0c2a317e6a
   * A run of Latin letters and the marks on them (lowercase İ is i plus a
 diff --git a/src/search/meaning.ts b/src/search/meaning.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..28769623609cc3300d3a26bc9bf5ce1c516c2889
+index 0000000000000000000000000000000000000000..2677ff3c686ec7a73c9ab238d5b072709bd58593
 --- /dev/null
 +++ b/src/search/meaning.ts
-@@ -0,0 +1,472 @@
+@@ -0,0 +1,847 @@
 +/**
 + * The meaning layer of the search: a static table of word vectors, a Unigram
 + * tokenizer that cuts a text into the pieces of the table, the mean of their
@@ -1622,10 +1689,17 @@ index 0000000000000000000000000000000000000000..28769623609cc3300d3a26bc9bf5ce1c
 +  readonly bags: Int8Array;
 +  /** The scale of each of the entries' rows. */
 +  readonly bagScales: Float32Array;
++  /**
++   * The pieces of the entries' texts: for each entry and each of its
++   * {@link MEANING_BAGS} texts, the distinct pieces the text is cut into,
++   * ascending ({@link bagPiecesOf}). The late interaction of
++   * {@link rerankFused} reads them.
++   */
++  readonly bagPieces: readonly Uint16Array[];
 +}
 +
-+/** The first bytes of a meaning file, which a reader checks before it reads on. */
-+const MAGIC = "DWSM1\n";
++/** The first bytes of a meaning file, which a reader checks before it reads on: the second form, which holds the texts' pieces. */
++const MAGIC = "DWSM2\n";
 +
 +/** What {@link packMeaning} takes: a {@link MeaningData} without the tokenizer, which the pieces and scores make. */
 +export interface MeaningParts {
@@ -1637,13 +1711,75 @@ index 0000000000000000000000000000000000000000..28769623609cc3300d3a26bc9bf5ce1c
 +  readonly routes: readonly string[];
 +  readonly bags: Int8Array;
 +  readonly bagScales: Float32Array;
++  readonly bagPieces: readonly Uint16Array[];
 +}
++
++/**
++ * The distinct pieces a text is cut into, ascending: what the meaning file
++ * holds of each of an entry's texts, for the late interaction of
++ * {@link rerankFused}. The site's build step calls it for each text of each
++ * entry.
++ *
++ * @param unigram - The tokenizer over the table's pieces.
++ * @param text - One of an entry's texts.
++ * @returns The pieces, each once, ascending.
++ *
++ * @example
++ * ```ts
++ * bagPiecesOf(unigram, "a cat and a cat") // => the pieces of "▁a", "▁cat" and "▁and", ascending
++ * ```
++ */
++export const bagPiecesOf = (unigram: Unigram, text: string): Uint16Array =>
++  Uint16Array.from(new Set(tokenizeMeaning(unigram, text))).sort();
++
++/**
++ * Writes the piece lists as one run of 16-bit numbers: each list's length,
++ * then its pieces as steps from the one before (the first from 0), which gzip
++ * packs closely.
++ */
++const packPieceLists = (lists: readonly Uint16Array[]): Uint16Array => {
++  const values: number[] = [];
++  for (const list of lists) {
++    values.push(list.length);
++    let previous = 0;
++    // Each piece as its step from the one before, the list being ascending
++    for (const piece of list) {
++      values.push(piece - previous);
++      previous = piece;
++    }
++  }
++  return Uint16Array.from(values);
++};
++
++/** Reads the lists {@link packPieceLists} wrote. */
++const readPieceLists = (values: Uint16Array, count: number): Uint16Array[] => {
++  const lists: Uint16Array[] = [];
++  let at = 0;
++  for (let index = 0; index < count; index += 1) {
++    const length = values[at] ?? 0;
++    at += 1;
++    // A list longer than what is left is a file cut short
++    if (at + length > values.length) {
++      throw new Error("The meaning file is cut short");
++    }
++    const list = new Uint16Array(length);
++    let previous = 0;
++    for (let step = 0; step < length; step += 1) {
++      previous += values[at + step] ?? 0;
++      list[step] = previous;
++    }
++    at += length;
++    lists.push(list);
++  }
++  return lists;
++};
 +
 +/**
 + * Writes the meaning files as one run of bytes (before gzip): a mark, the
 + * length of the head, the head (the numbers' count, the entries' routes, the
 + * pieces with their scores, as JSON, padded to four bytes), then the scales and
-+ * the int8 numbers of the table and of the entries' vectors.
++ * the int8 numbers of the table and of the entries' vectors, and last the
++ * pieces of the entries' texts ({@link bagPiecesOf}) as 16-bit numbers.
 + *
 + * @param parts - The table, the pieces and the entries' vectors.
 + * @returns The bytes {@link parseMeaning} reads.
@@ -1661,6 +1797,7 @@ index 0000000000000000000000000000000000000000..28769623609cc3300d3a26bc9bf5ce1c
 +      routes: parts.routes,
 +    })
 +  );
++  const lists = packPieceLists(parts.bagPieces);
 +  const start = MAGIC.length + 4;
 +  const headLength = Math.ceil(head.length / 4) * 4;
 +  const total =
@@ -1669,7 +1806,8 @@ index 0000000000000000000000000000000000000000..28769623609cc3300d3a26bc9bf5ce1c
 +    parts.scales.byteLength +
 +    parts.table.byteLength +
 +    parts.bagScales.byteLength +
-+    parts.bags.byteLength;
++    parts.bags.byteLength +
++    lists.byteLength;
 +  const bytes = new Uint8Array(total);
 +  const view = new DataView(bytes.buffer);
 +  bytes.set(new TextEncoder().encode(MAGIC), 0);
@@ -1684,6 +1822,7 @@ index 0000000000000000000000000000000000000000..28769623609cc3300d3a26bc9bf5ce1c
 +    new Uint8Array(parts.table.buffer, parts.table.byteOffset, parts.table.byteLength),
 +    new Uint8Array(parts.bagScales.buffer, parts.bagScales.byteOffset, parts.bagScales.byteLength),
 +    new Uint8Array(parts.bags.buffer, parts.bags.byteOffset, parts.bags.byteLength),
++    new Uint8Array(lists.buffer, lists.byteOffset, lists.byteLength),
 +  ]) {
 +    bytes.set(section, offset);
 +    offset += section.byteLength;
@@ -1698,6 +1837,7 @@ index 0000000000000000000000000000000000000000..28769623609cc3300d3a26bc9bf5ce1c
 + * @returns The same tables, with the tokenizer made.
 + */
 +export const meaningDataOf = (parts: MeaningParts): MeaningData => ({
++  bagPieces: parts.bagPieces,
 +  bagScales: parts.bagScales,
 +  bags: parts.bags,
 +  dim: parts.dim,
@@ -1748,7 +1888,25 @@ index 0000000000000000000000000000000000000000..28769623609cc3300d3a26bc9bf5ce1c
 +  const table = new Int8Array(take(pieces.length * dim, 1));
 +  const bagScales = new Float32Array(take(routes.length * MEANING_BAGS, 4));
 +  const bags = new Int8Array(take(routes.length * MEANING_BAGS * dim, 1));
-+  return meaningDataOf({ bagScales, bags, dim, pieces, routes, scales, table });
++  // The pieces of the texts fill the rest of the file, two bytes each
++  const rest = bytes.byteOffset + bytes.byteLength - offset;
++  if (rest % 2 !== 0) {
++    throw new Error("The meaning file is cut short");
++  }
++  const bagPieces = readPieceLists(
++    new Uint16Array(take(rest / 2, 2)),
++    routes.length * MEANING_BAGS
++  );
++  return meaningDataOf({
++    bagPieces,
++    bagScales,
++    bags,
++    dim,
++    pieces,
++    routes,
++    scales,
++    table,
++  });
 +};
 +
 +/**
@@ -1814,6 +1972,20 @@ index 0000000000000000000000000000000000000000..28769623609cc3300d3a26bc9bf5ce1c
 +  return { rows, scales };
 +};
 +
++/** The cosine of one row of the entries' vectors with the question's vector. */
++const bagCosineOf = (
++  data: MeaningData,
++  query: Float32Array,
++  row: number
++): number => {
++  const { bagScales, bags, dim } = data;
++  let dot = 0;
++  for (let at = 0; at < dim; at += 1) {
++    dot += (bags[row * dim + at] ?? 0) * (query[at] ?? 0);
++  }
++  return dot * (bagScales[row] ?? 0);
++};
++
 +/**
 + * The closeness in meaning of each entry to a question: for each of the entry's
 + * {@link MEANING_BAGS} vectors the cosine with the question's, and the mean of
@@ -1827,18 +1999,13 @@ index 0000000000000000000000000000000000000000..28769623609cc3300d3a26bc9bf5ce1c
 +  data: MeaningData,
 +  query: Float32Array
 +): Float32Array => {
-+  const { bagScales, bags, dim, routes } = data;
++  const { routes } = data;
 +  const scores = new Float32Array(routes.length);
 +  for (let entry = 0; entry < routes.length; entry += 1) {
 +    let sum = 0;
 +    let best = Number.NEGATIVE_INFINITY;
 +    for (let bag = 0; bag < MEANING_BAGS; bag += 1) {
-+      const row = entry * MEANING_BAGS + bag;
-+      let dot = 0;
-+      for (let at = 0; at < dim; at += 1) {
-+        dot += (bags[row * dim + at] ?? 0) * (query[at] ?? 0);
-+      }
-+      const cosine = dot * (bagScales[row] ?? 0);
++      const cosine = bagCosineOf(data, query, entry * MEANING_BAGS + bag);
 +      sum += cosine;
 +      best = Math.max(best, cosine);
 +    }
@@ -1852,6 +2019,20 @@ index 0000000000000000000000000000000000000000..28769623609cc3300d3a26bc9bf5ce1c
 +
 +/** The entry whose closeness in meaning marks the foot of the scale: the 20th best, which scores 0. */
 +const SCALE_FOOT = 20;
++
++/** The foot of a scale of the entries' scores (the 20th best, which scores 0) and its span to the best. */
++const scaleOf = (scores: Float32Array): { foot: number; span: number } => {
++  const ordered = [...scores].toSorted((a, b) => b - a);
++  const foot = ordered[Math.min(SCALE_FOOT, ordered.length) - 1] ?? 0;
++  const top = ordered[0] ?? 0;
++  return { foot, span: Math.max(top - foot, 1e-9) };
++};
++
++/** The entries' scores on the scale of {@link scaleOf}: 0 at the 20th best and below, 1 at the best. */
++const scaledFromFoot = (scores: Float32Array): Float32Array => {
++  const { foot, span } = scaleOf(scores);
++  return Float32Array.from(scores, (score) => Math.max(0, (score - foot) / span));
++};
 +
 +/** What the fusion needs of a page the words found. */
 +export interface WordPage {
@@ -1897,10 +2078,7 @@ index 0000000000000000000000000000000000000000..28769623609cc3300d3a26bc9bf5ce1c
 +    return [];
 +  }
 +  const largest = Math.max(...words.map((page) => page.value), Number.MIN_VALUE);
-+  const ordered = [...scores].toSorted((a, b) => b - a);
-+  const foot = ordered[Math.min(SCALE_FOOT, ordered.length) - 1] ?? 0;
-+  const top = ordered[0] ?? 0;
-+  const span = Math.max(top - foot, 1e-9);
++  const { foot, span } = scaleOf(scores);
 +  const entryOf = new Map(routes.map((route, index) => [route, index]));
 +  const meaningOf = (route: string): number => {
 +    const index = entryOf.get(route);
@@ -1923,11 +2101,275 @@ index 0000000000000000000000000000000000000000..28769623609cc3300d3a26bc9bf5ce1c
 +    .slice(0, limit)
 +    .map(({ route }) => route);
 +};
++
++/** How many rows of the fused order {@link rerankFused} puts in an order of its own. */
++export const RERANK_ROWS = 30;
++
++/**
++ * The reranker's weights, fitted in round 11 of the site's search (2026-12-07)
++ * on 1,249 questions written for it by writers who saw each entry's title and
++ * area only, and judged in round 12 on 829 questions that nobody had scored
++ * (English 316 to 331 of 382 in the first three, Japanese as it was): each
++ * row's value is the sum of these weights times its words' value over the
++ * largest of the question, the log of one plus its place in the words' list,
++ * each of its {@link MEANING_BAGS} cosines and late interactions (each scaled
++ * as {@link scaledFromFoot} scales), and whether it is no entry.
++ */
++const RERANK_WEIGHTS = {
++  cosines: [0.04780739909488197, 0.9400877412819268, 0.5966007196789811],
++  late: [1.2656139330167038, 1.5797858461327734, 1.0187924451404293],
++  noEntry: -0.2888784867546259,
++  place: -0.2660272083385275,
++  words: 1.8717362433458484,
++} as const;
++
++/**
++ * The weights of the reranker of a question that holds a Japanese character,
++ * fitted in round 13 of the site's search (2026-12-08) on the 1,536 Japanese
++ * questions of three sets read while tuning (round 11's training set, the even
++ * half of the read sets and round 12's set) and judged on 426 Japanese
++ * questions that nobody had scored (374 to 386 in the first three): round 11's
++ * features but the weight of a page that is no entry (such a page keeps its
++ * place), and the cosine and the late interaction of each of the entry's texts
++ * in the Japanese table ({@link rerankFused}'s `japanese`).
++ */
++const RERANK_WEIGHTS_JAPANESE = {
++  cosines: [-0.026817680281283805, 0.07103663477671421, 0.7903436495236643],
++  japaneseCosines: [0.11444506057418306, 0.180860887199241, 1.9515750820258928],
++  japaneseLate: [0.39274225970956755, 0.39613528602534426, 0.6140211165012127],
++  late: [0.9721825900468397, 0.4821479619081924, 0.8290717265496946],
++  place: -0.3794989640048724,
++  words: 1.999617784815197,
++} as const;
++
++/** A character of Japanese: Han, Hiragana or Katakana. A question that holds one is reordered by {@link RERANK_WEIGHTS_JAPANESE}. */
++const JAPANESE_CHARACTER = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;
++
++/**
++ * Whether a question holds a Japanese character, so that the dialog fetches
++ * the Japanese table the first time one does, and never for a reader who asks
++ * in English alone.
++ *
++ * @param term - The question as typed.
++ * @returns Whether it holds a Han, Hiragana or Katakana character.
++ */
++export const holdsJapanese = (term: string): boolean =>
++  JAPANESE_CHARACTER.test(term);
++
++/** What the late interaction needs of each piece, made once for each meaning data: the inverse of its int8 row's length, its vector's length, and the pieces the entries' texts use. */
++interface PieceLengths {
++  readonly inverse: Float64Array;
++  readonly length: Float32Array;
++  readonly used: Int32Array;
++  readonly slotOf: Int32Array;
++}
++
++const pieceLengths = new WeakMap<MeaningData, PieceLengths>();
++
++/** Measures the pieces' lengths once for each meaning data, the first time a question asks for the late interaction. */
++const pieceLengthsOf = (data: MeaningData): PieceLengths => {
++  const known = pieceLengths.get(data);
++  if (known) {
++    return known;
++  }
++  const { bagPieces, dim, scales, table } = data;
++  const inverse = new Float64Array(scales.length);
++  const length = new Float32Array(scales.length);
++  for (let piece = 0; piece < scales.length; piece += 1) {
++    let sum = 0;
++    for (let at = 0; at < dim; at += 1) {
++      sum += (table[piece * dim + at] ?? 0) ** 2;
++    }
++    inverse[piece] = sum === 0 ? 0 : 1 / Math.sqrt(sum);
++    length[piece] = Math.sqrt(sum) * (scales[piece] ?? 0);
++  }
++  const used = Int32Array.from(new Set(bagPieces.flatMap((list) => [...list])));
++  const slotOf = new Int32Array(scales.length).fill(-1);
++  for (const [slot, piece] of used.entries()) {
++    slotOf[piece] = slot;
++  }
++  const made = { inverse, length, slotOf, used };
++  pieceLengths.set(data, made);
++  return made;
++};
++
++/**
++ * The late interaction of each text of every entry with a question: each piece
++ * of the question is matched with the closest piece of the text (their cosine,
++ * and 0 at least), weighted by the length of its vector, and the matches are
++ * averaged. It reads the question piece by piece where the mean of
++ * {@link embedMeaning} reads it as one vector.
++ */
++const lateInteractionOf = (data: MeaningData, text: string): Float32Array[] => {
++  const { bagPieces, dim, routes, table } = data;
++  const { inverse, length, slotOf, used } = pieceLengthsOf(data);
++  const sums = new Float64Array(bagPieces.length);
++  const weightOf = new Map<number, number>();
++  let total = 0;
++  // A piece typed twice weighs twice
++  for (const piece of tokenizeMeaning(data.unigram, text)) {
++    weightOf.set(piece, (weightOf.get(piece) ?? 0) + (length[piece] ?? 0));
++    total += length[piece] ?? 0;
++  }
++  const cosines = new Float64Array(used.length);
++  for (const [piece, weight] of weightOf) {
++    // The cosine of the question's piece with each piece the entries use
++    for (const [slot, other] of used.entries()) {
++      let dot = 0;
++      for (let at = 0; at < dim; at += 1) {
++        dot += (table[piece * dim + at] ?? 0) * (table[other * dim + at] ?? 0);
++      }
++      cosines[slot] = dot * (inverse[piece] ?? 0) * (inverse[other] ?? 0);
++    }
++    // Each text's closest piece to it, and never below 0
++    for (const [list, pieces] of bagPieces.entries()) {
++      let best = -1;
++      for (const other of pieces) {
++        best = Math.max(best, cosines[slotOf[other] ?? 0] ?? -1);
++      }
++      sums[list] = (sums[list] ?? 0) + weight * Math.max(0, best);
++    }
++  }
++  return Array.from({ length: MEANING_BAGS }, (_, bag) =>
++    Float32Array.from(routes, (_route, entry) =>
++      total === 0 ? 0 : (sums[entry * MEANING_BAGS + bag] ?? 0) / total
++    )
++  );
++};
++
++/** Each of the {@link MEANING_BAGS} cosines of every entry with a question, each scaled as {@link scaledFromFoot} scales. */
++const scaledCosinesOf = (data: MeaningData, query: Float32Array): Float32Array[] =>
++  Array.from({ length: MEANING_BAGS }, (_, bag) =>
++    scaledFromFoot(
++      Float32Array.from(data.routes, (_route, entry) =>
++        bagCosineOf(data, query, entry * MEANING_BAGS + bag)
++      )
++    )
++  );
++
++/**
++ * Puts the first {@link RERANK_ROWS} rows of the fused order
++ * ({@link fuseMeaning}) in the order of a linear reranker over what the dialog
++ * already holds: the words' value and place, the cosine of each of the entry's
++ * vectors with the question's, and a late interaction of each of the entry's
++ * texts with the question, piece by piece. The pages the question names stay
++ * first, by {@link WordPage.tier}, and the rows below the first
++ * {@link RERANK_ROWS} keep their places. A question with no Japanese character
++ * is ordered by {@link RERANK_WEIGHTS} (round 11's, which held on English
++ * questions it was never fitted on). A question that holds one is ordered by
++ * {@link RERANK_WEIGHTS_JAPANESE}, which also reads the cosine and the late
++ * interaction of each text in the Japanese table (its model reads a text in
++ * lower case), and a page that is no entry keeps its place, the entries taking
++ * the other places in the reranker's order; until the Japanese table has
++ * arrived such a question keeps the fused order.
++ *
++ * @param fused - The routes in the fused order.
++ * @param words - The pages the words found, with their values, best first: the list `fused` was made from.
++ * @param data - The meaning files, read.
++ * @param query - The question's vector ({@link embedMeaning}).
++ * @param term - The question as typed.
++ * @param japanese - The Japanese table's file, read, once a question that holds a Japanese character has fetched it.
++ * @returns The same routes, the first {@link RERANK_ROWS} in the reranker's order.
++ *
++ * @example
++ * ```ts
++ * rerankFused(fuseMeaning(words, meaningScoresOf(data, query), data.routes, 48), words, data, query, "a list that loads more as you scroll")
++ * ```
++ */
++export const rerankFused = (
++  fused: readonly string[],
++  words: readonly WordPage[],
++  data: MeaningData,
++  query: Float32Array,
++  term: string,
++  japanese?: MeaningData
++): string[] => {
++  const isJapanese = JAPANESE_CHARACTER.test(term);
++  // A list of one row, or a Japanese question before the Japanese table has arrived, keeps the fused order
++  if (fused.length < 2 || (isJapanese && japanese === undefined)) {
++    return [...fused];
++  }
++  const cosines = scaledCosinesOf(data, query);
++  const late = lateInteractionOf(data, term).map(scaledFromFoot);
++  // The Japanese table's cosines and late interactions, of a Japanese question alone, read in lower case as its model reads
++  const japaneseText = term.toLowerCase();
++  const japaneseCosines =
++    isJapanese && japanese
++      ? scaledCosinesOf(japanese, embedMeaning(japanese, japaneseText))
++      : [];
++  const japaneseLate =
++    isJapanese && japanese
++      ? lateInteractionOf(japanese, japaneseText).map(scaledFromFoot)
++      : [];
++  const japaneseEntryOf = new Map(
++    (japanese?.routes ?? []).map((route, index) => [route, index])
++  );
++  const entryOf = new Map(data.routes.map((route, index) => [route, index]));
++  const placeOf = new Map(words.map((page, place) => [page.route, place]));
++  const largest = Math.max(...words.map((page) => page.value), Number.MIN_VALUE);
++  const weights = isJapanese ? RERANK_WEIGHTS_JAPANESE : RERANK_WEIGHTS;
++  const head = fused.slice(0, RERANK_ROWS).map((route, index) => {
++    const place = placeOf.get(route) ?? index;
++    const page = words[place];
++    const entry = entryOf.get(route);
++    let value =
++      weights.words * ((page?.value ?? 0) / largest) +
++      weights.place * Math.log1p(place);
++    // A page that is no entry has no vector and no text: a weight of its own (an English question), or its place (a Japanese one)
++    if (entry === undefined) {
++      value += isJapanese ? 0 : RERANK_WEIGHTS.noEntry;
++    } else {
++      for (let bag = 0; bag < MEANING_BAGS; bag += 1) {
++        value +=
++          (weights.cosines[bag] ?? 0) * (cosines[bag]?.[entry] ?? 0) +
++          (weights.late[bag] ?? 0) * (late[bag]?.[entry] ?? 0);
++      }
++      const japaneseEntry = japaneseEntryOf.get(route);
++      // The Japanese table's six, for a Japanese question of an entry the table holds
++      if (isJapanese && japaneseEntry !== undefined) {
++        for (let bag = 0; bag < MEANING_BAGS; bag += 1) {
++          value +=
++            (RERANK_WEIGHTS_JAPANESE.japaneseCosines[bag] ?? 0) *
++              (japaneseCosines[bag]?.[japaneseEntry] ?? 0) +
++            (RERANK_WEIGHTS_JAPANESE.japaneseLate[bag] ?? 0) *
++              (japaneseLate[bag]?.[japaneseEntry] ?? 0);
++        }
++      }
++    }
++    return { index, isEntry: entry !== undefined, route, tier: page?.tier ?? 0, value };
++  });
++  const byReranker = (
++    a: (typeof head)[number],
++    b: (typeof head)[number]
++  ): number => b.tier - a.tier || b.value - a.value || a.index - b.index;
++  // An English question: every row of the head in the reranker's order
++  if (!isJapanese) {
++    return [
++      ...head.toSorted(byReranker).map(({ route }) => route),
++      ...fused.slice(RERANK_ROWS),
++    ];
++  }
++  // A Japanese question: a page that is no entry keeps its place, and the entries fill the others in the reranker's order
++  const entries = head.filter(({ isEntry }) => isEntry).toSorted(byReranker);
++  let next = 0;
++  return [
++    ...head.map((row) => {
++      // An entry's place takes the next entry of the reranker's order
++      if (!row.isEntry) {
++        return row.route;
++      }
++      const taken = entries[next]?.route ?? row.route;
++      next += 1;
++      return taken;
++    }),
++    ...fused.slice(RERANK_ROWS),
++  ];
++};
 diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
-index 6023fdd59861df0bcc90889cb03610c7e24d33ff..7f86e0f7e8f4d1be28b07c67b1cf655d554c57fd 100644
+index 6023fdd59861df0bcc90889cb03610c7e24d33ff..343b0ad0ec48fc884368ce5458e088881cd294f1 100644
 --- a/src/search/orama-index.ts
 +++ b/src/search/orama-index.ts
-@@ -9,6 +9,22 @@ import type {
+@@ -9,6 +9,28 @@ import type {
  } from "@orama/orama";
  
  import { foldLatin, foldLatinTerm, stripSoftHyphens } from "./fold.ts";
@@ -1945,12 +2387,18 @@ index 6023fdd59861df0bcc90889cb03610c7e24d33ff..7f86e0f7e8f4d1be28b07c67b1cf655d
 +  japaneseNameOf,
 +  synonymGroupsOf,
 +} from "./words.ts";
-+import { embedMeaning, fuseMeaning, meaningScoresOf } from "./meaning.ts";
++import {
++  RERANK_ROWS,
++  embedMeaning,
++  fuseMeaning,
++  meaningScoresOf,
++  rerankFused,
++} from "./meaning.ts";
 +import type { MeaningData } from "./meaning.ts";
  
  /**
   * The minimal document shape both the client-side search dialog and the
-@@ -39,6 +55,8 @@ export interface OramaDoc {
+@@ -39,6 +61,8 @@ export interface OramaDoc {
    boost?: number;
    /** Extra terms the page is found by (`search.keywords`). */
    keywords?: string[];
@@ -1959,7 +2407,7 @@ index 6023fdd59861df0bcc90889cb03610c7e24d33ff..7f86e0f7e8f4d1be28b07c67b1cf655d
  }
  
  const SCHEMA = {
-@@ -50,7 +68,12 @@ const SCHEMA = {
+@@ -50,7 +74,12 @@ const SCHEMA = {
    // serves every project's facet keys, with `containsAll` matching a filter
    // set. Derived from `facets` at insert time.
    facetTerms: "enum[]",
@@ -1973,7 +2421,7 @@ index 6023fdd59861df0bcc90889cb03610c7e24d33ff..7f86e0f7e8f4d1be28b07c67b1cf655d
    locale: "enum",
    route: "string",
    title: "string",
-@@ -65,7 +88,17 @@ const toFacetTerms = (facets: Record<string, string>): string[] =>
+@@ -65,7 +94,17 @@ const toFacetTerms = (facets: Record<string, string>): string[] =>
   * Title and description outrank body text, matching the search dialog; a
   * page's keywords count as much as its title, since its author chose them.
   */
@@ -1992,7 +2440,7 @@ index 6023fdd59861df0bcc90889cb03610c7e24d33ff..7f86e0f7e8f4d1be28b07c67b1cf655d
  
  /** Databases holding a boosted page, which rank by boosted score. */
  const boostedDatabases = new WeakSet<AnyOrama>();
-@@ -184,24 +217,180 @@ const BIGRAM_SCRIPTS =
+@@ -184,24 +223,180 @@ const BIGRAM_SCRIPTS =
  const TERM =
    /[\p{L}\p{M}\p{N}]+(?:(?:['’](?=\p{L})|(?<=\p{N})[.,](?=\p{N}))[\p{L}\p{M}\p{N}]+)*/gu;
  
@@ -2180,7 +2628,7 @@ index 6023fdd59861df0bcc90889cb03610c7e24d33ff..7f86e0f7e8f4d1be28b07c67b1cf655d
  /**
   * Emit every overlapping 2-character window of `run`, or the lone character.
   * Windows are cut by code point: an ideograph outside the basic plane is a
-@@ -352,11 +541,102 @@ const dispatchingTokenizer = (
+@@ -352,11 +547,102 @@ const dispatchingTokenizer = (
    return {
      language: standard.language,
      normalizationCache: standard.normalizationCache,
@@ -2285,7 +2733,7 @@ index 6023fdd59861df0bcc90889cb03610c7e24d33ff..7f86e0f7e8f4d1be28b07c67b1cf655d
  /**
   * Build an in-memory Orama full-text index from search documents. Shared by the
   * Orama client loader (browser), the MCP server, and assistant grounding (Node),
-@@ -373,9 +653,10 @@ export const buildOramaIndex = async (
+@@ -373,9 +659,10 @@ export const buildOramaIndex = async (
    documents: OramaDoc[],
    locale?: string
  ): Promise<AnyOrama> => {
@@ -2299,7 +2747,7 @@ index 6023fdd59861df0bcc90889cb03610c7e24d33ff..7f86e0f7e8f4d1be28b07c67b1cf655d
    const tokenizer = segmentingTokenizer(locale);
    const translations = tokenizer ? undefined : localeTokenizers(documents);
    let db: AnyOrama;
-@@ -399,6 +680,24 @@ export const buildOramaIndex = async (
+@@ -399,6 +686,24 @@ export const buildOramaIndex = async (
    if (documents.some((doc) => (doc.boost ?? 1) !== 1)) {
      boostedDatabases.add(db);
    }
@@ -2324,7 +2772,7 @@ index 6023fdd59861df0bcc90889cb03610c7e24d33ff..7f86e0f7e8f4d1be28b07c67b1cf655d
    return db;
  };
  
-@@ -438,6 +737,15 @@ interface OramaWhereClause {
+@@ -438,6 +743,15 @@ interface OramaWhereClause {
  /** A ranked match, scored and carrying its document. */
  type Hit = Result<OramaDoc>;
  
@@ -2340,7 +2788,7 @@ index 6023fdd59861df0bcc90889cb03610c7e24d33ff..7f86e0f7e8f4d1be28b07c67b1cf655d
  /**
   * One search, with the term tokenized under `language`. On a bigrammed
   * tokenizer the strict pass runs first: a term is only meant to match where
-@@ -475,23 +783,301 @@ const boostedScore = (hit: Hit): number =>
+@@ -475,23 +789,301 @@ const boostedScore = (hit: Hit): number =>
    hit.score * (hit.document.boost ?? 1);
  
  /**
@@ -2653,7 +3101,7 @@ index 6023fdd59861df0bcc90889cb03610c7e24d33ff..7f86e0f7e8f4d1be28b07c67b1cf655d
    const facetTerms = filters?.facets ? toFacetTerms(filters.facets) : [];
    const where: OramaWhereClause = {};
    if (filters?.locale) {
-@@ -513,17 +1099,47 @@ export const queryOramaIndex = async (
+@@ -513,17 +1105,47 @@ export const queryOramaIndex = async (
    const unfiltered = {
      boost: BOOST,
      limit,
@@ -2704,7 +3152,7 @@ index 6023fdd59861df0bcc90889cb03610c7e24d33ff..7f86e0f7e8f4d1be28b07c67b1cf655d
    }
    if (filters?.locale) {
      const { language = "" } = translations.get(filters.locale) ?? {};
-@@ -560,3 +1176,78 @@ export const queryOramaIndex = async (
+@@ -560,3 +1182,87 @@ export const queryOramaIndex = async (
      .slice(0, limit)
      .map((hit) => hit.document);
  };
@@ -2748,15 +3196,19 @@ index 6023fdd59861df0bcc90889cb03610c7e24d33ff..7f86e0f7e8f4d1be28b07c67b1cf655d
 +/**
 + * Query the index by words, then put the pages the words found in the order
 + * that also counts their closeness in meaning to the question
-+ * ({@link fuseMeaning}). The words' list is as long as the rerank pool, so that
-+ * an entry the words ranked low can come up. A page no word of the question
-+ * found is never listed, so every row holds a word of the question.
++ * ({@link fuseMeaning}), and the first rows of that order in the order of the
++ * reranker ({@link rerankFused}; a question typed in Japanese keeps the fused
++ * order). The words' list is as long as the rerank pool, so that an entry the
++ * words ranked low can come up. A page no word of the question found is never
++ * listed, so every row holds a word of the question.
 + *
 + * @param db - The index.
 + * @param term - The question.
 + * @param limit - How many pages to give back.
 + * @param filters - As {@link queryOramaIndex}.
 + * @param meaning - The meaning files, read.
++ * @param japanese - The Japanese table's file, read, once a question that holds a Japanese character has fetched it:
++ * a Japanese question is put in the order of its reranker only with it ({@link rerankFused}).
 + * @returns The pages, best first, at most `limit`.
 + */
 +export const queryOramaFused = async (
@@ -2764,24 +3216,29 @@ index 6023fdd59861df0bcc90889cb03610c7e24d33ff..7f86e0f7e8f4d1be28b07c67b1cf655d
 +  term: string,
 +  limit: number,
 +  filters: OramaQueryFilters | undefined,
-+  meaning: MeaningData
++  meaning: MeaningData,
++  japanese?: MeaningData
 +): Promise<OramaDoc[]> => {
 +  const scored = await queryOramaScored(db, term, RERANK_POOL, filters);
++  const words = scored.map(({ document, tier, value }) => ({
++    route: document.route,
++    tier,
++    value,
++  }));
++  const query = embedMeaning(meaning, term);
 +  const fused = fuseMeaning(
-+    scored.map(({ document, tier, value }) => ({
-+      route: document.route,
-+      tier,
-+      value,
-+    })),
-+    meaningScoresOf(meaning, embedMeaning(meaning, term)),
++    words,
++    meaningScoresOf(meaning, query),
 +    meaning.routes,
-+    limit
++    Math.max(limit, RERANK_ROWS)
 +  );
 +  const found = new Map(scored.map(({ document }) => [document.route, document]));
-+  return fused.flatMap((route) => {
-+    const document = found.get(route);
-+    return document ? [document] : [];
-+  });
++  return rerankFused(fused, words, meaning, query, term, japanese)
++    .slice(0, limit)
++    .flatMap((route) => {
++      const document = found.get(route);
++      return document ? [document] : [];
++    });
 +};
 diff --git a/src/search/words.ts b/src/search/words.ts
 new file mode 100644

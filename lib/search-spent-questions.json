@@ -84,18 +84,6 @@
     "entry": "landmark-regions"
   },
   {
-    "id": "en-h015",
-    "language": "en",
-    "question": "new lines keep appearing at the bottom of a console panel but screen readers stay silent",
-    "entry": "log-role"
-  },
-  {
-    "id": "en-h016",
-    "language": "en",
-    "question": "icon shows no words but audio software still reads out a phrase when focused",
-    "entry": "screen-reader-only-text"
-  },
-  {
     "id": "en-h017",
     "language": "en",
     "question": "people who cannot tell red from green miss which rows failed because nothing else marks them",
@@ -204,28 +192,10 @@
     "entry": "avatar-group"
   },
   {
-    "id": "en-h035",
-    "language": "en",
-    "question": "tiny red circle sitting on the corner of an app picture counting unread things waiting",
-    "entry": "badge"
-  },
-  {
-    "id": "en-h036",
-    "language": "en",
-    "question": "wide strip stretching across the screen's upper edge announcing maintenance, with a close x",
-    "entry": "banner"
-  },
-  {
     "id": "en-h037",
     "language": "en",
     "question": "comparing sales of products in a table is hard, want rectangles whose height shows each amount",
     "entry": "bar-chart"
-  },
-  {
-    "id": "en-h038",
-    "language": "en",
-    "question": "three to five labelled icons along the base of a mobile screen for moving between sections",
-    "entry": "bottom-navigation"
   },
   {
     "id": "en-h039",
@@ -582,12 +552,6 @@
     "entry": "select"
   },
   {
-    "id": "en-h098",
-    "language": "en",
-    "question": "little circle that keeps going round and round while a page loads, no percentage",
-    "entry": "spinner"
-  },
-  {
     "id": "en-h099",
     "language": "en",
     "question": "list on the left, details on the right, with a draggable line to change widths",
@@ -750,12 +714,6 @@
     "entry": "gaussian-blur"
   },
   {
-    "id": "en-h126",
-    "language": "en",
-    "question": "let users grab a card with the mouse, carry it to another list and let go",
-    "entry": "drag-and-drop"
-  },
-  {
     "id": "en-h127",
     "language": "en",
     "question": "table rows look the same under the mouse cursor so nobody knows they can be pressed",
@@ -772,12 +730,6 @@
     "language": "en",
     "question": "build one permanent frame with a top bar and side menu where only the middle swaps",
     "entry": "app-shell"
-  },
-  {
-    "id": "en-h130",
-    "language": "en",
-    "question": "line up the text lines across columns so they sit on the same invisible horizontal rows",
-    "entry": "baseline-grid"
   },
   {
     "id": "en-h131",
@@ -982,12 +934,6 @@
     "language": "en",
     "question": "screen where buyers review picked items, change quantity and see the total before paying",
     "entry": "shopping-cart-page"
-  },
-  {
-    "id": "en-h165",
-    "language": "en",
-    "question": "returning users cannot get into their account, the email and password form confuses them",
-    "entry": "sign-in-page"
   },
   {
     "id": "en-h166",
@@ -1608,12 +1554,6 @@
     "entry": "fieldset"
   },
   {
-    "id": "ja-h063",
-    "language": "ja",
-    "question": "一覧の右下に、新規作成用の丸くて大きなボタンを、画面を流しても動かないよう固定したい",
-    "entry": "floating-action-button"
-  },
-  {
     "id": "ja-h064",
     "language": "ja",
     "question": "欄に文字を打ち始めると、灰色の説明が消えて、何の項目か思い出せなくなる",
@@ -1890,12 +1830,6 @@
     "entry": "toolbar"
   },
   {
-    "id": "ja-h110",
-    "language": "ja",
-    "question": "マウスを置いてしばらくすると、ボタンの下に小さな黒い吹き出しで名前の説明が出た",
-    "entry": "tooltip"
-  },
-  {
     "id": "ja-h111",
     "language": "ja",
     "question": "自作アプリのウィンドウ左上に並ぶ赤黄緑の丸ボタンが、本物のアプリと違って浮いて見える",
@@ -2032,12 +1966,6 @@
     "language": "ja",
     "question": "ブログ記事の一覧を、サムネイル付きの同じ大きさの枠で縦横に並べて表示したい",
     "entry": "card-grid"
-  },
-  {
-    "id": "ja-h134",
-    "language": "ja",
-    "question": "新聞みたいに、文章が一本の長い帯じゃなくて何本かの縦の帯に分かれて流れていた",
-    "entry": "columns"
   },
   {
     "id": "ja-h135",
@@ -2292,12 +2220,6 @@
     "entry": "liquid-glass"
   },
   {
-    "id": "ja-h177",
-    "language": "ja",
-    "question": "タップで波紋が広がり、右下に丸い浮かぶボタンがある、紙を重ねたような影のUIにしたい",
-    "entry": "material-design"
-  },
-  {
     "id": "ja-h178",
     "language": "ja",
     "question": "装飾をそぎ落として、標準フォントと青い下線リンクだけの荒々しいサイトを作りたい",
@@ -2416,12 +2338,6 @@
     "language": "ja",
     "question": "見出しも本文も同じ大きさと太さで、最初に何を見るべきか利用者が迷っている",
     "entry": "type-hierarchy"
-  },
-  {
-    "id": "ja-h198",
-    "language": "ja",
-    "question": "デザインのドキュメントで、見出しから注釈まで1.25倍ずつ段々と大きくなる数値の一覧表を見た",
-    "entry": "type-scale"
   },
   {
     "id": "ja-h199",

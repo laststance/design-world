@@ -62,11 +62,15 @@ test('the licence page gives the text CC BY 4.0 and the code MIT, and lists the 
   expect(page).toContain('\n<LicenceLinks />\n')
 })
 
-test('the licence page names the model of the search’s table and its MIT licence, and the notices of its makers and the corpus its card names are the text file that the page links', () => {
+test('the licence page names the models of the search’s two tables and their MIT licences, and the notices of their makers and the corpus and datasets their cards name are the text file that the page links', () => {
   // Arrange
   const page = readFileSync('content/licence.mdx', 'utf8')
   const notice = readFileSync(
     'features/search-meaning/data/LICENSE-MODEL.txt',
+    'utf8',
+  )
+  const japaneseNotice = readFileSync(
+    'features/search-meaning/data-ja/LICENSE-MODEL.txt',
     'utf8',
   )
 
@@ -74,7 +78,10 @@ test('the licence page names the model of the search’s table and its MIT licen
   const named = {
     pageNamesTheModel: page.includes('`potion-multilingual-128M` of MinishLab'),
     pageNamesTheMakers: page.includes('BGE-M3 of BAAI'),
-    pageNamesTheLicence: page.includes('both are under the MIT licence'),
+    pageNamesTheJapaneseModel: page.includes(
+      '`static-embedding-japanese` of hotchpotch',
+    ),
+    pageNamesTheLicence: page.includes('all three are under the MIT licence'),
     pageSaysWhereTheNoticesAre: page.includes(
       'are in the text file that the list at the foot of this page links',
     ),
@@ -87,18 +94,31 @@ test('the licence page names the model of the search’s table and its MIT licen
     ),
     noticeNamesTheCorpus:
       notice.includes('allenai/c4') && notice.includes('ODC-BY 1.0'),
+    japaneseNoticeHoldsTheModel: japaneseNotice.includes(
+      'Copyright (c) 2025 hotchpotch (https://huggingface.co/hotchpotch)',
+    ),
+    japaneseNoticeHoldsTheGrant: japaneseNotice.includes(
+      'Permission is hereby granted, free of charge, to any person obtaining a copy',
+    ),
+    japaneseNoticeNamesTheDatasets: japaneseNotice.includes(
+      'hotchpotch/sentence_transformer_japanese',
+    ),
   }
 
   // Assert
   expect(named).toEqual({
     pageNamesTheModel: true,
     pageNamesTheMakers: true,
+    pageNamesTheJapaneseModel: true,
     pageNamesTheLicence: true,
     pageSaysWhereTheNoticesAre: true,
     noticeHoldsModel2Vec: true,
     noticeHoldsBgeM3: true,
     noticeHoldsTheGrant: true,
     noticeNamesTheCorpus: true,
+    japaneseNoticeHoldsTheModel: true,
+    japaneseNoticeHoldsTheGrant: true,
+    japaneseNoticeNamesTheDatasets: true,
   })
 })
 
