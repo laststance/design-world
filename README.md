@@ -36,6 +36,11 @@ pnpm qa:release 3     # the gate before version 3's tag: no merged pull request 
 Run by hand, `pnpm preview` serves at `http://localhost:4321`, which answers on `localhost` and not on `127.0.0.1`.
 Only the test suite adds `--host 127.0.0.1` and a port of its own to it (8821).
 
+To see a change work in the real site, an agent follows the project skill `verify` (`.claude/skills/verify/SKILL.md`):
+its `verify.sh` builds, serves `dist/` with `blume preview` on 127.0.0.1 at a port of 8830 to 8899, runs a journey of
+`tests/verify/journeys/` (Playwright, the suite's five devices) and keeps the video, the trace and the pictures outside
+the repository.
+
 `pnpm specimens:record` serves the build on port 8823 with `scripts/own-build-server.ts`, and refuses to start while
 anything answers on that port. It writes each file into a folder of its own beside the file's place (`.recording-*`),
 moves each over its place, and removes its folders once they are empty. It never removes a file. A failed write leaves
