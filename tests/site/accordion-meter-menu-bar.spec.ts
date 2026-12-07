@@ -144,7 +144,9 @@ test('the menu bar opens a menu from its word, the Right arrow switches to the n
     'true',
   )
   await page.keyboard.press('Escape')
-  await expect(page.getByRole('menu')).toBeHidden()
+  // The File menu that the Right arrow left is still fading out on a slow engine as the Edit menu goes, so two menus can
+  // stand for a moment: a count waits for the last to go, where `toBeHidden` throws at the sight of two
+  await expect(page.getByRole('menu')).toHaveCount(0)
   await expect(edit).toBeFocused()
 })
 

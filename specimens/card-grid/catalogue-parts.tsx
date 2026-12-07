@@ -48,7 +48,8 @@ export function CategoryRail({
         <legend className="sr-only md:not-sr-only md:px-3 md:pb-2 md:text-base md:font-semibold">
           Categories
         </legend>
-        <div className={RAIL_LIST_CLASS}>
+        {/* The row of chips scrolls on a phone, and Firefox makes a scrolling box a Tab stop of its own that no reader needs: each chip takes the focus and the row scrolls to it */}
+        <div className={RAIL_LIST_CLASS} tabIndex={-1}>
           {CATEGORIES.map((category) => (
             <label
               className="group relative block min-w-11 shrink-0 has-active:brightness-[0.82]"
