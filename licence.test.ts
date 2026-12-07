@@ -72,7 +72,7 @@ test('the licence page names the model of the search’s table and its MIT licen
 
   // Act
   const named = {
-    pageNamesTheModel: page.includes('potion-multilingual-128M of MinishLab'),
+    pageNamesTheModel: page.includes('`potion-multilingual-128M` of MinishLab'),
     pageNamesTheMakers: page.includes('BGE-M3 of BAAI'),
     pageNamesTheLicence: page.includes('both are under the MIT licence'),
     pageSaysWhereTheNoticesAre: page.includes(

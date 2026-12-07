@@ -14,6 +14,9 @@
  * spans the window under the top bar (`theme.css` widens Blume's centred column for it), and the page writes its own
  * first heading. The path above the page, the page's end and the site's footer stay.
  *
+ * The page ends with the pager of every page of the tree ({@link SitePagination}): the page before and the page after
+ * in the order of the page tree. A page the tree has no row for (the "Page not found" page) has none.
+ *
  * @example
  * ```astro
  * <SiteLayout title="This page is not in the atlas" route="/404" isListed={false}>
@@ -31,6 +34,7 @@ import type { SiteFrame } from './site-frame.ts'
 import SiteFooter from './SiteFooter.astro'
 import SiteHeader from './SiteHeader.astro'
 import SiteNavTree from './SiteNavTree.astro'
+import SitePagination from './SitePagination.astro'
 
 interface Props {
   /** The page's title: its first heading, and the tab's words before the site's name. */
@@ -85,6 +89,7 @@ const socialCard = socialCardOf(route, config.site, hasSocialCard)
     Footer: SiteFooter,
     Header: SiteHeader,
     MobileNav,
+    Pagination: SitePagination,
     Sidebar: SiteNavTree,
   }}
   logo={config.logo}
@@ -95,7 +100,7 @@ const socialCard = socialCardOf(route, config.site, hasSocialCard)
   ogImage={socialCard.ogImage}
   page={{ title, description, route }}
   pageMode={pageMode}
-  pagination={false}
+  pagination={true}
   related={false}
   searchEnabled={config.search.enabled}
   site={{ title: config.title, description: config.description }}

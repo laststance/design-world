@@ -74,7 +74,7 @@
 }
 
 [data-decisions-page] .decisions-description {
-  max-width: 640px;
+  max-width: var(--measure);
   margin-top: var(--space-8);
   color: var(--fg-2);
   font-size: var(--type-lead);

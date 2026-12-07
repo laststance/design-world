@@ -77,7 +77,7 @@
 }
 
 [data-system-page] .system-overview p {
-  max-width: 560px;
+  max-width: var(--measure);
   margin-top: var(--space-6);
   color: var(--fg);
   font-size: var(--type-lead);
@@ -87,7 +87,7 @@
 
 /* What the page could not source: a plain note under the two columns, in the quieter ink and the page's own measure. */
 [data-system-page] .system-limits {
-  max-width: 760px;
+  max-width: var(--measure);
   margin-top: var(--space-24);
   color: var(--fg-2);
   font-size: var(--type-compact);

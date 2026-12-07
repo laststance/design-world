@@ -463,7 +463,7 @@ test("Blume's search dialog shows the preview through the site's own markup: a b
       'import { matchSnippet, previewHtml } from "./search/types.ts";',
     ),
     dialogShowsIt: dialog.includes(
-      '? previewHtml(matchSnippet(hit.content, query, 600), query)',
+      '? previewHtml(matchSnippet(hit.content, query, 600, true), query)',
     ),
     marksExportIt: marks.includes('export const previewHtml'),
     marksWriteALabel: marks.includes('<span data-preview-label>'),
@@ -844,4 +844,34 @@ test("Blume's search dialog draws the filter chips under the list in its markup,
     listThenMessageThenChips: true,
     chipsHaveTheirBorderOnTop: true,
   })
+})
+
+test("Blume's search dialog makes the row that the Tab key reaches the current row, so that the focus ring, the fill and the preview stand on one row and Enter opens it", () => {
+  // Arrange
+  const code = readFileSync(BLUME_SEARCH_DIALOG, 'utf8')
+
+  // Act
+  const bindRow = code.slice(
+    code.indexOf('bindRow(item: Selectable) {'),
+    code.indexOf('finishRender() {'),
+  )
+  const focusSelectsTheRow = bindRow.includes(
+    'item.el.addEventListener("focus", () => {\n          this.selectIndex(this.selectables.indexOf(item));\n        });',
+  )
+
+  // Assert
+  expect(focusSelectsTheRow).toBe(true)
+})
+
+test("Blume's search dialog opens the preview on the first word of a line, never on the tail of one, so that no pane begins with a fragment", () => {
+  // Arrange
+  const marks = readFileSync(BLUME_SEARCH_MARKS, 'utf8')
+
+  // Act
+  const opensOnALine = marks.includes(
+    'if (opensOnLine && start > 0) {\n    const lineStart = text.lastIndexOf("\\n", start - 1) + 1;',
+  )
+
+  // Assert
+  expect(opensOnALine).toBe(true)
 })
