@@ -32,7 +32,7 @@ interface SampleProps {
 }
 
 /**
- * A results region pinned in one state, for the state key: the region as the page draws it (a list in a box, its rows in
+ * A results region pinned in one state, for the state key: the region as the page draws it (a box, its rows in
  * the page's own face and shading, its bars and its failure row) and the words that tell the state apart. It is a
  * picture, so it holds nothing that takes focus.
  *
@@ -48,30 +48,30 @@ function Sample({
 }: SampleProps): ReactElement {
   return (
     <div className={SAMPLE_CLASS}>
-      <ul className={SAMPLE_REGION_CLASS}>
+      <div className={SAMPLE_REGION_CLASS}>
         {emptyLine === undefined ? null : (
-          <li className={EMPTY_CLASS}>{emptyLine}</li>
+          <p className={EMPTY_CLASS}>{emptyLine}</p>
         )}
         {rows.map((row) => (
-          <li className={ROW_BOX_CLASS} key={row}>
+          <p className={ROW_BOX_CLASS} key={row}>
             {row}
-          </li>
+          </p>
         ))}
         {/* A bar that stands still: a sample runs no animation */}
         {Array.from({ length: skeletonRows }, (_, place) => (
-          <li
+          <p
             className={ROW_BOX_CLASS}
             key={`skeleton-${String(rows.length + place)}`}
           >
             <span
               className={`${SKELETON_BAR_CLASS} ${SKELETON_BAR_WIDTHS[rows.length + place] ?? 'w-1/2'}`}
             />
-          </li>
+          </p>
         ))}
         {hasFailure ? (
-          <li className={FAILURE_ROW_CLASS}>{FAILURE_LINE}</li>
+          <p className={FAILURE_ROW_CLASS}>{FAILURE_LINE}</p>
         ) : null}
-      </ul>
+      </div>
       <code className={SAMPLE_CODE_CLASS}>{code}</code>
     </div>
   )

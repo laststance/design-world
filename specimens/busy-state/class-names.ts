@@ -88,7 +88,7 @@ export const KEY_TWO_COLUMNS_CLASS = 'lg:[&_ul]:grid-cols-2'
 export const SAMPLE_CLASS = 'grid gap-1 text-xs text-neutral-200'
 
 /**
- * The region of a sample: the live region's box ({@link REGION_CLASS}) with its list, its border and its padding, less the
+ * The region of a sample: the live region's box ({@link REGION_CLASS}) with its border and its padding, less the
  * room it keeps for five rows, since a sample holds the rows its state has. Its rows are the live rows' (Albert Sans, 36 px,
  * every other one shaded), not boxes of code.
  */

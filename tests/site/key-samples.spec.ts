@@ -354,7 +354,7 @@ test('the busy state key draws its rows in the face of the live rows, and the st
     .first()
     .evaluate((row) => getComputedStyle(row).fontFamily)
   const sampleFace = await stateItem(page, 'Done')
-    .locator('li')
+    .locator('> div[aria-hidden="true"] p')
     .first()
     .evaluate((row) => getComputedStyle(row).fontFamily)
   const stuck = await sampleText(page, 'Stuck busy')

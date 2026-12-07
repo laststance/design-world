@@ -926,7 +926,10 @@ test.describe('autoplay loop, Hero loop', () => {
     await soundControl(page).click()
     found.push(...(await violationsIn(page, 'sound on')))
     await page.getByRole('radio', { name: 'With sound' }).click()
-    await expect(page.getByText('Waiting for a press')).toBeVisible()
+    // The key's Blocked sample draws the same poster words, so the live clip is found by its own box
+    await expect(
+      page.locator('[data-clip-phase]').getByText('Waiting for a press'),
+    ).toBeVisible()
     found.push(...(await violationsIn(page, 'sound refused')))
 
     // Assert
