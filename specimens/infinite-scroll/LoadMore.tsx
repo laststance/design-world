@@ -177,6 +177,7 @@ export default function LoadMore(): ReactElement {
             </button>
             <button
               className={BUTTON_CLASS}
+              data-scrolls-by-design="the button takes the reader past the list to the footer"
               onClick={() => {
                 footerRef.current?.focus()
               }}
@@ -223,7 +224,11 @@ export default function LoadMore(): ReactElement {
             tabIndex={-1}
           >
             <span>Field notes, a made-up archive.</span>
-            <a className={FOOTER_LINK_CLASS} href="#notes-search">
+            <a
+              className={FOOTER_LINK_CLASS}
+              data-scrolls-by-design="the link takes the reader back up to the search field"
+              href="#notes-search"
+            >
               Back to the search
             </a>
           </footer>

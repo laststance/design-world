@@ -40,6 +40,7 @@ export function PolicyRow({
       className={
         surface === 'dark' ? POLICY_ROW_DARK_CLASS : POLICY_ROW_LIGHT_CLASS
       }
+      data-scrolls-by-design="the link takes the reader to the sample policy at the foot of the shop page"
       href={`#${POLICY_TARGET}`}
     >
       {children}
