@@ -637,4 +637,13 @@
       display: none;
     }
   }
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): the label that draws a check box or radio answers a mouse with a hover one shade lighter, also when it is the lit one, a press a shade darker, after the hover. */
+  @media (hover: hover) {
+    .sp label.os-switch:hover {
+      filter: brightness(1.12);
+    }
+  }
+  .sp label.os-switch:active {
+    filter: brightness(0.82);
+  }
 </style>

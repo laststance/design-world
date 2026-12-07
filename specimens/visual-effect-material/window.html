@@ -896,4 +896,29 @@
       transition: background-color 0.15s ease;
     }
   }
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): the label that draws a check box or radio answers a mouse with a hover one shade lighter, also when it is the lit one, a press a shade darker, after the hover, an ease over 150ms where motion is welcome. */
+  @media (hover: hover) {
+    .sp label.row:has(input:checked):hover {
+      filter: brightness(1.12);
+    }
+  }
+  .sp label.opt:active,
+  .sp label.row:active,
+  .sp label.row:has(input:checked):active {
+    filter: brightness(0.82);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp label.opt {
+      transition-property: background-color, filter;
+      transition-duration: 0.15s, 150ms;
+      transition-timing-function: ease, ease-out;
+      transition-delay: 0s, 0s;
+    }
+    .sp label.row {
+      transition-property: background-color, filter;
+      transition-duration: 0.15s, 150ms;
+      transition-timing-function: ease, ease-out;
+      transition-delay: 0s, 0s;
+    }
+  }
 </style>
