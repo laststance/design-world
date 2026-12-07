@@ -189,85 +189,110 @@ function readSharedTexts(length: {
     .filter((heading) => heading.textContent.trim() === 'States')
     .map((heading) => heading.closest('section') ?? heading.parentElement)
   /**
-   * Counts the lines that the words of one element take: the distinct rows of the boxes of its own text.
+   * Gives the words of one element that are its own, not those of an element inside it, with the white space folded.
    *
-   * @param element - An element that holds words of its own.
-   * @returns The number of lines.
+   * @param element - An element.
+   * @returns Its own words.
    */
-  const linesOf = (element: Element): number => {
-    const centres: number[] = []
-    // Each child of the element, text or element
-    for (const node of element.childNodes) {
-      // Only the element's own words count, not those of an element inside it
-      if (
-        node.nodeType !== Node.TEXT_NODE ||
-        (node.textContent ?? '').trim() === ''
-      ) {
-        continue
-      }
-      const range = document.createRange()
-      range.selectNodeContents(node)
-      // Each box the words are drawn in, one for each line
-      for (const box of range.getClientRects()) {
-        // A box of no width is a break, not a line
-        if (box.width > 0) {
-          centres.push(box.top + box.height / 2)
-        }
-      }
-    }
-    const rows: number[] = []
-    // A new row starts where the next box lies lower than half a line under the last one
-    for (const centre of centres.toSorted((first, second) => first - second)) {
-      const last = rows.at(-1)
-      // The first box starts a row, and so does one that lies lower than the last row
-      if (last === undefined || centre - last > 6) {
-        rows.push(centre)
-      }
-    }
-    return rows.length
-  }
-  const sampleLines = new Map<string, number>()
-  const liveLines = new Map<string, number>()
-  // Each element that holds words of its own, once
-  for (const element of document.querySelectorAll('body *')) {
-    const text = [...element.childNodes]
+  const ownTextOf = (element: Element): string =>
+    [...element.childNodes]
       .filter((node) => node.nodeType === Node.TEXT_NODE)
       .map((node) => node.textContent ?? '')
       .join(' ')
       .replaceAll(/\s+/gu, ' ')
       .trim()
-    // A mark is no text to compare, a sentence takes the lines its column gives it, and a hidden text is none that a reader sees
-    if (
-      text.length < length.least ||
-      text.length > length.most ||
-      !element.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })
-    ) {
-      continue
-    }
-    const isInSample = keySections.some(
-      (section) =>
-        section?.contains(element) === true &&
-        element.closest('[aria-hidden="true"]') !== null,
+  /**
+   * Gives the vertical middle of each box that a run of words is drawn in, one for each line.
+   *
+   * @param node - A text node.
+   * @returns The middles of its boxes; a box of no width is a break and gives none.
+   */
+  const centresOf = (node: ChildNode): number[] => {
+    const range = document.createRange()
+    range.selectNodeContents(node)
+    return [...range.getClientRects()]
+      .filter((box) => box.width > 0)
+      .map((box) => box.top + box.height / 2)
+  }
+  /**
+   * Counts the rows of a set of middles: a new row starts where a middle lies lower than half a line under the last.
+   *
+   * @param centres - The middles, in any order.
+   * @returns The number of rows.
+   */
+  const rowCountOf = (centres: readonly number[]): number =>
+    centres
+      .toSorted((first, second) => first - second)
+      .reduce<number[]>((rows, centre) => {
+        const last = rows.at(-1)
+        // The first box starts a row, and so does one that lies lower than the last row
+        return last === undefined || centre - last > 6
+          ? [...rows, centre]
+          : rows
+      }, []).length
+  /**
+   * Counts the lines that the words of one element take.
+   *
+   * @param element - An element that holds words of its own.
+   * @returns The number of lines.
+   */
+  const linesOf = (element: Element): number =>
+    rowCountOf(
+      [...element.childNodes]
+        .filter(
+          (node) =>
+            node.nodeType === Node.TEXT_NODE &&
+            (node.textContent ?? '').trim() !== '',
+        )
+        .flatMap(centresOf),
     )
+  /**
+   * Says whether an element's words are a text to compare: not a mark, not a sentence and not hidden from a reader.
+   *
+   * @param element - An element.
+   * @param text - Its own words.
+   * @returns Whether they are.
+   */
+  const isComparable = (element: Element, text: string): boolean =>
+    text.length >= length.least &&
+    text.length <= length.most &&
+    element.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })
+  /**
+   * Says where an element stands: in a key's sample, in a key's own words, in another picture, or in the live part.
+   *
+   * @param element - An element.
+   * @returns `sample` for the first, `live` for the last and `other` for the two between.
+   */
+  const placeOf = (element: Element): 'sample' | 'live' | 'other' => {
     const isInKey = keySections.some(
       (section) => section?.contains(element) === true,
     )
-    const isInHiddenBox = element.closest('[aria-hidden="true"]') !== null
-    const lines = linesOf(element)
-    // The live part is what a reader reads outside every key; the key's own words and any picture are no part of it
-    if (!isInKey && !isInHiddenBox) {
-      liveLines.set(text, Math.max(liveLines.get(text) ?? 0, lines))
+    const isInPicture = element.closest('[aria-hidden="true"]') !== null
+    // A picture of a key is a sample; the live part is what a reader reads outside every key and every picture
+    if (isInKey && isInPicture) {
+      return 'sample'
     }
-    // The words of a key's sample are counted apart from the page's
-    if (isInSample) {
-      sampleLines.set(text, Math.max(sampleLines.get(text) ?? 0, lines))
+    return isInKey || isInPicture ? 'other' : 'live'
+  }
+  const lines = {
+    sample: new Map<string, number>(),
+    live: new Map<string, number>(),
+  }
+  // Each element that holds words of its own, once
+  for (const element of document.querySelectorAll('body *')) {
+    const text = ownTextOf(element)
+    const place = isComparable(element, text) ? placeOf(element) : 'other'
+    // Only a sample's words and the live part's are kept: the most lines each text takes where it stands
+    if (place !== 'other') {
+      lines[place].set(
+        text,
+        Math.max(lines[place].get(text) ?? 0, linesOf(element)),
+      )
     }
   }
-  return [...sampleLines].flatMap(([text, lines]) => {
-    const live = liveLines.get(text)
-    return live === undefined
-      ? []
-      : [{ text, sampleLines: lines, liveLines: live }]
+  return [...lines.sample].flatMap(([text, sampleLines]) => {
+    const liveLines = lines.live.get(text)
+    return liveLines === undefined ? [] : [{ text, sampleLines, liveLines }]
   })
 }
 
