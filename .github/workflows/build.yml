@@ -38,7 +38,7 @@ jobs:
       - name: Run blume validate
         run: pnpm validate
 
-      # The two files of the search that the proof ranks from, kept for the job below: the index and the meaning layer.
+      # The three files of the search that the proof ranks from, kept for the job below: the index and the two meaning layers.
       - name: Keep the search files for the search proof
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -46,6 +46,7 @@ jobs:
           path: |
             dist/blume-search.json
             dist/search-meaning.bin.gz
+            dist/search-meaning-ja.bin.gz
           if-no-files-found: error
           retention-days: 1
 

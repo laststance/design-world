@@ -1134,7 +1134,7 @@ test('has every pull request run the search proof as a quick check after Build: 
   expect(proofUses).toContain('./.github/actions/prepare')
   expect(keepStep?.with).toEqual({
     name: 'search-files',
-    path: 'dist/blume-search.json\ndist/search-meaning.bin.gz\n',
+    path: 'dist/blume-search.json\ndist/search-meaning.bin.gz\ndist/search-meaning-ja.bin.gz\n',
     'if-no-files-found': 'error',
     'retention-days': 1,
   })
