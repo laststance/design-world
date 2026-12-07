@@ -355,6 +355,46 @@ async function readWellKey(page: Page): Promise<WellKeyRead> {
 }
 
 /**
+ * Names what a thumbnail variant's key gets wrong: its well is 96 by 64px and holds no words, since the name stands beside it.
+ *
+ * @param read - What the key draws.
+ * @returns One line for each fault.
+ */
+function thumbnailFaultsOf(read: WellKeyRead): string[] {
+  const faults: string[] = []
+  // The thumbnail's own size
+  if (read.well[0] !== 96 || read.well[1] !== 64) {
+    faults.push(`the well is ${read.well.join(' by ')}px, not 96 by 64`)
+  }
+  // No chip in a thumbnail: its name stands beside it
+  if (read.wordsInWell !== '') {
+    faults.push(`the thumbnail holds "${read.wordsInWell}"`)
+  }
+  return faults
+}
+
+/**
+ * Names what a whole-row variant's key gets wrong: its well is as wide as its sample and 80px tall, with the chip in it.
+ *
+ * @param read - What the key draws.
+ * @returns One line for each fault.
+ */
+function rowFaultsOf(read: WellKeyRead): string[] {
+  const faults: string[] = []
+  // The row's well is as wide as its sample
+  if (read.well[0] !== read.sampleWidth || read.well[1] !== 80) {
+    faults.push(
+      `the well is ${read.well.join(' by ')}px, not the sample's width by 80`,
+    )
+  }
+  // The chip with the picture's name stands in a row's well
+  if (read.wordsInWell !== 'Dunes') {
+    faults.push(`the well holds "${read.wordsInWell}", not the chip "Dunes"`)
+  }
+  return faults
+}
+
+/**
  * Names what a key draws that is not the well of its variant: a variant with a thumbnail has a 96 by 64px well with its
  * name beside it and no chip; a variant with a whole-row well has a well as wide as its sample, 80px tall, with the
  * chip in it.
@@ -367,29 +407,8 @@ function wellKeyFaultsOf(
   read: WellKeyRead,
   kind: 'thumbnail' | 'row',
 ): string[] {
-  const faults: string[] = []
-  // A thumbnail's well is 96 by 64 and holds no words; a row's well fills its sample, 80px tall, and holds the chip
-  if (kind === 'thumbnail') {
-    // The thumbnail's own size
-    if (read.well[0] !== 96 || read.well[1] !== 64) {
-      faults.push(`the well is ${read.well.join(' by ')}px, not 96 by 64`)
-    }
-    // No chip in a thumbnail: its name stands beside it
-    if (read.wordsInWell !== '') {
-      faults.push(`the thumbnail holds "${read.wordsInWell}"`)
-    }
-  } else {
-    // The row's well is as wide as its sample
-    if (read.well[0] !== read.sampleWidth || read.well[1] !== 80) {
-      faults.push(
-        `the well is ${read.well.join(' by ')}px, not the sample's width by 80`,
-      )
-    }
-    // The chip with the picture's name stands in a row's well
-    if (read.wordsInWell !== 'Dunes') {
-      faults.push(`the well holds "${read.wordsInWell}", not the chip "Dunes"`)
-    }
-  }
+  const faults =
+    kind === 'thumbnail' ? thumbnailFaultsOf(read) : rowFaultsOf(read)
   // The picture's name is in the sample, in the well or beside it
   if (read.words !== 'Dunes') {
     faults.push(`the sample says "${read.words}", not "Dunes"`)
