@@ -312,6 +312,140 @@ test('the presets key draws Dusk with the live Dusk picture, a tile layout that 
   await expect(page.getByRole('heading', { name: 'Customise' })).toBeVisible()
 })
 
+/** What the key of an image-well variant draws for "Well with a picture" and "Layout Tile". */
+interface WellKeyRead {
+  /** The size of the sample's well, in pixels. */
+  readonly well: readonly [number, number]
+  /** The width of the sample, in pixels: a well as wide as the page's holds all of it. */
+  readonly sampleWidth: number
+  /** The words inside the well: a chip with the picture's name, none in a thumbnail. */
+  readonly wordsInWell: string
+  /** All the words of the sample. */
+  readonly words: string
+  /** How the Tile layout sample repeats its picture. */
+  readonly tile: { readonly repeat: string; readonly size: string }
+}
+
+/**
+ * Reads what the key of an image-well page draws for its well with a picture and for the Tile layout.
+ *
+ * @param page - The page of one of the five image-well variants, or a page built like one.
+ * @returns The size of the sample's well, the words in it and beside it, and the repeat of the Tile sample.
+ */
+async function readWellKey(page: Page): Promise<WellKeyRead> {
+  const sample = stateItem(page, 'Well with a picture').locator(
+    '> div[aria-hidden="true"]',
+  )
+  const well = sample.locator('div.relative').first()
+  const box = await well.boundingBox()
+  const sampleBox = await sample.boundingBox()
+  const tile = await stateItem(page, 'Layout Tile')
+    .locator('> div[aria-hidden="true"] > div')
+    .evaluate((swatch) => ({
+      repeat: getComputedStyle(swatch).backgroundRepeat,
+      size: getComputedStyle(swatch).backgroundSize,
+    }))
+  return {
+    well: [Math.round(box?.width ?? 0), Math.round(box?.height ?? 0)],
+    sampleWidth: Math.round(sampleBox?.width ?? 0),
+    wordsInWell: (await well.innerText()).trim(),
+    words: await sampleText(page, 'Well with a picture'),
+    tile,
+  }
+}
+
+/**
+ * Names what a key draws that is not the well of its variant: a variant with a thumbnail has a 96 by 64px well with its
+ * name beside it and no chip; a variant with a whole-row well has a well as wide as its sample, 80px tall, with the
+ * chip in it.
+ *
+ * @param read - What the key draws.
+ * @param kind - The variant's well: `thumbnail` (compact, preview, presets) or `row` (gallery, quick change).
+ * @returns One line for each fault; none when the key draws the variant's own part.
+ */
+function wellKeyFaultsOf(
+  read: WellKeyRead,
+  kind: 'thumbnail' | 'row',
+): string[] {
+  const faults: string[] = []
+  // A thumbnail's well is 96 by 64 and holds no words; a row's well fills its sample, 80px tall, and holds the chip
+  if (kind === 'thumbnail') {
+    if (read.well[0] !== 96 || read.well[1] !== 64) {
+      faults.push(`the well is ${read.well.join(' by ')}px, not 96 by 64`)
+    }
+    if (read.wordsInWell !== '') {
+      faults.push(`the thumbnail holds "${read.wordsInWell}"`)
+    }
+  } else {
+    if (read.well[0] !== read.sampleWidth || read.well[1] !== 80) {
+      faults.push(
+        `the well is ${read.well.join(' by ')}px, not the sample's width by 80`,
+      )
+    }
+    if (read.wordsInWell !== 'Dunes') {
+      faults.push(`the well holds "${read.wordsInWell}", not the chip "Dunes"`)
+    }
+  }
+  // The picture's name is in the sample, in the well or beside it
+  if (read.words !== 'Dunes') {
+    faults.push(`the sample says "${read.words}", not "Dunes"`)
+  }
+  // The Tile layout repeats its picture at the live tile's share of the window
+  if (read.tile.repeat !== 'repeat' || read.tile.size !== '25px auto') {
+    faults.push(`the Tile layout is ${read.tile.repeat} at ${read.tile.size}`)
+  }
+  return faults
+}
+
+for (const { variant, kind } of [
+  { variant: 'image-well--compact', kind: 'thumbnail' },
+  { variant: 'image-well--preview', kind: 'thumbnail' },
+  { variant: 'image-well--presets', kind: 'thumbnail' },
+  { variant: 'image-well--gallery', kind: 'row' },
+  { variant: 'image-well--quick-change', kind: 'row' },
+] as const) {
+  test(`the key of ${variant} draws the well of this variant (${kind}) and a Tile layout that repeats its picture`, async ({
+    page,
+  }) => {
+    // Arrange
+    await openSpecimen(page, variant)
+
+    // Act
+    const faults = wellKeyFaultsOf(await readWellKey(page), kind)
+
+    // Assert
+    expect(faults).toEqual([])
+  })
+}
+
+test('the well key read names a wide well with a chip in a variant that has a thumbnail, and a thumbnail in a variant that has a whole row', async ({
+  page,
+}) => {
+  // Arrange
+  const keyOf = (wellStyle: string, inside: string, beside: string): string =>
+    `<!doctype html><body style="margin: 0"><section aria-labelledby="states-heading"><h2 id="states-heading">States</h2><ul style="width: 300px"><li><h3>Well with a picture</h3><div aria-hidden="true"><div class="relative" style="${wellStyle}">${inside}</div>${beside}</div></li><li><h3>Layout Tile</h3><div aria-hidden="true"><div style="background-repeat: repeat; background-size: 25px auto; width: 40px; height: 40px"></div></div></li></ul></section></body>`
+  const wideWithChip = keyOf('width: 300px; height: 80px', 'Dunes', '')
+  const thumbnail = keyOf('width: 96px; height: 64px', '', '<span>Dunes</span>')
+
+  // Act
+  await page.setContent(wideWithChip)
+  const wideRead = await readWellKey(page)
+  await page.setContent(thumbnail)
+  const thumbnailRead = await readWellKey(page)
+
+  // Assert
+  expect(wellKeyFaultsOf(wideRead, 'thumbnail')).toEqual([
+    'the well is 300 by 80px, not 96 by 64',
+    'the thumbnail holds "Dunes"',
+  ])
+  expect(wellKeyFaultsOf(wideRead, 'row')).toEqual([])
+  expect(wellKeyFaultsOf(thumbnailRead, 'row')).toEqual([
+    "the well is 96 by 64px, not the sample's width by 80",
+    'the well holds "", not the chip "Dunes"',
+  ])
+  expect(wellKeyFaultsOf(thumbnailRead, 'thumbnail')).toEqual([])
+})
+
 test('the autoplay key draws the clip and the control of each state, with the poster words the live clip says', async ({
   page,
 }) => {

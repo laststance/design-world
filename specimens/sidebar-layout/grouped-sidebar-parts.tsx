@@ -177,7 +177,7 @@ export function SidebarSections({
                         state.currentId === page.id ? 'page' : undefined
                       }
                       className={PAGE_ROW_CLASS}
-                      href={`#${page.id}`}
+                      href="#"
                       onClick={(event) => {
                         event.preventDefault()
                         choose(page.id)
@@ -201,7 +201,7 @@ export function SidebarSections({
             <a
               aria-current={state.currentId === row.id ? 'page' : undefined}
               className={`${PAGE_ROW_CLASS} px-2`}
-              href={`#${row.id}`}
+              href="#"
               onClick={(event) => {
                 event.preventDefault()
                 choose(row.id)

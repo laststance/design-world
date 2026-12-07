@@ -128,7 +128,8 @@ function ResourceRow({
   onRemove,
 }: ResourceRowProps): ReactElement {
   return (
-    <li className={ROW_CLASS}>
+    // The row is the place its title's link leads to, so that the link points at a place that is on the page
+    <li className={ROW_CLASS} id={resource.id}>
       <span
         aria-hidden="true"
         className="grid size-9 shrink-0 place-items-center rounded-lg bg-white/10 text-stone-200"

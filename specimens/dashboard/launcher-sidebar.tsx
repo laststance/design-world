@@ -88,7 +88,7 @@ export function LauncherSidebar({
                 <a
                   aria-current="page"
                   className={NAV_ROW_CLASS}
-                  href="#home"
+                  href="#"
                   onClick={(event) => {
                     event.preventDefault()
                     dispatch({ type: 'announce', message: 'You are on Home.' })
@@ -130,7 +130,7 @@ export function LauncherSidebar({
                   <li key={child}>
                     <a
                       className={`${NAV_ROW_CLASS} font-normal`}
-                      href={`#${child.toLowerCase().replaceAll(' ', '-')}`}
+                      href="#"
                       onClick={(event) => {
                         event.preventDefault()
                         dispatch({
@@ -151,7 +151,7 @@ export function LauncherSidebar({
       <div className="mt-auto flex flex-col gap-0.5 border-t border-neutral-200 pt-2">
         <a
           className={NAV_ROW_CLASS}
-          href="#settings"
+          href="#"
           onClick={(event) => {
             event.preventDefault()
             dispatch({ type: 'announce', message: 'Settings would open here.' })

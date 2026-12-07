@@ -12,24 +12,6 @@ const MS_PER_PAGE = 5_000
 /** The specimens' pages: bare documents whose client-only island draws the specimen after the page has loaded. */
 const SPECIMEN_PAGE = /^\/specimens\//u
 
-/**
- * The specimens' pages whose made-up application holds anchors to places that are not on the page (a docs sidebar's
- * entries, a launcher's rail, a list's rows; `#edit-closed` of the review page is a missing id on purpose, so that a press
- * leaves the `:target`): 63 anchors on 8 pages, left to #383. The page is read once its specimen is drawn, and the links
- * of these pages to their own page are the ones left out of the rule. The list only shrinks: the test after the parts
- * fails for a page of it that holds no such anchor any more.
- */
-const PAGES_WITH_PLACEHOLDER_ANCHORS: readonly string[] = [
-  '/specimens/check-answers--review-page',
-  '/specimens/dashboard--launcher-home',
-  '/specimens/data-table--tabbed-selectable-table',
-  '/specimens/holy-grail-layout--docs-three-column',
-  '/specimens/list--resource-list-with-undo',
-  '/specimens/progress-bar--setup-wait-with-tip',
-  '/specimens/sidebar-layout--grouped-collapsible-sidebar',
-  '/specimens/toast--promo-card-corner-close',
-]
-
 /** One link of a page: where it stands, and where it leads. */
 interface Link {
   readonly from: string
@@ -187,20 +169,6 @@ async function readPlacesOnOtherPages(
 }
 
 /**
- * Says whether a link is an anchor of a page of {@link PAGES_WITH_PLACEHOLDER_ANCHORS} to a place of that page.
- *
- * @param link - The link.
- * @returns Whether the rule leaves it out.
- */
-function isPlaceholderAnchor({ from, path, place }: Link): boolean {
-  return (
-    place !== '' &&
-    PAGES_WITH_PLACEHOLDER_ANCHORS.includes(from) &&
-    withoutFinalSlash(path) === from
-  )
-}
-
-/**
  * Names the links that lead nowhere: to an address that does not answer, or to a place that is not on its page.
  *
  * @param links - The links of a part of the build's pages.
@@ -214,14 +182,10 @@ function deadLinksAmong(
   placesOn: ReadonlyMap<string, ReadonlySet<string>>,
 ): string[] {
   return links
-    .filter(({ from, path, place }) => {
+    .filter(({ path, place }) => {
       // An address that does not answer has no place, so a link to it is dead
       if (answers.get(path)?.isOk !== true) {
         return true
-      }
-      // An anchor of a listed page to a place of its own page is left to #383
-      if (isPlaceholderAnchor({ from, path, place })) {
-        return false
       }
       // A link to the page, or to a file that is no page (a Markdown copy, a variant's JSON, a still), has no place but
       // itself; any other link needs its place on the page
@@ -265,31 +229,6 @@ for (const part of pagesInParts(builtAddresses('.html'))) {
     expect(deadLinks).toEqual([])
   })
 }
-
-test('each specimen page left to #383 still holds an anchor to a place that is not on it, so that the list only shrinks', async ({
-  page,
-}) => {
-  // Arrange
-  test.setTimeout(MS_PER_PAGE * PAGES_WITH_PLACEHOLDER_ANCHORS.length)
-  const withoutPlaceholder: string[] = []
-
-  // Act
-  // Each listed page, read once its specimen is drawn
-  for (const address of PAGES_WITH_PLACEHOLDER_ANCHORS) {
-    await openWholePage(page, address)
-    const read = await readOpenPage(page, address)
-    const holdsOne = read.links.some(
-      (link) => isPlaceholderAnchor(link) && !read.places.has(link.place),
-    )
-    // A page that holds none is no longer left to #383
-    if (!holdsOne) {
-      withoutPlaceholder.push(address)
-    }
-  }
-
-  // Assert
-  expect(withoutPlaceholder).toEqual([])
-})
 
 test('the review build holds the pages that the links of the site lead to, from the home page to a specimen', () => {
   // Arrange

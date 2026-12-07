@@ -105,7 +105,7 @@ export default function PromoCorner({
                 <a
                   className={ACTION_CLASS}
                   data-specimen-start=""
-                  href="#promo-note"
+                  href="#"
                   onClick={(event) => {
                     // The link is a stand-in: the page stays where it is and says what a real one would do
                     event.preventDefault()

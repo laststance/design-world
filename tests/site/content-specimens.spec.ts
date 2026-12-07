@@ -539,6 +539,8 @@ const ADDRESS_WINDOWS = [342, 390, 768, 1280] as const
 interface ContactPlace {
   /** How many lines the address takes. */
   readonly lines: number
+  /** How many lines each part of the address (each run of its text, between two `<wbr>`) takes: a part never breaks. */
+  readonly partLines: readonly number[]
   /** Whether the address and the button share no space: one is left of the other, or above it. */
   readonly isClearOfButton: boolean
   /** Whether the address stays inside its row. */
@@ -575,6 +577,22 @@ async function contactPlace(page: Page): Promise<ContactPlace> {
         .filter((rect) => rect.width > 0)
         .map((rect) => Math.round(rect.top)),
     ).size
+    // Each part of the address (a run of its text, ended by a `<wbr>` or the end) is read alone: a break inside a part, in
+    // the middle of "northquay", is a part on two lines, which the lines of the whole address would not tell from a break
+    // between two parts
+    const partLines = Array.from(address.childNodes)
+      .filter(
+        (node) => node.nodeType === Node.TEXT_NODE && node.textContent !== '',
+      )
+      .map((node) => {
+        const part = document.createRange()
+        part.selectNodeContents(node)
+        return new Set(
+          Array.from(part.getClientRects())
+            .filter((rect) => rect.width > 0)
+            .map((rect) => Math.round(rect.top)),
+        ).size
+      })
     const pressed = button.getBoundingClientRect()
     const inside = row.getBoundingClientRect()
     // Half a pixel is the browser's rounding of a box
@@ -582,6 +600,7 @@ async function contactPlace(page: Page): Promise<ContactPlace> {
     const isAboveButton = words.bottom <= pressed.top + 0.5
     return {
       lines,
+      partLines,
       isClearOfButton: isLeftOfButton || isAboveButton,
       isInsideRow: words.right <= inside.right + 0.5,
       button: isLeftOfButton ? 'beside' : 'under',
@@ -611,6 +630,7 @@ test('description list wraps the address of its summary list only before the @, 
         width,
         {
           lines: place.lines,
+          partLines: place.partLines,
           isClearOfButton: place.isClearOfButton,
           isInsideRow: place.isInsideRow,
           button: place.button,
@@ -620,29 +640,65 @@ test('description list wraps the address of its summary list only before the @, 
   ).toEqual({
     '342': {
       lines: 2,
+      partLines: [1, 1],
       isClearOfButton: true,
       isInsideRow: true,
       button: 'beside',
     },
     '390': {
       lines: 2,
+      partLines: [1, 1],
       isClearOfButton: true,
       isInsideRow: true,
       button: 'beside',
     },
     '768': {
       lines: 1,
+      partLines: [1, 1],
       isClearOfButton: true,
       isInsideRow: true,
       button: 'beside',
     },
     '1280': {
       lines: 1,
+      partLines: [1, 1],
       isClearOfButton: true,
       isInsideRow: true,
       button: 'beside',
     },
   })
+})
+
+/**
+ * A made-up Contact row in a fixed monospace face, so that the place of a break does not depend on the machine's fonts:
+ * the address is 200px wide beside its button, `<wbr>` before the `@` and the given style on the address.
+ *
+ * @param addressStyle - The style of the address.
+ * @returns The page's HTML.
+ */
+function contactRowWith(addressStyle: string): string {
+  return `<!doctype html><body style="margin: 0; font: 16px/20px monospace"><dl id="dl-summary" style="margin: 0"><div class="srow" style="display: flex; gap: 8px"><dt>Contact</dt><dd class="addr" style="flex: none; width: 200px; margin: 0; ${addressStyle}">noor.haddad<wbr>@northquay.example</dd><dd class="act" style="margin: 0"><button type="button">Change</button></dd></div></dl></body>`
+}
+
+test('the address read tells a break inside "northquay" from a break before the @, which the lines of the whole address alone do not', async ({
+  page,
+}) => {
+  // protects=the read of the Contact row names a part of the address that breaks inside itself; fails_when=a page whose address breaks anywhere ("word-break: break-all") reads like one that breaks only before the @; no_claim=the real page, which the test above reads
+  // Arrange
+  await page.setViewportSize({ width: 600, height: 400 })
+
+  // Act
+  await page.setContent(contactRowWith(''))
+  const breaksBeforeTheAt = await contactPlace(page)
+  await page.setContent(contactRowWith('word-break: break-all'))
+  const breaksAnywhere = await contactPlace(page)
+
+  // Assert
+  expect([breaksBeforeTheAt.lines, breaksBeforeTheAt.partLines]).toEqual([
+    2,
+    [1, 1],
+  ])
+  expect([breaksAnywhere.lines, breaksAnywhere.partLines]).toEqual([2, [1, 2]])
 })
 
 test('description list stands every row of its summary list at one height, so that no button drops under its value, at 342, 390, 768 and 1280 px', async ({

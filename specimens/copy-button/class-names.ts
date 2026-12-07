@@ -54,7 +54,7 @@ export const CODE_BLOCK_CLASS =
 
 /** The command's text: monospace, wrapping inside the box and never widening it. */
 export const CODE_TEXT_CLASS =
-  'min-w-0 flex-1 py-2.5 font-mono text-[13px] leading-5 break-all whitespace-pre-wrap text-neutral-100 selection:bg-sky-400/40'
+  'min-w-0 flex-1 py-2.5 font-mono text-[13px] leading-5 break-normal whitespace-pre-wrap text-neutral-100 selection:bg-sky-400/40'
 
 /** The row that holds a field and its button side by side, and drops the button under the field on a phone. */
 export const FIELD_ROW_CLASS = 'flex flex-wrap items-center gap-2'

@@ -868,8 +868,14 @@ test('a lit tray tile shows a hover of its own, and a press that differs from it
   // Arrange
   await openSpecimen(page, 'tray', 1280)
   const tile = restCell(page).locator('label.tile:has(input:checked)').first()
+  // The look once the tile's transitions have ended, on their own timeline: each animation of the tile says when it is finished
   const look = async (): Promise<string> =>
-    await tile.evaluate((box) => {
+    await tile.evaluate(async (box) => {
+      // Reading a style resolves it, and so starts the transition
+      void getComputedStyle(box).backgroundColor
+      await Promise.all(
+        box.getAnimations().map(async (animation) => animation.finished),
+      )
       const style = getComputedStyle(box)
       return `${style.backgroundColor} ${style.borderTopColor}`
     })
@@ -883,10 +889,8 @@ test('a lit tray tile shows a hover of its own, and a press that differs from it
   await page.mouse.move(0, 0)
   const rest = await look()
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
-  await page.waitForTimeout(300)
   const hovered = await look()
   await page.mouse.down()
-  await page.waitForTimeout(300)
   const pressed = await look()
   await page.mouse.up()
 
