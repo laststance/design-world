@@ -652,6 +652,16 @@
   .sp .primary.is-open {
     background: #1b6b3a;
   }
+  /* A button that stays lit (the routine is saved) shows a hover of its own, a shade lighter, and a press after it: the
+     plain hover and press stand under the rule above and would show nothing on it */
+  @media (hover: hover) {
+    .sp details[open] .primary:hover {
+      background: #23844c;
+    }
+  }
+  .sp details[open] .primary:active {
+    background: #0f3d21;
+  }
   .sp .done .n::after {
     content: counter(n) ' tasks will be added every day from tomorrow.';
   }
