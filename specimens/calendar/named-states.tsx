@@ -8,6 +8,8 @@ import {
   EVENT_DOT_CLASS,
   OUTSIDE_DAY_CLASS,
   PINNED_DAY_CLASS,
+  SAMPLE_DAY_BOX_CLASS,
+  SAMPLE_RANGE_CLASS,
 } from './class-names.ts'
 
 /** What {@link DaySample} draws. */
@@ -52,15 +54,17 @@ function DaySample({
   hasEvents = false,
 }: DaySampleProps): ReactElement {
   return (
-    <span
-      className={`${DAY_SHAPE_CLASS} ${DAY_LOOK_CLASS} ${PINNED_DAY_CLASS[pinned]}`}
-      data-chosen={isChosen ? '' : undefined}
-      data-in-range={isInRange ? '' : undefined}
-      data-today={isToday ? '' : undefined}
-      data-unavailable={isUnavailable ? '' : undefined}
-    >
-      {number}
-      {hasEvents ? <span className={EVENT_DOT_CLASS} /> : null}
+    <span className={SAMPLE_DAY_BOX_CLASS}>
+      <span
+        className={`${DAY_SHAPE_CLASS} ${DAY_LOOK_CLASS} ${PINNED_DAY_CLASS[pinned]}`}
+        data-chosen={isChosen ? '' : undefined}
+        data-in-range={isInRange ? '' : undefined}
+        data-today={isToday ? '' : undefined}
+        data-unavailable={isUnavailable ? '' : undefined}
+      >
+        {number}
+        {hasEvents ? <span className={EVENT_DOT_CLASS} /> : null}
+      </span>
     </span>
   )
 }
@@ -118,7 +122,7 @@ export const NAMED_STATES: readonly NamedState[] = [
     description:
       'In range mode the first and last day fill and the days between are tinted. A range never holds a day that is unavailable.',
     sample: (
-      <span className="grid grid-cols-3 gap-0.5">
+      <span className={SAMPLE_RANGE_CLASS}>
         <DaySample isChosen number={7} />
         <DaySample isInRange number={8} />
         <DaySample isChosen number={9} />
@@ -137,7 +141,11 @@ export const NAMED_STATES: readonly NamedState[] = [
     name: 'Outside the month',
     description:
       'The last days of the month before and the first days of the next keep every week whole. They are faint numbers, not buttons.',
-    sample: <span className={OUTSIDE_DAY_CLASS}>29</span>,
+    sample: (
+      <span className={SAMPLE_DAY_BOX_CLASS}>
+        <span className={OUTSIDE_DAY_CLASS}>29</span>
+      </span>
+    ),
   },
   {
     id: 'events',

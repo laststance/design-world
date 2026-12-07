@@ -56,9 +56,12 @@ export const CLEAR_ALL_CLASS =
 export const NO_FILTERS_CLASS =
   'flex min-h-11 items-center text-sm text-neutral-300'
 
-/** The count line, which a polite live region carries and the focus can land on. */
+/**
+ * The count line, which a polite live region carries and the focus can land on. Its numbers change in place as a filter is
+ * added or taken away, so they are tabular: the line keeps its width (the review of #218, `pr218-mi-102`).
+ */
 export const COUNT_CLASS =
-  'mt-3 text-sm font-medium text-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
+  'mt-3 text-sm font-medium text-neutral-100 tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
 
 /** The grid of results. */
 export const RESULTS_CLASS =
@@ -87,16 +90,23 @@ export const SAMPLE_KEY_CLASS = 'lg:[&_ul]:grid-cols-2'
 /** The pinned samples of the state key: a small row of chips, a picture of the state. */
 export const SAMPLE_CLASS = 'grid gap-2 text-xs text-neutral-200'
 
-/** A row of pinned chips in a sample. */
-export const SAMPLE_ROW_CLASS = 'flex min-h-8 flex-wrap items-center gap-1.5'
+/** A row of pinned chips in a sample: as tall as the live list of chips, with the same gap between them. */
+export const SAMPLE_ROW_CLASS = 'flex min-h-11 flex-wrap items-center gap-2'
 
-/** One pinned chip in a sample. */
+/**
+ * One pinned chip in a sample: the live chip's box (44 px tall, round, the sky border and fill, 16px of room before its
+ * words and 12px after its cross) less what the pointer and the keyboard add, since a sample is a picture.
+ */
 export const SAMPLE_CHIP_CLASS =
-  'rounded-full border border-sky-300/60 bg-sky-950 px-2.5 py-1 text-sky-100'
+  'inline-flex h-11 items-center gap-2 rounded-full border border-sky-300/60 bg-sky-950 pr-3 pl-4 text-sm text-sky-100'
 
-/** The pinned room of a removed chip in a sample: the chip's shape, dashed and empty, 4 rem wide. */
+/** The pinned room of a removed chip in a sample: the live room's box (a chip's height), dashed and empty, 4 rem wide. */
 export const SAMPLE_ROOM_CLASS =
-  'h-[1.625rem] w-16 rounded-full border border-dashed border-white/15'
+  'h-11 w-16 shrink-0 rounded-full border border-dashed border-white/15'
+
+/** The Clear all button in a sample: the live button's box, less the pointer's and the keyboard's looks. */
+export const SAMPLE_CLEAR_ALL_CLASS =
+  'inline-flex h-11 min-w-11 items-center justify-center rounded-md border border-white/20 px-4 text-sm font-medium text-neutral-50'
 
 /** The line under a sample: what tells the state apart. */
 export const SAMPLE_CODE_CLASS =

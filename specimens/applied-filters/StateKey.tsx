@@ -5,8 +5,12 @@ import { StateKeyList } from '../shared/StateKeyList.tsx'
 import type { NamedState } from '../shared/StateKeyList.tsx'
 
 import {
+  CHIP_CROSS_CLASS,
+  CLEAR_ROW_CLASS,
+  NO_FILTERS_CLASS,
   SAMPLE_CHIP_CLASS,
   SAMPLE_CLASS,
+  SAMPLE_CLEAR_ALL_CLASS,
   SAMPLE_CODE_CLASS,
   SAMPLE_KEY_CLASS,
   SAMPLE_ROOM_CLASS,
@@ -24,8 +28,8 @@ interface SampleProps {
 }
 
 /**
- * A row of applied filters pinned in one state, for the state key: the chips as the page draws them, and the words that
- * tell the state apart. It is a picture, so it holds nothing that takes focus.
+ * A row of applied filters pinned in one state, for the state key: the chips as the page draws them, Clear all under them
+ * while any chip is in force, and the words that tell the state apart. It is a picture, so it holds nothing that takes focus.
  *
  * @param props - The chips, the line under the picture and whether a removed chip's room stands.
  * @returns The sample.
@@ -34,14 +38,25 @@ function Sample({ chips, code, hasRoom = false }: SampleProps): ReactElement {
   return (
     <div className={SAMPLE_CLASS}>
       <div className={SAMPLE_ROW_CLASS}>
+        {/* With no chip the live row says so in words, in a line as tall as a chip */}
+        {chips.length === 0 ? (
+          <p className={NO_FILTERS_CLASS}>No filters applied.</p>
+        ) : null}
         {chips.map((chip) => (
           <span className={SAMPLE_CHIP_CLASS} key={chip}>
-            {chip} ×
+            {chip}
+            <span className={CHIP_CROSS_CLASS}>×</span>
           </span>
         ))}
         {/* The room of a chip that went, which no other chip has slid into */}
         {hasRoom ? <span className={SAMPLE_ROOM_CLASS} /> : null}
       </div>
+      {/* Every chip in force has its Clear all under it, in a row of its own, as the live row has */}
+      {chips.length === 0 ? null : (
+        <div className={CLEAR_ROW_CLASS}>
+          <span className={SAMPLE_CLEAR_ALL_CLASS}>Clear all</span>
+        </div>
+      )}
       <code className={SAMPLE_CODE_CLASS}>{code}</code>
     </div>
   )
@@ -53,7 +68,7 @@ const NAMED_STATES: readonly NamedState[] = [
     id: 'none',
     name: 'No filters',
     description:
-      'The row is empty but keeps its height, and the count line says that every item shows.',
+      'The row says so in words and keeps its height, and the count line says that every item shows.',
     sample: (
       <Sample chips={[]} code={'Showing 12 of 12 items\nrow height kept'} />
     ),

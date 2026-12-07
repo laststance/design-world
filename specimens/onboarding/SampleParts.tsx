@@ -5,6 +5,7 @@ import {
   SAMPLE_BUTTON_BASE_CLASS,
   SAMPLE_CARD_CLASS,
   SAMPLE_ROW_CLASS,
+  SAMPLE_ROW_END_CLASS,
   SEGMENTS_CLASS,
   SEGMENT_CLASS,
 } from './class-names.ts'
@@ -48,6 +49,8 @@ interface SampleButtonSpec {
   readonly name: string
   /** Its pinned look. */
   readonly look: keyof typeof PINNED_CLASS
+  /** Whether the button stands at the row's right end, in the group that the live card pushes there. */
+  readonly isEnd?: boolean
 }
 
 /** What {@link SampleCard} draws. */
@@ -70,7 +73,7 @@ interface SampleCardProps {
 
 /**
  * A panel held still in one state, for a state key: the count, the progress segments, a heading, a line of words and the
- * buttons the state has, each in its own pinned look.
+ * buttons the state has, each in its own pinned look. A button marked `isEnd` stands in a group at the row's right end.
  *
  * Both onboarding keys draw their panel samples with it.
  *
@@ -112,11 +115,25 @@ export function SampleCard({
         <p className="text-xs text-neutral-300">{words}</p>
       )}
       <div className={SAMPLE_ROW_CLASS}>
-        {buttons.map((button) => (
-          <SampleButton key={button.name} look={button.look}>
-            {button.name}
-          </SampleButton>
-        ))}
+        {buttons
+          .filter((button) => button.isEnd !== true)
+          .map((button) => (
+            <SampleButton key={button.name} look={button.look}>
+              {button.name}
+            </SampleButton>
+          ))}
+        {/* Back and Next stand together at the right end of the row, as on the live card */}
+        {buttons.some((button) => button.isEnd === true) ? (
+          <div className={SAMPLE_ROW_END_CLASS}>
+            {buttons
+              .filter((button) => button.isEnd === true)
+              .map((button) => (
+                <SampleButton key={button.name} look={button.look}>
+                  {button.name}
+                </SampleButton>
+              ))}
+          </div>
+        ) : null}
       </div>
     </div>
   )

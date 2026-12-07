@@ -542,12 +542,12 @@ test.describe('the inspector with the keyboard', { tag: '@desktop' }, () => {
       'Panel with nothing selected',
       'Panel with one pack',
       'Panel with several',
+      'Delete asks again',
       'Panel as a sheet on a phone',
       'Context menu',
       'Action hover',
       'Action focus',
       'Action press',
-      'Delete asks again',
       'Locked pack skipped',
       'Empty list',
     ])

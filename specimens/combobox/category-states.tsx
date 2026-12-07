@@ -7,31 +7,19 @@ import {
   CATEGORY_FIELD_CLASS,
   COMBOBOX_HINT_CLASS,
   CREATE_OPTION_CLASS,
-  DOT_CLASS,
-  DOT_SHAPE_CLASS,
   OPTION_CLASS,
 } from './category-class-names.ts'
-import type { CategoryColor } from './category-model.ts'
+import {
+  Dot,
+  SampleDeleteRow,
+  SampleManager,
+  SampleRenameRow,
+  SampleViewRow,
+} from './manager-samples.tsx'
 
 /** The sentence under the States heading of the two category variants. */
 export const CATEGORY_STATES_INTRO =
   'Every state of the category control, held still and named. Use the control above to see each one as it happens.'
-
-/** What {@link Dot} draws. */
-interface DotProps {
-  /** The dot's colour. */
-  readonly color: CategoryColor
-}
-
-/**
- * A category's dot, for a sample.
- *
- * @param props - The colour.
- * @returns The dot.
- */
-function Dot({ color }: DotProps): ReactElement {
-  return <span className={`${DOT_SHAPE_CLASS} ${DOT_CLASS[color]}`} />
-}
 
 /** What {@link FieldSample} draws. */
 interface FieldSampleProps {
@@ -238,64 +226,28 @@ export const PICKER_FOOTER_STATES: readonly NamedState[] = [
     name: 'Manager open',
     description:
       'A modal dialog with a field and Add, and a row for each category with its entry count, Rename and Delete; Escape closes it and the focus returns to the picker.',
-    sample: (
-      <div className="flex w-full flex-col gap-2 rounded-xl border border-white/10 bg-neutral-900 p-3 text-sm">
-        <strong>Manage categories</strong>
-        <div className="flex items-center gap-2">
-          <Dot color="blue" />
-          General
-          <span className="ml-auto text-xs text-neutral-300">7 entries</span>
-        </div>
-        <div className="flex items-center gap-2">
-          <Dot color="orange" />
-          Studio
-          <span className="ml-auto text-xs text-neutral-300">3 entries</span>
-        </div>
-      </div>
-    ),
+    sample: <SampleManager />,
   },
   {
     id: 'row-default',
     name: 'Default row',
     description:
       "The default category has a Rename button and no Delete button, since a deleted category's entries need somewhere to go.",
-    sample: (
-      <div className="flex items-center gap-2 text-sm">
-        <Dot color="blue" />
-        General
-        <span className="rounded border border-white/20 px-2 py-1 text-xs">
-          Rename
-        </span>
-      </div>
-    ),
+    sample: <SampleViewRow color="blue" count={7} isDefault name="General" />,
   },
   {
     id: 'row-rename',
     name: 'Row being renamed',
     description:
       'Rename turns the row into a field with five colour buttons, each named by its colour, and Save and Cancel; Enter saves and Escape cancels.',
-    sample: (
-      <div className="flex items-center gap-2 text-sm">
-        <span className="rounded-md border border-white/20 px-2 py-1">
-          Studio
-        </span>
-        <Dot color="blue" />
-        <Dot color="orange" />
-        <Dot color="purple" />
-      </div>
-    ),
+    sample: <SampleRenameRow />,
   },
   {
     id: 'row-delete',
     name: 'Delete asks first',
     description:
       'Delete turns the row into a question that leads with what survives: the category is removed and its entries move to General. The focus is on Cancel.',
-    sample: (
-      <p className="w-full text-sm">
-        <strong>Studio</strong> will be removed. Your entries stay: they move to{' '}
-        <strong>General</strong>.
-      </p>
-    ),
+    sample: <SampleDeleteRow />,
   },
   ...SHARED_STATES,
 ]

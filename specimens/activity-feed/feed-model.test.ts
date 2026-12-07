@@ -226,6 +226,24 @@ test('once every page is loaded a filter that matches nothing says the history h
   expect(text).toBe("No mentions anywhere in this workspace's history.")
 })
 
+test('a chip pressed after the first load failed keeps the status line on the failure the error box shows', () => {
+  // Arrange
+  const armed = feedReducer(initialFeedState(), { type: 'toggle-failure' })
+  const failed = run(
+    [{ type: 'reload' }, { type: 'settle', requestId: 1 }],
+    armed,
+  )
+
+  // Act
+  const next = feedReducer(failed, { type: 'filter', filter: 'mentions' })
+
+  // Assert
+  expect(next.error).toBe('reload')
+  expect(next.message).toBe(
+    'Could not load the feed. Press Try again to ask once more.',
+  )
+})
+
 test('the All chip shows every event and counts them', () => {
   // Arrange
   const filtered = feedReducer(initialFeedState(), {

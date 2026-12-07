@@ -48,9 +48,28 @@ export const OUTLINE_BUTTON_CLASS = `flex min-h-10 any-pointer-coarse:min-h-11 c
 /** The page's main action: the one dark filled button, whose plus takes 2px less room on its side than its words do. */
 export const MAIN_BUTTON_CLASS = `flex min-h-10 any-pointer-coarse:min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-neutral-900 pr-4 pl-3.5 text-sm font-medium text-white hover:bg-neutral-700 ${ANSWER_CLASS}`
 
-/** The banner: a wide gradient with concentric circles drawn at its end. */
+/**
+ * The banner: a flat ink surface, the colour of the page's main button, with three folded sheets drawn at its end. It is the
+ * launcher's own art, since the studio is called Foldwork, in place of a stock gradient with circles (the review of #279,
+ * `pr279-dr-102`).
+ */
 export const BANNER_CLASS =
-  'relative isolate overflow-hidden rounded-2xl bg-linear-to-r from-violet-700 to-blue-700 p-6 text-white'
+  'relative isolate overflow-hidden rounded-2xl bg-neutral-900 p-6 text-white'
+
+/** The place of the three sheets: the banner's end, from 1024px, behind the words. */
+export const BANNER_SHEETS_CLASS =
+  'absolute top-1/2 right-10 -z-10 hidden h-44 w-64 -translate-y-1/2 lg:block'
+
+/**
+ * One folded sheet: a page with its foot corner cut and the cut folded back, drawn by a clip path and no picture. Each sheet
+ * has its place, its turn and its paper colour, which the banner sets.
+ */
+export const BANNER_SHEET_CLASS =
+  'absolute h-36 w-28 [clip-path:polygon(0_0,100%_0,100%_72%,72%_100%,0_100%)]'
+
+/** The fold of a sheet: the corner that was cut, turned over, in a darker tone of the paper. */
+export const BANNER_FOLD_CLASS =
+  'absolute right-0 bottom-0 size-[28%] [clip-path:polygon(0_0,100%_0,0_100%)]'
 
 /** A button on the banner: a pale one and an outlined one. */
 export const BANNER_BUTTON_CLASS = `flex min-h-10 any-pointer-coarse:min-h-11 cursor-pointer items-center justify-center rounded-xl px-4 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${PRESS_CLASS} motion-safe:transition-colors motion-safe:duration-150`

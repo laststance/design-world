@@ -19,6 +19,33 @@ export const PHASE_NAMES: Readonly<Record<ClipPhase, string>> = {
   held: 'Held',
 }
 
+/**
+ * Words the poster frame, the line over a clip that is not moving.
+ *
+ * The clip draws it over its foot, and the state key's samples draw the same words over theirs.
+ *
+ * @param phase - The state of the clip.
+ * @returns The words; none while the clip plays.
+ *
+ * @example
+ * ```ts
+ * posterOf('blocked') // => 'Waiting for a press: the browser refused sound.'
+ * ```
+ */
+export function posterOf(phase: ClipPhase): string {
+  // Each state that does not move says why it does not
+  switch (phase) {
+    case 'paused':
+      return 'Paused.'
+    case 'blocked':
+      return 'Waiting for a press: the browser refused sound.'
+    case 'held':
+      return 'Waiting: reduced motion is on.'
+    case 'playing':
+      return ''
+  }
+}
+
 /** Everything the clip's rules know. */
 interface ClipState {
   /** What the page asked for when it loaded. */

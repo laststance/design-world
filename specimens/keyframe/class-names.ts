@@ -110,9 +110,19 @@ export const REDUCED_NOTE_CLASS =
 export const MINI_TRACK_CLASS =
   'relative block h-10 w-36 rounded-md border border-white/15 bg-neutral-950'
 
-/** A keyframe's diamond in a picture of the key. */
+/**
+ * A keyframe's diamond in a picture of the key: the shape, with no fill. The fill is one of the two below, never both,
+ * because two background classes on one element are settled by the order of the style sheet and the filled one lost
+ * (the review of #220, `pr220-dr-101`).
+ */
 export const MINI_DIAMOND_CLASS =
-  'absolute top-5 block size-3 -translate-x-1/2 rotate-45 border-2 border-amber-300 bg-neutral-950'
+  'absolute top-5 block size-3 -translate-x-1/2 rotate-45 border-2 border-amber-300'
+
+/** The fill of a diamond that is not selected: the track's own dark, so that only its edge shows. */
+export const MINI_DIAMOND_HOLLOW_CLASS = 'bg-neutral-950'
+
+/** The fill of the selected diamond: filled amber, as the live keyframe is while it holds the selection. */
+export const MINI_DIAMOND_FILLED_CLASS = 'bg-amber-300'
 
 /** The playhead in a picture of the key. */
 export const MINI_PLAYHEAD_CLASS =

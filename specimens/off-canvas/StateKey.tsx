@@ -31,6 +31,8 @@ interface MiniWindowProps {
  */
 function MiniWindow({ kind }: MiniWindowProps): ReactElement {
   const isInline = kind === 'inline'
+  // A panel half out of the window shows its right half: its mark stands in that half, so that the window's edge cuts nothing
+  const isMoving = kind === 'opening' || kind === 'closing'
   return (
     <span className={MINI_FRAME_CLASS} data-sample={kind}>
       <span className="flex h-full">
@@ -59,7 +61,7 @@ function MiniWindow({ kind }: MiniWindowProps): ReactElement {
             className={`absolute inset-0 bg-black ${MINI_SCRIM_CLASS[kind]}`}
           />
           <span
-            className={`absolute inset-y-0 left-0 grid w-14 place-items-center border-r border-white/20 bg-neutral-800 text-[13px] text-neutral-300 ${MINI_PANEL_CLASS[kind]}`}
+            className={`absolute inset-y-0 left-0 grid w-14 border-r border-white/20 bg-neutral-800 text-[13px] text-neutral-300 ${isMoving ? 'items-center justify-items-end pr-2' : 'place-items-center'} ${MINI_PANEL_CLASS[kind]}`}
           >
             {kind === 'opening' ? (
               <ArrowIcon className="size-3" direction="right" />

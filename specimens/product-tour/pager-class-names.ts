@@ -96,5 +96,6 @@ export const SAMPLE_COUNT_CLASS =
 export const SAMPLE_CARD_CLASS =
   'flex w-full flex-col gap-1.5 rounded-lg bg-neutral-100 p-1.5 text-xs text-neutral-950'
 
-/** The small picture of a sample card. */
-export const SAMPLE_PICTURE_CLASS = 'aspect-video w-full rounded bg-neutral-300'
+/** The small picture of a sample card: the frame of the live step's picture, clipped, which the drawn scene fills. */
+export const SAMPLE_PICTURE_CLASS =
+  'relative aspect-video w-full overflow-hidden rounded bg-neutral-300'
