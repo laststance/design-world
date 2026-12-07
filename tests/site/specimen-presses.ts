@@ -523,20 +523,20 @@ function faultsOfPress(
 ): string[] {
   const faults: string[] = []
   // A control that took itself away leaves with its popup, which moves as it goes: it is no move of a control that stays
-  const movedPx =
-    hasLeft || answered.isGone ? 0 : Math.round(answered.topPx - prepared.topPx)
+  const stays = !hasLeft && !answered.isGone
+  const movedPx = stays ? Math.round(answered.topPx - prepared.topPx) : 0
   const scrolledPx = Math.round(answered.scrollTopPx - prepared.scrollTopPx)
   // A control that has moved more than a settling and no longer holds the point is no longer what the pointer is on
   const hasLeftThePointer =
     kind === 'controls' &&
     Math.abs(movedPx) > LARGEST_SETTLING_MOVE_PX &&
     !answered.holdsPoint
-  // The window that scrolled has moved all of what lay under the pointer, a control that is gone or not
-  if (
-    Math.abs(movedPx) > LARGEST_MOVE_PX ||
-    Math.abs(scrolledPx) > LARGEST_MOVE_PX ||
-    hasLeftThePointer
-  ) {
+  // A control that stays says it by its own place, whatever scrolled; one that is gone leaves only the window to say it
+  const hasThrown = stays
+    ? Math.abs(movedPx) > LARGEST_MOVE_PX || hasLeftThePointer
+    : Math.abs(scrolledPx) > LARGEST_MOVE_PX
+  // A press that threw what it was made on from under the pointer is named
+  if (hasThrown) {
     faults.push(
       `${prepared.description} ${kind === 'links' ? 'leads inside the page and' : 'was pressed and'} moves ${String(movedPx)}px (the window scrolled ${String(scrolledPx)}px)`,
     )

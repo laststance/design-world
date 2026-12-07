@@ -141,6 +141,7 @@ function scrollOffsetsAround(
   const seen = new Set<Element>()
   // The link's boxes and the place's boxes, from each one up to the document
   for (const start of [link, target]) {
+    // Each box above it, up to the document
     for (let box = start.parentElement; box !== null; box = box.parentElement) {
       // The document's own scroller is the window, and a box is read once
       if (box === view.document.scrollingElement || seen.has(box)) {
@@ -237,7 +238,7 @@ function keepScrollThroughJump(
  *   something else already answered, a press with a modifier key or with another button, a link with a `target`, and
  *   a link in an `inert` part.
  *
- * Called by the specimen host once the specimen has mounted (the way `revealFocusedElements` is), and undone when the
+ * Called by the specimen host once the specimen has mounted (the way {@link revealFocusedElements} is), and undone when the
  * host unmounts.
  *
  * @param view - The window of the specimen's document.

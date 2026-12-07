@@ -373,25 +373,26 @@ test('leaves the window alone when a link says its scroll is the subject', async
 
 test('puts a box that scrolls back where it stood, with the window', async () => {
   // Arrange
-  openPage(
-    '<main id="sp-top"><div id="box"><a id="show" href="#result">Show</a><p id="result">The result</p></div></main>',
-  )
-  const box = document.querySelector<HTMLElement>('#box')
+  openPage('<main id="sp-top"></main>')
+  const box = document.createElement('div')
+  const link = document.createElement('a')
+  link.id = 'show'
+  link.href = '#result'
+  const result = document.createElement('p')
+  result.id = 'result'
+  box.append(link, result)
+  document.querySelector('main')?.append(box)
   // A box that scrolls: happy-dom lays out nothing, so the test gives it a height to scroll and a place
   Object.defineProperty(box, 'scrollHeight', { value: 900 })
   Object.defineProperty(box, 'clientHeight', { value: 300 })
   const boxScrolls = vi.fn()
-  if (box !== null) {
-    box.scrollTop = 120
-    box.scrollTo = boxScrolls
-  }
+  box.scrollTop = 120
+  box.scrollTo = boxScrolls
   standWindowAt(0)
 
   // Act
   isPressHeld('#show')
-  if (box !== null) {
-    box.scrollTop = 600
-  }
+  box.scrollTop = 600
   await jumpWindowTo(0)
 
   // Assert
