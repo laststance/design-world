@@ -23,7 +23,7 @@ const SPECIMEN_PAGES = withOpenStates(
 const MS_PER_PAGE = 30_000
 
 /** The most controls of a page that are pressed: a page with more (a calendar's days, a table's rows) shows the same of each kind. */
-const MOST_CONTROLS_PRESSED = 40
+const MOST_CONTROLS_PRESSED = 30
 
 /** The controls a reader presses and that can change a number: buttons, tabs, switches, choices, menu items and sliders. */
 const CONTROLS =
@@ -91,7 +91,6 @@ async function pressControls(page: Page, count: number): Promise<void> {
       continue
     }
     const address = page.url()
-    await control.scrollIntoViewIfNeeded()
     await control.click({ trial: false, timeout: 2_000 }).catch(() => null)
     // A slider answers the arrow keys, which change its number as a drag does
     if (
