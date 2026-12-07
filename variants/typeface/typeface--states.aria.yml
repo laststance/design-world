@@ -3,19 +3,19 @@
   - paragraph:
     - code: "font-family: ui-serif, Georgia, serif"
   - paragraph: Rag 123
-  - paragraph: Send the March invoice to the design team today and check that each task has an owner.
+  - paragraph: Send the March invoice today.
   - paragraph: Serif letters carry small feet on their strokes.
   - heading "Sans-serif" [level=2]
   - paragraph:
     - code: "font-family: system-ui, sans-serif"
   - paragraph: Rag 123
-  - paragraph: Send the March invoice to the design team today and check that each task has an owner.
+  - paragraph: Send the March invoice today.
   - paragraph: Sans-serif letters end plainly.
   - heading "Monospace" [level=2]
   - paragraph:
     - code: "font-family: ui-monospace, monospace"
   - paragraph: Rag 123
-  - paragraph: Send the March invoice to the design team today and check that each task has an owner.
+  - paragraph: Send the March invoice today.
   - paragraph: Monospace letters all take the same width.
   - 'heading "Try it: pick a family" [level=2]'
   - group "Family of the paragraph":
