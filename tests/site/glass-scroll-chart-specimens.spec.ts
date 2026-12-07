@@ -1289,15 +1289,14 @@ test('the chartjunk specimen has no axe violation arrived and with all six marks
 const REVIEW = 'check-answers--review-page'
 
 /**
- * The four Change links a reader can follow, by their names for a screen reader, with the panel each leads to. The fifth
- * row's link ("Change delivery date") is a picture of the focus held on, `inert` as every copy of a state is, so nobody
- * can press it.
+ * The three Change links a reader can follow, by their names for a screen reader, with the panel each leads to. The two
+ * rows below them ("Change delivery notes" and "Change delivery date") are pictures of the hover and the focus held on,
+ * `inert` as every copy of a state is, so nobody can press them.
  */
 const CHANGES = [
   { link: 'Change full name', panel: 'change-name' },
   { link: 'Change email address', panel: 'change-email' },
   { link: 'Add phone number', panel: 'change-phone' },
-  { link: 'Change delivery notes', panel: 'change-notes' },
 ]
 
 /**
@@ -1370,7 +1369,8 @@ test('following a Change link moves no link by more than 40 px and neither scrol
   expect(Math.max(...followed.map(({ scrolled }) => scrolled))).toBe(0)
   expect(Math.max(...followed.map(({ growth }) => growth))).toBe(0)
   expect(followed.every(({ isPanelInside }) => isPanelInside)).toBe(true)
-  expect(followed).toHaveLength(16)
+  // Three live links in each of four windows: the rows that hold a state still (hover, focus) are inert pictures, no links to follow
+  expect(followed).toHaveLength(12)
 })
 
 test(

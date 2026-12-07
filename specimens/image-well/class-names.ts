@@ -52,7 +52,7 @@ export const SPINNER_CLASS =
   'size-6 rounded-full border-2 border-white/30 border-t-white motion-safe:animate-spin'
 
 /** The line under the well that says what it holds. */
-export const CAPTION_CLASS = 'text-sm text-neutral-300'
+export const CAPTION_CLASS = 'text-sm text-neutral-300 tabular-nums'
 
 /** The line under the well that says why a file was turned away: rose text led by an exclamation mark. */
 export const REFUSAL_CLASS =

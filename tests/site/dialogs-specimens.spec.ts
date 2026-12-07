@@ -149,7 +149,28 @@ async function boxOf(
   target: Locator,
 ): Promise<{ x: number; y: number; width: number; height: number }> {
   await settle(target.page())
-  const box = await target.boundingBox()
+  let box = await target.boundingBox()
+  // A sheet that a script slides (no CSS animation says so) is read again until it stands where it stood a frame before
+  for (let frame = 0; frame < 60; frame += 1) {
+    const next = await target.boundingBox()
+    await target.page().evaluate(
+      async () =>
+        new Promise<void>((resolve) => {
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              resolve()
+            })
+          })
+        }),
+    )
+    const stands =
+      next !== null && box !== null && Math.abs(next.y - box.y) < 0.5
+    box = next
+    // It has stopped
+    if (stands) {
+      break
+    }
+  }
   // An element with no box is not there to be measured
   if (box === null) {
     throw new Error('The element has no box on the page.')
