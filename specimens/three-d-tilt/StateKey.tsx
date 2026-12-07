@@ -1,10 +1,12 @@
 import { memo } from 'react'
 import type { ReactElement } from 'react'
 
-import { ControlFace } from '../shared/ControlFace.tsx'
+import { ArrowIcon } from '../shared/popup-icons.tsx'
 import { StateKeyList } from '../shared/StateKeyList.tsx'
 import type { NamedState } from '../shared/StateKeyList.tsx'
+import { PINNED_CONTROL_CLASS } from '../shared/transport-class-names.ts'
 
+import { TILT_FACE_CLASS } from './class-names.ts'
 import { MiniCard } from './MiniCard.tsx'
 import { FLAT, MAX_TILT_DEG, stepTilt, tiltFromPoint } from './tilt-model.ts'
 
@@ -36,6 +38,38 @@ const MAX_POSE = tiltFromPoint(
   MINI_WIDTH_PX,
   MINI_HEIGHT_PX,
 )
+
+/**
+ * The Face right button held in one look: the box, the arrow and the words of the live button of {@link TiltControls}
+ * (the arrow the page draws, not a chevron), with the look held on by plain classes instead of by the pointer or the
+ * keyboard. It is a picture, so it takes no focus.
+ *
+ * The key draws it for the limit, hover, focus and press.
+ *
+ * @param props - The look the button is held in.
+ * @returns The picture of the button.
+ *
+ * @example
+ * ```tsx
+ * <FaceRight look="hover" />
+ * ```
+ */
+function FaceRight({
+  look,
+}: {
+  /** The look the button is held in: a key of {@link PINNED_CONTROL_CLASS}. */
+  readonly look: keyof typeof PINNED_CONTROL_CLASS
+}): ReactElement {
+  return (
+    <span
+      className={`${TILT_FACE_CLASS} ${PINNED_CONTROL_CLASS[look]}`}
+      data-face={look}
+    >
+      <ArrowIcon className="size-4" direction="right" />
+      Face right
+    </span>
+  )
+}
 
 /**
  * The states of the 3D tilt specimen, named. The card above shows each of them as it happens; here each is held still beside
@@ -95,28 +129,28 @@ const NAMED_STATES: readonly NamedState[] = [
     name: 'At the limit',
     description:
       'The card is turned as far as it goes that way, so the button turns dashed and dim and keeps its place in the tab order.',
-    sample: <ControlFace icon="next" label="Face right" look="disabled" />,
+    sample: <FaceRight look="disabled" />,
   },
   {
     id: 'hover',
     name: 'Hover',
     description:
       'The pointer is over a button: its border and its surface get lighter. A touch screen has no hover.',
-    sample: <ControlFace icon="next" label="Face right" look="hover" />,
+    sample: <FaceRight look="hover" />,
   },
   {
     id: 'focus',
     name: 'Focus',
     description:
       'The keyboard is on the card or on a button: a white outline stands off its edge.',
-    sample: <ControlFace icon="next" label="Face right" look="focus" />,
+    sample: <FaceRight look="focus" />,
   },
   {
     id: 'press',
     name: 'Press',
     description:
       'A mouse button or a finger is down on a button: it turns darker and its border brighter.',
-    sample: <ControlFace icon="next" label="Face right" look="press" />,
+    sample: <FaceRight look="press" />,
   },
 ]
 
