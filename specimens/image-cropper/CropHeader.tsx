@@ -1,5 +1,7 @@
 import type { ReactElement } from 'react'
 
+import { holdFigures } from '../shared/hold-figures.ts'
+
 import { STATUS_PANEL_CLASS } from './class-names.ts'
 
 /** What {@link CropHeader} draws. */
@@ -65,7 +67,8 @@ export function CropHeader({
           </span>
         </p>
         <p className="mt-1 text-sm text-neutral-100 tabular-nums" role="status">
-          {message}
+          {/* Tabular figures are wider than the proportional ones, so each number keeps its unit on one line */}
+          {holdFigures(message)}
         </p>
         <p hidden id={readoutId}>
           {sentence}
