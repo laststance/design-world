@@ -1,6 +1,8 @@
 import { Button } from '@base-ui/react/button'
 import type { ReactElement } from 'react'
 
+import { useMediaMatch } from '../shared/use-media-match.ts'
+
 import {
   ICON_COPY_CLASS,
   LABEL_COPY_CLASS,
@@ -87,7 +89,8 @@ interface CopyResultLineProps {
 /**
  * The line under a copy button that says in words what the press did. It is a polite live region that stays on the page
  * (a region added with its text is often not announced), so a screen reader hears the result once, and it keeps its
- * height while empty so that nothing jumps.
+ * height while empty so that nothing jumps. After a refusal it names the keys that copy by hand, or, where the main pointer is
+ * a finger, the touch and hold that does.
  *
  * Each section of the specimen draws one under its button.
  *
@@ -103,9 +106,11 @@ export function CopyResultLine({
   phase,
   subject,
 }: CopyResultLineProps): ReactElement {
+  // A phone has no Ctrl or Command key: its line says to touch and hold the selected text
+  const isTouchScreen = useMediaMatch('(pointer: coarse)')
   return (
     <p className={RESULT_LINE_CLASS} role="status">
-      {announcementFor(phase, subject)}
+      {announcementFor(phase, subject, isTouchScreen)}
     </p>
   )
 }

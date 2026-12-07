@@ -124,13 +124,17 @@ export function SuggestionCard({
           </button>
         </div>
       ) : (
-        <button
-          className={SCHEDULER_ANSWER_CLASS}
-          onClick={onPutAway}
-          type="button"
-        >
-          <span>Stop</span>
-        </button>
+        // Stop stands in a row of its own, as Yes and No do: a button that is a direct child of the card's column would take
+        // its height from `flex-1` and be a 22px strip
+        <div className="flex gap-2">
+          <button
+            className={SCHEDULER_ANSWER_CLASS}
+            onClick={onPutAway}
+            type="button"
+          >
+            <span>Stop</span>
+          </button>
+        </div>
       )}
     </section>
   )

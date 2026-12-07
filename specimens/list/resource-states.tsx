@@ -3,7 +3,11 @@ import type { ReactElement } from 'react'
 import { ScreenIcon } from '../shared/screen-icons.tsx'
 import type { NamedState } from '../shared/StateKeyList.tsx'
 
-/** A pinned row with its look held on by plain classes; the three buttons show or hide with it. */
+/**
+ * A pinned row with its look held on by plain classes; the three buttons show or hide with it. The row is named by a
+ * short title ("Tide tables"): in a column of the key, 100px wide at 1280px beside three buttons, the live row's title
+ * broke over two lines, where the live row holds it on one (`pr279-dr-101`, `pr279-wd-103`).
+ */
 function RowSample({
   look,
   hasActions,
@@ -25,7 +29,7 @@ function RowSample({
         </span>
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="text-sm font-medium text-stone-100">
-            Notes on tide tables
+            Tide tables
           </span>
           <span className="text-xs text-stone-400">Web page</span>
         </span>
@@ -82,7 +86,7 @@ export const RESOURCE_STATES: readonly NamedState[] = [
       'No question was asked: the row went at once and a message with Undo stands under the list for eight seconds, longer while it is hovered or focused.',
     sample: (
       <div className="flex items-center gap-2 rounded-xl border border-white/15 bg-stone-800 py-1 pr-1 pl-4 text-sm text-stone-100">
-        <span className="flex-1">Removed Notes on tide tables</span>
+        <span className="flex-1">Removed Tide tables</span>
         <span className="flex min-h-10 items-center gap-2 rounded-lg bg-amber-300 px-3 font-semibold text-stone-950">
           <ScreenIcon className="size-4" name="undo" />
           Undo

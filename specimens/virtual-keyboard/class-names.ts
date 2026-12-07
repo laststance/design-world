@@ -22,16 +22,26 @@ export const FIELD_LABEL_CLASS = 'text-sm font-medium text-neutral-100'
 export const FIELD_CLASS =
   'min-h-11 w-full rounded-lg border border-white/20 bg-neutral-900 px-3 py-2 text-base text-neutral-50 placeholder:text-neutral-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white data-raised:border-sky-300'
 
-/** The line under a field that shows the two attributes the real field carries. */
-export const ATTRIBUTE_LINE_CLASS = 'text-xs text-neutral-300'
+/**
+ * The line under a field that shows the two attributes the real field carries. The two chips are the items of a row that
+ * wraps, a gap apart in both directions: set in a line of text, a chip is taller than the line (a 13px mono face with its
+ * padding) and the second chip of a wrapped line stood 5px over the first (`pr265-dr-101`).
+ */
+export const ATTRIBUTE_LINE_CLASS =
+  'flex flex-wrap gap-x-2 gap-y-1.5 text-xs text-neutral-300'
 
 /** One attribute as code: a quiet chip. */
 export const ATTRIBUTE_CODE_CLASS =
   'rounded bg-white/10 px-1.5 py-0.5 font-mono text-[13px] text-neutral-100'
 
-/** The place the keyboard is raised in: under the fields, on a darker panel. It keeps its height whether raised or put away. */
+/**
+ * The place the keyboard is raised in: under the fields, on a darker panel. It keeps its height whether raised or put
+ * away. While it is raised it sticks to the foot of the scroller, as a device's keyboard lies over the foot of its screen
+ * (`data-raised`), so that a press on a field in view moves nothing: the keys come up where the window ends and the field
+ * stays under the pointer (`pr265-wd-105`; a field that the keys would cover is scrolled out from behind them).
+ */
 export const KEYBOARD_ZONE_CLASS =
-  'relative min-h-[17.5rem] rounded-b-2xl border-t border-white/15 bg-neutral-800'
+  'relative min-h-[17.5rem] rounded-b-2xl border-t border-white/15 bg-neutral-800 data-raised:sticky data-raised:bottom-0 data-raised:z-10 data-raised:shadow-[0_-12px_24px_rgb(0_0_0/0.45)]'
 
 /** What the zone says while the keyboard is put away. */
 export const KEYBOARD_PLACEHOLDER_CLASS =

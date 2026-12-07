@@ -112,11 +112,12 @@ const NAMED_STATES: readonly NamedState[] = [
   {
     id: 'press',
     name: 'Follow-up press',
-    description: 'The follow-up darkens while it is held down.',
+    description:
+      'The follow-up takes a deeper blue ground than under the pointer and darkens while it is held down.',
     sample: (
       <span className={SAMPLE_HOST_CLASS}>
         <SampleToast
-          goLook="brightness-[.82]"
+          goLook="bg-blue-100 brightness-[.82]"
           message="Orchard moved to the trash"
         />
       </span>

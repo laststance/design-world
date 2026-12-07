@@ -18,12 +18,15 @@ import {
 } from './undo-class-names.ts'
 import { undoToastWords } from './undo-model.ts'
 import type { UndoToast } from './undo-model.ts'
+import type { ToastPhase } from './use-toast-layers.ts'
 import type { useToastLifetime } from './use-toast-lifetime.ts'
 
 /** What {@link UndoToastCard} draws. */
 interface UndoToastCardProps {
   /** The toast on screen. */
   readonly toast: UndoToast
+  /** Whether the toast is coming in, standing in its place or going out; one that goes is out of reach. */
+  readonly phase: ToastPhase
   /** Whether the toast's timer is waiting under the pointer or the focus. */
   readonly isPaused: boolean
   /** The handlers that hold the timer, from the lifetime hook. */
@@ -40,32 +43,39 @@ interface UndoToastCardProps {
  * The undo toast: a white card with a green disc and a bold message, the close control at the top-right, and, for a move,
  * a row of its own under the message with two follow-ups that are buttons (one goes to where the workspace went, one
  * brings it back). The toast of a restore only says so. The box holds the timer while the pointer is over it or the focus
- * is inside it.
+ * is inside it. A toast that is going out is `inert` and hidden from assistive technology from its first frame, holds no
+ * timer and draws over the toast that replaces it.
  *
  * The undo toast specimen draws it inside its live region.
  *
- * @param props - The toast, whether it is paused, the hold handlers and what each control does.
+ * @param props - The toast, where it is in its life, whether it is paused, the hold handlers and what each control does.
  * @returns The card.
  *
  * @example
  * ```tsx
- * <UndoToastCard holdProps={holdProps} isPaused={false} onClose={close} onGoToTrash={go} onRestore={restore} toast={toast} />
+ * <UndoToastCard holdProps={holdProps} isPaused={false} onClose={close} onGoToTrash={go} onRestore={restore} phase="shown" toast={toast} />
  * ```
  */
 export function UndoToastCard({
   toast,
+  phase,
   isPaused,
   holdProps,
   onGoToTrash,
   onRestore,
   onClose,
 }: UndoToastCardProps): ReactElement {
+  const isLeaving = phase === 'leaving'
   return (
     <div
+      aria-hidden={isLeaving ? true : undefined}
       className={CARD_CLASS}
       data-kind={toast.kind}
       data-paused={isPaused ? '' : undefined}
-      {...holdProps}
+      data-phase={phase}
+      inert={isLeaving}
+      // A toast that is going out holds no timer
+      {...(isLeaving ? {} : holdProps)}
     >
       <div className={MESSAGE_ROW_CLASS}>
         <span aria-hidden="true" className={MARK_CLASS}>

@@ -33,6 +33,13 @@ export const LIST_SCROLLER_CLASS = `min-h-0 flex-1 overflow-y-auto px-3 pb-6 md:
 export const ROW_CLASS =
   'group/row relative flex min-h-14 items-center gap-3 rounded-xl px-2 hover:bg-white/5 has-focus-visible:bg-white/5 motion-safe:transition-colors motion-safe:duration-150'
 
+/**
+ * The room of a row that a press has just removed: as tall as the row was (a style), empty and dashed, with the row's
+ * shape. It is no control, so the point that pressed the row's Remove button holds nothing to press until the pointer has
+ * left the list.
+ */
+export const ROOM_CLASS = 'rounded-xl border border-dashed border-white/15'
+
 /** The title of a row, a fake link: a shade lighter under the pointer and a darker one while pressed. */
 export const ROW_LINK_CLASS = `flex min-h-11 min-w-0 flex-1 flex-col justify-center rounded-lg hover:bg-white/10 ${ANSWER_CLASS}`
 

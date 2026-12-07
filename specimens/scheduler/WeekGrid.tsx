@@ -108,7 +108,7 @@ export default function WeekGrid({
             {/* Once the card is away, a button brings it back so that it can be tried again */}
             {state.suggestion === 'dismissed' ? (
               <button
-                className={SCHEDULER_BUTTON_CLASS}
+                className={`${SCHEDULER_BUTTON_CLASS} whitespace-nowrap`}
                 onClick={() => {
                   dispatch({ type: 'offer' })
                 }}

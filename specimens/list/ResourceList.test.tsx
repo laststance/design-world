@@ -144,3 +144,72 @@ test('draws three sections for the Studio board and leaves the Archive as a dash
   expect(sections).toHaveLength(3)
   expect(archive?.textContent).toContain('Nothing in Archive yet.')
 })
+
+/**
+ * Presses a control the way a mouse does: a click whose `detail` counts one press, which the keyboard's click lacks.
+ *
+ * @param target - The control.
+ */
+async function pressWithMouse(target: HTMLElement): Promise<void> {
+  await act(async () => {
+    target.dispatchEvent(
+      new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }),
+    )
+  })
+}
+
+test('a row that a mouse press removes leaves its dashed room, so that the next row keeps its place under the pointer', async () => {
+  // Arrange
+  const placeOfNext = (): number =>
+    Array.from(container.querySelectorAll('section li')).findIndex((row) =>
+      row.textContent.includes('Paper weights compared'),
+    )
+  const before = placeOfNext()
+
+  // Act
+  await pressWithMouse(
+    find('button', 'Remove A short history of signage from Reading'),
+  )
+
+  // Assert
+  expect(before).toBe(2)
+  expect(placeOfNext()).toBe(2)
+  expect(container.querySelectorAll('li[data-room]')).toHaveLength(1)
+})
+
+test('a row that the keyboard removes leaves no room and the next row moves up, since the focus has gone to it', async () => {
+  // Arrange
+  const next = 'Remove Paper weights compared from Reading'
+
+  // Act
+  await press(find('button', 'Remove A short history of signage from Reading'))
+
+  // Assert
+  expect(container.querySelectorAll('li[data-room]')).toHaveLength(0)
+  expect(document.activeElement?.getAttribute('aria-label')).toBe(next)
+})
+
+test('after Remove the focus stays in the list, on the next row, and never goes to Undo in the foot slot', async () => {
+  // Arrange
+  const remove = find('button', 'Remove Notes on tide tables from Reading')
+
+  // Act
+  await pressWithMouse(remove)
+
+  // Assert
+  expect(document.activeElement?.getAttribute('aria-label')).toBe(
+    'Remove A short history of signage from Reading',
+  )
+  expect(document.activeElement?.textContent).not.toBe('Undo')
+})
+
+test('the last row of a section that is removed leaves the focus on the list, so that it never falls to the page', async () => {
+  // Arrange
+  await press(find('button', 'Remove Colour contrast checker from Tools'))
+
+  // Act
+  await press(find('button', 'Remove Print order form from Tools'))
+
+  // Assert
+  expect(document.activeElement?.getAttribute('aria-label')).toBe('Resources')
+})

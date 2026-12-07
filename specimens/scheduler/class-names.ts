@@ -35,8 +35,12 @@ const SCHEDULER_GLASS_CLASS =
 export const SCHEDULER_LAYOUT_CLASS =
   'flex flex-col gap-4 p-4 lg:flex-row lg:items-start'
 
-/** The rail: the calendars and what the last press did. */
-export const SCHEDULER_RAIL_CLASS = `${SCHEDULER_GLASS_CLASS} flex w-full flex-col gap-3 rounded-2xl p-3 max-lg:order-2 lg:w-56 lg:shrink-0`
+/**
+ * The rail: the calendars and what the last press did. From 1024 px it is 15 rem wide (it was 14), the room that "Show the
+ * suggestion again" needs on one line (`pr251-wd-102`: the button broke into two lines at 1024 and 1280 px, in a rail whose
+ * 200 px held 204 px of label and edge).
+ */
+export const SCHEDULER_RAIL_CLASS = `${SCHEDULER_GLASS_CLASS} flex w-full flex-col gap-3 rounded-2xl p-3 max-lg:order-2 lg:w-60 lg:shrink-0`
 
 /** The board: the toolbar and the grid. */
 export const SCHEDULER_BOARD_CLASS = `${SCHEDULER_GLASS_CLASS} min-w-0 flex-1 rounded-2xl max-lg:order-1`

@@ -93,7 +93,7 @@ export const CATALOGUE_STATES: readonly NamedState[] = [
         <span className="grid size-11 place-items-center rounded-lg border border-dashed border-neutral-300 bg-white text-neutral-500">
           <ScreenIcon className="size-5" name="chevron-left" />
         </span>
-        Page 1 of 10
+        <span className="tabular-nums">Page 1 of 5</span>
         <span className="grid size-11 place-items-center rounded-lg border border-neutral-300 bg-white">
           <ScreenIcon className="size-5" name="chevron-right" />
         </span>

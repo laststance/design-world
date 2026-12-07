@@ -2,6 +2,7 @@ import { useEffect, useReducer, useRef, useState } from 'react'
 import type { ReactElement } from 'react'
 
 import { AppScreen } from '../shared/AppScreen.tsx'
+import { neighbourOf } from '../shared/list-neighbour.ts'
 import { StateKeyList } from '../shared/StateKeyList.tsx'
 
 import { AddPopover } from './resource-add.tsx'
@@ -16,8 +17,10 @@ import {
   initialResourceState,
   resourceReducer,
 } from './resource-model.ts'
+import type { Resource, ResourceSection } from './resource-model.ts'
 import { SectionBlock, ToastSlot } from './resource-parts.tsx'
 import { RESOURCE_STATES } from './resource-states.tsx'
+import { useHeldRooms } from './use-held-rooms.ts'
 
 /** How long a removal's message waits for Undo before it goes, in milliseconds; a hover or the focus holds it. */
 const TOAST_MS = 8000
@@ -26,7 +29,10 @@ const TOAST_MS = 8000
  * List, Resource list with row actions and Undo: a made-up board of saved resources in titled sections. Hovering a row, or
  * reaching it with the keyboard, shows three icon buttons (send, edit, remove) whose tooltips name the list they act on;
  * on a phone and a touch screen they are always shown. Remove asks no question: the row goes at once and a message under
- * the list offers Undo for eight seconds, held while it is hovered or focused, and Undo puts the row back in its place.
+ * the list offers Undo for eight seconds, held while it is hovered or focused, and Undo puts the row back in its place. A
+ * row that a press removes leaves its room standing, empty and dashed, until the pointer leaves the list (a finger's: 1.5
+ * seconds later), so that the Remove button of the next row never slides under the point that was pressed; the focus goes
+ * to the next row's Remove button and the window scrolls nowhere.
  * Edit opens a small dialog with the focus in the note, each section has a menu of its own (add a note, delete the section,
  * which Undo brings back too), Add resource opens a popover with sources at its start and results at its end, and an empty
  * section is a dashed zone. Nothing is sent or saved.
@@ -52,6 +58,9 @@ export default function ResourceList(): ReactElement {
   const [popupHost, setPopupHost] = useState<HTMLDivElement | null>(null)
   const scrollerRef = useRef<HTMLDivElement>(null)
   const previousRemoval = useRef(state.removal)
+  // The id of the control that takes the focus once the next draw has put it on the page
+  const pendingFocusId = useRef<string | null>(null)
+  const { rooms, holdRoom, boxProps } = useHeldRooms()
   const board = currentBoardOf(state)
   const editing =
     board.sections
@@ -77,16 +86,21 @@ export default function ResourceList(): ReactElement {
       setIsHeld(false)
     }
   }, [state.removal])
-  // The focus never falls to the page: a removed row's button hands it to Undo, and Undo hands it to the row it brought back
+  // A control that left the page hands the focus on, once its neighbour is there; it scrolls nothing
+  useEffect(() => {
+    const id = pendingFocusId.current
+    pendingFocusId.current = null
+    // Only a draw that follows a removal moves the focus
+    if (id !== null) {
+      document.getElementById(id)?.focus({ preventScroll: true })
+    }
+  })
+  // The focus never falls to the page: when the message went while the focus was on it, it goes to the restored row or to
+  // the list
   useEffect(() => {
     const before = previousRemoval.current
     previousRemoval.current = state.removal
-    // A removal has just been made: Undo is where the reader goes next
-    if (before === null && state.removal !== null) {
-      document.querySelector<HTMLElement>('[data-specimen-start]')?.focus()
-      return
-    }
-    // The message went while the focus was on it, so the focus goes to the restored row or to the list
+    // The message went while the focus was on it, so that nothing the reader can use has the focus any more
     if (
       before !== null &&
       state.removal === null &&
@@ -96,9 +110,41 @@ export default function ResourceList(): ReactElement {
       const restored = document.querySelector<HTMLElement>(
         `a[href="#${restoredId}"]`,
       )
-      ;(restored ?? scrollerRef.current)?.focus()
+      ;(restored ?? scrollerRef.current)?.focus({ preventScroll: true })
     }
   }, [state.removal])
+
+  /**
+   * Removes a row: the focus goes to the Remove button of its neighbour in the section (or to the list when none is left),
+   * and a row that a press removes leaves its room.
+   *
+   * @param resource - The row that goes.
+   * @param section - The section it stands in.
+   * @param removal - How the button was pressed, how tall the row was and the place it stood at.
+   */
+  function removeRow(
+    resource: Resource,
+    section: ResourceSection,
+    removal: { isPress: boolean; heightPx: number; index: number },
+  ): void {
+    const neighbour = neighbourOf(
+      section.resources.map((item) => item.id),
+      resource.id,
+    )
+    pendingFocusId.current =
+      neighbour === null ? 'resources-list' : `remove-${neighbour}`
+    // A press keeps the row's room; the keyboard's focus has moved to the neighbour, and Enter there removes that one
+    if (removal.isPress) {
+      holdRoom({
+        id: resource.id,
+        listId: section.id,
+        index: removal.index,
+        heightPx: removal.heightPx,
+      })
+    }
+    dispatch({ type: 'remove-resource', id: resource.id })
+  }
+
   return (
     <>
       <AppScreen
@@ -138,16 +184,22 @@ export default function ResourceList(): ReactElement {
           <div
             aria-label="Resources"
             className={LIST_SCROLLER_CLASS}
+            id="resources-list"
             ref={scrollerRef}
             role="region"
             tabIndex={0}
+            {...boxProps}
           >
             {board.sections.map((section) => (
               <SectionBlock
                 dispatch={dispatch}
                 key={section.id}
                 onEdit={setEditingId}
+                onRemove={(resource, removal) => {
+                  removeRow(resource, section, removal)
+                }}
                 popupHost={popupHost}
+                rooms={rooms}
                 section={section}
               />
             ))}

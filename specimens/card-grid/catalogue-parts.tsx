@@ -85,7 +85,7 @@ interface ConnectorCardProps {
  * One card: a tinted round tile, the name as a button whose box covers the whole card, and a description clamped to three
  * lines. The tile's tint and drawing tell the cards apart without pictures.
  *
- * The scroller draws twelve of them to a page.
+ * The scroller draws twenty-four of them to a page.
  *
  * @param props - The connector and the press handler.
  * @returns The card's list item.
@@ -135,7 +135,7 @@ interface PagerProps {
 }
 
 /**
- * The pager pinned under the grid: Previous, "Page 2 of 10" and Next. A button with no page that way says
+ * The pager pinned under the grid: Previous, "Page 2 of 5" and Next. A button with no page that way says
  * `aria-disabled` and stays a stop of the Tab path, so the focus never falls to the page when the first or the last page
  * is reached with it.
  *
@@ -168,7 +168,7 @@ export function Pager({ page, pageCount, dispatch }: PagerProps): ReactElement {
       </button>
       <p
         aria-live="polite"
-        className="min-w-28 text-center text-sm font-medium text-neutral-900"
+        className="min-w-28 text-center text-sm font-medium text-neutral-900 tabular-nums"
       >
         Page {page} of {pageCount}
       </p>

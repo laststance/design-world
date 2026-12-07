@@ -368,14 +368,14 @@ test('the catalogue narrows to a category, counts what is left and goes back to 
   await page.setViewportSize({ width: 1280, height: 720 })
   await openSpecimen(page, CATALOGUE)
   await page.getByRole('button', { name: 'Next page' }).click()
-  await expect(page.getByText('Page 2 of 10')).toBeVisible()
+  await expect(page.getByText('Page 2 of 5')).toBeVisible()
 
   // Act
   await page.getByRole('radio', { name: 'Security' }).check()
 
   // Assert
   await expect(page.getByRole('status')).toContainText('14 connectors')
-  await expect(page.getByText('Page 1 of 2')).toBeVisible()
+  await expect(page.getByText('Page 1 of 1')).toBeVisible()
   await expectNoViolations(page)
 })
 
@@ -770,7 +770,7 @@ test('the menu of a row marks it done and drops it from a tab that shows another
   await expect(page.getByRole('tab', { name: /Blocked/u })).toContainText('2')
 })
 
-test('removing a row of the list takes it away at once with no question, offers Undo with the focus on it, and Undo brings the row back in its place', async ({
+test('removing a row of the list takes it away at once with no question, keeps the focus in the list, offers Undo, and Undo brings the row back in its place', async ({
   page,
 }) => {
   // Arrange
@@ -785,7 +785,14 @@ test('removing a row of the list takes it away at once with no question, offers 
     })
     .click()
   await expect(row).toHaveCount(0)
-  await expect(page.getByRole('button', { name: 'Undo' })).toBeFocused()
+  // The focus goes to the Remove button of the next row, in the list, and never to Undo in the foot, which scrolled the window
+  await expect(
+    page.getByRole('button', {
+      name: 'Remove Paper weights compared from Reading',
+    }),
+  ).toBeFocused()
+  await expect(page.getByRole('button', { name: 'Undo' })).toBeVisible()
+  expect(await page.evaluate(() => window.scrollY)).toBe(0)
   await expectNoViolations(page)
   await page.getByRole('button', { name: 'Undo' }).click()
 

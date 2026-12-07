@@ -10,20 +10,26 @@ import {
   PAGE_HEADING_CLASS,
   QUIET_BUTTON_CLASS,
 } from '../shared/overlay-class-names.ts'
+import { useReducedMotion } from '../shared/use-reduced-motion.ts'
 import type { SpecimenProps } from '../specimen-state.ts'
 
 import {
   HOLD_BOX_CLASS,
   HOLD_ROW_CLASS,
-  LIVE_BOX_CLASS,
   TOAST_SLOT_CLASS,
 } from './toast-class-names.ts'
 import {
   EMPTY_NOTE_CLASS,
   HEADING_ROW_CLASS,
   LIST_CLASS,
+  PLACE_CLASS,
+  PLACE_SPACER_CLASS,
   ROW_CLASS,
+  TRASH_CLASS,
   TRASH_HEADING_CLASS,
+  TRASH_LIST_CLASS,
+  TRASH_RESERVE_CLASS,
+  UNDO_LIVE_BOX_CLASS,
 } from './undo-class-names.ts'
 import {
   initialUndoState,
@@ -32,19 +38,23 @@ import {
   trashedWorkspaces,
   undoReducer,
   visibleWorkspaces,
+  workspacePlaces,
 } from './undo-model.ts'
 import { UndoKey } from './UndoKey.tsx'
 import { UndoToastCard } from './UndoToastCard.tsx'
+import { useToastLayers } from './use-toast-layers.ts'
 import { useToastLifetime } from './use-toast-lifetime.ts'
 
 /**
  * Toast, Undo toast with two follow-ups: a made-up list of workspaces, each with a Move to trash button. The move does
  * not ask first: the workspace leaves the list at once, and a toast says it is done and offers two follow-ups on a row of
  * their own, Go to trash (focus goes to the trash's heading) and Restore (the workspace returns to its own place in the
- * list). The time is ten seconds, waits while the pointer is over the toast or the focus is inside it, and a box turns it
- * off. The trash under the list keeps a Put back button for every workspace, so that the way back outlives the toast.
- * Focus never falls to the page body: it goes to the neighbour of the row that left, to the restored row, or to a
- * heading. A key under the page names every state.
+ * list). The workspace leaves its place standing, empty and dashed, so that no other row slides under the pointer that
+ * pressed the button: a second press there removes nothing. The toast fades and rises in and fades and sinks out in 200ms
+ * (at once for a reader who asked for less motion). The time is ten seconds, waits while the pointer is over the toast or
+ * the focus is inside it, and a box turns it off. The trash under the list keeps a Put back button for every workspace,
+ * so that the way back outlives the toast. Focus never falls to the page body: it goes to the neighbour of the row that
+ * left, to the restored row, or to a heading. A key under the page names every state.
  *
  * Loaded through the specimen registry by the specimen host, on the specimen page of `toast--undo-with-links`. The state
  * a specimen starts in decides whether one workspace starts in the trash with its toast on screen, held.
@@ -81,7 +91,9 @@ export default function UndoLinks({
     },
   })
   const visible = visibleWorkspaces(state)
+  const places = workspacePlaces(state)
   const trashed = trashedWorkspaces(state)
+  const layers = useToastLayers(toast, useReducedMotion())
 
   // A control that left the page hands the focus on, once its replacement is there
   useEffect(() => {
@@ -120,33 +132,44 @@ export default function UndoLinks({
             <p className={EMPTY_NOTE_CLASS}>All are in the trash.</p>
           ) : null}
         </div>
-        {/* The two lists are as tall together whichever way the four workspaces are shared, so that a move moves nothing below */}
+        {/* Every workspace has its place: one that is in the trash leaves its place standing, empty, so that no row slides under the pointer that pressed the row before it */}
         <ul className={LIST_CLASS}>
-          {visible.map((workspace) => (
-            <li className={ROW_CLASS} key={workspace.id}>
-              <span className="font-medium">{workspace.name}</span>
-              <Button
-                aria-label={`Move to trash: ${workspace.name}`}
-                className={QUIET_BUTTON_CLASS}
-                data-specimen-start={
-                  workspace.id === visible[0]?.id ? '' : undefined
-                }
-                id={`move-${workspace.id}`}
-                onClick={() => {
-                  // The row is leaving: the focus goes to its neighbour, or to the heading when none is left
-                  const next = neighbourOf(
-                    visible.map((item) => item.id),
-                    workspace.id,
-                  )
-                  pendingFocusId.current =
-                    next === null ? 'workspaces-heading' : `move-${next}`
-                  dispatch({ type: 'trash', id: workspace.id })
-                }}
+          {places.map(({ workspace, isHere }) =>
+            isHere ? (
+              <li className={ROW_CLASS} key={workspace.id}>
+                <span className="font-medium">{workspace.name}</span>
+                <Button
+                  aria-label={`Move to trash: ${workspace.name}`}
+                  className={QUIET_BUTTON_CLASS}
+                  data-specimen-start={
+                    workspace.id === visible[0]?.id ? '' : undefined
+                  }
+                  id={`move-${workspace.id}`}
+                  onClick={() => {
+                    // The row is leaving: the focus goes to its neighbour, or to the heading when none is left
+                    const next = neighbourOf(
+                      visible.map((item) => item.id),
+                      workspace.id,
+                    )
+                    pendingFocusId.current =
+                      next === null ? 'workspaces-heading' : `move-${next}`
+                    dispatch({ type: 'trash', id: workspace.id })
+                  }}
+                >
+                  <span className={BUTTON_WORDS_CLASS}>Move to trash</span>
+                </Button>
+              </li>
+            ) : (
+              <li
+                aria-hidden="true"
+                className={PLACE_CLASS}
+                data-place={workspace.id}
+                key={workspace.id}
               >
-                <span className={BUTTON_WORDS_CLASS}>Move to trash</span>
-              </Button>
-            </li>
-          ))}
+                <span className={PLACE_SPACER_CLASS} />
+              </li>
+            ),
+          )}
         </ul>
         <label className={HOLD_ROW_CLASS}>
           <input
@@ -177,29 +200,41 @@ export default function UndoLinks({
               <p className={EMPTY_NOTE_CLASS}>The trash is empty.</p>
             ) : null}
           </div>
-          <ul className={LIST_CLASS}>
-            {trashed.map((workspace) => (
-              <li className={ROW_CLASS} key={workspace.id}>
-                <span className="font-medium">{workspace.name}</span>
-                <Button
-                  aria-label={`Put back: ${workspace.name}`}
-                  className={QUIET_BUTTON_CLASS}
-                  onClick={() => {
-                    restore(workspace.id)
-                  }}
-                >
-                  <span className={BUTTON_WORDS_CLASS}>Put back</span>
-                </Button>
-              </li>
-            ))}
-          </ul>
+          <div className={TRASH_CLASS}>
+            {/* An invisible copy of four places gives the trash the height of four rows, so that a row that comes or goes moves nothing */}
+            <ul aria-hidden="true" className={TRASH_RESERVE_CLASS}>
+              {places.map(({ workspace }) => (
+                <li className={PLACE_CLASS} key={workspace.id}>
+                  <span className={PLACE_SPACER_CLASS} />
+                </li>
+              ))}
+            </ul>
+            <ul className={TRASH_LIST_CLASS}>
+              {trashed.map((workspace) => (
+                <li className={ROW_CLASS} key={workspace.id}>
+                  <span className="font-medium">{workspace.name}</span>
+                  <Button
+                    aria-label={`Put back: ${workspace.name}`}
+                    className={QUIET_BUTTON_CLASS}
+                    onClick={() => {
+                      restore(workspace.id)
+                    }}
+                  >
+                    <span className={BUTTON_WORDS_CLASS}>Put back</span>
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          </div>
         </section>
         <div className={TOAST_SLOT_CLASS}>
-          <div className={LIVE_BOX_CLASS} role="status">
-            {toast === null ? null : (
+          <div className={UNDO_LIVE_BOX_CLASS} role="status">
+            {/* A toast that goes out stays under the one that comes, until its move is over */}
+            {layers.map(({ toast: shownToast, phase }) => (
               <UndoToastCard
                 holdProps={holdProps}
                 isPaused={isPaused}
+                key={shownToast.serial}
                 onClose={() => {
                   dispatch({ type: 'close' })
                   // The toast is leaving: the focus goes to the heading of the list, never to the page's body
@@ -209,11 +244,12 @@ export default function UndoLinks({
                   trashHeading.current?.focus()
                 }}
                 onRestore={() => {
-                  restore(toast.workspaceId)
+                  restore(shownToast.workspaceId)
                 }}
-                toast={toast}
+                phase={phase}
+                toast={shownToast}
               />
-            )}
+            ))}
           </div>
         </div>
         <UndoKey />

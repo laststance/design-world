@@ -83,7 +83,7 @@ export const NAMED_STATES: readonly NamedState[] = [
     id: 'failed',
     name: 'Failed',
     description:
-      'The browser refused the clipboard. The button turns rose with a warning glyph, the text is selected, and the line under it says to press Ctrl+C or Command+C.',
+      'The browser refused the clipboard. The button turns rose with a warning glyph, the text is selected, and the line under it says how to copy by hand: Ctrl+C or Command+C with a keyboard, a touch and hold with a finger.',
     sample: <CopySample look="failed" phase="failed" words="Copy failed" />,
   },
   {

@@ -116,8 +116,8 @@ test('the live region says what was copied once copied, and what to do by hand a
   const subject = 'install command'
 
   // Act
-  const copied = announcementFor('copied', subject)
-  const failed = announcementFor('failed', subject)
+  const copied = announcementFor('copied', subject, false)
+  const failed = announcementFor('failed', subject, false)
 
   // Assert
   expect(copied).toBe('Copied the install command to the clipboard.')
@@ -126,13 +126,26 @@ test('the live region says what was copied once copied, and what to do by hand a
   )
 })
 
+test('after a failure the live region of a phone tells to touch and hold the text, since a finger has no Ctrl or Command key', () => {
+  // Arrange
+  const subject = 'invite link'
+
+  // Act
+  const failed = announcementFor('failed', subject, true)
+
+  // Assert
+  expect(failed).toBe(
+    'Could not copy the invite link. It is selected: touch and hold it, then choose Copy.',
+  )
+})
+
 test('the live region stays silent while idle and while copying, so a press is announced once by its result', () => {
   // Arrange
   const subject = 'invite link'
 
   // Act
-  const idle = announcementFor('idle', subject)
-  const copying = announcementFor('copying', subject)
+  const idle = announcementFor('idle', subject, false)
+  const copying = announcementFor('copying', subject, false)
 
   // Assert
   expect(idle).toBe('')
