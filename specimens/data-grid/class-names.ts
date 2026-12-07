@@ -73,7 +73,7 @@ export const ROW_PLACE_CLASS = 'absolute left-0'
 
 /** One row of a record. Hover and selection change its surface, and the cells take the surface over (`bg-inherit`). */
 export const ROW_CLASS =
-  'flex h-11 border-b border-white/10 bg-neutral-950 text-sm text-neutral-100 hover:bg-neutral-800 aria-selected:bg-neutral-700 aria-selected:hover:bg-neutral-700 data-[pinned~=hover]:bg-neutral-800 data-[pinned~=selected]:bg-neutral-700 motion-safe:transition-colors motion-safe:duration-150'
+  'flex h-11 border-b border-white/10 bg-neutral-950 text-sm text-neutral-100 hover:bg-neutral-800 aria-selected:bg-neutral-700 aria-selected:hover:bg-neutral-600 data-[pinned~=hover]:bg-neutral-800 data-[pinned~=selected]:bg-neutral-700 motion-safe:transition-colors motion-safe:duration-150'
 
 /**
  * One cell of a record. The focus is a white line drawn inside the cell's edge; a cell of a read-only column is grey.

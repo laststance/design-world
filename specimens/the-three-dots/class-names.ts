@@ -40,7 +40,7 @@ export const ROW_STATUS_CLASS =
  * circle a little paler; focus draws a white ring off its edge.
  */
 export const DOTS_BUTTON_CLASS =
-  'inline-flex size-11 shrink-0 items-center justify-center rounded-full text-neutral-300 hover:bg-white/10 hover:text-neutral-50 active:bg-white/25 active:text-white data-popup-open:bg-white/20 data-popup-open:text-white data-popup-open:hover:bg-white/20 data-popup-open:active:bg-white/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[background-color,color] motion-safe:duration-150'
+  'inline-flex size-11 shrink-0 items-center justify-center rounded-full text-neutral-300 hover:bg-white/10 hover:text-neutral-50 active:bg-white/25 active:text-white data-popup-open:bg-white/20 data-popup-open:text-white data-popup-open:hover:bg-white/30 data-popup-open:active:bg-white/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[background-color,color] motion-safe:duration-150'
 
 /** The pinned look of each state of the dots button, on the samples of the state key. */
 export const PINNED_DOTS_CLASS = {

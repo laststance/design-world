@@ -2359,7 +2359,9 @@ no list of exceptions kept in a test.
   writes its own (`:has(input:checked):hover`, `:has(input:checked):active`); in a class list, `data-checked:` beats `hover:`
   and the lit hover is `data-checked:hover:` and never the lit colour again (`data-checked:hover:bg-neutral-100` under
   `data-checked:bg-neutral-100` was the shared choice switch, 24 pages). Test:
-  `tests/site/specimen-feedback.spec.ts`.
+  `tests/site/specimen-feedback.spec.ts`, and `specimen-lit-hover.test.ts`, which reads every class list of the specimens
+  and fails on a lit variant (`data-checked:`, `aria-pressed:`, `aria-selected:`, `data-popup-open:` and the others) whose
+  hover is its lit look again (the selected row of the data grid and the open trigger of the three dots had it).
 - **A dim control keeps its words at 4.5 to 1.** An `aria-disabled` control is no `disabled` one, so axe reads its words
   (`color-contrast`), and a sample of the key is no control at all: the Apply button dimmed as 45% of a light ground with
   grey words (`text-neutral-700`) held 2 to 1, the dim Share's `text-neutral-500` 4.1 to 1, and the save bar's dim Save
