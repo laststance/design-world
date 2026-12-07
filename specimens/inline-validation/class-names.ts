@@ -55,10 +55,12 @@ export const RULE_MARK_CLASS = 'mt-px size-5 shrink-0'
 /**
  * The symbols of the third rule, in the served mono face, named, a space between each. They stand inside a 14px line of
  * 20px: 13px (Geist Mono's descent rounds the same on every machine at 12, 13 and 16px) with a line height of 16px, under
- * the line's, so that the line keeps its height on every machine.
+ * the line's, so that the line keeps its height on every machine. The list stands whole on one line wherever the rule
+ * stands (`whitespace-nowrap`): the whole list moves under the rule's words and is never cut between two symbols, in the
+ * card and in each sample of the key alike.
  */
 export const SYMBOLS_CLASS =
-  '[font-family:Geist_Mono,monospace] text-[13px] leading-4 text-neutral-50'
+  '[font-family:Geist_Mono,monospace] text-[13px] leading-4 whitespace-nowrap text-neutral-50'
 
 /** The pinned box of the state key: the shape of the real one, a div that holds no focus. */
 export const SAMPLE_BOX_CLASS =
