@@ -648,14 +648,15 @@
     align-items: start;
     padding: 12px;
     border: 1px solid #2e2e2e;
-    border-radius: 24px;
+    /* The sample's 32px corner and the 13px of padding and border round the tile's: 45px */
+    border-radius: 45px;
     background: #141414;
   }
   .wp-sample {
     display: grid;
     padding: 12px;
-    /* The sample is a flat sheet of the page's ground, as the page is: a sheet with corners would have to be 32px round to stay concentric with the card's 20px, and the key's tile 45px */
-    border-radius: 0;
+    /* The card's 20px corners and the 12px of padding round the sample's: 32px, concentric with the card's */
+    border-radius: 32px;
     background: #f6f5f1;
     color: #1b1b19;
   }

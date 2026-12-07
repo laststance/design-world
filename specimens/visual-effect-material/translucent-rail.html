@@ -820,7 +820,8 @@
     align-items: start;
     padding: 12px;
     border: 1px solid #2e2e2e;
-    border-radius: 24px;
+    /* The strip's 34px corners and the 13px of padding and border round the tile's: 47px */
+    border-radius: 47px;
     background: #141414;
   }
   /* A strip of the desktop picture with the material on it, so that a sample shows the tint */
@@ -829,8 +830,8 @@
     align-items: center;
     min-height: 6rem;
     padding: 12px;
-    /* A square picture: a rounded one would have to be rounder than the 22px sheet it holds, and rounder than its card */
-    border-radius: 0;
+    /* The sheet's 22px corners and the 12px of padding round the strip's: 34px, concentric with the sheet's */
+    border-radius: 34px;
     background:
       radial-gradient(
         circle at 18% 60%,
