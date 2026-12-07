@@ -4,6 +4,7 @@ import { Window } from 'happy-dom'
 import { expect, test } from 'vitest'
 
 import { projectFiles } from './git-files.ts'
+import { HELD_STATE_CLASSES, HELD_STATE_SELECTOR } from './lib/held-states.ts'
 import { readStaticSpecimen, staticSpecimens } from './style-sheets.ts'
 import type { StyleRule } from './style-sheets.ts'
 
@@ -89,22 +90,27 @@ function selectorsThatSwallowAnAtRule(
 const PARSING_WINDOW = new Window()
 
 /**
- * The words that a specimen with a held-on copy of the focus holds: the class `is-focus`, in any letter case (a page
- * with no doctype is in quirks mode, where a class selector ignores the case), or a class attribute that holds a
+ * The words that a specimen with a held-on copy of a state holds: the class of any held state
+ * ({@link HELD_STATE_CLASSES}: `is-hover`, `is-focus`, `is-active`, `is-pressed` and the others), in any letter case (a
+ * page with no doctype is in quirks mode, where a class selector ignores the case), or a class attribute that holds a
  * character reference, which the parser reads as the characters it stands for (`is&#45;focus`). A specimen whose markup
  * holds neither has no copy for the parser to find, so it is not parsed: the parser is the cost of the scan, and under
  * coverage it took 2.4 s of the test's 5 on a runner of CI.
  */
-const HELD_COPY_WORDS = /is-focus|class\s*=\s*(?:"[^"]*&|'[^']*&|[^\s"'>]*&)/iu
+const HELD_COPY_WORDS = new RegExp(
+  `${HELD_STATE_CLASSES.join('|')}|class\\s*=\\s*(?:"[^"]*&|'[^']*&|[^\\s"'>]*&)`,
+  'iu',
+)
 
 /** The elements that take the focus from a Tab or a press. */
 const FOCUSABLE =
   'button, a[href], input:not([type="hidden"]), select, textarea, summary, [tabindex]:not([tabindex="-1"]), [contenteditable=""], [contenteditable="true"], iframe, audio[controls], video[controls]'
 
 /**
- * Names the copies of the focus held on by the class `is-focus` that a reader's Tab or press can still reach: the
- * copy is, or holds, a focusable control that nothing made inert. A held-on state is a picture; a copy that can take
- * the focus is a Tab stop that already looks focused.
+ * Names the copies of a state held on by a class ({@link HELD_STATE_SELECTOR}: the hover, the focus, the press, the
+ * drag) that a reader's Tab or press can still reach: the copy is, or holds, a focusable control that nothing made
+ * inert. A held-on state is a picture, whichever state it is; a copy that can take the focus is a Tab stop that does
+ * nothing (the review of round 3, `pr218-wd-101`: 138 files held a live hover or press, and only `is-focus` was read).
  *
  * @param markup - The specimen's markup, with its style blocks taken out.
  * @param file - The specimen's path, which each finding names.
@@ -126,7 +132,7 @@ function focusableHeldCopies(markup: string, file: string): Findings {
     markup,
     'text/html',
   )
-  return [...document.querySelectorAll('.is-focus')].flatMap((copy) => {
+  return [...document.querySelectorAll(HELD_STATE_SELECTOR)].flatMap((copy) => {
     const reachable = [
       ...(copy.matches(FOCUSABLE) ? [copy] : []),
       ...copy.querySelectorAll(FOCUSABLE),
@@ -443,12 +449,14 @@ test('the scan of swallowed at-rules names a selector list that ends in a comma 
   ])
 })
 
-test('no static specimen holds the focus on a control a reader can reach: a held-on copy of the focus is a picture that Tab never lands on', () => {
+test('no static specimen holds a state on a control a reader can reach: a held-on copy of the hover, the focus, the press or the drag is a picture that Tab never lands on', () => {
   // Arrange
   const specimens = staticSpecimens()
 
   // Act
-  const held = specimens.filter(({ markup }) => markup.includes('is-focus'))
+  const held = specimens.filter(({ markup }) =>
+    HELD_STATE_CLASSES.some((name) => markup.includes(name)),
+  )
   const found = specimens.flatMap(({ file, markup }) =>
     focusableHeldCopies(markup, file),
   )
@@ -459,7 +467,7 @@ test('no static specimen holds the focus on a control a reader can reach: a held
   expect(found).toEqual([])
 })
 
-test('the scan of held-on focus copies names a button, a link, a field and a label that hold the focus, and passes a copy made inert, a copy that cannot take the focus and a disabled one', () => {
+test('the scan of held-on copies names a button, a link, a field and a label that hold the focus, the hover, the press or the drag, and passes a copy made inert, a copy that cannot take the focus and a disabled one', () => {
   // Arrange
   const markup = `
     <button class="btn is-focus">Button</button>
@@ -470,6 +478,14 @@ test('the scan of held-on focus copies names a button, a link, a field and a lab
     <span class="chip is-focus">Plain span</span>
     <button class="btn is-focus" disabled>Disabled button</button>
     <button class="btn">Not held on</button>
+    <button class="btn is-hover">Hover held</button>
+    <a href="#top" class="lnk is-active">Press held</a>
+    <button class="btn is-pressed">Pressed held</button>
+    <label class="opt is-press"><input class="vh" type="checkbox"> Press held on a label</label>
+    <div class="knob is-drag"><button>Drag held</button></div>
+    <button inert class="btn is-hover">Inert hover</button>
+    <a inert href="#top" class="lnk is-active">Inert press</a>
+    <span class="chip is-hover">Plain span hover</span>
   `
   const writtenWithOtherLetters =
     '<button class="Btn IS-FOCUS">Upper case</button>'
@@ -522,6 +538,11 @@ test('the scan of held-on focus copies names a button, a link, a field and a lab
     'specimens/wrong/states.html: <button class="btn is-focus"> holds <button>',
     'specimens/wrong/states.html: <a class="lnk is-focus"> holds <a>',
     'specimens/wrong/states.html: <label class="opt is-focus"> holds <input>',
+    'specimens/wrong/states.html: <button class="btn is-hover"> holds <button>',
+    'specimens/wrong/states.html: <a class="lnk is-active"> holds <a>',
+    'specimens/wrong/states.html: <button class="btn is-pressed"> holds <button>',
+    'specimens/wrong/states.html: <label class="opt is-press"> holds <input>',
+    'specimens/wrong/states.html: <div class="knob is-drag"> holds <button>',
   ])
   // The class is found however it is written: with a character reference for a character of it, and, since a browser in
   // quirks mode matches a class in any letter case, another letter case is read too (the parser of the test is not)

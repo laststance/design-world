@@ -8,9 +8,12 @@
 
 import type { RowKind } from './task-results-model.ts'
 
-/** The card: a light surface with the task in it. */
+/**
+ * The card: a light surface with the task in it. It is a container, so that a row lays itself out by the room the card
+ * gives it and not by the window's width: the same rows stand in a pinned sample of the key as in the card.
+ */
 export const CARD_CLASS =
-  'mx-auto w-full max-w-2xl rounded-2xl bg-stone-50 p-4 text-neutral-900 shadow-xl shadow-black/40 sm:p-5'
+  '@container mx-auto w-full max-w-2xl rounded-2xl bg-stone-50 p-4 text-neutral-900 shadow-xl shadow-black/40 sm:p-5'
 
 /** The card's header: the device, the name of the app, the task's name and the status pill. */
 export const HEADER_CLASS =
@@ -24,15 +27,25 @@ export const ROWS_CLASS = 'divide-y divide-neutral-200'
 
 /**
  * One row: the glyph, the sentence with its chip, and the result figure. In a narrow card the figure drops under the
- * sentence; from 640 px it stands at the right. The row is at least 44 px high. It is `relative` so that its hidden words
- * (`sr-only` is absolute) lie against the row and not against the page, whose height they would grow past the window.
+ * sentence; where the card (or the sample's panel) is 32rem wide it stands at the right. The row is at least 44 px high.
+ * It is `relative` so that its hidden words (`sr-only` is absolute) lie against the row and not against the page, whose
+ * height they would grow past the window.
  */
 export const ROW_CLASS =
-  'relative grid min-h-11 grid-cols-[1.5rem_minmax(0,1fr)] items-center gap-x-3 gap-y-0.5 py-3 sm:grid-cols-[1.5rem_minmax(0,1fr)_auto]'
+  'relative grid min-h-11 grid-cols-[1.5rem_minmax(0,1fr)] items-center gap-x-3 gap-y-0.5 py-3 @lg:grid-cols-[1.5rem_minmax(0,1fr)_auto]'
 
-/** The result figure of a row, under the sentence in a narrow card and at the right from 640 px. */
+/** The result figure of a row, under the sentence in a narrow card and at the right where the card is 32rem wide. */
 export const RESULT_CLASS =
-  'col-start-2 text-sm leading-5 whitespace-nowrap tabular-nums sm:col-start-3 sm:row-start-1 sm:text-right'
+  'col-start-2 text-sm leading-5 whitespace-nowrap tabular-nums @lg:col-start-3 @lg:row-start-1 @lg:text-right'
+
+/**
+ * The sentence of a row. It breaks where the line ends and no earlier (`text-wrap!`, which beats the document's `pretty`
+ * for a paragraph). The sentence ends in a chip, a box that cannot break, and `pretty` takes a chip alone on the last
+ * line for a short last line and pulls the word before it down ("Building the summary" over "in [Slides]"), so that the
+ * same words took two lines in a sample's narrow column and one in the card. Where the line is full the chip goes down
+ * alone, in the card and in each sample the same.
+ */
+export const SENTENCE_CLASS = 'text-[17px] leading-7 text-wrap!'
 
 /** The colour of a row's sentence and figure by its kind. */
 export const KIND_TONE: Readonly<
@@ -81,6 +94,10 @@ export const PILL_TONE = {
   failed: 'bg-rose-100 text-rose-900',
 } as const
 
-/** The panel of a sample in the state key: the card's own surface, so that the row looks as it does in the card. */
+/**
+ * The panel of a sample in the state key: the card's own surface, so that the row looks as it does in the card. It is a
+ * container like the card, so that its row takes the layout the room gives it: a column of 18rem holds the narrow row, in
+ * which the sentence has the width the card's own narrow row gives it, and a wider column holds the wide one.
+ */
 export const SAMPLE_PANEL_CLASS =
-  'rounded-xl bg-stone-50 px-4 py-1 text-neutral-900'
+  '@container rounded-xl bg-stone-50 px-4 py-1 text-neutral-900'

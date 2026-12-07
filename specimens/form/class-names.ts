@@ -35,10 +35,12 @@ export const CHECK_LABEL_CLASS =
 
 /**
  * The rules checkbox: a 24 px square whose target is stretched to 48 px by an `::after`. It fills with a light surface
- * when ticked and shows a check mark, takes a rose edge when Base UI marks it invalid, and dims when disabled.
+ * when ticked and shows a check mark, takes a rose edge when Base UI marks it invalid, and dims when disabled. It answers
+ * a mouse as every control does: a lighter edge under the pointer (the ticked box goes from `neutral-100` to white, a
+ * shade lighter), a shade darker while pressed, eased over 150 ms where motion is welcome.
  */
 export const CHECKBOX_CLASS =
-  'relative flex size-6 shrink-0 items-center justify-center rounded-md border border-white/40 bg-neutral-950 text-neutral-950 after:absolute after:-inset-3 after:content-[""] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white data-checked:border-neutral-100 data-checked:bg-neutral-100 data-invalid:border-rose-400 data-disabled:cursor-not-allowed data-disabled:opacity-60'
+  'relative flex size-6 shrink-0 items-center justify-center rounded-md border border-white/40 bg-neutral-950 text-neutral-950 after:absolute after:-inset-3 after:content-[""] hover:border-white active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white data-checked:border-neutral-100 data-checked:bg-neutral-100 data-checked:hover:border-white data-checked:hover:bg-white data-invalid:border-rose-400 data-disabled:cursor-not-allowed data-disabled:opacity-60 motion-safe:transition-[background-color,border-color,filter] motion-safe:duration-150'
 
 /** The panel that replaces the form once the club has taken the signup. */
 export const SUCCESS_CLASS =

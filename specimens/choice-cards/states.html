@@ -87,7 +87,7 @@
           ></span
           ><span class="ti">Starter</span><span class="pr">Free</span
           ><span class="de">One project.</span></label
-        ><label class="cd is-hover"
+        ><label inert class="cd is-hover"
           ><input class="vh" type="radio" name="ch2" /><span
             class="mk"
             aria-hidden="true"
@@ -124,7 +124,7 @@
       <h2 class="state">Pressed</h2>
       <p class="note">The card darkens while the press is down.</p>
       <div class="cards one">
-        <label class="cd is-pressed"
+        <label inert class="cd is-pressed"
           ><input class="vh" type="radio" name="cr1" /><span
             class="mk"
             aria-hidden="true"
@@ -455,6 +455,18 @@
       transition:
         background-color 0.15s ease,
         border-color 0.15s ease;
+    }
+  }
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): the label that draws a check box or radio answers a mouse with a press a shade darker, after the hover, an ease over 150ms where motion is welcome. */
+  .sp label.cd:has(input:checked):not(:has(input:disabled)):active {
+    filter: brightness(0.82);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp label.cd:not(:has(input:disabled)) {
+      transition-property: background-color, border-color, filter;
+      transition-duration: 0.15s, 0.15s, 150ms;
+      transition-timing-function: ease, ease, ease-out;
+      transition-delay: 0s, 0s, 0s;
     }
   }
 </style>

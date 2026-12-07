@@ -430,9 +430,12 @@
     overflow: hidden;
     border-radius: 8px;
   }
+  /* Every step keeps a 1px inside edge of white at 10%: the 950 step is within 1.1 to 1 of the card it stands on and
+     would vanish into it (DESIGN.md, "Specimens", "A swatch keeps its edge"). */
   .sp .ramp span {
     display: block;
     background: oklch(var(--l) calc(var(--c) * var(--k)) var(--h));
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
   }
   .sp .ramp.s-slate {
     --h: 260;

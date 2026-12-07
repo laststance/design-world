@@ -55,7 +55,7 @@
       </p>
       <div class="stage">
         <button type="button" class="btn">Send invoice</button
-        ><button type="button" class="btn is-hover">Send invoice</button>
+        ><button inert type="button" class="btn is-hover">Send invoice</button>
       </div>
     </section>
     <section class="cell">
@@ -83,7 +83,9 @@
       </p>
       <div class="stage">
         <button type="button" class="btn">Send invoice</button
-        ><button type="button" class="btn is-pressed">Send invoice</button>
+        ><button inert type="button" class="btn is-pressed">
+          Send invoice
+        </button>
       </div>
     </section>
     <section class="cell">
@@ -142,16 +144,19 @@
         <div class="tb">
           Held on<span class="wb"
             ><button
+              inert
               type="button"
               class="cb m is-hover"
               aria-label="Minimise"
             ></button
             ><button
+              inert
               type="button"
               class="cb z is-hover"
               aria-label="Maximise"
             ></button
             ><button
+              inert
               type="button"
               class="cb x is-hover"
               aria-label="Close window"

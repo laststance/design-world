@@ -17,7 +17,7 @@
       </section>
       <section class="cell">
         <h2 class="state">Hover (held on)</h2>
-        <label class="card is-hover"
+        <label inert class="card is-hover"
           ><input class="vh" type="radio" name="plan" value="standard" /><strong
             >Standard</strong
           ><span class="desc">For a few projects</span></label
@@ -269,6 +269,24 @@
       transition:
         background-color 0.15s ease,
         border-color 0.15s ease;
+    }
+  }
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): the label that draws a check box or radio answers a mouse with a hover one shade lighter, also when it is the lit one, a press a shade darker, after the hover, an ease over 150ms where motion is welcome. */
+  @media (hover: hover) {
+    .sp label.card:has(input:checked):hover {
+      filter: brightness(1.12);
+    }
+  }
+  .sp label.card:active,
+  .sp label.card:has(input:checked):active {
+    filter: brightness(0.82);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp label.card {
+      transition-property: background-color, border-color, filter;
+      transition-duration: 0.15s, 0.15s, 150ms;
+      transition-timing-function: ease, ease, ease-out;
+      transition-delay: 0s, 0s, 0s;
     }
   }
 </style>

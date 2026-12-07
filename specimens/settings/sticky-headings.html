@@ -195,7 +195,7 @@
         /></label>
       </div>
       <div class="win" role="group" aria-label="Hover, held on">
-        <label class="row is-hover"
+        <label inert class="row is-hover"
           ><span class="txt"
             ><b>Show in menu bar</b
             ><small>Keep a small icon in the menu bar.</small></span
@@ -247,7 +247,7 @@
         <label class="row"
           ><span class="txt"
             ><b>Roomy lines</b><small>Add space between lines.</small></span
-          ><input class="swt is-press" type="checkbox" role="switch"
+          ><input inert class="swt is-press" type="checkbox" role="switch"
         /></label>
       </div>
     </section>
@@ -791,5 +791,22 @@
   .sp .segs > label.seg {
     flex: 0 1 calc((255px - 100%) * 999);
     min-width: max-content;
+  }
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): the label that draws a check box or radio answers a mouse with a hover one shade lighter, also when it is the lit one, a press a shade darker, after the hover, an ease over 150ms where motion is welcome. */
+  @media (hover: hover) {
+    .sp label.seg:has(input:checked):hover {
+      filter: brightness(1.12);
+    }
+  }
+  .sp label.seg:has(input:checked):active {
+    filter: brightness(0.82);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp label.seg {
+      transition-property: background-color, border-color, box-shadow, filter;
+      transition-duration: 0.15s, 0.15s, 0.15s, 150ms;
+      transition-timing-function: ease-out, ease-out, ease-out, ease-out;
+      transition-delay: 0s, 0s, 0s, 0s;
+    }
   }
 </style>

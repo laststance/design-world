@@ -1997,8 +1997,10 @@ export function shownEntries(catalog: Catalog, area?: AreaId): Entry[] {
 }
 
 /**
- * Puts an entry's variants in their order: those with a `position` first, by it, then the others in the order they
- * came (by title).
+ * Puts an entry's variants in their order: those with a `position` first, by it; then, where positions do not say, the
+ * entry's own variants (`origin: original`) before the finds and the trials, each group by title. An entry opens on the
+ * thing it is, never on a find or a trial that a title happens to sort first (the review of round 3, `pr242-dr-102`:
+ * Menu bar extra opened on "Icon ring", a tried idea, and Toast on "Outlined toast with a corner badge", a find).
  *
  * @param variants - The entry's variants, by title.
  * @returns The same variants, reordered.
@@ -2007,11 +2009,18 @@ function orderVariants(variants: readonly Variant[]): Variant[] {
   // A variant without a position follows every one that has one
   const place = (variant: Variant): number =>
     variant.position ?? Number.MAX_SAFE_INTEGER
-  return variants.toSorted((first, second) => place(first) - place(second))
+  // Among the variants whose positions do not tell them apart, what the site made for the entry comes first
+  const kind = (variant: Variant): number =>
+    variant.origin === 'original' ? 0 : 1
+  return variants.toSorted(
+    (first, second) =>
+      place(first) - place(second) || kind(first) - kind(second),
+  )
 }
 
 /**
- * Lists the variants of an entry, by their `position`, then by title, so the first is the one the stage opens on.
+ * Lists the variants of an entry, by their `position`, then the entry's own before finds and trials, then by title, so
+ * the first is the one the stage opens on.
  *
  * The entry page's first screen and its Markdown copy call it.
  *

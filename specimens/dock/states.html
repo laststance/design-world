@@ -58,7 +58,7 @@
           <button class="tl" data-n="Projects" type="button">
             <span aria-hidden="true">Pj</span
             ><span class="vh">Projects</span></button
-          ><button class="tl is-hover" data-n="Invoices" type="button">
+          ><button inert class="tl is-hover" data-n="Invoices" type="button">
             <span aria-hidden="true">In</span><span class="vh">Invoices</span>
           </button>
         </div>
@@ -630,6 +630,26 @@
     }
     .sp .dvd {
       margin-inline: 1px;
+    }
+  }
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): the label that draws a check box or radio answers a mouse with a hover one shade lighter, also when it is the lit one, a press a shade darker, after the hover, an ease over 150ms where motion is welcome. */
+  @media (hover: hover) {
+    .sp label.seg:has(input:checked):hover {
+      filter: brightness(1.12);
+    }
+  }
+  .sp label.seg:active,
+  .sp label.seg:has(input:checked):active {
+    filter: brightness(0.82);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp label.seg {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        box-shadow 150ms ease-out,
+        color 150ms ease-out;
     }
   }
 </style>

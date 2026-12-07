@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test'
 import type { JSHandle, Page } from '@playwright/test'
 
+import { HELD_STATE_SELECTOR } from '../../lib/held-states.ts'
+
 import { builtAddresses, pagesInParts, withOpenStates } from './built-pages.ts'
 import { pressTab } from './tab-key.ts'
 
@@ -45,8 +47,13 @@ interface StopIdentity {
   readonly className: string | null
   /** The words that name the control: its `aria-label`, else its label's text, else its own text. */
   readonly words: string
-  /** Whether the stop is a state that the specimen holds on by its `is-focus` class, which draws its ring without the focus. */
+  /**
+   * Whether the stop is a copy of a state that the specimen holds on by a class (`is-hover`, `is-focus`, `is-active`,
+   * `is-pressed`, `is-press`, `is-drag`: {@link HELD_STATE_SELECTOR}), which draws the state without the reader's act.
+   */
   readonly isHeldOn: boolean
+  /** Whether the stop stands in a box that is `aria-hidden`: a picture, which Tab must never land on. */
+  readonly isInPicture: boolean
   /** Whether the browser put the focus on a guard of the page's own, which moves it on at once and is no stop of the reader's. */
   readonly isGuard: boolean
   /** Whether the control has a label. */
@@ -138,15 +145,20 @@ function labelOf(control: Element): Element | null {
  * It runs in the page, where the tree can be asked.
  *
  * @param control - The element that holds the focus.
- * @param label - The control's label, from {@link labelOf}.
+ * @param kind - The control's label, from {@link labelOf}, and the selector of a copy of a state held on by a class
+ * ({@link HELD_STATE_SELECTOR}: read in the test, since a function that runs in the page uses nothing outside itself).
  * @returns The plain facts that {@link nameOf} and the walk judge in the test.
  *
  * @example
  * ```ts
- * const identity = await element.evaluate(readIdentity, label)
+ * const identity = await element.evaluate(readIdentity, { label, heldSelector: HELD_STATE_SELECTOR })
  * ```
  */
-function readIdentity(control: Element, label: Element | null): StopIdentity {
+function readIdentity(
+  control: Element,
+  kind: { readonly label: Element | null; readonly heldSelector: string },
+): StopIdentity {
+  const { label, heldSelector } = kind
   return {
     tag: control.localName,
     id: control.id,
@@ -161,7 +173,11 @@ function readIdentity(control: Element, label: Element | null): StopIdentity {
       .slice(0, 30),
     // The class of a held-on state stands on the control, on its label or on a box round them
     isHeldOn: [control, label].some(
-      (holder) => holder?.closest('.is-focus') instanceof Element,
+      (holder) => holder?.closest(heldSelector) instanceof Element,
+    ),
+    // A box that hides from a screen reader is a picture, and a picture has no stop
+    isInPicture: [control, label].some(
+      (holder) => holder?.closest('[aria-hidden="true"]') instanceof Element,
     ),
     isGuard: control.hasAttribute('data-base-ui-focus-guard'),
     hasLabel: label !== null,
@@ -418,17 +434,26 @@ async function examineStop(
 ): Promise<{ isGuard: boolean; name: string; found: string[] }> {
   await element.evaluate(waitUntilSettled)
   const label = await element.evaluateHandle(labelOf)
-  const identity = await element.evaluate(readIdentity, label)
+  const identity = await element.evaluate(readIdentity, {
+    label,
+    heldSelector: HELD_STATE_SELECTOR,
+  })
   // A guard of the page's own passes the focus on, so that it is no stop of the reader's
   if (identity.isGuard) {
     return { isGuard: true, name: '', found: [] }
   }
   const place = await element.evaluate(readPlace, label)
   const found = placeProblemsOf(identity.hasLabel, place, ROUNDING_PX)
-  // A copy of a state held on by its class is a picture: Tab landing on it is a stop that already looks focused
+  // A copy of a state held on by its class is a picture, whichever state it is: Tab landing on it is a stop that does nothing
   if (identity.isHeldOn) {
     found.push(
-      'it is a copy of the focus held on by its class, which is a picture and never a Tab stop (make it inert)',
+      'it is a copy of a state held on by its class (hover, focus, press or drag), which is a picture and never a Tab stop (make it inert)',
+    )
+  }
+  // A key's sample and every other box that is aria-hidden is a picture too: a stop in it is a stop on nothing
+  if (identity.isInPicture) {
+    found.push(
+      'it stands in an aria-hidden box, which is a picture and never holds a Tab stop (make it inert)',
     )
   }
   const scrolledBy = await page.evaluate(() => scrollY)
@@ -556,7 +581,7 @@ for (const viewport of WINDOWS) {
   }
 }
 
-test('the walk reports a Tab stop whose focus ring is taken off and a copy of the focus held on that Tab lands on, and passes a ringed stop and a held-on copy that is inert', async ({
+test('the walk reports a Tab stop whose focus ring is taken off, a copy of a state held on that Tab lands on and a stop in an aria-hidden box, and passes a ringed stop and held-on copies that are inert', async ({
   page,
 }) => {
   // Arrange
@@ -565,12 +590,16 @@ test('the walk reports a Tab stop whose focus ring is taken off and a copy of th
       button { margin: 8px; }
       #ringed:focus-visible { outline: 3px solid #7cb7ff; outline-offset: 2px; }
       #bare:focus-visible { outline: none; }
-      .is-focus { outline: 3px solid #7cb7ff; outline-offset: 2px; }
+      .is-focus, .is-hover, .is-active { outline: 3px solid #7cb7ff; outline-offset: 2px; }
     </style>
     <button id="ringed">Ringed</button>
     <button id="bare">Bare</button>
     <button id="held" class="is-focus">Held on and reachable</button>
     <button id="held-inert" class="is-focus" inert>Held on and inert</button>
+    <button id="hover-held" class="is-hover">Hover held on and reachable</button>
+    <a id="press-held" class="is-active" href="#top">Press held on and reachable</a>
+    <button id="hover-inert" class="is-hover" inert>Hover held on and inert</button>
+    <div id="sample" aria-hidden="true"><button id="in-sample">In a sample</button></div>
   `)
 
   // Act
@@ -578,10 +607,13 @@ test('the walk reports a Tab stop whose focus ring is taken off and a copy of th
 
   // Assert
   expect(walked).toEqual({
-    stops: 3,
+    stops: 6,
     problems: [
       'stop 2 <button#bare> "Bare": the focus changes nothing that the page draws',
-      'stop 3 <button#held.is-focus> "Held on and reachable": it is a copy of the focus held on by its class, which is a picture and never a Tab stop (make it inert)',
+      'stop 3 <button#held.is-focus> "Held on and reachable": it is a copy of a state held on by its class (hover, focus, press or drag), which is a picture and never a Tab stop (make it inert)',
+      'stop 4 <button#hover-held.is-hover> "Hover held on and reachable": it is a copy of a state held on by its class (hover, focus, press or drag), which is a picture and never a Tab stop (make it inert)',
+      'stop 5 <a#press-held.is-active> "Press held on and reachable": it is a copy of a state held on by its class (hover, focus, press or drag), which is a picture and never a Tab stop (make it inert)',
+      'stop 6 <button#in-sample> "In a sample": it stands in an aria-hidden box, which is a picture and never holds a Tab stop (make it inert)',
     ],
   })
 })

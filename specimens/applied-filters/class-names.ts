@@ -19,7 +19,7 @@ export const OPTION_CLASS =
 
 /** The box of a check box: a square with a tick, and the ring of the site's controls on focus. */
 export const CHECKBOX_CLASS =
-  'relative grid size-6 shrink-0 place-items-center rounded border border-white/40 after:absolute after:-inset-[11px] after:content-[""] bg-neutral-950 text-neutral-950 data-checked:border-sky-300 data-checked:bg-sky-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
+  'relative grid size-6 shrink-0 place-items-center rounded border border-white/40 after:absolute after:-inset-[11px] after:content-[""] bg-neutral-950 text-neutral-950 hover:border-white active:brightness-[0.82] data-checked:border-sky-300 data-checked:bg-sky-300 data-checked:hover:border-sky-200 data-checked:hover:bg-sky-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[background-color,border-color,filter] motion-safe:duration-150'
 
 /** The row of applied filters: the chips, and under them the Clear all button in a row of its own. */
 export const APPLIED_ROW_CLASS = 'grid gap-2'

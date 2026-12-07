@@ -31,7 +31,7 @@
       <div class="pane p-rou">
         <div class="card">
           <div class="rrow">
-            <label class="sw" style="flex: 1; padding: 0"
+            <label class="sw"
               ><input
                 class="vh"
                 type="checkbox"
@@ -43,7 +43,7 @@
             ></label>
           </div>
           <div class="rrow">
-            <label class="sw" style="flex: 1; padding: 0"
+            <label class="sw"
               ><input
                 class="vh"
                 type="checkbox"
@@ -55,7 +55,7 @@
             ></label>
           </div>
           <div class="rrow">
-            <label class="sw" style="flex: 1; padding: 0"
+            <label class="sw"
               ><input class="vh" type="checkbox" role="switch" id="rt2" /><span
                 ><span>Work</span> <span class="when">Weekdays</span></span
               ><span class="track" aria-hidden="true"></span
@@ -98,50 +98,163 @@
   <section class="states" aria-labelledby="st-h">
     <h2 id="st-h">States</h2>
     <p class="intro">
-      The screen is live. Each state the idea has is named here.
+      The screen is live. Each look of the tabs, the switches and the "auto" tag
+      is held still here and named.
     </p>
-    <dl>
-      <div class="s">
-        <dt>Routines tab</dt>
-        <dd>
-          A tab of its own lists every routine with its switch, so the whole set
-          can be seen and changed in one place.
-        </dd>
-      </div>
-      <div class="s">
-        <dt>Selected tab</dt>
-        <dd>
-          The chosen tab is green with a bar on its top edge and bold words; the
-          others are grey.
-        </dd>
-      </div>
-      <div class="s">
-        <dt>Auto tag</dt>
-        <dd>
-          On the Today tab a task that a routine added carries an "auto" tag, so
-          it is plain which tasks came by themselves.
-        </dd>
-      </div>
-      <div class="s">
-        <dt>Switch off</dt>
-        <dd>A routine whose switch is off stays in the list.</dd>
-      </div>
-      <div class="s">
-        <dt>Press on the switch</dt>
-        <dd>
-          The knob stretches while the switch is held, as it does in the task's
-          own edit screen.
-        </dd>
-      </div>
-      <div class="s">
-        <dt>Hover, press and focus</dt>
-        <dd>
-          A tab brightens under the pointer and darkens while it is pressed; a
-          blue ring runs round it while the keyboard is on it. Arrow keys move
-          between tabs.
-        </dd>
-      </div>
-    </dl>
+    <ul class="keys">
+      <li class="k">
+        <div class="smp" aria-hidden="true" inert>
+          <div class="card">
+            <div class="rrow">
+              <div class="sw is-on">
+                <span
+                  ><span>Reading</span>
+                  <span class="when">Every day</span></span
+                ><span class="track"></span>
+              </div>
+            </div>
+            <div class="rrow">
+              <div class="sw is-on">
+                <span
+                  ><span>English</span>
+                  <span class="when">Every day</span></span
+                ><span class="track"></span>
+              </div>
+            </div>
+          </div>
+          <span class="add">New routine</span>
+        </div>
+        <div class="kw">
+          <h3>Routines tab</h3>
+          <p>
+            A tab of its own lists every routine with its switch, so the whole
+            set can be seen and changed in one place.
+          </p>
+        </div>
+      </li>
+      <li class="k">
+        <div class="smp" aria-hidden="true" inert>
+          <div class="tabs">
+            <div class="tab"><span>Today</span></div>
+            <div class="tab"><span>Calendar</span></div>
+            <div class="tab is-on"><span>Routines</span></div>
+            <div class="tab"><span>Stats</span></div>
+          </div>
+        </div>
+        <div class="kw">
+          <h3>Selected tab</h3>
+          <p>
+            The chosen tab is green with a bar on its top edge and bold words;
+            the others are grey.
+          </p>
+        </div>
+      </li>
+      <li class="k">
+        <div class="smp" aria-hidden="true" inert>
+          <div class="card">
+            <div class="row">
+              <span>Reading</span><span class="tag">auto</span>
+            </div>
+            <div class="row">
+              <span>Call the dentist</span><span class="sub">today only</span>
+            </div>
+          </div>
+        </div>
+        <div class="kw">
+          <h3>Auto tag</h3>
+          <p>
+            On the Today tab a task that a routine added carries an "auto" tag,
+            so it is plain which tasks came by themselves.
+          </p>
+        </div>
+      </li>
+      <li class="k">
+        <div class="smp" aria-hidden="true" inert>
+          <div class="card">
+            <div class="rrow">
+              <div class="sw">
+                <span><span>Work</span> <span class="when">Weekdays</span></span
+                ><span class="track"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="kw">
+          <h3>Switch off</h3>
+          <p>A routine whose switch is off stays in the list.</p>
+        </div>
+      </li>
+      <li class="k">
+        <div class="smp" aria-hidden="true" inert>
+          <div class="tabs">
+            <div class="tab"><span>Today</span></div>
+            <div class="tab is-hover"><span>Calendar</span></div>
+            <div class="tab is-on is-hover"><span>Routines</span></div>
+            <div class="tab"><span>Stats</span></div>
+          </div>
+          <div class="set">
+            <span class="sw is-hover"><span class="track"></span></span
+            ><span class="sw is-on is-hover"><span class="track"></span></span>
+          </div>
+        </div>
+        <div class="kw">
+          <h3>Hover</h3>
+          <p>
+            A tab's ground lightens under the pointer, the chosen tab included.
+            A switch's edge turns light, and a green one a shade lighter. A
+            touch screen has no hover.
+          </p>
+        </div>
+      </li>
+      <li class="k">
+        <div class="smp" aria-hidden="true" inert>
+          <div class="tabs">
+            <div class="tab"><span>Today</span></div>
+            <div class="tab is-hover is-active"><span>Calendar</span></div>
+            <div class="tab is-on is-hover is-active">
+              <span>Routines</span>
+            </div>
+            <div class="tab"><span>Stats</span></div>
+          </div>
+          <div class="set">
+            <span class="sw is-hover is-active"
+              ><span class="track"></span></span
+            ><span class="sw is-on is-hover is-active"
+              ><span class="track"></span
+            ></span>
+          </div>
+        </div>
+        <div class="kw">
+          <h3>Press</h3>
+          <p>
+            A tab's ground turns a shade while it is held. The knob of a switch
+            stretches, and a green switch turns a shade darker, an empty one
+            lighter.
+          </p>
+        </div>
+      </li>
+      <li class="k">
+        <div class="smp" aria-hidden="true" inert>
+          <div class="tabs">
+            <div class="tab"><span>Today</span></div>
+            <div class="tab is-focus"><span>Calendar</span></div>
+            <div class="tab is-on is-focus"><span>Routines</span></div>
+            <div class="tab"><span>Stats</span></div>
+          </div>
+          <div class="set">
+            <span class="sw is-focus"><span class="track"></span></span
+            ><span class="sw is-on is-focus"><span class="track"></span></span>
+          </div>
+        </div>
+        <div class="kw">
+          <h3>Focus</h3>
+          <p>
+            A blue ring runs round the tab while the keyboard is on it, and one
+            stands off the switch. Arrow keys move between tabs.
+          </p>
+        </div>
+      </li>
+    </ul>
   </section>
 </main>
 <style>
@@ -174,8 +287,6 @@
   .sp h3,
   .sp p,
   .sp ul,
-  .sp dl,
-  .sp dd,
   .sp fieldset {
     margin: 0;
   }
@@ -325,29 +436,46 @@
     background: #d4d7de;
     transform-origin: 0 50%;
   }
-  .sp .sw:has(input:checked) .track {
+  /* A switch that is on: the key's sample (.is-on) is drawn by the same rule as the live one */
+  .sp .sw:has(input:checked) .track,
+  .sp .sw.is-on .track {
     border-color: #6ee7b7;
     background: #14532d;
   }
-  .sp .sw:has(input:checked) .track::after {
+  .sp .sw:has(input:checked) .track::after,
+  .sp .sw.is-on .track::after {
     transform: translateX(20px);
     background: #6ee7b7;
-  }
-  .sp .sw:active .track::after {
-    transform: scaleX(1.2);
-  }
-  .sp .sw:has(input:checked):active .track::after {
-    transform: translateX(16px) scaleX(1.2);
   }
   .sp .sw:has(input:focus-visible) .track,
   .sp .chk:has(input:focus-visible) .box {
     outline: 3px solid #7cb7ff;
     outline-offset: 3px;
   }
+  /* A switch that is on shows a hover of its own, a shade lighter: the plain hover stands under the rule above and
+     would show nothing on it */
   @media (hover: hover) {
     .sp .sw:hover .track {
       border-color: #b8bdc9;
     }
+    .sp .sw:has(input:checked):hover .track {
+      border-color: #a7f3d0;
+      background: #1b6b3a;
+    }
+  }
+  /* The press stands after the hover, since a pressed switch is hovered too: the knob stretches and the ground changes,
+     lighter for an empty switch and a shade darker for one that is on */
+  .sp .sw:active .track {
+    background: #1d2129;
+  }
+  .sp .sw:active .track::after {
+    transform: scaleX(1.2);
+  }
+  .sp .sw:has(input:checked):active .track {
+    background: #0f3d21;
+  }
+  .sp .sw:has(input:checked):active .track::after {
+    transform: translateX(16px) scaleX(1.2);
   }
   .sp .chk {
     position: relative;
@@ -409,7 +537,7 @@
   }
   .sp .states {
     display: grid;
-    gap: 10px;
+    gap: 12px;
   }
   .sp .states h2 {
     font-size: 1rem;
@@ -419,24 +547,44 @@
     color: #b8bdc9;
     font-size: 0.875rem;
   }
-  .sp .states dl {
+  /* The key: a hairline over a sample and its words, in as many columns of 18rem as the room holds */
+  .sp .keys {
     display: grid;
-    gap: 8px;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+    gap: 24px 16px;
+    align-items: start;
   }
-  .sp .states .s {
-    padding: 10px 12px;
-    border: 1px solid #262a33;
-    border-radius: 10px;
-    background: #14171d;
+  .sp .k {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 12px;
+    min-width: 0;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
   }
-  .sp .states dt {
+  .sp .smp {
+    display: grid;
+    gap: 14px;
+    min-width: 0;
+  }
+  /* What a sample draws of the screen is as wide as the screen's own body (about 20rem), never the width of its column */
+  .sp .smp > * {
+    max-width: 20rem;
+  }
+  .sp .kw {
+    max-width: 32rem;
+  }
+  .sp .kw h3 {
     font-size: 0.875rem;
+    line-height: 1.4;
     font-weight: 600;
   }
-  .sp .states dd {
-    margin-top: 2px;
+  .sp .kw p {
+    margin-top: 4px;
     color: #b8bdc9;
     font-size: 0.875rem;
+    line-height: 1.4;
   }
   .sp .primary {
     display: inline-flex;
@@ -534,7 +682,8 @@
   .sp .tab:active {
     background: #232833;
   }
-  .sp .tab:has(input:checked) {
+  .sp .tab:has(input:checked),
+  .sp .tab.is-on {
     color: #6ee7b7;
     box-shadow: inset 0 3px 0 #6ee7b7;
     font-weight: 600;
@@ -542,6 +691,56 @@
   .sp .tab:has(input:focus-visible) {
     outline: 3px solid #7cb7ff;
     outline-offset: -3px;
+  }
+  /* The key's held copies of the hover, the press and the focus: plain classes, outside the hover media, so that the
+     picture of the state is the same on every device */
+  .sp .tab.is-hover {
+    background: #1b1f27;
+  }
+  .sp .tab.is-active {
+    background: #232833;
+  }
+  .sp .tab.is-focus {
+    outline: 3px solid #7cb7ff;
+    outline-offset: -3px;
+  }
+  .sp .sw.is-hover .track {
+    border-color: #b8bdc9;
+  }
+  .sp .sw.is-on.is-hover .track {
+    border-color: #a7f3d0;
+    background: #1b6b3a;
+  }
+  .sp .sw.is-active .track {
+    background: #1d2129;
+  }
+  .sp .sw.is-active .track::after {
+    transform: scaleX(1.2);
+  }
+  .sp .sw.is-on.is-active .track {
+    background: #0f3d21;
+  }
+  .sp .sw.is-on.is-active .track::after {
+    transform: translateX(16px) scaleX(1.2);
+  }
+  .sp .sw.is-focus .track {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 3px;
+  }
+  /* A sample of the key: the switches alone, with room between them for a ring; a routine's switch fills its row */
+  .sp .set {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 24px;
+  }
+  .sp .set .sw {
+    min-height: 0;
+    padding: 0;
+  }
+  .sp .rrow .sw {
+    flex: 1;
+    padding: 0;
   }
   .sp .pane {
     display: none;

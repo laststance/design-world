@@ -119,7 +119,9 @@
       </p>
       <div class="dots pin">
         <a href="#sp-s1"><span class="vh">Section 1</span></a>
-        <a class="is-hover" href="#sp-s2"><span class="vh">Section 2</span></a>
+        <a inert class="is-hover" href="#sp-s2"
+          ><span class="vh">Section 2</span></a
+        >
       </div>
     </section>
 
@@ -579,5 +581,25 @@
   .sp form.form button:active:not(:disabled, [aria-disabled='true']),
   .sp div.dots.pin a:active:not(:disabled, [aria-disabled='true']) {
     filter: brightness(0.82);
+  }
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): the label that draws a check box or radio answers a mouse with a hover one shade lighter, also when it is the lit one, a press a shade darker, after the hover, an ease over 150ms where motion is welcome. */
+  @media (hover: hover) {
+    .sp label.pick:has(input:checked):hover {
+      filter: brightness(1.12);
+    }
+  }
+  .sp label.pick:active,
+  .sp label.pick:has(input:checked):active {
+    filter: brightness(0.82);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp label.pick {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        box-shadow 150ms ease-out,
+        color 150ms ease-out;
+    }
   }
 </style>

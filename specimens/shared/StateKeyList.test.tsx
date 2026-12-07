@@ -51,3 +51,25 @@ test('the sentences of a key keep each number with its unit, so that "14 px" nev
     'The icon leans back 14 px first, then travels for 900 ms.',
   ])
 })
+
+test('the sample of a state is a picture that Tab and a press never reach, so that a live control drawn in it is no stop', async () => {
+  // Arrange
+  const states = [
+    {
+      id: 'hovered',
+      name: 'Hovered',
+      description: 'The button is lighter.',
+      sample: <button type="button">Save</button>,
+    },
+  ]
+
+  // Act
+  await act(async () => {
+    root.render(<StateKeyList intro="One state." states={states} />)
+  })
+
+  // Assert
+  const sample = container.querySelector('button')?.parentElement
+  expect(sample?.getAttribute('aria-hidden')).toBe('true')
+  expect(sample?.hasAttribute('inert')).toBe(true)
+})

@@ -241,7 +241,12 @@
               <path d="M5 6h14v9h-9l-5 3z" />
               <path d="M9 10h6" />
             </svg></button
-          ><button class="ib is-hover" type="button" aria-label="Settings">
+          ><button
+            inert
+            class="ib is-hover"
+            type="button"
+            aria-label="Settings"
+          >
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M4 7h9M19 7h1M4 17h2M12 17h8" />
               <circle cx="16" cy="7" r="2.5" />
@@ -1252,5 +1257,19 @@
   .sp .tiles > label.tile {
     flex: 1 1 calc((428px - 100%) * 999);
     min-width: max-content;
+  }
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): the label that draws a check box or radio answers a mouse with a hover one shade lighter, also when it is the lit one, an ease over 150ms where motion is welcome. */
+  @media (hover: hover) {
+    .sp label.tile:hover {
+      filter: brightness(1.12);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp label.tile {
+      transition-property: background-color, border-color, filter;
+      transition-duration: 0.15s, 0.15s, 150ms;
+      transition-timing-function: ease, ease, ease-out;
+      transition-delay: 0s, 0s, 0s;
+    }
   }
 </style>

@@ -129,13 +129,15 @@
       </div>
       <div class="kit">
         <button
+          inert
           type="button"
           class="arw prv is-hover"
           aria-label="Previous slide"
         ></button
-        ><button type="button" class="dot is-hover" aria-label="Slide 2">
+        ><button inert type="button" class="dot is-hover" aria-label="Slide 2">
           <span></span></button
         ><button
+          inert
           type="button"
           class="arw nxt is-hover"
           aria-label="Next slide"
@@ -189,13 +191,20 @@
       </div>
       <div class="kit">
         <button
+          inert
           type="button"
           class="arw prv is-pressed"
           aria-label="Previous slide"
         ></button
-        ><button type="button" class="dot is-pressed" aria-label="Slide 2">
+        ><button
+          inert
+          type="button"
+          class="dot is-pressed"
+          aria-label="Slide 2"
+        >
           <span></span></button
         ><button
+          inert
           type="button"
           class="arw nxt is-pressed"
           aria-label="Next slide"
@@ -796,6 +805,22 @@
         border-color 150ms ease-out,
         color 150ms ease-out,
         opacity 150ms ease-out;
+    }
+  }
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): the label that draws a check box or radio answers a mouse with a hover one shade lighter, also when it is the lit one, an ease over 150ms where motion is welcome. */
+  @media (hover: hover) {
+    .sp label.dot:has(input:checked):hover {
+      filter: brightness(1.12);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp label.dot {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        box-shadow 150ms ease-out,
+        color 150ms ease-out;
     }
   }
 </style>
