@@ -106,6 +106,22 @@ function isJumpInsidePage(link: HTMLAnchorElement): boolean {
 }
 
 /**
+ * Tells whether a place is the top of the specimen's page: the document, its body, or the page's own `main`, which is
+ * what 397 static specimens call `#sp-top`. A link to it that stands inside it leads nowhere.
+ *
+ * @param place - The element a fragment leads to.
+ * @param doc - The document it is in.
+ * @returns Whether the place is the page's top.
+ */
+function isTopOfPage(place: Element, doc: Document): boolean {
+  return (
+    place === doc.documentElement ||
+    place === doc.body ||
+    place.localName === 'main'
+  )
+}
+
+/**
  * Finds the link a press landed on, when the press is one that the page is to answer with a jump inside itself.
  *
  * @param event - The press.
@@ -229,10 +245,11 @@ function keepScrollThroughJump(
  * specimens give the links the specimen's own top, `#sp-top`). A reader pressed a link of a picture of an application,
  * and a real one would have opened another page: the page stays and the focus stays on the link.
  *
- * - A place that holds the link itself (the specimen's own top, the empty place, `top`) is a link to nowhere: the press
- *   is called off, and the address does not change.
- * - A place elsewhere in the page is let be: the address changes and the place takes its `:target` state, and the
- *   scrollers go back to where they stood before the browser's jump is drawn ({@link keepScrollThroughJump}).
+ * - The specimen's own top (its `main`, the empty place, `top`) that holds the link is a link to nowhere: the press is
+ *   called off, and the address does not change.
+ * - Any other place in the page, one that holds the link too included, is let be: the address changes and the place
+ *   takes its `:target` state, and the scrollers go back to where they stood before the browser's jump is drawn
+ *   ({@link keepScrollThroughJump}).
  * - A link that says its scroll is the subject (`data-scrolls-by-design` with the reason, on the link or on a box above
  *   it: an error summary's link to its field, a dot of a snapping scroller) is left to the browser, as is a press that
  *   something else already answered, a press with a modifier key or with another button, a link with a `target`, and
@@ -265,12 +282,13 @@ export function holdFragmentLinks(view: Window): () => void {
     if (target === null) {
       return
     }
-    // The place holds the link: the page stays, and so does the address
-    if (target.contains(link)) {
+    // The page's own top holds the link: the link leads nowhere, so the page stays, and so does the address
+    if (isTopOfPage(target, view.document) && target.contains(link)) {
       event.preventDefault()
       return
     }
-    // A place elsewhere: the browser may take its state, and the scrollers go back before the frame is drawn
+    // Any other place, one that holds the link too (the group of lines that a blame view's message selects): the browser
+    // may take its state, and the scrollers go back before the frame is drawn
     keepScrollThroughJump(scrollOffsetsAround(link, target, view), view)
   }
   view.document.addEventListener('click', hold)

@@ -1413,9 +1413,10 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   "open the app"), and 397 static specimens give it the specimen's own top, `#sp-top`, the `id` of the `main` that holds
   it: a browser answers with a jump that puts the top of the `main` at the top of the window, and the pressed link left
   the screen by 189 to 1113px. The specimen host installs `specimens/fragment-links.ts` (as it does `focus-reveal.ts`),
-  which answers a press on a link to a place of the page. A place that holds the link (the specimen's own top, the empty
-  place, `top`) is called off: no scroll, no change of address, the focus stays on the link. A place elsewhere takes its
-  `:target` state, and the window and every box that scrolls around the link and the place go back where they stood in
+  which answers a press on a link to a place of the page. The specimen's own top (its `main`, the empty place, `top`)
+  that holds the link is called off: no scroll, no change of address, the focus stays on the link. Any other place, one
+  that holds the link too (the group of lines that a blame view's message selects), takes its `:target` state, and the
+  window and every box that scrolls around the link and the place go back where they stood in
   the scroll event that the browser sends before it paints the next frame (Chromium's screencast paints no frame at the
   place; the order of the events is the same in the three engines). A link whose subject is the scroll (a skip link, an
   error summary's link to its field, a dot of a snapping scroller, the links of a table of contents that a scroll spy

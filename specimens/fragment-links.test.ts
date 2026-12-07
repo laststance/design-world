@@ -52,7 +52,7 @@ function isPressHeld(selector: string, init: MouseEventInit = {}): boolean {
   return isHeld
 }
 
-test('holds a press on a link whose place is the box that holds the link, so that "opens the app" does not throw the page', () => {
+test('holds a press on a link whose place is the specimen\'s own top that holds the link, so that "opens the app" does not throw the page', () => {
   // Arrange
   openPage(
     '<main id="sp-top"><nav><a id="open" href="#sp-top">Open the app</a></nav></main>',
@@ -63,6 +63,19 @@ test('holds a press on a link whose place is the box that holds the link, so tha
 
   // Assert
   expect(isHeld).toBe(true)
+})
+
+test('leaves a press on a link whose place is a group that holds the link, so that the group takes its selected state', () => {
+  // Arrange
+  openPage(
+    '<main id="sp-top"><table><tbody id="group"><tr><td><a id="msg" href="#group">Add timetable reader</a></td></tr></tbody></table></main>',
+  )
+
+  // Act
+  const isHeld = isPressHeld('#msg')
+
+  // Assert
+  expect(isHeld).toBe(false)
 })
 
 test('holds a press on a part of a link, such as the icon inside it', () => {
