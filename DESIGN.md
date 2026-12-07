@@ -1267,8 +1267,11 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   column. Proof: the sort menu's tests in `tests/site/found-onboarding.spec.ts`.
 - **Focus never falls to the page body.** A control that takes itself away or goes inactive when it is pressed (a Close
   that empties a strip) hands the focus to the control that opened the thing, or to the heading that takes its place. A
-  control with nothing to do stays on the Tab path as `aria-disabled`, not `disabled`, which would drop the focus.
-  Measured as `document.activeElement` after the keyboard press: `tests/site/ten-foot-ui.spec.ts`. A notice that is
+  control with nothing to do stays on the Tab path as `aria-disabled`, not `disabled`, which would drop the focus: the
+  stop of the menu bar extra's macro player (the pill, the ring, the disc) is one real button in every phase and is
+  `aria-disabled` at Idle, so that Enter at Stopped, which takes the macro to Idle, leaves the focus on it (the review of
+  round 3, `pr242-vl-102`). Measured as `document.activeElement` after the keyboard press: `tests/site/ten-foot-ui.spec.ts`
+  and `tests/site/menu-bar-extra.spec.ts`. A notice that is
   answered (a cookie notice's card, bar or dialog) hands the focus to the control that brings it back ("Cookie
   settings"), in the commit of the answer and without scrolling the page (`useNoticeFocus`; a dialog's own
   `finalFocus`); "Cookie settings" hands it on to the notice's first control (`data-specimen-start`), scrolled into
@@ -1286,6 +1289,11 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   `tests/site/waffle-menu.spec.ts`.
 - Read without scripts, a specimen's page says that the specimen runs only as a script, and shows the variant's still
   in its place once the variant has one; until then it promises no picture.
+- **A button that says it opens a panel opens one that is drawn.** The menu bar extra's Steps, Log and Settings buttons
+  lit up and the line said "Open panels: Steps" while the window drew nothing (`pr242-wd-107`, `pr242-mi-102`,
+  `pr367-wd-103`). Each open panel is a region of the made-up window, named by its button, over the grey lines of the
+  screen, whose height does not change when it comes or goes; it fades under `no-preference` only and a second press, or
+  Escape, closes it. Proof: `tests/site/menu-bar-extra.spec.ts`.
 - **What a specimen says is what its pixels do** (the review of #187, groups Q and T2). A figure that a specimen states (a
   colour, a chroma, a hue, a lightness, a distance, a limit, an angle, a count, a height, a ratio, a curve, the markup
   it prints) is what the painted page has, and the specimen's spec reads it back from what the browser draws (a decoded
@@ -1642,6 +1650,11 @@ and inline drawers) or in a narrow column needs nothing of its own: the list has
   holds a control, "Specimens: feedback, motion and states"). `tests/site/specimen-keyboard.spec.ts` fails on a Tab stop
   in any held class and in any `aria-hidden` box: the Rest sample of `anti-design--page` (a live button and a field) was a
   stop with neither.
+- **A sample of a part that has several layouts is that part, drawn by the part's own function.** The five bars of the
+  menu bar extra draw each sample with the layout's own `children(bar)` and `lead` on a bar-like ground, in a fixed phase
+  and with no-op handlers; a state that only the pointer or the keyboard gives (the stop's "Stop", the name under a disc,
+  the fan) is held by a `data-held` mark that the part reads beside its `group-hover`, so that the key can never differ from
+  the live part. `tests/site/menu-bar-extra.spec.ts` reads the names of the key's states at 342, 390, 768 and 1280px.
 - **Every state of the key has a sample, and a key names only states.** The section whose `h2` says "States" is a list
   of items, each a pinned sample over its name and its sentence: a `dl` of cards of words (the menu bar extra's five bars
   and the five recurring-event pages had one) shows no state. A name that is no state of the thing (a width that stays,
