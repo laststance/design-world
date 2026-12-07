@@ -20,8 +20,9 @@ const NAMED_STATES: readonly NamedState[] = [
       <SampleCard
         buttons={[
           { name: 'Skip tour', look: 'quiet' },
-          { name: 'Back', look: 'disabled' },
-          { name: 'Next', look: 'primary' },
+          { name: 'Close for now', look: 'quiet' },
+          { name: 'Back', look: 'disabled', isEnd: true },
+          { name: 'Next', look: 'primary', isEnd: true },
         ]}
         count="Step 1 of 4"
         id="first-step"
@@ -39,8 +40,9 @@ const NAMED_STATES: readonly NamedState[] = [
       <SampleCard
         buttons={[
           { name: 'Skip tour', look: 'quiet' },
-          { name: 'Back', look: 'quiet' },
-          { name: 'Next', look: 'primary' },
+          { name: 'Close for now', look: 'quiet' },
+          { name: 'Back', look: 'quiet', isEnd: true },
+          { name: 'Next', look: 'primary', isEnd: true },
         ]}
         count="Step 3 of 4"
         id="middle-step"
@@ -58,8 +60,9 @@ const NAMED_STATES: readonly NamedState[] = [
       <SampleCard
         buttons={[
           { name: 'Skip tour', look: 'quiet' },
-          { name: 'Back', look: 'quiet' },
-          { name: 'Done', look: 'primary' },
+          { name: 'Close for now', look: 'quiet' },
+          { name: 'Back', look: 'quiet', isEnd: true },
+          { name: 'Done', look: 'primary', isEnd: true },
         ]}
         count="Step 4 of 4"
         id="last-step"
