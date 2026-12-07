@@ -36,7 +36,7 @@ interface PressRead {
   /** One line for each press that moved what was pressed, scrolled the window, or left a destructive control under the pointer. */
   readonly faults: string[]
   /** How many presses were made. */
-  readonly pressed: number
+  pressed: number
   /** One line for each shown control that could not be pressed on the page as it arrives (a layer lies over it). */
   readonly left: string[]
 }
@@ -287,6 +287,47 @@ function isTheControlAt(hit: Element | null, control: Element): boolean {
 }
 
 /**
+ * Tells whether a point lies inside the window, where a press can be made.
+ *
+ * @param pointLeftPx - Px from the window's left.
+ * @param pointTopPx - Px from the window's top.
+ * @returns Whether the window holds the point.
+ */
+function isInsideWindow(pointLeftPx: number, pointTopPx: number): boolean {
+  return (
+    pointLeftPx >= 0 &&
+    pointTopPx >= 0 &&
+    pointLeftPx <= window.innerWidth &&
+    pointTopPx <= window.innerHeight
+  )
+}
+
+/**
+ * Says why a press at the middle of a control would not reach it: the point lies outside the window (a scroller that
+ * cannot take the control there) or another element lies over it.
+ *
+ * @param control - The control, scrolled to the middle of the window.
+ * @param pointLeftPx - Where the press would be made, in px from the window's left.
+ * @param pointTopPx - Where the press would be made, in px from the window's top.
+ * @returns The reason, or none when the press reaches the control.
+ */
+function whyNotPressable(
+  control: Element,
+  pointLeftPx: number,
+  pointTopPx: number,
+): string | null {
+  const hit = document.elementFromPoint(pointLeftPx, pointTopPx)
+  // A point outside the window cannot be pressed
+  if (!isInsideWindow(pointLeftPx, pointTopPx) || hit === null) {
+    return 'it lies outside the window'
+  }
+  // A layer over the control takes the press
+  return isTheControlAt(hit, control)
+    ? null
+    : `${pressDescription(hit)} lies over it`
+}
+
+/**
  * Scrolls a marked control to the middle of the window, as a reader brings a control to hand, and says where to press.
  *
  * It says why not when the control cannot be pressed now: an earlier press took it away, it lies under a layer, or it
@@ -312,22 +353,10 @@ async function prepareToPress(index: number): Promise<Prepared> {
   const box = control.getClientRects()[0] ?? control.getBoundingClientRect()
   const pointLeftPx = box.left + box.width / 2
   const pointTopPx = box.top + box.height / 2
-  const hit = document.elementFromPoint(pointLeftPx, pointTopPx)
-  // A point outside the window cannot be pressed, and a layer over the control takes the press
-  if (
-    pointLeftPx < 0 ||
-    pointTopPx < 0 ||
-    pointLeftPx > window.innerWidth ||
-    pointTopPx > window.innerHeight ||
-    !isTheControlAt(hit, control)
-  ) {
-    return {
-      state: 'left',
-      why:
-        hit === null
-          ? 'it lies outside the window'
-          : `${pressDescription(hit)} lies over it`,
-    }
+  const why = whyNotPressable(control, pointLeftPx, pointTopPx)
+  // A control that the press would not reach is left
+  if (why !== null) {
+    return { state: 'left', why }
   }
   return {
     state: 'ready',
@@ -347,6 +376,80 @@ async function prepareToPress(index: number): Promise<Prepared> {
  */
 function isDestructiveName(name: string): boolean {
   return /\b(?:remove|delete|trash|discard|clear|erase|archive)\b/iu.test(name)
+}
+
+/**
+ * Tells whether a point lies inside a box.
+ *
+ * @param box - The box, in px from the window's corner.
+ * @param pointLeftPx - Px from the window's left.
+ * @param pointTopPx - Px from the window's top.
+ * @returns Whether the box holds the point.
+ */
+function isInsideBox(
+  box: DOMRect,
+  pointLeftPx: number,
+  pointTopPx: number,
+): boolean {
+  return (
+    box.left <= pointLeftPx &&
+    pointLeftPx <= box.right &&
+    box.top <= pointTopPx &&
+    pointTopPx <= box.bottom
+  )
+}
+
+/**
+ * Names the other control that takes something away and lies under the point of a press: the one a second press at the
+ * same point would reach. The pressed control itself, and a part of it or a box that holds it, is no other.
+ *
+ * @param control - The control that was pressed, or none when it is gone.
+ * @param pointLeftPx - Where the press was made, in px from the window's left.
+ * @param pointTopPx - Where the press was made, in px from the window's top.
+ * @returns A description of the other control, or none.
+ */
+function destructiveUnderPoint(
+  control: Element | null,
+  pointLeftPx: number,
+  pointTopPx: number,
+): string | null {
+  const other =
+    document
+      .elementFromPoint(pointLeftPx, pointTopPx)
+      ?.closest(controlSelector()) ?? null
+  // Nothing that a press reaches lies there
+  if (other === null) {
+    return null
+  }
+  const isTheSame =
+    control !== null && (control.contains(other) || other.contains(control))
+  return !isTheSame && isDestructiveName(pressNameOf(other))
+    ? pressDescription(other)
+    : null
+}
+
+/**
+ * Says where the pressed control stands now and whether the point of the press still lies inside it.
+ *
+ * @param control - The control that was pressed, or none when it is gone.
+ * @param pointLeftPx - Where the press was made, in px from the window's left.
+ * @param pointTopPx - Where the press was made, in px from the window's top.
+ * @returns Its top in px from the window's top (0 when it is gone) and whether it holds the point.
+ */
+function placeOfPressed(
+  control: Element | null,
+  pointLeftPx: number,
+  pointTopPx: number,
+): { topPx: number; holdsPoint: boolean } {
+  // A control that is gone holds nothing
+  if (control === null) {
+    return { topPx: 0, holdsPoint: false }
+  }
+  const box = control.getBoundingClientRect()
+  return {
+    topPx: box.top,
+    holdsPoint: isInsideBox(box, pointLeftPx, pointTopPx),
+  }
 }
 
 /**
@@ -374,30 +477,12 @@ function readAfterPress(
     }
   }
   const control = document.querySelector(`[data-press-read="${String(index)}"]`)
-  const box = control?.getBoundingClientRect()
-  const other = document
-    .elementFromPoint(pointLeftPx, pointTopPx)
-    ?.closest(controlSelector())
-  // Another control is one that is neither the control pressed nor a part of it
-  const isOther =
-    other !== null &&
-    other !== undefined &&
-    (control === null || (!control.contains(other) && !other.contains(control)))
   return {
     isNavigated: false,
     isGone: control === null || !isShownForPress(control),
-    topPx: box?.top ?? 0,
-    holdsPoint:
-      box !== undefined &&
-      box.left <= pointLeftPx &&
-      pointLeftPx <= box.right &&
-      box.top <= pointTopPx &&
-      pointTopPx <= box.bottom,
+    ...placeOfPressed(control, pointLeftPx, pointTopPx),
     scrollTopPx: window.scrollY,
-    destructiveUnder:
-      isOther && isDestructiveName(pressNameOf(other))
-        ? pressDescription(other)
-        : null,
+    destructiveUnder: destructiveUnderPoint(control, pointLeftPx, pointTopPx),
   }
 }
 
@@ -426,8 +511,13 @@ const PAGE_FUNCTIONS: readonly ((...args: never[]) => unknown)[] = [
   frames,
   animationsEnd,
   isTheControlAt,
+  isInsideWindow,
+  whyNotPressable,
   prepareToPress,
   isDestructiveName,
+  isInsideBox,
+  destructiveUnderPoint,
+  placeOfPressed,
   readAfterPress,
   hasLeft,
 ]
@@ -505,6 +595,59 @@ async function pressAt(
   await page.mouse.click(leftPx, topPx)
 }
 
+/** How far a press moved the pressed control and the window. */
+interface Moves {
+  /** Whether the control is still in the page, drawn, and was not taken away by its press. */
+  readonly stays: boolean
+  /** How far the control's top moved, in px; 0 for a control that is gone. */
+  readonly movedPx: number
+  /** How far the window scrolled, in px. */
+  readonly scrolledPx: number
+}
+
+/**
+ * Measures how far a press moved the control and the window.
+ *
+ * @param prepared - The press as it was made.
+ * @param answered - What the page was after {@link SETTLE_MS}.
+ * @param hasLeft - Whether the control had gone, with the animations over, for a reason of its press.
+ * @returns The moves.
+ */
+function movesOf(
+  prepared: Extract<Prepared, { state: 'ready' }>,
+  answered: Answered,
+  hasLeft: boolean,
+): Moves {
+  // A control that took itself away leaves with its popup, which moves as it goes: it is no move of a control that stays
+  const stays = !hasLeft && !answered.isGone
+  return {
+    stays,
+    movedPx: stays ? Math.round(answered.topPx - prepared.topPx) : 0,
+    scrolledPx: Math.round(answered.scrollTopPx - prepared.scrollTopPx),
+  }
+}
+
+/**
+ * Tells whether a press threw what it was made on from under the pointer.
+ *
+ * @param kind - A link to a place on the page, or a control.
+ * @param moves - How far the press moved the control and the window.
+ * @param holdsPoint - Whether the point of the press still lies inside the control.
+ * @returns Whether the control moved too far, or left the pointer, or (for a control that is gone) the window scrolled too far.
+ */
+function isThrown(kind: PressKind, moves: Moves, holdsPoint: boolean): boolean {
+  // A control that is gone leaves only the window to say it
+  if (!moves.stays) {
+    return Math.abs(moves.scrolledPx) > LARGEST_MOVE_PX
+  }
+  // A control that has moved more than a settling and no longer holds the point is no longer what the pointer is on
+  const hasLeftThePointer =
+    kind === 'controls' &&
+    Math.abs(moves.movedPx) > LARGEST_SETTLING_MOVE_PX &&
+    !holdsPoint
+  return Math.abs(moves.movedPx) > LARGEST_MOVE_PX || hasLeftThePointer
+}
+
 /**
  * Says what a link or a control did when it was pressed, as lines of faults.
  *
@@ -521,24 +664,12 @@ function faultsOfPress(
   answered: Answered,
   hasLeft: boolean,
 ): string[] {
+  const moves = movesOf(prepared, answered, hasLeft)
   const faults: string[] = []
-  // A control that took itself away leaves with its popup, which moves as it goes: it is no move of a control that stays
-  const stays = !hasLeft && !answered.isGone
-  const movedPx = stays ? Math.round(answered.topPx - prepared.topPx) : 0
-  const scrolledPx = Math.round(answered.scrollTopPx - prepared.scrollTopPx)
-  // A control that has moved more than a settling and no longer holds the point is no longer what the pointer is on
-  const hasLeftThePointer =
-    kind === 'controls' &&
-    Math.abs(movedPx) > LARGEST_SETTLING_MOVE_PX &&
-    !answered.holdsPoint
-  // A control that stays says it by its own place, whatever scrolled; one that is gone leaves only the window to say it
-  const hasThrown = stays
-    ? Math.abs(movedPx) > LARGEST_MOVE_PX || hasLeftThePointer
-    : Math.abs(scrolledPx) > LARGEST_MOVE_PX
   // A press that threw what it was made on from under the pointer is named
-  if (hasThrown) {
+  if (isThrown(kind, moves, answered.holdsPoint)) {
     faults.push(
-      `${prepared.description} ${kind === 'links' ? 'leads inside the page and' : 'was pressed and'} moves ${String(movedPx)}px (the window scrolled ${String(scrolledPx)}px)`,
+      `${prepared.description} ${kind === 'links' ? 'leads inside the page and' : 'was pressed and'} moves ${String(moves.movedPx)}px (the window scrolled ${String(moves.scrolledPx)}px)`,
     )
   }
   // Another control that takes something away lies where the finger or the mouse is
@@ -591,6 +722,93 @@ async function pressOne(
   }
 }
 
+/** What a pass of presses needs of the page it presses on. */
+interface PassContext {
+  /** The browser's page. */
+  readonly page: Page
+  /** The links or the controls. */
+  readonly kind: PressKind
+  /** A mouse or a finger. */
+  readonly mode: PressMode
+  /** Opens the page afresh and marks what is to be pressed. */
+  readonly arrive: () => Promise<number>
+}
+
+/** What a pass of presses leaves to the next. */
+interface Pass {
+  /** The controls that could not be pressed on the page as it stood, and wait for a fresh load. */
+  readonly waiting: number[]
+  /** Whether the page is as it arrived. */
+  readonly isFreshLoad: boolean
+}
+
+/**
+ * Keeps a control that could not be pressed: on a page as it arrived it never can be, and on a page the presses before
+ * have changed it waits for a fresh load.
+ *
+ * @param tally - The read, which names the controls that never can be pressed.
+ * @param waiting - The controls that wait for a fresh load.
+ * @param index - The control's number.
+ * @param why - Why it could not be pressed.
+ * @param isFreshLoad - Whether the page is as it arrived.
+ */
+function keepLeft(
+  tally: PressRead,
+  waiting: number[],
+  index: number,
+  why: string,
+  isFreshLoad: boolean,
+): void {
+  // On a page as it arrived, a control that cannot be pressed never can be
+  if (isFreshLoad) {
+    tally.left.push(`control ${String(index)}: ${why}`)
+    return
+  }
+  waiting.push(index)
+}
+
+/**
+ * Presses the controls of a list one after the other, each on the page the presses before have left, and notes what each
+ * press did in the tally.
+ *
+ * @param context - The page, what is pressed and how.
+ * @param pending - The numbers of the controls to press, in the order they stand.
+ * @param isFreshLoad - Whether the page is as it arrived.
+ * @param tally - The read, which takes the faults and the counts.
+ * @returns The controls that wait for a fresh load, and whether the page is as it arrived.
+ */
+async function pressPass(
+  context: PassContext,
+  pending: readonly number[],
+  isFreshLoad: boolean,
+  tally: PressRead,
+): Promise<Pass> {
+  const waiting: number[] = []
+  let isFresh = isFreshLoad
+  // One control after the other
+  for (const index of pending) {
+    const outcome = await pressOne(
+      context.page,
+      context.kind,
+      context.mode,
+      index,
+    )
+    // A control that cannot be pressed waits, unless the page is as it arrived
+    if (outcome.state === 'left') {
+      keepLeft(tally, waiting, index, outcome.why, isFresh)
+      continue
+    }
+    tally.pressed += 1
+    tally.faults.push(...outcome.faults)
+    isFresh = outcome.isNavigated
+    // The page is opened again for the controls that follow
+    if (outcome.isNavigated) {
+      await context.arrive()
+    }
+  }
+  return { waiting, isFreshLoad: isFresh }
+}
+
 /**
  * Presses each shown link to a place on the page, or each shown control, of one page, in the order they stand, each
  * brought to the middle of the window first, and says what the presses did.
@@ -623,41 +841,24 @@ export async function readPresses(
     return markPage(page, kind)
   }
   const count = await arrive()
-  const faults: string[] = []
-  const left: string[] = []
-  let pressed = 0
+  const tally: PressRead = { faults: [], pressed: 0, left: [] }
   let pending = Array.from({ length: count }, (_, index) => index)
   let isFreshLoad = true
   // A pass presses what it can on one load; what an earlier press took away waits for a pass on a fresh load
   while (pending.length > 0) {
-    const waiting: number[] = []
-    // One control after the other, each on the page the presses before have left
-    for (const index of pending) {
-      const outcome = await pressOne(page, kind, mode, index)
-      // A control that cannot be pressed waits, unless the page is as it arrived: then it never can be
-      if (outcome.state === 'left') {
-        // On a page as it arrived, a control that cannot be pressed never can be
-        if (isFreshLoad) {
-          left.push(`control ${String(index)}: ${outcome.why}`)
-        } else {
-          waiting.push(index)
-        }
-        continue
-      }
-      pressed += 1
-      faults.push(...outcome.faults)
-      isFreshLoad = outcome.isNavigated
-      // The page is opened again for the controls that follow
-      if (outcome.isNavigated) {
-        await arrive()
-      }
-    }
-    pending = waiting
+    const pass = await pressPass(
+      { page, kind, mode, arrive },
+      pending,
+      isFreshLoad,
+      tally,
+    )
+    pending = pass.waiting
+    isFreshLoad = pass.isFreshLoad
     // The controls that waited are pressed on the page as it arrives
     if (pending.length > 0) {
       await arrive()
       isFreshLoad = true
     }
   }
-  return { faults, pressed, left }
+  return tally
 }
