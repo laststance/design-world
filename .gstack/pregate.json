@@ -1,6 +1,7 @@
 {
   "strays": {
     "allow": [
+      ".claude",
       ".gstack",
       "astro-components.d.ts",
       "browser-launch-tags.test.ts",
