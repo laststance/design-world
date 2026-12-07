@@ -370,18 +370,22 @@ function wellKeyFaultsOf(
   const faults: string[] = []
   // A thumbnail's well is 96 by 64 and holds no words; a row's well fills its sample, 80px tall, and holds the chip
   if (kind === 'thumbnail') {
+    // The thumbnail's own size
     if (read.well[0] !== 96 || read.well[1] !== 64) {
       faults.push(`the well is ${read.well.join(' by ')}px, not 96 by 64`)
     }
+    // No chip in a thumbnail: its name stands beside it
     if (read.wordsInWell !== '') {
       faults.push(`the thumbnail holds "${read.wordsInWell}"`)
     }
   } else {
+    // The row's well is as wide as its sample
     if (read.well[0] !== read.sampleWidth || read.well[1] !== 80) {
       faults.push(
         `the well is ${read.well.join(' by ')}px, not the sample's width by 80`,
       )
     }
+    // The chip with the picture's name stands in a row's well
     if (read.wordsInWell !== 'Dunes') {
       faults.push(`the well holds "${read.wordsInWell}", not the chip "Dunes"`)
     }
@@ -397,6 +401,7 @@ function wellKeyFaultsOf(
   return faults
 }
 
+// Each of the five image-well variants, with the kind of well it has
 for (const { variant, kind } of [
   { variant: 'image-well--compact', kind: 'thumbnail' },
   { variant: 'image-well--preview', kind: 'thumbnail' },
