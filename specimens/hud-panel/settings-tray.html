@@ -1258,4 +1258,18 @@
     flex: 1 1 calc((428px - 100%) * 999);
     min-width: max-content;
   }
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): the label that draws a check box or radio answers a mouse with a hover one shade lighter, also when it is the lit one, an ease over 150ms where motion is welcome. */
+  @media (hover: hover) {
+    .sp label.tile:hover {
+      filter: brightness(1.12);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp label.tile {
+      transition-property: background-color, border-color, filter;
+      transition-duration: 0.15s, 0.15s, 150ms;
+      transition-timing-function: ease, ease, ease-out;
+      transition-delay: 0s, 0s, 0s;
+    }
+  }
 </style>
