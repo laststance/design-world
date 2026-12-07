@@ -41,12 +41,15 @@ function variantsOf(token: string): string[] {
   let depth = 0
   // Each character: a colon inside brackets belongs to the bracket's text
   for (const character of token) {
+    // A bracket opens a part whose colons are its own
     if (character === '[') {
       depth += 1
     }
+    // A closing bracket ends that part
     if (character === ']') {
       depth -= 1
     }
+    // A colon outside every bracket ends a variant
     if (character === ':' && depth === 0) {
       parts.push(current)
       current = ''

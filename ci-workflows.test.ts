@@ -1475,7 +1475,7 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
       '@chromium',
       '@chromium',
     ],
-    'specimen-feedback.spec.ts': ['@chromium', '@chromium'],
+    'specimen-feedback.spec.ts': ['@chromium', '@chromium', '@chromium'],
     'specimen-fit.spec.ts': [
       '@desktop',
       '@desktop',
@@ -1492,6 +1492,9 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
     'specimen-opening.spec.ts': ['@desktop', '@chromium', '@chromium'],
     'specimen-scroll-cues.spec.ts': ['@desktop', '@chromium'],
     'specimen-shared-parts.spec.ts': [
+      '@desktop',
+      '@desktop',
+      '@desktop',
       '@desktop',
       '@desktop',
       '@desktop',

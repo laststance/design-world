@@ -108,7 +108,10 @@ test('the open state shows the first trail in a sheet that does not take over th
 
   // Assert
   expect(sheet?.textContent).toContain('Cedar Loop')
-  expect(container.querySelector('[inert]')).toBeNull()
+  // The samples of the key are pictures and inert; the page itself is not
+  expect(
+    container.querySelector('[inert]:not([aria-hidden="true"])'),
+  ).toBeNull()
   expect(pinNamed('Cedar Loop').getAttribute('aria-pressed')).toBe('true')
 })
 

@@ -185,6 +185,7 @@ function readSharedTexts(): SharedText[] {
    */
   const linesOf = (element: Element): number => {
     const centres: number[] = []
+    // Each child of the element, text or element
     for (const node of element.childNodes) {
       // Only the element's own words count, not those of an element inside it
       if (
@@ -195,6 +196,7 @@ function readSharedTexts(): SharedText[] {
       }
       const range = document.createRange()
       range.selectNodeContents(node)
+      // Each box the words are drawn in, one for each line
       for (const box of range.getClientRects()) {
         // A box of no width is a break, not a line
         if (box.width > 0) {
@@ -206,6 +208,7 @@ function readSharedTexts(): SharedText[] {
     // A new row starts where the next box lies lower than half a line under the last one
     for (const centre of centres.toSorted((first, second) => first - second)) {
       const last = rows.at(-1)
+      // The first box starts a row, and so does one that lies lower than the last row
       if (last === undefined || centre - last > 6) {
         rows.push(centre)
       }
@@ -243,6 +246,7 @@ function readSharedTexts(): SharedText[] {
     if (!isInKey && !isInHiddenBox) {
       liveLines.set(text, Math.max(liveLines.get(text) ?? 0, lines))
     }
+    // The words of a key's sample are counted apart from the page's
     if (isInSample) {
       sampleLines.set(text, Math.max(sampleLines.get(text) ?? 0, lines))
     }
