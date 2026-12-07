@@ -193,11 +193,44 @@ function placeOf(index: number): ControlPlace {
     : control
   drawn.scrollIntoView({ block: 'center', inline: 'center' })
   const { left, top, width, height } = drawn.getBoundingClientRect()
-  const hit = document.elementFromPoint(left + width / 2, top + height / 2)
+  const centreX = left + width / 2
+  const centreY = top + height / 2
+  const hit = document.elementFromPoint(centreX, centreY)
+  /**
+   * Says whether a box that clips its content (a window onto a wheel of rows, a scroller) lies between the control and
+   * its centre: a row scrolled out of its window is no place for a mouse, whatever the page holds there.
+   *
+   * @returns Whether an ancestor clips the centre of the control away.
+   */
+  const isCentreClipped = (): boolean => {
+    // Each ancestor, nearest first
+    for (
+      let ancestor = drawn.parentElement;
+      ancestor !== null;
+      ancestor = ancestor.parentElement
+    ) {
+      const style = getComputedStyle(ancestor)
+      // Only a box that clips or scrolls its content hides what lies outside it
+      if (style.overflowX !== 'visible' || style.overflowY !== 'visible') {
+        const box = ancestor.getBoundingClientRect()
+        // The centre lies outside that box: the box cuts the control away
+        if (
+          centreX < box.left ||
+          centreX > box.right ||
+          centreY < box.top ||
+          centreY > box.bottom
+        ) {
+          return true
+        }
+      }
+    }
+    return false
+  }
   return {
     box: { x: left, y: top, width, height },
     isReached:
       hit !== null &&
+      !isCentreClipped() &&
       (drawn.contains(hit) || hit.contains(drawn) || control.contains(hit)),
   }
 }

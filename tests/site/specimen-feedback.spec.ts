@@ -57,7 +57,7 @@ for (const part of pagesInParts(SPECIMEN_PAGES)) {
 }
 
 test(
-  'the feedback walk reports a control with no hover, a press that looks like its hover and a hover that snaps, and passes one that answers in all three',
+  'the feedback walk reports a control with no hover, a press that looks like its hover and a hover that snaps, and passes one that answers in all three and one that a clipping box cuts away',
   { tag: '@chromium' },
   async ({ page }) => {
     // Arrange
@@ -79,6 +79,7 @@ test(
     <button id="nopress">No press</button>
     <button id="snaps">Snaps</button>
     <button class="is-focus" inert id="held">Held on</button>
+    <div style="height: 20px; overflow: clip; margin: 8px"><button id="clipped" style="margin-top: 80px">Clipped away</button></div>
   `)
 
     // Act
