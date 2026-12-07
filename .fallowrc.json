@@ -20,11 +20,11 @@
       "name": "scripts",
       "enablers": ["jiti"],
       "entryPoints": [
-        "scripts/build-published-sample.ts",
         "scripts/changelog-draft.ts",
         "scripts/check-content.ts",
         "scripts/check-live-site.ts",
         "scripts/check-source-ledger.ts",
+        "scripts/check-source-links.ts",
         "scripts/daily-rebuild.ts",
         "scripts/make-search-meaning.ts",
         "scripts/prune-near-repeats.ts",
@@ -35,9 +35,7 @@
         "scripts/qa-report.ts",
         "scripts/record-specimens.ts",
         "scripts/search-proof.ts",
-        "scripts/search-proof-flags.ts",
-        "scripts/review.ts",
-        "scripts/spec-status.ts"
+        "scripts/search-proof-flags.ts"
       ],
       "entryPointRole": "support"
     }

@@ -1,0 +1,321 @@
+import { expect, test } from 'vitest'
+
+import type { Source } from './schemas.ts'
+import {
+  checkSourceLinks,
+  collectSourceLinks,
+  formatSourceLinkReport,
+  orderByHostSpread,
+} from './source-links.ts'
+
+/**
+ * Builds a minimal {@link Source} fixture holding the given URL.
+ *
+ * @param url - The source URL.
+ * @returns A valid source object.
+ */
+function sourceWith(url: string): Source {
+  return {
+    title: 'Reference',
+    url,
+    publisher: 'Example',
+    kind: 'Documentation',
+    lookFor: 'the section describing the pattern',
+  }
+}
+
+test('collects distinct read and see URLs across entries, decisions, systems and exhibitions, keeping sorted citing files for each URL', () => {
+  // Arrange
+  const sharedUrl = 'https://developer.mozilla.org/en-US/docs/Web/HTML/dialog'
+  const catalog = {
+    entries: [
+      {
+        file: 'content/atlas/components/modal.mdx',
+        read: [sourceWith(sharedUrl)],
+        see: [sourceWith('https://vocab.design/modal')],
+      },
+      {
+        file: 'content/atlas/components/drawer.mdx',
+        read: [sourceWith(sharedUrl), sourceWith(sharedUrl)],
+        see: [],
+      },
+    ],
+    decisions: [
+      {
+        file: 'content/decisions/drawer-over-or-beside.mdx',
+        read: [sourceWith('https://atlassian.design/components/drawer/usage')],
+      },
+    ],
+    systems: [
+      {
+        file: 'content/systems/material-design.mdx',
+        read: [sourceWith('https://m3.material.io/')],
+      },
+    ],
+    exhibitions: [
+      {
+        file: 'content/exhibitions/five-ways-to-wait.mdx',
+        read: [sourceWith(sharedUrl)],
+      },
+    ],
+  }
+
+  // Act
+  const links = collectSourceLinks(catalog)
+
+  // Assert
+  expect(links).toEqual([
+    {
+      url: 'https://atlassian.design/components/drawer/usage',
+      files: ['content/decisions/drawer-over-or-beside.mdx'],
+    },
+    {
+      url: 'https://developer.mozilla.org/en-US/docs/Web/HTML/dialog',
+      files: [
+        'content/atlas/components/drawer.mdx',
+        'content/atlas/components/modal.mdx',
+        'content/exhibitions/five-ways-to-wait.mdx',
+      ],
+    },
+    {
+      url: 'https://m3.material.io/',
+      files: ['content/systems/material-design.mdx'],
+    },
+    {
+      url: 'https://vocab.design/modal',
+      files: ['content/atlas/components/modal.mdx'],
+    },
+  ])
+})
+
+test('interleaves source links round-robin across hosts and falls back to the raw text for unparseable URLs', () => {
+  // Arrange
+  const links = [
+    { url: 'https://b.example/1', files: ['b1.mdx'] },
+    { url: 'https://a.example/1', files: ['a1.mdx'] },
+    { url: 'https://a.example/2', files: ['a2.mdx'] },
+    { url: 'https://a.example/3', files: ['a3.mdx'] },
+    { url: 'not-a-url', files: ['raw.mdx'] },
+  ]
+
+  // Act
+  const spread = orderByHostSpread(links)
+
+  // Assert
+  expect(spread.map(({ url }) => url)).toEqual([
+    'https://a.example/1',
+    'https://b.example/1',
+    'not-a-url',
+    'https://a.example/2',
+    'https://a.example/3',
+  ])
+})
+
+test('marks 2xx responses ok without retrying, retries transient 408/429/5xx and network failures until they succeed or exhaust retries, and stops immediately on non-retryable 4xx responses', async () => {
+  // Arrange
+  const links = [
+    { url: 'https://ok.example/a', files: ['a.mdx'] },
+    { url: 'https://flaky-503.example/b', files: ['b.mdx'] },
+    { url: 'https://flaky-429.example/c', files: ['c.mdx'] },
+    { url: 'https://flaky-net.example/d', files: ['d.mdx'] },
+    { url: 'https://dead-404.example/e', files: ['e.mdx'] },
+    { url: 'https://blocked-403.example/f', files: ['f.mdx'] },
+    { url: 'https://down-500.example/g', files: ['g.mdx'] },
+    { url: 'https://down-net.example/h', files: ['h.mdx'] },
+  ]
+  const attempts = new Map<string, number>()
+  const waits: number[] = []
+  const handlers: Readonly<
+    Record<string, (count: number) => Promise<{ status: number }>>
+  > = {
+    'https://ok.example/a': async () => ({ status: 200 }),
+    'https://flaky-503.example/b': async (count) => ({
+      status: count === 1 ? 503 : 200,
+    }),
+    'https://flaky-429.example/c': async (count) => ({
+      status: count === 1 ? 429 : 204,
+    }),
+    'https://flaky-net.example/d': async (count) => {
+      // Fail the first attempt with a network error, then recover
+      if (count === 1) {
+        throw new Error('ECONNRESET')
+      }
+      return { status: 200 }
+    },
+    'https://dead-404.example/e': async () => ({ status: 404 }),
+    'https://blocked-403.example/f': async () => ({ status: 403 }),
+    'https://down-500.example/g': async () => ({ status: 500 }),
+    'https://down-net.example/h': async () => {
+      throw 'timeout'
+    },
+  }
+  const fetchStatus = async (url: string): Promise<{ status: number }> => {
+    const count = (attempts.get(url) ?? 0) + 1
+    attempts.set(url, count)
+    const handle = handlers[url]
+    // Return 500 if an unexpected URL is requested
+    if (handle === undefined) {
+      return { status: 500 }
+    }
+    return handle(count)
+  }
+
+  // Act
+  const outcomes = await checkSourceLinks(links, fetchStatus, {
+    concurrency: 3,
+    retries: 2,
+    wait: async (attempt) => {
+      waits.push(attempt)
+    },
+  })
+
+  // Assert
+  expect(outcomes).toEqual([
+    {
+      url: 'https://blocked-403.example/f',
+      files: ['f.mdx'],
+      status: 403,
+      ok: false,
+      reason: 'HTTP 403',
+    },
+    {
+      url: 'https://dead-404.example/e',
+      files: ['e.mdx'],
+      status: 404,
+      ok: false,
+      reason: 'HTTP 404',
+    },
+    {
+      url: 'https://down-500.example/g',
+      files: ['g.mdx'],
+      status: 500,
+      ok: false,
+      reason: 'HTTP 500',
+    },
+    {
+      url: 'https://down-net.example/h',
+      files: ['h.mdx'],
+      status: null,
+      ok: false,
+      reason: 'timeout',
+    },
+    {
+      url: 'https://flaky-429.example/c',
+      files: ['c.mdx'],
+      status: 204,
+      ok: true,
+      reason: 'HTTP 204',
+    },
+    {
+      url: 'https://flaky-503.example/b',
+      files: ['b.mdx'],
+      status: 200,
+      ok: true,
+      reason: 'HTTP 200',
+    },
+    {
+      url: 'https://flaky-net.example/d',
+      files: ['d.mdx'],
+      status: 200,
+      ok: true,
+      reason: 'HTTP 200',
+    },
+    {
+      url: 'https://ok.example/a',
+      files: ['a.mdx'],
+      status: 200,
+      ok: true,
+      reason: 'HTTP 200',
+    },
+  ])
+  expect(Object.fromEntries(attempts)).toEqual({
+    'https://ok.example/a': 1,
+    'https://flaky-503.example/b': 2,
+    'https://flaky-429.example/c': 2,
+    'https://flaky-net.example/d': 2,
+    'https://dead-404.example/e': 1,
+    'https://blocked-403.example/f': 1,
+    'https://down-500.example/g': 3,
+    'https://down-net.example/h': 3,
+  })
+  expect(waits.length).toBe(7)
+})
+
+test('handles an empty list and Error network failures (with or without cause) cleanly with default options', async () => {
+  // Arrange
+  const failingLinks = [
+    { url: 'https://offline.example/x', files: ['x.mdx'] },
+    { url: 'https://timeout.example/y', files: ['y.mdx'] },
+  ]
+
+  // Act
+  const emptyOutcomes = await checkSourceLinks([], async () => ({
+    status: 200,
+  }))
+  const failedOutcomes = await checkSourceLinks(
+    failingLinks,
+    async (url) => {
+      // Throw a plain Error for one URL and a wrapped cause Error for the other
+      if (url === 'https://offline.example/x') {
+        throw new Error('ENOTFOUND')
+      }
+      throw new Error('fetch failed', { cause: new Error('connect timeout') })
+    },
+    { retries: 0 },
+  )
+
+  // Assert
+  expect(emptyOutcomes).toEqual([])
+  expect(failedOutcomes).toEqual([
+    {
+      url: 'https://offline.example/x',
+      files: ['x.mdx'],
+      status: null,
+      ok: false,
+      reason: 'ENOTFOUND',
+    },
+    {
+      url: 'https://timeout.example/y',
+      files: ['y.mdx'],
+      status: null,
+      ok: false,
+      reason: 'fetch failed: connect timeout',
+    },
+  ])
+})
+
+test('formats a concise summary when every link passes and lists every failing link with its citing files when any fail', () => {
+  // Arrange
+  const allOk = [
+    {
+      url: 'https://vocab.design/modal',
+      files: ['content/atlas/components/modal.mdx'],
+      status: 200,
+      ok: true,
+      reason: 'HTTP 200',
+    },
+  ]
+  const withFailures = [
+    ...allOk,
+    {
+      url: 'https://example.invalid/missing',
+      files: ['content/atlas/components/a.mdx', 'content/decisions/b.mdx'],
+      status: 404,
+      ok: false,
+      reason: 'HTTP 404',
+    },
+  ]
+
+  // Act
+  const okReport = formatSourceLinkReport(allOk)
+  const failReport = formatSourceLinkReport(withFailures)
+
+  // Assert
+  expect(okReport).toBe('Checked 1 distinct source links: 1 ok, 0 failed.')
+  expect(failReport).toBe(
+    [
+      'Checked 2 distinct source links: 1 ok, 1 failed.',
+      '- [HTTP 404] https://example.invalid/missing (cited in content/atlas/components/a.mdx, content/decisions/b.mdx)',
+    ].join('\n'),
+  )
+})

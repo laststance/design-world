@@ -15,6 +15,9 @@ import type { Entry, Variant } from './catalog.ts'
  * misses; `lib/search-dev-set.test.ts` holds the rules of the questions themselves.
  */
 
+/** The file of the Japanese names of plain parts typed alone, held at rank 1 in CI (`pnpm search:names:check`). */
+export const NAMES_QUESTION_FILE = 'lib/search-names-questions.json'
+
 /**
  * The files of the development questions, each from the project's root, the ones read while tuning and then the one held
  * aside: `pnpm search:dev` asks them, `pnpm search:dev:prune` takes from them the questions that nearly repeat a proof
@@ -27,7 +30,7 @@ export const DEVELOPMENT_QUESTION_FILES = [
   'lib/search-spent-questions.json',
   'lib/search-meaning-questions.json',
   'lib/search-reviewers-questions.json',
-  'lib/search-names-questions.json',
+  NAMES_QUESTION_FILE,
   'lib/search-round12-questions.json',
   'lib/search-round13-questions.json',
   'lib/search-held-questions.json',
@@ -397,6 +400,26 @@ function rateLinesBy(
 }
 
 /**
+ * Formats each missed question as two diagnostic lines naming its id, rank, text, expected entry and top three routes.
+ *
+ * {@link formatReport} and {@link formatNamesReport} both use it so misses render consistently across reports.
+ *
+ * @param misses - The questions that did not meet their rank threshold.
+ * @returns Two formatted lines per miss.
+ */
+function missLinesOf(misses: readonly RankedQuestion[]): string[] {
+  const lines: string[] = []
+  // Each miss names the question, its actual rank and the first three routes that outranked it
+  for (const miss of misses) {
+    lines.push(
+      `  ${miss.id} [${miss.rank === undefined ? 'not found' : `place ${miss.rank}`}] ${miss.question}`,
+      `      wanted ${miss.entry}; first three: ${miss.topThree.join(', ') || 'none'}`,
+    )
+  }
+  return lines
+}
+
+/**
  * Writes the report `pnpm search:dev` prints: the top-three rate for all questions and for each language (the number
  * the goal is about), the top-one and top-twelve rates (what the dialog shows first and in all), the top-three rate
  * for each area when the areas are given, and each miss with the place its entry took and the three routes that stood
@@ -447,11 +470,55 @@ export function formatReport(
   )
   lines.push('', `Misses of the first 3 (${misses.length}):`)
   // Each miss says what the reader saw instead, unless the set is held aside
-  for (const miss of listsMisses ? misses : []) {
-    lines.push(
-      `  ${miss.id} [${miss.rank === undefined ? 'not found' : `place ${miss.rank}`}] ${miss.question}`,
-      `      wanted ${miss.entry}; first three: ${miss.topThree.join(', ') || 'none'}`,
-    )
+  if (listsMisses) {
+    lines.push(...missLinesOf(misses))
   }
   return lines.join('\n')
+}
+
+/**
+ * Finds the ranked questions whose entry did not take first place (rank 1).
+ *
+ * `scripts/search-dev-set.ts` (`pnpm search:names:check`) calls it on the Japanese names set so CI fails whenever a
+ * Japanese name typed alone no longer puts its entry first against the whole built index.
+ *
+ * @param ranked - The ranked questions from {@link rankQuestions}.
+ * @returns Every question whose rank is missing or greater than 1, in input order.
+ *
+ * @example
+ * ```ts
+ * namesNotFirst([{ id: 'ja-n001', language: 'ja', question: 'ボタン', entry: 'button', rank: 1, topThree: ['/atlas/components/button'] }])
+ * // => []
+ * ```
+ */
+export function namesNotFirst(
+  ranked: readonly RankedQuestion[],
+): RankedQuestion[] {
+  return ranked.filter((question) => question.rank !== 1)
+}
+
+/**
+ * Formats the report for the Japanese names rank-1 check (`pnpm search:names:check`).
+ *
+ * `scripts/search-dev-set.ts` prints it before exiting with 0 when every name stands at rank 1 or 1 when any does not.
+ *
+ * @param ranked - The ranked Japanese name questions from {@link rankQuestions}.
+ * @returns A single confirmation line when all names rank first, or a failure summary listing each miss.
+ *
+ * @example
+ * ```ts
+ * formatNamesReport([{ id: 'ja-n001', language: 'ja', question: 'ボタン', entry: 'button', rank: 1, topThree: ['/atlas/components/button'] }])
+ * // => 'All 1 Japanese names put their entry first.'
+ * ```
+ */
+export function formatNamesReport(ranked: readonly RankedQuestion[]): string {
+  const misses = namesNotFirst(ranked)
+  // A full pass prints one concise confirmation line
+  if (misses.length === 0) {
+    return `All ${ranked.length} Japanese names put their entry first.`
+  }
+  return [
+    `${ranked.length - misses.length} of ${ranked.length} Japanese names put their entry first (${misses.length} missed):`,
+    ...missLinesOf(misses),
+  ].join('\n')
 }

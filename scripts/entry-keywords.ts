@@ -8,9 +8,9 @@ const PAGE = /^---\r?\n(?<frontmatter>[\s\S]*?)\r?\n---(?<body>\r?\n[\s\S]*|)$/u
 
 /**
  * Gives an entry's file with the search keywords its names and descriptions derive
- * ({@link deriveSearchKeywords}), written under `search.keywords`; every other line of the file stays as it is
- * written. A page that is no entry, and an entry whose names or descriptions the schema refuses, come back unchanged:
- * the catalog reports what is wrong with them.
+ * ({@link deriveSearchKeywords}), written under `search.keywords` using single quotes where YAML requires quotes
+ * (matching Prettier); every other line of the file stays as it is written. A page that is no entry, and an entry whose
+ * names or descriptions the schema refuses, come back unchanged: the catalog reports what is wrong with them.
  *
  * `pnpm keywords:fix` calls it for every page under `content/atlas/`, so that an author never types the keywords.
  *
@@ -58,5 +58,5 @@ export function withDerivedKeywords(text: string): string {
       namesJa.data.map(({ name }) => name),
     ),
   )
-  return `---\n${document.toString({ lineWidth: 0 }).trimEnd()}\n---${body}`
+  return `---\n${document.toString({ lineWidth: 0, singleQuote: true }).trimEnd()}\n---${body}`
 }

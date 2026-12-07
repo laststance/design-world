@@ -23,6 +23,7 @@ pnpm specimens:record # build, then record each variant's still and accessibilit
 pnpm keywords:fix     # write each entry's derived search keywords
 pnpm search:proof     # build, ask the search every question of the search proof, write lib/search-results.json
 pnpm search:proof:check # after pnpm build: rank the proof again and fail when lib/search-results.json differs or the rate is under 95 in 100
+pnpm search:names:check # after pnpm build: rank lib/search-names-questions.json against the built index and fail if any Japanese name is not rank 1
 pnpm search:proof:flags # --out <folder>: write the ids the proof's checks flag, and a brief for their replacement, outside the repository
 pnpm names:check      # open the page of every Japanese name of an entry (`namesJa`) and check that it holds the name
 pnpm writing:fix      # write the sentence-case titles, the straight marks and the British spelling the catalog asks for (DW3101 to DW3103)
@@ -30,6 +31,7 @@ pnpm changelog:draft  # print the next version's section for CHANGELOG.md, from 
 pnpm search:dev:prune # take from the development sets the questions that nearly repeat a question of the search proof
 pnpm search:dev       # after pnpm build: rank the development questions with the search box's engine, print the top-3 rate
 pnpm sources:ledger   # on the owner's machine: walk the tried ideas, hash every file, and check each file and session has a row in the ledger
+pnpm sources:links    # check every distinct external read and see source URL across entries, decisions, systems and exhibitions (run weekly in CI)
 pnpm live production  # ask the deployed site what it answers (the Live workflow runs it after each deployment)
 pnpm qa:production    # open every page of the deployed site in three engines at three widths (the whole sitemap; a workflow runs a plan of it after each production deploy)
 pnpm qa:record 73 review.json  # record the visual review of merged pull request 73
@@ -409,8 +411,10 @@ text, and at least 95 in 100 of them with the right entry among the first three 
   reworded, added, removed or moved fails until the hash is changed on purpose, which takes a new measure and the reason
   in the pull request (`readQuestions` of `lib/search-proof.ts` says so), and the results must carry that hash.
 - The pull-request check "Search proof" (the second job of `.github/workflows/build.yml`, after Build) runs
-  `pnpm search:proof:check`: it ranks the questions again from the build and fails when `lib/search-results.json` differs
-  from the fresh ranking, naming each difference by an id, a rank and the pages, or when the rate is under 95 in 100.
+  `pnpm search:proof:check` (ranks the questions again from the build and fails when `lib/search-results.json` differs
+  from the fresh ranking, naming each difference by an id, a rank and the pages, or when the rate is under 95 in 100)
+  and `pnpm search:names:check` (ranks `lib/search-names-questions.json` against the same built index and fails when any
+  Japanese name does not put its entry at rank 1).
 - The copy check of the questions reads the texts the development sets read (an entry's page, its sources, its variants
   and its Japanese names), and a name check flags a question that is a name of its entry, holds its title or another name
   as whole words, holds a Japanese name (after the search's fold of width, spaces and marks), or holds Japanese words
@@ -528,7 +532,9 @@ TypeCheck, Test, Build and Fallow), plus a report-only fallow job (audit, flags,
 that writes to the job summary; the similar-code vectors are cached between runs, so that the job embeds only the
 functions that changed. E2E and Walk run on every push to `main` and on demand, not on a pull request
 (`gh workflow run e2e.yml --ref <branch>`, `gh workflow run walk.yml --ref <branch>`): in each of their jobs the browser
-download runs beside the builds (`parallel` steps). The Live and Rebuild workflows are in "Hosting".
+download runs beside the builds (`parallel` steps). The Source links workflow (`.github/workflows/source-links.yml`) runs
+`pnpm sources:links` on a weekly schedule and on demand to verify every distinct external source URL in the catalog. The
+Live and Rebuild workflows are in "Hosting".
 
 The end-to-end tests run in five Playwright projects: `chromium` (Desktop Chrome), `firefox` (Desktop Firefox), `webkit`
 (Desktop Safari), `iphone` (iPhone 15) and `ipad` (iPad Pro 11). To run one after the builds exist: `pnpm
