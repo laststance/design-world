@@ -1646,6 +1646,14 @@ and inline drawers) or in a narrow column needs nothing of its own: the list has
   only them: a state it does not have is not in the key (a page with no check box names no check-box state), and the key
   stands under the stage, not in a sentence (`tests/site/reading-progress.spec.ts`, `bulk-action-bar.spec.ts`,
   `mui-layouts-b.spec.ts`).
+- **A key shared by sibling variants draws each variant's own part, whole** (the review of #268, `pr268-dr-101`,
+  `pr268-wd-101` and `pr268-wd-102`). The five image-well variants shared one list of samples, drawn for the two that
+  have a well as wide as the page (the gallery and the quick change); the compact, preview and presets variants have a
+  96 by 64px thumbnail with its name beside it, and their key drew a wide well with a "Dunes" chip, Dusk as the dunes
+  and a Tile layout that showed one picture. A shared key is a function of the variant's part (`wellStatesOf` of
+  `specimens/image-well/well-states.tsx`), and a card, a picture or a layout in a sample is the live one: the thumbnail
+  of Dusk is the harbour that the live card draws, and a Tile swatch repeats its picture. Proof:
+  `tests/site/key-samples.spec.ts`.
 
 ### Check cards
 

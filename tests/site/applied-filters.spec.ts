@@ -826,7 +826,12 @@ test('the row of chips is 44 px high with three chips, with one and with none', 
   }
   heights.push(await rowHeight())
   await page.getByRole('checkbox', { name: 'White', exact: true }).click()
-  await expect(page.getByText('No filters applied.')).toBeVisible()
+  // The key's sample of an empty row says the same words, so the live row is found inside its region
+  await expect(
+    page
+      .getByRole('region', { name: 'Results' })
+      .getByText('No filters applied.'),
+  ).toBeVisible()
   heights.push(await rowHeight())
 
   // Assert

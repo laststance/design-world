@@ -32,7 +32,7 @@ function cardOf(page: Page, name: string): Locator {
 }
 
 /**
- * Reads where the heading "Customize" stands, from the top of the specimen's scroller.
+ * Reads where the heading "Customise" stands, from the top of the specimen's scroller.
  *
  * @param page - The page.
  * @returns The heading's top, in pixels.
@@ -40,7 +40,7 @@ function cardOf(page: Page, name: string): Locator {
 async function customizeTop(page: Page): Promise<number> {
   return page.evaluate(() => {
     const heading = [...document.querySelectorAll('h3')].find(
-      (candidate) => candidate.textContent === 'Customize',
+      (candidate) => candidate.textContent === 'Customise',
     )
     return (
       (heading?.getBoundingClientRect().top ?? -1) +
@@ -101,7 +101,7 @@ test.describe('the Custom look card on a phone', { tag: '@chromium' }, () => {
     await expect(custom).toContainText('Made by the settings below')
   })
 
-  test('is dashed and empty while a look is in use, and the heading "Customize" stays where it was', async ({
+  test('is dashed and empty while a look is in use, and the heading "Customise" stays where it was', async ({
     page,
   }) => {
     // Arrange
@@ -154,7 +154,7 @@ test.describe('the Custom look card on a phone', { tag: '@chromium' }, () => {
 })
 
 test.describe(
-  'the heading "Customize" in the stage\'s 342 px window',
+  'the heading "Customise" in the stage\'s 342 px window',
   { tag: '@chromium' },
   () => {
     test.use({
