@@ -15,9 +15,13 @@ export const WORKSPACE_CLASS =
 /** The ghost panels behind the pill: bars where a workspace would be, never read. */
 export const GHOST_BAR_CLASS = 'h-3 rounded-full bg-white/10'
 
-/** The pill: a column in a narrow window and a row from 640 px, a constant width whichever phase it is in. */
+/**
+ * The pill: a column in a narrow box and a row where its box is 512 px or wider (a container query on {@link PillFace}'s
+ * own wrapper, so that a sample in a narrow column of the key is laid out as the live pill is at that width), a constant
+ * width whichever phase it is in.
+ */
 export const PILL_SHELL_CLASS =
-  'mx-auto flex w-full max-w-[520px] flex-col items-stretch gap-3 rounded-3xl border border-slate-500/30 bg-slate-900/90 p-3 shadow-[0_16px_48px_rgba(37,99,235,0.28)] sm:flex-row sm:items-center sm:rounded-full sm:pr-4'
+  'mx-auto flex w-full max-w-[520px] flex-col items-stretch gap-3 rounded-3xl border border-slate-500/30 bg-slate-900/90 p-3 shadow-[0_16px_48px_rgba(37,99,235,0.28)] @lg:flex-row @lg:items-center @lg:rounded-full @lg:pr-4'
 
 /** The orb and the label: the part of the pill that says what is going on. */
 export const PILL_MESSAGE_CLASS = 'flex min-w-0 flex-1 items-center gap-3'
@@ -32,7 +36,7 @@ export const PILL_LABEL_CLASS =
  * still takes the keyboard (`data-disabled`, which Base UI sets).
  */
 export const PILL_BUTTON_CLASS =
-  'group relative inline-flex h-10 any-pointer-coarse:h-11 w-full min-w-28 shrink-0 cursor-pointer select-none items-center justify-center rounded-full px-5 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:brightness-[.82] data-disabled:cursor-progress data-disabled:bg-slate-700 data-disabled:text-slate-200 data-disabled:hover:bg-slate-700 data-disabled:active:brightness-100 motion-safe:transition-[background-color,filter] motion-safe:duration-150 sm:w-auto'
+  'group relative inline-flex h-10 any-pointer-coarse:h-11 w-full min-w-28 shrink-0 cursor-pointer select-none items-center justify-center rounded-full px-5 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:brightness-[.82] data-disabled:cursor-progress data-disabled:bg-slate-700 data-disabled:text-slate-200 data-disabled:hover:bg-slate-700 data-disabled:active:brightness-100 motion-safe:transition-[background-color,filter] motion-safe:duration-150 @lg:w-auto'
 
 /** What is inside the button: its words, which give a little under the press where motion is welcome. */
 export const PILL_BUTTON_INSIDE_CLASS =
@@ -47,7 +51,7 @@ export const PILL_BUTTON_TONE: Readonly<Record<PillPhase, string>> = {
 
 /** A button on a sample of the state key: the shape of the real one, for looking at. */
 export const SAMPLE_PILL_BUTTON_CLASS =
-  'inline-flex h-10 w-full min-w-28 shrink-0 select-none items-center justify-center rounded-full px-5 text-sm font-semibold sm:w-auto'
+  'inline-flex h-10 w-full min-w-28 shrink-0 select-none items-center justify-center rounded-full px-5 text-sm font-semibold @lg:w-auto'
 
 /** The pinned look of each state of the button, for the samples of the state key. */
 export const PINNED_PILL_BUTTON_CLASS = {

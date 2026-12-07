@@ -44,14 +44,15 @@ interface StripProps {
 }
 
 /**
- * A short row of pinned keys, for the states that are about which keys a layout has.
+ * A short row of pinned keys, for the states that are about which keys a layout has. Its corner (12 px) is a key's (6 px)
+ * plus the 6 px between their edges.
  *
  * @param props - The keys.
  * @returns The row.
  */
 function Strip({ keys }: StripProps): ReactElement {
   return (
-    <span className="inline-flex rounded-lg bg-neutral-800 p-1">
+    <span className="inline-flex rounded-xl bg-neutral-800 p-1">
       {keys.map((key) => (
         <Face key={key.text} look={key.look} widthClass={key.widthClass}>
           {key.text}

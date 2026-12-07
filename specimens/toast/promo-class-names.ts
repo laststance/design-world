@@ -21,8 +21,8 @@ export const PICTURE_CLASS =
 /** The words: 16 px, with one phrase in bold violet. */
 export const WORDS_CLASS = 'min-w-0 text-base leading-6 font-medium text-pretty'
 
-/** The highlighted phrase: bold and violet, 7.6:1 on the card. */
-export const HIGHLIGHT_CLASS = 'font-bold text-violet-700'
+/** The highlighted phrase: bold and violet, 7.6:1 on the card, and never broken inside: the phrase is one offer. */
+export const HIGHLIGHT_CLASS = 'font-bold whitespace-nowrap text-violet-700'
 
 /** The call to action: a pill that fills the card's width, with a violet gradient and white words. */
 export const ACTION_CLASS = `group mt-4 flex min-h-11 items-center justify-center rounded-full bg-linear-to-r from-fuchsia-700 to-violet-700 px-5 text-center text-base font-semibold text-white select-none hover:from-fuchsia-600 hover:to-violet-600 active:brightness-[.82] ${PROMO_RING_CLASS} motion-safe:transition-[filter] motion-safe:duration-150`

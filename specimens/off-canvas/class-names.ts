@@ -14,13 +14,19 @@ export const PAGE_CLASS = 'flex flex-col gap-5 px-4 py-5 md:px-6'
 export const STATUS_CLASS =
   'min-h-24 rounded-lg border border-white/10 bg-neutral-900 px-3 py-2'
 
-/** The made-up app window of the narrow layout: a phone-width box that clips the panel while it is off the canvas. */
+/**
+ * The made-up app window of the narrow layout: a phone-width box that clips the panel while it is off the canvas. Its
+ * corner (21 px) is the note's (8 px) plus the 13 px between their edges.
+ */
 export const PHONE_FRAME_CLASS =
-  'relative h-[27rem] w-full max-w-[22rem] overflow-hidden rounded-2xl border border-white/15 bg-neutral-900'
+  'relative h-[27rem] w-full max-w-[22rem] overflow-hidden rounded-[21px] border border-white/15 bg-neutral-900'
 
-/** The made-up app window of the wide layout: the sidebar and the content side by side. */
+/**
+ * The made-up app window of the wide layout: the sidebar and the content side by side. Its corner (15 px) is a
+ * destination's (6 px) plus the 9 px between their edges.
+ */
 export const DESKTOP_FRAME_CLASS =
-  'flex h-[27rem] w-full max-w-[40rem] overflow-hidden rounded-xl border border-white/15 bg-neutral-900'
+  'flex h-[27rem] w-full max-w-[40rem] overflow-hidden rounded-[15px] border border-white/15 bg-neutral-900'
 
 /** The page of the made-up app, which is out of reach while the panel is a modal one. */
 export const APP_PAGE_CLASS = 'flex h-full min-w-0 flex-1 flex-col'

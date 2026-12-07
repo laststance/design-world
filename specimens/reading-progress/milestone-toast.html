@@ -266,11 +266,11 @@
       </li>
       <li class="k">
         <div class="smp" aria-hidden="true">
-          <ul class="shelf mini">
-            <li class="on"><span class="dot"></span>First step</li>
-            <li class="on"><span class="dot"></span>Halfway</li>
-            <li><span class="dot"></span>Finished</li>
-          </ul>
+          <div class="shelf mini">
+            <div class="on"><span class="dot"></span>First step</div>
+            <div class="on"><span class="dot"></span>Halfway</div>
+            <div><span class="dot"></span>Finished</div>
+          </div>
         </div>
         <div>
           <h3>Milestone shelf</h3>
@@ -629,9 +629,10 @@
   }
   .sp .shelf {
     display: flex;
+    flex-wrap: wrap;
     gap: 8px;
   }
-  .sp .shelf li {
+  .sp .shelf > * {
     display: flex;
     align-items: center;
     gap: 6px;
@@ -992,27 +993,22 @@
   }
   .sp .keys {
     display: grid;
-    gap: 12px;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+    gap: 24px 16px;
+    align-items: start;
   }
   .sp .k {
     display: grid;
     gap: 8px;
-    padding: 12px;
-    border: 1px solid #2e2e2e;
-    border-radius: 12px;
-    background: #141414;
+    align-content: start;
+    padding-top: 12px;
+    border-top: 1px solid #2e2e2e;
   }
   .sp .smp {
     display: flex;
     align-items: center;
     min-height: 44px;
     padding-left: 8px;
-  }
-  @media (min-width: 40rem) {
-    .sp .k {
-      grid-template-columns: 9.5rem minmax(0, 1fr);
-      align-items: start;
-    }
   }
   .sp .face.is-hover {
     border-color: #d4d4d4;
@@ -1033,7 +1029,7 @@
   .sp .face.is-marked .tk {
     opacity: 1;
   }
-  .sp .shelf.mini li.on .dot {
+  .sp .shelf.mini .on .dot {
     border-color: #f5b83d;
     background: #f5b83d;
   }

@@ -33,7 +33,7 @@ type WellSize = 'large' | 'small'
  */
 const SAMPLE_WELL_CLASS: Readonly<Record<WellSize, string>> = {
   large:
-    'relative flex h-20 w-full items-end overflow-hidden rounded-lg border bg-neutral-900 text-sm text-neutral-100',
+    'relative flex h-20 w-full items-end overflow-hidden rounded-[11px] border bg-neutral-900 text-sm text-neutral-100',
   small:
     'relative flex h-16 w-24 shrink-0 items-end overflow-hidden rounded-lg border bg-neutral-900 text-sm text-neutral-100',
 }
@@ -263,7 +263,7 @@ export const GALLERY_STATES: readonly NamedState[] = [
     description:
       'A thumbnail over its name, in a thin outlined box; a tile is a radio choice, so the arrow keys move between tiles.',
     sample: (
-      <div className="flex w-24 flex-col gap-1 rounded-lg border border-white/15 bg-neutral-950 p-1.5 text-xs text-neutral-100">
+      <div className="flex w-24 flex-col gap-1 rounded-[11px] border border-white/15 bg-neutral-950 p-1.5 text-xs text-neutral-100">
         <span
           className={WELL_TILE_THUMB_CLASS}
           style={{ backgroundImage: SAMPLE_DUNES, backgroundSize: 'cover' }}
@@ -278,7 +278,7 @@ export const GALLERY_STATES: readonly NamedState[] = [
     description:
       'The picture in use has a white border and a lighter fill, and the radio group says which one it is.',
     sample: (
-      <div className="flex w-24 flex-col gap-1 rounded-lg border border-white bg-white/10 p-1.5 text-xs text-neutral-100">
+      <div className="flex w-24 flex-col gap-1 rounded-[11px] border border-white bg-white/10 p-1.5 text-xs text-neutral-100">
         <span
           className={WELL_TILE_THUMB_CLASS}
           style={{ backgroundImage: SAMPLE_DUNES, backgroundSize: 'cover' }}
@@ -293,7 +293,7 @@ export const GALLERY_STATES: readonly NamedState[] = [
     description:
       'The first tile is None, which takes the background picture away; it is a choice of its own, never a missing tile.',
     sample: (
-      <div className="flex w-24 flex-col gap-1 rounded-lg border border-white/15 bg-neutral-950 p-1.5 text-xs text-neutral-100">
+      <div className="flex w-24 flex-col gap-1 rounded-[11px] border border-white/15 bg-neutral-950 p-1.5 text-xs text-neutral-100">
         <span className={`${WELL_TILE_THUMB_CLASS} bg-neutral-800`} />
         None
       </div>
@@ -305,7 +305,7 @@ export const GALLERY_STATES: readonly NamedState[] = [
     description:
       'The last tile is a button that opens the chooser, and it takes a dropped picture too; a new picture joins the library and becomes the background.',
     sample: (
-      <div className="flex w-24 flex-col gap-1 rounded-lg border border-dashed border-white/30 bg-neutral-950 p-1.5 text-xs text-neutral-100">
+      <div className="flex w-24 flex-col gap-1 rounded-[11px] border border-dashed border-white/30 bg-neutral-950 p-1.5 text-xs text-neutral-100">
         <span
           className={`${WELL_TILE_THUMB_CLASS} bg-neutral-900 text-center text-xl leading-14`}
         >

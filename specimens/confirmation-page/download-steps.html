@@ -622,7 +622,11 @@
   .cp-states {
     display: grid;
     gap: 12px;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    /* Two columns at most: the four states stand two and two, and a sample is wide enough for the retry row's words on one line */
+    grid-template-columns: repeat(
+      auto-fit,
+      minmax(min(100%, max(15rem, calc((100% - 12px) / 2))), 1fr)
+    );
     align-items: start;
   }
   .cp-state {
