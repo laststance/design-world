@@ -296,8 +296,8 @@ no-preference`.
   which `blume.config.ts` reads too. Nothing imports a React specimen but the generated module, so `.fallowrc.json`
   names each `.tsx` specimen in `dynamicallyLoaded`. A file of `specimens/` re-exports nothing.
 - `specimens/specimen-styles.ts` lists what Tailwind must not read for classes (the tests, the scripts, the test files,
-  the documents at the root: `ROOT_DOCUMENTS`, and the two modules of the code rules, `code-rules.ts` and
-  `code-rules-worker.ts`) and gives Blume's two generated style sheets an `@source not` for each.
+  the documents at the root: `ROOT_DOCUMENTS`, the two modules of the code rules, `code-rules.ts` and
+  `code-rules-worker.ts`, and `.claude/`, whose skills name classes in prose) and gives Blume's two generated style sheets an `@source not` for each.
   A new document at the root goes in `ROOT_DOCUMENTS`. Every specimen is part of every build, so no specimen is left out.
 - `fonts/albert-sans/`: the site's own build of the four faces of Albert Sans that `blume.config.ts` serves, with
   `OFL.txt` (the licence a copy keeps). Albert Sans has no `tnum` feature, so a `1` was half as wide as a `0` in a
@@ -616,6 +616,10 @@ no-preference`.
   Hard-code expected values. Prefer descriptive, repeated setup over shared helpers. Use `toBeVisible()` for what is
   on screen.
 - `pnpm verify` runs every check in order; run it before handing work over.
+- To prove a change in the real site, follow the project skill `verify` (`.claude/skills/verify/SKILL.md`, its map in
+  `features/`): `verify.sh` builds, serves `dist/` on a port of 8830 to 8899, runs a journey (`tests/verify/journeys/`,
+  or one of your own in the worktree's ignored `.claude/verify/journeys/`) and keeps the evidence in
+  `~/.local/state/design-world-verify/evidence/`.
 
 ## Code rules
 

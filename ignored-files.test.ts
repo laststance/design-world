@@ -122,14 +122,22 @@ test('ignores the local tool folders and the files that hold secrets (.claude/ b
 
 test('shares the project skills: a file under .claude/skills/ is no ignored path, while the rest of .claude/ stays out', () => {
   // Arrange
-  const skillPath = '.claude/skills/entry-stage-switch/SKILL.md'
-  const agentPath = '.claude/scheduled_tasks.lock'
+  const skillPaths = [
+    '.claude/skills/entry-stage-switch/SKILL.md',
+    '.claude/skills/verify/SKILL.md',
+    '.claude/skills/verify/verify.sh',
+  ]
+  const agentPaths = [
+    '.claude/scheduled_tasks.lock',
+    '.claude/verify/journeys/my-change.journey.ts',
+    '.claude/verify/instances/8830.pid',
+  ]
 
   // Act
-  const isSkillIgnored = isIgnored(skillPath)
-  const isAgentStateIgnored = isIgnored(agentPath)
+  const ignoredSkillPaths = skillPaths.filter(isIgnored)
+  const agentPathsLetIn = agentPaths.filter((path) => !isIgnored(path))
 
   // Assert
-  expect(isSkillIgnored, 'a project skill is ignored').toBe(false)
-  expect(isAgentStateIgnored, "the agents' own state is ignored").toBe(true)
+  expect(ignoredSkillPaths, 'project skills that are ignored').toEqual([])
+  expect(agentPathsLetIn, "the agents' own state that is let in").toEqual([])
 })
