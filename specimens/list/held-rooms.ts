@@ -1,0 +1,74 @@
+/** The room that a row a press has just removed still holds in its list: where it stood and how tall it was. */
+export interface HeldRoom {
+  /** The removed row's id. */
+  readonly id: string
+  /** The id of the list the row stood in (a section), so that each list draws the rooms that are its own. */
+  readonly listId: string
+  /** The place the row stood at, counted in the places of its list as it was drawn (rooms held earlier included). */
+  readonly index: number
+  /** The row's height, in pixels. */
+  readonly heightPx: number
+}
+
+/** One place of a list: a row, or the empty room of a row that a press has just removed. */
+type ListSlot<Item> =
+  | { readonly type: 'item'; readonly item: Item }
+  | { readonly type: 'room'; readonly id: string; readonly heightPx: number }
+
+/**
+ * Lays out a list: a place for each row, and at the place of a row that a press has just removed an empty room of its
+ * height. A room keeps every row after it where it was, so that the Remove button of the next row never slides under the
+ * point that was pressed (`DESIGN.md`, "A control that removes something from a flow leaves no destructive control under
+ * the pointer after the press"). A room whose row is back in the list (Undo) is no room any more.
+ *
+ * The list's section draws one item for each slot.
+ *
+ * @param items - The rows the list holds now, in order.
+ * @param rooms - The rooms the list still holds, in the order they were left.
+ * @returns The places of the list, top to bottom.
+ *
+ * @example
+ * ```ts
+ * listSlotsOf([{ id: 'b' }, { id: 'c' }], [{ id: 'a', listId: 'reading', index: 0, heightPx: 56 }]).map((slot) => slot.type)
+ * // => ['room', 'item', 'item']
+ * ```
+ */
+export function listSlotsOf<Item extends { readonly id: string }>(
+  items: readonly Item[],
+  rooms: readonly HeldRoom[],
+): ListSlot<Item>[] {
+  const slots: ListSlot<Item>[] = items.map((item) => ({ type: 'item', item }))
+  // Each room goes back to the place its row stood at, the upper ones first so that the lower places stay true
+  const stillRooms = rooms.filter(
+    (room) => !items.some((item) => item.id === room.id),
+  )
+  for (const room of stillRooms.toSorted((a, b) => a.index - b.index)) {
+    slots.splice(Math.min(room.index, slots.length), 0, {
+      type: 'room',
+      id: room.id,
+      heightPx: room.heightPx,
+    })
+  }
+  return slots
+}
+
+/**
+ * Finds the place a row stands at in a list as it is drawn, rooms included.
+ *
+ * A row's Remove button asks it, to know where the row's room goes.
+ *
+ * @param slots - The places of the list.
+ * @param id - The row's id.
+ * @returns The place's index, or -1 when no row of the list holds the id.
+ *
+ * @example
+ * ```ts
+ * slotIndexOf(listSlotsOf([{ id: 'b' }], [{ id: 'a', listId: 'x', index: 0, heightPx: 56 }]), 'b') // => 1
+ * ```
+ */
+export function slotIndexOf<Item extends { readonly id: string }>(
+  slots: readonly ListSlot<Item>[],
+  id: string,
+): number {
+  return slots.findIndex((slot) => slot.type === 'item' && slot.item.id === id)
+}
