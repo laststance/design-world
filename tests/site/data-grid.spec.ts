@@ -1097,7 +1097,7 @@ test('a filter that matches nothing shows the empty state with a sentence, and c
   await expect(page.locator('[data-grid-phase]')).toHaveText('Empty')
   await expect(
     page.getByText(
-      'No record matches “zzz”. Clear the filter to see every record again.',
+      'No record matches "zzz". Clear the filter to see every record again.',
     ),
   ).toBeVisible()
   await expect(gridOf(page)).toHaveAttribute('aria-rowcount', '1')
