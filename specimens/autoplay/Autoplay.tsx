@@ -11,8 +11,9 @@ import {
   initialClipState,
   PHASE_NAMES,
   playPromiseOf,
+  posterOf,
 } from './autoplay-model.ts'
-import type { Attempt, ClipPhase } from './autoplay-model.ts'
+import type { Attempt } from './autoplay-model.ts'
 import {
   BAR_CLASS,
   BAR_LEVEL_CLASSES,
@@ -41,31 +42,6 @@ const ATTEMPT_CHOICES: readonly {
   { value: 'muted', label: 'Muted' },
   { value: 'with-sound', label: 'With sound' },
 ]
-
-/**
- * Words the poster frame, the line over a clip that is not moving.
- *
- * @param phase - The state of the clip.
- * @returns The words; none while the clip plays.
- *
- * @example
- * ```ts
- * posterOf('blocked') // => 'Waiting for a press: the browser refused sound.'
- * ```
- */
-function posterOf(phase: ClipPhase): string {
-  // Each state that does not move says why it does not
-  switch (phase) {
-    case 'paused':
-      return 'Paused.'
-    case 'blocked':
-      return 'Waiting for a press: the browser refused sound.'
-    case 'held':
-      return 'Waiting: reduced motion is on.'
-    case 'playing':
-      return ''
-  }
-}
 
 /**
  * Autoplay: a made-up looping clip, drawn in CSS so that no picture or sound is borrowed, that tries to start by itself
