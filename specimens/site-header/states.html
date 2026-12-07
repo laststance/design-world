@@ -423,8 +423,10 @@
   .sp .bar:has(.skip.is-focus) {
     padding-top: 52px;
   }
+  /* 6px, not 8px: a classic scroll bar of 10px (WebKit draws the one this page styles beside the bar) leaves the bar 296px
+     wide in a 390px window, and the bar's links need 293px, where at 8px they needed 305px and the bar scrolled by itself */
   .sp .stick a {
-    padding: 0 8px;
+    padding: 0 6px;
     font-size: 0.875rem;
   }
   .sp .is-scrolled {

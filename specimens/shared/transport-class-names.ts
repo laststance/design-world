@@ -19,10 +19,12 @@ export const EYEBROW_CLASS =
   'mb-3 text-xs font-semibold tracking-widest text-neutral-400 uppercase'
 
 /**
- * The line under a headline. Its width is 654px, not 65ch: a `ch` comes to a different thousandth on each machine
- * (654.16 and 654.162), which a look compared exactly reads.
+ * The line under a headline. Its width is 608px (38rem at 16px, the introduction's measure, `DESIGN.md`, "Specimens"),
+ * not 65ch: a `ch` comes to a different thousandth on each machine (654.16 and 654.162), which a look compared exactly
+ * reads. A line of it is never wider than 609px: a browser that does not set short last lines right (`text-wrap: pretty`)
+ * fills the box, and the opening of a specimen page (`tests/site/specimen-opening.spec.ts`) reads the widest line.
  */
-export const SUBLINE_CLASS = 'mt-4 max-w-[654px] text-base text-neutral-300'
+export const SUBLINE_CLASS = 'mt-4 max-w-[608px] text-base text-neutral-300'
 
 /** The panel under the text: the name of the state and the live region that says what a press did. */
 export const STATUS_PANEL_CLASS =
