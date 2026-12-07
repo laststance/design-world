@@ -188,7 +188,7 @@ export default function Compare(): ReactElement {
           </p>
           <Track curve={curveB} dot="ring" time={clock.time} />
           <p
-            className="mt-2 text-[18px] leading-snug text-[var(--fg)]"
+            className="mt-2 max-w-[var(--measure)] text-[18px] leading-snug text-[var(--fg)]"
             data-standing=""
           >
             At {percent}% of the time,{' '}

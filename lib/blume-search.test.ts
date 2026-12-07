@@ -1047,6 +1047,36 @@ test('puts no ellipsis in front of a window that opens on a line of its own, and
   expect(afterAStop).toBe('The person reads one row…')
 })
 
+test('opens the preview on the first word of the definition when the match stands in a later line, never on the tail of the definition ("…shows.")', () => {
+  // Arrange
+  const definition =
+    'A split view shows two or more panes side by side, a list in the first and the item that is chosen in it in the second, and it keeps both in the layout so that nothing the reader has chosen is hidden while the next thing shows.'
+  const text = `${definition}\nAlso called: Split pane, Two pane layout.\nNot the same as:\nDrawer: slides over the content and leaves.\nUsed for\nMail apps and file browsers.`
+
+  // Act
+  const preview = snippetOf(text, 'drawer', 600, true)
+  const excerpt = snippetOf(text, 'drawer', 600)
+
+  // Assert
+  expect(preview.startsWith('A split view shows two or more panes')).toBe(true)
+  expect(preview.split('\n')).toHaveLength(6)
+  // The row's excerpt is one part of the entry and opens as it did
+  expect(excerpt.startsWith('…')).toBe(true)
+})
+
+test('keeps the match in view when the line that holds the window is too long to open on: the window opens inside the line, with an ellipsis', () => {
+  // Arrange
+  const longLine = `${'Words that say nothing about it '.repeat(30)}and then a drawer opens.`
+  const text = `A short definition.\n${longLine}`
+
+  // Act
+  const preview = snippetOf(text, 'drawer', 600, true)
+
+  // Assert
+  expect(preview.startsWith('…')).toBe(true)
+  expect(preview).toContain('drawer')
+})
+
 test('sets a label of the preview apart from its text with no colon: a label that stands alone heads its part, and a label before its text is white and the text grey', () => {
   // Arrange
   const text =

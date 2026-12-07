@@ -472,7 +472,7 @@ test('DESIGN.md gives the top bar the height that theme.css declares as --header
   expect(designDocument).toContain('a single movement takes 150 to 620ms')
 })
 
-test('DESIGN.md gives the measure that theme.css declares as --measure: 540px, at most 75 characters of 17px text to a line', () => {
+test('DESIGN.md gives the measure that theme.css declares as --measure: 512px, at most 75 characters of 17px text to a line', () => {
   // Arrange
   const designDocument = readFileSync(
     new URL('./DESIGN.md', import.meta.url),
@@ -490,7 +490,7 @@ test('DESIGN.md gives the measure that theme.css declares as --measure: 540px, a
   )?.groups?.value
 
   // Assert
-  expect([declared, documented]).toEqual(['540px', '540px'])
+  expect([declared, documented]).toEqual(['512px', '512px'])
   expect(designDocument.replaceAll(/\s+/gu, ' ')).toContain(
     'A run of text to read stands at most 75 characters to a line',
   )

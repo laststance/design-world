@@ -325,6 +325,139 @@ test('no line of the decision page is over 75 characters at 1280: its sentence, 
   )
 })
 
+/** One page of each kind of the site's own pages that sets running text, with the kind it stands for. */
+const RUNNING_TEXT_PAGES = [
+  { kind: 'the home page', address: '/' },
+  { kind: 'the Atlas index', address: '/atlas' },
+  { kind: 'an area index', address: '/atlas/typography' },
+  { kind: 'the Decisions index', address: '/decisions' },
+  { kind: 'the Variants index', address: '/variants' },
+  { kind: 'the Galleries page', address: '/galleries' },
+  { kind: 'a pick', address: '/galleries/picks/command-palettes' },
+  { kind: 'the Systems index', address: '/systems' },
+  { kind: 'a system', address: '/systems/material-design' },
+  { kind: 'a system with a note on its limits', address: '/systems/airbnb' },
+  { kind: 'the Exhibitions index', address: '/exhibitions' },
+  { kind: 'an exhibition', address: '/exhibitions/easing-twelve-curves' },
+  { kind: 'Principles', address: '/about' },
+  { kind: 'For agents', address: '/agents' },
+  { kind: 'the Changelog', address: '/changelog' },
+  { kind: 'the Licence', address: '/licence' },
+] as const
+
+/** A block of running text that has a line over the measure. */
+interface BlockOverTheMeasure {
+  readonly tag: string
+  readonly className: string
+  readonly start: string
+  readonly longest: number
+}
+
+/**
+ * Finds every block of running text on the page (a paragraph, a list item, a definition, a caption, a quotation) that
+ * has a line of more than {@link MOST_CHARACTERS_PER_LINE} characters, counting each line as the browser lays it out.
+ * Code, tables, the page tree, the contents column and a live piece's own interior are left out: they are no running
+ * text of the page.
+ *
+ * @param page - The page to measure.
+ * @returns How many blocks were counted, and the blocks that have a line over the measure; none when the page keeps it.
+ */
+async function blocksOverTheMeasure(
+  page: Page,
+): Promise<{ counted: number; over: BlockOverTheMeasure[] }> {
+  return page.evaluate((most) => {
+    const left = [
+      'pre',
+      'table',
+      'nav',
+      'astro-island',
+      '[data-blume-toc]',
+      '[data-blume-nav-drawer]',
+      'svg',
+    ].join(', ')
+    // The top of one character's box, or nothing for a collapsed space, which has none
+    const topOfCharacter = (node: Node, index: number): number | null => {
+      const range = document.createRange()
+      range.setStart(node, index)
+      range.setEnd(node, index + 1)
+      const box = range.getClientRects()[0]
+      return box === undefined ? null : Math.round(box.top)
+    }
+    const tally = (node: Node, lines: Map<number, number>): void => {
+      // Each character of the text node stands on the line that shares its top
+      for (let index = 0; index < (node.textContent?.length ?? 0); index += 1) {
+        const top = topOfCharacter(node, index)
+        // A collapsed space is not counted
+        if (top !== null) {
+          lines.set(top, (lines.get(top) ?? 0) + 1)
+        }
+      }
+    }
+    const longestLineOf = (block: Element): number => {
+      const lines = new Map<number, number>()
+      const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT)
+      // Each text node of the block in turn
+      while (walker.nextNode()) {
+        tally(walker.currentNode, lines)
+      }
+      return Math.max(0, ...lines.values())
+    }
+    const blocks = [
+      ...(document
+        .querySelector('#blume-content')
+        ?.querySelectorAll('p, li, dd, figcaption, blockquote') ?? []),
+    ].filter((block) => block.closest(left) === null)
+    const longest = blocks.map((block) => ({
+      block,
+      characters: longestLineOf(block),
+    }))
+    return {
+      counted: longest.filter(({ characters }) => characters > 0).length,
+      over: longest
+        .filter(({ characters }) => characters > most)
+        .map(({ block, characters }) => ({
+          tag: block.tagName.toLowerCase(),
+          className: String(block.className),
+          start: (block.textContent ?? '').trim().slice(0, 40),
+          longest: characters,
+        })),
+    }
+  }, MOST_CHARACTERS_PER_LINE)
+}
+
+// One test for each of the two windows where a column is wider than the measure
+for (const width of [768, 1280] as const) {
+  test(`at ${String(width)} px no block of running text is over 75 characters to a line on any kind of the site's own pages: the home page, the indexes, the picks, the systems, the exhibitions, Principles, For agents, the Changelog and the Licence`, async ({
+    page,
+  }) => {
+    // Arrange
+    await page.setViewportSize({ width, height: 900 })
+    const faults: string[] = []
+    const pagesWithNoText: string[] = []
+
+    // Act
+    // Each kind of page in turn
+    for (const { kind, address } of RUNNING_TEXT_PAGES) {
+      await page.goto(address)
+      const { counted, over } = await blocksOverTheMeasure(page)
+      // A scan that found no text would pass on nothing
+      if (counted === 0) {
+        pagesWithNoText.push(address)
+      }
+      faults.push(
+        ...over.map(
+          ({ tag, className, start, longest }) =>
+            `${kind} (${address}): ${tag}.${className} "${start}" has a line of ${String(longest)}`,
+        ),
+      )
+    }
+
+    // Assert
+    expect(pagesWithNoText).toEqual([])
+    expect(faults).toEqual([])
+  })
+}
+
 test('the cells of the decision table are text to read: 17 px, as the cells of "When" are', async ({
   page,
 }) => {

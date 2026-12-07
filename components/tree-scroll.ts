@@ -4,6 +4,9 @@ const CURRENT_ROW = '[data-blume-nav-drawer] a[aria-current="page"]'
 /** The page tree's panel, which is the sidebar from 64rem and the menu below it. */
 const TREE_PANEL = '[data-blume-nav-drawer]'
 
+/** The Astro router's event that fires while the old page is still the one on screen, just before the new one replaces it. */
+const BEFORE_SWAP_EVENT = 'astro:before-swap'
+
 /** The Astro router's event that fires once a new page's document has replaced the old one. */
 const AFTER_SWAP_EVENT = 'astro:after-swap'
 
@@ -11,6 +14,12 @@ const AFTER_SWAP_EVENT = 'astro:after-swap'
 interface VerticalSpan {
   readonly top: number
   readonly bottom: number
+}
+
+/** Where the box that scrolls the tree stood in the window, and how far it had scrolled, as a page was leaving. */
+interface TreePlace {
+  readonly top: number
+  readonly scrollTop: number
 }
 
 /** How far to move a box that is out of view: to the middle of the view, or only as far as the view's nearest edge. */
@@ -60,6 +69,30 @@ export function scrollTopToReveal(
   return target.top < visibleTop
     ? scrollTop - (visibleTop - target.top)
     : scrollTop + (target.bottom - view.bottom)
+}
+
+/**
+ * Works out how far the tree's box must scroll on a new page for every row to stand where it stood in the window on the
+ * page that left.
+ *
+ * The box is sticky, and at the foot of a long page the footer pushes it up out of its place under the top bar (about
+ * 290px at the pager), while the router scrolls the window to the top as the next page arrives: the box is back in its
+ * place, and Blume's script, which gives it the scroll position it had, puts every row that much lower than it stood.
+ * A row at the offset `r` of the box's content stands at `top + r - scrollTop` in the window, so the same place on the
+ * new page asks for `scrollTop` to move by as much as `top` did. {@link keepRowsWhereTheyStood} calls it.
+ *
+ * @param before - Where the box stood and how far it had scrolled on the page that left.
+ * @param topNow - Where the box stands in the window on the new page.
+ * @returns The scroll position that keeps each row at the place it had.
+ *
+ * @example
+ * ```ts
+ * scrollTopToKeepRows({ top: -225, scrollTop: 2453 }, 64) // => 2742, the box has come down by 289px
+ * scrollTopToKeepRows({ top: 64, scrollTop: 2453 }, 64) // => 2453, the box did not move
+ * ```
+ */
+export function scrollTopToKeepRows(before: TreePlace, topNow: number): number {
+  return before.scrollTop + (topNow - before.top)
 }
 
 /**
@@ -164,13 +197,76 @@ function revealRow(row: Element, place: RevealPlace): void {
  * ```
  */
 export function revealCurrentRow(root: Document): void {
-  // The tree is there twice, for the menu and for the sidebar, and only the copy that is drawn has a box to measure
-  const row = [...root.querySelectorAll(CURRENT_ROW)].find(
-    (candidate) => candidate.getClientRects().length > 0,
-  )
+  const row = drawnCurrentRow(root)
   // A page with no row in the tree (the home page, a page outside it) has nothing to bring into view
   if (row) {
     revealRow(row, 'centre')
+  }
+}
+
+/**
+ * Finds the page's own row in the copy of the tree that is drawn: the tree is there twice, for the menu and for the
+ * sidebar, and only the copy that is drawn has a box to measure.
+ *
+ * @param root - The document that holds the tree.
+ * @returns The row, or `undefined` when the page has none in view (the home page, a page outside the tree, a closed menu).
+ */
+function drawnCurrentRow(root: Document): Element | undefined {
+  return [...root.querySelectorAll(CURRENT_ROW)].find(
+    (candidate) => candidate.getClientRects().length > 0,
+  )
+}
+
+/**
+ * Finds the box that scrolls the copy of the tree that is drawn, through the page's own row.
+ *
+ * @param root - The document that holds the tree.
+ * @returns The box, or `null` when the page has no row in view or nothing scrolls the tree.
+ */
+function drawnTreeScroller(root: Document): HTMLElement | null {
+  const row = drawnCurrentRow(root)
+  return row ? scrollerOf(row) : null
+}
+
+/**
+ * Takes where the tree's box stands in the window and how far it has scrolled, while the page that holds it is still on
+ * screen.
+ *
+ * {@link installTreeScroll} calls it as the router is about to swap the page.
+ *
+ * @param root - The document that holds the tree.
+ * @returns The place, or `null` when no tree is drawn or nothing scrolls it.
+ */
+function placeOfTree(root: Document): TreePlace | null {
+  const scroller = drawnTreeScroller(root)
+  // A page whose tree is not drawn (a closed menu, a front door) leaves no place to keep
+  if (!scroller) {
+    return null
+  }
+  return {
+    top: scroller.getBoundingClientRect().top,
+    scrollTop: scroller.scrollTop,
+  }
+}
+
+/**
+ * Sets the new page's tree to the scroll position at which each row stands where it stood on the page that left, so that
+ * a change of page moves "you are here" from its row to the next and nothing else in the tree.
+ *
+ * {@link installTreeScroll} calls it as the router has swapped the page in, after Blume's own script has given the box the
+ * scroll position it had, and before the browser takes the new page's picture for the view transition.
+ *
+ * @param root - The document that holds the tree.
+ * @param before - The place {@link placeOfTree} took as the page left.
+ */
+function keepRowsWhereTheyStood(root: Document, before: TreePlace): void {
+  const scroller = drawnTreeScroller(root)
+  // A page with no tree in view has no rows to keep
+  if (scroller) {
+    scroller.scrollTop = scrollTopToKeepRows(
+      before,
+      scroller.getBoundingClientRect().top,
+    )
   }
 }
 
@@ -190,7 +286,8 @@ function keepNameInView(group: HTMLDetailsElement): void {
 
 /**
  * Makes the page tree scroll to where the reader is: the page's row in view under its stuck names, on load and after a
- * change of page, and the name of a group that closes in view.
+ * change of page, the rows of the tree where they stood in the window across a change of page, and the name of a group
+ * that closes in view.
  *
  * {@link SiteHeader} runs it once per page load from its bundled script, next to the menu's toggle.
  *
@@ -205,14 +302,29 @@ function keepNameInView(group: HTMLDetailsElement): void {
 export function installTreeScroll(browserWindow: Window): () => void {
   const { document } = browserWindow
   const listeners = new AbortController()
-  const reveal = (): void => {
-    revealCurrentRow(document)
-  }
+  /** Where the tree stood in the window as the page on screen was leaving; `null` between two changes of page. */
+  let placeOfLeavingTree: TreePlace | null = null
   // Blume's own script has centred the row in the sidebar by now; this puts it below the stuck names too
-  reveal()
-  document.addEventListener(AFTER_SWAP_EVENT, reveal, {
-    signal: listeners.signal,
-  })
+  revealCurrentRow(document)
+  document.addEventListener(
+    BEFORE_SWAP_EVENT,
+    () => {
+      placeOfLeavingTree = placeOfTree(document)
+    },
+    { signal: listeners.signal },
+  )
+  document.addEventListener(
+    AFTER_SWAP_EVENT,
+    () => {
+      // The page that left had its tree in view: the rows stand where they stood, then a row out of view is brought in
+      if (placeOfLeavingTree) {
+        keepRowsWhereTheyStood(document, placeOfLeavingTree)
+      }
+      placeOfLeavingTree = null
+      revealCurrentRow(document)
+    },
+    { signal: listeners.signal },
+  )
   document.addEventListener(
     'toggle',
     (event) => {
