@@ -423,6 +423,21 @@
     font-size: 0.8125rem;
     line-height: 1.6;
   }
+  /* The log opens on its last lines, where the failed count, the failures and the exit code stand: a box that stacks its
+     content from its foot (a column that runs the other way) rests at its end, and the reader scrolls up to the lines
+     before them. At the top it rested on the context lines and cut "2 did not run" through its middle. */
+  .sp .steps .log {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+  /* On a phone the lines of the digest wrap over two and three lines, so the digest is 690px tall at 390px and the box of 28rem
+     holds its last half: the box is 44rem tall below 40rem, which holds the digest from its first line and its failed count to
+     the exit code (and at 342px all but the heading's own line). */
+  @media (max-width: 40rem) {
+    .sp .steps .log {
+      max-height: 44rem;
+    }
+  }
   /* A line wraps at the log's edge, whatever the window: a path that runs past it would be cut through a letter, and the
      digest's failures are the lines a reader came to read. The number stays at the first line of what it numbers. */
   .sp .lines {
