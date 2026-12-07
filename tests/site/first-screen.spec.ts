@@ -248,3 +248,25 @@ test('between a tablet and a wide window the stage and Used for stand below each
     '1600: beside',
   ])
 })
+
+test('the extra height of an entry definition is read for two lines and for three, and a definition of four lines fails the read', async ({
+  page,
+}) => {
+  // Arrange
+  // The lines are set apart by line breaks and a fixed line height, so that no machine's letters decide how many there are
+  const definitionOf = (lines: number): string =>
+    `<div id="blume-content"><article><h1>Drawer</h1><p style="margin: 0; line-height: 28.05px; white-space: pre">${Array.from({ length: lines }, (_, index) => `line ${String(index + 1)}`).join('\n')}</p></article></div>`
+
+  // Act
+  await page.setContent(definitionOf(2))
+  const twoLines = await definitionExtraPx(page)
+  await page.setContent(definitionOf(3))
+  const threeLines = await definitionExtraPx(page)
+  await page.setContent(definitionOf(4))
+  const fourLines = definitionExtraPx(page)
+
+  // Assert
+  expect(twoLines).toBe(0)
+  expect(threeLines).toBe(28)
+  await expect(fourLines).rejects.toThrow()
+})

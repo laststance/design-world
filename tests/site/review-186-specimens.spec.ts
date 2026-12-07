@@ -643,27 +643,30 @@ test.describe('the navigation rail', () => {
           }
           menu.click()
           const pressedAt = performance.now()
-          // The second press comes once the rail is part of the way out, which the move's own width says: a count of
-          // milliseconds fell before the move had begun on a phone's engine that is slow to start it
+          // The second press comes once the rail is at least half of the way out (152 of the 80 to 224px), which the move's
+          // own width says: a count of milliseconds fell before the move had begun on a phone's engine that is slow to start it
           const pressAgain = (): void => {
             const before = read()
-            const isBetweenTheForms = before > 80 && before < 224
-            // Not yet in the middle of the move: the next frame asks again, for a second at most
-            if (!isBetweenTheForms && performance.now() - pressedAt < 1000) {
+            const isHalfWayOut = before >= 152 && before < 224
+            // Not yet half of the way: the next frame asks again, for a second at most
+            if (!isHalfWayOut && performance.now() - pressedAt < 1000) {
               requestAnimationFrame(pressAgain)
               return
             }
             menu.click()
-            const after = read()
-            // The turned move is over when every transition of the page has ended, whatever the clock says. The next frame
-            // has started it (the press is drawn by the page's own update, after this task)
+            // The press is drawn by the page's own update, after this task: the width one frame later is where the turned
+            // move goes on from, and a jump to either form shows there
             requestAnimationFrame(() => {
-              void Promise.allSettled(
-                document
-                  .getAnimations()
-                  .map(async (animation) => animation.finished),
-              ).then(() => {
-                resolve([before, after, read()])
+              const after = read()
+              // The turned move is over when every transition of the page has ended, whatever the clock says
+              requestAnimationFrame(() => {
+                void Promise.allSettled(
+                  document
+                    .getAnimations()
+                    .map(async (animation) => animation.finished),
+                ).then(() => {
+                  resolve([before, after, read()])
+                })
               })
             })
           }
@@ -673,8 +676,9 @@ test.describe('the navigation rail', () => {
 
     // Assert
     const [before = 0, after = 0, settled = 0] = widths
-    // It was between the forms, did not jump to either at the second press, and ended collapsed
-    expect(before).toBeGreaterThan(80)
+    // It was at least half of the way out, did not jump to either form at the second press (one frame later it stood within
+    // 24px of where it was), and ended collapsed
+    expect(before).toBeGreaterThanOrEqual(152)
     expect(before).toBeLessThan(224)
     expect(Math.abs(after - before)).toBeLessThanOrEqual(24)
     expect(settled).toBe(80)

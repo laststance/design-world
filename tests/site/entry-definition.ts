@@ -1,3 +1,4 @@
+import { expect } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
 /**
@@ -7,6 +8,9 @@ import type { Page } from '@playwright/test'
  * wide as this one's.
  */
 const TWO_LINES_PX = 56.09
+
+/** The height of one line of the definition: 17px letters at a line height of 1.65, rounded to a pixel. */
+const ONE_LINE_PX = 28
 
 /**
  * Reads how many px an entry's definition runs beyond two lines on this machine.
@@ -19,7 +23,10 @@ const TWO_LINES_PX = 56.09
  * Called by `tests/site/first-screen.spec.ts`, `tests/site/touch-laptop.spec.ts` and `tests/site/touch-tablet.spec.ts`.
  *
  * @param page - The page of an entry, once it has loaded.
- * @returns 0 for a definition of two lines, 28 for three, and so on: the height of its lines beyond two, rounded to a pixel.
+ * @returns 0 for a definition of two lines and 28 for three: the height of its lines beyond two, rounded to a pixel.
+ * @throws When the definition runs to any other height (four lines, or a size or a line height that is not the page's):
+ *   the figures of the first screen allow the two sets of letters this page is set in, a laptop's and the runner's, and no
+ *   longer definition, which would move the stage down and pass every test that adds this figure to its own.
  *
  * @example
  * ```ts
@@ -31,5 +38,8 @@ export async function definitionExtraPx(page: Page): Promise<number> {
   const heightPx = await page
     .locator('#blume-content article > h1 + p')
     .evaluate((definition) => definition.getBoundingClientRect().height)
-  return Math.round(heightPx - TWO_LINES_PX)
+  const extraPx = Math.round(heightPx - TWO_LINES_PX)
+  // Two lines on a laptop's letters, or three on the runner's (a line is 28px), and nothing else: a longer definition fails
+  expect([0, ONE_LINE_PX]).toContain(extraPx)
+  return extraPx
 }
