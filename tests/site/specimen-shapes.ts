@@ -242,12 +242,57 @@ function labelOf(element: Element): string {
     : `${nameOf(element)} "${words.slice(0, 18)}"`
 }
 
+/** One corner that is over its limit: how far over, and the line that says so. */
+interface CornerFault {
+  /** How many px the held radius is over the most it may take. */
+  readonly excess: number
+  /** The line of the corner. */
+  readonly line: string
+}
+
 /**
- * Finds the corner at which a held surface is too round for its holder, and says how.
+ * Checks one corner of a held surface against the same corner of its holder.
  *
  * The held radius may be at most the holder's radius minus the gap, never under 2px, where the gap is under the holder's
  * radius (a concentric corner); where the gap is as wide as the radius it only has to be under it. A flush box (no gap)
  * may take the holder's radius, since it fills the holder's corner.
+ *
+ * @param held - The held surface.
+ * @param holder - The surface that holds it.
+ * @param radii - The radius of the held surface and of its holder at this corner, in px.
+ * @param gap - The least distance between their edges, from {@link gapBetween}.
+ * @returns The fault of the corner, or `null` when the corner is square or within its limit.
+ */
+function checkCorner(
+  held: Element,
+  holder: Element,
+  radii: { held: number; holder: number },
+  gap: number,
+): CornerFault | null {
+  // A square corner holds no pair
+  if (radii.holder <= 0.5 || radii.held <= 0.5) {
+    return null
+  }
+  const isConcentric = gap < radii.holder
+  const limit = isConcentric
+    ? Math.max(radii.holder - gap, 2)
+    : radii.holder - 0.5
+  const excess = radii.held - limit
+  // A corner within its limit is right (half a pixel is a rounding)
+  if (excess <= (isConcentric ? 0.5 : 0)) {
+    return null
+  }
+  const rule = isConcentric
+    ? `takes at most ${pxOf(limit)}`
+    : `takes under ${pxOf(radii.holder)}`
+  return {
+    excess,
+    line: `${labelOf(held)} (${pxOf(radii.held)}) in ${labelOf(holder)} (${pxOf(radii.holder)}), ${pxOf(gap)} in: ${rule}`,
+  }
+}
+
+/**
+ * Finds the corner at which a held surface is too round for its holder, and says how.
  *
  * @param held - The held surface.
  * @param holder - The surface that holds it.
@@ -261,33 +306,66 @@ function faultOfPair(
 ): string | null {
   const heldRadii = cornerRadiiOf(held, held.getBoundingClientRect())
   const holderRadii = cornerRadiiOf(holder, holder.getBoundingClientRect())
-  let worst: { excess: number; line: string } | null = null
   // Each corner is read against the same corner of the holder
-  for (const [index, holderRadius] of holderRadii.entries()) {
-    const heldRadius = heldRadii[index] ?? 0
-    const isConcentric = gap < holderRadius
-    const limit = isConcentric
-      ? Math.max(holderRadius - gap, 2)
-      : holderRadius - 0.5
-    const excess = heldRadius - limit
-    // A square corner holds no pair, and a corner within its limit is right (half a pixel is a rounding)
-    if (
-      holderRadius > 0.5 &&
-      heldRadius > 0.5 &&
-      excess > (isConcentric ? 0.5 : 0) &&
-      (worst === null || excess > worst.excess)
-    ) {
-      worst = {
-        excess,
-        line: `${labelOf(held)} (${pxOf(heldRadius)}) in ${labelOf(holder)} (${pxOf(holderRadius)}), ${pxOf(gap)} in: ${
-          isConcentric
-            ? `takes at most ${pxOf(limit)}`
-            : `takes under ${pxOf(holderRadius)}`
-        }`,
-      }
-    }
+  const faults = holderRadii
+    .map((holderRadius, index) =>
+      checkCorner(
+        held,
+        holder,
+        { held: heldRadii[index] ?? 0, holder: holderRadius },
+        gap,
+      ),
+    )
+    .filter((fault) => fault !== null)
+  // The corner that is furthest over its limit gives the line
+  return faults.length === 0
+    ? null
+    : faults.reduce((worst, fault) =>
+        fault.excess > worst.excess ? fault : worst,
+      ).line
+}
+
+/**
+ * Tells whether an element is a surface that the rule holds to its holder: it is drawn as a surface, is shown as one box,
+ * and does not say it keeps its own shape (`data-own-shape`, with its reason written in it).
+ *
+ * @param element - An element of the page.
+ * @returns Whether it is compared with the surface that holds it.
+ */
+function isHeldCandidate(element: Element): boolean {
+  return (
+    isSurface(element, getComputedStyle(element)) &&
+    !element.hasAttribute('data-own-shape') &&
+    isShownBox(element)
+  )
+}
+
+/**
+ * Finds the rounded surface that holds an element and the gap between their edges, for an element that is held by one.
+ *
+ * @param element - An element of the page.
+ * @returns The holder and the gap, or `null` for a box with no rounded corner of its own to compare (a square box, a
+ * capsule or a circle), one that stands on the page, and one that lies outside its holder (a badge on a corner).
+ */
+function heldPairOf(element: Element): { holder: Element; gap: number } | null {
+  // A box that is no surface, says it keeps its own shape or is hidden is no held surface
+  if (!isHeldCandidate(element)) {
+    return null
   }
-  return worst === null ? null : worst.line
+  const rect = element.getBoundingClientRect()
+  const radii = cornerRadiiOf(element, rect)
+  // A square box has no radius to compare, and a capsule or a circle is its own shape
+  if (isOwnShape(rect, radii) || radii.every((radius) => radius <= 0.5)) {
+    return null
+  }
+  const holder = holderOf(element)
+  // A surface that stands on the page has nothing to be round beside
+  if (holder === null) {
+    return null
+  }
+  const gap = gapBetween(rect, holder.getBoundingClientRect())
+  // A box that lies outside its holder, as a badge on a corner does, is no part of the rule
+  return gap < 0 ? null : { holder, gap }
 }
 
 /**
@@ -310,32 +388,13 @@ export function readShapeFaults(): ShapeReading {
   let compared = 0
   // Each element of the page that is a surface with a rounded corner
   for (const element of document.body.querySelectorAll('*')) {
-    // A box that is no surface, says it keeps its own shape or is hidden is no held surface
-    if (
-      !isSurface(element, getComputedStyle(element)) ||
-      element.hasAttribute('data-own-shape') ||
-      !isShownBox(element)
-    ) {
-      continue
-    }
-    const rect = element.getBoundingClientRect()
-    const radii = cornerRadiiOf(element, rect)
-    // A square box has no radius to compare, and a capsule or a circle is its own shape
-    if (isOwnShape(rect, radii) || radii.every((radius) => radius <= 0.5)) {
-      continue
-    }
-    const holder = holderOf(element)
-    // A surface that stands on the page has nothing to be round beside
-    if (holder === null) {
-      continue
-    }
-    const gap = gapBetween(rect, holder.getBoundingClientRect())
-    // A box that lies outside its holder, as a badge on a corner does, is no part of the rule
-    if (gap < 0) {
+    const pair = heldPairOf(element)
+    // A surface that is no pair with a holder is not compared
+    if (pair === null) {
       continue
     }
     compared += 1
-    const fault = faultOfPair(element, holder, gap)
+    const fault = faultOfPair(element, pair.holder, pair.gap)
     // A surface that breaks the rule gives its line
     if (fault !== null) {
       faults.push(fault)
@@ -505,6 +564,39 @@ function partsOfElement(element: Element): MarkerPart[] {
 }
 
 /**
+ * Tells whether the browser's own triangle is drawn for a summary: it is a list item that has a list style and its marker
+ * is not blanked.
+ *
+ * @param summary - A shown summary.
+ * @returns Whether the triangle is there.
+ */
+function hasOwnTriangle(summary: Element): boolean {
+  const style = getComputedStyle(summary)
+  const markerStyle = getComputedStyle(summary, '::marker')
+  return (
+    style.display === 'list-item' &&
+    (style.listStyleType !== 'none' || style.listStyleImage !== 'none') &&
+    markerStyle.content !== '""' &&
+    parseFloat(markerStyle.fontSize) > 0
+  )
+}
+
+/**
+ * Tells whether an element of a summary is read for what it draws: it is shown, and it is no part inside an inline picture
+ * (the picture is read whole).
+ *
+ * @param element - The summary or an element inside it.
+ * @returns Whether its parts are read.
+ */
+function isReadForMarker(element: Element): boolean {
+  const picture = element.closest('svg')
+  return (
+    (picture === null || picture === element) &&
+    element.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })
+  )
+}
+
+/**
  * Lists everything that a summary draws as its marker in the state it is in now: the browser's own triangle while the
  * summary is a list item with a list style, and every drawing, picture or character that stands inside it.
  *
@@ -512,16 +604,10 @@ function partsOfElement(element: Element): MarkerPart[] {
  * @returns The parts, in the order of the page.
  */
 function markerPartsOf(summary: Element): MarkerPart[] {
-  const style = getComputedStyle(summary)
-  const markerStyle = getComputedStyle(summary, '::marker')
   const parts: MarkerPart[] = []
   // The browser's own marker is drawn while the summary is a list item that has a list style and the marker is not blanked
-  if (
-    style.display === 'list-item' &&
-    (style.listStyleType !== 'none' || style.listStyleImage !== 'none') &&
-    markerStyle.content !== '""' &&
-    parseFloat(markerStyle.fontSize) > 0
-  ) {
+  if (hasOwnTriangle(summary)) {
+    const style = getComputedStyle(summary)
     parts.push({
       kind: 'triangle',
       where: nameOf(summary),
@@ -531,15 +617,10 @@ function markerPartsOf(summary: Element): MarkerPart[] {
   }
   // The summary and every shown element inside it, each with its own pseudo-elements
   for (const element of [summary, ...summary.querySelectorAll('*')]) {
-    const picture = element.closest('svg')
     // What lies inside a picture is the picture's, and a hidden part draws nothing
-    if (
-      (picture !== null && picture !== element) ||
-      !element.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })
-    ) {
-      continue
+    if (isReadForMarker(element)) {
+      parts.push(...partsOfElement(element))
     }
-    parts.push(...partsOfElement(element))
   }
   return parts
 }
@@ -674,13 +755,18 @@ const PAGE_FUNCTIONS: readonly ((...args: never[]) => unknown)[] = [
   gapBetween,
   pxOf,
   labelOf,
+  checkCorner,
   faultOfPair,
+  isHeldCandidate,
+  heldPairOf,
   readShapeFaults,
   contentTextOf,
   lookOfPart,
   turnsWithTime,
   pseudoPartsOf,
   partsOfElement,
+  hasOwnTriangle,
+  isReadForMarker,
   markerPartsOf,
   isShownSummary,
   finishTransitions,
