@@ -139,16 +139,16 @@ function readCodeOffsets(): string[] {
     }
     // The words stay on one line while the markers are measured: a marker is a break opportunity, and a code that ends its line would
     // leave the second marker on the next line and read a whole line as an offset
-    const parent = code.parentElement
-    const whiteSpace = parent?.style.whiteSpace ?? ''
-    if (parent !== null) parent.style.whiteSpace = 'nowrap'
+    const parent = code.parentElement ?? document.body
+    const whiteSpace = parent.style.whiteSpace
+    parent.style.whiteSpace = 'nowrap'
     code.append(inside)
     code.after(beside)
     const offset =
       inside.getBoundingClientRect().top - beside.getBoundingClientRect().top
     inside.remove()
     beside.remove()
-    if (parent !== null) parent.style.whiteSpace = whiteSpace
+    parent.style.whiteSpace = whiteSpace
     return offset
   }
   // One line of words for a code that stands off, saying which way
