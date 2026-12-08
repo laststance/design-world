@@ -931,12 +931,11 @@
   }
   .sp .cp:active,
   .sp .cp.is-active {
-    background: var(--prs);
+    filter: brightness(0.82);
   }
   .sp .cp.corner.is-hover,
   .sp .cp.corner:active {
-    background: transparent;
-    filter: brightness(1.35);
+    filter: brightness(0.82);
   }
   @media (hover: hover) {
     .sp .cp.corner:hover {
@@ -986,6 +985,7 @@
     .sp .cp:active,
     .sp .cp.is-active {
       transform: scale(0.96);
+      filter: brightness(0.82);
     }
   }
 

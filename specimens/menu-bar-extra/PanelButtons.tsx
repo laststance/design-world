@@ -52,7 +52,7 @@ export function PanelButtons({
           className={
             isLabelled
               ? LABELLED_BUTTON_CLASS
-              : `${ROUND_BUTTON_CLASS} aria-pressed:border-sky-300 aria-pressed:bg-sky-500/30 aria-pressed:hover:bg-sky-500/40 aria-pressed:active:bg-sky-500/50`
+              : `${ROUND_BUTTON_CLASS} aria-pressed:border-sky-300 aria-pressed:bg-sky-500/30 aria-pressed:hover:bg-sky-500/40 aria-pressed:active:brightness-[0.82]`
           }
           key={panel.id}
           onClick={() => {

@@ -30,7 +30,7 @@ export const HEADER_CELL_CLASS = 'px-1 sm:px-3 py-2'
  * A row of the body: 44 px tall at least, a line under it, a lighter surface under the pointer, a white bar and a
  * lighter surface when chosen, dim text when archived, and an inset outline when the row itself has the keyboard.
  */
-export const ROW_CLASS = `${COLUMNS_CLASS} min-h-11 items-center border-b border-white/10 text-sm text-neutral-100 outline-0 last:border-b-0 hover:bg-white/5 aria-selected:bg-white/10 aria-selected:shadow-[inset_3px_0_0_0_#ffffff] aria-disabled:text-neutral-500 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white`
+export const ROW_CLASS = `${COLUMNS_CLASS} min-h-11 items-center border-b border-white/10 text-sm text-neutral-100 outline-0 last:border-b-0 hover:bg-white/5 active:brightness-[0.82] aria-selected:bg-white/10 aria-selected:hover:bg-white/15 aria-selected:shadow-[inset_3px_0_0_0_#ffffff] aria-disabled:text-neutral-500 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white motion-safe:transition-[background-color,filter] motion-safe:duration-150`
 
 /** A cell of a row: tall enough for a finger, with an inset outline when the cell has the keyboard. */
 export const CELL_CLASS =
@@ -55,7 +55,7 @@ export const CHEVRON_BOX_CLASS =
   'inline-flex size-10 any-pointer-coarse:size-11 shrink-0 items-center justify-center'
 
 /** The chevron button's look: a quiet round surface under the pointer and a white outline for the keyboard. */
-export const CHEVRON_BUTTON_CLASS = `${CHEVRON_BOX_CLASS} rounded-full text-neutral-300 hover:bg-white/10 hover:text-white active:bg-white/20 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white`
+export const CHEVRON_BUTTON_CLASS = `${CHEVRON_BOX_CLASS} rounded-full text-neutral-300 hover:bg-white/10 hover:text-white active:brightness-[0.82] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white`
 
 /** The chevron's look: it turns a quarter when its row opens. */
 export const CHEVRON_ICON_CLASS =

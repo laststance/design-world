@@ -69,7 +69,7 @@ export const SAMPLE_FIELD_CLASS =
 
 /** One of the two period buttons, AM and PM: 44 px tall; the pressed one is white. */
 export const PERIOD_BUTTON_CLASS =
-  'h-11 w-16 rounded-lg border border-white/20 bg-neutral-900 text-sm font-semibold text-neutral-100 hover:bg-white/10 active:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white aria-pressed:border-white aria-pressed:bg-white aria-pressed:text-neutral-950 aria-pressed:hover:bg-neutral-100 aria-pressed:active:bg-neutral-300 motion-safe:transition-colors motion-safe:duration-150'
+  'h-11 w-16 rounded-lg border border-white/20 bg-neutral-900 text-sm font-semibold text-neutral-100 hover:bg-white/10 active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white aria-pressed:border-white aria-pressed:bg-white aria-pressed:text-neutral-950 aria-pressed:hover:bg-neutral-100 aria-pressed:active:bg-neutral-300 motion-safe:transition-colors motion-safe:duration-150'
 
 /** The face of a period button in the state key. */
 export const SAMPLE_PERIOD_CLASS =

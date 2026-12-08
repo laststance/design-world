@@ -23,7 +23,7 @@ export const DAY_LOOK_CLASS =
   'text-neutral-100 data-today:font-bold data-today:ring-1 data-today:ring-inset data-today:ring-white/80 data-unavailable:text-neutral-400 data-unavailable:line-through data-in-range:bg-white/15 data-chosen:bg-neutral-100 data-chosen:text-neutral-950 data-chosen:no-underline data-chosen:hover:bg-white data-chosen:active:bg-neutral-300'
 
 /** The day button: the shape and look above, and what the pointer and the keyboard add. */
-export const DAY_CLASS = `${DAY_SHAPE_CLASS} ${DAY_LOOK_CLASS} hover:bg-white/10 active:bg-white/20 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150`
+export const DAY_CLASS = `${DAY_SHAPE_CLASS} ${DAY_LOOK_CLASS} hover:bg-white/10 active:brightness-[0.82] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150`
 
 /**
  * The pinned look of a day in each state the pointer and the keyboard make, for the samples of the state key. Each one
@@ -59,7 +59,7 @@ export const EVENT_DOT_CLASS =
 
 /** The button that moves a month back or on, or goes to today: the site's quiet button at least 44 px square. */
 export const NAV_BUTTON_CLASS =
-  'relative inline-flex h-10 any-pointer-coarse:h-11 min-w-11 shrink-0 items-center justify-center rounded border border-white/15 bg-white/5 px-3 text-sm font-medium text-neutral-100 hover:bg-white/10 active:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+  'relative inline-flex h-10 any-pointer-coarse:h-11 min-w-11 shrink-0 items-center justify-center rounded border border-white/15 bg-white/5 px-3 text-sm font-medium text-neutral-100 hover:bg-white/10 active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
 /**
  * The row above the grid: the arrows, the month and Today. It wraps where the panel cannot hold them in one row: the

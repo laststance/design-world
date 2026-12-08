@@ -21,7 +21,7 @@ export const SWITCH_LABEL_CLASS =
 
 /** The switch's track: lit white while it is on, and ringed while the keyboard is on it. */
 export const SWITCH_TRACK_CLASS =
-  'relative inline-flex h-7 w-12 shrink-0 cursor-pointer after:absolute after:-inset-x-1 after:-inset-y-2.5 items-center rounded-full border border-white/30 bg-white/10 p-0.5 hover:border-white/60 hover:bg-white/20 active:bg-white/30 data-checked:border-white data-checked:bg-white data-checked:hover:bg-neutral-200 data-checked:active:bg-neutral-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+  'relative inline-flex h-7 w-12 shrink-0 cursor-pointer after:absolute after:-inset-x-1 after:-inset-y-2.5 items-center rounded-full border border-white/30 bg-white/10 p-0.5 hover:border-white/60 hover:bg-white/20 active:brightness-[0.82] data-checked:border-white data-checked:bg-white data-checked:hover:bg-neutral-200 data-checked:active:bg-neutral-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
 /** The switch's thumb, which moves to the right while the switch is on. */
 export const SWITCH_THUMB_CLASS =
@@ -29,7 +29,7 @@ export const SWITCH_THUMB_CLASS =
 
 /** The Replay button: 44 px tall, with its icon before its name, so the icon's side (`pl-3.5`) has 2px less room than the words' side (`pr-4`). */
 export const REPLAY_BUTTON_CLASS =
-  'inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-md border border-white/20 bg-white/5 pl-3.5 pr-4 text-sm font-medium text-neutral-50 hover:border-white/40 hover:bg-white/10 active:border-white/70 active:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+  'inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-md border border-white/20 bg-white/5 pl-3.5 pr-4 text-sm font-medium text-neutral-50 hover:border-white/40 hover:bg-white/10 active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
 /** The scroll container: the made-up page the blocks stand in. It scrolls on its own and takes the keyboard. */
 export const SCROLLER_CLASS =

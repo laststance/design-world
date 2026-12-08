@@ -24,7 +24,7 @@ export const FILTER_CLASS =
 
 /** A toolbar button that stays pressed while its setting is on (`aria-pressed`, `aria-expanded`). */
 export const TOGGLE_BUTTON_CLASS =
-  'relative inline-flex h-10 shrink-0 any-pointer-coarse:h-11 items-center justify-center gap-2 rounded-md border border-white/15 bg-white/5 px-3 text-sm font-medium text-neutral-100 hover:bg-white/10 active:bg-white/20 disabled:cursor-default disabled:border-dashed disabled:text-neutral-400 disabled:hover:bg-white/5 disabled:active:bg-white/5 aria-pressed:border-white/60 aria-pressed:bg-white/20 aria-pressed:hover:bg-white/25 aria-pressed:active:bg-white/30 aria-expanded:border-white/60 aria-expanded:bg-white/20 aria-expanded:hover:bg-white/25 aria-expanded:active:bg-white/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+  'relative inline-flex h-10 shrink-0 any-pointer-coarse:h-11 items-center justify-center gap-2 rounded-md border border-white/15 bg-white/5 px-3 text-sm font-medium text-neutral-100 hover:bg-white/10 active:brightness-[0.82] disabled:cursor-default disabled:border-dashed disabled:text-neutral-400 disabled:hover:bg-white/5 disabled:active:bg-white/5 aria-pressed:border-white/60 aria-pressed:bg-white/20 aria-pressed:hover:bg-white/25 aria-pressed:active:brightness-[0.82] aria-expanded:border-white/60 aria-expanded:bg-white/20 aria-expanded:hover:bg-white/25 aria-expanded:active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
 /** The list of columns that can be hidden: a panel of rows, each a label of a check box. */
 export const COLUMNS_PANEL_CLASS =
@@ -32,7 +32,7 @@ export const COLUMNS_PANEL_CLASS =
 
 /** One row of that list: the whole row is the target of the press, 44 px tall. */
 export const COLUMN_CHOICE_CLASS =
-  'flex h-11 cursor-pointer items-center gap-3 rounded-md px-2 text-sm text-neutral-100 hover:bg-white/10 active:bg-white/20 has-disabled:cursor-default has-disabled:text-neutral-400 has-focus-visible:outline-2 has-focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+  'flex h-11 cursor-pointer items-center gap-3 rounded-md px-2 text-sm text-neutral-100 hover:bg-white/10 active:brightness-[0.82] has-disabled:cursor-default has-disabled:text-neutral-400 has-focus-visible:outline-2 has-focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
 /**
  * The scroller that is the grid: it scrolls inside itself, down and sideways, so that the page does not. Its corners are
@@ -48,7 +48,7 @@ export const HEADER_GROUP_CLASS =
 
 /** A header cell: the press that sorts its column, with the focus drawn inside its edge. */
 export const HEADER_CELL_CLASS =
-  'flex h-11 shrink-0 cursor-pointer select-none items-center gap-1.5 border-r border-white/10 bg-neutral-900 px-3 text-xs font-semibold text-neutral-200 outline-0 hover:bg-neutral-800 focus:outline-2 focus:-outline-offset-2 focus:outline-white aria-[sort=ascending]:text-white aria-[sort=descending]:text-white data-[pinned~=hover]:bg-neutral-800 data-[pinned~=focus]:outline-2 data-[pinned~=focus]:-outline-offset-2 data-[pinned~=focus]:outline-white data-[sort=ascending]:text-white data-[sort=descending]:text-white motion-safe:transition-colors motion-safe:duration-150'
+  'flex h-11 shrink-0 cursor-pointer select-none items-center gap-1.5 border-r border-white/10 bg-neutral-900 px-3 text-xs font-semibold text-neutral-200 outline-0 hover:bg-neutral-800 active:brightness-[0.82] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white aria-[sort=ascending]:text-white aria-[sort=descending]:text-white data-[pinned~=hover]:bg-neutral-800 data-[pinned~=focus]:outline-2 data-[pinned~=focus]:-outline-offset-2 data-[pinned~=focus]:outline-white data-[sort=ascending]:text-white data-[sort=descending]:text-white motion-safe:transition-[background-color,color,filter] motion-safe:duration-150'
 
 /** A cell, or a header, that scrolls with the rest: it holds its own handle and error mark. */
 export const FLOWING_CLASS = 'relative'
@@ -73,13 +73,13 @@ export const ROW_PLACE_CLASS = 'absolute left-0'
 
 /** One row of a record. Hover and selection change its surface, and the cells take the surface over (`bg-inherit`). */
 export const ROW_CLASS =
-  'flex h-11 border-b border-white/10 bg-neutral-950 text-sm text-neutral-100 hover:bg-neutral-800 aria-selected:bg-neutral-700 aria-selected:hover:bg-neutral-600 data-[pinned~=hover]:bg-neutral-800 data-[pinned~=selected]:bg-neutral-700 motion-safe:transition-colors motion-safe:duration-150'
+  'flex h-11 border-b border-white/10 bg-neutral-950 text-sm text-neutral-100 hover:bg-neutral-800 active:brightness-[0.82] aria-selected:bg-neutral-700 aria-selected:hover:bg-neutral-600 data-[pinned~=hover]:bg-neutral-800 data-[pinned~=selected]:bg-neutral-700 motion-safe:transition-[background-color,color,filter] motion-safe:duration-150'
 
 /**
  * One cell of a record. The focus is a white line drawn inside the cell's edge; a cell of a read-only column is grey.
  */
 export const CELL_CLASS =
-  'flex h-full shrink-0 items-center border-r border-white/10 bg-inherit outline-0 focus:outline-2 focus:-outline-offset-2 focus:outline-white aria-readonly:text-neutral-400 data-[pinned~=focus]:outline-2 data-[pinned~=focus]:-outline-offset-2 data-[pinned~=focus]:outline-white data-readonly:text-neutral-400 data-invalid:outline-2 data-invalid:-outline-offset-2 data-invalid:outline-dashed data-invalid:outline-rose-400'
+  'flex h-full shrink-0 items-center border-r border-white/10 bg-inherit outline-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white aria-readonly:text-neutral-400 data-[pinned~=focus]:outline-2 data-[pinned~=focus]:-outline-offset-2 data-[pinned~=focus]:outline-white data-readonly:text-neutral-400 data-invalid:outline-2 data-invalid:-outline-offset-2 data-invalid:outline-dashed data-invalid:outline-rose-400'
 
 /** The room round a cell's words: a cell that is being edited has none, since its editor fills it. */
 export const CELL_PADDING_CLASS = 'px-3'

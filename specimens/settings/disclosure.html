@@ -609,7 +609,7 @@
   }
   .sp .btn:active:not(:disabled),
   .sp .btn.is-press {
-    background: #383838;
+    filter: brightness(0.82);
   }
   .sp .btn:disabled {
     opacity: 0.5;
@@ -649,7 +649,7 @@
     }
   }
   .sp .seg:active {
-    background: #383838;
+    filter: brightness(0.82);
   }
   .sp .seg:has(input:checked) {
     border-color: #7cb7ff;
@@ -728,10 +728,12 @@
   .sp .swt:active:not(:disabled)::before,
   .sp .swt.is-press::before {
     transform: scaleX(1.3333);
+    filter: brightness(0.82);
   }
   .sp .swt:checked:active:not(:disabled)::before,
   .sp .swt:checked.is-press::before {
     transform: translateX(14px) scaleX(1.3333);
+    filter: brightness(0.82);
   }
   .sp .row.is-hover .swt:not(:disabled) {
     box-shadow: 0 0 0 4px rgba(124, 183, 255, 0.4);
@@ -842,7 +844,7 @@
     }
   }
   .sp label.row:active:not(:has(input:disabled)) {
-    background: #2e2e2e;
+    filter: brightness(0.82);
   }
   .sp .txt {
     display: grid;
@@ -937,7 +939,7 @@
     }
   }
   .sp .dsum:active {
-    background: #2e2e2e;
+    filter: brightness(0.82);
   }
   .sp .dsec[open] > .dsum .chev {
     transform: rotate(225deg);

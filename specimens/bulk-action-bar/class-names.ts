@@ -34,7 +34,7 @@ export const CONTENT_CLASS = 'block text-neutral-300'
  * ticked or mixed, and a white outline stands off it while the keyboard is on it.
  */
 export const CHECKBOX_CLASS =
-  'relative inline-flex size-5 shrink-0 scroll-mb-44 cursor-pointer items-center justify-center rounded border border-white/50 bg-neutral-900 text-neutral-950 after:absolute after:-inset-3.5 after:content-[""] hover:border-white active:bg-white/20 data-checked:border-white data-checked:bg-white data-checked:hover:bg-neutral-100 data-checked:active:bg-neutral-300 data-indeterminate:border-white data-indeterminate:bg-white data-indeterminate:hover:bg-neutral-100 data-indeterminate:active:bg-neutral-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+  'relative inline-flex size-5 shrink-0 scroll-mb-44 cursor-pointer items-center justify-center rounded border border-white/50 bg-neutral-900 text-neutral-950 after:absolute after:-inset-3.5 after:content-[""] hover:border-white active:brightness-[0.82] data-checked:border-white data-checked:bg-white data-checked:hover:bg-neutral-100 data-checked:active:bg-neutral-300 data-indeterminate:border-white data-indeterminate:bg-white data-indeterminate:hover:bg-neutral-100 data-indeterminate:active:bg-neutral-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
 /** The pinned look of a check box in the states of the key. */
 export const PINNED_CHECKBOX_CLASS = {
@@ -83,7 +83,7 @@ export const COUNT_CLASS =
  * keyboard can reach it and says why in words beside it.
  */
 export const ACTION_CLASS =
-  'inline-flex h-10 any-pointer-coarse:h-11 shrink-0 cursor-pointer items-center justify-center rounded-md border border-white/20 bg-white/5 px-3 text-sm font-medium text-neutral-50 hover:bg-white/15 active:bg-white/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white aria-disabled:cursor-not-allowed aria-disabled:border-dashed aria-disabled:border-white/20 aria-disabled:bg-transparent aria-disabled:text-neutral-400 aria-disabled:hover:bg-transparent aria-disabled:active:bg-transparent motion-safe:transition-colors motion-safe:duration-150'
+  'inline-flex h-10 any-pointer-coarse:h-11 shrink-0 cursor-pointer items-center justify-center rounded-md border border-white/20 bg-white/5 px-3 text-sm font-medium text-neutral-50 hover:bg-white/15 active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white aria-disabled:cursor-not-allowed aria-disabled:border-dashed aria-disabled:border-white/20 aria-disabled:bg-transparent aria-disabled:text-neutral-400 aria-disabled:hover:bg-transparent aria-disabled:active:bg-transparent motion-safe:transition-colors motion-safe:duration-150'
 
 /** The pinned look of an action in each state the pointer and the keyboard make, for the samples of the state key. */
 export const PINNED_ACTION_CLASS = {

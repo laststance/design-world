@@ -21,7 +21,7 @@ export const PANEL_HEADING_CLASS = 'text-base font-semibold text-neutral-50'
  * pointer and a white outline stands off it while it has the keyboard. A disabled one is dashed and dim and keeps that look under a pointer that rests on it.
  */
 export const POPUP_TRIGGER_CLASS =
-  'flex h-11 w-full min-w-0 cursor-default items-center justify-between gap-2 rounded-md border border-white/20 bg-neutral-900 px-3 text-left text-sm text-neutral-100 select-none hover:border-white/50 hover:bg-neutral-800 active:border-white/70 active:bg-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white data-disabled:border-dashed data-disabled:border-white/15 data-disabled:bg-transparent data-disabled:text-neutral-400 data-disabled:hover:border-white/15 data-disabled:hover:bg-transparent data-disabled:active:border-white/15 data-disabled:active:bg-transparent motion-safe:transition-colors motion-safe:duration-150'
+  'flex h-11 w-full min-w-0 cursor-default items-center justify-between gap-2 rounded-md border border-white/20 bg-neutral-900 px-3 text-left text-sm text-neutral-100 select-none hover:border-white/50 hover:bg-neutral-800 active:border-white/10 active:bg-neutral-950 active:brightness-[0.65] data-popup-open:active:border-white/10 data-popup-open:active:bg-neutral-950 data-popup-open:active:brightness-[0.65] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white data-disabled:border-dashed data-disabled:border-white/15 data-disabled:bg-transparent data-disabled:text-neutral-400 data-disabled:hover:border-white/15 data-disabled:hover:bg-transparent data-disabled:active:border-white/15 data-disabled:active:bg-transparent motion-safe:transition-colors motion-safe:duration-150'
 
 /** The pinned look of the pop-up button in each state the pointer and the keyboard make, for the key's samples. */
 export const PINNED_POPUP_CLASS = {
@@ -52,7 +52,7 @@ export const POPUP_ITEM_CLASS =
  * outline stands off it while it has the keyboard, and a disabled one is dashed and dim and stays so under a pointer.
  */
 export const ICON_BUTTON_CLASS =
-  'inline-flex size-11 shrink-0 cursor-default items-center justify-center rounded-md border border-white/20 bg-neutral-900 text-neutral-100 select-none hover:border-white/50 hover:bg-neutral-800 active:border-white/70 active:bg-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white data-disabled:border-dashed data-disabled:border-white/15 data-disabled:bg-transparent data-disabled:text-neutral-400 data-disabled:hover:border-white/15 data-disabled:hover:bg-transparent data-disabled:active:border-white/15 data-disabled:active:bg-transparent motion-safe:transition-colors motion-safe:duration-150'
+  'inline-flex size-11 shrink-0 cursor-default items-center justify-center rounded-md border border-white/20 bg-neutral-900 text-neutral-100 select-none hover:border-white/50 hover:bg-neutral-800 active:border-white/10 active:bg-neutral-950 active:brightness-[0.65] data-popup-open:active:border-white/10 data-popup-open:active:bg-neutral-950 data-popup-open:active:brightness-[0.65] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white data-disabled:border-dashed data-disabled:border-white/15 data-disabled:bg-transparent data-disabled:text-neutral-400 data-disabled:hover:border-white/15 data-disabled:hover:bg-transparent data-disabled:active:border-white/15 data-disabled:active:bg-transparent motion-safe:transition-colors motion-safe:duration-150'
 
 /** The pinned look of the icon button in each state the pointer and the keyboard make, for the key's samples. */
 export const PINNED_ICON_BUTTON_CLASS = {
@@ -65,7 +65,7 @@ export const PINNED_ICON_BUTTON_CLASS = {
 
 /** A button with words (Add a rule, an example's name), 44 px tall. */
 export const TEXT_BUTTON_CLASS =
-  'inline-flex min-h-11 shrink-0 cursor-default items-center justify-center gap-2 rounded-md border border-white/20 bg-white/5 px-3 text-sm font-medium text-neutral-100 select-none hover:border-white/50 hover:bg-white/10 active:border-white/70 active:bg-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white data-disabled:border-dashed data-disabled:border-white/15 data-disabled:bg-transparent data-disabled:text-neutral-400 data-disabled:hover:border-white/15 data-disabled:hover:bg-transparent data-disabled:active:border-white/15 data-disabled:active:bg-transparent motion-safe:transition-colors motion-safe:duration-150'
+  'inline-flex min-h-11 shrink-0 cursor-default items-center justify-center gap-2 rounded-md border border-white/20 bg-white/5 px-3 text-sm font-medium text-neutral-100 select-none hover:border-white/50 hover:bg-white/10 active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white data-disabled:border-dashed data-disabled:border-white/15 data-disabled:bg-transparent data-disabled:text-neutral-400 data-disabled:hover:border-white/15 data-disabled:hover:bg-transparent data-disabled:active:border-white/15 data-disabled:active:bg-transparent motion-safe:transition-colors motion-safe:duration-150'
 
 /** The row of buttons that load an example: they wrap onto more lines on a narrow screen. */
 export const EXAMPLES_ROW_CLASS = 'flex flex-wrap gap-2 [&>*]:grow'

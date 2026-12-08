@@ -27,7 +27,7 @@ export const SIDE_COLUMN_CLASS =
 
 /** What every quiet button shares: 44 px tall; dashed and dim when it has nothing to do. Where its words stand is up to the caller. */
 const QUIET_BUTTON_BASE =
-  'inline-flex h-11 min-w-11 items-center rounded-md border border-white/20 bg-white/5 px-4 text-sm font-medium text-neutral-50 hover:border-white/40 hover:bg-white/10 active:border-white/70 active:bg-white/5 aria-disabled:border-dashed aria-disabled:border-white/25 aria-disabled:bg-transparent aria-disabled:text-neutral-400 aria-disabled:hover:border-white/25 aria-disabled:hover:bg-transparent aria-disabled:active:border-white/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+  'inline-flex h-11 min-w-11 items-center rounded-md border border-white/20 bg-white/5 px-4 text-sm font-medium text-neutral-50 hover:border-white/40 hover:bg-white/10 active:brightness-[0.82] aria-disabled:border-dashed aria-disabled:border-white/25 aria-disabled:bg-transparent aria-disabled:text-neutral-400 aria-disabled:hover:border-white/25 aria-disabled:hover:bg-transparent aria-disabled:active:border-white/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
 /** A quiet button: Try, Reset, Back, Skip, with its words in the middle. */
 export const QUIET_BUTTON_CLASS = `${QUIET_BUTTON_BASE} justify-center`
