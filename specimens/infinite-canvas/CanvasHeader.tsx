@@ -36,19 +36,27 @@ export function CanvasHeader({
 }: CanvasHeaderProps): ReactElement {
   return (
     <>
-      <header className="flex flex-col gap-1">
-        <h1 className="text-xl font-semibold text-neutral-50">
+      <header className="flex flex-col gap-0.5 sm:gap-1">
+        <h1 className="text-lg font-semibold text-neutral-50 sm:text-xl">
           Planning board
         </h1>
         <p
           data-specimen-intro
-          className="text-sm text-neutral-300"
+          className="relative text-xs leading-snug text-neutral-300 sm:text-sm sm:leading-normal"
           id={HELP_ID}
         >
-          Drag the empty canvas or press the arrow keys to pan. Hold Ctrl or Cmd
-          and turn the wheel, pinch with two fingers, or press + and - to zoom.
-          Press Space on an object to select it, the arrow keys to move it,
-          Enter to edit a note and Delete to remove it.
+          Drag the empty canvas
+          <span className="sr-only sm:not-sr-only">
+            {' '}
+            or press the arrow keys
+          </span>{' '}
+          to pan.
+          <span className="sr-only sm:not-sr-only">
+            {' '}
+            Hold Ctrl or Cmd and turn the wheel, pinch with two fingers, or
+            press + and - to zoom. Press Space on an object to select it, the
+            arrow keys to move it, Enter to edit a note and Delete to remove it.
+          </span>
         </p>
       </header>
       <div className={STATUS_PANEL_CLASS}>
@@ -65,7 +73,10 @@ export function CanvasHeader({
             {objectCount === 1 ? '1 object' : `${String(objectCount)} objects`}
           </span>
         </p>
-        <p className="mt-1 text-sm text-neutral-100 tabular-nums" role="status">
+        <p
+          className="mt-0.5 text-xs leading-snug text-neutral-100 tabular-nums sm:mt-1 sm:text-sm sm:leading-normal"
+          role="status"
+        >
           {message}
         </p>
       </div>

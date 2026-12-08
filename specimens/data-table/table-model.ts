@@ -577,11 +577,11 @@ export function selectionSentence(count: number): string {
  * Says which files match the filters, in words that name each filter that is on.
  *
  * @param state - The table, after the filters changed.
- * @returns A sentence such as `12 files match “plan” with status Draft.`
+ * @returns A sentence such as `12 files match "plan" with status Draft.`
  *
  * @example
  * ```ts
- * filterSentence({ ...initialTableState(), query: 'plan' }) // => '3 files match “plan”.'
+ * filterSentence({ ...initialTableState(), query: 'plan' }) // => '3 files match "plan".'
  * ```
  */
 function filterSentence(state: TableState): string {
@@ -594,11 +594,11 @@ function filterSentence(state: TableState): string {
   const subject = count === 0 ? 'No files' : filesPhrase(count)
   // Both filters on, then one, in words that read as a sentence
   if (query !== '' && state.status !== null) {
-    return `${subject} ${count === 1 ? 'matches' : 'match'} “${query}” with status ${state.status}.`
+    return `${subject} ${count === 1 ? 'matches' : 'match'} "${query}" with status ${state.status}.`
   }
   // Only the search box is on
   if (query !== '') {
-    return `${subject} ${count === 1 ? 'matches' : 'match'} “${query}”.`
+    return `${subject} ${count === 1 ? 'matches' : 'match'} "${query}".`
   }
   return `${subject} ${count === 1 ? 'has' : 'have'} status ${state.status ?? ''}.`
 }

@@ -9,7 +9,7 @@ import { JournalPage, useCategories } from './CategoryParts.tsx'
 /**
  * Combobox, Create inline: the journal's category control is a combobox. The field shows the active category with its dot;
  * pressing it or typing opens a list that narrows as the words are typed, and a name that is no category's yet adds a last
- * row, Create “name”, which makes the category and switches to it in the same keystroke, so creating never leaves the
+ * row, Create "name", which makes the category and switches to it in the same keystroke, so creating never leaves the
  * writing. No Create row is offered for a name that exists (whatever its case), and it is offered even while other
  * categories match. The arrow keys move the highlight, Enter takes it, Escape closes the list. This variant only creates:
  * renaming and deleting are not reachable from it, which is its honest limit.

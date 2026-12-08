@@ -154,7 +154,7 @@ export default function Whiteboard(): ReactElement {
 
   return (
     <AppScreen>
-      <div className="flex flex-col gap-4 px-4 py-5 md:px-6">
+      <div className="flex flex-col gap-2.5 px-3 py-3 sm:gap-4 sm:px-4 sm:py-5 md:px-6">
         <CanvasHeader
           message={state.message}
           objectCount={state.objects.length}

@@ -246,7 +246,7 @@ test('the search box keeps the files whose name or kind holds the words, whateve
     'Training deck',
     'Product roadmap',
   ])
-  expect(byName.message).toBe('3 files match “PLAN”.')
+  expect(byName.message).toBe('3 files match "PLAN".')
 })
 
 test('a status chip keeps one status, and the search box and the chip work together', () => {
@@ -262,7 +262,7 @@ test('a status chip keeps one status, and the search box and the chip work toget
     'Hiring plan',
     'Quarterly plan',
   ])
-  expect(draftPlans.message).toBe('2 files match “plan” with status Draft.')
+  expect(draftPlans.message).toBe('2 files match "plan" with status Draft.')
 })
 
 test('a filter that matches one file says so in the singular, and one that matches none says so in words', () => {
@@ -274,8 +274,8 @@ test('a filter that matches one file says so in the singular, and one that match
   const emptyStates = activeStatesOf(none)
 
   // Assert
-  expect(one.message).toBe('1 file matches “budget”.')
-  expect(none.message).toBe('No files match “zzz”.')
+  expect(one.message).toBe('1 file matches "budget".')
+  expect(none.message).toBe('No files match "zzz".')
   expect(emptyStates).toEqual(['Empty'])
   expect(pageRangeOf(none)).toEqual({ first: 0, last: 0, total: 0 })
   expect(pageCountOf(none)).toBe(1)
@@ -419,7 +419,7 @@ test('a filter deselects the selected rows it hides, and the sentence counts the
   // Assert
   expect(filtered.selected).toEqual(['hiring-plan'])
   expect(filtered.message).toBe(
-    '3 files match “plan”. 2 files selected were hidden and deselected.',
+    '3 files match "plan". 2 files selected were hidden and deselected.',
   )
 })
 

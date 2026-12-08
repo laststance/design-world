@@ -56,7 +56,7 @@ export function CanvasToolbar({
   const wordButtonClass = `${QUIET_BUTTON_CLASS} ${WORD_BUTTON_CLASS}`
   const signButtonClass = `${QUIET_BUTTON_CLASS} ${SIGN_BUTTON_CLASS}`
   return (
-    <div className="flex flex-wrap gap-x-6 gap-y-2">
+    <div className="flex flex-wrap gap-x-6 gap-y-1.5 sm:gap-y-2">
       <div aria-label="Objects" className={TOOLBAR_GROUP_CLASS} role="group">
         <Button
           className={wordButtonClass}

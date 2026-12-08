@@ -272,12 +272,15 @@
     gap: 12px;
     min-height: 48px;
     cursor: pointer;
+    overflow-wrap: normal;
   }
   .sp .sw::after {
     content: 'Off';
+    flex: none;
     margin-left: auto;
     font-size: 0.875rem;
     font-weight: 600;
+    white-space: nowrap;
   }
   .sp .sw:has(:checked)::after {
     content: 'On';
@@ -498,5 +501,15 @@
 
   .sp label.sw:active:not(:has(input:disabled, input[aria-disabled='true'])) {
     filter: brightness(0.82);
+  }
+
+  /* In the 342px phone stage, drop the redundant .body inset inside .stage (keeping .stage's 16px padding >= 15px radius) and tighten switch gap so Auto-remind and On/Off stay on one line. */
+  @media (max-width: 26rem) {
+    .sp .body {
+      padding: 0;
+    }
+    .sp .sw {
+      gap: 8px;
+    }
   }
 </style>

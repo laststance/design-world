@@ -52,6 +52,11 @@ interface ShownOptions {
    * an input, and a string of a module that is no sentence (a list of class names, a CSS rule, a name of the code).
    */
   readonly isProse: boolean
+  /**
+   * Keep every non-code string and template piece in a module, even when it is too short to read as a full sentence
+   * (such as `` `"${phrase}"` ``), while still skipping code elements, imports, class lists and non-shown JSX attributes.
+   */
+  readonly includeModuleFragments?: boolean
 }
 
 /** The elements whose text is code a reader sees, set in a face of its own: a name, a value or a line of code. */
@@ -309,13 +314,19 @@ function isInsideCodeElement(node: ts.Node): boolean {
 
 /**
  * Tells whether the prose read takes the words of a node: the text between tags (outside a piece of code), the value of
- * a JSX attribute that a reader sees or hears, and a string of the code that is a sentence or a label.
+ * a JSX attribute that a reader sees or hears, and a string of the code that is a sentence or a label (or any non-code
+ * string/template piece when `includeModuleFragments` is set).
  *
  * @param node - A node that holds words.
  * @param words - Its words.
+ * @param includeModuleFragments - Whether to keep short strings and interpolated template pieces outside code elements.
  * @returns Whether the prose read keeps them.
  */
-function isProseNode(node: ts.Node, words: string): boolean {
+function isProseNode(
+  node: ts.Node,
+  words: string,
+  includeModuleFragments: boolean,
+): boolean {
   // The text between tags is what a reader reads, unless it is a piece of code
   if (ts.isJsxText(node)) {
     return !isInsideCodeElement(node)
@@ -336,7 +347,10 @@ function isProseNode(node: ts.Node, words: string): boolean {
   ) {
     return !isInsideCodeElement(node)
   }
-  return !isInsideCodeElement(node) && isProseString(words)
+  return (
+    !isInsideCodeElement(node) &&
+    (includeModuleFragments || isProseString(words))
+  )
 }
 
 /**
@@ -379,7 +393,11 @@ function shownInModule(
     }
     const words = textOfNode(node)
     // A string, a piece of a template or a run of JSX text, which the prose read keeps only where a reader reads it
-    if (words !== undefined && (!options.isProse || isProseNode(node, words))) {
+    if (
+      words !== undefined &&
+      (!options.isProse ||
+        isProseNode(node, words, options.includeModuleFragments === true))
+    ) {
       shown.push(words.replaceAll(CSS_COMMENT, ' '))
     }
     ts.forEachChild(node, visit)

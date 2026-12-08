@@ -103,7 +103,7 @@ test('a keyboard opens a pop-up with Enter, moves with the arrows, chooses with 
   await expect(page.getByRole('listbox')).toHaveCount(0)
   await expect(operator).toBeFocused()
   await expect(page.locator('[data-rule-sentence]')).toContainText(
-    'Name begins with “report”',
+    'Name begins with "report"',
   )
 })
 
@@ -203,7 +203,7 @@ test('the group button nests a group, the Match pop-up of the group says any, an
   await expect(page.locator('[data-rule-phase]')).toHaveText('Nested group')
   await expect(page.locator('[data-group-id]')).toHaveCount(2)
   await expect(page.locator('[data-rule-sentence]')).toHaveText(
-    'Show files that match all of the following: Name contains “report”; (none of: Name contains “notes”).',
+    'Show files that match all of the following: Name contains "report"; (none of: Name contains "notes").',
   )
   await expect(page.locator('[data-result-count]')).toHaveText('3 of 14')
   await expect(

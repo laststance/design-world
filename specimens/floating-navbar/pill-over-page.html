@@ -854,11 +854,18 @@
   }
 
   @media (prefers-reduced-motion: no-preference) {
+    .sp .btn {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out;
+    }
     .sp .fn .lk,
     .sp .fn .menu summary {
       transition:
-        background-color 0.15s ease,
-        color 0.15s ease;
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        color 150ms ease-out;
     }
     .sp .fn .menu summary i::before,
     .sp .fn .menu summary i::after {
@@ -877,8 +884,9 @@
     .sp .stage .fn .menu > summary {
       transition:
         translate 0.18s ease,
-        background-color 0.15s ease,
-        color 0.15s ease;
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        color 150ms ease-out;
     }
     .sp .stage .fn .sheet {
       transition: translate 0.18s ease;

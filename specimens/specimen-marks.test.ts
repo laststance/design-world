@@ -48,7 +48,10 @@ function curlyMarksOfSpecimen(file: string, text: string): string[] {
   if (SUBJECT_MARK.test(text) || !MAY_HOLD_A_CURLY_MARK.test(text)) {
     return []
   }
-  return shownIn(file, text, { isProse: true }).flatMap((words) =>
+  return shownIn(file, text, {
+    isProse: true,
+    includeModuleFragments: true,
+  }).flatMap((words) =>
     curlyMarksIn(words).map(
       ({ mark }) =>
         `${file}: ${mark} in "${words.replaceAll(/\s+/gu, ' ').trim().slice(0, 80)}"`,
@@ -125,5 +128,28 @@ test('leaves a page that says its subject is the curly marks, and finds the mark
   expect(found).toEqual([
     'specimens/x/b.html: “ in "“Quoted,” she wrote."',
     'specimens/x/b.html: ” in "“Quoted,” she wrote."',
+  ])
+})
+
+test('finds curly marks inside interpolated template literals of a module, while leaving code elements alone', () => {
+  // Arrange
+  const module = [
+    'const chip = `“${phrase}”`',
+    'const err = `“${key}:” is not a filter.`',
+    'const live = `${count} files match “${query}”.`',
+    'export const code = <code>{`“${raw}”`}</code>',
+  ].join('\n')
+
+  // Act
+  const found = curlyMarksOfSpecimen('specimens/x/b.tsx', module)
+
+  // Assert
+  expect(found).toEqual([
+    'specimens/x/b.tsx: “ in "“"',
+    'specimens/x/b.tsx: ” in "”"',
+    'specimens/x/b.tsx: “ in "“"',
+    'specimens/x/b.tsx: ” in ":” is not a filter."',
+    'specimens/x/b.tsx: “ in "files match “"',
+    'specimens/x/b.tsx: ” in "”."',
   ])
 })

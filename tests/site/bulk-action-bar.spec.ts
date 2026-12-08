@@ -297,7 +297,7 @@ test.describe(
       await page.getByRole('checkbox', { name: 'Select all packs' }).tap()
 
       // Act
-      const chip = page.getByText(/^In “a”/u)
+      const chip = page.getByText(/^In "a"/u)
       const box = await chip.boundingBox()
 
       // Assert
