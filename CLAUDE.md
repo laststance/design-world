@@ -520,7 +520,12 @@ no-preference`.
     test fails on a pair. A script that runs the proof or its checks prints ids, ranks and pages, never a question's
     words; whoever tunes the search never reads the proof's questions or writes one.
     `check-live-site.ts` (`pnpm live production` or `pnpm live preview <branch>`; its rules in `live-site.ts`) asks the
-    deployed site what it answers. `daily-rebuild.ts` (`pnpm rebuild:daily`) asks Vercel for a new production build.
+    deployed site what it answers. `check-source-links.ts` (`pnpm sources:links`; pure logic in `lib/source-links.ts`,
+    run weekly and on demand by `.github/workflows/source-links.yml`) checks every distinct external `read` and `see` URL
+    across entries, decisions, systems and exhibitions with retries. `pnpm search:names:check`
+    (`scripts/search-dev-set.ts --names-only`) runs right after `pnpm search:proof:check` in `build.yml`'s `search-proof`
+    job and fails if any of the 26 Japanese names in `lib/search-names-questions.json` does not put its entry at rank 1.
+    `daily-rebuild.ts` (`pnpm rebuild:daily`) asks Vercel for a new production build.
     `.fallowrc.json` names each script as an entry point, one by one.
   - The PR cycle's scripts. `qa-production.ts` (`pnpm qa:production`; its rules in `production-qa.ts`) opens every
     address of the deployed sitemap and every specimen page in three engines at three widths; on a deploy the workflow
@@ -659,7 +664,7 @@ no-preference`.
 - Entry search keywords are the words `deriveSearchKeywords` gets from `otherNames`, `namesJa` (the names that Japanese
   pages write for the entry, each with the address of a page that holds it: DW3401 to DW3403), `describedAs` (two to
   twenty phrases) and `describedAsJa` (two to twenty). The build fails when `search.keywords` differ (DW1204);
-  `pnpm keywords:fix` writes them, and `pnpm format` keeps their quotes as the files hold them. A Japanese name is
+  `pnpm keywords:fix` writes them with single quotes matching Prettier, so `pnpm format:check` stays clean. A Japanese name is
   never made up: the page at its `url` holds it, and the page's own title or text says it is the name of the thing.
 - The words of the site follow three rules (`DESIGN.md`, "The site's words"), which the catalog holds every page and
   variant file to: a title in sentence case (DW3101, `PROPER_NAMES` in `lib/writing-rules.ts` for a proper name), the

@@ -7,8 +7,10 @@ import { entryById, loadCatalog, shownVariantsOf } from './catalog.ts'
 import type { Catalog } from './catalog.ts'
 import {
   copiedRun,
+  formatNamesReport,
   formatReport,
   isOnlyAName,
+  namesNotFirst,
   parseDevQuestions,
   rankQuestions,
   rateWithin,
@@ -325,6 +327,44 @@ test('a report with groups counts the first three for each group, with each lang
       '    ja           0 of 1     (0.0 %)',
       '  names        2 of 2     (100.0 %)',
       '    ja           2 of 2     (100.0 %)',
+    ].join('\n'),
+  )
+})
+
+test('names every Japanese name that failed to place its entry first, and confirms when all rank first', () => {
+  // Arrange
+  const questions = parseDevQuestions([
+    { id: 'ja-n001', language: 'ja', question: 'ボタン', entry: 'button' },
+    { id: 'ja-n002', language: 'ja', question: 'タブ', entry: 'tabs' },
+    { id: 'ja-n003', language: 'ja', question: 'カード', entry: 'card' },
+  ])
+  const allFirst = rankQuestions(questions, (id) => `/atlas/${id}`, [
+    ['/atlas/button'],
+    ['/atlas/tabs'],
+    ['/atlas/card'],
+  ])
+  const withMisses = rankQuestions(questions, (id) => `/atlas/${id}`, [
+    ['/atlas/button'],
+    ['/atlas/alert', '/atlas/tabs'],
+    [],
+  ])
+
+  // Act
+  const missed = namesNotFirst(withMisses)
+  const okReport = formatNamesReport(allFirst)
+  const failReport = formatNamesReport(withMisses)
+
+  // Assert
+  expect(namesNotFirst(allFirst)).toEqual([])
+  expect(missed.map((question) => question.id)).toEqual(['ja-n002', 'ja-n003'])
+  expect(okReport).toBe('All 3 Japanese names put their entry first.')
+  expect(failReport).toBe(
+    [
+      '1 of 3 Japanese names put their entry first (2 missed):',
+      '  ja-n002 [place 2] タブ',
+      '      wanted tabs; first three: /atlas/alert, /atlas/tabs',
+      '  ja-n003 [not found] カード',
+      '      wanted card; first three: none',
     ].join('\n'),
   )
 })

@@ -21,6 +21,9 @@
  * alone, with no question and no miss: that set is never read while tuning, and is asked once, at the end of a piece
  * of work, for the number that forecasts a frozen proof.
  *
+ * `pnpm search:dev --names-only` (`pnpm search:names:check`, run in CI after Build) asks only the Japanese names of
+ * `lib/search-names-questions.json` against the built index and exits 1 if any name does not put its entry at rank 1.
+ *
  * It exits with 1 when the first-three rate of all questions is under 95 %, so that a run can serve as a gate once the
  * ranking reaches it.
  */
@@ -30,7 +33,10 @@ import { readBuiltSearch, searchRoutes } from '../lib/blume-search.ts'
 import { entryById, loadCatalog } from '../lib/catalog.ts'
 import {
   DEVELOPMENT_QUESTION_FILES,
+  formatNamesReport,
   formatReport,
+  NAMES_QUESTION_FILE,
+  namesNotFirst,
   parseDevQuestions,
   rankQuestions,
   rateWithin,
@@ -48,6 +54,7 @@ const TUNED_FILES = DEVELOPMENT_QUESTION_FILES.filter(
 )
 
 const isHeld = process.argv.includes('--held')
+const isNamesOnly = process.argv.includes('--names-only')
 // The words alone, as the dialog ranks until the meaning layer has been fetched; otherwise the layer is read from the build
 const wordsOnly = process.argv.includes('--words')
 // The index and the meaning layer's file of the build, read as `pnpm search:proof` reads them
@@ -64,7 +71,12 @@ const built = (() => {
   }
 })()
 const catalog = loadCatalog()
-const questionsOfFile = (isHeld ? [HELD_FILE] : TUNED_FILES).map((file) => ({
+const selectedFiles = isNamesOnly
+  ? [NAMES_QUESTION_FILE]
+  : isHeld
+    ? [HELD_FILE]
+    : TUNED_FILES
+const questionsOfFile = selectedFiles.map((file) => ({
   // The group of a question is the file it comes from, without its folder and its ending
   group: file.replace(/^lib\/search-|-questions\.json$/gu, ''),
   questions: parseDevQuestions(JSON.parse(readFileSync(file, 'utf8'))),
@@ -95,6 +107,11 @@ const ranked = rankQuestions(
   },
   results,
 )
+// The Japanese names check requires every single name to put its entry at rank 1
+if (isNamesOnly) {
+  console.log(formatNamesReport(ranked))
+  process.exit(namesNotFirst(ranked).length === 0 ? 0 : 1)
+}
 const areas = new Map(catalog.entries.map((entry) => [entry.id, entry.area]))
 
 console.log(

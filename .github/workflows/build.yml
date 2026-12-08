@@ -76,3 +76,6 @@ jobs:
 
       - name: Rank the proof's questions again and hold the committed results against them
         run: pnpm search:proof:check
+
+      - name: Hold every Japanese name at rank 1 in the built search index
+        run: pnpm search:names:check

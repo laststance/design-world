@@ -36,7 +36,7 @@ test('the content is under Creative Commons Attribution 4.0 International, in th
   )
 })
 
-test('the licence page is published, so that the production site says which licence covers what', () => {
+test('the licence page is published with no draft key, so that the production site says which licence covers what', () => {
   // Arrange
   const { contentFiles } = readCatalogFiles(process.cwd())
 
@@ -46,7 +46,8 @@ test('the licence page is published, so that the production site says which lice
   )
 
   // Assert
-  expect(licencePage?.frontmatter.draft).toBe(false)
+  expect(licencePage).toBeDefined()
+  expect(licencePage?.frontmatter.draft).toBeUndefined()
 })
 
 test('the licence page gives the text CC BY 4.0 and the code MIT, and lists the links to both licences', () => {
