@@ -26,6 +26,9 @@ test('the home page, the Atlas index, the exhibitions index, every area index an
   const listPages = [
     'index.mdx',
     'atlas/index.mdx',
+    'atlas/a-z.mdx',
+    'decisions/index.mdx',
+    'variants.mdx',
     'exhibitions/index.mdx',
     'systems/index.mdx',
     ...areas.map((area) => `atlas/${area}/index.mdx`),

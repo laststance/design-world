@@ -5,7 +5,24 @@
  */
 
 /** The pages a walk can be on. */
-export type PageId = 'index' | 'drawer' | 'modal'
+export type PageId =
+  'index' | 'drawer' | 'modal' | 'about' | 'agents' | 'changelog'
+
+/** What the changelog filter holds on `/changelog`: pressed area, query, and whether Baseline's names are open. */
+export interface ChangelogWalkState {
+  readonly area: string
+  readonly query: string
+  readonly isBaselineOpen: boolean
+  readonly isOpenedByFilter: boolean
+}
+
+/** Initial state of the changelog filter when a visit to `/changelog` starts. */
+export const INITIAL_CHANGELOG: ChangelogWalkState = {
+  area: '',
+  query: '',
+  isBaselineOpen: false,
+  isOpenedByFilter: false,
+}
 
 /** A page of the walk: its address, its title and the variants its stage shows, the default first. */
 interface WalkPage {
@@ -20,7 +37,7 @@ export interface WalkVariant {
   readonly title: string
 }
 
-/** The three pages, as the build has them. */
+/** The six pages, as the build has them. */
 export const PAGES: Readonly<Record<PageId, WalkPage>> = {
   index: { path: '/atlas/components', title: 'Components', variants: [] },
   drawer: {
@@ -37,10 +54,20 @@ export const PAGES: Readonly<Record<PageId, WalkPage>> = {
     title: 'Modal',
     variants: [{ id: 'modal--confirm', title: 'Confirmation' }],
   },
+  about: { path: '/about', title: 'Principles', variants: [] },
+  agents: { path: '/agents', title: 'For agents', variants: [] },
+  changelog: { path: '/changelog', title: 'Changelog', variants: [] },
 }
 
-/** The ids of the three pages, as a list. */
-const PAGE_IDS: readonly PageId[] = ['index', 'drawer', 'modal']
+/** The ids of the six pages, as a list. */
+const PAGE_IDS: readonly PageId[] = [
+  'index',
+  'drawer',
+  'modal',
+  'about',
+  'agents',
+  'changelog',
+]
 
 /** One entry of the browser's history: the page, the variant its address names, and the place on the page. */
 export interface HistoryEntry {
@@ -68,6 +95,8 @@ export interface WalkState {
    * WebKit keep it; all three let it go on Back to a place that cannot take focus).
    */
   readonly mayFocusBeGone: boolean
+  /** What the changelog filter holds while the walk is on `/changelog`; reset on every page change. */
+  readonly changelog: ChangelogWalkState
 }
 
 /** A walk's start: the Components index, then the Drawer, on its first variant. */
@@ -83,6 +112,7 @@ export const START: WalkState = {
   isOverlayOpen: true,
   focus: null,
   mayFocusBeGone: false,
+  changelog: INITIAL_CHANGELOG,
 }
 
 /**
@@ -198,6 +228,7 @@ export function moveTo(
       visit: state.visit + 1,
       stay: state.stay + 1,
       focus: null,
+      changelog: INITIAL_CHANGELOG,
     }
   }
   const isOtherVariant = variantAt(before)?.id !== variantAt(after)?.id
@@ -267,4 +298,61 @@ export function nameVariant(state: WalkState, variant: string): WalkState {
     index === state.at ? { ...entry, variant } : entry,
   )
   return moveTo(state, entries, state.at)
+}
+
+/**
+ * Works out whether Baseline's names are open and whether the filter opened them after a filter change.
+ *
+ * @param isFiltering - Whether any changelog filter is active.
+ * @param changelog - The previous changelog state.
+ * @returns The updated open and filter-opened flags.
+ */
+function nextBaselineFlags(
+  isFiltering: boolean,
+  changelog: ChangelogWalkState,
+): Pick<ChangelogWalkState, 'isBaselineOpen' | 'isOpenedByFilter'> {
+  // Filtering opens a closed version and marks it as filter-opened so clearing closes it again
+  if (isFiltering && !changelog.isBaselineOpen) {
+    return { isBaselineOpen: true, isOpenedByFilter: true }
+  }
+  // Clearing closes only a version the filter opened, leaving reader-opened ones open
+  if (!isFiltering && changelog.isOpenedByFilter) {
+    return { isBaselineOpen: false, isOpenedByFilter: false }
+  }
+  return {
+    isBaselineOpen: changelog.isBaselineOpen,
+    isOpenedByFilter: changelog.isOpenedByFilter,
+  }
+}
+
+/**
+ * Updates the changelog filter in the walker's model, opening Baseline's names when a filter turns on and closing
+ * filter-opened names when the filter clears.
+ *
+ * The changelog filter actions in `walk-actions.ts` call it.
+ *
+ * @param state - Where the walk stands.
+ * @param change - The next area id or query string.
+ * @returns Where the walk stands after the filter updates.
+ *
+ * @example
+ * ```ts
+ * withChangelogFilter(START, { area: 'components' }).changelog.area // => 'components'
+ * ```
+ */
+export function withChangelogFilter(
+  state: WalkState,
+  change: { readonly area?: string; readonly query?: string },
+): WalkState {
+  const area = change.area ?? state.changelog.area
+  const query = change.query ?? state.changelog.query
+  const isFiltering = area !== '' || query.trim() !== ''
+  const flags = nextBaselineFlags(isFiltering, state.changelog)
+  return {
+    ...state,
+    isEntered: false,
+    focus: null,
+    mayFocusBeGone: false,
+    changelog: { area, query, ...flags },
+  }
 }

@@ -3,11 +3,17 @@ import {
   entryOnVariantAddress,
   shownVariants,
   specimenAddress,
+  variantDataAddress,
 } from '../../lib/catalog.ts'
 import type { Catalog, Entry, StillSize, Variant } from '../../lib/catalog.ts'
 
-/** A variant as its JSON file gives it to an agent: what it is, what its entry is used for, its entry's checks and its addresses. */
+/** The shape version carried by every variant JSON file and the variants index JSON file. */
+export const VARIANT_RECORD_VERSION = 1
+
+/** A variant as its JSON file gives it to an agent: its schema version, what it is, what its entry is used for, its entry's checks and its addresses. */
 interface VariantRecord {
+  /** The schema version of this JSON shape, so agents can tell a change from an older file. */
+  readonly version: typeof VARIANT_RECORD_VERSION
   readonly id: string
   /** The id of the variant's entry. */
   readonly entry: string
@@ -24,6 +30,30 @@ interface VariantRecord {
   readonly address: string
   /** The variant's own page, where it runs alone. */
   readonly specimenAddress: string
+}
+
+/** One entry in the variants JSON index (`/variants.json`): the variant's identity, entry and addresses. */
+interface VariantIndexItem {
+  readonly id: string
+  /** The id of the variant's entry. */
+  readonly entry: string
+  readonly title: string
+  readonly origin: Variant['origin']
+  readonly platform: Variant['platform']
+  /** The address of this variant's JSON file (`/variants/<id>.json`). */
+  readonly dataAddress: string
+  /** The entry's page showing this variant. */
+  readonly address: string
+  /** The variant's own page, where it runs alone. */
+  readonly specimenAddress: string
+}
+
+/** The index of every variant a build shows (`/variants.json`), versioned like each variant's own record. */
+interface VariantIndexRecord {
+  /** The schema version of this JSON shape, matching {@link VARIANT_RECORD_VERSION}. */
+  readonly version: typeof VARIANT_RECORD_VERSION
+  /** Every shown variant of the build, in catalog order. */
+  readonly variants: readonly VariantIndexItem[]
 }
 
 /** A variant and its entry, as the JSON route's and the still route's pages carry them. */
@@ -53,6 +83,7 @@ export function variantRecord(
   siteUrl: string | null | undefined,
 ): VariantRecord {
   return {
+    version: VARIANT_RECORD_VERSION,
     id: variant.id,
     entry: entry.id,
     title: variant.title,
@@ -64,6 +95,43 @@ export function variantRecord(
     checks: entry.checks,
     address: absoluteAddress(entryOnVariantAddress(entry, variant.id), siteUrl),
     specimenAddress: absoluteAddress(specimenAddress(variant.id), siteUrl),
+  }
+}
+
+/**
+ * Builds the index of every shown variant in the build (`/variants.json`), with each variant's id, entry id, title,
+ * origin, platform and addresses made absolute once the site has a base address.
+ *
+ * The variants index JSON route (`variants-index-endpoint.ts`) calls it at build time with Astro's `site`.
+ *
+ * @param catalog - The catalog.
+ * @param siteUrl - The site's base address, or nothing while no domain is chosen.
+ * @returns The versioned index of shown variants.
+ *
+ * @example
+ * ```ts
+ * variantIndexRecord(catalog, null).variants[0]?.dataAddress // => '/variants/drawer--overlay.json'
+ * ```
+ */
+export function variantIndexRecord(
+  catalog: Catalog,
+  siteUrl: string | null | undefined,
+): VariantIndexRecord {
+  return {
+    version: VARIANT_RECORD_VERSION,
+    variants: shownVariants(catalog).map(({ entry, variant }) => ({
+      id: variant.id,
+      entry: entry.id,
+      title: variant.title,
+      origin: variant.origin,
+      platform: variant.platform,
+      dataAddress: absoluteAddress(variantDataAddress(variant.id), siteUrl),
+      address: absoluteAddress(
+        entryOnVariantAddress(entry, variant.id),
+        siteUrl,
+      ),
+      specimenAddress: absoluteAddress(specimenAddress(variant.id), siteUrl),
+    })),
   }
 }
 

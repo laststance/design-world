@@ -5,7 +5,7 @@
   "questionsSha256": "29fd1b6359fbe2454ec2b2419c36c1a0c7b30b35446dbcae5ff107139d221365",
   "totals": {
     "liveEntries": 461,
-    "indexedPages": 505,
+    "indexedPages": 508,
     "pending": 0,
     "all": { "active": 180, "hits": 172, "hitRate": 0.9556 },
     "english": { "active": 90, "hits": 85, "hitRate": 0.9444 },
