@@ -89,7 +89,12 @@ function SampleButtons({ signup }: SignupFormProps): ReactElement {
  */
 function JoinButton({ isSending }: { isSending: boolean }): ReactElement {
   return (
-    <button className={PRIMARY_BUTTON_CLASS} disabled={isSending} type="submit">
+    <button
+      className={PRIMARY_BUTTON_CLASS}
+      data-scrolls-by-design="Join the club shows the error summary and moves focus to the first wrong field above when validation fails"
+      disabled={isSending}
+      type="submit"
+    >
       {isSending ? <SpinnerIcon className="size-4" /> : null}
       {isSending ? 'Joining…' : 'Join the club'}
     </button>

@@ -103,7 +103,11 @@ export default function TableFormErrors(): ReactElement {
             ))}
           </div>
           <div className={ACTIONS_CLASS}>
-            <FormButton type="submit" variant="primary">
+            <FormButton
+              scrollsByDesign="Send membership moves focus to the first wrong field above when validation fails"
+              type="submit"
+              variant="primary"
+            >
               Send membership
             </FormButton>
             <FormButton

@@ -1,10 +1,14 @@
 import { Button } from '@base-ui/react/button'
-import type { ReactElement } from 'react'
+import type { MouseEvent, ReactElement } from 'react'
+
+import { listSlotsOf, slotIndexOf } from '../shared/held-rooms.ts'
+import type { HeldRoom } from '../shared/held-rooms.ts'
 
 import {
   CHILDREN_CLASS,
   GROUP_ACTIONS_CLASS,
   GROUP_HEADER_CLASS,
+  HELD_ROW_CLASS,
   ICON_BUTTON_CLASS,
   MATCH_CELL_CLASS,
   NESTED_GROUP_CLASS,
@@ -28,6 +32,10 @@ interface RuleView {
   readonly groupNumbers: ReadonlyMap<string, number>
   /** Called with every change the reader makes. */
   readonly onAction: (action: EditorAction) => void
+  /** The rooms that removed rows and groups still hold while the pointer rests over the editor. */
+  readonly rooms: readonly HeldRoom[]
+  /** Holds the room of a row or group that a pointer press removed. */
+  readonly holdRoom: (room: HeldRoom) => void
 }
 
 /** What {@link GroupBlock} draws. */
@@ -36,6 +44,8 @@ interface GroupBlockProps {
   readonly group: Group
   /** The whole rule and what names its parts. */
   readonly view: RuleView
+  /** Called when a nested group's Remove button is pressed, so its parent list can keep its room. */
+  readonly onRemoveSelf?: (event: MouseEvent<HTMLButtonElement>) => void
 }
 
 /**
@@ -53,12 +63,45 @@ interface GroupBlockProps {
  * <GroupBlock group={state.rule} view={view} />
  * ```
  */
-export function GroupBlock({ group, view }: GroupBlockProps): ReactElement {
-  const { rule, rowNumbers, groupNumbers, onAction } = view
+export function GroupBlock({
+  group,
+  view,
+  onRemoveSelf,
+}: GroupBlockProps): ReactElement {
+  const { rule, rowNumbers, groupNumbers, onAction, rooms, holdRoom } = view
   const isRoot = group.id === ROOT_ID
   const groupNumber = String(groupNumbers.get(group.id))
   const name = isRoot ? 'the rule' : `group ${groupNumber}`
   const fitsRule = canAddRule(rule)
+  const slots = listSlotsOf(
+    group.children,
+    rooms.filter((room) => room.listId === group.id),
+  )
+
+  /**
+   * Removes a direct child row or nested group, keeping its room when a pointer pressed Remove.
+   *
+   * @param childId - The removed row's or nested group's id.
+   * @param event - The click event, whose `detail` separates pointer presses from keyboard presses.
+   */
+  function removeChild(
+    childId: string,
+    event: MouseEvent<HTMLButtonElement>,
+  ): void {
+    // A pointer press holds the item's room until the pointer leaves; a keyboard press moves focus directly
+    if (event.detail > 0) {
+      const heightPx =
+        event.currentTarget.closest('li')?.getBoundingClientRect().height ?? 0
+      holdRoom({
+        id: childId,
+        listId: group.id,
+        index: slotIndexOf(slots, childId),
+        heightPx,
+      })
+    }
+    onAction({ type: 'remove', id: childId })
+  }
+
   return (
     <div
       className={isRoot ? 'flex flex-col gap-2' : NESTED_GROUP_CLASS}
@@ -88,7 +131,12 @@ export function GroupBlock({ group, view }: GroupBlockProps): ReactElement {
               aria-label={`Remove group ${groupNumber}`}
               className={ICON_BUTTON_CLASS}
               data-focus-key={`${group.id}:remove`}
-              onClick={() => {
+              onClick={(event) => {
+                // Delegate to parent list when present so the nested group's room can be held
+                if (onRemoveSelf !== undefined) {
+                  onRemoveSelf(event)
+                  return
+                }
                 onAction({ type: 'remove', id: group.id })
               }}
             >
@@ -112,19 +160,37 @@ export function GroupBlock({ group, view }: GroupBlockProps): ReactElement {
         aria-label={isRoot ? 'Rules' : `Rules of group ${groupNumber}`}
         className={CHILDREN_CLASS}
       >
-        {group.children.map((child) =>
-          child.type === 'group' ? (
-            <li key={child.id}>
-              <GroupBlock group={child} view={view} />
+        {slots.map((slot) =>
+          // A room stands where a removed row or group stood, so the next Remove button stays clear
+          slot.type === 'room' ? (
+            <li
+              aria-hidden="true"
+              className={HELD_ROW_CLASS}
+              data-room={slot.id}
+              key={slot.id}
+              style={{ height: slot.heightPx }}
+            />
+          ) : slot.item.type === 'group' ? (
+            <li key={slot.item.id}>
+              <GroupBlock
+                group={slot.item}
+                onRemoveSelf={(event) => {
+                  removeChild(slot.item.id, event)
+                }}
+                view={view}
+              />
             </li>
           ) : (
             <ConditionRow
-              canAddGroup={canAddGroup(rule, child.id)}
+              canAddGroup={canAddGroup(rule, slot.item.id)}
               canAddRule={fitsRule}
-              condition={child}
-              key={child.id}
+              condition={slot.item}
+              key={slot.item.id}
               onAction={onAction}
-              rowNumber={rowNumbers.get(child.id) ?? 0}
+              onRemove={(event) => {
+                removeChild(slot.item.id, event)
+              }}
+              rowNumber={rowNumbers.get(slot.item.id) ?? 0}
             />
           ),
         )}

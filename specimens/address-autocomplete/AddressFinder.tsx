@@ -77,7 +77,7 @@ export default function AddressFinder(): ReactElement {
 
   const typeExample = (query: string): void => {
     typeQuery(query)
-    inputRef.current?.focus()
+    inputRef.current?.focus({ preventScroll: true })
   }
 
   const pressSecondary = (): void => {
@@ -86,7 +86,7 @@ export default function AddressFinder(): ReactElement {
       dispatch({ type: secondary.kind })
     })
     const target = secondary.kind === 'manual' ? firstFieldRef : inputRef
-    target.current?.focus()
+    target.current?.focus({ preventScroll: true })
   }
 
   const changeField = (field: AddressField, value: string): void => {
@@ -119,6 +119,15 @@ export default function AddressFinder(): ReactElement {
             {state.message}
           </p>
         </div>
+        <div className={EXAMPLES_CLASS}>
+          <button
+            className={QUIET_ACTION_CLASS}
+            onClick={pressSecondary}
+            type="button"
+          >
+            {secondary.label}
+          </button>
+        </div>
         {state.mode === 'search' ? (
           <section className={FINDER_CLASS}>
             <FinderCombobox
@@ -141,24 +150,15 @@ export default function AddressFinder(): ReactElement {
               query={state.query}
               shown={shown}
             />
+            <ExampleQueries onPick={typeExample} />
             {phase === 'none-found' ? (
               <p className={NONE_FOUND_CLASS} data-none-found="">
                 No address found for {state.query.trim()}. Check what you typed,
                 or enter the address by hand.
               </p>
             ) : null}
-            <ExampleQueries onPick={typeExample} />
           </section>
         ) : null}
-        <div className={EXAMPLES_CLASS}>
-          <button
-            className={QUIET_ACTION_CLASS}
-            onClick={pressSecondary}
-            type="button"
-          >
-            {secondary.label}
-          </button>
-        </div>
         {state.mode === 'manual' || state.hasChosen ? (
           <AddressFieldset
             fields={state.fields}

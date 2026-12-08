@@ -4,6 +4,7 @@ import type { ReactElement } from 'react'
 import { flushSync } from 'react-dom'
 
 import { AppScreen } from '../shared/AppScreen.tsx'
+import { useHeldRooms } from '../shared/use-held-rooms.ts'
 
 import {
   CAPTION_CLASS,
@@ -62,6 +63,7 @@ export default function RuleEditor(): ReactElement {
   )
   const rootRef = useRef<HTMLDivElement>(null)
   const [popUpContainer, setPopUpContainer] = useState<HTMLElement | null>(null)
+  const { rooms, holdRoom, clearRooms, boxProps } = useHeldRooms()
   const { rule } = state
   const files = filterDocuments(rule, DOCUMENTS)
   const view = {
@@ -69,6 +71,8 @@ export default function RuleEditor(): ReactElement {
     rowNumbers: rowNumbers(rule),
     groupNumbers: groupNumbers(rule),
     onAction: act,
+    rooms,
+    holdRoom,
   }
 
   /**
@@ -78,6 +82,10 @@ export default function RuleEditor(): ReactElement {
    * @param action - What the reader did.
    */
   function act(action: EditorAction): void {
+    // Switching to another example replaces the whole rule tree, so drop any held rooms
+    if (action.type === 'load-example') {
+      clearRooms()
+    }
     const focusKey = focusKeyAfterAction(state, action)
     // An edit that moves no focus is applied as it comes
     if (focusKey === null) {
@@ -144,6 +152,7 @@ export default function RuleEditor(): ReactElement {
             aria-labelledby="rules-heading"
             className={PANEL_CLASS}
             data-editor=""
+            {...boxProps}
           >
             <h2 className={`${PANEL_HEADING_CLASS} mb-3`} id="rules-heading">
               Rules

@@ -224,7 +224,23 @@ export function FieldRow(props: FieldRowProps): ReactElement {
         {props.children}
       </div>
       {note === '' ? null : <p className={NOTE_CLASS}>{note}</p>}
-      {error === undefined ? null : (
+      {spec.isRequired ? (
+        <div className="grid">
+          <span
+            aria-hidden="true"
+            className={`${ERROR_CLASS} invisible col-start-1 row-start-1 before:content-[attr(data-sentence)]`}
+            data-sentence="Error: Enter an email address with an @ sign."
+          />
+          {error === undefined ? null : (
+            <p
+              className={`${ERROR_CLASS} col-start-1 row-start-1`}
+              id={`${controlIdOf(spec.id)}-error`}
+            >
+              Error: {error}
+            </p>
+          )}
+        </div>
+      ) : error === undefined ? null : (
         <p className={ERROR_CLASS} id={`${controlIdOf(spec.id)}-error`}>
           Error: {error}
         </p>
