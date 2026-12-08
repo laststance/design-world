@@ -91,6 +91,16 @@
     align-items: start;
     column-gap: var(--space-32);
   }
+
+  /* Where the last letter stands in columns side by side, each column's last row meets the pager without a second rule. */
+  [data-a-to-z-page]
+    .a-to-z-group:last-child
+    .a-to-z-lists
+    > ul
+    > li:last-child
+    .a-to-z-link {
+    border-bottom: 0;
+  }
 }
 
 [data-a-to-z-page] .a-to-z-link {
@@ -106,6 +116,16 @@
   font-size: var(--type-lead);
   line-height: 1.4;
   text-decoration: none;
+}
+
+/* The last row above the pager has no rule of its own: the pager draws one (DESIGN.md, "The foot of a page"). */
+[data-a-to-z-page]
+  .a-to-z-group:last-child
+  .a-to-z-lists
+  > ul:last-child
+  > li:last-child
+  .a-to-z-link {
+  border-bottom: 0;
 }
 
 /* A row under the press darkens as a button does (theme.css). */

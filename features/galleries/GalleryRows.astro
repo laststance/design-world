@@ -59,7 +59,7 @@ const kinds = galleryKindFilters(catalog)
           </button>
         ))}
       </div>
-      <p class="gallery-status" role="status" data-gallery-status>
+      <p class="gallery-status" data-numerals role="status" data-gallery-status>
         {galleryStatus(rows.length, rows.length)}
       </p>
     </div>
@@ -93,8 +93,19 @@ const kinds = galleryKindFilters(catalog)
   .gallery-kinds {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-8);
+    gap: var(--space-4);
     align-items: center;
+  }
+
+  .gallery-kinds .pill {
+    min-width: var(--hit-mouse);
+    padding-inline: var(--space-8);
+  }
+
+  @media (any-pointer: coarse) {
+    .gallery-kinds .pill {
+      min-width: 44px;
+    }
   }
 
   .gallery-filter-label {
@@ -111,10 +122,17 @@ const kinds = galleryKindFilters(catalog)
     text-underline-offset: 6px;
   }
 
+  @media (hover: hover) {
+    .gallery-kinds .pill[aria-pressed='true']:hover {
+      background: color-mix(in srgb, var(--line-2) 82%, var(--fg));
+    }
+  }
+
   .gallery-status {
     margin: 0;
     color: var(--fg-2);
     font-size: var(--type-ui);
+    font-variant-numeric: tabular-nums;
     line-height: 1.5;
   }
 

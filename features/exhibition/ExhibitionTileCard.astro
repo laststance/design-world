@@ -32,6 +32,12 @@ const { tile, isLead = false } = Astro.props
   <ExhibitionArt art={tile.art} />
   <span class="exhibition-tile-title">{tile.title}</span>
   <span class="exhibition-tile-meta">
-    {tile.kindLabel} · {tile.publishedLabel} · {tile.pieceCount}
+    <span class="exhibition-tile-meta-clip">
+      <span class="exhibition-tile-meta-parts">
+        <span class="exhibition-tile-meta-part">{tile.kindLabel}</span>
+        <span class="exhibition-tile-meta-part">{tile.publishedLabel}</span>
+        <span class="exhibition-tile-meta-part">{tile.pieceCount}</span>
+      </span>
+    </span>
   </span>
 </a>

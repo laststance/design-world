@@ -189,3 +189,33 @@ test('the changelog gives agents its Markdown copy with the baseline, its four r
   )
   expect(markdown).not.toContain('<Changelog')
 })
+
+test('at 1280px the right-column Commit link aligns cleanly with the version date baseline instead of sitting 12px lower', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.goto('/changelog')
+
+  // Act
+  const offsets = await page
+    .locator('[data-version="baseline"]')
+    .evaluate((row) => {
+      const meta = row.querySelector('.version-meta time')
+      const commit = row.querySelector('.version-actions a')
+      // Both date and commit link stand on the first line of the row
+      if (!meta || !commit) {
+        return null
+      }
+      return {
+        metaTop: Math.round(meta.getBoundingClientRect().top),
+        commitTop: Math.round(commit.getBoundingClientRect().top),
+      }
+    })
+
+  // Assert
+  expect(offsets).not.toBeNull()
+  expect(
+    Math.abs((offsets?.commitTop ?? 0) - (offsets?.metaTop ?? 0)),
+  ).toBeLessThanOrEqual(2)
+})

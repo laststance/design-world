@@ -71,7 +71,11 @@ export function SidePanel({
         </p>
         <ol className="first-screen-checks">
           {view.checks.map((check) => (
-            <li key={check}>{renderProse(check)}</li>
+            <li key={check}>
+              <span className="first-screen-check-text">
+                {renderProse(check)}
+              </span>
+            </li>
           ))}
         </ol>
       </div>

@@ -120,3 +120,28 @@ test('a stopped watch leaves the button as it is when the label changes', async 
   // Assert
   expect(button.hasAttribute('data-copy-state')).toBe(false)
 })
+
+test('watches a doc-page actions block outside [data-entry-actions] and marks copied with a check icon', async () => {
+  // Arrange
+  document.body.innerHTML = `
+    <aside data-blume-toc>
+      <div data-blume-page-actions data-i18n-copied="Copied!" data-i18n-copy-failed="Copy failed">
+        <button data-blume-copy-page type="button"><svg data-copy-icon></svg><span data-blume-copy-label>Copy as Markdown</span></button>
+      </div>
+    </aside>`
+  const button = document.querySelector<HTMLElement>('[data-blume-copy-page]')
+  const label = document.querySelector<HTMLElement>('[data-blume-copy-label]')
+  // Both nodes exist in the fixture above
+  if (button === null || label === null) {
+    throw new Error('the doc actions block has no button or no label')
+  }
+  watchCopyState(document)
+
+  // Act
+  label.textContent = 'Copied!'
+  await observersHeard()
+
+  // Assert
+  expect(button.getAttribute('data-copy-state')).toBe('copied')
+  expect(button.querySelector('[data-copy-check]')).not.toBeNull()
+})

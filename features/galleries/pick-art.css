@@ -10,6 +10,16 @@
   aspect-ratio: 16 / 10;
 }
 
+/* Subtle 1px inset hairline so dark key art corners stay distinct against the #000 ground. */
+.pick-art::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--image-outline);
+  pointer-events: none;
+  content: '';
+}
+
 .pick-art.pick-art-band {
   aspect-ratio: 16 / 6;
 }

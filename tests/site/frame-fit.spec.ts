@@ -1222,3 +1222,37 @@ test('variants draw one unbroken underline across the active filter chip label a
   })
   expect(strandedPlatforms).toEqual([])
 })
+
+test('every section-nav stays static below 40rem on phones and sticks only from 40rem on systems and exhibitions alike', async ({
+  browser,
+}) => {
+  // Arrange
+  const results: Record<string, string> = {}
+
+  // Act
+  // Measure both a system page and an exhibition page at phone, tablet, and desktop widths
+  for (const address of [
+    '/systems/material-design',
+    '/exhibitions/liquid-glass-layer-by-layer',
+  ]) {
+    // Check phone (below 40rem), tablet (48rem), and desktop (80rem)
+    for (const width of [390, 768, 1280] as const) {
+      const page = await pageAt(browser, width)
+      await page.goto(address)
+      results[`${address}@${String(width)}`] = await page
+        .locator('.section-nav')
+        .evaluate((nav) => getComputedStyle(nav).position)
+      await page.context().close()
+    }
+  }
+
+  // Assert
+  expect(results).toEqual({
+    '/systems/material-design@390': 'static',
+    '/systems/material-design@768': 'sticky',
+    '/systems/material-design@1280': 'sticky',
+    '/exhibitions/liquid-glass-layer-by-layer@390': 'static',
+    '/exhibitions/liquid-glass-layer-by-layer@768': 'sticky',
+    '/exhibitions/liquid-glass-layer-by-layer@1280': 'sticky',
+  })
+})

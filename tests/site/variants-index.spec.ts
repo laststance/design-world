@@ -665,3 +665,40 @@ test.describe('without scripts', () => {
     )
   })
 })
+
+test('switching Origin from All to Trial at 1280px keeps the Area select and tile grid steady without a vertical jump', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.goto('/variants')
+  await expect(page.locator('astro-island[ssr]')).toHaveCount(0)
+  const positions = async (): Promise<{ areaTop: number; gridTop: number }> =>
+    page.evaluate(() => ({
+      areaTop: Math.round(
+        (
+          document.querySelector('#variants-area') ?? document.body
+        ).getBoundingClientRect().top,
+      ),
+      gridTop: Math.round(
+        (
+          document.querySelector('.variants-grid') ?? document.body
+        ).getBoundingClientRect().top,
+      ),
+    }))
+  const before = await positions()
+
+  // Act
+  await page.getByRole('button', { name: /^Trial/u }).click()
+  await expect(page).toHaveURL('/variants?origin=trial')
+  const after = await positions()
+  const countPaddingLeft = await page
+    .locator('.variants-chip[aria-pressed="true"] .variants-chip-count')
+    .first()
+    .evaluate((element) => getComputedStyle(element).paddingLeft)
+
+  // Assert
+  expect(after.areaTop).toBe(before.areaTop)
+  expect(after.gridTop).toBe(before.gridTop)
+  expect(countPaddingLeft).toBe('0px')
+})

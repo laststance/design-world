@@ -523,3 +523,33 @@ test('opening the mobile menu keeps its panel ground opaque from frame one so pa
     backgroundColor: 'rgb(0, 0, 0)',
   })
 })
+
+test('the Licence page marks About as the current section in both the desktop top bar and the mobile Menu drawer', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('/licence')
+
+  // Act
+  const desktopAbout = page
+    .locator('[data-blume-header]')
+    .getByRole('navigation', { name: 'Sections' })
+    .getByRole('link', { name: 'About' })
+
+  // Assert
+  await expect(desktopAbout).toBeVisible()
+  await expect(desktopAbout).toHaveAttribute('aria-current', 'true')
+
+  // Act
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.getByRole('button', { name: 'Menu' }).click()
+  const mobileAbout = page
+    .locator('#blume-nav-drawer')
+    .getByRole('navigation', { name: 'Sections' })
+    .getByRole('link', { name: 'About' })
+
+  // Assert
+  await expect(mobileAbout).toBeVisible()
+  await expect(mobileAbout).toHaveAttribute('aria-current', 'true')
+})

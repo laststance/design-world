@@ -243,7 +243,7 @@ test('puts a page in a section when it is the section’s own page or below its 
   expect(results).toEqual([true, true, false, false])
 })
 
-test('puts For agents and the Changelog in the About section though they stand at the root and not below /about, and no other page', () => {
+test('puts For agents, the Changelog and Licence in the About section though they stand at the root and not below /about, and no other page', () => {
   // Arrange
   const about = { label: 'About', path: '/about' } as const
   const atlas = { label: 'Atlas', path: '/atlas' } as const
@@ -255,8 +255,9 @@ test('puts For agents and the Changelog in the About section though they stand a
     isRouteInSection('/changelog', about),
     isRouteInSection('/licence', about),
     isRouteInSection('/agents', atlas),
+    isRouteInSection('/licence', atlas),
   ]
 
   // Assert
-  expect(results).toEqual([true, true, true, false, false])
+  expect(results).toEqual([true, true, true, true, false, false])
 })

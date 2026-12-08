@@ -13,6 +13,16 @@
   border-radius: var(--r-media);
 }
 
+/* Subtle 1px inset hairline so dark key art corners stay distinct against the #000 ground. */
+.exhibition-art::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--image-outline);
+  pointer-events: none;
+  content: '';
+}
+
 .exhibition-art-glass {
   background:
     radial-gradient(38% 60% at 20% 30%, #6a5cff 0, transparent 62%),
@@ -189,7 +199,7 @@
 
 .exhibitions-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   gap: var(--space-32) var(--space-20);
   margin-top: var(--space-48);
 }
@@ -220,18 +230,45 @@
   text-wrap: balance;
 }
 
-:is(.exhibitions-index, .exhibition-page)
-  .exhibition-tile-lead
-  .exhibition-tile-title {
-  font-size: var(--type-heading-3);
-  line-height: 1.2;
-  letter-spacing: -0.02em;
+/* The lead tile takes the larger title step only once it stands in its 2.2fr lead column from 48rem;
+   below 48rem all exhibition tiles share one single-column width and title size. */
+@media (min-width: 48rem) {
+  :is(.exhibitions-index, .exhibition-page)
+    .exhibition-tile-lead
+    .exhibition-tile-title {
+    font-size: var(--type-heading-3);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
 }
 
 :is(.exhibitions-index, .exhibition-page) .exhibition-tile-meta {
   color: var(--fg-3);
   font-size: var(--type-ui);
   line-height: 1.5;
+}
+
+/* Clipped-gutter separator pattern matching VariantTileLink: wrapped lines never end or start with a dangling dot. */
+:is(.exhibitions-index, .exhibition-page) .exhibition-tile-meta-clip {
+  display: block;
+  overflow: hidden;
+}
+
+:is(.exhibitions-index, .exhibition-page) .exhibition-tile-meta-parts {
+  display: flex;
+  flex-wrap: wrap;
+  margin-inline-start: calc(-1 * var(--space-12));
+}
+
+:is(.exhibitions-index, .exhibition-page) .exhibition-tile-meta-part {
+  white-space: nowrap;
+}
+
+:is(.exhibitions-index, .exhibition-page) .exhibition-tile-meta-part::before {
+  display: inline-block;
+  width: var(--space-12);
+  content: '·';
+  text-align: center;
 }
 
 @media (hover: hover) {

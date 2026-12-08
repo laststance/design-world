@@ -9,8 +9,8 @@ interface CopyWords {
   readonly failed: string
 }
 
-/** The page's own actions row ({@link PageActionsRow}), inside which "Copy page" is a pill. */
-const ACTIONS = '[data-entry-actions] [data-blume-page-actions]'
+/** Any Blume page actions block on the page (doc right rail, mobile dropdown, or {@link PageActionsRow}). */
+const ACTIONS = '[data-blume-page-actions]'
 
 /** Blume's "Copy page" button. */
 const COPY_BUTTON = '[data-blume-copy-page]'
@@ -143,7 +143,8 @@ export function watchCopyState(root: ParentNode): () => void {
  * Watches "Copy page" on the page now and on every page Astro's client router brings in after it, each time watching
  * the new page's buttons alone.
  *
- * `PageActionsRow.astro` runs it once from its bundled script.
+ * `SiteHeader.astro` runs it once from its bundled script so every page (entry actions row, doc rail, mobile dropdown)
+ * swaps its copy icon to a check when a copy lands.
  *
  * @param view - The page's window.
  * @returns A function that stops watching and removes the listener.

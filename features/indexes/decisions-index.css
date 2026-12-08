@@ -24,6 +24,11 @@
   border-bottom: 1px solid var(--line);
 }
 
+/* The last row above the pager has no rule of its own: the pager draws one (DESIGN.md, "The foot of a page"). */
+[data-decisions-page] .decisions-row:last-child {
+  border-bottom: 0;
+}
+
 /* The day and the facts stand beside the question from 48rem; below it they stand above it. */
 @media (min-width: 48rem) {
   [data-decisions-page] .decisions-row {

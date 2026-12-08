@@ -10,7 +10,7 @@
    top. */
 [data-blume-nav-drawer] {
   --tree-row: var(--hit-mouse);
-  scroll-padding-block-start: calc(2 * var(--tree-row));
+  scroll-padding-block-start: calc(2 * var(--tree-row) + var(--space-16));
 }
 
 /* A row and a group's summary are one height: 40px with a mouse (`--hit-mouse`), where a finger has 48px below. A row is
@@ -58,6 +58,16 @@
 [data-blume-nav-tree] details details > summary.blume-nav-summary {
   z-index: 1;
   top: var(--tree-row);
+}
+
+/* Dissolve scrolled entry rows cleanly beneath the sticky area heading instead of hard-clipping mid-glyph. */
+[data-blume-nav-tree] details details[open] > summary.blume-nav-summary::after {
+  position: absolute;
+  inset: 100% 0 auto;
+  height: var(--space-16);
+  background: linear-gradient(to bottom, var(--bg), transparent);
+  pointer-events: none;
+  content: '';
 }
 
 [data-blume-nav-tree] details details details > summary.blume-nav-summary {

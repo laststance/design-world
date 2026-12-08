@@ -490,17 +490,20 @@ input[type='range'].drawn-range {
         text-decoration-color var(--dur-hint) ease-out;
     }
 
-    &:active > * {
+    &:active > *,
+    &:active:not(:has(> *), select, input) {
       scale: var(--press-scale);
     }
   }
 }
 
-/* A drawn select keeps the press's shade for as long as its picker is open. A press on a select opens the browser's own
-   picker, and Chromium then ends the select's `:active` at once (WebKit and Firefox hold it for as long as the button is
-   down), so the press of the list above never showed there: the select looked as it did under the pointer. `:open` is
-   true in the three engines from the press on, and the shade is the same token, outside the motion block. */
-select.drawn-select:open {
+/* A drawn or pill select keeps the press's shade for as long as its picker is open. A press on a select opens the
+   browser's own picker, and Chromium then ends the select's `:active` at once (WebKit and Firefox hold it for as long
+   as the button is down), so the press of the list above never showed there: the select looked as it did under the
+   pointer. `:open` is true in the three engines from the press on, and the shade is the same token, outside the motion
+   block. */
+select.drawn-select:open,
+select.pill:open {
   filter: brightness(var(--press-brightness));
 }
 
@@ -518,44 +521,61 @@ select.drawn-select:open {
   text-align: start;
 }
 
-/* After a copy that landed, "Copy page" shows a check in the place of its copy icon (`copy-state.ts` names the state;
-   Blume flashes the same words for a copy that failed, which keeps the copy icon). The check stands over the copy icon,
-   out of the row, so that the pill keeps its width; the two cross-fade and scale where motion is welcome, and swap at
-   once where it is not. */
-[data-entry-page] .entry-actions [data-blume-copy-page] {
+/* After a copy that landed, "Copy page" shows a check in the place of its copy icon on every page, both in the entry
+   actions row and in Blume's right rail / mobile dropdown (`copy-state.ts` names the state; Blume flashes the same
+   words for a copy that failed, which keeps the copy icon). The check stands over the copy icon, out of the row, so
+   that the button keeps its width; under `no-preference` the two cross-fade from `scale: 0.25; filter: blur(4px)` to
+   `scale: 1; filter: blur(0px)`, and swap at once under `reduce`. */
+[data-blume-page-actions] [data-blume-copy-page] {
+  --copy-icon-inset: 0;
   position: relative;
 }
 
-[data-entry-page] .entry-actions [data-blume-copy-page] > [data-copy-check] {
-  position: absolute;
-  inset-block-start: 50%;
-  inset-inline-start: var(--space-14);
-  translate: 0 -50%;
-  opacity: 0;
-  scale: 0.6;
+[data-blume-page-actions-mount] [data-blume-copy-page] {
+  --copy-icon-inset: var(--space-8);
 }
 
-[data-entry-page]
-  .entry-actions
+.page-actions-end[data-blume-page-actions-mount] [data-blume-copy-page] {
+  --copy-icon-inset: 0;
+}
+
+[data-entry-page] .entry-actions [data-blume-copy-page] {
+  --copy-icon-inset: var(--space-14);
+}
+
+[data-blume-page-actions] [data-blume-copy-page] > [data-copy-check] {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: var(--copy-icon-inset);
+  translate: 0 -50%;
+  opacity: 0;
+  scale: 0.25;
+  filter: blur(4px);
+  pointer-events: none;
+}
+
+[data-blume-page-actions]
   [data-blume-copy-page][data-copy-state='copied']
   > svg:first-child {
   opacity: 0;
-  scale: 0.6;
+  scale: 0.25;
+  filter: blur(4px);
 }
 
-[data-entry-page]
-  .entry-actions
+[data-blume-page-actions]
   [data-blume-copy-page][data-copy-state='copied']
   > [data-copy-check] {
   opacity: 1;
   scale: 1;
+  filter: blur(0px);
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  [data-entry-page] .entry-actions [data-blume-copy-page] > svg {
+  [data-blume-page-actions] [data-blume-copy-page] > svg {
     transition:
       opacity var(--dur-hint) var(--ease-out),
-      scale var(--dur-hint) var(--ease-out);
+      scale var(--dur-hint) var(--ease-out),
+      filter var(--dur-hint) var(--ease-out);
   }
 }
 

@@ -951,3 +951,104 @@ for (const address of [
     expect(sizes.scrollWidth).toBeLessThanOrEqual(sizes.clientWidth)
   })
 }
+
+test('inline code inside Checks items stays in column 2 instead of collapsing into the 24px numeral column', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 900 })
+  const broken: string[] = []
+
+  // Act
+  // Inspect three entries known to carry hyphenated ARIA attributes in Checks
+  for (const address of [
+    '/atlas/components/data-grid',
+    '/atlas/components/gauge',
+    '/atlas/components/accordion',
+  ]) {
+    await page.goto(address)
+    const findings = await page.evaluate(() => {
+      const issues: string[] = []
+      // Every inline code token in a check item must stand in column 2, past the 24px numeral column
+      for (const code of document.querySelectorAll(
+        '.first-screen-checks li code',
+      )) {
+        const li = code.closest('li')
+        // A code element outside an li has no grid column to check
+        if (!li) {
+          continue
+        }
+        const liRect = li.getBoundingClientRect()
+        const codeRect = code.getBoundingClientRect()
+        // Any code span starting inside the 24px numeral track or squeezed to a vertical 1-char strip is a grid fault
+        if (codeRect.left < liRect.left + 20 || codeRect.width < 30) {
+          issues.push(
+            `${code.textContent ?? ''}: leftOffset=${Math.round(codeRect.left - liRect.left)}px width=${Math.round(codeRect.width)}px`,
+          )
+        }
+      }
+      return issues
+    })
+    broken.push(...findings.map((finding) => `${address} ${finding}`))
+  }
+
+  // Assert
+  expect(broken).toEqual([])
+})
+
+test('entry Read source titles stay capped to the 512px measure rather than overhanging Look for below', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.goto('/atlas/layout/f-pattern')
+
+  // Act
+  const widths = await page.evaluate(() =>
+    [...document.querySelectorAll('.entry-source-title')].map((title) =>
+      Math.round(title.getBoundingClientRect().width),
+    ),
+  )
+
+  // Assert
+  expect(widths.length).toBeGreaterThan(0)
+  expect(Math.max(...widths)).toBeLessThanOrEqual(512)
+})
+
+test('documentation pages also swap the Copy page icon to a check on Copied!, starting from scale 0.25 and blur 4px', async ({
+  page,
+}) => {
+  // Arrange
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('/about')
+  const restCheck = await page.evaluate(() => {
+    const check = document.querySelector(
+      '[data-blume-copy-page] [data-copy-check]',
+    )
+    // A page without the injected check icon cannot cross-fade
+    if (!check) {
+      return null
+    }
+    const style = getComputedStyle(check)
+    return {
+      opacity: style.opacity,
+      scale: style.scale,
+      filter: style.filter,
+    }
+  })
+
+  // Act
+  await page.locator('[data-blume-copy-page]').first().click()
+  await expect(page.locator('[data-blume-copy-label]').first()).toHaveText(
+    'Copied!',
+  )
+
+  // Assert
+  expect(restCheck).toEqual({
+    opacity: '0',
+    scale: '0.25',
+    filter: 'blur(4px)',
+  })
+  await expect.poll(async () => copyIcons(page)).toBe('copied | 0 | 1')
+})

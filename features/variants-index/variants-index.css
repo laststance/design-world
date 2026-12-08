@@ -33,6 +33,11 @@
   justify-items: start;
 }
 
+/* Area sits on its own stable row so changing Origin or Platform counts never shifts Area up or jumps the tile grid. */
+[data-variants-page] .variants-facet-area {
+  flex-basis: 100%;
+}
+
 [data-variants-page] .variants-facet-label {
   color: var(--fg-2);
   font-size: var(--type-ui);
@@ -55,20 +60,28 @@
 }
 
 /* The toggle chosen is lighter and underlined: a mark of state that is not a colour alone. The underline stands on the
-   inline box that wraps both the label and its count so the line runs unbroken across the whole chip. */
+   inline box that wraps both the label and its count with no inline padding break, so the line runs unbroken across
+   the whole chip. */
 [data-variants-page] .variants-chip[aria-pressed='true'] {
   background: var(--line-2);
+}
+
+@media (hover: hover) {
+  [data-variants-page] .variants-chip[aria-pressed='true']:hover {
+    background: color-mix(in srgb, var(--line-2) 82%, var(--fg));
+  }
 }
 
 [data-variants-page] .variants-chip[aria-pressed='true'] .variants-chip-label {
   text-decoration: underline;
   text-decoration-thickness: 2px;
+  text-decoration-skip-ink: none;
   text-underline-offset: 6px;
 }
 
 [data-variants-page] .variants-chip-count {
-  padding-inline-start: var(--space-4);
   color: var(--fg-2);
+  font-variant-numeric: tabular-nums;
   font-weight: 400;
 }
 
@@ -84,11 +97,19 @@
   flex-wrap: wrap;
   gap: var(--space-12) var(--space-16);
   align-items: center;
+  min-height: var(--hit-mouse);
+}
+
+@media (any-pointer: coarse) {
+  [data-variants-page] .variants-status {
+    min-height: 44px;
+  }
 }
 
 [data-variants-page] .variants-count {
   color: var(--fg-2);
   font-size: var(--type-ui);
+  font-variant-numeric: tabular-nums;
   line-height: 1.5;
 }
 

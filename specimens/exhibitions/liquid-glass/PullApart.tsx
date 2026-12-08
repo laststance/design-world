@@ -179,7 +179,7 @@ export default function PullApart(): ReactElement {
                 }}
               >
                 <PanePicture id={id} />
-                <span className="absolute left-2 top-2 rounded-full bg-[var(--s2)] px-2 text-[13px] leading-5 text-[var(--fg)]">
+                <span className="absolute left-2 top-2 rounded-full bg-[var(--s2)] px-2 text-[13px] leading-5 text-[var(--fg)] tabular-nums">
                   {index + 1}
                 </span>
               </div>
@@ -219,7 +219,7 @@ export default function PullApart(): ReactElement {
             const words = wordsOfPane(id)
             return (
               <li className={SENTENCE} key={id}>
-                <span className="mr-2 inline-block min-w-6 rounded-full bg-[var(--s3)] px-2 text-center text-[13px] leading-6 text-[var(--fg)]">
+                <span className="mr-2 inline-block min-w-6 rounded-full bg-[var(--s3)] px-2 text-center text-[13px] leading-6 text-[var(--fg)] tabular-nums">
                   {number}
                 </span>
                 <span className="font-medium text-[var(--fg)]">
