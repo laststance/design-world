@@ -204,7 +204,7 @@
         <p>Version 3.5 keeps the cursor where it was after a save.</p>
       </div>
     </section>
-    <section class="cell">
+    <section class="cell wide">
       <h2 class="state">Switch groove</h2>
       <p class="note">
         A checkbox with the role of a switch. The pill is the groove and the
@@ -294,6 +294,9 @@
     align-items: start;
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
   }
   .sp .cell {
     display: grid;

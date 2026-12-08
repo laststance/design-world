@@ -201,7 +201,10 @@ export default function ContactForm(): ReactElement {
             type="button"
           >
             Disable the phone field
-            <span aria-hidden="true" className="text-xs text-neutral-300">
+            <span
+              aria-hidden="true"
+              className="inline-block w-5 text-center text-xs text-neutral-300"
+            >
               {state.isPhoneDisabled ? 'On' : 'Off'}
             </span>
           </button>

@@ -1246,13 +1246,12 @@ function groupsOfEqualWidth(cards: Element[]): Element[][] {
 
 /**
  * Lists the sets of equal cards of the page: the boxes in the flow that share a grid or a flex box and are as wide as
- * each other, three or four of them (a set of equal cards, such as the three angles of the linear gradient, the four
- * directions of the chevron or the three gutters that stand beside a card as wide as the row). Three or four equal
- * cards stand in one row, in one column or two by two, and a reader counts them at a glance; a grid of five or more is
- * the page's own layout of its parts, and no set. A parent that holds cards of other widths as well keeps the set of each
- * width: a wide card beside three narrow ones no longer hides that the narrow ones stand two and one.
+ * each other, three or more of them (a set of equal cards, such as the three angles of the linear gradient, the four
+ * directions of the chevron, the three gutters beside a wide card, or a grid of five or more state cells; issue #341).
+ * A parent that holds cards of other widths as well keeps the set of each width: a wide card beside three or five
+ * narrow ones no longer hides that the narrow ones leave one card alone on the last row.
  *
- * @returns The sets, each with its parent. A group of fewer than three or more than four equal cards is left out.
+ * @returns The sets, each with its parent. A group of fewer than three equal cards is left out.
  */
 function cardSets(): EqualSet[] {
   const byParent = new Map<Element, Element[]>()
@@ -1265,10 +1264,10 @@ function cardSets(): EqualSet[] {
       byParent.set(parent, [...(byParent.get(parent) ?? []), cell])
     }
   }
-  // Equal cards only: each width of a parent is a set of its own, and a set is three or four
+  // Equal cards only: each width of a parent is a set of its own, three or more cards
   return Array.from(byParent).flatMap(([parent, cards]) =>
     groupsOfEqualWidth(cards)
-      .filter((group) => group.length >= 3 && group.length <= 4)
+      .filter((group) => group.length >= 3)
       .map((members) => ({ parent, members })),
   )
 }

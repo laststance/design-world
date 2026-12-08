@@ -1042,12 +1042,17 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   the tier under the name by its own width (a container query: the token tree). Proof: `tests/site/specimen-fit.spec.ts`
   (`readBrokenWords`), proved on pages that are wrong in one way each.
 - **A choice changes no chip's width or place: the dot of a chip is drawn on every chip, an empty ring at rest and a filled
-  one on the chosen chip** (the review of round 3, `pr264-vl-102`: the chosen chip of the token tree and of the column
-  rules took a leading dot and the chip before it lost it, so that its neighbours moved 1 to 16px on every choice;
-  `color-ramp--steps` draws both and keeps one width). What a chosen chip gains (a dot, a tick, a heavier weight) takes
-  its room on every chip. The ring is the chip's edge colour (3:1 against the chip) and the filled dot the chosen colour.
-  Proof: `tests/site/specimen-fit.spec.ts` chooses every chip of the token tree and of the
-  column rules by mouse, by the arrow keys and by touch at 342, 390, 768 and 1280px and measures every chip again.
+  one on the chosen chip** (the review of round 3, `pr264-vl-102`, and #403: the chosen chip of the token tree, the column
+  rules and 56 other specimens took a leading dot, tick, weight or caption and moved its neighbours on every choice;
+  `color-ramp--steps` draws both and keeps one width). What a chosen chip gains (a dot, a tick, a heavier weight, a wider
+  label) takes its room on every chip at rest, so choosing any chip leaves every sibling in the same parent at the same
+  width and place. The ring is the chip's edge colour (3:1 against the chip) and the filled dot the chosen colour. A control
+  container whose own resize or fold is the specimen's subject says so in its markup (`data-width-changes="<why>"` on the
+  container: the folding toolbar pill, the save panel's name row, the collapsible sidebar header, the top-shelf app band).
+  Proof: `tests/site/specimen-chips.spec.ts` chooses every live chip on every specimen page at 342 and 1280px and fails on
+  any sibling width or position shift beyond 1px (proved on a synthetic page with an unreserved chosen dot);
+  `tests/site/specimen-fit.spec.ts` also checks mouse, arrow-key and touch choices on the token tree and column rules at 342,
+  390, 768 and 1280px.
 - **A surface inside a surface is under its holder's radius, and concentric where the gap is narrow** (the reviews of
   #218 and #272, `pr218-mi-101`, `pr272-mi-102`). A surface is a box with a fill (a colour or a picture; an `img`, `video`
   or `canvas` is one) or a border on all four sides and a rounded corner; its holder is the nearest box above it that is
@@ -1822,9 +1827,11 @@ and inline drawers) or in a narrow column needs nothing of its own: the list has
 - A section headed "States", a sentence under it that says what the key is of and where the live thing is, then a list
   with one item for each state of the thing: a pinned sample over its name (an `h3`) and one sentence about how the state
   looks.
-- **The list has as many columns of 18rem or more as its own width holds** (`repeat(auto-fill, minmax(min(100%, 18rem),
-1fr))`, 16px between columns and 24px between rows): one column at 342 and 390px, two at 768px and three at 1280px on
-  a page that has the whole width, fewer where a panel shares it. A sample stands over its words in the whole width of
+- **The list has as many columns of 18rem or more as its own width holds, with balanced rows so no state stands alone on
+  the last row** (#341: a twelve-column container grid on `<section class="@container w-full">` steps at `37rem`, `56rem`
+  and `75rem` with 16px between columns and 24px between rows, and `stateItemClassOf` assigns `twelveColumnSpans` from
+  `lib/balanced-rows.ts` at 2, 3 and 4 columns: one column at 342 and 390px, two balanced rows at 768px and three at 1280px
+  on a page that has the whole width, fewer where a panel shares it). A sample stands over its words in the whole width of
   its column, never beside them: a 9.5rem column squeezed a stepper's second arrow under its first, a select's caret
   onto a line of its own and a pack's name under its badge, and left the words 126 to 140px wide and up to nine lines
   tall (the reviews of #185, `P1`, of #187, `pr187-mi-15`, and of #143, `V16`). The words stop at 32rem.
@@ -2754,11 +2761,13 @@ min-width: max-content`: the basis is huge under the row's own width, so that ea
   words need (the 768px frame of `home-page--states` is 186px inside in a phone's stage, and three columns of 38px broke
   "Proje|cts" and "all invoic|es", the visual scan of production, finding `v1-scan-S02-2`), its cards stand in one column by a
   container query on the frame, as the 390px frame has them. The cause was the page's own `overflow-wrap: anywhere` in cells
-  too narrow for a word, no rule of the document's `text-wrap`: the break stayed with that rule set aside. A grid of five cards
-  or more is the page's own layout of its parts and is no set, so the card read counts three or four. Test: `tests/site/specimen-fit.spec.ts` reads
-  `readLoneChoices` and `readLoneCards` at 342, 390, 656, 736 (the two widths of the stage's frame read the sets alone),
-  768 and 1280px on every specimen page, and proves each on a page that is wrong in one way; `specimens/shared/RadioRow.test.tsx`
-  holds the stacking of the switch.
+  too narrow for a word, no rule of the document's `text-wrap`: the break stayed with that rule set aside. The rule covers
+  every grid of three or more equal cards, five and up included (#341): `StateKeyList` and the games hub use twelve-column
+  balanced rows (`twelveColumnSpans`), a two-column static grid widens the last card of any odd run (`wide`), a dynamic
+  two-column list spans an odd last item, and a fixed-count ladder steps only through column counts that divide it. Test:
+  `tests/site/specimen-fit.spec.ts` reads `readLoneChoices` and `readLoneCards` at 342, 390, 656, 736 (the two widths of
+  the stage's frame read the sets alone), 768 and 1280px on every specimen page, and proves each on a page that is wrong in
+  one way; `specimens/shared/RadioRow.test.tsx` holds the stacking of the switch.
 - **A number stays with its unit, and a short name stays whole** (the visual review of #128, finding Y8). A number and
   its unit stand on one line (`7&nbsp;px`, `16.90&nbsp;to&nbsp;1`), and a short piece of code in a line of text (48
   characters or fewer) moves to the next line before it breaks in the middle of a name (`code.whole`:
@@ -2889,16 +2898,16 @@ antialiased`, `-moz-osx-font-smoothing: grayscale`), breaks a heading in balance
   three state cells beside a cell as wide as the row (`gutter`, `container`, `layout-grid`, `padding` and 15 more) stood two and
   one unseen; and it asked for a card to be drawn. A set is now what the reader sees as one: the buttons and links of one parent
   that look alike (the same tag, height, size of letters and corners, whatever their class lists: a direction pad, a row of
-  chips, the pills of a nav, the samples of a button's states), and the three or four boxes of one width in a grid or a flex
-  box, drawn or not, beside any number of boxes of other widths. A set stands in one row, in one column or in equal rows, and its
-  last member either shares its row or fills it (`flex-grow` on the members of a row, which a window narrower than 30rem asks of
-  the shared rows of buttons: `max-[30rem]:[&>*]:grow`; a cell that would stand alone takes the whole row: `wide`). Reads
+  chips, the pills of a nav, the samples of a button's states), and any three or more boxes of one width in a grid or a flex
+  box, drawn or not, beside any number of boxes of other widths (#341). A set stands in one row, in one column or in equal
+  rows, and its last member either shares its row or fills it (`flex-grow` on the members of a row below 30rem, or a 2x2
+  grid for a four-button direction pad as in `additive-animation` (#360); a cell that would stand alone takes the whole row:
+  `wide`, or balanced twelve-column rows for multi-column lists). Reads
   that leave a member out: a control out of the flow (the pins of a map), in the columns of a masonry wall, in a line of text, or
   in a picture; a box that says it is placed by hand (`data-placed-by-hand`: a remote's pad, a calendar's days, the boxes of a drawing
-  with a hole in it, a page drawn with its grid broken on purpose). A grid of five cards or more is the page's own layout of its
-  parts and no set (issue #341 keeps it). The fit spec reads the sets at 342 and 390px as a phone and with a mouse (the sets alone: a window narrowed to a phone's
+  with a hole in it, a page drawn with its grid broken on purpose). The fit spec reads the sets at 342 and 390px as a phone and with a mouse (the sets alone: a window narrowed to a phone's
   width has the same page), at 656 and 736px (the stage's frame in a tablet's and a laptop's window) and at 768 and 1280px. Test: `tests/site/specimen-fit.spec.ts` (`readLoneChoices`, `readLoneCards`, proved on a page that is wrong
-  in one way each).
+  in one way each, including 4 plain buttons standing 3+1 and grids of 5 and 7 cards).
 - **A layer that a press opens starts closed over a page that has words, controls or figures of its own** (the visual scan of
   production, `v1-scan-S01-11`, `v1-scan-S02-3`, `v1-scan-S03-4` and `v1-scan-S04-1`; the rule of the menu above, for every layer).
   A menu, a dialog, a list of results, a tip and a panel arrive shut (`stillState: "closed"`): the first screen is the page, and

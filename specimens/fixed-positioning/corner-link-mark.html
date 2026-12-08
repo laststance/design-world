@@ -264,6 +264,9 @@
   }
 
   /* The key: each state held still, as a small page with its own corner, that takes no focus */
+  .sp .cl-key {
+    container-type: inline-size;
+  }
   .sp .cl-keyhead {
     margin-bottom: 8px;
     font-size: 0.875rem;
@@ -273,9 +276,31 @@
   }
   .sp .cl-states {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
     align-items: start;
+  }
+  .sp .cl-states li:last-child {
+    grid-column: 1 / -1;
+  }
+  @container (min-width: 26rem) {
+    .sp .cl-states {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+    .sp .cl-states li:nth-child(-n + 3) {
+      grid-column: span 2;
+    }
+    .sp .cl-states li:nth-child(n + 4) {
+      grid-column: span 3;
+    }
+  }
+  @container (min-width: 43rem) {
+    .sp .cl-states {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+    .sp .cl-states li:nth-child(-n + 5) {
+      grid-column: auto;
+    }
   }
   .sp .cl-states li {
     display: grid;

@@ -84,7 +84,7 @@ export default function RecipeChips(): ReactElement {
         </h2>
         <div
           aria-labelledby="filters-heading"
-          className="flex flex-wrap items-center gap-2 [&>*]:basis-[calc((404px_-_100%)*999)] [&>*]:min-w-max [&>*]:shrink"
+          className="flex flex-wrap items-center gap-2 [&>*]:basis-[calc((484px_-_100%)*999)] [&>*]:min-w-max [&>*]:shrink"
           role="group"
         >
           {FILTER_CHOICES.map((choice, index) => (
