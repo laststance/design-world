@@ -652,6 +652,127 @@ test.describe('on a phone with a touch screen', () => {
     // Assert
     expect(during).toEqual(before)
   })
+
+  test('"Copy page" keeps its width and "Report a problem" stays where it is while the label reads "Copy failed"', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.route('**/atlas/components/drawer.md', async (route) => {
+      await route.fulfill({ status: 500, body: '' })
+    })
+    await page.goto('/atlas/components/drawer')
+    const measure = async (): Promise<{ width: number; reportLeft: number }> =>
+      page.evaluate(() => ({
+        width: Math.round(
+          (
+            document.querySelector('[data-blume-copy-page]') ?? document.body
+          ).getBoundingClientRect().width,
+        ),
+        reportLeft: Math.round(
+          (
+            document.querySelector('.entry-report') ?? document.body
+          ).getBoundingClientRect().left,
+        ),
+      }))
+    const before = await measure()
+
+    // Act
+    await page.locator('[data-blume-copy-page]').click()
+    await expect(page.locator('[data-blume-copy-label]')).toHaveText(
+      'Copy failed',
+    )
+    const during = await measure()
+
+    // Assert
+    expect(during).toEqual(before)
+  })
+})
+
+/**
+ * Reads how the two icons of "Copy page" stand: the copy icon's and the check's opacity, and the state the button names.
+ *
+ * @param page - The browser's page, on an entry.
+ * @returns The state and the two opacities, as `state | copy icon | check`.
+ */
+async function copyIcons(page: Page): Promise<string> {
+  return page.evaluate(() => {
+    const button = document.querySelector('[data-blume-copy-page]')
+    const copyIcon = button?.querySelector('svg:first-child')
+    const check = button?.querySelector('[data-copy-check]')
+    // A page without the button or its icons has nothing to read
+    if (!button || !copyIcon || !check) {
+      return 'no button, copy icon or check'
+    }
+    return [
+      button.getAttribute('data-copy-state') ?? 'at rest',
+      getComputedStyle(copyIcon).opacity,
+      getComputedStyle(check).opacity,
+    ].join(' | ')
+  })
+}
+
+test('after a copy that landed, "Copy page" shows a check icon with "Copied!" in the place of its copy icon', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('/atlas/components/drawer')
+  const atRest = await copyIcons(page)
+
+  // Act
+  await page.locator('[data-blume-copy-page]').click()
+  await expect(page.locator('[data-blume-copy-label]')).toHaveText('Copied!')
+
+  // Assert
+  expect(atRest).toBe('at rest | 1 | 0')
+  // The two icons cross-fade, so they are read once the fade has ended
+  await expect.poll(async () => copyIcons(page)).toBe('copied | 0 | 1')
+  await expect(
+    page.locator('[data-blume-copy-page] [data-copy-check]'),
+  ).toHaveAttribute('aria-hidden', 'true')
+})
+
+test('after a copy that failed, "Copy page" keeps its copy icon with "Copy failed" and shows no check', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.route('**/atlas/components/drawer.md', async (route) => {
+    await route.fulfill({ status: 500, body: '' })
+  })
+  await page.goto('/atlas/components/drawer')
+
+  // Act
+  await page.locator('[data-blume-copy-page]').click()
+  await expect(page.locator('[data-blume-copy-label]')).toHaveText(
+    'Copy failed',
+  )
+
+  // Assert
+  await expect.poll(async () => copyIcons(page)).toBe('failed | 1 | 0')
+})
+
+test('for a reader who asked for less motion the icons of "Copy page" swap at once, with no transition', async ({
+  page,
+}) => {
+  // Arrange
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('/atlas/components/drawer')
+
+  // Act
+  await page.locator('[data-blume-copy-page]').click()
+  await expect(page.locator('[data-blume-copy-label]')).toHaveText('Copied!')
+  const icons = await copyIcons(page)
+  const durations = await page
+    .locator('[data-blume-copy-page] > svg')
+    .evaluateAll((svgs) =>
+      svgs.map((svg) => getComputedStyle(svg).transitionDuration),
+    )
+
+  // Assert
+  expect(icons).toBe('copied | 0 | 1')
+  expect(durations).toEqual(['0s', '0s'])
 })
 
 test('a pill with an icon at its start has 14 px before the icon and 16 px after its words: the icon side is 2 px lighter', async ({

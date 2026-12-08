@@ -127,7 +127,9 @@ for (const width of WIDTHS_PX) {
     // Arrange
     await page.setViewportSize({ width, height: WINDOW_HEIGHT_PX })
     await page.goto('/')
-    const field = page.getByRole('button', { name: 'Search or describe a UI' })
+    const field = page
+      .locator('[data-page-opening]')
+      .getByRole('button', { name: 'Search or describe a UI' })
     const dialog = page.getByRole('dialog', { name: 'Search Design World' })
 
     // Act

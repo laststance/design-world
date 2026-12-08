@@ -73,7 +73,7 @@ for (const part of pagesInParts(SITE_PAGES)) {
         bar.headerCount === 1 &&
         bar.parts[0] === 'Design World /' &&
         bar.parts.slice(-2).join(' | ') ===
-          'Search | GitHub https://github.com/laststance/design-world' &&
+          'Search or describe a UI | GitHub https://github.com/laststance/design-world' &&
         sectionParts.includes('Atlas /atlas') &&
         sectionPlaces.every(
           (place, index) =>
@@ -332,7 +332,7 @@ test('the pills of the top bar are dark grey with white words, "Menu" and "GitHu
   expect(controls).toEqual([
     'Design World | rgba(0, 0, 0, 0) | rgb(255, 255, 255)',
     'Menu | rgb(46, 46, 46) | rgb(255, 255, 255)',
-    'Search | rgb(34, 34, 34) | rgb(182, 182, 182)',
+    'Search or describe a UI | rgb(34, 34, 34) | rgb(182, 182, 182)',
     'GitHub | rgb(46, 46, 46) | rgb(255, 255, 255)',
   ])
 })

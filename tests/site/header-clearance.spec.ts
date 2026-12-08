@@ -13,11 +13,11 @@ const LAYOUT_SLACK_PX = 0.05
 /**
  * The window widths where the bar's layout changes (`SiteHeader.astro`, `theme.css`): the narrowest phone, the width
  * below which "GitHub" leaves the bar (360), the page's side under 375, the tools' gap under 400, the search field from 640,
- * and the sections in place of Menu from 64rem, with the field back from 72rem. Each stands with the width before it, which
+ * and the sections in place of Menu from 64rem, with the field back from 74rem. Each stands with the width before it, which
  * is the other side of the change.
  */
 const WIDTHS_WHERE_THE_BAR_CHANGES = [
-  320, 359, 360, 374, 375, 399, 400, 639, 640, 1023, 1024, 1151, 1152, 1440,
+  320, 359, 360, 374, 375, 399, 400, 639, 640, 1023, 1024, 1183, 1184, 1440,
 ]
 
 /** A sweep of the widths between them, every 8px from the narrowest window to the widest. */
@@ -190,7 +190,7 @@ test(
 // fails_when = the sections' gaps shrink below 8px, or the search is a field at a width the bar has no room for it, or a
 // button where it has; no_claim = the clearance of every pair at every width (the test above).
 test(
-  'the top bar keeps the sections 8px apart from 64rem, and shows the search as a field below 64rem from 640px and from 72rem, and as its 44px button elsewhere',
+  'the top bar keeps the sections 8px apart from 64rem, and shows the search as a field below 64rem from 640px and from 74rem, and as its 44px button elsewhere',
   { tag: '@desktop' },
   async ({ page }) => {
     // Arrange
@@ -198,13 +198,13 @@ test(
     const widthsAndSearchWidths = [
       [320, 44],
       [639, 44],
-      [640, 210],
-      [1023, 210],
+      [640, 256],
+      [1023, 256],
       [1024, 44],
       [1100, 44],
-      [1151, 44],
-      [1152, 210],
-      [1440, 210],
+      [1183, 44],
+      [1184, 256],
+      [1440, 256],
     ]
     const searchWidths: number[][] = []
     const sectionGaps: number[][] = []
