@@ -77,11 +77,18 @@
       ><code class="cur c16">line-height: 1.6</code
       ><code class="cur c20">line-height: 2.0</code>
     </p>
-    <p class="big">
-      The team sent the March invoice on Friday. The client paid it three days
-      later, and the file moved to the archive. Each task in the project now
-      shows a clear owner and a due date.
-    </p>
+    <div class="bigslot">
+      <p class="big">
+        The team sent the March invoice on Friday. The client paid it three days
+        later, and the file moved to the archive. Each task in the project now
+        shows a clear owner and a due date.
+      </p>
+      <p class="big big-sizer" aria-hidden="true">
+        The team sent the March invoice on Friday. The client paid it three days
+        later, and the file moved to the archive. Each task in the project now
+        shows a clear owner and a due date.
+      </p>
+    </div>
   </section>
 </main>
 <style>
@@ -287,8 +294,18 @@
   .sp .cur {
     display: none;
   }
+  .sp .bigslot {
+    display: grid;
+    align-items: start;
+  }
   .sp .big {
+    grid-area: 1 / 1;
     line-height: 1.6;
+  }
+  .sp .big-sizer {
+    visibility: hidden;
+    pointer-events: none;
+    line-height: 2;
   }
   .sp:has(#lh-10:checked) .c10,
   .sp:has(#lh-14:checked) .c14,
@@ -296,16 +313,16 @@
   .sp:has(#lh-20:checked) .c20 {
     display: inline;
   }
-  .sp:has(#lh-10:checked) .big {
+  .sp:has(#lh-10:checked) .big:not(.big-sizer) {
     line-height: 1;
   }
-  .sp:has(#lh-14:checked) .big {
+  .sp:has(#lh-14:checked) .big:not(.big-sizer) {
     line-height: 1.4;
   }
-  .sp:has(#lh-16:checked) .big {
+  .sp:has(#lh-16:checked) .big:not(.big-sizer) {
     line-height: 1.6;
   }
-  .sp:has(#lh-20:checked) .big {
+  .sp:has(#lh-20:checked) .big:not(.big-sizer) {
     line-height: 2;
   }
 

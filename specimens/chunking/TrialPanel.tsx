@@ -54,6 +54,9 @@ function ReadyControls({ dispatch, takesFocus }: PhaseProps): ReactElement {
   return (
     <>
       <CodePlaceholder words="Not shown yet" />
+      <p aria-hidden="true" className={`${COUNTDOWN_CLASS} invisible`}>
+        0 seconds left
+      </p>
       <div className={ACTIONS_CLASS}>
         <button
           className={PRIMARY_BUTTON_CLASS}

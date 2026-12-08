@@ -24,6 +24,8 @@ interface ConsentButtonProps {
   readonly className?: string
   /** Where the real button is kept, for a page that hands the focus to it; a sample has no button to keep. */
   readonly buttonRef?: Ref<HTMLButtonElement>
+  /** Why a press scrolls the app or moves focus to a far place; omitted for buttons that leave the page still. */
+  readonly scrollsByDesign?: string
 }
 
 /**
@@ -49,6 +51,7 @@ export function ConsentButton({
   isStart = false,
   className = '',
   buttonRef,
+  scrollsByDesign,
 }: ConsentButtonProps): ReactElement {
   // A sample is a picture of one look: no selector waits for the pointer, and nothing takes focus
   if (pinned !== undefined) {
@@ -65,6 +68,7 @@ export function ConsentButton({
   return (
     <button
       className={`${BUTTON_SHAPE_CLASS} ${TONES[tone].real} ${className}`}
+      data-scrolls-by-design={scrollsByDesign}
       data-specimen-start={isStart ? '' : undefined}
       onClick={onClick}
       ref={buttonRef}

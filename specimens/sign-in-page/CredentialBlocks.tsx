@@ -133,7 +133,11 @@ export default function CredentialBlocks(): ReactElement {
               value={state.values[field]}
             />
           ))}
-          <button className={SIGN_IN_BUTTON_CLASS} type="submit">
+          <button
+            className={SIGN_IN_BUTTON_CLASS}
+            data-scrolls-by-design="Sign in moves focus to the first wrong credential field above when validation fails"
+            type="submit"
+          >
             Sign in
           </button>
         </form>

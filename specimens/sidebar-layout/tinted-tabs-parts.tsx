@@ -203,14 +203,6 @@ export function TabList({
             </li>
           )
         })}
-        {[...space.looseTabs, ...opened].map((tab) => (
-          <TabRow
-            dispatch={dispatch}
-            isCurrent={state.activeId === tab.id}
-            key={tab.id}
-            tab={tab}
-          />
-        ))}
         <li>
           <button
             className={TAB_ROW_CLASS}
@@ -223,6 +215,14 @@ export function TabList({
             <span>New tab</span>
           </button>
         </li>
+        {[...space.looseTabs, ...opened].map((tab) => (
+          <TabRow
+            dispatch={dispatch}
+            isCurrent={state.activeId === tab.id}
+            key={tab.id}
+            tab={tab}
+          />
+        ))}
       </ul>
     </>
   )

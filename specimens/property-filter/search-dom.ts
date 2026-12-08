@@ -26,10 +26,10 @@ export function focusAfterChipRemoval(
     `[${CHIP_REMOVE_ATTRIBUTE}]`,
   )
   const next = buttons?.[Math.min(index, (buttons?.length ?? 0) - 1)]
-  // A chip is left: its button takes the focus; otherwise the line does
+  // A chip is left: its button takes the focus without scrolling; otherwise the line does
   if (next !== undefined) {
-    next.focus()
+    next.focus({ preventScroll: true })
     return
   }
-  fallback?.focus()
+  fallback?.focus({ preventScroll: true })
 }

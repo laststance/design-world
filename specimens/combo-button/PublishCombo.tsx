@@ -200,11 +200,21 @@ export default function PublishCombo({
                 </Menu.Portal>
               </Menu.Root>
             </div>
-            <p className="text-sm text-neutral-300" role="status">
-              {state.isCheckFailing
-                ? 'The preview check fails, so publishing is off until it passes.'
-                : 'The preview check passes.'}
-            </p>
+            <div className="grid">
+              <span
+                aria-hidden="true"
+                className="invisible col-start-1 row-start-1 text-sm before:content-[attr(data-sentence)]"
+                data-sentence="The preview check fails, so publishing is off until it passes."
+              />
+              <p
+                className="col-start-1 row-start-1 text-sm text-neutral-300"
+                role="status"
+              >
+                {state.isCheckFailing
+                  ? 'The preview check fails, so publishing is off until it passes.'
+                  : 'The preview check passes.'}
+              </p>
+            </div>
             <label className={SWITCH_ROW_CLASS} inert={isMenuShown}>
               <input
                 checked={state.isCheckFailing}

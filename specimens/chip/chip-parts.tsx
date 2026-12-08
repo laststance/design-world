@@ -1,4 +1,4 @@
-import type { ReactElement, ReactNode } from 'react'
+import type { MouseEvent, ReactElement, ReactNode } from 'react'
 
 import { CheckIcon } from '../shared/popup-icons.tsx'
 
@@ -102,8 +102,8 @@ export function ActionChip({
 interface InputChipProps {
   /** The value the chip holds. */
   readonly name: string
-  /** Called when the remove button is pressed. */
-  readonly onRemove: () => void
+  /** Called when the remove button is pressed, with the press event so a pointer removal can keep the chip's room. */
+  readonly onRemove: (event: MouseEvent<HTMLButtonElement>) => void
 }
 
 /**

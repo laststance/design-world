@@ -85,20 +85,22 @@
           >
         </div>
       </fieldset>
-      <p class="out out-i">
-        The page shows these words where the picture was:
-        <strong
-          >Bar chart: paid invoices rose from 12 in May to 31 in July</strong
-        >
-      </p>
-      <p class="out out-d">
-        The page shows <strong>nothing</strong> there. The gap closes and the
-        reader hears no extra words.
-      </p>
-      <p class="out out-m">
-        The page shows a broken-picture mark, and a screen reader may say the
-        file name <strong>chart-final-2.png</strong>.
-      </p>
+      <div class="outs">
+        <p class="out out-i">
+          The page shows these words where the picture was:
+          <strong
+            >Bar chart: paid invoices rose from 12 in May to 31 in July</strong
+          >
+        </p>
+        <p class="out out-d">
+          The page shows <strong>nothing</strong> there. The gap closes and the
+          reader hears no extra words.
+        </p>
+        <p class="out out-m">
+          The page shows a broken-picture mark, and a screen reader may say the
+          file name <strong>chart-final-2.png</strong>.
+        </p>
+      </div>
     </section>
   </div>
 </main>
@@ -311,8 +313,13 @@
     font-weight: 600;
     color: #f5f5f5;
   }
+  .sp .outs {
+    display: grid;
+    align-items: start;
+  }
   .sp .out {
-    display: none;
+    grid-area: 1 / 1;
+    visibility: hidden;
     padding: 12px;
     border: 1px dashed #7a7a7a;
     border-radius: 8px;
@@ -323,7 +330,7 @@
   .sp:has(#at-i:checked) .out-i,
   .sp:has(#at-d:checked) .out-d,
   .sp:has(#at-m:checked) .out-m {
-    display: block;
+    visibility: visible;
   }
 
   /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */

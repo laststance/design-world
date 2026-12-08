@@ -221,16 +221,13 @@
   .sp .page {
     position: relative;
     container-type: inline-size;
-    min-height: 21rem;
+    min-height: 31rem;
     padding: 16px;
     border: 1px solid #2e2e2e;
     /* The tile's 22px corners stand 17px in from the page's edge (16px of padding and the 1px border), so the page's
        are 39px (22 + 17): the corners are concentric. The Save button beside it takes the same 22px. */
     border-radius: 39px;
     background: #0f141a;
-  }
-  .sp .page:has(details[open]) {
-    min-height: 31rem;
   }
   .sp .skel {
     display: grid;

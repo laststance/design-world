@@ -53,10 +53,18 @@
           >
         </div>
       </fieldset>
-      <div class="pad pdl" data-layout-motion="padding">
-        <div class="in">
-          <b>Invoice 1042</b><br />Paid on 12 Jan. The amber ring is padding.
-          Its size changes, and the text never moves out of the box.
+      <div class="pslot">
+        <div class="pad pdl" data-layout-motion="padding">
+          <div class="in">
+            <b>Invoice 1042</b><br />Paid on 12 Jan. The amber ring is padding.
+            Its size changes, and the text never moves out of the box.
+          </div>
+        </div>
+        <div class="pad p24 p-sizer" aria-hidden="true">
+          <div class="in">
+            <b>Invoice 1042</b><br />Paid on 12 Jan. The amber ring is padding.
+            Its size changes, and the text never moves out of the box.
+          </div>
         </div>
       </div>
       <p class="note">
@@ -256,6 +264,18 @@
   }
   .sp .p24 {
     padding: 24px;
+  }
+  .sp .pslot {
+    display: grid;
+    align-items: start;
+  }
+  .sp .pslot > .pad {
+    grid-area: 1 / 1;
+  }
+  .sp .p-sizer {
+    max-width: 24rem;
+    visibility: hidden;
+    pointer-events: none;
   }
   .sp .pdl {
     max-width: 24rem;

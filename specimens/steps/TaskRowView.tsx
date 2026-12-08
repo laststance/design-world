@@ -109,6 +109,8 @@ interface TaskRowViewProps {
   readonly row: TaskRow
   /** The row's kind. */
   readonly kind: RowKind
+  /** Whether to reserve two narrow lines for the sentence so tense changes never shift buttons below. */
+  readonly reserveTwoLines?: boolean
 }
 
 /**
@@ -126,12 +128,18 @@ interface TaskRowViewProps {
  * <TaskRowView kind="running" row={TASK_ROWS[2]} />
  * ```
  */
-export function TaskRowView({ row, kind }: TaskRowViewProps): ReactElement {
+export function TaskRowView({
+  row,
+  kind,
+  reserveTwoLines = false,
+}: TaskRowViewProps): ReactElement {
   const tone = KIND_TONE[kind]
   return (
     <div className={ROW_CLASS}>
       <RowGlyph kind={kind} />
-      <p className={`${SENTENCE_CLASS} ${tone.sentence}`}>
+      <p
+        className={`${SENTENCE_CLASS} ${tone.sentence}${reserveTwoLines ? ' min-h-14 @lg:min-h-0' : ''}`}
+      >
         <span className="sr-only">{KIND_WORDS[kind]}: </span>
         {leadOf(row, kind)}{' '}
         <span className={CHIP_CLASS}>
