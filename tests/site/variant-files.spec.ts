@@ -16,6 +16,7 @@ test("a shown variant's JSON file gives an agent what its entry is used for, its
   // Assert
   expect(response.status()).toBe(200)
   expect(await response.json()).toEqual({
+    version: 1,
     id: 'drawer--push',
     entry: 'drawer',
     title: 'Push',
@@ -33,6 +34,41 @@ test("a shown variant's JSON file gives an agent what its entry is used for, its
     ],
     address: '/atlas/components/drawer?variant=drawer--push',
     specimenAddress: '/specimens/drawer--push',
+  })
+})
+
+test('the variants JSON index lists every shown variant with its version, entry and JSON address', async ({
+  request,
+}) => {
+  // Arrange
+  const indexPath = '/variants.json'
+  const expectedIds = recordedVariants()
+    .map((variant) => variant.id)
+    .toSorted()
+
+  // Act
+  const response = await request.get(indexPath)
+  const payload = (await response.json()) as {
+    readonly version: number
+    readonly variants: readonly {
+      readonly id: string
+      readonly entry: string
+      readonly dataAddress: string
+    }[]
+  }
+  const pushItem = payload.variants.find(
+    (variant) => variant.id === 'drawer--push',
+  )
+  const listedIds = payload.variants.map((variant) => variant.id).toSorted()
+
+  // Assert
+  expect(response.status()).toBe(200)
+  expect(payload.version).toBe(1)
+  expect(listedIds).toEqual(expectedIds)
+  expect(pushItem).toMatchObject({
+    id: 'drawer--push',
+    entry: 'drawer',
+    dataAddress: '/variants/drawer--push.json',
   })
 })
 

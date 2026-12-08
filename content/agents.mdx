@@ -10,7 +10,7 @@ Point a coding agent at the addresses on this page. Each one is a file the site'
 1. Read `/llms.txt` at the site's address. It lists every page of the site with its one-line definition, section by section.
 2. Take one page as Markdown by adding `.md` to its address. An entry's copy holds its definition, what it is used for, its variants with their addresses, its sources and its checks.
 3. Take a whole section when one page is not enough: `/atlas/llms-full.txt` holds every page of the Atlas, and `/llms-full.txt` holds the whole site.
-4. Take a variant as data. The Markdown copy of an entry names the JSON file of each of its variants, `/variants/<variant-id>.json`, with what the entry is used for and its checks.
+4. Take a variant as data. `/variants.json` lists every shown variant with its id, entry and JSON address, and `/variants/<variant-id>.json` holds one variant with its schema version, what the entry is used for and its checks.
 5. Put the checks into the task as acceptance criteria. An entry's checks are sentences that are true or false of a result, so "done" means the same to you and to the agent.
 
 ## Addresses

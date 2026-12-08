@@ -1,11 +1,18 @@
 import type { ComponentMarkdownContext } from 'blume'
 
-import { absoluteAddress, loadCatalog } from '../../lib/catalog.ts'
+import {
+  absoluteAddress,
+  decisionsNewestFirst,
+  loadCatalog,
+} from '../../lib/catalog.ts'
 import type { Catalog } from '../../lib/catalog.ts'
+import { countWords } from '../../lib/count-words.ts'
 import { markdownLink } from '../../lib/markdown.ts'
 import { siteUrlFrom } from '../../lib/site.ts'
 
+import { aToZView } from './a-to-z.ts'
 import { ATLAS_LEAD, atlasOpening } from './atlas-view.ts'
+import { DECISIONS_INDEX_LEAD } from './decisions-index.ts'
 import {
   areaEntryLinks,
   areaListLead,
@@ -216,4 +223,105 @@ export function areaEntriesMarkdown(
     context.props.area,
     siteUrlFrom(process.env),
   )
+}
+
+/**
+ * Writes the Decisions index as Markdown, newest first: the lead, then each decision linked with its day, its facts,
+ * its sentence and its question; or the empty state while no decision is published.
+ *
+ * {@link decisionsIndexMarkdown} calls it for the Decisions index's Markdown copy; tests call it with plain catalogs.
+ *
+ * @param catalog - The catalog.
+ * @param siteUrl - The site's base address, or nothing while no domain is chosen.
+ * @returns The Decisions index as Markdown, or "Nothing is published yet."
+ *
+ * @example
+ * ```ts
+ * decisionsIndexList(catalog).includes('Question:') // => true
+ * ```
+ */
+export function decisionsIndexList(catalog: Catalog, siteUrl?: string): string {
+  const decisions = decisionsNewestFirst(catalog)
+  // Without a published decision the copy says what the page says
+  if (decisions.length === 0) {
+    return NOTHING_PUBLISHED
+  }
+  const items = decisions
+    .map((decision) => {
+      const facts = `${countWords(decision.variants.length, 'variant', 'variants')} · ${countWords(decision.checks.length, 'check', 'checks')}`
+      const meta =
+        decision.date === undefined ? facts : `${decision.date}, ${facts}`
+      return `- ${markdownLink(decision.title, absoluteAddress(decision.address, siteUrl))} (${meta}): ${decision.description} Question: ${decision.question}`
+    })
+    .join('\n')
+  return `${DECISIONS_INDEX_LEAD}\n\n${items}`
+}
+
+/**
+ * Blume's serializer for `<DecisionsIndex />`: the Decisions index as Markdown, so that `/decisions.md` and `llms.txt`
+ * carry every decision with its day and question and no component tag.
+ *
+ * `blume.config.ts` registers it under `agents.markdownComponents`.
+ *
+ * @returns The Decisions index as Markdown (see {@link decisionsIndexList}).
+ *
+ * @example
+ * ```ts
+ * decisionsIndexMarkdown().includes('/decisions/') // => true
+ * ```
+ */
+export function decisionsIndexMarkdown(): string {
+  return decisionsIndexList(loadCatalog(), siteUrlFrom(process.env))
+}
+
+/**
+ * Writes the A to Z index as Markdown, grouped by letter: the lead, then each letter heading and every entry and
+ * other-name pointer under it; or the empty state while no entry is published.
+ *
+ * {@link aToZMarkdown} calls it for the A to Z index's Markdown copy; tests call it with plain catalogs.
+ *
+ * @param catalog - The catalog.
+ * @param siteUrl - The site's base address, or nothing while no domain is chosen.
+ * @returns The A to Z index as Markdown, or "Nothing is published yet."
+ *
+ * @example
+ * ```ts
+ * aToZList(catalog).includes('## D\n\n- [Drawer]') // => true
+ * ```
+ */
+export function aToZList(catalog: Catalog, siteUrl?: string): string {
+  const view = aToZView(catalog)
+  // Without a published entry the copy says what the page says
+  if (view.groups.length === 0) {
+    return NOTHING_PUBLISHED
+  }
+  const sections = view.groups.map((group) => {
+    const rows = group.rows
+      .map((row) => {
+        const address = absoluteAddress(row.address, siteUrl)
+        return row.kind === 'pointer'
+          ? `- ${row.name} -> ${markdownLink(row.note, address)}`
+          : `- ${markdownLink(row.name, address)} (${row.note})`
+      })
+      .join('\n')
+    return `## ${group.letter}\n\n${rows}`
+  })
+  return [view.lead, ...sections].join('\n\n')
+}
+
+/**
+ * Blume's serializer for `<AToZ />`: the A to Z index as Markdown, so that `/atlas/a-z.md` and `llms.txt` carry every
+ * name by letter and no component tag.
+ *
+ * `blume.config.ts` registers it under `agents.markdownComponents`.
+ *
+ * @returns The A to Z index as Markdown (see {@link aToZList}).
+ *
+ * @example
+ * ```ts
+ * aToZMarkdown().includes('## D') // => true
+ * ```
+ */
+export function aToZMarkdown(): string {
+  return aToZList(loadCatalog(), siteUrlFrom(process.env))
 }
