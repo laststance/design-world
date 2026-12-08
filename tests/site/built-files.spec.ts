@@ -73,7 +73,7 @@ test('finds a sentence split by <br> inside an iframe srcdoc and catches files n
   expect(result.fileCount).toBe(2)
   expect(result.found).toEqual([
     'index.html: hidden in a drawer panel',
-    'secret-draft-id/index.html: /(?<![\\w-])secret-draft-id(?![\\w-])/u',
+    'secret-draft-id/index.html: /(?<![\\w-])\\x73ecret\\x2ddraft\\x2did(?![\\w-])/u',
   ])
 })
 

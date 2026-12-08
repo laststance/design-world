@@ -1405,6 +1405,14 @@ test('requests only the visible variant still on initial load and defers hidden 
   )
   const initialStills = [...requestedStills]
   await page.getByRole('tab', { name: 'Push' }).click()
+  await expect(page.getByRole('tab', { name: 'Push' })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  )
+  await expect(page.locator('.stage-frame')).toHaveAttribute(
+    'src',
+    /\/specimens\/drawer--push\?/u,
+  )
   await expect(page.locator('.stage-view')).toHaveAttribute(
     'data-phase',
     'ready',
@@ -1412,5 +1420,5 @@ test('requests only the visible variant still on initial load and defers hidden 
 
   // Assert
   expect(initialStills).toEqual(['/stills/drawer--overlay.png'])
-  expect(requestedStills).toContain('/stills/drawer--push.png')
+  await expect.poll(() => requestedStills).toContain('/stills/drawer--push.png')
 })
