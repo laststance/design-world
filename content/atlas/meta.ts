@@ -20,8 +20,9 @@ import { liveAreas, loadCatalog } from '../../lib/catalog.ts'
  * ```
  */
 function atlasFolderMeta(): { readonly pages: string[] } {
+  const areas = liveAreas(loadCatalog()).map((area) => area.id)
   return {
-    pages: liveAreas(loadCatalog()).map((area) => area.id),
+    pages: areas.length > 0 ? ['a-z', ...areas] : [],
   }
 }
 

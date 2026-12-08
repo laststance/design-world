@@ -7,6 +7,7 @@ import {
   specimenAddress,
   stillAddress,
   variantDataAddress,
+  VARIANTS_DATA_ADDRESS,
 } from '../../lib/catalog.ts'
 import type { Catalog } from '../../lib/catalog.ts'
 import { markdownLink } from '../../lib/markdown.ts'
@@ -105,8 +106,12 @@ export function agentAddressRows(catalog: Catalog): AgentAddressRow[] {
       "A manifest of the agent-facing files the site has, with the pattern of a page's Markdown address",
     ],
     [
+      VARIANTS_DATA_ADDRESS,
+      'Every shown variant as JSON: its id, entry, platform, origin and the addresses of its JSON file, entry page and specimen',
+    ],
+    [
       variantDataAddress(variant.id),
-      'One variant as JSON: what its entry is used for, its checks, its platform and the addresses of its entry page and its specimen',
+      'One variant as JSON: its schema version, what its entry is used for, its checks, its platform and the addresses of its entry page and its specimen',
     ],
     [
       specimenAddress(variant.id),
