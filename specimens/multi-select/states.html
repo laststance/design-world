@@ -9,64 +9,68 @@
     <section class="cell wide">
       <h2 class="state">Open, with choices</h2>
       <p class="note">
-        Tick or untick rows. Each choice becomes a chip in the field, and the
-        line below counts them.
+        Press the field to open the list, tick or untick rows, and press Escape
+        to close. Each choice becomes a chip in the field, and the line below
+        counts them.
       </p>
       <div class="ms">
-        <details open>
-          <summary class="trg">
-            <span class="ph">Choose labels</span
-            ><span class="chip ca">Design</span
-            ><span class="chip cb">Billing</span
-            ><span class="chip cc">Urgent</span
-            ><span class="chip cd">Archive</span
-            ><span class="chev" aria-hidden="true"></span>
-          </summary>
-          <ul class="lst">
-            <li>
-              <label class="rw"
-                ><input
-                  class="vh"
-                  type="checkbox"
-                  name="m1"
-                  value="a"
-                  checked
-                /><span class="bx" aria-hidden="true"></span
-                ><span>Design</span></label
-              >
-            </li>
-            <li>
-              <label class="rw"
-                ><input class="vh" type="checkbox" name="m1" value="b" /><span
-                  class="bx"
-                  aria-hidden="true"
-                ></span
-                ><span>Billing</span></label
-              >
-            </li>
-            <li>
-              <label class="rw"
-                ><input
-                  class="vh"
-                  type="checkbox"
-                  name="m1"
-                  value="c"
-                  checked
-                /><span class="bx" aria-hidden="true"></span
-                ><span>Urgent</span></label
-              >
-            </li>
-            <li>
-              <label class="rw"
-                ><input class="vh" type="checkbox" name="m1" value="d" /><span
-                  class="bx"
-                  aria-hidden="true"
-                ></span
-                ><span>Archive</span></label
-              >
-            </li>
-          </ul>
-        </details>
+        <button
+          type="button"
+          class="trg"
+          popovertarget="ms-list"
+          popovertargetaction="toggle"
+        >
+          <span class="ph">Choose labels</span
+          ><span class="chip ca">Design</span
+          ><span class="chip cb">Billing</span
+          ><span class="chip cc">Urgent</span
+          ><span class="chip cd">Archive</span
+          ><span class="chev" aria-hidden="true"></span>
+        </button>
+        <ul class="lst" id="ms-list" popover="auto">
+          <li>
+            <label class="rw"
+              ><input
+                class="vh"
+                type="checkbox"
+                name="m1"
+                value="a"
+                checked
+              /><span class="bx" aria-hidden="true"></span
+              ><span>Design</span></label
+            >
+          </li>
+          <li>
+            <label class="rw"
+              ><input class="vh" type="checkbox" name="m1" value="b" /><span
+                class="bx"
+                aria-hidden="true"
+              ></span
+              ><span>Billing</span></label
+            >
+          </li>
+          <li>
+            <label class="rw"
+              ><input
+                class="vh"
+                type="checkbox"
+                name="m1"
+                value="c"
+                checked
+              /><span class="bx" aria-hidden="true"></span
+              ><span>Urgent</span></label
+            >
+          </li>
+          <li>
+            <label class="rw"
+              ><input class="vh" type="checkbox" name="m1" value="d" /><span
+                class="bx"
+                aria-hidden="true"
+              ></span
+              ><span>Archive</span></label
+            >
+          </li>
+        </ul>
         <p class="sum"></p>
       </div>
     </section>
@@ -339,7 +343,7 @@
       border-color: #e5e5e5;
     }
   }
-  .sp details[open] > .trg,
+  .sp .ms:has(.lst:popover-open) > .trg,
   .sp .trg.on {
     border-color: #7cb7ff;
   }
@@ -359,7 +363,7 @@
     transform: rotate(45deg);
   }
   .sp .chev.up,
-  .sp details[open] .chev {
+  .sp .ms:has(.lst:popover-open) .chev {
     margin-top: 4px;
     transform: rotate(225deg);
   }
@@ -399,6 +403,21 @@
     border: 1px solid #5a5a5a;
     border-radius: 10px;
     background: #1c1c1c;
+  }
+  .sp .lst[popover]:not(:popover-open) {
+    display: none;
+  }
+  .sp .lst[popover] {
+    width: min(22rem, calc(100vw - 32px));
+    max-height: calc(100dvh - 32px);
+    margin: auto;
+    padding: 0;
+    overflow: auto;
+    color: #f5f5f5;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+  }
+  .sp .lst[popover]::backdrop {
+    background: rgba(0, 0, 0, 0.45);
   }
   .sp .rw {
     display: flex;
@@ -548,13 +567,13 @@
 
   /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
   @media (hover: hover) {
-    .sp summary.trg:hover:not(:disabled, [aria-disabled='true']) {
+    .sp button.trg:hover:not(:disabled, [aria-disabled='true']) {
       filter: brightness(1.12);
     }
   }
   @media (prefers-reduced-motion: no-preference) {
     .sp label.opt,
-    .sp summary.trg {
+    .sp button.trg {
       transition:
         filter 150ms ease-out,
         background-color 150ms ease-out,
@@ -564,7 +583,7 @@
     }
   }
 
-  .sp summary.trg:active:not(:disabled, [aria-disabled='true']) {
+  .sp button.trg:active:not(:disabled, [aria-disabled='true']) {
     filter: brightness(0.82);
   }
   /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): the label that draws a check box or radio answers a mouse with a press a shade darker, after the hover, an ease over 150ms where motion is welcome. */

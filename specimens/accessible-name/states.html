@@ -267,7 +267,7 @@
       <p class="note">
         When a control has more than one source, the first in this list wins.
       </p>
-      <details class="dt">
+      <details data-layout-motion="grid-template-rows" class="dt">
         <summary>
           Show the order<svg
             class="chev"
@@ -601,5 +601,26 @@
   .sp button.btn:active:not(:disabled, [aria-disabled='true']),
   .sp details.dt summary:active:not(:disabled, [aria-disabled='true']) {
     filter: brightness(0.82);
+  }
+
+  /* Fold (DESIGN.md, "Motion and place in a specimen"): a <details> folds on a grid track over 200ms, one step under reduce, with room for focus rings. */
+  details::details-content {
+    display: grid;
+    grid-template-rows: 0fr;
+  }
+  details[open]::details-content {
+    grid-template-rows: 1fr;
+  }
+  details > :not(summary) {
+    min-height: 0;
+    overflow: clip;
+    overflow-clip-margin: 6px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    details::details-content {
+      transition:
+        grid-template-rows 200ms ease-out,
+        content-visibility 200ms allow-discrete;
+    }
   }
 </style>

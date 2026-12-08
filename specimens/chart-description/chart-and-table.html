@@ -80,7 +80,7 @@
           Library visits by weekday. Thursday is the busiest day.
         </figcaption>
       </figure>
-      <details class="data">
+      <details data-layout-motion="grid-template-rows" class="data">
         <summary>
           <svg
             class="chev"
@@ -93,39 +93,41 @@
             <path d="M4 2l4 4-4 4" /></svg
           ><span>Show the figures as a table</span>
         </summary>
-        <table>
-          <caption class="vh">
-            Library visits by weekday
-          </caption>
-          <thead>
-            <tr>
-              <th scope="col">Day</th>
-              <th scope="col">Visits</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th scope="row">Monday</th>
-              <td>120</td>
-            </tr>
-            <tr>
-              <th scope="row">Tuesday</th>
-              <td>180</td>
-            </tr>
-            <tr>
-              <th scope="row">Wednesday</th>
-              <td>150</td>
-            </tr>
-            <tr>
-              <th scope="row">Thursday</th>
-              <td>210</td>
-            </tr>
-            <tr>
-              <th scope="row">Friday</th>
-              <td>90</td>
-            </tr>
-          </tbody>
-        </table>
+        <div class="data-body">
+          <table>
+            <caption class="vh">
+              Library visits by weekday
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Day</th>
+                <th scope="col">Visits</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Monday</th>
+                <td>120</td>
+              </tr>
+              <tr>
+                <th scope="row">Tuesday</th>
+                <td>180</td>
+              </tr>
+              <tr>
+                <th scope="row">Wednesday</th>
+                <td>150</td>
+              </tr>
+              <tr>
+                <th scope="row">Thursday</th>
+                <td>210</td>
+              </tr>
+              <tr>
+                <th scope="row">Friday</th>
+                <td>90</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </details>
       <p class="note">
         The exact figures sit in a real table that opens under the chart, in the
@@ -367,10 +369,31 @@
   }
   @media (prefers-reduced-motion: no-preference) {
     .sp .data .chev {
-      transition: transform 0.15s ease;
+      transition: transform 200ms ease-out;
     }
     .sp .data summary {
       transition: background-color 0.15s ease;
+    }
+  }
+
+  /* Fold (DESIGN.md, "Motion and place in a specimen"): a <details> folds on a grid track over 200ms, one step under reduce, with room for focus rings. */
+  details::details-content {
+    display: grid;
+    grid-template-rows: 0fr;
+  }
+  details[open]::details-content {
+    grid-template-rows: 1fr;
+  }
+  details > :not(summary) {
+    min-height: 0;
+    overflow: clip;
+    overflow-clip-margin: 6px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    details::details-content {
+      transition:
+        grid-template-rows 200ms ease-out,
+        content-visibility 200ms allow-discrete;
     }
   }
 </style>

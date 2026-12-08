@@ -22,7 +22,7 @@
         <ol class="crumbs sep">
           <li><a href="#sp-top">Home</a></li>
           <li class="more">
-            <details>
+            <details data-layout-motion="grid-template-rows">
               <summary aria-label="Show 2 hidden levels">…</summary>
               <ul class="inner">
                 <li><a href="#sp-top">Projects</a></li>
@@ -288,11 +288,13 @@
     border-width: 2px 2px 0 0;
     transform: rotate(45deg);
   }
-  .more .inner {
+  .more details::details-content {
     position: absolute;
     top: 100%;
     left: 0;
     z-index: 1;
+  }
+  .more .inner {
     min-width: 10rem;
     margin: 4px 0 0;
     padding: 4px;
@@ -315,7 +317,7 @@
         opacity 150ms ease-out;
     }
     .sp li.more summary::after {
-      transition: transform 150ms ease-out;
+      transition: transform 200ms ease-out;
     }
   }
 
@@ -323,5 +325,26 @@
   .sp li.more summary:active:not(:disabled, [aria-disabled='true']),
   .sp ol.crumbs.chev a:active:not(:disabled, [aria-disabled='true']) {
     filter: brightness(0.82);
+  }
+
+  /* Fold (DESIGN.md, "Motion and place in a specimen"): a <details> folds on a grid track over 200ms, one step under reduce, with room for focus rings. */
+  details::details-content {
+    display: grid;
+    grid-template-rows: 0fr;
+  }
+  details[open]::details-content {
+    grid-template-rows: 1fr;
+  }
+  details > :not(summary) {
+    min-height: 0;
+    overflow: clip;
+    overflow-clip-margin: 6px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    details::details-content {
+      transition:
+        grid-template-rows 200ms ease-out,
+        content-visibility 200ms allow-discrete;
+    }
   }
 </style>
