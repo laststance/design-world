@@ -5,6 +5,8 @@
  * components only draw what {@link authenticationReducer} has decided. Nothing is sent anywhere.
  */
 
+import { countWords } from '../../lib/count-words.ts'
+
 /** The three forms, in the order the page shows them. */
 export type FormId = 'blocked' | 'allowed' | 'code'
 
@@ -333,7 +335,7 @@ export function pasteNoteOf(
   const arrived =
     result.characters === 0
       ? 'The clipboard held no text, so nothing arrived.'
-      : `${String(result.characters)} characters arrived in one piece.`
+      : `${countWords(result.characters, 'character', 'characters')} arrived in one piece.`
   return `Paste accepted: ${arrived} ${reason.charAt(0).toUpperCase()}${reason.slice(1)}`
 }
 

@@ -1,6 +1,4 @@
 - main:
-  - heading "Feed" [level=1]
-  - paragraph: A feed loads more articles as you go. Tab to an article, then press Page Down to move through them.
   - paragraph:
     - text: "State:"
     - strong: Idle

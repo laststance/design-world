@@ -1,6 +1,4 @@
 - main:
-  - heading "Odometer" [level=1]
-  - paragraph: Change the value and each digit that changes rolls to its new digit. Use the buttons, or type in the field and use its arrow keys.
   - paragraph:
     - text: "State:"
     - strong: Idle

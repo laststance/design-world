@@ -36,7 +36,7 @@
           >
         </div>
       </fieldset>
-      <details class="add">
+      <details data-layout-motion="grid-template-rows" class="add">
         <summary>Add a new method</summary>
         <div class="form">
           <label class="fld"
@@ -449,7 +449,7 @@
   /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
   @media (prefers-reduced-motion: no-preference) {
     .sp .add summary::after {
-      transition: transform 150ms ease-out;
+      transition: transform 200ms ease-out;
     }
     .sp details.add summary,
     .sp a.btn.primary {
@@ -484,6 +484,27 @@
         border-color 150ms ease-out,
         box-shadow 150ms ease-out,
         color 150ms ease-out;
+    }
+  }
+
+  /* Fold (DESIGN.md, "Motion and place in a specimen"): a <details> folds on a grid track over 200ms, one step under reduce, with room for focus rings. */
+  details::details-content {
+    display: grid;
+    grid-template-rows: 0fr;
+  }
+  details[open]::details-content {
+    grid-template-rows: 1fr;
+  }
+  details > :not(summary) {
+    min-height: 0;
+    overflow: clip;
+    overflow-clip-margin: 6px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    details::details-content {
+      transition:
+        grid-template-rows 200ms ease-out,
+        content-visibility 200ms allow-discrete;
     }
   }
 </style>

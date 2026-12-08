@@ -76,7 +76,7 @@
             <li><a href="#sp-top">Projects</a></li>
             <li><a href="#sp-top">Invoices</a></li>
             <li>
-              <details open>
+              <details data-layout-motion="grid-template-rows" open>
                 <summary>
                   More
                   <svg class="ic chev" viewBox="0 0 20 20" aria-hidden="true">
@@ -417,10 +417,10 @@
       transition: background-color 0.15s ease;
     }
     .sp .chev {
-      transition: transform 0.15s ease;
+      transition: transform 200ms ease-out;
     }
     .sp .menu summary::after {
-      transition: transform 0.15s ease;
+      transition: transform 200ms ease-out;
     }
   }
 
@@ -453,5 +453,26 @@
       linear-gradient(to left, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0))
         100% 0 / 14px 100% no-repeat scroll,
       #0f0f0f;
+  }
+
+  /* Fold (DESIGN.md, "Motion and place in a specimen"): a <details> folds on a grid track over 200ms, one step under reduce, with room for focus rings. */
+  details::details-content {
+    display: grid;
+    grid-template-rows: 0fr;
+  }
+  details[open]::details-content {
+    grid-template-rows: 1fr;
+  }
+  details > :not(summary) {
+    min-height: 0;
+    overflow: clip;
+    overflow-clip-margin: 6px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    details::details-content {
+      transition:
+        grid-template-rows 200ms ease-out,
+        content-visibility 200ms allow-discrete;
+    }
   }
 </style>

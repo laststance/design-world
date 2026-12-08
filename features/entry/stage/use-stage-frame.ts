@@ -120,6 +120,15 @@ export function useStageFrame(input: {
     })
   }, [variantId, isWaitingForPlay, attempt, viewId])
 
+  const activeToken = tokenOf(state)
+  // A history-restored frame in WebKit can already hold an earlier visit's document before onLoad or ready fires
+  useEffect(() => {
+    // Check once the newly created frame is attached for the current load token
+    if (state.phase === 'loading' && frameRef.current !== null) {
+      giveFrameItsAddress(frameRef.current)
+    }
+  }, [state.phase, activeToken, frameRef])
+
   // The frame turns inert at once, and focus goes to "Operate the specimen", back in its place: the way out of an Escape
   // inside the specimen, and of "Leave the specimen"
   const leaveFocusingOperate = (focusOptions: FocusOptions): void => {

@@ -1,6 +1,4 @@
 - main:
-  - heading "Anticipation" [level=1]
-  - paragraph: A small move the other way, just before the main move, tells the eye what is about to happen. Press Go to play both icons, then compare.
   - group "Icon":
     - text: Icon
     - button "At rest" [pressed]

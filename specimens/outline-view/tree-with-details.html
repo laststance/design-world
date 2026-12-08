@@ -65,7 +65,7 @@
         </div>
         <ul class="root" aria-label="Documents, as built">
           <li class="d1">
-            <details open>
+            <details data-layout-motion="grid-template-rows" open>
               <summary class="row">
                 <span class="nm"
                   ><span class="ic dir" aria-hidden="true"></span>Guide</span
@@ -1136,6 +1136,27 @@
         border-color 150ms ease-out,
         box-shadow 150ms ease-out,
         color 150ms ease-out;
+    }
+  }
+
+  /* Fold (DESIGN.md, "Motion and place in a specimen"): a <details> folds on a grid track over 200ms, one step under reduce, with room for focus rings. */
+  details::details-content {
+    display: grid;
+    grid-template-rows: 0fr;
+  }
+  details[open]::details-content {
+    grid-template-rows: 1fr;
+  }
+  details > :not(summary) {
+    min-height: 0;
+    overflow: clip;
+    overflow-clip-margin: 6px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    details::details-content {
+      transition:
+        grid-template-rows 200ms ease-out,
+        content-visibility 200ms allow-discrete;
     }
   }
 </style>

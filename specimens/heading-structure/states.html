@@ -29,7 +29,7 @@
       <ul class="tree">
         <li class="o"><span class="tg">h1</span> Invoices overview</li>
         <li class="m2">
-          <details class="dt" open>
+          <details data-layout-motion="grid-template-rows" class="dt" open>
             <summary>
               <span class="tg">h2</span> Open invoices<svg
                 class="chev"
@@ -449,5 +449,26 @@
 
   .sp details.dt summary:active:not(:disabled, [aria-disabled='true']) {
     filter: brightness(0.82);
+  }
+
+  /* Fold (DESIGN.md, "Motion and place in a specimen"): a <details> folds on a grid track over 200ms, one step under reduce, with room for focus rings. */
+  details::details-content {
+    display: grid;
+    grid-template-rows: 0fr;
+  }
+  details[open]::details-content {
+    grid-template-rows: 1fr;
+  }
+  details > :not(summary) {
+    min-height: 0;
+    overflow: clip;
+    overflow-clip-margin: 6px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    details::details-content {
+      transition:
+        grid-template-rows 200ms ease-out,
+        content-visibility 200ms allow-discrete;
+    }
   }
 </style>

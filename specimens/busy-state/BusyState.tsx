@@ -112,6 +112,7 @@ export default function BusyState(): ReactElement {
   return (
     <AppScreen>
       <PickerPage
+        hideHeadWhenFramed
         lead="Load the results with each marking and read what a screen reader would say about the list."
         title="Busy state"
       >

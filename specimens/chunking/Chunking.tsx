@@ -79,14 +79,14 @@ export default function Chunking(): ReactElement {
   return (
     <AppScreen>
       <div className={PAGE_CLASS}>
-        <header className="flex flex-col gap-1">
+        <header className="flex flex-col gap-1" data-specimen-head="">
           <h1 className="text-xl font-semibold text-neutral-50">Chunking</h1>
           <p data-specimen-intro className="text-sm text-neutral-300">
             Study each made-up code for {STUDY_SECONDS} seconds, then type it
             from memory. The page marks every digit that is right in place.
           </p>
-          <p className="text-xs text-neutral-300">{ORDER_SENTENCE}</p>
         </header>
+        <p className="text-xs text-neutral-300">{ORDER_SENTENCE}</p>
         <div className={STATUS_PANEL_CLASS}>
           <p className="text-xs text-neutral-300">
             State:{' '}

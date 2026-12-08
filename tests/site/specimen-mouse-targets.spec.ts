@@ -124,3 +124,32 @@ for (const variantId of VARIANTS) {
     })
   }
 }
+
+test('with a mouse the scan measures a pointer-none specimen input by its label: a 30 px choice fails and a 40 px choice passes', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.setContent(`
+    <style>
+      .sp input.vh { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
+      .sp label { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 80px; }
+    </style>
+    <body style="margin: 0">
+      <main class="sp">
+        <label style="height: 30px"><input class="vh" type="radio" name="g" checked>Small</label>
+        <label style="height: 40px"><input class="vh" type="radio" name="g">Enough</label>
+      </main>
+    </body>`)
+
+  // Act
+  const areas = await measureHitAreas(page.locator('html'), {
+    minimum: MOUSE_TARGET_PX,
+  })
+
+  // Assert
+  expect(areas.map((area) => [area.hit.height, area.isEnough])).toEqual([
+    [30, false],
+    [40, true],
+  ])
+})

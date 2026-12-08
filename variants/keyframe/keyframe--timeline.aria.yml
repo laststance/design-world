@@ -1,6 +1,4 @@
 - main:
-  - heading "Keyframe" [level=1]
-  - paragraph: "Each diamond pins the box's position and opacity at one time. Drag a diamond or the playhead, or focus one and use the arrow keys: the frames between the diamonds are worked out for you."
   - paragraph:
     - text: "State:"
     - strong: Reduced motion

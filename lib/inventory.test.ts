@@ -6,6 +6,7 @@ import {
   destinationsOf,
   entriesCalled,
   foldName,
+  namesMatch,
   namesOf,
   parseInventory,
   readInventory,
@@ -266,7 +267,7 @@ test('no two rows share a name or a spelling, whatever the letter case, the spac
   )
 
   // Assert
-  expect(foldedNames).toHaveLength(6361)
+  expect(foldedNames).toHaveLength(7112)
   expect(repeated).toEqual([])
 })
 
@@ -299,6 +300,14 @@ test('every row names at least one https page, each of a source the file lists',
     'wai-aria-apg',
     'laws-of-ux',
     'mdn',
+    'wcag-2-2',
+    'mobbin',
+    'page-flows',
+    'twenty-first-dev',
+    'land-book',
+    'layers',
+    'v0-templates',
+    'mui-storybook',
     'entries-cited',
   ])
   expect(rowsWithoutAPage).toEqual([])
@@ -354,7 +363,7 @@ test('every live entry of the Atlas is named by a row: its title or one of its o
   expect(entriesNoRowNames.map((entry) => entry.id)).toEqual([])
 })
 
-test('the inventory holds 2343 rows, from the 2844 pages of 12 sources', () => {
+test('the inventory holds 3175 rows, from the 3978 pages of 20 sources, exceeding the v99 target of 3000 rows', () => {
   // Arrange
   const inventory = readInventory()
 
@@ -362,9 +371,10 @@ test('the inventory holds 2343 rows, from the 2844 pages of 12 sources', () => {
   const pages = inventory.rows.flatMap((row) => row.sources)
 
   // Assert
-  expect(inventory.rows).toHaveLength(2343)
-  expect(pages).toHaveLength(2844)
-  expect(inventory.sources).toHaveLength(12)
+  expect(inventory.rows).toHaveLength(3175)
+  expect(inventory.rows.length).toBeGreaterThanOrEqual(3000)
+  expect(pages).toHaveLength(3978)
+  expect(inventory.sources).toHaveLength(20)
 })
 
 test('the inventory holds this many rows of each of the goal’s thirteen kinds of name', () => {
@@ -395,23 +405,23 @@ test('the inventory holds this many rows of each of the goal’s thirteen kinds 
 
   // Assert
   expect(rowsOfEachCategory).toEqual({
-    techniques: 369,
-    components: 510,
-    patterns: 179,
-    colour: 120,
-    'device-optimisation': 55,
-    'interaction-moments': 127,
-    layout: 302,
+    techniques: 372,
+    components: 649,
+    patterns: 270,
+    colour: 128,
+    'device-optimisation': 84,
+    'interaction-moments': 225,
+    layout: 345,
     typography: 210,
-    'css-effects': 95,
-    animation: 153,
-    'page-types': 11,
+    'css-effects': 97,
+    animation: 157,
+    'page-types': 317,
     'ux-laws': 33,
-    accessibility: 179,
+    accessibility: 288,
   })
 })
 
-test('the inventory holds 546 rows that have a destination in the Atlas, 21 of them with more than one entry', () => {
+test('the inventory holds 576 rows that have a destination in the Atlas, 20 of them with more than one entry', () => {
   // Arrange
   const catalog = catalogOnce()
   const inventory = readInventory()
@@ -420,11 +430,11 @@ test('the inventory holds 546 rows that have a destination in the Atlas, 21 of t
   const destinations = inventory.rows.map((row) => destinationsOf(catalog, row))
 
   // Assert
-  expect(destinations.filter((entries) => entries.length > 0)).toHaveLength(546)
-  expect(destinations.filter((entries) => entries.length > 1)).toHaveLength(21)
+  expect(destinations.filter((entries) => entries.length > 0)).toHaveLength(576)
+  expect(destinations.filter((entries) => entries.length > 1)).toHaveLength(20)
 })
 
-test('this many rows are held by one source, by two, and so on up to nine', () => {
+test('this many rows are held by one source, by two, and so on up to eleven', () => {
   // Arrange
   const inventory = readInventory()
 
@@ -438,15 +448,17 @@ test('this many rows are held by one source, by two, and so on up to nine', () =
 
   // Assert
   expect(rowsBySourceCount).toEqual({
-    1: 2094,
-    2: 160,
-    3: 42,
-    4: 16,
-    5: 12,
-    6: 10,
-    7: 6,
-    8: 1,
-    9: 2,
+    1: 2816,
+    2: 222,
+    3: 63,
+    4: 25,
+    5: 14,
+    6: 11,
+    7: 9,
+    8: 9,
+    9: 3,
+    10: 1,
+    11: 2,
   })
 })
 
@@ -471,14 +483,117 @@ test('each source holds this many rows of the inventory: a source with two pages
     'component-gallery': 60,
     'material-3': 47,
     'apple-hig': 120,
-    primer: 62,
-    atlassian: 77,
+    primer: 72,
+    atlassian: 89,
     bootstrap: 76,
-    'wai-aria-apg': 29,
+    'wai-aria-apg': 36,
     'laws-of-ux': 30,
-    mdn: 992,
-    'entries-cited': 27,
+    mdn: 1225,
+    'wcag-2-2': 78,
+    mobbin: 538,
+    'page-flows': 39,
+    'twenty-first-dev': 78,
+    'land-book': 20,
+    layers: 28,
+    'v0-templates': 8,
+    'mui-storybook': 41,
+    'entries-cited': 22,
   })
+})
+
+test('accounts for every one of the twelve galleries on /galleries as either a read source or an unreadable source with concrete evidence (#44)', () => {
+  // Arrange
+  const catalog = catalogOnce()
+  const inventory = readInventory()
+  const readHosts = new Set(
+    inventory.sources.map((source) => new URL(source.index).hostname),
+  )
+  const unreadableHosts = new Set(
+    inventory.unreadableSources.map((source) => new URL(source.url).hostname),
+  )
+
+  // Act
+  const unaccounted = catalog.galleries
+    .filter((gallery) => {
+      const host = new URL(gallery.url).hostname
+      return !readHosts.has(host) && !unreadableHosts.has(host)
+    })
+    .map((gallery) => gallery.id)
+  const unreadableIds = inventory.unreadableSources.map((source) => source.id)
+
+  // Assert
+  expect(unaccounted).toEqual([])
+  expect(unreadableIds).toEqual([
+    'dribbble',
+    'refero',
+    'godly',
+    'web-motion-catalog',
+    'land-book-html',
+  ])
+  expect(
+    inventory.unreadableSources.every((source) => source.reason.length > 20),
+  ).toBe(true)
+})
+
+test('Captions leads only to captions and never to shopping-cart-page via its all-caps CART spelling, while Shopping cart page leads to shopping-cart-page (#54)', () => {
+  // Arrange
+  const catalog = catalogOnce()
+  const inventory = readInventory()
+  const captionsRow = inventory.rows.find((row) => row.name === 'Captions')
+  const cartRow = inventory.rows.find(
+    (row) => row.name === 'Shopping cart page',
+  )
+
+  // Act
+  const captionsDestinations =
+    captionsRow === undefined
+      ? []
+      : destinationsOf(catalog, captionsRow).map((entry) => entry.id)
+  const cartDestinations =
+    cartRow === undefined
+      ? []
+      : destinationsOf(catalog, cartRow).map((entry) => entry.id)
+
+  // Assert
+  expect(captionsRow?.spellings).toContain('CART')
+  expect(captionsDestinations).toEqual(['captions'])
+  expect(cartDestinations).toEqual(['shopping-cart-page'])
+})
+
+test('matches all-caps acronyms only against all-caps acronyms while still folding case and punctuation on ordinary names (#54)', () => {
+  // Arrange
+  const catalog = catalogOnce()
+  const fabRow: InventoryRow = {
+    name: 'Action',
+    category: 'components',
+    spellings: ['FAB'],
+    sources: [{ source: 'mdn', url: 'https://developer.mozilla.org/' }],
+  }
+  const cartAcronymRow: InventoryRow = {
+    name: 'Realtime transcript',
+    category: 'accessibility',
+    spellings: ['CART'],
+    sources: [{ source: 'mdn', url: 'https://developer.mozilla.org/' }],
+  }
+
+  // Act
+  const fabDestinations = destinationsOf(catalog, fabRow).map(
+    (entry) => entry.id,
+  )
+  const cartAcronymDestinations = destinationsOf(catalog, cartAcronymRow).map(
+    (entry) => entry.id,
+  )
+  const checks = [
+    namesMatch('CART', 'Cart'),
+    namesMatch('CART', 'CART'),
+    namesMatch('Box shadow', 'box-shadow'),
+    namesMatch('Side sheets', 'SIDE SHEETS'),
+  ]
+
+  // Assert
+  expect(fabDestinations).toEqual(['floating-action-button'])
+  expect(cartAcronymDestinations).toEqual([])
+  expect(checks).toEqual([false, true, true, true])
 })
 
 test('a name written with other letter case, spaces or punctuation than the row writes it leads to the same live entry', () => {
@@ -620,6 +735,37 @@ test('a row that keeps a definition of a source beside its name is refused: only
 
   // Assert
   expect(read).toThrow(/definition/u)
+})
+
+test('refuses an unreadableSources entry with a non-https address or empty reason', () => {
+  // Arrange
+  const text = JSON.stringify({
+    generatedOn: '2026-12-09',
+    sources: [
+      {
+        id: 'mdn',
+        label: 'MDN Web Docs',
+        index: 'https://developer.mozilla.org/',
+      },
+    ],
+    unreadableSources: [
+      {
+        id: 'dribbble',
+        label: 'Dribbble',
+        url: 'http://dribbble.com/',
+        checkedOn: '2026-12-09',
+        status: 202,
+        reason: '   ',
+      },
+    ],
+    rows: [RIGHT_ROW],
+  })
+
+  // Act
+  const read = () => parseInventory(text)
+
+  // Assert
+  expect(read).toThrow(/unreadableSources/u)
 })
 
 test('folds a name the way the inventory compares names: lowercase, letters and digits only', () => {

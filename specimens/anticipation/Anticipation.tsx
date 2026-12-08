@@ -80,7 +80,7 @@ export default function Anticipation(): ReactElement {
   return (
     <AppScreen>
       <div className={PAGE_CLASS}>
-        <header>
+        <header data-specimen-head="">
           <h1 className={TITLE_CLASS}>Anticipation</h1>
           <p data-specimen-intro className={LEAD_CLASS}>
             A small move the other way, just before the main move, tells the eye

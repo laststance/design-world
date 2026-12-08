@@ -1,6 +1,4 @@
 - main:
-  - heading "Scroll reveal" [level=1]
-  - paragraph: "Scroll the page below: each block fades up about 24 px as it comes in. Focus the page and press Page Down, or use Replay."
   - paragraph:
     - text: "State:"
     - strong: Reduced motion

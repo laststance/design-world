@@ -1,6 +1,4 @@
 - main:
-  - heading "View transition" [level=1]
-  - paragraph: Press a postcard. Its tile moves and grows into the detail view where the browser can animate it, and the page says which path ran.
   - paragraph:
     - text: "State:"
     - strong: List
