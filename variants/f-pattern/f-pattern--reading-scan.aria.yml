@@ -27,6 +27,6 @@
   - heading "At 1280 px" [level=2]
   - paragraph: Wide lines lose readers on the right half after the second band.
   - heading "At 768 px" [level=2]
-  - paragraph: Shorter measures keep the top two sweeps tighter, yet prose still drifts left.
+  - paragraph: Shorter measures keep the top two sweeps tighter, yet body copy still drifts left.
   - heading "At 390 px" [level=2]
   - paragraph: On phones readers still skim the opening words of each paragraph before scrolling.
