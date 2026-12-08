@@ -2,7 +2,8 @@
  * The mechanical production QA: opens every address of the deployed site's sitemap and every specimen page in
  * Chromium, Firefox and WebKit at 390, 768 and 1280 px, and fails on an answer that is not 200, an axe violation,
  * horizontal overflow, a console error or a page error. It writes its result as JSON. The 390 px width is opened as a
- * phone, with a touch screen ({@link contextOptionsOf}); the other two are desktop windows.
+ * phone and the 768 px width as a tablet, both with a touch screen ({@link contextOptionsOf}); 1280 px is a desktop
+ * window.
  *
  * Run it with `pnpm qa:production` (all three engines at once, in one process) or, as the Production QA workflow does,
  * one engine and one share of the addresses at a time (`--engine chromium --shard 2/4`). The rules it judges by are in
@@ -35,6 +36,7 @@ import {
   observationProblems,
   parseQaOptions,
   QA_PHONE_WIDTH_PX,
+  QA_TABLET_WIDTH_PX,
   QA_WIDTHS,
   runVerdict,
   shardOf,
@@ -339,10 +341,12 @@ async function runEngine(
     // One window for each width, whose pages are opened a few at a time; the phone's width is a phone's window
     for (const width of QA_WIDTHS) {
       const context = await browser.newContext(contextOptionsOf(engine, width))
-      // The phone's window must be a touch screen's, or the run would pass what only a touch screen shows
-      if (width === QA_PHONE_WIDTH_PX && !(await hasCoarsePointer(context))) {
+      const isTouchWidth =
+        width === QA_PHONE_WIDTH_PX || width === QA_TABLET_WIDTH_PX
+      // The phone's and tablet's windows must be touch screens, or the run would pass what only a coarse pointer shows
+      if (isTouchWidth && !(await hasCoarsePointer(context))) {
         throw new Error(
-          `The ${engine} window of ${String(width)} px has no coarse pointer: it is no phone's.`,
+          `The ${engine} window of ${String(width)} px has no coarse pointer: it is no touch screen's.`,
         )
       }
       await inParallel(targets, options.concurrency, async (target) => {
