@@ -203,14 +203,17 @@ for (const { id, fills, pressed } of ERROR_FORMS) {
   }
 }
 
-// protects=the legal strip fades out over 200ms for a reader who allows motion, and goes in one frame for one who asked for less; fails_when=the strip goes without a transition on its opacity and its visibility, or one runs under reduced motion; no_claim=the easing curve
+// protects=the legal strip fades out over 200ms with ease-out for a reader who allows motion, and goes in one frame for one who asked for less; fails_when=the strip goes without a transition on its opacity and its visibility, uses ease-in-out instead of ease-out, or runs under reduced motion; no_claim=none
 for (const reducedMotion of ['no-preference', 'reduce'] as const) {
-  test(`closing the legal strip ${reducedMotion === 'reduce' ? 'starts no transition' : 'starts a fade of its opacity and its visibility'} under ${reducedMotion}`, async ({
+  test(`closing the legal strip ${reducedMotion === 'reduce' ? 'starts no transition' : 'starts an ease-out fade of its opacity and its visibility'} under ${reducedMotion}`, async ({
     page,
   }) => {
     // Arrange
     await page.emulateMedia({ reducedMotion })
     await openSpecimen(page, 'banner--legal-strip-dismiss', 1280)
+    const timing = await page
+      .locator('section[aria-label="Terms and data notice"]')
+      .evaluate((element) => getComputedStyle(element).transitionTimingFunction)
     await page.evaluate(() => {
       const started: string[] = []
       Reflect.set(window, 'stripTransitions', started)
@@ -238,11 +241,15 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
     expect(started.toSorted()).toEqual(
       reducedMotion === 'reduce' ? [] : ['opacity', 'visibility'],
     )
+    // Under allowed motion the cross-fade uses ease-out rather than Tailwind's default ease-in-out
+    if (reducedMotion === 'no-preference') {
+      expect(timing).toBe('cubic-bezier(0, 0, 0.2, 1)')
+    }
   })
 }
 
-// protects=the close control of the legal strip stands at the end of the strip's first line on a phone, as the key's sample has it, and not alone on a third row; fails_when=the control wraps under the two rows of links; no_claim=the strip's height, which its words decide
-for (const widthPx of [342, 390]) {
+// protects=the close control of the legal strip stands at the end of the strip's first line on phones and tablets (342, 390, 768px), as the key's sample has it, and not at the end of the links row; fails_when=the control wraps under the text or onto the links row; no_claim=the strip's height, which its words decide
+for (const widthPx of [342, 390, 768]) {
   test(`the close control of the legal strip stands in the first row of the strip at ${String(widthPx)}px`, async ({
     page,
   }) => {

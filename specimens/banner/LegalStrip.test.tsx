@@ -142,3 +142,17 @@ test('a press on a link of the strip says the page stays where it is', async () 
     'The page stays where it is. A real link opens that document.',
   )
 })
+
+test('the strip keeps its two-column grid below lg so the close button stays on the first line at 768px, and fades with ease-out', async () => {
+  // Arrange
+  await drawSpecimen('open')
+
+  // Act
+  const strip = container.querySelector('section[aria-label]')
+
+  // Assert
+  expect(strip?.className).toContain('grid-cols-[minmax(0,1fr)_auto]')
+  expect(strip?.className).toContain('lg:flex')
+  expect(strip?.className).not.toContain('md:flex')
+  expect(strip?.className).toContain('motion-safe:ease-out')
+})

@@ -72,3 +72,77 @@ test('the count chip is still named "+3 more collaborators" in the accessibility
   // Assert
   await expect(chip).toMatchAriaSnapshot('- group: +3 more collaborators')
 })
+
+// One test for each width so overlapping initials stay completely uncovered at every avatar size
+for (const width of [390, 768, 1280]) {
+  test(`at ${String(width)} px every overlapping face keeps both initials wholly to the left of the next circle at 44, 36 and 28 px`, async ({
+    page,
+  }) => {
+    // Arrange
+    await openAvatarGroup(page, width)
+
+    // Act
+    const clipped = await page.evaluate(() => {
+      const faults: string[] = []
+      // Every avatar stack that shows visible initials (excluding the blank same-colour ring demo)
+      for (const stack of document.querySelectorAll('.sp .stack')) {
+        const avatars = Array.from(stack.children).filter((child) =>
+          child.matches('.av:not(.same):not(.cnt)'),
+        )
+        // Compare each covered avatar's text glyph right edge against the left edge of its next sibling
+        for (const avatar of avatars) {
+          const next = avatar.nextElementSibling
+          const nextCircle =
+            next?.matches('details.more') === true
+              ? next.querySelector('summary.chip')
+              : next
+          const textNode = avatar.firstChild
+          // Skip uncovered trailing circles or non-text children
+          if (nextCircle === null || textNode === null) {
+            continue
+          }
+          const range = document.createRange()
+          range.selectNodeContents(textNode)
+          const textRect = range.getBoundingClientRect()
+          const nextRect = nextCircle.getBoundingClientRect()
+          // Initials must finish before the next avatar's outer border begins
+          if (textRect.right > nextRect.left) {
+            faults.push(
+              `${avatar.textContent.trim()} (${String(Math.round(avatar.getBoundingClientRect().width))}px): right ${textRect.right.toFixed(1)} > next left ${nextRect.left.toFixed(1)}`,
+            )
+          }
+        }
+      }
+      return faults
+    })
+
+    // Assert
+    expect(clipped).toEqual([])
+  })
+}
+
+test('the Rest card names the made-up Project Orchard and the Empty card spans the full row at 768 and 1280 px', async ({
+  page,
+}) => {
+  // Arrange
+  const widths: number[] = []
+  const gridWidths: number[] = []
+
+  // Act
+  // Check both multi-column widths where an odd half-width card would stand alone
+  for (const width of [768, 1280]) {
+    await openAvatarGroup(page, width)
+    const emptyBox = await page
+      .locator('section.cell', { hasText: 'Empty' })
+      .boundingBox()
+    const gridBox = await page.locator('.sp .grid').boundingBox()
+    widths.push(Math.round(emptyBox?.width ?? 0))
+    gridWidths.push(Math.round(gridBox?.width ?? 0))
+  }
+
+  // Assert
+  await expect(
+    page.getByText('Project Orchard, 7 collaborators.'),
+  ).toBeVisible()
+  expect(widths).toEqual(gridWidths)
+})

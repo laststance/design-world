@@ -8,7 +8,7 @@
     <section class="cell wide">
       <h2 class="state">Rest</h2>
       <p class="note">
-        Project Apollo, 7 collaborators. Four faces and a +3 chip. Press the
+        Project Orchard, 7 collaborators. Four faces and a +3 chip. Press the
         chip to open the names.
       </p>
       <div class="stack" role="group" aria-label="7 collaborators">
@@ -163,7 +163,7 @@
         </li>
       </ul>
     </section>
-    <section class="cell">
+    <section class="cell wide">
       <h2 class="state">Empty</h2>
       <p class="note">
         No one yet: a dashed circle, a sentence and a real button.
@@ -319,13 +319,17 @@
     flex: none;
     width: 44px;
     height: 44px;
-    margin-left: -14px;
+    margin-left: -10px;
     border: 2px solid #141414;
     border-radius: 50%;
     background: #3b4a6b;
     color: #f5f5f5;
     font-size: 0.8125rem;
     font-weight: 600;
+  }
+  /* Shift initials into the exposed crescent of each covered circle so the next face never hides the second letter */
+  .sp .stack > .av:not(:last-child) {
+    padding-right: 10px;
   }
   .sp .av:first-child {
     margin-left: 0;
@@ -349,14 +353,22 @@
   .sp .s .av {
     width: 28px;
     height: 28px;
-    margin-left: -8px;
-    font-size: 0.8125rem;
+    margin-left: -4px;
+    border-width: 1px;
+    font-size: 0.6875rem;
+  }
+  .sp .stack.s > .av:not(:last-child) {
+    padding-right: 4px;
   }
   .sp .m .av {
     width: 36px;
     height: 36px;
-    margin-left: -10px;
-    font-size: 0.8125rem;
+    margin-left: -6px;
+    border-width: 1.5px;
+    font-size: 0.75rem;
+  }
+  .sp .stack.m > .av:not(:last-child) {
+    padding-right: 6px;
   }
   .sp .av.cnt {
     background: #2c2c2c;
@@ -368,7 +380,7 @@
     flex-basis: 100%;
   }
   .sp .stack .chip {
-    margin-left: -14px;
+    margin-left: -10px;
   }
   /* The label stands in a span of its own: as a bare text node beside the absolutely placed `.vh` span it sat 5px above
      the middle of its circle. */
