@@ -37,7 +37,7 @@
     <section class="cell">
       <h2 class="state">Truncated: one line</h2>
       <p class="val"><code>text-overflow: ellipsis</code></p>
-      <details class="tbox">
+      <details data-layout-motion="grid-template-rows" class="tbox">
         <summary class="tsum">
           <span class="pre one" aria-hidden="true"
             >Invoice 214 for the design team covers three projects, nine tasks
@@ -445,5 +445,26 @@
   .sp .opts > label.opt {
     flex: 0 1 calc((451px - 100%) * 999);
     min-width: max-content;
+  }
+
+  /* Fold (DESIGN.md, "Motion and place in a specimen"): a <details> folds on a grid track over 200ms, one step under reduce, with room for focus rings. */
+  details::details-content {
+    display: grid;
+    grid-template-rows: 0fr;
+  }
+  details[open]::details-content {
+    grid-template-rows: 1fr;
+  }
+  details > :not(summary) {
+    min-height: 0;
+    overflow: clip;
+    overflow-clip-margin: 6px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    details::details-content {
+      transition:
+        grid-template-rows 200ms ease-out,
+        content-visibility 200ms allow-discrete;
+    }
   }
 </style>
