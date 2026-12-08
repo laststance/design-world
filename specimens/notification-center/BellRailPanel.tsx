@@ -6,10 +6,10 @@ import { isEscapeOfPage } from '../escape-key.ts'
 import { AppScreen } from '../shared/AppScreen.tsx'
 import { neighbourOf } from '../shared/list-neighbour.ts'
 import {
-  NOTE_LINE_CLASS,
   PAGE_HEADING_CLASS,
   PAGE_TEXT_CLASS,
 } from '../shared/overlay-class-names.ts'
+import { ReservedNote } from '../shared/ReservedNote.tsx'
 import { useMediaMatch } from '../shared/use-media-match.ts'
 import type { SpecimenProps } from '../specimen-state.ts'
 
@@ -28,6 +28,7 @@ import {
   bellName,
   canPanelTakeEscape,
   INITIAL_NOTICE_STATE,
+  NOTE_SENTENCES,
   noticeReducer,
   unreadCount,
   visibleNotices,
@@ -72,9 +73,11 @@ export default function BellRailPanel({
   const [state, dispatch] = useReducer(noticeReducer, INITIAL_NOTICE_STATE)
   const [isOpen, setIsOpen] = useState(initialState === 'open')
   const [isSettingsOpen, setIsSettingsOpen] = useState(false)
+  const [appWindow, setAppWindow] = useState<HTMLDivElement | null>(null)
   const [host, setHost] = useState<HTMLDivElement | null>(null)
   const isNarrow = useMediaMatch(NARROW_QUERY)
   const panel = useRef<HTMLDivElement>(null)
+  const settingsTrigger = useRef<HTMLButtonElement>(null)
   // The id of the element that takes the focus once the next draw has put it on the page; the panel when none is named
   const pendingFocusId = useRef<string | null>(null)
   const count = unreadCount(state)
@@ -94,7 +97,14 @@ export default function BellRailPanel({
   return (
     <AppScreen>
       <div className={NOTIFICATIONS_PAGE_CLASS}>
-        <div className={APP_WINDOW_CLASS}>
+        <header className="flex flex-col gap-1">
+          <h1 className={PAGE_HEADING_CLASS}>Home</h1>
+          <p className={PAGE_TEXT_CLASS} data-specimen-intro>
+            A made-up workspace. The bell at the foot of the rail opens its
+            notifications beside it.
+          </p>
+        </header>
+        <div className={APP_WINDOW_CLASS} ref={setAppWindow}>
           <nav aria-label="Workspace" className={RAIL_CLASS}>
             <Popover.Root
               modal={false}
@@ -120,7 +130,8 @@ export default function BellRailPanel({
               <Popover.Portal container={host}>
                 <Popover.Positioner
                   align={isNarrow ? 'start' : 'end'}
-                  className="z-30"
+                  className="z-20"
+                  collisionBoundary={appWindow ?? 'clipping-ancestors'}
                   collisionPadding={PANEL_EDGE_PX}
                   side={isNarrow ? 'top' : 'right'}
                   sideOffset={PANEL_GAP_PX}
@@ -148,6 +159,7 @@ export default function BellRailPanel({
                     ref={panel}
                   >
                     <NoticePanel
+                      boundary={appWindow}
                       host={host}
                       notices={visibleNotices(state)}
                       onMarkAll={() => {
@@ -180,6 +192,7 @@ export default function BellRailPanel({
                         pendingFocusId.current = 'notice-row-summary'
                         dispatch({ type: 'restore-samples' })
                       }}
+                      settingsTriggerRef={settingsTrigger}
                     />
                   </Popover.Popup>
                 </Popover.Positioner>
@@ -187,22 +200,16 @@ export default function BellRailPanel({
             </Popover.Root>
             <span aria-hidden="true" className={ACCOUNT_MARK_CLASS} />
           </nav>
-          <div className={CONTENT_CLASS}>
-            <h1 className={PAGE_HEADING_CLASS}>Home</h1>
-            <p data-specimen-intro className={PAGE_TEXT_CLASS}>
-              A made-up workspace. The bell at the foot of the rail opens its
-              notifications beside it.
-            </p>
-            <p className={NOTE_LINE_CLASS} role="status">
-              {state.note}
-            </p>
-          </div>
+          <div className={CONTENT_CLASS} />
           {/* Every popup of the specimen is drawn here, inside the window, so that no part of the page lies outside a landmark */}
           <div className={POPUP_HOST_CLASS} ref={setHost} />
         </div>
+        {/* The live line sits outside the window with its height reserved, so actions report cleanly without shifting the key */}
+        <ReservedNote sentences={NOTE_SENTENCES} words={state.note} />
         <NoticeKey />
       </div>
       <SettingsDialog
+        finalFocus={settingsTrigger}
         hearsComments={state.hearsComments}
         hearsTasks={state.hearsTasks}
         isOpen={isSettingsOpen}

@@ -232,3 +232,29 @@ test('removing the last row left puts the focus on the panel itself', async () =
   // Assert
   expect(document.activeElement).toBe(document.querySelector('[role="dialog"]'))
 })
+
+test('opening Notification settings layers the dialog and backdrop above the bell panel, and Cancel leaves the panel open', async () => {
+  // Arrange
+  await drawSpecimen('open')
+  const panelPositioner = document
+    .querySelector('[role="dialog"]')
+    ?.closest('[class*="z-"]')
+
+  // Act
+  await press(buttonNamed('Notification settings'))
+  const dialogs = Array.from(document.querySelectorAll('[role="dialog"]'))
+  const settingsDialog = dialogs.find((dialog) =>
+    dialog.textContent.includes('Choose what rings the bell'),
+  )
+  const backdrop = document.querySelector('[role="presentation"].fixed.inset-0')
+  await press(buttonNamed('Cancel'))
+
+  // Assert
+  expect(panelPositioner?.className).toContain('z-20')
+  expect(backdrop?.className).toContain('z-40')
+  expect(settingsDialog?.className).toContain('z-50')
+  expect(document.querySelectorAll('[role="dialog"]')).toHaveLength(1)
+  expect(document.querySelector('[role="dialog"]')?.textContent).toContain(
+    'Notifications',
+  )
+})

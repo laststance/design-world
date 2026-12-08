@@ -299,11 +299,12 @@
   .sp .fx.sb {
     justify-content: space-between;
   }
+  /* Four 48px items and three 8px gaps need 216px; 18.5rem (296px, 276px inside padding/border) fits Column with room for Center and Space-between */
   .sp .fxl {
     display: flex;
     gap: 8px;
     align-items: flex-start;
-    height: 12rem;
+    height: 18.5rem;
     padding: 8px;
     border: 2px solid #f5a524;
     border-radius: 8px;

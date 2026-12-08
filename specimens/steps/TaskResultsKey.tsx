@@ -7,6 +7,7 @@ import type { NamedState } from '../shared/StateKeyList.tsx'
 import {
   PILL_CLASS,
   PILL_TONE,
+  ROWS_CLASS,
   SAMPLE_PANEL_CLASS,
 } from './task-results-class-names.ts'
 import { TASK_ROWS } from './task-results-model.ts'
@@ -84,7 +85,21 @@ const NAMED_STATES: readonly NamedState[] = [
       'Every row has its check and its figure, and the pill in the header changes from Running to Done.',
     sample: (
       <div className={SAMPLE_PANEL_CLASS}>
-        <span className={`${PILL_CLASS} ${PILL_TONE.done} !ml-0`}>Done</span>
+        <div className="flex items-center justify-between gap-2 border-b border-neutral-200 py-2.5">
+          <span className="text-sm font-semibold text-neutral-900">Studio</span>
+          <span className={`${PILL_CLASS} ${PILL_TONE.done}`}>
+            <span
+              aria-hidden="true"
+              className="size-2 rounded-full bg-current"
+            />
+            Done
+          </span>
+        </div>
+        <div className={ROWS_CLASS}>
+          {TASK_ROWS.map((row) => (
+            <TaskRowView key={row.id} kind="done" row={row} />
+          ))}
+        </div>
       </div>
     ),
   },
