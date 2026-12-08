@@ -91,9 +91,6 @@ export const PINNED_CARD_CLASS = {
 export const SAMPLE_CARD_BASE_CLASS =
   'flex min-h-14 w-full items-stretch gap-2 rounded-lg border text-left text-sm text-neutral-100'
 
-/** A sample of a column on the key: a small column panel, lit when it shows the drop target; its corners are those of {@link COLUMN_CLASS}. */
-export const SAMPLE_COLUMN_BASE_CLASS =
-  'relative flex min-h-24 w-full flex-col justify-center gap-2 rounded-[21px] border border-white/10 bg-neutral-900/50 p-3'
-
-/** The pinned look of a column that is the drop target. */
-export const PINNED_TARGET_COLUMN_CLASS = 'border-white/70 bg-neutral-800/60'
+/** The pinned look of a column that is the drop target: a small column panel with the corners of {@link COLUMN_CLASS}. */
+export const PINNED_TARGET_COLUMN_CLASS =
+  'relative flex min-h-24 w-full flex-col justify-center gap-2 rounded-[21px] border border-white/70 bg-neutral-800/60 p-3'

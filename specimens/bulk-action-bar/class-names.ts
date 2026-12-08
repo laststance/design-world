@@ -79,27 +79,35 @@ export const COUNT_CLASS =
   'mr-auto text-sm font-semibold text-neutral-50 tabular-nums'
 
 /**
+ * The shared shape and interaction states of a bar action (40 px tall, 44 on a touch screen), without its resting
+ * border colour so that {@link ACTION_CLASS} and {@link DANGER_ACTION_CLASS} each carry one border colour only.
+ */
+const ACTION_BASE_CLASS =
+  'inline-flex h-10 any-pointer-coarse:h-11 shrink-0 cursor-pointer items-center justify-center rounded-md border bg-white/5 px-3 text-sm font-medium text-neutral-50 hover:bg-white/15 active:bg-white/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white aria-disabled:cursor-not-allowed aria-disabled:border-dashed aria-disabled:border-white/20 aria-disabled:bg-transparent aria-disabled:text-neutral-400 aria-disabled:hover:bg-transparent aria-disabled:active:bg-transparent motion-safe:transition-colors motion-safe:duration-150'
+
+/**
  * An action of the bar: 40 px tall, 44 on a touch screen. An action that is off (`aria-disabled`) stays where the
  * keyboard can reach it and says why in words beside it.
  */
-export const ACTION_CLASS =
-  'inline-flex h-10 any-pointer-coarse:h-11 shrink-0 cursor-pointer items-center justify-center rounded-md border border-white/20 bg-white/5 px-3 text-sm font-medium text-neutral-50 hover:bg-white/15 active:bg-white/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white aria-disabled:cursor-not-allowed aria-disabled:border-dashed aria-disabled:border-white/20 aria-disabled:bg-transparent aria-disabled:text-neutral-400 aria-disabled:hover:bg-transparent aria-disabled:active:bg-transparent motion-safe:transition-colors motion-safe:duration-150'
+export const ACTION_CLASS = `${ACTION_BASE_CLASS} border-white/20`
+
+/** The Delete action of the bar, with a rose border and no second border colour utility on the element. */
+export const DANGER_ACTION_CLASS = `${ACTION_BASE_CLASS} border-rose-400/60`
 
 /** The pinned look of an action in each state the pointer and the keyboard make, for the samples of the state key. */
 export const PINNED_ACTION_CLASS = {
-  rest: 'border-white/20 bg-white/5',
-  hover: 'border-white/20 bg-white/15',
-  focus: 'border-white/20 bg-white/5 outline-2 outline-offset-2 outline-white',
-  press: 'border-white/20 bg-white/25',
+  rest: 'border-white/20 bg-white/5 text-neutral-50',
+  danger: 'border-rose-400/60 bg-white/5 text-neutral-50',
+  hover: 'border-white/20 bg-white/15 text-neutral-50',
+  focus:
+    'border-white/20 bg-white/5 text-neutral-50 outline-2 outline-offset-2 outline-white',
+  press: 'border-white/20 bg-white/25 text-neutral-50',
   off: 'border-dashed border-white/20 bg-transparent text-neutral-400',
 } as const
 
 /** The face of an action in the state key. */
 export const SAMPLE_ACTION_CLASS =
-  'inline-flex h-10 shrink-0 items-center justify-center rounded-md border px-3 text-sm font-medium text-neutral-50'
-
-/** The Delete action, which asks for a second press. */
-export const DANGER_CLASS = 'border-rose-400/60'
+  'inline-flex h-10 shrink-0 items-center justify-center rounded-md border px-3 text-sm font-medium'
 
 /** The sentence in the bar that says why an action is off, or what is asked. */
 export const BAR_NOTE_CLASS = 'basis-full text-xs text-neutral-300'

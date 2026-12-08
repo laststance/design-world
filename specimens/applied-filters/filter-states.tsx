@@ -10,10 +10,10 @@ import type { NamedState } from '../shared/StateKeyList.tsx'
 import {
   BADGE_CLASS,
   CATEGORY_DOT_CLASS,
-  CHOICE_CLASS,
   CLEAR_CLASS,
   COUNT_CLASS,
   DOT_SHAPE_CLASS,
+  SAMPLE_CHOICE_CHECKED_CLASS,
   EMPTY_CLASS,
 } from './filter-class-names.ts'
 
@@ -209,11 +209,7 @@ export const FILTER_CHIPS_STATES: readonly NamedState[] = [
     name: 'Choice in the popover',
     description:
       'The popover holds the periods and the categories as radio choices; the one in force has a border and a lighter fill.',
-    sample: (
-      <span className={`${CHOICE_CLASS} border-white/60 bg-white/10`}>
-        This month
-      </span>
-    ),
+    sample: <span className={SAMPLE_CHOICE_CHECKED_CLASS}>This month</span>,
   },
   {
     id: 'chip',

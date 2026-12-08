@@ -40,7 +40,8 @@ export const ROOM_CLASS = 'invisible col-start-1 row-start-1'
 export const PHASE_WORD_CLASS = 'text-sm text-neutral-300'
 
 /** The pinned look of the Replay control while it is pressed, for the sample of the state key. */
-export const PRESSED_BUTTON_CLASS = 'bg-white/20 border-white/40'
+export const PRESSED_BUTTON_CLASS =
+  'relative inline-flex h-10 shrink-0 any-pointer-coarse:h-11 items-center justify-center rounded-md border border-white/40 bg-white/20 px-3 text-sm font-medium text-neutral-100'
 
 /** A sample figure in the state key: the same large digits, a little smaller. */
 export const SAMPLE_FIGURE_CLASS =

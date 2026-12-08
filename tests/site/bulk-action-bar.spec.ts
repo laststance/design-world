@@ -264,7 +264,7 @@ test.describe(
     test.use(PHONE)
 
     // protects=a swapped row as tall as the search row in every state it has; fails_when=a state wraps to a third line
-    test('is 106 px at rest, with one pack ticked, with a search chip and while Delete asks its question', async ({
+    test('is 114 px at rest, with one pack ticked, with a search chip and while Delete asks its question', async ({
       page,
     }) => {
       // Arrange
@@ -279,7 +279,7 @@ test.describe(
       const asking = await groupHeight(page)
 
       // Assert
-      expect([rest, ticked, asking]).toEqual([106, 106, 106])
+      expect([rest, ticked, asking]).toEqual([114, 114, 114])
       await expect(
         page.getByText('Delete 1 pack?', { exact: true }),
       ).toBeVisible()
@@ -303,7 +303,7 @@ test.describe(
       // Assert
       await expect(chip).toBeVisible()
       expect(box?.height).toBeLessThanOrEqual(20)
-      expect(await groupHeight(page)).toBe(106)
+      expect(await groupHeight(page)).toBe(114)
     })
   },
 )
@@ -342,7 +342,7 @@ test.describe(
   () => {
     test.use({ viewport: { width: 1280, height: 900 } })
 
-    test('toolbar swap: the count, the actions and the cross stand in one line of 56 px, and the words of the actions show', async ({
+    test('toolbar swap: the count, the actions and the cross stand in one line of 58 px, and the words of the actions show', async ({
       page,
     }) => {
       // Arrange
@@ -353,7 +353,7 @@ test.describe(
       const height = await groupHeight(page)
 
       // Assert
-      expect(height).toBe(56)
+      expect(height).toBe(58)
       await expect(page.getByText('1 selected')).toBeVisible()
       await expect(
         page.getByRole('button', { name: 'Copy to…' }),
@@ -361,6 +361,38 @@ test.describe(
       await expect(
         page.getByRole('button', { name: 'Delete 1 pack' }),
       ).toContainText('Delete 1 pack')
+    })
+
+    test('inspector: the Delete button shows its rose border instead of a plain white border (#395)', async ({
+      page,
+    }) => {
+      // Arrange
+      await openSpecimen(page, 'inspector')
+      await page.getByRole('option', { name: /Aster ledger/u }).click()
+
+      // Act
+      const borderRgb = await page
+        .getByRole('button', { name: 'Delete 1 pack' })
+        .evaluate((button) => {
+          const canvas = document.createElement('canvas')
+          canvas.width = 1
+          canvas.height = 1
+          const ctx = canvas.getContext('2d')
+          // Return transparent if canvas context is unavailable
+          if (ctx === null) {
+            return [0, 0, 0, 0]
+          }
+          ctx.fillStyle = getComputedStyle(button).borderTopColor
+          ctx.fillRect(0, 0, 1, 1)
+          return [...ctx.getImageData(0, 0, 1, 1).data]
+        })
+
+      // Assert
+      const [red = 0, green = 0, blue = 0, alpha = 0] = borderRgb
+      expect(alpha).toBeGreaterThan(100)
+      expect(red).toBeGreaterThan(200)
+      expect(red - green).toBeGreaterThan(80)
+      expect(red - blue).toBeGreaterThan(50)
     })
 
     test('sticky header: Clear shows its word and its key, and Copy to… and Delete show their words', async ({

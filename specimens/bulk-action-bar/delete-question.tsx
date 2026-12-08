@@ -5,7 +5,7 @@ import {
   ACTION_CLASS,
   BAR_NOTE_CLASS,
   COUNT_CLASS,
-  DANGER_CLASS,
+  DANGER_ACTION_CLASS,
 } from './class-names.ts'
 
 /** What {@link useDeleteQuestionFocus} gives a bar or a header that asks before it deletes. */
@@ -107,11 +107,7 @@ export function DeleteQuestion({
       >
         Cancel
       </button>
-      <button
-        className={`${ACTION_CLASS} ${DANGER_CLASS}`}
-        onClick={onConfirm}
-        type="button"
-      >
+      <button className={DANGER_ACTION_CLASS} onClick={onConfirm} type="button">
         {confirmLabel}
       </button>
       {isTextApart ? null : <p className={BAR_NOTE_CLASS}>{note}</p>}

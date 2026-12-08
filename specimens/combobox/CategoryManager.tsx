@@ -12,6 +12,7 @@ import {
   MANAGER_BACKDROP_CLASS,
   MANAGER_CLASS,
   MANAGER_COUNT_CLASS,
+  MANAGER_DANGER_BUTTON_CLASS,
   MANAGER_EDIT_FIELD_CLASS,
   MANAGER_FIELD_CLASS,
   MANAGER_INFO_CLASS,
@@ -215,7 +216,7 @@ function ConfirmRow({
         Cancel
       </button>
       <button
-        className={`${QUIET_BUTTON_CLASS} border-rose-400/60`}
+        className={MANAGER_DANGER_BUTTON_CLASS}
         onClick={() => {
           dispatch({ type: 'delete', id: category.id })
         }}

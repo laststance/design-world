@@ -76,12 +76,15 @@ export const TERMS_CLASS = 'mt-3 text-xs text-neutral-300'
 /** The line that says what the payment did: a live region that only a screen reader reads, since the button's own words say it to everyone else. */
 export const STATUS_CLASS = 'sr-only'
 
+/** The shared shape of a sample card of the key, without its background colour. */
+const SAMPLE_CARD_BASE_CLASS =
+  'relative flex flex-col gap-1 rounded-xl border border-white/20 p-3 text-neutral-100'
+
 /** A sample card of the key, in the width of its sample's column. */
-const SAMPLE_CARD_CLASS =
-  'relative flex flex-col gap-1 rounded-xl border border-white/20 bg-neutral-900 p-3 text-neutral-100'
+const SAMPLE_CARD_CLASS = `${SAMPLE_CARD_BASE_CLASS} bg-neutral-900`
 
 /** A sample card under the pointer. */
-export const SAMPLE_CARD_HOVER_CLASS = `${SAMPLE_CARD_CLASS} bg-neutral-800`
+export const SAMPLE_CARD_HOVER_CLASS = `${SAMPLE_CARD_BASE_CLASS} bg-neutral-800`
 
 /** A sample card that the keyboard is on. */
 export const SAMPLE_CARD_FOCUS_CLASS = `${SAMPLE_CARD_CLASS} outline-2 outline-offset-2 outline-white`

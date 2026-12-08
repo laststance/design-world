@@ -10,7 +10,6 @@ import {
   KEEPSAKE_MINI_SHADOW_CLASS,
   KEEPSAKE_MINI_STAGE_CLASS,
   KEEPSAKE_PINNED_FOCUS_CLASS,
-  KEEPSAKE_PINNED_INVALID_CLASS,
 } from './keepsake-class-names.ts'
 import { shadowTransform } from './keepsake-model.ts'
 import { FLAT, cardTransform } from './tilt-model.ts'
@@ -127,9 +126,7 @@ const NAMED_STATES: readonly NamedState[] = [
     description:
       'A reply with no name is refused: the field turns red, takes the focus, and the sentence under the button says what to add.',
     sample: (
-      <span
-        className={`${KEEPSAKE_FIELD_CLASS} ${KEEPSAKE_PINNED_INVALID_CLASS} flex items-center text-neutral-400`}
-      >
+      <span className="flex h-11 w-full items-center rounded-lg border border-red-300 bg-neutral-950 px-3 text-base text-neutral-400">
         Your name
       </span>
     ),

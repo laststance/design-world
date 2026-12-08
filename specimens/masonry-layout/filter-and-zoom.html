@@ -804,6 +804,8 @@
   }
   .sp .stillcard .big {
     border-radius: 6px;
+    /* A 1px inside edge keeps a dark thumbnail visible against the dark card (DESIGN.md, "A swatch keeps its edge") */
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
   }
   .sp .stillcap {
     display: flex;

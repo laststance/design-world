@@ -1,12 +1,13 @@
 import { Popover } from '@base-ui/react/popover'
 import { Tooltip } from '@base-ui/react/tooltip'
-import { useEffect, useRef, useState } from 'react'
 import type { ReactElement, RefObject } from 'react'
 
+import { listSlotsOf, slotIndexOf } from '../shared/held-rooms.ts'
 import {
   BUTTON_WORDS_CLASS,
   QUIET_BUTTON_CLASS,
 } from '../shared/overlay-class-names.ts'
+import { useHeldRooms } from '../shared/use-held-rooms.ts'
 
 import {
   EMPTY_CLASS,
@@ -16,18 +17,11 @@ import {
   ROW_ROOM_CLASS,
 } from './class-names.ts'
 import { HeaderAction } from './HeaderAction.tsx'
-import { listSlots, slotIndexOf } from './notice-model.ts'
-import type { HeldRoom, Notice } from './notice-model.ts'
+import type { Notice } from './notice-model.ts'
 import { NoticeRow } from './NoticeRow.tsx'
 
 /** The wait before a header control's name shows, in milliseconds. */
 const TOOLTIP_DELAY_MS = 400
-
-/** How long a finger's removal keeps the room of its row, in milliseconds: a finger has no leaving to wait for. */
-const TOUCH_HOLD_MS = 1500
-
-/** No room held. */
-const NO_ROOMS: readonly HeldRoom[] = []
 
 /** What {@link NoticePanel} draws. */
 interface NoticePanelProps {
@@ -83,24 +77,8 @@ export function NoticePanel({
   onRestore,
 }: NoticePanelProps): ReactElement {
   const hasUnread = notices.some((notice) => notice.isUnread)
-  const [rooms, setRooms] = useState<readonly HeldRoom[]>(NO_ROOMS)
-  const lastPointerType = useRef('mouse')
-  const hasRooms = rooms.length > 0
-  const slots = listSlots(notices, rooms)
-
-  // A finger never leaves "over" anything, so its rooms are let go after a pause in its presses
-  useEffect(() => {
-    // Rooms of a mouse wait for the pointer to leave, and a list with none has nothing to let go
-    if (!hasRooms || lastPointerType.current !== 'touch') {
-      return undefined
-    }
-    const timer = window.setTimeout(() => {
-      setRooms(NO_ROOMS)
-    }, TOUCH_HOLD_MS)
-    return (): void => {
-      window.clearTimeout(timer)
-    }
-  }, [rooms, hasRooms])
+  const { rooms, holdRoom, clearRooms, boxProps } = useHeldRooms()
+  const slots = listSlotsOf(notices, rooms)
 
   return (
     <>
@@ -136,7 +114,7 @@ export function NoticePanel({
           <button
             className={QUIET_BUTTON_CLASS}
             onClick={() => {
-              setRooms(NO_ROOMS)
+              clearRooms()
               onRestore()
             }}
             type="button"
@@ -145,18 +123,7 @@ export function NoticePanel({
           </button>
         </div>
       ) : (
-        <ul
-          className={LIST_CLASS}
-          onPointerDown={(event) => {
-            lastPointerType.current = event.pointerType
-          }}
-          onPointerLeave={(event) => {
-            // A finger's lift is a leaving too, which the timer answers instead
-            if (event.pointerType !== 'touch') {
-              setRooms(NO_ROOMS)
-            }
-          }}
-        >
+        <ul className={LIST_CLASS} {...boxProps}>
           {slots.map((slot) =>
             // A room stands where a removed row stood, as tall as the row was
             slot.type === 'room' ? (
@@ -165,28 +132,26 @@ export function NoticePanel({
                 className={ROW_ROOM_CLASS}
                 data-room={slot.id}
                 key={slot.id}
-                style={{ height: slot.height }}
+                style={{ height: slot.heightPx }}
               />
             ) : (
               <NoticeRow
-                key={slot.notice.id}
-                notice={slot.notice}
+                key={slot.item.id}
+                notice={slot.item}
                 onOpen={() => {
-                  onOpenNotice(slot.notice.id)
+                  onOpenNotice(slot.item.id)
                 }}
                 onRemove={(removal) => {
                   // A press keeps the row's room, unless it was the last row, which the empty line takes the place of
                   if (removal.isPress && notices.length > 1) {
-                    setRooms((held) => [
-                      ...held,
-                      {
-                        id: slot.notice.id,
-                        index: slotIndexOf(slots, slot.notice.id),
-                        height: removal.height,
-                      },
-                    ])
+                    holdRoom({
+                      id: slot.item.id,
+                      listId: 'notices',
+                      index: slotIndexOf(slots, slot.item.id),
+                      heightPx: removal.height,
+                    })
                   }
-                  onRemoveNotice(slot.notice.id)
+                  onRemoveNotice(slot.item.id)
                 }}
               />
             ),

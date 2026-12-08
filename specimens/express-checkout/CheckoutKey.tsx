@@ -14,7 +14,6 @@ import {
 import {
   CHECKOUT_DONE_MARK_CLASS,
   CHECKOUT_ERROR_CLASS,
-  CHECKOUT_FIELD_CLASS,
   CHECKOUT_PINNED_WALLET_FOCUS_CLASS,
   CHECKOUT_PINNED_WALLET_HOVER_CLASS,
   CHECKOUT_PINNED_WALLET_PRESS_CLASS,
@@ -125,9 +124,7 @@ const NAMED_STATES: readonly NamedState[] = [
       'The field has a red border and a sentence under it that says what to write. It is tied to the field, and the field takes the focus.',
     sample: (
       <span className={CHECKOUT_SAMPLE_CARD_CLASS}>
-        <span
-          className={`${CHECKOUT_FIELD_CLASS} flex items-center border-red-700`}
-        >
+        <span className="flex h-12 w-full items-center rounded-lg border border-red-700 bg-white px-3 text-base text-neutral-900">
           ines@
         </span>
         <span className={CHECKOUT_ERROR_CLASS}>

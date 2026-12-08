@@ -2768,9 +2768,15 @@ min-width: max-content`: the basis is huge under the row's own width, so that ea
   whose fill is what it shows, a swatch or a picture's thumbnail, has a 1px inside edge of white at 10%
   (`box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1)`, Tailwind's `ring-1 ring-inset ring-white/10`), which a light step
   does not need and does not show. Proof: `tests/site/specimen-swatches.spec.ts` reads every step of the ramp and every
-  thumbnail of the presets and the gallery, and builds a page with a dark swatch and no edge to prove the measure. The
-  survey of 2026-12-07 found 33 more pages with a flat box of 20px or more within 1.3 to 1 of its ground and no edge
-  (wireframe parts, dots, overlays: most are drawings and are no swatch); they are listed in issue #391.
+  thumbnail of the presets and the gallery, the three backdrop swatches of `alpha-compositing--states` and the dark
+  thumbnail of `masonry-layout--filter-and-zoom`, and builds a page with a dark swatch and no edge to prove the measure
+  (the other 30 pages in the survey of 2026-12-07 were drawings, wireframe blocks, scrims or shadows and need no edge;
+  issue #391).
+- **One colour utility per property on an element** (issue #395). Never place two unvaried colour utilities of the same
+  property (`bg-`, `border-`, `text-`) on one element, because CSS source order rather than class-list order picks the
+  winner and can silently hide a destructive border or override colour. Split a shared base class without the colour and
+  give each variant its own complete class string. Proof: `specimen-colour-classes.test.ts` scans every specimen file and
+  its composed constant templates for two unvaried colour utilities of one property.
 - **A scrim and the card it dims fade as one.** The layer behind a modal and the card (or the layer that holds the card)
   take one duration and one curve in both directions: the shared scrim's 300ms in and 150ms out on `--ease-out`
   (`SCRIM_FADE_CLASS`, `specimens/shared/modal-class-names.ts`), or the dialog's 200ms on `ease-out`

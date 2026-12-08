@@ -12,9 +12,15 @@
 const DISABLED_CLASS =
   'aria-disabled:cursor-default aria-disabled:hover:bg-transparent aria-disabled:active:bg-transparent'
 
+/** The shared shape of a round 44 px control of the bar, without its border colour. */
+const ROUND_BUTTON_BASE_CLASS =
+  'relative inline-grid size-11 shrink-0 cursor-pointer place-items-center rounded-full border text-neutral-100 hover:bg-white/15 active:bg-white/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+
 /** A round 44 px control of the bar: a panel button or the stop. */
-export const ROUND_BUTTON_CLASS =
-  'relative inline-grid size-11 shrink-0 cursor-pointer place-items-center rounded-full border border-transparent text-neutral-100 hover:bg-white/15 active:bg-white/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+export const ROUND_BUTTON_CLASS = `${ROUND_BUTTON_BASE_CLASS} border-transparent`
+
+/** The stopped-phase round control: same size and hover as {@link ROUND_BUTTON_CLASS}, with a red outline. */
+export const STOPPED_DISC_CLASS = `${ROUND_BUTTON_BASE_CLASS} border-red-300`
 
 /**
  * The stop control while there is nothing to stop: a round 44 px control in a quiet look, a faint line and a grey drawing,

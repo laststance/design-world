@@ -181,9 +181,7 @@ export const NAMED_STATES: readonly NamedState[] = [
       'A text that is no colour gets a rose edge, an exclamation mark and a sentence that says what is wrong. The colour stays as it was, and Escape puts the box back.',
     sample: (
       <span className="flex flex-col gap-1">
-        <span className={`${SAMPLE_HEX_CLASS} ${PINNED_INVALID_HEX_CLASS}`}>
-          #zz12
-        </span>
+        <span className={PINNED_INVALID_HEX_CLASS}>#zz12</span>
         <span className="text-xs text-rose-200">! Use 3 or 6 hex digits.</span>
       </span>
     ),

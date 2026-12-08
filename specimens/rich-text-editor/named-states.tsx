@@ -1,6 +1,5 @@
 import type { ReactElement, ReactNode } from 'react'
 
-import { QUIET_BUTTON_CLASS } from '../shared/class-names.ts'
 import type { NamedState } from '../shared/StateKeyList.tsx'
 
 import {
@@ -241,9 +240,7 @@ export const NAMED_STATES: readonly NamedState[] = [
     description:
       'Buttons that cannot do anything now are dimmed with a dashed edge and take no focus, as Clear note is while the region is read only.',
     sample: (
-      <span
-        className={`${QUIET_BUTTON_CLASS} border-dashed border-white/15 bg-transparent text-neutral-400`}
-      >
+      <span className="relative inline-flex h-10 shrink-0 any-pointer-coarse:h-11 items-center justify-center rounded-md border border-dashed border-white/15 bg-transparent px-3 text-sm font-medium text-neutral-400">
         Clear note
       </span>
     ),
