@@ -35,7 +35,7 @@
   - 'heading "Wide: three panes" [level=2]'
   - paragraph: 11rem 15rem 1fr All three in sight.
   - heading "Default collapsed" [level=2]
-  - paragraph: 4rem 14rem 1fr The folder pane starts as a rail of marks.
+  - paragraph: 4.25rem 14rem 1fr The folder pane starts as a rail of marks.
   - heading "Two panes" [level=2]
   - paragraph: 15rem 1fr List and message; folders one level up.
   - 'heading "Phone: one pane" [level=2]'

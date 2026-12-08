@@ -416,6 +416,17 @@
     font-variant-numeric: tabular-nums;
     cursor: pointer;
   }
+  /* Only rows inside the visible wheel window take a pointer press; clipped rows stay keyboard-reachable via arrow keys. */
+  .sp .win .r {
+    pointer-events: none;
+  }
+  .sp .win .r:has(:checked),
+  .sp .win .r:has(:checked) + .r,
+  .sp .win .r:has(+ .r :checked),
+  .sp .col:not(.sm) .win .r:has(:checked) + .r + .r,
+  .sp .col:not(.sm) .win .r:has(+ .r + .r :checked) {
+    pointer-events: auto;
+  }
   .sp .r:has(input:checked) {
     color: #fff;
     font-weight: 600;
