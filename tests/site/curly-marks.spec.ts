@@ -7,7 +7,7 @@ import { curlyMarksOn, curlyMarksOutsideCode } from './curly-marks.ts'
  * The straight marks of quotation, `'` and `"`, on the pages a reader opens (`DESIGN.md`, "The site's words"). The
  * catalog holds every source to them (`DW3102`); these tests hold the build to them, since a Markdown renderer that
  * curls what its author wrote (smart punctuation) leaves every source straight and the page curly. Each test of the
- * rule takes its pages and copies from the review build's own files, so a page is under it from the build that first
+ * rule takes its pages and copies from the build's own files, so a page is under it from the build that first
  * writes it.
  */
 test.use({ viewport: { width: 1280, height: 720 } })

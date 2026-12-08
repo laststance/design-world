@@ -118,6 +118,9 @@ const CURLY_MARKS: Readonly<Record<string, string>> = {
 /** Every curly mark of quotation: the single quotes and the apostrophe, and the double quotes. */
 const CURLY_MARK = /[‘’“”]/gu
 
+/** Quick check for whether a text holds any curly quotation mark before allocating a match iterator. */
+const HAS_CURLY_MARK = /[‘’“”]/u
+
 /** One curly mark found in a text. */
 interface CurlyMark {
   /** The mark as the text has it. */
@@ -143,6 +146,10 @@ interface CurlyMark {
  * ```
  */
 export function curlyMarksIn(text: string): CurlyMark[] {
+  // Most strings hold no curly mark, so skip the matchAll iterator and array allocation
+  if (!HAS_CURLY_MARK.test(text)) {
+    return []
+  }
   return [...text.matchAll(CURLY_MARK)].map((found) => ({
     mark: found[0],
     straight: CURLY_MARKS[found[0]] ?? found[0],

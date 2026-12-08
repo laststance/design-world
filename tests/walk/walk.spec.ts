@@ -18,13 +18,13 @@ const LONG_WALK_LENGTH = 6
 /** Whether every sequence of three is walked, and many longer ones; else a sample that CI has the time for. */
 const IS_COMPLETE = process.env.WALK_ALL === '1'
 
-/** How many walks one test holds: few in the sample, so that the workers can share them out. */
+/** How many walks one test holds: few in the walk subset, so that the workers can share them out. */
 const WALKS_PER_TEST = IS_COMPLETE ? 16 : 4
 
 /** How many long walks the complete run takes. */
 const LONG_WALKS = 1728
 
-/** The sample: how many walks, and how many actions each, chosen to follow every action with as many others as can be. */
+/** The walk subset: how many walks, and how many actions each, chosen to follow every action with as many others as can be. */
 const SAMPLE = { walks: 12, length: 10 }
 
 /** How long an action may take to find its control, before the walk says that it could not be done. */
@@ -83,7 +83,7 @@ function makeWalks(
 }
 
 /**
- * Makes the sample of the walks: each step takes an action that has followed the one before it least often so far, so
+ * Makes the walk subset: each step takes an action that has followed the one before it least often so far, so
  * that a few walks hold every action and as many pairs of actions as they have steps for.
  *
  * @returns The walks, as indexes into {@link ACTIONS}.
