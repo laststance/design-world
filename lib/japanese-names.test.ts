@@ -143,7 +143,7 @@ test('puts the entry first for each Japanese name of a plain part that a reviewe
   expect(notFirst).toEqual([])
 })
 
-test('holds the Japanese names of at least 150 entries, so that the names do not fall away as entries come and go', () => {
+test('holds the Japanese names of at least 295 entries, so that the names do not fall away as entries come and go', () => {
   // Arrange
   const { entries } = catalogOnce()
 
@@ -151,5 +151,5 @@ test('holds the Japanese names of at least 150 entries, so that the names do not
   const named = entries.filter((entry) => entry.namesJa.length > 0)
 
   // Assert
-  expect(named.length).toBeGreaterThanOrEqual(150)
+  expect(named.length).toBeGreaterThanOrEqual(295)
 })

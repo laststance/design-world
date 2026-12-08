@@ -1,0 +1,2570 @@
+[
+  {
+    "id": "en-e001",
+    "language": "en",
+    "question": "dotted underline on an acronym revealing full words on hover",
+    "entry": "abbreviation"
+  },
+  {
+    "id": "en-e002",
+    "language": "en",
+    "question": "picking one vivid highlight hue reserved only for active states on a neutral page",
+    "entry": "accent-color"
+  },
+  {
+    "id": "en-e003",
+    "language": "en",
+    "question": "colorful redline markers placed around Figma frames documenting keyboard sequence and ARIA roles",
+    "entry": "accessibility-annotation"
+  },
+  {
+    "id": "en-e004",
+    "language": "en",
+    "question": "hidden parallel hierarchy browsers build from HTML so assistive tools understand a page",
+    "entry": "accessibility-tree"
+  },
+  {
+    "id": "en-e005",
+    "language": "en",
+    "question": "how to link extra helper hints read aloud right after a field label",
+    "entry": "accessible-description"
+  },
+  {
+    "id": "en-e006",
+    "language": "en",
+    "question": "how browsers compute the short spoken label assistive software uses for icon controls",
+    "entry": "accessible-name"
+  },
+  {
+    "id": "en-e007",
+    "language": "en",
+    "question": "pressing the programmable side hardware key on my iPhone to launch the camera",
+    "entry": "action-button"
+  },
+  {
+    "id": "en-e008",
+    "language": "en",
+    "question": "how to keep keyboard focus in a search box while arrows highlight popup options",
+    "entry": "active-descendant"
+  },
+  {
+    "id": "en-e009",
+    "language": "en",
+    "question": "how glowing screen subpixels combine primary wavelengths brighter until full power makes white",
+    "entry": "additive-colour"
+  },
+  {
+    "id": "en-e010",
+    "language": "en",
+    "question": "why people feel a sleek polished app works easier even with small bugs",
+    "entry": "aesthetic-usability-effect"
+  },
+  {
+    "id": "en-e011",
+    "language": "en",
+    "question": "visual style combining African cultural motifs metallic gold and cosmic sci-fi imagery",
+    "entry": "afrofuturism"
+  },
+  {
+    "id": "en-e012",
+    "language": "en",
+    "question": "blocking confirmation popup before permanent deletion that refuses closing when clicking outside",
+    "entry": "alert-dialog"
+  },
+  {
+    "id": "en-e013",
+    "language": "en",
+    "question": "how software computes final pixel colors when layering semi-transparent graphics over backgrounds",
+    "entry": "alpha-compositing"
+  },
+  {
+    "id": "en-e014",
+    "language": "en",
+    "question": "short description shown when a webpage picture fails to load",
+    "entry": "alt-text"
+  },
+  {
+    "id": "en-e015",
+    "language": "en",
+    "question": "CSS way to tether a floating popup directly to a target element without JavaScript",
+    "entry": "anchor-positioning"
+  },
+  {
+    "id": "en-e016",
+    "language": "en",
+    "question": "recurring UI habit that looks tempting at first yet reliably confuses users",
+    "entry": "anti-pattern"
+  },
+  {
+    "id": "en-e017",
+    "language": "en",
+    "question": "tiny pullback movement in the reverse direction right before an element launches forward",
+    "entry": "anticipation"
+  },
+  {
+    "id": "en-e018",
+    "language": "en",
+    "question": "fixed top strip on mobile apps with screen title and back arrow",
+    "entry": "app-bar"
+  },
+  {
+    "id": "en-e019",
+    "language": "en",
+    "question": "caching minimal header and sidebar chrome so pages paint instantly before data loads",
+    "entry": "app-shell"
+  },
+  {
+    "id": "en-e020",
+    "language": "en",
+    "question": "holding down my phone launcher tile pops open jump links like new message",
+    "entry": "app-shortcut"
+  },
+  {
+    "id": "en-e021",
+    "language": "en",
+    "question": "recognizable structural outline of sidebars and panes identifiable even when squinting",
+    "entry": "app-silhouette"
+  },
+  {
+    "id": "en-e022",
+    "language": "en",
+    "question": "tall upward vertical stem on lowercase b d and h rising above x",
+    "entry": "ascender"
+  },
+  {
+    "id": "en-e023",
+    "language": "en",
+    "question": "making a drawer close faster with a different timing curve than when opening",
+    "entry": "asymmetric-easing"
+  },
+  {
+    "id": "en-e024",
+    "language": "en",
+    "question": "how to make screen readers announce an entire updated status block not one digit",
+    "entry": "atomic-live-region"
+  },
+  {
+    "id": "en-e025",
+    "language": "en",
+    "question": "dreamy backdrop made of huge soft blurred pastel blobs glowing behind frosted glass",
+    "entry": "aurora-ui"
+  },
+  {
+    "id": "en-e026",
+    "language": "en",
+    "question": "embedded video starts playing muted by itself the moment I scroll past it",
+    "entry": "autoplay"
+  },
+  {
+    "id": "en-e027",
+    "language": "en",
+    "question": "notes app quietly stores every edit as I type without any save command",
+    "entry": "autosave"
+  },
+  {
+    "id": "en-e028",
+    "language": "en",
+    "question": "how to give a sticky header a frosted glass look over scrolling content",
+    "entry": "backdrop-blur"
+  },
+  {
+    "id": "en-e029",
+    "language": "en",
+    "question": "invisible horizontal alignment line letters stand on while lower strokes hang underneath",
+    "entry": "baseline"
+  },
+  {
+    "id": "en-e030",
+    "language": "en",
+    "question": "how to keep text lines aligned horizontally across neighboring columns with uniform rhythm",
+    "entry": "baseline-grid"
+  },
+  {
+    "id": "en-e031",
+    "language": "en",
+    "question": "bright top-left edge highlight and dark bottom shadow making flat graphics look raised",
+    "entry": "bevel-and-emboss"
+  },
+  {
+    "id": "en-e032",
+    "language": "en",
+    "question": "handling Hebrew or Arabic phrases smoothly alongside English words inside one sentence",
+    "entry": "bidirectional-text"
+  },
+  {
+    "id": "en-e033",
+    "language": "en",
+    "question": "choosing readable font size and line spacing for main running paragraphs in articles",
+    "entry": "body-text"
+  },
+  {
+    "id": "en-e034",
+    "language": "en",
+    "question": "tapping thumb-friendly destination icons docked underneath a smartphone app screen",
+    "entry": "bottom-navigation"
+  },
+  {
+    "id": "en-e035",
+    "language": "en",
+    "question": "when I pull up a tiny pill handle a drawer expands from lower phone edge",
+    "entry": "bottom-sheet"
+  },
+  {
+    "id": "en-e036",
+    "language": "en",
+    "question": "wide image escaping past a narrow centered prose column to span full viewport width",
+    "entry": "breakout"
+  },
+  {
+    "id": "en-e037",
+    "language": "en",
+    "question": "editorial magazine layout where photos and headings intentionally overlap and ignore neat columns",
+    "entry": "broken-grid"
+  },
+  {
+    "id": "en-e038",
+    "language": "en",
+    "question": "when I highlight words in an editor a tiny formatting toolbar floats right above",
+    "entry": "bubble-menu"
+  },
+  {
+    "id": "en-e039",
+    "language": "en",
+    "question": "several related clickable controls fused flush side by side sharing outer rounded corners",
+    "entry": "button-group"
+  },
+  {
+    "id": "en-e040",
+    "language": "en",
+    "question": "shaded icon box highlighting a warning inside docs",
+    "entry": "callout"
+  },
+  {
+    "id": "en-e041",
+    "language": "en",
+    "question": "watching muted video with synced lines transcribing spoken dialogue speaker changes and sound effects",
+    "entry": "captions"
+  },
+  {
+    "id": "en-e042",
+    "language": "en",
+    "question": "when I tap a rectangular tile it rotates 180 degrees revealing hidden info behind",
+    "entry": "card-flip"
+  },
+  {
+    "id": "en-e043",
+    "language": "en",
+    "question": "how to arrange uniform preview tiles in responsive multi-column rows on a browse page",
+    "entry": "card-grid"
+  },
+  {
+    "id": "en-e044",
+    "language": "en",
+    "question": "swiping sideways through featured slides using left right arrows and little dots below",
+    "entry": "carousel"
+  },
+  {
+    "id": "en-e045",
+    "language": "en",
+    "question": "how to pick distinct unordered colors for separate data groups without implying ranking",
+    "entry": "categorical-palette"
+  },
+  {
+    "id": "en-e046",
+    "language": "en",
+    "question": "how to place an element right in the middle horizontally and vertically with CSS",
+    "entry": "centering"
+  },
+  {
+    "id": "en-e047",
+    "language": "en",
+    "question": "while typing a post the little readout below shows remaining letters",
+    "entry": "character-counter"
+  },
+  {
+    "id": "en-e048",
+    "language": "en",
+    "question": "how to write structured trend summaries beside data visuals for screen reader users",
+    "entry": "chart-description"
+  },
+  {
+    "id": "en-e049",
+    "language": "en",
+    "question": "my outgoing text appears in a colored pill on the right while replies sit left",
+    "entry": "chat-bubble"
+  },
+  {
+    "id": "en-e050",
+    "language": "en",
+    "question": "clicking a tiny square puts a tick mark inside for picking multiple independent options",
+    "entry": "checkbox"
+  },
+  {
+    "id": "en-e051",
+    "language": "en",
+    "question": "how to lay out final billing subtotal promo input and place-order flow",
+    "entry": "checkout-page"
+  },
+  {
+    "id": "en-e052",
+    "language": "en",
+    "question": "small sideways v-shaped arrow next to a list row",
+    "entry": "chevron"
+  },
+  {
+    "id": "en-e053",
+    "language": "en",
+    "question": "how to show chosen filter tags as compact pills users can dismiss",
+    "entry": "chip"
+  },
+  {
+    "id": "en-e054",
+    "language": "en",
+    "question": "splitting long card numbers into four-digit groups so people scan faster",
+    "entry": "chunking"
+  },
+  {
+    "id": "en-e055",
+    "language": "en",
+    "question": "puffy rounded pastel cards looking sculpted out of soft putty",
+    "entry": "claymorphism"
+  },
+  {
+    "id": "en-e056",
+    "language": "en",
+    "question": "four-ink printing color model used for flyers instead of screen RGB",
+    "entry": "cmyk"
+  },
+  {
+    "id": "en-e057",
+    "language": "en",
+    "question": "shaded monospace box with syntax highlights showing multi-line snippets",
+    "entry": "code-block"
+  },
+  {
+    "id": "en-e058",
+    "language": "en",
+    "question": "ugly visible stripes inside a dark sky gradient instead of smooth blending",
+    "entry": "color-banding"
+  },
+  {
+    "id": "en-e059",
+    "language": "en",
+    "question": "total range of vivid hues a Display P3 screen can reproduce",
+    "entry": "color-gamut"
+  },
+  {
+    "id": "en-e060",
+    "language": "en",
+    "question": "nudging a fixed semantic red slightly toward the app's dynamic accent hue",
+    "entry": "color-harmonization"
+  },
+  {
+    "id": "en-e061",
+    "language": "en",
+    "question": "why CSS gradients turn muddy gray midway between red and green",
+    "entry": "color-interpolation"
+  },
+  {
+    "id": "en-e062",
+    "language": "en",
+    "question": "dragging a dot inside a rainbow square with an eyedropper to choose shades",
+    "entry": "color-picker"
+  },
+  {
+    "id": "en-e063",
+    "language": "en",
+    "question": "graduated strip of light to dark blue steps numbered 50 through 950",
+    "entry": "color-ramp"
+  },
+  {
+    "id": "en-e064",
+    "language": "en",
+    "question": "switching an editor between solarized sepia and high-contrast skins across all screens",
+    "entry": "color-theme"
+  },
+  {
+    "id": "en-e065",
+    "language": "en",
+    "question": "posting a reply with my avatar and timestamp underneath someone's blog article",
+    "entry": "comment"
+  },
+  {
+    "id": "en-e066",
+    "language": "en",
+    "question": "side-by-side matrix of checkmarks showing features across pricing tiers",
+    "entry": "comparison-table"
+  },
+  {
+    "id": "en-e067",
+    "language": "en",
+    "question": "tiny weather or battery ring widget inside an Apple Watch face",
+    "entry": "complication"
+  },
+  {
+    "id": "en-e068",
+    "language": "en",
+    "question": "color blend sweeping clockwise around a center point like a radar",
+    "entry": "conic-gradient"
+  },
+  {
+    "id": "en-e069",
+    "language": "en",
+    "question": "subtle surface tone giving cards or pill badges visual separation on page",
+    "entry": "container-color"
+  },
+  {
+    "id": "en-e070",
+    "language": "en",
+    "question": "accessibility rule specifying enough luminance separation between text color and page surface",
+    "entry": "contrast-minimum-aa"
+  },
+  {
+    "id": "en-e071",
+    "language": "en",
+    "question": "WCAG brightness difference metric testing whether foreground copy stays legible",
+    "entry": "contrast-ratio"
+  },
+  {
+    "id": "en-e072",
+    "language": "en",
+    "question": "bottom bar on a new site asking me to accept or reject tracking",
+    "entry": "cookie-consent-banner"
+  },
+  {
+    "id": "en-e073",
+    "language": "en",
+    "question": "clicking a clipboard icon grabs an API key and flashes a checkmark",
+    "entry": "copy-button"
+  },
+  {
+    "id": "en-e074",
+    "language": "en",
+    "question": "when a landing metric enters view digits rapidly climb toward the total",
+    "entry": "count-up"
+  },
+  {
+    "id": "en-e075",
+    "language": "en",
+    "question": "one photo fading out smoothly while the next fades in simultaneously",
+    "entry": "crossfade"
+  },
+  {
+    "id": "en-e076",
+    "language": "en",
+    "question": "two-dimensional stylesheet system aligning elements across rows and columns at once",
+    "entry": "css-grid-layout"
+  },
+  {
+    "id": "en-e077",
+    "language": "en",
+    "question": "sneaky UI tricks hiding cancel links so I keep paying by mistake",
+    "entry": "dark-patterns"
+  },
+  {
+    "id": "en-e078",
+    "language": "en",
+    "question": "main overview screen after login summarizing KPIs revenue charts and alerts",
+    "entry": "dashboard"
+  },
+  {
+    "id": "en-e079",
+    "language": "en",
+    "question": "clicking a booking field pops open a monthly calendar to tap a day",
+    "entry": "date-picker"
+  },
+  {
+    "id": "en-e080",
+    "language": "en",
+    "question": "stacked pairs of metadata keys and values like order status and shipping",
+    "entry": "description-list"
+  },
+  {
+    "id": "en-e081",
+    "language": "en",
+    "question": "platform-agnostic JSON constants sharing spacing radii and fonts across web and iOS",
+    "entry": "design-tokens"
+  },
+  {
+    "id": "en-e082",
+    "language": "en",
+    "question": "unread notification count stamped on a pinned macOS bottom bar app icon",
+    "entry": "dock-badge"
+  },
+  {
+    "id": "en-e083",
+    "language": "en",
+    "question": "off-canvas side sheet that glides over content when toggling mobile navigation",
+    "entry": "drawer"
+  },
+  {
+    "id": "en-e084",
+    "language": "en",
+    "question": "when I tap a category the list slides left into sub-items with back",
+    "entry": "drill-down-menu"
+  },
+  {
+    "id": "en-e085",
+    "language": "en",
+    "question": "clicking an options button opens a floating list of actions right beneath",
+    "entry": "dropdown-menu"
+  },
+  {
+    "id": "en-e086",
+    "language": "en",
+    "question": "animation curve starting fast and decelerating softly to a smooth stop",
+    "entry": "ease-out"
+  },
+  {
+    "id": "en-e087",
+    "language": "en",
+    "question": "varying animation speed over time so motion feels organic not robotic",
+    "entry": "easing"
+  },
+  {
+    "id": "en-e088",
+    "language": "en",
+    "question": "friendly illustration and create button inside a brand-new inbox with zero items",
+    "entry": "empty-state"
+  },
+  {
+    "id": "en-e089",
+    "language": "en",
+    "question": "concise red microcopy explaining why a form submission failed and suggesting a remedy",
+    "entry": "error-message"
+  },
+  {
+    "id": "en-e090",
+    "language": "en",
+    "question": "adding one-click wallet purchase buttons so shoppers bypass multi-step billing forms",
+    "entry": "express-checkout"
+  },
+  {
+    "id": "en-e091",
+    "language": "en",
+    "question": "eye-tracking heatmap showing users read horizontally at top then vertically along starts",
+    "entry": "f-pattern"
+  },
+  {
+    "id": "en-e092",
+    "language": "en",
+    "question": "ARIA pattern letting screen readers and keyboards browse dynamically loaded posts",
+    "entry": "feed"
+  },
+  {
+    "id": "en-e093",
+    "language": "en",
+    "question": "HTML wrapper with a shared caption grouping related radio choices or address inputs",
+    "entry": "fieldset"
+  },
+  {
+    "id": "en-e094",
+    "language": "en",
+    "question": "why huge buttons near screen edges are way faster to click accurately",
+    "entry": "fitts-law"
+  },
+  {
+    "id": "en-e095",
+    "language": "en",
+    "question": "minimalist 2D style stripping away drop shadows gradients and bevels",
+    "entry": "flat-design"
+  },
+  {
+    "id": "en-e096",
+    "language": "en",
+    "question": "one-dimensional CSS system aligning items along a single row or column",
+    "entry": "flexbox-layout"
+  },
+  {
+    "id": "en-e097",
+    "language": "en",
+    "question": "retro split-flap animation where the top half of a digit folds down",
+    "entry": "flip-clock"
+  },
+  {
+    "id": "en-e098",
+    "language": "en",
+    "question": "prominent round primary button hovering over the bottom right corner on mobile",
+    "entry": "floating-action-button"
+  },
+  {
+    "id": "en-e099",
+    "language": "en",
+    "question": "bright outline drawn around a button showing it currently accepts keyboard presses",
+    "entry": "focus-ring"
+  },
+  {
+    "id": "en-e100",
+    "language": "en",
+    "question": "why a blue outline appears when tabbing but stays hidden on mouse clicks",
+    "entry": "focus-visible"
+  },
+  {
+    "id": "en-e101",
+    "language": "en",
+    "question": "how thin or heavy letter strokes appear from hairline 100 to bold 900",
+    "entry": "font-weight"
+  },
+  {
+    "id": "en-e102",
+    "language": "en",
+    "question": "bottom strip of a website holding copyright legal links and sitemap",
+    "entry": "footer"
+  },
+  {
+    "id": "en-e103",
+    "language": "en",
+    "question": "how to soften an entire photo smoothly out of focus with bell-curve pixel averaging",
+    "entry": "gaussian-blur"
+  },
+  {
+    "id": "en-e104",
+    "language": "en",
+    "question": "visual psychology rules explaining why nearby or matching shapes feel grouped",
+    "entry": "gestalt-principles"
+  },
+  {
+    "id": "en-e105",
+    "language": "en",
+    "question": "frosted translucent cards blurring the colorful backdrop behind thin light borders",
+    "entry": "glassmorphism"
+  },
+  {
+    "id": "en-e106",
+    "language": "en",
+    "question": "three stacked horizontal bars in the top corner opening navigation links",
+    "entry": "hamburger-menu"
+  },
+  {
+    "id": "en-e107",
+    "language": "en",
+    "question": "big bold title text placed above a section to name its topic",
+    "entry": "heading"
+  },
+  {
+    "id": "en-e108",
+    "language": "en",
+    "question": "nest section title levels in order for screen reader document navigation",
+    "entry": "heading-structure"
+  },
+  {
+    "id": "en-e109",
+    "language": "en",
+    "question": "giant full width top banner featuring a headline visual and main button",
+    "entry": "hero"
+  },
+  {
+    "id": "en-e110",
+    "language": "en",
+    "question": "six character string after a hash sign specifying an exact rgb shade",
+    "entry": "hex-color-code"
+  },
+  {
+    "id": "en-e111",
+    "language": "en",
+    "question": "main front entrance screen visitors land on at a site root address",
+    "entry": "home-page"
+  },
+  {
+    "id": "en-e112",
+    "language": "en",
+    "question": "small profile summary box pops up when resting my pointer on a username",
+    "entry": "hover-card"
+  },
+  {
+    "id": "en-e113",
+    "language": "en",
+    "question": "tiny simplified graphic symbol representing an action or object without words",
+    "entry": "icon"
+  },
+  {
+    "id": "en-e114",
+    "language": "en",
+    "question": "dragging corners of a bright frame over my photo to trim an avatar",
+    "entry": "image-cropper"
+  },
+  {
+    "id": "en-e115",
+    "language": "en",
+    "question": "recessed bordered box where I drop a photo from desktop for a thumbnail",
+    "entry": "image-well"
+  },
+  {
+    "id": "en-e116",
+    "language": "en",
+    "question": "social feed keeps loading older posts automatically when reaching the bottom",
+    "entry": "infinite-scroll"
+  },
+  {
+    "id": "en-e117",
+    "language": "en",
+    "question": "check each form field immediately on blur before clicking submit",
+    "entry": "inline-validation"
+  },
+  {
+    "id": "en-e118",
+    "language": "en",
+    "question": "visual workflow view organizing work tickets into movable vertical status lanes",
+    "entry": "kanban-board"
+  },
+  {
+    "id": "en-e119",
+    "language": "en",
+    "question": "make every control operable using only tab enter and arrow keys",
+    "entry": "keyboard-accessibility"
+  },
+  {
+    "id": "en-e120",
+    "language": "en",
+    "question": "pressing question mark opens a cheat sheet listing all app key combos",
+    "entry": "keyboard-shortcuts-dialog"
+  },
+  {
+    "id": "en-e121",
+    "language": "en",
+    "question": "single timed marker on a motion timeline storing exact scale or opacity",
+    "entry": "keyframe"
+  },
+  {
+    "id": "en-e122",
+    "language": "en",
+    "question": "chain multiple timed motion steps so styles smoothly interpolate across stages",
+    "entry": "keyframe-animation"
+  },
+  {
+    "id": "en-e123",
+    "language": "en",
+    "question": "label major page zones so screen readers skip directly to main content",
+    "entry": "landmark-regions"
+  },
+  {
+    "id": "en-e124",
+    "language": "en",
+    "question": "invisible vertical columns and guides keeping page blocks lined up across widths",
+    "entry": "layout-grid"
+  },
+  {
+    "id": "en-e125",
+    "language": "en",
+    "question": "widen uniform horizontal gaps between individual characters in uppercase labels",
+    "entry": "letter-spacing"
+  },
+  {
+    "id": "en-e126",
+    "language": "en",
+    "question": "segmented strip of small green yellow red blocks showing volume or capacity",
+    "entry": "level-indicator"
+  },
+  {
+    "id": "en-e127",
+    "language": "en",
+    "question": "graph connecting plotted dots across dates to show revenue climbing or dropping",
+    "entry": "line-chart"
+  },
+  {
+    "id": "en-e128",
+    "language": "en",
+    "question": "cap a summary block to two rows ending cleanly with an ellipsis",
+    "entry": "line-clamp"
+  },
+  {
+    "id": "en-e129",
+    "language": "en",
+    "question": "add vertical breathing room between stacked rows of text inside a paragraph",
+    "entry": "line-height"
+  },
+  {
+    "id": "en-e130",
+    "language": "en",
+    "question": "translucent curved floating bars refracting light from scrolling content beneath",
+    "entry": "liquid-glass"
+  },
+  {
+    "id": "en-e131",
+    "language": "en",
+    "question": "clean vertical stack of matching single column rows for scanning related entries",
+    "entry": "list"
+  },
+  {
+    "id": "en-e132",
+    "language": "en",
+    "question": "scrollable framed box of options where arrow keys highlight choices without dropdown",
+    "entry": "listbox"
+  },
+  {
+    "id": "en-e133",
+    "language": "en",
+    "question": "delivery tracker card pinned to my phone lock screen updating in real time",
+    "entry": "live-activity"
+  },
+  {
+    "id": "en-e134",
+    "language": "en",
+    "question": "make screen readers politely announce appended chat messages in order",
+    "entry": "log-role"
+  },
+  {
+    "id": "en-e135",
+    "language": "en",
+    "question": "clickable company mark identifying the brand in a website corner",
+    "entry": "logo"
+  },
+  {
+    "id": "en-e136",
+    "language": "en",
+    "question": "endless horizontal strip of sponsor emblems gliding sideways across a banner",
+    "entry": "marquee"
+  },
+  {
+    "id": "en-e137",
+    "language": "en",
+    "question": "switch CSS styles automatically based on viewport width or dark mode",
+    "entry": "media-queries"
+  },
+  {
+    "id": "en-e138",
+    "language": "en",
+    "question": "macOS top edge command strip holding File Edit and Window dropdowns",
+    "entry": "menu-bar"
+  },
+  {
+    "id": "en-e139",
+    "language": "en",
+    "question": "blocking overlay popup trapping keyboard focus until users act or dismiss",
+    "entry": "modal"
+  },
+  {
+    "id": "en-e140",
+    "language": "en",
+    "question": "typeface where every letter and digit shares identical width so code aligns",
+    "entry": "monospaced-font"
+  },
+  {
+    "id": "en-e141",
+    "language": "en",
+    "question": "let users pick several items from one box shown as removable tags",
+    "entry": "multi-select"
+  },
+  {
+    "id": "en-e142",
+    "language": "en",
+    "question": "palette of whites grays and blacks for backgrounds and text so accents pop",
+    "entry": "neutral-colors"
+  },
+  {
+    "id": "en-e143",
+    "language": "en",
+    "question": "clicking the bell opens a feed holding all my unread mentions and alerts",
+    "entry": "notification-center"
+  },
+  {
+    "id": "en-e144",
+    "language": "en",
+    "question": "CSS rule scaling a picture to fill or sit inside its frame keeping proportions",
+    "entry": "object-fit"
+  },
+  {
+    "id": "en-e145",
+    "language": "en",
+    "question": "spinning number animation flipping numerals smoothly upward like a mechanical dashboard counter",
+    "entry": "odometer"
+  },
+  {
+    "id": "en-e146",
+    "language": "en",
+    "question": "hide secondary mobile navigation beyond the viewport boundary until triggered",
+    "entry": "off-canvas"
+  },
+  {
+    "id": "en-e147",
+    "language": "en",
+    "question": "persistent status banner warns me internet dropped and edits are waiting locally",
+    "entry": "offline-indicator"
+  },
+  {
+    "id": "en-e148",
+    "language": "en",
+    "question": "splitting a long checkout form so each screen asks only a single question",
+    "entry": "one-thing-per-page"
+  },
+  {
+    "id": "en-e149",
+    "language": "en",
+    "question": "six separate single digit squares auto advancing as I type my SMS code",
+    "entry": "one-time-code-input"
+  },
+  {
+    "id": "en-e150",
+    "language": "en",
+    "question": "prevent one stranded starting sentence from sitting alone at a column bottom",
+    "entry": "orphan"
+  },
+  {
+    "id": "en-e151",
+    "language": "en",
+    "question": "top level shell component providing slots for banner sidebar main canvas and footer",
+    "entry": "page-layout"
+  },
+  {
+    "id": "en-e152",
+    "language": "en",
+    "question": "unique document name announced first by assistive tech and displayed on tabs",
+    "entry": "page-title"
+  },
+  {
+    "id": "en-e153",
+    "language": "en",
+    "question": "compact label badge with completely semicircular rounded left and right ends",
+    "entry": "pill"
+  },
+  {
+    "id": "en-e154",
+    "language": "en",
+    "question": "store screen for a single item showing gallery photos price reviews and buy button",
+    "entry": "product-page"
+  },
+  {
+    "id": "en-e155",
+    "language": "en",
+    "question": "personal account screen displaying avatar bio handle follower counts and recent posts",
+    "entry": "profile-page"
+  },
+  {
+    "id": "en-e156",
+    "language": "en",
+    "question": "visual cue reassuring users the app is busy loading and has not frozen",
+    "entry": "progress-indicator"
+  },
+  {
+    "id": "en-e157",
+    "language": "en",
+    "question": "macOS action trigger keeping one static title while exposing a dropdown command list",
+    "entry": "pull-down-button"
+  },
+  {
+    "id": "en-e158",
+    "language": "en",
+    "question": "featured editorial excerpt displaying someone's exact remark alongside their name and role",
+    "entry": "quote"
+  },
+  {
+    "id": "en-e159",
+    "language": "en",
+    "question": "circular wheel of slices blooms around my cursor so flicking picks a tool",
+    "entry": "radial-menu"
+  },
+  {
+    "id": "en-e160",
+    "language": "en",
+    "question": "row of five clickable stars letting shoppers score an item after delivery",
+    "entry": "rating"
+  },
+  {
+    "id": "en-e161",
+    "language": "en",
+    "question": "how to show readers what percentage of a long essay remains via a slim top meter",
+    "entry": "reading-progress"
+  },
+  {
+    "id": "en-e162",
+    "language": "en",
+    "question": "serve smaller photo files to phones and crisp high resolution ones to monitors",
+    "entry": "responsive-images"
+  },
+  {
+    "id": "en-e163",
+    "language": "en",
+    "question": "make a multi column website automatically stack cleanly on narrow phone screens",
+    "entry": "responsive-layout"
+  },
+  {
+    "id": "en-e164",
+    "language": "en",
+    "question": "clean modern lettering style without small decorative strokes on letter ends",
+    "entry": "sans-serif-typeface"
+  },
+  {
+    "id": "en-e165",
+    "language": "en",
+    "question": "interactive time grid displaying room bookings and staff shifts across days",
+    "entry": "scheduler"
+  },
+  {
+    "id": "en-e166",
+    "language": "en",
+    "question": "visually hidden label kept in HTML so assistive voice software still announces it",
+    "entry": "screen-reader-only-text"
+  },
+  {
+    "id": "en-e167",
+    "language": "en",
+    "question": "swiping a photo gallery locks each slide cleanly onto the screen edge",
+    "entry": "scroll-snap"
+  },
+  {
+    "id": "en-e168",
+    "language": "en",
+    "question": "fixed height container box letting users pan overflowing items inside one region",
+    "entry": "scroll-view"
+  },
+  {
+    "id": "en-e169",
+    "language": "en",
+    "question": "how to customize the browser side rail and thumb hue for dark mode",
+    "entry": "scrollbar-color"
+  },
+  {
+    "id": "en-e170",
+    "language": "en",
+    "question": "side table of contents automatically highlights whichever heading I am currently reading",
+    "entry": "scrollspy"
+  },
+  {
+    "id": "en-e171",
+    "language": "en",
+    "question": "tapping the magnifying glass bar shows an x button so I can clear my query",
+    "entry": "search-field"
+  },
+  {
+    "id": "en-e172",
+    "language": "en",
+    "question": "screen showing matching items hit counts and filters right after hitting enter",
+    "entry": "search-results-page"
+  },
+  {
+    "id": "en-e173",
+    "language": "en",
+    "question": "connected pill bar with day week month buttons where one active highlight slides",
+    "entry": "segmented-control"
+  },
+  {
+    "id": "en-e174",
+    "language": "en",
+    "question": "traditional book lettering with tiny flared feet at the tips of strokes",
+    "entry": "serif-typeface"
+  },
+  {
+    "id": "en-e175",
+    "language": "en",
+    "question": "how to organize account preferences notifications and privacy options into clear sections",
+    "entry": "settings"
+  },
+  {
+    "id": "en-e176",
+    "language": "en",
+    "question": "designing a standalone member login form with credential inputs and password recovery",
+    "entry": "sign-in-page"
+  },
+  {
+    "id": "en-e177",
+    "language": "en",
+    "question": "how to balance base neutral secondary surface and tiny highlight hues on screen",
+    "entry": "sixty-thirty-ten-rule"
+  },
+  {
+    "id": "en-e178",
+    "language": "en",
+    "question": "pulsing gray placeholder rectangles matching card shapes while data finishes loading",
+    "entry": "skeleton"
+  },
+  {
+    "id": "en-e179",
+    "language": "en",
+    "question": "hidden link appearing on first Tab press that jumps straight past site navigation",
+    "entry": "skip-link"
+  },
+  {
+    "id": "en-e180",
+    "language": "en",
+    "question": "dragging a round knob along a horizontal bar to adjust speaker volume",
+    "entry": "slider"
+  },
+  {
+    "id": "en-e181",
+    "language": "en",
+    "question": "small rotating circular ring showing the app is busy fetching data",
+    "entry": "spinner"
+  },
+  {
+    "id": "en-e182",
+    "language": "en",
+    "question": "dividing a desktop viewport down the center into side-by-side opposing halves for comparison",
+    "entry": "split-screen-layout"
+  },
+  {
+    "id": "en-e183",
+    "language": "en",
+    "question": "physics based motion that overshoots slightly and settles naturally without fixed duration",
+    "entry": "spring-animation"
+  },
+  {
+    "id": "en-e184",
+    "language": "en",
+    "question": "as I scroll down each full width panel pins and piles over the previous",
+    "entry": "stacking-cards"
+  },
+  {
+    "id": "en-e185",
+    "language": "en",
+    "question": "narrow phone top band displaying battery percentage signal bars and current clock time",
+    "entry": "status-bar"
+  },
+  {
+    "id": "en-e186",
+    "language": "en",
+    "question": "compact decrement and increment counter control for adjusting adult ticket count individually",
+    "entry": "stepper"
+  },
+  {
+    "id": "en-e187",
+    "language": "en",
+    "question": "secondary dropdown panel branching sideways out of a parent option inside context actions",
+    "entry": "submenu"
+  },
+  {
+    "id": "en-e188",
+    "language": "en",
+    "question": "how to compare multi column records across aligned rows with clickable column headers",
+    "entry": "table"
+  },
+  {
+    "id": "en-e189",
+    "language": "en",
+    "question": "how to design a smart TV interface readable from a living room couch",
+    "entry": "ten-foot-ui"
+  },
+  {
+    "id": "en-e190",
+    "language": "en",
+    "question": "single line rectangular form box where you type your name or email address",
+    "entry": "text-input"
+  },
+  {
+    "id": "en-e191",
+    "language": "en",
+    "question": "bright diagonal light wave sweeping across dim loading words like thinking",
+    "entry": "text-shimmer"
+  },
+  {
+    "id": "en-e192",
+    "language": "en",
+    "question": "tall multi line comment box whose bottom corner I can drag to write paragraphs",
+    "entry": "textarea"
+  },
+  {
+    "id": "en-e193",
+    "language": "en",
+    "question": "small button showing a trio of circles that hides overflow actions like delete",
+    "entry": "the-three-dots"
+  },
+  {
+    "id": "en-e194",
+    "language": "en",
+    "question": "typing hours and minutes directly into separate slots with arrow keys",
+    "entry": "time-field"
+  },
+  {
+    "id": "en-e195",
+    "language": "en",
+    "question": "vertical line linking dated milestone cards to show package delivery history",
+    "entry": "timeline"
+  },
+  {
+    "id": "en-e196",
+    "language": "en",
+    "question": "clicking a circled i button opens a short helper bubble until I close it",
+    "entry": "toggletip"
+  },
+  {
+    "id": "en-e197",
+    "language": "en",
+    "question": "typing an email recipient turns each address into a removable pill inside the box",
+    "entry": "token-field"
+  },
+  {
+    "id": "en-e198",
+    "language": "en",
+    "question": "tiny dark floating label popping up briefly when my pointer rests on a control",
+    "entry": "tooltip"
+  },
+  {
+    "id": "en-e199",
+    "language": "en",
+    "question": "phone links packed too close together make my fingertip accidentally press neighboring icons",
+    "entry": "touch-target-size"
+  },
+  {
+    "id": "en-e200",
+    "language": "en",
+    "question": "thin horizontal groove behind a draggable volume knob showing the full range",
+    "entry": "track"
+  },
+  {
+    "id": "en-e201",
+    "language": "en",
+    "question": "automated one to one messages like password resets receipts and shipping alerts",
+    "entry": "transactional-email"
+  },
+  {
+    "id": "en-e202",
+    "language": "en",
+    "question": "classic Bootstrap style page blueprint dividing desktop canvas into a dozen vertical lanes",
+    "entry": "twelve-column-grid"
+  },
+  {
+    "id": "en-e203",
+    "language": "en",
+    "question": "making titles subheads and body copy visually distinct so readers scan fast",
+    "entry": "type-hierarchy"
+  },
+  {
+    "id": "en-e204",
+    "language": "en",
+    "question": "how to adjust thickness gap offset or wavy stroke beneath linked words",
+    "entry": "underline-style"
+  },
+  {
+    "id": "en-e205",
+    "language": "en",
+    "question": "never rely on red or green alone so colorblind users still understand errors",
+    "entry": "use-of-color"
+  },
+  {
+    "id": "en-e206",
+    "language": "en",
+    "question": "embedded clip player with play pause scrubber bar captions toggle and fullscreen",
+    "entry": "video"
+  },
+  {
+    "id": "en-e207",
+    "language": "en",
+    "question": "frosted translucent glass sidebar on macOS that blurs whatever wallpaper sits behind it",
+    "entry": "visual-effect-material"
+  },
+  {
+    "id": "en-e208",
+    "language": "en",
+    "question": "arranging size contrast and placement so visitors notice the primary action first",
+    "entry": "visual-hierarchy"
+  },
+  {
+    "id": "en-e209",
+    "language": "en",
+    "question": "loading custom lettering files over HTTP so every visitor sees the same typography",
+    "entry": "web-font"
+  },
+  {
+    "id": "en-e210",
+    "language": "en",
+    "question": "flicking a spinning cylindrical drum on iPhone to roll an alarm time into place",
+    "entry": "wheel-picker"
+  },
+  {
+    "id": "en-e211",
+    "language": "en",
+    "question": "intentional empty breathing room around elements so a page feels calm not cramped",
+    "entry": "whitespace"
+  },
+  {
+    "id": "en-e212",
+    "language": "en",
+    "question": "how to stop one straggler word sitting all alone underneath a wrapped blog headline",
+    "entry": "widow"
+  },
+  {
+    "id": "en-e213",
+    "language": "en",
+    "question": "mid 2000s Microsoft desktop look with glossy translucent glass frames and blue glow",
+    "entry": "windows-aero"
+  },
+  {
+    "id": "en-e214",
+    "language": "en",
+    "question": "CSS stacking number deciding which overlapping popup sits in front of another",
+    "entry": "z-index"
+  },
+  {
+    "id": "ja-e001",
+    "language": "ja",
+    "question": "短い英字の下に点線があって意味が出るやつ",
+    "entry": "abbreviation"
+  },
+  {
+    "id": "ja-e002",
+    "language": "ja",
+    "question": "モノトーン画面の中で押してほしい箇所だけに一点使う鮮やかな色",
+    "entry": "accent-color"
+  },
+  {
+    "id": "ja-e003",
+    "language": "ja",
+    "question": "デザインカンプの横にフォーカス順や見出し番号が赤字で書かれたメモ",
+    "entry": "accessibility-annotation"
+  },
+  {
+    "id": "ja-e004",
+    "language": "ja",
+    "question": "ブラウザがHTMLから裏側で作る支援技術向けの階層構造",
+    "entry": "accessibility-tree"
+  },
+  {
+    "id": "ja-e005",
+    "language": "ja",
+    "question": "入力欄の補助ヒントをスクリーンリーダーへ追加で伝える属性",
+    "entry": "accessible-description"
+  },
+  {
+    "id": "ja-e006",
+    "language": "ja",
+    "question": "アイコンだけの操作部品を読み上げソフトが何と呼ぶか決める設定",
+    "entry": "accessible-name"
+  },
+  {
+    "id": "ja-e007",
+    "language": "ja",
+    "question": "iPhone側面でマナースイッチ代わりに好きな機能を割り当てる物理キー",
+    "entry": "action-button"
+  },
+  {
+    "id": "ja-e008",
+    "language": "ja",
+    "question": "検索枠へ焦点を留めつつ上下操作で選択中の子要素を伝えるARIA",
+    "entry": "active-descendant"
+  },
+  {
+    "id": "ja-e009",
+    "language": "ja",
+    "question": "画面の光で赤緑青を重ねるほど明るくなって白に近づく仕組み",
+    "entry": "additive-colour"
+  },
+  {
+    "id": "ja-e010",
+    "language": "ja",
+    "question": "見た目が綺麗なアプリほど操作性も良いと感じてしまう心理現象",
+    "entry": "aesthetic-usability-effect"
+  },
+  {
+    "id": "ja-e011",
+    "language": "ja",
+    "question": "アフリカの伝統文様や金色と宇宙SFの世界観を融合した表現",
+    "entry": "afrofuturism"
+  },
+  {
+    "id": "ja-e012",
+    "language": "ja",
+    "question": "大事なデータを消す前に背景を押しても閉じない最終確認ポップアップ",
+    "entry": "alert-dialog"
+  },
+  {
+    "id": "ja-e013",
+    "language": "ja",
+    "question": "半透明の画像を下の背景と重ねて最終的な色を計算する合成処理",
+    "entry": "alpha-compositing"
+  },
+  {
+    "id": "ja-e014",
+    "language": "ja",
+    "question": "画像が壊れた時に代わりに出る説明文",
+    "entry": "alt-text"
+  },
+  {
+    "id": "ja-e015",
+    "language": "ja",
+    "question": "JSを使わずに吹き出しを別要素のすぐ横に追従配置できるCSS",
+    "entry": "anchor-positioning"
+  },
+  {
+    "id": "ja-e016",
+    "language": "ja",
+    "question": "一見便利そうでも使うほど誤操作や離脱を招く悪い定番UI",
+    "entry": "anti-pattern"
+  },
+  {
+    "id": "ja-e017",
+    "language": "ja",
+    "question": "要素が飛び出す直前に一瞬だけ逆向きへ引き絞る溜めの演出",
+    "entry": "anticipation"
+  },
+  {
+    "id": "ja-e018",
+    "language": "ja",
+    "question": "スマホ画面の最上部に固定されたタイトル帯",
+    "entry": "app-bar"
+  },
+  {
+    "id": "ja-e019",
+    "language": "ja",
+    "question": "開いた瞬間にヘッダーと枠だけ先に出て中身が後から読み込まれる構成",
+    "entry": "app-shell"
+  },
+  {
+    "id": "ja-e020",
+    "language": "ja",
+    "question": "スマホの起動マークを指で押し続けるとカメラや新規投稿へ直接飛べる機能",
+    "entry": "app-shortcut"
+  },
+  {
+    "id": "ja-e021",
+    "language": "ja",
+    "question": "文字を隠しても枠の配置だけでどの製品か分かる画面全体の輪郭設計",
+    "entry": "app-silhouette"
+  },
+  {
+    "id": "ja-e022",
+    "language": "ja",
+    "question": "アルファベット小文字のbやhで中央の高さより上に突き出る縦棒",
+    "entry": "ascender"
+  },
+  {
+    "id": "ja-e023",
+    "language": "ja",
+    "question": "開く時はゆっくり閉じる時はスッと素早く引っ込む緩急の付け方",
+    "entry": "asymmetric-easing"
+  },
+  {
+    "id": "ja-e024",
+    "language": "ja",
+    "question": "通知枠の数値だけ更新された際も周辺文言を含めて全文発話させる指定",
+    "entry": "atomic-live-region"
+  },
+  {
+    "id": "ja-e025",
+    "language": "ja",
+    "question": "パステル色の大きなぼかし光が背景でふわっと混ざり合う幻想的なUI",
+    "entry": "aurora-ui"
+  },
+  {
+    "id": "ja-e026",
+    "language": "ja",
+    "question": "記事をスクロールしただけで無音の映像が勝手に流れ始める動き",
+    "entry": "autoplay"
+  },
+  {
+    "id": "ja-e027",
+    "language": "ja",
+    "question": "入力するそばから裏で勝手に記録されて保存操作がいらない仕組み",
+    "entry": "autosave"
+  },
+  {
+    "id": "ja-e028",
+    "language": "ja",
+    "question": "すりガラスみたいに半透明パネルの後ろだけ霞んで見えるCSS効果",
+    "entry": "backdrop-blur"
+  },
+  {
+    "id": "ja-e029",
+    "language": "ja",
+    "question": "文字の底が揃って乗っていてgやpの下だけ飛び出す見えない横線",
+    "entry": "baseline"
+  },
+  {
+    "id": "ja-e030",
+    "language": "ja",
+    "question": "複数カラムでも文章の行の高さが横一直線に揃う見えない罫線設計",
+    "entry": "baseline-grid"
+  },
+  {
+    "id": "ja-e031",
+    "language": "ja",
+    "question": "上の縁に光と下の縁に影を入れて平面を立体的に浮き出させる加工",
+    "entry": "bevel-and-emboss"
+  },
+  {
+    "id": "ja-e032",
+    "language": "ja",
+    "question": "アラビア語の右から左の文字と英語や数字が同じ行に混ざる表示制御",
+    "entry": "bidirectional-text"
+  },
+  {
+    "id": "ja-e033",
+    "language": "ja",
+    "question": "記事の中で一番長く読む普通の段落文字のサイズと行間の決め方",
+    "entry": "body-text"
+  },
+  {
+    "id": "ja-e034",
+    "language": "ja",
+    "question": "スマホアプリの一番下に常にあって親指で主要画面を切り替えるアイコン列",
+    "entry": "bottom-navigation"
+  },
+  {
+    "id": "ja-e035",
+    "language": "ja",
+    "question": "スマホの下端から引き上げられて上に小さな横棒のつまみがあるパネル",
+    "entry": "bottom-sheet"
+  },
+  {
+    "id": "ja-e036",
+    "language": "ja",
+    "question": "中央寄せの細い記事カラムからはみ出して画面幅いっぱいまで広げる配置",
+    "entry": "breakout"
+  },
+  {
+    "id": "ja-e037",
+    "language": "ja",
+    "question": "きっちり揃った列をあえてずらして写真や見出しを重ねる雑誌風配置",
+    "entry": "broken-grid"
+  },
+  {
+    "id": "ja-e038",
+    "language": "ja",
+    "question": "文章をドラッグ選択した瞬間に文字のすぐ上に浮き出る太字などのバー",
+    "entry": "bubble-menu"
+  },
+  {
+    "id": "ja-e039",
+    "language": "ja",
+    "question": "左揃えや中央揃えみたいに複数の操作枠を隙間なく横にくっつけたUI",
+    "entry": "button-group"
+  },
+  {
+    "id": "ja-e040",
+    "language": "ja",
+    "question": "記事途中で注意を目立たせる色付きの枠",
+    "entry": "callout"
+  },
+  {
+    "id": "ja-e041",
+    "language": "ja",
+    "question": "動画で話し声だけでなく効果音や話者の切り替わりも文字で同期表示する機能",
+    "entry": "captions"
+  },
+  {
+    "id": "ja-e042",
+    "language": "ja",
+    "question": "単語帳みたいにタップすると180度回転して反対側の説明が出る演出",
+    "entry": "card-flip"
+  },
+  {
+    "id": "ja-e043",
+    "language": "ja",
+    "question": "サムネイル付きの同じ大きさの枠が縦横に等間隔で並ぶ一覧配置",
+    "entry": "card-grid"
+  },
+  {
+    "id": "ja-e044",
+    "language": "ja",
+    "question": "左右の矢印や下の丸ポチで写真やスライドを横にめくって切り替えられるUI",
+    "entry": "carousel"
+  },
+  {
+    "id": "ja-e045",
+    "language": "ja",
+    "question": "順序のない別々の分類を見分けやすくするため全く違う色を並べる配色",
+    "entry": "categorical-palette"
+  },
+  {
+    "id": "ja-e046",
+    "language": "ja",
+    "question": "親要素のど真ん中に縦も横もぴったり要素を配置するCSSの書き方",
+    "entry": "centering"
+  },
+  {
+    "id": "ja-e047",
+    "language": "ja",
+    "question": "投稿欄の下で残り文字数が減っていく数字",
+    "entry": "character-counter"
+  },
+  {
+    "id": "ja-e048",
+    "language": "ja",
+    "question": "データ図が見えない人向けに傾向や要点を文章で補足する解説設計",
+    "entry": "chart-description"
+  },
+  {
+    "id": "ja-e049",
+    "language": "ja",
+    "question": "トーク画面で送信者ごとに色と寄せ位置を変えて文を包む角丸の囲み",
+    "entry": "chat-bubble"
+  },
+  {
+    "id": "ja-e050",
+    "language": "ja",
+    "question": "複数選べる項目でクリックすると小さな四角の中にレ点が入るパーツ",
+    "entry": "checkbox"
+  },
+  {
+    "id": "ja-e051",
+    "language": "ja",
+    "question": "カートの合計を確認して住所や支払い情報を入力する画面",
+    "entry": "checkout-page"
+  },
+  {
+    "id": "ja-e052",
+    "language": "ja",
+    "question": "リスト右端にあるくの字の細い矢印",
+    "entry": "chevron"
+  },
+  {
+    "id": "ja-e053",
+    "language": "ja",
+    "question": "選んだ検索条件が×付きの小丸タグで並ぶやつ",
+    "entry": "chip"
+  },
+  {
+    "id": "ja-e054",
+    "language": "ja",
+    "question": "カード番号を4桁ずつ区切って覚えやすくする工夫",
+    "entry": "chunking"
+  },
+  {
+    "id": "ja-e055",
+    "language": "ja",
+    "question": "粘土みたいにぷっくり丸くて柔らかい3D風UI",
+    "entry": "claymorphism"
+  },
+  {
+    "id": "ja-e056",
+    "language": "ja",
+    "question": "画面のRGBと違う印刷用の4色インク方式",
+    "entry": "cmyk"
+  },
+  {
+    "id": "ja-e057",
+    "language": "ja",
+    "question": "技術記事で複数行のソースを等幅フォントと枠で見せる部品",
+    "entry": "code-block"
+  },
+  {
+    "id": "ja-e058",
+    "language": "ja",
+    "question": "夜空の写真や背景で色が滑らかに繋がらず階段状の筋が浮き出る現象",
+    "entry": "color-banding"
+  },
+  {
+    "id": "ja-e059",
+    "language": "ja",
+    "question": "MacのDisplay P3画面がsRGBより広く出せる色の範囲",
+    "entry": "color-gamut"
+  },
+  {
+    "id": "ja-e060",
+    "language": "ja",
+    "question": "警告の赤などをアプリのテーマ色寄りに少し寄せて馴染ませる調整",
+    "entry": "color-harmonization"
+  },
+  {
+    "id": "ja-e061",
+    "language": "ja",
+    "question": "2つの色を繋ぐグラデーションの途中が濁らず計算される仕組み",
+    "entry": "color-interpolation"
+  },
+  {
+    "id": "ja-e062",
+    "language": "ja",
+    "question": "虹色のバーと四角い枠を動かして好きな色を選ぶやつ",
+    "entry": "color-picker"
+  },
+  {
+    "id": "ja-e063",
+    "language": "ja",
+    "question": "1つの色を50から950まで明るい順に並べた段階帯",
+    "entry": "color-ramp"
+  },
+  {
+    "id": "ja-e064",
+    "language": "ja",
+    "question": "アプリ全体の背景や文字や強調色を一括で着せ替える設定",
+    "entry": "color-theme"
+  },
+  {
+    "id": "ja-e065",
+    "language": "ja",
+    "question": "記事の下にアイコンと日時と返信リンクが並ぶ投稿パーツ",
+    "entry": "comment"
+  },
+  {
+    "id": "ja-e066",
+    "language": "ja",
+    "question": "料金プランの対応機能に○×を並べて違いを見せる表",
+    "entry": "comparison-table"
+  },
+  {
+    "id": "ja-e067",
+    "language": "ja",
+    "question": "Apple Watchの文字盤の隅に天気や予定が出るミニ表示",
+    "entry": "complication"
+  },
+  {
+    "id": "ja-e068",
+    "language": "ja",
+    "question": "円盤の中心を軸に扇状へぐるりと色味が移り変わる背景の塗り",
+    "entry": "conic-gradient"
+  },
+  {
+    "id": "ja-e069",
+    "language": "ja",
+    "question": "ページ背景より少し色を乗せてカードやボタンの土台を作る塗り",
+    "entry": "container-color"
+  },
+  {
+    "id": "ja-e070",
+    "language": "ja",
+    "question": "文字と背景の明度差を4.5対1以上にする読みやすさの基準",
+    "entry": "contrast-minimum-aa"
+  },
+  {
+    "id": "ja-e071",
+    "language": "ja",
+    "question": "背景と文字の明るさの差を読みやすさ基準で測る数値",
+    "entry": "contrast-ratio"
+  },
+  {
+    "id": "ja-e072",
+    "language": "ja",
+    "question": "初回アクセス時に画面下へ出て追跡の許可を聞く帯",
+    "entry": "cookie-consent-banner"
+  },
+  {
+    "id": "ja-e073",
+    "language": "ja",
+    "question": "コードやURLの横に付いてワンクリックで文字列を複製できる小アイコン",
+    "entry": "copy-button"
+  },
+  {
+    "id": "ja-e074",
+    "language": "ja",
+    "question": "画面に映ると実績の数字が0から勢いよく増える演出",
+    "entry": "count-up"
+  },
+  {
+    "id": "ja-e075",
+    "language": "ja",
+    "question": "前の画像が薄くなりながら次の画像が重なって出る切り替え",
+    "entry": "crossfade"
+  },
+  {
+    "id": "ja-e076",
+    "language": "ja",
+    "question": "行と列を同時に指定して格子状に並べるCSSの組み方",
+    "entry": "css-grid-layout"
+  },
+  {
+    "id": "ja-e077",
+    "language": "ja",
+    "question": "解約リンクを隠して意図せず課金させる悪質なUI設計",
+    "entry": "dark-patterns"
+  },
+  {
+    "id": "ja-e078",
+    "language": "ja",
+    "question": "ログイン直後に売上グラフや指標を一覧できる管理画面",
+    "entry": "dashboard"
+  },
+  {
+    "id": "ja-e079",
+    "language": "ja",
+    "question": "入力欄を押すとカレンダーが開いて日付を選べるUI",
+    "entry": "date-picker"
+  },
+  {
+    "id": "ja-e080",
+    "language": "ja",
+    "question": "項目名と詳細値をペアで並べるHTMLのリスト構造",
+    "entry": "description-list"
+  },
+  {
+    "id": "ja-e081",
+    "language": "ja",
+    "question": "余白や角丸や書体をJSON変数でWebとアプリ共通管理する仕組み",
+    "entry": "design-tokens"
+  },
+  {
+    "id": "ja-e082",
+    "language": "ja",
+    "question": "画面下バーのアプリアイコン右上に付く赤い未読数字",
+    "entry": "dock-badge"
+  },
+  {
+    "id": "ja-e083",
+    "language": "ja",
+    "question": "画面の横や下からスッと出てくるスライド式パネル",
+    "entry": "drawer"
+  },
+  {
+    "id": "ja-e084",
+    "language": "ja",
+    "question": "親カテゴリを選ぶと戻る矢印付きの子リストへ画面全体が入れ替わるUI",
+    "entry": "drill-down-menu"
+  },
+  {
+    "id": "ja-e085",
+    "language": "ja",
+    "question": "ボタンを押すとすぐ下に選択肢一覧がぶら下がるUI",
+    "entry": "dropdown-menu"
+  },
+  {
+    "id": "ja-e086",
+    "language": "ja",
+    "question": "動き始めが速くて止まる前にふわっと減速する曲線",
+    "entry": "ease-out"
+  },
+  {
+    "id": "ja-e087",
+    "language": "ja",
+    "question": "一定速度の硬い動きに加減速をつけて自然に見せる設定",
+    "entry": "easing"
+  },
+  {
+    "id": "ja-e088",
+    "language": "ja",
+    "question": "データが0件の画面にイラストと登録ボタンを出す設計",
+    "entry": "empty-state"
+  },
+  {
+    "id": "ja-e089",
+    "language": "ja",
+    "question": "失敗の原因と直し方を分かりやすく伝える赤い案内文",
+    "entry": "error-message"
+  },
+  {
+    "id": "ja-e090",
+    "language": "ja",
+    "question": "住所やカードを打たずApple Pay等で一発購入できる導線",
+    "entry": "express-checkout"
+  },
+  {
+    "id": "ja-e091",
+    "language": "ja",
+    "question": "ヒートマップで上部2行を横へ追ったあと左側の見出しだけ拾い読む動き",
+    "entry": "f-pattern"
+  },
+  {
+    "id": "ja-e092",
+    "language": "ja",
+    "question": "無限スクロール記事をキーボードと音声読み上げで辿るARIA構造",
+    "entry": "feed"
+  },
+  {
+    "id": "ja-e093",
+    "language": "ja",
+    "question": "関連するラジオボタン群や住所入力を見出し枠でまとめる要素",
+    "entry": "fieldset"
+  },
+  {
+    "id": "ja-e094",
+    "language": "ja",
+    "question": "ボタンが大きく近いほど素早く正確に押せるという原則",
+    "entry": "fitts-law"
+  },
+  {
+    "id": "ja-e095",
+    "language": "ja",
+    "question": "影や光沢をなくして単色とすっきりした図形で作るスタイル",
+    "entry": "flat-design"
+  },
+  {
+    "id": "ja-e096",
+    "language": "ja",
+    "question": "横や縦の1列で要素の伸縮や間隔を自在に揃えるCSS配置",
+    "entry": "flexbox-layout"
+  },
+  {
+    "id": "ja-e097",
+    "language": "ja",
+    "question": "数字の上半分がパタンと下にめくれて変わるレトロな演出",
+    "entry": "flip-clock"
+  },
+  {
+    "id": "ja-e098",
+    "language": "ja",
+    "question": "スマホ画面の右下に丸く浮いて新規作成などをすぐ押せるボタン",
+    "entry": "floating-action-button"
+  },
+  {
+    "id": "ja-e099",
+    "language": "ja",
+    "question": "キーボードで選択中のボタンをぐるっと囲む目立つ枠線",
+    "entry": "focus-ring"
+  },
+  {
+    "id": "ja-e100",
+    "language": "ja",
+    "question": "クリックでは枠を出さずキーボード操作時だけ表示する制御",
+    "entry": "focus-visible"
+  },
+  {
+    "id": "ja-e101",
+    "language": "ja",
+    "question": "同じ書体のまま極細から極太まで文字の太さを変える指定",
+    "entry": "font-weight"
+  },
+  {
+    "id": "ja-e102",
+    "language": "ja",
+    "question": "ページの最下部で会社概要や著作権表記や各種リンクをまとめる横帯",
+    "entry": "footer"
+  },
+  {
+    "id": "ja-e103",
+    "language": "ja",
+    "question": "画像やレイヤー全体の輪郭を滑らかに滲ませて奥へ引くCSS処理",
+    "entry": "gaussian-blur"
+  },
+  {
+    "id": "ja-e104",
+    "language": "ja",
+    "question": "近くの要素や似た形が1つの塊に見える視覚心理の法則",
+    "entry": "gestalt-principles"
+  },
+  {
+    "id": "ja-e105",
+    "language": "ja",
+    "question": "背景がすりガラスみたいにぼけて透ける半透明カード表現",
+    "entry": "glassmorphism"
+  },
+  {
+    "id": "ja-e106",
+    "language": "ja",
+    "question": "スマホ右上にある三本線をタップすると横から項目が出るボタン",
+    "entry": "hamburger-menu"
+  },
+  {
+    "id": "ja-e107",
+    "language": "ja",
+    "question": "セクションの上に大きく太字で置くタイトル用の文字部品",
+    "entry": "heading"
+  },
+  {
+    "id": "ja-e108",
+    "language": "ja",
+    "question": "HTMLのh1からh3まで番号を飛ばさず入れ子にする設計ルール",
+    "entry": "heading-structure"
+  },
+  {
+    "id": "ja-e109",
+    "language": "ja",
+    "question": "トップページ最上部に大きくドンと構える見出しと背景写真と行動導線",
+    "entry": "hero"
+  },
+  {
+    "id": "ja-e110",
+    "language": "ja",
+    "question": "シャープ記号のあとに英数字6桁を打って色を指定する書き方",
+    "entry": "hex-color-code"
+  },
+  {
+    "id": "ja-e111",
+    "language": "ja",
+    "question": "サイトのアドレスを開いて最初に表示される入り口の画面",
+    "entry": "home-page"
+  },
+  {
+    "id": "ja-e112",
+    "language": "ja",
+    "question": "ユーザー名にカーソルを当てると隣に小さく浮き出る詳細ボックス",
+    "entry": "hover-card"
+  },
+  {
+    "id": "ja-e113",
+    "language": "ja",
+    "question": "文字なしで機能や意味をひと目で伝える小さな絵柄マーク",
+    "entry": "icon"
+  },
+  {
+    "id": "ja-e114",
+    "language": "ja",
+    "question": "アップロード前に写真の必要な部分だけ枠で切り抜かせる機能",
+    "entry": "image-cropper"
+  },
+  {
+    "id": "ja-e115",
+    "language": "ja",
+    "question": "写真をドラッグして落とし込める少しくぼんだ四角い受け皿枠",
+    "entry": "image-well"
+  },
+  {
+    "id": "ja-e116",
+    "language": "ja",
+    "question": "次へボタンがなく一番下まで行くと続きが自動で足される一覧",
+    "entry": "infinite-scroll"
+  },
+  {
+    "id": "ja-e117",
+    "language": "ja",
+    "question": "メールアドレスを打ち終えた直後に項目すぐ下へ不備を出す仕様",
+    "entry": "inline-validation"
+  },
+  {
+    "id": "ja-e118",
+    "language": "ja",
+    "question": "未着手や進行中の縦列にタスクの付箋を並べて動かせる管理画面",
+    "entry": "kanban-board"
+  },
+  {
+    "id": "ja-e119",
+    "language": "ja",
+    "question": "マウスを使わずTabやEnterキーだけで全操作を終わらせる対応",
+    "entry": "keyboard-accessibility"
+  },
+  {
+    "id": "ja-e120",
+    "language": "ja",
+    "question": "使えるキー操作の組み合わせを一覧表にして見せてくれる小窓",
+    "entry": "keyboard-shortcuts-dialog"
+  },
+  {
+    "id": "ja-e121",
+    "language": "ja",
+    "question": "動きの途中で0%や50%時点の位置や色を決める区切り点",
+    "entry": "keyframe"
+  },
+  {
+    "id": "ja-e122",
+    "language": "ja",
+    "question": "開始から途中経過と終了までの変化を段階ごとに繋げて動かす手法",
+    "entry": "keyframe-animation"
+  },
+  {
+    "id": "ja-e123",
+    "language": "ja",
+    "question": "mainやnavなどで画面の大きな区画を支援技術へ知らせる指定",
+    "entry": "landmark-regions"
+  },
+  {
+    "id": "ja-e124",
+    "language": "ja",
+    "question": "画面全体の要素をきれいに整列させるための見えない縦横の基準枠",
+    "entry": "layout-grid"
+  },
+  {
+    "id": "ja-e125",
+    "language": "ja",
+    "question": "アルファベットなどの文字と文字の横幅のすき間を広く開ける設定",
+    "entry": "letter-spacing"
+  },
+  {
+    "id": "ja-e126",
+    "language": "ja",
+    "question": "音量や電池残量が緑から赤の小さな目盛りブロックで増減する表示",
+    "entry": "level-indicator"
+  },
+  {
+    "id": "ja-e127",
+    "language": "ja",
+    "question": "時間ごとの数値の上がり下がりを点と線でつないで見せる図表",
+    "entry": "line-chart"
+  },
+  {
+    "id": "ja-e128",
+    "language": "ja",
+    "question": "長い説明文を2行や3行で切って最後に三点リーダーを出す処理",
+    "entry": "line-clamp"
+  },
+  {
+    "id": "ja-e129",
+    "language": "ja",
+    "question": "長文を読みやすくするため上下に並ぶ文章どうしの縦のすき間を広げる",
+    "entry": "line-height"
+  },
+  {
+    "id": "ja-e130",
+    "language": "ja",
+    "question": "後ろの画面が水滴や透明なレンズのように揺らいで透ける新しいUI質感",
+    "entry": "liquid-glass"
+  },
+  {
+    "id": "ja-e131",
+    "language": "ja",
+    "question": "関連する複数の項目を縦一列に並べて見やすく整理する基本部品",
+    "entry": "list"
+  },
+  {
+    "id": "ja-e132",
+    "language": "ja",
+    "question": "開閉せず最初から箱の中に選択肢が並んで複数も選べる縦長部品",
+    "entry": "listbox"
+  },
+  {
+    "id": "ja-e133",
+    "language": "ja",
+    "question": "ロック画面に貼り付いて配達状況や試合経過がリアルタイムで変わる表示",
+    "entry": "live-activity"
+  },
+  {
+    "id": "ja-e134",
+    "language": "ja",
+    "question": "チャット履歴に追記された発言だけを順序通りに音声通知するARIA属性",
+    "entry": "log-role"
+  },
+  {
+    "id": "ja-e135",
+    "language": "ja",
+    "question": "サイト左上に置いてあって押すと最初の画面へ戻れる会社マーク",
+    "entry": "logo"
+  },
+  {
+    "id": "ja-e136",
+    "language": "ja",
+    "question": "企業マークの列を右から左へ途切れなくループ移動させる横長帯",
+    "entry": "marquee"
+  },
+  {
+    "id": "ja-e137",
+    "language": "ja",
+    "question": "端末の画面サイズやダーク設定を条件にCSSルールを出し分ける構文",
+    "entry": "media-queries"
+  },
+  {
+    "id": "ja-e138",
+    "language": "ja",
+    "question": "Mac画面の一番上にいつも出ていてファイルや編集が並んでいる帯",
+    "entry": "menu-bar"
+  },
+  {
+    "id": "ja-e139",
+    "language": "ja",
+    "question": "背景が暗くなって閉じるまで裏を触れない画面中央の小窓",
+    "entry": "modal"
+  },
+  {
+    "id": "ja-e140",
+    "language": "ja",
+    "question": "コードや数字の縦位置を揃えるため全文字の横幅が同じ書体",
+    "entry": "monospaced-font"
+  },
+  {
+    "id": "ja-e141",
+    "language": "ja",
+    "question": "1つの選択欄から当てはまる項目をいくつも選んでチップで並べる部品",
+    "entry": "multi-select"
+  },
+  {
+    "id": "ja-e142",
+    "language": "ja",
+    "question": "背景や文字や枠線に使う白からグレーや黒までの落ち着いた色群",
+    "entry": "neutral-colors"
+  },
+  {
+    "id": "ja-e143",
+    "language": "ja",
+    "question": "ベルを押すと未読のお知らせやメンション履歴がまとまって見える場所",
+    "entry": "notification-center"
+  },
+  {
+    "id": "ja-e144",
+    "language": "ja",
+    "question": "枠に合わせて写真を縦横に引き伸ばさず切り抜いたり収めたりするCSS",
+    "entry": "object-fit"
+  },
+  {
+    "id": "ja-e145",
+    "language": "ja",
+    "question": "金額や人数が変わる瞬間に各桁の数字が縦回転で切り替わる表現",
+    "entry": "odometer"
+  },
+  {
+    "id": "ja-e146",
+    "language": "ja",
+    "question": "普段は画面の外に隠してボタンで横から引き出す狭い端末向けのパネル",
+    "entry": "off-canvas"
+  },
+  {
+    "id": "ja-e147",
+    "language": "ja",
+    "question": "ネットが切れたときに画面上へ通信できないと知らせ続ける帯",
+    "entry": "offline-indicator"
+  },
+  {
+    "id": "ja-e148",
+    "language": "ja",
+    "question": "長い入力フォームを1画面につき1項目ずつ答える形式に分ける設計",
+    "entry": "one-thing-per-page"
+  },
+  {
+    "id": "ja-e149",
+    "language": "ja",
+    "question": "SMSで届いた6桁の認証番号を1文字ずつ入れていく並んだ四角い枠",
+    "entry": "one-time-code-input"
+  },
+  {
+    "id": "ja-e150",
+    "language": "ja",
+    "question": "改ページ直前に次のまとまりの冒頭一行だけ取り残される組版の崩れ",
+    "entry": "orphan"
+  },
+  {
+    "id": "ja-e151",
+    "language": "ja",
+    "question": "上の帯や左サイドバーや本文エリアの枠組みを丸ごと定義する外枠部品",
+    "entry": "page-layout"
+  },
+  {
+    "id": "ja-e152",
+    "language": "ja",
+    "question": "画面遷移のたびに音声案内が最初に読み上げる固有のHTML文書名",
+    "entry": "page-title"
+  },
+  {
+    "id": "ja-e153",
+    "language": "ja",
+    "question": "左右の端が半円みたいに完全に丸くなった細長いカプセル型の部品",
+    "entry": "pill"
+  },
+  {
+    "id": "ja-e154",
+    "language": "ja",
+    "question": "写真や値段やレビューを見てカートへ入れる通販サイトの個別アイテム画面",
+    "entry": "product-page"
+  },
+  {
+    "id": "ja-e155",
+    "language": "ja",
+    "question": "自分の顔写真や自己紹介や過去の投稿がまとまって見えるアカウント画面",
+    "entry": "profile-page"
+  },
+  {
+    "id": "ja-e156",
+    "language": "ja",
+    "question": "処理中で固まっていないことを伝えるためにくるくる回ったり進む表示",
+    "entry": "progress-indicator"
+  },
+  {
+    "id": "ja-e157",
+    "language": "ja",
+    "question": "選択値ではなく関連コマンド一覧だけを下に展開するMacの操作部品",
+    "entry": "pull-down-button"
+  },
+  {
+    "id": "ja-e158",
+    "language": "ja",
+    "question": "左に縦線を入れて本文から抜き出したコメントや証言を目立たせる枠",
+    "entry": "quote"
+  },
+  {
+    "id": "ja-e159",
+    "language": "ja",
+    "question": "カーソルの周りに丸く扇形の選択肢が広がって方向で選べる操作UI",
+    "entry": "radial-menu"
+  },
+  {
+    "id": "ja-e160",
+    "language": "ja",
+    "question": "星マークを1つから5つまで選んで満足度や点数を付けられる部品",
+    "entry": "rating"
+  },
+  {
+    "id": "ja-e161",
+    "language": "ja",
+    "question": "長い記事があとどれくらい残っているか画面上部の細い線で示すUI",
+    "entry": "reading-progress"
+  },
+  {
+    "id": "ja-e162",
+    "language": "ja",
+    "question": "スマホには軽い画像を送り大画面には高精細な写真を出し分ける仕組み",
+    "entry": "responsive-images"
+  },
+  {
+    "id": "ja-e163",
+    "language": "ja",
+    "question": "PCとスマホで画面幅に合わせてレイアウトを自動で切り替える作り方",
+    "entry": "responsive-layout"
+  },
+  {
+    "id": "ja-e164",
+    "language": "ja",
+    "question": "文字の端に飾りのハネがなくて画面でもくっきり読みやすい書体",
+    "entry": "sans-serif-typeface"
+  },
+  {
+    "id": "ja-e165",
+    "language": "ja",
+    "question": "担当者や会議室ごとの空き枠と予約を時間軸グリッドで管理するUI",
+    "entry": "scheduler"
+  },
+  {
+    "id": "ja-e166",
+    "language": "ja",
+    "question": "画面には見えないけれど音声読み上げソフトにだけ説明を伝える隠し文字",
+    "entry": "screen-reader-only-text"
+  },
+  {
+    "id": "ja-e167",
+    "language": "ja",
+    "question": "横スワイプしたとき画像が途中で止まらず1枚ずつピタッと揃う仕組み",
+    "entry": "scroll-snap"
+  },
+  {
+    "id": "ja-e168",
+    "language": "ja",
+    "question": "決まったサイズから溢れたリストを枠の中だけで縦横に送れる入れ物",
+    "entry": "scroll-view"
+  },
+  {
+    "id": "ja-e169",
+    "language": "ja",
+    "question": "ダークモードに馴染むよう画面端の細い移動バーの配色を変えるCSS",
+    "entry": "scrollbar-color"
+  },
+  {
+    "id": "ja-e170",
+    "language": "ja",
+    "question": "長い解説記事を下へ読むと横の目次の現在地が自動で色変わりするやつ",
+    "entry": "scrollspy"
+  },
+  {
+    "id": "ja-e171",
+    "language": "ja",
+    "question": "虫眼鏡アイコンと一括消去のバツ印が付いたキーワード入力枠",
+    "entry": "search-field"
+  },
+  {
+    "id": "ja-e172",
+    "language": "ja",
+    "question": "キーワードを打ったあとに該当件数と絞り込みと候補一覧が並ぶ画面",
+    "entry": "search-results-page"
+  },
+  {
+    "id": "ja-e173",
+    "language": "ja",
+    "question": "日・週・月みたいにつながった枠から1つだけ選んで表示を変える部品",
+    "entry": "segmented-control"
+  },
+  {
+    "id": "ja-e174",
+    "language": "ja",
+    "question": "小説や新聞みたいに文字の先端に小さな飾りのウロコが付いた書体",
+    "entry": "serif-typeface"
+  },
+  {
+    "id": "ja-e175",
+    "language": "ja",
+    "question": "通知のオンオフやプロフィール変更をまとめて置いておく管理画面の作り方",
+    "entry": "settings"
+  },
+  {
+    "id": "ja-e176",
+    "language": "ja",
+    "question": "メールアドレスとパスワードを入れて既存アカウントへ入るための専用画面",
+    "entry": "sign-in-page"
+  },
+  {
+    "id": "ja-e177",
+    "language": "ja",
+    "question": "配色のバランスを背景とサブ色と差し色の割合で整える考え方",
+    "entry": "sixty-thirty-ten-rule"
+  },
+  {
+    "id": "ja-e178",
+    "language": "ja",
+    "question": "読み込み中に記事や画像の形をマネした灰色の枠がうっすら光るやつ",
+    "entry": "skeleton"
+  },
+  {
+    "id": "ja-e179",
+    "language": "ja",
+    "question": "ページ読み込み後にTabキーを1回押すと左上に出て本文へ飛べる隠し導線",
+    "entry": "skip-link"
+  },
+  {
+    "id": "ja-e180",
+    "language": "ja",
+    "question": "価格帯や明るさを横一本の棒の上の丸いつまみで調整するUI",
+    "entry": "slider"
+  },
+  {
+    "id": "ja-e181",
+    "language": "ja",
+    "question": "読み込み待ちのあいだ円弧状のリングがぐるぐる回転する待機アイコン",
+    "entry": "spinner"
+  },
+  {
+    "id": "ja-e182",
+    "language": "ja",
+    "question": "画面の左右をぴったり半分に分けて片側に写真もう片側に文章を置く構成",
+    "entry": "split-screen-layout"
+  },
+  {
+    "id": "ja-e183",
+    "language": "ja",
+    "question": "時間指定ではなく弾力と減衰の物理計算でびよんと自然に落ち着く動き",
+    "entry": "spring-animation"
+  },
+  {
+    "id": "ja-e184",
+    "language": "ja",
+    "question": "下に送ると前のカードが上端で止まり次のカードが上から重なっていく演出",
+    "entry": "stacking-cards"
+  },
+  {
+    "id": "ja-e185",
+    "language": "ja",
+    "question": "スマホの一番上にある時計や電波や電池残量が表示される細い帯",
+    "entry": "status-bar"
+  },
+  {
+    "id": "ja-e186",
+    "language": "ja",
+    "question": "人数や個数をマイナスとプラスのボタンで1ずつ増減させる部品",
+    "entry": "stepper"
+  },
+  {
+    "id": "ja-e187",
+    "language": "ja",
+    "question": "メニューの矢印付き項目にカーソルを当てると横にもう1段開く選択肢",
+    "entry": "submenu"
+  },
+  {
+    "id": "ja-e188",
+    "language": "ja",
+    "question": "複数項目のデータを縦の列と横の行にきれいに並べて比較できる一覧UI",
+    "entry": "table"
+  },
+  {
+    "id": "ja-e189",
+    "language": "ja",
+    "question": "ソファから離れたテレビ画面でもリモコンで操作しやすい大きな画面設計",
+    "entry": "ten-foot-ui"
+  },
+  {
+    "id": "ja-e190",
+    "language": "ja",
+    "question": "氏名や住所など短い文字を1行だけ打ち込むシンプルな四角い入力枠",
+    "entry": "text-input"
+  },
+  {
+    "id": "ja-e191",
+    "language": "ja",
+    "question": "AIが考え中の文字の上を白い光の筋がキラッと横切り続ける演出",
+    "entry": "text-shimmer"
+  },
+  {
+    "id": "ja-e192",
+    "language": "ja",
+    "question": "右下の角を引っ張って縦に広げられる複数行コメント用の書き込み枠",
+    "entry": "textarea"
+  },
+  {
+    "id": "ja-e193",
+    "language": "ja",
+    "question": "小さな丸が3つ並んだアイコンで編集や削除などの追加操作を隠すボタン",
+    "entry": "the-three-dots"
+  },
+  {
+    "id": "ja-e194",
+    "language": "ja",
+    "question": "上下矢印キーで時と分のセグメントごとに時刻を合わせられる入力UI",
+    "entry": "time-field"
+  },
+  {
+    "id": "ja-e195",
+    "language": "ja",
+    "question": "経歴やプロジェクトの出来事を線と丸でつないで古い順に並べるUI",
+    "entry": "timeline"
+  },
+  {
+    "id": "ja-e196",
+    "language": "ja",
+    "question": "ホバーではなく小さなiマークをクリックしたときだけ開く補足吹き出し",
+    "entry": "toggletip"
+  },
+  {
+    "id": "ja-e197",
+    "language": "ja",
+    "question": "メールの宛先欄みたいに打った語句が入力枠の中で消せるチップになるUI",
+    "entry": "token-field"
+  },
+  {
+    "id": "ja-e198",
+    "language": "ja",
+    "question": "マウスをアイコンに乗せたときだけ近くにふわっと出る短い説明ラベル",
+    "entry": "tooltip"
+  },
+  {
+    "id": "ja-e199",
+    "language": "ja",
+    "question": "スマホで指が押し間違えないために確保すべきボタンの最小サイズ基準",
+    "entry": "touch-target-size"
+  },
+  {
+    "id": "ja-e200",
+    "language": "ja",
+    "question": "音量つまみの後ろに引かれて全体の可動範囲を示す細い溝のレール",
+    "entry": "track"
+  },
+  {
+    "id": "ja-e201",
+    "language": "ja",
+    "question": "注文確認やパスワード再設定など操作直後に自動で届くメール設計",
+    "entry": "transactional-email"
+  },
+  {
+    "id": "ja-e202",
+    "language": "ja",
+    "question": "画面の横幅を12本の均等な縦枠に割って並べるレイアウトの作り方",
+    "entry": "twelve-column-grid"
+  },
+  {
+    "id": "ja-e203",
+    "language": "ja",
+    "question": "文字の大小や太さや濃淡の差だけで見出しと本文の優先度を伝える工夫",
+    "entry": "type-hierarchy"
+  },
+  {
+    "id": "ja-e204",
+    "language": "ja",
+    "question": "リンク文字の真下に引く線を波線にしたり文字との隙間を調整するCSS",
+    "entry": "underline-style"
+  },
+  {
+    "id": "ja-e205",
+    "language": "ja",
+    "question": "色だけに頼らずアイコンや文言も添えてエラーや状態を伝える配慮",
+    "entry": "use-of-color"
+  },
+  {
+    "id": "ja-e206",
+    "language": "ja",
+    "question": "再生ボタンやシークバーや字幕切替が付いたページ埋め込みの映像プレイヤー",
+    "entry": "video"
+  },
+  {
+    "id": "ja-e207",
+    "language": "ja",
+    "question": "後ろにある壁紙や画像をすりガラスみたいに透かしてぼかすApple系背景",
+    "entry": "visual-effect-material"
+  },
+  {
+    "id": "ja-e208",
+    "language": "ja",
+    "question": "大きさや配置の差で最初に見てほしい主役へ自然に視線を導く画面設計",
+    "entry": "visual-hierarchy"
+  },
+  {
+    "id": "ja-e209",
+    "language": "ja",
+    "question": "端末にない書体をネット経由で読み込んで全環境で同じ表示にする技術",
+    "entry": "web-font"
+  },
+  {
+    "id": "ja-e210",
+    "language": "ja",
+    "question": "iPhoneのアラーム設定みたいに縦にクルクル回して中央の値を選ぶ部品",
+    "entry": "wheel-picker"
+  },
+  {
+    "id": "ja-e211",
+    "language": "ja",
+    "question": "要素のまわりにわざと何も置かない空間を作って見やすく整えるデザイン",
+    "entry": "whitespace"
+  },
+  {
+    "id": "ja-e212",
+    "language": "ja",
+    "question": "折り返した見出しの末尾に1語だけポツンと取り残されるのを防ぐCSS",
+    "entry": "widow"
+  },
+  {
+    "id": "ja-e213",
+    "language": "ja",
+    "question": "Vistaや7の時代みたいな半透明ガラス枠と青い光沢があるOSデザイン",
+    "entry": "windows-aero"
+  },
+  {
+    "id": "ja-e214",
+    "language": "ja",
+    "question": "重なり合った要素のうちどれを手前に出してどれを後ろにするか決める数値",
+    "entry": "z-index"
+  }
+]

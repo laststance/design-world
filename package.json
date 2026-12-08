@@ -21,6 +21,7 @@
     "changelog:draft": "jiti scripts/changelog-draft.ts",
     "search:dev": "jiti scripts/search-dev-set.ts",
     "search:names:check": "jiti scripts/search-dev-set.ts --names-only",
+    "search:pages:check": "jiti scripts/search-dev-set.ts --pages-only",
     "search:dev:prune": "jiti scripts/prune-near-repeats.ts",
     "search:proof:flags": "jiti scripts/search-proof-flags.ts",
     "search:proof:check": "jiti scripts/search-proof.ts --check",
