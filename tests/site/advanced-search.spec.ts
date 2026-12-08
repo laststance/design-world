@@ -160,6 +160,7 @@ async function paintOf(locator: Locator): Promise<Record<string, string>> {
       borderColor: style.borderTopColor,
       borderStyle: style.borderTopStyle,
       color: style.color,
+      filter: style.filter,
       outlineStyle: style.outlineStyle,
       outlineWidth: style.outlineStyle === 'none' ? '0px' : style.outlineWidth,
       outlineColor: style.outlineColor,
@@ -1014,7 +1015,7 @@ test('the pinned samples of press and disabled look like the real Clear all butt
   // Assert
   expect(await paintOf(sample('press'))).toEqual(press)
   expect(await paintOf(sample('disabled'))).toEqual(disabled)
-  expect(press.borderColor).toBe('rgb(255, 255, 255)')
+  expect(press.filter).toBe('brightness(0.82)')
 })
 
 test('the page loads the script of its own specimen and of no other specimen', async ({

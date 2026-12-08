@@ -928,11 +928,17 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
   }) => {
     // Arrange
     const index = await (await page.request.get('/blume-search.json')).json()
+    // The dialog strips agent-only lines (`Address:` and `Data:`, `withoutAgentLines`) before building excerpts
     const linesByRoute = new Map<string, string[]>(
       index.map(
         (document: { route: string; content: string; description: string }) => [
           document.route,
-          [document.description, ...document.content.split('\n')],
+          [
+            document.description,
+            ...document.content
+              .split('\n')
+              .filter((line) => !/^(?:Address|Data): /u.test(line.trim())),
+          ],
         ],
       ),
     )

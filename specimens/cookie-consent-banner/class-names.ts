@@ -113,7 +113,7 @@ export const POLICY_ROW_DARK_CLASS =
 
 /** The link row of a notice on a light surface. */
 export const POLICY_ROW_LIGHT_CLASS =
-  'flex min-h-10 any-pointer-coarse:min-h-11 w-full items-center gap-2 rounded-md text-sm font-medium text-indigo-800 underline underline-offset-4 hover:text-indigo-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700 active:brightness-[0.82] motion-safe:transition-[color,filter] motion-safe:duration-150'
+  'flex min-h-10 any-pointer-coarse:min-h-11 w-full items-center gap-2 rounded-md text-sm font-medium text-indigo-800 underline underline-offset-4 hover:text-indigo-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700 active:bg-black/10 motion-safe:transition-[background-color,color] motion-safe:duration-150'
 
 /** The dark card of the first layer: a dark grey surface with a thin edge, over the dark page. */
 export const DARK_CARD_CLASS =

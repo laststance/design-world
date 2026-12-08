@@ -168,6 +168,20 @@ async function backgroundOf(button: Locator): Promise<string> {
   return button.evaluate((element) => getComputedStyle(element).backgroundColor)
 }
 
+/**
+ * Reads the computed surface shade of a button: both its background colour and its CSS filter, so a press that darkens
+ * via `brightness(0.82)` is captured alongside a colour change.
+ *
+ * @param button - The button.
+ * @returns The background colour and filter as the browser computes them.
+ */
+async function shadeOf(button: Locator): Promise<string> {
+  return button.evaluate((element) => {
+    const style = getComputedStyle(element)
+    return `${style.backgroundColor} | ${style.filter}`
+  })
+}
+
 /** The colour of a featured button at rest, under the mouse, and while the mouse presses it. */
 interface Shades {
   readonly rest: string
@@ -188,7 +202,7 @@ async function shadesOf(page: Page, name: string): Promise<Shades> {
   const button = page.getByRole('button', { name, exact: true })
   await page.mouse.move(0, 0)
   await waitForMotionEnd(page)
-  const rest = await backgroundOf(button)
+  const rest = await shadeOf(button)
   const box = await button.boundingBox()
   // A button with no box is not on the screen
   if (box === null) {
@@ -196,10 +210,10 @@ async function shadesOf(page: Page, name: string): Promise<Shades> {
   }
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
   await waitForMotionEnd(page)
-  const hover = await backgroundOf(button)
+  const hover = await shadeOf(button)
   await page.mouse.down()
   await waitForMotionEnd(page)
-  const press = await backgroundOf(button)
+  const press = await shadeOf(button)
   await page.mouse.up()
   return { rest, hover, press }
 }

@@ -130,6 +130,16 @@ async function afterStyleOf(
 }
 
 /**
+ * Reads the computed CSS filter of an element: a pressed row or button darkens with `brightness(0.82)`.
+ *
+ * @param target - The element.
+ * @returns The computed `filter` value (`none` at rest).
+ */
+async function filterOf(target: Locator): Promise<string> {
+  return target.evaluate((element) => window.getComputedStyle(element).filter)
+}
+
+/**
  * Reads how strong the shade of a row is: the alpha of the white that its `::after` lays over the row.
  *
  * @param target - The row's opener, or a sample of one.
@@ -385,8 +395,9 @@ test.describe(
         expect(rest).toBe(0)
         await expect.poll(async () => shadeOf(opener)).toBeCloseTo(0.05, 2)
         expect(await afterStyleOf(opener, 'cursor')).toBe('pointer')
+        expect(await filterOf(opener)).toBe('none')
         await page.mouse.down()
-        await expect.poll(async () => shadeOf(opener)).toBeCloseTo(0.1, 2)
+        await expect.poll(async () => filterOf(opener)).toBe('brightness(0.82)')
       })
 
       test(`a press on a row of ${id} shows its stronger shade at once for a reader who asked for less motion`, async ({
@@ -403,7 +414,8 @@ test.describe(
         await page.mouse.down()
 
         // Assert
-        expect(await shadeOf(opener)).toBeCloseTo(0.1, 2)
+        expect(await filterOf(opener)).toBe('brightness(0.82)')
+        expect((await transitionOf(opener)).duration).toBe('0s')
         expect(await afterStyleOf(opener, 'transition-duration')).toBe('0s')
       })
 
@@ -447,20 +459,18 @@ test.describe(
             ),
           )
           .toBeCloseTo(0.1, 2)
+        expect(await filterOf(close)).toBe('none')
         await page.mouse.down()
 
         // Assert
         expect(rest).toBeCloseTo(0.05, 2)
-        await expect
-          .poll(async () =>
-            alphaOf(
-              await close.evaluate(
-                (element) => window.getComputedStyle(element).backgroundColor,
-              ),
-            ),
-          )
-          .toBeCloseTo(0.2, 2)
+        await expect.poll(async () => filterOf(close)).toBe('brightness(0.82)')
         expect((await transitionOf(close)).duration).toBe('0.15s')
+        expect(
+          await close.evaluate(
+            (element) => window.getComputedStyle(element).transitionProperty,
+          ),
+        ).toContain('filter')
       })
     }
 
@@ -485,14 +495,20 @@ test.describe(
       }
       await page.mouse.move(row.x + row.width - 8, row.y + row.height / 2)
       const liveHover = await shadeOf(opener)
+      const liveHoverFilter = await filterOf(opener)
       await page.mouse.down()
       const livePress = await shadeOf(opener)
+      const livePressFilter = await filterOf(opener)
 
       // Assert
       expect(liveHover).toBeCloseTo(0.05, 2)
-      expect(livePress).toBeCloseTo(0.1, 2)
+      expect(liveHoverFilter).toBe('none')
+      expect(livePress).toBeCloseTo(0.05, 2)
+      expect(livePressFilter).toBe('brightness(0.82)')
       expect(await shadeOf(sample('row-hover'))).toBeCloseTo(liveHover, 2)
+      expect(await filterOf(sample('row-hover'))).toBe(liveHoverFilter)
       expect(await shadeOf(sample('row-press'))).toBeCloseTo(livePress, 2)
+      expect(await filterOf(sample('row-press'))).toBe(livePressFilter)
       expect(await shadeOf(sample('row-focus'))).toBe(0)
       expect({
         width: await afterStyleOf(sample('row-focus'), 'outline-width'),

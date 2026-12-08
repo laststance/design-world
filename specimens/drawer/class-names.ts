@@ -11,7 +11,7 @@
  * button carries the transition as well, so that its own computed style says that it eases.
  */
 export const ROW_OPENER_CLASS =
-  'cursor-pointer rounded-sm text-left text-[15px] font-medium text-neutral-50 outline-none after:absolute after:inset-0 after:rounded-md after:content-[""] hover:after:bg-white/5 active:brightness-[0.82] focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-white motion-safe:transition-colors motion-safe:duration-150 motion-safe:after:transition-colors motion-safe:after:duration-150'
+  'cursor-pointer rounded-sm text-left text-[15px] font-medium text-neutral-50 outline-none after:absolute after:inset-0 after:rounded-md after:content-[""] hover:after:bg-white/5 active:brightness-[0.82] focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-white motion-safe:transition-[color,background-color,border-color,filter] motion-safe:duration-150 motion-safe:after:transition-colors motion-safe:after:duration-150'
 
 /**
  * The shade a row's opener has in each state, held on by plain classes for the key's samples. The values are those of
@@ -21,7 +21,7 @@ export const PINNED_ROW_CLASS = {
   rest: '',
   hover: 'after:bg-white/5',
   focus: 'after:outline-2 after:-outline-offset-2 after:outline-white',
-  press: 'after:bg-white/10',
+  press: 'after:bg-white/5 brightness-[0.82]',
 } as const
 
 /**

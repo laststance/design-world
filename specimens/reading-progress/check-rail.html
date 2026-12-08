@@ -703,7 +703,7 @@
   }
   .sp .face.is-press {
     border-color: #d4d4d4;
-    background: #2a2a2a;
+    filter: brightness(0.82);
     transform: scale(0.88);
   }
   .sp .face.is-marked {
@@ -738,7 +738,8 @@
     .sp summary {
       transition:
         background-color 150ms ease-out,
-        border-color 150ms ease-out;
+        border-color 150ms ease-out,
+        filter 150ms ease-out;
     }
     .sp summary::after {
       transition: transform 200ms ease-out;
@@ -747,6 +748,7 @@
       transition:
         background-color 150ms ease-out,
         border-color 150ms ease-out,
+        filter 150ms ease-out,
         transform 150ms ease-out;
     }
     .sp .mark:active .face {
