@@ -135,6 +135,18 @@ export const SETTLED_MS = 250
  */
 export function isPageStill(quietMs: number): boolean {
   const now = performance.now()
+  // Read the scroll position directly as well as via scroll events so a script-driven scroll or slow frame is never missed (#157)
+  const noteScrollChange = (): void => {
+    const pos = `${window.scrollX},${window.scrollY}`
+    const seen: unknown = Reflect.get(window, 'walkSeenScrollPos')
+    Reflect.set(window, 'walkSeenScrollPos', pos)
+    // A change in scroll position since the last look counts as motion right away
+    if (typeof seen === 'string' && seen !== pos) {
+      Reflect.set(window, 'walkLastScrollAt', now)
+      Reflect.set(window, 'walkLastMotionAt', now)
+    }
+  }
+  noteScrollChange()
   // The page's own document, and the document of each frame it can read: the specimen on the stage moves in its own
   const documents = [
     document,
@@ -286,20 +298,29 @@ function movingParts(quietMs: number): string[] {
  * await page.waitForFunction(isRunningSpecimen, '/specimens/drawer--push')
  * ```
  */
-function isRunningSpecimen(specimen: string): boolean {
+function isRunningSpecimen({
+  specimen,
+  isHeld,
+}: {
+  readonly specimen: string
+  readonly isHeld: boolean
+}): boolean {
   const frame = document.querySelector<HTMLIFrameElement>('.stage-frame')
   return (
     document.querySelector('.stage-view')?.getAttribute('data-phase') ===
       'ready' &&
     frame?.getAttribute('src')?.startsWith(`${specimen}?`) === true &&
-    frame.contentDocument?.URL === frame.src
+    frame.contentDocument?.URL === frame.src &&
+    // Wait for the frame's reach to reflect whether the reader entered it, which arrives by a task (#15)
+    frame.contentDocument.documentElement.hasAttribute('inert') === isHeld
   )
 }
 
 /**
- * Waits until the page is where the model says (its address, its title, its specimen running) and nothing on it moves
- * any more, then a little longer. A page that never gets there is compared all the same: each thing waited for here is
- * a rule of its own ({@link ADDRESS_RULES}), so the comparison says what is wrong.
+ * Waits until the page is where the model says (its address, its title, its history state, its specimen running and
+ * its frame's reach) and nothing on it moves any more, then a little longer. A page that never gets there is compared
+ * all the same: each thing waited for here is a rule of its own ({@link ADDRESS_RULES}, {@link MODEL_RULES}), so the
+ * comparison says what is wrong.
  *
  * The walker calls it after every action.
  *
@@ -320,20 +341,26 @@ export async function arrival(page: Page, state: WalkState): Promise<void> {
         const { pathname, search, hash } = window.location
         return (
           `${pathname}${search}${hash}` === address &&
-          document.querySelector('h1')?.textContent.trim() === title
+          document.querySelector('h1')?.textContent.trim() === title &&
+          // The history entry's state arrives in a task on hashchange after a skip link (#15)
+          window.history.state !== null
         )
       },
       { address: addressOf(entry), title: PAGES[entry.page].title },
       { timeout: ARRIVAL_TIMEOUT_MS, polling: 20 },
     )
     .catch(() => undefined)
-  // On an entry, the stage runs the specimen of the variant
+  // On an entry, the stage runs the specimen of the variant and its reach matches whether the reader entered it
   if (variant !== undefined) {
     await page
-      .waitForFunction(isRunningSpecimen, `/specimens/${variant.id}`, {
-        timeout: ARRIVAL_TIMEOUT_MS,
-        polling: 20,
-      })
+      .waitForFunction(
+        isRunningSpecimen,
+        { specimen: `/specimens/${variant.id}`, isHeld: !state.isEntered },
+        {
+          timeout: ARRIVAL_TIMEOUT_MS,
+          polling: 20,
+        },
+      )
       .catch(() => undefined)
   }
   // On the changelog page, wait until the filter script has revealed its controls
