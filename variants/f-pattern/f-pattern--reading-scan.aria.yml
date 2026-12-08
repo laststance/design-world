@@ -1,0 +1,32 @@
+- main:
+  - 'heading "Try it: wall of text vs scannable landmarks" [level=2]'
+  - group "Page structure":
+    - text: Page structure
+    - radio "Wall of text" [checked]
+    - text: Wall of text
+    - radio "Landmarks"
+    - text: Landmarks
+  - group "Eye-tracking overlay":
+    - text: Eye-tracking overlay
+    - radio "Heatmap on" [checked]
+    - text: Heatmap on
+    - radio "Heatmap off"
+    - text: Heatmap off
+  - paragraph: "Showing: Flat wall of text — wide top sweep, shorter second band, then left-edge stem."
+  - list "Strokes of the F scan":
+    - listitem: 1 Wide top sweep
+    - listitem: 2 Shorter second sweep
+    - listitem: 3 Vertical left-edge stem
+  - article "Unformatted dense notice":
+    - heading "Harbour delivery policy for winter crossings" [level=3]
+    - paragraph: Parcel lockers on Pier 2 close at 18:00 from November through March because the outer ferry berths switch to the winter timetable.
+    - paragraph: Damaged parcels are refunded in full within fourteen days when a photograph of the wet label reaches the harbour desk before Friday noon.
+    - paragraph: Late crossings carry an automatic voucher for the next sailing whenever fog delays the morning boat past ninety minutes.
+    - paragraph: Cold storage stays open for perishable crates overnight, though uncollected boxes move to the north shed on Tuesday.
+    - paragraph: Claim forms require the four-digit waybill number printed on the paper receipt rather than the booking code.
+  - heading "At 1280 px" [level=2]
+  - paragraph: Wide lines lose readers on the right half after the second band.
+  - heading "At 768 px" [level=2]
+  - paragraph: Shorter measures keep the top two sweeps tighter, yet prose still drifts left.
+  - heading "At 390 px" [level=2]
+  - paragraph: On phones readers still skim the opening words of each paragraph before scrolling.

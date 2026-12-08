@@ -1,0 +1,586 @@
+<main class="sp" id="sp-top">
+  <h1>F pattern</h1>
+  <p class="lead">
+    On dense, unformatted prose readers sweep across the top lines, scan a
+    shorter second band lower down, and then drop along the left edge. Toggle
+    between a flat wall of text and front-loaded landmarks to see what breaks
+    the F shape.
+  </p>
+  <section class="cell wide">
+    <h2 class="state">Try it: wall of text vs scannable landmarks</h2>
+    <div class="controls">
+      <fieldset>
+        <legend class="cap">Page structure</legend>
+        <div class="row">
+          <label class="pick"
+            ><input class="vh" type="radio" name="f-mode" id="f-wall" checked />
+            Wall of text</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="f-mode" id="f-landmarks" />
+            Landmarks</label
+          >
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend class="cap">Eye-tracking overlay</legend>
+        <div class="row">
+          <label class="pick"
+            ><input
+              class="vh"
+              type="radio"
+              name="f-heat"
+              id="f-heat-on"
+              checked
+            />
+            Heatmap on</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="f-heat" id="f-heat-off" />
+            Heatmap off</label
+          >
+        </div>
+      </fieldset>
+    </div>
+    <p class="note summary-wall">
+      Showing: <b>Flat wall of text</b> — wide top sweep, shorter second band,
+      then left-edge stem.
+    </p>
+    <p class="note summary-landmarks">
+      Showing: <b>Front-loaded landmarks</b> — subheadings and bullet openings
+      restart attention.
+    </p>
+    <div class="frame">
+      <ol class="legend" aria-label="Strokes of the F scan">
+        <li><span class="no">1</span> Wide top sweep</li>
+        <li><span class="no">2</span> Shorter second sweep</li>
+        <li><span class="no">3</span> Vertical left-edge stem</li>
+      </ol>
+      <article class="doc doc-wall" aria-label="Unformatted dense notice">
+        <div class="band band-top">
+          <div class="band-head">
+            <span class="stroke-tag" aria-hidden="true">1</span>
+            <h3>Harbour delivery policy for winter crossings</h3>
+          </div>
+          <p>
+            <span class="hot"
+              >Parcel lockers on Pier 2 close at 18:00 from November through
+              March because the outer ferry berths switch to the winter
+              timetable.</span
+            >
+          </p>
+        </div>
+        <div class="band band-mid">
+          <p>
+            <span class="stroke-tag inline-tag" aria-hidden="true">2</span>
+            <span class="hot"
+              >Damaged parcels are refunded in full within fourteen days</span
+            >
+            <span class="cool">
+              when a photograph of the wet label reaches the harbour desk before
+              Friday noon.</span
+            >
+          </p>
+        </div>
+        <div class="band band-stem">
+          <p>
+            <span class="stroke-tag inline-tag" aria-hidden="true">3</span>
+            <span class="stem-word">Late crossings</span>
+            <span class="cool">
+              carry an automatic voucher for the next sailing whenever fog
+              delays the morning boat past ninety minutes.</span
+            >
+          </p>
+          <p>
+            <span class="stem-word">Cold storage</span>
+            <span class="cool">
+              stays open for perishable crates overnight, though uncollected
+              boxes move to the north shed on Tuesday.</span
+            >
+          </p>
+          <p>
+            <span class="stem-word">Claim forms</span>
+            <span class="cool">
+              require the four-digit waybill number printed on the paper receipt
+              rather than the booking code.</span
+            >
+          </p>
+        </div>
+      </article>
+      <article
+        class="doc doc-landmarks"
+        aria-label="Structured notice with front-loaded headings"
+      >
+        <div class="band land-head">
+          <span class="stroke-tag" aria-hidden="true">1</span>
+          <h3>Winter delivery rules</h3>
+          <p class="hot">
+            Pier 2 lockers close at 18:00 from November to March.
+          </p>
+        </div>
+        <div class="land-grid">
+          <div class="band land-card">
+            <h4>Refunds and credits</h4>
+            <ul class="pts">
+              <li>
+                <span class="lead-key">Damaged parcels:</span> full refund in 14
+                days with a label photo.
+              </li>
+              <li>
+                <span class="lead-key">Fog delays:</span> automatic voucher
+                after 90 minutes.
+              </li>
+            </ul>
+          </div>
+          <div class="band land-card">
+            <h4>Collection and claims</h4>
+            <ul class="pts">
+              <li>
+                <span class="lead-key">Cold storage:</span> held overnight,
+                moved Tuesday morning.
+              </li>
+              <li>
+                <span class="lead-key">Waybill number:</span> four-digit receipt
+                code needed for claims.
+              </li>
+            </ul>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+  <div class="trio">
+    <section class="cell">
+      <h2 class="state">At 1280&nbsp;px</h2>
+      <div class="mini d" aria-hidden="true">
+        <span class="m-top"></span>
+        <span class="m-mid"></span>
+        <span class="m-stem"></span>
+        <span class="m-fade"></span>
+      </div>
+      <p class="note">
+        Wide lines lose readers on the right half after the second band.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">At 768&nbsp;px</h2>
+      <div class="mini t" aria-hidden="true">
+        <span class="m-top"></span>
+        <span class="m-mid"></span>
+        <span class="m-stem"></span>
+        <span class="m-fade"></span>
+      </div>
+      <p class="note">
+        Shorter measures keep the top two sweeps tighter, yet prose still drifts
+        left.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">At 390&nbsp;px</h2>
+      <div class="mini s" aria-hidden="true">
+        <span class="m-top"></span>
+        <span class="m-mid"></span>
+        <span class="m-stem"></span>
+      </div>
+      <p class="note">
+        On phones readers still skim the opening words of each paragraph before
+        scrolling.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 56rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp h3,
+  .sp h4,
+  .sp p,
+  .sp ul,
+  .sp ol,
+  .sp fieldset,
+  .sp legend {
+    margin: 0;
+  }
+  .sp ul,
+  .sp ol {
+    padding: 0;
+    list-style: none;
+  }
+  .sp fieldset {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+  .sp legend {
+    padding: 0;
+  }
+  .sp .lead {
+    max-width: 40rem;
+    color: #b3b3b3;
+  }
+  .sp .cell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state,
+  .sp .cap {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .note b {
+    color: #f5a524;
+  }
+  .sp .vh {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    opacity: 0;
+    pointer-events: none;
+    border: 0;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 24px;
+  }
+  .sp .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .sp .pick {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 0;
+    box-shadow: inset 0 0 0 1px #7a7a7a;
+    border-radius: 8px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  @media (hover: hover) {
+    .sp .pick:hover {
+      box-shadow: inset 0 0 0 1px #b3b3b3;
+      background: #2c2c2c;
+    }
+    .sp .pick:has(input:checked):hover {
+      filter: brightness(1.12);
+    }
+  }
+  .sp .pick:has(input:checked) {
+    box-shadow: inset 0 0 0 1px #f5a524;
+    background: #2a2008;
+    color: #ffffff;
+  }
+  .sp .pick:has(input:checked)::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #f5a524;
+  }
+  .sp .pick:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .pick:active,
+  .sp .pick:has(input:checked):active {
+    filter: brightness(0.82);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .pick {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        box-shadow 150ms ease-out,
+        color 150ms ease-out;
+    }
+    .sp .band,
+    .sp .hot,
+    .sp .cool,
+    .sp .stem-word {
+      transition:
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out,
+        opacity 150ms ease-out;
+    }
+  }
+
+  .sp .summary-landmarks,
+  .sp .doc.doc-landmarks {
+    display: none;
+  }
+  .sp:has(#f-landmarks:checked) .summary-wall,
+  .sp:has(#f-landmarks:checked) .doc.doc-wall {
+    display: none;
+  }
+  .sp:has(#f-landmarks:checked) .summary-landmarks {
+    display: block;
+  }
+  .sp:has(#f-landmarks:checked) .doc.doc-landmarks {
+    display: grid;
+  }
+
+  .sp .frame {
+    container-type: inline-size;
+    display: grid;
+    gap: 12px;
+    min-width: 0;
+    padding: 14px;
+    border: 1px dashed #6b6b6b;
+    border-radius: 8px;
+    background: #0f0f0f;
+  }
+  .sp .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    font-size: 0.875rem;
+    color: #d4d4d4;
+  }
+  .sp .legend li {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .sp .no,
+  .sp .stroke-tag {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    border-radius: 4px;
+    background: #f5a524;
+    color: #0a0a0a;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .sp .doc {
+    display: grid;
+    gap: 10px;
+    min-width: 0;
+  }
+  .sp .band {
+    position: relative;
+    display: grid;
+    gap: 5px;
+    min-width: 0;
+    padding: 10px 12px;
+    border: 1px solid #383838;
+    border-radius: 6px;
+    background: #181818;
+    font-size: 0.875rem;
+    line-height: 1.45;
+  }
+  .sp .band-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .sp .inline-tag {
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+  .sp .band h3,
+  .sp .band h4 {
+    font-size: 0.9375rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #f5f5f5;
+  }
+  .sp .stroke-tag {
+    justify-self: start;
+  }
+
+  /* Heatmap on: F-shaped warmth across bar 1, shorter bar 2, and left vertical stem. */
+  .sp:has(#f-heat-on:checked) .band-top {
+    border-color: #f5a524;
+    background: linear-gradient(
+      90deg,
+      rgba(245, 165, 36, 0.24) 0%,
+      rgba(245, 165, 36, 0.14) 85%,
+      rgba(245, 165, 36, 0.06) 100%
+    );
+  }
+  .sp:has(#f-heat-on:checked) .band-mid {
+    border-color: #c28520;
+    background: linear-gradient(
+      90deg,
+      rgba(245, 165, 36, 0.22) 0%,
+      rgba(245, 165, 36, 0.12) 56%,
+      #181818 68%
+    );
+  }
+  .sp:has(#f-heat-on:checked) .band-stem {
+    border-color: #c28520;
+    box-shadow: inset 4px 0 0 0 #f5a524;
+    background: linear-gradient(
+      90deg,
+      rgba(245, 165, 36, 0.16) 0%,
+      rgba(245, 165, 36, 0.05) 26%,
+      #161616 34%
+    );
+  }
+  .sp:has(#f-heat-on:checked) .hot {
+    color: #ffffff;
+    font-weight: 500;
+  }
+  .sp:has(#f-heat-on:checked) .stem-word {
+    color: #ffd166;
+    font-weight: 600;
+  }
+  .sp:has(#f-heat-on:checked) .cool {
+    color: #a3a3a3;
+  }
+
+  .sp:has(#f-heat-off:checked) .stroke-tag,
+  .sp:has(#f-heat-off:checked) .legend {
+    opacity: 0.45;
+  }
+  .sp:has(#f-heat-off:checked) .hot,
+  .sp:has(#f-heat-off:checked) .cool,
+  .sp:has(#f-heat-off:checked) .stem-word {
+    color: #e5e5e5;
+    font-weight: 400;
+  }
+
+  /* Front-loaded landmarks mode */
+  .sp .land-grid {
+    display: grid;
+    gap: 10px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  @container (min-width: 34rem) {
+    .sp .land-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .sp:has(#f-heat-on:checked) .land-head,
+  .sp:has(#f-heat-on:checked) .land-card {
+    border-color: #7cb7ff;
+    background: #172436;
+  }
+  .sp .pts {
+    display: grid;
+    gap: 6px;
+    color: #d4d4d4;
+  }
+  .sp .lead-key {
+    color: #ffd166;
+    font-weight: 600;
+  }
+
+  /* Responsive trio cards */
+  .sp .trio {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .sp .trio > section.cell {
+    flex: 1 1 calc((640px - 100%) * 999);
+  }
+  .sp .mini {
+    display: grid;
+    gap: 6px;
+    align-content: start;
+    height: 92px;
+    padding: 10px;
+    border: 1px solid #6b6b6b;
+    border-radius: 6px;
+    background: #0f0f0f;
+  }
+  .sp .mini.d {
+    max-width: 210px;
+  }
+  .sp .mini.t {
+    max-width: 150px;
+  }
+  .sp .mini.s {
+    max-width: 84px;
+  }
+  .sp .mini span {
+    display: block;
+    border-radius: 3px;
+  }
+  .sp .m-top {
+    height: 12px;
+    width: 100%;
+    background: #f5a524;
+  }
+  .sp .m-mid {
+    height: 10px;
+    width: 68%;
+    background: #c28520;
+  }
+  .sp .m-stem {
+    height: 30px;
+    width: 22%;
+    background: rgba(245, 165, 36, 0.55);
+  }
+  .sp .m-fade {
+    height: 6px;
+    width: 100%;
+    background: #2c2c2c;
+  }
+</style>
