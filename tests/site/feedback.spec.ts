@@ -398,3 +398,117 @@ test.describe('on a touch screen, where nothing hovers', () => {
     },
   )
 })
+
+test(
+  'bare-text pills also scale to 0.96 under a press when motion is welcome and stay still under reduced motion',
+  { tag: '@desktop' },
+  async ({ browser }) => {
+    // Arrange
+    const scales: Record<string, string> = {}
+
+    // Act
+    for (const motion of ['no-preference', 'reduce'] as const) {
+      const context = await browser.newContext({
+        reducedMotion: motion,
+        viewport: { width: 1280, height: 900 },
+      })
+      const page = await context.newPage()
+      await page.goto('/')
+      await waitForArrivalToEnd(page)
+      const pill = page.getByRole('link', { name: 'Browse the Atlas' })
+      await pill.evaluate((element) => {
+        element.setAttribute('draggable', 'false')
+      })
+      const box = await pill.boundingBox()
+      // A hidden CTA cannot be pressed
+      if (box === null) {
+        throw new Error('Browse the Atlas has no box')
+      }
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+      await page.mouse.down()
+      await pill.evaluate(async (element) => {
+        await new Promise((resolve) => {
+          requestAnimationFrame(() => {
+            requestAnimationFrame(resolve)
+          })
+        })
+        await Promise.allSettled(
+          element.getAnimations().map(async (animation) => animation.finished),
+        )
+      })
+      scales[motion] = await pill.evaluate(
+        (element) => getComputedStyle(element).scale,
+      )
+      await page.mouse.move(2, 2)
+      await page.mouse.up()
+      await context.close()
+    }
+
+    // Assert
+    expect(scales).toEqual({
+      'no-preference': '0.96',
+      reduce: 'none',
+    })
+  },
+)
+
+test(
+  'selected filter pills on Galleries, Variants, Changelog, and the search dialog take a distinct hover shade under a pointer',
+  { tag: '@desktop' },
+  async ({ page }) => {
+    // Arrange
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.setViewportSize({ width: 1280, height: 900 })
+    const unchanged: string[] = []
+    const checkHover = async (
+      name: string,
+      control: Locator,
+    ): Promise<void> => {
+      await page.mouse.move(2, 2)
+      const restBg = await control.evaluate(
+        (element) => getComputedStyle(element).backgroundColor,
+      )
+      await control.hover()
+      const hoverBg = await control.evaluate(
+        (element) => getComputedStyle(element).backgroundColor,
+      )
+      // An active filter pill must change background shade on hover
+      if (restBg === hoverBg) {
+        unchanged.push(`${name}: stayed ${restBg}`)
+      }
+    }
+
+    // Act
+    await page.goto('/galleries')
+    await checkHover(
+      '/galleries All',
+      page.locator('.gallery-kinds .pill[aria-pressed="true"]').first(),
+    )
+
+    await page.goto('/variants')
+    await expect(page.locator('astro-island[ssr]')).toHaveCount(0)
+    await checkHover(
+      '/variants All',
+      page.locator('.variants-chip[aria-pressed="true"]').first(),
+    )
+
+    await page.goto('/changelog')
+    await checkHover(
+      '/changelog All areas',
+      page.locator('.changelog .pill[aria-pressed="true"]').first(),
+    )
+
+    await page.goto('/')
+    await page.keyboard.press('Control+k')
+    const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+    await dialog.getByRole('combobox').fill('drawer')
+    const searchChip = dialog
+      .locator('[data-blume-search-filters] button[aria-pressed="true"]')
+      .first()
+    await expect(searchChip).toBeVisible()
+    await checkHover('search All', searchChip)
+
+    // Assert
+    expect(unchanged).toEqual([])
+  },
+)

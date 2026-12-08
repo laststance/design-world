@@ -104,10 +104,12 @@ const sectionLinks = liveSectionLinks(loadCatalog(), route)
 </header>
 
 <script>
+  import { installCopyState } from './copy-state.ts'
   import { installMenuToggle } from './menu-toggle.ts'
   import { installSectionTracks } from './section-track.ts'
   import { installTreeScroll } from './tree-scroll.ts'
 
+  installCopyState(window)
   installMenuToggle(window)
   installTreeScroll(window)
   installSectionTracks(window)

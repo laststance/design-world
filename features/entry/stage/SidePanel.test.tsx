@@ -67,3 +67,22 @@ test("is the stage skip link's target: it takes focus by id", () => {
   // Assert
   expect(html).toContain('id="drawer-first-screen-side" tabindex="-1"')
 })
+
+test('wraps each check sentence and its inline code spans in one grid-item element so inline code never drops into the numeral column', () => {
+  // Arrange
+  const view: FirstScreenView = {
+    ...VIEW,
+    checks: [
+      'Sortable headers carry `aria-sort`, and `aria-expanded` toggles.',
+    ],
+    checkCount: '1 check',
+  }
+
+  // Act
+  const html = renderToString(<SidePanel view={view} />)
+
+  // Assert
+  expect(html).toContain(
+    '<li><span class="first-screen-check-text">Sortable headers carry <span class="code-punct"><code>aria-sort</code>,</span> and <code>aria-expanded</code> toggles.</span></li>',
+  )
+})

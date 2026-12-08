@@ -1050,3 +1050,63 @@ test.describe('Five ways to wait: which one fits', () => {
     await context.close()
   })
 })
+
+test('exhibition tiles wrap meta segments cleanly without a trailing dot, balance two Keep looking tiles across the row, and share one title size on phones', async ({
+  page,
+}) => {
+  // Arrange & Act — 768px index meta wrap
+  await page.setViewportSize({ width: 768, height: 900 })
+  await page.goto('/exhibitions')
+  const metaProblems = await page.evaluate(() =>
+    [...document.querySelectorAll('.exhibition-tile-meta')].flatMap((meta) => {
+      const clipLeft =
+        meta
+          .querySelector('.exhibition-tile-meta-clip')
+          ?.getBoundingClientRect().left ?? Number.NaN
+      const parts = [...meta.querySelectorAll('.exhibition-tile-meta-part')]
+      return parts.flatMap((part, index) => {
+        const rect = part.getBoundingClientRect()
+        const before = parts[index - 1]?.getBoundingClientRect()
+        const startsLine = before === undefined || rect.top > before.top + 1
+        // A leading dot sits outside the clip only when the segment starts a line
+        const separatorShown = rect.left >= clipLeft - 0.5
+        return separatorShown === !startsLine
+          ? []
+          : [`${part.textContent ?? ''}: wrong separator visibility`]
+      })
+    }),
+  )
+
+  // Act — 390px phone uniform title sizes
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/exhibitions')
+  const phoneTitleSizes = await page.evaluate(() => [
+    ...new Set(
+      [...document.querySelectorAll('.exhibition-tile-title')].map(
+        (title) => getComputedStyle(title).fontSize,
+      ),
+    ),
+  ])
+
+  // Act — 1280px Keep looking row balance
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.goto(GLASS)
+  const keepLookingCoverage = await page.evaluate(() => {
+    const grid = document.querySelector('.exhibition-more .exhibitions-grid')
+    const tiles = [...(grid?.querySelectorAll('.exhibition-tile') ?? [])]
+    // Keep looking holds the peer exhibition tiles
+    if (!grid || tiles.length === 0) {
+      return 0
+    }
+    const gridBox = grid.getBoundingClientRect()
+    const rightMost = Math.max(
+      ...tiles.map((tile) => tile.getBoundingClientRect().right),
+    )
+    return (rightMost - gridBox.left) / gridBox.width
+  })
+
+  // Assert
+  expect(metaProblems).toEqual([])
+  expect(phoneTitleSizes).toEqual(['17px'])
+  expect(keepLookingCoverage).toBeGreaterThan(0.95)
+})

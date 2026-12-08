@@ -283,7 +283,7 @@ export function VariantFilters({
             choose('platform', value)
           }}
         />
-        <div className="variants-facet">
+        <div className="variants-facet variants-facet-area">
           <label className="variants-facet-label" htmlFor="variants-area">
             {FACET_LABELS.area}
           </label>

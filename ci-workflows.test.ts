@@ -1452,7 +1452,7 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
     'drawer-specimens.spec.ts': ['@desktop'],
     'entry-decisions.spec.ts': ['@desktop'],
     'entry-layout.spec.ts': ['@desktop'],
-    'feedback.spec.ts': ['@desktop', '@chromium'],
+    'feedback.spec.ts': ['@desktop', '@chromium', '@desktop', '@desktop'],
     'file-upload.spec.ts': ['@desktop'],
     'first-screen.spec.ts': ['@desktop', '@desktop'],
     'glass-scroll-chart-specimens.spec.ts': [

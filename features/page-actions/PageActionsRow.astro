@@ -5,9 +5,9 @@
  * filled in.
  *
  * Rendered by {@link EntryPage} beside an entry's facts and by {@link DecisionPage} under a decision's opening. It is
- * the one file of the site that imports Blume's page actions. Its script ({@link installCopyState}) names the state of
- * "Copy page" after a press, so that theme.css shows a check icon beside "Copied!" and keeps the copy icon beside
- * "Copy failed".
+ * the one file of the site that imports Blume's page actions. `components/copy-state.ts` (mounted by
+ * {@link SiteHeader}) names the state of "Copy page" after a press on every page, so that theme.css shows a check icon
+ * beside "Copied!" and keeps the copy icon beside "Copy failed".
  *
  * @example
  * ```astro
@@ -40,9 +40,3 @@ const { route, reportProblemAddress } = Astro.props
     Report a problem{' '}
   </a>
 </div>
-
-<script>
-  import { installCopyState } from './copy-state.ts'
-
-  installCopyState(window)
-</script>

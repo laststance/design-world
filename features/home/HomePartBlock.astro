@@ -32,7 +32,7 @@ const { part, controlId, isCount = false } = Astro.props
   <div class="home-part-head">
     <label class="home-part-label" for={controlId} id={`home-label-${part.id}`}>
       {isCount ? (
-        <span data-tried-words role="status">
+        <span data-numerals data-tried-words role="status">
           {part.label}
         </span>
       ) : (

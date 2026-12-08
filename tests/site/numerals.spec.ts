@@ -256,3 +256,60 @@ test('file upload Uploading N% keeps one width across two-digit percentages', as
   expect(widths).toHaveLength(7)
   expect(new Set(widths).size).toBe(1)
 })
+
+test('live numeric counters across Home, Galleries, Variants, Search, and Liquid Glass exhibition use tabular-nums', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 900 })
+  const nonTabular: string[] = []
+  const checkNumeric = async (
+    label: string,
+    selector: string,
+  ): Promise<void> => {
+    const value = await page
+      .locator(selector)
+      .first()
+      .evaluate((element) => getComputedStyle(element).fontVariantNumeric)
+    // Every live counter must compute tabular-nums so digit updates never shift surrounding text
+    if (value !== 'tabular-nums') {
+      nonTabular.push(`${label}: ${value}`)
+    }
+  }
+
+  // Act
+  await page.goto('/')
+  await checkNumeric('Home tried count', '[data-tried-words]')
+
+  await page.goto('/galleries')
+  await checkNumeric('Galleries status', '.gallery-status')
+
+  await page.goto('/variants')
+  await expect(page.locator('astro-island[ssr]')).toHaveCount(0)
+  await checkNumeric('Variants chip count', '.variants-chip-count')
+  await checkNumeric('Variants total count', '.variants-count')
+
+  await page.keyboard.press('Control+k')
+  const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+  await dialog.getByRole('combobox').fill('drawer')
+  await expect(
+    dialog.locator('[data-blume-search-results] mark').first(),
+  ).toBeVisible()
+  await expect(
+    dialog.locator('[data-blume-search-filters] button > span').first(),
+  ).toBeVisible()
+  await checkNumeric(
+    'Search chip count',
+    '[data-blume-search-filters] button > span',
+  )
+
+  await page.goto('/exhibitions/liquid-glass-layer-by-layer')
+  await expect(page.locator('astro-island[ssr]')).toHaveCount(0)
+  await checkNumeric(
+    'Liquid Glass layer badge',
+    '[data-piece="pull-apart"] ol li > span:first-child',
+  )
+
+  // Assert
+  expect(nonTabular).toEqual([])
+})

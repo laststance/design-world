@@ -370,3 +370,32 @@ test.describe('without scripts', () => {
     await expect(page.locator('li[data-category]:visible')).toHaveCount(12)
   })
 })
+
+test('the seven Kind filter pills fit on one row at 1280px and never leave a lone orphan pill at 768px', async ({
+  page,
+}) => {
+  // Arrange
+  const rowCountsByWidth: Record<number, number[]> = {}
+
+  // Act
+  // Measure row distributions at desktop (1280px) and tablet (768px)
+  for (const width of [768, 1280] as const) {
+    await page.setViewportSize({ width, height: WINDOW_HEIGHT_PX })
+    await page.goto('/galleries')
+    rowCountsByWidth[width] = await page
+      .locator('.gallery-kinds .pill')
+      .evaluateAll((pills) => {
+        const rows = new Map<number, number>()
+        // Group pills by rounded top edge to count pills per visual row
+        for (const pill of pills) {
+          const top = Math.round(pill.getBoundingClientRect().top / 4) * 4
+          rows.set(top, (rows.get(top) ?? 0) + 1)
+        }
+        return [...rows.values()]
+      })
+  }
+
+  // Assert
+  expect(rowCountsByWidth[1280]).toEqual([7])
+  expect(rowCountsByWidth[768]?.at(-1)).toBeGreaterThan(1)
+})

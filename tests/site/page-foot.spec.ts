@@ -18,6 +18,7 @@ const WIDTHS = [390, 768, 1280] as const
 const PAGES_ENDED_BY_A_LIST = [
   '/',
   '/atlas',
+  '/atlas/a-z',
   '/atlas/devices',
   '/atlas/effects',
   '/atlas/interactions',
@@ -28,6 +29,7 @@ const PAGES_ENDED_BY_A_LIST = [
   '/atlas/styles',
   '/atlas/typography',
   '/atlas/ux',
+  '/decisions',
   '/licence',
   '/galleries',
   '/changelog',
@@ -65,7 +67,7 @@ for (const width of WIDTHS) {
         const pager = document.querySelector('nav[aria-label="Pagination"]')
         const rows = [
           ...document.querySelectorAll(
-            '.link-rows > li, .versions > li:not([hidden])',
+            '.link-rows > li, .versions > li:not([hidden]), .decisions-row, .a-to-z-group:last-child .a-to-z-link',
           ),
         ]
         const lastRow = rows.at(-1)

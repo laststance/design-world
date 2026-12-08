@@ -83,14 +83,23 @@
 }
 
 /* The count in a filter chip took the chip's colour at 0.6 of its strength, which no surface holds at 4.5:1. It has
-   its own colour instead: the tertiary text on an unselected chip, the chip's own black on the selected, white one. */
+   its own colour instead: the tertiary text on an unselected chip, the chip's own black on the selected, white one.
+   Tabular digits keep chip widths steady as counts change across queries. */
 [data-blume-search-filters] button > span {
   color: var(--fg-3);
+  font-variant-numeric: tabular-nums;
   opacity: 1;
 }
 
 [data-blume-search-filters] button[aria-pressed='true'] > span {
   color: inherit;
+}
+
+/* A pressed filter chip keeps a distinct hover shade under a hovering pointer, matching white primary pills. */
+@media (hover: hover) {
+  [data-blume-search-filters] button[aria-pressed='true']:hover {
+    background: var(--fg-2);
+  }
 }
 
 /* The preview shows each part of the page on a line of its own (the patch of Blume's preview, which splits the search
@@ -141,10 +150,16 @@
   border-inline-end-width: 0;
 }
 
-/* The row the arrow keys select, or the link the Tab key reaches, is scrolled to just clear of the fade at the foot. */
+/* The row the arrow keys select, or the link the Tab key reaches, is scrolled to just clear of the fade at the foot.
+   The results list clears Blume's bottom padding so the sticky bottom fade sits flush against the scrollport's foot
+   instead of leaving an 8px bright strip beneath it. */
 [data-blume-search-results],
 [data-blume-search-miss] {
   scroll-padding-block-end: var(--space-32);
+}
+
+[data-blume-search-results] {
+  padding-block-end: 0;
 }
 
 /* A box of the dialog that scrolls (the list, the miss state) fades out at its foot while there is more under it, as
@@ -156,6 +171,7 @@
   position: sticky;
   bottom: 0;
   height: var(--space-32);
+  margin-block-start: var(--space-4);
   background: linear-gradient(to bottom, transparent, var(--s2));
   pointer-events: none;
   content: '';

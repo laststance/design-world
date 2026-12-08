@@ -470,8 +470,10 @@ field keeps its name, "Search".
   where it started (only its foot gives way) and the Tab key meets them where the eye does.
 - **Scrolling.** A box of the dialog that scrolls (the list of results or of areas, the miss state) fades out at its
   foot while there is more under it, as the preview does, so that its last visible row never looks like the last; at
-  the end of the box the last row stands above the fade, and so does the row the arrow keys select (`scroll-padding`). On a finger the chips are one row that moves sideways and
-  fades out at its end in the same way.
+  the end of the box the last row stands above the fade, and so does the row the arrow keys select (`scroll-padding`). A
+  sticky bottom fade inside a scrolling box sits flush against the scrollport's bottom edge (`padding-block-end: 0` on
+  `[data-blume-search-results]`), never leaving an unmasked bottom padding strip where a scrolled row can reappear at
+  full brightness. On a finger the chips are one row that moves sideways and fades out at its end in the same way.
 - **A search that finds nothing** puts a panel in the place of the results, at the dialog's whole width: "0 results
   for" and the query between straight double quotes (the lead step, 17px, white; a long query wraps), "Nothing in the Atlas is described with these
   words yet. Try other words, or browse instead." (the compact step, `--fg-2`, `text-wrap: balance`, so that its last
@@ -666,14 +668,17 @@ same tag (`<HomePage />`, `<AtlasAreas />`), so that the copy and the page canno
   - **The home page** is the exception: its picture is a piece that runs, the stage "Try the parts" ("Home's parts"),
     and it has no still and no `img`. A page says each thing once, and a recorded window scaled to a third showed nothing
     of what the parts do.
-  - **The Atlas** shows one tile for each live area, in the Atlas's order: one across on a phone, two from 40rem, three from
-    64rem. Its picture is the still of the variant that carries `areaCover` (one mark for each live area, chosen by
-    looking at the stills), shown as the part of it that `areaCrop` boxes, in the box with the image outline ("A still in a
-    tile"); where an area has no mark, the first wide still of the entry that has the most variants (a rule over the
-    catalog, never a list of names, so that a new entry is considered at once), shown whole. The tile holds the picture, the area's
-    name as the link (22px, weight 500), the number of entries (14px, the third grey) and the area's sentence (17px, the
-    second grey, at the measure). The link's box is the whole tile, so that the keyboard's ring and the pointer's answer
-    surround all of it ("Feedback: hover, press and focus").
+  - **The Atlas** shows one tile for each live area, in the Atlas's order, in a twelve-column balanced-row grid
+    (`features/indexes/atlas-view.ts`, `atlas.css`) so no trailing area stands alone as an orphan tile: one across on a
+    phone, rows of 2 and 3 from 40rem (13 areas stand 2, 2, 3, 3 and 3), and rows of 3 and 4 from 64rem (3, 3, 3 and 4),
+    keeping the first rows wider and every still within its scale bounds. Its picture is the still of the variant that
+    carries `areaCover` (one mark for each live area, chosen by looking at the stills), shown as the part of it that
+    `areaCrop` boxes, in the box with the image outline ("A still in a tile"); where an area has no mark, the first wide
+    still of the entry that has the most variants (a rule over the catalog, never a list of names, so that a new entry
+    is considered at once), shown whole. The tile holds the picture, the area's name as the link (22px, weight 500), the
+    number of entries (14px, the third grey) and the area's sentence (17px, the second grey, at the measure). The link's
+    box is the whole tile, so that the keyboard's ring and the pointer's answer surround all of it ("Feedback: hover,
+    press and focus").
 - **An area is a name, a sentence and a count** wherever a list shows one: the home page's "Atlas" list (rows, in two
   columns from 48rem: "Link rows"), the Atlas's tiles and the lead of the area's own index page. The sentence is
   `AREA_DESCRIPTIONS` of `lib/schemas.ts`, written once in the site's own words, and each area's index page says the same
@@ -832,7 +837,11 @@ characters (`DW1112`).
 ### The first screen
 
 - The stage, and with it what the entry is used for and the entry's checks, all of them, as a numbered list (a numeral
-  is no control; a ring beside each check looked like one). The stage and the side column stand beside each other
+  is no control; a ring beside each check looked like one). Each item of `.first-screen-checks` is a two-column grid
+  (`24px` numeral, `minmax(0, 1fr)` text) and wraps its whole prose — plain text and every inline `<code>` or
+  `.code-punct` span — in one grid-item element (`.first-screen-check-text`) in column 2, so inline code never
+  auto-places into the 24px numeral column (`features/entry/stage/SidePanel.tsx`, `tests/site/entry-layout.spec.ts`).
+  The stage and the side column stand beside each other
   only where the page's column is at least 1156px wide: 872px for a stage that keeps 0.85 of a 1024px window (870.4px,
   and a little more, so that no rounding takes it under), 260px for
   the side column and 24px between (a window of 1516px beside the entry page's sidebar, 1220px on a decision page,
@@ -1788,7 +1797,10 @@ takes no press where the track is not) and `section-track` (`theme.css`).
   of tabs out of sight; the section track has the fade alone, since each pill is a link and a step would be one more
   control.
 - A pill of the track has no ground until the pointer is on it (`--s4`), and its words are the second grey.
-- The page says where the track sticks (`top` under the top bar and `z-index`); the track says nothing of it.
+- Every page that uses `.section-nav` (systems and exhibitions alike) keeps the track static below 40rem and sticks it
+  (`position: sticky; top: calc(var(--header-height) + var(--space-12))`) only from `@media (min-width: 40rem)`, so the
+  capsule never floats over phone content or clips behind the fixed header (`tests/site/frame-fit.spec.ts`). The track
+  itself says nothing of `position` or `z-index`.
 - Proof: `tests/site/frame-fit.spec.ts` counts the rows of the pills of the three exhibitions and the eight systems at
   390, 640, 768, 1023 and 1280px, and reads the track's ground; at 390px it reads that a track which holds pills out of
   sight is marked on that side, that the fade is drawn there and that it is gone at the other end, and
@@ -1809,19 +1821,21 @@ Used by: the principles and the tokens of a system page (`features/system/card-c
 
 ### The foot of a page
 
-Used by: every page that a list of rows ends (an area's index, the licence, the Galleries page, the Changelog) and every
-page that has no headings.
+Used by: every page that a list of rows ends (an area's index, `/decisions`, `/atlas/a-z`, the licence, the Galleries
+page, the Changelog) and every page that has no headings.
 
 - **One rule stands between the page and the pager, and it is the pager's.** The last row of a list that ends the page
-  has no rule under it, as the last row of an entry page's last section has none (`theme.css`, the Changelog's own
-  rule for the last version that is not hidden by its filter). Before, a list's last rule and the pager's stood 48px
-  apart (the scan's `v1-scan-P03-8`, `v1-scan-P02-3`, "A12" again).
+  has no rule under it, as the last row of an entry page's last section has none (`theme.css`, `decisions-index.css`,
+  `a-to-z.css`, and the Changelog's own rule for the last version that is not hidden by its filter; on multi-column A to
+  Z lists, each column's last row in the final letter group drops its rule at 55rem and above, while below 55rem only
+  the final list's last row drops it). Before, a list's last rule and the pager's stood 48px apart (the scan's
+  `v1-scan-P03-8`, `v1-scan-P02-3`, "A12" again).
 - **The actions at the end of a page that has no headings** (below 1280px, in the mount at the page's end:
   `components/PageActionsMount.astro`) stand as the rail's do, in the page's own column: a row of "Copy page" with no
   rule above it. Blume draws a rule and padding round that block for the dropdown it usually rides in, which made three
   rules in a row with a full-width row between them and 56px of nothing (the scan's `v1-scan-P02-3`).
-- Proof: `tests/site/page-foot.spec.ts` counts the rules between the last row and the pager of the five area indexes,
-  the licence, the Galleries page and the Changelog at 390, 768 and 1280px.
+- Proof: `tests/site/page-foot.spec.ts` counts the rules between the last row and the pager of the area indexes,
+  `/decisions`, `/atlas/a-z`, the licence, the Galleries page and the Changelog at 390, 768 and 1280px.
 
 ### Section head with its count
 
@@ -2278,12 +2292,14 @@ their own, the documentation pages Blume's). Blume words it "Copy as Markdown", 
 for the whole site through the one `i18n.ui` block Blume documents for a string; `tests/site/markdown-copy.spec.ts` fails
 on a page of the build that says the old words.
 
-A pill with an icon at its start has 14px before the icon and 16px after its words: the icon is a mark, not text, so
-its side is a little lighter (an optical 2px). A pill whose words change in place ("Copy page" to "Copied!") keeps
-one width, so that nothing beside it moves. Its icon says the outcome too: a check with "Copied!", and the copy icon
-still with "Copy failed" (`features/page-actions/copy-state.ts` tells the two apart by the words Blume flashes). The
-check stands over the copy icon, so the width holds; the two cross-fade and scale over `--dur-hint`, and swap at once
-for a reader who asked for less motion.
+A pill with an icon at its start has 14px before the icon and 16px after its words (and an external link pill with a
+trailing arrow trims 2px on its trailing side to 14px): the icon is a mark, not text, so its side is a little lighter
+(an optical 2px). A pill whose words change in place ("Copy page" to "Copied!") keeps one width, so that nothing beside
+it moves. Its icon says the outcome too on every page — entry, decision, exhibition, system, and documentation pages
+alike: a check with "Copied!", and the copy icon still with "Copy failed" (`components/copy-state.ts`, mounted by
+`SiteHeader.astro`, tells the two apart by the words Blume flashes). The check stands over the copy icon, so the width
+holds; under `prefers-reduced-motion: no-preference` the two cross-fade from `scale: 0.25; filter: blur(4px)` to
+`scale: 1; filter: blur(0px)` over `--dur-hint`, and swap at once for a reader who asked for less motion.
 
 ## Hit areas
 
@@ -2368,7 +2384,7 @@ between things: a card with its border, a pair of rings with their words, a gaug
   over the still and keep the places where `crossedEdgesOf` finds nothing; the specimen's subject, not the page's small
   headline, fills it; it has colour or clear structure; it reads at 400px wide; its mean luminance is at least 0.06; it
   tells what the area is (a gauge for Components, applied filters for Patterns, a card grid for Layout, big letterforms for
-  Typography, three circles of ink for Colour); and it does not repeat the look of another area's picture. No two areas
+  Typography, three circles of light for Colour); and it does not repeat the look of another area's picture. No two areas
   stand on one entry. A still where no box of that size stands between things (dense cards that fill the window, a dashed
   box that nearly fills its card) is not a cover: the area's mark moves to another variant, as the four of Patterns,
   Styles, Accessibility and Devices did.
@@ -2391,8 +2407,10 @@ What the browser draws itself takes the palette too (`theme.css`):
 - **Scrollbars**: a thumb of `--line-2` on no track, in the page and in every box that scrolls.
 - **Underlines** stand 3px under their words, so that they clear the descenders.
 - **Numerals** have one width (tabular) where numbers stand under one another or change in place: tables, dates and
-  times, keys, and whatever is marked `data-numerals`. The served Albert Sans has the `tnum` feature this takes
-  (see "Typefaces"); without it the rule does nothing.
+  times, keys, live counters (the home page's tried count, gallery status, variant filter chip counts and status totals,
+  search filter chip counts, stacked exhibition layer indices), and whatever is marked `data-numerals`. The served
+  Albert Sans has the `tnum` feature this takes (see "Typefaces"); without it the rule does nothing
+  (`tests/site/numerals.spec.ts`).
 
 ## Feedback: hover, press and focus
 
@@ -2409,9 +2427,13 @@ its miss state), the name of a part on the home page's stage. Its values are tok
 - **Hover** shows only where a pointer hovers: every `:hover` rule of the site's own style sheets stands under
   `@media (hover: hover)`, so that a tap leaves nothing lit. On a touch screen a browser keeps `:hover` on the control
   that was tapped until the next tap elsewhere; the press and the focus mark are the answer there. A hover is a shade
-  lighter (a pill: `--line-2`), a ring and an arrow (a row of an index), or a line under the words (a link).
+  lighter (a pill: `--line-2`), a ring and an arrow (a row of an index), or a line under the words (a link). A selected
+  or pressed filter pill (`aria-pressed="true"` on Galleries, Variants, Changelog, and the search dialog) also keeps a
+  distinct hover shade under `@media (hover: hover)` (`color-mix(in srgb, var(--line-2) 82%, var(--fg))` on dark pills,
+  `--fg-2` on white search chips) so hovering an active filter still answers the pointer (`tests/site/feedback.spec.ts`).
 - **Press** is a shade, `filter: brightness(var(--press-brightness))`, and a give, `scale: var(--press-scale)` on what
-  is on the control (never the control itself, which keeps its size, so that a press near its edge is not lost). The
+  is on the control (its children `> *`, so controls with children keep their size, and bare-text pills/buttons with no
+  element children take the give directly, excluding native `select` and `input`). The
   shade is the static cue: it stands outside the motion block and every reader sees it, under reduced motion too, where
   a pressed control must not look like a hovered one. Only the give stands under `prefers-reduced-motion: no-preference`.
   The shade, the give and the fade of a hover run over one short time (`--dur-hint`), so that a release in the middle of
@@ -2438,9 +2460,9 @@ its miss state), the name of a part on the home page's stage. Its values are tok
   range showed 0 differing pixels at rest, under the pointer and pressed, in three engines). A drawn select is a field,
   so it takes a field's corners (`--r-card`), a lighter ground under a hovering pointer (`--s4` over `--s3`, the colour
   alone so that the chevron stays) and the press of every control: the shade, outside the motion block, which it keeps
-  while its picker is open (`select.drawn-select:open`: a press on a select opens the browser's own picker, and Chromium
-  then ends the select's `:active` at once, where WebKit and Firefox hold it for as long as the button is down; the
-  review's FD6). A drawn range
+  while its picker is open (`select.drawn-select:open, select.pill:open`: a press on a select opens the browser's own
+  picker, and Chromium then ends the select's `:active` at once, where WebKit and Firefox hold it for as long as the
+  button is down; the review's FD6). A drawn range
   answers on its thumb, which is what a reader grips: it goes from `--fg-2` to `--fg` under a hovering pointer anywhere
   on the range, and gives `--press-scale` while pressed, under `no-preference` only, with the shade of the press
   on the whole range. Both fade over `--dur-hint`. A control drawn by the site joins the one list of controls of the

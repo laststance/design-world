@@ -70,7 +70,8 @@ export const ABOUT_PAGES: readonly Section[] = [
 
 /**
  * Says whether a page is in a section: the section's own page, a page below its address, or, for About, one of its
- * sibling pages at the root (For agents and the Changelog stand at `/agents` and `/changelog`, not below `/about`).
+ * sibling pages at the root (For agents, the Changelog and Licence stand at `/agents`, `/changelog` and `/licence`,
+ * not below `/about`).
  *
  * The top bar and the menu call it to mark the section a page is in ({@link headerSectionLinks}).
  *
@@ -82,6 +83,7 @@ export const ABOUT_PAGES: readonly Section[] = [
  * ```ts
  * isRouteInSection('/atlas/components/drawer', { label: 'Atlas', path: '/atlas' }) // => true
  * isRouteInSection('/changelog', { label: 'About', path: '/about' }) // => true
+ * isRouteInSection('/licence', { label: 'About', path: '/about' }) // => true
  * isRouteInSection('/atlases', { label: 'Atlas', path: '/atlas' }) // => false
  * ```
  */
@@ -89,7 +91,8 @@ export function isRouteInSection(route: string, section: Section): boolean {
   const isBelow = route === section.path || route.startsWith(`${section.path}/`)
   const isAboutPage =
     section.path === ABOUT_PAGES[0]?.path &&
-    ABOUT_PAGES.some((page) => page.path === route)
+    (ABOUT_PAGES.some((page) => page.path === route) ||
+      route === LICENCE_PAGE.path)
   return isBelow || isAboutPage
 }
 

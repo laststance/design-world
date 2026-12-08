@@ -152,7 +152,7 @@ test('one list of controls answers the press: the shade, the ease and the give o
   expect(listsAndRules).toEqual([
     `${list} => &:active`,
     `${list} => &, > *`,
-    `${list} => &:active > *`,
+    `${list} => &:active > *, &:active:not(:has(> *), select, input)`,
   ])
 })
 
@@ -229,7 +229,7 @@ test('a drawn select keeps the press’s shade while its picker is open, from th
   // Assert
   expect(shades).toEqual([
     {
-      where: 'theme.css: select.drawn-select:open',
+      where: 'theme.css: select.drawn-select:open, select.pill:open',
       isUnderNoPreference: false,
       declarations: ['filter: brightness(var(--press-brightness))'],
     },

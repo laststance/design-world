@@ -520,10 +520,13 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     // Act
     const atTheTop = await box.evaluate((element) => {
       const bottom = element.getBoundingClientRect().bottom
+      const boxStyle = getComputedStyle(element)
       const fade = getComputedStyle(element, '::after')
       return {
         scrolls: element.scrollHeight > element.clientHeight,
+        paddingBottom: boxStyle.paddingBottom,
         fadePosition: fade.position,
+        fadeBottom: fade.bottom,
         fadeHeight: fade.height,
         rowsUnderTheFade: [
           ...element.querySelectorAll('[role="option"]'),
@@ -546,7 +549,10 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
 
     // Assert
     expect(atTheTop.scrolls).toBe(true)
+    // Zero bottom padding keeps the sticky bottom fade flush with the scrollport's foot, leaving no unmasked row sliver
+    expect(atTheTop.paddingBottom).toBe('0px')
     expect(atTheTop.fadePosition).toBe('sticky')
+    expect(atTheTop.fadeBottom).toBe('0px')
     expect(atTheTop.fadeHeight).toBe('32px')
     // A row is under the fade while more stands below it
     expect(atTheTop.rowsUnderTheFade).toBeGreaterThan(0)
