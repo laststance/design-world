@@ -823,8 +823,7 @@ test('an Escape that only puts away what an input method is composing does not l
   // Assert
   expect([postedWhileComposing, stage.posted.length]).toEqual([0, 1])
 })
-
-test('reports ready without waiting on a finite animation of a hidden element or a paused animation', async () => {
+test('reports ready without waiting on a finite animation of a hidden element, a paused animation or a zero-rate animation', async () => {
   // Arrange
   document.documentElement.removeAttribute('data-specimen-ready')
   document.body.innerHTML = '<div class="hidden-panel"></div>'
@@ -839,6 +838,7 @@ test('reports ready without waiting on a finite animation of a hidden element or
     value: (): unknown[] => [
       {
         playState: 'running',
+        playbackRate: 1,
         effect: {
           target: hidden,
           getComputedTiming: () => ({ endTime: 200 }),
@@ -847,6 +847,13 @@ test('reports ready without waiting on a finite animation of a hidden element or
       },
       {
         playState: 'paused',
+        playbackRate: 1,
+        effect: { getComputedTiming: () => ({ endTime: 200 }) },
+        finished: new Promise(() => undefined),
+      },
+      {
+        playState: 'running',
+        playbackRate: 0,
         effect: { getComputedTiming: () => ({ endTime: 200 }) },
         finished: new Promise(() => undefined),
       },
@@ -874,4 +881,5 @@ test('reports ready without waiting on a finite animation of a hidden element or
   expect(document.documentElement.hasAttribute('data-specimen-ready')).toBe(
     true,
   )
+  expect(stage.posted).toHaveLength(1)
 })

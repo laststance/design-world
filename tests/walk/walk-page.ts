@@ -268,11 +268,14 @@ export async function prepareWalkPage(page: Page): Promise<WalkPage> {
   // (Firefox and WebKit keep the old document), nor does one whose document is still on its way: the network tells of
   // both
   tellFrameRequests(page)
-  // The note of a keyboard step's key, handed over by the page's own window as the key comes
+  // The note of a keyboard step's key, handed over by the page's window or a same-origin child frame as the key comes
   await page.exposeBinding('walkKeyNoted', ({ frame }, value: unknown) => {
     const note = readKeyNote(value)
-    // Only the page's own window notes a key, and only a note counts
-    if (frame === page.mainFrame() && note !== null) {
+    // Accept notes from the main frame or any child frame of this page
+    if (
+      note !== null &&
+      (frame === page.mainFrame() || frame.parentFrame() !== null)
+    ) {
       keyNotes.set(page, note)
     }
   })
@@ -332,33 +335,30 @@ export async function prepareWalkPage(page: Page): Promise<WalkPage> {
         ...requests.values(),
       ])
     }
-    // A keyboard press of the walker hears its key before anything of the page can: on the window, in the capture
-    // phase, added here before any script of the page runs, and only a key the browser itself delivered. A step arms it
-    // with what it means to press (`walkKeyStep`, which `walk-actions.ts` sets), and the note the step takes of its key
-    // goes to the runner at once (`walkKeyNoted`, exposed by the walker), before the key's own work can replace the
-    // document: a key that goes astray and loads another document takes nothing of it along
-    if (holder === window) {
-      addEventListener(
-        'keydown',
-        (event) => {
-          const step: unknown = Reflect.get(window, 'walkKeyStep')
-          const noted: unknown = Reflect.get(window, 'walkKeyNoted')
-          // Only the browser's own key, while a step listens for one and the runner hears its note
-          if (
-            event.isTrusted &&
-            typeof step === 'function' &&
-            typeof noted === 'function'
-          ) {
-            const note: unknown = step(event)
-            // The step's key, the first time it comes
-            if (note !== null) {
-              noted(note)
-            }
+    // A keyboard press of the walker hears its key before anything of the page (or a same-origin child frame) can:
+    // on the window in the capture phase, added before any script runs, and only a key the browser itself delivered.
+    // A same-origin child frame reads `walkKeyStep` from `holder` (the top window) and reports through `walkKeyNoted`
+    // before a link with `target="_top"` can navigate the top document away.
+    addEventListener(
+      'keydown',
+      (event) => {
+        const step: unknown = Reflect.get(holder, 'walkKeyStep')
+        const noted: unknown = Reflect.get(window, 'walkKeyNoted')
+        // Only the browser's own key, while a step listens for one and the runner hears its note
+        if (
+          event.isTrusted &&
+          typeof step === 'function' &&
+          typeof noted === 'function'
+        ) {
+          const note: unknown = step(event)
+          // The step's key, the first time it comes
+          if (note !== null) {
+            noted(note)
           }
-        },
-        { capture: true },
-      )
-    }
+        }
+      },
+      { capture: true },
+    )
     // A frame's document notes each later navigation of the frame to another document the moment it is asked for (its
     // address set anew, `location.replace`, a link inside it), before the network has seen the request
     if (holder !== window && 'navigation' in window) {

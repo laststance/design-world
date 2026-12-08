@@ -182,6 +182,12 @@ export const SKELETON_BOX_CLASS =
 export const PAGER_CLASS =
   'flex flex-wrap items-center justify-between gap-x-4 gap-y-3'
 
+/**
+ * The range sentence in the pager: wide enough for two-digit bounds ("Showing 11 to 20 of 30 files") so switching from
+ * Page 1 to Page 2 never wraps the page-size control onto a new row and shifts the pagination buttons.
+ */
+export const PAGER_RANGE_CLASS = `${SUMMARY_CLASS} min-w-52`
+
 /** The page size control and its label. */
 export const PAGE_SIZE_FIELD_CLASS =
   'flex items-center gap-2 text-sm text-neutral-200'
