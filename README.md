@@ -24,6 +24,7 @@ pnpm keywords:fix     # write each entry's derived search keywords
 pnpm search:proof     # build, ask the search every question of the search proof, write lib/search-results.json
 pnpm search:proof:check # after pnpm build: rank the proof again and fail when lib/search-results.json differs or the rate is under 95 in 100
 pnpm search:names:check # after pnpm build: rank lib/search-names-questions.json against the built index and fail if any Japanese name is not rank 1
+pnpm search:pages:check # after pnpm build: compare words-only vs meaning ranking on lib/search-pages-questions.json and fail if any non-entry page drops
 pnpm search:proof:flags # --out <folder>: write the ids the proof's checks flag, and a brief for their replacement, outside the repository
 pnpm names:check      # open the page of every Japanese name of an entry (`namesJa`) and check that it holds the name
 pnpm writing:fix      # write the sentence-case titles, the straight marks and the British spelling the catalog asks for (DW3101 to DW3103)
@@ -419,7 +420,8 @@ text, and at least 95 in 100 of them with the right entry among the first three 
   `pnpm search:proof:check` (ranks the questions again from the build and fails when `lib/search-results.json` differs
   from the fresh ranking, naming each difference by an id, a rank and the pages, or when the rate is under 95 in 100)
   and `pnpm search:names:check` (ranks `lib/search-names-questions.json` against the same built index and fails when any
-  Japanese name does not put its entry at rank 1).
+  Japanese name does not put its entry at rank 1), followed by `pnpm search:pages:check` (checks `lib/search-pages-questions.json`
+  and fails if the meaning layer lowers any kind of non-entry page below its words-only rank).
 - The copy check of the questions reads the texts the development sets read (an entry's page, its sources, its variants
   and its Japanese names), and a name check flags a question that is a name of its entry, holds its title or another name
   as whole words, holds a Japanese name (after the search's fold of width, spaces and marks), or holds Japanese words

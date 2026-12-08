@@ -79,3 +79,6 @@ jobs:
 
       - name: Hold every Japanese name at rank 1 in the built search index
         run: pnpm search:names:check
+
+      - name: Ensure the meaning layer does not lower any non-entry page
+        run: pnpm search:pages:check

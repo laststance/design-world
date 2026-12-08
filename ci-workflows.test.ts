@@ -1133,6 +1133,7 @@ test('has every pull request run the search proof and the Japanese names rank-1 
   expect(proofCommands).toEqual([
     'pnpm search:proof:check',
     'pnpm search:names:check',
+    'pnpm search:pages:check',
   ])
   expect(buildUses).toContain('./.github/actions/prepare')
   expect(proofUses).toContain('./.github/actions/prepare')
@@ -1149,8 +1150,12 @@ test('has every pull request run the search proof and the Japanese names rank-1 
   expect(scripts['search:names:check']).toBe(
     'jiti scripts/search-dev-set.ts --names-only',
   )
+  expect(scripts['search:pages:check']).toBe(
+    'jiti scripts/search-dev-set.ts --pages-only',
+  )
   expect(scriptSource).toContain("process.argv.includes('--check')")
   expect(namesScriptSource).toContain("process.argv.includes('--names-only')")
+  expect(namesScriptSource).toContain("process.argv.includes('--pages-only')")
   // The job that ranks again keeps the check alone: nothing else of the build workflow depends on it
   expect(workflow.jobs.build?.needs).toBeUndefined()
 })

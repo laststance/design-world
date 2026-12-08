@@ -1,7 +1,11 @@
 import { gzipSync } from 'node:zlib'
 
+import { shownPages } from '../../lib/catalog.ts'
 import type { Catalog } from '../../lib/catalog.ts'
-import { entryBagTexts } from '../../lib/search-meaning-entry-texts.ts'
+import {
+  entryBagTexts,
+  pageBagTexts,
+} from '../../lib/search-meaning-entry-texts.ts'
 import type { MeaningTable } from '../../lib/search-meaning-make-table.ts'
 import {
   JAPANESE_TABLE_FOLDER,
@@ -23,27 +27,32 @@ export const MEANING_FILE_NAME = 'search-meaning.bin.gz'
 const GZIP_LEVEL = 9
 
 /**
- * Embeds each entry's three texts with the table and takes the vectors to int8, and cuts each text into its distinct
- * pieces, so that the file the dialog fetches holds the table, what each entry means and the pieces its late
+ * Embeds each route's three texts with the table and takes the vectors to int8, and cuts each text into its distinct
+ * pieces, so that the file the dialog fetches holds the table, what each page means and the pieces its late
  * interaction reads.
  *
- * The build step calls it with the committed table, so a change to an entry needs no run of the table maker.
+ * The build step calls it with the committed table, so a change to a page needs no run of the table maker.
  *
  * @param catalog - The catalog.
  * @param table - The table `pnpm meaning:make` wrote.
  * @param prepare - What is done to each text before it is cut: nothing for the first table, lower case for the
  * Japanese one, whose model lowercases what it reads (the reranker reads a question the same way).
+ * @param includePages - Whether to embed published non-entry pages after the entries (enabled for the first file so
+ * non-entry pages receive meaning scores in #353; disabled for the Japanese file, whose reranker pins non-entry pages
+ * in place).
  * @returns The parts of the file, before they are packed.
  *
  * @example
  * ```ts
- * meaningPartsOf(loadCatalog(), readTableFiles()).routes[0] // => '/atlas/accessibility/accessible-authentication'
+ * meaningPartsOf(loadCatalog(), readTableFiles(), (text) => text, true).routes[0]
+ * // => '/atlas/accessibility/accessible-authentication'
  * ```
  */
 function meaningPartsOf(
   catalog: Catalog,
   table: MeaningTable,
   prepare: (text: string) => string,
+  includePages: boolean,
 ): MeaningParts {
   const empty = {
     bagPieces: [],
@@ -52,9 +61,11 @@ function meaningPartsOf(
     routes: [],
   }
   const data = meaningDataOf({ ...table, ...empty })
-  const texts = catalog.entries.flatMap((entry) =>
-    entryBagTexts(entry).map(prepare),
-  )
+  const pages = includePages ? shownPages(catalog) : []
+  const texts = [
+    ...catalog.entries.flatMap((entry) => entryBagTexts(entry).map(prepare)),
+    ...pages.flatMap((page) => pageBagTexts(catalog, page).map(prepare)),
+  ]
   const { rows, scales } = quantiseVectors(
     texts.map((text) => embedMeaning(data, text)),
   )
@@ -63,12 +74,16 @@ function meaningPartsOf(
     bagPieces: texts.map((text) => bagPiecesOf(data.unigram, text)),
     bagScales: scales,
     bags: rows,
-    routes: catalog.entries.map((entry) => entry.address),
+    routes: [
+      ...catalog.entries.map((entry) => entry.address),
+      ...pages.map((page) => page.address),
+    ],
   }
 }
 
 /**
- * Makes the file the search dialog fetches: the table and the entries' vectors, packed and gzipped.
+ * Makes the file the search dialog fetches: the table and the vectors of every entry and published non-entry page,
+ * packed and gzipped.
  *
  * The site serves it as `/search-meaning.bin.gz` (`meaning-endpoint.ts`), and `pnpm search:dev` reads the same file
  * from `dist/`, so that the layer is measured as a reader's browser runs it. A static host does not compress a binary
@@ -87,9 +102,10 @@ export function meaningFileOf(
   catalog: Catalog,
   table: MeaningTable = readTableFiles(),
 ): Buffer {
-  return gzipSync(packMeaning(meaningPartsOf(catalog, table, (text) => text)), {
-    level: GZIP_LEVEL,
-  })
+  return gzipSync(
+    packMeaning(meaningPartsOf(catalog, table, (text) => text, true)),
+    { level: GZIP_LEVEL },
+  )
 }
 
 /** The name of the Japanese table's file, which a question that holds a Japanese character fetches (search round 13). */
@@ -117,7 +133,9 @@ export function japaneseMeaningFileOf(
   table: MeaningTable = readTableFiles(JAPANESE_TABLE_FOLDER),
 ): Buffer {
   return gzipSync(
-    packMeaning(meaningPartsOf(catalog, table, (text) => text.toLowerCase())),
+    packMeaning(
+      meaningPartsOf(catalog, table, (text) => text.toLowerCase(), false),
+    ),
     { level: GZIP_LEVEL },
   )
 }
