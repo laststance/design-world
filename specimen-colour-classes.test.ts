@@ -20,9 +20,9 @@ const TEST_FILE = /\.test\.tsx?$/u
 /** The strings of a source file: a quoted string, a double-quoted one or a template. */
 const STRING_LITERAL = /'([^'\n]*)'|"([^"\n]*)"|`([^`]*)`/gu
 
-/** A top-level constant assigned a single- or double-quoted string, used to resolve composed template class lists. */
+/** A top-level constant assigned a quoted or template string, used to resolve composed class lists. */
 const CONST_STRING =
-  /(?:export\s+)?const\s+([A-Z][A-Z0-9_]*)\s*=\s*(?:'([^'\n]*)'|"([^"\n]*)")/gu
+  /(?:export\s+)?const\s+([A-Z][A-Z0-9_]*)\s*=\s*(?:'([^'\n]*)'|"([^"\n]*)"|`([^`]*)`)/gu
 
 /** A relative named import, used to resolve class constants imported from sibling class-names files. */
 const NAMED_IMPORT = /import\s*\{([^}]+)\}\s*from\s*'(\.[^']+)'/gu
@@ -87,20 +87,52 @@ function colourConflictsIn(classes: string): string[] {
 }
 
 /**
- * Collects top-level `UPPER_CASE` string constants from a source file.
+ * Expands `${UPPER_CASE}` constant references in a template string against an environment map, repeating until
+ * chained constants settle (up to a small fixed cap to avoid cycles).
+ *
+ * @param raw - The raw string or template body.
+ * @param env - Known constant values.
+ * @returns The expanded string with unresolved expressions blanked.
+ */
+function expandTemplate(raw: string, env: ReadonlyMap<string, string>): string {
+  let current = raw
+  // Repeat substitution so chained template constants (A -> B -> C) resolve fully
+  for (let pass = 0; pass < 6; pass += 1) {
+    const next = current.replaceAll(
+      /\$\{([A-Z][A-Z0-9_]*)\}/gu,
+      (match, name: string) => env.get(name) ?? match,
+    )
+    // Stop once a pass makes no further substitutions
+    if (next === current) {
+      break
+    }
+    current = next
+  }
+  return current.replaceAll(/\$\{[^}]*\}/gu, ' ')
+}
+
+/**
+ * Collects top-level `UPPER_CASE` string and template constants from a source file and expands chained references.
  *
  * @param source - The file's text.
- * @returns A map from constant name to its string value.
+ * @returns A map from constant name to its expanded string value.
  */
 function stringConstantsOf(source: string): Map<string, string> {
   const map = new Map<string, string>()
-  // Record every single- or double-quoted string constant
+  // Record every single-quoted, double-quoted, or template string constant
   for (const match of source.matchAll(CONST_STRING)) {
     const name = match[1]
-    const value = match[2] ?? match[3]
+    const value = match[2] ?? match[3] ?? match[4]
     // Guard regex capture groups before inserting
     if (name !== undefined && value !== undefined) {
       map.set(name, value)
+    }
+  }
+  // Expand chained template constants in place so importers see resolved class tokens
+  for (const [name, value] of map) {
+    // Only template values containing `${` need expansion
+    if (value.includes('${')) {
+      map.set(name, expandTemplate(value, map))
     }
   }
   return map
@@ -160,11 +192,7 @@ function colourConflictFindings(
   const env = constantEnvFor(source, file, constantsByPath)
   return [...source.matchAll(STRING_LITERAL)].flatMap((match) => {
     const raw = match[1] ?? match[2] ?? match[3] ?? ''
-    const expanded = raw
-      .replaceAll(/\$\{([A-Z][A-Z0-9_]*)\}/gu, (_, name: string) => {
-        return env.get(name) ?? ' '
-      })
-      .replaceAll(/\$\{[^}]*\}/gu, ' ')
+    const expanded = expandTemplate(raw, env)
     return colourConflictsIn(expanded).map((conflict) => `${file}: ${conflict}`)
   })
 }
@@ -198,9 +226,10 @@ test('no specimen class string holds two unvaried colour utilities of the same p
 test('the colour-class scan catches two unvaried colour utilities of one property in a literal or composed template and ignores variants and non-colour utilities', () => {
   // Arrange
   const source = `
-    const BASE = 'rounded-md border border-white/20 bg-white/5 text-sm text-neutral-50 hover:bg-white/15'
+    const BASE = 'rounded-md border bg-white/5 text-sm text-neutral-50 hover:bg-white/15'
+    const DERIVED = \`\${BASE} border-white/20\`
     const CONFLICT_LITERAL = 'border border-white/20 border-rose-400/60 bg-neutral-950 bg-amber-300'
-    const CONFLICT_TEMPLATE = \`\${BASE} border-rose-400/60\`
+    const CONFLICT_CHAINED = \`\${DERIVED} border-rose-400/60\`
     const CLEAN = 'rounded-md border border-rose-400/60 bg-white/5 text-sm text-neutral-50 data-selected:bg-amber-300 aria-disabled:border-white/20'
   `
 

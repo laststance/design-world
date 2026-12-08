@@ -13,10 +13,10 @@ import { ScreenIcon } from '../shared/screen-icons.tsx'
 import type { ScreenIconName } from '../shared/screen-icons.tsx'
 
 import {
+  DISMISS_BUTTON_CLASS,
   EMPTY_SECTION_CLASS,
   ICON_BUTTON_CLASS,
   ROOM_CLASS,
-  QUIET_BUTTON_CLASS,
   ROW_ACTIONS_CLASS,
   ROW_CLASS,
   ROW_LINK_CLASS,
@@ -397,7 +397,7 @@ export function ToastSlot({
           </button>
           <button
             aria-label="Dismiss the message"
-            className={`${QUIET_BUTTON_CLASS} size-11 border-transparent bg-transparent p-0`}
+            className={DISMISS_BUTTON_CLASS}
             onClick={() => {
               dispatch({ type: 'dismiss' })
             }}
