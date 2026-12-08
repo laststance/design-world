@@ -18,7 +18,7 @@ const COPY_SHAPE_CLASS =
  * never the only sign.
  */
 const COPY_PHASE_CLASS =
-  'border-white/20 bg-white/5 text-neutral-100 data-[phase=idle]:hover:bg-white/10 data-[phase=idle]:active:bg-white/20 data-[phase=copying]:cursor-progress data-[phase=copying]:text-neutral-300 data-[phase=copied]:border-emerald-400/60 data-[phase=copied]:bg-emerald-400/15 data-[phase=copied]:text-emerald-200 data-[phase=failed]:border-rose-400/60 data-[phase=failed]:bg-rose-400/15 data-[phase=failed]:text-rose-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white data-disabled:cursor-not-allowed data-disabled:border-dashed data-disabled:border-white/15 data-disabled:bg-transparent data-disabled:text-neutral-400 motion-safe:transition-colors motion-safe:duration-150'
+  'border-white/20 bg-white/5 text-neutral-100 data-[phase=idle]:hover:bg-white/10 data-[phase=idle]:active:brightness-[0.82] data-[phase=copying]:cursor-progress data-[phase=copying]:text-neutral-300 data-[phase=copied]:border-emerald-400/60 data-[phase=copied]:bg-emerald-400/15 data-[phase=copied]:text-emerald-200 data-[phase=failed]:border-rose-400/60 data-[phase=failed]:bg-rose-400/15 data-[phase=failed]:text-rose-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white data-disabled:cursor-not-allowed data-disabled:border-dashed data-disabled:border-white/15 data-disabled:bg-transparent data-disabled:text-neutral-400 motion-safe:transition-colors motion-safe:duration-150'
 
 /** The icon-only copy button: a 44 px square, so that its target is the same in every phase. */
 export const ICON_COPY_CLASS = `${COPY_SHAPE_CLASS} w-11 ${COPY_PHASE_CLASS}`
@@ -68,7 +68,7 @@ export const RESULT_LINE_CLASS = 'min-h-5 text-sm text-neutral-200'
 
 /** The quiet button of the page that makes a code. */
 export const MAKE_CODE_CLASS =
-  'inline-flex h-11 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-white/20 bg-transparent px-4 text-sm font-medium text-neutral-100 hover:bg-white/10 active:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+  'inline-flex h-11 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-white/20 bg-transparent px-4 text-sm font-medium text-neutral-100 hover:bg-white/10 active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
 /** The words beside the "Make a code" button, which say why the copy button is off or on. */
 export const NOTE_CLASS = 'text-sm text-neutral-300'

@@ -104,7 +104,7 @@ export const BUTTON_ROW_CLASS = 'flex flex-wrap gap-2'
 
 /** One ratio of the radio group: a pill that the checked one fills. */
 export const RATIO_CLASS =
-  'relative inline-flex h-10 any-pointer-coarse:h-11 min-w-12 any-pointer-coarse:min-w-12 cursor-pointer select-none items-center justify-center rounded-md border border-white/20 bg-white/5 px-3 text-sm font-medium text-neutral-100 hover:bg-white/10 active:bg-white/20 data-checked:border-white data-checked:bg-white data-checked:text-neutral-950 data-checked:hover:bg-neutral-200 data-checked:active:bg-neutral-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white data-disabled:cursor-not-allowed data-disabled:opacity-40 motion-safe:transition-colors motion-safe:duration-150'
+  'relative inline-flex h-10 any-pointer-coarse:h-11 min-w-12 any-pointer-coarse:min-w-12 cursor-pointer select-none items-center justify-center rounded-md border border-white/20 bg-white/5 px-3 text-sm font-medium text-neutral-100 hover:bg-white/10 active:brightness-[0.82] data-checked:border-white data-checked:bg-white data-checked:text-neutral-950 data-checked:hover:bg-neutral-200 data-checked:active:bg-neutral-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white data-disabled:cursor-not-allowed data-disabled:opacity-40 motion-safe:transition-colors motion-safe:duration-150'
 
 /** The main action of the page: a white button, Apply. */
 export const PRIMARY_BUTTON_CLASS =
@@ -151,7 +151,7 @@ export const SLIDER_THUMB_CLASS =
 
 /** The drawn mark of a slider's thumb, which the focus outlines. */
 export const SLIDER_MARK_CLASS =
-  'pointer-events-none block size-4 rounded-full border-2 border-neutral-950 bg-white shadow-[0_0_0_1px_rgba(255,255,255,0.5)] group-has-focus-visible:outline-2 group-has-focus-visible:outline-offset-2 group-has-focus-visible:outline-sky-300 group-active:bg-neutral-400 motion-safe:transition-transform motion-safe:duration-150 group-hover:scale-110'
+  'pointer-events-none block size-4 rounded-full border-2 border-neutral-950 bg-white shadow-[0_0_0_1px_rgba(255,255,255,0.5)] group-has-focus-visible:outline-2 group-has-focus-visible:outline-offset-2 group-has-focus-visible:outline-sky-300 group-active:brightness-[0.82] motion-safe:transition-transform motion-safe:duration-150 group-hover:scale-110'
 
 /** The picture's own controls: Reload image and the switch that makes the next load fail. */
 export const SWITCH_ROW_CLASS =
@@ -159,7 +159,7 @@ export const SWITCH_ROW_CLASS =
 
 /** The switch's track: 24 px tall to look at, with a stretched `::after` that gives a mouse 40 px and a finger 44 px. */
 export const SWITCH_CLASS =
-  'relative flex h-6 w-11 shrink-0 items-center rounded-full after:absolute after:inset-x-0 after:-inset-y-[9px] any-pointer-coarse:after:-inset-y-3 border border-white/30 bg-white/10 p-0.5 hover:bg-white/20 active:bg-white/30 data-checked:bg-white data-checked:hover:bg-neutral-200 data-checked:active:bg-neutral-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300 motion-safe:transition-colors motion-safe:duration-150'
+  'relative flex h-6 w-11 shrink-0 items-center rounded-full after:absolute after:inset-x-0 after:-inset-y-[9px] any-pointer-coarse:after:-inset-y-3 border border-white/30 bg-white/10 p-0.5 hover:bg-white/20 active:brightness-[0.82] data-checked:bg-white data-checked:hover:bg-neutral-200 data-checked:active:bg-neutral-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300 motion-safe:transition-colors motion-safe:duration-150'
 
 /** The switch's knob. */
 export const SWITCH_KNOB_CLASS =

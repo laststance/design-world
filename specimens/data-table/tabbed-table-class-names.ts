@@ -54,7 +54,7 @@ export const ROW_CLASS =
 export const CELL_CLASS = 'px-3 py-1 align-middle text-neutral-100'
 
 /** The drag handle: a grip drawn in dots on a 44 px button, which a finger can drag with no scroll taking over. */
-export const HANDLE_CLASS = `grid size-11 touch-none cursor-grab place-items-center rounded-lg text-neutral-400 hover:bg-white/10 hover:text-white active:cursor-grabbing ${ANSWER_CLASS}`
+export const HANDLE_CLASS = `grid size-11 touch-none cursor-grab place-items-center rounded-lg text-neutral-400 hover:bg-white/10 hover:text-white active:cursor-grabbing active:bg-neutral-950 active:brightness-[0.65] ${ANSWER_CLASS}`
 
 /** The kind tag: a small outlined chip. */
 export const KIND_TAG_CLASS =

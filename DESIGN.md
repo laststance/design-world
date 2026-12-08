@@ -2579,15 +2579,17 @@ no list of exceptions kept in a test.
   class, proved on a copy of each kind), and the walk of `tests/site/specimen-keyboard.spec.ts`, which fails on a Tab stop
   inside any held class and inside any `aria-hidden` box (a key's sample too).
 - **Every control answers a mouse.** With a mouse, each operable control of a specimen (a button, a summary, a link
-  with an address, a tab, a menu item, an option, a switch, and the label that draws a check box or a radio) shows
+  with an address, a tab, a menu item, an option, a switch, an interactive grid header, row, cell or tree item, and the
+  label that draws a check box or a radio) shows
   three things, all of them at 1280 px wide and with no preference about motion: a **hover** (a shade lighter, under
-  `hover: hover`); a **press** that looks like neither the hover nor rest, and that is a shade, never a movement alone,
+  `hover: hover`); a **press** that looks like neither the hover nor rest, is darker than the hover (mean luminance of
+  the pressed picture below the hovered one's, `#307`), and is a shade, never a movement alone,
   so that it stands outside `prefers-reduced-motion: no-preference` and a pressed control does not look hovered for the
   reader who asked for less motion; and an **ease** between the looks over a transition of 150ms (`--dur-hint`) that
   only a reader who welcomes motion gets. The site's own values are the model (`--press-brightness` 0.82 for the
   press, a hover a shade lighter, the give `--press-scale` 0.96 only inside the motion block); a specimen takes them
   as `filter: brightness(1.12)`, `filter: brightness(0.82)` and `transition: … 150ms ease-out`, or Tailwind's
-  `hover:bg-white/10 active:bg-white/20 motion-safe:transition-colors motion-safe:duration-150`. A picture is no
+  `hover:bg-white/10 active:brightness-[0.82] motion-safe:transition-colors motion-safe:duration-150`. A picture is no
   control: a held-on copy, a disabled or an inert control and what stands in `aria-hidden` are left out. Fix a shared
   part once (`QUIET_BUTTON_CLASS` in `specimens/shared/class-names.ts`), never a copy of it in each specimen. Test:
   `tests/site/specimen-feedback.spec.ts` moves a mouse over every control of every specimen page and compares the pictures

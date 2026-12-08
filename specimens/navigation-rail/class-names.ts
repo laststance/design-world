@@ -76,7 +76,7 @@ const MENU_SHAPE_CLASS =
   'relative inline-flex size-12 shrink-0 items-center justify-center rounded-full text-neutral-100'
 
 /** The menu button at the top of the rail: it looks like a quiet icon button and says `aria-expanded`. */
-export const MENU_BUTTON_CLASS = `${MENU_SHAPE_CLASS} hover:bg-white/10 active:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150`
+export const MENU_BUTTON_CLASS = `${MENU_SHAPE_CLASS} hover:bg-white/10 active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150`
 
 /**
  * The floating action button of the rail's top slot, as a 56 px square with 10px corners (under the window's 11px, which
@@ -84,7 +84,7 @@ export const MENU_BUTTON_CLASS = `${MENU_SHAPE_CLASS} hover:bg-white/10 active:b
  * is no target for a finger.
  */
 export const FAB_CLASS =
-  'inline-flex h-14 shrink-0 items-center justify-center gap-3 rounded-[10px] bg-sky-200 text-sky-950 hover:bg-sky-100 active:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+  'inline-flex h-14 shrink-0 items-center justify-center gap-3 rounded-[10px] bg-sky-200 text-sky-950 hover:bg-sky-100 active:bg-sky-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
 /** The width of the floating action button: a square when the rail is collapsed, the rail's width when it is expanded. */
 export const FAB_WIDTH_CLASS = {
@@ -101,11 +101,11 @@ export const ITEM_BUTTON_CLASS =
 
 /** The indicator when the item is at rest, and how the pointer changes it. */
 export const INDICATOR_REAL_CLASS =
-  'bg-transparent group-hover:bg-white/10 group-active:bg-white/20 motion-safe:transition-colors motion-safe:duration-150'
+  'bg-transparent group-hover:bg-white/10 group-active:brightness-[0.82] motion-safe:transition-colors motion-safe:duration-150'
 
 /** The indicator of the current destination: a light pill, so that the current item stands out by more than colour. */
 export const INDICATOR_SELECTED_CLASS =
-  'bg-sky-300 text-neutral-950 group-hover:bg-sky-200 group-active:bg-sky-100 motion-safe:transition-colors motion-safe:duration-150'
+  'bg-sky-300 text-neutral-950 group-hover:bg-sky-200 group-active:bg-sky-400 motion-safe:transition-colors motion-safe:duration-150'
 
 /** The pinned look of the indicator for the samples of the state key, one look to a state. */
 export const PINNED_INDICATOR_CLASS = {

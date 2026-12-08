@@ -56,7 +56,7 @@ export const RATING_ROW_CLASS = 'flex flex-wrap gap-2'
 
 /** One number of the rating: a button 48 px tall that shares the row with the others. */
 export const RATING_BUTTON_CLASS =
-  'inline-flex h-12 min-w-11 flex-1 touch-manipulation items-center justify-center rounded-md border border-white/25 bg-white/5 text-base font-semibold text-neutral-50 hover:bg-white/15 active:bg-white/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+  'inline-flex h-12 min-w-11 flex-1 touch-manipulation items-center justify-center rounded-md border border-white/25 bg-white/5 text-base font-semibold text-neutral-50 hover:bg-white/15 active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
 /** The words under the ends of the rating row. */
 export const RATING_ENDS_CLASS =

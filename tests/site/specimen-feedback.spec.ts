@@ -134,3 +134,40 @@ test(
     ])
   },
 )
+
+test(
+  'the feedback walk judges interactive grid headers and fails a sort header with no hover and a control whose press is lighter than its hover (#255, #307)',
+  { tag: '@chromium' },
+  async ({ page }) => {
+    // Arrange
+    await page.setViewportSize({ width: 800, height: 600 })
+    await page.setContent(`
+    <style>
+      body { margin: 24px; font: 16px sans-serif; background: #111; color: #eee; }
+      [role="columnheader"], button { display: inline-block; margin: 8px; padding: 12px 20px; border: 1px solid #555; background: #222; color: #eee; }
+      @media (prefers-reduced-motion: no-preference) {
+        #sort-good, #lighter-press { transition: background-color 150ms, filter 150ms; }
+      }
+      @media (hover: hover) {
+        #sort-good:hover, #lighter-press:hover { background: #444; }
+      }
+      #sort-good:active { filter: brightness(0.82); }
+      #lighter-press:active { background: #666; }
+    </style>
+    <div role="columnheader" id="static-header">Static</div>
+    <div role="columnheader" aria-sort="none" id="sort-good">Sort good</div>
+    <div role="columnheader" aria-sort="none" id="sort-mute">Sort mute</div>
+    <button id="lighter-press">Lighter press</button>
+  `)
+
+    // Act
+    const problems = await feedbackProblemsOf(page)
+
+    // Assert
+    expect(problems).toEqual([
+      'div#sort-mute "Sort mute": it shows no hover',
+      'div#sort-mute "Sort mute": its press looks like its hover or like rest',
+      'button#lighter-press "Lighter press": its press is lighter than its hover',
+    ])
+  },
+)

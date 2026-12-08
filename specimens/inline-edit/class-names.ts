@@ -26,7 +26,7 @@ const VALUE_SHAPE_CLASS =
  * Hover lights its surface and edge; a white outline stands off it for the keyboard. A value that is empty
  * (`data-empty`) shows its call to action in a quiet italic.
  */
-export const READ_BUTTON_CLASS = `${VALUE_SHAPE_CLASS} cursor-text justify-between border-transparent bg-transparent text-left text-neutral-50 hover:border-white/30 hover:bg-white/5 active:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white data-empty:italic data-empty:text-neutral-300 data-saved:border-emerald-400/50 data-saved:bg-emerald-950/30 motion-safe:transition-colors motion-safe:duration-150`
+export const READ_BUTTON_CLASS = `${VALUE_SHAPE_CLASS} cursor-text justify-between border-transparent bg-transparent text-left text-neutral-50 hover:border-white/30 hover:bg-white/5 active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white data-empty:italic data-empty:text-neutral-300 data-saved:border-emerald-400/50 data-saved:bg-emerald-950/30 motion-safe:transition-colors motion-safe:duration-150`
 
 /** The pinned look of the read view in each state the pointer and the keyboard make, for the state key. */
 export const PINNED_READ_CLASS = {

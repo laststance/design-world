@@ -29,7 +29,7 @@ export const CHOOSE_BASE_CLASS =
  * off it while the input has the keyboard, and a full list (`data-disabled`) dims it and keeps the pointer off it.
  */
 export const CHOOSE_CLASS =
-  'border-white/30 bg-white/10 hover:border-white/60 hover:bg-white/20 active:border-white active:bg-white/5 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-white data-disabled:pointer-events-none data-disabled:border-white/10 data-disabled:bg-transparent data-disabled:text-neutral-400 motion-safe:transition-colors motion-safe:duration-150'
+  'border-white/30 bg-white/10 hover:border-white/60 hover:bg-white/20 active:brightness-[0.82] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-white data-disabled:pointer-events-none data-disabled:border-white/10 data-disabled:bg-transparent data-disabled:text-neutral-400 motion-safe:transition-colors motion-safe:duration-150'
 
 /** The pinned look of the control in each state the pointer and the keyboard make, for the samples of the state key. */
 export const PINNED_CHOOSE_CLASS = {

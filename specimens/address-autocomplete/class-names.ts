@@ -56,7 +56,7 @@ export const EXAMPLES_LABEL_CLASS = 'text-xs text-neutral-300'
 
 /** An example query or the by-hand button: a quiet button 44 px tall. */
 export const QUIET_ACTION_CLASS =
-  'inline-flex h-11 items-center justify-center rounded-md border border-white/20 bg-white/5 px-3 text-sm font-medium text-neutral-50 hover:border-white/40 hover:bg-white/10 active:border-white/70 active:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+  'inline-flex h-11 items-center justify-center rounded-md border border-white/20 bg-white/5 px-3 text-sm font-medium text-neutral-50 hover:border-white/40 hover:bg-white/10 active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
 /** The notice that stands under the input when the finder found nothing. */
 export const NONE_FOUND_CLASS =

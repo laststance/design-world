@@ -27,10 +27,10 @@ const ITEM_SHAPE_CLASS =
  * An item that does something or can be chosen: a lighter surface under the pointer, a white outline inside it for the
  * keyboard, a lighter surface when chosen, dim text when it is off.
  */
-export const ITEM_CLASS = `${ITEM_SHAPE_CLASS} cursor-default select-none text-neutral-100 hover:bg-white/10 active:bg-white/20 aria-selected:bg-white/15 aria-disabled:text-neutral-500 aria-disabled:hover:bg-transparent aria-disabled:active:bg-transparent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-100`
+export const ITEM_CLASS = `${ITEM_SHAPE_CLASS} cursor-default select-none text-neutral-100 hover:bg-white/10 active:brightness-[0.82] aria-selected:bg-white/15 aria-disabled:text-neutral-500 aria-disabled:hover:bg-transparent aria-disabled:active:bg-transparent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-100`
 
 /** The item that destroys: rose text and a rose surface under the pointer. */
-export const DANGER_ITEM_CLASS = `${ITEM_SHAPE_CLASS} cursor-default select-none text-rose-300 hover:bg-rose-500/20 hover:text-rose-200 active:bg-rose-500/30 aria-disabled:text-neutral-500 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-100`
+export const DANGER_ITEM_CLASS = `${ITEM_SHAPE_CLASS} cursor-default select-none text-rose-300 hover:bg-rose-500/20 hover:text-rose-200 active:brightness-[0.82] aria-disabled:text-neutral-500 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-100`
 
 /** The words of an item: the label, and under it the description. */
 export const ITEM_TEXT_CLASS = 'flex min-w-0 flex-1 flex-col gap-0.5'

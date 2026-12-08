@@ -41,7 +41,7 @@ const ICON_SHAPE_CLASS =
  * (the press that becomes a long press), a white outline for the keyboard, and a dim, still look for an app that is
  * updating.
  */
-export const ICON_BUTTON_CLASS = `${ICON_SHAPE_CLASS} text-neutral-100 outline-0 hover:bg-white/10 active:bg-white/20 group-data-popup-open:bg-white/20 aria-disabled:opacity-60 aria-disabled:hover:bg-transparent aria-disabled:active:bg-transparent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[background-color,scale] motion-safe:duration-150 motion-safe:active:scale-95 motion-safe:aria-disabled:active:scale-100`
+export const ICON_BUTTON_CLASS = `${ICON_SHAPE_CLASS} text-neutral-100 outline-0 hover:bg-white/10 active:brightness-[0.82] group-data-popup-open:bg-white/20 aria-disabled:opacity-60 aria-disabled:hover:bg-transparent aria-disabled:active:bg-transparent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[background-color,scale] motion-safe:duration-150 motion-safe:active:scale-95 motion-safe:aria-disabled:active:scale-100`
 
 /** The shape of an icon as the state key holds it still. */
 export const PINNED_ICON_SHAPE_CLASS = ICON_SHAPE_CLASS

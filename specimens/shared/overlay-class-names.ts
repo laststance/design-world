@@ -47,7 +47,7 @@ const ICON_BUTTON_SHAPE_CLASS =
 export const CLOSE_ON_DARK_CLASS = `${ICON_BUTTON_SHAPE_CLASS} text-neutral-100 hover:bg-white/15 active:brightness-[.82] ${FOCUS_RING_CLASS} ${CONTROL_FADE_CLASS}`
 
 /** A close control on a light surface, with dark words and a darker ground under the pointer. */
-export const CLOSE_ON_LIGHT_CLASS = `${ICON_BUTTON_SHAPE_CLASS} text-neutral-900 hover:bg-black/10 active:brightness-[.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 ${CONTROL_FADE_CLASS}`
+export const CLOSE_ON_LIGHT_CLASS = `${ICON_BUTTON_SHAPE_CLASS} text-neutral-900 hover:bg-black/10 active:bg-black/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 ${CONTROL_FADE_CLASS}`
 
 /** A control that only holds an icon, on a dark surface, in the quiet button's own look. */
 export const ICON_BUTTON_CLASS = `${ICON_BUTTON_SHAPE_CLASS} border border-white/15 bg-white/5 text-neutral-100 hover:bg-white/10 active:brightness-[.82] aria-expanded:bg-white/20 ${FOCUS_RING_CLASS} ${CONTROL_FADE_CLASS}`

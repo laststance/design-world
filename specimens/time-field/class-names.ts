@@ -53,7 +53,7 @@ export const BUTTONS_CLASS = 'flex flex-wrap gap-2 max-[30rem]:[&>*]:grow'
 
 /** A button with words, 44 px tall. */
 export const TEXT_BUTTON_CLASS =
-  'inline-flex min-h-11 shrink-0 cursor-default items-center justify-center rounded-md border border-white/20 bg-white/5 px-3 text-sm font-medium text-neutral-100 select-none hover:border-white/50 hover:bg-white/10 active:border-white/70 active:bg-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+  'inline-flex min-h-11 shrink-0 cursor-default items-center justify-center rounded-md border border-white/20 bg-white/5 px-3 text-sm font-medium text-neutral-100 select-none hover:border-white/50 hover:bg-white/10 active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
 /** The switch's frame: a label that holds the switch and its words, 44 px tall. */
 export const SWITCH_LABEL_CLASS =
@@ -68,7 +68,7 @@ export const SWITCH_CLASS =
 
 /** The switch's track: grey while it is off and white while it is on. */
 export const SWITCH_TRACK_CLASS =
-  'flex h-7 w-12 items-center rounded-full border border-white/30 bg-neutral-800 px-0.5 group-hover:border-white/60 group-active:bg-neutral-700 group-data-checked:border-white group-data-checked:bg-white motion-safe:transition-colors motion-safe:duration-150'
+  'flex h-7 w-12 items-center rounded-full border border-white/30 bg-neutral-800 px-0.5 group-hover:border-white/60 group-active:brightness-[0.82] group-data-checked:border-white group-data-checked:bg-white motion-safe:transition-colors motion-safe:duration-150'
 
 /** The switch's thumb: slides to the right while the switch is on. */
 export const SWITCH_THUMB_CLASS =

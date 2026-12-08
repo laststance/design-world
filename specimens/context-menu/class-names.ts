@@ -21,10 +21,10 @@ const ROW_SHAPE_CLASS =
  * A file's row: the button that opens the menu of that file. A shade lighter under the pointer, a shade darker while
  * pressed, a white outline for the keyboard, and the lit look while its menu is open (`aria-expanded`).
  */
-export const FILE_ROW_CLASS = `${ROW_SHAPE_CLASS} cursor-context-menu border-white/10 bg-neutral-900 text-neutral-100 hover:bg-white/10 active:bg-white/20 aria-expanded:border-blue-300/60 aria-expanded:bg-blue-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150`
+export const FILE_ROW_CLASS = `${ROW_SHAPE_CLASS} cursor-context-menu border-white/10 bg-neutral-900 text-neutral-100 hover:bg-white/10 active:brightness-[0.82] aria-expanded:border-blue-300/60 aria-expanded:bg-blue-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150`
 
 /** The empty part of the folder: a dashed box that opens the other menu, with the row's shade and ring. */
-export const SPACE_ROW_CLASS = `${ROW_SHAPE_CLASS} cursor-context-menu justify-center border-dashed border-white/25 bg-transparent text-neutral-300 hover:bg-white/10 active:bg-white/20 aria-expanded:border-blue-300/60 aria-expanded:bg-blue-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150`
+export const SPACE_ROW_CLASS = `${ROW_SHAPE_CLASS} cursor-context-menu justify-center border-dashed border-white/25 bg-transparent text-neutral-300 hover:bg-white/10 active:brightness-[0.82] aria-expanded:border-blue-300/60 aria-expanded:bg-blue-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150`
 
 /** The end of a file's row: the word Pinned, when the file is pinned, and its size. */
 export const ROW_FACTS_CLASS = 'ms-auto flex items-center gap-2'

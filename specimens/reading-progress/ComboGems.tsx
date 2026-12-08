@@ -26,7 +26,7 @@ const GEM_BUTTON_CLASS =
 
 /** The gem itself: a diamond that fills when its block is marked. */
 const GEM_CLASS =
-  'size-5 rotate-45 rounded-sm border-2 border-neutral-400 bg-neutral-900 group-hover:border-white group-active:bg-neutral-600 group-aria-pressed:border-fuchsia-300 group-aria-pressed:bg-fuchsia-400 group-aria-pressed:group-hover:bg-fuchsia-300 group-aria-pressed:group-active:bg-fuchsia-600 motion-safe:transition-colors motion-safe:duration-150'
+  'size-5 rotate-45 rounded-sm border-2 border-neutral-400 bg-neutral-900 group-hover:border-white group-active:brightness-[0.82] group-aria-pressed:border-fuchsia-300 group-aria-pressed:bg-fuchsia-400 group-aria-pressed:group-hover:bg-fuchsia-300 group-aria-pressed:group-active:bg-fuchsia-600 motion-safe:transition-colors motion-safe:duration-150'
 
 /** What {@link StarIcon} draws. */
 interface StarIconProps {
@@ -301,7 +301,7 @@ export default function ComboGems(): ReactElement {
               {state.maxCombo}
             </p>
             <button
-              className="inline-flex min-h-11 items-center rounded-lg border border-white/40 bg-white/10 px-4 font-semibold hover:bg-white/20 active:bg-white/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150"
+              className="inline-flex min-h-11 items-center rounded-lg border border-white/40 bg-white/10 px-4 font-semibold hover:bg-white/20 active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150"
               onClick={() => {
                 dispatch({ type: 'reset' })
               }}
@@ -312,7 +312,7 @@ export default function ComboGems(): ReactElement {
           </section>
         ) : (
           <button
-            className="inline-flex min-h-11 items-center justify-self-start rounded-lg border border-white/40 bg-neutral-800 px-5 font-semibold hover:bg-neutral-700 active:bg-neutral-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150"
+            className="inline-flex min-h-11 items-center justify-self-start rounded-lg border border-white/40 bg-neutral-800 px-5 font-semibold hover:bg-neutral-700 active:bg-neutral-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150"
             onClick={() => {
               dispatch({ type: 'finish' })
             }}

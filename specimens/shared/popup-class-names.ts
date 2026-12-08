@@ -22,10 +22,10 @@ const ITEM_BASE_CLASS =
   'flex min-h-10 any-pointer-coarse:min-h-11 cursor-default select-none items-center gap-2 rounded-lg px-3 py-1.5 outline-0 data-disabled:pointer-events-none data-disabled:text-neutral-500 data-highlighted:bg-white/10 data-highlighted:outline-2 data-highlighted:-outline-offset-2 data-highlighted:outline-white/70 motion-safe:transition-colors motion-safe:duration-150'
 
 /** A menu item that does something: neutral text. */
-export const MENU_ITEM_CLASS = `${ITEM_BASE_CLASS} text-neutral-100 data-highlighted:text-white data-highlighted:active:bg-white/20`
+export const MENU_ITEM_CLASS = `${ITEM_BASE_CLASS} text-neutral-100 data-highlighted:text-white data-highlighted:active:brightness-[0.82]`
 
 /** A menu item that cannot be undone: rose text and a rose highlight, set apart by a separator above it. */
-export const MENU_DESTRUCTIVE_ITEM_CLASS = `${ITEM_BASE_CLASS} text-rose-300 data-highlighted:bg-rose-500/20 data-highlighted:text-rose-200 data-highlighted:active:bg-rose-500/35`
+export const MENU_DESTRUCTIVE_ITEM_CLASS = `${ITEM_BASE_CLASS} text-rose-300 data-highlighted:bg-rose-500/20 data-highlighted:text-rose-200 data-highlighted:active:brightness-[0.82]`
 
 /** The thin line that splits one group of items from the next. */
 export const MENU_SEPARATOR_CLASS = 'mx-1 my-1 h-px bg-white/10'
@@ -51,7 +51,7 @@ export const MENU_TRIGGER_SHAPE_CLASS =
  * lighter again under the pointer, darker while pressed), with the focus ring the site's controls share. Only a look the
  * menu itself marks is added here.
  */
-export const MENU_TRIGGER_CLASS = `${MENU_TRIGGER_SHAPE_CLASS} border-white/15 bg-white/5 text-neutral-100 hover:bg-white/10 active:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white data-popup-open:border-white/60 data-popup-open:bg-white/20 data-popup-open:hover:bg-white/25 data-popup-open:active:bg-white/30 motion-safe:transition-colors motion-safe:duration-150`
+export const MENU_TRIGGER_CLASS = `${MENU_TRIGGER_SHAPE_CLASS} border-white/15 bg-white/5 text-neutral-100 hover:bg-white/10 active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white data-popup-open:border-white/60 data-popup-open:bg-white/20 data-popup-open:hover:bg-white/25 data-popup-open:active:border-white/15 data-popup-open:active:bg-neutral-950 data-popup-open:active:brightness-[0.82] motion-safe:transition-colors motion-safe:duration-150`
 
 /** The line under the live controls that says in words what the last action did (a live region). */
 export const STATUS_LINE_CLASS =

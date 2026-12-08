@@ -17,6 +17,74 @@ export interface PaintedPicture {
 }
 
 /**
+ * Decodes a PNG buffer into RGBA pixel channels using the browser page's off-screen canvas.
+ *
+ * @param page - The browser page.
+ * @param buffer - The PNG bytes.
+ * @returns The decoded width, height, and RGBA channels.
+ */
+async function decodePngInPage(
+  page: Page,
+  buffer: Buffer,
+): Promise<PaintedPicture> {
+  return page.evaluate(async (encoded: string): Promise<PaintedPicture> => {
+    // The browser decodes the picture itself, and an off-screen canvas hands its pixels back
+    const bitmap = await createImageBitmap(
+      await (await fetch(`data:image/png;base64,${encoded}`)).blob(),
+    )
+    const context = new OffscreenCanvas(bitmap.width, bitmap.height).getContext(
+      '2d',
+    )
+    // A page that cannot draw a canvas cannot be read
+    if (context === null) {
+      throw new Error('no canvas context')
+    }
+    context.drawImage(bitmap, 0, 0)
+    return {
+      width: bitmap.width,
+      height: bitmap.height,
+      channels: Array.from(
+        context.getImageData(0, 0, bitmap.width, bitmap.height).data,
+      ),
+    }
+  }, buffer.toString('base64'))
+}
+
+/**
+ * Computes the mean relative luminance of a PNG screenshot buffer by decoding it on an off-screen canvas in the page.
+ *
+ * @param page - The browser page used to decode the PNG.
+ * @param png - The PNG screenshot bytes.
+ * @returns The mean relative luminance from 0 (black) to 1 (white).
+ *
+ * @example
+ * ```ts
+ * const luminance = await meanLuminanceOfPng(page, screenshotBuffer) // => 0.14
+ * ```
+ */
+export async function meanLuminanceOfPng(
+  page: Page,
+  png: Buffer,
+): Promise<number> {
+  const picture = await decodePngInPage(page, png)
+  const pixels = picture.channels.length / 4
+  // An empty picture has no luminance
+  if (pixels === 0) {
+    return 0
+  }
+  let total = 0
+  // Sum WCAG relative luminance across every pixel
+  for (let offset = 0; offset < picture.channels.length; offset += 4) {
+    total += luminanceOf([
+      picture.channels[offset] ?? 0,
+      picture.channels[offset + 1] ?? 0,
+      picture.channels[offset + 2] ?? 0,
+    ])
+  }
+  return total / pixels
+}
+
+/**
  * Takes a picture of an element as the browser paints it and reads its pixels back.
  *
  * The element is photographed as the engine draws it (its own background, its border and what lies behind it), at one
@@ -49,27 +117,7 @@ export async function paintedPictureOf(
     animations: 'disabled',
     ...(style === undefined ? {} : { style }),
   })
-  return page.evaluate(async (encoded: string): Promise<PaintedPicture> => {
-    // The browser decodes the picture itself, and an off-screen canvas hands its pixels back
-    const bitmap = await createImageBitmap(
-      await (await fetch(`data:image/png;base64,${encoded}`)).blob(),
-    )
-    const context = new OffscreenCanvas(bitmap.width, bitmap.height).getContext(
-      '2d',
-    )
-    // A page that cannot draw a canvas cannot be read
-    if (context === null) {
-      throw new Error('no canvas context')
-    }
-    context.drawImage(bitmap, 0, 0)
-    return {
-      width: bitmap.width,
-      height: bitmap.height,
-      channels: Array.from(
-        context.getImageData(0, 0, bitmap.width, bitmap.height).data,
-      ),
-    }
-  }, buffer.toString('base64'))
+  return decodePngInPage(page, buffer)
 }
 
 /**

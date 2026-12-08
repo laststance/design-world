@@ -22,7 +22,7 @@ export const APP_MARK_CLASS = 'size-9 shrink-0 rounded-lg bg-neutral-200'
  * paler; focus draws a white ring off its edge.
  */
 export const WAFFLE_BUTTON_CLASS =
-  'inline-flex size-11 shrink-0 items-center justify-center rounded-full text-neutral-300 hover:bg-white/10 hover:text-neutral-50 active:bg-white/30 active:text-white data-popup-open:bg-white/20 data-popup-open:text-white data-popup-open:hover:bg-white/25 data-popup-open:active:bg-white/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[background-color,color] motion-safe:duration-150'
+  'inline-flex size-11 shrink-0 items-center justify-center rounded-full text-neutral-300 hover:bg-white/10 hover:text-neutral-50 active:brightness-[0.82] data-popup-open:bg-white/20 data-popup-open:text-white data-popup-open:hover:bg-white/25 data-popup-open:active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[background-color,color] motion-safe:duration-150'
 
 /** The pinned look of each state of the Apps button, on the samples of the state key. */
 export const PINNED_WAFFLE_CLASS = {
@@ -73,7 +73,7 @@ export const GRID_CLASS = 'grid grid-cols-3 gap-1'
  * says so in a word under its name.
  */
 export const TILE_CLASS =
-  'flex min-h-24 w-full cursor-pointer flex-col items-center gap-1 rounded-xl border border-transparent px-1 pt-3 pb-2 text-center text-sm text-neutral-100 hover:bg-white/10 active:bg-white/20 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white aria-[current=true]:border-white/30 aria-[current=true]:bg-white/10 aria-[current=true]:hover:bg-white/15 aria-[current=true]:active:bg-white/25 aria-disabled:border-dashed aria-disabled:border-white/20 aria-disabled:text-neutral-400 aria-disabled:hover:bg-transparent aria-disabled:active:bg-transparent motion-safe:transition-[background-color,color] motion-safe:duration-150'
+  'flex min-h-24 w-full cursor-pointer flex-col items-center gap-1 rounded-xl border border-transparent px-1 pt-3 pb-2 text-center text-sm text-neutral-100 hover:bg-white/10 active:brightness-[0.82] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white aria-[current=true]:border-white/30 aria-[current=true]:bg-white/10 aria-[current=true]:hover:bg-white/15 aria-[current=true]:active:brightness-[0.82] aria-disabled:border-dashed aria-disabled:border-white/20 aria-disabled:text-neutral-400 aria-disabled:hover:bg-transparent aria-disabled:active:bg-transparent motion-safe:transition-[background-color,color] motion-safe:duration-150'
 
 /** The pinned look of each state of a tile, on the samples of the state key. */
 export const PINNED_TILE_CLASS = {

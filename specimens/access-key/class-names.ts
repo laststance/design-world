@@ -19,7 +19,7 @@ export const MENU_BAR_CLASS =
  * A menu name on the bar: 44 px tall, filled while its menu is open (`data-open`), with the keyboard ring on focus.
  */
 export const MENU_BUTTON_CLASS =
-  'inline-flex h-11 min-w-11 cursor-pointer items-center justify-center rounded-md border border-transparent px-3 text-sm font-medium text-neutral-100 hover:bg-white/10 active:bg-white/20 data-[open=true]:border-white/40 data-[open=true]:bg-white/15 data-[open=true]:hover:bg-white/20 data-[open=true]:active:bg-white/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+  'inline-flex h-11 min-w-11 cursor-pointer items-center justify-center rounded-md border border-transparent px-3 text-sm font-medium text-neutral-100 hover:bg-white/10 active:brightness-[0.82] data-[open=true]:border-white/40 data-[open=true]:bg-white/15 data-[open=true]:hover:bg-white/20 data-[open=true]:active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
 /**
  * The room under the bar: one grid cell that holds the document and every menu's panel at once. The window is as tall as
@@ -49,7 +49,7 @@ export const MENU_LIST_CLASS = 'm-0 flex list-none flex-col gap-0.5 p-2'
  * disabled (`aria-disabled`).
  */
 export const MENU_ITEM_CLASS =
-  'flex h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-md border border-transparent px-3 text-left text-sm text-neutral-100 hover:bg-white/10 active:bg-white/20 data-[highlighted=true]:border-white/60 data-[highlighted=true]:bg-white/15 data-[highlighted=true]:active:bg-white/25 aria-disabled:cursor-not-allowed aria-disabled:border-dashed aria-disabled:border-white/20 aria-disabled:text-neutral-400 aria-disabled:hover:bg-transparent aria-disabled:active:bg-transparent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+  'flex h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-md border border-transparent px-3 text-left text-sm text-neutral-100 hover:bg-white/10 active:brightness-[0.82] data-[highlighted=true]:border-white/60 data-[highlighted=true]:bg-white/15 data-[highlighted=true]:active:brightness-[0.82] aria-disabled:cursor-not-allowed aria-disabled:border-dashed aria-disabled:border-white/20 aria-disabled:text-neutral-400 aria-disabled:hover:bg-transparent aria-disabled:active:bg-transparent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
 /** The underline under a mnemonic letter. */
 export const MNEMONIC_CLASS = 'underline decoration-2 underline-offset-4'

@@ -30,7 +30,7 @@ export const BAR_TRIGGER_SHAPE_CLASS =
  * A top-level trigger: quiet at rest, lighter under the pointer, held lit while its menu is open (`data-popup-open`),
  * with the focus ring the site's controls share.
  */
-export const BAR_TRIGGER_CLASS = `${BAR_TRIGGER_SHAPE_CLASS} text-neutral-100 hover:bg-white/10 active:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-white data-popup-open:bg-white/20 motion-safe:transition-colors motion-safe:duration-150`
+export const BAR_TRIGGER_CLASS = `${BAR_TRIGGER_SHAPE_CLASS} text-neutral-100 hover:bg-white/10 active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-white data-popup-open:bg-white/20 data-popup-open:active:bg-neutral-950 data-popup-open:active:brightness-[0.82] motion-safe:transition-colors motion-safe:duration-150`
 
 /** The pinned look of a top-level trigger for the samples of the state key, one whole look for each state. */
 export const PINNED_BAR_TRIGGER_CLASS = {

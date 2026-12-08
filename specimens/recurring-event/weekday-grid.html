@@ -424,9 +424,11 @@
   }
   .sp .sw:active .track::after {
     transform: scaleX(1.2);
+    filter: brightness(0.82);
   }
   .sp .sw:has(input:checked):active .track::after {
     transform: translateX(16px) scaleX(1.2);
+    filter: brightness(0.82);
   }
   .sp .sw:has(input:focus-visible) .track,
   .sp .chk:has(input:focus-visible) .box {
@@ -487,10 +489,10 @@
     }
   }
   .sp .chk:active .box {
-    background: #3a3f4b;
+    filter: brightness(0.82);
   }
   .sp .chk:has(input:checked):active .box {
-    background: #4cc79a;
+    filter: brightness(0.82);
   }
   .sp .on,
   .sp .sel-only {
@@ -564,7 +566,7 @@
     }
   }
   .sp .primary:active {
-    background: #0f3d21;
+    filter: brightness(0.82);
   }
   .sp .primary:focus-visible {
     outline: 3px solid #7cb7ff;
@@ -686,7 +688,7 @@
     }
   }
   .sp .day:active {
-    background: #1d2129;
+    filter: brightness(0.82);
   }
   /* A square that is on: the key's sample (.is-on) is drawn by the same rule as the live one */
   .sp .day:has(input:checked),
@@ -706,7 +708,7 @@
   }
   .sp .day:has(input:checked):active {
     border-color: #6ee7b7;
-    background: #0f3d21;
+    filter: brightness(0.82);
   }
   .sp .day:has(input:focus-visible) {
     outline: 3px solid #7cb7ff;
