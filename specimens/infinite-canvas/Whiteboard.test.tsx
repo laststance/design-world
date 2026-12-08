@@ -952,4 +952,61 @@ test('the canvas starts the reader’s work in the specimen and sets the rings t
     12.195,
     3,
   )
+  expect(style.getPropertyValue('--zoom')).toBe('0.41')
+})
+
+test('zooms about the pointer on Safari trackpad pinch gesturestart, gesturechange and gestureend events and prevents browser page zoom', async () => {
+  // Arrange
+  await drawBoard()
+  const viewport = canvas()
+  const makeGesture = (
+    type: string,
+    scale: number,
+    clientX: number,
+    clientY: number,
+  ): Event => {
+    const event = new Event(type, { bubbles: true, cancelable: true })
+    Object.defineProperties(event, {
+      scale: { value: scale },
+      clientX: { value: clientX },
+      clientY: { value: clientY },
+    })
+    return event
+  }
+
+  // Act
+  const start = makeGesture('gesturestart', 1, 100, 80)
+  const grow = makeGesture('gesturechange', 1.5, 100, 80)
+  const end = makeGesture('gestureend', 1.5, 100, 80)
+  act(() => {
+    viewport.dispatchEvent(start)
+    viewport.dispatchEvent(grow)
+    viewport.dispatchEvent(end)
+  })
+
+  // Assert
+  expect(start.defaultPrevented).toBe(true)
+  expect(grow.defaultPrevented).toBe(true)
+  expect(end.defaultPrevented).toBe(true)
+  expect(worldTransform()).toBe('translate(-50px, -40px) scale(1.5)')
+})
+
+test('pre-pans the camera on Tab keydown before focus lands on a far-off object so the browser has nothing out of view to scroll to', async () => {
+  // Arrange
+  await drawBoard()
+  const ellipse = objectOf('ellipse-1')
+
+  // Act
+  const tab = new KeyboardEvent('keydown', {
+    bubbles: true,
+    cancelable: true,
+    key: 'Tab',
+  })
+  act(() => {
+    ellipse.dispatchEvent(tab)
+  })
+
+  // Assert
+  expect(tab.defaultPrevented).toBe(false)
+  expect(worldTransform()).toBe('translate(-1384px, -744px) scale(1)')
 })

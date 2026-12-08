@@ -13,7 +13,21 @@
       </p>
       <div class="slot">
         <p class="sn">Button label</p>
-        <button type="button" class="btn">Submit</button>
+        <button
+          type="button"
+          class="btn"
+          popovertarget="mc-v-sub"
+          popovertargetaction="show"
+        >
+          Submit
+        </button>
+        <p class="ans" role="status">
+          <span class="ans-def">Press the button to see what happens.</span>
+          <span class="ans-a"
+            >Submitted — the label did not say whether this saved or sent.</span
+          >
+        </p>
+        <div id="mc-v-sub" popover="manual" aria-hidden="true"></div>
       </div>
       <div class="slot">
         <p class="sn">Hint</p>
@@ -58,9 +72,33 @@
         <div class="dlg">
           <p class="dq">Are you sure?</p>
           <div class="row">
-            <button type="button" class="btn">OK</button
-            ><button type="button" class="btn">Cancel</button>
+            <button
+              type="button"
+              class="btn"
+              popovertarget="mc-v-ok"
+              popovertargetaction="show"
+            >
+              OK</button
+            ><button
+              type="button"
+              class="btn"
+              popovertarget="mc-v-can"
+              popovertargetaction="show"
+            >
+              Cancel
+            </button>
           </div>
+          <p class="ans" role="status">
+            <span class="ans-def">Choose an action to see what happens.</span>
+            <span class="ans-a"
+              >Confirmed — the dialog did not say what OK would do.</span
+            >
+            <span class="ans-b"
+              >Cancelled — the dialog did not say what it cancelled.</span
+            >
+          </p>
+          <div id="mc-v-ok" popover="auto" aria-hidden="true"></div>
+          <div id="mc-v-can" popover="auto" aria-hidden="true"></div>
         </div>
       </div>
     </section>
@@ -72,7 +110,19 @@
       </p>
       <div class="slot">
         <p class="sn">Button label</p>
-        <button type="button" class="btn">Save draft</button>
+        <button
+          type="button"
+          class="btn"
+          popovertarget="mc-c-save"
+          popovertargetaction="show"
+        >
+          Save draft
+        </button>
+        <p class="ans" role="status">
+          <span class="ans-def">Press the button to see what happens.</span>
+          <span class="ans-a">Draft saved. Nothing was sent.</span>
+        </p>
+        <div id="mc-c-save" popover="manual" aria-hidden="true"></div>
       </div>
       <div class="slot">
         <p class="sn">Hint</p>
@@ -119,9 +169,29 @@
         <div class="dlg">
           <p class="dq">Delete 3 files?</p>
           <div class="row">
-            <button type="button" class="btn">Delete files</button
-            ><button type="button" class="btn">Keep files</button>
+            <button
+              type="button"
+              class="btn"
+              popovertarget="mc-c-del"
+              popovertargetaction="show"
+            >
+              Delete files</button
+            ><button
+              type="button"
+              class="btn"
+              popovertarget="mc-c-keep"
+              popovertargetaction="show"
+            >
+              Keep files
+            </button>
           </div>
+          <p class="ans" role="status">
+            <span class="ans-def">Choose an action to see what happens.</span>
+            <span class="ans-a">3 files deleted.</span>
+            <span class="ans-b">Kept all 3 files. Nothing was deleted.</span>
+          </p>
+          <div id="mc-c-del" popover="auto" aria-hidden="true"></div>
+          <div id="mc-c-keep" popover="auto" aria-hidden="true"></div>
         </div>
       </div>
     </section>
@@ -230,6 +300,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    justify-self: start;
     gap: 8px;
     min-width: 44px;
     min-height: 44px;
@@ -351,6 +422,36 @@
   }
   .sp .dq {
     font-weight: 600;
+  }
+  .sp [popover] {
+    display: none;
+  }
+  /* Reserved status line for each sample button: all answers share one grid cell so pressing never moves the buttons. */
+  .sp .ans {
+    display: grid;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .ans > span {
+    grid-area: 1 / 1;
+    min-width: 0;
+  }
+  .sp .ans > span:not(.ans-def) {
+    visibility: hidden;
+  }
+  .sp .slot:has(> [popover]:popover-open) > .ans .ans-def,
+  .sp .dlg:has([popover]:popover-open) .ans .ans-def {
+    visibility: hidden;
+  }
+  .sp .slot:has(#mc-v-sub:popover-open) > .ans .ans-a,
+  .sp .slot:has(#mc-c-save:popover-open) > .ans .ans-a,
+  .sp .dlg:has(#mc-v-ok:popover-open) .ans .ans-a,
+  .sp .dlg:has(#mc-v-can:popover-open) .ans .ans-b,
+  .sp .dlg:has(#mc-c-del:popover-open) .ans .ans-a,
+  .sp .dlg:has(#mc-c-keep:popover-open) .ans .ans-b {
+    visibility: visible;
+    color: #f5f5f5;
   }
   .sp .err {
     color: #ff9a9a;

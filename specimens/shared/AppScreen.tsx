@@ -37,6 +37,12 @@ interface AppScreenProps {
   readonly top?: ReactNode
   /** Whether the shared rail stands at the far left; it does by default. A screen that is itself a layout draws its own. */
   readonly hasRail?: boolean
+  /**
+   * Whether the shell frames a fake application screen (`screen`, the default: fills the window with its own scroller
+   * and rail) or a plain reading document (`document`: no rail and no inner scroller, so the page scrolls naturally like
+   * the static specimens beside it).
+   */
+  readonly layout?: 'screen' | 'document'
   /** Classes added to the main area, such as the scroll padding that gives a sticky panel room; none by default. */
   readonly mainClassName?: string
   /** Whether the screen is inert, behind a modal drawer or dialog; not by default. */
@@ -50,6 +56,13 @@ const ROOT_CLASS =
 /** The main area: it scrolls on its own, and draws a ring when a script gives it the focus (it is no Tab stop: see below). */
 const MAIN_CLASS =
   'flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white'
+
+/** The plain-document root: fills at least the window height and lets the document scroll as one page. */
+const DOCUMENT_ROOT_CLASS = 'min-h-dvh w-full bg-neutral-950 text-neutral-100'
+
+/** The main area of a plain document: no inner scroller, keeps the focus ring for programmatic focus. */
+const DOCUMENT_MAIN_CLASS =
+  'flex min-w-0 flex-col focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white'
 
 /**
  * The fake application every specimen runs in: a narrow rail of the application's sections (decoration, hidden
@@ -65,10 +78,13 @@ const MAIN_CLASS =
  * Every specimen renders it once, around its {@link FileList}; Push and Inline put their panel in `aside`, and the
  * modal ones (Overlay, Confirmation) make it inert while their drawer or dialog is open. A specimen that is a whole
  * application screen (a layout with a sidebar of its own, a docs site) takes the rail away with `hasRail`, puts its
- * sidebar in `start` and its header in `top`, so that the landmarks stand where a reader of the tree expects them.
+ * sidebar in `start` and its header in `top`, so that the landmarks stand where a reader of the tree expects them. A
+ * React specimen whose subject is a plain reading document (such as `reading-progress--combo-gems`, whose sibling
+ * variants are static documents) asks for `layout="document"` so it drops both the rail and the trapped inner scroller
+ * while keeping the shared shell.
  *
- * @param props - The main area, the optional columns and bar, and whether the screen is inert.
- * @returns The application's screen.
+ * @param props - The main area, the optional columns and bar, the layout mode, and whether the screen is inert.
+ * @returns The application's screen, or the plain document wrapper.
  *
  * @example
  * ```tsx
@@ -83,9 +99,23 @@ export function AppScreen({
   start,
   top,
   hasRail = true,
+  layout = 'screen',
   mainClassName = '',
   inert = false,
 }: AppScreenProps): ReactElement {
+  // A plain reading document uses no application rail and no trapped inner scroller
+  if (layout === 'document') {
+    return (
+      <div className={DOCUMENT_ROOT_CLASS} inert={inert}>
+        <main
+          tabIndex={-1}
+          className={`${DOCUMENT_MAIN_CLASS} ${mainClassName}`.trim()}
+        >
+          {children}
+        </main>
+      </div>
+    )
+  }
   const columns = (
     <>
       {/* The shared rail is a picture of the application's sections, each drawn as a mark */}

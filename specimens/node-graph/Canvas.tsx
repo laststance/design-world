@@ -67,8 +67,10 @@ export default function Canvas(): ReactElement {
     initialGraphState,
   )
   const rootRef = useRef<HTMLDivElement>(null)
+  const scrollerRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLDivElement>(null)
   const pointer = useGraphPointer({
+    scrollerRef,
     canvasRef,
     rootRef,
     dispatch,
@@ -185,6 +187,7 @@ export default function Canvas(): ReactElement {
           className={CANVAS_SCROLLER_CLASS}
           data-open={isInProgress(state) ? '' : undefined}
           data-specimen-overlay=""
+          ref={scrollerRef}
         >
           <div
             className={CANVAS_CLASS}

@@ -99,6 +99,13 @@ const VOCABULARY: readonly string[] = [
 export const VISIBLE_ROWS = 8
 
 /**
+ * The most characters the note line holds, typed text and inline guess together: 30 characters of Geist Mono at 15 px
+ * take 270 px, so the whole line stays inside the field even in the narrowest 342 px stage window without scrolling
+ * out of step with the painted selection behind it.
+ */
+export const MAX_LINE_LENGTH = 30
+
+/**
  * What the reader's keystrokes have made so far. The guess is not stored: it is worked out from the text typed and the
  * place of the highlight, so the two can never disagree.
  */
@@ -109,6 +116,8 @@ interface CompletionState {
   readonly choice: number | null
   /** Whether the list is shut: after Escape, after an accepted word, and after an edit away from the end of the text. */
   readonly isShut: boolean
+  /** The longest total text (typed plus inline guess) the field allows; `Infinity` when unlimited. */
+  readonly maxLength: number
 }
 
 /** What can happen to the field, as the reducer {@link completionReducer} takes it. */
@@ -135,6 +144,8 @@ export interface CompletionView {
   readonly candidates: readonly string[]
   /** Which row is highlighted, or `null` for none. */
   readonly choice: number | null
+  /** Whether the typed text has reached the field's character limit, so no further letters can be added. */
+  readonly isAtLimit: boolean
 }
 
 /**
@@ -156,29 +167,49 @@ export function wordAtEnd(text: string): string {
 }
 
 /**
- * Finds the words of the list that begin with what is typed, whatever its case, in the list's order. A word that is
- * already complete and has no longer word after it is no candidate: a list of one row that repeats the text says nothing.
+ * Finds the words of the list that begin with what is typed, whatever its case, in the list's order, leaving out any
+ * candidate that would run past the remaining character budget. A word that is already complete and has no longer word
+ * after it is no candidate: a list of one row that repeats the text says nothing.
  *
  * @param word - The word being typed.
- * @returns The candidates, none for an empty word.
+ * @param maxWordLength - The longest word that fits before the field's character limit; unlimited when omitted.
+ * @returns The candidates, none for an empty word or when no longer candidate fits.
  *
  * @example
  * ```ts
  * candidatesOf('alm') // => ['almost']
  * candidatesOf('almost') // => []
+ * candidatesOf('w', 3) // => ['we']
  * ```
  */
-export function candidatesOf(word: string): readonly string[] {
-  // Nothing typed yet, nothing to complete
-  if (word === '') {
+export function candidatesOf(
+  word: string,
+  maxWordLength = Infinity,
+): readonly string[] {
+  // Nothing typed yet, or no room left for any candidate longer than what is already typed
+  if (word === '' || maxWordLength <= word.length) {
     return []
   }
   const lowered = word.toLowerCase()
-  const matches = VOCABULARY.filter((candidate) =>
-    candidate.startsWith(lowered),
+  const matches = VOCABULARY.filter(
+    (candidate) =>
+      candidate.length <= maxWordLength && candidate.startsWith(lowered),
   )
   // A single row that is exactly the word has nothing left to offer
   return matches.length === 1 && matches[0] === lowered ? [] : matches
+}
+
+/**
+ * Finds the candidates for the word at the end of `typed` that fit within `maxLength`.
+ *
+ * @param typed - What the reader has typed so far.
+ * @param maxLength - The longest total text (typed plus inline guess) the field allows.
+ * @returns The candidates that fit within the limit.
+ */
+function candidatesFor(typed: string, maxLength: number): readonly string[] {
+  const word = wordAtEnd(typed)
+  const headLength = typed.length - word.length
+  return candidatesOf(word, maxLength - headLength)
 }
 
 /**
@@ -212,16 +243,20 @@ function firstGuess(
  * Gives the state a field starts in.
  *
  * @param typed - The text the field holds at the start.
+ * @param maxLength - The longest total text (typed plus inline guess) the field allows; unlimited when omitted.
  * @returns The state, with the guess for the word at its end.
  *
  * @example
  * ```ts
- * initialCompletion('Bring the pl') // => { typed: 'Bring the pl', choice: 0, isShut: false }
+ * initialCompletion('Bring the pl') // => { typed: 'Bring the pl', choice: 0, isShut: false, maxLength: Infinity }
  * ```
  */
-export function initialCompletion(typed: string): CompletionState {
+export function initialCompletion(
+  typed: string,
+  maxLength = Infinity,
+): CompletionState {
   return completionReducer(
-    { typed: '', choice: null, isShut: false },
+    { typed: '', choice: null, isShut: false, maxLength },
     { type: 'insert', text: typed },
   )
 }
@@ -263,7 +298,12 @@ function accepted(state: CompletionState, candidate: string): CompletionState {
     0,
     state.typed.length - wordAtEnd(state.typed).length,
   )
-  return { typed: `${head}${candidate}`, choice: null, isShut: true }
+  return {
+    typed: `${head}${candidate}`.slice(0, state.maxLength),
+    choice: null,
+    isShut: true,
+    maxLength: state.maxLength,
+  }
 }
 
 /**
@@ -287,21 +327,33 @@ export function completionReducer(
   state: CompletionState,
   event: CompletionEvent,
 ): CompletionState {
-  const candidates = candidatesOf(wordAtEnd(state.typed))
+  const candidates = candidatesFor(state.typed, state.maxLength)
   // Each kind of event has its own rule
   switch (event.type) {
     case 'insert': {
-      const word = wordAtEnd(event.text)
+      const typed = event.text.slice(0, state.maxLength)
+      const word = wordAtEnd(typed)
       return {
-        typed: event.text,
-        choice: firstGuess(word, candidatesOf(word)),
+        typed,
+        choice: firstGuess(word, candidatesFor(typed, state.maxLength)),
         isShut: false,
+        maxLength: state.maxLength,
       }
     }
     case 'erase':
-      return { typed: event.text, choice: null, isShut: false }
+      return {
+        typed: event.text.slice(0, state.maxLength),
+        choice: null,
+        isShut: false,
+        maxLength: state.maxLength,
+      }
     case 'edit-inside':
-      return { typed: event.text, choice: null, isShut: true }
+      return {
+        typed: event.text.slice(0, state.maxLength),
+        choice: null,
+        isShut: true,
+        maxLength: state.maxLength,
+      }
     case 'move': {
       // A word with no candidates has no list to move in
       if (candidates.length === 0) {
@@ -345,7 +397,9 @@ export function completionReducer(
  */
 export function viewOf(state: CompletionState): CompletionView {
   const word = wordAtEnd(state.typed)
-  const candidates = state.isShut ? [] : candidatesOf(word)
+  const candidates = state.isShut
+    ? []
+    : candidatesFor(state.typed, state.maxLength)
   const guess = state.choice === null ? undefined : candidates[state.choice]
   const remainder = guess === undefined ? '' : guess.slice(word.length)
   return {
@@ -355,6 +409,7 @@ export function viewOf(state: CompletionState): CompletionView {
     word,
     candidates,
     choice: guess === undefined ? null : state.choice,
+    isAtLimit: state.typed.length >= state.maxLength,
   }
 }
 

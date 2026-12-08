@@ -252,3 +252,27 @@ test('leaving the field makes the guess its value, as the authoring practices as
   expect(field().value).toBe('Bring the cards, also')
   expect(rows()).toEqual([])
 })
+
+test('typing past the initial guess keeps the inline guess within maxLength and announces the limit when the line is full', async () => {
+  // Arrange
+  await drawPage('open')
+
+  // Act
+  await typeInto('Bring the cards, and w')
+  const valueAfterW = field().value
+  const limit = field().maxLength
+  await typeInto('Bring the cards, and wh')
+  const valueAfterWh = field().value
+  await typeInto('Bring the cards, and when to g')
+
+  // Assert
+  expect(limit).toBe(30)
+  expect(valueAfterW).toBe('Bring the cards, and we')
+  expect(valueAfterW.length).toBeLessThanOrEqual(limit)
+  expect(valueAfterWh).toBe('Bring the cards, and when')
+  expect(field().value).toBe('Bring the cards, and when to g')
+  expect(rows()).toEqual([])
+  expect(container.textContent).toContain(
+    'Line limit of 30 characters reached. Erase to type more.',
+  )
+})

@@ -3,6 +3,7 @@ import type { Locator, Page } from '@playwright/test'
 
 import { unfinishedAnimationsOf } from './animation-end.ts'
 import { axeResultsOf } from './axe-results.ts'
+import { pressTab } from './tab-key.ts'
 import { filmOfTransitionsWhile } from './transition-film.ts'
 
 /** The five layouts of the entry, by the slug that follows `menu-bar-extra--`. */
@@ -555,6 +556,36 @@ test.describe('with a mouse, on a laptop', () => {
     })
   }
 
+  test('Escape closes an open notch island or overflow fan right after a mouse press on its opener, even when focus never moved onto the button', async ({
+    page,
+  }) => {
+    // Arrange
+    await openLayout(page, 'notch-island')
+    const islandTrigger = page.getByRole('button', {
+      name: /Open the controls/u,
+    })
+
+    // Act
+    await islandTrigger.click()
+    await expect(page.locator('#island-panel')).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(page.locator('#island-panel')).toBeHidden()
+    const islandFocused = await islandTrigger.evaluate(
+      (button) => button === document.activeElement,
+    )
+
+    await openLayout(page, 'overflow-fold')
+    const foldTrigger = page.getByRole('button', { name: /More controls/u })
+    await foldTrigger.click()
+    await expect(page.locator('#fold-panels')).toBeVisible()
+    await page.keyboard.press('Escape')
+
+    // Assert
+    expect(islandFocused).toBe(true)
+    await expect(page.locator('#fold-panels')).toBeHidden()
+    await expect(foldTrigger).toBeFocused()
+  })
+
   test('the notch island opens on Enter, closes on Escape with the focus back on the capsule, and the panel is out of the page at once under reduced motion', async ({
     page,
   }) => {
@@ -666,6 +697,34 @@ test.describe('with a finger, on a phone', () => {
 
     // Assert
     await expect(stateLine(page)).toHaveText('Macro state: Stopped')
+  })
+
+  test('a tap outside an open notch island or overflow fan closes it on a touch screen', async ({
+    page,
+  }) => {
+    // Arrange
+    await openLayout(page, 'notch-island')
+    const islandTrigger = page.getByRole('button', {
+      name: /Open the controls/u,
+    })
+
+    // Act
+    await islandTrigger.tap()
+    await expect(page.locator('#island-panel')).toBeVisible()
+    await page.getByRole('heading', { name: 'Notch island', level: 1 }).tap()
+    await expect(page.locator('#island-panel')).toBeHidden()
+    const islandExpanded = await islandTrigger.getAttribute('aria-expanded')
+
+    await openLayout(page, 'overflow-fold')
+    const foldTrigger = page.getByRole('button', { name: /More controls/u })
+    await foldTrigger.tap()
+    await expect(page.locator('#fold-panels')).toBeVisible()
+    await page.getByRole('heading', { name: 'Overflow fold', level: 1 }).tap()
+
+    // Assert
+    expect(islandExpanded).toBe('false')
+    await expect(page.locator('#fold-panels')).toBeHidden()
+    await expect(foldTrigger).toHaveAttribute('aria-expanded', 'false')
   })
 
   test('a tap on the more button fans the panel buttons out, and a tap on one of them opens its panel', async ({
@@ -1112,8 +1171,8 @@ test('the focus stays on the stop button of the island panel when Enter takes th
   await trigger.focus()
   await page.keyboard.press('Enter')
   await expect(page.locator('#island-panel')).toBeVisible()
-  await page.keyboard.press('Tab')
-  await page.keyboard.press('Tab')
+  await pressTab(page)
+  await pressTab(page)
   const panelStop = page
     .locator('#island-panel')
     .getByRole('button', { name: 'Stop', exact: true })
