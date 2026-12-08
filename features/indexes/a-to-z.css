@@ -1,7 +1,7 @@
 /* The A to Z index (`AToZ.astro`): the letters that have a name as a row of links, then each letter's names in
    columns that read down, one link to a row. An entry's name stands in white with its area at the end of the row;
-   another name stands in grey and ends in the entry it points to. The opening is the index pages' own
-   (`index-page.css`). The rules carry the page's root to outrank Blume's article styles. */
+   another name stands in grey and ends in the entry it points to. The opening is the one of every page of the
+   whole width (`../page-opening/page-opening.css`). The rules carry the page's root to outrank Blume's article styles. */
 
 /* The resets come first; each class rule below has the same weight and so wins by coming later. */
 .a-to-z-page[data-a-to-z-page]

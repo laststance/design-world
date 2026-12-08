@@ -122,7 +122,7 @@ test('the search dialog asks for a name or a description and names itself after 
   expect(strings?.popular).toBe('Browse by area')
 })
 
-test('the search dialog keeps the words of Blume that the site does not say again, such as the name of the top bar’s button', () => {
+test('the top bar’s search field is named for what it takes, a name or a description, so that its word and its tooltip say so', () => {
   // Arrange
   const blumeStrings = BLUME_STRINGS
 
@@ -130,8 +130,19 @@ test('the search dialog keeps the words of Blume that the site does not say agai
   const strings = searchDialogStrings(blumeStrings)
 
   // Assert
-  expect(strings?.button).toBe('Search')
+  expect(strings?.button).toBe('Search or describe a UI')
+})
+
+test('the search dialog keeps the words of Blume that the site does not say again, such as the names of its keys', () => {
+  // Arrange
+  const blumeStrings = BLUME_STRINGS
+
+  // Act
+  const strings = searchDialogStrings(blumeStrings)
+
+  // Assert
   expect(strings?.navigate).toBe('navigate')
+  expect(strings?.open).toBe('open')
 })
 
 test('a page with no search gives the dialog no words', () => {

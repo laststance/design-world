@@ -787,8 +787,6 @@ test('a heading of the site’s own style sheets that is set at a step of the ty
     'features/indexes/atlas.css: [data-atlas-page] .atlas-tile-link at --type-heading-4',
     'features/indexes/decisions-index.css: [data-decisions-page] .decisions-title at --type-heading-4',
     'features/indexes/index-page.css: [data-index-page] .index-section-title at --type-doc-part',
-    'features/indexes/index-page.css: [data-index-page] .index-title at --type-display',
-    'features/indexes/index-page.css: [data-index-page] .index-title at --type-doc-title',
     'features/page-opening/page-opening.css: [data-page-opening] .page-title at --type-display',
     'features/page-opening/page-opening.css: [data-page-opening] .page-title at --type-doc-title',
     'features/system/systems-index.css: [data-systems-index] .systems-grid h2 at --type-heading-4',

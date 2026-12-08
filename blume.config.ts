@@ -40,6 +40,7 @@ import {
   systemPageMarkdown,
   systemsIndexMarkdown,
 } from './features/system/system-markdown.ts'
+import { VARIANTS_FILTER_LINE } from './features/variants-index/variants-filter-line.ts'
 import { variantsIndexMarkdown } from './features/variants-index/variants-index-markdown.ts'
 import {
   CONTENT_FOLDER,
@@ -345,6 +346,7 @@ const buildSteps: AstroIntegration = {
         })
       }
       injectScript('head-inline', VARIANT_ADDRESS_LINE)
+      injectScript('head-inline', VARIANTS_FILTER_LINE)
       injectScript('head-inline', PAGE_MOVES_LINE)
       updateConfig({
         // Markdown renders a page's text as written: the Sätteri processor curls `'` and `"`, and turns `--` and `...`

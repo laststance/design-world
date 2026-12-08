@@ -1,0 +1,171 @@
+// @vitest-environment happy-dom
+import { act } from 'react'
+import { createRoot } from 'react-dom/client'
+import type { Root } from 'react-dom/client'
+import { afterEach, expect, test } from 'vitest'
+
+import { VariantFilters } from './VariantFilters.tsx'
+import type { VariantFiltersProps } from './VariantFilters.tsx'
+
+// React's act() expects to know it runs in a test
+Reflect.set(globalThis, 'IS_REACT_ACT_ENVIRONMENT', true)
+
+/** The island's root of the test that runs, unmounted after it. */
+let root: Root | null = null
+
+afterEach(() => {
+  act(() => {
+    root?.unmount()
+  })
+  root = null
+  document.body.replaceChildren()
+  window.history.replaceState(null, '', '/')
+})
+
+/** How many tiles the page of the test holds: two windows of 120 and a half, the last half mobile. */
+const TILE_COUNT = 300
+
+/** The island's props for {@link TILE_COUNT} tiles: the last 60 of them mobile, the rest web. */
+const PROPS: VariantFiltersProps = {
+  entryCount: 1,
+  indexPath: '/variants',
+  facets: Array.from({ length: TILE_COUNT }, (_, index) => ({
+    origin: 'original',
+    platform: index < 240 ? 'web' : 'mobile',
+    area: 'components',
+  })),
+  options: {
+    origin: [{ value: 'original', label: 'Original' }],
+    platform: [
+      { value: 'web', label: 'Web' },
+      { value: 'mobile', label: 'Mobile' },
+    ],
+    area: [{ value: 'components', label: 'Components' }],
+  },
+}
+
+/**
+ * Writes the Variants index into the page as `VariantsIndex.astro` does (the island's place, the tiles, each with a link,
+ * and the place for "Show more" under them) and starts the island at an address.
+ *
+ * @param search - The address's query, with its `?`.
+ */
+function openIndex(search = ''): void {
+  window.history.replaceState(null, '', `/variants${search}`)
+  const island = document.createElement('div')
+  const list = document.createElement('ul')
+  // One tile for each facet record, in the same order
+  for (let index = 0; index < TILE_COUNT; index += 1) {
+    const tile = document.createElement('li')
+    tile.setAttribute('data-variant-tile', '')
+    const link = document.createElement('a')
+    link.href = `/atlas/components/x?variant=${String(index)}`
+    link.textContent = `Tile ${String(index)}`
+    tile.append(link)
+    list.append(tile)
+  }
+  const more = document.createElement('div')
+  more.setAttribute('data-variants-more', '')
+  document.body.replaceChildren(island, list, more)
+  act(() => {
+    root = createRoot(island)
+    root.render(<VariantFilters {...PROPS} />)
+  })
+}
+
+/** Counts the tiles on screen. */
+function tilesOnScreen(): number {
+  return [
+    ...document.querySelectorAll<HTMLElement>('[data-variant-tile]'),
+  ].filter((tile) => !tile.hidden).length
+}
+
+/** Finds "Show more" under the tiles, or `null` where it is not. */
+function showMore(): HTMLButtonElement | null {
+  return document.querySelector<HTMLButtonElement>(
+    '[data-variants-more] button',
+  )
+}
+
+test('a list longer than the window shows the window’s tiles and "Show more" under them', () => {
+  // Arrange
+  const search = ''
+
+  // Act
+  openIndex(search)
+
+  // Assert
+  expect(tilesOnScreen()).toBe(120)
+  expect(showMore()?.textContent).toBe('Show more')
+})
+
+test('"Show more" shows as many tiles more, moves the focus to the first of them, and goes once every tile shows', () => {
+  // Arrange
+  openIndex()
+
+  // Act
+  act(() => {
+    showMore()?.click()
+  })
+  const afterOnePress = tilesOnScreen()
+  const focused = document.activeElement?.textContent
+  act(() => {
+    showMore()?.click()
+  })
+
+  // Assert
+  expect(afterOnePress).toBe(240)
+  expect(focused).toBe('Tile 120')
+  expect(tilesOnScreen()).toBe(300)
+  expect(showMore()).toBeNull()
+})
+
+test('a filter that keeps fewer tiles than the window shows them all, with no "Show more"', () => {
+  // Arrange
+  const search = '?platform=mobile'
+
+  // Act
+  openIndex(search)
+
+  // Assert
+  expect(tilesOnScreen()).toBe(60)
+  expect(showMore()).toBeNull()
+})
+
+test('other filters start the window anew from the first tile they keep', () => {
+  // Arrange
+  openIndex()
+  act(() => {
+    showMore()?.click()
+  })
+
+  // Act
+  act(() => {
+    document
+      .querySelectorAll<HTMLButtonElement>('[role="group"] button')
+      .forEach((button) => {
+        // The Web toggle of the Platform group
+        if (button.textContent.startsWith('Web')) {
+          button.click()
+        }
+      })
+  })
+
+  // Assert
+  expect(window.location.search).toBe('?platform=web')
+  expect(tilesOnScreen()).toBe(120)
+  expect(showMore()).not.toBeNull()
+})
+
+test('the island takes away the marks the head line put on <html> for the first paint', () => {
+  // Arrange
+  document.documentElement.setAttribute('data-variants-platform', 'mobile')
+
+  // Act
+  openIndex('?platform=mobile')
+
+  // Assert
+  expect(document.documentElement.hasAttribute('data-variants-platform')).toBe(
+    false,
+  )
+})
