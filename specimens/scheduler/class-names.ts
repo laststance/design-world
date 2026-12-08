@@ -9,7 +9,7 @@ const PRESS_GIVE_CLASS =
 
 /** The scene: the made-up landscape fills it and the glass panels stand on it. */
 export const SCHEDULER_SCENE_CLASS =
-  'relative isolate min-h-full overflow-hidden'
+  'relative isolate min-h-full shrink-0 overflow-clip'
 
 /** The sky of the landscape: a gradient from a pale violet to peach, drawn, behind every panel. */
 export const SCHEDULER_SKY_CLASS =

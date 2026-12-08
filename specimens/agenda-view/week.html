@@ -438,13 +438,22 @@
     white-space: nowrap;
   }
 
-  /* The list: a window of its own that scrolls, with room under the sticky day heading for a focused row. */
+  /* The list: a window of its own that scrolls, with room under the sticky day heading for a focused row, and a scroll shadow for more below. */
   .sp .scroller {
     max-height: 26rem;
     overflow-y: auto;
     border: 1px solid #3a3a3a;
     border-radius: 10px;
-    background: #0c0c0c;
+    background:
+      linear-gradient(#0c0c0c 80%, rgb(12 12 12 / 0)) 0 0 / 100% 20px no-repeat
+        local,
+      linear-gradient(rgb(12 12 12 / 0), #0c0c0c 20%) 0 100% / 100% 20px
+        no-repeat local,
+      linear-gradient(rgb(255 255 255 / 0.2), rgb(255 255 255 / 0)) 0 0 / 100%
+        16px no-repeat scroll,
+      linear-gradient(rgb(255 255 255 / 0), rgb(255 255 255 / 0.2)) 0 100% /
+        100% 16px no-repeat scroll,
+      #0c0c0c;
     scroll-padding-top: 64px;
     scroll-padding-bottom: 16px;
   }

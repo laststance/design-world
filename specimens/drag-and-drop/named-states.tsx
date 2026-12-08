@@ -6,11 +6,11 @@ import { CheckIcon } from '../shared/popup-icons.tsx'
 import type { NamedState } from '../shared/StateKeyList.tsx'
 
 import {
-  INSERT_LINE_CLASS,
   PINNED_GRIP_CLASS,
   SAMPLE_DROPPED_CLASS,
   SAMPLE_GHOST_CLASS,
   SAMPLE_GRIP_CLASS,
+  SAMPLE_INSERT_LINE_CLASS,
   SAMPLE_LOCKED_CLASS,
   SAMPLE_ROW_CLASS,
   SAMPLE_SLOT_CLASS,
@@ -111,7 +111,7 @@ export const NAMED_STATES: readonly NamedState[] = [
     id: 'focus',
     name: 'Focus',
     description:
-      'The grip is a button, so the keyboard reaches it: Tab to one and a white outline stands off it. Space picks the row up.',
+      'The grip is a button, so the keyboard reaches it: Tab to one and a white outline frames it inside the row. Space picks the row up.',
     sample: (
       <Stack>
         <SampleRow title="Send invoice" />
@@ -147,10 +147,7 @@ export const NAMED_STATES: readonly NamedState[] = [
     sample: (
       <Stack>
         <SampleRow title="Draft the brief" />
-        <div
-          aria-hidden="true"
-          className={`${INSERT_LINE_CLASS} static -my-1.5`}
-        />
+        <div aria-hidden="true" className={SAMPLE_INSERT_LINE_CLASS} />
         <SampleRow title="Review files" />
         <SampleRow
           className={SAMPLE_SLOT_CLASS}

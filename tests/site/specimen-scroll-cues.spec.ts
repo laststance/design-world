@@ -85,7 +85,7 @@ test.describe('in a phone window', () => {
 // The read is tried here on a page that is wrong in one way each, so that a read that finds nothing can be told from a page
 // that has nothing to find
 test(
-  'the scroll-cue read names a table that ends flush at a column, a box that shows whole rows and a code block with no fade, a scroll shadow, a box that says on purpose that it shows none, a fade over the edge and a mask',
+  'the scroll-cue read names a table that ends flush at a column, a box that shows whole rows, a block of prose text cut through its lines and a code block with no fade, and passes a half-seen row, a scroll shadow, a box that says on purpose that it shows none, a fade over the edge and a mask',
   { tag: '@chromium' },
   async ({ page }) => {
     // Arrange
@@ -98,6 +98,8 @@ test(
         { length: count },
         () => '<p style="margin: 0; height: 40px">A row</p>',
       ).join('')
+    const prose =
+      '<div><p style="margin: 0 0 8px; font: 14px/1.6 sans-serif">Some cookies are needed to keep your basket while you browse the shop and compare loaves.</p><p style="margin: 0; font: 14px/1.6 sans-serif">The cookie policy lists every cookie, what it is for and how long it stays on the device.</p></div>'
     const code =
       '<pre style="margin: 0; width: 700px">const wide = "a line of code that runs past the box"</pre>'
     await page.setContent(`
@@ -105,6 +107,8 @@ test(
       <div id="cut-column" tabindex="0" style="width: 350px; overflow-x: auto">${table(6)}</div>
       <div id="whole-rows" tabindex="0" style="height: 120px; overflow-y: auto">${rows(6)}</div>
       <div id="half-row" tabindex="0" style="height: 140px; overflow-y: auto">${rows(6)}</div>
+      <div id="prose" tabindex="0" style="width: 240px; height: 80px; overflow-y: auto">${prose}</div>
+      <div id="sticky-prose" tabindex="0" style="width: 240px; height: 140px; overflow-y: auto">${prose}<div style="position: sticky; bottom: 0; height: 60px; background: #eee">Accept</div></div>
       <div id="code" tabindex="0" style="width: 300px; overflow-x: auto">${code}</div>
       <div id="faded" style="position: relative"><div tabindex="0" style="width: 300px; overflow-x: auto">${code}</div><span aria-hidden="true" style="position: absolute; top: 0; left: 260px; width: 40px; height: 100%; pointer-events: none; background: linear-gradient(to left, #000, transparent)"></span></div>
       <div id="shadow" tabindex="0" style="width: 300px; overflow-x: auto; background: linear-gradient(to right, #000 40%, rgb(0 0 0 / 0)) 0 0 / 28px 100% no-repeat local, #000">${code}</div>
@@ -121,8 +125,61 @@ test(
     expect(found).toEqual([
       'div#flush scrolls sideways and shows no sign of more',
       'div#whole-rows scrolls downwards and shows no sign of more',
+      'div#prose scrolls downwards and shows no sign of more',
+      'div#sticky-prose scrolls downwards and shows no sign of more',
       'div#code scrolls sideways and shows no sign of more',
       'div#bare-no-reason scrolls sideways and shows no sign of more',
     ])
   },
 )
+
+test('the table Scrolling sample actually scrolls sideways at 342, 390, 768 and 1280px and answers the arrow keys', async ({
+  page,
+}) => {
+  // Arrange
+  await openWhole(page, '/specimens/table--states')
+  const region = page.getByRole('region', {
+    name: 'Files table, scrolls sideways',
+  })
+  const overflows: boolean[] = []
+
+  // Act
+  // Each width: the table is wider than its scrolling region
+  for (const width of [342, 390, 768, 1280]) {
+    await page.setViewportSize({ width, height: 844 })
+    overflows.push(
+      await region.evaluate(
+        (element) => element.scrollWidth > element.clientWidth + 1,
+      ),
+    )
+  }
+  await region.focus()
+  await page.keyboard.press('ArrowRight')
+
+  // Assert
+  expect(overflows).toEqual([true, true, true, true])
+  await expect
+    .poll(async () => region.evaluate((element) => element.scrollLeft))
+    .toBeGreaterThan(0)
+})
+
+test('the three-column cookie bar shows a scroll shadow over its scrolling prose in the 342 by 576 stage and keeps its buttons in view', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 342, height: 576 })
+  await openWhole(page, '/specimens/cookie-consent-banner--three-column-bar')
+
+  // Act
+  const problems = await fromPage(page)
+  const acceptBox = await page
+    .getByRole('button', { name: 'Accept all' })
+    .boundingBox()
+
+  // Assert
+  expect(problems).toEqual([])
+  expect(acceptBox).not.toBeNull()
+  expect((acceptBox?.y ?? 0) + (acceptBox?.height ?? 0)).toBeLessThanOrEqual(
+    576,
+  )
+})

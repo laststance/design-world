@@ -9,6 +9,7 @@ import {
 import { useFileNotes } from '../shared/file-notes.ts'
 import type { SpecimenProps } from '../specimen-state.ts'
 
+import { MAIN_SCROLL_SHADOW_CLASS } from './class-names.ts'
 import { PanelDetails, PanelFileList } from './PanelParts.tsx'
 import { useRowPanel } from './row-panel.ts'
 import { StateKey } from './StateKey.tsx'
@@ -59,6 +60,7 @@ export default function Inline({ initialState }: SpecimenProps): ReactElement {
           )}
         </section>
       }
+      mainClassName={MAIN_SCROLL_SHADOW_CLASS}
     >
       <PanelFileList onOpen={panel.open} panel={panel} panelId={panelId} />
       <StateKey kind="inline" />

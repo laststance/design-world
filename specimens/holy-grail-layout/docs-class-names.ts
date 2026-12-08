@@ -91,3 +91,10 @@ export const INLINE_CODE_CLASS =
 
 /** The floating assistant button: a round button pinned to the foot of the scroller, in the gutter at the article's end, clear of the text. */
 export const ASSISTANT_BUTTON_CLASS = `grid size-12 cursor-pointer place-items-center rounded-full bg-teal-300 text-slate-950 shadow-[0_8px_24px_rgb(0_0_0/0.5)] hover:bg-teal-200 ${ANSWER_CLASS}`
+
+/**
+ * The scrolling main column of the docs screen: slate ground with scroll padding for the floating button and a CSS
+ * scroll shadow (`local` covers over `scroll` shadows) that shows at the lower edge while more of the article waits below.
+ */
+export const ARTICLE_SCROLLER_CLASS =
+  'scroll-pb-24 bg-slate-950 bg-no-repeat text-slate-100 [background-attachment:local,local,scroll,scroll] [background-image:linear-gradient(var(--color-slate-950)_40%,transparent),linear-gradient(transparent,var(--color-slate-950)_60%),linear-gradient(rgb(255_255_255/0.2),transparent),linear-gradient(to_top,rgb(255_255_255/0.2),transparent)] [background-position:0_0,0_100%,0_0,0_100%] [background-size:100%_28px,100%_28px,100%_14px,100%_14px]'

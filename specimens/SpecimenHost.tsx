@@ -5,6 +5,7 @@ import { SPECIMENS } from 'virtual:design-world/specimen-registry'
 import { revealFocusedElements } from './focus-reveal.ts'
 import { holdFragmentLinks } from './fragment-links.ts'
 import { connectSpecimenFrame, holdFramedPage } from './frame-bridge.ts'
+import { scrollRegionsByKey } from './scroll-region-keys.ts'
 import { readSpecimenAddress } from './specimen-state.ts'
 import { SpecimenBoundary } from './SpecimenBoundary.tsx'
 
@@ -134,5 +135,7 @@ function FrameBridge({
   useEffect(() => revealFocusedElements(window), [])
   // A link that leads to the box that holds it (the specimen's own top) leaves the page where it is
   useEffect(() => holdFragmentLinks(window), [])
+  // Every engine scrolls a focused horizontal region with the arrow, Home and End keys
+  useEffect(() => scrollRegionsByKey(window), [])
   return null
 }

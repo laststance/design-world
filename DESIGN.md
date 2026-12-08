@@ -925,12 +925,13 @@ What a specimen's rows, headings and introductions do when the window is narrow 
   reader who asked for reduced motion, a variant that moves by itself waits for "Play", each such variant for itself.
   While the accessibility tree shows, neither that notice nor "Play" lies over it.
 - The view is a part of the specimen, and says so while more of the specimen lies below. Once the frame is ready the stage
-  reads the running specimen's document (the frame is of the same origin): while the document is taller than the window
-  it shows, and not scrolled to its end, the view fades into its own ground (`--s2`) over its lowest `--space-64`, as a
-  window onto something taller does (`data-more-below` on the view). The fade is a picture, over the frame and under the
-  buttons, and takes no press. It is gone for a specimen that fits its window (an app screen that scrolls inside itself:
-  about one variant in six), once a reader inside has scrolled the specimen to its end, and under the accessibility
-  tree, and it is not drawn before the frame is ready, since the still does not know the specimen's height. It eases in
+  reads the running specimen's document (the frame is of the same origin) — and, where the document itself fits its
+  window, the app screen's own scrolling `main` (`AppScreen`) — while either is taller than the window it shows, and not
+  scrolled to its end, the view fades into its own ground (`--s2`) over its lowest `--space-64`, as a window onto
+  something taller does (`data-more-below` on the view). The fade is a picture, over the frame and under the buttons, and
+  takes no press. It is gone for a specimen that fits its window (neither its document nor an app screen's `main` scrolls
+  past the view), once a reader inside has scrolled the specimen to its end, and under the accessibility tree, and it is
+  not drawn before the frame is ready, since the still does not know the specimen's height. It eases in
   as the running specimen fades in over its still (`--dur-fade`, the same time) and out when the reader has scrolled to
   the end, where motion is welcome, and is a state under reduced motion. Its lowest 24px are the ground itself, so that
   words stand on it. A count of what lies below is not used: it is a number that changes with every state of the
@@ -2666,15 +2667,23 @@ has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-whi
   `tests/site/specimen-mouse-targets.spec.ts`. On 2026-12-06 the first sweep found 209 targets on 50 of 631 pages under 40px (issue #290): the shared class lists
   of the dialogs, the menus, the forms and the quiet button, and the lists of 20 specimens; this change and `FC2` (#306: the
   job log's line numbers and the week grid's half hours) close them all.
-- **A specimen fits its card at every width a reader gives it** (the visual review of #128, finding Y2). The stage lays
+- **A box that only clips uses `overflow: clip`, never `overflow: hidden`** (issue #373). `overflow: hidden` makes a
+  programmatic scroll container that silently scrolls out of shape when Tab focuses a control near an edge beside a
+  decorative child that reaches past the box (a phone frame's glow, a banner's background sheets, a hero's wash, a
+  scheduler scene). `overflow: clip` clips visually with no scroll container, so focus can never scroll it. Test: the
+  walk of `tests/site/specimen-keyboard.spec.ts` records every `overflow: hidden` box's scroll offsets before each Tab
+  and fails if any box scrolls on focus, proved on a page with an `overflow: hidden` box beside an `overflow: clip` box.
+- **A specimen fits its card at every width a reader gives it** (the visual review of #128, finding Y2; issue #372). The stage lays
   a phone's specimen out at 342px, and six specimens (ascender, z-index, bidirectional-text, columns, baseline, orphan)
   let their labels, their lines and their figures leave their card there, though each fit at 390 and at 1280. A grid
   track that holds a card is `minmax(0, 1fr)` and never the implicit `auto`, which grows to the width of a line that
   cannot break (a cause in all six); a drawing that is wider than a narrow card draws itself smaller by a
-  container query on the card. At 342, 390, 768 and 1280px no line of text is cut by a box that clips it (an ellipsis
-  says so, and the frame of an `aria-hidden` picture crops what it draws), no line lies past the nearest drawn box that
-  is 160px wide or more (a card has a background or an edge on both its sides; a rule above or below is a divider), no
-  control in the flow leaves its card, and the page does not scroll sideways. Nothing need leave its box for a specimen to
+  container query on the card. At 342, 390, 768 and 1280px no line of text is cut sideways or top-and-bottom by a box
+  that clips it (an ellipsis or `line-clamp` says so, and the frame of an `aria-hidden` picture crops what it draws), no
+  line lies past the nearest drawn box that is 160px wide or more (a card has a background or an edge on both its sides;
+  a rule above or below is a divider), no control in the flow leaves its card, no control, chip or badge covers a line
+  of the specimen's own words at 342 or 390px unless it says `data-covers-by-design="<why>"`, and the page does not
+  scroll sideways. Nothing need leave its box for a specimen to
   break in a narrow window, so two more things are read (the visual scan of production, finding `v1-scan-P02-1`): no word
   of a control or a link breaks inside itself (a line box that ends in a word that has no hyphen and no soft break:
   the scrollspy's contents links shrank to their letters and broke "Overvie" and "w"; a link that cannot fit its row
@@ -2910,8 +2919,9 @@ antialiased`, `-moz-osx-font-smoothing: grayscale`), breaks a heading in balance
 - **A scroll area shows that more lies beyond its edge** (the visual scan of production, `v1-scan-S04-11` and issue #249: 24 regions at
   390px, none with the fade of the blame view). A phone draws no scroll bar until the reader scrolls, so a table that ends flush at a
   column, a box that shows three whole rows and a code block that stops mid-line say nothing of what lies past them. An area gives
-  one of four signs: an item of its own cut by the edge (a column, a row, a card, a tab or a line of a list seen half; a word or a
-  line of code cut through its letters is none), a scroll shadow (a gradient background that moves with the content,
+  one of four signs: an item of its own cut by the edge (a column, a row, a card, a tab or a single-line list row seen
+  half; a multi-line block of text, a word or a line of code cut through its letters is none, and where a sticky footer
+  pins to the foot of a vertical scroller the edge is that footer's top), a scroll shadow (a gradient background that moves with the content,
   `background-attachment: local`, over gradients that stay with the box: the pattern of the scroll view's `pane-cue`, which shows
   an edge while more waits past it and covers it once the reader has reached it), a fade over the edge (a gradient on a box that
   takes no press, in the area, in its parent or on a pseudo-element of either, with end padding as wide as the fade where it

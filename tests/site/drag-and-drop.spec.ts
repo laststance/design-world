@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
 import { axeResultsOf } from './axe-results.ts'
+import { pressTab } from './tab-key.ts'
 
 /**
  * The drag and drop specimen has one list that works by mouse, by finger and by keyboard (the visual scan of production,
@@ -374,4 +375,55 @@ test.describe('with a touch screen', () => {
       expect(touchAction).toBe('none')
     },
   )
+})
+
+test('a focused grip draws its outline inside the row clear of the task title, and the Dragging over a target sample puts the drop dot on the line’s start', async ({
+  page,
+}) => {
+  // Arrange
+  await openSpecimen(page)
+  const grip = gripOf(page, 'Draft the brief')
+
+  // Act
+  await grip.focus()
+  await pressTab(page)
+  await pressTab(page, 'back')
+  const gripLook = await grip.evaluate((button) => {
+    const style = getComputedStyle(button)
+    const row = button.closest('[data-item-row]')
+    const title = row?.querySelector('.flex-1')
+    const buttonBox = button.getBoundingClientRect()
+    const rowBox = row?.getBoundingClientRect()
+    const titleBox = title?.getBoundingClientRect()
+    return {
+      outlineOffset: Number.parseFloat(style.outlineOffset),
+      outlineWidth: Number.parseFloat(style.outlineWidth),
+      leftClearance: Math.round(buttonBox.left - (rowBox?.left ?? 0)),
+      gapToTitle: Math.round((titleBox?.left ?? 0) - buttonBox.right),
+    }
+  })
+  const sampleLine = await page.evaluate(() => {
+    const heading = Array.from(document.querySelectorAll('h3')).find(
+      (element) => element.textContent.trim() === 'Dragging over a target',
+    )
+    const item = heading?.closest('li')
+    const line = item?.querySelector<HTMLElement>('.bg-blue-300')
+    // No blue drop line in the sample is a failure
+    if (line === null || line === undefined) {
+      return null
+    }
+    const lineStyle = getComputedStyle(line)
+    const dotStyle = getComputedStyle(line, '::before')
+    return {
+      linePosition: lineStyle.position,
+      dotTop: Number.parseFloat(dotStyle.top),
+    }
+  })
+
+  // Assert
+  expect(gripLook.outlineOffset).toBe(-2)
+  expect(gripLook.outlineWidth).toBe(2)
+  expect(gripLook.leftClearance).toBeGreaterThanOrEqual(4)
+  expect(gripLook.gapToTitle).toBeGreaterThanOrEqual(8)
+  expect(sampleLine).toEqual({ linePosition: 'relative', dotTop: -4 })
 })

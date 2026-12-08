@@ -1172,6 +1172,42 @@ test.describe(
       expect(withoutMotion.durations).toEqual(['0s', '0s', '0s'])
       expect(withoutMotion.started).toEqual([])
     })
+
+    test('at the end of a scrolling tab row the fade beside the step has a straight inner edge and masks the cut tab smoothly', async ({
+      page,
+    }) => {
+      // Arrange
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      await openNineTabs(page, '/atlas/components/toast')
+      const later = page.locator('[data-tab-step="after"]')
+      const earlier = page.locator('[data-tab-step="before"]')
+
+      // Act
+      await later.click()
+      await expect(earlier).toBeVisible()
+      const fade = await page.evaluate(() => {
+        const frame = document.querySelector('.stage-tabs-frame')
+        const list = document.querySelector('.stage-tabs')
+        // Missing tab frame or list fails the fade check loudly instead of masking missing markup
+        if (!frame || !list) {
+          throw new Error('Expected .stage-tabs-frame and .stage-tabs')
+        }
+        const before = getComputedStyle(frame, '::before')
+        const listStyle = getComputedStyle(list)
+        return {
+          opacity: before.opacity,
+          innerTopRightRadius: before.borderTopRightRadius,
+          innerBottomRightRadius: before.borderBottomRightRadius,
+          maskImage: listStyle.maskImage,
+        }
+      })
+
+      // Assert
+      expect(fade.opacity).toBe('1')
+      expect(fade.innerTopRightRadius).toBe('0px')
+      expect(fade.innerBottomRightRadius).toBe('0px')
+      expect(fade.maskImage).toContain('linear-gradient')
+    })
   },
 )
 

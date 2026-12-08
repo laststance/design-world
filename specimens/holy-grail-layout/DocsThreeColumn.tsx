@@ -7,6 +7,7 @@ import { StateKeyList } from '../shared/StateKeyList.tsx'
 
 import { DocsArticle } from './docs-article.tsx'
 import {
+  ARTICLE_SCROLLER_CLASS,
   ASSISTANT_BUTTON_CLASS,
   OPEN_PANEL_SCRIM_CLASS,
 } from './docs-class-names.ts'
@@ -97,7 +98,7 @@ export default function DocsThreeColumn(): ReactElement {
       <AppScreen
         aside={<DocsOutline {...part} onJump={jump} />}
         hasRail={false}
-        mainClassName={`scroll-pb-24 bg-slate-950 text-slate-100 ${state.panel === null ? '' : OPEN_PANEL_SCRIM_CLASS}`}
+        mainClassName={`${ARTICLE_SCROLLER_CLASS} ${state.panel === null ? '' : OPEN_PANEL_SCRIM_CLASS}`}
         start={<DocsTree {...part} />}
         top={<DocsHeader {...part} />}
       >

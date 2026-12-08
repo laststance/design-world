@@ -7,7 +7,7 @@ import { PANEL_SURFACE_CLASS } from '../shared/class-names.ts'
 import { useFileNotes } from '../shared/file-notes.ts'
 import type { SpecimenProps } from '../specimen-state.ts'
 
-import { DRAWER_EASE_CLASS } from './class-names.ts'
+import { DRAWER_EASE_CLASS, MAIN_SCROLL_SHADOW_CLASS } from './class-names.ts'
 import { PanelDetails, PanelFileList } from './PanelParts.tsx'
 import { useRowPanel } from './row-panel.ts'
 import { StateKey } from './StateKey.tsx'
@@ -73,6 +73,7 @@ export default function Push({ initialState }: SpecimenProps): ReactElement {
           </div>
         </div>
       }
+      mainClassName={MAIN_SCROLL_SHADOW_CLASS}
     >
       <PanelFileList
         onOpen={open}
