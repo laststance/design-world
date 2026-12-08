@@ -27,7 +27,7 @@ test('gives the Drawer entry and its first variant as the examples: its Markdown
 
   // Act
   const rows = agentAddressRows(catalog)
-  const examples = rows.slice(-9).map((row) => row.address)
+  const examples = rows.slice(-10).map((row) => row.address)
 
   // Assert
   expect(examples).toEqual([
@@ -37,6 +37,7 @@ test('gives the Drawer entry and its first variant as the examples: its Markdown
     '/api/docs/navigation.json',
     '/openapi.json',
     '/agent-readability.json',
+    '/variants.json',
     '/variants/drawer--overlay.json',
     '/specimens/drawer--overlay',
     '/stills/drawer--overlay.png',

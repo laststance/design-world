@@ -10,6 +10,10 @@ import {
   areaEntriesMarkdown,
   atlasAreasList,
   atlasAreasMarkdown,
+  aToZList,
+  aToZMarkdown,
+  decisionsIndexList,
+  decisionsIndexMarkdown,
   liveContentsList,
 } from './index-markdown.ts'
 
@@ -270,4 +274,171 @@ test('refuses to write the entries of an area that does not exist', () => {
   expect(serialize).toThrow(
     '<AreaEntries area="widgets" /> names no area of the Atlas.',
   )
+})
+
+test('writes the Decisions index as Markdown with each decision’s day, facts and question, and the empty state without decisions', () => {
+  // Arrange
+  const decisionFile: ContentFile = {
+    path: 'content/decisions/drawer-over-or-beside.mdx',
+    frontmatter: {
+      title: 'A drawer over the page or beside it?',
+      description:
+        'An overlay drawer dims the page; a push drawer leaves it usable.',
+      type: 'decision',
+      date: '2026-12-03',
+      question:
+        'Does the page behind the drawer stay usable while the drawer is open?',
+      variants: [
+        { id: 'drawer--overlay', chooseWhen: 'One task to finish.' },
+        { id: 'drawer--push', chooseWhen: 'Compare rows while open.' },
+      ],
+      read: [
+        {
+          title: 'Drawer',
+          url: 'https://example.test/drawer-1',
+          publisher: 'Example',
+          kind: 'Guidelines',
+          lookFor: 'overlay and push',
+        },
+        {
+          title: 'Sheets',
+          url: 'https://example.test/drawer-2',
+          publisher: 'Example',
+          kind: 'Guidelines',
+          lookFor: 'side sheet',
+        },
+        {
+          title: 'Dialog',
+          url: 'https://example.test/drawer-3',
+          publisher: 'Example',
+          kind: 'Reference',
+          lookFor: 'modal surface',
+        },
+        {
+          title: 'Inert',
+          url: 'https://example.test/drawer-4',
+          publisher: 'Example',
+          kind: 'Reference',
+          lookFor: 'inert attribute',
+        },
+      ],
+      checks: [
+        'Escape closes it.',
+        'Focus returns.',
+        'Close button is visible.',
+        'Tab reaches usable controls.',
+        'Nothing overflows at 390px.',
+      ],
+    },
+  }
+  const variants = [
+    {
+      path: 'variants/drawer/drawer--overlay.json',
+      data: {
+        id: 'drawer--overlay',
+        entry: 'drawer',
+        title: 'Overlay',
+        origin: 'original',
+        credit: 'Made for this site, November 2026',
+        keptBecause: 'Focuses attention.',
+        platform: 'web',
+        movesByItself: false,
+        stillState: 'open',
+        specimen: 'drawer/Overlay.tsx',
+      },
+    },
+    {
+      path: 'variants/drawer/drawer--push.json',
+      data: {
+        id: 'drawer--push',
+        entry: 'drawer',
+        title: 'Push',
+        origin: 'original',
+        credit: 'Made for this site, November 2026',
+        keptBecause: 'Keeps list usable.',
+        platform: 'web',
+        movesByItself: false,
+        stillState: 'open',
+        specimen: 'drawer/Push.tsx',
+      },
+    },
+  ]
+  const catalog = buildCatalog({
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE, decisionFile],
+    variantFiles: variants,
+  })
+  const empty = buildCatalog({
+    contentFiles: [...INDEX_FILES],
+    variantFiles: [],
+  })
+
+  // Act
+  const markdown = decisionsIndexList(catalog)
+  const absolute = decisionsIndexList(catalog, 'https://design-world.example')
+  const emptyCopy = decisionsIndexList(empty)
+  const tagCopy = decisionsIndexMarkdown()
+
+  // Assert
+  expect(markdown).toBe(
+    [
+      'Choices between variants of a pattern: each decision asks one question and says when to choose which. The newest come first.',
+      '- [A drawer over the page or beside it?](/decisions/drawer-over-or-beside) (2026-12-03, 2 variants · 5 checks): An overlay drawer dims the page; a push drawer leaves it usable. Question: Does the page behind the drawer stay usable while the drawer is open?',
+    ].join('\n\n'),
+  )
+  expect(absolute).toContain(
+    '[A drawer over the page or beside it?](https://design-world.example/decisions/drawer-over-or-beside)',
+  )
+  expect(emptyCopy).toBe('Nothing is published yet.')
+  expect(tagCopy).toContain('Question:')
+  expect(tagCopy).not.toContain('<DecisionsIndex')
+})
+
+test('writes the A to Z index as Markdown grouped by letter with entries and other-name pointers, and the empty state without entries', () => {
+  // Arrange
+  const drawerWithAlias: ContentFile = {
+    ...DRAWER_FILE,
+    frontmatter: {
+      ...DRAWER_FILE.frontmatter,
+      otherNames: ['side panel'],
+      search: {
+        keywords: [
+          'side panel',
+          'slides',
+          'right',
+          '画面に出る部品',
+          '名前を知らない部品',
+        ],
+      },
+    },
+  }
+  const catalog = buildCatalog({
+    contentFiles: [...INDEX_FILES, drawerWithAlias, MODAL_FILE],
+    variantFiles: [],
+  })
+  const empty = buildCatalog({
+    contentFiles: [...INDEX_FILES],
+    variantFiles: [],
+  })
+
+  // Act
+  const markdown = aToZList(catalog)
+  const absolute = aToZList(catalog, 'https://design-world.example')
+  const emptyCopy = aToZList(empty)
+  const tagCopy = aToZMarkdown()
+
+  // Assert
+  expect(markdown).toBe(
+    [
+      '2 entries by name, and 1 other name that point to them.',
+      '## D\n\n- [Drawer](/atlas/components/drawer) (Components)',
+      '## M\n\n- [Modal](/atlas/components/modal) (Components)',
+      '## S\n\n- side panel -> [Drawer](/atlas/components/drawer)',
+    ].join('\n\n'),
+  )
+  expect(absolute).toContain(
+    '- [Drawer](https://design-world.example/atlas/components/drawer) (Components)',
+  )
+  expect(emptyCopy).toBe('Nothing is published yet.')
+  expect(tagCopy).toContain('## D')
+  expect(tagCopy).not.toContain('<AToZ')
 })
