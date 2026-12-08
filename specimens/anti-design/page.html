@@ -573,7 +573,12 @@
     }
   }
 
-  .sp nav.ad-nav a:active:not(:disabled, [aria-disabled='true']) {
+  .sp nav.ad-nav a:active:not(:disabled, [aria-disabled='true']),
+  .sp button.ad-big:active {
+    filter: brightness(0.75);
+  }
+  .sp label:has(input[type='checkbox']):active {
+    background: rgba(0, 0, 0, 0.14);
     filter: brightness(0.82);
   }
 </style>

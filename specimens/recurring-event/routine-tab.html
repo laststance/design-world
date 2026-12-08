@@ -466,16 +466,18 @@
   /* The press stands after the hover, since a pressed switch is hovered too: the knob stretches and the ground changes,
      lighter for an empty switch and a shade darker for one that is on */
   .sp .sw:active .track {
-    background: #1d2129;
+    filter: brightness(0.82);
   }
   .sp .sw:active .track::after {
     transform: scaleX(1.2);
+    filter: brightness(0.82);
   }
   .sp .sw:has(input:checked):active .track {
-    background: #0f3d21;
+    filter: brightness(0.82);
   }
   .sp .sw:has(input:checked):active .track::after {
     transform: translateX(16px) scaleX(1.2);
+    filter: brightness(0.82);
   }
   .sp .chk {
     position: relative;
@@ -526,10 +528,10 @@
     }
   }
   .sp .chk:active .box {
-    background: #3a3f4b;
+    filter: brightness(0.82);
   }
   .sp .chk:has(input:checked):active .box {
-    background: #4cc79a;
+    filter: brightness(0.82);
   }
   .sp .on,
   .sp .sel-only {
@@ -609,7 +611,7 @@
     }
   }
   .sp .primary:active {
-    background: #0f3d21;
+    filter: brightness(0.82);
   }
   .sp .primary:focus-visible {
     outline: 3px solid #7cb7ff;
@@ -680,7 +682,7 @@
     }
   }
   .sp .tab:active {
-    background: #232833;
+    filter: brightness(0.82);
   }
   .sp .tab:has(input:checked),
   .sp .tab.is-on {

@@ -30,11 +30,11 @@ export const SCREEN_CLASS =
 
 /** The key of the phone: on the left edge, 44 px wide at least and held down, with a ring for the keyboard. */
 export const PHONE_KEY_CLASS =
-  'relative -mr-px flex h-16 w-12 shrink-0 touch-none items-center justify-center rounded-l-lg border-2 border-r-0 border-orange-300/60 bg-orange-500 text-[13px] font-semibold text-neutral-950 select-none hover:bg-orange-400 active:bg-orange-300 data-[hold=holding]:bg-orange-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+  'relative -mr-px flex h-16 w-12 shrink-0 touch-none items-center justify-center rounded-l-lg border-2 border-r-0 border-orange-300/60 bg-orange-500 text-[13px] font-semibold text-neutral-950 select-none hover:bg-orange-400 active:bg-orange-600 data-[hold=holding]:bg-orange-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
 /** The Action button of the watch: on the right edge, 44 px tall, pressed once. */
 export const WATCH_KEY_CLASS =
-  'relative -ml-px flex h-11 w-14 shrink-0 items-center justify-center rounded-r-lg border-2 border-l-0 border-orange-300/60 bg-orange-500 text-[13px] font-semibold text-neutral-950 select-none hover:bg-orange-400 active:bg-orange-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+  'relative -ml-px flex h-11 w-14 shrink-0 items-center justify-center rounded-r-lg border-2 border-l-0 border-orange-300/60 bg-orange-500 text-[13px] font-semibold text-neutral-950 select-none hover:bg-orange-400 active:bg-orange-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
 /** The side key of the watch: a picture of a second key, which the Both keys button presses with the Action button. */
 export const SIDE_KEY_CLASS =
@@ -45,11 +45,11 @@ export const WATCH_KEYS_CLASS = 'flex flex-col gap-4'
 
 /** A button of the specimen: 44 px tall, with a hover and a press look and the ring of the site's controls. */
 export const BUTTON_CLASS =
-  'inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-md border border-white/20 bg-white/5 px-4 text-sm font-medium text-neutral-50 hover:border-white/40 hover:bg-white/10 active:border-white/70 active:bg-white/5 disabled:cursor-not-allowed disabled:border-dashed disabled:border-white/15 disabled:text-neutral-400 disabled:hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+  'inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-md border border-white/20 bg-white/5 px-4 text-sm font-medium text-neutral-50 hover:border-white/40 hover:bg-white/10 active:brightness-[0.82] disabled:cursor-not-allowed disabled:border-dashed disabled:border-white/15 disabled:text-neutral-400 disabled:hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
 /** A button on a device's screen, which can be pale: it follows the screen's text colour. */
 export const SCREEN_BUTTON_CLASS =
-  'inline-flex h-11 min-w-11 items-center justify-center rounded-md border border-current/50 px-3 text-sm font-medium hover:bg-current/10 active:bg-current/20 disabled:cursor-not-allowed disabled:border-dashed disabled:opacity-60 disabled:hover:bg-transparent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current motion-safe:transition-colors motion-safe:duration-150'
+  'inline-flex h-11 min-w-11 items-center justify-center rounded-md border border-current/50 px-3 text-sm font-medium hover:bg-current/10 active:brightness-[0.82] disabled:cursor-not-allowed disabled:border-dashed disabled:opacity-60 disabled:hover:bg-transparent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current motion-safe:transition-colors motion-safe:duration-150'
 
 /** The row of chips on the phone's screen. */
 export const CHIPS_CLASS = 'flex flex-wrap gap-1'

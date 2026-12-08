@@ -44,13 +44,13 @@ export const TOKEN_CLASS = 'mt-1 text-xs text-neutral-300'
 export const ACTION_ROW_CLASS = 'mt-2 flex flex-wrap gap-2'
 
 /** A button: 44 px tall, answered by hover and press, and drawn pressed while `aria-pressed` says so. */
-export const BUTTON_CLASS = `inline-flex h-11 min-w-11 items-center justify-center rounded-md border border-white/20 bg-white/5 px-4 text-sm font-medium text-neutral-50 hover:border-white/40 hover:bg-white/10 active:border-white/70 active:bg-white/5 aria-pressed:border-white aria-pressed:bg-white/20 ${FOCUS_RING_CLASS} motion-safe:transition-colors motion-safe:duration-150`
+export const BUTTON_CLASS = `inline-flex h-11 min-w-11 items-center justify-center rounded-md border border-white/20 bg-white/5 px-4 text-sm font-medium text-neutral-50 hover:border-white/40 hover:bg-white/10 active:brightness-[0.82] aria-pressed:border-white aria-pressed:bg-white/20 ${FOCUS_RING_CLASS} motion-safe:transition-colors motion-safe:duration-150`
 
 /** The Sign in button: a button with a stronger border, the main action of its form. */
 export const SUBMIT_BUTTON_CLASS = `inline-flex h-11 w-full items-center justify-center rounded-md border border-white/60 bg-white/15 px-4 text-sm font-semibold text-neutral-50 hover:bg-white/25 active:bg-white/5 ${FOCUS_RING_CLASS} motion-safe:transition-colors motion-safe:duration-150`
 
 /** A button that looks like a link, for Send a new code: underlined text, and still a 44 px target. */
-export const LINK_BUTTON_CLASS = `inline-flex h-11 items-center rounded-md px-1 text-sm font-medium text-sky-300 underline underline-offset-4 hover:text-sky-200 active:text-sky-100 ${FOCUS_RING_CLASS} motion-safe:transition-colors motion-safe:duration-150`
+export const LINK_BUTTON_CLASS = `inline-flex h-11 items-center rounded-md px-1 text-sm font-medium text-sky-300 underline underline-offset-4 hover:text-sky-200 active:text-sky-400 ${FOCUS_RING_CLASS} motion-safe:transition-colors motion-safe:duration-150`
 
 /** The shape of a sample of a button: its shape without its paint, which a pinned state gives whole. */
 export const SAMPLE_BUTTON_BASE_CLASS =

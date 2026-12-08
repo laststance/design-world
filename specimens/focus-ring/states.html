@@ -156,7 +156,7 @@
   }
   .sp .btn:active,
   .sp .btn.is-active {
-    background: #3a3a3a;
+    filter: brightness(0.82);
   }
   .sp .btn:disabled {
     opacity: 0.5;
@@ -173,6 +173,10 @@
   /* A picture of a button, not a control: it takes no pointer, so it shows no hover and no press. */
   .sp .shown {
     pointer-events: none;
+  }
+  .sp .ring-focus:active {
+    filter: brightness(0.6);
+    outline-color: #3a6ea8;
   }
   .sp .ring-focus:focus,
   .sp .ring-focus.is-focus {

@@ -63,7 +63,7 @@ export const KEYBOARD_BAR_TEXT_CLASS = 'py-1 text-xs text-neutral-300'
 
 /** The key that puts the keyboard away: a quiet 44 px button. */
 export const HIDE_BUTTON_CLASS =
-  'ml-auto inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg px-3 text-sm font-medium whitespace-nowrap text-neutral-100 hover:bg-white/10 active:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+  'ml-auto inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg px-3 text-sm font-medium whitespace-nowrap text-neutral-100 hover:bg-white/10 active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
 /** The rows of keys. */
 export const KEY_ROWS_CLASS = 'grid pt-1 pb-2'
@@ -80,10 +80,10 @@ const KEY_FACE_BASE_CLASS =
   'relative flex h-full w-full items-center justify-center rounded-md text-lg leading-none shadow-[0_1px_0_rgb(0_0_0/0.55)]'
 
 /** The face of a character key at rest, and how the pointer changes it. */
-export const CHARACTER_FACE_CLASS = `${KEY_FACE_BASE_CLASS} bg-neutral-600 group-hover:bg-neutral-500 group-active:bg-neutral-400 motion-safe:transition-colors motion-safe:duration-100`
+export const CHARACTER_FACE_CLASS = `${KEY_FACE_BASE_CLASS} bg-neutral-600 group-hover:bg-neutral-500 group-active:bg-neutral-800 motion-safe:transition-colors motion-safe:duration-100`
 
 /** The face of a function key at rest: darker than a character, so that the two kinds are told apart. */
-export const FUNCTION_FACE_CLASS = `${KEY_FACE_BASE_CLASS} bg-neutral-700 text-base group-hover:bg-neutral-600 group-active:bg-neutral-500 group-disabled:bg-neutral-800 group-disabled:text-neutral-500 motion-safe:transition-colors motion-safe:duration-100`
+export const FUNCTION_FACE_CLASS = `${KEY_FACE_BASE_CLASS} bg-neutral-700 text-base group-hover:bg-neutral-600 group-active:bg-neutral-800 group-disabled:bg-neutral-800 group-disabled:text-neutral-500 motion-safe:transition-colors motion-safe:duration-100`
 
 /** The face of a toggle that is on (shift, caps lock): light, so that it reads as on without colour. */
 export const TOGGLED_FACE_CLASS = `${KEY_FACE_BASE_CLASS} bg-neutral-100 text-base text-neutral-950 group-hover:bg-white group-active:bg-neutral-300 motion-safe:transition-colors motion-safe:duration-100`
@@ -103,7 +103,7 @@ export const LAST_KEY_CLASS = 'text-sm text-neutral-300'
 export const PINNED_FACE_CLASS = {
   rest: `${KEY_FACE_BASE_CLASS} bg-neutral-600`,
   hover: `${KEY_FACE_BASE_CLASS} bg-neutral-500`,
-  press: `${KEY_FACE_BASE_CLASS} bg-neutral-400`,
+  press: `${KEY_FACE_BASE_CLASS} bg-neutral-800`,
   focus: `${KEY_FACE_BASE_CLASS} bg-neutral-600 outline-2 -outline-offset-2 outline-white`,
   function: `${KEY_FACE_BASE_CLASS} bg-neutral-700 text-base`,
   on: `${KEY_FACE_BASE_CLASS} bg-neutral-100 text-base text-neutral-950`,

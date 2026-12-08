@@ -576,9 +576,14 @@
 
   /* The press is a shade, shown to every reader, and differs from the hover */
   .wp-pill:active,
-  .wp-pill.is-press,
+  .wp-pill.is-press {
+    filter: brightness(0.82);
+  }
+  .wp-quiet:active,
   .wp-brand:active,
-  .wp-link:active,
+  .wp-link:active {
+    background: rgba(0, 0, 0, 0.14);
+  }
   .wp-card:has(.wp-card-link:active) {
     filter: brightness(0.82);
   }
@@ -604,9 +609,11 @@
     .wp-pill:active .wp-in,
     .wp-pill.is-press .wp-in {
       scale: 0.96;
+      filter: brightness(0.82);
     }
     .wp-card:has(.wp-card-link:active) .wp-scene {
       scale: 0.96;
+      filter: brightness(0.82);
     }
   }
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
@@ -615,6 +622,7 @@
     }
     .wp-card:has(.wp-card-link:active):hover .wp-scene {
       scale: 0.96;
+      filter: brightness(0.82);
     }
   }
 

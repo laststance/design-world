@@ -59,7 +59,7 @@ const DIALOG_FOCUS_RING_CLASS =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
 /** The safe answer (Cancel, Keep editing, Got it): a faint surface with a thin edge. */
-export const DIALOG_QUIET_BUTTON_CLASS = `${DIALOG_BUTTON_SHAPE_CLASS} border-white/15 bg-white/5 text-neutral-100 hover:bg-white/10 active:bg-white/20 aria-disabled:border-dashed aria-disabled:bg-transparent aria-disabled:text-neutral-400 aria-disabled:hover:bg-transparent ${DIALOG_FOCUS_RING_CLASS}`
+export const DIALOG_QUIET_BUTTON_CLASS = `${DIALOG_BUTTON_SHAPE_CLASS} border-white/15 bg-white/5 text-neutral-100 hover:bg-white/10 active:brightness-[0.82] aria-disabled:border-dashed aria-disabled:bg-transparent aria-disabled:text-neutral-400 aria-disabled:hover:bg-transparent ${DIALOG_FOCUS_RING_CLASS}`
 
 /** The answer that does the job and is not harmful: a light surface. */
 export const DIALOG_STRONG_BUTTON_CLASS = `${DIALOG_BUTTON_SHAPE_CLASS} border-transparent bg-neutral-100 text-neutral-950 hover:bg-white active:bg-neutral-300 aria-disabled:border-dashed aria-disabled:border-white/30 aria-disabled:bg-transparent aria-disabled:text-neutral-400 aria-disabled:hover:bg-transparent ${DIALOG_FOCUS_RING_CLASS}`

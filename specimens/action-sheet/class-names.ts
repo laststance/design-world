@@ -40,10 +40,10 @@ const ROW_SHAPE_CLASS =
   'relative flex min-h-12 w-full select-none flex-col items-center justify-center px-4 py-2 text-center text-[17px] leading-snug focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
 /** A choice that does something: neutral words, a lighter surface under the pointer. */
-export const ROW_CLASS = `${ROW_SHAPE_CLASS} text-neutral-50 hover:bg-white/10 active:bg-white/20 aria-disabled:cursor-default aria-disabled:text-neutral-400 aria-disabled:hover:bg-transparent aria-disabled:active:bg-transparent`
+export const ROW_CLASS = `${ROW_SHAPE_CLASS} text-neutral-50 hover:bg-white/10 active:brightness-[0.82] aria-disabled:cursor-default aria-disabled:text-neutral-400 aria-disabled:hover:bg-transparent aria-disabled:active:bg-transparent`
 
 /** A choice that destroys something: rose words and a rose surface under the pointer. */
-export const DESTRUCTIVE_ROW_CLASS = `${ROW_SHAPE_CLASS} text-rose-300 hover:bg-rose-500/20 active:bg-rose-500/30`
+export const DESTRUCTIVE_ROW_CLASS = `${ROW_SHAPE_CLASS} text-rose-300 hover:bg-rose-500/20 active:brightness-[0.82]`
 
 /** The Cancel row: the same as a choice, in heavier type, in a card of its own. */
 export const CANCEL_ROW_CLASS = `${ROW_CLASS} font-semibold`

@@ -54,11 +54,11 @@ export const HANDLE_ZONE_CLASS =
  * the way a press moves the sheet.
  */
 export const EXPAND_BUTTON_CLASS =
-  'relative inline-flex size-10 any-pointer-coarse:size-11 shrink-0 items-center justify-center rounded-md border border-white/15 bg-white/5 text-neutral-100 hover:bg-white/10 active:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+  'relative inline-flex size-10 any-pointer-coarse:size-11 shrink-0 items-center justify-center rounded-md border border-white/15 bg-white/5 text-neutral-100 hover:bg-white/10 active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
 /** The bar of the handle: 40 by 6 px, a step lighter under the pointer and at its lightest while pressed. */
 export const HANDLE_BAR_CLASS =
-  'h-1.5 w-10 rounded-full bg-white/40 group-hover:bg-white/70 group-active:bg-white motion-safe:transition-colors motion-safe:duration-150'
+  'h-1.5 w-10 rounded-full bg-white/40 group-hover:bg-white/70 group-active:bg-white/30 motion-safe:transition-colors motion-safe:duration-150'
 
 /** The header of the sheet: the trail's name and its one line, beside the Close button. */
 export const HEADER_CLASS =
@@ -83,7 +83,7 @@ export const MAP_CLASS =
 
 /** A pin on the map: a button 44 px square, with the trail's name beside its dot. */
 export const PIN_CLASS =
-  'absolute flex min-h-11 min-w-11 items-center gap-2 rounded-full border border-white/20 bg-neutral-900 px-3 text-sm font-medium text-neutral-100 hover:bg-neutral-800 active:bg-neutral-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white aria-pressed:border-white aria-pressed:bg-neutral-100 aria-pressed:text-neutral-950 aria-pressed:hover:bg-neutral-200 aria-pressed:active:bg-neutral-300 motion-safe:transition-colors motion-safe:duration-150'
+  'absolute flex min-h-11 min-w-11 items-center gap-2 rounded-full border border-white/20 bg-neutral-900 px-3 text-sm font-medium text-neutral-100 hover:bg-neutral-800 active:bg-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white aria-pressed:border-white aria-pressed:bg-neutral-100 aria-pressed:text-neutral-950 aria-pressed:hover:bg-neutral-200 aria-pressed:active:bg-neutral-300 motion-safe:transition-colors motion-safe:duration-150'
 
 /** The row of a trail on the modal sheet's page. */
 export const TRAIL_ROW_CLASS =

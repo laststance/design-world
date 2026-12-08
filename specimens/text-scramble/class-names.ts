@@ -42,7 +42,7 @@ export const PICKER_LABEL_CLASS = 'text-xs font-medium text-neutral-300'
 
 /** One phrase of the picker: a pill 44 px tall, white once chosen. */
 export const RADIO_CLASS =
-  'inline-flex h-11 cursor-pointer items-center justify-center rounded-lg border border-white/20 bg-white/5 px-4 text-sm font-medium text-neutral-100 select-none hover:border-white/50 hover:bg-white/15 active:border-white/70 active:bg-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white data-checked:border-white data-checked:bg-white data-checked:text-neutral-950 data-checked:hover:bg-neutral-200 data-checked:active:bg-neutral-400 motion-safe:transition-colors motion-safe:duration-150'
+  'inline-flex h-11 cursor-pointer items-center justify-center rounded-lg border border-white/20 bg-white/5 px-4 text-sm font-medium text-neutral-100 select-none hover:border-white/50 hover:bg-white/15 active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white data-checked:border-white data-checked:bg-white data-checked:text-neutral-950 data-checked:hover:bg-neutral-200 data-checked:active:bg-neutral-400 motion-safe:transition-colors motion-safe:duration-150'
 
 /** The pinned look of a phrase on the picker's sample, by whether it is chosen. */
 export const PINNED_RADIO_CLASS = {

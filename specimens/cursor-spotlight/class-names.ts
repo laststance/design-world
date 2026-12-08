@@ -55,7 +55,7 @@ export const BODY_CLASS = 'relative text-sm text-neutral-300'
  * are drawn by other elements, and a reader's mouse answers the control itself.
  */
 export const ACTION_CLASS =
-  'mt-auto -mx-2 inline-flex min-h-11 items-center self-start rounded-md px-2 text-sm font-medium text-neutral-50 underline underline-offset-4 outline-none hover:bg-white/10 active:bg-white/20 after:absolute after:inset-0 after:content-[""] motion-safe:transition-colors motion-safe:duration-150'
+  'mt-auto -mx-2 inline-flex min-h-11 items-center self-start rounded-md px-2 text-sm font-medium text-neutral-50 underline underline-offset-4 outline-none hover:bg-white/10 active:brightness-[0.82] after:absolute after:inset-0 after:content-[""] motion-safe:transition-colors motion-safe:duration-150'
 
 /** The sentence under the cards that says what the last press did. */
 export const MESSAGE_CLASS = 'min-h-5 text-sm text-neutral-300'

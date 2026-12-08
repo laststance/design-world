@@ -35,7 +35,7 @@ export const LIVE_BOX_CLASS = 'min-w-0'
 
 /** The checkbox row that holds messages on screen: 44 px tall with room for its words. */
 export const HOLD_ROW_CLASS =
-  'inline-flex min-h-11 w-fit cursor-pointer items-center gap-3 rounded-lg -ms-2 ps-2 pe-3 text-sm text-neutral-200 select-none hover:bg-white/10 active:bg-white/20 motion-safe:transition-colors motion-safe:duration-150'
+  'inline-flex min-h-11 w-fit cursor-pointer items-center gap-3 rounded-lg -ms-2 ps-2 pe-3 text-sm text-neutral-200 select-none hover:bg-white/10 active:brightness-[0.82] motion-safe:transition-colors motion-safe:duration-150'
 
 /** The box of that row: a drawn square with a ring for the keyboard. */
 export const HOLD_BOX_CLASS =

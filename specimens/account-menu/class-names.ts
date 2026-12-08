@@ -17,7 +17,7 @@ export const AVATAR_SHAPE_CLASS =
  * keyboard, and a white ring with a gap while its menu is open (`data-popup-open`), so that the avatar shows which
  * menu hangs from it.
  */
-export const AVATAR_CLASS = `${AVATAR_SHAPE_CLASS} border-white/20 bg-neutral-700 text-neutral-50 hover:border-white/60 hover:bg-neutral-600 active:bg-neutral-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white data-popup-open:ring-2 data-popup-open:ring-white data-popup-open:ring-offset-2 data-popup-open:ring-offset-neutral-950 motion-safe:transition-colors motion-safe:duration-150`
+export const AVATAR_CLASS = `${AVATAR_SHAPE_CLASS} border-white/20 bg-neutral-700 text-neutral-50 hover:border-white/60 hover:bg-neutral-600 active:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white data-popup-open:ring-2 data-popup-open:ring-white data-popup-open:ring-offset-2 data-popup-open:ring-offset-neutral-950 data-popup-open:active:ring-0 data-popup-open:active:ring-offset-0 data-popup-open:active:border-white/15 data-popup-open:active:bg-neutral-950 data-popup-open:active:brightness-[0.82] motion-safe:transition-colors motion-safe:duration-150`
 
 /**
  * The pinned look of the avatar in each state the pointer and the keyboard make, for the samples of the state key.
@@ -32,7 +32,7 @@ export const PINNED_AVATAR_CLASS = {
 
 /** The Sign in button that stands where the avatar was after Sign out: a pill-less quiet button, 44 px on touch. */
 export const SIGN_IN_CLASS =
-  'inline-flex h-10 any-pointer-coarse:h-11 items-center justify-center rounded-md border border-white/15 bg-white/5 px-3 text-sm font-medium text-neutral-100 hover:bg-white/10 active:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+  'inline-flex h-10 any-pointer-coarse:h-11 items-center justify-center rounded-md border border-white/15 bg-white/5 px-3 text-sm font-medium text-neutral-100 hover:bg-white/10 active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
 /** The top bar of the sample app: the name of the app on the left, the avatar at the right end. */
 export const TOP_BAR_CLASS =

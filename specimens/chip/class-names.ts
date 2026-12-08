@@ -17,7 +17,7 @@ export const CHIP_SHAPE_CLASS =
  * that is selected (`aria-pressed`) fills with a light surface and shows a check mark; a disabled chip dims and takes a
  * dashed edge.
  */
-export const FILTER_CHIP_CLASS = `${CHIP_SHAPE_CLASS} border-white/20 bg-white/5 text-neutral-100 hover:bg-white/10 active:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white aria-pressed:border-white aria-pressed:bg-neutral-100 aria-pressed:text-neutral-950 aria-pressed:hover:bg-white disabled:border-dashed disabled:border-white/15 disabled:bg-transparent disabled:text-neutral-400 disabled:hover:bg-transparent motion-safe:transition-colors motion-safe:duration-150`
+export const FILTER_CHIP_CLASS = `${CHIP_SHAPE_CLASS} border-white/20 bg-white/5 text-neutral-100 hover:bg-white/10 active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white aria-pressed:border-white aria-pressed:bg-neutral-100 aria-pressed:text-neutral-950 aria-pressed:hover:bg-white disabled:border-dashed disabled:border-white/15 disabled:bg-transparent disabled:text-neutral-400 disabled:hover:bg-transparent motion-safe:transition-colors motion-safe:duration-150`
 
 /**
  * The pinned look of the filter chip in each state the pointer and the keyboard make, for the samples of the state key.
@@ -37,7 +37,7 @@ export const PINNED_FILTER_CHIP_CLASS = {
  * The chip that does one thing when it is pressed (a suggestion, an assist): an outlined pill with no fill, so that it
  * never reads as a filter that is on.
  */
-export const ACTION_CHIP_CLASS = `${CHIP_SHAPE_CLASS} border-white/30 bg-transparent text-neutral-100 hover:bg-white/10 active:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:border-dashed disabled:border-white/15 disabled:text-neutral-400 disabled:hover:bg-transparent motion-safe:transition-colors motion-safe:duration-150`
+export const ACTION_CHIP_CLASS = `${CHIP_SHAPE_CLASS} border-white/30 bg-transparent text-neutral-100 hover:bg-white/10 active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:border-dashed disabled:border-white/15 disabled:text-neutral-400 disabled:hover:bg-transparent motion-safe:transition-colors motion-safe:duration-150`
 
 /** The input chip: a filled pill that holds a value and its remove button; it is not itself a target. */
 export const INPUT_CHIP_CLASS = `${CHIP_SHAPE_CLASS} border-white/20 bg-white/10 pe-1.5 text-neutral-50`
@@ -51,7 +51,7 @@ export const HELD_CHIP_CLASS =
  * finger lands on it without a larger chip.
  */
 export const REMOVE_BUTTON_CLASS =
-  'relative inline-flex size-6 shrink-0 items-center justify-center rounded-full text-neutral-300 after:absolute after:-inset-2.5 after:content-[""] hover:bg-white/15 hover:text-white active:bg-white/25 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+  'relative inline-flex size-6 shrink-0 items-center justify-center rounded-full text-neutral-300 after:absolute after:-inset-2.5 after:content-[""] hover:bg-white/15 hover:text-white active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
 /** The field that holds the input chips and the text box: it shows the keyboard's place while the text box has it. */
 export const FIELD_CLASS =

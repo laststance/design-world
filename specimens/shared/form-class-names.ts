@@ -47,7 +47,7 @@ const BUTTON_SHAPE_CLASS =
 export const PRIMARY_BUTTON_CLASS = `${BUTTON_SHAPE_CLASS} border-transparent bg-neutral-100 text-neutral-950 hover:bg-white active:bg-neutral-300 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-neutral-100`
 
 /** A quiet button beside the main action: Cancel, Start again, a sample filler. */
-export const SECONDARY_BUTTON_CLASS = `${BUTTON_SHAPE_CLASS} border-white/20 bg-white/5 text-neutral-100 hover:bg-white/10 active:bg-white/20 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-white/5`
+export const SECONDARY_BUTTON_CLASS = `${BUTTON_SHAPE_CLASS} border-white/20 bg-white/5 text-neutral-100 hover:bg-white/10 active:brightness-[0.82] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-white/5`
 
 /** The pinned look of the main action while it is sending: the same shape, dimmed. */
 export const PINNED_PRIMARY_BUTTON_CLASS = `${BUTTON_SHAPE_CLASS} border-transparent bg-neutral-100 text-neutral-950 opacity-60`

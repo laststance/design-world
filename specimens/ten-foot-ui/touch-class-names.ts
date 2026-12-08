@@ -53,7 +53,7 @@ export const FEATURED_PRIMARY_CLASS =
 
 /** The paint of the quieter featured button: a pane of light that the mouse brightens and a press sinks into the ground. */
 export const FEATURED_SECONDARY_CLASS =
-  'border-white/40 bg-white/10 text-white hover:border-white/60 hover:bg-white/20 active:border-white/70 active:bg-black/40'
+  'border-white/40 bg-white/10 text-white hover:border-white/60 hover:bg-white/20 active:brightness-[0.82]'
 
 /** The tab bar at the foot of the phone: four 44 px tall tabs. */
 export const TAB_BAR_CLASS =
@@ -61,7 +61,7 @@ export const TAB_BAR_CLASS =
 
 /** A tab of the bar. */
 export const TAB_CLASS =
-  'inline-flex h-12 cursor-pointer items-center justify-center text-sm font-medium text-white/90 hover:bg-white/10 active:bg-white/20 data-[selected=true]:text-emerald-300 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+  'inline-flex h-12 cursor-pointer items-center justify-center text-sm font-medium text-white/90 hover:bg-white/10 active:brightness-[0.82] data-[selected=true]:text-emerald-300 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
 /**
  * The strip that says what is showing, with a Close button. Its 10px of room above and below the 44px button, with the

@@ -57,7 +57,8 @@ const ISLAND_STOP_LOOK: Readonly<Record<MacroPhase, string>> = {
     'border-transparent bg-red-600 text-white hover:bg-red-700 active:bg-red-800',
   waiting:
     'border-transparent bg-red-600 text-white hover:bg-red-700 active:bg-red-800',
-  stopped: 'border-red-300 text-red-100 hover:bg-white/15 active:bg-white/30',
+  stopped:
+    'border-red-300 text-red-100 hover:bg-white/15 active:brightness-[0.82]',
   idle: 'cursor-default border-white/20 text-neutral-400',
 }
 
