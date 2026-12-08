@@ -1,5 +1,5 @@
 {
-  "generatedOn": "2026-12-06",
+  "generatedOn": "2026-12-08",
   "sessions": [
     {
       "hash": "13696b4dd091432f35520d8c060bdfdd731e6c477411f7547a71263ad630b86b",
@@ -4715,6 +4715,691 @@
         "kind": "variant",
         "variant": "menu-bar-extra--leading-chip"
       }
+    }
+  ],
+  "muiStorybook": [
+    {
+      "item": "Breakpoints",
+      "kind": "document",
+      "destinations": [
+        {
+          "kind": "check",
+          "entry": "breakpoints",
+          "check": 6,
+          "added": true
+        },
+        {
+          "kind": "variant",
+          "variant": "breakpoints--named-widths",
+          "added": false
+        }
+      ]
+    },
+    {
+      "item": "BreakpointsDemo",
+      "kind": "design-token",
+      "destinations": [
+        {
+          "kind": "variant",
+          "variant": "breakpoints--named-widths",
+          "added": true
+        }
+      ]
+    },
+    {
+      "item": "BrokenGridLayout",
+      "kind": "layout",
+      "destinations": [
+        {
+          "kind": "variant",
+          "variant": "broken-grid--overlap-strength",
+          "added": true
+        }
+      ]
+    },
+    {
+      "item": "CanvasLayout",
+      "kind": "layout",
+      "destinations": [
+        {
+          "kind": "variant",
+          "variant": "infinite-canvas--whiteboard",
+          "added": false
+        }
+      ]
+    },
+    {
+      "item": "CardBasedLayout",
+      "kind": "layout",
+      "destinations": [
+        {
+          "kind": "variant",
+          "variant": "card-grid--clickable-cards",
+          "added": true
+        }
+      ]
+    },
+    {
+      "item": "CatalogLayout",
+      "kind": "layout",
+      "destinations": [
+        {
+          "kind": "variant",
+          "variant": "product-listing-page--catalog",
+          "added": true
+        }
+      ]
+    },
+    {
+      "item": "CircularLayout",
+      "kind": "layout",
+      "destinations": [
+        {
+          "kind": "entry",
+          "entry": "radial-menu"
+        },
+        {
+          "kind": "variant",
+          "variant": "radial-menu--wheel",
+          "added": true
+        }
+      ]
+    },
+    {
+      "item": "Colors",
+      "kind": "document",
+      "destinations": [
+        {
+          "kind": "check",
+          "entry": "color-palette",
+          "check": 6,
+          "added": true
+        },
+        {
+          "kind": "variant",
+          "variant": "color-palette--shades-and-contrast",
+          "added": false
+        }
+      ]
+    },
+    {
+      "item": "ComparisonLayout",
+      "kind": "layout",
+      "destinations": [
+        {
+          "kind": "entry",
+          "entry": "comparison-table"
+        },
+        {
+          "kind": "variant",
+          "variant": "comparison-table--plans",
+          "added": true
+        }
+      ]
+    },
+    {
+      "item": "Customization",
+      "kind": "document",
+      "destinations": [
+        {
+          "kind": "check",
+          "entry": "design-tokens",
+          "check": 3,
+          "added": false
+        },
+        {
+          "kind": "not-brought-in",
+          "reason": "library-specific"
+        }
+      ]
+    },
+    {
+      "item": "Dashboard",
+      "kind": "page-example",
+      "destinations": [
+        {
+          "kind": "entry",
+          "entry": "dashboard-grid"
+        },
+        {
+          "kind": "variant",
+          "variant": "dashboard-grid--admin-page",
+          "added": true
+        }
+      ]
+    },
+    {
+      "item": "DesignTokens",
+      "kind": "document",
+      "destinations": [
+        {
+          "kind": "check",
+          "entry": "design-tokens",
+          "check": 6,
+          "added": true
+        },
+        {
+          "kind": "variant",
+          "variant": "design-tokens--tree",
+          "added": false
+        }
+      ]
+    },
+    {
+      "item": "FABLayout",
+      "kind": "layout",
+      "destinations": [
+        {
+          "kind": "variant",
+          "variant": "floating-action-button--app-screens",
+          "added": true
+        }
+      ]
+    },
+    {
+      "item": "FormBasedLayout",
+      "kind": "layout",
+      "destinations": [
+        {
+          "kind": "variant",
+          "variant": "form--sections",
+          "added": true
+        }
+      ]
+    },
+    {
+      "item": "FullScreenLayout",
+      "kind": "layout",
+      "destinations": [
+        {
+          "kind": "entry",
+          "entry": "scroll-snap"
+        },
+        {
+          "kind": "variant",
+          "variant": "scroll-snap--full-screen-sections",
+          "added": true
+        }
+      ]
+    },
+    {
+      "item": "GettingStarted",
+      "kind": "document",
+      "destinations": [
+        {
+          "kind": "not-brought-in",
+          "reason": "library-specific"
+        }
+      ]
+    },
+    {
+      "item": "GridLayout",
+      "kind": "layout",
+      "destinations": [
+        {
+          "kind": "variant",
+          "variant": "css-grid-layout--columns-and-gap",
+          "added": true
+        }
+      ]
+    },
+    {
+      "item": "HierarchicalLayout",
+      "kind": "layout",
+      "destinations": [
+        {
+          "kind": "variant",
+          "variant": "outline-view--tree-with-details",
+          "added": true
+        }
+      ]
+    },
+    {
+      "item": "InfiniteScrollLayout",
+      "kind": "layout",
+      "destinations": [
+        {
+          "kind": "entry",
+          "entry": "infinite-scroll"
+        },
+        {
+          "kind": "variant",
+          "variant": "infinite-scroll--load-more",
+          "added": true
+        }
+      ]
+    },
+    {
+      "item": "Introduction",
+      "kind": "document",
+      "destinations": [
+        {
+          "kind": "not-brought-in",
+          "reason": "library-specific"
+        }
+      ]
+    },
+    {
+      "item": "LayoutComplete",
+      "kind": "document",
+      "destinations": [
+        {
+          "kind": "inventory-row",
+          "row": "F pattern",
+          "issue": 146
+        },
+        {
+          "kind": "inventory-row",
+          "row": "Z pattern",
+          "issue": 146
+        },
+        {
+          "kind": "inventory-row",
+          "row": "Gutenberg diagram",
+          "issue": 146
+        }
+      ]
+    },
+    {
+      "item": "LeftRightLayout",
+      "kind": "layout",
+      "destinations": [
+        {
+          "kind": "variant",
+          "variant": "sidebar-layout--collapsible",
+          "added": true
+        }
+      ]
+    },
+    {
+      "item": "LiquidResponsiveLayout",
+      "kind": "layout",
+      "destinations": [
+        {
+          "kind": "variant",
+          "variant": "responsive-layout--panels",
+          "added": true
+        }
+      ]
+    },
+    {
+      "item": "MasonryLayout",
+      "kind": "layout",
+      "destinations": [
+        {
+          "kind": "variant",
+          "variant": "masonry-layout--filter-and-zoom",
+          "added": true
+        }
+      ]
+    },
+    {
+      "item": "MobileLanding",
+      "kind": "page-example",
+      "destinations": [
+        {
+          "kind": "variant",
+          "variant": "landing-page--phone",
+          "added": true
+        }
+      ]
+    },
+    {
+      "item": "MultiColumnLayout",
+      "kind": "layout",
+      "destinations": [
+        {
+          "kind": "variant",
+          "variant": "columns--column-rules",
+          "added": true
+        }
+      ]
+    },
+    {
+      "item": "MultiPanelLayout",
+      "kind": "layout",
+      "destinations": [
+        {
+          "kind": "entry",
+          "entry": "multi-column-layout"
+        },
+        {
+          "kind": "variant",
+          "variant": "multi-column-layout--three-panes",
+          "added": true
+        }
+      ]
+    },
+    {
+      "item": "NonGridLayout",
+      "kind": "layout",
+      "destinations": [
+        {
+          "kind": "variant",
+          "variant": "broken-grid--placed-by-hand",
+          "added": true
+        }
+      ]
+    },
+    {
+      "item": "OffCanvasLayout",
+      "kind": "layout",
+      "destinations": [
+        {
+          "kind": "variant",
+          "variant": "off-canvas--edges",
+          "added": true
+        }
+      ]
+    },
+    {
+      "item": "OverlayLayout",
+      "kind": "layout",
+      "destinations": [
+        {
+          "kind": "variant",
+          "variant": "lightbox--gallery-overlay",
+          "added": true
+        }
+      ]
+    },
+    {
+      "item": "PaletteVisualizer",
+      "kind": "design-token",
+      "destinations": [
+        {
+          "kind": "variant",
+          "variant": "color-palette--shades-and-contrast",
+          "added": true
+        }
+      ]
+    },
+    {
+      "item": "ParallaxLayout",
+      "kind": "layout",
+      "destinations": [
+        {
+          "kind": "variant",
+          "variant": "parallax-scrolling--hero-presets",
+          "added": true
+        }
+      ]
+    },
+    {
+      "item": "PaymentManagement",
+      "kind": "page-example",
+      "destinations": [
+        {
+          "kind": "variant",
+          "variant": "checkout-page--saved-payments",
+          "added": true
+        }
+      ]
+    },
+    {
+      "item": "RibbonLayout",
+      "kind": "layout",
+      "destinations": [
+        {
+          "kind": "variant",
+          "variant": "breakout--bands",
+          "added": true
+        }
+      ]
+    },
+    {
+      "item": "ScatteredLayout",
+      "kind": "layout",
+      "destinations": [
+        {
+          "kind": "variant",
+          "variant": "broken-grid--scattered",
+          "added": true
+        }
+      ]
+    },
+    {
+      "item": "ShadowsElevation",
+      "kind": "design-token",
+      "destinations": [
+        {
+          "kind": "variant",
+          "variant": "elevation--scale-with-uses",
+          "added": true
+        }
+      ]
+    },
+    {
+      "item": "SingleColumnLayout",
+      "kind": "layout",
+      "destinations": [
+        {
+          "kind": "variant",
+          "variant": "container--reading-column",
+          "added": true
+        }
+      ]
+    },
+    {
+      "item": "Spacing",
+      "kind": "document",
+      "destinations": [
+        {
+          "kind": "check",
+          "entry": "spacing-scale",
+          "check": 1,
+          "added": false
+        },
+        {
+          "kind": "check",
+          "entry": "spacing-scale",
+          "check": 2,
+          "added": false
+        },
+        {
+          "kind": "variant",
+          "variant": "spacing-scale--steps",
+          "added": false
+        }
+      ]
+    },
+    {
+      "item": "SpacingVisualizer",
+      "kind": "design-token",
+      "destinations": [
+        {
+          "kind": "entry",
+          "entry": "spacing-scale"
+        },
+        {
+          "kind": "variant",
+          "variant": "spacing-scale--steps",
+          "added": true
+        }
+      ]
+    },
+    {
+      "item": "SplitScreenLayout",
+      "kind": "layout",
+      "destinations": [
+        {
+          "kind": "entry",
+          "entry": "split-screen-layout"
+        },
+        {
+          "kind": "variant",
+          "variant": "split-screen-layout--ratios",
+          "added": true
+        }
+      ]
+    },
+    {
+      "item": "StackLayout",
+      "kind": "layout",
+      "destinations": [
+        {
+          "kind": "variant",
+          "variant": "stack--dividers",
+          "added": true
+        }
+      ]
+    },
+    {
+      "item": "TabbedLayout",
+      "kind": "layout",
+      "destinations": [
+        {
+          "kind": "variant",
+          "variant": "tabs--scrollable",
+          "added": true
+        }
+      ]
+    },
+    {
+      "item": "ThemeExplorer",
+      "kind": "design-token",
+      "destinations": [
+        {
+          "kind": "variant",
+          "variant": "design-tokens--tree",
+          "added": true
+        }
+      ]
+    },
+    {
+      "item": "Theming",
+      "kind": "document",
+      "destinations": [
+        {
+          "kind": "check",
+          "entry": "dark-mode",
+          "check": 2,
+          "added": false
+        },
+        {
+          "kind": "check",
+          "entry": "dark-mode",
+          "check": 4,
+          "added": false
+        },
+        {
+          "kind": "check",
+          "entry": "design-tokens",
+          "check": 4,
+          "added": false
+        },
+        {
+          "kind": "not-brought-in",
+          "reason": "library-specific"
+        }
+      ]
+    },
+    {
+      "item": "ThreeColumnLayout",
+      "kind": "layout",
+      "destinations": [
+        {
+          "kind": "entry",
+          "entry": "holy-grail-layout"
+        },
+        {
+          "kind": "variant",
+          "variant": "holy-grail-layout--three-columns",
+          "added": true
+        }
+      ]
+    },
+    {
+      "item": "TimelineLayout",
+      "kind": "layout",
+      "destinations": [
+        {
+          "kind": "variant",
+          "variant": "timeline--alternating",
+          "added": true
+        }
+      ]
+    },
+    {
+      "item": "TransitionsDemo",
+      "kind": "design-token",
+      "destinations": [
+        {
+          "kind": "variant",
+          "variant": "animation-duration--named-durations",
+          "added": true
+        },
+        {
+          "kind": "variant",
+          "variant": "easing--named-curves",
+          "added": true
+        }
+      ]
+    },
+    {
+      "item": "TwitterClone",
+      "kind": "page-example",
+      "destinations": [
+        {
+          "kind": "entry",
+          "entry": "feed-layout"
+        },
+        {
+          "kind": "variant",
+          "variant": "feed-layout--social-timeline",
+          "added": true
+        }
+      ]
+    },
+    {
+      "item": "TwoColumnLayout",
+      "kind": "layout",
+      "destinations": [
+        {
+          "kind": "variant",
+          "variant": "columns--two-columns",
+          "added": true
+        }
+      ]
+    },
+    {
+      "item": "Typography",
+      "kind": "document",
+      "destinations": [
+        {
+          "kind": "check",
+          "entry": "type-scale",
+          "check": 6,
+          "added": true
+        },
+        {
+          "kind": "variant",
+          "variant": "type-scale--roles",
+          "added": false
+        }
+      ]
+    },
+    {
+      "item": "TypographyShowcase",
+      "kind": "design-token",
+      "destinations": [
+        {
+          "kind": "variant",
+          "variant": "type-scale--roles",
+          "added": true
+        }
+      ]
+    },
+    {
+      "item": "ZIndexVisualizer",
+      "kind": "design-token",
+      "destinations": [
+        {
+          "kind": "variant",
+          "variant": "z-index--named-layers",
+          "added": true
+        }
+      ]
     }
   ]
 }
