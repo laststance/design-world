@@ -234,8 +234,9 @@ Chromium, Firefox and WebKit at 390, 768 and 1280 px. It fails on any of:
 The 390 px width is opened as a phone: Chromium and WebKit with `isMobile` and `hasTouch` (a touch screen, so the
 pointer is coarse, as a phone's is), Firefox with `hasTouch` alone, since Playwright's Firefox has no mobile mode (its
 pointer is coarse, its layout viewport is not a phone's). A desktop window of that width has a fine pointer and read a
-page as sound that was wider than a phone's window (`DESIGN.md`, "Text and controls fit a phone"). The 768 and 1280 px
-widths stay desktop windows: a tablet's coarse pointer is read by `tests/site/touch.spec.ts` only.
+page as sound that was wider than a phone's window (`DESIGN.md`, "Text and controls fit a phone"). The 768 px width is
+opened as a tablet with `hasTouch` in all three engines (a coarse pointer, so touch-layout overflow and accessibility
+are measured there too); the 1280 px width stays a desktop window.
 
 A page with a problem is opened a second time. A fault that is there again fails the run. One that is gone (a
 deployment swapped the page's files while it loaded) is listed as flaky, and fails nothing. At the second look an answer

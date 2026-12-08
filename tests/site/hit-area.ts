@@ -98,8 +98,9 @@ type IsOn = (x: number, y: number) => boolean
  * to be enough is spread through whole, as without the option.
  *
  * A target that no finger can press is left out: a disabled or inert one, one the page does not draw, one that takes
- * no pointer event, one wholly off the screen (a skip link kept out of it until it takes the focus), and one whose box
- * is a pixel (an input that a label stands in for: its label is measured in its place).
+ * no pointer event (unless it is a hidden or pointer-none input whose live `<label>` draws the choice and takes the
+ * press, in which case each live label is measured in its place), one wholly off the screen (a skip link kept out of
+ * it until it takes the focus), and one whose box is a pixel with no label.
  *
  * A target inside an area that scrolls on its own (a row of tabs) is measured as a finger finds it once the area has
  * stopped. Bringing the target to the middle moves such an area, and the browser sends the area's scroll event with the
@@ -231,15 +232,35 @@ function measureInPage(
       ? [...target.labels].filter((label) => label instanceof HTMLElement)
       : []
 
+  /** Whether an element itself is drawn, not inert and takes pointer events. */
+  const takesPress = (element: Element): boolean =>
+    element.closest('[inert]') === null &&
+    element.checkVisibility({ visibilityProperty: true }) &&
+    getComputedStyle(element).pointerEvents !== 'none'
+
+  /**
+   * Lists the elements that take a press for one target: the target itself when it takes a press, or each live label
+   * that draws it when the target is a hidden or pointer-none input (such as `.sp input.vh`).
+   */
+  const pressTargetsOf = (target: Element): Element[] => {
+    // A disabled or inert control cannot be pressed, even through a label
+    if (target.matches(':disabled') || target.closest('[inert]') !== null) {
+      return []
+    }
+    // A target that takes pointer events itself is measured as one control, with its live labels
+    if (takesPress(target)) {
+      return [target]
+    }
+    // A hidden or pointer-none input is pressed through each live label that draws its choice
+    return labelsOf(target).filter(takesPress)
+  }
+
   /**
    * Whether no finger can press the target at all: it is disabled, inert, not drawn (`display` or `visibility`: a control
    * that fades out stays in the page, hidden, until it is wanted again), or takes no pointer event.
    */
   const isDead = (target: Element): boolean =>
-    target.matches(':disabled') ||
-    target.closest('[inert]') !== null ||
-    !target.checkVisibility({ visibilityProperty: true }) ||
-    getComputedStyle(target).pointerEvents === 'none'
+    target.matches(':disabled') || !takesPress(target)
 
   /** Whether a box lies, wholly or in part, on the screen. */
   const isOnScreen = (rect: DOMRect): boolean =>
@@ -668,7 +689,7 @@ function measureInPage(
       return null
     }
     bringToMiddle(target)
-    const labels = labelsOf(target)
+    const labels = labelsOf(target).filter(takesPress)
     // The places the target is drawn in: one for a box, one for each line of a link that breaks, and its labels'
     const shapes = [target, ...labels].flatMap((element) =>
       [...element.getClientRects()]
@@ -717,13 +738,14 @@ function measureInPage(
     }
   }
 
-  const targets =
+  const rawTargets =
     selector === null
       ? [root]
       : [
           ...(root.matches(selector) ? [root] : []),
           ...root.querySelectorAll(selector),
         ]
+  const targets = [...new Set(rawTargets.flatMap(pressTargetsOf))]
   // Each target is measured alone, scrolled to the middle of the screen
   return targets
     .map((target) => measure(target))

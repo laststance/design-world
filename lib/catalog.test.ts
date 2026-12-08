@@ -435,6 +435,7 @@ test('leaves out the Atlas index and every area index while the site has no entr
   // Assert
   expect(excludedPages).toEqual([
     'atlas/index.{md,mdx}',
+    'atlas/a-z.{md,mdx}',
     'atlas/components/index.{md,mdx}',
     'atlas/patterns/index.{md,mdx}',
     'atlas/interactions/index.{md,mdx}',
@@ -451,6 +452,8 @@ test('leaves out the Atlas index and every area index while the site has no entr
     'atlas/systems/index.{md,mdx}',
     'exhibitions/index.{md,mdx}',
     'systems/index.{md,mdx}',
+    'decisions/index.{md,mdx}',
+    'variants.{md,mdx}',
   ])
 })
 
@@ -481,6 +484,8 @@ test('keeps the Atlas index and the index of every live area', () => {
     'atlas/systems/index.{md,mdx}',
     'exhibitions/index.{md,mdx}',
     'systems/index.{md,mdx}',
+    'decisions/index.{md,mdx}',
+    'variants.{md,mdx}',
   ])
 })
 

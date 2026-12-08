@@ -1,0 +1,13 @@
+{
+  "id": "f-pattern--reading-scan",
+  "entry": "f-pattern",
+  "title": "Reading scan on dense text",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-09",
+  "keptBecause": "A dense article page with a toggleable F-shaped scan heat overlay comparing an unformatted wall of text against front-loaded headings and bullet points.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "f-pattern/reading-scan.html"
+}

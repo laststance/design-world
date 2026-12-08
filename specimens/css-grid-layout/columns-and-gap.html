@@ -524,9 +524,10 @@
   }
 
   /* A set of equal choices stands in one row where its card holds the whole row, and in one column below that, never two
-     and one: the basis is huge under the width of the row and nothing from it on, and each choice keeps its own width. */
+     and one: the basis is huge under the width of the row and 44px from it on, so a single digit keeps its hit area
+     and a longer choice keeps its own width. */
   .sp .row > label.pick {
-    flex: 0 1 calc((425px - 100%) * 999);
+    flex: 0 1 max(44px, calc((425px - 100%) * 999));
     min-width: max-content;
   }
 
@@ -538,14 +539,15 @@
     padding: 0 10px;
   }
   .sp .row.five > label.pick {
-    flex: 0 1 calc((260px - 100%) * 999);
+    flex: 0 1 max(44px, calc((260px - 100%) * 999));
   }
   .sp .row.three > label.pick {
-    flex: 0 1 calc((264px - 100%) * 999);
+    flex: 0 1 max(44px, calc((264px - 100%) * 999));
   }
   .sp .row.four > label.pick {
     flex: 0 1
       max(
+        44px,
         calc((240px - 100%) * 999),
         min(calc((430px - 100%) * 999), calc(50% - 4px))
       );
