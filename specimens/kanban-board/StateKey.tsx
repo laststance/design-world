@@ -76,7 +76,7 @@ const NAMED_STATES: readonly NamedState[] = [
     id: 'press',
     name: 'Press',
     description:
-      'A mouse button or a finger is down on the card: it turns darker and its border brighter.',
+      'A mouse button or a finger is down on the card: it turns darker.',
     sample: <SampleCard id="press" pinned="press" />,
   },
   {

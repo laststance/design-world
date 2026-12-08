@@ -53,6 +53,7 @@ function tile(page: Page, appId: string): Locator {
  */
 async function lookOf(locator: Locator): Promise<{
   background: string
+  filter: string
   outline: string
   border: string
   color: string
@@ -61,6 +62,7 @@ async function lookOf(locator: Locator): Promise<{
     const style = getComputedStyle(element)
     return {
       background: style.backgroundColor,
+      filter: style.filter,
       outline: `${style.outlineStyle} ${style.outlineWidth} ${style.outlineColor}`,
       border: `${style.borderTopStyle} ${style.borderTopColor}`,
       color: style.color,
@@ -255,6 +257,10 @@ test(
     expect(press.background).toBe(
       (await lookOf(page.locator('[data-sample="press"]'))).background,
     )
+    expect(press.filter).toBe(
+      (await lookOf(page.locator('[data-sample="press"]'))).filter,
+    )
+    expect(press.filter).toBe('brightness(0.82)')
     expect(open.background).toBe(
       (await lookOf(page.locator('[data-sample="open"]'))).background,
     )
@@ -443,7 +449,8 @@ test(
     expect(hover.background).toBe(
       (await lookOf(page.locator('[data-sample="hover"]').nth(0))).background,
     )
-    expect(alphaOf(press.background)).toBe(0.2)
+    expect(alphaOf(press.background)).toBe(0.1)
+    expect(press.filter).toBe('brightness(0.82)')
   },
 )
 

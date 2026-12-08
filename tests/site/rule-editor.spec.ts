@@ -354,13 +354,14 @@ test(
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.setViewportSize({ width: 1280, height: 800 })
     await openEditor(page)
-    /** What a state paints on a pop-up button: the surface, the border and the outline. */
+    /** What a state paints on a pop-up button: the surface, the border, the filter and the outline. */
     const paintOf = async (button: Locator): Promise<string[]> =>
       button.evaluate((element) => {
         const style = getComputedStyle(element)
         return [
           style.backgroundColor,
           style.borderTopColor,
+          style.filter,
           style.outlineStyle,
           style.outlineWidth,
           style.outlineColor,
@@ -385,13 +386,13 @@ test(
     const focus = await paintOf(popUpButton)
 
     // Assert
-    expect((await paintOf(sample('hover'))).slice(0, 2)).toEqual(
-      hover.slice(0, 2),
+    expect((await paintOf(sample('hover'))).slice(0, 3)).toEqual(
+      hover.slice(0, 3),
     )
-    expect((await paintOf(sample('press'))).slice(0, 2)).toEqual(
-      press.slice(0, 2),
+    expect((await paintOf(sample('press'))).slice(0, 3)).toEqual(
+      press.slice(0, 3),
     )
-    expect((await paintOf(sample('focus'))).slice(2)).toEqual(focus.slice(2))
+    expect((await paintOf(sample('focus'))).slice(3)).toEqual(focus.slice(3))
   },
 )
 

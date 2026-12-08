@@ -163,14 +163,24 @@
     text-underline-offset: 4px;
     cursor: pointer;
   }
+  .sp .link.is-visited {
+    color: #c8b0ff;
+  }
   .sp .link.is-hover {
+    border-radius: 4px;
+    background: rgba(124, 183, 255, 0.18);
     color: #b5d6ff;
     text-decoration-thickness: 3px;
   }
   @media (hover: hover) {
     .sp .link:hover {
+      border-radius: 4px;
+      background: rgba(124, 183, 255, 0.18);
       color: #b5d6ff;
       text-decoration-thickness: 3px;
+    }
+    .sp .link.is-visited:hover {
+      color: #e2d4ff;
     }
   }
   .sp .link:focus-visible,
@@ -180,10 +190,9 @@
   .sp .link:active,
   .sp .link.is-active {
     border-radius: 4px;
-    filter: brightness(0.82);
-  }
-  .sp .link.is-visited {
-    color: #c8b0ff;
+    background: #262626;
+    color: #ffffff;
+    text-decoration-thickness: 1px;
   }
   .sp .link[aria-disabled='true'] {
     color: #8a8a8a;

@@ -385,13 +385,14 @@
   }
   /* The press is a shade that every reader sees, and it differs from the hover */
   .cp-manual:active,
-  .cp-manual.is-press,
-  .cp-link:active,
+  .cp-manual.is-press {
+    background: rgba(27, 26, 31, 0.14);
+  }
+  .cp-link:active {
+    background: rgba(27, 26, 31, 0.12);
+  }
   .cp-dark:active {
     filter: brightness(0.82);
-  }
-  .cp-manual.is-press {
-    background: rgba(27, 26, 31, 0.1);
   }
   .cp-manual:focus-visible,
   .cp-manual.is-focus,

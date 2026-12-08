@@ -23,7 +23,7 @@ const ROW_CLASS = 'grid gap-1 border-t border-neutral-200 py-3 first:border-t-0'
 
 /** The button that shows or hides the cookies of a purpose: a row 40px high (44px on a touch screen) with a turning chevron. */
 const DISCLOSE_CLASS =
-  'group inline-flex min-h-10 any-pointer-coarse:min-h-11 w-fit min-w-36 items-center gap-1 rounded-md text-sm font-medium text-indigo-800 underline underline-offset-4 hover:text-indigo-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700 active:brightness-[0.82]'
+  'group inline-flex min-h-10 any-pointer-coarse:min-h-11 w-fit min-w-36 items-center gap-1 rounded-md text-sm font-medium text-indigo-800 underline underline-offset-4 hover:text-indigo-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700 active:bg-black/10 motion-safe:transition-[background-color,color] motion-safe:duration-150'
 
 /** The chevron of the disclosure: it turns over when the list is open, where motion is welcome. */
 const CHEVRON_CLASS =

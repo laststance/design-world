@@ -40,14 +40,14 @@ export const ROW_STATUS_CLASS =
  * circle a little paler; focus draws a white ring off its edge.
  */
 export const DOTS_BUTTON_CLASS =
-  'inline-flex size-11 shrink-0 items-center justify-center rounded-full text-neutral-300 hover:bg-white/10 hover:text-neutral-50 active:brightness-[0.82] data-popup-open:bg-white/20 data-popup-open:text-white data-popup-open:hover:bg-white/30 data-popup-open:active:bg-neutral-950 data-popup-open:active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[background-color,color] motion-safe:duration-150'
+  'inline-flex size-11 shrink-0 items-center justify-center rounded-full text-neutral-300 hover:bg-white/10 hover:text-neutral-50 active:brightness-[0.82] data-popup-open:bg-white/20 data-popup-open:text-white data-popup-open:hover:bg-white/30 data-popup-open:active:bg-neutral-950 data-popup-open:active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[background-color,color,filter] motion-safe:duration-150'
 
 /** The pinned look of each state of the dots button, on the samples of the state key. */
 export const PINNED_DOTS_CLASS = {
   rest: 'text-neutral-300',
   hover: 'bg-white/10 text-neutral-50',
   focus: 'text-neutral-300 outline-2 outline-offset-2 outline-white',
-  press: 'bg-white/25 text-white',
+  press: 'bg-white/10 text-neutral-50 brightness-[0.82]',
   open: 'bg-white/20 text-white',
 } as const
 
@@ -76,7 +76,7 @@ export const MENU_POPUP_CLASS =
 
 /** The shape of every menu item: 44 px tall so that a finger has a target, with its words and its reason at the two ends. */
 export const MENU_ITEM_CLASS =
-  'flex min-h-11 w-full cursor-default items-center justify-between gap-3 rounded-lg px-3 text-sm outline-none select-none motion-safe:transition-colors motion-safe:duration-150'
+  'flex min-h-11 w-full cursor-default items-center justify-between gap-3 rounded-lg px-3 text-sm outline-none select-none motion-safe:transition-[color,background-color,border-color,filter] motion-safe:duration-150'
 
 /**
  * The colours of an ordinary item. The keyboard and the pointer highlight it (`data-highlighted`); a disabled item is
@@ -119,7 +119,7 @@ export const EMPTY_TITLE_CLASS = 'text-base font-medium text-neutral-100'
 
 /** The control that restores the sample documents. */
 export const RESTORE_BUTTON_CLASS =
-  'inline-flex min-h-11 items-center justify-center rounded-full border border-white/15 bg-white/5 px-5 text-sm font-medium text-neutral-100 hover:bg-white/10 active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[background-color,color] motion-safe:duration-150'
+  'inline-flex min-h-11 items-center justify-center rounded-full border border-white/15 bg-white/5 px-5 text-sm font-medium text-neutral-100 hover:bg-white/10 active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[background-color,color,filter] motion-safe:duration-150'
 
 /** The pinned row of the chosen state on the key: the same look as a real row that was just chosen. */
 export const SAMPLE_ROW_CLASS =

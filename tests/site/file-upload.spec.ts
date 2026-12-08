@@ -150,6 +150,7 @@ async function paintOf(locator: Locator): Promise<Record<string, string>> {
       borderColor: style.borderTopColor,
       borderStyle: style.borderTopStyle,
       color: style.color,
+      filter: style.filter,
       outlineStyle: style.outlineStyle,
       outlineWidth: style.outlineStyle === 'none' ? '0px' : style.outlineWidth,
       outlineColor: style.outlineColor,
@@ -759,6 +760,7 @@ test('the pinned samples of rest and press look like the real button in the same
   // Assert
   expect(await paintOf(sample('rest'))).toEqual(rest)
   expect(await paintOf(sample('press'))).toEqual(press)
+  expect(press.filter).toBe('brightness(0.82)')
 })
 
 test('the pinned samples of uploading, done, error and just added look like the real rows in the same state, and no two states look alike', async ({

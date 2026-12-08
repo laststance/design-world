@@ -54,13 +54,13 @@ export const CONTROL_ICON_LAST_CLASS = 'pr-3.5'
  * (`data-pressed`) is white, a shade darker under the pointer and darker again while pressed.
  */
 export const CONTROL_CLASS =
-  'border-white/20 bg-white/5 text-neutral-100 hover:border-white/50 hover:bg-white/15 active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white data-disabled:cursor-not-allowed data-disabled:border-dashed data-disabled:border-white/15 data-disabled:bg-transparent data-disabled:text-neutral-400 data-disabled:hover:border-white/15 data-disabled:hover:bg-transparent data-disabled:active:border-white/15 data-disabled:active:bg-transparent data-pressed:border-white data-pressed:bg-white data-pressed:text-neutral-950 data-pressed:hover:bg-neutral-200 data-pressed:active:brightness-[0.82] data-pressed:active:bg-neutral-400 motion-safe:transition-colors motion-safe:duration-150'
+  'border-white/20 bg-white/5 text-neutral-100 hover:border-white/50 hover:bg-white/15 active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white data-disabled:cursor-not-allowed data-disabled:border-dashed data-disabled:border-white/15 data-disabled:bg-transparent data-disabled:text-neutral-400 data-disabled:hover:border-white/15 data-disabled:hover:bg-transparent data-disabled:active:border-white/15 data-disabled:active:bg-transparent data-pressed:border-white data-pressed:bg-white data-pressed:text-neutral-950 data-pressed:hover:bg-neutral-200 data-pressed:active:brightness-[0.82] data-pressed:active:bg-neutral-400 motion-safe:transition-[color,background-color,border-color,filter] motion-safe:duration-150'
 
 /** The pinned look of each state of a control, for the samples of the state key. */
 export const PINNED_CONTROL_CLASS = {
   rest: 'border-white/20 bg-white/5 text-neutral-100',
   hover: 'border-white/50 bg-white/15 text-neutral-100',
-  press: 'border-white/70 bg-neutral-950 text-neutral-100',
+  press: 'border-white/50 bg-white/15 text-neutral-100 brightness-[0.82]',
   focus:
     'border-white/20 bg-white/5 text-neutral-100 outline-2 outline-offset-2 outline-white',
   disabled: 'border-dashed border-white/15 bg-transparent text-neutral-400',

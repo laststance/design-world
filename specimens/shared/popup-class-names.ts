@@ -19,7 +19,7 @@ export const MENU_POPUP_CLASS =
  * (`data-disabled`) dims and cannot be chosen, though the keys still stop on it.
  */
 const ITEM_BASE_CLASS =
-  'flex min-h-10 any-pointer-coarse:min-h-11 cursor-default select-none items-center gap-2 rounded-lg px-3 py-1.5 outline-0 data-disabled:pointer-events-none data-disabled:text-neutral-500 data-highlighted:bg-white/10 data-highlighted:outline-2 data-highlighted:-outline-offset-2 data-highlighted:outline-white/70 motion-safe:transition-colors motion-safe:duration-150'
+  'flex min-h-10 any-pointer-coarse:min-h-11 cursor-default select-none items-center gap-2 rounded-lg px-3 py-1.5 outline-0 data-disabled:pointer-events-none data-disabled:text-neutral-500 data-highlighted:bg-white/10 data-highlighted:outline-2 data-highlighted:-outline-offset-2 data-highlighted:outline-white/70 motion-safe:transition-[color,background-color,border-color,filter] motion-safe:duration-150'
 
 /** A menu item that does something: neutral text. */
 export const MENU_ITEM_CLASS = `${ITEM_BASE_CLASS} text-neutral-100 data-highlighted:text-white data-highlighted:active:brightness-[0.82]`
@@ -51,7 +51,7 @@ export const MENU_TRIGGER_SHAPE_CLASS =
  * lighter again under the pointer, darker while pressed), with the focus ring the site's controls share. Only a look the
  * menu itself marks is added here.
  */
-export const MENU_TRIGGER_CLASS = `${MENU_TRIGGER_SHAPE_CLASS} border-white/15 bg-white/5 text-neutral-100 hover:bg-white/10 active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white data-popup-open:border-white/60 data-popup-open:bg-white/20 data-popup-open:hover:bg-white/25 data-popup-open:active:border-white/15 data-popup-open:active:bg-neutral-950 data-popup-open:active:brightness-[0.82] motion-safe:transition-colors motion-safe:duration-150`
+export const MENU_TRIGGER_CLASS = `${MENU_TRIGGER_SHAPE_CLASS} border-white/15 bg-white/5 text-neutral-100 hover:bg-white/10 active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white data-popup-open:border-white/60 data-popup-open:bg-white/20 data-popup-open:hover:bg-white/25 data-popup-open:active:border-white/15 data-popup-open:active:bg-neutral-950 data-popup-open:active:brightness-[0.82] motion-safe:transition-[color,background-color,border-color,filter] motion-safe:duration-150`
 
 /** The line under the live controls that says in words what the last action did (a live region). */
 export const STATUS_LINE_CLASS =
@@ -70,7 +70,7 @@ export const PINNED_MENU_TRIGGER_CLASS = {
   hover: 'border-white/15 bg-white/10 text-neutral-100',
   focus:
     'border-white/15 bg-white/5 text-neutral-100 outline-2 outline-offset-2 outline-white',
-  press: 'border-white/15 bg-white/20 text-neutral-100',
+  press: 'border-white/15 bg-white/10 text-neutral-100 brightness-[0.82]',
   open: 'border-white/60 bg-white/20 text-neutral-100',
 } as const
 

@@ -42,7 +42,7 @@ export const POSTER_PINNED_CLASS = {
  * the give ease over 150ms, and the transition names its properties.
  */
 export const FEATURED_BUTTON_CLASS =
-  'inline-flex h-11 min-w-11 cursor-pointer items-center justify-center rounded-lg border px-5 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[background-color,border-color,scale] motion-safe:duration-150 motion-safe:active:scale-[0.96]'
+  'inline-flex h-11 min-w-11 cursor-pointer items-center justify-center rounded-lg border px-5 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[background-color,border-color,scale,filter] motion-safe:duration-150 motion-safe:active:scale-[0.96]'
 
 /**
  * The play button's paint: white, a shade darker under the mouse, and darker still while pressed. White cannot get lighter,
@@ -61,7 +61,7 @@ export const TAB_BAR_CLASS =
 
 /** A tab of the bar. */
 export const TAB_CLASS =
-  'inline-flex h-12 cursor-pointer items-center justify-center text-sm font-medium text-white/90 hover:bg-white/10 active:brightness-[0.82] data-[selected=true]:text-emerald-300 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+  'inline-flex h-12 cursor-pointer items-center justify-center text-sm font-medium text-white/90 hover:bg-white/10 active:brightness-[0.82] data-[selected=true]:text-emerald-300 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white motion-safe:transition-[color,background-color,border-color,filter] motion-safe:duration-150'
 
 /**
  * The strip that says what is showing, with a Close button. Its 10px of room above and below the 44px button, with the

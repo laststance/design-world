@@ -448,7 +448,7 @@ test(
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.setViewportSize({ width: 1280, height: 800 })
     await openBoard(page)
-    /** What a state paints on a card: the surface, the border and the outline. */
+    /** What a state paints on a card: the surface, the border, the outline, the opacity and the filter. */
     const paintOf = async (card: Locator): Promise<string[]> =>
       card.evaluate((element) => {
         const style = getComputedStyle(element)
@@ -460,6 +460,7 @@ test(
           style.outlineWidth,
           style.outlineColor,
           style.opacity,
+          style.filter,
         ]
       })
     const outline = page.getByRole('button', { name: 'Write the outline' })
@@ -481,7 +482,7 @@ test('each pinned sample of the key looks like a real card in the same state: re
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.setViewportSize({ width: 1280, height: 800 })
   await openBoard(page)
-  /** What a state paints on a card: the surface, the border and the outline. */
+  /** What a state paints on a card: the surface, the border, the outline, the opacity and the filter. */
   const paintOf = async (card: Locator): Promise<string[]> =>
     card.evaluate((element) => {
       const style = getComputedStyle(element)
@@ -493,11 +494,12 @@ test('each pinned sample of the key looks like a real card in the same state: re
         style.outlineWidth,
         style.outlineColor,
         style.opacity,
+        style.filter,
       ]
     })
-  /** What a state paints apart from the focus ring: the surface, the border and the opacity. */
+  /** What a state paints apart from the focus ring: the surface, the border, the opacity and the filter. */
   const surfaceOf = (paint: string[]): string[] =>
-    paint.filter((_, index) => index < 3 || index === 6)
+    paint.filter((_, index) => index < 3 || index >= 6)
   const sample = (name: string): Locator =>
     page.locator(`[data-sample="${name}"]`)
   const outline = page.getByRole('button', { name: 'Write the outline' })
@@ -562,6 +564,7 @@ test('no two samples of the key look alike: each state differs from the others i
           style.borderTopStyle,
           style.outlineStyle,
           style.opacity,
+          style.filter,
         ].join(' | ')
       })
 

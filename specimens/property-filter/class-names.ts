@@ -52,13 +52,13 @@ export const ACTION_BASE_CLASS =
  * press, a white outline for the keyboard, and a dimmed, still look once they are disabled.
  */
 export const ACTION_CLASS =
-  'border-white/20 bg-white/5 hover:bg-white/10 active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white data-disabled:pointer-events-none data-disabled:border-white/10 data-disabled:bg-transparent data-disabled:text-neutral-400 motion-safe:transition-colors motion-safe:duration-150'
+  'border-white/20 bg-white/5 hover:bg-white/10 active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white data-disabled:pointer-events-none data-disabled:border-white/10 data-disabled:bg-transparent data-disabled:text-neutral-400 motion-safe:transition-[color,background-color,border-color,filter] motion-safe:duration-150'
 
 /** The pinned look of a button in each state, for the samples of the state key. */
 export const PINNED_ACTION_CLASS = {
   rest: 'border-white/20 bg-white/5',
   hover: 'border-white/20 bg-white/10',
-  press: 'border-white bg-white/5',
+  press: 'border-white/20 bg-white/10 brightness-[0.82]',
 } as const
 
 /** The list of chips. */
