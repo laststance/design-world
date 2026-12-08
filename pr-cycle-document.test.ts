@@ -261,3 +261,16 @@ test('DESIGN.md holds the patterns of the code under Patterns, each with a headi
   ])
   expect(filesMissing).toEqual([])
 })
+
+test('PR_CYCLE.md asks every entry for at least ten English and ten Japanese describedAs phrases', () => {
+  // Arrange
+  const cycle = readFileSync('PR_CYCLE.md', 'utf8').replace(/\s+/gu, ' ')
+
+  // Act
+  const hasTenOfEach = cycle.includes(
+    '10 to 20 `describedAs` and 10 to 20 `describedAsJa`',
+  )
+
+  // Assert
+  expect(hasTenOfEach).toBe(true)
+})

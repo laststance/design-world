@@ -78,6 +78,24 @@ test('the catalog holds at least 400 live entries, and every live entry has a on
   expect(entriesWhoseDefinitionIsNotOneSentence).toEqual([])
 })
 
+test('every live entry holds at least ten English and ten Japanese phrases, so that no new entry arrives thin in the search', () => {
+  // Arrange
+  const catalog = catalogOnce()
+
+  // Act
+  const entries = shownEntries(catalog)
+  const thinEnglish = entries
+    .filter((entry) => entry.describedAs.length < 10)
+    .map((entry) => `${entry.id} (${entry.describedAs.length})`)
+  const thinJapanese = entries
+    .filter((entry) => entry.describedAsJa.length < 10)
+    .map((entry) => `${entry.id} (${entry.describedAsJa.length})`)
+
+  // Assert
+  expect(thinEnglish).toEqual([])
+  expect(thinJapanese).toEqual([])
+})
+
 test('the first decision on disk compares the overlay drawer with the push drawer, each with the condition that favours it, names five sources with what to look for in each, and has six checks of one sentence each', () => {
   // Arrange
   const catalog = catalogOnce()
