@@ -407,8 +407,8 @@ A reference site about interface design for developers who build UI with a codin
   - `decision/`: the decision page (`DecisionPage.astro`, `decision-view.ts`, `decision-markdown.ts`,
     `decision-pages.ts`, `article-sections.ts`).
   - `indexes/`: the derived lists of the home page and the indexes, and their Markdown copies; also the Decisions index
-    (`DecisionsIndex.astro`, `decisions-index.ts`) and the A to Z index (`AToZ.astro`, `a-to-z.ts`), whose opening
-    (`index-page.css`) every index page of the whole width shares.
+    (`DecisionsIndex.astro`, `decisions-index.ts`) and the A to Z index (`AToZ.astro`, `a-to-z.ts`), which open with
+    `page-opening/page-opening.css` at the left (`index-page.css` holds the rest every index page of the whole width shares).
   - `home/`: the home page's body (`HomePage.astro`, `home-view.ts`): the opening (with the search field of
     `page-opening/`), the stage "Try the parts" (`HomeParts.astro`, `home-parts-view.ts`, `home-parts.ts`: six native
     controls named from their entries, framework-free, nothing from `specimens/`; `DESIGN.md`, "Home's parts"), the areas

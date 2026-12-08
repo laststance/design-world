@@ -1,6 +1,6 @@
 /* The Variants index (`VariantsIndex.astro`): the controls that filter, and under them every variant as a tile, a
-   picture, a title and one meta line in one link, with no card round them. The opening is the index pages' own
-   (`../indexes/index-page.css`). The rules carry the page's root to outrank Blume's article styles. */
+   picture, a title and one meta line in one link, with no card round them. The opening is the one of every page of the
+   whole width (`../page-opening/page-opening.css`). The rules carry the page's root to outrank Blume's article styles. */
 
 /* The resets come first; each class rule below has the same weight and so wins by coming later. */
 .variants-page[data-variants-page]
@@ -116,6 +116,14 @@
 /* The filter island hides a tile with the attribute, which a rule that sets a display would outrank. */
 [data-variants-page] .variants-tile[hidden] {
   display: none;
+}
+
+/* "Show more" under a long list, in the middle, 32px under the last row: the island puts it here while the filters keep
+   more tiles than the window holds. The place takes no room while it is empty. */
+[data-variants-page] .variants-more:not(:empty) {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--space-32);
 }
 
 [data-variants-page] .variants-link {

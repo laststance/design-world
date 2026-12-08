@@ -15,6 +15,7 @@
 import { loadCatalog } from '../../lib/catalog.ts'
 import './a-to-z.css'
 import { A_TO_Z_TITLE, aToZView } from './a-to-z.ts'
+import '../page-opening/page-opening.css'
 import './index-page.css'
 import { NOTHING_PUBLISHED } from './index-lists.ts'
 
@@ -22,9 +23,9 @@ const view = aToZView(loadCatalog())
 ---
 
 <div class="index-page a-to-z-page" data-a-to-z-page data-index-page>
-  <div class="index-opening not-prose">
-    <h1 class="index-title">{A_TO_Z_TITLE}</h1>
-    <p class="index-lead">{view.lead}</p>
+  <div class="page-opening page-opening-start not-prose" data-page-opening>
+    <h1 class="page-title">{A_TO_Z_TITLE}</h1>
+    <p class="page-lead">{view.lead}</p>
   </div>
   {view.groups.length > 0 ? (
     <>

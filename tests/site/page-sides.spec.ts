@@ -125,6 +125,7 @@ for (const { width, side } of WINDOWS.filter(({ width }) => width < 640)) {
     // Act
     await page.goto('/no-such-page')
     const field = await page
+      .locator('[data-not-found-page]')
       .getByRole('button', { name: 'Search or describe a UI' })
       .evaluate((button) => {
         const box = button.getBoundingClientRect()

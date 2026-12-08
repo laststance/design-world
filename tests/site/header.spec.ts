@@ -144,6 +144,38 @@ test('the top bar holds the site’s name, the search field with the key that op
   )
 })
 
+test('the search field says that it takes a description: its name at 390, and its name as its word, whole beside the key, at 768 and 1280', async ({
+  page,
+}) => {
+  // Arrange
+  const readings: string[] = []
+
+  // Act
+  // The three widths the issue names: a phone, where the field is its button, a tablet and a desktop
+  for (const width of [390, 768, 1280]) {
+    await page.setViewportSize({ width, height: 800 })
+    await page.goto('/atlas/components/drawer')
+    readings.push(
+      await page.locator('[data-blume-search-open]').evaluate((field) => {
+        const word = getComputedStyle(field, '::before').content
+        return [
+          String(window.innerWidth),
+          field.getAttribute('aria-label') ?? 'no name',
+          word === 'none' || word === 'normal' ? 'no word' : word,
+          field.scrollWidth <= field.clientWidth ? 'whole' : 'cut',
+        ].join(' | ')
+      }),
+    )
+  }
+
+  // Assert
+  expect(readings).toEqual([
+    '390 | Search or describe a UI | no word | whole',
+    '768 | Search or describe a UI | "Search or describe a UI" | whole',
+    '1280 | Search or describe a UI | "Search or describe a UI" | whole',
+  ])
+})
+
 test("the search field opens Blume's search", async ({ page }) => {
   // Arrange
   await page.setViewportSize({ width: 1440, height: 900 })

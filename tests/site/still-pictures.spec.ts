@@ -4,6 +4,7 @@ import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
 import { pressTab } from './tab-key.ts'
+import { showEveryVariant } from './variants-show-more.ts'
 
 /**
  * The stills the Atlas index and the Variants index draw as pictures (`DESIGN.md`, "Image outline" and "A still in a
@@ -59,7 +60,7 @@ function cropOfStill(stillAddress: string): {
 
 /**
  * Opens a page at a width and waits until the blocks of its arrival have settled, so that a tile is measured where it
- * stays.
+ * stays. On the Variants index it shows every tile, past the first window.
  *
  * @param page - The browser's page.
  * @param address - The page's address.
@@ -72,6 +73,10 @@ async function openAt(
 ): Promise<void> {
   await page.setViewportSize({ width, height: WINDOW_HEIGHT_PX })
   await page.goto(address)
+  // The Variants index shows one window of its tiles at first: every still is read, so every tile is asked for
+  if (address === '/variants') {
+    await showEveryVariant(page)
+  }
   await page.evaluate(async () => {
     await Promise.allSettled(
       document

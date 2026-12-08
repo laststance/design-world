@@ -4,6 +4,7 @@ import type { Page } from '@playwright/test'
 import { entryStates } from './content-state.ts'
 import { recordedVariants } from './recorded-variants.ts'
 import { pressTab } from './tab-key.ts'
+import { showEveryVariant } from './variants-show-more.ts'
 
 /** Every variant as its file describes it: the build lists one tile for each. */
 const VARIANTS = recordedVariants()
@@ -14,8 +15,8 @@ const AREA_OF_ENTRY = new Map(
 )
 
 /**
- * Opens the Variants index and waits until its controls answer: an island that has not started would leave the
- * toggles looking pressable and doing nothing.
+ * Opens the Variants index, waits until its controls answer (an island that has not started would leave the toggles
+ * looking pressable and doing nothing), and shows every tile the address's filters keep, past the first window.
  *
  * @param page - The browser's page.
  * @param search - The query the address carries, with its `?`; none for the plain page.
@@ -23,6 +24,7 @@ const AREA_OF_ENTRY = new Map(
 async function openVariants(page: Page, search = ''): Promise<void> {
   await page.goto(`/variants${search}`)
   await expect(page.locator('astro-island[ssr]')).toHaveCount(0)
+  await showEveryVariant(page)
 }
 
 /**
@@ -195,6 +197,7 @@ test('the list of areas keeps the variants of the entries in one area, and "All 
   await areas.selectOption('layout')
   const idsInLayout = await shownIds(page)
   await areas.selectOption('')
+  await showEveryVariant(page)
 
   // Assert
   expect(idsInLayout.toSorted()).toEqual(
@@ -225,6 +228,7 @@ test('the three filters narrow one another, and "Clear filters" gives every vari
   const idsNarrowed = await shownIds(page)
   const addressNarrowed = page.url()
   await page.getByRole('button', { name: 'Clear filters' }).click()
+  await showEveryVariant(page)
 
   // Assert
   expect(idsNarrowed.toSorted()).toEqual(
@@ -258,6 +262,7 @@ test('a filter that matches nothing says "0 variants" and offers "Clear filters"
   await expect(zero).toBeVisible()
   const countBefore = await page.locator('[data-variant-tile]:visible').count()
   await page.getByRole('button', { name: 'Clear filters' }).click()
+  await showEveryVariant(page)
 
   // Assert
   expect(countBefore).toBe(0)
@@ -528,6 +533,60 @@ test('the list of areas keeps the double ring of the focus mark when the keyboar
   })
 })
 
+test('a long list shows its first 120 tiles and "Show more" under them, which shows 120 more and moves the focus to the first of them', async ({
+  page,
+}) => {
+  // Arrange
+  await page.goto('/variants')
+  await expect(page.locator('astro-island[ssr]')).toHaveCount(0)
+  const tiles = page.locator('[data-variant-tile]:visible')
+  const more = page
+    .locator('[data-variants-more]')
+    .getByRole('button', { name: 'Show more' })
+  const countAtFirst = await tiles.count()
+
+  // Act
+  await more.focus()
+  await page.keyboard.press('Enter')
+
+  // Assert
+  expect(countAtFirst).toBe(120)
+  await expect(tiles).toHaveCount(240)
+  // The first tile the press brought has the focus: the reader goes on where the list went on
+  const focusedTile = await page.evaluate(
+    () =>
+      document.activeElement
+        ?.closest('[data-variant-tile]')
+        ?.getAttribute('data-variant-id') ?? null,
+  )
+  const ids = await tiles.evaluateAll((shown) =>
+    shown.map((tile) => tile.getAttribute('data-variant-id') ?? ''),
+  )
+  expect(focusedTile).toBe(ids[120])
+})
+
+test('a filtered address paints only the tiles it keeps from the first frame, before the island has started', async ({
+  page,
+}) => {
+  // Arrange
+  const desktop = VARIANTS.filter(({ platform }) => platform === 'desktop')
+  // The island's script never comes, so what shows is what the head line and the page's style alone paint
+  await page.route('**/_astro/*.js', async (route) => {
+    await route.abort()
+  })
+
+  // Act
+  await page.goto('/variants?platform=desktop')
+  const ids = await shownIds(page)
+
+  // Assert
+  expect(ids.toSorted()).toEqual(desktop.map(({ id }) => id).toSorted())
+  await expect(page.locator('html')).toHaveAttribute(
+    'data-variants-platform',
+    'desktop',
+  )
+})
+
 test.describe('on a touch screen', () => {
   test.use({ hasTouch: true, viewport: { width: 390, height: 844 } })
 
@@ -542,6 +601,7 @@ test.describe('on a touch screen', () => {
     await page.getByRole('button', { name: /^Desktop/u }).tap()
     const idsFiltered = await shownIds(page)
     await page.getByRole('button', { name: 'Clear filters' }).tap()
+    await showEveryVariant(page)
 
     // Assert
     expect(idsFiltered.toSorted()).toEqual(

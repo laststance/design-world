@@ -1,8 +1,9 @@
 /* The opening of a page in the frame of the whole width: what kind of page this is, its name as the page's one
    headline, what it is in one sentence and, under them, how much the page holds. The decision page, the system page and
    the systems' index share it, so that the pages that open alike look alike. A page adds the parts that are its own
-   (its pills, its actions) beside these, and the home page, the Atlas index and the "Page not found" page, the front doors, open with it too. Each rule carries the opening's root to outrank Blume's article styles, which
-   ignore `not-prose`. */
+   (its pills, its actions) beside these, and the home page, the Atlas index and the "Page not found" page, the front doors, open with it too. The
+   indexes that list (Decisions, Variants, A to Z) open with it at the left (`page-opening-start`). Each rule carries the
+   opening's root to outrank Blume's article styles, which ignore `not-prose`. */
 
 /* The resets come first; each class rule below has the same weight and so wins by coming later. */
 .page-opening[data-page-opening] :where(h1, p, ul) {
@@ -90,6 +91,22 @@
   [data-page-opening] .page-facts:has(> li:nth-child(4)) li::before {
     content: none;
   }
+}
+
+/* An index that lists (Decisions, Variants, A to Z) opens at the left, over its list: no kicker above the headline, so
+   the headline starts at the opening's top, and a lead set at the left is wrapped for the reading (`pretty`), where a
+   centred one is balanced. */
+[data-page-opening].page-opening-start {
+  justify-items: start;
+  text-align: start;
+}
+
+[data-page-opening].page-opening-start .page-title {
+  margin-top: 0;
+}
+
+[data-page-opening].page-opening-start .page-lead {
+  text-wrap: pretty;
 }
 
 /* The page's actions under its facts, in the middle: the pills that lead on from the opening. A page has one white

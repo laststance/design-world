@@ -8,11 +8,12 @@ import { SEARCH_PROMPT, SITE_NAME } from '../lib/site.ts'
 import { areaTileStyle } from './area-tiles.ts'
 
 /**
- * The words of the search dialog that Blume words for documentation ("Search docs", "Search documentation…",
- * "Popular"), said for this site: the dialog names itself, invites a name or a description, and calls the list it shows
- * before a word is typed what it is, the areas to browse.
+ * The words of the search dialog that Blume words for documentation ("Search", "Search docs", "Search documentation…",
+ * "Popular"), said for this site: the top bar's field and the dialog invite a name or a description, the dialog names
+ * itself, and the list it shows before a word is typed is called what it is, the areas to browse.
  */
 const DIALOG_WORDS = {
+  button: SEARCH_PROMPT,
   label: `Search ${SITE_NAME}`,
   placeholder: SEARCH_PROMPT,
   popular: 'Browse by area',
@@ -58,13 +59,15 @@ interface SearchMiss {
 }
 
 /**
- * Gives the search dialog the site's own words in place of Blume's documentation words, so that the dialog asks for a
- * name or a description and names what it lists.
+ * Gives the search dialog and the top bar's field the site's own words in place of Blume's documentation words, so
+ * that both ask for a name or a description (the field's name is its visible word, and its tooltip's), and the dialog
+ * names what it lists.
  *
  * {@link SiteHeader} calls it while a page renders, with the strings Blume passes the header.
  *
  * @param strings - The dialog's strings as Blume passes them to the header; none when the page has no search.
- * @returns The same strings with the site's `label`, `placeholder` and `popular` words; `undefined` when given none.
+ * @returns The same strings with the site's `button`, `label`, `placeholder` and `popular` words; `undefined` when given
+ *   none.
  *
  * @example
  * ```ts

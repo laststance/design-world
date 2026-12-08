@@ -76,8 +76,9 @@ time out instead of taking its token.
 
 - **Top bar** (`components/SiteHeader.astro`, as high as `--header-height` says: 4rem, 64px): the site's name at the
   left, then the live sections, then at the right the search field (Blume's search button shown as a field, from 640px
-  with the key that opens it at its end: ⌘K, or Ctrl K off an Apple device; from 64rem to 72rem it is the 44px button
-  alone, since the seven sections need 560px of the bar there and the field 210px more than the bar has) and a dark
+  with the key that opens it at its end: ⌘K, or Ctrl K off an Apple device; it says what it takes, "Search or describe a
+  UI", which is also its name, 256px wide; from 64rem to 74rem it is the 44px button alone, since the seven sections need
+  560px of the bar there and the field 256px more than the bar has) and a dark
   grey "GitHub" pill. The current section has heavier type and a 2px white bar at the bar's lower edge, under its
   words. **Every control of the bar is a pill** ("The pill"): the name and the sections are pills with no ground of
   their own (`pill pill-bare`: transparent, 12px of side that a negative margin gives back, so that the bar's words
@@ -98,10 +99,10 @@ time out instead of taking its token.
   own margin for the rest), which leaves 4px between the name's box and Menu's; from 64rem the bar's gap is 40px, which
   leaves 16px between the name's box and the first section's, and the sections' own 32px leave 8px between two. The
   bar holds its parts at their natural width: a list of sections that is squeezed makes its pills overlap (they did, by
-  10px at 1024, when the seven sections and the 210px field needed 1,119px of window), so a part that does not fit
-  gives way (the search field to its button from 64rem to 72rem) and is never squeezed.
+  10px at 1024, when the seven sections and the 210px field needed 1,119px of window; the 256px field needs 1,177px), so
+  a part that does not fit gives way (the search field to its button from 64rem to 74rem) and is never squeezed.
   `tests/site/header-clearance.spec.ts` measures the gap of every neighbouring pair and the window's edge at every
-  width where the bar's layout changes (320, 360, 375, 400, 640, 64rem, 72rem) and at a step of 8px between them.
+  width where the bar's layout changes (320, 360, 375, 400, 640, 64rem, 74rem) and at a step of 8px between them.
 - **Below 64rem** (1024px, or more for a reader whose browser has larger letters: the width from which Blume shows
   its navigation drawer as the sidebar) the section links move behind a "Menu" pill, which opens the full-screen
   menu: it covers the whole window under the top bar, edge to edge, and has two parts. At its top stand the sections,
@@ -578,7 +579,8 @@ text on it) over its title and one meta line (kind, day, number of pieces); the 
 
 Decisions (`/decisions`), Variants (`/variants`) and A to Z (`/atlas/a-z`) stand in the frame at the whole width, like a
 decision. Each opens the same way, at the left: the page's one headline (the documentation title step, the display step
-from 64rem) and one sentence under it (17px, the second grey, at the measure). With nothing published a page says
+from 64rem) and one sentence under it (17px, the second grey, at the measure): the opening of every page of the whole
+width (`features/page-opening/page-opening.css`), set at the left (`page-opening-start`). With nothing published a page says
 "Nothing is published yet." in the place of its list, and the top bar links to it only while it has something to list.
 
 - **Decisions**: a calm dated list under a hairline. A row has the day (14px, the second grey) with what the decision
@@ -2278,7 +2280,10 @@ on a page of the build that says the old words.
 
 A pill with an icon at its start has 14px before the icon and 16px after its words: the icon is a mark, not text, so
 its side is a little lighter (an optical 2px). A pill whose words change in place ("Copy page" to "Copied!") keeps
-one width, so that nothing beside it moves.
+one width, so that nothing beside it moves. Its icon says the outcome too: a check with "Copied!", and the copy icon
+still with "Copy failed" (`features/page-actions/copy-state.ts` tells the two apart by the words Blume flashes). The
+check stands over the copy icon, so the width holds; the two cross-fade and scale over `--dur-hint`, and swap at once
+for a reader who asked for less motion.
 
 ## Hit areas
 
