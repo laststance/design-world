@@ -4,6 +4,7 @@ import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
 import { axeResultsOf } from './axe-results.ts'
+import { hitAreaOf } from './hit-area.ts'
 import { pressTab } from './tab-key.ts'
 
 /** The page of the whiteboard specimen, which the tests open on their own. */
@@ -380,6 +381,45 @@ test('the wheel without Ctrl or Cmd does not zoom the canvas', async ({
   expect(await cameraOf(page)).toEqual({ x: 0, y: 0, zoom: 1 })
 })
 
+test('Safari trackpad pinch gesture events zoom about the pointer and prevent page zoom', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await openBoard(page)
+  const note = shipNoteOf(page)
+  const before = await boxOf(note)
+  const pointer = { x: before.x + 30, y: before.y + 30 }
+
+  // Act
+  const prevented = await page.evaluate(({ x, y }) => {
+    const viewport = document.querySelector('[data-canvas]')
+    const send = (type: string, scale: number): boolean => {
+      const event = new Event(type, { bubbles: true, cancelable: true })
+      Object.defineProperties(event, {
+        scale: { value: scale },
+        clientX: { value: x },
+        clientY: { value: y },
+      })
+      viewport?.dispatchEvent(event)
+      return event.defaultPrevented
+    }
+    return [
+      send('gesturestart', 1),
+      send('gesturechange', 1.25),
+      send('gesturechange', 1.5),
+      send('gestureend', 1.5),
+    ]
+  }, pointer)
+
+  // Assert
+  expect(prevented).toEqual([true, true, true, true])
+  expect((await cameraOf(page)).zoom).toBeCloseTo(1.5, 2)
+  const after = await boxOf(note)
+  expect((pointer.x - after.x) / after.width).toBeCloseTo(30 / 160, 2)
+  expect((pointer.y - after.y) / after.height).toBeCloseTo(30 / 120, 2)
+})
+
 test('the zoom buttons step the level by a quarter and show it as a number, Reset view goes home, and Show all frames every object', async ({
   page,
 }) => {
@@ -743,6 +783,38 @@ test('content far from the start stays reachable: it starts out of sight, Show a
   expect(focusedName).toBe('Sticky note: Far corner')
   expect(shownByTab).toBe(true)
   expect(farAway).toEqual({ x: -7680, y: 0, zoom: 1 })
+})
+
+test('Tabbing to a far-off object pre-pans the camera so the surrounding page does not scroll away from the canvas top', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await openBoard(page)
+  const scroller = page.locator('main')
+  const canvas = canvasOf(page)
+  await canvas.focus()
+  await pressTab(page)
+  await pressTab(page)
+  await expect(
+    page.getByRole('button', { name: 'Shape: Ellipse 1' }),
+  ).toBeFocused()
+  const scrollTopBefore = await scroller.evaluate(
+    (element) => element.scrollTop,
+  )
+  const canvasTopBefore = (await boxOf(canvas)).y
+
+  // Act
+  await pressTab(page)
+  const scrollTopAfter = await scroller.evaluate((element) => element.scrollTop)
+  const canvasTopAfter = (await boxOf(canvas)).y
+
+  // Assert
+  await expect(
+    page.getByRole('button', { name: 'Sticky note: Far corner' }),
+  ).toBeFocused()
+  expect(scrollTopAfter).toBe(scrollTopBefore)
+  expect(canvasTopAfter).toBe(canvasTopBefore)
 })
 
 test('an object added far from the start, after a long pan, is where the view is, and Show all brings every object back into view', async ({
@@ -1410,6 +1482,35 @@ test.describe('with a touch screen', () => {
         ([width = 0, height = 0]) => width >= 44 && height >= 44,
       ),
     ).toBe(true)
+  })
+
+  test('at the smallest zoom (25 percent) every object keeps a 44 by 44 px hit area that a finger can tap to select', async ({
+    page,
+  }) => {
+    // Arrange
+    await openBoard(page)
+    const zoomOut = page.getByRole('button', { name: 'Zoom out' })
+    // Ten steps out reach the 25 percent floor
+    for (let step = 0; step < 10; step += 1) {
+      await zoomOut.tap()
+    }
+    await expect(page.locator('[data-zoom-level]')).toHaveText('Zoom 25%')
+
+    // Act
+    const noteArea = await hitAreaOf(shipNoteOf(page))
+    const ellipse = page.getByRole('button', { name: 'Shape: Ellipse 1' })
+    const ellipseArea = await hitAreaOf(ellipse)
+    const ellipseBox = await boxOf(ellipse)
+    // Tap just above the drawn 24 px ellipse, inside its stretched 44 px hit area
+    await page.touchscreen.tap(
+      ellipseBox.x + ellipseBox.width / 2,
+      ellipseBox.y - 6,
+    )
+
+    // Assert
+    expect(noteArea?.isEnough).toBe(true)
+    expect(ellipseArea?.isEnough).toBe(true)
+    await expect(ellipse).toHaveAttribute('aria-pressed', 'true')
   })
 
   test(

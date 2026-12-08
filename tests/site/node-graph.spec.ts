@@ -1237,6 +1237,58 @@ test('a mouse press on a node that is half outside the sideways scroller at 390 
   await expect(titleOf(page, 'mix-1')).toHaveAttribute('aria-pressed', 'true')
 })
 
+test('dragging a node or a line near the right edge of the narrow canvas scrolls the canvas automatically across its full width', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 390, height: 844 })
+  await openGraph(page)
+  const scroller = page.locator('[data-specimen-overlay]')
+  const scrollerBox = await scroller.boundingBox()
+  // A scroller must be visible to measure its right edge
+  if (scrollerBox === null) {
+    throw new Error('The scroller has no box on the screen.')
+  }
+  const nearRightEdgeX = scrollerBox.x + scrollerBox.width - 8
+  const startNode = await centerOf(titleOf(page, 'tone-2'))
+
+  // Act
+  await page.mouse.move(startNode.x, startNode.y)
+  await page.mouse.down()
+  await page.mouse.move(nearRightEdgeX, startNode.y, { steps: 10 })
+  await expect
+    .poll(async () => scroller.evaluate((element) => element.scrollLeft))
+    .toBeGreaterThan(100)
+  await page.mouse.up()
+  const nodeAfterScroll = (await nodePlaces(page))['tone-2']
+
+  // Reset scroll to the start, delete line-2 so Speaker 1 input is free, and drag a line from Tone 2 across the scrolled canvas
+  await openGraph(page)
+  await page
+    .getByRole('button', { name: 'Line from Mix 1 output to Speaker 1 input' })
+    .focus()
+  await page.keyboard.press('Delete')
+  await scroller.evaluate((element) => {
+    element.scrollLeft = 0
+  })
+  const startPort = await centerOf(portOf(page, 'tone-2:out'))
+  await page.mouse.move(startPort.x, startPort.y)
+  await page.mouse.down()
+  await page.mouse.move(nearRightEdgeX, startPort.y, { steps: 10 })
+  await expect
+    .poll(async () => scroller.evaluate((element) => element.scrollLeft))
+    .toBeGreaterThan(150)
+  const speakerIn = await centerOf(portOf(page, 'speaker-1:in'))
+  await page.mouse.move(speakerIn.x, speakerIn.y, { steps: 8 })
+  await page.mouse.up()
+
+  // Assert
+  expect(nodeAfterScroll?.x ?? 0).toBeGreaterThan(280)
+  await expect(statusOf(page)).toHaveText(
+    'Joined Tone 2 output to Speaker 1 input.',
+  )
+})
+
 test('Tab to a node that is half outside the sideways scroller at 390 px slides the canvas until the whole node shows', async ({
   page,
 }) => {

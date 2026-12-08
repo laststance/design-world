@@ -735,6 +735,40 @@ test.describe(
         page.getByRole('button', { name: 'Mark "Route diagram" as read' }),
       ).toHaveAttribute('aria-pressed', 'true')
     })
+
+    test('renders combo-gems as a plain document without the app rail or inner overflow scroller, matching its static siblings', async ({
+      page,
+    }) => {
+      // Arrange
+      await openSpecimen(page, 'combo-gems')
+
+      // Act
+      const layout = await page.evaluate(() => {
+        const main = document.querySelector('main')
+        const wrapper = main?.parentElement
+        const mainStyle = main === null ? null : getComputedStyle(main)
+        const wrapperStyle =
+          wrapper === null || wrapper === undefined
+            ? null
+            : getComputedStyle(wrapper)
+        const rail = wrapper?.querySelector(':scope > [aria-hidden="true"]')
+        return {
+          hasRail: rail !== null && rail !== undefined,
+          wrapperOverflow: wrapperStyle?.overflowY ?? '',
+          mainOverflow: mainStyle?.overflowY ?? '',
+          documentScrolls:
+            document.documentElement.scrollHeight > window.innerHeight,
+        }
+      })
+
+      // Assert
+      expect(layout).toEqual({
+        hasRail: false,
+        wrapperOverflow: 'visible',
+        mainOverflow: 'visible',
+        documentScrolls: true,
+      })
+    })
   },
 )
 

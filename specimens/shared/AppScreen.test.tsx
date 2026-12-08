@@ -101,3 +101,24 @@ test('draws four marks on the rail, hidden from assistive technology and out of 
   )
   expect(container.querySelector('main')?.getAttribute('tabindex')).toBe('-1')
 })
+
+test('renders as a plain document without the rail or inner h-dvh scroller when layout is document', async () => {
+  // Arrange
+  const screen = <AppScreen layout="document">Article body</AppScreen>
+
+  // Act
+  await act(async () => {
+    root.render(screen)
+  })
+
+  // Assert
+  expect(container.querySelector('[aria-hidden="true"]')).toBeNull()
+  expect(container.firstElementChild?.className).toContain('min-h-dvh')
+  expect(container.firstElementChild?.className).not.toContain(
+    'overflow-hidden',
+  )
+  expect(container.querySelector('main')?.className).not.toContain(
+    'overflow-y-auto',
+  )
+  expect(container.querySelector('main')?.textContent).toBe('Article body')
+})

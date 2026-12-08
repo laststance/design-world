@@ -448,29 +448,48 @@ export function revealCamera(
   return panBy(camera, dx, dy)
 }
 
+/** The smallest touch target each way, in CSS px: objects stay at least this big to press at any zoom. */
+const MIN_HIT_TARGET_PX = 44
+
 /**
  * Tells whether a place of the plane is on an object. A rectangle and a note are their whole box; an ellipse is only
- * the ellipse in its box, so that a press at the box's corner is a press on the empty canvas.
+ * the ellipse in its box, so that a press at the box's corner is a press on the empty canvas. When the view is zoomed
+ * out so far that an object shrinks below {@link MIN_HIT_TARGET_PX} on screen, a centred hit square of that screen size
+ * still counts, matching the stretched `::after` target on the button.
  *
  * @param object - The object.
  * @param point - A place in world units.
+ * @param zoom - The camera's zoom level; 1 (100 percent) when omitted.
  * @returns Whether the place is on the object.
  */
-function isOn(object: CanvasObject, point: Point): boolean {
+function isOn(object: CanvasObject, point: Point, zoom = 1): boolean {
   const isInBox =
     point.x >= object.x &&
     point.x <= object.x + object.width &&
     point.y >= object.y &&
     point.y <= object.y + object.height
-  // The box alone decides for a note and a rectangle
-  if (object.kind !== 'ellipse' || !isInBox) {
-    return isInBox
+  // Inside the object's drawn shape: rectangle/note uses its whole box, ellipse uses its curve
+  if (isInBox) {
+    // The box alone decides for a note and a rectangle
+    if (object.kind !== 'ellipse') {
+      return true
+    }
+    const radiusX = object.width / 2
+    const radiusY = object.height / 2
+    const offsetX = (point.x - (object.x + radiusX)) / radiusX
+    const offsetY = (point.y - (object.y + radiusY)) / radiusY
+    // Inside the drawn ellipse curve
+    if (offsetX * offsetX + offsetY * offsetY <= 1) {
+      return true
+    }
   }
-  const radiusX = object.width / 2
-  const radiusY = object.height / 2
-  const offsetX = (point.x - (object.x + radiusX)) / radiusX
-  const offsetY = (point.y - (object.y + radiusY)) / radiusY
-  return offsetX * offsetX + offsetY * offsetY <= 1
+  const halfHit = MIN_HIT_TARGET_PX / (2 * zoom)
+  const centerX = object.x + object.width / 2
+  const centerY = object.y + object.height / 2
+  return (
+    Math.abs(point.x - centerX) <= halfHit &&
+    Math.abs(point.y - centerY) <= halfHit
+  )
 }
 
 /**
@@ -480,19 +499,21 @@ function isOn(object: CanvasObject, point: Point): boolean {
  *
  * @param objects - The objects, back to front.
  * @param point - The place in world units.
+ * @param zoom - The camera's zoom level, used to keep hit targets at least 44 px wide on screen at low zoom; 1 when omitted.
  * @returns The object, or `null` where the canvas is empty.
  *
  * @example
  * ```ts
- * objectAt(state.objects, screenToWorld(state.camera, { x: 40, y: 40 }))?.id // => 'note-1'
+ * objectAt(state.objects, screenToWorld(state.camera, { x: 40, y: 40 }), state.camera.zoom)?.id // => 'note-1'
  * ```
  */
 export function objectAt(
   objects: readonly CanvasObject[],
   point: Point,
+  zoom = 1,
 ): CanvasObject | null {
   // The front object is the last one, so the search goes from the back of the list
-  return objects.findLast((object) => isOn(object, point)) ?? null
+  return objects.findLast((object) => isOn(object, point, zoom)) ?? null
 }
 
 /**

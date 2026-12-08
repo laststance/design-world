@@ -111,6 +111,35 @@ export default function Whiteboard(): ReactElement {
     ) {
       return
     }
+    // Pre-pan the camera on Tab before the browser moves focus so a far-off object stands inside the clipped canvas
+    // already and the browser never scrolls the surrounding page down towards its old off-screen position
+    if (event.key === 'Tab') {
+      const currentId =
+        event.target === viewportRef.current
+          ? null
+          : event.target instanceof Element
+            ? event.target
+                .closest('[data-object-id]')
+                ?.getAttribute('data-object-id')
+            : null
+      const currentIndex =
+        currentId === null || currentId === undefined
+          ? -1
+          : state.objects.findIndex((object) => object.id === currentId)
+      const nextIndex = event.shiftKey ? currentIndex - 1 : currentIndex + 1
+      const nextObject = state.objects[nextIndex]
+      // Only pre-pan when Tab stays inside the canvas's objects; leaving the canvas proceeds natively
+      if (nextObject !== undefined) {
+        flushSync(() => {
+          dispatch({
+            type: 'reveal',
+            id: nextObject.id,
+            viewport: sizeOfViewport(),
+          })
+        })
+      }
+      return
+    }
     const action = canvasKeyAction(event.key, event.shiftKey, sizeOfViewport())
     // A key the canvas does not take stays the page's
     if (action === null) {

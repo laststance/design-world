@@ -576,54 +576,7 @@ export function cardStatusOf(
   return card.locked ? 'locked' : 'rest'
 }
 
-/** How close to the board's edge a dragging pointer must come before the board scrolls sideways. */
-const EDGE_SCROLL_ZONE_PX = 56
-
-/** The most the board scrolls in one frame, with the pointer at or beyond its edge. */
-const EDGE_SCROLL_MAX_STEP_PX = 18
-
-/**
- * Says how far the board scrolls sideways for a pointer that is dragging a card near its edge, so that a column
- * beyond the edge can be reached on a phone, where the columns do not all fit.
- *
- * The pointer drag asks it once per frame while a card is dragged.
- *
- * @param pointerX - The pointer's horizontal place.
- * @param board - The board's visible rectangle (only its left and right edges are read).
- * @returns Pixels to scroll this frame: negative towards the start, positive towards the end, 0 away from the edges.
- *
- * @example
- * ```ts
- * scrollStepAt(300, { left: 0, right: 400 }) // => 0
- * ```
- */
-export function scrollStepAt(
-  pointerX: number,
-  board: Pick<Box, 'left' | 'right'>,
-): number {
-  const distanceFromStart = pointerX - board.left
-  const distanceFromEnd = board.right - pointerX
-  // Near the start edge: the closer, the faster, and at least one pixel
-  if (distanceFromStart < EDGE_SCROLL_ZONE_PX) {
-    return -scrollSpeedAt(distanceFromStart)
-  }
-  // Near the end edge
-  if (distanceFromEnd < EDGE_SCROLL_ZONE_PX) {
-    return scrollSpeedAt(distanceFromEnd)
-  }
-  return 0
-}
-
-/**
- * Turns a distance from an edge, inside the scroll zone, into a speed: the closer to the edge, the faster.
- *
- * @param distancePx - How far the pointer is from the edge; below 0 counts as 0.
- * @returns Pixels per frame, at least 1.
- */
-function scrollSpeedAt(distancePx: number): number {
-  const depthPx = EDGE_SCROLL_ZONE_PX - Math.max(distancePx, 0)
-  return Math.ceil((EDGE_SCROLL_MAX_STEP_PX * depthPx) / EDGE_SCROLL_ZONE_PX)
-}
+export { scrollStepAt } from '../shared/edge-scroll.ts'
 
 /**
  * Picks a card up, by keyboard or by pointer, or says why it cannot be: a locked card stays where it is.

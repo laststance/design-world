@@ -42,6 +42,7 @@ afterEach(() => {
   })
   document.body.replaceChildren()
   vi.restoreAllMocks()
+  vi.useRealTimers()
 })
 
 /**
@@ -702,4 +703,59 @@ test('the canvas marks itself open while a gesture is in progress, so that the s
   // Assert
   expect(closedAtRest).toBe(false)
   expect(openWhileDrawing).toBe(true)
+})
+
+test('scrolls the horizontal scroller automatically when a node is dragged near its right edge on a narrow screen', async () => {
+  // Arrange
+  await drawGraph()
+  const scroller = container.querySelector<HTMLElement>(
+    '[data-specimen-overlay]',
+  )
+  // Ensure the horizontal scroller exists before mocking narrow overflow
+  if (scroller === null) {
+    throw new Error('The graph has no scroller.')
+  }
+  Object.defineProperty(scroller, 'scrollWidth', { value: 640 })
+  Object.defineProperty(scroller, 'clientWidth', { value: 360 })
+  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(
+    function boxOfNarrowGraph(this: Element) {
+      // The scroller sits at 360 px wide; the canvas shifts left as the scroller scrolls
+      const isScroller = this === scroller
+      const left = isScroller ? 0 : -scroller.scrollLeft
+      const width = isScroller ? 360 : 640
+      return {
+        x: left,
+        y: 0,
+        left,
+        top: 0,
+        right: left + width,
+        bottom: 400,
+        width,
+        height: 400,
+        toJSON: () => ({}),
+      }
+    },
+  )
+  vi.useFakeTimers({
+    toFake: ['requestAnimationFrame', 'cancelAnimationFrame'],
+  })
+  const title = titleOf('tone-2')
+
+  // Act
+  sendPointer(title, 'pointerdown', { x: 80, y: 184 })
+  sendPointer(title, 'pointermove', { x: 350, y: 184 })
+  const scrolledBeforeFrame = scroller.scrollLeft
+  const leftBeforeScroll = placesOnPage()['tone-2']
+  act(() => {
+    vi.advanceTimersByTime(48)
+  })
+  const scrolledAfterFrames = scroller.scrollLeft
+  const leftAfterScroll = placesOnPage()['tone-2']
+  sendPointer(title, 'pointerup', { x: 350, y: 184 })
+
+  // Assert
+  expect(scrolledBeforeFrame).toBe(0)
+  expect(scrolledAfterFrames).toBe(45)
+  expect(leftBeforeScroll).toBe('292px 168px')
+  expect(leftAfterScroll).toBe('337px 168px')
 })

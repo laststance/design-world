@@ -26,7 +26,7 @@ export const WORLD_CLASS = 'absolute top-0 left-0 origin-top-left'
  * white ring; a dragged one has a dashed border and is a little see-through.
  */
 export const OBJECT_BASE_CLASS =
-  'absolute top-0 left-0 box-border cursor-move border-2 text-neutral-950 select-none focus-visible:[outline-offset:var(--ring-gap)] focus-visible:[outline-width:var(--ring-width)] focus-visible:outline-solid focus-visible:outline-white aria-pressed:border-white aria-pressed:shadow-[0_0_0_var(--ring-width)_#fff] data-[status=dragging]:cursor-grabbing data-[status=dragging]:border-dashed data-[status=dragging]:border-white data-[status=dragging]:opacity-80 motion-safe:transition-colors motion-safe:duration-150'
+  "absolute top-0 left-0 box-border cursor-move border-2 text-neutral-950 select-none after:absolute after:top-1/2 after:left-1/2 after:h-[calc(44px/var(--zoom))] after:w-[calc(44px/var(--zoom))] after:-translate-x-1/2 after:-translate-y-1/2 after:content-[''] focus-visible:[outline-offset:var(--ring-gap)] focus-visible:[outline-width:var(--ring-width)] focus-visible:outline-solid focus-visible:outline-white aria-pressed:border-white aria-pressed:shadow-[0_0_0_var(--ring-width)_#fff] data-[status=dragging]:cursor-grabbing data-[status=dragging]:border-dashed data-[status=dragging]:border-white data-[status=dragging]:opacity-80 motion-safe:transition-colors motion-safe:duration-150"
 
 /** A sticky note: amber paper whose text starts at the top left. */
 export const NOTE_CLASS =

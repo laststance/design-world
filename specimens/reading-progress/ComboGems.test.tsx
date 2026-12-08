@@ -102,3 +102,17 @@ test('shows a stage-clear card with the best combo after "Next page", and a fres
     'Nothing marked yet.',
   )
 })
+
+test('renders as a plain document without the fake-application rail or trapped inner scroller, matching its static siblings', () => {
+  // Arrange
+  const rootDiv = container.firstElementChild
+  const main = container.querySelector('main')
+
+  // Act
+  const rail = rootDiv?.querySelector(':scope > [aria-hidden="true"]')
+
+  // Assert
+  expect(rail).toBeNull()
+  expect(rootDiv?.className).not.toContain('overflow-hidden')
+  expect(main?.className).not.toContain('overflow-y-auto')
+})

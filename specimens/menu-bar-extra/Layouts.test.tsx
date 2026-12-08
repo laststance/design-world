@@ -810,3 +810,60 @@ test('closes the island on the first Escape and the panel it was opened for on t
   expect(afterFirst).toEqual({ island: true, panel: false })
   expect(panelRegion('Steps')?.hasAttribute('data-closed')).toBe(true)
 })
+
+test('closes an open island or overflow fan on a pointer press outside it, and on Escape even when focus stays on the document body', () => {
+  // Arrange
+  draw(NotchIsland)
+  const islandTrigger = buttonLabelled('Open the controls')
+  press(islandTrigger)
+
+  // Act
+  act(() => {
+    document.body.dispatchEvent(
+      new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' }),
+    )
+  })
+  const islandClosedAfterOutsideTap = container
+    .querySelector('#island-panel')
+    ?.hasAttribute('data-closed')
+
+  press(islandTrigger)
+  act(() => {
+    document.body.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+    )
+  })
+  const islandClosedAfterBodyEscape = container
+    .querySelector('#island-panel')
+    ?.hasAttribute('data-closed')
+  const focusReturnedToIsland = document.activeElement === islandTrigger
+
+  draw(OverflowFold)
+  const foldTrigger = buttonLabelled('More controls')
+  press(foldTrigger)
+  act(() => {
+    document.body.dispatchEvent(
+      new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' }),
+    )
+  })
+  const foldClosedAfterOutsideTap = container
+    .querySelector('#fold-panels')
+    ?.hasAttribute('data-closed')
+
+  press(foldTrigger)
+  act(() => {
+    document.body.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+    )
+  })
+  const foldClosedAfterBodyEscape = container
+    .querySelector('#fold-panels')
+    ?.hasAttribute('data-closed')
+
+  // Assert
+  expect(islandClosedAfterOutsideTap).toBe(true)
+  expect(islandClosedAfterBodyEscape).toBe(true)
+  expect(focusReturnedToIsland).toBe(true)
+  expect(foldClosedAfterOutsideTap).toBe(true)
+  expect(foldClosedAfterBodyEscape).toBe(true)
+})

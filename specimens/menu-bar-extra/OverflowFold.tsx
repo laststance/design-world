@@ -89,7 +89,8 @@ const FAN_PLACE_CLASS =
  * @returns The fold with its capsule.
  */
 function Fold({ bar }: { readonly bar: BarControls }): ReactElement {
-  const { isOpen, onTriggerPress, triggerRef, handlers } = useFlyout()
+  const { isOpen, onTriggerPress, containerRef, triggerRef, handlers } =
+    useFlyout()
   // A mouse, a press or the keyboard fans it out; a sample of the key holds it open by a mark
   const isShown = isOpen || bar.isHeld
   const openWords =
@@ -100,12 +101,15 @@ function Fold({ bar }: { readonly bar: BarControls }): ReactElement {
     <div
       className="relative"
       data-held={bar.isHeld ? '' : undefined}
+      ref={containerRef}
       {...handlers}
     >
       <div
         aria-label="Panels"
         className={`absolute z-20 flex gap-1 rounded-full bg-slate-950 p-0.5 ring-1 ring-white/25 ${FAN_PLACE_CLASS} ${POPUP_MOTION_CLASS}`}
         data-closed={isShown ? undefined : ''}
+        data-open={!bar.isPinned && isOpen ? '' : undefined}
+        data-specimen-overlay={bar.isPinned ? undefined : ''}
         id={idOf(bar, 'fold-panels')}
         role="group"
       >

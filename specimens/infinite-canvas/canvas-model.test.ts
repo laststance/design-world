@@ -871,3 +871,21 @@ test('the words for the view name the world place at its top left and the zoom i
   // Assert
   expect(words).toBe('View: top left at 38, -19, zoom 125%.')
 })
+
+test('hits an object within its 44 px minimum target at 25 percent zoom while keeping an ellipse corner empty at 100 percent', () => {
+  // Arrange
+  const objects = initialCanvasState().objects
+  const ellipseCorner = { x: 208, y: 62 }
+  // At 25 percent zoom, Ellipse 1 (center 276, 108; height 96 -> 24 px) extends its hit box 88 world units (22 px) vertically
+  const aboveEllipseAtQuarterZoom = { x: 276, y: 24 }
+
+  // Act
+  const cornerAtFullZoom = objectAt(objects, ellipseCorner, 1)
+  const aboveAtFullZoom = objectAt(objects, aboveEllipseAtQuarterZoom, 1)
+  const aboveAtQuarterZoom = objectAt(objects, aboveEllipseAtQuarterZoom, 0.25)
+
+  // Assert
+  expect(cornerAtFullZoom).toBeNull()
+  expect(aboveAtFullZoom).toBeNull()
+  expect(aboveAtQuarterZoom?.id).toBe('ellipse-1')
+})

@@ -210,8 +210,8 @@ export default function ComboGems(): ReactElement {
   }
 
   return (
-    <AppScreen>
-      <div className="mx-auto flex w-full max-w-3xl min-w-0 flex-col gap-4 p-4 text-neutral-100">
+    <AppScreen layout="document">
+      <div className="mx-auto flex w-full max-w-[46rem] min-w-0 flex-col gap-4 p-4 text-neutral-100 md:p-6">
         <header>
           <h1 className="text-lg font-semibold">
             How a returned book finds its shelf
