@@ -24,9 +24,11 @@ test('the Changelog page shows v1 as the newest row with 464 entries, 634 varian
     'web-designer agent 15',
     '/make-interfaces-feel-better 14',
   ])
-  await expect(v1.locator('.version-actions a')).toHaveAttribute(
+  await expect(
+    v1.getByRole('link', { name: 'Commit 6237512' }),
+  ).toHaveAttribute(
     'href',
-    /^https:\/\/github\.com\/laststance\/design-world\/commit\/[0-9a-f]{7,40}$/u,
+    'https://github.com/laststance/design-world/commit/6237512',
   )
 })
 

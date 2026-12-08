@@ -11,7 +11,7 @@ here fails every command with a code from `ERRORS.md` (DW2201 to DW2206).
 
 ## v1 (2026-12-09)
 
-- Commit: 1ed010d
+- Commit: 6237512
 - Entries: 464
 - Variants: 634
 - Areas: 13 of 14
