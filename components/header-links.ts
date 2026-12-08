@@ -1,3 +1,4 @@
+import { balancedColumnCount } from '../lib/balanced-rows.ts'
 import { isLive } from '../lib/catalog.ts'
 import type { Catalog } from '../lib/catalog.ts'
 import { isRouteInSection, liveSections } from '../lib/site.ts'
@@ -64,4 +65,31 @@ export function liveSectionLinks(
     liveSections((path) => isLive(catalog, path)),
     currentRoute,
   )
+}
+
+/**
+ * Writes the inline style for the mobile menu's grid of sections from 40rem (`SectionLinks.astro`), choosing a balanced
+ * column count up to four (7 sections stand 4 and 3) so no section stands alone on the last row.
+ *
+ * `SectionLinks.astro` calls it when rendering the `menu` variant.
+ *
+ * @param count - How many live sections the menu holds.
+ * @param variant - Where the links stand: `menu` gets `--menu-columns`, `bar` gets none.
+ * @returns The inline style string for the menu list, or `undefined` for the top bar.
+ *
+ * @example
+ * ```ts
+ * menuSectionColumnsStyle(7, 'menu') // => '--menu-columns: 4'
+ * menuSectionColumnsStyle(7, 'bar') // => undefined
+ * ```
+ */
+export function menuSectionColumnsStyle(
+  count: number,
+  variant: 'bar' | 'menu',
+): string | undefined {
+  // The top bar lays out its sections in one horizontal row and needs no grid column count
+  if (variant === 'bar') {
+    return undefined
+  }
+  return `--menu-columns: ${String(balancedColumnCount(count, 4))}`
 }

@@ -13,6 +13,8 @@
  * ```
  */
 export function focusControl(root: HTMLElement | null, key: string): void {
-  // The attribute value is built from ids and fixed words, so it needs no escaping
-  root?.querySelector<HTMLElement>(`[data-focus-key="${key}"]`)?.focus()
+  // The attribute value is built from ids and fixed words, so it needs no escaping; preventScroll keeps the pressed button still
+  root
+    ?.querySelector<HTMLElement>(`[data-focus-key="${key}"]`)
+    ?.focus({ preventScroll: true })
 }

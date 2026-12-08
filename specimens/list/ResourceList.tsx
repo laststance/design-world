@@ -4,6 +4,7 @@ import type { ReactElement } from 'react'
 import { AppScreen } from '../shared/AppScreen.tsx'
 import { neighbourOf } from '../shared/list-neighbour.ts'
 import { StateKeyList } from '../shared/StateKeyList.tsx'
+import { useHeldRooms } from '../shared/use-held-rooms.ts'
 
 import { AddPopover } from './resource-add.tsx'
 import {
@@ -20,7 +21,6 @@ import {
 import type { Resource, ResourceSection } from './resource-model.ts'
 import { SectionBlock, ToastSlot } from './resource-parts.tsx'
 import { RESOURCE_STATES } from './resource-states.tsx'
-import { useHeldRooms } from './use-held-rooms.ts'
 
 /** How long a removal's message waits for Undo before it goes, in milliseconds; a hover or the focus holds it. */
 const TOAST_MS = 8000

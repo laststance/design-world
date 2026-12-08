@@ -67,3 +67,26 @@ test('the style names the columns from each width as custom properties', () => {
   // Assert
   expect(style).toBe('--cards-2: 1; --cards-3: 3; --cards-4: 3; --cards-5: 5')
 })
+
+test('steps down card columns at narrow breakpoints when a long unbroken token name would wrap inside the word', () => {
+  // Arrange
+  const airbnbTokens = 3
+  const airbnbLongestWord = 24
+  const liquidGlassTokens = 4
+  const liquidGlassLongestWord = 20
+
+  // Act
+  const airbnbStyle = cardColumnsStyle(airbnbTokens, airbnbLongestWord)
+  const liquidGlassStyle = cardColumnsStyle(
+    liquidGlassTokens,
+    liquidGlassLongestWord,
+  )
+
+  // Assert
+  expect(airbnbStyle).toBe(
+    '--cards-2: 1; --cards-3: 1; --cards-4: 3; --cards-5: 3',
+  )
+  expect(liquidGlassStyle).toBe(
+    '--cards-2: 2; --cards-3: 2; --cards-4: 2; --cards-5: 4',
+  )
+})

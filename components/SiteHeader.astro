@@ -258,22 +258,30 @@ const sectionLinks = liveSectionLinks(loadCatalog(), route)
 
     /* The field says its own name, so Blume's tooltip is put to another use here: it stands in the field, at its end,
        as the key that opens the search. ⌘K, or Ctrl K where Blume's script found no Apple device and wrote that chord
-       into the button's tooltip mark (the one place it says which). */
-    .tools :global([data-blume-search-open])::after {
-      position: static;
-      order: 2;
-      margin-inline-start: auto;
-      padding: 0;
-      background: none;
-      color: var(--fg-3);
-      opacity: 1;
-      visibility: visible;
-      content: '⌘K';
+       into the button's tooltip mark (the one place it says which). Only on fine pointers: a touch screen has no key. */
+    @media (pointer: fine) {
+      .tools :global([data-blume-search-open])::after {
+        position: static;
+        order: 2;
+        margin-inline-start: auto;
+        padding: 0;
+        background: none;
+        color: var(--fg-3);
+        opacity: 1;
+        visibility: visible;
+        content: '⌘K';
+      }
+
+      .tools
+        :global([data-blume-search-open][data-blume-tooltip*='Ctrl'])::after {
+        content: 'Ctrl K';
+      }
     }
 
-    .tools
-      :global([data-blume-search-open][data-blume-tooltip*='Ctrl'])::after {
-      content: 'Ctrl K';
+    @media not (pointer: fine) {
+      .tools :global([data-blume-search-open])::after {
+        content: none;
+      }
     }
   }
 

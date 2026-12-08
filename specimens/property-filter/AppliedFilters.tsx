@@ -1,6 +1,9 @@
 import { Button } from '@base-ui/react/button'
 import type { ReactElement } from 'react'
 
+import { listSlotsOf, slotIndexOf } from '../shared/held-rooms.ts'
+import { useHeldRooms } from '../shared/use-held-rooms.ts'
+
 import {
   ACTION_BASE_CLASS,
   ACTION_CLASS,
@@ -9,6 +12,7 @@ import {
   CHIP_REMOVE_CLASS,
   CHIP_WORDS_CLASS,
   CHIPS_CLASS,
+  HELD_CHIP_CLASS,
 } from './class-names.ts'
 import type { Chip } from './filter-form.ts'
 import { CHIP_REMOVE_ATTRIBUTE } from './search-dom.ts'
@@ -71,8 +75,14 @@ export function AppliedFilters({
   onRemove,
   onClear,
 }: AppliedFiltersProps): ReactElement {
+  const { rooms, holdRoom, clearRooms, boxProps } = useHeldRooms()
+  const slots = listSlotsOf(chips, rooms)
   return (
-    <section aria-labelledby="applied-heading" className="flex flex-col gap-2">
+    <section
+      aria-labelledby="applied-heading"
+      className="flex flex-col gap-2"
+      {...boxProps}
+    >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2
           className="text-base font-semibold text-neutral-50"
@@ -83,30 +93,61 @@ export function AppliedFilters({
         <Button
           className={`${ACTION_BASE_CLASS} ${ACTION_CLASS}`}
           disabled={!canClear}
-          onClick={onClear}
+          onClick={() => {
+            clearRooms()
+            onClear()
+          }}
         >
           Clear all
         </Button>
       </div>
-      {chips.length === 0 ? (
+      {slots.length === 0 ? (
         <p className="text-sm text-neutral-300">No filter is applied yet.</p>
       ) : (
         <ul className={CHIPS_CLASS}>
-          {chips.map((chip, index) => (
-            <li className={CHIP_CLASS} data-chip={chip.id} key={chip.id}>
-              <span className={CHIP_WORDS_CLASS}>{chip.label}</span>
-              <Button
-                {...{ [CHIP_REMOVE_ATTRIBUTE]: '' }}
-                aria-label={`Remove ${chip.label}`}
-                className={CHIP_REMOVE_CLASS}
-                onClick={() => {
-                  onRemove(chip, index)
-                }}
+          {slots.map((slot) =>
+            // A room stands where a removed chip stood, at the same size, so the next chip's Remove button stays clear
+            slot.type === 'room' ? (
+              <li
+                aria-hidden="true"
+                className={HELD_CHIP_CLASS}
+                data-room={slot.id}
+                key={slot.id}
+                style={{ height: slot.heightPx, width: slot.widthPx }}
+              />
+            ) : (
+              <li
+                className={CHIP_CLASS}
+                data-chip={slot.item.id}
+                key={slot.item.id}
               >
-                <Cross />
-              </Button>
-            </li>
-          ))}
+                <span className={CHIP_WORDS_CLASS}>{slot.item.label}</span>
+                <Button
+                  {...{ [CHIP_REMOVE_ATTRIBUTE]: '' }}
+                  aria-label={`Remove ${slot.item.label}`}
+                  className={CHIP_REMOVE_CLASS}
+                  onClick={(event) => {
+                    // A pointer press holds the chip's room until the pointer leaves; a keyboard press moves focus directly
+                    if (event.detail > 0) {
+                      const rect = event.currentTarget
+                        .closest('li')
+                        ?.getBoundingClientRect()
+                      holdRoom({
+                        id: slot.item.id,
+                        listId: 'applied',
+                        index: slotIndexOf(slots, slot.item.id),
+                        heightPx: rect?.height ?? 0,
+                        widthPx: rect?.width ?? 0,
+                      })
+                    }
+                    onRemove(slot.item, chips.indexOf(slot.item))
+                  }}
+                >
+                  <Cross />
+                </Button>
+              </li>
+            ),
+          )}
         </ul>
       )}
     </section>

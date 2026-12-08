@@ -74,6 +74,7 @@ function ItemRow({ item, isDone, onShowMe }: ItemRowProps): ReactElement {
         <button
           aria-label={`Show me: ${item.title}`}
           className={QUIET_CLASS}
+          data-scrolls-by-design="Show me moves focus to the workspace control that completes this checklist item"
           onClick={() => {
             onShowMe(item.id)
           }}

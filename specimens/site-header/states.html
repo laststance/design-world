@@ -154,20 +154,34 @@
       <p class="note">
         The Menu control opens the links below it. Enter or Space toggles it.
       </p>
-      <div class="bar narrow">
-        <a class="logo" href="#sp-top">Tallybox</a>
-        <details class="menu" open>
-          <summary>Menu</summary>
-          <nav aria-label="Main, open">
-            <ul>
-              <li><a href="#sp-top">Projects</a></li>
-              <li><a href="#sp-top" aria-current="page">Invoices</a></li>
-              <li><a href="#sp-top">Tasks</a></li>
-              <li><a href="#sp-top">Team</a></li>
-              <li class="end"><a href="#sp-top">Sign in</a></li>
-            </ul>
-          </nav>
-        </details>
+      <div class="mslot">
+        <div class="bar narrow">
+          <a class="logo" href="#sp-top">Tallybox</a>
+          <details class="menu" open>
+            <summary>Menu</summary>
+            <nav aria-label="Main, open">
+              <ul>
+                <li><a href="#sp-top">Projects</a></li>
+                <li><a href="#sp-top" aria-current="page">Invoices</a></li>
+                <li><a href="#sp-top">Tasks</a></li>
+                <li><a href="#sp-top">Team</a></li>
+                <li class="end"><a href="#sp-top">Sign in</a></li>
+              </ul>
+            </nav>
+          </details>
+        </div>
+        <div class="bar narrow m-sizer" aria-hidden="true">
+          <span class="logo">Tallybox</span>
+          <div class="menu">
+            <div class="m-nav">
+              <span class="m-row"></span>
+              <span class="m-row"></span>
+              <span class="m-row"></span>
+              <span class="m-row"></span>
+              <span class="m-row"></span>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   </div>
@@ -464,6 +478,26 @@
     border-width: 0 0 1px;
     border-radius: 0;
     box-shadow: 0 10px 16px -6px rgba(0, 0, 0, 0.9);
+  }
+  .sp .mslot {
+    display: grid;
+    align-items: start;
+  }
+  .sp .mslot > .bar {
+    grid-area: 1 / 1;
+    min-width: 0;
+  }
+  .sp .m-sizer {
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .sp .m-sizer .m-nav {
+    display: grid;
+    margin-top: 4px;
+    padding-bottom: 8px;
+  }
+  .sp .m-sizer .m-row {
+    min-height: 44px;
   }
   .sp .narrow {
     flex-wrap: wrap;

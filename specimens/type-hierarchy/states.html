@@ -48,13 +48,23 @@
           >
         </div>
       </fieldset>
-      <div class="card">
-        <p class="t-display">March invoices</p>
-        <p class="t-head">Four are still open</p>
-        <p class="t-body">
-          Send the reminder to the design team today. Each task has an owner.
-        </p>
-        <p class="t-cap">Updated 3 minutes ago</p>
+      <div class="cslot">
+        <div class="card">
+          <p class="t-display">March invoices</p>
+          <p class="t-head">Four are still open</p>
+          <p class="t-body">
+            Send the reminder to the design team today. Each task has an owner.
+          </p>
+          <p class="t-cap">Updated 3 minutes ago</p>
+        </div>
+        <div class="card c-sizer" aria-hidden="true">
+          <p class="t-display">March invoices</p>
+          <p class="t-head">Four are still open</p>
+          <p class="t-body">
+            Send the reminder to the design team today. Each task has an owner.
+          </p>
+          <p class="t-cap">Updated 3 minutes ago</p>
+        </div>
       </div>
       <p class="note">
         Flat text has no first thing to read. Ranked text does.
@@ -247,6 +257,17 @@
     color: #b3b3b3;
     overflow-wrap: anywhere;
   }
+  .sp .cslot {
+    display: grid;
+    align-items: start;
+  }
+  .sp .cslot > .card {
+    grid-area: 1 / 1;
+  }
+  .sp .c-sizer {
+    visibility: hidden;
+    pointer-events: none;
+  }
   .sp .card {
     display: grid;
     gap: 8px;
@@ -256,7 +277,7 @@
     border-radius: 12px;
     background: #0f0f0f;
   }
-  .sp:has(#th-flat:checked) .card p {
+  .sp:has(#th-flat:checked) .card:not(.c-sizer) p {
     font-size: 1rem;
     font-weight: 400;
     line-height: 1.5;

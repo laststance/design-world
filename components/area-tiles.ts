@@ -1,5 +1,4 @@
-/** The columns of the grid the tiles stand in: 1, 2, 3 and 4 tiles to a row each divide it, so a row of any of them fills it. */
-const GRID_COLUMNS = 12
+import { balancedRowSizes, twelveColumnSpans } from '../lib/balanced-rows.ts'
 
 /** The most tiles a row holds at each width the style sheet steps at (`SearchMissPanel.astro`): 2, 3 and 4. */
 const MOST_PER_ROW = [2, 3, 4] as const
@@ -23,13 +22,7 @@ const MOST_PER_ROW = [2, 3, 4] as const
  * ```
  */
 export function rowSizesOf(count: number, most: number): number[] {
-  const rowCount = Math.ceil(count / most)
-  const shortest = Math.floor(count / rowCount)
-  const longerRows = count % rowCount
-  // The first rows take the tile left over from an uneven division
-  return Array.from({ length: rowCount }, (_, row) =>
-    row < longerRows ? shortest + 1 : shortest,
-  )
+  return balancedRowSizes(count, most)
 }
 
 /**
@@ -47,10 +40,7 @@ export function rowSizesOf(count: number, most: number): number[] {
  * ```
  */
 export function spansOf(count: number, most: number): number[] {
-  // Each row's tiles share the row's width equally
-  return rowSizesOf(count, most).flatMap((size) =>
-    Array.from({ length: size }, () => GRID_COLUMNS / size),
-  )
+  return twelveColumnSpans(count, most)
 }
 
 /**

@@ -261,8 +261,11 @@ test('every kind of page of pages/ carries the pager, and Next from it leads to 
   await page.setViewportSize({ width: 1280, height: 800 })
   const pages = [
     '/',
-    '/atlas',
+    '/decisions',
     '/decisions/drawer-over-or-beside',
+    '/atlas',
+    '/atlas/a-z',
+    '/variants',
     '/systems',
     '/systems/material-design',
     '/exhibitions',
@@ -324,4 +327,66 @@ test('the title of a pager card is balanced, so that none ends on one word alone
 
   // Assert
   expect(wraps).toEqual(['balance', 'balance'])
+})
+
+test('Next from the home page visits Decisions before its decision, the decision pager uses its headline, and whole-width pages align the pager with the article column', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 900 })
+  const wholeWidthPages = [
+    '/',
+    '/decisions',
+    '/decisions/drawer-over-or-beside',
+    '/atlas',
+    '/systems',
+    '/systems/primer',
+    '/exhibitions',
+    '/exhibitions/easing-twelve-curves',
+  ]
+  const misaligned: string[] = []
+
+  // Act
+  await page.goto('/')
+  const homeNext = await pagerAddress(page, 'Next')
+  await page.goto('/decisions')
+  const decisionsNext = await pagerAddress(page, 'Next')
+  const decisionsNextLabel = await page
+    .locator('nav[aria-label="Pagination"] a span.font-medium')
+    .last()
+    .innerText()
+  // Measure pager edges against the 1180px article column on every whole-width page
+  for (const address of wholeWidthPages) {
+    await page.goto(address)
+    const boxes = await page.evaluate(() => {
+      const article = document
+        .querySelector('#blume-content > article')
+        ?.getBoundingClientRect()
+      const pager = document
+        .querySelector('nav[aria-label="Pagination"]')
+        ?.getBoundingClientRect()
+      return article && pager
+        ? {
+            articleLeft: Math.round(article.left),
+            articleRight: Math.round(article.right),
+            pagerLeft: Math.round(pager.left),
+            pagerRight: Math.round(pager.right),
+          }
+        : null
+    })
+    // Every whole-width page must align its pager with its article
+    if (
+      !boxes ||
+      boxes.articleLeft !== boxes.pagerLeft ||
+      boxes.articleRight !== boxes.pagerRight
+    ) {
+      misaligned.push(`${address}: ${JSON.stringify(boxes)}`)
+    }
+  }
+
+  // Assert
+  expect(homeNext).toBe('/decisions')
+  expect(decisionsNext).toBe('/decisions/drawer-over-or-beside')
+  expect(decisionsNextLabel).toBe('A drawer over the page or beside it?')
+  expect(misaligned).toEqual([])
 })

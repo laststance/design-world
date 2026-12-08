@@ -967,3 +967,34 @@ test("Blume's search dialog opens the preview on the first word of a line, never
   // Assert
   expect(opensOnALine).toBe(true)
 })
+
+test("Blume's search dialog closes on first Escape, clears the query and restores focus to the opener on close, Tabs to the highlighted row, and ignores a resting pointer", () => {
+  // Arrange
+  const code = readFileSync(BLUME_SEARCH_DIALOG, 'utf8')
+
+  // Act
+  const reading = {
+    capturesOpener: code.includes('this.opener ='),
+    clearsQueryOnClose: code.includes('this.input.value = "";'),
+    restoresFocusOnClose: code.includes('target?.focus();'),
+    closesOnFirstEscape: code.includes(
+      'else if (event.key === "Escape" && !event.isComposing) {',
+    ),
+    tabsToSelectedRow:
+      code.includes('event.key === "Tab" &&') &&
+      code.includes('item.el.focus();'),
+    ignoresRestingPointer:
+      code.includes('item.el.addEventListener("pointermove",') &&
+      !code.includes('item.el.addEventListener("mouseenter",'),
+  }
+
+  // Assert
+  expect(reading).toEqual({
+    capturesOpener: true,
+    clearsQueryOnClose: true,
+    restoresFocusOnClose: true,
+    closesOnFirstEscape: true,
+    tabsToSelectedRow: true,
+    ignoresRestingPointer: true,
+  })
+})

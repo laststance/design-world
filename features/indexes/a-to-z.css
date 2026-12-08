@@ -15,11 +15,37 @@
   list-style: none;
 }
 
+/* Balanced columns of 44px letter pills (`a-to-z.ts`): 27 letters stand 6-6-6-6-3 at 390px, 9-9-9 at 640 and 768px
+   (never 13, 13 and "Z" alone) and 14-13 from 64rem. */
 [data-a-to-z-page] .a-to-z-letters ul {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(var(--letters-5, 5), max-content);
   gap: var(--space-8);
   margin-top: var(--space-32);
+}
+
+@media (min-width: 24rem) {
+  [data-a-to-z-page] .a-to-z-letters ul {
+    grid-template-columns: repeat(var(--letters-6, 6), max-content);
+  }
+}
+
+@media (min-width: 40rem) {
+  [data-a-to-z-page] .a-to-z-letters ul {
+    grid-template-columns: repeat(var(--letters-11, 9), max-content);
+  }
+}
+
+@media (min-width: 48rem) {
+  [data-a-to-z-page] .a-to-z-letters ul {
+    grid-template-columns: repeat(var(--letters-13, 9), max-content);
+  }
+}
+
+@media (min-width: 64rem) {
+  [data-a-to-z-page] .a-to-z-letters ul {
+    grid-template-columns: repeat(var(--letters-18, 14), max-content);
+  }
 }
 
 /* A letter is a pill of one character: it keeps the 44px width a finger needs. */

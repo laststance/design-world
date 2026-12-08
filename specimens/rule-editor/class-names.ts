@@ -73,6 +73,9 @@ export const EXAMPLES_ROW_CLASS = 'flex flex-wrap gap-2 [&>*]:grow'
 /** The list of rows and groups of one group. */
 export const CHILDREN_CLASS = 'flex flex-col gap-2'
 
+/** The empty room a removed row or group keeps while the pointer rests over the editor, so the next Remove button never slides under it. */
+export const HELD_ROW_CLASS = 'rounded-lg border border-dashed border-white/15'
+
 /**
  * One row: two pop-ups side by side and, under them on a phone and beside them from 1024 px up, the value and the
  * buttons. A locked row is dashed and dim, and a row whose value cannot be used has a rose border.

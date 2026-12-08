@@ -44,6 +44,8 @@ interface FieldNotesProps {
   readonly hint: string | undefined
   /** The sentence that says why the time cannot be used, or `null` while it can. */
   readonly problem: string | null
+  /** Whether the field validates a range, so its error line keeps room from arrival. */
+  readonly hasRange: boolean
 }
 
 /**
@@ -52,10 +54,15 @@ interface FieldNotesProps {
  *
  * {@link TimeInput} draws it under the box of segments.
  *
- * @param props - The field's id, its hint and its problem.
+ * @param props - The field's id, its hint, its problem and whether it validates a range.
  * @returns The sentences that there are.
  */
-function FieldNotes({ id, hint, problem }: FieldNotesProps): ReactElement {
+function FieldNotes({
+  id,
+  hint,
+  problem,
+  hasRange,
+}: FieldNotesProps): ReactElement {
   return (
     <>
       {hint === undefined ? null : (
@@ -63,7 +70,24 @@ function FieldNotes({ id, hint, problem }: FieldNotesProps): ReactElement {
           {hint}
         </p>
       )}
-      {problem === null ? null : (
+      {hasRange ? (
+        <div className="grid">
+          <span
+            aria-hidden="true"
+            className={`${ERROR_CLASS} invisible col-start-1 row-start-1 before:content-[attr(data-sentence)]`}
+            data-sentence="Choose a time from 9:00 AM to 5:30 PM."
+          />
+          {problem === null ? null : (
+            <p
+              className={`${ERROR_CLASS} col-start-1 row-start-1`}
+              data-time-error=""
+              id={`${id}-error`}
+            >
+              {problem}
+            </p>
+          )}
+        </div>
+      ) : problem === null ? null : (
         <p className={ERROR_CLASS} data-time-error="" id={`${id}-error`}>
           {problem}
         </p>
@@ -156,7 +180,12 @@ export function TimeInput({
           />
         ))}
       </div>
-      <FieldNotes hint={hint} id={id} problem={problem} />
+      <FieldNotes
+        hasRange={range !== undefined}
+        hint={hint}
+        id={id}
+        problem={problem}
+      />
     </div>
   )
 }

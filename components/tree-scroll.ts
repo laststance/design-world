@@ -16,10 +16,11 @@ interface VerticalSpan {
   readonly bottom: number
 }
 
-/** Where the box that scrolls the tree stood in the window, and how far it had scrolled, as a page was leaving. */
+/** Where the box that scrolls the tree and the leaving page's row stood in the window as a page was leaving. */
 interface TreePlace {
   readonly top: number
   readonly scrollTop: number
+  readonly currentRowTop?: number
 }
 
 /** How far to move a box that is out of view: to the middle of the view, or only as far as the view's nearest edge. */
@@ -218,17 +219,6 @@ function drawnCurrentRow(root: Document): Element | undefined {
 }
 
 /**
- * Finds the box that scrolls the copy of the tree that is drawn, through the page's own row.
- *
- * @param root - The document that holds the tree.
- * @returns The box, or `null` when the page has no row in view or nothing scrolls the tree.
- */
-function drawnTreeScroller(root: Document): HTMLElement | null {
-  const row = drawnCurrentRow(root)
-  return row ? scrollerOf(row) : null
-}
-
-/**
  * Takes where the tree's box stands in the window and how far it has scrolled, while the page that holds it is still on
  * screen.
  *
@@ -238,20 +228,27 @@ function drawnTreeScroller(root: Document): HTMLElement | null {
  * @returns The place, or `null` when no tree is drawn or nothing scrolls it.
  */
 function placeOfTree(root: Document): TreePlace | null {
-  const scroller = drawnTreeScroller(root)
+  const row = drawnCurrentRow(root)
+  const scroller = row ? scrollerOf(row) : null
   // A page whose tree is not drawn (a closed menu, a front door) leaves no place to keep
-  if (!scroller) {
+  if (!row || !scroller) {
     return null
   }
   return {
     top: scroller.getBoundingClientRect().top,
     scrollTop: scroller.scrollTop,
+    currentRowTop: row.getBoundingClientRect().top,
   }
 }
 
 /**
  * Sets the new page's tree to the scroll position at which each row stands where it stood on the page that left, so that
  * a change of page moves "you are here" from its row to the next and nothing else in the tree.
+ *
+ * When the footer had pushed the leaving sidebar so high that the leaving row sat inside the band the stuck group
+ * headers reclaim on the new page, compensating for the panel's drop would bury the leaving row under the stuck headers
+ * and jam the arriving row against the top of the tree; in that case Blume's preserved `scrollTop` keeps the active row
+ * steady in the middle of the tree instead.
  *
  * {@link installTreeScroll} calls it as the router has swapped the page in, after Blume's own script has given the box the
  * scroll position it had, and before the browser takes the new page's picture for the view transition.
@@ -260,13 +257,24 @@ function placeOfTree(root: Document): TreePlace | null {
  * @param before - The place {@link placeOfTree} took as the page left.
  */
 function keepRowsWhereTheyStood(root: Document, before: TreePlace): void {
-  const scroller = drawnTreeScroller(root)
+  const row = drawnCurrentRow(root)
+  const scroller = row ? scrollerOf(row) : null
   // A page with no tree in view has no rows to keep
-  if (scroller) {
-    scroller.scrollTop = scrollTopToKeepRows(
-      before,
-      scroller.getBoundingClientRect().top,
-    )
+  if (!row || !scroller) {
+    return
+  }
+  const topNow = scroller.getBoundingClientRect().top
+  const visibleTop = topNow + stuckNamesHeight(row)
+  const targetScrollTop = scrollTopToKeepRows(before, topNow)
+  const arrivingRowTopAfter =
+    row.getBoundingClientRect().top - (targetScrollTop - scroller.scrollTop)
+  // Keep rows at their leaving screen position only when neither the leaving nor arriving row is jammed under stuck headers
+  if (
+    (before.currentRowTop === undefined ||
+      before.currentRowTop >= visibleTop) &&
+    arrivingRowTopAfter >= visibleTop
+  ) {
+    scroller.scrollTop = targetScrollTop
   }
 }
 

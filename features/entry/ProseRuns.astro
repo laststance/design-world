@@ -1,0 +1,36 @@
+---
+/**
+ * Renders a prose sentence from an entry, variant or decision with unbroken figure+unit spaces, inline `<code>` for
+ * backtick spans and recognised CSS/ARIA hyphenated names, and `.code-punct` wrappers so trailing punctuation never
+ * wraps onto a line alone.
+ *
+ * Rendered by {@link EntryPage}, {@link EntryVariants}, {@link EntrySources} and {@link DecisionPage}.
+ *
+ * @example
+ * ```astro
+ * <ProseRuns text={row.keptBecause} />
+ * ```
+ */
+import { proseRunsOf } from '../../lib/code-spans.ts'
+
+interface Props {
+  /** The prose sentence to render. */
+  text: string
+}
+
+const { text } = Astro.props
+const runs = proseRunsOf(text)
+---
+
+{runs.map((run) =>
+  run.isCode && run.punctuation ? (
+    <span class="code-punct">
+      <code>{run.text}</code>
+      {run.punctuation}
+    </span>
+  ) : run.isCode ? (
+    <code>{run.text}</code>
+  ) : (
+    run.text
+  ),
+)}

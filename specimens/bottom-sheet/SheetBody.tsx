@@ -84,6 +84,7 @@ export function SheetBody({
           <button
             aria-label={label}
             className={EXPAND_BUTTON_CLASS}
+            data-scrolls-by-design="the expand button raises or lowers the bottom sheet, carrying its header with it"
             onClick={() => {
               // The button's name says which way a press goes
               onStep(isExpanding ? 'up' : 'down')

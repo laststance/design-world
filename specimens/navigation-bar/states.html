@@ -70,27 +70,41 @@
     </section>
     <section class="cell">
       <h2 class="state">Dropdown open</h2>
-      <nav aria-label="Sections with a dropdown open">
-        <ul class="bar">
-          <li><a href="#sp-top">Projects</a></li>
-          <li><a href="#sp-top">Invoices</a></li>
-          <li>
-            <details open>
-              <summary>
-                More
-                <svg class="ic chev" viewBox="0 0 20 20" aria-hidden="true">
-                  <path d="M5 8l5 5 5-5" />
-                </svg>
-              </summary>
-              <ul class="panel">
-                <li><a href="#sp-top">Reports</a></li>
-                <li><a href="#sp-top">Exports</a></li>
-                <li><a href="#sp-top">Settings</a></li>
-              </ul>
-            </details>
-          </li>
-        </ul>
-      </nav>
+      <div class="nslot">
+        <nav aria-label="Sections with a dropdown open">
+          <ul class="bar">
+            <li><a href="#sp-top">Projects</a></li>
+            <li><a href="#sp-top">Invoices</a></li>
+            <li>
+              <details open>
+                <summary>
+                  More
+                  <svg class="ic chev" viewBox="0 0 20 20" aria-hidden="true">
+                    <path d="M5 8l5 5 5-5" />
+                  </svg>
+                </summary>
+                <ul class="panel">
+                  <li><a href="#sp-top">Reports</a></li>
+                  <li><a href="#sp-top">Exports</a></li>
+                  <li><a href="#sp-top">Settings</a></li>
+                </ul>
+              </details>
+            </li>
+          </ul>
+        </nav>
+        <div class="nav-sizer" aria-hidden="true">
+          <div class="bar">
+            <div>
+              <div class="s-row">More</div>
+              <div class="panel">
+                <span class="s-row">Reports</span>
+                <span class="s-row">Exports</span>
+                <span class="s-row">Settings</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
       <p class="note">
         Enter or Space on More opens and closes the panel. Closing with Escape
         needs script.
@@ -260,6 +274,24 @@
     }
   }
 
+  .sp .nslot {
+    display: grid;
+    align-items: start;
+  }
+  .sp .nslot > nav,
+  .sp .nslot > .nav-sizer {
+    grid-area: 1 / 1;
+    min-width: 0;
+  }
+  .sp .nav-sizer {
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .sp .nav-sizer .s-row {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
   .sp .bar {
     display: flex;
     flex-wrap: nowrap;

@@ -111,6 +111,9 @@
 
   /* A heading a link scrolls to stops under the bar, with half a line of room (Blume: 4.5rem under its 4rem bar). */
   scroll-padding-top: calc(var(--header-height) + 0.5rem);
+
+  /* Keep the scrollbar's room at rest so short pages and modal locks never shift the frame sideways where scrollbars take space. */
+  scrollbar-gutter: stable;
 }
 
 /* The page's sides (DESIGN.md, "The page's sides"): where the text of the top bar, of the page and of the footer starts,
@@ -364,7 +367,7 @@ input[type='range'].drawn-range {
   gap: var(--space-2);
   max-width: 100%;
   margin: 0;
-  padding: var(--space-6);
+  padding: var(--space-6) 0;
   overflow-x: auto;
   border: 1px solid var(--line-2);
   border-radius: var(--r-panel);
@@ -414,9 +417,19 @@ input[type='range'].drawn-range {
   opacity: 1;
 }
 
-/* A pill keeps its own width: a row item that shrank would stand under the pill beside it, and the track scrolls instead. */
+/* A pill keeps its own width: a row item that shrank would stand under the pill beside it, and the track scrolls instead.
+   The capsule's horizontal padding belongs to the first and last items so the sticky fades cover all the way to the
+   inner border with no bright sliver left uncovered beside them. */
 .section-track > li {
   flex: none;
+}
+
+.section-track > li:first-child {
+  padding-inline-start: var(--space-6);
+}
+
+.section-track > li:last-child {
+  padding-inline-end: var(--space-6);
 }
 
 .section-track a.pill {
@@ -773,6 +786,17 @@ body {
   overflow-wrap: anywhere;
 }
 
+/* Punctuation right after an inline code span stays attached to it instead of starting the next line alone; a code token
+   wider than the column still wraps inside itself. */
+.code-punct {
+  white-space: nowrap;
+}
+
+.code-punct > code {
+  max-width: calc(100% - 1ch);
+  white-space: normal;
+}
+
 #blume-content article > h1 + p.text-lg {
   max-width: var(--measure);
   margin-top: var(--space-16);
@@ -887,6 +911,12 @@ nav:has(> a[class*='max-w-[48%]']) > span:empty {
 }
 
 #blume-content:has(> article > [data-site-frame='whole-width'])
+  > [data-blume-page-end]
+  > * {
+  max-width: 1180px;
+}
+
+#blume-content:has(> article > [data-site-frame='whole-width'])
   > nav:first-child {
   display: none;
 }
@@ -895,6 +925,11 @@ nav:has(> a[class*='max-w-[48%]']) > span:empty {
 ::selection {
   background: var(--fg);
   color: var(--bg);
+}
+
+/* The "On this page" rail balances multi-line links so a single word is not stranded on its second line. */
+:is([data-blume-toc], blume-toc) a {
+  text-wrap: balance;
 }
 
 /* On a device with a touch screen Blume's own rows and links are 44px targets too: the path above a title and the page's
@@ -1000,6 +1035,35 @@ nav:has(> a[class*='max-w-[48%]']) > span:empty {
   max-width: var(--measure);
 }
 
+/* A single-column list of rows reaches 12px past the text on each side for a hovered row's shade, while its rules stay
+   aligned with the column's and the pager's edges via pseudo-elements inset by those 12px. */
+.not-prose > .link-rows[data-columns='1'] {
+  position: relative;
+  border-top: 0;
+}
+
+.not-prose > .link-rows[data-columns='1']::before {
+  position: absolute;
+  inset: 0 var(--space-12) auto;
+  height: 1px;
+  background: var(--line);
+  pointer-events: none;
+  content: '';
+}
+
+.not-prose > .link-rows[data-columns='1'] > li {
+  border-bottom: 0;
+}
+
+.not-prose > .link-rows[data-columns='1'] > li::before {
+  position: absolute;
+  inset: auto var(--space-12) 0;
+  height: 1px;
+  background: var(--line);
+  pointer-events: none;
+  content: '';
+}
+
 /* A list of rows that ends a page (an area's index, the licence, the Galleries, and the home page's and the Atlas index's
    list of decisions) has no rule under its last row: the pager draws the one rule between the page and itself, as it does
    on an entry page, whose last row has none either. */
@@ -1014,6 +1078,19 @@ nav:has(> a[class*='max-w-[48%]']) > span:empty {
   > .link-rows:last-child
   > li:last-child {
   border-bottom: 0;
+}
+
+#blume-content
+  article
+  > .not-prose:last-child
+  > .link-rows:last-child
+  > li:last-child::before,
+[data-index-page]
+  > .index-section:last-child
+  > .not-prose:last-child
+  > .link-rows:last-child
+  > li:last-child::before {
+  content: none;
 }
 
 /* The search dialog's key hints, which Blume sets under 11px, at the smallest label size. */
@@ -1046,10 +1123,10 @@ nav:has(> a[class*='max-w-[48%]']) > span:empty {
   clip-path: inset(var(--header-height) 0 0);
 }
 
-/* "You are here" slides from the row the reader left to the row they opened. Only the sidebar: below 64rem the
-   page tree is in the menu, which is closed while the page changes. */
+/* "You are here" slides its white indicator mark from the row the reader left to the row they opened, leaving both rows'
+   labels live in place. Only the sidebar: below 64rem the page tree is in the menu, which is closed while the page changes. */
 @media (min-width: 64rem) {
-  [data-blume-nav-tree] a[aria-current='page'] {
+  [data-blume-nav-tree] a[aria-current='page']::before {
     view-transition-name: site-nav-current;
     view-transition-class: site-shared;
   }
@@ -1074,10 +1151,32 @@ nav:has(> a[class*='max-w-[48%]']) > span:empty {
       site-content-in;
   }
 
+  /* A whole-width page wraps its blocks in `.site-frame` (`display: contents`), which cannot animate itself; its direct
+     children fade in once the leaving page has gone, and any staggered arrivals inside wait for the same leave duration
+     so the leaving page never paints over the arriving index or decision. */
+  :root[data-page-move='arrived']
+    #blume-content:has(> article > [data-site-frame='whole-width']) {
+    --arrive-wait: var(--dur-leave);
+  }
+
+  :root[data-page-move='arrived']
+    #blume-content
+    > article
+    > [data-site-frame='whole-width']
+    > * {
+    animation: var(--dur-answer) ease-out var(--dur-leave) backwards
+      site-content-in;
+  }
+
   /* The page tree of a page the reader reaches from one that has none (a front door, which stands at the whole width) is
      new to the window, and it is not a picture: it would lie over the words of the page that leaves, as the first frames
-     of that page are still drawn. It fades in once that page has left (page-moves-line.ts marks the move). A move
-     between two pages that both have the tree keeps it as it stands. */
+     of that page are still drawn. It fades in once that page has left (page-moves-line.ts marks the move), and the
+     arriving column waits for the same leave duration so the leaving whole-width page clears first. A move between two
+     pages that both have the tree keeps it as it stands. */
+  :root[data-tree-opens][data-page-move='arrived'] {
+    --arrive-wait: var(--dur-leave);
+  }
+
   :root[data-tree-opens][data-page-move='arrived'] [data-blume-nav-drawer] {
     animation: var(--dur-answer) ease-out var(--dur-leave) backwards
       site-content-in;
@@ -1097,17 +1196,16 @@ nav:has(> a[class*='max-w-[48%]']) > span:empty {
     animation-timing-function: var(--ease-out);
   }
 
-  /* "You are here" changes its words as it moves (Components, then Drawer): the two pictures of the row never show
-     together, which would write one word over the other. The old one stays until the row is half way, and the new one
-     is there from then on. */
-  ::view-transition-old(site-nav-current) {
-    mix-blend-mode: normal;
-    animation: var(--dur-move) linear both site-label-out;
+  /* Only the white indicator mark slides between rows: the new bar fills the moving box immediately while the old bar
+     clears, leaving both row labels live and readable throughout the move. */
+  ::view-transition-old(site-nav-current):not(:only-child) {
+    animation: none;
+    opacity: 0;
   }
 
-  ::view-transition-new(site-nav-current) {
-    mix-blend-mode: normal;
-    animation: var(--dur-move) linear both site-label-in;
+  ::view-transition-new(site-nav-current):not(:only-child) {
+    animation: none;
+    height: 100%;
   }
 
   /* A shared part that only one of the two pages has leaves and arrives with the content it belongs to. */
@@ -1215,30 +1313,6 @@ nav:has(> a[class*='max-w-[48%]']) > span:empty {
   to {
     opacity: 0;
     translate: 0 -16px;
-  }
-}
-
-@keyframes site-label-out {
-  0%,
-  49.9% {
-    opacity: 1;
-  }
-
-  50%,
-  100% {
-    opacity: 0;
-  }
-}
-
-@keyframes site-label-in {
-  0%,
-  49.9% {
-    opacity: 0;
-  }
-
-  50%,
-  100% {
-    opacity: 1;
   }
 }
 

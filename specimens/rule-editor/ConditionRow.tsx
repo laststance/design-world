@@ -1,5 +1,5 @@
 import { Button } from '@base-ui/react/button'
-import type { ReactElement } from 'react'
+import type { MouseEvent, ReactElement } from 'react'
 
 import {
   ERROR_CLASS,
@@ -37,6 +37,8 @@ interface ConditionRowProps {
   readonly canAddGroup: boolean
   /** Called with every change the reader makes in the row. */
   readonly onAction: (action: EditorAction) => void
+  /** Called when Remove is pressed, with the press event so a pointer removal can keep the row's room. */
+  readonly onRemove: (event: MouseEvent<HTMLButtonElement>) => void
 }
 
 /**
@@ -61,6 +63,7 @@ export function ConditionRow({
   canAddRule,
   canAddGroup,
   onAction,
+  onRemove,
 }: ConditionRowProps): ReactElement {
   const number = String(rowNumber)
   const problem = problemOf(condition)
@@ -132,9 +135,7 @@ export function ConditionRow({
             className={ICON_BUTTON_CLASS}
             data-focus-key={`${condition.id}:remove`}
             disabled={condition.locked}
-            onClick={() => {
-              onAction({ type: 'remove', id: condition.id })
-            }}
+            onClick={onRemove}
           >
             <MinusIcon />
           </Button>

@@ -103,6 +103,11 @@
           clear gaps between paragraphs and a calm column let the team find the
           next task at a glance, even at the end of a long day.
         </p>
+        <p class="big big-sizer" aria-hidden="true">
+          A task list is easier to read when each line has room. Short words,
+          clear gaps between paragraphs and a calm column let the team find the
+          next task at a glance, even at the end of a long day.
+        </p>
       </div>
     </section>
   </div>
@@ -308,9 +313,20 @@
     line-height: 1.4;
     color: #b3b3b3;
   }
+  .sp .bigbox {
+    display: grid;
+    align-items: start;
+  }
   .sp .big {
+    grid-area: 1 / 1;
     font-size: 1rem;
     line-height: 1.5;
+  }
+  .sp .big-sizer {
+    visibility: hidden;
+    pointer-events: none;
+    font-size: 1.125rem;
+    line-height: 1.6;
   }
   .sp .v {
     display: none;
@@ -369,11 +385,11 @@
   .sp:has(#bt-c:checked) .v-c {
     display: block;
   }
-  .sp:has(#bt-b:checked) .big {
+  .sp:has(#bt-b:checked) .big:not(.big-sizer) {
     font-size: 1.125rem;
     line-height: 1.6;
   }
-  .sp:has(#bt-c:checked) .big {
+  .sp:has(#bt-c:checked) .big:not(.big-sizer) {
     font-size: 0.875rem;
     line-height: 1.2;
   }

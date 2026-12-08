@@ -58,26 +58,28 @@ export function InlineEditRow({
       <p className={ROW_LABEL_CLASS} id={labelId}>
         {label}
       </p>
-      {isOpen ? (
-        <EditView
-          edit={edit}
-          errorId={errorId}
-          hintId={hintId}
-          labelId={labelId}
-        />
-      ) : (
-        <ReadView
-          buttonRef={edit.readRef}
-          emptyText={emptyText}
-          hintId={hintId}
-          isSaved={state.phase === 'saved'}
-          isStart={isStart}
-          labelId={labelId}
-          onBegin={edit.begin}
-          value={state.saved}
-          valueId={valueId}
-        />
-      )}
+      <div className="min-h-24 sm:min-h-11">
+        {isOpen ? (
+          <EditView
+            edit={edit}
+            errorId={errorId}
+            hintId={hintId}
+            labelId={labelId}
+          />
+        ) : (
+          <ReadView
+            buttonRef={edit.readRef}
+            emptyText={emptyText}
+            hintId={hintId}
+            isSaved={state.phase === 'saved'}
+            isStart={isStart}
+            labelId={labelId}
+            onBegin={edit.begin}
+            value={state.saved}
+            valueId={valueId}
+          />
+        )}
+      </div>
       <p className={ROW_HINT_CLASS} id={hintId}>
         Click the value, or press Enter or F2, to edit. Enter saves, Escape
         cancels, and leaving the box saves.

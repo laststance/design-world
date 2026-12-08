@@ -3,7 +3,7 @@ import type { PointerEvent } from 'react'
 
 import type { HeldRoom } from './held-rooms.ts'
 
-/** How long a finger's removal keeps the room of its row, in milliseconds: a finger has no leaving to wait for. */
+/** How long a finger's removal keeps the room of its item, in milliseconds: a finger has no leaving to wait for. */
 const TOUCH_HOLD_MS = 1500
 
 /** No room held. */
@@ -33,8 +33,10 @@ function letGoAfterPause(letGo: () => void): () => void {
 interface HeldRooms {
   /** The rooms the list holds now. */
   readonly rooms: readonly HeldRoom[]
-  /** Holds the room of a row that a press has just removed. */
+  /** Holds the room of an item that a press has just removed. */
   readonly holdRoom: (room: HeldRoom) => void
+  /** Drops all held rooms at once, such as when a whole list is cleared or replaced. */
+  readonly clearRooms: () => void
   /** The handlers to spread on the box that holds the list: they tell how the pointer pressed and when it leaves. */
   readonly boxProps: {
     readonly onPointerDown: (event: PointerEvent) => void
@@ -43,17 +45,18 @@ interface HeldRooms {
 }
 
 /**
- * Keeps the rooms of the rows a press has removed until the pointer has left the box that holds the list, or, for a
- * finger, which never leaves, 1.5 seconds after its last press. A row removed with the keyboard holds no room: the focus
- * has moved to its neighbour, and Enter there removes that one, as the reader asked.
+ * Keeps the rooms of the items a press has removed until the pointer has left the box that holds the list, or, for a
+ * finger, which never leaves, 1.5 seconds after its last press. An item removed with the keyboard holds no room: the
+ * focus has moved to its neighbour, and Enter there removes that one, as the reader asked.
  *
- * The resource list calls it once for the box that scrolls its sections.
+ * Specimens with destructive removal buttons in a flow (resource lists, chip rows, rule editors) call it once for the
+ * box that holds their items.
  *
- * @returns The rooms held, how to hold one, and the handlers for the box.
+ * @returns The rooms held, how to hold or clear them, and the handlers for the box.
  *
  * @example
  * ```tsx
- * const { rooms, holdRoom, boxProps } = useHeldRooms()
+ * const { rooms, holdRoom, clearRooms, boxProps } = useHeldRooms()
  * ```
  */
 export function useHeldRooms(): HeldRooms {
@@ -76,6 +79,9 @@ export function useHeldRooms(): HeldRooms {
     rooms,
     holdRoom: (room): void => {
       setRooms((held) => [...held, room])
+    },
+    clearRooms: (): void => {
+      setRooms(NO_ROOMS)
     },
     boxProps: {
       onPointerDown: (event): void => {
