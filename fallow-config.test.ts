@@ -99,16 +99,32 @@ function readConfiguration(): FallowConfiguration {
   return configuration
 }
 
+/** Project file list cached once for the file to avoid spawning git repeatedly. */
+let cachedProjectFiles: readonly string[] | undefined
+
+/**
+ * Returns the project's tracked and untracked files, read once for the whole test file.
+ *
+ * @returns Sorted project-relative file paths.
+ */
+function projectFilesOnce(): readonly string[] {
+  cachedProjectFiles ??= projectFiles()
+  return cachedProjectFiles
+}
+
 test('holds fallow at its defaults: .fallowrc.json sets no threshold, no ignored finding and no override, no baseline file or flag exists, and no file holds a suppression marker', () => {
   // Arrange
   const configurationKeys = Object.keys(readConfiguration())
-  const files = projectFiles()
+  const files = projectFilesOnce()
   const sourceFiles = files.filter((file) =>
     /\.(?:ts|tsx|mjs|astro)$/u.test(file),
   )
   const commandFiles = files.filter(
     (file) => file === 'package.json' || /^\.github\/.+\.ya?ml$/u.test(file),
   )
+  // Cheap pre-filter so files without any suppression keyword skip the comment-opener alternation
+  const markerWord =
+    /(?:fallow-ignore|eslint-disable|@ts-ignore|@ts-nocheck|@ts-expect-error|v8 ignore|c8 ignore|istanbul ignore|prettier-ignore)/u
   // A marker is a comment that opens with a word that tells a tool to look away (the opener keeps this file clear of it)
   const markerComment =
     /(?:\/\/|\/\*|<!--)\s*(?:fallow-ignore|eslint-disable|@ts-ignore|@ts-nocheck|@ts-expect-error|v8 ignore|c8 ignore|istanbul ignore|prettier-ignore)/u
@@ -122,18 +138,27 @@ test('holds fallow at its defaults: .fallowrc.json sets no threshold, no ignored
   const filesWithABaselineFlag = commandFiles.filter((file) =>
     baselineFlag.test(readFileSync(file, 'utf8')),
   )
-  const filesWithAMarker = sourceFiles.filter((file) =>
-    markerComment.test(readFileSync(file, 'utf8')),
-  )
-  const inventory: SuppressionInventory = JSON.parse(
-    runFallow(['suppressions', '--format', 'json'], '.').stdout,
-  )
+  const filesWithAMarker = sourceFiles.filter((file) => {
+    const text = readFileSync(file, 'utf8')
+    return markerWord.test(text) && markerComment.test(text)
+  })
 
   // Assert
   expect(keysBeyondTheAllowedOnes).toEqual([])
   expect(baselineFiles).toEqual([])
   expect(filesWithABaselineFlag).toEqual([])
   expect(filesWithAMarker).toEqual([])
+})
+
+test('fallow suppressions itself reports zero suppression markers across the project', () => {
+  // Arrange: the project root on disk
+
+  // Act
+  const inventory: SuppressionInventory = JSON.parse(
+    runFallow(['suppressions', '--format', 'json'], '.').stdout,
+  )
+
+  // Assert
   expect(inventory.summary.total).toBe(0)
 })
 
@@ -167,7 +192,7 @@ test("names Blume's folders as fallow entry points (content, pages and the varia
   const blume = configuration.framework.find(
     (framework) => framework.name === 'blume',
   )
-  const files = projectFiles()
+  const files = projectFilesOnce()
 
   // Act
   const patternsWithNoFile = (blume?.entryPoints ?? []).filter(
@@ -192,7 +217,7 @@ test('every script entry point of .fallowrc.json matches a file on disk, so no r
   const scripts = configuration.framework.find(
     (framework) => framework.name === 'scripts',
   )
-  const files = projectFiles()
+  const files = projectFilesOnce()
 
   // Act
   const entryPointsWithNoFile = (scripts?.entryPoints ?? []).filter(

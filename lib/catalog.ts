@@ -1,4 +1,4 @@
-import { existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs'
+import { lstatSync, readdirSync, readFileSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
 
 import matter from 'blume/core/frontmatter.ts'
@@ -2917,19 +2917,19 @@ export function parseVariantFile(path: string, text: string): VariantFile {
 /**
  * Says whether the file a variant names as its specimen is there, from the variant's JSON as read, before any schema.
  *
- * @param projectRoot - The project's folder.
+ * @param specimenPaths - Every file present under `specimens/`, relative to that folder.
  * @param data - The variant file's JSON value.
  * @returns Whether the file is under `specimens/`; `false` too for a variant that names none, which the schema reports.
  */
-function hasSpecimenFile(projectRoot: string, data: unknown): boolean {
+function hasSpecimenFile(
+  specimenPaths: ReadonlySet<string>,
+  data: unknown,
+): boolean {
   const specimen =
     typeof data === 'object' && data !== null && 'specimen' in data
       ? data.specimen
       : undefined
-  return (
-    typeof specimen === 'string' &&
-    existsSync(join(projectRoot, SPECIMENS_FOLDER, specimen))
-  )
+  return typeof specimen === 'string' && specimenPaths.has(specimen)
 }
 
 /**
@@ -2959,35 +2959,42 @@ export function readCatalogFiles(projectRoot: string): CatalogInput {
       const text = readFileSync(join(contentRoot, relativePath), 'utf8')
       return { path, ...readPage(path, text) }
     })
-  const variantFiles = listFiles(projectRoot, VARIANTS_FOLDER)
+  // One directory walk of variants/ answers every still and accessibility-tree presence check without per-file stat calls
+  const allVariantFolderFiles = listFiles(projectRoot, VARIANTS_FOLDER)
+  const variantFolderPaths = new Set(
+    allVariantFolderFiles.map(
+      (relativePath) => `${VARIANTS_FOLDER}/${relativePath}`,
+    ),
+  )
+  // One directory walk of specimens/ answers both variant specimen checks and the exhibition piece list
+  const allSpecimenFiles = listFiles(projectRoot, SPECIMENS_FOLDER)
+  const specimenPaths = new Set(allSpecimenFiles)
+  const variantFiles = allVariantFolderFiles
     .filter((relativePath) => relativePath.endsWith('.json'))
     .map((relativePath) => {
       const file = parseVariantFile(
         `${VARIANTS_FOLDER}/${relativePath}`,
         readFileSync(join(variantsRoot, relativePath), 'utf8'),
       )
-      const treePath = join(
-        projectRoot,
-        accessibilityTreeFile({ file: file.path }),
-      )
+      const treeRelativePath = accessibilityTreeFile({ file: file.path })
       return {
         ...file,
-        hasSpecimen: hasSpecimenFile(projectRoot, file.data),
-        hasStill: existsSync(join(projectRoot, stillFile({ file: file.path }))),
-        hasNarrowStill: existsSync(
-          join(projectRoot, stillFile({ file: file.path }, 'narrow')),
+        hasSpecimen: hasSpecimenFile(specimenPaths, file.data),
+        hasStill: variantFolderPaths.has(stillFile({ file: file.path })),
+        hasNarrowStill: variantFolderPaths.has(
+          stillFile({ file: file.path }, 'narrow'),
         ),
         // A variant whose tree is not recorded has none
-        accessibilityTree: existsSync(treePath)
-          ? readFileSync(treePath, 'utf8')
+        accessibilityTree: variantFolderPaths.has(treeRelativePath)
+          ? readFileSync(join(projectRoot, treeRelativePath), 'utf8')
           : null,
       }
     })
+  const exhibitionPrefix = `${EXHIBITION_SPECIMENS_FOLDER}/`
   // The pieces' specimens, as paths under specimens/: a piece names its file there
-  const exhibitionSpecimens = listFiles(
-    projectRoot,
-    `${SPECIMENS_FOLDER}/${EXHIBITION_SPECIMENS_FOLDER}`,
-  ).map((path) => `${EXHIBITION_SPECIMENS_FOLDER}/${path}`)
+  const exhibitionSpecimens = allSpecimenFiles.filter((path) =>
+    path.startsWith(exhibitionPrefix),
+  )
   return { contentFiles, variantFiles, exhibitionSpecimens }
 }
 
@@ -3019,6 +3026,31 @@ export function readStill(
 /** The catalogs a command that ends has read, by the project's folder. */
 const readCatalogs = new Map<string, Catalog>()
 
+/** Process-wide cache key so isolated Vitest test files in one worker reuse the checkout's immutable catalog. */
+const PROCESS_CATALOG_CACHE = Symbol.for('design-world.catalog-cache')
+
+/** Shape of `globalThis` when the process-wide catalog cache is attached. */
+interface GlobalWithCatalogCache {
+  readonly Object: typeof Object
+  [PROCESS_CATALOG_CACHE]?: Map<string, Catalog>
+}
+
+/**
+ * Returns the process-wide catalog cache map, creating it once per Node.js process.
+ *
+ * @returns The map from project root to built {@link Catalog}.
+ */
+function processCatalogCache(): Map<string, Catalog> {
+  const holder: GlobalWithCatalogCache = globalThis
+  let cache = holder[PROCESS_CATALOG_CACHE]
+  // The first read of the process creates the map that later isolated test files reuse
+  if (cache === undefined) {
+    cache = new Map()
+    holder[PROCESS_CATALOG_CACHE] = cache
+  }
+  return cache
+}
+
 /**
  * Reads the content from disk and builds the catalog: the one way any part of the site reads entries and variants.
  *
@@ -3048,6 +3080,18 @@ export function loadCatalog(
     projectRoot = process.cwd(),
     argv = withOwnProgramPath(process.argv),
   } = options
+  const isVitestCheckoutRead =
+    options.argv === undefined &&
+    projectRoot === process.cwd() &&
+    process.env.VITEST === 'true'
+  // Isolated Vitest test files in the same worker reuse the checkout's immutable content
+  if (isVitestCheckoutRead) {
+    const cached = processCatalogCache().get(projectRoot)
+    // A catalog already built in this worker process needs no second disk read
+    if (cached !== undefined) {
+      return cached
+    }
+  }
   const read = readCatalogs.get(projectRoot)
   // The content cannot change under a command that ends
   if (read !== undefined && isOneOffBlumeCommand(argv)) {
@@ -3055,5 +3099,9 @@ export function loadCatalog(
   }
   const catalog = buildCatalog(readCatalogFiles(projectRoot))
   readCatalogs.set(projectRoot, catalog)
+  // Keep the checkout's catalog on the worker process for later isolated test files
+  if (isVitestCheckoutRead) {
+    processCatalogCache().set(projectRoot, catalog)
+  }
   return catalog
 }

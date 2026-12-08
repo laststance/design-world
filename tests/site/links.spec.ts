@@ -230,7 +230,7 @@ for (const part of pagesInParts(builtAddresses('.html'))) {
   })
 }
 
-test('the review build holds the pages that the links of the site lead to, from the home page to a specimen', () => {
+test('the build holds the pages that the links of the site lead to, from the home page to a specimen', () => {
   // Arrange
   const addresses = builtAddresses('.html')
 

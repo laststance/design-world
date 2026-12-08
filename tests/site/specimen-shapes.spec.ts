@@ -17,7 +17,7 @@ import {
  * closed, or eases its marker under a reader's reduced-motion setting (the reviews of #218, #264 and #272).
  */
 
-/** The specimens' pages, from the review build's own files, so that a specimen is under the rules from the build that first writes it. */
+/** The specimens' pages, from the build's own files, so that a specimen is under the rules from the build that first writes it. */
 const SPECIMEN_PAGES = builtAddresses('.html').filter((address) =>
   address.startsWith('/specimens/'),
 )

@@ -18,7 +18,7 @@ import type { PressMode } from './specimen-presses.ts'
  * `pr306-wd-101`, `pr265-wd-105`); this reads every page for them.
  */
 
-/** The specimens' pages, from the review build's own files, so that a specimen is under the rule from the build that first writes it. */
+/** The specimens' pages, from the build's own files, so that a specimen is under the rule from the build that first writes it. */
 const SPECIMEN_PAGES = withOpenStates(
   builtAddresses('.html').filter((address) =>
     address.startsWith('/specimens/'),
