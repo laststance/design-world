@@ -99,6 +99,82 @@ const DESTINATION = z.discriminatedUnion('kind', [
   }),
 ])
 
+/** The kinds of item brought in or reviewed from the public `laststance/mui-storybook` repository. */
+const MUI_STORYBOOK_KINDS = [
+  'layout',
+  'design-token',
+  'page-example',
+  'document',
+] as const
+
+/** Reasons an item of `laststance/mui-storybook` stays out, whole or in part. */
+const MUI_STORYBOOK_REASONS = ['library-specific'] as const
+
+/** One reason an item of `laststance/mui-storybook` is not brought in. */
+type MuiStorybookNotBroughtInReason = (typeof MUI_STORYBOOK_REASONS)[number]
+
+/**
+ * What each reason of a `muiStorybook` `not-brought-in` destination means.
+ */
+export const MUI_STORYBOOK_NOT_BROUGHT_IN_REASONS: Readonly<
+  Record<MuiStorybookNotBroughtInReason, string>
+> = {
+  'library-specific':
+    'teaches MUI installation, overview or MUI-only APIs rather than a general interface pattern',
+}
+
+/** An item identifier from `laststance/mui-storybook` (no slashes or file extensions). */
+const MUI_STORYBOOK_ITEM_ID = z.string().regex(/^[A-Za-z][A-Za-z0-9-]*$/u, {
+  error: 'Write the item identifier with letters, digits or hyphens only.',
+})
+
+/** A row name from `lib/inventory.json` (no slashes or file extensions). */
+const INVENTORY_ROW_NAME = z
+  .string()
+  .trim()
+  .min(1)
+  .regex(/^[^\\/.]+$/u, {
+    error: 'Write the inventory row name without slashes or dots.',
+  })
+
+/**
+ * One destination of an item from `laststance/mui-storybook`: a variant, a new entry, a check sentence on an entry,
+ * an inventory row still awaiting its entry, or a reason it stayed out.
+ */
+const MUI_STORYBOOK_DESTINATION = z.discriminatedUnion('kind', [
+  z.strictObject({
+    kind: z.literal('variant'),
+    variant: VARIANT_ID,
+    added: z.boolean(),
+  }),
+  z.strictObject({
+    kind: z.literal('entry'),
+    entry: ENTRY_ID,
+  }),
+  z.strictObject({
+    kind: z.literal('check'),
+    entry: ENTRY_ID,
+    check: z.int().min(1),
+    added: z.boolean(),
+  }),
+  z.strictObject({
+    kind: z.literal('inventory-row'),
+    row: INVENTORY_ROW_NAME,
+    issue: z.int().min(1),
+  }),
+  z.strictObject({
+    kind: z.literal('not-brought-in'),
+    reason: z.enum(MUI_STORYBOOK_REASONS),
+  }),
+])
+
+/** One item from `laststance/mui-storybook` (30 layouts, 8 design tokens, 4 page examples, 10 documents). */
+const MUI_STORYBOOK_ROW = z.strictObject({
+  item: MUI_STORYBOOK_ITEM_ID,
+  kind: z.enum(MUI_STORYBOOK_KINDS),
+  destinations: z.array(MUI_STORYBOOK_DESTINATION).min(1),
+})
+
 /** One file's row: the SHA-256 of its bytes and where it went. Files with the same bytes share one row. */
 const FILE_ROW = z.strictObject({ hash: HASH, to: DESTINATION })
 
@@ -113,12 +189,13 @@ const SESSION_ROW = z.strictObject({
   entry: ENTRY_ID,
 })
 
-/** The ledger: its day, a row for each session, and a row for each distinct file hash, both by hash. */
+/** The ledger: its day, a row for each session, a row for each distinct file hash, and the public `mui-storybook` items. */
 const LEDGER = z
   .strictObject({
     generatedOn: z.iso.date(),
     sessions: z.array(SESSION_ROW),
     files: z.array(FILE_ROW),
+    muiStorybook: z.array(MUI_STORYBOOK_ROW),
   })
   .superRefine((ledger, context) => {
     const sessionHashes = new Set<string>()
@@ -144,6 +221,18 @@ const LEDGER = z
         })
       }
       fileHashes.add(row.hash)
+    })
+    const muiItems = new Set<string>()
+    ledger.muiStorybook.forEach((row, index) => {
+      // Each mui-storybook item has one row so counts stay exact
+      if (muiItems.has(row.item)) {
+        context.addIssue({
+          code: 'custom',
+          path: ['muiStorybook', index, 'item'],
+          message: `is on a row already (${row.item}): an item has one row.`,
+        })
+      }
+      muiItems.add(row.item)
     })
   })
 
@@ -626,6 +715,87 @@ function sourceHashProblems(
 }
 
 /**
+ * Checks one destination of a `muiStorybook` row against the catalog.
+ *
+ * @param item - The item identifier for diagnostic messages.
+ * @param destination - One destination recorded for the item.
+ * @param entries - Live entries keyed by id.
+ * @param variants - Live variant ids.
+ * @returns One sentence when the destination names a missing variant, entry or check; none otherwise.
+ */
+function muiStorybookDestinationProblems(
+  item: string,
+  destination: SourceLedger['muiStorybook'][number]['destinations'][number],
+  entries: ReadonlyMap<string, Pick<Entry, 'id' | 'checks'>>,
+  variants: ReadonlySet<string>,
+): string[] {
+  // A variant destination must point to an existing variant in the catalog
+  if (destination.kind === 'variant') {
+    return variants.has(destination.variant)
+      ? []
+      : [
+          `The mui-storybook item "${item}" names the variant "${destination.variant}", which does not exist.`,
+        ]
+  }
+  // An entry destination must point to an existing entry in the catalog
+  if (destination.kind === 'entry') {
+    return entries.has(destination.entry)
+      ? []
+      : [
+          `The mui-storybook item "${item}" names the entry "${destination.entry}", which does not exist.`,
+        ]
+  }
+  // A check destination must point to an existing entry with that check index
+  if (destination.kind === 'check') {
+    const entry = entries.get(destination.entry)
+    // Missing entry cannot hold the referenced check
+    if (entry === undefined) {
+      return [
+        `The mui-storybook item "${item}" names a check of the entry "${destination.entry}", which does not exist.`,
+      ]
+    }
+    return destination.check > entry.checks.length
+      ? [
+          `The mui-storybook item "${item}" names check ${destination.check} of the entry "${destination.entry}", which has ${entry.checks.length}.`,
+        ]
+      : []
+  }
+  return []
+}
+
+/**
+ * Checks every `muiStorybook` row against the catalog.
+ *
+ * @param ledger - The ledger.
+ * @param catalog - The part of the catalog the check reads.
+ * @returns One sentence for each destination that names something missing from the catalog.
+ */
+function muiStorybookRowProblems(
+  ledger: SourceLedger,
+  catalog: CatalogForLedger,
+): string[] {
+  const entries = new Map(catalog.entries.map((entry) => [entry.id, entry]))
+  const variants = new Set(catalog.variants.map((variant) => variant.id))
+  return ledger.muiStorybook.flatMap((row) =>
+    row.destinations.flatMap((destination) =>
+      muiStorybookDestinationProblems(row.item, destination, entries, variants),
+    ),
+  )
+}
+
+/**
+ * Tells whether `muiStorybook` rows stand in ascending order of their item identifier.
+ *
+ * @param rows - The `muiStorybook` rows of the ledger.
+ * @returns Whether every item identifier is greater than the one before it.
+ */
+function areInOrderOfItems(rows: readonly { item: string }[]): boolean {
+  return rows.every(
+    (row, index) => index === 0 || (rows[index - 1]?.item ?? '') < row.item,
+  )
+}
+
+/**
  * Tells whether rows stand in the order of their hashes, each hash after the one before.
  *
  * @param rows - Rows that have a hash.
@@ -646,7 +816,8 @@ function areInOrderOfHashes(rows: readonly { hash: string }[]): boolean {
  * - a session row names an entry that exists and has a variant that came from a source;
  * - every `sourceHash` of a variant is the hash of a file row that sends the file into this variant, or the hash of a
  *   session row whose entry is this variant's entry;
- * - rows stand in the order of their hashes, so that a new row has one place and a diff shows it.
+ * - every `muiStorybook` item's variant, entry and check destinations exist in the catalog;
+ * - rows stand in deterministic order (by hash for files and sessions, by item id for `muiStorybook`).
  *
  * @param ledger - The ledger.
  * @param catalog - The catalog of the site, or the part of it the check reads ({@link CatalogForLedger}).
@@ -665,13 +836,17 @@ export function ledgerProblems(
     ...fileRowProblems(ledger, catalog),
     ...sessionRowProblems(ledger, catalog),
     ...sourceHashProblems(ledger, catalog),
-    // Rows in the order of their hashes
+    ...muiStorybookRowProblems(ledger, catalog),
+    // Rows in deterministic order
     ...(areInOrderOfHashes(ledger.files)
       ? []
       : ['The file rows are not in the order of their hashes.']),
     ...(areInOrderOfHashes(ledger.sessions)
       ? []
       : ['The session rows are not in the order of their hashes.']),
+    ...(areInOrderOfItems(ledger.muiStorybook)
+      ? []
+      : ['The mui-storybook rows are not in the order of their item names.']),
   ]
 }
 

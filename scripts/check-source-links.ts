@@ -1,6 +1,9 @@
 /**
- * Checks every distinct external source URL cited under `read` or `see` across entries, decisions, systems and
- * exhibitions, and exits 1 when any link does not answer with a 2xx status after retries.
+ * Checks every distinct external source URL cited under `read`, `see`, `galleries` or `findIn` across entries,
+ * decisions, systems, exhibitions, galleries and picks, and exits 1 when any link fails after retries.
+ *
+ * A 403 carrying Cloudflare's `cf-mitigated: challenge` header is classified as a bot challenge rather than a dead
+ * link; plain 403 responses still fail.
  *
  * Run it with `pnpm sources:links` (or on schedule in `.github/workflows/source-links.yml`). It asks the web, so it is
  * no part of `pnpm verify`, which runs offline. It changes no file.
@@ -11,6 +14,7 @@ import {
   collectSourceLinks,
   formatSourceLinkReport,
   orderByHostSpread,
+  type SourceFetchResponse,
   type SourceLink,
   type SourceLinkOutcome,
 } from '../lib/source-links.ts'
@@ -28,19 +32,21 @@ const REQUEST_TIMEOUT_MS = 30_000
 const RETRY_BASE_DELAY_MS = 1_000
 
 /**
- * Fetches one source URL with redirects followed and returns its HTTP status without buffering the response body.
+ * Fetches one source URL with redirects followed and returns its HTTP status and Cloudflare challenge header without
+ * buffering the response body.
  *
  * @param url - The source URL to request.
- * @returns The final HTTP status code.
+ * @returns The final HTTP status code and optional `cf-mitigated` header.
  */
-async function fetchStatus(url: string): Promise<{ readonly status: number }> {
+async function fetchStatus(url: string): Promise<SourceFetchResponse> {
   const response = await fetch(url, {
     redirect: 'follow',
     signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   })
+  const cfMitigated = response.headers.get('cf-mitigated')
   // Release the response body stream immediately so sockets are reused cleanly
   await response.body?.cancel()
-  return { status: response.status }
+  return { status: response.status, cfMitigated }
 }
 
 /**

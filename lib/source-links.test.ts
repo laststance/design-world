@@ -24,7 +24,7 @@ function sourceWith(url: string): Source {
   }
 }
 
-test('collects distinct read and see URLs across entries, decisions, systems and exhibitions, keeping sorted citing files for each URL', () => {
+test('collects distinct read, see, gallery and pick URLs across the catalog, keeping sorted citing files for each URL', () => {
   // Arrange
   const sharedUrl = 'https://developer.mozilla.org/en-US/docs/Web/HTML/dialog'
   const catalog = {
@@ -58,6 +58,16 @@ test('collects distinct read and see URLs across entries, decisions, systems and
         read: [sourceWith(sharedUrl)],
       },
     ],
+    galleries: [{ url: 'https://land-book.com/' }],
+    picks: [
+      {
+        file: 'content/galleries/picks/pricing-pages.mdx',
+        findIn: [
+          { url: 'https://land-book.com/' },
+          { url: 'https://land-book.com/sections/pricing' },
+        ],
+      },
+    ],
   }
 
   // Act
@@ -76,6 +86,17 @@ test('collects distinct read and see URLs across entries, decisions, systems and
         'content/atlas/components/modal.mdx',
         'content/exhibitions/five-ways-to-wait.mdx',
       ],
+    },
+    {
+      url: 'https://land-book.com/',
+      files: [
+        'content/galleries/index.mdx',
+        'content/galleries/picks/pricing-pages.mdx',
+      ],
+    },
+    {
+      url: 'https://land-book.com/sections/pricing',
+      files: ['content/galleries/picks/pricing-pages.mdx'],
     },
     {
       url: 'https://m3.material.io/',
@@ -176,6 +197,7 @@ test('marks 2xx responses ok without retrying, retries transient 408/429/5xx and
       files: ['f.mdx'],
       status: 403,
       ok: false,
+      challenged: false,
       reason: 'HTTP 403',
     },
     {
@@ -183,6 +205,7 @@ test('marks 2xx responses ok without retrying, retries transient 408/429/5xx and
       files: ['e.mdx'],
       status: 404,
       ok: false,
+      challenged: false,
       reason: 'HTTP 404',
     },
     {
@@ -190,6 +213,7 @@ test('marks 2xx responses ok without retrying, retries transient 408/429/5xx and
       files: ['g.mdx'],
       status: 500,
       ok: false,
+      challenged: false,
       reason: 'HTTP 500',
     },
     {
@@ -197,6 +221,7 @@ test('marks 2xx responses ok without retrying, retries transient 408/429/5xx and
       files: ['h.mdx'],
       status: null,
       ok: false,
+      challenged: false,
       reason: 'timeout',
     },
     {
@@ -204,6 +229,7 @@ test('marks 2xx responses ok without retrying, retries transient 408/429/5xx and
       files: ['c.mdx'],
       status: 204,
       ok: true,
+      challenged: false,
       reason: 'HTTP 204',
     },
     {
@@ -211,6 +237,7 @@ test('marks 2xx responses ok without retrying, retries transient 408/429/5xx and
       files: ['b.mdx'],
       status: 200,
       ok: true,
+      challenged: false,
       reason: 'HTTP 200',
     },
     {
@@ -218,6 +245,7 @@ test('marks 2xx responses ok without retrying, retries transient 408/429/5xx and
       files: ['d.mdx'],
       status: 200,
       ok: true,
+      challenged: false,
       reason: 'HTTP 200',
     },
     {
@@ -225,6 +253,7 @@ test('marks 2xx responses ok without retrying, retries transient 408/429/5xx and
       files: ['a.mdx'],
       status: 200,
       ok: true,
+      challenged: false,
       reason: 'HTTP 200',
     },
   ])
@@ -272,6 +301,7 @@ test('handles an empty list and Error network failures (with or without cause) c
       files: ['x.mdx'],
       status: null,
       ok: false,
+      challenged: false,
       reason: 'ENOTFOUND',
     },
     {
@@ -279,12 +309,113 @@ test('handles an empty list and Error network failures (with or without cause) c
       files: ['y.mdx'],
       status: null,
       ok: false,
+      challenged: false,
       reason: 'fetch failed: connect timeout',
     },
   ])
 })
 
-test('formats a concise summary when every link passes and lists every failing link with its citing files when any fail', () => {
+test('classifies a 403 carrying cf-mitigated: challenge as a Cloudflare bot challenge without retrying, while failing plain 403, non-challenge 403 and 404 responses', async () => {
+  // Arrange
+  const links = [
+    {
+      url: 'https://land-book.com/',
+      files: ['content/galleries/index.mdx'],
+    },
+    {
+      url: 'https://land-book.com/sections/pricing',
+      files: ['content/galleries/picks/pricing-pages.mdx'],
+    },
+    {
+      url: 'https://plain-403.example/forbidden',
+      files: ['a.mdx'],
+    },
+    {
+      url: 'https://other-cf.example/blocked',
+      files: ['b.mdx'],
+    },
+    {
+      url: 'https://missing-404.example/gone',
+      files: ['c.mdx'],
+    },
+  ]
+  const attempts = new Map<string, number>()
+  const responses: Readonly<
+    Record<string, { status: number; cfMitigated?: string | null }>
+  > = {
+    'https://land-book.com/': { status: 403, cfMitigated: 'challenge' },
+    'https://land-book.com/sections/pricing': {
+      status: 403,
+      cfMitigated: 'Challenge',
+    },
+    'https://plain-403.example/forbidden': { status: 403, cfMitigated: null },
+    'https://other-cf.example/blocked': { status: 403, cfMitigated: 'block' },
+    'https://missing-404.example/gone': {
+      status: 404,
+      cfMitigated: 'challenge',
+    },
+  }
+  const fetchStatus = async (url: string) => {
+    attempts.set(url, (attempts.get(url) ?? 0) + 1)
+    return responses[url] ?? { status: 500 }
+  }
+
+  // Act
+  const outcomes = await checkSourceLinks(links, fetchStatus, { retries: 2 })
+
+  // Assert
+  expect(outcomes).toEqual([
+    {
+      url: 'https://land-book.com/',
+      files: ['content/galleries/index.mdx'],
+      status: 403,
+      ok: true,
+      challenged: true,
+      reason: 'HTTP 403 (Cloudflare challenge)',
+    },
+    {
+      url: 'https://land-book.com/sections/pricing',
+      files: ['content/galleries/picks/pricing-pages.mdx'],
+      status: 403,
+      ok: true,
+      challenged: true,
+      reason: 'HTTP 403 (Cloudflare challenge)',
+    },
+    {
+      url: 'https://missing-404.example/gone',
+      files: ['c.mdx'],
+      status: 404,
+      ok: false,
+      challenged: false,
+      reason: 'HTTP 404',
+    },
+    {
+      url: 'https://other-cf.example/blocked',
+      files: ['b.mdx'],
+      status: 403,
+      ok: false,
+      challenged: false,
+      reason: 'HTTP 403',
+    },
+    {
+      url: 'https://plain-403.example/forbidden',
+      files: ['a.mdx'],
+      status: 403,
+      ok: false,
+      challenged: false,
+      reason: 'HTTP 403',
+    },
+  ])
+  expect(Object.fromEntries(attempts)).toEqual({
+    'https://land-book.com/': 1,
+    'https://land-book.com/sections/pricing': 1,
+    'https://missing-404.example/gone': 1,
+    'https://other-cf.example/blocked': 1,
+    'https://plain-403.example/forbidden': 1,
+  })
+})
+
+test('formats a concise summary when every link passes, notes Cloudflare challenges when present, and lists every failing link with its citing files when any fail', () => {
   // Arrange
   const allOk = [
     {
@@ -292,7 +423,19 @@ test('formats a concise summary when every link passes and lists every failing l
       files: ['content/atlas/components/modal.mdx'],
       status: 200,
       ok: true,
+      challenged: false,
       reason: 'HTTP 200',
+    },
+  ]
+  const withChallenge = [
+    ...allOk,
+    {
+      url: 'https://land-book.com/',
+      files: ['content/galleries/index.mdx'],
+      status: 403,
+      ok: true,
+      challenged: true,
+      reason: 'HTTP 403 (Cloudflare challenge)',
     },
   ]
   const withFailures = [
@@ -302,16 +445,21 @@ test('formats a concise summary when every link passes and lists every failing l
       files: ['content/atlas/components/a.mdx', 'content/decisions/b.mdx'],
       status: 404,
       ok: false,
+      challenged: false,
       reason: 'HTTP 404',
     },
   ]
 
   // Act
   const okReport = formatSourceLinkReport(allOk)
+  const challengeReport = formatSourceLinkReport(withChallenge)
   const failReport = formatSourceLinkReport(withFailures)
 
   // Assert
   expect(okReport).toBe('Checked 1 distinct source links: 1 ok, 0 failed.')
+  expect(challengeReport).toBe(
+    'Checked 2 distinct source links: 2 ok (1 Cloudflare challenge), 0 failed.',
+  )
   expect(failReport).toBe(
     [
       'Checked 2 distinct source links: 1 ok, 1 failed.',
