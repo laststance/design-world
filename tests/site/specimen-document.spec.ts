@@ -56,7 +56,9 @@ function typeRendering(): string[] {
   }
   const wraps: readonly [string, string][] = [
     ['h1, h2, h3', 'balance'],
-    ['p, li, dd, figcaption, blockquote, td', 'pretty'],
+    ['p, li, dd, blockquote, td', 'pretty'],
+    // Captions stay at auto because pretty on a figcaption in a grid or flex track flips Chromium's layout under load (#354)
+    ['figcaption', 'auto'],
   ]
   // Each kind of element: the first one of the page that is drawn tells how the document breaks its lines
   for (const [selector, wanted] of wraps) {
@@ -264,7 +266,7 @@ function readCodeOffsets(): string[] {
 /**
  * Finds the elements that say they stay on one line (`truncate`, `whitespace-nowrap`, `text-nowrap`) and are not drawn
  * so. A utility of Tailwind is in a layer, and a rule of no layer beats it whatever the rule's specificity: the
- * document's `text-wrap: pretty` on `p`, `li`, `dd`, `figcaption`, `blockquote` and `td` also set the mode of wrapping
+ * document's `text-wrap: pretty` on `p`, `li`, `dd`, `blockquote` and `td` also set the mode of wrapping
  * to `wrap`, and a status line made to end in an ellipsis wrapped to three lines (`DESIGN.md`, "The document sets the
  * style of wrapping and never the mode").
  *
@@ -867,7 +869,7 @@ test(
           .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
           .whitespace-nowrap { white-space: nowrap; }
         }
-        :where(p, li, dd, figcaption, blockquote, td) { ${rule} }
+        :where(p, li, dd, blockquote, td) { ${rule} }
       </style>
       <p class="truncate">Step 3 of 8</p>
       <ul><li class="whitespace-nowrap">16.90 to 1</li></ul>
