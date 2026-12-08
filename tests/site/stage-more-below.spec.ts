@@ -2,14 +2,15 @@ import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
 /**
- * Entries whose first variant runs in the stage: two whose specimen is far taller than its window and two that fit it
- * exactly (app screens that scroll inside themselves), so that the sign is judged on both kinds.
+ * Entries whose first variant runs in the stage: two whose document is taller than its window, an app screen whose
+ * inner `<main>` scrolls past the window, and one that fits its window at every screen width, so that the sign is
+ * judged on all three kinds.
  */
 const ENTRIES = [
   '/atlas/layout/anchor-positioning',
   '/atlas/color/apca',
   '/atlas/components/chip',
-  '/atlas/motion/additive-animation',
+  '/atlas/devices/touch-target-size',
 ]
 
 /** The screens the stage is read at: a phone (a touch screen, a mobile window), a tablet and a laptop. */
@@ -34,8 +35,97 @@ async function openStage(page: Page, address: string): Promise<void> {
   )
 }
 
+/** Scroll sizes of a document or scrolling box. */
+interface ScrollBox {
+  readonly scrollTop: number
+  readonly clientHeight: number
+  readonly scrollHeight: number
+}
+
+/** Scroll sizes and computed vertical overflow of an inner `main` scroller. */
+interface InnerScrollBox extends ScrollBox {
+  readonly overflowY: string
+}
+
 /**
- * Reads whether the view says that more lies below, and whether the frame's document is in fact taller than its window.
+ * Says whether a box has more content below its current scroll position.
+ *
+ * @param box - The box's scroll metrics.
+ * @returns Whether more lies below.
+ */
+function hasMoreInBox(box: ScrollBox): boolean {
+  return box.scrollTop + box.clientHeight < box.scrollHeight - 1
+}
+
+/**
+ * Says whether the frame's document or its inner scrolling `main` has more below what the stage shows.
+ *
+ * @param doc - The frame document's scroll metrics.
+ * @param inner - The frame `main`'s scroll metrics, when present.
+ * @returns Whether more lies below.
+ */
+function frameHasMoreBelow(
+  doc: ScrollBox | null,
+  inner: InnerScrollBox | null,
+): boolean {
+  // Without a readable document, nothing is known to lie below
+  if (doc === null) {
+    return false
+  }
+  // A document taller than its window decides the fade directly
+  if (doc.scrollHeight > doc.clientHeight + 1) {
+    return hasMoreInBox(doc)
+  }
+  // An app screen holds its document to the window and scrolls inside `main`
+  if (inner === null || !/auto|scroll/u.test(inner.overflowY)) {
+    return false
+  }
+  return hasMoreInBox(inner)
+}
+
+/**
+ * Reads the frame's raw document and inner `<main>` scroll metrics inside the page.
+ *
+ * @returns Whether the view carries `data-more-below`, the document sizes, and the inner `main` sizes.
+ */
+function readStageSizes(): {
+  readonly isMarked: boolean
+  readonly doc: ScrollBox | null
+  readonly inner: InnerScrollBox | null
+} {
+  const view = document.querySelector('.stage-view')
+  const isMarked = view !== null && view.hasAttribute('data-more-below')
+  const frame = document.querySelector<HTMLIFrameElement>('iframe.stage-frame')
+  const doc = frame?.contentDocument
+  const win = frame?.contentWindow
+  // Without a readable same-origin document, neither the document nor any inner scroller can be read
+  if (!doc || !win) {
+    return { isMarked, doc: null, inner: null }
+  }
+  const root = doc.documentElement
+  const main = doc.querySelector('main')
+  return {
+    isMarked,
+    doc: {
+      scrollTop: root.scrollTop,
+      clientHeight: root.clientHeight,
+      scrollHeight: root.scrollHeight,
+    },
+    inner:
+      main === null
+        ? null
+        : {
+            scrollTop: main.scrollTop,
+            clientHeight: main.clientHeight,
+            scrollHeight: main.scrollHeight,
+            overflowY: win.getComputedStyle(main).overflowY,
+          },
+  }
+}
+
+/**
+ * Reads whether the view says that more lies below, and whether the frame's document (or an app screen's inner
+ * scrolling `main`) is in fact taller than its window.
  *
  * @param page - The browser's page, with a stage whose specimen runs.
  * @returns The mark, and the fact it should follow.
@@ -43,19 +133,11 @@ async function openStage(page: Page, address: string): Promise<void> {
 async function markAndFact(
   page: Page,
 ): Promise<{ readonly isMarked: boolean; readonly isTaller: boolean }> {
-  return page.evaluate(() => {
-    const view = document.querySelector('.stage-view')
-    const frame =
-      document.querySelector<HTMLIFrameElement>('iframe.stage-frame')
-    const root = frame?.contentDocument?.documentElement
-    return {
-      isMarked: view?.hasAttribute('data-more-below') ?? false,
-      isTaller:
-        root === undefined
-          ? false
-          : root.scrollTop + root.clientHeight < root.scrollHeight - 1,
-    }
-  })
+  const sizes = await page.evaluate(readStageSizes)
+  return {
+    isMarked: sizes.isMarked,
+    isTaller: frameHasMoreBelow(sizes.doc, sizes.inner),
+  }
 }
 
 // Each screen the stage is read at, a test of its own so that the width that fails names itself
@@ -87,12 +169,12 @@ for (const screen of SCREENS) {
       }
 
       // Assert
-      // A tall specimen and one that fits were both judged, and each by what its document holds
+      // Tall documents, a scrolling app screen, and one that fits were all judged by what their frames hold
       expect(facts).toEqual({
         '/atlas/layout/anchor-positioning': true,
         '/atlas/color/apca': true,
-        '/atlas/components/chip': false,
-        '/atlas/motion/additive-animation': false,
+        '/atlas/components/chip': true,
+        '/atlas/devices/touch-target-size': false,
       })
     })
   })
@@ -357,7 +439,7 @@ test.describe('the cut of the view, at a laptop with a mouse', () => {
     const isHiddenUnderTheTree = await hint.evaluate(
       (element) => getComputedStyle(element).visibility === 'hidden',
     )
-    await openStage(page, '/atlas/components/chip')
+    await openStage(page, '/atlas/devices/touch-target-size')
     const isHiddenWhereTheSpecimenFits = await page
       .locator('.stage-more')
       .evaluate((element) => getComputedStyle(element).visibility === 'hidden')

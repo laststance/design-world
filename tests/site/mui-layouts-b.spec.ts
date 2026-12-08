@@ -972,14 +972,25 @@ test.describe('the easing card under reduced motion', () => {
     })
   }
 
-  test('Run all dots shows that it is on: a mark drawn in its face that is gone when it is off, beside the check box state', async ({
+  test('Run all dots shows that it is on: a ring drawn in its face that fills when it is on and empties when it is off, beside the check box state', async ({
     page,
   }) => {
     // Arrange
     await openSpecimen(page, 'easing--named-curves', WINDOWS[2])
     const label = page.locator('label.pick')
-    const markOf = async (): Promise<string> =>
-      label.evaluate((node) => getComputedStyle(node, '::before').content)
+    const markOf = async (): Promise<{
+      content: string
+      backgroundColor: string
+      borderColor: string
+    }> =>
+      label.evaluate((node) => {
+        const before = getComputedStyle(node, '::before')
+        return {
+          content: before.content,
+          backgroundColor: before.backgroundColor,
+          borderColor: before.borderColor,
+        }
+      })
     const faceOf = async (): Promise<string> =>
       label.evaluate((node) => getComputedStyle(node).boxShadow)
     const offMark = await markOf()
@@ -994,8 +1005,16 @@ test.describe('the easing card under reduced motion', () => {
     await expect(
       page.getByRole('checkbox', { name: 'Run all dots' }),
     ).toBeChecked()
-    expect(offMark).toBe('none')
-    expect(onMark).toBe('""')
+    expect(offMark).toEqual({
+      content: '""',
+      backgroundColor: 'rgba(0, 0, 0, 0)',
+      borderColor: 'rgb(122, 122, 122)',
+    })
+    expect(onMark).toEqual({
+      content: '""',
+      backgroundColor: 'rgb(124, 183, 255)',
+      borderColor: 'rgb(124, 183, 255)',
+    })
     expect(onFace).not.toBe(offFace)
   })
 

@@ -8,7 +8,6 @@ import { EMPTY_LINE, FAILURE_LINE, STATE_NAMES } from './busy-model.ts'
 import {
   EMPTY_CLASS,
   FAILURE_ROW_CLASS,
-  KEY_TWO_COLUMNS_CLASS,
   ROW_BOX_CLASS,
   SAMPLE_CLASS,
   SAMPLE_CODE_CLASS,
@@ -147,12 +146,9 @@ const NAMED_STATES: readonly NamedState[] = [
  */
 export const StateKey = memo(function StateKey(): ReactElement {
   return (
-    // The shared list stands three in a row from 1024 px, which leaves the fourth state alone: two and two instead
-    <div className={KEY_TWO_COLUMNS_CLASS}>
-      <StateKeyList
-        intro="Every state of the region, held still and named. Load the results with each marking above to put the live region in each of them."
-        states={NAMED_STATES}
-      />
-    </div>
+    <StateKeyList
+      intro="Every state of the region, held still and named. Load the results with each marking above to put the live region in each of them."
+      states={NAMED_STATES}
+    />
   )
 })

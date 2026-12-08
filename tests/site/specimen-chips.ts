@@ -7,7 +7,7 @@ import type { Page } from '@playwright/test'
  * chosen widens the chip and pushes its neighbours across the row.
  *
  * Like `tests/site/specimen-fit.ts`, every helper below is a small function declaration with no external closure, and
- * {@link readChipShiftsIn} sends their sources to the page and calls {@link readChipShifts} there.
+ * {@link readChipShiftsReportIn} sends their sources to the page and calls {@link readChipShiftsReport} there.
  */
 
 /** One measured choice in its parent's coordinate space, rounded to a tenth of a pixel. */
@@ -289,31 +289,33 @@ async function faultOfGroup(group: ChoiceGroup): Promise<string | null> {
   return null
 }
 
+/** What {@link readChipShiftsReport} found on one page: shifting groups and whether any choice group was present. */
+interface ChipShiftsReport {
+  readonly faults: string[]
+  readonly hasChoices: boolean
+}
+
 /**
  * Chooses each enabled choice on the page within its own parent and reports every parent where a choice changes any
- * still-visible sibling's width or place.
+ * still-visible sibling's width or place, along with whether any choice group was found.
  *
- * @returns One fault line per shifting group; empty when every chip holds its width and place.
- *
- * @example
- * ```ts
- * await readChipShiftsIn(page) // => []
- * ```
+ * @returns The fault lines and whether the page had any checkable choice group at this width.
  */
-export async function readChipShifts(): Promise<string[]> {
+async function readChipShiftsReport(): Promise<ChipShiftsReport> {
+  const groups = choiceGroups()
   const faults: string[] = []
   // Check each choice group independently
-  for (const group of choiceGroups()) {
+  for (const group of groups) {
     const fault = await faultOfGroup(group)
     // Collect non-null faults
     if (fault !== null) {
       faults.push(fault)
     }
   }
-  return faults
+  return { faults, hasChoices: groups.length > 0 }
 }
 
-/** Every function needed inside the browser page by {@link readChipShiftsIn}. */
+/** Every function needed inside the browser page by {@link readChipShiftsIn} and {@link readChipShiftsReportIn}. */
 const PAGE_FUNCTIONS: readonly ((...args: never[]) => unknown)[] = [
   tagNameOf,
   isShownChoice,
@@ -328,11 +330,34 @@ const PAGE_FUNCTIONS: readonly ((...args: never[]) => unknown)[] = [
   waitTwoFrames,
   faultOfMember,
   faultOfGroup,
-  readChipShifts,
+  readChipShiftsReport,
 ]
 
 /**
- * Runs {@link readChipShifts} inside a browser page by serializing its helper functions and awaiting the result.
+ * Runs {@link readChipShiftsReport} inside a browser page by serializing its helper functions and awaiting the result.
+ *
+ * Called by `tests/site/specimen-chips.spec.ts` so a specimen with no choice groups at the first width can be resized
+ * to the second width without reloading the page.
+ *
+ * @param page - The Playwright page with a specimen loaded.
+ * @returns The fault lines and whether any choice group was present and clicked.
+ *
+ * @example
+ * ```ts
+ * await readChipShiftsReportIn(page) // => { faults: [], hasChoices: false }
+ * ```
+ */
+export async function readChipShiftsReportIn(
+  page: Page,
+): Promise<ChipShiftsReport> {
+  const sources = PAGE_FUNCTIONS.map((fn) => fn.toString()).join('\n')
+  return page.evaluate(
+    `(async () => {\n${sources}\nreturn readChipShiftsReport()\n})()`,
+  )
+}
+
+/**
+ * Runs {@link readChipShiftsReport} inside a browser page and returns only the fault lines.
  *
  * Called by `tests/site/specimen-chips.spec.ts`.
  *
@@ -345,8 +370,5 @@ const PAGE_FUNCTIONS: readonly ((...args: never[]) => unknown)[] = [
  * ```
  */
 export async function readChipShiftsIn(page: Page): Promise<string[]> {
-  const sources = PAGE_FUNCTIONS.map((fn) => fn.toString()).join('\n')
-  return page.evaluate(
-    `(async () => {\n${sources}\nreturn readChipShifts()\n})()`,
-  )
+  return (await readChipShiftsReportIn(page)).faults
 }

@@ -1065,7 +1065,7 @@ for (const { width, height, isPhone } of [
       await expect(page.locator('[data-file-id]')).toHaveCount(3)
 
       // Act
-      // The invisible input takes no press, so the scan leaves it out: the button it stands behind is measured by name
+      // The invisible file input takes no press itself, so the scan measures its live Choose files label in its place
       const chooseArea = await hitAreaOf(
         page.locator('label', { hasText: 'Choose files' }),
       )
@@ -1076,6 +1076,7 @@ for (const { width, height, isPhone } of [
       expect(chooseArea?.hit.height).toBeGreaterThanOrEqual(44)
       expect(chooseArea?.isEnough).toBe(true)
       expect(areas.map((area) => area.target)).toEqual([
+        'label.inline-flex.h-10.any-pointer-coarse:h-12 "Choose files"',
         'button.relative.inline-flex.h-10 "Remove wireframe.png"',
         'button.relative.inline-flex.h-10 "Remove floor-plan.png"',
         'button.relative.inline-flex.h-10 "Remove budget.pdf"',
@@ -1083,6 +1084,7 @@ for (const { width, height, isPhone } of [
       expect(
         areas.map((area) => [area.hit.width >= 44, area.hit.height >= 44]),
       ).toEqual([
+        [true, true],
         [true, true],
         [true, true],
         [true, true],

@@ -433,7 +433,7 @@ test('by keyboard Enter opens a group and Space closes it, and the marker turns 
   expect(closedBySpace).toBe('-45deg')
 })
 
-test('the marker turns over 150 ms for a reader who allows motion and not at all for one who asks for reduced motion', async ({
+test('the marker turns over 200 ms for a reader who allows motion and not at all for one who asks for reduced motion', async ({
   page,
 }) => {
   // protects=motion only under no-preference; fails_when=the marker's transition runs under reduced motion or is absent otherwise
@@ -452,7 +452,7 @@ test('the marker turns over 150 ms for a reader who allows motion and not at all
   const reduced = await durationOf()
 
   // Assert
-  expect(allowed).toBe('0.15s')
+  expect(allowed).toBe('0.2s')
   expect(reduced).toBe('0s')
 })
 

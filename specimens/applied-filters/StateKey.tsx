@@ -12,7 +12,6 @@ import {
   SAMPLE_CLASS,
   SAMPLE_CLEAR_ALL_CLASS,
   SAMPLE_CODE_CLASS,
-  SAMPLE_KEY_CLASS,
   SAMPLE_ROOM_CLASS,
   SAMPLE_ROW_CLASS,
 } from './class-names.ts'
@@ -127,12 +126,9 @@ const NAMED_STATES: readonly NamedState[] = [
  */
 export const StateKey = memo(function StateKey(): ReactElement {
   return (
-    // Four states stand two by two from 1024 px, never three and one with the fourth alone
-    <div className={SAMPLE_KEY_CLASS}>
-      <StateKeyList
-        intro="Every state of the list, held still and named. Tick and remove values above to put the live list in each of them."
-        states={NAMED_STATES}
-      />
-    </div>
+    <StateKeyList
+      intro="Every state of the list, held still and named. Tick and remove values above to put the live list in each of them."
+      states={NAMED_STATES}
+    />
   )
 })

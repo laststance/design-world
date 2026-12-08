@@ -243,14 +243,27 @@ async function frames(count: number): Promise<void> {
 }
 
 /**
+ * Reads the current height of every `<details>` element on the page, joined into one string for frame-to-frame comparison.
+ *
+ * @returns The heights separated by commas, or an empty string when the page has no `<details>`.
+ */
+function detailsHeights(): string {
+  return Array.from(document.querySelectorAll('details'), (element) =>
+    element.getBoundingClientRect().height.toFixed(1),
+  ).join(',')
+}
+
+/**
  * Waits until the animations of the page that end by themselves have ended, or until `limit` milliseconds are over, so
  * that the next press is made on a page at rest: a dialog that the press before closed has left, and a box that was
- * sliding has stopped.
+ * sliding has stopped. Also waits for any `<details>` whose `::details-content` grid track is still folding, since
+ * Chromium's `document.getAnimations()` does not list transitions on UA shadow pseudo-elements.
  *
  * @param limit - The longest to wait, in ms.
  * @returns Nothing, when the animations have ended or the time is over.
  */
 async function animationsEnd(limit: number): Promise<void> {
+  const deadline = performance.now() + limit
   const ending = document
     .getAnimations()
     // An animation that repeats for ever is never waited for
@@ -270,6 +283,22 @@ async function animationsEnd(limit: number): Promise<void> {
       setTimeout(resolve, limit)
     }),
   ])
+  // Wait for any `<details>::details-content` fold transition to settle before the next press
+  let previous = detailsHeights()
+  // Skip frame polling when the page has no `<details>` elements
+  if (previous === '') {
+    return
+  }
+  // Keep stepping frames while any `<details>` height is still moving, up to the time limit
+  while (performance.now() < deadline) {
+    await frames(1)
+    const current = detailsHeights()
+    // Stop once two consecutive frames report the same heights
+    if (current === previous) {
+      return
+    }
+    previous = current
+  }
 }
 
 /**
@@ -510,6 +539,7 @@ const PAGE_FUNCTIONS: readonly ((...args: never[]) => unknown)[] = [
   tagForPress,
   gateFieldsOf,
   frames,
+  detailsHeights,
   animationsEnd,
   isTheControlAt,
   isInsideWindow,

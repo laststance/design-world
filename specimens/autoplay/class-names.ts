@@ -75,13 +75,6 @@ export const LEVEL_KEYFRAMES = `@keyframes autoplay-level {
   }
 }`
 
-/**
- * The key's list in two columns from 768 px and one below it. The shared key stands three in a row from 1024 px, which
- * leaves the fourth of four states alone in its row (3 + 1); two and two keep each card as wide as its sample and its
- * words need.
- */
-export const KEY_TWO_COLUMNS_CLASS = 'lg:[&_ul]:grid-cols-2'
-
 /** The sentence under the controls that says what just happened and why. */
 export const MESSAGE_CLASS = 'min-h-12 text-sm text-neutral-200'
 

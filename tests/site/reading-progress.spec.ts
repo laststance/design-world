@@ -276,10 +276,8 @@ test.describe(
         )
       }
       await page.keyboard.press('Enter')
-      const opened = await page
-        .locator('.fin')
-        .getByText('Page not complete')
-        .isVisible()
+      const openedBand = page.locator('.fin').getByText('Page not complete')
+      await expect(openedBand).toBeVisible()
       await page
         .getByRole('checkbox', { name: 'Mark "Introduction" as read' })
         .focus()
@@ -294,7 +292,6 @@ test.describe(
         'input',
         'summary',
       ])
-      expect(opened).toBe(true)
       await expect(page.getByText('4 of 5 blocks unread.')).toHaveCount(0)
       await expect(
         page.getByRole('checkbox', { name: 'Mark "Introduction" as read' }),
@@ -310,20 +307,21 @@ test.describe(
 
       // Act
       await page.keyboard.press('Enter')
-      const levelUp = await page
-        .locator('.fin')
-        .getByText('NO LEVEL UP YET')
-        .isVisible()
+
+      // Assert
+      await expect(
+        page.locator('.fin').getByText('NO LEVEL UP YET'),
+      ).toBeVisible()
+
+      // Act
       await openSpecimen(page, 'milestone-toast')
       await page.locator('summary').focus()
       await page.keyboard.press('Enter')
-      const milestone = await page
-        .locator('.fin')
-        .getByText('Page not finished')
-        .isVisible()
 
       // Assert
-      expect([levelUp, milestone]).toEqual([true, true])
+      await expect(
+        page.locator('.fin').getByText('Page not finished'),
+      ).toBeVisible()
     })
   },
 )

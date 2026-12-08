@@ -83,30 +83,42 @@ jobs:
         # job's number and how many jobs the project has. More entries mean more tests: raise `total` of a project and
         # add its jobs, and each takes its share of the new total
         include:
-          - { project: chromium, browser: chromium, shard: 1, total: 24 }
-          - { project: chromium, browser: chromium, shard: 2, total: 24 }
-          - { project: chromium, browser: chromium, shard: 3, total: 24 }
-          - { project: chromium, browser: chromium, shard: 4, total: 24 }
-          - { project: chromium, browser: chromium, shard: 5, total: 24 }
-          - { project: chromium, browser: chromium, shard: 6, total: 24 }
-          - { project: chromium, browser: chromium, shard: 7, total: 24 }
-          - { project: chromium, browser: chromium, shard: 8, total: 24 }
-          - { project: chromium, browser: chromium, shard: 9, total: 24 }
-          - { project: chromium, browser: chromium, shard: 10, total: 24 }
-          - { project: chromium, browser: chromium, shard: 11, total: 24 }
-          - { project: chromium, browser: chromium, shard: 12, total: 24 }
-          - { project: chromium, browser: chromium, shard: 13, total: 24 }
-          - { project: chromium, browser: chromium, shard: 14, total: 24 }
-          - { project: chromium, browser: chromium, shard: 15, total: 24 }
-          - { project: chromium, browser: chromium, shard: 16, total: 24 }
-          - { project: chromium, browser: chromium, shard: 17, total: 24 }
-          - { project: chromium, browser: chromium, shard: 18, total: 24 }
-          - { project: chromium, browser: chromium, shard: 19, total: 24 }
-          - { project: chromium, browser: chromium, shard: 20, total: 24 }
-          - { project: chromium, browser: chromium, shard: 21, total: 24 }
-          - { project: chromium, browser: chromium, shard: 22, total: 24 }
-          - { project: chromium, browser: chromium, shard: 23, total: 24 }
-          - { project: chromium, browser: chromium, shard: 24, total: 24 }
+          - { project: chromium, browser: chromium, shard: 1, total: 36 }
+          - { project: chromium, browser: chromium, shard: 2, total: 36 }
+          - { project: chromium, browser: chromium, shard: 3, total: 36 }
+          - { project: chromium, browser: chromium, shard: 4, total: 36 }
+          - { project: chromium, browser: chromium, shard: 5, total: 36 }
+          - { project: chromium, browser: chromium, shard: 6, total: 36 }
+          - { project: chromium, browser: chromium, shard: 7, total: 36 }
+          - { project: chromium, browser: chromium, shard: 8, total: 36 }
+          - { project: chromium, browser: chromium, shard: 9, total: 36 }
+          - { project: chromium, browser: chromium, shard: 10, total: 36 }
+          - { project: chromium, browser: chromium, shard: 11, total: 36 }
+          - { project: chromium, browser: chromium, shard: 12, total: 36 }
+          - { project: chromium, browser: chromium, shard: 13, total: 36 }
+          - { project: chromium, browser: chromium, shard: 14, total: 36 }
+          - { project: chromium, browser: chromium, shard: 15, total: 36 }
+          - { project: chromium, browser: chromium, shard: 16, total: 36 }
+          - { project: chromium, browser: chromium, shard: 17, total: 36 }
+          - { project: chromium, browser: chromium, shard: 18, total: 36 }
+          - { project: chromium, browser: chromium, shard: 19, total: 36 }
+          - { project: chromium, browser: chromium, shard: 20, total: 36 }
+          - { project: chromium, browser: chromium, shard: 21, total: 36 }
+          - { project: chromium, browser: chromium, shard: 22, total: 36 }
+          - { project: chromium, browser: chromium, shard: 23, total: 36 }
+          - { project: chromium, browser: chromium, shard: 24, total: 36 }
+          - { project: chromium, browser: chromium, shard: 25, total: 36 }
+          - { project: chromium, browser: chromium, shard: 26, total: 36 }
+          - { project: chromium, browser: chromium, shard: 27, total: 36 }
+          - { project: chromium, browser: chromium, shard: 28, total: 36 }
+          - { project: chromium, browser: chromium, shard: 29, total: 36 }
+          - { project: chromium, browser: chromium, shard: 30, total: 36 }
+          - { project: chromium, browser: chromium, shard: 31, total: 36 }
+          - { project: chromium, browser: chromium, shard: 32, total: 36 }
+          - { project: chromium, browser: chromium, shard: 33, total: 36 }
+          - { project: chromium, browser: chromium, shard: 34, total: 36 }
+          - { project: chromium, browser: chromium, shard: 35, total: 36 }
+          - { project: chromium, browser: chromium, shard: 36, total: 36 }
     env:
       E2E_SHARD: ${{ matrix.shard }}/${{ matrix.total }}
     steps:
@@ -161,30 +173,42 @@ jobs:
         # job's number and how many jobs the project has. More entries mean more tests: raise `total` of a project and
         # add its jobs, and each takes its share of the new total
         include:
-          - { project: firefox, browser: firefox, shard: 1, total: 24 }
-          - { project: firefox, browser: firefox, shard: 2, total: 24 }
-          - { project: firefox, browser: firefox, shard: 3, total: 24 }
-          - { project: firefox, browser: firefox, shard: 4, total: 24 }
-          - { project: firefox, browser: firefox, shard: 5, total: 24 }
-          - { project: firefox, browser: firefox, shard: 6, total: 24 }
-          - { project: firefox, browser: firefox, shard: 7, total: 24 }
-          - { project: firefox, browser: firefox, shard: 8, total: 24 }
-          - { project: firefox, browser: firefox, shard: 9, total: 24 }
-          - { project: firefox, browser: firefox, shard: 10, total: 24 }
-          - { project: firefox, browser: firefox, shard: 11, total: 24 }
-          - { project: firefox, browser: firefox, shard: 12, total: 24 }
-          - { project: firefox, browser: firefox, shard: 13, total: 24 }
-          - { project: firefox, browser: firefox, shard: 14, total: 24 }
-          - { project: firefox, browser: firefox, shard: 15, total: 24 }
-          - { project: firefox, browser: firefox, shard: 16, total: 24 }
-          - { project: firefox, browser: firefox, shard: 17, total: 24 }
-          - { project: firefox, browser: firefox, shard: 18, total: 24 }
-          - { project: firefox, browser: firefox, shard: 19, total: 24 }
-          - { project: firefox, browser: firefox, shard: 20, total: 24 }
-          - { project: firefox, browser: firefox, shard: 21, total: 24 }
-          - { project: firefox, browser: firefox, shard: 22, total: 24 }
-          - { project: firefox, browser: firefox, shard: 23, total: 24 }
-          - { project: firefox, browser: firefox, shard: 24, total: 24 }
+          - { project: firefox, browser: firefox, shard: 1, total: 36 }
+          - { project: firefox, browser: firefox, shard: 2, total: 36 }
+          - { project: firefox, browser: firefox, shard: 3, total: 36 }
+          - { project: firefox, browser: firefox, shard: 4, total: 36 }
+          - { project: firefox, browser: firefox, shard: 5, total: 36 }
+          - { project: firefox, browser: firefox, shard: 6, total: 36 }
+          - { project: firefox, browser: firefox, shard: 7, total: 36 }
+          - { project: firefox, browser: firefox, shard: 8, total: 36 }
+          - { project: firefox, browser: firefox, shard: 9, total: 36 }
+          - { project: firefox, browser: firefox, shard: 10, total: 36 }
+          - { project: firefox, browser: firefox, shard: 11, total: 36 }
+          - { project: firefox, browser: firefox, shard: 12, total: 36 }
+          - { project: firefox, browser: firefox, shard: 13, total: 36 }
+          - { project: firefox, browser: firefox, shard: 14, total: 36 }
+          - { project: firefox, browser: firefox, shard: 15, total: 36 }
+          - { project: firefox, browser: firefox, shard: 16, total: 36 }
+          - { project: firefox, browser: firefox, shard: 17, total: 36 }
+          - { project: firefox, browser: firefox, shard: 18, total: 36 }
+          - { project: firefox, browser: firefox, shard: 19, total: 36 }
+          - { project: firefox, browser: firefox, shard: 20, total: 36 }
+          - { project: firefox, browser: firefox, shard: 21, total: 36 }
+          - { project: firefox, browser: firefox, shard: 22, total: 36 }
+          - { project: firefox, browser: firefox, shard: 23, total: 36 }
+          - { project: firefox, browser: firefox, shard: 24, total: 36 }
+          - { project: firefox, browser: firefox, shard: 25, total: 36 }
+          - { project: firefox, browser: firefox, shard: 26, total: 36 }
+          - { project: firefox, browser: firefox, shard: 27, total: 36 }
+          - { project: firefox, browser: firefox, shard: 28, total: 36 }
+          - { project: firefox, browser: firefox, shard: 29, total: 36 }
+          - { project: firefox, browser: firefox, shard: 30, total: 36 }
+          - { project: firefox, browser: firefox, shard: 31, total: 36 }
+          - { project: firefox, browser: firefox, shard: 32, total: 36 }
+          - { project: firefox, browser: firefox, shard: 33, total: 36 }
+          - { project: firefox, browser: firefox, shard: 34, total: 36 }
+          - { project: firefox, browser: firefox, shard: 35, total: 36 }
+          - { project: firefox, browser: firefox, shard: 36, total: 36 }
     env:
       E2E_SHARD: ${{ matrix.shard }}/${{ matrix.total }}
     steps:
@@ -239,34 +263,46 @@ jobs:
         # job's number and how many jobs the project has. More entries mean more tests: raise `total` of a project and
         # add its jobs, and each takes its share of the new total
         include:
-          - { project: webkit, browser: webkit, shard: 1, total: 28 }
-          - { project: webkit, browser: webkit, shard: 2, total: 28 }
-          - { project: webkit, browser: webkit, shard: 3, total: 28 }
-          - { project: webkit, browser: webkit, shard: 4, total: 28 }
-          - { project: webkit, browser: webkit, shard: 5, total: 28 }
-          - { project: webkit, browser: webkit, shard: 6, total: 28 }
-          - { project: webkit, browser: webkit, shard: 7, total: 28 }
-          - { project: webkit, browser: webkit, shard: 8, total: 28 }
-          - { project: webkit, browser: webkit, shard: 9, total: 28 }
-          - { project: webkit, browser: webkit, shard: 10, total: 28 }
-          - { project: webkit, browser: webkit, shard: 11, total: 28 }
-          - { project: webkit, browser: webkit, shard: 12, total: 28 }
-          - { project: webkit, browser: webkit, shard: 13, total: 28 }
-          - { project: webkit, browser: webkit, shard: 14, total: 28 }
-          - { project: webkit, browser: webkit, shard: 15, total: 28 }
-          - { project: webkit, browser: webkit, shard: 16, total: 28 }
-          - { project: webkit, browser: webkit, shard: 17, total: 28 }
-          - { project: webkit, browser: webkit, shard: 18, total: 28 }
-          - { project: webkit, browser: webkit, shard: 19, total: 28 }
-          - { project: webkit, browser: webkit, shard: 20, total: 28 }
-          - { project: webkit, browser: webkit, shard: 21, total: 28 }
-          - { project: webkit, browser: webkit, shard: 22, total: 28 }
-          - { project: webkit, browser: webkit, shard: 23, total: 28 }
-          - { project: webkit, browser: webkit, shard: 24, total: 28 }
-          - { project: webkit, browser: webkit, shard: 25, total: 28 }
-          - { project: webkit, browser: webkit, shard: 26, total: 28 }
-          - { project: webkit, browser: webkit, shard: 27, total: 28 }
-          - { project: webkit, browser: webkit, shard: 28, total: 28 }
+          - { project: webkit, browser: webkit, shard: 1, total: 40 }
+          - { project: webkit, browser: webkit, shard: 2, total: 40 }
+          - { project: webkit, browser: webkit, shard: 3, total: 40 }
+          - { project: webkit, browser: webkit, shard: 4, total: 40 }
+          - { project: webkit, browser: webkit, shard: 5, total: 40 }
+          - { project: webkit, browser: webkit, shard: 6, total: 40 }
+          - { project: webkit, browser: webkit, shard: 7, total: 40 }
+          - { project: webkit, browser: webkit, shard: 8, total: 40 }
+          - { project: webkit, browser: webkit, shard: 9, total: 40 }
+          - { project: webkit, browser: webkit, shard: 10, total: 40 }
+          - { project: webkit, browser: webkit, shard: 11, total: 40 }
+          - { project: webkit, browser: webkit, shard: 12, total: 40 }
+          - { project: webkit, browser: webkit, shard: 13, total: 40 }
+          - { project: webkit, browser: webkit, shard: 14, total: 40 }
+          - { project: webkit, browser: webkit, shard: 15, total: 40 }
+          - { project: webkit, browser: webkit, shard: 16, total: 40 }
+          - { project: webkit, browser: webkit, shard: 17, total: 40 }
+          - { project: webkit, browser: webkit, shard: 18, total: 40 }
+          - { project: webkit, browser: webkit, shard: 19, total: 40 }
+          - { project: webkit, browser: webkit, shard: 20, total: 40 }
+          - { project: webkit, browser: webkit, shard: 21, total: 40 }
+          - { project: webkit, browser: webkit, shard: 22, total: 40 }
+          - { project: webkit, browser: webkit, shard: 23, total: 40 }
+          - { project: webkit, browser: webkit, shard: 24, total: 40 }
+          - { project: webkit, browser: webkit, shard: 25, total: 40 }
+          - { project: webkit, browser: webkit, shard: 26, total: 40 }
+          - { project: webkit, browser: webkit, shard: 27, total: 40 }
+          - { project: webkit, browser: webkit, shard: 28, total: 40 }
+          - { project: webkit, browser: webkit, shard: 29, total: 40 }
+          - { project: webkit, browser: webkit, shard: 30, total: 40 }
+          - { project: webkit, browser: webkit, shard: 31, total: 40 }
+          - { project: webkit, browser: webkit, shard: 32, total: 40 }
+          - { project: webkit, browser: webkit, shard: 33, total: 40 }
+          - { project: webkit, browser: webkit, shard: 34, total: 40 }
+          - { project: webkit, browser: webkit, shard: 35, total: 40 }
+          - { project: webkit, browser: webkit, shard: 36, total: 40 }
+          - { project: webkit, browser: webkit, shard: 37, total: 40 }
+          - { project: webkit, browser: webkit, shard: 38, total: 40 }
+          - { project: webkit, browser: webkit, shard: 39, total: 40 }
+          - { project: webkit, browser: webkit, shard: 40, total: 40 }
     env:
       E2E_SHARD: ${{ matrix.shard }}/${{ matrix.total }}
     steps:
