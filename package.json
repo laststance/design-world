@@ -21,6 +21,7 @@
     "changelog:draft": "jiti scripts/changelog-draft.ts",
     "search:dev": "jiti scripts/search-dev-set.ts",
     "search:names:check": "jiti scripts/search-dev-set.ts --names-only",
+    "search:pages:check": "jiti scripts/search-dev-set.ts --pages-only",
     "search:dev:prune": "jiti scripts/prune-near-repeats.ts",
     "search:proof:flags": "jiti scripts/search-proof-flags.ts",
     "search:proof:check": "jiti scripts/search-proof.ts --check",
@@ -65,7 +66,7 @@
   "devDependencies": {
     "@eslint/compat": "2.1.1",
     "@fontsource/albert-sans": "5.3.0",
-    "@playwright/test": "1.65.1",
+    "@playwright/test": "1.65.2",
     "@types/node": "24.19.4",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",

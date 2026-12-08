@@ -266,7 +266,7 @@
         <span class="cap">Saving note</span>
       </div>
     </section>
-    <section class="cell">
+    <section class="cell wide">
       <h2 class="state">Icon and a word</h2>
       <p class="note">
         With a word beside the glyph this is a button with a leading icon, not
@@ -325,6 +325,9 @@
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
     align-items: start;
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
   }
   .sp .cell {
     display: grid;

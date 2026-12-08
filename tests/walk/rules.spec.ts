@@ -627,7 +627,7 @@ test("a keyboard press of a burst whose key never comes to its control's documen
     taken:
       'the Push tab hands the focus on into a frame a moment after it takes it, and the frame hides the tab as it takes the key (0ms) > tab Push (0ms) > the Push tab shown again, and the frame gone (0ms)',
     broken: [
-      'tab Push (0ms): could not be done: the key went to nothing, not to button.stage-tab.pill',
+      'tab Push (0ms): could not be done: the key went to input, not to button.stage-tab.pill',
     ],
   })
 })
@@ -890,6 +890,75 @@ test('a keyboard press of a burst whose control hands the focus on to a link, wh
       'the Push tab hands the focus on a moment after it takes it to a link to the Components index, which the router leaves to the browser (0ms) > tab Push (0ms)',
     broken: [
       'tab Push (0ms): could not be done: the key went to a.walk-key-link, not to button.stage-tab.pill',
+    ],
+  })
+})
+
+test('a keyboard press of a burst whose control hands the focus on to a link inside a frame targeting the top page fails the burst instead of counting as a missed press when Enter navigates the top page', async ({
+  page,
+}) => {
+  // Arrange
+  const { texts } = await prepareWalkPage(page)
+  const tabPush = ACTIONS.find(({ name }) => name === 'tab Push')
+  // The walker's own keyboard press of the Push tab of the Drawer
+  if (tabPush === undefined) {
+    throw new Error('The walker has no press of the Push tab of the Drawer.')
+  }
+  const actions: WalkAction[] = [
+    {
+      name: 'the Push tab hands the focus on a moment after it takes it to a top-navigating link inside a frame',
+      isPossible: () => true,
+      perform: async (onPage): Promise<void> =>
+        onPage.evaluate(async (indexPath) => {
+          const tab = document.querySelector<HTMLElement>(
+            '[data-variant-tab="drawer--push"]',
+          )
+          const frame = document.createElement('iframe')
+          frame.className = 'walk-key-frame'
+          frame.srcdoc = '<!doctype html><html><body></body></html>'
+          const loaded = new Promise((resolve) => {
+            frame.addEventListener('load', resolve, { once: true })
+          })
+          document.body.append(frame)
+          await loaded
+          const link = frame.contentDocument?.createElement('a')
+          // Build the top-navigating link inside the loaded frame document
+          if (link !== undefined) {
+            link.className = 'walk-frame-link'
+            link.href = indexPath
+            link.target = '_top'
+            link.textContent = 'Components'
+            frame.contentDocument?.body.append(link)
+          }
+          tab?.addEventListener('focusin', () => {
+            // Once the script that gave the tab the focus is over, before anything else can come
+            queueMicrotask(() => {
+              link?.focus()
+            })
+          })
+        }, PAGES.index.path),
+      next: (state) => state,
+    },
+    tabPush,
+  ]
+
+  // Act
+  const result = await takeBurst(
+    page,
+    [
+      { action: 0, pauseMs: 0 },
+      { action: 1, pauseMs: 0 },
+    ],
+    texts,
+    actions,
+  )
+
+  // Assert
+  expect(result).toEqual({
+    taken:
+      'the Push tab hands the focus on a moment after it takes it to a top-navigating link inside a frame (0ms) > tab Push (0ms)',
+    broken: [
+      'tab Push (0ms): could not be done: the key went to a.walk-frame-link, not to button.stage-tab.pill',
     ],
   })
 })
@@ -1392,4 +1461,53 @@ test('the walker refuses a build that serves no file of a variant at /variants/,
   expect(refusal).toBe(
     'Error: The site serves no file of the variant drawer--overlay, at /variants/drawer--overlay.json.',
   )
+})
+
+test('the walker reports a broken changelog filter: wrong status, wrong aria-pressed and wrong hidden state on a name', async ({
+  page,
+}) => {
+  // Arrange
+  const { texts } = await prepareWalkPage(page)
+  await page.goto(PAGES.changelog.path)
+  await page.waitForFunction(
+    () =>
+      document
+        .querySelector('[data-changelog-filters]')
+        ?.hasAttribute('hidden') === false,
+  )
+  await page.waitForFunction(isAtRest)
+  await page.waitForFunction(isPageStill, SCROLL_QUIET_MS)
+  await page.locator('[data-changelog-query]').fill('dra')
+
+  // Act
+  // Corrupt the status text, unhide a non-matching name, and press a second area pill
+  await page.evaluate(() => {
+    const status = document.querySelector('[data-changelog-status]')
+    // Overwrite status with a wrong count
+    if (status !== null) {
+      status.textContent = 'Showing 99 names in 99 versions.'
+    }
+    const modal = document.querySelector<HTMLElement>(
+      '[data-changelog-name][data-name="modal"]',
+    )
+    // Unhide the non-matching name
+    if (modal !== null) {
+      modal.hidden = false
+    }
+    const components = document.querySelector(
+      '[data-changelog-area="components"]',
+    )
+    // Press a second area button alongside All areas
+    if (components !== null) {
+      components.setAttribute('aria-pressed', 'true')
+    }
+  })
+  const broken = addressViolations(await observe(page), texts)
+
+  // Assert
+  expect(broken).toEqual([
+    'changelog pressed area count: the page has 2, not 1',
+    'changelog status: the page has "Showing 99 names in 99 versions.", not "Showing 1 name in 1 version."',
+    'changelog names hidden mismatch: baseline:modal',
+  ])
 })

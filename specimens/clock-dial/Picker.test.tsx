@@ -339,3 +339,23 @@ test('a pointer that is not the main button does not take hold of the face', asy
   expect(face().getAttribute('aria-label')).toBe('Hour')
   expect(face().querySelector('[data-dragging]')).toBeNull()
 })
+
+test('setting the minute to 1 reads 1 minute in the singular on the face', async () => {
+  // Arrange
+  const minute = field('Minute')
+
+  // Act
+  await act(async () => {
+    minute.focus()
+    const setter = Object.getOwnPropertyDescriptor(
+      HTMLInputElement.prototype,
+      'value',
+    )?.set
+    setter?.call(minute, '1')
+    minute.dispatchEvent(new Event('input', { bubbles: true }))
+  })
+
+  // Assert
+  expect(face().getAttribute('aria-label')).toBe('Minute')
+  expect(face().getAttribute('aria-valuetext')).toBe('1 minute')
+})

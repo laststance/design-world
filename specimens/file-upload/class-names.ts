@@ -65,7 +65,7 @@ export const FILE_FACTS_CLASS = 'mt-0.5 text-xs text-neutral-300'
 
 /** The line that says where an upload stands, in words: the colour only adds to them. */
 export const STATUS_LINE_CLASS =
-  'mt-1 text-sm font-medium text-neutral-200 group-data-[status=done]:text-emerald-300 group-data-[status=error]:text-rose-300'
+  'mt-1 text-sm font-medium text-neutral-200 tabular-nums group-data-[status=done]:text-emerald-300 group-data-[status=error]:text-rose-300'
 
 /** The bar's track. */
 export const TRACK_CLASS =

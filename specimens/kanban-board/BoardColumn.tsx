@@ -134,7 +134,7 @@ export function BoardColumn({
         <h2 className="text-sm font-semibold text-neutral-50" id={headingId}>
           {column.title}
         </h2>
-        <span className="text-xs text-neutral-300">
+        <span className="text-xs text-neutral-300 tabular-nums">
           {countWords(column.cardIds.length)}
         </span>
       </div>

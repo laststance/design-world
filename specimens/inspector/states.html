@@ -43,15 +43,17 @@
           </p>
           <div class="pa pa1">
             <b>Card</b>
-            <details open>
+            <details data-layout-motion="grid-template-rows" open>
               <summary>Position</summary>
-              <label class="fld"
-                ><span>X</span
-                ><input type="text" inputmode="numeric" value="24" /></label
-              ><label class="fld"
-                ><span>Y</span
-                ><input type="text" inputmode="numeric" value="48"
-              /></label>
+              <div class="flds">
+                <label class="fld"
+                  ><span>X</span
+                  ><input type="text" inputmode="numeric" value="24" /></label
+                ><label class="fld"
+                  ><span>Y</span
+                  ><input type="text" inputmode="numeric" value="48"
+                /></label>
+              </div>
             </details>
             <details>
               <summary>Fill</summary>
@@ -62,13 +64,15 @@
             <b>Button</b>
             <details open>
               <summary>Position</summary>
-              <label class="fld"
-                ><span>X</span
-                ><input type="text" inputmode="numeric" value="24" /></label
-              ><label class="fld"
-                ><span>Y</span
-                ><input type="text" inputmode="numeric" value="200"
-              /></label>
+              <div class="flds">
+                <label class="fld"
+                  ><span>X</span
+                  ><input type="text" inputmode="numeric" value="24" /></label
+                ><label class="fld"
+                  ><span>Y</span
+                  ><input type="text" inputmode="numeric" value="200"
+                /></label>
+              </div>
             </details>
             <details>
               <summary>Fill</summary>
@@ -179,7 +183,7 @@
         </p>
       </div>
     </section>
-    <section class="cell">
+    <section class="cell wide">
       <h2 class="state">Loading</h2>
       <p class="note">
         The properties are on their way. Grey bars hold the places and a word
@@ -648,6 +652,27 @@
         border-color 150ms ease-out,
         box-shadow 150ms ease-out,
         color 150ms ease-out;
+    }
+  }
+
+  /* Fold (DESIGN.md, "Motion and place in a specimen"): a <details> folds on a grid track over 200ms, one step under reduce, with room for focus rings. */
+  details::details-content {
+    display: grid;
+    grid-template-rows: 0fr;
+  }
+  details[open]::details-content {
+    grid-template-rows: 1fr;
+  }
+  details > :not(summary) {
+    min-height: 0;
+    overflow: clip;
+    overflow-clip-margin: 6px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    details::details-content {
+      transition:
+        grid-template-rows 200ms ease-out,
+        content-visibility 200ms allow-discrete;
     }
   }
 </style>

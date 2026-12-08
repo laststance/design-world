@@ -213,3 +213,21 @@ test('no row is called by a name that no row or source holds', () => {
   // Assert
   expect(found).toEqual([])
 })
+
+test('does not match an all-caps acronym spelling such as CART against a mixed-case system part name such as Cart', () => {
+  // Arrange
+  const captionsRow: InventoryRow = {
+    name: 'Captions',
+    category: 'accessibility',
+    spellings: ['CART'],
+    sources: [{ source: 'vocab-design', url: 'https://vocab.design/captions' }],
+  }
+
+  // Act
+  const mixedCaseMatch = rowsCalled([captionsRow], 'Cart')
+  const acronymMatch = rowsCalled([captionsRow], 'CART')
+
+  // Assert
+  expect(mixedCaseMatch).toEqual([])
+  expect(acronymMatch.map((row) => row.name)).toEqual(['Captions'])
+})

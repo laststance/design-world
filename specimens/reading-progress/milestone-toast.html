@@ -189,7 +189,7 @@
       >
     </p>
   </div>
-  <details class="fin">
+  <details data-layout-motion="grid-template-rows" class="fin">
     <summary>Next page</summary>
     <div class="trophy" role="status">
       <strong class="done">Page finished</strong>
@@ -1109,7 +1109,7 @@
         border-color 150ms ease-out;
     }
     .sp summary::after {
-      transition: transform 180ms ease-out;
+      transition: transform 200ms ease-out;
     }
     .sp .face {
       transition:
@@ -1141,6 +1141,27 @@
     100% {
       visibility: hidden;
       opacity: 0;
+    }
+  }
+
+  /* Fold (DESIGN.md, "Motion and place in a specimen"): a <details> folds on a grid track over 200ms, one step under reduce, with room for focus rings. */
+  details::details-content {
+    display: grid;
+    grid-template-rows: 0fr;
+  }
+  details[open]::details-content {
+    grid-template-rows: 1fr;
+  }
+  details > :not(summary) {
+    min-height: 0;
+    overflow: clip;
+    overflow-clip-margin: 6px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    details::details-content {
+      transition:
+        grid-template-rows 200ms ease-out,
+        content-visibility 200ms allow-discrete;
     }
   }
 </style>

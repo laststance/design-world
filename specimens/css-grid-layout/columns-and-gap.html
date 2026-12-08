@@ -352,11 +352,18 @@
     background: #2a2008;
     color: #fff;
   }
-  .sp .pick:has(input:checked)::before {
+  /* The dot is drawn on every chip, an empty ring at rest and a filled one on the chosen chip, so that a choice changes
+     no chip's width or place */
+  .sp .pick::before {
     content: '';
-    width: 8px;
-    height: 8px;
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border: 2px solid #7a7a7a;
     border-radius: 50%;
+  }
+  .sp .pick:has(input:checked)::before {
+    border-color: #f5a524;
     background: #f5a524;
   }
   .sp .pick:has(input:focus-visible) {
@@ -517,25 +524,32 @@
   }
 
   /* A set of equal choices stands in one row where its card holds the whole row, and in one column below that, never two
-     and one: the basis is huge under the width of the row and nothing from it on, and each choice keeps its own width. */
+     and one: the basis is huge under the width of the row and 44px from it on, so a single digit keeps its hit area
+     and a longer choice keeps its own width. */
   .sp .row > label.pick {
-    flex: 0 1 calc((385px - 100%) * 999);
+    flex: 0 1 max(44px, calc((425px - 100%) * 999));
     min-width: max-content;
   }
 
   /* The first screen of a phone holds the tiles, not a column of choices: the short sets stand in one row (five numbers,
      three pages), and a set of four stands two by two below the width that holds it in one row, never three and one. */
+  .sp .row.five > label.pick,
+  .sp .row.three > label.pick {
+    gap: 6px;
+    padding: 0 10px;
+  }
   .sp .row.five > label.pick {
-    flex: 0 1 calc((235px - 100%) * 999);
+    flex: 0 1 max(44px, calc((260px - 100%) * 999));
   }
   .sp .row.three > label.pick {
-    flex: 0 1 calc((253px - 100%) * 999);
+    flex: 0 1 max(44px, calc((264px - 100%) * 999));
   }
   .sp .row.four > label.pick {
     flex: 0 1
       max(
-        calc((216px - 100%) * 999),
-        min(calc((370px - 100%) * 999), calc(50% - 4px))
+        44px,
+        calc((240px - 100%) * 999),
+        min(calc((430px - 100%) * 999), calc(50% - 4px))
       );
   }
   /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): the label that draws a check box or radio answers a mouse with a hover one shade lighter, also when it is the lit one, a press a shade darker, after the hover, an ease over 150ms where motion is welcome. */

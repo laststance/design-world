@@ -350,10 +350,12 @@ field keeps its name, "Search".
 - **Meaning.** The words answer first and at once. The dialog fetches `search-meaning.bin.gz` beside the index when it
   first opens, once the index is built (no page loads any of it before: a page weighs what it weighed), and when the file
   has arrived it puts the pages the words found in an order that counts their closeness in meaning too: a page's value is
-  0.6 of its words' value (divided by the largest of the question) and 0.4 of the entry's closeness in meaning (the
-  mean and the best of the cosines of the question's vector with the entry's three vectors, scaled from 0 at the 20th
-  best entry to 1 at the best; a page that is no entry has no vector and scores 0, so the fusion can only move it
-  down). The pages the question names stay first. The layer lists no page that no word of the question found: of the
+  0.6 of its words' value (divided by the largest of the question) and 0.4 of the page's closeness in meaning (the
+  mean and the best of the cosines of the question's vector with the page's three vectors, scaled from 0 at the 20th
+  best entry to 1 at the best entry and clamped to `[0, 1]`). Published non-entry pages (decisions, systems,
+  exhibitions, galleries, picks, about and index pages) also carry three vectors of their own (title and description,
+  plus structured catalog prose in the second bag), while scaling uses Atlas entries alone so entry-vs-entry order does
+  not shift (`pnpm search:pages:check` guards against lowering any kind of non-entry page; #353). The pages the question names stay first. The layer lists no page that no word of the question found: of the
   1,835 questions read while tuning, none had its entry in the first twelve by the meaning alone, and the rows that the
   first design brought in were noise ("drawer" listed a window, a data table and a tree grid below the pages that hold
   the word). A question that no word found finds nothing ("the a of an" is still a miss: the layer never answers
@@ -395,11 +397,16 @@ field keeps its name, "Search".
      question keeps the fused order, and its arrival refines the list on screen under the same four guards as the layer
      (`tests/site/search-meaning.spec.ts` counts the requests and holds it at 4.4 MB, `meaning-budget.test.ts` the table at
      3.7 MB). Its notices are served with the first model's at `/search-meaning-licence.txt`. A change of the weights, of
-     the rows or of the languages is a new candidate, judged the same way on a set of its own. In Chromium on the
-     development machine at rest an English question's reorder takes a median of 52 ms (p90 65 ms); with the machine's load
-     average at 5 to 7 a Japanese one's takes a median of 135 ms (p90 157 ms; the whole answer 170 ms, p90 197 ms), since it
-     reads both tables. The Japanese file is fetched and read in about 21 ms from a local server; on a slower line the first
-     Japanese question keeps the fused order when the file arrives more than a second after it was asked.
+     the rows or of the languages is a new candidate, judged the same way on a set of its own. Late interaction runs in
+     an inline 766-byte WebAssembly Fixed-Width SIMD kernel (4-way blocked `i32x4.dot_i16x8_s` and branchless
+     `f32x4.pmax`, with a scalar JS fallback) that preserves the exact ranking on every development and proof question
+     (#413). Measured in Chromium (rolldown bundle, 5 alternated rounds, load average 3 to 6): at 1x CPU an English
+     reorder takes median 3.0 ms (p90 3.4 ms, down from 60.3 / 70.3 ms) and a Japanese reorder 6.1 ms (p90 6.9 ms, down
+     from 113.9 / 133.1 ms); at 4x CPU slowdown English is 12.5 ms (p90 14.4 ms, down from 291.1 / 340.6 ms) and
+     Japanese 24.6 ms (p90 28.8 ms, down from 478.1 / 583.6 ms); at 6x CPU slowdown English is 19.2 ms (p90 22.7 ms,
+     down from 481.3 / 562.5 ms) and Japanese 39.2 ms (p90 44.7 ms, down from 864.6 / 1007.8 ms). The Japanese file is
+     fetched and read in about 21 ms from a local server; on a slower line the first Japanese question keeps the fused
+     order when the file arrives more than a second after it was asked.
 - **Marks.** A mark stands on a whole word that the index matched, in white (`--fg`) on `--line-2` (11.4:1): never on
   a little word of a question ("the", "a", "in", "that"), never on a direction or a joining word the index reads
   ("on", "off", "up", "out", "over", "to", "one", "something", "between", "after"; a word still being typed that
@@ -1042,12 +1049,17 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   the tier under the name by its own width (a container query: the token tree). Proof: `tests/site/specimen-fit.spec.ts`
   (`readBrokenWords`), proved on pages that are wrong in one way each.
 - **A choice changes no chip's width or place: the dot of a chip is drawn on every chip, an empty ring at rest and a filled
-  one on the chosen chip** (the review of round 3, `pr264-vl-102`: the chosen chip of the token tree and of the column
-  rules took a leading dot and the chip before it lost it, so that its neighbours moved 1 to 16px on every choice;
-  `color-ramp--steps` draws both and keeps one width). What a chosen chip gains (a dot, a tick, a heavier weight) takes
-  its room on every chip. The ring is the chip's edge colour (3:1 against the chip) and the filled dot the chosen colour.
-  Proof: `tests/site/specimen-fit.spec.ts` chooses every chip of the token tree and of the
-  column rules by mouse, by the arrow keys and by touch at 342, 390, 768 and 1280px and measures every chip again.
+  one on the chosen chip** (the review of round 3, `pr264-vl-102`, and #403: the chosen chip of the token tree, the column
+  rules and 56 other specimens took a leading dot, tick, weight or caption and moved its neighbours on every choice;
+  `color-ramp--steps` draws both and keeps one width). What a chosen chip gains (a dot, a tick, a heavier weight, a wider
+  label) takes its room on every chip at rest, so choosing any chip leaves every sibling in the same parent at the same
+  width and place. The ring is the chip's edge colour (3:1 against the chip) and the filled dot the chosen colour. A control
+  container whose own resize or fold is the specimen's subject says so in its markup (`data-width-changes="<why>"` on the
+  container: the folding toolbar pill, the save panel's name row, the collapsible sidebar header, the top-shelf app band).
+  Proof: `tests/site/specimen-chips.spec.ts` chooses every live chip on every specimen page at 342 and 1280px and fails on
+  any sibling width or position shift beyond 1px (proved on a synthetic page with an unreserved chosen dot);
+  `tests/site/specimen-fit.spec.ts` also checks mouse, arrow-key and touch choices on the token tree and column rules at 342,
+  390, 768 and 1280px.
 - **A surface inside a surface is under its holder's radius, and concentric where the gap is narrow** (the reviews of
   #218 and #272, `pr218-mi-101`, `pr272-mi-102`). A surface is a box with a fill (a colour or a picture; an `img`, `video`
   or `canvas` is one) or a border on all four sides and a rounded corner; its holder is the nearest box above it that is
@@ -1638,13 +1650,13 @@ state them (`tests/site/hud-panel.spec.ts`, `menu-bar-extra.spec.ts`, `combobox.
   the stills read a settled page. A dialog is Base UI's and fades itself, so its `open` follows the state and is never
   `{state ? <Dialog /> : null}`. Under `reduce` each is one step. Proof: `tests/site/cookie-layers.spec.ts` (the
   opacity of the layer on every frame) and `specimens/cookie-consent-banner/NoticeMotion.test.tsx`.
-- **A `<details>` folds as a transition.** Its body is one box (`min-height: 0; overflow: hidden`) in a `::details-content`
-  that is a grid, and the track runs from `0fr` to `1fr` over 200ms with `content-visibility` allowed to change at the
-  end (`transition-behavior: allow-discrete`), so that the content stays drawn while it folds; the arrow turns over the
-  same 200ms and the rows below move with the body. A browser without `::details-content` keeps the instant fold. Under
-  `reduce` it is one step. Proof: `tests/site/review-set-f-found-designs.spec.ts` (the release notes: the height of an
-  opened release on every frame). The other specimens whose `<details>` still opens in one frame (45 files hold one with no
-  `::details-content` rule, some only as a picture in a key) are listed in issue #285.
+- **A `<details>` folds as a transition.** Its body is one box (`min-height: 0; overflow: clip; overflow-clip-margin: 6px;`
+  so focus rings inside it stay whole) in a `::details-content` that is a grid, and the track runs from `0fr` to `1fr` over
+  200ms with `content-visibility` allowed to change at the end (`transition-behavior: allow-discrete`), so that the content
+  stays drawn while it folds; the arrow turns over the same 200ms and the rows below move with the body. A browser without
+  `::details-content` keeps the instant fold. Under `reduce` it is one step. Proof: `specimen-rules.test.ts` (every static
+  specimen with a live non-empty `<details>` declares a `::details-content` transition), `tests/site/details-fold.spec.ts`
+  and `tests/site/review-set-f-found-designs.spec.ts` (the release notes: the height of an opened release on every frame).
 - **A state glyph that is swapped cross-fades.** Every drawing a state can take stays in the page in one cell, and the
   state's own is at full opacity; the box that carries it is one element in every state, so that its colour fades too.
 - **A control that is pressed again and again keeps its place.** A name that changes with each press (a month, a phase)
@@ -1822,9 +1834,11 @@ and inline drawers) or in a narrow column needs nothing of its own: the list has
 - A section headed "States", a sentence under it that says what the key is of and where the live thing is, then a list
   with one item for each state of the thing: a pinned sample over its name (an `h3`) and one sentence about how the state
   looks.
-- **The list has as many columns of 18rem or more as its own width holds** (`repeat(auto-fill, minmax(min(100%, 18rem),
-1fr))`, 16px between columns and 24px between rows): one column at 342 and 390px, two at 768px and three at 1280px on
-  a page that has the whole width, fewer where a panel shares it. A sample stands over its words in the whole width of
+- **The list has as many columns of 18rem or more as its own width holds, with balanced rows so no state stands alone on
+  the last row** (#341: a twelve-column container grid on `<section class="@container w-full">` steps at `37rem`, `56rem`
+  and `75rem` with 16px between columns and 24px between rows, and `stateItemClassOf` assigns `twelveColumnSpans` from
+  `lib/balanced-rows.ts` at 2, 3 and 4 columns: one column at 342 and 390px, two balanced rows at 768px and three at 1280px
+  on a page that has the whole width, fewer where a panel shares it). A sample stands over its words in the whole width of
   its column, never beside them: a 9.5rem column squeezed a stepper's second arrow under its first, a select's caret
   onto a line of its own and a pack's name under its badge, and left the words 126 to 140px wide and up to nine lines
   tall (the reviews of #185, `P1`, of #187, `pr187-mi-15`, and of #143, `V16`). The words stop at 32rem.
@@ -2215,9 +2229,11 @@ short one (the scan's `v1-scan-P02-2`, 66 pages; `tests/site/frame-fit.spec.ts`)
 - **Proof.** `tests/site/phone-overflow.spec.ts` opens every built page, the specimens' pages too, in a phone's window
   and names the element that reaches furthest on any page wider than its window; it puts a word of 90 characters into
   every kind of text above on a page of each kind, puts eight long tabs into the stage's row, and builds pages that are
-  wrong in one way each to show that the measure reports them (`lib/page-overflow.ts` holds the measure). The production
-  QA opens its 390px width the same way (`contextOptionsOf` in `scripts/production-qa.ts`): Chromium and WebKit with
-  `isMobile` and `hasTouch`, Firefox with `hasTouch` alone, which has no mobile mode.
+  wrong in one way each to show that the measure reports them (`lib/page-overflow.ts` holds the measure). `tests/site/touch.spec.ts`
+  takes the same overflow measure on every built page at the two tablet widths (768 and 1024px) with a touch screen, and
+  proves it fails on a page wider than 768px. The production QA opens its 390px width as a phone (Chromium and WebKit
+  with `isMobile` and `hasTouch`, Firefox with `hasTouch` alone, which has no mobile mode) and its 768px width as a
+  tablet (`hasTouch` in all three engines; `contextOptionsOf` in `scripts/production-qa.ts`).
 
 ## The pill
 
@@ -2287,9 +2303,15 @@ rules stand under `@media not (any-pointer: coarse)`, so that a laptop with a to
 - **Proof.** `tests/site/pointer-targets.spec.ts` asks the browser where a press lands on every link and control of a page
   of each kind at 1280 by 800 and wants 40px each way (`measureHitAreas` with `minimum: 40`), and on four pages at 768,
   1023, 1279 and 1280 with the disclosure open, where the rail changes places; `touch.spec.ts` wants 44px of a finger on
-  every page, and `tests/site/page-rail-touch.spec.ts` on the rail's rows with the disclosure open, which a closed
-  disclosure hides from a scan. `tests/site/search-dialog.spec.ts` does the same for the search dialog in each of its
-  states at 768 and 1280.
+  every page, `tests/site/opened-touch-targets.spec.ts` presses each opener at 390, 768 and 1024px (Blume's search
+  dialog, every specimen that opens a drawer, dialog, popover, menu, listbox or disclosure, and focus-revealed controls)
+  and measures what opened, and `tests/site/page-rail-touch.spec.ts` checks the rail's rows with the disclosure open,
+  which a closed disclosure hides from a scan. `tests/site/search-dialog.spec.ts` does the same for the search dialog in
+  each of its states at 768 and 1280. Where a static specimen hides a radio or check box with
+  `.sp input.vh { pointer-events: none }` and lets one or more live `<label>` elements draw the choice,
+  `tests/site/hit-area.ts` measures each live label independently (issue #406); a choice row that sets
+  `min-width: max-content` keeps `max(44px, …)` in its `flex-basis` (or `min-width: 44px` on fixed-width icons) so short
+  labels stay 44px wide.
 
 ## Radii
 
@@ -2669,6 +2691,14 @@ has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-whi
   `tests/site/specimen-mouse-targets.spec.ts`. On 2026-12-06 the first sweep found 209 targets on 50 of 631 pages under 40px (issue #290): the shared class lists
   of the dialogs, the menus, the forms and the quiet button, and the lists of 20 specimens; this change and `FC2` (#306: the
   job log's line numbers and the week grid's half hours) close them all.
+- **A static specimen never uses `<details>` for a popup, a menu or a list of choices** (issues #366 and #369). A
+  `<details>` is an inline disclosure: Escape does not close it and picking an item leaves it open. A static specimen that
+  opens a popup, menu or choice list uses a native control (`<select>`), the Popover API (`popover="auto"` with
+  `popovertarget`), or a React specimen (`ContextMenuStates.tsx`). The three HUD panel toggles
+  (`hud-panel/settings-*.html`) hold empty `<details open>` elements with no list inside them as open-by-default toggles for
+  persistent tool surfaces (`tests/site/hud-panel.spec.ts`). Proof: `tests/site/details-fold.spec.ts` operates the live
+  popovers by keyboard (Enter opens, Escape closes with focus back on the trigger, and a pick closes where the pattern
+  closes on a pick).
 - **A box that only clips uses `overflow: clip`, never `overflow: hidden`** (issue #373). `overflow: hidden` makes a
   programmatic scroll container that silently scrolls out of shape when Tab focuses a control near an edge beside a
   decorative child that reaches past the box (a phone frame's glow, a banner's background sheets, a hero's wash, a
@@ -2740,11 +2770,13 @@ min-width: max-content`: the basis is huge under the row's own width, so that ea
   words need (the 768px frame of `home-page--states` is 186px inside in a phone's stage, and three columns of 38px broke
   "Proje|cts" and "all invoic|es", the visual scan of production, finding `v1-scan-S02-2`), its cards stand in one column by a
   container query on the frame, as the 390px frame has them. The cause was the page's own `overflow-wrap: anywhere` in cells
-  too narrow for a word, no rule of the document's `text-wrap`: the break stayed with that rule set aside. A grid of five cards
-  or more is the page's own layout of its parts and is no set, so the card read counts three or four. Test: `tests/site/specimen-fit.spec.ts` reads
-  `readLoneChoices` and `readLoneCards` at 342, 390, 656, 736 (the two widths of the stage's frame read the sets alone),
-  768 and 1280px on every specimen page, and proves each on a page that is wrong in one way; `specimens/shared/RadioRow.test.tsx`
-  holds the stacking of the switch.
+  too narrow for a word, no rule of the document's `text-wrap`: the break stayed with that rule set aside. The rule covers
+  every grid of three or more equal cards, five and up included (#341): `StateKeyList` and the games hub use twelve-column
+  balanced rows (`twelveColumnSpans`), a two-column static grid widens the last card of any odd run (`wide`), a dynamic
+  two-column list spans an odd last item, and a fixed-count ladder steps only through column counts that divide it. Test:
+  `tests/site/specimen-fit.spec.ts` reads `readLoneChoices` and `readLoneCards` at 342, 390, 656, 736 (the two widths of
+  the stage's frame read the sets alone), 768 and 1280px on every specimen page, and proves each on a page that is wrong in
+  one way; `specimens/shared/RadioRow.test.tsx` holds the stacking of the switch.
 - **A number stays with its unit, and a short name stays whole** (the visual review of #128, finding Y8). A number and
   its unit stand on one line (`7&nbsp;px`, `16.90&nbsp;to&nbsp;1`), and a short piece of code in a line of text (48
   characters or fewer) moves to the next line before it breaks in the middle of a name (`code.whole`:
@@ -2794,9 +2826,11 @@ min-width: max-content`: the basis is huge under the row's own width, so that ea
   step stand with that control"), so that a variant of either form passes them (pr245-wd-3).
 - **The document sets its type as the site does.** The specimen's document draws letters in grey (`-webkit-font-smoothing:
 antialiased`, `-moz-osx-font-smoothing: grayscale`), breaks a heading in balance (`text-wrap-style: balance` on `h1`,
-  `h2` and `h3`) and a block of words with `pretty` (`p`, `li`, `dd`, `figcaption`, `blockquote`, `td`), at no
-  specificity, so that a specimen that sets its own wrap keeps it. Without them a Mac drew the specimen's light text on
-  dark in the heavier subpixel weight and a heading broke its last line on one word. Test:
+  `h2` and `h3`) and a block of words with `pretty` (`p`, `li`, `dd`, `blockquote`, `td`), at no specificity, so that a
+  specimen that sets its own wrap keeps it. `figcaption` is left at `auto`: a caption is a short label rather than a
+  paragraph, and under load Chromium lays a `figcaption` with `pretty` inside a grid or flex track out two ways
+  (`aspect-ratio-box--states` flipped 14 of 96 parallel loads, #354). Without the document's rules a Mac drew the
+  specimen's light text on dark in the heavier subpixel weight and a heading broke its last line on one word. Test:
   `tests/site/specimen-document.spec.ts` reads the computed values on a static and on a React specimen.
 - **The document sets the style of wrapping and never the mode.** `text-wrap` is a shorthand of `text-wrap-mode` and
   `text-wrap-style`, and `white-space: nowrap` (the `truncate` and `whitespace-nowrap` of Tailwind) is
@@ -2873,16 +2907,16 @@ antialiased`, `-moz-osx-font-smoothing: grayscale`), breaks a heading in balance
   three state cells beside a cell as wide as the row (`gutter`, `container`, `layout-grid`, `padding` and 15 more) stood two and
   one unseen; and it asked for a card to be drawn. A set is now what the reader sees as one: the buttons and links of one parent
   that look alike (the same tag, height, size of letters and corners, whatever their class lists: a direction pad, a row of
-  chips, the pills of a nav, the samples of a button's states), and the three or four boxes of one width in a grid or a flex
-  box, drawn or not, beside any number of boxes of other widths. A set stands in one row, in one column or in equal rows, and its
-  last member either shares its row or fills it (`flex-grow` on the members of a row, which a window narrower than 30rem asks of
-  the shared rows of buttons: `max-[30rem]:[&>*]:grow`; a cell that would stand alone takes the whole row: `wide`). Reads
+  chips, the pills of a nav, the samples of a button's states), and any three or more boxes of one width in a grid or a flex
+  box, drawn or not, beside any number of boxes of other widths (#341). A set stands in one row, in one column or in equal
+  rows, and its last member either shares its row or fills it (`flex-grow` on the members of a row below 30rem, or a 2x2
+  grid for a four-button direction pad as in `additive-animation` (#360); a cell that would stand alone takes the whole row:
+  `wide`, or balanced twelve-column rows for multi-column lists). Reads
   that leave a member out: a control out of the flow (the pins of a map), in the columns of a masonry wall, in a line of text, or
   in a picture; a box that says it is placed by hand (`data-placed-by-hand`: a remote's pad, a calendar's days, the boxes of a drawing
-  with a hole in it, a page drawn with its grid broken on purpose). A grid of five cards or more is the page's own layout of its
-  parts and no set (issue #341 keeps it). The fit spec reads the sets at 342 and 390px as a phone and with a mouse (the sets alone: a window narrowed to a phone's
+  with a hole in it, a page drawn with its grid broken on purpose). The fit spec reads the sets at 342 and 390px as a phone and with a mouse (the sets alone: a window narrowed to a phone's
   width has the same page), at 656 and 736px (the stage's frame in a tablet's and a laptop's window) and at 768 and 1280px. Test: `tests/site/specimen-fit.spec.ts` (`readLoneChoices`, `readLoneCards`, proved on a page that is wrong
-  in one way each).
+  in one way each, including 4 plain buttons standing 3+1 and grids of 5 and 7 cards).
 - **A layer that a press opens starts closed over a page that has words, controls or figures of its own** (the visual scan of
   production, `v1-scan-S01-11`, `v1-scan-S02-3`, `v1-scan-S03-4` and `v1-scan-S04-1`; the rule of the menu above, for every layer).
   A menu, a dialog, a list of results, a tip and a panel arrive shut (`stillState: "closed"`): the first screen is the page, and

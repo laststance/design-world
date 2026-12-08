@@ -62,7 +62,7 @@
       <div class="tslot">
         <ul class="tree">
           <li class="g g-color">
-            <details open>
+            <details data-layout-motion="grid-template-rows" open>
               <summary><code>color</code></summary>
               <ul>
                 <li>
@@ -566,7 +566,7 @@
   }
   @media (prefers-reduced-motion: no-preference) {
     .sp summary::before {
-      transition: rotate 150ms ease-out;
+      transition: rotate 200ms ease-out;
     }
   }
   .sp .leaves {
@@ -706,5 +706,26 @@
   .val > code,
   li > code {
     line-height: inherit;
+  }
+
+  /* Fold (DESIGN.md, "Motion and place in a specimen"): a <details> folds on a grid track over 200ms, one step under reduce, with room for focus rings. */
+  details::details-content {
+    display: grid;
+    grid-template-rows: 0fr;
+  }
+  details[open]::details-content {
+    grid-template-rows: 1fr;
+  }
+  details > :not(summary) {
+    min-height: 0;
+    overflow: clip;
+    overflow-clip-margin: 6px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    details::details-content {
+      transition:
+        grid-template-rows 200ms ease-out,
+        content-visibility 200ms allow-discrete;
+    }
   }
 </style>

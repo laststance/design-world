@@ -10,6 +10,8 @@ interface PickerPageProps {
   readonly children: ReactNode
   /** Whether the page must reserve room at its end for a bar that floats over it; not by default. */
   readonly hasFloatingBar?: boolean
+  /** Whether the header restates the entry's own name and is hidden while the stage frames the page. */
+  readonly hideHeadWhenFramed?: boolean
 }
 
 /**
@@ -32,14 +34,21 @@ export function PickerPage({
   lead,
   children,
   hasFloatingBar = false,
+  hideHeadWhenFramed = false,
 }: PickerPageProps): ReactElement {
   return (
     <div
       className={`mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 pt-6 text-neutral-100 md:px-6 ${hasFloatingBar ? 'pb-44' : 'pb-8'}`}
     >
-      <header className="flex flex-col gap-1">
+      <header
+        className="flex flex-col gap-2"
+        data-specimen-head={hideHeadWhenFramed ? '' : undefined}
+      >
         <h1 className="text-xl font-semibold text-neutral-50">{title}</h1>
-        <p data-specimen-intro className="text-sm text-neutral-300">
+        <p
+          data-specimen-intro
+          className="max-w-[38rem] text-base text-neutral-300"
+        >
           {lead}
         </p>
       </header>

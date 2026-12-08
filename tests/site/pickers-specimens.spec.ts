@@ -819,3 +819,52 @@ test.describe('the bulk action bar, Parcel list', () => {
     await context.close()
   })
 })
+
+test('the shared PickerPage intro stops at 38rem in 16px type and stands 8px under the title', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 720 })
+  const pickerPages = [PAGES.columns, PAGES.phone, PAGES.menu, PAGES.clock]
+  const measurements: {
+    address: string
+    width: number
+    fontSize: string
+    gapPx: number
+  }[] = []
+
+  // Act
+  // Each picker page that uses PickerPage is measured at laptop width
+  for (const address of pickerPages) {
+    await openSpecimen(page, address)
+    const measured = await page.evaluate(() => {
+      const heading = document.querySelector('h1')
+      const intro = document.querySelector('[data-specimen-intro]')
+      // Both must be present on a PickerPage
+      if (
+        !(heading instanceof HTMLElement) ||
+        !(intro instanceof HTMLElement)
+      ) {
+        return { width: 0, fontSize: '', gapPx: -1 }
+      }
+      const headingRect = heading.getBoundingClientRect()
+      const introRect = intro.getBoundingClientRect()
+      return {
+        width: Math.round(introRect.width),
+        fontSize: getComputedStyle(intro).fontSize,
+        gapPx: Math.round(introRect.top - headingRect.bottom),
+      }
+    })
+    measurements.push({ address, ...measured })
+  }
+
+  // Assert
+  expect(measurements).toHaveLength(4)
+  // Every picker page keeps the 38rem measure, 16px size and 8px gap
+  for (const entry of measurements) {
+    expect(entry.width, entry.address).toBeGreaterThan(0)
+    expect(entry.width, entry.address).toBeLessThanOrEqual(608)
+    expect(entry.fontSize, entry.address).toBe('16px')
+    expect(entry.gapPx, entry.address).toBe(8)
+  }
+})

@@ -158,7 +158,7 @@
       </div>
       <p class="note">The Pause button with the hover look held on.</p>
     </section>
-    <section class="cell">
+    <section class="cell wide">
       <h2 class="state">Focus (held on)</h2>
       <div class="vid">
         <div class="screen"><span class="badge">Playing</span></div>
@@ -215,6 +215,9 @@
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
     align-items: start;
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
   }
   .sp .cell {
     display: grid;

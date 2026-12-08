@@ -55,7 +55,7 @@ export default function Deck(): ReactElement {
   return (
     <AppScreen>
       <div className={PAGE_CLASS}>
-        <header className={LIVE_CLASS}>
+        <header className={LIVE_CLASS} data-specimen-head="">
           <h1 className="text-xl font-semibold text-neutral-50">
             Stacking cards
           </h1>

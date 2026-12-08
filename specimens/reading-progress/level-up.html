@@ -161,7 +161,7 @@
       ><i class="s s4 w15"></i><i class="s s5"></i>
     </div>
   </div>
-  <details class="fin">
+  <details data-layout-motion="grid-template-rows" class="fin">
     <summary>Next page</summary>
     <div class="win" role="status">
       <strong class="done">LEVEL UP</strong>
@@ -759,6 +759,9 @@
     gap: 24px 16px;
     align-items: start;
   }
+  .sp .keys > .k:last-child {
+    grid-column: 1 / -1;
+  }
   .sp .k {
     display: grid;
     gap: 8px;
@@ -840,7 +843,7 @@
         border-color 150ms ease-out;
     }
     .sp summary::after {
-      transition: transform 180ms ease-out;
+      transition: transform 200ms ease-out;
     }
     .sp details[open] .win {
       animation: flash 600ms ease-out both;
@@ -873,6 +876,27 @@
         border-color 150ms ease-out,
         box-shadow 150ms ease-out,
         color 150ms ease-out;
+    }
+  }
+
+  /* Fold (DESIGN.md, "Motion and place in a specimen"): a <details> folds on a grid track over 200ms, one step under reduce, with room for focus rings. */
+  details::details-content {
+    display: grid;
+    grid-template-rows: 0fr;
+  }
+  details[open]::details-content {
+    grid-template-rows: 1fr;
+  }
+  details > :not(summary) {
+    min-height: 0;
+    overflow: clip;
+    overflow-clip-margin: 6px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    details::details-content {
+      transition:
+        grid-template-rows 200ms ease-out,
+        content-visibility 200ms allow-discrete;
     }
   }
 </style>

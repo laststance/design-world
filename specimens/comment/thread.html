@@ -321,7 +321,11 @@
           <p class="text">Which stop does the Saturday boat skip?</p>
         </div>
       </article>
-      <details class="fold" id="cm-fold-closed">
+      <details
+        data-layout-motion="grid-template-rows"
+        class="fold"
+        id="cm-fold-closed"
+      >
         <summary>
           <span class="when-closed">Show 4 replies</span>
           <span class="when-open">Hide 4 replies</span>
@@ -395,7 +399,7 @@
         at. Restricted: a lock and the words name who can read it.
       </p>
     </section>
-    <section class="cell">
+    <section class="cell wide">
       <h2 class="state">Reply box open</h2>
       <form class="composer" id="cm-composer">
         <label for="cm-reply-text">Reply to Noor Haddad</label>
@@ -873,12 +877,33 @@
         opacity 150ms ease-out;
     }
     .sp details.fold summary::before {
-      transition: transform 150ms ease-out;
+      transition: transform 200ms ease-out;
     }
   }
 
   .sp details.fold summary:active:not(:disabled, [aria-disabled='true']),
   .sp button.btn.primary:active:not(:disabled, [aria-disabled='true']) {
     filter: brightness(0.82);
+  }
+
+  /* Fold (DESIGN.md, "Motion and place in a specimen"): a <details> folds on a grid track over 200ms, one step under reduce, with room for focus rings. */
+  details::details-content {
+    display: grid;
+    grid-template-rows: 0fr;
+  }
+  details[open]::details-content {
+    grid-template-rows: 1fr;
+  }
+  details > :not(summary) {
+    min-height: 0;
+    overflow: clip;
+    overflow-clip-margin: 6px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    details::details-content {
+      transition:
+        grid-template-rows 200ms ease-out,
+        content-visibility 200ms allow-discrete;
+    }
   }
 </style>

@@ -1,7 +1,4 @@
 - main:
-  - paragraph: Input states
-  - heading "Hover" [level=1]
-  - paragraph: Hover is a pointer resting on something without pressing it. Move a mouse over the card, Tab to it, or judge it as a finger would.
   - region "What this device says":
     - heading "What this device says" [level=2]
     - term: "(hover: hover)"

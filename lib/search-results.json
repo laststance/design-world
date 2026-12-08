@@ -4,8 +4,8 @@
   "ranking": "words and meaning",
   "questionsSha256": "29fd1b6359fbe2454ec2b2419c36c1a0c7b30b35446dbcae5ff107139d221365",
   "totals": {
-    "liveEntries": 461,
-    "indexedPages": 505,
+    "liveEntries": 464,
+    "indexedPages": 511,
     "pending": 0,
     "all": { "active": 180, "hits": 172, "hitRate": 0.9556 },
     "english": { "active": 90, "hits": 85, "hitRate": 0.9444 },
@@ -307,8 +307,8 @@
       "rank": 1,
       "top3": [
         "/atlas/patterns/empty-state",
-        "/atlas/components/image",
-        "/atlas/components/app-shortcut"
+        "/galleries/picks/empty-states-with-something-to-do",
+        "/atlas/components/image"
       ],
       "hit": true
     },
@@ -352,10 +352,10 @@
       "entry": "heading-structure",
       "language": "ja",
       "address": "/atlas/accessibility/heading-structure",
-      "rank": 1,
+      "rank": 2,
       "top3": [
-        "/atlas/accessibility/heading-structure",
         "/atlas/typography/type-hierarchy",
+        "/atlas/accessibility/heading-structure",
         "/atlas/typography/type-scale"
       ],
       "hit": true
@@ -379,8 +379,8 @@
       "rank": 1,
       "top3": [
         "/atlas/color/hex-color-code",
-        "/atlas/color/rgb-color",
-        "/atlas/color/color-stop"
+        "/atlas/color/color-stop",
+        "/atlas/color/rgb-color"
       ],
       "hit": true
     },
@@ -548,7 +548,7 @@
       "top3": [
         "/atlas/styles/minimalism",
         "/atlas/layout/whitespace",
-        "/atlas/devices/app-icons"
+        "/galleries/picks/empty-states-with-something-to-do"
       ],
       "hit": true
     },
@@ -607,8 +607,8 @@
       "rank": 1,
       "top3": [
         "/atlas/pages/product-page",
-        "/atlas/pages/product-listing-page",
-        "/atlas/pages/shopping-cart-page"
+        "/atlas/pages/shopping-cart-page",
+        "/atlas/pages/product-listing-page"
       ],
       "hit": true
     },
@@ -644,7 +644,7 @@
       "top3": [
         "/atlas/motion/reduced-motion",
         "/atlas/patterns/autoplay",
-        "/atlas/motion/parallax-scrolling"
+        "/galleries/picks/settings-screens"
       ],
       "hit": true
     },
@@ -940,7 +940,7 @@
       "entry": "form-labels",
       "language": "en",
       "address": "/atlas/accessibility/form-labels",
-      "rank": 41,
+      "rank": 46,
       "top3": [
         "/atlas/components/form-label",
         "/atlas/components/confirmation-dialog",
@@ -964,7 +964,7 @@
       "entry": "accent-color",
       "language": "en",
       "address": "/atlas/color/accent-color",
-      "rank": 42,
+      "rank": 43,
       "top3": [
         "/atlas/color/complementary-colors",
         "/atlas/layout/visual-hierarchy",
@@ -1507,8 +1507,8 @@
       "rank": 1,
       "top3": [
         "/atlas/motion/marquee",
-        "/atlas/motion/text-shimmer",
-        "/atlas/layout/columns"
+        "/atlas/layout/f-pattern",
+        "/atlas/motion/text-shimmer"
       ],
       "hit": true
     },
@@ -1567,8 +1567,8 @@
       "rank": 1,
       "top3": [
         "/atlas/styles/skeuomorphism",
-        "/atlas/styles/aqua",
-        "/atlas/styles/y2k-digital-aesthetic"
+        "/atlas/styles/y2k-digital-aesthetic",
+        "/atlas/styles/aqua"
       ],
       "hit": true
     },
@@ -1604,7 +1604,7 @@
       "top3": [
         "/atlas/styles/claymorphism",
         "/atlas/styles/aqua",
-        "/atlas/effects/bevel-and-emboss"
+        "/atlas/color/neutral-colors"
       ],
       "hit": true
     },
@@ -2036,7 +2036,7 @@
       "top3": [
         "/atlas/components/rating",
         "/atlas/components/level-indicator",
-        "/atlas/pages/product-page"
+        "/exhibitions/five-ways-to-wait"
       ],
       "hit": true
     },

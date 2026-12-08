@@ -1,6 +1,4 @@
 - main:
-  - heading "Hide-on-scroll header" [level=1]
-  - paragraph: "Scroll the page below: scrolling down sends the header away, and the first scroll up brings it back. Focus the page and press Page Down, or use the buttons."
   - paragraph:
     - text: "State:"
     - strong: At the top

@@ -998,3 +998,30 @@ test("Blume's search dialog closes on first Escape, clears the query and restore
     ignoresRestingPointer: true,
   })
 })
+
+test("Blume's search accelerates late interaction with an inline WebAssembly SIMD kernel (with a scalar fallback) and scales meaning scores over Atlas entries alone so non-entry pages score without shifting entry rankings", () => {
+  // Arrange
+  const meaning = readFileSync(BLUME_MEANING, 'utf8')
+
+  // Act
+  const reading = {
+    buildsSimdKernel: meaning.includes('const buildLateInteractionSimdWasm'),
+    hasScalarFallback: meaning.includes('const lateInteractionScalar'),
+    distinguishesEntryRoutes: meaning.includes(
+      'const ENTRY_ROUTE = /^\\/atlas\\/[^/]+\\/[^/]+$/u;',
+    ),
+    clampsScaledScores: meaning.includes(
+      'Math.min(1, Math.max(0, (score - foot) / span))',
+    ),
+    scoresAllEmbeddedRoutes: meaning.includes('if (entry !== undefined) {'),
+  }
+
+  // Assert
+  expect(reading).toEqual({
+    buildsSimdKernel: true,
+    hasScalarFallback: true,
+    distinguishesEntryRoutes: true,
+    clampsScaledScores: true,
+    scoresAllEmbeddedRoutes: true,
+  })
+})

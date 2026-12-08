@@ -2,6 +2,7 @@ import {
   existsSync,
   mkdirSync,
   mkdtempSync,
+  readFileSync,
   realpathSync,
   rmSync,
   symlinkSync,
@@ -11,8 +12,10 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 
 import { expect, onTestFinished, test } from 'vitest'
+import { parseAllDocuments } from 'yaml'
 
 import {
+  assertLeftOutSourcesApplied,
   leftOutSourcesTransform,
   projectFoldersOf,
   realPathAsVite,
@@ -69,6 +72,7 @@ test('a build leaves the tests, the scripts, the test files, the documents at th
     '/project/**/*.test.{ts,tsx}',
     '/project/CHANGELOG.md',
     '/project/CLAUDE.md',
+    '/project/CONTRIBUTING.md',
     '/project/DESIGN.md',
     '/project/ERRORS.md',
     '/project/PRODUCT_GOAL.md',
@@ -130,6 +134,7 @@ test("the paths a build leaves out, given to the transform, end Blume's style sh
       '@source not "/project/**/*.test.{ts,tsx}";',
       '@source not "/project/CHANGELOG.md";',
       '@source not "/project/CLAUDE.md";',
+      '@source not "/project/CONTRIBUTING.md";',
       '@source not "/project/DESIGN.md";',
       '@source not "/project/ERRORS.md";',
       '@source not "/project/PRODUCT_GOAL.md";',
@@ -431,4 +436,81 @@ test('the real path of the project is spelled as Vite names a module: as the dis
     'D:\\disk\\project',
     'C:\\Work\\Project',
   ])
+})
+
+test('when a build mounts no variants, it leaves out the pages/_specimens folder by a literal path with no glob brackets', () => {
+  // Arrange
+  const projectRoot = '/project'
+
+  // Act
+  const withoutVariants = sourcesLeftOutOfStyles(projectRoot, {
+    hasVariants: false,
+  })
+  const added = withoutVariants.filter(
+    (source) => !sourcesLeftOutOfStyles(projectRoot).includes(source),
+  )
+
+  // Assert
+  expect(added).toEqual(['/project/pages/_specimens'])
+  expect(added[0]?.includes('[')).toBe(false)
+  expect(added[0]?.includes(']')).toBe(false)
+})
+
+test("fails loudly when leftOutSourcesTransform matched none of Blume's generated style sheets during a build, and passes once one matched", () => {
+  // Arrange
+  const matched = new Set<string>()
+  const expected = ['/project/.blume/src/generated/app.css']
+  const transform = leftOutSourcesTransform(
+    expected,
+    ['/project/tests'],
+    { given: '/project', real: '/project' },
+    'darwin',
+    (file) => {
+      matched.add(file)
+    },
+  )
+
+  // Act
+  const beforeMatchSnapshot = new Set(matched)
+  transform(
+    '@import "tailwindcss";\n',
+    '/elsewhere/.blume/src/generated/app.css',
+  )
+  const afterMissSnapshot = new Set(matched)
+  transform('@import "tailwindcss";\n', '/project/.blume/src/generated/app.css')
+  const afterMatchSnapshot = new Set(matched)
+
+  // Assert
+  expect(() => {
+    assertLeftOutSourcesApplied(beforeMatchSnapshot, expected)
+  }).toThrow('matched none of Blume')
+  expect(() => {
+    assertLeftOutSourcesApplied(afterMissSnapshot, expected)
+  }).toThrow('matched none of Blume')
+  expect(() => {
+    assertLeftOutSourcesApplied(afterMatchSnapshot, expected)
+  }).not.toThrow()
+  expect([...matched]).toEqual(['.blume/src/generated/app.css'])
+})
+
+test('pins the locked Vite version that realPathAsVite copies (8.4.0) so a Vite upgrade prompts rechecking safeRealpathSync', () => {
+  // Arrange
+  const documents = parseAllDocuments(
+    readFileSync(new URL('../pnpm-lock.yaml', import.meta.url), 'utf8'),
+  )
+
+  // Act
+  const vitePackages = documents.flatMap((doc) => {
+    const parsed: unknown = doc.toJSON()
+    const packages =
+      typeof parsed === 'object' && parsed !== null && 'packages' in parsed
+        ? parsed.packages
+        : undefined
+    return typeof packages === 'object' && packages !== null
+      ? Object.keys(packages).filter((key) => key.startsWith('vite@'))
+      : []
+  })
+
+  // Assert
+  expect(vitePackages).toEqual(['vite@8.4.0'])
 })

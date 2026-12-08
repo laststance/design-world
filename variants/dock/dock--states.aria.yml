@@ -1,23 +1,22 @@
 - main:
   - heading "Rest" [level=2]
-  - paragraph: Pinned apps first, then a thin line, then apps that are open but not pinned, then another line, then folders and the bin. Hover or focus a tile to read its name.
+  - paragraph: Pinned apps first, then a thin line, then apps that are open but not pinned, then another line, then folders and the bin. Hover, focus or press a tile to read its name and open it.
   - button "Projects"
   - button "Invoices"
   - button "Tasks"
   - button "Files"
   - button "Bin"
+  - status: Projects is in front. Press a tile to open or switch to it.
   - heading "Hover" [level=2]
   - paragraph: The tile brightens and its name shows above it. The second dock holds Invoices hovered.
   - button "Projects"
   - button "Invoices"
-  - button "Projects"
-  - button "Invoices Invoices"
+  - status: Hover or press a tile to read its name.
   - heading "Focus" [level=2]
   - paragraph: A blue ring and the name above the tile. The second dock holds the ring on Invoices.
   - button "Projects"
   - button "Invoices"
-  - button "Projects"
-  - button "Invoices Invoices"
+  - status: Focus or press a tile to show its ring and name.
   - heading "Launching" [level=2]
   - paragraph: Right after a press the tile lifts and dims while the app starts, and its name says so.
   - heading "Running and frontmost" [level=2]
@@ -30,6 +29,7 @@
   - paragraph: A small count on a tile says how much waits inside that app.
   - button "Tasks, 3 unread"
   - button "Invoices"
+  - status: Tasks has 3 unread items. Press a tile.
   - heading "No recent apps" [level=2]
   - paragraph: With no recent apps, their section and its first line go away. Only one line is left, before the folders.
   - heading "Edge" [level=2]
@@ -44,3 +44,4 @@
   - button "Projects"
   - button "Invoices"
   - button "Bin"
+  - status: Projects is running. Press a tile.

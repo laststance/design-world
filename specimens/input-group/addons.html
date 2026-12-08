@@ -208,7 +208,7 @@
         </div>
       </div>
     </section>
-    <section class="cell">
+    <section class="cell wide">
       <h2 class="state">Two sizes</h2>
       <p class="note">
         Default is 44&nbsp;px tall inside its edge and large is 56&nbsp;px. No
@@ -280,6 +280,9 @@
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
     align-items: start;
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
   }
   .sp .cell {
     display: grid;

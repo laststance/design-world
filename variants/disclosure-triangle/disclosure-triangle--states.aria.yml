@@ -4,7 +4,7 @@
   - group:
     - text: Projects
     - group:
-      - text: Apollo
+      - text: Orchard
       - paragraph: brief.md
       - paragraph: budget.xlsx
     - group: Zephyr

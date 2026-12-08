@@ -1,4 +1,12 @@
-import { lstatSync, readdirSync, readFileSync } from 'node:fs'
+import {
+  closeSync,
+  constants,
+  fstatSync,
+  lstatSync,
+  openSync,
+  readdirSync,
+  readFileSync,
+} from 'node:fs'
 import { join, relative, sep } from 'node:path'
 
 import matter from 'blume/core/frontmatter.ts'
@@ -65,6 +73,9 @@ export const DECISIONS_ADDRESS = `/${DECISIONS_FOLDER}` as const
 
 /** The address of the Variants index: the page that lists every variant as a tile, newest first. */
 export const VARIANTS_ADDRESS = '/variants'
+
+/** The address of the variants JSON index: every shown variant as data for an agent. */
+export const VARIANTS_DATA_ADDRESS = `${VARIANTS_ADDRESS}.json` as const
 
 /** The address of the A to Z index: the page that lists every entry by name, with its other names as pointers. */
 export const A_TO_Z_ADDRESS = `${ATLAS_ADDRESS}/a-z` as const
@@ -352,6 +363,18 @@ export interface GalleryPick {
   readonly parts: readonly string[]
 }
 
+/** One non-entry page of the site, read from its content file: its address, title and description. */
+export interface SitePage {
+  /** The root-relative address of the page, the same route Blume gives the file (`/` for the home page). */
+  readonly address: `/${string}`
+  /** The path of the page's file from the project root. */
+  readonly file: string
+  /** The page's title (its frontmatter `title`). */
+  readonly title: string
+  /** The page's one-sentence description (its frontmatter `description`), or empty when the file sets none. */
+  readonly description: string
+}
+
 /** Everything the site publishes about entries, variants, decisions, galleries and picks: what is written is published. */
 export interface Catalog {
   /** Every entry, by title. */
@@ -368,6 +391,8 @@ export interface Catalog {
   readonly exhibitions: readonly Exhibition[]
   /** Every system, by title. */
   readonly systems: readonly System[]
+  /** Every non-entry content page, by address (including empty indexes; {@link shownPages} keeps only published ones). */
+  readonly pages: readonly SitePage[]
 }
 
 /** One variant a decision compares, as a page shows it: the variant, its entry, and the condition that favours it. */
@@ -1727,9 +1752,9 @@ function checkExhibitionsIndex(
   }
 }
 
-/** Where the index pages are: the home page's, the Atlas's, each area's and the exhibitions'. */
+/** Where the index pages are: the home page's, the Atlas's, A to Z, each area's, the decisions', the variants' and the exhibitions'. */
 const INDEX_FILE =
-  /^content\/(?:index|atlas\/index|atlas\/(?<area>[^/]+)\/index|exhibitions\/index)\.mdx?$/u
+  /^content\/(?:index|atlas\/index|atlas\/a-z|atlas\/(?<area>[^/]+)\/index|decisions\/index|variants|exhibitions\/index)\.mdx?$/u
 
 /** A page in the exhibitions' folder that is not the folder's index. */
 const EXHIBITIONS_PAGE = /^content\/exhibitions\/(?!index\.mdx?$)/u
@@ -1880,6 +1905,57 @@ function checkWriting(input: CatalogInput, problems: ContentProblem[]): void {
   }
 }
 
+/** Prefix and suffix stripped when turning a content file's path into its site address. */
+const CONTENT_PREFIX = new RegExp(`^${CONTENT_FOLDER}/`, 'u')
+const PAGE_EXTENSION = /\.mdx?$/u
+const TRAILING_INDEX = /\/index$/u
+
+/**
+ * Turns a content file's path into the root-relative address Blume gives it (`/` for `content/index.mdx`).
+ *
+ * @param filePath - The file's path from the project root (`content/...`).
+ * @returns The root-relative address, without a trailing slash (except `/`).
+ */
+function contentFileAddress(filePath: string): `/${string}` {
+  const stem = filePath.replace(CONTENT_PREFIX, '').replace(PAGE_EXTENSION, '')
+  // The site's root file sits at `/`
+  if (stem === 'index') {
+    return '/'
+  }
+  return `/${stem.replace(TRAILING_INDEX, '')}`
+}
+
+/**
+ * Reads every non-entry page file into a {@link SitePage} (address, title and description), sorted by address.
+ *
+ * {@link buildCatalog} calls it so the meaning layer can embed non-entry pages through the catalog alone.
+ *
+ * @param contentFiles - Every page file.
+ * @returns The non-entry pages with a string title, by address.
+ */
+function readSitePages(contentFiles: readonly ContentFile[]): SitePage[] {
+  return contentFiles
+    .filter(({ frontmatter }) => frontmatter.type !== 'term')
+    .flatMap((file) => {
+      const { title, description } = file.frontmatter
+      // A page without a string title cannot be described by its title
+      if (typeof title !== 'string') {
+        return []
+      }
+      return [
+        {
+          address: contentFileAddress(file.path),
+          file: file.path,
+          title,
+          description: typeof description === 'string' ? description : '',
+        },
+      ]
+    })
+    .toSorted((first, second) =>
+      first.address.localeCompare(second.address, 'en'),
+    )
+}
+
 /**
  * Builds the catalog from files already read, checking every entry, variant, decision, gallery and pick and the
  * references between them.
@@ -1974,6 +2050,7 @@ export function buildCatalog(input: CatalogInput): Catalog {
     systems: systems.toSorted((first, second) =>
       first.title.localeCompare(second.title, 'en'),
     ),
+    pages: readSitePages(input.contentFiles),
   }
 }
 
@@ -2234,17 +2311,57 @@ export function unpublishedIndexPages(catalog: Catalog): string[] {
     (area) => !isLive(catalog, areaAddress(area)),
   ).map((area) => `${ATLAS_FOLDER}/${area}/index.{md,mdx}`)
   // The exhibitions' index goes when the site holds no exhibition
-  const emptyIndexPages = isLive(catalog, EXHIBITIONS_ADDRESS)
+  const withExhibitions = isLive(catalog, EXHIBITIONS_ADDRESS)
     ? emptyAreaPages
     : [...emptyAreaPages, `${EXHIBITIONS_FOLDER}/index.{md,mdx}`]
-  // The Atlas's own index goes too when no area is live
-  const atlasPages = isLive(catalog, ATLAS_ADDRESS)
-    ? emptyIndexPages
-    : [`${ATLAS_FOLDER}/index.{md,mdx}`, ...emptyIndexPages]
+  // The Atlas's own index and its A to Z index go too when no area is live
+  const withAtlas = isLive(catalog, ATLAS_ADDRESS)
+    ? withExhibitions
+    : [
+        `${ATLAS_FOLDER}/index.{md,mdx}`,
+        `${ATLAS_FOLDER}/a-z.{md,mdx}`,
+        ...withExhibitions,
+      ]
   // The systems' index goes when no system is published
-  return isLive(catalog, SYSTEMS_ADDRESS)
-    ? atlasPages
-    : [...atlasPages, `${SYSTEMS_FOLDER}/index.{md,mdx}`]
+  const withSystems = isLive(catalog, SYSTEMS_ADDRESS)
+    ? withAtlas
+    : [...withAtlas, `${SYSTEMS_FOLDER}/index.{md,mdx}`]
+  // The decisions' index goes when no decision is published
+  const withDecisions = isLive(catalog, DECISIONS_ADDRESS)
+    ? withSystems
+    : [...withSystems, `${DECISIONS_FOLDER}/index.{md,mdx}`]
+  // The variants' index goes when no variant is published
+  return isLive(catalog, VARIANTS_ADDRESS)
+    ? withDecisions
+    : [...withDecisions, `${VARIANTS_FOLDER}.{md,mdx}`]
+}
+
+/**
+ * Lists the published pages of the site that are not entries: every non-entry content page except the empty index
+ * pages that {@link unpublishedIndexPages} leaves out of a build.
+ *
+ * The meaning layer's build step (`features/search-meaning/meaning-file.ts`) reads it so every published non-entry
+ * page receives meaning vectors alongside the entries.
+ *
+ * @param catalog - The catalog.
+ * @returns The published non-entry pages, by address.
+ *
+ * @example
+ * ```ts
+ * shownPages(catalog).some((page) => page.address === '/about') // => true
+ * ```
+ */
+export function shownPages(catalog: Catalog): SitePage[] {
+  return catalog.pages.filter((page) => {
+    // An index controlled by isLive is excluded from the build while its section or area holds nothing
+    if (
+      PLACE_HOLDS_SOMETHING.has(page.address) ||
+      AREA_IDS.some((area) => areaAddress(area) === page.address)
+    ) {
+      return isLive(catalog, page.address)
+    }
+    return true
+  })
 }
 
 /**
@@ -2999,7 +3116,81 @@ export function readCatalogFiles(projectRoot: string): CatalogInput {
 }
 
 /**
- * Reads the bytes of a variant's still, which the still route copies into a build's output.
+ * Throws a {@link CatalogError} reporting a symbolic link (`DW1001`) at a relative project path.
+ *
+ * @param relativePath - The symlink's path from the project root.
+ * @returns Never returns; always throws.
+ */
+function failOnLink(relativePath: string): never {
+  throw new CatalogError([
+    {
+      code: 'DW1001',
+      file: relativePath,
+      key: '(whole file)',
+      message: 'is a link: put the file itself there.',
+    },
+  ])
+}
+
+/**
+ * Verifies that every parent folder on the way to a project file is a real directory and not a symbolic link.
+ *
+ * @param projectRoot - The project's folder.
+ * @param relativePath - The file's forward-slash path from the project root.
+ * @throws {@link CatalogError} (`DW1001`) if any parent folder is a symbolic link.
+ */
+function assertNoLinkOnPath(projectRoot: string, relativePath: string): void {
+  const parts = relativePath.split('/').slice(0, -1)
+  let current = ''
+  // Walk top-down so no folder is inspected through a link above it
+  for (const part of parts) {
+    current = current === '' ? part : `${current}/${part}`
+    const stats = lstatSync(join(projectRoot, current), {
+      throwIfNoEntry: false,
+    })
+    // A link in the parent chain could redirect reads outside the checkout
+    if (stats?.isSymbolicLink()) {
+      failOnLink(current)
+    }
+  }
+}
+
+/**
+ * Opens a project file without following a symbolic link at the final path component, rejecting links with `DW1001`.
+ *
+ * @param projectRoot - The project's folder.
+ * @param relativePath - The file's forward-slash path from the project root.
+ * @returns An open read-only file descriptor for the regular file.
+ * @throws {@link CatalogError} (`DW1001`) if the path or any parent folder is a symbolic link.
+ */
+function openFileWithoutFollowingLinks(
+  projectRoot: string,
+  relativePath: string,
+): number {
+  assertNoLinkOnPath(projectRoot, relativePath)
+  const fullPath = join(projectRoot, relativePath)
+  const noFollow = constants.O_NOFOLLOW ?? 0
+  // On platforms without O_NOFOLLOW, reject a symlink explicitly before opening
+  if (
+    noFollow === 0 &&
+    lstatSync(fullPath, { throwIfNoEntry: false })?.isSymbolicLink()
+  ) {
+    failOnLink(relativePath)
+  }
+  try {
+    return openSync(fullPath, constants.O_RDONLY | noFollow)
+  } catch (error) {
+    // POSIX open with O_NOFOLLOW throws ELOOP when the target was swapped for a link
+    if (error instanceof Error && 'code' in error && error.code === 'ELOOP') {
+      failOnLink(relativePath)
+    }
+    throw error
+  }
+}
+
+/**
+ * Reads the bytes of a variant's still, which the still route copies into a build's output. Opens the file with
+ * `O_NOFOLLOW` after checking each parent folder so a link swapped in after discovery can never be followed.
  *
  * The still route calls it for each still a variant has ({@link Variant.hasStill},
  * {@link Variant.hasNarrowStill}).
@@ -3008,7 +3199,7 @@ export function readCatalogFiles(projectRoot: string): CatalogInput {
  * @param variant - The variant (its file is enough).
  * @param size - Which of its stills; the one at the variant's own window unless given.
  * @returns The PNG file's bytes.
- * @throws When the still is missing: the caller lists only variants that have one.
+ * @throws {@link CatalogError} (`DW1001`) when the still or a parent folder is a link, or when the still is missing.
  *
  * @example
  * ```ts
@@ -3020,7 +3211,17 @@ export function readStill(
   variant: Pick<Variant, 'file'>,
   size: StillSize = 'window',
 ): Uint8Array<ArrayBuffer> {
-  return readFileSync(join(projectRoot, stillFile(variant, size)))
+  const relativePath = stillFile(variant, size)
+  const descriptor = openFileWithoutFollowingLinks(projectRoot, relativePath)
+  try {
+    // Refuse non-regular files (directories, FIFOs, devices) even after opening without following links
+    if (!fstatSync(descriptor).isFile()) {
+      throw new Error(`${relativePath} is not a regular file.`)
+    }
+    return readFileSync(descriptor)
+  } finally {
+    closeSync(descriptor)
+  }
 }
 
 /** The catalogs a command that ends has read, by the project's folder. */

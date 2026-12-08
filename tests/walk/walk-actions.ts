@@ -9,8 +9,9 @@ import {
   PAGES,
   travel,
   variantAt,
+  withChangelogFilter,
 } from './walk-state.ts'
-import type { WalkState } from './walk-state.ts'
+import type { PageId, WalkState } from './walk-state.ts'
 
 /** One thing a reader can do: when it can be done, how it is done in the browser, and where it leaves the walk. */
 export interface WalkAction {
@@ -70,8 +71,15 @@ export class KeyNotTaken extends Error {
  * `visibility`), not enabled, inert, or the element that has the focus instead (by its tag and classes).
  */
 function focusControl(control: Element, key: string): string | null {
+  // Check nodeType across realms so elements inside a same-origin child iframe are named by tag and classes too
+  const isElementNode = (value: EventTarget | null): value is Element =>
+    value instanceof Element ||
+    (value !== null &&
+      typeof value === 'object' &&
+      'nodeType' in value &&
+      value.nodeType === Node.ELEMENT_NODE)
   const nameOf = (element: EventTarget | null): string =>
-    element instanceof Element
+    isElementNode(element)
       ? `${element.tagName.toLowerCase()}${[...element.classList].map((name) => `.${name}`).join('')}`
       : 'nothing'
   // What keeps the control from the focus or from a key, in Playwright's words
@@ -163,16 +171,26 @@ async function hindranceOfKey(page: Page): Promise<string | null> {
   if (note !== undefined) {
     return hindranceIn(note)
   }
-  const told = await page.evaluate(() => {
-    const taker: unknown = Reflect.get(window, 'walkKeyTaker')
-    Reflect.deleteProperty(window, 'walkKeyTaker')
-    // A window without the step is another than the one the key was pressed in: the control went with its page
-    if (typeof taker !== 'function') {
-      return 'element was detached from the DOM'
+  let told: string | null
+  try {
+    told = await page.evaluate(() => {
+      const taker: unknown = Reflect.get(window, 'walkKeyTaker')
+      Reflect.deleteProperty(window, 'walkKeyTaker')
+      // A window without the step is another than the one the key was pressed in: the control went with its page
+      if (typeof taker !== 'function') {
+        return 'element was detached from the DOM'
+      }
+      const words: unknown = taker()
+      return typeof words === 'string' ? words : null
+    })
+  } catch (error) {
+    const noteAfterNavigation = takeKeyNote(page)
+    // A key note captured just before navigation wins over the destroyed execution context error
+    if (noteAfterNavigation !== undefined) {
+      return hindranceIn(noteAfterNavigation)
     }
-    const words: unknown = taker()
-    return typeof words === 'string' ? words : null
-  })
+    throw error
+  }
   const lateNote = takeKeyNote(page)
   // The note came while the window was asked: it tells where the key went, whatever the window said meanwhile
   if (lateNote !== undefined) {
@@ -233,7 +251,34 @@ async function press(page: Page, selector: string): Promise<void> {
  * @returns Whether it is.
  */
 function isOnEntry(state: WalkState): boolean {
-  return entryOf(state).page !== 'index'
+  return PAGES[entryOf(state).page].variants.length > 0
+}
+
+/**
+ * Tells whether the walk is on `/changelog`, where the changelog filter actions apply.
+ *
+ * @param state - Where the walk stands.
+ * @returns Whether it is.
+ */
+function isOnChangelog(state: WalkState): boolean {
+  return entryOf(state).page === 'changelog'
+}
+
+/**
+ * Builds the action of navigating to a page via its footer link (Principles, For agents, Changelog).
+ *
+ * @param name - The action's name in failure reports.
+ * @param target - The target page id.
+ * @returns The action.
+ */
+function goToFooterPage(name: string, target: PageId): WalkAction {
+  return {
+    name,
+    isPossible: (state) => entryOf(state).page !== target,
+    perform: async (page): Promise<void> =>
+      press(page, `footer a[href="${PAGES[target].path}"]`),
+    next: (state) => follow(state, { page: target, variant: null, hash: '' }),
+  }
 }
 
 /**
@@ -329,7 +374,7 @@ export const ACTIONS: readonly WalkAction[] = [
   },
   {
     name: 'the other entry',
-    isPossible: () => true,
+    isPossible: (state) => entryOf(state).page === 'index' || isOnEntry(state),
     perform: async (page, state): Promise<void> => {
       const path =
         PAGES[entryOf(state).page === 'drawer' ? 'modal' : 'drawer'].path
@@ -339,6 +384,49 @@ export const ACTIONS: readonly WalkAction[] = [
       const page = entryOf(state).page === 'drawer' ? 'modal' : 'drawer'
       return follow(state, { page, variant: null, hash: '' })
     },
+  },
+  goToFooterPage('Principles', 'about'),
+  goToFooterPage('For agents', 'agents'),
+  goToFooterPage('Changelog', 'changelog'),
+  {
+    name: 'changelog area Components',
+    isPossible: isOnChangelog,
+    perform: async (page): Promise<void> =>
+      press(page, '[data-changelog-area="components"]'),
+    next: (state) => withChangelogFilter(state, { area: 'components' }),
+  },
+  {
+    name: 'changelog search',
+    isPossible: isOnChangelog,
+    perform: async (page): Promise<void> => {
+      await page.locator('[data-changelog-query]').first().fill('dra')
+    },
+    next: (state) => withChangelogFilter(state, { query: 'dra' }),
+  },
+  {
+    name: 'changelog clear',
+    isPossible: (state) =>
+      isOnChangelog(state) &&
+      (state.changelog.area !== '' || state.changelog.query !== ''),
+    perform: async (page): Promise<void> =>
+      press(page, '[data-changelog-clear]'),
+    next: (state) => withChangelogFilter(state, { area: '', query: '' }),
+  },
+  {
+    name: 'changelog open row',
+    isPossible: isOnChangelog,
+    perform: async (page): Promise<void> =>
+      press(page, '[data-version="baseline"] summary'),
+    next: (state) => ({
+      ...state,
+      isEntered: false,
+      focus: null,
+      mayFocusBeGone: false,
+      changelog: {
+        ...state.changelog,
+        isBaselineOpen: !state.changelog.isBaselineOpen,
+      },
+    }),
   },
   {
     name: 'the index',

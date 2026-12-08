@@ -24,6 +24,7 @@ pnpm keywords:fix     # write each entry's derived search keywords
 pnpm search:proof     # build, ask the search every question of the search proof, write lib/search-results.json
 pnpm search:proof:check # after pnpm build: rank the proof again and fail when lib/search-results.json differs or the rate is under 95 in 100
 pnpm search:names:check # after pnpm build: rank lib/search-names-questions.json against the built index and fail if any Japanese name is not rank 1
+pnpm search:pages:check # after pnpm build: compare words-only vs meaning ranking on lib/search-pages-questions.json and fail if any non-entry page drops
 pnpm search:proof:flags # --out <folder>: write the ids the proof's checks flag, and a brief for their replacement, outside the repository
 pnpm names:check      # open the page of every Japanese name of an entry (`namesJa`) and check that it holds the name
 pnpm writing:fix      # write the sentence-case titles, the straight marks and the British spelling the catalog asks for (DW3101 to DW3103)
@@ -197,13 +198,15 @@ reviews as `not run` for whoever runs them to replace. It writes no file: the se
 ## The inventory
 
 `lib/inventory.json` is the list of the world's interface names, from the most seen to the least (`PRODUCT_GOAL.md`,
-"載せるもの 3"). A row is one thing: its `name`, its other `spellings`, one `category` of the goal's thirteen
+"載せるもの 3"), alongside `unreadableSources` recording candidate galleries that blocked non-browser fetches or held no
+English interface-name taxonomy. A row is one thing: its `name`, its other `spellings`, one `category` of the goal's thirteen
 (`techniques`, `components`, `patterns`, `colour`, `device-optimisation`, `interaction-moments`, `layout`, `typography`,
 `css-effects`, `animation`, `page-types`, `ux-laws`, `accessibility`) and the `sources` that hold it. A source of a row is
 a source's id, the page there and, when the source writes the name otherwise, that name: names and addresses only, never
 a definition or a sentence of a source. The rows stand in the order of how many distinct sources hold the name, then by
-name. A row's destination is not stored: the live entries whose title or other name is a name of the row are its
-destination (`destinationsOf` in `lib/inventory.ts`, the one reader of the file). `lib/inventory.test.ts` counts the rows,
+name. A row's destination is not stored: the live entries whose title or other name matches a name of the row are its
+destination (`destinationsOf` in `lib/inventory.ts`, the one reader of the file; an all-caps acronym such as `CART`
+matches only an all-caps name). `lib/inventory.test.ts` counts the rows,
 the rows of each category and the rows with a destination, and fails on a row that names no page, on a name two rows
 share, on a NameThatUI name that is no row and on a live entry that no row names.
 
@@ -218,6 +221,9 @@ name or a sentence of the owner's; `lib/source-ledger.ts` is the one reader of i
   (`kind: not-brought-in`, with a `reason`). Files with the same bytes share one row: the goal counts by hash.
 - A **session row** is the hash of the session (the sorted, newline-joined hashes of its files, hashed), the hash of its
   manifest (its own manifest file, or the listing of the files directly in its folder), and the entry it became.
+- A **`muiStorybook` row** records one of the 52 items of `laststance/mui-storybook` (30 layouts, 8 design tokens, 4
+  page examples, 10 documents) and its destinations (`variant`, `entry`, `check`, `inventory-row`, or
+  `not-brought-in` with reason `library-specific`).
 - A reason of `not-brought-in` is one of `plumbing` (a trial's own configuration or build set-up), `fixture` (sample
   data), `shared-code` (what all ideas of a trial share), `capture-script`, `test-output`, `log`, `index-page`,
   `build-output`, `recording`, `dead-end`, `duplicate`, `product-specific` and `reference-material` (a picture or
@@ -414,7 +420,8 @@ text, and at least 95 in 100 of them with the right entry among the first three 
   `pnpm search:proof:check` (ranks the questions again from the build and fails when `lib/search-results.json` differs
   from the fresh ranking, naming each difference by an id, a rank and the pages, or when the rate is under 95 in 100)
   and `pnpm search:names:check` (ranks `lib/search-names-questions.json` against the same built index and fails when any
-  Japanese name does not put its entry at rank 1).
+  Japanese name does not put its entry at rank 1), followed by `pnpm search:pages:check` (checks `lib/search-pages-questions.json`
+  and fails if the meaning layer lowers any kind of non-entry page below its words-only rank).
 - The copy check of the questions reads the texts the development sets read (an entry's page, its sources, its variants
   and its Japanese names), and a name check flags a question that is a name of its entry, holds its title or another name
   as whole words, holds a Japanese name (after the search's fold of width, spaces and marks), or holds Japanese words

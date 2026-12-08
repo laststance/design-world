@@ -1,6 +1,4 @@
 - main:
-  - heading "Applied filters" [level=1]
-  - paragraph: Tick values in the rail. Each one becomes a chip above the results, and a chip removes its own filter.
   - group "Category":
     - text: Category
     - checkbox "Lamps"

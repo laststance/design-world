@@ -281,6 +281,41 @@ test('finds an American spelling in a sentence that holds a semicolon and in the
   ])
 })
 
+test('finds an American spelling in a lower-case phrase, a one-word data title, a text input value and a CSS attr() attribute, and not in a radio value or CSS position', () => {
+  // Arrange
+  const markup =
+    '<input value="Seed catalog"><input type="radio" value="center">' +
+    '<span data-note="Centered"></span><style>span::after { content: attr(data-note) }</style>'
+  const module = [
+    "const NOTE = 'grayscale view'",
+    "const ITEM = { title: 'Colored', pos: 'left center' }",
+    'export const view = <><input defaultValue="Seed catalog" /><input type="radio" value="center" /></>',
+  ].join('\n')
+
+  // Act
+  const fromMarkup = americanSpellingsOfSpecimen(
+    'specimens/x/a.html',
+    markup,
+    new Set(),
+  )
+  const fromModule = americanSpellingsOfSpecimen(
+    'specimens/x/a.tsx',
+    module,
+    new Set(),
+  )
+
+  // Assert
+  expect(fromMarkup).toEqual([
+    'specimens/x/a.html: "catalog" is "catalogue" in "Seed catalog"',
+    'specimens/x/a.html: "Centered" is "Centred" in "Centered"',
+  ])
+  expect(fromModule).toEqual([
+    'specimens/x/a.tsx: "grayscale" is "greyscale" in "grayscale view"',
+    'specimens/x/a.tsx: "Colored" is "Coloured" in "Colored"',
+    'specimens/x/a.tsx: "catalog" is "catalogue" in "Seed catalog"',
+  ])
+})
+
 test('leaves a heading that is the name of an entry of the Atlas and a name that is allowed, and finds the same word in a sentence', () => {
   // Arrange
   const names = entryNames()

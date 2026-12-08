@@ -277,6 +277,23 @@ A reference site about interface design for developers who build UI with a codin
   Japanese 87 of 90), over the 171 it needs. D is a read set
   from now on (`lib/search-round13-questions.json`, 814 questions: one of D's that the development set's guard catches
   and the proof's `flagOf` did not is left out); the next round must write its own.
+- Round 14 (2026-12-09, issues #413, #353, #196):
+  - **#413 (late-interaction speed):** replaced the JS late-interaction loop in `src/search/meaning.ts` with a 766-byte
+    inline WebAssembly Fixed-Width SIMD kernel (`i32x4.dot_i16x8_s` + branchless `f32x4.pmax`, scalar JS fallback for
+    non-SIMD or `dim % 16 !== 0`), keeping weights, 30 rows, and languages unchanged and producing 0 differences across
+    all 3,777 development questions and the 180-question proof. Chromium CDP A/B benchmark (rolldown-minified bundles, 5
+    alternated rounds): EN reorder median 60.3 -> 3.0 ms (1x), 291.1 -> 12.5 ms (4x), 481.3 -> 19.2 ms (6x; p90 22.7
+    ms); JA reorder median 113.9 -> 6.1 ms (1x), 478.1 -> 24.6 ms (4x), 864.6 -> 39.2 ms (6x; p90 44.7 ms).
+  - **#353 (non-entry page meaning scores):** exposed published non-entry pages via `shownPages(catalog)` and embedded
+    them in `search-meaning.bin.gz` (`pageBagTexts`, +21 KB gzipped, keeping `search-meaning-ja.bin.gz` entries-only),
+    scaling scores over Atlas entries alone (`ENTRY_ROUTE`, clamped to `[0, 1]`) so entry-vs-entry rankings stay intact
+    while non-entry pages no longer drop (0 of 47 descriptions dropped, 0 of 37 natural non-entry page queries in
+    `lib/search-pages-questions.json` dropped; guarded in CI by `pnpm search:pages:check`).
+  - **#196 (fresh held-aside split):** moved round 4's spent held half (`en-k*`/`ja-k*`, 360 questions) to
+    `lib/search-round4-spent-questions.json` and wrote blind fresh questions (title and area only, 1 EN + 1 JA) for all
+    464 live entries split by `sha256("round14:" + id)`: 214 entries (428 questions, `en-e*`/`ja-e*`) in
+    `lib/search-round14-questions.json` and 250 entries (500 questions, `en-v*`/`ja-v*`) untouched in
+    `lib/search-held-questions.json` (0 copy/name breaches, 0 proof near-repeats).
 - The same patch also changes what a reader sees of a search, and none of how it ranks (the little words, the plural
   fold and the separator moved from `orama-index.ts` to `src/search/words.ts`, which the dialog's marks read too):
   the dialog's `highlight` marks whole words the way the index matches them, its windows of text begin and end
@@ -470,20 +487,24 @@ no-preference`.
   `CHANGELOG.md`: the counts of the catalog and the names added since the last tag.
   `search-dev-set.ts` (`pnpm search:dev`, after `pnpm build`) ranks the development questions with the search box's own
   engine and prints the top-3 rate (by language, by area and by group, a group being a file) and the misses. The
-  questions are in nine files of `lib/`:
+  questions are in eleven files of `lib/`:
   `search-dev-questions.json` (the first set, tuned on), `search-fresh-questions.json` (one English and one Japanese
   question for each of 183 entries, written by subagents that saw only the title and the area),
   `search-spent-questions.json` (round 3's held half: asked at the end of round 3, so read like the others since),
   `search-meaning-questions.json` (round 4: the same kind of questions for 216 of the 404 entries of that day, the half
-  that a hash of the entry id, `sha256("round4:<id>")`, sends to reading), `search-reviewers-questions.json` (what four
+  that a hash of the entry id, `sha256("round4:<id>")`, sends to reading),
+  `search-round4-spent-questions.json` (round 4's held half, 188 entries, asked in rounds 4, 7 and 12 and moved to read
+  sets in #196), `search-reviewers-questions.json` (what four
   reviewers typed into the deployed box), `search-names-questions.json` (the Japanese names of plain parts that a
   reviewer typed alone, katakana and nothing else: they are names, so the test that no question is only a name of its
   entry reads the English names), `search-round12-questions.json` (round 12's set C: two questions of each language
   for each entry, written from its title and area alone, which judged the reranker once before it was read),
-  `search-round13-questions.json` (round 13's set D, made the same way, which judged the Japanese reranker once) and
-  `search-held-questions.json` (round 4's other 188 entries, held aside:
+  `search-round13-questions.json` (round 13's set D, made the same way, which judged the Japanese reranker once),
+  `search-round14-questions.json` (round 14's read half across all 464 live entries, 214 entries split by
+  `sha256("round14:<id>")`) and `search-held-questions.json` (round 14's untouched held half, 250 entries:
   `pnpm search:dev --held` prints counts alone, is asked once at the end of a piece of work and its file is never read
-  while tuning; the next round needs a new held half). No question repeats four words or eight Japanese characters
+  while tuning). Separately, `lib/search-pages-questions.json` holds 37 natural questions covering every kind of
+  non-entry page (`pnpm search:pages:check` verifies the meaning layer lowers 0 of them). No question repeats four words or eight Japanese characters
   of any text of its entry, its sources and its variants, or is only a name of it (`lib/search-dev-set.test.ts`). The
   sets are read while tuning the ranking: never add a question's words to an entry, never let a rule name one entry, and
   write the phrases of an entry (`describedAs`, up to twenty of each language) without opening any of the question files,
@@ -521,10 +542,14 @@ no-preference`.
     words; whoever tunes the search never reads the proof's questions or writes one.
     `check-live-site.ts` (`pnpm live production` or `pnpm live preview <branch>`; its rules in `live-site.ts`) asks the
     deployed site what it answers. `check-source-links.ts` (`pnpm sources:links`; pure logic in `lib/source-links.ts`,
-    run weekly and on demand by `.github/workflows/source-links.yml`) checks every distinct external `read` and `see` URL
-    across entries, decisions, systems and exhibitions with retries. `pnpm search:names:check`
+    run weekly and on demand by `.github/workflows/source-links.yml`) checks every distinct external `read`, `see`,
+    `galleries` and `findIn` URL across entries, decisions, systems, exhibitions, galleries and picks with retries,
+    classifying a `403` with Cloudflare's `cf-mitigated: challenge` header as a bot challenge while failing plain `403`
+    responses. `pnpm search:names:check`
     (`scripts/search-dev-set.ts --names-only`) runs right after `pnpm search:proof:check` in `build.yml`'s `search-proof`
-    job and fails if any of the 26 Japanese names in `lib/search-names-questions.json` does not put its entry at rank 1.
+    job and fails if any of the 26 Japanese names in `lib/search-names-questions.json` does not put its entry at rank 1,
+    followed by `pnpm search:pages:check` (`scripts/search-dev-set.ts --pages-only`), which fails if the meaning layer
+    lowers any non-entry page in `lib/search-pages-questions.json` below its words-only rank.
     `daily-rebuild.ts` (`pnpm rebuild:daily`) asks Vercel for a new production build.
     `.fallowrc.json` names each script as an entry point, one by one.
   - The PR cycle's scripts. `qa-production.ts` (`pnpm qa:production`; its rules in `production-qa.ts`) opens every
@@ -569,10 +594,11 @@ no-preference`.
   - `changelog.ts` reads `CHANGELOG.md` (one reader, with its own codes DW2201 to DW2206; `blume.config.ts` reads it
     at load, so a wrong line fails every command), and `changelog-draft.ts` makes the next version's section from the
     catalog.
-  - `source-ledger.ts` is the one reader of `source-ledger.json`, the ledger of destinations of the owner's tried ideas
-    and found designs (`PRODUCT_GOAL.md`, "載せるもの 2"): one row for each distinct file hash (into a variant, into a
-    check of an entry, or not brought in with a reason from a fixed list) and one for each session (its hash, its
-    manifest's hash, the entry it became). A capture of the found designs is a file with a row of its own and no session.
+  - `source-ledger.ts` is the one reader of `source-ledger.json`, the ledger of destinations of the owner's tried ideas,
+    found designs and public `laststance/mui-storybook` items (`PRODUCT_GOAL.md`, "載せるもの 2"): one row for each
+    distinct file hash (into a variant, into a check of an entry, or not brought in with a reason from a fixed list),
+    one for each session (its hash, its manifest's hash, the entry it became) and one for each of the 52 `muiStorybook`
+    items (30 layouts, 8 design tokens, 4 page examples, 10 documents). A capture of the found designs is a file with a row of its own and no session.
     It holds hashes, ids and numbers only: never a path, a file name or a sentence of the owner's.
     `pnpm sources:ledger` (`scripts/check-source-ledger.ts`, the walk in `scripts/source-ledger-walk.ts`) runs on the
     owner's machine, walks the sessions and the found designs (the copy in `Web UI/` of the main checkout, else
@@ -582,10 +608,12 @@ no-preference`.
     file has a hash the ledger records). A variant of a trial or of a found design names the file that stands for its idea, or its
     session, by `sourceHash`, and a new idea's file gets its row before the variant is written.
   - `inventory.ts` is the one reader of `inventory.json`, the list of the world's interface names in the order of how
-    many sources hold them (`PRODUCT_GOAL.md`, "載せるもの 3"). A row has a name, its other spellings, one of the goal's
+    many sources hold them (`PRODUCT_GOAL.md`, "載せるもの 3"), together with `unreadableSources` recording candidate
+    galleries whose pages refused scripts or held no English taxonomy. A row has a name, its other spellings, one of the goal's
     thirteen categories and the pages of the sources that hold it: names and addresses only, never a definition or a
     sentence of a source. A row's destination is never stored: `destinationsOf` finds the live entries whose title or
-    other name is a name of the row. `inventory.test.ts` counts the file (rows, rows of each category, rows with a
+    other name matches a name of the row (an all-caps acronym such as `CART` matches only an all-caps name, never an
+    ordinary word like `Cart`). `inventory.test.ts` counts the file (rows, rows of each category, rows with a
     destination) and fails on a row twice, on a name two rows share, on a live entry no row names and on a NameThatUI
     name that is no row. The file stands among the paths Tailwind leaves out (`sourcesLeftOutOfStyles`): its names
     (`container`, `table`) would write rules. A new row is a new line of the file made from the sources, never a name

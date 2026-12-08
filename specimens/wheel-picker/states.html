@@ -207,7 +207,7 @@
         </div>
       </div>
     </section>
-    <section class="cell">
+    <section class="cell wide">
       <h2 class="state">Disabled</h2>
       <p class="note">
         The whole wheel is dimmed. It takes no focus and no flick.
@@ -415,6 +415,17 @@
     font-size: 1.125rem;
     font-variant-numeric: tabular-nums;
     cursor: pointer;
+  }
+  /* Only rows inside the visible wheel window take a pointer press; clipped rows stay keyboard-reachable via arrow keys. */
+  .sp .win .r {
+    pointer-events: none;
+  }
+  .sp .win .r:has(:checked),
+  .sp .win .r:has(:checked) + .r,
+  .sp .win .r:has(+ .r :checked),
+  .sp .col:not(.sm) .win .r:has(:checked) + .r + .r,
+  .sp .col:not(.sm) .win .r:has(+ .r + .r :checked) {
+    pointer-events: auto;
   }
   .sp .r:has(input:checked) {
     color: #fff;

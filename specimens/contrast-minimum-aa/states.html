@@ -60,7 +60,7 @@
       </ul>
     </section>
   </div>
-  <details>
+  <details data-layout-motion="grid-template-rows">
     <summary>How to read the numbers</summary>
     <p class="note how">
       The ratio compares how light the text and its ground are. 1:1 means no
@@ -335,7 +335,7 @@
         opacity 150ms ease-out;
     }
     .sp summary::before {
-      transition: transform 150ms ease-out;
+      transition: transform 200ms ease-out;
     }
   }
 
@@ -351,5 +351,26 @@
   }
   .sp .grid > section.cell {
     flex: 1 1 calc((800px - 100%) * 999);
+  }
+
+  /* Fold (DESIGN.md, "Motion and place in a specimen"): a <details> folds on a grid track over 200ms, one step under reduce, with room for focus rings. */
+  details::details-content {
+    display: grid;
+    grid-template-rows: 0fr;
+  }
+  details[open]::details-content {
+    grid-template-rows: 1fr;
+  }
+  details > :not(summary) {
+    min-height: 0;
+    overflow: clip;
+    overflow-clip-margin: 6px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    details::details-content {
+      transition:
+        grid-template-rows 200ms ease-out,
+        content-visibility 200ms allow-discrete;
+    }
   }
 </style>

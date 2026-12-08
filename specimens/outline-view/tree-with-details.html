@@ -65,7 +65,7 @@
         </div>
         <ul class="root" aria-label="Documents, as built">
           <li class="d1">
-            <details open>
+            <details data-layout-motion="grid-template-rows" open>
               <summary class="row">
                 <span class="nm"
                   ><span class="ic dir" aria-hidden="true"></span>Guide</span
@@ -845,11 +845,18 @@
     background: #2a2008;
     color: #fff;
   }
-  .sp .pick:has(input:checked)::before {
+  /* The dot is drawn on every chip, an empty ring at rest and a filled one on the chosen chip, so that a choice changes
+     no chip's width or place */
+  .sp .pick::before {
     content: '';
-    width: 8px;
-    height: 8px;
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border: 2px solid #7a7a7a;
     border-radius: 50%;
+  }
+  .sp .pick:has(input:checked)::before {
+    border-color: #f5a524;
     background: #f5a524;
   }
   .sp .pick:has(input:focus-visible) {
@@ -1136,6 +1143,27 @@
         border-color 150ms ease-out,
         box-shadow 150ms ease-out,
         color 150ms ease-out;
+    }
+  }
+
+  /* Fold (DESIGN.md, "Motion and place in a specimen"): a <details> folds on a grid track over 200ms, one step under reduce, with room for focus rings. */
+  details::details-content {
+    display: grid;
+    grid-template-rows: 0fr;
+  }
+  details[open]::details-content {
+    grid-template-rows: 1fr;
+  }
+  details > :not(summary) {
+    min-height: 0;
+    overflow: clip;
+    overflow-clip-margin: 6px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    details::details-content {
+      transition:
+        grid-template-rows 200ms ease-out,
+        content-visibility 200ms allow-discrete;
     }
   }
 </style>

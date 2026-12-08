@@ -15,9 +15,13 @@ export const CHIP_SHAPE_CLASS =
 /**
  * The filter chip's looks. Hover and press answer the pointer; a white outline stands off it for the keyboard; a chip
  * that is selected (`aria-pressed`) fills with a light surface and shows a check mark; a disabled chip dims and takes a
- * dashed edge.
+ * dashed edge. Its leading mark always holds its room (`ps-2.5` on the mark side) so toggling never shifts neighbours.
  */
-export const FILTER_CHIP_CLASS = `${CHIP_SHAPE_CLASS} border-white/20 bg-white/5 text-neutral-100 hover:bg-white/10 active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white aria-pressed:border-white aria-pressed:bg-neutral-100 aria-pressed:text-neutral-950 aria-pressed:hover:bg-white disabled:border-dashed disabled:border-white/15 disabled:bg-transparent disabled:text-neutral-400 disabled:hover:bg-transparent motion-safe:transition-colors motion-safe:duration-150`
+export const FILTER_CHIP_CLASS = `${CHIP_SHAPE_CLASS} ps-2.5 border-white/20 bg-white/5 text-neutral-100 hover:bg-white/10 active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white aria-pressed:border-white aria-pressed:bg-neutral-100 aria-pressed:text-neutral-950 aria-pressed:hover:bg-white disabled:border-dashed disabled:border-white/15 disabled:bg-transparent disabled:text-neutral-400 disabled:hover:bg-transparent motion-safe:transition-colors motion-safe:duration-150`
+
+/** The empty ring drawn on an unselected filter chip in the same 14px box as its check mark, so toggling never shifts width. */
+export const FILTER_RING_CLASS =
+  'size-3.5 shrink-0 rounded-full border-2 border-neutral-400'
 
 /**
  * The pinned look of the filter chip in each state the pointer and the keyboard make, for the samples of the state key.

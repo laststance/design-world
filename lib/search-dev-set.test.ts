@@ -374,20 +374,23 @@ test('names every Japanese name that failed to place its entry first, and confir
 
 /**
  * The files of questions: the first set, the fresh questions read while tuning, the half that round 3 held aside and
- * has spent, round 4's questions read while tuning, the half round 4 keeps aside, the reviewers' descriptions, the
- * Japanese names of plain parts that a reviewer typed alone, and the sets of rounds 12 and 13, each of which judged one
- * change before it was read.
+ * has spent, round 4's questions read while tuning, the half round 4 held aside and has spent, the reviewers'
+ * descriptions, the Japanese names of plain parts that a reviewer typed alone, the sets of rounds 12 and 13 (each of
+ * which judged one change before it was read), round 14's fresh questions read while tuning, and the fresh half round
+ * 14 keeps aside for all 464 entries.
  */
 const QUESTION_FILES = {
   first: 'search-dev-questions.json',
   fresh: 'search-fresh-questions.json',
   spent: 'search-spent-questions.json',
   meaning: 'search-meaning-questions.json',
+  round4Spent: 'search-round4-spent-questions.json',
   held: 'search-held-questions.json',
   reviewers: 'search-reviewers-questions.json',
   names: 'search-names-questions.json',
   round12: 'search-round12-questions.json',
   round13: 'search-round13-questions.json',
+  round14: 'search-round14-questions.json',
 } as const
 
 /** The questions of one file of the development set, as the file holds them. */
@@ -399,7 +402,7 @@ function questionsOf(
   )
 }
 
-test('the first set has 223 English and 235 Japanese questions, the fresh set 181 and 180, the spent set 197 and 201, the meaning set 208 and 215, the held-aside set 178 and 182, the reviewers group 50 and 58, the names group 0 and 26 (77 questions that nearly repeated a proof question are taken out), round 12’s set 382 and 447, round 13’s set 389 and 425, each about an entry that exists', () => {
+test('the first set has 223 English and 235 Japanese questions, the fresh set 181 and 180, the spent set 197 and 201, the meaning set 208 and 215, round 4’s spent held set 178 and 182, the fresh round 14 held-aside set 250 and 250, the reviewers group 50 and 58, the names group 0 and 26, round 12’s set 382 and 447, round 13’s set 389 and 425, and round 14’s read set 214 and 214, each about an entry that exists', () => {
   // Arrange
   const catalog = catalogOnce()
 
@@ -424,11 +427,13 @@ test('the first set has 223 English and 235 Japanese questions, the fresh set 18
     { name: 'fresh', english: 181, japanese: 180, withoutEntry: [] },
     { name: 'spent', english: 197, japanese: 201, withoutEntry: [] },
     { name: 'meaning', english: 208, japanese: 215, withoutEntry: [] },
-    { name: 'held', english: 178, japanese: 182, withoutEntry: [] },
+    { name: 'round4Spent', english: 178, japanese: 182, withoutEntry: [] },
+    { name: 'held', english: 250, japanese: 250, withoutEntry: [] },
     { name: 'reviewers', english: 50, japanese: 58, withoutEntry: [] },
     { name: 'names', english: 0, japanese: 26, withoutEntry: [] },
     { name: 'round12', english: 382, japanese: 447, withoutEntry: [] },
     { name: 'round13', english: 389, japanese: 425, withoutEntry: [] },
+    { name: 'round14', english: 214, japanese: 214, withoutEntry: [] },
   ])
 })
 
@@ -464,21 +469,21 @@ test('the fresh questions stand for at most one question of an entry in each lan
   })
 })
 
-test('round 4 questions stand for at most one question of each of its 404 entries in each language, split by a hash of the entry id between the set read while tuning and the set held aside (every entry had one before the near-repeats of the proof’s questions were taken out)', () => {
+test('round 4 questions stand for at most one question of each of its 404 entries in each language, split by a hash of the entry id between the set read while tuning and the half round 4 held aside (now spent)', () => {
   // Arrange
   const meaning = questionsOf(QUESTION_FILES.meaning)
-  const held = questionsOf(QUESTION_FILES.held)
+  const spent = questionsOf(QUESTION_FILES.round4Spent)
 
   // Act
   const entriesOf = (language: 'en' | 'ja') =>
-    [...meaning, ...held]
+    [...meaning, ...spent]
       .filter((question) => question.language === language)
       .map((question) => question.entry)
   const english = entriesOf('en')
   const japanese = entriesOf('ja')
   const entriesInBoth = meaning
     .map((question) => question.entry)
-    .filter((entry) => held.some((question) => question.entry === entry))
+    .filter((entry) => spent.some((question) => question.entry === entry))
   const halfOf = (entry: string) =>
     createHash('sha256').update(`round4:${entry}`).digest()[0]! % 2 === 0
       ? 'read'
@@ -487,7 +492,7 @@ test('round 4 questions stand for at most one question of each of its 404 entrie
     ...meaning
       .filter((question) => halfOf(question.entry) !== 'read')
       .map((question) => question.id),
-    ...held
+    ...spent
       .filter((question) => halfOf(question.entry) !== 'held')
       .map((question) => question.id),
   ]
@@ -504,6 +509,52 @@ test('round 4 questions stand for at most one question of each of its 404 entrie
     englishEntries: 386,
     englishRepeats: 0,
     japaneseEntries: 397,
+    japaneseRepeats: 0,
+    entriesInBothSets: [],
+    questionsInTheWrongHalf: [],
+  })
+})
+
+test('round 14 fresh questions cover every live entry with one English and one Japanese question, split by sha256("round14:" + id) between the read half and the untouched held-aside half', () => {
+  // Arrange
+  const read = questionsOf(QUESTION_FILES.round14)
+  const held = questionsOf(QUESTION_FILES.held)
+
+  // Act
+  const entriesOf = (language: 'en' | 'ja') =>
+    [...read, ...held]
+      .filter((question) => question.language === language)
+      .map((question) => question.entry)
+  const english = entriesOf('en')
+  const japanese = entriesOf('ja')
+  const entriesInBoth = read
+    .map((question) => question.entry)
+    .filter((entry) => held.some((question) => question.entry === entry))
+  const halfOf = (entry: string) =>
+    createHash('sha256').update(`round14:${entry}`).digest()[0]! % 2 === 0
+      ? 'read'
+      : 'held'
+  const wrongHalf = [
+    ...read
+      .filter((question) => halfOf(question.entry) !== 'read')
+      .map((question) => question.id),
+    ...held
+      .filter((question) => halfOf(question.entry) !== 'held')
+      .map((question) => question.id),
+  ]
+
+  // Assert
+  expect({
+    englishEntries: new Set(english).size,
+    englishRepeats: english.length - new Set(english).size,
+    japaneseEntries: new Set(japanese).size,
+    japaneseRepeats: japanese.length - new Set(japanese).size,
+    entriesInBothSets: entriesInBoth,
+    questionsInTheWrongHalf: wrongHalf,
+  }).toEqual({
+    englishEntries: 464,
+    englishRepeats: 0,
+    japaneseEntries: 464,
     japaneseRepeats: 0,
     entriesInBothSets: [],
     questionsInTheWrongHalf: [],

@@ -238,8 +238,8 @@
         <span class="f"></span><span class="l"></span><span class="m"></span>
       </div>
       <p class="note">
-        <span class="val">4rem 14rem 1fr</span><br />The folder pane starts as a
-        rail of marks.
+        <span class="val">4.25rem 14rem 1fr</span><br />The folder pane starts
+        as a rail of marks.
       </p>
     </section>
     <section class="cell">
@@ -447,11 +447,18 @@
     background: #2a2008;
     color: #fff;
   }
-  .sp .pick:has(input:checked)::before {
+  /* The dot is drawn on every chip, an empty ring at rest and a filled one on the chosen chip, so that a choice changes
+     no chip's width or place */
+  .sp .pick::before {
     content: '';
-    width: 8px;
-    height: 8px;
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border: 2px solid #7a7a7a;
     border-radius: 50%;
+  }
+  .sp .pick:has(input:checked)::before {
+    border-color: #f5a524;
     background: #f5a524;
   }
   .sp .pick:has(input:focus-visible) {
@@ -689,7 +696,7 @@
   }
   @container (min-width: 52rem) {
     .sp:has(#c-fold:checked) .mpw {
-      --fw: 4rem;
+      --fw: 4.25rem;
     }
     .sp:has(#c-fold:checked) .fp .nm,
     .sp:has(#c-fold:checked) .fp .ct,
@@ -714,7 +721,7 @@
   }
   @container (min-width: 34rem) and (max-width: 51.99rem) {
     .sp .mpw {
-      --fw: 4rem;
+      --fw: 4.25rem;
       --lw: 14rem;
     }
     .sp .fold {

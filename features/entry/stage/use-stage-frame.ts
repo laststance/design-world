@@ -9,7 +9,7 @@ import {
 } from '../../../lib/specimen-messages.ts'
 import type { SpecimenMessage } from '../../../lib/specimen-messages.ts'
 
-import { giveFrameItsAddress } from './frame-address.ts'
+import { giveFrameItsAddress, watchFrameAddress } from './frame-address.ts'
 import {
   frameOfVariant,
   frameReducer,
@@ -119,6 +119,16 @@ export function useStageFrame(input: {
       dispatch({ type: 'timeout', token })
     })
   }, [variantId, isWaitingForPlay, attempt, viewId])
+
+  const activeToken = tokenOf(state)
+  // A history-restored frame in WebKit can start at about:blank on mount and load an earlier visit's document later
+  useEffect(() => {
+    // Watch the newly created frame while it is loading for the current token
+    if (state.phase === 'loading' && frameRef.current !== null) {
+      return watchFrameAddress(frameRef.current)
+    }
+    return undefined
+  }, [state.phase, activeToken, frameRef])
 
   // The frame turns inert at once, and focus goes to "Operate the specimen", back in its place: the way out of an Escape
   // inside the specimen, and of "Leave the specimen"

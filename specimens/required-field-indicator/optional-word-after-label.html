@@ -344,6 +344,9 @@
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
     align-items: start;
   }
+  .ro-states > li:last-child {
+    grid-column: 1 / -1;
+  }
   .ro-state {
     display: grid;
     gap: 8px;

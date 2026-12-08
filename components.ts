@@ -20,9 +20,12 @@ import PickRows from './features/galleries/PickRows.astro'
 import HomePage from './features/home/HomePage.astro'
 import AreaEntries from './features/indexes/AreaEntries.astro'
 import AtlasAreas from './features/indexes/AtlasAreas.astro'
+import AToZ from './features/indexes/AToZ.astro'
+import DecisionsIndex from './features/indexes/DecisionsIndex.astro'
 import LicenceLinks from './features/licence/LicenceLinks.astro'
 import SystemPage from './features/system/SystemPage.astro'
 import SystemsIndex from './features/system/SystemsIndex.astro'
+import VariantsIndex from './features/variants-index/VariantsIndex.astro'
 
 // Blume's component registry, which Blume reads without running it. `layout` replaces parts of Blume's chrome;
 // `mdx` adds the tags content pages use. Each tag's Markdown form is its serializer in blume.config.ts. A specimen
@@ -54,5 +57,8 @@ export default defineComponents({
     ExhibitionsIndex,
     SystemPage,
     SystemsIndex,
+    DecisionsIndex,
+    VariantsIndex,
+    AToZ,
   },
 })

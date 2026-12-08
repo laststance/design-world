@@ -44,6 +44,7 @@ import {
   readStill,
   shownDecisions,
   shownEntries,
+  shownPages,
   shownVariants,
   shownVariantsOf,
   specimenAddress,
@@ -435,6 +436,7 @@ test('leaves out the Atlas index and every area index while the site has no entr
   // Assert
   expect(excludedPages).toEqual([
     'atlas/index.{md,mdx}',
+    'atlas/a-z.{md,mdx}',
     'atlas/components/index.{md,mdx}',
     'atlas/patterns/index.{md,mdx}',
     'atlas/interactions/index.{md,mdx}',
@@ -451,6 +453,8 @@ test('leaves out the Atlas index and every area index while the site has no entr
     'atlas/systems/index.{md,mdx}',
     'exhibitions/index.{md,mdx}',
     'systems/index.{md,mdx}',
+    'decisions/index.{md,mdx}',
+    'variants.{md,mdx}',
   ])
 })
 
@@ -481,6 +485,8 @@ test('keeps the Atlas index and the index of every live area', () => {
     'atlas/systems/index.{md,mdx}',
     'exhibitions/index.{md,mdx}',
     'systems/index.{md,mdx}',
+    'decisions/index.{md,mdx}',
+    'variants.{md,mdx}',
   ])
 })
 
@@ -1702,6 +1708,40 @@ test("reads a still's bytes as a PNG file", () => {
   expect(new TextDecoder().decode(bytes.subarray(1, 4))).toBe('PNG')
 })
 
+test('refuses a still swapped for a symbolic link or placed under a linked folder when reopening it after discovery (DW1001)', () => {
+  // Arrange
+  const root = mkdtempSync(join(tmpdir(), 'design-world-still-link-'))
+  onTestFinished(() => {
+    rmSync(root, { recursive: true, force: true })
+  })
+  const outsideFile = join(root, 'secret.png')
+  writeFileSync(outsideFile, 'outside-bytes')
+  const checkout = join(root, 'checkout')
+  mkdirSync(join(checkout, 'variants/drawer'), { recursive: true })
+  symlinkSync(
+    outsideFile,
+    join(checkout, 'variants/drawer/drawer--overlay.png'),
+  )
+  const linkedDirCheckout = join(root, 'linked-dir-checkout')
+  const outsideDir = join(root, 'outside-dir')
+  mkdirSync(outsideDir, { recursive: true })
+  writeFileSync(join(outsideDir, 'drawer--overlay.png'), 'outside-dir-bytes')
+  mkdirSync(join(linkedDirCheckout, 'variants'), { recursive: true })
+  symlinkSync(outsideDir, join(linkedDirCheckout, 'variants/drawer'))
+
+  // Act
+  const readLinkedStill = (): Uint8Array =>
+    readStill(checkout, { file: 'variants/drawer/drawer--overlay.json' })
+  const readLinkedFolder = (): Uint8Array =>
+    readStill(linkedDirCheckout, {
+      file: 'variants/drawer/drawer--overlay.json',
+    })
+
+  // Assert
+  expect(readLinkedStill).toThrow('DW1001')
+  expect(readLinkedFolder).toThrow('DW1001')
+})
+
 test('a build reads the content once, however many pages ask for it; the dev server reads it again each time', () => {
   // Arrange
   const projectRoot = mkdtempSync(join(tmpdir(), 'design-world-catalog-'))
@@ -2711,4 +2751,40 @@ test('lists the decisions newest first, an undated one before the dated, and a d
     'drawer-over-or-beside',
     'drawer-older',
   ])
+})
+
+test('lists every published non-entry page by address and leaves out empty index pages and entries', () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [
+      {
+        path: 'content/index.mdx',
+        frontmatter: { title: 'Design World', description: 'Home.' },
+      },
+      {
+        path: 'content/about.mdx',
+        frontmatter: { title: 'Principles', description: 'About the site.' },
+      },
+      {
+        path: 'content/atlas/motion/index.mdx',
+        frontmatter: { title: 'Motion', description: 'Empty area.' },
+      },
+      ...INDEX_FILES,
+      DRAWER_FILE,
+      MODAL_FILE,
+    ],
+    variantFiles: [],
+  })
+
+  // Act
+  const addresses = shownPages(catalog).map((page) => page.address)
+
+  // Assert
+  expect(addresses).toContain('/')
+  expect(addresses).toContain('/about')
+  expect(addresses).toContain('/atlas')
+  expect(addresses).toContain('/atlas/components')
+  // Empty area index and Atlas entries are excluded
+  expect(addresses).not.toContain('/atlas/motion')
+  expect(addresses).not.toContain('/atlas/components/drawer')
 })

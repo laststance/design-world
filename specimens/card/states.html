@@ -44,7 +44,7 @@
           ><span class="desc">Keeps old work</span></label
         >
       </section>
-      <section class="cell">
+      <section class="cell wide">
         <h2 class="state">Loading</h2>
         <div class="card is-loading" role="status" aria-busy="true">
           <span class="bar"></span><span class="bar short"></span
@@ -93,6 +93,9 @@
     display: grid;
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
   }
   .sp .cell {
     display: grid;

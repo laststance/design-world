@@ -10,6 +10,19 @@ import {
 } from './walk-state.ts'
 import type { WalkState } from './walk-state.ts'
 
+/** What the browser shows of the changelog filter on `/changelog`, or `null` on any other page. */
+export interface ChangelogObservation {
+  readonly filtersHidden: boolean
+  readonly pressedAreas: readonly string[]
+  readonly query: string
+  readonly status: string
+  readonly clearHidden: boolean
+  readonly baselineOpen: boolean
+  readonly expectedStatus: string
+  readonly wrongHiddenRows: readonly string[]
+  readonly wrongHiddenNames: readonly string[]
+}
+
 /** What the browser shows after an action, as a reader or their assistive technology would find it. */
 export interface Observation {
   readonly address: string
@@ -58,6 +71,8 @@ export interface Observation {
    * next document is still on its way, and each view transition, animation or transition that ends and runs.
    */
   readonly moving: readonly string[]
+  /** What the changelog filter shows on `/changelog`, or `null` on any other page. */
+  readonly changelog: ChangelogObservation | null
 }
 
 /** The frame the walk saw last: which stay it belonged to, its address with its token, and the document it ran. */
@@ -120,6 +135,18 @@ export const SETTLED_MS = 250
  */
 export function isPageStill(quietMs: number): boolean {
   const now = performance.now()
+  // Read the scroll position directly as well as via scroll events so a script-driven scroll or slow frame is never missed (#157)
+  const noteScrollChange = (): void => {
+    const pos = `${window.scrollX},${window.scrollY}`
+    const seen: unknown = Reflect.get(window, 'walkSeenScrollPos')
+    Reflect.set(window, 'walkSeenScrollPos', pos)
+    // A change in scroll position since the last look counts as motion right away
+    if (typeof seen === 'string' && seen !== pos) {
+      Reflect.set(window, 'walkLastScrollAt', now)
+      Reflect.set(window, 'walkLastMotionAt', now)
+    }
+  }
+  noteScrollChange()
   // The page's own document, and the document of each frame it can read: the specimen on the stage moves in its own
   const documents = [
     document,
@@ -271,20 +298,29 @@ function movingParts(quietMs: number): string[] {
  * await page.waitForFunction(isRunningSpecimen, '/specimens/drawer--push')
  * ```
  */
-function isRunningSpecimen(specimen: string): boolean {
+function isRunningSpecimen({
+  specimen,
+  isHeld,
+}: {
+  readonly specimen: string
+  readonly isHeld: boolean
+}): boolean {
   const frame = document.querySelector<HTMLIFrameElement>('.stage-frame')
   return (
     document.querySelector('.stage-view')?.getAttribute('data-phase') ===
       'ready' &&
     frame?.getAttribute('src')?.startsWith(`${specimen}?`) === true &&
-    frame.contentDocument?.URL === frame.src
+    frame.contentDocument?.URL === frame.src &&
+    // Wait for the frame's reach to reflect whether the reader entered it, which arrives by a task (#15)
+    frame.contentDocument.documentElement.hasAttribute('inert') === isHeld
   )
 }
 
 /**
- * Waits until the page is where the model says (its address, its title, its specimen running) and nothing on it moves
- * any more, then a little longer. A page that never gets there is compared all the same: each thing waited for here is
- * a rule of its own ({@link ADDRESS_RULES}), so the comparison says what is wrong.
+ * Waits until the page is where the model says (its address, its title, its history state, its specimen running and
+ * its frame's reach) and nothing on it moves any more, then a little longer. A page that never gets there is compared
+ * all the same: each thing waited for here is a rule of its own ({@link ADDRESS_RULES}, {@link MODEL_RULES}), so the
+ * comparison says what is wrong.
  *
  * The walker calls it after every action.
  *
@@ -305,20 +341,39 @@ export async function arrival(page: Page, state: WalkState): Promise<void> {
         const { pathname, search, hash } = window.location
         return (
           `${pathname}${search}${hash}` === address &&
-          document.querySelector('h1')?.textContent.trim() === title
+          document.querySelector('h1')?.textContent.trim() === title &&
+          // The history entry's state arrives in a task on hashchange after a skip link (#15)
+          window.history.state !== null
         )
       },
       { address: addressOf(entry), title: PAGES[entry.page].title },
       { timeout: ARRIVAL_TIMEOUT_MS, polling: 20 },
     )
     .catch(() => undefined)
-  // On an entry, the stage runs the specimen of the variant
+  // On an entry, the stage runs the specimen of the variant and its reach matches whether the reader entered it
   if (variant !== undefined) {
     await page
-      .waitForFunction(isRunningSpecimen, `/specimens/${variant.id}`, {
-        timeout: ARRIVAL_TIMEOUT_MS,
-        polling: 20,
-      })
+      .waitForFunction(
+        isRunningSpecimen,
+        { specimen: `/specimens/${variant.id}`, isHeld: !state.isEntered },
+        {
+          timeout: ARRIVAL_TIMEOUT_MS,
+          polling: 20,
+        },
+      )
+      .catch(() => undefined)
+  }
+  // On the changelog page, wait until the filter script has revealed its controls
+  if (entry.page === 'changelog') {
+    await page
+      .waitForFunction(
+        () =>
+          document
+            .querySelector('[data-changelog-filters]')
+            ?.hasAttribute('hidden') === false,
+        undefined,
+        { timeout: ARRIVAL_TIMEOUT_MS, polling: 20 },
+      )
       .catch(() => undefined)
   }
   await page
@@ -508,6 +563,155 @@ async function documentOfFrame(page: Page): Promise<number | null> {
   })
 }
 
+/** Raw version row snapshot read from `[data-changelog-version]`. */
+interface RawChangelogVersion {
+  readonly id: string
+  readonly hidden: boolean
+  readonly names: readonly {
+    readonly area: string
+    readonly text: string
+    readonly hidden: boolean
+  }[]
+}
+
+/** Evaluated result for a single changelog version row. */
+interface VersionEvaluation {
+  readonly shownCount: number
+  readonly isRowShown: boolean
+  readonly wrongRow: boolean
+  readonly wrongNames: readonly string[]
+}
+
+/**
+ * Evaluates one changelog version row against the active filter.
+ *
+ * @param version - The version row snapshot.
+ * @param area - Pressed area id, or empty string for all areas.
+ * @param words - Lowercased trimmed search query.
+ * @param isFiltering - Whether any filter is active.
+ * @returns Matched count, row visibility and any hidden-state mismatches.
+ */
+function evaluateChangelogVersion(
+  version: RawChangelogVersion,
+  area: string,
+  words: string,
+  isFiltering: boolean,
+): VersionEvaluation {
+  const matchesOf = (item: RawChangelogVersion['names'][number]): boolean =>
+    (area === '' || item.area === area) && item.text.includes(words)
+  const wrongNames = version.names
+    .filter((item) => item.hidden === matchesOf(item))
+    .map((item) => `${version.id}:${item.text}`)
+  const shownCount = version.names.filter(matchesOf).length
+  const expectedRowHidden = isFiltering && shownCount === 0
+  return {
+    shownCount,
+    isRowShown: !expectedRowHidden,
+    wrongRow: version.hidden !== expectedRowHidden,
+    wrongNames,
+  }
+}
+
+/**
+ * Formats the expected status line for the changelog filter.
+ *
+ * @param isFiltering - Whether any filter is active.
+ * @param shownNames - Number of matching names across shown versions.
+ * @param shownVersions - Number of visible versions.
+ * @returns The expected status text, or empty string when unfiltered.
+ */
+function formatChangelogStatus(
+  isFiltering: boolean,
+  shownNames: number,
+  shownVersions: number,
+): string {
+  // Status stays empty when no filter is active
+  if (!isFiltering) {
+    return ''
+  }
+  const nameUnit = shownNames === 1 ? 'name' : 'names'
+  const versionUnit = shownVersions === 1 ? 'version' : 'versions'
+  return `Showing ${String(shownNames)} ${nameUnit} in ${String(shownVersions)} ${versionUnit}.`
+}
+
+/**
+ * Reads the changelog filter's controls and version rows from the DOM and checks each row's and name's `hidden`
+ * attribute against the active filter (`area` and `query`).
+ *
+ * {@link observe} calls it on every step.
+ *
+ * @param page - The page.
+ * @returns The changelog observation, or `null` on a page without `[data-changelog]`.
+ */
+async function changelogFacts(
+  page: Page,
+): Promise<ChangelogObservation | null> {
+  const controls = await page.evaluate(() => {
+    const root = document.querySelector('[data-changelog]')
+    // A page without a changelog holds nothing to read
+    if (root === null) {
+      return null
+    }
+    const readText = (selector: string): string =>
+      (root.querySelector(selector)?.textContent ?? '').trim()
+    const isHidden = (selector: string): boolean =>
+      root.querySelector(selector)?.hasAttribute('hidden') !== false
+    const field = root.querySelector<HTMLInputElement>('[data-changelog-query]')
+    const details = root.querySelector<HTMLDetailsElement>(
+      '[data-version="baseline"] details',
+    )
+    return {
+      filtersHidden: isHidden('[data-changelog-filters]'),
+      pressedAreas: [
+        ...root.querySelectorAll('[data-changelog-area][aria-pressed="true"]'),
+      ].map((button) => button.getAttribute('data-changelog-area') ?? ''),
+      query: field ? field.value : '',
+      status: readText('[data-changelog-status]'),
+      clearHidden: isHidden('[data-changelog-clear]'),
+      baselineOpen: Boolean(details?.open),
+    }
+  })
+  // Non-changelog pages carry no filter state
+  if (controls === null) {
+    return null
+  }
+  const versions = await page.evaluate((): RawChangelogVersion[] =>
+    [...document.querySelectorAll<HTMLElement>('[data-changelog-version]')].map(
+      (version) => ({
+        id: version.getAttribute('data-version') ?? '',
+        hidden: version.hasAttribute('hidden'),
+        names: [
+          ...version.querySelectorAll<HTMLElement>('[data-changelog-name]'),
+        ].map((name) => ({
+          area: name.getAttribute('data-area') ?? '',
+          text: name.getAttribute('data-name') ?? '',
+          hidden: name.hasAttribute('hidden'),
+        })),
+      }),
+    ),
+  )
+  const area = controls.pressedAreas[0] ?? ''
+  const words = controls.query.trim().toLowerCase()
+  const isFiltering = area !== '' || words !== ''
+  const checked = versions.map((version) =>
+    evaluateChangelogVersion(version, area, words, isFiltering),
+  )
+  const shownVersions = checked.filter((item) => item.isRowShown).length
+  const shownNames = checked.reduce((sum, item) => sum + item.shownCount, 0)
+  return {
+    ...controls,
+    expectedStatus: formatChangelogStatus(
+      isFiltering,
+      isFiltering ? shownNames : 0,
+      shownVersions,
+    ),
+    wrongHiddenRows: versions
+      .filter((_, index) => checked[index]?.wrongRow === true)
+      .map((version) => version.id),
+    wrongHiddenNames: checked.flatMap((item) => item.wrongNames),
+  }
+}
+
 /**
  * Reads the page as a reader finds it.
  *
@@ -543,6 +747,7 @@ export async function observe(page: Page): Promise<Observation> {
     frameDocument: await documentOfFrame(page),
     focus: await placeOfFocus(page),
     moving: await partsStillMoving(page),
+    changelog: await changelogFacts(page),
   }
 }
 
@@ -721,10 +926,94 @@ const ADDRESS_RULES: readonly Rule[] = [
     seen.moving.length === 0
       ? null
       : `motion: still moving: ${seen.moving.join(', ')}`,
+  // On `/changelog`, the filter controls are shown and agree with the active filter; no other page holds a changelog
+  (seen, state) => {
+    const isChangelog = entryOf(state).page === 'changelog'
+    // Non-changelog pages must not carry stale changelog filter elements
+    if (!isChangelog) {
+      return seen.changelog === null
+        ? null
+        : 'changelog: page holds a changelog outside /changelog'
+    }
+    return seen.changelog === null
+      ? 'changelog: missing changelog on /changelog'
+      : null
+  },
+  (seen, state) =>
+    entryOf(state).page !== 'changelog' || seen.changelog === null
+      ? null
+      : differs(
+          'changelog filters hidden',
+          seen.changelog.filtersHidden,
+          false,
+        ),
+  (seen, state) =>
+    entryOf(state).page !== 'changelog' || seen.changelog === null
+      ? null
+      : differs(
+          'changelog pressed area count',
+          seen.changelog.pressedAreas.length,
+          1,
+        ),
+  (seen, state) =>
+    entryOf(state).page !== 'changelog' || seen.changelog === null
+      ? null
+      : differs(
+          'changelog status',
+          seen.changelog.status,
+          seen.changelog.expectedStatus,
+        ),
+  (seen, state) => {
+    // Only check the clear button visibility on `/changelog`
+    if (entryOf(state).page !== 'changelog' || seen.changelog === null) {
+      return null
+    }
+    const isFiltering =
+      (seen.changelog.pressedAreas[0] ?? '') !== '' ||
+      seen.changelog.query.trim() !== ''
+    return differs(
+      'changelog clear button hidden',
+      seen.changelog.clearHidden,
+      !isFiltering,
+    )
+  },
+  (seen, state) =>
+    entryOf(state).page !== 'changelog' ||
+    seen.changelog === null ||
+    seen.changelog.wrongHiddenRows.length === 0
+      ? null
+      : `changelog rows hidden mismatch: ${seen.changelog.wrongHiddenRows.join(', ')}`,
+  (seen, state) =>
+    entryOf(state).page !== 'changelog' ||
+    seen.changelog === null ||
+    seen.changelog.wrongHiddenNames.length === 0
+      ? null
+      : `changelog names hidden mismatch: ${seen.changelog.wrongHiddenNames.join(', ')}`,
 ]
 
-/** What has to hold after every action, by what the model says the reader has done: focus and the specimen. */
+/** What has to hold after every action, by what the model says the reader has done: focus, specimen and changelog filter. */
 const MODEL_RULES: readonly Rule[] = [
+  // On `/changelog`, the pressed area, query and Baseline open state match the model
+  (seen, state) =>
+    entryOf(state).page !== 'changelog' || seen.changelog === null
+      ? null
+      : differs(
+          'changelog pressed area',
+          seen.changelog.pressedAreas[0] ?? null,
+          state.changelog.area,
+        ),
+  (seen, state) =>
+    entryOf(state).page !== 'changelog' || seen.changelog === null
+      ? null
+      : differs('changelog query', seen.changelog.query, state.changelog.query),
+  (seen, state) =>
+    entryOf(state).page !== 'changelog' || seen.changelog === null
+      ? null
+      : differs(
+          'changelog baseline open',
+          seen.changelog.baselineOpen,
+          state.changelog.isBaselineOpen,
+        ),
   // The reader is in the specimen when they went in, and not otherwise
   (seen, state) =>
     differs('inside the specimen', seen.isEntered, state.isEntered),

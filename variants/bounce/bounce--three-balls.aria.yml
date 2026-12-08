@@ -1,6 +1,4 @@
 - main:
-  - heading "Bounce" [level=1]
-  - paragraph: A bounce arrives, rebounds and arrives again with less each time, and never goes through the line it lands on. Choose Drop to compare three arrivals.
   - text: Balls
   - radiogroup "Balls":
     - radio "Held up" [checked]

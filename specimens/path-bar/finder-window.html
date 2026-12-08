@@ -100,7 +100,7 @@
                     >
                   </li>
                   <li class="more">
-                    <details>
+                    <details data-layout-motion="grid-template-rows">
                       <summary class="seg">
                         <span class="vh">Show hidden folders</span
                         ><span class="dots" aria-hidden="true"></span>
@@ -1307,11 +1307,13 @@
   .sp .more details {
     position: relative;
   }
-  .sp .pop {
+  .sp details::details-content {
     position: absolute;
     bottom: calc(100% + 6px);
     left: 0;
     z-index: 5;
+  }
+  .sp .pop {
     display: grid;
     min-width: 11rem;
     padding: 6px;
@@ -1386,7 +1388,7 @@
     margin-top: 3px;
     transform: rotate(225deg);
   }
-  .sp .popstyle .pop {
+  .sp .popstyle::details-content {
     top: calc(100% + 6px);
     right: 0;
     bottom: auto;
@@ -1401,7 +1403,7 @@
         color 0.12s ease;
     }
     .sp .dots {
-      transition: transform 150ms ease-out;
+      transition: transform 200ms ease-out;
     }
     .sp .popstyle[open] .pop,
     .sp .more details[open] .pop {
@@ -1443,5 +1445,26 @@
   .sp code.whole {
     white-space: nowrap;
     line-height: 1;
+  }
+
+  /* Fold (DESIGN.md, "Motion and place in a specimen"): a <details> folds on a grid track over 200ms, one step under reduce, with room for focus rings. */
+  details::details-content {
+    display: grid;
+    grid-template-rows: 0fr;
+  }
+  details[open]::details-content {
+    grid-template-rows: 1fr;
+  }
+  details > :not(summary) {
+    min-height: 0;
+    overflow: clip;
+    overflow-clip-margin: 6px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    details::details-content {
+      transition:
+        grid-template-rows 200ms ease-out,
+        content-visibility 200ms allow-discrete;
+    }
   }
 </style>

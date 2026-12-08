@@ -60,7 +60,7 @@ export default function Log(): ReactElement {
   return (
     <AppScreen>
       <div className="flex flex-col gap-5 px-4 py-5 md:px-6">
-        <header className="flex flex-col gap-1">
+        <header className="flex flex-col gap-1" data-specimen-head="">
           <h1 className="text-xl font-semibold text-neutral-50">Log role</h1>
           <p data-specimen-intro className="text-sm text-neutral-300">
             New lines go to the end of the log, and a screen reader is told

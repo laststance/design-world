@@ -87,6 +87,7 @@ export default function Autosave(): ReactElement {
   return (
     <AppScreen>
       <PickerPage
+        hideHeadWhenFramed
         lead="Edit the note. It saves itself a moment after you stop typing, and the line under the box says what it believes."
         title="Autosave"
       >

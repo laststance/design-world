@@ -73,3 +73,35 @@ test('the sample of a state is a picture that Tab and a press never reach, so th
   expect(sample?.getAttribute('aria-hidden')).toBe('true')
   expect(sample?.hasAttribute('inert')).toBe(true)
 })
+
+test('a key of seven states gives balanced column spans at 2, 3 and 4 columns so no state stands alone on its last row', async () => {
+  // Arrange
+  const states = Array.from({ length: 7 }, (_unused, index) => ({
+    id: `state-${String(index)}`,
+    name: `State ${String(index + 1)}`,
+    description: 'One state.',
+    sample: <span>sample</span>,
+  }))
+
+  // Act
+  await act(async () => {
+    root.render(<StateKeyList intro="Seven states." states={states} />)
+  })
+
+  // Assert
+  const items = [...container.querySelectorAll('li')].map((item) =>
+    item.className
+      .split(/\s+/u)
+      .filter((token) => token.startsWith('@['))
+      .join(' '),
+  )
+  expect(items).toEqual([
+    '@[37rem]:col-span-6 @[56rem]:col-span-4 @[75rem]:col-span-3',
+    '@[37rem]:col-span-6 @[56rem]:col-span-4 @[75rem]:col-span-3',
+    '@[37rem]:col-span-6 @[56rem]:col-span-4 @[75rem]:col-span-3',
+    '@[37rem]:col-span-6 @[56rem]:col-span-6 @[75rem]:col-span-3',
+    '@[37rem]:col-span-6 @[56rem]:col-span-6 @[75rem]:col-span-4',
+    '@[37rem]:col-span-6 @[56rem]:col-span-6 @[75rem]:col-span-4',
+    '@[37rem]:col-span-12 @[56rem]:col-span-6 @[75rem]:col-span-4',
+  ])
+})

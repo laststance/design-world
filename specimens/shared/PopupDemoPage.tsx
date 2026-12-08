@@ -15,6 +15,8 @@ interface PopupDemoPageProps {
   readonly states: readonly NamedState[]
   /** The live part: the real controls, and the status line that says what they did. */
   readonly children: ReactNode
+  /** Whether the header restates the entry's own name and is hidden while the stage frames the page. */
+  readonly hideHeadWhenFramed?: boolean
 }
 
 /**
@@ -41,10 +43,14 @@ export function PopupDemoPage({
   statesIntro,
   states,
   children,
+  hideHeadWhenFramed = false,
 }: PopupDemoPageProps): ReactElement {
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-6 md:px-8">
-      <header className="flex flex-col gap-1">
+      <header
+        className="flex flex-col gap-1"
+        data-specimen-head={hideHeadWhenFramed ? '' : undefined}
+      >
         <h1 className="text-xl font-semibold text-neutral-50">{title}</h1>
         <p data-specimen-intro className="text-sm text-neutral-300">
           {lead}

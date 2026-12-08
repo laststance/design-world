@@ -279,7 +279,7 @@
     white-space: nowrap;
   }
   .sp .rs-on {
-    display: none;
+    visibility: hidden;
     grid-row: 2;
     align-self: start;
     justify-self: start;
@@ -295,7 +295,7 @@
     box-shadow: inset 0 -6px 0 currentcolor;
   }
   .sp .rs-sw:has(input:checked) .rs-on {
-    display: block;
+    visibility: visible;
   }
   .sp .rs-sw:has(input:focus-visible) {
     outline: 3px solid #7cb7ff;
@@ -323,6 +323,9 @@
   }
 
   /* The key: each state of a swatch held still, as a picture that takes no focus */
+  .sp .rs-key {
+    container-type: inline-size;
+  }
   .sp .rs-keyhead {
     font-size: 0.875rem;
     line-height: 1.3;
@@ -332,9 +335,31 @@
   }
   .sp .rs-states {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
     align-items: start;
+  }
+  .sp .rs-states li:last-child {
+    grid-column: 1 / -1;
+  }
+  @container (min-width: 26rem) {
+    .sp .rs-states {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+    .sp .rs-states li:nth-child(-n + 3) {
+      grid-column: span 2;
+    }
+    .sp .rs-states li:nth-child(n + 4) {
+      grid-column: span 3;
+    }
+  }
+  @container (min-width: 43rem) {
+    .sp .rs-states {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+    .sp .rs-states li:nth-child(-n + 5) {
+      grid-column: auto;
+    }
   }
   .sp .rs-states li {
     display: grid;

@@ -1,6 +1,4 @@
 - main:
-  - heading "3D tilt" [level=1]
-  - paragraph: Move over the card, drag it with a finger, or focus it and press the arrow keys. It turns toward you, up to 12°.
   - paragraph:
     - text: "State:"
     - strong: Reduced motion

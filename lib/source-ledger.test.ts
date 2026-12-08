@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { expect, test } from 'vitest'
 
 import { loadCatalog } from './catalog.ts'
+import { readInventory } from './inventory.ts'
 import {
   copiedFiles,
   countDestinations,
@@ -11,6 +12,7 @@ import {
   hashBytes,
   hashOfHashes,
   ledgerProblems,
+  MUI_STORYBOOK_NOT_BROUGHT_IN_REASONS,
   NOT_BROUGHT_IN_REASONS,
   parseSourceLedger,
   readSourceLedger,
@@ -34,14 +36,19 @@ const SESSION_OF_A_ALONE =
 /**
  * Writes the text of a ledger file with the given rows, so that a test changes the one thing it is about.
  *
- * @param rows - The `files` and `sessions` rows as the file would write them.
+ * @param rows - The `files`, `sessions` and `muiStorybook` rows as the file would write them.
  * @returns The file's text.
  */
-function ledgerTextWith(rows: { files?: unknown[]; sessions?: unknown[] }) {
+function ledgerTextWith(rows: {
+  files?: unknown[]
+  sessions?: unknown[]
+  muiStorybook?: unknown[]
+}) {
   return JSON.stringify({
     generatedOn: '2026-12-06',
     sessions: rows.sessions ?? [],
     files: rows.files ?? [],
+    muiStorybook: rows.muiStorybook ?? [],
   })
 }
 
@@ -729,4 +736,171 @@ test('the ledger file holds no path: it has no slash, no backslash and no file e
 
   // Assert
   expect(pathLikeParts).toBeNull()
+})
+
+test('every mui-storybook reason a document can stay out has a clear meaning', () => {
+  // Arrange
+  const reasons = Object.keys(MUI_STORYBOOK_NOT_BROUGHT_IN_REASONS)
+
+  // Act
+  const meanings = Object.values(MUI_STORYBOOK_NOT_BROUGHT_IN_REASONS)
+
+  // Assert
+  expect(reasons).toEqual(['library-specific'])
+  expect(meanings.every((meaning) => meaning.length > 10)).toBe(true)
+})
+
+test('refuses duplicate mui-storybook item names, empty destination lists and path-like item identifiers', () => {
+  // Arrange
+  const validRow = {
+    item: 'SingleColumnLayout',
+    kind: 'layout',
+    destinations: [
+      { kind: 'variant', variant: 'settings--sticky-headings', added: true },
+    ],
+  }
+  const duplicateText = ledgerTextWith({ muiStorybook: [validRow, validRow] })
+  const emptyDestinationsText = ledgerTextWith({
+    muiStorybook: [
+      { item: 'SingleColumnLayout', kind: 'layout', destinations: [] },
+    ],
+  })
+  const pathLikeItemText = ledgerTextWith({
+    muiStorybook: [
+      {
+        item: 'Breakpoints.mdx',
+        kind: 'document',
+        destinations: [{ kind: 'not-brought-in', reason: 'library-specific' }],
+      },
+    ],
+  })
+
+  // Act
+  const parseDuplicate = () => parseSourceLedger(duplicateText)
+  const parseEmpty = () => parseSourceLedger(emptyDestinationsText)
+  const parsePathLike = () => parseSourceLedger(pathLikeItemText)
+
+  // Assert
+  expect(parseDuplicate).toThrow(/an item has one row\./u)
+  expect(parseEmpty).toThrow(/destinations/u)
+  expect(parsePathLike).toThrow(/letters, digits or hyphens only/u)
+})
+
+test('names missing mui-storybook variants, entries, out-of-range checks and out-of-order item names', () => {
+  // Arrange
+  const ledger = parseSourceLedger(
+    ledgerTextWith({
+      files: [
+        {
+          hash: HASH_A,
+          to: { kind: 'variant', variant: 'settings--sticky-headings' },
+        },
+      ],
+      muiStorybook: [
+        {
+          item: 'ZebraLayout',
+          kind: 'layout',
+          destinations: [
+            { kind: 'variant', variant: 'settings--gone', added: true },
+            { kind: 'entry', entry: 'missing-entry' },
+          ],
+        },
+        {
+          item: 'AlphaDoc',
+          kind: 'document',
+          destinations: [
+            { kind: 'check', entry: 'settings', check: 9, added: true },
+            { kind: 'check', entry: 'missing-entry', check: 1, added: true },
+          ],
+        },
+      ],
+    }),
+  )
+
+  // Act
+  const problems = ledgerProblems(ledger, SMALL_CATALOG)
+
+  // Assert
+  expect(problems).toEqual([
+    'The mui-storybook item "ZebraLayout" names the variant "settings--gone", which does not exist.',
+    'The mui-storybook item "ZebraLayout" names the entry "missing-entry", which does not exist.',
+    'The mui-storybook item "AlphaDoc" names check 9 of the entry "settings", which has 3.',
+    'The mui-storybook item "AlphaDoc" names a check of the entry "missing-entry", which does not exist.',
+    'The mui-storybook rows are not in the order of their item names.',
+  ])
+})
+
+test('records all 52 laststance/mui-storybook items with their exact counts and valid inventory rows (#170)', () => {
+  // Arrange
+  const ledger = readSourceLedger()
+  const inventoryRowNames = new Set(readInventory().rows.map((row) => row.name))
+
+  // Act
+  const byKind = {
+    layout: ledger.muiStorybook.filter((row) => row.kind === 'layout'),
+    'design-token': ledger.muiStorybook.filter(
+      (row) => row.kind === 'design-token',
+    ),
+    'page-example': ledger.muiStorybook.filter(
+      (row) => row.kind === 'page-example',
+    ),
+    document: ledger.muiStorybook.filter((row) => row.kind === 'document'),
+  }
+  const addedVariantsOf = (rows: typeof ledger.muiStorybook): number =>
+    rows
+      .flatMap((row) => row.destinations)
+      .filter((dest) => dest.kind === 'variant' && dest.added).length
+  const addedEntriesOf = (rows: typeof ledger.muiStorybook): number =>
+    rows
+      .flatMap((row) => row.destinations)
+      .filter((dest) => dest.kind === 'entry').length
+  const addedChecks = ledger.muiStorybook
+    .flatMap((row) => row.destinations)
+    .filter((dest) => dest.kind === 'check' && dest.added)
+  const notBroughtInDocs = byKind.document
+    .filter((row) =>
+      row.destinations.some((dest) => dest.kind === 'not-brought-in'),
+    )
+    .map((row) => row.item)
+  const inventoryRows = ledger.muiStorybook
+    .flatMap((row) => row.destinations)
+    .filter((dest) => dest.kind === 'inventory-row')
+  const missingInventoryRows = inventoryRows
+    .filter((dest) => !inventoryRowNames.has(dest.row))
+    .map((dest) => dest.row)
+
+  // Assert
+  expect(ledger.muiStorybook).toHaveLength(52)
+  expect({
+    layout: byKind.layout.length,
+    'design-token': byKind['design-token'].length,
+    'page-example': byKind['page-example'].length,
+    document: byKind.document.length,
+  }).toEqual({
+    layout: 30,
+    'design-token': 8,
+    'page-example': 4,
+    document: 10,
+  })
+  expect(addedVariantsOf(byKind.layout)).toBe(29)
+  expect(
+    addedVariantsOf([...byKind['design-token'], ...byKind['page-example']]),
+  ).toBe(13)
+  expect(addedVariantsOf(byKind.document)).toBe(3)
+  expect(addedVariantsOf(ledger.muiStorybook)).toBe(45)
+  expect(addedEntriesOf(byKind.layout)).toBe(7)
+  expect(
+    addedEntriesOf([...byKind['design-token'], ...byKind['page-example']]),
+  ).toBe(3)
+  expect(addedEntriesOf(byKind.document)).toBe(3)
+  expect(addedEntriesOf(ledger.muiStorybook)).toBe(13)
+  expect(addedChecks).toHaveLength(4)
+  expect(notBroughtInDocs).toEqual([
+    'Customization',
+    'GettingStarted',
+    'Introduction',
+    'Theming',
+  ])
+  expect(inventoryRows).toEqual([])
+  expect(missingInventoryRows).toEqual([])
 })
