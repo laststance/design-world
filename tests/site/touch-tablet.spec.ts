@@ -9,6 +9,7 @@ test.use({
   hasTouch: true,
   launchOptions: {
     args: [
+      '--enable-features=OverlayScrollbar',
       '--blink-settings=primaryPointerType=2,availablePointerTypes=2,primaryHoverType=1,availableHoverTypes=1',
     ],
   },

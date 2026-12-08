@@ -7,6 +7,7 @@ import type { BlumeConfig } from 'blume'
 import type { LocalFontConfig } from 'blume/theme/fonts.ts'
 
 import { searchPopularLinks } from './components/search-dialog.ts'
+import { ATLAS_FRAGMENT_ID } from './components/site-tree.ts'
 import { agentAddressesTag } from './features/agents/agent-addresses.ts'
 import { changelogMarkdown } from './features/changelog/changelog-markdown.ts'
 import { decisionPageMarkdown } from './features/decision/decision-markdown.ts'
@@ -327,6 +328,12 @@ const buildSteps: AstroIntegration = {
       injectRoute({
         pattern: '/atlas',
         entrypoint: projectFile('./pages/_front-doors/atlas.astro'),
+        prerender: true,
+      })
+      // The deferred Atlas fragment that includes the hand-built "A to Z" row above the deferred area groups
+      injectRoute({
+        pattern: `/blume-nav/[version]/[locale]/${ATLAS_FRAGMENT_ID}`,
+        entrypoint: projectFile('./pages/_nav/atlas.astro'),
         prerender: true,
       })
       // A route with no page still has its island bundled, so a site without a variant has no specimen route

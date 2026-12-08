@@ -25,7 +25,7 @@ const ITEM_BASE_CLASS =
 export const MENU_ITEM_CLASS = `${ITEM_BASE_CLASS} text-neutral-100 data-highlighted:text-white data-highlighted:active:bg-white/20`
 
 /** A menu item that cannot be undone: rose text and a rose highlight, set apart by a separator above it. */
-export const MENU_DESTRUCTIVE_ITEM_CLASS = `${ITEM_BASE_CLASS} text-rose-300 data-highlighted:bg-rose-500/20 data-highlighted:text-rose-200`
+export const MENU_DESTRUCTIVE_ITEM_CLASS = `${ITEM_BASE_CLASS} text-rose-300 data-highlighted:bg-rose-500/20 data-highlighted:text-rose-200 data-highlighted:active:bg-rose-500/35`
 
 /** The thin line that splits one group of items from the next. */
 export const MENU_SEPARATOR_CLASS = 'mx-1 my-1 h-px bg-white/10'
