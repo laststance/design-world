@@ -181,7 +181,8 @@ const sectionLinks = liveSectionLinks(loadCatalog(), route)
     opacity: 0;
   }
 
-  /* Blume's search button, shown as the field that opens the search dialog: its magnifier and the word "Search". */
+  /* Blume's search button, shown as the field that opens the search dialog: its magnifier and its name, "Search or
+     describe a UI". */
   .tools :global([data-blume-search-open]) {
     width: 44px;
     padding: 0;
@@ -239,14 +240,16 @@ const sectionLinks = liveSectionLinks(loadCatalog(), route)
     }
   }
 
-  /* The field stands from 640px, except from 64rem to 72rem: there the seven sections need 560px of the bar and the field
-     210px, which together overflow the bar (they needed 1,119px), so the sections' pills overlapped. The search is its
-     44px button there, as on a phone (DESIGN.md, "The frame"). */
-  @media (640px <= width < 64rem), (width >= 72rem) {
+  /* The field stands from 640px, except from 64rem to 74rem: there the seven sections need 560px of the bar and the field
+     256px, which together overflow the bar (with the 40px gap between the sections and the tools they need 1,177px of
+     window), so the sections' pills would overlap. The search is its 44px button there, as on a phone (DESIGN.md, "The
+     frame"). The field says what it takes, a name or a description: its word is the button's own name
+     (`search-dialog.ts`), "Search or describe a UI", 150px of words beside the magnifier and the key. */
+  @media (640px <= width < 64rem), (width >= 74rem) {
     .tools :global([data-blume-search-open]) {
       justify-content: flex-start;
       gap: var(--space-10);
-      width: 210px;
+      width: 256px;
       padding: 0 var(--space-14);
     }
 

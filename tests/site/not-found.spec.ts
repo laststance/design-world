@@ -85,7 +85,7 @@ for (const { width, fieldWidthPx } of SCREENS) {
     }) => {
       // Arrange
       await page.goto(MISSING_ADDRESS)
-      const field = page.getByRole('button', {
+      const field = page.locator('[data-not-found-page]').getByRole('button', {
         name: 'Search or describe a UI',
       })
 
@@ -103,7 +103,7 @@ for (const { width, fieldWidthPx } of SCREENS) {
     }) => {
       // Arrange
       await page.goto(MISSING_ADDRESS)
-      const field = page.getByRole('button', {
+      const field = page.locator('[data-not-found-page]').getByRole('button', {
         name: 'Search or describe a UI',
       })
       const dialog = page.getByRole('dialog', { name: 'Search Design World' })
@@ -257,7 +257,7 @@ for (const { width, fieldWidthPx } of SCREENS) {
     }) => {
       // Arrange
       await page.goto(MISSING_ADDRESS)
-      const field = page.getByRole('button', {
+      const field = page.locator('[data-not-found-page]').getByRole('button', {
         name: 'Search or describe a UI',
       })
 
@@ -305,7 +305,9 @@ test.describe('with a mouse and a keyboard, in a laptop window', () => {
   }) => {
     // Arrange
     await page.goto(MISSING_ADDRESS)
-    const field = page.getByRole('button', { name: 'Search or describe a UI' })
+    const field = page
+      .locator('[data-not-found-page]')
+      .getByRole('button', { name: 'Search or describe a UI' })
 
     // Act
     const hint = (await field.locator('kbd').innerText()).trim()
@@ -333,7 +335,7 @@ for (const screen of [
     }) => {
       // Arrange
       await page.goto(MISSING_ADDRESS)
-      const field = page.getByRole('button', {
+      const field = page.locator('[data-not-found-page]').getByRole('button', {
         name: 'Search or describe a UI',
       })
 

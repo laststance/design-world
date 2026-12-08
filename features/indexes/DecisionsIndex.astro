@@ -19,6 +19,7 @@ import {
   DECISIONS_INDEX_TITLE,
   decisionRows,
 } from './decisions-index.ts'
+import '../page-opening/page-opening.css'
 import './index-page.css'
 import { NOTHING_PUBLISHED } from './index-lists.ts'
 
@@ -26,9 +27,9 @@ const rows = decisionRows(loadCatalog())
 ---
 
 <div class="index-page decisions-page" data-decisions-page data-index-page>
-  <div class="index-opening not-prose">
-    <h1 class="index-title">{DECISIONS_INDEX_TITLE}</h1>
-    <p class="index-lead">{DECISIONS_INDEX_LEAD}</p>
+  <div class="page-opening page-opening-start not-prose" data-page-opening>
+    <h1 class="page-title">{DECISIONS_INDEX_TITLE}</h1>
+    <p class="page-lead">{DECISIONS_INDEX_LEAD}</p>
   </div>
   {rows.length > 0 ? (
     <ul class="decisions-rows not-prose">

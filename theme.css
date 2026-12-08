@@ -518,6 +518,47 @@ select.drawn-select:open {
   text-align: start;
 }
 
+/* After a copy that landed, "Copy page" shows a check in the place of its copy icon (`copy-state.ts` names the state;
+   Blume flashes the same words for a copy that failed, which keeps the copy icon). The check stands over the copy icon,
+   out of the row, so that the pill keeps its width; the two cross-fade and scale where motion is welcome, and swap at
+   once where it is not. */
+[data-entry-page] .entry-actions [data-blume-copy-page] {
+  position: relative;
+}
+
+[data-entry-page] .entry-actions [data-blume-copy-page] > [data-copy-check] {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: var(--space-14);
+  translate: 0 -50%;
+  opacity: 0;
+  scale: 0.6;
+}
+
+[data-entry-page]
+  .entry-actions
+  [data-blume-copy-page][data-copy-state='copied']
+  > svg:first-child {
+  opacity: 0;
+  scale: 0.6;
+}
+
+[data-entry-page]
+  .entry-actions
+  [data-blume-copy-page][data-copy-state='copied']
+  > [data-copy-check] {
+  opacity: 1;
+  scale: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-entry-page] .entry-actions [data-blume-copy-page] > svg {
+    transition:
+      opacity var(--dur-hint) var(--ease-out),
+      scale var(--dur-hint) var(--ease-out);
+  }
+}
+
 /* On a device with a touch screen a pill is a 44px target. */
 @media (any-pointer: coarse) {
   .pill,

@@ -1,11 +1,19 @@
-import { useEffect, useMemo, useSyncExternalStore } from 'react'
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react'
 import type { ReactElement, ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 
 import {
   currentSearch,
   subscribeToFilters,
   writeFilters,
 } from './variants-address.ts'
+import { unmarkFiltersFromAddress } from './variants-filter-line.ts'
 import {
   countLine,
   facetCounts,
@@ -22,6 +30,11 @@ import type {
   TileFacets,
 } from './variants-filters.ts'
 import { showKeptTiles } from './variants-tiles.ts'
+import {
+  firstTileAfterWindow,
+  TILE_WINDOW,
+  windowedTiles,
+} from './variants-window.ts'
 
 /** What the filter island is given: the page's facts, which the server worked out from the catalog. */
 export interface VariantFiltersProps {
@@ -51,6 +64,18 @@ const readSearch = (): string => currentSearch(window)
 
 /** What the server renders and the island hydrates with: an address that names no filter. */
 const readServerSearch = (): string => ''
+
+/** The place under the tiles where "Show more" stands (`VariantsIndex.astro`): the tiles are the page's, not the island's. */
+const MORE_PLACE = '[data-variants-more]'
+
+/** The place under the tiles never changes once the page is there, so its store has nothing to subscribe to. */
+const subscribeToNothing = (): (() => void) => (): void => {}
+
+/** Finds the place under the tiles on the page. */
+const readMorePlace = (): Element | null => document.querySelector(MORE_PLACE)
+
+/** What the server renders and the island hydrates with: no place yet, so no "Show more" in the server's HTML. */
+const readServerMorePlace = (): Element | null => null
 
 /**
  * Adds up what a facet's values count: the number of variants the facet's "All" gives with the other facets as the
@@ -166,7 +191,9 @@ function FacetChips({
  * list to pick from (a dozen values do not fit a row, and a phone's own picker does the picking), the number of
  * variants that show, and "Clear filters" while anything is chosen. It keeps what is chosen in the page's address
  * (`?origin=trial&area=components`) and hides the tiles that do not match, so that a filtered address reloads to the
- * same list, and Back from an entry that a tile opened returns to it.
+ * same list, and Back from an entry that a tile opened returns to it. A long list shows its first {@link TILE_WINDOW}
+ * tiles and a "Show more" pill under them (in the page's place for it, `[data-variants-more]`), which shows as many
+ * more and moves the keyboard's focus to the first of them; other filters start the window anew.
  *
  * The tiles are the page's own HTML, not this island's: with no script the page lists every variant, and the line
  * above the controls ({@link VariantFiltersProps}) says that they will not answer.
@@ -195,10 +222,38 @@ export function VariantFilters({
   const kept = useMemo(() => keptTiles(facets, filters), [facets, filters])
   const keptCount = kept.filter(Boolean).length
   const isChosen = isFiltered(filters)
-  // The tiles are the page's HTML, outside React: this keeps them in step with what the address asks for
+  const [shown, setShown] = useState(TILE_WINDOW)
+  const [windowSearch, setWindowSearch] = useState(search)
+  // Other filters start the window anew, from the first tile they keep
+  if (windowSearch !== search) {
+    setWindowSearch(search)
+    setShown(TILE_WINDOW)
+  }
+  const onScreen = useMemo(() => windowedTiles(kept, shown), [kept, shown])
+  const morePlace = useSyncExternalStore(
+    subscribeToNothing,
+    readMorePlace,
+    readServerMorePlace,
+  )
+  const tileToFocus = useRef(-1)
+  // The tiles are the page's HTML, outside React: this keeps them in step with what the address asks for and the window
+  // holds, and takes away the marks the head line put on <html> for the first paint, which the island now does the work of
   useEffect(() => {
-    showKeptTiles(document, kept)
-  }, [kept])
+    showKeptTiles(document, onScreen)
+    unmarkFiltersFromAddress(document)
+    const tile = document.querySelectorAll('[data-variant-tile]')[
+      tileToFocus.current
+    ]
+    tileToFocus.current = -1
+    // After "Show more" the keyboard's focus goes to the first tile it brought, where the list goes on
+    if (tile !== undefined) {
+      tile.querySelector<HTMLElement>('a')?.focus()
+    }
+  }, [onScreen])
+  const showMore = (): void => {
+    tileToFocus.current = firstTileAfterWindow(kept, shown)
+    setShown(shown + TILE_WINDOW)
+  }
   const choose = (facet: Facet, value: string | null): void => {
     writeFilters(window, withFilter(filters, facet, value), indexPath)
   }
@@ -268,6 +323,18 @@ export function VariantFilters({
       {keptCount === 0 && (
         <p className="variants-none">No variant matches these filters.</p>
       )}
+      {morePlace !== null &&
+        keptCount > shown &&
+        createPortal(
+          <button
+            className="pill variants-more-button"
+            type="button"
+            onClick={showMore}
+          >
+            Show more
+          </button>,
+          morePlace,
+        )}
     </div>
   )
 }
