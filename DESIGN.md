@@ -2215,9 +2215,11 @@ short one (the scan's `v1-scan-P02-2`, 66 pages; `tests/site/frame-fit.spec.ts`)
 - **Proof.** `tests/site/phone-overflow.spec.ts` opens every built page, the specimens' pages too, in a phone's window
   and names the element that reaches furthest on any page wider than its window; it puts a word of 90 characters into
   every kind of text above on a page of each kind, puts eight long tabs into the stage's row, and builds pages that are
-  wrong in one way each to show that the measure reports them (`lib/page-overflow.ts` holds the measure). The production
-  QA opens its 390px width the same way (`contextOptionsOf` in `scripts/production-qa.ts`): Chromium and WebKit with
-  `isMobile` and `hasTouch`, Firefox with `hasTouch` alone, which has no mobile mode.
+  wrong in one way each to show that the measure reports them (`lib/page-overflow.ts` holds the measure). `tests/site/touch.spec.ts`
+  takes the same overflow measure on every built page at the two tablet widths (768 and 1024px) with a touch screen, and
+  proves it fails on a page wider than 768px. The production QA opens its 390px width as a phone (Chromium and WebKit
+  with `isMobile` and `hasTouch`, Firefox with `hasTouch` alone, which has no mobile mode) and its 768px width as a
+  tablet (`hasTouch` in all three engines; `contextOptionsOf` in `scripts/production-qa.ts`).
 
 ## The pill
 
@@ -2289,7 +2291,10 @@ rules stand under `@media not (any-pointer: coarse)`, so that a laptop with a to
   1023, 1279 and 1280 with the disclosure open, where the rail changes places; `touch.spec.ts` wants 44px of a finger on
   every page, and `tests/site/page-rail-touch.spec.ts` on the rail's rows with the disclosure open, which a closed
   disclosure hides from a scan. `tests/site/search-dialog.spec.ts` does the same for the search dialog in each of its
-  states at 768 and 1280.
+  states at 768 and 1280. Where a static specimen hides a radio or check box with `.sp input.vh { pointer-events: none }`
+  and lets one or more live `<label>` elements draw the choice, `tests/site/hit-area.ts` measures each live label
+  independently (issue #406); a choice row that sets `min-width: max-content` keeps `max(44px, …)` in its `flex-basis`
+  (or `min-width: 44px` on fixed-width icons) so short labels stay 44px wide.
 
 ## Radii
 
@@ -2800,9 +2805,11 @@ min-width: max-content`: the basis is huge under the row's own width, so that ea
   step stand with that control"), so that a variant of either form passes them (pr245-wd-3).
 - **The document sets its type as the site does.** The specimen's document draws letters in grey (`-webkit-font-smoothing:
 antialiased`, `-moz-osx-font-smoothing: grayscale`), breaks a heading in balance (`text-wrap-style: balance` on `h1`,
-  `h2` and `h3`) and a block of words with `pretty` (`p`, `li`, `dd`, `figcaption`, `blockquote`, `td`), at no
-  specificity, so that a specimen that sets its own wrap keeps it. Without them a Mac drew the specimen's light text on
-  dark in the heavier subpixel weight and a heading broke its last line on one word. Test:
+  `h2` and `h3`) and a block of words with `pretty` (`p`, `li`, `dd`, `blockquote`, `td`), at no specificity, so that a
+  specimen that sets its own wrap keeps it. `figcaption` is left at `auto`: a caption is a short label rather than a
+  paragraph, and under load Chromium lays a `figcaption` with `pretty` inside a grid or flex track out two ways
+  (`aspect-ratio-box--states` flipped 14 of 96 parallel loads, #354). Without the document's rules a Mac drew the
+  specimen's light text on dark in the heavier subpixel weight and a heading broke its last line on one word. Test:
   `tests/site/specimen-document.spec.ts` reads the computed values on a static and on a React specimen.
 - **The document sets the style of wrapping and never the mode.** `text-wrap` is a shorthand of `text-wrap-mode` and
   `text-wrap-style`, and `white-space: nowrap` (the `truncate` and `whitespace-nowrap` of Tailwind) is

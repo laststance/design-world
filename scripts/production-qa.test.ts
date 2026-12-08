@@ -868,21 +868,29 @@ test('opens the phone width of Firefox with a touch screen alone, since its Play
   })
 })
 
-test('opens the tablet and the laptop width as desktop windows in every engine, with the fine pointer they had', () => {
+test('opens the tablet width as a touch screen in every engine so coarse-pointer rules run at 768 px', () => {
+  // Arrange
+  const tablet = { viewport: { width: 768, height: 844 }, hasTouch: true }
+
+  // Act
+  const windows = (['chromium', 'firefox', 'webkit'] as const).map((engine) =>
+    contextOptionsOf(engine, 768),
+  )
+
+  // Assert
+  expect(windows).toEqual([tablet, tablet, tablet])
+})
+
+test('opens the laptop width as a desktop window in every engine, with a fine pointer', () => {
   // Arrange
 
   // Act
-  const windows = [768, 1280].flatMap((width) =>
-    (['chromium', 'firefox', 'webkit'] as const).map((engine) =>
-      contextOptionsOf(engine, width),
-    ),
+  const windows = (['chromium', 'firefox', 'webkit'] as const).map((engine) =>
+    contextOptionsOf(engine, 1280),
   )
 
   // Assert
   expect(windows).toEqual([
-    { viewport: { width: 768, height: 844 } },
-    { viewport: { width: 768, height: 844 } },
-    { viewport: { width: 768, height: 844 } },
     { viewport: { width: 1280, height: 844 } },
     { viewport: { width: 1280, height: 844 } },
     { viewport: { width: 1280, height: 844 } },

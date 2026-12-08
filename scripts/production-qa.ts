@@ -11,10 +11,13 @@ const QA_ENGINES = ['chromium', 'firefox', 'webkit'] as const
 export type QaEngine = (typeof QA_ENGINES)[number]
 
 /** The width of a phone's window that the production QA opens every address at, in pixels. */
-export const QA_PHONE_WIDTH_PX = 390
+const QA_PHONE_WIDTH_PX = 390
+
+/** The width of a tablet's window that the production QA opens every address at, in pixels. */
+const QA_TABLET_WIDTH_PX = 768
 
 /** The three widths the production QA opens every address at, in pixels: a phone, a tablet and a laptop. */
-export const QA_WIDTHS = [QA_PHONE_WIDTH_PX, 768, 1280] as const
+export const QA_WIDTHS = [QA_PHONE_WIDTH_PX, QA_TABLET_WIDTH_PX, 1280] as const
 
 /** The height of the window the production QA opens a page in, in pixels. */
 const QA_WINDOW_HEIGHT_PX = 844
@@ -37,8 +40,9 @@ interface QaContextOptions {
  * desktop window 390 px wide has a fine pointer, and a page that is wider only on a touch screen (a link that is made
  * a 44 px target and cannot break a long word, found on 2026-12-06) reads as sound in it. Chromium and WebKit get a
  * mobile window with a touch screen; Firefox, whose Playwright build has no mobile mode, gets the touch screen alone,
- * which is the coarse pointer that causes the fault but not a phone's layout viewport. The other widths stay desktop
- * windows.
+ * which is the coarse pointer that causes the fault but not a phone's layout viewport. The tablet's width (768 px) is
+ * opened with a touch screen in all three engines so coarse-pointer layout rules run there too. The laptop width stays
+ * a desktop window.
  *
  * The runner calls it once for each engine and width.
  *
@@ -50,6 +54,7 @@ interface QaContextOptions {
  * ```ts
  * contextOptionsOf('chromium', 390) // => { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3 }
  * contextOptionsOf('firefox', 390) // => { viewport: { width: 390, height: 844 }, hasTouch: true }
+ * contextOptionsOf('chromium', 768) // => { viewport: { width: 768, height: 844 }, hasTouch: true }
  * contextOptionsOf('webkit', 1280) // => { viewport: { width: 1280, height: 844 } }
  * ```
  */
@@ -58,7 +63,11 @@ export function contextOptionsOf(
   width: number,
 ): QaContextOptions {
   const viewport = { width, height: QA_WINDOW_HEIGHT_PX }
-  // A width that is no phone's is a desktop window
+  // The tablet width is opened with a touch screen in every engine so coarse-pointer rules run there
+  if (width === QA_TABLET_WIDTH_PX) {
+    return { viewport, hasTouch: true }
+  }
+  // A width that is neither phone nor tablet is a desktop window
   if (width !== QA_PHONE_WIDTH_PX) {
     return { viewport }
   }
