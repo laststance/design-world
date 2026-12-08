@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
 import { openSpecimen } from './specimen-feedback.ts'
+import { pressTab } from './tab-key.ts'
 
 /**
  * Holds what the visual scan of production found on the specimen pages `abbreviation--first-use` to
@@ -518,10 +519,10 @@ test.describe('the working bottom bars', () => {
     const home = bar.getByRole('link', { name: 'Home' })
 
     // Act
-    // Trigger keyboard focus-visible via Tab onto the first end item
+    // Trigger keyboard focus-visible: one Tab stop on and back onto the first end item
     await home.focus()
-    await page.keyboard.press('Tab')
-    await page.keyboard.press('Shift+Tab')
+    await pressTab(page)
+    await pressTab(page, 'back')
     const styles = await home.evaluate((link) => {
       const style = getComputedStyle(link)
       return {
