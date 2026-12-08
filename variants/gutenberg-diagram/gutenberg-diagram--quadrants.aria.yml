@@ -1,0 +1,37 @@
+- main:
+  - 'heading "Try it: reading gravity, contrast override and script direction" [level=2]'
+  - group "Highlight mode":
+    - text: Highlight mode
+    - radio "All" [checked]
+    - text: All
+    - radio "Gravity"
+    - text: Gravity
+    - radio "Override"
+    - text: Override
+  - group "Reading direction":
+    - text: Reading direction
+    - radio "Left-to-right" [checked]
+    - text: Left-to-right
+    - radio "Right-to-left"
+    - text: Right-to-left
+  - paragraph: "Showing: All four quadrants — attention opens at quadrant 1 and rests at quadrant 4, while quadrants 2 and 3 sit off the diagonal axis."
+  - group "Four Gutenberg quadrants":
+    - text: "1"
+    - heading "Primary optical area" [level=3]
+    - paragraph: "First landing zone: title, harbour mark, and opening sentence."
+    - text: "2"
+    - heading "Strong fallow area" [level=3]
+    - paragraph: Visited along the top sweep, then passed over as the eye drops down.
+    - text: "3"
+    - heading "Weak fallow area" [level=3]
+    - paragraph: "Lowest natural attention: small print, reference notes, or metadata."
+    - text: "4"
+    - heading "Terminal area" [level=3]
+    - paragraph: "Natural finish of the sweep: closing confirmation or next step."
+    - text: Confirm dispatch
+  - heading "At 1280 px" [level=2]
+  - paragraph: Wide evenly balanced sheets show the diagonal axis clearly across four quadrants.
+  - heading "At 768 px" [level=2]
+  - paragraph: Two columns hold the four zones with a steeper diagonal pull.
+  - heading "At 390 px" [level=2]
+  - paragraph: On phones the quadrants stack in order from primary opening to closing action.

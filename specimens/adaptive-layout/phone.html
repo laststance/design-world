@@ -770,10 +770,22 @@
   .sp .widths {
     display: grid;
     gap: 8px;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+    grid-template-columns: minmax(0, 1fr);
     font-size: 0.875rem;
     line-height: 1.4;
     color: #d4d4d4;
+  }
+  /* Five widths never stand four and one: a wide enough page holds them three over two */
+  @media (min-width: 40rem) {
+    .sp .widths {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+    .sp .widths li:nth-child(-n + 3) {
+      grid-column: span 2;
+    }
+    .sp .widths li:nth-child(n + 4) {
+      grid-column: span 3;
+    }
   }
   .sp .widths li {
     display: grid;

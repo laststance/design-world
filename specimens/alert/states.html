@@ -96,7 +96,7 @@
       <p class="after">Invoice list: 4 open, 1 late</p>
       <p class="note">The gap closes and the next content moves up.</p>
     </section>
-    <section class="cell">
+    <section class="cell wide">
       <h2 class="state">Close button</h2>
       <div class="row">
         <div class="held">
@@ -169,6 +169,9 @@
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
     align-items: start;
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
   }
   .sp .cell {
     display: grid;

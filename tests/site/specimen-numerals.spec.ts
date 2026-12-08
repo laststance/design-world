@@ -72,6 +72,40 @@ async function markControls(page: Page): Promise<number> {
 }
 
 /**
+ * Reads a marked control's press coordinates and whether it is a slider in one page call, so a control that an earlier
+ * press is unmounting (such as a closing popover) cannot detach between a visibility check and the click.
+ *
+ * @param page - The browser's page.
+ * @param index - The control's `data-numeral-press` index.
+ * @returns The viewport point to click and whether the control is a slider, or `null` when it is gone or hidden.
+ */
+async function pressTargetOf(
+  page: Page,
+  index: number,
+): Promise<{ isSlider: boolean; x: number; y: number } | null> {
+  return page.evaluate((targetIndex) => {
+    const element = document.querySelector(
+      `[data-numeral-press="${String(targetIndex)}"]`,
+    )
+    // A control that an earlier press took away or hid is not pressed
+    if (!(element instanceof Element) || !element.checkVisibility()) {
+      return null
+    }
+    element.scrollIntoView({ block: 'center', inline: 'center' })
+    const box = element.getBoundingClientRect()
+    // A collapsed control has no box to click
+    if (box.width === 0 || box.height === 0) {
+      return null
+    }
+    return {
+      isSlider: element.matches('[role="slider"], input[type="range"]'),
+      x: box.left + box.width / 2,
+      y: box.top + box.height / 2,
+    }
+  }, index)
+}
+
+/**
  * Presses each marked control of the page once, with the mouse, in the order of the page: a slider also takes an arrow key.
  * A press that leaves the page brings the reader back to it and ends the round.
  *
@@ -85,20 +119,15 @@ async function pressControls(page: Page, count: number): Promise<void> {
     index < Math.min(count, MOST_CONTROLS_PRESSED);
     index += 1
   ) {
-    const control = page.locator(`[data-numeral-press="${String(index)}"]`)
+    const target = await pressTargetOf(page, index)
     // A control that an earlier press took away or hid is not pressed
-    if ((await control.count()) === 0 || !(await control.isVisible())) {
+    if (target === null) {
       continue
     }
     const address = page.url()
-    // Read before the press, while the control is there: a press can take its own control away (a Clear that empties its
-    // row, a Dismiss), and a read of a control that is gone waits for it until the test's own time is out
-    const isSlider = await control.evaluate((element) =>
-      element.matches('[role="slider"], input[type="range"]'),
-    )
-    await control.click({ force: true })
+    await page.mouse.click(target.x, target.y)
     // A slider answers the arrow keys, which change its number as a drag does
-    if (isSlider) {
+    if (target.isSlider) {
       await page.keyboard.press('ArrowRight')
     }
     // Let the page draw what the press changed
@@ -126,6 +155,7 @@ for (const part of pagesInParts(SPECIMEN_PAGES)) {
     async ({ page }) => {
       // Arrange
       test.setTimeout(part.addresses.length * MS_PER_PAGE)
+      await page.emulateMedia({ reducedMotion: 'reduce' })
       await page.setViewportSize(WINDOW)
       const found: string[] = []
 

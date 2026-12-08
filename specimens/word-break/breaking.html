@@ -81,7 +81,7 @@
         on the whole page.
       </p>
     </section>
-    <section class="cell">
+    <section class="cell wide">
       <h2 class="state">word-break: keep-all, for CJK text</h2>
       <div class="pair">
         <div>
@@ -139,6 +139,9 @@
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
     align-items: start;
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
   }
   .sp .cell {
     display: grid;

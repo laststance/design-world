@@ -345,12 +345,12 @@
     top: 79px;
   }
 
-  /* Ratios of one width. */
+  /* Ratios of one width: three columns hold five boxes three over two with no lone box */
   .sp .ratios {
     display: grid;
     gap: 8px;
     align-items: start;
-    grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .sp .box {
     position: relative;

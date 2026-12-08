@@ -307,9 +307,11 @@ test('a specimen whose code does not arrive says so on its page, instead of leav
   await page.goto('/specimens/drawer--overlay')
 
   // Assert
-  await expect(page.getByRole('alert')).toHaveText(
-    'This specimen could not load. Load the page again to try once more.',
+  const alert = page.getByRole('alert')
+  await expect(alert).toContainText(
+    'This specimen could not load. Reload the page to fetch the latest version.',
   )
+  await expect(alert.getByRole('button', { name: 'Reload page' })).toBeVisible()
 })
 
 test('Inline stays open on an Escape that only puts away what an input method is composing in its notes', async ({

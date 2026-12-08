@@ -1,0 +1,27 @@
+- main:
+  - 'heading "Try it: single hero vs repeating zigzag rows" [level=2]'
+  - group "Page flow":
+    - text: Page flow
+    - radio "Single hero" [checked]
+    - text: Single hero
+    - radio "Zigzag rows"
+    - text: Zigzag rows
+  - group "Scan path":
+    - text: Scan path
+    - radio "Path on" [checked]
+    - text: Path on
+    - radio "Path off"
+    - text: Path off
+  - paragraph: "Showing: Single Z sweep — four anchors move attention from the mark at top left to the closing action at bottom right."
+  - text: "1"
+  - strong: Tide Log
+  - text: 2 Sign in
+  - heading "Hourly harbour depths on one clean screen" [level=3]
+  - paragraph: One visual block separates the header from the footer so the eye glides diagonally from top right to bottom left.
+  - text: 3 Six coastal stations, updated every 15 minutes 4 Open live chart
+  - heading "At 1280 px" [level=2]
+  - paragraph: Wide framing keeps all four corners distinct around an open middle.
+  - heading "At 768 px" [level=2]
+  - paragraph: Tighter diagonal, same four-point sweep from mark to closing action.
+  - heading "At 390 px" [level=2]
+  - paragraph: Narrow screens collapse the Z into one vertical column in order 1 to 4.

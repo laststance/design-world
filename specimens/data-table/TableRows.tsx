@@ -53,7 +53,7 @@ export function RecordRows({
 }: RecordRowsProps): ReactElement {
   return (
     <>
-      {records.map((record) => {
+      {records.map((record, index) => {
         const isSelected = selected.includes(record.id)
         return (
           <tr
@@ -61,7 +61,9 @@ export function RecordRows({
             data-locked={record.locked ? '' : undefined}
             data-row-id={record.id}
             data-selected={isSelected ? '' : undefined}
-            key={record.id}
+            // Key by slot index so switching pages updates the 10 existing rows in place instead of removing and
+            // re-inserting 480px of rows above the pager, which made WebKit scroll-anchor `<main>` by +480px
+            key={index}
           >
             <td className={CHECK_CELL_CLASS}>
               <TableCheckbox

@@ -7,6 +7,7 @@ import type { BlumeConfig } from 'blume'
 import type { LocalFontConfig } from 'blume/theme/fonts.ts'
 
 import { searchPopularLinks } from './components/search-dialog.ts'
+import { ATLAS_FRAGMENT_ID } from './components/site-tree.ts'
 import { agentAddressesTag } from './features/agents/agent-addresses.ts'
 import { changelogMarkdown } from './features/changelog/changelog-markdown.ts'
 import { decisionPageMarkdown } from './features/decision/decision-markdown.ts'
@@ -85,6 +86,7 @@ import {
   specimenRegistrySource,
 } from './specimens/registry-module.ts'
 import {
+  assertLeftOutSourcesApplied,
   leftOutSourcesTransform,
   projectFoldersOf,
   sourcesLeftOutOfStyles,
@@ -105,11 +107,14 @@ readChangelog(PROJECT_ROOT)
 /** Astro's root, Blume's runtime folder for this build; known once Astro sets up. */
 let runtimeFolder: string | undefined
 
-/**
- * What Astro says this build is, static or a server build; known once its configuration is done. Until then it counts
+/** What Astro says this build is, static or a server build; known once its configuration is done. Until then it counts
  * as a server build, which the build refuses: the reading that fails closed.
  */
 let buildOutput: 'static' | 'server' = 'server'
+
+/** Blume's generated style sheet paths registered for this build, and the ones the Vite transform actually matched. */
+let expectedBlumeStylesheets: readonly string[] = []
+const matchedBlumeStylesheets = new Set<string>()
 
 // theme.css holds the palette; the colours Blume's own settings take are read from it, not written twice.
 const themeStylesheet = readFileSync(
@@ -215,7 +220,9 @@ const pieceRegistry = pieceRegistrySource(
 
 // What the style sheets do not read for classes: the tests, the scripts, the test files and the documents at the
 // root, which name classes in prose and in expected values.
-const sourcesLeftOut = sourcesLeftOutOfStyles(PROJECT_ROOT)
+const sourcesLeftOut = sourcesLeftOutOfStyles(PROJECT_ROOT, {
+  hasVariants: variants.length > 0,
+})
 
 // The site's own build steps, which Blume has no setting for: a JSON file per variant (for agents), a copy of each
 // variant's still where it has one (for the stage), the specimen route, the two inline head lines (one marks <html>
@@ -229,6 +236,11 @@ const buildSteps: AstroIntegration = {
   hooks: {
     // Blume's integration comes before the site's, so its vercel.json and _headers are there by now
     'astro:build:done': ({ dir }) => {
+      // Fail loudly if leftOutSourcesTransform never matched Blume's generated style sheets during this build
+      assertLeftOutSourcesApplied(
+        matchedBlumeStylesheets,
+        expectedBlumeStylesheets,
+      )
       // The Markdown twins are written by now: each section gets every page of its own in one file
       writeSectionLlmsFiles(fileURLToPath(dir), SECTIONS)
       addSpecimenFrameRule(fileURLToPath(dir))
@@ -253,11 +265,17 @@ const buildSteps: AstroIntegration = {
       const blumeStylesheets = ['app.css', 'examples.css'].map((name) =>
         fileURLToPath(new URL(`src/generated/${name}`, config.root)),
       )
+      expectedBlumeStylesheets = blumeStylesheets
+      matchedBlumeStylesheets.clear()
       // Compared from the project's folder as Vite spells it, the disk's spelling, which may differ from the one given
       const withSourcesLeftOut = leftOutSourcesTransform(
         blumeStylesheets,
         sourcesLeftOut,
         projectFoldersOf(PROJECT_ROOT),
+        process.platform,
+        (matched): void => {
+          matchedBlumeStylesheets.add(matched)
+        },
       )
       injectRoute({
         pattern: VARIANTS_DATA_ADDRESS,
@@ -311,6 +329,12 @@ const buildSteps: AstroIntegration = {
       injectRoute({
         pattern: '/atlas',
         entrypoint: projectFile('./pages/_front-doors/atlas.astro'),
+        prerender: true,
+      })
+      // The deferred Atlas fragment that includes the hand-built "A to Z" row above the deferred area groups
+      injectRoute({
+        pattern: `/blume-nav/[version]/[locale]/${ATLAS_FRAGMENT_ID}`,
+        entrypoint: projectFile('./pages/_nav/atlas.astro'),
         prerender: true,
       })
       // A route with no page still has its island bundled, so a site without a variant has no specimen route

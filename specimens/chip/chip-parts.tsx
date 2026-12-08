@@ -5,6 +5,7 @@ import { CheckIcon } from '../shared/popup-icons.tsx'
 import {
   ACTION_CHIP_CLASS,
   FILTER_CHIP_CLASS,
+  FILTER_RING_CLASS,
   INPUT_CHIP_CLASS,
   REMOVE_BUTTON_CLASS,
 } from './class-names.ts'
@@ -49,7 +50,11 @@ export function FilterChip({
       onClick={onPress}
       type="button"
     >
-      {isSelected ? <CheckIcon className="size-3.5" /> : null}
+      {isSelected ? (
+        <CheckIcon className="size-3.5 shrink-0" />
+      ) : (
+        <span aria-hidden="true" className={FILTER_RING_CLASS} />
+      )}
       {label}
     </button>
   )

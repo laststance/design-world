@@ -68,7 +68,7 @@
         ><input id="ff-disabled" type="text" value="Spring plan" disabled />
       </div>
     </section>
-    <section class="cell">
+    <section class="cell wide">
       <h2 class="state">Read-only</h2>
       <div class="field">
         <label for="ff-readonly">Project name</label
@@ -117,6 +117,9 @@
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
     align-items: start;
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
   }
   .sp .cell {
     display: grid;

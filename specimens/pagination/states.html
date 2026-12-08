@@ -341,7 +341,7 @@
       </nav>
       <p class="note">A compact form: arrows on each side of the page count.</p>
     </section>
-    <section class="cell">
+    <section class="cell wide">
       <h2 class="state">Hover and focus held</h2>
       <nav aria-label="Pages, hover and focus held">
         <ul class="pgs">
@@ -407,11 +407,15 @@
     max-width: 37.75rem;
     color: #b3b3b3;
   }
+  /* Each cell holds a 7-part pagination row (~260px inside), so two columns begin only where both cells clear that width */
   .sp .grid {
     display: grid;
     gap: 16px;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
     align-items: start;
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
   }
   .sp .cell {
     display: grid;
@@ -511,6 +515,10 @@
     align-items: center;
     gap: 4px;
   }
+  /* Keep the held hover and focus samples clear of the 5px focus ring */
+  .sp .cell.wide .pgs {
+    gap: 8px;
+  }
   .sp .pgs a,
   .sp .pgs button {
     display: inline-flex;
@@ -564,10 +572,24 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 24px;
+    min-width: 16px;
     min-height: 44px;
     color: #d4d4d4;
     font-size: 1.25rem;
+  }
+  @media (max-width: 24rem) {
+    .sp .cell {
+      padding: 12px;
+    }
+    .sp .pgs {
+      gap: 2px;
+    }
+    .sp .cell.wide .pgs {
+      gap: 8px;
+    }
+    .sp .gap {
+      min-width: 14px;
+    }
   }
   .sp .short {
     justify-content: space-between;

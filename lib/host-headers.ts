@@ -1344,12 +1344,45 @@ function readingHasSpecimenFrameRule(
 }
 
 /**
+ * The maximum number of header rules Cloudflare Pages reads from `_headers` (its documented limit): rules past the
+ * 100th are silently ignored, which would drop a trailing `/specimens/*` framing rule or `/_astro/*` cache rule.
+ */
+const CLOUDFLARE_MAX_RULES = 100
+
+/**
+ * Counts the rules Cloudflare Pages reads from a `_headers` file.
+ *
+ * @param headersFile - The file's text.
+ * @returns How many path-headed rules Cloudflare counts.
+ */
+function cloudflareRuleCount(headersFile: string): number {
+  return headersFileRules(headersFile, CLOUDFLARE_PATH_LINE).length
+}
+
+/**
+ * Fails when a `_headers` file exceeds Cloudflare Pages' 100-rule limit ({@link CLOUDFLARE_MAX_RULES}).
+ *
+ * @param headersFile - The file's text.
+ * @throws When Cloudflare counts more than 100 rules in the file.
+ */
+function assertWithinCloudflareRuleLimit(headersFile: string): void {
+  const count = cloudflareRuleCount(headersFile)
+  // Cloudflare Pages silently ignores rules past its 100-rule limit
+  if (count > CLOUDFLARE_MAX_RULES) {
+    throw new Error(
+      `_headers has ${count} rules, over Cloudflare's ${CLOUDFLARE_MAX_RULES}-rule limit: rules past ${CLOUDFLARE_MAX_RULES} are ignored.`,
+    )
+  }
+}
+
+/**
  * Tells whether a `_headers` file lets only the site itself frame a specimen page, as Netlify and Cloudflare read it
  * ({@link headersFileRules}). Cloudflare gives a page the headers of every rule whose path matches, joining two values
  * of one header with a comma (two policies, each enforced), and a `! Name` line takes off what earlier rules set;
  * Netlify's documentation does not say what a page gets from two such rules. And the two hosts begin rules at other
  * lines: Cloudflare also at a header line whose value is a full address (`Name:https://…`), Netlify only at a path. So
- * the reading that fails closed, in both hosts' readings: a rule for the specimen pages sends a Content-Security-Policy
+ * the reading that fails closed, in both hosts' readings: the file stays within Cloudflare's 100-rule limit
+ * ({@link CLOUDFLARE_MAX_RULES}), a rule for the specimen pages sends a Content-Security-Policy
  * that no later rule for them detaches, and every policy that any rule whose path may match a specimen page sends lets
  * the site alone frame it ({@link readingHasSpecimenFrameRule}). A rule in a comment, a header under another path, or a
  * rule for the specimen pages without the policy does not count.
@@ -1367,8 +1400,9 @@ function readingHasSpecimenFrameRule(
  * ```
  */
 export function headersFileHasSpecimenFrameRule(headersFile: string): boolean {
-  return specimenRulesOfEachReading(headersFile).every(
-    readingHasSpecimenFrameRule,
+  return (
+    cloudflareRuleCount(headersFile) <= CLOUDFLARE_MAX_RULES &&
+    specimenRulesOfEachReading(headersFile).every(readingHasSpecimenFrameRule)
   )
 }
 
@@ -1492,6 +1526,7 @@ export function headersFileWithSpecimenFrameRule(headersFile: string): string {
       : `${indent}${policy.key}: ${policyWithFrameAncestorsSelf(policy.value)}`
   })
   const withRule = withPolicyKeptBySpecimenPages(lines, readings)
+  assertWithinCloudflareRuleLimit(withRule)
   // What is written has the rule in every host's reading, or the build stops on why
   if (!headersFileHasSpecimenFrameRule(withRule)) {
     throw new Error(
@@ -1871,12 +1906,15 @@ export function withImmutableAssetCacheRule(config: string): string {
 export function headersFileHasImmutableAssetCacheRule(
   headersFile: string,
 ): boolean {
-  return HEADERS_FILE_READINGS.every((pathLine) =>
-    headersFileRules(headersFile, pathLine).some(
-      (rule) =>
-        rule.path === ASTRO_ASSETS_PATH &&
-        rule.headers.some(isImmutableCacheHeader),
-    ),
+  return (
+    cloudflareRuleCount(headersFile) <= CLOUDFLARE_MAX_RULES &&
+    HEADERS_FILE_READINGS.every((pathLine) =>
+      headersFileRules(headersFile, pathLine).some(
+        (rule) =>
+          rule.path === ASTRO_ASSETS_PATH &&
+          rule.headers.some(isImmutableCacheHeader),
+      ),
+    )
   )
 }
 
@@ -1905,7 +1943,9 @@ export function headersFileWithImmutableAssetCacheRule(
     headersFile === '' || headersFile.endsWith('\n')
       ? headersFile
       : `${headersFile}\n`
-  return `${prefix}${ASTRO_CACHE_LINES}`
+  const withRule = `${prefix}${ASTRO_CACHE_LINES}`
+  assertWithinCloudflareRuleLimit(withRule)
+  return withRule
 }
 
 /**
