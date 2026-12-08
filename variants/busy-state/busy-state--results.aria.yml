@@ -1,6 +1,4 @@
 - main:
-  - heading "Busy state" [level=1]
-  - paragraph: Load the results with each marking and read what a screen reader would say about the list.
   - button "Load results"
   - text: Marking
   - radiogroup "Marking":

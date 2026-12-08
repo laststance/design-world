@@ -1,6 +1,4 @@
 - main:
-  - heading "Arc motion" [level=1]
-  - paragraph: "A card that crosses the screen on a diagonal looks mechanical on a straight path. Choose Move to play all three cards, then read the dots: each one is where the card is after another eighth of its time."
   - text: Cards
   - radiogroup "Cards":
     - radio "At rest" [checked]

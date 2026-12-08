@@ -6,8 +6,8 @@
     - combobox "Active category": Studio
     - button "Add entry"
     - paragraph: "Studio: 3 entries"
-  - status
   - button "Reset the categories"
+  - status
   - region "States":
     - heading "States" [level=2]
     - paragraph: Every state of the category control, held still and named. Use the control above to see each one as it happens.

@@ -1,7 +1,4 @@
 - main:
-  - paragraph: Keyboard mnemonics
-  - heading "Access key" [level=1]
-  - paragraph: Each menu and item shows one underlined letter. Hold Alt (Option, where the keyboard has one) and press the letter of a menu. With a menu open, press the letter of an item on its own.
   - group "Menu bar":
     - button "File"
     - button "Edit" [expanded]
@@ -32,13 +29,13 @@
   - region "On-screen keys":
     - heading "On-screen keys" [level=2]
     - button "Alt"
+    - button "Esc"
+    - button "Reset"
     - button "Key U": U
     - button "Key T": T
     - button "Key C": C
     - button "Key P": P
     - button "Key Q": Q
-    - button "Esc"
-    - button "Reset"
   - paragraph: "These letters are this demonstration's own. A page's accesskey attribute is different: the browser and the platform pick its chord, and the browsers' own documentation lists Alt, Alt+Shift, Control+Option, Control+Alt and Control+Option+Shift as the ones in use."
   - region "States":
     - heading "States" [level=2]

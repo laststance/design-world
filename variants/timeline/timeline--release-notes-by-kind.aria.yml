@@ -25,7 +25,7 @@
             - emphasis: We have been rebuilding the index lately to deliver the best speed. Please tell us if a search feels slower than before.
           - listitem:
             - strong: "Notebooks:"
-            - text: Jump between the first nine notebooks with Ctrl 1 , Ctrl 2 and so on.
+            - text: Jump between the first nine notebooks with Ctrl 1, Ctrl 2 and so on.
           - listitem:
             - strong: "Notes:"
             - text: When a note is started from

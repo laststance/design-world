@@ -1,6 +1,4 @@
 - main:
-  - heading "Accordion" [level=1]
-  - paragraph: A stack of headings that each show or hide their own section. Press a header, or Tab to it and press Enter or Space.
   - text: Panels open
   - radiogroup "Panels open":
     - radio "One at a time" [checked]

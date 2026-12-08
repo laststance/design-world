@@ -64,7 +64,7 @@ export default function ThreeDTilt(): ReactElement {
   return (
     <AppScreen>
       <div className={PAGE_CLASS}>
-        <header className="flex flex-col gap-1">
+        <header className="flex flex-col gap-1" data-specimen-head="">
           <h1 className="text-xl font-semibold text-neutral-50">3D tilt</h1>
           <p data-specimen-intro className="text-sm text-neutral-300">
             Move over the card, drag it with a finger, or focus it and press the

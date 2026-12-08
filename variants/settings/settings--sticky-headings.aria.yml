@@ -44,9 +44,9 @@
     - text: Reduce transparency Use solid backgrounds instead of frosted ones.
     - switch "Reduce transparency Use solid backgrounds instead of frosted ones."
     - heading "Shortcuts" [level=3]
-    - text: Open quick note ⌥ Space
+    - text: Open quick note Alt Space
     - button "Change"
-    - text: Hide window ⌥ H
+    - text: Hide window Alt H
     - button "Change"
     - text: Shortcuts Put every key back the way it was.
     - button "Reset shortcuts"
