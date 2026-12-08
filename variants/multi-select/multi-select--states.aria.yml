@@ -2,22 +2,8 @@
   - checkbox "Play"
   - text: Play
   - heading "Open, with choices" [level=2]
-  - paragraph: Tick or untick rows. Each choice becomes a chip in the field, and the line below counts them.
-  - group:
-    - text: Design Urgent
-    - list:
-      - listitem:
-        - checkbox "Design" [checked]
-        - text: Design
-      - listitem:
-        - checkbox "Billing"
-        - text: Billing
-      - listitem:
-        - checkbox "Urgent" [checked]
-        - text: Urgent
-      - listitem:
-        - checkbox "Archive"
-        - text: Archive
+  - paragraph: Press the field to open the list, tick or untick rows, and press Escape to close. Each choice becomes a chip in the field, and the line below counts them.
+  - button "Design Urgent"
   - paragraph
   - heading "Rest" [level=2]
   - paragraph: "Closed and empty: the placeholder says what to pick. Close and clear the field above to see it live."
