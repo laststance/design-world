@@ -67,7 +67,10 @@
       </p>
       <div class="fs">
         <nav class="sb" aria-label="Folders">
-          <div class="hd">
+          <div
+            class="hd"
+            data-width-changes="collapsing the sidebar narrows its header to a rail"
+          >
             <h3>Folders</h3>
             <label class="fold"
               ><input class="vh" type="checkbox" id="c-fold" /><span
@@ -315,10 +318,10 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
+    gap: 6px;
     min-width: 44px;
     min-height: 44px;
-    padding: 0 14px;
+    padding: 0 10px;
     border: 0;
     box-shadow: inset 0 0 0 1px #7a7a7a;
     border-radius: 10px;
@@ -343,11 +346,18 @@
     background: #2a2008;
     color: #fff;
   }
-  .sp .pick:has(input:checked)::before {
+  /* The dot is drawn on every chip, an empty ring at rest and a filled one on the chosen chip, so that a choice changes
+     no chip's width or place */
+  .sp .pick::before {
     content: '';
-    width: 8px;
-    height: 8px;
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border: 2px solid #7a7a7a;
     border-radius: 50%;
+  }
+  .sp .pick:has(input:checked)::before {
+    border-color: #f5a524;
     background: #f5a524;
   }
   .sp .pick:has(input:focus-visible) {
@@ -692,7 +702,7 @@
   /* A set of equal choices stands in one row where its card holds the whole row, and in one column below that, never two
      and one: the basis is huge under the width of the row and nothing from it on, and each choice keeps its own width. */
   .sp .row > label.pick {
-    flex: 0 1 calc((297px - 100%) * 999);
+    flex: 0 1 calc((314px - 100%) * 999);
     min-width: max-content;
   }
 

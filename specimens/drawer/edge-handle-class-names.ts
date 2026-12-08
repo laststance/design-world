@@ -7,6 +7,8 @@
  * Tailwind class has to appear whole in a source file, so the two cannot be built from one string.
  */
 
+import { twelveColumnSpans } from '../../lib/balanced-rows.ts'
+
 /** The ring of the keyboard: a white outline that stands 2px off the control. */
 const FOCUS_RING =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
@@ -45,12 +47,111 @@ export const TILE_CLASS = `group flex min-h-11 w-full cursor-pointer flex-col ga
 export const TILE_SECTION_CLASS = '@container grid gap-2'
 
 /**
- * The grid of tiles: two columns, and three once the section is 19.75rem (316px) wide. A tile of three columns takes
- * 101px at the least, which holds the longest title ("Word Orchard", 89px at 13px) on one line with the tile's
- * padding; the hub's 290px and 288px in a phone's and a tablet's window hold two columns, its 320px in a laptop's three.
+ * The grid of tiles: twelve columns whose balanced row spans divide into two tiles a row below 19.75rem (316px) and
+ * three from 19.75rem up, so no tile ever stands alone on its last row. A tile of three columns takes 101px at the
+ * least, which holds the longest title ("Word Orchard", 89px at 13px) on one line with the tile's padding.
  */
-export const TILE_GRID_CLASS =
-  'grid grid-cols-2 gap-2 @min-[19.75rem]:grid-cols-3'
+export const TILE_GRID_CLASS = 'grid grid-cols-12 gap-2'
+
+/** Whole Tailwind spans for each tile at two columns (`< 19.75rem`), kept static so Tailwind writes every rule. */
+const TILE_TWO_SPAN: Readonly<Record<number, string>> = {
+  6: 'col-span-6',
+  12: 'col-span-12',
+}
+
+/** Whole Tailwind spans for each tile at three columns (`>= 19.75rem`), kept static so Tailwind writes every rule. */
+const TILE_THREE_SPAN: Readonly<Record<number, string>> = {
+  4: '@min-[19.75rem]:col-span-4',
+  6: '@min-[19.75rem]:col-span-6',
+  12: '@min-[19.75rem]:col-span-12',
+}
+
+/** Aspect ratios for tile artwork at two columns so a full-width last tile keeps the same height as half-width tiles. */
+const TILE_TWO_ART: Readonly<Record<number, string>> = {
+  6: 'aspect-square',
+  12: 'aspect-[2/1]',
+}
+
+/** Aspect ratios for tile artwork at three columns so two-up rows match the height of three-up rows. */
+const TILE_THREE_ART: Readonly<Record<number, string>> = {
+  4: '@min-[19.75rem]:aspect-square',
+  6: '@min-[19.75rem]:aspect-[3/2]',
+  12: '@min-[19.75rem]:aspect-[2/1]',
+}
+
+/**
+ * Looks up a whole Tailwind class for one tile's balanced-row span at `columns` columns.
+ *
+ * @param index - Zero-based position of the tile.
+ * @param count - Total tiles in the grid.
+ * @param columns - Maximum tiles per row at this breakpoint.
+ * @param bySpan - Static map from twelve-column span to Tailwind class.
+ * @param fallback - Class used when `index` is out of range.
+ * @returns One static Tailwind class string.
+ */
+function spanClassAt(
+  index: number,
+  count: number,
+  columns: number,
+  bySpan: Readonly<Record<number, string>>,
+  fallback: string,
+): string {
+  const span = twelveColumnSpans(count, columns)[index]
+  return span === undefined ? fallback : (bySpan[span] ?? fallback)
+}
+
+/**
+ * Picks the twelve-column span classes for one tile in a balanced hub grid of `count` tiles, across the two-column
+ * and three-column container widths.
+ *
+ * Called by the hub panel for every tile in "Recommended for you".
+ *
+ * @param index - Zero-based position of the tile in the filtered list.
+ * @param count - Total tiles in the filtered list.
+ * @returns Space-separated Tailwind `col-span-*` classes for the `<li>`.
+ *
+ * @example
+ * ```ts
+ * tileItemClassOf(6, 7) // => 'col-span-12 @min-[19.75rem]:col-span-6'
+ * ```
+ */
+export function tileItemClassOf(index: number, count: number): string {
+  const two = spanClassAt(index, count, 2, TILE_TWO_SPAN, 'col-span-6')
+  const three = spanClassAt(
+    index,
+    count,
+    3,
+    TILE_THREE_SPAN,
+    '@min-[19.75rem]:col-span-4',
+  )
+  return `${two} ${three}`
+}
+
+/**
+ * Picks the artwork aspect-ratio classes for one tile so wider balanced-row tiles stay the same height as narrow ones.
+ *
+ * Called by the hub panel for every tile in "Recommended for you".
+ *
+ * @param index - Zero-based position of the tile in the filtered list.
+ * @param count - Total tiles in the filtered list.
+ * @returns Space-separated Tailwind aspect-ratio classes for the tile's artwork.
+ *
+ * @example
+ * ```ts
+ * tileArtAspectOf(6, 7) // => 'aspect-[2/1] @min-[19.75rem]:aspect-[3/2]'
+ * ```
+ */
+export function tileArtAspectOf(index: number, count: number): string {
+  const two = spanClassAt(index, count, 2, TILE_TWO_ART, 'aspect-square')
+  const three = spanClassAt(
+    index,
+    count,
+    3,
+    TILE_THREE_ART,
+    '@min-[19.75rem]:aspect-square',
+  )
+  return `${two} ${three}`
+}
 
 /** The title under a tile's picture: one line, at the tile's edge, so that no title breaks over two lines. */
 export const TILE_TITLE_CLASS =

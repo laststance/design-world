@@ -580,20 +580,31 @@
     box-shadow: none;
   }
 
-  /* The marks inside a pill: a check, a plus, a count, a status dot and a cross */
+  /* The marks inside a pill: a check (empty ring at rest so choosing changes no width), a plus, a count, a status dot and a cross */
   .sp .ck {
-    display: none;
+    position: relative;
+    display: inline-block;
     flex: none;
-    width: 11px;
-    height: 6px;
-    margin-top: -3px;
-    border-bottom: 2px solid currentColor;
-    border-left: 2px solid currentColor;
-    transform: rotate(-45deg);
+    width: 12px;
+    height: 12px;
+    border: 2px solid #7a7a7a;
+    border-radius: 50%;
   }
   .sp .pill.act:has(input:checked) .ck,
   .sp .pill.is-on .ck {
-    display: inline-block;
+    border-color: transparent;
+  }
+  .sp .pill.act:has(input:checked) .ck::after,
+  .sp .pill.is-on .ck::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 1px;
+    width: 10px;
+    height: 5px;
+    border-bottom: 2px solid currentColor;
+    border-left: 2px solid currentColor;
+    transform: rotate(-45deg);
   }
   .sp .plus {
     position: relative;
@@ -734,7 +745,7 @@
   /* A set of equal choices stands in one row where its card holds the whole row, and in one column below that, never two
      and one: the basis is huge under the width of the row and nothing from it on, and each choice keeps its own width. */
   .sp .row > label.pill.act {
-    flex: 0 1 calc((320px - 100%) * 999);
+    flex: 0 1 calc((358px - 100%) * 999);
     min-width: max-content;
   }
   /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): the label that draws a check box or radio answers a mouse with an ease over 150ms where motion is welcome. */

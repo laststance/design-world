@@ -94,7 +94,7 @@
       </div>
       <p class="note">Over something that cannot be used now.</p>
     </section>
-    <section class="cell">
+    <section class="cell wide">
       <h2 class="state">By element</h2>
       <p class="note">The browser picks the shape for real elements.</p>
       <div class="by">
@@ -155,6 +155,9 @@
     display: grid;
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
   }
   .sp .cell {
     display: grid;

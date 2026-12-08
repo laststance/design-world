@@ -341,7 +341,7 @@
       </nav>
       <p class="note">A compact form: arrows on each side of the page count.</p>
     </section>
-    <section class="cell">
+    <section class="cell wide">
       <h2 class="state">Hover and focus held</h2>
       <nav aria-label="Pages, hover and focus held">
         <ul class="pgs">
@@ -407,11 +407,20 @@
     max-width: 37.75rem;
     color: #b3b3b3;
   }
+  /* Each cell holds a 7-part pagination row (~260px inside), so two columns begin only where both cells clear that width */
   .sp .grid {
     display: grid;
     gap: 16px;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
     align-items: start;
+  }
+  @media (max-width: 24rem) {
+    .sp .cell {
+      padding: 12px;
+    }
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
   }
   .sp .cell {
     display: grid;
@@ -509,7 +518,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 4px;
+    gap: 2px;
   }
   .sp .pgs a,
   .sp .pgs button {
@@ -564,7 +573,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 24px;
+    min-width: 14px;
     min-height: 44px;
     color: #d4d4d4;
     font-size: 1.25rem;
