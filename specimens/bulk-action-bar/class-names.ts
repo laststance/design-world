@@ -68,10 +68,11 @@ export const SAMPLE_QUIET_OFF_CLASS =
 /**
  * The bar: it floats at the bottom centre of the window, over the end of the page, which keeps room for it. It rises in
  * and fades in (`starting:`), and sinks out and fades out while it leaves (`data-leaving`, which {@link useBarExit} sets), both
- * over the same 150 ms and only when motion is allowed.
+ * over the same 150 ms and only when motion is allowed. Its corner (15 px) is its actions' (6 px) plus the 9 px between their
+ * edges, so that the two are concentric.
  */
 export const BAR_CLASS =
-  'fixed inset-x-0 bottom-4 z-10 mx-auto flex w-[min(36rem,calc(100vw-1.5rem))] flex-wrap items-center gap-2 rounded-xl border border-white/20 bg-neutral-800 p-2 pl-4 shadow-[0_16px_48px_rgb(0_0_0/0.6)] motion-safe:transition-[opacity,translate] motion-safe:duration-150 starting:translate-y-2 starting:opacity-0 data-leaving:translate-y-2 data-leaving:opacity-0'
+  'fixed inset-x-0 bottom-4 z-10 mx-auto flex w-[min(36rem,calc(100vw-1.5rem))] flex-wrap items-center gap-2 rounded-[15px] border border-white/20 bg-neutral-800 p-2 pl-4 shadow-[0_16px_48px_rgb(0_0_0/0.6)] motion-safe:transition-[opacity,translate] motion-safe:duration-150 starting:translate-y-2 starting:opacity-0 data-leaving:translate-y-2 data-leaving:opacity-0'
 
 /** The count in the bar. */
 export const COUNT_CLASS =
@@ -108,7 +109,7 @@ export const MESSAGE_CLASS = 'min-h-5 text-sm text-neutral-300 tabular-nums'
 
 /** A sample bar in the state key: the bar's look in flow, not floating. */
 export const SAMPLE_BAR_CLASS =
-  'flex flex-wrap items-center gap-2 rounded-xl border border-white/20 bg-neutral-800 p-2 pl-4'
+  'flex flex-wrap items-center gap-2 rounded-[15px] border border-white/20 bg-neutral-800 p-2 pl-4'
 
 /** The words that stand where the list is empty. */
 export const EMPTY_CLASS =

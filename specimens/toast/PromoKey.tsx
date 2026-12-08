@@ -6,6 +6,7 @@ import type { NamedState } from '../shared/StateKeyList.tsx'
 
 import { Cup } from './Cup.tsx'
 import {
+  HIGHLIGHT_CLASS,
   SAMPLE_ACTION_CLASS,
   SAMPLE_CARD_CLASS,
   SAMPLE_CLOSE_CLASS,
@@ -44,9 +45,7 @@ function SampleCard({
           </span>
           <span>
             Try the Team plan free{' '}
-            <span className="font-bold text-violet-700">
-              for up to 14 days!
-            </span>
+            <span className={HIGHLIGHT_CLASS}>for up to 14 days!</span>
           </span>
         </span>
         <span className={`${SAMPLE_ACTION_CLASS} ${actionLook}`}>

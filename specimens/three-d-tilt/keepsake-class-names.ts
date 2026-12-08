@@ -23,11 +23,11 @@ export const KEEPSAKE_TABLE_CLASS =
  * down over it (`touch-pan-y`), since the card is tall and a page that a card traps would not scroll on a phone.
  */
 export const KEEPSAKE_STAGE_CLASS =
-  'relative aspect-[17/24] w-full max-w-[320px] touch-pan-y rounded-3xl select-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white'
+  'relative aspect-[17/24] w-full max-w-[320px] touch-pan-y rounded-[15px] select-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white'
 
 /** The shadow under the card: a soft dark plate that slides the other way from the lean. */
 export const KEEPSAKE_SHADOW_CLASS =
-  'pointer-events-none absolute inset-3 rounded-3xl bg-black/70 blur-xl'
+  'pointer-events-none absolute inset-3 rounded-[15px] bg-black/70 blur-xl'
 
 /** What lets the plate and its shadow follow a pointer, a finger or a key with a short lag, so that the lean is not a jump. */
 export const KEEPSAKE_FOLLOW_CLASS =
@@ -39,7 +39,7 @@ export const KEEPSAKE_SETTLE_CLASS =
 
 /** The card's plate: dark and glossy, with its content in three rows. */
 export const KEEPSAKE_PLATE_CLASS =
-  'absolute inset-0 flex flex-col gap-3 overflow-hidden rounded-3xl bg-neutral-900 p-4 text-neutral-100 shadow-[inset_0_1px_0_rgb(255_255_255/0.18)] ring-1 ring-white/20'
+  'absolute inset-0 flex flex-col gap-3 overflow-hidden rounded-[15px] bg-neutral-900 p-4 text-neutral-100 shadow-[inset_0_1px_0_rgb(255_255_255/0.18)] ring-1 ring-white/20'
 
 /** The top row of the plate: the small round mark at one end and the signal at the other. */
 export const KEEPSAKE_TOP_CLASS = 'flex items-center justify-between'
@@ -50,7 +50,7 @@ export const KEEPSAKE_MARK_CLASS =
 
 /** The picture on the plate: a night sky with a moon and two banks of cloud, all drawn with gradients. */
 export const KEEPSAKE_ART_CLASS =
-  'relative block flex-1 overflow-hidden rounded-2xl bg-linear-to-b from-indigo-950 via-indigo-700 to-sky-300'
+  'relative block flex-1 overflow-hidden rounded-xl bg-linear-to-b from-indigo-950 via-indigo-700 to-sky-300'
 
 /** The moon. */
 export const KEEPSAKE_MOON_CLASS =
@@ -66,7 +66,7 @@ export const KEEPSAKE_FOOT_CLASS =
 
 /** The glare that lies over the plate and moves with the lean. */
 export const KEEPSAKE_GLARE_CLASS =
-  'pointer-events-none absolute inset-0 rounded-3xl'
+  'pointer-events-none absolute inset-0 rounded-[15px]'
 
 /** The numbers under the card. */
 export const KEEPSAKE_READOUT_CLASS =

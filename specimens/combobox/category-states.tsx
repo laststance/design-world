@@ -54,7 +54,7 @@ function SampleList({
   readonly children: ReactNode
 }): ReactElement {
   return (
-    <div className="flex w-full flex-col rounded-xl border border-white/10 bg-neutral-900 p-1">
+    <div className="flex w-full flex-col rounded-[13px] border border-white/10 bg-neutral-900 p-1">
       {children}
     </div>
   )

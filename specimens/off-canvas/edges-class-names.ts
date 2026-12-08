@@ -42,9 +42,12 @@ export const LABEL_CLASS = 'mb-1 block text-sm font-medium text-neutral-200'
 export const SIDE_FORM_CLASS =
   'flex w-full shrink-0 flex-col gap-4 border-t border-white/10 bg-neutral-900 p-5 md:w-72 md:border-t-0 md:border-l'
 
-/** The frame of a picture in the state key: a small window with a ground, which its parts are drawn in. */
+/**
+ * The frame of a picture in the state key: a small window with a ground, which its parts are drawn in. Its corner (9 px)
+ * is the bottom panel's (8 px) plus its border.
+ */
 export const SAMPLE_FRAME_CLASS =
-  'relative h-24 overflow-hidden rounded-lg border border-white/15 bg-neutral-800'
+  'relative h-24 overflow-hidden rounded-[9px] border border-white/15 bg-neutral-800'
 
 /** The dimmed layer of a sample. */
 export const SAMPLE_SCRIM_CLASS = 'absolute inset-0 bg-black/55'

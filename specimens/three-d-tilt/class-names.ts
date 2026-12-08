@@ -9,7 +9,7 @@ export const PAGE_CLASS = 'flex flex-col gap-5 px-4 py-5 md:px-6'
 
 /** The panel the card stands on: the card in the middle, the numbers under it. */
 export const PANEL_CLASS =
-  'flex flex-col items-center gap-4 rounded-xl border border-white/10 bg-neutral-900/60 p-4 sm:p-6'
+  'flex flex-col items-center gap-4 rounded-2xl border border-white/10 bg-neutral-900/60 p-4 sm:p-6'
 
 /**
  * The stage of the card: an untilted box that takes the pointer and the keys, so that the card inside it can turn without
@@ -17,11 +17,11 @@ export const PANEL_CLASS =
  * card; the panel round it leaves room to scroll the page.
  */
 export const STAGE_CLASS =
-  'relative h-44 w-64 touch-none rounded-2xl select-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:h-56 sm:w-80'
+  'relative h-44 w-64 touch-none rounded-xl select-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:h-56 sm:w-80'
 
 /** The card: it fills the stage and turns inside it. */
 export const CARD_CLASS =
-  'absolute inset-0 flex flex-col justify-between overflow-hidden rounded-2xl bg-teal-900 p-4 text-white shadow-xl ring-1 ring-white/25'
+  'absolute inset-0 flex flex-col justify-between overflow-hidden rounded-xl bg-teal-900 p-4 text-white shadow-xl ring-1 ring-white/25'
 
 /**
  * The water drawn along the foot of the pass: rows of scallops, one thin line each, made by a radial gradient and no picture.
@@ -36,7 +36,7 @@ export const CARD_EASE_CLASS =
   'motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-out'
 
 /** The glare that lies over the card and follows the way it faces. */
-export const GLARE_CLASS = 'pointer-events-none absolute inset-0 rounded-2xl'
+export const GLARE_CLASS = 'pointer-events-none absolute inset-0 rounded-xl'
 
 /** The small line above the card's title. */
 export const CARD_EYEBROW_CLASS =

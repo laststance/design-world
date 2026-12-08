@@ -332,7 +332,7 @@
     border-color: #b99bf0;
   }
 
-  /* The key: each look of the arrow held still, in a card of its own */
+  /* The key: each look of the arrow held still, under a hairline */
   .os-key {
     display: grid;
     gap: 12px;
@@ -350,19 +350,17 @@
   }
   .os-states {
     display: grid;
-    gap: 12px;
+    gap: 24px 16px;
     align-items: start;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
   }
   .os-state {
     display: grid;
     gap: 12px;
     align-content: start;
     min-width: 0;
-    padding: 12px;
-    border: 1px solid #2e2e2e;
-    border-radius: 16px;
-    background: #141414;
+    padding: 12px 0 0;
+    border-top: 1px solid #2e2e2e;
     overflow-wrap: anywhere;
   }
   .os-state-name {
@@ -374,14 +372,14 @@
   .os-pic {
     display: grid;
     place-items: center;
-    min-height: 5.5rem;
-    border-radius: 4px;
+    min-height: 6rem;
+    border-radius: 22px;
     background: #5a2a86;
   }
   .os-pic.is-answered {
     align-content: center;
     gap: 12px;
-    padding: 12px;
+    padding: 10px 12px;
   }
   .os-pic-line {
     max-width: 16rem;

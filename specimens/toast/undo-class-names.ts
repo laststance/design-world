@@ -50,7 +50,7 @@ export const CLOSE_CORNER_CLASS = 'absolute end-1 top-1'
 
 /** The list of workspaces. */
 export const ROW_CLASS =
-  'flex items-center justify-between gap-3 rounded-lg border border-white/10 bg-neutral-900 px-4 py-2 text-sm text-neutral-100'
+  'flex items-center justify-between gap-3 rounded-[10px] border border-white/10 bg-neutral-900 px-4 py-2.5 text-sm text-neutral-100'
 
 /** The words of the trash: a heading with room to land the focus on, whose count keeps one width for every digit. */
 export const TRASH_HEADING_CLASS =
@@ -69,7 +69,7 @@ export const LIST_CLASS = 'flex flex-col gap-2'
  * control that removes something from a flow leaves no destructive control under the pointer after the press").
  */
 export const PLACE_CLASS =
-  'flex items-center justify-between gap-3 rounded-lg border border-dashed border-white/15 px-4 py-2 text-sm'
+  'flex items-center justify-between gap-3 rounded-[10px] border border-dashed border-white/15 px-4 py-2.5 text-sm'
 
 /** The invisible button inside a place: the height of a row's button, so that a place is as tall as a row. */
 export const PLACE_SPACER_CLASS =
@@ -82,7 +82,7 @@ export const PLACE_SPACER_CLASS =
  * moves nothing under it.
  */
 export const TRASH_CLASS =
-  'grid rounded-xl border border-dashed border-white/15 p-2'
+  'grid rounded-[19px] border border-dashed border-white/15 p-2'
 
 /** The invisible copy of four places that gives the trash its height, in the one cell the trash's list lies over. */
 export const TRASH_RESERVE_CLASS = `invisible col-start-1 row-start-1 ${LIST_CLASS}`

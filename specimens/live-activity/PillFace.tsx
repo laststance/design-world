@@ -43,33 +43,36 @@ export function PillFace({
 }: PillFaceProps): ReactElement {
   const words = PILL_WORDS[phase]
   return (
-    <div className={PILL_SHELL_CLASS}>
-      <div className={PILL_MESSAGE_CLASS}>
-        <span
-          aria-hidden="true"
-          className="wp-orb"
-          data-moving={isMoving}
-          data-phase={phase}
-        />
-        <p className={PILL_LABEL_CLASS}>
-          <span className="status-shimmer" data-moving={isMoving}>
-            {words.label}
-            {/* The dots stand only where the work is still going on */}
-            {words.isMoving ? (
-              <span
-                aria-hidden="true"
-                className="wp-dots"
-                data-moving={isMoving}
-              >
-                <i>.</i>
-                <i>.</i>
-                <i>.</i>
-              </span>
-            ) : null}
-          </span>
-        </p>
+    // The pill lays itself out by the width of this box, the live pill's and a sample's alike
+    <div className="@container">
+      <div className={PILL_SHELL_CLASS}>
+        <div className={PILL_MESSAGE_CLASS}>
+          <span
+            aria-hidden="true"
+            className="wp-orb"
+            data-moving={isMoving}
+            data-phase={phase}
+          />
+          <p className={PILL_LABEL_CLASS}>
+            <span className="status-shimmer" data-moving={isMoving}>
+              {words.label}
+              {/* The dots stand only where the work is still going on */}
+              {words.isMoving ? (
+                <span
+                  aria-hidden="true"
+                  className="wp-dots"
+                  data-moving={isMoving}
+                >
+                  <i>.</i>
+                  <i>.</i>
+                  <i>.</i>
+                </span>
+              ) : null}
+            </span>
+          </p>
+        </div>
+        {control}
       </div>
-      {control}
     </div>
   )
 }

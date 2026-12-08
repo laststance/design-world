@@ -21,7 +21,7 @@ export const WELL_PANEL_CLASS =
  * rest, solid white while a picture is dragged over it (`data-drag-over`), with the keyboard ring on focus.
  */
 export const WELL_CLASS =
-  'group relative flex cursor-pointer items-end overflow-hidden rounded-lg border border-dashed border-white/30 bg-neutral-900 p-0 text-left text-sm text-neutral-100 hover:border-white active:brightness-[0.82] data-drag-over:border-solid data-drag-over:border-white data-drag-over:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[color,background-color,border-color,filter] motion-safe:duration-150'
+  'group relative flex cursor-pointer items-end overflow-hidden rounded-[11px] border border-dashed border-white/30 bg-neutral-900 p-0 text-left text-sm text-neutral-100 hover:border-white active:brightness-[0.82] data-drag-over:border-solid data-drag-over:border-white data-drag-over:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[color,background-color,border-color,filter] motion-safe:duration-150'
 
 /** The size of a large well. */
 export const WELL_LARGE_CLASS = 'h-36 w-full'
@@ -65,7 +65,7 @@ export const WELL_PANE_CLASS = 'flex flex-col gap-2 p-3 text-xs'
 
 /** A tile of the gallery: a thumbnail over its name, with a ring on the one that is on. */
 export const WELL_TILE_CLASS =
-  'relative flex min-h-11 cursor-pointer flex-col gap-1 rounded-lg border border-white/15 bg-neutral-950 p-1.5 text-left text-xs text-neutral-100 outline-0 hover:border-white/60 active:bg-white/20 data-checked:border-white data-checked:bg-white/10 data-checked:hover:bg-white/15 data-checked:active:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+  'relative flex min-h-11 cursor-pointer flex-col gap-1 rounded-[11px] border border-white/15 bg-neutral-950 p-1.5 text-left text-xs text-neutral-100 outline-0 hover:border-white/60 active:bg-white/20 data-checked:border-white data-checked:bg-white/10 data-checked:hover:bg-white/15 data-checked:active:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
 /**
  * The thumbnail of a tile. A drawing can be as dark as the card it stands on (the harbour is 1.1 to 1 against it), so it

@@ -20,11 +20,11 @@ function RowSample({
   readonly hasRing?: boolean
 }): ReactElement {
   return (
-    <div className="rounded-xl bg-stone-950 p-2 pt-8">
+    <div className="rounded-[20px] bg-stone-950 p-2 pt-8">
       <div
         className={`relative flex min-h-14 items-center gap-3 rounded-xl px-2 ${look}`}
       >
-        <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-white/10 text-stone-200">
+        <span className="grid size-9 shrink-0 place-items-center rounded bg-white/10 text-stone-200">
           <ScreenIcon className="size-5" name="globe" />
         </span>
         <span className="flex min-w-0 flex-1 flex-col">
@@ -85,7 +85,7 @@ export const RESOURCE_STATES: readonly NamedState[] = [
     description:
       'No question was asked: the row went at once and a message with Undo stands under the list for eight seconds, longer while it is hovered or focused.',
     sample: (
-      <div className="flex items-center gap-2 rounded-xl border border-white/15 bg-stone-800 py-1 pr-1 pl-4 text-sm text-stone-100">
+      <div className="flex items-center gap-2 rounded-[13px] border border-white/15 bg-stone-800 py-1 pr-1 pl-4 text-sm text-stone-100">
         <span className="flex-1">Removed Tide tables</span>
         <span className="flex min-h-10 items-center gap-2 rounded-lg bg-amber-300 px-3 font-semibold text-stone-950">
           <ScreenIcon className="size-4" name="undo" />
@@ -112,7 +112,7 @@ export const RESOURCE_STATES: readonly NamedState[] = [
     description:
       'A list of sources at the start and what the chosen one offers at the end, each with its own Add button.',
     sample: (
-      <div className="flex overflow-hidden rounded-xl border border-white/15 bg-stone-900 text-xs text-stone-100">
+      <div className="flex overflow-hidden rounded-[13px] border border-white/15 bg-stone-900 text-xs text-stone-100">
         <div className="flex w-20 flex-col gap-1 border-r border-white/10 p-1.5">
           <span className="rounded-md bg-white/10 px-2 py-1 font-medium text-white">
             Open

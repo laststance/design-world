@@ -14,7 +14,7 @@
  * and the surface; a file that was turned away (`data-refused`) turns the edge rose.
  */
 export const WELL_SHAPE_CLASS =
-  'relative aspect-square w-full max-w-60 select-none overflow-hidden rounded-2xl border-2 border-dashed border-white/30 bg-neutral-900 text-neutral-100 data-filled:border-solid data-filled:border-white/20 data-over:border-solid data-over:border-white data-over:bg-white/10 data-refused:border-rose-400 motion-safe:transition-colors motion-safe:duration-150'
+  'relative aspect-square w-full max-w-60 select-none overflow-hidden rounded-[11px] border-2 border-dashed border-white/30 bg-neutral-900 text-neutral-100 data-filled:border-solid data-filled:border-white/20 data-over:border-solid data-over:border-white data-over:bg-white/10 data-refused:border-rose-400 motion-safe:transition-colors motion-safe:duration-150'
 
 /**
  * The real well: the shape above, and what the pointer and the keyboard add. The file input that fills it is the one

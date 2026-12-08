@@ -49,7 +49,7 @@ export const OVERLAY_BUTTON_CLASS = `absolute -inset-px cursor-pointer rounded-f
  * row, never two and one (`DESIGN.md`, "A set of equal choices or equal cards stands in one row or in one column").
  */
 export const LABELLED_BUTTON_CLASS =
-  'inline-flex min-h-14 min-w-0 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-xl border border-white/25 bg-white/10 px-2 py-1 text-sm font-medium text-neutral-50 hover:bg-white/20 active:bg-white/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white aria-pressed:border-sky-300 aria-pressed:bg-sky-900 aria-pressed:hover:bg-sky-800 aria-pressed:active:bg-sky-700 motion-safe:transition-colors motion-safe:duration-150'
+  'inline-flex min-h-14 min-w-0 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-lg border border-white/25 bg-white/10 px-2 py-1 text-sm font-medium text-neutral-50 hover:bg-white/20 active:bg-white/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white aria-pressed:border-sky-300 aria-pressed:bg-sky-900 aria-pressed:hover:bg-sky-800 aria-pressed:active:bg-sky-700 motion-safe:transition-colors motion-safe:duration-150'
 
 /** The row of the bar: the three panel buttons and the macro's own part. */
 export const BAR_ROW_CLASS =

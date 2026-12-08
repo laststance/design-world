@@ -51,8 +51,8 @@ function MiniWindow({ kind }: MiniWindowProps): ReactElement {
             )}
             <span className="h-1.5 w-8 rounded-full bg-white/30" />
           </span>
-          <span className="m-1.5 block h-3 rounded bg-white/10" />
-          <span className="m-1.5 mt-0 block h-3 rounded bg-white/10" />
+          <span className="m-1.5 block h-3 rounded-xs bg-white/10" />
+          <span className="m-1.5 mt-0 block h-3 rounded-xs bg-white/10" />
         </span>
       </span>
       {isInline ? null : (

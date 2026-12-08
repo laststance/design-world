@@ -35,11 +35,11 @@ interface RadioRowProps<Value extends string> {
 
 /**
  * The classes that stack the choices of a {@link RadioRow} in one column while the group is `data-stacked`: the choices
- * keep their own width, and the track takes the corner of a row of 54px (27px) so that a column of pills is a rounded box and
- * no oval.
+ * keep their own width, and the track takes an 11px corner so that a column of pills sits quietly inside a 12px panel
+ * without turning into an oval.
  */
 const STACKED_GROUP_CLASS =
-  'data-stacked:flex-col data-stacked:items-start data-stacked:rounded-[27px]'
+  'data-stacked:flex-col data-stacked:items-start data-stacked:rounded-[11px]'
 
 /**
  * The classes that put the setting's name above its choices while the row is `data-stacked`: a name that stood beside a
