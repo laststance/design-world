@@ -35,7 +35,7 @@
   - heading "Collapsed, focus (held on)" [level=2]
   - paragraph: The round button is the one Tab stop of a folded pill. It keeps the same blue ring, and Space or Enter unfolds the pill.
   - heading "Pressed (held on)" [level=2]
-  - paragraph: The fill goes brighter and the button sinks while the press is down.
+  - paragraph: The fill darkens and the button sinks while the press is down.
   - heading "Disabled action" [level=2]
   - paragraph: Undo is dimmed and takes no press and no focus, because nothing has changed yet.
   - heading "Selected (toggle on)" [level=2]

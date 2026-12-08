@@ -7,7 +7,7 @@
   - paragraph: "background #2c2c2c border #7cb7ff y -2 px, shadow"
   - heading "Active" [level=2]
   - button "Open project"
-  - paragraph: "background #3a3a3a border #7cb7ff y 0 px, no shadow"
+  - paragraph: "background #161616 border #7cb7ff y 0 px, no shadow"
   - heading "Disabled" [level=2]
   - button "Open project" [disabled]
   - paragraph: A disabled button has no hover effect.

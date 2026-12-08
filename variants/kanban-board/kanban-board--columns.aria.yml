@@ -42,7 +42,7 @@
         - paragraph: "The keyboard is on the card: a white outline stands off its edge."
       - listitem:
         - heading "Press" [level=3]
-        - paragraph: "A mouse button or a finger is down on the card: it turns darker and its border brighter."
+        - paragraph: "A mouse button or a finger is down on the card: it turns darker."
       - listitem:
         - heading "Disabled" [level=3]
         - paragraph: A locked card cannot be picked up. It says Locked in words and has a dashed border.
