@@ -10,6 +10,7 @@ import {
   historyMovesSoFar,
   keepSamePageHistoryInPlace,
   keepSamePageLinksInPlace,
+  replaceUnknownVariantAddress,
   selectVariant,
   selectedVariantId,
   subscribeToVariantAddress,
@@ -1516,4 +1517,72 @@ test("counts Back to the address of a place on this page that the router handed 
 
   // Assert
   expect(historyMovesSoFar() - movesBefore).toBe(1)
+})
+
+test('replaces an unknown variant query parameter with the shown fallback variant while preserving other parameters, fragment and history state', () => {
+  // Arrange
+  window.history.replaceState(
+    { index: 7 },
+    '',
+    '/atlas/components/drawer?variant=drawer--nope&utm=x#read',
+  )
+  document.documentElement.setAttribute(VARIANT_ATTRIBUTE, 'drawer--nope')
+  onTestFinished(() => {
+    document.documentElement.removeAttribute(VARIANT_ATTRIBUTE)
+    window.history.replaceState(null, '', '/')
+  })
+
+  // Act
+  const replaced = replaceUnknownVariantAddress(
+    window,
+    DRAWER_VARIANTS,
+    '/atlas/components/drawer',
+  )
+
+  // Assert
+  expect(replaced).toBe(true)
+  expect([
+    window.location.pathname + window.location.search + window.location.hash,
+    document.documentElement.getAttribute(VARIANT_ATTRIBUTE),
+    window.history.state,
+  ]).toEqual([
+    '/atlas/components/drawer?variant=drawer--overlay&utm=x#read',
+    'drawer--overlay',
+    { index: 7 },
+  ])
+})
+
+test('leaves clean URLs without a variant parameter and known variant addresses untouched', () => {
+  // Arrange
+  onTestFinished(() => {
+    document.documentElement.removeAttribute(VARIANT_ATTRIBUTE)
+    window.history.replaceState(null, '', '/')
+  })
+  window.history.replaceState(null, '', '/atlas/components/drawer')
+  document.documentElement.setAttribute(VARIANT_ATTRIBUTE, 'null')
+
+  // Act
+  const cleanReplaced = replaceUnknownVariantAddress(
+    window,
+    DRAWER_VARIANTS,
+    '/atlas/components/drawer',
+  )
+  window.history.replaceState(
+    null,
+    '',
+    '/atlas/components/drawer?variant=drawer--push',
+  )
+  document.documentElement.setAttribute(VARIANT_ATTRIBUTE, 'drawer--push')
+  const knownReplaced = replaceUnknownVariantAddress(
+    window,
+    DRAWER_VARIANTS,
+    '/atlas/components/drawer',
+  )
+
+  // Assert
+  expect([cleanReplaced, knownReplaced, window.location.search]).toEqual([
+    false,
+    false,
+    '?variant=drawer--push',
+  ])
 })

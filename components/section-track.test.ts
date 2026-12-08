@@ -4,6 +4,7 @@ import { expect, onTestFinished, test } from 'vitest'
 import {
   installSectionTracks,
   markSectionTrack,
+  scrollLeftToRevealPill,
   sidesWithMore,
 } from './section-track.ts'
 
@@ -151,4 +152,86 @@ test('stops hearing scrolls once it is removed', () => {
 
   // Assert
   expect(track.hasAttribute('data-more-before')).toBe(false)
+})
+
+test('scrolls a focused pill forward so it clears the end edge fade, clamped to the track’s maximum scroll', () => {
+  // Arrange
+  const track = {
+    left: 24,
+    right: 364,
+    scrollLeft: 0,
+    clientWidth: 340,
+    scrollWidth: 500,
+  }
+  const pillUnderEndFade = { left: 290, right: 360 }
+  const lastPillPastEnd = { left: 430, right: 520 }
+
+  // Act
+  const revealed = scrollLeftToRevealPill(track, pillUnderEndFade)
+  const clamped = scrollLeftToRevealPill(track, lastPillPastEnd)
+
+  // Assert
+  // End fade starts at 364 - 56 = 308: 360 needs 52px; maxScroll is 160
+  expect(revealed).toBe(52)
+  expect(clamped).toBe(160)
+})
+
+test('scrolls a focused pill back so it clears the start edge fade, and leaves a pill in the clear middle band alone', () => {
+  // Arrange
+  const track = {
+    left: 24,
+    right: 364,
+    scrollLeft: 80,
+    clientWidth: 340,
+    scrollWidth: 500,
+  }
+  const pillUnderStartFade = { left: 50, right: 120 }
+  const pillInClearBand = { left: 100, right: 200 }
+
+  // Act
+  const revealed = scrollLeftToRevealPill(track, pillUnderStartFade)
+  const unchanged = scrollLeftToRevealPill(track, pillInClearBand)
+
+  // Assert
+  // Start fade ends at 24 + 56 = 80: 50 needs 30px back (80 - 30 = 50)
+  expect(revealed).toBe(50)
+  expect(unchanged).toBe(80)
+})
+
+test('scrolls a section track and updates its edge marks when focus lands on a pill tucked under the end fade', () => {
+  // Arrange
+  const track = document.createElement('ul')
+  track.className = 'section-track'
+  let scrollLeft = 0
+  Object.defineProperty(track, 'scrollLeft', {
+    configurable: true,
+    get: () => scrollLeft,
+    set: (value: number) => {
+      scrollLeft = value
+    },
+  })
+  Object.defineProperty(track, 'clientWidth', { value: 340 })
+  Object.defineProperty(track, 'scrollWidth', { value: 500 })
+  Object.defineProperty(track, 'clientLeft', { value: 1 })
+  track.getBoundingClientRect = () => new DOMRect(23, 100, 342, 54)
+  const item = document.createElement('li')
+  const pill = document.createElement('a')
+  pill.href = '#read'
+  pill.textContent = 'Read'
+  pill.getBoundingClientRect = () => new DOMRect(290, 106, 70, 40)
+  item.append(pill)
+  track.append(item)
+  document.body.append(track)
+  onTestFinished(() => {
+    track.remove()
+  })
+  onTestFinished(installSectionTracks(window))
+
+  // Act
+  pill.dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
+
+  // Assert
+  expect(scrollLeft).toBe(52)
+  expect(track.hasAttribute('data-more-before')).toBe(true)
+  expect(track.hasAttribute('data-more-after')).toBe(true)
 })

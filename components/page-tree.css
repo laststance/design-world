@@ -30,10 +30,12 @@
 }
 
 /* Each level has a rank of its own, so that a group, an area and an entry are told apart by more than their place:
-   a group of the first level (Atlas, Decisions, ...) is heavy and white, an area is white at the middle weight, an
-   entry is the second grey at the regular weight, and "you are here" is white and heavy (theme.css). An area is a
-   summary inside another group's disclosure. */
-[data-blume-nav-tree] summary.blume-nav-summary {
+   a section of the first level (Decisions, Atlas, Variants, ...) is heavy and white, an area is white at the middle
+   weight, an entry is the second grey at the regular weight, and "you are here" is white and heavy (theme.css). An area
+   is a summary inside another group's disclosure. */
+[data-blume-nav-tree] summary.blume-nav-summary,
+[data-blume-nav-tree] > div > ul > li > a.blume-nav-link,
+[data-menu-tree] > ul > li > a.blume-nav-link {
   color: var(--fg);
   font-weight: 600;
 }
