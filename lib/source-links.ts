@@ -9,13 +9,29 @@ interface EntrySourcedPage extends ReadSourcedPage {
   readonly see: readonly { readonly url: string }[]
 }
 
-/** The catalog slices that cite external sources under `read` or `see`. */
+/** An external gallery listed on the Galleries index page. */
+interface GallerySourcedItem {
+  readonly url: string
+}
+
+/** A pick page holding external example links under `findIn`. */
+interface PickSourcedPage {
+  readonly file: string
+  readonly findIn: readonly { readonly url: string }[]
+}
+
+/** The catalog slices that cite external sources under `read`, `see`, `galleries` or `findIn`. */
 interface SourcedCatalog {
   readonly entries: readonly EntrySourcedPage[]
   readonly decisions: readonly ReadSourcedPage[]
   readonly systems: readonly ReadSourcedPage[]
   readonly exhibitions: readonly ReadSourcedPage[]
+  readonly galleries?: readonly GallerySourcedItem[]
+  readonly picks?: readonly PickSourcedPage[]
 }
+
+/** The content file that lists the site's galleries. */
+const GALLERIES_INDEX_FILE = 'content/galleries/index.mdx'
 
 /** One distinct source URL collected from the catalog, with every page file that cites it. */
 export interface SourceLink {
@@ -23,6 +39,14 @@ export interface SourceLink {
   readonly url: string
   /** Every content file that cites this address, sorted. */
   readonly files: readonly string[]
+}
+
+/** The HTTP response facts {@link checkSourceLinks} inspects to classify one URL. */
+export interface SourceFetchResponse {
+  /** The final HTTP status code after following redirects. */
+  readonly status: number
+  /** Value of the `cf-mitigated` response header when Cloudflare answered with a challenge. */
+  readonly cfMitigated?: string | null
 }
 
 /** The classified outcome of checking one source URL. */
@@ -33,8 +57,10 @@ export interface SourceLinkOutcome {
   readonly files: readonly string[]
   /** The final HTTP status code, or `null` when the request failed before an HTTP response arrived. */
   readonly status: number | null
-  /** Whether the source answered with a 2xx status. */
+  /** Whether the source passed the check (2xx response or a verified Cloudflare bot challenge on 403). */
   readonly ok: boolean
+  /** Whether the passing result came from a Cloudflare 403 bot-challenge header rather than a 2xx response. */
+  readonly challenged: boolean
   /** A short description of the final HTTP status or network error. */
   readonly reason: string
 }
@@ -49,10 +75,11 @@ interface CheckSourceLinksOptions {
   readonly wait?: (attempt: number) => Promise<void>
 }
 
-/** What a status classifier decides for an HTTP response code. */
+/** What a status classifier decides for an HTTP response. */
 interface StatusVerdict {
   readonly ok: boolean
   readonly retryable: boolean
+  readonly challenged: boolean
   readonly reason: string
 }
 
@@ -63,13 +90,13 @@ const DEFAULT_CONCURRENCY = 8
 const DEFAULT_RETRIES = 2
 
 /**
- * Collects every distinct source URL cited under `read` or `see` across entries, decisions, systems and exhibitions,
- * paired with every content file that cites it.
+ * Collects every distinct external URL cited under `read`, `see`, `galleries` or `findIn` across entries, decisions,
+ * systems, exhibitions, galleries and picks, paired with every content file that cites it.
  *
  * `scripts/check-source-links.ts` (`pnpm sources:links`) calls it so every distinct URL is checked once and any failure
  * names every page citing that URL.
  *
- * @param catalog - The loaded catalog (its entries, decisions, systems and exhibitions).
+ * @param catalog - The loaded catalog (its entries, decisions, systems, exhibitions, galleries and picks).
  * @returns Distinct source links sorted by URL, each with its citing files sorted.
  *
  * @example
@@ -103,6 +130,20 @@ export function collectSourceLinks(catalog: SourcedCatalog): SourceLink[] {
     record(
       page.file,
       page.read.map(({ url }) => url),
+    )
+  }
+  // Galleries live in the Galleries index frontmatter
+  if (catalog.galleries !== undefined) {
+    record(
+      GALLERIES_INDEX_FILE,
+      catalog.galleries.map(({ url }) => url),
+    )
+  }
+  // Picks hold external gallery links under findIn
+  for (const pick of catalog.picks ?? []) {
+    record(
+      pick.file,
+      pick.findIn.map(({ url }) => url),
     )
   }
   return [...filesByUrl.entries()]
@@ -165,18 +206,51 @@ export function orderByHostSpread(links: readonly SourceLink[]): SourceLink[] {
 }
 
 /**
- * Classifies an HTTP status code as passing, transiently retryable, or permanently failing.
+ * Reports whether a `cf-mitigated` header signals a Cloudflare bot challenge.
  *
- * @param status - The HTTP status code returned by the server.
- * @returns Whether the link passed, whether retrying makes sense, and a short status label.
+ * @param cfMitigated - The raw `cf-mitigated` response header, if present.
+ * @returns `true` only when the header contains the `challenge` token.
  */
-function classifyHttpStatus(status: number): StatusVerdict {
+function isCloudflareChallenge(
+  cfMitigated: string | null | undefined,
+): boolean {
+  // Missing header means the 403 came from origin access control, not a Cloudflare bot challenge
+  if (cfMitigated === null || cfMitigated === undefined) {
+    return false
+  }
+  return cfMitigated
+    .split(/[,\s]+/u)
+    .some((token) => token.toLowerCase() === 'challenge')
+}
+
+/**
+ * Classifies an HTTP response as passing, a verified Cloudflare bot challenge, transiently retryable, or permanently failing.
+ *
+ * @param response - The final HTTP status and optional `cf-mitigated` header returned by the server.
+ * @returns Whether the link passed, whether retrying makes sense, whether it was Cloudflare-challenged, and a short label.
+ */
+function classifyHttpResponse(response: SourceFetchResponse): StatusVerdict {
+  const { status, cfMitigated } = response
   // Any 2xx response after following redirects confirms the source is live
   if (status >= 200 && status < 300) {
-    return { ok: true, retryable: false, reason: `HTTP ${status}` }
+    return {
+      ok: true,
+      retryable: false,
+      challenged: false,
+      reason: `HTTP ${status}`,
+    }
+  }
+  // Cloudflare challenges non-browser clients with 403 + cf-mitigated: challenge while real browsers load the page
+  if (status === 403 && isCloudflareChallenge(cfMitigated)) {
+    return {
+      ok: true,
+      retryable: false,
+      challenged: true,
+      reason: 'HTTP 403 (Cloudflare challenge)',
+    }
   }
   const retryable = status === 408 || status === 429 || status >= 500
-  return { ok: false, retryable, reason: `HTTP ${status}` }
+  return { ok: false, retryable, challenged: false, reason: `HTTP ${status}` }
 }
 
 /**
@@ -206,7 +280,7 @@ function errorReasonOf(error: unknown): string {
  */
 async function checkOneLink(
   link: SourceLink,
-  fetchStatus: (url: string) => Promise<{ readonly status: number }>,
+  fetchStatus: (url: string) => Promise<SourceFetchResponse>,
   retries: number,
   wait?: (attempt: number) => Promise<void>,
 ): Promise<SourceLinkOutcome> {
@@ -214,15 +288,16 @@ async function checkOneLink(
   // Loop until the request succeeds, fails non-retryably, or spends all retries
   while (true) {
     try {
-      const { status } = await fetchStatus(link.url)
-      const verdict = classifyHttpStatus(status)
+      const response = await fetchStatus(link.url)
+      const verdict = classifyHttpResponse(response)
       // Return immediately when the link succeeds, cannot benefit from a retry, or has no retries left
       if (verdict.ok || !verdict.retryable || attempt >= retries) {
         return {
           url: link.url,
           files: link.files,
-          status,
+          status: response.status,
           ok: verdict.ok,
+          challenged: verdict.challenged,
           reason: verdict.reason,
         }
       }
@@ -234,6 +309,7 @@ async function checkOneLink(
           files: link.files,
           status: null,
           ok: false,
+          challenged: false,
           reason: errorReasonOf(error),
         }
       }
@@ -252,7 +328,7 @@ async function checkOneLink(
  * `scripts/check-source-links.ts` (`pnpm sources:links`) calls it against all catalog source links.
  *
  * @param links - The source links to check, in the order workers should pull them.
- * @param fetchStatus - Fetches one URL and resolves to its final HTTP status.
+ * @param fetchStatus - Fetches one URL and resolves to its final HTTP status and optional challenge header.
  * @param options - Optional concurrency, retry count and retry delay callback.
  * @returns One classified outcome per link, sorted by URL.
  *
@@ -264,7 +340,7 @@ async function checkOneLink(
  */
 export async function checkSourceLinks(
   links: readonly SourceLink[],
-  fetchStatus: (url: string) => Promise<{ readonly status: number }>,
+  fetchStatus: (url: string) => Promise<SourceFetchResponse>,
   options: CheckSourceLinksOptions = {},
 ): Promise<SourceLinkOutcome[]> {
   const concurrency = Math.max(1, options.concurrency ?? DEFAULT_CONCURRENCY)
@@ -301,7 +377,7 @@ export async function checkSourceLinks(
  *
  * @example
  * ```ts
- * formatSourceLinkReport([{ url: 'https://example.com', files: ['a.mdx'], status: 200, ok: true, reason: 'HTTP 200' }])
+ * formatSourceLinkReport([{ url: 'https://example.com', files: ['a.mdx'], status: 200, ok: true, challenged: false, reason: 'HTTP 200' }])
  * // => 'Checked 1 distinct source links: 1 ok, 0 failed.'
  * ```
  */
@@ -310,7 +386,14 @@ export function formatSourceLinkReport(
 ): string {
   const failures = outcomes.filter((outcome) => !outcome.ok)
   const passed = outcomes.length - failures.length
-  const summary = `Checked ${outcomes.length} distinct source links: ${passed} ok, ${failures.length} failed.`
+  const challenged = outcomes.filter(
+    (outcome) => outcome.ok && outcome.challenged,
+  ).length
+  const okSummary =
+    challenged > 0
+      ? `${passed} ok (${challenged} Cloudflare challenge)`
+      : `${passed} ok`
+  const summary = `Checked ${outcomes.length} distinct source links: ${okSummary}, ${failures.length} failed.`
   // When every link passed, the summary line stands alone
   if (failures.length === 0) {
     return summary

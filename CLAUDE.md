@@ -521,8 +521,10 @@ no-preference`.
     words; whoever tunes the search never reads the proof's questions or writes one.
     `check-live-site.ts` (`pnpm live production` or `pnpm live preview <branch>`; its rules in `live-site.ts`) asks the
     deployed site what it answers. `check-source-links.ts` (`pnpm sources:links`; pure logic in `lib/source-links.ts`,
-    run weekly and on demand by `.github/workflows/source-links.yml`) checks every distinct external `read` and `see` URL
-    across entries, decisions, systems and exhibitions with retries. `pnpm search:names:check`
+    run weekly and on demand by `.github/workflows/source-links.yml`) checks every distinct external `read`, `see`,
+    `galleries` and `findIn` URL across entries, decisions, systems, exhibitions, galleries and picks with retries,
+    classifying a `403` with Cloudflare's `cf-mitigated: challenge` header as a bot challenge while failing plain `403`
+    responses. `pnpm search:names:check`
     (`scripts/search-dev-set.ts --names-only`) runs right after `pnpm search:proof:check` in `build.yml`'s `search-proof`
     job and fails if any of the 26 Japanese names in `lib/search-names-questions.json` does not put its entry at rank 1.
     `daily-rebuild.ts` (`pnpm rebuild:daily`) asks Vercel for a new production build.
@@ -569,10 +571,11 @@ no-preference`.
   - `changelog.ts` reads `CHANGELOG.md` (one reader, with its own codes DW2201 to DW2206; `blume.config.ts` reads it
     at load, so a wrong line fails every command), and `changelog-draft.ts` makes the next version's section from the
     catalog.
-  - `source-ledger.ts` is the one reader of `source-ledger.json`, the ledger of destinations of the owner's tried ideas
-    and found designs (`PRODUCT_GOAL.md`, "載せるもの 2"): one row for each distinct file hash (into a variant, into a
-    check of an entry, or not brought in with a reason from a fixed list) and one for each session (its hash, its
-    manifest's hash, the entry it became). A capture of the found designs is a file with a row of its own and no session.
+  - `source-ledger.ts` is the one reader of `source-ledger.json`, the ledger of destinations of the owner's tried ideas,
+    found designs and public `laststance/mui-storybook` items (`PRODUCT_GOAL.md`, "載せるもの 2"): one row for each
+    distinct file hash (into a variant, into a check of an entry, or not brought in with a reason from a fixed list),
+    one for each session (its hash, its manifest's hash, the entry it became) and one for each of the 52 `muiStorybook`
+    items (30 layouts, 8 design tokens, 4 page examples, 10 documents). A capture of the found designs is a file with a row of its own and no session.
     It holds hashes, ids and numbers only: never a path, a file name or a sentence of the owner's.
     `pnpm sources:ledger` (`scripts/check-source-ledger.ts`, the walk in `scripts/source-ledger-walk.ts`) runs on the
     owner's machine, walks the sessions and the found designs (the copy in `Web UI/` of the main checkout, else
@@ -582,10 +585,12 @@ no-preference`.
     file has a hash the ledger records). A variant of a trial or of a found design names the file that stands for its idea, or its
     session, by `sourceHash`, and a new idea's file gets its row before the variant is written.
   - `inventory.ts` is the one reader of `inventory.json`, the list of the world's interface names in the order of how
-    many sources hold them (`PRODUCT_GOAL.md`, "載せるもの 3"). A row has a name, its other spellings, one of the goal's
+    many sources hold them (`PRODUCT_GOAL.md`, "載せるもの 3"), together with `unreadableSources` recording candidate
+    galleries whose pages refused scripts or held no English taxonomy. A row has a name, its other spellings, one of the goal's
     thirteen categories and the pages of the sources that hold it: names and addresses only, never a definition or a
     sentence of a source. A row's destination is never stored: `destinationsOf` finds the live entries whose title or
-    other name is a name of the row. `inventory.test.ts` counts the file (rows, rows of each category, rows with a
+    other name matches a name of the row (an all-caps acronym such as `CART` matches only an all-caps name, never an
+    ordinary word like `Cart`). `inventory.test.ts` counts the file (rows, rows of each category, rows with a
     destination) and fails on a row twice, on a name two rows share, on a live entry no row names and on a NameThatUI
     name that is no row. The file stands among the paths Tailwind leaves out (`sourcesLeftOutOfStyles`): its names
     (`container`, `table`) would write rules. A new row is a new line of the file made from the sources, never a name
