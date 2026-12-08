@@ -1,7 +1,8 @@
 ---
 /**
- * The Galleries page's list of picks: each kind of screen as a row that opens its pick page, with the pick in one
- * sentence under the title.
+ * The Galleries page's list of picks: each kind of screen as a tile, its key art ({@link PickArt}) and its title in one
+ * link that opens its pick page, with the pick in one sentence under the tile. The art is drawn for the site and is
+ * never another site's screen.
  *
  * Registered as an MDX component in components.ts and used in content/galleries/index.mdx; Blume renders it at build
  * time. The page's Markdown copy comes from its serializer, {@link pickRowsMarkdown}.
@@ -12,14 +13,104 @@
  * ```
  */
 import { loadCatalog } from '../../lib/catalog.ts'
-import LinkRows from '../indexes/LinkRows.astro'
-import { CHOOSE_A_PICK, pickListRows } from './gallery-lists.ts'
+import { NOTHING_PUBLISHED } from '../indexes/index-lists.ts'
+import { CHOOSE_A_PICK, pickTiles } from './gallery-lists.ts'
+import PickArt from './PickArt.astro'
 
-const rows = pickListRows(loadCatalog())
+const tiles = pickTiles(loadCatalog())
 ---
 
-<LinkRows rows={rows}>
-  <p class="list-lead" slot="lead">
-    {CHOOSE_A_PICK}
-  </p>
-</LinkRows>
+<div class="not-prose">
+  {tiles.length > 0 ? (
+    <>
+      <p class="list-lead">{CHOOSE_A_PICK}</p>
+      <ul class="pick-tiles">
+        {tiles.map((tile) => (
+          <li class="pick-tile" data-pick-id={tile.id}>
+            <a class="pick-tile-link" href={tile.address}>
+              <PickArt slug={tile.id} />
+              <span class="pick-tile-title">{tile.title}</span>
+            </a>
+            <p class="pick-tile-note">{tile.description}</p>
+          </li>
+        ))}
+      </ul>
+    </>
+  ) : (
+    <p class="empty">{NOTHING_PUBLISHED}</p>
+  )}
+</div>
+
+<style>
+  /* The tiles: two across on a phone, as many as fit from 40rem, each a picture and a title in one link, its sentence
+     under it. A tile under the pointer underlines its title; under the press it darkens as a button does. */
+  .pick-tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+    gap: var(--space-32) var(--space-16);
+    margin: var(--space-24) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 40rem) {
+    .pick-tiles {
+      grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+      gap: var(--space-40) var(--space-24);
+    }
+  }
+
+  .pick-tile {
+    display: grid;
+    gap: var(--space-8);
+    align-content: start;
+    margin: 0;
+    padding: 0;
+  }
+
+  .pick-tile-link {
+    display: grid;
+    gap: var(--space-10);
+    color: var(--fg);
+    text-decoration: none;
+  }
+
+  .pick-tile-title {
+    font-size: var(--type-lead);
+    font-weight: 500;
+    line-height: 1.4;
+    text-wrap: balance;
+  }
+
+  @media (hover: hover) {
+    .pick-tile-link:hover .pick-tile-title {
+      text-decoration: underline;
+      text-decoration-color: var(--fg-3);
+      text-underline-offset: 3px;
+    }
+  }
+
+  .pick-tile-link:active {
+    filter: brightness(var(--press-brightness));
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .pick-tile-link {
+      transition: filter var(--dur-hint) ease-out;
+    }
+  }
+
+  .pick-tile-note {
+    margin: 0;
+    color: var(--fg-2);
+    font-size: var(--type-ui);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  .empty {
+    margin: var(--space-24) 0 0;
+    color: var(--fg-2);
+    font-size: var(--type-lead);
+  }
+</style>

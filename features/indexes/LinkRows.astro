@@ -10,7 +10,7 @@
  * Rendered by {@link LiveContents}, {@link DecisionLinks} and {@link AreaEntries} while their pages render; they only
  * ever pass live areas and entries the build publishes. {@link LicenceLinks} renders it too, for the licence page's
  * links, which lead out of the site, and so do the Galleries page's two lists and a pick's list of parts (`details`
- * give a gallery's row its two further lines). {@link AgentAddresses} uses it for the files an agent reads, which a
+ * give a gallery's row its two further lines, and `category` its kind, which the Galleries page's filter reads). {@link AgentAddresses} uses it for the files an agent reads, which a
  * row marks `isFile` so that the client router leaves them to the browser.
  *
  * @example
@@ -41,6 +41,8 @@ interface Props {
     }[]
     /** Whether the row leads to a file (Markdown, JSON, plain text) that the client router must not try to swap in. */
     readonly isFile?: boolean
+    /** A kind the row is of, which a filter over the list reads (`data-category`); none for a list with no filter. */
+    readonly category?: string
   }[]
   /** How many columns the list has from 48rem: one (the default) or two; a phone has one always. */
   columns?: 1 | 2
@@ -56,7 +58,11 @@ const items = linkRowLayouts(rows, columns)
       <slot name="lead" />
       <ul class="link-rows" data-columns={columns}>
         {items.map(({ row, rowStyle, isFirstRow }) => (
-          <li data-first-row={isFirstRow ? '' : undefined} style={rowStyle}>
+          <li
+            data-category={row.category}
+            data-first-row={isFirstRow ? '' : undefined}
+            style={rowStyle}
+          >
             {/* The words alone are shared with the page: the link, whose target is the whole row, takes a press always */}
             <a
               href={row.address}
