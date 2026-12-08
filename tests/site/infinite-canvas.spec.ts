@@ -5,7 +5,9 @@ import type { Locator, Page } from '@playwright/test'
 
 import { axeResultsOf } from './axe-results.ts'
 import { hitAreaOf } from './hit-area.ts'
+import { swipe } from './swipe.ts'
 import { pressTab } from './tab-key.ts'
+import { touchPointers } from './touch-gesture.ts'
 
 /** The page of the whiteboard specimen, which the tests open on their own. */
 const BOARD_PAGE = '/specimens/infinite-canvas--whiteboard'
@@ -1274,143 +1276,98 @@ test(
 test.describe('with a touch screen', () => {
   test.use({ hasTouch: true, viewport: { width: 390, height: 844 } })
 
-  /**
-   * Puts fingers on the page through the browser's own touch input, which a Playwright tap cannot hold down and move.
-   * The browser turns the touches into pointer events of type touch, and into a scroll where the page allows one.
-   *
-   * @param page - The page.
-   * @returns The fingers: put them down, move them, lift them all.
-   */
-  async function fingers(page: Page): Promise<{
-    down: (points: { x: number; y: number }[]) => Promise<void>
-    move: (points: { x: number; y: number }[]) => Promise<void>
-    up: () => Promise<void>
-  }> {
-    const session = await page.context().newCDPSession(page)
-    const touchPoints = (
-      points: { x: number; y: number }[],
-    ): { x: number; y: number; id: number }[] =>
-      points.map(({ x, y }, id) => ({ x, y, id }))
-    return {
-      down: async (points): Promise<void> => {
-        await session.send('Input.dispatchTouchEvent', {
-          type: 'touchStart',
-          touchPoints: touchPoints(points),
-        })
-      },
-      move: async (points): Promise<void> => {
-        await session.send('Input.dispatchTouchEvent', {
-          type: 'touchMove',
-          touchPoints: touchPoints(points),
-        })
-      },
-      up: async (): Promise<void> => {
-        await session.send('Input.dispatchTouchEvent', {
-          type: 'touchEnd',
-          touchPoints: [],
-        })
-      },
+  test('one finger dragging the empty canvas pans it, and the state says Panning while the finger is down', async ({
+    page,
+  }) => {
+    // Arrange
+    await openBoard(page)
+    const touch = touchPointers(page)
+    const canvasBox = await boxOf(canvasOf(page))
+    const start = { x: canvasBox.x + 200, y: canvasBox.y + 300 }
+    let phaseOnTheWay: string | null = null
+
+    // Act
+    await touch.down([start])
+    // The finger travels in eight small steps, as a hand does
+    for (let step = 1; step <= 8; step += 1) {
+      await touch.move([{ x: start.x - step * 10, y: start.y - step * 5 }])
     }
-  }
+    phaseOnTheWay = await phaseOf(page)
+    await touch.up()
 
-  test(
-    'one finger dragging the empty canvas pans it, and the state says Panning while the finger is down',
-    { tag: '@chromium' },
-    async ({ page }) => {
-      // Arrange
-      await openBoard(page)
-      const touch = await fingers(page)
-      const canvasBox = await boxOf(canvasOf(page))
-      const start = { x: canvasBox.x + 200, y: canvasBox.y + 300 }
-      let phaseOnTheWay: string | null = null
+    // Assert
+    expect(phaseOnTheWay).toBe('Panning')
+    expect(await cameraOf(page)).toEqual({ x: -80, y: -40, zoom: 1 })
+    await expect(page.getByRole('status')).toHaveText(
+      'View: top left at 80, 40, zoom 100%.',
+    )
+  })
 
-      // Act
-      await touch.down([start])
-      // The finger travels in eight small steps, as a hand does
-      for (let step = 1; step <= 8; step += 1) {
-        await touch.move([{ x: start.x - step * 10, y: start.y - step * 5 }])
-      }
-      phaseOnTheWay = await phaseOf(page)
-      await touch.up()
+  test('one finger dragging a note moves the note and not the view', async ({
+    page,
+  }) => {
+    // Arrange
+    await openBoard(page)
+    const touch = touchPointers(page)
+    const note = shipNoteOf(page)
+    const start = await centerOf(note)
 
-      // Assert
-      expect(phaseOnTheWay).toBe('Panning')
-      expect(await cameraOf(page)).toEqual({ x: -80, y: -40, zoom: 1 })
-      await expect(page.getByRole('status')).toHaveText(
-        'View: top left at 80, 40, zoom 100%.',
-      )
-    },
-  )
+    // Act
+    await touch.down([start])
+    // The finger travels in six small steps, as a hand does
+    for (let step = 1; step <= 6; step += 1) {
+      await touch.move([{ x: start.x + step * 8, y: start.y + step * 8 }])
+    }
+    const statusOnTheWay = await note.getAttribute('data-status')
+    await touch.up()
 
-  test(
-    'one finger dragging a note moves the note and not the view',
-    { tag: '@chromium' },
-    async ({ page }) => {
-      // Arrange
-      await openBoard(page)
-      const touch = await fingers(page)
-      const note = shipNoteOf(page)
-      const start = await centerOf(note)
+    // Assert
+    expect(statusOnTheWay).toBe('dragging')
+    await expect(note).toHaveAttribute('style', /translate\(68px, 76px\)/u)
+    expect(await cameraOf(page)).toEqual({ x: 0, y: 0, zoom: 1 })
+    await expect(page.getByRole('status')).toHaveText(
+      'Moved Sticky note: Ship the draft to 68, 76.',
+    )
+  })
 
-      // Act
-      await touch.down([start])
-      // The finger travels in six small steps, as a hand does
-      for (let step = 1; step <= 6; step += 1) {
-        await touch.move([{ x: start.x + step * 8, y: start.y + step * 8 }])
-      }
-      const statusOnTheWay = await note.getAttribute('data-status')
-      await touch.up()
+  test('two fingers pinching out zoom the view about the middle between them, and pinching in zooms back out', async ({
+    page,
+  }) => {
+    // Arrange
+    await openBoard(page)
+    const touch = touchPointers(page)
+    const canvasBox = await boxOf(canvasOf(page))
+    const middle = { x: canvasBox.x + 195, y: canvasBox.y + 250 }
+    const fingersAt = (half: number): { x: number; y: number }[] => [
+      { x: middle.x - half, y: middle.y },
+      { x: middle.x + half, y: middle.y },
+    ]
 
-      // Assert
-      expect(statusOnTheWay).toBe('dragging')
-      await expect(note).toHaveAttribute('style', /translate\(68px, 76px\)/u)
-      expect(await cameraOf(page)).toEqual({ x: 0, y: 0, zoom: 1 })
-      await expect(page.getByRole('status')).toHaveText(
-        'Moved Sticky note: Ship the draft to 68, 76.',
-      )
-    },
-  )
+    // Act
+    await touch.down(fingersAt(40))
+    // The fingers move apart in eight small steps
+    for (let step = 1; step <= 8; step += 1) {
+      await touch.move(fingersAt(40 + step * 8))
+    }
+    await touch.up()
+    const pinchedOut = await cameraOf(page)
+    await touch.down(fingersAt(104))
+    // The fingers close in eight small steps
+    for (let step = 1; step <= 8; step += 1) {
+      await touch.move(fingersAt(104 - step * 8))
+    }
+    await touch.up()
 
-  test(
-    'two fingers pinching out zoom the view about the middle between them, and pinching in zooms back out',
-    { tag: '@chromium' },
-    async ({ page }) => {
-      // Arrange
-      await openBoard(page)
-      const touch = await fingers(page)
-      const canvasBox = await boxOf(canvasOf(page))
-      const middle = { x: canvasBox.x + 195, y: canvasBox.y + 250 }
-      const fingersAt = (half: number): { x: number; y: number }[] => [
-        { x: middle.x - half, y: middle.y },
-        { x: middle.x + half, y: middle.y },
-      ]
-
-      // Act
-      await touch.down(fingersAt(40))
-      // The fingers move apart in eight small steps
-      for (let step = 1; step <= 8; step += 1) {
-        await touch.move(fingersAt(40 + step * 8))
-      }
-      await touch.up()
-      const pinchedOut = await cameraOf(page)
-      await touch.down(fingersAt(104))
-      // The fingers close in eight small steps
-      for (let step = 1; step <= 8; step += 1) {
-        await touch.move(fingersAt(104 - step * 8))
-      }
-      await touch.up()
-
-      // Assert
-      expect(pinchedOut.zoom).toBe(2.6)
-      // The place of the plane that was under the middle is still under it
-      expect((195 - pinchedOut.x) / pinchedOut.zoom).toBeCloseTo(195, 0)
-      expect((250 - pinchedOut.y) / pinchedOut.zoom).toBeCloseTo(250, 0)
-      expect((await cameraOf(page)).zoom).toBeCloseTo(1, 1)
-      await expect(page.locator('[data-zoom-level]')).toHaveText(
-        /^Zoom (99|100|101)%$/u,
-      )
-    },
-  )
+    // Assert
+    expect(pinchedOut.zoom).toBe(2.6)
+    // The place of the plane that was under the middle is still under it
+    expect((195 - pinchedOut.x) / pinchedOut.zoom).toBeCloseTo(195, 0)
+    expect((250 - pinchedOut.y) / pinchedOut.zoom).toBeCloseTo(250, 0)
+    expect((await cameraOf(page)).zoom).toBeCloseTo(1, 1)
+    await expect(page.locator('[data-zoom-level]')).toHaveText(
+      /^Zoom (99|100|101)%$/u,
+    )
+  })
 
   test('a tap on a note selects it, a tap on the empty canvas lets go, and a tap on Add note adds a note in view', async ({
     page,
@@ -1513,33 +1470,25 @@ test.describe('with a touch screen', () => {
     await expect(ellipse).toHaveAttribute('aria-pressed', 'true')
   })
 
+  // Stays @chromium: verifying that touch-action stops native page scrolling on the canvas while allowing it on the heading requires Chromium's DevTools touch input
   test(
     'a finger on the canvas pans it and does not scroll the page, while a finger on the heading above scrolls the page',
     { tag: '@chromium' },
     async ({ page }) => {
       // Arrange
       await openBoard(page)
-      const touch = await fingers(page)
       const canvasBox = await boxOf(canvasOf(page))
       const scrollTopOf = async (): Promise<number> =>
         page.locator('main').evaluate((element) => element.scrollTop)
 
       // Act
-      await touch.down([{ x: canvasBox.x + 200, y: canvasBox.y + 300 }])
-      // The finger travels up the canvas in eight small steps
-      for (let step = 1; step <= 8; step += 1) {
-        await touch.move([
-          { x: canvasBox.x + 200, y: canvasBox.y + 300 - step * 20 },
-        ])
-      }
-      await touch.up()
+      await swipe(
+        page,
+        { x: canvasBox.x + 200, y: canvasBox.y + 300 },
+        { x: 0, y: -160 },
+      )
       const scrolledByCanvas = await scrollTopOf()
-      await touch.down([{ x: 200, y: 300 }])
-      // The finger travels up the page in eight small steps
-      for (let step = 1; step <= 8; step += 1) {
-        await touch.move([{ x: 200, y: 300 - step * 20 }])
-      }
-      await touch.up()
+      await swipe(page, { x: 200, y: 300 }, { x: 0, y: -160 })
 
       // Assert
       expect(scrolledByCanvas).toBe(0)

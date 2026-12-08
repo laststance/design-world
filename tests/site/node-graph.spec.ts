@@ -3,7 +3,9 @@ import type { Locator, Page } from '@playwright/test'
 
 import { axeResultsOf } from './axe-results.ts'
 import { hitAreaOf, measureHitAreas } from './hit-area.ts'
+import { swipe } from './swipe.ts'
 import { pressTab } from './tab-key.ts'
+import { touchPointers } from './touch-gesture.ts'
 
 /** The page of the node graph specimen, which the tests open on its own. */
 const GRAPH_PAGE = '/specimens/node-graph--canvas'
@@ -1325,41 +1327,6 @@ test('Tab to a node that is half outside the sideways scroller at 390 px slides 
 test.describe('with a touch screen', () => {
   test.use({ hasTouch: true, viewport: { width: 390, height: 844 } })
 
-  /**
-   * Starts a finger on the page through the browser's own touch input, which a Playwright tap cannot hold down and
-   * move. The browser turns the touches into pointer events of type touch.
-   *
-   * @param page - The page.
-   * @returns The finger: put it down, move it, lift it.
-   */
-  async function finger(page: Page): Promise<{
-    down: (x: number, y: number) => Promise<void>
-    move: (x: number, y: number) => Promise<void>
-    up: () => Promise<void>
-  }> {
-    const session = await page.context().newCDPSession(page)
-    return {
-      down: async (x, y): Promise<void> => {
-        await session.send('Input.dispatchTouchEvent', {
-          type: 'touchStart',
-          touchPoints: [{ x, y }],
-        })
-      },
-      move: async (x, y): Promise<void> => {
-        await session.send('Input.dispatchTouchEvent', {
-          type: 'touchMove',
-          touchPoints: [{ x, y }],
-        })
-      },
-      up: async (): Promise<void> => {
-        await session.send('Input.dispatchTouchEvent', {
-          type: 'touchEnd',
-          touchPoints: [],
-        })
-      },
-    }
-  }
-
   test('a tap on one port and a tap on another joins them with a line, which is how a line is drawn with a finger without dragging', async ({
     page,
   }) => {
@@ -1379,82 +1346,93 @@ test.describe('with a touch screen', () => {
     await expect(phaseOf(page)).toHaveText('Connected')
   })
 
+  test('a finger drags from an output port to an input port and joins them, and a drag onto a taken input is refused with the reason', async ({
+    page,
+  }) => {
+    // Arrange
+    await openGraph(page)
+    const touch = touchPointers(page)
+    const from = await centerOf(portOf(page, 'tone-2:out'))
+    const toFree = await centerOf(portOf(page, 'mix-1:b'))
+    const toTaken = await centerOf(portOf(page, 'mix-1:a'))
+
+    // Act
+    await touch.down([from])
+    // The finger travels to the taken input in ten small steps, as a hand does
+    for (let step = 1; step <= 10; step += 1) {
+      await touch.move([
+        {
+          x: from.x + ((toTaken.x - from.x) * step) / 10,
+          y: from.y + ((toTaken.y - from.y) * step) / 10,
+        },
+      ])
+    }
+    const phaseOverTaken = await phaseOf(page).textContent()
+    await touch.up()
+    const refusal = await statusOf(page).textContent()
+    await touch.down([from])
+    // Then to the free input
+    for (let step = 1; step <= 10; step += 1) {
+      await touch.move([
+        {
+          x: from.x + ((toFree.x - from.x) * step) / 10,
+          y: from.y + ((toFree.y - from.y) * step) / 10,
+        },
+      ])
+    }
+    const phaseOverFree = await phaseOf(page).textContent()
+    await touch.up()
+
+    // Assert
+    expect(phaseOverTaken).toBe('Refused drop target')
+    expect(refusal).toBe(
+      'Refused. Mix 1 input A already has a line, and an input takes only one. Delete that line first.',
+    )
+    expect(phaseOverFree).toBe('Valid drop target')
+    expect(await lineIds(page)).toEqual(['line-1', 'line-2', 'line-3'])
+    await expect(statusOf(page)).toHaveText(
+      'Joined Tone 2 output to Mix 1 input B.',
+    )
+  })
+
+  test('a finger drags a node by its title and the lines follow it', async ({
+    page,
+  }) => {
+    // Arrange
+    await openGraph(page)
+    const touch = touchPointers(page)
+    const title = await centerOf(titleOf(page, 'tone-2'))
+
+    // Act
+    await touch.down([title])
+    // The finger travels right and up in eight small steps
+    for (let step = 1; step <= 8; step += 1) {
+      await touch.move([{ x: title.x + step * 10, y: title.y - step * 5 }])
+    }
+    await touch.up()
+    const afterNodeDrag = (await nodePlaces(page))['tone-2']
+
+    // Assert
+    expect(afterNodeDrag).toEqual({ x: 102, y: 128 })
+    expect(Object.values(await nodePlaces(page)).length).toBe(4)
+  })
+
+  // Stays @chromium: proving that a finger on the bare canvas triggers native sideways scrolling requires Chromium's DevTools touch input
   test(
-    'a finger drags from an output port to an input port and joins them, and a drag onto a taken input is refused with the reason',
+    'a finger on the bare canvas scrolls the canvas sideways and drags nothing',
     { tag: '@chromium' },
     async ({ page }) => {
       // Arrange
       await openGraph(page)
-      const touch = await finger(page)
-      const from = await centerOf(portOf(page, 'tone-2:out'))
-      const toFree = await centerOf(portOf(page, 'mix-1:b'))
-      const toTaken = await centerOf(portOf(page, 'mix-1:a'))
-
-      // Act
-      await touch.down(from.x, from.y)
-      // The finger travels to the taken input in ten small steps, as a hand does
-      for (let step = 1; step <= 10; step += 1) {
-        await touch.move(
-          from.x + ((toTaken.x - from.x) * step) / 10,
-          from.y + ((toTaken.y - from.y) * step) / 10,
-        )
-      }
-      const phaseOverTaken = await phaseOf(page).textContent()
-      await touch.up()
-      const refusal = await statusOf(page).textContent()
-      await touch.down(from.x, from.y)
-      // Then to the free input
-      for (let step = 1; step <= 10; step += 1) {
-        await touch.move(
-          from.x + ((toFree.x - from.x) * step) / 10,
-          from.y + ((toFree.y - from.y) * step) / 10,
-        )
-      }
-      const phaseOverFree = await phaseOf(page).textContent()
-      await touch.up()
-
-      // Assert
-      expect(phaseOverTaken).toBe('Refused drop target')
-      expect(refusal).toBe(
-        'Refused. Mix 1 input A already has a line, and an input takes only one. Delete that line first.',
-      )
-      expect(phaseOverFree).toBe('Valid drop target')
-      expect(await lineIds(page)).toEqual(['line-1', 'line-2', 'line-3'])
-      await expect(statusOf(page)).toHaveText(
-        'Joined Tone 2 output to Mix 1 input B.',
-      )
-    },
-  )
-
-  test(
-    'a finger drags a node by its title and the lines follow it, while a finger on the bare canvas scrolls the canvas and drags nothing',
-    { tag: '@chromium' },
-    async ({ page }) => {
-      // Arrange
-      await openGraph(page)
-      const touch = await finger(page)
       const scroller = page.locator('[data-specimen-overlay]')
-      const title = await centerOf(titleOf(page, 'tone-2'))
+      const beforePlaces = await nodePlaces(page)
       const ground = await centerOf(page.locator('[data-node-id="tone-2"]'))
 
       // Act
-      await touch.down(title.x, title.y)
-      // The finger travels right and down in eight small steps
-      for (let step = 1; step <= 8; step += 1) {
-        await touch.move(title.x + step * 10, title.y - step * 5)
-      }
-      await touch.up()
-      const afterNodeDrag = (await nodePlaces(page))['tone-2']
-      await touch.down(300, ground.y + 60)
-      // A finger sweeps left along the empty ground
-      for (let step = 1; step <= 12; step += 1) {
-        await touch.move(300 - step * 20, ground.y + 60)
-      }
-      await touch.up()
+      await swipe(page, { x: 300, y: ground.y + 60 }, { x: -240, y: 0 })
 
       // Assert
-      expect(afterNodeDrag).toEqual({ x: 102, y: 128 })
-      expect(Object.values(await nodePlaces(page)).length).toBe(4)
+      expect(await nodePlaces(page)).toEqual(beforePlaces)
       await expect
         .poll(async () => scroller.evaluate((element) => element.scrollLeft))
         .toBeGreaterThan(50)

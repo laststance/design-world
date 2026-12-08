@@ -4,6 +4,7 @@ import type { Locator, Page } from '@playwright/test'
 import { axeResultsOf } from './axe-results.ts'
 import { hitAreaOf, measureHitAreas } from './hit-area.ts'
 import { pressTab } from './tab-key.ts'
+import { touchDrag } from './touch-gesture.ts'
 
 /** The page of the data grid specimen, which the tests open on its own. */
 const GRID_PAGE = '/specimens/data-grid--editable-records'
@@ -1549,46 +1550,28 @@ test.describe('with a touch screen', () => {
     )
   })
 
-  // A finger's drag is sent through Chromium's DevTools protocol, which the other browsers lack
-  test(
-    'a finger resizes a column by its handle, which has a hit area of 44 by 44 px or more',
-    { tag: '@chromium' },
-    async ({ page }) => {
-      // Arrange
-      await openGrid(page)
-      const handle = page.locator('[data-resize-handle="item"]')
-      const area = await hitAreaOf(handle)
-      const before = (await boxOf(headerOf(page, 'item'))).width
-      const handleBox = await boxOf(handle)
-      const x = handleBox.x + handleBox.width / 2
-      const y = handleBox.y + handleBox.height / 2
-      const client = await page.context().newCDPSession(page)
+  test('a finger resizes a column by its handle, which has a hit area of 44 by 44 px or more', async ({
+    page,
+  }) => {
+    // Arrange
+    await openGrid(page)
+    const handle = page.locator('[data-resize-handle="item"]')
+    const area = await hitAreaOf(handle)
+    const before = (await boxOf(headerOf(page, 'item'))).width
+    const handleBox = await boxOf(handle)
+    const x = handleBox.x + handleBox.width / 2
+    const y = handleBox.y + handleBox.height / 2
 
-      // Act
-      await client.send('Input.dispatchTouchEvent', {
-        type: 'touchStart',
-        touchPoints: [{ x, y }],
-      })
-      // The finger moves 60 px to the right in three steps
-      for (const step of [20, 40, 60]) {
-        await client.send('Input.dispatchTouchEvent', {
-          type: 'touchMove',
-          touchPoints: [{ x: x + step, y }],
-        })
-      }
-      await client.send('Input.dispatchTouchEvent', {
-        type: 'touchEnd',
-        touchPoints: [],
-      })
+    // Act
+    await touchDrag(page, { x, y }, { x: x + 60, y }, 3)
 
-      // Assert
-      expect(area?.hit.width).toBeGreaterThanOrEqual(44)
-      expect(area?.hit.height).toBeGreaterThanOrEqual(44)
-      expect(before).toBe(168)
-      await expect(statusOf(page)).toHaveText('Item column is 228 px wide.')
-      expect((await boxOf(headerOf(page, 'item'))).width).toBe(228)
-    },
-  )
+    // Assert
+    expect(area?.hit.width).toBeGreaterThanOrEqual(44)
+    expect(area?.hit.height).toBeGreaterThanOrEqual(44)
+    expect(before).toBe(168)
+    await expect(statusOf(page)).toHaveText('Item column is 228 px wide.')
+    expect((await boxOf(headerOf(page, 'item'))).width).toBe(228)
+  })
 })
 
 // One test for each screen the touch rule walks: a phone, a tablet and a small laptop

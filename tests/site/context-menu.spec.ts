@@ -198,6 +198,7 @@ test.describe('on a phone', () => {
     viewport: { width: 390, height: 844 },
   })
 
+  // Stays @chromium: verifying 44 px coarse-pointer menuitem height requires (any-pointer: coarse), which desktop Firefox lacks without Firefox launch preferences
   test(
     'every entry of the menu of a file and of the empty space is 44px tall under a finger, since the menus arrive shut and the sweeps of every page never open them',
     { tag: '@chromium' },

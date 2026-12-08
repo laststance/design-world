@@ -3,6 +3,7 @@ import type { Page } from '@playwright/test'
 
 import { axeResultsOf } from './axe-results.ts'
 import { measureHitAreas } from './hit-area.ts'
+import { touchPointers } from './touch-gesture.ts'
 
 /** The four specimens of the colour and miscellany group that need script: the others are markup and style alone. */
 const DARK_MODE_PAGE = '/specimens/dark-mode--auto-light-dark-switch'
@@ -78,6 +79,7 @@ for (const address of [
 ]) {
   // Each of the three windows gets a test of its own
   for (const size of WIDTHS) {
+    // Stays @chromium: launches Chromium with Blink TOUCH_SCREEN flags for (any-pointer: coarse) 44 px hit-area checks (`browser-launch-tags.test.ts`)
     test(`${address} offers a hit area of 44 by 44 px for every control in a ${String(size.width)} px window on a touch screen @chromium`, async ({
       baseURL,
     }) => {
@@ -166,29 +168,28 @@ test('the page fades over a quarter of a second where motion is welcome and chan
   expect(whenReduced).toBe('0s')
 })
 
-test('a tap on Light turns the page light on a touch screen @chromium', async ({
-  browser,
-  baseURL,
-}) => {
-  // Arrange
-  const context = await browser.newContext({
-    baseURL,
+test.describe('the mode switch on a phone', () => {
+  test.use({
     viewport: { width: 390, height: 844 },
     hasTouch: true,
     isMobile: true,
   })
-  const page = await context.newPage()
-  await openSpecimen(page, DARK_MODE_PAGE)
 
-  // Act
-  await page.getByRole('radio', { name: 'Light' }).tap()
+  test('a tap on Light turns the page light on a touch screen', async ({
+    page,
+  }) => {
+    // Arrange
+    await openSpecimen(page, DARK_MODE_PAGE)
 
-  // Assert
-  await expect(page.locator('[data-mode-preview]')).toHaveAttribute(
-    'data-mode-theme',
-    'light',
-  )
-  await context.close()
+    // Act
+    await page.getByRole('radio', { name: 'Light' }).tap()
+
+    // Assert
+    await expect(page.locator('[data-mode-preview]')).toHaveAttribute(
+      'data-mode-theme',
+      'light',
+    )
+  })
 })
 
 test('the scheduler opens an event by keyboard, names it, and Escape puts the suggestion card away', async ({
@@ -252,28 +253,27 @@ test('the scheduler answers the suggestion with Yes, which says what is playing,
   await expect(page.locator('[data-suggestion]')).toHaveCount(0)
 })
 
-test('on a phone the scheduler opens on one day and a tap on No puts the card away @chromium', async ({
-  browser,
-  baseURL,
-}) => {
-  // Arrange
-  const context = await browser.newContext({
-    baseURL,
+test.describe('the scheduler on a phone', () => {
+  test.use({
     viewport: { width: 390, height: 844 },
     hasTouch: true,
     isMobile: true,
   })
-  const page = await context.newPage()
-  await openSpecimen(page, SCHEDULER_PAGE)
-  const columns = await page.locator('section[aria-label$="June"]').count()
 
-  // Act
-  await page.getByRole('button', { name: 'No' }).tap()
+  test('on a phone the scheduler opens on one day and a tap on No puts the card away', async ({
+    page,
+  }) => {
+    // Arrange
+    await openSpecimen(page, SCHEDULER_PAGE)
+    const columns = await page.locator('section[aria-label$="June"]').count()
 
-  // Assert
-  expect(columns).toBe(1)
-  await expect(page.locator('[data-suggestion]')).toHaveCount(0)
-  await context.close()
+    // Act
+    await page.getByRole('button', { name: 'No' }).tap()
+
+    // Assert
+    expect(columns).toBe(1)
+    await expect(page.locator('[data-suggestion]')).toHaveCount(0)
+  })
 })
 
 test('the keepsake card leans with the arrow keys and lies flat with Escape', async ({
@@ -350,52 +350,43 @@ test('with reduced motion asked for the keepsake card stays flat under a mouse',
   await expect(page.locator('[data-tilt-card]')).toHaveCSS('transform', 'none')
 })
 
-test('a finger dragging sideways leans the keepsake card, and lifting lays it flat @chromium', async ({
-  browser,
-  baseURL,
-}) => {
-  // Arrange
-  const context = await browser.newContext({
-    baseURL,
+test.describe('the keepsake card on a phone', () => {
+  test.use({
     viewport: { width: 390, height: 844 },
     hasTouch: true,
     isMobile: true,
   })
-  const page = await context.newPage()
-  await openSpecimen(page, TILT_PAGE)
-  const box = await page.locator('[data-tilt-stage]').boundingBox()
-  // A stage with no box is a mistake of the test
-  if (box === null) {
-    throw new Error('The stage has no box.')
-  }
-  const session = await context.newCDPSession(page)
-  const centreY = box.y + box.height / 2
 
-  // Act
-  await page.locator('[data-tilt-stage]').scrollIntoViewIfNeeded()
-  await session.send('Input.dispatchTouchEvent', {
-    type: 'touchStart',
-    touchPoints: [{ x: box.x + box.width * 0.3, y: centreY }],
-  })
-  await session.send('Input.dispatchTouchEvent', {
-    type: 'touchMove',
-    touchPoints: [{ x: box.x + box.width * 0.8, y: centreY }],
-  })
-  const whileDown = await page
-    .locator('[data-tilt-card]')
-    .evaluate((element) => element.style.transform)
-  await session.send('Input.dispatchTouchEvent', {
-    type: 'touchEnd',
-    touchPoints: [],
-  })
+  test('a finger dragging sideways leans the keepsake card, and lifting lays it flat', async ({
+    page,
+  }) => {
+    // Arrange
+    await openSpecimen(page, TILT_PAGE)
+    const stage = page.locator('[data-tilt-stage]')
+    await stage.scrollIntoViewIfNeeded()
+    const box = await stage.boundingBox()
+    // A stage with no box is a mistake of the test
+    if (box === null) {
+      throw new Error('The stage has no box.')
+    }
+    const fingers = touchPointers(page)
+    const centreY = box.y + box.height / 2
 
-  // Assert
-  expect(whileDown).toMatch(/rotateY\([1-9][0-9.]*deg\)$/u)
-  await expect(page.locator('[data-tilt-card]')).toHaveJSProperty(
-    'style.transform',
-    'rotateX(0deg) rotateY(0deg)',
-  )
-  await context.close()
+    // Act
+    await fingers.down([{ x: box.x + box.width * 0.3, y: centreY }])
+    await fingers.move([{ x: box.x + box.width * 0.8, y: centreY }])
+    const whileDown = await page
+      .locator('[data-tilt-card]')
+      .evaluate((element) => element.style.transform)
+    await fingers.up()
+
+    // Assert
+    expect(whileDown).toMatch(/rotateY\([1-9][0-9.]*deg\)$/u)
+    await expect(page.locator('[data-tilt-card]')).toHaveJSProperty(
+      'style.transform',
+      'rotateX(0deg) rotateY(0deg)',
+    )
+  })
 })
 
 test('the reply form refuses an empty name, takes the focus back to the field, and the card stays where it is', async ({
@@ -509,29 +500,28 @@ test('a saved way to pay can be changed with the arrow keys, and Pay with an add
   await expect(sheet).toContainText('£5.00 paid with Bank transfer.')
 })
 
-test('on a phone a tap on Pay shows the fault, and the Pay button stays at the foot of the sheet @chromium', async ({
-  browser,
-  baseURL,
-}) => {
-  // Arrange
-  const context = await browser.newContext({
-    baseURL,
+test.describe('the payment sheet on a short phone', () => {
+  test.use({
     viewport: { width: 390, height: 600 },
     hasTouch: true,
     isMobile: true,
   })
-  const page = await context.newPage()
-  await openSpecimen(page, CHECKOUT_PAGE)
-  const sheet = page.getByRole('dialog')
-  const pay = sheet.getByRole('button', { name: 'Pay £5.00', exact: true })
 
-  // Act
-  await pay.tap()
-  const payBox = await pay.boundingBox()
+  test('on a phone a tap on Pay shows the fault, and the Pay button stays at the foot of the sheet', async ({
+    page,
+  }) => {
+    // Arrange
+    await openSpecimen(page, CHECKOUT_PAGE)
+    const sheet = page.getByRole('dialog')
+    const pay = sheet.getByRole('button', { name: 'Pay £5.00', exact: true })
 
-  // Assert
-  await expect(sheet.getByText('Enter your email address.')).toBeVisible()
-  expect(payBox).not.toBeNull()
-  expect((payBox?.y ?? 0) + (payBox?.height ?? 0)).toBeLessThanOrEqual(600)
-  await context.close()
+    // Act
+    await pay.tap()
+    const payBox = await pay.boundingBox()
+
+    // Assert
+    await expect(sheet.getByText('Enter your email address.')).toBeVisible()
+    expect(payBox).not.toBeNull()
+    expect((payBox?.y ?? 0) + (payBox?.height ?? 0)).toBeLessThanOrEqual(600)
+  })
 })

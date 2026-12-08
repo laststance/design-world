@@ -4,6 +4,7 @@ import type { Browser, Locator, Page } from '@playwright/test'
 import { axeResultsOf } from './axe-results.ts'
 import { measureHitAreas } from './hit-area.ts'
 import { pressTab, pressTabToControl } from './tab-key.ts'
+import { touchEventHold } from './touch-gesture.ts'
 
 /** The five specimens this file operates: the listbox, the tree grid, the action list, the menu and the app shortcut. */
 const PAGES = {
@@ -368,6 +369,7 @@ test.describe('the listbox, Choices', () => {
     ])
   })
 
+  // Stays @chromium: openOnPhone launches Chromium with Blink TOUCH_SCREEN flags for (any-pointer: coarse) 44 px hit-area checks
   test(
     'on a phone a tap works the lists, every option is at least 44 px tall and no target is too small',
     { tag: '@chromium' },
@@ -559,6 +561,7 @@ test.describe('the tree grid, Project tasks', () => {
     expect(await grid.locator('[tabindex="0"]').count()).toBe(1)
   })
 
+  // Stays @chromium: openOnPhone launches Chromium with Blink TOUCH_SCREEN flags for (any-pointer: coarse) 44 px hit-area checks
   test(
     'on a phone a tap on a chevron opens a row, a tap on a row chooses it, and every target is at least 44 px',
     { tag: '@chromium' },
@@ -705,6 +708,7 @@ test.describe('the action list, Project actions', () => {
     ).toHaveAttribute('aria-selected', 'true')
   })
 
+  // Stays @chromium: openOnPhone launches Chromium with Blink TOUCH_SCREEN flags for (any-pointer: coarse) 44 px hit-area checks
   test(
     'on a phone a tap runs a command, every item is at least 44 px tall and no target is too small',
     { tag: '@chromium' },
@@ -876,6 +880,7 @@ test.describe('the menu, Edit', () => {
     await expect(statusLine(page)).toContainText('Text size is large.')
   })
 
+  // Stays @chromium: openOnPhone launches Chromium with Blink TOUCH_SCREEN flags for (any-pointer: coarse) 44 px hit-area checks
   test(
     'on a phone a tap on Edit opens the menu, every item is at least 44 px tall, and a tap on Clear note empties the note',
     { tag: '@chromium' },
@@ -1031,31 +1036,27 @@ test.describe('the app shortcut, Home screen', () => {
     )
   })
 
-  test(
-    'a long press with a finger opens the shortcuts under it without opening the app, and a tap on a shortcut opens the app inside it',
-    { tag: '@chromium' },
-    async ({ baseURL }) => {
+  test.describe('with a finger on a phone', () => {
+    test.use({
+      hasTouch: true,
+      isMobile: true,
+      viewport: { width: 390, height: 844 },
+    })
+
+    test('a long press with a finger opens the shortcuts under it without opening the app, and a tap on a shortcut opens the app inside it', async ({
+      page,
+    }) => {
       // Arrange
-      const phone = await openOnPhone(baseURL, `${PAGES.appShortcut}${CLOSED}`)
-      const { page } = phone
+      await openSpecimen(page, `${PAGES.appShortcut}${CLOSED}`)
       const beacon = page.getByRole('button', { name: /Beacon/u })
       const box = await beacon.boundingBox()
-      const client = await page.context().newCDPSession(page)
       const point = {
         x: (box?.x ?? 0) + (box?.width ?? 0) / 2,
         y: (box?.y ?? 0) + (box?.height ?? 0) / 2,
       }
 
       // Act
-      await client.send('Input.dispatchTouchEvent', {
-        type: 'touchStart',
-        touchPoints: [point],
-      })
-      await page.waitForTimeout(LONG_PRESS_MS)
-      await client.send('Input.dispatchTouchEvent', {
-        type: 'touchEnd',
-        touchPoints: [],
-      })
+      await touchEventHold(page, point, LONG_PRESS_MS)
       await expect(page.getByRole('menu')).toBeVisible()
       const heights = await heightsOf(page.getByRole('menuitem'))
       await page.getByRole('menuitem', { name: /^Unread/u }).tap()
@@ -1065,18 +1066,13 @@ test.describe('the app shortcut, Home screen', () => {
       await expect(statusLine(page)).toContainText(
         'Beacon opened straight on "Unread". Its start screen was skipped.',
       )
-      await phone.close()
-    },
-  )
+    })
 
-  test(
-    'a short tap on an icon opens the app and no menu, and a finger that moves before half a second opens no menu',
-    { tag: '@chromium' },
-    async ({ baseURL }) => {
+    test('a short tap on an icon opens the app and no menu, and a finger that moves before half a second opens no menu', async ({
+      page,
+    }) => {
       // Arrange
-      const phone = await openOnPhone(baseURL, `${PAGES.appShortcut}${CLOSED}`)
-      const { page } = phone
-      const client = await page.context().newCDPSession(page)
+      await openSpecimen(page, `${PAGES.appShortcut}${CLOSED}`)
       const beacon = page.getByRole('button', { name: /Beacon/u })
       const box = await beacon.boundingBox()
       const x = (box?.x ?? 0) + (box?.width ?? 0) / 2
@@ -1087,26 +1083,16 @@ test.describe('the app shortcut, Home screen', () => {
       await expect(statusLine(page)).toContainText(
         'Beacon opened on its start screen.',
       )
-      await client.send('Input.dispatchTouchEvent', {
-        type: 'touchStart',
-        touchPoints: [{ x, y }],
-      })
-      await client.send('Input.dispatchTouchEvent', {
-        type: 'touchMove',
-        touchPoints: [{ x: x + 40, y }],
-      })
-      await page.waitForTimeout(LONG_PRESS_MS)
-      await client.send('Input.dispatchTouchEvent', {
-        type: 'touchEnd',
-        touchPoints: [],
+      await touchEventHold(page, { x, y }, LONG_PRESS_MS, {
+        moveTo: { x: x + 40, y },
       })
 
       // Assert
       await expect(page.getByRole('menu')).toHaveCount(0)
-      await phone.close()
-    },
-  )
+    })
+  })
 
+  // Stays @chromium: openOnPhone launches Chromium with Blink TOUCH_SCREEN flags for (any-pointer: coarse) 44 px hit-area checks
   test(
     'on a phone every icon is at least 44 px square',
     { tag: '@chromium' },

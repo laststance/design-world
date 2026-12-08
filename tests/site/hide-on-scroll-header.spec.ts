@@ -481,6 +481,7 @@ test.describe('with a touch screen', () => {
     )
   }
 
+  // Stays @chromium: proving that a finger swipe triggers native scroll-driven header hiding and return requires Chromium's DevTools touch input
   test(
     'a finger that sweeps up the page sends the header away, and a short sweep back down brings it back',
     { tag: '@chromium' },
