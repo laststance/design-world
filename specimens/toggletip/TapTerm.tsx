@@ -111,8 +111,11 @@ export default function TapTerm({ initialState }: SpecimenProps): ReactElement {
         </p>
         <p className={TERM_PARAGRAPH_CLASS}>
           A small library that sets a box beside its {termFor('anchor', true)}{' '}
-          and keeps it on the screen. When a {termFor('collision')} would hide
-          the box, it slides away from the edge.
+          and keeps it on the screen.
+        </p>
+        <p className={TERM_PARAGRAPH_CLASS}>
+          When a {termFor('collision')} would hide the box, it slides away from
+          the edge.
         </p>
         <div className={BLOCK_CLASS}>
           <h2 className="text-base font-semibold text-neutral-50">
