@@ -886,12 +886,14 @@ test('records all 52 laststance/mui-storybook items with their exact counts and 
   expect(
     addedVariantsOf([...byKind['design-token'], ...byKind['page-example']]),
   ).toBe(13)
-  expect(addedVariantsOf(ledger.muiStorybook)).toBe(42)
+  expect(addedVariantsOf(byKind.document)).toBe(3)
+  expect(addedVariantsOf(ledger.muiStorybook)).toBe(45)
   expect(addedEntriesOf(byKind.layout)).toBe(7)
   expect(
     addedEntriesOf([...byKind['design-token'], ...byKind['page-example']]),
   ).toBe(3)
-  expect(addedEntriesOf(ledger.muiStorybook)).toBe(10)
+  expect(addedEntriesOf(byKind.document)).toBe(3)
+  expect(addedEntriesOf(ledger.muiStorybook)).toBe(13)
   expect(addedChecks).toHaveLength(4)
   expect(notBroughtInDocs).toEqual([
     'Customization',
@@ -899,10 +901,6 @@ test('records all 52 laststance/mui-storybook items with their exact counts and 
     'Introduction',
     'Theming',
   ])
-  expect(inventoryRows.map((dest) => dest.row)).toEqual([
-    'F pattern',
-    'Z pattern',
-    'Gutenberg diagram',
-  ])
+  expect(inventoryRows).toEqual([])
   expect(missingInventoryRows).toEqual([])
 })

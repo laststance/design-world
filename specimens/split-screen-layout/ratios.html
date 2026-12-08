@@ -296,10 +296,10 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
+    gap: 6px;
     min-width: 44px;
     min-height: 44px;
-    padding: 0 14px;
+    padding: 0 10px;
     border: 0;
     box-shadow: inset 0 0 0 1px #7a7a7a;
     border-radius: 10px;
@@ -324,11 +324,18 @@
     background: #2a2008;
     color: #fff;
   }
-  .sp .pick:has(input:checked)::before {
+  /* The dot is drawn on every chip, an empty ring at rest and a filled one on the chosen chip, so that a choice changes
+     no chip's width or place */
+  .sp .pick::before {
     content: '';
-    width: 8px;
-    height: 8px;
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border: 2px solid #7a7a7a;
     border-radius: 50%;
+  }
+  .sp .pick:has(input:checked)::before {
+    border-color: #f5a524;
     background: #f5a524;
   }
   .sp .pick:has(input:focus-visible) {
@@ -550,6 +557,11 @@
   .sp .sd .b {
     background: #1d3350;
     border: 1px solid #7cb7ff;
+  }
+
+  .sp .row > label.pick {
+    flex: 0 1 calc((270px - 100%) * 999);
+    min-width: max-content;
   }
 
   /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */

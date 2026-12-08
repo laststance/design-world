@@ -130,7 +130,7 @@
         ></span>
       </div>
     </section>
-    <section class="cell">
+    <section class="cell wide">
       <h2 class="state">Textarea</h2>
       <p class="note"><code>caret-color: #7cb7ff</code> on several lines.</p>
       <label for="sp-c5">Notes</label>
@@ -188,6 +188,9 @@ Send invoice 204.</textarea
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
     align-items: start;
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
   }
   .sp .cell {
     display: grid;

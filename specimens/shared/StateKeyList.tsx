@@ -2,9 +2,9 @@ import type { ReactElement } from 'react'
 
 import { holdFigures } from './hold-figures.ts'
 import {
-  STATE_ITEM_CLASS,
   STATE_LIST_CLASS,
   STATE_WORDS_CLASS,
+  stateItemClassOf,
 } from './state-key-class-names.ts'
 
 /** One named state: its name, one sentence about it and a pinned sample of it. */
@@ -49,7 +49,7 @@ export function StateKeyList({
   states,
 }: StateKeyListProps): ReactElement {
   return (
-    <section aria-labelledby="states-heading">
+    <section aria-labelledby="states-heading" className="@container w-full">
       <h2
         className="text-base font-semibold text-neutral-50"
         id="states-heading"
@@ -58,8 +58,8 @@ export function StateKeyList({
       </h2>
       <p className="mt-1 mb-3 text-sm text-neutral-300">{holdFigures(intro)}</p>
       <ul className={STATE_LIST_CLASS}>
-        {states.map((state) => (
-          <li className={STATE_ITEM_CLASS} key={state.id}>
+        {states.map((state, index) => (
+          <li className={stateItemClassOf(index, states.length)} key={state.id}>
             {/* A sample is a picture: out of the reading order and out of reach of Tab and of a press (`DESIGN.md`, "State key") */}
             <div aria-hidden="true" inert>
               {state.sample}

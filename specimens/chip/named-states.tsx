@@ -7,6 +7,7 @@ import {
   ACTION_CHIP_CLASS,
   CHIP_SHAPE_CLASS,
   FIELD_EMPTY_CLASS,
+  FILTER_RING_CLASS,
   INPUT_CHIP_CLASS,
   PINNED_FILTER_CHIP_CLASS,
   REMOVE_BUTTON_CLASS,
@@ -18,19 +19,32 @@ interface FilterSampleProps {
   readonly pinned: keyof typeof PINNED_FILTER_CHIP_CLASS
   /** The words of the chip. */
   readonly label: string
+  /** Whether the sample is a filter chip with a leading ring/check mark; false for action chips such as Share list. */
+  readonly hasMark?: boolean
 }
 
 /**
  * A filter chip pinned in one state: the same shape and words as the real chip, with the state held on by plain
- * classes instead of by the pointer, the keyboard or the selection. A selected chip carries its check mark.
+ * classes instead of by the pointer, the keyboard or the selection. Every filter chip carries its mark slot: an empty
+ * ring at rest and a check mark when selected.
  *
- * @param props - The pinned look and the words.
+ * @param props - The pinned look, the words and whether it carries the filter mark.
  * @returns The sample.
  */
-function FilterSample({ pinned, label }: FilterSampleProps): ReactElement {
+function FilterSample({
+  pinned,
+  label,
+  hasMark = true,
+}: FilterSampleProps): ReactElement {
   return (
-    <span className={`${CHIP_SHAPE_CLASS} ${PINNED_FILTER_CHIP_CLASS[pinned]}`}>
-      {pinned === 'selected' ? <CheckIcon className="size-3.5" /> : null}
+    <span
+      className={`${CHIP_SHAPE_CLASS} ${hasMark ? 'ps-2.5 ' : ''}${PINNED_FILTER_CHIP_CLASS[pinned]}`}
+    >
+      {pinned === 'selected' ? (
+        <CheckIcon className="size-3.5 shrink-0" />
+      ) : hasMark ? (
+        <span aria-hidden="true" className={FILTER_RING_CLASS} />
+      ) : null}
       {label}
     </span>
   )
@@ -81,7 +95,9 @@ export const NAMED_STATES: readonly NamedState[] = [
     name: 'Disabled',
     description:
       'A chip that cannot be used now is dim with a dashed edge and takes no focus. Share list is off until the list has an ingredient.',
-    sample: <FilterSample label="Share list" pinned="disabled" />,
+    sample: (
+      <FilterSample hasMark={false} label="Share list" pinned="disabled" />
+    ),
   },
   {
     id: 'removable',
@@ -139,8 +155,9 @@ export const NAMED_STATES: readonly NamedState[] = [
       'On a touch screen every chip is at least 44 px tall and so is the target of every remove button.',
     sample: (
       <span
-        className={`${CHIP_SHAPE_CLASS} h-11 ${PINNED_FILTER_CHIP_CLASS.rest}`}
+        className={`${CHIP_SHAPE_CLASS} h-11 ps-2.5 ${PINNED_FILTER_CHIP_CLASS.rest}`}
       >
+        <span aria-hidden="true" className={FILTER_RING_CLASS} />
         Spicy
       </span>
     ),

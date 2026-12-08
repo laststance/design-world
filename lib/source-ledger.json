@@ -4984,19 +4984,31 @@
       "kind": "document",
       "destinations": [
         {
-          "kind": "inventory-row",
-          "row": "F pattern",
-          "issue": 146
+          "kind": "entry",
+          "entry": "f-pattern"
         },
         {
-          "kind": "inventory-row",
-          "row": "Z pattern",
-          "issue": 146
+          "kind": "variant",
+          "variant": "f-pattern--reading-scan",
+          "added": true
         },
         {
-          "kind": "inventory-row",
-          "row": "Gutenberg diagram",
-          "issue": 146
+          "kind": "entry",
+          "entry": "z-pattern"
+        },
+        {
+          "kind": "variant",
+          "variant": "z-pattern--landing-scan",
+          "added": true
+        },
+        {
+          "kind": "entry",
+          "entry": "gutenberg-diagram"
+        },
+        {
+          "kind": "variant",
+          "variant": "gutenberg-diagram--quadrants",
+          "added": true
         }
       ]
     },

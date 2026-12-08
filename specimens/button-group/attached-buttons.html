@@ -121,7 +121,7 @@
         ><button type="button" class="m">Archive</button>
       </div>
     </section>
-    <section class="cell">
+    <section class="cell wide">
       <h2 class="state">Narrow stage</h2>
       <p class="note">
         In a container under 24rem the group stacks into a column and moves its
@@ -178,6 +178,9 @@
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
     align-items: start;
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
   }
   .sp .cell {
     display: grid;

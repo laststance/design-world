@@ -62,7 +62,7 @@
         The separators are drawn by CSS and left out of the reading order.
       </p>
     </section>
-    <section class="cell">
+    <section class="cell wide">
       <h2 class="state">Link hover and focus (held on)</h2>
       <nav aria-label="Breadcrumb, link states">
         <ol class="crumbs sep">
@@ -115,6 +115,9 @@
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
     align-items: start;
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
   }
   .sp .cell {
     display: grid;
