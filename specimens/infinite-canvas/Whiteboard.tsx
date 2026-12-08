@@ -101,6 +101,33 @@ export default function Whiteboard(): ReactElement {
     showObjectOnPage(viewportRef.current, id)
   }
 
+  const revealNextTabTarget = (
+    target: EventTarget,
+    isBackward: boolean,
+  ): void => {
+    const objectBox =
+      target === viewportRef.current || !(target instanceof Element)
+        ? null
+        : target.closest('[data-object-id]')
+    const currentId = objectBox?.getAttribute('data-object-id') ?? null
+    const currentIndex =
+      currentId === null
+        ? -1
+        : state.objects.findIndex((object) => object.id === currentId)
+    const nextObject =
+      state.objects[isBackward ? currentIndex - 1 : currentIndex + 1]
+    // Only pre-pan when Tab stays inside the canvas's objects; leaving the canvas proceeds natively
+    if (nextObject !== undefined) {
+      flushSync(() => {
+        dispatch({
+          type: 'reveal',
+          id: nextObject.id,
+          viewport: sizeOfViewport(),
+        })
+      })
+    }
+  }
+
   const pressKey = (event: KeyboardEvent<HTMLElement>): void => {
     // A note's text field keeps every key, and Ctrl, Cmd and Alt keep the browser's own shortcuts
     if (
@@ -111,33 +138,9 @@ export default function Whiteboard(): ReactElement {
     ) {
       return
     }
-    // Pre-pan the camera on Tab before the browser moves focus so a far-off object stands inside the clipped canvas
-    // already and the browser never scrolls the surrounding page down towards its old off-screen position
+    // Pre-pan the camera on Tab before focus moves so far-off objects never pull the outer page down
     if (event.key === 'Tab') {
-      const currentId =
-        event.target === viewportRef.current
-          ? null
-          : event.target instanceof Element
-            ? event.target
-                .closest('[data-object-id]')
-                ?.getAttribute('data-object-id')
-            : null
-      const currentIndex =
-        currentId === null || currentId === undefined
-          ? -1
-          : state.objects.findIndex((object) => object.id === currentId)
-      const nextIndex = event.shiftKey ? currentIndex - 1 : currentIndex + 1
-      const nextObject = state.objects[nextIndex]
-      // Only pre-pan when Tab stays inside the canvas's objects; leaving the canvas proceeds natively
-      if (nextObject !== undefined) {
-        flushSync(() => {
-          dispatch({
-            type: 'reveal',
-            id: nextObject.id,
-            viewport: sizeOfViewport(),
-          })
-        })
-      }
+      revealNextTabTarget(event.target, event.shiftKey)
       return
     }
     const action = canvasKeyAction(event.key, event.shiftKey, sizeOfViewport())

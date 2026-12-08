@@ -746,16 +746,15 @@ test.describe(
       const layout = await page.evaluate(() => {
         const main = document.querySelector('main')
         const wrapper = main?.parentElement
-        const mainStyle = main === null ? null : getComputedStyle(main)
-        const wrapperStyle =
-          wrapper === null || wrapper === undefined
-            ? null
-            : getComputedStyle(wrapper)
-        const rail = wrapper?.querySelector(':scope > [aria-hidden="true"]')
+        // Missing shell elements fail the layout read loudly instead of masking missing markup
+        if (!main || !wrapper) {
+          throw new Error('Expected main and wrapper elements')
+        }
         return {
-          hasRail: rail !== null && rail !== undefined,
-          wrapperOverflow: wrapperStyle?.overflowY ?? '',
-          mainOverflow: mainStyle?.overflowY ?? '',
+          hasRail:
+            wrapper.querySelector(':scope > [aria-hidden="true"]') !== null,
+          wrapperOverflow: getComputedStyle(wrapper).overflowY,
+          mainOverflow: getComputedStyle(main).overflowY,
           documentScrolls:
             document.documentElement.scrollHeight > window.innerHeight,
         }
