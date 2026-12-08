@@ -33,7 +33,7 @@ export function ListHeader({
   return (
     <>
       <header className="flex flex-col gap-1">
-        <div className="flex items-baseline justify-between gap-4">
+        <div className="flex items-center justify-between gap-4">
           <h1 className="text-xl font-semibold text-neutral-50">Documents</h1>
           <p className="text-sm text-neutral-400">
             {count === 1 ? '1 document' : `${String(count)} documents`}

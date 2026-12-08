@@ -16,12 +16,10 @@
       ></div>
       <p class="mid">
         <span class="chip c-srgb" aria-hidden="true"></span>
-        <code class="whole">color-mix(in srgb, blue, yellow)</code>
+        <code>color-mix(in srgb, blue, yellow)</code>
       </p>
       <p class="code-line">
-        <code class="whole"
-          >linear-gradient(to right in srgb, blue, yellow)</code
-        >
+        <code>linear-gradient(to right in srgb, blue, yellow)</code>
       </p>
       <p class="note">
         In srgb the two colours are points in a box whose edges are red, green
@@ -39,12 +37,10 @@
       ></div>
       <p class="mid">
         <span class="chip c-oklab" aria-hidden="true"></span>
-        <code class="whole">color-mix(in oklab, blue, yellow)</code>
+        <code>color-mix(in oklab, blue, yellow)</code>
       </p>
       <p class="code-line">
-        <code class="whole"
-          >linear-gradient(to right in oklab, blue, yellow)</code
-        >
+        <code>linear-gradient(to right in oklab, blue, yellow)</code>
       </p>
       <p class="note">
         Lightness gets its own axis, so the ramp climbs evenly from dark to
@@ -62,12 +58,10 @@
       ></div>
       <p class="mid">
         <span class="chip c-oklch" aria-hidden="true"></span>
-        <code class="whole">color-mix(in oklch, blue, yellow)</code>
+        <code>color-mix(in oklch, blue, yellow)</code>
       </p>
       <p class="code-line">
-        <code class="whole"
-          >linear-gradient(to right in oklch, blue, yellow)</code
-        >
+        <code>linear-gradient(to right in oklch, blue, yellow)</code>
       </p>
       <p class="note">
         Hue is an angle, so the walk turns instead of cutting across. The
@@ -84,12 +78,10 @@
       ></div>
       <p class="mid">
         <span class="chip c-longer" aria-hidden="true"></span>
-        <code class="whole">color-mix(in oklch longer hue, blue, yellow)</code>
+        <code>color-mix(in oklch longer hue, blue, yellow)</code>
       </p>
       <p class="code-line">
-        <code class="whole"
-          >linear-gradient(to right in oklch longer hue, blue, yellow)</code
-        >
+        <code>linear-gradient(to right in oklch longer hue, blue, yellow)</code>
       </p>
       <p class="note">
         The same ends, the other arc: through magenta, red and orange. Use it
@@ -139,15 +131,15 @@
       <div class="mixes">
         <div class="mix">
           <span class="chip big m25" aria-hidden="true"></span>
-          <code class="whole">color-mix(in oklab, blue 25%, yellow)</code>
+          <code>color-mix(in oklab, blue 25%, yellow)</code>
         </div>
         <div class="mix">
           <span class="chip big m50" aria-hidden="true"></span>
-          <code class="whole">color-mix(in oklab, blue, yellow)</code>
+          <code>color-mix(in oklab, blue, yellow)</code>
         </div>
         <div class="mix">
           <span class="chip big m75" aria-hidden="true"></span>
-          <code class="whole">color-mix(in oklab, blue 75%, yellow)</code>
+          <code>color-mix(in oklab, blue 75%, yellow)</code>
         </div>
       </div>
       <p class="note">
@@ -403,11 +395,12 @@
   .sp .m75 {
     background: color-mix(in oklab, blue 75%, yellow);
   }
-  /* A short piece of code stays whole: it moves to the next line before it breaks in the middle of a name, and breaks
-     only where it is wider than the line itself. */
+  /* A short piece of code stays whole: nowrap, so that it moves to the next line before it breaks in the middle of a name. It is
+     an inline box, not an inline-block: an inline-block set by the words' baseline stood a pixel apart on each machine,
+     and at the top of its line it stood a pixel off the words' baseline on the runner. Its line height is `1`, under the
+     line's (`DESIGN.md`). */
   .sp code.whole {
-    display: inline-block;
-    max-width: 100%;
-    overflow-wrap: anywhere;
+    white-space: nowrap;
+    line-height: 1;
   }
 </style>

@@ -35,7 +35,7 @@ export function FileList({
 }: FileListProps): ReactElement {
   return (
     <section aria-labelledby="files-heading" className="px-6 py-5">
-      <div className="flex items-baseline justify-between gap-4">
+      <div className="flex items-center justify-between gap-4">
         <h1
           className="text-xl font-semibold text-neutral-50"
           id="files-heading"

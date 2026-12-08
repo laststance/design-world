@@ -182,28 +182,6 @@ const WIDTHS = [
 ] as const
 
 /**
- * Tells the finding that WebKit shows, and no other browser, while a menu of the bar is open: Base UI's portal puts two
- * focus guards between the words of the bar, and in Safari they are buttons for VoiceOver (the project's patch of
- * `@base-ui/react` names them), which axe's `aria-required-children` does not allow among the children of a `menubar`.
- * The guards belong to Base UI's Menubar and the patch, not to the specimen (the same finding stands on `origin/main`,
- * measured with axe 4.14.1 in WebKit 27.2, where it stands beside the `region` finding that this change ends), and only a change of that patch can end it (issue 239); no other finding is let through.
- *
- * @param page - The page the finding is of.
- * @param violation - One violation of axe's results.
- * @returns Whether the page is in WebKit and the violation is `aria-required-children` on the menubar alone.
- */
-function isGuardInMenubarOfWebKit(
-  page: Page,
-  violation: { id: string; nodes: { html: string }[] },
-): boolean {
-  return (
-    page.context().browser()?.browserType().name() === 'webkit' &&
-    violation.id === 'aria-required-children' &&
-    violation.nodes.every((node) => node.html.includes('role="menubar"'))
-  )
-}
-
-/**
  * Runs axe on the page as it stands and says what it finds, one line for each violated rule.
  *
  * @param page - The page, in the state to check.
@@ -212,12 +190,10 @@ function isGuardInMenubarOfWebKit(
  */
 async function violationsIn(page: Page, state: string): Promise<string[]> {
   const results = await axeResultsOf(page)
-  return results.violations
-    .filter((violation) => !isGuardInMenubarOfWebKit(page, violation))
-    .map(
-      (violation) =>
-        `${state}: ${violation.id} (${String(violation.nodes.length)} elements)`,
-    )
+  return results.violations.map(
+    (violation) =>
+      `${state}: ${violation.id} (${String(violation.nodes.length)} elements)`,
+  )
 }
 
 /**

@@ -78,7 +78,7 @@ export const SECTION_HEADING_CLASS = 'text-sm font-semibold text-neutral-50'
 
 /** The row of the page's switch: its words beside it, 44 px tall so that a finger has a target. */
 export const SWITCH_LABEL_CLASS =
-  'inline-flex min-h-11 cursor-pointer items-center gap-3 self-start text-sm font-medium text-neutral-100'
+  'group/row inline-flex min-h-11 cursor-pointer items-center gap-3 self-start rounded-lg pe-3 text-sm font-medium text-neutral-100 hover:bg-white/5 hover:text-white active:bg-black/30 active:text-neutral-200 motion-safe:transition-colors motion-safe:duration-150 motion-safe:ease-out'
 
 /** The switch itself, 44 px tall and 64 px wide; the track and the thumb are drawn inside it. */
 export const SWITCH_CLASS =
@@ -86,7 +86,7 @@ export const SWITCH_CLASS =
 
 /** The switch's track: grey while it is off, white while it is on. */
 export const SWITCH_TRACK_CLASS =
-  'flex h-7 w-12 items-center rounded-full border border-white/30 bg-neutral-800 px-0.5 group-hover:border-white/60 group-active:bg-neutral-700 group-data-checked:border-white group-data-checked:bg-white group-data-checked:group-hover:bg-neutral-100 group-data-checked:group-active:bg-neutral-300 motion-safe:transition-colors motion-safe:duration-150'
+  'flex h-7 w-12 items-center rounded-full border border-white/30 bg-neutral-800 px-0.5 group-hover:border-white/60 group-hover/row:border-white/60 group-active:brightness-[.82] group-active/row:brightness-[.82] group-data-checked:border-white group-data-checked:bg-white group-data-checked:group-hover:bg-neutral-100 group-data-checked:group-hover/row:bg-neutral-100 group-data-checked:group-active:bg-neutral-300 group-data-checked:group-active/row:bg-neutral-300 motion-safe:transition-[background-color,border-color,filter] motion-safe:duration-150 motion-safe:ease-out'
 
 /** The switch's thumb: slides to the right while the switch is on. */
 export const SWITCH_THUMB_CLASS =

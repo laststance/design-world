@@ -93,18 +93,25 @@ function loadCommonJsCopy(): GuardModule {
 }
 
 /**
- * Puts the guard in a page and gives back the element React made, once its layout effect has run.
+ * Puts the guard in a page (optionally inside a parent element with a role) and gives back the element React made,
+ * once its layout effect has run.
  *
  * @param guard - The component of the copy under test.
  * @param props - The props the guard gets.
+ * @param ownerRole - Optional ARIA role on the enclosing container, such as `menubar` or `menu`.
  * @returns The guard's `span`.
  * @throws When the page holds no guard.
  */
 function guardInThePage(
   guard: ComponentType<GuardProps>,
   props: GuardProps,
+  ownerRole?: string,
 ): HTMLElement {
   const container = document.createElement('div')
+  // Tests for menubar and menu portals mount the guard inside a container with that role
+  if (ownerRole !== undefined) {
+    container.setAttribute('role', ownerRole)
+  }
   document.body.replaceChildren(container)
   flushSync(() => {
     createRoot(container).render(createElement(guard, props))
@@ -178,4 +185,39 @@ test('the focus guard that no screen reader reaches stays hidden from the access
   expect(html).toContain('aria-hidden="true"')
   expect(html).not.toContain('role=')
   expect(html).not.toContain('aria-label=')
+})
+
+test('a focus guard inside a menubar stays aria-hidden without role=button on WebKit in both ESM and CommonJS copies, so aria-required-children passes (#239)', async () => {
+  // Arrange
+  stubSafariOnAMac()
+  const { FocusGuard: EsmGuard } = await loadEsmCopy()
+  const { FocusGuard: CjsGuard } = loadCommonJsCopy()
+
+  // Act
+  const esmGuard = guardInThePage(EsmGuard, {}, 'menubar')
+  const cjsGuard = guardInThePage(CjsGuard, {}, 'menubar')
+
+  // Assert
+  expect(esmGuard.hasAttribute('role')).toBe(false)
+  expect(esmGuard.hasAttribute('aria-label')).toBe(false)
+  expect(esmGuard.getAttribute('aria-hidden')).toBe('true')
+  expect(esmGuard.getAttribute('tabindex')).toBe('0')
+  expect(cjsGuard.hasAttribute('role')).toBe(false)
+  expect(cjsGuard.hasAttribute('aria-label')).toBe(false)
+  expect(cjsGuard.getAttribute('aria-hidden')).toBe('true')
+  expect(cjsGuard.getAttribute('tabindex')).toBe('0')
+})
+
+test('a focus guard inside a menu stays aria-hidden without role=button on WebKit, so submenus satisfy aria-required-children (#239)', async () => {
+  // Arrange
+  stubSafariOnAMac()
+  const { FocusGuard } = await loadEsmCopy()
+
+  // Act
+  const guard = guardInThePage(FocusGuard, {}, 'menu')
+
+  // Assert
+  expect(guard.hasAttribute('role')).toBe(false)
+  expect(guard.hasAttribute('aria-label')).toBe(false)
+  expect(guard.getAttribute('aria-hidden')).toBe('true')
 })

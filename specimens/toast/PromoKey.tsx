@@ -126,7 +126,7 @@ const NAMED_STATES: readonly NamedState[] = [
 export function PromoKey(): ReactElement {
   return (
     <StateKeyList
-      intro="The card at the foot of the page is the real one. Each look of it is held still here and named."
+      intro="The card above is the real one. Each look of it is held still here and named."
       states={NAMED_STATES}
     />
   )

@@ -55,13 +55,13 @@ export const FILE_AGE_CELL_CLASS =
  * The figure of a size, in a box wide enough for `12.4`, right aligned: the last digits of every row stand in one
  * column, and the unit after it starts at one place.
  */
-export const FILE_SIZE_FIGURE_CLASS = 'inline-block w-8 text-right'
+export const FILE_SIZE_FIGURE_CLASS = 'inline-block w-8 align-top text-right'
 
 /**
  * The figure of an age, in a box wide enough for two digits, right aligned. `1 day ago` has a shorter unit than
  * `3 days ago`, so the figure and not the whole cell is what is right aligned: its digit stays in the column.
  */
-export const FILE_AGE_FIGURE_CLASS = 'inline-block w-5 text-right'
+export const FILE_AGE_FIGURE_CLASS = 'inline-block w-5 align-top text-right'
 
 /** The pinned look of an item of a sample menu in the state key. */
 export const SAMPLE_ITEM_CLASS =

@@ -1,5 +1,7 @@
 import type { ReactElement, RefObject } from 'react'
 
+import { ArrowIcon } from '../shared/popup-icons.tsx'
+
 import {
   BACK_BUTTON_CLASS,
   CARD_CLASS,
@@ -177,7 +179,7 @@ export function DetailView({
         ref={backRef}
         type="button"
       >
-        <span aria-hidden="true">←</span>
+        <ArrowIcon className="size-4" direction="left" />
         Back to the list
       </button>
       <Tile isShared postcard={postcard} sizeClass={HERO_CLASS} />

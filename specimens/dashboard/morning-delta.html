@@ -736,6 +736,9 @@
     white-space: nowrap;
   }
   .sp .age {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
     color: #b3b3b3;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
@@ -1005,7 +1008,7 @@
     stroke-width: 2;
     stroke-linecap: round;
     stroke-linejoin: round;
-    vertical-align: -0.125em;
+    vertical-align: top;
   }
   /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): the label that draws a check box or radio answers a mouse with a hover one shade lighter, also when it is the lit one, a press a shade darker, after the hover, an ease over 150ms where motion is welcome. */
   @media (hover: hover) {

@@ -22,7 +22,7 @@
         Notes on fixing things around the house. Last updated Tuesday. No
         cookies, no tracking.
       </p>
-      <p>
+      <p class="wb-nav">
         <a href="#sp-top">About</a> | <a href="#sp-top">Send a note</a> |
         <a href="#sp-top">Index</a>
       </p>
@@ -333,6 +333,12 @@
     outline: 3px solid #000000;
     outline-offset: 2px;
   }
+  .sp .wb .wb-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+  }
   .sp .wb p a {
     display: inline-block;
     padding: 12px 6px;
@@ -359,6 +365,7 @@
   }
   .sp .wb-in {
     display: inline-block;
+    vertical-align: top;
     width: 100%;
     max-width: 22rem;
     min-height: 44px;
@@ -401,6 +408,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    vertical-align: top;
     min-width: 44px;
     min-height: 44px;
     margin-right: 8px;

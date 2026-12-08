@@ -38,13 +38,13 @@ export const CARD_TEXT_CLASS = 'text-sm text-neutral-300'
 export const BOX_CLASS =
   'block min-h-11 w-full rounded-lg border border-white/25 bg-neutral-950 px-3 text-base text-neutral-50 placeholder:text-neutral-400 hover:border-white/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white data-invalid:border-rose-400 disabled:cursor-not-allowed disabled:opacity-60 motion-safe:transition-colors motion-safe:duration-150'
 
-/** The label that holds the test mode's switch: a row 44 px high. */
+/** The label that holds the test mode's switch: a row 44 px high, lighting under a pointer and darkening under a press. */
 export const SWITCH_ROW_CLASS =
-  'flex min-h-11 cursor-pointer items-center justify-between gap-4 text-sm font-semibold text-neutral-50'
+  'group/row -mx-2 flex min-h-11 cursor-pointer items-center justify-between gap-4 rounded-lg px-2 text-sm font-semibold text-neutral-50 hover:bg-white/5 active:bg-black/30 data-disabled:cursor-not-allowed data-disabled:opacity-60 data-disabled:hover:bg-transparent data-disabled:active:bg-transparent motion-safe:transition-colors motion-safe:duration-150 motion-safe:ease-out'
 
 /** The switch's track: it turns light when test mode is on, and a stretched `::after` makes its hit area 66 by 46 px. */
 export const SWITCH_CLASS =
-  'relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full after:absolute after:-inset-2.5 border border-white/25 bg-neutral-800 p-0.5 hover:bg-neutral-700 data-checked:bg-neutral-100 data-checked:hover:bg-white active:brightness-[.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[background-color,filter] motion-safe:duration-150'
+  'relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full after:absolute after:-inset-2.5 border border-white/25 bg-neutral-800 p-0.5 hover:bg-neutral-700 group-hover/row:bg-neutral-700 data-checked:bg-neutral-100 data-checked:hover:bg-white data-checked:group-hover/row:bg-white active:brightness-[.82] group-active/row:brightness-[.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[background-color,filter] motion-safe:duration-150 motion-safe:ease-out'
 
 /** The switch's thumb: it slides, which moves a transform and not a margin. */
 export const THUMB_CLASS =

@@ -19,7 +19,7 @@ export const HEADER_CLASS = 'm-0 text-base'
  * switched-off look. The chevron turns when its panel is open.
  */
 export const TRIGGER_CLASS =
-  'group flex min-h-11 w-full items-center justify-between gap-3 px-4 py-2 text-left text-sm font-medium text-neutral-50 hover:bg-white/5 active:bg-white/10 data-disabled:cursor-not-allowed data-disabled:text-neutral-400 data-disabled:hover:bg-transparent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+  'group flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 px-4 py-2 text-left text-sm font-medium text-neutral-50 hover:bg-white/10 active:bg-neutral-950 data-disabled:cursor-not-allowed data-disabled:text-neutral-400 data-disabled:hover:bg-transparent data-disabled:active:bg-transparent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150 motion-safe:ease-out'
 
 /** The chevron on a header: it turns half a turn while its panel is open. */
 export const CHEVRON_CLASS =
@@ -44,7 +44,7 @@ export const REPORT_VALUE_CLASS = 'font-mono text-neutral-50'
 
 /** The pinned samples of the state key: a header row held in one state. */
 export const SAMPLE_CLASS =
-  'flex h-11 items-center justify-between gap-2 rounded-md border border-white/15 bg-neutral-900 px-3 text-sm font-medium text-neutral-50 data-[state=disabled]:text-neutral-400 data-[state=focus]:outline-2 data-[state=focus]:-outline-offset-2 data-[state=focus]:outline-white data-[state=hover]:bg-white/10 data-[state=press]:bg-white/20'
+  'flex h-11 items-center justify-between gap-2 rounded-md border border-white/15 bg-neutral-900 px-3 text-sm font-medium text-neutral-50 data-[state=disabled]:text-neutral-400 data-[state=focus]:outline-2 data-[state=focus]:-outline-offset-2 data-[state=focus]:outline-white data-[state=hover]:bg-white/10 data-[state=press]:bg-neutral-950'
 
 /** The chevron of a sample: turned when the sample is open. */
 export const SAMPLE_CHEVRON_CLASS =

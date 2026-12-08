@@ -8,11 +8,13 @@ import {
   COLOR_BUTTON_CLASS,
   DOT_CLASS,
   DOT_SHAPE_CLASS,
+  MANAGER_ACTIONS_CLASS,
   MANAGER_BACKDROP_CLASS,
   MANAGER_CLASS,
   MANAGER_COUNT_CLASS,
   MANAGER_EDIT_FIELD_CLASS,
   MANAGER_FIELD_CLASS,
+  MANAGER_INFO_CLASS,
   MANAGER_ROW_CLASS,
 } from './category-class-names.ts'
 import {
@@ -75,31 +77,35 @@ function ViewRow({
 }): ReactElement {
   return (
     <>
-      <span
-        aria-hidden="true"
-        className={`${DOT_SHAPE_CLASS} ${DOT_CLASS[category.color]}`}
-      />
-      <span className="font-medium">{category.name}</span>
-      <span className={MANAGER_COUNT_CLASS}>{entriesIn(category.count)}</span>
-      <button
-        aria-label={`Rename ${category.name}`}
-        className={QUIET_BUTTON_CLASS}
-        onClick={onEdit}
-        ref={editRef}
-        type="button"
-      >
-        Rename
-      </button>
-      {category.isDefault ? null : (
+      <div className={MANAGER_INFO_CLASS}>
+        <span
+          aria-hidden="true"
+          className={`${DOT_SHAPE_CLASS} ${DOT_CLASS[category.color]}`}
+        />
+        <span className="font-medium">{category.name}</span>
+        <span className={MANAGER_COUNT_CLASS}>{entriesIn(category.count)}</span>
+      </div>
+      <div className={MANAGER_ACTIONS_CLASS}>
         <button
-          aria-label={`Delete ${category.name}`}
+          aria-label={`Rename ${category.name}`}
           className={QUIET_BUTTON_CLASS}
-          onClick={onDelete}
+          onClick={onEdit}
+          ref={editRef}
           type="button"
         >
-          Delete
+          Rename
         </button>
-      )}
+        {category.isDefault ? null : (
+          <button
+            aria-label={`Delete ${category.name}`}
+            className={QUIET_BUTTON_CLASS}
+            onClick={onDelete}
+            type="button"
+          >
+            Delete
+          </button>
+        )}
+      </div>
     </>
   )
 }
@@ -164,12 +170,14 @@ function EditRow({
           />
         ))}
       </div>
-      <button className={QUIET_BUTTON_CLASS} onClick={save} type="button">
-        Save
-      </button>
-      <button className={QUIET_BUTTON_CLASS} onClick={onDone} type="button">
-        Cancel
-      </button>
+      <div className={MANAGER_ACTIONS_CLASS}>
+        <button className={QUIET_BUTTON_CLASS} onClick={save} type="button">
+          Save
+        </button>
+        <button className={QUIET_BUTTON_CLASS} onClick={onDone} type="button">
+          Cancel
+        </button>
+      </div>
     </>
   )
 }

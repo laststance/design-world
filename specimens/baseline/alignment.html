@@ -279,7 +279,11 @@
     align-items: flex-start;
   }
   .sp .stat.base {
-    align-items: baseline;
+    align-items: flex-start;
+  }
+  /* Line up the two drawn baselines (0.85em of 3.5rem = 2.975rem vs 0.85em of 1rem = 0.85rem) without font-metric drift */
+  .sp .stat.base .u {
+    margin-top: 2.125rem;
   }
   .sp .stat .n,
   .sp .stat .u {
@@ -308,11 +312,11 @@
     border-top-color: #8fb4ff;
   }
 
-  /* An icon and a label on one baseline; the empty strut is 1em tall and sits on the baseline, so both rows share one baseline. */
+  /* An icon and a label on one baseline; flex-start with 0.15em on the label lines up cap and baseline lines without font-metric drift. */
   .sp .row {
     position: relative;
     display: flex;
-    align-items: baseline;
+    align-items: flex-start;
     gap: 0.3em;
     height: 1.3em;
     padding-top: 0.1em;
@@ -326,6 +330,7 @@
   }
   .sp .row .label {
     display: block;
+    margin-top: 0.15em;
     white-space: nowrap;
   }
   .sp .row .icon {
@@ -344,11 +349,12 @@
     top: 1.1em;
   }
 
-  /* A short piece of code stays whole: it moves to the next line before it breaks in the middle of a name, and breaks
-     only where it is wider than the line itself. */
+  /* A short piece of code stays whole: nowrap, so that it moves to the next line before it breaks in the middle of a name. It is
+     an inline box, not an inline-block: an inline-block set by the words' baseline stood a pixel apart on each machine,
+     and at the top of its line it stood a pixel off the words' baseline on the runner. Its line height is `1`, under the
+     line's (`DESIGN.md`). */
   .sp code.whole {
-    display: inline-block;
-    max-width: 100%;
-    overflow-wrap: anywhere;
+    white-space: nowrap;
+    line-height: 1;
   }
 </style>

@@ -1,6 +1,8 @@
 import { Checkbox } from '@base-ui/react/checkbox'
 import type { ReactElement } from 'react'
 
+import { CheckIcon } from '../shared/popup-icons.tsx'
+
 import { CHECKBOX_CLASS, OPTION_CLASS } from './class-names.ts'
 
 /** What {@link FilterOption} draws. */
@@ -42,7 +44,7 @@ export function FilterOption({
         <Checkbox.Indicator
           render={(props) => (
             <span {...props} aria-hidden="true">
-              ✓
+              <CheckIcon className="size-4" />
             </span>
           )}
         />

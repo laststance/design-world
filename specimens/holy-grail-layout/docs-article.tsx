@@ -186,7 +186,7 @@ export function DocsArticle({
       </p>
       <pre
         aria-label="The command"
-        className="my-4 overflow-x-auto rounded-xl bg-slate-900 p-4 font-mono text-sm leading-6 text-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+        className="my-4 overflow-x-auto rounded-xl bg-slate-900 p-4 font-mono text-[13px] leading-6 text-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
         role="region"
         tabIndex={0}
       >

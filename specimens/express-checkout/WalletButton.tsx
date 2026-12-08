@@ -37,7 +37,7 @@ interface WalletButtonProps {
  */
 export function SavedCardDigits(): ReactElement {
   return (
-    <span className="flex items-center gap-2 font-mono text-sm">
+    <span className="flex items-center gap-2 font-mono text-[13px]">
       <span aria-hidden="true" className="flex gap-0.5">
         <span className="size-1 rounded-full bg-current" />
         <span className="size-1 rounded-full bg-current" />
