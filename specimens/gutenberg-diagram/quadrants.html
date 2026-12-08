@@ -1,0 +1,540 @@
+<main class="sp" id="sp-top">
+  <h1>Gutenberg diagram</h1>
+  <p class="lead">
+    An evenly weighted page splits into four quadrants along a diagonal reading
+    gravity from the primary optical area at top left to the terminal area at
+    bottom right. Strong visual contrast immediately overrides that default
+    pull.
+  </p>
+  <section class="cell wide">
+    <h2 class="state">
+      Try it: reading gravity, contrast override and script direction
+    </h2>
+    <div class="controls">
+      <fieldset>
+        <legend class="cap">Highlight mode</legend>
+        <div class="row">
+          <label class="pick"
+            ><input class="vh" type="radio" name="g-mode" id="g-all" checked />
+            All</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="g-mode" id="g-gravity" />
+            Gravity</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="g-mode" id="g-override" />
+            Override</label
+          >
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend class="cap">Reading direction</legend>
+        <div class="row">
+          <label class="pick"
+            ><input class="vh" type="radio" name="g-dir" id="g-ltr" checked />
+            Left-to-right</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="g-dir" id="g-rtl" />
+            Right-to-left</label
+          >
+        </div>
+      </fieldset>
+    </div>
+    <p class="note summary-all">
+      Showing: <b>All four quadrants</b> — attention opens at quadrant 1 and
+      rests at quadrant 4, while quadrants 2 and 3 sit off the diagonal axis.
+    </p>
+    <p class="note summary-gravity">
+      Showing: <b>Reading gravity axis</b> — the two fallow corners recede while
+      the diagonal links the primary optical area to the terminal area.
+    </p>
+    <p class="note summary-override">
+      Showing: <b>Contrast override</b> — one bold callout inside the weak
+      fallow area pulls the gaze straight off the Gutenberg diagonal.
+    </p>
+    <div class="frame">
+      <div class="quad-grid" role="group" aria-label="Four Gutenberg quadrants">
+        <svg
+          class="gravity-line"
+          viewBox="0 0 100 100"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <line
+            x1="8"
+            y1="10"
+            x2="92"
+            y2="90"
+            stroke="#f5a524"
+            stroke-width="2"
+            stroke-dasharray="6 5"
+            vector-effect="non-scaling-stroke"
+          />
+        </svg>
+        <section class="quad q-primary">
+          <div class="q-head">
+            <span class="no">1</span>
+            <h3>Primary optical area</h3>
+          </div>
+          <p>First landing zone: title, harbour mark, and opening sentence.</p>
+        </section>
+        <section class="quad q-strong">
+          <div class="q-head">
+            <span class="no muted-no">2</span>
+            <h3>Strong fallow area</h3>
+          </div>
+          <p>
+            Visited along the top sweep, then passed over as the eye drops down.
+          </p>
+        </section>
+        <section class="quad q-weak">
+          <div class="q-head">
+            <span class="no muted-no">3</span>
+            <h3>Weak fallow area</h3>
+          </div>
+          <p class="weak-default">
+            Lowest natural attention: small print, reference notes, or metadata.
+          </p>
+          <p class="weak-callout">
+            High-contrast alert here breaks reading gravity immediately.
+          </p>
+        </section>
+        <section class="quad q-terminal">
+          <div class="q-head">
+            <span class="no">4</span>
+            <h3>Terminal area</h3>
+          </div>
+          <p>Natural finish of the sweep: closing confirmation or next step.</p>
+          <span class="cta">Confirm dispatch</span>
+        </section>
+      </div>
+    </div>
+  </section>
+  <div class="trio">
+    <section class="cell">
+      <h2 class="state">At 1280&nbsp;px</h2>
+      <div class="mini d" aria-hidden="true">
+        <span class="mq hot"></span>
+        <span class="mq dim"></span>
+        <span class="mq dim"></span>
+        <span class="mq hot"></span>
+      </div>
+      <p class="note">
+        Wide evenly balanced sheets show the diagonal axis clearly across four
+        quadrants.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">At 768&nbsp;px</h2>
+      <div class="mini t" aria-hidden="true">
+        <span class="mq hot"></span>
+        <span class="mq dim"></span>
+        <span class="mq dim"></span>
+        <span class="mq hot"></span>
+      </div>
+      <p class="note">
+        Two columns hold the four zones with a steeper diagonal pull.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">At 390&nbsp;px</h2>
+      <div class="mini s" aria-hidden="true">
+        <span class="mq hot"></span>
+        <span class="mq dim"></span>
+        <span class="mq dim"></span>
+        <span class="mq hot"></span>
+      </div>
+      <p class="note">
+        On phones the quadrants stack in order from primary opening to closing
+        action.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 56rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp h3,
+  .sp p,
+  .sp fieldset,
+  .sp legend {
+    margin: 0;
+  }
+  .sp fieldset {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+  .sp legend {
+    padding: 0;
+  }
+  .sp .lead {
+    max-width: 40rem;
+    color: #b3b3b3;
+  }
+  .sp .cell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state,
+  .sp .cap {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .note b {
+    color: #f5a524;
+  }
+  .sp .vh {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    opacity: 0;
+    pointer-events: none;
+    border: 0;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 24px;
+  }
+  .sp .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .sp .pick {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 10px;
+    border: 0;
+    box-shadow: inset 0 0 0 1px #7a7a7a;
+    border-radius: 8px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  @media (hover: hover) {
+    .sp .pick:hover {
+      box-shadow: inset 0 0 0 1px #b3b3b3;
+      background: #2c2c2c;
+    }
+    .sp .pick:has(input:checked):hover {
+      filter: brightness(1.12);
+    }
+  }
+  .sp .pick:has(input:checked) {
+    box-shadow: inset 0 0 0 1px #f5a524;
+    background: #2a2008;
+    color: #ffffff;
+  }
+  /* The dot is drawn on every chip, an empty ring at rest and a filled one on the chosen chip, so that a choice changes
+     no chip's width or place */
+  .sp .pick::before {
+    content: '';
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border: 2px solid #7a7a7a;
+    border-radius: 50%;
+  }
+  .sp .pick:has(input:checked)::before {
+    border-color: #f5a524;
+    background: #f5a524;
+  }
+  .sp .pick:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .pick:active,
+  .sp .pick:has(input:checked):active {
+    filter: brightness(0.82);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .pick {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        box-shadow 150ms ease-out,
+        color 150ms ease-out;
+    }
+    .sp .quad,
+    .sp .gravity-line {
+      transition:
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        opacity 150ms ease-out;
+    }
+  }
+
+  .sp .summary-gravity,
+  .sp .summary-override,
+  .sp .weak-callout {
+    display: none;
+  }
+  .sp:has(#g-gravity:checked) .summary-all,
+  .sp:has(#g-override:checked) .summary-all {
+    display: none;
+  }
+  .sp:has(#g-gravity:checked) .summary-gravity,
+  .sp:has(#g-override:checked) .summary-override {
+    display: block;
+  }
+  .sp:has(#g-override:checked) .weak-default {
+    display: none;
+  }
+  .sp:has(#g-override:checked) .weak-callout {
+    display: block;
+    color: #ffffff;
+    font-weight: 600;
+  }
+
+  .sp .frame {
+    container-type: inline-size;
+    display: grid;
+    min-width: 0;
+    padding: 14px;
+    border: 1px dashed #6b6b6b;
+    border-radius: 8px;
+    background: #0f0f0f;
+  }
+  .sp .quad-grid {
+    position: relative;
+    display: grid;
+    gap: 12px;
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+  }
+  .sp .gravity-line {
+    display: none;
+  }
+  @container (min-width: 34rem) {
+    .sp .quad-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-areas:
+        'primary strong'
+        'weak terminal';
+    }
+    .sp .q-primary {
+      grid-area: primary;
+    }
+    .sp .q-strong {
+      grid-area: strong;
+    }
+    .sp .q-weak {
+      grid-area: weak;
+    }
+    .sp .q-terminal {
+      grid-area: terminal;
+    }
+    .sp:has(#g-rtl:checked) .quad-grid {
+      grid-template-areas:
+        'strong primary'
+        'terminal weak';
+    }
+    .sp .gravity-line {
+      display: block;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      opacity: 0.72;
+    }
+    .sp:has(#g-rtl:checked) .gravity-line {
+      transform: scaleX(-1);
+    }
+  }
+
+  .sp .quad {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    gap: 8px;
+    align-content: start;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid #4a4a4a;
+    border-radius: 6px;
+    background: #191919;
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+  .sp .q-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .sp .quad h3 {
+    font-size: 0.9375rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #ffffff;
+  }
+  .sp .quad p {
+    color: #c7c7c7;
+  }
+  .sp .q-primary,
+  .sp .q-terminal {
+    border-color: #f5a524;
+    background: #231b0e;
+  }
+  .sp .no {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    border-radius: 4px;
+    background: #f5a524;
+    color: #0a0a0a;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .sp .muted-no {
+    background: #3d3d3d;
+    color: #f5f5f5;
+  }
+  .sp .cta {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 12px;
+    border-radius: 4px;
+    background: #f5a524;
+    color: #0a0a0a;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  /* Reading gravity highlight */
+  .sp:has(#g-gravity:checked) .q-strong,
+  .sp:has(#g-gravity:checked) .q-weak {
+    opacity: 0.58;
+  }
+  .sp:has(#g-gravity:checked) .gravity-line {
+    opacity: 1;
+  }
+
+  /* Contrast override breaks reading gravity */
+  .sp:has(#g-override:checked) .gravity-line {
+    opacity: 0.18;
+  }
+  .sp:has(#g-override:checked) .q-primary,
+  .sp:has(#g-override:checked) .q-terminal {
+    border-color: #4a4a4a;
+    background: #191919;
+  }
+  .sp:has(#g-override:checked) .q-weak {
+    border-color: #7cb7ff;
+    box-shadow: inset 0 0 0 1px #7cb7ff;
+    background: #183052;
+  }
+  .sp:has(#g-override:checked) .q-weak .muted-no {
+    background: #7cb7ff;
+    color: #0a0a0a;
+  }
+
+  /* Responsive trio cards */
+  .sp .trio {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .sp .trio > section.cell {
+    flex: 1 1 calc((640px - 100%) * 999);
+  }
+  .sp .mini {
+    display: grid;
+    gap: 6px;
+    height: 92px;
+    padding: 10px;
+    border: 1px solid #6b6b6b;
+    border-radius: 6px;
+    background: #0f0f0f;
+  }
+  .sp .mini.d,
+  .sp .mini.t {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sp .mini.d {
+    max-width: 210px;
+  }
+  .sp .mini.t {
+    max-width: 150px;
+  }
+  .sp .mini.s {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 84px;
+  }
+  .sp .mq {
+    display: block;
+    border-radius: 3px;
+  }
+  .sp .mq.hot {
+    background: #f5a524;
+  }
+  .sp .mq.dim {
+    background: #2f2f2f;
+  }
+</style>

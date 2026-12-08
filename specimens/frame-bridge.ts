@@ -156,16 +156,15 @@ function isTargetHidden(animation: Animation): boolean {
 /**
  * Tells whether an animation ends by itself. One that repeats for ever (a spinner, a variant that moves by itself)
  * never does: waiting for it would keep the specimen from ever reporting ready. Neither does one that a scroll or
- * view timeline drives (`animation-timeline: scroll()`): it ends when the reader scrolls to the end, and a page that
- * waited for that would not report ready before a scroll. A paused animation or one on a hidden element never settles
- * in WebKit, so neither is waited for.
+ * view timeline drives (`animation-timeline: scroll()`), a paused or zero-rate animation (`playState === 'paused'` or
+ * `playbackRate === 0`), or an animation on a hidden element (which never settles in WebKit).
  *
  * @param animation - An animation of the specimen page.
  * @returns Whether its end comes.
  */
 function endsByItself(animation: Animation): boolean {
-  // A paused animation never ends on its own
-  if (animation.playState === 'paused') {
+  // A paused or zero-rate animation makes no progress and never finishes on its own
+  if (animation.playState === 'paused' || animation.playbackRate === 0) {
     return false
   }
   // A scroll timeline and a view timeline have a source element that the scroll moves; a document timeline has none

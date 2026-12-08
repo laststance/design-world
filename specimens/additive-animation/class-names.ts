@@ -57,6 +57,13 @@ export const CONTROL_GROUP_CLASS = 'flex flex-col gap-2'
 /** The label above a row of buttons. */
 export const CONTROL_LABEL_CLASS = 'text-sm font-medium text-neutral-300'
 
+/**
+ * The four direction buttons: two by two below the width of one row, and four in a row from 30rem on
+ * (`DESIGN.md`, "Specimens: feedback, motion and states").
+ */
+export const DIRECTION_PAD_CLASS =
+  'grid grid-cols-2 gap-2 min-[30rem]:flex min-[30rem]:flex-wrap min-[30rem]:items-center'
+
 /** A drawing of a field in the state key: it takes the width of its cell. */
 export const SAMPLE_PLOT_CLASS =
   'block h-auto w-full rounded-md border border-white/15 bg-neutral-950'

@@ -1,0 +1,13 @@
+{
+  "id": "gutenberg-diagram--quadrants",
+  "entry": "gutenberg-diagram",
+  "title": "Four quadrants and reading gravity",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-09",
+  "keptBecause": "An evenly weighted page split into the primary optical, strong fallow, weak fallow and terminal areas, with controls to inspect each quadrant and contrast override.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "gutenberg-diagram/quadrants.html"
+}

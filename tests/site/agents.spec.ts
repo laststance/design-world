@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test'
 
+import { mediaTypeOf } from './built-files.ts'
+
 test('the page For agents lists each address an agent can read, every one of them answers with the kind of file it names, and a request needs no key', async ({
   page,
   request,
@@ -16,7 +18,7 @@ test('the page For agents lists each address an agent can read, every one of the
   for (const address of addresses) {
     const answer = await request.get(address ?? '', { maxRedirects: 0 })
     answers.push(
-      `${address} ${answer.status()} ${(answer.headers()['content-type'] ?? '').split(';')[0]}`,
+      `${address} ${answer.status()} ${mediaTypeOf(answer.headers()['content-type'])}`,
     )
   }
 

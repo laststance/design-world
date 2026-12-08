@@ -6,7 +6,7 @@
  */
 import { spawnSync } from 'node:child_process'
 
-import { diagnosticsIn } from './content-diagnostics.ts'
+import { checkContentFailure } from './content-diagnostics.ts'
 
 const run = spawnSync(
   process.execPath,
@@ -14,12 +14,14 @@ const run = spawnSync(
   { encoding: 'utf8' },
 )
 const output = `${run.stdout}${run.stderr}`
-const codes = diagnosticsIn(output)
 console.log(output)
-// An error of Blume's own, or a warning it would let by
-if (run.status !== 0 || codes.length > 0) {
-  console.error(
-    `The check of the content failed${codes.length > 0 ? ` on ${codes.join(', ')}` : ''}.`,
-  )
+const failure = checkContentFailure({
+  status: run.status,
+  error: run.error,
+  output,
+})
+// An error of Blume's own, a warning it would let by, or unrecognised output
+if (failure !== null) {
+  console.error(failure)
   process.exitCode = 1
 }

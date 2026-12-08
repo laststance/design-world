@@ -11,7 +11,11 @@ import {
 
 import { DIRECTION_NAMES, canMove } from './additive-model.ts'
 import type { Direction, Point } from './additive-model.ts'
-import { CONTROL_GROUP_CLASS, CONTROL_LABEL_CLASS } from './class-names.ts'
+import {
+  CONTROL_GROUP_CLASS,
+  CONTROL_LABEL_CLASS,
+  DIRECTION_PAD_CLASS,
+} from './class-names.ts'
 
 /** The directions, in the order the buttons stand. */
 const DIRECTIONS: readonly Direction[] = ['left', 'up', 'down', 'right']
@@ -57,7 +61,7 @@ export function AdditiveControls({
       <p className={CONTROL_LABEL_CLASS}>
         Move both boxes, and press again while they are moving
       </p>
-      <div className={CONTROLS_CLASS}>
+      <div className={DIRECTION_PAD_CLASS}>
         {DIRECTIONS.map((direction) => (
           <Button
             className={arrowButtonClass}

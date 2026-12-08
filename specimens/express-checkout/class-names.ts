@@ -74,8 +74,8 @@ export const CHECKOUT_LABEL_CLASS = 'text-sm font-medium text-neutral-900'
 export const CHECKOUT_FIELD_CLASS =
   'h-12 w-full rounded-lg border border-neutral-500 bg-white px-3 text-base text-neutral-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 aria-invalid:border-red-700'
 
-/** The sentence under a wrong field. */
-export const CHECKOUT_ERROR_CLASS = 'text-sm font-medium text-red-700'
+/** The sentence under a wrong field, keeping one line of height at rest so showing a fault never shifts the Pay button. */
+export const CHECKOUT_ERROR_CLASS = 'min-h-5 text-sm font-medium text-red-700'
 
 /** The saved ways to pay: one rounded box (16px corners) that holds a row for each, 9px in from its edge. */
 export const CHECKOUT_METHODS_CLASS =

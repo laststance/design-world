@@ -4,6 +4,7 @@ import { expect, test } from 'vitest'
 import { parse } from 'yaml'
 
 import playwrightConfig from './playwright.config.ts'
+import { sourcesLeftOutOfStyles } from './specimens/specimen-styles.ts'
 
 /**
  * Reads a document with every run of white space turned into one space, so that a sentence the document wraps over
@@ -100,4 +101,58 @@ test("has CLAUDE.md say that Blume globs the whole project root on every build, 
   expect(patchPath).toBe('scripts/patches/blume@2.2.7.patch')
   expect(existsSync('scripts/patches/blume@2.2.7.patch')).toBe(true)
   expect(existsSync('scripts/blume-patch.test.ts')).toBe(true)
+})
+
+test('has GitHub issue templates for entry or variant problems and site problems, with blank issues kept open for Report a problem links', () => {
+  // Arrange
+  const configPath = '.github/ISSUE_TEMPLATE/config.yml'
+  const entryTemplatePath = '.github/ISSUE_TEMPLATE/entry-or-variant.yml'
+  const siteTemplatePath = '.github/ISSUE_TEMPLATE/site-problem.yml'
+
+  // Act
+  const config: { blank_issues_enabled?: boolean } = parse(
+    readFileSync(configPath, 'utf8'),
+  )
+  const entryForm: { name?: string; body?: { id?: string }[] } = parse(
+    readFileSync(entryTemplatePath, 'utf8'),
+  )
+  const siteForm: { name?: string; body?: { id?: string }[] } = parse(
+    readFileSync(siteTemplatePath, 'utf8'),
+  )
+
+  // Assert
+  expect(config.blank_issues_enabled).toBe(true)
+  expect(entryForm.name).toBe('Problem with an entry or variant')
+  expect(entryForm.body?.map((field) => field.id)).toEqual([
+    'page',
+    'variant',
+    'problem',
+    'environment',
+  ])
+  expect(siteForm.name).toBe('Problem with the site')
+  expect(siteForm.body?.map((field) => field.id)).toEqual([
+    'page',
+    'actual',
+    'expected',
+    'environment',
+  ])
+})
+
+test('has a contributing guide listed in pregate and excluded from styles that explains drafts, who publishes and pnpm verify', () => {
+  // Arrange
+  const guide = readOnOneLine('CONTRIBUTING.md')
+  const pregate: { strays: { allow: string[] } } = JSON.parse(
+    readFileSync('.gstack/pregate.json', 'utf8'),
+  )
+
+  // Act
+  const excludedSources = sourcesLeftOutOfStyles('/project')
+
+  // Assert
+  expect(pregate.strays.allow).toContain('CONTRIBUTING.md')
+  expect(excludedSources).toContain('/project/CONTRIBUTING.md')
+  expect(guide).toContain('There are no drafts.')
+  expect(guide).toContain('DW1405')
+  expect(guide).toContain('Who publishes.')
+  expect(guide).toContain('pnpm verify')
 })

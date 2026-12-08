@@ -334,6 +334,7 @@
 
   /* The key: each look of the arrow held still, under a hairline */
   .os-key {
+    container-type: inline-size;
     display: grid;
     gap: 12px;
   }
@@ -352,7 +353,23 @@
     display: grid;
     gap: 24px 16px;
     align-items: start;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+    grid-template-columns: minmax(0, 1fr);
+  }
+  @container (min-width: 37rem) {
+    .os-states {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .os-state:last-child {
+      grid-column: 1 / -1;
+    }
+  }
+  @container (min-width: 54rem) {
+    .os-states {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .os-state:last-child {
+      grid-column: auto;
+    }
   }
   .os-state {
     display: grid;

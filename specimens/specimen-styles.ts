@@ -42,12 +42,20 @@ export function toVitePath(
 const ROOT_DOCUMENTS = [
   'CHANGELOG.md',
   'CLAUDE.md',
+  'CONTRIBUTING.md',
   'DESIGN.md',
   'ERRORS.md',
   'PRODUCT_GOAL.md',
   'PR_CYCLE.md',
   'README.md',
 ]
+
+/**
+ * The folder that holds the specimen route (`pages/_specimens/[id].astro`), without glob brackets (`[id]` is a glob
+ * character class in Tailwind's `@source not`, so excluding the folder skips the route cleanly when no variant is
+ * mounted).
+ */
+const SPECIMEN_ROUTE_FOLDER = 'pages/_specimens'
 
 /**
  * The modules at the root that hold the owner's code rules (`code-rules.test.ts` asks them): their sentences name words
@@ -58,25 +66,33 @@ const CODE_RULE_MODULES = ['code-rules.ts', 'code-rules-worker.ts']
 
 /**
  * Lists the paths a build's style sheets must not read for classes, beside what Blume has them read (the whole
- * project): the tests, the scripts, every test file, the documents at the root, the modules of the code rules, the inventory of names, the version files of the reviews and the agents' folder `.claude/`, whose skills git tracks. None of
- * them is a source of the site's styles, and they name classes in prose, in expected values and in a list of the
- * world's interface names (`container`, `table`, `grid`), for which Tailwind would otherwise write rules. Every specimen is part of every build, so nothing of `specimens/` is left out.
+ * project): the tests, the scripts, every test file, the documents at the root, the modules of the code rules, the
+ * inventory of names, the version files of the reviews and the agents' folder `.claude/`, whose skills git tracks.
+ * When a build mounts no variants (`hasVariants: false`), it also leaves out `pages/_specimens` by its folder path so
+ * Tailwind skips `pages/_specimens/[id].astro` without tripping on `[id]` as a glob character class. None of them is a
+ * source of the site's styles, and they name classes in prose, in expected values and in a list of the world's
+ * interface names (`container`, `table`, `grid`), for which Tailwind would otherwise write rules.
  *
  * Read when the build starts, by the integration in `blume.config.ts`, which hands the paths to Tailwind
  * ({@link leftOutSourcesTransform}).
  *
  * @param projectRoot - The absolute path of the project.
+ * @param options - Whether the build mounts specimen pages (`hasVariants`, defaults to `true`).
  * @returns The paths, each absolute and in Vite's form ({@link toVitePath}): folders, files, and a pattern for the
  * test files.
  *
  * @example
  * ```ts
  * sourcesLeftOutOfStyles('/project')
- * // => ['/project/tests', '/project/scripts', '/project/**\/*.test.{ts,tsx}', '/project/CLAUDE.md', …]
+ * // => ['/project/tests', '/project/scripts', '/project/**\/*.test.{ts,tsx}', '/project/CHANGELOG.md', …]
  * ```
  */
-export function sourcesLeftOutOfStyles(projectRoot: string): string[] {
-  return [
+export function sourcesLeftOutOfStyles(
+  projectRoot: string,
+  options: { readonly hasVariants?: boolean } = {},
+): string[] {
+  const { hasVariants = true } = options
+  const paths = [
     join(projectRoot, 'tests'),
     join(projectRoot, 'scripts'),
     join(projectRoot, '**', '*.test.{ts,tsx}'),
@@ -85,7 +101,12 @@ export function sourcesLeftOutOfStyles(projectRoot: string): string[] {
     join(projectRoot, INVENTORY_FILE),
     join(projectRoot, REVIEWS_FOLDER),
     join(projectRoot, '.claude'),
-  ].map((path) => toVitePath(path))
+  ]
+  // When no variant is mounted, skip the whole specimen-route folder without naming `[id]` in a glob
+  if (!hasVariants) {
+    paths.push(join(projectRoot, SPECIMEN_ROUTE_FOLDER))
+  }
+  return paths.map((path) => toVitePath(path))
 }
 
 /**
@@ -132,6 +153,8 @@ const MODULE_QUERY = /\?[\s\S]*$/u
  * @param sources - The paths to leave out.
  * @param folders - The project's folder as given and as Vite spells it, in Vite's form ({@link projectFoldersOf}).
  * @param platform - The system, which the tests set to Windows.
+ * @param onMatch - Optional callback notified with the matched project-relative stylesheet path, so the build can verify
+ * that at least one generated style sheet was transformed ({@link assertLeftOutSourcesApplied}).
  * @returns The transform: given a module's code and id, the style sheet with the lines, or `undefined` for any other
  * module and for a style sheet asked for as a script (`?raw`, `?url`, `?worker`).
  *
@@ -151,6 +174,7 @@ export function leftOutSourcesTransform(
   sources: readonly string[],
   folders: ProjectFolders,
   platform: NodeJS.Platform = process.platform,
+  onMatch?: (stylesheet: string) => void,
 ): (code: string, id: string) => string | undefined {
   const stylesheetFiles = new Set(
     stylesheets.map((stylesheet) =>
@@ -167,9 +191,39 @@ export function leftOutSourcesTransform(
       folders,
     )
     // Only Blume's two style sheets get the paths this build leaves out; any other module stays as it is
-    return stylesheetFiles.has(file)
-      ? withSourcesLeftOut(code, sources)
-      : undefined
+    if (!stylesheetFiles.has(file)) {
+      return undefined
+    }
+    onMatch?.(file)
+    return withSourcesLeftOut(code, sources)
+  }
+}
+
+/**
+ * Verifies that {@link leftOutSourcesTransform} matched at least one of Blume's generated style sheets during a build.
+ * Without a match (for example if Vite changed how it spells module ids or Blume renamed its generated stylesheet),
+ * every `@source not` line would silently be skipped and Tailwind would emit rules for left-out files.
+ *
+ * The integration in `blume.config.ts` calls it in `astro:build:done`.
+ *
+ * @param matched - The project-relative style sheet paths that {@link leftOutSourcesTransform} transformed.
+ * @param expected - The style sheet paths the transform was configured to look for.
+ * @throws When no expected style sheet was matched during the build.
+ *
+ * @example
+ * ```ts
+ * assertLeftOutSourcesApplied(new Set(['.blume/src/generated/app.css']), ['/project/.blume/src/generated/app.css'])
+ * ```
+ */
+export function assertLeftOutSourcesApplied(
+  matched: ReadonlySet<string>,
+  expected: readonly string[],
+): void {
+  // A build that transformed none of Blume's generated style sheets dropped every `@source not` line silently
+  if (matched.size === 0) {
+    throw new Error(
+      `leftOutSourcesTransform matched none of Blume's style sheets (${expected.join(', ')}): check how Vite spells module ids and whether Blume renamed its generated CSS.`,
+    )
   }
 }
 
