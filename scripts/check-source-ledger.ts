@@ -58,6 +58,9 @@ try {
   )
   console.log(destinationLines(allCounts).join('\n'))
   console.log(
+    `Public mui-storybook: ${ledger.muiStorybook.length} items recorded.`,
+  )
+  console.log(
     problems.length === 0
       ? 'Every file, every found design and every session has a destination.'
       : `${problems.length} problems.`,

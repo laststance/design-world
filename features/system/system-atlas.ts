@@ -2,7 +2,7 @@ import type { Catalog, Entry, System } from '../../lib/catalog.ts'
 import {
   destinationsOf,
   entriesCalled,
-  foldName,
+  namesMatch,
   namesOf,
 } from '../../lib/inventory.ts'
 import type { InventoryRow } from '../../lib/inventory.ts'
@@ -39,13 +39,12 @@ export function rowsCalled(
   rows: readonly InventoryRow[],
   name: string,
 ): InventoryRow[] {
-  const wanted = foldName(name)
   return rows.filter(
     (row) =>
-      namesOf(row).some((rowName) => foldName(rowName) === wanted) ||
+      namesOf(row).some((rowName) => namesMatch(rowName, name)) ||
       row.sources.some(
         (mention) =>
-          mention.name !== undefined && foldName(mention.name) === wanted,
+          mention.name !== undefined && namesMatch(mention.name, name),
       ),
   )
 }

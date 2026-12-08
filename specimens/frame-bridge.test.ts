@@ -823,3 +823,55 @@ test('an Escape that only puts away what an input method is composing does not l
   // Assert
   expect([postedWhileComposing, stage.posted.length]).toEqual([0, 1])
 })
+
+test('reports ready without waiting on a finite animation of a hidden element or a paused animation', async () => {
+  // Arrange
+  document.documentElement.removeAttribute('data-specimen-ready')
+  document.body.innerHTML = '<div class="hidden-panel"></div>'
+  const hidden = document.querySelector('.hidden-panel')
+  Object.defineProperty(hidden, 'checkVisibility', {
+    configurable: true,
+    value: () => false,
+  })
+  const stage = fakeStage()
+  Object.defineProperty(document, 'getAnimations', {
+    configurable: true,
+    value: (): unknown[] => [
+      {
+        playState: 'running',
+        effect: {
+          target: hidden,
+          getComputedTiming: () => ({ endTime: 200 }),
+        },
+        finished: new Promise(() => undefined),
+      },
+      {
+        playState: 'paused',
+        effect: { getComputedTiming: () => ({ endTime: 200 }) },
+        finished: new Promise(() => undefined),
+      },
+    ],
+  })
+  onTestFinished(() => {
+    Object.defineProperty(document, 'getAnimations', {
+      configurable: true,
+      value: (): Animation[] => [],
+    })
+  })
+
+  // Act
+  onTestFinished(
+    connectSpecimenFrame({
+      view: window,
+      parentWindow: stage.parentWindow,
+      variantId: 'aperture--openings',
+      token: 'h1',
+    }),
+  )
+  await settle()
+
+  // Assert
+  expect(document.documentElement.hasAttribute('data-specimen-ready')).toBe(
+    true,
+  )
+})

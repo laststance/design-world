@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
+import { waitForArrivalToEnd } from './arrival-settled.ts'
 import { axeResultsOf } from './axe-results.ts'
 import {
   hoverRulesOutsideMedia,
@@ -385,6 +386,12 @@ test.describe('on a laptop and a tablet', () => {
     await page.setViewportSize({ width: 1280, height: 900 })
     await openSpecimen(page, 'disclosure')
     await page.locator('.cell.wide .dsum').nth(1).click()
+    await expect(page.locator('.cell.wide .dsec').nth(1)).toHaveAttribute(
+      'open',
+      '',
+    )
+    // Wait for the opened section's ::details-content transition to finish before reading the heading below it
+    await waitForArrivalToEnd(page)
     const heading = page.locator('.cell.wide .dsum').nth(2)
     // Where the heading stands on the page, which the browser's own scroll to a focused control does not change
     const topOnPage = async (): Promise<number> =>
