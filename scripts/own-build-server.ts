@@ -4,7 +4,9 @@ import { rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 import {
+  acquireRecordingLock,
   assertNothingAnswers,
+  stopAndCleanUp,
   stopServerOnSignal,
   waitForOwnServer,
 } from './specimen-recording.ts'
@@ -98,15 +100,39 @@ export async function ownBuildServer(input: {
   readonly port: number
 }): Promise<{ readonly origin: string; readonly leave: () => void }> {
   const origin = `http://127.0.0.1:${input.port}`
-  await assertNothingAnswers(origin, fetch, PORT_PROBE_TIMEOUT_MS)
+  const lockPath = join(
+    input.projectRoot,
+    BUILD_OUTPUT,
+    '.recording-server.lock',
+  )
+  const releaseLock = acquireRecordingLock(lockPath)
+  try {
+    await assertNothingAnswers(origin, fetch, PORT_PROBE_TIMEOUT_MS)
+  } catch (error) {
+    releaseLock()
+    throw error
+  }
   const token = randomUUID()
   const proofName = `own-server-${token}.txt`
   const proofPath = join(input.projectRoot, BUILD_OUTPUT, proofName)
   writeFileSync(proofPath, token)
   const server = startServer(input.projectRoot, input.port)
   const leave = (): void => {
-    rmSync(proofPath, { force: true })
-    server.stop()
+    stopAndCleanUp(
+      () => {
+        rmSync(proofPath, { force: true })
+      },
+      () => {
+        stopAndCleanUp(
+          () => {
+            server.stop()
+          },
+          () => {
+            releaseLock()
+          },
+        )
+      },
+    )
   }
   stopServerOnSignal({
     runner: process,

@@ -1,0 +1,37 @@
+name: Problem with an entry or variant
+description: Report a wrong name, definition, source, check or broken specimen on an entry or variant page.
+title: 'Problem on '
+labels:
+  - bug
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Entry or variant page
+      description: Address or path of the entry, variant or specimen page.
+      placeholder: /atlas/components/drawer
+    validations:
+      required: true
+  - type: input
+    id: variant
+    attributes:
+      label: Variant (if the problem is on one variant)
+      description: Leave blank if the problem is on the entry itself.
+      placeholder: Overlay (drawer--overlay)
+    validations:
+      required: false
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong
+      description: Describe the wrong fact, broken source, failing check or specimen behaviour you saw.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser, device and viewport width
+      description: Optional, helpful for specimen and layout problems.
+      placeholder: Safari on iPhone, 390px
+    validations:
+      required: false

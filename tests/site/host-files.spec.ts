@@ -17,6 +17,11 @@ import {
 /** The folder of the production build, which the suite serves. */
 const PRODUCTION_OUTPUT = fileURLToPath(new URL('../../dist/', import.meta.url))
 
+/** The folder of the hosted build (with a base address, as Vercel builds it). */
+const HOSTED_OUTPUT = fileURLToPath(
+  new URL('../../.hosted-build/dist/', import.meta.url),
+)
+
 /** A Vercel configuration as JSON reads it: each key with its value. */
 type VercelConfig = Readonly<Record<string, unknown>>
 
@@ -197,18 +202,21 @@ function lackedByRoot(root: VercelConfig, built: VercelConfig): string[] {
   })
 }
 
-test('the root vercel.json, which a Git-connected Vercel project reads instead of the build, holds every key and every rule the build writes for its host', () => {
+test('the root vercel.json, which a Git-connected Vercel project reads instead of the build, holds every key and every rule the hosted build writes for its host, including the catalog CORS rules and homepage Link header', () => {
   // Arrange
   const root = vercelConfig(
     fileURLToPath(new URL('../../vercel.json', import.meta.url)),
   )
-  const built = vercelConfig(`${PRODUCTION_OUTPUT}vercel.json`)
+  const built = vercelConfig(`${HOSTED_OUTPUT}vercel.json`)
 
   // Act
   const lacked = lackedByRoot(root, built)
 
   // Assert
-  expect(comparable(built.headers)).toContain('/specimens/(.*)')
+  const builtHeaders = comparable(built.headers)
+  expect(builtHeaders).toContain('/specimens/(.*)')
+  expect(builtHeaders).toContain('/.well-known/ai-catalog.json')
+  expect(builtHeaders).toContain('rel=\\"ai-catalog\\"')
   expect(lacked).toEqual([])
 })
 
@@ -319,28 +327,39 @@ test('the comparison of the two vercel.json files reports a header rule of the b
   ])
 })
 
-test("the build's own host files let only the site frame a specimen page: vercel.json for a deploy of the build's folder, _headers for Netlify and Cloudflare, a _redirects with nothing but redirects, and in its output nothing the root guard refuses at the checkout's root, no _worker.js or _routes.json", () => {
-  // Arrange
-  const builtVercelConfig = readFileSync(
-    `${PRODUCTION_OUTPUT}vercel.json`,
-    'utf8',
-  )
-  const builtHeadersFile = readFileSync(`${PRODUCTION_OUTPUT}_headers`, 'utf8')
+/**
+ * Checks a built folder's host files (`vercel.json`, `_headers`, `_redirects`, and forbidden rewrite files).
+ *
+ * @param output - The built folder's path with a trailing slash.
+ * @returns The specimen-frame and immutable-cache flags beside any forbidden redirect or rewrite entries.
+ */
+function hostFileChecks(output: string): readonly unknown[] {
+  const builtVercelConfig = readFileSync(`${output}vercel.json`, 'utf8')
+  const builtHeadersFile = readFileSync(`${output}_headers`, 'utf8')
   // A build without a _redirects gives its hosts no rule, as an empty one does
-  const builtRedirectsFile = existsSync(`${PRODUCTION_OUTPUT}_redirects`)
-    ? readFileSync(`${PRODUCTION_OUTPUT}_redirects`, 'utf8')
+  const builtRedirectsFile = existsSync(`${output}_redirects`)
+    ? readFileSync(`${output}_redirects`, 'utf8')
     : ''
-
-  // Act
-  const hasRule = [
+  return [
     vercelConfigHasSpecimenFrameRule(builtVercelConfig),
     headersFileHasSpecimenFrameRule(builtHeadersFile),
     vercelConfigHasImmutableAssetCacheRule(builtVercelConfig),
     headersFileHasImmutableAssetCacheRule(builtHeadersFile),
     nonRedirectRulesOf(builtRedirectsFile),
-    hostRewriteFilesIn(PRODUCTION_OUTPUT, 'output'),
+    hostRewriteFilesIn(output, 'output'),
   ]
+}
+
+test("both the addressless and hosted builds' own host files let only the site frame a specimen page: vercel.json for a deploy of the build's folder, _headers for Netlify and Cloudflare, a _redirects with nothing but redirects, and in their output nothing the root guard refuses at the checkout's root, no _worker.js or _routes.json", () => {
+  // Arrange
+  const outputs = [PRODUCTION_OUTPUT, HOSTED_OUTPUT]
+
+  // Act
+  const results = outputs.map((output) => hostFileChecks(output))
 
   // Assert
-  expect(hasRule).toEqual([true, true, true, true, [], []])
+  expect(results).toEqual([
+    [true, true, true, true, [], []],
+    [true, true, true, true, [], []],
+  ])
 })
