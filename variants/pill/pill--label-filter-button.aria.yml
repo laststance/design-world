@@ -43,7 +43,7 @@
   - heading "Selected" [level=2]
   - paragraph: Blue fill, dark text and a check mark. The check means the state is not carried by colour alone.
   - heading "Pressed (held on)" [level=2]
-  - paragraph: The fill goes brighter still, an inset shadow shows, and the pill sinks a little while the press is down.
+  - paragraph: The fill darkens, an inset shadow shows, and the pill sinks a little while the press is down.
   - heading "Disabled" [level=2]
   - paragraph: The edge turns dashed and the fill drops out. A disabled pill takes no press and no focus.
   - heading "Long text truncated" [level=2]
