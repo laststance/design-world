@@ -77,7 +77,7 @@ export const KEEPSAKE_READOUT_CLASS =
  * that the readout does not shift sideways when a sign comes or goes or a digit changes under the moving pointer.
  */
 export const KEEPSAKE_ANGLE_CLASS =
-  'inline-block min-w-14 text-right tabular-nums'
+  'inline-block min-w-14 align-top text-right tabular-nums'
 
 /** The reply form's frame: its own panel, which does not move while the card does. */
 export const KEEPSAKE_FORM_CLASS =

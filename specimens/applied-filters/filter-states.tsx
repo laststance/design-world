@@ -1,5 +1,10 @@
 import type { ReactElement, ReactNode } from 'react'
 
+import {
+  ChevronDownIcon,
+  NextLevelIcon,
+  PreviousLevelIcon,
+} from '../shared/popup-icons.tsx'
 import type { NamedState } from '../shared/StateKeyList.tsx'
 
 import {
@@ -136,14 +141,22 @@ export const PRESET_BAR_STATES: readonly NamedState[] = [
     name: 'More with a deeper period',
     description:
       'A period from the More menu (This year, Last 30 days) puts its own name on the button, and the three presets have none chosen.',
-    sample: <Pill look="border-white/20 bg-neutral-950">This year ▾</Pill>,
+    sample: (
+      <Pill look="border-white/20 bg-neutral-950 gap-1.5">
+        This year <ChevronDownIcon />
+      </Pill>
+    ),
   },
   {
     id: 'category-select',
     name: 'Category select',
     description:
       "A select with All categories and four categories; it keeps the browser's own list, keyboard and touch behaviour.",
-    sample: <Pill look="border-white/20 bg-neutral-950">Garden ▾</Pill>,
+    sample: (
+      <Pill look="border-white/20 bg-neutral-950 gap-1.5">
+        Garden <ChevronDownIcon />
+      </Pill>
+    ),
   },
   ...SHARED_STATES,
 ]
@@ -157,7 +170,8 @@ export const DUAL_SELECTS_STATES: readonly NamedState[] = [
       'Each control writes its own name, Period or Category, in the control, and keeps its value in sight.',
     sample: (
       <span className={SAMPLE_LABELLED_CLASS}>
-        Period <strong className="text-neutral-50">This month</strong> ▾
+        Period <strong className="text-neutral-50">This month</strong>
+        <ChevronDownIcon />
       </span>
     ),
   },
@@ -169,7 +183,8 @@ export const DUAL_SELECTS_STATES: readonly NamedState[] = [
     sample: (
       <span className={SAMPLE_LABELLED_CLASS}>
         Category <Dot category="garden" />
-        <strong className="text-neutral-50">Garden</strong> ▾
+        <strong className="text-neutral-50">Garden</strong>
+        <ChevronDownIcon />
       </span>
     ),
   },
@@ -236,9 +251,9 @@ export const VIEW_MENU_STATES: readonly NamedState[] = [
     description:
       'One button says in words what is in force, View: This month · Garden, and nothing else stands in the header.',
     sample: (
-      <Pill look="border-white/20 bg-neutral-950">
-        <span className="mr-2 text-neutral-300">View:</span>This month · Garden
-        ▾
+      <Pill look="border-white/20 bg-neutral-950 gap-1.5">
+        <span className="text-neutral-300">View:</span>This month · Garden
+        <ChevronDownIcon />
       </Pill>
     ),
   },
@@ -268,11 +283,15 @@ export const PERIOD_NAVIGATOR_STATES: readonly NamedState[] = [
       'Two arrows step to the week or month before or after the one named between them; their names say Previous month or Previous week.',
     sample: (
       <span className={SAMPLE_STEPPER_CLASS}>
-        <span className="px-3">‹</span>
+        <span className="inline-flex px-3">
+          <PreviousLevelIcon />
+        </span>
         <span className="text-sm font-medium text-neutral-50">
           December 2026
         </span>
-        <span className="px-3">›</span>
+        <span className="inline-flex px-3">
+          <NextLevelIcon />
+        </span>
       </span>
     ),
   },

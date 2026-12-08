@@ -79,7 +79,7 @@ export const PART_HEADING_CLASS = 'text-sm font-semibold text-neutral-50'
 
 /** A key cap, as the state key draws the keys of the shortcuts. */
 export const KEY_CAP_CLASS =
-  'inline-flex min-w-7 items-center justify-center rounded border border-white/25 bg-white/10 px-1.5 py-0.5 font-mono text-xs text-neutral-50'
+  'inline-flex min-w-7 items-center justify-center rounded border border-white/25 bg-white/10 px-1.5 py-0.5 align-top font-mono text-xs text-neutral-50'
 
 /** A control that is on: the quiet button, filled light, with a dark label. */
 export const TOGGLE_ON_CLASS =

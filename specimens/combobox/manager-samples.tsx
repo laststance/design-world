@@ -3,7 +3,9 @@ import type { ReactElement } from 'react'
 import {
   DOT_CLASS,
   DOT_SHAPE_CLASS,
+  MANAGER_ACTIONS_CLASS,
   MANAGER_COUNT_CLASS,
+  MANAGER_INFO_CLASS,
   MANAGER_ROW_CLASS,
   SAMPLE_COLOR_BUTTON_CLASS,
   SAMPLE_COLOR_PRESSED_CLASS,
@@ -72,13 +74,17 @@ export function SampleViewRow({
 }: SampleViewRowProps): ReactElement {
   return (
     <div className={MANAGER_ROW_CLASS}>
-      <Dot color={color} />
-      <span className="font-medium">{name}</span>
-      <span className={MANAGER_COUNT_CLASS}>{entriesIn(count)}</span>
-      <span className={SAMPLE_QUIET_BUTTON_CLASS}>Rename</span>
-      {isDefault ? null : (
-        <span className={SAMPLE_QUIET_BUTTON_CLASS}>Delete</span>
-      )}
+      <span className={MANAGER_INFO_CLASS}>
+        <Dot color={color} />
+        <span className="font-medium">{name}</span>
+        <span className={MANAGER_COUNT_CLASS}>{entriesIn(count)}</span>
+      </span>
+      <span className={MANAGER_ACTIONS_CLASS}>
+        <span className={SAMPLE_QUIET_BUTTON_CLASS}>Rename</span>
+        {isDefault ? null : (
+          <span className={SAMPLE_QUIET_BUTTON_CLASS}>Delete</span>
+        )}
+      </span>
     </div>
   )
 }
@@ -110,8 +116,10 @@ export function SampleRenameRow(): ReactElement {
           />
         ))}
       </div>
-      <span className={SAMPLE_QUIET_BUTTON_CLASS}>Save</span>
-      <span className={SAMPLE_QUIET_BUTTON_CLASS}>Cancel</span>
+      <span className={MANAGER_ACTIONS_CLASS}>
+        <span className={SAMPLE_QUIET_BUTTON_CLASS}>Save</span>
+        <span className={SAMPLE_QUIET_BUTTON_CLASS}>Cancel</span>
+      </span>
     </div>
   )
 }

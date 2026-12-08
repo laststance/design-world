@@ -206,55 +206,7 @@ function readNoWrapIgnored(): string[] {
  */
 
 const BASELINE_BOXES_LEFT: ReadonlySet<string> = new Set([
-  '/specimens/alpha-channel--states',
-  '/specimens/anti-design--page',
-  '/specimens/ascender--lines',
-  '/specimens/baseline--alignment',
-  '/specimens/bento-grid--mini-ui-tiles',
-  '/specimens/blend-mode--states',
-  '/specimens/bypassing-pattern--same-opening-lines',
-  '/specimens/cap-height--edge',
-  '/specimens/color-coding--week',
-  '/specimens/color-interpolation--states',
-  '/specimens/conic-gradient--sweeps',
-  '/specimens/contrast-ratio--states',
-  '/specimens/css-box-model--states',
-  '/specimens/dark-patterns--states',
-  '/specimens/dashboard--morning-delta',
-  '/specimens/design-tokens--sets',
-  '/specimens/diff-viewer--unified-diff-gutters',
-  '/specimens/fixed-positioning--viewport',
-  '/specimens/focus-order--states',
-  '/specimens/hanging-punctuation--edges',
-  '/specimens/hex-color-code--states',
-  '/specimens/holy-grail-layout--docs-three-column',
-  '/specimens/icon-button--looks-and-states',
-  '/specimens/keyboard-accessibility--states',
-  '/specimens/line-clamp--lines',
-  '/specimens/live-activity--agent-working-pill',
   '/specimens/navigation-bar--states',
-  '/specimens/neutral-colors--states',
-  '/specimens/opacity--glow-behind-transparent-shell',
-  '/specimens/opacity--states',
-  '/specimens/pop-up-button--sort-key-direction',
-  '/specimens/reading-flow--grid-rows',
-  '/specimens/reading-order--states',
-  '/specimens/reading-progress--level-up',
-  '/specimens/rich-text-editor--trip-note',
-  '/specimens/select--states',
-  '/specimens/settings--disclosure',
-  '/specimens/settings--list-and-detail',
-  '/specimens/settings--section-menu',
-  '/specimens/settings--sticky-headings',
-  '/specimens/settings--tabs',
-  '/specimens/text-box-trim--edges',
-  '/specimens/three-d-tilt--keepsake-card-tilt',
-  '/specimens/timeline--release-notes-by-kind',
-  '/specimens/toggletip--tap-term-arrow',
-  '/specimens/web-brutalism--page',
-  '/specimens/widow--columns',
-  '/specimens/word-break--breaking',
-  '/specimens/word-spacing--gaps',
 ])
 
 /**
@@ -263,17 +215,7 @@ const BASELINE_BOXES_LEFT: ReadonlySet<string> = new Set([
  */
 
 const BASELINE_ROWS_LEFT: ReadonlySet<string> = new Set([
-  '/specimens/baseline--alignment',
   '/specimens/card-grid--catalogue-with-category-rail',
-  '/specimens/confirmation-page--order-confirmation-with-share',
-  '/specimens/drawer--inline',
-  '/specimens/drawer--overlay',
-  '/specimens/drawer--push',
-  '/specimens/elevation--scale-with-uses',
-  '/specimens/hex-color-code--states',
-  '/specimens/modal--confirm',
-  '/specimens/required-field-indicator--required-word-after-label',
-  '/specimens/the-three-dots--overflow-menu',
 ])
 
 /** What {@link readLineSharers} reads of a box that shares a line with words or with another inline box. */

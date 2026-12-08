@@ -77,7 +77,6 @@ export default function PresetBar(): ReactElement {
               >
                 <RadioRow
                   choices={PRESETS}
-                  isCompact
                   label="Period"
                   onChange={setPeriod}
                   value={state.period}
@@ -119,6 +118,7 @@ export default function PresetBar(): ReactElement {
                             {MORE_PERIODS.map((period) => (
                               <Menu.RadioItem
                                 className={MENU_ITEM_CLASS}
+                                closeOnClick
                                 key={period}
                                 value={period}
                               >

@@ -15,7 +15,7 @@ export const LEGEND_CLASS = 'mb-1 text-sm font-semibold text-neutral-50'
 
 /** One option of the rail: an enclosing label of 44 px, with the check box and the value. */
 export const OPTION_CLASS =
-  'flex min-h-11 cursor-pointer items-center gap-3 rounded-md px-2 text-sm text-neutral-100 hover:bg-white/5'
+  'flex min-h-11 cursor-pointer items-center gap-3 rounded-md px-2 text-sm text-neutral-100 hover:bg-white/5 active:bg-black/30 active:brightness-[.82] motion-safe:transition-[background-color,filter] motion-safe:duration-150 motion-safe:ease-out'
 
 /** The box of a check box: a square with a tick, and the ring of the site's controls on focus. */
 export const CHECKBOX_CLASS =
@@ -50,7 +50,7 @@ export const CLEAR_ROW_CLASS = 'flex'
 
 /** The Clear all button: a separate control in a row of its own, set apart from the chips. */
 export const CLEAR_ALL_CLASS =
-  'inline-flex h-11 min-w-11 items-center justify-center rounded-md border border-white/20 px-4 text-sm font-medium text-neutral-50 hover:border-white/40 hover:bg-white/10 active:brightness-75 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
+  'inline-flex h-11 min-w-11 cursor-pointer items-center justify-center rounded-md border border-white/20 px-4 text-sm font-medium text-neutral-50 hover:border-white/40 hover:bg-white/10 active:brightness-75 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[background-color,border-color,filter] motion-safe:duration-150 motion-safe:ease-out'
 
 /** The words that stand in the row while no filter is in force: as tall as a chip. */
 export const NO_FILTERS_CLASS =

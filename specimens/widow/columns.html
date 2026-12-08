@@ -263,12 +263,13 @@ widows: 2;</code></pre>
     text-wrap-style: auto;
   }
 
-  /* A short piece of code stays whole: it moves to the next line before it breaks in the middle of a name, and breaks
-     only where it is wider than the line itself. */
+  /* A short piece of code stays whole: nowrap, so that it moves to the next line before it breaks in the middle of a name. It is
+     an inline box, not an inline-block: an inline-block set by the words' baseline stood a pixel apart on each machine,
+     and at the top of its line it stood a pixel off the words' baseline on the runner. Its line height is `1`, under the
+     line's (`DESIGN.md`). */
   .sp code.whole {
-    display: inline-block;
-    max-width: 100%;
-    overflow-wrap: anywhere;
+    white-space: nowrap;
+    line-height: 1;
   }
 
   /* The longest line is 119px wide at 13px and does not break. In a card narrower than 17rem (the stage's 342px window

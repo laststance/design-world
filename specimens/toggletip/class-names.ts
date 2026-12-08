@@ -18,18 +18,19 @@ export const HEADLINE_CLASS =
 export const LEAD_CLASS = 'max-w-2xl text-xl leading-7 text-neutral-200'
 
 /**
- * A paragraph that holds terms: a line is 40 px high with a mouse and 44 px with a finger, so that the terms of two
- * lines never share a target and each is as tall as the finger's pad.
+ * A paragraph that holds terms: normal 28 px leading for 16 px text, while each term's stretched `::after` gives a
+ * 44 px hit area without double-spacing the lines.
  */
 export const TERM_PARAGRAPH_CLASS =
-  'max-w-2xl text-base leading-10 any-pointer-coarse:leading-11 text-neutral-200'
+  'max-w-2xl text-base leading-7 text-neutral-200'
 
 /**
- * One term, a button inside the sentence: 40 px tall with a mouse and 44 px with a finger, lit under the pointer, a
- * shade darker under the press and a step lighter while its tip is open.
+ * One term, a button inside the sentence: sits flush with the 28 px line (`h-7 align-top`) with a stretched `::after`
+ * that reaches 44 by 44 px for touch, lit under the pointer, a shade darker under the press and a step lighter while
+ * its tip is open.
  */
 export const TERM_CLASS =
-  'group inline-flex min-h-10 any-pointer-coarse:min-h-11 min-w-11 items-center justify-center rounded-md px-1 align-middle font-semibold text-neutral-50 select-none hover:bg-white/10 aria-expanded:bg-white/15 aria-expanded:hover:bg-white/25 active:brightness-[.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[background-color,filter] motion-safe:duration-150'
+  'group relative inline-flex h-7 items-center justify-center rounded-md px-1 align-top font-semibold text-neutral-50 select-none after:absolute after:top-1/2 after:left-1/2 after:-translate-x-1/2 after:-translate-y-1/2 after:min-h-11 after:min-w-11 after:w-full after:h-full after:content-[""] hover:bg-white/10 aria-expanded:bg-white/15 aria-expanded:hover:bg-white/25 active:brightness-[.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[background-color,filter] motion-safe:duration-150 motion-safe:ease-out'
 
 /** The words of a term: a dotted underline 3 px under them, and a small give under the press where motion is welcome. */
 export const TERM_WORDS_CLASS =

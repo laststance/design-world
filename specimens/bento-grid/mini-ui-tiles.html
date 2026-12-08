@@ -111,19 +111,22 @@
           Search for tools
         </p>
         <p class="bt-row">
-          <span class="bt-gl"></span>Linter<span class="bt-chip bt-small"
+          <span class="bt-gl bt-gl-on"></span>Linter<span
+            class="bt-chip bt-small"
             >Enabled</span
           >
         </p>
         <p class="bt-row"><span class="bt-gl"></span>Formatter</p>
         <p class="bt-row">
-          <span class="bt-gl"></span>Test runner<span class="bt-chip bt-small"
+          <span class="bt-gl bt-gl-on"></span>Test runner<span
+            class="bt-chip bt-small"
             >Enabled</span
           >
         </p>
         <p class="bt-row"><span class="bt-gl"></span>Icon set</p>
         <p class="bt-row">
-          <span class="bt-gl"></span>Database<span class="bt-chip bt-small"
+          <span class="bt-gl bt-gl-on"></span>Database<span
+            class="bt-chip bt-small"
             >Enabled</span
           >
         </p>
@@ -332,6 +335,7 @@
   .bt-ind {
     display: inline-block;
     width: 0.9rem;
+    vertical-align: top;
   }
   .bt-no {
     display: inline-block;
@@ -339,9 +343,10 @@
     margin-right: 0.7rem;
     color: #a3afaa;
     text-align: right;
+    vertical-align: top;
   }
   .bt-code {
-    height: 8.25rem;
+    height: 10.5rem;
     padding-top: 8px;
   }
   .bt-del {
@@ -366,7 +371,7 @@
   .bt-float {
     position: absolute;
     right: 12px;
-    bottom: 14px;
+    bottom: 10px;
     box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
   }
   .bt-small {
@@ -511,6 +516,22 @@
     border: 1.5px solid #7e8a85;
     border-radius: 4px;
   }
+  .bt-gl-on {
+    position: relative;
+    border-color: #7ee8c7;
+    background: #7ee8c7;
+  }
+  .bt-gl-on::after {
+    content: '';
+    position: absolute;
+    top: 1px;
+    left: 3.5px;
+    width: 4px;
+    height: 7.5px;
+    border: solid #06251c;
+    border-width: 0 1.75px 1.75px 0;
+    transform: rotate(45deg);
+  }
 
   /* Three whole tasks: the foot of the tile never falls through the letters of one */
   .bt-tasks {
@@ -551,7 +572,7 @@
   }
 
   .bt-log {
-    height: 8.25rem;
+    height: 10.5rem;
     padding-top: 8px;
   }
 

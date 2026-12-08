@@ -39,6 +39,10 @@
         <p class="d-text">Stay today and get 3 months at half price.</p>
         <label class="opt chk"
           ><input class="vh" type="checkbox" id="dp-x" checked /><span
+            class="chk-box"
+            aria-hidden="true"
+          ></span
+          ><span class="chk-text"
             ><b class="n" aria-hidden="true">1</b>Add team backup for $4 a
             month</span
           ></label
@@ -205,28 +209,42 @@
     outline: 3px solid #7cb7ff;
     outline-offset: 2px;
   }
-  .sp .opt span::before {
-    content: '' / '';
-    display: inline-block;
-    box-sizing: border-box;
-    width: 12px;
-    height: 12px;
-    margin-right: 8px;
-    border: 2px solid currentColor;
-    border-radius: 50%;
-    vertical-align: -1px;
+  .sp .opt.chk {
+    display: grid;
+    grid-template-columns: 16px minmax(0, 1fr);
+    align-items: start;
+    gap: 10px;
+    padding: 10px 14px;
   }
-  .sp .opt input:checked + span::before {
-    content: '' / '';
-    background: currentColor;
+  .sp .chk-box {
+    position: relative;
+    display: block;
+    width: 16px;
+    height: 16px;
+    margin-top: 2px;
+    border: 2px solid #b3b3b3;
+    border-radius: 4px;
+    background: transparent;
   }
-  .sp .opt.chk span::before {
-    content: '' / '';
-    border-radius: 2px;
+  .sp .opt.chk input:checked + .chk-box {
+    border-color: #7cb7ff;
+    background: #7cb7ff;
   }
-  .sp .opt.chk input:checked + span::before {
-    content: '' / '';
-    background: currentColor;
+  .sp .opt.chk input:checked + .chk-box::after {
+    content: '';
+    position: absolute;
+    top: 1px;
+    left: 4px;
+    width: 5px;
+    height: 9px;
+    border: solid #0a0a0a;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+  .sp .chk-text {
+    min-width: 0;
+    line-height: 1.4;
+    text-wrap: balance;
   }
 
   .sp .btn {
@@ -288,9 +306,13 @@
     color: #b3b3b3;
   }
   .sp .d-act {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
+    width: 100%;
+  }
+  .sp .d-act .btn {
+    justify-self: stretch;
   }
   .sp .btn.big {
     min-height: 48px;
@@ -300,8 +322,11 @@
     color: #0a0a0a;
     font-weight: 700;
   }
-  /* A phone's stage is 342px: the label stands on one line, so the big button gives up some padding */
+  /* A phone's stage is 342px: labels stay on one line, so buttons give up some padding */
   @media (max-width: 30rem) {
+    .sp .d-act .btn {
+      padding: 0 10px;
+    }
     .sp .btn.big {
       padding: 0 12px;
     }
@@ -312,6 +337,9 @@
     }
   }
   .sp .tiny {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     min-height: 44px;
     padding: 0 4px;
     border: 0;
@@ -322,6 +350,9 @@
     text-align: left;
     text-decoration: underline;
     cursor: pointer;
+  }
+  .sp .tiny .n {
+    margin-right: 0;
   }
   @media (hover: hover) {
     .sp .tiny:hover {

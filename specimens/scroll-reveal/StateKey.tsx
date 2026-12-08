@@ -155,7 +155,7 @@ const NAMED_STATES: readonly NamedState[] = [
           { top: 'above', look: 'ghost' },
           { top: 'rest', look: 'solid' },
         ]}
-        corner="↻"
+        corner={<TransportIcon name="replay" />}
         id="every-time"
       />
     ),
@@ -171,7 +171,11 @@ const NAMED_STATES: readonly NamedState[] = [
           { top: 'first', look: 'outline' },
           { top: 'rest', look: 'outline' },
         ]}
-        corner="Replay ↻"
+        corner={
+          <>
+            Replay <TransportIcon name="replay" />
+          </>
+        }
         id="replay"
       />
     ),
