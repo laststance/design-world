@@ -1,5 +1,35 @@
 import { expect, test } from '@playwright/test'
 
+test('the Changelog page shows v1 as the newest row with 464 entries, 634 variants, 13 of 14 areas, 462 names added and the four review counts', async ({
+  page,
+}) => {
+  // Arrange
+  await page.goto('/changelog')
+  const v1 = page.locator('[data-version="v1"]')
+
+  // Act
+  const reviews = await v1.locator('dl > div').allInnerTexts()
+
+  // Assert
+  await expect(
+    v1.getByRole('heading', { level: 2, name: 'v1: 464 entries' }),
+  ).toBeVisible()
+  await expect(
+    v1.getByText('634 variants · 13 of 14 areas · 462 names added'),
+  ).toBeVisible()
+  await expect(v1.getByText('Dec 9, 2026')).toBeVisible()
+  expect(reviews.map((review) => review.replaceAll(/\s+/gu, ' '))).toEqual([
+    '/design-review 12',
+    '/visual-lint 10',
+    'web-designer agent 15',
+    '/make-interfaces-feel-better 14',
+  ])
+  await expect(v1.locator('.version-actions a')).toHaveAttribute(
+    'href',
+    /^https:\/\/github\.com\/laststance\/design-world\/commit\/[0-9a-f]{7,40}$/u,
+  )
+})
+
 test('the Changelog page shows the baseline the goal records as a row: main at 35b1790 with 2 entries, 4 variants and 1 of 12 areas, and the four reviews as not run', async ({
   page,
 }) => {
@@ -74,9 +104,14 @@ test('the filter by area and by the words of a name shows the versions and names
   await nameField.fill('dra')
 
   // Assert
-  await expect(status).toHaveText('Showing 1 name in 1 version.')
+  await expect(status).toHaveText('Showing 2 names in 2 versions.')
   await expect(
     baseline.getByRole('link', { name: 'Drawer', exact: true }),
+  ).toBeVisible()
+  await expect(
+    page
+      .locator('[data-version="v1"]')
+      .getByRole('link', { name: 'Drag & drop', exact: true }),
   ).toBeVisible()
   await expect(
     baseline.getByRole('link', { name: 'Modal', exact: true }),
@@ -182,6 +217,11 @@ test('the changelog gives agents its Markdown copy with the baseline, its four r
   const markdown = await (await request.get(markdownPath)).text()
 
   // Assert
+  expect(markdown).toContain('## v1 (2026-12-09)')
+  expect(markdown).toContain('- /design-review: 12\n')
+  expect(markdown).toContain('- /visual-lint: 10\n')
+  expect(markdown).toContain('- web-designer agent: 15\n')
+  expect(markdown).toContain('- /make-interfaces-feel-better: 14\n')
   expect(markdown).toContain('## Baseline (2026-12-03)')
   expect(markdown).toContain('- /design-review: not run\n')
   expect(markdown).toContain(
