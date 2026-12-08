@@ -34,6 +34,13 @@ interface Pinch {
   readonly middle: Point
 }
 
+/** Desktop Safari's non-standard trackpad pinch event (`gesturestart`, `gesturechange`, `gestureend`). */
+interface SafariGestureEvent extends Event {
+  readonly scale?: number
+  readonly clientX?: number
+  readonly clientY?: number
+}
+
 /** The pointer handlers the canvas's viewport takes. */
 interface CanvasPointerProps {
   readonly onPointerDown: (event: ReactPointerEvent<HTMLElement>) => void
@@ -121,8 +128,8 @@ export function useCanvasGestures(
   const pinch = useRef<Pinch | null>(null)
   const isKeyboardLast = useRef(true)
 
-  // A turn of the wheel with Ctrl or Cmd down zooms the canvas about the pointer. It is a native listener because a
-  // React one is passive, and a page that zooms with its own wheel must stop the browser from zooming the page.
+  // A turn of the wheel with Ctrl or Cmd down, or a desktop Safari trackpad pinch (`gesturestart`/`gesturechange`/`gestureend`),
+  // zooms the canvas about the pointer. Both are native non-passive listeners so `preventDefault` stops the browser from zooming the page.
   useEffect(() => {
     const viewport = viewportRef.current
     // Before the viewport is on the page there is nothing to listen to
@@ -130,6 +137,7 @@ export function useCanvasGestures(
       return undefined
     }
     const listener = new AbortController()
+    let gestureScale: number | null = null
     viewport.addEventListener(
       'wheel',
       (event) => {
@@ -147,6 +155,48 @@ export function useCanvasGestures(
           }),
           announce: false,
         })
+      },
+      { passive: false, signal: listener.signal },
+    )
+    viewport.addEventListener(
+      'gesturestart',
+      (rawEvent) => {
+        const event = rawEvent as SafariGestureEvent
+        event.preventDefault()
+        const scale = event.scale
+        gestureScale = typeof scale === 'number' && scale > 0 ? scale : 1
+      },
+      { passive: false, signal: listener.signal },
+    )
+    viewport.addEventListener(
+      'gesturechange',
+      (rawEvent) => {
+        const event = rawEvent as SafariGestureEvent
+        event.preventDefault()
+        const scale = event.scale
+        // Ignore malformed events without a positive scale
+        if (typeof scale !== 'number' || scale <= 0) {
+          return
+        }
+        const previousScale = gestureScale ?? 1
+        gestureScale = scale
+        dispatch({
+          type: 'zoom',
+          factor: scale / previousScale,
+          anchor: localPointOf(viewport, {
+            x: event.clientX ?? 0,
+            y: event.clientY ?? 0,
+          }),
+          announce: false,
+        })
+      },
+      { passive: false, signal: listener.signal },
+    )
+    viewport.addEventListener(
+      'gestureend',
+      (event) => {
+        event.preventDefault()
+        gestureScale = null
       },
       { passive: false, signal: listener.signal },
     )
@@ -185,6 +235,7 @@ export function useCanvasGestures(
     const hit = objectAt(
       state.objects,
       screenToWorld(state.camera, localPointOf(viewport, point)),
+      state.camera.zoom,
     )
     press.current = {
       pointerId: event.pointerId,
@@ -374,6 +425,7 @@ export function useCanvasGestures(
             y: event.clientY,
           }),
         ),
+        state.camera.zoom,
       )
       // A double click on a note edits its text; anywhere else it does nothing
       if (hit?.kind === 'note') {

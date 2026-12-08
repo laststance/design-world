@@ -119,13 +119,15 @@ function IslandActions({ bar }: { readonly bar: BarControls }): ReactElement {
  * @returns The island with its panel.
  */
 function Island({ bar }: { readonly bar: BarControls }): ReactElement {
-  const { isOpen, onTriggerPress, triggerRef, handlers } = useFlyout()
+  const { isOpen, onTriggerPress, containerRef, triggerRef, handlers } =
+    useFlyout()
   // A mouse, a press or the keyboard opens the panel; a sample of the key holds it open by a mark
   const isShown = isOpen || bar.isHeld
   return (
     <div
       className="relative flex justify-end"
       data-held={bar.isHeld ? '' : undefined}
+      ref={containerRef}
       {...handlers}
     >
       <div className="flex items-center gap-1 rounded-full bg-neutral-950 p-0.5 ring-1 ring-white/25">
@@ -146,6 +148,8 @@ function Island({ bar }: { readonly bar: BarControls }): ReactElement {
         aria-label="Macro controls"
         className={`absolute top-full right-0 z-20 mt-2 grid w-72 max-w-[calc(100vw-1.5rem)] origin-top-right gap-3 rounded-3xl bg-neutral-950 p-4 shadow-xl ring-1 ring-white/25 ${POPUP_MOTION_CLASS}`}
         data-closed={isShown ? undefined : ''}
+        data-open={!bar.isPinned && isOpen ? '' : undefined}
+        data-specimen-overlay={bar.isPinned ? undefined : ''}
         id={idOf(bar, 'island-panel')}
         role="group"
       >

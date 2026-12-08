@@ -6,7 +6,7 @@
       <p class="ba-note">
         The panel is empty, so the arc stands alone in it. When the data
         arrives, the arc gives way to the layout and the layout stays. Where
-        motion is welcome, tick the box to run the load again.
+        motion is welcome, press Replay the load to run it again.
       </p>
       <div class="ba-demo ba-right">
         <div class="ba-page" aria-hidden="true">
@@ -33,11 +33,10 @@
             ></span>
           </div>
         </div>
-        <label class="ba-play"
-          ><input type="checkbox" id="ba-replay" /><span class="ba-play-in"
-            >Replay the load</span
-          ></label
-        >
+        <button class="ba-play" type="button" popovertarget="ba-replay">
+          <span class="ba-play-in">Replay the load</span>
+        </button>
+        <div id="ba-replay" popover="manual" aria-hidden="true"></div>
       </div>
     </section>
     <section class="ba-cell ba-wide" aria-labelledby="ba-h-fault">
@@ -370,35 +369,33 @@
     white-space: nowrap;
   }
 
-  /* The one control of the page: a native check box in a 44 px row, with the shade of a press and a hover for a mouse. */
+  /* The one control of the page: a Replay button in a 44 px row, with the shade of a press and a hover for a mouse. */
   .ba-play {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    gap: 12px;
-    width: 100%;
+    justify-content: center;
+    justify-self: start;
+    min-width: 44px;
     min-height: 44px;
-    padding: 0 16px 0 12px;
+    padding: 0 16px;
     border: 1px solid #808080;
     border-radius: 10px;
     background: #141414;
+    color: #f5f5f5;
+    font: inherit;
     font-size: 0.875rem;
     font-weight: 500;
     cursor: pointer;
   }
-  .ba-play input {
-    flex: none;
-    width: 24px;
-    height: 24px;
-    margin: 0;
-    accent-color: #7cb7ff;
-    cursor: pointer;
-  }
-  .ba-play input:focus-visible {
+  .ba-play:focus-visible {
     outline: 3px solid #7cb7ff;
     outline-offset: 2px;
   }
   .ba-play:active {
     filter: brightness(0.82);
+  }
+  .ba #ba-replay {
+    display: none;
   }
   @media (prefers-reduced-motion: reduce) {
     .ba-play {
@@ -454,8 +451,8 @@
 
     /*
      * Right: a turn and a bit of the arc, then the layout fades in over it once and stays (2.1 s: 1.8 s of arc and 0.3 s of
-     * fade). The page is ready once this has ended, and a test waits five seconds for that, hydration included. A tick of
-     * the box runs it again.
+     * fade). The page is ready once this has ended, and a test waits five seconds for that, hydration included. A press of
+     * Replay the load toggles the hidden popover and switches between two identical keyframes so every press runs it again.
      */
     .ba-right .ba-wait {
       opacity: 1;
@@ -465,10 +462,10 @@
       opacity: 0;
       animation: ba-reveal-a 2.1s linear forwards;
     }
-    .ba-demo:has(#ba-replay:checked) .ba-wait {
+    .ba-demo:has(#ba-replay:popover-open) .ba-wait {
       animation-name: ba-wait-b;
     }
-    .ba-demo:has(#ba-replay:checked) .ba-content {
+    .ba-demo:has(#ba-replay:popover-open) .ba-content {
       animation-name: ba-reveal-b;
     }
     @keyframes ba-wait-a {

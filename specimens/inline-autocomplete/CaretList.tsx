@@ -22,6 +22,7 @@ import {
   WINDOW_NOTE_CLASS,
 } from './class-names.ts'
 import {
+  MAX_LINE_LENGTH,
   VISIBLE_ROWS,
   changeEvent,
   completionReducer,
@@ -37,9 +38,6 @@ import { StateKey } from './StateKey.tsx'
 /** The line the field holds when the specimen starts open: a word begun at its end, which has sixteen candidates. */
 const OPEN_LINE = 'Bring the cards, a'
 
-/** How much a reader may type: the longest guess is eight letters, so that the whole text fits the narrowest window. */
-const TYPED_LIMIT = 22
-
 /**
  * Says in words what the list holds, for the status line that a screen reader reads as it changes.
  *
@@ -52,6 +50,10 @@ const TYPED_LIMIT = 22
  * ```
  */
 function statusOf(view: CompletionView): string {
+  // The line has reached its character limit: say so instead of dropping keys in silence
+  if (view.isAtLimit) {
+    return `Line limit of ${String(MAX_LINE_LENGTH)} characters reached. Erase to type more.`
+  }
   // A word with candidates names how many and what the arrows do
   if (view.candidates.length > 0) {
     return `${String(view.candidates.length)} completions for ${view.word}. Down and Up change the guess.`
@@ -88,7 +90,7 @@ export default function CaretList({
   const [state, dispatch] = useReducer(
     completionReducer,
     initialState === 'open' ? OPEN_LINE : '',
-    initialCompletion,
+    (line) => initialCompletion(line, MAX_LINE_LENGTH),
   )
   const inputRef = useRef<HTMLInputElement>(null)
   const listId = useId()
@@ -157,7 +159,7 @@ export default function CaretList({
                 autoComplete="off"
                 className={INPUT_CLASS}
                 data-specimen-start=""
-                maxLength={TYPED_LIMIT}
+                maxLength={MAX_LINE_LENGTH}
                 onBlur={() => {
                   // Leaving the field makes the guess the value, as the authoring practices ask
                   dispatch({ type: 'accept' })

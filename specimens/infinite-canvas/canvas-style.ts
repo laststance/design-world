@@ -11,12 +11,14 @@ const RING_GAP_PX = 5
 /** The distance between two dots of the grid on the plane, in world units. */
 const GRID_CELL = 32
 
-/** The viewport's style: the dot grid that moves with the camera, and the two lengths the rings take from the zoom. */
+/** The viewport's style: the dot grid that moves with the camera, the zoom factor and the two ring lengths. */
 interface ViewportStyle extends CSSProperties {
   /** The width of the focus and selection rings, in the scaled layer's own units. */
   readonly '--ring-width': string
   /** How far the focus ring stands off an object, in the scaled layer's own units. */
   readonly '--ring-gap': string
+  /** The current zoom scale, so each object's `::after` hit area stays at least 44 px on screen at low zoom. */
+  readonly '--zoom': string
 }
 
 /**
@@ -61,6 +63,7 @@ export function viewportStyle(camera: Camera): ViewportStyle {
     ...gridStyle(camera),
     '--ring-width': `${String(RING_WIDTH_PX / camera.zoom)}px`,
     '--ring-gap': `${String(RING_GAP_PX / camera.zoom)}px`,
+    '--zoom': String(camera.zoom),
   }
 }
 

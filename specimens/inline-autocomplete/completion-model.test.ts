@@ -269,3 +269,40 @@ test('Enter, Right and End take the guess, and Escape is the field only while a 
   expect(escapeWithoutList).toBeNull()
   expect(enterWithoutGuess).toBeNull()
 })
+
+test('never offers a candidate or writes a guess past the field character limit, and marks the view at the limit when full', () => {
+  // Arrange
+  const start = initialCompletion('Bring the cards, and ', 30)
+
+  // Act
+  const afterW = viewOf(
+    completionReducer(start, {
+      type: 'insert',
+      text: 'Bring the cards, and w',
+    }),
+  )
+  const nearLimit = viewOf(
+    completionReducer(start, {
+      type: 'insert',
+      text: 'Bring the cards, and when to',
+    }),
+  )
+  const atLimit = viewOf(
+    completionReducer(start, {
+      type: 'insert',
+      text: 'Bring the cards, and when to g',
+    }),
+  )
+
+  // Assert
+  expect(afterW.value).toBe('Bring the cards, and we')
+  expect(afterW.value.length).toBeLessThanOrEqual(30)
+  expect(afterW.candidates).toEqual(['we', 'with', 'when', 'will', 'write'])
+  expect(afterW.isAtLimit).toBe(false)
+  expect(nearLimit.value).toBe('Bring the cards, and when to')
+  expect(nearLimit.candidates).toEqual([])
+  expect(atLimit.value).toBe('Bring the cards, and when to g')
+  expect(atLimit.value.length).toBe(30)
+  expect(atLimit.candidates).toEqual([])
+  expect(atLimit.isAtLimit).toBe(true)
+})

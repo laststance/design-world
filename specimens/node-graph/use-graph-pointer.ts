@@ -6,6 +6,8 @@ import type {
 } from 'react'
 import { flushSync } from 'react-dom'
 
+import { scrollStepAt } from '../shared/edge-scroll.ts'
+
 import { canvasPointOf, focusTarget } from './graph-dom.ts'
 import type { GraphAction } from './graph-model.ts'
 import type { GraphNode, Point, PortRef } from './graph-types.ts'
@@ -18,6 +20,10 @@ type Press = {
   readonly pointerId: number
   /** Where the pointer went down, on the screen. */
   readonly start: Point
+  /** Where the pointer went down on the canvas, so a node stays under the pointer while the scroller moves. */
+  readonly startCanvas: Point
+  /** The pointer's latest screen coordinates, read each animation frame for edge scrolling. */
+  latest: Point
   /** Whether the press has travelled far enough to be a drag. */
   isDragging: boolean
 } & (
@@ -48,6 +54,8 @@ interface GraphPointer {
 
 /** What {@link useGraphPointer} needs from the specimen. */
 interface GraphPointerOptions {
+  /** The horizontal scroller around the canvas, which scrolls by itself when a drag nears its edge on a phone. */
+  readonly scrollerRef: RefObject<HTMLElement | null>
   /** The canvas, which pointer places are measured from. */
   readonly canvasRef: RefObject<HTMLElement | null>
   /** The whole specimen, in which a node's title takes the focus back after a drag. */
@@ -91,21 +99,24 @@ function hasTravelled(
 /**
  * Drags a node by its title and draws a line from a port with a pointer: a mouse, a finger or a pen. A press becomes a
  * drag after it travels a few pixels. A node follows the pointer, and a line follows it too and is aimed at the port
- * under it; the line is joined where the pointer is released. Escape calls a drag off.
+ * under it; the line is joined where the pointer is released. When the canvas scrolls sideways on a narrow screen, a
+ * pointer held near either edge of the scroller scrolls it automatically so nodes and lines can reach across the whole
+ * canvas in one drag. Escape calls a drag off.
  *
  * Pointer capture keeps the drag on the element the press began on, so that the moves and the release arrive wherever
  * the pointer goes. The specimen calls it once and gives each node and each port the handlers it returns.
  *
- * @param options - The canvas, the root, the dispatch, whether a drag may begin, and whether Escape has a drag to call off.
+ * @param options - The scroller, the canvas, the root, the dispatch, whether a drag may begin, and whether Escape has a drag to call off.
  * @returns The handlers of each node and port, and the question that tells a click from the end of a drag.
  *
  * @example
  * ```tsx
- * const pointer = useGraphPointer({ canvasRef, rootRef, dispatch, isFree: true, isCancellable: false })
+ * const pointer = useGraphPointer({ scrollerRef, canvasRef, rootRef, dispatch, isFree: true, isCancellable: false })
  * <Button {...pointer.propsOfNode(node)} />
  * ```
  */
 export function useGraphPointer({
+  scrollerRef,
   canvasRef,
   rootRef,
   dispatch,
@@ -114,6 +125,63 @@ export function useGraphPointer({
 }: GraphPointerOptions): GraphPointer {
   const press = useRef<Press | null>(null)
   const didDrag = useRef(false)
+
+  // While a pointer drags a node or a line near the edge of a horizontally scrolling canvas, scroll automatically and
+  // update the dragged node or aimed line to follow the newly revealed part of the canvas
+  useEffect(() => {
+    const scroller = scrollerRef.current
+    // No gesture in progress, or no scroller mounted yet
+    if (!isCancellable || scroller === null) {
+      return undefined
+    }
+    let frame = 0
+    const scrollOnFrame = (): void => {
+      const current = press.current
+      // Stop when no pointer drag is active (keyboard line drawing needs no edge scroll)
+      if (current?.isDragging !== true) {
+        return
+      }
+      const maxScroll = scroller.scrollWidth - scroller.clientWidth
+      // Only scroll when the canvas actually overflows its scroller horizontally
+      if (maxScroll > 0) {
+        const step = scrollStepAt(
+          current.latest.x,
+          scroller.getBoundingClientRect(),
+        )
+        // Pointer is inside one of the horizontal edge scroll zones
+        if (step !== 0) {
+          const before = scroller.scrollLeft
+          scroller.scrollLeft = Math.max(0, Math.min(maxScroll, before + step))
+          // Only update node or line coordinates when the scroller actually moved
+          if (scroller.scrollLeft !== before) {
+            const place = canvasPointOf(
+              canvasRef.current,
+              current.latest.x,
+              current.latest.y,
+            )
+            // Keep the dragged node or rubber-band line tracking the canvas under the pointer
+            if (current.kind === 'node') {
+              dispatch({
+                type: 'drag-to',
+                nodeId: current.node.id,
+                position: {
+                  x: current.node.x + place.x - current.startCanvas.x,
+                  y: current.node.y + place.y - current.startCanvas.y,
+                },
+              })
+            } else {
+              dispatch({ type: 'draw-aim', pointer: place })
+            }
+          }
+        }
+      }
+      frame = requestAnimationFrame(scrollOnFrame)
+    }
+    frame = requestAnimationFrame(scrollOnFrame)
+    return (): void => {
+      cancelAnimationFrame(frame)
+    }
+  }, [canvasRef, dispatch, isCancellable, scrollerRef])
 
   // While a drag or a line is in progress Escape calls it off, wherever the focus is: Safari does not focus a button a mouse presses
   useEffect(() => {
@@ -153,10 +221,13 @@ export function useGraphPointer({
     if (!isDragPress(event) || !isFree) {
       return
     }
+    const start = { x: event.clientX, y: event.clientY }
     press.current = {
       ...target,
       pointerId: event.pointerId,
-      start: { x: event.clientX, y: event.clientY },
+      start,
+      startCanvas: canvasPointOf(canvasRef.current, start.x, start.y),
+      latest: start,
       isDragging: false,
     }
     event.currentTarget.setPointerCapture(event.pointerId)
@@ -172,8 +243,9 @@ export function useGraphPointer({
     if (!current.isDragging && !hasTravelled(current, event)) {
       return
     }
+    current.latest = { x: event.clientX, y: event.clientY }
     const place = canvasPointOf(canvasRef.current, event.clientX, event.clientY)
-    // A node follows the pointer by the distance the pointer has gone
+    // A node follows the pointer by the distance the pointer has gone on the canvas (including any edge scroll)
     if (current.kind === 'node') {
       // The first move that counts: the node is taken
       if (!current.isDragging) {
@@ -184,8 +256,8 @@ export function useGraphPointer({
         type: 'drag-to',
         nodeId: current.node.id,
         position: {
-          x: current.node.x + event.clientX - current.start.x,
-          y: current.node.y + event.clientY - current.start.y,
+          x: current.node.x + place.x - current.startCanvas.x,
+          y: current.node.y + place.y - current.startCanvas.y,
         },
       })
       return

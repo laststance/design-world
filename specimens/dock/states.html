@@ -9,33 +9,73 @@
       <h2 class="state">Rest</h2>
       <p class="note">
         Pinned apps first, then a thin line, then apps that are open but not
-        pinned, then another line, then folders and the bin. Hover or focus a
-        tile to read its name.
+        pinned, then another line, then folders and the bin. Hover, focus or
+        press a tile to read its name and open it.
       </p>
       <div class="desk">
         <div class="dock">
-          <button class="tl run front" data-n="Projects" type="button">
+          <button
+            class="tl tl-pj run front"
+            data-n="Projects"
+            popovertarget="dk-r-pj"
+            type="button"
+          >
             <span aria-hidden="true">Pj</span
             ><span class="vh">Projects</span></button
-          ><button class="tl" data-n="Invoices" type="button">
+          ><button
+            class="tl tl-in"
+            data-n="Invoices"
+            popovertarget="dk-r-in"
+            type="button"
+          >
             <span aria-hidden="true">In</span
             ><span class="vh">Invoices</span></button
           ><span class="dvd" aria-hidden="true"></span
-          ><button class="tl run" data-n="Tasks" type="button">
+          ><button
+            class="tl tl-tk run"
+            data-n="Tasks"
+            popovertarget="dk-r-tk"
+            type="button"
+          >
             <span aria-hidden="true">Tk</span
             ><span class="vh">Tasks</span></button
           ><span class="dvd" aria-hidden="true"></span
-          ><button class="tl" data-n="Files" type="button">
+          ><button
+            class="tl tl-fl"
+            data-n="Files"
+            popovertarget="dk-r-fl"
+            type="button"
+          >
             <svg viewBox="0 0 20 20" aria-hidden="true">
               <path d="M3 5h5l2 2h7v9H3z" /></svg
             ><span class="vh">Files</span></button
-          ><button class="tl" data-n="Bin" type="button">
+          ><button
+            class="tl tl-bn"
+            data-n="Bin"
+            popovertarget="dk-r-bn"
+            type="button"
+          >
             <svg viewBox="0 0 20 20" aria-hidden="true">
               <path d="M4 6h12M8 6V4h4v2M6 6l1 11h6l1-11" /></svg
             ><span class="vh">Bin</span>
           </button>
         </div>
       </div>
+      <p class="ans" role="status">
+        <span class="ans-def"
+          >Projects is in front. Press a tile to open or switch to it.</span
+        >
+        <span class="ans-pj">Projects is already in front.</span>
+        <span class="ans-in">Opening Invoices…</span>
+        <span class="ans-tk">Switched to Tasks.</span>
+        <span class="ans-fl">Opening Files…</span>
+        <span class="ans-bn">Opening Bin…</span>
+      </p>
+      <div id="dk-r-pj" popover="auto" aria-hidden="true"></div>
+      <div id="dk-r-in" popover="auto" aria-hidden="true"></div>
+      <div id="dk-r-tk" popover="auto" aria-hidden="true"></div>
+      <div id="dk-r-fl" popover="auto" aria-hidden="true"></div>
+      <div id="dk-r-bn" popover="auto" aria-hidden="true"></div>
     </section>
     <section class="cell">
       <h2 class="state">Hover</h2>
@@ -45,22 +85,38 @@
       </p>
       <div class="desk">
         <div class="dock">
-          <button class="tl" data-n="Projects" type="button">
+          <button
+            class="tl tl-pj"
+            data-n="Projects"
+            popovertarget="dk-h-pj"
+            type="button"
+          >
             <span aria-hidden="true">Pj</span
             ><span class="vh">Projects</span></button
-          ><button class="tl" data-n="Invoices" type="button">
+          ><button
+            class="tl tl-in"
+            data-n="Invoices"
+            popovertarget="dk-h-in"
+            type="button"
+          >
             <span aria-hidden="true">In</span><span class="vh">Invoices</span>
           </button>
         </div>
       </div>
+      <p class="ans" role="status">
+        <span class="ans-def">Hover or press a tile to read its name.</span>
+        <span class="ans-pj">Opening Projects…</span>
+        <span class="ans-in">Opening Invoices…</span>
+      </p>
+      <div id="dk-h-pj" popover="auto" aria-hidden="true"></div>
+      <div id="dk-h-in" popover="auto" aria-hidden="true"></div>
       <div class="desk">
-        <div class="dock">
-          <button class="tl" data-n="Projects" type="button">
-            <span aria-hidden="true">Pj</span
-            ><span class="vh">Projects</span></button
-          ><button inert class="tl is-hover" data-n="Invoices" type="button">
-            <span aria-hidden="true">In</span><span class="vh">Invoices</span>
-          </button>
+        <div class="dock" aria-hidden="true">
+          <span class="tl" data-n="Projects"
+            ><span aria-hidden="true">Pj</span></span
+          ><span class="tl is-hover" data-n="Invoices"
+            ><span aria-hidden="true">In</span></span
+          >
         </div>
       </div>
     </section>
@@ -72,22 +128,40 @@
       </p>
       <div class="desk">
         <div class="dock">
-          <button class="tl" data-n="Projects" type="button">
+          <button
+            class="tl tl-pj"
+            data-n="Projects"
+            popovertarget="dk-f-pj"
+            type="button"
+          >
             <span aria-hidden="true">Pj</span
             ><span class="vh">Projects</span></button
-          ><button class="tl" data-n="Invoices" type="button">
+          ><button
+            class="tl tl-in"
+            data-n="Invoices"
+            popovertarget="dk-f-in"
+            type="button"
+          >
             <span aria-hidden="true">In</span><span class="vh">Invoices</span>
           </button>
         </div>
       </div>
+      <p class="ans" role="status">
+        <span class="ans-def"
+          >Focus or press a tile to show its ring and name.</span
+        >
+        <span class="ans-pj">Opening Projects…</span>
+        <span class="ans-in">Opening Invoices…</span>
+      </p>
+      <div id="dk-f-pj" popover="auto" aria-hidden="true"></div>
+      <div id="dk-f-in" popover="auto" aria-hidden="true"></div>
       <div class="desk">
-        <div class="dock">
-          <button class="tl" data-n="Projects" type="button">
-            <span aria-hidden="true">Pj</span
-            ><span class="vh">Projects</span></button
-          ><button inert class="tl is-focus" data-n="Invoices" type="button">
-            <span aria-hidden="true">In</span><span class="vh">Invoices</span>
-          </button>
+        <div class="dock" aria-hidden="true">
+          <span class="tl" data-n="Projects"
+            ><span aria-hidden="true">Pj</span></span
+          ><span class="tl is-focus" data-n="Invoices"
+            ><span aria-hidden="true">In</span></span
+          >
         </div>
       </div>
     </section>
@@ -99,10 +173,10 @@
       </p>
       <div class="desk">
         <div class="dock" aria-hidden="true">
-          <span class="tl lift is-hover" data-n="Opening Invoices…"
-            ><span aria-hidden="true">In</span></span
-          ><span class="tl" data-n="Projects"
+          <span class="tl" data-n="Projects"
             ><span aria-hidden="true">Pj</span></span
+          ><span class="tl lift is-hover" data-n="Opening Invoices…"
+            ><span aria-hidden="true">In</span></span
           >
         </div>
       </div>
@@ -137,15 +211,32 @@
       </p>
       <div class="desk">
         <div class="dock">
-          <button class="tl run" data-n="Tasks, 3 unread" type="button">
+          <button
+            class="tl tl-tk run"
+            data-n="Tasks, 3 unread"
+            popovertarget="dk-b-tk"
+            type="button"
+          >
             <span aria-hidden="true">Tk</span
             ><span class="vh">Tasks, 3 unread</span
             ><span class="bd" aria-hidden="true">3</span></button
-          ><button class="tl" data-n="Invoices" type="button">
+          ><button
+            class="tl tl-in"
+            data-n="Invoices"
+            popovertarget="dk-b-in"
+            type="button"
+          >
             <span aria-hidden="true">In</span><span class="vh">Invoices</span>
           </button>
         </div>
       </div>
+      <p class="ans" role="status">
+        <span class="ans-def">Tasks has 3 unread items. Press a tile.</span>
+        <span class="ans-tk">Switched to Tasks (3 unread).</span>
+        <span class="ans-in">Opening Invoices…</span>
+      </p>
+      <div id="dk-b-tk" popover="auto" aria-hidden="true"></div>
+      <div id="dk-b-in" popover="auto" aria-hidden="true"></div>
     </section>
     <section class="cell">
       <h2 class="state">No recent apps</h2>
@@ -195,19 +286,43 @@
       </div>
       <div class="scr">
         <div class="dock edge">
-          <button class="tl run" data-n="Projects" type="button">
+          <button
+            class="tl tl-pj run"
+            data-n="Projects"
+            popovertarget="dk-e-pj"
+            type="button"
+          >
             <span aria-hidden="true">Pj</span
             ><span class="vh">Projects</span></button
-          ><button class="tl" data-n="Invoices" type="button">
+          ><button
+            class="tl tl-in"
+            data-n="Invoices"
+            popovertarget="dk-e-in"
+            type="button"
+          >
             <span aria-hidden="true">In</span
             ><span class="vh">Invoices</span></button
-          ><button class="tl" data-n="Bin" type="button">
+          ><button
+            class="tl tl-bn"
+            data-n="Bin"
+            popovertarget="dk-e-bn"
+            type="button"
+          >
             <svg viewBox="0 0 20 20" aria-hidden="true">
               <path d="M4 6h12M8 6V4h4v2M6 6l1 11h6l1-11" /></svg
             ><span class="vh">Bin</span>
           </button>
         </div>
       </div>
+      <p class="ans" role="status">
+        <span class="ans-def">Projects is running. Press a tile.</span>
+        <span class="ans-pj">Switched to Projects.</span>
+        <span class="ans-in">Opening Invoices…</span>
+        <span class="ans-bn">Opening Bin…</span>
+      </p>
+      <div id="dk-e-pj" popover="auto" aria-hidden="true"></div>
+      <div id="dk-e-in" popover="auto" aria-hidden="true"></div>
+      <div id="dk-e-bn" popover="auto" aria-hidden="true"></div>
     </section>
   </div>
 </main>
@@ -307,6 +422,9 @@
   .sp :has(> input.vh) {
     position: relative;
   }
+  .sp [popover] {
+    display: none;
+  }
   .sp :focus-visible {
     outline: 3px solid #7cb7ff;
     outline-offset: 2px;
@@ -314,65 +432,6 @@
   .sp .is-focus {
     outline: 3px solid #7cb7ff;
     outline-offset: 2px;
-  }
-  .sp .btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    min-width: 44px;
-    min-height: 44px;
-    padding: 0 16px;
-    border: 1px solid #7a7a7a;
-    border-radius: 10px;
-    background: #1f1f1f;
-    color: #f5f5f5;
-    font: inherit;
-    font-weight: 500;
-    cursor: pointer;
-    justify-self: start;
-  }
-  .sp .btn.is-hover {
-    border-color: #b3b3b3;
-    background: #2c2c2c;
-  }
-  @media (hover: hover) {
-    .sp .btn:hover:not(:disabled) {
-      border-color: #b3b3b3;
-      background: #2c2c2c;
-    }
-  }
-  .sp .btn:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-  .sp .opt {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    gap: 12px;
-    min-height: 44px;
-    padding: 0 16px 0 12px;
-    border: 1px solid #7a7a7a;
-    border-radius: 10px;
-    background: #1f1f1f;
-    cursor: pointer;
-    justify-self: start;
-  }
-  .sp .opt input {
-    width: 20px;
-    height: 20px;
-    margin: 0;
-    accent-color: #7cb7ff;
-  }
-  .sp .arc {
-    display: inline-block;
-    flex: none;
-    width: 16px;
-    height: 16px;
-    border: 2px solid #4a4a4a;
-    border-top-color: #7cb7ff;
-    border-radius: 50%;
   }
   .sp svg {
     flex: none;
@@ -488,6 +547,7 @@
     line-height: 1.4;
     white-space: nowrap;
     transform: translateX(-50%);
+    pointer-events: none;
   }
   .sp .tl.is-hover::before,
   .sp .tl:focus-visible::before,
@@ -499,8 +559,9 @@
       display: block;
     }
   }
-  .sp .tl.run::after {
+  .sp .tl::after {
     content: '';
+    display: none;
     position: absolute;
     left: 50%;
     bottom: -11px;
@@ -509,6 +570,10 @@
     margin-left: -3px;
     border-radius: 50%;
     background: #f5f5f5;
+    pointer-events: none;
+  }
+  .sp .tl.run::after {
+    display: block;
   }
   .sp .tl.front {
     background: #4a6491;
@@ -547,6 +612,145 @@
     line-height: 1.4;
     color: #b3b3b3;
   }
+  /* Reserved status line under each live dock: every message stands in one grid cell so pressing a tile never shifts the page. */
+  .sp .ans {
+    display: grid;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: #d4d4d4;
+  }
+  .sp .ans > span {
+    grid-area: 1 / 1;
+    min-width: 0;
+  }
+  .sp .ans > span:not(.ans-def) {
+    visibility: hidden;
+  }
+  .sp .cell:has([popover]:popover-open) .ans-def {
+    visibility: hidden;
+  }
+  .sp .cell:has(#dk-r-pj:popover-open) .ans-pj,
+  .sp .cell:has(#dk-r-in:popover-open) .ans-in,
+  .sp .cell:has(#dk-r-tk:popover-open) .ans-tk,
+  .sp .cell:has(#dk-r-fl:popover-open) .ans-fl,
+  .sp .cell:has(#dk-r-bn:popover-open) .ans-bn,
+  .sp .cell:has(#dk-h-pj:popover-open) .ans-pj,
+  .sp .cell:has(#dk-h-in:popover-open) .ans-in,
+  .sp .cell:has(#dk-f-pj:popover-open) .ans-pj,
+  .sp .cell:has(#dk-f-in:popover-open) .ans-in,
+  .sp .cell:has(#dk-b-tk:popover-open) .ans-tk,
+  .sp .cell:has(#dk-b-in:popover-open) .ans-in,
+  .sp .cell:has(#dk-e-pj:popover-open) .ans-pj,
+  .sp .cell:has(#dk-e-in:popover-open) .ans-in,
+  .sp .cell:has(#dk-e-bn:popover-open) .ans-bn {
+    visibility: visible;
+    color: #f5f5f5;
+  }
+  /* Pressing another tile moves the frontmost highlight off Projects while Projects keeps its running dot. */
+  .sp
+    .cell:has(
+      #dk-r-in:popover-open,
+      #dk-r-tk:popover-open,
+      #dk-r-fl:popover-open,
+      #dk-r-bn:popover-open
+    )
+    .tl-pj.front {
+    background: #2b3a57;
+    border-color: rgba(255, 255, 255, 0.3);
+  }
+  /* Pressing any tile brings its frontmost highlight, its running dot and its visible name tag (including on touch screens). */
+  .sp .cell:has(#dk-r-pj:popover-open) .tl-pj,
+  .sp .cell:has(#dk-r-in:popover-open) .tl-in,
+  .sp .cell:has(#dk-r-tk:popover-open) .tl-tk,
+  .sp .cell:has(#dk-r-fl:popover-open) .tl-fl,
+  .sp .cell:has(#dk-r-bn:popover-open) .tl-bn,
+  .sp .cell:has(#dk-h-pj:popover-open) .tl-pj,
+  .sp .cell:has(#dk-h-in:popover-open) .tl-in,
+  .sp .cell:has(#dk-f-pj:popover-open) .tl-pj,
+  .sp .cell:has(#dk-f-in:popover-open) .tl-in,
+  .sp .cell:has(#dk-b-tk:popover-open) .tl-tk,
+  .sp .cell:has(#dk-b-in:popover-open) .tl-in,
+  .sp .cell:has(#dk-e-pj:popover-open) .tl-pj,
+  .sp .cell:has(#dk-e-in:popover-open) .tl-in,
+  .sp .cell:has(#dk-e-bn:popover-open) .tl-bn {
+    background: #4a6491;
+    border-color: #fff;
+  }
+  .sp .cell:has(#dk-r-pj:popover-open) .tl-pj::before,
+  .sp .cell:has(#dk-r-in:popover-open) .tl-in::before,
+  .sp .cell:has(#dk-r-tk:popover-open) .tl-tk::before,
+  .sp .cell:has(#dk-r-fl:popover-open) .tl-fl::before,
+  .sp .cell:has(#dk-r-bn:popover-open) .tl-bn::before,
+  .sp .cell:has(#dk-h-pj:popover-open) .tl-pj::before,
+  .sp .cell:has(#dk-h-in:popover-open) .tl-in::before,
+  .sp .cell:has(#dk-f-pj:popover-open) .tl-pj::before,
+  .sp .cell:has(#dk-f-in:popover-open) .tl-in::before,
+  .sp .cell:has(#dk-b-tk:popover-open) .tl-tk::before,
+  .sp .cell:has(#dk-b-in:popover-open) .tl-in::before,
+  .sp .cell:has(#dk-e-pj:popover-open) .tl-pj::before,
+  .sp .cell:has(#dk-e-in:popover-open) .tl-in::before,
+  .sp .cell:has(#dk-e-bn:popover-open) .tl-bn::before {
+    display: block;
+  }
+  /* Launching an app that was not yet running adds its running dot and names the launch above the tile. */
+  .sp .cell:has(#dk-r-in:popover-open) .tl-in::after,
+  .sp .cell:has(#dk-r-fl:popover-open) .tl-fl::after,
+  .sp .cell:has(#dk-r-bn:popover-open) .tl-bn::after,
+  .sp .cell:has(#dk-h-pj:popover-open) .tl-pj::after,
+  .sp .cell:has(#dk-h-in:popover-open) .tl-in::after,
+  .sp .cell:has(#dk-f-pj:popover-open) .tl-pj::after,
+  .sp .cell:has(#dk-f-in:popover-open) .tl-in::after,
+  .sp .cell:has(#dk-b-in:popover-open) .tl-in::after,
+  .sp .cell:has(#dk-e-in:popover-open) .tl-in::after,
+  .sp .cell:has(#dk-e-bn:popover-open) .tl-bn::after {
+    display: block;
+  }
+  .sp .cell:has(#dk-r-in:popover-open) .tl-in::before,
+  .sp .cell:has(#dk-h-in:popover-open) .tl-in::before,
+  .sp .cell:has(#dk-f-in:popover-open) .tl-in::before,
+  .sp .cell:has(#dk-b-in:popover-open) .tl-in::before,
+  .sp .cell:has(#dk-e-in:popover-open) .tl-in::before {
+    content: 'Opening Invoices…';
+  }
+  .sp .cell:has(#dk-r-fl:popover-open) .tl-fl::before {
+    content: 'Opening Files…';
+  }
+  .sp .cell:has(#dk-r-bn:popover-open) .tl-bn::before,
+  .sp .cell:has(#dk-e-bn:popover-open) .tl-bn::before {
+    content: 'Opening Bin…';
+  }
+  .sp .cell:has(#dk-h-pj:popover-open) .tl-pj::before,
+  .sp .cell:has(#dk-f-pj:popover-open) .tl-pj::before {
+    content: 'Opening Projects…';
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .cell:has(#dk-r-in:popover-open) .tl-in,
+    .sp .cell:has(#dk-r-fl:popover-open) .tl-fl,
+    .sp .cell:has(#dk-r-bn:popover-open) .tl-bn,
+    .sp .cell:has(#dk-h-pj:popover-open) .tl-pj,
+    .sp .cell:has(#dk-h-in:popover-open) .tl-in,
+    .sp .cell:has(#dk-f-pj:popover-open) .tl-pj,
+    .sp .cell:has(#dk-f-in:popover-open) .tl-in,
+    .sp .cell:has(#dk-b-in:popover-open) .tl-in,
+    .sp .cell:has(#dk-b:checked):has(#dk-e-in:popover-open) .tl-in,
+    .sp .cell:has(#dk-b:checked):has(#dk-e-bn:popover-open) .tl-bn {
+      animation: dk-open 550ms ease-out;
+    }
+    @keyframes dk-open {
+      0% {
+        transform: translateY(0);
+        opacity: 1;
+      }
+      35% {
+        transform: translateY(-10px);
+        opacity: 0.85;
+      }
+      100% {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+  }
   .sp .scr {
     position: relative;
     height: 244px;
@@ -568,29 +772,48 @@
     flex-direction: column;
     padding: 8px;
   }
+  /* Left dock faces the left screen edge: extra room and the running dot sit on the left, and the name opens inward to the right. */
   .sp .cell:has(#dk-l:checked) .edge {
     left: 8px;
-    padding-right: 16px;
-    transform: translateY(-50%);
-  }
-  .sp .cell:has(#dk-r:checked) .edge {
-    left: auto;
-    right: 8px;
     padding-left: 16px;
     transform: translateY(-50%);
   }
-  .sp .cell:has(#dk-l:checked) .edge .run::after {
+  /* Right dock faces the right screen edge: extra room and the running dot sit on the right, and the name opens inward to the left. */
+  .sp .cell:has(#dk-r:checked) .edge {
+    left: auto;
+    right: 8px;
+    padding-right: 16px;
+    transform: translateY(-50%);
+  }
+  .sp .cell:has(#dk-l:checked) .edge .tl::after {
+    left: -11px;
+    right: auto;
+    bottom: auto;
+    top: 50%;
+    margin: -3px 0 0;
+  }
+  .sp .cell:has(#dk-r:checked) .edge .tl::after {
     left: auto;
     right: -11px;
     bottom: auto;
     top: 50%;
     margin: -3px 0 0;
   }
-  .sp .cell:has(#dk-r:checked) .edge .run::after {
-    left: -11px;
+  .sp .cell:has(#dk-l:checked) .edge .tl::before {
+    left: 100%;
+    right: auto;
     bottom: auto;
     top: 50%;
-    margin: -3px 0 0;
+    margin: 0 0 0 8px;
+    transform: translateY(-50%);
+  }
+  .sp .cell:has(#dk-r:checked) .edge .tl::before {
+    left: auto;
+    right: 100%;
+    bottom: auto;
+    top: 50%;
+    margin: 0 8px 0 0;
+    transform: translateY(-50%);
   }
 
   /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
@@ -631,6 +854,15 @@
     }
     .sp .dvd {
       margin-inline: 1px;
+    }
+    .sp .wide .dock .tl:first-child::before {
+      left: 0;
+      transform: none;
+    }
+    .sp .wide .dock .tl:last-child::before {
+      left: auto;
+      right: 0;
+      transform: none;
     }
   }
   /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): the label that draws a check box or radio answers a mouse with a hover one shade lighter, also when it is the lit one, a press a shade darker, after the hover, an ease over 150ms where motion is welcome. */
