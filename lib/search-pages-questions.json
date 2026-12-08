@@ -1,0 +1,224 @@
+[
+  {
+    "id": "pg-001",
+    "kind": "home",
+    "question": "interface patterns for developers building UI with a coding agent",
+    "page": "/"
+  },
+  {
+    "id": "pg-002",
+    "kind": "about",
+    "question": "what Design World is for and how an entry is made",
+    "page": "/about"
+  },
+  {
+    "id": "pg-003",
+    "kind": "about",
+    "question": "files and routes for a coding agent",
+    "page": "/agents"
+  },
+  {
+    "id": "pg-004",
+    "kind": "about",
+    "question": "version history and review findings of Design World",
+    "page": "/changelog"
+  },
+  {
+    "id": "pg-005",
+    "kind": "about",
+    "question": "what you may do with this site text and code licence",
+    "page": "/licence"
+  },
+  {
+    "id": "pg-006",
+    "kind": "atlas-index",
+    "question": "atlas of interface design patterns grouped into areas",
+    "page": "/atlas"
+  },
+  {
+    "id": "pg-007",
+    "kind": "atlas-index",
+    "question": "alphabetical list of every entry and its other names",
+    "page": "/atlas/a-z"
+  },
+  {
+    "id": "pg-008",
+    "kind": "area-index",
+    "question": "accessibility area names focus contrast and screen reader tree",
+    "page": "/atlas/accessibility"
+  },
+  {
+    "id": "pg-009",
+    "kind": "area-index",
+    "question": "components area buttons menus dialogs and tables",
+    "page": "/atlas/components"
+  },
+  {
+    "id": "pg-010",
+    "kind": "area-index",
+    "question": "motion area easing durations and animations",
+    "page": "/atlas/motion"
+  },
+  {
+    "id": "pg-011",
+    "kind": "variants-index",
+    "question": "every variant of every entry newest first tiles",
+    "page": "/variants"
+  },
+  {
+    "id": "pg-012",
+    "kind": "decisions-index",
+    "question": "choices between variants of a pattern decisions",
+    "page": "/decisions"
+  },
+  {
+    "id": "pg-013",
+    "kind": "decision",
+    "question": "overlay drawer versus push drawer beside a list",
+    "page": "/decisions/drawer-over-or-beside"
+  },
+  {
+    "id": "pg-014",
+    "kind": "exhibitions-index",
+    "question": "long pages with live interactive pieces exhibitions",
+    "page": "/exhibitions"
+  },
+  {
+    "id": "pg-015",
+    "kind": "exhibition",
+    "question": "twelve easing curves graph scrub and compare",
+    "page": "/exhibitions/easing-twelve-curves"
+  },
+  {
+    "id": "pg-016",
+    "kind": "exhibition",
+    "question": "five waiting states spinner progress bar skeleton optimistic update",
+    "page": "/exhibitions/five-ways-to-wait"
+  },
+  {
+    "id": "pg-017",
+    "kind": "exhibition",
+    "question": "liquid glass built from five layers of CSS taken apart",
+    "page": "/exhibitions/liquid-glass-layer-by-layer"
+  },
+  {
+    "id": "pg-018",
+    "kind": "galleries",
+    "question": "twelve galleries of real product screens and picks",
+    "page": "/galleries"
+  },
+  {
+    "id": "pg-019",
+    "kind": "pick",
+    "question": "bento tile grids on a one column phone screen",
+    "page": "/galleries/picks/bento-layouts-on-a-phone"
+  },
+  {
+    "id": "pg-020",
+    "kind": "pick",
+    "question": "gallery examples of command palettes running actions",
+    "page": "/galleries/picks/command-palettes"
+  },
+  {
+    "id": "pg-021",
+    "kind": "pick",
+    "question": "dark theme interfaces that keep visual hierarchy",
+    "page": "/galleries/picks/dark-themes-that-keep-their-hierarchy"
+  },
+  {
+    "id": "pg-022",
+    "kind": "pick",
+    "question": "dashboards holding many figures with calm density",
+    "page": "/galleries/picks/dashboards-with-calm-density"
+  },
+  {
+    "id": "pg-023",
+    "kind": "pick",
+    "question": "data table screens rows and columns to scan sort and filter",
+    "page": "/galleries/picks/data-tables"
+  },
+  {
+    "id": "pg-024",
+    "kind": "pick",
+    "question": "empty state screens offering something useful to do",
+    "page": "/galleries/picks/empty-states-with-something-to-do"
+  },
+  {
+    "id": "pg-025",
+    "kind": "pick",
+    "question": "motion examples showing where an element moved between states",
+    "page": "/galleries/picks/motion-that-explains-where-a-thing-went"
+  },
+  {
+    "id": "pg-026",
+    "kind": "pick",
+    "question": "onboarding flows first minutes of a product examples",
+    "page": "/galleries/picks/onboarding-flows"
+  },
+  {
+    "id": "pg-027",
+    "kind": "pick",
+    "question": "pricing page examples where visitors weigh plans",
+    "page": "/galleries/picks/pricing-pages"
+  },
+  {
+    "id": "pg-028",
+    "kind": "pick",
+    "question": "settings screens examples changing product controls",
+    "page": "/galleries/picks/settings-screens"
+  },
+  {
+    "id": "pg-029",
+    "kind": "systems-index",
+    "question": "design systems overview principles tokens and official pages",
+    "page": "/systems"
+  },
+  {
+    "id": "pg-030",
+    "kind": "system",
+    "question": "Airbnb Design Language System mobile components",
+    "page": "/systems/airbnb"
+  },
+  {
+    "id": "pg-031",
+    "kind": "system",
+    "question": "Apple Human Interface Guidelines design system",
+    "page": "/systems/apple-hig"
+  },
+  {
+    "id": "pg-032",
+    "kind": "system",
+    "question": "Meta open-source React design system Astryx",
+    "page": "/systems/astryx"
+  },
+  {
+    "id": "pg-033",
+    "kind": "system",
+    "question": "Atlassian Design System guidelines foundations and components",
+    "page": "/systems/atlassian-design-system"
+  },
+  {
+    "id": "pg-034",
+    "kind": "system",
+    "question": "Bootstrap frontend toolkit CSS Sass and JavaScript components",
+    "page": "/systems/bootstrap"
+  },
+  {
+    "id": "pg-035",
+    "kind": "system",
+    "question": "Apple Liquid Glass translucent material design system",
+    "page": "/systems/liquid-glass"
+  },
+  {
+    "id": "pg-036",
+    "kind": "system",
+    "question": "Google Material Design open-source system Android Flutter web",
+    "page": "/systems/material-design"
+  },
+  {
+    "id": "pg-037",
+    "kind": "system",
+    "question": "GitHub Primer design system tokens components and patterns",
+    "page": "/systems/primer"
+  }
+]

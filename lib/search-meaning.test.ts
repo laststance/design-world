@@ -447,3 +447,142 @@ test('tells a question that holds a Japanese character from one that holds none,
   // Assert
   expect(holds).toEqual([false, true, true, true, true])
 })
+
+test('ranks identically on 16-number SIMD tables as on 2-number scalar tables', () => {
+  // Arrange
+  const dim = 16
+  const row = (first: number, second: number): number[] => [
+    first,
+    second,
+    ...Array.from({ length: dim - 2 }, () => 0),
+  ]
+  const base: MeaningParts = {
+    bagPieces: [],
+    bagScales: new Float32Array(0),
+    bags: new Int8Array(0),
+    dim,
+    pieces: MADE_UP_PIECES,
+    routes: [],
+    scales: new Float32Array([1 / 127, 1 / 127, 1 / 127, 1 / 127]),
+    table: new Int8Array([
+      ...row(127, 0),
+      ...row(120, 30),
+      ...row(0, 127),
+      ...row(90, 90),
+    ]),
+  }
+  const seed = meaningDataOf(base)
+  const routeDefs = [
+    { bags: ['dog', 'dog', 'dog'], route: '/atlas/components/far' },
+    { bags: ['cat', 'cat', 'cat'], route: '/atlas/components/close' },
+  ]
+  const vectors = routeDefs.flatMap(({ bags }) =>
+    bags.map((text) => embedMeaning(seed, text)),
+  )
+  const { rows, scales } = quantiseVectors(vectors)
+  const simdData = parseMeaning(
+    packMeaning({
+      ...base,
+      bagPieces: routeDefs.flatMap(({ bags }) =>
+        bags.map((text) => bagPiecesOf(seed.unigram, text)),
+      ),
+      bagScales: scales,
+      bags: rows,
+      routes: routeDefs.map(({ route }) => route),
+    }),
+  )
+  const words = [
+    { route: '/atlas/components/far', tier: 0, value: 1 },
+    { route: '/atlas/components/close', tier: 0, value: 0.2 },
+  ]
+  const query = embedMeaning(simdData, 'feline pet')
+
+  // Act
+  const fused = fuseMeaning(
+    words,
+    meaningScoresOf(simdData, query),
+    simdData.routes,
+    48,
+  )
+  const reranked = rerankFused(fused, words, simdData, query, 'feline pet')
+
+  // Assert
+  expect(fused).toEqual(['/atlas/components/far', '/atlas/components/close'])
+  expect(reranked).toEqual(['/atlas/components/close', '/atlas/components/far'])
+})
+
+test('gives a non-entry page with meaning vectors its score without shifting entry scaling, and still pins it on Japanese queries', () => {
+  // Arrange
+  const data = parseMeaning(
+    packMeaning(
+      madeUpParts([
+        { bags: ['dog', 'dog', 'dog'], route: '/atlas/components/far' },
+        { bags: ['pet', 'pet', 'pet'], route: '/atlas/components/near' },
+        { bags: ['cat', 'cat', 'cat'], route: '/systems/cat-system' },
+      ]),
+    ),
+  )
+  const japanese = parseMeaning(
+    packMeaning(
+      madeUpParts([
+        { bags: ['dog', 'dog', 'dog'], route: '/atlas/components/far' },
+        { bags: ['pet', 'pet', 'pet'], route: '/atlas/components/near' },
+      ]),
+    ),
+  )
+  const words = [
+    { route: '/systems/cat-system', tier: 0, value: 1 },
+    { route: '/atlas/components/far', tier: 0, value: 0.9 },
+    { route: '/atlas/components/near', tier: 0, value: 0.85 },
+  ]
+  const englishQuery = embedMeaning(data, 'feline')
+  const japaneseQuery = embedMeaning(data, 'feline 猫')
+
+  // Act
+  const englishFused = fuseMeaning(
+    words,
+    meaningScoresOf(data, englishQuery),
+    data.routes,
+    48,
+  )
+  const englishReranked = rerankFused(
+    englishFused,
+    words,
+    data,
+    englishQuery,
+    'feline',
+  )
+  const japaneseFused = fuseMeaning(
+    [
+      { route: '/atlas/components/far', tier: 0, value: 1 },
+      { route: '/systems/cat-system', tier: 0, value: 0.7 },
+      { route: '/atlas/components/near', tier: 0, value: 0.2 },
+    ],
+    meaningScoresOf(data, japaneseQuery),
+    data.routes,
+    48,
+  )
+  const japaneseReranked = rerankFused(
+    japaneseFused,
+    [
+      { route: '/atlas/components/far', tier: 0, value: 1 },
+      { route: '/systems/cat-system', tier: 0, value: 0.7 },
+      { route: '/atlas/components/near', tier: 0, value: 0.2 },
+    ],
+    data,
+    japaneseQuery,
+    'feline 猫',
+    japanese,
+  )
+
+  // Assert
+  expect(englishFused[0]).toBe('/systems/cat-system')
+  expect(englishReranked[0]).toBe('/systems/cat-system')
+  // Non-entry page stays at its fused slot on Japanese queries while Atlas entries reorder around it
+  expect(japaneseReranked.indexOf('/systems/cat-system')).toBe(
+    japaneseFused.indexOf('/systems/cat-system'),
+  )
+  expect(japaneseReranked.indexOf('/atlas/components/near')).toBeLessThan(
+    japaneseReranked.indexOf('/atlas/components/far'),
+  )
+})

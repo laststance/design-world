@@ -1,2162 +1,3002 @@
 [
   {
-    "id": "en-k001",
+    "id": "en-v001",
     "language": "en",
-    "question": "visitors don't understand the shortened forms in my text, want a hover tooltip showing the full words",
-    "entry": "abbreviation"
+    "question": "pressing Alt plus a single letter jumps straight to a webpage control",
+    "entry": "access-key"
   },
   {
-    "id": "en-k002",
+    "id": "en-v002",
     "language": "en",
-    "question": "app is all grey except one bright shade that shows up on buttons, links and selected tabs",
-    "entry": "accent-color"
+    "question": "how to combine an icon and two text lines into one screen reader swipe",
+    "entry": "accessibility-grouping"
   },
   {
-    "id": "en-k003",
+    "id": "en-v003",
     "language": "en",
-    "question": "wheelchair badge hovering at a website's screen edge that opens a widget claiming to fix contrast and font size",
+    "question": "floating corner widget websites bolt on promising instant font size and contrast fixes",
     "entry": "accessibility-overlay"
   },
   {
-    "id": "en-k004",
+    "id": "en-v004",
     "language": "en",
-    "question": "how do I see the roles and names the browser exposes to screen readers for my page",
-    "entry": "accessibility-tree"
+    "question": "how iOS VoiceOver knows whether a custom element acts selected or adjustable",
+    "entry": "accessibility-trait"
   },
   {
-    "id": "en-k005",
+    "id": "en-v005",
     "language": "en",
-    "question": "sign-in that makes people memorise a password or solve a puzzle shuts out users with cognitive difficulties",
+    "question": "how to design login screens that allow pasting credentials without cognitive tests",
     "entry": "accessible-authentication"
   },
   {
-    "id": "en-k006",
+    "id": "en-v006",
     "language": "en",
-    "question": "screen reader just says button for my icon-only buttons, nothing tells the user what they do",
-    "entry": "accessible-name"
+    "question": "when I tap a stacked FAQ question the answer unfolds and closes others",
+    "entry": "accordion"
   },
   {
-    "id": "en-k007",
+    "id": "en-v007",
     "language": "en",
-    "question": "click my little round profile picture in the top right and a dropdown shows settings and sign out",
+    "question": "clicking my corner profile photo opens billing preferences workspace switch and sign out",
     "entry": "account-menu"
   },
   {
-    "id": "en-k008",
+    "id": "en-v008",
     "language": "en",
-    "question": "app gives me a little medal icon when I finish a streak or reach a milestone",
+    "question": "shiny collectible medal unlocked on my profile after finishing a weekly streak",
     "entry": "achievement-badge"
   },
   {
-    "id": "en-k009",
+    "id": "en-v009",
     "language": "en",
-    "question": "posters with warped chrome letters, neon gradients and distorted blobs that look like a 2000s rave flyer",
+    "question": "90s rave poster style mixing liquid chrome neon lime and warped stretched lettering",
     "entry": "acid-graphics"
   },
   {
-    "id": "en-k010",
+    "id": "en-v010",
     "language": "en",
-    "question": "newer iphones have a side key replacing the mute switch where a long press launches whatever I choose",
-    "entry": "action-button"
+    "question": "vertical stack of clickable command rows with leading icons inside a popover",
+    "entry": "action-list"
   },
   {
-    "id": "en-k011",
+    "id": "en-v011",
     "language": "en",
-    "question": "after tapping delete, a panel rises from the screen bottom with several options and a cancel button set apart",
+    "question": "when I tap delete on iPhone choices slide up above a separate cancel pill",
     "entry": "action-sheet"
   },
   {
-    "id": "en-k012",
+    "id": "en-v012",
     "language": "en",
-    "question": "a scrolling timeline showing what teammates did recently, like commented, edited, joined, newest first",
+    "question": "scrolling through recent teammate edits and comments in one stream",
     "entry": "activity-feed"
   },
   {
-    "id": "en-k013",
+    "id": "en-v013",
     "language": "en",
-    "question": "mixing light instead of paint in code, where overlapping beams of the three primaries add up to white",
-    "entry": "additive-colour"
+    "question": "three concentric glowing circular gauges on a smartwatch closing as exercise goals fill",
+    "entry": "activity-rings"
   },
   {
-    "id": "en-k014",
+    "id": "en-v014",
     "language": "en",
-    "question": "saw an album cover with kente-like woven patterns, gold masks and glowing spaceships in a sci-fi future",
-    "entry": "afrofuturism"
+    "question": "serving separate fixed screen designs per device class instead of fluidly stretching one",
+    "entry": "adaptive-layout"
   },
   {
-    "id": "en-k015",
+    "id": "en-v015",
     "language": "en",
-    "question": "the monthly grid hides what's next, I'd rather scroll plain rows of upcoming events under each date heading",
+    "question": "how to blend velocities smoothly when a new interaction interrupts an ongoing transition",
+    "entry": "additive-animation"
+  },
+  {
+    "id": "en-v016",
+    "language": "en",
+    "question": "typing my street start at checkout fills city and postal code automatically",
+    "entry": "address-autocomplete"
+  },
+  {
+    "id": "en-v017",
+    "language": "en",
+    "question": "visual cue on an object making it obvious you can press or drag it",
+    "entry": "affordance"
+  },
+  {
+    "id": "en-v018",
+    "language": "en",
+    "question": "I switched my schedule to a simple date-by-date list of meetings",
     "entry": "agenda-view"
   },
   {
-    "id": "en-k016",
+    "id": "en-v019",
     "language": "en",
-    "question": "users miss the error and warning notes on my page because they blend in, want a noticeable coloured strip",
+    "question": "colored inline status box inside a page notifying warnings without blocking interaction",
     "entry": "alert"
   },
   {
-    "id": "en-k017",
+    "id": "en-v020",
     "language": "en",
-    "question": "heading text that looks like the shift key got stuck, small and with airy gaps between each letter",
+    "question": "setting short English labels solely in uppercase letters with wider letter spacing",
     "entry": "all-caps"
   },
   {
-    "id": "en-k018",
+    "id": "en-v021",
     "language": "en",
-    "question": "want each pixel to carry how see-through it is, so my logo fades smoothly into any background",
+    "question": "fourth per-pixel data value beside RGB storing how transparent each pixel looks",
     "entry": "alpha-channel"
   },
   {
-    "id": "en-k019",
+    "id": "en-v022",
     "language": "en",
-    "question": "how do I blend a half see-through image over a background so the colors mix correctly",
-    "entry": "alpha-compositing"
-  },
-  {
-    "id": "en-k020",
-    "language": "en",
-    "question": "screen reader users say they hear nothing useful when they reach our photos",
-    "entry": "alt-text"
-  },
-  {
-    "id": "en-k021",
-    "language": "en",
-    "question": "design uses neighboring hues from the wheel, like blue, teal and green, that feel calm together",
+    "question": "how to build a calm palette using three neighboring hues on the wheel",
     "entry": "analogous-colors"
   },
   {
-    "id": "en-k022",
+    "id": "en-v023",
     "language": "en",
-    "question": "make a popup that follows the button that opened it and stays next to it as the page scrolls",
-    "entry": "anchor-positioning"
-  },
-  {
-    "id": "en-k023",
-    "language": "en",
-    "question": "this site's menu slides in so slowly I have to wait, other sites feel snappier",
+    "question": "how many milliseconds a UI transition should take so micro interactions feel crisp",
     "entry": "animation-duration"
   },
   {
-    "id": "en-k024",
+    "id": "en-v024",
     "language": "en",
-    "question": "newer perceptual way to judge whether light gray words are readable, instead of the old 4.5 ratio",
+    "question": "rebellious chaotic aesthetic with clashing neon colors overlapping messy type and raw clutter",
+    "entry": "anti-design"
+  },
+  {
+    "id": "en-v025",
+    "language": "en",
+    "question": "newer WCAG 3 contrast math considering light versus dark polarity and font weight",
     "entry": "apca"
   },
   {
-    "id": "en-k025",
+    "id": "en-v026",
     "language": "en",
-    "question": "at small sizes the gaps in letters like c and e close up and look like blobs",
+    "question": "why wider letter openings prevent small sans-serif glyphs from blurring into closed loops",
     "entry": "aperture"
   },
   {
-    "id": "en-k026",
+    "id": "en-v027",
     "language": "en",
-    "question": "title row of a mobile screen with a hamburger icon at one end and action icons at the other",
-    "entry": "app-bar"
+    "question": "how to design rounded-square launcher artwork for phone home screens and desktop docks",
+    "entry": "app-icons"
   },
   {
-    "id": "en-k027",
+    "id": "en-v028",
     "language": "en",
-    "question": "when this site loads, the header and sidebar show up instantly and only the middle part fills in later",
-    "entry": "app-shell"
-  },
-  {
-    "id": "en-k028",
-    "language": "en",
-    "question": "diagram of a screen reduced to plain gray blocks showing where header, sidebar and content sit",
-    "entry": "app-silhouette"
-  },
-  {
-    "id": "en-k029",
-    "language": "en",
-    "question": "after narrowing a product list I can't tell which choices are still active or how to clear one",
+    "question": "clicking x on little tags above results clears my search narrowing",
     "entry": "applied-filters"
   },
   {
-    "id": "en-k030",
+    "id": "en-v029",
     "language": "en",
-    "question": "video embed collapses to zero height until it loads and the page jumps, how do I reserve the shape",
+    "question": "early 2000s glossy Mac interface with translucent blue gel controls and faint pinstripes",
+    "entry": "aqua"
+  },
+  {
+    "id": "en-v030",
+    "language": "en",
+    "question": "how to move an element diagonally along a gentle curve instead of straight lines",
+    "entry": "arc-motion"
+  },
+  {
+    "id": "en-v031",
+    "language": "en",
+    "question": "how to lock a container to 16:9 so responsive images never shift layout",
     "entry": "aspect-ratio-box"
   },
   {
-    "id": "en-k031",
+    "id": "en-v032",
     "language": "en",
-    "question": "users can't tell who wrote which comment, I want a small round picture or initials next to each name",
+    "question": "extra narrated voice during silent movie scenes explaining visual action for blind viewers",
+    "entry": "audio-description"
+  },
+  {
+    "id": "en-v033",
+    "language": "en",
+    "question": "when I click a checkout field my browser fills saved name and payment details",
+    "entry": "autofill"
+  },
+  {
+    "id": "en-v034",
+    "language": "en",
+    "question": "small circular user photo shown beside comments",
     "entry": "avatar"
   },
   {
-    "id": "en-k032",
+    "id": "en-v035",
     "language": "en",
-    "question": "too many teammates to list, so show their profile pictures stacked partly over each other ending in a +5 count",
+    "question": "overlapping row of tiny round member photos ending with a plus four circle",
     "entry": "avatar-group"
   },
   {
-    "id": "en-k033",
+    "id": "en-v036",
     "language": "en",
-    "question": "labels on my see-through panel are hard to read because the busy photo behind shows through sharply",
-    "entry": "backdrop-blur"
+    "question": "after scrolling far down a floating upward arrow circle jumps straight to page start",
+    "entry": "back-to-top"
   },
   {
-    "id": "en-k034",
+    "id": "en-v037",
     "language": "en",
-    "question": "show sales per month as upright rectangles whose heights compare at a glance",
+    "question": "little red unread number perched on an icon corner",
+    "entry": "badge"
+  },
+  {
+    "id": "en-v038",
+    "language": "en",
+    "question": "edge-to-edge colored announcement ribbon spanning above a website header for outages",
+    "entry": "banner"
+  },
+  {
+    "id": "en-v039",
+    "language": "en",
+    "question": "vertical rectangular columns comparing numbers across categories",
     "entry": "bar-chart"
   },
   {
-    "id": "en-k035",
+    "id": "en-v040",
     "language": "en",
-    "question": "two different-sized words in one row don't stand on the same invisible floor the letters rest on",
-    "entry": "baseline"
-  },
-  {
-    "id": "en-k036",
-    "language": "en",
-    "question": "paragraphs in neighboring columns never align across rows, how do I snap every row of words to a shared rhythm",
-    "entry": "baseline-grid"
-  },
-  {
-    "id": "en-k037",
-    "language": "en",
-    "question": "feature section of equal-sized cards looks boring, I want a mix of big and small tiles that fit snugly together",
+    "question": "tight mosaic of mixed-size rounded feature tiles like Apple product launch pages",
     "entry": "bento-grid"
   },
   {
-    "id": "en-k038",
+    "id": "en-v041",
     "language": "en",
-    "question": "saw a code file with a column showing who last edited each line and when",
+    "question": "checking right next to every code line who last changed it and which commit",
     "entry": "blame-view"
   },
   {
-    "id": "en-k039",
+    "id": "en-v042",
     "language": "en",
-    "question": "my overlay image just hides the photo below, want colors to mix and darken like photoshop layers",
+    "question": "CSS options like Multiply or Screen controlling how overlapping layer pixels mix colors",
     "entry": "blend-mode"
   },
   {
-    "id": "en-k040",
+    "id": "en-v043",
     "language": "en",
-    "question": "my cited passages from other people blend into my own paragraphs, how to set them apart",
+    "question": "indented passage marked with a thick vertical left stripe",
     "entry": "blockquote"
   },
   {
-    "id": "en-k041",
+    "id": "en-v044",
     "language": "en",
-    "question": "my boxes and buttons look sharp and harsh with pointy edges, want them softer and friendlier",
+    "question": "editorial article page featuring headline author byline reading time and narrow prose column",
+    "entry": "blog-post"
+  },
+  {
+    "id": "en-v045",
+    "language": "en",
+    "question": "softening sharp ninety degree box edges into smooth gentle curves",
     "entry": "border-radius"
   },
   {
-    "id": "en-k044",
+    "id": "en-v046",
     "language": "en",
-    "question": "visitors lose track of where they are deep in a site, so show a trail of links leading back up",
-    "entry": "breadcrumbs"
+    "question": "the popup arrives overshooting slightly and wobbles softly into place",
+    "entry": "bounce"
   },
   {
-    "id": "en-k045",
+    "id": "en-v047",
     "language": "en",
-    "question": "my layout looks fine on desktop but falls apart on tablets and phones, at what widths should it change",
-    "entry": "breakpoints"
-  },
-  {
-    "id": "en-k046",
-    "language": "en",
-    "question": "ticked some rows and a strip appeared with delete and move buttons and how many are chosen",
-    "entry": "bulk-action-bar"
-  },
-  {
-    "id": "en-k047",
-    "language": "en",
-    "question": "grid of days for a month where someone can click a date to choose it, for a booking form",
-    "entry": "calendar"
-  },
-  {
-    "id": "en-k048",
-    "language": "en",
-    "question": "deaf viewers and people watching without sound can't follow my videos, need words shown on screen with the speech",
-    "entry": "captions"
-  },
-  {
-    "id": "en-k049",
-    "language": "en",
-    "question": "picking country then province then city from one huge list is painful, want levels opening side by side",
-    "entry": "cascader"
-  },
-  {
-    "id": "en-k050",
-    "language": "en",
-    "question": "put a box at the midpoint of the screen both horizontally and vertically whatever its size",
-    "entry": "centering"
-  },
-  {
-    "id": "en-k051",
-    "language": "en",
-    "question": "users write long replies and get an error only after submitting because they went over the limit",
-    "entry": "character-counter"
-  },
-  {
-    "id": "en-k052",
-    "language": "en",
-    "question": "my boss can't make sense of a spreadsheet full of sales numbers, need a visual way to show trends",
-    "entry": "chart"
-  },
-  {
-    "id": "en-k053",
-    "language": "en",
-    "question": "each message sits in a rounded blob, mine aligned right in color, the other person's aligned left",
-    "entry": "chat-bubble"
-  },
-  {
-    "id": "en-k055",
-    "language": "en",
-    "question": "pricing plan selector where each option is a big clickable box instead of a tiny radio circle",
-    "entry": "choice-cards"
-  },
-  {
-    "id": "en-k056",
-    "language": "en",
-    "question": "split long strings of digits like card numbers into small groups people can remember",
-    "entry": "chunking"
-  },
-  {
-    "id": "en-k057",
-    "language": "en",
-    "question": "pastel interface with fat rounded shapes and soft inner shadows, like inflated rubber toys",
-    "entry": "claymorphism"
-  },
-  {
-    "id": "en-k058",
-    "language": "en",
-    "question": "typing a time in two boxes is clunky, want to drag a pointer around a round face of numbers",
-    "entry": "clock-dial"
-  },
-  {
-    "id": "en-k059",
-    "language": "en",
-    "question": "popup has nothing obvious to tap in the corner so users get stuck and can't dismiss it",
-    "entry": "close-button"
-  },
-  {
-    "id": "en-k060",
-    "language": "en",
-    "question": "docs show snippets of programming text in a dark box with fixed-width font, colored keywords and a language tag",
-    "entry": "code-block"
-  },
-  {
-    "id": "en-k061",
-    "language": "en",
-    "question": "my gradient between yellow and blue goes muddy gray halfway, yet other apps stay vivid",
-    "entry": "color-interpolation"
-  },
-  {
-    "id": "en-k062",
-    "language": "en",
-    "question": "each click on a folder opens its contents as another list to the right, all levels visible",
-    "entry": "column-view"
-  },
-  {
-    "id": "en-k063",
-    "language": "en",
-    "question": "text flows down one narrow strip then continues at the top of the next, like a newspaper",
-    "entry": "columns"
-  },
-  {
-    "id": "en-k064",
-    "language": "en",
-    "question": "a control where the main part does the default action and a small arrow on its edge opens alternatives",
-    "entry": "combo-button"
-  },
-  {
-    "id": "en-k065",
-    "language": "en",
-    "question": "when i right click a document, a little list of commands pops up at the cursor",
-    "entry": "context-menu"
-  },
-  {
-    "id": "en-k066",
-    "language": "en",
-    "question": "plugin shows a number like 12 to 1 for how much brighter the background is than the text",
-    "entry": "contrast-ratio"
-  },
-  {
-    "id": "en-k067",
-    "language": "en",
-    "question": "the little holes inside letters like e and a look filled in and blobby at small text sizes",
-    "entry": "counter"
-  },
-  {
-    "id": "en-k068",
-    "language": "en",
-    "question": "users keep complaining they got tricked into subscribing, cancel button hidden and sneaky pre-ticked boxes",
-    "entry": "dark-patterns"
-  },
-  {
-    "id": "en-k069",
-    "language": "en",
-    "question": "panels on an analytics page that I can drag around and resize, snapping into place on invisible columns",
-    "entry": "dashboard-grid"
-  },
-  {
-    "id": "en-k070",
-    "language": "en",
-    "question": "how to mark up label and value pairs like email, plan and joined date without a table",
-    "entry": "description-list"
-  },
-  {
-    "id": "en-k071",
-    "language": "en",
-    "question": "same blue is hardcoded in forty files and every rebrand means a painful find and replace",
-    "entry": "design-tokens"
-  },
-  {
-    "id": "en-k073",
-    "language": "en",
-    "question": "how to show each category's share of a total as a ring with the total number in the hole",
-    "entry": "donut-chart"
-  },
-  {
-    "id": "en-k075",
-    "language": "en",
-    "question": "too many links for narrow screens; want a sheet that overlays the page after a menu tap",
-    "entry": "drawer"
-  },
-  {
-    "id": "en-k076",
-    "language": "en",
-    "question": "relative CSS length where spacing follows the parent's type size, nested lists blow up bigger each level",
-    "entry": "em"
-  },
-  {
-    "id": "en-k077",
-    "language": "en",
-    "question": "ever-growing list of posts that loads more on scroll, screen reader users need to move between each post",
-    "entry": "feed"
-  },
-  {
-    "id": "en-k078",
-    "language": "en",
-    "question": "a dashed area where you can drop a document from your computer, or click it to pick one",
-    "entry": "file-upload"
-  },
-  {
-    "id": "en-k079",
-    "language": "en",
-    "question": "making buttons bigger and closer to the cursor so people can hit them quickly without missing",
-    "entry": "fitts-law"
-  },
-  {
-    "id": "en-k080",
-    "language": "en",
-    "question": "site menu strip that never moves when people scroll, with the article text sliding underneath it",
-    "entry": "fixed-positioning"
-  },
-  {
-    "id": "en-k081",
-    "language": "en",
-    "question": "app with a very clean look, no shadows or gradients, only plain solid-color blocks and basic glyphs",
-    "entry": "flat-design"
-  },
-  {
-    "id": "en-k082",
-    "language": "en",
-    "question": "mouse travels to the top just to bold highlighted text, wish the options popped up beside it",
-    "entry": "floating-toolbar"
-  },
-  {
-    "id": "en-k083",
-    "language": "en",
-    "question": "pressing Tab jumps around the page randomly instead of going top to bottom, confusing keyboard users",
-    "entry": "focus-order"
-  },
-  {
-    "id": "en-k084",
-    "language": "en",
-    "question": "navigating a site by keyboard, a bright outline shows up around whichever link or button is selected",
-    "entry": "focus-ring"
-  },
-  {
-    "id": "en-k085",
-    "language": "en",
-    "question": "text on my site is too small to read on phones and people keep zooming in",
-    "entry": "font-size"
-  },
-  {
-    "id": "en-k086",
-    "language": "en",
-    "question": "area along the bottom edge of each page holding privacy, contact links and a copyright notice",
-    "entry": "footer"
-  },
-  {
-    "id": "en-k087",
-    "language": "en",
-    "question": "each input needs its title, helper text and error message lined up, mine look different everywhere",
-    "entry": "form-field"
-  },
-  {
-    "id": "en-k089",
-    "language": "en",
-    "question": "tested with VoiceOver and it only read edit text, no idea what each box is asking for",
-    "entry": "form-labels"
-  },
-  {
-    "id": "en-k090",
-    "language": "en",
-    "question": "I want an early-2000s glossy look with glassy bubbles, blue skies, green grass and water droplets",
-    "entry": "frutiger-aero"
-  },
-  {
-    "id": "en-k091",
-    "language": "en",
-    "question": "make the photo behind my text hazy so the words on top are still easy to read",
-    "entry": "gaussian-blur"
-  },
-  {
-    "id": "en-k092",
-    "language": "en",
-    "question": "three horizontal lines in the corner of the phone site that open a list of pages when tapped",
-    "entry": "hamburger-menu"
-  },
-  {
-    "id": "en-k093",
-    "language": "en",
-    "question": "page outline where section titles jump from biggest straight to tiny, screen reader reads them in a confusing order",
-    "entry": "heading-structure"
-  },
-  {
-    "id": "en-k094",
-    "language": "en",
-    "question": "huge banner greeting visitors of a marketing page, with an oversized title, a signup button and a picture behind",
-    "entry": "hero"
-  },
-  {
-    "id": "en-k095",
-    "language": "en",
-    "question": "menu row vanishing upward as I move toward the page bottom, sliding back into view when I turn around",
-    "entry": "hide-on-scroll-header"
-  },
-  {
-    "id": "en-k096",
-    "language": "en",
-    "question": "classic page: top bar and footer, narrow columns on both sides and a wide middle one that fills the rest",
-    "entry": "holy-grail-layout"
-  },
-  {
-    "id": "en-k097",
-    "language": "en",
-    "question": "users have to open the profile page just to see who an @name is, want a quick peek instead",
-    "entry": "hover-card"
-  },
-  {
-    "id": "en-k098",
-    "language": "en",
-    "question": "I need stats like health and score visible the whole time during play without opening a menu",
-    "entry": "hud-panel"
-  },
-  {
-    "id": "en-k099",
-    "language": "en",
-    "question": "tiny pictures like a magnifying glass or a gear that stand in for words on buttons and menus",
-    "entry": "icon"
-  },
-  {
-    "id": "en-k100",
-    "language": "en",
-    "question": "a square clickable control with just a trash can drawing and no text, still readable by screen readers",
-    "entry": "icon-button"
-  },
-  {
-    "id": "en-k101",
-    "language": "en",
-    "question": "let users drag a rectangle over their uploaded photo and keep only that part before saving as avatar",
-    "entry": "image-cropper"
-  },
-  {
-    "id": "en-k102",
-    "language": "en",
-    "question": "a whiteboard-like workspace that never ends, you can drag around in every direction and zoom out forever",
-    "entry": "infinite-canvas"
-  },
-  {
-    "id": "en-k103",
-    "language": "en",
-    "question": "people hate clicking next page again and again; list should keep adding more items as they reach the bottom",
-    "entry": "infinite-scroll"
-  },
-  {
-    "id": "en-k104",
-    "language": "en",
-    "question": "a colored message box sitting right inside the form telling people their card was declined, not a popup",
-    "entry": "inline-alert"
-  },
-  {
-    "id": "en-k105",
-    "language": "en",
-    "question": "the dollar sign and the kg label sit loose beside the text box instead of looking attached to it",
-    "entry": "input-group"
-  },
-  {
-    "id": "en-k107",
-    "language": "en",
-    "question": "my team loses track of which tasks are waiting, in progress or finished in one long list",
-    "entry": "kanban-board"
-  },
-  {
-    "id": "en-k108",
-    "language": "en",
-    "question": "need a way to say what the element looks like at 0, 50 and 100 percent of its timeline",
-    "entry": "keyframe"
-  },
-  {
-    "id": "en-k109",
-    "language": "en",
-    "question": "how can someone using VoiceOver leap between the site menu, primary content and page footer without tabbing everywhere",
-    "entry": "landmark-regions"
-  },
-  {
-    "id": "en-k110",
-    "language": "en",
-    "question": "invisible columns and gutters that every section snaps to, say 12 on desktop and 4 on phones",
-    "entry": "layout-grid"
-  },
-  {
-    "id": "en-k111",
-    "language": "en",
-    "question": "thumbnails open a new page and users lose their place; want the photo shown big over a dimmed page",
-    "entry": "lightbox"
-  },
-  {
-    "id": "en-k112",
-    "language": "en",
-    "question": "body text feels cramped, I'd like a bit more vertical gap between rows of a paragraph",
-    "entry": "line-height"
-  },
-  {
-    "id": "en-k113",
-    "language": "en",
-    "question": "screen reader announces each new message added at the bottom of a scrolling chat or console output automatically",
-    "entry": "log-role"
-  },
-  {
-    "id": "en-k114",
-    "language": "en",
-    "question": "company brand mark on the upper left of a site, click it to return to the homepage",
-    "entry": "logo"
-  },
-  {
-    "id": "en-k115",
-    "language": "en",
-    "question": "how to add empty space around the outside of a card so neighbouring cards are not touching",
-    "entry": "margin"
-  },
-  {
-    "id": "en-k116",
-    "language": "en",
-    "question": "photo grid where tiles of different heights stack tightly in columns with no empty gaps",
-    "entry": "masonry-layout"
-  },
-  {
-    "id": "en-k117",
-    "language": "en",
-    "question": "our Android app feels out of place on the phone, want Google's official look with ripples and raised cards",
-    "entry": "material-design"
-  },
-  {
-    "id": "en-k118",
-    "language": "en",
-    "question": "polishing the tiny wording of buttons, input hints and failure notices so people understand their next move",
-    "entry": "microcopy"
-  },
-  {
-    "id": "en-k119",
-    "language": "en",
-    "question": "a site with huge empty space, just a few words, one typeface and almost no decoration",
-    "entry": "minimalism"
-  },
-  {
-    "id": "en-k120",
-    "language": "en",
-    "question": "desktop site squeezed onto phones feels clumsy, should we start from the small screen and add for bigger ones",
-    "entry": "mobile-first"
-  },
-  {
-    "id": "en-k121",
-    "language": "en",
-    "question": "display source code and figures in a typeface with equal-width letters so columns line up",
-    "entry": "monospaced-font"
-  },
-  {
-    "id": "en-k122",
-    "language": "en",
-    "question": "buttons that look softly pushed out of or pressed into a same-colored background using light and dark shadows",
-    "entry": "neumorphism"
-  },
-  {
-    "id": "en-k123",
-    "language": "en",
-    "question": "which shades should backgrounds, hairlines and text use so no hue competes with my brand blue",
-    "entry": "neutral-colors"
-  },
-  {
-    "id": "en-k124",
-    "language": "en",
-    "question": "my automation steps are a flat list, people can't see which step feeds into which",
-    "entry": "node-graph"
-  },
-  {
-    "id": "en-k125",
-    "language": "en",
-    "question": "photo dropped into a fixed-size square frame gets trimmed to fill it instead of looking squashed",
-    "entry": "object-fit"
-  },
-  {
-    "id": "en-k126",
-    "language": "en",
-    "question": "side menu hidden beyond the phone screen until I tap the hamburger icon, then it glides across the page",
-    "entry": "off-canvas"
-  },
-  {
-    "id": "en-k127",
-    "language": "en",
-    "question": "little floating toolbar attached beside my window in a spatial headset app, sitting outside the main content area",
-    "entry": "ornament"
-  },
-  {
-    "id": "en-k128",
-    "language": "en",
-    "question": "keyboard focus ring around a button was bright blue instead of the usual dark line, how is that shade set",
-    "entry": "outline-color"
-  },
-  {
-    "id": "en-k129",
-    "language": "en",
-    "question": "every screen shared the same top bar, sidebar and scrolling content area, like a fixed frame",
-    "entry": "page-layout"
-  },
-  {
-    "id": "en-k130",
-    "language": "en",
-    "question": "under a list of results, numbers 1 2 3 and a next arrow lead to the following 20 items",
-    "entry": "pagination"
-  },
-  {
-    "id": "en-k131",
-    "language": "en",
-    "question": "moving down the landing screen, the far layer trails behind the front one and it feels three dimensional",
-    "entry": "parallax-scrolling"
-  },
-  {
-    "id": "en-k132",
-    "language": "en",
-    "question": "in a file manager I can't tell which folders contain the file I'm looking at, no trail shown",
-    "entry": "path-bar"
-  },
-  {
-    "id": "en-k133",
-    "language": "en",
-    "question": "round shape split into slices to show what share of the total each category takes",
-    "entry": "pie-chart"
-  },
-  {
-    "id": "en-k134",
-    "language": "en",
-    "question": "icon following my mouse flips from an arrow to a hand glyph when passing over clickable links",
-    "entry": "pointer"
-  },
-  {
-    "id": "en-k135",
-    "language": "en",
-    "question": "compact control showing the chosen value beside double chevrons; a click lists the other choices in a floating menu",
-    "entry": "pop-up-button"
-  },
-  {
-    "id": "en-k136",
-    "language": "en",
-    "question": "shoppers scroll through hundreds of items in a shop category and can't narrow them down or compare",
-    "entry": "product-listing-page"
-  },
-  {
-    "id": "en-k137",
-    "language": "en",
-    "question": "customers leave without buying because the screen for a single item doesn't answer their questions or show it well",
-    "entry": "product-page"
-  },
-  {
-    "id": "en-k138",
-    "language": "en",
-    "question": "tapped something in the toolbar and a small list of actions dropped under it, closing after I chose one",
-    "entry": "pull-down-button"
-  },
-  {
-    "id": "en-k139",
-    "language": "en",
-    "question": "show a customer review's line apart from the paragraph text, with a vertical bar along its left side",
-    "entry": "quote"
-  },
-  {
-    "id": "en-k140",
-    "language": "en",
-    "question": "want choices to fan out in a circle around the cursor on long press, instead of a dropdown list",
-    "entry": "radial-menu"
-  },
-  {
-    "id": "en-k141",
-    "language": "en",
-    "question": "nobody writes reviews, I need a one-tap way for people to score a product at a glance",
-    "entry": "rating"
-  },
-  {
-    "id": "en-k142",
-    "language": "en",
-    "question": "visitors on my long blog posts don't know their position in the page and leave before the end",
-    "entry": "reading-progress"
-  },
-  {
-    "id": "en-k143",
-    "language": "en",
-    "question": "app lists my recent items and past searches so I can just pick one instead of typing from scratch",
-    "entry": "recognition-over-recall"
-  },
-  {
-    "id": "en-k144",
-    "language": "en",
-    "question": "let users make a meeting repeat every Tuesday or monthly without creating copies by hand",
-    "entry": "recurring-event"
-  },
-  {
-    "id": "en-k145",
-    "language": "en",
-    "question": "shrinking the browser window turns three side-by-side columns into one stacked column",
-    "entry": "responsive-layout"
-  },
-  {
-    "id": "en-k146",
-    "language": "en",
-    "question": "headline on a landing page keeps cycling a key phrase in the middle of the sentence, one after another",
-    "entry": "rotating-words"
-  },
-  {
-    "id": "en-k148",
-    "language": "en",
-    "question": "need a pop-up where users type a file name and pick which folder to put the document in",
-    "entry": "save-panel"
-  },
-  {
-    "id": "en-k149",
-    "language": "en",
-    "question": "inspected a page and found a label that is invisible to sighted people but still announced by voiceover",
-    "entry": "screen-reader-only-text"
-  },
-  {
-    "id": "en-k150",
-    "language": "en",
-    "question": "flicking sideways through a row of cards, it always comes to rest right on a card instead of between two",
-    "entry": "scroll-snap"
-  },
-  {
-    "id": "en-k151",
-    "language": "en",
-    "question": "bright grey strip on the side of my dark mode panel clashes with the design",
-    "entry": "scrollbar-color"
-  },
-  {
-    "id": "en-k152",
-    "language": "en",
-    "question": "side list of section links where the current one lights up automatically as I move down a long article",
-    "entry": "scrollspy"
-  },
-  {
-    "id": "en-k153",
-    "language": "en",
-    "question": "text box in the site header holding a little magnifying glass where visitors type words to look things up",
-    "entry": "search-field"
-  },
-  {
-    "id": "en-k154",
-    "language": "en",
-    "question": "joined buttons in a row where only one stays highlighted, like day week month on a calendar",
-    "entry": "segmented-control"
-  },
-  {
-    "id": "en-k155",
-    "language": "en",
-    "question": "closed box holding the current answer which expands downward to reveal alternatives once clicked",
-    "entry": "select"
-  },
-  {
-    "id": "en-k156",
-    "language": "en",
-    "question": "want blog text that feels like a printed book, with small feet on the ends of letter strokes",
-    "entry": "serif-typeface"
-  },
-  {
-    "id": "en-k157",
-    "language": "en",
-    "question": "screen where shoppers review what they're about to buy, change quantities, remove items and see the total before paying",
-    "entry": "shopping-cart-page"
-  },
-  {
-    "id": "en-k158",
-    "language": "en",
-    "question": "an app with a vertical navigation fixed down the left edge and the main content filling the rest",
-    "entry": "sidebar-layout"
-  },
-  {
-    "id": "en-k159",
-    "language": "en",
-    "question": "what proportions should the main color, secondary color and accent color take across a layout for good balance",
-    "entry": "sixty-thirty-ten-rule"
-  },
-  {
-    "id": "en-k160",
-    "language": "en",
-    "question": "while data loads the screen is blank and then content suddenly jumps in, feels slow and jarring",
-    "entry": "skeleton"
-  },
-  {
-    "id": "en-k161",
-    "language": "en",
-    "question": "flat interface, users can't tell what is pressable, want things that mimic real physical objects",
-    "entry": "skeuomorphism"
-  },
-  {
-    "id": "en-k162",
-    "language": "en",
-    "question": "make panels glide in, overshoot slightly and settle back as if they had real weight",
-    "entry": "spring-animation"
-  },
-  {
-    "id": "en-k163",
-    "language": "en",
-    "question": "long scroll of sections feels flat, want each panel to stay put while the next slides over it",
-    "entry": "stacking-cards"
-  },
-  {
-    "id": "en-k164",
-    "language": "en",
-    "question": "tiny quantity box with minus and plus signs flanking the number so shoppers can bump it higher or lower",
-    "entry": "stepper"
-  },
-  {
-    "id": "en-k166",
-    "language": "en",
-    "question": "spreadsheet-like grid listing orders, with heading labels above and each horizontal line being one order",
-    "entry": "table"
-  },
-  {
-    "id": "en-k167",
-    "language": "en",
-    "question": "preferences screen with a row of headings; clicking one instantly swaps the content below, no reload",
-    "entry": "tabs"
-  },
-  {
-    "id": "en-k168",
-    "language": "en",
-    "question": "want little rounded pills under each blog post naming its topic, clickable to show similar posts",
-    "entry": "tag"
-  },
-  {
-    "id": "en-k169",
-    "language": "en",
-    "question": "living room tv app with huge text and icons that you steer with remote arrow buttons only",
-    "entry": "ten-foot-ui"
-  },
-  {
-    "id": "en-k170",
-    "language": "en",
-    "question": "blank one-line field in a signup form where you click and type your email address",
-    "entry": "text-input"
-  },
-  {
-    "id": "en-k171",
-    "language": "en",
-    "question": "want a heading whose letters flicker through random symbols like a hacker movie before settling on the real words",
-    "entry": "text-scramble"
-  },
-  {
-    "id": "en-k172",
-    "language": "en",
-    "question": "little icon at far right of every list row, clicking it shows more options such as rename and delete",
-    "entry": "the-three-dots"
-  },
-  {
-    "id": "en-k173",
-    "language": "en",
-    "question": "clock-setting screen with two narrow boxes for hours and minutes plus an AM or PM switch beside them",
-    "entry": "time-field"
-  },
-  {
-    "id": "en-k174",
-    "language": "en",
-    "question": "customers can't tell what happened when on our order page, need dated events stacked along a vertical line",
-    "entry": "timeline"
-  },
-  {
-    "id": "en-k175",
-    "language": "en",
-    "question": "many email addresses in one box get messy, want each to turn into a removable capsule after a comma",
-    "entry": "token-field"
-  },
-  {
-    "id": "en-k176",
-    "language": "en",
-    "question": "strip of icon buttons above my editor for bold, italic and link, all kept together in one row",
-    "entry": "toolbar"
-  },
-  {
-    "id": "en-k177",
-    "language": "en",
-    "question": "thin line behind a slider handle that is filled with color up to where the handle sits",
-    "entry": "track"
-  },
-  {
-    "id": "en-k178",
-    "language": "en",
-    "question": "a huge bold headline and tiny body copy make it instantly clear which text deserves attention before the rest",
-    "entry": "type-hierarchy"
-  },
-  {
-    "id": "en-k179",
-    "language": "en",
-    "question": "design system listing font sizes as a set sequence, every size multiplied by one constant factor from the previous",
-    "entry": "type-scale"
-  },
-  {
-    "id": "en-k180",
-    "language": "en",
-    "question": "the lettering on this site looks elegant, how do i find and pick similar letter shapes for mine",
-    "entry": "typeface"
-  },
-  {
-    "id": "en-k181",
-    "language": "en",
-    "question": "how do i mark errors and required fields so people who can't tell red from green still notice",
-    "entry": "use-of-color"
-  },
-  {
-    "id": "en-k182",
-    "language": "en",
-    "question": "make my personal site look like quirky handmade 1990s homepages, tiled backgrounds and visitor counters, not a polished template",
-    "entry": "vernacular-web"
-  },
-  {
-    "id": "en-k183",
-    "language": "en",
-    "question": "page jumps abruptly when I click a link, want the old screen to smoothly morph into the new one",
-    "entry": "view-transition"
-  },
-  {
-    "id": "en-k185",
-    "language": "en",
-    "question": "all polished sites look identical, I want something raw and deliberately ugly with harsh borders and plain system fonts",
-    "entry": "web-brutalism"
-  },
-  {
-    "id": "en-k186",
-    "language": "en",
-    "question": "long url spills out of its card and stretches the page sideways, want it to wrap inside the box",
-    "entry": "word-break"
-  },
-  {
-    "id": "en-k187",
-    "language": "en",
-    "question": "text feels cramped because the blank room separating every cluster of characters is too tight, I want it more open",
-    "entry": "word-spacing"
-  },
-  {
-    "id": "en-k188",
-    "language": "en",
-    "question": "saw a site with shiny chrome bubbles, glossy blue gradients and star-like sparkles that feels like early 2000s computers",
-    "entry": "y2k-digital-aesthetic"
-  },
-  {
-    "id": "ja-k001",
-    "language": "ja",
-    "question": "HTMLみたいな頭文字の言葉に、元の長い正式な言い方を補足で付けたい",
-    "entry": "abbreviation"
-  },
-  {
-    "id": "ja-k002",
-    "language": "ja",
-    "question": "アプリ全体で、ボタンやリンクやスイッチのオンの色を一色だけ決めて統一したい",
-    "entry": "accent-color"
-  },
-  {
-    "id": "ja-k003",
-    "language": "ja",
-    "question": "ワンタグで全部対応できるという外付けウィジェットを入れたら、読み上げ利用者から苦情が来た",
-    "entry": "accessibility-overlay"
-  },
-  {
-    "id": "ja-k004",
-    "language": "ja",
-    "question": "見た目は普通なのに読み上げでは何が出ているか分からない。ブラウザ内部の構造を見たい",
-    "entry": "accessibility-tree"
-  },
-  {
-    "id": "ja-k005",
-    "language": "ja",
-    "question": "覚えるパスワードも画像パズルもなしで、誰にとっても楽にサインインできるようにしたい",
-    "entry": "accessible-authentication"
-  },
-  {
-    "id": "ja-k006",
-    "language": "ja",
-    "question": "絵だけで文字のない押しボタンに、見えないけれど音声で読まれるラベルを付けたい",
-    "entry": "accessible-name"
-  },
-  {
-    "id": "ja-k007",
-    "language": "ja",
-    "question": "画面右上の自分のアイコンを押すとサインアウトなどの項目が下に開く一覧を付けたい",
-    "entry": "account-menu"
-  },
-  {
-    "id": "ja-k008",
-    "language": "ja",
-    "question": "三日坊主で離脱されるので、達成のたびに記念のマークがもらえる仕掛けで励みにしたい",
-    "entry": "achievement-badge"
-  },
-  {
-    "id": "ja-k009",
-    "language": "ja",
-    "question": "歪んだクロームの文字と蛍光グラデで、90年代末のクラブチラシみたいな見た目にしたい",
-    "entry": "acid-graphics"
-  },
-  {
-    "id": "ja-k010",
-    "language": "ja",
-    "question": "側面の物理キーを長押ししたら、自作アプリの機能がすぐ起動するようにしたい",
-    "entry": "action-button"
-  },
-  {
-    "id": "ja-k011",
-    "language": "ja",
-    "question": "iPhoneで削除を押したら、画面の下からせり上がって、選択肢とキャンセルが並んで出てきた",
-    "entry": "action-sheet"
-  },
-  {
-    "id": "ja-k012",
-    "language": "ja",
-    "question": "チーム内で誰が何を変えたのか見えず、新しい動きを時系列で追いたいという声がある",
-    "entry": "activity-feed"
-  },
-  {
-    "id": "ja-k013",
-    "language": "ja",
-    "question": "赤と緑の光を重ねたら黄色になって、三色全部重ねると白く光る図を見た",
-    "entry": "additive-colour"
-  },
-  {
-    "id": "ja-k014",
-    "language": "ja",
-    "question": "黒人文化の伝統模様や仮面を、宇宙船や未来都市の世界観と掛け合わせたビジュアルにしたい",
-    "entry": "afrofuturism"
-  },
-  {
-    "id": "ja-k015",
-    "language": "ja",
-    "question": "予定を日付ごとに見出しを付けて縦にずらっと並べて、これからの用事だけ追えるようにしたい",
-    "entry": "agenda-view"
-  },
-  {
-    "id": "ja-k016",
-    "language": "ja",
-    "question": "ページの上のほうに黄色や赤の帯が出て、注意や成功のお知らせが文字とアイコン付きで表示されていた",
-    "entry": "alert"
-  },
-  {
-    "id": "ja-k017",
-    "language": "ja",
-    "question": "長い文も英字を全部大きい形で書いたら、読みにくいし怒鳴っているようだと言われた",
-    "entry": "all-caps"
-  },
-  {
-    "id": "ja-k018",
-    "language": "ja",
-    "question": "ロゴ画像の縁がふわっと半透明で、貼った背景の色がそのまま透けて見えていた",
-    "entry": "alpha-channel"
-  },
-  {
-    "id": "ja-k019",
-    "language": "ja",
-    "question": "半透明の画像を重ねたら背景の色がうっすら混ざって見えた。あれは何の仕組み?",
-    "entry": "alpha-compositing"
-  },
-  {
-    "id": "ja-k020",
-    "language": "ja",
-    "question": "画像が見えない人のために、写真の内容を言葉で読み上げさせたい",
-    "entry": "alt-text"
-  },
-  {
-    "id": "ja-k021",
-    "language": "ja",
-    "question": "配色が派手すぎてまとまらない。色相環で隣同士の色だけで落ち着かせたい",
-    "entry": "analogous-colors"
-  },
-  {
-    "id": "ja-k022",
-    "language": "ja",
-    "question": "吹き出しがクリックした場所からずれたり画面外にはみ出したりして位置合わせが大変",
-    "entry": "anchor-positioning"
-  },
-  {
-    "id": "ja-k023",
-    "language": "ja",
-    "question": "動きが遅くてユーザーにもっさりと言われる。何ミリ秒くらいが適切?",
-    "entry": "animation-duration"
-  },
-  {
-    "id": "ja-k024",
-    "language": "ja",
-    "question": "基準は満たすのに読みにくい文字色を見た。新しい明暗差の計算方法があると聞いた",
-    "entry": "apca"
-  },
-  {
-    "id": "ja-k025",
-    "language": "ja",
-    "question": "cやeの切れ目が狭くて詰まって見える書体を見た",
-    "entry": "aperture"
-  },
-  {
-    "id": "ja-k026",
-    "language": "ja",
-    "question": "画面の上に、タイトルと戻る・検索ボタンをまとめて置きたいけど、どう配置すべきか迷う",
-    "entry": "app-bar"
-  },
-  {
-    "id": "ja-k027",
-    "language": "ja",
-    "question": "ページを移動するたびに画面全体が真っ白になって再読み込みされるのが遅く感じる",
-    "entry": "app-shell"
-  },
-  {
-    "id": "ja-k028",
-    "language": "ja",
-    "question": "デザインの細部に気を取られて、画面全体の大まかな形の話が進まない",
-    "entry": "app-silhouette"
-  },
-  {
-    "id": "ja-k029",
-    "language": "ja",
-    "question": "絞り込み結果の上に、選んだ条件が小さな×付きのラベルで並んでいた",
-    "entry": "applied-filters"
-  },
-  {
-    "id": "ja-k030",
-    "language": "ja",
-    "question": "画像が届く前から同じ形の空き枠が取ってあって、ページがガタつかなかった",
-    "entry": "aspect-ratio-box"
-  },
-  {
-    "id": "ja-k031",
-    "language": "ja",
-    "question": "名前の隣に小さな丸いプロフィール画像があって、画像がない人にはイニシャルの文字が出ていた",
-    "entry": "avatar"
-  },
-  {
-    "id": "ja-k032",
-    "language": "ja",
-    "question": "小さな丸い顔写真を端だけ重ねて横に並べ、いちばん右に「+5」のような人数表示があった",
-    "entry": "avatar-group"
-  },
-  {
-    "id": "ja-k033",
-    "language": "ja",
-    "question": "半透明のパネルの下に透ける背景だけをぼかして、くもったガラスみたいに見せる加工を入れたい",
-    "entry": "backdrop-blur"
-  },
-  {
-    "id": "ja-k034",
-    "language": "ja",
-    "question": "数字の表だけだと比較しづらいと言われた。長さの違いで大小がすぐわかる図にしたい",
-    "entry": "bar-chart"
-  },
-  {
-    "id": "ja-k035",
-    "language": "ja",
-    "question": "文字の下がそろっている見えない線がある。gやyのしっぽだけがその下に出ていた",
-    "entry": "baseline"
-  },
-  {
-    "id": "ja-k036",
-    "language": "ja",
-    "question": "段組みで左右の段の文字が同じ高さに並ぶよう、縦方向の基準の間隔を決めてレイアウトしたい",
-    "entry": "baseline-grid"
-  },
-  {
-    "id": "ja-k037",
-    "language": "ja",
-    "question": "大小の四角いカードをすき間なく詰め合わせたようなレイアウトで機能紹介を見せたい",
-    "entry": "bento-grid"
-  },
-  {
-    "id": "ja-k038",
-    "language": "ja",
-    "question": "コードの一行ごとに、その行を直した人と日時が左側に並んで見える画面を作りたい",
-    "entry": "blame-view"
-  },
-  {
-    "id": "ja-k039",
-    "language": "ja",
-    "question": "重ねた画像の色を下の画像と掛け合わせて、暗く馴染ませる指定をしたい",
-    "entry": "blend-mode"
-  },
-  {
-    "id": "ja-k040",
-    "language": "ja",
-    "question": "記事の中で、他の人の言葉を引いた部分が左に縦線付きで少し引っ込んで表示されていた",
-    "entry": "blockquote"
-  },
-  {
-    "id": "ja-k041",
-    "language": "ja",
-    "question": "箱の角が鋭くて硬い印象なので、やわらかく丸みのある見た目にしたい",
-    "entry": "border-radius"
-  },
-  {
-    "id": "ja-k042",
-    "language": "ja",
-    "question": "片手で操作するとき、メニューが画面の上にあって親指が届かないと苦情が来た",
-    "entry": "bottom-navigation"
-  },
-  {
-    "id": "ja-k043",
-    "language": "ja",
-    "question": "ボタンの下にぼかした暗い縁を付けて、背景から浮き上がって見えるようにしたい",
+    "question": "how to cast a soft dark silhouette beneath a panel so it looks lifted",
     "entry": "box-shadow"
   },
   {
-    "id": "ja-k044",
-    "language": "ja",
-    "question": "ホームから食器、コップと、今いる場所までの道筋がページ上部に横並びで出ていた",
+    "id": "en-v048",
+    "language": "en",
+    "question": "clicking parent links separated by slashes to jump back up categories",
     "entry": "breadcrumbs"
   },
   {
-    "id": "ja-k045",
-    "language": "ja",
-    "question": "画面の横幅が何ピクセルを超えたらレイアウトを切り替えるか、その境目の数字を決めたい",
+    "id": "en-v049",
+    "language": "en",
+    "question": "how to pick viewport width cutoffs where CSS switches layouts from phone to desktop",
     "entry": "breakpoints"
   },
   {
-    "id": "ja-k046",
-    "language": "ja",
-    "question": "一覧で複数の行にチェックを付けたら、まとめて削除や移動できる操作群を出したい",
+    "id": "en-v050",
+    "language": "en",
+    "question": "checking several table rows makes a sticky strip appear to delete them together",
     "entry": "bulk-action-bar"
   },
   {
-    "id": "ja-k047",
-    "language": "ja",
-    "question": "日付を手入力させると書式ミスが多いので、月の一覧表から選ばせる形にできないか",
+    "id": "en-v051",
+    "language": "en",
+    "question": "how to tell screen readers to pause announcing a region until reloading finishes",
+    "entry": "busy-state"
+  },
+  {
+    "id": "en-v052",
+    "language": "en",
+    "question": "clickable rounded rectangle with a clear label that submits forms or triggers commands",
+    "entry": "button"
+  },
+  {
+    "id": "en-v053",
+    "language": "en",
+    "question": "when every list line starts with identical words my eyes skip straight ahead",
+    "entry": "bypassing-pattern"
+  },
+  {
+    "id": "en-v054",
+    "language": "en",
+    "question": "picking my appointment date from a seven-column monthly grid",
     "entry": "calendar"
   },
   {
-    "id": "ja-k048",
-    "language": "ja",
-    "question": "動画の話し声や効果音を、画面の下に文字で同期して出して、聞こえない人にも伝えたい",
-    "entry": "captions"
+    "id": "en-v055",
+    "language": "en",
+    "question": "vertical measurement from where letters rest up to the flat top of uppercase H",
+    "entry": "cap-height"
   },
   {
-    "id": "ja-k049",
-    "language": "ja",
-    "question": "選択肢をクリックすると右側に次の階層の一覧が開いて、最後まで辿って選ぶ入力欄があった",
+    "id": "en-v056",
+    "language": "en",
+    "question": "self-contained bordered rectangle grouping one thumbnail title brief summary and link together",
+    "entry": "card"
+  },
+  {
+    "id": "en-v057",
+    "language": "en",
+    "question": "when I pick a country a linked state column opens right beside it",
     "entry": "cascader"
   },
   {
-    "id": "ja-k050",
-    "language": "ja",
-    "question": "縦も横も均等に余白が空く位置に、フォームをぴたりと収めたいのにずれる",
-    "entry": "centering"
-  },
-  {
-    "id": "ja-k051",
-    "language": "ja",
-    "question": "書き込める残りの量を、打つたびに減る数字で入力欄の隅に出したい",
-    "entry": "character-counter"
-  },
-  {
-    "id": "ja-k052",
-    "language": "ja",
-    "question": "月ごとの売上の増減を、線や棒で描いて一目で伝わる図にしたい",
+    "id": "en-v058",
+    "language": "en",
+    "question": "visual graphic turning numeric datasets into plotted shapes so trends stand out immediately",
     "entry": "chart"
   },
   {
-    "id": "ja-k053",
-    "language": "ja",
-    "question": "やり取りの一言ずつを丸みのある囲みに入れて、送った側と受けた側で左右に分けたい",
-    "entry": "chat-bubble"
+    "id": "en-v059",
+    "language": "en",
+    "question": "tacky 3D bevels heavy gridlines and decorative clutter hiding real numbers in data visuals",
+    "entry": "chartjunk"
   },
   {
-    "id": "ja-k054",
-    "language": "ja",
-    "question": "画面の隅に浮かぶ丸いボタンを押すと、サポートとやり取りできる小窓が開くようにしたい",
+    "id": "en-v060",
+    "language": "en",
+    "question": "how to add a persistent corner widget that expands a customer messaging window",
     "entry": "chat-launcher"
   },
   {
-    "id": "ja-k055",
-    "language": "ja",
-    "question": "ラジオボタンの代わりに、短い文が添えられた四角い大きめの板を押してプランを選ぶ画面を見た",
+    "id": "en-v061",
+    "language": "en",
+    "question": "reviewing all my form entries on one last page with change links",
+    "entry": "check-answers"
+  },
+  {
+    "id": "en-v062",
+    "language": "en",
+    "question": "clickable bordered boxes with icons replacing plain radio buttons",
     "entry": "choice-cards"
   },
   {
-    "id": "ja-k056",
-    "language": "ja",
-    "question": "一度にたくさんの情報を詰め込みすぎて、ユーザーが覚えきれない。小分けにまとめる方法は？",
-    "entry": "chunking"
+    "id": "en-v063",
+    "language": "en",
+    "question": "why seeing twenty pricing plans at once makes me freeze and leave",
+    "entry": "choice-overload"
   },
   {
-    "id": "ja-k057",
-    "language": "ja",
-    "question": "ぷっくり膨らんだゴムのおもちゃみたいな、内側に光と影のあるやわらかい立体のボタンを作りたい",
-    "entry": "claymorphism"
+    "id": "en-v064",
+    "language": "en",
+    "question": "how to adjust a hue's vividness from dull gray without shifting lightness",
+    "entry": "chroma"
   },
   {
-    "id": "ja-k058",
-    "language": "ja",
-    "question": "時間を選ぶとき、1から12の数字が円形に並んでいて、針をドラッグして合わせる画面",
+    "id": "en-v065",
+    "language": "en",
+    "question": "dragging a hand around a circular watch face to pick an hour",
     "entry": "clock-dial"
   },
   {
-    "id": "ja-k059",
-    "language": "ja",
-    "question": "ポップアップの角に付ける、押すと消える×印のマークを作りたい。指で押しやすい大きさは？",
+    "id": "en-v066",
+    "language": "en",
+    "question": "accessible small cross control that shuts down an open modal or alert",
     "entry": "close-button"
   },
   {
-    "id": "ja-k060",
-    "language": "ja",
-    "question": "技術記事で、ソースを等幅フォントで色分けして枠に収めた表示を自分のサイトにも入れたい",
-    "entry": "code-block"
+    "id": "en-v067",
+    "language": "en",
+    "question": "why a crowded screen with too many controls makes my brain tired",
+    "entry": "cognitive-load"
   },
   {
-    "id": "ja-k061",
-    "language": "ja",
-    "question": "グラデーションの真ん中だけ濁る。両端の値から途中をどう計算して埋めるのか知りたい",
-    "entry": "color-interpolation"
+    "id": "en-v068",
+    "language": "en",
+    "question": "pointing a semantic variable like brand-primary at a raw blue for rebranding",
+    "entry": "color-alias"
   },
   {
-    "id": "ja-k062",
-    "language": "ja",
-    "question": "階層の深いフォルダをたどると今どこか分からなくなる。親の階層を左に残して横に並べたい",
+    "id": "en-v069",
+    "language": "en",
+    "question": "assigning distinct hues to calendar categories so meetings stand out instantly",
+    "entry": "color-coding"
+  },
+  {
+    "id": "en-v070",
+    "language": "en",
+    "question": "how to combine multiple hues so a UI looks balanced instead of clashing",
+    "entry": "color-harmony"
+  },
+  {
+    "id": "en-v071",
+    "language": "en",
+    "question": "curated set of brand accent and neutral swatches for one website",
+    "entry": "color-palette"
+  },
+  {
+    "id": "en-v072",
+    "language": "en",
+    "question": "mapping shades to UI jobs like surface accent and on-primary in Material",
+    "entry": "color-role"
+  },
+  {
+    "id": "en-v073",
+    "language": "en",
+    "question": "coordinate system like sRGB Lab or OKLCH for defining digital hues",
+    "entry": "color-space"
+  },
+  {
+    "id": "en-v074",
+    "language": "en",
+    "question": "markers along a gradient bar setting where each shade begins or ends",
+    "entry": "color-stop"
+  },
+  {
+    "id": "en-v075",
+    "language": "en",
+    "question": "why amber light feels cozy and warm while pale blue feels icy",
+    "entry": "color-temperature"
+  },
+  {
+    "id": "en-v076",
+    "language": "en",
+    "question": "storing reusable named variables for shades instead of hardcoding hex in CSS",
+    "entry": "color-token"
+  },
+  {
+    "id": "en-v077",
+    "language": "en",
+    "question": "small clickable swatch square in a macOS inspector opening a shade chooser",
+    "entry": "color-well"
+  },
+  {
+    "id": "en-v078",
+    "language": "en",
+    "question": "circular ring of rainbow hues showing opposite and neighboring shades",
+    "entry": "color-wheel"
+  },
+  {
+    "id": "en-v079",
+    "language": "en",
+    "question": "when I click a folder in Finder another list pane opens beside it",
     "entry": "column-view"
   },
   {
-    "id": "ja-k063",
-    "language": "ja",
-    "question": "新聞みたいに、文章を縦長の帯に区切って左から右へ流し込むレイアウトを作りたい",
+    "id": "en-v080",
+    "language": "en",
+    "question": "newspaper-style layout dividing a page into parallel vertical strips",
     "entry": "columns"
   },
   {
-    "id": "ja-k064",
-    "language": "ja",
-    "question": "操作の入口が増えすぎて散らかる。よく使うものを1つ前面に出して、他は小さくまとめたい",
+    "id": "en-v081",
+    "language": "en",
+    "question": "two-part button where clicking left saves and the right arrow shows extra actions",
     "entry": "combo-button"
   },
   {
-    "id": "ja-k065",
-    "language": "ja",
-    "question": "要素の上で副ボタンを押すか指で長押しすると、その場に操作の候補が浮かぶ画面を作りたい",
+    "id": "en-v082",
+    "language": "en",
+    "question": "text input letting users type to filter or pick from matching suggestions",
+    "entry": "combobox"
+  },
+  {
+    "id": "en-v083",
+    "language": "en",
+    "question": "pressing cmd k pops up a centered search box to jump anywhere",
+    "entry": "command-palette"
+  },
+  {
+    "id": "en-v084",
+    "language": "en",
+    "question": "dragging a vertical divider across two photos to scrub before and after",
+    "entry": "comparison-slider"
+  },
+  {
+    "id": "en-v085",
+    "language": "en",
+    "question": "two hues directly across a circular ring that pop intensely together",
+    "entry": "complementary-colors"
+  },
+  {
+    "id": "en-v086",
+    "language": "en",
+    "question": "popup asking are you sure with cancel and delete before removing an account",
+    "entry": "confirmation-dialog"
+  },
+  {
+    "id": "en-v087",
+    "language": "en",
+    "question": "thank you screen right after I place an order showing my receipt number",
+    "entry": "confirmation-page"
+  },
+  {
+    "id": "en-v088",
+    "language": "en",
+    "question": "centered max-width wrapper keeping content from stretching across wide monitors",
+    "entry": "container"
+  },
+  {
+    "id": "en-v089",
+    "language": "en",
+    "question": "when I right-click an item a small action list pops up there",
     "entry": "context-menu"
   },
   {
-    "id": "ja-k066",
-    "language": "ja",
-    "question": "文字が背景に溶けて読みにくいと指摘されたので、基準を満たしているか数字で示したい",
-    "entry": "contrast-ratio"
-  },
-  {
-    "id": "ja-k067",
-    "language": "ja",
-    "question": "細い書体だとeやaの中の閉じた白い隙間が小さすぎて、文字が潰れて見えるのが気になる",
+    "id": "en-v090",
+    "language": "en",
+    "question": "enclosed empty hole inside letters like lowercase o e and p",
     "entry": "counter"
   },
   {
-    "id": "ja-k068",
-    "language": "ja",
-    "question": "退会の導線がわざと分かりにくく作られていて、知らないうちに月額課金が始まっていた",
-    "entry": "dark-patterns"
+    "id": "en-v091",
+    "language": "en",
+    "question": "how content width padding border and outer margin add up in browsers",
+    "entry": "css-box-model"
   },
   {
-    "id": "ja-k069",
-    "language": "ja",
-    "question": "ウィジェットを自由に並べ替えたり大きさを変えたりできる、カード配置の画面を作りたい",
+    "id": "en-v092",
+    "language": "en",
+    "question": "making a button background change smoothly over 200ms on hover",
+    "entry": "css-transition"
+  },
+  {
+    "id": "en-v093",
+    "language": "en",
+    "question": "soft radial glow following my mouse pointer across dark card borders",
+    "entry": "cursor-spotlight"
+  },
+  {
+    "id": "en-v094",
+    "language": "en",
+    "question": "turning an app's white pages charcoal black so my eyes hurt less at night",
+    "entry": "dark-mode"
+  },
+  {
+    "id": "en-v095",
+    "language": "en",
+    "question": "when a site automatically flips to night colors after changing my Mac appearance",
+    "entry": "dark-mode-system-setting"
+  },
+  {
+    "id": "en-v096",
+    "language": "en",
+    "question": "modular multi-column widget canvas where analytics tiles resize and snap together",
     "entry": "dashboard-grid"
   },
   {
-    "id": "ja-k070",
-    "language": "ja",
-    "question": "設定画面で左に項目名、右にその値が一行ずつ対になって並んでいる",
-    "entry": "description-list"
+    "id": "en-v097",
+    "language": "en",
+    "question": "spreadsheet-style widget where I edit cells inline and move with arrow keys",
+    "entry": "data-grid"
   },
   {
-    "id": "ja-k071",
-    "language": "ja",
-    "question": "色や余白や角丸の値に名前をつけて、サイト全体で一か所から管理したい",
-    "entry": "design-tokens"
+    "id": "en-v098",
+    "language": "en",
+    "question": "how to display structured records in sortable rows and columns",
+    "entry": "data-table"
   },
   {
-    "id": "ja-k072",
-    "language": "ja",
-    "question": "FAQの答えが長くて見づらい。見出しだけ並べて、押した項目だけ中身が開くようにしたい",
+    "id": "en-v099",
+    "language": "en",
+    "question": "side-by-side code view highlighting added lines green and deleted lines red",
+    "entry": "diff-viewer"
+  },
+  {
+    "id": "en-v100",
+    "language": "en",
+    "question": "clicking a summary line expands hidden details inline without leaving the page",
     "entry": "disclosure"
   },
   {
-    "id": "ja-k073",
-    "language": "ja",
-    "question": "割合を示す丸い図で、真ん中がくり抜かれていて合計の数字が入っている",
+    "id": "en-v101",
+    "language": "en",
+    "question": "tiny arrow beside a tree folder rotating from right to downward open",
+    "entry": "disclosure-triangle"
+  },
+  {
+    "id": "en-v102",
+    "language": "en",
+    "question": "thin horizontal hairline rule separating menu groups in a list",
+    "entry": "divider"
+  },
+  {
+    "id": "en-v103",
+    "language": "en",
+    "question": "floating bar of pinned app icons resting at the bottom of macOS",
+    "entry": "dock"
+  },
+  {
+    "id": "en-v104",
+    "language": "en",
+    "question": "circular proportion ring with a hollow center showing the total figure",
     "entry": "donut-chart"
   },
   {
-    "id": "ja-k074",
-    "language": "ja",
-    "question": "リストの項目を掴んで好きな順番に並べ替えられるようにしたい。マウスでつまんで動かす操作",
+    "id": "en-v105",
+    "language": "en",
+    "question": "holding a kanban card with the mouse and releasing it into another column",
     "entry": "drag-and-drop"
   },
   {
-    "id": "ja-k075",
-    "language": "ja",
-    "question": "画面の端から横にスッとスライドして出てくる、詳細を見せるための側面パネルを作りたい",
-    "entry": "drawer"
+    "id": "en-v106",
+    "language": "en",
+    "question": "spacing system where every margin padding and component size scales by multiples of eight",
+    "entry": "eight-point-grid"
   },
   {
-    "id": "ja-k076",
-    "language": "ja",
-    "question": "フォントサイズを上げるのに合わせて余白も比例して広がる単位がほしい。pxだと動かない",
+    "id": "en-v107",
+    "language": "en",
+    "question": "using drop shadows and surface tint to show how high a panel floats",
+    "entry": "elevation"
+  },
+  {
+    "id": "en-v108",
+    "language": "en",
+    "question": "relative CSS typography unit scaling spacing by inherited font height",
     "entry": "em"
   },
   {
-    "id": "ja-k077",
-    "language": "ja",
-    "question": "投稿が次々読み込まれると、スクリーンリーダーで今どこか分からなくなる",
-    "entry": "feed"
+    "id": "en-v109",
+    "language": "en",
+    "question": "how to describe failed inputs in text so screen readers announce what broke",
+    "entry": "error-identification"
   },
   {
-    "id": "ja-k078",
-    "language": "ja",
-    "question": "ユーザーが画像を送るとき、どこを押せばいいか分からず、選んだ後に送れたのかも不安になる",
+    "id": "en-v110",
+    "language": "en",
+    "question": "when I hit a broken link a 404 screen offers a button home",
+    "entry": "error-page"
+  },
+  {
+    "id": "en-v111",
+    "language": "en",
+    "question": "single continuous vertical stream of chronological posts stacked endlessly",
+    "entry": "feed-layout"
+  },
+  {
+    "id": "en-v112",
+    "language": "en",
+    "question": "semantic block pairing an article photo or chart with its caption underneath",
+    "entry": "figure"
+  },
+  {
+    "id": "en-v113",
+    "language": "en",
+    "question": "dashed box where I drop a PDF from desktop and watch progress fill",
     "entry": "file-upload"
   },
   {
-    "id": "ja-k079",
-    "language": "ja",
-    "question": "メニューバーが画面の端にあると、マウスを振り切ってもちゃんと押せるのはなぜ",
-    "entry": "fitts-law"
+    "id": "en-v114",
+    "language": "en",
+    "question": "when I scroll down a site the chat bubble stays stuck at the corner",
+    "entry": "fixed-positioning"
   },
   {
-    "id": "ja-k081",
-    "language": "ja",
-    "question": "立体感のある装飾が古臭いので、立体表現を捨てて色面とシンプルな形だけの見た目にしたい",
-    "entry": "flat-design"
+    "id": "en-v115",
+    "language": "en",
+    "question": "placeholder text inside an input shrinks and slides up when I type",
+    "entry": "floating-label"
   },
   {
-    "id": "ja-k082",
-    "language": "ja",
-    "question": "選択した文字のすぐ上に太字やリンクの小さな操作パネルがぽんと出てきた",
+    "id": "en-v116",
+    "language": "en",
+    "question": "detached rounded top menu hovering with a gap above scrolling content",
+    "entry": "floating-navbar"
+  },
+  {
+    "id": "en-v117",
+    "language": "en",
+    "question": "when I highlight a sentence a tiny bar of bold and link icons appears",
     "entry": "floating-toolbar"
   },
   {
-    "id": "ja-k083",
-    "language": "ja",
-    "question": "キーボードだけで操作しても、画面に見える並び通りに次へ次へと進んでいくようにしたい",
+    "id": "en-v118",
+    "language": "en",
+    "question": "the sequence buttons and links highlight as I keep pressing Tab",
     "entry": "focus-order"
   },
   {
-    "id": "ja-k084",
-    "language": "ja",
-    "question": "キーボードで移動すると今どこを選んでいるのか全く見えなくて、操作が迷子になる",
-    "entry": "focus-ring"
-  },
-  {
-    "id": "ja-k085",
-    "language": "ja",
-    "question": "見出しと本文の文字に読みやすい差をつけて、スマホでも読める数値を決めたい",
+    "id": "en-v119",
+    "language": "en",
+    "question": "adjusting vertical letter height to separate headlines body copy and fine print",
     "entry": "font-size"
   },
   {
-    "id": "ja-k087",
-    "language": "ja",
-    "question": "入力欄の上に項目名、下に補足文、間違えると赤い警告が出る、ひとまとまりの部分",
+    "id": "en-v120",
+    "language": "en",
+    "question": "filling out signup inputs and validation fields before hitting submit",
+    "entry": "form"
+  },
+  {
+    "id": "en-v121",
+    "language": "en",
+    "question": "single input unit bundling caption text box helper hint and inline error",
     "entry": "form-field"
   },
   {
-    "id": "ja-k088",
-    "language": "ja",
-    "question": "入力欄の上に何を書く欄か名前を付けて、クリックするとカーソルが入るようにしたい",
+    "id": "en-v122",
+    "language": "en",
+    "question": "short text caption right above an input box telling users what to enter",
     "entry": "form-label"
   },
   {
-    "id": "ja-k089",
-    "language": "ja",
-    "question": "視覚に障害のある人にも、各入力欄が何の項目か読み上げで伝わるようにしたい",
+    "id": "en-v123",
+    "language": "en",
+    "question": "linking every input programmatically to a visible name so screen readers announce it",
     "entry": "form-labels"
   },
   {
-    "id": "ja-k090",
-    "language": "ja",
-    "question": "2000年代後半のOSみたいな、ツヤツヤのガラス風アイコンと青空や水滴の壁紙の雰囲気",
+    "id": "en-v124",
+    "language": "en",
+    "question": "nostalgic 2000s aesthetic with glossy glass bubbles water droplets and bright skies",
     "entry": "frutiger-aero"
   },
   {
-    "id": "ja-k091",
-    "language": "ja",
-    "question": "背景画像が細かくて前の文字が読みにくいので、ぼんやりかすませて目立たなくしたい",
-    "entry": "gaussian-blur"
+    "id": "en-v125",
+    "language": "en",
+    "question": "half-circle meter arc like a car dashboard showing one KPI progress level",
+    "entry": "gauge"
   },
   {
-    "id": "ja-k092",
-    "language": "ja",
-    "question": "スマホだと幅が足りないので、リンク一覧を隠してアイコンをタップしたら出す仕組みが欲しい",
-    "entry": "hamburger-menu"
+    "id": "en-v126",
+    "language": "en",
+    "question": "reading gravity pattern splitting dense layouts into four unequal attention corners",
+    "entry": "gutenberg-diagram"
   },
   {
-    "id": "ja-k093",
-    "language": "ja",
-    "question": "音声読み上げで章ごとに飛べるように、大きな題から小さな題へ順番に入れ子にしたい",
-    "entry": "heading-structure"
+    "id": "en-v127",
+    "language": "en",
+    "question": "sizing empty vertical gaps separating adjacent columns on a web page",
+    "entry": "gutter"
   },
   {
-    "id": "ja-k094",
-    "language": "ja",
-    "question": "サイトに来て一番最初に目に入る、大きな写真を敷いた領域に、見出しの一言とボタンを載せたい",
-    "entry": "hero"
+    "id": "en-v128",
+    "language": "en",
+    "question": "push opening quotation marks slightly past the left margin so letters align",
+    "entry": "hanging-punctuation"
   },
   {
-    "id": "ja-k095",
-    "language": "ja",
-    "question": "スマホで画面の上のバーが常に居座って、読める領域が狭くて本文が見づらい",
+    "id": "en-v129",
+    "language": "en",
+    "question": "top bar slides out of sight when scrolling down and returns scrolling up",
     "entry": "hide-on-scroll-header"
   },
   {
-    "id": "ja-k096",
-    "language": "ja",
-    "question": "上と下に帯を置いて、左右に固定幅の列、真ん中だけ伸びる三列の画面割りをCSSで組みたい",
+    "id": "en-v130",
+    "language": "en",
+    "question": "build full width top and bottom bars flanking three middle columns with sidebars",
     "entry": "holy-grail-layout"
   },
   {
-    "id": "ja-k097",
-    "language": "ja",
-    "question": "ユーザー名の上にマウスを乗せたら、すぐ脇に簡単なプロフィールの小窓が開く仕組みにしたい",
-    "entry": "hover-card"
+    "id": "en-v131",
+    "language": "en",
+    "question": "resting a mouse cursor over an element without clicking to trigger state",
+    "entry": "hover"
   },
   {
-    "id": "ja-k099",
-    "language": "ja",
-    "question": "文字だけのメニューだと探しにくいと言われる。小さな絵記号で一目で分かるようにしたい",
-    "entry": "icon"
+    "id": "en-v132",
+    "language": "en",
+    "question": "subtle lift or glow transition playing when a cursor glides over tiles",
+    "entry": "hover-effect"
   },
   {
-    "id": "ja-k100",
-    "language": "ja",
-    "question": "ツールバーに文字なしで鉛筆やゴミ箱の絵だけが入った小さな丸いやつがあり、押すと動く",
+    "id": "en-v133",
+    "language": "en",
+    "question": "dark translucent floating utility window staying above desktop content for quick controls",
+    "entry": "hud-panel"
+  },
+  {
+    "id": "en-v134",
+    "language": "en",
+    "question": "compact clickable control showing only a small symbol and no text label",
     "entry": "icon-button"
   },
   {
-    "id": "ja-k101",
-    "language": "ja",
-    "question": "取り込んだ写真に四角い枠をかぶせ、角を引っ張って必要な範囲だけ切り抜かせる画面",
-    "entry": "image-cropper"
+    "id": "en-v135",
+    "language": "en",
+    "question": "embed a raster photograph or graphic cleanly inside a screen container",
+    "entry": "image"
   },
   {
-    "id": "ja-k102",
-    "language": "ja",
-    "question": "付箋やメモを並べているうちに用紙の端に当たって、広げるたびに作り直しになるのが困る",
+    "id": "en-v136",
+    "language": "en",
+    "question": "workspace where I pan freely in any direction without ever hitting edges",
     "entry": "infinite-canvas"
   },
   {
-    "id": "ja-k103",
-    "language": "ja",
-    "question": "下まで行くと自動で次の投稿が読み込まれて、ずっと続くタイムラインを作りたい",
-    "entry": "infinite-scroll"
-  },
-  {
-    "id": "ja-k104",
-    "language": "ja",
-    "question": "エラーを画面の真ん中のポップアップで出すと作業が止まる。フォームの途中に注意文を残したい",
+    "id": "en-v137",
+    "language": "en",
+    "question": "tinted warning strip sitting inside a form section instead of popping up",
     "entry": "inline-alert"
   },
   {
-    "id": "ja-k105",
-    "language": "ja",
-    "question": "https://が左に固定で付いて、右端に送信ボタンがくっついた一行の欄を作りたい",
+    "id": "en-v138",
+    "language": "en",
+    "question": "show ghosted word predictions inside a field accepted by pressing right arrow",
+    "entry": "inline-autocomplete"
+  },
+  {
+    "id": "en-v139",
+    "language": "en",
+    "question": "clicking displayed text turns it into a live typing box right in place",
+    "entry": "inline-edit"
+  },
+  {
+    "id": "en-v140",
+    "language": "en",
+    "question": "text box fused seamlessly with a currency prefix and action inside one border",
     "entry": "input-group"
   },
   {
-    "id": "ja-k106",
-    "language": "ja",
-    "question": "文字を打つ場所を示す点滅する縦棒が暗い背景に溶けて見えず、どこに入力されるか分からない",
+    "id": "en-v141",
+    "language": "en",
+    "question": "flashing slim vertical hairline inside a typing field marking the active edit spot",
     "entry": "insertion-caret"
   },
   {
-    "id": "ja-k107",
-    "language": "ja",
-    "question": "未着手・作業中・完了の列にカードを置いて、ドラッグで隣の列へ移せる管理画面を作りたい",
-    "entry": "kanban-board"
+    "id": "en-v142",
+    "language": "en",
+    "question": "right sidebar updates live whenever I select a layer to tweak properties",
+    "entry": "inspector"
   },
   {
-    "id": "ja-k108",
-    "language": "ja",
-    "question": "CSSで0%、50%、100%と時間の割合ごとに見た目を書き分けているコードがあった",
-    "entry": "keyframe"
+    "id": "en-v143",
+    "language": "en",
+    "question": "text leaning slightly to the right to emphasize a word or book title",
+    "entry": "italic"
   },
   {
-    "id": "ja-k109",
-    "language": "ja",
-    "question": "読み上げだと、メニューも本文もフッターもひと続きで、目的の場所まで飛べなくて延々聞かされる",
-    "entry": "landmark-regions"
+    "id": "en-v144",
+    "language": "en",
+    "question": "standalone promo screen an ad sends visitors to focused on one signup",
+    "entry": "landing-page"
   },
   {
-    "id": "ja-k110",
-    "language": "ja",
-    "question": "ページごとに要素の左端や幅がバラバラで、揃っていない感じがする。基準になる縦の線がほしい",
-    "entry": "layout-grid"
+    "id": "en-v145",
+    "language": "en",
+    "question": "why items placed closer together automatically look grouped without drawing borders",
+    "entry": "law-of-proximity"
   },
   {
-    "id": "ja-k111",
-    "language": "ja",
-    "question": "写真をクリックすると、後ろが暗くなって画像が画面いっぱいに大きく浮かび上がる",
+    "id": "en-v146",
+    "language": "en",
+    "question": "clicking a thumbnail opens the full photo over a dimmed backdrop with arrows",
     "entry": "lightbox"
   },
   {
-    "id": "ja-k112",
-    "language": "ja",
-    "question": "段落の文字が詰まりすぎて目で追いづらい。上下のすき間を少し広げたい",
-    "entry": "line-height"
+    "id": "en-v147",
+    "language": "en",
+    "question": "smooth color blend transitioning from blue to purple along one straight axis",
+    "entry": "linear-gradient"
   },
   {
-    "id": "ja-k113",
-    "language": "ja",
-    "question": "コマンドの出力が下へ追記されていくのに、音声読み上げが新しい分を読んでくれず困っている",
-    "entry": "log-role"
+    "id": "en-v148",
+    "language": "en",
+    "question": "clickable highlighted phrase inside an article jumping straight to another URL",
+    "entry": "link"
   },
   {
-    "id": "ja-k114",
-    "language": "ja",
-    "question": "会社のシンボルマークをヘッダーに載せて、どのページでも同じ位置に出したい",
-    "entry": "logo"
-  },
-  {
-    "id": "ja-k115",
-    "language": "ja",
-    "question": "隣の要素とくっついて窮屈に見える。外側にすき間を空けて離したい",
+    "id": "en-v149",
+    "language": "en",
+    "question": "exterior transparent buffer surrounding an element border to distance adjacent blocks",
     "entry": "margin"
   },
   {
-    "id": "ja-k116",
-    "language": "ja",
-    "question": "高さのバラバラなカードを、隙間なく縦に詰めて何列にも並べたい",
+    "id": "en-v150",
+    "language": "en",
+    "question": "photo columns where tall and short cards pack tightly like staggered bricks",
     "entry": "masonry-layout"
   },
   {
-    "id": "ja-k117",
-    "language": "ja",
-    "question": "触ると波紋が広がり、丸いボタンが右下に浮いている、Googleアプリの見た目",
+    "id": "en-v151",
+    "language": "en",
+    "question": "google visual system with crisp shadows layered paper sheets and touch ripples",
     "entry": "material-design"
   },
   {
-    "id": "ja-k118",
-    "language": "ja",
-    "question": "失敗した時の表示が「エラーです」だけで、次に何をすればいいか伝わらず問い合わせが増えた",
+    "id": "en-v152",
+    "language": "en",
+    "question": "compact popup of actions appearing under a button or on right click",
+    "entry": "menu"
+  },
+  {
+    "id": "en-v153",
+    "language": "en",
+    "question": "small utility app symbol beside the mac clock opening a quick mini panel",
+    "entry": "menu-bar-extra"
+  },
+  {
+    "id": "en-v154",
+    "language": "en",
+    "question": "display disk usage inside a fixed min max scale instead of loading time",
+    "entry": "meter"
+  },
+  {
+    "id": "en-v155",
+    "language": "en",
+    "question": "short helpful wording on buttons tooltips and empty states guiding user actions",
     "entry": "microcopy"
   },
   {
-    "id": "ja-k119",
-    "language": "ja",
-    "question": "あれこれ詰め込みすぎて何が大事か伝わらない。要素を極限まで減らして見せたい",
+    "id": "en-v156",
+    "language": "en",
+    "question": "uncluttered aesthetic with generous white space few colors and zero extra ornament",
     "entry": "minimalism"
   },
   {
-    "id": "ja-k120",
-    "language": "ja",
-    "question": "スマホ向けの作りを先に決めて、画面が広がるほど要素が増えて横に並ぶサイトを見た",
+    "id": "en-v157",
+    "language": "en",
+    "question": "starting CSS and wireframes from narrow phone screens before expanding for desktops",
     "entry": "mobile-first"
   },
   {
-    "id": "ja-k121",
-    "language": "ja",
-    "question": "ターミナルの文字は、iもmも同じ幅できっちり縦に揃って並んでいた",
-    "entry": "monospaced-font"
+    "id": "en-v158",
+    "language": "en",
+    "question": "flow long prose across parallel vertical strips like a newspaper page",
+    "entry": "multi-column-layout"
   },
   {
-    "id": "ja-k122",
-    "language": "ja",
-    "question": "ボタンがのっぺりして押せるか分からない。地の色に溶け込ませつつ、明暗の影で浮き出させたい",
+    "id": "en-v159",
+    "language": "en",
+    "question": "persistent horizontal strip at top or bottom of an app holding main destinations",
+    "entry": "navigation-bar"
+  },
+  {
+    "id": "en-v160",
+    "language": "en",
+    "question": "narrow vertical side strip holding primary destination icons on medium screens",
+    "entry": "navigation-rail"
+  },
+  {
+    "id": "en-v161",
+    "language": "en",
+    "question": "raw graphic UI style mixing chunky dark strokes solid drop shadows and acid hues",
+    "entry": "neobrutalism"
+  },
+  {
+    "id": "en-v162",
+    "language": "en",
+    "question": "soft monochrome buttons sculpted from the background using dual light and dark shadows",
     "entry": "neumorphism"
   },
   {
-    "id": "ja-k123",
-    "language": "ja",
-    "question": "灰色やベージュっぽい地味な濃淡ばかりで、目立たせるのは一か所だけの画面を見た",
-    "entry": "neutral-colors"
-  },
-  {
-    "id": "ja-k124",
-    "language": "ja",
-    "question": "ブロックを線でつないで処理の流れを組み立てられる画面を作りたい",
+    "id": "en-v163",
+    "language": "en",
+    "question": "visual programming workspace connecting draggable blocks with curved cables between sockets",
     "entry": "node-graph"
   },
   {
-    "id": "ja-k125",
-    "language": "ja",
-    "question": "サムネイルの枠に画像を入れると縦横比が崩れて潰れて見える",
-    "entry": "object-fit"
+    "id": "en-v164",
+    "language": "en",
+    "question": "welcome first time signups and guide them through initial workspace setup",
+    "entry": "onboarding"
   },
   {
-    "id": "ja-k126",
-    "language": "ja",
-    "question": "スマホで画面の端から隠れていたメニューがスライドして出て、残りが暗くなった",
-    "entry": "off-canvas"
+    "id": "en-v165",
+    "language": "en",
+    "question": "make an overlay layer partly see through so content shows behind it",
+    "entry": "opacity"
   },
   {
-    "id": "ja-k127",
-    "language": "ja",
-    "question": "ウィンドウの中がボタンで窮屈だけど、縁の外側に操作を置きたい",
+    "id": "en-v166",
+    "language": "en",
+    "question": "floating bar of controls anchored just outside the bottom edge of a spatial window",
     "entry": "ornament"
   },
   {
-    "id": "ja-k128",
-    "language": "ja",
-    "question": "キーボードで移動したとき、囲み線が背景になじんでどこにいるか分からない",
+    "id": "en-v167",
+    "language": "en",
+    "question": "design token hue dedicated to container borders focus rings and hairline dividers",
     "entry": "outline-color"
   },
   {
-    "id": "ja-k129",
-    "language": "ja",
-    "question": "画面ごとにヘッダーやサイドバーの位置がバラバラで、共通の骨組みにしたい",
-    "entry": "page-layout"
+    "id": "en-v168",
+    "language": "en",
+    "question": "clicking small arrows expands nested folders and sub rows in an indented sidebar table",
+    "entry": "outline-view"
   },
   {
-    "id": "ja-k130",
-    "language": "ja",
-    "question": "一覧の最後に1、2、3と数字が並んでいて、続きへ進める矢印もあった",
+    "id": "en-v169",
+    "language": "en",
+    "question": "add inner breathing space between a button border and its text label",
+    "entry": "padding"
+  },
+  {
+    "id": "en-v170",
+    "language": "en",
+    "question": "row of numbered buttons with next and previous arrows beneath a long table",
     "entry": "pagination"
   },
   {
-    "id": "ja-k131",
-    "language": "ja",
-    "question": "下に進むと背景が手前の文字よりゆっくり動いて、奥行きが出るサイトを作りたい",
+    "id": "en-v171",
+    "language": "en",
+    "question": "depth illusion where background art moves slower than foreground text moving down",
     "entry": "parallax-scrolling"
   },
   {
-    "id": "ja-k132",
-    "language": "ja",
-    "question": "ウィンドウの下端に、今開いているフォルダの親をたどった一覧が横一列に出ていた",
+    "id": "en-v172",
+    "language": "en",
+    "question": "thin bottom strip in a desktop file browser showing nested folder hierarchy for files",
     "entry": "path-bar"
   },
   {
-    "id": "ja-k133",
-    "language": "ja",
-    "question": "円が扇形に区切られて、各項目の占める割合が色分けで表示されていた",
+    "id": "en-v173",
+    "language": "en",
+    "question": "shrinking a playing video into a floating corner window while browsing other tabs",
+    "entry": "picture-in-picture"
+  },
+  {
+    "id": "en-v174",
+    "language": "en",
+    "question": "circular graphic sliced into colored wedges showing each category share of a whole",
     "entry": "pie-chart"
   },
   {
-    "id": "ja-k134",
-    "language": "ja",
-    "question": "マウスを重ねるとマークが矢印から指のアイコンに変わるようにしたい",
+    "id": "en-v175",
+    "language": "en",
+    "question": "empty dashed gray stand in box reserving screen space before real content arrives",
+    "entry": "placeholder"
+  },
+  {
+    "id": "en-v176",
+    "language": "en",
+    "question": "faint sample hint inside an empty text box vanishing once you type",
+    "entry": "placeholder-text"
+  },
+  {
+    "id": "en-v177",
+    "language": "en",
+    "question": "movable arrow or hand graphic following my mouse and changing shape over controls",
     "entry": "pointer"
   },
   {
-    "id": "ja-k135",
-    "language": "ja",
-    "question": "Macの設定で、今選んでいる項目名が上下矢印つきで表示され、押すと選択肢の一覧が出た",
+    "id": "en-v178",
+    "language": "en",
+    "question": "control with up down arrows showing the active choice that opens a picker list",
     "entry": "pop-up-button"
   },
   {
-    "id": "ja-k136",
-    "language": "ja",
-    "question": "カテゴリを開くと写真と値段が格子状にずらっと並んで、絞り込み条件が左に出ていた",
+    "id": "en-v179",
+    "language": "en",
+    "question": "floating box with a tiny arrow opens beside the clicked control without dimming page",
+    "entry": "popover"
+  },
+  {
+    "id": "en-v180",
+    "language": "en",
+    "question": "dominant signature brand shade highlighting key actions and active selections everywhere",
+    "entry": "primary-color"
+  },
+  {
+    "id": "en-v181",
+    "language": "en",
+    "question": "online shop catalog screen letting me filter a grid of items with prices",
     "entry": "product-listing-page"
   },
   {
-    "id": "ja-k137",
-    "language": "ja",
-    "question": "通販で一点を開くと大きな写真・値段・カート追加ボタン・口コミがまとまっていた",
-    "entry": "product-page"
+    "id": "en-v182",
+    "language": "en",
+    "question": "step by step spotlight tooltips highlighting key buttons around an app for newcomers",
+    "entry": "product-tour"
   },
   {
-    "id": "ja-k139",
-    "language": "ja",
-    "question": "記事の途中で、誰かの発言が本文より大きな字で、左に縦線をつけて目立つように置かれていた",
-    "entry": "quote"
+    "id": "en-v183",
+    "language": "en",
+    "question": "horizontal track gradually filling left to right showing upload percentage completed",
+    "entry": "progress-bar"
   },
   {
-    "id": "ja-k140",
-    "language": "ja",
-    "question": "操作の候補が多すぎて縦に長いリストになり、狙うまでカーソルを動かす距離が長くてつらい",
-    "entry": "radial-menu"
+    "id": "en-v184",
+    "language": "en",
+    "question": "circular stroke sweeping clockwise around a loop to visualize completion toward a goal",
+    "entry": "progress-ring"
   },
   {
-    "id": "ja-k141",
-    "language": "ja",
-    "question": "商品ページに星を五つ並べて、タップした数でお気に入り度を入力してもらえるようにしたい",
-    "entry": "rating"
+    "id": "en-v185",
+    "language": "en",
+    "question": "structured query bar letting analysts combine attribute operator value tokens on tables",
+    "entry": "property-filter"
   },
   {
-    "id": "ja-k142",
-    "language": "ja",
-    "question": "記事の上端に、スクロール量に合わせて伸びる細い線を固定して残りが分かるようにしたい",
-    "entry": "reading-progress"
+    "id": "en-v186",
+    "language": "en",
+    "question": "group of small circles where selecting one fills its dot and clears the others",
+    "entry": "radio-button"
   },
   {
-    "id": "ja-k143",
-    "language": "ja",
-    "question": "コマンド名を覚えさせるのではなく、選択肢を画面に出して選ぶだけで済む作りにしたい",
+    "id": "en-v187",
+    "language": "en",
+    "question": "how to make keyboard tabbing follow visual CSS grid order instead of DOM source",
+    "entry": "reading-flow"
+  },
+  {
+    "id": "en-v188",
+    "language": "en",
+    "question": "screen reader jumps to the sidebar before announcing the main article headline",
+    "entry": "reading-order"
+  },
+  {
+    "id": "en-v189",
+    "language": "en",
+    "question": "show recent searches and visible choices so users never memorize commands",
     "entry": "recognition-over-recall"
   },
   {
-    "id": "ja-k144",
-    "language": "ja",
-    "question": "毎週同じ曜日に並ぶ予定を編集しようとしたら、この予定だけか今後すべてかを聞かれた",
+    "id": "en-v190",
+    "language": "en",
+    "question": "setting a calendar meeting to repeat every Tuesday until the end of June",
     "entry": "recurring-event"
   },
   {
-    "id": "ja-k145",
-    "language": "ja",
-    "question": "PCで作ったページがスマホだと横にはみ出して、拡大しないと読めないと苦情が来た",
-    "entry": "responsive-layout"
+    "id": "en-v191",
+    "language": "en",
+    "question": "how to disable dizzying parallax and animations for users sensitive to movement",
+    "entry": "reduced-motion"
   },
   {
-    "id": "ja-k146",
-    "language": "ja",
-    "question": "見出しの文の途中の一箇所が、数秒ごとに次々と別の表現に切り替わる演出を入れたい",
+    "id": "en-v192",
+    "language": "en",
+    "question": "small red asterisk next to a form label showing you cannot leave it blank",
+    "entry": "required-field-indicator"
+  },
+  {
+    "id": "en-v193",
+    "language": "en",
+    "question": "grabbing tiny diagonal lines at the corner of a box to stretch it wider",
+    "entry": "resize-handle"
+  },
+  {
+    "id": "en-v194",
+    "language": "en",
+    "question": "screen color model combining separate blue green and red light intensity numbers",
+    "entry": "rgb-color"
+  },
+  {
+    "id": "en-v195",
+    "language": "en",
+    "question": "writing box where I can make words bold add headings and paste links",
+    "entry": "rich-text-editor"
+  },
+  {
+    "id": "en-v196",
+    "language": "en",
+    "question": "hero headline where one phrase flips to a new word every few seconds",
     "entry": "rotating-words"
   },
   {
-    "id": "ja-k147",
-    "language": "ja",
-    "question": "文字の端に飾りがなくて線の太さがほぼ同じ、すっきりした書体がスマホアプリで使われていた",
-    "entry": "sans-serif-typeface"
+    "id": "en-v197",
+    "language": "en",
+    "question": "thin horizontal hairline separating two groups of items in a menu",
+    "entry": "rule"
   },
   {
-    "id": "ja-k148",
-    "language": "ja",
-    "question": "書類を閉じようとしたら、ファイル名の入力欄と置き場所の選択がある小さな窓が上から降りてきた",
+    "id": "en-v198",
+    "language": "en",
+    "question": "how to let users build nested if and or filter conditions without coding",
+    "entry": "rule-editor"
+  },
+  {
+    "id": "en-v199",
+    "language": "en",
+    "question": "macOS dialog that drops down asking which folder and filename to store work",
     "entry": "save-panel"
   },
   {
-    "id": "ja-k149",
-    "language": "ja",
-    "question": "見た目には出さないけれど、音声で聞く人にだけ伝わる説明をアイコンだけのリンクに足したい",
-    "entry": "screen-reader-only-text"
+    "id": "en-v200",
+    "language": "en",
+    "question": "translucent dark layer placed over hero photography so white headlines stay easy to read",
+    "entry": "scrim"
   },
   {
-    "id": "ja-k150",
-    "language": "ja",
-    "question": "カードの列を横に払うと、境目の途中で止まってしまう。きっちり1枚ずつ揃って止まってほしい",
-    "entry": "scroll-snap"
+    "id": "en-v201",
+    "language": "en",
+    "question": "soft transparent gradient dissolving the end of a horizontally overflowing list",
+    "entry": "scroll-edge-fade"
   },
   {
-    "id": "ja-k151",
-    "language": "ja",
-    "question": "ダークテーマなのに右端の溝とつまみだけ真っ白で浮いているので、テーマに馴染ませたい",
-    "entry": "scrollbar-color"
+    "id": "en-v202",
+    "language": "en",
+    "question": "cards gently fade and glide upward right when I move down to them",
+    "entry": "scroll-reveal"
   },
   {
-    "id": "ja-k152",
-    "language": "ja",
-    "question": "右側の目次で、今表示されている章の項目が自動で強調されて、クリックで飛べるようにしたい",
-    "entry": "scrollspy"
+    "id": "en-v203",
+    "language": "en",
+    "question": "narrow vertical rail on the window edge with a draggable position thumb",
+    "entry": "scrollbar"
   },
   {
-    "id": "ja-k153",
-    "language": "ja",
-    "question": "ページが増えて目的の情報にたどり着けないと言われる。キーワードを打って探せる欄がない",
-    "entry": "search-field"
-  },
-  {
-    "id": "ja-k154",
-    "language": "ja",
-    "question": "横に並んだ数個の選択肢から1つだけ選べる、つながったボタン風の切り替えを作りたい",
-    "entry": "segmented-control"
-  },
-  {
-    "id": "ja-k155",
-    "language": "ja",
-    "question": "国名や都道府県を自由入力させると表記がバラバラになる。決まった候補から選ばせたい",
+    "id": "en-v204",
+    "language": "en",
+    "question": "how to offer twenty timezone options inside a single closed form control without clutter",
     "entry": "select"
   },
   {
-    "id": "ja-k156",
-    "language": "ja",
-    "question": "ゴシック体だと冷たい印象。新聞や本みたいな、線の端に飾りがある文字にしたい",
-    "entry": "serif-typeface"
+    "id": "en-v205",
+    "language": "en",
+    "question": "naming design palette tokens by purpose like danger or success instead of hue",
+    "entry": "semantic-colors"
   },
   {
-    "id": "ja-k157",
-    "language": "ja",
-    "question": "ネット通販で、選んだ商品が数量と小計つきで並び、レジに進むボタンがある画面",
+    "id": "en-v206",
+    "language": "en",
+    "question": "panel that glides up from the bottom of a phone screen over content",
+    "entry": "sheet"
+  },
+  {
+    "id": "en-v207",
+    "language": "en",
+    "question": "reviewing picked store items changing quantities and checking subtotal before paying",
     "entry": "shopping-cart-page"
   },
   {
-    "id": "ja-k158",
-    "language": "ja",
-    "question": "左に縦長のナビゲーションを固定して、右側に本文が広がる管理画面のような構成にしたい",
+    "id": "en-v208",
+    "language": "en",
+    "question": "two column app frame with tall vertical navigation left and main workspace right",
     "entry": "sidebar-layout"
   },
   {
-    "id": "ja-k159",
-    "language": "ja",
-    "question": "配色の比率を大・中・小で割り振ると整うという考え方を見かけた",
-    "entry": "sixty-thirty-ten-rule"
+    "id": "en-v209",
+    "language": "en",
+    "question": "horizontal top bar across every webpage holding the brand logo and main links",
+    "entry": "site-header"
   },
   {
-    "id": "ja-k160",
-    "language": "ja",
-    "question": "データが届くまで、文章の配置を真似た薄いグレーの仮ブロックを並べ、待たされる感じを和らげたい",
-    "entry": "skeleton"
-  },
-  {
-    "id": "ja-k161",
-    "language": "ja",
-    "question": "昔のスマホアプリは、革の手帳や木の本棚みたいに実物の質感をそのまま画面に写していた",
+    "id": "en-v210",
+    "language": "en",
+    "question": "old iPhone app look mimicking stitched leather notebooks and real wooden shelves",
     "entry": "skeuomorphism"
   },
   {
-    "id": "ja-k162",
-    "language": "ja",
-    "question": "動きが一定の速さで機械的でぎこちない。実際の物みたいに弾んで落ち着く動きにしたい",
-    "entry": "spring-animation"
+    "id": "en-v211",
+    "language": "en",
+    "question": "entering an app with one click using my existing Google or Apple account",
+    "entry": "social-login"
   },
   {
-    "id": "ja-k164",
-    "language": "ja",
-    "question": "数字の左右に「−」と「+」のボタンが付いていて、押すたびに1ずつ増減する入力があった",
-    "entry": "stepper"
+    "id": "en-v212",
+    "language": "en",
+    "question": "consistent stepped series of margin and padding sizes like four eight sixteen pixels",
+    "entry": "spacing-scale"
   },
   {
-    "id": "ja-k165",
-    "language": "ja",
-    "question": "登録の入力が長くて、あとどれくらいで終わるのか分からず途中でやめる人が多い",
+    "id": "en-v213",
+    "language": "en",
+    "question": "dragging a vertical divider between an email list and message pane to resize",
+    "entry": "split-view"
+  },
+  {
+    "id": "en-v214",
+    "language": "en",
+    "question": "editable grid of numbered rows and lettered columns supporting keyboard cell navigation",
+    "entry": "spreadsheet"
+  },
+  {
+    "id": "en-v215",
+    "language": "en",
+    "question": "layout primitive lining child elements vertically or horizontally with uniform gaps",
+    "entry": "stack"
+  },
+  {
+    "id": "en-v216",
+    "language": "en",
+    "question": "tiny green or amber circle beside a username showing if they are online",
+    "entry": "status-dot"
+  },
+  {
+    "id": "en-v217",
+    "language": "en",
+    "question": "numbered horizontal progress trail showing completed current and remaining checkout stages",
     "entry": "steps"
   },
   {
-    "id": "ja-k166",
-    "language": "ja",
-    "question": "商品ごとの価格やサイズを並べて比べたいのに、文章だとごちゃごちゃして読みにくい",
-    "entry": "table"
+    "id": "en-v218",
+    "language": "en",
+    "question": "CSS behavior letting a category header stay pinned inside its parent container during scroll",
+    "entry": "sticky-positioning"
   },
   {
-    "id": "ja-k167",
-    "language": "ja",
-    "question": "設定項目が多すぎて縦に長くなる。ページを移らずに見出しごとに切り替えて見せたい",
+    "id": "en-v219",
+    "language": "en",
+    "question": "flipping a pill with a sliding circular knob to turn dark mode on immediately",
+    "entry": "switch"
+  },
+  {
+    "id": "en-v220",
+    "language": "en",
+    "question": "clicking different folder labels across the top swaps the panel content without reloading",
     "entry": "tabs"
   },
   {
-    "id": "ja-k168",
-    "language": "ja",
-    "question": "記事のタイトルの下に、小さな角丸の枠で「旅行」「料理」みたいな単語が並んでいた",
+    "id": "en-v221",
+    "language": "en",
+    "question": "clicking the tiny x on a colored category label removes that filter right away",
     "entry": "tag"
   },
   {
-    "id": "ja-k169",
-    "language": "ja",
-    "question": "リビングのテレビで、リモコンの十字キーだけで選べる大きな文字のアプリ画面を作りたい",
-    "entry": "ten-foot-ui"
+    "id": "en-v222",
+    "language": "en",
+    "question": "choosing whether paragraph lines sit flush left centered or stretched to both edges",
+    "entry": "text-alignment"
   },
   {
-    "id": "ja-k170",
-    "language": "ja",
-    "question": "登録画面でどこに何を書けばいいか迷って、ユーザーが途中でやめてしまう一行の欄",
-    "entry": "text-input"
+    "id": "en-v223",
+    "language": "en",
+    "question": "CSS property removing invisible extra space above and below letters so buttons center optically",
+    "entry": "text-box-trim"
   },
   {
-    "id": "ja-k171",
-    "language": "ja",
-    "question": "見出しの文字が最初はでたらめな記号で入れ替わり続け、徐々に正しい単語に確定していく演出",
+    "id": "en-v224",
+    "language": "en",
+    "question": "random letters rapidly cycling and decoding into the real headline on hover",
     "entry": "text-scramble"
   },
   {
-    "id": "ja-k172",
-    "language": "ja",
-    "question": "行ごとにボタンが並びすぎて散らかる。使用頻度の低い操作は一つにまとめたい",
-    "entry": "the-three-dots"
+    "id": "en-v225",
+    "language": "en",
+    "question": "clamping verbose article summaries to two lines ending in an ellipsis inside tight grid cards",
+    "entry": "text-truncation"
   },
   {
-    "id": "ja-k173",
-    "language": "ja",
-    "question": "予約フォームで、何時何分かを数字で打ったり選んだりできる専用の欄を作りたい",
-    "entry": "time-field"
+    "id": "en-v226",
+    "language": "en",
+    "question": "how to make a glossy surface angle dynamically with pointer position and sheen",
+    "entry": "three-d-tilt"
   },
   {
-    "id": "ja-k174",
-    "language": "ja",
-    "question": "荷物の配送状況のページで、縦の線に沿って丸印と日付つきの出来事が上から順に並んでいた",
-    "entry": "timeline"
+    "id": "en-v227",
+    "language": "en",
+    "question": "brief confirmation banner popping into the corner after saving then disappearing automatically",
+    "entry": "toast"
   },
   {
-    "id": "ja-k175",
-    "language": "ja",
-    "question": "宛先の欄にアドレスを打って区切ると、小さな丸い枠に変わって×で消せた",
-    "entry": "token-field"
+    "id": "en-v228",
+    "language": "en",
+    "question": "row of connected formatting buttons like bold italic underline that stay pressed",
+    "entry": "toggle-group"
   },
   {
-    "id": "ja-k176",
-    "language": "ja",
-    "question": "太字や斜体の操作があちこちに散らばって探しにくい。一列にまとめたい",
+    "id": "en-v229",
+    "language": "en",
+    "question": "horizontal row of compact icon buttons sitting right above a document canvas",
     "entry": "toolbar"
   },
   {
-    "id": "ja-k177",
-    "language": "ja",
-    "question": "音量のつまみが乗っている細長い溝を、つまみの位置まで色を変えて塗り分けたい",
-    "entry": "track"
+    "id": "en-v230",
+    "language": "en",
+    "question": "featured movie showcase strip across the upper Apple TV home screen",
+    "entry": "top-shelf"
   },
   {
-    "id": "ja-k178",
-    "language": "ja",
-    "question": "見出しと本文の大きさや太さに差をつけて、読む順番が一目で分かるようにしたい",
-    "entry": "type-hierarchy"
+    "id": "en-v231",
+    "language": "en",
+    "question": "nested horizontal waterfall bars showing how many milliseconds each backend call took",
+    "entry": "trace-viewer"
   },
   {
-    "id": "ja-k179",
-    "language": "ja",
-    "question": "文字の大きさをその場で決めず、一定の比率で大きくなる数段階のサイズ表を用意したい",
+    "id": "en-v232",
+    "language": "en",
+    "question": "three colored circular macOS window controls clustered in the upper left corner",
+    "entry": "traffic-lights"
+  },
+  {
+    "id": "en-v233",
+    "language": "en",
+    "question": "data rows that expand into nested child levels while keeping aligned columns",
+    "entry": "tree-grid"
+  },
+  {
+    "id": "en-v234",
+    "language": "en",
+    "question": "harmonic ladder of font sizes from small captions up to hero headings",
     "entry": "type-scale"
   },
   {
-    "id": "ja-k180",
-    "language": "ja",
-    "question": "アプリの雰囲気に合う文字の形のセットを選びたい。ゴシックや明朝をどう選べばいいか",
+    "id": "en-v235",
+    "language": "en",
+    "question": "complete design family of matching letterforms across all weights and italics",
     "entry": "typeface"
   },
   {
-    "id": "ja-k182",
-    "language": "ja",
-    "question": "どこも同じテンプレに見えて個性がない。素人が手作りしたような味のある雰囲気にしたい",
+    "id": "en-v236",
+    "language": "en",
+    "question": "headline appearing one letter at a time beside a blinking vertical cursor",
+    "entry": "typewriter"
+  },
+  {
+    "id": "en-v237",
+    "language": "en",
+    "question": "browser warning dialog stopping me from closing a form before submitting edits",
+    "entry": "unsaved-changes-guard"
+  },
+  {
+    "id": "en-v238",
+    "language": "en",
+    "question": "chaotic 90s homemade webpage look with starry tiles hit counters and blinking gifs",
     "entry": "vernacular-web"
   },
   {
-    "id": "ja-k183",
-    "language": "ja",
-    "question": "小さなサムネが、遷移先の大きな写真へ滑らかに広がってつながるアニメを作りたい",
+    "id": "en-v239",
+    "language": "en",
+    "question": "clicking a card thumbnail smoothly morphs it into the next page hero image",
     "entry": "view-transition"
   },
   {
-    "id": "ja-k184",
-    "language": "ja",
-    "question": "送信ボタンを押しても画面に何の反応も出ず、止まったと勘違いして連打されてしまう",
+    "id": "en-v240",
+    "language": "en",
+    "question": "HTML head line stopping mobile browsers from shrinking desktop layouts down tiny",
+    "entry": "viewport-meta"
+  },
+  {
+    "id": "en-v241",
+    "language": "en",
+    "question": "on screen touch keypad sliding up on a phone when tapping an input",
+    "entry": "virtual-keyboard"
+  },
+  {
+    "id": "en-v242",
+    "language": "en",
+    "question": "after hitting upload I want immediate feedback showing progress so I know it works",
     "entry": "visibility-of-system-status"
   },
   {
-    "id": "ja-k185",
-    "language": "ja",
-    "question": "太い黒枠と原色のべた塗りで、わざと不格好に作られた荒々しいサイトを見かけた",
+    "id": "en-v243",
+    "language": "en",
+    "question": "tapping the nine little squares in the top corner lets me jump between apps",
+    "entry": "waffle-menu"
+  },
+  {
+    "id": "en-v244",
+    "language": "en",
+    "question": "raw unpolished website aesthetic with thick black borders system fonts and clashing colors",
     "entry": "web-brutalism"
   },
   {
-    "id": "ja-k186",
-    "language": "ja",
-    "question": "長いURLが枠からはみ出して、画面が横にずれて表示が崩れていた",
+    "id": "en-v245",
+    "language": "en",
+    "question": "compact glanceable mini card on a phone home screen showing live weather",
+    "entry": "widget"
+  },
+  {
+    "id": "en-v246",
+    "language": "en",
+    "question": "resizable framed desktop surface holding one running application that overlaps other open apps",
+    "entry": "window"
+  },
+  {
+    "id": "en-v247",
+    "language": "en",
+    "question": "CSS setting letting long unbroken URLs split across lines instead of overflowing",
     "entry": "word-break"
   },
   {
-    "id": "ja-k187",
-    "language": "ja",
-    "question": "見出しの英文が、言葉と言葉の間だけやけに広く開いていて、間延びして見えた",
+    "id": "en-v248",
+    "language": "en",
+    "question": "widening horizontal gaps only between whole words without stretching letters apart",
     "entry": "word-spacing"
   },
   {
-    "id": "ja-k188",
-    "language": "ja",
-    "question": "2000年ごろの未来感で、銀のメタリックや半透明の青い泡を使ったデザインにしたい",
+    "id": "en-v249",
+    "language": "en",
+    "question": "late 1990s cyber style packed with glossy metallic chrome translucent shells and sci fi gleam",
     "entry": "y2k-digital-aesthetic"
+  },
+  {
+    "id": "en-v250",
+    "language": "en",
+    "question": "eye path sweeping top left to right then diagonally down across landing pages",
+    "entry": "z-pattern"
+  },
+  {
+    "id": "ja-v001",
+    "language": "ja",
+    "question": "修飾キーと英字1文字でページ内の要素にすぐ飛べるHTML機能",
+    "entry": "access-key"
+  },
+  {
+    "id": "ja-v002",
+    "language": "ja",
+    "question": "読み上げ操作でアイコンと文字を別々じゃなく一塊で移動させたい",
+    "entry": "accessibility-grouping"
+  },
+  {
+    "id": "ja-v003",
+    "language": "ja",
+    "question": "サイトの隅に後付けして文字拡大や配色切替を足す外部ツールバー",
+    "entry": "accessibility-overlay"
+  },
+  {
+    "id": "ja-v004",
+    "language": "ja",
+    "question": "iOSの読み上げ機能に要素の役割や選択状態を伝えるプロパティ",
+    "entry": "accessibility-trait"
+  },
+  {
+    "id": "ja-v005",
+    "language": "ja",
+    "question": "暗記テストやコード手打ちなしでパスワード管理からログインできる設計",
+    "entry": "accessible-authentication"
+  },
+  {
+    "id": "ja-v006",
+    "language": "ja",
+    "question": "質問の見出しを押すと下の文章がパカッと開閉する縦並びUI",
+    "entry": "accordion"
+  },
+  {
+    "id": "ja-v007",
+    "language": "ja",
+    "question": "画面右上にある自分の丸いアイコンを押すと請求管理や切替先が開くUI",
+    "entry": "account-menu"
+  },
+  {
+    "id": "ja-v008",
+    "language": "ja",
+    "question": "連続ログインや目標達成するともらえてプロフィールに飾れるメダル",
+    "entry": "achievement-badge"
+  },
+  {
+    "id": "ja-v009",
+    "language": "ja",
+    "question": "銀色の液体金属と蛍光色や歪んだ文字を組み合わせた派手なデザイン",
+    "entry": "acid-graphics"
+  },
+  {
+    "id": "ja-v010",
+    "language": "ja",
+    "question": "ポップオーバー内でアイコン付きの操作項目を縦に並べるUI構成",
+    "entry": "action-list"
+  },
+  {
+    "id": "ja-v011",
+    "language": "ja",
+    "question": "iOSで共有や削除を押すと下から選択肢とキャンセル欄がせり上がるやつ",
+    "entry": "action-sheet"
+  },
+  {
+    "id": "ja-v012",
+    "language": "ja",
+    "question": "チームの編集やコメント履歴が時系列で並ぶ画面",
+    "entry": "activity-feed"
+  },
+  {
+    "id": "ja-v013",
+    "language": "ja",
+    "question": "スマートウォッチで毎日の運動目標が3重の丸いゲージで埋まっていく表示",
+    "entry": "activity-rings"
+  },
+  {
+    "id": "ja-v014",
+    "language": "ja",
+    "question": "伸び縮みさせずスマホやPCの幅ごとに専用の固定構成を切り替える手法",
+    "entry": "adaptive-layout"
+  },
+  {
+    "id": "ja-v015",
+    "language": "ja",
+    "question": "連続タップで前の移動に新しい勢いを足し合わせて途切れなく見せる技法",
+    "entry": "additive-animation"
+  },
+  {
+    "id": "ja-v016",
+    "language": "ja",
+    "question": "配送先の番地を打ち始めると候補が出て郵便番号まで自動で埋まる機能",
+    "entry": "address-autocomplete"
+  },
+  {
+    "id": "ja-v017",
+    "language": "ja",
+    "question": "説明なしでも見た目だけで押せそうとか回せそうと伝わる手がかり",
+    "entry": "affordance"
+  },
+  {
+    "id": "ja-v018",
+    "language": "ja",
+    "question": "予定を日付ごとの縦リストで見る表示",
+    "entry": "agenda-view"
+  },
+  {
+    "id": "ja-v019",
+    "language": "ja",
+    "question": "画面操作を止めずに色付き枠でエラーや注意を知らせるお知らせUI",
+    "entry": "alert"
+  },
+  {
+    "id": "ja-v020",
+    "language": "ja",
+    "question": "英語の見出しを小文字なしで全部大文字にして字間を広げる組み方",
+    "entry": "all-caps"
+  },
+  {
+    "id": "ja-v021",
+    "language": "ja",
+    "question": "画像のRGBとは別にピクセルごとの透け具合を記録する4つ目の値",
+    "entry": "alpha-channel"
+  },
+  {
+    "id": "ja-v022",
+    "language": "ja",
+    "question": "青から青緑みたいに色相環で隣り合う色同士でまとめる配色",
+    "entry": "analogous-colors"
+  },
+  {
+    "id": "ja-v023",
+    "language": "ja",
+    "question": "画面遷移やホバーの動きを何ミリ秒にすると心地よくなるかの目安",
+    "entry": "animation-duration"
+  },
+  {
+    "id": "ja-v024",
+    "language": "ja",
+    "question": "見やすさの常識をわざと壊して派手な色や重なる文字を使うスタイル",
+    "entry": "anti-design"
+  },
+  {
+    "id": "ja-v025",
+    "language": "ja",
+    "question": "文字の太さや背景との明暗の向きまで考慮する次世代コントラスト計算",
+    "entry": "apca"
+  },
+  {
+    "id": "ja-v026",
+    "language": "ja",
+    "question": "欧文の小文字cやeで輪っかが開いている隙間の広さを指す部位",
+    "entry": "aperture"
+  },
+  {
+    "id": "ja-v027",
+    "language": "ja",
+    "question": "スマホのホーム画面やMacのドックに並ぶ角丸四角の起動用シンボル",
+    "entry": "app-icons"
+  },
+  {
+    "id": "ja-v028",
+    "language": "ja",
+    "question": "検索結果の上で絞り込み条件を×で消せるタグ",
+    "entry": "applied-filters"
+  },
+  {
+    "id": "ja-v029",
+    "language": "ja",
+    "question": "昔のMacみたいなツヤツヤした青いゼリー感と薄い横縞の見た目",
+    "entry": "aqua"
+  },
+  {
+    "id": "ja-v030",
+    "language": "ja",
+    "question": "要素が斜めに移動するとき直線ではなく緩やかな曲線を描く動き",
+    "entry": "arc-motion"
+  },
+  {
+    "id": "ja-v031",
+    "language": "ja",
+    "question": "画面幅が変わっても16対9などの縦横比率を保って崩れない枠",
+    "entry": "aspect-ratio-box"
+  },
+  {
+    "id": "ja-v032",
+    "language": "ja",
+    "question": "映像の無言の合間に画面の動きをナレーションで補う視覚障害者向け音声",
+    "entry": "audio-description"
+  },
+  {
+    "id": "ja-v033",
+    "language": "ja",
+    "question": "フォームを押すだけでブラウザに保存した住所やクレカが一発で入る機能",
+    "entry": "autofill"
+  },
+  {
+    "id": "ja-v034",
+    "language": "ja",
+    "question": "ユーザー名の横に丸く切り抜かれた顔写真",
+    "entry": "avatar"
+  },
+  {
+    "id": "ja-v035",
+    "language": "ja",
+    "question": "共有相手の丸い顔写真が横にずれて連なり末尾に人数表記が付く塊",
+    "entry": "avatar-group"
+  },
+  {
+    "id": "ja-v036",
+    "language": "ja",
+    "question": "長い記事を下に読んだあと右下に出て一番上へ一気に戻れる上矢印",
+    "entry": "back-to-top"
+  },
+  {
+    "id": "ja-v037",
+    "language": "ja",
+    "question": "アイコン隅に付く未読数の赤い丸",
+    "entry": "badge"
+  },
+  {
+    "id": "ja-v038",
+    "language": "ja",
+    "question": "サイト最上部に横幅いっぱいで出る告知帯",
+    "entry": "banner"
+  },
+  {
+    "id": "ja-v039",
+    "language": "ja",
+    "question": "項目ごとの数値を四角い柱の長さで比べる図",
+    "entry": "bar-chart"
+  },
+  {
+    "id": "ja-v040",
+    "language": "ja",
+    "question": "大きさの違う角丸の箱を隙間なく敷き詰めたApple風の紹介配置",
+    "entry": "bento-grid"
+  },
+  {
+    "id": "ja-v041",
+    "language": "ja",
+    "question": "ソースコードの各行の横に誰がいつ書き換えたか履歴が並ぶ画面",
+    "entry": "blame-view"
+  },
+  {
+    "id": "ja-v042",
+    "language": "ja",
+    "question": "重ねた画像を乗算やスクリーンで下の背景色と掛け合わせる指定",
+    "entry": "blend-mode"
+  },
+  {
+    "id": "ja-v043",
+    "language": "ja",
+    "question": "左に太い縦線が入る字下げされた抜粋文",
+    "entry": "blockquote"
+  },
+  {
+    "id": "ja-v044",
+    "language": "ja",
+    "question": "著者名や読了時間と読みやすい本文幅を備えた記事ページの構成",
+    "entry": "blog-post"
+  },
+  {
+    "id": "ja-v045",
+    "language": "ja",
+    "question": "四角いカードの尖った角を丸っこくして柔らかい印象にするCSS",
+    "entry": "border-radius"
+  },
+  {
+    "id": "ja-v046",
+    "language": "ja",
+    "question": "少し行き過ぎてからゴムみたいに弾んで止まる動き",
+    "entry": "bounce"
+  },
+  {
+    "id": "ja-v047",
+    "language": "ja",
+    "question": "四角い枠の下にふわっとした暗い影が落ちて浮いて見える表現",
+    "entry": "box-shadow"
+  },
+  {
+    "id": "ja-v048",
+    "language": "ja",
+    "question": "ページ上部で階層を戻れるリンク列",
+    "entry": "breadcrumbs"
+  },
+  {
+    "id": "ja-v049",
+    "language": "ja",
+    "question": "画面幅が何ピクセルでスマホ用とPC用の構成を切り替えるかの境目",
+    "entry": "breakpoints"
+  },
+  {
+    "id": "ja-v050",
+    "language": "ja",
+    "question": "一覧で複数件を選ぶと出てきてまとめて削除や移動ができる固定バー",
+    "entry": "bulk-action-bar"
+  },
+  {
+    "id": "ja-v051",
+    "language": "ja",
+    "question": "非同期読み込み中のエリアが完成するまで支援技術の発話を保留する属性",
+    "entry": "busy-state"
+  },
+  {
+    "id": "ja-v052",
+    "language": "ja",
+    "question": "フォーム送信や保存など押すとすぐ処理が実行される角丸の操作パーツ",
+    "entry": "button"
+  },
+  {
+    "id": "ja-v053",
+    "language": "ja",
+    "question": "箇条書きの先頭が全部同じ言葉だと前半を飛ばして読んでしまう現象",
+    "entry": "bypassing-pattern"
+  },
+  {
+    "id": "ja-v054",
+    "language": "ja",
+    "question": "7列の日付マスから予約日を選ぶUI",
+    "entry": "calendar"
+  },
+  {
+    "id": "ja-v055",
+    "language": "ja",
+    "question": "大文字のHの底辺から上の平らな先端までの高さを指す書体寸法",
+    "entry": "cap-height"
+  },
+  {
+    "id": "ja-v056",
+    "language": "ja",
+    "question": "画像とタイトルと説明文を1つの四角い枠にまとめて並べる基本UI",
+    "entry": "card"
+  },
+  {
+    "id": "ja-v057",
+    "language": "ja",
+    "question": "親カテゴリを選ぶとすぐ右隣に子カテゴリの列が次々開く選択UI",
+    "entry": "cascader"
+  },
+  {
+    "id": "ja-v058",
+    "language": "ja",
+    "question": "数値データの増減や割合を図形で可視化して一目で比較させる表示",
+    "entry": "chart"
+  },
+  {
+    "id": "ja-v059",
+    "language": "ja",
+    "question": "不要な立体加工や飾りが多すぎて肝心の数字が見にくいデータの図",
+    "entry": "chartjunk"
+  },
+  {
+    "id": "ja-v060",
+    "language": "ja",
+    "question": "サイトの右下にずっと浮いていて押すと問い合わせ窓口が開く丸いアイコン",
+    "entry": "chat-launcher"
+  },
+  {
+    "id": "ja-v061",
+    "language": "ja",
+    "question": "申込の最後に全項目を見直してすぐ直せる画面",
+    "entry": "check-answers"
+  },
+  {
+    "id": "ja-v062",
+    "language": "ja",
+    "question": "アイコンと説明入りの大きい枠を押して選ぶUI",
+    "entry": "choice-cards"
+  },
+  {
+    "id": "ja-v063",
+    "language": "ja",
+    "question": "メニューの候補がずらっと並びすぎると決めきれず買うのをやめる心理",
+    "entry": "choice-overload"
+  },
+  {
+    "id": "ja-v064",
+    "language": "ja",
+    "question": "明るさを変えず色の鮮やかさとくすみだけ動かす軸",
+    "entry": "chroma"
+  },
+  {
+    "id": "ja-v065",
+    "language": "ja",
+    "question": "丸い文字盤の針を回して時刻を選ぶ入力UI",
+    "entry": "clock-dial"
+  },
+  {
+    "id": "ja-v066",
+    "language": "ja",
+    "question": "モーダル右上にある画面を消すバツ印",
+    "entry": "close-button"
+  },
+  {
+    "id": "ja-v067",
+    "language": "ja",
+    "question": "画面が複雑すぎてユーザーが頭を使う負担を軽くする設計",
+    "entry": "cognitive-load"
+  },
+  {
+    "id": "ja-v068",
+    "language": "ja",
+    "question": "生の色番号を直接使わず用途別の別名で参照して一括変更する設計",
+    "entry": "color-alias"
+  },
+  {
+    "id": "ja-v069",
+    "language": "ja",
+    "question": "種類やステータスごとに違う色を振って一目で区別する工夫",
+    "entry": "color-coding"
+  },
+  {
+    "id": "ja-v070",
+    "language": "ja",
+    "question": "ケンカせずバランスよく見える組み合わせを選ぶ配色ルール",
+    "entry": "color-harmony"
+  },
+  {
+    "id": "ja-v071",
+    "language": "ja",
+    "question": "サイト全体で統一して使うメイン色や背景色のセット",
+    "entry": "color-palette"
+  },
+  {
+    "id": "ja-v072",
+    "language": "ja",
+    "question": "背景用や強調用や文字用など役割ごとに色を割り当てる考え方",
+    "entry": "color-role"
+  },
+  {
+    "id": "ja-v073",
+    "language": "ja",
+    "question": "sRGBやOKLCHのように色を数値座標で定義する規格",
+    "entry": "color-space"
+  },
+  {
+    "id": "ja-v074",
+    "language": "ja",
+    "question": "CSSで色が切り替わるパーセント位置を複数指定するための区切り点",
+    "entry": "color-stop"
+  },
+  {
+    "id": "ja-v075",
+    "language": "ja",
+    "question": "オレンジ寄りで暖かく感じたり青寄りで冷たく見える光の性質",
+    "entry": "color-temperature"
+  },
+  {
+    "id": "ja-v076",
+    "language": "ja",
+    "question": "HEX値を直書きせずFigmaとCSSで共有する色用の変数",
+    "entry": "color-token"
+  },
+  {
+    "id": "ja-v077",
+    "language": "ja",
+    "question": "設定画面の小さな色の四角を押すと選択窓が開く部品",
+    "entry": "color-well"
+  },
+  {
+    "id": "ja-v078",
+    "language": "ja",
+    "question": "赤から青までぐるっと円形に色を並べて関係を見る図",
+    "entry": "color-wheel"
+  },
+  {
+    "id": "ja-v079",
+    "language": "ja",
+    "question": "Finderでフォルダを押すたび右隣に新しい一覧が増える表示",
+    "entry": "column-view"
+  },
+  {
+    "id": "ja-v080",
+    "language": "ja",
+    "question": "新聞みたいに横幅を縦のレーンへ分けて記事を並べる配置",
+    "entry": "columns"
+  },
+  {
+    "id": "ja-v081",
+    "language": "ja",
+    "question": "メイン操作と横の矢印メニューが1つに合体したボタン",
+    "entry": "combo-button"
+  },
+  {
+    "id": "ja-v082",
+    "language": "ja",
+    "question": "文字入力で絞り込めて候補一覧からも選べる入力欄",
+    "entry": "combobox"
+  },
+  {
+    "id": "ja-v083",
+    "language": "ja",
+    "question": "Cmd+Kで画面中央に出て検索から操作を実行できる窓",
+    "entry": "command-palette"
+  },
+  {
+    "id": "ja-v084",
+    "language": "ja",
+    "question": "真ん中の棒を左右に動かして2枚の画像を見比べるUI",
+    "entry": "comparison-slider"
+  },
+  {
+    "id": "ja-v085",
+    "language": "ja",
+    "question": "色の円の真向かいにあり並べると強く際立つ2色",
+    "entry": "complementary-colors"
+  },
+  {
+    "id": "ja-v086",
+    "language": "ja",
+    "question": "削除の前に本当に消してよいか尋ねるポップアップ",
+    "entry": "confirmation-dialog"
+  },
+  {
+    "id": "ja-v087",
+    "language": "ja",
+    "question": "注文を終えた直後に受付番号と内容が出る画面",
+    "entry": "confirmation-page"
+  },
+  {
+    "id": "ja-v088",
+    "language": "ja",
+    "question": "大画面で中身が広がりすぎないよう最大幅で中央に収める枠",
+    "entry": "container"
+  },
+  {
+    "id": "ja-v089",
+    "language": "ja",
+    "question": "右クリックしたカーソルのすぐ横に出る操作一覧",
+    "entry": "context-menu"
+  },
+  {
+    "id": "ja-v090",
+    "language": "ja",
+    "question": "書体デザインでaやpやoの輪っかに囲まれた抜き部分の専門用語",
+    "entry": "counter"
+  },
+  {
+    "id": "ja-v091",
+    "language": "ja",
+    "question": "中身と内側余白と枠線と外側余白が重なる要素サイズ計算",
+    "entry": "css-box-model"
+  },
+  {
+    "id": "ja-v092",
+    "language": "ja",
+    "question": "ホバー時に色や幅が指定秒数で滑らかに変わるCSS指定",
+    "entry": "css-transition"
+  },
+  {
+    "id": "ja-v093",
+    "language": "ja",
+    "question": "マウスに追従して暗いカードの枠がぼんやり光る演出",
+    "entry": "cursor-spotlight"
+  },
+  {
+    "id": "ja-v094",
+    "language": "ja",
+    "question": "夜の眩しさを抑える黒背景と白文字の見た目",
+    "entry": "dark-mode"
+  },
+  {
+    "id": "ja-v095",
+    "language": "ja",
+    "question": "端末を夜間外観にするとWebサイトも自動で黒背景へ切り替わる仕組み",
+    "entry": "dark-mode-system-setting"
+  },
+  {
+    "id": "ja-v096",
+    "language": "ja",
+    "question": "大きさの違う集計パネルをタイル状に並べる管理画面の配置",
+    "entry": "dashboard-grid"
+  },
+  {
+    "id": "ja-v097",
+    "language": "ja",
+    "question": "Excelみたいにセル直接編集や矢印移動ができる一覧UI",
+    "entry": "data-grid"
+  },
+  {
+    "id": "ja-v098",
+    "language": "ja",
+    "question": "ソートや絞り込み付きでレコードを縦横に整えて見せる表",
+    "entry": "data-table"
+  },
+  {
+    "id": "ja-v099",
+    "language": "ja",
+    "question": "追加行を緑、削除行を赤で2つの版を見比べるコード画面",
+    "entry": "diff-viewer"
+  },
+  {
+    "id": "ja-v100",
+    "language": "ja",
+    "question": "見出しを押すと隠れた補足説明がその場で開くUI",
+    "entry": "disclosure"
+  },
+  {
+    "id": "ja-v101",
+    "language": "ja",
+    "question": "フォルダ名の左で開くと下向きに回る小さな三角",
+    "entry": "disclosure-triangle"
+  },
+  {
+    "id": "ja-v102",
+    "language": "ja",
+    "question": "メニュー項目やセクションの間を隔てる細い1本の線",
+    "entry": "divider"
+  },
+  {
+    "id": "ja-v103",
+    "language": "ja",
+    "question": "MacやiPadの画面下にアプリアイコンが並ぶバー",
+    "entry": "dock"
+  },
+  {
+    "id": "ja-v104",
+    "language": "ja",
+    "question": "真ん中に穴が空いて合計数を置けるリング状の割合グラフ",
+    "entry": "donut-chart"
+  },
+  {
+    "id": "ja-v105",
+    "language": "ja",
+    "question": "項目をつかんで別の枠へ運んで離すと移動できる操作",
+    "entry": "drag-and-drop"
+  },
+  {
+    "id": "ja-v106",
+    "language": "ja",
+    "question": "余白やパーツの大きさを全部8の倍数で揃えて組むデザイン手法",
+    "entry": "eight-point-grid"
+  },
+  {
+    "id": "ja-v107",
+    "language": "ja",
+    "question": "影や重なりでカードが背景より浮いている高さを表す概念",
+    "entry": "elevation"
+  },
+  {
+    "id": "ja-v108",
+    "language": "ja",
+    "question": "自身の文字サイズを1倍として余白を相対指定するCSS単位",
+    "entry": "em"
+  },
+  {
+    "id": "ja-v109",
+    "language": "ja",
+    "question": "どの項目で不備が起きたか文章で伝えてスクリーンリーダーへ知らせる基準",
+    "entry": "error-identification"
+  },
+  {
+    "id": "ja-v110",
+    "language": "ja",
+    "question": "リンク切れや障害時にトップへ戻る道を示す404画面",
+    "entry": "error-page"
+  },
+  {
+    "id": "ja-v111",
+    "language": "ja",
+    "question": "SNSみたいに新しい投稿が縦一列にずっと流れる画面構成",
+    "entry": "feed-layout"
+  },
+  {
+    "id": "ja-v112",
+    "language": "ja",
+    "question": "本文の写真や図解とすぐ下のキャプションを囲むHTML構造",
+    "entry": "figure"
+  },
+  {
+    "id": "ja-v113",
+    "language": "ja",
+    "question": "点線枠に書類を放り込むか選んで送る進捗付きUI",
+    "entry": "file-upload"
+  },
+  {
+    "id": "ja-v114",
+    "language": "ja",
+    "question": "ページを下げても相談ボタンがビューポートの定位置に留まるCSS",
+    "entry": "fixed-positioning"
+  },
+  {
+    "id": "ja-v115",
+    "language": "ja",
+    "question": "入力欄を押すと中の項目名が縮んで上枠へ浮き上がるUI",
+    "entry": "floating-label"
+  },
+  {
+    "id": "ja-v116",
+    "language": "ja",
+    "question": "画面上端に隙間を空けて角丸の帯が浮いている上部メニュー",
+    "entry": "floating-navbar"
+  },
+  {
+    "id": "ja-v117",
+    "language": "ja",
+    "question": "文字を範囲選択したすぐ上に太字などの小さい帯が出るやつ",
+    "entry": "floating-toolbar"
+  },
+  {
+    "id": "ja-v118",
+    "language": "ja",
+    "question": "Tabキーで移動したとき操作枠が移っていく順番の設計",
+    "entry": "focus-order"
+  },
+  {
+    "id": "ja-v119",
+    "language": "ja",
+    "question": "見出しと本文のメリハリをつける文字の縦の大きさ",
+    "entry": "font-size"
+  },
+  {
+    "id": "ja-v120",
+    "language": "ja",
+    "question": "会員登録や問い合わせで入力欄と送信ボタンをまとめた部品",
+    "entry": "form"
+  },
+  {
+    "id": "ja-v121",
+    "language": "ja",
+    "question": "見出しと入力欄と補足と警告を1セットにした部品単位",
+    "entry": "form-field"
+  },
+  {
+    "id": "ja-v122",
+    "language": "ja",
+    "question": "入力ボックスの上や横に置いて何を書くか示す短い項目名",
+    "entry": "form-label"
+  },
+  {
+    "id": "ja-v123",
+    "language": "ja",
+    "question": "入力欄と説明文字をHTMLで紐づけて読み上げを効かせる対応",
+    "entry": "form-labels"
+  },
+  {
+    "id": "ja-v124",
+    "language": "ja",
+    "question": "2000年代の水滴や光沢ガラスや青空が懐かしいUI表現",
+    "entry": "frutiger-aero"
+  },
+  {
+    "id": "ja-v125",
+    "language": "ja",
+    "question": "スピードメーターみたいな半円の針で現在値と上限を示す図",
+    "entry": "gauge"
+  },
+  {
+    "id": "ja-v126",
+    "language": "ja",
+    "question": "文章主体の画面を四分割して右下へ注意が流れ落ちる法則",
+    "entry": "gutenberg-diagram"
+  },
+  {
+    "id": "ja-v127",
+    "language": "ja",
+    "question": "複数カラムが並ぶ画面で隣り合う列のあいだに空ける一定幅の隙間",
+    "entry": "gutter"
+  },
+  {
+    "id": "ja-v128",
+    "language": "ja",
+    "question": "行頭のカギ括弧だけ左にはみ出して文章の頭を揃える設定",
+    "entry": "hanging-punctuation"
+  },
+  {
+    "id": "ja-v129",
+    "language": "ja",
+    "question": "下へ読むと上の帯が隠れて少し戻すとまた降りてくる動き",
+    "entry": "hide-on-scroll-header"
+  },
+  {
+    "id": "ja-v130",
+    "language": "ja",
+    "question": "上下の帯と真ん中の本文を左右の細長い列で挟んだ定番の画面構成",
+    "entry": "holy-grail-layout"
+  },
+  {
+    "id": "ja-v131",
+    "language": "ja",
+    "question": "クリックせずにマウスカーソルを乗せただけの状態って何て言う",
+    "entry": "hover"
+  },
+  {
+    "id": "ja-v132",
+    "language": "ja",
+    "question": "マウスポインタを重ねた要素だけ影が濃くなったり拡大するCSS表現",
+    "entry": "hover-effect"
+  },
+  {
+    "id": "ja-v133",
+    "language": "ja",
+    "question": "作業画面の上に半透明の黒で浮かせてツールを置ける小窓",
+    "entry": "hud-panel"
+  },
+  {
+    "id": "ja-v134",
+    "language": "ja",
+    "question": "文字がなくて絵柄だけをタップして実行する丸や四角の操作部品",
+    "entry": "icon-button"
+  },
+  {
+    "id": "ja-v135",
+    "language": "ja",
+    "question": "画面の途中に埋め込んで写真やイラストを表示する基本部品",
+    "entry": "image"
+  },
+  {
+    "id": "ja-v136",
+    "language": "ja",
+    "question": "縦横の端がなくズームしながら自由に要素を広げられる作業場",
+    "entry": "infinite-canvas"
+  },
+  {
+    "id": "ja-v137",
+    "language": "ja",
+    "question": "画面を覆わず該当箇所のすぐ上に注意や結果を差し込む帯",
+    "entry": "inline-alert"
+  },
+  {
+    "id": "ja-v138",
+    "language": "ja",
+    "question": "入力中の文字の右に薄いグレーで続きが出てTabで確定できる機能",
+    "entry": "inline-autocomplete"
+  },
+  {
+    "id": "ja-v139",
+    "language": "ja",
+    "question": "別画面を開かず表示中の文字をクリックしてそのまま書き換えるUI",
+    "entry": "inline-edit"
+  },
+  {
+    "id": "ja-v140",
+    "language": "ja",
+    "question": "テキスト欄の左右に単位や検索ボタンを一体でくっつける部品",
+    "entry": "input-group"
+  },
+  {
+    "id": "ja-v141",
+    "language": "ja",
+    "question": "文字を打つ場所を示すためにチカチカ点滅している細い縦棒",
+    "entry": "insertion-caret"
+  },
+  {
+    "id": "ja-v142",
+    "language": "ja",
+    "question": "選んだ部品のサイズや色設定が右側の縦長エリアに並ぶ編集窓",
+    "entry": "inspector"
+  },
+  {
+    "id": "ja-v143",
+    "language": "ja",
+    "question": "特定の語句を強調するために文字を右へ少し傾けて見せる表現",
+    "entry": "italic"
+  },
+  {
+    "id": "ja-v144",
+    "language": "ja",
+    "question": "広告から来た訪問者に申し込みや購入を促すため1枚で作る訴求画面",
+    "entry": "landing-page"
+  },
+  {
+    "id": "ja-v145",
+    "language": "ja",
+    "question": "線で囲まなくても近くに置いた要素どうしが同じ仲間と見える心理",
+    "entry": "law-of-proximity"
+  },
+  {
+    "id": "ja-v146",
+    "language": "ja",
+    "question": "サムネイル選択時に周囲を黒く落として高解像度写真を中央へ拡大するUI",
+    "entry": "lightbox"
+  },
+  {
+    "id": "ja-v147",
+    "language": "ja",
+    "question": "左から右などまっすぐ一方向に色がなめらかに移り変わる塗り方",
+    "entry": "linear-gradient"
+  },
+  {
+    "id": "ja-v148",
+    "language": "ja",
+    "question": "文章の中にあって押すと別の画面や外部サイトへ移動する青い文字",
+    "entry": "link"
+  },
+  {
+    "id": "ja-v149",
+    "language": "ja",
+    "question": "枠線の外側に取って周囲の別要素との距離を保つCSSの空きスペース",
+    "entry": "margin"
+  },
+  {
+    "id": "ja-v150",
+    "language": "ja",
+    "question": "高さがばらばらなカードをレンガみたいにすき間なく詰めて並べる配置",
+    "entry": "masonry-layout"
+  },
+  {
+    "id": "ja-v151",
+    "language": "ja",
+    "question": "Android標準の立体的なカード質感やタップ波紋が特徴のUI体系",
+    "entry": "material-design"
+  },
+  {
+    "id": "ja-v152",
+    "language": "ja",
+    "question": "ボタンを押すか右クリックすると操作の選択肢が縦に並ぶ小さな箱",
+    "entry": "menu"
+  },
+  {
+    "id": "ja-v153",
+    "language": "ja",
+    "question": "Mac画面右上の時計の横に常駐して押すと小窓が開くミニアプリ",
+    "entry": "menu-bar-extra"
+  },
+  {
+    "id": "ja-v154",
+    "language": "ja",
+    "question": "読み込み中ではなく容量の使用割合やスコアを範囲内で示す横棒",
+    "entry": "meter"
+  },
+  {
+    "id": "ja-v155",
+    "language": "ja",
+    "question": "ボタン名や入力欄の小さな補足文など迷わせないための短い言葉",
+    "entry": "microcopy"
+  },
+  {
+    "id": "ja-v156",
+    "language": "ja",
+    "question": "装飾を極限まで削って余白と必要な要素だけで構成するデザイン手法",
+    "entry": "minimalism"
+  },
+  {
+    "id": "ja-v157",
+    "language": "ja",
+    "question": "狭いスマホ画面を基準に作ってあとからPC向けに広げていく設計方針",
+    "entry": "mobile-first"
+  },
+  {
+    "id": "ja-v158",
+    "language": "ja",
+    "question": "新聞記事みたいに長い文章を横に2列や3列へ折り返して流す組み方",
+    "entry": "multi-column-layout"
+  },
+  {
+    "id": "ja-v159",
+    "language": "ja",
+    "question": "アプリの上や下に常駐させて主要画面を切り替えられる横長の帯",
+    "entry": "navigation-bar"
+  },
+  {
+    "id": "ja-v160",
+    "language": "ja",
+    "question": "タブレット画面の左端に細く縦並びで主要セクションを置くバー",
+    "entry": "navigation-rail"
+  },
+  {
+    "id": "ja-v161",
+    "language": "ja",
+    "question": "極太の黒枠線とぼかさない影に派手な原色を合わせた荒々しいデザイン",
+    "entry": "neobrutalism"
+  },
+  {
+    "id": "ja-v162",
+    "language": "ja",
+    "question": "背景と同じ色で光と影だけでボタンがぷっくり浮き出たように見せる表現",
+    "entry": "neumorphism"
+  },
+  {
+    "id": "ja-v163",
+    "language": "ja",
+    "question": "四角いブロックどうしを曲線でつないで処理の流れを組み立てる画面",
+    "entry": "node-graph"
+  },
+  {
+    "id": "ja-v164",
+    "language": "ja",
+    "question": "初回登録の直後に使い方の案内や初期設定を順番に進めてくれる流れ",
+    "entry": "onboarding"
+  },
+  {
+    "id": "ja-v165",
+    "language": "ja",
+    "question": "要素をうっすら透けさせて後ろの色や文字が見えるようにする調整値",
+    "entry": "opacity"
+  },
+  {
+    "id": "ja-v166",
+    "language": "ja",
+    "question": "ウィンドウ本体の枠外の下側に浮かせて操作ツールを添える部品",
+    "entry": "ornament"
+  },
+  {
+    "id": "ja-v167",
+    "language": "ja",
+    "question": "枠線や区切り線やフォーカス枠に割り当てる境界用の色トークン",
+    "entry": "outline-color"
+  },
+  {
+    "id": "ja-v168",
+    "language": "ja",
+    "question": "左の三角を開閉して親子階層のデータを行ごとに確認できる一覧部品",
+    "entry": "outline-view"
+  },
+  {
+    "id": "ja-v169",
+    "language": "ja",
+    "question": "箱の枠線と中身の文字との間に作る内側のゆとりスペース",
+    "entry": "padding"
+  },
+  {
+    "id": "ja-v170",
+    "language": "ja",
+    "question": "大量のデータ一覧を件数ごとに区切って番号ボタンで送る切り替え部品",
+    "entry": "pagination"
+  },
+  {
+    "id": "ja-v171",
+    "language": "ja",
+    "question": "縦に動かすと背景の写真だけゆっくり動いて奥行きが出る演出",
+    "entry": "parallax-scrolling"
+  },
+  {
+    "id": "ja-v172",
+    "language": "ja",
+    "question": "デスクトップ管理画面の底辺で選択書類の保存場所を順に辿れる細長い帯",
+    "entry": "path-bar"
+  },
+  {
+    "id": "ja-v173",
+    "language": "ja",
+    "question": "再生中の映像だけミニ窓に切り出して他のアプリを見ながら視聴できる仕組み",
+    "entry": "picture-in-picture"
+  },
+  {
+    "id": "ja-v174",
+    "language": "ja",
+    "question": "全体の内訳や割合を丸い図形の扇形の大きさで表す可視化部品",
+    "entry": "pie-chart"
+  },
+  {
+    "id": "ja-v175",
+    "language": "ja",
+    "question": "本番の要素が入る前に仮の領域として画面へ置いておく空き枠部品",
+    "entry": "placeholder"
+  },
+  {
+    "id": "ja-v176",
+    "language": "ja",
+    "question": "空の入力欄に薄く書いてあって打ち始めると消える記入例",
+    "entry": "placeholder-text"
+  },
+  {
+    "id": "ja-v177",
+    "language": "ja",
+    "question": "マウス移動に追従してテキスト上ではI字へ形を変える操作用カーソル",
+    "entry": "pointer"
+  },
+  {
+    "id": "ja-v178",
+    "language": "ja",
+    "question": "上下矢印付きで現在の選択値が表面に載り押して選べる部品",
+    "entry": "pop-up-button"
+  },
+  {
+    "id": "ja-v179",
+    "language": "ja",
+    "question": "背景を暗くせず押した要素のすぐ脇に吹き出し状で開く小窓",
+    "entry": "popover"
+  },
+  {
+    "id": "ja-v180",
+    "language": "ja",
+    "question": "一番目立たせたい重要ボタンやブランド印象の中心に据える代表色",
+    "entry": "primary-color"
+  },
+  {
+    "id": "ja-v181",
+    "language": "ja",
+    "question": "ECサイトでカテゴリ内の品物が写真と価格付きで格子状に並ぶ検索画面",
+    "entry": "product-listing-page"
+  },
+  {
+    "id": "ja-v182",
+    "language": "ja",
+    "question": "初回訪問時に重要ボタンを1つずつ吹き出しで案内して回るガイド",
+    "entry": "product-tour"
+  },
+  {
+    "id": "ja-v183",
+    "language": "ja",
+    "question": "ファイル送信が何パーセント終わったか左から右へ伸びる横長の帯",
+    "entry": "progress-bar"
+  },
+  {
+    "id": "ja-v184",
+    "language": "ja",
+    "question": "完了までの進み具合を円周がぐるっと埋まっていく形で示す部品",
+    "entry": "progress-ring"
+  },
+  {
+    "id": "ja-v185",
+    "language": "ja",
+    "question": "項目名と演算子と値の条件トークンを組み合わせて表を絞り込む検索欄",
+    "entry": "property-filter"
+  },
+  {
+    "id": "ja-v186",
+    "language": "ja",
+    "question": "小さな丸が並んでいてどれか1つを選ぶと他が自動で外れる選択部品",
+    "entry": "radio-button"
+  },
+  {
+    "id": "ja-v187",
+    "language": "ja",
+    "question": "CSSで並べ替えた見た目の順番どおりにTabキー移動させる方法",
+    "entry": "reading-flow"
+  },
+  {
+    "id": "ja-v188",
+    "language": "ja",
+    "question": "読み上げソフトで本文より先に別の欄が読まれてしまう順番の直し方",
+    "entry": "reading-order"
+  },
+  {
+    "id": "ja-v189",
+    "language": "ja",
+    "question": "コマンドを暗記させず選択肢や履歴を画面に出して思い出しやすくする原則",
+    "entry": "recognition-over-recall"
+  },
+  {
+    "id": "ja-v190",
+    "language": "ja",
+    "question": "毎月の定例や毎週のゴミ出しを自動で予定に入れるカレンダー設定",
+    "entry": "recurring-event"
+  },
+  {
+    "id": "ja-v191",
+    "language": "ja",
+    "question": "画面酔いする人向けにOS設定でアニメーションを弱める対応",
+    "entry": "reduced-motion"
+  },
+  {
+    "id": "ja-v192",
+    "language": "ja",
+    "question": "入力フォームの項目横にある未記入だと送信できない赤い印",
+    "entry": "required-field-indicator"
+  },
+  {
+    "id": "ja-v193",
+    "language": "ja",
+    "question": "枠の右下にある斜め線をつまんでドラッグすると大きさを変えられる部品",
+    "entry": "resize-handle"
+  },
+  {
+    "id": "ja-v194",
+    "language": "ja",
+    "question": "赤と緑と青の光の強さを数値で混ぜて画面の色を作る表現方式",
+    "entry": "rgb-color"
+  },
+  {
+    "id": "ja-v195",
+    "language": "ja",
+    "question": "太字や見出しや箇条書きをそのまま見た目どおりに書ける入力欄",
+    "entry": "rich-text-editor"
+  },
+  {
+    "id": "ja-v196",
+    "language": "ja",
+    "question": "トップ見出しの最後のフレーズだけが自動で次々スライドして変わる演出",
+    "entry": "rotating-words"
+  },
+  {
+    "id": "ja-v197",
+    "language": "ja",
+    "question": "メニューや記事の区切りとして間に引くさりげない細い横線",
+    "entry": "rule"
+  },
+  {
+    "id": "ja-v198",
+    "language": "ja",
+    "question": "専門知識なしでIFやANDの条件を組み合わせて自動処理を作れるUI",
+    "entry": "rule-editor"
+  },
+  {
+    "id": "ja-v199",
+    "language": "ja",
+    "question": "書類を書き出すとき保管場所と名前を指定するMac標準ダイアログ",
+    "entry": "save-panel"
+  },
+  {
+    "id": "ja-v200",
+    "language": "ja",
+    "question": "写真の上の白文字が読みやすくなるよう間に敷くうっすら黒い幕",
+    "entry": "scrim"
+  },
+  {
+    "id": "ja-v201",
+    "language": "ja",
+    "question": "横並びチップの右端が背景へうっすら溶け込んで見切れを伝える表現",
+    "entry": "scroll-edge-fade"
+  },
+  {
+    "id": "ja-v202",
+    "language": "ja",
+    "question": "ページを下へ読み進めると途中の要素がふわっと浮かび上がる演出",
+    "entry": "scroll-reveal"
+  },
+  {
+    "id": "ja-v203",
+    "language": "ja",
+    "question": "長いページで今どの辺りを見ているか右端に表示される細い棒",
+    "entry": "scrollbar"
+  },
+  {
+    "id": "ja-v204",
+    "language": "ja",
+    "question": "都道府県を選ぶときみたいに枠を押すと縦に候補が開くフォーム部品",
+    "entry": "select"
+  },
+  {
+    "id": "ja-v205",
+    "language": "ja",
+    "question": "赤や青ではなくエラーや成功など役割の意味で色の名前を付ける設計",
+    "entry": "semantic-colors"
+  },
+  {
+    "id": "ja-v206",
+    "language": "ja",
+    "question": "スマホ画面の下端からせり上がって追加の操作メニューを見せるパネル",
+    "entry": "sheet"
+  },
+  {
+    "id": "ja-v207",
+    "language": "ja",
+    "question": "ネット通販で選んだ商品の点数や送料と合計金額をレジ前に確認する画面",
+    "entry": "shopping-cart-page"
+  },
+  {
+    "id": "ja-v208",
+    "language": "ja",
+    "question": "左端に縦長のナビメニューを固定して右側にメイン作業領域を置く構成",
+    "entry": "sidebar-layout"
+  },
+  {
+    "id": "ja-v209",
+    "language": "ja",
+    "question": "ブランドロゴと主要ナビとCTAを画面最上段に共通配置する横長パーツ",
+    "entry": "site-header"
+  },
+  {
+    "id": "ja-v210",
+    "language": "ja",
+    "question": "本物の電卓や革の手帳みたいな立体的でリアルな質感に寄せるデザイン",
+    "entry": "skeuomorphism"
+  },
+  {
+    "id": "ja-v211",
+    "language": "ja",
+    "question": "GoogleやAppleアカウントでそのまま登録できる仕組み",
+    "entry": "social-login"
+  },
+  {
+    "id": "ja-v212",
+    "language": "ja",
+    "question": "4pxや8pxや16pxのように余白の大きさを決まった刻みで揃えるルール",
+    "entry": "spacing-scale"
+  },
+  {
+    "id": "ja-v213",
+    "language": "ja",
+    "question": "一覧ペインと詳細ペインを並べて真ん中の仕切りで幅を変えられるUI",
+    "entry": "split-view"
+  },
+  {
+    "id": "ja-v214",
+    "language": "ja",
+    "question": "マス目を矢印キーで移動しながら直接編集や集計ができる格子状UI",
+    "entry": "spreadsheet"
+  },
+  {
+    "id": "ja-v215",
+    "language": "ja",
+    "question": "子要素を縦または横一列に並べて間のすき間を均等に保つレイアウト部品",
+    "entry": "stack"
+  },
+  {
+    "id": "ja-v216",
+    "language": "ja",
+    "question": "プロフィール横の緑や赤の極小丸で稼働中か障害かひと目で分かる印",
+    "entry": "status-dot"
+  },
+  {
+    "id": "ja-v217",
+    "language": "ja",
+    "question": "入力から確認と完了まで全何段階のうち今どこにいるか番号で示すUI",
+    "entry": "steps"
+  },
+  {
+    "id": "ja-v218",
+    "language": "ja",
+    "question": "途中まで普通に流れて画面の上端に着いたらピタッと張り付いて残る配置",
+    "entry": "sticky-positioning"
+  },
+  {
+    "id": "ja-v219",
+    "language": "ja",
+    "question": "丸いつまみを左右に動かして設定のオンとオフを即座に切り替える部品",
+    "entry": "switch"
+  },
+  {
+    "id": "ja-v220",
+    "language": "ja",
+    "question": "画面上部の切り欠きラベルをクリックして同じ枠内の表示を切り替えるUI",
+    "entry": "tabs"
+  },
+  {
+    "id": "ja-v221",
+    "language": "ja",
+    "question": "記事の分類や選択中の絞り込み条件を小さな角丸ラベルで見せる部品",
+    "entry": "tag"
+  },
+  {
+    "id": "ja-v222",
+    "language": "ja",
+    "question": "文章を左寄せや中央寄せや両端ぴったりに整えるレイアウト指定",
+    "entry": "text-alignment"
+  },
+  {
+    "id": "ja-v223",
+    "language": "ja",
+    "question": "文字上下の見えない空きを削ってボタン中央に綺麗に揃えるCSS",
+    "entry": "text-box-trim"
+  },
+  {
+    "id": "ja-v224",
+    "language": "ja",
+    "question": "ランダムな記号や英字が高速でカチャカチャ入れ替わって文字が浮かぶ演出",
+    "entry": "text-scramble"
+  },
+  {
+    "id": "ja-v225",
+    "language": "ja",
+    "question": "長すぎる見出しが枠をはみ出さないよう末尾を「…」で省略するCSS",
+    "entry": "text-truncation"
+  },
+  {
+    "id": "ja-v226",
+    "language": "ja",
+    "question": "カーソルを乗せるとパネルが奥行きを持って斜めに傾いて見えるやつ",
+    "entry": "three-d-tilt"
+  },
+  {
+    "id": "ja-v227",
+    "language": "ja",
+    "question": "保存完了の直後に画面の隅へ数秒だけ浮かんで自動で消える小さな通知",
+    "entry": "toast"
+  },
+  {
+    "id": "ja-v228",
+    "language": "ja",
+    "question": "太字や斜体みたいに隣り合うアイコンを押した状態のまま複数選べる部品",
+    "entry": "toggle-group"
+  },
+  {
+    "id": "ja-v229",
+    "language": "ja",
+    "question": "編集画面の上部にフォーマットや操作用のアイコンボタンを横に並べた帯",
+    "entry": "toolbar"
+  },
+  {
+    "id": "ja-v230",
+    "language": "ja",
+    "question": "Apple TVのホーム上部におすすめ作品を大きく見せる帯",
+    "entry": "top-shelf"
+  },
+  {
+    "id": "ja-v231",
+    "language": "ja",
+    "question": "処理の親子関係とミリ秒ごとの所要時間を横棒グラフの入れ子で見せる画面",
+    "entry": "trace-viewer"
+  },
+  {
+    "id": "ja-v232",
+    "language": "ja",
+    "question": "Macのアプリ左上に3つ並んでいる赤と黄と緑の丸い操作ボタン",
+    "entry": "traffic-lights"
+  },
+  {
+    "id": "ja-v233",
+    "language": "ja",
+    "question": "列の見出しを揃えたまま行をフォルダみたいに開閉して階層表示するUI",
+    "entry": "tree-grid"
+  },
+  {
+    "id": "ja-v234",
+    "language": "ja",
+    "question": "注釈から本文と大見出しまで一定の比率で文字サイズを揃える段階表",
+    "entry": "type-scale"
+  },
+  {
+    "id": "ja-v235",
+    "language": "ja",
+    "question": "太さや斜体まで共通のデザイン思想で統一された文字のファミリー全体",
+    "entry": "typeface"
+  },
+  {
+    "id": "ja-v236",
+    "language": "ja",
+    "question": "チャットAIの返事みたいに文字が1文字ずつカタカタ打たれて出る演出",
+    "entry": "typewriter"
+  },
+  {
+    "id": "ja-v237",
+    "language": "ja",
+    "question": "入力途中のフォームを閉じようとしたときに消えてよいか止めてくれる警告",
+    "entry": "unsaved-changes-guard"
+  },
+  {
+    "id": "ja-v238",
+    "language": "ja",
+    "question": "ジオシティーズ風の星空背景と訪問カウンターが並ぶ90年代Web作風",
+    "entry": "vernacular-web"
+  },
+  {
+    "id": "ja-v239",
+    "language": "ja",
+    "question": "一覧のサムネイルを押すと次の詳細画面の大きな画像へ滑らかに変形する動き",
+    "entry": "view-transition"
+  },
+  {
+    "id": "ja-v240",
+    "language": "ja",
+    "question": "スマホでPC版が縮小表示されないよう端末幅に合わせるHTMLの記述",
+    "entry": "viewport-meta"
+  },
+  {
+    "id": "ja-v241",
+    "language": "ja",
+    "question": "スマホで電話番号やメール形式に合わせてキー配列が変わる画面内タッチ盤",
+    "entry": "virtual-keyboard"
+  },
+  {
+    "id": "ja-v242",
+    "language": "ja",
+    "question": "操作直後に進捗や完了を即座に見せて不安をなくすUX原則",
+    "entry": "visibility-of-system-status"
+  },
+  {
+    "id": "ja-v243",
+    "language": "ja",
+    "question": "Googleの右上にある3×3の小さな四角が並んだアプリ切り替えボタン",
+    "entry": "waffle-menu"
+  },
+  {
+    "id": "ja-v244",
+    "language": "ja",
+    "question": "装飾を排して太い黒枠と原色とむき出しのHTML感で作る尖ったサイト表現",
+    "entry": "web-brutalism"
+  },
+  {
+    "id": "ja-v245",
+    "language": "ja",
+    "question": "アプリを開かずにホーム画面上で天気や予定をひと目で確認できる小窓",
+    "entry": "widget"
+  },
+  {
+    "id": "ja-v246",
+    "language": "ja",
+    "question": "PCで複数アプリを同時に開いて重ねたり端を掴んで広げたりする枠",
+    "entry": "window"
+  },
+  {
+    "id": "ja-v247",
+    "language": "ja",
+    "question": "長いURLや英単語が枠をはみ出さないよう途中で改行できるようにするCSS",
+    "entry": "word-break"
+  },
+  {
+    "id": "ja-v248",
+    "language": "ja",
+    "question": "文字同士ではなく英単語と英単語のあいだの隙間だけを広げるCSS",
+    "entry": "word-spacing"
+  },
+  {
+    "id": "ja-v249",
+    "language": "ja",
+    "question": "2000年頃のメタリックな銀色や半透明プラっぽい近未来デザイン",
+    "entry": "y2k-digital-aesthetic"
+  },
+  {
+    "id": "ja-v250",
+    "language": "ja",
+    "question": "左上から右上へ見て斜め下に降りて右下へ流れる視線の動きを活かす配置",
+    "entry": "z-pattern"
   }
 ]

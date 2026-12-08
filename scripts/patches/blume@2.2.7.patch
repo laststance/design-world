@@ -1787,10 +1787,10 @@ index 46ae4afb41debb64c86f163ed05950a942fe4f18..9610f610b13f5cdcb4f3aa0c2a317e6a
   * A run of Latin letters and the marks on them (lowercase İ is i plus a
 diff --git a/src/search/meaning.ts b/src/search/meaning.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..2677ff3c686ec7a73c9ab238d5b072709bd58593
+index 0000000000000000000000000000000000000000..cd824a14a2f4f13d2f2f7dfccfd3c3b62e4360d1
 --- /dev/null
 +++ b/src/search/meaning.ts
-@@ -0,0 +1,847 @@
+@@ -0,0 +1,1425 @@
 +/**
 + * The meaning layer of the search: a static table of word vectors, a Unigram
 + * tokenizer that cuts a text into the pieces of the table, the mean of their
@@ -2293,18 +2293,48 @@ index 0000000000000000000000000000000000000000..2677ff3c686ec7a73c9ab238d5b07270
 +/** The entry whose closeness in meaning marks the foot of the scale: the 20th best, which scores 0. */
 +const SCALE_FOOT = 20;
 +
++/**
++ * An entry's page address (`/atlas/<area>/<id>`). Non-entry pages (decisions, systems, galleries, picks, exhibitions,
++ * about, index pages) also carry meaning vectors (#353), so entry-only scaling and Japanese non-entry pinning tell
++ * entries apart from non-entry pages by route shape (falling back to all routes in synthetic unit tests with none).
++ */
++const ENTRY_ROUTE = /^\/atlas\/[^/]+\/[^/]+$/u;
++
 +/** The foot of a scale of the entries' scores (the 20th best, which scores 0) and its span to the best. */
-+const scaleOf = (scores: Float32Array): { foot: number; span: number } => {
-+  const ordered = [...scores].toSorted((a, b) => b - a);
++const scaleOf = (
++  scores: Float32Array,
++  routes?: readonly string[]
++): { foot: number; span: number } => {
++  let values: number[];
++  // Compute the scale over Atlas entries alone when present so non-entry pages never shift entry-vs-entry scaling
++  if (routes !== undefined && routes.length === scores.length) {
++    values = [];
++    for (let index = 0; index < routes.length; index += 1) {
++      if (ENTRY_ROUTE.test(routes[index] ?? "")) {
++        values.push(scores[index] ?? 0);
++      }
++    }
++    if (values.length === 0) {
++      values = [...scores];
++    }
++  } else {
++    values = [...scores];
++  }
++  const ordered = values.toSorted((a, b) => b - a);
 +  const foot = ordered[Math.min(SCALE_FOOT, ordered.length) - 1] ?? 0;
 +  const top = ordered[0] ?? 0;
 +  return { foot, span: Math.max(top - foot, 1e-9) };
 +};
 +
-+/** The entries' scores on the scale of {@link scaleOf}: 0 at the 20th best and below, 1 at the best. */
-+const scaledFromFoot = (scores: Float32Array): Float32Array => {
-+  const { foot, span } = scaleOf(scores);
-+  return Float32Array.from(scores, (score) => Math.max(0, (score - foot) / span));
++/** The scores on the scale of {@link scaleOf}: 0 at the 20th-best entry and below, clamped at 1 at the best entry. */
++const scaledFromFoot = (
++  scores: Float32Array,
++  routes?: readonly string[]
++): Float32Array => {
++  const { foot, span } = scaleOf(scores, routes);
++  return Float32Array.from(scores, (score) =>
++    Math.min(1, Math.max(0, (score - foot) / span))
++  );
 +};
 +
 +/** What the fusion needs of a page the words found. */
@@ -2351,13 +2381,13 @@ index 0000000000000000000000000000000000000000..2677ff3c686ec7a73c9ab238d5b07270
 +    return [];
 +  }
 +  const largest = Math.max(...words.map((page) => page.value), Number.MIN_VALUE);
-+  const { foot, span } = scaleOf(scores);
++  const { foot, span } = scaleOf(scores, routes);
 +  const entryOf = new Map(routes.map((route, index) => [route, index]));
 +  const meaningOf = (route: string): number => {
 +    const index = entryOf.get(route);
 +    return index === undefined
 +      ? 0
-+      : Math.max(0, ((scores[index] ?? 0) - foot) / span);
++      : Math.min(1, Math.max(0, ((scores[index] ?? 0) - foot) / span));
 +  };
 +  return words
 +    .map((page, place) => ({
@@ -2429,41 +2459,506 @@ index 0000000000000000000000000000000000000000..2677ff3c686ec7a73c9ab238d5b07270
 +export const holdsJapanese = (term: string): boolean =>
 +  JAPANESE_CHARACTER.test(term);
 +
-+/** What the late interaction needs of each piece, made once for each meaning data: the inverse of its int8 row's length, its vector's length, and the pieces the entries' texts use. */
++/** Encodes a non-negative integer as unsigned LEB128 for the inline Wasm SIMD kernel. */
++const uleb = (value: number): number[] => {
++  const bytes: number[] = [];
++  let remaining = value >>> 0;
++  do {
++    let byte = remaining & 0x7f;
++    remaining >>>= 7;
++    if (remaining !== 0) {
++      byte |= 0x80;
++    }
++    bytes.push(byte);
++  } while (remaining !== 0);
++  return bytes;
++};
++
++/** Wraps one WebAssembly binary section with its id and byte length. */
++const wasmSection = (id: number, body: number[]): number[] => [
++  id,
++  ...uleb(body.length),
++  ...body,
++];
++
++/** Encodes an ASCII name for WebAssembly imports and exports. */
++const wasmName = (text: string): number[] => [
++  ...uleb(text.length),
++  ...Array.from(text, (ch) => ch.charCodeAt(0)),
++];
++
++/**
++ * Builds the 766-byte WebAssembly Fixed-Width SIMD kernel that runs the two
++ * inner loops of {@link lateInteractionOf} four query pieces at a time:
++ * - `d`: widens each 16 bytes of the contiguous int8 `usedTable` once and
++ *   accumulates four int8 dot products via `i32x4.dot_i16x8_s` against four
++ *   int16 query rows, storing four `Float32` cosines per used piece.
++ * - `b`: scans each entry text's remapped slot indices and tracks the four
++ *   running maximum cosines with branchless `f32x4.pmax`, accumulating the
++ *   weighted scores into `Float64` sums.
++ */
++const buildLateInteractionSimdWasm = (): Uint8Array => {
++  const I32 = 0x7f;
++  const F32 = 0x7d;
++  const F64 = 0x7c;
++  const V128 = 0x7b;
++  const localGet = (i: number): number[] => [0x20, ...uleb(i)];
++  const localSet = (i: number): number[] => [0x21, ...uleb(i)];
++  const localTee = (i: number): number[] => [0x22, ...uleb(i)];
++  const i32Const = (n: number): number[] => [0x41, ...uleb(n)];
++  const i32Load = (offset: number): number[] => [0x28, 0x02, ...uleb(offset)];
++  const i32Load16u = (offset: number): number[] => [0x2f, 0x01, ...uleb(offset)];
++  const f32Load = (offset: number): number[] => [0x2a, 0x02, ...uleb(offset)];
++  const f64Load = (offset: number): number[] => [0x2b, 0x03, ...uleb(offset)];
++  const f32Store = (offset: number): number[] => [0x38, 0x02, ...uleb(offset)];
++  const f64Store = (offset: number): number[] => [0x39, 0x03, ...uleb(offset)];
++  const v128Load = (offset: number): number[] => [0xfd, 0x00, 0x00, ...uleb(offset)];
++  const v128Zero = [0xfd, 0x0c, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
++  const i16x8ExtLowI8 = [0xfd, ...uleb(0x87)];
++  const i16x8ExtHighI8 = [0xfd, ...uleb(0x88)];
++  const i32x4DotI16 = [0xfd, ...uleb(0xba)];
++  const i32x4Add = [0xfd, ...uleb(0xae)];
++  const i32x4Extract = (lane: number): number[] => [0xfd, 0x1b, lane];
++  const f32x4Pmax = [0xfd, ...uleb(0xeb)];
++  const f32x4Extract = (lane: number): number[] => [0xfd, 0x1f, lane];
++  const hsumToF32 = (acc: number): number[] => [
++    ...localGet(acc), ...i32x4Extract(0),
++    ...localGet(acc), ...i32x4Extract(1), 0x6a,
++    ...localGet(acc), ...i32x4Extract(2), 0x6a,
++    ...localGet(acc), ...i32x4Extract(3), 0x6a,
++    0xb2, // f32.convert_i32_s
++  ];
++  const dotAccum = (qBase: number, acc: number): number[] => [
++    ...localGet(acc),
++    ...localGet(24),
++    ...localGet(qBase), ...localGet(17), 0x6a, ...v128Load(0),
++    ...i32x4DotI16,
++    ...i32x4Add,
++    ...localGet(25),
++    ...localGet(qBase), ...localGet(17), 0x6a, ...v128Load(16),
++    ...i32x4DotI16,
++    ...i32x4Add,
++    ...localSet(acc),
++  ];
++  const storeCos = (outOff: number, acc: number, invParam: number): number[] => [
++    ...localGet(3),
++    ...hsumToF32(acc),
++    ...localGet(invParam), 0x94,
++    ...localGet(18), 0x94,
++    ...f32Store(outOff),
++  ];
++  // d(uPtr, qPtr, uInvPtr, outPtr, usedCount, dim, inv0, inv1, inv2, inv3)
++  const dotBody = [
++    ...uleb(3), ...uleb(8), I32, ...uleb(1), F32, ...uleb(7), V128,
++    ...localGet(5), ...i32Const(1), 0x74, ...localTee(13),
++    ...localGet(1), 0x6a, ...localTee(14),
++    ...localGet(13), 0x6a, ...localTee(15),
++    ...localGet(13), 0x6a, ...localSet(16),
++    ...localGet(0), ...localSet(12),
++    ...i32Const(0), ...localSet(10),
++    0x02, 0x40,
++    0x03, 0x40,
++      ...localGet(10), ...localGet(4), 0x49, 0x45, 0x0d, 0x01,
++      ...v128Zero, ...localSet(19),
++      ...v128Zero, ...localSet(20),
++      ...v128Zero, ...localSet(21),
++      ...v128Zero, ...localSet(22),
++      ...i32Const(0), ...localSet(11),
++      ...i32Const(0), ...localSet(17),
++      0x03, 0x40,
++        ...localGet(12), ...localGet(11), 0x6a, ...v128Load(0), ...localTee(23),
++        ...i16x8ExtLowI8, ...localSet(24),
++        ...localGet(23), ...i16x8ExtHighI8, ...localSet(25),
++        ...dotAccum(1, 19),
++        ...dotAccum(14, 20),
++        ...dotAccum(15, 21),
++        ...dotAccum(16, 22),
++        ...localGet(17), ...i32Const(32), 0x6a, ...localSet(17),
++        ...localGet(11), ...i32Const(16), 0x6a, ...localTee(11),
++        ...localGet(5), 0x49, 0x0d, 0x00,
++      0x0b,
++      ...localGet(2), ...f32Load(0), ...localSet(18),
++      ...storeCos(0, 19, 6),
++      ...storeCos(4, 20, 7),
++      ...storeCos(8, 21, 8),
++      ...storeCos(12, 22, 9),
++      ...localGet(12), ...localGet(5), 0x6a, ...localSet(12),
++      ...localGet(2), ...i32Const(4), 0x6a, ...localSet(2),
++      ...localGet(3), ...i32Const(16), 0x6a, ...localSet(3),
++      ...localGet(10), ...i32Const(1), 0x6a, ...localSet(10),
++      0x0c, 0x00,
++    0x0b,
++    0x0b,
++    0x0b,
++  ];
++  // b(bagOffsetsPtr, flatSlotsPtr, cosines4Ptr, sumsPtr, bagCount, w0, w1, w2, w3)
++  const bagBody = [
++    ...uleb(2), ...uleb(3), I32, ...uleb(1), V128,
++    ...i32Const(0), ...localSet(9),
++    0x02, 0x40,
++    0x03, 0x40,
++      ...localGet(9), ...localGet(4), 0x49, 0x45, 0x0d, 0x01,
++      ...localGet(0), ...i32Load(0), ...localSet(10),
++      ...localGet(0), ...i32Load(4), ...localSet(11),
++      ...v128Zero, ...localSet(12),
++      0x02, 0x40,
++      0x03, 0x40,
++        ...localGet(10), ...localGet(11), 0x49, 0x45, 0x0d, 0x01,
++        ...localGet(12),
++        ...localGet(1), ...localGet(10), ...i32Const(1), 0x74, 0x6a, ...i32Load16u(0),
++        ...i32Const(4), 0x74, ...localGet(2), 0x6a, ...v128Load(0),
++        ...f32x4Pmax,
++        ...localSet(12),
++        ...localGet(10), ...i32Const(1), 0x6a, ...localSet(10),
++        0x0c, 0x00,
++      0x0b,
++      0x0b,
++      ...localGet(3),
++      ...localGet(3), ...f64Load(0),
++      ...localGet(5), ...localGet(12), ...f32x4Extract(0), 0xbb, 0xa2, 0xa0,
++      ...localGet(6), ...localGet(12), ...f32x4Extract(1), 0xbb, 0xa2, 0xa0,
++      ...localGet(7), ...localGet(12), ...f32x4Extract(2), 0xbb, 0xa2, 0xa0,
++      ...localGet(8), ...localGet(12), ...f32x4Extract(3), 0xbb, 0xa2, 0xa0,
++      ...f64Store(0),
++      ...localGet(0), ...i32Const(4), 0x6a, ...localSet(0),
++      ...localGet(3), ...i32Const(8), 0x6a, ...localSet(3),
++      ...localGet(9), ...i32Const(1), 0x6a, ...localSet(9),
++      0x0c, 0x00,
++    0x0b,
++    0x0b,
++    0x0b,
++  ];
++  const type0 = [0x60, ...uleb(10), I32, I32, I32, I32, I32, I32, F32, F32, F32, F32, 0x00];
++  const type1 = [0x60, ...uleb(9), I32, I32, I32, I32, I32, F64, F64, F64, F64, 0x00];
++  return new Uint8Array([
++    0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00,
++    ...wasmSection(1, [...uleb(2), ...type0, ...type1]),
++    ...wasmSection(2, [...uleb(1), ...wasmName("e"), ...wasmName("m"), 0x02, 0x00, ...uleb(1)]),
++    ...wasmSection(3, [...uleb(2), 0, 1]),
++    ...wasmSection(7, [...uleb(2), ...wasmName("d"), 0x00, 0, ...wasmName("b"), 0x00, 1]),
++    ...wasmSection(10, [
++      ...uleb(2),
++      ...uleb(dotBody.length), ...dotBody,
++      ...uleb(bagBody.length), ...bagBody,
++    ]),
++  ]);
++};
++
++/** Compiled Wasm SIMD module, built once on first use; `null` when the runtime lacks Wasm SIMD. */
++let simdWasmModule: WebAssembly.Module | null | undefined;
++
++/** Returns the compiled Wasm SIMD module, or `null` when unavailable. */
++const lateInteractionSimdModule = (): WebAssembly.Module | null => {
++  if (simdWasmModule !== undefined) {
++    return simdWasmModule;
++  }
++  try {
++    if (typeof WebAssembly === "undefined") {
++      simdWasmModule = null;
++      return null;
++    }
++    const bytes = buildLateInteractionSimdWasm();
++    simdWasmModule = WebAssembly.validate(bytes)
++      ? new WebAssembly.Module(bytes)
++      : null;
++  } catch {
++    simdWasmModule = null;
++  }
++  return simdWasmModule;
++};
++
++/** The linear-memory workspace for the Wasm SIMD path of {@link lateInteractionOf}. */
++interface SimdWorkspace {
++  readonly bag4: (
++    bagOffsetsPtr: number,
++    flatSlotsPtr: number,
++    cosines4Ptr: number,
++    sumsPtr: number,
++    bagCount: number,
++    w0: number,
++    w1: number,
++    w2: number,
++    w3: number
++  ) => void;
++  readonly bagOffsetsPtr: number;
++  readonly dot4: (
++    uPtr: number,
++    qPtr: number,
++    uInvPtr: number,
++    outPtr: number,
++    usedCount: number,
++    dim: number,
++    inv0: number,
++    inv1: number,
++    inv2: number,
++    inv3: number
++  ) => void;
++  readonly flatSlotsPtr: number;
++  readonly outPtr: number;
++  readonly qBuf: Int16Array;
++  readonly qPtr: number;
++  readonly sums: Float64Array;
++  readonly sumsPtr: number;
++  readonly uInvPtr: number;
++  readonly uPtr: number;
++}
++
++/**
++ * What the late interaction needs of each piece, made once for each meaning data:
++ * the inverse of its int8 row's length, its vector's length, the contiguous table
++ * of the pieces the entries' texts use, the flattened bag slot indices, and the
++ * Wasm SIMD workspace when the runtime supports it and `dim` is a multiple of 16.
++ */
 +interface PieceLengths {
++  readonly bagOffsets: Int32Array;
++  readonly cosines4: Float32Array;
++  readonly flatSlots: Uint16Array;
 +  readonly inverse: Float64Array;
 +  readonly length: Float32Array;
-+  readonly used: Int32Array;
-+  readonly slotOf: Int32Array;
++  readonly simd: SimdWorkspace | null;
++  readonly usedCount: number;
++  readonly usedInverse: Float64Array;
++  readonly usedTable: Int8Array;
 +}
 +
 +const pieceLengths = new WeakMap<MeaningData, PieceLengths>();
 +
-+/** Measures the pieces' lengths once for each meaning data, the first time a question asks for the late interaction. */
++/** Rounds a byte offset up to a 16-byte SIMD boundary. */
++const align16 = (bytes: number): number => (bytes + 15) & ~15;
++
++/** Measures the pieces' lengths and builds the contiguous late-interaction tables once for each meaning data. */
 +const pieceLengthsOf = (data: MeaningData): PieceLengths => {
 +  const known = pieceLengths.get(data);
 +  if (known) {
 +    return known;
 +  }
 +  const { bagPieces, dim, scales, table } = data;
-+  const inverse = new Float64Array(scales.length);
-+  const length = new Float32Array(scales.length);
-+  for (let piece = 0; piece < scales.length; piece += 1) {
++  const pieceCount = scales.length;
++  const inverse = new Float64Array(pieceCount);
++  const length = new Float32Array(pieceCount);
++  for (let piece = 0; piece < pieceCount; piece += 1) {
 +    let sum = 0;
++    const offset = piece * dim;
 +    for (let at = 0; at < dim; at += 1) {
-+      sum += (table[piece * dim + at] ?? 0) ** 2;
++      const value = table[offset + at]!;
++      sum += value * value;
 +    }
-+    inverse[piece] = sum === 0 ? 0 : 1 / Math.sqrt(sum);
-+    length[piece] = Math.sqrt(sum) * (scales[piece] ?? 0);
++    const root = Math.sqrt(sum);
++    inverse[piece] = sum === 0 ? 0 : 1 / root;
++    length[piece] = root * scales[piece]!;
 +  }
-+  const used = Int32Array.from(new Set(bagPieces.flatMap((list) => [...list])));
-+  const slotOf = new Int32Array(scales.length).fill(-1);
-+  for (const [slot, piece] of used.entries()) {
-+    slotOf[piece] = slot;
++  const seen = new Uint8Array(pieceCount);
++  let usedCount = 0;
++  let totalBagEntries = 0;
++  for (let list = 0; list < bagPieces.length; list += 1) {
++    const pieces = bagPieces[list]!;
++    totalBagEntries += pieces.length;
++    for (let at = 0; at < pieces.length; at += 1) {
++      const piece = pieces[at]!;
++      if (seen[piece] === 0) {
++        seen[piece] = 1;
++        usedCount += 1;
++      }
++    }
 +  }
-+  const made = { inverse, length, slotOf, used };
++  const slotOf = new Int32Array(pieceCount).fill(-1);
++  const usedTable = new Int8Array(usedCount * dim);
++  const usedInverse = new Float64Array(usedCount);
++  let slot = 0;
++  for (let piece = 0; piece < pieceCount; piece += 1) {
++    if (seen[piece] === 1) {
++      slotOf[piece] = slot;
++      usedInverse[slot] = inverse[piece]!;
++      usedTable.set(table.subarray(piece * dim, piece * dim + dim), slot * dim);
++      slot += 1;
++    }
++  }
++  const bagOffsets = new Int32Array(bagPieces.length + 1);
++  const flatSlots = new Uint16Array(totalBagEntries);
++  let cursor = 0;
++  for (let list = 0; list < bagPieces.length; list += 1) {
++    bagOffsets[list] = cursor;
++    const pieces = bagPieces[list]!;
++    for (let at = 0; at < pieces.length; at += 1) {
++      flatSlots[cursor] = slotOf[pieces[at]!]!;
++      cursor += 1;
++    }
++  }
++  bagOffsets[bagPieces.length] = cursor;
++  let simd: SimdWorkspace | null = null;
++  const module =
++    dim > 0 && dim % 16 === 0 && usedCount > 0 && bagPieces.length > 0
++      ? lateInteractionSimdModule()
++      : null;
++  if (module !== null) {
++    try {
++      const uPtr = 0;
++      const qPtr = align16(usedCount * dim);
++      const uInvPtr = qPtr + align16(4 * dim * 2);
++      const outPtr = uInvPtr + align16(usedCount * 4);
++      const bagOffsetsPtr = outPtr + align16(usedCount * 16);
++      const flatSlotsPtr = bagOffsetsPtr + align16((bagPieces.length + 1) * 4);
++      const sumsPtr = flatSlotsPtr + align16(totalBagEntries * 2);
++      const totalBytes = sumsPtr + align16(bagPieces.length * 8);
++      const memory = new WebAssembly.Memory({
++        initial: Math.max(1, Math.ceil(totalBytes / 65536)),
++      });
++      const instance = new WebAssembly.Instance(module, { e: { m: memory } });
++      const buffer = memory.buffer;
++      new Int8Array(buffer, uPtr, usedCount * dim).set(usedTable);
++      const wasmInv = new Float32Array(buffer, uInvPtr, usedCount);
++      for (let i = 0; i < usedCount; i += 1) {
++        wasmInv[i] = usedInverse[i]!;
++      }
++      new Int32Array(buffer, bagOffsetsPtr, bagPieces.length + 1).set(bagOffsets);
++      new Uint16Array(buffer, flatSlotsPtr, totalBagEntries).set(flatSlots);
++      simd = {
++        bag4: instance.exports["b"] as SimdWorkspace["bag4"],
++        bagOffsetsPtr,
++        dot4: instance.exports["d"] as SimdWorkspace["dot4"],
++        flatSlotsPtr,
++        outPtr,
++        qBuf: new Int16Array(buffer, qPtr, 4 * dim),
++        qPtr,
++        sums: new Float64Array(buffer, sumsPtr, bagPieces.length),
++        sumsPtr,
++        uInvPtr,
++        uPtr,
++      };
++    } catch {
++      simd = null;
++    }
++  }
++  const made: PieceLengths = {
++    bagOffsets,
++    cosines4: new Float32Array(simd === null ? usedCount * 4 : 0),
++    flatSlots,
++    inverse,
++    length,
++    simd,
++    usedCount,
++    usedInverse,
++    usedTable: simd === null ? usedTable : new Int8Array(0),
++  };
 +  pieceLengths.set(data, made);
 +  return made;
++};
++
++/** Pure-JS four-way blocked fallback for {@link lateInteractionOf} when Wasm SIMD is unavailable or `dim % 16 !== 0`. */
++const lateInteractionScalar = (
++  data: MeaningData,
++  prep: PieceLengths,
++  pieces: readonly number[],
++  weights: readonly number[],
++  sums: Float64Array
++): void => {
++  const { bagPieces, dim, table } = data;
++  const { bagOffsets, cosines4, flatSlots, inverse, usedCount, usedInverse, usedTable } = prep;
++  const bagCount = bagPieces.length;
++  const qCount = pieces.length;
++  const dim4 = dim & ~3;
++  let q = 0;
++  for (; q + 3 < qCount; q += 4) {
++    const p0 = pieces[q]!;
++    const p1 = pieces[q + 1]!;
++    const p2 = pieces[q + 2]!;
++    const p3 = pieces[q + 3]!;
++    const o0 = p0 * dim;
++    const o1 = p1 * dim;
++    const o2 = p2 * dim;
++    const o3 = p3 * dim;
++    const inv0 = inverse[p0]!;
++    const inv1 = inverse[p1]!;
++    const inv2 = inverse[p2]!;
++    const inv3 = inverse[p3]!;
++    for (let slot = 0; slot < usedCount; slot += 1) {
++      const uOff = slot * dim;
++      let d0 = 0;
++      let d1 = 0;
++      let d2 = 0;
++      let d3 = 0;
++      let at = 0;
++      for (; at < dim4; at += 4) {
++        const u0 = usedTable[uOff + at]!;
++        const u1 = usedTable[uOff + at + 1]!;
++        const u2 = usedTable[uOff + at + 2]!;
++        const u3 = usedTable[uOff + at + 3]!;
++        d0 += table[o0 + at]! * u0 + table[o0 + at + 1]! * u1 + table[o0 + at + 2]! * u2 + table[o0 + at + 3]! * u3;
++        d1 += table[o1 + at]! * u0 + table[o1 + at + 1]! * u1 + table[o1 + at + 2]! * u2 + table[o1 + at + 3]! * u3;
++        d2 += table[o2 + at]! * u0 + table[o2 + at + 1]! * u1 + table[o2 + at + 2]! * u2 + table[o2 + at + 3]! * u3;
++        d3 += table[o3 + at]! * u0 + table[o3 + at + 1]! * u1 + table[o3 + at + 2]! * u2 + table[o3 + at + 3]! * u3;
++      }
++      for (; at < dim; at += 1) {
++        const u = usedTable[uOff + at]!;
++        d0 += table[o0 + at]! * u;
++        d1 += table[o1 + at]! * u;
++        d2 += table[o2 + at]! * u;
++        d3 += table[o3 + at]! * u;
++      }
++      const uInv = usedInverse[slot]!;
++      const cOff = slot * 4;
++      cosines4[cOff] = d0 * inv0 * uInv;
++      cosines4[cOff + 1] = d1 * inv1 * uInv;
++      cosines4[cOff + 2] = d2 * inv2 * uInv;
++      cosines4[cOff + 3] = d3 * inv3 * uInv;
++    }
++    const w0 = weights[q]!;
++    const w1 = weights[q + 1]!;
++    const w2 = weights[q + 2]!;
++    const w3 = weights[q + 3]!;
++    for (let list = 0; list < bagCount; list += 1) {
++      const start = bagOffsets[list]!;
++      const end = bagOffsets[list + 1]!;
++      let b0 = 0;
++      let b1 = 0;
++      let b2 = 0;
++      let b3 = 0;
++      for (let at = start; at < end; at += 1) {
++        const cOff = flatSlots[at]! * 4;
++        const c0 = cosines4[cOff]!;
++        const c1 = cosines4[cOff + 1]!;
++        const c2 = cosines4[cOff + 2]!;
++        const c3 = cosines4[cOff + 3]!;
++        if (c0 > b0) b0 = c0;
++        if (c1 > b1) b1 = c1;
++        if (c2 > b2) b2 = c2;
++        if (c3 > b3) b3 = c3;
++      }
++      sums[list] = sums[list]! + w0 * b0 + w1 * b1 + w2 * b2 + w3 * b3;
++    }
++  }
++  for (; q < qCount; q += 1) {
++    const piece = pieces[q]!;
++    const weight = weights[q]!;
++    const pOff = piece * dim;
++    const pInv = inverse[piece]!;
++    for (let slot = 0; slot < usedCount; slot += 1) {
++      const uOff = slot * dim;
++      let dot = 0;
++      let at = 0;
++      for (; at < dim4; at += 4) {
++        dot +=
++          table[pOff + at]! * usedTable[uOff + at]! +
++          table[pOff + at + 1]! * usedTable[uOff + at + 1]! +
++          table[pOff + at + 2]! * usedTable[uOff + at + 2]! +
++          table[pOff + at + 3]! * usedTable[uOff + at + 3]!;
++      }
++      for (; at < dim; at += 1) {
++        dot += table[pOff + at]! * usedTable[uOff + at]!;
++      }
++      cosines4[slot] = dot * pInv * usedInverse[slot]!;
++    }
++    for (let list = 0; list < bagCount; list += 1) {
++      const start = bagOffsets[list]!;
++      const end = bagOffsets[list + 1]!;
++      let best = 0;
++      for (let at = start; at < end; at += 1) {
++        const cosine = cosines4[flatSlots[at]!]!;
++        if (cosine > best) best = cosine;
++      }
++      sums[list] = sums[list]! + weight * best;
++    }
++  }
 +};
 +
 +/**
@@ -2475,39 +2970,111 @@ index 0000000000000000000000000000000000000000..2677ff3c686ec7a73c9ab238d5b07270
 + */
 +const lateInteractionOf = (data: MeaningData, text: string): Float32Array[] => {
 +  const { bagPieces, dim, routes, table } = data;
-+  const { inverse, length, slotOf, used } = pieceLengthsOf(data);
-+  const sums = new Float64Array(bagPieces.length);
-+  const weightOf = new Map<number, number>();
++  const prep = pieceLengthsOf(data);
++  const { inverse, length, simd, usedCount } = prep;
++  const bagCount = bagPieces.length;
++  const pieces: number[] = [];
++  const weights: number[] = [];
++  const positionOf = new Map<number, number>();
 +  let total = 0;
 +  // A piece typed twice weighs twice
 +  for (const piece of tokenizeMeaning(data.unigram, text)) {
-+    weightOf.set(piece, (weightOf.get(piece) ?? 0) + (length[piece] ?? 0));
-+    total += length[piece] ?? 0;
-+  }
-+  const cosines = new Float64Array(used.length);
-+  for (const [piece, weight] of weightOf) {
-+    // The cosine of the question's piece with each piece the entries use
-+    for (const [slot, other] of used.entries()) {
-+      let dot = 0;
-+      for (let at = 0; at < dim; at += 1) {
-+        dot += (table[piece * dim + at] ?? 0) * (table[other * dim + at] ?? 0);
-+      }
-+      cosines[slot] = dot * (inverse[piece] ?? 0) * (inverse[other] ?? 0);
-+    }
-+    // Each text's closest piece to it, and never below 0
-+    for (const [list, pieces] of bagPieces.entries()) {
-+      let best = -1;
-+      for (const other of pieces) {
-+        best = Math.max(best, cosines[slotOf[other] ?? 0] ?? -1);
-+      }
-+      sums[list] = (sums[list] ?? 0) + weight * Math.max(0, best);
++    const weight = length[piece] ?? 0;
++    total += weight;
++    const position = positionOf.get(piece);
++    if (position === undefined) {
++      positionOf.set(piece, pieces.length);
++      pieces.push(piece);
++      weights.push(weight);
++    } else {
++      weights[position] = weights[position]! + weight;
 +    }
 +  }
-+  return Array.from({ length: MEANING_BAGS }, (_, bag) =>
-+    Float32Array.from(routes, (_route, entry) =>
-+      total === 0 ? 0 : (sums[entry * MEANING_BAGS + bag] ?? 0) / total
-+    )
++  const routeCount = routes.length;
++  const result = Array.from(
++    { length: MEANING_BAGS },
++    () => new Float32Array(routeCount)
 +  );
++  if (total === 0 || usedCount === 0 || bagCount === 0) {
++    return result;
++  }
++  let sums: Float64Array;
++  if (simd !== null) {
++    sums = simd.sums;
++    sums.fill(0);
++    const {
++      bag4,
++      bagOffsetsPtr,
++      dot4,
++      flatSlotsPtr,
++      outPtr,
++      qBuf,
++      qPtr,
++      sumsPtr,
++      uInvPtr,
++      uPtr,
++    } = simd;
++    const copyQueryRow = (rowIndex: number, piece: number): void => {
++      const srcOffset = piece * dim;
++      const dstOffset = rowIndex * dim;
++      for (let at = 0; at < dim; at += 1) {
++        qBuf[dstOffset + at] = table[srcOffset + at]!;
++      }
++    };
++    for (let q = 0; q < pieces.length; q += 4) {
++      const p0 = pieces[q]!;
++      const has1 = q + 1 < pieces.length;
++      const has2 = q + 2 < pieces.length;
++      const has3 = q + 3 < pieces.length;
++      const p1 = has1 ? pieces[q + 1]! : p0;
++      const p2 = has2 ? pieces[q + 2]! : p0;
++      const p3 = has3 ? pieces[q + 3]! : p0;
++      copyQueryRow(0, p0);
++      if (has1) {
++        copyQueryRow(1, p1);
++      }
++      if (has2) {
++        copyQueryRow(2, p2);
++      }
++      if (has3) {
++        copyQueryRow(3, p3);
++      }
++      dot4(
++        uPtr,
++        qPtr,
++        uInvPtr,
++        outPtr,
++        usedCount,
++        dim,
++        inverse[p0]!,
++        has1 ? inverse[p1]! : 0,
++        has2 ? inverse[p2]! : 0,
++        has3 ? inverse[p3]! : 0
++      );
++      bag4(
++        bagOffsetsPtr,
++        flatSlotsPtr,
++        outPtr,
++        sumsPtr,
++        bagCount,
++        weights[q]!,
++        has1 ? weights[q + 1]! : 0,
++        has2 ? weights[q + 2]! : 0,
++        has3 ? weights[q + 3]! : 0
++      );
++    }
++  } else {
++    sums = new Float64Array(bagCount);
++    lateInteractionScalar(data, prep, pieces, weights, sums);
++  }
++  const invTotal = 1 / total;
++  for (let entry = 0; entry < routeCount; entry += 1) {
++    const base = entry * MEANING_BAGS;
++    for (let bag = 0; bag < MEANING_BAGS; bag += 1) {
++      result[bag]![entry] = sums[base + bag]! * invTotal;
++    }
++  }
++  return result;
 +};
 +
 +/** Each of the {@link MEANING_BAGS} cosines of every entry with a question, each scaled as {@link scaledFromFoot} scales. */
@@ -2516,7 +3083,8 @@ index 0000000000000000000000000000000000000000..2677ff3c686ec7a73c9ab238d5b07270
 +    scaledFromFoot(
 +      Float32Array.from(data.routes, (_route, entry) =>
 +        bagCosineOf(data, query, entry * MEANING_BAGS + bag)
-+      )
++      ),
++      data.routes
 +    )
 +  );
 +
@@ -2563,7 +3131,9 @@ index 0000000000000000000000000000000000000000..2677ff3c686ec7a73c9ab238d5b07270
 +    return [...fused];
 +  }
 +  const cosines = scaledCosinesOf(data, query);
-+  const late = lateInteractionOf(data, term).map(scaledFromFoot);
++  const late = lateInteractionOf(data, term).map((scores) =>
++    scaledFromFoot(scores, data.routes)
++  );
 +  // The Japanese table's cosines and late interactions, of a Japanese question alone, read in lower case as its model reads
 +  const japaneseText = term.toLowerCase();
 +  const japaneseCosines =
@@ -2572,7 +3142,9 @@ index 0000000000000000000000000000000000000000..2677ff3c686ec7a73c9ab238d5b07270
 +      : [];
 +  const japaneseLate =
 +    isJapanese && japanese
-+      ? lateInteractionOf(japanese, japaneseText).map(scaledFromFoot)
++      ? lateInteractionOf(japanese, japaneseText).map((scores) =>
++          scaledFromFoot(scores, japanese.routes)
++        )
 +      : [];
 +  const japaneseEntryOf = new Map(
 +    (japanese?.routes ?? []).map((route, index) => [route, index])
@@ -2581,17 +3153,23 @@ index 0000000000000000000000000000000000000000..2677ff3c686ec7a73c9ab238d5b07270
 +  const placeOf = new Map(words.map((page, place) => [page.route, place]));
 +  const largest = Math.max(...words.map((page) => page.value), Number.MIN_VALUE);
 +  const weights = isJapanese ? RERANK_WEIGHTS_JAPANESE : RERANK_WEIGHTS;
++  // Synthetic tests use short routes like `/atlas/far`; on the real site, Atlas entries match ENTRY_ROUTE
++  const hasAtlasEntries = data.routes.some((route) => ENTRY_ROUTE.test(route));
 +  const head = fused.slice(0, RERANK_ROWS).map((route, index) => {
 +    const place = placeOf.get(route) ?? index;
 +    const page = words[place];
 +    const entry = entryOf.get(route);
++    const isEntry =
++      entry !== undefined && (hasAtlasEntries ? ENTRY_ROUTE.test(route) : true);
 +    let value =
 +      weights.words * ((page?.value ?? 0) / largest) +
 +      weights.place * Math.log1p(place);
-+    // A page that is no entry has no vector and no text: a weight of its own (an English question), or its place (a Japanese one)
-+    if (entry === undefined) {
-+      value += isJapanese ? 0 : RERANK_WEIGHTS.noEntry;
-+    } else {
++    // Keep round 11's non-entry prior on English questions while still adding any embedded meaning scores (#353)
++    if (!isEntry && !isJapanese) {
++      value += RERANK_WEIGHTS.noEntry;
++    }
++    // Every route with vectors (entries and non-entry pages) scores its cosines and late interactions
++    if (entry !== undefined) {
 +      for (let bag = 0; bag < MEANING_BAGS; bag += 1) {
 +        value +=
 +          (weights.cosines[bag] ?? 0) * (cosines[bag]?.[entry] ?? 0) +
@@ -2609,7 +3187,7 @@ index 0000000000000000000000000000000000000000..2677ff3c686ec7a73c9ab238d5b07270
 +        }
 +      }
 +    }
-+    return { index, isEntry: entry !== undefined, route, tier: page?.tier ?? 0, value };
++    return { index, isEntry, route, tier: page?.tier ?? 0, value };
 +  });
 +  const byReranker = (
 +    a: (typeof head)[number],

@@ -3,8 +3,11 @@ import { gzipSync } from 'node:zlib'
 
 import { expect, test } from 'vitest'
 
-import { loadCatalog } from '../../lib/catalog.ts'
-import { entryBagTexts } from '../../lib/search-meaning-entry-texts.ts'
+import { loadCatalog, shownPages } from '../../lib/catalog.ts'
+import {
+  entryBagTexts,
+  pageBagTexts,
+} from '../../lib/search-meaning-entry-texts.ts'
 import {
   JAPANESE_TABLE_FOLDER,
   TABLE_FOLDER,
@@ -95,16 +98,18 @@ test('cuts the phrases of every entry, in both languages, with fewer than one ch
   expect(phrases.length).toBeGreaterThan(18000)
 })
 
-test("keeps the pieces of the entries' texts, which the late interaction of the reranker reads, within 0.3 MB gzipped", () => {
+test("keeps the pieces of the entries' and non-entry pages' texts, which the late interaction of the reranker reads, within 0.3 MB gzipped", () => {
   // Arrange
   const table = readTableFiles()
+  const catalog = loadCatalog()
   const unigram = createUnigram(
     table.pieces.map(([piece]) => piece),
     table.pieces.map(([, score]) => score),
   )
-  const bagPieces = loadCatalog()
-    .entries.flatMap((entry) => entryBagTexts(entry))
-    .map((text) => bagPiecesOf(unigram, text))
+  const bagPieces = [
+    ...catalog.entries.flatMap((entry) => entryBagTexts(entry)),
+    ...shownPages(catalog).flatMap((page) => pageBagTexts(catalog, page)),
+  ].map((text) => bagPiecesOf(unigram, text))
   const empty = {
     bagScales: new Float32Array(0),
     bags: new Int8Array(0),
