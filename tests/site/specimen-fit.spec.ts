@@ -518,7 +518,7 @@ test(
 )
 
 test(
-  'the lone measures name four plain buttons that stand three and one and three narrow cards that stand two and one beside a card as wide as the row, and pass buttons that grow, a row of four, two by two, links in a line of text and a card that fills its row',
+  'the lone measures name four plain buttons that stand three and one, three narrow cards beside a wide card, and grids of five or seven equal cards leaving one alone, and pass buttons that grow, a row of four, two by two, a column of four, links in a line of text, a card that fills its row and balanced rows',
   { tag: '@chromium' },
   async ({ page }) => {
     // Arrange
@@ -539,8 +539,20 @@ test(
             `<section style="${style}; height: 60px; border: 1px solid #888; background: #222">A state</section>`,
         )
         .join('')
-    const gridOf = (inner: string): string =>
-      `<div style="display: grid; grid-template-columns: repeat(2, 150px); gap: 8px">${inner}</div>`
+    const gridOf = (inner: string, columns = 'repeat(2, 150px)'): string =>
+      `<div style="display: grid; grid-template-columns: ${columns}; gap: 8px">${inner}</div>`
+    const nCards = (count: number, lastStyle = ''): string =>
+      Array.from(
+        { length: count },
+        (_unused, index) =>
+          `<section style="${index === count - 1 ? lastStyle : ''}; height: 60px; border: 1px solid #888; background: #222">Card ${String(index + 1)}</section>`,
+      ).join('')
+    const balancedSeven = [4, 4, 4, 6, 6, 6, 6]
+      .map(
+        (span, index) =>
+          `<section style="grid-column: span ${String(span)}; height: 60px; border: 1px solid #888; background: #222">State ${String(index + 1)}</section>`,
+      )
+      .join('')
 
     // Act
     await page.setContent(rowOf(buttons(), '270px'))
@@ -553,6 +565,8 @@ test(
       `<div style="display: grid; grid-template-columns: repeat(2, 80px); gap: 8px">${buttons()}</div>`,
     )
     const twoByTwo = await fromPage(page, readLoneChoices)
+    await page.setContent(rowOf(buttons(), '90px'))
+    const oneColumn = await fromPage(page, readLoneChoices)
     await page.setContent(
       '<p style="width: 120px; font: 16px sans-serif">See <a href="#a">one</a>, <a href="#b">two</a>, <a href="#c">three</a> and <a href="#d">four</a>.</p>',
     )
@@ -561,15 +575,28 @@ test(
     const besideAWideCard = await fromPage(page, readLoneCards)
     await page.setContent(gridOf(cards('grid-column: 1 / -1')))
     const fillsItsRow = await fromPage(page, readLoneCards)
+    await page.setContent(gridOf(nCards(5)))
+    const fiveLone = await fromPage(page, readLoneCards)
+    await page.setContent(gridOf(nCards(5, 'grid-column: 1 / -1')))
+    const fiveFullLast = await fromPage(page, readLoneCards)
+    await page.setContent(gridOf(nCards(7), 'repeat(3, 150px)'))
+    const sevenLone = await fromPage(page, readLoneCards)
+    await page.setContent(gridOf(balancedSeven, 'repeat(12, 40px)'))
+    const sevenBalanced = await fromPage(page, readLoneCards)
 
     // Assert
     expect(threeAndOne).toEqual(['4 choices in div stand 3 and 1 on 2 rows'])
     expect(grown).toEqual([])
     expect(oneRow).toEqual([])
     expect(twoByTwo).toEqual([])
+    expect(oneColumn).toEqual([])
     expect(linksInText).toEqual([])
     expect(besideAWideCard).toEqual(['3 cards in div stand 2 and 1 on 2 rows'])
     expect(fillsItsRow).toEqual([])
+    expect(fiveLone).toEqual(['5 cards in div stand 2 and 2 and 1 on 3 rows'])
+    expect(fiveFullLast).toEqual([])
+    expect(sevenLone).toEqual(['7 cards in div stand 3 and 3 and 1 on 3 rows'])
+    expect(sevenBalanced).toEqual([])
   },
 )
 

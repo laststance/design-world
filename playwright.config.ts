@@ -122,6 +122,12 @@ export default defineConfig({
       use: {
         ...devices['Desktop Chrome'],
         permissions: ['clipboard-read', 'clipboard-write'],
+        // Playwright hides scrollbars in headless Chromium (`--hide-scrollbars`) while Blink still reserves a 15px classic
+        // gutter on Linux for `:root { scrollbar-gutter: stable }`, leaving `scrollWidth` 15px under `clientWidth`.
+        // Overlay scrollbars keep the layout box and `clientWidth` aligned while `theme.css` keeps `scrollbar-gutter: stable`.
+        launchOptions: {
+          args: ['--enable-features=OverlayScrollbar'],
+        },
       },
       grepInvert: NEEDS_FIREFOX,
     },

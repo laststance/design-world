@@ -11,35 +11,27 @@
  * export default defineComponents({ layout: { Sidebar: SiteNavTree } })
  * ```
  */
-import type { NavNode, UIStrings } from 'blume'
 import NavTree from 'blume/components/layout/NavTree.astro'
 
 import { loadCatalog } from '../lib/catalog.ts'
 import './page-tree.css'
-import { liveIndexPagesOf, siteTree, siteTreeIds } from './site-tree.ts'
+import { siteNavTreeProps } from './site-tree.ts'
+import type { SiteNavTreeInput } from './site-tree.ts'
 
-interface Props {
-  /** The page tree, as Blume's sidebar gets it. */
-  items: NavNode[]
-  /** The route of the page being rendered. */
-  currentRoute: string
-  /** Where Blume's deferred tree sections are fetched from, when it defers them. */
-  fragmentBase?: string
-  /** Stable ids of the tree's groups. */
-  ids?: Map<NavNode, string>
-  /** The navigation's words. */
-  strings?: UIStrings['nav']
-}
+type Props = SiteNavTreeInput
 
-const { items, currentRoute, fragmentBase, ids, strings } = Astro.props
-const ordered = siteTree(items, liveIndexPagesOf(loadCatalog()))
-const orderedIds = siteTreeIds(items, ordered, ids)
+const { currentRoute, depth, fragmentBase, idPrefix, root, strings } =
+  Astro.props
+const { items, ids } = siteNavTreeProps(Astro.props, loadCatalog())
 ---
 
 <NavTree
   currentRoute={currentRoute}
+  depth={depth}
   fragmentBase={fragmentBase}
-  ids={orderedIds}
-  items={ordered}
+  idPrefix={idPrefix}
+  ids={ids}
+  items={items}
+  root={root}
   strings={strings}
 />

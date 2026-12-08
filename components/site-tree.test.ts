@@ -1,7 +1,14 @@
-import type { NavNode } from 'blume'
+import type { NavNode, UIStrings } from 'blume'
 import { expect, test } from 'vitest'
 
-import { siteTree, siteTreeIds } from './site-tree.ts'
+import { loadCatalog } from '../lib/catalog.ts'
+
+import {
+  atlasFragmentPaths,
+  siteNavTreeProps,
+  siteTree,
+  siteTreeIds,
+} from './site-tree.ts'
 
 /**
  * Makes a page row of Blume's tree.
@@ -174,7 +181,7 @@ test('hands back the same tree for the same tree of Blume, so that its cache of 
   expect(second).toBe(first)
 })
 
-test('keeps unchanged groups and area nodes as the same objects, and preserves Decisions’s deferred fragment id while dropping Atlas’s stale one', () => {
+test('keeps unchanged groups and area nodes as the same objects, preserves Decisions’s deferred fragment id and maps Atlas to its custom fragment id', () => {
   // Arrange
   const components = group('Components', '/atlas/components')
   const atlas = {
@@ -208,8 +215,108 @@ test('keeps unchanged groups and area nodes as the same objects, and preserves D
   expect(orderedDecisions ? mappedIds?.get(orderedDecisions) : undefined).toBe(
     'n.1',
   )
-  expect(orderedAtlas ? mappedIds?.get(orderedAtlas) : undefined).toBe(
-    undefined,
-  )
+  expect(orderedAtlas ? mappedIds?.get(orderedAtlas) : undefined).toBe('atlas')
   expect(mappedIds?.get(components)).toBe('n.0.0')
+})
+
+test('prepares root SiteNavTree props via siteTree and passes fragment renders straight through without reordering', () => {
+  // Arrange
+  const catalog = loadCatalog()
+  const components = group('Components', '/atlas/components')
+  const atlas = {
+    kind: 'group' as const,
+    label: 'Atlas',
+    path: '/atlas',
+    display: 'group' as const,
+    children: [components],
+  }
+  const ids = new Map<NavNode, string>([
+    [atlas, 'g0'],
+    [components, 'g1'],
+  ])
+
+  // Act
+  const rootProps = siteNavTreeProps(
+    { currentRoute: '/', ids, items: [atlas] },
+    catalog,
+  )
+  const fragmentProps = siteNavTreeProps(
+    { currentRoute: '', ids, items: [components], root: false },
+    catalog,
+  )
+
+  // Assert
+  expect(rootProps.items.map((node) => node.label)).toEqual([
+    'Atlas',
+    'Variants',
+  ])
+  expect(fragmentProps).toEqual({ ids, items: [components] })
+})
+
+test('builds one deferred Atlas fragment path per variant with A to Z first and original area fragment ids preserved', () => {
+  // Arrange
+  const catalog = loadCatalog()
+  const components = group('Components', '/atlas/components')
+  const atlas = {
+    kind: 'group' as const,
+    label: 'Atlas',
+    path: '/atlas',
+    display: 'group' as const,
+    children: [components],
+  }
+  const navStrings: UIStrings['nav'] = {
+    back: 'Back',
+    breadcrumb: 'Breadcrumb',
+    closeNavigation: 'Close navigation',
+    deprecated: 'deprecated',
+    featured: 'Featured',
+    githubRepository: 'GitHub repository',
+    navigation: 'Navigation',
+    opensInNewTab: 'Opens in a new tab',
+    primary: 'Primary',
+    sections: 'Sections',
+    toggleNavigation: 'Toggle navigation',
+    toggleTheme: 'Toggle theme',
+  }
+  const ui = { nav: navStrings }
+
+  // Act
+  const paths = atlasFragmentPaths(
+    {
+      config: {
+        basePath: '/',
+        i18n: {
+          defaultLocale: 'en',
+          fallbackLocale: null,
+          hideDefaultLocalePrefix: true,
+          locales: [{ code: 'en', dir: 'ltr', label: 'English' }],
+          routeByBrowserLanguage: false,
+        },
+      },
+      navigation: { sidebar: [atlas] },
+      navigationByLocale: {
+        en: { sidebar: [atlas] },
+        ja: { sidebar: [atlas] },
+      },
+      navigationByVersion: {
+        v1: { '': { sidebar: [group('Systems', '/systems')] } },
+      },
+      ui,
+      uiByLocale: {},
+    },
+    catalog,
+  )
+
+  // Assert
+  expect(paths.map((entry) => entry.params)).toEqual([
+    { locale: 'default', version: 'current' },
+    { locale: 'ja', version: 'current' },
+  ])
+  expect(paths[0]?.props.fragmentBase).toBe('/blume-nav/current/default')
+  expect(paths[0]?.props.idPrefix).toBe('g0')
+  expect(paths[0]?.props.items.map((node) => node.label)).toEqual([
+    'A to Z',
+    'Components',
+  ])
+  expect(paths[0]?.props.ids?.get(components)).toBe('g1')
 })

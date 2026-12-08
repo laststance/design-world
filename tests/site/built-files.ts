@@ -1,5 +1,5 @@
-import { readdirSync, readFileSync } from 'node:fs'
-import { join, relative, sep } from 'node:path'
+import { readdirSync, readFileSync, realpathSync } from 'node:fs'
+import { join, relative, resolve, sep } from 'node:path'
 
 import type { Page, Route } from '@playwright/test'
 import { decodeHTML, decodeHTMLAttribute } from 'entities'
@@ -184,6 +184,75 @@ function pathOf(output: string, file: string): string {
 const PAGE_FILE_END = /(?:^|\/)index\.html$|\.html$/u
 
 /**
+ * Extracts the bare lowercase media type from a `Content-Type` header value, stripping any parameters such as
+ * `; charset=utf-8` so `text/plain; charset=utf-8` matches `text/plain`.
+ *
+ * The site and agent tests call it when asserting response content types.
+ *
+ * @param contentType - The raw `Content-Type` header value, if any.
+ * @returns The trimmed lowercase media type, or an empty string when absent.
+ *
+ * @example
+ * ```ts
+ * mediaTypeOf('text/plain; charset=utf-8') // => 'text/plain'
+ * mediaTypeOf('TEXT/HTML; charset=UTF-8') // => 'text/html'
+ * ```
+ */
+export function mediaTypeOf(contentType: string | undefined): string {
+  return (contentType ?? '').split(';')[0]?.trim().toLowerCase() ?? ''
+}
+
+/**
+ * Produces every spelling of the checkout root that a build must never leak into output files: given and native real
+ * path, with and without trailing slashes, and in both POSIX and Windows slash forms.
+ *
+ * @param projectRoot - The checkout's root directory path.
+ * @returns Non-empty distinct path strings to check against build outputs.
+ *
+ * @example
+ * ```ts
+ * machineFolderNeedles('/Users/dev/project/') // => ['/Users/dev/project', '/Users/dev/project/', ...]
+ * ```
+ */
+export function machineFolderNeedles(projectRoot: string): string[] {
+  const given = resolve(projectRoot)
+  let real = given
+  try {
+    real = realpathSync.native(given)
+  } catch {
+    // Non-existent synthetic paths in unit tests keep their resolved spelling
+  }
+  const bases = new Set<string>()
+  // Include both POSIX and Windows slash spellings, with and without trailing separators
+  for (const raw of [given, real]) {
+    const posix = raw.replaceAll('\\', '/').replace(/\/+$/u, '')
+    const win = posix.replaceAll('/', '\\')
+    // Non-empty base paths with and without a trailing separator
+    if (posix !== '') {
+      bases.add(posix)
+      bases.add(`${posix}/`)
+      bases.add(win)
+      bases.add(`${win}\\`)
+    }
+  }
+  return [...bases]
+}
+
+/**
+ * Encodes each segment of a slash-separated address path with `encodeURIComponent` so characters like `#` and `?` in
+ * file names are kept as part of the URL pathname rather than parsed as a fragment or query.
+ *
+ * @param path - A slash-separated path (with or without a leading slash).
+ * @returns The encoded path, keeping `/` separators intact.
+ */
+function encodedAddressPath(path: string): string {
+  return path
+    .split('/')
+    .map((segment) => encodeURIComponent(segment))
+    .join('/')
+}
+
+/**
  * Gives the address at which a static host serves a page of a build, which the site's links name: `/` for `index.html`,
  * `/a/b` for `a/b/index.html` or `a/b.html`.
  *
@@ -191,7 +260,7 @@ const PAGE_FILE_END = /(?:^|\/)index\.html$|\.html$/u
  * @returns The page's address.
  */
 function pageAddressOf(path: string): string {
-  return `/${path.replace(PAGE_FILE_END, '')}`
+  return `/${encodedAddressPath(path.replace(PAGE_FILE_END, ''))}`
 }
 
 /**
@@ -226,7 +295,7 @@ function addressesOf(
     /(?:^|\/)index\.html$/u.test(pathOf(output, file))
   // Every file at its own path first
   for (const file of files) {
-    give(`/${pathOf(output, file)}`, file)
+    give(`/${encodedAddressPath(pathOf(output, file))}`, file)
   }
   // Then every page at its address, with a slash at its end or without, a folder's index before a page of its name
   for (const file of [
@@ -260,7 +329,7 @@ function visitAddressOf(
   // The other file at the host's address is visited there under its own name; this page is visited at its own path
   return fileAt.get(hostAddress.pathname) === file
     ? hostAddress.href
-    : new URL(`/${path}`, `${BUILD_ORIGIN}/`).href
+    : new URL(`/${encodedAddressPath(path)}`, `${BUILD_ORIGIN}/`).href
 }
 
 /**
@@ -394,23 +463,36 @@ function rulesOf(styleSheetText: string | null): ParsedRules {
   }
   const rules: string[] = []
   const selectors: string[] = []
-  const walk = (list: CSSRuleList): void => {
-    // Every rule in its order
-    for (const rule of list) {
-      // A style rule selects by its selector
-      if (rule instanceof CSSStyleRule) {
-        selectors.push(rule.selectorText)
-      }
-      // A rule that holds rules is walked into, whatever its condition
-      if ('cssRules' in rule && rule.cssRules instanceof CSSRuleList) {
-        walk(rule.cssRules)
+  const visited = new Set<CSSStyleSheet>()
+  const walkSheet = (sheet: CSSStyleSheet): void => {
+    // Guard against cyclic @import chains
+    if (visited.has(sheet)) {
+      return
+    }
+    visited.add(sheet)
+    const walk = (list: CSSRuleList): void => {
+      // Every rule in its order
+      for (const rule of list) {
+        rules.push(rule.cssText)
+        // A style rule selects by its selector
+        if (rule instanceof CSSStyleRule) {
+          selectors.push(rule.selectorText)
+        }
+        // An @import rule loads another sheet whose rules belong to this page too
+        if (rule instanceof CSSImportRule && rule.styleSheet !== null) {
+          walkSheet(rule.styleSheet)
+        }
+        // A rule that holds rules is walked into, whatever its condition
+        if ('cssRules' in rule && rule.cssRules instanceof CSSRuleList) {
+          walk(rule.cssRules)
+        }
       }
     }
-  }
-  // Each sheet's rules as the browser writes them back, then their selectors, however deep
-  for (const sheet of sheets) {
-    rules.push(...Array.from(sheet.cssRules, (rule) => rule.cssText))
     walk(sheet.cssRules)
+  }
+  // Each sheet's rules and selectors, walking @import sheets and nested rules
+  for (const sheet of sheets) {
+    walkSheet(sheet)
   }
   return { rules, selectors }
 }
@@ -451,10 +533,14 @@ function parsedTextOf({ html, markupDepth }: ParsedTextInput): string {
       depth < markupDepth
         ? textOf(parser.parseFromString(markup, 'text/html'), depth + 1)
         : markup
-    return Array.from(node.childNodes, (child) => {
+    const textOfChild = (child: ChildNode): string => {
       // A text node gives its text
       if (child instanceof Text) {
         return child.data
+      }
+      // A line break parts words with a space, inside a frame's srcdoc too
+      if (child instanceof HTMLBRElement) {
+        return ' '
       }
       // A comment's text is markup to the parser once more
       if (child instanceof Comment) {
@@ -469,7 +555,8 @@ function parsedTextOf({ html, markupDepth }: ParsedTextInput): string {
       return (
         (srcdoc === null ? '' : textOfMarkup(srcdoc)) + textOf(children, depth)
       )
-    }).join('')
+    }
+    return Array.from(node.childNodes, textOfChild).join('')
   }
   return textOf(parser.parseFromString(html, 'text/html'), 0)
 }
@@ -498,14 +585,20 @@ interface FileReadings {
 }
 
 /**
- * Reads a file of a build as it is written, as it is and on one line: a reader meets a line break of a text file as a
- * space between two words.
+ * Reads a file of a build as it is written, including its own relative path in the build (so a file named after a
+ * forbidden id is found even when its bytes do not contain that name), as it is and on one line.
  *
+ * @param output - The build's folder.
  * @param file - The file's path.
  * @returns Its readings as written, with no reading of the browser.
  */
-function writtenReadingsOf(file: string): FileReadings {
-  const written = readingsOf(readFileSync(file, 'utf8'))
+function writtenReadingsOf(output: string, file: string): FileReadings {
+  const relPath = pathOf(output, file)
+  const written = [
+    relPath,
+    `/${relPath}`,
+    ...readingsOf(readFileSync(file, 'utf8')),
+  ]
   return {
     asIs: written,
     onOneLine: written.map(asOneLine),
@@ -571,7 +664,7 @@ async function readingsOfFile(
   output: string,
   file: string,
 ): Promise<FileReadings> {
-  const written = writtenReadingsOf(file)
+  const written = writtenReadingsOf(output, file)
   // A style sheet file is read by the browser alone too, for its rules as the browser writes them back
   if (file.endsWith('.css')) {
     const { rules } = await scripted.evaluate(
@@ -736,6 +829,27 @@ export async function findInBuild(
 }
 
 /**
+ * Scans a selected list of built files by path and written readings for any matching needle.
+ *
+ * @param output - The build's folder.
+ * @param files - Absolute file paths inside `output`.
+ * @param needles - Strings or regexes to match.
+ * @returns Each matching `path: needle` finding.
+ */
+function findInFiles(
+  output: string,
+  files: readonly string[],
+  needles: readonly Needle[],
+): readonly string[] {
+  return files.flatMap((file) => {
+    const readings = writtenReadingsOf(output, file)
+    return needles
+      .filter((needle) => isFoundIn(readings, needle, undefined))
+      .map((needle) => findingOf(output, file, needle))
+  })
+}
+
+/**
  * Looks through the script files of a build alone, each read as it is written, as it is and on one line: a
  * specimen's code ships in a script, and a style sheet that names one of its classes is no code of it.
  *
@@ -756,13 +870,34 @@ export function findInScripts(
   needles: readonly Needle[],
 ): { readonly scriptCount: number; readonly found: readonly string[] } {
   const scripts = filesOf(output).filter((file) => file.endsWith('.js'))
-  const found = scripts.flatMap((file) => {
-    const readings = writtenReadingsOf(file)
-    return needles
-      .filter((needle) => isFoundIn(readings, needle, undefined))
-      .map((needle) => findingOf(output, file, needle))
-  })
-  return { scriptCount: scripts.length, found }
+  return {
+    scriptCount: scripts.length,
+    found: findInFiles(output, scripts, needles),
+  }
+}
+
+/**
+ * Scans every file in a build directory on disk (including `sitemap.xml`, `og/`, and `.well-known/` files) by both
+ * file path and written readings without opening every page in a browser, for fast leak checks across full builds.
+ *
+ * @param output - The build's folder.
+ * @param needles - Strings or regexes that must not appear in any file path or content.
+ * @returns The total file count scanned and every matching `path: needle` finding.
+ *
+ * @example
+ * ```ts
+ * findInBuiltFiles('/project/dist', machineFolderNeedles(process.cwd())) // => { fileCount: 1800, found: [] }
+ * ```
+ */
+export function findInBuiltFiles(
+  output: string,
+  needles: readonly Needle[],
+): { readonly fileCount: number; readonly found: readonly string[] } {
+  const files = filesOf(output)
+  return {
+    fileCount: files.length,
+    found: findInFiles(output, files, needles),
+  }
 }
 
 /**
@@ -834,30 +969,50 @@ async function selectorsAt(
 }
 
 /**
+ * Maps each asked class to the documents that hold a matching rule according to the given document predicate.
+ *
+ * @param documents - The parsed rules of every page and style sheet in the build.
+ * @param asked - The classes with their CSS-escaped names.
+ * @param matches - Predicate telling whether a document holds a rule for `escaped`.
+ * @returns A map from class name to the paths of documents holding a matching rule.
+ */
+function ruledMapOf(
+  documents: readonly DocumentRules[],
+  asked: readonly EscapedClass[],
+  matches: (doc: DocumentRules, escaped: string) => boolean,
+): Map<string, readonly string[]> {
+  return new Map(
+    asked
+      .map(({ name, escaped }) => ({
+        name,
+        holders: documents
+          .filter((doc) => matches(doc, escaped))
+          .map(({ path }) => path),
+      }))
+      .filter(({ holders }) => holders.length > 0)
+      .map(({ name, holders }) => [name, holders]),
+  )
+}
+
+/**
  * Tells which of some classes a build has a style rule for, from the rules the browser parsed ({@link rulesOf}) of
  * every page of the build, at the address a host gives it or at its own path where that address gives another file
  * ({@link visitAddressOf}), as a reader with scripts gets it and as one without does (a style element in a `noscript`
  * element counts for the second), and of each style sheet file alone, so that a sheet no page links is read too: a
- * class has a rule where a style rule's selector names it ({@link namesClass}) for either reader, whatever the rule's
- * condition, so the window's size and an element's state do not matter. The tests read no selector, comment, string or
- * declaration of an author themselves: a class a page or a style sheet only names (in a comment, a script, an element
- * whose content is text, an attribute's value, a custom property's value) has no rule, as in a browser.
- *
- * The production tests call it to tell which variants' specimens a build styles, by a class only one specimen asks
- * for, and to see first that it read the build's rules at all: style rules, and, among the rules the home page's own
- * document loads with scripts (its style elements and the sheets it links), one for a class the home page bears.
+ * class has a rule in `ruled` where a style rule's selector names it ({@link namesClass}) for either reader, and in
+ * `ruledWithScripts` only where a reader with scripts gets a rule (excluding `<noscript>`-only rules).
  *
  * @param page - The test's page.
  * @param output - The build's folder.
  * @param classes - The classes.
  * @returns How many style rules the walk read with scripts, a class an element of the build's home page bears that has
- *   a rule among the home page's own (none when it found no such class), and each class asked for that has a rule with
- *   the documents that hold one.
+ *   a rule among the home page's own (none when it found no such class), each class asked for that has a rule for
+ *   either reader (`ruled`), and each class that has a rule with scripts enabled (`ruledWithScripts`).
  *
  * @example
  * ```ts
  * await classRulesIn(page, '/project/dist', ['md:data-open:w-[360px]'])
- * // => { ruleCount: 7239, homeClass: 'bg-background', ruled: Map {} } while Push is a draft
+ * // => { ruleCount: 7239, homeClass: 'bg-background', ruled: Map {}, ruledWithScripts: Map {} }
  * ```
  */
 export async function classRulesIn(
@@ -868,6 +1023,7 @@ export async function classRulesIn(
   readonly ruleCount: number
   readonly homeClass: string | undefined
   readonly ruled: ReadonlyMap<string, readonly string[]>
+  readonly ruledWithScripts: ReadonlyMap<string, readonly string[]>
 }> {
   const files = filesOf(output)
   const fileAt = addressesOf(output, files)
@@ -934,21 +1090,18 @@ export async function classRulesIn(
         : home.classes.find(({ escaped }) =>
             namesClass(home.selectorsWithScripts, escaped),
           )?.name,
-    ruled: new Map(
-      asked
-        .map(({ name, escaped }) => ({
-          name,
-          // A document holds a rule of the class where either reader gets one
-          holders: documents
-            .filter(
-              ({ selectorsWithScripts, selectorsWithoutScripts }) =>
-                namesClass(selectorsWithScripts, escaped) ||
-                namesClass(selectorsWithoutScripts, escaped),
-            )
-            .map(({ path }) => path),
-        }))
-        .filter(({ holders }) => holders.length > 0)
-        .map(({ name, holders }) => [name, holders]),
+    ruled: ruledMapOf(
+      documents,
+      asked,
+      ({ selectorsWithScripts, selectorsWithoutScripts }, escaped) =>
+        namesClass(selectorsWithScripts, escaped) ||
+        namesClass(selectorsWithoutScripts, escaped),
+    ),
+    ruledWithScripts: ruledMapOf(
+      documents,
+      asked,
+      ({ selectorsWithScripts }, escaped) =>
+        namesClass(selectorsWithScripts, escaped),
     ),
   }
 }
