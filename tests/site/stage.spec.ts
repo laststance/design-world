@@ -1188,13 +1188,17 @@ test.describe(
       const fade = await page.evaluate(() => {
         const frame = document.querySelector('.stage-tabs-frame')
         const list = document.querySelector('.stage-tabs')
-        const before = frame ? getComputedStyle(frame, '::before') : null
-        const listStyle = list ? getComputedStyle(list) : null
+        // Missing tab frame or list fails the fade check loudly instead of masking missing markup
+        if (!frame || !list) {
+          throw new Error('Expected .stage-tabs-frame and .stage-tabs')
+        }
+        const before = getComputedStyle(frame, '::before')
+        const listStyle = getComputedStyle(list)
         return {
-          opacity: before?.opacity ?? '',
-          innerTopRightRadius: before?.borderTopRightRadius ?? '',
-          innerBottomRightRadius: before?.borderBottomRightRadius ?? '',
-          maskImage: listStyle?.maskImage ?? '',
+          opacity: before.opacity,
+          innerTopRightRadius: before.borderTopRightRadius,
+          innerBottomRightRadius: before.borderBottomRightRadius,
+          maskImage: listStyle.maskImage,
         }
       })
 

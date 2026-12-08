@@ -167,6 +167,66 @@ function isProseBlock(item: Element, style: CSSStyleDeclaration): boolean {
 }
 
 /**
+ * Tells whether a descendant is ignored by the vertical cut check (sticky footers pinned to the foot of the scroller or
+ * multi-line blocks of prose whose own lines are the units).
+ *
+ * @param item - A descendant box inside the scroll area.
+ * @param style - Its computed style.
+ * @param axis - The axis the area scrolls on.
+ * @returns Whether to skip the element when looking for cut items.
+ */
+function isIgnoredCutCandidate(
+  item: Element,
+  style: CSSStyleDeclaration,
+  axis: 'x' | 'y',
+): boolean {
+  // Only vertical scrollers exclude sticky footers and wrapped prose blocks
+  if (axis !== 'y') {
+    return false
+  }
+  const isStickyFooter = style.position === 'sticky' && style.bottom !== 'auto'
+  return isStickyFooter || isProseBlock(item, style)
+}
+
+/**
+ * Tells whether one descendant box is a drawn item of its own that starts before the visible far edge and extends past
+ * it, signalling more scrolled content beyond the edge.
+ *
+ * @param item - A descendant box inside the scroll area.
+ * @param axis - The axis it scrolls on.
+ * @param end - The visible far edge coordinate in viewport pixels.
+ * @param content - Total scroll length along that axis.
+ * @returns Whether the descendant is a half-seen item cut by the edge.
+ */
+function isItemCutByEdge(
+  item: Element,
+  axis: 'x' | 'y',
+  end: number,
+  content: number,
+): boolean {
+  const style = getComputedStyle(item)
+  // Ignore wrappers, inline runs, sticky chrome and multi-line prose blocks
+  if (
+    style.display === 'inline' ||
+    style.display === 'contents' ||
+    isIgnoredCutCandidate(item, style, axis)
+  ) {
+    return false
+  }
+  const box = item.getBoundingClientRect()
+  const [start, finish] =
+    axis === 'x' ? [box.left, box.right] : [box.top, box.bottom]
+  const isDrawn = box.width > 0 && box.height > 0
+  const isDistinctItem = finish - start < content * WHOLE_CONTENT_SHARE
+  return (
+    isDrawn &&
+    isDistinctItem &&
+    start < end - CUT_MARGIN_PX &&
+    finish > end + CUT_MARGIN_PX
+  )
+}
+
+/**
  * Tells whether an item of the area lies across its far edge: it starts inside by a few pixels and ends outside by as
  * many, so that an item is seen half, and more lies beyond. An item is a box of its own (a column, a row, a card, a tab,
  * a single-line list row) and smaller than what the area scrolls: the wrapper that holds it all, a multi-line block of
@@ -179,37 +239,9 @@ function isProseBlock(item: Element, style: CSSStyleDeclaration): boolean {
 function hasItemCutByEdge(area: Element, axis: 'x' | 'y'): boolean {
   const end = visibleEndOf(area, axis)
   const content = axis === 'x' ? area.scrollWidth : area.scrollHeight
-  return Array.from(area.querySelectorAll('*')).some((item) => {
-    const box = item.getBoundingClientRect()
-    const start = axis === 'x' ? box.left : box.top
-    const finish = axis === 'x' ? box.right : box.bottom
-    const style = getComputedStyle(item)
-    // A sticky footer pinned to the foot of a vertical scroller is chrome of the area, never a scrolled item
-    if (
-      axis === 'y' &&
-      style.position === 'sticky' &&
-      style.bottom !== 'auto'
-    ) {
-      return false
-    }
-    // A multi-line block of text or transparent prose wrapper is no item: its lines are
-    if (axis === 'y' && isProseBlock(item, style)) {
-      return false
-    }
-    // A box of its own, smaller than the content, in the area's own flow
-    const isItem =
-      style.display !== 'inline' &&
-      style.display !== 'contents' &&
-      finish - start < content * WHOLE_CONTENT_SHARE
-    // An item that begins inside the edge and ends past it
-    return (
-      isItem &&
-      box.width > 0 &&
-      box.height > 0 &&
-      start < end - CUT_MARGIN_PX &&
-      finish > end + CUT_MARGIN_PX
-    )
-  })
+  return Array.from(area.querySelectorAll('*')).some((item) =>
+    isItemCutByEdge(item, axis, end, content),
+  )
 }
 
 /**
@@ -324,6 +356,8 @@ const PAGE_FUNCTIONS: readonly ((...args: never[]) => unknown)[] = [
   isPaintedColour,
   visibleEndOf,
   isProseBlock,
+  isIgnoredCutCandidate,
+  isItemCutByEdge,
   hasItemCutByEdge,
   hasFadeAtEdge,
   hasScrollShadow,
