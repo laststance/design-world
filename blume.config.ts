@@ -26,6 +26,8 @@ import { homePageMarkdown } from './features/home/home-markdown.ts'
 import {
   areaEntriesMarkdown,
   atlasAreasMarkdown,
+  aToZMarkdown,
+  decisionsIndexMarkdown,
 } from './features/indexes/index-markdown.ts'
 import { licenceLinksMarkdown } from './features/licence/licence-links.ts'
 import {
@@ -37,11 +39,13 @@ import {
   systemPageMarkdown,
   systemsIndexMarkdown,
 } from './features/system/system-markdown.ts'
+import { variantsIndexMarkdown } from './features/variants-index/variants-index-markdown.ts'
 import {
   CONTENT_FOLDER,
   loadCatalog,
   shownVariants,
   unpublishedIndexPages,
+  VARIANTS_DATA_ADDRESS,
 } from './lib/catalog.ts'
 import { readChangelog } from './lib/changelog.ts'
 import { bindCodePunctuationInMdx } from './lib/code-spans.ts'
@@ -254,6 +258,13 @@ const buildSteps: AstroIntegration = {
         sourcesLeftOut,
         projectFoldersOf(PROJECT_ROOT),
       )
+      injectRoute({
+        pattern: VARIANTS_DATA_ADDRESS,
+        entrypoint: projectFile(
+          './features/variant-files/variants-index-endpoint.ts',
+        ),
+        prerender: true,
+      })
       injectRoute({
         pattern: '/variants/[id].json',
         entrypoint: projectFile('./features/variant-files/variant-endpoint.ts'),
@@ -474,6 +485,9 @@ export default defineConfig({
       ExhibitionsIndex: exhibitionsIndexMarkdown,
       SystemPage: systemPageMarkdown,
       SystemsIndex: systemsIndexMarkdown,
+      DecisionsIndex: decisionsIndexMarkdown,
+      VariantsIndex: variantsIndexMarkdown,
+      AToZ: aToZMarkdown,
     },
   },
   seo: {

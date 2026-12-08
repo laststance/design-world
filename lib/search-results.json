@@ -4,7 +4,7 @@
   "ranking": "words and meaning",
   "questionsSha256": "29fd1b6359fbe2454ec2b2419c36c1a0c7b30b35446dbcae5ff107139d221365",
   "totals": {
-    "liveEntries": 464,
+    "liveEntries": 461,
     "indexedPages": 508,
     "pending": 0,
     "all": { "active": 180, "hits": 172, "hitRate": 0.9556 },
@@ -940,7 +940,7 @@
       "entry": "form-labels",
       "language": "en",
       "address": "/atlas/accessibility/form-labels",
-      "rank": 44,
+      "rank": 41,
       "top3": [
         "/atlas/components/form-label",
         "/atlas/components/confirmation-dialog",
@@ -1507,8 +1507,8 @@
       "rank": 1,
       "top3": [
         "/atlas/motion/marquee",
-        "/atlas/layout/f-pattern",
-        "/atlas/motion/text-shimmer"
+        "/atlas/motion/text-shimmer",
+        "/atlas/layout/columns"
       ],
       "hit": true
     },
@@ -1567,8 +1567,8 @@
       "rank": 1,
       "top3": [
         "/atlas/styles/skeuomorphism",
-        "/atlas/styles/y2k-digital-aesthetic",
-        "/atlas/styles/aqua"
+        "/atlas/styles/aqua",
+        "/atlas/styles/y2k-digital-aesthetic"
       ],
       "hit": true
     },
