@@ -1,6 +1,8 @@
 import { expect } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
+import { readPageOverflow } from '../../lib/page-overflow.ts'
+
 import { builtAddresses, pagesInParts, withOpenStates } from './built-pages.ts'
 import { hitAreaOf, measureHitAreas } from './hit-area.ts'
 import { touchScreenTest as test } from './touch-screen.ts'
@@ -86,6 +88,23 @@ test('on a phone the top bar and the entry page offer targets that a finger pres
   expect(areas.filter((area) => area === null || !area.isEnough)).toEqual([])
 })
 
+/**
+ * Measures whether the open page is wider than its window and formats the failure line when it is.
+ *
+ * @param page - The browser's page, already loaded.
+ * @param address - The address open on the page.
+ * @returns The failure line naming the element that reaches furthest, or `null` when the page fits.
+ */
+async function overflowLineOf(
+  page: Page,
+  address: string,
+): Promise<string | null> {
+  const { overflowPx, furthest } = await page.evaluate(readPageOverflow)
+  return overflowPx > 0
+    ? `${address}: ${String(overflowPx)}px wider than the window, furthest ${String(furthest)}`
+    : null
+}
+
 // Every page of the build, the specimens' pages too, at each screen that a finger is the pointer of, in parts of ten
 // pages, each a test of its own so that the part that fails names itself. The pages come from the build's own files, so
 // a page is under the rule from the build that first writes it: the index of each area, each entry, the decisions.
@@ -99,7 +118,7 @@ for (const screen of SCREENS) {
 
     // Each part of the build's pages
     for (const part of pagesInParts(withOpenStates(builtAddresses('.html')))) {
-      test(`on ${screen.name} every link and control of ${part.name} takes a press of a finger over 44 by 44 px`, async ({
+      test(`on ${screen.name} every link and control of ${part.name} takes a press of a finger over 44 by 44 px${screen.isPhone ? '' : ' and no page is wider than its window'}`, async ({
         page,
       }) => {
         // Arrange
@@ -107,12 +126,20 @@ for (const screen of SCREENS) {
         test.setTimeout(MS_PER_PAGE * part.addresses.length)
         await page.emulateMedia({ reducedMotion: 'reduce' })
         const smallTargets: string[] = []
+        const widePages: string[] = []
 
         // Act
         // Each page: where a finger lands on every target, the stretched ::after of a row counted and what covers
-        // a target taken away
+        // a target taken away; on a tablet, also how far the page reaches past its window without a second page load
         for (const address of part.addresses) {
           await openWhole(page, address)
+          const overflow = screen.isPhone
+            ? null
+            : await overflowLineOf(page, address)
+          // A tablet page wider than its window records the element that reaches furthest
+          if (overflow !== null) {
+            widePages.push(overflow)
+          }
           // The sweep asks only whether each target is enough, so a stretched row is not asked about cell by cell
           const areas = await measureHitAreas(page.locator('html'), {
             stopWhenEnough: true,
@@ -128,11 +155,45 @@ for (const screen of SCREENS) {
         }
 
         // Assert
+        expect(widePages).toEqual([])
         expect(smallTargets).toEqual([])
       })
     }
   })
 }
+
+test.describe('a tablet 768 px wide: overflow measure', () => {
+  test.use({
+    viewport: { width: 768, height: 1024 },
+    hasTouch: true,
+    isMobile: false,
+  })
+
+  test('a 768 px tablet window has a coarse pointer and names the furthest element of a page built wider than 768 px', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.setContent(`
+      <!doctype html>
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+      <body style="margin: 0">
+        <div class="wide-tablet" style="width: 900px">Too wide</div>
+      </body>`)
+
+    // Act
+    const hasCoarsePointer = await page.evaluate(
+      () => matchMedia('(any-pointer: coarse)').matches,
+    )
+    const result = await page.evaluate(readPageOverflow)
+
+    // Assert
+    expect(hasCoarsePointer).toBe(true)
+    expect(result).toEqual({
+      overflowPx: 132,
+      furthest: 'div.wide-tablet "Too wide" right=900',
+    })
+  })
+})
 
 test('on a phone the rows of the menu are targets that a finger presses over 44 by 44 px', async ({
   page,

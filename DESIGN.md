@@ -2215,9 +2215,11 @@ short one (the scan's `v1-scan-P02-2`, 66 pages; `tests/site/frame-fit.spec.ts`)
 - **Proof.** `tests/site/phone-overflow.spec.ts` opens every built page, the specimens' pages too, in a phone's window
   and names the element that reaches furthest on any page wider than its window; it puts a word of 90 characters into
   every kind of text above on a page of each kind, puts eight long tabs into the stage's row, and builds pages that are
-  wrong in one way each to show that the measure reports them (`lib/page-overflow.ts` holds the measure). The production
-  QA opens its 390px width the same way (`contextOptionsOf` in `scripts/production-qa.ts`): Chromium and WebKit with
-  `isMobile` and `hasTouch`, Firefox with `hasTouch` alone, which has no mobile mode.
+  wrong in one way each to show that the measure reports them (`lib/page-overflow.ts` holds the measure). `tests/site/touch.spec.ts`
+  takes the same overflow measure on every built page at the two tablet widths (768 and 1024px) with a touch screen, and
+  proves it fails on a page wider than 768px. The production QA opens its 390px width as a phone (Chromium and WebKit
+  with `isMobile` and `hasTouch`, Firefox with `hasTouch` alone, which has no mobile mode) and its 768px width as a
+  tablet (`hasTouch` in all three engines; `contextOptionsOf` in `scripts/production-qa.ts`).
 
 ## The pill
 
