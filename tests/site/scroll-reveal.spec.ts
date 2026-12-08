@@ -515,6 +515,7 @@ test('the page has no accessibility violations that axe finds, with blocks waiti
 test.describe('with a touch screen', () => {
   test.use({ hasTouch: true, viewport: { width: 390, height: 844 } })
 
+  // Stays @chromium: proving that a finger swipe triggers native scroll-driven reveal requires Chromium's DevTools touch input
   test(
     'a finger that sweeps up the page fades the blocks below the fold up as they come in',
     { tag: '@chromium' },

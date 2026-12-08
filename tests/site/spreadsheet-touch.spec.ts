@@ -3,6 +3,7 @@ import type { Locator, Page } from '@playwright/test'
 
 import { measureHitAreas } from './hit-area.ts'
 import { swipe } from './swipe.ts'
+import { touchDrag } from './touch-gesture.ts'
 import { touchScreenTest as test } from './touch-screen.ts'
 
 // A browser is launched once for the file with a touch screen as its one pointer, as a phone's or a tablet's is: a cell
@@ -65,41 +66,6 @@ async function centerOf(locator: Locator): Promise<{ x: number; y: number }> {
     throw new Error('The element has no box on the screen.')
   }
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 }
-}
-
-/**
- * Starts a finger on the page through the browser's own touch input, which a Playwright tap cannot hold down and move.
- * The browser turns the touches into pointer events of type touch, and into a scroll where the page allows one.
- *
- * @param page - The page.
- * @returns The finger: put it down, move it, lift it.
- */
-async function finger(page: Page): Promise<{
-  down: (x: number, y: number) => Promise<void>
-  move: (x: number, y: number) => Promise<void>
-  up: () => Promise<void>
-}> {
-  const session = await page.context().newCDPSession(page)
-  return {
-    down: async (x, y): Promise<void> => {
-      await session.send('Input.dispatchTouchEvent', {
-        type: 'touchStart',
-        touchPoints: [{ x, y }],
-      })
-    },
-    move: async (x, y): Promise<void> => {
-      await session.send('Input.dispatchTouchEvent', {
-        type: 'touchMove',
-        touchPoints: [{ x, y }],
-      })
-    },
-    up: async (): Promise<void> => {
-      await session.send('Input.dispatchTouchEvent', {
-        type: 'touchEnd',
-        touchPoints: [],
-      })
-    },
-  }
 }
 
 test('a tap selects a cell, and the name box and the formula bar show its address and what it holds', async ({
@@ -179,44 +145,32 @@ test('Select range turns a tap into an extension of the selection from the activ
   await expect(page.getByLabel('Name box')).toHaveValue('F8')
 })
 
-test(
-  'with Select range on, a finger dragged across cells selects the block between them, and the grid does not scroll under it',
-  { tag: '@chromium' },
-  async ({ page }) => {
-    // Arrange
-    await openSheet(page)
-    await page.getByRole('button', { name: 'Select range' }).tap()
-    const touch = await finger(page)
-    const start = await centerOf(cellOf(page, 'A2'))
-    const end = await centerOf(cellOf(page, 'C4'))
-    const scrollBefore = await page
+test('with Select range on, a finger dragged across cells selects the block between them, and the grid does not scroll under it', async ({
+  page,
+}) => {
+  // Arrange
+  await openSheet(page)
+  await page.getByRole('button', { name: 'Select range' }).tap()
+  const start = await centerOf(cellOf(page, 'A2'))
+  const end = await centerOf(cellOf(page, 'C4'))
+  const scrollBefore = await page
+    .locator('[data-specimen-overlay]')
+    .evaluate((strip) => strip.scrollLeft)
+
+  // Act
+  await touchDrag(page, start, end, 8)
+
+  // Assert
+  await expect(page.getByLabel('Name box')).toHaveValue('A2:C4')
+  expect(
+    await page
       .locator('[data-specimen-overlay]')
-      .evaluate((strip) => strip.scrollLeft)
+      .evaluate((strip) => strip.scrollLeft),
+  ).toBe(scrollBefore)
+  await expect(page.locator('[data-sheet-phase]')).toHaveText('Selected range')
+})
 
-    // Act
-    await touch.down(start.x, start.y)
-    // The finger travels in eight small steps, as a hand does
-    for (let step = 1; step <= 8; step += 1) {
-      await touch.move(
-        start.x + ((end.x - start.x) * step) / 8,
-        start.y + ((end.y - start.y) * step) / 8,
-      )
-    }
-    await touch.up()
-
-    // Assert
-    await expect(page.getByLabel('Name box')).toHaveValue('A2:C4')
-    expect(
-      await page
-        .locator('[data-specimen-overlay]')
-        .evaluate((strip) => strip.scrollLeft),
-    ).toBe(scrollBefore)
-    await expect(page.locator('[data-sheet-phase]')).toHaveText(
-      'Selected range',
-    )
-  },
-)
-
+// Stays @chromium: proving that a swipe triggers native horizontal grid scrolling requires Chromium's DevTools touch input
 test(
   'a swipe along the grid scrolls it sideways and selects nothing',
   { tag: '@chromium' },

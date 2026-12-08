@@ -37,7 +37,11 @@ async function openSpecimen(
   width: number,
   height = 800,
 ): Promise<void> {
-  await page.setViewportSize({ width, height })
+  const current = page.viewportSize()
+  // Skip resizing when the context already holds the requested window: Firefox hangs on setViewportSize under isMobile
+  if (current?.width !== width || current.height !== height) {
+    await page.setViewportSize({ width, height })
+  }
   await page.goto(`/specimens/${variantId}`)
   await expect(page.locator('html')).toHaveAttribute('data-specimen-ready', '')
 }
@@ -315,6 +319,7 @@ test.describe('on a touch screen, where nothing hovers', () => {
     viewport: { width: 390, height: 844 },
   })
 
+  // Stays @chromium: Firefox desktop keeps (hover: hover) true in a mobile context without Firefox launch preferences
   test(
     'a tap on a glass button leaves the fill it has at rest: no hover shade stays on it',
     { tag: '@chromium' },
@@ -651,6 +656,7 @@ test.describe('on a touch screen the box scrolls under a finger', () => {
     viewport: { width: 390, height: 844 },
   })
 
+  // Stays @chromium: proving that a finger drag triggers native container scrolling requires Chromium's DevTools touch input
   test(
     'a finger drawn up the Overflowing box scrolls it to its last row and the foot cue goes plain',
     { tag: '@chromium' },
@@ -1002,6 +1008,7 @@ test.describe('on a touch screen the table control opens under a finger', () => 
     viewport: { width: 390, height: 844 },
   })
 
+  // Stays @chromium: Firefox desktop keeps (hover: hover) true in a mobile context without Firefox launch preferences
   test(
     'a tap opens the figures table and a second tap closes it, and no hover shade stays on the control',
     { tag: '@chromium' },
@@ -1235,6 +1242,7 @@ test.describe('on a touch screen the check boxes erase under a finger', () => {
     viewport: { width: 390, height: 844 },
   })
 
+  // Stays @chromium: Firefox desktop keeps (hover: hover) true in a mobile context without Firefox launch preferences
   test(
     'a tap on a mark erases it and a second tap restores it, and no hover shade stays on the box after the finger lifts',
     { tag: '@chromium' },
@@ -1459,32 +1467,28 @@ test.describe('on a touch screen the review page answers a finger', () => {
     viewport: { width: 390, height: 844 },
   })
 
-  test(
-    'a tap on Send application sends it and a tap on a Change link opens its panel without moving the link',
-    { tag: '@chromium' },
-    async ({ page }) => {
-      // protects=both actions work under a finger and the link stays where it was; fails_when=a tap does nothing, or the link moves by more than 40 px; no_claim=the keyboard
-      // Arrange
-      await openSpecimen(page, REVIEW, 390, 844)
-      const link = page.getByRole('link', { name: 'Change full name' })
-      const topBefore = (await boxOf(link)).y
+  test('a tap on Send application sends it and a tap on a Change link opens its panel without moving the link', async ({
+    page,
+  }) => {
+    // protects=both actions work under a finger and the link stays where it was; fails_when=a tap does nothing, or the link moves by more than 40 px; no_claim=the keyboard
+    // Arrange
+    await openSpecimen(page, REVIEW, 390, 844)
+    const link = page.getByRole('link', { name: 'Change full name' })
+    const topBefore = (await boxOf(link)).y
 
-      // Act
-      await link.tap()
-      await expect(page.locator('#change-name')).toBeVisible()
-      const topAfter = (await boxOf(link)).y
-      await page.getByRole('link', { name: 'Close this panel' }).tap()
-      await page.getByRole('button', { name: 'Send application' }).tap()
-      await expect
-        .poll(async () =>
-          normalised(await page.getByRole('status').innerText()),
-        )
-        .toContain('was sent')
+    // Act
+    await link.tap()
+    await expect(page.locator('#change-name')).toBeVisible()
+    const topAfter = (await boxOf(link)).y
+    await page.getByRole('link', { name: 'Close this panel' }).tap()
+    await page.getByRole('button', { name: 'Send application' }).tap()
+    await expect
+      .poll(async () => normalised(await page.getByRole('status').innerText()))
+      .toContain('was sent')
 
-      // Assert
-      expect(Math.abs(topAfter - topBefore)).toBeLessThanOrEqual(40)
-    },
-  )
+    // Assert
+    expect(Math.abs(topAfter - topBefore)).toBeLessThanOrEqual(40)
+  })
 })
 
 test('the review page has no axe violation arrived, with a panel open and after sending', async ({

@@ -226,6 +226,7 @@ test('the tooltip of a button at the top edge of the box opens below it, and the
   expect(trashTooltip.y + trashTooltip.height).toBeLessThanOrEqual(trashBox.y)
 })
 
+// Stays @chromium: openOnPhone launches Chromium with Blink TOUCH_SCREEN flags for (any-pointer: coarse) and (hover: none) checks
 test(
   'a tap on a toolbar button does its job, shows no tooltip, and the status line says what it did',
   { tag: '@chromium' },
@@ -333,6 +334,7 @@ test('a checkbox item and a radio item change the list and keep the menu open', 
   ])
 })
 
+// Stays @chromium: openOnPhone launches Chromium with Blink TOUCH_SCREEN flags for (any-pointer: coarse) 44 px menuitem checks
 test(
   'a tap on Options opens the menu, every item is at least 44 px tall, and choosing Delete closes it',
   { tag: '@chromium' },
@@ -434,6 +436,7 @@ test('locking the folder turns the New button off, and unlocking turns it on', a
   await expect(button).toBeEnabled()
 })
 
+// Stays @chromium: openOnPhone launches Chromium with Blink TOUCH_SCREEN flags for (any-pointer: coarse) checks
 test(
   'a tap on the pull-down button opens the menu and a tap on New File makes a file',
   { tag: '@chromium' },
@@ -529,6 +532,7 @@ test('Sign out replaces the avatar with Sign in, and Sign in brings the avatar b
   ).toBeVisible()
 })
 
+// Stays @chromium: openOnPhone launches Chromium with Blink TOUCH_SCREEN flags for (any-pointer: coarse) 44 px target checks
 test(
   'a tap on the avatar opens the panel, its avatar target is 44 px, and a tap on Settings closes it',
   { tag: '@chromium' },
@@ -637,6 +641,7 @@ test('Tab walks the filter chips, Space presses one, and the suggestion chip Add
   ).toHaveText(['Garlic', 'Lemon', 'Basil'])
 })
 
+// Stays @chromium: openOnPhone launches Chromium with Blink TOUCH_SCREEN flags for (any-pointer: coarse) 44 px chip checks
 test(
   'on a touch screen every chip is 44 px tall and a remove button has a 44 px target',
   { tag: '@chromium' },

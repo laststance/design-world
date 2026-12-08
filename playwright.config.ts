@@ -46,7 +46,7 @@ const CHROMIUM_ONLY_FILES = CHROMIUM_ONLY_SPECS.map(({ spec }) => `**/${spec}`)
 /**
  * Leaves out of Firefox the tests tagged `@chromium` (WebKit, the iPhone and the iPad leave them out too, below): such a test
  * drives the browser through Chromium's
- * DevTools protocol (the browser's default letter size, a slower processor, a finger's drag), which the others lack.
+ * DevTools protocol (the browser's default letter size, a slower processor, native touch scrolling) or Blink launch flags, which the others lack.
  * The guard test in `ci-workflows.test.ts` holds every tagged test by its file.
  */
 const NEEDS_CHROMIUM = /@chromium/u

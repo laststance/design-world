@@ -328,6 +328,7 @@ test.describe('on a touch screen, where nothing hovers', () => {
     viewport: { width: 390, height: 844 },
   })
 
+  // Stays @chromium: holding :hover on tapped pills uses Chromium's DevTools CSS.forcePseudoState protocol
   test(
     'a tap on a pill leaves it as it was at rest: no hover shade stays on it until the next tap elsewhere',
     { tag: '@chromium' },

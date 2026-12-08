@@ -4,6 +4,7 @@ import type { Browser, Locator, Page } from '@playwright/test'
 import { axeResultsOf } from './axe-results.ts'
 import { measureHitAreas } from './hit-area.ts'
 import { pressTab } from './tab-key.ts'
+import { touchEventSwipe } from './touch-gesture.ts'
 
 /** The five specimens this file operates: the alert dialog, the confirmation dialog, the action sheet and the two bottom sheets. */
 const ALERT_PAGE = '/specimens/alert-dialog--error-and-discard'
@@ -218,8 +219,7 @@ async function dragVertically(
 }
 
 /**
- * Swipes a finger from the middle of an element by a distance, in timed touch events sent through the browser's own
- * protocol, because Playwright's `tap` has no drag.
+ * Swipes a finger vertically from the middle of an element using `TouchEvent`s, without DevTools.
  *
  * @param page - The page, in a context with touch.
  * @param target - The element the finger lands on.
@@ -231,26 +231,12 @@ async function swipeVertically(
   deltaY: number,
 ): Promise<void> {
   const box = await boxOf(target)
-  const startX = box.x + box.width / 2
-  const startY = box.y + box.height / 2
-  const steps = 20
-  const client = await page.context().newCDPSession(page)
-  await client.send('Input.dispatchTouchEvent', {
-    type: 'touchStart',
-    touchPoints: [{ x: startX, y: startY }],
-  })
-  // Twenty small moves, each given a frame
-  for (let step = 1; step <= steps; step++) {
-    await client.send('Input.dispatchTouchEvent', {
-      type: 'touchMove',
-      touchPoints: [{ x: startX, y: startY + (deltaY * step) / steps }],
-    })
-    await page.waitForTimeout(16)
-  }
-  await client.send('Input.dispatchTouchEvent', {
-    type: 'touchEnd',
-    touchPoints: [],
-  })
+  await touchEventSwipe(
+    page,
+    { x: box.x + box.width / 2, y: box.y + box.height / 2 },
+    { x: 0, y: deltaY },
+    { steps: 20, stepDelayMs: 16 },
+  )
 }
 
 // The window of each width holds every specimen, open and closed, without a sideways scroll, and axe finds nothing in it
@@ -308,6 +294,7 @@ for (const address of [
     { width: 768, height: 1024 },
     { width: 1024, height: 1366 },
   ]) {
+    // Stays @chromium: openOnPhone launches Chromium with Blink TOUCH_SCREEN flags for (any-pointer: coarse) 44 px hit-area checks
     test(
       `${address} starting open keeps every target at least 44 px on a touch screen in a ${String(viewport.width)} px window`,
       { tag: '@chromium' },
@@ -486,6 +473,7 @@ test.describe('the alert dialog', () => {
     expect(second.y).toBeGreaterThanOrEqual(first.y + first.height)
   })
 
+  // Stays @chromium: openOnPhone launches Chromium with Blink TOUCH_SCREEN flags for (any-pointer: coarse) 44 px hit-area checks
   test(
     'a tap on Sync notes raises the error and a tap on Got it closes it, with every target at least 44 px',
     { tag: '@chromium' },
@@ -657,6 +645,7 @@ test.describe('the confirmation dialog', () => {
     )
   })
 
+  // Stays @chromium: openOnPhone launches Chromium with Blink TOUCH_SCREEN flags for (any-pointer: coarse) 44 px hit-area checks
   test(
     'taps raise the delete question, a typed name turns on the confirm, and every target is at least 44 px',
     { tag: '@chromium' },
@@ -826,6 +815,7 @@ test.describe('the action sheet', () => {
     expect(Math.min(...rowHeights)).toBeGreaterThanOrEqual(FINGER_PX)
   })
 
+  // Stays @chromium: openOnPhone launches Chromium with Blink TOUCH_SCREEN flags for (any-pointer: coarse) 44 px hit-area checks
   test(
     'taps raise the sheet and choose a row, with every target at least 44 px',
     { tag: '@chromium' },
@@ -904,13 +894,18 @@ test.describe('the modal bottom sheet', () => {
     )
   })
 
-  test(
-    'a finger swipe down on the handle closes the sheet',
-    { tag: '@chromium' },
-    async ({ baseURL }) => {
+  test.describe('with a finger on a phone', () => {
+    test.use({
+      hasTouch: true,
+      isMobile: true,
+      viewport: { width: 390, height: 844 },
+    })
+
+    test('a finger swipe down on the handle closes the sheet', async ({
+      page,
+    }) => {
       // Arrange
-      const phone = await openOnPhone(baseURL, MODAL_PAGE)
-      const { page } = phone
+      await openSpecimen(page, MODAL_PAGE)
       await page.getByRole('button', { name: 'Details of Cedar Loop' }).tap()
       const sheet = page.getByRole('dialog', { name: 'Cedar Loop' })
       await expect(sheet).toBeVisible()
@@ -927,10 +922,10 @@ test.describe('the modal bottom sheet', () => {
       await expect(pageStatus(page)).toContainText(
         'Closed by dragging the sheet down.',
       )
-      await phone.close()
-    },
-  )
+    })
+  })
 
+  // Stays @chromium: openOnPhone launches Chromium with Blink TOUCH_SCREEN flags for (any-pointer: coarse) 44 px hit-area checks
   test(
     'the drag handle is a zone at least 96 by 44 px that no assistive technology reads, and the Expand button is a real button of at least 44 px on a touch screen',
     { tag: '@chromium' },
@@ -1151,6 +1146,7 @@ test.describe('the standard bottom sheet', () => {
     )
   })
 
+  // Stays @chromium: openOnPhone launches Chromium with Blink TOUCH_SCREEN flags for (any-pointer: coarse) 44 px hit-area checks
   test(
     'Tab reaches the pins and then the sheet, a pin is at least 44 px square, and the sheet does not hold the focus',
     { tag: '@chromium' },
