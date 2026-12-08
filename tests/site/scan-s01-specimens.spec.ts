@@ -508,4 +508,36 @@ test.describe('the working bottom bars', () => {
     ).toHaveText('Files')
     await expect(page).toHaveURL(/\/specimens\/bottom-navigation--states$/)
   })
+
+  test('an end item’s keyboard focus ring is inset with rounded corners matching the phone frame so its curve never clips it', async ({
+    page,
+  }) => {
+    // Arrange
+    await openAt(page, '/specimens/bottom-navigation--states', 390)
+    const bar = page.getByRole('navigation', { name: 'Main, 3 items' })
+    const home = bar.getByRole('link', { name: 'Home' })
+
+    // Act
+    // Trigger keyboard focus-visible via Tab onto the first end item
+    await home.focus()
+    await page.keyboard.press('Tab')
+    await page.keyboard.press('Shift+Tab')
+    const styles = await home.evaluate((link) => {
+      const style = getComputedStyle(link)
+      return {
+        borderBottomLeftRadius: Number.parseFloat(style.borderBottomLeftRadius),
+        outlineStyle: style.outlineStyle,
+        outlineWidth: Number.parseFloat(style.outlineWidth),
+        outlineOffset: Number.parseFloat(style.outlineOffset),
+      }
+    })
+
+    // Assert
+    expect(styles).toEqual({
+      borderBottomLeftRadius: 6,
+      outlineStyle: 'solid',
+      outlineWidth: 2,
+      outlineOffset: -3,
+    })
+  })
 })

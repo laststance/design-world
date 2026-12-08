@@ -62,6 +62,6 @@ export const TOOLTIP_POPUP_CLASS =
 export const PINNED_TOOLTIP_CLASS =
   'w-fit max-w-full rounded-md bg-neutral-100 px-2.5 py-1.5 text-xs font-medium text-neutral-950 shadow-[0_8px_24px_rgb(0_0_0/0.5)]'
 
-/** The box whose edges the tooltips of the two edge buttons must stay inside. */
+/** The box whose edges the tooltips of the two edge buttons must stay inside; flex keeps the buttons clear of the note at every width. */
 export const EDGE_BOX_CLASS =
-  'relative h-36 overflow-hidden rounded-lg border border-dashed border-white/25 bg-neutral-950'
+  'relative flex min-h-36 flex-col justify-between gap-2 overflow-clip rounded-lg border border-dashed border-white/25 bg-neutral-950 p-2'

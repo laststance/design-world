@@ -29,7 +29,7 @@ export const BAR_NOTE_CLASS = 'text-sm text-neutral-300'
 
 /** The phone: a rounded frame (8px, under the 10px corner of its card) as wide as its card up to 18rem, with the bar at its foot. */
 export const PHONE_CLASS =
-  'grid w-full max-w-[18rem] overflow-hidden rounded-lg border-2 border-neutral-600 bg-neutral-950'
+  'grid w-full max-w-[18rem] overflow-clip rounded-lg border-2 border-neutral-600 bg-neutral-950'
 
 /** The phone's screen, a picture of the place the bar is on: a title and two lines. */
 export const SCREEN_CLASS = 'grid min-h-28 content-start gap-2 p-4'
@@ -47,9 +47,9 @@ export const SCREEN_SHORT_LINE_CLASS = 'h-2 w-3/5 rounded bg-neutral-800'
 export const BAR_LIST_CLASS =
   'grid auto-cols-fr grid-flow-col border-t border-white/15 bg-neutral-900'
 
-/** What every item shares: the icon's pill over its label, 56px tall at least, so that a finger lands on the item. */
+/** What every item shares: the icon's pill over its label, 56px tall at least, so that a finger lands on the item, with 6px corners matching the phone frame's inner curve so an inset focus ring is never clipped at the bar's ends. */
 export const ITEM_BASE_CLASS =
-  'group grid min-h-14 content-center justify-items-center gap-0.5 px-0.5 py-1.5 text-xs leading-[1.3] font-medium'
+  'group grid min-h-14 content-center justify-items-center gap-0.5 rounded-md px-0.5 py-1.5 text-xs leading-[1.3] font-medium'
 
 /** The look of the item that is not current: quiet words that light up under a pointer, and darken a shade while pressed. */
 export const ITEM_REST_CLASS = 'text-neutral-300 hover:text-neutral-50'
@@ -57,9 +57,9 @@ export const ITEM_REST_CLASS = 'text-neutral-300 hover:text-neutral-50'
 /** The look of the current item: bright, bold words, so that it is marked by more than the colour of its pill. */
 export const ITEM_CURRENT_CLASS = 'font-bold text-neutral-50'
 
-/** What a real item adds: a hover lightens it and a press darkens it a shade (the current item too, whose pill and words are already at their brightest), its ring is drawn inside it, and its colours ease where motion is welcome. */
+/** What a real item adds: a hover lightens it and a press darkens it a shade (the current item too, whose pill and words are already at their brightest), its ring is drawn inside it (1px clear of the phone frame's inner edge and curve), and its colours ease where motion is welcome. */
 export const ITEM_LIVE_CLASS =
-  'cursor-pointer hover:brightness-[1.12] active:brightness-[0.82] focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-sky-300 motion-safe:transition-[filter,color]'
+  'cursor-pointer hover:brightness-[1.12] active:brightness-[0.82] focus-visible:outline-2 focus-visible:-outline-offset-3 focus-visible:outline-sky-300 motion-safe:transition-[filter,color]'
 
 /** The pill behind an icon, 48 by 28px, which is also what holds the badge. */
 export const PILL_CLASS =
@@ -86,7 +86,7 @@ export const STATUS_CLASS = 'text-sm text-neutral-300'
 export const PINNED_ITEM_CLASS = {
   rest: '',
   hover: 'text-neutral-50',
-  focus: 'outline-3 -outline-offset-3 outline-sky-300',
+  focus: 'outline-2 -outline-offset-3 outline-sky-300',
   press: 'brightness-[0.82]',
   current: '',
 } as const

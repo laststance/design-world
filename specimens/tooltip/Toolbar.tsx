@@ -210,11 +210,7 @@ export default function Toolbar(): ReactElement {
             </button>
           </div>
           <div className={EDGE_BOX_CLASS} ref={setBoundary}>
-            <p className="absolute inset-x-0 top-1/2 -translate-y-1/2 px-4 text-center text-sm text-neutral-300">
-              The dashed box is the edge. A tooltip that would cross it opens on
-              the other side.
-            </p>
-            <div className="absolute top-2 left-2">
+            <div className="self-start">
               <HintButton
                 boundary={boundary}
                 className={EDGE_BUTTON_CLASS}
@@ -223,7 +219,11 @@ export default function Toolbar(): ReactElement {
                 state={state}
               />
             </div>
-            <div className="absolute right-2 bottom-2">
+            <p className="px-2 text-center text-sm text-neutral-300">
+              The dashed box is the edge. A tooltip that would cross it opens on
+              the other side.
+            </p>
+            <div className="self-end">
               <HintButton
                 boundary={boundary}
                 className={EDGE_BUTTON_CLASS}

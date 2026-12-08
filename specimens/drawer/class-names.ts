@@ -82,3 +82,10 @@ export const MINI_SWIPE_ARROW_CLASS =
  */
 export const SAMPLE_ROW_CLASS =
   'relative flex items-center gap-2 rounded-md px-2 py-2 after:pointer-events-none after:absolute after:inset-0 after:rounded-md after:content-[""]'
+
+/**
+ * Scroll shadow for the split main area of the Inline and Push drawers: below 768 px the drawer sits under the main
+ * area, so the main area is a scroller shorter than the window and needs a cue at its edge while more waits past it.
+ */
+export const MAIN_SCROLL_SHADOW_CLASS =
+  'bg-neutral-950 bg-no-repeat [background-attachment:local,local,scroll,scroll] [background-image:linear-gradient(var(--color-neutral-950)_40%,transparent),linear-gradient(transparent,var(--color-neutral-950)_60%),linear-gradient(rgb(255_255_255/0.2),transparent),linear-gradient(to_top,rgb(255_255_255/0.2),transparent)] [background-position:0_0,0_100%,0_0,0_100%] [background-size:100%_28px,100%_28px,100%_14px,100%_14px]'

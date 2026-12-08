@@ -94,6 +94,7 @@
       <h2 class="state">A box shorter than the ink</h2>
       <div
         class="clipbox short"
+        data-reaches-out="demonstrates a box shorter than the ink clipping the tops of ascenders"
         role="group"
         aria-label="The word Kind hall in a fixed-height box that cuts off its top"
       >
@@ -110,6 +111,7 @@
       <h2 class="state">A box as tall as the ink</h2>
       <div
         class="clipbox fit"
+        data-reaches-out="crops the empty ascent and descent air of the line box to the ascender line while keeping the ink whole"
         role="group"
         aria-label="The word Kind hall in a fixed-height box tall enough to show the whole ascender"
       >
@@ -334,6 +336,9 @@
     .sp .metric {
       font-size: 5rem;
       padding-right: 5.5rem;
+    }
+    .sp .metric:not(.small) .rule.x .tag {
+      transform: translateY(15%);
     }
     .sp .metric.small {
       font-size: 2.5rem;

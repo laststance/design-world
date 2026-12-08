@@ -503,14 +503,16 @@
 
 /* The sign that more tabs lie beyond an edge: the row fades into the capsule's ground there, over as much as a tab that
    is brought into view keeps clear, and a step stands over the end. Both are drawn while `useScrollingTabs` marks the
-   side (`data-more-before`, `data-more-after`), the fade as a picture that takes no press. */
+   side (`data-more-before`, `data-more-after`), the fade as a picture that takes no press. Only the outer corners of
+   each scrim inherit the capsule's radius, so its inner edge stays straight and softens the full height of a cut tab
+   (including its border and selected underline); a matching mask on the track extends the soft fade just past the step
+   without dimming the first letter of a cleanly revealed tab (at `--space-56` + `--space-14`). */
 [data-entry-page] .stage-tabs-frame::before,
 [data-entry-page] .stage-tabs-frame::after {
   position: absolute;
   z-index: 1;
   inset-block: 0;
   width: var(--space-56);
-  border-radius: inherit;
   content: '';
   opacity: 0;
   pointer-events: none;
@@ -518,12 +520,42 @@
 
 [data-entry-page] .stage-tabs-frame::before {
   inset-inline-start: 0;
-  background: linear-gradient(to left, transparent, var(--s3) var(--space-24));
+  border-start-start-radius: inherit;
+  border-end-start-radius: inherit;
+  background: linear-gradient(to left, transparent, var(--s3) var(--space-12));
 }
 
 [data-entry-page] .stage-tabs-frame::after {
   inset-inline-end: 0;
-  background: linear-gradient(to right, transparent, var(--s3) var(--space-24));
+  border-start-end-radius: inherit;
+  border-end-end-radius: inherit;
+  background: linear-gradient(to right, transparent, var(--s3) var(--space-12));
+}
+
+[data-entry-page] .stage-tabs[data-more-before] {
+  mask-image: linear-gradient(
+    to right,
+    transparent var(--space-40),
+    var(--bg) calc(var(--space-56) + var(--space-14))
+  );
+}
+
+[data-entry-page] .stage-tabs[data-more-after] {
+  mask-image: linear-gradient(
+    to left,
+    transparent var(--space-40),
+    var(--bg) calc(var(--space-56) + var(--space-14))
+  );
+}
+
+[data-entry-page] .stage-tabs[data-more-before][data-more-after] {
+  mask-image: linear-gradient(
+    to right,
+    transparent var(--space-40),
+    var(--bg) calc(var(--space-56) + var(--space-14)),
+    var(--bg) calc(100% - var(--space-56) - var(--space-14)),
+    transparent calc(100% - var(--space-40))
+  );
 }
 
 [data-entry-page]

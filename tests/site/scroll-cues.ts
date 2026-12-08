@@ -88,24 +88,114 @@ function axisOfScrollArea(element: Element): 'x' | 'y' | null {
 }
 
 /**
+ * Tells whether a colour paints anything visible: not transparent and not alpha 0.
+ *
+ * @param colour - A computed CSS colour string.
+ * @returns Whether the colour is visible.
+ */
+function isPaintedColour(colour: string): boolean {
+  return (
+    colour !== 'transparent' &&
+    !/^rgba\([^)]*,\s*0\)$/u.test(colour) &&
+    !/\/\s*0(?:\.0+)?\s*\)$/u.test(colour)
+  )
+}
+
+/**
+ * Finds the visible far edge of a scroll area: its own edge, or the top of a sticky footer pinned to the foot of a
+ * vertical scroller (content scrolls behind that footer, so its top is the edge the reader sees).
+ *
+ * @param area - A scroll area.
+ * @param axis - The axis it scrolls on.
+ * @returns The edge coordinate in viewport pixels.
+ */
+function visibleEndOf(area: Element, axis: 'x' | 'y'): number {
+  const areaBox = area.getBoundingClientRect()
+  let end = axis === 'x' ? areaBox.right : areaBox.bottom
+  // Only vertical scrollers have a sticky footer pinned along their foot
+  if (axis === 'y') {
+    // Check each descendant for a footer stuck to the scroller's lower edge
+    for (const child of area.querySelectorAll('*')) {
+      const style = getComputedStyle(child)
+      // A sticky bar resting on the bottom of the area moves the visible scroll edge up to its top
+      if (style.position === 'sticky' && style.bottom !== 'auto') {
+        const box = child.getBoundingClientRect()
+        // Ignore collapsed bars or bars that cover the whole scroller
+        if (
+          box.height > 0 &&
+          box.bottom >= areaBox.bottom - 2 &&
+          box.top > areaBox.top
+        ) {
+          end = Math.min(end, box.top)
+        }
+      }
+    }
+  }
+  return end
+}
+
+/**
+ * Tells whether an element is a block of wrapped prose (a paragraph, quote, description or caption spanning more than
+ * one line) or a plain transparent wrapper around paragraphs: its lines are the units, not the block as a whole, so
+ * cutting through a paragraph's lines is no half-seen item (`DESIGN.md`, "A scroll area shows that more lies beyond its
+ * edge").
+ *
+ * @param item - A descendant box inside a vertical scroll area.
+ * @param style - Its computed style.
+ * @returns Whether the element is a prose text block rather than a distinct card or row item.
+ */
+function isProseBlock(item: Element, style: CSSStyleDeclaration): boolean {
+  const proseTags = ['p', 'blockquote', 'dd', 'figcaption']
+  // A prose element whose text wraps across multiple lines is no single item
+  if (proseTags.includes(item.localName)) {
+    const range = document.createRange()
+    range.selectNodeContents(item)
+    const lineTops = new Set(
+      Array.from(range.getClientRects())
+        .filter((rect) => rect.width > 0 && rect.height > 0)
+        .map((rect) => Math.round(rect.top / 4)),
+    )
+    return lineTops.size > 1
+  }
+  const hasCardLook =
+    isPaintedColour(style.backgroundColor) ||
+    parseFloat(style.borderTopWidth) > 0 ||
+    parseFloat(style.borderBottomWidth) > 0 ||
+    parseFloat(style.borderLeftWidth) > 0
+  // A plain wrapper with no ground or border that merely holds prose paragraphs is no distinct item
+  return !hasCardLook && item.querySelector('p') !== null
+}
+
+/**
  * Tells whether an item of the area lies across its far edge: it starts inside by a few pixels and ends outside by as
  * many, so that an item is seen half, and more lies beyond. An item is a box of its own (a column, a row, a card, a tab,
- * a line of a list) and smaller than what the area scrolls: the wrapper that holds it all, a line of code or a word cut
- * through its letter says nothing ("A code column cut through a letter says nothing").
+ * a single-line list row) and smaller than what the area scrolls: the wrapper that holds it all, a multi-line block of
+ * text, a line of code or a word cut through its letter says nothing ("A code column cut through a letter says nothing").
  *
  * @param area - A scroll area.
  * @param axis - The axis it scrolls on.
  * @returns Whether an item of the area is cut by the edge.
  */
 function hasItemCutByEdge(area: Element, axis: 'x' | 'y'): boolean {
-  const areaBox = area.getBoundingClientRect()
-  const end = axis === 'x' ? areaBox.right : areaBox.bottom
+  const end = visibleEndOf(area, axis)
   const content = axis === 'x' ? area.scrollWidth : area.scrollHeight
   return Array.from(area.querySelectorAll('*')).some((item) => {
     const box = item.getBoundingClientRect()
     const start = axis === 'x' ? box.left : box.top
     const finish = axis === 'x' ? box.right : box.bottom
     const style = getComputedStyle(item)
+    // A sticky footer pinned to the foot of a vertical scroller is chrome of the area, never a scrolled item
+    if (
+      axis === 'y' &&
+      style.position === 'sticky' &&
+      style.bottom !== 'auto'
+    ) {
+      return false
+    }
+    // A multi-line block of text or transparent prose wrapper is no item: its lines are
+    if (axis === 'y' && isProseBlock(item, style)) {
+      return false
+    }
     // A box of its own, smaller than the content, in the area's own flow
     const isItem =
       style.display !== 'inline' &&
@@ -231,6 +321,9 @@ const PAGE_FUNCTIONS: readonly ((...args: never[]) => unknown)[] = [
   isOperatedArea,
   scrollsAlong,
   axisOfScrollArea,
+  isPaintedColour,
+  visibleEndOf,
+  isProseBlock,
   hasItemCutByEdge,
   hasFadeAtEdge,
   hasScrollShadow,

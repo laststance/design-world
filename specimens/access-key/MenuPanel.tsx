@@ -52,6 +52,7 @@ export function MenuPanel({
     <div
       aria-hidden={isOpen ? undefined : true}
       className={`${MENU_PANEL_CLASS} ${isOpen ? MENU_PANEL_OPEN_CLASS : MENU_PANEL_CLOSED_CLASS}`}
+      data-covers-by-design="an open menu panel lies over the document body underneath"
       data-menu-panel={menu.id}
       inert={!isOpen}
     >

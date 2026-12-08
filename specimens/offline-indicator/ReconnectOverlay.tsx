@@ -163,7 +163,11 @@ export default function ReconnectOverlay({
           </div>
           {/* The overlay covers the dashboard only, so the controls above it stay in reach */}
           {isConnected ? null : (
-            <div className={OVERLAY_CLASS} data-phase={state.phase}>
+            <div
+              className={OVERLAY_CLASS}
+              data-covers-by-design="the blurred reconnect overlay covers the inert dashboard while disconnected"
+              data-phase={state.phase}
+            >
               <div aria-hidden="true" className={STATE_BLOCK_CLASS}>
                 {isTrying ? (
                   <RetryIcon className="size-10 text-neutral-300" />

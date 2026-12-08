@@ -24,11 +24,12 @@ export const LIVE_CLASS = 'w-full max-w-3xl'
 export const FRAME_CLASS = 'relative'
 
 /**
- * The scroll box, a region the keyboard reaches. A white outline stands off it while the keyboard is on it. Its text
- * ends well above its bottom edge (`pb-24`), so that the last lines can be scrolled clear of the button.
+ * The scroll box, a region the keyboard reaches. A white outline stands off it while the keyboard is on it. A CSS scroll
+ * shadow (`local` covers over `scroll` shadows) shows while more text waits past either edge, and its text ends well
+ * above its bottom edge (`pb-24`), so that the last lines can be scrolled clear of the button.
  */
 export const SCROLLER_CLASS =
-  'h-[min(28rem,70dvh)] overflow-y-auto rounded-xl border border-white/10 bg-neutral-900 px-4 pt-4 pb-24 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white md:px-6'
+  'h-[min(28rem,70dvh)] overflow-y-auto rounded-xl border border-white/10 bg-neutral-900 bg-no-repeat px-4 pt-4 pb-24 [background-attachment:local,local,scroll,scroll] [background-image:linear-gradient(var(--color-neutral-900)_40%,transparent),linear-gradient(transparent,var(--color-neutral-900)_60%),linear-gradient(rgb(255_255_255/0.22),transparent),linear-gradient(to_top,rgb(255_255_255/0.22),transparent)] [background-position:0_0,0_100%,0_0,0_100%] [background-size:100%_28px,100%_28px,100%_14px,100%_14px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white md:px-6'
 
 /** The article's title: the place focus goes to when the button is pressed, so it takes focus without being a Tab stop. */
 export const TITLE_CLASS =

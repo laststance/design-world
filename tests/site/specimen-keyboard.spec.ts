@@ -418,19 +418,93 @@ async function tabToNextStop(
   return element
 }
 
+/** One `overflow: hidden` box recorded before a Tab, to detect focus scrolling along a hidden axis. */
+interface HiddenBoxScroll {
+  readonly element: Element
+  readonly left: number
+  readonly top: number
+  readonly hidesX: boolean
+  readonly hidesY: boolean
+}
+
 /**
- * Judges one stop the focus has just reached: its mark, its place, its cover, whether it is a held-on copy and whether
- * the Tab scrolled the page for it.
+ * Records the scroll offsets of every box on the page whose `overflow-x` or `overflow-y` is `hidden`: those axes are
+ * programmatic scroll containers that focus can silently scroll out of shape (`overflow: clip` cannot scroll).
+ *
+ * It runs in the page.
+ *
+ * @returns One entry for each box with `overflow-x: hidden` or `overflow-y: hidden`.
+ */
+function snapshotHiddenScrolls(): HiddenBoxScroll[] {
+  const boxes: HiddenBoxScroll[] = []
+  // Check every element of the body for `overflow: hidden` on either axis
+  for (const element of document.body.querySelectorAll('*')) {
+    const { overflowX, overflowY } = getComputedStyle(element)
+    const hidesX = overflowX === 'hidden'
+    const hidesY = overflowY === 'hidden'
+    // Only `overflow: hidden` can scroll on focus; `overflow: clip` clips visually without scrolling
+    if (hidesX || hidesY) {
+      boxes.push({
+        element,
+        left: element.scrollLeft,
+        top: element.scrollTop,
+        hidesX,
+        hidesY,
+      })
+    }
+  }
+  return boxes
+}
+
+/**
+ * Reports any box recorded before a Tab that scrolled along an axis whose overflow is `hidden` (`overflow-x: auto;
+ * overflow-y: hidden` scrolling sideways is allowed; scrolling along the hidden axis is not).
+ *
+ * It runs in the page.
+ *
+ * @param snapshots - The boxes recorded by {@link snapshotHiddenScrolls}.
+ * @param roundingPx - How many pixels of drift count as a scroll.
+ * @returns One line for each box that scrolled along a hidden axis.
+ */
+function readHiddenScrollProblems(
+  snapshots: readonly HiddenBoxScroll[],
+  roundingPx: number,
+): string[] {
+  const problems: string[] = []
+  // Compare each recorded box's current scroll offsets against its offsets before the Tab
+  for (const snapshot of snapshots) {
+    const dx = snapshot.hidesX ? snapshot.element.scrollLeft - snapshot.left : 0
+    const dy = snapshot.hidesY ? snapshot.element.scrollTop - snapshot.top : 0
+    // Any non-zero scroll along an `overflow: hidden` axis means the box should use `overflow: clip`
+    if (Math.abs(dx) >= roundingPx || Math.abs(dy) >= roundingPx) {
+      const id = snapshot.element.id === '' ? '' : `#${snapshot.element.id}`
+      const classes = Array.from(snapshot.element.classList)
+        .slice(0, 3)
+        .map((word) => `.${word}`)
+        .join('')
+      problems.push(
+        `<${snapshot.element.localName}${id}${classes}> has overflow: hidden and scrolled (${dx.toFixed(0)}px, ${dy.toFixed(0)}px) on the Tab (use overflow: clip)`,
+      )
+    }
+  }
+  return problems
+}
+
+/**
+ * Judges one stop the focus has just reached: its mark, its place, its cover, whether it is a held-on copy, whether
+ * the Tab scrolled the page for it, and whether it scrolled any `overflow: hidden` ancestor.
  *
  * @param page - The page.
  * @param element - The element that holds the focus.
  * @param scrollBefore - The page's scroll position before the Tab, in px.
+ * @param hiddenBefore - The `overflow: hidden` boxes recorded before the Tab.
  * @returns Whether the stop is a guard of the page's own (no stop of the reader's), its name and what is wrong with it.
  */
 async function examineStop(
   page: Page,
   element: JSHandle<Element>,
   scrollBefore: number,
+  hiddenBefore: JSHandle<HiddenBoxScroll[]>,
 ): Promise<{ isGuard: boolean; name: string; found: string[] }> {
   await element.evaluate(waitUntilSettled)
   const label = await element.evaluateHandle(labelOf)
@@ -471,6 +545,14 @@ async function examineStop(
   if (scrolledOverStop !== null) {
     found.push(scrolledOverStop)
   }
+  const hiddenScrolled = await hiddenBefore.evaluate(
+    readHiddenScrollProblems,
+    ROUNDING_PX,
+  )
+  // An `overflow: hidden` container that scrolled on focus shifts its contents out of place with no scrollbar
+  if (hiddenScrolled.length > 0) {
+    found.push(...hiddenScrolled)
+  }
   // A box that is off the screen or covered shows no mark whatever it draws, and its picture would say no more
   if (found.length === 0 && !(await showsAMark(page, element))) {
     found.push('the focus changes nothing that the page draws')
@@ -501,12 +583,15 @@ async function walkTabStops(
   // One Tab for each stop, up to the most a specimen has
   for (let tab = 0; tab < MOST_STOPS; tab++) {
     const scrollBefore = await page.evaluate(() => scrollY)
+    const hiddenBefore = await page.evaluateHandle(snapshotHiddenScrolls)
     const element = await tabToNextStop(page, visited)
     // The focus left the page, or came round to a stop it was at
     if (element === null) {
+      await hiddenBefore.dispose()
       return { stops, problems }
     }
-    const stop = await examineStop(page, element, scrollBefore)
+    const stop = await examineStop(page, element, scrollBefore, hiddenBefore)
+    await hiddenBefore.dispose()
     // A guard is no stop of the reader's, and counts for nothing
     if (!stop.isGuard) {
       stops += 1
@@ -685,5 +770,37 @@ test('the walk reports a Tab stop that something covers, a stop outside the view
     ),
     'stop 2 <button#far> "Far": its centre is outside the page',
     'stop 3 <input#lonely.vh> "Lonely": it is hidden and no label draws it',
+  ])
+})
+
+test('the walk reports an overflow: hidden box that scrolls when Tab focuses a control inside it, and passes the same box with overflow: clip', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 800, height: 600 })
+  await page.setContent(`
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+      * { scroll-padding: 64px; }
+      .frame { position: relative; width: 320px; height: 140px; padding: 16px; box-sizing: border-box; border: 1px solid #555; margin-bottom: 16px; }
+      .frame::before { content: ''; position: absolute; inset: -30% -15% -60% -15%; pointer-events: none; }
+      #hidden-box { overflow: hidden; }
+      #clip-box { overflow: clip; }
+      button { position: relative; margin-top: 76px; }
+      button:focus-visible { outline: 3px solid #7cb7ff; outline-offset: 2px; }
+    </style>
+    <div id="hidden-box" class="frame"><button id="in-hidden">In hidden</button></div>
+    <div id="clip-box" class="frame"><button id="in-clip">In clip</button></div>
+  `)
+
+  // Act
+  const walked = await walkTabStops(page)
+
+  // Assert
+  expect(walked.stops).toBe(2)
+  expect(walked.problems).toEqual([
+    expect.stringMatching(
+      /^stop 1 <button#in-hidden> "In hidden": <div#hidden-box\.frame> has overflow: hidden and scrolled \(-?\d+px, -?\d+px\) on the Tab \(use overflow: clip\)$/u,
+    ),
   ])
 })

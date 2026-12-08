@@ -60,3 +60,42 @@ test('says that a specimen two pixels short of its end has more below', () => {
   // Assert
   expect(result).toBe(true)
 })
+
+test('says that an app screen whose document fits the window still has more below while its scrolling main does', () => {
+  // Arrange
+  const document = { scrollTop: 0, clientHeight: 576, scrollHeight: 576 }
+  const main = {
+    scrollTop: 0,
+    clientHeight: 576,
+    scrollHeight: 1477,
+    overflowY: 'auto',
+  }
+
+  // Act
+  const atTop = hasMoreBelow(document, main)
+  const atEnd = hasMoreBelow(document, { ...main, scrollTop: 901 })
+  const nonScrolling = hasMoreBelow(document, {
+    ...main,
+    overflowY: 'visible',
+  })
+
+  // Assert
+  expect([atTop, atEnd, nonScrolling]).toEqual([true, false, false])
+})
+
+test('reads the document alone when the document itself scrolls, so reaching the document’s end removes the fade even with a scrollable main above it', () => {
+  // Arrange
+  const document = { scrollTop: 900, clientHeight: 576, scrollHeight: 1476 }
+  const main = {
+    scrollTop: 0,
+    clientHeight: 500,
+    scrollHeight: 1400,
+    overflowY: 'auto',
+  }
+
+  // Act
+  const result = hasMoreBelow(document, main)
+
+  // Assert
+  expect(result).toBe(false)
+})

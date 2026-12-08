@@ -19,10 +19,18 @@
         <p class="row"><b>Invoice 1041</b> Design review, due 14 Dec</p>
         <p class="row"><b>Invoice 1042</b> Hosting, paid</p>
         <p class="row"><b>Invoice 1043</b> Workshop, draft</p>
-        <label class="sc" for="sc-open"
+        <label
+          class="sc"
+          for="sc-open"
+          data-covers-by-design="a scrim dims and covers the page rows behind an open dialog"
           ><span class="vh">Close the dialog</span></label
         >
-        <div class="dlg" role="group" aria-label="Delete invoice dialog">
+        <div
+          class="dlg"
+          role="group"
+          aria-label="Delete invoice dialog"
+          data-covers-by-design="an open dialog sits over the dimmed page rows behind it"
+        >
           <b>Delete invoice 1041?</b><span>It leaves every report.</span
           ><span class="acts"
             ><label class="fake" for="sc-open">Cancel</label
@@ -60,8 +68,16 @@
       <div class="pg mini2">
         <p class="row"><b>Invoice 1041</b> Design review</p>
         <p class="row"><b>Invoice 1042</b> Hosting, paid</p>
-        <span class="dim" aria-hidden="true"></span
-        ><span class="chip">Scrim</span>
+        <span
+          class="dim"
+          aria-hidden="true"
+          data-covers-by-design="the scrim wash covers the sample rows behind it to show opacity"
+        ></span
+        ><span
+          class="chip"
+          data-covers-by-design="the scrim label sits over the dimmed sample rows"
+          >Scrim</span
+        >
       </div>
     </section>
     <section class="cell">

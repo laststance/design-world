@@ -54,7 +54,7 @@ export const MAIN_BUTTON_CLASS = `flex min-h-10 any-pointer-coarse:min-h-11 curs
  * `pr279-dr-102`).
  */
 export const BANNER_CLASS =
-  'relative isolate overflow-hidden rounded-2xl bg-neutral-900 p-6 text-white'
+  'relative isolate overflow-clip rounded-2xl bg-neutral-900 p-6 text-white'
 
 /** The place of the three sheets: the banner's end, from 1024px, behind the words. */
 export const BANNER_SHEETS_CLASS =

@@ -30,31 +30,46 @@ interface Sizes {
   scrollHeight: number
 }
 
+/** The sizes the test gives an app screen's inner `main` scroller. */
+interface MainSizes extends Sizes {
+  overflowY: string
+}
+
 /**
  * Builds a frame whose document and window the stage can read, as the browser gives them for a specimen of the site: the
- * document's sizes, the window's scroll listeners and the resize observer that the window makes.
+ * document's sizes, an optional app-screen `main` scroller, the window's and document's scroll listeners and the resize
+ * observer that the window makes.
  *
  * @param sizes - The document's sizes; the test changes them to move the document.
- * @returns The frame, and what it takes to move the document: scroll it, resize it.
+ * @param main - Optional `main` scroller sizes for an app screen whose document fits the window.
+ * @returns The frame, and what it takes to move the document or `main`: scroll it, resize it.
  */
-function frameWith(sizes: Sizes): {
+function frameWith(
+  sizes: Sizes,
+  main: MainSizes | null = null,
+): {
   frame: HTMLIFrameElement
   scroll: () => void
+  scrollMain: () => void
   resize: () => void
-  /** How many listeners the stage took off the frame's window. */
+  /** How many listeners the stage took off the frame's window and document. */
   removed: () => number
 } {
   const frame = document.createElement('iframe')
-  let onScroll: () => void = () => undefined
+  let onWindowScroll: () => void = () => undefined
+  let onDocumentScroll: () => void = () => undefined
   let onResize: () => void = () => undefined
   let removedCount = 0
   const frameWindow = {
     addEventListener: (_type: string, listener: () => void): void => {
-      onScroll = listener
+      onWindowScroll = listener
     },
     removeEventListener: (): void => {
       removedCount += 1
     },
+    getComputedStyle: (): { overflowY: string } => ({
+      overflowY: main?.overflowY ?? 'visible',
+    }),
   }
   // The page's own observer is the one that sees the frame's document: the test calls its listener when it resizes it
   vi.stubGlobal(
@@ -75,14 +90,30 @@ function frameWith(sizes: Sizes): {
   )
   Object.defineProperty(frame, 'contentWindow', { value: frameWindow })
   Object.defineProperty(frame, 'contentDocument', {
-    value: { documentElement: sizes, body: {} },
+    value: {
+      documentElement: sizes,
+      body: {},
+      querySelector: (selector: string): MainSizes | null =>
+        selector === 'main' ? main : null,
+      addEventListener: (_type: string, listener: () => void): void => {
+        onDocumentScroll = listener
+      },
+      removeEventListener: (): void => {
+        removedCount += 1
+      },
+    },
   })
   return {
     frame,
     removed: (): number => removedCount,
     scroll: (): void => {
       act(() => {
-        onScroll()
+        onWindowScroll()
+      })
+    },
+    scrollMain: (): void => {
+      act(() => {
+        onDocumentScroll()
       })
     },
     resize: (): void => {
@@ -253,6 +284,31 @@ test('stops following the frame once the stage takes it away: its listener is of
   // Assert
   expect([before, [part.shown(), removed()]]).toEqual([
     ['true', 0],
-    ['false', 1],
+    ['false', 2],
   ])
+})
+
+test('follows an app screen’s scrolling main to its end and back to its top', () => {
+  // Arrange
+  const documentSizes = { scrollTop: 0, clientHeight: 576, scrollHeight: 576 }
+  const mainSizes = {
+    scrollTop: 0,
+    clientHeight: 576,
+    scrollHeight: 1477,
+    overflowY: 'auto',
+  }
+  const { frame, scrollMain } = frameWith(documentSizes, mainSizes)
+  const part = mountPart(frame, true)
+  const atStart = part.shown()
+
+  // Act
+  mainSizes.scrollTop = 901
+  scrollMain()
+  const atEnd = part.shown()
+  mainSizes.scrollTop = 0
+  scrollMain()
+  const backAtTop = part.shown()
+
+  // Assert
+  expect([atStart, atEnd, backAtTop]).toEqual(['true', 'false', 'true'])
 })

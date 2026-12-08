@@ -10,6 +10,7 @@
       <h2 class="state">Without z-index: the later box wins</h2>
       <div
         class="stage"
+        data-covers-by-design="overlapping layers demonstrate how source order stacks boxes without z-index"
         role="group"
         aria-label="Three overlapping boxes with no z-index: the Header covers the Menu and the Menu covers the Overlay"
       >
@@ -33,6 +34,7 @@
       <h2 class="state">With z-index: the number decides</h2>
       <div
         class="stage"
+        data-covers-by-design="overlapping layers demonstrate how z-index values stack one box over another"
         role="group"
         aria-label="The same boxes with z-index: the Overlay is on top, then the Menu, then the Header"
       >
@@ -57,6 +59,7 @@
         <figure class="mini">
           <div
             class="stage flow"
+            data-covers-by-design="overlapping boxes demonstrate that z-index has no effect on a static box"
             role="group"
             aria-label="Box A is static with z-index 99, so Box B covers it"
           >
@@ -72,6 +75,7 @@
         <figure class="mini">
           <div
             class="stage flow"
+            data-covers-by-design="overlapping boxes demonstrate that z-index works once a box is positioned"
             role="group"
             aria-label="Box A is relative with z-index 99, so it covers Box B"
           >
@@ -131,6 +135,7 @@
       <div class="trap-row">
         <div
           class="stage trap"
+          data-covers-by-design="overlapping stacking contexts demonstrate a higher parent context covering a child"
           role="group"
           aria-label="Context A has z-index 1 and holds a Tooltip with z-index 9999; Context B has z-index 2 and its Panel with z-index 1 is drawn over the Tooltip"
         >
@@ -174,6 +179,7 @@
         <figure class="mini">
           <div
             class="stage quiet"
+            data-covers-by-design="overlapping layers demonstrate a tooltip painted over a lower sibling banner"
             role="group"
             aria-label="Plain parent: the Tooltip with z-index 9 is drawn over the Banner with z-index 1"
           >
@@ -196,6 +202,7 @@
         <figure class="mini">
           <div
             class="stage quiet"
+            data-covers-by-design="overlapping layers demonstrate a transformed parent trapping its tooltip behind a banner"
             role="group"
             aria-label="Parent with a transform: the Banner with z-index 1 is drawn over the Tooltip with z-index 9"
           >
@@ -226,6 +233,7 @@
       <h2 class="state">A scale of named layers</h2>
       <div
         class="stage scale"
+        data-covers-by-design="cascading layers demonstrate a named z-index scale stacked in order"
         role="group"
         aria-label="Six layers named Page, Header, Menu, Overlay, Dialog and Toast with z-index 0, 100, 200, 300, 400 and 500, each drawn over the one before"
       >
