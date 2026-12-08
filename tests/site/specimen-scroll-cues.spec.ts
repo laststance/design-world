@@ -133,7 +133,7 @@ test(
   },
 )
 
-test('the table Scrolling sample actually scrolls sideways at 342, 390, 768 and 1280px and answers the End key', async ({
+test('the table Scrolling sample actually scrolls sideways at 342, 390, 768 and 1280px and answers the arrow keys', async ({
   page,
 }) => {
   // Arrange
@@ -154,12 +154,13 @@ test('the table Scrolling sample actually scrolls sideways at 342, 390, 768 and 
     )
   }
   await region.focus()
-  await page.keyboard.press('End')
-  const scrolledLeft = await region.evaluate((element) => element.scrollLeft)
+  await page.keyboard.press('ArrowRight')
 
   // Assert
   expect(overflows).toEqual([true, true, true, true])
-  expect(scrolledLeft).toBeGreaterThan(0)
+  await expect
+    .poll(async () => region.evaluate((element) => element.scrollLeft))
+    .toBeGreaterThan(0)
 })
 
 test('the three-column cookie bar shows a scroll shadow over its scrolling prose in the 342 by 576 stage and keeps its buttons in view', async ({

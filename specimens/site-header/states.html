@@ -463,7 +463,16 @@
     scroll-padding-top: 60px;
     border: 1px solid #8a8a8a;
     border-radius: 10px;
-    background: #0a0a0a;
+    background:
+      linear-gradient(#0a0a0a 80%, rgb(10 10 10 / 0)) 0 0 / 100% 20px no-repeat
+        local,
+      linear-gradient(rgb(10 10 10 / 0), #0a0a0a 20%) 0 100% / 100% 20px
+        no-repeat local,
+      linear-gradient(rgb(255 255 255 / 0.2), rgb(255 255 255 / 0)) 0 0 / 100%
+        16px no-repeat scroll,
+      linear-gradient(rgb(255 255 255 / 0), rgb(255 255 255 / 0.2)) 0 100% /
+        100% 16px no-repeat scroll,
+      #0a0a0a;
   }
   .sp .page p {
     padding: 8px 12px;

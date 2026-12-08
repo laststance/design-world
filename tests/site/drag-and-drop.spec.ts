@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
 import { axeResultsOf } from './axe-results.ts'
+import { pressTab } from './tab-key.ts'
 
 /**
  * The drag and drop specimen has one list that works by mouse, by finger and by keyboard (the visual scan of production,
@@ -385,8 +386,8 @@ test('a focused grip draws its outline inside the row clear of the task title, a
 
   // Act
   await grip.focus()
-  await page.keyboard.press('Tab')
-  await page.keyboard.press('Shift+Tab')
+  await pressTab(page)
+  await pressTab(page, 'back')
   const gripLook = await grip.evaluate((button) => {
     const style = getComputedStyle(button)
     const row = button.closest('[data-item-row]')
