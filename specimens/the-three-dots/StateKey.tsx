@@ -123,7 +123,7 @@ const NAMED_STATES: readonly NamedState[] = [
     id: 'press',
     name: 'Press',
     description:
-      'A mouse button or a finger is down on the button: the circle turns brighter than it does under the pointer.',
+      'A mouse button or a finger is down on the button: the circle turns darker than it does under the pointer.',
     sample: <SampleDots id="press" pinned="press" />,
   },
   {

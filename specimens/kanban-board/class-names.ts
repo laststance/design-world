@@ -51,7 +51,7 @@ export const CARD_ROW_CLASS = 'relative pb-2'
  * outranks theirs.
  */
 export const CARD_CLASS =
-  'flex min-h-14 w-full select-none items-stretch gap-2 rounded-lg border border-white/10 bg-neutral-900 text-left text-sm text-neutral-100 hover:border-white/30 hover:bg-neutral-800 active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white aria-disabled:border-dashed aria-disabled:text-neutral-300 aria-disabled:hover:border-white/10 aria-disabled:hover:bg-neutral-900 aria-disabled:active:border-white/10 aria-disabled:active:bg-neutral-900 data-[status=picked-up]:border-white data-[status=picked-up]:bg-neutral-800 data-[status=picked-up]:hover:border-white data-[status=picked-up]:hover:bg-neutral-800 data-[status=picked-up]:active:brightness-[0.82] data-[status=picked-up]:active:bg-neutral-800 data-[status=dragging]:border-dashed data-[status=dragging]:opacity-70 data-[status=dragging]:hover:border-white/10 data-[status=dragging]:hover:bg-neutral-900 data-[status=dragging]:active:border-white/10 data-[status=dragging]:active:bg-neutral-900 data-[status=dropped]:border-emerald-400 data-[status=dropped]:bg-emerald-950 data-[status=dropped]:hover:border-emerald-400 data-[status=dropped]:hover:bg-emerald-950 data-[status=dropped]:active:border-emerald-400 data-[status=dropped]:active:bg-emerald-950 motion-safe:transition-colors motion-safe:duration-150'
+  'flex min-h-14 w-full select-none items-stretch gap-2 rounded-lg border border-white/10 bg-neutral-900 text-left text-sm text-neutral-100 hover:border-white/30 hover:bg-neutral-800 active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white aria-disabled:border-dashed aria-disabled:text-neutral-300 aria-disabled:hover:border-white/10 aria-disabled:hover:bg-neutral-900 aria-disabled:active:border-white/10 aria-disabled:active:bg-neutral-900 aria-disabled:active:[filter:none] data-[status=picked-up]:border-white data-[status=picked-up]:bg-neutral-800 data-[status=picked-up]:hover:border-white data-[status=picked-up]:hover:bg-neutral-800 data-[status=picked-up]:active:brightness-[0.82] data-[status=picked-up]:active:bg-neutral-800 data-[status=dragging]:border-dashed data-[status=dragging]:opacity-70 data-[status=dragging]:hover:border-white/10 data-[status=dragging]:hover:bg-neutral-900 data-[status=dragging]:active:border-white/10 data-[status=dragging]:active:bg-neutral-900 data-[status=dragging]:active:[filter:none] data-[status=dropped]:border-emerald-400 data-[status=dropped]:bg-emerald-950 data-[status=dropped]:hover:border-emerald-400 data-[status=dropped]:hover:bg-emerald-950 data-[status=dropped]:active:border-emerald-400 data-[status=dropped]:active:bg-emerald-950 data-[status=dropped]:active:[filter:none] motion-safe:transition-[color,background-color,border-color,filter] motion-safe:duration-150'
 
 /** What a card shows beside its grip: the title and, under it, the word of its status. */
 export const CARD_TEXT_CLASS =
@@ -78,7 +78,7 @@ export const PINNED_CARD_CLASS = {
   hover: 'border-white/30 bg-neutral-800',
   focus:
     'border-white/10 bg-neutral-900 outline-2 outline-offset-2 outline-white',
-  press: 'border-white/60 bg-neutral-950',
+  press: 'border-white/30 bg-neutral-800 brightness-[0.82]',
   disabled: 'border-dashed border-white/10 bg-neutral-900 text-neutral-300',
   dragging: 'border-dashed border-white/10 bg-neutral-900 opacity-70',
   dropped: 'border-emerald-400 bg-emerald-950',

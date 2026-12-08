@@ -610,22 +610,38 @@ test.describe('the look of the statics', { tag: '@desktop' }, () => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await openSpecimen(page, 'check-rail')
     const face = page.locator('.b1 .face')
-    const atRest = await face.evaluate(
-      (element) => getComputedStyle(element).backgroundColor,
-    )
+    const atRest = await face.evaluate((element) => {
+      const style = getComputedStyle(element)
+      return {
+        background: style.backgroundColor,
+        filter: style.filter,
+      }
+    })
 
     // Act
     const box = await page.locator('.b1 .mark').boundingBox()
     await page.mouse.move((box?.x ?? 0) + 22, (box?.y ?? 0) + 22)
     await page.mouse.down()
-    const pressed = await face.evaluate(
-      (element) => getComputedStyle(element).backgroundColor,
-    )
+    const pressed = await face.evaluate((element) => {
+      const style = getComputedStyle(element)
+      return {
+        background: style.backgroundColor,
+        filter: style.filter,
+        transform: style.transform,
+      }
+    })
     await page.mouse.up()
 
     // Assert
-    expect(atRest).toBe('rgb(20, 20, 20)')
-    expect(pressed).toBe('rgb(42, 42, 42)')
+    expect(atRest).toEqual({
+      background: 'rgb(20, 20, 20)',
+      filter: 'none',
+    })
+    expect(pressed).toEqual({
+      background: 'rgb(20, 20, 20)',
+      filter: 'brightness(0.82)',
+      transform: 'none',
+    })
   })
 
   test('milestone toast: the ring grows with a transform and never with its width or height, and reduced motion has no transition', async ({

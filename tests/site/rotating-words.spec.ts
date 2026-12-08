@@ -54,6 +54,7 @@ async function paintOf(control: Locator): Promise<string[]> {
       style.borderTopColor,
       style.borderTopStyle,
       style.color,
+      style.filter,
       style.outlineStyle,
       style.outlineWidth,
       style.outlineColor,

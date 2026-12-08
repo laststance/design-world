@@ -434,9 +434,11 @@
   }
   /* The press is a shade that every reader sees, and it differs from the hover */
   .cp-btn:active,
-  .cp-btn.is-press,
-  .cp-row:active {
+  .cp-btn.is-press {
     filter: brightness(0.82);
+  }
+  .cp-row:active {
+    background: rgba(29, 79, 58, 0.12);
   }
   .cp-btn:focus-visible,
   .cp-row:focus-visible,
