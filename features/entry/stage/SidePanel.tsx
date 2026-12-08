@@ -1,6 +1,35 @@
-import type { ReactElement } from 'react'
+import { Fragment, type ReactElement, type ReactNode } from 'react'
+
+import { proseRunsOf } from '../../../lib/code-spans.ts'
 
 import type { FirstScreenView } from './first-screen-view.ts'
+
+/**
+ * Turns a prose sentence into inline text, `<code>` elements for CSS/ARIA hyphenated names and backtick spans, and
+ * `.code-punct` spans keeping trailing punctuation attached to its code span.
+ *
+ * @param sentence - A `usedFor` paragraph or check item.
+ * @returns Inline React nodes for the sentence.
+ */
+function renderProse(sentence: string): ReactNode[] {
+  return proseRunsOf(sentence).map((run, index) => {
+    const key = `${String(index)}-${run.text}`
+    // Code span with trailing punctuation kept together inside `.code-punct`
+    if (run.isCode && run.punctuation) {
+      return (
+        <span className="code-punct" key={key}>
+          <code>{run.text}</code>
+          {run.punctuation}
+        </span>
+      )
+    }
+    // Standalone code span
+    if (run.isCode) {
+      return <code key={key}>{run.text}</code>
+    }
+    return <Fragment key={key}>{run.text}</Fragment>
+  })
+}
 
 /**
  * The first screen's side column: what the thing is used for (an entry's own text; a decision has none) and all of its
@@ -33,7 +62,7 @@ export function SidePanel({
       {view.usedFor !== null && (
         <div className="first-screen-part">
           <p className="first-screen-label">Used for</p>
-          <p className="entry-used-for">{view.usedFor}</p>
+          <p className="entry-used-for">{renderProse(view.usedFor)}</p>
         </div>
       )}
       <div className="first-screen-part">
@@ -42,7 +71,7 @@ export function SidePanel({
         </p>
         <ol className="first-screen-checks">
           {view.checks.map((check) => (
-            <li key={check}>{check}</li>
+            <li key={check}>{renderProse(check)}</li>
           ))}
         </ol>
       </div>

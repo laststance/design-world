@@ -113,6 +113,23 @@ export function publishedLabel(published: string): string {
 }
 
 /**
+ * Joins a count and its unit with a no-break space (`3\u00a0pieces`) so a narrow tile's meta line never leaves the
+ * figure at the end of one line and the unit on the next.
+ *
+ * @param count - The number to format.
+ * @param singular - The unit when `count` is 1.
+ * @param plural - The unit for every other count.
+ * @returns The count and unit separated by `\u00a0`.
+ */
+function countWithUnit(
+  count: number,
+  singular: string,
+  plural: string,
+): string {
+  return countWords(count, singular, plural).replace(' ', '\u00a0')
+}
+
+/**
  * Works out one tile of an exhibition: what the index and the foot of an exhibition's page show of it.
  *
  * @param exhibition - The exhibition.
@@ -120,7 +137,7 @@ export function publishedLabel(published: string): string {
  *
  * @example
  * ```ts
- * exhibitionTile(waiting).pieceCount // => '2 pieces'
+ * exhibitionTile(waiting).pieceCount // => '2\u00a0pieces'
  * ```
  */
 export function exhibitionTile(exhibition: Exhibition): ExhibitionTile {
@@ -131,7 +148,7 @@ export function exhibitionTile(exhibition: Exhibition): ExhibitionTile {
     art: exhibition.art,
     kindLabel: EXHIBITION_KIND_LABELS[exhibition.kind],
     publishedLabel: publishedLabel(exhibition.published),
-    pieceCount: countWords(exhibition.pieces.length, 'piece', 'pieces'),
+    pieceCount: countWithUnit(exhibition.pieces.length, 'piece', 'pieces'),
   }
 }
 
@@ -199,9 +216,9 @@ export function exhibitionPageView(
   )
   const sourceCount = countWords(exhibition.read.length, 'source', 'sources')
   const facts = [
-    countWords(exhibition.pieces.length, 'piece', 'pieces'),
-    countWords(touchedEntries.length, 'entry', 'entries'),
-    sourceCount,
+    countWithUnit(exhibition.pieces.length, 'piece', 'pieces'),
+    countWithUnit(touchedEntries.length, 'entry', 'entries'),
+    countWithUnit(exhibition.read.length, 'source', 'sources'),
   ]
   return {
     exhibition,

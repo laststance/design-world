@@ -125,3 +125,16 @@ test('stops opening the dialog once the listener is removed', () => {
   // Assert
   expect(presses()).toBe(0)
 })
+
+test('focuses the pressed search field before opening the dialog so WebKit returns focus to it on Escape', () => {
+  // Arrange
+  document.body.innerHTML = PAGE_WITH_FIELD
+  onTestFinished(installSearchOpener(document))
+  const field = document.querySelector<HTMLElement>('[data-open-search]')
+
+  // Act
+  field?.click()
+
+  // Assert
+  expect(document.activeElement).toBe(field)
+})

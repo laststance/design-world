@@ -9,15 +9,18 @@ export const STATUS_PANEL_CLASS =
 
 /** The strip with the words a screen reader says: it keeps room for a long sentence. */
 export const ANNOUNCEMENT_CLASS =
-  'min-h-14 rounded-md border border-sky-300/40 bg-sky-950/60 px-3 py-2 text-base text-neutral-50'
+  'min-h-20 rounded-md border border-sky-300/40 bg-sky-950/60 px-3 py-2 text-base text-neutral-50 sm:min-h-14'
 
 /** The grid of the layout: the feed beside its report from 1024 px. */
 export const LAYOUT_CLASS =
   'grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]'
 
-/** The box the feed scrolls in: a fixed height, so that the report and the buttons stay where they are. */
+/**
+ * The box the feed scrolls in: a fixed height, so that the report and the buttons stay where they are, and excluded
+ * from the outer main scroller's scroll anchoring so clamping the inner scroll position on reset never scrolls the page.
+ */
 export const SCROLLER_CLASS =
-  'h-[26rem] overflow-y-auto rounded-2xl border border-white/15 bg-neutral-900/40 p-2'
+  'h-[26rem] overflow-y-auto [overflow-anchor:none] rounded-2xl border border-white/15 bg-neutral-900/40 p-2'
 
 /** The feed itself: a column of articles. */
 export const FEED_CLASS = 'grid gap-2'

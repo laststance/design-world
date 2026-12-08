@@ -64,15 +64,25 @@ export default function CatalogueGrid(): ReactElement {
         }
       >
         <div className="flex shrink-0 flex-col gap-2 border-b border-neutral-200 bg-white p-4 pb-3">
-          <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+          <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-x-4">
             <h1 className="text-xl font-semibold">Connectors</h1>
-            <p className="text-sm text-neutral-600 tabular-nums" role="status">
-              {matches.length}{' '}
-              {matches.length === 1 ? 'connector' : 'connectors'}
-              {opened === ''
-                ? ''
-                : `. Pressed ${opened}; its page would open here.`}
-            </p>
+            <div className="grid">
+              <span
+                aria-hidden="true"
+                className="invisible col-start-1 row-start-1 text-sm tabular-nums before:content-[attr(data-sentence)]"
+                data-sentence="32 connectors. Pressed Juniper Terminal; its page would open here."
+              />
+              <p
+                className="col-start-1 row-start-1 text-sm text-neutral-600 tabular-nums"
+                role="status"
+              >
+                {matches.length}{' '}
+                {matches.length === 1 ? 'connector' : 'connectors'}
+                {opened === ''
+                  ? ''
+                  : `. Pressed ${opened}; its page would open here.`}
+              </p>
+            </div>
           </div>
           <div className="relative">
             <ScreenIcon

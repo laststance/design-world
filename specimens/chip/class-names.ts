@@ -42,6 +42,10 @@ export const ACTION_CHIP_CLASS = `${CHIP_SHAPE_CLASS} border-white/30 bg-transpa
 /** The input chip: a filled pill that holds a value and its remove button; it is not itself a target. */
 export const INPUT_CHIP_CLASS = `${CHIP_SHAPE_CLASS} border-white/20 bg-white/10 pe-1.5 text-neutral-50`
 
+/** The empty room a removed input chip keeps while the pointer rests over the field, so the next Remove button never slides under it. */
+export const HELD_CHIP_CLASS =
+  'inline-block shrink-0 rounded-full border border-dashed border-white/15'
+
 /**
  * The remove button of an input chip: 24 px across, with a stretched `::after` that makes its target 44 px square, so a
  * finger lands on it without a larger chip.

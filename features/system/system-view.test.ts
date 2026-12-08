@@ -4,7 +4,7 @@ import { buildCatalog } from '../../lib/catalog.ts'
 import type { ContentFile } from '../../lib/catalog.ts'
 import type { InventoryRow } from '../../lib/inventory.ts'
 
-import { systemPageView } from './system-view.ts'
+import { systemPageView, tokenNameParts } from './system-view.ts'
 
 /** What Drawer is used for, as its file writes it. */
 const DRAWER_USED_FOR =
@@ -285,4 +285,114 @@ test('refuses to build a system page for an address that is no system’s', () =
   expect(build).toThrow(
     "<SystemPage> is on /systems/nowhere, which is no system's page. It belongs in the files under content/systems/ with type: system.",
   )
+})
+
+test('splits token family names at camelCase and code delimiter boundaries so narrow cards never break inside a word', () => {
+  // Arrange
+  const names = [
+    'DLSNumericStepperStyle',
+    'FlexibleSwiftUIViewStyle',
+    'md.ref.*',
+    'color.text.subtle',
+  ]
+
+  // Act
+  const parts = names.map(tokenNameParts)
+
+  // Assert
+  expect(parts).toEqual([
+    ['DLS', 'Numeric', 'Stepper', 'Style'],
+    ['Flexible', 'Swift', 'UI', 'View', 'Style'],
+    ['md.', 'ref.', '*'],
+    ['color.', 'text.', 'subtle'],
+  ])
+})
+
+test('chooses opening link layout and measures longest token word for each system', () => {
+  // Arrange
+  const longLinksCatalog = buildCatalog({
+    contentFiles: [
+      {
+        ...MATERIAL_FILE,
+        frontmatter: {
+          ...MATERIAL_FILE.frontmatter,
+          tokens: [
+            { name: 'FlexibleSwiftUIViewStyle', says: 'An example token.' },
+            { name: 'DLSNumericStepperStyle', says: 'A second example token.' },
+            { name: 'DLSTextFieldStyle', says: 'A third example token.' },
+          ],
+          read: [
+            {
+              title: 'Atlassian Design System Overview',
+              url: 'https://atlassian.design/',
+              publisher: 'Atlassian',
+              kind: 'Website',
+              lookFor: 'the overview',
+            },
+            {
+              title: 'Design Tokens and Variables Reference',
+              url: 'https://atlassian.design/tokens',
+              publisher: 'Atlassian',
+              kind: 'Guidelines',
+              lookFor: 'the tokens',
+            },
+            {
+              title: 'Foundations and Accessibility Guide',
+              url: 'https://atlassian.design/foundations',
+              publisher: 'Atlassian',
+              kind: 'Guidelines',
+              lookFor: 'the foundations',
+            },
+          ],
+        },
+      },
+    ],
+    variantFiles: [],
+  })
+  const twoLinksCatalog = buildCatalog({
+    contentFiles: [
+      {
+        ...MATERIAL_FILE,
+        frontmatter: {
+          ...MATERIAL_FILE.frontmatter,
+          read: [
+            {
+              title: 'First official source',
+              url: 'https://example.com/1',
+              publisher: 'Example',
+              kind: 'Website',
+              lookFor: 'first',
+            },
+            {
+              title: 'Second official source',
+              url: 'https://example.com/2',
+              publisher: 'Example',
+              kind: 'Website',
+              lookFor: 'second',
+            },
+          ],
+        },
+      },
+    ],
+    variantFiles: [],
+  })
+
+  // Act
+  const longView = systemPageView(
+    longLinksCatalog,
+    [],
+    '/systems/material-design',
+    null,
+  )
+  const twoView = systemPageView(
+    twoLinksCatalog,
+    [],
+    '/systems/material-design',
+    null,
+  )
+
+  // Assert
+  expect(longView.openingLinksLayout).toBe('stack-lg')
+  expect(longView.longestTokenWord).toBe(24)
+  expect(twoView.openingLinksLayout).toBe('pair')
 })

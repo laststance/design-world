@@ -29,7 +29,7 @@ const view = aToZView(loadCatalog())
   {view.groups.length > 0 ? (
     <>
       <nav aria-label="Jump to a letter" class="a-to-z-letters not-prose">
-        <ul>
+        <ul style={view.letterColumnsStyle}>
           {view.groups.map((group) => (
             <li>
               <a

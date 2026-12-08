@@ -68,6 +68,10 @@ export const CHIPS_CLASS = 'flex flex-wrap items-center gap-2'
 export const CHIP_CLASS =
   'inline-flex max-w-full items-center rounded-full border border-white/25 bg-neutral-900 pl-3 text-sm text-neutral-50'
 
+/** The empty room a removed filter chip keeps while the pointer rests over the list, so the next Remove button never slides under it. */
+export const HELD_CHIP_CLASS =
+  'inline-block shrink-0 rounded-full border border-dashed border-white/15'
+
 /** The words of a chip: they break anywhere, so that a long word never widens the chip past the screen. */
 export const CHIP_WORDS_CLASS = 'min-w-0 break-all'
 

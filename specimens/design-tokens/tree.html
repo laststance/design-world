@@ -59,106 +59,237 @@
     </section>
     <section class="cell wide">
       <h2 class="state">Token tree</h2>
-      <ul class="tree">
-        <li class="g g-color">
-          <details open>
-            <summary><code>color</code></summary>
+      <div class="tslot">
+        <ul class="tree">
+          <li class="g g-color">
+            <details open>
+              <summary><code>color</code></summary>
+              <ul>
+                <li>
+                  <details open>
+                    <summary><code>action</code></summary>
+                    <ul class="leaves">
+                      <li>
+                        <code class="nm">color.blue.600</code
+                        ><span class="tier">reference</span
+                        ><span class="val"
+                          ><span class="hex"
+                            ><i class="sw" style="background: #1d5fbf"></i
+                            >#1d5fbf</span
+                          ></span
+                        >
+                      </li>
+                      <li>
+                        <code class="nm">color.blue.100</code
+                        ><span class="tier">reference</span
+                        ><span class="val"
+                          ><span class="hex"
+                            ><i class="sw" style="background: #d6e4fb"></i
+                            >#d6e4fb</span
+                          ></span
+                        >
+                      </li>
+                      <li>
+                        <code class="nm">color.action.primary</code
+                        ><span class="tier">system</span
+                        ><span class="val"
+                          >&rarr; <code>color.blue.600</code> &rarr;
+                          <span class="hex"
+                            ><i class="sw" style="background: #1d5fbf"></i
+                            >#1d5fbf</span
+                          ></span
+                        >
+                      </li>
+                      <li>
+                        <code class="nm">color.action.subtle</code
+                        ><span class="tier">system</span
+                        ><span class="val"
+                          >&rarr; <code>color.blue.100</code> &rarr;
+                          <span class="hex"
+                            ><i class="sw" style="background: #d6e4fb"></i
+                            >#d6e4fb</span
+                          ></span
+                        >
+                      </li>
+                      <li>
+                        <code class="nm">button.fill</code
+                        ><span class="tier">component</span
+                        ><span class="val"
+                          >&rarr; <code>color.action.primary</code> &rarr;
+                          <span class="hex"
+                            ><i class="sw" style="background: #1d5fbf"></i
+                            >#1d5fbf</span
+                          ></span
+                        >
+                      </li>
+                    </ul>
+                  </details>
+                </li>
+                <li>
+                  <details>
+                    <summary><code>text</code></summary>
+                    <ul class="leaves">
+                      <li>
+                        <code class="nm">color.text.body</code
+                        ><span class="tier">system</span
+                        ><span class="val"
+                          >&rarr; <code>color.gray.900</code> &rarr;
+                          <span class="hex"
+                            ><i class="sw" style="background: #1b2430"></i
+                            >#1b2430</span
+                          ></span
+                        >
+                      </li>
+                      <li>
+                        <code class="nm">color.text.muted</code
+                        ><span class="tier">system</span
+                        ><span class="val"
+                          >&rarr; <code>color.gray.600</code> &rarr;
+                          <span class="hex"
+                            ><i class="sw" style="background: #5a6677"></i
+                            >#5a6677</span
+                          ></span
+                        >
+                      </li>
+                    </ul>
+                  </details>
+                </li>
+              </ul>
+            </details>
+          </li>
+          <li class="g g-space">
+            <details open>
+              <summary><code>space</code></summary>
+              <ul class="leaves">
+                <li>
+                  <code class="nm">space.2</code
+                  ><span class="tier">reference</span
+                  ><span class="val">8px</span>
+                </li>
+                <li>
+                  <code class="nm">space.4</code
+                  ><span class="tier">reference</span
+                  ><span class="val">16px</span>
+                </li>
+                <li>
+                  <code class="nm">space.inset.card</code
+                  ><span class="tier">system</span
+                  ><span class="val"
+                    >&rarr; <code>space.4</code> &rarr; 16px</span
+                  >
+                </li>
+                <li>
+                  <code class="nm">card.padding</code
+                  ><span class="tier">component</span
+                  ><span class="val"
+                    >&rarr; <code>space.inset.card</code> &rarr; 16px</span
+                  >
+                </li>
+              </ul>
+            </details>
+          </li>
+          <li class="g g-type">
+            <details>
+              <summary><code>type</code></summary>
+              <ul class="leaves">
+                <li>
+                  <code class="nm">type.body.size</code
+                  ><span class="tier">reference</span
+                  ><span class="val">16px</span>
+                </li>
+                <li>
+                  <code class="nm">type.body.leading</code
+                  ><span class="tier">reference</span
+                  ><span class="val">24px</span>
+                </li>
+                <li>
+                  <code class="nm">type.title.size</code
+                  ><span class="tier">reference</span
+                  ><span class="val">20px</span>
+                </li>
+              </ul>
+            </details>
+          </li>
+          <li class="g g-motion">
+            <details>
+              <summary><code>motion</code></summary>
+              <ul class="leaves">
+                <li>
+                  <code class="nm">motion.duration.enter</code
+                  ><span class="tier">reference</span
+                  ><span class="val">225ms</span>
+                </li>
+                <li>
+                  <code class="nm">motion.easing.decelerate</code
+                  ><span class="tier">reference</span
+                  ><span class="val">cubic-bezier(0.05, 0.7, 0.1, 1)</span>
+                </li>
+                <li>
+                  <code class="nm">panel.open</code
+                  ><span class="tier">component</span
+                  ><span class="val"
+                    >&rarr; <code>enter + decelerate</code> &rarr; 225ms,
+                    decelerate</span
+                  >
+                </li>
+              </ul>
+            </details>
+          </li>
+        </ul>
+        <ul class="tree tree-sizer" aria-hidden="true">
+          <li>
+            <span class="s-sum"><code>color</code></span>
             <ul>
               <li>
-                <details open>
-                  <summary><code>action</code></summary>
-                  <ul class="leaves">
-                    <li>
-                      <code class="nm">color.blue.600</code
-                      ><span class="tier">reference</span
-                      ><span class="val"
-                        ><span class="hex"
-                          ><i class="sw" style="background: #1d5fbf"></i
-                          >#1d5fbf</span
-                        ></span
-                      >
-                    </li>
-                    <li>
-                      <code class="nm">color.blue.100</code
-                      ><span class="tier">reference</span
-                      ><span class="val"
-                        ><span class="hex"
-                          ><i class="sw" style="background: #d6e4fb"></i
-                          >#d6e4fb</span
-                        ></span
-                      >
-                    </li>
-                    <li>
-                      <code class="nm">color.action.primary</code
-                      ><span class="tier">system</span
-                      ><span class="val"
-                        >&rarr; <code>color.blue.600</code> &rarr;
-                        <span class="hex"
-                          ><i class="sw" style="background: #1d5fbf"></i
-                          >#1d5fbf</span
-                        ></span
-                      >
-                    </li>
-                    <li>
-                      <code class="nm">color.action.subtle</code
-                      ><span class="tier">system</span
-                      ><span class="val"
-                        >&rarr; <code>color.blue.100</code> &rarr;
-                        <span class="hex"
-                          ><i class="sw" style="background: #d6e4fb"></i
-                          >#d6e4fb</span
-                        ></span
-                      >
-                    </li>
-                    <li>
-                      <code class="nm">button.fill</code
-                      ><span class="tier">component</span
-                      ><span class="val"
-                        >&rarr; <code>color.action.primary</code> &rarr;
-                        <span class="hex"
-                          ><i class="sw" style="background: #1d5fbf"></i
-                          >#1d5fbf</span
-                        ></span
-                      >
-                    </li>
-                  </ul>
-                </details>
+                <span class="s-sum"><code>action</code></span>
+                <ul class="leaves">
+                  <li>
+                    <code class="nm">color.blue.600</code
+                    ><span class="tier">reference</span
+                    ><span class="val"
+                      ><span class="hex"><i class="sw"></i>#1d5fbf</span></span
+                    >
+                  </li>
+                  <li>
+                    <code class="nm">color.blue.100</code
+                    ><span class="tier">reference</span
+                    ><span class="val"
+                      ><span class="hex"><i class="sw"></i>#d6e4fb</span></span
+                    >
+                  </li>
+                  <li>
+                    <code class="nm">color.action.primary</code
+                    ><span class="tier">system</span
+                    ><span class="val"
+                      >&rarr; <code>color.blue.600</code> &rarr;
+                      <span class="hex"><i class="sw"></i>#1d5fbf</span></span
+                    >
+                  </li>
+                  <li>
+                    <code class="nm">color.action.subtle</code
+                    ><span class="tier">system</span
+                    ><span class="val"
+                      >&rarr; <code>color.blue.100</code> &rarr;
+                      <span class="hex"><i class="sw"></i>#d6e4fb</span></span
+                    >
+                  </li>
+                  <li>
+                    <code class="nm">button.fill</code
+                    ><span class="tier">component</span
+                    ><span class="val"
+                      >&rarr; <code>color.action.primary</code> &rarr;
+                      <span class="hex"><i class="sw"></i>#1d5fbf</span></span
+                    >
+                  </li>
+                </ul>
               </li>
               <li>
-                <details>
-                  <summary><code>text</code></summary>
-                  <ul class="leaves">
-                    <li>
-                      <code class="nm">color.text.body</code
-                      ><span class="tier">system</span
-                      ><span class="val"
-                        >&rarr; <code>color.gray.900</code> &rarr;
-                        <span class="hex"
-                          ><i class="sw" style="background: #1b2430"></i
-                          >#1b2430</span
-                        ></span
-                      >
-                    </li>
-                    <li>
-                      <code class="nm">color.text.muted</code
-                      ><span class="tier">system</span
-                      ><span class="val"
-                        >&rarr; <code>color.gray.600</code> &rarr;
-                        <span class="hex"
-                          ><i class="sw" style="background: #5a6677"></i
-                          >#5a6677</span
-                        ></span
-                      >
-                    </li>
-                  </ul>
-                </details>
+                <span class="s-sum"><code>text</code></span>
               </li>
             </ul>
-          </details>
-        </li>
-        <li class="g g-space">
-          <details open>
-            <summary><code>space</code></summary>
+          </li>
+          <li>
+            <span class="s-sum"><code>space</code></span>
             <ul class="leaves">
               <li>
                 <code class="nm">space.2</code
@@ -184,56 +315,15 @@
                 >
               </li>
             </ul>
-          </details>
-        </li>
-        <li class="g g-type">
-          <details>
-            <summary><code>type</code></summary>
-            <ul class="leaves">
-              <li>
-                <code class="nm">type.body.size</code
-                ><span class="tier">reference</span
-                ><span class="val">16px</span>
-              </li>
-              <li>
-                <code class="nm">type.body.leading</code
-                ><span class="tier">reference</span
-                ><span class="val">24px</span>
-              </li>
-              <li>
-                <code class="nm">type.title.size</code
-                ><span class="tier">reference</span
-                ><span class="val">20px</span>
-              </li>
-            </ul>
-          </details>
-        </li>
-        <li class="g g-motion">
-          <details>
-            <summary><code>motion</code></summary>
-            <ul class="leaves">
-              <li>
-                <code class="nm">motion.duration.enter</code
-                ><span class="tier">reference</span
-                ><span class="val">225ms</span>
-              </li>
-              <li>
-                <code class="nm">motion.easing.decelerate</code
-                ><span class="tier">reference</span
-                ><span class="val">cubic-bezier(0.05, 0.7, 0.1, 1)</span>
-              </li>
-              <li>
-                <code class="nm">panel.open</code
-                ><span class="tier">component</span
-                ><span class="val"
-                  >&rarr; <code>enter + decelerate</code> &rarr; 225ms,
-                  decelerate</span
-                >
-              </li>
-            </ul>
-          </details>
-        </li>
-      </ul>
+          </li>
+          <li>
+            <span class="s-sum"><code>type</code></span>
+          </li>
+          <li>
+            <span class="s-sum"><code>motion</code></span>
+          </li>
+        </ul>
+      </div>
       <p class="note">
         Nothing matches? A group that is filtered out is hidden whole; choose
         All to see every group again. Press Enter or Space on a group name to
@@ -404,6 +494,26 @@
   .sp .pick:has(input:focus-visible) {
     outline: 3px solid #7cb7ff;
     outline-offset: 2px;
+  }
+  .sp .tslot {
+    display: grid;
+    align-items: start;
+  }
+  .sp .tslot > .tree {
+    grid-area: 1 / 1;
+    min-width: 0;
+  }
+  .sp .tree-sizer {
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .sp .tree-sizer .s-sum {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 10px;
+    font-size: 0.9375rem;
+    font-weight: 600;
   }
   .sp .tree {
     display: grid;

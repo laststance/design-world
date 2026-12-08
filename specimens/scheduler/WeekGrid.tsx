@@ -131,45 +131,49 @@ export default function WeekGrid({
               >
                 <span>Today</span>
               </button>
-              {/* The arrows step the day view; the week view shows every day, so it has nothing to step */}
-              {state.view === 'day' ? (
-                <>
-                  <button
-                    aria-label="Previous day"
-                    className={SCHEDULER_BUTTON_CLASS}
-                    disabled={state.dayIndex === 0}
-                    onClick={() => {
-                      dispatch({ type: 'step', by: -1 })
-                    }}
-                    type="button"
-                  >
-                    <PreviousLevelIcon className="size-5" />
-                  </button>
-                  <button
-                    aria-label="Next day"
-                    className={SCHEDULER_BUTTON_CLASS}
-                    disabled={state.dayIndex === DAYS.length - 1}
-                    onClick={() => {
-                      dispatch({ type: 'step', by: 1 })
-                    }}
-                    type="button"
-                  >
-                    <NextLevelIcon className="size-5" />
-                  </button>
-                </>
-              ) : null}
-              <h2 className="mr-auto text-lg font-semibold">
-                {titleOf(state)}
-              </h2>
-              <RadioRow
-                choices={VIEW_CHOICES}
-                isCompact
-                label="View"
-                onChange={(view) => {
-                  dispatch({ type: 'view', view })
-                }}
-                value={state.view}
-              />
+              <div className="max-sm:ml-auto sm:order-last">
+                <RadioRow
+                  choices={VIEW_CHOICES}
+                  isCompact
+                  label="View"
+                  onChange={(view) => {
+                    dispatch({ type: 'view', view })
+                  }}
+                  value={state.view}
+                />
+              </div>
+              <div className="flex flex-1 basis-full items-center gap-2 sm:basis-auto">
+                {/* The arrows step the day view; the week view shows every day, so it has nothing to step */}
+                {state.view === 'day' ? (
+                  <>
+                    <button
+                      aria-label="Previous day"
+                      className={SCHEDULER_BUTTON_CLASS}
+                      disabled={state.dayIndex === 0}
+                      onClick={() => {
+                        dispatch({ type: 'step', by: -1 })
+                      }}
+                      type="button"
+                    >
+                      <PreviousLevelIcon className="size-5" />
+                    </button>
+                    <button
+                      aria-label="Next day"
+                      className={SCHEDULER_BUTTON_CLASS}
+                      disabled={state.dayIndex === DAYS.length - 1}
+                      onClick={() => {
+                        dispatch({ type: 'step', by: 1 })
+                      }}
+                      type="button"
+                    >
+                      <NextLevelIcon className="size-5" />
+                    </button>
+                  </>
+                ) : null}
+                <h2 className="mr-auto text-lg font-semibold">
+                  {titleOf(state)}
+                </h2>
+              </div>
             </div>
             <div className={SCHEDULER_GRID_CLASS} data-scheduler-grid="">
               <HoursColumn />

@@ -4,6 +4,8 @@ import { join } from 'node:path'
 import { expect, test } from 'vitest'
 import { parse } from 'yaml'
 
+import { CSS_HYPHENATED_NAMES } from './code-spans.ts'
+
 /** The keys of a page's frontmatter that hold a sentence, which a page writes as plain words. */
 const SENTENCE_KEYS = new Set([
   'description',
@@ -22,36 +24,21 @@ const SENTENCE_KEYS = new Set([
   'limits',
 ])
 
-/** CSS names that the site's own pages say, which have a hyphen and so break at it at the end of a line. */
-const CSS_NAMES = [
-  'ease-in-out',
-  'ease-in',
-  'ease-out',
-  'linear-gradient',
-  'radial-gradient',
-  'conic-gradient',
-  'prefers-reduced-motion',
-  'prefers-color-scheme',
-  'z-index',
-  'line-height',
-  'letter-spacing',
-  'box-shadow',
-  'backdrop-filter',
-  'will-change',
-  'text-wrap',
-  'overflow-wrap',
-  'aspect-ratio',
-  'scroll-snap',
-]
+/** Longest CSS names first so compound names match ahead of prefixes. */
+const CSS_NAMES = [...CSS_HYPHENATED_NAMES].toSorted(
+  (first, second) => second.length - first.length,
+)
 
 /**
- * The forms of a name that is code and has a hyphen: a CSS function (`cubic-bezier(`), a CSS name of the list above,
- * and a name that ends in a number (`potion-multilingual-128M`, a model's id).
+ * The forms of a name that is code and has a hyphen: a CSS function (`cubic-bezier(`), an ARIA attribute
+ * (`aria-current="page"`), a CSS name of {@link CSS_HYPHENATED_NAMES}, and a name that ends in a number
+ * (`potion-multilingual-128M`, a model's id).
  */
 const NAME_AS_WORDS = new RegExp(
   [
     String.raw`[a-z]+(?:-[a-z0-9]+)+\(`,
     ...[
+      String.raw`aria-(?!apg(?![\w-]))[a-z-]+(?:="[^"]*")?`,
       String.raw`(?:${CSS_NAMES.join('|')})`,
       String.raw`[a-z]+(?:-[a-z]+)+-\d+[A-Za-z]*`,
     ].map((form) => String.raw`${form}(?![\w-])`),
@@ -177,4 +164,50 @@ test("every CSS name and every model id in the site's own pages stands in backti
   // A scan that read no page would pass on nothing
   expect(files.length).toBeGreaterThan(20)
   expect(faults).toEqual([])
+})
+
+/**
+ * Lists every `.mdx` content file under a folder, including the Atlas and Decisions.
+ *
+ * @param folder - The folder to walk.
+ * @returns Relative paths of every `.mdx` file.
+ */
+function allContentFiles(folder: string): string[] {
+  return readdirSync(folder, { withFileTypes: true }).flatMap((entry) => {
+    const path = join(folder, entry.name)
+    // Recurse into every content subfolder
+    if (entry.isDirectory()) {
+      return allContentFiles(path)
+    }
+    return entry.name.endsWith('.mdx') ? [path] : []
+  })
+}
+
+test('no content file defines a sidebar label different from its page title, so the tree, pager and headline agree', () => {
+  // Arrange
+  const files = allContentFiles('content')
+
+  // Act
+  const mismatches = files.flatMap((file) => {
+    const source = readFileSync(file, 'utf8')
+    const frontmatter = /^---\n(?<front>[\s\S]*?)\n---/u.exec(source)?.groups
+      ?.front
+    const parsed: unknown = frontmatter ? parse(frontmatter) : null
+    // Skip files without object frontmatter
+    if (typeof parsed !== 'object' || parsed === null) {
+      return []
+    }
+    const record = parsed as {
+      readonly title?: unknown
+      readonly sidebar?: { readonly label?: unknown }
+    }
+    const label = record.sidebar?.label
+    return typeof label === 'string' && label !== record.title
+      ? [`${file}: title "${String(record.title)}" vs sidebar.label "${label}"`]
+      : []
+  })
+
+  // Assert
+  expect(files.length).toBeGreaterThan(400)
+  expect(mismatches).toEqual([])
 })

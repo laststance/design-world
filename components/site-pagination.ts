@@ -1,6 +1,7 @@
 import type { NavNode } from 'blume'
 
 import { siteTree } from './site-tree.ts'
+import type { LiveIndexPages } from './site-tree.ts'
 
 /** A page the pager leads to: the words of its row in the page tree and its address. */
 export interface PagerPage {
@@ -80,6 +81,7 @@ interface Pager {
  * @param pathname - The address of the page being rendered, with or without the slash that ends it.
  * @param blumesPager - What Blume found for the page in its own tree, which stands for a page the site's tree does not
  *   hold (Blume finds nothing for such a page either).
+ * @param live - Which hand-built index pages outside `content/` are live in this build.
  * @returns The page before and the page after; `null` at either end.
  *
  * @example
@@ -91,6 +93,7 @@ export function pagerAround(
   items: readonly NavNode[],
   pathname: string,
   blumesPager: Pager,
+  live?: LiveIndexPages,
 ): Pager {
   // An address ends in no slash in the tree, whichever way the page was asked for
   const route = pathname.length > 1 ? pathname.replace(/\/$/u, '') : pathname
@@ -100,7 +103,7 @@ export function pagerAround(
   const pages = [
     // The home page has no row in the tree, so it is added where the reader starts
     ...(home ? [{ label: home.label, route: HOME_ROUTE }] : []),
-    ...pagesDownTheTree(siteTree(items)),
+    ...pagesDownTheTree(siteTree(items, live)),
   ]
   const index = pages.findIndex((page) => page.route === route)
   // A page the tree does not hold keeps Blume's answer

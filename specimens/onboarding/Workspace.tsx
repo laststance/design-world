@@ -93,11 +93,21 @@ export function Workspace({ state, dispatch }: WorkspaceProps): ReactElement {
             placeholder="Allotment ideas"
             type="text"
           />
-          {state.nameError === null ? null : (
-            <p className={FIELD_ERROR_CLASS} id="name-error">
-              {state.nameError}
-            </p>
-          )}
+          <div className="grid">
+            <span
+              aria-hidden="true"
+              className={`${FIELD_ERROR_CLASS} invisible col-start-1 row-start-1 before:content-[attr(data-sentence)]`}
+              data-sentence="Type a name first, so there is something to save."
+            />
+            {state.nameError === null ? null : (
+              <p
+                className={`${FIELD_ERROR_CLASS} col-start-1 row-start-1`}
+                id="name-error"
+              >
+                {state.nameError}
+              </p>
+            )}
+          </div>
           <div>
             <button className={QUIET_CLASS} type="submit">
               Save name
@@ -110,7 +120,7 @@ export function Workspace({ state, dispatch }: WorkspaceProps): ReactElement {
           Notes ({state.notes.length})
         </h2>
         {state.notes.length === 0 ? (
-          <p className="text-sm text-neutral-300">
+          <p className="flex min-h-[2.375rem] items-center text-sm text-neutral-300">
             No notes yet. The first one ticks an item.
           </p>
         ) : (
@@ -156,11 +166,21 @@ export function Workspace({ state, dispatch }: WorkspaceProps): ReactElement {
             placeholder="name@example.org"
             type="email"
           />
-          {state.inviteError === null ? null : (
-            <p className={FIELD_ERROR_CLASS} id="invite-error">
-              {state.inviteError}
-            </p>
-          )}
+          <div className="grid">
+            <span
+              aria-hidden="true"
+              className={`${FIELD_ERROR_CLASS} invisible col-start-1 row-start-1 before:content-[attr(data-sentence)]`}
+              data-sentence="Enter an address like name@example.org."
+            />
+            {state.inviteError === null ? null : (
+              <p
+                className={`${FIELD_ERROR_CLASS} col-start-1 row-start-1`}
+                id="invite-error"
+              >
+                {state.inviteError}
+              </p>
+            )}
+          </div>
           <div>
             <button className={PRIMARY_CLASS} type="submit">
               Send invite

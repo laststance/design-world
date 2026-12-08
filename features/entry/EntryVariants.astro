@@ -12,6 +12,7 @@
  * ```
  */
 import type { VariantRow } from './entry-view.ts'
+import ProseRuns from './ProseRuns.astro'
 
 interface Props {
   /** The entry's variants, in its order. */
@@ -38,7 +39,7 @@ const { rows, variantCount } = Astro.props
           <p class="entry-meta">{row.credit}</p>
           <p class="entry-kept">
             <span class="entry-label">Kept because</span>
-            {row.keptBecause}
+            <ProseRuns text={row.keptBecause} />
           </p>
         </li>
       ))}

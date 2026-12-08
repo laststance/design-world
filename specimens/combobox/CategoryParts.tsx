@@ -110,13 +110,7 @@ export function JournalPage({
         </div>
         {children}
       </section>
-      <div className="flex max-w-xl flex-wrap items-center justify-between gap-2">
-        <p
-          className="min-h-5 text-sm text-neutral-300 tabular-nums"
-          role="status"
-        >
-          {state.message}
-        </p>
+      <div className="flex max-w-xl flex-wrap items-center gap-3">
         <button
           className={QUIET_BUTTON_CLASS}
           onClick={() => {
@@ -126,6 +120,12 @@ export function JournalPage({
         >
           Reset the categories
         </button>
+        <p
+          className="min-h-5 text-sm text-neutral-300 tabular-nums"
+          role="status"
+        >
+          {state.message}
+        </p>
       </div>
       <StateKeyList intro={CATEGORY_STATES_INTRO} states={states} />
     </PickerPage>

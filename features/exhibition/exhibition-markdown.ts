@@ -146,7 +146,7 @@ export function exhibitionsList(catalog: Catalog, siteUrl?: string): string {
   return tiles
     .map(
       (tile) =>
-        `- ${markdownLink(tile.title, absoluteAddress(tile.address, siteUrl))}: ${tile.kindLabel}, ${tile.publishedLabel}, ${tile.pieceCount}`,
+        `- ${markdownLink(tile.title, absoluteAddress(tile.address, siteUrl))}: ${tile.kindLabel}, ${tile.publishedLabel}, ${tile.pieceCount.replace('\u00a0', ' ')}`,
     )
     .join('\n')
 }

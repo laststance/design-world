@@ -108,21 +108,27 @@
           aria-label="Hills at dusk under a low sun, enlarged"
         ></div>
       </details>
-      <details class="zoom" open>
-        <summary>
-          <span
-            class="pic th"
+      <div class="zslot">
+        <details class="zoom" open>
+          <summary>
+            <span
+              class="pic th"
+              role="img"
+              aria-label="Hills at dusk under a low sun"
+            ></span
+            ><span class="zi">Zoom in</span><span class="zo">Zoom out</span>
+          </summary>
+          <div
+            class="pic"
             role="img"
-            aria-label="Hills at dusk under a low sun"
-          ></span
-          ><span class="zi">Zoom in</span><span class="zo">Zoom out</span>
-        </summary>
-        <div
-          class="pic"
-          role="img"
-          aria-label="Hills at dusk under a low sun, enlarged"
-        ></div>
-      </details>
+            aria-label="Hills at dusk under a low sun, enlarged"
+          ></div>
+        </details>
+        <div class="zoom z-sizer" aria-hidden="true">
+          <div class="z-head"></div>
+          <div class="pic"></div>
+        </div>
+      </div>
       <p class="note">
         Press Enter or Space on a row to open the larger picture, and again to
         close it. The second row is held open.
@@ -364,6 +370,21 @@
     display: grid;
     gap: 12px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
+  }
+  .sp .zslot {
+    display: grid;
+    align-items: start;
+  }
+  .sp .zslot > .zoom {
+    grid-area: 1 / 1;
+    min-width: 0;
+  }
+  .sp .z-sizer {
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .sp .z-sizer .z-head {
+    min-height: 48px;
   }
   .sp .zoom {
     display: grid;

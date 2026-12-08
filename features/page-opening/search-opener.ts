@@ -43,6 +43,10 @@ export function installSearchOpener(browserDocument: Document): () => void {
       if (!field) {
         return
       }
+      // WebKit leaves focus on body after clicking a button; focusing the field lets the dialog restore focus to it on close
+      if (field instanceof HTMLElement) {
+        field.focus({ preventScroll: true })
+      }
       // A page without Blume's search button has nothing to open, and the press does nothing
       browserDocument.querySelector<HTMLElement>(BLUME_SEARCH_BUTTON)?.click()
     },

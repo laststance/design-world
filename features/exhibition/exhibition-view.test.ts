@@ -116,7 +116,7 @@ test('gives a tile the kind’s name, the day in words and the number of pieces,
     art: 'waiting',
     kindLabel: 'Motion',
     publishedLabel: 'Dec 5, 2026',
-    pieceCount: '2 pieces',
+    pieceCount: '2\u00a0pieces',
   })
 })
 
@@ -160,8 +160,14 @@ test('shows an exhibition page its kind, its day, how much there is to see and r
   // Assert
   expect(view.kindLabel).toBe('Motion')
   expect(view.publishedLabel).toBe('Dec 5, 2026')
-  expect(view.facts).toEqual(['2 pieces', '2 entries', '3 sources'])
-  expect(view.factsLine).toBe('Dec 5, 2026 · 2 pieces · 2 entries · 3 sources')
+  expect(view.facts).toEqual([
+    '2\u00a0pieces',
+    '2\u00a0entries',
+    '3\u00a0sources',
+  ])
+  expect(view.factsLine).toBe(
+    'Dec 5, 2026 · 2\u00a0pieces · 2\u00a0entries · 3\u00a0sources',
+  )
   expect(view.touchedEntries.map(({ address }) => address)).toEqual([
     '/atlas/components/spinner',
     '/atlas/components/skeleton',

@@ -60,9 +60,15 @@
           >
         </div>
       </fieldset>
-      <div class="mp mlive" aria-hidden="true">
-        <div class="mb a" data-layout-motion="margin">Box</div>
-        <div class="mb">Neighbour</div>
+      <div class="mslot">
+        <div class="mp mlive" aria-hidden="true">
+          <div class="mb a" data-layout-motion="margin">Box</div>
+          <div class="mb">Neighbour</div>
+        </div>
+        <div class="mp m32-sizer" aria-hidden="true">
+          <div class="mb a">Box</div>
+          <div class="mb">Neighbour</div>
+        </div>
       </div>
       <p class="note">
         Now: <code class="rv rv0">margin: 0</code
@@ -264,6 +270,20 @@
   .sp .ma .a {
     width: 50%;
     margin-inline: auto;
+  }
+  .sp .mslot {
+    display: grid;
+    align-items: start;
+  }
+  .sp .mslot > .mp {
+    grid-area: 1 / 1;
+  }
+  .sp .m32-sizer {
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .sp .m32-sizer .a {
+    margin: 32px;
   }
   .sp .mlive .a {
     margin: 16px;
