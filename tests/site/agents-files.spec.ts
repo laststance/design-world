@@ -7,15 +7,15 @@ import { AREA_IDS, AREA_LABELS } from '../../lib/schemas.ts'
 
 import { entryStates } from './content-state.ts'
 
-/** The production build of the sample of a partly published site (`pnpm build:published`). */
+/** The production build (`pnpm build`). */
 const SAMPLE_OUTPUT = fileURLToPath(new URL('../../dist/', import.meta.url))
 
-/** The same sample built with a base address, which a sitemap and the social cards need. */
+/** The hosted build with a base address, which a sitemap and the social cards need. */
 const HOSTED_SAMPLE_OUTPUT = fileURLToPath(
   new URL('../../.hosted-build/dist/', import.meta.url),
 )
 
-/** The pages the sample publishes, by the file of each. */
+/** The pages the build publishes, by the file of each. */
 const PAGES = [
   'index.html',
   'atlas/index.html',
@@ -105,7 +105,7 @@ const DESCRIPTION = /<meta name="description" content="(?<description>[^"]*)"/u
 /** The picture a link preview shows for a page, as its file names it. */
 const CARD = /<meta property="og:image" content="(?<card>[^"]*)"/u
 
-test('every page the sample publishes has its Markdown twin at its address with .md added, and the build has llms.txt and llms-full.txt', () => {
+test('every page the build publishes has its Markdown twin at its address with .md added, and the build has llms.txt and llms-full.txt', () => {
   // Arrange
   const files = [
     'index.md',
@@ -169,7 +169,7 @@ test('llms.txt lists the published pages section by section in the order of the 
   ])
 })
 
-test('every page the sample publishes has a title and a description of its own: an entry’s are its name and its definition', () => {
+test('every page the build publishes has a title and a description of its own: an entry’s are its name and its definition', () => {
   // Arrange
   const pages = PAGES.map((page) =>
     readFileSync(`${SAMPLE_OUTPUT}${page}`, 'utf8'),
@@ -264,7 +264,7 @@ test('with a base address the build writes a sitemap of the published pages and 
   expect(cardsWithoutAFile).toEqual([])
 })
 
-test('each section the sample publishes has every page of its own in one file at <section>/llms-full.txt, which llms.txt names: the Atlas’s holds the Atlas, its area and the entry and no other page, the Systems’ holds its own pages, and a section with no page has no file', () => {
+test('each section the build publishes has every page of its own in one file at <section>/llms-full.txt, which llms.txt names: the Atlas’s holds the Atlas, its area and the entry and no other page, the Systems’ holds its own pages, and a section with no page has no file', () => {
   // Arrange
   const sectionFile = readFileSync(
     `${SAMPLE_OUTPUT}atlas/llms-full.txt`,

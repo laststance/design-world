@@ -7,7 +7,7 @@ import { pressTab } from './tab-key.ts'
 
 /**
  * The frame every page of the site stands in: the one top bar, the menu below 64rem, the footer, and the tokens of
- * theme.css as a page shows them. Each test that speaks of every page takes its pages from the review build's own
+ * theme.css as a page shows them. Each test that speaks of every page takes its pages from the build's own
  * files, so a page is under it from the build that first writes it.
  */
 

@@ -12,7 +12,7 @@ import { pressTab } from './tab-key.ts'
  * Tabs through each specimen page and holds every stop to what that reader needs.
  */
 
-/** The specimens' pages, from the review build's own files, so that a specimen is under the rule from the build that first writes it. */
+/** The specimens' pages, from the build's own files, so that a specimen is under the rule from the build that first writes it. */
 const SPECIMEN_PAGES = withOpenStates(
   builtAddresses('.html').filter((address) =>
     address.startsWith('/specimens/'),

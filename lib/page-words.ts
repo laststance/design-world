@@ -77,27 +77,89 @@ const SENTENCE_CASE_TYPES: ReadonlySet<unknown> = new Set([
 const EXCERPT_RADIUS_CHARACTERS = 24
 
 /**
- * Says what a text is from the keys above it: the nearest key that is named in one of the sets decides.
+ * Says what role a single key assigns, or `undefined` when the key does not change the role inherited from above.
  *
- * @param keys - The keys from the file's top down to the text, without the list positions.
- * @returns `undefined` for a text no reader sees, otherwise its role.
+ * @param key - One object key along the path.
+ * @returns The role this key sets (`null` when the key holds technical data that no reader sees), or `undefined` to inherit.
  */
-function roleOf(keys: readonly string[]): TextRole | undefined {
-  const decidingKey = keys
-    .toReversed()
-    .find(
-      (key) =>
-        TECHNICAL_KEYS.has(key) || NAME_KEYS.has(key) || SEARCH_KEYS.has(key),
+function roleOfKey(key: string): TextRole | null | undefined {
+  // Technical keys hold no words for a reader
+  if (TECHNICAL_KEYS.has(key)) {
+    return null
+  }
+  // Search keys hold keyboard phrases
+  if (SEARCH_KEYS.has(key)) {
+    return 'search'
+  }
+  // Name keys keep their source spelling
+  if (NAME_KEYS.has(key)) {
+    return 'name'
+  }
+  return undefined
+}
+
+/**
+ * Collects every written text from the properties of a plain object into `texts`.
+ *
+ * @param record - The object whose entries to traverse.
+ * @param path - The formatted key path to `record`.
+ * @param role - The role inherited from ancestor keys (`null` for technical keys).
+ * @param texts - The list to append each found text to.
+ */
+function collectObjectTexts(
+  record: object,
+  path: string,
+  role: TextRole | null,
+  texts: WrittenText[],
+): void {
+  // Each property updates the role only when its key is in one of the deciding sets
+  for (const [key, part] of Object.entries(record)) {
+    const nextRole = roleOfKey(key)
+    const nextPath = path === '' ? key : `${path}.${key}`
+    collectWrittenTexts(
+      part,
+      nextPath,
+      nextRole === undefined ? role : nextRole,
+      texts,
     )
-  // A key named nowhere holds a sentence of the site's own
-  if (decidingKey === undefined) {
-    return 'prose'
   }
-  // A key that holds no words for a reader has no role
-  if (TECHNICAL_KEYS.has(decidingKey)) {
-    return undefined
+}
+
+/**
+ * Collects every written text below `value` into `texts`, carrying the formatted key path and inherited role down
+ * without re-scanning ancestor keys at every leaf.
+ *
+ * @param value - The parsed frontmatter or JSON, or a part of it.
+ * @param path - The formatted key path to `value` (`read[0].lookFor`).
+ * @param role - The role inherited from the nearest deciding ancestor key (`null` for technical keys).
+ * @param texts - The list to append each found text to.
+ */
+function collectWrittenTexts(
+  value: unknown,
+  path: string,
+  role: TextRole | null,
+  texts: WrittenText[],
+): void {
+  // A string is a text, if a reader sees it
+  if (typeof value === 'string') {
+    // Technical keys hold no words for a reader
+    if (role !== null) {
+      texts.push({ key: path, text: value, role })
+    }
+    return
   }
-  return SEARCH_KEYS.has(decidingKey) ? 'search' : 'name'
+  // A list holds the texts of each of its items
+  if (Array.isArray(value)) {
+    // Each item keeps the list's role and appends its index to the path
+    for (let position = 0; position < value.length; position++) {
+      collectWrittenTexts(value[position], `${path}[${position}]`, role, texts)
+    }
+    return
+  }
+  // An object holds the texts of each of its keys
+  if (typeof value === 'object' && value !== null) {
+    collectObjectTexts(value, path, role, texts)
+  }
 }
 
 /**
@@ -120,24 +182,21 @@ export function writtenTextsOf(
   value: unknown,
   keys: ReadonlyArray<string | number> = [],
 ): WrittenText[] {
-  // A string is a text, if a reader sees it
-  if (typeof value === 'string') {
-    const role = roleOf(keys.filter((key) => typeof key === 'string'))
-    return role === undefined ? [] : [{ key: keyOf(keys), text: value, role }]
+  let initialRole: TextRole | null = 'prose'
+  // Resolve the starting role from any caller-supplied ancestor keys
+  for (const part of keys) {
+    // Only string keys can decide a role
+    if (typeof part === 'string') {
+      const assigned = roleOfKey(part)
+      // A deciding key overrides the inherited role
+      if (assigned !== undefined) {
+        initialRole = assigned
+      }
+    }
   }
-  // A list holds the texts of each of its items
-  if (Array.isArray(value)) {
-    return value.flatMap((item: unknown, position) =>
-      writtenTextsOf(item, [...keys, position]),
-    )
-  }
-  // An object holds the texts of each of its keys
-  if (typeof value === 'object' && value !== null) {
-    return Object.entries(value).flatMap(([key, part]: [string, unknown]) =>
-      writtenTextsOf(part, [...keys, key]),
-    )
-  }
-  return []
+  const texts: WrittenText[] = []
+  collectWrittenTexts(value, keyOf(keys), initialRole, texts)
+  return texts
 }
 
 /**

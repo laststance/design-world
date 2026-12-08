@@ -36,7 +36,7 @@ test("a shown variant's JSON file gives an agent what its entry is used for, its
   })
 })
 
-test("the review build puts none of the site's own files under /api/, the folder Blume's OpenAPI description covers", () => {
+test("the build puts none of the site's own files under /api/, the folder Blume's OpenAPI description covers", () => {
   // Arrange
   const apiFolder = new URL('../../dist/api/', import.meta.url)
 
@@ -66,7 +66,7 @@ test('no JSON file and no specimen page exist for an id outside the list of show
 for (const { path } of recordedVariants().flatMap(stillRecordings)) {
   const name = path.split('/').at(-1) ?? ''
 
-  test(`the review build serves the still ${name}.png as the PNG that is committed, and no other variant's`, async ({
+  test(`the build serves the still ${name}.png as the PNG that is committed, and no other variant's`, async ({
     request,
   }) => {
     // Arrange
