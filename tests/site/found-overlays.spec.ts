@@ -639,6 +639,137 @@ test.describe('the notification center', () => {
     ).toBeVisible()
     await phone.close()
   })
+
+  test('opening Notification settings layers the dialog above the bell panel so every control is hit by elementFromPoint, header tooltips appear above the panel, and Escape returns focus to the settings button', async ({
+    page,
+  }) => {
+    // Arrange
+    const missed: string[] = []
+
+    // Act
+    // Check phone, tablet and laptop viewports so stacking holds across both popover sides
+    for (const size of [
+      { width: 390, height: 844 },
+      { width: 768, height: 900 },
+      { width: 1280, height: 900 },
+    ]) {
+      await page.setViewportSize(size)
+      await openSpecimen(page, ADDRESS)
+      const settingsButton = page.getByRole('button', {
+        name: 'Notification settings',
+      })
+      await settingsButton.focus()
+      const tooltip = page.locator('[role="tooltip"][data-open]')
+      await expect(tooltip).toHaveText('Notification settings')
+      const isTooltipOnTop = await tooltip.evaluate((element) => {
+        const rect = element.getBoundingClientRect()
+        const hit = document.elementFromPoint(
+          rect.left + rect.width / 2,
+          rect.top + rect.height / 2,
+        )
+        return hit !== null && element.contains(hit)
+      })
+      // A tooltip buried under the bell panel would fail this check
+      if (!isTooltipOnTop) {
+        missed.push(`${String(size.width)}px: tooltip covered`)
+      }
+      await settingsButton.click()
+      const dialog = page.getByRole('dialog', {
+        name: 'Choose what rings the bell',
+      })
+      await expect(dialog).toBeVisible()
+      // Every heading, checkbox and action button inside the dialog must sit on top of the bell panel
+      for (const target of [
+        {
+          label: 'heading',
+          locator: dialog.getByRole('heading', {
+            name: 'Choose what rings the bell',
+          }),
+        },
+        {
+          label: 'Finished tasks',
+          locator: dialog.getByRole('checkbox', { name: 'Finished tasks' }),
+        },
+        {
+          label: 'Comments',
+          locator: dialog.getByRole('checkbox', { name: 'Comments' }),
+        },
+        {
+          label: 'Cancel',
+          locator: dialog.getByRole('button', { name: 'Cancel' }),
+        },
+        {
+          label: 'Save',
+          locator: dialog.getByRole('button', { name: 'Save' }),
+        },
+      ]) {
+        const isHit = await target.locator.evaluate((element) => {
+          const rect = element.getBoundingClientRect()
+          const hit = document.elementFromPoint(
+            rect.left + rect.width / 2,
+            rect.top + rect.height / 2,
+          )
+          const ownDialog = element.closest('[role="dialog"]')
+          return (
+            hit !== null &&
+            ownDialog !== null &&
+            (element.contains(hit) || hit.contains(element)) &&
+            ownDialog.contains(hit)
+          )
+        })
+        // Any hit outside the dialog means the bell panel intercepted it
+        if (!isHit) {
+          missed.push(`${String(size.width)}px: ${target.label} covered`)
+        }
+      }
+      await page.keyboard.press('Escape')
+      await expect(dialog).toBeHidden()
+      await expect(
+        page.getByRole('dialog', { name: 'Notifications' }),
+      ).toBeVisible()
+      await expect(settingsButton).toBeFocused()
+    }
+
+    // Assert
+    expect(missed).toEqual([])
+  })
+
+  test('the open bell panel leaves the specimen heading and lead uncovered on arrival at every width', async ({
+    page,
+  }) => {
+    // Arrange
+    const covered: string[] = []
+
+    // Act
+    // Check stage phone, phone, tablet and laptop widths
+    for (const size of WIDTHS) {
+      await page.setViewportSize(size)
+      await openSpecimen(page, ADDRESS)
+      const heading = page.getByRole('heading', { name: 'Home' })
+      const intro = page.locator('[data-specimen-intro]')
+      // Both the heading and the lead paragraph must be directly reachable at their centres
+      for (const [label, locator] of [
+        ['heading', heading],
+        ['intro', intro],
+      ] as const) {
+        const isTop = await locator.evaluate((element) => {
+          const rect = element.getBoundingClientRect()
+          const hit = document.elementFromPoint(
+            rect.left + rect.width / 2,
+            rect.top + rect.height / 2,
+          )
+          return hit !== null && element.contains(hit)
+        })
+        // A panel overlapping the page heading or lead fails this check
+        if (!isTop) {
+          covered.push(`${String(size.width)}px: ${label}`)
+        }
+      }
+    }
+
+    // Assert
+    expect(covered).toEqual([])
+  })
 })
 
 test.describe('the three toasts', () => {

@@ -115,32 +115,60 @@ test('the Galleries page follows the Systems section and is followed by the Exhi
   })
 })
 
-test('the first page of the tree has the home page before it, which the tree has no row for', () => {
+test('the first page after the home page is the Decisions index, which leads into its first decision', () => {
   // Arrange
-  const route = '/decisions/drawer'
+  const routes = ['/', '/decisions', '/decisions/drawer']
 
   // Act
-  const pager = pagerAround(BLUMES_TREE, route, BLUMES_ANSWER)
+  const pagers = routes.map((route) =>
+    pagerAround(BLUMES_TREE, route, BLUMES_ANSWER),
+  )
 
   // Assert
-  expect(pager).toEqual({
-    prev: { label: 'Design World', route: '/' },
-    next: { label: 'Atlas', route: '/atlas' },
-  })
+  expect(pagers).toEqual([
+    {
+      prev: null,
+      next: { label: 'Decisions', route: '/decisions' },
+    },
+    {
+      prev: { label: 'Design World', route: '/' },
+      next: { label: 'Drawer', route: '/decisions/drawer' },
+    },
+    {
+      prev: { label: 'Decisions', route: '/decisions' },
+      next: { label: 'Atlas', route: '/atlas' },
+    },
+  ])
 })
 
-test('a group leads its rows with its own page: the Atlas index comes before the first area, then the area index before its first entry', () => {
+test('A to Z follows the Atlas index before the first area, and Variants stands between the last Atlas entry and Systems', () => {
   // Arrange
-  const route = '/atlas/components'
+  const routes = ['/atlas', '/atlas/a-z', '/atlas/components', '/variants']
 
   // Act
-  const pager = pagerAround(BLUMES_TREE, route, BLUMES_ANSWER)
+  const pagers = routes.map((route) =>
+    pagerAround(BLUMES_TREE, route, BLUMES_ANSWER),
+  )
 
   // Assert
-  expect(pager).toEqual({
-    prev: { label: 'Atlas', route: '/atlas' },
-    next: { label: 'Button', route: '/atlas/components/button' },
-  })
+  expect(pagers).toEqual([
+    {
+      prev: { label: 'Drawer', route: '/decisions/drawer' },
+      next: { label: 'A to Z', route: '/atlas/a-z' },
+    },
+    {
+      prev: { label: 'Atlas', route: '/atlas' },
+      next: { label: 'Components', route: '/atlas/components' },
+    },
+    {
+      prev: { label: 'A to Z', route: '/atlas/a-z' },
+      next: { label: 'Button', route: '/atlas/components/button' },
+    },
+    {
+      prev: { label: 'Button', route: '/atlas/components/button' },
+      next: { label: 'Primer', route: '/systems/primer' },
+    },
+  ])
 })
 
 test('an address that ends in a slash finds the same neighbours', () => {

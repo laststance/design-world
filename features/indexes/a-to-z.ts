@@ -1,3 +1,4 @@
+import { balancedColumnCount } from '../../lib/balanced-rows.ts'
 import { shownEntries } from '../../lib/catalog.ts'
 import type { Catalog } from '../../lib/catalog.ts'
 import { countWords } from '../../lib/count-words.ts'
@@ -52,12 +53,17 @@ interface LetterGroup {
   readonly columns: readonly (readonly NameRow[])[]
 }
 
+/** The most 44px letter pills that fit in a row at each breakpoint of `a-to-z.css`: base (320px), 24rem, 40rem, 48rem and 64rem. */
+const LETTER_COLUMNS_AT = [5, 6, 11, 13, 18] as const
+
 /** What the A to Z index shows. */
 interface AToZView {
   /** The letters that have a name, in order. */
   readonly groups: readonly LetterGroup[]
   /** The one sentence under the title. */
   readonly lead: string
+  /** Balanced column counts for the letter pills at each breakpoint (`--letters-N`), so no letter stands alone. */
+  readonly letterColumnsStyle: string
 }
 
 /**
@@ -197,8 +203,13 @@ export function aToZView(catalog: Catalog): AToZView {
     }))
   const entryCount = rows.filter((row) => row.kind === 'entry').length
   const pointerCount = rows.length - entryCount
+  const letterColumnsStyle = LETTER_COLUMNS_AT.map(
+    (most) =>
+      `--letters-${String(most)}: ${String(balancedColumnCount(groups.length, most))}`,
+  ).join('; ')
   return {
     groups,
     lead: `${countWords(entryCount, 'entry', 'entries')} by name, and ${countWords(pointerCount, 'other name', 'other names')} that point to them.`,
+    letterColumnsStyle,
   }
 }

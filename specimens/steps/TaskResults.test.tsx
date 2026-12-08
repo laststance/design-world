@@ -159,3 +159,25 @@ test('Start over puts the card back to its first step running, with nothing fini
   )
   expect(rows()[1]).toBe('Next: Fill the price sheet in SSheet | Next')
 })
+
+test('the All done sample in the state key shows the Done pill and all four finished rows with their figures', async () => {
+  // Arrange
+  await act(async () => {
+    root.render(<TaskResults />)
+  })
+
+  // Act
+  const allDoneItem = Array.from(
+    container.querySelectorAll('section[aria-labelledby="states-heading"] li'),
+  ).find((item) => item.querySelector('h3')?.textContent === 'All done')
+  const sampleText = allDoneItem?.firstElementChild?.textContent ?? ''
+  const checkGlyphs = allDoneItem?.firstElementChild?.querySelectorAll('svg')
+
+  // Assert
+  expect(sampleText).toContain('Done')
+  expect(sampleText).toContain('41 sources')
+  expect(sampleText).toContain('24 rows')
+  expect(sampleText).toContain('12 slides')
+  expect(sampleText).toContain('5 highlights')
+  expect(checkGlyphs?.length).toBe(4)
+})

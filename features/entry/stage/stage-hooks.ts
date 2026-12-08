@@ -15,6 +15,7 @@ import {
   askedVariantId,
   keepSamePageHistoryInPlace,
   keepSamePageLinksInPlace,
+  replaceUnknownVariantAddress,
   selectedVariantId,
   selectVariant,
   subscribeToVariantAddress,
@@ -85,6 +86,12 @@ export function useSelectedVariant(
       stagePath.current = null
     }
   }, [])
+  useEffect(() => {
+    // Normalize an address that explicitly names a variant this entry does not have
+    if (stagePath.current !== null) {
+      replaceUnknownVariantAddress(window, variantIds, stagePath.current)
+    }
+  }, [asked, variantIds])
   // The stage changes the address behind the router's back: links to a place on this page, and moves through history
   // that stay on it, must still stay on it
   useEffect(() => keepSamePageLinksInPlace(window), [])

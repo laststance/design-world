@@ -92,7 +92,11 @@ export default function TaskResults(): ReactElement {
           <ol className={ROWS_CLASS} role="list">
             {TASK_ROWS.map((row, place) => (
               <li key={row.id}>
-                <TaskRowView kind={kindOf(state, place)} row={row} />
+                <TaskRowView
+                  kind={kindOf(state, place)}
+                  reserveTwoLines
+                  row={row}
+                />
               </li>
             ))}
           </ol>

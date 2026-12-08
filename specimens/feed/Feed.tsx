@@ -217,11 +217,6 @@ export default function Feed(): ReactElement {
                   {loadButtonName(state)}
                 </button>
               ) : null}
-              {state.hasFailed ? (
-                <p className={ERROR_NOTE_CLASS} role="alert">
-                  Could not load more articles.
-                </p>
-              ) : null}
               <button
                 className={CONTROL_BUTTON_CLASS}
                 onClick={() => {
@@ -231,6 +226,11 @@ export default function Feed(): ReactElement {
               >
                 Start over
               </button>
+              {state.hasFailed ? (
+                <p className={ERROR_NOTE_CLASS} role="alert">
+                  Could not load more articles.
+                </p>
+              ) : null}
             </div>
           </div>
           <AttributesPanel report={report} />

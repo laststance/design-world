@@ -14,8 +14,9 @@
 import type { NavNode, UIStrings } from 'blume'
 import NavTree from 'blume/components/layout/NavTree.astro'
 
+import { loadCatalog } from '../lib/catalog.ts'
 import './page-tree.css'
-import { siteTree } from './site-tree.ts'
+import { liveIndexPagesOf, siteTree, siteTreeIds } from './site-tree.ts'
 
 interface Props {
   /** The page tree, as Blume's sidebar gets it. */
@@ -31,12 +32,14 @@ interface Props {
 }
 
 const { items, currentRoute, fragmentBase, ids, strings } = Astro.props
+const ordered = siteTree(items, liveIndexPagesOf(loadCatalog()))
+const orderedIds = siteTreeIds(items, ordered, ids)
 ---
 
 <NavTree
   currentRoute={currentRoute}
   fragmentBase={fragmentBase}
-  ids={ids}
-  items={siteTree(items)}
+  ids={orderedIds}
+  items={ordered}
   strings={strings}
 />

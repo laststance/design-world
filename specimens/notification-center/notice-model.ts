@@ -121,6 +121,20 @@ export const INITIAL_NOTICE_STATE: NoticeState = {
 }
 
 /**
+ * Every status sentence the specimen can write, so that {@link ReservedNote} keeps the room of the longest line from
+ * the first frame and a press never shifts the key below the app window.
+ */
+export const NOTE_SENTENCES: readonly string[] = [
+  'Every notice is marked as read.',
+  'The sample notices are back.',
+  'Saved. The list shows only the kinds you chose.',
+  ...SAMPLE_NOTICES.map(
+    (notice) => `Opened: ${notice.title}. A real page shows it here.`,
+  ),
+  ...SAMPLE_NOTICES.map((notice) => `Removed: ${notice.title}.`),
+]
+
+/**
  * Lists the notices the list shows: those whose kind the reader hears.
  *
  * @param state - The page's state.

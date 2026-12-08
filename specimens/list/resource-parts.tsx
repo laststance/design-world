@@ -1,6 +1,8 @@
 import { Menu } from '@base-ui/react/menu'
 import type { Dispatch, MouseEvent, ReactElement } from 'react'
 
+import { listSlotsOf, slotIndexOf } from '../shared/held-rooms.ts'
+import type { HeldRoom } from '../shared/held-rooms.ts'
 import {
   MENU_DESTRUCTIVE_ITEM_CLASS,
   MENU_ITEM_CLASS,
@@ -10,8 +12,6 @@ import {
 import { ScreenIcon } from '../shared/screen-icons.tsx'
 import type { ScreenIconName } from '../shared/screen-icons.tsx'
 
-import { listSlotsOf, slotIndexOf } from './held-rooms.ts'
-import type { HeldRoom } from './held-rooms.ts'
 import {
   EMPTY_SECTION_CLASS,
   ICON_BUTTON_CLASS,

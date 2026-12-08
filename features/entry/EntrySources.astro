@@ -10,8 +10,8 @@
  * <EntrySources section={{ heading: 'Read', id: 'read', count: '3 sources', rows }} />
  * ```
  */
-import { codeSpansOf } from '../../lib/code-spans.ts'
 import type { SourceSection } from './entry-view.ts'
+import ProseRuns from './ProseRuns.astro'
 
 interface Props {
   /** The section's heading, anchor, count and rows. */
@@ -40,9 +40,7 @@ const { section } = Astro.props
           </a>
           <p class="entry-look-for">
             <span class="entry-look-for-label">Look for:</span>{' '}
-            {codeSpansOf(row.lookFor).map((span) =>
-              span.isCode ? <code>{span.text}</code> : span.text,
-            )}
+            <ProseRuns text={row.lookFor} />
           </p>
         </div>
       </li>

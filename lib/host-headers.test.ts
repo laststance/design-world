@@ -13,16 +13,21 @@ import { join } from 'node:path'
 import { expect, onTestFinished, test } from 'vitest'
 
 import {
+  addImmutableAssetCacheRule,
   addSpecimenFrameRule,
   assertCheckoutRootLetsOnlyTheSiteFrame,
   assertOutputCarriesTheRule,
   assertStaticBuild,
+  headersFileHasImmutableAssetCacheRule,
   headersFileHasSpecimenFrameRule,
+  headersFileWithImmutableAssetCacheRule,
   headersFileWithSpecimenFrameRule,
   hostRewriteFilesIn,
   nonRedirectRulesOf,
+  vercelConfigHasImmutableAssetCacheRule,
   vercelConfigHasSpecimenFrameRule,
   vercelSourcesMayMatchOneAddress,
+  withImmutableAssetCacheRule,
   withSpecimenFrameRule,
 } from './host-headers.ts'
 
@@ -2147,4 +2152,43 @@ test('stops a server build, whose answers come from code these checks do not rea
     'This is a server build: these checks read only what a static build writes (its vercel.json, _headers and _redirects), and a server build answers through code they do not read (a function, a Worker, a server of its own), which no host file reaches. Build the site static (deployment: { site }, or a host adapter with output: "static"), or teach lib/host-headers.ts to read that build.',
     'passed',
   ])
+})
+
+test('adds immutable caching for /_astro bundles to vercel.json and _headers once, and reports when present', () => {
+  // Arrange
+  const folder = mkdtempSync(join(tmpdir(), 'design-world-cache-'))
+  onTestFinished(() => {
+    rmSync(folder, { recursive: true, force: true })
+  })
+  writeFileSync(join(folder, 'vercel.json'), '{"headers":[]}\n')
+  writeFileSync(join(folder, '_headers'), '/*\n  X-Powered-By: Blume\n')
+
+  // Act
+  addImmutableAssetCacheRule(folder)
+  const firstVercel = readFileSync(join(folder, 'vercel.json'), 'utf8')
+  const firstHeaders = readFileSync(join(folder, '_headers'), 'utf8')
+  const secondVercel = withImmutableAssetCacheRule(firstVercel)
+  const secondHeaders = headersFileWithImmutableAssetCacheRule(firstHeaders)
+
+  // Assert
+  expect(vercelConfigHasImmutableAssetCacheRule(firstVercel)).toBe(true)
+  expect(headersFileHasImmutableAssetCacheRule(firstHeaders)).toBe(true)
+  expect(secondVercel).toBe(firstVercel)
+  expect(secondHeaders).toBe(firstHeaders)
+  expect(JSON.parse(firstVercel)).toEqual({
+    headers: [
+      {
+        source: '/_astro/(.*)',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=31536000, immutable',
+          },
+        ],
+      },
+    ],
+  })
+  expect(firstHeaders).toBe(
+    '/*\n  X-Powered-By: Blume\n/_astro/*\n  Cache-Control: public, max-age=31536000, immutable\n',
+  )
 })

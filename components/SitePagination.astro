@@ -18,7 +18,9 @@ import type { UIStrings } from 'blume'
 import Pagination from 'blume/components/layout/Pagination.astro'
 
 import { blumeData } from '../lib/blume-data.ts'
+import { loadCatalog } from '../lib/catalog.ts'
 import { pagerAround, type PagerPage } from './site-pagination.ts'
+import { liveIndexPagesOf } from './site-tree.ts'
 
 interface Props {
   /** The page before this one in Blume's own order, or `null` at the start. */
@@ -30,10 +32,12 @@ interface Props {
 }
 
 const { prev, next, strings } = Astro.props
-const pager = pagerAround(blumeData.navigation.sidebar, Astro.url.pathname, {
-  prev,
-  next,
-})
+const pager = pagerAround(
+  blumeData.navigation.sidebar,
+  Astro.url.pathname,
+  { prev, next },
+  liveIndexPagesOf(loadCatalog()),
+)
 ---
 
 <Pagination next={pager.next} prev={pager.prev} strings={strings} />

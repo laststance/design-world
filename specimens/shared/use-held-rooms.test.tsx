@@ -33,7 +33,7 @@ afterEach(() => {
  * @returns The box.
  */
 function Harness(): ReactElement {
-  const { rooms, holdRoom, boxProps } = useHeldRooms()
+  const { rooms, holdRoom, clearRooms, boxProps } = useHeldRooms()
   return (
     <div data-testid="box" {...boxProps}>
       <button
@@ -43,6 +43,14 @@ function Harness(): ReactElement {
         type="button"
       >
         Remove
+      </button>
+      <button
+        onClick={() => {
+          clearRooms()
+        }}
+        type="button"
+      >
+        Clear
       </button>
       <p>{`${String(rooms.length)} rooms`}</p>
     </div>
@@ -134,4 +142,21 @@ test("a finger's lift does not let the room go before its 1.5 seconds are over",
 
   // Assert
   expect(container.querySelector('p')?.textContent).toBe('1 rooms')
+})
+
+test('clearing rooms drops every held room at once', async () => {
+  // Arrange
+  await act(async () => {
+    root.render(<Harness />)
+  })
+  await pressWith('mouse')
+
+  // Act
+  await act(async () => {
+    const buttons = container.querySelectorAll('button')
+    buttons[1]?.click()
+  })
+
+  // Assert
+  expect(container.querySelector('p')?.textContent).toBe('0 rooms')
 })

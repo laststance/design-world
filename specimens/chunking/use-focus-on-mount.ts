@@ -22,9 +22,9 @@ export function useFocusOnMount<ElementType extends HTMLElement>(
 ): RefObject<ElementType | null> {
   const elementRef = useRef<ElementType>(null)
   useEffect(() => {
-    // The page's first render leaves the focus where the browser put it
+    // The page's first render leaves the focus where the browser put it; preventScroll keeps buttons still
     if (isEnabled) {
-      elementRef.current?.focus()
+      elementRef.current?.focus({ preventScroll: true })
     }
   }, [isEnabled])
   return elementRef

@@ -65,6 +65,11 @@ test('a press shows for every reader: the shade of a pressed control stands outs
       isUnderNoPreference: false,
     },
     {
+      file: 'features/exhibition/exhibition-page.css',
+      value: 'brightness(var(--press-brightness))',
+      isUnderNoPreference: false,
+    },
+    {
       file: 'features/home/home-parts.css',
       value: 'brightness(var(--press-brightness))',
       isUnderNoPreference: false,

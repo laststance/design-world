@@ -51,19 +51,6 @@ export function KeyPad({ state, dispatch }: KeyPadProps): ReactElement {
         >
           Alt
         </button>
-        {keyPadLetters(state.openMenu).map((letter) => (
-          <button
-            aria-label={`Key ${letter.toUpperCase()}`}
-            className={`${buttonClass} min-w-11`}
-            key={letter}
-            onClick={() => {
-              dispatch({ type: 'key', letter, hasModifier: false })
-            }}
-            type="button"
-          >
-            {letter.toUpperCase()}
-          </button>
-        ))}
         <button
           className={buttonClass}
           onClick={() => {
@@ -82,6 +69,19 @@ export function KeyPad({ state, dispatch }: KeyPadProps): ReactElement {
         >
           Reset
         </button>
+        {keyPadLetters(state.openMenu).map((letter) => (
+          <button
+            aria-label={`Key ${letter.toUpperCase()}`}
+            className={`${buttonClass} min-w-11`}
+            key={letter}
+            onClick={() => {
+              dispatch({ type: 'key', letter, hasModifier: false })
+            }}
+            type="button"
+          >
+            {letter.toUpperCase()}
+          </button>
+        ))}
       </div>
     </section>
   )

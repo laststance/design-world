@@ -35,6 +35,7 @@ import EntryFirstScreen from '../entry/EntryFirstScreen.astro'
 import '../entry/entry-page.css'
 import EntrySection from '../entry/EntrySection.astro'
 import EntrySources from '../entry/EntrySources.astro'
+import ProseRuns from '../entry/ProseRuns.astro'
 import PageActionsRow from '../page-actions/PageActionsRow.astro'
 import '../page-opening/page-opening.css'
 import { decisionContents } from './article-sections.ts'
@@ -82,7 +83,9 @@ const contents = decisionContents(articleHtml)
         {view.chooseRows.map((row) => (
           <tr>
             <th scope="row">{row.title}</th>
-            <td>{row.chooseWhen}</td>
+            <td>
+              <ProseRuns text={row.chooseWhen} />
+            </td>
           </tr>
         ))}
       </tbody>
@@ -126,7 +129,9 @@ const contents = decisionContents(articleHtml)
                 <h3>
                   <a href={row.entryAddress}>{row.entryTitle}</a>
                 </h3>
-                <p class="entry-used-for">{row.usedFor}</p>
+                <p class="entry-used-for">
+                  <ProseRuns text={row.usedFor} />
+                </p>
               </li>
             ))}
           </ul>

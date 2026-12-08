@@ -628,3 +628,41 @@ export function keepSamePageHistoryInPlace(view: Window): () => void {
     listeners.abort()
   }
 }
+
+/**
+ * Replaces an address that explicitly names an unknown `?variant=` id with the shown fallback variant's address,
+ * keeping history state, other query parameters and any hash fragment intact, while leaving clean URLs without a
+ * `?variant` parameter untouched.
+ *
+ * {@link useSelectedVariant} calls it in an effect while the stage is mounted.
+ *
+ * @param view - The window whose location and `<html>` mark are updated.
+ * @param variantIds - The valid variant ids of the current entry, default first.
+ * @param stagePath - The pathname of the page the stage belongs to.
+ * @returns `true` when an unknown `?variant=` parameter was replaced, `false` otherwise.
+ *
+ * @example
+ * ```ts
+ * replaceUnknownVariantAddress(window, ['drawer--overlay', 'drawer--push'], '/atlas/components/drawer')
+ * ```
+ */
+export function replaceUnknownVariantAddress(
+  view: Window,
+  variantIds: readonly string[],
+  stagePath: string,
+): boolean {
+  const fallback = variantIds[0]
+  // Entries without variants have no valid variant id to normalize to
+  if (fallback === undefined) {
+    return false
+  }
+  const rawAsked = new URLSearchParams(view.location.search).get(
+    VARIANT_PARAMETER,
+  )
+  // Leave clean URLs and known variant ids untouched
+  if (rawAsked === null || variantIds.includes(rawAsked)) {
+    return false
+  }
+  selectVariant(view, fallback, stagePath)
+  return true
+}

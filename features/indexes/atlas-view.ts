@@ -1,3 +1,4 @@
+import { twelveColumnSpans } from '../../lib/balanced-rows.ts'
 import { shownEntries, shownVariantsOf } from '../../lib/catalog.ts'
 import type { Catalog, Entry, Variant } from '../../lib/catalog.ts'
 import { variantTile } from '../variants-index/variants-index-view.ts'
@@ -45,6 +46,11 @@ interface AtlasTile extends AreaLink {
    * ({@link cropStyleOf}); empty where the cover has no crop and the still is shown whole, or where there is no cover.
    */
   readonly coverStyle: string
+  /**
+   * The `style` of the tile's column spans at 40rem and 64rem (`--span-3` and `--span-4`, from {@link twelveColumnSpans}),
+   * with the wider top rows first so no tile stands alone on the last row and every still stays inside its scale bounds.
+   */
+  readonly tileStyle: string
 }
 
 /** An entry of an area and the variant whose still stands for the area. */
@@ -174,7 +180,10 @@ export function coverOf(
  * ```
  */
 export function atlasTiles(catalog: Catalog): AtlasTile[] {
-  return liveAreaLinks(catalog).map((link, index) => {
+  const links = liveAreaLinks(catalog)
+  const spansAt3 = twelveColumnSpans(links.length, 3, 'shorter-first')
+  const spansAt4 = twelveColumnSpans(links.length, 4, 'shorter-first')
+  return links.map((link, index) => {
     const found = coverOf(catalog, shownEntries(catalog, link.id))
     const cover =
       found === undefined
@@ -192,6 +201,7 @@ export function atlasTiles(catalog: Catalog): AtlasTile[] {
         found === undefined || cover === null
           ? ''
           : cropStyleOf(found.variant.areaCrop, cover.stillWidth),
+      tileStyle: `--span-3: ${String(spansAt3[index])}; --span-4: ${String(spansAt4[index])}`,
     }
   })
 }

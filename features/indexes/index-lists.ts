@@ -1,3 +1,4 @@
+import { balancedRowSizes, twelveColumnSpans } from '../../lib/balanced-rows.ts'
 import {
   A_TO_Z_ADDRESS,
   areaAddress,
@@ -391,4 +392,48 @@ export function hasMoreDecisions(catalog: Catalog): boolean {
  */
 export function addressParts(address: string): string[] {
   return address.split(/(?<=\/)/u)
+}
+
+/** One row of {@link LinkRows} paired with its multi-column span style and whether it stands in the first row. */
+interface LinkRowLayout<Row> {
+  readonly row: Row
+  /** The twelve-column span style for a multi-column list (`--row-span: 4` or `6`); none for a single-column list. */
+  readonly rowStyle: string | undefined
+  /** Whether the row stands on the first row of a multi-column grid and carries the top hairline. */
+  readonly isFirstRow: boolean
+}
+
+/**
+ * Pairs each row of a link list with its twelve-column span and first-row flag for a multi-column list from 48rem: up
+ * to three rows across balanced evenly (13 areas stand 3, 3, 3, 2 and 2), so no area stands alone on the last row,
+ * while a single-column list leaves each row unstyled.
+ *
+ * `LinkRows.astro` calls it while rendering so the template carries no branching logic.
+ *
+ * @param rows - The rows to lay out.
+ * @param columns - Whether the list stands in one column (`1`) or a balanced multi-column grid (`2`) from 48rem.
+ * @returns Each row paired with its optional span style and first-row flag.
+ *
+ * @example
+ * ```ts
+ * linkRowLayouts(['a', 'b', 'c', 'd', 'e'], 2).map(({ rowStyle }) => rowStyle)
+ * // => ['--row-span: 4', '--row-span: 4', '--row-span: 4', '--row-span: 6', '--row-span: 6']
+ * ```
+ */
+export function linkRowLayouts<Row>(
+  rows: readonly Row[],
+  columns: 1 | 2,
+): LinkRowLayout<Row>[] {
+  // Single-column lists take no grid span or first-row marker
+  if (columns === 1) {
+    return rows.map((row) => ({ row, rowStyle: undefined, isFirstRow: false }))
+  }
+  const sizes = balancedRowSizes(rows.length, 3)
+  const spans = twelveColumnSpans(rows.length, 3)
+  const firstRowCount = sizes[0] ?? 0
+  return rows.map((row, index) => ({
+    row,
+    rowStyle: `--row-span: ${String(spans[index])}`,
+    isFirstRow: index < firstRowCount,
+  }))
 }

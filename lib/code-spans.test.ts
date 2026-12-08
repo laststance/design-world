@@ -1,6 +1,11 @@
 import { expect, test } from 'vitest'
 
-import { codeSpansOf } from './code-spans.ts'
+import {
+  bindCodePunctuationInMdx,
+  codeSpansOf,
+  holdSiteFigures,
+  proseRunsOf,
+} from './code-spans.ts'
 
 test('draws each name between backticks as code and keeps the words around it plain, so that a CSS name never breaks at its hyphen', () => {
   // Arrange
@@ -66,4 +71,72 @@ test('gives no run for an empty sentence', () => {
 
   // Assert
   expect(spans).toEqual([])
+})
+
+test('keeps figures attached to their units with no-break spaces in rendered prose', () => {
+  // Arrange
+  const sentence =
+    'Use a target of 44 by 44 px, a 200 ms fade, and at least 4.5 to 1 contrast at 100 percent.'
+
+  // Act
+  const held = holdSiteFigures(sentence)
+
+  // Assert
+  expect(held).toBe(
+    'Use a target of 44 by 44\u00a0px, a 200\u00a0ms fade, and at least 4.5\u00a0to\u00a01 contrast at 100\u00a0percent.',
+  )
+})
+
+test('turns plain CSS and ARIA hyphenated names into code runs with attached punctuation and leaves ordinary compounds and URLs plain', () => {
+  // Arrange
+  const sentence =
+    'Change justify-content, break-after or break-inside, and set aria-current="page". Keep scroll-linked and https://example.com/justify-content plain, with a 44 px target.'
+
+  // Act
+  const runs = proseRunsOf(sentence)
+
+  // Assert
+  expect(runs).toEqual([
+    { text: 'Change ', isCode: false },
+    { text: 'justify-content', isCode: true, punctuation: ',' },
+    { text: ' ', isCode: false },
+    { text: 'break-after', isCode: true },
+    { text: ' or ', isCode: false },
+    { text: 'break-inside', isCode: true, punctuation: ',' },
+    { text: ' and set ', isCode: false },
+    { text: 'aria-current="page"', isCode: true, punctuation: '.' },
+    {
+      text: ' Keep scroll-linked and https://example.com/justify-content plain, with a 44\u00a0px target.',
+      isCode: false,
+    },
+  ])
+})
+
+test('binds compiled MDX inline code spans to trailing punctuation without altering code blocks or plain text', () => {
+  // Arrange
+  const compiled = [
+    'import { jsx as _jsx, jsxs as _jsxs } from "astro/jsx-runtime";',
+    '_jsxs(_components.p, { children: [',
+    '  "Reviews: ",',
+    '  _jsx(_components.code, { children: "/design-review" }),',
+    '  ", ",',
+    '  _jsx(_components.code, { children: "/make-interfaces-feel-better" }),',
+    '  "."',
+    '] });',
+  ].join('\n')
+
+  // Act
+  const rewritten = bindCodePunctuationInMdx(compiled)
+
+  // Assert
+  expect(rewritten).toBe(
+    [
+      'import { jsx as _jsx, jsxs as _jsxs } from "astro/jsx-runtime";',
+      '_jsxs(_components.p, { children: [',
+      '  "Reviews: ",',
+      '  _jsxs("span", { class: "code-punct", children: [_jsx(_components.code, { children: "/design-review" }), ","] }), " ",',
+      '  _jsxs("span", { class: "code-punct", children: [_jsx(_components.code, { children: "/make-interfaces-feel-better" }), "."] })',
+      '] });',
+    ].join('\n'),
+  )
 })

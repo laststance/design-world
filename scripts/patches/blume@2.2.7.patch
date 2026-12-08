@@ -1,8 +1,76 @@
 diff --git a/dist/cli/chunk-8qc6p7b7.js b/dist/cli/chunk-8qc6p7b7.js
-index b7fe6a45a7e103b38c4faf6e299e54b768e5c878..b376aef9b46ce913ba2ecae1648e5b9bbc219654 100644
+index b7fe6a45a7e103b38c4faf6e299e54b768e5c878..1e532d5d2499883402a32e70d30506c159f89dae 100644
 --- a/dist/cli/chunk-8qc6p7b7.js
 +++ b/dist/cli/chunk-8qc6p7b7.js
-@@ -2892,7 +2892,7 @@ var readUserCss = async (file, outputDir) => {
+@@ -1917,10 +1917,14 @@ ${THEME_MAPPING}
+   opacity: 0;
+   transition: opacity 0.15s ease;
+ }
+-.prose :where(h2, h3, h4, h5, h6) a.blume-heading-anchor:hover::after,
+ .prose :where(h2, h3, h4, h5, h6) a.blume-heading-anchor:focus-visible::after {
+   opacity: 1;
+ }
++@media (hover: hover) {
++  .prose :where(h2, h3, h4, h5, h6) a.blume-heading-anchor:hover::after {
++    opacity: 1;
++  }
++}
+ 
+ /* A [toc]-marked heading exists only for the table of contents: it stays in
+    the flow as a zero-height, invisible anchor target so its TOC entry (and any
+@@ -2187,8 +2191,10 @@ pre[data-wrap] code {
+   width: 100%;
+ }
+ 
+-[data-blume-code-expand]:hover {
+-  color: var(--blume-foreground);
++@media (hover: hover) {
++  [data-blume-code-expand]:hover {
++    color: var(--blume-foreground);
++  }
+ }
+ 
+ [data-blume-code-expand] svg {
+@@ -2428,9 +2434,11 @@ pre:has(.line.focused) .line:not(.focused) {
+     opacity 0.2s ease;
+ }
+ 
+-pre:has(.line.focused):hover .line:not(.focused) {
+-  filter: none;
+-  opacity: 1;
++@media (hover: hover) {
++  pre:has(.line.focused):hover .line:not(.focused) {
++    filter: none;
++    opacity: 1;
++  }
+ }
+ 
+ @media (prefers-reduced-motion: reduce) {
+@@ -2693,9 +2701,22 @@ var OVERRIDES = `
+   max-width: min(90vw, 36rem);
+ }
+ `;
++var guardHoverRules = (css) => css.replaceAll(
++  /([^{}@]+)\{([^{}]+)\}/gu,
++  (rule, selectors, body) => {
++    if (!selectors.includes(":hover")) {
++      return rule;
++    }
++    const list = selectors.split(",").map((part) => part.trim());
++    const hover = list.filter((part) => part.includes(":hover"));
++    const rest = list.filter((part) => !part.includes(":hover"));
++    const guarded = `@media (hover: hover) {\n${hover.join(",\n")} {${body}}\n}`;
++    return rest.length > 0 ? `${rest.join(",\n")} {${body}}\n${guarded}` : guarded;
++  }
++);
+ var twoslashCss = () => {
+   const file = require2.resolve("@shikijs/twoslash/style-rich.css");
+-  return `${readFileSync2(file, "utf-8")}
++  return `${guardHoverRules(readFileSync2(file, "utf-8"))}
+ ${OVERRIDES}`;
+ };
+ 
+@@ -2892,7 +2913,7 @@ var readUserCss = async (file, outputDir) => {
  var detectNeedsReact = async (root) => {
    const matches = await glob(["**/*.{tsx,jsx}"], {
      cwd: root,
@@ -11,7 +79,7 @@ index b7fe6a45a7e103b38c4faf6e299e54b768e5c878..b376aef9b46ce913ba2ecae1648e5b9b
      onlyFiles: true
    });
    return matches.length > 0;
-@@ -2902,7 +2902,7 @@ var READ_CONCURRENCY = 16;
+@@ -2902,7 +2923,7 @@ var READ_CONCURRENCY = 16;
  var detectUsesMath = async (root, staged = []) => {
    const files = await glob(["**/*.{md,mdx}"], {
      cwd: root,
@@ -366,6 +434,58 @@ index 2ec5e638d061db890393322af2cc09a3364224c6..a0f13ed9f82b42bab4543e0d93984a75
 + * that also counts their closeness in meaning to the question.
 + */
 +export declare const queryOramaFused: (db: AnyOrama, term: string, limit: number, filters: OramaQueryFilters | undefined, meaning: MeaningData, japanese?: MeaningData) => Promise<OramaDoc[]>;
+diff --git a/src/components/content/Tooltip.astro b/src/components/content/Tooltip.astro
+index f033a43b48d0858fe161f58dd3a235fb9d1f52fe..8b6fe8b4118ea834abfd4751f8d201a43eafee2a 100644
+--- a/src/components/content/Tooltip.astro
++++ b/src/components/content/Tooltip.astro
+@@ -69,11 +69,16 @@ const tooltipId = tooltipIdFor(Astro.locals, [
+ 
+   /* Focus anywhere inside keeps it open, so a keyboard reader can Tab from
+      the trigger to the call-to-action link without the panel vanishing. */
+-  [data-blume-tooltip]:hover [data-blume-tooltip-panel],
+   [data-blume-tooltip]:focus-within [data-blume-tooltip-panel] {
+     display: block;
+   }
+ 
++  @media (hover: hover) {
++    [data-blume-tooltip]:hover [data-blume-tooltip-panel] {
++      display: block;
++    }
++  }
++
+   /* Bridge the gap down to the trigger, so the pointer keeps the tooltip
+      hovered on its way to the panel's link (WCAG 1.4.13). The extra pixel is
+      the bottom border, which top: 100% starts inside. */
+diff --git a/src/components/islands/assistant.tsx b/src/components/islands/assistant.tsx
+index 927f9e14cd55e7ddf42344a5ae42550bbf6c3a1c..9b89740d1e322c4b2a7c8aca77e3421e0158753c 100644
+--- a/src/components/islands/assistant.tsx
++++ b/src/components/islands/assistant.tsx
+@@ -151,7 +151,7 @@ const ICON_BUTTON_CLASS =
+ // `.prose a` rule; `leading-none` drops the inherited prose line-height so the
+ // pill hugs its label.
+ const ANSWER_CLASS =
+-  "prose prose-sm max-w-none text-foreground [&_a]:inline-flex [&_a]:items-center [&_a]:gap-1 [&_a]:rounded-full [&_a]:bg-muted [&_a]:px-2 [&_a]:py-1 [&_a]:align-middle [&_a]:font-medium [&_a]:text-[0.7rem] [&_a]:leading-none [&_a]:text-muted-foreground! [&_a]:no-underline! [&_a:hover]:text-foreground!";
++  "prose prose-sm max-w-none text-foreground [&_a]:inline-flex [&_a]:items-center [&_a]:gap-1 [&_a]:rounded-full [&_a]:bg-muted [&_a]:px-2 [&_a]:py-1 [&_a]:align-middle [&_a]:font-medium [&_a]:text-[0.7rem] [&_a]:leading-none [&_a]:text-muted-foreground! [&_a]:no-underline! [@media(hover:hover)]:[&_a:hover]:text-foreground!";
+ 
+ /** A reader's message bubble. */
+ const USER_MESSAGE_CLASS =
+diff --git a/src/components/layout/NarrationPlayer.astro b/src/components/layout/NarrationPlayer.astro
+index 6dbfce5b102a5a5150968b3748d3ed28de46dab8..3819e8f298d335fad6329c22a15fdb095262c616 100644
+--- a/src/components/layout/NarrationPlayer.astro
++++ b/src/components/layout/NarrationPlayer.astro
+@@ -148,8 +148,10 @@ const iconButton =
+   [data-blume-narration-player].is-playing [data-narration-shell] {
+     width: 100%;
+   }
+-  [data-blume-narration-player]:not(.is-playing) [data-narration-shell]:hover {
+-    border-color: color-mix(in oklab, var(--blume-foreground) 40%, transparent);
++  @media (hover: hover) {
++    [data-blume-narration-player]:not(.is-playing) [data-narration-shell]:hover {
++      border-color: color-mix(in oklab, var(--blume-foreground) 40%, transparent);
++    }
+   }
+   /* The seek bar: a thin track filled with the accent up to the thumb.
+      Firefox fills it natively; elsewhere the fill is a gradient stopping at
 diff --git a/src/components/layout/NavTree.astro b/src/components/layout/NavTree.astro
 index 477584d844b8e3ae0e9345dd3a90abbeb5d4e461..b65dc927e736bfbe221a43de1b0ec3200c3f2492 100644
 --- a/src/components/layout/NavTree.astro
@@ -464,8 +584,25 @@ index 477584d844b8e3ae0e9345dd3a90abbeb5d4e461..b65dc927e736bfbe221a43de1b0ec320
                    {/* A closed group's children are deferred (fetched into this
                        element on first open) when it has a fragment. */}
                    {!open && fragmentFor(item, id) ? null : active ? (
+diff --git a/src/components/layout/PageActions.astro b/src/components/layout/PageActions.astro
+index f82d4b4434b0c405de38a0fa8c196df787fd3340..6d9fe9c8a6c604391a8d54cb8a69e671c46ae349 100644
+--- a/src/components/layout/PageActions.astro
++++ b/src/components/layout/PageActions.astro
+@@ -360,8 +360,10 @@ const panelClass =
+     padding-inline-start: 0.5rem;
+     box-shadow: none;
+   }
+-  [data-blume-page-actions-mount] [data-blume-menu] > :hover {
+-    background-color: transparent;
++  @media (hover: hover) {
++    [data-blume-page-actions-mount] [data-blume-menu] > :hover {
++      background-color: transparent;
++    }
+   }
+ </style>
+ 
 diff --git a/src/components/layout/Search.astro b/src/components/layout/Search.astro
-index a95c8951b0a961b6f23750ce7c8ef578298c499d..041e9d01754d15caeef950ad06db325399c637f5 100644
+index a95c8951b0a961b6f23750ce7c8ef578298c499d..fda8955665c716861bee74b03df429440784db26 100644
 --- a/src/components/layout/Search.astro
 +++ b/src/components/layout/Search.astro
 @@ -138,27 +138,15 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
@@ -585,7 +722,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..041e9d01754d15caeef950ad06db3253
        searchFn: SearchFn | null = null;
        /** Records settled queries and picked results (search/analytics.ts). */
        tracker!: SearchTracker;
-@@ -348,6 +376,18 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -348,6 +376,30 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
        /** The section pill for `activeSection` in the current filter row. */
        activePill: HTMLElement | undefined;
        renderGeneration = 0;
@@ -601,10 +738,22 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..041e9d01754d15caeef950ad06db3253
 +      didMove = false;
 +      /** When the query on screen was asked (`performance.now()`), which starts {@link REFINE_WINDOW_MS}. */
 +      askedAt = Number.NEGATIVE_INFINITY;
++      /** The control that held focus when the dialog opened, restored on close so WebKit does not drop focus to body. */
++      opener: HTMLElement | null = null;
++      /** Whether closing restores focus to the opener; cleared when navigating to a chosen result. */
++      shouldRestoreFocus = true;
++      /** Last observed pointer coordinates on the document, so a resting pointer under newly opened rows is ignored. */
++      pointerX: number | null = null;
++      pointerY: number | null = null;
++      /** Pointer coordinates captured when the dialog opened or results rendered. */
++      pointerAtRender: { x: number | null; y: number | null } = {
++        x: null,
++        y: null,
++      };
        /** Monotonic id source for option rows (aria-activedescendant). */
        optionSeq = 0;
        previewOn = true;
-@@ -370,6 +410,23 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -370,6 +422,28 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
        version = "";
        allVersions = false;
  
@@ -625,10 +774,15 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..041e9d01754d15caeef950ad06db3253
 +        }
 +      };
 +
++      #onDocumentPointer = (event: PointerEvent) => {
++        this.pointerX = event.clientX;
++        this.pointerY = event.clientY;
++      };
++
        // Document-level, so it outlives this element unless removed: each
        // client-router swap rebuilds the header (and this element with it), and
        // an orphaned copy would keep toggling a dialog that is no longer in the
-@@ -428,6 +485,7 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -428,6 +502,7 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
          this.results = this.querySelector("[data-blume-search-results]")!;
          this.message = this.querySelector("[data-blume-search-message]")!;
          this.preview = this.querySelector("[data-blume-search-preview]")!;
@@ -636,10 +790,16 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..041e9d01754d15caeef950ad06db3253
          this.assistantEnabled = this.hasAttribute("data-ask");
          // `search.analytics.queries: false` keeps query text off providers.
          this.tracker = createSearchTracker(track, {
-@@ -505,12 +563,32 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -505,14 +580,51 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
          );
  
          document.addEventListener("keydown", this.#onDocumentKeydown);
++        document.addEventListener("pointermove", this.#onDocumentPointer, {
++          passive: true,
++        });
++        document.addEventListener("pointerdown", this.#onDocumentPointer, {
++          passive: true,
++        });
 +        window.addEventListener(MEANING_READY_EVENT, this.#onMeaningReady);
 +        // The wheel, a finger and a press on the list are the reader moving in it
 +        for (const type of ["wheel", "touchmove", "pointerdown"]) {
@@ -667,18 +827,46 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..041e9d01754d15caeef950ad06db3253
          this.dialog.addEventListener("close", () => {
 +          window.clearTimeout(this.settleTimer);
 +          this.settleTimer = undefined;
++          this.renderGeneration += 1;
++          this.input.value = "";
++          this.activeSection = null;
            this.unlockPageScroll();
            this.tracker.closed();
++          if (this.shouldRestoreFocus) {
++            const target =
++              this.opener && this.opener.isConnected
++                ? this.opener
++                : this.querySelector<HTMLElement>("[data-blume-search-open]");
++            target?.focus();
++          }
++          this.opener = null;
          });
-@@ -523,6 +601,7 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+         this.dialog.addEventListener("click", (event) => {
+           if (event.target === this.dialog) {
+@@ -523,6 +635,9 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
  
        disconnectedCallback() {
          document.removeEventListener("keydown", this.#onDocumentKeydown);
++        document.removeEventListener("pointermove", this.#onDocumentPointer);
++        document.removeEventListener("pointerdown", this.#onDocumentPointer);
 +        window.removeEventListener(MEANING_READY_EVENT, this.#onMeaningReady);
          this.unlockPageScroll();
        }
  
-@@ -548,6 +627,10 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -542,12 +657,23 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+         if (this.dialog.open) {
+           return;
+         }
++        const active = document.activeElement;
++        this.opener =
++          active instanceof HTMLElement && active !== document.body
++            ? active
++            : this.querySelector<HTMLElement>("[data-blume-search-open]");
++        this.shouldRestoreFocus = true;
++        this.pointerAtRender = { x: this.pointerX, y: this.pointerY };
+         this.dialog.showModal();
+         this.lockPageScroll();
+         this.input.focus();
          this.input.select();
          if (!this.loaded) {
            this.loading = true;
@@ -689,7 +877,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..041e9d01754d15caeef950ad06db3253
            try {
              this.searchFn = await loadSearchClient();
              // Only latch on success — a transient failure (flaky network
-@@ -564,6 +647,12 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -564,6 +690,12 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
            } finally {
              this.loading = false;
            }
@@ -702,7 +890,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..041e9d01754d15caeef950ad06db3253
          }
          this.render();
        }
-@@ -576,20 +665,59 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -576,20 +708,79 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
          document.documentElement.removeAttribute("data-blume-search-dialog-open");
        }
  
@@ -751,23 +939,41 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..041e9d01754d15caeef950ad06db3253
          } else if (event.key === "Enter" && !event.isComposing) {
            // `isComposing` guards IME input: Enter confirming a CJK conversion
            // must commit the text, not activate the selected result.
--          const item = this.selectables[this.selectedIndex];
--          if (item) {
 +          const answering =
 +            this.settleTimer !== undefined || this.answer !== undefined;
 +          if (this.selectables[this.selectedIndex] || answering) {
-             event.preventDefault();
--            this.activate(item);
++            event.preventDefault();
 +            this.whenSettled(() => {
 +              const item = this.selectables[this.selectedIndex];
 +              if (item) {
 +                this.activate(item);
 +              }
 +            });
++          }
++        } else if (event.key === "Escape" && !event.isComposing) {
++          // Close on the first Escape even when the search input holds text:
++          // Chromium and Firefox otherwise spend the first Escape clearing
++          // `<input type="search">` while the header's Esc key cap promises close.
++          event.preventDefault();
++          this.dialog.close();
++        } else if (
++          event.key === "Tab" &&
++          !event.shiftKey &&
++          document.activeElement === this.input &&
++          this.selectedIndex > 0 &&
++          !this.grid.hidden
++        ) {
++          // Keep the row the arrow keys chose instead of letting natural Tab
++          // drop back onto the first result and wipe the selection.
+           const item = this.selectables[this.selectedIndex];
+           if (item) {
+             event.preventDefault();
+-            this.activate(item);
++            item.el.focus();
            }
          } else if (
            (event.key === "j" || event.key === "J") &&
-@@ -605,14 +733,63 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -605,14 +796,64 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
          this.message.hidden = !text;
        }
  
@@ -831,12 +1037,13 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..041e9d01754d15caeef950ad06db3253
 +        if (!refine) {
 +          this.didMove = false;
 +          this.askedAt = performance.now();
++          this.pointerAtRender = { x: this.pointerX, y: this.pointerY };
 +          clearList();
 +        }
  
          if (!query) {
            this.renderFilters([]);
-@@ -664,6 +841,10 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -664,6 +905,10 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
            return;
          }
  
@@ -847,7 +1054,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..041e9d01754d15caeef950ad06db3253
          // A section picked for an earlier query can be missing from the new
          // pool — and when the pool has fewer than two sections the pills that
          // would clear it are hidden too, so the stale filter would silently
-@@ -694,7 +875,7 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -694,7 +939,7 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
              this.selectables.push(item);
            }
          } else if (!this.assistantEnabled) {
@@ -856,19 +1063,44 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..041e9d01754d15caeef950ad06db3253
          }
  
          this.tracker.settled(query, result.hits.length);
-@@ -850,6 +1031,11 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
-         item.el.addEventListener("mouseenter", () => {
-           this.selectIndex(this.selectables.indexOf(item));
-         });
+@@ -847,7 +1092,27 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+         item.el.setAttribute("aria-selected", "false");
+         this.optionSeq += 1;
+         item.el.id = `blume-search-option-${this.optionSeq}`;
+-        item.el.addEventListener("mouseenter", () => {
++        item.el.addEventListener("pointermove", (event) => {
++          const moved =
++            this.pointerAtRender.x === null
++              ? event.movementX !== 0 || event.movementY !== 0
++              : event.movementX !== 0 ||
++                event.movementY !== 0 ||
++                event.clientX !== this.pointerAtRender.x ||
++                event.clientY !== this.pointerAtRender.y;
++          if (!moved) {
++            this.pointerAtRender = { x: event.clientX, y: event.clientY };
++            return;
++          }
++          this.pointerAtRender = { x: event.clientX, y: event.clientY };
++          const index = this.selectables.indexOf(item);
++          if (index !== -1 && index !== this.selectedIndex) {
++            this.selectIndex(index);
++          }
++        });
 +        // Tab takes the browser's focus from the field to a row, and the row that has the ring is the one that is filled
 +        // and previewed, and the one Enter opens: never one row with the ring and another with the fill
 +        item.el.addEventListener("focus", () => {
-+          this.selectIndex(this.selectables.indexOf(item));
-+        });
+           this.selectIndex(this.selectables.indexOf(item));
+         });
          if (item.kind === "ask") {
-           item.el.addEventListener("click", (event) => {
-             event.preventDefault();
-@@ -953,7 +1139,7 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -932,6 +1197,7 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+           // Close first so the dialog isn't left open over the transition;
+           // navigate() rides the client router (and falls back to a normal
+           // full load on pages without it).
++          this.shouldRestoreFocus = false;
+           this.dialog.close();
+           navigate(item.url);
+         }
+@@ -953,7 +1219,7 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
          const hit = item.hit;
          const query = this.input.value.trim();
          const body = hit.content
@@ -1472,6 +1704,47 @@ index 09925672d4c16e186c3d70d30be4243aec87d725..752bcb4f76d2f1ab9bbdcc5e0d47d8e9
        error: z.string().default("Something went wrong. Please try again."),
        label: z.string().default("Search docs"),
        // The version tag on a result from the current docs in an all-versions
+diff --git a/src/og/card.ts b/src/og/card.ts
+index 31f43b841117825ead73e3ca975ee8d43adb3e63..6ce5c802d7619686030fd7273b4742110c7f8126 100644
+--- a/src/og/card.ts
++++ b/src/og/card.ts
+@@ -366,18 +366,27 @@ const resolvePalette = (
+ });
+ 
+ /**
+- * Truncate to `max` code points with an ellipsis. Slices by code points, not
+- * UTF-16 units, so cutting mid-emoji doesn't leave a lone surrogate (a broken
+- * glyph) before the ellipsis.
++ * Truncate to `max` code points with an ellipsis, cutting on a word boundary so
++ * descriptions never end mid-word. Slices by code points, not UTF-16 units, so
++ * cutting mid-emoji doesn't leave a lone surrogate (a broken glyph) before the
++ * ellipsis.
+  */
+ export const truncate = (value: string, max: number): string => {
+   const chars = [...value];
+-  return chars.length > max
+-    ? `${chars
+-        .slice(0, max - 1)
+-        .join("")
+-        .trimEnd()}…`
+-    : value;
++  if (chars.length <= max) {
++    return value;
++  }
++  const limit = max - 1;
++  const prefix = chars.slice(0, limit).join("");
++  const isBoundary = /\s/u.test(chars[limit] ?? "");
++  const lastSpace = prefix.search(/\s+\S*$/u);
++  const cut = isBoundary
++    ? prefix.trimEnd()
++    : lastSpace > 0
++      ? prefix.slice(0, lastSpace).trimEnd()
++      : prefix.trimEnd();
++  const clean = cut.replace(/[,;:\s]+$/u, "");
++  return `${clean || cut}…`;
+ };
+ 
+ // Brand mark sizing: target this height, but scale down so an extremely wide
 diff --git a/src/search/fold.ts b/src/search/fold.ts
 index 46ae4afb41debb64c86f163ed05950a942fe4f18..9610f610b13f5cdcb4f3aa0c2a317e6a930edd18 100644
 --- a/src/search/fold.ts
@@ -5823,3 +6096,83 @@ index 0000000000000000000000000000000000000000..8504dbead973cc41327dfad63acc8c0d
 +  }
 +  return [...words];
 +};
+diff --git a/src/theme/entry.ts b/src/theme/entry.ts
+index 28706f7afffdb0daea8ea88c1a6f60286337959a..129bda37b559eb6de8c94b1192dfb93f170e4b8b 100644
+--- a/src/theme/entry.ts
++++ b/src/theme/entry.ts
+@@ -397,10 +397,14 @@ ${THEME_MAPPING}
+   opacity: 0;
+   transition: opacity 0.15s ease;
+ }
+-.prose :where(h2, h3, h4, h5, h6) a.blume-heading-anchor:hover::after,
+ .prose :where(h2, h3, h4, h5, h6) a.blume-heading-anchor:focus-visible::after {
+   opacity: 1;
+ }
++@media (hover: hover) {
++  .prose :where(h2, h3, h4, h5, h6) a.blume-heading-anchor:hover::after {
++    opacity: 1;
++  }
++}
+ 
+ /* A [toc]-marked heading exists only for the table of contents: it stays in
+    the flow as a zero-height, invisible anchor target so its TOC entry (and any
+@@ -667,8 +671,10 @@ pre[data-wrap] code {
+   width: 100%;
+ }
+ 
+-[data-blume-code-expand]:hover {
+-  color: var(--blume-foreground);
++@media (hover: hover) {
++  [data-blume-code-expand]:hover {
++    color: var(--blume-foreground);
++  }
+ }
+ 
+ [data-blume-code-expand] svg {
+@@ -908,9 +914,11 @@ pre:has(.line.focused) .line:not(.focused) {
+     opacity 0.2s ease;
+ }
+ 
+-pre:has(.line.focused):hover .line:not(.focused) {
+-  filter: none;
+-  opacity: 1;
++@media (hover: hover) {
++  pre:has(.line.focused):hover .line:not(.focused) {
++    filter: none;
++    opacity: 1;
++  }
+ }
+ 
+ @media (prefers-reduced-motion: reduce) {
+diff --git a/src/theme/twoslash.ts b/src/theme/twoslash.ts
+index c9c3060b461b453db58480ee506fd23bad38977e..0f3b88f4e231e520dd59c240a0c5a3f0ddbae663 100644
+--- a/src/theme/twoslash.ts
++++ b/src/theme/twoslash.ts
+@@ -89,8 +89,26 @@ const OVERRIDES = `
+ }
+ `;
+ 
++/** Wrap `:hover` selectors in `@media (hover: hover)` so tapped code stays clear on touch screens. */
++const guardHoverRules = (css: string): string =>
++  css.replaceAll(
++    /([^{}@]+)\{([^{}]+)\}/gu,
++    (rule, selectors: string, body: string) => {
++      if (!selectors.includes(":hover")) {
++        return rule;
++      }
++      const list = selectors.split(",").map((part) => part.trim());
++      const hover = list.filter((part) => part.includes(":hover"));
++      const rest = list.filter((part) => !part.includes(":hover"));
++      const guarded = `@media (hover: hover) {\n${hover.join(",\n")} {${body}}\n}`;
++      return rest.length > 0
++        ? `${rest.join(",\n")} {${body}}\n${guarded}`
++        : guarded;
++    }
++  );
++
+ /** The full Twoslash stylesheet (shipped rich styles + Blume overrides). */
+ export const twoslashCss = (): string => {
+   const file = require.resolve("@shikijs/twoslash/style-rich.css");
+-  return `${readFileSync(file, "utf-8")}\n${OVERRIDES}`;
++  return `${guardHoverRules(readFileSync(file, "utf-8"))}\n${OVERRIDES}`;
+ };
