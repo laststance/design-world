@@ -9,6 +9,7 @@
       "code-rules.ts",
       "component-registry.test.ts",
       "components.ts",
+      "CONTRIBUTING.md",
       "content.test.ts",
       "host-headers.test.ts",
       "pr-cycle-document.test.ts",

@@ -19,11 +19,13 @@ import { expect, onTestFinished, test } from 'vitest'
 import { loadCatalog } from '../lib/catalog.ts'
 
 import {
+  acquireRecordingLock,
   assertNothingAnswers,
   NODE_DISK,
   putInPlace,
   recordingJobs,
   recordJobs,
+  stopAndCleanUp,
   stopServerOnSignal,
   waitForOwnServer,
 } from './specimen-recording.ts'
@@ -1338,4 +1340,58 @@ test('gives no file at all when a later specimen never becomes ready, so that ol
 
   // Assert
   await expect(files).rejects.toThrow('Timeout 30000ms exceeded.')
+})
+
+test('blocks a second concurrent recording while a live recording holds the lock, and reclaims a stale lock after a dead process', () => {
+  // Arrange
+  const folder = mkdtempSync(join(tmpdir(), 'design-world-rec-lock-'))
+  onTestFinished(() => {
+    rmSync(folder, { recursive: true, force: true })
+  })
+  const lockPath = join(folder, '.recording-server.lock')
+
+  // Act
+  const releaseFirst = acquireRecordingLock(lockPath, {
+    pid: 1111,
+    isAlive: () => true,
+  })
+  let liveLockError = ''
+  try {
+    acquireRecordingLock(lockPath, { pid: 2222, isAlive: () => true })
+  } catch (error) {
+    liveLockError = error instanceof Error ? error.message : String(error)
+  }
+  const releaseAfterStale = acquireRecordingLock(lockPath, {
+    pid: 3333,
+    isAlive: () => false,
+  })
+  const staleOwner = readFileSync(lockPath, 'utf8').trim()
+  releaseAfterStale()
+  releaseFirst()
+
+  // Assert
+  expect(liveLockError).toContain('PID 1111')
+  expect(staleOwner).toBe('3333')
+  expect(existsSync(lockPath)).toBe(false)
+})
+
+test('still stops the preview server when removing the proof file throws', () => {
+  // Arrange
+  let serverStopped = false
+
+  // Act
+  const run = (): void => {
+    stopAndCleanUp(
+      () => {
+        throw new Error('EACCES: cannot remove proof file')
+      },
+      () => {
+        serverStopped = true
+      },
+    )
+  }
+
+  // Assert
+  expect(run).toThrow('EACCES: cannot remove proof file')
+  expect(serverStopped).toBe(true)
 })
