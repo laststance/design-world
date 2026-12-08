@@ -33,7 +33,7 @@ interface CategoryComboboxProps {
 
 /**
  * The category combobox with a row that creates: a field that shows the active category with its dot and takes typing.
- * Typing narrows the list, and a name that is no category's yet adds a last row, Create “name”, which makes the category
+ * Typing narrows the list, and a name that is no category's yet adds a last row, Create "name", which makes the category
  * and switches to it in the same keystroke. No such row is offered for a name that exists (whatever its case), and it is
  * offered even while other categories match, so that Work never stands in the way of Workout. The arrow keys move the
  * highlight (the focus stays in the field), Enter takes the highlighted row, Escape closes the list and gives the field

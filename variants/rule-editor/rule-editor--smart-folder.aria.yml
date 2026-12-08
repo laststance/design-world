@@ -72,7 +72,7 @@
       - listitem: Release notes Document, In review, 22 KB, edited 3 days ago
   - region "Rules as a sentence":
     - heading "Rules as a sentence" [level=2]
-    - paragraph: "Show files that match all of the following: Kind is not Archive; Days since edit is less than 30 days; (any of: Tag is “urgent”; Status is Draft)."
+    - paragraph: "Show files that match all of the following: Kind is not Archive; Days since edit is less than 30 days; (any of: Tag is \"urgent\"; Status is Draft)."
   - region "States":
     - heading "States" [level=2]
     - paragraph: Every state of the rule editor, held still and named. Use the editor above, and the Start from buttons, to see each one as it happens.

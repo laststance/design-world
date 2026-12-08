@@ -558,11 +558,11 @@ export function packReducer(state: PackState, action: PackAction): PackState {
  * Says which search and which shelf the rows belong to, for the chip that stays while the toolbar is swapped.
  *
  * @param state - The state.
- * @returns A phrase such as `“oak” on Alder shelf`, or `null` while neither a search nor a shelf narrows the list.
+ * @returns A phrase such as `"oak" on Alder shelf`, or `null` while neither a search nor a shelf narrows the list.
  *
  * @example
  * ```ts
- * filterContextOf({ ...initialPackState(), query: 're' }) // => '“re”'
+ * filterContextOf({ ...initialPackState(), query: 're' }) // => '"re"'
  * ```
  */
 export function filterContextOf(state: PackState): string | null {
@@ -570,7 +570,7 @@ export function filterContextOf(state: PackState): string | null {
   const shelf = SOURCES.find(
     (source) => source.id === state.sourceFilter,
   )?.label
-  const parts = [words === '' ? null : `“${words}”`, shelf ?? null].filter(
+  const parts = [words === '' ? null : `"${words}"`, shelf ?? null].filter(
     (part) => part !== null,
   )
   return parts.length === 0 ? null : parts.join(' on ')

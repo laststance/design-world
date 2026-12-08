@@ -44,7 +44,7 @@ test('words are quoted, a number carries its unit and a choice is written as it 
   const texts = [words, size, days, kind].map(valueTextOf)
 
   // Assert
-  expect(texts).toEqual(['“report”', '200 KB', '7 days', 'Slides'])
+  expect(texts).toEqual(['"report"', '200 KB', '7 days', 'Slides'])
 })
 
 test('a row is written as its criterion, its operator and its value', () => {
@@ -81,7 +81,7 @@ test('the nested example reads as one sentence with its group in parentheses', (
 
   // Assert
   expect(sentence).toBe(
-    'Show files that match all of the following: Kind is not Archive; Days since edit is less than 30 days; (any of: Tag is “urgent”; Status is Draft).',
+    'Show files that match all of the following: Kind is not Archive; Days since edit is less than 30 days; (any of: Tag is "urgent"; Status is Draft).',
   )
 })
 

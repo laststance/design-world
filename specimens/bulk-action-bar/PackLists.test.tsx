@@ -214,7 +214,7 @@ test('toolbar swap: the chip keeps the search the count belongs to, and a locked
   await click(button('Delete 1'))
 
   // Assert
-  expect(chip).toContain('In “ir”')
+  expect(chip).toContain('In "ir"')
   expect(question).toContain('Delete 2 packs?')
   expect(question).toContain('1 pack locked will be skipped.')
   expect(message()).toBe('Deleted 1 pack. 1 pack locked, left alone.')

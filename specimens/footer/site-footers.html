@@ -366,7 +366,8 @@
   .sp .links-row {
     display: flex;
     flex-wrap: wrap;
-    gap: 0 8px;
+    /* 24px gap clears the 16px combined horizontal bleed of adjacent .ft a { margin: 0 -8px } hit boxes, leaving 8px between targets */
+    gap: 4px 24px;
   }
   @container (max-width: 34rem) {
     .sp .cols {
@@ -429,11 +430,12 @@
   }
   .sp .states {
     display: grid;
-    gap: 4px;
+    /* 20px between items leaves 15px above the next control's 5px focus ring, well beyond the 8px to its own label */
+    gap: 20px;
   }
   .sp .states li {
     display: grid;
-    gap: 2px;
+    gap: 8px;
     justify-items: start;
   }
 
@@ -534,7 +536,8 @@
     min-height: 11rem;
     padding: 10px;
     border: 1px dashed #7a7a7a;
-    border-radius: 10px;
+    /* 15px outer (< 16px cell) minus 10px padding and 1px border = 4px concentric inner bars */
+    border-radius: 15px;
     background: #0c0c0c;
     font-size: 0.8125rem;
     color: #d4d4d4;
@@ -542,7 +545,7 @@
   .sp .short .bar,
   .sp .short .foot {
     padding: 6px 8px;
-    border-radius: 6px;
+    border-radius: 4px;
     background: #262626;
   }
   .sp .short .foot {
@@ -577,8 +580,9 @@
     .sp .ft a,
     .sp .row-link {
       transition:
-        background-color 0.15s ease,
-        color 0.15s ease;
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        color 150ms ease-out;
     }
   }
 

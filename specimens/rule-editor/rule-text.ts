@@ -32,7 +32,7 @@ export function valueTextOf(condition: Condition): string {
   const criterion = CRITERIA_BY_ID[condition.criterion]
   // Words are quoted, so that the sentence shows where they begin and end
   if (criterion.kind === 'text') {
-    return `“${String(condition.value).trim()}”`
+    return `"${String(condition.value).trim()}"`
   }
   // A number carries its unit
   if (criterion.kind === 'number') {

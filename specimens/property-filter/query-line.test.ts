@@ -334,7 +334,7 @@ test('a filter the form has no field for, and a filter written twice, are refuse
     {
       ok: false,
       message:
-        '“colour:” is not a filter. Use from, to, since, until, lang, min-replies, min-likes, min-shares.',
+        '"colour:" is not a filter. Use from, to, since, until, lang, min-replies, min-likes, min-shares.',
     },
     { ok: false, message: 'from: is written twice. Keep one.' },
   ])
@@ -415,6 +415,6 @@ test('a piece that is no word is refused with the marks a word may hold', () => 
   // Assert
   expect(parsed).toEqual({
     ok: false,
-    message: "“$$” is not a word. Use letters, digits and the marks _ ' . -",
+    message: '"$$" is not a word. Use letters, digits and the marks _ \' . -',
   })
 })

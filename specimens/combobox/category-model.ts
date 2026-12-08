@@ -138,7 +138,7 @@ export function entriesIn(count: number): string {
  *
  * @example
  * ```ts
- * nameProblemOf(initialCategoryState().categories, 'studio', null) // => 'A category named “Studio” already exists.'
+ * nameProblemOf(initialCategoryState().categories, 'studio', null) // => 'A category named "Studio" already exists.'
  * ```
  */
 export function nameProblemOf(

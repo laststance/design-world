@@ -1501,11 +1501,34 @@ test.describe('with a touch screen', () => {
         { x: 0, y: -160 },
       )
       const scrolledByCanvas = await scrollTopOf()
-      await swipe(page, { x: 200, y: 300 }, { x: 0, y: -160 })
+      // Swipe upward starting inside the chrome above the canvas so the touch lands outside touch-action: none
+      const aboveCanvasY = Math.max(120, Math.round(canvasBox.y) - 16)
+      await swipe(page, { x: 200, y: aboveCanvasY }, { x: 0, y: -110 })
 
       // Assert
       expect(scrolledByCanvas).toBe(0)
       await expect.poll(scrollTopOf).toBeGreaterThan(50)
     },
   )
+
+  test('in the 342 by 576 phone stage, the compact header and toolbar keep the live whiteboard canvas and its opening objects clearly visible above the fold', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.setViewportSize({ width: 342, height: 576 })
+    await openBoard(page)
+
+    // Act
+    const canvasBox = await boxOf(canvasOf(page))
+    const noteBox = await boxOf(shipNoteOf(page))
+    const ellipseBox = await boxOf(
+      page.getByRole('button', { name: 'Shape: Ellipse 1' }),
+    )
+
+    // Assert
+    expect(canvasBox.y).toBeLessThan(310)
+    expect(576 - canvasBox.y).toBeGreaterThanOrEqual(260)
+    expect(noteBox.y + noteBox.height).toBeLessThan(540)
+    expect(ellipseBox.y + ellipseBox.height).toBeLessThan(540)
+  })
 })

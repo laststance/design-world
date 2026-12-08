@@ -3007,17 +3007,21 @@ antialiased`, `-moz-osx-font-smoothing: grayscale`), breaks a heading in balance
   `data-no-scroll-cue="<why, in 20 characters or more>"`. Test: `tests/site/specimen-scroll-cues.spec.ts` opens every specimen page as a
   phone at 342 and 390px and reads every scroll area (`tests/site/scroll-cues.ts`), proved on a page that is wrong in one way each.
 - **A specimen's own sentences and labels write the straight marks** (the visual scan of production, finding
-  `v1-scan-S04-14`). `DW3102` judges the pages and the variants' files and `site-marks.test.ts` the chrome's code, and a
+  `v1-scan-S04-14`, and v1 review `v1-dr-8`). `DW3102` judges the pages and the variants' files and `site-marks.test.ts` the chrome's code, and a
   specimen is none of them: 45 files wrote "No results for “invoce”", "window’s title bar", "Archive project “Brand
-  site”?" and "reader’s place" beside the straight marks of the page that holds them. What a reader sees of a specimen
-  is written with `'` and `"` and never `‘ ’ “ ”`, in a sentence, a label, an `aria-label`, an `alt`, a `title`, a
+  site”?" and "reader’s place" beside the straight marks of the page that holds them, and five React specimen models
+  wrapped interpolated template values (`` `“${phrase}”` ``, `` `“${query}”` ``) in curly double quotes that sentence-only
+  scanning skipped. What a reader sees of a specimen
+  is written with `'` and `"` and never `‘ ’ “ ”`, in a sentence, a label, an interpolated template literal (such as a
+  filter chip, rule summary, error or status message), an `aria-label`, an `alt`, a `title`, a
   `placeholder` and the words a rule paints with `content` (an entity such as `&ldquo;` is the same mark). Code a
   specimen prints (`code`, `kbd`, `pre`) is left as it is. A page whose subject is the curly marks themselves (the
   hanging punctuation of a typeset quotation) says so in its markup, `data-curly-marks="<why, in 20 characters or
 more>"`, and the test leaves that file out: a rule has no list of exceptions kept in a test. Test:
-  `specimens/specimen-marks.test.ts` reads every specimen through `specimens/shown-words.ts`, the one reader of the words
-  of a specimen, with the rule of the pages (`curlyMarksIn`), and proves itself on a fragment of markup and a module that
-  are wrong in one way each.
+  `specimens/specimen-marks.test.ts` reads every specimen through `specimens/shown-words.ts` (including non-code module
+  string and template fragments), the one reader of the words
+  of a specimen, with the rule of the pages (`curlyMarksIn`), and proves itself on a fragment of markup and a module
+  (including interpolated template literals) that are wrong in one way each.
 - **A mark that decorates is drawn, and a CSS escape of a character the faces lack is that character** (the visual scan of
   production, finding `v1-scan-P01-9`). The tick of the selected choice card read "✓Archive": the space after
   `content: '\2713 '` is the end of the escape and no space of the text, and the tick itself is a character that the

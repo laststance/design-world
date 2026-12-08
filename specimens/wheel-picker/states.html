@@ -346,7 +346,8 @@
     min-width: 0;
     padding: 11px 0;
     border: 1px solid #2e2e2e;
-    border-radius: 12px;
+    /* 13px: concentric with the 8px selection band and rows inset 5px (1px border + 4px side gap) inside it */
+    border-radius: 13px;
     background: #0d0d0d;
     /* Clip, never hidden: a hidden box is a scroll container, and the browser scrolls it to a row that takes the focus,
        which left the chosen row 20px above the band */
@@ -376,27 +377,33 @@
     overflow: clip;
     mask-image: linear-gradient(
       to bottom,
-      rgba(0, 0, 0, 0.2),
+      transparent,
+      rgba(0, 0, 0, 0.45) 14%,
       #000 36%,
       #000 64%,
-      rgba(0, 0, 0, 0.2)
+      rgba(0, 0, 0, 0.45) 86%,
+      transparent
     );
   }
   .sp .sm .win {
     height: 132px;
     mask-image: linear-gradient(
       to bottom,
-      rgba(0, 0, 0, 0.5),
+      transparent 0%,
+      transparent 7%,
+      rgba(0, 0, 0, 0.55) 18%,
       #000 33%,
       #000 67%,
-      rgba(0, 0, 0, 0.5)
+      rgba(0, 0, 0, 0.55) 82%,
+      transparent 93%,
+      transparent 100%
     );
   }
   .sp .list {
-    padding: 88px 0;
+    padding: 88px 4px;
   }
   .sp .sm .list {
-    padding: 44px 0;
+    padding: 44px 4px;
   }
   .sp .r input {
     position: absolute;
@@ -412,6 +419,7 @@
     display: grid;
     place-items: center;
     height: 44px;
+    border-radius: 8px;
     color: #b3b3b3;
     font-size: 1.125rem;
     font-variant-numeric: tabular-nums;
@@ -509,7 +517,9 @@
       transition: transform 0.18s ease;
     }
     .sp .r {
-      transition: background-color 0.12s ease;
+      transition:
+        background-color 150ms ease-out,
+        filter 150ms ease-out;
     }
   }
 </style>
