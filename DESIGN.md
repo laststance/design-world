@@ -2792,9 +2792,11 @@ min-width: max-content`: the basis is huge under the row's own width, so that ea
   step stand with that control"), so that a variant of either form passes them (pr245-wd-3).
 - **The document sets its type as the site does.** The specimen's document draws letters in grey (`-webkit-font-smoothing:
 antialiased`, `-moz-osx-font-smoothing: grayscale`), breaks a heading in balance (`text-wrap-style: balance` on `h1`,
-  `h2` and `h3`) and a block of words with `pretty` (`p`, `li`, `dd`, `figcaption`, `blockquote`, `td`), at no
-  specificity, so that a specimen that sets its own wrap keeps it. Without them a Mac drew the specimen's light text on
-  dark in the heavier subpixel weight and a heading broke its last line on one word. Test:
+  `h2` and `h3`) and a block of words with `pretty` (`p`, `li`, `dd`, `blockquote`, `td`), at no specificity, so that a
+  specimen that sets its own wrap keeps it. `figcaption` is left at `auto`: a caption is a short label rather than a
+  paragraph, and under load Chromium lays a `figcaption` with `pretty` inside a grid or flex track out two ways
+  (`aspect-ratio-box--states` flipped 14 of 96 parallel loads, #354). Without the document's rules a Mac drew the
+  specimen's light text on dark in the heavier subpixel weight and a heading broke its last line on one word. Test:
   `tests/site/specimen-document.spec.ts` reads the computed values on a static and on a React specimen.
 - **The document sets the style of wrapping and never the mode.** `text-wrap` is a shorthand of `text-wrap-mode` and
   `text-wrap-style`, and `white-space: nowrap` (the `truncate` and `whitespace-nowrap` of Tailwind) is

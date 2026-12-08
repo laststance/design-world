@@ -119,14 +119,16 @@ const { title } = Astro.props
 
   /* A heading breaks its lines in balance, and a block of words with no line that ends on one word alone, as the
      site's own do (`DESIGN.md`, "Specimens: feedback, motion and states", "The document sets its type as the site
-     does"). No specificity: a specimen that sets its own wrap keeps it. Only the style: `text-wrap` is a shorthand
-     that sets `text-wrap-mode: wrap` as well, and a rule of no layer beats Tailwind's layered `truncate` and
-     `whitespace-nowrap` (`white-space: nowrap` is `text-wrap-mode: nowrap`) on every one of these elements, so that a
-     status line made to end in an ellipsis wrapped to three lines. */
+     does"). `figcaption` is left out: under load Chromium lays a `figcaption` with `pretty` inside a grid or flex
+     track out two ways (flipping `aspect-ratio-box--states` 14 of 96 parallel loads, #354), and a caption is a short
+     label rather than a paragraph. No specificity: a specimen that sets its own wrap keeps it. Only the style:
+     `text-wrap` is a shorthand that sets `text-wrap-mode: wrap` as well, and a rule of no layer beats Tailwind's
+     layered `truncate` and `whitespace-nowrap` (`white-space: nowrap` is `text-wrap-mode: nowrap`) on every one of
+     these elements, so that a status line made to end in an ellipsis wrapped to three lines. */
   :where(h1, h2, h3) {
     text-wrap-style: balance;
   }
-  :where(p, li, dd, figcaption, blockquote, td) {
+  :where(p, li, dd, blockquote, td) {
     text-wrap-style: pretty;
   }
 
