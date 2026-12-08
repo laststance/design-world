@@ -77,7 +77,11 @@ export function StageView({
       tabIndex={-1}
     >
       {view.variants.map((variant) => (
-        <StageStill key={variant.id} variant={variant} />
+        <StageStill
+          isSelected={variant.id === selected.id}
+          key={variant.id}
+          variant={variant}
+        />
       ))}
       <StageFrame
         address={frame.address}
@@ -118,14 +122,17 @@ const NARROW_STAGE = '(max-width: 662.38px)'
 
 /**
  * One variant's still: the picture the stage shows until its running specimen is ready, at the window's own size, or
- * at a phone's where the stage is as narrow as that. Blume's click-to-zoom leaves it alone (`data-no-zoom`).
+ * at a phone's where the stage is as narrow as that. Hidden variants stay `loading="lazy"` so the browser does not
+ * fetch off-tab stills until the reader switches to them. Blume's click-to-zoom leaves it alone (`data-no-zoom`).
  *
- * @param props - The variant.
+ * @param props - The variant and whether it is the currently selected variant.
  * @returns The still, or a plain placeholder while the variant has none.
  */
 function StageStill({
+  isSelected,
   variant,
 }: {
+  readonly isSelected: boolean
   readonly variant: StageVariantView
 }): ReactElement {
   // A variant without a still shows the stage's own surface, in its window's size, until its specimen is ready
@@ -151,6 +158,8 @@ function StageStill({
         // Decoded with the paint that shows it: a switch of variant never shows an empty stage while the still decodes
         decoding="sync"
         height={variant.window.heightPx}
+        // Hidden variant stills defer their network fetch until selected and shown
+        loading={isSelected ? undefined : 'lazy'}
         src={variant.stillAddress}
         width={variant.window.widthPx}
       />

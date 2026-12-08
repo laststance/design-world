@@ -70,8 +70,15 @@ export class KeyNotTaken extends Error {
  * `visibility`), not enabled, inert, or the element that has the focus instead (by its tag and classes).
  */
 function focusControl(control: Element, key: string): string | null {
+  // Check nodeType across realms so elements inside a same-origin child iframe are named by tag and classes too
+  const isElementNode = (value: EventTarget | null): value is Element =>
+    value instanceof Element ||
+    (value !== null &&
+      typeof value === 'object' &&
+      'nodeType' in value &&
+      value.nodeType === Node.ELEMENT_NODE)
   const nameOf = (element: EventTarget | null): string =>
-    element instanceof Element
+    isElementNode(element)
       ? `${element.tagName.toLowerCase()}${[...element.classList].map((name) => `.${name}`).join('')}`
       : 'nothing'
   // What keeps the control from the focus or from a key, in Playwright's words
@@ -163,16 +170,26 @@ async function hindranceOfKey(page: Page): Promise<string | null> {
   if (note !== undefined) {
     return hindranceIn(note)
   }
-  const told = await page.evaluate(() => {
-    const taker: unknown = Reflect.get(window, 'walkKeyTaker')
-    Reflect.deleteProperty(window, 'walkKeyTaker')
-    // A window without the step is another than the one the key was pressed in: the control went with its page
-    if (typeof taker !== 'function') {
-      return 'element was detached from the DOM'
+  let told: string | null
+  try {
+    told = await page.evaluate(() => {
+      const taker: unknown = Reflect.get(window, 'walkKeyTaker')
+      Reflect.deleteProperty(window, 'walkKeyTaker')
+      // A window without the step is another than the one the key was pressed in: the control went with its page
+      if (typeof taker !== 'function') {
+        return 'element was detached from the DOM'
+      }
+      const words: unknown = taker()
+      return typeof words === 'string' ? words : null
+    })
+  } catch (error) {
+    const noteAfterNavigation = takeKeyNote(page)
+    // A key note captured just before navigation wins over the destroyed execution context error
+    if (noteAfterNavigation !== undefined) {
+      return hindranceIn(noteAfterNavigation)
     }
-    const words: unknown = taker()
-    return typeof words === 'string' ? words : null
-  })
+    throw error
+  }
   const lateNote = takeKeyNote(page)
   // The note came while the window was asked: it tells where the key went, whatever the window said meanwhile
   if (lateNote !== undefined) {

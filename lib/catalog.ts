@@ -1,4 +1,12 @@
-import { lstatSync, readdirSync, readFileSync } from 'node:fs'
+import {
+  closeSync,
+  constants,
+  fstatSync,
+  lstatSync,
+  openSync,
+  readdirSync,
+  readFileSync,
+} from 'node:fs'
 import { join, relative, sep } from 'node:path'
 
 import matter from 'blume/core/frontmatter.ts'
@@ -2999,7 +3007,81 @@ export function readCatalogFiles(projectRoot: string): CatalogInput {
 }
 
 /**
- * Reads the bytes of a variant's still, which the still route copies into a build's output.
+ * Throws a {@link CatalogError} reporting a symbolic link (`DW1001`) at a relative project path.
+ *
+ * @param relativePath - The symlink's path from the project root.
+ * @returns Never returns; always throws.
+ */
+function failOnLink(relativePath: string): never {
+  throw new CatalogError([
+    {
+      code: 'DW1001',
+      file: relativePath,
+      key: '(whole file)',
+      message: 'is a link: put the file itself there.',
+    },
+  ])
+}
+
+/**
+ * Verifies that every parent folder on the way to a project file is a real directory and not a symbolic link.
+ *
+ * @param projectRoot - The project's folder.
+ * @param relativePath - The file's forward-slash path from the project root.
+ * @throws {@link CatalogError} (`DW1001`) if any parent folder is a symbolic link.
+ */
+function assertNoLinkOnPath(projectRoot: string, relativePath: string): void {
+  const parts = relativePath.split('/').slice(0, -1)
+  let current = ''
+  // Walk top-down so no folder is inspected through a link above it
+  for (const part of parts) {
+    current = current === '' ? part : `${current}/${part}`
+    const stats = lstatSync(join(projectRoot, current), {
+      throwIfNoEntry: false,
+    })
+    // A link in the parent chain could redirect reads outside the checkout
+    if (stats?.isSymbolicLink()) {
+      failOnLink(current)
+    }
+  }
+}
+
+/**
+ * Opens a project file without following a symbolic link at the final path component, rejecting links with `DW1001`.
+ *
+ * @param projectRoot - The project's folder.
+ * @param relativePath - The file's forward-slash path from the project root.
+ * @returns An open read-only file descriptor for the regular file.
+ * @throws {@link CatalogError} (`DW1001`) if the path or any parent folder is a symbolic link.
+ */
+function openFileWithoutFollowingLinks(
+  projectRoot: string,
+  relativePath: string,
+): number {
+  assertNoLinkOnPath(projectRoot, relativePath)
+  const fullPath = join(projectRoot, relativePath)
+  const noFollow = constants.O_NOFOLLOW ?? 0
+  // On platforms without O_NOFOLLOW, reject a symlink explicitly before opening
+  if (
+    noFollow === 0 &&
+    lstatSync(fullPath, { throwIfNoEntry: false })?.isSymbolicLink()
+  ) {
+    failOnLink(relativePath)
+  }
+  try {
+    return openSync(fullPath, constants.O_RDONLY | noFollow)
+  } catch (error) {
+    // POSIX open with O_NOFOLLOW throws ELOOP when the target was swapped for a link
+    if (error instanceof Error && 'code' in error && error.code === 'ELOOP') {
+      failOnLink(relativePath)
+    }
+    throw error
+  }
+}
+
+/**
+ * Reads the bytes of a variant's still, which the still route copies into a build's output. Opens the file with
+ * `O_NOFOLLOW` after checking each parent folder so a link swapped in after discovery can never be followed.
  *
  * The still route calls it for each still a variant has ({@link Variant.hasStill},
  * {@link Variant.hasNarrowStill}).
@@ -3008,7 +3090,7 @@ export function readCatalogFiles(projectRoot: string): CatalogInput {
  * @param variant - The variant (its file is enough).
  * @param size - Which of its stills; the one at the variant's own window unless given.
  * @returns The PNG file's bytes.
- * @throws When the still is missing: the caller lists only variants that have one.
+ * @throws {@link CatalogError} (`DW1001`) when the still or a parent folder is a link, or when the still is missing.
  *
  * @example
  * ```ts
@@ -3020,7 +3102,17 @@ export function readStill(
   variant: Pick<Variant, 'file'>,
   size: StillSize = 'window',
 ): Uint8Array<ArrayBuffer> {
-  return readFileSync(join(projectRoot, stillFile(variant, size)))
+  const relativePath = stillFile(variant, size)
+  const descriptor = openFileWithoutFollowingLinks(projectRoot, relativePath)
+  try {
+    // Refuse non-regular files (directories, FIFOs, devices) even after opening without following links
+    if (!fstatSync(descriptor).isFile()) {
+      throw new Error(`${relativePath} is not a regular file.`)
+    }
+    return readFileSync(descriptor)
+  } finally {
+    closeSync(descriptor)
+  }
 }
 
 /** The catalogs a command that ends has read, by the project's folder. */

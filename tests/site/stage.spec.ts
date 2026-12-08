@@ -1382,3 +1382,35 @@ test('an address naming an unknown variant replaces the URL with the shown first
     'true',
   )
 })
+
+test('requests only the visible variant still on initial load and defers hidden variant stills until selected', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 720 })
+  const requestedStills: string[] = []
+  page.on('request', (request) => {
+    const pathname = new URL(request.url()).pathname
+    // Record only variant still requests
+    if (pathname.startsWith('/stills/')) {
+      requestedStills.push(pathname)
+    }
+  })
+
+  // Act
+  await page.goto('/atlas/components/drawer')
+  await expect(page.locator('.stage-view')).toHaveAttribute(
+    'data-phase',
+    'ready',
+  )
+  const initialStills = [...requestedStills]
+  await page.getByRole('tab', { name: 'Push' }).click()
+  await expect(page.locator('.stage-view')).toHaveAttribute(
+    'data-phase',
+    'ready',
+  )
+
+  // Assert
+  expect(initialStills).toEqual(['/stills/drawer--overlay.png'])
+  expect(requestedStills).toContain('/stills/drawer--push.png')
+})

@@ -823,3 +823,50 @@ test('an Escape that only puts away what an input method is composing does not l
   // Assert
   expect([postedWhileComposing, stage.posted.length]).toEqual([0, 1])
 })
+
+test('reports ready while a paused or zero-rate animation sits on the page instead of hanging forever', async () => {
+  // Arrange
+  document.documentElement.removeAttribute('data-specimen-ready')
+  document.body.innerHTML = '<button type="button">Quarterly plan</button>'
+  const stage = fakeStage()
+  Object.defineProperty(document, 'getAnimations', {
+    configurable: true,
+    value: (): unknown[] => [
+      {
+        playState: 'paused',
+        playbackRate: 1,
+        effect: { getComputedTiming: () => ({ endTime: 400 }) },
+        finished: new Promise(() => undefined),
+      },
+      {
+        playState: 'running',
+        playbackRate: 0,
+        effect: { getComputedTiming: () => ({ endTime: 400 }) },
+        finished: new Promise(() => undefined),
+      },
+    ],
+  })
+  onTestFinished(() => {
+    Object.defineProperty(document, 'getAnimations', {
+      configurable: true,
+      value: (): Animation[] => [],
+    })
+  })
+
+  // Act
+  onTestFinished(
+    connectSpecimenFrame({
+      view: window,
+      parentWindow: stage.parentWindow,
+      variantId: 'drawer--push',
+      token: 'a1',
+    }),
+  )
+  await settle()
+
+  // Assert
+  expect(document.documentElement.hasAttribute('data-specimen-ready')).toBe(
+    true,
+  )
+  expect(stage.posted).toHaveLength(1)
+})
