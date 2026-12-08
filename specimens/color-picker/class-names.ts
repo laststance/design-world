@@ -87,12 +87,15 @@ export const CONTRAST_SAMPLE_CLASS = `${CONTRAST_SAMPLE_SHAPE_CLASS} w-14 shrink
 /** What a picker that is off looks like: dimmed, and nothing in it takes the pointer. */
 export const DISABLED_CLASS = 'pointer-events-none opacity-40'
 
+/** The shared shape of a pinned sample that stands in for the hex box, without its border or background colour. */
+const SAMPLE_HEX_BASE_CLASS =
+  'flex h-10 w-full items-center rounded-md border px-3 font-mono text-[13px] leading-5 text-neutral-50'
+
 /** The pinned look of the hex box when its text is no colour, for the sample of the state key. */
-export const PINNED_INVALID_HEX_CLASS = 'border-rose-400 bg-rose-950/40'
+export const PINNED_INVALID_HEX_CLASS = `${SAMPLE_HEX_BASE_CLASS} border-rose-400 bg-rose-950/40`
 
 /** The shape of a pinned sample that stands in for the hex box. */
-export const SAMPLE_HEX_CLASS =
-  'flex h-10 w-full items-center rounded-md border border-white/25 bg-neutral-950 px-3 font-mono text-[13px] leading-5 text-neutral-50'
+export const SAMPLE_HEX_CLASS = `${SAMPLE_HEX_BASE_CLASS} border-white/25 bg-neutral-950`
 
 /** A key cap, as the state key draws the keys of the field. */
 export const KEY_CAP_CLASS =

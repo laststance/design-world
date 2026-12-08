@@ -1,5 +1,6 @@
 import {
   existsSync,
+  globSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -9,7 +10,7 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
+import { dirname, join, posix, resolve } from 'node:path'
 
 import { expect, onTestFinished, test } from 'vitest'
 import { parseAllDocuments } from 'yaml'
@@ -435,6 +436,64 @@ test('the real path of the project is spelled as Vite names a module: as the dis
     'C:\\Work\\Project',
     'D:\\disk\\project',
     'C:\\Work\\Project',
+  ])
+})
+
+/**
+ * Says whether a file's path is left out by any `@source not` entry that {@link sourcesLeftOutOfStyles} writes: either
+ * the entry is the file itself, a folder containing it, or a glob pattern matching it.
+ *
+ * @param filePath - The file's absolute path, in Vite's form.
+ * @param leftOut - The paths Tailwind is told not to read.
+ * @returns Whether Tailwind skips the file.
+ */
+function isLeftOutBy(filePath: string, leftOut: readonly string[]): boolean {
+  return leftOut.some((source) => {
+    // A glob pattern (such as the test files rule) matches by path glob
+    if (source.includes('*')) {
+      return posix.matchesGlob(filePath, source)
+    }
+    return filePath === source || filePath.startsWith(`${source}/`)
+  })
+}
+
+test('every class-names file under specimens/ is read by Tailwind and never left out by specimen-styles.ts', () => {
+  // Arrange
+  const projectRoot = resolve(import.meta.dirname, '..')
+  const leftOut = sourcesLeftOutOfStyles(projectRoot)
+  const classFiles = globSync('specimens/**/*class-names.ts', {
+    cwd: projectRoot,
+  }).map((file) => toVitePath(join(projectRoot, file)))
+
+  // Act
+  const skipped = classFiles.filter((file) => isLeftOutBy(file, leftOut))
+
+  // Assert
+  expect(classFiles.length).toBeGreaterThan(0)
+  expect(skipped).toEqual([])
+})
+
+test('the left-out check catches a class-names file under a folder or glob that specimen-styles.ts tells Tailwind to skip', () => {
+  // Arrange
+  const leftOut = [
+    ...sourcesLeftOutOfStyles('/project'),
+    '/project/specimens/shared',
+  ]
+  const candidates = [
+    '/project/specimens/shared/class-names.ts',
+    '/project/specimens/drawer/class-names.ts',
+    '/project/tests/class-names.ts',
+    '/project/specimens/drawer/class-names.test.ts',
+  ]
+
+  // Act
+  const skipped = candidates.filter((file) => isLeftOutBy(file, leftOut))
+
+  // Assert
+  expect(skipped).toEqual([
+    '/project/specimens/shared/class-names.ts',
+    '/project/tests/class-names.ts',
+    '/project/specimens/drawer/class-names.test.ts',
   ])
 })
 

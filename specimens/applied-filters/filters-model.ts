@@ -193,7 +193,7 @@ function orderedFilters(filters: readonly Filter[]): readonly Filter[] {
 /**
  * Writes the id of the chip that a filter has: the group and the value.
  *
- * {@link chipsOf} gives every chip its id with it, and {@link rowSlots} finds the place of a removed chip by it.
+ * {@link chipsOf} gives every chip its id with it.
  *
  * @param facet - The group.
  * @param value - The value.
@@ -231,54 +231,6 @@ export function chipsOf(filters: readonly Filter[]): readonly Chip[] {
       filter,
     }
   })
-}
-
-/** The room that each chip a press has just removed still holds in the row, by the chip's id: its width in pixels. */
-export type HeldRooms = Readonly<Record<string, number>>
-
-/** One place of the row of applied filters: a chip, or the empty room of a chip that a press has just removed. */
-type RowSlot =
-  | { readonly type: 'chip'; readonly chip: Chip }
-  | { readonly type: 'room'; readonly id: string; readonly width: number }
-
-/**
- * Lays out the row of applied filters: a chip at each place of a filter in force, and at the place of a chip that a
- * press has just removed an empty room of its width. Every chip has one place for good (the groups' order, then the
- * options' order), so a removal that leaves its room standing moves no neighbour, and the pointer that pressed the
- * chip's cross is over no other chip's cross. The room is let go when the pointer leaves the row.
- *
- * The row draws one item for each slot.
- *
- * @param chips - The chips of the filters in force, in the fixed order.
- * @param held - The rooms of the chips that a press removed and the row still holds.
- * @returns The slots, in the fixed order: a chip where a filter is in force, else a room where one is held, else nothing.
- *
- * @example
- * ```ts
- * rowSlots(chipsOf([{ facet: 'colour', value: 'Oak' }]), { 'category:Lamps': 89 }).map((slot) => slot.type)
- * // => ['room', 'chip']
- * ```
- */
-export function rowSlots(
-  chips: readonly Chip[],
-  held: HeldRooms,
-): readonly RowSlot[] {
-  return FACETS.flatMap((facet) =>
-    facet.options.flatMap((option): readonly RowSlot[] => {
-      const id = chipIdOf(facet.id, option)
-      const chip = chips.find((candidate) => candidate.id === id)
-      // A filter in force has its chip
-      if (chip !== undefined) {
-        return [{ type: 'chip', chip }]
-      }
-      const width = held[id]
-      // A chip just removed leaves its room where it stood
-      if (width !== undefined) {
-        return [{ type: 'room', id, width }]
-      }
-      return []
-    }),
-  )
 }
 
 /**

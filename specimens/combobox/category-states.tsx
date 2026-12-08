@@ -215,7 +215,7 @@ export const PICKER_FOOTER_STATES: readonly NamedState[] = [
           <CheckIcon className="ml-auto size-4" />
         </div>
         <div className="mx-1 my-1 h-px bg-white/10" />
-        <div className={`${OPTION_CLASS} text-neutral-200`}>
+        <div className="flex min-h-11 items-center gap-2 rounded-md px-3 text-sm text-neutral-200">
           Manage categories…
         </div>
       </SampleList>

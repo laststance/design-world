@@ -107,12 +107,15 @@ export const SAMPLE_CHOSEN_ROW_CLASS = `${SAMPLE_ROW_CLASS} bg-white/15 outline-
 export const SAMPLE_PLUS_CLASS =
   'inline-flex size-10 shrink-0 items-center justify-center rounded-md bg-sky-300 text-neutral-950'
 
+/** The shared shape of a sample chip of the key, without its text colour. */
+const SAMPLE_CHIP_BASE_CLASS =
+  'inline-flex h-10 items-center gap-2 rounded-lg border border-white/15 bg-neutral-800 px-3 [font-family:Geist_Mono,monospace] leading-5 text-sm'
+
 /** A sample chip that is on. */
-export const SAMPLE_CHIP_CLASS =
-  'inline-flex h-10 items-center gap-2 rounded-lg border border-white/15 bg-neutral-800 px-3 [font-family:Geist_Mono,monospace] leading-5 text-sm text-neutral-50'
+export const SAMPLE_CHIP_CLASS = `${SAMPLE_CHIP_BASE_CLASS} text-neutral-50`
 
 /** A sample chip that is off. */
-export const SAMPLE_CHIP_OFF_CLASS = `${SAMPLE_CHIP_CLASS} text-neutral-300`
+export const SAMPLE_CHIP_OFF_CLASS = `${SAMPLE_CHIP_BASE_CLASS} text-neutral-300`
 
 /** A sample box of a chip. */
 export const SAMPLE_MARK_CLASS =

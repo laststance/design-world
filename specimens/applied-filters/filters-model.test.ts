@@ -8,7 +8,6 @@ import {
   initialFilterState,
   isFilterOn,
   phaseOf,
-  rowSlots,
   visibleItems,
 } from './filters-model.ts'
 import type { FilterAction, FilterState } from './filters-model.ts'
@@ -204,63 +203,4 @@ test('the focus goes to the chip that took the removed one place, else the one b
   expect(afterFirst).toBe('colour:Oak')
   expect(afterLast).toBe('colour:Oak')
   expect(afterOnly).toBe('count')
-})
-
-test('the row puts a chip at the place of each filter in force, in the fixed order of the groups', () => {
-  // Arrange
-  const chips = chipsOf([
-    { facet: 'colour', value: 'White' },
-    { facet: 'category', value: 'Lamps' },
-  ])
-
-  // Act
-  const slots = rowSlots(chips, {})
-
-  // Assert
-  expect(slots.map((slot) => slot.type)).toEqual(['chip', 'chip'])
-  expect(
-    slots.map((slot) => (slot.type === 'chip' ? slot.chip.id : slot.id)),
-  ).toEqual(['category:Lamps', 'colour:White'])
-})
-
-test('a chip that a press removed leaves its room at its own place, between the chips that stay', () => {
-  // Arrange
-  const chips = chipsOf([
-    { facet: 'category', value: 'Lamps' },
-    { facet: 'colour', value: 'White' },
-  ])
-  const held = { 'colour:Oak': 73 }
-
-  // Act
-  const slots = rowSlots(chips, held)
-
-  // Assert
-  expect(slots).toEqual([
-    { type: 'chip', chip: chips[0] },
-    { type: 'room', id: 'colour:Oak', width: 73 },
-    { type: 'chip', chip: chips[1] },
-  ])
-})
-
-test('a room whose filter is in force again gives its place to the chip', () => {
-  // Arrange
-  const chips = chipsOf([{ facet: 'colour', value: 'Oak' }])
-  const held = { 'colour:Oak': 73 }
-
-  // Act
-  const slots = rowSlots(chips, held)
-
-  // Assert
-  expect(slots.map((slot) => slot.type)).toEqual(['chip'])
-})
-
-test('a room that names no place of the row is left out', () => {
-  // Arrange
-  const held = { 'colour:Teal': 80 }
-
-  // Act
-  const slots = rowSlots([], held)
-
-  // Assert
-  expect(slots).toEqual([])
 })

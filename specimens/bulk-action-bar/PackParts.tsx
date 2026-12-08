@@ -19,7 +19,7 @@ import {
   ACTION_CLASS,
   CHECKBOX_CLASS,
   COUNT_CLASS,
-  DANGER_CLASS,
+  DANGER_ACTION_CLASS,
   EMPTY_CLASS,
   MARK_CLASS,
   LIST_BUTTON_CLASS,
@@ -392,7 +392,7 @@ export function SelectionActions({
         <span className={wordsClass}>Copy to…</span>
       </button>
       <button
-        className={`${ACTION_CLASS} ${DANGER_CLASS} ${iconClass}`}
+        className={`${DANGER_ACTION_CLASS} ${iconClass}`}
         onClick={() => {
           dispatch({ type: 'askDelete' })
         }}

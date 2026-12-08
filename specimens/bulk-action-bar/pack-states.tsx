@@ -471,9 +471,7 @@ export const INSPECTOR_STATES: readonly NamedState[] = [
     description:
       'A switch under the list makes a plain tap add or remove one pack, for a screen with no Ctrl, Command or Shift key.',
     sample: (
-      <span
-        className={`${SAMPLE_FIELD_CLASS} border-white bg-white text-neutral-950`}
-      >
+      <span className="inline-flex h-10 items-center rounded-md border border-white bg-white px-3 text-sm text-neutral-950">
         Tap adds to selection
       </span>
     ),

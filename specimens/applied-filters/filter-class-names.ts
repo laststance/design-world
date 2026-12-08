@@ -74,9 +74,15 @@ export const POPUP_CLASS =
 export const GROUP_HEADING_CLASS =
   'text-xs font-medium tracking-wide text-neutral-300'
 
+/** The shared shape of a popup group choice, without its resting border colour. */
+const CHOICE_BASE_CLASS =
+  'flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border px-3 text-left text-sm text-neutral-100 hover:bg-white/10 active:brightness-[0.82] data-checked:border-white/60 data-checked:bg-white/10 data-checked:hover:bg-white/15 data-checked:active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+
 /** A choice of a popup's group: a row with its mark, 44 px tall, lighter when it is the one chosen. */
-export const CHOICE_CLASS =
-  'flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-transparent px-3 text-left text-sm text-neutral-100 hover:bg-white/10 active:brightness-[0.82] data-checked:border-white/60 data-checked:bg-white/10 data-checked:hover:bg-white/15 data-checked:active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+export const CHOICE_CLASS = `${CHOICE_BASE_CLASS} border-transparent`
+
+/** A sample choice pinned in its checked look, with one border colour only. */
+export const SAMPLE_CHOICE_CHECKED_CLASS = `${CHOICE_BASE_CLASS} border-white/60 bg-white/10`
 
 /** The grid of period choices in the chips popup: two to a row. */
 export const CHOICE_GRID_CLASS = 'grid grid-cols-2 gap-2'

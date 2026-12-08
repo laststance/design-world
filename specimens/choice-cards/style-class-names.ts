@@ -117,12 +117,15 @@ export const PHONE_THUMB_CLASS =
 /** A shape drawn in a thumbnail: it is placed with pixel boxes, never with shares of the frame. */
 export const SHAPE_CLASS = 'absolute'
 
+/** The shared shape of a sample card of the key, without its background colour. */
+const SAMPLE_CARD_BASE_CLASS =
+  'relative flex flex-col gap-2 rounded-xl border border-white/15 p-2 text-neutral-100'
+
 /** A sample card of the key: one card's look, held still, in the width of its sample's column. */
-export const SAMPLE_CARD_CLASS =
-  'relative flex flex-col gap-2 rounded-xl border border-white/15 bg-neutral-900 p-2 text-neutral-100'
+export const SAMPLE_CARD_CLASS = `${SAMPLE_CARD_BASE_CLASS} bg-neutral-900`
 
 /** A sample card under the pointer: a lighter ground. */
-export const SAMPLE_CARD_HOVER_CLASS = `${SAMPLE_CARD_CLASS} bg-neutral-800`
+export const SAMPLE_CARD_HOVER_CLASS = `${SAMPLE_CARD_BASE_CLASS} bg-neutral-800`
 
 /** A sample card that the keyboard is on: the white ring. */
 export const SAMPLE_CARD_FOCUS_CLASS = `${SAMPLE_CARD_CLASS} outline-2 outline-offset-2 outline-white`

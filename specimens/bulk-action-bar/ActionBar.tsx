@@ -5,7 +5,7 @@ import {
   BAR_CLASS,
   BAR_NOTE_CLASS,
   COUNT_CLASS,
-  DANGER_CLASS,
+  DANGER_ACTION_CLASS,
 } from './class-names.ts'
 import { DeleteQuestion, useDeleteQuestionFocus } from './delete-question.tsx'
 import { moveBlockedReason, parcelsIn } from './parcel-model.ts'
@@ -92,7 +92,7 @@ export function ActionBar({
             Move
           </button>
           <button
-            className={`${ACTION_CLASS} ${DANGER_CLASS}`}
+            className={DANGER_ACTION_CLASS}
             onClick={() => {
               dispatch({ type: 'askDelete' })
             }}

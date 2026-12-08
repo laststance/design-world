@@ -110,6 +110,3 @@ export const KEEPSAKE_MINI_SHADOW_CLASS =
 /** The look of the name field while the keyboard is in it, held on for the key. */
 export const KEEPSAKE_PINNED_FOCUS_CLASS =
   'outline-2 outline-offset-2 outline-white'
-
-/** The look of the name field after a refused reply, held on for the key. */
-export const KEEPSAKE_PINNED_INVALID_CLASS = 'border-red-300'

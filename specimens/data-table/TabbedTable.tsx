@@ -168,7 +168,7 @@ export default function TabbedTable(): ReactElement {
                       {visible.length === 0 ? (
                         <tr>
                           <td
-                            className={`${CELL_CLASS} py-6 text-center text-neutral-300`}
+                            className="px-3 py-6 text-center align-middle text-neutral-300"
                             colSpan={COLUMNS.length + 4}
                           >
                             No tasks in this tab.

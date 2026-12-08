@@ -1,7 +1,6 @@
 import { memo } from 'react'
 import type { ReactElement } from 'react'
 
-import { QUIET_BUTTON_CLASS } from '../shared/class-names.ts'
 import { StateKeyList } from '../shared/StateKeyList.tsx'
 import type { NamedState } from '../shared/StateKeyList.tsx'
 
@@ -48,9 +47,7 @@ const NAMED_STATES: readonly NamedState[] = [
     sample: (
       <div className="flex items-center gap-3">
         <SampleFigure text="0" />
-        <span className={`${QUIET_BUTTON_CLASS} ${PRESSED_BUTTON_CLASS}`}>
-          Replay count
-        </span>
+        <span className={PRESSED_BUTTON_CLASS}>Replay count</span>
       </div>
     ),
   },

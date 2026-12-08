@@ -116,8 +116,13 @@ export const SAMPLE_QUIET_BUTTON_CLASS =
 export const SAMPLE_FOCUS_RING_CLASS =
   'outline-2 outline-offset-2 outline-white'
 
+/** The destructive confirm button of the category manager: the quiet button's shape and states with a rose border only. */
+export const MANAGER_DANGER_BUTTON_CLASS =
+  'relative inline-flex h-10 shrink-0 any-pointer-coarse:h-11 items-center justify-center rounded-md border border-rose-400/60 bg-white/5 px-3 text-sm font-medium text-neutral-100 hover:bg-white/10 active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+
 /** The dangerous answer of the delete question: the quiet button with a rose border, as the live Delete is. */
-export const SAMPLE_DANGER_BUTTON_CLASS = `${SAMPLE_QUIET_BUTTON_CLASS} border-rose-400/60`
+export const SAMPLE_DANGER_BUTTON_CLASS =
+  'relative inline-flex h-10 any-pointer-coarse:h-11 shrink-0 items-center justify-center rounded-md border border-rose-400/60 bg-white/5 px-3 text-sm font-medium text-neutral-100'
 
 /** A colour button of a sample row being renamed: the live dot (24 px, a thin ring) without the hit area it stretches. */
 export const SAMPLE_COLOR_BUTTON_CLASS =
@@ -130,3 +135,7 @@ export const SAMPLE_COLOR_PRESSED_CLASS =
 /** A text field of the manager held still in a sample: the live field's box with its words, and no caret. */
 export const SAMPLE_MANAGER_FIELD_CLASS =
   'flex h-11 min-w-0 flex-1 items-center rounded-md border border-white/20 bg-neutral-950 px-3 text-sm text-neutral-50'
+
+/** A placeholder text field of the manager held still in a sample. */
+export const SAMPLE_MANAGER_PLACEHOLDER_CLASS =
+  'flex h-11 min-w-0 flex-1 items-center rounded-md border border-white/20 bg-neutral-950 px-3 text-sm text-neutral-400'

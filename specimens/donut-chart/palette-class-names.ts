@@ -91,12 +91,15 @@ export const AUTO_NOTE_CLASS = 'text-xs text-neutral-400'
 /** A sample donut of the key. */
 export const SAMPLE_DONUT_CLASS = 'size-24'
 
+/** The shared shape of a sample menu row of the key, without its text colour. */
+const SAMPLE_ROW_BASE_CLASS =
+  'flex min-h-9 items-center gap-2 rounded-lg px-3 text-sm whitespace-nowrap'
+
 /** A sample menu row of the key, as the keyboard or the pointer has it. */
-export const SAMPLE_ROW_CLASS =
-  'flex min-h-9 items-center gap-2 rounded-lg px-3 text-sm whitespace-nowrap text-neutral-100'
+export const SAMPLE_ROW_CLASS = `${SAMPLE_ROW_BASE_CLASS} text-neutral-100`
 
 /** A sample menu row, pinned as highlighted: a lighter ground and a line inside it. */
-export const SAMPLE_ROW_ON_CLASS = `${SAMPLE_ROW_CLASS} bg-white/10 text-white outline-2 -outline-offset-2 outline-white/70`
+export const SAMPLE_ROW_ON_CLASS = `${SAMPLE_ROW_BASE_CLASS} bg-white/10 text-white outline-2 -outline-offset-2 outline-white/70`
 
 /** A sample menu surface of the key. */
 export const SAMPLE_MENU_CLASS =

@@ -1,12 +1,7 @@
 import { Button } from '@base-ui/react/button'
 import type { ReactElement } from 'react'
 
-import {
-  BULK_BAR_CLASS,
-  BULK_SLOT_CLASS,
-  BUTTON_CLASS,
-  SUMMARY_CLASS,
-} from './class-names.ts'
+import { BULK_BAR_CLASS, BULK_SLOT_CLASS, BUTTON_CLASS } from './class-names.ts'
 
 /** What {@link BulkSlot} draws. */
 interface BulkSlotProps {
@@ -41,7 +36,7 @@ export function BulkSlot({
   return (
     <div className={BULK_SLOT_CLASS}>
       {count === 0 ? (
-        <p className={`${SUMMARY_CLASS} text-neutral-300`}>
+        <p className="text-sm text-neutral-300 tabular-nums">
           Select rows to see the bulk actions.
         </p>
       ) : (

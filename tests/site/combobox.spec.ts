@@ -385,3 +385,44 @@ test.describe('with a finger, on a phone', () => {
     await expect(page.getByRole('listbox')).toBeHidden()
   })
 })
+
+test('category manager: the confirm Delete button shows its rose border instead of a plain white border (#395)', async ({
+  page,
+}) => {
+  // Arrange
+  await page.goto('/specimens/combobox--picker-footer')
+  await expect(page.locator('html')).toHaveAttribute('data-specimen-ready', '')
+  await page.getByRole('combobox', { name: 'Active category' }).click()
+  await page.getByRole('option', { name: 'Manage categories…' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Manage categories' })
+  await expect(dialog).toBeVisible()
+  await dialog
+    .getByRole('button', { name: /^Delete /u })
+    .first()
+    .click()
+
+  // Act
+  const borderRgb = await dialog
+    .getByRole('button', { name: /^Delete /u })
+    .first()
+    .evaluate((button) => {
+      const canvas = document.createElement('canvas')
+      canvas.width = 1
+      canvas.height = 1
+      const ctx = canvas.getContext('2d')
+      // Return transparent if canvas context is unavailable
+      if (ctx === null) {
+        return [0, 0, 0, 0]
+      }
+      ctx.fillStyle = getComputedStyle(button).borderTopColor
+      ctx.fillRect(0, 0, 1, 1)
+      return [...ctx.getImageData(0, 0, 1, 1).data]
+    })
+
+  // Assert
+  const [red = 0, green = 0, blue = 0, alpha = 0] = borderRgb
+  expect(alpha).toBeGreaterThan(100)
+  expect(red).toBeGreaterThan(200)
+  expect(red - green).toBeGreaterThan(80)
+  expect(red - blue).toBeGreaterThan(50)
+})

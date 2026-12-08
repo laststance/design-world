@@ -23,6 +23,9 @@ export const QUIET_BUTTON_CLASS = `${QUIET_BUTTON_BASE_CLASS} px-3`
 /** A quiet button with an icon at its start: the icon's side takes 2px less room than the words' side. */
 export const ICON_QUIET_BUTTON_CLASS = `${QUIET_BUTTON_BASE_CLASS} pr-3 pl-2.5`
 
+/** A borderless icon-only dismiss button on a status bar, without the quiet button's resting border or fill. */
+export const DISMISS_BUTTON_CLASS = `flex size-11 cursor-pointer items-center justify-center gap-2 rounded-lg border border-transparent bg-transparent p-0 text-sm font-medium text-stone-100 hover:bg-stone-800 data-popup-open:bg-stone-800 ${ANSWER_CLASS}`
+
 /** The one filled button of a dialog. */
 export const FILLED_BUTTON_CLASS = `flex min-h-10 any-pointer-coarse:min-h-11 min-w-24 cursor-pointer items-center justify-center rounded-lg bg-amber-300 px-4 text-sm font-semibold text-stone-950 hover:bg-amber-200 ${ANSWER_CLASS}`
 
