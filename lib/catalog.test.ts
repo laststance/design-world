@@ -44,6 +44,7 @@ import {
   readStill,
   shownDecisions,
   shownEntries,
+  shownPages,
   shownVariants,
   shownVariantsOf,
   specimenAddress,
@@ -2716,4 +2717,40 @@ test('lists the decisions newest first, an undated one before the dated, and a d
     'drawer-over-or-beside',
     'drawer-older',
   ])
+})
+
+test('lists every published non-entry page by address and leaves out empty index pages and entries', () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [
+      {
+        path: 'content/index.mdx',
+        frontmatter: { title: 'Design World', description: 'Home.' },
+      },
+      {
+        path: 'content/about.mdx',
+        frontmatter: { title: 'Principles', description: 'About the site.' },
+      },
+      {
+        path: 'content/atlas/motion/index.mdx',
+        frontmatter: { title: 'Motion', description: 'Empty area.' },
+      },
+      ...INDEX_FILES,
+      DRAWER_FILE,
+      MODAL_FILE,
+    ],
+    variantFiles: [],
+  })
+
+  // Act
+  const addresses = shownPages(catalog).map((page) => page.address)
+
+  // Assert
+  expect(addresses).toContain('/')
+  expect(addresses).toContain('/about')
+  expect(addresses).toContain('/atlas')
+  expect(addresses).toContain('/atlas/components')
+  // Empty area index and Atlas entries are excluded
+  expect(addresses).not.toContain('/atlas/motion')
+  expect(addresses).not.toContain('/atlas/components/drawer')
 })
