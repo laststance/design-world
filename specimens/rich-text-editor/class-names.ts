@@ -28,7 +28,7 @@ const FORMAT_BUTTON_LOOK_CLASS =
   'data-pressed:bg-neutral-100 data-pressed:text-neutral-950 data-pressed:after:absolute data-pressed:after:bottom-1 data-pressed:after:h-0.5 data-pressed:after:w-4 data-pressed:after:rounded-full data-pressed:after:bg-current data-disabled:opacity-40'
 
 /** The toolbar button: the shape and the look above, and what the pointer and the keyboard add. */
-export const FORMAT_BUTTON_CLASS = `${FORMAT_BUTTON_SHAPE_CLASS} ${FORMAT_BUTTON_LOOK_CLASS} hover:bg-white/10 active:bg-white/20 data-pressed:hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150`
+export const FORMAT_BUTTON_CLASS = `${FORMAT_BUTTON_SHAPE_CLASS} ${FORMAT_BUTTON_LOOK_CLASS} hover:bg-white/10 active:brightness-[0.82] data-pressed:hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150`
 
 /** The look a sample of the state key takes from `data-pressed`, the same rules as the real button. */
 export const FORMAT_BUTTON_SAMPLE_CLASS = `${FORMAT_BUTTON_SHAPE_CLASS} ${FORMAT_BUTTON_LOOK_CLASS}`

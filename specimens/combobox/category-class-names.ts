@@ -38,7 +38,7 @@ export const COMBOBOX_INPUT_CLASS =
  * under the pointer and a stronger one while pressed, eased over 150 ms where motion is welcome.
  */
 export const COMBOBOX_CHEVRON_CLASS =
-  'inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-neutral-200 hover:bg-white/10 hover:text-white active:bg-white/20 motion-safe:transition-colors motion-safe:duration-150'
+  'inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-neutral-200 hover:bg-white/10 hover:text-white active:brightness-[0.82] motion-safe:transition-colors motion-safe:duration-150'
 
 /**
  * The list of the combobox: it opens over the page under the field. It fades in from 95 % of its size and fades out to it
@@ -52,7 +52,7 @@ export const COMBOBOX_LIST_CLASS =
 
 /** A row of a list: 44 px tall, lighter while it is the highlighted one, with an inset outline so it is not colour alone. */
 export const OPTION_CLASS =
-  'flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-3 text-sm text-neutral-100 hover:bg-white/10 active:bg-white/20 data-highlighted:bg-white/10 data-highlighted:outline-2 data-highlighted:-outline-offset-2 data-highlighted:outline-white/70 data-highlighted:active:bg-white/20 motion-safe:transition-colors motion-safe:duration-150'
+  'flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-3 text-sm text-neutral-100 hover:bg-white/10 active:brightness-[0.82] data-highlighted:bg-white/10 data-highlighted:outline-2 data-highlighted:-outline-offset-2 data-highlighted:outline-white/70 data-highlighted:active:brightness-[0.82] motion-safe:transition-colors motion-safe:duration-150'
 
 /** The row that creates the typed name. */
 export const CREATE_OPTION_CLASS = `${OPTION_CLASS} border border-dashed border-white/30`
@@ -66,7 +66,7 @@ export const SELECT_POPUP_CLASS =
 
 /** A row of the select's popup. */
 export const SELECT_ITEM_CLASS =
-  'flex min-h-11 cursor-default select-none items-center gap-2 rounded-lg px-3 outline-0 data-highlighted:bg-white/10 data-highlighted:outline-2 data-highlighted:-outline-offset-2 data-highlighted:outline-white/70 data-highlighted:active:bg-white/20 motion-safe:transition-colors motion-safe:duration-150'
+  'flex min-h-11 cursor-default select-none items-center gap-2 rounded-lg px-3 outline-0 data-highlighted:bg-white/10 data-highlighted:outline-2 data-highlighted:-outline-offset-2 data-highlighted:outline-white/70 data-highlighted:active:brightness-[0.82] motion-safe:transition-colors motion-safe:duration-150'
 
 /** The thin line above the footer row. */
 export const SELECT_SEPARATOR_CLASS = 'mx-1 my-1 h-px bg-white/10'
@@ -118,7 +118,7 @@ export const SAMPLE_FOCUS_RING_CLASS =
 
 /** The destructive confirm button of the category manager: the quiet button's shape and states with a rose border only. */
 export const MANAGER_DANGER_BUTTON_CLASS =
-  'relative inline-flex h-10 shrink-0 any-pointer-coarse:h-11 items-center justify-center rounded-md border border-rose-400/60 bg-white/5 px-3 text-sm font-medium text-neutral-100 hover:bg-white/10 active:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+  'relative inline-flex h-10 shrink-0 any-pointer-coarse:h-11 items-center justify-center rounded-md border border-rose-400/60 bg-white/5 px-3 text-sm font-medium text-neutral-100 hover:bg-white/10 active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
 /** The dangerous answer of the delete question: the quiet button with a rose border, as the live Delete is. */
 export const SAMPLE_DANGER_BUTTON_CLASS =

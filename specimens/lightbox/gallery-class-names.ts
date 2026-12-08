@@ -22,7 +22,7 @@ export const TONE_CLASS: Readonly<Record<PictureTone, string>> = {
 }
 
 /** What every button of the specimen shares: 44 px tall, a quiet face, a dashed one when it is off, and the keyboard's ring. */
-const BUTTON_BASE_CLASS = `inline-flex h-11 min-w-11 items-center justify-center rounded-md border border-white/25 bg-white/5 text-sm font-medium text-neutral-50 hover:border-white/50 hover:bg-white/10 active:border-white/50 active:bg-black/30 aria-disabled:cursor-default aria-disabled:border-dashed aria-disabled:border-white/15 aria-disabled:text-neutral-400 aria-disabled:hover:bg-white/5 ${FOCUS_RING_CLASS}`
+const BUTTON_BASE_CLASS = `inline-flex h-11 min-w-11 items-center justify-center rounded-md border border-white/25 bg-white/5 text-sm font-medium text-neutral-50 hover:border-white/50 hover:bg-white/10 active:brightness-[0.82] aria-disabled:cursor-default aria-disabled:border-dashed aria-disabled:border-white/15 aria-disabled:text-neutral-400 aria-disabled:hover:bg-white/5 ${FOCUS_RING_CLASS}`
 
 /** A button of the specimen that shows words (Close, Previous, Next): 44 px tall, with the keyboard's ring. */
 export const BUTTON_CLASS = `${BUTTON_BASE_CLASS} px-4`

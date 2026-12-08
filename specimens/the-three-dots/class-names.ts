@@ -40,7 +40,7 @@ export const ROW_STATUS_CLASS =
  * circle a little paler; focus draws a white ring off its edge.
  */
 export const DOTS_BUTTON_CLASS =
-  'inline-flex size-11 shrink-0 items-center justify-center rounded-full text-neutral-300 hover:bg-white/10 hover:text-neutral-50 active:bg-white/25 active:text-white data-popup-open:bg-white/20 data-popup-open:text-white data-popup-open:hover:bg-white/30 data-popup-open:active:bg-white/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[background-color,color] motion-safe:duration-150'
+  'inline-flex size-11 shrink-0 items-center justify-center rounded-full text-neutral-300 hover:bg-white/10 hover:text-neutral-50 active:brightness-[0.82] data-popup-open:bg-white/20 data-popup-open:text-white data-popup-open:hover:bg-white/30 data-popup-open:active:bg-neutral-950 data-popup-open:active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[background-color,color] motion-safe:duration-150'
 
 /** The pinned look of each state of the dots button, on the samples of the state key. */
 export const PINNED_DOTS_CLASS = {
@@ -83,14 +83,14 @@ export const MENU_ITEM_CLASS =
  * dimmer, keeps no highlight wash and says why in words.
  */
 export const NEUTRAL_ITEM_CLASS =
-  'text-neutral-100 data-highlighted:bg-white/10 data-highlighted:text-white data-highlighted:active:bg-white/20 data-disabled:text-neutral-400 data-disabled:data-highlighted:bg-transparent data-disabled:data-highlighted:active:bg-transparent'
+  'text-neutral-100 data-highlighted:bg-white/10 data-highlighted:text-white data-highlighted:active:brightness-[0.82] data-disabled:text-neutral-400 data-disabled:data-highlighted:bg-transparent data-disabled:data-highlighted:active:bg-transparent'
 
 /**
  * The colours of the danger item: red, and a red wash when highlighted. It does not carry the ordinary colours, whose
  * highlighted text would fight its own.
  */
 export const DANGER_ITEM_CLASS =
-  'text-red-300 data-highlighted:bg-red-500/20 data-highlighted:text-red-200 data-highlighted:active:bg-red-500/30'
+  'text-red-300 data-highlighted:bg-red-500/20 data-highlighted:text-red-200 data-highlighted:active:brightness-[0.82]'
 
 /** The word beside a disabled item that says why it cannot be chosen. */
 export const REASON_CLASS = 'text-xs text-neutral-400'
@@ -119,7 +119,7 @@ export const EMPTY_TITLE_CLASS = 'text-base font-medium text-neutral-100'
 
 /** The control that restores the sample documents. */
 export const RESTORE_BUTTON_CLASS =
-  'inline-flex min-h-11 items-center justify-center rounded-full border border-white/15 bg-white/5 px-5 text-sm font-medium text-neutral-100 hover:bg-white/10 active:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[background-color,color] motion-safe:duration-150'
+  'inline-flex min-h-11 items-center justify-center rounded-full border border-white/15 bg-white/5 px-5 text-sm font-medium text-neutral-100 hover:bg-white/10 active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[background-color,color] motion-safe:duration-150'
 
 /** The pinned row of the chosen state on the key: the same look as a real row that was just chosen. */
 export const SAMPLE_ROW_CLASS =

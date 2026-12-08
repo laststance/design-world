@@ -43,7 +43,7 @@ export const BOARD_HINT_CLASS =
 
 /** A button of the controls under the board: 44 px tall. */
 export const CONTROL_BUTTON_CLASS =
-  'inline-flex h-11 min-w-11 items-center justify-center rounded-md border border-white/20 bg-white/5 px-4 text-sm font-medium text-neutral-50 hover:border-white/40 hover:bg-white/10 active:border-white/70 active:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+  'inline-flex h-11 min-w-11 items-center justify-center rounded-md border border-white/20 bg-white/5 px-4 text-sm font-medium text-neutral-50 hover:border-white/40 hover:bg-white/10 active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
 /** The table of mean times: full width, with the first column for the sizes. */
 export const TABLE_CLASS = 'w-full table-fixed border-collapse text-sm'

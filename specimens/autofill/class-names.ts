@@ -19,7 +19,7 @@ export const FILL_BUTTON_CLASS =
 
 /** The phone toggle: a button that stays pressed while the Phone field is disabled, with its state said in words. */
 export const TOOLBAR_BUTTON_CLASS =
-  'inline-flex h-11 items-center justify-center gap-2 rounded-md border border-white/20 bg-white/5 px-4 text-sm font-medium text-neutral-50 hover:border-white/40 hover:bg-white/10 active:border-white/70 data-pressed:border-amber-300 data-pressed:bg-amber-950/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+  'inline-flex h-11 items-center justify-center gap-2 rounded-md border border-white/20 bg-white/5 px-4 text-sm font-medium text-neutral-50 hover:border-white/40 hover:bg-white/10 active:brightness-[0.82] data-pressed:border-amber-300 data-pressed:bg-amber-950/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
 /** The form: one column on a phone, two from 768 px up. */
 export const FORM_CLASS = 'grid gap-4 md:grid-cols-2'
@@ -102,7 +102,7 @@ export const SUGGESTION_DETAIL_CLASS = 'text-xs text-neutral-300'
 
 /** The Save button under the form. */
 export const SAVE_BUTTON_CLASS =
-  'inline-flex h-11 items-center justify-center rounded-md border border-white/30 bg-white/10 px-5 text-sm font-semibold text-neutral-50 hover:border-white/60 hover:bg-white/20 active:border-white active:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+  'inline-flex h-11 items-center justify-center rounded-md border border-white/30 bg-white/10 px-5 text-sm font-semibold text-neutral-50 hover:border-white/60 hover:bg-white/20 active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
 /** The row of the form's own buttons, under the fields. */
 export const ACTIONS_CLASS = 'flex flex-wrap items-center gap-3 md:col-span-2'

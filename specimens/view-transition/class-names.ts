@@ -21,7 +21,7 @@ export const GRID_CLASS = 'grid max-w-3xl grid-cols-2 gap-3 md:grid-cols-3'
  * with a white outline; while a transition runs (`data-disabled`) it is dashed and dim, and stays on the Tab path.
  */
 export const CARD_CLASS =
-  'flex min-h-11 flex-col gap-2 rounded-[20px] border border-white/10 bg-neutral-900 p-2 text-left text-sm font-medium text-neutral-50 hover:border-white/40 active:border-white/70 data-disabled:border-dashed data-disabled:text-neutral-400 data-disabled:hover:border-white/10 data-disabled:active:border-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+  'flex min-h-11 flex-col gap-2 rounded-[20px] border border-white/10 bg-neutral-900 p-2 text-left text-sm font-medium text-neutral-50 hover:border-white/40 active:brightness-[0.82] data-disabled:border-dashed data-disabled:text-neutral-400 data-disabled:hover:border-white/10 data-disabled:active:border-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
 /** The tile of a card: a drawing in the shape of a small picture. */
 export const TILE_CLASS =
@@ -53,7 +53,7 @@ export const DETAIL_NOTE_CLASS = 'max-w-[572px] text-sm text-neutral-300'
  * It is Back in the detail view.
  */
 export const BACK_BUTTON_CLASS =
-  'inline-flex h-11 w-fit min-w-11 items-center justify-center gap-2 rounded-md border border-white/20 bg-white/5 px-4 text-sm font-medium text-neutral-50 hover:border-white/40 hover:bg-white/10 active:border-white/70 active:bg-white/5 data-disabled:border-dashed data-disabled:border-white/15 data-disabled:text-neutral-400 data-disabled:hover:bg-white/5 data-disabled:active:border-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+  'inline-flex h-11 w-fit min-w-11 items-center justify-center gap-2 rounded-md border border-white/20 bg-white/5 px-4 text-sm font-medium text-neutral-50 hover:border-white/40 hover:bg-white/10 active:brightness-[0.82] data-disabled:border-dashed data-disabled:border-white/15 data-disabled:text-neutral-400 data-disabled:hover:bg-white/5 data-disabled:active:border-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
 /** A small picture of a view for the state key: a frame with its parts drawn inside. */
 export const MINI_FRAME_CLASS =

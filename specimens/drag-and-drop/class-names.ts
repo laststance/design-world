@@ -31,7 +31,7 @@ export const ROW_TITLE_CLASS = 'min-w-0 flex-1'
  * while the row is in hand (`aria-pressed`).
  */
 export const GRIP_CLASS =
-  'flex size-10 any-pointer-coarse:size-11 shrink-0 cursor-grab touch-none items-center justify-center rounded-lg text-neutral-400 hover:bg-white/10 hover:text-neutral-100 active:bg-white/20 aria-pressed:cursor-grabbing aria-pressed:bg-white/20 aria-pressed:text-neutral-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+  'flex size-10 any-pointer-coarse:size-11 shrink-0 cursor-grab touch-none items-center justify-center rounded-lg text-neutral-400 hover:bg-white/10 hover:text-neutral-100 active:brightness-[0.82] aria-pressed:cursor-grabbing aria-pressed:bg-white/20 aria-pressed:text-neutral-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
 /** The word of a row's state (Picked up, Moved, Locked): a word, never a colour alone. */
 export const STATUS_WORD_CLASS =

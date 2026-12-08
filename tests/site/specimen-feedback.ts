@@ -3,6 +3,8 @@ import type { Page } from '@playwright/test'
 
 import { PICTURE_SELECTOR } from '../../lib/held-states.ts'
 
+import { meanLuminanceOfPng } from './painted-picture.ts'
+
 /**
  * A specimen's controls answer a reader the way the site's own do (`DESIGN.md`, "Specimens: feedback, motion and
  * states"): with a mouse every operable control shows a hover, a press unlike its hover and unlike rest, and eases
@@ -79,10 +81,55 @@ function findControls(search: {
     '[role="radio"]',
     '[role="checkbox"]',
     '[role="link"]',
+    '[role="columnheader"]',
+    '[role="gridcell"]',
+    '[role="row"]',
+    '[role="treeitem"]',
     'input[type="checkbox"]',
     'input[type="radio"]',
   ].join(', ')
+  const gridRoles = new Set(['columnheader', 'gridcell', 'row', 'treeitem'])
   const choice = 'input[type="checkbox"], input[type="radio"]'
+  /**
+   * Says whether React attached an `onClick` handler to the element.
+   *
+   * @param control - The element.
+   * @returns Whether its React props carry an `onClick` function.
+   */
+  const hasReactClick = (control: Element): boolean => {
+    const reactPropsKey = Object.keys(control).find((key) =>
+      key.startsWith('__reactProps$'),
+    )
+    const reactProps =
+      reactPropsKey === undefined
+        ? undefined
+        : (control as unknown as Record<string, unknown>)[reactPropsKey]
+    return (
+      typeof reactProps === 'object' &&
+      reactProps !== null &&
+      typeof (reactProps as Record<string, unknown>).onClick === 'function'
+    )
+  }
+  /**
+   * Says whether a grid role element takes a press: a sort header, a selectable row or cell, a tree item, or one
+   * with a click handler or pointer cursor. Plain static table rows and headers are left out.
+   *
+   * @param control - The element.
+   * @returns Whether it is an interactive grid control.
+   */
+  const isInteractiveGridPart = (control: Element): boolean => {
+    const role = control.getAttribute('role')
+    // Non-grid controls are always interactive
+    if (role === null || !gridRoles.has(role)) {
+      return true
+    }
+    return (
+      role === 'treeitem' ||
+      control.matches('[onclick], [aria-sort], [aria-selected][tabindex]') ||
+      hasReactClick(control) ||
+      getComputedStyle(control).cursor === 'pointer'
+    )
+  }
   /**
    * Finds the element that draws a control: a check box or radio is drawn by its label, the label is what a reader sees
    * light up and sink.
@@ -150,9 +197,10 @@ function findControls(search: {
   const found: ControlFound[] = []
   // Each element a reader could press, in the order of the page
   for (const control of document.querySelectorAll(operable)) {
-    // A picture, a disabled control, one that takes no pointer, the browser's own box, a speck and a hidden one are no controls of the reader's
+    // A picture, a disabled control, one that takes no pointer, a non-interactive grid part, the browser's own box, a speck and a hidden one are no controls of the reader's
     if (
       isPressable(control) &&
+      isInteractiveGridPart(control) &&
       !isBrowserDrawn(control) &&
       isBigEnough(drawnBy(control))
     ) {
@@ -306,7 +354,7 @@ async function pictureOf(
   })
 }
 
-/** What a control did to a mouse: whether it showed a hover and a press unlike the hover and unlike rest. */
+/** What a control did to a mouse: whether it showed a hover and a press darker than the hover and unlike rest. */
 interface ControlAnswer {
   /** The control. */
   readonly control: ControlFound
@@ -314,6 +362,26 @@ interface ControlAnswer {
   readonly hasHover: boolean
   /** Whether the pressed control looked unlike the hovered one and unlike the one at rest. */
   readonly hasPress: boolean
+  /** Whether the pressed control had a higher mean luminance than the hovered one. */
+  readonly pressIsLighter: boolean
+}
+
+/**
+ * Says whether a marked control currently holds an open popup (`data-popup-open` or `aria-expanded="true"`).
+ *
+ * It runs in the page. Base UI menu and select triggers open on `mousedown`, so their `pressed` picture is the lit
+ * open-trigger state rather than a lighter `:active` press.
+ *
+ * @param index - The control's `data-probe` mark.
+ * @returns Whether the control currently marks a popup as open.
+ */
+function isPopupOpen(index: number): boolean {
+  const control = document.querySelector(`[data-probe="${String(index)}"]`)
+  return (
+    control !== null &&
+    (control.hasAttribute('data-popup-open') ||
+      control.getAttribute('aria-expanded') === 'true')
+  )
 }
 
 /**
@@ -337,8 +405,11 @@ async function answerOf(
   const rest = await pictureOf(page, box)
   await page.mouse.move(centre.x, centre.y)
   const hovered = await pictureOf(page, box)
+  const wasPopupOpen = await page.evaluate(isPopupOpen, control.index)
   await page.mouse.down()
   const pressed = await pictureOf(page, box)
+  const openedPopupOnPress =
+    !wasPopupOpen && (await page.evaluate(isPopupOpen, control.index))
   // The button goes up away from the control, so that nothing is clicked
   await page.mouse.move(2, 2)
   await page.mouse.up()
@@ -346,10 +417,17 @@ async function answerOf(
   if (!(await page.evaluate(isOnPage, control.index))) {
     return undefined
   }
+  const hasPress = !pressed.equals(hovered) && !pressed.equals(rest)
+  const pressIsLighter =
+    hasPress &&
+    !openedPopupOnPress &&
+    (await meanLuminanceOfPng(page, pressed)) >
+      (await meanLuminanceOfPng(page, hovered))
   return {
     control,
     hasHover: !rest.equals(hovered),
-    hasPress: !pressed.equals(hovered) && !pressed.equals(rest),
+    hasPress,
+    pressIsLighter,
   }
 }
 
@@ -358,10 +436,10 @@ async function answerOf(
  *
  * @param page - The page, with motion welcome.
  * @param answer - What the control did.
- * @returns One line for each fault: no hover, a press like the hover or like rest, a hover that snaps.
+ * @returns One line for each fault: no hover, a press like the hover or like rest, a press lighter than its hover, a hover that snaps.
  */
 async function faultsOf(page: Page, answer: ControlAnswer): Promise<string[]> {
-  const { control, hasHover, hasPress } = answer
+  const { control, hasHover, hasPress, pressIsLighter } = answer
   const faults: string[] = []
   // A hover that shows nothing is the first way to answer wrongly
   if (!hasHover) {
@@ -370,6 +448,10 @@ async function faultsOf(page: Page, answer: ControlAnswer): Promise<string[]> {
   // A press that looks like the hover, or like rest, is the second
   if (!hasPress) {
     faults.push(`${control.name}: its press looks like its hover or like rest`)
+  }
+  // A press that is lighter than its hover reads as a second hover rather than a press
+  if (pressIsLighter) {
+    faults.push(`${control.name}: its press is lighter than its hover`)
   }
   // Only a control that shows a hover has one to ease, and one that left the page since its pictures (a popup closes while the browser records a trace) has none left to read
   if (

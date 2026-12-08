@@ -18,7 +18,7 @@ const BUTTON_SHAPE_CLASS =
  * focusable, so its tooltip can say why) dims it and takes the hover away.
  */
 const BUTTON_LOOK_CLASS =
-  'border-white/15 bg-white/5 text-neutral-100 hover:bg-white/10 active:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white aria-pressed:border-white/60 aria-pressed:bg-white/20 aria-disabled:border-dashed aria-disabled:text-neutral-400 aria-disabled:hover:bg-white/5 aria-disabled:active:bg-white/5 motion-safe:transition-colors motion-safe:duration-150'
+  'border-white/15 bg-white/5 text-neutral-100 hover:bg-white/10 active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white aria-pressed:border-white/60 aria-pressed:bg-white/20 aria-disabled:border-dashed aria-disabled:text-neutral-400 aria-disabled:hover:bg-white/5 aria-disabled:active:bg-white/5 motion-safe:transition-colors motion-safe:duration-150'
 
 /** The shape of the toolbar's icon button: 40 px square with a mouse, 44 px on a device with a touch screen. */
 export const ICON_BUTTON_SHAPE_CLASS = `${BUTTON_SHAPE_CLASS} size-10 any-pointer-coarse:size-11`
@@ -49,7 +49,7 @@ export const EDGE_BUTTON_CLASS = `${EDGE_BUTTON_SHAPE_CLASS} ${BUTTON_LOOK_CLASS
 
 /** A quiet text button for the controls under the toolbar (Save note, Reset): 40 px tall with a mouse, 44 px on a touch screen. */
 export const PLAIN_BUTTON_CLASS =
-  'inline-flex h-10 any-pointer-coarse:h-11 items-center justify-center rounded-md border border-white/15 bg-white/5 px-3 text-sm font-medium text-neutral-100 hover:bg-white/10 active:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+  'inline-flex h-10 any-pointer-coarse:h-11 items-center justify-center rounded-md border border-white/15 bg-white/5 px-3 text-sm font-medium text-neutral-100 hover:bg-white/10 active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
 /**
  * The tooltip's popup: a small light label with no border, so that it reads as a label of the button and never as a

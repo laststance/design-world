@@ -24,7 +24,7 @@ export const LINK_LIST_CLASS =
 
 /** One link of the row: 40 px tall with a mouse and 44 px with a finger, underlined, lit under the pointer. */
 export const STRIP_LINK_CLASS =
-  'group inline-flex min-h-10 any-pointer-coarse:min-h-11 min-w-11 items-center rounded-md px-2 text-sm font-medium text-neutral-900 hover:bg-black/10 active:brightness-[.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 motion-safe:transition-[background-color,filter] motion-safe:duration-150'
+  'group inline-flex min-h-10 any-pointer-coarse:min-h-11 min-w-11 items-center rounded-md px-2 text-sm font-medium text-neutral-900 hover:bg-black/10 active:bg-black/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 motion-safe:transition-[background-color,filter] motion-safe:duration-150'
 
 /** The words of a link: underlined 3 px under them, and giving a little under the press where motion is welcome. */
 export const STRIP_LINK_WORDS_CLASS =

@@ -20,7 +20,7 @@ export const PULL_DOWN_SHAPE_CLASS =
  * The pull-down button's looks: a raised grey surface that lightens under the pointer and while its menu is open, a
  * white outline for the keyboard, and a flat dim look when the button is disabled (the folder is locked).
  */
-export const PULL_DOWN_CLASS = `${PULL_DOWN_SHAPE_CLASS} border-white/10 bg-neutral-700 text-neutral-50 hover:bg-neutral-600 active:bg-neutral-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white data-popup-open:bg-neutral-500 data-disabled:border-dashed data-disabled:bg-neutral-800 data-disabled:text-neutral-400 data-disabled:hover:bg-neutral-800 motion-safe:transition-colors motion-safe:duration-150`
+export const PULL_DOWN_CLASS = `${PULL_DOWN_SHAPE_CLASS} border-white/10 bg-neutral-700 text-neutral-50 hover:bg-neutral-600 active:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white data-popup-open:bg-neutral-500 data-popup-open:active:bg-neutral-950 data-popup-open:active:brightness-[0.82] data-disabled:border-dashed data-disabled:bg-neutral-800 data-disabled:text-neutral-400 data-disabled:hover:bg-neutral-800 motion-safe:transition-colors motion-safe:duration-150`
 
 /**
  * The pinned look of the button in each state the pointer and the keyboard make, for the samples of the state key.
@@ -76,7 +76,7 @@ export const TOOLBAR_CLASS =
 
 /** The lock toggle: a quiet button that is lighter while it is on (`aria-pressed`). */
 export const LOCK_TOGGLE_CLASS =
-  'inline-flex h-10 any-pointer-coarse:h-11 items-center justify-center rounded-md border border-white/15 bg-transparent px-3 text-[13px] font-medium text-neutral-100 hover:bg-white/10 active:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white aria-pressed:border-white/60 aria-pressed:bg-white/15 motion-safe:transition-colors motion-safe:duration-150'
+  'inline-flex h-10 any-pointer-coarse:h-11 items-center justify-center rounded-md border border-white/15 bg-transparent px-3 text-[13px] font-medium text-neutral-100 hover:bg-white/10 active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white aria-pressed:border-white/60 aria-pressed:bg-white/15 motion-safe:transition-colors motion-safe:duration-150'
 
 /** The place the list shows while the folder is empty: a dashed box with a sentence. */
 export const EMPTY_LIST_CLASS =

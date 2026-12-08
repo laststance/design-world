@@ -606,7 +606,9 @@
     }
   }
   /* The press is a shade that every reader sees, and it differs from the hover */
-  .pd-choice:active,
+  .pd-choice:active {
+    filter: brightness(0.65);
+  }
   .pd-button:active,
   .pd-button.is-press {
     filter: brightness(0.82);
@@ -646,6 +648,7 @@
     .pd-button:active .pd-inside,
     .pd-button.is-press .pd-inside {
       scale: 0.96;
+      filter: brightness(0.82);
     }
   }
 

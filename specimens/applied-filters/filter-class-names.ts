@@ -42,7 +42,7 @@ export const LABELLED_SELECT_CLASS =
 
 /** What every button of the toolbar shares: 44 px tall. The padding is each button's own ({@link BUTTON_CLASS}, {@link ICON_FIRST_BUTTON_CLASS}). */
 const BUTTON_BASE_CLASS =
-  'inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-md border border-white/20 bg-neutral-950 text-sm font-medium text-neutral-50 hover:border-white/50 active:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white data-popup-open:border-white data-popup-open:hover:bg-white/5 data-popup-open:active:bg-white/15 disabled:cursor-not-allowed disabled:text-neutral-500 motion-safe:transition-colors motion-safe:duration-150'
+  'inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-md border border-white/20 bg-neutral-950 text-sm font-medium text-neutral-50 hover:border-white/50 active:brightness-[0.65] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white data-popup-open:border-white data-popup-open:hover:bg-white/5 data-popup-open:active:bg-neutral-950 data-popup-open:active:border-white/15 data-popup-open:active:brightness-[0.82] disabled:cursor-not-allowed disabled:text-neutral-500 motion-safe:transition-colors motion-safe:duration-150'
 
 /** A button of the toolbar whose icon, if it has one, stands after its words: the icon's side (the right) has 2px less room than the words' side. */
 export const BUTTON_CLASS = `${BUTTON_BASE_CLASS} pr-2.5 pl-3`
@@ -52,7 +52,7 @@ export const ICON_FIRST_BUTTON_CLASS = `${BUTTON_BASE_CLASS} pr-3 pl-2.5`
 
 /** The text button that clears every filter: it stands only while a filter is in force. */
 export const CLEAR_CLASS =
-  'inline-flex h-11 shrink-0 cursor-pointer items-center gap-1 rounded-md px-3 text-sm text-neutral-200 underline underline-offset-4 hover:text-white active:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+  'inline-flex h-11 shrink-0 cursor-pointer items-center gap-1 rounded-md px-3 text-sm text-neutral-200 underline underline-offset-4 hover:text-white active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
 /** A removable chip: the words and a cross, in one box. */
 export const CHIP_CLASS =
@@ -60,7 +60,7 @@ export const CHIP_CLASS =
 
 /** The cross of a chip: a small glyph with a 44 px target stretched round it. */
 export const CHIP_REMOVE_CLASS =
-  'relative inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-md text-neutral-200 after:absolute after:-inset-1 after:content-[""] hover:bg-white/10 active:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+  'relative inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-md text-neutral-200 after:absolute after:-inset-1 after:content-[""] hover:bg-white/10 active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
 /** The count on the Filter button. */
 export const BADGE_CLASS =
@@ -76,7 +76,7 @@ export const GROUP_HEADING_CLASS =
 
 /** The shared shape of a popup group choice, without its resting border colour. */
 const CHOICE_BASE_CLASS =
-  'flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border px-3 text-left text-sm text-neutral-100 hover:bg-white/10 active:bg-white/20 data-checked:border-white/60 data-checked:bg-white/10 data-checked:hover:bg-white/15 data-checked:active:bg-white/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+  'flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border px-3 text-left text-sm text-neutral-100 hover:bg-white/10 active:brightness-[0.82] data-checked:border-white/60 data-checked:bg-white/10 data-checked:hover:bg-white/15 data-checked:active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
 /** A choice of a popup's group: a row with its mark, 44 px tall, lighter when it is the one chosen. */
 export const CHOICE_CLASS = `${CHOICE_BASE_CLASS} border-transparent`
@@ -108,7 +108,7 @@ export const STEPPER_CLASS =
 
 /** An arrow of the navigator: 44 px wide. */
 export const ARROW_CLASS =
-  'inline-flex size-11 cursor-pointer items-center justify-center rounded-md text-neutral-50 hover:bg-white/10 active:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+  'inline-flex size-11 cursor-pointer items-center justify-center rounded-md text-neutral-50 hover:bg-white/10 active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
 /**
  * The name between the navigator's arrows: one width for every month and every week ("September 2026", "28 Sep to 4 Oct

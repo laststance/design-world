@@ -77,7 +77,7 @@ export const TONES: Readonly<Record<ToneName, Tone>> = {
     },
   },
   line: {
-    real: `${REAL_FEEDBACK} border-white/60 bg-transparent text-white hover:bg-white/10 active:bg-white/20 focus-visible:outline-white`,
+    real: `${REAL_FEEDBACK} border-white/60 bg-transparent text-white hover:bg-white/10 active:brightness-[0.82] focus-visible:outline-white`,
     pinned: {
       rest: 'border-white/60 bg-transparent text-white',
       hover: 'border-white/60 bg-white/10 text-white',

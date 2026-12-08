@@ -10,7 +10,7 @@
 
 /** A tool button above the page: 44 px tall, and dashed and dim while it is disabled (it stays in the tab order). */
 export const TOOL_BUTTON_CLASS =
-  'inline-flex h-11 min-w-11 items-center justify-center rounded-md border border-white/20 bg-white/5 px-4 text-sm font-medium text-neutral-50 hover:border-white/40 hover:bg-white/10 active:border-white/70 active:bg-white/5 data-disabled:border-dashed data-disabled:border-white/15 data-disabled:text-neutral-400 data-disabled:hover:bg-white/5 data-disabled:active:border-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+  'inline-flex h-11 min-w-11 items-center justify-center rounded-md border border-white/20 bg-white/5 px-4 text-sm font-medium text-neutral-50 hover:border-white/40 hover:bg-white/10 active:brightness-[0.82] data-disabled:border-dashed data-disabled:border-white/15 data-disabled:text-neutral-400 data-disabled:hover:bg-white/5 data-disabled:active:border-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
 /**
  * The scroll container: the made-up page the header belongs to. It scrolls on its own and takes the keyboard (it has a
@@ -40,7 +40,7 @@ export const SEARCH_FIELD_CLASS =
 
 /** The header's menu button: 44 px tall, lighter while the menu is open. Its icon comes last, so the icon's side (`pr-2.5`) has 2px less room than the words' side (`pl-3`). */
 export const MENU_BUTTON_CLASS =
-  'inline-flex h-11 shrink-0 items-center gap-2 rounded-md border border-white/20 bg-white/5 pl-3 pr-2.5 text-sm font-medium text-neutral-50 hover:border-white/40 hover:bg-white/10 active:border-white/70 active:bg-white/5 data-popup-open:border-white/60 data-popup-open:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
+  'inline-flex h-11 shrink-0 items-center gap-2 rounded-md border border-white/20 bg-white/5 pl-3 pr-2.5 text-sm font-medium text-neutral-50 hover:border-white/40 hover:bg-white/10 active:brightness-[0.82] data-popup-open:border-white/60 data-popup-open:bg-white/15 data-popup-open:active:bg-neutral-950 data-popup-open:active:border-white/15 data-popup-open:active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
 /** The box that holds the open menu, above the page and the header. */
 export const MENU_POSITIONER_CLASS = 'z-50'

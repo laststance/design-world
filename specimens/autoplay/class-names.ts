@@ -12,7 +12,7 @@ export const CONTROLS_CLASS = 'flex flex-wrap items-center gap-3'
  * its icon. The padding is each button's own ({@link BUTTON_CLASS}, {@link ICON_BUTTON_CLASS}).
  */
 const BUTTON_BASE_CLASS =
-  'inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-md border border-white/20 bg-white/5 text-sm font-medium text-neutral-50 hover:border-white/40 hover:bg-white/10 active:border-white/70 active:bg-white/5 aria-pressed:border-sky-300 aria-pressed:bg-sky-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[background-color,border-color,scale] motion-safe:duration-150 motion-safe:active:scale-[0.96]'
+  'inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-md border border-white/20 bg-white/5 text-sm font-medium text-neutral-50 hover:border-white/40 hover:bg-white/10 active:brightness-[0.82] aria-pressed:border-sky-300 aria-pressed:bg-sky-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[background-color,border-color,scale] motion-safe:duration-150 motion-safe:active:scale-[0.96]'
 
 /** A button of words alone (Pause and Play): the same room on both sides. */
 export const BUTTON_CLASS = `${BUTTON_BASE_CLASS} px-4`
