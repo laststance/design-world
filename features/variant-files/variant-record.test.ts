@@ -5,6 +5,8 @@ import type { ContentFile, VariantFile } from '../../lib/catalog.ts'
 
 import {
   stillPaths,
+  VARIANT_RECORD_VERSION,
+  variantIndexRecord,
   variantRecord,
   variantRecordPaths,
 } from './variant-record.ts'
@@ -146,6 +148,7 @@ test("gives an agent a variant's facts, what its entry is used for, its entry's 
 
   // Assert
   expect(record).toEqual({
+    version: 1,
     id: 'drawer--push',
     entry: 'drawer',
     title: 'Push',
@@ -222,4 +225,64 @@ test('copies each still of the shown variants that have them, the narrow one und
     ['drawer--push', 'drawer--push', 'window'],
     ['drawer--push.narrow', 'drawer--push', 'narrow'],
   ])
+})
+
+test('lists every shown variant in a versioned index with its entry and JSON address, and makes addresses absolute with a site URL', () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
+    variantFiles: [PUSH_FILE, CONFIRM_FILE],
+  })
+
+  // Act
+  const relative = variantIndexRecord(catalog, null)
+  const absolute = variantIndexRecord(catalog, 'https://design-world.example')
+
+  // Assert
+  expect(VARIANT_RECORD_VERSION).toBe(1)
+  expect(relative).toEqual({
+    version: 1,
+    variants: [
+      {
+        id: 'drawer--push',
+        entry: 'drawer',
+        title: 'Push',
+        origin: 'original',
+        platform: 'web',
+        dataAddress: '/variants/drawer--push.json',
+        address: '/atlas/components/drawer?variant=drawer--push',
+        specimenAddress: '/specimens/drawer--push',
+      },
+      {
+        id: 'modal--confirm',
+        entry: 'modal',
+        title: 'Confirmation',
+        origin: 'original',
+        platform: 'web',
+        dataAddress: '/variants/modal--confirm.json',
+        address: '/atlas/components/modal?variant=modal--confirm',
+        specimenAddress: '/specimens/modal--confirm',
+      },
+    ],
+  })
+  expect(absolute.variants[0]).toMatchObject({
+    dataAddress: 'https://design-world.example/variants/drawer--push.json',
+    address:
+      'https://design-world.example/atlas/components/drawer?variant=drawer--push',
+    specimenAddress: 'https://design-world.example/specimens/drawer--push',
+  })
+})
+
+test('lists no variants in the versioned index when the build shows none', () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [...INDEX_FILES],
+    variantFiles: [],
+  })
+
+  // Act
+  const index = variantIndexRecord(catalog, undefined)
+
+  // Assert
+  expect(index).toEqual({ version: 1, variants: [] })
 })

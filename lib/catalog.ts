@@ -74,6 +74,9 @@ export const DECISIONS_ADDRESS = `/${DECISIONS_FOLDER}` as const
 /** The address of the Variants index: the page that lists every variant as a tile, newest first. */
 export const VARIANTS_ADDRESS = '/variants'
 
+/** The address of the variants JSON index: every shown variant as data for an agent. */
+export const VARIANTS_DATA_ADDRESS = `${VARIANTS_ADDRESS}.json` as const
+
 /** The address of the A to Z index: the page that lists every entry by name, with its other names as pointers. */
 export const A_TO_Z_ADDRESS = `${ATLAS_ADDRESS}/a-z` as const
 
@@ -1735,9 +1738,9 @@ function checkExhibitionsIndex(
   }
 }
 
-/** Where the index pages are: the home page's, the Atlas's, each area's and the exhibitions'. */
+/** Where the index pages are: the home page's, the Atlas's, A to Z, each area's, the decisions', the variants' and the exhibitions'. */
 const INDEX_FILE =
-  /^content\/(?:index|atlas\/index|atlas\/(?<area>[^/]+)\/index|exhibitions\/index)\.mdx?$/u
+  /^content\/(?:index|atlas\/index|atlas\/a-z|atlas\/(?<area>[^/]+)\/index|decisions\/index|variants|exhibitions\/index)\.mdx?$/u
 
 /** A page in the exhibitions' folder that is not the folder's index. */
 const EXHIBITIONS_PAGE = /^content\/exhibitions\/(?!index\.mdx?$)/u
@@ -2242,17 +2245,29 @@ export function unpublishedIndexPages(catalog: Catalog): string[] {
     (area) => !isLive(catalog, areaAddress(area)),
   ).map((area) => `${ATLAS_FOLDER}/${area}/index.{md,mdx}`)
   // The exhibitions' index goes when the site holds no exhibition
-  const emptyIndexPages = isLive(catalog, EXHIBITIONS_ADDRESS)
+  const withExhibitions = isLive(catalog, EXHIBITIONS_ADDRESS)
     ? emptyAreaPages
     : [...emptyAreaPages, `${EXHIBITIONS_FOLDER}/index.{md,mdx}`]
-  // The Atlas's own index goes too when no area is live
-  const atlasPages = isLive(catalog, ATLAS_ADDRESS)
-    ? emptyIndexPages
-    : [`${ATLAS_FOLDER}/index.{md,mdx}`, ...emptyIndexPages]
+  // The Atlas's own index and its A to Z index go too when no area is live
+  const withAtlas = isLive(catalog, ATLAS_ADDRESS)
+    ? withExhibitions
+    : [
+        `${ATLAS_FOLDER}/index.{md,mdx}`,
+        `${ATLAS_FOLDER}/a-z.{md,mdx}`,
+        ...withExhibitions,
+      ]
   // The systems' index goes when no system is published
-  return isLive(catalog, SYSTEMS_ADDRESS)
-    ? atlasPages
-    : [...atlasPages, `${SYSTEMS_FOLDER}/index.{md,mdx}`]
+  const withSystems = isLive(catalog, SYSTEMS_ADDRESS)
+    ? withAtlas
+    : [...withAtlas, `${SYSTEMS_FOLDER}/index.{md,mdx}`]
+  // The decisions' index goes when no decision is published
+  const withDecisions = isLive(catalog, DECISIONS_ADDRESS)
+    ? withSystems
+    : [...withSystems, `${DECISIONS_FOLDER}/index.{md,mdx}`]
+  // The variants' index goes when no variant is published
+  return isLive(catalog, VARIANTS_ADDRESS)
+    ? withDecisions
+    : [...withDecisions, `${VARIANTS_FOLDER}.{md,mdx}`]
 }
 
 /**

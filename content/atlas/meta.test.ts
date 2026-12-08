@@ -29,15 +29,17 @@ test('the Atlas folder hands Blume the areas that have an entry, in the order of
     'devices',
     'systems',
   ]
-  const positions = meta.pages.map((area) => orderOfTheAreas.indexOf(area))
+  const [first, ...areaPages] = meta.pages
+  const positions = areaPages.map((area) => orderOfTheAreas.indexOf(area))
 
   // Assert
-  expect(meta.pages.length).toBeGreaterThan(5)
+  expect(first).toBe('a-z')
+  expect(areaPages.length).toBeGreaterThan(5)
   expect(positions).not.toContain(-1)
   expect(positions).toEqual(
-    positions.toSorted((first, second) => first - second),
+    positions.toSorted((firstIndex, secondIndex) => firstIndex - secondIndex),
   )
-  expect(meta.pages.slice(0, 4)).toEqual([
+  expect(areaPages.slice(0, 4)).toEqual([
     'components',
     'patterns',
     'interactions',

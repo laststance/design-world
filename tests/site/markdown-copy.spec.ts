@@ -164,6 +164,37 @@ test('the Markdown copies of the home page and the indexes list what is live, th
   )
 })
 
+test('the Decisions, Variants and A to Z indexes have Markdown copies without component tags', async ({
+  request,
+}) => {
+  // Arrange
+  const copyPaths = ['/decisions.md', '/variants.md', '/atlas/a-z.md']
+
+  // Act
+  const copies = await Promise.all(
+    copyPaths.map(async (copyPath) => (await request.get(copyPath)).text()),
+  )
+  const [decisions, variants, aToZ] = copies
+
+  // Assert
+  expect(copies.map((copy) => COMPONENT_TAG.test(copy))).toEqual([
+    false,
+    false,
+    false,
+  ])
+  expect(decisions).toContain('2026-12-03')
+  expect(decisions).toContain(
+    'Question: Does the page behind the drawer stay usable while the drawer is open?',
+  )
+  expect(variants).toContain('JSON index: [/variants.json](/variants.json)')
+  expect(variants).toContain(
+    '- [Drawer · Push](/atlas/components/drawer?variant=drawer--push): Components, original, web. Data: /variants/drawer--push.json',
+  )
+  expect(aToZ).toContain('## D\n\n')
+  expect(aToZ).toContain('- [Drawer](/atlas/components/drawer) (Components)')
+  expect(aToZ).toContain('- side panel -> [Drawer](/atlas/components/drawer)')
+})
+
 // protects=the copy action has one name on every page of the site, "Copy page"; fails_when=Blume's own word "Copy as
 // Markdown" comes back on any page of the build, for example when the i18n block that words it is dropped or renamed in
 // an upgrade; no_claim=the page's address reaches the clipboard through Blume's script, which a click test would hold
