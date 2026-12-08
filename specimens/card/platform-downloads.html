@@ -583,10 +583,16 @@
     .pd-key-list {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+    .pd-key-item:last-child {
+      grid-column: 1 / -1;
+    }
   }
   @media (min-width: 1024px) {
     .pd-key-list {
       grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .pd-key-item:last-child {
+      grid-column: auto;
     }
   }
 </style>

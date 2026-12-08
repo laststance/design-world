@@ -1,0 +1,36 @@
+name: Problem with the site
+description: Report a problem with search, navigation, layout, accessibility, agent files or the build.
+title: 'Site problem: '
+labels:
+  - bug
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Page address
+      description: Address where the problem shows, or "build" / "site-wide".
+      placeholder: /atlas
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened
+      description: Describe what broke, what you typed or pressed, and any error shown.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+      description: Optional. Describe the behaviour you expected instead.
+    validations:
+      required: false
+  - type: input
+    id: environment
+    attributes:
+      label: Browser, device and viewport width
+      description: Optional, helpful for layout, keyboard or touch problems.
+      placeholder: Firefox on desktop, 1280px
+    validations:
+      required: false

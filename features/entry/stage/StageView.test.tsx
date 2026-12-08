@@ -476,3 +476,61 @@ test('shows no accessibility tree, and no note on how one was recorded, for a va
     html.includes('data-tree=""'),
   ]).toEqual([false, false, false, false, true])
 })
+
+test('marks hidden variant stills as lazy-loaded while keeping the selected variant still eager', async () => {
+  // Arrange
+  const push: StageVariantView = {
+    ...OVERLAY,
+    id: 'drawer--push',
+    title: 'Push',
+    stillAddress: '/stills/drawer--push.png',
+    stillDescription: 'Drawer, the Push variant, in its open state',
+  }
+  const state: FrameState = { phase: 'idle' }
+  const container = document.body.appendChild(document.createElement('div'))
+  const root = createRoot(container)
+  onTestFinished(() => {
+    act(() => {
+      root.unmount()
+    })
+    container.remove()
+  })
+
+  // Act
+  await act(async () => {
+    root.render(
+      <StageView
+        frame={{
+          state,
+          address: null,
+          entered: false,
+          enter: () => undefined,
+          leave: () => undefined,
+          leaveToOperate: () => undefined,
+          retry: () => undefined,
+        }}
+        frameRef={createRef()}
+        hasMoreBelow={false}
+        isTreeShown={false}
+        isWaitingForPlay={false}
+        layout={{ mode: 'scaled', scale: 0.625 }}
+        measure={() => () => undefined}
+        onPlay={() => undefined}
+        onRetry={() => undefined}
+        operateRef={createRef()}
+        selected={OVERLAY}
+        view={{ ...VIEW, variants: [OVERLAY, push] }}
+      />,
+    )
+  })
+  const overlayImg = container.querySelector(
+    'img[data-variant-part="drawer--overlay"]',
+  )
+  const pushImg = container.querySelector(
+    'img[data-variant-part="drawer--push"]',
+  )
+
+  // Assert
+  expect(overlayImg?.getAttribute('loading')).toBeNull()
+  expect(pushImg?.getAttribute('loading')).toBe('lazy')
+})

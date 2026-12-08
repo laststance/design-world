@@ -60,7 +60,7 @@ export function EditMenuPopup({
   return (
     <Menu.Root defaultOpen={isStartOpen}>
       <Menu.Trigger
-        className={`${MENU_TRIGGER_CLASS} ${MENU_TRIGGER_ICON_LAST_CLASS}`}
+        className={`${MENU_TRIGGER_CLASS} ${MENU_TRIGGER_ICON_LAST_CLASS} data-popup-open:z-10`}
         data-specimen-start=""
       >
         Edit
@@ -75,6 +75,7 @@ export function EditMenuPopup({
             window narrows, and a phone's browser zooms the page out to hold it (2px past the 342px window) */}
         <Menu.Positioner
           align="end"
+          className="z-20"
           positionMethod="fixed"
           sideOffset={MENU_GAP_PX}
         >
@@ -138,6 +139,7 @@ export function EditMenuPopup({
               <Menu.Portal container={host}>
                 <Menu.Positioner
                   alignOffset={SUBMENU_ALIGN_OFFSET_PX}
+                  className="z-20"
                   sideOffset={MENU_GAP_PX}
                 >
                   <Menu.Popup
@@ -180,6 +182,7 @@ export function EditMenuPopup({
               <Menu.Portal container={host}>
                 <Menu.Positioner
                   alignOffset={SUBMENU_ALIGN_OFFSET_PX}
+                  className="z-20"
                   sideOffset={MENU_GAP_PX}
                 >
                   <Menu.Popup

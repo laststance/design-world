@@ -12,6 +12,8 @@ import {
   TILE_GRID_CLASS,
   TILE_SECTION_CLASS,
   TILE_TITLE_CLASS,
+  tileArtAspectOf,
+  tileItemClassOf,
 } from './edge-handle-class-names.ts'
 import {
   filterGames,
@@ -43,6 +45,8 @@ interface GameTileProps {
   readonly isOpenOnThis: boolean
   readonly drawerId: string
   readonly onChoose: (id: string) => void
+  /** Aspect-ratio classes for the tile artwork; defaults to a square for fixed-width slots. */
+  readonly artAspectClass?: string
 }
 
 /**
@@ -64,6 +68,7 @@ function GameTile({
   isOpenOnThis,
   drawerId,
   onChoose,
+  artAspectClass = 'aspect-square',
 }: GameTileProps): ReactElement {
   return (
     <Button
@@ -74,7 +79,7 @@ function GameTile({
         onChoose(game.id)
       }}
     >
-      <GameArt className="aspect-square w-full rounded-lg" id={game.id} />
+      <GameArt className={`${artAspectClass} w-full rounded-lg`} id={game.id} />
       <span className={`${GIVE_CLASS} ${TILE_TITLE_CLASS}`}>{game.title}</span>
     </Button>
   )
@@ -232,9 +237,13 @@ export function HubPanel({
           </div>
         ) : (
           <ul className={TILE_GRID_CLASS}>
-            {games.map((game) => (
-              <li key={game.id}>
+            {games.map((game, index) => (
+              <li
+                className={tileItemClassOf(index, games.length)}
+                key={game.id}
+              >
                 <GameTile
+                  artAspectClass={tileArtAspectOf(index, games.length)}
                   drawerId={drawerId}
                   game={game}
                   isOpenOnThis={isDrawerOpen && drawerGameId === game.id}

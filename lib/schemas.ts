@@ -107,11 +107,26 @@ export const VARIANT_ID = z
       'A variant id is the entry id, two hyphens and a slug of lowercase words joined by single hyphens.',
   })
 
-/** An address on the web that a reader can open. */
-const WEB_ADDRESS = z.url({
-  protocol: /^https?$/u,
-  error: 'Give the full address, starting with https:// or http://.',
-})
+/** An address on the web that a reader can open, carrying no embedded username or password. */
+const WEB_ADDRESS = z
+  .url({
+    protocol: /^https?$/u,
+    error: 'Give the full address, starting with https:// or http://.',
+  })
+  .refine(
+    (address) => {
+      // Let z.url report malformed URLs without throwing inside the refinement
+      if (!URL.canParse(address)) {
+        return true
+      }
+      const parsed = new URL(address)
+      return parsed.username === '' && parsed.password === ''
+    },
+    {
+      error:
+        'Remove the username and password from the address: link a public page.',
+    },
+  )
 
 /** The ids of the six kinds of site the owner named (2026-12-02), in the order the summaries list them. */
 export const SITE_KIND_IDS = [
@@ -273,11 +288,17 @@ const JAPANESE_NAME = z.strictObject({
     }
   }),
   url: TEXT.superRefine((url, context) => {
-    // The page that holds the name must be one a reader can open
-    if (!URL.canParse(url) || new URL(url).protocol !== 'https:') {
+    const parsed = URL.canParse(url) ? new URL(url) : null
+    // The page that holds the name must be a public https address with no embedded credentials
+    if (
+      parsed === null ||
+      parsed.protocol !== 'https:' ||
+      parsed.username !== '' ||
+      parsed.password !== ''
+    ) {
       context.addIssue({
         code: 'custom',
-        message: `"${url}" is no address of a Japanese page: give the full address, starting with https://.`,
+        message: `"${url}" is no address of a Japanese page: give the full address, starting with https://, without a username or password.`,
         params: problemOf('DW3403'),
       })
     }

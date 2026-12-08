@@ -44,8 +44,9 @@ export const TERM_WORDS_CLASS =
 export const TIP_CLASS =
   'absolute z-20 w-max max-w-[min(20rem,calc(100vw-1rem))] rounded-xl bg-neutral-200 px-4 py-3 text-left text-sm leading-5 font-normal text-neutral-950 opacity-0 shadow-[0_12px_32px_rgb(0_0_0/0.5)] pointer-events-none motion-safe:transition-opacity motion-safe:duration-200 data-entered:pointer-events-auto data-entered:opacity-100'
 
-/** The arrow: a square turned on its corner, half hidden behind the tip's own box, in the tip's ground. */
-export const ARROW_CLASS = 'absolute size-3 rotate-45 bg-neutral-200'
+/** The arrow: a square turned on its corner, half hidden behind the tip's own box, taking no pointer press so it never trims the term's 44 px hit area. */
+export const ARROW_CLASS =
+  'pointer-events-none absolute size-3 rotate-45 bg-neutral-200'
 
 /** A feature block of the page, to give the tip something to lie over. */
 export const BLOCK_CLASS =

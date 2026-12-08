@@ -7,9 +7,9 @@ import {
   PAGE_LIST_CLASS,
   PAGE_SIZE_FIELD_CLASS,
   PAGER_CLASS,
+  PAGER_RANGE_CLASS,
   PREVIOUS_BUTTON_WIDTH_CLASS,
   SELECT_CLASS,
-  SUMMARY_CLASS,
 } from './class-names.ts'
 import { PAGE_SIZES } from './table-model.ts'
 import type { PageSize } from './table-model.ts'
@@ -54,7 +54,7 @@ export function Pager({
   const pages = Array.from({ length: pageCount }, (_, index) => index + 1)
   return (
     <div className={PAGER_CLASS}>
-      <p className={SUMMARY_CLASS} data-page-range="">
+      <p className={PAGER_RANGE_CLASS} data-page-range="">
         {rangeSentence}
       </p>
       <div className={PAGE_SIZE_FIELD_CLASS}>

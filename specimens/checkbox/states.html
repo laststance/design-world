@@ -76,7 +76,7 @@
       >
       <p class="note">Dimmed, skipped by Tab, and it ignores clicks.</p>
     </section>
-    <section class="cell">
+    <section class="cell wide">
       <h2 class="state">Error</h2>
       <label class="opt bad"
         ><input
@@ -134,6 +134,9 @@
     align-items: start;
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
   }
   .sp .cell {
     display: grid;

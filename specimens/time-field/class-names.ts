@@ -85,9 +85,9 @@ export const VALUE_LINE_CLASS = 'text-sm text-neutral-200'
 export const VALUE_CODE_CLASS =
   '[font-family:Geist_Mono,ui-monospace,monospace] leading-[0] text-neutral-50'
 
-/** The list of keys. */
+/** The list of keys: two columns from 640 px up, with an odd last key filling its row so none stands alone. */
 export const KEYS_LIST_CLASS =
-  'grid gap-x-6 gap-y-1.5 text-sm text-neutral-200 sm:grid-cols-2'
+  'grid gap-x-6 gap-y-1.5 text-sm text-neutral-200 sm:grid-cols-2 sm:[&>li:last-child:nth-child(odd)]:col-span-2'
 
 /** The name of a key in the list. */
 export const KEY_NAME_CLASS =
