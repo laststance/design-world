@@ -31,7 +31,7 @@
         - paragraph: "The keyboard is on the button: a white ring stands off the circle. Inside the panel, the tile with the focus has the ring."
       - listitem:
         - heading "Press" [level=3]
-        - paragraph: "A mouse button or a finger is down on the button: the circle turns brighter than it does under the pointer."
+        - paragraph: "A mouse button or a finger is down on the button: the circle turns darker than it does under the pointer."
       - listitem:
         - heading "Current" [level=3]
         - paragraph: The tile of the app on screen has a pale fill and a border, says Current in a word, and is marked aria-current.
