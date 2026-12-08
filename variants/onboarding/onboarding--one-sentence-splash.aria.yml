@@ -12,13 +12,13 @@
         - paragraph: "One sentence and one arrow, with no form and no choice. This first screen has no Skip of its own: once the arrow is pressed, the line under the screen says where a real welcome puts it."
       - listitem:
         - heading "Arrow hovered" [level=3]
-        - paragraph: Under a mouse the disc turns solid white and the arrow moves 4px to the right. A touch screen has no hover.
+        - paragraph: Under a mouse the button turns solid white and the arrow moves 4px to the right. A touch screen has no hover.
       - listitem:
         - heading "Arrow focused" [level=3]
         - paragraph: "The keyboard is on the arrow: a dark ring and a white ring stand off it, so that the focus shows on any part of the gradient."
       - listitem:
         - heading "Arrow pressed" [level=3]
-        - paragraph: While it is held down the disc is darker than it is under a mouse, with or without reduced motion.
+        - paragraph: While it is held down the button is darker than it is under a mouse, with or without reduced motion.
       - listitem:
         - heading "Press answered" [level=3]
         - paragraph: "After a press the line under the screen swaps its words: a real welcome moves on to its second screen, which carries a Skip of its own, and this page stays on its first so that this key stays in view."

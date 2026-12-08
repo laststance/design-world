@@ -353,3 +353,21 @@ test('each outcome is drawn in the tone its words carry', () => {
   // Assert
   expect(tones).toEqual(['neutral', 'bad', 'bad', 'bad', 'info', 'good'])
 })
+
+test('pasting a single character into an allowed field says 1 character in the singular', () => {
+  // Arrange
+  const state = run([
+    {
+      type: 'paste',
+      field: 'allowed-password',
+      text: 'a',
+      source: 'clipboard',
+    },
+  ])
+
+  // Act
+  const note = pasteNoteOf('allowed-password', state.pastes['allowed-password'])
+
+  // Assert
+  expect(note).toContain('Paste accepted: 1 character arrived in one piece.')
+})

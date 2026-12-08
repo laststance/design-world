@@ -5,7 +5,9 @@
     - text: A small library that sets a box beside its
     - button "anchor"
     - status
-    - text: and keeps it on the screen. When a
+    - text: and keeps it on the screen.
+  - paragraph:
+    - text: When a
     - button "collision"
     - status
     - text: would hide the box, it slides away from the edge.

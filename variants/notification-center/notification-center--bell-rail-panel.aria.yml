@@ -1,4 +1,6 @@
 - main:
+  - heading "Home" [level=1]
+  - paragraph: A made-up workspace. The bell at the foot of the rail opens its notifications beside it.
   - navigation "Workspace":
     - button "Notifications, 3 unread" [expanded]
     - dialog "Notifications":
@@ -30,8 +32,6 @@
         - listitem:
           - button "Mention in Reading list Comment, mention Fri"
           - 'button "Remove: Mention in Reading list"'
-  - heading "Home" [level=1]
-  - paragraph: A made-up workspace. The bell at the foot of the rail opens its notifications beside it.
   - region "States":
     - heading "States" [level=2]
     - paragraph: The window above is the real thing. Each look of the bell and its panel is held still here and named.

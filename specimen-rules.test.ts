@@ -801,3 +801,122 @@ test('the scan of alternative texts names a marker whose text is a shape, writte
     "specimens/wrong/wrong.html: .c::before { content: '' / ' ' }",
   ])
 })
+
+/**
+ * Names a static specimen that holds a live non-empty `<details>` (one a reader can press that actually discloses a
+ * body, not an `inert` picture and not a bare `<details>` toggle with only a `<summary>`) without a
+ * `::details-content` transition rule (`DESIGN.md`, "Motion and place in a specimen", #285).
+ *
+ * @param markup - The specimen's markup, with its style blocks taken out.
+ * @param rules - The rules of one specimen's style blocks.
+ * @param file - The specimen's path, which a finding names.
+ * @returns One line for the file when it holds a live non-empty `<details>` and no `::details-content` transition.
+ */
+function detailsWithoutFoldTransition(
+  markup: string,
+  rules: readonly StyleRule[],
+  file: string,
+): Findings {
+  // Most specimens hold no `<details>` at all and need no DOM parse
+  if (!/<details\b/iu.test(markup)) {
+    return []
+  }
+  const document = new PARSING_WINDOW.DOMParser().parseFromString(
+    markup,
+    'text/html',
+  )
+  const hasLiveBody = [...document.querySelectorAll('details')].some(
+    (details) => {
+      const isPicture =
+        details.hasAttribute('inert') ||
+        details.closest('[inert], [aria-hidden="true"]') !== null
+      const hasBody = [...details.children].some(
+        (child) => child.tagName !== 'SUMMARY',
+      )
+      return !isPicture && hasBody
+    },
+  )
+  // A file whose `<details>` are all pictures or empty toggles has no body to fold
+  if (!hasLiveBody) {
+    return []
+  }
+  const hasFoldTransition = rules.some(
+    ({ selector, declarations }) =>
+      selector.includes('::details-content') &&
+      declarations.some(({ property }) => property === 'transition'),
+  )
+  return hasFoldTransition
+    ? []
+    : [`${file}: <details> has no ::details-content transition`]
+}
+
+test('every static specimen with a live non-empty <details> folds it with a ::details-content transition', () => {
+  // Arrange
+  const specimens = staticSpecimens()
+
+  // Act
+  const found = specimens.flatMap(({ file, markup, rules }) =>
+    detailsWithoutFoldTransition(markup, rules, file),
+  )
+
+  // Assert
+  // A scan that read no specimen would pass on nothing
+  expect(specimens.length).toBeGreaterThan(300)
+  expect(found).toEqual([])
+})
+
+test('the scan of <details> folds names a live non-empty <details> with no ::details-content transition and passes one with the transition, an inert picture and an empty toggle', () => {
+  // Arrange
+  const wrong = readStaticSpecimen(
+    'specimens/wrong/states.html',
+    '<details><summary>More</summary><p>Body</p></details><style>details { display: block; }</style>',
+  )
+  const right = readStaticSpecimen(
+    'specimens/right/states.html',
+    `<details data-layout-motion="grid-template-rows"><summary>More</summary><p>Body</p></details>
+    <style>
+      details::details-content { display: grid; grid-template-rows: 0fr; }
+      @media (prefers-reduced-motion: no-preference) {
+        details::details-content { transition: grid-template-rows 200ms ease-out, content-visibility 200ms allow-discrete; }
+      }
+    </style>`,
+  )
+  const picture = readStaticSpecimen(
+    'specimens/picture/states.html',
+    '<details inert open><summary>More</summary><p>Body</p></details><style></style>',
+  )
+  const emptyToggle = readStaticSpecimen(
+    'specimens/toggle/states.html',
+    '<details open><summary>Settings</summary></details><style></style>',
+  )
+
+  // Act
+  const foundWrong = detailsWithoutFoldTransition(
+    wrong.markup,
+    wrong.rules,
+    wrong.file,
+  )
+  const foundRight = detailsWithoutFoldTransition(
+    right.markup,
+    right.rules,
+    right.file,
+  )
+  const foundPicture = detailsWithoutFoldTransition(
+    picture.markup,
+    picture.rules,
+    picture.file,
+  )
+  const foundToggle = detailsWithoutFoldTransition(
+    emptyToggle.markup,
+    emptyToggle.rules,
+    emptyToggle.file,
+  )
+
+  // Assert
+  expect(foundWrong).toEqual([
+    'specimens/wrong/states.html: <details> has no ::details-content transition',
+  ])
+  expect(foundRight).toEqual([])
+  expect(foundPicture).toEqual([])
+  expect(foundToggle).toEqual([])
+})

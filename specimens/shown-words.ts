@@ -57,8 +57,90 @@ interface ShownOptions {
 /** The elements whose text is code a reader sees, set in a face of its own: a name, a value or a line of code. */
 const CODE_LIKE_ELEMENTS = new Set(['code', 'kbd', 'samp', 'pre', 'var'])
 
-/** The attributes whose value a machine reads and a reader never sees as words: what an input sends. */
-const DATA_ATTRIBUTES = new Set(['value'])
+/** The attributes whose value a machine reads and a reader never sees as words: what a non-text control sends. */
+const DATA_ATTRIBUTES = new Set(['value', 'defaultValue'])
+
+/** Input types whose `value` is data sent to a machine rather than text a reader sees in the control. */
+const NON_TEXT_INPUT_TYPES = new Set([
+  'radio',
+  'checkbox',
+  'hidden',
+  'range',
+  'number',
+  'color',
+  'date',
+  'time',
+  'month',
+  'week',
+  'file',
+  'image',
+])
+
+/** Object property names in specimen data whose string value is shown to a reader, even as one word or in lower case. */
+const PROSE_PROPERTIES = new Set([
+  'label',
+  'title',
+  'heading',
+  'caption',
+  'description',
+  'message',
+  'placeholder',
+  'summary',
+  'hint',
+  'note',
+  'badge',
+  'text',
+])
+
+/** A CSS position value made of alignment keywords alone (`left center`, `left center, right center`), which is no prose. */
+const CSS_POSITION_WORDS =
+  /^(?:left|right|top|bottom|center),?(?:\s+(?:left|right|top|bottom|center),?)+$/u
+
+/**
+ * Tells whether an HTML element's `value` attribute is text a reader sees (a text-like `<input>`) rather than data a
+ * control sends (`radio`, `checkbox`, `<option>`, etc.).
+ *
+ * @param element - The HTML element holding the attribute.
+ * @returns Whether its `value` is shown prose.
+ */
+function isShownMarkupValue(element: {
+  localName: string
+  getAttribute(name: string): string | null
+}): boolean {
+  // Only an input shows its value directly as text
+  if (element.localName !== 'input') {
+    return false
+  }
+  const type = (element.getAttribute('type') ?? 'text').toLowerCase()
+  return !NON_TEXT_INPUT_TYPES.has(type)
+}
+
+/**
+ * Tells whether a JSX attribute is a `value` or `defaultValue` on a text-like `<input>` element.
+ *
+ * @param attribute - The JSX attribute node.
+ * @returns Whether its string literal is shown prose.
+ */
+function isShownJsxInputValue(attribute: ts.JsxAttribute): boolean {
+  const element = attribute.parent.parent
+  // Only an <input> element shows its value directly as text
+  if (
+    !ts.isJsxOpeningLikeElement(element) ||
+    element.tagName.getText() !== 'input'
+  ) {
+    return false
+  }
+  const typeAttr = element.attributes.properties.find(
+    (prop): prop is ts.JsxAttribute =>
+      ts.isJsxAttribute(prop) && prop.name.getText() === 'type',
+  )
+  const typeValue =
+    typeAttr?.initializer !== undefined &&
+    ts.isStringLiteral(typeAttr.initializer)
+      ? typeAttr.initializer.text.toLowerCase()
+      : 'text'
+  return !NON_TEXT_INPUT_TYPES.has(typeValue)
+}
 
 /**
  * Lists what a reader sees or hears of a fragment of markup: its text (not the text of a `<style>` or a `<script>`),
@@ -93,13 +175,22 @@ function shownInMarkup(markup: string, options: ShownOptions): string[] {
     .filter((element) => !CODE_ELEMENTS.has(element.localName))
     .flatMap((element) =>
       [...element.attributes]
-        .filter(
-          (attribute) =>
-            (SHOWN_ATTRIBUTES.has(attribute.name) ||
-              paintedAttributes.has(attribute.name)) &&
-            // The prose read leaves out what an input sends
-            !(options.isProse && DATA_ATTRIBUTES.has(attribute.name)),
-        )
+        .filter((attribute) => {
+          // A rule that paints the attribute with `attr()` shows its value to the reader
+          if (paintedAttributes.has(attribute.name)) {
+            return true
+          }
+          // Otherwise only shown attributes are read
+          if (!SHOWN_ATTRIBUTES.has(attribute.name)) {
+            return false
+          }
+          // The prose read keeps `value` on text inputs and leaves out what other controls send
+          return (
+            !options.isProse ||
+            !DATA_ATTRIBUTES.has(attribute.name) ||
+            isShownMarkupValue(element)
+          )
+        })
         .map((attribute) => attribute.value ?? ''),
     )
   // The text of the document, but not what a style sheet or a script holds
@@ -167,9 +258,10 @@ function textOfNode(node: ts.Node): string | undefined {
 }
 
 /**
- * Tells whether a string of a module is a sentence or a label that a reader reads: it begins with a capital, holds a
- * space and no brace (a semicolon is a sentence's mark too: "Left pushes it to the edge; Centre puts it in the middle.").
- * A list of class names, a CSS rule, a path and a single word of the code are no prose.
+ * Tells whether a string of a module is a sentence or a label that a reader reads: either it begins with a capital,
+ * holds a space and no brace (a semicolon is a sentence's mark too: "Left pushes it to the edge; Centre puts it in the
+ * middle."), or it is a lower-case phrase of plain words (`'grayscale view'`) that is neither a class list nor a CSS
+ * position value. A list of class names, a CSS rule, a path and a single word of the code are no prose.
  *
  * @param words - A string of a module.
  * @returns Whether it is prose.
@@ -177,11 +269,21 @@ function textOfNode(node: ts.Node): string | undefined {
  * @example
  * ```ts
  * isProseString('The slow clock of the harbor') // => true
+ * isProseString('grayscale view') // => true
  * isProseString('flex items-center gap-2') // => false
  * ```
  */
 function isProseString(words: string): boolean {
-  return /^[A-Z][^{}]*\s[^{}]*$/u.test(words.trim()) && !words.includes('=>')
+  const trimmed = words.trim()
+  // A capitalised sentence or label with at least two words
+  if (/^[A-Z][^{}]*\s[^{}]*$/u.test(trimmed) && !trimmed.includes('=>')) {
+    return true
+  }
+  // A lower-case multi-word phrase of plain words (no Tailwind class tokens or CSS positions)
+  return (
+    /^[a-z][a-z'’,]*(?:\s+[a-z][a-z'’,]*)+$/u.test(trimmed) &&
+    !CSS_POSITION_WORDS.test(trimmed)
+  )
 }
 
 /**
@@ -218,15 +320,19 @@ function isProseNode(node: ts.Node, words: string): boolean {
   if (ts.isJsxText(node)) {
     return !isInsideCodeElement(node)
   }
-  // The value of a JSX attribute stands for a reader only when it is one of the shown attributes
+  // The value of a JSX attribute stands for a reader only when it is one of the shown attributes (or a text input value)
   if (ts.isJsxAttribute(node.parent)) {
     const name = node.parent.name.getText()
-    return SHOWN_ATTRIBUTES.has(name) && !DATA_ATTRIBUTES.has(name)
+    // A text input's `value` or `defaultValue` is shown to the reader
+    if (DATA_ATTRIBUTES.has(name)) {
+      return isShownJsxInputValue(node.parent)
+    }
+    return SHOWN_ATTRIBUTES.has(name)
   }
-  // The `label` of a choice in a list of data (`{ value: 'centre', label: 'Centre' }`) is one word that a reader reads
+  // A prose property in a list of data (`{ value: 'centre', label: 'Centre' }`) is read even as one word or lower case
   if (
     ts.isPropertyAssignment(node.parent) &&
-    node.parent.name.getText() === 'label'
+    PROSE_PROPERTIES.has(node.parent.name.getText())
   ) {
     return !isInsideCodeElement(node)
   }

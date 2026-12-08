@@ -176,3 +176,83 @@ test('digits keep their own widths outside a table, a time element and a data-nu
     '600 normal': { ones: 161.5, zeros: 320.5 },
   })
 })
+
+test('digits stand in one width inside a specimen tabular-nums element and differ outside it', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto('/specimens/file-upload--drop-and-paste')
+  await expect(page.locator('html')).toHaveAttribute('data-specimen-ready', '')
+
+  // Act
+  const measured = await page.evaluate(async () => {
+    const host = document.createElement('div')
+    host.style.cssText =
+      'position:absolute;top:0;left:-9999px;white-space:nowrap;font-size:100px;font-weight:500;text-rendering:geometricPrecision'
+    const makePair = (
+      className: string,
+    ): [HTMLSpanElement, HTMLSpanElement] => {
+      const wrap = document.createElement('div')
+      wrap.className = className
+      const ones = document.createElement('span')
+      ones.textContent = '11111'
+      const zeros = document.createElement('span')
+      zeros.textContent = '00000'
+      wrap.append(ones, ' ', zeros)
+      host.append(wrap)
+      return [ones, zeros]
+    }
+    const [tabOnes, tabZeros] = makePair('tabular-nums')
+    const [plainOnes, plainZeros] = makePair('')
+    document.body.append(host)
+    host.getBoundingClientRect()
+    await document.fonts.ready
+    const widthOf = (element: HTMLSpanElement): number =>
+      Math.round(element.getBoundingClientRect().width * 100) / 100
+    const result = {
+      tabular: { ones: widthOf(tabOnes), zeros: widthOf(tabZeros) },
+      plain: { ones: widthOf(plainOnes), zeros: widthOf(plainZeros) },
+    }
+    host.remove()
+    return result
+  })
+
+  // Assert
+  expect(measured.tabular.ones).toBe(measured.tabular.zeros)
+  expect(measured.plain.ones).toBeLessThan(measured.plain.zeros)
+})
+
+test('file upload Uploading N% keeps one width across two-digit percentages', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto('/specimens/file-upload--drop-and-paste')
+  await expect(page.locator('html')).toHaveAttribute('data-specimen-ready', '')
+
+  // Act
+  const widths = await page.evaluate(async () => {
+    await document.fonts.ready
+    const statusLine = document.querySelector('[data-status-line]')
+    // The specimen renders at least one status line in its state key
+    if (!(statusLine instanceof HTMLElement)) {
+      return []
+    }
+    const probe = document.createElement('span')
+    probe.className = statusLine.className
+    probe.style.cssText =
+      'position:absolute;top:0;left:-9999px;display:inline-block;white-space:nowrap'
+    document.body.append(probe)
+    const values = [10, 11, 20, 40, 60, 80, 99].map((percent) => {
+      probe.textContent = `Uploading ${String(percent)}%`
+      return Math.round(probe.getBoundingClientRect().width * 100) / 100
+    })
+    probe.remove()
+    return values
+  })
+
+  // Assert
+  expect(widths).toHaveLength(7)
+  expect(new Set(widths).size).toBe(1)
+})

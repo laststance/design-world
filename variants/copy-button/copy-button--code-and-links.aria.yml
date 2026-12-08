@@ -1,6 +1,4 @@
 - main:
-  - heading "Copy button" [level=1]
-  - paragraph: "Press a copy button: it shows copying, then Copied, and a line under it says so. Switch on the block to see a refusal, which selects the text so that you can copy it by hand."
   - region "Try it":
     - switch "Pretend the browser blocks the clipboard"
     - text: Pretend the browser blocks the clipboard

@@ -237,6 +237,7 @@ export default function CodeAndLinks(): ReactElement {
   return (
     <AppScreen>
       <PopupDemoPage
+        hideHeadWhenFramed
         lead="Press a copy button: it shows copying, then Copied, and a line under it says so. Switch on the block to see a refusal, which selects the text so that you can copy it by hand."
         states={NAMED_STATES}
         statesIntro={STATES_INTRO}

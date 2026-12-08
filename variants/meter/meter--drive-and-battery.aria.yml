@@ -1,6 +1,4 @@
 - main:
-  - heading "Meter" [level=1]
-  - paragraph: A meter shows a value on a fixed scale and is only read. Move the slider, then switch which end of the range is the good one.
   - text: Good is
   - radiogroup "Good is":
     - radio "Low (a drive)" [checked]

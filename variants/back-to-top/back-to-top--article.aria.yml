@@ -1,6 +1,4 @@
 - main:
-  - heading "Back to top" [level=1]
-  - paragraph: Scroll the article. After one screen of it, a button appears in the corner that takes you back to the start.
   - region "The article":
     - region "Article, scrollable":
       - article:

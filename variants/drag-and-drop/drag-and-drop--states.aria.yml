@@ -30,7 +30,7 @@
         - paragraph: The grip brightens and the pointer shows an open hand. A touch screen has no hover.
       - listitem:
         - heading "Focus" [level=3]
-        - paragraph: "The grip is a button, so the keyboard reaches it: Tab to one and a white outline stands off it. Space picks the row up."
+        - paragraph: "The grip is a button, so the keyboard reaches it: Tab to one and a white outline frames it inside the row. Space picks the row up."
       - listitem:
         - heading "Picked up" [level=3]
         - paragraph: The row lifts with a shadow and a tilt, and says so in a word. Its slot stays open as a dashed box so that the list does not jump.

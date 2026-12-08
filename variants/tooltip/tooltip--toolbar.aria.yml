@@ -9,8 +9,8 @@
       - button "Share" [disabled]
     - button "Save note"
     - button "Reset"
-    - paragraph: The dashed box is the edge. A tooltip that would cross it opens on the other side.
     - button "Archive"
+    - paragraph: The dashed box is the edge. A tooltip that would cross it opens on the other side.
     - button "Trash"
     - status: "Last press: Nothing pressed yet. A touch screen shows no tooltip: this line says what each tap did."
   - region "States":

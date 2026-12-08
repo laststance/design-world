@@ -91,7 +91,7 @@ export default function InputStates(): ReactElement {
   return (
     <AppScreen>
       <div className={PAGE_COLUMN_CLASS}>
-        <header>
+        <header data-specimen-head="">
           <p className={EYEBROW_CLASS}>Input states</p>
           <h1 className="text-2xl font-semibold text-neutral-50">Hover</h1>
           <p

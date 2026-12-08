@@ -37,7 +37,7 @@
               <li><a class="lk" href="#sp-top">About</a></li>
             </ul>
             <a class="lk cta" href="#sp-top">Visit</a>
-            <details class="menu">
+            <details data-layout-motion="grid-template-rows" class="menu">
               <summary><i></i>Menu</summary>
               <ul class="sheet">
                 <li>
@@ -791,12 +791,14 @@
   .sp .fn .mbtn.open i::after {
     transform: translateY(-3px) rotate(-45deg);
   }
-  .sp .fn .sheet {
+  .sp .fn .menu::details-content {
     position: absolute;
     top: calc(100% + 8px);
     right: 0;
     left: 0;
     z-index: 4;
+  }
+  .sp .fn .sheet {
     display: grid;
     gap: 2px;
     padding: 10px;
@@ -859,7 +861,7 @@
     }
     .sp .fn .menu summary i::before,
     .sp .fn .menu summary i::after {
-      transition: transform 0.18s ease;
+      transition: transform 200ms ease-out;
     }
     .sp .fn .menu[open] .sheet {
       animation: fn-sheet-in 0.18s ease-out;
@@ -996,6 +998,27 @@
         border-color 150ms ease-out,
         box-shadow 150ms ease-out,
         color 150ms ease-out;
+    }
+  }
+
+  /* Fold (DESIGN.md, "Motion and place in a specimen"): a <details> folds on a grid track over 200ms, one step under reduce, with room for focus rings. */
+  details::details-content {
+    display: grid;
+    grid-template-rows: 0fr;
+  }
+  details[open]::details-content {
+    grid-template-rows: 1fr;
+  }
+  details > :not(summary) {
+    min-height: 0;
+    overflow: clip;
+    overflow-clip-margin: 6px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    details::details-content {
+      transition:
+        grid-template-rows 200ms ease-out,
+        content-visibility 200ms allow-discrete;
     }
   }
 </style>
