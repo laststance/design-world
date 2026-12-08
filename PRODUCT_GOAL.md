@@ -7,6 +7,8 @@ It cuts every step that waits on the owner (drafts, `checked`, `lastSeen`, the r
 spec ledger). `CLAUDE.md`, the spec ledger and the code still describe those steps as of this commit; where they and
 this goal disagree, this goal is the newer word.
 
+Amended on 2026-12-08 at the owner's request: a version ships only when no GitHub issue is open (the last line of "Proof").
+
 ```text
 design-world を「よく見るアレの名前が全部わかる辞典」として v99 まで作り切って、毎 version 本番に出せ。
 次の一切れではない。
@@ -108,6 +110,8 @@ entry 2、variant 4、12 area のうち 1、全部 draft。inventory なし。
   （英語と日本語が半分ずつ）。Search の上位 3 件に正解が入る率 95% 以上。結果は repo に置く。
 - 本番の sitemap の全 URL が 200。pnpm verify が exit 0。main の全 workflow が green。
 - CHANGELOG に version ごとの entry 数、足した名前、4 つの review の指摘数がある。
+- tag の時点で GitHub の open issue が 0。issue は直して pull request の Closes で閉じる。
+  人、owner の判断、金が要って直せないものだけ、理由と証拠を issue に書いて閉じる。
 全部は無理なら偽るな: 全 gate が green の最後の version で止めて、
 version 番号、area ごとの entry 数、inventory の残り、何が次を止めているかの証拠を出せ。
 ```
