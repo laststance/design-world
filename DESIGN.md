@@ -2289,7 +2289,10 @@ rules stand under `@media not (any-pointer: coarse)`, so that a laptop with a to
   1023, 1279 and 1280 with the disclosure open, where the rail changes places; `touch.spec.ts` wants 44px of a finger on
   every page, and `tests/site/page-rail-touch.spec.ts` on the rail's rows with the disclosure open, which a closed
   disclosure hides from a scan. `tests/site/search-dialog.spec.ts` does the same for the search dialog in each of its
-  states at 768 and 1280.
+  states at 768 and 1280. Where a static specimen hides a radio or check box with `.sp input.vh { pointer-events: none }`
+  and lets one or more live `<label>` elements draw the choice, `tests/site/hit-area.ts` measures each live label
+  independently (issue #406); a choice row that sets `min-width: max-content` keeps `max(44px, …)` in its `flex-basis`
+  (or `min-width: 44px` on fixed-width icons) so short labels stay 44px wide.
 
 ## Radii
 

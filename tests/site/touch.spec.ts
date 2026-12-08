@@ -521,6 +521,35 @@ test('on a phone the scan measures a hidden checkbox by its label: a label 20 px
   ])
 })
 
+test('on a phone the scan measures a pointer-none specimen input by each live label that draws it: a 30 px choice fails and a 44 px choice passes', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setContent(`
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+      .sp input.vh { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
+      .sp label { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 80px; }
+    </style>
+    <body style="margin: 0">
+      <main class="sp">
+        <label style="height: 30px"><input class="vh" type="radio" name="g" id="r1" checked>Small</label>
+        <label style="height: 44px"><input class="vh" type="radio" name="g" id="r2">Large</label>
+        <label for="r1" style="height: 44px">Also large</label>
+      </main>
+    </body>`)
+
+  // Act
+  const areas = await measureHitAreas(page.locator('html'))
+
+  // Assert
+  expect(areas.map((area) => [area.hit.height, area.isEnough])).toEqual([
+    [30, false],
+    [44, true],
+    [44, true],
+  ])
+})
+
 test('on a phone the scan leaves out what no finger presses: a picture of a small button, a link out of the screen, a link that takes no press and a disabled button', async ({
   page,
 }) => {
