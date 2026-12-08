@@ -193,7 +193,7 @@ test('the specimen opens on the example: its query line, its chips, its three re
   expect(chipWords()).toEqual([
     'design',
     'system',
-    '“focus ring”',
+    '"focus ring"',
     'button OR link',
     'not modal',
     'from @ana',
@@ -285,7 +285,7 @@ test('editing the query line fills the form in, and Enter writes the line in its
   expect(enter.defaultPrevented).toBe(true)
   expect(line.value).toBe('"dark mode" #dark lang:en min-likes:5')
   expect(chipWords()).toEqual([
-    '“dark mode”',
+    '"dark mode"',
     '#dark',
     'in English',
     '5+ likes',

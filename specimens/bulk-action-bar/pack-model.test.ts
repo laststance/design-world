@@ -269,7 +269,7 @@ test('the toolbar chip names the search and the shelf that a count belongs to, a
   const context = filterContextOf(both)
 
   // Assert
-  expect(context).toBe('“oak” on Alder shelf')
+  expect(context).toBe('"oak" on Alder shelf')
   expect(filterContextOf(initialPackState())).toBeNull()
   expect(filterContextOf(after({ type: 'source', source: 'birch' }))).toBe(
     'Birch shelf',

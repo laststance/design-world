@@ -62,22 +62,23 @@ export const EMPTY_HINT_CLASS =
 
 /** The panel above the canvas that names the state and says each change. */
 export const STATUS_PANEL_CLASS =
-  'min-h-24 rounded-lg border border-white/10 bg-neutral-900 px-3 py-2 sm:min-h-20'
+  'min-h-[4.25rem] rounded-lg border border-white/10 bg-neutral-900 px-2.5 py-1.5 sm:min-h-20 sm:px-3 sm:py-2'
 
-/** A row of the toolbar's controls: they wrap on a phone. */
-export const TOOLBAR_GROUP_CLASS = 'flex flex-wrap items-center gap-2'
+/** A row of the toolbar's controls: compact single rows on narrow phones so the canvas stays above the fold. */
+export const TOOLBAR_GROUP_CLASS =
+  'flex flex-wrap items-center gap-1.5 max-sm:w-full sm:gap-2'
 
 /** A toolbar button that holds only a sign (a minus or a plus): square, so a finger has its 44 px target each way. */
 export const SIGN_BUTTON_CLASS =
-  'min-w-10 any-pointer-coarse:min-w-11 text-base disabled:cursor-not-allowed disabled:opacity-50'
+  'min-w-10 any-pointer-coarse:min-w-11 max-sm:px-0 text-base disabled:cursor-not-allowed disabled:opacity-50'
 
-/** A toolbar button of words: it dims while it has nothing to act on. */
+/** A toolbar button of words: compact on narrow screens so each toolbar group fits one row, dimmed while disabled. */
 export const WORD_BUTTON_CLASS =
-  'max-[30rem]:grow disabled:cursor-not-allowed disabled:opacity-50'
+  'whitespace-nowrap max-sm:grow max-sm:px-1.5 max-sm:text-xs disabled:cursor-not-allowed disabled:opacity-50'
 
 /** The zoom level between the two signs. */
 export const ZOOM_LEVEL_CLASS =
-  'min-w-14 text-center text-sm font-medium text-neutral-50 tabular-nums'
+  'min-w-10 text-center text-xs font-medium text-neutral-50 tabular-nums sm:min-w-14 sm:text-sm'
 
 /** What every pinned sample of an object shares with a real one: its size, border and text. */
 export const SAMPLE_NOTE_BASE_CLASS =

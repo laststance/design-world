@@ -439,7 +439,7 @@ function oneLabel(isSet: boolean, label: string): string[] {
 /** The words of each field's chips, from a query: one label for each term, none for a field that asks for nothing. */
 const CHIP_LABELS: Readonly<Record<FieldName, (query: Query) => string[]>> = {
   all: (query) => [...query.all],
-  phrase: (query) => oneLabel(query.phrase !== '', `“${query.phrase}”`),
+  phrase: (query) => oneLabel(query.phrase !== '', `"${query.phrase}"`),
   // The OR group is one filter, so it is one chip
   any: (query) => oneLabel(query.any.length > 0, query.any.join(' OR ')),
   none: (query) => query.none.map((word) => `not ${word}`),

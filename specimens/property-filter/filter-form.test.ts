@@ -280,7 +280,7 @@ test('every applied filter is a chip, in the order of the form, and the OR words
   expect(chips.map((chip) => chip.label)).toEqual([
     'design',
     'system',
-    '“focus ring”',
+    '"focus ring"',
     'button OR link',
     'not modal',
     '#a11y',
@@ -355,7 +355,7 @@ test('removing the chip of a single field empties that field only, and a field w
 
   // Act
   const after = removeChip(form, chipOf(form, 'from @ana'))
-  const afterPhrase = removeChip(form, chipOf(form, '“focus ring”'))
+  const afterPhrase = removeChip(form, chipOf(form, '"focus ring"'))
 
   // Assert
   expect(after).toEqual({ ...form, from: '' })

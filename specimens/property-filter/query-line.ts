@@ -162,7 +162,7 @@ function takeKeyed(draft: Draft, piece: string): string | null {
   const filter = KEYED_FILTERS[key]
   // A key the form has no field for is named, with the keys that exist
   if (filter === undefined) {
-    return `“${key}:” is not a filter. Use ${Object.keys(KEYED_FILTERS).join(', ')}.`
+    return `"${key}:" is not a filter. Use ${Object.keys(KEYED_FILTERS).join(', ')}.`
   }
   // Each filter fills one field, so a second one has nowhere to go
   if (draft.keyed.has(filter.field)) {
@@ -260,7 +260,7 @@ function takeBare(draft: Draft, piece: string): string | null {
   }
   // Anything else must be a word
   if (!WORD.test(piece)) {
-    return `“${piece}” is not a word. Use letters, digits and the marks _ ' . -`
+    return `"${piece}" is not a word. Use letters, digits and the marks _ ' . -`
   }
   draft.all.push(piece)
   return null

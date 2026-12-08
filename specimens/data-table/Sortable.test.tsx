@@ -190,7 +190,7 @@ test('the search box narrows the rows and counts them, and a search that matches
   expect(
     container.querySelector('[data-message="empty"] h2')?.textContent,
   ).toBe('No files match')
-  expect(liveWords()).toBe('No files match “zzz”.')
+  expect(liveWords()).toBe('No files match "zzz".')
   expect(container.querySelector('[data-table-states]')?.textContent).toBe(
     'Empty',
   )

@@ -64,7 +64,7 @@ test('the specimen starts with the example in the form and the query line, its t
   expect(view.chips.map((chip) => chip.label)).toEqual([
     'design',
     'system',
-    '“focus ring”',
+    '"focus ring"',
     'button OR link',
     'not modal',
     'from @ana',

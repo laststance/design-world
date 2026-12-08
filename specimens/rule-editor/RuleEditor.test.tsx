@@ -352,7 +352,7 @@ test('choosing an operator changes the sentence and the files that match', async
 
   // Assert
   expect(sentenceText()).toBe(
-    'Show files that match all of the following: Name begins with “report”.',
+    'Show files that match all of the following: Name begins with "report".',
   )
   expect(resultCount()).toBe('1 of 14')
 })
@@ -402,7 +402,7 @@ test('typing words into a Name row filters the files and rewrites the sentence',
   expect(resultCount()).toBe('2 of 14')
   expect(statusText()).toBe('2 of 14 files match.')
   expect(sentenceText()).toBe(
-    'Show files that match all of the following: Name contains “sheet”.',
+    'Show files that match all of the following: Name contains "sheet".',
   )
 })
 

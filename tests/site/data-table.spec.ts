@@ -263,7 +263,7 @@ test('typing in the search box narrows the rows to the files whose name or kind 
   await expect(page.locator('[data-summary]')).toHaveText(
     '3 of 30 files match · Not sorted',
   )
-  await expect(liveRegion(page)).toHaveText('3 files match “plan”.')
+  await expect(liveRegion(page)).toHaveText('3 files match "plan".')
   await expect(page.locator('[data-page-range]')).toHaveText(
     'Showing 1 to 3 of 3 files',
   )
@@ -283,7 +283,7 @@ test('a status chip keeps one status, a second press on it takes the filter off,
   await page.getByLabel('Search files').fill('plan')
   const draftPlans = await rowNames(page)
   await expect(liveRegion(page)).toHaveText(
-    '2 files match “plan” with status Draft.',
+    '2 files match "plan" with status Draft.',
   )
   await draft.click()
 
@@ -313,7 +313,7 @@ test('a search that matches nothing shows the empty state with a way to clear th
     page.getByRole('heading', { name: 'No files match' }),
   ).toBeVisible()
   const rowsWhileEmpty = await rowNames(page)
-  await expect(liveRegion(page)).toHaveText('No files match “zzz”.')
+  await expect(liveRegion(page)).toHaveText('No files match "zzz".')
   await expect(page.locator('[data-table-states]')).toHaveText('Empty')
   await expect(page.locator('[data-page-range]')).toHaveText('No files to show')
   await page
@@ -461,7 +461,7 @@ test('a filter deselects the selected rows it hides, and the live region counts 
     '1 selected',
   )
   await expect(liveRegion(page)).toHaveText(
-    '3 files match “plan”. 2 files selected were hidden and deselected.',
+    '3 files match "plan". 2 files selected were hidden and deselected.',
   )
 })
 

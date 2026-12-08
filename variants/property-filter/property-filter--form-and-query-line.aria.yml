@@ -19,8 +19,8 @@
         - text: system
         - button "Remove system"
       - listitem:
-        - text: “focus ring”
-        - button "Remove “focus ring”"
+        - text: "\"focus ring\""
+        - button "Remove \"focus ring\""
       - listitem:
         - text: button OR link
         - button "Remove button OR link"

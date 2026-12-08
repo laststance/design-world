@@ -184,7 +184,7 @@ test('the specimen opens on an example: its query line, seven chips, three resul
   expect(await chipWords(page)).toEqual([
     'design',
     'system',
-    '“focus ring”',
+    '"focus ring"',
     'button OR link',
     'not modal',
     'from @ana',
@@ -232,7 +232,7 @@ test('filling the words, phrase, OR words, minus word, account and day writes th
   expect(await chipWords(page)).toEqual([
     'design',
     'system',
-    '“focus ring”',
+    '"focus ring"',
     'button OR link',
     'not modal',
     'from @ana',
@@ -257,7 +257,7 @@ test('filling every field writes every kind of piece into the query line, in the
   expect(await chipWords(page)).toEqual([
     'link',
     'button',
-    '“focus ring”',
+    '"focus ring"',
     'looks OR still',
     'not modal',
     '#a11y',
@@ -338,7 +338,7 @@ test('editing the query line fills the form in: a phrase, a tag, a language, a c
   await expect(fieldOf(page, 'All of these words')).toHaveValue('')
   await expect(fieldOf(page, 'From this account')).toHaveValue('')
   expect(await chipWords(page)).toEqual([
-    '“dark mode”',
+    '"dark mode"',
     '#dark',
     'in English',
     '5+ likes',
@@ -437,7 +437,7 @@ test('removing a chip takes its filter out of the form and the line, and focus g
   expect(await chipWords(page)).toEqual([
     'design',
     'system',
-    '“focus ring”',
+    '"focus ring"',
     'button OR link',
     'from @ana',
     'since 2026-01-01',
@@ -1409,7 +1409,7 @@ test.describe('with a touch screen', () => {
     expect(await chipWords(page)).toEqual([
       'design',
       'system',
-      '“focus ring”',
+      '"focus ring"',
       'button OR link',
       'from @ana',
       'to @bo',
