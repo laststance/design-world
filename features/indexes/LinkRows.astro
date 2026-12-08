@@ -20,7 +20,7 @@
  * </LinkRows>
  * ```
  */
-import { NOTHING_PUBLISHED } from './index-lists.ts'
+import { linkRowLayouts, NOTHING_PUBLISHED } from './index-lists.ts'
 
 interface Props {
   /** The rows: what each links to, and the words under its title. */
@@ -47,15 +47,16 @@ interface Props {
 }
 
 const { rows, columns = 1 } = Astro.props
+const items = linkRowLayouts(rows, columns)
 ---
 
 <div class="not-prose">
-  {rows.length > 0 ? (
+  {items.length > 0 ? (
     <>
       <slot name="lead" />
       <ul class="link-rows" data-columns={columns}>
-        {rows.map((row) => (
-          <li>
+        {items.map(({ row, rowStyle, isFirstRow }) => (
+          <li data-first-row={isFirstRow ? '' : undefined} style={rowStyle}>
             {/* The words alone are shared with the page: the link, whose target is the whole row, takes a press always */}
             <a
               href={row.address}
@@ -220,18 +221,22 @@ const { rows, columns = 1 } = Astro.props
     line-height: 1.5;
   }
 
-  /* Two columns of rows from 48rem: the list's rule stands above each column's first row, and each row keeps its rule
-     under it, so that a column reads as a list of its own. The gap between the columns keeps the lifted shade of one
-     row from touching the next. */
+  /* Balanced columns of rows from 48rem (`linkRowLayouts`, twelve columns): 13 areas stand 3, 3, 3, 2 and 2 so none
+     stands alone on the last row. The list's rule stands above every item of the first row (`data-first-row`), and each
+     row keeps its rule under it, so that every column reads as a list of its own. */
   @media (min-width: 48rem) {
     .link-rows[data-columns='2'] {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(12, minmax(0, 1fr));
       column-gap: var(--space-24);
       border-top: 0;
     }
 
-    .link-rows[data-columns='2'] li:nth-child(-n + 2) {
+    .link-rows[data-columns='2'] li {
+      grid-column: span var(--row-span, 6);
+    }
+
+    .link-rows[data-columns='2'] li[data-first-row] {
       border-top: 1px solid var(--line);
     }
   }

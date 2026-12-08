@@ -29,6 +29,12 @@ interface NamedIdeaCard {
   readonly says: string
 }
 
+/** How many characters of three opening link labels fit comfortably on one 768px row before stacking to 64rem. */
+const THREE_LINK_TABLET_MAX_CHARS = 60
+
+/** How the opening link pills arrange across widths so no system ever wraps three pills into two and one. */
+type OpeningLinksLayout = 'pair' | 'stack-md' | 'stack-lg'
+
 /** Everything a system page shows, worked out before it renders. */
 interface SystemPageView {
   readonly system: System
@@ -38,10 +44,14 @@ interface SystemPageView {
   readonly facts: readonly string[]
   /** The first official pages, as pills under the opening. */
   readonly openingLinks: readonly OpeningLink[]
+  /** When the opening link pills switch from one-per-row to a horizontal row (`pair`, `stack-md`, `stack-lg`). */
+  readonly openingLinksLayout: OpeningLinksLayout
   /** The pills of the floating navigation, in the order of the page's sections. */
   readonly sectionLinks: readonly SectionLink[]
   readonly principles: readonly NamedIdeaCard[]
   readonly tokens: readonly NamedIdeaCard[]
+  /** Character length of the longest unbroken token name, used to keep token cards wide enough at 768px. */
+  readonly longestTokenWord: number
   /** "3 principles". */
   readonly principleCount: string
   /** "4 token families". */
@@ -54,6 +64,60 @@ interface SystemPageView {
   readonly sourceSection: SourceSection
   /** Where "Report a problem" leads: a new issue with this page's address filled in. */
   readonly reportProblemAddress: string
+}
+
+/**
+ * Cuts a token name at camelCase word boundaries and after code delimiters (`.`, `-`, `_`, `/`, `(`, `:`), so a long
+ * identifier breaks cleanly between parts instead of inside a word when a narrow screen forces a wrap.
+ *
+ * `SystemPage.astro` places a `<wbr>` after each part inside a token card's `<code>` heading.
+ *
+ * @param name - The token family's name as the system file writes it.
+ * @returns The parts in order; joining them gives back `name` unchanged.
+ *
+ * @example
+ * ```ts
+ * tokenNameParts('DLSNumericStepperStyle') // => ['DLS', 'Numeric', 'Stepper', 'Style']
+ * tokenNameParts('md.ref.*') // => ['md.', 'ref.', '*']
+ * ```
+ */
+export function tokenNameParts(name: string): string[] {
+  return name
+    .split(/(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])|(?<=[.\-_/(:])/u)
+    .filter((part) => part.length > 0)
+}
+
+/**
+ * Finds the character length of the longest whitespace-delimited word across a list of token cards.
+ *
+ * @param tokens - The system's token cards.
+ * @returns Length of the longest unbroken token word; `0` when the list is empty.
+ */
+function longestTokenWordOf(tokens: readonly NamedIdeaCard[]): number {
+  return tokens.reduce((longest, token) => {
+    const widest = token.name
+      .split(/\s+/u)
+      .reduce((max, word) => Math.max(max, word.length), 0)
+    return Math.max(longest, widest)
+  }, 0)
+}
+
+/**
+ * Chooses when a system's opening link pills stand in one row versus stacked one per row, so three pills never wrap
+ * into two and one on phones or tablets.
+ *
+ * @param links - The opening links shown under the facts.
+ * @returns `pair` for two links, `stack-lg` when three long links need 64rem, or `stack-md` for three normal links.
+ */
+function openingLinksLayoutOf(
+  links: readonly OpeningLink[],
+): OpeningLinksLayout {
+  // Two pills never wrap into two and one; stack them only on narrow phones
+  if (links.length <= 2) {
+    return 'pair'
+  }
+  const totalChars = links.reduce((sum, link) => sum + link.label.length, 0)
+  return totalChars > THREE_LINK_TABLET_MAX_CHARS ? 'stack-lg' : 'stack-md'
 }
 
 /**
@@ -103,6 +167,9 @@ export function systemPageView(
   // The Atlas section stands only where the system has a name for an entry
   const atlasLink: SectionLink[] =
     atlasNames.length > 0 ? [{ label: 'Atlas', href: '#atlas' }] : []
+  const openingLinks = system.read
+    .slice(0, OPENING_LINK_COUNT)
+    .map(({ title, url }) => ({ label: title, url }))
   return {
     system,
     kicker: `System · ${system.maker}`,
@@ -112,9 +179,8 @@ export function systemPageView(
       ...(atlasNames.length > 0 ? [`${atlasCount} in the Atlas`] : []),
       sourceCount,
     ],
-    openingLinks: system.read
-      .slice(0, OPENING_LINK_COUNT)
-      .map(({ title, url }) => ({ label: title, url })),
+    openingLinks,
+    openingLinksLayout: openingLinksLayoutOf(openingLinks),
     sectionLinks: [
       { label: 'Overview', href: '#overview' },
       { label: 'Principles', href: '#principles' },
@@ -124,6 +190,7 @@ export function systemPageView(
     ],
     principles: system.principles,
     tokens: system.tokens,
+    longestTokenWord: longestTokenWordOf(system.tokens),
     principleCount,
     tokenCount,
     atlasNames,

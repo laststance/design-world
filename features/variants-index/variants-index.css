@@ -45,16 +45,29 @@
   gap: var(--space-8);
 }
 
-/* The toggle chosen is lighter and underlined: a mark of state that is not a colour alone. */
+/* Four chips on a phone wrap three and one ("Original" alone); two columns stand them two by two. */
+@media (width < 30rem) {
+  [data-variants-page] .variants-chips[data-chip-count='4'] {
+    display: grid;
+    grid-template-columns: repeat(2, max-content);
+    justify-items: start;
+  }
+}
+
+/* The toggle chosen is lighter and underlined: a mark of state that is not a colour alone. The underline stands on the
+   inline box that wraps both the label and its count so the line runs unbroken across the whole chip. */
 [data-variants-page] .variants-chip[aria-pressed='true'] {
   background: var(--line-2);
+}
+
+[data-variants-page] .variants-chip[aria-pressed='true'] .variants-chip-label {
   text-decoration: underline;
   text-decoration-thickness: 2px;
   text-underline-offset: 6px;
 }
 
 [data-variants-page] .variants-chip-count {
-  margin-left: var(--space-6);
+  padding-inline-start: var(--space-4);
   color: var(--fg-2);
   font-weight: 400;
 }

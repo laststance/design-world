@@ -294,3 +294,26 @@ test('has no group while no entry is published', () => {
   // Assert
   expect(groups).toEqual([])
 })
+
+test('emits balanced letter-column counts for every breakpoint so no letter stands alone on the last row', () => {
+  // Arrange
+  const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')
+  const catalog = buildCatalog({
+    contentFiles: [
+      ...INDEX_FILES,
+      entryFile('drawer', 'Drawer', 'components', [
+        '12 columns',
+        ...letters.map((letter) => `${letter} example`),
+      ]),
+    ],
+    variantFiles: [],
+  })
+
+  // Act
+  const { letterColumnsStyle } = aToZView(catalog)
+
+  // Assert
+  expect(letterColumnsStyle).toBe(
+    '--letters-5: 5; --letters-6: 6; --letters-11: 9; --letters-13: 9; --letters-18: 14',
+  )
+})

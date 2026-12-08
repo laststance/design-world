@@ -13,6 +13,7 @@ import {
   entriesInAreasLine,
   entryPageDirections,
   homeAreaRows,
+  linkRowLayouts,
   liveAreaLinks,
 } from './index-lists.ts'
 
@@ -413,4 +414,49 @@ test('an address with no slash is one part, and an address that ends in a slash 
 
   // Assert
   expect(parts).toEqual([['llms.txt'], ['/', 'atlas/']])
+})
+
+test('balances thirteen two-column link rows across three-wide and two-wide rows so no area stands alone on the last row', () => {
+  // Arrange
+  const rows = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm']
+
+  // Act
+  const twoColumn = linkRowLayouts(rows, 2)
+  const oneColumn = linkRowLayouts(rows.slice(0, 2), 1)
+
+  // Assert
+  expect(twoColumn.map(({ rowStyle }) => rowStyle)).toEqual([
+    '--row-span: 4',
+    '--row-span: 4',
+    '--row-span: 4',
+    '--row-span: 4',
+    '--row-span: 4',
+    '--row-span: 4',
+    '--row-span: 4',
+    '--row-span: 4',
+    '--row-span: 4',
+    '--row-span: 6',
+    '--row-span: 6',
+    '--row-span: 6',
+    '--row-span: 6',
+  ])
+  expect(twoColumn.map(({ isFirstRow }) => isFirstRow)).toEqual([
+    true,
+    true,
+    true,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+  ])
+  expect(oneColumn).toEqual([
+    { row: 'a', rowStyle: undefined, isFirstRow: false },
+    { row: 'b', rowStyle: undefined, isFirstRow: false },
+  ])
 })

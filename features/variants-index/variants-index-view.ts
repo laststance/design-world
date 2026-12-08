@@ -88,6 +88,36 @@ interface VariantsIndexView {
   readonly entryCount: number
 }
 
+/** The parts of a tile's meta line split into leading parts and the final pair kept together when wrapping. */
+interface MetaPartGroups {
+  readonly head: readonly string[]
+  readonly tail: readonly string[]
+}
+
+/**
+ * Splits a variant tile's meta parts into leading parts and the trailing pair (`origin` and `platform`), so that a
+ * narrow tile breaks after the area and keeps the last two parts together instead of stranding "web" or "mobile" alone
+ * on the second line.
+ *
+ * `VariantTileLink.astro` calls it while rendering each variant tile.
+ *
+ * @param parts - The meta parts of a tile (`[area, origin, platform]`).
+ * @returns Leading parts and the trailing pair kept on one line.
+ *
+ * @example
+ * ```ts
+ * metaPartGroups(['Components', 'original', 'web'])
+ * // => { head: ['Components'], tail: ['original', 'web'] }
+ * ```
+ */
+export function metaPartGroups(parts: readonly string[]): MetaPartGroups {
+  // Fewer than two parts have no trailing pair to group
+  if (parts.length < 2) {
+    return { head: parts, tail: [] }
+  }
+  return { head: parts.slice(0, -2), tail: parts.slice(-2) }
+}
+
 /**
  * Works out one variant as a tile: its still, its title and its one meta line, in a link to the variant's entry
  * opened on that variant.
