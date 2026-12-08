@@ -1638,13 +1638,13 @@ state them (`tests/site/hud-panel.spec.ts`, `menu-bar-extra.spec.ts`, `combobox.
   the stills read a settled page. A dialog is Base UI's and fades itself, so its `open` follows the state and is never
   `{state ? <Dialog /> : null}`. Under `reduce` each is one step. Proof: `tests/site/cookie-layers.spec.ts` (the
   opacity of the layer on every frame) and `specimens/cookie-consent-banner/NoticeMotion.test.tsx`.
-- **A `<details>` folds as a transition.** Its body is one box (`min-height: 0; overflow: hidden`) in a `::details-content`
-  that is a grid, and the track runs from `0fr` to `1fr` over 200ms with `content-visibility` allowed to change at the
-  end (`transition-behavior: allow-discrete`), so that the content stays drawn while it folds; the arrow turns over the
-  same 200ms and the rows below move with the body. A browser without `::details-content` keeps the instant fold. Under
-  `reduce` it is one step. Proof: `tests/site/review-set-f-found-designs.spec.ts` (the release notes: the height of an
-  opened release on every frame). The other specimens whose `<details>` still opens in one frame (45 files hold one with no
-  `::details-content` rule, some only as a picture in a key) are listed in issue #285.
+- **A `<details>` folds as a transition.** Its body is one box (`min-height: 0; overflow: clip; overflow-clip-margin: 6px;`
+  so focus rings inside it stay whole) in a `::details-content` that is a grid, and the track runs from `0fr` to `1fr` over
+  200ms with `content-visibility` allowed to change at the end (`transition-behavior: allow-discrete`), so that the content
+  stays drawn while it folds; the arrow turns over the same 200ms and the rows below move with the body. A browser without
+  `::details-content` keeps the instant fold. Under `reduce` it is one step. Proof: `specimen-rules.test.ts` (every static
+  specimen with a live non-empty `<details>` declares a `::details-content` transition), `tests/site/details-fold.spec.ts`
+  and `tests/site/review-set-f-found-designs.spec.ts` (the release notes: the height of an opened release on every frame).
 - **A state glyph that is swapped cross-fades.** Every drawing a state can take stays in the page in one cell, and the
   state's own is at full opacity; the box that carries it is one element in every state, so that its colour fades too.
 - **A control that is pressed again and again keeps its place.** A name that changes with each press (a month, a phase)
@@ -2215,9 +2215,11 @@ short one (the scan's `v1-scan-P02-2`, 66 pages; `tests/site/frame-fit.spec.ts`)
 - **Proof.** `tests/site/phone-overflow.spec.ts` opens every built page, the specimens' pages too, in a phone's window
   and names the element that reaches furthest on any page wider than its window; it puts a word of 90 characters into
   every kind of text above on a page of each kind, puts eight long tabs into the stage's row, and builds pages that are
-  wrong in one way each to show that the measure reports them (`lib/page-overflow.ts` holds the measure). The production
-  QA opens its 390px width the same way (`contextOptionsOf` in `scripts/production-qa.ts`): Chromium and WebKit with
-  `isMobile` and `hasTouch`, Firefox with `hasTouch` alone, which has no mobile mode.
+  wrong in one way each to show that the measure reports them (`lib/page-overflow.ts` holds the measure). `tests/site/touch.spec.ts`
+  takes the same overflow measure on every built page at the two tablet widths (768 and 1024px) with a touch screen, and
+  proves it fails on a page wider than 768px. The production QA opens its 390px width as a phone (Chromium and WebKit
+  with `isMobile` and `hasTouch`, Firefox with `hasTouch` alone, which has no mobile mode) and its 768px width as a
+  tablet (`hasTouch` in all three engines; `contextOptionsOf` in `scripts/production-qa.ts`).
 
 ## The pill
 
@@ -2289,7 +2291,10 @@ rules stand under `@media not (any-pointer: coarse)`, so that a laptop with a to
   1023, 1279 and 1280 with the disclosure open, where the rail changes places; `touch.spec.ts` wants 44px of a finger on
   every page, and `tests/site/page-rail-touch.spec.ts` on the rail's rows with the disclosure open, which a closed
   disclosure hides from a scan. `tests/site/search-dialog.spec.ts` does the same for the search dialog in each of its
-  states at 768 and 1280.
+  states at 768 and 1280. Where a static specimen hides a radio or check box with `.sp input.vh { pointer-events: none }`
+  and lets one or more live `<label>` elements draw the choice, `tests/site/hit-area.ts` measures each live label
+  independently (issue #406); a choice row that sets `min-width: max-content` keeps `max(44px, …)` in its `flex-basis`
+  (or `min-width: 44px` on fixed-width icons) so short labels stay 44px wide.
 
 ## Radii
 
@@ -2667,6 +2672,14 @@ has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-whi
   `tests/site/specimen-mouse-targets.spec.ts`. On 2026-12-06 the first sweep found 209 targets on 50 of 631 pages under 40px (issue #290): the shared class lists
   of the dialogs, the menus, the forms and the quiet button, and the lists of 20 specimens; this change and `FC2` (#306: the
   job log's line numbers and the week grid's half hours) close them all.
+- **A static specimen never uses `<details>` for a popup, a menu or a list of choices** (issues #366 and #369). A
+  `<details>` is an inline disclosure: Escape does not close it and picking an item leaves it open. A static specimen that
+  opens a popup, menu or choice list uses a native control (`<select>`), the Popover API (`popover="auto"` with
+  `popovertarget`), or a React specimen (`ContextMenuStates.tsx`). The three HUD panel toggles
+  (`hud-panel/settings-*.html`) hold empty `<details open>` elements with no list inside them as open-by-default toggles for
+  persistent tool surfaces (`tests/site/hud-panel.spec.ts`). Proof: `tests/site/details-fold.spec.ts` operates the live
+  popovers by keyboard (Enter opens, Escape closes with focus back on the trigger, and a pick closes where the pattern
+  closes on a pick).
 - **A box that only clips uses `overflow: clip`, never `overflow: hidden`** (issue #373). `overflow: hidden` makes a
   programmatic scroll container that silently scrolls out of shape when Tab focuses a control near an edge beside a
   decorative child that reaches past the box (a phone frame's glow, a banner's background sheets, a hero's wash, a
@@ -2792,9 +2805,11 @@ min-width: max-content`: the basis is huge under the row's own width, so that ea
   step stand with that control"), so that a variant of either form passes them (pr245-wd-3).
 - **The document sets its type as the site does.** The specimen's document draws letters in grey (`-webkit-font-smoothing:
 antialiased`, `-moz-osx-font-smoothing: grayscale`), breaks a heading in balance (`text-wrap-style: balance` on `h1`,
-  `h2` and `h3`) and a block of words with `pretty` (`p`, `li`, `dd`, `figcaption`, `blockquote`, `td`), at no
-  specificity, so that a specimen that sets its own wrap keeps it. Without them a Mac drew the specimen's light text on
-  dark in the heavier subpixel weight and a heading broke its last line on one word. Test:
+  `h2` and `h3`) and a block of words with `pretty` (`p`, `li`, `dd`, `blockquote`, `td`), at no specificity, so that a
+  specimen that sets its own wrap keeps it. `figcaption` is left at `auto`: a caption is a short label rather than a
+  paragraph, and under load Chromium lays a `figcaption` with `pretty` inside a grid or flex track out two ways
+  (`aspect-ratio-box--states` flipped 14 of 96 parallel loads, #354). Without the document's rules a Mac drew the
+  specimen's light text on dark in the heavier subpixel weight and a heading broke its last line on one word. Test:
   `tests/site/specimen-document.spec.ts` reads the computed values on a static and on a React specimen.
 - **The document sets the style of wrapping and never the mode.** `text-wrap` is a shorthand of `text-wrap-mode` and
   `text-wrap-style`, and `white-space: nowrap` (the `truncate` and `whitespace-nowrap` of Tailwind) is

@@ -46,7 +46,7 @@
 <main class="sp" id="sp-top">
   <h1>Nightly run 482</h1>
   <section class="steps" aria-label="Steps of the run">
-    <details class="step">
+    <details data-layout-motion="grid-template-rows" class="step">
       <summary class="head">
         <span class="chev" aria-hidden="true"></span
         ><span class="in"
@@ -574,7 +574,7 @@
         filter 0.15s ease;
     }
     .sp .chev {
-      transition: transform 0.15s ease;
+      transition: transform 200ms ease-out;
     }
     .sp .head:active .in,
     .sp .head.is-pressed .in {
@@ -588,6 +588,27 @@
         background-color 0.15s ease,
         color 0.15s ease,
         filter 0.15s ease;
+    }
+  }
+
+  /* Fold (DESIGN.md, "Motion and place in a specimen"): a <details> folds on a grid track over 200ms, one step under reduce, with room for focus rings. */
+  details::details-content {
+    display: grid;
+    grid-template-rows: 0fr;
+  }
+  details[open]::details-content {
+    grid-template-rows: 1fr;
+  }
+  details > :not(summary) {
+    min-height: 0;
+    overflow: clip;
+    overflow-clip-margin: 6px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    details::details-content {
+      transition:
+        grid-template-rows 200ms ease-out,
+        content-visibility 200ms allow-discrete;
     }
   }
 </style>

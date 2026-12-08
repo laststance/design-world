@@ -87,7 +87,7 @@ export default function Meter(): ReactElement {
   return (
     <AppScreen>
       <div className="flex flex-col gap-5 px-4 py-5 md:px-6">
-        <header className="flex flex-col gap-1">
+        <header className="flex flex-col gap-1" data-specimen-head="">
           <h1 className="text-xl font-semibold text-neutral-50">Meter</h1>
           <p data-specimen-intro className="text-sm text-neutral-300">
             A meter shows a value on a fixed scale and is only read. Move the

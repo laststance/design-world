@@ -98,8 +98,9 @@ type IsOn = (x: number, y: number) => boolean
  * to be enough is spread through whole, as without the option.
  *
  * A target that no finger can press is left out: a disabled or inert one, one the page does not draw, one that takes
- * no pointer event, one wholly off the screen (a skip link kept out of it until it takes the focus), and one whose box
- * is a pixel (an input that a label stands in for: its label is measured in its place).
+ * no pointer event (unless it is a hidden or pointer-none input whose live `<label>` draws the choice and takes the
+ * press, in which case each live label is measured in its place), one wholly off the screen (a skip link kept out of
+ * it until it takes the focus), and one whose box is a pixel with no label.
  *
  * A target inside an area that scrolls on its own (a row of tabs) is measured as a finger finds it once the area has
  * stopped. Bringing the target to the middle moves such an area, and the browser sends the area's scroll event with the
@@ -231,15 +232,35 @@ function measureInPage(
       ? [...target.labels].filter((label) => label instanceof HTMLElement)
       : []
 
+  /** Whether an element itself is drawn, not inert and takes pointer events. */
+  const takesPress = (element: Element): boolean =>
+    element.closest('[inert]') === null &&
+    element.checkVisibility({ visibilityProperty: true }) &&
+    getComputedStyle(element).pointerEvents !== 'none'
+
+  /**
+   * Lists the elements that take a press for one target: the target itself when it takes a press, or each live label
+   * that draws it when the target is a hidden or pointer-none input (such as `.sp input.vh`).
+   */
+  const pressTargetsOf = (target: Element): Element[] => {
+    // A disabled or inert control cannot be pressed, even through a label
+    if (target.matches(':disabled') || target.closest('[inert]') !== null) {
+      return []
+    }
+    // A target that takes pointer events itself is measured as one control, with its live labels
+    if (takesPress(target)) {
+      return [target]
+    }
+    // A hidden or pointer-none input is pressed through each live label that draws its choice
+    return labelsOf(target).filter(takesPress)
+  }
+
   /**
    * Whether no finger can press the target at all: it is disabled, inert, not drawn (`display` or `visibility`: a control
    * that fades out stays in the page, hidden, until it is wanted again), or takes no pointer event.
    */
   const isDead = (target: Element): boolean =>
-    target.matches(':disabled') ||
-    target.closest('[inert]') !== null ||
-    !target.checkVisibility({ visibilityProperty: true }) ||
-    getComputedStyle(target).pointerEvents === 'none'
+    target.matches(':disabled') || !takesPress(target)
 
   /** Whether a box lies, wholly or in part, on the screen. */
   const isOnScreen = (rect: DOMRect): boolean =>
@@ -309,46 +330,61 @@ function measureInPage(
     return cells
   }
 
-  /**
-   * Asks about the one window of cells that a target of the minimum size has: as many cells each way as the minimum
-   * needs (their centres lie 40 px apart for 44 px, and the edges at the pixel make the rest), round the middle of
-   * one of the target's boxes and kept on the screen. It is the cheap way to tell a target that is enough: a stretched
-   * `::after` over a whole row would otherwise be asked about cell by cell.
-   *
-   * @returns The window when every cell of it answers, or `null` when a cell goes elsewhere (the target may still be
-   * enough, which only the spreading can tell).
-   */
-  const middleWindowOf = (isOn: IsOn, ownRects: DOMRect[]): Block | null => {
-    const side = Math.ceil(minimum / CELL)
-    const keepOn = (cell: number, cells: number): number =>
-      Math.max(0, Math.min(cell, cells - side))
-    // Each box of the target that is on the screen
-    for (const rect of ownRects.filter(isOnScreen)) {
-      const left = keepOn(
-        Math.floor((rect.left + rect.width / 2) / CELL) - Math.floor(side / 2),
-        columns,
-      )
-      const top = keepOn(
-        Math.floor((rect.top + rect.height / 2) / CELL) - Math.floor(side / 2),
-        rows,
-      )
-      let isWhole = true
-      // Each cell of the window: the first that goes elsewhere ends the asking
-      for (let row = top; isWhole && row < top + side; row += 1) {
-        // Each cell of the row
-        for (let column = left; column < left + side; column += 1) {
-          // A cell where the press goes elsewhere
-          if (
-            !isOn(centreOf(column, screenWidth), centreOf(row, screenHeight))
-          ) {
-            isWhole = false
-            break
-          }
+  /** Whether every point of a 6 by 6 lattice across a `minimum` by `minimum` box lands on the target. */
+  const isBoxAllOn = (isOn: IsOn, left: number, top: number): boolean => {
+    const samples = 6
+    // Each row of the lattice, from top pixel to bottom pixel
+    for (let row = 0; row < samples; row += 1) {
+      const y = top + Math.round((row * (minimum - 1)) / (samples - 1))
+      // Each column across the row, from left pixel to right pixel
+      for (let column = 0; column < samples; column += 1) {
+        const x = left + Math.round((column * (minimum - 1)) / (samples - 1))
+        // A point where the press goes elsewhere cancels the fast check
+        if (!isOn(x, y)) {
+          return false
         }
       }
-      // Every cell of the window answered
-      if (isWhole) {
-        return { top, bottom: top + side - 1, left, right: left + side - 1 }
+    }
+    return true
+  }
+
+  /** Whether a box sits within 2 px below the minimum, where subpixel rounding needs the exact edge scan. */
+  const isNearBoundary = (rect: DOMRect): boolean =>
+    (rect.width < minimum && rect.width >= minimum - 2) ||
+    (rect.height < minimum && rect.height >= minimum - 2)
+
+  /**
+   * Asks about a `minimum` by `minimum` window centered on one of the target's own boxes directly at its outer pixels
+   * and an interior 6 by 6 lattice (spacing at most 9 px), so that a target that is clearly large enough and uncovered
+   * is verified in 36 probes instead of 165–297 (#77). A box within 2 px below the minimum is left to the full
+   * flood-fill and pixel-edge scan so subpixel rounding never passes a target under the minimum.
+   *
+   * @returns The verified `minimum` by `minimum` rectangle, or `null` when any point goes elsewhere (the target may
+   * still be enough, which only the spreading can tell).
+   */
+  const enoughWindowOf = (
+    isOn: IsOn,
+    ownRects: DOMRect[],
+  ): Rectangle | null => {
+    const clamp = (value: number, limit: number): number =>
+      Math.max(0, Math.min(value, limit - minimum))
+    // Each box of the target that is on the screen
+    for (const rect of ownRects.filter(isOnScreen)) {
+      // Leave boxes just below the minimum to the exact pixel-edge scan
+      if (isNearBoundary(rect)) {
+        continue
+      }
+      const left = clamp(
+        Math.round(rect.left + (rect.width - minimum) / 2),
+        screenWidth,
+      )
+      const top = clamp(
+        Math.round(rect.top + (rect.height - minimum) / 2),
+        screenHeight,
+      )
+      // Every boundary and interior sample landed on the target
+      if (isBoxAllOn(isOn, left, top)) {
+        return { x: left, y: top, width: minimum, height: minimum }
       }
     }
     return null
@@ -605,12 +641,33 @@ function measureInPage(
     return areas
   }
 
+  /** Margin from the top and bottom edges of the screen that keeps a target clear of fixed bars without scrolling. */
+  const CLEAR_BAND = 96
+
+  /** Whether a box already lies wholly inside the clear band of the screen without needing a scroll. */
+  const isInClearBand = (rect: DOMRect): boolean =>
+    rect.width > 1 &&
+    rect.height > 1 &&
+    rect.top >= CLEAR_BAND &&
+    rect.bottom <= screenHeight - CLEAR_BAND &&
+    rect.left >= 0 &&
+    rect.right <= screenWidth
+
   /**
    * Brings a target to the middle of the screen, as the finger's scan does, and sends the `scroll` event of each area round
-   * it that moved: the browser would send it with the next frame, and this function runs in one task.
+   * it that moved: the browser would send it with the next frame, and this function runs in one task. A target with no
+   * scrollable ancestor that already lies wholly inside the clear band stays where it is, avoiding redundant scrolls on
+   * long lists such as `/atlas/a-z` (#77).
    */
   const bringToMiddle = (target: Element): void => {
     const areasBefore = scrollAreasAround(target)
+    // Skip scrolling when the target is already in the clear band with no scrollable ancestor
+    if (
+      areasBefore.length === 0 &&
+      isInClearBand(target.getBoundingClientRect())
+    ) {
+      return
+    }
     target.scrollIntoView({
       block: 'center',
       inline: 'center',
@@ -632,7 +689,7 @@ function measureInPage(
       return null
     }
     bringToMiddle(target)
-    const labels = labelsOf(target)
+    const labels = labelsOf(target).filter(takesPress)
     // The places the target is drawn in: one for a box, one for each line of a link that breaks, and its labels'
     const shapes = [target, ...labels].flatMap((element) =>
       [...element.getClientRects()]
@@ -646,19 +703,14 @@ function measureInPage(
     }
     const isOn = pressOn(target, labels, shapes)
     const box = rounded(target.getBoundingClientRect())
-    const middleWindow = stopWhenEnough ? middleWindowOf(isOn, ownRects) : null
-    // The window shows the target to be enough: its edges are the hit area, and the spreading is skipped
-    if (middleWindow !== null) {
-      const edges = edgesOf(middleWindow, isOn, ownRects)
-      const hit = rounded({
-        x: edges.left,
-        y: edges.top,
-        width: edges.right - edges.left,
-        height: edges.bottom - edges.top,
-      })
-      // The edges at the pixel are the minimum apart each way: the target is enough, and nothing more is asked
-      if (hit.width >= minimum && hit.height >= minimum) {
-        return { target: describe(target), box, hit, isEnough: true }
+    const enoughWindow = stopWhenEnough ? enoughWindowOf(isOn, ownRects) : null
+    // The window proves the target is at least minimum each way, so the spreading and edge scan are skipped
+    if (enoughWindow !== null) {
+      return {
+        target: describe(target),
+        box,
+        hit: rounded(enoughWindow),
+        isEnough: true,
       }
     }
     const { cells, found } = spreadFrom(isOn, ownRects)
@@ -686,13 +738,14 @@ function measureInPage(
     }
   }
 
-  const targets =
+  const rawTargets =
     selector === null
       ? [root]
       : [
           ...(root.matches(selector) ? [root] : []),
           ...root.querySelectorAll(selector),
         ]
+  const targets = [...new Set(rawTargets.flatMap(pressTargetsOf))]
   // Each target is measured alone, scrolled to the middle of the screen
   return targets
     .map((target) => measure(target))

@@ -49,7 +49,7 @@ export default function Mnemonics({
   return (
     <AppScreen>
       <div className={PAGE_COLUMN_CLASS}>
-        <header>
+        <header data-specimen-head="">
           <p className={EYEBROW_CLASS}>Keyboard mnemonics</p>
           <h1 className="text-2xl font-semibold text-neutral-50">Access key</h1>
           <p

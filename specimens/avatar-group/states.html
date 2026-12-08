@@ -16,7 +16,7 @@
         ><span class="av a2" aria-hidden="true">RS</span
         ><span class="av a3" aria-hidden="true">IO</span
         ><span class="av a4" aria-hidden="true">NA</span>
-        <details class="more">
+        <details class="more" data-layout-motion="grid-template-rows">
           <summary class="chip">
             <span>+3</span><span class="vh"> more collaborators</span>
           </summary>
@@ -35,7 +35,7 @@
       </p>
       <ul class="chips">
         <li>
-          <details class="more">
+          <details class="more" data-layout-motion="grid-template-rows">
             <summary class="chip">
               <span>+3</span><span class="vh"> more collaborators</span>
             </summary>
@@ -378,6 +378,23 @@
   }
   .sp .more::details-content {
     flex-basis: 100%;
+    display: grid;
+    grid-template-rows: 0fr;
+  }
+  .sp .more[open]::details-content {
+    grid-template-rows: 1fr;
+  }
+  .sp .more > :not(summary) {
+    min-height: 0;
+    overflow: clip;
+    overflow-clip-margin: 6px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .more::details-content {
+      transition:
+        grid-template-rows 200ms ease-out,
+        content-visibility 200ms allow-discrete;
+    }
   }
   .sp .stack .chip {
     margin-left: -10px;

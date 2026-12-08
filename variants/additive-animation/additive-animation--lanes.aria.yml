@@ -1,6 +1,4 @@
 - main:
-  - heading "Additive animation" [level=1]
-  - paragraph: Press a direction, then press another while the box is still moving. Replace jumps; Add carries on.
   - paragraph:
     - text: "State:"
     - strong: Idle

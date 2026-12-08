@@ -55,7 +55,7 @@ export default function Article(): ReactElement {
     <AppScreen>
       <div className={PAGE_CLASS}>
         <style>{ENTRANCE_KEYFRAMES}</style>
-        <header className={LIVE_CLASS}>
+        <header className={LIVE_CLASS} data-specimen-head="">
           <h1 className="text-xl font-semibold text-neutral-50">Back to top</h1>
           <p data-specimen-intro className="mt-1 text-sm text-neutral-300">
             Scroll the article. After one screen of it, a button appears in the

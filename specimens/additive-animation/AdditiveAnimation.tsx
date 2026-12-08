@@ -111,7 +111,7 @@ export default function AdditiveAnimation(): ReactElement {
   return (
     <AppScreen>
       <div className={PAGE_CLASS}>
-        <header className="flex flex-col gap-1">
+        <header className="flex flex-col gap-1" data-specimen-head="">
           <h1 className="text-xl font-semibold text-neutral-50">
             Additive animation
           </h1>

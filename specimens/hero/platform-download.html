@@ -19,7 +19,7 @@
           <path d="m7 10 5 5 5-5" /></svg
         ><span class="hp-avatar"></span
       ></a>
-      <details class="hp-menu">
+      <details data-layout-motion="grid-template-rows" class="hp-menu">
         <summary class="hp-summary">Menu</summary>
         <div class="hp-sheet">
           <a class="hp-link" href="#hp-top">Download</a>
@@ -370,11 +370,13 @@
   .hp-menu[open] > .hp-summary::after {
     transform: translateY(2px) rotate(-135deg);
   }
-  .hp-sheet {
+  .hp-menu::details-content {
     position: absolute;
     top: calc(100% + 8px);
     right: 0;
     z-index: 3;
+  }
+  .hp-sheet {
     display: grid;
     min-width: 11rem;
     padding: 6px;
@@ -768,7 +770,7 @@
         filter 150ms ease-out;
     }
     .hp-summary::after {
-      transition: transform 150ms ease-out;
+      transition: transform 200ms ease-out;
     }
     .hp-in,
     .hp-arrow {
@@ -847,6 +849,27 @@
   @media (min-width: 840px) {
     .hp-key-list {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  /* Fold (DESIGN.md, "Motion and place in a specimen"): a <details> folds on a grid track over 200ms, one step under reduce, with room for focus rings. */
+  details::details-content {
+    display: grid;
+    grid-template-rows: 0fr;
+  }
+  details[open]::details-content {
+    grid-template-rows: 1fr;
+  }
+  details > :not(summary) {
+    min-height: 0;
+    overflow: clip;
+    overflow-clip-margin: 6px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    details::details-content {
+      transition:
+        grid-template-rows 200ms ease-out,
+        content-visibility 200ms allow-discrete;
     }
   }
 </style>

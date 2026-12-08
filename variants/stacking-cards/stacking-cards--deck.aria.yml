@@ -1,6 +1,4 @@
 - main:
-  - heading "Stacking cards" [level=1]
-  - paragraph: Scroll the box. Each card sticks a little lower than the one before it, and the next card rises over it.
   - region "The pile":
     - heading "The pile" [level=2]
     - region "Cards of a seed-saving club's year, scrollable":

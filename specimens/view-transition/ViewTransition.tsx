@@ -129,7 +129,7 @@ export default function ViewTransition(): ReactElement {
         data-vt-running={state.isRunning ? 'true' : 'false'}
         data-vt-view={state.view}
       >
-        <header className="flex flex-col gap-1">
+        <header className="flex flex-col gap-1" data-specimen-head="">
           <h1 className="text-xl font-semibold text-neutral-50">
             View transition
           </h1>

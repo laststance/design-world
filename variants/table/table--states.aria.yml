@@ -131,31 +131,39 @@
   - region "Files table, scrolls sideways":
     - table:
       - rowgroup:
-        - row "File Owner Size Updated Status Notes":
+        - row "File Folder Owner Reviewer Size Updated Status Notes":
           - columnheader "File"
+          - columnheader "Folder"
           - columnheader "Owner"
+          - columnheader "Reviewer"
           - columnheader "Size"
           - columnheader "Updated"
           - columnheader "Status"
           - columnheader "Notes"
       - rowgroup:
-        - row "plan.txt Team A 4 KB Mon Final Ready to send":
+        - row "plan.txt Q3 planning Team A Operations 4 KB Mon Final Ready to send":
           - rowheader "plan.txt"
+          - cell "Q3 planning"
           - cell "Team A"
+          - cell "Operations"
           - cell "4 KB"
           - cell "Mon"
           - cell "Final"
           - cell "Ready to send"
-        - row "notes.txt Team B 12 KB Tue Draft Needs a second look":
+        - row "notes.txt Q3 planning Team B Product 12 KB Tue Draft Needs a second look":
           - rowheader "notes.txt"
+          - cell "Q3 planning"
           - cell "Team B"
+          - cell "Product"
           - cell "12 KB"
           - cell "Tue"
           - cell "Draft"
           - cell "Needs a second look"
-        - row "budget.txt Team A 8 KB Wed Final Sent to the client":
+        - row "budget.txt Q3 finance Team A Finance 8 KB Wed Final Sent to the client":
           - rowheader "budget.txt"
+          - cell "Q3 finance"
           - cell "Team A"
+          - cell "Finance"
           - cell "8 KB"
           - cell "Wed"
           - cell "Final"
