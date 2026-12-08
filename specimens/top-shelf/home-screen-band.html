@@ -10,6 +10,7 @@
       <h2 class="state">Move the focus</h2>
       <div
         class="tv live"
+        data-own-shape="a television screen's own corner, scaled to the drawing"
         role="group"
         aria-label="Home screen: the band follows the app that holds the focus"
       >
@@ -105,6 +106,7 @@
         <figure class="fig">
           <div
             class="tv"
+            data-own-shape="a television screen's own corner, scaled to the drawing"
             role="group"
             aria-label="Home screen with the Films app in focus"
           >
@@ -125,6 +127,7 @@
         <figure class="fig">
           <div
             class="tv"
+            data-own-shape="a television screen's own corner, scaled to the drawing"
             role="group"
             aria-label="Home screen with the Music app in focus"
           >
@@ -152,6 +155,7 @@
       <h2 class="state">An app that fills nothing</h2>
       <div
         class="tv"
+        data-own-shape="a television screen's own corner, scaled to the drawing"
         role="group"
         aria-label="Home screen where the focused app supplies no band content"
       >
@@ -175,6 +179,7 @@
       <h2 class="state">Inset banner</h2>
       <div
         class="tv"
+        data-own-shape="a television screen's own corner, scaled to the drawing"
         role="group"
         aria-label="Band filled with one inset banner"
       >
@@ -203,6 +208,7 @@
       <h2 class="state">Sectioned content</h2>
       <div
         class="tv"
+        data-own-shape="a television screen's own corner, scaled to the drawing"
         role="group"
         aria-label="Band filled with a labelled row of items"
       >
@@ -264,6 +270,7 @@
         <figure class="fig">
           <div
             class="tv"
+            data-own-shape="a television screen's own corner, scaled to the drawing"
             role="group"
             aria-label="Band text pushed against the screen edge"
           >
@@ -284,6 +291,7 @@
         <figure class="fig">
           <div
             class="tv"
+            data-own-shape="a television screen's own corner, scaled to the drawing"
             role="group"
             aria-label="Band text kept inside the dashed safe area"
           >
@@ -312,7 +320,12 @@
       <h2 class="state">Not a content shelf</h2>
       <div class="pair">
         <figure class="fig">
-          <div class="tv" role="group" aria-label="One band on one home screen">
+          <div
+            class="tv"
+            data-own-shape="a television screen's own corner, scaled to the drawing"
+            role="group"
+            aria-label="One band on one home screen"
+          >
             <div class="shelf art-c">
               <span class="say">Top shelf</span>
             </div>
@@ -471,7 +484,7 @@
     min-width: 0;
     overflow: hidden;
     border: 1px solid #4a4a4a;
-    border-radius: 10px;
+    border-radius: calc(var(--u) * 2.5);
     background: #0f0f0f;
   }
 
@@ -789,16 +802,16 @@
     display: grid;
     align-content: center;
     justify-items: start;
-    aspect-ratio: 16 / 5;
+    min-height: calc(var(--u) * 31.25);
     min-width: 0;
     padding: calc(var(--u) * 3) calc(var(--u) * 5);
     overflow: hidden;
-    border-radius: 8px;
+    border-radius: 6px;
     background: linear-gradient(120deg, #2a2f6b, #7a2f8f 55%, #c25a2a);
   }
   .sp .scrim {
     padding: calc(var(--u) * 1) calc(var(--u) * 3);
-    border-radius: calc(var(--u) * 2);
+    border-radius: 4px;
     background: #141414;
     color: #f5f5f5;
     line-height: 1.25;

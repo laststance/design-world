@@ -65,7 +65,7 @@ export const PLUS_CLASS =
 
 /** The list: it opens upward from the panel's foot, above the label, capped at 224 px and scrolling inside. */
 export const LIST_CLASS =
-  'absolute inset-x-3 bottom-full mb-2 max-h-56 overflow-y-auto rounded-md border border-white/20 bg-neutral-950 p-1 shadow-[0_-12px_32px_rgb(0_0_0/0.5)]'
+  'absolute inset-x-3 bottom-full mb-2 max-h-56 overflow-y-auto rounded-[9px] border border-white/20 bg-neutral-950 p-1 shadow-[0_-12px_32px_rgb(0_0_0/0.5)]'
 
 /** One row: an icon, the name in mono and what it does at the right. */
 export const ROW_CLASS =
@@ -90,7 +90,7 @@ export const SAMPLE_FOCUSED_INPUT_CLASS = `${SAMPLE_INPUT_CLASS} outline-2 outli
 
 /** A sample list of the key. */
 export const SAMPLE_LIST_CLASS =
-  'mb-1 rounded-md border border-white/20 bg-neutral-950 p-1'
+  'mb-1 rounded-[9px] border border-white/20 bg-neutral-950 p-1'
 
 /** A sample row of the key. */
 export const SAMPLE_ROW_CLASS =

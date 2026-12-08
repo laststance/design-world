@@ -21,7 +21,7 @@ export const GHOST_BAR_CLASS = 'h-3 rounded-full bg-white/10'
  * width whichever phase it is in.
  */
 export const PILL_SHELL_CLASS =
-  'mx-auto flex w-full max-w-[520px] flex-col items-stretch gap-3 rounded-3xl border border-slate-500/30 bg-slate-900/90 p-3 shadow-[0_16px_48px_rgba(37,99,235,0.28)] @lg:flex-row @lg:items-center @lg:rounded-full @lg:pr-4'
+  'mx-auto flex w-full max-w-[520px] flex-col items-stretch gap-3 rounded-[15px] border border-slate-500/30 bg-slate-900/90 p-3 shadow-[0_16px_48px_rgba(37,99,235,0.28)] @lg:flex-row @lg:items-center @lg:rounded-full @lg:pr-4'
 
 /** The orb and the label: the part of the pill that says what is going on. */
 export const PILL_MESSAGE_CLASS = 'flex min-w-0 flex-1 items-center gap-3'

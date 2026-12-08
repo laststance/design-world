@@ -30,7 +30,7 @@ function Week({ isMarked }: { readonly isMarked: boolean }): ReactElement {
         <div className={SCENE_COLUMN_CLASS} key={day}>
           <span className="absolute inset-x-1.5 top-2 h-1.5 rounded-full bg-neutral-300" />
           {isMarked && day === 'three' ? (
-            <span className="absolute inset-x-1 top-1/3 bottom-1/4 rounded bg-indigo-500/80" />
+            <span className="absolute inset-x-1 top-1/3 bottom-1/4 rounded-[2px] bg-indigo-500/80" />
           ) : null}
         </div>
       ))}
@@ -72,7 +72,7 @@ export function PagerScene({
       <div aria-hidden="true" className="relative h-full">
         <Week isMarked={false} />
         <div className="absolute inset-0 flex items-center justify-center">
-          <div className="flex w-2/5 flex-col gap-2 rounded-lg bg-white p-3 shadow-lg">
+          <div className="flex w-2/5 flex-col gap-2 rounded-md bg-white p-3 shadow-lg">
             <span className="h-2 w-3/4 rounded-full bg-neutral-400" />
             <span className="h-4 rounded bg-neutral-200" />
             <span className="ml-auto h-4 w-1/3 rounded-full bg-indigo-500" />

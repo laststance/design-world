@@ -27,7 +27,7 @@ export const COMBO_ARROW_CLASS = `${COMBO_HALF_CLASS} w-10 any-pointer-coarse:w-
 
 /** The menu: a panel under the group with a soft shadow, easing in and out only where motion is welcome. */
 export const COMBO_POPUP_CLASS =
-  'w-[min(22rem,calc(100vw-1.5rem))] origin-(--transform-origin) rounded-xl border border-white/10 bg-neutral-900 p-1 text-sm text-neutral-100 shadow-[0_16px_48px_rgb(0_0_0/0.55)] outline-none data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 motion-safe:transition-[opacity,scale] motion-safe:duration-150'
+  'w-[min(22rem,calc(100vw-1.5rem))] origin-(--transform-origin) rounded-[13px] border border-white/10 bg-neutral-900 p-1 text-sm text-neutral-100 shadow-[0_16px_48px_rgb(0_0_0/0.55)] outline-none data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 motion-safe:transition-[opacity,scale] motion-safe:duration-150'
 
 /** One option of the menu: a mark, a title and the line on what the option will do. The one the pointer or the keyboard is on lightens and takes an inset ring. */
 export const COMBO_ITEM_CLASS =
@@ -74,7 +74,7 @@ export const SAMPLE_ARROW_CLASS =
 
 /** The menu of a sample in the state key: the panel without a position, as wide as its column. */
 export const SAMPLE_MENU_CLASS =
-  'flex w-full flex-col gap-0.5 rounded-lg border border-white/10 bg-neutral-900 p-1 text-xs text-neutral-100'
+  'flex w-full flex-col gap-0.5 rounded-[11px] border border-white/10 bg-neutral-900 p-1 text-xs text-neutral-100'
 
 /** One option of a sample menu. */
 export const SAMPLE_ITEM_CLASS =

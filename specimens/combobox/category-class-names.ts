@@ -48,7 +48,7 @@ export const COMBOBOX_CHEVRON_CLASS =
  * once. Under reduced motion there is no transition: it shows and goes at once.
  */
 export const COMBOBOX_LIST_CLASS =
-  'absolute top-full left-0 z-20 mt-1 flex max-h-64 w-full min-w-56 origin-top flex-col overflow-y-auto rounded-xl border border-white/10 bg-neutral-900 p-1 shadow-[0_16px_48px_rgb(0_0_0/0.55)] motion-safe:transition-[opacity,scale,visibility] motion-safe:duration-150 data-closed:pointer-events-none data-closed:invisible data-closed:scale-95 data-closed:opacity-0'
+  'absolute top-full left-0 z-20 mt-1 flex max-h-64 w-full min-w-56 origin-top flex-col overflow-y-auto rounded-[13px] border border-white/10 bg-neutral-900 p-1 shadow-[0_16px_48px_rgb(0_0_0/0.55)] motion-safe:transition-[opacity,scale,visibility] motion-safe:duration-150 data-closed:pointer-events-none data-closed:invisible data-closed:scale-95 data-closed:opacity-0'
 
 /** A row of a list: 44 px tall, lighter while it is the highlighted one, with an inset outline so it is not colour alone. */
 export const OPTION_CLASS =
@@ -62,7 +62,7 @@ export const COMBOBOX_HINT_CLASS = 'px-3 py-2 text-sm text-neutral-300'
 
 /** The popup of the select: the same surface as the combobox's list. */
 export const SELECT_POPUP_CLASS =
-  'min-w-56 max-w-[calc(100vw-1.5rem)] origin-(--transform-origin) rounded-xl border border-white/10 bg-neutral-900 p-1 text-sm text-neutral-100 shadow-[0_16px_48px_rgb(0_0_0/0.55)] outline-none motion-safe:transition-[opacity,scale] motion-safe:duration-150 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0'
+  'min-w-56 max-w-[calc(100vw-1.5rem)] origin-(--transform-origin) rounded-[13px] border border-white/10 bg-neutral-900 p-1 text-sm text-neutral-100 shadow-[0_16px_48px_rgb(0_0_0/0.55)] outline-none motion-safe:transition-[opacity,scale] motion-safe:duration-150 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0'
 
 /** A row of the select's popup. */
 export const SELECT_ITEM_CLASS =

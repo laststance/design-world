@@ -145,7 +145,7 @@ export function Desk({
         aria-label="A screen with a menu bar along its top"
         className={`${BAR_CONTAINER_CLASS} rounded-xl border border-white/15 bg-neutral-900`}
       >
-        <div className={`${BAR_FRAME_CLASS} rounded-t-xl bg-slate-800`}>
+        <div className={`${BAR_FRAME_CLASS} rounded-t-[11px] bg-slate-800`}>
           <span
             aria-hidden="true"
             className="hidden shrink-0 gap-4 text-sm text-neutral-300 lg:flex"

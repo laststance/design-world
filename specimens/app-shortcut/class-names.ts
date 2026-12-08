@@ -17,7 +17,7 @@ import type { IconTone } from './home-screen-model.ts'
 
 /** The wallpaper of the made-up home screen: a rounded panel with a soft gradient. */
 export const HOME_PANEL_CLASS =
-  'rounded-3xl border border-white/10 bg-linear-to-b from-neutral-800 to-neutral-950 p-3 sm:p-4'
+  'rounded-[25px] border border-white/10 bg-linear-to-b from-neutral-800 to-neutral-950 p-3 sm:p-4'
 
 /**
  * The grid of icons: three to a row on a phone, six in one row from 640 px, and three again from 768 px, where the panel shares
@@ -34,7 +34,7 @@ export const ICON_TRIGGER_CLASS = 'group block'
 
 /** The shape of an icon's button: the glyph above the name, 44 px at the least in each direction. */
 const ICON_SHAPE_CLASS =
-  'relative flex w-full min-h-11 flex-col items-center gap-1.5 rounded-2xl p-2 text-xs font-medium select-none'
+  'relative flex w-full min-h-11 flex-col items-center gap-1.5 rounded-lg p-2 text-xs font-medium select-none'
 
 /**
  * An icon's button. A lighter surface under the pointer and while the menu is open, a smaller icon while it is pressed
@@ -84,7 +84,7 @@ export const QUICK_ACTION_SUBTITLE_CLASS = 'text-xs text-neutral-400'
 
 /** The card that says which screen the phone shows: a bordered panel beside the home screen. */
 export const SCREEN_CARD_CLASS =
-  'flex flex-col gap-3 rounded-xl border border-white/10 bg-neutral-950 p-4'
+  'flex flex-col gap-3 rounded-[11px] border border-white/10 bg-neutral-950 p-4'
 
 /**
  * The two columns from 768 px: the home screen and the card; one above the other below it. The card is as tall as its own
@@ -102,7 +102,7 @@ export const CARD_SCREEN_CLASS = 'text-base font-semibold text-neutral-50'
 
 /** The sample popup of the state key: a menu's surface without a position, as wide as its sample's column. */
 export const SAMPLE_POPUP_CLASS =
-  'w-full rounded-xl border border-white/10 bg-neutral-900 p-1 text-sm text-neutral-100 shadow-[0_16px_48px_rgb(0_0_0/0.55)]'
+  'w-full rounded-[13px] border border-white/10 bg-neutral-900 p-1 text-sm text-neutral-100 shadow-[0_16px_48px_rgb(0_0_0/0.55)]'
 
 /** The button that returns to the home screen: the site's quiet button, dashed and dim while the home screen already shows. */
 export const BACK_BUTTON_CLASS = `${QUIET_BUTTON_CLASS} self-start disabled:border-dashed disabled:text-neutral-500 disabled:hover:bg-white/5`
@@ -112,4 +112,4 @@ export const BACK_BUTTON_CLASS = `${QUIET_BUTTON_CLASS} self-start disabled:bord
  * that the keyboard or the page opened has the focus on its box until an arrow key highlights a shortcut), so that the
  * focus is never held with nothing drawn.
  */
-export const QUICK_ACTIONS_POPUP_CLASS = `${MENU_POPUP_CLASS} focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white`
+export const QUICK_ACTIONS_POPUP_CLASS = `${MENU_POPUP_CLASS} rounded-[13px]! focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white`

@@ -8,7 +8,7 @@ import { TILE_TINTS } from './catalogue-class-names.ts'
 /** A pinned card with its look held on by plain classes. */
 function CardSample({ look }: { readonly look: string }): ReactElement {
   return (
-    <div className="rounded-xl bg-neutral-50 p-3">
+    <div className="rounded-[28px] bg-neutral-50 p-3">
       <div
         className={`flex flex-col items-center gap-2 rounded-2xl border bg-white p-3 text-center ${look}`}
       >
@@ -59,7 +59,7 @@ export const CATALOGUE_STATES: readonly NamedState[] = [
     description:
       'The chosen row is filled dark with white words; the others are plain.',
     sample: (
-      <div className="flex flex-col gap-1 rounded-xl bg-neutral-100 p-2 text-sm font-medium text-neutral-800">
+      <div className="flex flex-col gap-1 rounded-2xl bg-neutral-100 p-2 text-sm font-medium text-neutral-800">
         <span className="flex min-h-11 items-center rounded-lg bg-neutral-900 px-3 text-white">
           All
         </span>
@@ -89,7 +89,7 @@ export const CATALOGUE_STATES: readonly NamedState[] = [
     description:
       'Previous is dashed and dimmed and says it is disabled; it still takes the focus, so that the focus stays put.',
     sample: (
-      <div className="flex items-center justify-center gap-3 rounded-xl bg-neutral-100 p-2 text-sm font-medium text-neutral-900">
+      <div className="flex items-center justify-center gap-3 rounded-2xl bg-neutral-100 p-2 text-sm font-medium text-neutral-900">
         <span className="grid size-11 place-items-center rounded-lg border border-dashed border-neutral-300 bg-white text-neutral-500">
           <ScreenIcon className="size-5" name="chevron-left" />
         </span>

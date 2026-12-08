@@ -85,4 +85,4 @@ export const CARD_OPEN_CLASS = `flex min-h-11 w-full cursor-pointer items-center
 export const STAR_BUTTON_CLASS = `grid size-10 any-pointer-coarse:size-11 cursor-pointer place-items-center rounded-full text-neutral-700 hover:bg-neutral-100 aria-pressed:text-amber-600 ${ANSWER_CLASS}`
 
 /** A white panel that holds a list or a project. */
-export const PANEL_CLASS = 'rounded-2xl border border-neutral-200 bg-white p-3'
+export const PANEL_CLASS = 'rounded-2xl border border-neutral-200 bg-white p-4'

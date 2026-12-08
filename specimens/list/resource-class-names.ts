@@ -67,7 +67,7 @@ export const TOAST_SLOT_CLASS =
 
 /** The toast: a raised card with its words and its Undo button. */
 export const TOAST_CLASS =
-  'flex w-full max-w-lg items-center gap-2 rounded-xl border border-white/15 bg-stone-800 py-1 pr-1 pl-4 text-sm text-stone-100 shadow-[0_8px_24px_rgb(0_0_0/0.5)]'
+  'flex w-full max-w-lg items-center gap-2 rounded-[13px] border border-white/15 bg-stone-800 py-1 pr-1 pl-4 text-sm text-stone-100 shadow-[0_8px_24px_rgb(0_0_0/0.5)]'
 
 /** The Undo button inside the toast. */
 export const UNDO_BUTTON_CLASS = `flex min-h-10 any-pointer-coarse:min-h-11 shrink-0 cursor-pointer items-center gap-2 rounded-lg bg-amber-300 px-3 text-sm font-semibold text-stone-950 hover:bg-amber-200 ${ANSWER_CLASS}`

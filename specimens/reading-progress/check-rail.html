@@ -472,9 +472,10 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    gap: 10px;
     min-height: 44px;
     min-width: 44px;
-    padding: 0 20px;
+    padding: 0 16px 0 20px;
     border: 1px solid #7a7a7a;
     border-radius: 10px;
     background: #1f1f1f;
@@ -484,6 +485,20 @@
   }
   .sp summary::-webkit-details-marker {
     display: none;
+  }
+  .sp summary::after {
+    content: '';
+    flex: none;
+    width: 7px;
+    height: 7px;
+    margin-top: -2px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg);
+  }
+  .sp details[open] > summary::after {
+    margin-top: 2px;
+    transform: rotate(225deg);
   }
   @media (hover: hover) {
     .sp summary:hover {
@@ -726,6 +741,9 @@
       transition:
         background-color 150ms ease-out,
         border-color 150ms ease-out;
+    }
+    .sp summary::after {
+      transition: transform 180ms ease-out;
     }
     .sp .face {
       transition:

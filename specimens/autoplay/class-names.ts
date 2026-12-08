@@ -25,7 +25,7 @@ export const ICON_BUTTON_CLASS = `${BUTTON_BASE_CLASS} pr-4 pl-3.5`
 
 /** The clip: a 16 to 9 box that is a picture and nothing a reader can press. */
 export const CLIP_CLASS =
-  'relative grid aspect-video w-full max-w-xl place-items-center overflow-hidden rounded-lg border border-white/15 bg-gradient-to-br from-indigo-950 via-neutral-950 to-teal-950'
+  'relative grid aspect-video w-full max-w-xl place-items-center overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-br from-indigo-950 via-neutral-950 to-teal-950'
 
 /** The turning square of the loop. */
 export const SQUARE_CLASS =
@@ -105,7 +105,7 @@ export const SAMPLE_CLASS = 'grid gap-1 text-xs text-neutral-200'
  * clip (80px and 40px in 576px: 14 and 7 per cent).
  */
 export const SAMPLE_CLIP_CLASS =
-  '@container relative grid aspect-video w-full max-w-sm place-items-center overflow-hidden rounded-lg border border-white/15 bg-gradient-to-br from-indigo-950 via-neutral-950 to-teal-950'
+  '@container relative grid aspect-video w-full max-w-sm place-items-center overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-br from-indigo-950 via-neutral-950 to-teal-950'
 
 /** The square of a sample clip: the live square at the same share of the clip's width, rested. */
 export const SAMPLE_SQUARE_CLASS =
