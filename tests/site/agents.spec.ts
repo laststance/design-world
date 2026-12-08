@@ -34,6 +34,7 @@ test('the page For agents lists each address an agent can read, every one of the
       '/api/docs/navigation.json 200 application/json',
       '/openapi.json 200 application/json',
       '/agent-readability.json 200 application/json',
+      '/variants.json 200 application/json',
       '/variants/drawer--overlay.json 200 application/json',
       '/specimens/drawer--overlay 200 text/html',
       '/stills/drawer--overlay.png 200 image/png',

@@ -1393,3 +1393,52 @@ test('the walker refuses a build that serves no file of a variant at /variants/,
     'Error: The site serves no file of the variant drawer--overlay, at /variants/drawer--overlay.json.',
   )
 })
+
+test('the walker reports a broken changelog filter: wrong status, wrong aria-pressed and wrong hidden state on a name', async ({
+  page,
+}) => {
+  // Arrange
+  const { texts } = await prepareWalkPage(page)
+  await page.goto(PAGES.changelog.path)
+  await page.waitForFunction(
+    () =>
+      document
+        .querySelector('[data-changelog-filters]')
+        ?.hasAttribute('hidden') === false,
+  )
+  await page.waitForFunction(isAtRest)
+  await page.waitForFunction(isPageStill, SCROLL_QUIET_MS)
+  await page.locator('[data-changelog-query]').fill('dra')
+
+  // Act
+  // Corrupt the status text, unhide a non-matching name, and press a second area pill
+  await page.evaluate(() => {
+    const status = document.querySelector('[data-changelog-status]')
+    // Overwrite status with a wrong count
+    if (status !== null) {
+      status.textContent = 'Showing 99 names in 99 versions.'
+    }
+    const modal = document.querySelector<HTMLElement>(
+      '[data-changelog-name][data-name="modal"]',
+    )
+    // Unhide the non-matching name
+    if (modal !== null) {
+      modal.hidden = false
+    }
+    const components = document.querySelector(
+      '[data-changelog-area="components"]',
+    )
+    // Press a second area button alongside All areas
+    if (components !== null) {
+      components.setAttribute('aria-pressed', 'true')
+    }
+  })
+  const broken = addressViolations(await observe(page), texts)
+
+  // Assert
+  expect(broken).toEqual([
+    'changelog pressed area count: the page has 2, not 1',
+    'changelog status: the page has "Showing 99 names in 99 versions.", not "Showing 1 name in 1 version."',
+    'changelog names hidden mismatch: baseline:modal',
+  ])
+})

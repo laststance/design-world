@@ -260,6 +260,9 @@ test(
         })),
       )
     await groupLabelled(page, ATLAS).locator('> summary').click()
+    await expect(
+      groupLabelled(page, ATLAS).getByRole('link', { name: 'A to Z' }),
+    ).toBeVisible()
     const atlasFirstLinks = await groupLabelled(page, ATLAS)
       .locator('> div > ul > li > a')
       .evaluateAll((links) =>

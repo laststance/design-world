@@ -110,8 +110,11 @@ test('every page the build publishes has its Markdown twin at its address with .
   const files = [
     'index.md',
     'atlas.md',
+    'atlas/a-z.md',
     'atlas/components.md',
     'atlas/components/drawer.md',
+    'decisions.md',
+    'variants.md',
     'licence.md',
     'about.md',
     'agents.md',
@@ -150,10 +153,13 @@ test('llms.txt lists the published pages section by section in the order of the 
     '/agents',
     '/licence',
     '/about',
+    '/variants',
     '## Atlas',
     '/atlas',
+    '/atlas/a-z',
     ...AREA_OUTLINE,
     '## Decisions',
+    '/decisions',
     '/decisions/drawer-over-or-beside',
     '## Exhibitions',
     '/exhibitions',
@@ -285,7 +291,11 @@ test('each section the build publishes has every page of its own in one file at 
 
   // Assert
   expect(sectionFile.split('\n')[0]).toBe('# Design World: Atlas')
-  expect(pages).toEqual(['/atlas', ...ATLAS_PAGES_BELOW_THE_INDEX])
+  expect(pages).toEqual([
+    '/atlas',
+    '/atlas/a-z',
+    ...ATLAS_PAGES_BELOW_THE_INDEX,
+  ])
   expect(sectionFile).toContain(
     'A drawer is a panel anchored to an edge of the screen that slides in over or beside the page while the page behind it stays in view.',
   )
