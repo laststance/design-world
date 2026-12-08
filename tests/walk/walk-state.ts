@@ -301,6 +301,31 @@ export function nameVariant(state: WalkState, variant: string): WalkState {
 }
 
 /**
+ * Works out whether Baseline's names are open and whether the filter opened them after a filter change.
+ *
+ * @param isFiltering - Whether any changelog filter is active.
+ * @param changelog - The previous changelog state.
+ * @returns The updated open and filter-opened flags.
+ */
+function nextBaselineFlags(
+  isFiltering: boolean,
+  changelog: ChangelogWalkState,
+): Pick<ChangelogWalkState, 'isBaselineOpen' | 'isOpenedByFilter'> {
+  // Filtering opens a closed version and marks it as filter-opened so clearing closes it again
+  if (isFiltering && !changelog.isBaselineOpen) {
+    return { isBaselineOpen: true, isOpenedByFilter: true }
+  }
+  // Clearing closes only a version the filter opened, leaving reader-opened ones open
+  if (!isFiltering && changelog.isOpenedByFilter) {
+    return { isBaselineOpen: false, isOpenedByFilter: false }
+  }
+  return {
+    isBaselineOpen: changelog.isBaselineOpen,
+    isOpenedByFilter: changelog.isOpenedByFilter,
+  }
+}
+
+/**
  * Updates the changelog filter in the walker's model, opening Baseline's names when a filter turns on and closing
  * filter-opened names when the filter clears.
  *
@@ -322,23 +347,12 @@ export function withChangelogFilter(
   const area = change.area ?? state.changelog.area
   const query = change.query ?? state.changelog.query
   const isFiltering = area !== '' || query.trim() !== ''
-  const openedNow = isFiltering && !state.changelog.isBaselineOpen
-  const closedNow = !isFiltering && state.changelog.isOpenedByFilter
-  const isBaselineOpen = openedNow
-    ? true
-    : closedNow
-      ? false
-      : state.changelog.isBaselineOpen
-  const isOpenedByFilter = openedNow
-    ? true
-    : closedNow
-      ? false
-      : state.changelog.isOpenedByFilter
+  const flags = nextBaselineFlags(isFiltering, state.changelog)
   return {
     ...state,
     isEntered: false,
     focus: null,
     mayFocusBeGone: false,
-    changelog: { area, query, isBaselineOpen, isOpenedByFilter },
+    changelog: { area, query, ...flags },
   }
 }
