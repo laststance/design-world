@@ -1,0 +1,13 @@
+{
+  "id": "z-pattern--landing-scan",
+  "entry": "z-pattern",
+  "title": "Sparse landing page scan",
+  "origin": "original",
+  "credit": "Made for this site, December 2026",
+  "added": "2026-12-09",
+  "keptBecause": "A four-point sparse landing frame with toggles for the Z scan path and repeating zigzag feature rows, showing how the four anchors stack on narrow screens.",
+  "platform": "web",
+  "movesByItself": false,
+  "stillState": "closed",
+  "specimen": "z-pattern/landing-scan.html"
+}

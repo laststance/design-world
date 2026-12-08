@@ -1,0 +1,564 @@
+<main class="sp" id="sp-top">
+  <h1>Z pattern</h1>
+  <p class="lead">
+    On a sparse page with few elements, the gaze runs across the top bar, cuts
+    diagonally down through the main message, and crosses the bottom to the
+    closing call to action.
+  </p>
+  <section class="cell wide">
+    <h2 class="state">Try it: single hero vs repeating zigzag rows</h2>
+    <div class="controls">
+      <fieldset>
+        <legend class="cap">Page flow</legend>
+        <div class="row">
+          <label class="pick"
+            ><input
+              class="vh"
+              type="radio"
+              name="z-mode"
+              id="z-single"
+              checked
+            />
+            Single hero</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="z-mode" id="z-zigzag" />
+            Zigzag rows</label
+          >
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend class="cap">Scan path</legend>
+        <div class="row">
+          <label class="pick"
+            ><input
+              class="vh"
+              type="radio"
+              name="z-path"
+              id="z-path-on"
+              checked
+            />
+            Path on</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="z-path" id="z-path-off" />
+            Path off</label
+          >
+        </div>
+      </fieldset>
+    </div>
+    <p class="note summary-single">
+      Showing: <b>Single Z sweep</b> — four anchors move attention from the mark
+      at top left to the closing action at bottom right.
+    </p>
+    <p class="note summary-zigzag">
+      Showing: <b>Zigzag scanning</b> — alternating image and copy rows repeat
+      the left-to-right diagonal sweep down a short landing page.
+    </p>
+    <div class="frame">
+      <div class="z-stage">
+        <svg
+          class="z-overlay"
+          viewBox="0 0 100 100"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <polyline
+            points="6,14 94,14 6,86 94,86"
+            fill="none"
+            stroke="#f5a524"
+            stroke-width="2"
+            stroke-dasharray="6 5"
+            vector-effect="non-scaling-stroke"
+          />
+        </svg>
+        <div class="z-top">
+          <div class="anchor a1">
+            <span class="no">1</span>
+            <strong>Tide Log</strong>
+          </div>
+          <div class="anchor a2">
+            <span class="no">2</span>
+            <span>Sign in</span>
+          </div>
+        </div>
+        <div class="z-mid">
+          <h3>Hourly harbour depths on one clean screen</h3>
+          <p>
+            One visual block separates the header from the footer so the eye
+            glides diagonally from top right to bottom left.
+          </p>
+        </div>
+        <div class="z-bot">
+          <div class="anchor a3">
+            <span class="no">3</span>
+            <span>Six coastal stations, updated every 15 minutes</span>
+          </div>
+          <div class="anchor a4">
+            <span class="no">4</span>
+            <span class="cta">Open live chart</span>
+          </div>
+        </div>
+      </div>
+      <div class="zig-rows" aria-label="Alternating zigzag feature rows">
+        <div class="zig-row">
+          <div class="zig-copy">
+            <span class="no">5</span>
+            <h4>Storm tide alerts</h4>
+            <p>Short two-line copy stays on the left edge of the first row.</p>
+          </div>
+          <div class="zig-art" aria-hidden="true">
+            <span class="art-bar wide-bar"></span>
+            <span class="art-bar short-bar"></span>
+          </div>
+        </div>
+        <div class="zig-row is-flipped">
+          <div class="zig-art" aria-hidden="true">
+            <span class="art-bar short-bar"></span>
+            <span class="art-bar wide-bar"></span>
+          </div>
+          <div class="zig-copy">
+            <span class="no">6</span>
+            <h4>Offline tide tables</h4>
+            <p>
+              The next row swaps visual and text to keep the zigzag rhythm down
+              to the final button.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="trio">
+    <section class="cell">
+      <h2 class="state">At 1280&nbsp;px</h2>
+      <div class="mini d" aria-hidden="true">
+        <span class="m-bar"></span>
+        <span class="m-diag"></span>
+        <span class="m-bar m-end"></span>
+      </div>
+      <p class="note">
+        Wide framing keeps all four corners distinct around an open middle.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">At 768&nbsp;px</h2>
+      <div class="mini t" aria-hidden="true">
+        <span class="m-bar"></span>
+        <span class="m-diag"></span>
+        <span class="m-bar m-end"></span>
+      </div>
+      <p class="note">
+        Tighter diagonal, same four-point sweep from mark to closing action.
+      </p>
+    </section>
+    <section class="cell">
+      <h2 class="state">At 390&nbsp;px</h2>
+      <div class="mini s" aria-hidden="true">
+        <span class="m-stack"></span>
+        <span class="m-stack"></span>
+        <span class="m-stack m-end"></span>
+      </div>
+      <p class="note">
+        Narrow screens collapse the Z into one vertical column in order 1 to 4.
+      </p>
+    </section>
+  </div>
+</main>
+<style>
+  .sp {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 56rem;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+    text-align: left;
+    color: #f5f5f5;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    box-sizing: border-box;
+  }
+  .sp h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  .sp h2,
+  .sp h3,
+  .sp h4,
+  .sp p,
+  .sp fieldset,
+  .sp legend {
+    margin: 0;
+  }
+  .sp fieldset {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+  .sp legend {
+    padding: 0;
+  }
+  .sp .lead {
+    max-width: 40rem;
+    color: #b3b3b3;
+  }
+  .sp .cell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    border-radius: 12px;
+    background: #141414;
+    overflow-wrap: anywhere;
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
+  }
+  .sp .state,
+  .sp .cap {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+  .sp .note {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #b3b3b3;
+  }
+  .sp .note b {
+    color: #f5a524;
+  }
+  .sp .vh {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    opacity: 0;
+    pointer-events: none;
+    border: 0;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 24px;
+  }
+  .sp .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .sp .pick {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 0;
+    box-shadow: inset 0 0 0 1px #7a7a7a;
+    border-radius: 8px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  @media (hover: hover) {
+    .sp .pick:hover {
+      box-shadow: inset 0 0 0 1px #b3b3b3;
+      background: #2c2c2c;
+    }
+    .sp .pick:has(input:checked):hover {
+      filter: brightness(1.12);
+    }
+  }
+  .sp .pick:has(input:checked) {
+    box-shadow: inset 0 0 0 1px #f5a524;
+    background: #2a2008;
+    color: #ffffff;
+  }
+  .sp .pick:has(input:checked)::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #f5a524;
+  }
+  .sp .pick:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  .sp .pick:active,
+  .sp .pick:has(input:checked):active {
+    filter: brightness(0.82);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp .pick {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        box-shadow 150ms ease-out,
+        color 150ms ease-out;
+    }
+    .sp .z-overlay,
+    .sp .no {
+      transition: opacity 150ms ease-out;
+    }
+  }
+
+  .sp .summary-zigzag,
+  .sp .zig-rows {
+    display: none;
+  }
+  .sp:has(#z-zigzag:checked) .summary-single {
+    display: none;
+  }
+  .sp:has(#z-zigzag:checked) .summary-zigzag {
+    display: block;
+  }
+  .sp:has(#z-zigzag:checked) .zig-rows {
+    display: grid;
+  }
+
+  .sp .frame {
+    container-type: inline-size;
+    display: grid;
+    gap: 14px;
+    min-width: 0;
+    padding: 14px;
+    border: 1px dashed #6b6b6b;
+    border-radius: 8px;
+    background: #0f0f0f;
+  }
+  .sp .z-stage {
+    position: relative;
+    display: grid;
+    gap: 14px;
+    min-width: 0;
+    padding: 14px;
+    border: 1px solid #383838;
+    border-radius: 6px;
+    background: #171717;
+  }
+  .sp .z-overlay {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: 0.72;
+  }
+  .sp:has(#z-path-off:checked) .z-overlay {
+    opacity: 0;
+  }
+  .sp:has(#z-path-off:checked) .no {
+    opacity: 0.35;
+  }
+  .sp .z-top,
+  .sp .z-bot {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .sp .anchor {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    padding: 2px 6px;
+    background: #171717;
+    font-size: 0.875rem;
+    color: #e5e5e5;
+  }
+  .sp .anchor strong {
+    font-size: 0.9375rem;
+    color: #ffffff;
+  }
+  .sp .no {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    border-radius: 4px;
+    background: #f5a524;
+    color: #0a0a0a;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .sp .z-mid {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    gap: 6px;
+    padding: 16px;
+    border: 1px solid #425a7a;
+    border-radius: 4px;
+    background: #162336;
+  }
+  .sp .z-mid h3 {
+    font-size: 1.0625rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #ffffff;
+  }
+  .sp .z-mid p {
+    font-size: 0.875rem;
+    color: #d4d4d4;
+  }
+  .sp .cta {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 12px;
+    border-radius: 4px;
+    background: #f5a524;
+    color: #0a0a0a;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  /* Zigzag rows */
+  .sp .zig-rows {
+    gap: 10px;
+  }
+  .sp .zig-row {
+    display: grid;
+    gap: 10px;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 12px;
+    border: 1px solid #383838;
+    border-radius: 6px;
+    background: #171717;
+  }
+  @container (min-width: 34rem) {
+    .sp .zig-row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: center;
+    }
+  }
+  @container (max-width: 33.99rem) {
+    .sp .z-overlay {
+      display: none;
+    }
+  }
+  .sp .zig-copy {
+    display: grid;
+    gap: 4px;
+    align-content: start;
+    font-size: 0.875rem;
+    color: #d4d4d4;
+  }
+  .sp .zig-copy h4 {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: #ffffff;
+  }
+  .sp .zig-copy .no {
+    justify-self: start;
+  }
+  .sp .zig-art {
+    display: grid;
+    gap: 8px;
+    align-content: center;
+    min-height: 64px;
+    padding: 12px;
+    border: 1px solid #3f5573;
+    border-radius: 4px;
+    background: #142030;
+  }
+  .sp .art-bar {
+    display: block;
+    height: 8px;
+    border-radius: 2px;
+    background: #7cb7ff;
+  }
+  .sp .wide-bar {
+    width: 82%;
+  }
+  .sp .short-bar {
+    width: 52%;
+    background: #4e7fb8;
+  }
+
+  /* Responsive trio cards */
+  .sp .trio {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .sp .trio > section.cell {
+    flex: 1 1 calc((640px - 100%) * 999);
+  }
+  .sp .mini {
+    display: grid;
+    gap: 8px;
+    align-content: space-between;
+    height: 92px;
+    padding: 10px;
+    border: 1px solid #6b6b6b;
+    border-radius: 6px;
+    background: #0f0f0f;
+  }
+  .sp .mini.d {
+    max-width: 210px;
+  }
+  .sp .mini.t {
+    max-width: 150px;
+  }
+  .sp .mini.s {
+    max-width: 84px;
+  }
+  .sp .mini span {
+    display: block;
+    border-radius: 3px;
+  }
+  .sp .m-bar {
+    height: 12px;
+    background: #f5a524;
+  }
+  .sp .m-diag {
+    height: 24px;
+    background: linear-gradient(
+      152deg,
+      transparent 44%,
+      #7cb7ff 45%,
+      #7cb7ff 55%,
+      transparent 56%
+    );
+  }
+  .sp .m-stack {
+    height: 16px;
+    background: #4a6b94;
+  }
+  .sp .m-end {
+    background: #ffd166;
+  }
+</style>
