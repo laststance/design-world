@@ -1,6 +1,6 @@
 import { readdirSync } from 'node:fs'
 
-/** The folder the review build writes its files into (`pnpm build:review`). */
+/** The folder the build writes its files into (`pnpm build`). */
 const REVIEW_OUTPUT = new URL('../../dist/', import.meta.url)
 
 /** The folder of the page tree's fragments: the rows of each closed group, which Blume writes as partial pages. */
@@ -20,7 +20,7 @@ const PAGE_END = /\.html$/u
 const PAGES_PER_PART = 10
 
 /**
- * Lists the address of every file of the review build whose name ends as asked, so that a rule of every page or of
+ * Lists the address of every file of the build whose name ends as asked, so that a rule of every page or of
  * every copy covers a file from the build that first writes it. It reads the build's folder itself: the specs import
  * nothing that imports Blume.
  *
@@ -28,7 +28,7 @@ const PAGES_PER_PART = 10
  *
  * @param ending - The end of the files' names: `.html` for the pages, `.md` for their Markdown copies, `.json`.
  * @returns The addresses, sorted. A page's address leaves out `index.html` and `.html`.
- * @throws When the build holds no such file: the review build is not there, or it wrote none.
+ * @throws When the build holds no such file: the build is not there, or it wrote none.
  *
  * @example
  * ```ts
@@ -54,7 +54,7 @@ export function builtAddresses(ending: '.html' | '.json' | '.md'): string[] {
   // A rule that read no file would pass on a build that is not there
   if (addresses.length === 0) {
     throw new Error(
-      `The review build holds no file ending in ${ending}: run \`pnpm build:review\` first.`,
+      `The build holds no file ending in ${ending}: run \`pnpm build\` first.`,
     )
   }
   return addresses

@@ -19,7 +19,7 @@ export const VISIONS = ['normal', 'deuteranopia', 'protanopia'] as const
 export type Vision = (typeof VISIONS)[number]
 
 /** A colour in OKLab: lightness `L` (0 black, 1 white) and the two colour axes `a` (green to red) and `b` (blue to yellow). */
-interface Oklab {
+export interface Oklab {
   readonly L: number
   readonly a: number
   readonly b: number
@@ -106,6 +106,16 @@ export function toHex(colour: Srgb): string {
     .join('')}`
 }
 
+/** Precomputed linear light for every whole sRGB channel (0 to 255), giving the exact same float as {@link toLinear}. */
+const LINEAR_CHANNEL = Float64Array.from(
+  { length: 256 },
+  (_unused, channel) => {
+    const value = channel / 255
+    // The short straight part of the sRGB curve near black
+    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4
+  },
+)
+
 /**
  * Takes the gamma out of one sRGB channel.
  *
@@ -113,6 +123,11 @@ export function toHex(colour: Srgb): string {
  * @returns The channel's share of the light, from 0 to 1.
  */
 function toLinear(channel: number): number {
+  const cached = Number.isInteger(channel) ? LINEAR_CHANNEL[channel] : undefined
+  // Whole channels (every rounded hex colour) read the exact precomputed value
+  if (cached !== undefined) {
+    return cached
+  }
   const value = channel / 255
   // The short straight part of the sRGB curve near black
   if (value <= 0.04045) {
@@ -152,22 +167,10 @@ function toGamma(light: number): number {
  * ```
  */
 export function simulateVision(colour: Srgb, vision: Vision): Srgb {
-  const [red, green, blue] = colour.map(toLinear)
-  const matrix = VISION_MATRICES[vision]
-  const [
-    m0 = 0,
-    m1 = 0,
-    m2 = 0,
-    m3 = 0,
-    m4 = 0,
-    m5 = 0,
-    m6 = 0,
-    m7 = 0,
-    m8 = 0,
-  ] = matrix
-  const r = red ?? 0
-  const g = green ?? 0
-  const b = blue ?? 0
+  const r = toLinear(colour[0])
+  const g = toLinear(colour[1])
+  const b = toLinear(colour[2])
+  const [m0, m1, m2, m3, m4, m5, m6, m7, m8] = VISION_MATRICES[vision]
   return [
     toGamma(m0 * r + m1 * g + m2 * b),
     toGamma(m3 * r + m4 * g + m5 * b),
@@ -223,7 +226,9 @@ export function feColorMatrixValues(vision: Vision): string {
  * ```
  */
 export function toOklab(colour: Srgb): Oklab {
-  const [red = 0, green = 0, blue = 0] = colour.map(toLinear)
+  const red = toLinear(colour[0])
+  const green = toLinear(colour[1])
+  const blue = toLinear(colour[2])
   const l = Math.cbrt(
     0.4122214708 * red + 0.5363325363 * green + 0.0514459929 * blue,
   )
@@ -264,22 +269,27 @@ export function oklchToSrgb(
   chroma: number,
   hue: number,
 ): Srgb | null {
-  const a = chroma * Math.cos((hue * Math.PI) / 180)
-  const b = chroma * Math.sin((hue * Math.PI) / 180)
+  const radians = (hue * Math.PI) / 180
+  const a = chroma * Math.cos(radians)
+  const b = chroma * Math.sin(radians)
   const l = (lightness + 0.3963377774 * a + 0.2158037573 * b) ** 3
   const m = (lightness - 0.1055613458 * a - 0.0638541728 * b) ** 3
   const s = (lightness - 0.0894841775 * a - 1.291485548 * b) ** 3
-  const light = [
-    4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
-    -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
-    -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
-  ]
+  const red = 4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s
+  const green = -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s
+  const blue = -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s
   // A channel past the ends of the screen's range has no hex value that draws it
-  if (light.some((channel) => channel < -0.0005 || channel > 1.0005)) {
+  if (
+    red < -0.0005 ||
+    red > 1.0005 ||
+    green < -0.0005 ||
+    green > 1.0005 ||
+    blue < -0.0005 ||
+    blue > 1.0005
+  ) {
     return null
   }
-  const [red = 0, green = 0, blue = 0] = light.map(toGamma)
-  return [red, green, blue]
+  return [toGamma(red), toGamma(green), toGamma(blue)]
 }
 
 /**
@@ -305,11 +315,18 @@ export function oklabDistance(first: Srgb, second: Srgb): number {
  * Measures the distance between two colours that are already in OKLab, so that a palette is converted once and not
  * once for every pair it stands in.
  *
+ * {@link oklabDistance}, {@link leastPairwiseDistance} and the incremental climb of {@link searchPalette} call it.
+ *
  * @param one - One colour, in OKLab.
  * @param other - The other colour, in OKLab.
  * @returns The distance times 100 (ΔE_OK).
+ *
+ * @example
+ * ```ts
+ * distanceInOklab({ L: 0, a: 0, b: 0 }, { L: 1, a: 0, b: 0 }) // => 100
+ * ```
  */
-function distanceInOklab(one: Oklab, other: Oklab): number {
+export function distanceInOklab(one: Oklab, other: Oklab): number {
   return 100 * Math.hypot(one.L - other.L, one.a - other.a, one.b - other.b)
 }
 
@@ -410,10 +427,10 @@ export function contrastRatio(first: Srgb, second: Srgb): number {
    * @param colour - The colour, in sRGB.
    * @returns Its relative luminance, from 0 to 1.
    */
-  const luminance = (colour: Srgb): number => {
-    const [red = 0, green = 0, blue = 0] = colour.map(toLinear)
-    return 0.2126 * red + 0.7152 * green + 0.0722 * blue
-  }
+  const luminance = (colour: Srgb): number =>
+    0.2126 * toLinear(colour[0]) +
+    0.7152 * toLinear(colour[1]) +
+    0.0722 * toLinear(colour[2])
   const one = luminance(first)
   const other = luminance(second)
   return (Math.max(one, other) + 0.05) / (Math.min(one, other) + 0.05)

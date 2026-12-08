@@ -10,7 +10,7 @@ import { pressTab } from './tab-key.ts'
 
 /**
  * The rules that stand on every page, whatever the step of the plan that added the page: each test here takes its
- * pages from the review build's own files, so a page is under them from the build that first writes it.
+ * pages from the build's own files, so a page is under them from the build that first writes it.
  *
  * No trace is kept for these tests. Each one walks pages and reports the list of faults it found, which a trace of
  * thousands of steps does not explain better, and the walk of the focus mark presses Tab at every stop of every page (664
@@ -53,7 +53,7 @@ const TAB_STOPS_PER_PAGE =
 const MS_PER_FILE = 1_000
 
 /**
- * Opens a page of the review build and waits until it is whole: its islands run, and a specimen's page shows its
+ * Opens a page of the build and waits until it is whole: its islands run, and a specimen's page shows its
  * specimen. A rule read before that would pass on a page that is not there yet.
  *
  * @param page - The browser's page.
@@ -1219,7 +1219,7 @@ test(
 
 // One test for each part of the build's pages, so that the parts run side by side
 for (const part of pagesInParts(PAGES)) {
-  test(`every page of the review build has no accessibility violations that axe finds (${part.name})`, async ({
+  test(`every page of the build has no accessibility violations that axe finds (${part.name})`, async ({
     page,
   }) => {
     // Arrange

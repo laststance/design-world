@@ -9,7 +9,7 @@ import { builtAddresses, pagesInParts, withOpenStates } from './built-pages.ts'
  * browser can measure holds for every specimen.
  */
 
-/** The specimens' pages, from the review build's own files, so that a specimen is under the rule from the build that first writes it. */
+/** The specimens' pages, from the build's own files, so that a specimen is under the rule from the build that first writes it. */
 const SPECIMEN_PAGES = withOpenStates(
   builtAddresses('.html').filter((address) =>
     address.startsWith('/specimens/'),

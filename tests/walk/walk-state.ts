@@ -20,7 +20,7 @@ export interface WalkVariant {
   readonly title: string
 }
 
-/** The three pages, as the review build has them. */
+/** The three pages, as the build has them. */
 export const PAGES: Readonly<Record<PageId, WalkPage>> = {
   index: { path: '/atlas/components', title: 'Components', variants: [] },
   drawer: {
