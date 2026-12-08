@@ -35,11 +35,39 @@ interface RadioRowProps<Value extends string> {
 
 /**
  * The classes that stack the choices of a {@link RadioRow} in one column while the group is `data-stacked`: the choices
- * keep their own width, and the track takes an 11px corner so that a column of pills sits quietly inside a 12px panel
- * without turning into an oval.
+ * keep their own width, and the track keeps its 27px corner concentric with the 44px pills on the square page, or steps
+ * down to an 11px corner (`data-in-panel`) when it sits inside a tighter rounded panel (12px or 16px) so it stays under
+ * its holder's radius without turning into an oval.
  */
 const STACKED_GROUP_CLASS =
-  'data-stacked:flex-col data-stacked:items-start data-stacked:rounded-[11px]'
+  'data-stacked:flex-col data-stacked:items-start data-stacked:rounded-[27px] data-in-panel:data-stacked:rounded-[11px]'
+
+/** The track's own corner radius, in px: any rounded ancestor tighter than this holds a stacked track under its radius. */
+const TRACK_RADIUS_PX = 27
+
+/**
+ * Tells whether a {@link RadioRow} sits inside a rounded ancestor tighter than the track's own 27px corner (such as a
+ * 12px or 16px panel), so a stacked track steps down to 11px to keep nested corners concentric.
+ *
+ * @param element - The row element.
+ * @returns Whether an ancestor surface carries a corner radius under 27px.
+ */
+function hasTightRoundedHolder(element: HTMLElement): boolean {
+  // Walk up to the body to check whether a rounded panel holds the row
+  for (
+    let parent = element.parentElement;
+    parent !== null && parent !== document.body;
+    parent = parent.parentElement
+  ) {
+    const radius =
+      Number.parseFloat(getComputedStyle(parent).borderTopLeftRadius) || 0
+    // A rounded panel tighter than 27px requires the stacked track to step down to 11px
+    if (radius > 0.5 && radius < TRACK_RADIUS_PX) {
+      return true
+    }
+  }
+  return false
+}
 
 /**
  * The classes that put the setting's name above its choices while the row is `data-stacked`: a name that stood beside a
@@ -94,6 +122,7 @@ export function RadioRow<Value extends string>({
   const rowRef = useRef<HTMLDivElement>(null)
   const groupRef = useRef<HTMLDivElement>(null)
   const [isStacked, setIsStacked] = useState(false)
+  const [isInPanel, setIsInPanel] = useState(false)
   // A set of choices stands in one row or in one column, never two and one: the group stacks where the row cannot hold it
   useLayoutEffect(() => {
     const row = rowRef.current
@@ -102,6 +131,7 @@ export function RadioRow<Value extends string>({
     if (row === null || group === null) {
       return undefined
     }
+    setIsInPanel(hasTightRoundedHolder(row))
     const measure = (): void => {
       setIsStacked(widthOfOneRow(group) > row.clientWidth)
     }
@@ -128,6 +158,7 @@ export function RadioRow<Value extends string>({
       <RadioGroup
         aria-labelledby={labelId}
         className={`${RADIO_GROUP_CLASS} ${STACKED_GROUP_CLASS}`}
+        data-in-panel={isInPanel ? '' : undefined}
         data-stacked={isStacked ? '' : undefined}
         onValueChange={onChange}
         ref={groupRef}

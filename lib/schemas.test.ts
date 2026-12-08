@@ -1553,3 +1553,54 @@ test('a decision’s day is the text YYYY-MM-DD, also where YAML has read an unq
   // Assert
   expect(days).toEqual(['2026-12-03', '2026-12-03'])
 })
+
+test('refuses source and Japanese-name URLs that carry a username or password', () => {
+  // Arrange
+  const credentialUrls = [
+    'https://user:pass@example.com/guide',
+    'https://user@example.com/guide',
+    'https://:pass@example.com/guide',
+  ]
+  const entry = {
+    title: 'Drawer',
+    description: 'A drawer is a panel anchored to an edge of the screen.',
+    area: 'components',
+    otherNames: [],
+    describedAs: [
+      'panel that slides in from the right',
+      'slides in from the right',
+    ],
+    describedAsJa: ['右から出てくるパネル', '横から開く板'],
+    usedFor: USED_FOR,
+    checks: ['Escape closes it.', 'Focus returns.', 'It has a close button.'],
+    read: [],
+  }
+
+  // Act
+  const sourceResults = credentialUrls.map(
+    (url) =>
+      SOURCE.safeParse({
+        title: 'Guide',
+        url,
+        publisher: 'Example',
+        kind: 'guide',
+        lookFor: 'Usage',
+      }).success,
+  )
+  const japaneseNameProblems = credentialUrls.map((url) => {
+    const candidate = { ...entry, namesJa: [{ name: 'ドロワー', url }] }
+    return problemsFromIssues(
+      'content/atlas/components/drawer.mdx',
+      TERM_PAGE.safeParse(candidate).error?.issues ?? [],
+      candidate,
+    ).map((problem) => `${problem.key} ${problem.code}`)
+  })
+
+  // Assert
+  expect(sourceResults).toEqual([false, false, false])
+  expect(japaneseNameProblems).toEqual([
+    ['namesJa[0].url DW3403'],
+    ['namesJa[0].url DW3403'],
+    ['namesJa[0].url DW3403'],
+  ])
+})

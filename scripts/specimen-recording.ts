@@ -1,8 +1,10 @@
 import {
   lstatSync,
   mkdtempSync,
+  readFileSync,
   renameSync,
   rmdirSync,
+  rmSync,
   writeFileSync,
 } from 'node:fs'
 import type { Stats } from 'node:fs'
@@ -776,5 +778,108 @@ export function stopServerOnSignal(input: {
       input.stop()
       input.exit(1)
     })
+  }
+}
+
+/**
+ * Tells whether a process id is currently alive on this host (`process.kill(pid, 0)`).
+ *
+ * @param pid - The process id to probe.
+ * @returns `true` if the process exists (including when permission is denied), `false` if `ESRCH`.
+ */
+function isPidAlive(pid: number): boolean {
+  try {
+    process.kill(pid, 0)
+    return true
+  } catch (error) {
+    // EPERM means the process exists under another user; only ESRCH means no such process
+    return !(
+      error instanceof Error &&
+      'code' in error &&
+      error.code === 'ESRCH'
+    )
+  }
+}
+
+/**
+ * Claims an exclusive lock file (`wx`) for a specimen recording run so two concurrent runs cannot both pass the
+ * free-port probe and share one preview server. If an existing lock belongs to a dead PID (after a hard crash), it is
+ * cleared once and re-acquired atomically.
+ *
+ * `scripts/own-build-server.ts` calls it before probing the port and releases the lock in its `leave` handler.
+ *
+ * @param lockPath - Where to write the lock file.
+ * @param options - Optional overrides for the owner PID and PID-liveness check (used by unit tests).
+ * @returns A function that releases the lock file.
+ * @throws When another live recording already holds the lock.
+ *
+ * @example
+ * ```ts
+ * const release = acquireRecordingLock('/project/dist/.recording-server.lock')
+ * try { /* record *\/ } finally { release() }
+ * ```
+ */
+export function acquireRecordingLock(
+  lockPath: string,
+  options: {
+    readonly pid?: number
+    readonly isAlive?: (pid: number) => boolean
+  } = {},
+): () => void {
+  const { pid = process.pid, isAlive = isPidAlive } = options
+  const claim = (): void => {
+    writeFileSync(lockPath, `${String(pid)}\n`, { flag: 'wx' })
+  }
+  try {
+    claim()
+  } catch (error) {
+    const isExists =
+      error instanceof Error && 'code' in error && error.code === 'EEXIST'
+    // Re-throw any error other than an already-present lock file
+    if (!isExists) {
+      throw error
+    }
+    const existingPid = Number.parseInt(
+      readFileSync(lockPath, 'utf8').trim(),
+      10,
+    )
+    // A lock held by a live process (or an unreadable lock) blocks this recording
+    if (
+      !Number.isInteger(existingPid) ||
+      existingPid <= 0 ||
+      isAlive(existingPid)
+    ) {
+      throw new Error(
+        `Another specimen recording (PID ${Number.isInteger(existingPid) ? existingPid : 'unknown'}) already holds ${lockPath}. Wait for it to finish before recording again.`,
+      )
+    }
+    // Stale lock from a terminated process: remove it and race once for atomic creation
+    rmSync(lockPath, { force: true })
+    claim()
+  }
+  return (): void => {
+    rmSync(lockPath, { force: true })
+  }
+}
+
+/**
+ * Runs a cleanup step and always runs the server-stop step afterwards, even when cleanup (such as removing the proof
+ * file) throws, so the detached preview server is never leaked.
+ *
+ * `scripts/own-build-server.ts` calls it inside `leave`.
+ *
+ * @param cleanUp - Removes temporary artifacts such as the proof file.
+ * @param stop - Stops the preview server and releases its lock.
+ *
+ * @example
+ * ```ts
+ * stopAndCleanUp(() => rmSync(proofPath, { force: true }), () => server.stop())
+ * ```
+ */
+export function stopAndCleanUp(cleanUp: () => void, stop: () => void): void {
+  try {
+    cleanUp()
+  } finally {
+    stop()
   }
 }

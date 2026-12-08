@@ -1,0 +1,42 @@
+---
+/**
+ * Deferred navigation fragment for the Atlas group once {@link siteTree} prepends its hand-built "A to Z" index row.
+ *
+ * Blume's generated `/blume-nav/[version]/[locale]/[id]` fragment reads the raw sidebar without "A to Z". Mounting this
+ * static partial at `/blume-nav/[version]/[locale]/atlas` keeps Atlas closed and deferred on every page outside the
+ * Atlas, while fetching the full list ("A to Z" followed by the deferred area groups) when a reader opens Atlas.
+ *
+ * @example
+ * ```text
+ * /blume-nav/current/default/atlas
+ * ```
+ */
+import SiteNavTree from '../../components/SiteNavTree.astro'
+import { atlasFragmentPaths } from '../../components/site-tree.ts'
+import type { AtlasFragmentPath } from '../../components/site-tree.ts'
+import { blumeData } from '../../lib/blume-data.ts'
+import { loadCatalog } from '../../lib/catalog.ts'
+
+export const prerender = true
+// A partial: no doctype, head, or script/style injection — the rows only.
+export const partial = true
+
+export function getStaticPaths() {
+  return atlasFragmentPaths(blumeData, loadCatalog())
+}
+
+type Props = AtlasFragmentPath['props']
+
+const { fragmentBase, idPrefix, ids, items, strings } = Astro.props
+---
+
+<SiteNavTree
+  currentRoute=""
+  depth={1}
+  fragmentBase={fragmentBase}
+  idPrefix={idPrefix}
+  ids={ids}
+  items={items}
+  root={false}
+  strings={strings}
+/>

@@ -2192,3 +2192,31 @@ test('adds immutable caching for /_astro bundles to vercel.json and _headers onc
     '/*\n  X-Powered-By: Blume\n/_astro/*\n  Cache-Control: public, max-age=31536000, immutable\n',
   )
 })
+
+test('rejects a _headers file that grows past Cloudflare Pages 100-rule limit while accepting 100 rules', () => {
+  // Arrange
+  const filler = (count: number): string =>
+    Array.from(
+      { length: count },
+      (_, index) => `/r-${index}\n  X-Test: ${index}`,
+    ).join('\n')
+  const exactly100 = `${filler(99)}\n/specimens/*\n  Content-Security-Policy: frame-ancestors 'self'\n`
+  const over100 = `${filler(100)}\n/specimens/*\n  Content-Security-Policy: frame-ancestors 'self'\n`
+  const fullWithoutSpecimens = `${filler(100)}\n`
+  const fullWithoutCache = `${filler(100)}\n`
+
+  // Act
+  const checks = [
+    headersFileHasSpecimenFrameRule(exactly100),
+    headersFileHasSpecimenFrameRule(over100),
+  ]
+  const addFrameOverLimit = (): string =>
+    headersFileWithSpecimenFrameRule(fullWithoutSpecimens)
+  const addCacheOverLimit = (): string =>
+    headersFileWithImmutableAssetCacheRule(fullWithoutCache)
+
+  // Assert
+  expect(checks).toEqual([true, false])
+  expect(addFrameOverLimit).toThrow("over Cloudflare's 100-rule limit")
+  expect(addCacheOverLimit).toThrow("over Cloudflare's 100-rule limit")
+})

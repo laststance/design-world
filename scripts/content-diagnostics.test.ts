@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 
-import { diagnosticsIn } from './content-diagnostics.ts'
+import { checkContentFailure, diagnosticsIn } from './content-diagnostics.ts'
 
 test('finds a warning that a strict check lets by: a code block in an unknown language', () => {
   // Arrange
@@ -123,4 +123,73 @@ test('takes neither a note of the log nor a hint of the type checker for a warni
 
   // Assert
   expect(found).toEqual([])
+})
+
+test('accepts clean blume check output on both a terminal and a CI runner, including colour codes', () => {
+  // Arrange
+  const ttyOutput =
+    '[blume] ◐ Type-checking 505 page(s)\nResult (2399 files): \n- 0 errors\n- 0 warnings\n- 11 hints\n\n[blume] ✔ No type errors.\n'
+  const ciOutput =
+    '[start] [blume] Type-checking 5 page(s)\nResult (5 files):\n\u001B[2m- 0 errors\u001B[22m\n\u001B[2m- 0 warnings\u001B[22m\n[info] [blume] No type errors.\n'
+
+  // Act
+  const results = [
+    checkContentFailure({ status: 0, output: ttyOutput }),
+    checkContentFailure({ status: 0, output: ciOutput }),
+  ]
+
+  // Assert
+  expect(results).toEqual([null, null])
+})
+
+test('fails closed when blume check exits 0 with unrecognised or incomplete output instead of treating it as clean', () => {
+  // Arrange
+  const unrecognised = [
+    '',
+    'Something completely unrelated happened\n',
+    'Result (5 files):\n- 0 errors\n- 0 warnings\n',
+    '[blume] ✔ No type errors.\n',
+    'Result (5 files):\n- 0 errors\n[blume] ✔ No type errors.\n',
+  ]
+
+  // Act
+  const failures = unrecognised.map((output) =>
+    checkContentFailure({ status: 0, output }),
+  )
+
+  // Assert
+  expect(failures).toEqual([
+    'The check of the content failed: output was not recognised as a clean blume check report.',
+    'The check of the content failed: output was not recognised as a clean blume check report.',
+    'The check of the content failed: output was not recognised as a clean blume check report.',
+    'The check of the content failed: output was not recognised as a clean blume check report.',
+    'The check of the content failed: output was not recognised as a clean blume check report.',
+  ])
+})
+
+test('reports a spawn error, non-zero exit status, or diagnostic codes from checkContentFailure', () => {
+  // Arrange
+  const cleanOutput =
+    'Result (5 files):\n- 0 errors\n- 0 warnings\n[blume] ✔ No type errors.\n'
+
+  // Act
+  const failures = [
+    checkContentFailure({
+      status: null,
+      error: new Error('ENOENT'),
+      output: '',
+    }),
+    checkContentFailure({ status: 1, output: cleanOutput }),
+    checkContentFailure({
+      status: 0,
+      output: `${cleanOutput}BLUME_UNKNOWN_PROP bad prop\n`,
+    }),
+  ]
+
+  // Assert
+  expect(failures).toEqual([
+    'The check of the content failed.',
+    'The check of the content failed.',
+    'The check of the content failed on BLUME_UNKNOWN_PROP.',
+  ])
 })
