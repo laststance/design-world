@@ -1,7 +1,7 @@
 /* The Decisions index (`DecisionsIndex.astro`): a calm dated list. Each row has the day and what there is to compare
    at the left and the question with its sentence at the right, under a hairline; a row under the pointer or the
-   keyboard is lifted as the index rows of the Atlas are (DESIGN.md, "Focus and motion"). The opening is the index
-   pages' own (`index-page.css`). The rules carry the page's root to outrank Blume's article styles. */
+   keyboard is lifted as the index rows of the Atlas are (DESIGN.md, "Focus and motion"). The opening is the one of every
+   page of the whole width (`../page-opening/page-opening.css`). The rules carry the page's root to outrank Blume's article styles. */
 
 /* The resets come first; each class rule below has the same weight and so wins by coming later. */
 .decisions-page[data-decisions-page] :where(.decisions-row) :where(p, h2) {

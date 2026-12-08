@@ -356,7 +356,10 @@ test.describe('on a touch screen', () => {
       await waitForArrivalToEnd(page)
 
       // Act
-      await page.getByRole('button', { name: 'Search or describe a UI' }).tap()
+      await page
+        .locator('[data-page-opening]')
+        .getByRole('button', { name: 'Search or describe a UI' })
+        .tap()
 
       // Assert
       const dialog = page.getByRole('dialog', { name: 'Search Design World' })

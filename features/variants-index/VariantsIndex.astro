@@ -3,8 +3,11 @@
  * The Variants index: every variant of every entry as a tile, the newest first, each a picture (the variant's still),
  * a title and one meta line in a link that opens the variant's entry on that variant (`?variant=<id>`). Above the
  * tiles stand the controls that filter them by origin, platform and area ({@link VariantFilters}); the island keeps the
- * filters in the page's address and hides the tiles that do not match. The tiles are this page's own HTML, so that a
- * page without script lists every variant and a long list costs no hydration. While nothing is published the page says
+ * filters in the page's address, hides the tiles that do not match and, under a long list, offers "Show more" in the
+ * place left for it. Each tile carries its origin, platform and area, and the page's own style
+ * ({@link prePaintFilterStyles}) hides the tiles that a filtered address rules out from the first paint, from the marks
+ * the head line puts on `<html>`. The tiles are this page's own HTML, so that a page without script lists every
+ * variant and a long list costs no hydration. While nothing is published the page says
  * "Nothing is published yet." in the place of the controls and the tiles.
  *
  * Rendered by `pages/variants/index.astro` while the page builds, in the frame of the whole width.
@@ -16,10 +19,12 @@
  */
 import { loadCatalog, VARIANTS_ADDRESS } from '../../lib/catalog.ts'
 import '../indexes/index-page.css'
+import '../page-opening/page-opening.css'
 import { NOTHING_PUBLISHED } from '../indexes/index-lists.ts'
 import { VariantFilters } from './VariantFilters.tsx'
 import VariantTileLink from './VariantTileLink.astro'
 import './variants-index.css'
+import { prePaintFilterStyles } from './variants-filter-line.ts'
 import {
   VARIANTS_INDEX_LEAD,
   VARIANTS_INDEX_TITLE,
@@ -27,15 +32,17 @@ import {
 } from './variants-index-view.ts'
 
 const view = variantsIndexView(loadCatalog())
+const filterStyles = prePaintFilterStyles(view.options)
 ---
 
 <div class="index-page variants-page" data-index-page data-variants-page>
-  <div class="index-opening not-prose">
-    <h1 class="index-title">{VARIANTS_INDEX_TITLE}</h1>
-    <p class="index-lead">{VARIANTS_INDEX_LEAD}</p>
+  <div class="page-opening page-opening-start not-prose" data-page-opening>
+    <h1 class="page-title">{VARIANTS_INDEX_TITLE}</h1>
+    <p class="page-lead">{VARIANTS_INDEX_LEAD}</p>
   </div>
   {view.tiles.length > 0 ? (
     <>
+      <style is:inline set:html={filterStyles} />
       <VariantFilters
         client:load
         entryCount={view.entryCount}
@@ -44,8 +51,15 @@ const view = variantsIndexView(loadCatalog())
         options={view.options}
       />
       <ul class="variants-grid not-prose">
-        {view.tiles.map((tile) => (
-          <li class="variants-tile" data-variant-tile data-variant-id={tile.id}>
+        {view.tiles.map((tile, index) => (
+          <li
+            class="variants-tile"
+            data-area={view.facets[index]?.area}
+            data-origin={view.facets[index]?.origin}
+            data-platform={view.facets[index]?.platform}
+            data-variant-id={tile.id}
+            data-variant-tile
+          >
             <VariantTileLink
               classNames={{
                 link: 'variants-link',
@@ -58,6 +72,7 @@ const view = variantsIndexView(loadCatalog())
           </li>
         ))}
       </ul>
+      <div class="variants-more not-prose" data-variants-more></div>
     </>
   ) : (
     <p class="index-empty not-prose">{NOTHING_PUBLISHED}</p>

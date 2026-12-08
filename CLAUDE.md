@@ -277,6 +277,23 @@ A reference site about interface design for developers who build UI with a codin
   Japanese 87 of 90), over the 171 it needs. D is a read set
   from now on (`lib/search-round13-questions.json`, 814 questions: one of D's that the development set's guard catches
   and the proof's `flagOf` did not is left out); the next round must write its own.
+- Round 14 (2026-12-09, issues #413, #353, #196):
+  - **#413 (late-interaction speed):** replaced the JS late-interaction loop in `src/search/meaning.ts` with a 766-byte
+    inline WebAssembly Fixed-Width SIMD kernel (`i32x4.dot_i16x8_s` + branchless `f32x4.pmax`, scalar JS fallback for
+    non-SIMD or `dim % 16 !== 0`), keeping weights, 30 rows, and languages unchanged and producing 0 differences across
+    all 3,777 development questions and the 180-question proof. Chromium CDP A/B benchmark (rolldown-minified bundles, 5
+    alternated rounds): EN reorder median 60.3 -> 3.0 ms (1x), 291.1 -> 12.5 ms (4x), 481.3 -> 19.2 ms (6x; p90 22.7
+    ms); JA reorder median 113.9 -> 6.1 ms (1x), 478.1 -> 24.6 ms (4x), 864.6 -> 39.2 ms (6x; p90 44.7 ms).
+  - **#353 (non-entry page meaning scores):** exposed published non-entry pages via `shownPages(catalog)` and embedded
+    them in `search-meaning.bin.gz` (`pageBagTexts`, +21 KB gzipped, keeping `search-meaning-ja.bin.gz` entries-only),
+    scaling scores over Atlas entries alone (`ENTRY_ROUTE`, clamped to `[0, 1]`) so entry-vs-entry rankings stay intact
+    while non-entry pages no longer drop (0 of 47 descriptions dropped, 0 of 37 natural non-entry page queries in
+    `lib/search-pages-questions.json` dropped; guarded in CI by `pnpm search:pages:check`).
+  - **#196 (fresh held-aside split):** moved round 4's spent held half (`en-k*`/`ja-k*`, 360 questions) to
+    `lib/search-round4-spent-questions.json` and wrote blind fresh questions (title and area only, 1 EN + 1 JA) for all
+    464 live entries split by `sha256("round14:" + id)`: 214 entries (428 questions, `en-e*`/`ja-e*`) in
+    `lib/search-round14-questions.json` and 250 entries (500 questions, `en-v*`/`ja-v*`) untouched in
+    `lib/search-held-questions.json` (0 copy/name breaches, 0 proof near-repeats).
 - The same patch also changes what a reader sees of a search, and none of how it ranks (the little words, the plural
   fold and the separator moved from `orama-index.ts` to `src/search/words.ts`, which the dialog's marks read too):
   the dialog's `highlight` marks whole words the way the index matches them, its windows of text begin and end
@@ -390,8 +407,8 @@ A reference site about interface design for developers who build UI with a codin
   - `decision/`: the decision page (`DecisionPage.astro`, `decision-view.ts`, `decision-markdown.ts`,
     `decision-pages.ts`, `article-sections.ts`).
   - `indexes/`: the derived lists of the home page and the indexes, and their Markdown copies; also the Decisions index
-    (`DecisionsIndex.astro`, `decisions-index.ts`) and the A to Z index (`AToZ.astro`, `a-to-z.ts`), whose opening
-    (`index-page.css`) every index page of the whole width shares.
+    (`DecisionsIndex.astro`, `decisions-index.ts`) and the A to Z index (`AToZ.astro`, `a-to-z.ts`), which open with
+    `page-opening/page-opening.css` at the left (`index-page.css` holds the rest every index page of the whole width shares).
   - `home/`: the home page's body (`HomePage.astro`, `home-view.ts`): the opening (with the search field of
     `page-opening/`), the stage "Try the parts" (`HomeParts.astro`, `home-parts-view.ts`, `home-parts.ts`: six native
     controls named from their entries, framework-free, nothing from `specimens/`; `DESIGN.md`, "Home's parts"), the areas
@@ -470,20 +487,24 @@ no-preference`.
   `CHANGELOG.md`: the counts of the catalog and the names added since the last tag.
   `search-dev-set.ts` (`pnpm search:dev`, after `pnpm build`) ranks the development questions with the search box's own
   engine and prints the top-3 rate (by language, by area and by group, a group being a file) and the misses. The
-  questions are in nine files of `lib/`:
+  questions are in eleven files of `lib/`:
   `search-dev-questions.json` (the first set, tuned on), `search-fresh-questions.json` (one English and one Japanese
   question for each of 183 entries, written by subagents that saw only the title and the area),
   `search-spent-questions.json` (round 3's held half: asked at the end of round 3, so read like the others since),
   `search-meaning-questions.json` (round 4: the same kind of questions for 216 of the 404 entries of that day, the half
-  that a hash of the entry id, `sha256("round4:<id>")`, sends to reading), `search-reviewers-questions.json` (what four
+  that a hash of the entry id, `sha256("round4:<id>")`, sends to reading),
+  `search-round4-spent-questions.json` (round 4's held half, 188 entries, asked in rounds 4, 7 and 12 and moved to read
+  sets in #196), `search-reviewers-questions.json` (what four
   reviewers typed into the deployed box), `search-names-questions.json` (the Japanese names of plain parts that a
   reviewer typed alone, katakana and nothing else: they are names, so the test that no question is only a name of its
   entry reads the English names), `search-round12-questions.json` (round 12's set C: two questions of each language
   for each entry, written from its title and area alone, which judged the reranker once before it was read),
-  `search-round13-questions.json` (round 13's set D, made the same way, which judged the Japanese reranker once) and
-  `search-held-questions.json` (round 4's other 188 entries, held aside:
+  `search-round13-questions.json` (round 13's set D, made the same way, which judged the Japanese reranker once),
+  `search-round14-questions.json` (round 14's read half across all 464 live entries, 214 entries split by
+  `sha256("round14:<id>")`) and `search-held-questions.json` (round 14's untouched held half, 250 entries:
   `pnpm search:dev --held` prints counts alone, is asked once at the end of a piece of work and its file is never read
-  while tuning; the next round needs a new held half). No question repeats four words or eight Japanese characters
+  while tuning). Separately, `lib/search-pages-questions.json` holds 37 natural questions covering every kind of
+  non-entry page (`pnpm search:pages:check` verifies the meaning layer lowers 0 of them). No question repeats four words or eight Japanese characters
   of any text of its entry, its sources and its variants, or is only a name of it (`lib/search-dev-set.test.ts`). The
   sets are read while tuning the ranking: never add a question's words to an entry, never let a rule name one entry, and
   write the phrases of an entry (`describedAs`, up to twenty of each language) without opening any of the question files,
@@ -526,7 +547,9 @@ no-preference`.
     classifying a `403` with Cloudflare's `cf-mitigated: challenge` header as a bot challenge while failing plain `403`
     responses. `pnpm search:names:check`
     (`scripts/search-dev-set.ts --names-only`) runs right after `pnpm search:proof:check` in `build.yml`'s `search-proof`
-    job and fails if any of the 26 Japanese names in `lib/search-names-questions.json` does not put its entry at rank 1.
+    job and fails if any of the 26 Japanese names in `lib/search-names-questions.json` does not put its entry at rank 1,
+    followed by `pnpm search:pages:check` (`scripts/search-dev-set.ts --pages-only`), which fails if the meaning layer
+    lowers any non-entry page in `lib/search-pages-questions.json` below its words-only rank.
     `daily-rebuild.ts` (`pnpm rebuild:daily`) asks Vercel for a new production build.
     `.fallowrc.json` names each script as an entry point, one by one.
   - The PR cycle's scripts. `qa-production.ts` (`pnpm qa:production`; its rules in `production-qa.ts`) opens every

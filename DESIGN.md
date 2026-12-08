@@ -76,8 +76,9 @@ time out instead of taking its token.
 
 - **Top bar** (`components/SiteHeader.astro`, as high as `--header-height` says: 4rem, 64px): the site's name at the
   left, then the live sections, then at the right the search field (Blume's search button shown as a field, from 640px
-  with the key that opens it at its end: ⌘K, or Ctrl K off an Apple device; from 64rem to 72rem it is the 44px button
-  alone, since the seven sections need 560px of the bar there and the field 210px more than the bar has) and a dark
+  with the key that opens it at its end: ⌘K, or Ctrl K off an Apple device; it says what it takes, "Search or describe a
+  UI", which is also its name, 256px wide; from 64rem to 74rem it is the 44px button alone, since the seven sections need
+  560px of the bar there and the field 256px more than the bar has) and a dark
   grey "GitHub" pill. The current section has heavier type and a 2px white bar at the bar's lower edge, under its
   words. **Every control of the bar is a pill** ("The pill"): the name and the sections are pills with no ground of
   their own (`pill pill-bare`: transparent, 12px of side that a negative margin gives back, so that the bar's words
@@ -98,10 +99,10 @@ time out instead of taking its token.
   own margin for the rest), which leaves 4px between the name's box and Menu's; from 64rem the bar's gap is 40px, which
   leaves 16px between the name's box and the first section's, and the sections' own 32px leave 8px between two. The
   bar holds its parts at their natural width: a list of sections that is squeezed makes its pills overlap (they did, by
-  10px at 1024, when the seven sections and the 210px field needed 1,119px of window), so a part that does not fit
-  gives way (the search field to its button from 64rem to 72rem) and is never squeezed.
+  10px at 1024, when the seven sections and the 210px field needed 1,119px of window; the 256px field needs 1,177px), so
+  a part that does not fit gives way (the search field to its button from 64rem to 74rem) and is never squeezed.
   `tests/site/header-clearance.spec.ts` measures the gap of every neighbouring pair and the window's edge at every
-  width where the bar's layout changes (320, 360, 375, 400, 640, 64rem, 72rem) and at a step of 8px between them.
+  width where the bar's layout changes (320, 360, 375, 400, 640, 64rem, 74rem) and at a step of 8px between them.
 - **Below 64rem** (1024px, or more for a reader whose browser has larger letters: the width from which Blume shows
   its navigation drawer as the sidebar) the section links move behind a "Menu" pill, which opens the full-screen
   menu: it covers the whole window under the top bar, edge to edge, and has two parts. At its top stand the sections,
@@ -350,10 +351,12 @@ field keeps its name, "Search".
 - **Meaning.** The words answer first and at once. The dialog fetches `search-meaning.bin.gz` beside the index when it
   first opens, once the index is built (no page loads any of it before: a page weighs what it weighed), and when the file
   has arrived it puts the pages the words found in an order that counts their closeness in meaning too: a page's value is
-  0.6 of its words' value (divided by the largest of the question) and 0.4 of the entry's closeness in meaning (the
-  mean and the best of the cosines of the question's vector with the entry's three vectors, scaled from 0 at the 20th
-  best entry to 1 at the best; a page that is no entry has no vector and scores 0, so the fusion can only move it
-  down). The pages the question names stay first. The layer lists no page that no word of the question found: of the
+  0.6 of its words' value (divided by the largest of the question) and 0.4 of the page's closeness in meaning (the
+  mean and the best of the cosines of the question's vector with the page's three vectors, scaled from 0 at the 20th
+  best entry to 1 at the best entry and clamped to `[0, 1]`). Published non-entry pages (decisions, systems,
+  exhibitions, galleries, picks, about and index pages) also carry three vectors of their own (title and description,
+  plus structured catalog prose in the second bag), while scaling uses Atlas entries alone so entry-vs-entry order does
+  not shift (`pnpm search:pages:check` guards against lowering any kind of non-entry page; #353). The pages the question names stay first. The layer lists no page that no word of the question found: of the
   1,835 questions read while tuning, none had its entry in the first twelve by the meaning alone, and the rows that the
   first design brought in were noise ("drawer" listed a window, a data table and a tree grid below the pages that hold
   the word). A question that no word found finds nothing ("the a of an" is still a miss: the layer never answers
@@ -395,11 +398,16 @@ field keeps its name, "Search".
      question keeps the fused order, and its arrival refines the list on screen under the same four guards as the layer
      (`tests/site/search-meaning.spec.ts` counts the requests and holds it at 4.4 MB, `meaning-budget.test.ts` the table at
      3.7 MB). Its notices are served with the first model's at `/search-meaning-licence.txt`. A change of the weights, of
-     the rows or of the languages is a new candidate, judged the same way on a set of its own. In Chromium on the
-     development machine at rest an English question's reorder takes a median of 52 ms (p90 65 ms); with the machine's load
-     average at 5 to 7 a Japanese one's takes a median of 135 ms (p90 157 ms; the whole answer 170 ms, p90 197 ms), since it
-     reads both tables. The Japanese file is fetched and read in about 21 ms from a local server; on a slower line the first
-     Japanese question keeps the fused order when the file arrives more than a second after it was asked.
+     the rows or of the languages is a new candidate, judged the same way on a set of its own. Late interaction runs in
+     an inline 766-byte WebAssembly Fixed-Width SIMD kernel (4-way blocked `i32x4.dot_i16x8_s` and branchless
+     `f32x4.pmax`, with a scalar JS fallback) that preserves the exact ranking on every development and proof question
+     (#413). Measured in Chromium (rolldown bundle, 5 alternated rounds, load average 3 to 6): at 1x CPU an English
+     reorder takes median 3.0 ms (p90 3.4 ms, down from 60.3 / 70.3 ms) and a Japanese reorder 6.1 ms (p90 6.9 ms, down
+     from 113.9 / 133.1 ms); at 4x CPU slowdown English is 12.5 ms (p90 14.4 ms, down from 291.1 / 340.6 ms) and
+     Japanese 24.6 ms (p90 28.8 ms, down from 478.1 / 583.6 ms); at 6x CPU slowdown English is 19.2 ms (p90 22.7 ms,
+     down from 481.3 / 562.5 ms) and Japanese 39.2 ms (p90 44.7 ms, down from 864.6 / 1007.8 ms). The Japanese file is
+     fetched and read in about 21 ms from a local server; on a slower line the first Japanese question keeps the fused
+     order when the file arrives more than a second after it was asked.
 - **Marks.** A mark stands on a whole word that the index matched, in white (`--fg`) on `--line-2` (11.4:1): never on
   a little word of a question ("the", "a", "in", "that"), never on a direction or a joining word the index reads
   ("on", "off", "up", "out", "over", "to", "one", "something", "between", "after"; a word still being typed that
@@ -563,7 +571,8 @@ text on it) over its title and one meta line (kind, day, number of pieces); the 
 
 Decisions (`/decisions`), Variants (`/variants`) and A to Z (`/atlas/a-z`) stand in the frame at the whole width, like a
 decision. Each opens the same way, at the left: the page's one headline (the documentation title step, the display step
-from 64rem) and one sentence under it (17px, the second grey, at the measure). With nothing published a page says
+from 64rem) and one sentence under it (17px, the second grey, at the measure): the opening of every page of the whole
+width (`features/page-opening/page-opening.css`), set at the left (`page-opening-start`). With nothing published a page says
 "Nothing is published yet." in the place of its list, and the top bar links to it only while it has something to list.
 
 - **Decisions**: a calm dated list under a hairline. A row has the day (14px, the second grey) with what the decision
@@ -2263,7 +2272,10 @@ on a page of the build that says the old words.
 
 A pill with an icon at its start has 14px before the icon and 16px after its words: the icon is a mark, not text, so
 its side is a little lighter (an optical 2px). A pill whose words change in place ("Copy page" to "Copied!") keeps
-one width, so that nothing beside it moves.
+one width, so that nothing beside it moves. Its icon says the outcome too: a check with "Copied!", and the copy icon
+still with "Copy failed" (`features/page-actions/copy-state.ts` tells the two apart by the words Blume flashes). The
+check stands over the copy icon, so the width holds; the two cross-fade and scale over `--dur-hint`, and swap at once
+for a reader who asked for less motion.
 
 ## Hit areas
 
