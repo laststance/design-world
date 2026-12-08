@@ -144,7 +144,7 @@ function ValueSlider({
     >
       <div className={SLIDER_HEAD_CLASS}>
         <Slider.Label className={GROUP_LABEL_CLASS}>{label}</Slider.Label>
-        <Slider.Value className="text-neutral-300">
+        <Slider.Value className="text-neutral-300 tabular-nums">
           {(_formatted, values) => words(values[0] ?? value)}
         </Slider.Value>
       </div>

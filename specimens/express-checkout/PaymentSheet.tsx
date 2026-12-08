@@ -243,12 +243,10 @@ export function PaymentSheet({
           type="email"
           value={state.email}
         />
-        {/* The sentence stands only while the field is wrong, and is tied to it by aria-describedby */}
-        {state.emailError === '' ? null : (
-          <p className={CHECKOUT_ERROR_CLASS} id={errorId}>
-            {state.emailError}
-          </p>
-        )}
+        {/* Always reserve the line's height so surfacing a validation message never pushes the Pay button downward */}
+        <p className={CHECKOUT_ERROR_CLASS} id={errorId}>
+          {state.emailError}
+        </p>
       </div>
 
       <RadioGroup

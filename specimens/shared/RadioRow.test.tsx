@@ -144,3 +144,49 @@ test('keeps the choices in one row when the row holds them all', async () => {
       ?.hasAttribute('data-stacked'),
   ).toBe(false)
 })
+
+test('marks the radio group as inside a rounded panel when an ancestor surface has a tighter corner radius than 27px', async () => {
+  // Arrange
+  layOutWith(250)
+
+  // Act
+  await act(async () => {
+    root.render(
+      <div style={{ borderTopLeftRadius: '12px' }}>
+        <RadioRow
+          choices={CHOICES}
+          label="Range"
+          onChange={() => undefined}
+          value="day"
+        />
+      </div>,
+    )
+  })
+
+  // Assert
+  const group = container.querySelector('[role="radiogroup"]')
+  expect(group?.hasAttribute('data-stacked')).toBe(true)
+  expect(group?.hasAttribute('data-in-panel')).toBe(true)
+})
+
+test('keeps the radio group unmarked when it stands on the square page so a stacked track keeps 27px corners', async () => {
+  // Arrange
+  layOutWith(250)
+
+  // Act
+  await act(async () => {
+    root.render(
+      <RadioRow
+        choices={CHOICES}
+        label="Range"
+        onChange={() => undefined}
+        value="day"
+      />,
+    )
+  })
+
+  // Assert
+  const group = container.querySelector('[role="radiogroup"]')
+  expect(group?.hasAttribute('data-stacked')).toBe(true)
+  expect(group?.hasAttribute('data-in-panel')).toBe(false)
+})

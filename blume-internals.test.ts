@@ -159,9 +159,12 @@ test('Blume still has the page tree the menu and the sidebar render, NavTree.ast
   // Arrange
   const propsTheTreePasses = [
     'currentRoute',
+    'depth',
     'fragmentBase',
+    'idPrefix',
     'ids',
     'items',
+    'root',
     'strings',
   ]
 
