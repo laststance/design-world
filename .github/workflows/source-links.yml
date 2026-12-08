@@ -1,0 +1,30 @@
+name: Source links
+
+# Checks every distinct external source URL cited under read or see across entries, decisions, systems and exhibitions.
+on:
+  schedule:
+    - cron: '23 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: source-links
+  cancel-in-progress: true
+
+jobs:
+  source-links:
+    name: Check source links
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Prepare environment
+        uses: ./.github/actions/prepare
+
+      - name: Check every source link of the catalog
+        run: pnpm sources:links

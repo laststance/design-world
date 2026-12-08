@@ -66,7 +66,7 @@ export default function Five(): ReactElement {
         type="range"
         value={seconds}
       />
-      <ul className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <ul className="mt-4 grid gap-4 lg:grid-cols-3">
         <SpinnerCard durationMs={durationMs} />
         <ProgressBarCard durationMs={durationMs} />
         <SkeletonCard durationMs={durationMs} />

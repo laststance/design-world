@@ -577,3 +577,36 @@ for (const width of WIDTHS_PX) {
     expect(whiteControls).toEqual([])
   })
 }
+
+test('the Segmented control, Stepper and Switch draw concentric inner corners equal to outer radius minus inset', async ({
+  page,
+}) => {
+  // Arrange
+  const stage = await openStage(page, 1280)
+
+  // Act
+  const radii = await stage.evaluate((panel) => {
+    const radiusOf = (selector: string): string => {
+      const element = panel.querySelector(selector)
+      return element ? getComputedStyle(element).borderTopLeftRadius : ''
+    }
+    return {
+      segmentedOuter: radiusOf('.home-segments'),
+      segmentedInner: radiusOf('.home-segments .home-face'),
+      stepperOuter: radiusOf('.home-stepper'),
+      stepperInner: radiusOf('.home-stepper button'),
+      switchOuter: radiusOf('.home-track'),
+      switchInner: radiusOf('.home-knob'),
+    }
+  })
+
+  // Assert
+  expect(radii).toEqual({
+    segmentedOuter: '14px',
+    segmentedInner: '12px',
+    stepperOuter: '14px',
+    stepperInner: '12px',
+    switchOuter: '14px',
+    switchInner: '9px',
+  })
+})

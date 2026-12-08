@@ -310,7 +310,8 @@
   .ecf-states {
     display: grid;
     gap: 12px;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    /* One column: five states stand in no other count of columns that divides them, and a sample holds the heading on one line */
+    grid-template-columns: minmax(0, 1fr);
     align-items: start;
   }
   .ecf-state {

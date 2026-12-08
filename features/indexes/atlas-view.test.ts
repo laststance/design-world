@@ -367,3 +367,27 @@ test('opens with the count of entries and areas and the link to every entry by n
   })
   expect(empty).toEqual({ counts: null, mainAction: null })
 })
+
+test('gives each Atlas tile balanced twelve-column spans for three-wide and four-wide grids', () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [
+      ...INDEX_FILES,
+      entryFile('grid', 'Grid', 'layout'),
+      entryFile('drawer', 'Drawer', 'components'),
+    ],
+    variantFiles: [
+      variantFile('grid--twelve', 'grid'),
+      variantFile('drawer--states', 'drawer'),
+    ],
+  })
+
+  // Act
+  const styles = atlasTiles(catalog).map((tile) => tile.tileStyle)
+
+  // Assert
+  expect(styles).toEqual([
+    '--span-3: 6; --span-4: 6',
+    '--span-3: 6; --span-4: 6',
+  ])
+})

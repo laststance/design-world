@@ -32,7 +32,7 @@ export const ATTRIBUTE_LINE_CLASS =
 
 /** One attribute as code: a quiet chip. */
 export const ATTRIBUTE_CODE_CLASS =
-  'rounded bg-white/10 px-1.5 py-0.5 font-mono text-[13px] text-neutral-100'
+  'rounded-[3px] bg-white/10 px-1.5 py-0.5 font-mono text-[13px] text-neutral-100'
 
 /**
  * The place the keyboard is raised in: under the fields, on a darker panel. It keeps its height whether raised or put
@@ -41,7 +41,7 @@ export const ATTRIBUTE_CODE_CLASS =
  * stays under the pointer (`pr265-wd-105`; a field that the keys would cover is scrolled out from behind them).
  */
 export const KEYBOARD_ZONE_CLASS =
-  'relative min-h-[17.5rem] rounded-b-2xl border-t border-white/15 bg-neutral-800 data-raised:sticky data-raised:bottom-0 data-raised:z-10 data-raised:shadow-[0_-12px_24px_rgb(0_0_0/0.45)]'
+  'relative min-h-[17.5rem] rounded-b-[15px] border-t border-white/15 bg-neutral-800 data-raised:sticky data-raised:bottom-0 data-raised:z-10 data-raised:shadow-[0_-12px_24px_rgb(0_0_0/0.45)]'
 
 /** What the zone says while the keyboard is put away. */
 export const KEYBOARD_PLACEHOLDER_CLASS =

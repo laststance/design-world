@@ -906,3 +906,319 @@ test('inline code stays attached to trailing punctuation on For agents and Chang
   expect(justifyCodeLines).toBe(1)
   expect(appliedFilterUnitSplit.hasNoBreakSpace).toBe(true)
 })
+
+/**
+ * Counts how many elements sit on each visual row (grouped by rounded top coordinate) and reports whether a multi-item
+ * row ever leaves a single orphan item alone on the last row.
+ *
+ * @param page - The loaded page.
+ * @param selector - CSS selector for the equal tiles or pills in one group.
+ * @returns Row counts from top to bottom.
+ */
+async function rowCountsOf(page: Page, selector: string): Promise<number[]> {
+  return page.evaluate((query) => {
+    const tops = [...document.querySelectorAll(query)]
+      .filter((element) => element.getBoundingClientRect().height > 0)
+      .map((element) => Math.round(element.getBoundingClientRect().top / 6) * 6)
+    const rows = new Map<number, number>()
+    // Group elements sharing the same row baseline
+    for (const top of tops) {
+      rows.set(top, (rows.get(top) ?? 0) + 1)
+    }
+    return [...rows.entries()]
+      .toSorted(([first], [second]) => first - second)
+      .map(([, count]) => count)
+  }, selector)
+}
+
+// One test per viewport width so each width runs in parallel and names itself on failure
+for (const width of [390, 768, 1024, 1280] as const) {
+  test(`at ${String(width)}px no equal tile or pill set leaves a lone orphan on its last row`, async ({
+    browser,
+  }) => {
+    // Arrange
+    const checks: readonly {
+      readonly address: string
+      readonly selector: string
+      readonly label: string
+    }[] = [
+      {
+        address: '/atlas',
+        selector: '.atlas-tiles > li',
+        label: 'Atlas tiles',
+      },
+      {
+        address: '/',
+        selector: '.link-rows[data-columns="2"] > li',
+        label: 'Home Atlas list',
+      },
+      {
+        address: '/atlas/a-z',
+        selector: '.a-to-z-letters a',
+        label: 'A to Z letters',
+      },
+      {
+        address: '/variants',
+        selector:
+          '[aria-labelledby="variants-origin-label"] .variants-chips button',
+        label: 'Variants origin chips',
+      },
+      {
+        address: '/variants',
+        selector:
+          '[aria-labelledby="variants-platform-label"] .variants-chips button',
+        label: 'Variants platform chips',
+      },
+      {
+        address: '/exhibitions/five-ways-to-wait',
+        selector: '[data-piece="five"] > ul > li',
+        label: 'Five ways to wait grid',
+      },
+      ...SYSTEMS.map((slug) => ({
+        address: `/systems/${slug}`,
+        selector: '.system-opening-links > li',
+        label: `${slug} opening links`,
+      })),
+    ]
+    const orphans: string[] = []
+    const page = await pageAt(browser, width)
+
+    // Act
+    // Inspect each page's equal-tile or pill group at this width
+    for (const check of checks) {
+      await page.goto(check.address)
+      await page.locator(check.selector).first().waitFor()
+      const rows = await rowCountsOf(page, check.selector)
+      const maxPerRow = Math.max(0, ...rows)
+      // A multi-column row set must never strand a single item on its last row
+      if (maxPerRow > 1 && rows.at(-1) === 1) {
+        orphans.push(`${check.label}@${String(width)}:[${rows.join(',')}]`)
+      }
+    }
+    // Mobile menu sections stand in the drawer below 1024px
+    if (width < 1024) {
+      await page.goto('/atlas')
+      await page.locator('.menu-button').click()
+      await expect(page.locator('#blume-nav-drawer')).toBeVisible()
+      const menuRows = await rowCountsOf(page, '#blume-nav-drawer .menu li')
+      // Multi-column menu sections must never strand one section alone on the last row
+      if (Math.max(0, ...menuRows) > 1 && menuRows.at(-1) === 1) {
+        orphans.push(`MobileNav@${String(width)}:[${menuRows.join(',')}]`)
+      }
+    }
+    await page.context().close()
+
+    // Assert
+    expect(orphans).toEqual([])
+  })
+}
+
+test('at 390px Airbnb’s wrapping opening link pill is start-aligned with panel corners and keeps its arrow right beside the last word', async ({
+  browser,
+}) => {
+  // Arrange
+  const page = await pageAt(browser, PHONE.width)
+  await page.goto('/systems/airbnb')
+
+  // Act
+  const pills = await page.evaluate(() =>
+    [...document.querySelectorAll('.system-opening-links a.pill')].map(
+      (pill) => {
+        const style = getComputedStyle(pill)
+        const arrow = pill.querySelector('span[aria-hidden="true"]')
+        const words = [...pill.childNodes].find(
+          (node): node is Text =>
+            node instanceof Text && node.data.trim() !== '',
+        )
+        const glyph = arrow?.firstChild
+        // Every system opening pill renders a text label followed by its arrow span
+        if (!arrow || !words || !(glyph instanceof Text)) {
+          return null
+        }
+        const lastLetter = document.createRange()
+        lastLetter.setStart(words, words.data.trimEnd().length - 1)
+        lastLetter.setEnd(words, words.data.trimEnd().length)
+        const arrowGlyph = document.createRange()
+        arrowGlyph.setStart(glyph, glyph.data.length - 1)
+        arrowGlyph.setEnd(glyph, glyph.data.length)
+        const lastBox = lastLetter.getBoundingClientRect()
+        const arrowBox = arrowGlyph.getBoundingClientRect()
+        return {
+          textAlign: style.textAlign,
+          radius: style.borderTopLeftRadius,
+          gap: Math.round(arrowBox.left - lastBox.right),
+          sameLine: Math.abs(arrowBox.top - lastBox.top) < 6,
+        }
+      },
+    ),
+  )
+  await page.context().close()
+
+  // Assert
+  expect(pills).toHaveLength(2)
+  expect(
+    pills.filter(
+      (pill) =>
+        pill === null ||
+        pill.textAlign !== 'start' ||
+        pill.radius !== '22px' ||
+        pill.gap < 3 ||
+        pill.gap > 12 ||
+        !pill.sameLine,
+    ),
+  ).toEqual([])
+})
+
+test('at 768px Airbnb’s token family names stay unbroken on one line instead of wrapping mid-word', async ({
+  browser,
+}) => {
+  // Arrange
+  const page = await pageAt(browser, 768)
+  await page.goto('/systems/airbnb')
+
+  // Act
+  const tokenLines = await page.evaluate(() =>
+    [...document.querySelectorAll('.system-tokens h3 code')].map((code) => {
+      const range = document.createRange()
+      range.selectNodeContents(code)
+      return {
+        name: (code.textContent ?? '').trim(),
+        lines: new Set(
+          [...range.getClientRects()]
+            .filter((rect) => rect.width > 0)
+            .map((rect) => Math.round(rect.top / 4) * 4),
+        ).size,
+      }
+    }),
+  )
+  await page.context().close()
+
+  // Assert
+  expect(tokenLines.length).toBeGreaterThanOrEqual(3)
+  expect(tokenLines.filter(({ lines }) => lines !== 1)).toEqual([])
+})
+
+test('exhibitions keep figure and unit together on one line, cap live piece sentences to the measure, and indent wrapped Liquid Glass CSS lines at 390px', async ({
+  browser,
+}) => {
+  // Arrange
+  const tablet = await pageAt(browser, 768)
+  await tablet.goto('/exhibitions')
+  const desktop = await pageAt(browser, 1280)
+  const phone = await pageAt(browser, PHONE.width)
+
+  // Act
+  const metaPieces = await tablet
+    .locator('.exhibition-tile-meta')
+    .allTextContents()
+  await tablet.context().close()
+
+  await desktop.goto('/exhibitions/liquid-glass-layer-by-layer')
+  await expect(
+    desktop.locator('[data-piece="belongs"] [role="status"]'),
+  ).toBeVisible()
+  const glassMaxWidth = await desktop.evaluate(() =>
+    Math.max(
+      0,
+      ...[
+        ...document.querySelectorAll(
+          '[data-piece="belongs"] [role="status"], [data-piece="layers"] [role="status"], [data-piece="layers"] li > span, [data-piece="pull-apart"] li',
+        ),
+      ].map((sentence) => Math.round(sentence.getBoundingClientRect().width)),
+    ),
+  )
+  await desktop.goto('/exhibitions/five-ways-to-wait')
+  await expect(desktop.locator('[data-piece="which"] [data-fit]')).toBeVisible()
+  const waitingMaxWidth = await desktop.evaluate(() =>
+    Math.max(
+      0,
+      ...[
+        ...document.querySelectorAll(
+          '[data-piece="which"] [data-fit] > span:last-child, [data-piece="five"] [role="status"]',
+        ),
+      ].map((sentence) => Math.round(sentence.getBoundingClientRect().width)),
+    ),
+  )
+  await desktop.context().close()
+
+  await phone.goto('/exhibitions/liquid-glass-layer-by-layer')
+  const codeBlock = phone.locator('[data-css]')
+  await codeBlock.scrollIntoViewIfNeeded()
+  await expect(codeBlock).toBeVisible()
+  const codeDeclarations = await codeBlock
+    .locator('> span')
+    .evaluateAll((lines) =>
+      lines.slice(1, -1).map((line) => ({
+        paddingLeft: Number.parseFloat(getComputedStyle(line).paddingLeft),
+        textIndent: Number.parseFloat(getComputedStyle(line).textIndent),
+      })),
+    )
+  await phone.context().close()
+
+  // Assert
+  expect(metaPieces.every((line) => /\d\u00a0pieces/u.test(line))).toBe(true)
+  expect(glassMaxWidth).toBeGreaterThan(100)
+  expect(glassMaxWidth).toBeLessThanOrEqual(520)
+  expect(waitingMaxWidth).toBeGreaterThan(100)
+  expect(waitingMaxWidth).toBeLessThanOrEqual(520)
+  expect(codeDeclarations.length).toBeGreaterThanOrEqual(4)
+  expect(
+    codeDeclarations.filter(
+      ({ paddingLeft, textIndent }) => paddingLeft < 24 || textIndent >= 0,
+    ),
+  ).toEqual([])
+})
+
+test('variants draw one unbroken underline across the active filter chip label and count, and never strand the platform word alone at 390px', async ({
+  browser,
+}) => {
+  // Arrange
+  const page = await pageAt(browser, PHONE.width)
+  await page.goto('/variants')
+  await expect(page.locator('astro-island[ssr]')).toHaveCount(0)
+
+  // Act
+  const underline = await page.evaluate(() => {
+    const active = document.querySelector(
+      '.variants-chip[aria-pressed="true"] .variants-chip-label',
+    )
+    const count = active?.querySelector('.variants-chip-count')
+    // Active filter chip must wrap both its label and count inside one underlined span
+    if (!active || !count) {
+      return null
+    }
+    return {
+      decoration: getComputedStyle(active).textDecorationLine,
+      containsCount: active.contains(count),
+      countDisplay: getComputedStyle(count).display,
+    }
+  })
+  const strandedPlatforms = await page.evaluate(() =>
+    [...document.querySelectorAll('[data-variant-tile] .tile-meta')]
+      .map((meta) => {
+        const parts = [...meta.querySelectorAll('.tile-meta-part')]
+        const tail = parts.slice(-2)
+        const [origin, platform] = tail
+        // A meta line needs both origin and platform to check pairing
+        if (!origin || !platform) {
+          return null
+        }
+        const split =
+          Math.abs(
+            origin.getBoundingClientRect().top -
+              platform.getBoundingClientRect().top,
+          ) > 4
+        return split ? meta.textContent : null
+      })
+      .filter((item): item is string => item !== null),
+  )
+  await page.context().close()
+
+  // Assert
+  expect(underline).toEqual({
+    decoration: 'underline',
+    containsCount: true,
+    countDisplay: 'inline',
+  })
+  expect(strandedPlatforms).toEqual([])
+})

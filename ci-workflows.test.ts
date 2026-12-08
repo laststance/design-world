@@ -1105,7 +1105,7 @@ test("builds the site in CI and runs blume check and blume validate: the build j
   expect(scripts.validate).toBe('blume validate --strict')
 })
 
-test('has every pull request run the search proof as a quick check after Build: the build job keeps the two search files, and the Search proof job fetches them and ranks the questions again with pnpm search:proof:check, which fails on a stale results file and on a rate under 95 in 100', () => {
+test('has every pull request run the search proof and the Japanese names rank-1 check as a quick check after Build: the build job keeps the search files, and the Search proof job fetches them and runs pnpm search:proof:check and pnpm search:names:check', () => {
   // Arrange
   const scripts = packageScripts()
   const workflow = readWorkflow('build.yml')
@@ -1121,6 +1121,7 @@ test('has every pull request run the search proof as a quick check after Build: 
     step.uses?.startsWith('actions/download-artifact@'),
   )
   const scriptSource = readFileSync('scripts/search-proof.ts', 'utf8')
+  const namesScriptSource = readFileSync('scripts/search-dev-set.ts', 'utf8')
 
   // Act
   const proofCommands = proofJob ? runCommandsOf(proofJob) : []
@@ -1129,7 +1130,10 @@ test('has every pull request run the search proof as a quick check after Build: 
   expect(proofJob?.name).toBe('Search proof')
   expect(proofJob?.needs).toBe('build')
   expect(runsOnPushAndPullRequest(workflow)).toBe(true)
-  expect(proofCommands).toEqual(['pnpm search:proof:check'])
+  expect(proofCommands).toEqual([
+    'pnpm search:proof:check',
+    'pnpm search:names:check',
+  ])
   expect(buildUses).toContain('./.github/actions/prepare')
   expect(proofUses).toContain('./.github/actions/prepare')
   expect(keepStep?.with).toEqual({
@@ -1142,7 +1146,11 @@ test('has every pull request run the search proof as a quick check after Build: 
   expect(scripts['search:proof:check']).toBe(
     'jiti scripts/search-proof.ts --check',
   )
+  expect(scripts['search:names:check']).toBe(
+    'jiti scripts/search-dev-set.ts --names-only',
+  )
   expect(scriptSource).toContain("process.argv.includes('--check')")
+  expect(namesScriptSource).toContain("process.argv.includes('--names-only')")
   // The job that ranks again keeps the check alone: nothing else of the build workflow depends on it
   expect(workflow.jobs.build?.needs).toBeUndefined()
 })
@@ -1347,6 +1355,27 @@ test('once a day the Rebuild workflow asks Vercel for a new production build thr
     VERCEL_DEPLOY_HOOK: '${{ secrets.VERCEL_DEPLOY_HOOK }}',
   })
   expect(scripts['rebuild:daily']).toBe('jiti scripts/daily-rebuild.ts')
+})
+
+test('once a week and on demand, the Source links workflow checks every distinct source URL of the catalog through pnpm sources:links with read-only permissions and no stored token', () => {
+  // Arrange
+  const scripts = packageScripts()
+  const workflow = readWorkflow('source-links.yml')
+  const job = workflow.jobs['source-links']
+
+  // Act
+  const checkout = job?.steps.find((step) =>
+    step.uses?.startsWith('actions/checkout@'),
+  )
+  const commands = runCommandsOf(job)
+
+  // Assert
+  expect(Object.keys(workflow.on)).toEqual(['schedule', 'workflow_dispatch'])
+  expect(workflow.on.schedule).toEqual([{ cron: '23 4 * * 1' }])
+  expect(workflow.permissions).toEqual({ contents: 'read' })
+  expect(checkout?.with?.['persist-credentials']).toBe(false)
+  expect(commands).toEqual(['pnpm sources:links'])
+  expect(scripts['sources:links']).toBe('jiti scripts/check-source-links.ts')
 })
 
 test('leaves a tagged test out of the projects that cannot run it, and no test is tagged without a change to this list: only chromium runs a test that needs its DevTools protocol, only firefox one that needs its preferences, and neither iphone nor ipad one of the layout for a mouse and a keyboard', () => {

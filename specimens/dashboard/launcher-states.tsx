@@ -12,9 +12,9 @@ function CardSample({
   readonly isStarred?: boolean
 }): ReactElement {
   return (
-    <div className="rounded-xl bg-neutral-100 p-3">
+    <div className="rounded-[28px] bg-neutral-100 p-3">
       <div
-        className={`flex flex-col gap-2 rounded-2xl border bg-white p-3 ${look}`}
+        className={`flex flex-col gap-2 rounded-2xl border bg-white p-4 ${look}`}
       >
         <div className="flex items-start justify-between">
           <span className="grid size-10 place-items-center rounded-xl bg-violet-100 text-violet-700">

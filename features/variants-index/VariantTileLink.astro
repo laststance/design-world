@@ -15,6 +15,7 @@
  * <VariantTileLink classNames={{ link: 'variants-link', art: 'variants-art', title: 'variants-tile-title', meta: 'variants-meta' }} tile={tile} />
  * ```
  */
+import { metaPartGroups } from './variants-index-view.ts'
 import type { VariantTile } from './variants-index-view.ts'
 
 interface Props {
@@ -30,6 +31,7 @@ interface Props {
 }
 
 const { tile, classNames } = Astro.props
+const metaGroups = metaPartGroups(tile.metaParts)
 ---
 
 <a class={classNames.link} href={tile.address}>
@@ -52,9 +54,16 @@ const { tile, classNames } = Astro.props
   <span class={classNames.meta}>
     <span class="tile-meta-clip">
       <span class="tile-meta-parts">
-        {tile.metaParts.map((part) => (
+        {metaGroups.head.map((part) => (
           <span class="tile-meta-part">{part}</span>
         ))}
+        {metaGroups.tail.length > 0 && (
+          <span class="tile-meta-tail">
+            {metaGroups.tail.map((part) => (
+              <span class="tile-meta-part">{part}</span>
+            ))}
+          </span>
+        )}
       </span>
     </span>
   </span>
@@ -86,6 +95,12 @@ const { tile, classNames } = Astro.props
     display: flex;
     flex-wrap: wrap;
     margin-inline-start: calc(-1 * var(--space-12));
+  }
+
+  /* Keep the trailing pair (origin and platform) together so a wrap never leaves "web" or "mobile" alone on line 2. */
+  .tile-meta-tail {
+    display: inline-flex;
+    flex-wrap: nowrap;
   }
 
   .tile-meta-part {

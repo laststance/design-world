@@ -195,7 +195,11 @@ export default function OnScreenKeyboard({
         statesIntro={STATES_INTRO}
         title="Contact card"
       >
-        <div className={DEVICE_CLASS} onBlur={handleBlur}>
+        <div
+          className={DEVICE_CLASS}
+          data-own-shape="a phone device frame's own rounded corner"
+          onBlur={handleBlur}
+        >
           <div className={FIELDS_CLASS}>
             {FIELDS.map((field, index) => (
               <FieldRow

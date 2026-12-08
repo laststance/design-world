@@ -7,21 +7,20 @@
 export const STACK_CLASS = 'grid'
 
 /**
- * The strip: a tinted band across the top of the page. Under 48rem it is a grid of two columns, so that the text takes
+ * The strip: a tinted band across the top of the page. Under 64rem it is a grid of two columns, so that the text takes
  * the first line with the close control at its end and the links take the line under them (the close control never
- * stands alone on a third row, as the key's sample has it); from 48rem it is a row of text, links and close that wraps
- * to the lines it needs.
+ * drops to the end of the links row, as the key's sample has it); from 64rem it is a single row of text, links and close.
  */
 export const STRIP_CLASS =
-  'col-start-1 row-start-1 grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 gap-y-1 bg-violet-100 px-4 py-2 text-neutral-900 md:flex md:flex-wrap md:items-center md:px-8'
+  'col-start-1 row-start-1 grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 gap-y-1 bg-violet-100 px-4 py-2 text-neutral-900 md:px-8 lg:flex lg:flex-wrap lg:items-center'
 
-/** The text of the strip: small, dark on the tint, with a width of its own so that it wraps beside the links. */
+/** The text of the strip: small, dark on the tint, with a width of its own so that it wraps beside the links from 64rem. */
 export const STRIP_TEXT_CLASS =
-  'col-start-1 row-start-1 min-w-0 text-sm leading-5 text-pretty md:max-w-[36rem] md:flex-[1_1_18rem]'
+  'col-start-1 row-start-1 min-w-0 text-sm leading-5 text-pretty lg:max-w-[36rem] lg:flex-[1_1_18rem]'
 
 /** The row of links under or beside the text: a list, never links inside the sentence. */
 export const LINK_LIST_CLASS =
-  'col-span-2 flex min-w-0 flex-wrap md:flex-[0_1_auto]'
+  'col-span-2 flex min-w-0 flex-wrap lg:flex-[0_1_auto]'
 
 /** One link of the row: 40 px tall with a mouse and 44 px with a finger, underlined, lit under the pointer. */
 export const STRIP_LINK_CLASS =
@@ -48,7 +47,7 @@ export const OFF_CLASS = 'invisible opacity-0'
  * (`DESIGN.md`, "A popup leaves as it enters"). Under `reduce` the swap is one frame.
  */
 export const FADE_CLASS =
-  'motion-safe:transition-[opacity,visibility] motion-safe:duration-200'
+  'motion-safe:transition-[opacity,visibility] motion-safe:duration-200 motion-safe:ease-out'
 
 /** One draft of the page's list. */
 export const DRAFT_ROW_CLASS =

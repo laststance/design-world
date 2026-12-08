@@ -114,8 +114,9 @@ A variant whose `origin` is `original` came from no capture and no session. Remo
 
 An entry's `usedFor` says where the thing is usually used and the job it does there (feedback, choice, navigation,
 waiting and so on), in the site's own words. It has 2 to 4 sentences and 200 to 400 characters, and it never holds the
-word the site retired on 2026-12-05 (the message names it as the text writes it). The message says which of the three
-rules the text breaks, and a text can break more than one. Rewrite the text. A missing key is `DW1101`.
+word the site retired on 2026-12-05 outside the entry's own `title` or `otherNames` (the message names it as the text
+writes it). The message says which of the three rules the text breaks, and a text can break more than one. Rewrite the
+text. A missing key is `DW1101`.
 
 ### DW1201
 

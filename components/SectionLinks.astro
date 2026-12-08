@@ -12,6 +12,7 @@
  * <SectionLinks links={[{ label: 'Atlas', href: '/atlas', isCurrent: true }]} variant="bar" />
  * ```
  */
+import { menuSectionColumnsStyle } from './header-links.ts'
 import type { SectionLink } from './header-links.ts'
 
 interface Props {
@@ -22,10 +23,11 @@ interface Props {
 }
 
 const { links, variant } = Astro.props
+const listStyle = menuSectionColumnsStyle(links.length, variant)
 ---
 
 <nav aria-label="Sections" class:list={['section-links', variant]}>
-  <ul>
+  <ul style={listStyle}>
     {links.map((link) => (
       <li>
         <a
@@ -114,19 +116,19 @@ const { links, variant } = Astro.props
     }
   }
 
-  /* The menu: the sections in a grid of rows 48px high in the size of a sub-heading, as many to a row as the menu's width
-     holds, standing still above the page tree (theme.css), so that all of them are in view whatever row of the tree is.
-     At 390px two to a row (four rows), and a word as long as "Exhibitions" still fits a cell at 320px. */
+  /* The menu: one column on a phone so seven sections never leave "About" alone on a row of one (2-2-2-1), and a
+     balanced grid of up to four columns from 40rem (4 and 3 at 768px, `--menu-columns` from `header-links.ts`). Every
+     link keeps a 44px touch target so all seven and the current tree row stay in view at 390 by 844. */
   .menu ul {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-2);
   }
 
   .menu a {
     display: flex;
     align-items: center;
-    min-height: var(--space-48);
+    min-height: 44px;
     padding: 0 var(--space-10);
     border-radius: 10px;
     font-size: var(--type-heading-4);
@@ -135,11 +137,22 @@ const { links, variant } = Astro.props
     letter-spacing: -0.015em;
   }
 
+  @media (min-width: 40rem) {
+    .menu ul {
+      grid-template-columns: repeat(var(--menu-columns, 4), minmax(0, 1fr));
+    }
+
+    .menu a {
+      min-height: var(--space-48);
+    }
+  }
+
   /* A phone on its side holds the sections in a column of their own (MobileNav.astro, theme.css): seven rows of 44px, one
      under another, with the room that a focus mark asks for above and under them: the 326px that a window of 390px
      leaves under the bar hold all seven, and a lower window scrolls the column. */
   @media (36rem <= width < 64rem) and (height < 30rem) {
     .menu ul {
+      grid-template-columns: minmax(0, 1fr);
       gap: 0;
     }
 

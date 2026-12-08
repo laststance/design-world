@@ -3,12 +3,12 @@
  * none of it holds no rule of these classes (`../shared/class-names.ts` says why).
  */
 
-/** The page: the app window and, under it, the key. */
-export const NOTIFICATIONS_PAGE_CLASS = 'flex flex-col gap-6 px-4 py-6 md:px-8'
+/** The page: the heading, the app window, the status line and, under them, the key. */
+export const NOTIFICATIONS_PAGE_CLASS = 'flex flex-col gap-4 px-4 py-5 md:px-8'
 
-/** The app window: a rail at the left and the content beside it, with a height of its own so that the bell is in sight. */
+/** The app window: a rail at the left and the content beside it, sized so that the heading and the window fit together. */
 export const APP_WINDOW_CLASS =
-  'relative flex h-[min(34rem,calc(100dvh-2rem))] overflow-hidden rounded-[28px] border border-white/10 bg-neutral-900'
+  'relative flex h-[min(32rem,calc(100dvh-7.5rem))] min-h-[24rem] overflow-hidden rounded-[28px] border border-white/10 bg-neutral-900'
 
 /** The rail: 72 px wide, the bell at its lower end. */
 export const RAIL_CLASS =
@@ -94,13 +94,13 @@ export const EMPTY_CLASS =
 export const TOOLTIP_CLASS =
   'rounded-md bg-neutral-100 px-2.5 py-1.5 text-xs font-medium text-neutral-950 shadow-[0_8px_24px_rgb(0_0_0/0.5)] data-ending-style:opacity-0 data-starting-style:opacity-0 motion-safe:transition-opacity motion-safe:duration-150'
 
-/** The layer behind the settings dialog: it dims the whole window, the panel included. */
+/** The layer behind the settings dialog: it sits above the bell panel and tooltips, and dims the whole window. */
 export const DIALOG_BACKDROP_CLASS =
-  'fixed inset-0 bg-black/60 data-ending-style:opacity-0 data-starting-style:opacity-0 motion-safe:transition-opacity motion-safe:duration-200'
+  'fixed inset-0 z-40 bg-black/60 data-ending-style:opacity-0 data-starting-style:opacity-0 motion-safe:transition-opacity motion-safe:duration-200'
 
-/** The settings dialog's card. */
+/** The settings dialog's card: strictly above its backdrop, the tooltips and the bell panel. */
 export const DIALOG_CARD_CLASS =
-  'fixed top-1/2 left-1/2 flex w-[min(24rem,calc(100vw-1rem))] -translate-x-1/2 -translate-y-1/2 flex-col gap-3 rounded-2xl border border-white/10 bg-neutral-900 p-5 text-neutral-100 shadow-[0_24px_64px_rgb(0_0_0/0.6)] outline-none data-ending-style:opacity-0 data-starting-style:opacity-0 motion-safe:transition-opacity motion-safe:duration-200'
+  'fixed top-1/2 left-1/2 z-50 flex w-[min(24rem,calc(100vw-1rem))] -translate-x-1/2 -translate-y-1/2 flex-col gap-3 rounded-2xl border border-white/10 bg-neutral-900 p-5 text-neutral-100 shadow-[0_24px_64px_rgb(0_0_0/0.6)] outline-none data-ending-style:opacity-0 data-starting-style:opacity-0 motion-safe:transition-opacity motion-safe:duration-200'
 
 /** The title of the dialog. */
 export const DIALOG_TITLE_CLASS = 'text-lg font-semibold text-neutral-50'

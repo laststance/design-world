@@ -43,10 +43,11 @@ export const PACK_TOOLBAR_CLASS = 'flex min-h-14 items-center gap-2'
 /**
  * The row that swaps: the master check box, then either the toolbar's fields or the count and the actions. Below 768 px
  * it has two lines in both of its states (the search and the shelf, or the count and the actions), so that its height is
- * the same and nothing under it moves; from 768 px it has one.
+ * the same and nothing under it moves; from 768 px it has one. Its padding (8 px, 9 with the border) is as wide as its
+ * corner, so that the fields' corners (6 px) only have to be smaller than the row's.
  */
 export const PACK_SWAP_ROW_CLASS =
-  'flex min-h-14 flex-wrap items-center gap-2 rounded-lg border border-white/10 bg-neutral-900 px-2 py-1'
+  'flex min-h-14 flex-wrap items-center gap-2 rounded-lg border border-white/10 bg-neutral-900 p-2'
 
 /** The words of the swapped row: as tall as a control, so that the row's first line keeps the search's height. */
 export const PACK_SWAP_TEXT_CLASS =

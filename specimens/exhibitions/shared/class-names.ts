@@ -11,8 +11,9 @@ export const PANEL =
 /** A label above or beside a control, at the smallest sizes the page allows for a label. */
 export const FIELD_LABEL = 'text-[14px] leading-6 text-[var(--fg-2)]'
 
-/** A sentence in a piece, at the size of text to read beside a stage. */
-export const SENTENCE = 'text-[16px] leading-[1.55] text-[var(--fg-2)]'
+/** A sentence in a piece, at the size of text to read beside a stage, capped to the site's measure. */
+export const SENTENCE =
+  'max-w-[var(--measure)] text-[16px] leading-[1.55] text-[var(--fg-2)]'
 
 /**
  * A range input: 44px high, so that a finger lands on it, with the track and the thumb the site draws itself

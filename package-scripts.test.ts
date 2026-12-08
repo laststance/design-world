@@ -54,9 +54,6 @@ test('builds the site the tests and the walker read with addresses of no host, a
   ])
 })
 
-// Blume shows draft pages in its dev server by itself; the catalog shows draft variants only when the variable is 1,
-// and lib/draft-mode.ts stops a command in which the two disagree
-
 test('there is one build of the site, pnpm build, which publishes everything written; pnpm build:hosted makes the same build with a base address and moves it into a folder of its own', () => {
   // Arrange
   const scripts = packageScripts()
@@ -99,4 +96,18 @@ test('the commands of the PR cycle each run their own script of scripts/, and pn
   expect(verifyCommands.filter((command) => command.includes('qa:'))).toEqual(
     [],
   )
+})
+
+test('the source link check runs its own script of scripts/ and stays out of pnpm verify, which must run offline', () => {
+  // Arrange
+  const scripts = packageScripts()
+
+  // Act
+  const verifyCommands = (scripts.verify ?? '')
+    .split('&&')
+    .map((command) => command.trim())
+
+  // Assert
+  expect(scripts['sources:links']).toBe('jiti scripts/check-source-links.ts')
+  expect(verifyCommands).not.toContain('pnpm sources:links')
 })

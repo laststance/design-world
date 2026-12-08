@@ -16,15 +16,15 @@ export const PANEL_TITLE_CLASS = 'text-sm font-semibold text-neutral-50'
 
 /** The lane the box moves along. */
 export const LANE_CLASS =
-  'relative h-14 w-full overflow-hidden rounded-lg border border-white/15 bg-neutral-950'
+  'relative h-14 w-full overflow-hidden rounded-[11px] border border-white/15 bg-neutral-950'
 
 /** The box that moves: its place and its opacity are set from the playhead, the opacity in the alpha of its fill so that its ring stays in sight. */
 export const LIVE_BOX_CLASS =
-  'absolute top-2 block size-10 rounded-md ring-2 ring-white'
+  'absolute top-2 block size-10 rounded ring-2 ring-white'
 
 /** An in-between frame drawn on the lane: a copy of the box with a dashed edge, its fill as solid as the box is at that time. */
 export const GHOST_BOX_CLASS =
-  'absolute top-3 block size-8 rounded-md border border-dashed border-sky-200'
+  'absolute top-3 block size-8 rounded-[2px] border border-dashed border-sky-200'
 
 /** The marker of a keyframe on the lane: the pose the keyframe pins, outlined and numbered. */
 export const POSE_MARK_CLASS =

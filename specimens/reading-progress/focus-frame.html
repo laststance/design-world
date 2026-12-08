@@ -847,15 +847,16 @@
   }
   .sp .keys {
     display: grid;
-    gap: 12px;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+    gap: 24px 16px;
+    align-items: start;
   }
   .sp .k {
     display: grid;
     gap: 8px;
-    padding: 12px;
-    border: 1px solid #2e2e2e;
-    border-radius: 12px;
-    background: #141414;
+    align-content: start;
+    padding-top: 12px;
+    border-top: 1px solid #2e2e2e;
   }
   .sp .smp {
     display: flex;
@@ -864,12 +865,6 @@
     gap: 10px;
     min-height: 44px;
     padding-left: 8px;
-  }
-  @media (min-width: 40rem) {
-    .sp .k {
-      grid-template-columns: 9.5rem minmax(0, 1fr);
-      align-items: start;
-    }
   }
   .sp .face.is-hover {
     border-color: #d4d4d4;

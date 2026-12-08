@@ -98,7 +98,10 @@ export default function HomeScreen({
           title="Phone: home screen"
         >
           <div className={HOME_LAYOUT_CLASS}>
-            <div className={HOME_PANEL_CLASS}>
+            <div
+              className={HOME_PANEL_CLASS}
+              data-own-shape="a phone home screen's own rounded frame"
+            >
               <div className={ICON_GRID_CLASS}>
                 {/* The icons wait until the host element exists, so that no menu is ever drawn outside it */}
                 {popupHost === null

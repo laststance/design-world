@@ -65,132 +65,134 @@ const RIGHT_ROW = {
   ],
 }
 
+/** The 115 names NameThatUI lists in its llms.txt: 66 web elements, 35 macOS elements and 14 visual styles. */
+const NAME_THAT_UI_LISTED = {
+  web: [
+    'The Three Dots (Overflow Menu)',
+    'Drag & Drop',
+    'Divider vs. Separator vs. Rule',
+    'Progress Ring vs. Spinner vs. Progress Bar',
+    'Toast (Snackbar)',
+    'Modal Dialog vs. Drawer vs. Sheet',
+    'Popover vs. Dropdown Menu vs. Tooltip',
+    'Scrim (Backdrop / Overlay)',
+    'Skeleton vs. Spinner',
+    'Combobox (Autocomplete / Typeahead)',
+    'Command Palette',
+    'Accordion (Disclosure)',
+    'Tabs',
+    'Badge vs. Chip vs. Pill vs. Tag',
+    'Breadcrumbs',
+    'Sticky vs. Fixed Positioning',
+    'Focus Ring (:focus-visible)',
+    'Empty State',
+    'Hover Card',
+    'Switch vs. Checkbox vs. Radio',
+    'Toggle Group (Segmented Control)',
+    'Form Field',
+    'Truncation (Ellipsis & Line Clamp)',
+    'Hamburger Menu (Nav Drawer)',
+    'Lightbox',
+    'Marquee',
+    'Bento Grid',
+    'Masonry Layout (Pinterest Grid)',
+    'Easing (Timing Function)',
+    'Spring Animation',
+    'Text Scramble (Decode Effect)',
+    'Carousel',
+    'Site Header vs. Navigation Bar',
+    'Card',
+    'Resize Handle (Size Grip)',
+    'Sign-in Form',
+    'Pagination',
+    'Date Picker',
+    'Parallax Scrolling',
+    'Steps',
+    'Avatar Group',
+    'Multi-select',
+    'Scrollspy',
+    'Inline Alert vs. Callout vs. Banner',
+    'Bottom Navigation (Tab Bar)',
+    'Timeline',
+    'Status Dot (Presence Indicator)',
+    'Chat Bubble (Message Bubble)',
+    'Data Table (Table View)',
+    'Hover Highlight vs. Hover Lift vs. Cursor Spotlight',
+    'Typewriter vs. Rotating Words vs. Text Shimmer',
+    'Wheel Picker vs. Time Field vs. Clock Dial',
+    'Pie Chart vs. Donut Chart',
+    'Floating Action Button vs. Chat Launcher vs. Back-to-Top',
+    'Scroll Reveal vs. Stacking Cards vs. Hide-on-Scroll Header',
+    'Waffle Menu (App Launcher)',
+    'Product Tour (Coach Marks)',
+    'Submenu vs. Cascader vs. Drill-Down Menu',
+    'One-Time Code Input (OTP Input)',
+    'Account Menu (User Menu)',
+    'Count-Up vs. Odometer vs. Flip Clock',
+    'Bubble Menu vs. Bulk Action Bar',
+    'Comparison Slider (Before-and-After Slider)',
+    'Floating Navbar vs. Floating Toolbar',
+    'Scroll-Edge Fade (Scroll Shadow)',
+    'Choice Cards (Radio Cards)',
+  ],
+  macos: [
+    'Menu Bar',
+    'Context Menu',
+    'Disclosure Triangle',
+    'Dock Badge',
+    'Dock',
+    'Focus Ring',
+    'Inspector',
+    'Insertion Caret (Insertion Point)',
+    'Menu Bar Extra (Status Item)',
+    'Panel (Floating Window / HUD)',
+    'Popover',
+    'Pop-Up Button vs. Pull-Down Button vs. Combo Box',
+    'Segmented Control',
+    'Sheet',
+    'Sidebar (Source List)',
+    'Stepper',
+    'Toolbar (Unified Title Bar)',
+    'Traffic Lights (Window Controls)',
+    'Visual Effect Material (Vibrancy)',
+    'Mac Window',
+    'Split View',
+    'Scroll View (Scroller)',
+    'Search Field',
+    'Save Panel',
+    'Token Field',
+    'Combo Button',
+    'Level Indicator',
+    'Column View (Browser)',
+    'Outline View',
+    'Pointer (Cursor)',
+    'Alert',
+    'Slider',
+    'Color Well',
+    'Rule Editor (Predicate Editor)',
+    'Path Bar vs. Status Bar',
+  ],
+  styles: [
+    'Skeuomorphism',
+    'Neumorphism',
+    'Glassmorphism',
+    'Liquid Glass',
+    'Web Brutalism',
+    'Neobrutalism',
+    'Y2K Digital Aesthetic',
+    'Frutiger Aero',
+    'Flat Design',
+    'Minimalism',
+    'Claymorphism',
+    'Vernacular Web',
+    'Aqua',
+    'Windows Aero',
+  ],
+} as const
+
 test('every one of the 115 names NameThatUI lists, as its llms.txt writes it (66 web elements, 35 macOS elements, 14 visual styles), stands in a row with the page of its section', () => {
   // Arrange
   const inventory = readInventory()
-  const listed = {
-    web: [
-      'The Three Dots (Overflow Menu)',
-      'Drag & Drop',
-      'Divider vs. Separator vs. Rule',
-      'Progress Ring vs. Spinner vs. Progress Bar',
-      'Toast (Snackbar)',
-      'Modal Dialog vs. Drawer vs. Sheet',
-      'Popover vs. Dropdown Menu vs. Tooltip',
-      'Scrim (Backdrop / Overlay)',
-      'Skeleton vs. Spinner',
-      'Combobox (Autocomplete / Typeahead)',
-      'Command Palette',
-      'Accordion (Disclosure)',
-      'Tabs',
-      'Badge vs. Chip vs. Pill vs. Tag',
-      'Breadcrumbs',
-      'Sticky vs. Fixed Positioning',
-      'Focus Ring (:focus-visible)',
-      'Empty State',
-      'Hover Card',
-      'Switch vs. Checkbox vs. Radio',
-      'Toggle Group (Segmented Control)',
-      'Form Field',
-      'Truncation (Ellipsis & Line Clamp)',
-      'Hamburger Menu (Nav Drawer)',
-      'Lightbox',
-      'Marquee',
-      'Bento Grid',
-      'Masonry Layout (Pinterest Grid)',
-      'Easing (Timing Function)',
-      'Spring Animation',
-      'Text Scramble (Decode Effect)',
-      'Carousel',
-      'Site Header vs. Navigation Bar',
-      'Card',
-      'Resize Handle (Size Grip)',
-      'Sign-in Form',
-      'Pagination',
-      'Date Picker',
-      'Parallax Scrolling',
-      'Steps',
-      'Avatar Group',
-      'Multi-select',
-      'Scrollspy',
-      'Inline Alert vs. Callout vs. Banner',
-      'Bottom Navigation (Tab Bar)',
-      'Timeline',
-      'Status Dot (Presence Indicator)',
-      'Chat Bubble (Message Bubble)',
-      'Data Table (Table View)',
-      'Hover Highlight vs. Hover Lift vs. Cursor Spotlight',
-      'Typewriter vs. Rotating Words vs. Text Shimmer',
-      'Wheel Picker vs. Time Field vs. Clock Dial',
-      'Pie Chart vs. Donut Chart',
-      'Floating Action Button vs. Chat Launcher vs. Back-to-Top',
-      'Scroll Reveal vs. Stacking Cards vs. Hide-on-Scroll Header',
-      'Waffle Menu (App Launcher)',
-      'Product Tour (Coach Marks)',
-      'Submenu vs. Cascader vs. Drill-Down Menu',
-      'One-Time Code Input (OTP Input)',
-      'Account Menu (User Menu)',
-      'Count-Up vs. Odometer vs. Flip Clock',
-      'Bubble Menu vs. Bulk Action Bar',
-      'Comparison Slider (Before-and-After Slider)',
-      'Floating Navbar vs. Floating Toolbar',
-      'Scroll-Edge Fade (Scroll Shadow)',
-      'Choice Cards (Radio Cards)',
-    ],
-    macos: [
-      'Menu Bar',
-      'Context Menu',
-      'Disclosure Triangle',
-      'Dock Badge',
-      'Dock',
-      'Focus Ring',
-      'Inspector',
-      'Insertion Caret (Insertion Point)',
-      'Menu Bar Extra (Status Item)',
-      'Panel (Floating Window / HUD)',
-      'Popover',
-      'Pop-Up Button vs. Pull-Down Button vs. Combo Box',
-      'Segmented Control',
-      'Sheet',
-      'Sidebar (Source List)',
-      'Stepper',
-      'Toolbar (Unified Title Bar)',
-      'Traffic Lights (Window Controls)',
-      'Visual Effect Material (Vibrancy)',
-      'Mac Window',
-      'Split View',
-      'Scroll View (Scroller)',
-      'Search Field',
-      'Save Panel',
-      'Token Field',
-      'Combo Button',
-      'Level Indicator',
-      'Column View (Browser)',
-      'Outline View',
-      'Pointer (Cursor)',
-      'Alert',
-      'Slider',
-      'Color Well',
-      'Rule Editor (Predicate Editor)',
-      'Path Bar vs. Status Bar',
-    ],
-    styles: [
-      'Skeuomorphism',
-      'Neumorphism',
-      'Glassmorphism',
-      'Liquid Glass',
-      'Web Brutalism',
-      'Neobrutalism',
-      'Y2K Digital Aesthetic',
-      'Frutiger Aero',
-      'Flat Design',
-      'Minimalism',
-      'Claymorphism',
-      'Vernacular Web',
-      'Aqua',
-      'Windows Aero',
-    ],
-  }
   const pagesOfNameThatUI = inventory.rows.flatMap((row) =>
     row.sources
       .filter((mention) => mention.source === 'namethatui')
@@ -201,24 +203,54 @@ test('every one of the 115 names NameThatUI lists, as its llms.txt writes it (66
   )
 
   // Act
-  const missing = Object.entries(listed).flatMap(([section, names]) =>
-    names
-      .filter(
-        (name) =>
-          !pagesOfNameThatUI.some(
-            (page) =>
-              page.name === name &&
-              page.url.startsWith(`https://namethatui.com/${section}/`),
-          ),
-      )
-      .map((name) => `${section}: ${name}`),
+  const missing = Object.entries(NAME_THAT_UI_LISTED).flatMap(
+    ([section, names]) =>
+      names
+        .filter(
+          (name) =>
+            !pagesOfNameThatUI.some(
+              (page) =>
+                page.name === name &&
+                page.url.startsWith(`https://namethatui.com/${section}/`),
+            ),
+        )
+        .map((name) => `${section}: ${name}`),
   )
 
   // Assert
-  expect(listed.web).toHaveLength(66)
-  expect(listed.macos).toHaveLength(35)
-  expect(listed.styles).toHaveLength(14)
+  expect(NAME_THAT_UI_LISTED.web).toHaveLength(66)
+  expect(NAME_THAT_UI_LISTED.macos).toHaveLength(35)
+  expect(NAME_THAT_UI_LISTED.styles).toHaveLength(14)
   expect(missing).toEqual([])
+})
+
+test('every one of the 115 names NameThatUI lists (66 web, 35 macOS, 14 visual styles) reaches at least one live entry in the Atlas', () => {
+  // Arrange
+  const catalog = catalogOnce()
+  const inventory = readInventory()
+
+  // Act
+  const missingEntries = Object.entries(NAME_THAT_UI_LISTED).flatMap(
+    ([section, names]) =>
+      names
+        .filter((name) => {
+          const matchingRows = inventory.rows.filter((row) =>
+            row.sources.some(
+              (mention) =>
+                mention.source === 'namethatui' &&
+                (mention.name ?? row.name) === name &&
+                mention.url.startsWith(`https://namethatui.com/${section}/`),
+            ),
+          )
+          return !matchingRows.some(
+            (row) => destinationsOf(catalog, row).length > 0,
+          )
+        })
+        .map((name) => `${section}: ${name}`),
+  )
+
+  // Assert
+  expect(missingEntries).toEqual([])
 })
 
 test('no two rows share a name or a spelling, whatever the letter case, the spaces and the punctuation, and no row repeats one of its own', () => {

@@ -132,7 +132,7 @@ function ResourceRow({
     <li className={ROW_CLASS} id={resource.id}>
       <span
         aria-hidden="true"
-        className="grid size-9 shrink-0 place-items-center rounded-lg bg-white/10 text-stone-200"
+        className="grid size-9 shrink-0 place-items-center rounded bg-white/10 text-stone-200"
       >
         <ScreenIcon className="size-5" name={KIND_ICONS[resource.kind]} />
       </span>

@@ -48,6 +48,7 @@ export function IconFace({ app }: IconFaceProps): ReactElement {
       <span
         aria-hidden="true"
         className={`${GLYPH_CLASS} ${ICON_TONE_CLASS[app.tone]}`}
+        data-own-shape="an app icon's own mask radius"
       >
         {app.glyph}
       </span>

@@ -10,7 +10,7 @@
 
 /** The shape every copy button shares: 44 px tall, with the glyph in the middle. The two kinds add their width. */
 const COPY_SHAPE_CLASS =
-  'relative inline-flex h-11 shrink-0 select-none items-center justify-center gap-2 rounded-lg border text-sm font-medium'
+  'relative inline-flex h-11 shrink-0 select-none items-center justify-center gap-2 rounded-md border text-sm font-medium'
 
 /**
  * What a phase looks like on the real button: idle answers the pointer; copying is quiet and shows a busy cursor; copied
@@ -46,7 +46,7 @@ export const PINNED_COPY_CLASS = {
 
 /** A button on a sample of the state key: the shape of the real one at the width of its words, for looking at. */
 export const SAMPLE_COPY_CLASS =
-  'inline-flex h-11 select-none items-center justify-center gap-2 rounded-lg border pl-2.5 pr-3 text-sm font-medium'
+  'inline-flex h-11 select-none items-center justify-center gap-2 rounded-md border pl-2.5 pr-3 text-sm font-medium'
 
 /** The code block: the command in a quiet box, with room at its end for the corner button. */
 export const CODE_BLOCK_CLASS =

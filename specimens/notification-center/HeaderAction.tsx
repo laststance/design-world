@@ -1,5 +1,5 @@
 import { Tooltip } from '@base-ui/react/tooltip'
-import type { ReactElement } from 'react'
+import type { ReactElement, RefObject } from 'react'
 
 import { ICON_BUTTON_CLASS } from '../shared/overlay-class-names.ts'
 
@@ -21,6 +21,10 @@ interface HeaderActionProps {
   readonly isStart?: boolean
   /** The element the tooltip is drawn in, inside the specimen's window. */
   readonly host: HTMLElement | null
+  /** The app window that keeps the tooltip inside its bounds. */
+  readonly boundary: HTMLElement | null
+  /** Optional ref to the trigger button, so a dialog it opens can return focus to it. */
+  readonly triggerRef?: RefObject<HTMLButtonElement | null>
 }
 
 /**
@@ -44,6 +48,8 @@ export function HeaderAction({
   isIdle = false,
   isStart = false,
   host,
+  boundary,
+  triggerRef,
 }: HeaderActionProps): ReactElement {
   return (
     <Tooltip.Root>
@@ -58,12 +64,19 @@ export function HeaderAction({
             onPress()
           }
         }}
+        ref={triggerRef}
         type="button"
       >
         <NoticeIcon name={icon} />
       </Tooltip.Trigger>
       <Tooltip.Portal container={host}>
-        <Tooltip.Positioner collisionPadding={8} sideOffset={8}>
+        <Tooltip.Positioner
+          className="z-30"
+          collisionBoundary={boundary ?? 'clipping-ancestors'}
+          collisionPadding={8}
+          side="bottom"
+          sideOffset={8}
+        >
           <Tooltip.Popup
             className={TOOLTIP_CLASS}
             data-specimen-overlay=""

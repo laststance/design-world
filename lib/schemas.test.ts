@@ -304,6 +304,70 @@ test('refuses a Used for that holds the retired word in any case, naming the wor
   ])
 })
 
+test('allows the retired word in Used for when it stands inside the entry’s own title or other names, and refuses any occurrence outside them', () => {
+  // Arrange
+  const base = {
+    description: 'A prompt input is a field where a person writes an ask.',
+    area: 'components',
+    describedAs: [
+      'multi-line box at the bottom of an assistant screen',
+      'tall chat box with a send button',
+    ],
+    describedAsJa: ['下部に並ぶ送信ボタン付きの入力欄', '長い質問を書く入力箱'],
+    notTheSameAs: [],
+    checks: [
+      'Pressing Enter sends the message.',
+      'Shift and Enter adds a new line.',
+      'The field grows up to its limit.',
+    ],
+    read: [],
+    see: [],
+  }
+  const namingOwnTitle = {
+    ...base,
+    title: 'Prompt input',
+    otherNames: ['prompt box'],
+    usedFor:
+      'Chat interfaces and assistant workspaces place a prompt input at the foot of the thread so a person can type a question, attach files and send without leaving the conversation. Prompt inputs grow vertically as lines wrap and keep the send control beside the text.',
+  }
+  const namingOtherName = {
+    ...base,
+    title: 'Feature gate',
+    otherNames: ['upgrade prompt'],
+    usedFor:
+      'Subscription products place an upgrade prompt where a reader reaches a locked action, explaining what the paid tier unlocks before offering a way back to the free workflow. Upgrade prompts work best when the person can still inspect the screen behind them.',
+  }
+  const strayOccurrenceBesideOwnTitle = {
+    ...namingOwnTitle,
+    usedFor:
+      'Chat interfaces place a prompt input at the foot of the thread so a person can send a prompt to the model without leaving the conversation. The field grows vertically as lines wrap and keeps the send button beside the text.',
+  }
+
+  // Act
+  const titleResult = TERM_PAGE.safeParse(namingOwnTitle)
+  const otherNameResult = TERM_PAGE.safeParse(namingOtherName)
+  const strayResult = TERM_PAGE.safeParse(strayOccurrenceBesideOwnTitle)
+  const strayProblems = problemsFromIssues(
+    'content/atlas/components/prompt-input.mdx',
+    strayResult.error?.issues ?? [],
+    strayOccurrenceBesideOwnTitle,
+  )
+
+  // Assert
+  expect(titleResult.success).toBe(true)
+  expect(otherNameResult.success).toBe(true)
+  expect(strayResult.success).toBe(false)
+  expect(strayProblems).toEqual([
+    {
+      code: 'DW1112',
+      file: 'content/atlas/components/prompt-input.mdx',
+      key: 'usedFor',
+      message:
+        'holds the retired word "prompt": say where the thing is usually used and what job it does there.',
+    },
+  ])
+})
+
 test('accepts a Used for of exactly 200 characters and one of exactly 400, each of two sentences', () => {
   // Arrange
   const entryWith = (usedFor: string): unknown => ({
