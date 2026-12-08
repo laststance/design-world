@@ -644,7 +644,10 @@ test.describe('the bulk action bar, Parcel list', () => {
     await expect(page.getByRole('status')).toHaveText(
       '2 of 6 parcels selected.',
     )
-    await bar.getByRole('button', { name: 'Clear' }).click()
+    // Activate Clear from keyboard focus so WebKit keeps focus in the bar until it closes
+    const clearButton = bar.getByRole('button', { name: 'Clear' })
+    await clearButton.focus()
+    await page.keyboard.press('Enter')
     await expect(bar).toHaveCount(0)
     await expect(
       page.getByRole('checkbox', { name: 'Select all parcels' }),

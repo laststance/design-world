@@ -10,7 +10,6 @@ import {
   PINNED_CARD_CLASS,
   PINNED_TARGET_COLUMN_CLASS,
   SAMPLE_CARD_BASE_CLASS,
-  SAMPLE_COLUMN_BASE_CLASS,
 } from './class-names.ts'
 
 /** What {@link SampleCard} draws. */
@@ -113,10 +112,7 @@ const NAMED_STATES: readonly NamedState[] = [
     description:
       'The column under the pointer lights up, and a line shows where the card would land.',
     sample: (
-      <div
-        className={`${SAMPLE_COLUMN_BASE_CLASS} ${PINNED_TARGET_COLUMN_CLASS}`}
-        data-sample="drop-target"
-      >
+      <div className={PINNED_TARGET_COLUMN_CLASS} data-sample="drop-target">
         <SampleCard id="drop-target-card" pinned="rest" />
         <span className="h-1 rounded-full bg-white" />
       </div>

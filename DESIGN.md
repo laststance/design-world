@@ -528,13 +528,21 @@ which leads to the entry, and what it is used for).
 ## The Galleries page and a pick page
 
 - The Galleries page (`/galleries`) is a documentation page in the frame beside the page tree, as the Atlas index is: the
-  title, the sentence, two short paragraphs, then two lists under 26px headings, Galleries and Picks, each as the
-  site's rows of links (the row under the pointer or the keyboard is lifted, with an arrow at its end). A gallery's row
-  holds its name as the link out, what it holds and the site it is on (the second grey), then two lines led by "Good
-  for" and "Open it when" in the text colour. Words above each list say where its rows lead and stand only above a list
-  that holds a row. The page shows no picture: the site holds no screenshot, logo or image of another site.
+  title, the sentence, two short paragraphs, then two lists under 26px headings, Galleries and Picks. The galleries are
+  the site's rows of links (the row under the pointer or the keyboard is lifted, with an arrow at its end). A gallery's
+  row holds its name as the link out, what it holds and the site it is on (the second grey), then two lines led by "Good
+  for" and "Open it when" in the text colour. Above the galleries a row of pills filters them by kind ("All", then each
+  kind a gallery is of: Screens and flows, Landing pages, Motion, Components, Templates, Visual ideas; each gallery's
+  `category`), the pressed pill a shade lighter and underlined, with a line that says how many show ("3 galleries of
+  12"); the row is hidden where no script runs, and the page then lists every gallery
+  (`features/galleries/gallery-filter.ts`). The picks are tiles, two across on a phone: each its key art and its title
+  in one link, its sentence under it. A pick's key art (`features/galleries/PickArt.astro`) is a schematic drawing of
+  that kind of screen, white paper and black ink over a soft gradient, drawn for the site in SVG, as an exhibition's is:
+  no text, never another site's screen. Words above each list say where its rows lead and stand only above a list that
+  holds a row. The page shows no outside picture: the site holds no screenshot, logo or image of another site.
 - A pick page (`/galleries/picks/<slug>`) is one column in Blume's `center` mode, with no page tree: the title and the
-  sentence, "Copy page" and "Report a problem", then the entry page's sections at their measure of 760px. Look for: each
+  sentence, "Copy page" and "Report a problem", the pick's key art as a band (16 by 6) 32px under them, then the entry
+  page's sections at their measure of 760px. Look for: each
   thing under a sub-heading (22px) with its sentence at the compact step. Where to look: the gallery and "Gallery" at the
   left, each address as a link out with "Look for" under it, as an entry's Read section is. In the Atlas: the entries
   that carry the names of the screen's parts, as rows of links, left out while no entry carries one.
@@ -2807,9 +2815,15 @@ min-width: max-content`: the basis is huge under the row's own width, so that ea
   whose fill is what it shows, a swatch or a picture's thumbnail, has a 1px inside edge of white at 10%
   (`box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1)`, Tailwind's `ring-1 ring-inset ring-white/10`), which a light step
   does not need and does not show. Proof: `tests/site/specimen-swatches.spec.ts` reads every step of the ramp and every
-  thumbnail of the presets and the gallery, and builds a page with a dark swatch and no edge to prove the measure. The
-  survey of 2026-12-07 found 33 more pages with a flat box of 20px or more within 1.3 to 1 of its ground and no edge
-  (wireframe parts, dots, overlays: most are drawings and are no swatch); they are listed in issue #391.
+  thumbnail of the presets and the gallery, the three backdrop swatches of `alpha-compositing--states` and the dark
+  thumbnail of `masonry-layout--filter-and-zoom`, and builds a page with a dark swatch and no edge to prove the measure
+  (the other 30 pages in the survey of 2026-12-07 were drawings, wireframe blocks, scrims or shadows and need no edge;
+  issue #391).
+- **One colour utility per property on an element** (issue #395). Never place two unvaried colour utilities of the same
+  property (`bg-`, `border-`, `text-`) on one element, because CSS source order rather than class-list order picks the
+  winner and can silently hide a destructive border or override colour. Split a shared base class without the colour and
+  give each variant its own complete class string. Proof: `specimen-colour-classes.test.ts` scans every specimen file and
+  its composed constant templates for two unvaried colour utilities of one property.
 - **A scrim and the card it dims fade as one.** The layer behind a modal and the card (or the layer that holds the card)
   take one duration and one curve in both directions: the shared scrim's 300ms in and 150ms out on `--ease-out`
   (`SCRIM_FADE_CLASS`, `specimens/shared/modal-class-names.ts`), or the dialog's 200ms on `ease-out`

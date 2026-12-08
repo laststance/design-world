@@ -8,7 +8,6 @@ import type { NamedState } from '../shared/StateKeyList.tsx'
 import {
   BAR_NOTE_CLASS,
   COUNT_CLASS,
-  DANGER_CLASS,
   EMPTY_CLASS,
   MARK_CLASS,
   PINNED_ACTION_CLASS,
@@ -85,7 +84,7 @@ export function SampleAction({
 }: SampleActionProps): ReactElement {
   return (
     <span
-      className={`${SAMPLE_ACTION_CLASS} ${PINNED_ACTION_CLASS[pinned]} ${isDanger ? DANGER_CLASS : ''}`}
+      className={`${SAMPLE_ACTION_CLASS} ${PINNED_ACTION_CLASS[isDanger ? 'danger' : pinned]}`}
     >
       {label}
     </span>

@@ -1,7 +1,7 @@
 import { Tooltip } from '@base-ui/react/tooltip'
 import type { ReactElement, RefObject } from 'react'
 
-import { ICON_BUTTON_CLASS } from '../shared/overlay-class-names.ts'
+import { GHOST_ICON_BUTTON_CLASS } from '../shared/overlay-class-names.ts'
 
 import { TOOLTIP_CLASS } from './class-names.ts'
 import { NoticeIcon } from './NoticeIcons.tsx'
@@ -56,7 +56,7 @@ export function HeaderAction({
       <Tooltip.Trigger
         aria-disabled={isIdle ? true : undefined}
         aria-label={name}
-        className={`${ICON_BUTTON_CLASS} border-transparent bg-transparent aria-disabled:opacity-50`}
+        className={`${GHOST_ICON_BUTTON_CLASS} aria-disabled:opacity-50`}
         data-specimen-start={isStart ? '' : undefined}
         onClick={() => {
           // A control with nothing to do stays on the Tab path and does nothing

@@ -91,7 +91,9 @@ export default function WaffleMenu({
             dispatch({ type: 'open-change', isOpen: open })
           }}
           // A press on empty space moves the focus to the screen's scrolling area: once the panel is gone the button gets it back
-          onOpenChangeComplete={returnFocusAfterClose(buttonRef)}
+          onOpenChangeComplete={(open) => {
+            returnFocusAfterClose(open, buttonRef.current)
+          }}
           open={isOpen}
         >
           <Popover.Trigger

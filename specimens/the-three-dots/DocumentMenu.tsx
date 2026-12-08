@@ -73,7 +73,9 @@ export function DocumentMenu({
         onOpenChange(open, details.reason === 'item-press')
       }}
       // A press on empty space moves the focus to the screen's scrolling area: once the menu is gone the button gets it back
-      onOpenChangeComplete={returnFocusAfterClose(triggerRef)}
+      onOpenChangeComplete={(open) => {
+        returnFocusAfterClose(open, triggerRef.current)
+      }}
       // A menu that is open from the first render waits one render for the element it is drawn in
       open={isOpen && container !== null}
     >

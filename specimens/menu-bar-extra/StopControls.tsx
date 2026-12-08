@@ -3,8 +3,8 @@ import type { ReactElement, RefObject } from 'react'
 import type { BarControls } from './bar-controls.ts'
 import {
   IDLE_DISC_CLASS,
-  ROUND_BUTTON_CLASS,
   STOP_DISC_CLASS,
+  STOPPED_DISC_CLASS,
 } from './class-names.ts'
 import { FadeStack } from './FadeStack.tsx'
 import type { FadeLayer } from './FadeStack.tsx'
@@ -100,7 +100,7 @@ function discNameOf(bar: BarControls): string {
 function discClassOf(bar: BarControls): string {
   // Stopped: an outlined disc, the same size as the red one
   if (bar.phase === 'stopped') {
-    return `${ROUND_BUTTON_CLASS} border-red-300`
+    return STOPPED_DISC_CLASS
   }
   return bar.phase === 'idle' ? IDLE_DISC_CLASS : STOP_DISC_CLASS
 }

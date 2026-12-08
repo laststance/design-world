@@ -1,7 +1,8 @@
 ---
 /**
  * The body of every pick page, rendered from the pick's frontmatter and the catalog: under Blume's title and sentence,
- * the page's actions ("Copy page", "Report a problem"), what to look for in that kind of screen, where to look (each
+ * the page's actions ("Copy page", "Report a problem"), the pick's key art ({@link PickArt}, a drawing of that kind of
+ * screen made for the site), what to look for in that kind of screen, where to look (each
  * gallery with the address of its page for it, and what to look at there) and the entries of the Atlas that carry the
  * names of the screen's parts. One column, with no picture of another site's. Nothing about the pick is typed in the
  * page itself, whose body is only `<PickPage />`.
@@ -29,6 +30,7 @@ import EntrySection from '../entry/EntrySection.astro'
 import EntrySources from '../entry/EntrySources.astro'
 import LinkRows from '../indexes/LinkRows.astro'
 import PageActionsRow from '../page-actions/PageActionsRow.astro'
+import PickArt from './PickArt.astro'
 import { pickPageView } from './pick-view.ts'
 
 const view = pickPageView(
@@ -44,6 +46,10 @@ const { pick } = view
     reportProblemAddress={view.reportProblemAddress}
     route={pick.address}
   />
+
+  <div class="pick-band">
+    <PickArt isBand slug={pick.id} />
+  </div>
 
   <EntrySection count={view.lookForCount} heading="Look for" id="look-for">
     <ul class="entry-variant-rows">
@@ -68,3 +74,10 @@ const { pick } = view
     </EntrySection>
   )}
 </div>
+
+<style>
+  /* The key art stands under the page's actions, the column's width, before what to look for. */
+  .pick-band {
+    margin-top: var(--space-32);
+  }
+</style>

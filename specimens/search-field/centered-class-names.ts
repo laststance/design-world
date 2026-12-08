@@ -62,12 +62,15 @@ export const RESULT_ROW_CLASS =
 /** The section of a found page. */
 export const RESULT_SECTION_CLASS = 'text-xs text-neutral-300'
 
+/** The shared shape of a sample field of the key, without its border colour. */
+const SAMPLE_FIELD_BASE_CLASS =
+  'relative flex h-14 items-center rounded-xl border bg-neutral-900/80 pr-3 pl-4 text-base text-neutral-50'
+
 /** A sample field of the key: the field's look without an input, held still. */
-export const SAMPLE_FIELD_CLASS =
-  'relative flex h-14 items-center rounded-xl border border-white/20 bg-neutral-900/80 pr-3 pl-4 text-base text-neutral-50'
+export const SAMPLE_FIELD_CLASS = `${SAMPLE_FIELD_BASE_CLASS} border-white/20`
 
 /** A sample field of the key that has the focus: a blue border and the white ring. */
-export const SAMPLE_FOCUSED_FIELD_CLASS = `${SAMPLE_FIELD_CLASS} border-sky-400 outline-2 outline-offset-2 outline-white`
+export const SAMPLE_FOCUSED_FIELD_CLASS = `${SAMPLE_FIELD_BASE_CLASS} border-sky-400 outline-2 outline-offset-2 outline-white`
 
 /** The placeholder of a sample field. */
 export const SAMPLE_PLACEHOLDER_CLASS = 'text-neutral-400'

@@ -48,9 +48,11 @@ const NAMED_STATES: readonly NamedState[] = [
     description:
       'The notes already on the page stay; the end says what failed and offers one way to retry.',
     sample: (
-      <div className={`${SAMPLE_FRAME_CLASS} ${ERROR_CLASS}`}>
-        <p>The next 8 items did not load.</p>
-        <span className={SAMPLE_BUTTON_CLASS}>Try again</span>
+      <div className="overflow-hidden rounded-lg border border-white/15 bg-neutral-900/50">
+        <div className={ERROR_CLASS}>
+          <p>The next 8 items did not load.</p>
+          <span className={SAMPLE_BUTTON_CLASS}>Try again</span>
+        </div>
       </div>
     ),
   },

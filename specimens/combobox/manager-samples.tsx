@@ -12,6 +12,7 @@ import {
   SAMPLE_DANGER_BUTTON_CLASS,
   SAMPLE_FOCUS_RING_CLASS,
   SAMPLE_MANAGER_FIELD_CLASS,
+  SAMPLE_MANAGER_PLACEHOLDER_CLASS,
   SAMPLE_QUIET_BUTTON_CLASS,
 } from './category-class-names.ts'
 import { CATEGORY_COLORS, entriesIn } from './category-model.ts'
@@ -172,9 +173,7 @@ export function SampleManager(): ReactElement {
     <div className="flex w-full flex-col gap-4 rounded-xl border border-white/10 bg-neutral-900 p-5 text-neutral-100">
       <p className="text-lg font-semibold text-neutral-50">Manage categories</p>
       <div className="flex gap-2">
-        <span className={`${SAMPLE_MANAGER_FIELD_CLASS} text-neutral-400`}>
-          New category
-        </span>
+        <span className={SAMPLE_MANAGER_PLACEHOLDER_CLASS}>New category</span>
         <span className={SAMPLE_QUIET_BUTTON_CLASS}>Add</span>
       </div>
       <div>

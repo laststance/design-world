@@ -727,6 +727,34 @@ const GALLERY_ID = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/u, {
 })
 
 /**
+ * The kinds of gallery the Galleries page filters by, in the order its row of filters reads: where a reader goes for a
+ * whole screen or flow, a landing page, motion, one component, a template to run, or a visual idea.
+ */
+const GALLERY_CATEGORY_IDS = [
+  'screens-and-flows',
+  'landing-pages',
+  'motion',
+  'components',
+  'templates',
+  'visual-ideas',
+] as const
+
+/** The id of one kind of gallery. */
+export type GalleryCategoryId = (typeof GALLERY_CATEGORY_IDS)[number]
+
+/** The name of each kind of gallery, as the Galleries page's filter reads it. */
+export const GALLERY_CATEGORY_LABELS: Readonly<
+  Record<GalleryCategoryId, string>
+> = {
+  'screens-and-flows': 'Screens and flows',
+  'landing-pages': 'Landing pages',
+  motion: 'Motion',
+  components: 'Components',
+  templates: 'Templates',
+  'visual-ideas': 'Visual ideas',
+}
+
+/**
  * One gallery: a place on the web that holds examples of interfaces. The site holds a link to it and its own words
  * about it, never a screenshot, a logo or a sentence of the gallery's.
  */
@@ -738,6 +766,8 @@ const GALLERY = z.strictObject({
   url: WEB_ADDRESS,
   /** What the gallery holds, in a few words, on one line. */
   kind: ONE_LINE,
+  /** The kind of gallery it is, one of a fixed list, which the Galleries page filters the galleries by. */
+  category: z.enum(GALLERY_CATEGORY_IDS),
   /** What the gallery is good for, in the site's own words. */
   goodFor: TEXT,
   /** When to open it, in the site's own words. */

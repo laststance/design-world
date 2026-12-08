@@ -3,7 +3,11 @@ import { expect, test } from 'vitest'
 import { buildCatalog } from '../../lib/catalog.ts'
 import type { ContentFile } from '../../lib/catalog.ts'
 
-import { galleryListRows, pickListRows } from './gallery-lists.ts'
+import {
+  galleryKindFilters,
+  galleryListRows,
+  pickTiles,
+} from './gallery-lists.ts'
 
 /** The Galleries page as its file reads: two galleries. */
 const GALLERIES_FILE: ContentFile = {
@@ -18,6 +22,7 @@ const GALLERIES_FILE: ContentFile = {
         name: 'First Gallery',
         url: 'https://www.first.example/',
         kind: 'Screens of shipped products',
+        category: 'screens-and-flows',
         goodFor: 'Whole screens, found by what is written on them.',
         openWhen: 'You need to compare how products order a flow.',
       },
@@ -26,6 +31,7 @@ const GALLERIES_FILE: ContentFile = {
         name: 'Second Gallery',
         url: 'https://second.example/browse',
         kind: 'Components to copy',
+        category: 'components',
         goodFor: 'Parts you preview and copy.',
         openWhen: 'You know the kind of part you need.',
       },
@@ -83,6 +89,7 @@ test('lists each gallery as a row that leads out: its name as the link, what it 
       address: 'https://www.first.example/',
       note: 'Screens of shipped products',
       meta: 'first.example',
+      category: 'screens-and-flows',
       titleStyle: '',
       details: [
         {
@@ -100,6 +107,7 @@ test('lists each gallery as a row that leads out: its name as the link, what it 
       address: 'https://second.example/browse',
       note: 'Components to copy',
       meta: 'second.example',
+      category: 'components',
       titleStyle: '',
       details: [
         { label: 'Good for', text: 'Parts you preview and copy.' },
@@ -109,7 +117,7 @@ test('lists each gallery as a row that leads out: its name as the link, what it 
   ])
 })
 
-test('lists each pick as a row that opens its page, by title, with the pick in one sentence under the title', () => {
+test('lists each pick as a tile that opens its page, by title, with its slug for its key art and the pick in one sentence under the title', () => {
   // Arrange
   const catalog = buildCatalog({
     contentFiles: [
@@ -121,23 +129,21 @@ test('lists each pick as a row that opens its page, by title, with the pick in o
   })
 
   // Act
-  const rows = pickListRows(catalog)
+  const tiles = pickTiles(catalog)
 
   // Assert
-  expect(rows).toEqual([
+  expect(tiles).toEqual([
     {
+      id: 'data-tables',
       title: 'Data tables',
       address: '/galleries/picks/data-tables',
-      note: 'Data tables in one sentence.',
-      titleStyle: '',
-      details: [],
+      description: 'Data tables in one sentence.',
     },
     {
+      id: 'settings-screens',
       title: 'Settings screens',
       address: '/galleries/picks/settings-screens',
-      note: 'Settings screens in one sentence.',
-      titleStyle: '',
-      details: [],
+      description: 'Settings screens in one sentence.',
     },
   ])
 })
@@ -148,9 +154,26 @@ test('lists nothing while the site has no gallery and no pick, so that the page 
 
   // Act
   const galleries = galleryListRows(catalog)
-  const picks = pickListRows(catalog)
+  const picks = pickTiles(catalog)
 
   // Assert
   expect(galleries).toEqual([])
   expect(picks).toEqual([])
+})
+
+test('the filter offers the kinds a listed gallery is of, in the order of the kinds, each with its name', () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [GALLERIES_FILE],
+    variantFiles: [],
+  })
+
+  // Act
+  const kinds = galleryKindFilters(catalog)
+
+  // Assert
+  expect(kinds).toEqual([
+    { id: 'screens-and-flows', label: 'Screens and flows' },
+    { id: 'components', label: 'Components' },
+  ])
 })

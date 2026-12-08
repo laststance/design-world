@@ -13,14 +13,39 @@ import { openSpecimen } from './specimen-feedback.ts'
 const CONTRAST_NEEDING_AN_EDGE = 1.3
 
 /** The swatches of the specimens that draw them: the page, and the selector of the boxes whose fill is what they show. */
-const SWATCH_PAGES = [
-  { address: '/specimens/color-ramp--steps', selector: '.ramp span' },
-  { address: '/specimens/image-well--presets', selector: '.h-12.w-16.rounded' },
+const SWATCH_PAGES: ReadonlyArray<{
+  readonly address: string
+  readonly selector: string
+  readonly minCount: number
+  readonly requireEdge?: boolean
+}> = [
+  {
+    address: '/specimens/color-ramp--steps',
+    selector: '.ramp span',
+    minCount: 3,
+  },
+  {
+    address: '/specimens/image-well--presets',
+    selector: '.h-12.w-16.rounded',
+    minCount: 3,
+  },
   {
     address: '/specimens/image-well--gallery',
     selector: '.h-14.w-full.rounded',
+    minCount: 3,
   },
-] as const
+  {
+    address: '/specimens/alpha-compositing--states',
+    selector: '.backs .blue',
+    minCount: 3,
+  },
+  {
+    address: '/specimens/masonry-layout--filter-and-zoom',
+    selector: '.stillcard .big',
+    minCount: 1,
+    requireEdge: true,
+  },
+]
 
 /** What the page measured of one swatch. */
 interface SwatchRead {
@@ -177,6 +202,7 @@ function readSwatches(selector: string): SwatchRead[] {
 async function swatchFaultsOf(
   page: Page,
   selector: string,
+  requireEdge = false,
 ): Promise<{ count: number; faults: string[] }> {
   const swatches = await page.evaluate(readSwatches, selector)
   return {
@@ -184,7 +210,7 @@ async function swatchFaultsOf(
     faults: swatches
       .filter(
         ({ contrast, hasEdge }) =>
-          contrast < CONTRAST_NEEDING_AN_EDGE && !hasEdge,
+          !hasEdge && (requireEdge || contrast < CONTRAST_NEEDING_AN_EDGE),
       )
       .map(
         ({ name, contrast }) =>
@@ -194,7 +220,7 @@ async function swatchFaultsOf(
 }
 
 // Each page that draws swatches
-for (const { address, selector } of SWATCH_PAGES) {
+for (const { address, selector, minCount, requireEdge } of SWATCH_PAGES) {
   test(`every swatch of ${address} that stands within 1.3 to 1 of its card keeps an inside edge, so that the darkest step and the dark thumbnails do not vanish`, async ({
     page,
   }) => {
@@ -203,11 +229,11 @@ for (const { address, selector } of SWATCH_PAGES) {
     await openSpecimen(page, address)
 
     // Act
-    const { count, faults } = await swatchFaultsOf(page, selector)
+    const { count, faults } = await swatchFaultsOf(page, selector, requireEdge)
 
     // Assert
     // A selector that matched no swatch would pass on nothing
-    expect(count).toBeGreaterThan(2)
+    expect(count).toBeGreaterThanOrEqual(minCount)
     expect(faults).toEqual([])
   })
 }
