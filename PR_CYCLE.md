@@ -97,11 +97,12 @@ delegates are `pstack:poteto-agent` subagents.
 ### What every entry holds
 
 - `title`: a name a source holds. `otherNames` where sources give them.
-- 5 to 20 `describedAs` and 5 to 20 `describedAsJa`: vague descriptions in your own words, the way someone who does not
-  know the name would say it. A phrase past the tenth brings words that no other field of the entry holds yet: another
-  noun for the thing, another verb for what it does, the moment one meets it, what one would say to a colleague or
-  type into a search box when the name is gone. Never a question's words, never another entry's thing as its own. Then
-  run `pnpm keywords:fix`.
+- 10 to 20 `describedAs` and 10 to 20 `describedAsJa`: vague descriptions in your own words, the way someone who does not
+  know the name would say it (five describing what it looks like or does, plus five covering the viewpoints those leave
+  out: someone who wants to build it, someone who has the problem it solves, someone who saw it and says what it did).
+  A phrase past the tenth brings words that no other field of the entry holds yet: another noun for the thing, another
+  verb for what it does, the moment one meets it, what one would say to a colleague or type into a search box when the
+  name is gone. Never a question's words, never another entry's thing as its own. Then run `pnpm keywords:fix`.
 - A one-sentence definition, and `usedFor`: 2 to 4 sentences in your own words on where it is commonly used and what it
   does there. Never the word "prompt".
 - The words follow `DESIGN.md`, "The site's words", which the catalog checks: the title in sentence case (`Bar chart`,
