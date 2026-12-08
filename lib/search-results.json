@@ -352,10 +352,10 @@
       "entry": "heading-structure",
       "language": "ja",
       "address": "/atlas/accessibility/heading-structure",
-      "rank": 1,
+      "rank": 2,
       "top3": [
-        "/atlas/accessibility/heading-structure",
         "/atlas/typography/type-hierarchy",
+        "/atlas/accessibility/heading-structure",
         "/atlas/typography/type-scale"
       ],
       "hit": true
@@ -379,8 +379,8 @@
       "rank": 1,
       "top3": [
         "/atlas/color/hex-color-code",
-        "/atlas/color/rgb-color",
-        "/atlas/color/color-stop"
+        "/atlas/color/color-stop",
+        "/atlas/color/rgb-color"
       ],
       "hit": true
     },
@@ -607,8 +607,8 @@
       "rank": 1,
       "top3": [
         "/atlas/pages/product-page",
-        "/atlas/pages/product-listing-page",
-        "/atlas/pages/shopping-cart-page"
+        "/atlas/pages/shopping-cart-page",
+        "/atlas/pages/product-listing-page"
       ],
       "hit": true
     },
@@ -1604,7 +1604,7 @@
       "top3": [
         "/atlas/styles/claymorphism",
         "/atlas/styles/aqua",
-        "/atlas/effects/bevel-and-emboss"
+        "/atlas/color/neutral-colors"
       ],
       "hit": true
     },
