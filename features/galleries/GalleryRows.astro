@@ -1,7 +1,11 @@
 ---
 /**
- * The Galleries page's list of galleries: each gallery's name as the link out, what it holds and the site it is on, then
- * what it is good for and when to open it. The words are the site's own; every row leaves the site.
+ * The Galleries page's list of galleries: a row of buttons that filters the galleries by kind ("Screens and flows",
+ * "Components" and the rest, each a kind a listed gallery is of) with a line that says how many show, then each
+ * gallery's name as the link out, what it holds and the site it is on, then what it is good for and when to open it.
+ * The words are the site's own; every row leaves the site. The filter is hidden until its script answers
+ * ({@link installGalleryFilter}), so that a page without script lists every gallery and offers no control that does
+ * nothing.
  *
  * Registered as an MDX component in components.ts and used in content/galleries/index.mdx; Blume renders it at build
  * time. The page's Markdown copy comes from its serializer, {@link galleryRowsMarkdown}.
@@ -13,13 +17,109 @@
  */
 import { loadCatalog } from '../../lib/catalog.ts'
 import LinkRows from '../indexes/LinkRows.astro'
-import { galleryListRows, OPEN_A_GALLERY } from './gallery-lists.ts'
+import { galleryStatus } from './gallery-filter.ts'
+import {
+  galleryKindFilters,
+  galleryListRows,
+  OPEN_A_GALLERY,
+} from './gallery-lists.ts'
 
-const rows = galleryListRows(loadCatalog())
+const catalog = loadCatalog()
+const rows = galleryListRows(catalog)
+const kinds = galleryKindFilters(catalog)
 ---
 
-<LinkRows rows={rows}>
-  <p class="list-lead" slot="lead">
-    {OPEN_A_GALLERY}
-  </p>
-</LinkRows>
+<div class="gallery-filter-root" data-gallery-filter-root>
+  {rows.length > 0 && (
+    <div class="gallery-filters not-prose" data-gallery-filters hidden>
+      <div
+        class="gallery-kinds"
+        role="group"
+        aria-labelledby="gallery-kind-label"
+      >
+        <span class="gallery-filter-label" id="gallery-kind-label">
+          Kind
+        </span>
+        <button
+          class="pill"
+          aria-pressed="true"
+          data-gallery-kind=""
+          type="button"
+        >
+          All
+        </button>
+        {kinds.map((kind) => (
+          <button
+            class="pill"
+            aria-pressed="false"
+            data-gallery-kind={kind.id}
+            type="button"
+          >
+            {kind.label}
+          </button>
+        ))}
+      </div>
+      <p class="gallery-status" role="status" data-gallery-status>
+        {galleryStatus(rows.length, rows.length)}
+      </p>
+    </div>
+  )}
+  <LinkRows rows={rows}>
+    <p class="list-lead" slot="lead">
+      {OPEN_A_GALLERY}
+    </p>
+  </LinkRows>
+</div>
+
+<script>
+  import { installGalleryFilter } from './gallery-filter.ts'
+
+  installGalleryFilter(window)
+</script>
+
+<style>
+  /* The filter: a label over the kinds' buttons, which wrap on a narrow window, then how many galleries show. A pressed
+     button is a shade lighter and underlined, a mark of state that is not a colour alone (as the Variants index's). */
+  .gallery-filters {
+    display: grid;
+    gap: var(--space-12);
+    margin-top: var(--space-24);
+  }
+
+  .gallery-filters[hidden] {
+    display: none;
+  }
+
+  .gallery-kinds {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-8);
+    align-items: center;
+  }
+
+  .gallery-filter-label {
+    flex-basis: 100%;
+    color: var(--fg-2);
+    font-size: var(--type-ui);
+    line-height: 1.5;
+  }
+
+  .gallery-kinds .pill[aria-pressed='true'] {
+    background: var(--line-2);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 6px;
+  }
+
+  .gallery-status {
+    margin: 0;
+    color: var(--fg-2);
+    font-size: var(--type-ui);
+    line-height: 1.5;
+  }
+
+  /* The filter hides a row with the attribute, which a rule that sets a display would outrank. */
+  .gallery-filter-root :global(li[data-category][hidden]) {
+    display: none;
+  }
+</style>

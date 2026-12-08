@@ -1,0 +1,47 @@
+---
+/**
+ * The key art of a pick: a soft gradient with a schematic drawing of that kind of screen, made for the site in SVG
+ * ({@link pickArtOf}). It carries no text and no outside picture, and it never moves: it is a picture, hidden from
+ * assistive technology, since the title beside it says what the pick is. A pick that has no drawing yet shows its
+ * gradient alone.
+ *
+ * Rendered by {@link PickRows} for each tile of the Galleries page and by {@link PickPage} for the band at the top of a
+ * pick's page.
+ *
+ * @example
+ * ```astro
+ * <PickArt slug="data-tables" />
+ * ```
+ */
+import './pick-art.css'
+import { pickArtOf } from './pick-art.ts'
+
+interface Props {
+  /** The pick's slug, the last part of its address. */
+  slug: string
+  /** Whether it is the wide band at the top of a pick's page, not a tile's picture. */
+  isBand?: boolean
+}
+
+const { slug, isBand = false } = Astro.props
+const art = pickArtOf(slug)
+---
+
+<span
+  aria-hidden="true"
+  class:list={[
+    'pick-art',
+    `pick-art-${art?.ground ?? 'dusk'}`,
+    { 'pick-art-band': isBand },
+  ]}
+  data-pick-art={slug}
+>
+  {art && (
+    <svg preserveAspectRatio="xMidYMid meet" viewBox="0 0 320 200">
+      {art.shapes.map((shape) => {
+        const Shape = shape.element
+        return <Shape {...shape.attributes} />
+      })}
+    </svg>
+  )}
+</span>

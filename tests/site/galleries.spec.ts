@@ -263,3 +263,110 @@ test('the Galleries page and a pick page do not scroll sideways at 390, 768 and 
     '/galleries/picks/dark-themes-that-keep-their-hierarchy at 1280': 0,
   })
 })
+
+test('a press on a kind keeps its galleries, presses its pill and says how many show, and "All" brings the twelve back', async ({
+  page,
+}) => {
+  // Arrange
+  await page.goto('/galleries')
+  const kinds = page.getByRole('group', { name: 'Kind' })
+  const shownGalleries = async (): Promise<string[]> =>
+    page
+      .locator('li[data-category]:visible > a')
+      .evaluateAll((links) => links.map((link) => link.textContent.trim()))
+
+  // Act
+  await kinds.getByRole('button', { name: 'Components' }).click()
+  const componentGalleries = await shownGalleries()
+  const statusWhileChosen = await page
+    .locator('[data-gallery-status]')
+    .textContent()
+  await kinds.getByRole('button', { name: 'All' }).click()
+
+  // Assert
+  expect(componentGalleries).toEqual([
+    'mui-storybook',
+    'The Component Gallery',
+    '21st.dev',
+  ])
+  expect(statusWhileChosen).toBe('3 galleries of 12')
+  await expect(kinds.getByRole('button', { name: 'All' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  expect(await shownGalleries()).toHaveLength(12)
+  await expect(page.locator('[data-gallery-status]')).toHaveText('12 galleries')
+})
+
+test('the keyboard reaches a kind and presses it with Enter, and the list follows', async ({
+  page,
+}) => {
+  // Arrange
+  await page.goto('/galleries')
+  const motion = page
+    .getByRole('group', { name: 'Kind' })
+    .getByRole('button', { name: 'Motion' })
+  await motion.focus()
+
+  // Act
+  await page.keyboard.press('Enter')
+
+  // Assert
+  await expect(motion).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('li[data-category]:visible')).toHaveCount(1)
+  await expect(
+    page.locator('li[data-category]:visible').getByRole('link'),
+  ).toHaveText('Web Motion Catalog')
+})
+
+test('each pick is a tile of drawn key art and its title, hidden from assistive technology and with no text in the drawing, and a pick page shows its own', async ({
+  page,
+}) => {
+  // Arrange
+  await page.goto('/galleries')
+
+  // Act
+  const tiles = await page.locator('[data-pick-id]').evaluateAll((items) =>
+    items.map((item) => {
+      const art = item.querySelector('[data-pick-art]')
+      return [
+        item.querySelector('a')?.textContent.trim() ?? '',
+        art?.getAttribute('aria-hidden') ?? 'no art',
+        String(
+          (art?.querySelectorAll('svg path, svg rect, svg circle').length ??
+            0) > 0,
+        ),
+        String(art?.querySelectorAll('text').length ?? 0),
+      ].join(' | ')
+    }),
+  )
+  await page.goto('/galleries/picks/data-tables')
+  const band = page.locator('#blume-content [data-pick-art="data-tables"]')
+
+  // Assert
+  expect(tiles).toHaveLength(10)
+  expect(tiles[4]).toBe('Data tables | true | true | 0')
+  expect(tiles.filter((tile) => !tile.endsWith('| true | true | 0'))).toEqual(
+    [],
+  )
+  await expect(band).toBeVisible()
+  await expect(band.locator('svg rect').first()).toBeAttached()
+})
+
+test.describe('without scripts', () => {
+  test.use({ javaScriptEnabled: false })
+
+  test('the Galleries page lists every gallery and shows no filter that would not answer', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.goto('/galleries')
+
+    // Act
+    const filters = page.locator('[data-gallery-filters]')
+
+    // Assert
+    await expect(filters).toBeHidden()
+    await expect(page.locator('li[data-category]:visible')).toHaveCount(12)
+  })
+})

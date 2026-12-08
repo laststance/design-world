@@ -65,6 +65,7 @@ const FIRST_GALLERY = {
   name: 'First Gallery',
   url: 'https://first.example/',
   kind: 'Screens of shipped products',
+  category: 'screens-and-flows',
   goodFor: 'Whole screens, found by what is written on them.',
   openWhen: 'You need to compare how products order a flow.',
 }
@@ -75,6 +76,7 @@ const SECOND_GALLERY = {
   name: '2nd Gallery',
   url: 'https://www.second.example/browse',
   kind: 'Components to copy',
+  category: 'components',
   goodFor: 'Parts you preview and copy.',
   openWhen: 'You know the kind of part you need.',
 }
@@ -152,6 +154,7 @@ test('reads the Galleries page: each gallery with its link, what it holds, what 
       name: 'First Gallery',
       url: 'https://first.example/',
       kind: 'Screens of shipped products',
+      category: 'screens-and-flows',
       goodFor: 'Whole screens, found by what is written on them.',
       openWhen: 'You need to compare how products order a flow.',
     },
@@ -160,6 +163,7 @@ test('reads the Galleries page: each gallery with its link, what it holds, what 
       name: '2nd Gallery',
       url: 'https://www.second.example/browse',
       kind: 'Components to copy',
+      category: 'components',
       goodFor: 'Parts you preview and copy.',
       openWhen: 'You know the kind of part you need.',
     },

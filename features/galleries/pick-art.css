@@ -1,0 +1,70 @@
+/* A pick's key art (`PickArt.astro`): a soft gradient and a schematic drawing of the kind of screen, white paper and
+   black ink over the colour. No text, no outside picture, and nothing moves. A tile's picture is 16 by 10; the band at
+   the top of a pick's page is wider and lower, the drawing in its middle. */
+
+.pick-art {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: var(--r-media);
+  aspect-ratio: 16 / 10;
+}
+
+.pick-art.pick-art-band {
+  aspect-ratio: 16 / 6;
+}
+
+.pick-art svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.pick-art-iris {
+  background:
+    radial-gradient(60% 70% at 16% 20%, #c3b1ff 0, transparent 60%),
+    radial-gradient(60% 60% at 86% 20%, #7b6cff 0, transparent 62%),
+    radial-gradient(70% 70% at 74% 90%, #ff9ecb 0, transparent 58%), #8e7bff;
+}
+
+.pick-art-mint {
+  background:
+    radial-gradient(60% 70% at 16% 22%, #e9ffb0 0, transparent 60%),
+    radial-gradient(55% 60% at 84% 18%, #54d9a0 0, transparent 62%),
+    radial-gradient(70% 70% at 72% 90%, #2aa9c9 0, transparent 60%), #5fd6a4;
+}
+
+.pick-art-sand {
+  background:
+    radial-gradient(60% 70% at 18% 20%, #fff1c7 0, transparent 60%),
+    radial-gradient(60% 60% at 84% 24%, #f5c26b 0, transparent 62%),
+    radial-gradient(70% 70% at 70% 92%, #e98f5a 0, transparent 60%), #efbf7a;
+}
+
+.pick-art-sky {
+  background:
+    radial-gradient(60% 70% at 16% 20%, #c9f0ff 0, transparent 60%),
+    radial-gradient(60% 60% at 86% 20%, #5fb7ff 0, transparent 62%),
+    radial-gradient(70% 70% at 74% 90%, #3a6cf0 0, transparent 60%), #6aa8f5;
+}
+
+.pick-art-rose {
+  background:
+    radial-gradient(60% 70% at 16% 20%, #ffd3e2 0, transparent 60%),
+    radial-gradient(60% 60% at 86% 22%, #ff7fa8 0, transparent 62%),
+    radial-gradient(70% 70% at 72% 92%, #c45cff 0, transparent 58%), #f08bb4;
+}
+
+.pick-art-dusk {
+  background:
+    radial-gradient(38% 60% at 20% 30%, #6a5cff 0, transparent 62%),
+    radial-gradient(42% 66% at 80% 22%, #1f5fe8 0, transparent 62%),
+    radial-gradient(50% 70% at 58% 100%, #a855f7 0, transparent 60%), #0b1033;
+}
+
+.pick-art-ember {
+  background:
+    radial-gradient(60% 70% at 16% 20%, #ffd2a8 0, transparent 60%),
+    radial-gradient(60% 60% at 86% 22%, #ff8a5c 0, transparent 62%),
+    radial-gradient(70% 70% at 72% 92%, #e0455f 0, transparent 58%), #f2895f;
+}
