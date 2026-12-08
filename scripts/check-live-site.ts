@@ -7,12 +7,13 @@
  * reports a deployment as done: no check of the repository's files can read what a host really serves.
  */
 import {
+  LIVE_MEANING_FILES,
   previewAddress,
   previewProblems,
   PRODUCTION_ADDRESS,
   productionProblems,
 } from './live-site.ts'
-import type { LiveAnswer } from './live-site.ts'
+import type { LiveAnswer, LiveBinaryAnswer } from './live-site.ts'
 
 /**
  * Asks an address for its answer, following no redirect.
@@ -31,6 +32,20 @@ async function answerOf(address: string): Promise<LiveAnswer> {
 }
 
 /**
+ * Asks an address for its raw binary body, following no redirect.
+ *
+ * @param address - The address.
+ * @returns The answer's status and raw body bytes.
+ */
+async function binaryAnswerOf(address: string): Promise<LiveBinaryAnswer> {
+  const response = await fetch(address, { redirect: 'manual' })
+  return {
+    status: response.status,
+    bytes: new Uint8Array(await response.arrayBuffer()),
+  }
+}
+
+/**
  * Reads the production site, or the preview of the branch given, and says what is wrong with it.
  *
  * @returns The problems; none when all is well.
@@ -45,10 +60,25 @@ async function liveProblems(): Promise<string[]> {
       licence: await answerOf(`${PRODUCTION_ADDRESS}/licence`),
       missing: await answerOf(`${PRODUCTION_ADDRESS}/an-address-nobody-wrote`),
       specimen: await answerOf(`${PRODUCTION_ADDRESS}/specimens/a-variant`),
+      meaning: await binaryAnswerOf(
+        `${PRODUCTION_ADDRESS}${LIVE_MEANING_FILES.english.path}`,
+      ),
+      japaneseMeaning: await binaryAnswerOf(
+        `${PRODUCTION_ADDRESS}${LIVE_MEANING_FILES.japanese.path}`,
+      ),
     })
   }
   const address = previewAddress(branch)
-  return previewProblems(address, await answerOf(address))
+  const meaningAddress = `${address}${LIVE_MEANING_FILES.english.path.slice(1)}`
+  const japaneseMeaningAddress = `${address}${LIVE_MEANING_FILES.japanese.path.slice(1)}`
+  return [
+    ...previewProblems(address, await answerOf(address)),
+    ...previewProblems(meaningAddress, await answerOf(meaningAddress)),
+    ...previewProblems(
+      japaneseMeaningAddress,
+      await answerOf(japaneseMeaningAddress),
+    ),
+  ]
 }
 
 liveProblems()
