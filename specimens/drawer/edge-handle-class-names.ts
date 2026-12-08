@@ -86,7 +86,7 @@ const TILE_THREE_ART: Readonly<Record<number, string>> = {
  * @param count - Total tiles in the grid.
  * @param columns - Maximum tiles per row at this breakpoint.
  * @param bySpan - Static map from twelve-column span to Tailwind class.
- * @param fallback - Class used when `index` is out of range.
+ * @param fallback - Class used when the position is out of range.
  * @returns One static Tailwind class string.
  */
 function spanClassAt(

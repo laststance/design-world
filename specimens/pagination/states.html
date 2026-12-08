@@ -414,11 +414,6 @@
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
     align-items: start;
   }
-  @media (max-width: 24rem) {
-    .sp .cell {
-      padding: 12px;
-    }
-  }
   .sp .wide {
     grid-column: 1 / -1;
   }
@@ -518,7 +513,11 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 2px;
+    gap: 4px;
+  }
+  /* Keep the held hover and focus samples clear of the 5px focus ring */
+  .sp .cell.wide .pgs {
+    gap: 8px;
   }
   .sp .pgs a,
   .sp .pgs button {
@@ -573,10 +572,24 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 14px;
+    min-width: 16px;
     min-height: 44px;
     color: #d4d4d4;
     font-size: 1.25rem;
+  }
+  @media (max-width: 24rem) {
+    .sp .cell {
+      padding: 12px;
+    }
+    .sp .pgs {
+      gap: 2px;
+    }
+    .sp .cell.wide .pgs {
+      gap: 8px;
+    }
+    .sp .gap {
+      min-width: 14px;
+    }
   }
   .sp .short {
     justify-content: space-between;

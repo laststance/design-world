@@ -68,6 +68,25 @@ function isDisabledChoice(element: Element): boolean {
 }
 
 /**
+ * Says whether a choice and its direct parent are eligible for chip-shift measurement.
+ *
+ * @param choice - The choice element.
+ * @param parent - Its direct parent element.
+ * @returns Whether this choice is visible, enabled and not opted out.
+ */
+function isCheckableChoice(choice: Element, parent: Element | null): boolean {
+  // Opted-out containers or detached choices are skipped
+  if (
+    parent === null ||
+    parent.hasAttribute('data-width-changes') ||
+    choice.hasAttribute('data-width-changes')
+  ) {
+    return false
+  }
+  return isShownChoice(choice) && !isDisabledChoice(choice)
+}
+
+/**
  * Groups every shown, enabled choice on the page by its direct parent, leaving out choices or parents that declare
  * `data-width-changes` (a specimen whose subject is a control changing width).
  *
@@ -80,14 +99,8 @@ function choiceGroups(): ChoiceGroup[] {
   // Each choice joins the group of its direct parent
   for (const choice of document.body.querySelectorAll(selector)) {
     const parent = choice.parentElement
-    const skip =
-      parent === null ||
-      parent.hasAttribute('data-width-changes') ||
-      choice.hasAttribute('data-width-changes') ||
-      !isShownChoice(choice) ||
-      isDisabledChoice(choice)
     // Skip hidden, disabled or opted-out choices
-    if (!skip) {
+    if (parent !== null && isCheckableChoice(choice, parent)) {
       byParent.set(parent, [...(byParent.get(parent) ?? []), choice])
     }
   }
@@ -125,6 +138,46 @@ function snapshotGroup(
 }
 
 /**
+ * Says whether a box changed width or position by more than half a pixel.
+ *
+ * @param prev - Box before clicking a choice.
+ * @param next - Box after clicking a choice.
+ * @returns Whether width, left or top moved beyond subpixel rounding.
+ */
+function hasBoxShifted(prev: ChoiceBox, next: ChoiceBox): boolean {
+  return (
+    Math.abs(next.width - prev.width) > 0.5 ||
+    Math.abs(next.left - prev.left) > 0.5 ||
+    Math.abs(next.top - prev.top) > 0.5
+  )
+}
+
+/**
+ * Formats one sibling's shift line when it stayed visible and moved beyond half a pixel.
+ *
+ * @param prev - Box before clicking a choice.
+ * @param next - Box after clicking a choice.
+ * @returns Shift description, or `null` when it stayed still or disappeared.
+ */
+function diffOfPair(
+  prev: ChoiceBox | undefined,
+  next: ChoiceBox | undefined,
+): string | null {
+  // Only siblings visible before and after count as a layout shift
+  if (
+    prev === undefined ||
+    next === undefined ||
+    !prev.visible ||
+    !next.visible
+  ) {
+    return null
+  }
+  return hasBoxShifted(prev, next)
+    ? `"${prev.label}" (${String(prev.width)}px at ${String(prev.left)},${String(prev.top)} -> ${String(next.width)}px at ${String(next.left)},${String(next.top)})`
+    : null
+}
+
+/**
  * Lists the siblings whose width or position relative to their parent changed by more than half a pixel while staying
  * visible.
  *
@@ -139,25 +192,10 @@ function groupDiffs(
   const diffs: string[] = []
   // Compare each sibling that remained visible across the choice
   for (let index = 0; index < before.length; index += 1) {
-    const prev = before[index]
-    const next = after[index]
-    // A choice that disappeared or was already hidden is no layout shift
-    if (
-      prev === undefined ||
-      next === undefined ||
-      !prev.visible ||
-      !next.visible
-    ) {
-      continue
-    }
-    const widthDelta = Math.abs(next.width - prev.width)
-    const leftDelta = Math.abs(next.left - prev.left)
-    const topDelta = Math.abs(next.top - prev.top)
-    // Half a pixel absorbs subpixel rounding across engines; anything larger is a visible jump
-    if (widthDelta > 0.5 || leftDelta > 0.5 || topDelta > 0.5) {
-      diffs.push(
-        `"${prev.label}" (${String(prev.width)}px at ${String(prev.left)},${String(prev.top)} -> ${String(next.width)}px at ${String(next.left)},${String(next.top)})`,
-      )
+    const diff = diffOfPair(before[index], after[index])
+    // Collect any sibling whose box moved
+    if (diff !== null) {
+      diffs.push(diff)
     }
   }
   return diffs
@@ -197,6 +235,41 @@ async function waitTwoFrames(): Promise<void> {
 }
 
 /**
+ * Activates one member of a group and returns its shift fault line when any still-visible sibling moved.
+ *
+ * @param group - One parent and its choices.
+ * @param index - Position of the member to click.
+ * @returns Fault line, or `null` when the member was skipped, dismissed itself or kept all siblings still.
+ */
+async function faultOfMember(
+  group: ChoiceGroup,
+  index: number,
+): Promise<string | null> {
+  const before = snapshotGroup(group.parent, group.members)
+  const chosen = before[index]
+  const member = group.members[index]
+  // Skip hidden members or those without an HTML click target
+  if (
+    chosen === undefined ||
+    member === undefined ||
+    !chosen.visible ||
+    !clickChoice(member)
+  ) {
+    return null
+  }
+  await waitTwoFrames()
+  const after = snapshotGroup(group.parent, group.members)
+  // A control that hides itself on click is a dismiss action, not a selection chip
+  if (after[index]?.visible !== true) {
+    return null
+  }
+  const diffs = groupDiffs(before, after)
+  return diffs.length > 0
+    ? `choosing "${chosen.label}" in ${tagNameOf(group.parent)} moved ${diffs.slice(0, 3).join(', ')}`
+    : null
+}
+
+/**
  * Tests one parent group by choosing up to sixteen of its choices in turn and reporting the first choice that changes
  * any still-visible sibling's width or place. A choice that hides itself (a remove or dismiss control) is skipped.
  *
@@ -207,27 +280,10 @@ async function faultOfGroup(group: ChoiceGroup): Promise<string | null> {
   const limit = Math.min(group.members.length, 16)
   // Try each choice of the group in order
   for (let index = 0; index < limit; index += 1) {
-    const before = snapshotGroup(group.parent, group.members)
-    const chosen = before[index]
-    const member = group.members[index]
-    // Skip a choice that became hidden after an earlier click
-    if (chosen === undefined || member === undefined || !chosen.visible) {
-      continue
-    }
-    // Skip elements without an HTML click target
-    if (!clickChoice(member)) {
-      continue
-    }
-    await waitTwoFrames()
-    const after = snapshotGroup(group.parent, group.members)
-    // A control that hides or removes itself on click is a dismiss action, not a selection chip
-    if (after[index]?.visible !== true) {
-      continue
-    }
-    const diffs = groupDiffs(before, after)
-    // Report the first shift found in this parent
-    if (diffs.length > 0) {
-      return `choosing "${chosen.label}" in ${tagNameOf(group.parent)} moved ${diffs.slice(0, 3).join(', ')}`
+    const fault = await faultOfMember(group, index)
+    // Stop at the first choice that shifts a sibling
+    if (fault !== null) {
+      return fault
     }
   }
   return null
@@ -262,11 +318,15 @@ const PAGE_FUNCTIONS: readonly ((...args: never[]) => unknown)[] = [
   tagNameOf,
   isShownChoice,
   isDisabledChoice,
+  isCheckableChoice,
   choiceGroups,
   snapshotGroup,
+  hasBoxShifted,
+  diffOfPair,
   groupDiffs,
   clickChoice,
   waitTwoFrames,
+  faultOfMember,
   faultOfGroup,
   readChipShifts,
 ]
