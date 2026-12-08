@@ -121,20 +121,17 @@ export const SETTLED_MS = 250
 export function isPageStill(quietMs: number): boolean {
   const now = performance.now()
   // Read the scroll position directly as well as via scroll events so a script-driven scroll or slow frame is never missed (#157)
-  const scrollX = window.scrollX
-  const scrollY = window.scrollY
-  const seenScrollX: unknown = Reflect.get(window, 'walkSeenScrollX')
-  const seenScrollY: unknown = Reflect.get(window, 'walkSeenScrollY')
-  const hasScrolledSinceLook =
-    (typeof seenScrollX === 'number' && seenScrollX !== scrollX) ||
-    (typeof seenScrollY === 'number' && seenScrollY !== scrollY)
-  Reflect.set(window, 'walkSeenScrollX', scrollX)
-  Reflect.set(window, 'walkSeenScrollY', scrollY)
-  // A change in scroll position since the last look counts as motion right away
-  if (hasScrolledSinceLook) {
-    Reflect.set(window, 'walkLastScrollAt', now)
-    Reflect.set(window, 'walkLastMotionAt', now)
+  const noteScrollChange = (): void => {
+    const pos = `${window.scrollX},${window.scrollY}`
+    const seen: unknown = Reflect.get(window, 'walkSeenScrollPos')
+    Reflect.set(window, 'walkSeenScrollPos', pos)
+    // A change in scroll position since the last look counts as motion right away
+    if (typeof seen === 'string' && seen !== pos) {
+      Reflect.set(window, 'walkLastScrollAt', now)
+      Reflect.set(window, 'walkLastMotionAt', now)
+    }
   }
+  noteScrollChange()
   // The page's own document, and the document of each frame it can read: the specimen on the stage moves in its own
   const documents = [
     document,
