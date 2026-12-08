@@ -35,8 +35,6 @@ import {
   judgeSecondLook,
   observationProblems,
   parseQaOptions,
-  QA_PHONE_WIDTH_PX,
-  QA_TABLET_WIDTH_PX,
   QA_WIDTHS,
   runVerdict,
   shardOf,
@@ -338,13 +336,15 @@ async function runEngine(
   const flaky: QaFailure[] = []
   let checked = 0
   try {
-    // One window for each width, whose pages are opened a few at a time; the phone's width is a phone's window
+    // One window for each width, whose pages are opened a few at a time; phone and tablet widths are touch screens
     for (const width of QA_WIDTHS) {
-      const context = await browser.newContext(contextOptionsOf(engine, width))
-      const isTouchWidth =
-        width === QA_PHONE_WIDTH_PX || width === QA_TABLET_WIDTH_PX
-      // The phone's and tablet's windows must be touch screens, or the run would pass what only a coarse pointer shows
-      if (isTouchWidth && !(await hasCoarsePointer(context))) {
+      const contextOptions = contextOptionsOf(engine, width)
+      const context = await browser.newContext(contextOptions)
+      // Touch windows must have a coarse pointer, or the run would pass what only a coarse pointer shows
+      if (
+        contextOptions.hasTouch === true &&
+        !(await hasCoarsePointer(context))
+      ) {
         throw new Error(
           `The ${engine} window of ${String(width)} px has no coarse pointer: it is no touch screen's.`,
         )
