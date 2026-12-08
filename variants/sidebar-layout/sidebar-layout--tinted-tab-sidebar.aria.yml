@@ -20,9 +20,9 @@
     - listitem:
       - button "References"
     - listitem:
-      - button "Roadmap"
-    - listitem:
       - button "New tab"
+    - listitem:
+      - button "Roadmap"
   - group "Spaces":
     - text: Spaces
     - radio "Work" [checked]

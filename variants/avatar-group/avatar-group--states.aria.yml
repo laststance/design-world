@@ -1,6 +1,6 @@
 - main:
   - heading "Rest" [level=2]
-  - paragraph: Project Apollo, 7 collaborators. Four faces and a +3 chip. Press the chip to open the names.
+  - paragraph: Project Orchard, 7 collaborators. Four faces and a +3 chip. Press the chip to open the names.
   - group "7 collaborators":
     - group: +3 more collaborators
   - 'heading "Chip: hover, focus and pressed" [level=2]'

@@ -2,6 +2,7 @@ import { useReducer } from 'react'
 import type { ReactElement } from 'react'
 
 import { AppScreen } from '../shared/AppScreen.tsx'
+import { SpecimenHeader } from '../shared/SpecimenHeader.tsx'
 
 import {
   QUIET_BUTTON_CLASS,
@@ -50,16 +51,10 @@ export default function CognitiveLoad(): ReactElement {
   return (
     <AppScreen>
       <div className="flex flex-col gap-5 px-4 py-5 md:px-6">
-        <header className="flex flex-col gap-1">
-          <h1 className="text-xl font-semibold text-neutral-50">
-            Cognitive load
-          </h1>
-          <p data-specimen-intro className="text-sm text-neutral-300">
-            Do one made-up delivery order twice: once on a crowded form, once on
-            a staged flow. The page counts what is on each screen and measures
-            your own run. It makes up no score.
-          </p>
-        </header>
+        <SpecimenHeader
+          lead="Do one made-up delivery order twice: once on a crowded form, once on a staged flow. The page counts what is on each screen and measures your own run. It makes up no score."
+          title="Cognitive load"
+        />
         <div className={STATUS_PANEL_CLASS}>
           <p className="text-xs text-neutral-300">
             State:{' '}

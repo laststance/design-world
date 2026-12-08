@@ -1,6 +1,4 @@
 - main:
-  - heading "Active descendant" [level=1]
-  - paragraph: The field keeps the focus and an attribute names the option the arrow keys have highlighted. Type, press Down Arrow, then Enter.
   - text: Where the focus lives
   - radiogroup "Where the focus lives":
     - radio "Virtual focus" [checked]

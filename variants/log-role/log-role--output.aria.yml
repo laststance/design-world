@@ -1,6 +1,4 @@
 - main:
-  - heading "Log role" [level=1]
-  - paragraph: New lines go to the end of the log, and a screen reader is told about them. Add a line, then switch the container to a plain one.
   - paragraph:
     - text: "State:"
     - strong: Empty

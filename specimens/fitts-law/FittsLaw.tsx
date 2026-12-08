@@ -2,6 +2,7 @@ import { useReducer, useRef } from 'react'
 import type { ReactElement } from 'react'
 
 import { AppScreen } from '../shared/AppScreen.tsx'
+import { SpecimenHeader } from '../shared/SpecimenHeader.tsx'
 
 import { Board } from './Board.tsx'
 import {
@@ -49,14 +50,10 @@ export default function FittsLaw(): ReactElement {
   return (
     <AppScreen>
       <div className="flex flex-col gap-5 px-4 py-5 md:px-6">
-        <header className="flex flex-col gap-1">
-          <h1 className="text-xl font-semibold text-neutral-50">Fitts's law</h1>
-          <p data-specimen-intro className="text-sm text-neutral-300">
-            Press Start, then press the highlighted target as fast as you can.
-            With a keyboard, press Start with Enter, then Tab once and press
-            Enter.
-          </p>
-        </header>
+        <SpecimenHeader
+          lead="Press Start, then press the highlighted target as fast as you can. With a keyboard, press Start with Enter, then Tab once and press Enter."
+          title="Fitts's law"
+        />
         <div className={STATUS_PANEL_CLASS}>
           <p className="text-xs text-neutral-300">
             State:{' '}

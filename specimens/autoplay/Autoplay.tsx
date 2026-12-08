@@ -70,6 +70,7 @@ export default function Autoplay(): ReactElement {
   return (
     <AppScreen>
       <PickerPage
+        hideHeadWhenFramed
         lead="A clip that starts by itself. Choose what the page asks for, then use the controls the guidelines ask every moving thing to have."
         title="Autoplay"
       >

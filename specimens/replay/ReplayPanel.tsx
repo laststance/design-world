@@ -32,7 +32,7 @@ interface ReplayHeaderProps {
  */
 export function ReplayHeader({ title, lead }: ReplayHeaderProps): ReactElement {
   return (
-    <header className="flex flex-col gap-1">
+    <header className="flex flex-col gap-1" data-specimen-head="">
       <h1 className="text-xl font-semibold text-neutral-50">{title}</h1>
       <p data-specimen-intro className="text-sm text-neutral-300">
         {lead}

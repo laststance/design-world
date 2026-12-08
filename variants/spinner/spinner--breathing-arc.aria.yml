@@ -2,7 +2,7 @@
   - heading "Breathing arc spinner" [level=1]
   - region "Spinner, then the content once":
     - heading "Spinner, then the content once" [level=2]
-    - paragraph: The panel is empty, so the arc stands alone in it. When the data arrives, the arc gives way to the layout and the layout stays. Where motion is welcome, tick the box to run the load again.
+    - paragraph: The panel is empty, so the arc stands alone in it. When the data arrives, the arc gives way to the layout and the layout stays. Where motion is welcome, press Replay the load to run it again.
     - status: Loading the chart
   - 'region "The fault: the layout flashes in and out"':
     - 'heading "The fault: the layout flashes in and out" [level=2]'

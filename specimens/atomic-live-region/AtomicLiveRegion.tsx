@@ -48,6 +48,7 @@ export default function AtomicLiveRegion(): ReactElement {
   return (
     <AppScreen>
       <PickerPage
+        hideHeadWhenFramed
         lead="Both boxes hold the same words. Change a part and read what a screen reader says about each."
         title="Atomic live region"
       >
