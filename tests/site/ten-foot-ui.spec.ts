@@ -685,6 +685,7 @@ test.describe('the remote in a 390px phone window, by swipe', () => {
     viewport: { width: 390, height: 844 },
   })
 
+  // Stays @chromium: proving that a finger swipe triggers native sideways container scrolling requires Chromium's DevTools touch input
   test(
     'a swipe on the screen scrolls it sideways with the finger',
     { tag: '@chromium' },

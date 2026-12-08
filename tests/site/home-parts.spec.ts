@@ -300,6 +300,7 @@ test.describe('on a touch screen', () => {
     viewport: { width: 390, height: 844 },
   })
 
+  // Stays @chromium: verifying 44 by 44 px coarse-pointer hit areas requires (any-pointer: coarse), which desktop Firefox lacks without Firefox launch preferences
   test(
     'by touch a tap changes each part and names it, the bar counts them, and every target is 44 by 44 px',
     { tag: '@chromium' },
@@ -347,23 +348,21 @@ test.describe('on a touch screen', () => {
   // protects=a tap on the search field of the home page opens the search dialog with the cursor in its field; fails_when=
   // the field answers the mouse and the keyboard and not a finger; no_claim=the mouse and Enter are held by
   // front-doors.spec.ts
-  test(
-    'by touch a tap on the search field of the home page opens the search dialog',
-    { tag: '@chromium' },
-    async ({ page }) => {
-      // Arrange
-      await page.goto('/')
-      await waitForArrivalToEnd(page)
+  test('by touch a tap on the search field of the home page opens the search dialog', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.goto('/')
+    await waitForArrivalToEnd(page)
 
-      // Act
-      await page.getByRole('button', { name: 'Search or describe a UI' }).tap()
+    // Act
+    await page.getByRole('button', { name: 'Search or describe a UI' }).tap()
 
-      // Assert
-      const dialog = page.getByRole('dialog', { name: 'Search Design World' })
-      await expect(dialog).toBeVisible()
-      await expect(dialog.getByRole('combobox')).toBeFocused()
-    },
-  )
+    // Assert
+    const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+    await expect(dialog).toBeVisible()
+    await expect(dialog.getByRole('combobox')).toBeFocused()
+  })
 })
 
 // protects=the Progress bar fills by the number of different parts changed and says it in words, and a part changed

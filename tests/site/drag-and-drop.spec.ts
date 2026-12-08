@@ -3,6 +3,7 @@ import type { Locator, Page } from '@playwright/test'
 
 import { axeResultsOf } from './axe-results.ts'
 import { pressTab } from './tab-key.ts'
+import { touchPointers } from './touch-gesture.ts'
 
 /**
  * The drag and drop specimen has one list that works by mouse, by finger and by keyboard (the visual scan of production,
@@ -259,122 +260,78 @@ test.describe('with a touch screen', () => {
     viewport: { width: 390, height: 844 },
   })
 
-  /**
-   * Starts a finger on the page through the browser's own touch input, which a Playwright tap cannot hold down and
-   * move. The browser turns the touches into pointer events of type touch, and into a scroll where the page allows one.
-   *
-   * @param page - The page.
-   * @returns The finger: put it down, move it, lift it.
-   */
-  async function finger(page: Page): Promise<{
-    down: (x: number, y: number) => Promise<void>
-    move: (x: number, y: number) => Promise<void>
-    up: () => Promise<void>
-  }> {
-    const session = await page.context().newCDPSession(page)
-    return {
-      down: async (x, y): Promise<void> => {
-        await session.send('Input.dispatchTouchEvent', {
-          type: 'touchStart',
-          touchPoints: [{ x, y }],
-        })
-      },
-      move: async (x, y): Promise<void> => {
-        await session.send('Input.dispatchTouchEvent', {
-          type: 'touchMove',
-          touchPoints: [{ x, y }],
-        })
-      },
-      up: async (): Promise<void> => {
-        await session.send('Input.dispatchTouchEvent', {
-          type: 'touchEnd',
-          touchPoints: [],
-        })
-      },
-    }
-  }
+  test('a finger drags a task by its grip to the top of the list', async ({
+    page,
+  }) => {
+    // Arrange
+    await openSpecimen(page)
+    const touch = touchPointers(page)
+    const grip = await centerOf(gripOf(page, 'Book the demo'))
+    const top = await page.locator('[data-item-id="brief"]').boundingBox()
+    const aboveFirst = { x: grip.x, y: (top?.y ?? 0) + 6 }
 
-  test(
-    'a finger drags a task by its grip to the top of the list',
-    { tag: '@chromium' },
-    async ({ page }) => {
-      // Arrange
-      await openSpecimen(page)
-      const touch = await finger(page)
-      const grip = await centerOf(gripOf(page, 'Book the demo'))
-      const top = await page.locator('[data-item-id="brief"]').boundingBox()
-      const aboveFirst = { x: grip.x, y: (top?.y ?? 0) + 6 }
-
-      // Act
-      await touch.down(grip.x, grip.y)
-      // The finger travels in ten small steps, as a hand does
-      for (let step = 1; step <= 10; step += 1) {
-        await touch.move(grip.x, grip.y + ((aboveFirst.y - grip.y) * step) / 10)
-      }
-      await expect(page.locator('[data-ghost]')).toBeVisible()
-      await touch.up()
-
-      // Assert
-      expect(await listOrder(page)).toEqual([
-        'demo',
-        'brief',
-        'invoice',
-        'files',
+    // Act
+    await touch.down([grip])
+    // The finger travels in ten small steps, as a hand does
+    for (let step = 1; step <= 10; step += 1) {
+      await touch.move([
+        { x: grip.x, y: grip.y + ((aboveFirst.y - grip.y) * step) / 10 },
       ])
-      await expect(page.getByRole('status')).toHaveText(
-        'Book the demo moved to 1 of 4, the first place.',
-      )
-    },
-  )
+    }
+    await expect(page.locator('[data-ghost]')).toBeVisible()
+    await touch.up()
 
-  test(
-    'a finger that starts on the words of a task and moves scrolls the page and drags nothing',
-    { tag: '@chromium' },
-    async ({ page }) => {
-      // Arrange
-      await openSpecimen(page)
-      const touch = await finger(page)
-      const words = await centerOf(
-        page
-          .locator('[data-item-id="invoice"]')
-          .getByText('Send invoice', { exact: true }),
-      )
+    // Assert
+    expect(await listOrder(page)).toEqual(['demo', 'brief', 'invoice', 'files'])
+    await expect(page.getByRole('status')).toHaveText(
+      'Book the demo moved to 1 of 4, the first place.',
+    )
+  })
 
-      // Act
-      await touch.down(words.x, words.y)
-      // The pointer travels in small steps, as a hand does
-      for (let step = 1; step <= 6; step += 1) {
-        await touch.move(words.x, words.y - step * 20)
-      }
-      await touch.up()
+  test('a finger that starts on the words of a task and moves scrolls the page and drags nothing', async ({
+    page,
+  }) => {
+    // Arrange
+    await openSpecimen(page)
+    const touch = touchPointers(page)
+    const words = await centerOf(
+      page
+        .locator('[data-item-id="invoice"]')
+        .getByText('Send invoice', { exact: true }),
+    )
 
-      // Assert
-      expect(await listOrder(page)).toEqual(START_ORDER)
-      await expect(page.locator('[data-ghost]')).toHaveCount(0)
-      await expect(page.getByRole('status')).toHaveText('Nothing moved yet.')
-    },
-  )
+    // Act
+    await touch.down([words])
+    // The pointer travels in small steps, as a hand does
+    for (let step = 1; step <= 6; step += 1) {
+      await touch.move([{ x: words.x, y: words.y - step * 20 }])
+    }
+    await touch.up()
 
-  test(
-    'the grip of a task is a 44px target and takes no scroll of its own',
-    { tag: '@chromium' },
-    async ({ page }) => {
-      // Arrange
-      await openSpecimen(page)
-      const grip = gripOf(page, 'Send invoice')
+    // Assert
+    expect(await listOrder(page)).toEqual(START_ORDER)
+    await expect(page.locator('[data-ghost]')).toHaveCount(0)
+    await expect(page.getByRole('status')).toHaveText('Nothing moved yet.')
+  })
 
-      // Act
-      const box = await grip.boundingBox()
-      const touchAction = await grip.evaluate(
-        (element) => getComputedStyle(element).touchAction,
-      )
+  test('the grip of a task is a 44px target and takes no scroll of its own', async ({
+    page,
+  }) => {
+    // Arrange
+    await openSpecimen(page)
+    const grip = gripOf(page, 'Send invoice')
 
-      // Assert
-      expect(box?.width).toBeGreaterThanOrEqual(44)
-      expect(box?.height).toBeGreaterThanOrEqual(44)
-      expect(touchAction).toBe('none')
-    },
-  )
+    // Act
+    const box = await grip.boundingBox()
+    const touchAction = await grip.evaluate(
+      (element) => getComputedStyle(element).touchAction,
+    )
+
+    // Assert
+    expect(box?.width).toBeGreaterThanOrEqual(44)
+    expect(box?.height).toBeGreaterThanOrEqual(44)
+    expect(touchAction).toBe('none')
+  })
 })
 
 test('a focused grip draws its outline inside the row clear of the task title, and the Dragging over a target sample puts the drop dot on the line’s start', async ({

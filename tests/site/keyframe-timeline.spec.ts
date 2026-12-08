@@ -2,8 +2,8 @@ import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
 import { axeResultsOf } from './axe-results.ts'
-import { swipe } from './swipe.ts'
 import { pressTab } from './tab-key.ts'
+import { touchDrag } from './touch-gesture.ts'
 
 /**
  * Holds what the four visual reviews of batch 10 (#133) measured on the keyframe specimen (L1 of #199): the white grip
@@ -620,43 +620,40 @@ test.describe('on a phone with a touch screen', () => {
 
   // protects=a finger that drags along the scrubber moves the playhead by itself, with the grip on its line and nothing
   // selected; fails_when=the drag selects text, or scrolls the page instead of the playhead, or leaves the grip off the
-  // line; no_claim=a drag in another engine, which has no touch protocol to send it through
-  test(
-    'a finger dragging along the scrubber moves the playhead to where it stops, with the grip on its line and no text selected',
-    { tag: '@chromium' },
-    async ({ page }) => {
-      // Arrange
-      await openTimeline(page)
-      const scrubber = (await page
-        .locator('[data-playhead]')
-        .boundingBox()) ?? {
-        x: 0,
-        y: 0,
-        width: 0,
-        height: 0,
-      }
-      const track = await placesOnTrack(page)
+  // line; no_claim=a scroll gesture started elsewhere on the page
+  test('a finger dragging along the scrubber moves the playhead to where it stops, with the grip on its line and no text selected', async ({
+    page,
+  }) => {
+    // Arrange
+    await openTimeline(page)
+    const scrubber = (await page.locator('[data-playhead]').boundingBox()) ?? {
+      x: 0,
+      y: 0,
+      width: 0,
+      height: 0,
+    }
+    const track = await placesOnTrack(page)
 
-      // Act
-      await swipe(
-        page,
-        { x: track.trackLeft + track.trackWidth * 0.1, y: scrubber.y + 20 },
-        { x: track.trackWidth * 0.8, y: 0 },
-      )
-      const places = await placesOnTrack(page)
-      const selected = await page.evaluate(
-        () => window.getSelection()?.toString() ?? '',
-      )
+    // Act
+    await touchDrag(
+      page,
+      { x: track.trackLeft + track.trackWidth * 0.1, y: scrubber.y + 20 },
+      { x: track.trackLeft + track.trackWidth * 0.9, y: scrubber.y + 20 },
+      12,
+    )
+    const places = await placesOnTrack(page)
+    const selected = await page.evaluate(
+      () => window.getSelection()?.toString() ?? '',
+    )
 
-      // Assert
-      await expect(page.locator('[data-playhead]')).toHaveAttribute(
-        'aria-valuenow',
-        '900',
-      )
-      expect(Math.abs(places.grip - places.line)).toBeLessThanOrEqual(1)
-      expect(selected).toBe('')
-    },
-  )
+    // Assert
+    await expect(page.locator('[data-playhead]')).toHaveAttribute(
+      'aria-valuenow',
+      '900',
+    )
+    expect(Math.abs(places.grip - places.line)).toBeLessThanOrEqual(1)
+    expect(selected).toBe('')
+  })
 
   // protects=a phone's lane keeps its in-between boxes clear of each other; fails_when=the boxes smear on a 390 px lane;
   // no_claim=the other widths, which the laptop tests hold
