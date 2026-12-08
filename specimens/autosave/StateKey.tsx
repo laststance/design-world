@@ -8,7 +8,6 @@ import { PHASE_NAMES } from './autosave-model.ts'
 import type { SavePhase } from './autosave-model.ts'
 import {
   DOT_SHAPE_CLASS,
-  KEY_TWO_COLUMNS_CLASS,
   SAMPLE_CLASS,
   SAMPLE_CODE_CLASS,
   SAMPLE_DOT_CLASS,
@@ -110,12 +109,9 @@ const NAMED_STATES: readonly NamedState[] = [
  */
 export const StateKey = memo(function StateKey(): ReactElement {
   return (
-    // The shared list stands three in a row from 1024 px, which leaves the fourth state alone: two and two instead
-    <div className={KEY_TWO_COLUMNS_CLASS}>
-      <StateKeyList
-        intro="Every state of the note, held still and named. Type in the box, then switch the connection off and type again to see the last one."
-        states={NAMED_STATES}
-      />
-    </div>
+    <StateKeyList
+      intro="Every state of the note, held still and named. Type in the box, then switch the connection off and type again to see the last one."
+      states={NAMED_STATES}
+    />
   )
 })

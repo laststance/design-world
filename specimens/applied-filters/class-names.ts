@@ -84,9 +84,6 @@ export const EMPTY_CLASS =
 /** The sentence under the controls that says what the last press did. */
 export const MESSAGE_CLASS = 'text-sm text-neutral-300'
 
-/** The wrapper of the state key: its four states stand two by two from 1024 px, where the shared list would stand three and one. */
-export const SAMPLE_KEY_CLASS = 'lg:[&_ul]:grid-cols-2'
-
 /** The pinned samples of the state key: a small row of chips, a picture of the state. */
 export const SAMPLE_CLASS = 'grid gap-2 text-xs text-neutral-200'
 

@@ -77,13 +77,6 @@ export const SPOKEN_LIST_CLASS =
 /** The sentence in the strip that explains what the marking does. */
 export const EXPLAIN_CLASS = 'mt-2 text-sm text-neutral-200'
 
-/**
- * The key's list in two columns from 768 px and one below it. The shared key stands three in a row from 1024 px, which
- * leaves the fourth of four states alone in its row (3 + 1); two and two keep each card as wide as its sample and its
- * words need.
- */
-export const KEY_TWO_COLUMNS_CLASS = 'lg:[&_ul]:grid-cols-2'
-
 /** The pinned samples of the state key: a small region, a picture of the state. */
 export const SAMPLE_CLASS = 'grid gap-1 text-xs text-neutral-200'
 

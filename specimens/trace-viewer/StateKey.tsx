@@ -6,7 +6,6 @@ import type { NamedState } from '../shared/StateKeyList.tsx'
 import {
   CHEVRON_CLOSED_CLASS,
   CHEVRON_OPEN_CLASS,
-  KEY_TWO_COLUMNS_CLASS,
   SAMPLE_BOX_CLASS,
   SAMPLE_BOXED_NAME_CLASS,
   SAMPLE_CHOSEN_BOX_CLASS,
@@ -104,11 +103,9 @@ const NAMED_STATES: readonly NamedState[] = [
  */
 export function StateKey(): ReactElement {
   return (
-    <div className={KEY_TWO_COLUMNS_CLASS}>
-      <StateKeyList
-        intro="Each look the diagram takes, held still. The live diagram above is the real thing."
-        states={NAMED_STATES}
-      />
-    </div>
+    <StateKeyList
+      intro="Each look the diagram takes, held still. The live diagram above is the real thing."
+      states={NAMED_STATES}
+    />
   )
 }

@@ -128,11 +128,9 @@ const NAMED_STATES: readonly NamedState[] = [
  */
 export function StylePickerKey(): ReactElement {
   return (
-    <div className="lg:[&_ul]:grid-cols-2">
-      <StateKeyList
-        intro="Each look a card takes, held still. The live cards in the dialog are the real thing."
-        states={NAMED_STATES}
-      />
-    </div>
+    <StateKeyList
+      intro="Each look a card takes, held still. The live cards in the dialog are the real thing."
+      states={NAMED_STATES}
+    />
   )
 }

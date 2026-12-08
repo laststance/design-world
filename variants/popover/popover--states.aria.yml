@@ -1,17 +1,9 @@
 - main:
   - heading "Closed" [level=2]
-  - paragraph: At rest only the trigger shows. Press it to open the popover, press again to close.
-  - group: Notify team
+  - paragraph: At rest only the trigger shows. Press it to open the popover; press Done or Escape, or click outside, to close.
+  - button "Notify team"
   - heading "Open" [level=2]
-  - paragraph: The arrow points at the trigger. Tick a box, then press Done. A real one also closes on Escape or a click outside.
-  - group:
-    - text: Notify team
-    - paragraph: Who should hear about this?
-    - checkbox "Design team" [checked]
-    - text: Design team
-    - checkbox "Finance team"
-    - text: Finance team
-    - button "Done"
+  - paragraph: The popover as it stands open, drawn here as a picture. The arrow points at the trigger; press the Closed sample to open and close it with Done, Escape or a click outside.
   - heading "Placed above" [level=2]
   - paragraph: With no room below, the popover flips above its trigger and the arrow points down.
   - paragraph: Notify the design team?

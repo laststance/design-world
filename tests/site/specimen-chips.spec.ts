@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
 import { builtAddresses, pagesInParts, withOpenStates } from './built-pages.ts'
-import { readChipShiftsIn } from './specimen-chips.ts'
+import { readChipShiftsIn, readChipShiftsReportIn } from './specimen-chips.ts'
 
 /**
  * A choice changes no chip's width or place (`DESIGN.md`, "Sizes, states and words in a specimen"; issue #403).
@@ -32,27 +32,39 @@ const MS_PER_PAGE = 20_000
 const SPECIMEN_READY_MS = 15_000
 
 /**
- * Opens a specimen at a width with reduced motion and returns every chip-shift fault found on it.
+ * Measures chip shifts on one specimen page across every width in {@link WIDTHS_PX}. When an earlier width found no
+ * checkable choice groups (so no choice was clicked and the page is still at rest), the next width resizes in place
+ * instead of reloading the page.
  *
  * @param page - The browser page.
  * @param address - The specimen address from the build.
- * @param width - The viewport width in px.
  * @returns One fault line per shifting group, tagged with address and width.
  */
-async function shiftsAtWidth(
+async function shiftsAcrossWidths(
   page: Page,
   address: string,
-  width: number,
 ): Promise<string[]> {
-  await page.setViewportSize({ width, height: WINDOW_HEIGHT_PX })
-  await page.goto(address)
-  await expect(page.locator('html')).toHaveAttribute(
-    'data-specimen-ready',
-    '',
-    { timeout: SPECIMEN_READY_MS },
-  )
-  const faults = await readChipShiftsIn(page)
-  return faults.map((fault) => `${address} at ${String(width)}px: ${fault}`)
+  const found: string[] = []
+  let needsLoad = true
+  // Measure each width from a clean rest state
+  for (const width of WIDTHS_PX) {
+    await page.setViewportSize({ width, height: WINDOW_HEIGHT_PX })
+    // Reload when first visiting the specimen or when an earlier width clicked choices
+    if (needsLoad) {
+      await page.goto(address)
+      await expect(page.locator('html')).toHaveAttribute(
+        'data-specimen-ready',
+        '',
+        { timeout: SPECIMEN_READY_MS },
+      )
+    }
+    const { faults, hasChoices } = await readChipShiftsReportIn(page)
+    found.push(
+      ...faults.map((fault) => `${address} at ${String(width)}px: ${fault}`),
+    )
+    needsLoad = hasChoices
+  }
+  return found
 }
 
 // Every specimen page in parts of ten, so failures name their slice cleanly
@@ -68,10 +80,7 @@ for (const part of pagesInParts(SPECIMEN_PAGES)) {
 
       // Act
       for (const address of part.addresses) {
-        // Measure each width from a fresh rest state
-        for (const width of WIDTHS_PX) {
-          found.push(...(await shiftsAtWidth(page, address, width)))
-        }
+        found.push(...(await shiftsAcrossWidths(page, address)))
       }
 
       // Assert

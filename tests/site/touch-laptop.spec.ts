@@ -9,7 +9,7 @@ import { definitionExtraPx } from './entry-definition.ts'
 test.use({
   launchOptions: {
     args: [
-      '--enable-features=OverlayScrollbar',
+      '--enable-features=CDPScreenshotNewSurface,SkipListAccountsWithoutGaiaCookies,OverlayScrollbar:mode/overlay',
       '--blink-settings=availablePointerTypes=6,primaryPointerType=4,availableHoverTypes=6,primaryHoverType=4',
     ],
   },

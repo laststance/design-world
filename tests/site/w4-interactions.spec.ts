@@ -20,7 +20,9 @@ test('dock: pressing a tile by mouse, keyboard or tap visibly launches it, moves
   // Arrange
   await page.setViewportSize({ width: 1280, height: 900 })
   await openSpecimen(page, '/specimens/dock--states')
-  const restCell = page.locator('section.cell.wide')
+  const restCell = page
+    .locator('section.cell.wide')
+    .filter({ has: page.getByRole('heading', { name: 'Rest', level: 2 }) })
   const invoices = restCell.getByRole('button', { name: 'Invoices' })
   const tasks = restCell.getByRole('button', { name: 'Tasks' })
   const status = restCell.getByRole('status')
@@ -266,7 +268,9 @@ test.describe('with a finger, on a phone', () => {
   }) => {
     // Arrange
     await openSpecimen(page, '/specimens/dock--states')
-    const restCell = page.locator('section.cell.wide')
+    const restCell = page
+      .locator('section.cell.wide')
+      .filter({ has: page.getByRole('heading', { name: 'Rest', level: 2 }) })
     const invoices = restCell.getByRole('button', { name: 'Invoices' })
 
     // Act

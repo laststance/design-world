@@ -86,13 +86,6 @@ export const FACT_NAME_CLASS = 'text-neutral-300'
 export const FACT_VALUE_CLASS =
   'font-mono text-neutral-50 [overflow-wrap:anywhere]'
 
-/**
- * The key's list in two columns from 768 px and one below it. The shared key stands three in a row from 1024 px, which
- * leaves the fourth of four states alone in its row (3 + 1); two and two keep each card as wide as its sample and its
- * words need.
- */
-export const KEY_TWO_COLUMNS_CLASS = 'lg:[&_ul]:grid-cols-2'
-
 /** The pinned samples of the state key: a small status line, a picture of the state. */
 export const SAMPLE_CLASS = 'grid gap-1 text-xs text-neutral-200'
 

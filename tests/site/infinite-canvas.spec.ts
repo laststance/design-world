@@ -1130,6 +1130,15 @@ for (const { width, height } of [
           box.bottom <= canvasBox.bottom
         )
       }
+      const keyItems = Array.from(
+        document.querySelectorAll(
+          'section[aria-labelledby="states-heading"] ul > li',
+        ),
+      )
+      const firstRowTop =
+        keyItems[0] === undefined
+          ? null
+          : Math.round(keyItems[0].getBoundingClientRect().top)
       return {
         pageOverflow: document.documentElement.scrollWidth - innerWidth,
         mainOverflow:
@@ -1138,11 +1147,15 @@ for (const { width, height } of [
         canvasHeight: canvasBox?.height ?? 0,
         noteInside: inCanvas('Sticky note: Ship the draft'),
         ellipseInside: inCanvas('Shape: Ellipse 1'),
-        stateKeyColumns: getComputedStyle(
-          document.querySelector(
-            'section[aria-labelledby="states-heading"] ul',
-          ) ?? document.body,
-        ).gridTemplateColumns.split(' ').length,
+        stateKeyColumns:
+          firstRowTop === null
+            ? 0
+            : keyItems.filter(
+                (item) =>
+                  Math.abs(
+                    Math.round(item.getBoundingClientRect().top) - firstRowTop,
+                  ) <= 1,
+              ).length,
       }
     })
 
