@@ -755,4 +755,58 @@ test.describe('for a reader who welcomes motion', () => {
     // Assert
     expect(underPress).toEqual({ face: 'brightness(0.82)', content: '0.96' })
   })
+
+  test('moving into a whole-width page delays the arriving frame by the leaving page’s 160ms fade so the two never draw over each other', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.setViewportSize({ width: 1280, height: 720 })
+    await page.goto('/atlas/components/drawer')
+    await animationsEnded(page)
+    await page.evaluate(() => {
+      const seen = new Set<number>()
+      Reflect.set(window, 'wholeWidthFadeDelays', seen)
+      const watch = (): void => {
+        // Record the delay of `site-content-in` on direct children of `[data-site-frame="whole-width"]`
+        for (const animation of document.getAnimations()) {
+          const target =
+            animation.effect instanceof KeyframeEffect
+              ? animation.effect.target
+              : null
+          // Only the arrival fade of a whole-width page's content
+          if (
+            animation instanceof CSSAnimation &&
+            animation.animationName === 'site-content-in' &&
+            target?.matches('[data-site-frame="whole-width"] > *')
+          ) {
+            seen.add(Math.round(Number(animation.effect?.getTiming().delay)))
+          }
+        }
+        requestAnimationFrame(watch)
+      }
+      requestAnimationFrame(watch)
+    })
+
+    // Act
+    await page
+      .locator('[data-blume-header]')
+      .getByRole('link', { name: 'Decisions', exact: true })
+      .click()
+    await expect(page).toHaveURL('/decisions')
+    await expect
+      .poll(async () =>
+        page.evaluate(() => {
+          const seen: unknown = Reflect.get(window, 'wholeWidthFadeDelays')
+          return seen instanceof Set ? [...seen].map(Number) : []
+        }),
+      )
+      .toEqual([160])
+
+    // Assert
+    const delays = await page.evaluate(() => {
+      const seen: unknown = Reflect.get(window, 'wholeWidthFadeDelays')
+      return seen instanceof Set ? [...seen].map(Number) : []
+    })
+    expect(delays).toEqual([160])
+  })
 })

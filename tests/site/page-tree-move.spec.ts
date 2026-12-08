@@ -68,8 +68,11 @@ async function probeOfTree(page: Page) {
         })),
         names: drawn.filter(
           (link) =>
+            getComputedStyle(link, '::before').getPropertyValue(
+              'view-transition-name',
+            ) === 'site-nav-current' &&
             getComputedStyle(link).getPropertyValue('view-transition-name') ===
-            'site-nav-current',
+              'none',
         ).length,
         scrollTop: panel?.scrollTop ?? NaN,
         top: panel?.getBoundingClientRect().top ?? NaN,
@@ -374,6 +377,40 @@ test.describe(
         SAME_PLACE_TOLERANCE_PX,
       )
       expect(after.names).toBe(1)
+    })
+
+    test('keeps the sidebar scroll steady instead of jumping seven rows when moving by the pager from the very foot of Drawer', async ({
+      page,
+    }) => {
+      // Arrange
+      await page.setViewportSize({ width: 1280, height: 800 })
+      await page.goto('/atlas/components/drawer')
+      const panel = page.locator('[data-blume-nav-drawer]')
+      await expect
+        .poll(async () => panel.evaluate((element) => element.scrollTop))
+        .toBeGreaterThan(1000)
+      const scrollTopBefore = await panel.evaluate(
+        (element) => element.scrollTop,
+      )
+      await page.evaluate(() => {
+        scrollTo({
+          top: document.documentElement.scrollHeight,
+          behavior: 'instant',
+        })
+      })
+      const probe = await probeOfTree(page)
+
+      // Act
+      await pressNextAndWaitForTheSwap(page, probe)
+      const { after } = await momentsOf(probe)
+      const currentAfter = currentRowOf(after)
+
+      // Assert
+      expect(Math.abs(after.scrollTop - scrollTopBefore)).toBeLessThanOrEqual(
+        SAME_PLACE_TOLERANCE_PX,
+      )
+      expect(currentAfter.href).toBe('/atlas/components/drill-down-menu')
+      expect(currentAfter.y).toBeGreaterThan(300)
     })
   },
 )

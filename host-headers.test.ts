@@ -5,6 +5,7 @@ import { expect, test } from 'vitest'
 
 import {
   hostRewriteFilesIn,
+  vercelConfigHasImmutableAssetCacheRule,
   vercelConfigHasSpecimenFrameRule,
 } from './lib/host-headers.ts'
 
@@ -56,6 +57,22 @@ test('no other rule of the host file that may match a specimen page sends it ano
 
   // Assert
   expect(hasRule).toBe(true)
+})
+
+test('serves content-hashed /_astro bundles with immutable one-year caching through the host file', () => {
+  // Arrange
+  const config = hostConfig()
+  const rules = hostHeaderRules()
+
+  // Act
+  const astroRule = rules.find((rule) => rule.source === '/_astro/(.*)')
+  const hasImmutableCache = vercelConfigHasImmutableAssetCacheRule(config)
+
+  // Assert
+  expect(astroRule?.headers).toEqual([
+    { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
+  ])
+  expect(hasImmutableCache).toBe(true)
 })
 
 test('the checkout root holds no file or folder through which a host could rewrite an address to a specimen page unseen: no Netlify configuration or functions, no Cloudflare Pages Functions, no Vercel configuration written as code, no Vercel middleware', () => {

@@ -1532,3 +1532,30 @@ test('a switch whose update runs once another page is on screen changes nothing 
     document.documentElement.getAttribute('data-entry-variant'),
   ]).toEqual([1, '/atlas/components/modal', 'null'])
 })
+
+test('replaces an unknown ?variant= address with the shown first variant once the stage mounts', async () => {
+  // Arrange
+  window.history.replaceState(
+    null,
+    '',
+    '/atlas/components/drawer?variant=drawer--nope',
+  )
+  document.documentElement.setAttribute('data-entry-variant', 'drawer--nope')
+  const container = document.body.appendChild(document.createElement('div'))
+  const root = createRoot(container)
+  mountedRoots.push(root)
+
+  // Act
+  await act(async () => {
+    root.render(<EntryStage view={VIEW} />)
+  })
+
+  // Assert
+  expect([
+    window.location.pathname + window.location.search,
+    document.documentElement.getAttribute('data-entry-variant'),
+  ]).toEqual([
+    '/atlas/components/drawer?variant=drawer--overlay',
+    'drawer--overlay',
+  ])
+})

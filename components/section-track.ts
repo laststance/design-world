@@ -7,6 +7,31 @@ const PAGE_LOAD_EVENT = 'astro:page-load'
 /** How far a scroll position may be from an end and still count as at it: a fractional position never reaches it. */
 const END_TOLERANCE_PX = 1
 
+/** Width of the edge fade on each side of a scrolling section track (`--space-56` in `theme.css`). */
+const FADE_WIDTH_PX = 56
+
+/** Geometry of a section track's visible inner box and its horizontal scroll bounds. */
+interface TrackViewport {
+  /** Inner left edge of the track in viewport pixels. */
+  readonly left: number
+  /** Inner right edge of the track in viewport pixels. */
+  readonly right: number
+  /** Current horizontal scroll offset. */
+  readonly scrollLeft: number
+  /** Width of the visible scrollport. */
+  readonly clientWidth: number
+  /** Total scrollable content width. */
+  readonly scrollWidth: number
+}
+
+/** Horizontal span of a focused pill in viewport pixels. */
+interface PillSpan {
+  /** Left edge of the pill in viewport pixels. */
+  readonly left: number
+  /** Right edge of the pill in viewport pixels. */
+  readonly right: number
+}
+
 /** Which sides of a track hold pills out of sight. */
 interface SidesWithMore {
   /** Whether pills lie beyond the start edge. */
@@ -65,9 +90,64 @@ export function markSectionTrack(track: HTMLElement): void {
 }
 
 /**
- * Keeps every section track of the page marked with the sides that hold more pills, so that a reader on a phone sees
- * that a row which stops at its edge goes on: after the page loads, after the router swaps a page in, on each scroll
- * of a track, on a change of the window's width and when a face arrives and the pills change their width.
+ * Works out the horizontal scroll position that keeps a keyboard-focused pill clear of a section track's sticky edge
+ * fades.
+ *
+ * When a reader tabs through a narrow section track, the browser may leave the focused pill tucked behind the 56px
+ * sticky fade on either end. This shifts `scrollLeft` just enough to clear the active fade, clamped to the track's
+ * scroll bounds, or returns the current `scrollLeft` when the pill already sits in the clear middle band.
+ *
+ * {@link installSectionTracks} calls it on `focusin` inside any `.section-track`.
+ *
+ * @param track - The track's visible viewport span and scroll bounds.
+ * @param pill - The focused pill's horizontal span in viewport pixels.
+ * @returns The clamped `scrollLeft` to apply to the track.
+ *
+ * @example
+ * ```ts
+ * scrollLeftToRevealPill(
+ *   { left: 24, right: 364, scrollLeft: 0, clientWidth: 340, scrollWidth: 500 },
+ *   { left: 290, right: 360 },
+ * ) // => 52
+ * ```
+ */
+export function scrollLeftToRevealPill(
+  track: TrackViewport,
+  pill: PillSpan,
+): number {
+  const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth)
+  // A track whose pills all fit needs no scroll
+  if (maxScroll <= END_TOLERANCE_PX) {
+    return track.scrollLeft
+  }
+  const { before, after } = sidesWithMore(
+    track.scrollLeft,
+    track.clientWidth,
+    track.scrollWidth,
+  )
+  const clearStart = track.left + (before ? FADE_WIDTH_PX : 0)
+  const clearEnd = track.right - (after ? FADE_WIDTH_PX : 0)
+  // Pill sits under or before the start fade: scroll back until it clears the fade
+  if (pill.left < clearStart) {
+    return Math.max(
+      0,
+      Math.min(maxScroll, track.scrollLeft - (clearStart - pill.left)),
+    )
+  }
+  // Pill sits under or past the end fade: scroll forward until it clears the fade
+  if (pill.right > clearEnd) {
+    return Math.max(
+      0,
+      Math.min(maxScroll, track.scrollLeft + (pill.right - clearEnd)),
+    )
+  }
+  return track.scrollLeft
+}
+
+/**
+ * Keeps every section track of the page marked with the sides that hold more pills, and scrolls keyboard-focused pills
+ * clear of the sticky edge fades: after the page loads, after the router swaps a page in, on each scroll or focus move
+ * inside a track, on a change of the window's width and when a face arrives and the pills change their width.
  *
  * {@link SiteHeader} runs it once per page load from its bundled script, next to the menu's toggle, so that the system
  * page and the exhibitions need no script of their own. A scroll does not bubble, so one listener on the document in
@@ -116,6 +196,40 @@ export function installSectionTracks(browserWindow: Window): () => void {
       }
     },
     { capture: true, passive: true, signal: listeners.signal },
+  )
+  document.addEventListener(
+    'focusin',
+    (event) => {
+      const target = event.target
+      // Only a focusable pill inside a section track needs edge-fade clearance
+      if (!(target instanceof HTMLElement)) {
+        return
+      }
+      const track = target.closest<HTMLElement>(TRACK)
+      // Focus outside a track, or on the track itself, needs no pill reveal
+      if (!track || target === track) {
+        return
+      }
+      const trackBox = track.getBoundingClientRect()
+      const innerLeft = trackBox.left + track.clientLeft
+      const pillBox = target.getBoundingClientRect()
+      const nextScrollLeft = scrollLeftToRevealPill(
+        {
+          left: innerLeft,
+          right: innerLeft + track.clientWidth,
+          scrollLeft: track.scrollLeft,
+          clientWidth: track.clientWidth,
+          scrollWidth: track.scrollWidth,
+        },
+        pillBox,
+      )
+      // Shift the track and refresh its fade marks when the focused pill sat under a fade
+      if (nextScrollLeft !== track.scrollLeft) {
+        track.scrollLeft = nextScrollLeft
+        markSectionTrack(track)
+      }
+    },
+    { signal: listeners.signal },
   )
   document.addEventListener(PAGE_LOAD_EVENT, observeAll, {
     signal: listeners.signal,

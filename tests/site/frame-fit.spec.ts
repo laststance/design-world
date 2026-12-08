@@ -725,3 +725,184 @@ test('on a phone a CSS name in the exhibition and the model id on the Licence st
     [...exhibition, ...licence].filter(({ lines }) => lines !== 1),
   ).toEqual([])
 })
+
+// Check both phone and desktop widths for Licence link-row rule alignment
+for (const width of [PHONE.width, 1280] as const) {
+  test(`at ${String(width)}px the Licence link rows’ rules align with the pager’s rule width`, async ({
+    browser,
+  }) => {
+    // Arrange
+    const page = await pageAt(browser, width)
+    await page.goto('/licence')
+
+    // Act
+    const edges = await page.evaluate(() => {
+      const pager = document
+        .querySelector('nav[aria-label="Pagination"]')
+        ?.getBoundingClientRect()
+      const list = document.querySelector('.link-rows')
+      // Both pager and link rows must be drawn on /licence
+      if (!pager || !list) {
+        return null
+      }
+      const ruleEdgesOf = (element: Element): [number, number] | null => {
+        const rule = getComputedStyle(element, '::before')
+        // Hidden pseudo-elements draw no rule
+        if (rule.content === 'none') {
+          return null
+        }
+        const box = element.getBoundingClientRect()
+        const left = box.left + Number.parseFloat(rule.left)
+        return [
+          Math.round(left),
+          Math.round(left + Number.parseFloat(rule.width)),
+        ]
+      }
+      return {
+        pager: [Math.round(pager.left), Math.round(pager.right)],
+        topRule: ruleEdgesOf(list),
+        rowRules: [...list.querySelectorAll(':scope > li')]
+          .map(ruleEdgesOf)
+          .filter((pair): pair is [number, number] => pair !== null),
+      }
+    })
+    await page.context().close()
+
+    // Assert
+    expect(edges).not.toBeNull()
+    expect(edges?.topRule).toEqual(edges?.pager)
+    expect(edges?.rowRules.length).toBeGreaterThan(0)
+    expect(
+      edges?.rowRules.filter(
+        ([left, right]) => left !== edges.pager[0] || right !== edges.pager[1],
+      ),
+    ).toEqual([])
+  })
+}
+
+test('a scrolling section track covers its inner borders with edge fades and scrolls keyboard-focused pills clear of those fades', async ({
+  browser,
+}) => {
+  // Arrange
+  const page = await pageAt(browser, PHONE.width)
+  await page.goto('/exhibitions/easing-twelve-curves')
+
+  // Act
+  const track = page.locator('.section-track')
+  await expect(track).toHaveAttribute('data-more-after', '')
+  const fadeCoverage = await track.evaluate((element) => {
+    const box = element.getBoundingClientRect()
+    const before = getComputedStyle(element, '::before')
+    const after = getComputedStyle(element, '::after')
+    const style = getComputedStyle(element)
+    return {
+      paddingLeft: Number.parseFloat(style.paddingLeft),
+      paddingRight: Number.parseFloat(style.paddingRight),
+      beforeLeft: Number.parseFloat(before.left),
+      afterRight: Number.parseFloat(after.right),
+      trackWidth: Math.round(box.width),
+    }
+  })
+  const pills = track.locator('a.pill')
+  const count = await pills.count()
+  const clipped: string[] = []
+  // Focus every pill in order as keyboard Tab navigation does and verify each pill sits clear of any active 56px edge fade
+  for (let index = 0; index < count; index += 1) {
+    await pills.nth(index).focus()
+    const check = await track.evaluate((element, pillIndex) => {
+      const target = element.querySelectorAll('a.pill')[pillIndex]
+      // Every pill index in range exists
+      if (!target) {
+        return null
+      }
+      const trackBox = element.getBoundingClientRect()
+      const innerLeft = trackBox.left + element.clientLeft
+      const innerRight = innerLeft + element.clientWidth
+      const pillBox = target.getBoundingClientRect()
+      const clearLeft =
+        innerLeft + (element.hasAttribute('data-more-before') ? 56 : 0)
+      const clearRight =
+        innerRight - (element.hasAttribute('data-more-after') ? 56 : 0)
+      return {
+        label: target.textContent.trim(),
+        clipsStart: pillBox.left < clearLeft - 1,
+        clipsEnd: pillBox.right > clearRight + 1,
+      }
+    }, index)
+    // Record any pill still sitting under an active edge fade
+    if (!check || check.clipsStart || check.clipsEnd) {
+      clipped.push(JSON.stringify(check))
+    }
+  }
+  await page.context().close()
+
+  // Assert
+  expect(fadeCoverage.paddingLeft).toBe(0)
+  expect(fadeCoverage.paddingRight).toBe(0)
+  expect(fadeCoverage.beforeLeft).toBe(0)
+  expect(fadeCoverage.afterRight).toBe(0)
+  expect(clipped).toEqual([])
+})
+
+test('inline code stays attached to trailing punctuation on For agents and Changelog, and entry prose keeps CSS names and figure units whole', async ({
+  browser,
+}) => {
+  // Arrange
+  const phone = await pageAt(browser, PHONE.width)
+  const tablet = await pageAt(browser, 768)
+  const detachedPunctuation: string[] = []
+
+  // Act
+  for (const address of ['/agents', '/changelog']) {
+    await phone.goto(address)
+    const wrapped = await phone.evaluate(() =>
+      [...document.querySelectorAll('.code-punct')].flatMap((wrapper) => {
+        const code = wrapper.querySelector('code')
+        const tail = code?.nextSibling
+        // Every `.code-punct` holds a code span followed by its punctuation text node
+        if (!code || !(tail instanceof Text)) {
+          return []
+        }
+        const codeBox = code.getBoundingClientRect()
+        const range = document.createRange()
+        range.selectNodeContents(tail)
+        const punctBox = range.getClientRects()[0]
+        return !punctBox || Math.abs(punctBox.top - codeBox.top) > 6
+          ? [`${wrapper.textContent}`]
+          : []
+      }),
+    )
+    detachedPunctuation.push(...wrapped.map((item) => `${address}: ${item}`))
+  }
+  await phone.goto('/atlas/layout/flexbox-layout')
+  const justifyCodeLines = await phone.evaluate(() => {
+    const match = [...document.querySelectorAll('[data-entry-page] code')].find(
+      (element) => element.textContent === 'justify-content',
+    )
+    // `justify-content` must render as an inline code span
+    if (!match) {
+      return 0
+    }
+    const range = document.createRange()
+    range.selectNodeContents(match)
+    return new Set(
+      [...range.getClientRects()].map((box) => Math.round(box.top)),
+    ).size
+  })
+  await tablet.goto('/atlas/patterns/applied-filters')
+  const appliedFilterUnitSplit = await tablet.evaluate(() => {
+    const check = [
+      ...document.querySelectorAll('.first-screen-checks li'),
+    ].find((item) => item.textContent?.includes('44 by 44'))
+    return {
+      hasNoBreakSpace: check?.textContent?.includes('44\u00a0px') ?? false,
+    }
+  })
+  await phone.context().close()
+  await tablet.context().close()
+
+  // Assert
+  expect(detachedPunctuation).toEqual([])
+  expect(justifyCodeLines).toBe(1)
+  expect(appliedFilterUnitSplit.hasNoBreakSpace).toBe(true)
+})

@@ -151,3 +151,54 @@ test('the production licence page has no accessibility violations that axe finds
   // Assert
   expect(results.violations).toEqual([])
 })
+
+test('on the production licence page at 1280 px the "On this page" rail balances multi-line links so "mistake" is not left alone on its second line', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.goto('/licence')
+
+  // Act
+  const report = await page.evaluate(() => {
+    const link = [
+      ...document.querySelectorAll('[data-blume-toc] a, blume-toc a'),
+    ].find(
+      (candidate) =>
+        candidate.checkVisibility() &&
+        candidate.textContent?.includes('report a mistake'),
+    )
+    // Target contents link must be present at desktop width
+    if (!link) {
+      return null
+    }
+    const textWrap = getComputedStyle(link).textWrap
+    const lines = new Map<number, string>()
+    const walker = document.createTreeWalker(link, NodeFilter.SHOW_TEXT)
+    // Group characters by line top to verify the last line has more than one word
+    while (walker.nextNode()) {
+      const node = walker.currentNode
+      const data = node.textContent ?? ''
+      // Measure each character box
+      for (let index = 0; index < data.length; index += 1) {
+        const range = document.createRange()
+        range.setStart(node, index)
+        range.setEnd(node, index + 1)
+        const box = range.getClientRects()[0]
+        // Ignore collapsed whitespace
+        if (box) {
+          const top = Math.round(box.top)
+          lines.set(top, (lines.get(top) ?? '') + data[index])
+        }
+      }
+    }
+    const orderedLines = [...lines.entries()]
+      .toSorted(([first], [second]) => first - second)
+      .map(([, text]) => text.trim())
+    return { textWrap, orderedLines }
+  })
+
+  // Assert
+  expect(report?.textWrap).toBe('balance')
+  expect(report?.orderedLines.at(-1)?.split(/\s+/u).length).toBeGreaterThan(1)
+})

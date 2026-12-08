@@ -44,8 +44,10 @@ import {
   unpublishedIndexPages,
 } from './lib/catalog.ts'
 import { readChangelog } from './lib/changelog.ts'
+import { bindCodePunctuationInMdx } from './lib/code-spans.ts'
 import { readCustomProperty } from './lib/custom-property.ts'
 import {
+  addImmutableAssetCacheRule,
   addSpecimenFrameRule,
   assertCheckoutRootLetsOnlyTheSiteFrame,
   assertOutputCarriesTheRule,
@@ -225,6 +227,7 @@ const buildSteps: AstroIntegration = {
       // The Markdown twins are written by now: each section gets every page of its own in one file
       writeSectionLlmsFiles(fileURLToPath(dir), SECTIONS)
       addSpecimenFrameRule(fileURLToPath(dir))
+      addImmutableAssetCacheRule(fileURLToPath(dir))
       // A build Blume publishes must carry the rule in both host files, or a host it goes to would send none
       assertOutputCarriesTheRule(fileURLToPath(dir), runtimeFolder)
       // These checks read only what a static build writes, and a host that builds from the checkout reads its root too
@@ -348,6 +351,17 @@ const buildSteps: AstroIntegration = {
                 order: 'pre',
                 // Only Blume's two style sheets get the paths; every other module stays as it is
                 handler: (code, id) => withSourcesLeftOut(code, id),
+              },
+            },
+            {
+              name: 'design-world-mdx-code-punctuation',
+              transform: (code, id) => {
+                // Run after @mdx-js/rolldown (enforce: 'pre') to bind inline code spans to trailing punctuation
+                if (!id.split('?')[0]?.endsWith('.mdx')) {
+                  return undefined
+                }
+                const next = bindCodePunctuationInMdx(code)
+                return next === code ? undefined : { code: next, map: null }
               },
             },
           ],

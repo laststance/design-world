@@ -110,6 +110,27 @@ const SPECIMEN_FRAME_RULE: VercelHeaderRule = {
 /** The same rule as `_headers` writes it, the file Netlify and Cloudflare read. */
 const SPECIMEN_FRAME_LINES = `${SPECIMEN_PATH}\n  ${POLICY_KEY}: ${FRAME_ANCESTORS_SELF}\n`
 
+/** The address of Astro's content-hashed static bundles, as `vercel.json` writes it. */
+const ASTRO_ASSETS_SOURCE = '/_astro/(.*)'
+
+/** The path of Astro's content-hashed static bundles, as `_headers` writes it. */
+const ASTRO_ASSETS_PATH = '/_astro/*'
+
+/** The response header that controls browser and CDN caching. */
+const CACHE_CONTROL_KEY = 'Cache-Control'
+
+/** Immutable one-year cache directive for content-hashed `/_astro/*` bundles. */
+const IMMUTABLE_CACHE_VALUE = 'public, max-age=31536000, immutable'
+
+/** The rule that tells hosts and browsers to cache content-hashed `/_astro/*` bundles for a year. */
+const ASTRO_CACHE_RULE: VercelHeaderRule = {
+  source: ASTRO_ASSETS_SOURCE,
+  headers: [{ key: CACHE_CONTROL_KEY, value: IMMUTABLE_CACHE_VALUE }],
+}
+
+/** The same immutable cache rule as `_headers` writes it. */
+const ASTRO_CACHE_LINES = `${ASTRO_ASSETS_PATH}\n  ${CACHE_CONTROL_KEY}: ${IMMUTABLE_CACHE_VALUE}\n`
+
 /**
  * A line of `_headers` that starts a rule as Cloudflare reads it (`LINE_IS_PROBABLY_A_PATH` in its parser): a path, or
  * any run of characters without a space before `://`, which takes a header line such as
@@ -1766,6 +1787,155 @@ export function assertCheckoutRootLetsOnlyTheSiteFrame(
   ) {
     throw new Error(
       `The project's root has no vercel.json that lets only the site frame a specimen page as these checks read it, and a Git-connected Vercel project reads that file instead of the build's. Give it the rule the build writes into its own: for ${SPECIMEN_SOURCE}, ${POLICY_KEY}: ${FRAME_ANCESTORS_SELF}, and no rule that sends the specimen pages another policy.`,
+    )
+  }
+}
+
+/**
+ * Says whether a single host header sets the immutable one-year cache policy for hashed assets.
+ *
+ * @param header - A header from `vercel.json` or `_headers`.
+ * @returns Whether the header is `Cache-Control: public, max-age=31536000, immutable`.
+ */
+function isImmutableCacheHeader(header: HostHeader): boolean {
+  return (
+    header.key.toLowerCase() === CACHE_CONTROL_KEY.toLowerCase() &&
+    header.value.trim() === IMMUTABLE_CACHE_VALUE
+  )
+}
+
+/**
+ * Says whether a `vercel.json` configuration serves content-hashed `/_astro/*` bundles with immutable caching.
+ *
+ * `host-headers.test.ts` and {@link withImmutableAssetCacheRule} call it.
+ *
+ * @param config - The JSON text of a `vercel.json` file.
+ * @returns Whether `/_astro/(.*)` has an unconditional `Cache-Control: public, max-age=31536000, immutable` rule.
+ *
+ * @example
+ * ```ts
+ * vercelConfigHasImmutableAssetCacheRule('{"headers":[]}') // => false
+ * ```
+ */
+export function vercelConfigHasImmutableAssetCacheRule(
+  config: string,
+): boolean {
+  const { rules } = vercelHeaderRules(config)
+  return rules.some(
+    (rule) =>
+      rule.source === ASTRO_ASSETS_SOURCE &&
+      rule.has === undefined &&
+      rule.missing === undefined &&
+      rule.headers.some(isImmutableCacheHeader),
+  )
+}
+
+/**
+ * Adds the immutable cache rule for `/_astro/(.*)` to a `vercel.json` configuration when it is not already there.
+ *
+ * {@link addImmutableAssetCacheRule} calls it on `dist/vercel.json`.
+ *
+ * @param config - The JSON text of a `vercel.json` file.
+ * @returns The updated JSON text, or the input unchanged when the rule is already present.
+ *
+ * @example
+ * ```ts
+ * withImmutableAssetCacheRule('{"headers":[]}')
+ * // => '{\n  "headers": [\n    {\n      "source": "/_astro/(.*)", …'
+ * ```
+ */
+export function withImmutableAssetCacheRule(config: string): string {
+  // Leave a configuration that already sets immutable caching untouched
+  if (vercelConfigHasImmutableAssetCacheRule(config)) {
+    return config
+  }
+  const { parsed, rules } = vercelHeaderRules(config)
+  const headers = [...rules, ASTRO_CACHE_RULE]
+  return `${JSON.stringify({ ...parsed, headers }, null, 2)}\n`
+}
+
+/**
+ * Says whether a `_headers` file serves `/_astro/*` bundles with immutable caching under both Cloudflare and Netlify
+ * path-line readings.
+ *
+ * {@link headersFileWithImmutableAssetCacheRule} calls it.
+ *
+ * @param headersFile - The text of a `_headers` file.
+ * @returns Whether `/_astro/*` sets `Cache-Control: public, max-age=31536000, immutable` in every host reading.
+ *
+ * @example
+ * ```ts
+ * headersFileHasImmutableAssetCacheRule('/*\n  X-Powered-By: Blume\n') // => false
+ * ```
+ */
+export function headersFileHasImmutableAssetCacheRule(
+  headersFile: string,
+): boolean {
+  return HEADERS_FILE_READINGS.every((pathLine) =>
+    headersFileRules(headersFile, pathLine).some(
+      (rule) =>
+        rule.path === ASTRO_ASSETS_PATH &&
+        rule.headers.some(isImmutableCacheHeader),
+    ),
+  )
+}
+
+/**
+ * Appends the immutable cache rule for `/_astro/*` to a `_headers` file when it is not already there.
+ *
+ * {@link addImmutableAssetCacheRule} calls it on `dist/_headers`.
+ *
+ * @param headersFile - The text of a `_headers` file.
+ * @returns The updated `_headers` text, or the input unchanged when the rule is already present.
+ *
+ * @example
+ * ```ts
+ * headersFileWithImmutableAssetCacheRule('/*\n  X-Powered-By: Blume\n')
+ * // => '/*\n  X-Powered-By: Blume\n/_astro/*\n  Cache-Control: public, max-age=31536000, immutable\n'
+ * ```
+ */
+export function headersFileWithImmutableAssetCacheRule(
+  headersFile: string,
+): string {
+  // Leave a file that already sets immutable caching untouched
+  if (headersFileHasImmutableAssetCacheRule(headersFile)) {
+    return headersFile
+  }
+  const prefix =
+    headersFile === '' || headersFile.endsWith('\n')
+      ? headersFile
+      : `${headersFile}\n`
+  return `${prefix}${ASTRO_CACHE_LINES}`
+}
+
+/**
+ * Adds immutable caching for content-hashed `/_astro/*` bundles to the build's host files (`dist/vercel.json` and
+ * `dist/_headers`).
+ *
+ * The site's integration in `blume.config.ts` calls it after {@link addSpecimenFrameRule} once Astro finishes building.
+ *
+ * @param outputFolder - The build's output directory (`dist/`).
+ *
+ * @example
+ * ```ts
+ * addImmutableAssetCacheRule('/project/dist')
+ * ```
+ */
+export function addImmutableAssetCacheRule(outputFolder: string): void {
+  const vercelConfig = join(outputFolder, 'vercel.json')
+  // Update dist/vercel.json when this build wrote one
+  if (existsSync(vercelConfig)) {
+    writeFileSync(
+      vercelConfig,
+      withImmutableAssetCacheRule(readFileSync(vercelConfig, 'utf8')),
+    )
+  }
+  const headersFile = join(outputFolder, '_headers')
+  // Update dist/_headers when this build wrote one
+  if (existsSync(headersFile)) {
+    writeFileSync(
+      headersFile,
+      headersFileWithImmutableAssetCacheRule(readFileSync(headersFile, 'utf8')),
     )
   }
 }

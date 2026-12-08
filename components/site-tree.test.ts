@@ -1,7 +1,7 @@
 import type { NavNode } from 'blume'
 import { expect, test } from 'vitest'
 
-import { siteTree } from './site-tree.ts'
+import { siteTree, siteTreeIds } from './site-tree.ts'
 
 /**
  * Makes a page row of Blume's tree.
@@ -39,7 +39,7 @@ const BLUMES_TREE: NavNode[] = [
   group('Systems', '/systems'),
 ]
 
-test('lists the groups in the order of the top bar’s sections, and the About section last', () => {
+test('lists the sections in the order of the top bar, with Variants among them and About last', () => {
   // Arrange
   const tree = BLUMES_TREE
 
@@ -50,6 +50,7 @@ test('lists the groups in the order of the top bar’s sections, and the About s
   expect(labels).toEqual([
     'Decisions',
     'Atlas',
+    'Variants',
     'Systems',
     'Galleries',
     'Exhibitions',
@@ -71,7 +72,7 @@ test('files the loose pages of the About section under one group, in the footer�
   ).toEqual(['Principles', 'For agents', 'Changelog', 'Licence'])
 })
 
-test('leaves the home page out of the tree, since the top bar’s name is its link', () => {
+test('leaves the home page out of the tree, keeping only the Variants index as a top-level page row', () => {
   // Arrange
   const tree = BLUMES_TREE
 
@@ -81,7 +82,58 @@ test('leaves the home page out of the tree, since the top bar’s name is its li
   )
 
   // Assert
-  expect(routes).toEqual([])
+  expect(routes).toEqual(['/variants'])
+})
+
+test('gives Decisions its overview route and prepends A to Z inside Atlas when those index pages are live', () => {
+  // Arrange
+  const tree = BLUMES_TREE
+
+  // Act
+  const ordered = siteTree(tree)
+  const decisions = ordered.find((node) => node.label === 'Decisions')
+  const atlas = ordered.find((node) => node.label === 'Atlas')
+
+  // Assert
+  expect(decisions?.kind).toBe('group')
+  expect(decisions?.kind === 'group' ? decisions.route : undefined).toBe(
+    '/decisions',
+  )
+  expect(atlas?.kind).toBe('group')
+  expect(atlas?.kind === 'group' ? atlas.children[0] : undefined).toEqual({
+    kind: 'page',
+    label: 'A to Z',
+    route: '/atlas/a-z',
+    pageId: '/atlas/a-z',
+  })
+})
+
+test('omits Decisions overview, A to Z and Variants when none of those index pages are live', () => {
+  // Arrange
+  const tree = BLUMES_TREE
+
+  // Act
+  const ordered = siteTree(tree, {
+    decisions: false,
+    aToZ: false,
+    variants: false,
+  })
+  const decisions = ordered.find((node) => node.label === 'Decisions')
+  const atlas = ordered.find((node) => node.label === 'Atlas')
+
+  // Assert
+  expect(ordered.map((node) => node.label)).toEqual([
+    'Decisions',
+    'Atlas',
+    'Systems',
+    'Galleries',
+    'Exhibitions',
+    'About',
+  ])
+  expect(decisions?.kind === 'group' ? decisions.route : undefined).toBe(
+    undefined,
+  )
+  expect(atlas?.kind === 'group' ? atlas.children : []).toEqual([])
 })
 
 test('keeps a loose page that is none of the About pages above the groups, where Blume puts it', () => {
@@ -122,14 +174,42 @@ test('hands back the same tree for the same tree of Blume, so that its cache of 
   expect(second).toBe(first)
 })
 
-test('keeps the groups of Blume’s tree as the same objects, so that the rows already rendered for them are used', () => {
+test('keeps unchanged groups and area nodes as the same objects, and preserves Decisions’s deferred fragment id while dropping Atlas’s stale one', () => {
   // Arrange
-  const tree = BLUMES_TREE
-  const atlas = tree.find((node) => node.label === 'Atlas')
+  const components = group('Components', '/atlas/components')
+  const atlas = {
+    kind: 'group' as const,
+    label: 'Atlas',
+    path: '/atlas',
+    display: 'group' as const,
+    children: [components],
+  }
+  const decisions = group('Decisions', '/decisions')
+  const systems = group('Systems', '/systems')
+  const tree: NavNode[] = [atlas, decisions, systems]
+  const ids = new Map<NavNode, string>([
+    [atlas, 'n.0'],
+    [components, 'n.0.0'],
+    [decisions, 'n.1'],
+    [systems, 'n.2'],
+  ])
 
   // Act
   const ordered = siteTree(tree)
+  const mappedIds = siteTreeIds(tree, ordered, ids)
+  const orderedAtlas = ordered.find((node) => node.label === 'Atlas')
+  const orderedDecisions = ordered.find((node) => node.label === 'Decisions')
 
   // Assert
-  expect(ordered.find((node) => node.label === 'Atlas')).toBe(atlas)
+  expect(ordered.find((node) => node.label === 'Systems')).toBe(systems)
+  expect(
+    orderedAtlas?.kind === 'group' ? orderedAtlas.children[1] : undefined,
+  ).toBe(components)
+  expect(orderedDecisions ? mappedIds?.get(orderedDecisions) : undefined).toBe(
+    'n.1',
+  )
+  expect(orderedAtlas ? mappedIds?.get(orderedAtlas) : undefined).toBe(
+    undefined,
+  )
+  expect(mappedIds?.get(components)).toBe('n.0.0')
 })
