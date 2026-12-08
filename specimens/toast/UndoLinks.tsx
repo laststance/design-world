@@ -171,6 +171,35 @@ export default function UndoLinks({
             ),
           )}
         </ul>
+        <div className={TOAST_SLOT_CLASS}>
+          <div
+            className={UNDO_LIVE_BOX_CLASS}
+            data-open-by-design="the entry is the toast itself: the page arrives with one workspace in the trash and its toast on screen"
+            role="status"
+          >
+            {/* A toast that goes out stays under the one that comes, until its move is over */}
+            {layers.map(({ toast: shownToast, phase }) => (
+              <UndoToastCard
+                holdProps={holdProps}
+                isPaused={isPaused}
+                key={shownToast.serial}
+                onClose={() => {
+                  dispatch({ type: 'close' })
+                  // The toast is leaving: the focus goes to the heading of the list, never to the page's body
+                  listHeading.current?.focus()
+                }}
+                onGoToTrash={() => {
+                  trashHeading.current?.focus()
+                }}
+                onRestore={() => {
+                  restore(shownToast.workspaceId)
+                }}
+                phase={phase}
+                toast={shownToast}
+              />
+            ))}
+          </div>
+        </div>
         <label className={HOLD_ROW_CLASS}>
           <input
             checked={state.isHeld}
@@ -227,35 +256,6 @@ export default function UndoLinks({
             </ul>
           </div>
         </section>
-        <div className={TOAST_SLOT_CLASS}>
-          <div
-            className={UNDO_LIVE_BOX_CLASS}
-            data-open-by-design="the entry is the toast itself: the page arrives with one workspace in the trash and its toast on screen"
-            role="status"
-          >
-            {/* A toast that goes out stays under the one that comes, until its move is over */}
-            {layers.map(({ toast: shownToast, phase }) => (
-              <UndoToastCard
-                holdProps={holdProps}
-                isPaused={isPaused}
-                key={shownToast.serial}
-                onClose={() => {
-                  dispatch({ type: 'close' })
-                  // The toast is leaving: the focus goes to the heading of the list, never to the page's body
-                  listHeading.current?.focus()
-                }}
-                onGoToTrash={() => {
-                  trashHeading.current?.focus()
-                }}
-                onRestore={() => {
-                  restore(shownToast.workspaceId)
-                }}
-                phase={phase}
-                toast={shownToast}
-              />
-            ))}
-          </div>
-        </div>
         <UndoKey />
       </div>
     </AppScreen>

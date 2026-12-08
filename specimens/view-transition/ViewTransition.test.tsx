@@ -244,7 +244,7 @@ test('opening a card puts the focus on Back, and going back returns it to the ca
   const focusInList = document.activeElement?.textContent
 
   // Assert
-  expect(focusInDetail).toBe('←Back to the list')
+  expect(focusInDetail).toBe('Back to the list')
   expect(focusInList).toBe('Birch Row')
 })
 

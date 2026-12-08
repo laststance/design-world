@@ -143,12 +143,13 @@
           <div class="row">
             <span class="txt"
               ><b>Open quick note</b
-              ><small><kbd>⌥</kbd> <kbd>Space</kbd></small></span
+              ><small><kbd>Alt</kbd> <kbd>Space</kbd></small></span
             ><button class="btn" type="button">Change</button>
           </div>
           <div class="row">
             <span class="txt"
-              ><b>Hide window</b><small><kbd>⌥</kbd> <kbd>H</kbd></small></span
+              ><b>Hide window</b
+              ><small><kbd>Alt</kbd> <kbd>H</kbd></small></span
             ><button class="btn" type="button">Change</button>
           </div>
           <div class="row">
@@ -532,6 +533,9 @@
     line-height: 1.4;
   }
   .sp .ghost {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     color: #b3b3b3;
     font-size: 0.875rem;
   }
@@ -714,6 +718,7 @@
     line-height: 1.35;
   }
   .sp .sel {
+    width: 11rem;
     min-height: 44px;
     padding: 0 36px 0 12px;
     border: 1px solid #7a7a7a;
@@ -736,14 +741,14 @@
     align-items: center;
   }
   .sp kbd {
-    display: inline-block;
-    min-width: 1.5em;
-    padding: 0 6px;
+    display: inline;
+    padding: 1px 6px;
     border: 1px solid #6a6a6a;
     border-radius: 6px;
     background: #262626;
     font: inherit;
     font-size: 0.8125rem;
+    line-height: 1;
     text-align: center;
   }
   .sp .chev {
@@ -764,6 +769,7 @@
      never squeezed; the bar is as tall as the menu and the room its ring needs, so that the window's clip never cuts it. */
   .sp .secsel {
     flex: 0 1 9.5rem;
+    width: 9.5rem;
     min-width: 0;
     font-weight: 600;
   }

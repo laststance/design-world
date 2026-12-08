@@ -95,8 +95,15 @@ export const MANAGER_EDIT_FIELD_CLASS =
 export const COLOR_BUTTON_CLASS =
   'relative inline-flex size-6 shrink-0 items-center justify-center rounded-full border border-white/30 after:absolute after:-inset-2.5 after:content-[""] aria-pressed:outline-2 aria-pressed:outline-offset-2 aria-pressed:outline-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
 
+/** The dot, name and entry count of a manager row: stays on one line and lets the action pair wrap together when narrow. */
+export const MANAGER_INFO_CLASS = 'flex min-w-36 flex-1 items-center gap-2'
+
 /** The count of entries in a row. */
-export const MANAGER_COUNT_CLASS = 'ml-auto text-xs text-neutral-300'
+export const MANAGER_COUNT_CLASS =
+  'ml-auto text-xs whitespace-nowrap text-neutral-300'
+
+/** A pair of buttons at the end of a manager row (Rename/Delete or Save/Cancel), kept together so neither wraps alone. */
+export const MANAGER_ACTIONS_CLASS = 'flex shrink-0 items-center gap-2'
 
 /**
  * A button of the manager held still in a sample of the state key: the shape and the colours of the site's quiet button

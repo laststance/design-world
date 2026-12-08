@@ -17,7 +17,7 @@ export const FIELD_LABEL_CLASS =
  * green while the typed name matches (`data-matched`), which the line under it also says in words.
  */
 export const FIELD_INPUT_CLASS =
-  'mt-2 h-10 any-pointer-coarse:h-11 w-full rounded-md border border-white/25 bg-neutral-950 px-3 font-mono text-sm text-neutral-50 placeholder:text-neutral-500 read-only:text-neutral-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white data-matched:border-emerald-400'
+  'mt-2 h-10 any-pointer-coarse:h-11 w-full rounded-md border border-white/25 bg-neutral-950 px-3 font-mono text-[13px] text-neutral-50 placeholder:text-neutral-500 read-only:text-neutral-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white data-matched:border-emerald-400'
 
 /** The row of the check box: the whole row is the target, 44 px tall, and it draws the keyboard's ring for the box. */
 export const TICK_ROW_CLASS =

@@ -30,6 +30,7 @@ export const WORKING_PILL_STYLES = `.wp-orb {
   display: inline-block;
   width: 0.9em;
   text-align: left;
+  vertical-align: top;
 }
 .wp-dots i {
   font-style: normal;

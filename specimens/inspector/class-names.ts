@@ -85,7 +85,7 @@ export const FIELD_LABEL_CLASS = 'w-12 shrink-0 text-xs text-neutral-300'
 
 /** The input of a field: a number or a hex, in the mono face with every digit one width. */
 export const INPUT_CLASS =
-  'h-10 any-pointer-coarse:h-11 min-w-0 flex-1 rounded-md border border-white/20 bg-neutral-950 px-2 font-mono text-sm text-neutral-50 tabular-nums focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-white aria-invalid:border-red-300'
+  'h-10 any-pointer-coarse:h-11 min-w-0 flex-1 rounded-md border border-white/20 bg-neutral-950 px-2 font-mono text-[13px] text-neutral-50 tabular-nums focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-white aria-invalid:border-red-300'
 
 /** The words under a field that says what is wrong with it. */
 export const ERROR_CLASS = 'col-span-2 text-xs text-red-300'
@@ -109,7 +109,7 @@ export const SWATCH_CLASS = 'size-6 shrink-0 rounded-xs border border-white/40'
 
 /** The name of a token: the point of the section, in the mono face. */
 export const TOKEN_NAME_CLASS =
-  'min-w-0 flex-1 truncate font-mono text-sm text-neutral-50'
+  'min-w-0 flex-1 truncate font-mono text-[13px] text-neutral-50'
 
 /** A line of small print in the fill section. */
 export const FINE_PRINT_CLASS = 'col-span-2 text-xs text-neutral-300'
@@ -127,7 +127,7 @@ export const SAMPLE_CHOSEN_ROW_CLASS =
 
 /** A sample input, pinned as the keyboard's focus. */
 export const SAMPLE_FOCUSED_INPUT_CLASS =
-  'flex h-10 items-center rounded-xs border border-white/20 bg-neutral-950 px-2 font-mono text-sm text-neutral-50 outline-2 outline-offset-1 outline-white'
+  'flex h-10 items-center rounded-xs border border-white/20 bg-neutral-950 px-2 font-mono text-[13px] text-neutral-50 outline-2 outline-offset-1 outline-white'
 
 /** The arrow of a section header that is folded: a drawn chevron that points right. */
 export const CHEVRON_CLOSED_CLASS =

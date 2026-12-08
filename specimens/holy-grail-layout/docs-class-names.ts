@@ -82,13 +82,12 @@ export const WARNING_CLASS =
 
 /**
  * A piece of code inside a sentence: 13px (Geist Mono's descent rounds the same on every machine at 12, 13 and 16px) with
- * a line height under its line's (16px in a 20px or a 24px line), so that the line keeps its height on every machine. A
- * short piece of code stays whole (`inline-block max-w-full wrap-anywhere`): it moves to the next line before it breaks
- * in the middle of a name, and breaks only where it is wider than the line itself (`DESIGN.md`, "A number stays with its
- * unit, and a short name stays whole").
+ * a line height under its line's (16px in a 20px or a 24px line), so that the line keeps its height on every machine. It
+ * is an inline box (`whitespace-nowrap`), not an inline-block on the baseline, so it moves to the next line whole without
+ * depending on machine baseline rounding (`DESIGN.md`, "A number stays with its unit, and a short name stays whole").
  */
 export const INLINE_CODE_CLASS =
-  'inline-block max-w-full rounded bg-white/10 px-1.5 py-0.5 font-mono text-[13px] leading-4 wrap-anywhere'
+  'rounded bg-white/10 px-1.5 py-0.5 font-mono text-[13px] leading-4 whitespace-nowrap'
 
 /** The floating assistant button: a round button pinned to the foot of the scroller, in the gutter at the article's end, clear of the text. */
 export const ASSISTANT_BUTTON_CLASS = `grid size-12 cursor-pointer place-items-center rounded-full bg-teal-300 text-slate-950 shadow-[0_8px_24px_rgb(0_0_0/0.5)] hover:bg-teal-200 ${ANSWER_CLASS}`
