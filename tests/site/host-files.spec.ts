@@ -5,9 +5,11 @@ import { expect, test } from '@playwright/test'
 import { z } from 'zod'
 
 import {
+  headersFileHasImmutableAssetCacheRule,
   headersFileHasSpecimenFrameRule,
   hostRewriteFilesIn,
   nonRedirectRulesOf,
+  vercelConfigHasImmutableAssetCacheRule,
   vercelConfigHasSpecimenFrameRule,
   vercelSourcesMayMatchOneAddress,
 } from '../../lib/host-headers.ts'
@@ -333,10 +335,12 @@ test("the build's own host files let only the site frame a specimen page: vercel
   const hasRule = [
     vercelConfigHasSpecimenFrameRule(builtVercelConfig),
     headersFileHasSpecimenFrameRule(builtHeadersFile),
+    vercelConfigHasImmutableAssetCacheRule(builtVercelConfig),
+    headersFileHasImmutableAssetCacheRule(builtHeadersFile),
     nonRedirectRulesOf(builtRedirectsFile),
     hostRewriteFilesIn(PRODUCTION_OUTPUT, 'output'),
   ]
 
   // Assert
-  expect(hasRule).toEqual([true, true, [], []])
+  expect(hasRule).toEqual([true, true, true, true, [], []])
 })

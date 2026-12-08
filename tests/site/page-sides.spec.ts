@@ -139,3 +139,25 @@ for (const { width, side } of WINDOWS.filter(({ width }) => width < 640)) {
     expect(field.rightGap).toBe(side)
   })
 }
+
+test('keeps stable scrollbar gutter on the root element at rest so short pages and modals never shift the frame sideways', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 900 })
+  const pages = ['/', '/licence', '/atlas/components/drawer']
+  const gutters: string[] = []
+
+  // Act
+  for (const address of pages) {
+    await page.goto(address)
+    gutters.push(
+      await page.evaluate(
+        () => getComputedStyle(document.documentElement).scrollbarGutter,
+      ),
+    )
+  }
+
+  // Assert
+  expect(gutters).toEqual(['stable', 'stable', 'stable'])
+})

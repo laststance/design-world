@@ -2,11 +2,13 @@ import { useReducer, useRef, useState } from 'react'
 import type { FormEvent, KeyboardEvent, ReactElement } from 'react'
 
 import { AppScreen } from '../shared/AppScreen.tsx'
+import { listSlotsOf, slotIndexOf } from '../shared/held-rooms.ts'
 import {
   STATUS_LABEL_CLASS,
   STATUS_LINE_CLASS,
 } from '../shared/popup-class-names.ts'
 import { PopupDemoPage } from '../shared/PopupDemoPage.tsx'
+import { useHeldRooms } from '../shared/use-held-rooms.ts'
 
 import {
   chipReducer,
@@ -22,6 +24,7 @@ import {
   FIELD_EMPTY_CLASS,
   FIELD_INPUT_CLASS,
   GROUP_HEADING_CLASS,
+  HELD_CHIP_CLASS,
   NO_MATCH_CLASS,
 } from './class-names.ts'
 import { NAMED_STATES, STATES_INTRO } from './named-states.tsx'
@@ -47,8 +50,13 @@ export default function RecipeChips(): ReactElement {
   // What the text box holds is a draft until Enter makes it a chip
   const [draft, setDraft] = useState('')
   const inputRef = useRef<HTMLInputElement>(null)
+  const { rooms, holdRoom, boxProps } = useHeldRooms()
   const dishes = dishesFor(state.filters)
   const suggestions = suggestionsFor(state.ingredients)
+  const ingredientSlots = listSlotsOf(
+    state.ingredients.map((name) => ({ id: name })),
+    rooms,
+  )
 
   const submit = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault()
@@ -123,22 +131,47 @@ export default function RecipeChips(): ReactElement {
           aria-labelledby="ingredients-heading"
           className={FIELD_CLASS}
           onSubmit={submit}
+          {...boxProps}
         >
-          {state.ingredients.length === 0 ? (
+          {ingredientSlots.length === 0 ? (
             <p className={FIELD_EMPTY_CLASS}>No ingredients yet.</p>
           ) : (
             <ul aria-label="Ingredients" className="flex flex-wrap gap-2">
-              {state.ingredients.map((name) => (
-                <InputChip
-                  key={name}
-                  name={name}
-                  onRemove={() => {
-                    dispatch({ type: 'remove', name })
-                    // The chip is gone from the page, so the focus goes to the text box that stays
-                    inputRef.current?.focus()
-                  }}
-                />
-              ))}
+              {ingredientSlots.map((slot) =>
+                // A room stands where a removed chip stood, at the same size, so the next chip's Remove button stays clear
+                slot.type === 'room' ? (
+                  <li
+                    aria-hidden="true"
+                    className={HELD_CHIP_CLASS}
+                    data-room={slot.id}
+                    key={slot.id}
+                    style={{ height: slot.heightPx, width: slot.widthPx }}
+                  />
+                ) : (
+                  <InputChip
+                    key={slot.item.id}
+                    name={slot.item.id}
+                    onRemove={(event) => {
+                      // A pointer press holds the chip's room until the pointer leaves; a keyboard press moves focus directly
+                      if (event.detail > 0) {
+                        const rect = event.currentTarget
+                          .closest('li')
+                          ?.getBoundingClientRect()
+                        holdRoom({
+                          id: slot.item.id,
+                          listId: 'ingredients',
+                          index: slotIndexOf(ingredientSlots, slot.item.id),
+                          heightPx: rect?.height ?? 0,
+                          widthPx: rect?.width ?? 0,
+                        })
+                      }
+                      dispatch({ type: 'remove', name: slot.item.id })
+                      // The chip is gone from the page, so the focus goes to the text box without scrolling the window
+                      inputRef.current?.focus({ preventScroll: true })
+                    }}
+                  />
+                ),
+              )}
             </ul>
           )}
           <input

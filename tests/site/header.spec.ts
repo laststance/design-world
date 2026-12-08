@@ -457,3 +457,37 @@ test.describe('without scripts', () => {
     await expect(header.locator('.menu-button')).toBeHidden()
   })
 })
+
+test('opening the mobile menu keeps its panel ground opaque from frame one so page text never bleeds through', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/atlas/components/drawer')
+
+  // Act
+  const firstFrame = await page.evaluate(async () => {
+    const button = document.querySelector<HTMLElement>('.menu-button')
+    const drawer = document.querySelector<HTMLElement>('#blume-nav-drawer')
+    // Both menu button and drawer must exist on a narrow viewport
+    if (!button || !drawer) {
+      return null
+    }
+    button.click()
+    await new Promise((resolve) => {
+      requestAnimationFrame(resolve)
+    })
+    const style = getComputedStyle(drawer)
+    return {
+      opacity: style.opacity,
+      backgroundColor: style.backgroundColor,
+    }
+  })
+
+  // Assert
+  expect(firstFrame).toEqual({
+    opacity: '1',
+    backgroundColor: 'rgb(0, 0, 0)',
+  })
+})

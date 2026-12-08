@@ -179,6 +179,7 @@ export function ShopFooter({
           buttonRef={settingsRef}
           className="min-w-40"
           onClick={onOpenSettings}
+          scrollsByDesign="Cookie settings brings back the cookie notice above the footer and moves focus to its first control"
           tone="line"
         >
           Cookie settings

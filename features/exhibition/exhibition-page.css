@@ -243,6 +243,17 @@
   }
 }
 
+/* A tile under the press darkens as the other tiles and controls do (theme.css). */
+:is(.exhibitions-index, .exhibition-page) .exhibition-tile:active {
+  filter: brightness(var(--press-brightness));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(.exhibitions-index, .exhibition-page) .exhibition-tile {
+    transition: filter var(--dur-hint) ease-out;
+  }
+}
+
 /* ---- An exhibition's page. ---- */
 
 .exhibition-page[data-exhibition-page]

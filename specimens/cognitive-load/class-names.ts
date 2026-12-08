@@ -13,9 +13,9 @@ import type { ActionKey } from './parcel-desk.ts'
 export const STATUS_PANEL_CLASS =
   'min-h-28 rounded-lg border border-white/10 bg-neutral-900 px-3 py-2 sm:min-h-24'
 
-/** The row of Try buttons and Reset. */
+/** The row of Reset and Try buttons; Reset keeps its own width so showing or hiding the Try buttons never moves it. */
 export const TOOLBAR_CLASS =
-  'flex flex-wrap items-center gap-2 max-[30rem]:[&>*]:grow'
+  'flex flex-wrap items-center gap-2 max-[30rem]:[&>[data-load-try]]:grow'
 
 /** The side column and the Parcel desk side by side from 1024 px up, one over the other below. */
 export const LAYOUT_CLASS =

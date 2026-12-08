@@ -75,6 +75,12 @@ const CONTROLS: readonly {
     find: (page) => page.locator('.link-rows li a').first(),
     shaded: 'row',
   },
+  {
+    kind: 'an exhibition tile',
+    address: '/exhibitions',
+    find: (page) => page.locator('.exhibition-tile').first(),
+    shaded: 'self',
+  },
 ]
 
 /**

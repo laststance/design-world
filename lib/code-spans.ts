@@ -6,8 +6,168 @@ interface CodeSpan {
   readonly isCode: boolean
 }
 
+/** A run of rendered site prose: plain words with unbroken figures, or a code name with attached punctuation. */
+interface ProseRun {
+  /** The characters of the run, without surrounding backticks when `isCode` is true. */
+  readonly text: string
+  /** Whether the run renders as inline `<code>`. */
+  readonly isCode: boolean
+  /** Punctuation immediately after a code name, kept inside `.code-punct` so it never starts a new line alone. */
+  readonly punctuation?: string
+}
+
+/**
+ * Hyphenated CSS property, keyword and media-feature names that appear in the site's prose and should stay whole in
+ * `<code>` rather than breaking at a hyphen across lines.
+ */
+export const CSS_HYPHENATED_NAMES: readonly string[] = [
+  'align-content',
+  'align-items',
+  'align-self',
+  'animation-composition',
+  'animation-delay',
+  'animation-duration',
+  'animation-timeline',
+  'aspect-ratio',
+  'backdrop-filter',
+  'backface-visibility',
+  'background-blend-mode',
+  'border-radius',
+  'box-shadow',
+  'box-sizing',
+  'break-after',
+  'break-all',
+  'break-before',
+  'break-inside',
+  'break-word',
+  'caret-color',
+  'clip-path',
+  'color-gamut',
+  'color-scheme',
+  'column-count',
+  'column-gap',
+  'conic-gradient',
+  'ease-in-out',
+  'ease-in',
+  'ease-out',
+  'flex-basis',
+  'flex-direction',
+  'flex-grow',
+  'flex-shrink',
+  'flex-wrap',
+  'font-family',
+  'font-size',
+  'font-style',
+  'font-weight',
+  'forced-colors',
+  'grid-template-areas',
+  'grid-template-columns',
+  'grid-template-rows',
+  'grid-template',
+  'justify-content',
+  'justify-items',
+  'justify-self',
+  'letter-spacing',
+  'line-clamp',
+  'line-height',
+  'linear-gradient',
+  'margin-inline',
+  'mask-image',
+  'max-height',
+  'max-width',
+  'min-height',
+  'min-width',
+  'mix-blend-mode',
+  'object-fit',
+  'object-position',
+  'overflow-wrap',
+  'overscroll-behavior',
+  'padding-block',
+  'padding-inline',
+  'padding-top',
+  'place-content',
+  'place-items',
+  'place-self',
+  'pointer-events',
+  'position-area',
+  'prefers-color-scheme',
+  'prefers-contrast',
+  'prefers-reduced-motion',
+  'radial-gradient',
+  'row-gap',
+  'scroll-margin',
+  'scroll-padding',
+  'scroll-snap-type',
+  'scroll-snap',
+  'scrollbar-gutter',
+  'space-around',
+  'space-between',
+  'space-evenly',
+  'text-align',
+  'text-box-edge',
+  'text-box-trim',
+  'text-box',
+  'text-decoration-style',
+  'text-indent',
+  'text-overflow',
+  'text-transform',
+  'text-wrap',
+  'touch-action',
+  'unicode-bidi',
+  'user-scalable',
+  'user-select',
+  'white-space',
+  'will-change',
+  'word-break',
+  'word-spacing',
+  'word-wrap',
+  'z-index',
+]
+
 /** A name between backticks on one line, the form `lib/writing-rules.ts` calls a code span. */
 const CODE_SPAN = /`([^`\n]+)`/gu
+
+/** Box-sizing value keywords kept whole in entry and variant prose without requiring backticks in system summaries. */
+const ENTRY_CSS_KEYWORDS: readonly string[] = ['border-box', 'content-box']
+
+/** Longest CSS names first so `ease-in-out` matches ahead of `ease-in` and `text-box-trim` ahead of `text-box`. */
+const CSS_ALTERNATION = [...CSS_HYPHENATED_NAMES, ...ENTRY_CSS_KEYWORDS]
+  .toSorted((first, second) => second.length - first.length)
+  .join('|')
+
+/**
+ * Finds either a URL (left plain), an explicit backtick code span, an ARIA attribute (with optional quoted value), a
+ * hyphenated CSS function call, or a known hyphenated CSS name in rendered site prose.
+ */
+const PROSE_CODE_TOKEN = new RegExp(
+  [
+    String.raw`(?<url>https?:\/\/\S+)`,
+    String.raw`\x60(?<backtick>[^\x60\n]+)\x60`,
+    String.raw`(?<![\w/.#-])(?<plain>(?:aria-(?!apg(?![\w-]))[a-z-]+(?:="[^"]*")?|[a-z]+(?:-[a-z0-9]+)+\([^)]*\)|(?:${CSS_ALTERNATION})(?![\w-])))`,
+  ].join('|'),
+  'gu',
+)
+
+/** Punctuation that immediately follows an inline code name and must never wrap onto the next line alone. */
+const TRAILING_PUNCTUATION = /^[,.;:)!?]+/u
+
+/** A number followed by an ordinary space and a unit or ratio tail (`44 px`, `200 ms`, `4.5 to 1`, `100 percent`). */
+const SITE_FIGURE_WITH_UNIT =
+  /(\d+(?:[.,]\d+)?) (px|em|rem|ms|s|deg|percent|pt|fr|vh|vw|ch|Hz|fps|dp|sp|to 1)(?![\w-])/gu
+
+/** Non-breaking space keeping a number attached to its unit across line breaks. */
+const NBSP = '\u00a0'
+
+/**
+ * Matches compiled `@astrojs/markdown-satteri` inline code JSX calls immediately followed by a sibling string literal
+ * starting with punctuation.
+ */
+const MDX_JSX_CODE_PUNCT =
+  /(?<codeCall>_jsx\(_components\.code,\s*\{\s*children:\s*"(?:\\.|[^"\\])*"\s*\}\)),\s*"(?<punct>[,.;:)!?]+)(?<rest>(?:\\.|[^"\\])*)"/gu
+
+/** Matches static `set:html` inline `<code>` elements followed directly by punctuation (skipping `<pre><code>`). */
+const MDX_HTML_CODE_PUNCT =
+  /(?<!<pre[^>]*>)<code>(?<inner>[^<]+)<\/code>(?<punct>[,.;:)!?]+)/gu
 
 /**
  * Cuts a sentence that a content file writes in plain text (a source's "Look for" line, an exhibition piece's "Try"
@@ -15,8 +175,8 @@ const CODE_SPAN = /`([^`\n]+)`/gu
  * (`ease-in-out`, `cubic-bezier()`) written as plain words breaks at its hyphen at the end of a line, and a name in code
  * is one unit that moves to the next line whole ("Type" in `DESIGN.md`).
  *
- * `EntrySources.astro` and `ExhibitionPiece.astro` call it for the words of a row; the Markdown copies keep the
- * backticks as they are, which Markdown reads as code.
+ * `ExhibitionPiece.astro` calls it for the words of a row; the Markdown copies keep the backticks as they are, which
+ * Markdown reads as code.
  *
  * @param sentence - The sentence as the content file writes it, with a name in code between backticks.
  * @returns The runs of the sentence in order, none empty; a sentence with no backtick is one plain run, an empty one has none.
@@ -46,4 +206,138 @@ export function codeSpansOf(sentence: string): readonly CodeSpan[] {
     spans.push({ text: rest, isCode: false })
   }
   return spans
+}
+
+/**
+ * Joins figures to their units with no-break spaces in rendered site prose (`44 by 44 px` -> `44 by 44\u00a0px`,
+ * `4.5 to 1` -> `4.5\u00a0to\u00a01`) without altering the underlying content files read by search.
+ *
+ * {@link proseRunsOf} calls it on every plain-text run of entry, variant and decision prose.
+ *
+ * @param text - A plain-text segment of site prose.
+ * @returns The text with no-break spaces binding every number to its unit.
+ *
+ * @example
+ * ```ts
+ * holdSiteFigures('a target of 44 by 44 px and 4.5 to 1 contrast')
+ * // => 'a target of 44 by 44\u00a0px and 4.5\u00a0to\u00a01 contrast'
+ * ```
+ */
+export function holdSiteFigures(text: string): string {
+  return text.replaceAll(
+    SITE_FIGURE_WITH_UNIT,
+    (_match, value: string, unit: string) =>
+      `${value}${NBSP}${unit.replaceAll(' ', NBSP)}`,
+  )
+}
+
+/**
+ * Splits a sentence of entry, variant or decision prose into plain runs (with unbroken figure+unit spaces) and inline
+ * code runs (from backticks, ARIA attributes, CSS functions and known hyphenated CSS names), keeping any immediately
+ * following punctuation attached to its code run so it never wraps onto a line of its own.
+ *
+ * `ProseRuns.astro` and `SidePanel.tsx` call it at render time so entry and variant source files stay untouched for
+ * search indexing.
+ *
+ * @param sentence - A prose sentence from an entry, variant or decision.
+ * @returns Ordered runs ready to render as text, `<code>`, or `<span class="code-punct"><code>…</code>,</span>`.
+ *
+ * @example
+ * ```ts
+ * proseRunsOf('Set justify-content, with a 44 px target.')
+ * // => [
+ * //   { text: 'Set ', isCode: false },
+ * //   { text: 'justify-content', isCode: true, punctuation: ',' },
+ * //   { text: ' with a 44\u00a0px target.', isCode: false },
+ * // ]
+ * ```
+ */
+export function proseRunsOf(sentence: string): readonly ProseRun[] {
+  const runs: ProseRun[] = []
+  let cursor = 0
+  // Walk each explicit backtick span or recognised CSS/ARIA code token
+  for (const found of sentence.matchAll(PROSE_CODE_TOKEN)) {
+    // URLs stay inside the plain text rather than breaking out CSS-like path segments
+    if (found.groups?.url !== undefined) {
+      continue
+    }
+    const codeText = found.groups?.backtick ?? found.groups?.plain
+    // Skip any unexpected empty capture
+    if (codeText === undefined) {
+      continue
+    }
+    const tokenStart = found.index
+    const tokenEnd = tokenStart + found[0].length
+    const before = sentence.slice(cursor, tokenStart)
+    // Emit plain prose before the code token with unbroken figure+unit spaces
+    if (before !== '') {
+      runs.push({ text: holdSiteFigures(before), isCode: false })
+    }
+    const afterMatch = TRAILING_PUNCTUATION.exec(sentence.slice(tokenEnd))
+    const punctuation = afterMatch?.[0]
+    // Attach trailing punctuation directly to the code run so it renders inside `.code-punct`
+    if (punctuation) {
+      runs.push({ text: codeText, isCode: true, punctuation })
+      cursor = tokenEnd + punctuation.length
+    } else {
+      runs.push({ text: codeText, isCode: true })
+      cursor = tokenEnd
+    }
+  }
+  const rest = sentence.slice(cursor)
+  // Emit any trailing plain prose after the last code token
+  if (rest !== '') {
+    runs.push({ text: holdSiteFigures(rest), isCode: false })
+  }
+  return runs
+}
+
+/**
+ * Wraps compiled MDX inline `<code>` elements together with any immediately following punctuation inside
+ * `<span class="code-punct">` so `display: inline-block` code spans on `/agents`, `/changelog` and other MDX pages
+ * never part from `,`, `.`, `:`, `;`, `)`, `!` or `?` at line wraps.
+ *
+ * The Vite transform plugin `design-world-mdx-code-punctuation` in `blume.config.ts` calls it on compiled `.mdx`
+ * modules right after `@mdx-js/rolldown`.
+ *
+ * @param compiled - The JS source produced by `@astrojs/markdown-satteri` for an `.mdx` file.
+ * @returns The transformed JS source, or the original string when no inline code precedes punctuation.
+ *
+ * @example
+ * ```ts
+ * bindCodePunctuationInMdx('_jsx(_components.code, { children: "/agents" }), ", then"')
+ * // => '_jsxs("span", { class: "code-punct", children: [_jsx(_components.code, { children: "/agents" }), ","] }), " then"'
+ * ```
+ */
+export function bindCodePunctuationInMdx(compiled: string): string {
+  // Fast exit when the compiled module contains no inline code nodes at all
+  if (!compiled.includes('_components.code') && !compiled.includes('</code>')) {
+    return compiled
+  }
+  let transformed = compiled.replaceAll(
+    MDX_JSX_CODE_PUNCT,
+    (_match, codeCall: string, punct: string, rest: string) => {
+      const wrapped = `_jsxs("span", { class: "code-punct", children: [${codeCall}, ${JSON.stringify(punct)}] })`
+      return rest === '' ? wrapped : `${wrapped}, "${rest}"`
+    },
+  )
+  // Also handle Astro's static `set:html` MDX output when optimize mode is enabled
+  if (transformed.includes('</code>')) {
+    transformed = transformed.replaceAll(
+      MDX_HTML_CODE_PUNCT,
+      '<span class="code-punct"><code>$<inner></code>$<punct></span>',
+    )
+  }
+  // Ensure `_jsxs` is imported if the rewrite introduced `_jsxs(` into a module that only imported `_jsx`
+  if (
+    transformed !== compiled &&
+    transformed.includes('_jsxs(') &&
+    !transformed.includes('jsxs as _jsxs')
+  ) {
+    transformed = transformed.replace(
+      'jsx as _jsx',
+      'jsx as _jsx, jsxs as _jsxs',
+    )
+  }
+  return transformed
 }

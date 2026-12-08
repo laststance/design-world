@@ -42,13 +42,13 @@ test('renders a pressed "All" toggle with the number of variants for each facet,
 
   // Assert
   expect(html).toContain(
-    '<button aria-pressed="true" class="pill variants-chip" type="button">All <span class="variants-chip-count">4</span></button>',
+    '<button aria-pressed="true" class="pill variants-chip" type="button"><span class="variants-chip-label">All <span class="variants-chip-count">4</span></span></button>',
   )
   expect(html).toContain(
-    '<button aria-pressed="false" class="pill variants-chip" type="button">Trial <span class="variants-chip-count">1</span></button>',
+    '<button aria-pressed="false" class="pill variants-chip" type="button"><span class="variants-chip-label">Trial <span class="variants-chip-count">1</span></span></button>',
   )
   expect(html).toContain(
-    '<button aria-pressed="false" class="pill variants-chip" type="button">Mobile <span class="variants-chip-count">1</span></button>',
+    '<button aria-pressed="false" class="pill variants-chip" type="button"><span class="variants-chip-label">Mobile <span class="variants-chip-count">1</span></span></button>',
   )
 })
 

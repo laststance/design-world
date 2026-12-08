@@ -218,7 +218,7 @@ test(
 )
 
 test(
-  'the tree’s first level stands in the top bar’s order, with the pages of the About section in a group of their own and no loose row above it',
+  'the tree’s first level stands in the top bar’s order, with Variants among them, About in a group of its own, Decisions overview and A to Z present, and no loose row above Decisions',
   { tag: '@desktop' },
   async ({ page }) => {
     // Arrange
@@ -227,27 +227,70 @@ test(
     // Act
     await page.goto('/licence')
     const tree = visibleTreeOf(page)
-    const groups = await tree
-      .locator('> ul > li > details > summary')
-      .evaluateAll((summaries) =>
-        summaries.map((summary) => summary.textContent.trim()),
+    const firstLevel = await tree.locator('> ul > li').evaluateAll((items) =>
+      items.map((item) => {
+        const summary = item.querySelector(':scope > details > summary')
+        const link = item.querySelector(':scope > a')
+        return (summary ?? link)?.textContent.trim() ?? ''
+      }),
+    )
+    const topLevelLinks = await tree
+      .locator('> ul > li > a')
+      .evaluateAll((links) =>
+        links.map((link) => ({
+          label: link.textContent.trim(),
+          href: link.getAttribute('href'),
+        })),
       )
-    const looseRows = await tree.locator('> ul > li > a').count()
     const aboutPages = await groupLabelled(page, 'About')
       .getByRole('link')
       .allInnerTexts()
+    await groupLabelled(page, 'Decisions').locator('> summary').click()
+    await expect(
+      groupLabelled(page, 'Decisions').getByRole('link', {
+        name: 'A drawer over the page or beside it?',
+      }),
+    ).toBeVisible()
+    const decisionsLinks = await groupLabelled(page, 'Decisions')
+      .getByRole('link')
+      .evaluateAll((links) =>
+        links.map((link) => ({
+          label: link.textContent.trim(),
+          href: link.getAttribute('href'),
+        })),
+      )
+    await groupLabelled(page, ATLAS).locator('> summary').click()
+    const atlasFirstLinks = await groupLabelled(page, ATLAS)
+      .locator('> div > ul > li > a')
+      .evaluateAll((links) =>
+        links.map((link) => ({
+          label: link.textContent.trim(),
+          href: link.getAttribute('href'),
+        })),
+      )
 
     // Assert
-    // The top bar's order: Decisions, Atlas, (Variants has no group), Systems, Galleries, Exhibitions, About
-    expect(groups).toEqual([
+    expect(firstLevel).toEqual([
       'Decisions',
       'Atlas',
+      'Variants',
       'Systems',
       'Galleries',
       'Exhibitions',
       'About',
     ])
-    expect(looseRows).toBe(0)
+    expect(topLevelLinks).toEqual([{ label: 'Variants', href: '/variants' }])
+    expect(decisionsLinks).toEqual([
+      { label: 'Overview', href: '/decisions' },
+      {
+        label: 'A drawer over the page or beside it?',
+        href: '/decisions/drawer-over-or-beside',
+      },
+    ])
+    expect(atlasFirstLinks).toEqual([
+      { label: 'Overview', href: '/atlas' },
+      { label: 'A to Z', href: '/atlas/a-z' },
+    ])
     // The footer's order of the section's pages, the licence among them
     expect(aboutPages).toEqual([
       'Principles',

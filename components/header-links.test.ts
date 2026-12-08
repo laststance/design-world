@@ -3,7 +3,11 @@ import { expect, test } from 'vitest'
 import { buildCatalog } from '../lib/catalog.ts'
 import type { ContentFile } from '../lib/catalog.ts'
 
-import { headerSectionLinks, liveSectionLinks } from './header-links.ts'
+import {
+  headerSectionLinks,
+  liveSectionLinks,
+  menuSectionColumnsStyle,
+} from './header-links.ts'
 
 /** What Drawer is used for, as its file writes it. */
 const DRAWER_USED_FOR =
@@ -209,4 +213,17 @@ test('marks About as current on the pages of its section: Principles, For agents
     { label: 'Atlas', href: '/atlas', isCurrent: false },
     { label: 'About', href: '/about', isCurrent: true },
   ])
+})
+
+test('gives the mobile menu balanced columns up to four and gives the top bar no grid column style', () => {
+  // Arrange
+  const sectionCount = 7
+
+  // Act
+  const menu = menuSectionColumnsStyle(sectionCount, 'menu')
+  const bar = menuSectionColumnsStyle(sectionCount, 'bar')
+
+  // Assert
+  expect(menu).toBe('--menu-columns: 4')
+  expect(bar).toBeUndefined()
 })

@@ -38,6 +38,13 @@
   list-style: none;
 }
 
+/* Code names inside an entry's prose stay in the mono face at the compact reading size, without extra tracking. */
+.entry-page[data-entry-page] code {
+  font-family: var(--font-mono);
+  font-size: var(--type-compact);
+  letter-spacing: 0;
+}
+
 /* Links in running text: white and underlined, so they never rest on colour alone. A link that is a pill is a control,
    drawn by the pill's own rule (theme.css). */
 .entry-page[data-entry-page] a:where(:not(.pill)) {
@@ -215,6 +222,10 @@
 .entry-page[data-entry-page] .link-rows {
   margin-top: 0;
   border-top: 0;
+}
+
+.entry-page[data-entry-page] .not-prose > .link-rows::before {
+  content: none;
 }
 
 /* The rule under a row of such a list ends where the section's own rule does. The list reaches 12px past the text for the
@@ -1272,6 +1283,6 @@
 }
 
 :root[data-stage-switch] #blume-content article > h1,
-:root[data-stage-switch] [data-blume-nav-tree] a[aria-current='page'] {
+:root[data-stage-switch] [data-blume-nav-tree] a[aria-current='page']::before {
   view-transition-name: none;
 }

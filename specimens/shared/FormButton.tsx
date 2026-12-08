@@ -18,6 +18,8 @@ interface FormButtonProps {
   readonly disabled?: boolean
   /** Called on a press. */
   readonly onClick?: () => void
+  /** Why a press scrolls the page or moves focus to a far place; omitted for buttons that leave the page still. */
+  readonly scrollsByDesign?: string
 }
 
 /**
@@ -42,6 +44,7 @@ export function FormButton({
   type = 'button',
   disabled = false,
   onClick,
+  scrollsByDesign,
 }: FormButtonProps): ReactElement {
   return (
     <button
@@ -50,6 +53,7 @@ export function FormButton({
           ? FORM_PRIMARY_BUTTON_CLASS
           : FORM_SECONDARY_BUTTON_CLASS
       }
+      data-scrolls-by-design={scrollsByDesign}
       disabled={disabled}
       onClick={onClick}
       type={type}

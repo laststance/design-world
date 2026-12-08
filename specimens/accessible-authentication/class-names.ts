@@ -68,7 +68,7 @@ export const PINNED_BUTTON_CLASS = {
  * colour, and the first words of the sentence say the same, so that the colour is never the only mark.
  */
 export const PASTE_NOTE_CLASS =
-  'mt-2 rounded-md border border-white/10 px-2 py-1.5 text-xs text-neutral-200 data-[paste=accepted]:border-emerald-400/60 data-[paste=accepted]:text-emerald-200 data-[paste=blocked]:border-dashed data-[paste=blocked]:border-rose-400 data-[paste=blocked]:text-rose-200'
+  'mt-2 min-h-16 rounded-md border border-white/10 px-2 py-1.5 text-xs text-neutral-200 sm:min-h-12 data-[paste=accepted]:border-emerald-400/60 data-[paste=accepted]:text-emerald-200 data-[paste=blocked]:border-dashed data-[paste=blocked]:border-rose-400 data-[paste=blocked]:text-rose-200'
 
 /**
  * The live region of a whole form, which says what the last press of a button left it in. `data-tone` gives the border

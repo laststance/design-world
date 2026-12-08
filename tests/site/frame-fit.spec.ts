@@ -725,3 +725,500 @@ test('on a phone a CSS name in the exhibition and the model id on the Licence st
     [...exhibition, ...licence].filter(({ lines }) => lines !== 1),
   ).toEqual([])
 })
+
+// Check both phone and desktop widths for Licence link-row rule alignment
+for (const width of [PHONE.width, 1280] as const) {
+  test(`at ${String(width)}px the Licence link rows’ rules align with the pager’s rule width`, async ({
+    browser,
+  }) => {
+    // Arrange
+    const page = await pageAt(browser, width)
+    await page.goto('/licence')
+
+    // Act
+    const edges = await page.evaluate(() => {
+      const pager = document
+        .querySelector('nav[aria-label="Pagination"]')
+        ?.getBoundingClientRect()
+      const list = document.querySelector('.link-rows')
+      // Both pager and link rows must be drawn on /licence
+      if (!pager || !list) {
+        return null
+      }
+      const ruleEdgesOf = (element: Element): [number, number] | null => {
+        const rule = getComputedStyle(element, '::before')
+        // Hidden pseudo-elements draw no rule
+        if (rule.content === 'none') {
+          return null
+        }
+        const box = element.getBoundingClientRect()
+        const left = box.left + Number.parseFloat(rule.left)
+        return [
+          Math.round(left),
+          Math.round(left + Number.parseFloat(rule.width)),
+        ]
+      }
+      return {
+        pager: [Math.round(pager.left), Math.round(pager.right)],
+        topRule: ruleEdgesOf(list),
+        rowRules: [...list.querySelectorAll(':scope > li')]
+          .map(ruleEdgesOf)
+          .filter((pair): pair is [number, number] => pair !== null),
+      }
+    })
+    await page.context().close()
+
+    // Assert
+    expect(edges).not.toBeNull()
+    expect(edges?.topRule).toEqual(edges?.pager)
+    expect(edges?.rowRules.length).toBeGreaterThan(0)
+    expect(
+      edges?.rowRules.filter(
+        ([left, right]) => left !== edges.pager[0] || right !== edges.pager[1],
+      ),
+    ).toEqual([])
+  })
+}
+
+test('a scrolling section track covers its inner borders with edge fades and scrolls keyboard-focused pills clear of those fades', async ({
+  browser,
+}) => {
+  // Arrange
+  const page = await pageAt(browser, PHONE.width)
+  await page.goto('/exhibitions/easing-twelve-curves')
+
+  // Act
+  const track = page.locator('.section-track')
+  await expect(track).toHaveAttribute('data-more-after', '')
+  const fadeCoverage = await track.evaluate((element) => {
+    const box = element.getBoundingClientRect()
+    const before = getComputedStyle(element, '::before')
+    const after = getComputedStyle(element, '::after')
+    const style = getComputedStyle(element)
+    return {
+      paddingLeft: Number.parseFloat(style.paddingLeft),
+      paddingRight: Number.parseFloat(style.paddingRight),
+      beforeLeft: Number.parseFloat(before.left),
+      afterRight: Number.parseFloat(after.right),
+      trackWidth: Math.round(box.width),
+    }
+  })
+  const pills = track.locator('a.pill')
+  const count = await pills.count()
+  const clipped: string[] = []
+  // Focus every pill in order as keyboard Tab navigation does and verify each pill sits clear of any active 56px edge fade
+  for (let index = 0; index < count; index += 1) {
+    await pills.nth(index).focus()
+    const check = await track.evaluate((element, pillIndex) => {
+      const target = element.querySelectorAll('a.pill')[pillIndex]
+      // Every pill index in range exists
+      if (!target) {
+        return null
+      }
+      const trackBox = element.getBoundingClientRect()
+      const innerLeft = trackBox.left + element.clientLeft
+      const innerRight = innerLeft + element.clientWidth
+      const pillBox = target.getBoundingClientRect()
+      const clearLeft =
+        innerLeft + (element.hasAttribute('data-more-before') ? 56 : 0)
+      const clearRight =
+        innerRight - (element.hasAttribute('data-more-after') ? 56 : 0)
+      return {
+        label: target.textContent.trim(),
+        clipsStart: pillBox.left < clearLeft - 1,
+        clipsEnd: pillBox.right > clearRight + 1,
+      }
+    }, index)
+    // Record any pill still sitting under an active edge fade
+    if (!check || check.clipsStart || check.clipsEnd) {
+      clipped.push(JSON.stringify(check))
+    }
+  }
+  await page.context().close()
+
+  // Assert
+  expect(fadeCoverage.paddingLeft).toBe(0)
+  expect(fadeCoverage.paddingRight).toBe(0)
+  expect(fadeCoverage.beforeLeft).toBe(0)
+  expect(fadeCoverage.afterRight).toBe(0)
+  expect(clipped).toEqual([])
+})
+
+test('inline code stays attached to trailing punctuation on For agents and Changelog, and entry prose keeps CSS names and figure units whole', async ({
+  browser,
+}) => {
+  // Arrange
+  const phone = await pageAt(browser, PHONE.width)
+  const tablet = await pageAt(browser, 768)
+  const detachedPunctuation: string[] = []
+
+  // Act
+  for (const address of ['/agents', '/changelog']) {
+    await phone.goto(address)
+    const wrapped = await phone.evaluate(() =>
+      [...document.querySelectorAll('.code-punct')].flatMap((wrapper) => {
+        const code = wrapper.querySelector('code')
+        const tail = code?.nextSibling
+        // Every `.code-punct` holds a code span followed by its punctuation text node
+        if (!code || !(tail instanceof Text)) {
+          return []
+        }
+        const codeBox = code.getBoundingClientRect()
+        const range = document.createRange()
+        range.selectNodeContents(tail)
+        const punctBox = range.getClientRects()[0]
+        return !punctBox || Math.abs(punctBox.top - codeBox.top) > 6
+          ? [`${wrapper.textContent}`]
+          : []
+      }),
+    )
+    detachedPunctuation.push(...wrapped.map((item) => `${address}: ${item}`))
+  }
+  await phone.goto('/atlas/layout/flexbox-layout')
+  const justifyCodeLines = await phone.evaluate(() => {
+    const match = [...document.querySelectorAll('[data-entry-page] code')].find(
+      (element) => element.textContent === 'justify-content',
+    )
+    // `justify-content` must render as an inline code span
+    if (!match) {
+      return 0
+    }
+    const range = document.createRange()
+    range.selectNodeContents(match)
+    return new Set(
+      [...range.getClientRects()].map((box) => Math.round(box.top)),
+    ).size
+  })
+  await tablet.goto('/atlas/patterns/applied-filters')
+  const appliedFilterUnitSplit = await tablet.evaluate(() => {
+    const check = [
+      ...document.querySelectorAll('.first-screen-checks li'),
+    ].find((item) => item.textContent?.includes('44 by 44'))
+    return {
+      hasNoBreakSpace: check?.textContent?.includes('44\u00a0px') ?? false,
+    }
+  })
+  await phone.context().close()
+  await tablet.context().close()
+
+  // Assert
+  expect(detachedPunctuation).toEqual([])
+  expect(justifyCodeLines).toBe(1)
+  expect(appliedFilterUnitSplit.hasNoBreakSpace).toBe(true)
+})
+
+/**
+ * Counts how many elements sit on each visual row (grouped by rounded top coordinate) and reports whether a multi-item
+ * row ever leaves a single orphan item alone on the last row.
+ *
+ * @param page - The loaded page.
+ * @param selector - CSS selector for the equal tiles or pills in one group.
+ * @returns Row counts from top to bottom.
+ */
+async function rowCountsOf(page: Page, selector: string): Promise<number[]> {
+  return page.evaluate((query) => {
+    const tops = [...document.querySelectorAll(query)]
+      .filter((element) => element.getBoundingClientRect().height > 0)
+      .map((element) => Math.round(element.getBoundingClientRect().top / 6) * 6)
+    const rows = new Map<number, number>()
+    // Group elements sharing the same row baseline
+    for (const top of tops) {
+      rows.set(top, (rows.get(top) ?? 0) + 1)
+    }
+    return [...rows.entries()]
+      .toSorted(([first], [second]) => first - second)
+      .map(([, count]) => count)
+  }, selector)
+}
+
+// One test per viewport width so each width runs in parallel and names itself on failure
+for (const width of [390, 768, 1024, 1280] as const) {
+  test(`at ${String(width)}px no equal tile or pill set leaves a lone orphan on its last row`, async ({
+    browser,
+  }) => {
+    // Arrange
+    const checks: readonly {
+      readonly address: string
+      readonly selector: string
+      readonly label: string
+    }[] = [
+      {
+        address: '/atlas',
+        selector: '.atlas-tiles > li',
+        label: 'Atlas tiles',
+      },
+      {
+        address: '/',
+        selector: '.link-rows[data-columns="2"] > li',
+        label: 'Home Atlas list',
+      },
+      {
+        address: '/atlas/a-z',
+        selector: '.a-to-z-letters a',
+        label: 'A to Z letters',
+      },
+      {
+        address: '/variants',
+        selector:
+          '[aria-labelledby="variants-origin-label"] .variants-chips button',
+        label: 'Variants origin chips',
+      },
+      {
+        address: '/variants',
+        selector:
+          '[aria-labelledby="variants-platform-label"] .variants-chips button',
+        label: 'Variants platform chips',
+      },
+      {
+        address: '/exhibitions/five-ways-to-wait',
+        selector: '[data-piece="five"] > ul > li',
+        label: 'Five ways to wait grid',
+      },
+      ...SYSTEMS.map((slug) => ({
+        address: `/systems/${slug}`,
+        selector: '.system-opening-links > li',
+        label: `${slug} opening links`,
+      })),
+    ]
+    const orphans: string[] = []
+    const page = await pageAt(browser, width)
+
+    // Act
+    // Inspect each page's equal-tile or pill group at this width
+    for (const check of checks) {
+      await page.goto(check.address)
+      await page.locator(check.selector).first().waitFor()
+      const rows = await rowCountsOf(page, check.selector)
+      const maxPerRow = Math.max(0, ...rows)
+      // A multi-column row set must never strand a single item on its last row
+      if (maxPerRow > 1 && rows.at(-1) === 1) {
+        orphans.push(`${check.label}@${String(width)}:[${rows.join(',')}]`)
+      }
+    }
+    // Mobile menu sections stand in the drawer below 1024px
+    if (width < 1024) {
+      await page.goto('/atlas')
+      await page.locator('.menu-button').click()
+      await expect(page.locator('#blume-nav-drawer')).toBeVisible()
+      const menuRows = await rowCountsOf(page, '#blume-nav-drawer .menu li')
+      // Multi-column menu sections must never strand one section alone on the last row
+      if (Math.max(0, ...menuRows) > 1 && menuRows.at(-1) === 1) {
+        orphans.push(`MobileNav@${String(width)}:[${menuRows.join(',')}]`)
+      }
+    }
+    await page.context().close()
+
+    // Assert
+    expect(orphans).toEqual([])
+  })
+}
+
+test('at 390px Airbnb’s wrapping opening link pill is start-aligned with panel corners and keeps its arrow right beside the last word', async ({
+  browser,
+}) => {
+  // Arrange
+  const page = await pageAt(browser, PHONE.width)
+  await page.goto('/systems/airbnb')
+
+  // Act
+  const pills = await page.evaluate(() =>
+    [...document.querySelectorAll('.system-opening-links a.pill')].map(
+      (pill) => {
+        const style = getComputedStyle(pill)
+        const arrow = pill.querySelector('span[aria-hidden="true"]')
+        const words = [...pill.childNodes].find(
+          (node): node is Text =>
+            node instanceof Text && node.data.trim() !== '',
+        )
+        const glyph = arrow?.firstChild
+        // Every system opening pill renders a text label followed by its arrow span
+        if (!arrow || !words || !(glyph instanceof Text)) {
+          return null
+        }
+        const lastLetter = document.createRange()
+        lastLetter.setStart(words, words.data.trimEnd().length - 1)
+        lastLetter.setEnd(words, words.data.trimEnd().length)
+        const arrowGlyph = document.createRange()
+        arrowGlyph.setStart(glyph, glyph.data.length - 1)
+        arrowGlyph.setEnd(glyph, glyph.data.length)
+        const lastBox = lastLetter.getBoundingClientRect()
+        const arrowBox = arrowGlyph.getBoundingClientRect()
+        return {
+          textAlign: style.textAlign,
+          radius: style.borderTopLeftRadius,
+          gap: Math.round(arrowBox.left - lastBox.right),
+          sameLine: Math.abs(arrowBox.top - lastBox.top) < 6,
+        }
+      },
+    ),
+  )
+  await page.context().close()
+
+  // Assert
+  expect(pills).toHaveLength(2)
+  expect(
+    pills.filter(
+      (pill) =>
+        pill === null ||
+        pill.textAlign !== 'start' ||
+        pill.radius !== '22px' ||
+        pill.gap < 3 ||
+        pill.gap > 12 ||
+        !pill.sameLine,
+    ),
+  ).toEqual([])
+})
+
+test('at 768px Airbnb’s token family names stay unbroken on one line instead of wrapping mid-word', async ({
+  browser,
+}) => {
+  // Arrange
+  const page = await pageAt(browser, 768)
+  await page.goto('/systems/airbnb')
+
+  // Act
+  const tokenLines = await page.evaluate(() =>
+    [...document.querySelectorAll('.system-tokens h3 code')].map((code) => {
+      const range = document.createRange()
+      range.selectNodeContents(code)
+      return {
+        name: (code.textContent ?? '').trim(),
+        lines: new Set(
+          [...range.getClientRects()]
+            .filter((rect) => rect.width > 0)
+            .map((rect) => Math.round(rect.top / 4) * 4),
+        ).size,
+      }
+    }),
+  )
+  await page.context().close()
+
+  // Assert
+  expect(tokenLines.length).toBeGreaterThanOrEqual(3)
+  expect(tokenLines.filter(({ lines }) => lines !== 1)).toEqual([])
+})
+
+test('exhibitions keep figure and unit together on one line, cap live piece sentences to the measure, and indent wrapped Liquid Glass CSS lines at 390px', async ({
+  browser,
+}) => {
+  // Arrange
+  const tablet = await pageAt(browser, 768)
+  await tablet.goto('/exhibitions')
+  const desktop = await pageAt(browser, 1280)
+  const phone = await pageAt(browser, PHONE.width)
+
+  // Act
+  const metaPieces = await tablet
+    .locator('.exhibition-tile-meta')
+    .allTextContents()
+  await tablet.context().close()
+
+  await desktop.goto('/exhibitions/liquid-glass-layer-by-layer')
+  await expect(
+    desktop.locator('[data-piece="belongs"] [role="status"]'),
+  ).toBeVisible()
+  const glassMaxWidth = await desktop.evaluate(() =>
+    Math.max(
+      0,
+      ...[
+        ...document.querySelectorAll(
+          '[data-piece="belongs"] [role="status"], [data-piece="layers"] [role="status"], [data-piece="layers"] li > span, [data-piece="pull-apart"] li',
+        ),
+      ].map((sentence) => Math.round(sentence.getBoundingClientRect().width)),
+    ),
+  )
+  await desktop.goto('/exhibitions/five-ways-to-wait')
+  await expect(desktop.locator('[data-piece="which"] [data-fit]')).toBeVisible()
+  const waitingMaxWidth = await desktop.evaluate(() =>
+    Math.max(
+      0,
+      ...[
+        ...document.querySelectorAll(
+          '[data-piece="which"] [data-fit] > span:last-child, [data-piece="five"] [role="status"]',
+        ),
+      ].map((sentence) => Math.round(sentence.getBoundingClientRect().width)),
+    ),
+  )
+  await desktop.context().close()
+
+  await phone.goto('/exhibitions/liquid-glass-layer-by-layer')
+  const codeBlock = phone.locator('[data-css]')
+  await codeBlock.scrollIntoViewIfNeeded()
+  await expect(codeBlock).toBeVisible()
+  const codeDeclarations = await codeBlock
+    .locator('> span')
+    .evaluateAll((lines) =>
+      lines.slice(1, -1).map((line) => ({
+        paddingLeft: Number.parseFloat(getComputedStyle(line).paddingLeft),
+        textIndent: Number.parseFloat(getComputedStyle(line).textIndent),
+      })),
+    )
+  await phone.context().close()
+
+  // Assert
+  expect(metaPieces.every((line) => /\d\u00a0pieces/u.test(line))).toBe(true)
+  expect(glassMaxWidth).toBeGreaterThan(100)
+  expect(glassMaxWidth).toBeLessThanOrEqual(520)
+  expect(waitingMaxWidth).toBeGreaterThan(100)
+  expect(waitingMaxWidth).toBeLessThanOrEqual(520)
+  expect(codeDeclarations.length).toBeGreaterThanOrEqual(4)
+  expect(
+    codeDeclarations.filter(
+      ({ paddingLeft, textIndent }) => paddingLeft < 24 || textIndent >= 0,
+    ),
+  ).toEqual([])
+})
+
+test('variants draw one unbroken underline across the active filter chip label and count, and never strand the platform word alone at 390px', async ({
+  browser,
+}) => {
+  // Arrange
+  const page = await pageAt(browser, PHONE.width)
+  await page.goto('/variants')
+  await expect(page.locator('astro-island[ssr]')).toHaveCount(0)
+
+  // Act
+  const underline = await page.evaluate(() => {
+    const active = document.querySelector(
+      '.variants-chip[aria-pressed="true"] .variants-chip-label',
+    )
+    const count = active?.querySelector('.variants-chip-count')
+    // Active filter chip must wrap both its label and count inside one underlined span
+    if (!active || !count) {
+      return null
+    }
+    return {
+      decoration: getComputedStyle(active).textDecorationLine,
+      containsCount: active.contains(count),
+      countDisplay: getComputedStyle(count).display,
+    }
+  })
+  const strandedPlatforms = await page.evaluate(() =>
+    [...document.querySelectorAll('[data-variant-tile] .tile-meta')]
+      .map((meta) => {
+        const parts = [...meta.querySelectorAll('.tile-meta-part')]
+        const tail = parts.slice(-2)
+        const [origin, platform] = tail
+        // A meta line needs both origin and platform to check pairing
+        if (!origin || !platform) {
+          return null
+        }
+        const split =
+          Math.abs(
+            origin.getBoundingClientRect().top -
+              platform.getBoundingClientRect().top,
+          ) > 4
+        return split ? meta.textContent : null
+      })
+      .filter((item): item is string => item !== null),
+  )
+  await page.context().close()
+
+  // Assert
+  expect(underline).toEqual({
+    decoration: 'underline',
+    containsCount: true,
+    countDisplay: 'inline',
+  })
+  expect(strandedPlatforms).toEqual([])
+})

@@ -69,9 +69,15 @@
           >
         </div>
       </fieldset>
-      <div class="page live">
-        <span class="blk head">Header</span><span class="blk nav">Menu</span
-        ><span class="blk main">Main</span><span class="blk side">Tips</span>
+      <div class="pslot">
+        <div class="page live">
+          <span class="blk head">Header</span><span class="blk nav">Menu</span
+          ><span class="blk main">Main</span><span class="blk side">Tips</span>
+        </div>
+        <div class="page c1 p-sizer" aria-hidden="true">
+          <span class="blk head">Header</span><span class="blk nav">Menu</span
+          ><span class="blk main">Main</span><span class="blk side">Tips</span>
+        </div>
       </div>
       <ul class="layers">
         <li class="r1"><code>base: 1 column</code><span class="tag"></span></li>
@@ -263,6 +269,17 @@
   }
   .sp .main {
     min-height: 5rem;
+  }
+  .sp .pslot {
+    display: grid;
+    align-items: start;
+  }
+  .sp .pslot > .page {
+    grid-area: 1 / 1;
+  }
+  .sp .p-sizer {
+    visibility: hidden;
+    pointer-events: none;
   }
   .sp .c1,
   .sp .live {

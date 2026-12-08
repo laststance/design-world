@@ -63,12 +63,21 @@
           ><b class="w2">2 columns: the aside moves under main</b
           ><b class="w3">3 columns: nav, main and aside side by side</b>
         </p>
-        <div class="lg2" data-layout-motion="gap">
-          <div class="gi a-h">Header</div>
-          <div class="gi a-n">Nav</div>
-          <div class="gi a-m">Main</div>
-          <div class="gi a-s">Aside</div>
-          <div class="gi a-f">Footer</div>
+        <div class="gslot">
+          <div class="lg2" data-layout-motion="gap">
+            <div class="gi a-h">Header</div>
+            <div class="gi a-n">Nav</div>
+            <div class="gi a-m">Main</div>
+            <div class="gi a-s">Aside</div>
+            <div class="gi a-f">Footer</div>
+          </div>
+          <div class="lg2-sizer" aria-hidden="true">
+            <div class="gi a-h">Header</div>
+            <div class="gi a-n">Nav</div>
+            <div class="gi a-m">Main</div>
+            <div class="gi a-s">Aside</div>
+            <div class="gi a-f">Footer</div>
+          </div>
         </div>
       </div>
     </section>
@@ -301,12 +310,25 @@
   .sp .w3 {
     display: none;
   }
-  .sp .lg2 {
+  .sp .gslot {
+    display: grid;
+    align-items: start;
+  }
+  .sp .gslot > .lg2,
+  .sp .gslot > .lg2-sizer {
+    grid-area: 1 / 1;
+  }
+  .sp .lg2,
+  .sp .lg2-sizer {
     display: grid;
     gap: 16px;
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: 'h' 'n' 'm' 's' 'f';
     background: #f5a524;
+  }
+  .sp .lg2-sizer {
+    visibility: hidden;
+    pointer-events: none;
   }
   .sp .gi {
     min-height: 44px;
@@ -324,7 +346,8 @@
     gap: 8px;
   }
   @container (min-width:26rem) {
-    .sp .lg2 {
+    .sp .lg2,
+    .sp .lg2-sizer {
       grid-template-columns: minmax(0, 2fr) minmax(0, 5fr);
       grid-template-areas: 'h h' 'n m' 's s' 'f f';
     }
@@ -336,7 +359,8 @@
     }
   }
   @container (min-width:40rem) {
-    .sp .lg2 {
+    .sp .lg2,
+    .sp .lg2-sizer {
       grid-template-columns: minmax(0, 2fr) minmax(0, 5fr) minmax(0, 3fr);
       grid-template-areas: 'h h h' 'n m s' 'f f f';
     }

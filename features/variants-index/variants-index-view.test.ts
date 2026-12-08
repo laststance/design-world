@@ -4,7 +4,7 @@ import { buildCatalog } from '../../lib/catalog.ts'
 import type { ContentFile, VariantFile } from '../../lib/catalog.ts'
 import { deriveSearchKeywords } from '../../lib/search-keywords.ts'
 
-import { variantsIndexView } from './variants-index-view.ts'
+import { metaPartGroups, variantsIndexView } from './variants-index-view.ts'
 
 /** An entry of an area as its file reads. */
 function entryFile(id: string, title: string, area: string): ContentFile {
@@ -286,4 +286,21 @@ test('has no tile and no option while no variant is published', () => {
     [],
     0,
   ])
+})
+
+test('keeps the trailing origin and platform pair together so a narrow tile never strands the platform word alone', () => {
+  // Arrange
+  const threeParts = ['Navigation & IA', 'original', 'web']
+  const singlePart = ['Components']
+
+  // Act
+  const grouped = metaPartGroups(threeParts)
+  const ungrouped = metaPartGroups(singlePart)
+
+  // Assert
+  expect(grouped).toEqual({
+    head: ['Navigation & IA'],
+    tail: ['original', 'web'],
+  })
+  expect(ungrouped).toEqual({ head: ['Components'], tail: [] })
 })

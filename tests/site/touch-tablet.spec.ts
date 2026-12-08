@@ -173,3 +173,59 @@ test("on a tablet of 1366 by 1024 the stage lays the window out unscaled, at the
   ).toEqual([1022, 636, 60, 1022, 576])
   expect(isWholeStageInView).toBe(true)
 })
+
+test('on a touch tablet of 768px or 844px the top bar search field hides the keyboard shortcut hint', async ({
+  page,
+}) => {
+  // Arrange
+  const hints: string[] = []
+
+  // Act
+  // Measure both tablet portrait (768px) and phone landscape (844px)
+  for (const [width, height] of [
+    [768, 1024],
+    [844, 390],
+  ] as const) {
+    await page.setViewportSize({ width, height })
+    await page.goto('/')
+    const hint = await page
+      .locator('[data-blume-header]')
+      .getByRole('button', { name: 'Search' })
+      .evaluate((field) => getComputedStyle(field, '::after').content)
+    hints.push(hint)
+  }
+
+  // Assert
+  expect(hints).toEqual(['none', 'none'])
+})
+
+test('on a touch screen tapping Blume heading anchors leaves no sticky hover mark lit', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 768, height: 1024 })
+  await page.goto('/about')
+  const anchor = page.locator('a.blume-heading-anchor').first()
+  await expect(anchor).toBeVisible()
+
+  // Act
+  await anchor.tap()
+  const session = await page.context().newCDPSession(page)
+  await session.send('DOM.enable')
+  await session.send('CSS.enable')
+  const { root } = await session.send('DOM.getDocument', { depth: 0 })
+  const { nodeId } = await session.send('DOM.querySelector', {
+    nodeId: root.nodeId,
+    selector: 'a.blume-heading-anchor',
+  })
+  await session.send('CSS.forcePseudoState', {
+    nodeId,
+    forcedPseudoClasses: ['hover'],
+  })
+  const afterOpacity = await anchor.evaluate(
+    (element) => getComputedStyle(element, '::after').opacity,
+  )
+
+  // Assert
+  expect(afterOpacity).toBe('0')
+})

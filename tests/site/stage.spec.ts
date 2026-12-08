@@ -1349,3 +1349,32 @@ test.describe('on a phone', () => {
     )
   })
 })
+
+test('an address naming an unknown variant replaces the URL with the shown first variant while keeping clean entry URLs unchanged', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 720 })
+
+  // Act
+  await page.goto('/atlas/components/drawer?variant=drawer--nope')
+  await expect(page.locator('.stage-view')).toHaveAttribute(
+    'data-phase',
+    'ready',
+  )
+  await expect(page).toHaveURL(
+    '/atlas/components/drawer?variant=drawer--overlay',
+  )
+  await page.goto('/atlas/components/drawer')
+  await expect(page.locator('.stage-view')).toHaveAttribute(
+    'data-phase',
+    'ready',
+  )
+
+  // Assert
+  await expect(page).toHaveURL('/atlas/components/drawer')
+  await expect(page.getByRole('tab', { name: 'Overlay' })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  )
+})

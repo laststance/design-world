@@ -21,6 +21,30 @@ test('a room stands where its row stood, so that the rows after it keep their pl
   ])
 })
 
+test('a room in a horizontal row keeps both its width and its height', () => {
+  // Arrange
+  const rooms = [
+    {
+      id: 'garlic',
+      listId: 'ingredients',
+      index: 0,
+      heightPx: 40,
+      widthPx: 92,
+    },
+  ]
+
+  // Act
+  const slots = listSlotsOf([{ id: 'lemon' }], rooms)
+
+  // Assert
+  expect(slots[0]).toEqual({
+    type: 'room',
+    id: 'garlic',
+    heightPx: 40,
+    widthPx: 92,
+  })
+})
+
 test('two rooms go back to the places of their rows, the upper first, so that the lower place stays true', () => {
   // Arrange
   const rooms = [

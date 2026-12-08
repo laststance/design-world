@@ -80,6 +80,16 @@ export default function CognitiveLoad(): ReactElement {
         </div>
         <div className="flex flex-col gap-2">
           <div className={TOOLBAR_CLASS}>
+            <button
+              className={QUIET_BUTTON_CLASS}
+              data-load-reset=""
+              onClick={() => {
+                dispatch({ type: 'reset' })
+              }}
+              type="button"
+            >
+              Reset
+            </button>
             {/* While a run goes on, the versions cannot be started again */}
             {state.phase === 'working'
               ? null
@@ -100,16 +110,6 @@ export default function CognitiveLoad(): ReactElement {
                     Try the {VERSION_NAMES[version].toLowerCase()}
                   </button>
                 ))}
-            <button
-              className={QUIET_BUTTON_CLASS}
-              data-load-reset=""
-              onClick={() => {
-                dispatch({ type: 'reset' })
-              }}
-              type="button"
-            >
-              Reset
-            </button>
           </div>
           {state.phase === 'working' ? null : (
             <p className="text-sm text-neutral-300">
