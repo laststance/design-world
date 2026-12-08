@@ -87,7 +87,7 @@ test('flags a non-entry page that moved to a lower place or disappeared when the
 test('covers every kind of non-entry page in lib/search-pages-questions.json, and every address names a published non-entry page', () => {
   // Arrange
   const catalog = loadCatalog()
-  const publishedPages = new Set(
+  const publishedPages = new Set<string>(
     shownPages(catalog).map((page) => page.address),
   )
   const questions = parsePageQuestions(
@@ -111,5 +111,5 @@ test('covers every kind of non-entry page in lib/search-pages-questions.json, an
   // Assert
   expect(missingKinds).toEqual([])
   expect(unknownPages).toEqual([])
-  expect(questions.length).toBeGreaterThanOrEqual(NON_ENTRY_PAGE_KINDS.length)
+  expect(questions.length).toBe(37)
 })

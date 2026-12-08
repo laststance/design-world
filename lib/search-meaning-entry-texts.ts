@@ -86,10 +86,12 @@ function pageDetailText(catalog: Catalog, page: SitePage): string {
       ),
     ].join(' ')
   }
-  // The Galleries landing page lists every gallery with what it is best for
+  // The Galleries landing page lists every gallery with what it is good for and when to open it
   if (page.address === galleriesAddress()) {
     return catalog.galleries
-      .map((gallery) => `${gallery.name}. ${gallery.bestFor}`)
+      .map(
+        (gallery) => `${gallery.name}. ${gallery.goodFor} ${gallery.openWhen}`,
+      )
       .join(' ')
   }
   return ''

@@ -41,10 +41,10 @@ const PAGE_QUESTION = z.strictObject({
 })
 
 /** One question about a non-entry page and the address of the page it asks for. */
-export type PageQuestion = z.infer<typeof PAGE_QUESTION>
+type PageQuestion = z.infer<typeof PAGE_QUESTION>
 
 /** A non-entry page question together with its rank under words-only and words-and-meaning search. */
-export interface ComparedPageQuestion extends PageQuestion {
+interface ComparedPageQuestion extends PageQuestion {
   /** Place of the page under words-only search (1-based), or `undefined` if absent. */
   readonly wordsRank: number | undefined
   /** Place of the page with the meaning layer (1-based), or `undefined` if absent. */
