@@ -5,6 +5,7 @@
     - text: "State:"
     - strong: Empty
   - status: Ready. Type a postcode or a street, or press one of the examples. The finder starts at 3 characters.
+  - button "Enter it by hand"
   - text: Find your address
   - paragraph: Type a postcode or a street. The finder starts at 3 characters.
   - combobox "Find your address"
@@ -13,7 +14,6 @@
   - button "Corvane"
   - button "14 Quillon"
   - button "ZZ9 9ZZ"
-  - button "Enter it by hand"
   - region "States":
     - heading "States" [level=2]
     - paragraph: Every state of the address finder, held still and named. Type in the finder above to see each one as it happens.

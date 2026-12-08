@@ -19,11 +19,11 @@
     - status: Press an event to read its details.
   - region "Calendar grid":
     - button "Today"
-    - heading "9 to 15 June" [level=2]
     - text: View
     - radiogroup "View":
       - radio "Week" [checked]
       - radio "Day"
+    - heading "9 to 15 June" [level=2]
     - region "Monday 9 June":
       - heading "Mon 9" [level=3]
       - list:

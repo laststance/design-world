@@ -40,7 +40,7 @@ export function StatusPanel({
           {PHASE_NAMES[phase]}
         </strong>
       </p>
-      <p className="mt-1 text-sm text-neutral-100" role="status">
+      <p className="mt-1 text-sm text-neutral-100 tabular-nums" role="status">
         {message}
       </p>
     </div>

@@ -68,7 +68,7 @@ export default function AestheticUsability(): ReactElement {
         className="flex w-full max-w-4xl flex-col gap-5 px-4 py-5 md:px-6"
         ref={pageRef}
       >
-        <header className="flex flex-col gap-1">
+        <header className="flex flex-col gap-1" data-specimen-head="">
           <h1 className="text-xl font-semibold text-neutral-50">
             Aesthetic-usability effect
           </h1>
@@ -77,8 +77,8 @@ export default function AestheticUsability(): ReactElement {
             polished, twice each. Tap how easy it felt first. Then see how it
             went.
           </p>
-          <p className="text-sm text-neutral-300">{ORDER_NOTE}</p>
         </header>
+        <p className="text-sm text-neutral-300">{ORDER_NOTE}</p>
         <div className={STATUS_PANEL_CLASS}>
           <p className="text-xs text-neutral-300">
             State:{' '}

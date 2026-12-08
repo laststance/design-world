@@ -3,6 +3,7 @@
   - paragraph: The words name no action, hide the rule and the fix, and leave the reader to guess.
   - paragraph: Button label
   - button "Submit"
+  - status: Press the button to see what happens.
   - paragraph: Hint
   - text: Password
   - textbox "Password"
@@ -15,10 +16,12 @@
   - paragraph: Are you sure?
   - button "OK"
   - button "Cancel"
+  - status: Choose an action to see what happens.
   - heading "Clear" [level=2]
   - paragraph: Each text uses a verb and an object, names the rule, gives the fix and offers a first step.
   - paragraph: Button label
   - button "Save draft"
+  - status: Press the button to see what happens.
   - paragraph: Hint
   - text: Password
   - textbox "Password"
@@ -31,3 +34,4 @@
   - paragraph: Delete 3 files?
   - button "Delete files"
   - button "Keep files"
+  - status: Choose an action to see what happens.

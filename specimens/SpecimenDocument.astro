@@ -117,6 +117,12 @@ const { title } = Astro.props
     --text-xs--line-height: calc(16 / 13);
   }
 
+  /* A `<time>` element holds dates and clock times that stand under one another; tabular figures keep their digits
+     aligned without overriding a specimen's own rule. */
+  :where(time) {
+    font-variant-numeric: tabular-nums;
+  }
+
   /* A heading breaks its lines in balance, and a block of words with no line that ends on one word alone, as the
      site's own do (`DESIGN.md`, "Specimens: feedback, motion and states", "The document sets its type as the site
      does"). No specificity: a specimen that sets its own wrap keeps it. Only the style: `text-wrap` is a shorthand
@@ -187,12 +193,14 @@ const { title } = Astro.props
     line-height: 1;
   }
 
-  /* A static specimen drawn as the stage frames it starts at its sample: the entry page above the stage says what the
-     thing is, and the specimen's title and the paragraph under it restate that (`DESIGN.md`, "A page says each thing
-     once"). The page opened on its own keeps them, as a page of its own needs a title. Only a title that a lead follows
-     is that head: a title that stands alone (a chat's name, a file's name) is part of the sample. */
+  /* A specimen drawn as the stage frames it starts at its sample: the entry page above the stage says what the thing
+     is, and the specimen's title and the paragraph under it restate that (`DESIGN.md`, "A page says each thing once").
+     The page opened on its own keeps them, as a page of its own needs a title. For static specimens, only a title that
+     a lead follows is that head: a title that stands alone (a chat's name, a file's name) is part of the sample. For
+     React specimens whose title is the entry's own name, the header carries `data-specimen-head`. */
   html[data-framed] .static-specimen .sp > h1:has(+ .lead),
-  html[data-framed] .static-specimen .sp > h1 + .lead {
+  html[data-framed] .static-specimen .sp > h1 + .lead,
+  html[data-framed] [data-specimen-head] {
     display: none;
   }
 

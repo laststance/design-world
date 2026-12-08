@@ -6,6 +6,8 @@ import type {
   ReactElement,
 } from 'react'
 
+import { countWords } from '../../lib/count-words.ts'
+
 import {
   DIAL_CLASS,
   HAND_CLASS,
@@ -176,7 +178,7 @@ export function Dial({ state, dispatch }: DialProps): ReactElement {
       aria-valuetext={
         isHour
           ? `${String(time.hour)} ${time.period}`
-          : `${String(time.minute)} minutes`
+          : countWords(time.minute, 'minute', 'minutes')
       }
       handAngle={handAngle}
       isDragging={isDragging}

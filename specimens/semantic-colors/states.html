@@ -23,7 +23,7 @@
         <p><strong>Success.</strong> Invoice 1042 was saved.</p>
       </div>
       <p class="val">Dark: back #0f2e1a, edge #4ade80, text #bbf7d0</p>
-      <details>
+      <details data-layout-motion="grid-template-rows">
         <summary>Where it is used</summary>
         <p class="note">Saved, paid, sent, done.</p>
       </details>
@@ -325,7 +325,7 @@
   }
   @media (prefers-reduced-motion: no-preference) {
     .sp details summary::before {
-      transition: transform 150ms ease-out;
+      transition: transform 200ms ease-out;
     }
   }
   .sp details summary:focus-visible {
@@ -392,5 +392,26 @@
 
   .sp section.cell summary:active:not(:disabled, [aria-disabled='true']) {
     filter: brightness(0.82);
+  }
+
+  /* Fold (DESIGN.md, "Motion and place in a specimen"): a <details> folds on a grid track over 200ms, one step under reduce, with room for focus rings. */
+  details::details-content {
+    display: grid;
+    grid-template-rows: 0fr;
+  }
+  details[open]::details-content {
+    grid-template-rows: 1fr;
+  }
+  details > :not(summary) {
+    min-height: 0;
+    overflow: clip;
+    overflow-clip-margin: 6px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    details::details-content {
+      transition:
+        grid-template-rows 200ms ease-out,
+        content-visibility 200ms allow-discrete;
+    }
   }
 </style>

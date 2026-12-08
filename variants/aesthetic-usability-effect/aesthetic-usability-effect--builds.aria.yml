@@ -1,6 +1,4 @@
 - main:
-  - heading "Aesthetic-usability effect" [level=1]
-  - paragraph: Do the same task on the same form four times, once plain and once polished, twice each. Tap how easy it felt first. Then see how it went.
   - paragraph: The builds come in the order plain, polished, polished, plain, so that getting used to the task evens out between them.
   - paragraph:
     - text: "State:"

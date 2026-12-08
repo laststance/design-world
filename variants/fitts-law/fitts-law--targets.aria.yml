@@ -1,6 +1,4 @@
 - main:
-  - heading "Fitts's law" [level=1]
-  - paragraph: Press Start, then press the highlighted target as fast as you can. With a keyboard, press Start with Enter, then Tab once and press Enter.
   - paragraph:
     - text: "State:"
     - strong: Waiting

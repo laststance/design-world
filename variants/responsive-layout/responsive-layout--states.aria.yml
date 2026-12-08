@@ -1,12 +1,12 @@
 - main:
   - heading "At 1280 px" [level=2]
-  - paragraph: Desktop · 3 columns Links sit in the header.
+  - paragraph: Laptop · 3 columns Links sit in the header.
   - heading "At 768 px" [level=2]
   - paragraph: Tablet · 2 columns Links move into a menu.
   - heading "At 390 px" [level=2]
   - paragraph: Phone · 1 column Tiles stack.
   - 'heading "Live: follows the real window width" [level=2]'
-  - paragraph: "On screen now: desktop form (1024 px and up): 3 columns, links in the header"
+  - paragraph: "On screen now: laptop and up (1024 px and up): 3 columns, links in the header"
   - text: Workroom
   - navigation "Workroom sections":
     - link "Projects":

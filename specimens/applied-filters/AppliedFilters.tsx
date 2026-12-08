@@ -90,6 +90,7 @@ export default function AppliedFilters(): ReactElement {
   return (
     <AppScreen>
       <PickerPage
+        hideHeadWhenFramed
         lead="Tick values in the rail. Each one becomes a chip above the results, and a chip removes its own filter."
         title="Applied filters"
       >

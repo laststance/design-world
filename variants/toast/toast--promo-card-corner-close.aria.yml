@@ -9,7 +9,7 @@
     - button "Close the offer"
   - region "States":
     - heading "States" [level=2]
-    - paragraph: The card at the foot of the page is the real one. Each look of it is held still here and named.
+    - paragraph: The card above is the real one. Each look of it is held still here and named.
     - list:
       - listitem:
         - heading "Shown" [level=3]

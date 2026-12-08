@@ -1,3 +1,5 @@
+import { readFileSync, readdirSync } from 'node:fs'
+
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
@@ -77,13 +79,76 @@ function typeRendering(): string[] {
 }
 
 /**
- * Reads a static specimen's head: its title and the lead that follows it, the two that restate what the entry page above
- * the stage says. A title with no lead after it (a chat's name, a file's name) is part of the sample, no head.
+ * Reads every Atlas entry's title from its MDX frontmatter, keyed by entry id.
+ *
+ * @returns Map of entry id (e.g. `accordion`) to its title (e.g. "Accordion").
+ */
+function entryTitlesById(): Map<string, string> {
+  const titles = new Map<string, string>()
+  const atlasDir = 'content/atlas'
+  // Walk each area folder under content/atlas
+  for (const area of readdirSync(atlasDir, { withFileTypes: true })) {
+    // Skip index files at the top of content/atlas
+    if (!area.isDirectory()) {
+      continue
+    }
+    const areaPath = `${atlasDir}/${area.name}`
+    // Read each entry file inside the area folder
+    for (const file of readdirSync(areaPath)) {
+      // Only entry MDX files carry an entry title
+      if (!file.endsWith('.mdx') || file === 'index.mdx') {
+        continue
+      }
+      const match = readFileSync(`${areaPath}/${file}`, 'utf8').match(
+        /^title:\s*(.+)$/mu,
+      )
+      // Store the unquoted title under the entry id
+      if (match?.[1] !== undefined) {
+        titles.set(
+          file.replace(/\.mdx$/u, ''),
+          match[1].trim().replace(/^['"]|['"]$/gu, ''),
+        )
+      }
+    }
+  }
+  return titles
+}
+
+/** The titles of every Atlas entry, used to verify no framed specimen repeats its entry's title as an `h1`. */
+const ENTRY_TITLES = entryTitlesById()
+
+/**
+ * Normalises a heading or entry title for comparison: lower case, punctuation collapsed to single spaces.
+ *
+ * @param text - Raw heading or entry title text.
+ * @returns Normalised text.
+ */
+function normalizeHeading(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/gu, ' ')
+    .trim()
+}
+
+/**
+ * Extracts the entry id from a specimen address (`/specimens/<entry>--<variant>`).
+ *
+ * @param address - Specimen route path.
+ * @returns The entry id before `--`.
+ */
+function entryIdOf(address: string): string {
+  const slug = address.replace(/^\/specimens\//u, '').split('?')[0] ?? ''
+  return slug.split('--')[0] ?? ''
+}
+
+/**
+ * Reads a specimen's head: for a static specimen, its `.sp > h1` and `.lead`; for a React specimen, its
+ * `[data-specimen-head]` header (`h1` and `[data-specimen-intro]`). A title with no lead or mark is part of the sample.
  *
  * It runs in the page.
  *
- * @returns `hasHead`: whether the page has a title with a lead directly after it; `drawn`: the parts of it that are
- * drawn (`h1`, `lead`). A page drawn as the stage frames it has none drawn; the page opened on its own has both.
+ * @returns `hasHead`: whether the page has a hideable specimen head; `drawn`: the parts of it that are drawn
+ * (`h1`, `lead`). A page drawn as the stage frames it has none drawn; the page opened on its own has both.
  *
  * @example
  * ```ts
@@ -91,22 +156,52 @@ function typeRendering(): string[] {
  * ```
  */
 function readHead(): { hasHead: boolean; drawn: string[] } {
-  const title = document.querySelector('.static-specimen .sp > h1')
-  const lead = title?.nextElementSibling
-  // A React specimen, or a title that no lead follows, has no head of this kind
-  if (!title || !lead?.matches('.lead')) {
-    return { hasHead: false, drawn: [] }
+  const staticTitle = document.querySelector('.static-specimen .sp > h1')
+  const staticLead = staticTitle?.nextElementSibling
+  // Static specimen head: h1 directly followed by .lead
+  if (staticTitle && staticLead?.matches('.lead')) {
+    const parts: [string, Element][] = [
+      ['h1', staticTitle],
+      ['lead', staticLead],
+    ]
+    return {
+      hasHead: true,
+      drawn: parts
+        .filter(([, part]) => part.checkVisibility())
+        .map(([name]) => name),
+    }
   }
-  const parts: [string, Element][] = [
-    ['h1', title],
-    ['lead', lead],
-  ]
-  return {
-    hasHead: true,
-    drawn: parts
-      .filter(([, part]) => part.checkVisibility())
-      .map(([name]) => name),
+  const reactHead = document.querySelector('[data-specimen-head]')
+  const reactTitle = reactHead?.querySelector('h1') ?? null
+  const reactLead = reactHead?.querySelector('[data-specimen-intro]') ?? null
+  // React specimen head: marked [data-specimen-head] with h1 and intro
+  if (reactTitle && reactLead) {
+    const parts: [string, Element][] = [
+      ['h1', reactTitle],
+      ['lead', reactLead],
+    ]
+    return {
+      hasHead: true,
+      drawn: parts
+        .filter(([, part]) => part.checkVisibility())
+        .map(([name]) => name),
+    }
   }
+  return { hasHead: false, drawn: [] }
+}
+
+/**
+ * Reads the text of the first visible `h1` on the page, or `null` when none is drawn.
+ *
+ * It runs in the page.
+ *
+ * @returns Trimmed text of the first visible `h1`, or `null`.
+ */
+function readVisibleH1(): string | null {
+  const visible = [...document.querySelectorAll('h1')].find((heading) =>
+    heading.checkVisibility(),
+  )
+  return visible === undefined ? null : (visible.textContent ?? '').trim()
 }
 
 /**
@@ -460,7 +555,7 @@ test(
 // One test for each part of the specimens, so that the parts run side by side
 for (const part of pagesInParts(SPECIMEN_PAGES)) {
   test(
-    `a static specimen drawn as the stage frames it starts at its sample, and the page opened on its own keeps its title and lead (${part.name})`,
+    `a specimen drawn as the stage frames it starts at its sample with no entry-title h1, and the page opened on its own keeps its title and lead (${part.name})`,
     { tag: '@chromium' },
     async ({ page }) => {
       // Arrange
@@ -473,14 +568,26 @@ for (const part of pagesInParts(SPECIMEN_PAGES)) {
         const alone = await page.evaluate(readHead)
         await openSpecimen(page, `${address}?framed=1`)
         const framed = await page.evaluate(readHead)
+        const framedH1 = await page.evaluate(readVisibleH1)
+        const entryTitle = ENTRY_TITLES.get(entryIdOf(address))
         // A page of its own that has a head draws the whole of it
         if (alone.hasHead && alone.drawn.length !== 2) {
           found.push(`${address} alone draws only ${alone.drawn.join(' and ')}`)
         }
-        // The framed page draws none of it
+        // The framed page draws none of its marked head
         if (framed.drawn.length > 0) {
           found.push(
             `${address} framed still draws ${framed.drawn.join(' and ')}`,
+          )
+        }
+        // No framed page (static or React) draws an h1 equal to its entry's title
+        if (
+          framedH1 !== null &&
+          entryTitle !== undefined &&
+          normalizeHeading(framedH1) === normalizeHeading(entryTitle)
+        ) {
+          found.push(
+            `${address} framed still draws h1 "${framedH1}" equal to entry title "${entryTitle}"`,
           )
         }
       }
@@ -684,6 +791,30 @@ test(
     expect(shown).toEqual({ hasHead: true, drawn: ['h1', 'lead'] })
     expect(hidden).toEqual({ hasHead: true, drawn: [] })
     expect(lone).toEqual({ hasHead: false, drawn: [] })
+  },
+)
+
+test(
+  'the React head scan catches a framed page whose h1 equals its entry title and passes when data-specimen-head hides it',
+  { tag: '@chromium' },
+  async ({ page }) => {
+    // Arrange
+    const wrongMarkup =
+      '<header><h1>Accordion</h1><p data-specimen-intro>A stack of headings.</p></header><p>Sample</p>'
+    const rightMarkup =
+      '<style>[data-specimen-head] { display: none; }</style><header data-specimen-head=""><h1>Accordion</h1><p data-specimen-intro>A stack of headings.</p></header><p>Sample</p>'
+
+    // Act
+    await page.setContent(wrongMarkup)
+    const wrongH1 = await page.evaluate(readVisibleH1)
+    await page.setContent(rightMarkup)
+    const rightHead = await page.evaluate(readHead)
+    const rightH1 = await page.evaluate(readVisibleH1)
+
+    // Assert
+    expect(normalizeHeading(wrongH1 ?? '')).toBe(normalizeHeading('Accordion'))
+    expect(rightHead).toEqual({ hasHead: true, drawn: [] })
+    expect(rightH1).toBeNull()
   },
 )
 

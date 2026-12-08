@@ -1,6 +1,4 @@
 - main:
-  - heading "Autosave" [level=1]
-  - paragraph: Edit the note. It saves itself a moment after you stop typing, and the line under the box says what it believes.
   - text: Trip note
   - textbox "Trip note": Pack the tent, two stoves and the long rope. Leave at six.
   - status: All changes saved. Version 1.

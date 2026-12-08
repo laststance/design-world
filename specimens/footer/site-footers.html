@@ -101,7 +101,7 @@
         <footer class="ft stack" id="ft-phone">
           <p class="logo">Northquay Ferries</p>
           <nav aria-label="Phone footer: site links">
-            <details class="group">
+            <details data-layout-motion="grid-template-rows" class="group">
               <summary>Travel</summary>
               <ul>
                 <li><a href="#ft-top">Timetables</a></li>
@@ -512,7 +512,7 @@
   }
   @media (prefers-reduced-motion: no-preference) {
     .sp .group summary::after {
-      transition: transform 150ms ease-out;
+      transition: transform 200ms ease-out;
     }
   }
   .sp .group summary:focus-visible {
@@ -597,5 +597,26 @@
 
   .sp details.group summary:active:not(:disabled, [aria-disabled='true']) {
     filter: brightness(0.82);
+  }
+
+  /* Fold (DESIGN.md, "Motion and place in a specimen"): a <details> folds on a grid track over 200ms, one step under reduce, with room for focus rings. */
+  details::details-content {
+    display: grid;
+    grid-template-rows: 0fr;
+  }
+  details[open]::details-content {
+    grid-template-rows: 1fr;
+  }
+  details > :not(summary) {
+    min-height: 0;
+    overflow: clip;
+    overflow-clip-margin: 6px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    details::details-content {
+      transition:
+        grid-template-rows 200ms ease-out,
+        content-visibility 200ms allow-discrete;
+    }
   }
 </style>

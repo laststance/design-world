@@ -31,7 +31,7 @@
         ><span class="bar b3"></span>
       </div>
       <button class="save" type="button">Save my list</button>
-      <details class="launcher">
+      <details data-layout-motion="grid-template-rows" class="launcher">
         <summary class="tile">
           <span class="in"
             ><svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
@@ -362,10 +362,12 @@
     font-weight: 700;
     line-height: 1;
   }
-  .sp .panel {
+  .sp .launcher::details-content {
     position: absolute;
     right: 0;
     bottom: calc(100% + 12px);
+  }
+  .sp .panel {
     display: grid;
     gap: 8px;
     width: min(17rem, calc(100cqw - 32px));
@@ -473,7 +475,7 @@
       transition: scale 0.15s ease;
     }
     .sp .tile::after {
-      transition: transform 0.15s ease;
+      transition: transform 200ms ease-out;
     }
     .sp .tile:active .in,
     .sp .tile.is-pressed .in {
@@ -487,6 +489,27 @@
     }
     .sp details[open] .panel {
       animation: lt-rise 0.18s ease-out;
+    }
+  }
+
+  /* Fold (DESIGN.md, "Motion and place in a specimen"): a <details> folds on a grid track over 200ms, one step under reduce, with room for focus rings. */
+  details::details-content {
+    display: grid;
+    grid-template-rows: 0fr;
+  }
+  details[open]::details-content {
+    grid-template-rows: 1fr;
+  }
+  details > :not(summary) {
+    min-height: 0;
+    overflow: clip;
+    overflow-clip-margin: 6px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    details::details-content {
+      transition:
+        grid-template-rows 200ms ease-out,
+        content-visibility 200ms allow-discrete;
     }
   }
 </style>
