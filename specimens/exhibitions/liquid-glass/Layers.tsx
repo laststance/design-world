@@ -71,12 +71,25 @@ export default function Layers(): ReactElement {
           </div>
         </div>
         <div
-          className="mt-3 min-h-[132px] whitespace-pre-wrap rounded-[14px] bg-[var(--s1)] p-4 font-mono text-[14px] leading-6 text-[var(--fg-2)] [overflow-wrap:anywhere]"
+          className="mt-3 min-h-[132px] rounded-[14px] bg-[var(--s1)] p-4 font-mono text-[14px] leading-6 text-[var(--fg-2)]"
           data-css=""
         >
-          {declarations.length > 0
-            ? `.glass {\n  ${declarations.join('\n  ')}\n}`
-            : '.glass {\n  /* no layer on: nothing of its own is painted */\n}'}
+          <span className="block">{'.glass {'}</span>
+          {declarations.length > 0 ? (
+            declarations.map((declaration) => (
+              <span
+                className="block pl-8 -indent-4 [overflow-wrap:anywhere]"
+                key={declaration}
+              >
+                {declaration}
+              </span>
+            ))
+          ) : (
+            <span className="block pl-8 -indent-4">
+              {'/* no layer on: nothing of its own is painted */'}
+            </span>
+          )}
+          <span className="block">{'}'}</span>
         </div>
       </div>
 

@@ -94,7 +94,9 @@ function Chip({
       type="button"
       onClick={onPress}
     >
-      {children} <span className="variants-chip-count">{count}</span>
+      <span className="variants-chip-label">
+        {children} <span className="variants-chip-count">{count}</span>
+      </span>
     </button>
   )
 }
@@ -132,7 +134,7 @@ function FacetChips({
       <span className="variants-facet-label" id={labelId}>
         {FACET_LABELS[facet]}
       </span>
-      <div className="variants-chips">
+      <div className="variants-chips" data-chip-count={options.length + 1}>
         <Chip
           count={sumOf(counts)}
           isPressed={chosen === null}

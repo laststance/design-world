@@ -33,7 +33,7 @@ import PageActionsRow from '../page-actions/PageActionsRow.astro'
 import '../page-opening/page-opening.css'
 import { cardColumnsStyle } from './card-columns.ts'
 import './system-page.css'
-import { systemPageView } from './system-view.ts'
+import { systemPageView, tokenNameParts } from './system-view.ts'
 
 const view = systemPageView(
   loadCatalog(),
@@ -54,7 +54,7 @@ const { system } = view
         <li>{fact}</li>
       ))}
     </ul>
-    <ul class="system-opening-links">
+    <ul class="system-opening-links" data-layout={view.openingLinksLayout}>
       {view.openingLinks.map((link) => (
         <li>
           <a class="pill" href={link.url}>
@@ -122,12 +122,19 @@ const { system } = view
     <EntrySection count={view.tokenCount} heading="Tokens" id="tokens">
       <ul
         class="system-cards system-tokens"
-        style={cardColumnsStyle(view.tokens.length)}
+        style={cardColumnsStyle(view.tokens.length, view.longestTokenWord)}
       >
         {view.tokens.map((token) => (
           <li>
             <h3>
-              <code>{token.name}</code>
+              <code>
+                {tokenNameParts(token.name).map((part) => (
+                  <>
+                    {part}
+                    <wbr />
+                  </>
+                ))}
+              </code>
             </h3>
             <p>{token.says}</p>
           </li>

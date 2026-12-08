@@ -1812,16 +1812,97 @@ test.describe(
       }
 
       // Assert
+      const thirdRow = dialog.getByRole('option').nth(2)
+      const thirdId = await thirdRow.getAttribute('id')
       const current = dialog.locator('[role="option"][aria-selected="true"]')
       await expect(current).toHaveCount(1)
       const focusedId = await page.evaluate(() => document.activeElement?.id)
-      expect(focusedId).toBeTruthy()
-      await expect(current).toHaveAttribute('id', focusedId ?? '')
+      expect(focusedId).toBe(thirdId)
+      await expect(current).toHaveAttribute('id', thirdId ?? '')
       // The pane shows the page of the row that has the focus
       const rowTitle = await current.locator('.truncate').first().textContent()
       await expect(
         dialog.locator('[data-blume-search-preview] h3'),
       ).toContainText((rowTitle ?? '').trim().slice(0, 12))
+    })
+
+    test('the first Escape closes the dialog even with a query typed, clears the query for the next open, and restores focus to the opener', async ({
+      page,
+    }) => {
+      // Arrange
+      await page.goto('/')
+      const headerOpener = page
+        .locator('[data-blume-header]')
+        .getByRole('button', { name: 'Search' })
+      await headerOpener.click()
+      const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+      const field = dialog.getByRole('combobox')
+      await field.fill('drawer')
+      await expect(dialog.getByRole('option').first()).toHaveText(
+        /^\s*Drawer\s/u,
+      )
+
+      // Act
+      await page.keyboard.press('Escape')
+
+      // Assert
+      await expect(dialog).toBeHidden()
+      await expect(headerOpener).toBeFocused()
+
+      // Act
+      await headerOpener.click()
+
+      // Assert
+      await expect(dialog).toBeVisible()
+      await expect(field).toHaveValue('')
+      await page.keyboard.press('Escape')
+      await expect(dialog).toBeHidden()
+
+      // Act
+      const homeOpener = page.locator('[data-open-search]').first()
+      await homeOpener.click()
+      await expect(dialog).toBeVisible()
+      await field.fill('modal')
+      await page.keyboard.press('Escape')
+
+      // Assert
+      await expect(dialog).toBeHidden()
+      await expect(homeOpener).toBeFocused()
+    })
+
+    test('opening the dialog by clicking the home search field keeps the first row selected even when the resting pointer sits over a lower row', async ({
+      page,
+    }) => {
+      // Arrange
+      await page.goto('/')
+      const homeOpener = page.locator('[data-open-search]').first()
+      const openerBox = await homeOpener.boundingBox()
+      // Home page search field must be visible to click
+      if (openerBox === null) {
+        throw new Error('The home search field has no box.')
+      }
+
+      // Act
+      await page.mouse.move(
+        openerBox.x + openerBox.width / 2,
+        openerBox.y + openerBox.height / 2,
+      )
+      await page.mouse.click(
+        openerBox.x + openerBox.width / 2,
+        openerBox.y + openerBox.height / 2,
+      )
+      const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+      await expect(dialog.getByRole('option').first()).toBeVisible()
+      await page.waitForTimeout(100)
+
+      // Assert
+      await expect(dialog.getByRole('option').first()).toHaveAttribute(
+        'aria-selected',
+        'true',
+      )
+      await expect(
+        dialog.locator('[role="option"][aria-selected="true"]'),
+      ).toHaveCount(1)
     })
 
     test('the preview of every result under "drawer" opens on the first word of its definition, never on the tail of a line ("…shows.", "…usually opened from…")', async ({

@@ -57,7 +57,7 @@ const tiles = atlasTiles(catalog)
   {tiles.length > 0 ? (
     <ul class="atlas-tiles not-prose">
       {tiles.map((tile) => (
-        <li class="atlas-tile" data-area-id={tile.id}>
+        <li class="atlas-tile" data-area-id={tile.id} style={tile.tileStyle}>
           <span class="atlas-tile-art still-picture">
             {tile.cover !== null && tile.cover.still !== null && (
               <img
