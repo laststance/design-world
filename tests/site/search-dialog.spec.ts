@@ -940,6 +940,10 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     // Words that match in the first line of an entry, in a label and in the lines under it
     for (const query of ['drawer', 'dismiss', 'used', 'overlay', 'checks']) {
       await dialog.getByRole('combobox').fill(query)
+      // Wait for this query's own marked results rather than the previous query or the Browse by area list
+      await expect(
+        dialog.locator('[data-blume-search-results] mark').first(),
+      ).toHaveText(new RegExp(`^${query.slice(0, 3)}`, 'iu'))
       await expect(dialog.getByRole('option').first()).toBeVisible()
       const rows = await dialog.getByRole('option').evaluateAll((options) =>
         options.map((option) => ({

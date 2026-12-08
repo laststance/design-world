@@ -363,6 +363,18 @@ export interface GalleryPick {
   readonly parts: readonly string[]
 }
 
+/** One non-entry page of the site, read from its content file: its address, title and description. */
+export interface SitePage {
+  /** The root-relative address of the page, the same route Blume gives the file (`/` for the home page). */
+  readonly address: `/${string}`
+  /** The path of the page's file from the project root. */
+  readonly file: string
+  /** The page's title (its frontmatter `title`). */
+  readonly title: string
+  /** The page's one-sentence description (its frontmatter `description`), or empty when the file sets none. */
+  readonly description: string
+}
+
 /** Everything the site publishes about entries, variants, decisions, galleries and picks: what is written is published. */
 export interface Catalog {
   /** Every entry, by title. */
@@ -379,6 +391,8 @@ export interface Catalog {
   readonly exhibitions: readonly Exhibition[]
   /** Every system, by title. */
   readonly systems: readonly System[]
+  /** Every non-entry content page, by address (including empty indexes; {@link shownPages} keeps only published ones). */
+  readonly pages: readonly SitePage[]
 }
 
 /** One variant a decision compares, as a page shows it: the variant, its entry, and the condition that favours it. */
@@ -1891,6 +1905,57 @@ function checkWriting(input: CatalogInput, problems: ContentProblem[]): void {
   }
 }
 
+/** Prefix and suffix stripped when turning a content file's path into its site address. */
+const CONTENT_PREFIX = new RegExp(`^${CONTENT_FOLDER}/`, 'u')
+const PAGE_EXTENSION = /\.mdx?$/u
+const TRAILING_INDEX = /\/index$/u
+
+/**
+ * Turns a content file's path into the root-relative address Blume gives it (`/` for `content/index.mdx`).
+ *
+ * @param filePath - The file's path from the project root (`content/...`).
+ * @returns The root-relative address, without a trailing slash (except `/`).
+ */
+function contentFileAddress(filePath: string): `/${string}` {
+  const stem = filePath.replace(CONTENT_PREFIX, '').replace(PAGE_EXTENSION, '')
+  // The site's root file sits at `/`
+  if (stem === 'index') {
+    return '/'
+  }
+  return `/${stem.replace(TRAILING_INDEX, '')}`
+}
+
+/**
+ * Reads every non-entry page file into a {@link SitePage} (address, title and description), sorted by address.
+ *
+ * {@link buildCatalog} calls it so the meaning layer can embed non-entry pages through the catalog alone.
+ *
+ * @param contentFiles - Every page file.
+ * @returns The non-entry pages with a string title, by address.
+ */
+function readSitePages(contentFiles: readonly ContentFile[]): SitePage[] {
+  return contentFiles
+    .filter(({ frontmatter }) => frontmatter.type !== 'term')
+    .flatMap((file) => {
+      const { title, description } = file.frontmatter
+      // A page without a string title cannot be described by its title
+      if (typeof title !== 'string') {
+        return []
+      }
+      return [
+        {
+          address: contentFileAddress(file.path),
+          file: file.path,
+          title,
+          description: typeof description === 'string' ? description : '',
+        },
+      ]
+    })
+    .toSorted((first, second) =>
+      first.address.localeCompare(second.address, 'en'),
+    )
+}
+
 /**
  * Builds the catalog from files already read, checking every entry, variant, decision, gallery and pick and the
  * references between them.
@@ -1985,6 +2050,7 @@ export function buildCatalog(input: CatalogInput): Catalog {
     systems: systems.toSorted((first, second) =>
       first.title.localeCompare(second.title, 'en'),
     ),
+    pages: readSitePages(input.contentFiles),
   }
 }
 
@@ -2268,6 +2334,34 @@ export function unpublishedIndexPages(catalog: Catalog): string[] {
   return isLive(catalog, VARIANTS_ADDRESS)
     ? withDecisions
     : [...withDecisions, `${VARIANTS_FOLDER}.{md,mdx}`]
+}
+
+/**
+ * Lists the published pages of the site that are not entries: every non-entry content page except the empty index
+ * pages that {@link unpublishedIndexPages} leaves out of a build.
+ *
+ * The meaning layer's build step (`features/search-meaning/meaning-file.ts`) reads it so every published non-entry
+ * page receives meaning vectors alongside the entries.
+ *
+ * @param catalog - The catalog.
+ * @returns The published non-entry pages, by address.
+ *
+ * @example
+ * ```ts
+ * shownPages(catalog).some((page) => page.address === '/about') // => true
+ * ```
+ */
+export function shownPages(catalog: Catalog): SitePage[] {
+  return catalog.pages.filter((page) => {
+    // An index controlled by isLive is excluded from the build while its section or area holds nothing
+    if (
+      PLACE_HOLDS_SOMETHING.has(page.address) ||
+      AREA_IDS.some((area) => areaAddress(area) === page.address)
+    ) {
+      return isLive(catalog, page.address)
+    }
+    return true
+  })
 }
 
 /**
