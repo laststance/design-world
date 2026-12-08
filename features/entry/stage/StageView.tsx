@@ -1,7 +1,7 @@
 import type { ReactElement, RefObject } from 'react'
 
 import type { FirstScreenView, StageVariantView } from './first-screen-view.ts'
-import { giveFrameItsAddress } from './frame-address.ts'
+import { frameNameOf, giveFrameItsAddress } from './frame-address.ts'
 import type { FrameLayout } from './frame-layout.ts'
 import { treeLinesOf } from './tree-lines.ts'
 import type { useStageFrame } from './use-stage-frame.ts'
@@ -189,6 +189,7 @@ function StageFrame({
       // A new element for every frame: changing an existing frame's address would add a history entry, and Back
       // would then step through the stage's frames instead of leaving the page
       key={address}
+      name={frameNameOf(address)}
       onLoad={(event) => {
         giveFrameItsAddress(event.currentTarget)
       }}

@@ -6,6 +6,7 @@
   - button "See more"
   - text: Pay with Email
   - textbox "Email"
+  - paragraph
   - radiogroup "Saved way to pay":
     - radio "Saved card ending 0000" [checked]
     - radio "Bank transfer"
