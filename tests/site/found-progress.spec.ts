@@ -434,6 +434,36 @@ test('the task card moves one row along on Advance by the keyboard, says each ch
   )
 })
 
+test('the All done sample in the task steps state key shows the Done pill and all four finished rows with checks and figures', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 1200 })
+  await openSpecimen(page, 'steps--task-steps-with-results')
+
+  // Act
+  const allDone = await page.evaluate(() => {
+    const item = Array.from(
+      document.querySelectorAll('section[aria-labelledby="states-heading"] li'),
+    ).find(
+      (candidate) => candidate.querySelector('h3')?.textContent === 'All done',
+    )
+    const sample = item?.firstElementChild
+    return {
+      text: sample?.textContent ?? '',
+      checkCount: sample?.querySelectorAll('svg').length ?? 0,
+    }
+  })
+
+  // Assert
+  expect(allDone.checkCount).toBe(4)
+  expect(allDone.text).toContain('Done')
+  expect(allDone.text).toContain('41 sources')
+  expect(allDone.text).toContain('24 rows')
+  expect(allDone.text).toContain('12 slides')
+  expect(allDone.text).toContain('5 highlights')
+})
+
 test(
   'the take-over cues hand the page over: the hint follows the mouse, a click takes control, and axe finds nothing in any mode',
   // The hint that follows the mouse is the desktop's: a touch screen gets the chip at the page foot (the test below)

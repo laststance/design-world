@@ -1,6 +1,6 @@
 import { Dialog } from '@base-ui/react/dialog'
 import { useState } from 'react'
-import type { ReactElement } from 'react'
+import type { ReactElement, RefObject } from 'react'
 
 import {
   BUTTON_WORDS_CLASS,
@@ -29,6 +29,8 @@ interface SettingsDialogProps {
   readonly hearsComments: boolean
   /** What Save does with the two choices. */
   readonly onSave: (hearsTasks: boolean, hearsComments: boolean) => void
+  /** The trigger control that takes focus back when the dialog closes. */
+  readonly finalFocus: RefObject<HTMLButtonElement | null>
 }
 
 /** What {@link SettingsForm} draws. */
@@ -99,12 +101,12 @@ function SettingsForm({
  *
  * The notification center draws it beside its popover.
  *
- * @param props - Whether it is open, what changes that, what is saved and what Save does.
+ * @param props - Whether it is open, what changes that, what is saved, what Save does and where focus returns on close.
  * @returns The dialog.
  *
  * @example
  * ```tsx
- * <SettingsDialog hearsComments hearsTasks isOpen onOpenChange={setIsOpen} onSave={save} />
+ * <SettingsDialog finalFocus={triggerRef} hearsComments hearsTasks isOpen onOpenChange={setIsOpen} onSave={save} />
  * ```
  */
 export function SettingsDialog({
@@ -113,12 +115,17 @@ export function SettingsDialog({
   hearsTasks,
   hearsComments,
   onSave,
+  finalFocus,
 }: SettingsDialogProps): ReactElement {
   return (
     <Dialog.Root onOpenChange={onOpenChange} open={isOpen}>
       <Dialog.Portal>
         <Dialog.Backdrop className={DIALOG_BACKDROP_CLASS} />
-        <Dialog.Popup className={DIALOG_CARD_CLASS} data-specimen-overlay="">
+        <Dialog.Popup
+          className={DIALOG_CARD_CLASS}
+          data-specimen-overlay=""
+          finalFocus={finalFocus}
+        >
           <Dialog.Title className={DIALOG_TITLE_CLASS}>
             Choose what rings the bell
           </Dialog.Title>

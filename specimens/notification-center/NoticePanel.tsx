@@ -1,7 +1,7 @@
 import { Popover } from '@base-ui/react/popover'
 import { Tooltip } from '@base-ui/react/tooltip'
 import { useEffect, useRef, useState } from 'react'
-import type { ReactElement } from 'react'
+import type { ReactElement, RefObject } from 'react'
 
 import {
   BUTTON_WORDS_CLASS,
@@ -35,6 +35,10 @@ interface NoticePanelProps {
   readonly notices: readonly Notice[]
   /** The element the tooltips are drawn in. */
   readonly host: HTMLElement | null
+  /** The app window that bounds the tooltips. */
+  readonly boundary: HTMLElement | null
+  /** Ref to the Notification settings trigger button, so the dialog returns focus to it. */
+  readonly settingsTriggerRef: RefObject<HTMLButtonElement | null>
   /** What Mark all as read does. */
   readonly onMarkAll: () => void
   /** What the settings control does: open the dialog. */
@@ -64,12 +68,14 @@ interface NoticePanelProps {
  *
  * @example
  * ```tsx
- * <NoticePanel host={host} notices={notices} onMarkAll={markAll} onOpenNotice={open} onOpenSettings={settings} onRemoveNotice={remove} onRestore={restore} />
+ * <NoticePanel boundary={appWindow} host={host} notices={notices} onMarkAll={markAll} onOpenNotice={open} onOpenSettings={settings} onRemoveNotice={remove} onRestore={restore} settingsTriggerRef={settingsRef} />
  * ```
  */
 export function NoticePanel({
   notices,
   host,
+  boundary,
+  settingsTriggerRef,
   onMarkAll,
   onOpenSettings,
   onOpenNotice,
@@ -105,6 +111,7 @@ export function NoticePanel({
         <div className="flex items-center">
           <Tooltip.Provider closeDelay={0} delay={TOOLTIP_DELAY_MS}>
             <HeaderAction
+              boundary={boundary}
               host={host}
               icon="check-all"
               isIdle={!hasUnread}
@@ -113,10 +120,12 @@ export function NoticePanel({
               onPress={onMarkAll}
             />
             <HeaderAction
+              boundary={boundary}
               host={host}
               icon="sliders"
               name="Notification settings"
               onPress={onOpenSettings}
+              triggerRef={settingsTriggerRef}
             />
           </Tooltip.Provider>
         </div>
