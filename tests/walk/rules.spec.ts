@@ -1507,7 +1507,7 @@ test('the walker reports a broken changelog filter: wrong status, wrong aria-pre
   // Assert
   expect(broken).toEqual([
     'changelog pressed area count: the page has 2, not 1',
-    'changelog status: the page has "Showing 99 names in 99 versions.", not "Showing 1 name in 1 version."',
+    'changelog status: the page has "Showing 99 names in 99 versions.", not "Showing 2 names in 2 versions."',
     'changelog names hidden mismatch: baseline:modal',
   ])
 })

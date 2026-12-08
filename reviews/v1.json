@@ -1,0 +1,626 @@
+{
+  "version": 1,
+  "date": "2026-12-09",
+  "commit": "d498db821a5fcc406f25bfe95c21ccc8c2bcf59c",
+  "counts": {
+    "design-review": 12,
+    "visual-lint": 10,
+    "web-designer": 15,
+    "make-interfaces-feel-better": 14
+  },
+  "findings": [
+    {
+      "id": "v1-dr-1",
+      "review": "design-review",
+      "severity": "high",
+      "page": "/atlas/components/data-grid",
+      "width": 1280,
+      "sentence": "In Checks lists, inline code tokens wrapped in span.code-punct collapse vertically one letter per line in the 24px counter column on /atlas/components/data-grid (Check 3, aria-sort) and /atlas/components/accordion (Check 2, aria-expanded) across 390, 768, and 1280px.",
+      "evidence": "Observed in b2-components-data-grid-1280.png, b5-data-grid-checks-1280.png, and b5-data-grid-checks-390.png: ol.first-screen-checks > li uses display: grid with grid-template-columns: 24px 428px (at 1280px), placing child <span class=\"code-punct\"><code>aria-sort</code>,</span> into row 2 column 1 at 14x173px across 9 line rects (a/r/i/a/-/s/o/r/t). Reproduced identically in Chromium, WebKit (14x173px), and Firefox (14x173px), and on /atlas/components/accordion Check 2 (aria-expanded., 24x253px, li height 278px).",
+      "status": "fixed-with-rule",
+      "fixedBy": 460,
+      "rule": {
+        "heading": "The first screen",
+        "test": "features/entry/stage/SidePanel.test.tsx"
+      }
+    },
+    {
+      "id": "v1-dr-2",
+      "review": "design-review",
+      "severity": "medium",
+      "page": "/licence",
+      "width": 1280,
+      "sentence": "The Licence page omits the active About section indicator in both the desktop top bar and the mobile Menu drawer at 390, 768, and 1280px, even though DESIGN.md files Licence under About and the page tree expands About > Licence.",
+      "evidence": "Observed in b1-licence-1280.png and b5-licence-menu-390.png versus b1-about-1280.png, b1-agents-1280-top.png, and b1-changelog-1280.png: on /about, /agents, and /changelog, header About has aria-current=\"true\", font-weight 600, and a 2px white ::after bar; on /licence, header About has aria-current=null, font-weight 500, and ::after content none, and the 390px Menu drawer omits About's active bar and bold weight despite highlighting Licence inside About below.",
+      "status": "fixed",
+      "fixedBy": 460
+    },
+    {
+      "id": "v1-dr-3",
+      "review": "design-review",
+      "severity": "medium",
+      "page": "/atlas",
+      "width": 768,
+      "sentence": "The Atlas index lays out area tiles in uneven row counts and widths (2-2-3-3-3 at 768px and 3-3-3-4 at 1280px) instead of uniform two-across from 40rem and three-across from 64rem as specified in DESIGN.md.",
+      "evidence": "Observed in b1-atlas-768.png and b1-atlas-1280.png and reproduced in Chromium, WebKit, and Firefox: at 768px (48rem), Rows 1-2 render 2 tiles at 340px wide while Rows 3-5 pack 3 tiles at 219px wide (121px / 36% narrower, wrapping 17px descriptions into 5-6 tight lines); at 1280px (80rem), Rows 1-3 render 3 tiles at 377px wide while Row 4 packs 4 tiles (Pages, UX, Accessibility, Devices) at 277px wide (100px / 27% narrower), contradicting DESIGN.md (\"The opening of a front door\": \"one across on a phone, two from 40rem, three from 64rem\").",
+      "status": "fixed",
+      "fixedBy": 460
+    },
+    {
+      "id": "v1-dr-4",
+      "review": "design-review",
+      "severity": "medium",
+      "page": "/atlas/a-z",
+      "width": 1280,
+      "sentence": "A double horizontal hairline appears between the final list row and the pager on /atlas/a-z and /decisions at 390, 768, and 1280px, contradicting DESIGN.md's single-rule footer pattern.",
+      "evidence": "Observed in b1-atlas-az-{390,768,1280}-bot.png and b1-decisions-{390,768,1280}.png: on /atlas/a-z the bottom a.a-to-z-link rows render border-bottom: 1px solid #262626 53px above the pager's border-top: 1px solid #262626, and on /decisions the last li.decisions-row renders border-bottom: 1px solid #262626 55px above the pager's border-top; /atlas/components, /galleries, /licence, and /changelog each had zero extra bottom rules above the pager.",
+      "status": "fixed-with-rule",
+      "fixedBy": 460,
+      "rule": {
+        "heading": "The foot of a page",
+        "test": "tests/site/page-foot.spec.ts"
+      }
+    },
+    {
+      "id": "v1-dr-5",
+      "review": "design-review",
+      "severity": "medium",
+      "page": "/systems/material-design",
+      "width": 390,
+      "sentence": "On a 390px phone, the system page keeps .section-nav sticky at y=72px while scrolling and covers page content, breaking DESIGN.md's rule that section-track floats only from 40rem.",
+      "evidence": "Observed in b1-system-material-390-bot.png versus b1-exhibition-liquid-glass-390-bot.png and b1-exhibition-easing-390-bot.png, and verified in both Chromium and WebKit: at 390x844 after scrolling to y=1400px, .section-nav on /systems/material-design keeps position: sticky; top: 72px (floating at y=72..130px over scrolled Read entries), while exhibition pages set position: static below 40rem and scroll cleanly off-screen (y=-662px).",
+      "status": "fixed-with-rule",
+      "fixedBy": 460,
+      "rule": {
+        "heading": "Section track",
+        "test": "tests/site/frame-fit.spec.ts"
+      }
+    },
+    {
+      "id": "v1-dr-6",
+      "review": "design-review",
+      "severity": "medium",
+      "page": "/exhibitions",
+      "width": 768,
+      "sentence": "At 768px, the wrapped meta line on the Liquid Glass exhibition tile leaves a trailing middle dot at the end of line 1.",
+      "evidence": "Observed in b1-exhibitions-768.png and measured via Range.getClientRects() on span.exhibition-tile-meta for \"Liquid Glass, taken apart layer by layer\": line 1 renders \"Materials · Dec 5, 2026 · \" (x=526, y=733, w=157) above line 2 \"3 pieces\" (x=526, y=754, w=55), violating DESIGN.md's rule of \"no dot at either end of a line\".",
+      "status": "fixed",
+      "fixedBy": 460
+    },
+    {
+      "id": "v1-dr-7",
+      "review": "design-review",
+      "severity": "medium",
+      "page": "/atlas/styles/liquid-glass",
+      "width": 390,
+      "sentence": "Inside the Liquid Glass specimen at 390px (342px stage width), the switch row wraps \"Auto-remind\" across two lines and breaks the two-letter state label \"On\" vertically into \"O\" over \"n\".",
+      "evidence": "Observed in b2-styles-liquid-glass-390-top.png and zoomed capture b5-liquid-glass-switch-342.png on /specimens/liquid-glass--states at 342px width: inside the white Invoice card, the switch row forces \"Auto-remind\" onto two lines (\"Auto- / remind\") and collapses \"On\" vertically into one character per line (\"O\" above \"n\").",
+      "status": "fixed",
+      "fixedBy": 458
+    },
+    {
+      "id": "v1-dr-8",
+      "review": "design-review",
+      "severity": "medium",
+      "page": "/atlas/components/property-filter",
+      "width": 1280,
+      "sentence": "The Property filter and Rule editor specimens render curly double quotes instead of straight ASCII quotes, violating DESIGN.md's straight-punctuation rule across 390, 768, and 1280px.",
+      "evidence": "Observed in b2-components-property-filter-768-top.png and b2-components-property-filter-1280-top.png (where chip text shows curly “focus ring” directly below straight \"focus ring\" in the Query line) and verified via DOM Unicode scan: /specimens/property-filter--form-and-query-line outputs U+201C and U+201D in span.min-w-0.break-all (“focus ring”), and /specimens/rule-editor--smart-folder outputs U+201C and U+201D in its rule summary (Tag is “urgent”).",
+      "status": "fixed-with-rule",
+      "fixedBy": 458,
+      "rule": {
+        "heading": "Specimens: feedback, motion and states",
+        "test": "specimens/specimen-marks.test.ts"
+      }
+    },
+    {
+      "id": "v1-dr-9",
+      "review": "design-review",
+      "severity": "medium",
+      "page": "/changelog",
+      "width": 1280,
+      "sentence": "Pressed filter pills on /changelog rely on a 1px inset border alone with no shade change and no underline (and the entry stage Accessibility tree toggle similarly omits underline with only a subtle inset ring), contradicting DESIGN.md's rule that a border alone never marks a state.",
+      "evidence": "Observed in b1-changelog-{390,768,1280}.png and b4-drawer-a11y-tree-1280.png: on /changelog, pressed \"All areas\" (aria-pressed=\"true\") and unpressed \"Components\" (aria-pressed=\"false\") have identical background rgb(46,46,46), color rgb(255,255,255), and text-decoration: none, differing solely by box-shadow: rgb(140,140,140) 0px 0px 0px 1px inset; on /atlas/components/drawer, pressed \"Accessibility tree\" changes fill only from rgb(46,46,46) to rgb(55,55,55) (~1.16:1 delta) plus the same 1px inset ring with no underline, unlike /variants and /galleries pills (--line-2 rgb(58,58,58) + underline).",
+      "status": "fixed",
+      "fixedBy": 460
+    },
+    {
+      "id": "v1-dr-10",
+      "review": "design-review",
+      "severity": "polish",
+      "page": "/variants",
+      "width": 1280,
+      "sentence": "Filtering /variants by Origin at 1280px (e.g. All to Trial) shrinks the Platform pill row enough for the Area select to jump from row 2 up to row 1, shifting the grid upward by 83px.",
+      "evidence": "Observed comparing b1-variants-1280-top.png and b1-variants-trial-1280-top.png: select.pill moves from y=410 on /variants to y=327 on /variants?origin=trial (delta -83px) as Platform counts shrink from 3 digits to 1-2 digits.",
+      "status": "fixed",
+      "fixedBy": 460
+    },
+    {
+      "id": "v1-dr-11",
+      "review": "design-review",
+      "severity": "polish",
+      "page": "/galleries",
+      "width": 1280,
+      "sentence": "The seven Kind filter pills on /galleries wrap 6 + 1 at both 768px and 1280px, leaving \"Visual ideas\" alone as an orphan pill on the second row.",
+      "evidence": "Observed in b1-galleries-768-top.png, b1-galleries-1280-top.png, and b4-galleries-filtered-1280.png, and verified by pill row bounding boxes at both 768px and 1280px: Row 1 has 6 pills (All through Templates) and Row 2 has only \"Visual ideas\".",
+      "status": "fixed",
+      "fixedBy": 460
+    },
+    {
+      "id": "v1-dr-12",
+      "review": "design-review",
+      "severity": "polish",
+      "page": "/atlas/components/drawer",
+      "width": 1280,
+      "sentence": "When the left page tree scrolls to an active entry, scrolled entry rows hard-clip mid-glyph directly beneath the sticky area heading (e.g. Components) without a fade mask.",
+      "evidence": "Observed in b2-components-drawer-1280.png and b4-drawer-a11y-tree-1280.png: directly beneath the sticky \"Components\" heading in the left sidebar, the preceding row (\"Diff viewer\") is sliced horizontally through the middle of its letters with no scroll-edge fade cue.",
+      "status": "fixed",
+      "fixedBy": 460
+    },
+    {
+      "id": "v1-vl-1",
+      "review": "visual-lint",
+      "severity": "high",
+      "page": "/atlas/components/data-grid",
+      "width": 1280,
+      "sentence": "Entry Checks list uses a 2-column CSS grid directly on <li> without wrapping renderProse() output, shattering inline <code> tokens vertically one character per line inside the 24px counter column across 58 Atlas entry pages (74 checks).",
+      "evidence": "Measured on /atlas/components/data-grid Check #3 (aria-sort): <code> renders at 14x173 px inside grid-template-columns: 24px 428px at 1280px (24px 318px at 390px), inflating the <li> to 253-278 px; on /atlas/components/accordion Check #2 (aria-expanded), <code> renders at 14x249 px. Reproduces identically (14x173 px) in Chromium, WebKit, and Firefox at 390, 768, and 1280 px. Seen in atlas__atlas--components--data-grid__1280.png, atlas__atlas--components--data-grid__768.png, atlas__atlas--components--data-grid__390.png, and zoom__checks-code-grid-bug.png.",
+      "status": "fixed-with-rule",
+      "fixedBy": 460,
+      "rule": {
+        "heading": "The first screen",
+        "test": "features/entry/stage/SidePanel.test.tsx"
+      }
+    },
+    {
+      "id": "v1-vl-2",
+      "review": "visual-lint",
+      "severity": "medium",
+      "page": "/atlas/styles/liquid-glass",
+      "width": 390,
+      "sentence": "Liquid Glass specimen switch row breaks the On status label mid-word onto two lines (O over n) at 390px phone width.",
+      "evidence": "Inside the embedded /specimens/liquid-glass--states iframe (width 342px on /atlas/styles/liquid-glass at 390px), .card is 196px wide, .sw is 164px wide, Auto-remind wraps onto two lines (43px and 52px), and .sw::after (content: \"On\", white-space: normal, inheriting overflow-wrap: anywhere) measures 14.55x42 px, splitting O and n vertically. Reproduces identically (14.55x42 px) in Chromium, WebKit, and Firefox. Seen in atlas__atlas--styles--liquid-glass__390.png and zoom__liquid-glass-switch-wrap.png.",
+      "status": "fixed",
+      "fixedBy": 458
+    },
+    {
+      "id": "v1-vl-3",
+      "review": "visual-lint",
+      "severity": "medium",
+      "page": "/systems/material-design",
+      "width": 390,
+      "sentence": "System page section track stays position: sticky below 40rem instead of remaining static like exhibitions, floating over content and clipping 12px of its top edge behind the fixed header at bottom scroll across /systems/* pages.",
+      "evidence": "At 390px scrolled to the bottom of /systems/material-design, <header> ends at bottom=64px while .system-nav .section-track sits at top=51.6px (height=58px), clipping 12.4px of the capsule's top border behind the header in Chromium (12px clipped in WebKit; remains floating sticky at top=72px in Firefox). Contradicts DESIGN.md (From 40rem the track floats 12px under the top bar; below it the track stands where it is). Seen in core__systems--material-design__390.png and zoom__system-nav-390-clip.png.",
+      "status": "fixed-with-rule",
+      "fixedBy": 460,
+      "rule": {
+        "heading": "Section track",
+        "test": "tests/site/frame-fit.spec.ts"
+      }
+    },
+    {
+      "id": "v1-vl-4",
+      "review": "visual-lint",
+      "severity": "medium",
+      "page": "/exhibitions",
+      "width": 768,
+      "sentence": "Exhibitions index tile meta line wraps with an orphaned trailing middle dot at the end of line 1 at 768px.",
+      "evidence": "On /exhibitions at 768px, Range.getClientRects() on .exhibition-tile-meta (width 210px) of the Liquid Glass side tile splits into [\"Materials · Dec 5, 2026 ·\", \"3 pieces\"], leaving an orphaned trailing middle dot contrary to DESIGN.md (a separator stands only between two parts on one line). Reproduces identically in Chromium, WebKit, and Firefox. Seen in core__exhibitions__768.png and zoom__exhibitions-768-dot.png.",
+      "status": "fixed",
+      "fixedBy": 460
+    },
+    {
+      "id": "v1-vl-5",
+      "review": "visual-lint",
+      "severity": "medium",
+      "page": "/specimens/footer--site-footers",
+      "width": 1280,
+      "sentence": "Footer specimen Link and select states focus rings overlap adjacent state labels at 390, 768, and 1280px.",
+      "evidence": "In /specimens/footer--site-footers, .states uses gap: 4px and .states li uses gap: 2px while .is-focus draws a 3px blue outline with 2px offset (5px outward reach): Fares (bottom=366px + 5px = 371px) overlaps Focus held (top=368px) by 3px and Hover held (bottom=318px vs 322-5=317px) by 1px; English select (bottom=505px + 5px = 510px) overlaps Select, focus held (top=507px) by 3px. Seen in atlas__specimens--footer--site-footers__1280.png, atlas__specimens--footer--site-footers__768.png, atlas__specimens--footer--site-footers__390.png, and zoom__footer-states-ring-collision.png.",
+      "status": "fixed",
+      "fixedBy": 458
+    },
+    {
+      "id": "v1-vl-6",
+      "review": "visual-lint",
+      "severity": "medium",
+      "page": "/specimens/wheel-picker--states",
+      "width": 1280,
+      "sentence": "Wheel picker Mid-drag sample slices the top 5 min label horizontally mid-glyph at the wheel clip edge without fading to transparent at 390, 768, and 1280px.",
+      "evidence": "In /specimens/wheel-picker--states (Pressed and dragging card), .drag .win (top=395px, overflow: clip) uses a mask-image ending at rgba(0, 0, 0, 0.5) instead of transparent, abruptly slicing .drag .r (5 min, top=373..417px) by 22px mid-glyph. Reproduces identically (22px clipped) in Chromium, WebKit, and Firefox. Seen in atlas__specimens--wheel-picker--states__1280.png, atlas__specimens--wheel-picker--states__768.png, atlas__specimens--wheel-picker--states__390.png, and zoom__wheel-picker-states.png.",
+      "status": "fixed",
+      "fixedBy": 458
+    },
+    {
+      "id": "v1-vl-7",
+      "review": "visual-lint",
+      "severity": "medium",
+      "page": "/decisions",
+      "width": 1280,
+      "sentence": "Final list rows on /decisions and /atlas/a-z keep their bottom hairline rule directly above the pager's top hairline, creating a double horizontal rule at 390, 768, and 1280px.",
+      "evidence": "On /decisions at 1280px, .decisions-row:last-child draws border-bottom: 1px solid rgb(38, 38, 38) at y=471px above the pager border-top at y=519px (48px apart); on /atlas/a-z at 1280px, the final Z rows (Zigzag scanning -> Z pattern) draw border-bottom: 1px solid rgb(38, 38, 38) at doc y=31389px above the pager border-top at doc y=31444px (55px apart). Violates DESIGN.md The foot of a page (One rule stands between the page and the pager, and it is the pager's). Seen in core__decisions__1280.png, core__atlas--a-z__1280.png, and zoom__decisions-az-changelog.png.",
+      "status": "fixed-with-rule",
+      "fixedBy": 460,
+      "rule": {
+        "heading": "The foot of a page",
+        "test": "tests/site/page-foot.spec.ts"
+      }
+    },
+    {
+      "id": "v1-vl-8",
+      "review": "visual-lint",
+      "severity": "medium",
+      "page": "/variants",
+      "width": 1280,
+      "sentence": "Variants filter bar jumps upward by 64px at 1280px when switching Origin from All to Trial because 2-digit counts allow the wrapped Area facet to snap onto row 1.",
+      "evidence": "On /variants at 1280px, clicking Trial shrinks chip counts from 3 digits (All 634, Web 525) to 2 digits (All 45, Web 12), collapsing .variants-facets height from 150px to 67px (Area top 410px -> 327px) and pulling .variants-grid upward by 64px (top 519px -> 455px). Reproduces identically (64px jump) in Chromium, WebKit, and Firefox. Seen in zoom__variants-filter-jump.png.",
+      "status": "fixed",
+      "fixedBy": 460
+    },
+    {
+      "id": "v1-vl-9",
+      "review": "visual-lint",
+      "severity": "polish",
+      "page": "/variants",
+      "width": 1280,
+      "sentence": "Pressed filter chip underline on /variants breaks into disconnected segments with a visible gap between label and count at 390, 768, and 1280px.",
+      "evidence": "In /variants, .variants-chip[aria-pressed='true'] .variants-chip-label applies text-decoration: underline on the outer inline box while .variants-chip-count applies padding-inline-start: 4px, splitting the underline under All 634 into a bar under All, a separated speck, a 4px gap, and a bar under 634, contradicting variants-index.css lines 57-58 (so the line runs unbroken across the whole chip). Seen in core__variants__1280.png and zoom__variants-chip-underline.png.",
+      "status": "fixed",
+      "fixedBy": 460
+    },
+    {
+      "id": "v1-vl-10",
+      "review": "visual-lint",
+      "severity": "polish",
+      "page": "/changelog",
+      "width": 1280,
+      "sentence": "Changelog right-column Commit link text sits 12.5px lower than the date and version heading baseline at 768px and 1280px.",
+      "evidence": "On /changelog at 1280px, Dec 3, 2026 text top sits at y=443.2px and Baseline: 2 entries heading top sits at y=442.2px, while Commit 35b1790 text top sits at y=454.7px (+12.5px downward offset) because .version-actions a vertically centers text inside a 44px flex box starting at the row top (y=441.2..485.2px). Seen in core__changelog__1280.png, core__changelog__768.png, and zoom__decisions-az-changelog.png.",
+      "status": "fixed",
+      "fixedBy": 460
+    },
+    {
+      "id": "v1-wd-1",
+      "review": "web-designer",
+      "severity": "high",
+      "page": "/atlas/components/data-grid",
+      "width": 1280,
+      "sentence": "Inline code spans inside first-screen Checks items auto-place into the 24px numeral grid column and shatter into vertical single-character stacks across 58 live Atlas entries.",
+      "evidence": "Visually confirmed in p2_e-data-grid_390.png, p2_e-data-grid_768.png, p2_e-data-grid_1280.png (Check 3 renders `aria-sort` vertically as 9 single-character lines: 14.4x172.7px at leftOffsetFromLi=0px in Chromium, reproduced at 14x173px in WebKit and Firefox) and v4_gauge-checks-grid_1280.png (/atlas/components/gauge Check 2 stacks `aria-valuemin` at 14.4x249.4px, `aria-valuenow` at 24x134.3px, and `aria-valuetext` at 14.4x268.6px, stretching one check item past 600px tall; also verified live on /atlas/components/accordion Check 2 `aria-expanded` at 14.4x249.4px). Scanning proseRunsOf(check) across content/atlas/ shows 74 affected checks across 58 live Atlas entries because .first-screen-checks li is a 2-column CSS grid (24px minmax(0, 1fr)) while SidePanel.tsx renders {renderProse(check)} directly inside <li> without a single-column wrapper element.",
+      "status": "fixed-with-rule",
+      "fixedBy": 460,
+      "rule": {
+        "heading": "The first screen",
+        "test": "features/entry/stage/SidePanel.test.tsx"
+      }
+    },
+    {
+      "id": "v1-wd-2",
+      "review": "web-designer",
+      "severity": "medium",
+      "page": "/atlas/styles/liquid-glass",
+      "width": 390,
+      "sentence": "Inside the 342px phone stage of Liquid Glass, the switch state label \"On\" splits mid-word into \"O\" over \"n\".",
+      "evidence": "Visually confirmed in p2_e-liquid-glass_390.png inside the white Client / Auto-remind card (`O` stacked over `n`). Measured inside the embedded /specimens/liquid-glass--states iframe (342px wide) across all three engines: `.sp .sw::after` (`content: \"On\"`) computes to width 14.55px, height 42px (line-height 21px, 2 lines), `white-space: normal`, `overflow-wrap: anywhere` in Chromium (14.5469x42px), WebKit (14.546875x42px), and Firefox (14.55x42px). Violates DESIGN.md (no word of a specimen breaks inside itself at any width); missed by specimen-fit.spec.ts because \"On\" is a CSS ::after pseudo-element rather than a DOM text node.",
+      "status": "fixed",
+      "fixedBy": 458
+    },
+    {
+      "id": "v1-wd-3",
+      "review": "web-designer",
+      "severity": "medium",
+      "page": "/atlas/components/drawer",
+      "width": 1280,
+      "sentence": "Search dialog results fade stops 8px above the bottom edge of the list, letting the next clipped row reappear at full brightness and hard-slice in half.",
+      "evidence": "Visually confirmed in p3_search-en-drawer_390.png, p3_search-en-drawer_768.png, p3_search-en-drawer_1280.png, and p3_search-ja-drawer_390.png/768.png/1280.png: the penultimate line dims under the sticky fade, then the bottom line (`close button in the corner furthest from their...` at 390/768px; `...Notification tray, Activity center, Notification` at 1280px) re-brightens inside an unmasked 8px strip and is cut horizontally in half against the filter divider. Measured identically across Chromium, WebKit, and Firefox: `[data-blume-search-results]` has `padding-bottom: 8px` (`clientHeight: 536`, `scrollHeight: 977`, `resBottom: 618`, clipped option `top: 571, bottom: 646`), while `::after` uses `position: sticky; bottom: 0px; height: 32px; margin-bottom: 0px`, sticking to the content box 8px above the scrollport edge instead of reaching the foot.",
+      "status": "fixed-with-rule",
+      "fixedBy": 460,
+      "rule": {
+        "heading": "Search",
+        "test": "tests/site/search-dialog.spec.ts"
+      }
+    },
+    {
+      "id": "v1-wd-4",
+      "review": "web-designer",
+      "severity": "medium",
+      "page": "/decisions",
+      "width": 1280,
+      "sentence": "The Decisions index draws two parallel horizontal hairlines 48px apart between the last decision row and the page pager at all widths.",
+      "evidence": "Visually confirmed in p1_decisions_390.png, p1_decisions_768.png, and p1_decisions_1280.png. Measured in Chromium at 390px (rowBottomY=618 vs pagerTopY=666), 768px (451 vs 499), and 1280px (471 vs 519), and reproduced identically in WebKit and Firefox (gapPx=48): `.decisions-row` sets `border-bottom: 1px solid rgb(38, 38, 38)` without `:last-child { border-bottom: 0; }` directly above `.pager`'s `border-top: 1px solid rgb(38, 38, 38)`. Directly violates DESIGN.md (\"The foot of a page\": one rule stands between the page and the pager, and it is the pager's).",
+      "status": "fixed-with-rule",
+      "fixedBy": 460,
+      "rule": {
+        "heading": "The foot of a page",
+        "test": "tests/site/page-foot.spec.ts"
+      }
+    },
+    {
+      "id": "v1-wd-5",
+      "review": "web-designer",
+      "severity": "medium",
+      "page": "/atlas/layout/f-pattern",
+      "width": 1280,
+      "sentence": "Entry Read source titles omit the 512px measure cap and exceed 75 characters per line, overhanging the Look for paragraph directly underneath.",
+      "evidence": "Visually confirmed in p2_e-f-pattern_768.png, p2_e-f-pattern_1280.png, p2_e-gutenberg-diagram_1280.png, and p2_e-action-button_1280.png. Measured live on /atlas/layout/f-pattern at 1280px: \"F-Shaped Pattern of Reading on the Web: Misunderstood, But Still Relevant (Even on Mobile) ↗\" computes `max-width: none`, runs 651px wide and 82 characters on one line, overhanging the 512px-capped \"Look for:\" paragraph below it by 139px. Violates DESIGN.md (\"Measure\": 75 characters / `--measure: 512px`) because entry-page.css:216 constrains `:where(p, h3)` while omitting `a.entry-source-title`.",
+      "status": "fixed",
+      "fixedBy": 460
+    },
+    {
+      "id": "v1-wd-6",
+      "review": "web-designer",
+      "severity": "medium",
+      "page": "/variants",
+      "width": 1280,
+      "sentence": "Toggling the Trial origin pill at 1280px narrows the Platform counts enough to unwrap the Area select onto row 1, jumping Area up 83px and the entire tile grid up 64px.",
+      "evidence": "Visually confirmed comparing p1_variants_1280.png (Area on row 2) with p1_variants-trial_1280.png (Area jumped onto row 1 beside Platform). Measured live at 1280px before vs after pressing `Trial`: `Platform` shrinks from 525px to 496px (-29px as 3-digit counts drop to 2-digit and `Terminal 0`), pulling `Area` from top 410px to 327px (-83px) and yanking the tile grid top from 519px to 455px (-64px). Also displays a zero-count `Terminal 0` pill at 390, 768, and 1280px on /variants?origin=trial.",
+      "status": "fixed",
+      "fixedBy": 460
+    },
+    {
+      "id": "v1-wd-7",
+      "review": "web-designer",
+      "severity": "medium",
+      "page": "/exhibitions/liquid-glass-layer-by-layer",
+      "width": 1280,
+      "sentence": "The exhibition Keep looking section places two 280px tiles in a four-track auto-fill grid, leaving 600px (51%) of empty right-hand void above the full-width pager.",
+      "evidence": "Visually confirmed in p1_exhibition-liquid-glass-bottom_1280.png and p1_exhibition-easing-bottom_1280.png. Measured live on /exhibitions/liquid-glass-layer-by-layer at 1280px: `.exhibitions-grid` (1180px wide) computes `grid-template-columns: 280px 280px 280px 280px` from `repeat(auto-fill, minmax(240px, 1fr))`, so its 2 peer exhibition tiles occupy 580px on the left and leave 600px of blank black space on the right above the balanced full-width pager, contradicting DESIGN.md (\"Keep looking\" as wide as the body, and card grids leaving no empty half row).",
+      "status": "fixed",
+      "fixedBy": 460
+    },
+    {
+      "id": "v1-wd-8",
+      "review": "web-designer",
+      "severity": "medium",
+      "page": "/atlas/layout/infinite-canvas",
+      "width": 390,
+      "sentence": "At 390px, the Infinite canvas intro text, status panel, and four wrapped toolbar rows push the whiteboard canvas almost completely below the stage fold.",
+      "evidence": "Visually confirmed in p2_e-infinite-canvas_390.png: inside the 342x576px stage, the \"Planning board\" header (top 20..172px), status panel, and 4 stacked toolbar rows (with `Delete` and `Show all` wrapping onto solo full-width bars) consume over 90% of the visible frame, leaving only a ~25px sliver of the canvas background and top card edge partially hidden behind the \"Press the stage to scroll it\" scrim so the reader cannot see the pattern on arrival.",
+      "status": "fixed",
+      "fixedBy": 458
+    },
+    {
+      "id": "v1-wd-9",
+      "review": "web-designer",
+      "severity": "medium",
+      "page": "/specimens/footer--site-footers",
+      "width": 1280,
+      "sentence": "In the Footer specimen's Link and select states card, state labels overlap the focus ring of the control below them by 1px while sitting 2px below their own control, inverting visual grouping.",
+      "evidence": "Visually confirmed in p2_s-footer_390.png, p2_s-footer_768.png, and p2_s-footer_1280.png: \"Hover held\" touches the top of Fares's blue focus ring and \"Press held\" touches the top of English's blue focus ring. Measured live inside /specimens/footer--site-footers: `.states` sets `gap: 4px` (giving `gapAboveToOwnCtrl: 2px` and `gapBelowToNextBox: 4px`), while `.is-focus` projects 5px outward (`outline: 3px; outline-offset: 2px`), producing `gapBelowToNextFocusRing: -1px` on both \"Hover held\" and \"Press held\".",
+      "status": "fixed",
+      "fixedBy": 458
+    },
+    {
+      "id": "v1-wd-10",
+      "review": "web-designer",
+      "severity": "polish",
+      "page": "/atlas",
+      "width": 1280,
+      "sentence": "The Colour area tile fills 67.6% of its 377x212px frame with pure white (mean luminance 0.874), creating a bright hotspot louder than the white primary CTA pill amidst twelve dark tiles.",
+      "evidence": "Visually confirmed in p1_atlas_390.png, p1_atlas_768.png, and p1_atlas_1280.png. Direct pixel measurement of the rendered tile images in p1_atlas_1280.png shows Colour (377x212px) at meanLum=0.874 with 67.6% near-white (>=245) pixels, vs Layout (meanLum=0.135, 0.0% white) and Typography (meanLum=0.286, 20.1% white letterforms on dark ground). Although DESIGN.md mentions three ink circles for Colour, `additive-colour--states.json` also renders three additive RGB lights on a dark surface in the same specimen; cropping the dark half or matting the CMY swatch on a dark card would keep the dark-only grid visually calm.",
+      "status": "fixed",
+      "fixedBy": 460
+    },
+    {
+      "id": "v1-wd-11",
+      "review": "web-designer",
+      "severity": "polish",
+      "page": "/about",
+      "width": 1280,
+      "sentence": "Documentation pages' right-rail Copy page button changes its label to \"Copied!\" without swapping its copy icon to a check mark, diverging from entry, decision, and exhibition pages.",
+      "evidence": "Visually confirmed in v4_copy-verify_normal.png and v4_copy-verify_reduced.png. Measured live on /atlas/components/drawer (`dataCopyState: \"copied\"`, `hasCheckSvg: true`, check SVG opacity 1 / copy SVG opacity 0, stable width 126.8px) vs /about (`text: \"Copied!\"`, `dataCopyState: null`, `hasCheckSvg: false`, copy SVG stays at opacity 1). `copy-state.ts:13` limits its selector to `[data-entry-actions] [data-blume-page-actions]`, skipping Blume's doc-page actions on /about, /agents, /licence, and area index pages.",
+      "status": "fixed",
+      "fixedBy": 460
+    },
+    {
+      "id": "v1-wd-12",
+      "review": "web-designer",
+      "severity": "polish",
+      "page": "/changelog",
+      "width": 1280,
+      "sentence": "The active Changelog area filter pill marks its pressed state only with a muted 1px inset ring on the same dark fill, missing the lighter fill and underline used by active filter pills on Variants and Galleries.",
+      "evidence": "Visually confirmed in p1_changelog_390.png, p1_changelog_768.png, and p1_changelog_1280.png: pressed `All areas` keeps the same `#2e2e2e` ground as unselected `Components` with only `box-shadow: inset 0 0 0 1px var(--fg-3)` and no underline, inconsistent with the lighter `--line-2` fill plus underline pattern used on /variants and /galleries (DESIGN.md, \"Variants\").",
+      "status": "fixed",
+      "fixedBy": 460
+    },
+    {
+      "id": "v1-wd-13",
+      "review": "web-designer",
+      "severity": "polish",
+      "page": "/specimens/wheel-picker--states",
+      "width": 1280,
+      "sentence": "The Wheel picker specimen's held focus state draws a square 0px-radius full-width outline that overhangs and contradicts the inset 8px-radius blue selection band beneath it.",
+      "evidence": "Visually confirmed in p2_s-wheel-picker_390.png, p2_s-wheel-picker_768.png, and p2_s-wheel-picker_1280.png under `Focus -> Held on` (and similarly full-bleed square row tint on `15 min` under `Hover -> Held on`): `.r.is-focus` paints a sharp 0px-radius ring touching the outer wheel walls, extending 4px horizontally past the inset `border-radius: 8px` selection band `.col::before`.",
+      "status": "fixed",
+      "fixedBy": 458
+    },
+    {
+      "id": "v1-wd-14",
+      "review": "web-designer",
+      "severity": "polish",
+      "page": "/exhibitions/liquid-glass-layer-by-layer",
+      "width": 1280,
+      "sentence": "Unselected horizontal toggle pills in Liquid Glass exhibition pieces reserve a blank 24px check-mark slot on the left, producing lopsided 40px left vs 16px right padding.",
+      "evidence": "Visually confirmed in p1_exhibition-liquid-glass_1280.png (`Backdrop`: `Plain`, `Light`) and p1_exhibition-liquid-glass-mid_1280.png (`What is glass`: `Controls and content`, `Reduce transparency`). Measured live on Piece 3: unselected horizontal pills (`pillW: 192px`) have `leftToTextPx: 40px` vs `textToRightPx: 16px` (2.5x left-heavy asymmetry) because `CheckMark.tsx:21` always renders an empty `mr-2 inline-block w-4` span even in horizontal rows where labels do not align vertically.",
+      "status": "fixed",
+      "fixedBy": 460
+    },
+    {
+      "id": "v1-wd-15",
+      "review": "web-designer",
+      "severity": "polish",
+      "page": "/exhibitions",
+      "width": 390,
+      "sentence": "At 390px, all three Exhibition cards collapse to identical 342px single-column tiles, yet the first card retains its 30px desktop lead title while the two cards beneath drop abruptly to 17px.",
+      "evidence": "Visually confirmed in p1_exhibitions_390.png: Card 1 (`Easing drawn: twelve curves you can feel`) renders its title at `--type-heading-3` (30px) while Cards 2 and 3 (`Five ways to wait`, `Liquid Glass, taken apart layer by layer`) render at `--type-lead` (17px) despite sharing the identical 342px full-width single-column layout below 48rem, because `.exhibition-tile-lead .exhibition-tile-title` is not scoped inside `@media (min-width: 48rem)` alongside `.exhibitions-lead`'s 2.2fr/1fr grid.",
+      "status": "fixed",
+      "fixedBy": 460
+    },
+    {
+      "id": "v1-mi-1",
+      "review": "make-interfaces-feel-better",
+      "severity": "medium",
+      "page": "/",
+      "width": 1280,
+      "sentence": "The search dialog's bottom fade gradient stops 8px short of the results container edge, leaving a bright un-faded strip where the last visible row is hard-chopped mid-glyph across 390, 768, and 1280px.",
+      "evidence": "Reproduced in Chromium, WebKit, and Firefox at 1280, 768, and 390px when searching 'drawer' or 'ドロワー' (search_1280_en_drawer.png, search_1280_ja.png, search_768_en_drawer.png, search_390_en_drawer.png, xeng_webkit_search_drawer.png, xeng_firefox_search_drawer.png). [data-blume-search-results] carries Tailwind p-2 (8px bottom padding) with overflow-y: auto (scrollHeight 977px > clientHeight 536px at 1280px), while ::after { position: sticky; bottom: 0; height: 32px } sticks inside the padding box 8px above the container's bottom border, so 'Notification center' (1280px) and 'Close button' (768/390px) fade and then pop back to full brightness and clip mid-line right above the filter chip divider.",
+      "status": "fixed-with-rule",
+      "fixedBy": 460,
+      "rule": {
+        "heading": "Search",
+        "test": "tests/site/search-dialog.spec.ts"
+      }
+    },
+    {
+      "id": "v1-mi-2",
+      "review": "make-interfaces-feel-better",
+      "severity": "medium",
+      "page": "/",
+      "width": 1280,
+      "sentence": "Bare-text pills and buttons across the site receive no scale(0.96) tactile press feedback because theme.css applies --press-scale only to &:active > * child elements, which plain text nodes lack.",
+      "evidence": "Measured under :active at 1280px with reducedMotion: no-preference: hero 'Search or describe a UI' (<button> wrapping svg, span, kbd) scales all three children to scale: 0.96, whereas adjacent 'Browse the Atlas' (.pill.pill-main), 'See every variant' (.pill), top bar brand/section links and 'GitHub', /galleries filter pills, entry stage 'Accessibility tree' / 'Open in a new tab' and variant tabs, /variants 'Show more', 404 section pills, and exhibition 'Play all' all compute scale: none and childScales: [].",
+      "status": "fixed",
+      "fixedBy": 460
+    },
+    {
+      "id": "v1-mi-3",
+      "review": "make-interfaces-feel-better",
+      "severity": "medium",
+      "page": "/specimens/wheel-picker--states",
+      "width": 1280,
+      "sentence": "On /specimens/wheel-picker--states, both the live keyboard focus ring and the held-on Focus sample draw a 0px-radius full-width outline that slices across the inset 8px-rounded selection band and collides with the column walls.",
+      "evidence": "Visually confirmed in Chromium, WebKit, and Firefox (specimens_wheel_picker_states_real_focus.png, specimens_wheel_picker_states_focus_card.png, xeng_webkit_wheel_focus.png, xeng_firefox_wheel_focus.png). .sp .r spans 118px of the 120px .col with border-radius: 0px and outline: 3px solid #7cb7ff; outline-offset: -3px, producing sharp 90-degree blue corners outside the 4px-inset 8px-rounded .col::before selection pill and slamming flush into the column's left and right borders.",
+      "status": "fixed",
+      "fixedBy": 458
+    },
+    {
+      "id": "v1-mi-4",
+      "review": "make-interfaces-feel-better",
+      "severity": "medium",
+      "page": "/specimens/footer--site-footers",
+      "width": 1280,
+      "sentence": "In /specimens/footer--site-footers, adjacent legal links ('Privacy', 'Terms', 'Cookies', and 'Privacy', 'Contact') have overlapping 8x44px hit areas at 390, 768, and 1280px.",
+      "evidence": "Measured identically in Chromium, WebKit, and Firefox at 1280px (and verified at 768 and 390px): .sp .links-row sets gap: 0 8px while .sp .ft a sets padding: 0 8px; margin: 0 -8px, causing adjacent bounding boxes to collide by 8x44px — in #ft-full 'Privacy' (x=792..861), 'Terms' (853..914), and 'Cookies' (906..982) overlap by 8px each, and in #ft-min 'Privacy' (470..539) overlaps 'Contact' (531..606) by 8px.",
+      "status": "fixed",
+      "fixedBy": 458
+    },
+    {
+      "id": "v1-mi-5",
+      "review": "make-interfaces-feel-better",
+      "severity": "medium",
+      "page": "/galleries",
+      "width": 1280,
+      "sentence": "Selected filter pills on /galleries, /variants, and the search dialog show zero visual change on pointer hover because their selected surface matches or overrides their hover state.",
+      "evidence": "Measured screenshot pixel diffs and computed styles at 1280px with hover: hover: on /galleries, .gallery-kinds .pill[aria-pressed='true'] ('All') stays rgb(58, 58, 58) (--line-2) at rest and on hover (restVsHoverChanged: false in Chromium, WebKit, and Firefox); on /variants, .variants-chip[aria-pressed='true'] yields restVsHoverChanged: false; in the search dialog, [data-blume-search-filters] button[aria-pressed='true'] ('All 29') also yields restVsHoverChanged: false.",
+      "status": "fixed-with-rule",
+      "fixedBy": 460,
+      "rule": {
+        "heading": "Feedback: hover, press and focus",
+        "test": "tests/site/feedback.spec.ts"
+      }
+    },
+    {
+      "id": "v1-mi-6",
+      "review": "make-interfaces-feel-better",
+      "severity": "medium",
+      "page": "/about",
+      "width": 1280,
+      "sentence": "On documentation pages (/about, /agents, /galleries, /changelog, /licence), clicking Blume's Copy page button changes the label to 'Copied!' while leaving the static copy icon unchanged with no checkmark swap or cross-fade.",
+      "evidence": "Measured and visually inspected on /about at 1280px (p3_copy_doc-about_before.png vs p3_copy_doc-about_copied_f2.png) and /galleries at 768px (inside 'On this page'): [data-blume-copy-page] has svgCount: 1, no [data-copy-check] overlay, and data-copy-state: null, because theme.css:525-560 and PageActionsRow.astro attach the checkmark cross-fade only under [data-entry-page] .entry-actions.",
+      "status": "fixed",
+      "fixedBy": 460
+    },
+    {
+      "id": "v1-mi-7",
+      "review": "make-interfaces-feel-better",
+      "severity": "medium",
+      "page": "/",
+      "width": 1280,
+      "sentence": "Live numeric counters on /, /galleries, /variants, and search dialog filter chips, plus stacked layer indices on /exhibitions/liquid-glass-layer-by-layer, omit font-variant-numeric: tabular-nums and shift horizontally as digits change.",
+      "evidence": "Measured at 1280px in Albert Sans (where proportional '1' is 4.41px vs '0' at 8.89px): on / HomeParts, toggling parts changes '0 of 5 parts tried' -> '1 of 5 parts tried' -> '2 of 5 parts tried' (font-variant-numeric: normal) and shifts 'of 5 parts tried' left by 4.49px then right by 3.97px; .gallery-status ('12 galleries' -> '3 galleries of 12'), /variants .variants-chip-count and .variants-count, search dialog chip counts ('All 29', 'Components 15'), and the vertically stacked 6..1 indices on /exhibitions/liquid-glass-layer-by-layer all compute font-variant-numeric: normal despite the site serving a custom tnum Albert Sans build.",
+      "status": "fixed-with-rule",
+      "fixedBy": 460,
+      "rule": {
+        "heading": "The browser's own surfaces",
+        "test": "tests/site/numerals.spec.ts"
+      }
+    },
+    {
+      "id": "v1-mi-8",
+      "review": "make-interfaces-feel-better",
+      "severity": "medium",
+      "page": "/specimens/infinite-canvas--whiteboard",
+      "width": 1280,
+      "sentence": "Operable controls across shared React and static specimens darken on press with filter: brightness(0.82) without including filter in transition-property, causing 1-frame snap on press and release instead of a 150ms ease.",
+      "evidence": "Measured computed styles at 1280px with reducedMotion: no-preference: interactive buttons on /specimens/infinite-canvas--whiteboard (5 buttons), /specimens/drawer--overlay ('Close'), /specimens/bulk-action-bar--parcel-list (5 controls), /specimens/data-grid--editable-records (3 buttons), /specimens/kanban-board--columns (5 cards), and /specimens/property-filter--form-and-query-line (2 buttons) combine active:brightness-[0.82] with Tailwind transition-colors (omitting filter); /specimens/floating-navbar--pill-over-page transitions translate, background-color, color while hovering/pressing via filter: brightness(1.12)/brightness(0.82); /specimens/footer--site-footers .ft a transitions background-color, color while pressing via filter: brightness(0.82).",
+      "status": "fixed",
+      "fixedBy": 459
+    },
+    {
+      "id": "v1-mi-9",
+      "review": "make-interfaces-feel-better",
+      "severity": "polish",
+      "page": "/atlas/components/drawer",
+      "width": 1280,
+      "sentence": "The entry-page Copy page icon cross-fade animates from scale: 0.6 with no blur filter instead of scale: 0.25 with blur(4px) to blur(0px).",
+      "evidence": "Measured on /atlas/components/drawer, /decisions/drawer-over-or-beside, and /exhibitions/liquid-glass-layer-by-layer (p3_copy_entry-drawer_before.png through p3_copy_entry-drawer_copied_f4.png): [data-copy-check] rests at opacity: 0; scale: 0.6; filter: none with transition: opacity 0.15s, scale 0.15s; frame 0 (p3_copy_entry-drawer_copied_f0.png) shows both sharp glyphs briefly overlapping without the blur(4px) softening or 0.25 scale specified by make-interfaces-feel-better animations.md.",
+      "status": "fixed",
+      "fixedBy": 460
+    },
+    {
+      "id": "v1-mi-10",
+      "review": "make-interfaces-feel-better",
+      "severity": "polish",
+      "page": "/variants",
+      "width": 1280,
+      "sentence": "The Area select pill on /variants drops its brightness(0.82) press shade immediately on mouse down in Chromium because theme.css applies :open darkening only to select.drawn-select and omits select.pill.",
+      "evidence": "Measured on mouse down across three engines at 1280px: select.variants-select (.pill) shows filter: brightness(0.82) in WebKit and Firefox but computes filter: none in Chromium; theme.css:503-505 declares select.drawn-select:open { filter: brightness(var(--press-brightness)); } without select.pill:open.",
+      "status": "fixed",
+      "fixedBy": 460
+    },
+    {
+      "id": "v1-mi-11",
+      "review": "make-interfaces-feel-better",
+      "severity": "polish",
+      "page": "/exhibitions",
+      "width": 1280,
+      "sentence": "Exhibition and pick key art containers omit the 1px pure-white inset image outline (oklch(1 0 0 / 0.1)), causing dark key art such as Liquid Glass to dissolve into the #000 background at its corners.",
+      "evidence": "Computed styles and visual inspection of exhibitions__1280.png, exhibitions_liquid_glass_layer_by_layer__1280.png, galleries_picks_tiles_1280.png, and galleries_picks_data_tables__1280.png: .exhibition-art and .pick-art both compute outline: none; border: 0px, leaving the #0b1033 corners of .exhibition-art-glass and .pick-art-dusk unseparated against #000.",
+      "status": "fixed",
+      "fixedBy": 460
+    },
+    {
+      "id": "v1-mi-12",
+      "review": "make-interfaces-feel-better",
+      "severity": "polish",
+      "page": "/specimens/footer--site-footers",
+      "width": 1280,
+      "sentence": "In /specimens/footer--site-footers, the 'Short page' miniature violates concentric border radius by nesting 6px-radius bars inside a 10px-radius container with 10px padding.",
+      "evidence": "Measured and visually inspected in specimens_footer_site_footers_short_card.png at 1280px (and reproduced at 768 and 390px): .sp .short has border-radius: 10px, padding: 10px, and 1px dashed border (11px inset) around .bar and .foot with border-radius: 6px, producing a 6-7px concentric mismatch (expected outer 16-17px).",
+      "status": "fixed",
+      "fixedBy": 458
+    },
+    {
+      "id": "v1-mi-13",
+      "review": "make-interfaces-feel-better",
+      "severity": "polish",
+      "page": "/changelog",
+      "width": 1280,
+      "sentence": "The 'Entries and names added' disclosure on /changelog snaps open in a single frame without a ::details-content fold transition and renders an unstyled browser marker triangle.",
+      "evidence": "Measured at 40ms intervals in Chromium at 1280px (changelog_details_open.png): details.names jumps immediately [44, 238, 238, 238, 238, 238, 238] (animatedIntermediate: false) with a tiny default browser triangle, whereas live static specimen disclosures (/specimens/footer--site-footers details.group) smoothly animate [49, 62, 85, 106, 123, 136, 144, 145] over 200ms.",
+      "status": "fixed",
+      "fixedBy": 460
+    },
+    {
+      "id": "v1-mi-14",
+      "review": "make-interfaces-feel-better",
+      "severity": "polish",
+      "page": "/systems/material-design",
+      "width": 1280,
+      "sentence": "External link pills on /systems/material-design ('Material Design 3 ↗', 'Design tokens ↗', 'Color system ↗') use symmetric 16px horizontal padding instead of trimming 2px optically on the trailing arrow side.",
+      "evidence": "Measured on /systems/material-design (systems_material_design__1280.png, systems_material_design__390.png): all three external link pills compute padding-left: 16px; padding-right: 16px because theme.css:509 only adjusts leading > svg:first-child icons to 14px and omits trailing arrow pills.",
+      "status": "fixed",
+      "fixedBy": 460
+    }
+  ]
+}

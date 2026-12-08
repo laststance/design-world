@@ -607,8 +607,8 @@
       "rank": 1,
       "top3": [
         "/atlas/pages/product-page",
-        "/atlas/pages/shopping-cart-page",
-        "/atlas/pages/product-listing-page"
+        "/atlas/pages/product-listing-page",
+        "/atlas/pages/shopping-cart-page"
       ],
       "hit": true
     },
@@ -908,7 +908,7 @@
       "top3": [
         "/atlas/typography/web-font",
         "/atlas/typography/typeface",
-        "/atlas/components/progress-bar"
+        "/atlas/accessibility/page-title"
       ],
       "hit": true
     },
