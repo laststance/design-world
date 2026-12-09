@@ -38,6 +38,28 @@ vi.stubGlobal(
   },
 )
 
+// happy-dom's ResizeObserver never reports either. A browser reports an observed box's size once it has laid out the
+// page, and the stage makes its frame only once its view is measured: here every observed box is a laptop's view of
+// 1024px from the moment it is observed
+vi.stubGlobal(
+  'ResizeObserver',
+  class {
+    readonly #report: (entries: readonly object[]) => void
+
+    constructor(report: (entries: readonly object[]) => void) {
+      this.#report = report
+    }
+
+    observe(target: Element): void {
+      this.#report([{ contentRect: { width: 1024 }, target }])
+    }
+
+    disconnect(): void {
+      // Nothing is watched beyond the one report
+    }
+  },
+)
+
 // happy-dom loads no frame: it prints one "Iframe page loading is disabled" line for each frame the stage creates, on a
 // console of its own that these tests neither read nor judge
 /** The roots the tests mounted, taken down after each test: a root left mounted keeps its listeners and timers. */

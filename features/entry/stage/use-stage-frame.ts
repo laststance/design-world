@@ -72,19 +72,25 @@ function tokenOf(state: FrameState): string | null {
  * The stage calls it while it renders, with the variant on the stage, whether it waits for Play, and the refs of the
  * frame and of the "Operate the specimen" button, which the stage attaches.
  *
- * @param input - The variant on the stage, its specimen page's address, whether the frame waits for Play, the view's
- * id, and the two refs.
+ * @param input - The variant on the stage, its specimen page's address, whether the frame waits for Play, whether the
+ * view is measured, the view's id, and the two refs.
  * @returns The frame's state and address, whether the reader is in, and the four actions.
  *
  * @example
  * ```ts
- * const frame = useStageFrame({ variantId: 'drawer--overlay', specimenAddress: '/specimens/drawer--overlay', isWaitingForPlay: false, viewId: 'drawer-stage-view', frameRef, operateRef })
+ * const frame = useStageFrame({ variantId: 'drawer--overlay', specimenAddress: '/specimens/drawer--overlay', isWaitingForPlay: false, isViewMeasured: true, viewId: 'drawer-stage-view', frameRef, operateRef })
  * ```
  */
 export function useStageFrame(input: {
   readonly variantId: string | undefined
   readonly specimenAddress: string | undefined
   readonly isWaitingForPlay: boolean
+  /**
+   * Whether the stage's view has been measured: the frame waits for it, since its size follows the view's width and no
+   * observer of the page's sizes may run while it loads (Firefox lays a loading page of a frame out early on every
+   * turn of one, #542).
+   */
+  readonly isViewMeasured: boolean
   /** The id of the stage's view, which holds the frame. */
   readonly viewId: string
   /** The ref the stage attaches to the `<iframe>`. */
@@ -95,11 +101,18 @@ export function useStageFrame(input: {
   const [state, dispatch] = useReducer(frameReducer, { phase: 'idle' })
   const [attempt, setAttempt] = useState(0)
   const [entered, setEntered] = useState(false)
-  const { variantId, isWaitingForPlay, viewId, frameRef, operateRef } = input
+  const {
+    variantId,
+    isWaitingForPlay,
+    isViewMeasured,
+    viewId,
+    frameRef,
+    operateRef,
+  } = input
 
   useEffect(() => {
-    // No frame without a variant, or while the stage waits for Play
-    if (variantId === undefined || isWaitingForPlay) {
+    // No frame without a variant, while the stage waits for Play, or before its view is measured
+    if (variantId === undefined || isWaitingForPlay || !isViewMeasured) {
       dispatch({ type: 'stop' })
       return undefined
     }
@@ -118,7 +131,7 @@ export function useStageFrame(input: {
     return afterSeenTime({ page: document, part }, READY_TIMEOUT_MS, () => {
       dispatch({ type: 'timeout', token })
     })
-  }, [variantId, isWaitingForPlay, attempt, viewId])
+  }, [variantId, isWaitingForPlay, isViewMeasured, attempt, viewId])
 
   const activeToken = tokenOf(state)
   // A history-restored frame in WebKit can start at about:blank on mount and load an earlier visit's document later

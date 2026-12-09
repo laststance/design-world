@@ -12,6 +12,8 @@ interface StageBarProps {
   readonly selected: StageVariantView
   /** Whether the view shows the accessibility tree instead of the picture. */
   readonly isTreeShown: boolean
+  /** Whether the stage's frame is loading its specimen page: no observer of the page's sizes runs meanwhile (#542). */
+  readonly isFrameLoading: boolean
   readonly onSelect: (variantId: string) => void
   readonly onToggleTree: () => void
 }
@@ -31,20 +33,26 @@ interface StageBarProps {
  *
  * @example
  * ```tsx
- * <StageBar isTreeShown={false} onSelect={select} onToggleTree={toggle} selected={selected} view={view} />
+ * <StageBar isFrameLoading={false} isTreeShown={false} onSelect={select} onToggleTree={toggle} selected={selected} view={view} />
  * ```
  */
 export function StageBar({
   view,
   selected,
   isTreeShown,
+  isFrameLoading,
   onSelect,
   onToggleTree,
 }: StageBarProps): ReactElement {
   return (
     <div className="stage-bar">
       {view.variants.length > 1 ? (
-        <VariantTabs onSelect={onSelect} selected={selected} view={view} />
+        <VariantTabs
+          isFrameLoading={isFrameLoading}
+          onSelect={onSelect}
+          selected={selected}
+          view={view}
+        />
       ) : (
         <p
           className="stage-single"
@@ -92,16 +100,24 @@ export function StageBar({
  * the address from the first paint. Tabs that do not fit the stage's width stay in one row that scrolls inside its own
  * track ({@link useScrollingTabs} marks which side holds more and brings the selected tab into view).
  *
- * @param props - The view, the variant on the stage and how to show another.
+ * @param props - The view, the variant on the stage, whether its frame is loading and how to show another.
  * @returns The tab list.
  */
 function VariantTabs({
   view,
   selected,
+  isFrameLoading,
   onSelect,
-}: Pick<StageBarProps, 'view' | 'selected' | 'onSelect'>): ReactElement {
+}: Pick<
+  StageBarProps,
+  'view' | 'selected' | 'isFrameLoading' | 'onSelect'
+>): ReactElement {
   const tabList = useRef<HTMLDivElement>(null)
-  const { counts, step } = useScrollingTabs(tabList, selected.id)
+  const { counts, step } = useScrollingTabs(
+    tabList,
+    selected.id,
+    isFrameLoading,
+  )
 
   const onKeyDown = (
     event: KeyboardEvent<HTMLButtonElement>,
