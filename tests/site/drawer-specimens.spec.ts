@@ -379,7 +379,8 @@ test.describe(
         // Arrange
         await openSpecimen(page, id, 'closed')
         const opener = page.locator('#file-budget-sheet')
-        const row = await boxOf(page.locator('li', { has: opener }))
+        const rowItem = page.locator('li', { has: opener })
+        const row = await boxOf(rowItem)
         // The far end of the row, where the row has no words: the stretched button is the target there too
         const endOfRow = {
           x: row.x + row.width - 8,
@@ -395,9 +396,11 @@ test.describe(
         expect(rest).toBe(0)
         await expect.poll(async () => shadeOf(opener)).toBeCloseTo(0.05, 2)
         expect(await afterStyleOf(opener, 'cursor')).toBe('pointer')
-        expect(await filterOf(opener)).toBe('none')
+        expect(await filterOf(rowItem)).toBe('none')
         await page.mouse.down()
-        await expect.poll(async () => filterOf(opener)).toBe('brightness(0.82)')
+        await expect
+          .poll(async () => filterOf(rowItem))
+          .toBe('brightness(0.82)')
       })
 
       test(`a press on a row of ${id} shows its stronger shade at once for a reader who asked for less motion`, async ({
@@ -407,15 +410,16 @@ test.describe(
         await page.emulateMedia({ reducedMotion: 'reduce' })
         await openSpecimen(page, id, 'closed')
         const opener = page.locator('#file-budget-sheet')
-        const row = await boxOf(page.locator('li', { has: opener }))
+        const rowItem = page.locator('li', { has: opener })
+        const row = await boxOf(rowItem)
 
         // Act
         await page.mouse.move(row.x + row.width - 8, row.y + row.height / 2)
         await page.mouse.down()
 
         // Assert
-        expect(await filterOf(opener)).toBe('brightness(0.82)')
-        expect((await transitionOf(opener)).duration).toBe('0s')
+        expect(await filterOf(rowItem)).toBe('brightness(0.82)')
+        expect((await transitionOf(rowItem)).duration).toBe('0s')
         expect(await afterStyleOf(opener, 'transition-duration')).toBe('0s')
       })
 
@@ -481,7 +485,8 @@ test.describe(
       await page.emulateMedia({ reducedMotion: 'reduce' })
       await openSpecimen(page, 'drawer--push', 'closed')
       const opener = page.locator('#file-budget-sheet')
-      const row = await boxOf(page.locator('li', { has: opener }))
+      const rowItem = page.locator('li', { has: opener })
+      const row = await boxOf(rowItem)
       const sample = (id: string): Locator =>
         page.locator(`[data-sample="${id}"]`)
 
@@ -495,10 +500,10 @@ test.describe(
       }
       await page.mouse.move(row.x + row.width - 8, row.y + row.height / 2)
       const liveHover = await shadeOf(opener)
-      const liveHoverFilter = await filterOf(opener)
+      const liveHoverFilter = await filterOf(rowItem)
       await page.mouse.down()
       const livePress = await shadeOf(opener)
-      const livePressFilter = await filterOf(opener)
+      const livePressFilter = await filterOf(rowItem)
 
       // Assert
       expect(liveHover).toBeCloseTo(0.05, 2)

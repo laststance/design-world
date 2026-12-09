@@ -627,9 +627,14 @@ test.describe('the navigation rail', () => {
     await openSpecimen(page, '/specimens/navigation-rail--workspace')
 
     // Act
-    const widths = await page.evaluate(
+    const reading = await page.evaluate(
       async () =>
-        new Promise<number[]>((resolve) => {
+        new Promise<{
+          before: number
+          after: number
+          settled: number
+          collapsedClassApplied: boolean
+        }>((resolve) => {
           const window = document.querySelector(
             'nav[aria-label="Main"]',
           )?.parentElement
@@ -638,7 +643,12 @@ test.describe('the navigation rail', () => {
             Math.round(window?.getBoundingClientRect().width ?? 0)
           // The page has no Menu button
           if (!(menu instanceof HTMLElement)) {
-            resolve([])
+            resolve({
+              before: 0,
+              after: 0,
+              settled: 0,
+              collapsedClassApplied: false,
+            })
             return
           }
           menu.click()
@@ -653,10 +663,15 @@ test.describe('the navigation rail', () => {
               requestAnimationFrame(pressAgain)
               return
             }
-            menu.click()
-            // The press is drawn by the page's own update, after this task: the width one frame later is where the turned
-            // move goes on from, and a jump to either form shows there
-            requestAnimationFrame(() => {
+            // Observe the rail window's class change so we read `after` on the exact microtask React applies `w-20`:
+            // a non-retargeting jump snaps to 80px immediately, whereas a retargeted CSS transition starts from `before`
+            // without being skewed by CSS reversing shortening over a slow WebKit animation frame
+            const observer = new MutationObserver(() => {
+              // Ignore unrelated class updates until React switches the window to the collapsed class
+              if (!window?.classList.contains('w-20')) {
+                return
+              }
+              observer.disconnect()
               const after = read()
               // The turned move is over when every transition of the page has ended, whatever the clock says
               requestAnimationFrame(() => {
@@ -665,19 +680,33 @@ test.describe('the navigation rail', () => {
                     .getAnimations()
                     .map(async (animation) => animation.finished),
                 ).then(() => {
-                  resolve([before, after, read()])
+                  resolve({
+                    before,
+                    after,
+                    settled: read(),
+                    collapsedClassApplied: true,
+                  })
                 })
               })
             })
+            // Observe the rail window when it exists so the collapsed class update is caught on its own microtask
+            if (window !== null && window !== undefined) {
+              observer.observe(window, {
+                attributes: true,
+                attributeFilter: ['class'],
+              })
+            }
+            menu.click()
           }
           requestAnimationFrame(pressAgain)
         }),
     )
 
     // Assert
-    const [before = 0, after = 0, settled = 0] = widths
-    // It was at least half of the way out, did not jump to either form at the second press (one frame later it stood within
-    // 24px of where it was), and ended collapsed
+    const { before, after, settled, collapsedClassApplied } = reading
+    // It was at least half of the way out, applied the collapsed class and retargeted from where it stood without jumping to
+    // either form, and ended collapsed
+    expect(collapsedClassApplied).toBe(true)
     expect(before).toBeGreaterThanOrEqual(152)
     expect(before).toBeLessThan(224)
     expect(Math.abs(after - before)).toBeLessThanOrEqual(24)

@@ -78,7 +78,8 @@ export const PINNED_CARD_CLASS = {
   hover: 'border-white/30 bg-neutral-800',
   focus:
     'border-white/10 bg-neutral-900 outline-2 outline-offset-2 outline-white',
-  press: 'border-white/30 bg-neutral-800 brightness-[0.82]',
+  press:
+    'border-white/10 bg-neutral-900 [@media(hover:hover)]:border-white/30 [@media(hover:hover)]:bg-neutral-800 brightness-[0.82]',
   disabled: 'border-dashed border-white/10 bg-neutral-900 text-neutral-300',
   dragging: 'border-dashed border-white/10 bg-neutral-900 opacity-70',
   dropped: 'border-emerald-400 bg-emerald-950',

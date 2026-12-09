@@ -992,9 +992,12 @@ for (const { width, height, address, area, entry } of [
       await bandAt(18),
       await bandAt(atlasBox.height - 2),
     ]
+    const scrollBefore = await tree.evaluate((element) => element.scrollTop)
+    // Scroll within the Atlas group so its sticky summary stays pinned (scrolling past the end of Atlas unsticks it by design)
     await tree.evaluate((element) => {
-      element.scrollBy(0, 2500)
+      element.scrollBy(0, 240)
     })
+    const scrollAfter = await tree.evaluate((element) => element.scrollTop)
     const decisionsAfter = await boxOf(decisions)
     const atlasAfter = await boxOf(atlasName)
 
@@ -1008,6 +1011,7 @@ for (const { width, height, address, area, entry } of [
     expect(sectionsBox.x + sectionsBox.width).toBeLessThanOrEqual(treeBox.x)
     expect(sectionsBox.y).toBeLessThan(treeBox.y + treeBox.height)
     // The sections and the names stand still while the tree scrolls, and the menu's own box does not scroll
+    expect(scrollAfter).toBeGreaterThan(scrollBefore)
     expect(decisionsAfter).toEqual(decisionsBefore)
     expect(atlasAfter.y).toBe(atlasBox.y)
     expect(await menu.evaluate((element) => element.scrollTop)).toBe(0)

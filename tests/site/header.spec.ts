@@ -98,51 +98,58 @@ test('the top bar has the site name, the search field and a GitHub link, and no 
   await expect(page.getByRole('button', { name: /theme/iu })).toHaveCount(0)
 })
 
-test('the top bar holds the site’s name, the search field with the key that opens it at its end, ⌘K on an Apple device and Ctrl K on any other, and a dark grey "GitHub" pill', async ({
-  page,
-}) => {
-  // Arrange
-  await page.setViewportSize({ width: 1440, height: 900 })
-  const header = page.locator('[data-blume-header]')
-  const searchField = header.getByRole('button', { name: 'Search' })
-  const keyAtTheFieldsEnd = async (): Promise<string> =>
-    searchField.evaluate((field) => {
-      const hint = getComputedStyle(field, '::after')
-      return [hint.content, hint.position, hint.opacity, hint.visibility].join(
-        ' | ',
-      )
-    })
+test(
+  'the top bar holds the site’s name, the search field with the key that opens it at its end, ⌘K on an Apple device and Ctrl K on any other, and a dark grey "GitHub" pill',
+  { tag: '@desktop' },
+  async ({ page }) => {
+    // Arrange
+    await page.setViewportSize({ width: 1440, height: 900 })
+    const header = page.locator('[data-blume-header]')
+    const searchField = header.getByRole('button', { name: 'Search' })
+    const keyAtTheFieldsEnd = async (): Promise<string> =>
+      searchField.evaluate((field) => {
+        const hint = getComputedStyle(field, '::after')
+        return [
+          hint.content,
+          hint.position,
+          hint.opacity,
+          hint.visibility,
+        ].join(' | ')
+      })
 
-  // Act
-  await page.addInitScript(() => {
-    Object.defineProperty(navigator, 'platform', {
-      configurable: true,
-      get: () => 'MacIntel',
+    // Act
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'platform', {
+        configurable: true,
+        get: () => 'MacIntel',
+      })
     })
-  })
-  await page.goto('/')
-  const keyOnAnAppleDevice = await keyAtTheFieldsEnd()
-  await page.addInitScript(() => {
-    Object.defineProperty(navigator, 'platform', {
-      configurable: true,
-      get: () => 'Win32',
+    await page.goto('/')
+    const keyOnAnAppleDevice = await keyAtTheFieldsEnd()
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'platform', {
+        configurable: true,
+        get: () => 'Win32',
+      })
     })
-  })
-  await page.goto('/')
-  await expect(searchField).toHaveAttribute('data-blume-tooltip', /Ctrl K/u)
-  const keyOnAnyOtherDevice = await keyAtTheFieldsEnd()
+    await page.goto('/')
+    await expect(searchField).toHaveAttribute('data-blume-tooltip', /Ctrl K/u)
+    const keyOnAnyOtherDevice = await keyAtTheFieldsEnd()
 
-  // Assert
-  expect([keyOnAnAppleDevice, keyOnAnyOtherDevice]).toEqual([
-    '"⌘K" | static | 1 | visible',
-    '"Ctrl K" | static | 1 | visible',
-  ])
-  await expect(header.getByRole('link', { name: 'Design World' })).toBeVisible()
-  await expect(header.getByRole('link', { name: 'GitHub' })).toHaveCSS(
-    'background-color',
-    'rgb(46, 46, 46)',
-  )
-})
+    // Assert
+    expect([keyOnAnAppleDevice, keyOnAnyOtherDevice]).toEqual([
+      '"⌘K" | static | 1 | visible',
+      '"Ctrl K" | static | 1 | visible',
+    ])
+    await expect(
+      header.getByRole('link', { name: 'Design World' }),
+    ).toBeVisible()
+    await expect(header.getByRole('link', { name: 'GitHub' })).toHaveCSS(
+      'background-color',
+      'rgb(46, 46, 46)',
+    )
+  },
+)
 
 test('the search field says that it takes a description: its name at 390, and its name as its word, whole beside the key, at 768 and 1280', async ({
   page,

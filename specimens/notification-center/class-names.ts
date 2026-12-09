@@ -8,7 +8,7 @@ export const NOTIFICATIONS_PAGE_CLASS = 'flex flex-col gap-4 px-4 py-5 md:px-8'
 
 /** The app window: a rail at the left and the content beside it, sized so that the heading and the window fit together. */
 export const APP_WINDOW_CLASS =
-  'relative flex h-[min(32rem,calc(100dvh-7.5rem))] min-h-[24rem] overflow-hidden rounded-[28px] border border-white/10 bg-neutral-900'
+  'relative flex h-[min(32rem,calc(100dvh-7.5rem))] min-h-[24rem] overflow-clip rounded-[28px] border border-white/10 bg-neutral-900'
 
 /** The rail: 72 px wide, the bell at its lower end. */
 export const RAIL_CLASS =

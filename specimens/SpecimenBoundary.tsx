@@ -26,6 +26,43 @@ const RELOAD_STORAGE_PREFIX = 'design-world:stale-module-reload:'
 const RELOAD_COOLDOWN_MS = 30_000
 
 /**
+ * Delay before triggering an automatic stale-module reload. WebKit aborts in-flight dynamic imports when the reader
+ * navigates to another page, rejecting with a stale-module error milliseconds before the outgoing navigation commits;
+ * deferring briefly and cancelling on `beforeunload`, `pagehide`, `astro:before-preparation` or unmount stops a reload
+ * from hijacking the new navigation.
+ */
+const RELOAD_DEFER_MS = 250
+
+/** Whether this document is currently navigating away, updated by page lifecycle listeners. */
+let isLeavingPage = false
+
+/** Whether the page-leaving lifecycle listeners have been installed on the current window. */
+let hasLeavingListeners = false
+
+/**
+ * Installs one-time listeners that record when the document starts navigating away so an aborted lazy import during
+ * navigation never triggers a stale-module reload that hijacks the outgoing page load.
+ */
+function ensureLeavingListeners(): void {
+  // Install once in browser environments; SSR has no window or document
+  if (hasLeavingListeners || typeof window === 'undefined') {
+    return
+  }
+  hasLeavingListeners = true
+  const markLeaving = (): void => {
+    isLeavingPage = true
+  }
+  const clearLeaving = (): void => {
+    isLeavingPage = false
+  }
+  window.addEventListener('beforeunload', markLeaving)
+  window.addEventListener('pagehide', markLeaving)
+  window.addEventListener('pageshow', clearLeaving)
+  document.addEventListener('astro:before-preparation', markLeaving)
+  document.addEventListener('astro:page-load', clearLeaving)
+}
+
+/**
  * Says whether an error thrown while rendering or lazily loading a specimen looks like a stale dynamic-import chunk
  * failure from a deploy skew rather than a runtime bug inside the specimen.
  *
@@ -122,6 +159,28 @@ export class SpecimenBoundary extends Component<
 > {
   override readonly state: SpecimenBoundaryState = { hasFailed: false }
 
+  /** Pending timer for a deferred stale-module reload, cancelled on unmount or navigation. */
+  private reloadTimer: number | null = null
+
+  /**
+   * Installs the one-time navigation lifecycle listeners when the boundary mounts in a browser so outgoing navigations
+   * are already marked before any lazy specimen chunk is aborted.
+   */
+  override componentDidMount(): void {
+    ensureLeavingListeners()
+  }
+
+  /**
+   * Cancels any pending automatic stale-module reload when the boundary unmounts (for example during an Astro page swap).
+   */
+  override componentWillUnmount(): void {
+    // Clear any deferred reload timer so an unmounted boundary never reloads the next page
+    if (this.reloadTimer !== null && typeof window !== 'undefined') {
+      window.clearTimeout(this.reloadTimer)
+      this.reloadTimer = null
+    }
+  }
+
   /**
    * Remembers that the specimen failed. React calls it when anything inside throws.
    *
@@ -132,15 +191,30 @@ export class SpecimenBoundary extends Component<
   }
 
   /**
-   * Recovers once from a stale dynamic module chunk failure after a deploy, guarded against reload loops. React calls
-   * it after a descendant throws.
+   * Recovers once from a stale dynamic module chunk failure after a deploy, guarded against reload loops and outgoing
+   * navigations. React calls it after a descendant throws.
    *
    * @param error - The error thrown while loading or rendering the specimen.
    */
   override componentDidCatch(error: Error): void {
-    // Reload once in the browser when a lazy specimen chunk disappeared during a deploy
-    if (typeof window !== 'undefined' && isStaleModuleError(error)) {
-      tryReloadOnceForStaleModule(window)
+    // Reload once in the browser when a lazy specimen chunk disappeared during a deploy, unless navigating away
+    if (
+      typeof window !== 'undefined' &&
+      isStaleModuleError(error) &&
+      !isLeavingPage
+    ) {
+      ensureLeavingListeners()
+      // Cancel any earlier timer before scheduling a fresh deferred reload
+      if (this.reloadTimer !== null) {
+        window.clearTimeout(this.reloadTimer)
+      }
+      this.reloadTimer = window.setTimeout(() => {
+        this.reloadTimer = null
+        // Skip the reload if the page started navigating away while waiting
+        if (!isLeavingPage) {
+          tryReloadOnceForStaleModule(window)
+        }
+      }, RELOAD_DEFER_MS)
     }
   }
 

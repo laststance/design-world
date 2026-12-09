@@ -85,7 +85,8 @@ export const PINNED_DIALOG_BUTTON_CLASS: Readonly<
     hover: 'border-white/15 bg-white/10 text-neutral-100',
     focus:
       'border-white/15 bg-white/5 text-neutral-100 outline-2 outline-offset-2 outline-white',
-    press: 'border-white/15 bg-white/10 text-neutral-100 brightness-[0.82]',
+    press:
+      'border-white/15 bg-white/5 [@media(hover:hover)]:bg-white/10 text-neutral-100 brightness-[0.82]',
     disabled: 'border-dashed border-white/15 bg-transparent text-neutral-400',
   },
   strong: {

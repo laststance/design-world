@@ -36,7 +36,8 @@ export const PINNED_CHOOSE_CLASS = {
   rest: 'border-white/30 bg-white/10',
   hover: 'border-white/60 bg-white/20',
   focus: 'border-white/30 bg-white/10 outline-2 outline-offset-2 outline-white',
-  press: 'border-white/60 bg-white/20 brightness-[0.82]',
+  press:
+    'border-white/30 bg-white/10 [@media(hover:hover)]:border-white/60 [@media(hover:hover)]:bg-white/20 brightness-[0.82]',
 } as const
 
 /** The list of rows. */

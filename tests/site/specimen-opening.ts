@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test'
 
 import { runInPage } from './run-in-page.ts'
+import { isClippedToNothing } from './specimen-fit.ts'
 
 /**
  * The read of how a specimen page opens (`DESIGN.md`, "Specimens: feedback, motion and states", the rules "A specimen page
@@ -69,6 +70,35 @@ function unmarkedParagraphAfter(heading: Element): Element | null {
 }
 
 /**
+ * Extends `lines` with the horizontal span of each visible character in one text node.
+ *
+ * @param node - A text node inside a measured paragraph.
+ * @param lines - Line buckets keyed by vertical row.
+ */
+function addTextNodeLines(
+  node: Node,
+  lines: Map<number, { left: number; right: number }>,
+): void {
+  const range = document.createRange()
+  const text = node.textContent ?? ''
+  // Each letter's box joins the line that its top stands on
+  for (let index = 0; index < text.length; index += 1) {
+    range.setStart(node, index)
+    range.setEnd(node, index + 1)
+    const box = range.getBoundingClientRect()
+    // A letter with no box, a space at the end of a line, joins no line
+    if (box.width > 0) {
+      const key = Math.round(box.top / 6)
+      const line = lines.get(key)
+      lines.set(key, {
+        left: Math.min(line?.left ?? box.left, box.left),
+        right: Math.max(line?.right ?? box.right, box.right),
+      })
+    }
+  }
+}
+
+/**
  * Measures the widest line of a paragraph from the boxes of its letters, so that a block wider than its words (a paragraph
  * that stands in a wide column) is judged by the line it holds.
  *
@@ -80,21 +110,12 @@ function widestLineOf(paragraph: Element): number {
   const walker = document.createTreeWalker(paragraph, NodeFilter.SHOW_TEXT)
   // Each text node of the paragraph, letter by letter
   for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
-    const range = document.createRange()
-    // Each letter's box joins the line that its top stands on
-    for (let index = 0; index < (node.textContent ?? '').length; index += 1) {
-      range.setStart(node, index)
-      range.setEnd(node, index + 1)
-      const box = range.getBoundingClientRect()
-      const key = Math.round(box.top / 6)
-      const line = lines.get(key)
-      // A letter with no box, a space at the end of a line, joins no line
-      if (box.width > 0) {
-        lines.set(key, {
-          left: Math.min(line?.left ?? box.left, box.left),
-          right: Math.max(line?.right ?? box.right, box.right),
-        })
-      }
+    // Skip text clipped to nothing (sr-only): Firefox measures unclipped nowrap rects for it
+    if (
+      node.parentElement === null ||
+      !isClippedToNothing(node.parentElement)
+    ) {
+      addTextNodeLines(node, lines)
     }
   }
   return Math.round(
@@ -142,8 +163,10 @@ export function readOpening(): Opening {
 
 /** Every function that the read needs in the page: {@link fromPage} sends the source of each. */
 const PAGE_FUNCTIONS: readonly ((...args: never[]) => unknown)[] = [
+  isClippedToNothing,
   isShown,
   unmarkedParagraphAfter,
+  addTextNodeLines,
   widestLineOf,
   readOpening,
 ]

@@ -47,7 +47,7 @@ export function FileList({
       <ul className="mt-4 divide-y divide-white/10 border-y border-white/10">
         {SAMPLE_FILES.map((file) => (
           <li
-            className="relative flex items-center gap-4 px-2 py-3 data-active:bg-white/[0.07]"
+            className="relative flex items-center gap-4 px-2 py-3 data-active:bg-white/[0.07] has-[[data-row-opener]:active]:brightness-[0.82] motion-safe:transition-[filter] motion-safe:duration-150"
             data-active={file.id === activeFileId ? '' : undefined}
             key={file.id}
           >

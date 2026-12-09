@@ -273,7 +273,8 @@ function checkCorner(
   if (radii.holder <= 0.5 || radii.held <= 0.5) {
     return null
   }
-  const isConcentric = gap < radii.holder
+  // A tenth of a pixel keeps Gecko's 1/60px layout rounding (5.99998px vs 6px) from tripping the concentric boundary
+  const isConcentric = gap < radii.holder - 0.1
   const limit = isConcentric
     ? Math.max(radii.holder - gap, 2)
     : radii.holder - 0.5

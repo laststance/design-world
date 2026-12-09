@@ -108,9 +108,11 @@ export default function BellRailPanel({
           <nav aria-label="Workspace" className={RAIL_CLASS}>
             <Popover.Root
               modal={false}
-              onOpenChange={(open) => {
-                // While the settings dialog is over the panel, a press or a key aimed at the dialog is not the panel's
+              onOpenChange={(open, eventDetails) => {
+                // While the settings dialog is over the panel, cancel the popover's dismiss and let Escape propagate to the dialog
                 if (!open && isSettingsOpen) {
+                  eventDetails.cancel()
+                  eventDetails.allowPropagation()
                   return
                 }
                 setIsOpen(open)

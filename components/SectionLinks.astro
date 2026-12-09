@@ -140,6 +140,8 @@ const listStyle = menuSectionColumnsStyle(links.length, variant)
   @media (min-width: 40rem) {
     .menu ul {
       grid-template-columns: repeat(var(--menu-columns, 4), minmax(0, 1fr));
+      /* 4px column gap divides the 724px tablet track into exact 178px integer columns so WebKit's 1/64-px LayoutUnit never clips at 3x DPR. */
+      column-gap: var(--space-4);
     }
 
     .menu a {

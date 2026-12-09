@@ -51,6 +51,7 @@ export function PanelFileList({
           aria-expanded={panel.isOpen && panel.file.id === file.id}
           aria-haspopup={opensDialog ? 'dialog' : undefined}
           className={ROW_OPENER_CLASS}
+          data-row-opener=""
           id={rowIdOf(file.id)}
           onClick={() => {
             onOpen(file.id)

@@ -37,20 +37,7 @@
         <i class="hp-streak hp-s3"></i>
         <i class="hp-streak hp-s4"></i>
         <i class="hp-streak hp-s5"></i>
-        <svg class="hp-grain" focusable="false">
-          <filter id="hp-noise">
-            <feTurbulence
-              type="fractalNoise"
-              baseFrequency="0.9"
-              numOctaves="2"
-              stitchTiles="stitch"
-            />
-            <feColorMatrix
-              values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.6 0"
-            />
-          </filter>
-          <rect width="100%" height="100%" filter="url(#hp-noise)" />
-        </svg>
+        <i class="hp-grain"></i>
       </div>
       <div class="hp-copy">
         <h1 class="hp-title" id="hp-title">Open anything in one keystroke.</h1>
@@ -470,11 +457,12 @@
     inset: 0;
     background: linear-gradient(rgba(6, 6, 8, 0.6), rgba(6, 6, 8, 0.5));
   }
+  /* A 160px repeating noise tile paints once instead of running feTurbulence over the whole 3x-DPR hero box */
   .hp-grain {
     position: absolute;
     inset: 0;
-    width: 100%;
-    height: 100%;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 160px 160px;
     opacity: 0.35;
     mix-blend-mode: overlay;
   }

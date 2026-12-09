@@ -58,7 +58,8 @@ export const ACTION_CLASS =
 export const PINNED_ACTION_CLASS = {
   rest: 'border-white/20 bg-white/5',
   hover: 'border-white/20 bg-white/10',
-  press: 'border-white/20 bg-white/10 brightness-[0.82]',
+  press:
+    'border-white/20 bg-white/5 [@media(hover:hover)]:bg-white/10 brightness-[0.82]',
 } as const
 
 /** The list of chips. */

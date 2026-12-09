@@ -682,6 +682,75 @@ function measureInPage(
     }
   }
 
+  /** Measures a cell block at pixel precision. */
+  const hitOfBlock = (
+    block: Block,
+    isOn: IsOn,
+    ownRects: DOMRect[],
+  ): Rectangle => {
+    const edges = edgesOf(block, isOn, ownRects)
+    return rounded({
+      x: edges.left,
+      y: edges.top,
+      width: edges.right - edges.left,
+      height: edges.bottom - edges.top,
+    })
+  }
+
+  /** Lists candidate sub-blocks trimming outer columns or rows from the axis that already meets the minimum. */
+  const trimmedBlocksOf = (block: Block, initial: Rectangle): Block[] => {
+    const minCells = Math.ceil(minimum / CELL)
+    const widthCells = block.right - block.left + 1
+    const heightCells = block.bottom - block.top + 1
+    const candidates: Block[] = []
+    // Drop outer columns when a wide block lost height at a curved left/right end
+    if (initial.height < minimum && initial.width >= minimum) {
+      // Try trimming 1..excess columns from either end
+      for (let drop = 1; drop <= widthCells - minCells; drop += 1) {
+        candidates.push(
+          { ...block, right: block.right - drop },
+          { ...block, left: block.left + drop },
+        )
+      }
+    }
+    // Drop outer rows when a tall block lost width at a curved top/bottom end
+    if (initial.width < minimum && initial.height >= minimum) {
+      // Try trimming 1..excess rows from either end
+      for (let drop = 1; drop <= heightCells - minCells; drop += 1) {
+        candidates.push(
+          { ...block, bottom: block.bottom - drop },
+          { ...block, top: block.top + drop },
+        )
+      }
+    }
+    return candidates
+  }
+
+  /**
+   * Trims outer cells from the wide axis of a coarse block when one corner cell clipped by a rounded ancestor
+   * (such as a capsule track) pulled the other axis under the minimum, keeping only a pixel-verified rectangle.
+   */
+  const fitCornerTrimmed = (
+    block: Block,
+    initial: Rectangle,
+    isOn: IsOn,
+    ownRects: DOMRect[],
+  ): Rectangle => {
+    // Only retry when the block failed pixel precision on one axis
+    if (initial.width >= minimum && initial.height >= minimum) {
+      return initial
+    }
+    // Accept the first trimmed sub-block whose exact pixel edges reach the minimum on both axes
+    for (const candidate of trimmedBlocksOf(block, initial)) {
+      const trimmed = hitOfBlock(candidate, isOn, ownRects)
+      // Return as soon as a solid pixel-verified rectangle reaches the minimum each way
+      if (trimmed.width >= minimum && trimmed.height >= minimum) {
+        return trimmed
+      }
+    }
+    return initial
+  }
+
   /** Measures one target, or answers `null` when no finger can press it. */
   const measure = (target: Element): HitArea | null => {
     // A target that no finger can press is no target
@@ -723,13 +792,13 @@ function measureInPage(
         isEnough: false,
       }
     }
-    const edges = edgesOf(bestRectangleOf(cells, found), isOn, ownRects)
-    const hit = rounded({
-      x: edges.left,
-      y: edges.top,
-      width: edges.right - edges.left,
-      height: edges.bottom - edges.top,
-    })
+    const bestBlock = bestRectangleOf(cells, found)
+    const hit = fitCornerTrimmed(
+      bestBlock,
+      hitOfBlock(bestBlock, isOn, ownRects),
+      isOn,
+      ownRects,
+    )
     return {
       target: describe(target),
       box,

@@ -78,9 +78,12 @@ for (const width of WIDTHS) {
         // The rule under the row before the last one lies on the last row's top edge, so the read starts a pixel inside it
         const from = lastRow.getBoundingClientRect().top + scrollY + 1
         const to = pager.getBoundingClientRect().top + scrollY
-        // A rule is a border of at least 1px that is drawn
-        const isRule = (width: string, style: string): boolean =>
-          parseFloat(width) >= 1 && style === 'solid'
+        // A rule is a visible border of at least 1px that is drawn
+        const isRule = (width: string, style: string, color: string): boolean =>
+          parseFloat(width) >= 1 &&
+          style === 'solid' &&
+          color !== 'rgba(0, 0, 0, 0)' &&
+          color !== 'transparent'
         const isBetween = (edge: number): boolean =>
           edge >= from && edge <= to + 0.5
         // The rules an element draws at its top and its bottom edge between the last row and the pager
@@ -91,12 +94,18 @@ for (const width of WIDTHS) {
           const topEdge = box.top + scrollY
           const bottomEdge = box.bottom + scrollY
           return [
-            ...(isRule(style.borderTopWidth, style.borderTopStyle) &&
-            isBetween(topEdge)
+            ...(isRule(
+              style.borderTopWidth,
+              style.borderTopStyle,
+              style.borderTopColor,
+            ) && isBetween(topEdge)
               ? [`${name} top at ${Math.round(topEdge - from)}`]
               : []),
-            ...(isRule(style.borderBottomWidth, style.borderBottomStyle) &&
-            isBetween(bottomEdge)
+            ...(isRule(
+              style.borderBottomWidth,
+              style.borderBottomStyle,
+              style.borderBottomColor,
+            ) && isBetween(bottomEdge)
               ? [`${name} bottom at ${Math.round(bottomEdge - from)}`]
               : []),
           ]

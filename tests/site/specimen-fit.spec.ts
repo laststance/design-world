@@ -663,12 +663,24 @@ async function openChipPage(
   address: string,
   width: number,
 ): Promise<void> {
-  await page.setViewportSize({ width, height: WINDOW_HEIGHT_PX })
+  // Navigate before resizing so Firefox with touch emulation never hangs resizing about:blank
   await page.goto(address)
   await expect(page.locator('html')).toHaveAttribute(
     'data-specimen-ready',
     '',
     { timeout: SPECIMEN_READY_MS },
+  )
+  await page.setViewportSize({ width, height: WINDOW_HEIGHT_PX })
+  // Two frames, so that a container query and a grid have settled
+  await page.evaluate(
+    async () =>
+      new Promise<void>((resolve) => {
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            resolve()
+          })
+        })
+      }),
   )
 }
 
@@ -741,7 +753,11 @@ for (const chipPage of CHIP_PAGES) {
 }
 
 test.describe('on a phone with a touch screen', () => {
-  test.use({ hasTouch: true, isMobile: true })
+  test.use({
+    viewport: { width: 342, height: WINDOW_HEIGHT_PX },
+    hasTouch: true,
+    isMobile: true,
+  })
 
   // The same two pages, by touch
   for (const chipPage of CHIP_PAGES) {

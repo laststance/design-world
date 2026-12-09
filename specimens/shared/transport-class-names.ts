@@ -60,7 +60,8 @@ export const CONTROL_CLASS =
 export const PINNED_CONTROL_CLASS = {
   rest: 'border-white/20 bg-white/5 text-neutral-100',
   hover: 'border-white/50 bg-white/15 text-neutral-100',
-  press: 'border-white/50 bg-white/15 text-neutral-100 brightness-[0.82]',
+  press:
+    'border-white/20 bg-white/5 [@media(hover:hover)]:border-white/50 [@media(hover:hover)]:bg-white/15 text-neutral-100 brightness-[0.82]',
   focus:
     'border-white/20 bg-white/5 text-neutral-100 outline-2 outline-offset-2 outline-white',
   disabled: 'border-dashed border-white/15 bg-transparent text-neutral-400',
