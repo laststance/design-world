@@ -990,22 +990,33 @@ test('the names of "Also called" break between names, never inside one', async (
   page,
 }) => {
   // Arrange
+  // The bulk action bar has six other names, which take two lines of the 466px column: an entry whose names fit one
+  // line (Bottom navigation, since it lost its fourth name) would show no break at all, between names or inside one
   await page.setViewportSize({ width: 1280, height: 800 })
-  await page.goto('/atlas/components/bottom-navigation')
+  await page.goto('/atlas/components/bulk-action-bar')
 
   // Act
-  const lines = await page.evaluate(() =>
-    [...document.querySelectorAll('.entry-name')].map((name) => {
-      const range = document.createRange()
-      range.selectNodeContents(name)
-      return new Set(
-        [...range.getClientRects()].map((box) => Math.round(box.top)),
-      ).size
-    }),
-  )
+  const names = await page.evaluate(() => {
+    const boxes = [...document.querySelectorAll('.entry-name')]
+    return {
+      linesOfEachName: boxes.map((name) => {
+        const range = document.createRange()
+        range.selectNodeContents(name)
+        return new Set(
+          [...range.getClientRects()].map((box) => Math.round(box.top)),
+        ).size
+      }),
+      linesOfTheList: new Set(
+        boxes.map((name) => Math.round(name.getBoundingClientRect().top)),
+      ).size,
+    }
+  })
 
   // Assert
-  expect(lines).toEqual([1, 1, 1, 1])
+  expect(names).toEqual({
+    linesOfEachName: [1, 1, 1, 1, 1, 1],
+    linesOfTheList: 2,
+  })
 })
 
 test('a press on a tab of the stage moves the strip and the tab mark in 240 ms or less', async ({
