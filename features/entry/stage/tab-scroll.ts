@@ -1,18 +1,11 @@
+import { SCROLL_POSITION_TOLERANCE_PX } from '../../../lib/sideways-wheel.ts'
+
 /**
  * How far a tab is kept from the edge of its track, in px: the room that a step takes at an end of the track
  * (`--space-56` in `entry-page.css`: the step's 4px inset, its width up to 48px, and 4px clear of it), so that a tab that
  * is brought into view is not left under the step or its scrim.
  */
 const TAB_REVEAL_MARGIN_PX = 56
-
-/**
- * One pixel's worth of room: a scroll position is a fraction of a px on a screen with a device pixel ratio of 2 or 3,
- * so "at the end" is within this of the end, not exactly at it.
- */
-const SCROLL_POSITION_TOLERANCE_PX = 1
-
-/** How many px a wheel of lines (Firefox's notch) moves: the height of a line of the page's text, near enough. */
-const WHEEL_LINE_PX = 16
 
 /** The sizes of a track of tabs that scrolls sideways, as the browser reports them. */
 interface TabTrackSizes {
@@ -44,14 +37,6 @@ type ShownSteps = Readonly<Record<TabSide, boolean>>
 
 /** What takes the focus of a step that has just gone: the selected tab, or the step at the other end of the track. */
 type FocusHandOver = 'selected-tab' | 'other-step'
-
-/** What a wheel reports of one notch or one flick of a trackpad. */
-interface WheelMove {
-  readonly deltaX: number
-  readonly deltaY: number
-  /** `0` px, `1` lines, `2` pages: the unit of the two deltas (`WheelEvent.deltaMode`). */
-  readonly deltaMode: number
-}
 
 /**
  * Counts the tabs that lie out of sight on each side of a track of tabs, which the steps at its ends show and name.
@@ -227,48 +212,4 @@ export function scrollLeftForStep(
         0,
         earlier.left + earlier.width + TAB_REVEAL_MARGIN_PX - track.clientWidth,
       )
-}
-
-/**
- * Works out where a wheel over a track of tabs takes it: a wheel that runs up and down moves the row sideways, so that
- * a mouse with no sideways wheel reaches the tabs, for as long as the row can still move that way.
- *
- * The stage's tab list calls it for every wheel over the track. At an end of the row, and for a wheel that runs along
- * the row (a trackpad's swipe, which the browser moves by itself), it answers `null` and the wheel is left alone, so
- * that the page scrolls on and a reader is never held by the row.
- *
- * @param track - The track's scroll position and sizes.
- * @param wheel - The wheel's two deltas and their unit.
- * @returns The scroll position to go to, or `null` when the wheel is not the row's.
- *
- * @example
- * ```ts
- * scrollLeftAfterWheel({ scrollLeft: 0, clientWidth: 342, scrollWidth: 600 }, { deltaX: 0, deltaY: 100, deltaMode: 0 }) // => 100
- * scrollLeftAfterWheel({ scrollLeft: 258, clientWidth: 342, scrollWidth: 600 }, { deltaX: 0, deltaY: 100, deltaMode: 0 }) // => null
- * ```
- */
-export function scrollLeftAfterWheel(
-  track: TabTrackSizes,
-  wheel: WheelMove,
-): number | null {
-  const unit =
-    wheel.deltaMode === 1
-      ? WHEEL_LINE_PX
-      : wheel.deltaMode === 2
-        ? track.clientWidth
-        : 1
-  const deltaX = wheel.deltaX * unit
-  const deltaY = wheel.deltaY * unit
-  // A wheel that runs along the row moves it by itself
-  if (Math.abs(deltaX) >= Math.abs(deltaY)) {
-    return null
-  }
-  const end = track.scrollWidth - track.clientWidth
-  const isAtStart = track.scrollLeft <= SCROLL_POSITION_TOLERANCE_PX
-  const isAtEnd = track.scrollLeft >= end - SCROLL_POSITION_TOLERANCE_PX
-  // At the end it was going towards, the row has nothing more to give: the page scrolls
-  if ((deltaY > 0 && isAtEnd) || (deltaY < 0 && isAtStart)) {
-    return null
-  }
-  return Math.min(end, Math.max(0, track.scrollLeft + deltaY))
 }

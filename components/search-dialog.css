@@ -11,13 +11,10 @@
   backdrop-filter: none;
 }
 
-/* The dialog's own sizes (DESIGN.md, "Search"): how tall it grows where a mouse is the main pointer, how many rows of
-   filter chips its box shows whole, and how high the fade at that box's foot is. */
+/* The dialog's own sizes (DESIGN.md, "Search"): how tall it grows where a mouse is the main pointer. */
 [data-blume-search-dialog] {
   --search-dialog-height: 48rem;
   --search-dialog-share: 94dvh;
-  --search-chip-rows: 2;
-  --search-fade: var(--space-12);
 }
 
 /* With a mouse as the main pointer, in a window as wide as Blume's `sm` (below it the dialog keeps its 8vh top margin, which
@@ -207,40 +204,40 @@
   align-items: center;
 }
 
-/* With no touch screen the filter chips are 40px (--hit-mouse), as every pill is, and wrap in a box that holds
-   --search-chip-rows whole rows and the top of the next, which fades out into the panel. A chip has 8px above it, the
-   first row's room under the box's rule and every other row's gap, and no padding stands above the box's first row, so
-   that the box rests on a row's top (scroll snap, `start` with the same 8px) with the row before it wholly out of
-   sight, never a sliver of it. The box is two rows of chips and an 8px room under, and the padding under the last row is
-   as high as the fade and that room: the next row's top lies in the fade, and at the end of the box the last row
-   stands above it. A row or two of chips take only what they need. The wheel and the Tab key bring the other rows in. */
-@media not (any-pointer: coarse) {
-  [data-blume-search-filters] {
-    box-sizing: content-box;
-    gap: 0 var(--space-4);
-    max-height: calc(
-      var(--search-chip-rows) * (var(--hit-mouse) + var(--space-8))
-    );
-    padding-block: 0 calc(var(--search-fade) + var(--space-8));
-    scroll-padding-block-start: var(--space-8);
-    scroll-snap-type: y mandatory;
-    mask-image: linear-gradient(
-      to bottom,
-      var(--bg) calc(100% - var(--search-fade)),
-      transparent
-    );
-  }
+/* The filter chips are one row that moves sideways, under a mouse as under a finger. A box that wrapped them in rows
+   and scrolled down showed two rows and the top of a third, cut through its words, and hid the areas after it with no
+   sign that it scrolled (#537). The row fades out at its end while more chips lie beyond: the fade is the row's last
+   item, stuck to the box's end, so that at the end of the row it stands after the last chip and covers none. A chip
+   that the keyboard brings into view stops clear of the fade (`scroll-padding-inline`), and a wheel that runs up and
+   down moves the row sideways (`components/search-chips.ts`). A chip is a mouse's 40px target (`--hit-mouse`), as every
+   pill is; a finger's 44px stands below. */
+[data-blume-search-filters] {
+  flex-wrap: nowrap;
+  max-height: none;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-padding-inline: var(--space-32);
+}
 
-  [data-blume-search-filters] button {
-    min-height: var(--hit-mouse);
-    margin-block-start: var(--space-8);
-    padding-inline: var(--space-14);
-    scroll-snap-align: start;
-  }
+[data-blume-search-filters] button {
+  flex-shrink: 0;
+  min-height: var(--hit-mouse);
+  padding-inline: var(--space-14);
+}
+
+[data-blume-search-filters]::after {
+  position: sticky;
+  flex: none;
+  align-self: stretch;
+  inset-inline-end: 0;
+  width: var(--space-32);
+  background: linear-gradient(to right, transparent, var(--s2));
+  pointer-events: none;
+  content: '';
 }
 
 /* A device with a touch screen (any pointer): every control of the dialog is a 44px target. The field is 44px high and
-   the chips are, so the chip row follows; a row is 44px high with room above and below its words. */
+   the chips are; a row is 44px high with room above and below its words. */
 @media (any-pointer: coarse) {
   [data-blume-search-input] {
     min-height: 44px;
@@ -251,30 +248,9 @@
     display: none;
   }
 
-  /* The chips are one row of 44px, which a finger moves sideways: two rows and the half of a third in a strip of 8rem cut
-     a chip in two across its height. The row fades out at its end while there are more chips. */
-  [data-blume-search-filters] {
-    flex-wrap: nowrap;
-    max-height: none;
-    overflow-x: auto;
-    overflow-y: hidden;
-  }
-
+  /* The row of chips is 44px high under a finger. */
   [data-blume-search-filters] button {
-    flex-shrink: 0;
     min-height: 44px;
-    padding-inline: var(--space-14);
-  }
-
-  [data-blume-search-filters]::after {
-    position: sticky;
-    flex: none;
-    align-self: stretch;
-    inset-inline-end: 0;
-    width: var(--space-32);
-    background: linear-gradient(to right, transparent, var(--s2));
-    pointer-events: none;
-    content: '';
   }
 
   [data-blume-search-results] [role='option'] {
