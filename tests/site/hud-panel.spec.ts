@@ -44,17 +44,43 @@ function restCell(page: Page): Locator {
   return page.locator('.cell.wide')
 }
 
+/** The variants whose settings float over the bar as a popover, folded on arrival (issue #496). */
+const POPOVER_VARIANTS: readonly Variant[] = ['card', 'menu', 'panel']
+
 /**
  * The control that opens and folds the settings in the Rest cell, whichever way the variant draws it.
  *
  * @param page - The page.
  * @param variant - The variant.
- * @returns The opener: the summary of the card, menu and panel, the labelled toggle of the tray and the column.
+ * @returns The opener: the settings button of the card, menu and panel, the labelled toggle of the tray and the column.
  */
 function openerOf(page: Page, variant: Variant): Locator {
-  return variant === 'card' || variant === 'menu' || variant === 'panel'
-    ? restCell(page).locator('summary[aria-label="Settings"]')
+  return POPOVER_VARIANTS.includes(variant)
+    ? restCell(page).getByRole('button', { name: 'Settings', exact: true })
     : restCell(page).locator('label.tg')
+}
+
+/**
+ * The live surface of a popover variant's Rest cell: the card, menu or panel that the settings button opens, and not
+ * its faint picture.
+ *
+ * @param page - The page.
+ * @returns The popover.
+ */
+function liveSurface(page: Page): Locator {
+  return restCell(page).locator('.surface[popover]')
+}
+
+/**
+ * Opens the settings of a popover variant with its button, and waits until the surface is on screen.
+ *
+ * @param page - The page, with a popover variant open.
+ */
+async function openSettings(page: Page): Promise<void> {
+  await restCell(page)
+    .getByRole('button', { name: 'Settings', exact: true })
+    .click()
+  await expect(liveSurface(page)).toBeVisible()
 }
 
 /**
@@ -202,9 +228,10 @@ test('the settings card shows all of its settings with no inner scroll in a 342,
     // Each window the specimen must hold in
     for (const width of WINDOWS) {
       await openSpecimen(page, variant, width)
+      await openSettings(page)
 
       // Act
-      const surface = restCell(page).locator('.surface')
+      const surface = liveSurface(page)
       const measure = await surface.evaluate((element) => {
         const box = element.getBoundingClientRect()
         const rows = [...element.querySelectorAll('.row')].map((row) =>
@@ -296,17 +323,19 @@ test('the settings panel never breaks a word of its labels in a 342 or 390 px wi
   // Each window the specimen must hold in
   for (const width of WINDOWS) {
     await openSpecimen(page, 'panel', width)
+    await openSettings(page)
+    const panel = liveSurface(page)
     const broken: string[] = []
 
     // Act
     for (const section of sections) {
-      await restCell(page).locator('.side', { hasText: section }).click()
-      broken.push(...(await brokenWordsIn(page, '.pbody')))
+      await panel.locator('.side', { hasText: section }).click()
+      broken.push(...(await brokenWordsIn(page, '.surface[popover] .pbody')))
     }
-    await restCell(page).locator('.side', { hasText: 'Transcript' }).click()
-    const label = restCell(page).locator('.p-transcript .row span').first()
+    await panel.locator('.side', { hasText: 'Transcript' }).click()
+    const label = panel.locator('.p-transcript .row span').first()
     const labelBox = await label.boundingBox()
-    const places = await restCell(page).evaluate((cell) => {
+    const places = await panel.evaluate((cell) => {
       const list = cell.querySelector('.sidebar')?.getBoundingClientRect()
       const panes = cell.querySelector('.panes')?.getBoundingClientRect()
       return {
@@ -538,9 +567,13 @@ for (const variant of ['card', 'menu', 'panel', 'tray', 'column'] as const) {
       const before = await opener.boundingBox()
       const scrollBefore = await pageScrollOf(page)
       const found: string[] = []
+      // A popover variant arrives folded; the tray and the column arrive open
+      const presses = POPOVER_VARIANTS.includes(variant)
+        ? ['opens', 'folds']
+        : ['folds', 'opens']
 
       // Act
-      for (const press of ['folds', 'opens']) {
+      for (const press of presses) {
         await opener.click()
         // Longer than the longest transition of the surface
         await page.waitForTimeout(400)
@@ -552,10 +585,11 @@ for (const variant of ['card', 'menu', 'panel', 'tray', 'column'] as const) {
       }
 
       // Assert
-      expect(found).toEqual([
-        'folds: moved 0 px, scrolled 0 px, grew 0 px',
-        'opens: moved 0 px, scrolled 0 px, grew 0 px',
-      ])
+      expect(found).toEqual(
+        presses.map(
+          (press) => `${press}: moved 0 px, scrolled 0 px, grew 0 px`,
+        ),
+      )
     })
   }
 }
@@ -633,12 +667,12 @@ const MOVING_PARTS: Record<
       pseudo: '::before',
     },
     { name: 'an icon button', selector: '.cell.wide .ib' },
-    { name: 'the card', selector: '.cell.wide .surface' },
+    { name: 'the card', selector: '.cell.wide .surface[popover]' },
   ],
   menu: [
     { name: 'a check mark', selector: '.cell.wide .ck svg' },
     { name: 'a row', selector: '.cell.wide .row' },
-    { name: 'the menu', selector: '.cell.wide .surface' },
+    { name: 'the menu', selector: '.cell.wide .surface[popover]' },
   ],
   panel: [
     { name: 'the switch track', selector: '.cell.wide .swt' },
@@ -649,7 +683,7 @@ const MOVING_PARTS: Record<
     },
     { name: 'a section tab', selector: '.cell.wide .side' },
     { name: 'a section', selector: '.cell.wide .pane' },
-    { name: 'the panel', selector: '.cell.wide .surface' },
+    { name: 'the panel', selector: '.cell.wide .surface[popover]' },
   ],
   tray: [
     { name: 'a tile', selector: '.cell.wide .tile' },
@@ -739,7 +773,7 @@ for (const variant of ['card', 'menu', 'panel', 'tray', 'column'] as const) {
 
 // One test for each of the five variants
 for (const variant of ['card', 'menu', 'panel', 'tray', 'column'] as const) {
-  test(`the ${variant} variant has no axe violation arrived, with Stop pressed, with the transcript shown and with its settings folded, in a 1280 and a 390 px window`, async ({
+  test(`the ${variant} variant has no axe violation arrived, with Stop pressed, with the transcript shown and with its settings opened or folded, in a 1280 and a 390 px window`, async ({
     page,
   }) => {
     // Arrange
@@ -765,7 +799,9 @@ for (const variant of ['card', 'menu', 'panel', 'tray', 'column'] as const) {
       }
       await openerOf(page, variant).click()
       await page.waitForTimeout(400)
-      found.push(...(await violationsIn(page, `${String(width)} folded`)))
+      // A popover variant arrives folded, so the press opens its settings; the tray and the column fold theirs
+      const settings = POPOVER_VARIANTS.includes(variant) ? 'opened' : 'folded'
+      found.push(...(await violationsIn(page, `${String(width)} ${settings}`)))
     }
 
     // Assert
@@ -795,7 +831,14 @@ for (const variant of ['card', 'menu', 'panel', 'tray', 'column'] as const) {
   }) => {
     // Arrange
     await openSpecimen(page, variant, 1280)
-    const slider = restCell(page).locator('input[type="range"]').first()
+    const isPopover = POPOVER_VARIANTS.includes(variant)
+    // A popover variant shows its sliders once its settings are open, and its faint picture holds copies of them
+    if (isPopover) {
+      await openSettings(page)
+    }
+    const slider = (isPopover ? liveSurface(page) : restCell(page))
+      .locator('input[type="range"]')
+      .first()
 
     // Act
     await focusByKeyboard(page, slider)

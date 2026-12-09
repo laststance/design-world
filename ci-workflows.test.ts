@@ -1478,6 +1478,7 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
     'anticipation.spec.ts': ['@desktop'],
     'app-icons.spec.ts': Array.from({ length: 5 }, () => '@desktop'),
     'applied-filters.spec.ts': ['@desktop', '@desktop'],
+    'aspect-ratio-box.spec.ts': ['@chromium'],
     'bulk-action-bar.spec.ts': [
       '@chromium',
       '@desktop',

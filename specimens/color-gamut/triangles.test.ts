@@ -167,3 +167,17 @@ test('shows in the listing the same two rules the plain and wide chips are paint
   expect(listing).toContain(`color: ${wideChip?.[1]};`)
   expect(wideChip?.[1]).toBe('color(display-p3 0.95 0.16 0.2)')
 })
+
+test('keeps the name "CSS Color 4" whole on one line: its three words are joined by no-break spaces every time', () => {
+  // Arrange
+  const { doc } = loadSpecimen()
+  const text = doc.body.textContent
+
+  // Act
+  const joined = text.match(/CSS\u00a0Color\u00a04/gu) ?? []
+  const breakable = text.match(/CSS[ \t\n]+Color|Color[ \t\n]+4/gu) ?? []
+
+  // Assert
+  expect(joined).toHaveLength(3)
+  expect(breakable).toEqual([])
+})

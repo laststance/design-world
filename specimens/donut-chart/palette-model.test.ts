@@ -5,6 +5,7 @@ import {
   SEGMENTS,
   TOTAL,
   arcsOf,
+  autoNoteOf,
   coloursFor,
   paletteSentence,
   resolvedPalette,
@@ -105,12 +106,12 @@ test('the greys carry no saturation, so that they stay grey', () => {
   expect(colours).toEqual(['hsl(0 0% 48%)', 'hsl(0 0% 86%)'])
 })
 
-test('a row of the menu draws five swatches, and the Auto row draws the ones Auto would give this chart', () => {
+test('a row of the menu draws five swatches of the palette it names', () => {
   // Arrange
-  const blue = swatchesOf('blue')
+  const segmentCount = 7
 
   // Act
-  const auto = swatchesOf('auto')
+  const blue = swatchesOf('blue', segmentCount)
 
   // Assert
   expect(blue).toEqual([
@@ -120,7 +121,44 @@ test('a row of the menu draws five swatches, and the Auto row draws the ones Aut
     'hsl(212 55% 77%)',
     'hsl(212 55% 86%)',
   ])
-  expect(auto).toHaveLength(5)
+})
+
+test('the Auto row of a chart of seven teams says it draws Blue and shows the Blue ramp, not the Colourful hues', () => {
+  // Arrange
+  const segmentCount = 7
+
+  // Act
+  const note = autoNoteOf(segmentCount)
+  const auto = swatchesOf('auto', segmentCount)
+
+  // Assert
+  expect(note).toBe('draws Blue here')
+  expect(auto).toEqual([
+    'hsl(212 55% 48%)',
+    'hsl(212 55% 58%)',
+    'hsl(212 55% 67%)',
+    'hsl(212 55% 77%)',
+    'hsl(212 55% 86%)',
+  ])
+})
+
+test('the Auto row of a chart of four teams says it draws Colourful and shows the Colourful hues', () => {
+  // Arrange
+  const segmentCount = 4
+
+  // Act
+  const note = autoNoteOf(segmentCount)
+  const auto = swatchesOf('auto', segmentCount)
+
+  // Assert
+  expect(note).toBe('draws Colourful here')
+  expect(auto).toEqual([
+    'hsl(212 58% 58%)',
+    'hsl(44 58% 58%)',
+    'hsl(150 58% 58%)',
+    'hsl(268 58% 58%)',
+    'hsl(186 58% 58%)',
+  ])
 })
 
 test('each arc starts where the one before it ends, and is shortened by a gap so that the ground shows between them', () => {

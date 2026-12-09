@@ -8,7 +8,6 @@ otherNames:
   - 'Bottom navigation bar'
   - 'Tab bar'
   - 'Bottom tab bar'
-  - 'Navigation bar'
 namesJa:
   - name: ボトムナビゲーション
     url: https://design.digital.go.jp/dads/components/bottom-navigation/
@@ -55,7 +54,9 @@ describedAsJa:
   - タブレットでは横の帯に替わる
   - 下へスクロールで隠れる版
   - iOSのタブバーに相当するもの
-notTheSameAs: []
+notTheSameAs:
+  - entry: navigation-bar
+    difference: "a website's row of section links, most often across its top edge; Material Design 3 also names this lower strip a navigation bar"
 usedFor: 'On a phone, the few places people return to all day, such as Home, Search, Messages and Profile, live in a strip along the lower edge. It orients and switches at once: one tap changes the top-level area, and the marked item shows where you are. Because it sits where a thumb rests, it works one-handed, and a small badge can flag something new.'
 checks:
   - 'The bar is a nav element with an aria-label.'
@@ -87,7 +88,6 @@ search:
     - bottom navigation bar
     - tab bar
     - bottom tab bar
-    - navigation bar
     - ボトムナビゲーション
     - タブバー
     - labelled

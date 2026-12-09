@@ -412,6 +412,59 @@ test(
   },
 )
 
+test('on a phone the Menu sheet ends with the main action of the bar, Get Cindermoth, a row of 44 px that closes the sheet', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 390, height: 844 })
+  await openSpecimen(page, `${BAR_PAGE}?state=closed`)
+  const menu = page.getByRole('button', { name: 'Menu' })
+  await menu.click()
+  const sheet = page.locator(
+    `[id="${(await menu.getAttribute('aria-controls')) ?? ''}"]`,
+  )
+  const mainAction = sheet.getByRole('link', { name: 'Get Cindermoth' })
+  await expect(mainAction).toBeVisible()
+
+  // Act
+  const rows = await sheet.getByRole('link').allTextContents()
+  const box = await mainAction.boundingBox()
+  await mainAction.click()
+
+  // Assert
+  expect(rows).toEqual([
+    'Build',
+    'Watch',
+    'Cache',
+    'Report',
+    'Learn',
+    'Pricing',
+    'Careers',
+    'Contact us',
+    'Get Cindermoth',
+  ])
+  expect(box?.height).toBeGreaterThanOrEqual(44)
+  await expect(menu).toHaveAttribute('aria-expanded', 'false')
+})
+
+test('at 768 px, where the bar itself holds Get Cindermoth beside the Menu button, the sheet does not list it a second time', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 768, height: 1024 })
+  await openSpecimen(page, `${BAR_PAGE}?state=closed`)
+  const menu = page.getByRole('button', { name: 'Menu' })
+
+  // Act
+  await menu.click()
+  await expect(page.getByRole('link', { name: 'Careers' }).last()).toBeVisible()
+  const mainActions = page.getByRole('link', { name: 'Get Cindermoth' })
+
+  // Assert
+  await expect(mainActions).toHaveCount(1)
+  await expect(mainActions).toBeVisible()
+})
+
 test('the hub opens its drawer from the edge handle by the keyboard, and Escape puts it back with the focus on the handle', async ({
   page,
 }) => {

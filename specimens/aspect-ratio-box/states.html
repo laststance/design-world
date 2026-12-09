@@ -120,7 +120,7 @@
     </section>
     <section class="cell">
       <h2 class="state">The old way: padding-top</h2>
-      <div class="twin">
+      <div class="twin hack-twin">
         <figure class="mini">
           <div class="hack"><div class="pic fill"></div></div>
           <figcaption><code>padding-top: 56.25%</code></figcaption>
@@ -284,11 +284,22 @@
   }
   .sp .mini {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 6px;
     align-content: start;
     min-width: 0;
-    /* Inline-size containment keeps track sizing definite before the first layout so `.hack` never reads a stale padding (#384). */
-    container-type: inline-size;
+  }
+  /* The old way's two pages have a width of their own, set by the window alone and never by a track that content sizes:
+     the percentage of `.hack` resolves against the width of its page, and where that width came from the layout, Chromium
+     now and then gave the padding of an earlier pass of the layout, 56.25% of 62px for 56.25% of 157px (#384, #498). The
+     narrow step fits a 320px window; the wide one is the width the page gives a figure from 49rem on. */
+  .sp .hack-twin {
+    grid-template-columns: repeat(2, 6.5rem);
+  }
+  @media (min-width: 49rem) {
+    .sp .hack-twin {
+      grid-template-columns: repeat(2, 9.8125rem);
+    }
   }
   .sp .sheet {
     display: grid;
@@ -383,12 +394,11 @@
     justify-items: start;
   }
 
-  /* The old way: percentage padding makes the height, absolute positioning puts the picture on it.
-     56.25cqi resolves against `.mini`'s definite inline size so Chromium never caches a stale grid-pass percentage (#384). */
+  /* The old way: percentage padding makes the height, absolute positioning puts the picture on it. */
   .sp .hack {
     position: relative;
     height: 0;
-    padding-top: 56.25cqi;
+    padding-top: 56.25%;
     border-radius: 6px;
     overflow: hidden;
   }

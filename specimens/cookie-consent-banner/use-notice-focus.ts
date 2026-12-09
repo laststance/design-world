@@ -16,8 +16,10 @@ interface NoticeFocusPlaces {
  * the page's `body`. A layer that is answered takes the control that held the focus out of the page, and the focus goes
  * to the control that brings the layer back ("Cookie settings"); when "Cookie settings" brings it back, the focus goes
  * to the layer's first control, the one the stage focuses when a reader enters the specimen (`data-specimen-start`).
- * The first move does not scroll the page: the footer is where the reader is, and the card that goes takes room from
- * the page. The second one does: the card stands in the page above the footer, and a reader who pressed "Cookie
+ * The first move asks the browser for no scroll, since a mouse reader who answered stays where they are, with no ring
+ * to look for; "Cookie settings" brings itself into view when the focus it takes is the keyboard's
+ * ({@link revealKeyboardFocus}), so that a keyboard reader who answered at the top of the page finds the ring in the
+ * window. The second move scrolls: the card stands in the page above the footer, and a reader who pressed "Cookie
  * settings" lower down must find the control that has the focus in view.
  *
  * It runs in a layout effect, in the commit that changes `isShown`, so that the move is made before the browser has
@@ -54,7 +56,7 @@ export function useNoticeFocus({
         ?.focus()
       return
     }
-    // The layer was answered: the control that brings it back takes the focus
+    // The layer was answered: the control that brings it back takes the focus, and shows itself to a keyboard reader
     settingsRef.current?.focus({ preventScroll: true })
   }, [isShown, slotRef, settingsRef])
 }

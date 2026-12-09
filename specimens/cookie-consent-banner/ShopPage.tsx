@@ -1,5 +1,7 @@
 import type { ReactElement, Ref } from 'react'
 
+import { revealKeyboardFocus } from '../focus-reveal.ts'
+
 import {
   FOOTER_ACTIONS_CLASS,
   FOOTER_CLASS,
@@ -38,28 +40,32 @@ interface SampleBarProps {
   readonly cost: string
   /** Whether a modal layer holds the page back: the bar then stands over the scrim, so that its words keep their colours. */
   readonly isLifted: boolean
+  /** Where the bar is kept: a dialog of the notice measures its foot, to stand under it and leave its words clear. */
+  readonly barRef: Ref<HTMLDivElement>
 }
 
 /**
  * The bar above the sample shop. It belongs to the specimen and not to the shop: it says in words what the notice has
  * kept (so that the answer is visible, and the tab that holds it is named) and what an answer costs in presses. The
  * first line is a live region, so that a screen reader says the answer when it is given. While a modal layer holds
- * the page back it stands over the scrim and under the dialog: the scrim dims the shop, and the bar is not the shop.
+ * the page back it stands over the scrim, and the dialog stands under its foot ({@link useDialogPlace}): the scrim dims
+ * the shop, and the bar is not the shop.
  *
  * Every cookie specimen draws it above the shop.
  *
- * @param props - The answer, the cost line and whether a modal layer is open.
+ * @param props - The answer, the cost line, whether a modal layer is open and where the bar is kept.
  * @returns The bar.
  *
  * @example
  * ```tsx
- * <SampleBar answer={null} cost="Accept takes 1 press. Refuse takes 1: Reject." isLifted={false} />
+ * <SampleBar answer={null} barRef={consent.barRef} cost="Accept takes 1 press. Refuse takes 1: Reject." isLifted={false} />
  * ```
  */
 export function SampleBar({
   answer,
   cost,
   isLifted,
+  barRef,
 }: SampleBarProps): ReactElement {
   return (
     <div
@@ -68,6 +74,7 @@ export function SampleBar({
           ? `${SAMPLE_BAR_CLASS} ${SAMPLE_BAR_LIFTED_CLASS}`
           : SAMPLE_BAR_CLASS
       }
+      ref={barRef}
     >
       <p role="status">
         Cookie answer:{' '}
@@ -179,6 +186,9 @@ export function ShopFooter({
           buttonRef={settingsRef}
           className="min-w-40"
           onClick={onOpenSettings}
+          onFocus={(event) => {
+            revealKeyboardFocus(event.currentTarget)
+          }}
           scrollsByDesign="Cookie settings brings back the cookie notice above the footer and moves focus to its first control"
           tone="line"
         >

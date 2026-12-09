@@ -1064,7 +1064,10 @@ test('colour gamut: each chip is labelled as the paint of this browser, the CSS 
   // Act
   const rows = await page.locator('.trio li').evaluateAll((elements) =>
     elements.map((element) => ({
-      what: element.querySelector('.what')?.textContent,
+      // The breaks of the source are spaces on the screen; a no-break space stays what it is
+      what: element
+        .querySelector('.what')
+        ?.textContent.replace(/[ \t\n]+/gu, ' '),
       code: element.querySelector('code')?.textContent,
     })),
   )
@@ -1073,7 +1076,7 @@ test('colour gamut: each chip is labelled as the paint of this browser, the CSS 
   expect(rows).toEqual([
     { what: 'Asked, as this browser paints it', code: 'oklch(0.7 0.3 150)' },
     {
-      what: 'Mapped into sRGB by the CSS Color 4 method',
+      what: 'Mapped into sRGB by the CSS\u00a0Color\u00a04 method',
       code: 'rgb(0 194 72)',
     },
     { what: 'Inside sRGB, nothing to map', code: 'oklch(0.7 0.15 150)' },

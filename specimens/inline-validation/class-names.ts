@@ -69,9 +69,16 @@ export const SAMPLE_BOX_CLASS =
 /** The pinned box of the state key once a failure shows: the same box with the rose edge. */
 export const SAMPLE_BOX_INVALID_CLASS = 'border-rose-400'
 
-/** The dots of a masked sample: drawn from the text colour, so that no character of a font is needed. */
+/**
+ * The dots of a masked sample: drawn from the text colour, so that no character of a font is needed, one dot to each
+ * {@link SAMPLE_DOT_PITCH_PX} of the row's width. The width is the sample's own, one pitch for each character of its
+ * value, so that a sample shows as many dots as the value it judges holds.
+ */
 export const SAMPLE_DOTS_CLASS =
-  'h-3 w-36 bg-[radial-gradient(circle,currentColor_3px,transparent_3.5px)] bg-size-[12px_12px] bg-position-[0_50%] bg-repeat-x'
+  'h-3 shrink-0 bg-[radial-gradient(circle,currentColor_3px,transparent_3.5px)] bg-size-[12px_12px] bg-position-[0_50%] bg-repeat-x'
+
+/** The room of one dot of a masked sample, in px: the size of the tile that {@link SAMPLE_DOTS_CLASS} repeats. */
+export const SAMPLE_DOT_PITCH_PX = 12
 
 /** The eye of a pinned box: drawn, with no button behind it. */
 export const SAMPLE_EYE_CLASS =

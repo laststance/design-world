@@ -193,3 +193,14 @@ test('the docked notice fades and rises in 200 ms, the time the hook keeps it in
   expect(classes).toContain('group-data-closed/notice:opacity-0')
   expect(classes).toContain('group-data-closed/notice:translate-y-2')
 })
+
+test('the docked notice enters and leaves on ease-out, the curve of the fade of the banner strip, never the default ease-in-out', () => {
+  // Arrange
+  const classes = DOCKED_CLASS.split(' ')
+
+  // Act
+  const curves = classes.filter((name) => name.includes('ease'))
+
+  // Assert
+  expect(curves).toEqual(['motion-safe:ease-out'])
+})
