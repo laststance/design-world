@@ -9,6 +9,13 @@ import { isEscapeOfPage } from './escape-key.ts'
 /** An overlay of a specimen (drawer, dialog or panel) while it is open: Base UI marks an open popup `data-open`. */
 const OPEN_OVERLAY = '[data-specimen-overlay][data-open]'
 
+/**
+ * A popover of a static specimen while it is open, of the kinds that Escape closes (`auto`, and `hint`): a popover
+ * that only its button closes (`manual`, the state that a static specimen's Stop or transcript button holds) takes no
+ * Escape. Issue #496: an Escape in the stage closed a static specimen's open popover and left the specimen with it.
+ */
+const OPEN_POPOVER = ':popover-open:not([popover="manual"])'
+
 /** Where the reader's work in a specimen starts: the element focus moves to when the stage lets the reader in. */
 const START = '[data-specimen-start]'
 
@@ -39,15 +46,15 @@ interface FrameBridgeOptions {
  * {@link connectSpecimenFrame} calls it at the start of every Escape, before the overlay handles the key.
  *
  * @param root - The specimen page's document.
- * @returns Whether an element marked `data-specimen-overlay` is marked open.
+ * @returns Whether an element marked `data-specimen-overlay` is marked open, or a popover that Escape closes is open.
  *
  * @example
  * ```ts
- * hasOpenOverlay(document) // => true while Overlay's drawer is open
+ * hasOpenOverlay(document) // => true while Overlay's drawer is open, or while the HUD panel's settings card is
  * ```
  */
 export function hasOpenOverlay(root: ParentNode): boolean {
-  return root.querySelector(OPEN_OVERLAY) !== null
+  return root.querySelector(`${OPEN_OVERLAY}, ${OPEN_POPOVER}`) !== null
 }
 
 /**
