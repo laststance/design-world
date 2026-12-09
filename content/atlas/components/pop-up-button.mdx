@@ -61,7 +61,7 @@ notTheSameAs:
     difference: 'has an action half and an arrow half, where a pop-up button is one target that shows the current value'
 usedFor: 'Settings panels, inspectors and form rows in desktop apps use a pop-up button to choose one value from a short list: a file format, a time zone, a status. The closed button always shows what is selected now, so the choice can be read without opening anything. A control that offers commands rather than a choice should show a fixed title instead.'
 checks:
-  - 'The closed button shows the current value, not a generic label.'
+  - 'While closed, the button reads as the value now chosen, never as a label such as Choose.'
   - 'The open list marks the current value with a check mark.'
   - 'Choosing a value closes the list and updates the label on the button.'
   - 'The keyboard opens it, moves through the values and picks one; Escape closes it without changing the value.'
@@ -71,7 +71,7 @@ read:
     url: 'https://namethatui.com/macos/popup-pulldown-combo'
     publisher: 'NameThatUI'
     kind: 'Glossary'
-    lookFor: 'the heading "Pop-Up Button vs. Pull-Down Button vs. Combo Box" and the line "A pop-up button represents a selection"'
+    lookFor: 'how it tells the button that picks a value from the one that runs a command and from the box that also takes typing'
   - title: 'Select'
     url: 'https://vocab.design/select'
     publisher: 'vocab.design'

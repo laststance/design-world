@@ -491,6 +491,12 @@ no-preference`.
   `fix-keywords.ts` with `entry-keywords.ts` (`pnpm keywords:fix`) writes the derived search keywords into the entries.
   `fix-writing.ts` with `lib/writing-fixes.ts` (`pnpm writing:fix`) writes the three rules of the site's words into every
   page and variant file: sentence case for a title, straight marks, British spelling (below, "The site's words").
+  `make-namethatui-runs.ts` (`pnpm namethatui:runs`, logic in `lib/namethatui-runs.ts`) fetches NameThatUI's index and
+  the page of each of its 115 names and writes `lib/namethatui-runs.json`: for each name, the first 16 hex digits of the
+  SHA-256 of every run of six words of its page, never a sentence. `lib/namethatui-runs.test.ts` fails when an entry's
+  own words (definition, Used for, checks, phrases, differences, what to look for in a source, its variants' titles and
+  reasons) hold a run of the page of a name it is tied to: its inventory row, or a page it cites (`PRODUCT_GOAL.md`,
+  "文は写さない"). Write an entry from the facts, never from NameThatUI's sentence.
   `changelog-draft.ts` (`pnpm changelog:draft`, git through `changelog-git.ts`) prints the next version's section of
   `CHANGELOG.md`: the counts of the catalog and the names added since the last tag.
   `search-dev-set.ts` (`pnpm search:dev`, after `pnpm build`) ranks the development questions with the search box's own
