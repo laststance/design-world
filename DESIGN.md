@@ -2151,6 +2151,15 @@ a single prominent colour`: a sentence is in one spelling, and a name is the sou
   the site's own, so it reads "Colour" (its address, `/atlas/color`, is the folder's id). The verbs ending in `-ize` are
   British too and are left alone. A spelling the list lacks is added to `lib/writing-rules.ts` with its British form.
 
+Beside the three rules of form stands one of origin: **a sentence is the site's own, never a source's**. An entry's own
+words (the definition, Used for, the checks, the plain phrases, the differences, what to look for in a source, a
+variant's title and its reason) share no run of six words with the NameThatUI page of a name the entry is tied to: its
+row of the inventory, or a page it cites (`PRODUCT_GOAL.md`, "文は写さない"). `lib/namethatui-runs.test.ts` fails on one,
+naming the file, the field and the words; `pnpm namethatui:runs` hashes the pages again when they change, and the file it
+writes keeps hashes, never a sentence. Why: in version 1, 107 entries held runs of six to eleven words of those pages,
+or their sentences with words swapped. Write from the facts of the thing (its other sources and its specimen), never
+from a source's sentence, and reword a run of common words that happens to match too.
+
 ## Spacing
 
 A margin, a padding or a gap of the site's own style sheets takes its lengths from this scale, and writes none out.
