@@ -1564,8 +1564,8 @@ top: Npx` where it stood lower), or is a block of its own (`flex w-fit`, `block 
     or lower on the runner, and the look of the still, which reads the box, differed (accessibility annotation, agenda
     view, check answers, dark patterns, hover, one thing per page, bulk action bar, dashboard, floating navbar,
     kanban board, waffle menu, status bar, visual effect material, z-index, form label, gutter, flexbox layout).
-    `tests/site/specimen-document.spec.ts` reads every specimen page for the three and lists the pages that still hold
-    one (`BASELINE_BOXES_LEFT`, `BASELINE_ROWS_LEFT`), a list that only shrinks.
+    `tests/site/specimen-document.spec.ts` reads every specimen page for the three and fails on any page that holds one
+    (the last two, the navigation bar's short code and the catalogue's title row, were laid out by the rule in #500).
   - `specimens/machine-measures.test.ts` reads every specimen (it read only those added from 7 December on until the
     visual review of #185 found 21 pages with a close, a tick, a caret or an arrow typed as a character). A page whose
     subject is the cause says so in its markup, with its reason in words of 20 characters or more:
@@ -1589,6 +1589,13 @@ top: Npx` where it stood lower), or is a block of its own (`flex w-fit`, `block 
     drawing inside the container, which computes to pixels and inherits; the rest of the drawing takes shares of it
     (`calc(var(--u) * 3)`). Forty-nine `cqw` in eight containers took a third of a second to lay out on one machine and
     a second on another, and the page was not ready for two (`specimens/top-shelf/home-screen-band.html`).
+  - A percentage padding or margin that a still reads resolves against a width that no content sizes: its box's
+    container takes its width from the window alone (a length, or a track of fixed lengths), so that every pass of the
+    layout gives it the same width. In a track that its content sizes, Chromium on the runner now and then gave
+    `getComputedStyle` the padding of an earlier pass, 56.25% of 62px for 56.25% of 157px, once in 25 to 160 loads under
+    load (#384); a container query length in its place ran a padding that only looked like the percentage the page is
+    about (#498). Proof: `specimens/aspect-ratio-box/states.test.ts`, and 200 loads under a CPU slowed one to eight
+    times in `tests/site/aspect-ratio-box.spec.ts`.
 - **A page arrives at rest, and `?state=open` is what a reader's actions make** (the review of #245 and #356, `pr245-mi-101`,
   `pr245-dr-102`, `pr220-wd-101`, `pr356-mi-101`, `pr356-dr-101`, `pr356-vl-101`). An open state that a reader's own
   actions would make takes the page away from the reader: the save bar stood raised over a name already typed over
@@ -2755,14 +2762,26 @@ has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-whi
   `tests/site/specimen-mouse-targets.spec.ts`. On 2026-12-06 the first sweep found 209 targets on 50 of 631 pages under 40px (issue #290): the shared class lists
   of the dialogs, the menus, the forms and the quiet button, and the lists of 20 specimens; this change and `FC2` (#306: the
   job log's line numbers and the week grid's half hours) close them all.
-- **A static specimen never uses `<details>` for a popup, a menu or a list of choices** (issues #366 and #369). A
-  `<details>` is an inline disclosure: Escape does not close it and picking an item leaves it open. A static specimen that
-  opens a popup, menu or choice list uses a native control (`<select>`), the Popover API (`popover="auto"` with
-  `popovertarget`), or a React specimen (`ContextMenuStates.tsx`). The three HUD panel toggles
-  (`hud-panel/settings-*.html`) hold empty `<details open>` elements with no list inside them as open-by-default toggles for
-  persistent tool surfaces (`tests/site/hud-panel.spec.ts`). Proof: `tests/site/details-fold.spec.ts` operates the live
-  popovers by keyboard (Enter opens, Escape closes with focus back on the trigger, and a pick closes where the pattern
-  closes on a pick).
+- **A static specimen never uses `<details>` for a popup, a menu or a list of choices** (issues #366, #369 and #496). A
+  `<details>` is an inline disclosure: Escape does not close it, picking an item leaves it open, and a page with no script
+  cannot close it on Escape, so whatever it shows stays open. A static specimen that opens a popup, menu, choice list or
+  floating surface uses a native control (`<select>`), the Popover API (`popover="auto"` with `popovertarget`: Escape, a
+  press outside and its button close it, and the focus goes back to the button), or a React specimen
+  (`ContextMenuStates.tsx`). A `<details>` styles only itself and what it holds: one with nothing but its `<summary>`
+  shows something outside itself, and so does a selector that carries its `[open]` through `:has()` or to a sibling
+  with `~` or `+` (the HUD panel's settings button was such a `<details>`, and its card stayed open on Escape in three
+  engines). A popover that floats on a place of the specimen's own (the HUD panel's card, menu and panel) stands on a
+  faint picture of itself, a copy that is `inert` and `aria-hidden`, which holds its room so that opening it moves
+  nothing and the still shows it; an anchor (`anchor-name` on the picture, `position-anchor` and `anchor()` on the
+  popover) places it there, and a browser without anchor positioning shows it in the middle of the window. In the stage,
+  an Escape that closes such a popover stays in the specimen: `hasOpenOverlay` of `specimens/frame-bridge.ts` counts an
+  open popover that Escape closes, as it counts a React specimen's open overlay. Proof: `specimen-rules.test.ts` reads
+  every static specimen for a live `<details>` with no body and for a selector that carries `[open]` out
+  (`detailsThatShowAPopup`, proved on the HUD panel's old markup and the old popover's sibling rule);
+  `tests/site/details-fold.spec.ts` operates the live popovers by keyboard (Enter opens, Escape closes with focus back on
+  the trigger, and a pick closes where the pattern closes on a pick), the HUD panel's three in Chromium, Firefox and
+  WebKit and in the entry page's stage. A `<details>` whose own body floats over the page (`position: absolute`) is the
+  same fault, which the read does not yet catch: seven pages still hold one (#559).
 - **A box that only clips uses `overflow: clip`, never `overflow: hidden`** (issue #373). `overflow: hidden` makes a
   programmatic scroll container that silently scrolls out of shape when Tab focuses a control near an edge beside a
   decorative child that reaches past the box (a phone frame's glow, a banner's background sheets, a hero's wash, a

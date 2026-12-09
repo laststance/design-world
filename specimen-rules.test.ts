@@ -1007,3 +1007,194 @@ test('the scan of <details> folds names a live non-empty <details> with no ::det
   expect(foundPicture).toEqual([])
   expect(foundToggle).toEqual([])
 })
+
+/**
+ * Says whether a selector carries the open state of a `<details>` out of it: an `[open]` inside `:has()` styles what
+ * holds the `<details>` or stands beside it, and an `[open]` in the compound that a `~` or a `+` follows styles a
+ * sibling. A selector that styles the `<details>` or what it holds (`details[open] > summary .chev`,
+ * `details[open] > summary + p`, `.faq[open]::details-content`) keeps the state inside.
+ *
+ * @param selector - The selector list of a rule.
+ * @returns Whether a selector of the list carries an `[open]` out of its element.
+ *
+ * @example
+ * ```ts
+ * carriesOpenOutside('.stage:has(.sd[open]) > .surface') // => true
+ * carriesOpenOutside('details[open] ~ .hint') // => true
+ * carriesOpenOutside('details[open] > summary + p') // => false
+ * ```
+ */
+function carriesOpenOutside(selector: string): boolean {
+  const OPEN = '[open]'
+  // For each bracket open at the place read: whether it opened a `:has(`
+  const brackets: boolean[] = []
+  // Each character of the selector list, in order
+  for (let index = 0; index < selector.length; index += 1) {
+    const character = selector.charAt(index)
+    // A bracket opens: note whether it is a `:has(`
+    if (character === '(') {
+      brackets.push(selector.slice(0, index).endsWith(':has'))
+      continue
+    }
+    // A bracket closes
+    if (character === ')') {
+      brackets.pop()
+      continue
+    }
+    // Only an `[open]` is read further
+    if (!selector.startsWith(OPEN, index)) {
+      continue
+    }
+    // An `[open]` that a `:has(` holds styles what holds or stands beside the element
+    if (brackets.includes(true)) {
+      return true
+    }
+    let depth = brackets.length
+    let end = index + OPEN.length
+    // Walk to the end of the compound that holds the `[open]`, out of every bracket it stands in
+    for (; end < selector.length; end += 1) {
+      const next = selector.charAt(end)
+      depth += next === '(' ? 1 : next === ')' ? -1 : 0
+      // A combinator, a space or a comma at the compound's own level ends it
+      if (depth <= 0 && /[\s>~+,]/u.test(next)) {
+        break
+      }
+    }
+    const combinator = selector.slice(end).trimStart().charAt(0)
+    // A sibling combinator right after the compound styles a sibling of the element
+    if (combinator === '~' || combinator === '+') {
+      return true
+    }
+  }
+  return false
+}
+
+/**
+ * Names the live `<details>` of a static specimen that show a popup rather than disclose a body of their own
+ * (`DESIGN.md`, "A static specimen never uses `<details>` for a popup", issues #369 and #496). A `<details>` is an inline
+ * disclosure: Escape does not close it, and a page with no script cannot, so whatever it shows outside itself stays open
+ * on Escape. Two forms show it: a `<details>` that holds nothing but its `<summary>`, whose open state can only show
+ * something else (the HUD panel's settings button showed its card that way), and a style rule whose selector carries
+ * `[open]` out of its `<details>` ({@link carriesOpenOutside}: the HUD panel's `.stage:has(.sd[open]) > .surface`, the
+ * old popover's `details[open] ~ .gh`). A `<details>` that no reader can press is a picture: it is `inert`, inside an
+ * `inert` or `aria-hidden` part, or its `<summary>` is `inert` (a held copy of a state).
+ *
+ * @param markup - The specimen's markup, with its style blocks taken out.
+ * @param rules - The rules of one specimen's style blocks.
+ * @param file - The specimen's path, which each finding names.
+ * @returns One line for each `<details>` with no body and each rule that carries `[open]` out.
+ *
+ * @example
+ * ```ts
+ * const hud = readStaticSpecimen('a.html', '<details open><summary>Settings</summary></details><style>.s:has(details[open]) + .c { opacity: 1 }</style>')
+ * detailsThatShowAPopup(hud.markup, hud.rules, hud.file)
+ * // => ['a.html: <details> "Settings" holds no body', 'a.html: .s:has(details[open]) + .c carries [open] out of its <details>']
+ * ```
+ */
+function detailsThatShowAPopup(
+  markup: string,
+  rules: readonly StyleRule[],
+  file: string,
+): Findings {
+  // Most specimens hold no `<details>` at all and need no DOM parse
+  if (!/<details\b/iu.test(markup)) {
+    return []
+  }
+  const document = new PARSING_WINDOW.DOMParser().parseFromString(
+    markup,
+    'text/html',
+  )
+  const emptyToggles = [...document.querySelectorAll('details')].flatMap(
+    (details) => {
+      const summary = details.querySelector(':scope > summary')
+      const isPicture =
+        details.closest('[inert], [aria-hidden="true"]') !== null ||
+        summary?.hasAttribute('inert') === true
+      const hasBody = [...details.children].some(
+        (child) => child.tagName !== 'SUMMARY',
+      )
+      // A live `<details>` with nothing but its summary shows, if anything, something outside it
+      return isPicture || hasBody
+        ? []
+        : [
+            `${file}: <details> "${(summary?.getAttribute('aria-label') ?? summary?.textContent ?? '').trim()}" holds no body`,
+          ]
+    },
+  )
+  const carriers = [
+    ...new Set(
+      rules
+        .filter(({ selector }) => carriesOpenOutside(selector))
+        .map(({ selector }) => selector),
+    ),
+  ].map(
+    (selector) => `${file}: ${selector} carries [open] out of its <details>`,
+  )
+  return [...emptyToggles, ...carriers]
+}
+
+test('no static specimen shows a popup from a <details>: no live <details> without a body, and no selector that carries [open] out of its <details>', () => {
+  // Arrange
+  const specimens = staticSpecimens()
+
+  // Act
+  const found = specimens.flatMap(({ file, markup, rules }) =>
+    detailsThatShowAPopup(markup, rules, file),
+  )
+
+  // Assert
+  // A scan that read no specimen would pass on nothing
+  expect(specimens.length).toBeGreaterThan(300)
+  expect(found).toEqual([])
+})
+
+test("the scan of <details> popups names the HUD panel's empty settings toggle and its :has() selector, the old popover's sibling selector and a closed state carried to a sibling, and passes a disclosure, a held copy, an inert picture and selectors that stay inside", () => {
+  // Arrange
+  const hud = readStaticSpecimen(
+    'specimens/hud/settings.html',
+    `<div class="stage"><div class="bar"><details class="sd" open><summary class="ib" aria-label="Settings"></summary></details></div><div class="surface">Card</div></div>
+    <style>.sp .stage:has(.sd[open]) > .surface { visibility: visible; }</style>`,
+  )
+  const siblings = readStaticSpecimen(
+    'specimens/pop/states.html',
+    `<details class="pop"><summary>Notify team</summary><div class="bub">Who should hear?</div></details><span class="gh">The popover opens here</span>
+    <style>.sp details[open] ~ .gh { display: none; } .sp .pop:not([open]) + .gh { opacity: 1; }</style>`,
+  )
+  const inside = readStaticSpecimen(
+    'specimens/faq/states.html',
+    `<details class="faq"><summary>Shipping <span class="chev"></span></summary><p>Body</p></details>
+    <details inert open><summary>Picture</summary></details>
+    <div aria-hidden="true"><details open><summary>Picture</summary></details></div>
+    <details><summary inert class="is-hover">Hover held</summary></details>
+    <style>
+      .sp details[open] > summary .chev { rotate: 180deg; }
+      .sp details[open] > summary + p { margin: 0; }
+      .sp .faq[open]::details-content { grid-template-rows: 1fr; }
+      .sp li:nth-child(2n+1) [class~="row"] { color: red; }
+    </style>`,
+  )
+
+  // Act
+  const foundHud = detailsThatShowAPopup(hud.markup, hud.rules, hud.file)
+  const foundSiblings = detailsThatShowAPopup(
+    siblings.markup,
+    siblings.rules,
+    siblings.file,
+  )
+  const foundInside = detailsThatShowAPopup(
+    inside.markup,
+    inside.rules,
+    inside.file,
+  )
+
+  // Assert
+  expect(foundHud).toEqual([
+    'specimens/hud/settings.html: <details> "Settings" holds no body',
+    'specimens/hud/settings.html: .sp .stage:has(.sd[open]) > .surface carries [open] out of its <details>',
+  ])
+  expect(foundSiblings).toEqual([
+    'specimens/pop/states.html: .sp details[open] ~ .gh carries [open] out of its <details>',
+    'specimens/pop/states.html: .sp .pop:not([open]) + .gh carries [open] out of its <details>',
+  ])
+  expect(foundInside).toEqual([])
+})
