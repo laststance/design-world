@@ -258,3 +258,26 @@ test('opening Notification settings layers the dialog and backdrop above the bel
     'Notifications',
   )
 })
+
+test('Escape dispatched inside the panel while Notification settings is open closes the dialog without dismissing the panel', async () => {
+  // Arrange
+  await drawSpecimen('open')
+  const trigger = buttonNamed('Notification settings')
+  await press(trigger)
+
+  // Act
+  await act(async () => {
+    trigger.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key: 'Escape',
+        bubbles: true,
+        cancelable: true,
+      }),
+    )
+  })
+
+  // Assert
+  const dialogs = Array.from(document.querySelectorAll('[role="dialog"]'))
+  expect(dialogs).toHaveLength(1)
+  expect(dialogs[0]?.textContent).toContain('Notifications')
+})

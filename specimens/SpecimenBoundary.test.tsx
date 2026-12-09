@@ -188,3 +188,47 @@ test('renders an alert with a Reload page button when a child specimen throws', 
   expect(alert?.textContent).toContain('This specimen could not load.')
   expect(button?.textContent).toBe('Reload page')
 })
+
+test('does not reload the page when a lazy chunk rejects while the reader is navigating away', async () => {
+  // Arrange
+  vi.useFakeTimers()
+  vi.spyOn(console, 'error').mockImplementation(() => undefined)
+  const reload = vi.fn()
+  const originalLocation = window.location
+  Object.defineProperty(window, 'location', {
+    configurable: true,
+    value: { pathname: '/exhibitions/easing-twelve-curves', reload },
+  })
+  const Aborted = lazy(async () => {
+    throw new TypeError('Importing a module script failed.')
+  })
+  const container = document.body.appendChild(document.createElement('div'))
+  const root = createRoot(container)
+  onTestFinished(() => {
+    window.dispatchEvent(new Event('pageshow'))
+    Object.defineProperty(window, 'location', {
+      configurable: true,
+      value: originalLocation,
+    })
+    vi.useRealTimers()
+    act(() => {
+      root.unmount()
+    })
+  })
+
+  // Act
+  await act(async () => {
+    root.render(
+      <SpecimenBoundary>
+        <Suspense fallback={null}>
+          <Aborted />
+        </Suspense>
+      </SpecimenBoundary>,
+    )
+  })
+  window.dispatchEvent(new Event('pagehide'))
+  vi.advanceTimersByTime(500)
+
+  // Assert
+  expect(reload).not.toHaveBeenCalled()
+})

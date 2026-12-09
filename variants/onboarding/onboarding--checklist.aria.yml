@@ -1,6 +1,7 @@
 - main:
   - heading "Quillmark" [level=1]
   - paragraph: A pretend notes app, with a first-run checklist. Nothing is saved or sent.
+  - button "Start the demo again"
   - paragraph:
     - text: "State:"
     - strong: Nothing done yet
@@ -54,7 +55,6 @@
     - heading "Reminders" [level=2]
     - switch "Daily reminder at 9:00"
     - text: Daily reminder at 9:00
-  - button "Start the demo again"
   - region "States":
     - heading "States" [level=2]
     - paragraph: Every state of the checklist, held still and named. Use the cards above to see each one as it happens.

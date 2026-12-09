@@ -3217,7 +3217,7 @@ index 0000000000000000000000000000000000000000..cd824a14a2f4f13d2f2f7dfccfd3c3b6
 +  ];
 +};
 diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
-index 6023fdd59861df0bcc90889cb03610c7e24d33ff..343b0ad0ec48fc884368ce5458e088881cd294f1 100644
+index 6023fdd59861df0bcc90889cb03610c7e24d33ff..735e22c3dcdd18409ccc3fb5002523c5645e1549 100644
 --- a/src/search/orama-index.ts
 +++ b/src/search/orama-index.ts
 @@ -9,6 +9,28 @@ import type {
@@ -3639,7 +3639,7 @@ index 6023fdd59861df0bcc90889cb03610c7e24d33ff..343b0ad0ec48fc884368ce5458e08888
  /**
   * One search, with the term tokenized under `language`. On a bigrammed
   * tokenizer the strict pass runs first: a term is only meant to match where
-@@ -475,23 +789,301 @@ const boostedScore = (hit: Hit): number =>
+@@ -475,23 +789,306 @@ const boostedScore = (hit: Hit): number =>
    hit.score * (hit.document.boost ?? 1);
  
  /**
@@ -3879,9 +3879,10 @@ index 6023fdd59861df0bcc90889cb03610c7e24d33ff..343b0ad0ec48fc884368ce5458e08888
 +    (asked !== "" && nameOf(hit.document.title) === asked) ||
 +    (askedInJapanese !== "" &&
 +      Boolean(namesOfPages?.get(hit.document.route)?.has(askedInJapanese)));
-+  // A name typed alone comes in three tiers: the page it is the title (or the Japanese name) of, the pages it
-+  // is another name of ("Also called: dialog"), and the pages whose title holds it as a word ("Alert dialog"),
-+  // each ahead of the pages that hold the word anywhere else
++  // A name typed alone comes in four tiers: the page it is the title (or the Japanese name) of, the pages it
++  // is another name of ("Also called: dialog"), the pages whose title holds it as a word ("Alert dialog"), and
++  // the pages whose title starts with it while still being typed ("drawe" for "Drawer"), each ahead of the
++  // pages that hold the word anywhere else
 +  const askedWord = askedWordOf(term);
 +  const otherNamesOfPages = pageOtherNames.get(db);
 +  const tierOf = (hit: Hit): number => {
@@ -3894,7 +3895,11 @@ index 6023fdd59861df0bcc90889cb03610c7e24d33ff..343b0ad0ec48fc884368ce5458e08888
 +    if (otherNamesOfPages?.get(hit.document.route)?.has(askedWord)) {
 +      return 2;
 +    }
-+    return nameOf(hit.document.title).split(" ").includes(askedWord) ? 1 : 0;
++    const title = nameOf(hit.document.title);
++    if (title.split(" ").includes(askedWord)) {
++      return 1;
++    }
++    return askedWord.length >= 3 && title.startsWith(askedWord) ? 0.5 : 0;
 +  };
 +  const standing = new Map(
 +    hits.map((hit) => [hit, { tier: tierOf(hit), value: valueOf(hit) }])
@@ -3952,7 +3957,7 @@ index 6023fdd59861df0bcc90889cb03610c7e24d33ff..343b0ad0ec48fc884368ce5458e08888
    const facetTerms = filters?.facets ? toFacetTerms(filters.facets) : [];
    const where: OramaWhereClause = {};
    if (filters?.locale) {
-@@ -513,17 +1105,47 @@ export const queryOramaIndex = async (
+@@ -513,17 +1110,47 @@ export const queryOramaIndex = async (
    const unfiltered = {
      boost: BOOST,
      limit,
@@ -4003,7 +4008,7 @@ index 6023fdd59861df0bcc90889cb03610c7e24d33ff..343b0ad0ec48fc884368ce5458e08888
    }
    if (filters?.locale) {
      const { language = "" } = translations.get(filters.locale) ?? {};
-@@ -560,3 +1182,87 @@ export const queryOramaIndex = async (
+@@ -560,3 +1187,87 @@ export const queryOramaIndex = async (
      .slice(0, limit)
      .map((hit) => hit.document);
  };

@@ -24,7 +24,11 @@ const BAND_OF_EACH_APP = [
  */
 async function openSpecimen(page: Page, width: number): Promise<void> {
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.setViewportSize({ width, height: 900 })
+  const current = page.viewportSize()
+  // Skip resizing when the context already holds the requested window: Firefox hangs on setViewportSize under isMobile
+  if (current?.width !== width || current.height !== 900) {
+    await page.setViewportSize({ width, height: 900 })
+  }
   await page.goto(TOP_SHELF_PAGE)
   await expect(page.locator('html')).toHaveAttribute('data-specimen-ready', '')
 }
@@ -124,7 +128,11 @@ for (const width of [342, 390, 768, 1280]) {
 }
 
 test.describe('on a phone with a touch screen', () => {
-  test.use({ hasTouch: true, isMobile: true })
+  test.use({
+    viewport: { width: 390, height: 900 },
+    hasTouch: true,
+    isMobile: true,
+  })
 
   // protects=a tap moves the focus as a press does; fails_when=a tap on an app leaves the band as it was
   test('a tap on an app brings its band', async ({ page }) => {

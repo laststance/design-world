@@ -1277,9 +1277,16 @@ test('dragging a node or a line near the right edge of the narrow canvas scrolls
   await page.mouse.move(startPort.x, startPort.y)
   await page.mouse.down()
   await page.mouse.move(nearRightEdgeX, startPort.y, { steps: 10 })
+  // Wait for auto-scroll to reach the right edge before reading Speaker 1's coordinates so the port is no longer sliding under the pointer
   await expect
-    .poll(async () => scroller.evaluate((element) => element.scrollLeft))
-    .toBeGreaterThan(150)
+    .poll(async () =>
+      scroller.evaluate(
+        (element) =>
+          element.scrollLeft > 150 &&
+          element.scrollLeft >= element.scrollWidth - element.clientWidth - 2,
+      ),
+    )
+    .toBe(true)
   const speakerIn = await centerOf(portOf(page, 'speaker-1:in'))
   await page.mouse.move(speakerIn.x, speakerIn.y, { steps: 8 })
   await page.mouse.up()

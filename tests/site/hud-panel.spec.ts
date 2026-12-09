@@ -862,42 +862,44 @@ for (const variant of ['card', 'menu', 'panel', 'tray', 'column'] as const) {
   })
 }
 
-test('a lit tray tile shows a hover of its own, and a press that differs from it', async ({
-  page,
-}) => {
-  // Arrange
-  await openSpecimen(page, 'tray', 1280)
-  const tile = restCell(page).locator('label.tile:has(input:checked)').first()
-  // The look once the tile's transitions have ended, on their own timeline: each animation of the tile says when it is finished
-  const look = async (): Promise<string> =>
-    await tile.evaluate(async (box) => {
-      // Reading a style resolves it, and so starts the transition
-      void getComputedStyle(box).backgroundColor
-      await Promise.all(
-        box.getAnimations().map(async (animation) => animation.finished),
-      )
-      const style = getComputedStyle(box)
-      return `${style.backgroundColor} ${style.borderTopColor}`
+test(
+  'a lit tray tile shows a hover of its own, and a press that differs from it',
+  { tag: '@desktop' },
+  async ({ page }) => {
+    // Arrange
+    await openSpecimen(page, 'tray', 1280)
+    const tile = restCell(page).locator('label.tile:has(input:checked)').first()
+    // The look once the tile's transitions have ended, on their own timeline: each animation of the tile says when it is finished
+    const look = async (): Promise<string> =>
+      await tile.evaluate(async (box) => {
+        // Reading a style resolves it, and so starts the transition
+        void getComputedStyle(box).backgroundColor
+        await Promise.all(
+          box.getAnimations().map(async (animation) => animation.finished),
+        )
+        const style = getComputedStyle(box)
+        return `${style.backgroundColor} ${style.borderTopColor}`
+      })
+    const box = await tile.boundingBox()
+    // The tile is laid out on arrival
+    if (box === null) {
+      throw new Error('the lit tile has no box')
+    }
+
+    // Act
+    await page.mouse.move(0, 0)
+    const rest = await look()
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+    const hovered = await look()
+    await page.mouse.down()
+    const pressed = await look()
+    await page.mouse.up()
+
+    // Assert
+    expect({ rest, hovered, pressed }).toEqual({
+      rest: 'rgb(47, 95, 168) rgb(124, 183, 255)',
+      hovered: 'rgb(58, 111, 192) rgb(163, 205, 255)',
+      pressed: 'rgb(36, 77, 138) rgb(163, 205, 255)',
     })
-  const box = await tile.boundingBox()
-  // The tile is laid out on arrival
-  if (box === null) {
-    throw new Error('the lit tile has no box')
-  }
-
-  // Act
-  await page.mouse.move(0, 0)
-  const rest = await look()
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
-  const hovered = await look()
-  await page.mouse.down()
-  const pressed = await look()
-  await page.mouse.up()
-
-  // Assert
-  expect({ rest, hovered, pressed }).toEqual({
-    rest: 'rgb(47, 95, 168) rgb(124, 183, 255)',
-    hovered: 'rgb(58, 111, 192) rgb(163, 205, 255)',
-    pressed: 'rgb(36, 77, 138) rgb(163, 205, 255)',
-  })
-})
+  },
+)

@@ -29,7 +29,8 @@ export const PINNED_WAFFLE_CLASS = {
   rest: 'text-neutral-300',
   hover: 'bg-white/10 text-neutral-50',
   focus: 'text-neutral-300 outline-2 outline-offset-2 outline-white',
-  press: 'bg-white/10 text-neutral-50 brightness-[0.82]',
+  press:
+    'text-neutral-300 [@media(hover:hover)]:bg-white/10 [@media(hover:hover)]:text-neutral-50 brightness-[0.82]',
   open: 'bg-white/20 text-white',
 } as const
 
@@ -80,7 +81,8 @@ export const PINNED_TILE_CLASS = {
   rest: 'border-transparent',
   hover: 'border-transparent bg-white/10',
   focus: 'border-transparent outline-2 -outline-offset-2 outline-white',
-  press: 'border-transparent bg-white/10 brightness-[0.82]',
+  press:
+    'border-transparent [@media(hover:hover)]:bg-white/10 brightness-[0.82]',
   current: 'border-white/30 bg-white/10',
   locked: 'border-dashed border-white/20 text-neutral-400',
 } as const

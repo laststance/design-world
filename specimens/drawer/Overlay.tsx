@@ -52,6 +52,7 @@ export default function Overlay({ initialState }: SpecimenProps): ReactElement {
           renderName={(file) => (
             <Drawer.Trigger
               className={ROW_OPENER_CLASS}
+              data-row-opener=""
               id={rowIdOf(file.id)}
               {...startMarkOf(file.id)}
             >

@@ -6,12 +6,12 @@
 /**
  * A row's opener: the file's name as a button whose hit area covers the whole row. The row's shade sits on the stretched
  * `::after`, so that it follows the hit area: a shade lighter under the pointer (`hover:` stands under
- * `@media (hover: hover)`), a stronger one while pressed (outside the motion block, so a reader who asked for less
- * motion sees the press too), and a hand for the cursor. The shade eases over 150 ms where motion is welcome; the
- * button carries the transition as well, so that its own computed style says that it eases.
+ * `@media (hover: hover)`), and a hand for the cursor. The press `brightness(0.82)` sits on the containing `<li>` in
+ * `FileList.tsx` (`has-[[data-row-opener]:active]`) rather than on this button, because a non-none `filter` on a static
+ * element turns it into the containing block for its `::after` and shrinks the stretched hit area down to the filename.
  */
 export const ROW_OPENER_CLASS =
-  'cursor-pointer rounded-sm text-left text-[15px] font-medium text-neutral-50 outline-none after:absolute after:inset-0 after:rounded-md after:content-[""] hover:after:bg-white/5 active:brightness-[0.82] focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-white motion-safe:transition-[color,background-color,border-color,filter] motion-safe:duration-150 motion-safe:after:transition-colors motion-safe:after:duration-150'
+  'cursor-pointer rounded-sm text-left text-[15px] font-medium text-neutral-50 outline-none after:absolute after:inset-0 after:rounded-md after:content-[""] hover:after:bg-white/5 focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-white motion-safe:transition-[color,background-color,border-color,filter] motion-safe:duration-150 motion-safe:after:transition-colors motion-safe:after:duration-150'
 
 /**
  * The shade a row's opener has in each state, held on by plain classes for the key's samples. The values are those of
@@ -21,7 +21,7 @@ export const PINNED_ROW_CLASS = {
   rest: '',
   hover: 'after:bg-white/5',
   focus: 'after:outline-2 after:-outline-offset-2 after:outline-white',
-  press: 'after:bg-white/5 brightness-[0.82]',
+  press: '[@media(hover:hover)]:after:bg-white/5 brightness-[0.82]',
 } as const
 
 /**

@@ -151,9 +151,8 @@ async function boxOf(
 ): Promise<{ x: number; y: number; width: number; height: number }> {
   await settle(target.page())
   let box = await target.boundingBox()
-  // A sheet that a script slides (no CSS animation says so) is read again until it stands where it stood a frame before
+  // A sheet that a script slides (no CSS animation says so) is read again until it stands where it stood two frames before
   for (let frame = 0; frame < 60; frame += 1) {
-    const next = await target.boundingBox()
     await target.page().evaluate(
       async () =>
         new Promise<void>((resolve) => {
@@ -164,6 +163,7 @@ async function boxOf(
           })
         }),
     )
+    const next = await target.boundingBox()
     const stands =
       next !== null && box !== null && Math.abs(next.y - box.y) < 0.5
     box = next

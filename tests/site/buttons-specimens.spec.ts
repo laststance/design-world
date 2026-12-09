@@ -255,11 +255,16 @@ test('with the clipboard blocked the button says Copy failed, the line says what
 
   // Act
   await button.click()
+  const isTouchScreen = await page.evaluate(
+    () => window.matchMedia('(pointer: coarse)').matches,
+  )
 
   // Assert
   await expect(button).toHaveAttribute('data-phase', 'failed')
   await expect(page.getByRole('status').first()).toHaveText(
-    'Could not copy the install command. It is selected: press Ctrl+C or Command+C to copy it.',
+    isTouchScreen
+      ? 'Could not copy the install command. It is selected: touch and hold it, then choose Copy.'
+      : 'Could not copy the install command. It is selected: press Ctrl+C or Command+C to copy it.',
   )
   const selected = await page.evaluate(() => window.getSelection()?.toString())
   expect(selected).toBe(INSTALL_COMMAND)

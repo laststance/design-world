@@ -717,11 +717,12 @@
   /* The table of tokens */
   .sp .tokens {
     display: grid;
+    min-width: 0;
     gap: 8px;
   }
   .sp .tokens li {
     display: grid;
-    grid-template-columns: auto 1fr;
+    grid-template-columns: auto minmax(0, 1fr);
     gap: 4px 12px;
     align-items: center;
     padding: 12px;
@@ -734,6 +735,18 @@
   /* A row with no swatch uses the whole width */
   .sp .tokens li:not(:has(.sw)) > * {
     grid-column: 1 / -1;
+  }
+  /* Below a phone's width (342px with classic scrollbars), stack the swatch above the token name so long code.whole names stay inside the card's padding. */
+  @media (max-width: 24rem) {
+    .sp .tokens li {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .sp .tokens li > :not(.sw) {
+      grid-column: 1;
+    }
+    .sp .sw {
+      grid-row: 1;
+    }
   }
   .sp .tn {
     color: #f5f5f5;

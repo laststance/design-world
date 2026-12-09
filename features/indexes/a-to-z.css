@@ -92,14 +92,14 @@
     column-gap: var(--space-32);
   }
 
-  /* Where the last letter stands in columns side by side, each column's last row meets the pager without a second rule. */
+  /* Where the last letter stands in columns side by side, each column's last row meets the pager without a second rule, hiding its border colour so every one-line row stays one height. */
   [data-a-to-z-page]
     .a-to-z-group:last-child
     .a-to-z-lists
     > ul
     > li:last-child
     .a-to-z-link {
-    border-bottom: 0;
+    border-bottom-color: transparent;
   }
 }
 
@@ -118,14 +118,14 @@
   text-decoration: none;
 }
 
-/* The last row above the pager has no rule of its own: the pager draws one (DESIGN.md, "The foot of a page"). */
+/* The last row above the pager has no rule of its own: the pager draws one (DESIGN.md, "The foot of a page"), while hiding the border colour keeps every one-line row one height. */
 [data-a-to-z-page]
   .a-to-z-group:last-child
   .a-to-z-lists
   > ul:last-child
   > li:last-child
   .a-to-z-link {
-  border-bottom: 0;
+  border-bottom-color: transparent;
 }
 
 /* A row under the press darkens as a button does (theme.css). */

@@ -711,22 +711,61 @@ async function copyIcons(page: Page): Promise<string> {
   })
 }
 
+/**
+ * Waits for the cross-fade animations on "Copy page"'s two icons to finish and reads their settled state.
+ *
+ * Waiting directly on the icons' own animations resolves on the frame the transition completes instead of letting
+ * `expect.poll`'s backoff step past Blume's 1.5 s confirmation flash on a busy runner.
+ *
+ * @param page - The browser's page, on an entry.
+ * @returns The state and the two settled opacities, as `state | copy icon | check`.
+ */
+async function settledCopyIcons(page: Page): Promise<string> {
+  return page.evaluate(async () => {
+    const button = document.querySelector('[data-blume-copy-page]')
+    const copyIcon = button?.querySelector('svg:first-child')
+    const check = button?.querySelector('[data-copy-check]')
+    // A page without the button or its icons has nothing to read
+    if (!button || !copyIcon || !check) {
+      return 'no button, copy icon or check'
+    }
+    // Reading opacity flushes styles so transitions started by `data-copy-state` are running before awaiting them
+    void getComputedStyle(copyIcon).opacity
+    void getComputedStyle(check).opacity
+    await Promise.allSettled(
+      [...copyIcon.getAnimations(), ...check.getAnimations()].map(
+        async (animation) => animation.finished,
+      ),
+    )
+    return [
+      button.getAttribute('data-copy-state') ?? 'at rest',
+      getComputedStyle(copyIcon).opacity,
+      getComputedStyle(check).opacity,
+    ].join(' | ')
+  })
+}
+
 test('after a copy that landed, "Copy page" shows a check icon with "Copied!" in the place of its copy icon', async ({
   page,
 }) => {
   // Arrange
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.goto('/atlas/components/drawer')
+  const copyButton = page.locator('[data-blume-copy-page]')
+  // Scroll the button into view before clicking so scrolling past the stage does not consume Blume's 1.5 s flash
+  await copyButton.scrollIntoViewIfNeeded()
   const atRest = await copyIcons(page)
 
   // Act
-  await page.locator('[data-blume-copy-page]').click()
+  await copyButton.click()
   await expect(page.locator('[data-blume-copy-label]')).toHaveText('Copied!')
+  await expect(copyButton).toHaveAttribute('data-copy-state', 'copied')
+  const copied = await settledCopyIcons(page)
 
   // Assert
   expect(atRest).toBe('at rest | 1 | 0')
-  // The two icons cross-fade, so they are read once the fade has ended
-  await expect.poll(async () => copyIcons(page)).toBe('copied | 0 | 1')
+  // The two icons cross-fade, so they are read once their animations have ended
+  expect(copied).toBe('copied | 0 | 1')
   await expect(
     page.locator('[data-blume-copy-page] [data-copy-check]'),
   ).toHaveAttribute('aria-hidden', 'true')
@@ -741,9 +780,11 @@ test('after a copy that failed, "Copy page" keeps its copy icon with "Copy faile
     await route.fulfill({ status: 500, body: '' })
   })
   await page.goto('/atlas/components/drawer')
+  const copyButton = page.locator('[data-blume-copy-page]')
+  await copyButton.scrollIntoViewIfNeeded()
 
   // Act
-  await page.locator('[data-blume-copy-page]').click()
+  await copyButton.click()
   await expect(page.locator('[data-blume-copy-label]')).toHaveText(
     'Copy failed',
   )

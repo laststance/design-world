@@ -55,9 +55,9 @@ export const PANEL_TITLE_CLASS = 'mb-1 text-sm font-semibold text-neutral-50'
 export const KEY_ROW_CLASS =
   'flex flex-wrap gap-x-4 gap-y-1 text-sm text-neutral-300'
 
-/** One key of the row. */
+/** One key of the row, inline-block so its vertical padding and border stay inside the line box instead of bleeding into the card's bottom padding. */
 export const KEY_CLASS =
-  'rounded border border-white/20 bg-white/5 px-1.5 py-0.5 font-mono text-xs text-neutral-100'
+  'inline-block rounded border border-white/20 bg-white/5 px-1.5 py-0.5 font-mono text-xs text-neutral-100'
 
 /** The look a sample tab of the state key is held in: the same face as a real tab, with the state held on by classes. */
 export const SAMPLE_TAB_CLASS = {

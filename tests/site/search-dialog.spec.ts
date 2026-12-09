@@ -730,18 +730,19 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
         await page.keyboard.press('Control+k')
         const dialog = page.getByRole('dialog', { name: 'Search Design World' })
         await dialog.getByRole('combobox').fill(query)
-        // The answer to the query is on the screen: the areas, the results, or the miss state
-        await expect(
-          dialog
-            .getByRole('option')
-            .first()
-            .or(dialog.locator('[data-blume-search-miss]:not([hidden])')),
-        ).toBeVisible()
-        // An answer with results has its chips on the screen before they are measured
-        if (query !== '' && query !== MISS_QUERY) {
+        // Wait for the state that belongs to this query (a miss must wait for the miss panel, not stale initial options)
+        if (query === MISS_QUERY) {
           await expect(
-            dialog.locator('[data-blume-search-filters]').getByRole('button'),
-          ).not.toHaveCount(0)
+            dialog.locator('[data-blume-search-miss]:not([hidden])'),
+          ).toBeVisible()
+        } else {
+          await expect(dialog.getByRole('option').first()).toBeVisible()
+          // An answer with results has its chips on the screen before they are measured
+          if (query !== '') {
+            await expect(
+              dialog.locator('[data-blume-search-filters]').getByRole('button'),
+            ).not.toHaveCount(0)
+          }
         }
 
         // Act

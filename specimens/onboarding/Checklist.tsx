@@ -55,23 +55,14 @@ export default function Checklist(): ReactElement {
   return (
     <AppScreen>
       <div className="flex flex-col gap-5 px-4 py-5 md:px-6" ref={rootRef}>
-        <header className="flex flex-col gap-1">
-          <h1 className="text-xl font-semibold text-neutral-50">Quillmark</h1>
-          <p data-specimen-intro className="text-sm text-neutral-300">
-            A pretend notes app, with a first-run checklist. Nothing is saved or
-            sent.
-          </p>
-        </header>
-        <StatusPanel
-          isMotionReduced={isMotionReduced}
-          message={state.message}
-          phaseName={PHASE_NAMES[phaseOf(state)]}
-        />
-        <div className="grid items-start gap-5 lg:grid-cols-2">
-          <ChecklistPanel dispatch={dispatch} onShowMe={showMe} state={state} />
-          <Workspace dispatch={dispatch} state={state} />
-        </div>
-        <div>
+        <header className="flex flex-wrap items-start justify-between gap-3">
+          <div className="flex flex-col gap-1">
+            <h1 className="text-xl font-semibold text-neutral-50">Quillmark</h1>
+            <p data-specimen-intro className="text-sm text-neutral-300">
+              A pretend notes app, with a first-run checklist. Nothing is saved
+              or sent.
+            </p>
+          </div>
           <button
             className={QUIET_CLASS}
             onClick={() => {
@@ -81,6 +72,15 @@ export default function Checklist(): ReactElement {
           >
             Start the demo again
           </button>
+        </header>
+        <StatusPanel
+          isMotionReduced={isMotionReduced}
+          message={state.message}
+          phaseName={PHASE_NAMES[phaseOf(state)]}
+        />
+        <div className="grid items-start gap-5 lg:grid-cols-2">
+          <ChecklistPanel dispatch={dispatch} onShowMe={showMe} state={state} />
+          <Workspace dispatch={dispatch} state={state} />
         </div>
         <ChecklistKey />
       </div>

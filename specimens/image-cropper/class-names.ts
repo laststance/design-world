@@ -17,10 +17,20 @@ export const LAYOUT_CLASS =
 /**
  * The room round the stage: a handle on the picture's edge stands half outside the stage, so the room keeps all of its
  * press inside the page. On a touch screen a handle is 44 px, so 22 px of it lie outside the stage: 22 px above and below,
- * and 6 px at each side, where the page's own 16 px padding makes up the rest.
+ * and 6 px at each side, where the page's own 16 px padding makes up the rest. It is a size container (`@container`) so
+ * the well inside it can hold one square/bounded height across landscape and portrait turns.
  */
 export const STAGE_ROOM_CLASS =
-  'any-pointer-coarse:px-1.5 any-pointer-coarse:py-[22px] py-3'
+  '@container any-pointer-coarse:px-1.5 any-pointer-coarse:py-[22px] py-3'
+
+/**
+ * The fixed-height well inside {@link STAGE_ROOM_CLASS}: on stacked (`< lg`) screens where controls sit below the stage,
+ * holds one height (`min(100cqw, 62dvh)`) whether the frame is landscape or rotated 90° to portrait, so rotating never
+ * shifts the controls below it under the pointer on engines without CSS scroll anchoring (WebKit). On desktop (`>= lg`),
+ * controls sit beside the stage, so the stage keeps its natural height.
+ */
+export const STAGE_WELL_CLASS =
+  'flex max-lg:h-[min(100cqw,62dvh)] items-center justify-center'
 
 /**
  * The stage: the picture's frame, with the picture, the crop box and the handles drawn over each other. It does not clip,

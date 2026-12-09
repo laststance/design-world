@@ -1784,3 +1784,24 @@ test('says to build first when the build left the meaning layer but not the Japa
     'dist/search-meaning-ja.bin.gz is missing: run pnpm build first.',
   )
 })
+
+test('keeps a page whose title starts with the typed prefix ahead of non-title matches even when the meaning layer favors another page', async () => {
+  // Arrange
+  const root = builtSiteOf(
+    [
+      pageOf('/things/catnip', 'Catnip', ['herb'], 'A catnip toy.'),
+      pageOf('/things/pet', 'Pet', ['cat', 'feline'], 'A catnip pet toy.'),
+    ],
+    [
+      { route: '/things/catnip', text: 'dog' },
+      { route: '/things/pet', text: 'cat' },
+    ],
+  )
+
+  // Act
+  const built = readBuiltSearch(root)
+  const [routes] = await searchRoutes(built.documents, ['catn'], built.meaning)
+
+  // Assert
+  expect(routes).toEqual(['/things/catnip', '/things/pet'])
+})

@@ -89,9 +89,9 @@ export const VALUE_CODE_CLASS =
 export const KEYS_LIST_CLASS =
   'grid gap-x-6 gap-y-1.5 text-sm text-neutral-200 sm:grid-cols-2 sm:[&>li:last-child:nth-child(odd)]:col-span-2'
 
-/** The name of a key in the list. */
+/** The name of a key in the list, inline-block so its padding and border stay inside the row's line box instead of bleeding into the panel's bottom padding. */
 export const KEY_NAME_CLASS =
-  'rounded-sm border border-white/20 bg-neutral-800 px-1.5 py-0.5 [font-family:Geist_Mono,ui-monospace,monospace] text-xs leading-[0] text-neutral-50'
+  'inline-block rounded-sm border border-white/20 bg-neutral-800 px-1.5 py-0.5 [font-family:Geist_Mono,ui-monospace,monospace] text-xs leading-tight text-neutral-50'
 
 /** A sample of a field on the state key: the frame without its paint, which the state gives. */
 export const SAMPLE_FIELD_CLASS =

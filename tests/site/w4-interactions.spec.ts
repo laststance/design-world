@@ -84,8 +84,12 @@ test('dock: Launching keeps Projects before Invoices, and Left and Right edge do
 
   // Assert
   expect(launchingOrder).toEqual(['Pj', 'In'])
+  // Left edge places the 5px dot at left -11px; Right edge mirrors it 6px past the 42px padding box (left 48px in every
+  // browser, whereas Firefox's getComputedStyle(::after).right subtracts the button's 2px border and reports -13px)
   expect(leftDot.left).toBe('-11px')
-  expect(rightDot.right).toBe('-11px')
+  expect(Number.parseFloat(leftDot.right)).toBeGreaterThan(0)
+  expect(rightDot.left).toBe('48px')
+  expect(Number.parseFloat(rightDot.right)).toBeLessThan(0)
   expect((await axeResultsOf(page)).violations).toEqual([])
 })
 

@@ -71,8 +71,12 @@ for (const width of [390, 768, 1280]) {
       expect(mode.bottoms[3]).toBeLessThanOrEqual(mode.containerBottom - 8)
       expect(mode.bottoms[3]).toBeLessThan(mode.noteTop)
     }
-    // Center shifts A down from Start, and Space-between spreads D down toward the bottom border
-    expect(center.tops[0]).toBeGreaterThan((start.tops[0] ?? 0) + 15)
-    expect(between.bottoms[3]).toBeGreaterThan((start.bottoms[3] ?? 0) + 30)
+    // Center shifts A down from Start, and Space-between spreads D down toward the bottom border (measured relative to the container so scrolling when clicking a radio does not shift the baseline)
+    expect((center.tops[0] ?? 0) - center.containerTop).toBeGreaterThan(
+      (start.tops[0] ?? 0) - start.containerTop + 15,
+    )
+    expect((between.bottoms[3] ?? 0) - between.containerTop).toBeGreaterThan(
+      (start.bottoms[3] ?? 0) - start.containerTop + 30,
+    )
   })
 }

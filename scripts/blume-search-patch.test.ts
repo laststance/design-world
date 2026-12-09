@@ -813,9 +813,13 @@ test("Blume's search puts a name typed alone in tiers (the page it names, a page
       'const askedWordOf = (query: string): string => {',
     ),
     tiersAnOtherName: index.includes('return 2;'),
-    tiersATitleThatHoldsTheWord: index.includes(
-      'return nameOf(hit.document.title).split(" ").includes(askedWord) ? 1 : 0;',
-    ),
+    tiersATitleThatHoldsTheWord:
+      index.includes(
+        'if (title.split(" ").includes(askedWord)) {\n      return 1;',
+      ) &&
+      index.includes(
+        'return askedWord.length >= 3 && title.startsWith(askedWord) ? 0.5 : 0;',
+      ),
     listsAKatakanaNameByThePagesThatWriteIt: index.includes(
       'const writesTheName = (hit: Hit): boolean =>',
     ),
