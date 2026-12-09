@@ -61,9 +61,9 @@ notTheSameAs:
     difference: 'is a row of choices you press, where this row of boxes takes typing'
 usedFor: 'Sign-in, sign-up and payment flows show it right after a site sends a six-digit code by text message or e-mail, to prove that the person holds that phone or inbox. It saves effort by taking the code from a phone suggestion or a paste, and by moving the mark to the next box on its own. Because the code expires within minutes, it usually sits beside a resend link and an error line.'
 checks:
-  - 'One real input holds the whole code, so a pasted code fills every box at once.'
+  - 'The boxes are one real input, so pasting the code puts each digit in its box at once.'
   - 'The input uses the one-time-code autocomplete token and a numeric keyboard hint on a text field, so a phone offers the code and a leading zero survives.'
-  - 'The box waiting for the next digit is marked by more than colour, such as a ring or a blinking bar.'
+  - 'The box where the next digit will land is marked by more than a change of colour, for example a thicker outline or a blinking bar.'
   - 'Backspace removes the last digit, and the marked box moves back with it.'
   - 'A wrong code is stated in words beside the boxes, not only by a red outline.'
 read:
@@ -71,7 +71,7 @@ read:
     url: 'https://namethatui.com/web/otp-input'
     publisher: 'NameThatUI'
     kind: 'Glossary'
-    lookFor: 'the heading "One-Time Code Input (OTP Input)" and the line "also called OTP field, PIN input, verification code input, one-time password field, 2FA code input"'
+    lookFor: 'the other names it lists, and how a pasted code should fill the boxes'
   - title: 'One-Time Password Field'
     url: 'https://www.radix-ui.com/primitives/docs/components/one-time-password-field'
     publisher: 'Radix Primitives'

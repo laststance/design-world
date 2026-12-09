@@ -56,7 +56,7 @@ notTheSameAs:
     difference: 'a second list that opens beside a row of a menu and acts on a pick; a cascader is a form field that keeps the whole chosen path'
   - entry: column-view
     difference: 'a way of browsing a tree that stays on the screen; a cascader closes when the path ends and leaves one value in its field'
-usedFor: 'A form uses it to pick one value out of a deep or large hierarchy: a delivery area, a product category, an office in a company tree. Each pick narrows the next list, so nobody scans options that cannot apply, and the field then shows the whole path, which keeps two towns of one name apart. It stands in for a chain of dependent selects once there are more than two levels.'
+usedFor: 'A form uses it to pick one value out of a deep or large hierarchy: a delivery area, a product category, an office in a company tree. Each pick narrows the next list, so nobody scans options that cannot apply, and the finished field lists every level of the choice, which keeps two towns of one name apart. It stands in for a chain of dependent selects once there are more than two levels.'
 checks:
   - Choosing an option with a next level adds a column beside it that lists only that option's children, and choosing an end point closes the panel and writes the whole path into the field, each level divided by a slash.
   - The panel opens again on the chosen path, with every level of it open and the options of the path in bold.

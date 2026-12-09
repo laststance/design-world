@@ -12,8 +12,8 @@ otherNames:
 describedAs:
   - 'the round picture in the corner that opens a small menu when I click it'
   - 'where I press my initials at the top right to reach my settings and log out'
-  - 'a list that drops from my profile photo with my name and email at the top'
-  - 'the menu behind the little circle with my initials in the page header'
+  - 'a list that drops from my profile photo, my name and email first'
+  - 'the menu behind my initials in a little circle in the page header'
   - 'the place at the end of the top bar where the way to log out lives'
   - tap my face to check which user I am logged in as
   - where to find billing, preferences and sign out in a web app
@@ -23,7 +23,7 @@ describedAs:
   - avatar button in the header with a dropdown
   - sign out, settings and profile links
   - switch between several accounts or workspaces
-  - logged-in user's name and email at the top
+  - 'the logged-in person''s name and email heading the list'
   - plan or billing shortcut for a signed-in person
   - initials in a circle as the trigger
   - profile dropdown on a dashboard
@@ -61,7 +61,7 @@ checks:
   - 'The avatar is a real button whose name says whose account it is, and it opens the menu on a click, a tap, Enter or Space and never on hover alone.'
   - 'The first thing in the panel is the signed-in name and address as plain text that is not an item, and the arrow keys skip it.'
   - 'Sign out is the last item, and choosing it replaces the avatar with a way to sign in.'
-  - 'The avatar shows a ring while its menu is open, and the panel lines up with the right edge of the avatar.'
+  - 'The avatar is outlined for as long as its panel is showing, and the panel''s right edge aligns with the avatar''s.'
   - 'Escape closes the menu with the focus back on the avatar, and every item is at least 44 px tall on a touch screen.'
 read:
   - title: 'Account Menu (User Menu)'
@@ -111,6 +111,7 @@ search:
     - photo
     - name
     - email
+    - first
     - little
     - circle
     - page
@@ -150,7 +151,8 @@ search:
     - accounts
     - workspaces
     - logged-in
-    - user's
+    - person's
+    - heading
     - plan
     - shortcut
     - signed-in

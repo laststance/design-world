@@ -1,6 +1,6 @@
 ---
 title: 'Rule editor'
-description: 'A rule editor is a stack of rows, each one a condition made of pop-up menus and a value with a minus and a plus at its end, that together build a search, a filter or an automation without typing a query.'
+description: 'A rule editor builds a search, a filter or an automation out of conditions, one to a row, where each row is set with menus and a value and grows or shrinks the list with its own add and remove buttons, so nobody has to type a query.'
 type: term
 mode: wide
 area: components
@@ -19,7 +19,7 @@ describedAs:
   - combine conditions with AND or OR without typing any syntax
   - list of matches updating live while I tweak a condition
   - build conditions with dropdowns and a plus button
-  - if all of the following are true
+  - 'match if every condition is true'
   - smart folder criteria
   - filter that sorts incoming mail
   - add another row of conditions
@@ -56,7 +56,7 @@ notTheSameAs:
     difference: one control that picks a single value from a list; each row of a rule editor holds two or three of them and a value field, and the editor is the whole stack of rows
 usedFor: 'File managers, mail programs and music libraries use it for smart folders, smart mailboxes and smart playlists, and mail rules sort messages with the same rows. Its job is to let a person describe a group of items by conditions chosen from menus, so the group keeps itself up to date. Rows are added, removed and grouped under all, any or none, and the matches change as the rules do.'
 checks:
-  - 'Every row has a criterion pop-up, an operator pop-up and a value field, and each control is named after its row, such as "Operator of rule 2".'
+  - 'Each row holds a pop-up for the criterion, a second pop-up for the operator and a field for the value, and each of them is named after its row, such as "Operator of rule 2".'
   - 'The remove button of a row takes that row out and puts focus on the row that took its place, or on the add button when no row is left.'
   - 'A group says whether all, any or none of its rows must match, and the list of results follows the group at once.'
   - 'A value that cannot be used, such as a negative size, says why in words next to the field and is left out of the results.'
@@ -156,14 +156,13 @@ search:
     - tweak
     - button
     - if
-    - all
-    - following
     - 'true'
     - criteria
     - filter
     - sorts
     - incoming
     - mail
+    - all
     - automation
     - trigger
     - setup
