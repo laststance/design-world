@@ -22,12 +22,12 @@ export const NAMETHATUI_RUNS_FILE = 'lib/namethatui-runs.json'
 /** NameThatUI's index of its names (`PRODUCT_GOAL.md`, "載せるもの 1"), which links the page of each one. */
 export const NAMETHATUI_INDEX = 'https://namethatui.com/llms.txt'
 
-/** How many words in a row make a copied run: six, the length `PRODUCT_GOAL.md`'s audit of version 1 measured by. */
+/** How many words in a row make a copied run: six, the length the audit of version 1 measured copies by (#518). */
 const RUN_WORDS = 6
 
 /**
- * How many hexadecimal digits of a run's SHA-256 the file keeps: 16, 64 bits. About 44,000 runs against some 150,000 of
- * the site's own give a chance of a false match near 1 in 3 billion, and the file is a quarter of the size the whole
+ * How many hexadecimal digits of a run's SHA-256 the file keeps: 16, 64 bits. About 50,000 runs against some 150,000 of
+ * the site's own give a chance of a false match near 1 in 2 billion, and the file is a quarter of the size the whole
  * hashes would make it.
  */
 const HASH_DIGITS = 16
