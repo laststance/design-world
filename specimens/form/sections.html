@@ -10,7 +10,7 @@
       <h2 class="state">Numbers</h2>
       <fieldset>
         <legend class="cap">Section numbers</legend>
-        <div class="row">
+        <div class="row numbers">
           <label class="pick"
             ><input
               class="vh"
@@ -152,7 +152,7 @@
       <form class="frm" aria-label="Steps request form">
         <fieldset class="stepnav">
           <legend class="cap">Step <span class="stepof"></span></legend>
-          <div class="row">
+          <div class="row steps">
             <label class="pick"
               ><input
                 class="vh"
@@ -735,11 +735,19 @@
     filter: brightness(0.82);
   }
 
-  /* A set of equal choices stands in one row where its card holds the whole row, and in one column below that, never two
-     and one: the basis is huge under the width of the row and nothing from it on, and each choice keeps its own width. */
+  /* A set of equal choices stands in one row where its card holds the whole row, and in one column below that, never
+     two and one: the basis is huge under the width of the row and nothing from it on, and each choice keeps its own
+     width. Each row stacks at its own width, one row of its choices and about 8px (numbers at 263px, steps at 518px):
+     one length for every row stacked the narrower rows where they fit (#503). */
   .sp .row > label.pick {
-    flex: 0 1 calc((480px - 100%) * 999);
+    flex: 0 1 calc((var(--one-row) - 100%) * 999);
     min-width: max-content;
+  }
+  .sp .row.numbers {
+    --one-row: 263px;
+  }
+  .sp .row.steps {
+    --one-row: 518px;
   }
   /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): the label that draws a check box or radio answers a mouse with a hover one shade lighter, also when it is the lit one, a press a shade darker, after the hover, an ease over 150ms where motion is welcome. */
   @media (hover: hover) {

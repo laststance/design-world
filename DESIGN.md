@@ -1324,6 +1324,16 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   frame and comes by `opacity` and `visibility` (a hidden one is out of the page's tree); it never goes from
   `display: none` to `block`, which pushed the text below it 26 to 91px down on four confirmation pages, and, on a card
   that the window centres, moved the pressed pill itself.
+- **Room held for a press is a place the layout already has, never a blank band at rest** (the audit of version 1, issue
+  #504). The room that keeps a press from moving the page showed as empty space at rest on two specimens: the chat
+  launcher's page held 31rem for its open panel, most of it empty, with the tile at the fold and "Save my list" out of
+  the still; each row of the inline edit kept a phone's 96px under a value of 44px. The opened part stands where the
+  layout has room already: over the page's own content (the launcher's panel lies over the page's body, and the page is
+  as tall as the panel needs above the tile, 23.5rem, and no taller), or in the line of what it replaces (the inline
+  edit's Save and Cancel stand beside the input at every width, a check and a cross on a phone that name themselves in
+  words to assistive technology, so that the open value is as tall as the read view and the hint under it stays). A part
+  that changes after it opens keeps its height: the launcher's answer takes the place of the line under its heading, so
+  that a chosen question stays under the pointer. Test: `tests/site/held-room.spec.ts`, at 342, 390, 768 and 1280px.
 - **A line that a press writes, and a row that a press moves, keep their room from the start** (the review of #266 and
   #218, `pr266-mi-1`, `pr266-mi-2`). A status line that is empty at rest and takes a sentence at the first press, an error
   line that appears under a box, and a row that leaves one list for another (a workspace to the trash and back) all push
@@ -2913,8 +2923,19 @@ min-width: max-content`: the basis is huge under the row's own width, so that ea
   a row). A choice that never shrinks (`shrink-0`) stood 34,000px wide in a column, and one with a minimum (`min-w-11`,
   `min-width: 44px`) lost it to `min-width: max-content`: the row's rule gives its choices `shrink` and leaves a minimum of
   44px alone (`tests/site/specimen-keyboard.spec.ts`, `tests/site/touch.spec.ts`). The shared choice switch (`RadioRow`) measures the width of one row of its choices and stacks them in one column
-  (`data-stacked`, the track's corner at 27px) where the row that holds it is narrower. A word of a control never breaks
-  inside itself to make a row fit (`overflow-wrap: anywhere` on a card let a shrunk label break "Delivered" and "Week").
+  (`data-stacked`, the track's corner at 27px) where the row that holds it is narrower. **Each row takes the stack
+  point of its own choices** (issue #503): one row of them and about 8px, a custom property on the row (`--one-row`)
+  that the choices' basis reads, never one length for every row of a specimen. The pill's 358px, written for three
+  filters, stood its two count filters (273px) under each other at every width, and 22 more specimens stood a row of
+  choices in a column where it fit. The rule needs a width that does not come from the choices: a group as wide as its
+  choices (a fieldset in a flex row, a set beside its label, sized by their content) hands the rule its own width
+  back, and the rule stood the split screen's ratios, the breakout's backgrounds, the catalogue's views and the
+  settings' text sizes in a column at every width. Such a group's choices read the width of its holder instead, a
+  container (`container-type: inline-size` on the holder, `calc((<length> - 100cqw) * 999)` on the choices). A ring
+  that a chip draws at rest (the rule "A choice changes no chip's width or place") takes its room from the chip's
+  padding and gap, 2px less on the ring's side than after the words, or is drawn at 8px, so that a row that stood in
+  one row before the ring still does. A word of a control never breaks inside itself to make a row fit
+  (`overflow-wrap: anywhere` on a card let a shrunk label break "Delivered" and "Week").
   The boxes of a diagram, set by hand in a lane and a row of their own (the spans of the trace viewer), are no set of
   equal choices: their grid says so, `data-placed-by-hand="<why>"`, on the grid that places them and on nothing above it.
   A drawing of a page at a width is no diagram: the three cards of its wireframe stand in one row or one column like any
@@ -2927,9 +2948,11 @@ min-width: max-content`: the basis is huge under the row's own width, so that ea
   every grid of three or more equal cards, five and up included (#341): `StateKeyList` and the games hub use twelve-column
   balanced rows (`twelveColumnSpans`), a two-column static grid widens the last card of any odd run (`wide`), a dynamic
   two-column list spans an odd last item, and a fixed-count ladder steps only through column counts that divide it. Test:
-  `tests/site/specimen-fit.spec.ts` reads `readLoneChoices` and `readLoneCards` at 342, 390, 656, 736 (the two widths of
-  the stage's frame read the sets alone), 768 and 1280px on every specimen page, and proves each on a page that is wrong in
-  one way; `specimens/shared/RadioRow.test.tsx` holds the stacking of the switch.
+  `tests/site/specimen-fit.spec.ts` reads `readLoneChoices`, `readStackedChoices` (a row that takes the stack rule and
+  stands in a column though one row of its choices fits with more than 16px to spare: the rule's 8px and 8px for the
+  engines' letters) and `readLoneCards` at 342, 390, 656, 736 (the two widths of the stage's frame read the sets alone),
+  768 and 1280px on every specimen page, and proves each on a page that is wrong in one way;
+  `specimens/shared/RadioRow.test.tsx` holds the stacking of the switch.
 - **A number stays with its unit, and a short name stays whole** (the visual review of #128, finding Y8). A number and
   its unit stand on one line (`7&nbsp;px`, `16.90&nbsp;to&nbsp;1`), and a short piece of code in a line of text (48
   characters or fewer) moves to the next line before it breaks in the middle of a name (`code.whole`:
@@ -3009,7 +3032,10 @@ antialiased`, `-moz-osx-font-smoothing: grayscale`), breaks a heading in balance
   static page opens with, and that restates the entry's definition) are hidden where the stage frames it (`html[data-framed]`, set
   from the specimen's address: the token the stage gives its frame, or `?framed`). The page opened on its own keeps both,
   as a page of its own needs a title. A title that no lead follows (a file's name, a chat's name) is part of the
-  sample and stays. A React specimen draws its own head in its component, which the stage does not hide yet (#334). The still
+  sample and stays. A React specimen draws its own head in its component and marks it `data-specimen-head`, which the
+  stage hides too (#334). A line that belongs to the head stands inside it: the order of a trial's runs stood after the
+  head, and the frame left it alone at the top of `chunking--recall-test` and `aesthetic-usability-effect--builds` with no
+  heading above it (issue #505; `specimens/chunking/Chunking.test.tsx`, `AestheticUsability.test.tsx`). The still
   and the tree are taken framed (`&framed=1`). A new static specimen puts its title and lead directly under `.sp`. Test:
   `tests/site/specimen-document.spec.ts` opens every specimen page both ways and fails on a head that the frame still
   draws, a page of its own that lost half of its head, and a lone title that the frame took.

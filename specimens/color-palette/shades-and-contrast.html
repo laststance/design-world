@@ -11,7 +11,7 @@
       <div class="ctl">
         <fieldset>
           <legend class="cap">Role</legend>
-          <div class="row">
+          <div class="row roles">
             <label class="pick"
               ><input
                 class="vh"
@@ -49,7 +49,7 @@
         </fieldset>
         <fieldset>
           <legend class="cap">Text size</legend>
-          <div class="row">
+          <div class="row sizes">
             <label class="pick"
               ><input
                 class="vh"
@@ -504,11 +504,21 @@
     display: inline-block;
   }
 
-  /* A set of equal choices stands in one row where its card holds the whole row, and in one column below that, never two
-     and one: the basis is huge under the width of the row and nothing from it on, and each choice keeps its own width. */
+  /* A set of equal choices stands in one row where the holder of its group has room for the whole row, and in one
+     column below that, never two and one: the basis is huge under that width and nothing from it on, and each choice
+     keeps its own width. A group is as wide as its choices where the two stand side by side, so the choices read the
+     width of the holder, the container ctl (100cqw), never their own row's, which would hand them their own width back
+     and stand them in a column at every width; and each row stacks at its own width, one row of its choices and about
+     8px (the roles at 366px, the text sizes at 267px; #503). */
   .sp .row > label.pick {
-    flex: 0 1 calc((310px - 100%) * 999);
+    flex: 0 1 calc((var(--one-row) - 100cqw) * 999);
     min-width: max-content;
+  }
+  .sp .row.roles {
+    --one-row: 366px;
+  }
+  .sp .row.sizes {
+    --one-row: 267px;
   }
   /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): the label that draws a check box or radio answers a mouse with a hover one shade lighter, also when it is the lit one, a press a shade darker, after the hover, an ease over 150ms where motion is welcome. */
   @media (hover: hover) {

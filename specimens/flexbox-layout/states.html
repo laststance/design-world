@@ -56,7 +56,7 @@
       <h2 class="state">Try it: change the container</h2>
       <fieldset class="fs">
         <legend>Direction</legend>
-        <div class="opts">
+        <div class="opts direction">
           <label class="opt"
             ><input type="radio" name="fd" id="fd-r" checked /> Row</label
           >
@@ -67,7 +67,7 @@
       </fieldset>
       <fieldset class="fs">
         <legend>Justify content</legend>
-        <div class="opts">
+        <div class="opts justify">
           <label class="opt"
             ><input type="radio" name="fj" id="fj-s" checked /> Start</label
           >
@@ -376,10 +376,18 @@
     line-height: 1;
   }
 
-  /* A set of equal choices stands in one row where its card holds the whole row, and in one column below that, never two
-     and one: the basis is huge under the width of the row and nothing from it on, and each choice keeps its own width. */
+  /* A set of equal choices stands in one row where its card holds the whole row, and in one column below that, never
+     two and one: the basis is huge under the width of the row and nothing from it on, and each choice keeps its own
+     width. Each row stacks at its own width, one row of its choices and about 8px (direction at 202px, justify at
+     363px): one length for every row stacked the narrower rows where they fit (#503). */
   .sp .opts > label.opt {
-    flex: 0 1 calc((363px - 100%) * 999);
+    flex: 0 1 calc((var(--one-row) - 100%) * 999);
     min-width: max-content;
+  }
+  .sp .opts.direction {
+    --one-row: 202px;
+  }
+  .sp .opts.justify {
+    --one-row: 363px;
   }
 </style>

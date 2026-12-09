@@ -149,6 +149,23 @@ test('the page starts Ready on trial 1 as one run, with nothing shown, nothing s
   expect(document.activeElement).toBe(document.body)
 })
 
+test('the order of the forms is a line of the page head, which the stage hides with the title, so no line stands alone above the panel', async () => {
+  // Arrange
+  await drawSpecimen()
+
+  // Act
+  const head = marked('data-specimen-head')
+
+  // Assert
+  expect(head?.querySelector('h1')?.textContent).toBe('Chunking')
+  expect(head?.lastElementChild?.textContent).toBe(
+    'The forms come in the order run, groups, groups, run, so that practice evens out between them.',
+  )
+  expect(
+    head?.nextElementSibling?.querySelector('[role="status"]'),
+  ).not.toBeNull()
+})
+
 test('Show the code puts the code on screen as one run that a screen reader reads digit by digit, and the focus moves to Hide now', async () => {
   // Arrange
   await drawSpecimen()

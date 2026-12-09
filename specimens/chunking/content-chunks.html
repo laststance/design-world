@@ -8,7 +8,7 @@
     <h2 class="state">Help text</h2>
     <fieldset class="pick">
       <legend>How the text is cut</legend>
-      <div class="opts">
+      <div class="opts cut">
         <label class="opt" for="sp-block"
           ><input type="radio" name="sp-cut" id="sp-block" checked /><span
             >One block</span
@@ -114,7 +114,7 @@
     <h2 class="state">A key to read out or copy</h2>
     <fieldset class="pick">
       <legend>How the key is written</legend>
-      <div class="opts">
+      <div class="opts writing">
         <label class="opt" for="sp-run"
           ><input type="radio" name="sp-key" id="sp-run" checked /><span
             >One run</span
@@ -344,10 +344,18 @@
     }
   }
 
-  /* A set of equal choices stands in one row where its card holds the whole row, and in one column below that, never two
-     and one: the basis is huge under the width of the row and nothing from it on, and each choice keeps its own width. */
+  /* A set of equal choices stands in one row where its card holds the whole row, and in one column below that, never
+     two and one: the basis is huge under the width of the row and nothing from it on, and each choice keeps its own
+     width. Each row stacks at its own width, one row of its choices and about 8px (cut at 431px, writing at 285px): one
+     length for every row stacked the narrower rows where they fit (#503). */
   .sp .opts > label.opt {
-    flex: 0 1 calc((431px - 100%) * 999);
+    flex: 0 1 calc((var(--one-row) - 100%) * 999);
     min-width: max-content;
+  }
+  .sp .opts.cut {
+    --one-row: 431px;
+  }
+  .sp .opts.writing {
+    --one-row: 285px;
   }
 </style>

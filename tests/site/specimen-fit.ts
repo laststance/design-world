@@ -4,7 +4,8 @@ import type { Page } from '@playwright/test'
  * The reads of how a specimen fits its window (`DESIGN.md`, "Specimens: feedback, motion and states", the rule "A
  * specimen fits its card at every width a reader gives it"). Each read runs in the browser's page and returns the lines
  * of the faults it finds: {@link readFitFaults}, {@link readStretchedCells}, {@link readBrokenFigures},
- * {@link readBrokenWords}, {@link readBrokenLabels}, {@link readLoneChoices} and {@link readLoneCards}.
+ * {@link readBrokenWords}, {@link readBrokenLabels}, {@link readLoneChoices}, {@link readStackedChoices} and
+ * {@link readLoneCards}.
  *
  * A read is a set of small function declarations that use nothing outside themselves but one another: {@link fromPage}
  * sends the source of every one of them to the page and calls the read there, so that each function is as small as a
@@ -1186,6 +1187,206 @@ export function readLoneChoices(): string[] {
 }
 
 /**
+ * Tells whether a row of controls takes the stack rule: a flex box that wraps its children in rows, each of whose children
+ * is a choice or a control, and one of which takes the huge basis of `calc((<length> - 100%) * 999)`, whatever way the
+ * engine writes it back (`calc(-99900% + 357642px)`, or `max(44px, -99900% + 309690px)` inside a `max()`): a percentage
+ * of a thousand and more, or, where the rule reads a container's width (`100cqw`), a length of 1,000px and more.
+ *
+ * @param row - An element of the page.
+ * @param members - Its children in the flow.
+ * @returns Whether the row stacks its controls by a length of its own.
+ */
+function takesTheStackRule(row: Element, members: Element[]): boolean {
+  const style = getComputedStyle(row)
+  const controlSelector =
+    'label:has(> input[type="radio"], > input[type="checkbox"]), [role="radio"], [role="tab"], [aria-pressed], button, a[href], summary'
+  return (
+    style.display.includes('flex') &&
+    style.flexWrap === 'wrap' &&
+    style.flexDirection.startsWith('row') &&
+    members.length >= 2 &&
+    members.every((member) => member.matches(controlSelector)) &&
+    members.some((member) =>
+      /\d{4,}(\.\d+)?(%|px)/.test(getComputedStyle(member).flexBasis),
+    )
+  )
+}
+
+/**
+ * Measures how wide one row of a row's children is, as the row lays them out where it has room: the row, and the
+ * container its rule may read (`100cqw`, the nearest box above it with a `container-type`), are made 100,000px wide and
+ * its children kept from growing for the moment of the measure (the stack rule then gives each child the floor of its
+ * basis, the 44px of `max(44px, …)` for a single digit, or its own width), and the width from the first child's left
+ * edge to the last one's right edge is read. Every style set for it is taken off again.
+ *
+ * @param row - A row of controls, an HTML element.
+ * @param members - Its children in the flow.
+ * @returns The width one row of them takes, in px.
+ */
+function oneRowWidthOf(row: HTMLElement, members: Element[]): number {
+  let container: HTMLElement | null = row.parentElement
+  // The nearest box above the row that is a container, whose width a `100cqw` reads
+  while (
+    container !== null &&
+    getComputedStyle(container).containerType === 'normal'
+  ) {
+    container = container.parentElement
+  }
+  const wide = [row, ...(container === null ? [] : [container])]
+  const boxes = [...wide, ...members].filter(
+    (box): box is HTMLElement => box instanceof HTMLElement,
+  )
+  const styles = boxes.map((box) => box.getAttribute('style'))
+  // Every box kept from growing
+  for (const box of boxes) {
+    box.style.setProperty('flex-grow', '0', 'important')
+  }
+  // The row, and the container it may read, as wide as nothing ever is
+  for (const box of wide) {
+    box.style.setProperty('width', '100000px', 'important')
+    box.style.setProperty('max-width', 'none', 'important')
+  }
+  // A container query that hides the row at that width (a bar shown on a narrow page alone) leaves the container as it was
+  if (
+    container !== null &&
+    members.some((member) => member.getBoundingClientRect().width === 0)
+  ) {
+    container.style.removeProperty('width')
+    container.style.removeProperty('max-width')
+  }
+  const lefts = members.map((member) => member.getBoundingClientRect().left)
+  const rights = members.map((member) => member.getBoundingClientRect().right)
+  // Each box gets its own style back
+  boxes.forEach((box, index) => {
+    const style = styles[index] ?? null
+    // A box with no style of its own gets none back
+    if (style === null) {
+      box.removeAttribute('style')
+    } else {
+      box.setAttribute('style', style)
+    }
+  })
+  return Math.max(...rights) - Math.min(...lefts)
+}
+
+/**
+ * Measures how much room a row has for its choices: its inner width while its children are made wider than any row,
+ * for the moment of the measure, but never more than the inner width of the nearest box above it that kept its width
+ * (a card, a grid's track of `minmax(0, 1fr)`), which is the room its holder gives it. A row of a set width keeps that
+ * width. A row as wide as its choices (a fieldset in a flex row, sized by its content) grows to the room its holder
+ * gives it: its own width at rest is the width of its stacked choices, which the stack rule then reads back, so that it
+ * stands them in a column at every width (the split screen's ratios, #503).
+ *
+ * @param row - A row of controls, an HTML element.
+ * @param members - Its children in the flow.
+ * @returns The inner width the row can take, in px.
+ */
+function roomOf(row: HTMLElement, members: Element[]): number {
+  const children = members.filter(
+    (member): member is HTMLElement => member instanceof HTMLElement,
+  )
+  const holders: Element[] = []
+  // The boxes above the row, up to the page's body
+  for (
+    let holder = row.parentElement;
+    holder !== null && holder !== document.body;
+    holder = holder.parentElement
+  ) {
+    holders.push(holder)
+  }
+  const widthsBefore = holders.map(
+    (holder) => holder.getBoundingClientRect().width,
+  )
+  const styles = children.map((child) => child.getAttribute('style'))
+  // Each child wider than any row, so that a row that follows its children takes all the room it is given
+  for (const child of children) {
+    child.style.setProperty('flex', 'none', 'important')
+    child.style.setProperty('width', '100000px', 'important')
+    child.style.setProperty('min-width', '0', 'important')
+  }
+  const innerOf = (box: Element): number => {
+    const style = getComputedStyle(box)
+    return (
+      box.clientWidth -
+      parseFloat(style.paddingLeft) -
+      parseFloat(style.paddingRight)
+    )
+  }
+  const grown = innerOf(row)
+  const kept = holders.find(
+    (holder, index) =>
+      Math.abs(
+        holder.getBoundingClientRect().width - (widthsBefore[index] ?? 0),
+      ) < 0.5,
+  )
+  const cap =
+    kept === undefined ? document.documentElement.clientWidth : innerOf(kept)
+  // Each child gets its own style back
+  children.forEach((child, index) => {
+    const before = styles[index] ?? null
+    // A child with no style of its own gets none back
+    if (before === null) {
+      child.removeAttribute('style')
+    } else {
+      child.setAttribute('style', before)
+    }
+  })
+  return Math.min(grown, cap)
+}
+
+/**
+ * Finds the rows of choices that stand in a column where one row of them fits: the stack point of a row
+ * (`calc((<length> - 100%) * 999)`) is the width one row of its own choices needs, and a length written for the widest
+ * row of a specimen and given to all of them stacked the two count filters of the pill under one another at every width
+ * (issue #503: the stack point went from 320 to 358px for three filters and held two filters of 273px with it). A row
+ * stands in a column only where it is narrower than one row of its choices, give or take 16px: the 8px of the stack rule
+ * (`DESIGN.md`, "A set of equal choices or equal cards stands in one row or in one column") and 8px for the engines,
+ * whose letters differ by a few pixels in a row.
+ *
+ * @returns One line for each row, none for a page whose rows stack only where they must.
+ *
+ * @example
+ * ```ts
+ * await fromPage(page, readStackedChoices) // => ['2 choices in div.row stand in a column, though one row of them takes 273px of its 326px']
+ * ```
+ */
+export function readStackedChoices(): string[] {
+  const slackPx = 16
+  const lines: string[] = []
+  // Each wrapping row of the page whose controls take the stack rule
+  for (const row of document.body.querySelectorAll('*')) {
+    const style = getComputedStyle(row)
+    // Only a flex box that wraps can stack its controls by the rule
+    if (!style.display.includes('flex') || style.flexWrap !== 'wrap') {
+      continue
+    }
+    const members = Array.from(row.children).filter(
+      (child) => isInARow(child) && child.getBoundingClientRect().width > 0,
+    )
+    // A row that takes no stack rule, or that stands its controls on fewer rows than it has, is left to the other reads
+    if (
+      !takesTheStackRule(row, members) ||
+      rowsOfMembers(members).length < members.length
+    ) {
+      continue
+    }
+    // A row that is no HTML element (an SVG) is never laid out by the rule
+    if (!(row instanceof HTMLElement)) {
+      continue
+    }
+    const room = roomOf(row, members)
+    const needed = oneRowWidthOf(row, members)
+    // A column where one row of them fits with room to spare
+    if (room - needed > slackPx) {
+      lines.push(
+        `${String(members.length)} choices in ${nameOf(row)} stand in a column, though one row of them takes ${String(Math.round(needed))}px of the ${String(Math.round(room))}px it has`,
+      )
+    }
+  }
+  return lines
+}
+
+/**
  * Tells whether an element is a card that a set may hold: a box in the flow that a grid or a flex box places, no control
  * (a button, a link, a label, a choice: the sets of choices have their own read), not left out of the fit measure, no part
  * of a picture, and not placed by hand (`data-placed-by-hand` on the parent that places it: the boxes of a diagram). It
@@ -1351,6 +1552,10 @@ const PAGE_FUNCTIONS: readonly ((...args: never[]) => unknown)[] = [
   fillsItsRow,
   loneMemberOf,
   readLoneChoices,
+  takesTheStackRule,
+  roomOf,
+  oneRowWidthOf,
+  readStackedChoices,
   isCardOfASet,
   groupsOfEqualWidth,
   cardSets,
@@ -1365,7 +1570,8 @@ const PAGE_FUNCTIONS: readonly ((...args: never[]) => unknown)[] = [
  *
  * @param page - The browser's page, with a specimen on it.
  * @param read - One of {@link readFitFaults}, {@link readStretchedCells}, {@link readBrokenFigures},
- * {@link readBrokenWords}, {@link readBrokenLabels}, {@link readLoneChoices} and {@link readLoneCards}.
+ * {@link readBrokenWords}, {@link readBrokenLabels}, {@link readLoneChoices}, {@link readStackedChoices} and
+ * {@link readLoneCards}.
  * @returns What the read returns in the page: one line for each fault.
  *
  * @example

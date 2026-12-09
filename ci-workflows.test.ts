@@ -1491,6 +1491,7 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
     'found-progress.spec.ts': ['@desktop'],
     'header-clearance.spec.ts': ['@desktop', '@desktop'],
     'header.spec.ts': ['@desktop', '@chromium', '@desktop', '@desktop'],
+    'held-room.spec.ts': ['@desktop', '@desktop'],
     'hide-on-scroll-header.spec.ts': ['@chromium', '@chromium'],
     'home-parts.spec.ts': ['@desktop', '@desktop', '@desktop', '@chromium'],
     'hud-panel.spec.ts': ['@desktop'],
@@ -1564,6 +1565,7 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
     'specimen-fit.spec.ts': [
       '@desktop',
       '@desktop',
+      '@chromium',
       '@chromium',
       '@chromium',
       '@chromium',

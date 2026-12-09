@@ -10,7 +10,7 @@
     <div class="controls">
       <fieldset>
         <legend class="cap">Ratio</legend>
-        <div class="row">
+        <div class="row ratios">
           <label class="pick"
             ><input class="vh" type="radio" name="sp-ratio" id="r-50" checked />
             50 / 50</label
@@ -27,7 +27,7 @@
       </fieldset>
       <fieldset>
         <legend class="cap">Direction</legend>
-        <div class="row">
+        <div class="row directions">
           <label class="pick"
             ><input class="vh" type="radio" name="sp-dir" id="d-side" checked />
             Side by side</label
@@ -287,7 +287,14 @@
     align-items: center;
     gap: 8px;
   }
+  .sp .controls .row {
+    gap: 6px;
+  }
+  /* The holder of the two groups is a container: a group is as wide as its choices, so its choices read their stack
+     point against the holder's width (100cqw), never their own row's, which would hand them their own width back and
+     stand them in a column at every width (#503) */
   .sp .controls {
+    container-type: inline-size;
     display: flex;
     flex-wrap: wrap;
     gap: 16px 24px;
@@ -299,7 +306,7 @@
     gap: 6px;
     min-width: 44px;
     min-height: 44px;
-    padding: 0 10px;
+    padding: 0 10px 0 8px;
     border: 0;
     box-shadow: inset 0 0 0 1px #7a7a7a;
     border-radius: 10px;
@@ -325,12 +332,13 @@
     color: #fff;
   }
   /* The dot is drawn on every chip, an empty ring at rest and a filled one on the chosen chip, so that a choice changes
-     no chip's width or place */
+     no chip's width or place. Its 8px and the 8px before it, 2px less than the 10px after the words, keep each group of
+     choices in one row of a phone's 260px (#503). */
   .sp .pick::before {
     content: '';
     flex: none;
-    width: 10px;
-    height: 10px;
+    width: 8px;
+    height: 8px;
     border: 2px solid #7a7a7a;
     border-radius: 50%;
   }
@@ -559,9 +567,18 @@
     border: 1px solid #7cb7ff;
   }
 
+  /* A set of equal choices stands in one row where the holder of its group has room for the whole row, and in one
+     column below that, never two and one. Each row stacks at its own width, one row of its choices and about 8px (the
+     ratios at 259px, the directions at 260px). */
   .sp .row > label.pick {
-    flex: 0 1 calc((270px - 100%) * 999);
+    flex: 0 1 calc((var(--one-row) - 100cqw) * 999);
     min-width: max-content;
+  }
+  .sp .row.ratios {
+    --one-row: 259px;
+  }
+  .sp .row.directions {
+    --one-row: 260px;
   }
 
   /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */

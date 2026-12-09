@@ -77,8 +77,9 @@ export default function AestheticUsability(): ReactElement {
             polished, twice each. Tap how easy it felt first. Then see how it
             went.
           </p>
+          {/* The order is part of the head, which the stage hides with it: no line stands alone above the panel */}
+          <p className="text-sm text-neutral-300">{ORDER_NOTE}</p>
         </header>
-        <p className="text-sm text-neutral-300">{ORDER_NOTE}</p>
         <div className={STATUS_PANEL_CLASS}>
           <p className="text-xs text-neutral-300">
             State:{' '}
