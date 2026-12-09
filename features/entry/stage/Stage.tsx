@@ -45,7 +45,6 @@ export function Stage({ view, selected, onSelect }: StageProps): ReactElement {
   const [playedVariantIds, setPlayedVariantIds] = useState<readonly string[]>(
     [],
   )
-  const [measureView, viewWidthPx] = useElementWidth()
   const pointerIsFine = useMediaQuery('(pointer: fine)', true)
   const prefersReducedMotion = useMediaQuery(
     '(prefers-reduced-motion: reduce)',
@@ -59,14 +58,21 @@ export function Stage({ view, selected, onSelect }: StageProps): ReactElement {
   const viewId = `${view.subjectId}-stage-view`
   const frameRef = useRef<HTMLIFrameElement>(null)
   const operateRef = useRef<HTMLButtonElement>(null)
+  // The view's width, which the frame's scale follows: the frame is made only once it is known
+  const [viewWidthPx, setViewWidthPx] = useState<number | null>(null)
   const frame = useStageFrame({
     variantId: selected.id,
     specimenAddress: selected.specimenAddress,
     isWaitingForPlay,
+    isViewMeasured: viewWidthPx !== null,
     viewId,
     frameRef,
     operateRef,
   })
+  // No observer of the page's sizes runs while the frame loads: Firefox lays a loading page of a frame out early on every
+  // turn of one in the page around it (#542)
+  const isFrameLoading = frame.state.phase === 'loading'
+  const measureView = useElementWidth(isFrameLoading, setViewWidthPx)
   // The view is a part of the specimen while more of it lies below
   const hasMoreBelow = useMoreBelow(
     frameRef,
@@ -147,6 +153,7 @@ export function Stage({ view, selected, onSelect }: StageProps): ReactElement {
         Skip the specimen
       </a>
       <StageBar
+        isFrameLoading={isFrameLoading}
         isTreeShown={isTreeShown}
         onSelect={select}
         onToggleTree={() => {

@@ -206,6 +206,7 @@ test("names Blume's folders as fallow entry points (content, pages and the varia
     'pages/**/*.astro',
     'features/variant-files/*-endpoint.ts',
     'features/search-meaning/*-endpoint.ts',
+    'features/site-icon/*-endpoint.ts',
   ])
   expect(patternsWithNoFile).toEqual([])
   expect(configuration.ignoreDependencies).toEqual(['astro:*', 'blume:*'])
