@@ -74,7 +74,7 @@ export function namesOfIndex(text: string): NameThatUiName[] {
   const names: NameThatUiName[] = []
   let section = ''
   // Each line is a heading, a name or neither
-  for (const line of text.split('\n')) {
+  for (const line of text.split(/\r?\n/u)) {
     const heading = SECTION_HEADING.exec(line)
     // A heading starts the section the next names belong to
     if (heading?.groups !== undefined) {
@@ -102,7 +102,7 @@ const UNSEEN_ELEMENTS =
 const BLOCK_TAG =
   /<\/?(?:address|article|aside|blockquote|br|button|dd|details|div|dl|dt|figcaption|figure|footer|form|h[1-6]|header|hr|li|main|nav|ol|p|pre|section|summary|table|tbody|td|tfoot|th|thead|tr|ul)\b[^>]*>/giu
 
-/** Any other tag, which stands inside a line. */
+/** Any other tag, which stands inside a line and adds no space of its own: `drop<b>down</b>` reads `dropdown`. */
 const ANY_TAG = /<[^>]*>/gu
 
 /** A comment, such as the empty ones React writes between two parts of one sentence. */
@@ -113,9 +113,19 @@ const NAMED_CHARACTERS: Readonly<Record<string, string>> = {
   amp: '&',
   apos: "'",
   gt: '>',
+  hellip: '\u2026',
+  ldquo: '\u201c',
+  lsquo: '\u2018',
   lt: '<',
+  mdash: '\u2014',
+  middot: '\u00b7',
+  minus: '\u2212',
   nbsp: ' ',
+  ndash: '\u2013',
   quot: '"',
+  rdquo: '\u201d',
+  rsquo: '\u2019',
+  times: '\u00d7',
 }
 
 /** A character written as a reference: `&amp;`, `&#39;` or `&#x27;`. */
@@ -146,7 +156,8 @@ function characterOf(reference: string): string {
 
 /**
  * Takes the text a reader sees in the main part of a page, one block to a line: a paragraph, a heading, an item of a
- * list. Two parts of a sentence that the page writes as two elements inside a line stay one line.
+ * list. A line break in the HTML of a paragraph is a space, as a browser draws it, and two parts of a sentence that the
+ * page writes as two elements inside a line stay one line.
  *
  * `scripts/make-namethatui-runs.ts` calls it on each page it fetched, and hashes the runs of each line.
  *
@@ -156,7 +167,7 @@ function characterOf(reference: string): string {
  *
  * @example
  * ```ts
- * linesOfPage('<main><h1>Tabs</h1><p>A row of <b>labels</b>.</p></main>') // => ['Tabs', 'A row of labels .']
+ * linesOfPage('<main><h1>Tabs</h1><p>A row of <b>labels</b>.</p></main>') // => ['Tabs', 'A row of labels.']
  * ```
  */
 export function linesOfPage(html: string): string[] {
@@ -170,8 +181,9 @@ export function linesOfPage(html: string): string[] {
     .slice(start, end)
     .replaceAll(COMMENT, '')
     .replaceAll(UNSEEN_ELEMENTS, ' ')
+    .replaceAll(/\s+/gu, ' ')
     .replaceAll(BLOCK_TAG, '\n')
-    .replaceAll(ANY_TAG, ' ')
+    .replaceAll(ANY_TAG, '')
     .replaceAll(CHARACTER_REFERENCE, characterOf)
     .split('\n')
     .map((line) => line.replaceAll(/\s+/gu, ' ').trim())
@@ -179,7 +191,7 @@ export function linesOfPage(html: string): string[] {
 }
 
 /** The marks inside a word that join its parts: `app's` is one word, `apps`. */
-const MARKS_INSIDE_WORDS = /['‘’`]/gu
+const MARKS_INSIDE_WORDS = /['\u2018\u2019`]/gu
 
 /** What stands between two words: anything that is no letter and no digit. */
 const BETWEEN_WORDS = /[^\p{L}\p{N}]+/u
@@ -438,14 +450,14 @@ export function tiedNamesOf(
   const namesById = new Map<string, Set<string>>()
   // Each name of the file looks for the rows and the sources that point at its page
   for (const { name, url } of runs.names) {
-    const page = withoutEndSlash(url)
+    const page = pageAddressOf(url)
     const rowsOfPage = rows.filter((row) =>
-      row.sources.some((mention) => withoutEndSlash(mention.url) === page),
+      row.sources.some((mention) => pageAddressOf(mention.url) === page),
     )
     const viaRows = rowsOfPage.flatMap((row) => destinationsOf(catalog, row))
     const viaSources = shownEntries(catalog).filter((entry) =>
       [...entry.read, ...entry.see].some(
-        (source) => withoutEndSlash(source.url) === page,
+        (source) => pageAddressOf(source.url) === page,
       ),
     )
     // An entry reached both ways is tied once
@@ -461,13 +473,14 @@ export function tiedNamesOf(
 }
 
 /**
- * Writes an address without a slash at its end, so that two ways of writing one page compare equal.
+ * Writes the address of a page without a part of it (`#examples`) and without a slash at its end, so that the ways of
+ * writing one page compare equal.
  *
  * @param url - An address.
- * @returns The address with no slash at its end.
+ * @returns The address of the page.
  */
-function withoutEndSlash(url: string): string {
-  return url.replace(/\/$/u, '')
+function pageAddressOf(url: string): string {
+  return url.replace(/#.*$/u, '').replace(/\/$/u, '')
 }
 
 /** A run of words that a text of the site shares with a page of NameThatUI. */

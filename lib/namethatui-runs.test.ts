@@ -80,6 +80,36 @@ test("a page's text is its main part, one block to a line, with its characters d
   expect(lines).toEqual(['Wide thing', "It's one line & more."])
 })
 
+test('a line break inside a paragraph and a word split across two inline elements read as a browser draws them, so no run is cut', () => {
+  // Arrange
+  const page =
+    '<main><p>Pick one value\nfrom the drop<b>down</b> list&rsquo;s rows.</p></main>'
+
+  // Act
+  const lines = linesOfPage(page)
+
+  // Assert
+  expect(lines).toEqual(['Pick one value from the dropdown list\u2019s rows.'])
+})
+
+test('an index written with Windows line ends still gives its names', () => {
+  // Arrange
+  const index =
+    '## Web elements\r\n- [Folding Widget](https://namethatui.com/web/folding-widget): A widget that folds\r\n'
+
+  // Act
+  const names = namesOfIndex(index)
+
+  // Assert
+  expect(names).toEqual([
+    {
+      name: 'Folding Widget',
+      url: 'https://namethatui.com/web/folding-widget',
+      summary: 'A widget that folds',
+    },
+  ])
+})
+
 test('a page with no main part is refused, because its runs would hold only the frame of the site', () => {
   // Arrange
   const page = '<html><body><p>Only a frame</p></body></html>'
