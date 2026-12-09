@@ -154,8 +154,12 @@
       "width": 1280,
       "sentence": "When the left page tree scrolls to an active entry, scrolled entry rows hard-clip mid-glyph directly beneath the sticky area heading (e.g. Components) without a fade mask.",
       "evidence": "Observed in b2-components-drawer-1280.png and b4-drawer-a11y-tree-1280.png: directly beneath the sticky \"Components\" heading in the left sidebar, the preceding row (\"Diff viewer\") is sliced horizontally through the middle of its letters with no scroll-edge fade cue.",
-      "status": "fixed",
-      "fixedBy": 460
+      "status": "fixed-with-rule",
+      "fixedBy": 564,
+      "rule": {
+        "heading": "The page tree",
+        "test": "tests/site/page-tree.spec.ts"
+      }
     },
     {
       "id": "v1-vl-1",
