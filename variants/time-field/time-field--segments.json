@@ -4,6 +4,7 @@
   "title": "Segments",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "Each part of the time is its own spinbutton that takes digits and arrows, a range marks a wrong time invalid in words, and the value is always written as 24-hour text.",
   "platform": "web",
   "movesByItself": false,

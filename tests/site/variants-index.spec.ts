@@ -71,9 +71,10 @@ test('the Variants index lists every variant once, as a tile, the newest first',
   page,
 }) => {
   // Arrange
-  const addedOf = new Map(
-    VARIANTS.map(({ id, added }) => [id, added ?? '9999-12-31']),
-  )
+  const addedOf = new Map(VARIANTS.map(({ id, added }) => [id, added]))
+  const newestDay = VARIANTS.map(({ added }) => added)
+    .toSorted()
+    .at(-1)
 
   // Act
   await openVariants(page)
@@ -82,7 +83,8 @@ test('the Variants index lists every variant once, as a tile, the newest first',
 
   // Assert
   expect(ids.toSorted()).toEqual(VARIANTS.map(({ id }) => id).toSorted())
-  // The day each variant was added never rises from one tile to the next
+  // The first tile is a variant of the newest day, and the day never rises from one tile to the next
+  expect(days[0]).toBe(newestDay)
   expect(days).toEqual(days.toSorted().toReversed())
 })
 

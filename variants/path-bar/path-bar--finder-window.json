@@ -4,6 +4,7 @@
   "title": "Path bar in a file window",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "A file window whose path bar follows the selected file and shortens in the middle as the window narrows, with every state named.",
   "platform": "desktop",
   "movesByItself": false,

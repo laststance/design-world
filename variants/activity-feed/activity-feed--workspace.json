@@ -4,7 +4,7 @@
   "title": "Workspace feed",
   "origin": "original",
   "credit": "Made for this site, December 2026",
-  "added": "2026-12-05",
+  "added": "2026-12-06",
   "keptBecause": "A pretend workspace's events newest first under day headings, with filter chips, unread dots that are buttons, Load earlier to the start of the history, a banner for new items and a loading, an empty and an error state, each named under the feed.",
   "platform": "web",
   "movesByItself": false,

@@ -4,6 +4,7 @@
   "title": "A made-up file with its blame gutter",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-06",
   "keptBecause": "A short file as a table whose gutter merges the lines of one commit into one cell with author, message, age and hash, shaded by age, with a scrolling region that takes focus.",
   "platform": "web",
   "movesByItself": false,

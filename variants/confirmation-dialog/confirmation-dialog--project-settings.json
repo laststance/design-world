@@ -4,6 +4,7 @@
   "title": "Project settings",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-06",
   "keptBecause": "A plain confirm, a confirm that waits for a ticked box and a danger confirm that waits for a typed name, each with its loading state and its result line, in one made-up project's settings.",
   "platform": "web",
   "movesByItself": false,

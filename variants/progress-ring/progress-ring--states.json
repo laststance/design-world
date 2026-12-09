@@ -4,6 +4,7 @@
   "title": "Progress ring states",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "A ring you can set from empty to full, plus its complete, paused, failed, spinner-contrast, small and button forms with their words.",
   "platform": "web",
   "movesByItself": false,

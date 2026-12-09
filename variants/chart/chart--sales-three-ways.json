@@ -4,6 +4,7 @@
   "title": "Sales three ways",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-06",
   "keptBecause": "One made-up data set drawn as a bar chart, a line chart and a table, with a title, axis names, a legend, direct labels, a focusable plot, tooltips held on, an empty chart and a loading skeleton, and a palette told apart by more than colour.",
   "platform": "web",
   "movesByItself": false,

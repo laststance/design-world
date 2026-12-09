@@ -4,6 +4,7 @@
   "title": "Timer",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "A three minute timer whose cards fold only where a digit changes, with Start, Pause, Reset and one more minute, and the fold, the finish and reduced motion named under it.",
   "platform": "web",
   "movesByItself": false,

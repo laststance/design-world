@@ -4,6 +4,7 @@
   "title": "Combobox states",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "A real type-ahead field plus drawn closed, hovered, focused, open, chosen, empty, loading, error, disabled and read-only states, each with its name.",
   "platform": "web",
   "movesByItself": false,

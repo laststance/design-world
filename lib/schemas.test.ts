@@ -563,6 +563,7 @@ test('accepts a variant with every key', () => {
     title: 'Overlay',
     origin: 'original',
     credit: 'Made for this site, November 2026',
+    added: '2026-12-05',
     keptBecause: 'The page stays in view but dimmed.',
     platform: 'web',
     movesByItself: false,
@@ -585,6 +586,7 @@ test('refuses an unknown key in a variant', () => {
     title: 'Overlay',
     origin: 'original',
     credit: 'Made for this site, November 2026',
+    added: '2026-12-05',
     keptBecause: 'The page stays in view but dimmed.',
     platform: 'web',
     movesByItself: false,
@@ -610,6 +612,7 @@ test('refuses a still state that no specimen can start in, naming the two it can
     title: 'Overlay',
     origin: 'original',
     credit: 'Made for this site, November 2026',
+    added: '2026-12-05',
     keptBecause: 'The page stays in view but dimmed.',
     platform: 'web',
     movesByItself: false,
@@ -639,6 +642,7 @@ test('accepts chosen on a variant from a trial', () => {
     title: 'Push',
     origin: 'trial',
     credit: 'Trial, November 2026',
+    added: '2026-12-05',
     keptBecause: 'The list stays readable.',
     platform: 'web',
     movesByItself: false,
@@ -664,6 +668,7 @@ test('accepts areaCover as a true or false on a variant, and refuses any other v
     title: 'Push',
     origin: 'original',
     credit: 'Made for this site, November 2026',
+    added: '2026-12-05',
     keptBecause: 'The list stays readable.',
     platform: 'web',
     movesByItself: false,
@@ -699,6 +704,7 @@ test('accepts areaCrop as a box of whole pixels whose width is a multiple of 16,
     title: 'Push',
     origin: 'original',
     credit: 'Made for this site, November 2026',
+    added: '2026-12-05',
     keptBecause: 'The list stays readable.',
     platform: 'web',
     movesByItself: false,
@@ -739,6 +745,7 @@ test('a find or a trial names the capture or the session it came from by its has
     entry: 'drawer',
     title: 'Push',
     credit: 'Seen in a mail application, November 2026',
+    added: '2026-12-05',
     keptBecause: 'The list stays readable.',
     platform: 'web',
     movesByItself: false,
@@ -779,6 +786,7 @@ test('refuses the hash of a source on a variant made for this site, which came f
     title: 'Push',
     origin: 'original',
     credit: 'Made for this site, November 2026',
+    added: '2026-12-05',
     keptBecause: 'The list stays readable.',
     platform: 'web',
     movesByItself: false,
@@ -810,6 +818,7 @@ test('refuses a hash of a source that is no SHA-256, saying how one is written',
     title: 'Push',
     origin: 'found',
     credit: 'Seen in a mail application, November 2026',
+    added: '2026-12-05',
     keptBecause: 'The list stays readable.',
     platform: 'web',
     movesByItself: false,
@@ -840,6 +849,7 @@ test('refuses chosen on a variant that is not from a trial', () => {
     title: 'Push',
     origin: 'original',
     credit: 'Made for this site, November 2026',
+    added: '2026-12-05',
     keptBecause: 'The list stays readable.',
     platform: 'web',
     movesByItself: false,
@@ -870,6 +880,7 @@ test('refuses a variant id that does not start with its entry id', () => {
     title: 'Push',
     origin: 'original',
     credit: 'Made for this site, November 2026',
+    added: '2026-12-05',
     keptBecause: 'The list stays readable.',
     platform: 'web',
     movesByItself: false,
@@ -892,6 +903,7 @@ test('quotes both the id and the entry when a variant id does not start with its
     title: 'Push',
     origin: 'original',
     credit: 'Made for this site, November 2026',
+    added: '2026-12-05',
     keptBecause: 'The list stays readable.',
     platform: 'web',
     movesByItself: false,
@@ -916,6 +928,7 @@ test('refuses a reason for keeping a variant that runs over one line', () => {
     title: 'Push',
     origin: 'original',
     credit: 'Made for this site, November 2026',
+    added: '2026-12-05',
     keptBecause: 'The list stays readable.\nAnd usable.',
     platform: 'web',
     movesByItself: false,
@@ -964,6 +977,7 @@ const DECISION_FRONTMATTER = {
   description:
     'An overlay drawer takes the page away while it is open and a push drawer leaves it in use.',
   type: 'decision',
+  date: '2026-12-03',
   question:
     'Does the page behind the drawer stay usable while the drawer is open?',
   variants: [
@@ -1011,6 +1025,7 @@ test('refuses a decision without its question, or without when to choose one of 
     description:
       'An overlay drawer takes the page away while it is open and a push drawer leaves it in use.',
     type: 'decision',
+    date: '2026-12-03',
     variants: [
       {
         id: 'drawer--overlay',
@@ -1175,6 +1190,7 @@ test('an entry and a variant may say which kinds of site they are for, each one 
     title: 'Overlay',
     origin: 'original',
     credit: 'Made for this site, November 2026',
+    added: '2026-12-05',
     keptBecause: 'The page stays in view but dimmed.',
     platform: 'web',
     movesByItself: false,
@@ -1434,6 +1450,7 @@ test('a variant names the file of its specimen under specimens/, a React compone
     title: 'Overlay',
     origin: 'original',
     credit: 'Made for this site, November 2026',
+    added: '2026-12-05',
     keptBecause: 'The page stays in view but dimmed.',
     platform: 'web',
     movesByItself: false,
@@ -1489,6 +1506,7 @@ test('a variant’s file says nothing of a review: a status or the hash of a rev
     title: 'Overlay',
     origin: 'original',
     credit: 'Made for this site, November 2026',
+    added: '2026-12-05',
     keptBecause: 'The page stays in view but dimmed.',
     platform: 'web',
     movesByItself: false,
@@ -1518,6 +1536,7 @@ test('a variant says the day it was added as YYYY-MM-DD, and any other way of wr
     title: 'Overlay',
     origin: 'original',
     credit: 'Made for this site, November 2026',
+    added: '2026-12-05',
     keptBecause: 'The page stays in view but dimmed.',
     platform: 'web',
     movesByItself: false,
@@ -1537,6 +1556,55 @@ test('a variant says the day it was added as YYYY-MM-DD, and any other way of wr
   expect([accepted, refused]).toEqual([
     [true, true],
     [false, false, false, false],
+  ])
+})
+
+test('refuses a variant that names no day it was added, saying how to write one', () => {
+  // Arrange
+  const variant = {
+    id: 'drawer--overlay',
+    entry: 'drawer',
+    title: 'Overlay',
+    origin: 'original',
+    credit: 'Made for this site, November 2026',
+    keptBecause: 'The page stays in view but dimmed.',
+    platform: 'web',
+    movesByItself: false,
+    stillState: 'open',
+    specimen: 'drawer/Overlay.tsx',
+  }
+
+  // Act
+  const result = VARIANT.safeParse(variant)
+
+  // Assert
+  expect(
+    result.error?.issues.map(({ path, message }) => ({ path, message })),
+  ).toEqual([
+    {
+      path: ['added'],
+      message: 'is missing: add the day as YYYY-MM-DD, such as 2026-12-05.',
+    },
+  ])
+})
+
+test('refuses a decision that names no day it was published, saying how to write one', () => {
+  // Arrange
+  const frontmatter = Object.fromEntries(
+    Object.entries(DECISION_FRONTMATTER).filter(([key]) => key !== 'date'),
+  )
+
+  // Act
+  const result = DECISION_PAGE.safeParse(frontmatter)
+
+  // Assert
+  expect(
+    result.error?.issues.map(({ path, message }) => ({ path, message })),
+  ).toEqual([
+    {
+      path: ['date'],
+      message: 'is missing: add the day as YYYY-MM-DD, such as 2026-12-05.',
+    },
   ])
 })
 

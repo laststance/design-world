@@ -539,14 +539,21 @@ const ISO_DAY_LENGTH = 10
 
 /**
  * A calendar day as a page or a variant file writes it, `2026-12-05`, and as the site keeps it: that text. YAML reads
- * an unquoted day as a date (a decision's `date`), which is taken too and turned back into the same text.
+ * an unquoted day as a date (a decision's `date`), which is taken too and turned back into the same text. A file that
+ * names no day is told to add one (`DW1101`).
  */
 const DAY = z.union(
   [
     z.iso.date(),
     z.date().transform((day) => day.toISOString().slice(0, ISO_DAY_LENGTH)),
   ],
-  { error: 'Write the day as YYYY-MM-DD, such as 2026-12-05.' },
+  {
+    error: (issue) =>
+      // A key that is not there is missing, not written wrong
+      issue.input === undefined
+        ? 'is missing: add the day as YYYY-MM-DD, such as 2026-12-05.'
+        : 'Write the day as YYYY-MM-DD, such as 2026-12-05.',
+  },
 )
 
 /**
@@ -572,10 +579,10 @@ export const VARIANT = z
     origin: z.enum(ORIGINS),
     credit: TEXT,
     /**
-     * The day the variant was added. The Variants page lists the newest first; a variant that names no day was added
-     * after the days were written down, so it comes before every one that names one.
+     * The day the variant was added: the day its file first entered `main`. The Variants index lists the newest first,
+     * so every variant names its day.
      */
-    added: DAY.optional(),
+    added: DAY,
     keptBecause: ONE_LINE,
     platform: z.enum(PLATFORMS),
     movesByItself: z.boolean(),
@@ -712,9 +719,9 @@ export const DECISION_PAGE = z.looseObject({
   description: TEXT,
   /**
    * The day the decision was published: Blume's own `date` key, which is why it is no part of {@link DECISION_KEYS}.
-   * The Decisions page lists the newest first; a decision that names no day comes before every one that names one.
+   * The Decisions index lists the newest first, so every decision names its day.
    */
-  date: DAY.optional(),
+  date: DAY,
   ...DECISION_KEYS,
 })
 

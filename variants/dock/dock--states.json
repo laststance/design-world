@@ -4,6 +4,7 @@
   "title": "Dock states",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "A dock at rest, with a hovered and a focused icon, launching, running and frontmost, with a badge, without recent apps and on each screen edge.",
   "platform": "desktop",
   "movesByItself": false,

@@ -4,6 +4,7 @@
   "title": "Pill bar over a scrolling page",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "One pill of links over a page that scrolls under it, with every state of the bar named and the Menu button of a narrow screen working.",
   "platform": "web",
   "movesByItself": false,

@@ -4,6 +4,7 @@
   "title": "Columns",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "Each pick adds a column beside the last, and the field ends up holding the whole path.",
   "platform": "web",
   "movesByItself": false,

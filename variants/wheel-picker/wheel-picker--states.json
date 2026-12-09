@@ -4,6 +4,7 @@
   "title": "Wheel picker states",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "A working time wheel with its band, plus a hovered, focused, pressed, dragged, partly unavailable and disabled wheel, each with its name.",
   "platform": "mobile",
   "movesByItself": false,

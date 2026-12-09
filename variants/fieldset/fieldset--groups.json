@@ -4,6 +4,7 @@
   "title": "Radio, checkbox and address groups",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-06",
   "keptBecause": "Native fieldsets with legends: a radio group, a checkbox group with a hint, hover, focus, an error group, a disabled group and two address groups with the same field names.",
   "platform": "web",
   "movesByItself": false,

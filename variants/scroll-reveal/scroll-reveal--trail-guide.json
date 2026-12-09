@@ -4,6 +4,7 @@
   "title": "Trail guide",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "Eight blocks in a real scroll container that wait below the fold, fade up as they cross the line, and come back with Replay.",
   "platform": "web",
   "movesByItself": false,

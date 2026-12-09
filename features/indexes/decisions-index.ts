@@ -35,10 +35,10 @@ interface DecisionRow {
   readonly title: string
   /** The decision in one sentence. */
   readonly description: string
-  /** The day it was published, `2026-12-03`, for the `datetime` of its `<time>`; `null` while its file names none. */
-  readonly day: string | null
-  /** The same day for a reader, "Dec 3, 2026"; `null` while its file names none. */
-  readonly dayLabel: string | null
+  /** The day it was published, `2026-12-03`, for the `datetime` of its `<time>`. */
+  readonly day: string
+  /** The same day for a reader, "Dec 3, 2026". */
+  readonly dayLabel: string
   /** What there is to compare and check: "2 variants · 6 checks". */
   readonly facts: string
 }
@@ -47,7 +47,7 @@ interface DecisionRow {
  * Writes a day for a reader, the month's short name, the day and the year. It reads the text of the day and never a
  * `Date`, so that no time zone can move it by a day and a build on any machine writes the same words.
  *
- * {@link decisionRows} calls it for each decision that names a day.
+ * {@link decisionRows} calls it for each decision.
  *
  * @param day - The day, `YYYY-MM-DD`.
  * @returns "Dec 3, 2026"; the day as given when it is not of that form.
@@ -91,8 +91,8 @@ export function decisionRows(catalog: Catalog): DecisionRow[] {
     address: decision.address,
     title: decision.title,
     description: decision.description,
-    day: decision.date ?? null,
-    dayLabel: decision.date === undefined ? null : dayLabel(decision.date),
+    day: decision.date,
+    dayLabel: dayLabel(decision.date),
     facts: `${countWords(decision.variants.length, 'variant', 'variants')} · ${countWords(decision.checks.length, 'check', 'checks')}`,
   }))
 }

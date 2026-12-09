@@ -4,6 +4,7 @@
   "title": "Header, content, pane and footer",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-06",
   "keptBecause": "A page drawn as four labelled areas in a CSS grid, with the pane at the end, at the start, stacked above or below on a narrow window, hidden, and sticky while the content scrolls.",
   "platform": "web",
   "movesByItself": false,

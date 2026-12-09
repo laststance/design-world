@@ -593,7 +593,9 @@ no-preference`.
     area is live is one question, `isLive(catalog, address)` of the catalog (`PLACE_HOLDS_SOMETHING` has one line for
     each section and page that is no area). Every list asks it, and so does a new navigation list, chip or list of
     links, never the entries themselves. `variantsNewestFirst` and `decisionsNewestFirst` order the two indexes by the
-    `added` day of a variant and the `date` of a decision; one with no day comes first.
+    `added` day of a variant (the day its file first entered `main`) and the `date` of a decision, the newest first; a
+    day's variants stand by entry title and then the entry's own order, a day's decisions by title. Both keys are
+    required (`DW1101`): a file with no day fails the build, so none can stand outside the order.
   - `blume-data.ts` is the one file that imports `blume:data`. Each internal of Blume the site uses is imported by one
     file, and `blume-internals.test.ts` holds the list. A new import of `blume/…` or `blume:…` goes behind one file and
     into that list.

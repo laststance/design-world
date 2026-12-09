@@ -4,6 +4,7 @@
   "title": "Toggle group states",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "Working pick-any and pick-one groups that restyle a sample, shown unpressed, pressed, hovered, focused, held down and disabled, each with its name.",
   "platform": "web",
   "movesByItself": false,

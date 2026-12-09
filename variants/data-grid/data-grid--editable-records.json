@@ -4,6 +4,7 @@
   "title": "Editable records",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "A grid of 240 stockroom records whose cells are reached and edited by keys, mouse and touch, with sort, resize, hide, pin and row selection, and every state named under it.",
   "platform": "web",
   "movesByItself": false,

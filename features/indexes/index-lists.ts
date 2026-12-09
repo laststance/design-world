@@ -350,9 +350,7 @@ export function decisionLinks(catalog: Catalog): DecisionLink[] {
       title: row.title,
       address: row.address,
       description: row.description,
-      facts: [row.dayLabel, row.facts]
-        .filter((part): part is string => part !== null)
-        .join(' · '),
+      facts: `${row.dayLabel} · ${row.facts}`,
     }))
 }
 

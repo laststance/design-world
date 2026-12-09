@@ -4,6 +4,7 @@
   "title": "Looks and states",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-06",
   "keptBecause": "Standard, filled, tonal and outlined icon buttons with a 44 px target around the glyph, a tooltip, a toggle, disabled and loading forms, and the hover, focus and press states held on.",
   "platform": "web",
   "movesByItself": false,

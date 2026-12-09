@@ -4,6 +4,7 @@
   "title": "Pop-up button states",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "A pop-up button closed, open with a checked value, hovered, focused, pressed, with no value chosen and disabled.",
   "platform": "desktop",
   "movesByItself": false,

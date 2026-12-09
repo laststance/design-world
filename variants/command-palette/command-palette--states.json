@@ -4,6 +4,7 @@
   "title": "Palette states",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "A command palette closed, open and filtered by native radios, with a highlighted row, hover, a focused field, a disabled command, loading and no results.",
   "platform": "web",
   "movesByItself": false,
