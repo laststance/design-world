@@ -4,6 +4,7 @@
   "title": "Inspector states",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "An inspector that follows a working selection, empty, hovered, focused, with mixed values, read-only, in error and loading.",
   "platform": "desktop",
   "movesByItself": false,

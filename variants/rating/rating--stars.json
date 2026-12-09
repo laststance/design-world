@@ -4,6 +4,7 @@
   "title": "Star rating and rating display",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-06",
   "keptBecause": "Five native radios drawn as stars with a No rating option and a hover preview, in every state, and a read-only display with a text label that shows fractions.",
   "platform": "web",
   "movesByItself": false,

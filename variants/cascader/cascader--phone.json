@@ -4,6 +4,7 @@
   "title": "One list at a time",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "On a narrow screen the same field shows one level at a time, with a Back button, instead of columns that do not fit.",
   "platform": "mobile",
   "movesByItself": false,

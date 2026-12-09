@@ -4,7 +4,7 @@
   "title": "A café page whose source order matches, differs and is fixed",
   "origin": "original",
   "credit": "Made for this site, December 2026",
-  "added": "2026-12-05",
+  "added": "2026-12-06",
   "keptBecause": "Real buttons in a grid that CSS order rearranges: the Tab and screen reader number of each card against the number the eye gives it, a switch between order that matches, differs and is fixed, and the source list each version leaves.",
   "platform": "web",
   "movesByItself": false,

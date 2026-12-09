@@ -4,6 +4,7 @@
   "title": "Booking month",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-06",
   "keptBecause": "One month of a made-up booking page as a grid: arrows, Home, End and Page keys, today, a chosen day or a range, closed days that refuse in words, event dots with their words, and a week that starts on Sunday or Monday.",
   "platform": "web",
   "movesByItself": false,

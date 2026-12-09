@@ -4,7 +4,7 @@
   "title": "Signs that match, lie or are missing",
   "origin": "original",
   "credit": "Made for this site, December 2026",
-  "added": "2026-12-05",
+  "added": "2026-12-06",
   "keptBecause": "Real toggles with held hover and focus states, a button-like label that does nothing, a pressable row with no sign and a hover-only action, each named as visible, false, hidden or hover-only affordance.",
   "platform": "web",
   "movesByItself": false,

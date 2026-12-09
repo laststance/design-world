@@ -4,7 +4,7 @@
   "title": "A TV home screen driven by a remote",
   "origin": "original",
   "credit": "Made for this site, December 2026",
-  "added": "2026-12-05",
+  "added": "2026-12-06",
   "keptBecause": "A 16 by 9 screen that keeps its words readable at any width (below 960 px its window follows the ring), where the arrow keys, OK and Back or the on-screen d-pad move a large focus ring by nearest neighbour, rows scroll to keep it inside the safe margin, and every state is named.",
   "platform": "web",
   "movesByItself": false,

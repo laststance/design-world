@@ -4,6 +4,7 @@
   "title": "Window status strip",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "A made-up window whose bottom strip only reports, set beside the path bar above it that navigates, with each state of the strip named.",
   "platform": "desktop",
   "movesByItself": false,

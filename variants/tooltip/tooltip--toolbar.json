@@ -4,6 +4,7 @@
   "title": "Note toolbar",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "Icon buttons whose names show on hover and focus, a button that is off and says why, and two buttons at the edges of a box where the tooltip flips.",
   "platform": "web",
   "movesByItself": false,

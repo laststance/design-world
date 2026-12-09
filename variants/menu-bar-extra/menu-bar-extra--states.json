@@ -4,6 +4,7 @@
   "title": "Menu bar extra states",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "A menu bar extra shown at rest, open with its panel, hovered, focused, offline, with the icon states and an empty panel.",
   "platform": "desktop",
   "movesByItself": false,

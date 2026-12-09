@@ -4,6 +4,7 @@
   "title": "Almanac page",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "A real scroll container with a sticky header that leaves on the way down, returns at the first scroll up, and stays while focus or a menu holds it.",
   "platform": "web",
   "movesByItself": false,

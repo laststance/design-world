@@ -4,6 +4,7 @@
   "title": "Pairs of labels and values",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-06",
   "keptBecause": "A dl set stacked, side by side and in groups, a key with several values, long values that wrap, an empty value shown as a dash with a text alternative, and a summary list with a Change button on each row.",
   "platform": "web",
   "movesByItself": false,

@@ -4,6 +4,7 @@
   "title": "New menu in a window",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "A New button that opens three commands and still says New after each one runs, with a lock toggle that turns the button off.",
   "platform": "desktop",
   "movesByItself": false,

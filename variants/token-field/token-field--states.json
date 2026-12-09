@@ -4,6 +4,7 @@
   "title": "Token field states",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "A field with removable tokens, shown at rest, typing, a selected token, hovered, focused, invalid, disabled and read-only, each with its name.",
   "platform": "desktop",
   "movesByItself": false,

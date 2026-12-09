@@ -4,6 +4,7 @@
   "title": "Smart folder rules",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "Each row is a real pair of pop-ups and a value field, groups nest under all, any or none, and the files under the rows follow every change.",
   "platform": "desktop",
   "movesByItself": false,

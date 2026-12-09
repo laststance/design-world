@@ -4,6 +4,7 @@
   "title": "Collapsed and expanded rail",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-06",
   "keptBecause": "A made-up workspace app with a rail that swaps between labels under and beside the icons, a menu button and a compose button on top, a count and a dot badge, a destination that is off, and a pane that follows the choice.",
   "platform": "desktop",
   "movesByItself": false,

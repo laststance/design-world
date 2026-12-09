@@ -4,6 +4,7 @@
   "title": "Masonry packing",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "The same cards packed by CSS columns with a column-count switch, in a plain grid for contrast and by shortest column first, plus hover, focus and reserved-space loading.",
   "platform": "web",
   "movesByItself": false,

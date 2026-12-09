@@ -4,6 +4,7 @@
   "title": "Floating button states",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "A round button floating over a scrolling list, shown at rest, with an open speed dial, hovered, focused, pressed, disabled, in three sizes and extended with a label.",
   "platform": "web",
   "movesByItself": false,

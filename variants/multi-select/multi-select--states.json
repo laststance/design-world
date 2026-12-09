@@ -4,6 +4,7 @@
   "title": "Multi-select states",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "A working checkbox dropdown that fills its field with chips, plus count, hover, focus, disabled, empty, loading and error pictures, each with its name.",
   "platform": "web",
   "movesByItself": false,

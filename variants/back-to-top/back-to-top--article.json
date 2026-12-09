@@ -4,6 +4,7 @@
   "title": "Article",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "A long article in a scroll box with a round button that appears after one screen, takes focus back to the title, and is not on the page while hidden.",
   "platform": "web",
   "movesByItself": false,

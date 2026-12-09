@@ -4,7 +4,7 @@
   "title": "Three sign-in forms",
   "origin": "original",
   "credit": "Made for this site, December 2026",
-  "added": "2026-12-05",
+  "added": "2026-12-06",
   "keptBecause": "Three pretend sign-in forms side by side: one that blocks paste and sets a puzzle, one that takes paste and has a show-password button, and one that takes a one-time code whole and can send it again. Paste into each field and read, in words, whether it was accepted and why.",
   "platform": "web",
   "movesByItself": false,

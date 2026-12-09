@@ -4,6 +4,7 @@
   "title": "Parallax layer speeds",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "A three-layer scene at chosen scroll positions and speed rules, three still frames, the fixed-background and reduced-motion looks, and a live frame to scroll.",
   "platform": "web",
   "movesByItself": false,

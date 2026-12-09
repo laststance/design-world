@@ -4,6 +4,7 @@
   "title": "Club signup",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-06",
   "keptBecause": "A Base UI Form with Field parts: pristine, focus, an error summary and an error beside each field with the focus on the first, sending, a server refusal and success.",
   "platform": "web",
   "movesByItself": false,

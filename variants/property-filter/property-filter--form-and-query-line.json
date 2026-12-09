@@ -4,6 +4,7 @@
   "title": "Form and query line",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "A form that asks for words, a phrase, accounts, counts and days writes its query line as it is filled in, and the line edited back fills the form, with every state named under the results.",
   "platform": "web",
   "movesByItself": false,
