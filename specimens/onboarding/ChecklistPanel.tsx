@@ -127,7 +127,7 @@ export function ChecklistPanel({
         className={`${PANEL_CLASS} sm:flex-row sm:items-center sm:justify-between`}
         data-checklist-phase={phase}
       >
-        <p className="text-sm text-neutral-200">
+        <p className="text-sm text-neutral-200 tabular-nums">
           Setup checklist set aside: {countWordsOf(state)}
         </p>
         <button
