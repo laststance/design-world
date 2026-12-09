@@ -64,7 +64,7 @@ export default function CatalogueGrid(): ReactElement {
         }
       >
         <div className="flex shrink-0 flex-col gap-2 border-b border-neutral-200 bg-white p-4 pb-3">
-          <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-x-4">
+          <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-x-4">
             <h1 className="text-xl font-semibold">Connectors</h1>
             <div className="grid">
               <span

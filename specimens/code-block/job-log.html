@@ -495,10 +495,11 @@
   .sp .dim {
     color: #8b95a3;
   }
+  /* A short path stays whole: an inline box that does not wrap moves to the next line whole and stands on the words'
+     baseline with no box of its own, where an inline-block set by the baseline stood a pixel apart on each machine
+     (DESIGN.md, "A box that stands in a line of words does not stand on the words' baseline"). */
   .sp .whole {
-    display: inline-block;
-    max-width: 100%;
-    overflow-wrap: anywhere;
+    white-space: nowrap;
   }
   .sp .bad {
     color: #ff8f87;

@@ -1,31 +1,11 @@
 - main:
   - heading "Rest" [level=2]
-  - paragraph: "Press the settings button: a card floats above the bar with every setting in one view, as switches, sliders and buttons by section. Changes apply as they are made, and the card stays open for the next one. Press the button again to fold it. Stop ends the session and becomes Start; the transcript button shows the last lines under the bar."
-  - group "Cueboard bar, card open":
+  - paragraph: "Press the settings button: a card floats above the bar, on its faint picture, with every setting in one view, as switches, sliders and buttons by section. Changes apply as they are made, and the card stays open for the next one. The button again, Escape or a press outside the card folds it, and the focus goes back to the button. Stop ends the session and becomes Start; the transcript button shows the last lines under the bar."
+  - group "Cueboard bar, card live":
     - text: Running
     - button "Show transcript"
-    - group
+    - button "Settings"
     - button "Stop"
-  - group "Settings card":
-    - text: Settings Transcript Show transcript
-    - switch "Show transcript" [checked]
-    - text: Fold long lines
-    - switch "Fold long lines" [checked]
-    - text: Text size
-    - slider "Text size": "40"
-    - text: Background opacity
-    - slider "Background opacity": "90"
-    - button "Reset position"
-    - text: Bar Flash on update
-    - switch "Flash on update" [checked]
-    - text: Background opacity
-    - slider "Background opacity": "45"
-    - button "Reset position"
-    - text: Confirm Sound on confirm
-    - switch "Sound on confirm" [checked]
-    - text: General Stop shortcut Ctrl+Opt+Cmd+S
-    - switch "Stop shortcut Ctrl+Opt+Cmd+S" [checked]
-    - button "Quit Cueboard"
   - heading "Folded" [level=2]
   - paragraph: "With the settings folded away the bar holds only what a running session needs: its state, the transcript and one red Stop."
   - group "Cueboard bar, card folded":
