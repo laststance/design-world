@@ -2,7 +2,26 @@ import { expect, test } from 'vitest'
 
 import { atlasNamesOf } from './features/system/system-atlas.ts'
 import { loadCatalog } from './lib/catalog.ts'
+import type { Catalog } from './lib/catalog.ts'
 import { readInventory } from './lib/inventory.ts'
+
+/** The catalog, read once for the whole file: a read of all the content takes over a second under coverage in CI. */
+let catalogOfTheFile: Catalog | undefined
+
+/**
+ * Reads the catalog the first time a test of the file asks for it, and hands the same one to every test after.
+ *
+ * @returns The catalog.
+ *
+ * @example
+ * ```ts
+ * catalogOnce().entries.length // => 464
+ * ```
+ */
+function catalogOnce(): Catalog {
+  catalogOfTheFile ??= loadCatalog()
+  return catalogOfTheFile
+}
 
 /** The eight systems the product goal lists, by the id of each file under content/systems/. */
 const SYSTEM_IDS = [
@@ -18,7 +37,7 @@ const SYSTEM_IDS = [
 
 test('the content holds the eight systems of the product goal, each at /systems/<slug>', () => {
   // Arrange
-  const catalog = loadCatalog()
+  const catalog = catalogOnce()
 
   // Act
   const addresses = catalog.systems.map((system) => system.address)
@@ -29,7 +48,7 @@ test('the content holds the eight systems of the product goal, each at /systems/
 
 test('every system names at least two official pages that a link check can open, each once, with what to look for there', () => {
   // Arrange
-  const catalog = loadCatalog()
+  const catalog = catalogOnce()
 
   // Act
   const sourceFacts = catalog.systems.map((system) => ({
@@ -58,7 +77,7 @@ test('every system names at least two official pages that a link check can open,
 
 test('every system that names a source of the inventory names one the inventory lists, so that its Atlas links are not lost to a misspelled id', () => {
   // Arrange
-  const catalog = loadCatalog()
+  const catalog = catalogOnce()
   const listed = new Set(readInventory().sources.map((source) => source.id))
 
   // Act
@@ -76,7 +95,7 @@ test('every system that names a source of the inventory names one the inventory 
 
 test('every system links at least one Atlas entry that it has a name for, found through the catalog and the inventory', () => {
   // Arrange
-  const catalog = loadCatalog()
+  const catalog = catalogOnce()
   const { rows } = readInventory()
 
   // Act
@@ -102,7 +121,7 @@ test('every system links at least one Atlas entry that it has a name for, found 
 
 test('a system whose pages leave something unsourced says so on its page', () => {
   // Arrange
-  const catalog = loadCatalog()
+  const catalog = catalogOnce()
 
   // Act
   const withNotes = catalog.systems

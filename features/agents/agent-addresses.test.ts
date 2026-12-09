@@ -1,6 +1,7 @@
 import { expect, onTestFinished, test, vi } from 'vitest'
 
 import { buildCatalog, loadCatalog } from '../../lib/catalog.ts'
+import type { Catalog } from '../../lib/catalog.ts'
 
 import {
   agentAddressesMarkdown,
@@ -8,9 +9,27 @@ import {
   agentAddressRows,
 } from './agent-addresses.ts'
 
+/** The catalog, read once for the whole file: a read of all the content takes over a second under coverage in CI. */
+let catalogOfTheFile: Catalog | undefined
+
+/**
+ * Reads the catalog the first time a test of the file asks for it, and hands the same one to every test after.
+ *
+ * @returns The catalog.
+ *
+ * @example
+ * ```ts
+ * catalogOnce().entries.length // => 464
+ * ```
+ */
+function catalogOnce(): Catalog {
+  catalogOfTheFile ??= loadCatalog()
+  return catalogOfTheFile
+}
+
 test('lists the two llms files first and then, for each section that has pages, its own file, so that an agent can take the whole site or one section', () => {
   // Arrange
-  const catalog = loadCatalog()
+  const catalog = catalogOnce()
 
   // Act
   const titles = agentAddressRows(catalog).map((row) => row.title)
@@ -23,7 +42,7 @@ test('lists the two llms files first and then, for each section that has pages, 
 
 test('gives the Drawer entry and its first variant as the examples: its Markdown copy, its page in the JSON API, and its variant as data, as a page of its own and as a picture', () => {
   // Arrange
-  const catalog = loadCatalog()
+  const catalog = catalogOnce()
 
   // Act
   const rows = agentAddressRows(catalog)
@@ -46,7 +65,7 @@ test('gives the Drawer entry and its first variant as the examples: its Markdown
 
 test('marks every row as a file the client router leaves to the browser, and gives each row a sentence of what the address returns', () => {
   // Arrange
-  const catalog = loadCatalog()
+  const catalog = catalogOnce()
 
   // Act
   const rows = agentAddressRows(catalog)
@@ -74,7 +93,7 @@ test('fails the build with the reason when the Drawer entry is gone, since the p
 
 test('writes the addresses as Markdown links to the site’s own addresses when the site has a base address, and as root-relative ones without', () => {
   // Arrange
-  const catalog = loadCatalog()
+  const catalog = catalogOnce()
 
   // Act
   const withAddress = agentAddressesMarkdown(
@@ -110,7 +129,7 @@ test('the serializer Blume calls writes the same list, from the catalog on disk'
 
 test('cuts each address after its slashes, so that the rows break between folders and keep a file name such as drawer.json whole', () => {
   // Arrange
-  const catalog = loadCatalog()
+  const catalog = catalogOnce()
 
   // Act
   const rows = agentAddressRows(catalog)

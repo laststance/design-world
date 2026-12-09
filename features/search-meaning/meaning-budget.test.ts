@@ -4,6 +4,7 @@ import { gzipSync } from 'node:zlib'
 import { expect, test } from 'vitest'
 
 import { loadCatalog, shownPages } from '../../lib/catalog.ts'
+import type { Catalog } from '../../lib/catalog.ts'
 import {
   entryBagTexts,
   pageBagTexts,
@@ -19,6 +20,24 @@ import {
   packMeaning,
   tokenizeMeaning,
 } from '../../lib/search-meaning.ts'
+
+/** The catalog, read once for the whole file: a read of all the content takes over a second under coverage in CI. */
+let catalogOfTheFile: Catalog | undefined
+
+/**
+ * Reads the catalog the first time a test of the file asks for it, and hands the same one to every test after.
+ *
+ * @returns The catalog.
+ *
+ * @example
+ * ```ts
+ * catalogOnce().entries.length // => 464
+ * ```
+ */
+function catalogOnce(): Catalog {
+  catalogOfTheFile ??= loadCatalog()
+  return catalogOfTheFile
+}
 
 /** The most the committed table's three files may weigh together, before the build gzips them: 3.7 MB. */
 const TABLE_BUDGET_BYTES = 3_700_000
@@ -76,7 +95,7 @@ test('cuts the phrases of every entry, in both languages, with fewer than one ch
     table.pieces.map(([piece]) => piece),
     table.pieces.map(([, score]) => score),
   )
-  const phrases = loadCatalog().entries.flatMap((entry) => [
+  const phrases = catalogOnce().entries.flatMap((entry) => [
     ...entry.describedAs,
     ...entry.describedAsJa,
   ])
@@ -101,7 +120,7 @@ test('cuts the phrases of every entry, in both languages, with fewer than one ch
 test("keeps the pieces of the entries' and non-entry pages' texts, which the late interaction of the reranker reads, within 0.3 MB gzipped", () => {
   // Arrange
   const table = readTableFiles()
-  const catalog = loadCatalog()
+  const catalog = catalogOnce()
   const unigram = createUnigram(
     table.pieces.map(([piece]) => piece),
     table.pieces.map(([, score]) => score),

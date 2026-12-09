@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { expect, test } from 'vitest'
 
 import { entryById, loadCatalog, shownVariantsOf } from './catalog.ts'
+import type { Catalog } from './catalog.ts'
 import {
   DEVELOPMENT_QUESTION_FILES,
   parseDevQuestions,
@@ -27,6 +28,24 @@ import {
   wordsOf,
 } from './search-proof.ts'
 import type { SearchQuestion } from './search-proof.ts'
+
+/** The catalog, read once for the whole file: a read of all the content takes over a second under coverage in CI. */
+let catalogOfTheFile: Catalog | undefined
+
+/**
+ * Reads the catalog the first time a test of the file asks for it, and hands the same one to every test after.
+ *
+ * @returns The catalog.
+ *
+ * @example
+ * ```ts
+ * catalogOnce().entries.length // => 464
+ * ```
+ */
+function catalogOnce(): Catalog {
+  catalogOfTheFile ??= loadCatalog()
+  return catalogOfTheFile
+}
 
 /** The entry the unit tests hold questions against: the words of the drawer's own page. */
 const DRAWER_TEXTS = [
@@ -437,7 +456,7 @@ const FLAGGED_AND_AWAITING_REPLACEMENT: string[] = []
 
 test('the questions that the proof’s checks flag are the ones listed as awaiting their replacement, and none is listed: a name held, or a run of the entry’s texts copied, whatever the entry’s page, its sources and its variants say', () => {
   // Arrange
-  const catalog = loadCatalog()
+  const catalog = catalogOnce()
 
   // Act
   const flagged = flaggedQuestions(readQuestions(), (id) => {
@@ -453,7 +472,7 @@ test('the questions that the proof’s checks flag are the ones listed as awaiti
 
 test('no question of the search proof is only the name of an entry or one of its other names', () => {
   // Arrange
-  const catalog = loadCatalog()
+  const catalog = catalogOnce()
   const names = catalog.entries.flatMap((entry) => [
     entry.title,
     ...entry.otherNames,
@@ -470,7 +489,7 @@ test('no question of the search proof is only the name of an entry or one of its
 
 test('the search proof asks at least one question for every three live entries', () => {
   // Arrange
-  const catalog = loadCatalog()
+  const catalog = catalogOnce()
   const liveEntryIds = new Set(catalog.entries.map((entry) => entry.id))
 
   // Act
@@ -483,7 +502,7 @@ test('the search proof asks at least one question for every three live entries',
 
 test('half of the live questions are English and half Japanese, give or take one', () => {
   // Arrange
-  const catalog = loadCatalog()
+  const catalog = catalogOnce()
   const liveEntryIds = new Set(catalog.entries.map((entry) => entry.id))
 
   // Act
@@ -705,7 +724,7 @@ test('the proof file refuses a key it does not know', () => {
 
 test('the recorded results are those of the questions asked now: the same entries and languages, in the order of the question file, with the counts of the live entries', () => {
   // Arrange
-  const catalog = loadCatalog()
+  const catalog = catalogOnce()
   const { active, pending } = splitByLiveness(
     readQuestions(),
     new Set(catalog.entries.map((entry) => entry.id)),
