@@ -36,7 +36,7 @@ const rows = decisionRows(loadCatalog())
       {rows.map((row) => (
         <li class="decisions-row" data-decision-id={row.id}>
           <p class="decisions-aside">
-            {row.day !== null && <time datetime={row.day}>{row.dayLabel}</time>}
+            <time datetime={row.day}>{row.dayLabel}</time>
             <span class="decisions-facts">{row.facts}</span>
           </p>
           <div class="decisions-body">

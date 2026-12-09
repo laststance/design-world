@@ -184,6 +184,7 @@ const OVERLAY_DATA = {
   title: 'Overlay',
   origin: 'original',
   credit: 'Made for this site, November 2026',
+  added: '2026-12-05',
   keptBecause: 'The page stays in view but dimmed.',
   platform: 'web',
   movesByItself: false,
@@ -204,6 +205,7 @@ const CONFIRM_DATA = {
   title: 'Confirmation',
   origin: 'original',
   credit: 'Made for this site, November 2026',
+  added: '2026-12-05',
   keptBecause: 'One question, two answers, nothing else on the screen.',
   platform: 'web',
   movesByItself: false,
@@ -848,6 +850,7 @@ test('fails on an American spelling in a check and in a variant of the entry, bu
       title: 'Overlay',
       origin: 'original',
       credit: 'Made for this site, December 2026',
+      added: '2026-12-05',
       keptBecause: 'The panel is centered.',
       platform: 'web',
       movesByItself: false,
@@ -949,6 +952,7 @@ test('fails on a variant of an entry that does not exist, naming the file and th
       title: 'Anchored',
       origin: 'original',
       credit: 'Made for this site, November 2026',
+      added: '2026-12-05',
       keptBecause: 'It stays beside the control that opened it.',
       platform: 'web',
       movesByItself: false,
@@ -2085,6 +2089,7 @@ const DECISION_FILE: ContentFile = {
     description:
       'An overlay drawer takes the page away while it is open and a push drawer leaves it in use.',
     type: 'decision',
+    date: '2026-12-03',
     question:
       'Does the page behind the drawer stay usable while the drawer is open?',
     variants: [
@@ -2128,6 +2133,7 @@ test('reads a decision at content/decisions/<slug>.mdx: its address, its questio
       title: 'A drawer over the page or beside it?',
       description:
         'An overlay drawer takes the page away while it is open and a push drawer leaves it in use.',
+      date: '2026-12-03',
       question:
         'Does the page behind the drawer stay usable while the drawer is open?',
       variants: [

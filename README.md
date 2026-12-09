@@ -109,8 +109,8 @@ file.
   or three `variants` it compares (each an `id` and `chooseWhen`), at least four sources under `read` and at least five
   `checks`, which hold whichever variant is chosen. Its article is written once, inside the one tag `<DecisionPage>`.
   A title that is a question takes a `sidebar.label` that is none, since a row of the page tree is a label at 14px.
-  Optional: `date`, the day it was published as `YYYY-MM-DD`; the Decisions index lists the newest first, and a decision
-  with no `date` comes before every one that has one, since it was written after the days were written down.
+  It also names `date`, the day it was published as `YYYY-MM-DD`: the Decisions index lists the newest first, and the
+  decisions of one day by title. A decision with no `date` fails the build (`DW1101`).
 - **Galleries page**: `content/galleries/index.mdx`, with `type: galleries`, the page at `/galleries`. Its body is
   `<GalleryRows />` and `<PickRows />`, and its frontmatter lists the `galleries` in the order the page shows them: each
   an `id` (lowercase words and digits joined by hyphens), a `name`, its `url`, `kind` (what it holds, on one line) and
@@ -149,9 +149,12 @@ file.
   - `movesByItself`: whether the variant moves without input.
   - `stillState`: `open` or `closed`, the state the still shows and the specimen starts in.
   - `specimen`: the specimen's file under `specimens/`, such as `drawer/Push.tsx` or `badge/dot.html`.
-  - Optional: `added` (the day the variant was added, `YYYY-MM-DD`; the Variants index lists the newest first, and a
-    variant with no `added` comes before every one that has one), `position` (1 is first; the first variant is the one
-    the stage opens on; those without it follow by title), `chosen`, `sourceHash`, `siteKinds` and `areaCover` (`true`:
+  - `added`: the day the variant was added, `YYYY-MM-DD`, which is the day its file first entered `main` (for a file
+    already there, `git log --diff-filter=A --follow --format=%cd --date=short -- <file>`). The Variants index lists the
+    newest first, and the variants of one day by entry title and then the entry's own order. A file with no `added`
+    fails the build (`DW1101`).
+  - Optional: `position` (1 is first; the first variant is the one the stage opens on; those without it follow by
+    title), `chosen`, `sourceHash`, `siteKinds` and `areaCover` (`true`:
     the variant's still stands for its area on the Atlas index; one variant of each live area carries it, chosen by looking
     at the stills, and `DESIGN.md`, "A still in a tile", says how) with `areaCrop` (`{ x, y, width }`, the box of the still
     that the Atlas's tile shows, whose four edges cross nothing).

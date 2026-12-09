@@ -85,6 +85,7 @@ const CONFIRM_FILE: VariantFile = {
     title: 'Confirmation',
     origin: 'original',
     credit: 'Made for this site, November 2026',
+    added: '2026-12-05',
     keptBecause: 'One question, two answers.',
     platform: 'web',
     movesByItself: false,

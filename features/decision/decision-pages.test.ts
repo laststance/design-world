@@ -92,6 +92,7 @@ const VARIANT_FILES: VariantFile[] = ['overlay', 'push'].map((slug) => ({
     title: slug,
     origin: 'original',
     credit: 'Made for this site, November 2026',
+    added: '2026-12-05',
     keptBecause: 'It shows one way to open the details.',
     platform: 'web',
     movesByItself: false,
@@ -122,6 +123,7 @@ const DECISION_FILE: ContentFile = {
     description:
       'An overlay drawer takes the page away while it is open and a push drawer leaves it in use.',
     type: 'decision',
+    date: '2026-12-03',
     question:
       'Does the page behind the drawer stay usable while the drawer is open?',
     variants: [

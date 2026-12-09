@@ -52,7 +52,9 @@ a comma after the last key, a comment, and single quotes.
 The file lacks a key that its schema requires (`lib/schemas.ts`). The message says what belongs there: `expected
 string`, or the values to choose from. Add the key. An entry needs `area`, `otherNames`, `describedAs`,
 `describedAsJa`, `usedFor`, `checks` and `read`. A variant file needs every key of `VARIANT` except `position`,
-`chosen`, `sourceHash` and `siteKinds`.
+`chosen`, `sourceHash`, `siteKinds`, `areaCover` and `areaCrop`. Its `added` is the day the file first entered `main`
+(`git log --diff-filter=A --follow --format=%cd --date=short -- <file>`; today for a new file), and a decision's
+`date` the day it was published: the indexes list the newest first, so neither can be left out.
 
 ### DW1102
 
