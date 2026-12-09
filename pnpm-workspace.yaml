@@ -77,7 +77,8 @@ publicHoistPattern:
 # which Vercel restores between builds, under a key that holds Blume's version, and a patch does not change that
 # version, so the build kept serving the cards cut inside a word. The patch gives the key the version of the card code
 # (getOgCardVersion in dist/cli/chunk-93ac4ym0.js, which the build passes to the card endpoint): Blume's version and a
-# digest of the files of src/og/, so that a change of how a card is drawn draws every card again.
+# digest of every file of src/ (the card's code in src/og/ and what it imports), so that a patch of how a card is drawn
+# draws every card again.
 # scripts/blume-patch.test.ts and social-cards.test.ts fail on a Blume without it.
 patchedDependencies:
   '@astrojs/react-renderer@0.1.3': scripts/patches/@astrojs__react-renderer@0.1.3.patch

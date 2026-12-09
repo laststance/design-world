@@ -107,40 +107,44 @@ index b7fe6a45a7e103b38c4faf6e299e54b768e5c878..d3955bd64ab6ab76a152b250b2dfcbb2
        pageDescriptions: config.seo.og.description !== false
      }, changelogIndex));
 diff --git a/dist/cli/chunk-93ac4ym0.js b/dist/cli/chunk-93ac4ym0.js
-index 29ed7e6ac6d886e58bde9887bd81bb56f8473a92..b7a31b5595f59be58286fe84c383dd3f6971daac 100644
+index 29ed7e6ac6d886e58bde9887bd81bb56f8473a92..b6880a626f72e75602fe5fc9ad9ef251c955f83d 100644
 --- a/dist/cli/chunk-93ac4ym0.js
 +++ b/dist/cli/chunk-93ac4ym0.js
-@@ -1,7 +1,8 @@
+@@ -1,8 +1,9 @@
  #!/usr/bin/env node
  
  // src/core/version.ts
 -import { readFileSync } from "node:fs";
+-import { join as join2 } from "pathe";
 +import { createHash } from "node:crypto";
 +import { readdirSync, readFileSync } from "node:fs";
- import { join as join2 } from "pathe";
++import { join as join2, relative as relative3 } from "pathe";
  
  // src/core/package-root.ts
-@@ -33,6 +34,19 @@ var getBlumeVersion = () => {
+ import { existsSync } from "node:fs";
+@@ -33,6 +34,21 @@ var getBlumeVersion = () => {
    }
    return cached2;
  };
-+// The version of the code that draws a social card: Blume's version and a digest of the files of src/og/, which the
-+// card endpoint compiles. The cards' cache key holds it in place of Blume's version alone, so that a change of how a
-+// card is drawn (a patch of src/og/card.ts) gives every card a new key and the next build draws them all again, though
-+// the cache (node_modules/.cache/blume/og, which a host restores between builds) still holds the old pictures.
-+var getOgCardVersion = (ogDir = join2(packageRoot(), "src", "og")) => {
++// The version of the code that draws a social card: Blume's version and a digest of every file of Blume's src/, which
++// the card endpoint compiles (the card's layout in src/og/ and what it imports, such as src/theme/palette.ts). The
++// cards' cache key holds it in place of Blume's version alone, so that a patch of how a card is drawn (src/og/card.ts)
++// gives every card a new key and the next build draws them all again, though the cache (node_modules/.cache/blume/og,
++// which a host restores between builds) still holds the old pictures. A patch of another file of src/ draws them again
++// too, which costs a build a few seconds.
++var getOgCardVersion = (srcDir = join2(packageRoot(), "src")) => {
 +  const digest = createHash("sha256");
-+  const files = readdirSync(ogDir, { withFileTypes: true }).filter((entry) => entry.isFile()).map((entry) => entry.name).sort();
-+  // Each file by its name and its bytes, in the order of their names, so that a moved line or a renamed file counts
++  const files = readdirSync(srcDir, { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile()).map((entry) => relative3(srcDir, join2(entry.parentPath, entry.name))).sort();
++  // Each file by its path inside src/ and its bytes, in the order of their paths, so that a moved line or a renamed file counts
 +  for (const file of files) {
-+    digest.update(`${file}\0`).update(readFileSync(join2(ogDir, file))).update("\0");
++    digest.update(`${file}\0`).update(readFileSync(join2(srcDir, file))).update("\0");
 +  }
-+  return `${getBlumeVersion()}+og.${digest.digest("hex").slice(0, 16)}`;
++  return `${getBlumeVersion()}+src.${digest.digest("hex").slice(0, 16)}`;
 +};
  
  // src/cli/command-meta.ts
  var commandMeta = {
-@@ -580,7 +594,7 @@ var closestMatch = (name, candidates) => {
+@@ -580,7 +596,7 @@ var closestMatch = (name, candidates) => {
    return best?.candidate;
  };
  

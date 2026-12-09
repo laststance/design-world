@@ -69,11 +69,11 @@ test("Blume's social card description truncation cuts at the last whole word wit
   expect(hardCut).toBe('AAAAAAAAA…')
 })
 
-/** The folder of the installed Blume that lays out and draws a social card, which the card endpoint compiles. */
-const BLUME_OG_FOLDER = new URL(
-  '../node_modules/blume/src/og/',
-  import.meta.url,
-)
+/**
+ * The sources of the installed Blume, which the social cards' endpoint compiles: the card's layout in `og/` and what it
+ * imports from the other folders (`theme/palette.ts`, `core/svg-dimensions.ts`).
+ */
+const BLUME_SOURCES = new URL('../node_modules/blume/src/', import.meta.url)
 
 /** Where the installed Blume keeps the cards it has drawn between builds, and how it names one (`#494`). */
 const BLUME_OG_CACHE = new URL(
@@ -104,14 +104,14 @@ function blumeCommandLineFiles(): { name: string; text: string }[] {
 
 // protects=a build draws every social card again after a change of the code that draws one, though the host restores
 // the cards of the build before (the accordion's card kept "… and the s…" after #427, #494); fails_when=the cards'
-// cache key holds Blume's version alone, or the same card code no longer finds its card; no_claim=where the build's
-// endpoint takes the version from, which the next test holds
+// cache key holds Blume's version alone, misses a file the card imports from outside og/, or the same code no longer
+// finds its card; no_claim=where the build's endpoint takes the version from, which the next test holds
 test("a change to the code that draws Blume's social cards gives every card a new cache key, and unchanged code finds its card again", async () => {
   // Arrange
   const versionFile = blumeCommandLineFiles().find(({ text }) =>
     text.includes(OG_CARD_VERSION_DEFINED),
   )
-  const blume: { getOgCardVersion: (ogDir?: string) => string } = await import(
+  const blume: { getOgCardVersion: (srcDir?: string) => string } = await import(
     new URL(versionFile?.name ?? 'none.js', BLUME_CODE).href
   )
   const cache: {
@@ -125,31 +125,42 @@ test("a change to the code that draws Blume's social cards gives every card a ne
     description:
       'An accordion is a vertical stack of headings that are each a button.',
   }
-  const copy = mkdtempSync(join(tmpdir(), 'blume-og-'))
-  cpSync(fileURLToPath(BLUME_OG_FOLDER), copy, { recursive: true })
+  const copy = mkdtempSync(join(tmpdir(), 'blume-src-'))
 
   // Act
-  const installed = blume.getOgCardVersion()
-  const sameCode = blume.getOgCardVersion(copy)
-  writeFileSync(
-    join(copy, 'card.ts'),
-    `${readFileSync(join(copy, 'card.ts'), 'utf8')}\n// Another way to draw a card.\n`,
-  )
-  const changedCode = blume.getOgCardVersion(copy)
-  rmSync(copy, { recursive: true })
+  const versions = (() => {
+    try {
+      cpSync(fileURLToPath(BLUME_SOURCES), copy, { recursive: true })
+      const installed = blume.getOgCardVersion()
+      const sameCode = blume.getOgCardVersion(copy)
+      writeFileSync(
+        join(copy, 'theme', 'palette.ts'),
+        `${readFileSync(join(copy, 'theme', 'palette.ts'), 'utf8')}\n// Another accent.\n`,
+      )
+      const changedImport = blume.getOgCardVersion(copy)
+      writeFileSync(
+        join(copy, 'og', 'card.ts'),
+        `${readFileSync(join(copy, 'og', 'card.ts'), 'utf8')}\n// Another way to draw a card.\n`,
+      )
+      const changedCard = blume.getOgCardVersion(copy)
+      return { installed, sameCode, changedImport, changedCard }
+    } finally {
+      rmSync(copy, { recursive: true, force: true })
+    }
+  })()
   const keys = {
-    installed: await cache.cardCacheKey(installed, card),
-    sameCode: await cache.cardCacheKey(sameCode, card),
-    changedCode: await cache.cardCacheKey(changedCode, card),
+    installed: await cache.cardCacheKey(versions.installed, card),
+    sameCode: await cache.cardCacheKey(versions.sameCode, card),
+    changedImport: await cache.cardCacheKey(versions.changedImport, card),
+    changedCard: await cache.cardCacheKey(versions.changedCard, card),
   }
 
   // Assert
-  expect(installed).toMatch(/^2\.2\.7\+og\.[0-9a-f]{16}$/u)
-  expect(sameCode).toBe(installed)
-  expect(changedCode).toMatch(/^2\.2\.7\+og\.[0-9a-f]{16}$/u)
-  expect(changedCode).not.toBe(installed)
+  expect(versions.installed).toMatch(/^2\.2\.7\+src\.[0-9a-f]{16}$/u)
+  expect(versions.sameCode).toBe(versions.installed)
+  expect(new Set(Object.values(versions)).size).toBe(3)
   expect(keys.sameCode).toBe(keys.installed)
-  expect(keys.changedCode).not.toBe(keys.installed)
+  expect(new Set(Object.values(keys)).size).toBe(3)
 })
 
 // protects=the cards' cache key that the build uses is the one that follows the card code (#494); fails_when=the

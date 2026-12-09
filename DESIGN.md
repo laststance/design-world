@@ -810,11 +810,11 @@ word), so a front door's sentence is written to fit whole.
 - **A change to how a card is drawn draws every card again.** Blume keeps the cards it has drawn in
   `node_modules/.cache/blume/og`, which Vercel restores from the build before, under a key of the card's words, fonts and
   colours and a version. Blume's version alone missed the patch's change of `truncate`, and production kept the cards
-  cut inside a word (#494). The patch makes that version Blume's version and a digest of the files of Blume's `src/og/`
-  (`getOgCardVersion`), so a change of any of them gives every card a new key and the next build draws them all; a
-  build that changes nothing there still takes its cards from the cache. A change to the card's look goes into the
-  patch's `src/og/`, where the key sees it. `scripts/blume-patch.test.ts` fails when the key does not follow those
-  files.
+  cut inside a word (#494). The patch makes that version Blume's version and a digest of every file of Blume's `src/`
+  (`getOgCardVersion`), the code the card endpoint compiles: the card's layout in `src/og/` and what it imports, such as
+  `src/theme/palette.ts`. A patch of any of them gives every card a new key, and the next build draws them all again
+  (512 cards took about 2 seconds more than reusing them); a build that changes none of them takes its cards from the
+  cache. `scripts/blume-patch.test.ts` fails when the key does not follow those files.
 
 ## The entry page
 
