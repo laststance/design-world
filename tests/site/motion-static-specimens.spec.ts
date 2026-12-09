@@ -1208,8 +1208,6 @@ test.describe('Card flip', () => {
     }
     // The pointer stays on the card, where a click leaves it: a hover that flattened the turning card blanked it there
     await page.locator('.scene').click()
-    // The pointer leaves the card: the pixels are read for the turn's geometry, and a card under a pointer is a lighter one
-    await page.mouse.move(0, 0)
     const seen: { time: number; angle: number; front: number; back: number }[] =
       []
 
