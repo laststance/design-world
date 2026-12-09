@@ -2179,23 +2179,21 @@ writes keeps hashes, never a sentence. Why: in version 1, 94 entries held a run 
 to 21), and 13 more held one of their sentences with words swapped. Write from the facts of the thing (its other sources and its specimen), never
 from a source's sentence, and reword a run of common words that happens to match too.
 
-And one of names: **a name leads to one thing**. An other name ("Also called") names the whole thing in other words: never
-a part of it (Gutenberg diagram's "Terminal area", a pagination's "Page numbers"), a use of it (Fitts's law's "Magic
-corners"), a way to make it (Easing's "Bezier curve", an accessible name's "aria-label") or a related term (Gestalt
-principles' "Gestalt psychology", Skip link's "Bypass blocks"), even where a source's list of "also called" holds it; such a
-term may stand in the entry's sentences, or as an entry of its own under "Not the same as". A kind of the thing ("Filter
-chip" for Chip) is no part, and stays. An other name is never the name of another entry, in any letters or as its
-plural (`DW1209`, `lib/catalog.test.ts`): the A to Z index lists every title and every other name, so "Navigation bar"
-under Bottom navigation led a reader to two entries. Where two entries share a name in their sources (Material Design 3
-calls its bottom bar a navigation bar), the name stays with the entry whose title it is, and each entry names the other
-under "Not the same as". A Japanese name (`namesJa`) cites a page about the interface thing whose title, a heading, its
-lead or a row of its glossary holds the name (`CLAUDE.md`, "Content and builds"), written as that page writes it
-("マウスポインタ", "オルファン"): never a page about another thing that shares the word (原色 for a design system's primary
-colour, ライトボックス for a tracing table), a page that only lists the senses of a word, or a page that holds the name in
-its menu or a footnote. No page found, no name. Why: the audit of version 1 found four names that led to two entries
-(#533), 21 Japanese names on pages about another thing and 20 more that stood on their pages only in passing (#512), and
-other names that were zones, uses and tools of their entry (#534). Only the first can be measured; the other two are
-judged with the sources open.
+And one of names: **a name leads to one thing**. An other name ("Also called") is never the name of another entry, in
+any letters or as its plural (`DW1209`, `lib/catalog.test.ts`): the A to Z index lists every title and every other name,
+so "Navigation bar" under Bottom navigation led a reader to two entries. Where two entries share a name in their sources
+(Material Design 3 calls its bottom bar a navigation bar), the name stays with the entry whose title it is, and each
+entry names the other under "Not the same as". The five other names that #534 named as a zone, a use or a tool of their
+entry left "Also called" (Fitts's law's "Magic corners" and "Index of difficulty", Gutenberg diagram's "Primary optical
+area" and "Terminal area", Easing's "Bezier curve"); whether a part, a use or a related term may stand there when a
+source's own list of "also called" holds it waits for the owner (#534, the branch `proposal/also-called-related-terms`).
+A Japanese name (`namesJa`) cites a page about the interface thing whose title, a heading, its lead or a row of its
+glossary holds the name (`CLAUDE.md`, "Content and builds"), written as that page writes it ("マウスポインタ", "オルファン"):
+never a page about another thing that shares the word (原色 for a design system's primary colour, ライトボックス for a
+tracing table), a page that only lists the senses of a word, or a page that holds the name in its menu or a footnote. No
+page found, no name. Why: the audit of version 1 found four names that led to two entries (#533), and 21 Japanese names
+on pages about another thing and 20 more that stood on their pages only in passing (#512). Only the first can be
+measured; the second is judged with the sources open.
 
 ## Spacing
 
