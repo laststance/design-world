@@ -43,9 +43,22 @@ export const PENCIL_CLASS = 'size-4 shrink-0 text-neutral-300'
 export const SAVED_MARK_CLASS =
   'inline-flex shrink-0 items-center gap-1 text-xs font-medium text-emerald-300'
 
-/** The input with its Save and Cancel buttons: one line from 640 px up, stacked under it on a phone. */
+/**
+ * The input with its Save and Cancel buttons on one line at every width, so that the open row is as tall as the read
+ * view (44 px) and the rows under it never move: stacked on a phone, the buttons made the row 52 px taller while it was
+ * open, and the row had to hold that room blank at rest (issue #504).
+ */
 export const EDIT_BOX_CLASS =
-  'grid gap-2 sm:grid-cols-[1fr_auto] sm:items-start'
+  'grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2'
+
+/**
+ * The word of Save and of Cancel: shown from 640 px up, and on a phone said to assistive technology alone, beside the
+ * button's mark.
+ */
+export const BUTTON_WORD_CLASS = 'max-sm:sr-only'
+
+/** The cross of Cancel: drawn only on a phone, where the word is not shown; from 640 px up the word says it. */
+export const CANCEL_ICON_CLASS = 'size-4 sm:hidden'
 
 /** The input: the shared text control, a little quieter while its value is on its way to the server. */
 export const EDIT_INPUT_CLASS = 'read-only:opacity-70'

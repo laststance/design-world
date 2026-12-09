@@ -12,6 +12,7 @@ import {
   readFitFaults,
   readLoneCards,
   readLoneChoices,
+  readStackedChoices,
   readStretchedCells,
 } from './specimen-fit.ts'
 
@@ -21,14 +22,15 @@ import {
  * padding), and a specimen that fits at 390 and at 1280 let its labels, its lines and its controls leave their card at
  * 342 (the visual review of #128, finding Y2: ascender, z-index, bidirectional-text, columns, baseline, orphan). This
  * file opens every specimen page at 342, 390, 768 and 1280px and fails on a line of text that a box cuts or that lies
- * past its card, on a control that leaves its card, on a page that scrolls sideways, on a number cut from its unit, on a
- * short piece of code that breaks in the middle, on a word of any text that breaks inside itself, on a button whose label
- * of five words or fewer stands on two lines, on one of a set of equal choices or equal cards that stands alone on a
- * row, and (at 768 and 1280px, where cards stand side by side) on a card that a neighbour stretches past its words. The
- * last tests hold the two pages whose chips draw a dot on the chosen one: a choice moves no chip, by mouse, keyboard and
- * touch. Each page opens in the window the page before it left (390px), so
- * the window narrows to 342px under it: a popup that is open on arrival and is positioned absolutely stands past the narrow
- * window for a frame, and a phone's browser zooms the page out to hold it.
+ * past its card, on a control that leaves its card, on a page that scrolls sideways, on a number cut from its unit, on
+ * a short piece of code that breaks in the middle, on a word of any text that breaks inside itself, on a button whose
+ * label of five words or fewer stands on two lines, on one of a set of equal choices or equal cards that stands alone
+ * on a row, on a row of choices that stands in a column where one row of them fits, and (at 768 and 1280px, where cards
+ * stand side by side) on a card that a neighbour stretches past its words. The last tests hold the two pages whose
+ * chips draw a dot on the chosen one: a choice moves no chip, by mouse, keyboard and touch. Each page opens in the
+ * window the page before it left (390px), so the window narrows to 342px under it: a popup that is open on arrival and
+ * is positioned absolutely stands past the narrow window for a frame, and a phone's browser zooms the page out to hold
+ * it.
  */
 
 /** The specimens' pages, from the build's own files, so that a specimen is under the rule from the build that first writes it. */
@@ -107,6 +109,7 @@ async function faultsOfSpecimen(
       faults.push(
         ...[
           ...(await fromPage(page, readLoneChoices)),
+          ...(await fromPage(page, readStackedChoices)),
           ...(await fromPage(page, readLoneCards)),
         ].map((fault) => `${address} at ${String(width)}px: ${fault}`),
       )
@@ -124,6 +127,7 @@ async function faultsOfSpecimen(
       ...(await fromPage(page, readBrokenWords)),
       ...(await fromPage(page, readBrokenLabels)),
       ...(await fromPage(page, readLoneChoices)),
+      ...(await fromPage(page, readStackedChoices)),
       ...(await fromPage(page, readLoneCards)),
       // Cards stand side by side from a tablet's width
       ...(width >= 768 ? await fromPage(page, readStretchedCells) : []),
@@ -456,6 +460,51 @@ test(
     expect(oneColumn).toEqual([])
     expect(placedByHand).toEqual([])
     expect(markAbove).toEqual(['3 choices in fieldset stand 2 and 1 on 2 rows'])
+  },
+)
+
+test(
+  'the stacked-choice measure names a row of choices that stands in a column though one row of them fits, and a row as wide as its choices that the rule stacks at every width, and passes a row that stacks where it must, a row that stands in one row and a row with no stack rule',
+  { tag: '@chromium' },
+  async ({ page }) => {
+    // Arrange
+    await page.setViewportSize({ width: 800, height: 600 })
+    const choicesOf = (stackPx: number, basis?: string): string =>
+      ['a', 'b']
+        .map(
+          (value) =>
+            `<label style="display: inline-flex; flex: 0 1 ${basis ?? `calc((${String(stackPx)}px - 100%) * 999)`}; min-width: max-content; height: 44px"><input type="radio" name="g" value="${value}"><span style="display: inline-block; width: 100px"></span></label>`,
+        )
+        .join('')
+    const rowOf = (width: string, stackPx: number, basis?: string): string =>
+      `<div class="row" style="display: flex; flex-wrap: wrap; gap: 8px; width: ${width}">${choicesOf(stackPx, basis)}</div>`
+    // A group as wide as its choices, in a flex row of 600px: the row's width comes from the choices, and its stack point
+    // (one row of them and 8px) is more than the width they hand it back
+    const groupOf = (stackPx: number): string =>
+      `<div style="display: flex; flex-wrap: wrap; width: 600px"><fieldset style="min-width: 0; margin: 0; padding: 0; border: 0"><div class="row" style="display: flex; flex-wrap: wrap; gap: 8px">${choicesOf(stackPx)}</div></fieldset></div>`
+
+    // Act
+    await page.setContent(rowOf('300px', 400))
+    const stackedThoughItFits = await fromPage(page, readStackedChoices)
+    await page.setContent(groupOf(258))
+    const asWideAsItsChoices = await fromPage(page, readStackedChoices)
+    await page.setContent(rowOf('200px', 240))
+    const stackedWhereItMust = await fromPage(page, readStackedChoices)
+    await page.setContent(rowOf('300px', 240))
+    const oneRow = await fromPage(page, readStackedChoices)
+    await page.setContent(rowOf('300px', 240, '100%'))
+    const noStackRule = await fromPage(page, readStackedChoices)
+
+    // Assert
+    expect(stackedThoughItFits).toEqual([
+      '2 choices in div.row stand in a column, though one row of them takes 250px of the 300px it has',
+    ])
+    expect(asWideAsItsChoices).toEqual([
+      '2 choices in div.row stand in a column, though one row of them takes 250px of the 600px it has',
+    ])
+    expect(stackedWhereItMust).toEqual([])
+    expect(oneRow).toEqual([])
+    expect(noStackRule).toEqual([])
   },
 )
 

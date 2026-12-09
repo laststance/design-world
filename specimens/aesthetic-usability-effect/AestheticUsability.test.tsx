@@ -241,6 +241,25 @@ test('the specimen starts Ready with run 1, the plain build, no form on show, St
   )
 })
 
+test('the order of the builds is a line of the page head, which the stage hides with the title, so no line stands alone above the panel', async () => {
+  // Arrange
+  await drawSpecimen()
+
+  // Act
+  const head = marked('data-specimen-head')
+
+  // Assert
+  expect(head?.querySelector('h1')?.textContent).toBe(
+    'Aesthetic-usability effect',
+  )
+  expect(head?.lastElementChild?.textContent).toBe(
+    'The builds come in the order plain, polished, polished, plain, so that getting used to the task evens out between them.',
+  )
+  expect(
+    head?.nextElementSibling?.querySelector('[role="status"]'),
+  ).not.toBeNull()
+})
+
 test('Start run shows the plain build under the task, captioned Plain build, and turns Start run disabled while the run is on', async () => {
   // Arrange
   await drawSpecimen()

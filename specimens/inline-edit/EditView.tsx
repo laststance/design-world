@@ -9,9 +9,12 @@ import {
   TEXT_CONTROL_CLASS,
 } from '../shared/form-class-names.ts'
 import { ErrorIcon, SpinnerIcon } from '../shared/form-icons.tsx'
+import { CloseIcon } from '../shared/overlay-icons.tsx'
 import { CheckIcon } from '../shared/popup-icons.tsx'
 
 import {
+  BUTTON_WORD_CLASS,
+  CANCEL_ICON_CLASS,
   EDIT_BOX_CLASS,
   EDIT_BUTTONS_CLASS,
   EDIT_INPUT_CLASS,
@@ -45,7 +48,9 @@ function keepInputFocused(event: { preventDefault: () => void }): void {
 }
 
 /**
- * The edit view of a value: the input in the place of the text, with Save and Cancel beside it. While the value is on
+ * The edit view of a value: the input in the place of the text, with Save and Cancel beside it on the same line, so that
+ * the row is as tall open as at rest and nothing under it moves (a phone shows the two by their marks, a check and a
+ * cross, and names them in words to assistive technology). While the value is on
  * its way to the server the input is read-only, keeps the focus and says Saving, and the buttons are off. A value that is
  * not allowed shows an error line with an icon and marks the input invalid. The box is marked as the specimen's own
  * overlay while it is open, so that Escape closes the edit and does not leave the specimen.
@@ -113,7 +118,7 @@ export function EditView({
           type="button"
         >
           <CheckIcon className="size-4" />
-          Save
+          <span className={BUTTON_WORD_CLASS}>Save</span>
         </button>
         <button
           className={SECONDARY_BUTTON_CLASS}
@@ -122,7 +127,8 @@ export function EditView({
           onMouseDown={keepInputFocused}
           type="button"
         >
-          Cancel
+          <CloseIcon className={CANCEL_ICON_CLASS} />
+          <span className={BUTTON_WORD_CLASS}>Cancel</span>
         </button>
       </div>
     </div>

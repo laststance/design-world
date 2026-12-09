@@ -3,9 +3,9 @@
     - text: "State:"
     - strong: Choosing
   - status: Pick a version to try. The task is the same in both.
-  - button "Reset"
   - button "Try the crowded form"
   - button "Try the staged flow"
+  - button "Reset"
   - paragraph: "The second run benefits from practice: try the versions again in the other order, and each keeps its latest result."
   - region "States":
     - heading "States" [level=2]

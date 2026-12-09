@@ -10,7 +10,7 @@
     <div class="controls">
       <fieldset>
         <legend class="cap">Ratio</legend>
-        <div class="row">
+        <div class="row ratio">
           <label class="pick"
             ><input
               class="vh"
@@ -33,7 +33,7 @@
       </fieldset>
       <fieldset>
         <legend class="cap">Gap</legend>
-        <div class="row">
+        <div class="row gap">
           <label class="pick"
             ><input
               class="vh"
@@ -52,7 +52,7 @@
       </fieldset>
       <fieldset>
         <legend class="cap">When the frame is narrow</legend>
-        <div class="row">
+        <div class="row narrow">
           <label class="pick"
             ><input
               class="vh"
@@ -284,7 +284,11 @@
     align-items: center;
     gap: 8px;
   }
+  /* The holder of the groups is a container: each group is as wide as its choices, so their choices read their
+     stack point against the holder's width (100cqw), never their own row's, which would hand them their own width
+     back and stand them in a column at every width (#503) */
   .sp .controls {
+    container-type: inline-size;
     display: flex;
     flex-wrap: wrap;
     gap: 16px 24px;
@@ -485,11 +489,22 @@
     background: #b3b3b3;
   }
 
-  /* A set of equal choices stands in one row where its card holds the whole row, and in one column below that, never two
-     and one: the basis is huge under the width of the row and nothing from it on, and each choice keeps its own width. */
+  /* A set of equal choices stands in one row where the holder of its group has room for the whole row, and in one
+     column below that, never two and one: the basis is huge under that width and nothing from it on, and each choice
+     keeps its own width. Each row stacks at its own width, one row of its choices and about 8px (ratio at 347px, gap at
+     191px, narrow at 258px). */
   .sp .row > label.pick {
-    flex: 0 1 calc((309px - 100%) * 999);
+    flex: 0 1 calc((var(--one-row) - 100cqw) * 999);
     min-width: max-content;
+  }
+  .sp .row.ratio {
+    --one-row: 347px;
+  }
+  .sp .row.gap {
+    --one-row: 191px;
+  }
+  .sp .row.narrow {
+    --one-row: 258px;
   }
   /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): the label that draws a check box or radio answers a mouse with a hover one shade lighter, also when it is the lit one, a press a shade darker, after the hover, an ease over 150ms where motion is welcome. */
   @media (hover: hover) {

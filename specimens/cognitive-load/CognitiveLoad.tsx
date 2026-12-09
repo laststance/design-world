@@ -75,6 +75,26 @@ export default function CognitiveLoad(): ReactElement {
         </div>
         <div className="flex flex-col gap-2">
           <div className={TOOLBAR_CLASS}>
+            {/* While a run goes on, the versions cannot be started again: their buttons stay, dashed and dim, so that
+                Reset after them keeps its place (the model ignores a Try during a run) */}
+            {VERSIONS.map((version) => (
+              <button
+                aria-disabled={state.phase === 'working' ? true : undefined}
+                className={QUIET_BUTTON_CLASS}
+                data-load-try={version}
+                key={version}
+                onClick={() => {
+                  dispatch({
+                    type: 'begin',
+                    version,
+                    at: performance.now(),
+                  })
+                }}
+                type="button"
+              >
+                Try the {VERSION_NAMES[version].toLowerCase()}
+              </button>
+            ))}
             <button
               className={QUIET_BUTTON_CLASS}
               data-load-reset=""
@@ -85,26 +105,6 @@ export default function CognitiveLoad(): ReactElement {
             >
               Reset
             </button>
-            {/* While a run goes on, the versions cannot be started again */}
-            {state.phase === 'working'
-              ? null
-              : VERSIONS.map((version) => (
-                  <button
-                    className={QUIET_BUTTON_CLASS}
-                    data-load-try={version}
-                    key={version}
-                    onClick={() => {
-                      dispatch({
-                        type: 'begin',
-                        version,
-                        at: performance.now(),
-                      })
-                    }}
-                    type="button"
-                  >
-                    Try the {VERSION_NAMES[version].toLowerCase()}
-                  </button>
-                ))}
           </div>
           {state.phase === 'working' ? null : (
             <p className="text-sm text-neutral-300">

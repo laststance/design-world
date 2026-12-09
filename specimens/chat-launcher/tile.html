@@ -47,7 +47,11 @@
         </summary>
         <div class="panel" role="group" aria-label="Ask Alder">
           <h3 class="ph">Ask Alder</h3>
-          <p class="pt">Pick a question, or ask your own in a minute.</p>
+          <div class="say">
+            <p class="pt">Pick a question, or ask your own in a minute.</p>
+            <p class="reply a">Orders leave the shed within two days.</p>
+            <p class="reply b">Returns are free within thirty days.</p>
+          </div>
           <div class="qs">
             <label class="q"
               ><input class="vh" type="radio" name="lt-q" value="a" />Where is
@@ -58,8 +62,6 @@
               send seeds back?</label
             >
           </div>
-          <p class="reply a">Orders leave the shed within two days.</p>
-          <p class="reply b">Returns are free within thirty days.</p>
         </div>
       </details>
     </div>
@@ -218,10 +220,14 @@
   .sp input.vh:focus-visible {
     outline: none;
   }
+  /* The page is as tall as the open panel needs above the tile, at rest too, so that opening it moves nothing: the
+     panel then lies over the page's own content, and the room it takes is the page's body, never a blank band held for
+     it (#504). The panel is 218px with its longest answer at every width, the tile 104px with 12px between them, and
+     the page's padding and edge 34px: 368px, and 8px to spare for another engine's lines. */
   .sp .page {
     position: relative;
     container-type: inline-size;
-    min-height: 31rem;
+    min-height: 23.5rem;
     padding: 16px;
     border: 1px solid #2e2e2e;
     /* The tile's 22px corners stand 17px in from the page's edge (16px of padding and the 1px border), so the page's
@@ -416,8 +422,18 @@
   .sp .q:active {
     filter: brightness(0.82);
   }
+  /* The line under the heading and the two answers share one place, the tallest of them deciding its height: a chosen
+     question shows its answer there, so the panel keeps its height and the questions, which it holds from its foot
+     above the tile, do not move under the pointer. */
+  .sp .say {
+    display: grid;
+  }
+  .sp .say > * {
+    grid-area: 1 / 1;
+    align-self: start;
+  }
   .sp .reply {
-    display: none;
+    visibility: hidden;
     padding: 10px 12px;
     border-radius: 3px;
     background: #262626;
@@ -426,7 +442,10 @@
   }
   .sp .panel:has(input[value='a']:checked) .a,
   .sp .panel:has(input[value='b']:checked) .b {
-    display: block;
+    visibility: visible;
+  }
+  .sp .panel:has(.q input:checked) .pt {
+    visibility: hidden;
   }
   /* Six samples: two columns on a phone and three from 30rem, so that no row stands alone with one */
   .sp .samples {

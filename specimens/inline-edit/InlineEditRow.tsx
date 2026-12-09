@@ -58,7 +58,7 @@ export function InlineEditRow({
       <p className={ROW_LABEL_CLASS} id={labelId}>
         {label}
       </p>
-      <div className="min-h-24 sm:min-h-11">
+      <div className="min-h-11">
         {isOpen ? (
           <EditView
             edit={edit}

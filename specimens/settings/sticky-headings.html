@@ -57,7 +57,7 @@
             <h3 class="sh">Writing</h3>
             <div class="row" role="radiogroup" aria-labelledby="st-writing-0-l">
               <span class="txt" id="st-writing-0-l"><b>Text size</b></span>
-              <div class="segs">
+              <div class="segs size">
                 <label class="seg"
                   ><input class="vh" type="radio" name="st-writing-0" /><span
                     >Small</span
@@ -104,7 +104,7 @@
               aria-labelledby="st-appearance-0-l"
             >
               <span class="txt" id="st-appearance-0-l"><b>Theme</b></span>
-              <div class="segs">
+              <div class="segs theme">
                 <label class="seg"
                   ><input class="vh" type="radio" name="st-appearance-0" /><span
                     >Light</span
@@ -797,11 +797,23 @@
     box-shadow: 0 8px 10px -6px #000;
   }
 
-  /* A set of equal choices stands in one row where its card holds the whole row, and in one column below that, never two
-     and one: the basis is huge under the width of the row and nothing from it on, and each choice keeps its own width. */
+  /* A set of equal choices stands in one row where its settings row has room for the whole set, and in one column below
+     that, never two and one: the basis is huge under that width and nothing from it on, and each choice keeps its own
+     width. The set is as wide as its choices, so it reads the width of its settings row, a container (100cqw), never
+     its own, which would hand it its own width back and stand it in a column at every width; and each set stacks at its
+     own width, one row of its choices and about 8px (the text sizes at 255px, the themes at 240px; #503). */
+  .sp .row:has(> .segs) {
+    container-type: inline-size;
+  }
   .sp .segs > label.seg {
-    flex: 0 1 calc((255px - 100%) * 999);
+    flex: 0 1 calc((var(--one-row) - 100cqw) * 999);
     min-width: max-content;
+  }
+  .sp .segs.size {
+    --one-row: 255px;
+  }
+  .sp .segs.theme {
+    --one-row: 240px;
   }
   /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): the label that draws a check box or radio answers a mouse with a hover one shade lighter, also when it is the lit one, a press a shade darker, after the hover, an ease over 150ms where motion is welcome. */
   @media (hover: hover) {

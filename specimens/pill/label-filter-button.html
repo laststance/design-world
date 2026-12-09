@@ -56,7 +56,7 @@
       </p>
       <fieldset class="grp">
         <legend class="nm">Plants</legend>
-        <div class="row">
+        <div class="row plants">
           <label class="pill act"
             ><input class="vh" type="checkbox" name="g1" id="pf1" checked /><i
               class="ck"
@@ -80,7 +80,7 @@
       </fieldset>
       <fieldset class="grp">
         <legend class="nm">Requests, with counts</legend>
-        <div class="row">
+        <div class="row counts">
           <label class="pill act"
             ><input class="vh" type="checkbox" name="g2" id="pf4" /><i
               class="ck"
@@ -458,6 +458,9 @@
     padding: 0;
     border: 0;
   }
+  .sp .grp .row {
+    gap: 8px;
+  }
   .sp .grp legend {
     margin-bottom: 8px;
     padding: 0;
@@ -585,10 +588,17 @@
     position: relative;
     display: inline-block;
     flex: none;
-    width: 12px;
-    height: 12px;
+    width: 10px;
+    height: 10px;
     border: 2px solid #7a7a7a;
     border-radius: 50%;
+  }
+  /* The ring takes its room from the pill's padding and gap, so that a filter with its ring is about as wide as the
+     filter with no mark was: 12px on the ring's side, 2px less than the 14px after the words, and 6px between ring and
+     words. Three plants then stand in one row of the 326px card at 1024 and 1280px, as before the rings came (#503). */
+  .sp .pill.act:has(> .ck) {
+    gap: 6px;
+    padding: 0 14px 0 12px;
   }
   .sp .pill.act:has(input:checked) .ck,
   .sp .pill.is-on .ck {
@@ -598,9 +608,9 @@
   .sp .pill.is-on .ck::after {
     content: '';
     position: absolute;
-    top: 2px;
-    left: 1px;
-    width: 10px;
+    top: 0;
+    left: 0;
+    width: 9px;
     height: 5px;
     border-bottom: 2px solid currentColor;
     border-left: 2px solid currentColor;
@@ -742,11 +752,19 @@
     }
   }
 
-  /* A set of equal choices stands in one row where its card holds the whole row, and in one column below that, never two
-     and one: the basis is huge under the width of the row and nothing from it on, and each choice keeps its own width. */
+  /* A set of equal choices stands in one row where its card holds the whole row, and in one column below that, never
+     two and one: the basis is huge under the width of the row and nothing from it on, and each choice keeps its own
+     width. Each row stacks at its own width, one row of its choices and about 8px: the three plants at 326px, the two
+     counts at 255px (one length for both stacked the counts at every width, #503). */
   .sp .row > label.pill.act {
-    flex: 0 1 calc((358px - 100%) * 999);
+    flex: 0 1 calc((var(--one-row) - 100%) * 999);
     min-width: max-content;
+  }
+  .sp .row.plants {
+    --one-row: 326px;
+  }
+  .sp .row.counts {
+    --one-row: 255px;
   }
   /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): the label that draws a check box or radio answers a mouse with an ease over 150ms where motion is welcome. */
   @media (prefers-reduced-motion: no-preference) {

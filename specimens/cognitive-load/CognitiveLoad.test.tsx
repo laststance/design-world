@@ -233,7 +233,11 @@ test('Try the crowded form names the state Working, opens the task card on its f
   expect(count('choices')).toBe('16')
   expect(count('words')).toBe('146')
   expect(count('requirementsNeeded')).toBe('4')
-  expect(find('[data-load-try]')).toBeNull()
+  expect(
+    Array.from(container.querySelectorAll('[data-load-try]'), (button) =>
+      button.getAttribute('aria-disabled'),
+    ),
+  ).toEqual(['true', 'true'])
 })
 
 test('the task card shows the four requirements in the words of the task', async () => {
@@ -632,7 +636,7 @@ test('Reset after both results clears the table and the cards and names the stat
   expect(container.querySelectorAll('[data-load-try]')).toHaveLength(2)
 })
 
-test('Reset during a run drops the run, and the Try buttons come back', async () => {
+test('Reset during a run drops the run, and the Try buttons can be pressed again', async () => {
   // Arrange
   await drawSpecimen()
   tryVersion('staged', 0)
@@ -644,7 +648,33 @@ test('Reset during a run drops the run, and the Try buttons come back', async ()
   expect(phaseName()).toBe('Reset')
   expect(find('[data-load-screen]')).toBeNull()
   expect(find('[data-load-counter]')).toBeNull()
-  expect(container.querySelectorAll('[data-load-try]')).toHaveLength(2)
+  expect(
+    Array.from(container.querySelectorAll('[data-load-try]'), (button) =>
+      button.hasAttribute('aria-disabled'),
+    ),
+  ).toEqual([false, false])
+})
+
+test('Reset stands after the two Try buttons, and a Try pressed during a run leaves the run as it is', async () => {
+  // Arrange
+  await drawSpecimen()
+  tryVersion('crowded', 0)
+
+  // Act
+  press('[data-load-try="staged"]')
+  const toolbar = Array.from(
+    find('[data-load-reset]')?.parentElement?.children ?? [],
+    (button) => button.textContent,
+  )
+
+  // Assert
+  expect(toolbar).toEqual([
+    'Try the crowded form',
+    'Try the staged flow',
+    'Reset',
+  ])
+  expect(phaseName()).toBe('Working')
+  expect(count('fields')).toBe('9')
 })
 
 test('the key under the page names Choosing, Working, Submitted, Compared, Reset, Hover, Focus, Press, Disabled and both states of the task card', async () => {

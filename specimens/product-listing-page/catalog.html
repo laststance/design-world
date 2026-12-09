@@ -16,7 +16,7 @@
       <form id="sp-filters" class="filters" aria-label="Filters">
         <fieldset>
           <legend class="cap">Filters</legend>
-          <div class="row">
+          <div class="row filters">
             <label class="pick"
               ><input class="vh" type="checkbox" id="f-stock" />In stock</label
             >
@@ -36,7 +36,7 @@
       <div class="ctrl">
         <fieldset>
           <legend class="cap">View</legend>
-          <div class="row">
+          <div class="row view">
             <label class="pick"
               ><input
                 class="vh"
@@ -58,7 +58,7 @@
         </fieldset>
         <fieldset>
           <legend class="cap">Density</legend>
-          <div class="row">
+          <div class="row density">
             <label class="pick"
               ><input
                 class="vh"
@@ -217,7 +217,7 @@
 
       <fieldset class="pager">
         <legend class="cap">Page</legend>
-        <div class="row">
+        <div class="row page">
           <label class="pick"
             ><input
               class="vh"
@@ -442,7 +442,11 @@
     align-items: center;
     gap: 8px;
   }
+  /* The holder of View and Density is a container: each group is as wide as its choices, so their choices read their
+     stack point against the holder's width (100cqw), never their own row's, which would hand them their own width back
+     and stand them in a column at every width (#503) */
   .sp .ctrl {
+    container-type: inline-size;
     display: flex;
     flex-wrap: wrap;
     gap: 12px 24px;
@@ -740,12 +744,29 @@
     filter: brightness(0.82);
   }
 
-  /* A set of equal choices stands in one row where its card holds the whole row, and in one column below that, never two
-     and one: the basis is huge under the width of the row and 44px from it on, so a single digit keeps its hit area
-     and a longer choice keeps its own width. */
+  /* A set of equal choices stands in one row where its card holds the whole row, and in one column below that, never
+     two and one: the basis is huge under the width of the row and 44px from it on, so a single digit keeps its hit area
+     and a longer choice keeps its own width. Each row stacks at its own width, one row of its choices and about 8px
+     (the filters at 531px, the views at 159px, the densities at 249px, the pages at 198px): one length for every row
+     stacked them where they fit (#503). */
   .sp .row > label.pick {
-    flex: 0 1 max(44px, calc((441px - 100%) * 999));
+    flex: 0 1 max(44px, calc((var(--one-row) - 100%) * 999));
     min-width: max-content;
+  }
+  .sp .ctrl .row > label.pick {
+    flex: 0 1 max(44px, calc((var(--one-row) - 100cqw) * 999));
+  }
+  .sp .row.filters {
+    --one-row: 531px;
+  }
+  .sp .row.view {
+    --one-row: 159px;
+  }
+  .sp .row.density {
+    --one-row: 249px;
+  }
+  .sp .row.page {
+    --one-row: 198px;
   }
   /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): the label that draws a check box or radio answers a mouse with a hover one shade lighter, also when it is the lit one, a press a shade darker, after the hover, an ease over 150ms where motion is welcome. */
   @media (hover: hover) {

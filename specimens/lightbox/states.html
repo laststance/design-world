@@ -12,7 +12,7 @@
         the picture, press a thumbnail, an arrow or the dark area. The counter
         always says where you are.
       </p>
-      <div class="segs" role="radiogroup" aria-label="Showing">
+      <div class="segs showing" role="radiogroup" aria-label="Showing">
         <label class="seg"
           ><input class="vh" id="lb-0" type="radio" name="lb-v" /><span
             >Closed</span
@@ -157,7 +157,7 @@
         Keys step through the set. The picked number takes a blue ring. The
         second row holds the ring on.
       </p>
-      <div class="segs" role="radiogroup" aria-label="Photo, live">
+      <div class="segs photos" role="radiogroup" aria-label="Photo, live">
         <label class="seg"
           ><input class="vh" type="radio" name="lb-f1" checked /><span
             >Photo 1</span
@@ -168,7 +168,7 @@
           ></label
         >
       </div>
-      <div class="segs" role="radiogroup" aria-label="Photo, held on">
+      <div class="segs photos" role="radiogroup" aria-label="Photo, held on">
         <label inert class="seg is-focus"
           ><input class="vh" type="radio" name="lb-f2" checked /><span
             >Photo 1</span
@@ -664,12 +664,20 @@
     line-height: 1.4;
   }
 
-  /* A set of equal choices stands in one row where its card holds the whole row, and in one column below that, never two
-     and one: the basis is huge under the width of the row and 44px from it on, so a single digit keeps its hit area
-     and a longer choice keeps its own width. */
+  /* A set of equal choices stands in one row where its card holds the whole row, and in one column below that, never
+     two and one: the basis is huge under the width of the row and 44px from it on, so a single digit keeps its hit area
+     and a longer choice keeps its own width. Each row stacks at its own width, one row of its choices and about 8px
+     (the five of Showing at 302px, the two photos at 194px): one length for every row stacked them where they fit
+     (#503). */
   .sp .segs > label.seg {
-    flex: 0 1 max(44px, calc((310px - 100%) * 999));
+    flex: 0 1 max(44px, calc((var(--one-row) - 100%) * 999));
     min-width: max-content;
+  }
+  .sp .segs.showing {
+    --one-row: 302px;
+  }
+  .sp .segs.photos {
+    --one-row: 194px;
   }
   /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): the label that draws a check box or radio answers a mouse with a hover one shade lighter, also when it is the lit one, a press a shade darker, after the hover, an ease over 150ms where motion is welcome. */
   @media (hover: hover) {

@@ -14,7 +14,7 @@
     <div class="controls">
       <fieldset>
         <legend class="cap">Column width</legend>
-        <div class="row">
+        <div class="row widths">
           <label class="pick"
             ><input class="vh" type="radio" name="sp-width" id="w-narrow" />
             Narrow 45ch</label
@@ -37,7 +37,7 @@
       </fieldset>
       <fieldset>
         <legend class="cap">Text</legend>
-        <div class="row">
+        <div class="row text">
           <label class="pick"
             ><input
               class="vh"
@@ -273,7 +273,11 @@
     align-items: center;
     gap: 8px;
   }
+  /* The holder of the groups is a container: each group is as wide as its choices, so their choices read their
+     stack point against the holder's width (100cqw), never their own row's, which would hand them their own width
+     back and stand them in a column at every width (#503) */
   .sp .controls {
+    container-type: inline-size;
     display: flex;
     flex-wrap: wrap;
     gap: 16px 24px;
@@ -463,11 +467,19 @@
     }
   }
 
-  /* A set of equal choices stands in one row where its card holds the whole row, and in one column below that, never two
-     and one: the basis is huge under the width of the row and nothing from it on, and each choice keeps its own width. */
+  /* A set of equal choices stands in one row where the holder of its group has room for the whole row, and in one
+     column below that, never two and one: the basis is huge under that width and nothing from it on, and each choice
+     keeps its own width. Each row stacks at its own width, one row of its choices and about 8px (widths at 406px, text
+     at 186px). */
   .sp .row > label.pick {
-    flex: 0 1 calc((368px - 100%) * 999);
+    flex: 0 1 calc((var(--one-row) - 100cqw) * 999);
     min-width: max-content;
+  }
+  .sp .row.widths {
+    --one-row: 406px;
+  }
+  .sp .row.text {
+    --one-row: 186px;
   }
   /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): the label that draws a check box or radio answers a mouse with a hover one shade lighter, also when it is the lit one, a press a shade darker, after the hover, an ease over 150ms where motion is welcome. */
   @media (hover: hover) {

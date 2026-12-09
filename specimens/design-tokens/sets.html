@@ -11,7 +11,7 @@
     <div class="ctl-row">
       <fieldset class="seg">
         <legend>Token set</legend>
-        <div class="row">
+        <div class="row set">
           <label class="pick"
             ><input
               type="radio"
@@ -30,7 +30,7 @@
       </fieldset>
       <fieldset class="seg">
         <legend>Brand reference value</legend>
-        <div class="row">
+        <div class="row brand">
           <label class="pick"
             ><input
               type="radio"
@@ -495,7 +495,11 @@
     font-weight: 600;
     color: #d4d4d4;
   }
+  /* The holder of the groups is a container: each group is as wide as its choices, so their choices read their
+     stack point against the holder's width (100cqw), never their own row's, which would hand them their own width
+     back and stand them in a column at every width (#503) */
   .sp .ctl-row {
+    container-type: inline-size;
     display: flex;
     flex-wrap: wrap;
     gap: 16px 32px;
@@ -873,10 +877,18 @@
     line-height: 1;
   }
 
-  /* A set of equal choices stands in one row where its card holds the whole row, and in one column below that, never two
-     and one: the basis is huge under the width of the row and nothing from it on, and each choice keeps its own width. */
+  /* A set of equal choices stands in one row where the holder of its group has room for the whole row, and in one
+     column below that, never two and one: the basis is huge under that width and nothing from it on, and each choice
+     keeps its own width. Each row stacks at its own width, one row of its choices and about 8px (set at 328px, brand at
+     342px). */
   .sp .row > label.pick {
-    flex: 0 1 calc((342px - 100%) * 999);
+    flex: 0 1 calc((var(--one-row) - 100cqw) * 999);
     min-width: max-content;
+  }
+  .sp .row.set {
+    --one-row: 328px;
+  }
+  .sp .row.brand {
+    --one-row: 342px;
   }
 </style>
