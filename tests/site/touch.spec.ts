@@ -195,6 +195,50 @@ test.describe('a tablet 768 px wide: overflow measure', () => {
   })
 })
 
+test.describe('the top bar on a tablet 768 px wide', () => {
+  test.use({
+    viewport: { width: 768, height: 1024 },
+    hasTouch: true,
+    isMobile: true,
+  })
+
+  // protects=a touch screen's top bar keeps the site's name and the GitHub pill, and its search field, which shows its
+  // word at this width, has no key at its end, since a touch screen has no key; fails_when=the key hint (⌘K or Ctrl K) is
+  // drawn under a coarse pointer, or the name or the pill is gone or loses its grey; no_claim=the key on a fine pointer
+  // (header.spec.ts, a desktop's test)
+  test('on a tablet the top bar holds the site\'s name, the search field with its word and no key at its end, and a dark grey "GitHub" pill', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.goto('/')
+    const header = page.locator('[data-blume-header]')
+    const searchField = header.getByRole('button', { name: 'Search' })
+
+    // Act
+    const hasFinePointer = await page.evaluate(
+      () => matchMedia('(pointer: fine)').matches,
+    )
+    const keyAtTheFieldsEnd = await searchField.evaluate(
+      (field) => getComputedStyle(field, '::after').content,
+    )
+    const fieldsWord = await searchField.evaluate(
+      (field) => getComputedStyle(field, '::before').content,
+    )
+
+    // Assert
+    expect(hasFinePointer).toBe(false)
+    expect(keyAtTheFieldsEnd).toBe('none')
+    expect(fieldsWord).toBe('"Search or describe a UI"')
+    await expect(
+      header.getByRole('link', { name: 'Design World' }),
+    ).toBeVisible()
+    await expect(header.getByRole('link', { name: 'GitHub' })).toHaveCSS(
+      'background-color',
+      'rgb(46, 46, 46)',
+    )
+  })
+})
+
 test('on a phone the rows of the menu are targets that a finger presses over 44 by 44 px', async ({
   page,
 }) => {
@@ -444,7 +488,7 @@ test('on a phone the scan passes a row link whose box is 20 px high when its str
   ).toEqual([[20, 340, 80, true]])
 })
 
-test('on a phone the sweep that asks each target about one window first gives the verdicts of the whole spreading, with fewer questions to the browser: links 30 px high and covered over their lower part are not enough, a 44 px link, a 48 px button and a stretched row are', async ({
+test('on a phone the sweep that asks each target about one window first gives the verdicts of the whole spreading, with fewer questions to the browser: links 30 px high and covered over their lower part and a 48 px button whose middle a 6 px element covers are not enough, a 44 px link, a 48 px button and a stretched row are', async ({
   page,
 }) => {
   // Arrange
@@ -459,6 +503,9 @@ test('on a phone the sweep that asks each target about one window first gives th
       .covered { position: relative; width: 200px; height: 44px; }
       .covered a { display: block; height: 44px; }
       .cover { position: absolute; right: 0; bottom: 0; left: 0; height: 14px; background: #444; }
+      .split { position: relative; width: 48px; height: 48px; }
+      .split button { width: 48px; height: 48px; }
+      .dot { position: absolute; top: 21px; left: 21px; width: 6px; height: 6px; background: #444; }
     </style>
     <body>
       <a class="gap" href="#a" style="display: block; width: 200px; height: 30px">Thirty</a>
@@ -467,6 +514,7 @@ test('on a phone the sweep that asks each target about one window first gives th
       <button class="gap" style="width: 48px; height: 48px">Go</button>
       <ul class="gap" style="margin-bottom: 0; padding: 0"><li><a href="#d">Row</a></li></ul>
       <div class="gap covered"><a href="#e">Covered</a><div class="cover"></div></div>
+      <div class="gap split"><button>Split</button><span class="dot"></span></div>
     </body>`)
   await page.evaluate(() => {
     let calls = 0
@@ -503,6 +551,7 @@ test('on a phone the sweep that asks each target about one window first gives th
     true,
     true,
     false,
+    false,
   ])
   expect(asked.map((area) => area.isEnough)).toEqual([
     false,
@@ -510,6 +559,7 @@ test('on a phone the sweep that asks each target about one window first gives th
     true,
     true,
     true,
+    false,
     false,
   ])
   expect(callsOfWindows).toBeLessThan(callsOfSpreading)

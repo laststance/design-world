@@ -354,6 +354,22 @@ test('Escape on the question puts the question away first and keeps the selectio
   expect(bar()?.textContent).not.toContain('Delete 1 parcel?')
 })
 
+test('a mouse press on Clear puts the focus on the check box of the header also where the browser leaves it on the last ticked row, as WebKit does', async () => {
+  // Arrange
+  const row = box('Select Parcel 2041')
+  await click(row)
+  row.focus()
+
+  // Act
+  await click(button('Clear'))
+
+  // Assert
+  expect(bar()).toBeNull()
+  expect(document.activeElement?.getAttribute('aria-label')).toBe(
+    'Select all parcels',
+  )
+})
+
 test('when the bar goes away with the focus on one of its buttons, the focus goes to the check box of the header', async () => {
   // Arrange
   await click(box('Select Parcel 2041'))
