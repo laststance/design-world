@@ -174,9 +174,22 @@ const SUBJECT_ATTRIBUTE = 'data-layout-motion'
  * ```
  */
 function stylesOnlyTheBodyOfADetails(selector: string): boolean {
-  return selector
-    .split(/,(?![^(]*\))/u)
-    .every((part) => part.trim().endsWith('::details-content'))
+  const parts: string[] = []
+  let depth = 0
+  let part = ''
+  // A comma splits the list only outside every bracket: `:is(.a, .b)::details-content` is one selector
+  for (const character of selector) {
+    depth += character === '(' ? 1 : character === ')' ? -1 : 0
+    // A comma at the top level ends a selector of the list
+    if (character === ',' && depth === 0) {
+      parts.push(part)
+      part = ''
+    } else {
+      part += character
+    }
+  }
+  parts.push(part)
+  return parts.every((each) => each.trim().endsWith('::details-content'))
 }
 
 /**
@@ -621,45 +634,49 @@ test('no specimen animates a layout property unless it says that property is its
   expect([...staticFindings, ...reactFindings]).toEqual([])
 })
 
-test('the scan of layout motion passes the grid track of a <details> fold on ::details-content with no mark, and still names the grid track on any other selector and a height on ::details-content', () => {
+test('the scan of layout motion passes the grid track of a <details> fold on ::details-content with no mark, and still names the grid track on another selector, in a list that holds another selector, and a height on ::details-content', () => {
   // Arrange
   const fold = readStaticSpecimen(
-    'specimens/wrong/fold.html',
+    'specimens/right/fold.html',
     `<details><summary>More</summary><p>Body</p></details>
     <style>
-      details::details-content, .faq[open]::details-content { display: grid; grid-template-rows: 0fr; }
+      details::details-content, :is(.faq, :not(.compact))[open]::details-content { display: grid; grid-template-rows: 0fr; }
       @media (prefers-reduced-motion: no-preference) {
-        details::details-content { transition: grid-template-rows 200ms ease-out, content-visibility 200ms allow-discrete; }
+        details::details-content, :is(.faq, :not(.compact))::details-content { transition: grid-template-rows 200ms ease-out, content-visibility 200ms allow-discrete; }
       }
     </style>`,
   )
-  const wrong = readStaticSpecimen(
-    'specimens/wrong/states.html',
+  const otherSelector = readStaticSpecimen(
+    'specimens/wrong/panel.html',
+    `<div class="panel"><p>Body</p></div>
+    <style>.panel { transition: grid-template-rows 200ms ease-out; }</style>`,
+  )
+  const mixedList = readStaticSpecimen(
+    'specimens/wrong/mixed.html',
     `<details><summary>More</summary><div class="panel"><p>Body</p></div></details>
-    <style>
-      .panel { transition: grid-template-rows 200ms ease-out; }
-      details::details-content, .panel { transition-property: grid-template-rows; }
-      details::details-content { transition: height 200ms ease-out; }
-    </style>`,
+    <style>details::details-content, .panel { transition-property: grid-template-rows; }</style>`,
+  )
+  const otherProperty = readStaticSpecimen(
+    'specimens/wrong/height.html',
+    `<details><summary>More</summary><p>Body</p></details>
+    <style>details::details-content { transition: height 200ms ease-out; }</style>`,
   )
 
   // Act
-  const foldFound = layoutMotionWithoutSubject(
-    layoutPropertiesAnimated(fold.rules),
-    fold.markup,
-    fold.file,
-  )
-  const wrongFound = layoutMotionWithoutSubject(
-    layoutPropertiesAnimated(wrong.rules),
-    wrong.markup,
-    wrong.file,
+  const found = [fold, otherSelector, mixedList, otherProperty].flatMap(
+    (specimen) =>
+      layoutMotionWithoutSubject(
+        layoutPropertiesAnimated(specimen.rules),
+        specimen.markup,
+        specimen.file,
+      ),
   )
 
   // Assert
-  expect(foldFound).toEqual([])
-  expect(wrongFound).toEqual([
-    'specimens/wrong/states.html: grid-template-rows',
-    'specimens/wrong/states.html: height',
+  expect(found).toEqual([
+    'specimens/wrong/panel.html: grid-template-rows',
+    'specimens/wrong/mixed.html: grid-template-rows',
+    'specimens/wrong/height.html: height',
   ])
 })
 
