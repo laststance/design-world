@@ -23,7 +23,8 @@ function reachesPastTheWindow(box: DOMRect, view: Window): boolean {
  * edge of a phone's window kept its ring half out of sight. A control that lies wholly inside is left alone, so the
  * browser's own scrolling is untouched wherever it was enough.
  *
- * Called by {@link revealFocusedElements} for each element that the Tab key reaches.
+ * Called by {@link revealFocusedElements} for each element that the Tab key reaches, and by {@link revealKeyboardFocus}
+ * for a control that a script gave the keyboard's focus.
  *
  * @param element - The element that has taken the focus.
  * @param view - The window it stands in.
@@ -35,6 +36,33 @@ function revealFocusedElement(element: Element, view: Window): void {
     return
   }
   element.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+}
+
+/**
+ * Brings a control that a script gave the keyboard's focus wholly into the window, as the Tab key's stops are: a
+ * control that takes the focus after an answer given by the keyboard (the button that brings a cookie notice back, in
+ * the footer far under the notice that was answered) shows its ring where the reader looks. A focus that a mouse or a
+ * finger set going draws no ring (`:focus-visible` does not match), and the page stays where the reader left it.
+ *
+ * {@link revealFocusedElements} leaves such a focus alone, since it follows the Tab key only; the control's own `focus`
+ * handler calls this (the "Cookie settings" button of the cookie specimens).
+ *
+ * @param element - The element that has just taken the focus.
+ * @returns Nothing; the element's scrollers and the page scroll just far enough to show it, when the focus is the
+ * keyboard's and a part of it lies outside the window.
+ *
+ * @example
+ * ```tsx
+ * <button onFocus={(event) => { revealKeyboardFocus(event.currentTarget) }} type="button">Cookie settings</button>
+ * ```
+ */
+export function revealKeyboardFocus(element: Element): void {
+  const view = element.ownerDocument.defaultView
+  // A focus with no ring is a mouse's or a finger's, and a document with no window has nothing to scroll
+  if (view === null || !element.matches(':focus-visible')) {
+    return
+  }
+  revealFocusedElement(element, view)
 }
 
 /**

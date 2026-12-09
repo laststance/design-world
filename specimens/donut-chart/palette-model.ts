@@ -190,19 +190,45 @@ export function coloursFor(id: PaletteId, count: number): string[] {
 }
 
 /**
- * Gives the swatches a row of the menu draws, which are the colours the segments would take, five of them.
+ * Gives the swatches a row of the menu draws: five colours of the palette the row stands for on this chart. A row that
+ * names a palette draws it; the Auto row draws the palette Auto chooses for the chart's segments, the one its words
+ * name ({@link autoNoteOf}), so that the row never says one palette and shows another.
+ *
+ * The menu's rows, the palette button and the key's samples call it.
  *
  * @param id - The row's palette.
+ * @param segmentCount - How many segments the chart has, which decides what Auto stands for.
  * @returns Five colours: the first five hues of the colourful palette, or a five-step ramp.
  *
  * @example
  * ```ts
- * swatchesOf('blue') // => ['hsl(212 55% 48%)', 'hsl(212 55% 58%)', 'hsl(212 55% 67%)', 'hsl(212 55% 77%)', 'hsl(212 55% 86%)']
+ * swatchesOf('blue', 7) // => ['hsl(212 55% 48%)', 'hsl(212 55% 58%)', 'hsl(212 55% 67%)', 'hsl(212 55% 77%)', 'hsl(212 55% 86%)']
+ * swatchesOf('auto', 7) // => the same five blues: Auto draws Blue for seven segments
  * ```
  */
-export function swatchesOf(id: PaletteId): string[] {
-  // Auto shows what it would choose for this chart
-  return coloursFor(id, SWATCH_COUNT).slice(0, SWATCH_COUNT)
+export function swatchesOf(id: PaletteId, segmentCount: number): string[] {
+  return coloursFor(resolvedPalette(id, segmentCount), SWATCH_COUNT)
+}
+
+/**
+ * Writes the line under the Auto row, which names the palette Auto draws on this chart: Auto has no colours of its
+ * own, so the row says which palette its swatches are.
+ *
+ * The menu's Auto row and the key's sample of it call it.
+ *
+ * @param segmentCount - How many segments the chart has.
+ * @returns The line, such as "draws Blue here".
+ *
+ * @example
+ * ```ts
+ * autoNoteOf(7) // => 'draws Blue here'
+ * autoNoteOf(4) // => 'draws Colourful here'
+ * ```
+ */
+export function autoNoteOf(segmentCount: number): string {
+  const drawn = resolvedPalette('auto', segmentCount)
+  const label = PALETTES.find((palette) => palette.id === drawn)?.label ?? ''
+  return `draws ${label} here`
 }
 
 /** One arc of the donut, in the units of a circle whose whole length is 100. */
@@ -275,7 +301,7 @@ export function paletteSentence(id: PaletteId, segmentCount: number): string {
   const label = PALETTES.find((palette) => palette.id === id)?.label ?? ''
   const drawnLabel =
     PALETTES.find((palette) => palette.id === drawn)?.label ?? ''
-  // Auto says what it chose, since its row does not show a palette of its own
+  // Auto says what it chose, since its own name names no palette
   if (id === 'auto') {
     return `Palette: Auto, which draws ${drawnLabel} for ${String(segmentCount)} teams.`
   }

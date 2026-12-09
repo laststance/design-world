@@ -14,6 +14,7 @@ import { ConsentButton } from './ConsentButton.tsx'
 import { PolicyRow } from './PolicyRow.tsx'
 import { PurposeRow } from './PurposeRow.tsx'
 import type { Consent } from './use-consent.ts'
+import { useDialogPlace } from './use-dialog-place.ts'
 
 /** What {@link PreferenceDialog} draws. */
 interface PreferenceDialogProps {
@@ -30,7 +31,8 @@ const DIALOG_CLOSE_CLASS =
  * purpose (the necessary one fixed on, the others off until the reader turns them on, each with a list of its
  * cookies behind a disclosure), and Save at its foot, so that a reader can finish from either end. The bulk buttons
  * answer at once; Save stores the switches as they stand. Escape and the round close button leave the answer as it
- * was.
+ * was. It stands under the sample bar ({@link useDialogPlace}), so that the line that says what an answer costs stays
+ * clear while the reader chooses.
  *
  * The specimen shell draws it for the variants that open it from their first layer (Customise, More options, Manage
  * cookies) and for the variant that is this dialog itself.
@@ -47,6 +49,8 @@ export function PreferenceDialog({
   consent,
 }: PreferenceDialogProps): ReactElement {
   const { state, dispatch } = consent
+  const isDialogOpen = state.layer === 'preferences'
+  const place = useDialogPlace(consent.barRef, isDialogOpen)
   return (
     <Dialog.Root
       onOpenChange={(isOpen) => {
@@ -55,7 +59,7 @@ export function PreferenceDialog({
           dispatch({ type: 'closePreferences' })
         }
       }}
-      open={state.layer === 'preferences'}
+      open={isDialogOpen}
     >
       <Dialog.Portal>
         <Dialog.Backdrop className={DIALOG_BACKDROP_CLASS} />
@@ -68,6 +72,7 @@ export function PreferenceDialog({
             // the focus goes to "Cookie settings"
             isFirstLayerShown(state) ? true : consent.settingsRef.current
           }
+          style={place}
         >
           <div className={DIALOG_BODY_CLASS}>
             <div className="flex items-start justify-between gap-3">

@@ -14,7 +14,13 @@ import {
   SAMPLE_ROW_ON_CLASS,
   SAMPLE_TRIGGER_CLASS,
 } from './palette-class-names.ts'
-import { SEGMENTS, coloursFor, swatchesOf } from './palette-model.ts'
+import {
+  SEGMENTS,
+  autoNoteOf,
+  coloursFor,
+  paletteSentence,
+  swatchesOf,
+} from './palette-model.ts'
 import { Swatches } from './Swatches.tsx'
 
 /** The states of the chart that a reader reaches only by choosing, each held still and named. */
@@ -41,12 +47,12 @@ const NAMED_STATES: readonly NamedState[] = [
         <div className={SAMPLE_ROW_CLASS}>
           <span className="size-4" />
           Teal
-          <Swatches colours={swatchesOf('teal')} />
+          <Swatches colours={swatchesOf('teal', SEGMENTS.length)} />
         </div>
         <div className={SAMPLE_ROW_ON_CLASS}>
           <span className="size-4" />
           Green
-          <Swatches colours={swatchesOf('green')} />
+          <Swatches colours={swatchesOf('green', SEGMENTS.length)} />
         </div>
       </div>
     ),
@@ -75,9 +81,11 @@ const NAMED_STATES: readonly NamedState[] = [
             Palette: Green
             <ChevronDownIcon />
           </span>
-          <Swatches colours={swatchesOf('green')} />
+          <Swatches colours={swatchesOf('green', SEGMENTS.length)} />
         </span>
-        <p className={NOTE_CLASS}>Palette: Green.</p>
+        <p className={NOTE_CLASS}>
+          {paletteSentence('green', SEGMENTS.length)}
+        </p>
       </div>
     ),
   },
@@ -92,9 +100,11 @@ const NAMED_STATES: readonly NamedState[] = [
           <CheckIcon />
           <span>
             Auto
-            <span className={`${AUTO_NOTE_CLASS} block`}>draws Blue here</span>
+            <span className={`${AUTO_NOTE_CLASS} block`}>
+              {autoNoteOf(SEGMENTS.length)}
+            </span>
           </span>
-          <Swatches colours={swatchesOf('auto')} />
+          <Swatches colours={swatchesOf('auto', SEGMENTS.length)} />
         </div>
       </div>
     ),

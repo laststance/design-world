@@ -1037,6 +1037,15 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   so that the announcement pill stands in as many lines in the key as in the hero (the key has two columns from 840px).
   Measured as the lines of each label's words and the heights of the two pills at 390, 768 and 1280px:
   `tests/site/download-specimens.spec.ts`.
+- **A pinned sample shows what its marks judge, and a row shows what its words name** (the review of round 3). A sample
+  of a state is made from the value it judges, and every part of it that stands for that value follows it: a masked
+  password sample draws one dot for each character of its value, so that "Partly met" never shows the 13 dots of "All
+  met" beside an unmet length rule. A row whose words name another thing shows that thing: the Auto row of a palette
+  menu says "draws Blue here" and its swatches are the Blue ramp, the same five colours as the Blue row, never the
+  Colourful hues. The words and the colours come from one function of the model (`autoNoteOf`, `swatchesOf` with the
+  chart's segments), never a literal beside a computed swatch. Proof: `specimens/inline-validation/named-states.test.tsx`
+  (each sample's dots against its length rule) and `specimens/donut-chart/PaletteDonut.test.tsx` (the Auto row's words,
+  its swatches and the named row's, in the menu and in the key).
 - **A number in a specimen's words that names a measure of the specimen** (a width, a count) equals the measured one;
   where the window changes the measure, the words change with it, in real text and never a character.
 - **A set of N equal items stands in a count of columns that divides N** (four contrast pairs: one row, two by two, or one
@@ -1085,6 +1094,10 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   cannot hold its longest word stands its rows as a stack, and a card too narrow for a name and its tier side by side puts
   the tier under the name by its own width (a container query: the token tree). Proof: `tests/site/specimen-fit.spec.ts`
   (`readBrokenWords`), proved on pages that are wrong in one way each.
+- **A name of several words keeps them on one line** (the review of round 3: "CSS Color" over "4 method" in the colour
+  gamut's mapped chip). A name whose words mean nothing apart, a standard and its level above all ("CSS Color 4"), joins
+  them with no-break spaces (`&nbsp;`), in every sentence of the specimen that holds it, so that the line breaks before
+  or after the name and never inside it. Proof: `specimens/color-gamut/triangles.test.ts`.
 - **A choice changes no chip's width or place: the dot of a chip is drawn on every chip, an empty ring at rest and a filled
   one on the chosen chip** (the review of round 3, `pr264-vl-102`, and #403: the chosen chip of the token tree, the column
   rules and 56 other specimens took a leading dot, tick, weight or caption and moved its neighbours on every choice;
@@ -1690,12 +1703,30 @@ state them (`tests/site/hud-panel.spec.ts`, `menu-bar-extra.spec.ts`, `combobox.
 - **A card that takes room in the layout leaves as it comes, and is then taken away.** A first layer that is a card or a
   bar in the flow of the page (the cookie notices, docked to the window's foot) cannot only be `invisible` while it is
   away, since it would leave its room: it stays in the page `inert` and marked `data-closed` while it fades and sinks
-  8px over 200ms, and is taken out when the 200ms are over (`useNoticePresence`, as `useBarExit` does for the bulk
-  bar). It comes back drawn out of its place for one frame and then fades and rises in, so that the transition has a
-  start; a specimen that arrives with the card open draws it in place with no entrance, so that axe, the hit areas and
-  the stills read a settled page. A dialog is Base UI's and fades itself, so its `open` follows the state and is never
-  `{state ? <Dialog /> : null}`. Under `reduce` each is one step. Proof: `tests/site/cookie-layers.spec.ts` (the
-  opacity of the layer on every frame) and `specimens/cookie-consent-banner/NoticeMotion.test.tsx`.
+  8px over 200ms on `ease-out` (the curve of a fade: Tailwind's default `ease-in-out` starts slowly where an entrance
+  should be quick, the review of round 3; the banner strip's fade takes the same curve), and is taken out when the 200ms
+  are over (`useNoticePresence`, as `useBarExit` does for the bulk bar). It comes back drawn out of its place for one
+  frame and then fades and rises in, so that the transition has a start; a specimen that arrives with the card open
+  draws it in place with no entrance, so that axe, the hit areas and the stills read a settled page. A dialog is Base
+  UI's and fades itself, so its `open` follows the state and is never `{state ? <Dialog /> : null}`. Under `reduce` each
+  is one step. Proof: `tests/site/cookie-layers.spec.ts` (the opacity of the layer on every frame, and the curve of the
+  seven cards and bars) and `specimens/cookie-consent-banner/NoticeMotion.test.tsx`.
+- **A focus that a script hands on after a keyboard action lands in the window.** A control that takes the focus because
+  the reader answered with the keyboard (the footer's "Cookie settings", far under the cookie notice that the answer
+  took away, or the control that a dialog returns the focus to) brings itself wholly into the window when the focus is
+  the keyboard's (`:focus-visible`), scrolling no more than it needs (`revealKeyboardFocus` of
+  `specimens/focus-reveal.ts`, called from the control's own `focus` handler: Base UI returns the focus with
+  `preventScroll`, and the specimen host reveals only the Tab key's stops). A focus that a mouse or a finger set going
+  draws no ring and scrolls nothing (the review of round 3: after Enter on "Reject all" the ring stood at y 1159 in a
+  window 800px high). Proof: `tests/site/cookie-focus.spec.ts` (the nine cookie variants, the focused control inside the
+  window and drawn at its centre) and `specimens/focus-reveal.test.ts`.
+- **A dialog leaves clear what the specimen lifts over its scrim to be read.** The cookie specimens' sample bar, which
+  says what an answer costs, stands over the scrim while a dialog is open; the dialog stands under the bar's foot
+  (`useDialogPlace`, measured as the bar moves or changes its size), centred in the room left when it is short and
+  scrolling inside it when it is tall, and never covers a line of the bar (the review of round 3: "Manage cookies"
+  started at y 16 and covered the bar's second line at 1280px). Proof: `tests/site/cookie-layers.spec.ts` (every point
+  of a lattice over the bar is the bar, at 390, 768 and 1280px) and
+  `specimens/cookie-consent-banner/use-dialog-place.test.ts`.
 - **A `<details>` folds as a transition.** Its body is one box (`min-height: 0; overflow: clip; overflow-clip-margin: 6px;`
   so focus rings inside it stay whole) in a `::details-content` that is a grid, and the track runs from `0fr` to `1fr` over
   200ms with `content-visibility` allowed to change at the end (`transition-behavior: allow-discrete`), so that the content

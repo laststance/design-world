@@ -78,12 +78,13 @@ export const FOOTER_ACTIONS_CLASS = 'flex flex-wrap items-center gap-3'
 
 /**
  * The notice that stays at the foot of the window while the page scrolls under it, and rests above the footer at the
- * end. It comes in and goes out as a card does: it fades and rises 8px over 200ms where motion is welcome, from the
+ * end. It comes in and goes out as a card does: it fades and rises 8px over 200ms on `ease-out` where motion is
+ * welcome (the curve the banner strip's fade takes), from the
  * slot's `data-closed` ({@link NOTICE_SLOT_CLASS}), which the slot sets while the notice is on its way out and for the
  * frame before it comes back. It stands at layer 10, under the scrim and the dialog that its own button opens.
  */
 export const DOCKED_CLASS =
-  'sticky z-10 motion-safe:transition-[opacity,translate] motion-safe:duration-200 group-data-closed/notice:translate-y-2 group-data-closed/notice:opacity-0'
+  'sticky z-10 motion-safe:transition-[opacity,translate] motion-safe:duration-200 motion-safe:ease-out group-data-closed/notice:translate-y-2 group-data-closed/notice:opacity-0'
 
 /**
  * The slot the page puts the first layer in: a box of no size of its own, so that the docked notice inside it still
@@ -129,9 +130,14 @@ export const LIGHT_CARD_CLASS =
  */
 export const DIALOG_BACKDROP_CLASS = `${BACKDROP_CLASS} z-20`
 
-/** The popup of a dialog on a light surface: it stands at layer 40, over the scrim, the first layer and the sample bar, keeps its height inside the window, and fades where motion is welcome. */
+/**
+ * The popup of a dialog on a light surface: it stands at layer 40, over the scrim and the first layer, keeps its height
+ * inside the window, and fades where motion is welcome. It is centred across the window and, between its top and the
+ * window's foot, centred when it is short (`inset` with `margin: auto` and a height that fits); the top is 16px until
+ * {@link useDialogPlace} puts it under the sample bar's foot, so that the bar's words stay clear of it.
+ */
 export const DIALOG_POPUP_CLASS =
-  'fixed z-40 top-1/2 left-1/2 flex max-h-[calc(100dvh-2rem)] w-[min(40rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 flex-col rounded-[24px] bg-white text-neutral-900 shadow-[0_24px_64px_rgb(0_0_0/0.6)] outline-none data-ending-style:opacity-0 data-starting-style:opacity-0 motion-safe:transition-opacity motion-safe:duration-200'
+  'fixed z-40 inset-x-0 top-4 bottom-4 m-auto flex h-fit max-h-[calc(100dvh-2rem)] w-[min(40rem,calc(100vw-2rem))] flex-col rounded-[24px] bg-white text-neutral-900 shadow-[0_24px_64px_rgb(0_0_0/0.6)] outline-none data-ending-style:opacity-0 data-starting-style:opacity-0 motion-safe:transition-opacity motion-safe:duration-200'
 
 /** The part of a dialog that scrolls when the words are taller than the window; a focused control scrolls clear of its edges. */
 export const DIALOG_BODY_CLASS =
