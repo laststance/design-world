@@ -1,4 +1,14 @@
-import { readdirSync, readFileSync } from 'node:fs'
+import {
+  cpSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 import { expect, test } from 'vitest'
 
@@ -57,6 +67,107 @@ test("Blume's social card description truncation cuts at the last whole word wit
   expect([...cut].length).toBeLessThanOrEqual(140)
   expect(shortKept).toBe('Short description.')
   expect(hardCut).toBe('AAAAAAAAA…')
+})
+
+/** The folder of the installed Blume that lays out and draws a social card, which the card endpoint compiles. */
+const BLUME_OG_FOLDER = new URL(
+  '../node_modules/blume/src/og/',
+  import.meta.url,
+)
+
+/** Where the installed Blume keeps the cards it has drawn between builds, and how it names one (`#494`). */
+const BLUME_OG_CACHE = new URL(
+  '../node_modules/blume/src/og/cache.ts',
+  import.meta.url,
+)
+
+/** The patch's version of the card code, as the file of Blume's command line that holds it defines it. */
+const OG_CARD_VERSION_DEFINED = 'var getOgCardVersion = '
+
+/** The cache that Blume's build gives the social cards' endpoint: the folder, and the version every key holds. */
+const OG_ENDPOINT_CACHE =
+  /cache: \{\s*dir: ogCacheDir\(project\.context\),\s*version: (?<version>[^\n]+?)\s*\}/gu
+
+/**
+ * Reads the files of the installed Blume's command line.
+ *
+ * @returns Each file's name and text, in the order of the folder.
+ */
+function blumeCommandLineFiles(): { name: string; text: string }[] {
+  return readdirSync(BLUME_CODE)
+    .filter((name) => name.endsWith('.js'))
+    .map((name) => ({
+      name,
+      text: readFileSync(new URL(name, BLUME_CODE), 'utf8'),
+    }))
+}
+
+// protects=a build draws every social card again after a change of the code that draws one, though the host restores
+// the cards of the build before (the accordion's card kept "… and the s…" after #427, #494); fails_when=the cards'
+// cache key holds Blume's version alone, or the same card code no longer finds its card; no_claim=where the build's
+// endpoint takes the version from, which the next test holds
+test("a change to the code that draws Blume's social cards gives every card a new cache key, and unchanged code finds its card again", async () => {
+  // Arrange
+  const versionFile = blumeCommandLineFiles().find(({ text }) =>
+    text.includes(OG_CARD_VERSION_DEFINED),
+  )
+  const blume: { getOgCardVersion: (ogDir?: string) => string } = await import(
+    new URL(versionFile?.name ?? 'none.js', BLUME_CODE).href
+  )
+  const cache: {
+    cardCacheKey: (
+      version: string,
+      options: { title: string; description: string },
+    ) => Promise<string>
+  } = await import(BLUME_OG_CACHE.href)
+  const card = {
+    title: 'Accordion',
+    description:
+      'An accordion is a vertical stack of headings that are each a button.',
+  }
+  const copy = mkdtempSync(join(tmpdir(), 'blume-og-'))
+  cpSync(fileURLToPath(BLUME_OG_FOLDER), copy, { recursive: true })
+
+  // Act
+  const installed = blume.getOgCardVersion()
+  const sameCode = blume.getOgCardVersion(copy)
+  writeFileSync(
+    join(copy, 'card.ts'),
+    `${readFileSync(join(copy, 'card.ts'), 'utf8')}\n// Another way to draw a card.\n`,
+  )
+  const changedCode = blume.getOgCardVersion(copy)
+  rmSync(copy, { recursive: true })
+  const keys = {
+    installed: await cache.cardCacheKey(installed, card),
+    sameCode: await cache.cardCacheKey(sameCode, card),
+    changedCode: await cache.cardCacheKey(changedCode, card),
+  }
+
+  // Assert
+  expect(installed).toMatch(/^2\.2\.7\+og\.[0-9a-f]{16}$/u)
+  expect(sameCode).toBe(installed)
+  expect(changedCode).toMatch(/^2\.2\.7\+og\.[0-9a-f]{16}$/u)
+  expect(changedCode).not.toBe(installed)
+  expect(keys.sameCode).toBe(keys.installed)
+  expect(keys.changedCode).not.toBe(keys.installed)
+})
+
+// protects=the cards' cache key that the build uses is the one that follows the card code (#494); fails_when=the
+// build gives the endpoint Blume's version alone, as Blume does; no_claim=how the version follows the code, which the
+// test before holds
+test("Blume's build gives the social cards' endpoint the card code's version for its cache, not Blume's version alone", () => {
+  // Arrange
+  const code = blumeCommandLineFiles()
+    .map(({ text }) => text)
+    .join('\n')
+
+  // Act
+  const versions = [...code.matchAll(OG_ENDPOINT_CACHE)].map(
+    ({ groups }) => groups?.version,
+  )
+
+  // Assert
+  expect(versions).toEqual(['getOgCardVersion()'])
 })
 
 test("Blume's patched styles wrap :hover rules in @media (hover: hover) so taps on touch screens never stay lit", () => {

@@ -1,7 +1,16 @@
 diff --git a/dist/cli/chunk-8qc6p7b7.js b/dist/cli/chunk-8qc6p7b7.js
-index b7fe6a45a7e103b38c4faf6e299e54b768e5c878..1e532d5d2499883402a32e70d30506c159f89dae 100644
+index b7fe6a45a7e103b38c4faf6e299e54b768e5c878..d3955bd64ab6ab76a152b250b2dfcbb273a1cc41 100644
 --- a/dist/cli/chunk-8qc6p7b7.js
 +++ b/dist/cli/chunk-8qc6p7b7.js
+@@ -1,7 +1,7 @@
+ #!/usr/bin/env node
+ import {
+   packageRoot,
+-  getBlumeVersion,
++  getOgCardVersion,
+   BlumeError,
+   enrichDiagnostic,
+   formatDiagnostic
 @@ -1917,10 +1917,14 @@ ${THEME_MAPPING}
    opacity: 0;
    transition: opacity 0.15s ease;
@@ -88,6 +97,58 @@ index b7fe6a45a7e103b38c4faf6e299e54b768e5c878..1e532d5d2499883402a32e70d30506c1
      onlyFiles: true
    });
    const contents = await pMap(files, (file) => readOptional(join11(root, file)), {
+@@ -3741,7 +3762,7 @@ var generateRuntime = async (project) => {
+       ...projectOgFonts(project),
+       cache: {
+         dir: ogCacheDir(project.context),
+-        version: getBlumeVersion()
++        version: getOgCardVersion()
+       },
+       pageDescriptions: config.seo.og.description !== false
+     }, changelogIndex));
+diff --git a/dist/cli/chunk-93ac4ym0.js b/dist/cli/chunk-93ac4ym0.js
+index 29ed7e6ac6d886e58bde9887bd81bb56f8473a92..b7a31b5595f59be58286fe84c383dd3f6971daac 100644
+--- a/dist/cli/chunk-93ac4ym0.js
++++ b/dist/cli/chunk-93ac4ym0.js
+@@ -1,7 +1,8 @@
+ #!/usr/bin/env node
+ 
+ // src/core/version.ts
+-import { readFileSync } from "node:fs";
++import { createHash } from "node:crypto";
++import { readdirSync, readFileSync } from "node:fs";
+ import { join as join2 } from "pathe";
+ 
+ // src/core/package-root.ts
+@@ -33,6 +34,19 @@ var getBlumeVersion = () => {
+   }
+   return cached2;
+ };
++// The version of the code that draws a social card: Blume's version and a digest of the files of src/og/, which the
++// card endpoint compiles. The cards' cache key holds it in place of Blume's version alone, so that a change of how a
++// card is drawn (a patch of src/og/card.ts) gives every card a new key and the next build draws them all again, though
++// the cache (node_modules/.cache/blume/og, which a host restores between builds) still holds the old pictures.
++var getOgCardVersion = (ogDir = join2(packageRoot(), "src", "og")) => {
++  const digest = createHash("sha256");
++  const files = readdirSync(ogDir, { withFileTypes: true }).filter((entry) => entry.isFile()).map((entry) => entry.name).sort();
++  // Each file by its name and its bytes, in the order of their names, so that a moved line or a renamed file counts
++  for (const file of files) {
++    digest.update(`${file}\0`).update(readFileSync(join2(ogDir, file))).update("\0");
++  }
++  return `${getBlumeVersion()}+og.${digest.digest("hex").slice(0, 16)}`;
++};
+ 
+ // src/cli/command-meta.ts
+ var commandMeta = {
+@@ -580,7 +594,7 @@ var closestMatch = (name, candidates) => {
+   return best?.candidate;
+ };
+ 
+-export { packageRoot, getBlumeVersion, commandMeta, loadEnvFiles, normalizeHostArgs, normalizeHost, reportInternalError, BlumeError, enrichDiagnostic, locatePath, locateFrontmatterKey, diagnosticsFromIssues, diagnosticsFromZod, formatDiagnostic, hasErrors, countBySeverity, logger, flushStdout, reportDiagnosticsJson, reportDiagnostics, reportDiagnosticsUnlessRepeated, closestMatch };
++export { packageRoot, getBlumeVersion, getOgCardVersion, commandMeta, loadEnvFiles, normalizeHostArgs, normalizeHost, reportInternalError, BlumeError, enrichDiagnostic, locatePath, locateFrontmatterKey, diagnosticsFromIssues, diagnosticsFromZod, formatDiagnostic, hasErrors, countBySeverity, logger, flushStdout, reportDiagnosticsJson, reportDiagnostics, reportDiagnosticsUnlessRepeated, closestMatch };
+ 
+ //# debugId=DC9255B8A4589C6564756E2164756E21
+ //# sourceMappingURL=chunk-93ac4ym0.js.map
 diff --git a/dist/cli/chunk-mpx8er7q.js b/dist/cli/chunk-mpx8er7q.js
 index a2716b352b90ddf24032c0184d9cc99a2872b3e5..5c4d7f08b3736adb309da206b48015560cfa361b 100644
 --- a/dist/cli/chunk-mpx8er7q.js
