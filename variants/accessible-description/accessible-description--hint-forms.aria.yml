@@ -12,7 +12,7 @@
   - textbox "Username"
   - paragraph: The field has a name and nothing else. The rule for the username is nowhere on the screen.
   - heading "Markup (made up)" [level=2]
-  - text: <label for="u">Username</label> <input id="u" required>
+  - text: <label for="u"> Username </label> <input id="u" required>
   - heading "Tree" [level=3]
   - list:
     - listitem: textbox "Username" required

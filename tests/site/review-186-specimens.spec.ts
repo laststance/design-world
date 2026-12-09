@@ -631,9 +631,9 @@ test.describe('the navigation rail', () => {
       async () =>
         new Promise<{
           before: number
-          after: number
+          from: number
+          to: number
           settled: number
-          collapsedClassApplied: boolean
         }>((resolve) => {
           const window = document.querySelector(
             'nav[aria-label="Main"]',
@@ -641,14 +641,12 @@ test.describe('the navigation rail', () => {
           const menu = document.querySelector('button[aria-label="Menu"]')
           const read = (): number =>
             Math.round(window?.getBoundingClientRect().width ?? 0)
-          // The page has no Menu button
-          if (!(menu instanceof HTMLElement)) {
-            resolve({
-              before: 0,
-              after: 0,
-              settled: 0,
-              collapsedClassApplied: false,
-            })
+          // The page has no Menu button or no rail window
+          if (
+            !(menu instanceof HTMLElement) ||
+            !(window instanceof HTMLElement)
+          ) {
+            resolve({ before: 0, from: 0, to: 0, settled: 0 })
             return
           }
           menu.click()
@@ -663,39 +661,50 @@ test.describe('the navigation rail', () => {
               requestAnimationFrame(pressAgain)
               return
             }
-            // Observe the rail window's class change so we read `after` on the exact microtask React applies `w-20`:
-            // a non-retargeting jump snaps to 80px immediately, whereas a retargeted CSS transition starts from `before`
-            // without being skewed by CSS reversing shortening over a slow WebKit animation frame
+            // The class of the narrow form starts the turned move, and the move's own timeline says where it goes on
+            // from: the first keyframe of the width's transition. A snap has no transition, and a move that jumps to
+            // either form first starts there
             const observer = new MutationObserver(() => {
-              // Ignore unrelated class updates until React switches the window to the collapsed class
-              if (!window?.classList.contains('w-20')) {
+              // Other class changes pass until React gives the window the class of the narrow form
+              if (!window.classList.contains('w-20')) {
                 return
               }
               observer.disconnect()
-              const after = read()
+              const turn = window
+                .getAnimations()
+                .find(
+                  (animation): animation is CSSTransition =>
+                    animation instanceof CSSTransition &&
+                    animation.transitionProperty === 'width',
+                )
+              const keyframes =
+                turn?.effect instanceof KeyframeEffect
+                  ? turn.effect.getKeyframes()
+                  : []
+              const widthAt = (index: number): number => {
+                const width = keyframes.at(index)?.width
+                return typeof width === 'string'
+                  ? Math.round(parseFloat(width))
+                  : -1
+              }
               // The turned move is over when every transition of the page has ended, whatever the clock says
-              requestAnimationFrame(() => {
-                void Promise.allSettled(
-                  document
-                    .getAnimations()
-                    .map(async (animation) => animation.finished),
-                ).then(() => {
-                  resolve({
-                    before,
-                    after,
-                    settled: read(),
-                    collapsedClassApplied: true,
-                  })
+              void Promise.allSettled(
+                document
+                  .getAnimations()
+                  .map(async (animation) => animation.finished),
+              ).then(() => {
+                resolve({
+                  before,
+                  from: widthAt(0),
+                  to: widthAt(-1),
+                  settled: read(),
                 })
               })
             })
-            // Observe the rail window when it exists so the collapsed class update is caught on its own microtask
-            if (window !== null && window !== undefined) {
-              observer.observe(window, {
-                attributes: true,
-                attributeFilter: ['class'],
-              })
-            }
+            observer.observe(window, {
+              attributes: true,
+              attributeFilter: ['class'],
+            })
             menu.click()
           }
           requestAnimationFrame(pressAgain)
@@ -703,13 +712,13 @@ test.describe('the navigation rail', () => {
     )
 
     // Assert
-    const { before, after, settled, collapsedClassApplied } = reading
-    // It was at least half of the way out, applied the collapsed class and retargeted from where it stood without jumping to
-    // either form, and ended collapsed
-    expect(collapsedClassApplied).toBe(true)
+    const { before, from, to, settled } = reading
+    // It was at least half of the way out, and the press turned the width's own transition round from where the rail
+    // stood (its first keyframe) to the narrow form, without a jump to either form, and it ended collapsed
     expect(before).toBeGreaterThanOrEqual(152)
     expect(before).toBeLessThan(224)
-    expect(Math.abs(after - before)).toBeLessThanOrEqual(24)
+    expect(Math.abs(from - before)).toBeLessThanOrEqual(24)
+    expect(to).toBe(80)
     expect(settled).toBe(80)
   })
 })
