@@ -731,21 +731,9 @@ export function readBrokenFigures(): string[] {
  */
 function isWordBroken(node: Text, word: RegExpExecArray): boolean {
   const range = document.createRange()
-  let offset = word.index
-  // Each segment between `/` characters (a UAX #14 soft break opportunity) must stay on one line
-  for (const part of word[0].split('/')) {
-    // Skip empty segments around a leading or trailing slash
-    if (part.length > 0) {
-      range.setStart(node, offset)
-      range.setEnd(node, offset + part.length)
-      // A segment that stands on two lines broke inside the word
-      if (isOnManyLines(range)) {
-        return true
-      }
-    }
-    offset += part.length + 1
-  }
-  return false
+  range.setStart(node, word.index)
+  range.setEnd(node, word.index + word[0].length)
+  return isOnManyLines(range)
 }
 
 /**
@@ -834,15 +822,16 @@ function readWordFaults(): string[] {
 
 /**
  * Finds the words of a page that break inside themselves: a line box that ends in the middle of a word that has no
- * hyphen, no slash and no soft break ("Overvie" and "w", in the scrollspy's contents links in the stage's 342px window:
- * the links shrank to the width of their letters and `overflow-wrap: anywhere` let each word break, though nothing left
- * its box; the visual scan of production, finding `v1-scan-P02-1`). The read covers every text a reader sees, a name in
- * code and a cell of a table as well as a control or a link, and the text inside each folded disclosure once it is open
- * (the review of round 3, `pr264-vl-101` and `pr268-vl-102`: "color.action.prim" and "ary", "Statio" and "n" in the
- * stage's 342px window, whole at 390, 768 and 1280). A token longer than 24 characters (an address, an identifier) may
- * break where it must, a word broken at a hyphen or a slash is a break the browser allows by UAX #14, one that the
- * browser hyphenates (`hyphens: auto`) is marked with a hyphen, and a box whose subject is where a word breaks says so
- * (`data-breaks-words="<why>"`).
+ * hyphen and no soft break ("Overvie" and "w", in the scrollspy's contents links in the stage's 342px window: the links
+ * shrank to the width of their letters and `overflow-wrap: anywhere` let each word break, though nothing left its box;
+ * the visual scan of production, finding `v1-scan-P02-1`). The read covers every text a reader sees, a name in code and a
+ * cell of a table as well as a control or a link, and the text inside each folded disclosure once it is open (the review
+ * of round 3, `pr264-vl-101` and `pr268-vl-102`: "color.action.prim" and "ary", "Statio" and "n" in the stage's 342px
+ * window, whole at 390, 768 and 1280). A token longer than 24 characters (an address, an identifier) may break where it
+ * must, a word broken at a hyphen is a break the writer allowed, one that the browser hyphenates (`hyphens: auto`) is
+ * marked with a hyphen, and a box whose subject is where a word breaks says so (`data-breaks-words="<why>"`). A short
+ * path broken at its slash is a broken word: Firefox breaks after a `/`, and "checks/" and "cancel.spec.ts" on two lines
+ * read as two names.
  *
  * @returns One line for each word, none for a page whose words stay whole.
  *
