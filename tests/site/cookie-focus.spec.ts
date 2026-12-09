@@ -175,15 +175,17 @@ for (const variant of VARIANTS) {
 
 // The notices whose Customise button opens the dialog of choices over the first layer that stays behind it
 for (const slug of ['three-button-card', 'three-column-bar'] as const) {
-  test(`${slug}: an answer given in the dialog of choices leaves the focus on Cookie settings, in the window`, async ({
+  test(`${slug}: an answer given by the keyboard in the dialog of choices leaves the focus on Cookie settings, in the window`, async ({
     page,
   }) => {
     // Arrange
     await openNotice(page, slug, WINDOWS[0])
-    await page
+    const opener = page
       .getByRole('button', { name: /^(Customise|More options)$/u })
       .first()
-      .click()
+    // A keyboard reader opens it: Firefox draws no ring on a focus that a script moves after a mouse's press
+    await opener.focus()
+    await page.keyboard.press('Enter')
     await expect(page.getByRole('dialog')).toBeVisible()
 
     // Act
