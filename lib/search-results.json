@@ -7,8 +7,8 @@
     "liveEntries": 464,
     "indexedPages": 511,
     "pending": 0,
-    "all": { "active": 180, "hits": 172, "hitRate": 0.9556 },
-    "english": { "active": 90, "hits": 85, "hitRate": 0.9444 },
+    "all": { "active": 180, "hits": 173, "hitRate": 0.9611 },
+    "english": { "active": 90, "hits": 86, "hitRate": 0.9556 },
     "japanese": { "active": 90, "hits": 87, "hitRate": 0.9667 }
   },
   "questions": [
@@ -79,8 +79,8 @@
       "rank": 1,
       "top3": [
         "/atlas/components/bar-chart",
-        "/atlas/components/pie-chart",
-        "/atlas/layout/masonry-layout"
+        "/atlas/layout/masonry-layout",
+        "/atlas/components/pie-chart"
       ],
       "hit": true
     },
@@ -295,7 +295,7 @@
       "rank": 1,
       "top3": [
         "/atlas/motion/ease-out",
-        "/atlas/motion/spring-animation",
+        "/atlas/motion/asymmetric-easing",
         "/atlas/motion/count-up"
       ],
       "hit": true
@@ -400,10 +400,10 @@
       "entry": "hover-effect",
       "language": "ja",
       "address": "/atlas/motion/hover-effect",
-      "rank": 2,
+      "rank": 1,
       "top3": [
-        "/atlas/motion/css-transition",
         "/atlas/motion/hover-effect",
+        "/atlas/motion/css-transition",
         "/atlas/motion/three-d-tilt"
       ],
       "hit": true
@@ -584,7 +584,7 @@
       "top3": [
         "/atlas/components/pagination",
         "/atlas/components/dropdown-menu",
-        "/atlas/components/rule-editor"
+        "/atlas/components/search-field"
       ],
       "hit": true
     },
@@ -796,11 +796,11 @@
       "entry": "spinner",
       "language": "en",
       "address": "/atlas/components/spinner",
-      "rank": 12,
+      "rank": 11,
       "top3": [
         "/atlas/effects/border-radius",
-        "/atlas/components/floating-action-button",
-        "/atlas/components/radial-menu"
+        "/atlas/components/radial-menu",
+        "/atlas/components/floating-action-button"
       ],
       "hit": false
     },
@@ -1087,8 +1087,8 @@
       "rank": 1,
       "top3": [
         "/atlas/components/chat-bubble",
-        "/atlas/components/chip",
-        "/atlas/components/chat-launcher"
+        "/atlas/components/chat-launcher",
+        "/atlas/components/chip"
       ],
       "hit": true
     },
@@ -1348,13 +1348,13 @@
       "entry": "multi-select",
       "language": "en",
       "address": "/atlas/components/multi-select",
-      "rank": 4,
+      "rank": 1,
       "top3": [
+        "/atlas/components/multi-select",
         "/atlas/components/checkbox",
-        "/atlas/components/listbox",
-        "/atlas/components/select"
+        "/atlas/components/listbox"
       ],
-      "hit": false
+      "hit": true
     },
     {
       "entry": "hud-panel",
@@ -1516,10 +1516,10 @@
       "entry": "product-listing-page",
       "language": "en",
       "address": "/atlas/pages/product-listing-page",
-      "rank": 1,
+      "rank": 2,
       "top3": [
-        "/atlas/pages/product-listing-page",
         "/atlas/layout/dashboard-grid",
+        "/atlas/pages/product-listing-page",
         "/atlas/pages/product-page"
       ],
       "hit": true
@@ -1555,8 +1555,8 @@
       "rank": 1,
       "top3": [
         "/atlas/styles/material-design",
-        "/atlas/styles/neobrutalism",
-        "/atlas/color/blend-mode"
+        "/atlas/color/blend-mode",
+        "/atlas/styles/neumorphism"
       ],
       "hit": true
     },
@@ -1939,8 +1939,8 @@
       "rank": 1,
       "top3": [
         "/atlas/interactions/access-key",
-        "/atlas/components/keyboard-shortcuts-dialog",
-        "/atlas/components/focus-ring"
+        "/atlas/components/focus-ring",
+        "/atlas/components/keyboard-shortcuts-dialog"
       ],
       "hit": true
     },
@@ -1964,7 +1964,7 @@
       "top3": [
         "/atlas/typography/text-box-trim",
         "/atlas/typography/text-alignment",
-        "/atlas/typography/word-spacing"
+        "/atlas/typography/hanging-punctuation"
       ],
       "hit": true
     },
@@ -1987,8 +1987,8 @@
       "rank": 1,
       "top3": [
         "/atlas/accessibility/log-role",
-        "/atlas/patterns/activity-feed",
-        "/atlas/components/chat-launcher"
+        "/atlas/components/chat-launcher",
+        "/atlas/patterns/activity-feed"
       ],
       "hit": true
     },
@@ -2104,11 +2104,11 @@
       "entry": "level-indicator",
       "language": "en",
       "address": "/atlas/components/level-indicator",
-      "rank": 3,
+      "rank": 2,
       "top3": [
         "/atlas/components/meter",
-        "/atlas/components/gauge",
-        "/atlas/components/level-indicator"
+        "/atlas/components/level-indicator",
+        "/atlas/components/gauge"
       ],
       "hit": true
     },
