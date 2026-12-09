@@ -43,7 +43,33 @@ test('names no address and no card while no domain is chosen, as Blume writes no
   expect(card).toEqual({ canonical: null, ogImage: null, isGenerated: false })
 })
 
-test('names no card for a page that asks for none, though the site has an address', () => {
+test('names the card of a page of pages/ that stands in for a content page, such as A to Z and a decision, after its address', () => {
+  // Arrange
+  const siteUrl = 'https://design-world.example'
+
+  // Act
+  const aToZ = socialCardOf('/atlas/a-z', siteUrl, true)
+  const decision = socialCardOf(
+    '/decisions/drawer-over-or-beside',
+    siteUrl,
+    true,
+  )
+
+  // Assert
+  expect(aToZ).toEqual({
+    canonical: 'https://design-world.example/atlas/a-z',
+    ogImage: 'https://design-world.example/og/atlas/a-z.png',
+    isGenerated: true,
+  })
+  expect(decision).toEqual({
+    canonical: 'https://design-world.example/decisions/drawer-over-or-beside',
+    ogImage:
+      'https://design-world.example/og/decisions/drawer-over-or-beside.png',
+    isGenerated: true,
+  })
+})
+
+test('names no card and no address for a page kept out of search, though the site has an address', () => {
   // Arrange
   const siteUrl = 'https://design-world.example'
 

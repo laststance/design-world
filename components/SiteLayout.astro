@@ -43,15 +43,13 @@ interface Props {
   description?: string
   /** The page's root-relative address, which marks "you are here" and names the page for Blume's parts. */
   route: `/${string}`
-  /** Whether a search engine may list the page; a page that says no also names no canonical address. */
+  /**
+   * Whether a search engine may list the page. A page that may names its canonical address and the social card Blume
+   * draws for the content page at the same address ({@link socialCardOf}); a page that says no names neither.
+   */
   isListed: boolean
   /** The frame the page stands in; beside the page tree unless given. */
   frame?: SiteFrame
-  /**
-   * Whether Blume writes a social card for the page, because a content page stands at the same address (the home page
-   * and the Atlas index): the head then names the card and the page's canonical address.
-   */
-  hasSocialCard?: boolean
 }
 
 const {
@@ -60,15 +58,14 @@ const {
   route,
   isListed,
   frame = 'beside-the-page-tree',
-  hasSocialCard = false,
 } = Astro.props
 const { config, navigation, ui } = blumeData
 const { pageMode, isHeadingTheLayouts } = frameLayoutOf(frame)
 // The page tree's closed groups are fetched, as on every page Blume builds: a page that carried every row would poison
 // the build's cache of rendered groups for the pages after it
 const navFragmentBase = navFragmentBaseOf(import.meta.env.BASE_URL)
-// A page that has a card names it and its own address; the others, as before, name neither
-const socialCard = socialCardOf(route, config.site, hasSocialCard)
+// A listed page names its card and its own address, as every page Blume builds does; a page kept out of search names neither
+const socialCard = socialCardOf(route, config.site, isListed)
 ---
 
 <RootLayout

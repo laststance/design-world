@@ -8,8 +8,9 @@ import {
 } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 
+import ts from 'typescript'
 import { expect, test } from 'vitest'
 
 /** Where the installed Blume's command line is. */
@@ -229,4 +230,111 @@ test("Blume's patched styles wrap :hover rules in @media (hover: hover) so taps 
     narrationGuardsHover: true,
     assistantGuardsHover: true,
   })
+})
+
+/** Blume's templates of the files it generates, among them the endpoint that draws the social cards. */
+const BLUME_TEMPLATES = new URL(
+  '../node_modules/blume/dist/cli/chunk-yxv8yw3t.js',
+  import.meta.url,
+)
+
+/** What the card endpoint lists for one card: its address under `/og/` and the words it draws. */
+interface CardPath {
+  readonly params: { readonly slug: string }
+  readonly props: {
+    readonly title: string
+    readonly description: string | null
+  }
+}
+
+/**
+ * Runs the `getStaticPaths` of the card endpoint that Blume's template writes, with the routes it would read from
+ * `blume:data`.
+ *
+ * @param customRoutes - The pages of `pages/` that get a card, as Blume finds them.
+ * @param routes - The content pages, as `blume:data` lists them.
+ * @returns The cards the endpoint draws.
+ */
+async function cardsOfEndpoint(
+  customRoutes: readonly { readonly slug: string; readonly title: string }[],
+  routes: readonly {
+    readonly path: string
+    readonly title: string
+    readonly description: string | null
+  }[],
+): Promise<CardPath[]> {
+  const templates: {
+    ogEndpointTemplate: (routes: readonly unknown[]) => string
+  } = await import(BLUME_TEMPLATES.href)
+  const source = templates.ogEndpointTemplate(customRoutes)
+  const { outputText } = ts.transpileModule(source, {
+    compilerOptions: {
+      module: ts.ModuleKind.ESNext,
+      target: ts.ScriptTarget.ES2022,
+    },
+  })
+  // The routes stand in for `blume:data`, and the module that draws a card is not needed to list the cards
+  const code = outputText
+    .replace(
+      /^import data from "blume:data";$/mu,
+      `const data = ${JSON.stringify({ routes, config: {}, ui: {} })};`,
+    )
+    .replaceAll(/^import .* from "blume\/og";$/gmu, '')
+  const folder = mkdtempSync(join(tmpdir(), 'design-world-og-endpoint-'))
+  const file = join(folder, 'endpoint.mjs')
+  writeFileSync(file, code)
+  try {
+    const endpoint: { getStaticPaths: () => CardPath[] } = await import(
+      pathToFileURL(file).href
+    )
+    return endpoint.getStaticPaths()
+  } finally {
+    rmSync(folder, { recursive: true, force: true })
+  }
+}
+
+// protects=the card of a page of pages/ that stands in for a content page says that page's title and sentence (#535:
+// A to Z showed "A Z" over the site's subtitle); fails_when=Blume's endpoint gives such a page its humanized path and
+// no sentence again; no_claim=the head that names the card, which components/social-card.ts and
+// tests/site/agents-files.spec.ts hold
+test("Blume's card endpoint draws a page of pages/ with the title and the sentence of the content page at its address, and a page with none with its own name and the site's subtitle", async () => {
+  // Arrange
+  const customRoutes = [
+    { slug: 'atlas/a-z', title: 'A Z' },
+    { slug: '404', title: '404' },
+  ]
+  const routes = [
+    {
+      path: '/atlas/a-z',
+      title: 'A to Z',
+      description: 'Every entry of the Atlas by name.',
+    },
+    {
+      path: '/atlas/components/drawer',
+      title: 'Drawer',
+      description: 'A drawer is a panel anchored to an edge of the screen.',
+    },
+  ]
+
+  // Act
+  const cards = await cardsOfEndpoint(customRoutes, routes)
+
+  // Assert
+  expect(cards).toEqual([
+    {
+      params: { slug: 'atlas/a-z' },
+      props: {
+        title: 'A to Z',
+        description: 'Every entry of the Atlas by name.',
+      },
+    },
+    { params: { slug: '404' }, props: { title: '404', description: null } },
+    {
+      params: { slug: 'atlas/components/drawer' },
+      props: {
+        title: 'Drawer',
+        description: 'A drawer is a panel anchored to an edge of the screen.',
+      },
+    },
+  ])
 })
