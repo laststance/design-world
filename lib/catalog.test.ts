@@ -2690,31 +2690,37 @@ test('lists the variants newest first by the day each was added, and keeps the o
   ])
 })
 
-test('lists a variant that names no day before every variant that does: it was added after the days were written down', () => {
+test('fails on a variant file that names no day it was added, so that no variant can stand out of the newest-first order', () => {
   // Arrange
-  const catalog = buildCatalog({
-    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
-    variantFiles: [
-      { ...OVERLAY_FILE, data: { ...OVERLAY_DATA, added: '2026-12-05' } },
-      PUSH_FILE,
-    ],
-  })
+  const pushWithoutDay = Object.fromEntries(
+    Object.entries(PUSH_DATA).filter(([key]) => key !== 'added'),
+  )
 
   // Act
-  const ids = variantsNewestFirst(catalog).map(({ variant }) => variant.id)
+  const build = () =>
+    buildCatalog({
+      contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
+      variantFiles: [
+        { ...OVERLAY_FILE, data: { ...OVERLAY_DATA, added: '2026-12-05' } },
+        { ...PUSH_FILE, data: pushWithoutDay },
+      ],
+    })
 
   // Assert
-  expect(ids).toEqual(['drawer--push', 'drawer--overlay'])
+  expect(build).toThrow(
+    '- variants/drawer/drawer--push.json, added: is missing: add the day as YYYY-MM-DD, such as 2026-12-05. (DW1101)',
+  )
 })
 
-test('lists the decisions newest first, an undated one before the dated, and a decision of one day by title', () => {
+test('lists the decisions newest first, and the decisions of one day by title', () => {
   // Arrange
-  const undatedFile: ContentFile = {
+  const sameDayFile: ContentFile = {
     ...DECISION_FILE,
     path: 'content/decisions/drawer-covering-or-pushing.mdx',
     frontmatter: {
       ...DECISION_FILE.frontmatter,
       title: 'Cover the page or push it?',
+      date: '2026-12-03',
     },
   }
   const olderFile: ContentFile = {
@@ -2737,7 +2743,7 @@ test('lists the decisions newest first, an undated one before the dated, and a d
       MODAL_FILE,
       olderFile,
       newerFile,
-      undatedFile,
+      sameDayFile,
     ],
     variantFiles: [OVERLAY_FILE, PUSH_FILE],
   })
@@ -2747,10 +2753,33 @@ test('lists the decisions newest first, an undated one before the dated, and a d
 
   // Assert
   expect(ids).toEqual([
-    'drawer-covering-or-pushing',
     'drawer-over-or-beside',
+    'drawer-covering-or-pushing',
     'drawer-older',
   ])
+})
+
+test('fails on a decision that names no day it was published, so that no decision can stand out of the newest-first order', () => {
+  // Arrange
+  const frontmatterWithoutDay = Object.fromEntries(
+    Object.entries(DECISION_FILE.frontmatter).filter(([key]) => key !== 'date'),
+  )
+  const undatedFile: ContentFile = {
+    ...DECISION_FILE,
+    frontmatter: frontmatterWithoutDay,
+  }
+
+  // Act
+  const build = () =>
+    buildCatalog({
+      contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE, undatedFile],
+      variantFiles: [OVERLAY_FILE, PUSH_FILE],
+    })
+
+  // Assert
+  expect(build).toThrow(
+    '- content/decisions/drawer-over-or-beside.mdx, date: is missing: add the day as YYYY-MM-DD, such as 2026-12-05. (DW1101)',
+  )
 })
 
 test('lists every published non-entry page by address and leaves out empty index pages and entries', () => {

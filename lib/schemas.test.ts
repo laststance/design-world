@@ -1540,6 +1540,55 @@ test('a variant says the day it was added as YYYY-MM-DD, and any other way of wr
   ])
 })
 
+test('refuses a variant that names no day it was added, saying how to write one', () => {
+  // Arrange
+  const variant = {
+    id: 'drawer--overlay',
+    entry: 'drawer',
+    title: 'Overlay',
+    origin: 'original',
+    credit: 'Made for this site, November 2026',
+    keptBecause: 'The page stays in view but dimmed.',
+    platform: 'web',
+    movesByItself: false,
+    stillState: 'open',
+    specimen: 'drawer/Overlay.tsx',
+  }
+
+  // Act
+  const result = VARIANT.safeParse(variant)
+
+  // Assert
+  expect(
+    result.error?.issues.map(({ path, message }) => ({ path, message })),
+  ).toEqual([
+    {
+      path: ['added'],
+      message: 'is missing: add the day as YYYY-MM-DD, such as 2026-12-05.',
+    },
+  ])
+})
+
+test('refuses a decision that names no day it was published, saying how to write one', () => {
+  // Arrange
+  const frontmatter = Object.fromEntries(
+    Object.entries(DECISION_FRONTMATTER).filter(([key]) => key !== 'date'),
+  )
+
+  // Act
+  const result = DECISION_PAGE.safeParse(frontmatter)
+
+  // Assert
+  expect(
+    result.error?.issues.map(({ path, message }) => ({ path, message })),
+  ).toEqual([
+    {
+      path: ['date'],
+      message: 'is missing: add the day as YYYY-MM-DD, such as 2026-12-05.',
+    },
+  ])
+})
+
 test('a decision’s day is the text YYYY-MM-DD, also where YAML has read an unquoted day as a date', () => {
   // Arrange
   const unquotedDayRead = new Date('2026-12-03T00:00:00.000Z')
