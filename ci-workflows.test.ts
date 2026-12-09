@@ -699,7 +699,7 @@ test('takes the same steps in the job of each of the other four projects as in t
   expect(stepsOfTheOthers).toEqual(E2E_JOBS.slice(1).map(() => stepsOfChromium))
 })
 
-test('merges the blob reports of every job into one HTML report in a job that always runs, and fails the run when the build or a job failed, a skipped job of the other projects (a push runs Chromium alone) being no failure', () => {
+test('merges the blob reports of every job into one HTML report in a job that runs unless the run is cancelled, and fails the run when the build or a job failed, a skipped job of the other projects (a push runs Chromium alone) being no failure', () => {
   // Arrange
   const report = readWorkflow('e2e.yml').jobs.report
   const steps = report?.steps ?? []
@@ -709,7 +709,7 @@ test('merges the blob reports of every job into one HTML report in a job that al
 
   // Assert
   expect(report?.needs).toEqual(['build', ...E2E_JOBS])
-  expect(report?.if).toBe('${{ always() }}')
+  expect(report?.if).toBe('${{ !cancelled() }}')
   expect(runCommandsOf(report)[0]).toBe(
     'pnpm exec playwright merge-reports --reporter=html ./all-blob-reports',
   )
@@ -962,9 +962,9 @@ test('lets a run by hand name the projects to run, all five by default, and skip
       `\${{ github.event_name != 'push' && (github.event_name != 'workflow_dispatch' || contains(inputs.projects, '${project}')) }}`,
     )
   }
-  // The report merges what ran, and a skipped job is no failure
+  // The report merges what ran (unless the run is cancelled), and a skipped job is no failure
   const report = workflow.jobs.report
-  expect(report?.if).toBe('${{ always() }}')
+  expect(report?.if).toBe('${{ !cancelled() }}')
   expect(
     report?.steps.find((step) => step.run?.includes('exit 1'))?.if,
   ).not.toContain('skipped')
