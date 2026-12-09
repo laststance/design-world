@@ -419,6 +419,8 @@ test('the content comes from its files through the catalog alone: of the modules
     'lib/host-headers.ts',
     // The inventory of the world's interface names (lib/inventory.json), which is no content of the site: it checks the file with its schema
     'lib/inventory.ts',
+    // The hashes of NameThatUI's runs of words (lib/namethatui-runs.json), which are no content of the site: it checks the file with its schema
+    'lib/namethatui-runs.ts',
     // The version files of the reviews (reviews/v<N>.json), DESIGN.md and CHANGELOG.md, which are no content of the site: it checks the files with their schemas
     'lib/review-record.ts',
     // The model's own files (its tokenizer and its table of word vectors), which pnpm meaning:make fetches once into a cache outside the repository and cuts the meaning layer's table from; no content of the site
@@ -433,6 +435,8 @@ test('the content comes from its files through the catalog alone: of the modules
     'lib/section-llms.ts',
     // The ledger of destinations (lib/source-ledger.json), which is no content of the site: it checks the file with its schema
     'lib/source-ledger.ts',
+    // The hashes of NameThatUI's runs of words, which it writes from the pages it fetched (pnpm namethatui:runs)
+    'scripts/make-namethatui-runs.ts',
     // The entries' files, whose search keywords it writes anew (pnpm keywords:fix)
     'scripts/fix-keywords.ts',
     // The pages' and the variants' files, whose titles, marks and spelling it writes anew (pnpm writing:fix)

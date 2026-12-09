@@ -26,6 +26,7 @@
         "scripts/check-source-ledger.ts",
         "scripts/check-source-links.ts",
         "scripts/daily-rebuild.ts",
+        "scripts/make-namethatui-runs.ts",
         "scripts/make-search-meaning.ts",
         "scripts/prune-near-repeats.ts",
         "scripts/qa-plan.ts",
