@@ -2738,18 +2738,14 @@ test('lists the decisions newest first, and the decisions of one day by title', 
       date: '2026-11-20',
     },
   }
-  const newerFile: ContentFile = {
-    ...DECISION_FILE,
-    frontmatter: { ...DECISION_FILE.frontmatter, date: '2026-12-03' },
-  }
   const catalog = buildCatalog({
     contentFiles: [
       ...INDEX_FILES,
       DRAWER_FILE,
       MODAL_FILE,
-      olderFile,
-      newerFile,
       sameDayFile,
+      olderFile,
+      DECISION_FILE,
     ],
     variantFiles: [OVERLAY_FILE, PUSH_FILE],
   })
