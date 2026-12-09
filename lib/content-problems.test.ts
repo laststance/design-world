@@ -48,6 +48,7 @@ test('keeps every code with the meaning it was given: none is renumbered or reus
       DW1206: 'Two entries have one title',
       DW1207: 'An entry names itself as a near entry',
       DW1208: 'A near entry does not exist',
+      DW1209: 'An other name of an entry is the name of another entry',
       DW1301: 'A variant file is not at variants/<entry-id>/<variant-id>.json',
       DW1302: 'A variant id differs from its file name',
       DW1303: 'A variant names another entry than its folder',
