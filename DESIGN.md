@@ -1568,7 +1568,8 @@ top: Npx` where it stood lower), or is a block of its own (`flex w-fit`, `block 
     view, check answers, dark patterns, hover, one thing per page, bulk action bar, dashboard, floating navbar,
     kanban board, waffle menu, status bar, visual effect material, z-index, form label, gutter, flexbox layout).
     `tests/site/specimen-document.spec.ts` reads every specimen page for the three and fails on any page that holds one
-    (the last two, the navigation bar's short code and the catalogue's title row, were laid out by the rule in #500).
+    (the last ones, the navigation bar's short code, the catalogue's title row and the job log's two whole paths, were laid
+    out by the rule in #500).
   - `specimens/machine-measures.test.ts` reads every specimen (it read only those added from 7 December on until the
     visual review of #185 found 21 pages with a close, a tick, a caret or an arrow typed as a character). A page whose
     subject is the cause says so in its markup, with its reason in words of 20 characters or more:
