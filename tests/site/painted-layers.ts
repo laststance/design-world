@@ -123,34 +123,45 @@ export function readFirstLayerButtonsOnTop(): FirstLayerReport {
   return { buttons: buttons.length, onTop }
 }
 
-/** What {@link readSampleBarUnderScrim} found over the sample bar. */
+/** What {@link readWhatCoversSampleBar} found over the sample bar. */
 export interface SampleBarReport {
   /** How many points of the lattice over the bar lie inside the window. */
   readonly measured: number
-  /** One line for each point where the scrim, and not the bar or the dialog, is drawn. */
-  readonly dimmed: string[]
+  /** One line for each point where something else than the bar is drawn: the scrim that dims the shop, or the dialog. */
+  readonly covered: string[]
 }
 
 /**
  * Asks the browser what is drawn over the sample bar (the words that say what an answer costs) while a dialog is open:
- * at each point of a lattice over the bar it must be the bar itself or the dialog, never the scrim that dims the shop.
+ * at each point of a lattice over the bar it must be the bar itself, never the scrim that dims the shop and never the
+ * dialog, which stands under the bar's foot so that the reader can read the cost while choosing.
+ *
+ * The page is scrolled to its top first, where the bar stands lowest in the window, and read two frames later, once the
+ * dialog has followed the bar there.
  *
  * The cookie specimens' layer spec calls it with `page.evaluate`, once a dialog is open.
  *
- * @returns How many points were asked, and the ones the scrim covers.
+ * @returns How many points were asked, and the ones that something else covers.
  *
  * @example
  * ```ts
- * const { measured, dimmed } = await page.evaluate(readSampleBarUnderScrim)
+ * const { measured, covered } = await page.evaluate(readWhatCoversSampleBar)
  * ```
  */
-export function readSampleBarUnderScrim(): SampleBarReport {
+export async function readWhatCoversSampleBar(): Promise<SampleBarReport> {
   const bar = document.querySelector('[role="status"]')?.parentElement
-  const dialog = document.querySelector('[role="dialog"]')
   // The button that opened the dialog scrolled the page: the bar is read where the page starts
   document.querySelectorAll('main').forEach((scroller) => {
     scroller.scrollTop = 0
   })
+  // Two frames: the scroll's event, then the dialog drawn where it follows the bar
+  for (let frame = 0; frame < 2; frame += 1) {
+    await new Promise<void>((resolve) => {
+      requestAnimationFrame(() => {
+        resolve()
+      })
+    })
+  }
   const box = bar?.getBoundingClientRect() ?? new DOMRect()
   // A lattice of eight columns and three rows over the bar's box
   const lattice = Array.from({ length: 24 }, (_, index) => ({
@@ -164,14 +175,10 @@ export function readSampleBarUnderScrim(): SampleBarReport {
   lifted.forEach((element) => {
     element.removeAttribute('inert')
   })
-  const dimmed = lattice.flatMap(({ x, y }) => {
+  const covered = lattice.flatMap(({ x, y }) => {
     const hit = document.elementFromPoint(x, y)
-    const isDrawn = (owner: Element | null | undefined): boolean =>
-      hit !== null &&
-      owner !== null &&
-      owner !== undefined &&
-      owner.contains(hit)
-    return isDrawn(bar) || isDrawn(dialog)
+    // The bar itself, or a word of it, is what must be drawn at the point
+    return hit !== null && bar?.contains(hit) === true
       ? []
       : [
           `${String(Math.round(x))},${String(Math.round(y))} under ${hit?.localName ?? 'nothing'}`,
@@ -180,5 +187,5 @@ export function readSampleBarUnderScrim(): SampleBarReport {
   lifted.forEach((element) => {
     element.setAttribute('inert', '')
   })
-  return { measured: lattice.length, dimmed }
+  return { measured: lattice.length, covered }
 }

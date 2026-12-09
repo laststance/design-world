@@ -13,12 +13,7 @@ import {
   POPUP_CLASS,
   TRIGGER_CLASS,
 } from './palette-class-names.ts'
-import {
-  PALETTES,
-  SEGMENTS,
-  resolvedPalette,
-  swatchesOf,
-} from './palette-model.ts'
+import { PALETTES, SEGMENTS, autoNoteOf, swatchesOf } from './palette-model.ts'
 import type { PaletteId } from './palette-model.ts'
 import { Swatches } from './Swatches.tsx'
 
@@ -67,7 +62,7 @@ export function PaletteMenu({
     <Menu.Root onOpenChange={onOpenChange} open={isOpen}>
       <Menu.Trigger className={TRIGGER_CLASS} data-specimen-start="">
         Palette: {label}
-        <Swatches colours={swatchesOf(value)} />
+        <Swatches colours={swatchesOf(value, SEGMENTS.length)} />
         <ChevronDownIcon />
       </Menu.Trigger>
       <Menu.Portal container={host}>
@@ -110,19 +105,13 @@ export function PaletteMenu({
                       {palette.id === 'auto' ? ' ' : null}
                       {palette.id === 'auto' ? (
                         <span className={`${AUTO_NOTE_CLASS} block`}>
-                          draws{' '}
-                          {
-                            PALETTES.find(
-                              (candidate) =>
-                                candidate.id ===
-                                resolvedPalette('auto', SEGMENTS.length),
-                            )?.label
-                          }{' '}
-                          here
+                          {autoNoteOf(SEGMENTS.length)}
                         </span>
                       ) : null}
                     </span>
-                    <Swatches colours={swatchesOf(palette.id)} />
+                    <Swatches
+                      colours={swatchesOf(palette.id, SEGMENTS.length)}
+                    />
                   </Menu.RadioItem>
                 </div>
               ))}

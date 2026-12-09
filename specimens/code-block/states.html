@@ -97,7 +97,7 @@
       <p class="note">Long lines break at the edge, so nothing scrolls.</p>
       <pre
         class="code wrap"
-      ><code><span class="k">worklog</span> export --team ops --month 2026-11 --format csv --out reports/invoices-november.csv --include-paid --include-open</code></pre>
+      ><code><span class="k">worklog</span> export --team ops --month 2026-11 --format csv --out <span class="whole">reports/invoices-november.csv</span> --include-paid --include-open</code></pre>
     </section>
     <section class="cell wide">
       <h2 class="state">Scrolling</h2>
@@ -251,6 +251,11 @@
   }
   .sp .code.wrap {
     white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .sp .whole {
+    display: inline-block;
+    max-width: 100%;
     overflow-wrap: anywhere;
   }
   .sp .code:focus-visible {

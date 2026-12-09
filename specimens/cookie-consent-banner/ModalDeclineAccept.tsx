@@ -20,6 +20,7 @@ import { CookieMark } from './CookieMark.tsx'
 import { PolicyRow } from './PolicyRow.tsx'
 import { useConsent } from './use-consent.ts'
 import type { NoticeProps } from './use-consent.ts'
+import { useDialogPlace } from './use-dialog-place.ts'
 
 /** What this variant says of itself: a dialog that holds the page back, with a refusal that is one press and an equal answer. */
 const CONFIG: ConsentConfig = {
@@ -39,7 +40,8 @@ const CONFIG: ConsentConfig = {
 /**
  * The dialog: a title with the drawn cookie, a paragraph that says what is stored, a second that says what a refusal
  * does, the policy on a row of its own, and Decline and Accept of one style at the foot. The page behind is inert and
- * the scrim is no way out: only an answer ends it, and Escape is a refusal.
+ * the scrim is no way out: only an answer ends it, and Escape is a refusal. It stands under the sample bar
+ * ({@link useDialogPlace}), so that the line that says what an answer costs stays clear.
  *
  * @param props - The notice's state and dispatcher.
  * @returns The dialog, open while the first layer shows; it fades out when it is answered and is taken from the page
@@ -48,6 +50,8 @@ const CONFIG: ConsentConfig = {
 function DeclineAcceptDialog({ consent }: NoticeProps): ReactElement {
   const { dispatch } = consent
   const popupRef = useRef<HTMLDivElement>(null)
+  const isDialogOpen = isFirstLayerShown(consent.state)
+  const place = useDialogPlace(consent.barRef, isDialogOpen)
   return (
     <Dialog.Root
       disablePointerDismissal
@@ -57,7 +61,7 @@ function DeclineAcceptDialog({ consent }: NoticeProps): ReactElement {
           dispatch({ type: 'reject' })
         }
       }}
-      open={isFirstLayerShown(consent.state)}
+      open={isDialogOpen}
     >
       <Dialog.Portal>
         <Dialog.Backdrop className={DIALOG_BACKDROP_CLASS} />
@@ -74,6 +78,7 @@ function DeclineAcceptDialog({ consent }: NoticeProps): ReactElement {
             ) ?? true
           }
           ref={popupRef}
+          style={place}
         >
           <div className={DIALOG_BODY_CLASS}>
             <div className="flex items-center gap-2">

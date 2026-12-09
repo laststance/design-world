@@ -346,7 +346,7 @@ test(
 )
 
 test(
-  'the word measure names a word of a link, a name in code and a cell of a table that breaks inside itself, also inside a folded disclosure, and passes a word broken at a hyphen, a hyphenated word, a box that says its subject is the break, a long token, a word that wraps between words, text kept for a screen reader, Korean text and a text on one line',
+  'the word measure names a word of a link, a name in code, a cell of a table and a short path broken at its slash that breaks inside itself, also inside a folded disclosure, and passes a word broken at a hyphen, a hyphenated word, a box that says its subject is the break, a long token, a word that wraps between words, text kept for a screen reader, Korean text and a text on one line',
   { tag: '@chromium' },
   async ({ page }) => {
     // Arrange
@@ -366,6 +366,7 @@ test(
       <p lang="en" style="width: 64px; hyphens: auto">The postcards are addressed</p>
       <p data-breaks-words="the subject of this box is where a word breaks" style="width: 64px; word-break: break-all">Send the summary</p>
       <p lang="ko" style="width: 40px">새로운 기능을 사용해</p>
+      <p style="width: calc(8ch + 1px); overflow-wrap: anywhere">reports/invoices</p>
       <details><summary>Open</summary><p id="inside" style="width: 40px; overflow-wrap: anywhere">Hidden words</p></details>
     </body>`)
 
@@ -380,6 +381,7 @@ test(
       '"Overview" in a breaks inside the word',
       '"color.action.primary" in code.name breaks inside the word',
       '"Station" in td breaks inside the word',
+      '"reports/invoices" in p breaks inside the word',
       '"Hidden" in p breaks inside the word',
       '"words" in p breaks inside the word',
     ])

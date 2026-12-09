@@ -1,4 +1,4 @@
-import type { ReactElement, ReactNode, Ref } from 'react'
+import type { FocusEvent, ReactElement, ReactNode, Ref } from 'react'
 
 import {
   BUTTON_LABEL_CLASS,
@@ -26,6 +26,8 @@ interface ConsentButtonProps {
   readonly buttonRef?: Ref<HTMLButtonElement>
   /** Why a press scrolls the app or moves focus to a far place; omitted for buttons that leave the page still. */
   readonly scrollsByDesign?: string
+  /** What the real button does when it takes the focus; nothing by default. */
+  readonly onFocus?: (event: FocusEvent<HTMLButtonElement>) => void
 }
 
 /**
@@ -52,6 +54,7 @@ export function ConsentButton({
   className = '',
   buttonRef,
   scrollsByDesign,
+  onFocus,
 }: ConsentButtonProps): ReactElement {
   // A sample is a picture of one look: no selector waits for the pointer, and nothing takes focus
   if (pinned !== undefined) {
@@ -71,6 +74,7 @@ export function ConsentButton({
       data-scrolls-by-design={scrollsByDesign}
       data-specimen-start={isStart ? '' : undefined}
       onClick={onClick}
+      onFocus={onFocus}
       ref={buttonRef}
       type="button"
     >

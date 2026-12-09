@@ -296,25 +296,6 @@ function readNoWrapIgnored(): string[] {
     )
 }
 
-/**
- * The addresses of the specimen pages that still hold a box on the baseline of a line of words ({@link readMachineBoxes},
- * `chip`). Each stands in a line of words in the page's own way and the runner measures it as the Mac does today; the
- * list only shrinks: a page that no longer shows the cause fails the test below until it is taken off.
- */
-
-const BASELINE_BOXES_LEFT: ReadonlySet<string> = new Set([
-  '/specimens/navigation-bar--states',
-])
-
-/**
- * The addresses of the specimen pages that still hold a row aligned on its baseline whose items differ in size, face or
- * line height ({@link readMachineBoxes}, `baselineRow`). Same rule as {@link BASELINE_BOXES_LEFT}: the list only shrinks.
- */
-
-const BASELINE_ROWS_LEFT: ReadonlySet<string> = new Set([
-  '/specimens/card-grid--catalogue-with-category-rail',
-])
-
 /** What {@link readLineSharers} reads of a box that shares a line with words or with another inline box. */
 interface LineFact {
   /** The box's tag and its first classes. */
@@ -647,7 +628,7 @@ for (const part of pagesInParts(SPECIMEN_PAGES)) {
   )
 
   test(
-    `no code in a line of words has its line's height, and no box stands on the baseline of a line of words or of a row of different sizes, except on the pages listed (${part.name})`,
+    `no code in a line of words has its line's height, and no box stands on the baseline of a line of words or of a row of different sizes (${part.name})`,
     { tag: '@chromium' },
     async ({ page }) => {
       // Arrange
@@ -662,16 +643,16 @@ for (const part of pagesInParts(SPECIMEN_PAGES)) {
         if (boxes.code.length > 0) {
           found.push(`${address}: code in a line of words: ${boxes.code[0]}`)
         }
-        // A box on the baseline: only the pages that are listed may hold one, and each listed page must
-        if (boxes.chip.length > 0 !== BASELINE_BOXES_LEFT.has(address)) {
+        // A box on the baseline of a line of words: no page may hold one
+        if (boxes.chip.length > 0) {
           found.push(
-            `${address}: ${boxes.chip.length > 0 ? `a box on the baseline (${boxes.chip[0] ?? ''}) and not listed` : 'listed in BASELINE_BOXES_LEFT and no longer holds one'}`,
+            `${address}: a box on the baseline: ${boxes.chip.join(', ')}`,
           )
         }
-        // A row on its baseline: the same
-        if (boxes.baselineRow.length > 0 !== BASELINE_ROWS_LEFT.has(address)) {
+        // A row on its baseline whose items differ: no page may hold one
+        if (boxes.baselineRow.length > 0) {
           found.push(
-            `${address}: ${boxes.baselineRow.length > 0 ? `a row on the baseline (${boxes.baselineRow[0] ?? ''}) and not listed` : 'listed in BASELINE_ROWS_LEFT and no longer holds one'}`,
+            `${address}: a row on the baseline: ${boxes.baselineRow.join(', ')}`,
           )
         }
       }

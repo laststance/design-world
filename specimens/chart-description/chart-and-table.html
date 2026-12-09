@@ -9,7 +9,7 @@
     <section class="cell">
       <h2 class="state">Picture only</h2>
       <div class="plot" aria-hidden="true">
-        <svg viewBox="0 0 300 150" focusable="false">
+        <svg viewBox="0 0 300 136" focusable="false">
           <rect class="bar" x="20" y="70" width="38" height="60" />
           <rect class="bar" x="76" y="40" width="38" height="90" />
           <rect class="bar" x="132" y="55" width="38" height="75" />
@@ -17,6 +17,10 @@
           <rect class="bar" x="244" y="85" width="38" height="45" />
           <line class="axis" x1="10" y1="130" x2="290" y2="130" />
         </svg>
+        <div class="days">
+          <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span
+          ><span>Fri</span>
+        </div>
       </div>
       <p class="note">
         This is what a screen reader meets: nothing it can say. There is no name
@@ -27,7 +31,7 @@
       <h2 class="state">With a summary</h2>
       <figure class="chart">
         <svg
-          viewBox="0 0 300 150"
+          viewBox="0 0 300 136"
           role="img"
           aria-labelledby="t-summary"
           aria-describedby="d-summary"
@@ -44,6 +48,10 @@
           <rect class="bar" x="244" y="85" width="38" height="45" />
           <line class="axis" x1="10" y1="130" x2="290" y2="130" />
         </svg>
+        <div class="days" aria-hidden="true">
+          <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span
+          ><span>Fri</span>
+        </div>
         <figcaption>
           Library visits by weekday. Thursday is the busiest day and Friday the
           quietest.
@@ -58,7 +66,7 @@
       <h2 class="state">Summary and data table</h2>
       <figure class="chart">
         <svg
-          viewBox="0 0 300 150"
+          viewBox="0 0 300 136"
           role="img"
           aria-labelledby="t-table"
           aria-describedby="d-table"
@@ -76,6 +84,10 @@
           <rect class="bar" x="244" y="85" width="38" height="45" />
           <line class="axis" x1="10" y1="130" x2="290" y2="130" />
         </svg>
+        <div class="days" aria-hidden="true">
+          <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span
+          ><span>Fri</span>
+        </div>
         <figcaption>
           Library visits by weekday. Thursday is the busiest day.
         </figcaption>
@@ -291,6 +303,17 @@
     stroke: #8a8a8a;
     stroke-width: 1;
   }
+  /* The day under each bar. The bars stand 56 of the drawing's 300 units apart, the first centred at 39, so five
+     columns of 56 from 11 to 291 put each name under the middle of its bar at every width. */
+  .sp .days {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    padding: 4px calc(9 / 300 * 100%) 0 calc(11 / 300 * 100%);
+    color: #b3b3b3;
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    text-align: center;
+  }
   .sp figcaption {
     padding: 8px 4px 0;
     color: #d4d4d4;
@@ -363,6 +386,12 @@
     padding: 8px 12px;
     border-top: 1px solid #2e2e2e;
     text-align: left;
+  }
+  /* The figures stand flush right in digits of one width, so that their places line up down the column */
+  .sp td,
+  .sp thead th + th {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
   }
   .sp thead th {
     color: #d4d4d4;

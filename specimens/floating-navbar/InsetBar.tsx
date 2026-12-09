@@ -21,6 +21,7 @@ import {
   GIVE_CLASS,
   SHEET_CLASS,
   SHEET_LINK_CLASS,
+  SHEET_MAIN_CLASS,
 } from './class-names.ts'
 import { StateKey } from './StateKey.tsx'
 
@@ -31,7 +32,8 @@ import { StateKey } from './StateKey.tsx'
  * button. Once content lies under the bar its ground turns denser, so that text keeps its contrast over a bright
  * picture. Where the bar itself is narrower than 46rem (736px; the screen's rail and the frame's sides come off the
  * window, so the window's own width would fold it too late) the links fold into one Menu button that opens a sheet of
- * the same material.
+ * the same material. Where the bar is narrower than 30rem it has no room for its main action either, and the sheet ends
+ * with "Get Cindermoth" as its last row, so that a phone reader can reach it.
  *
  * Loaded through the specimen registry by the specimen host, on the specimen page of
  * `floating-navbar--inset-blurred-bar`.
@@ -181,6 +183,16 @@ export default function InsetBar({
                 }}
               >
                 Contact us
+              </a>
+              {/* The bar's main action, last, where the bar has no room for it */}
+              <a
+                className={SHEET_MAIN_CLASS}
+                href="#article"
+                onClick={() => {
+                  setIsSheetOpen(false)
+                }}
+              >
+                Get Cindermoth
               </a>
             </div>
           </nav>

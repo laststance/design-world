@@ -143,3 +143,39 @@ test('the legend carries every team with its tickets and share, so the colours a
   ])
   expect(container.textContent).toContain('372')
 })
+
+test('the Auto row shows the swatches of the palette its words name, and the key draws its Auto sample the same', async () => {
+  // Arrange
+  await drawPage('open')
+  const rows = Array.from(
+    document.querySelectorAll<HTMLElement>('[role="menuitemradio"]'),
+  )
+  const swatchColours = (row: Element | undefined): string[] =>
+    Array.from(row?.querySelectorAll<HTMLElement>('span[style]') ?? []).map(
+      (swatch) => swatch.style.backgroundColor,
+    )
+
+  // Act
+  const autoRow = rows.find((row) => row.textContent.startsWith('Auto'))
+  const namedPalette = autoRow?.textContent.replace(
+    /^Auto draws (.+) here$/u,
+    '$1',
+  )
+  const namedRow = rows.find((row) => row.textContent === namedPalette)
+  const keySample = Array.from(container.querySelectorAll('li')).find((item) =>
+    item.textContent.includes('Automatic'),
+  )
+
+  // Assert
+  expect(namedPalette).toBe('Blue')
+  expect(swatchColours(autoRow)).toEqual(swatchColours(namedRow))
+  expect(swatchColours(autoRow)).toEqual([
+    'hsl(212 55% 48%)',
+    'hsl(212 55% 58%)',
+    'hsl(212 55% 67%)',
+    'hsl(212 55% 77%)',
+    'hsl(212 55% 86%)',
+  ])
+  expect(keySample?.textContent).toContain('Autodraws Blue here')
+  expect(swatchColours(keySample)).toEqual(swatchColours(namedRow))
+})

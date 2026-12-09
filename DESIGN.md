@@ -1037,6 +1037,15 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   so that the announcement pill stands in as many lines in the key as in the hero (the key has two columns from 840px).
   Measured as the lines of each label's words and the heights of the two pills at 390, 768 and 1280px:
   `tests/site/download-specimens.spec.ts`.
+- **A pinned sample shows what its marks judge, and a row shows what its words name** (the review of round 3). A sample
+  of a state is made from the value it judges, and every part of it that stands for that value follows it: a masked
+  password sample draws one dot for each character of its value, so that "Partly met" never shows the 13 dots of "All
+  met" beside an unmet length rule. A row whose words name another thing shows that thing: the Auto row of a palette
+  menu says "draws Blue here" and its swatches are the Blue ramp, the same five colours as the Blue row, never the
+  Colourful hues. The words and the colours come from one function of the model (`autoNoteOf`, `swatchesOf` with the
+  chart's segments), never a literal beside a computed swatch. Proof: `specimens/inline-validation/named-states.test.tsx`
+  (each sample's dots against its length rule) and `specimens/donut-chart/PaletteDonut.test.tsx` (the Auto row's words,
+  its swatches and the named row's, in the menu and in the key).
 - **A number in a specimen's words that names a measure of the specimen** (a width, a count) equals the measured one;
   where the window changes the measure, the words change with it, in real text and never a character.
 - **A set of N equal items stands in a count of columns that divides N** (four contrast pairs: one row, two by two, or one
@@ -1076,12 +1085,19 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   table as well as a control or a link, and the text inside each folded disclosure once it is open. A token of more than 24
   characters, a word broken at a hyphen, a word the browser hyphenates (`hyphens: auto`, which marks the break) and Hangul,
   kana and han (a line breaks between their letters) are no fault; a box whose subject is where a word breaks says so
-  (`data-breaks-words="<why>"` on it or on the box that holds it: the `break-all` box of `word-break`). A cell's
+  (`data-breaks-words="<why>"` on it or on the box that holds it: the `break-all` box of `word-break`). A slash is no
+  place to break a short name: Firefox breaks a path after its `/` where Chromium and WebKit do not, so a path of 24
+  characters or fewer in a line of text stands whole (`span.whole`, the `code.whole` pattern below; the code blocks'
+  log lines). A cell's
   `overflow-wrap: anywhere` is a net for a long address and never what decides where a word breaks: the box grows, stacks
   its parts or scrolls in a labelled region, so that a name and a value keep one line (`white-space: nowrap`), a table that
   cannot hold its longest word stands its rows as a stack, and a card too narrow for a name and its tier side by side puts
   the tier under the name by its own width (a container query: the token tree). Proof: `tests/site/specimen-fit.spec.ts`
   (`readBrokenWords`), proved on pages that are wrong in one way each.
+- **A name of several words keeps them on one line** (the review of round 3: "CSS Color" over "4 method" in the colour
+  gamut's mapped chip). A name whose words mean nothing apart, a standard and its level above all ("CSS Color 4"), joins
+  them with no-break spaces (`&nbsp;`), in every sentence of the specimen that holds it, so that the line breaks before
+  or after the name and never inside it. Proof: `specimens/color-gamut/triangles.test.ts`.
 - **A choice changes no chip's width or place: the dot of a chip is drawn on every chip, an empty ring at rest and a filled
   one on the chosen chip** (the review of round 3, `pr264-vl-102`, and #403: the chosen chip of the token tree, the column
   rules and 56 other specimens took a leading dot, tick, weight or caption and moved its neighbours on every choice;
@@ -1574,8 +1590,9 @@ top: Npx` where it stood lower), or is a block of its own (`flex w-fit`, `block 
     or lower on the runner, and the look of the still, which reads the box, differed (accessibility annotation, agenda
     view, check answers, dark patterns, hover, one thing per page, bulk action bar, dashboard, floating navbar,
     kanban board, waffle menu, status bar, visual effect material, z-index, form label, gutter, flexbox layout).
-    `tests/site/specimen-document.spec.ts` reads every specimen page for the three and lists the pages that still hold
-    one (`BASELINE_BOXES_LEFT`, `BASELINE_ROWS_LEFT`), a list that only shrinks.
+    `tests/site/specimen-document.spec.ts` reads every specimen page for the three and fails on any page that holds one
+    (the last ones, the navigation bar's short code, the catalogue's title row and the job log's two whole paths, were laid
+    out by the rule in #500).
   - `specimens/machine-measures.test.ts` reads every specimen (it read only those added from 7 December on until the
     visual review of #185 found 21 pages with a close, a tick, a caret or an arrow typed as a character). A page whose
     subject is the cause says so in its markup, with its reason in words of 20 characters or more:
@@ -1599,6 +1616,13 @@ top: Npx` where it stood lower), or is a block of its own (`flex w-fit`, `block 
     drawing inside the container, which computes to pixels and inherits; the rest of the drawing takes shares of it
     (`calc(var(--u) * 3)`). Forty-nine `cqw` in eight containers took a third of a second to lay out on one machine and
     a second on another, and the page was not ready for two (`specimens/top-shelf/home-screen-band.html`).
+  - A percentage padding or margin that a still reads resolves against a width that no content sizes: its box's
+    container takes its width from the window alone (a length, or a track of fixed lengths), so that every pass of the
+    layout gives it the same width. In a track that its content sizes, Chromium on the runner now and then gave
+    `getComputedStyle` the padding of an earlier pass, 56.25% of 62px for 56.25% of 157px, once in 25 to 160 loads under
+    load (#384); a container query length in its place ran a padding that only looked like the percentage the page is
+    about (#498). Proof: `specimens/aspect-ratio-box/states.test.ts`, and 200 loads under a CPU slowed one to eight
+    times in `tests/site/aspect-ratio-box.spec.ts`.
 - **A page arrives at rest, and `?state=open` is what a reader's actions make** (the review of #245 and #356, `pr245-mi-101`,
   `pr245-dr-102`, `pr220-wd-101`, `pr356-mi-101`, `pr356-dr-101`, `pr356-vl-101`). An open state that a reader's own
   actions would make takes the page away from the reader: the save bar stood raised over a name already typed over
@@ -1689,12 +1713,30 @@ state them (`tests/site/hud-panel.spec.ts`, `menu-bar-extra.spec.ts`, `combobox.
 - **A card that takes room in the layout leaves as it comes, and is then taken away.** A first layer that is a card or a
   bar in the flow of the page (the cookie notices, docked to the window's foot) cannot only be `invisible` while it is
   away, since it would leave its room: it stays in the page `inert` and marked `data-closed` while it fades and sinks
-  8px over 200ms, and is taken out when the 200ms are over (`useNoticePresence`, as `useBarExit` does for the bulk
-  bar). It comes back drawn out of its place for one frame and then fades and rises in, so that the transition has a
-  start; a specimen that arrives with the card open draws it in place with no entrance, so that axe, the hit areas and
-  the stills read a settled page. A dialog is Base UI's and fades itself, so its `open` follows the state and is never
-  `{state ? <Dialog /> : null}`. Under `reduce` each is one step. Proof: `tests/site/cookie-layers.spec.ts` (the
-  opacity of the layer on every frame) and `specimens/cookie-consent-banner/NoticeMotion.test.tsx`.
+  8px over 200ms on `ease-out` (the curve of a fade: Tailwind's default `ease-in-out` starts slowly where an entrance
+  should be quick, the review of round 3; the banner strip's fade takes the same curve), and is taken out when the 200ms
+  are over (`useNoticePresence`, as `useBarExit` does for the bulk bar). It comes back drawn out of its place for one
+  frame and then fades and rises in, so that the transition has a start; a specimen that arrives with the card open
+  draws it in place with no entrance, so that axe, the hit areas and the stills read a settled page. A dialog is Base
+  UI's and fades itself, so its `open` follows the state and is never `{state ? <Dialog /> : null}`. Under `reduce` each
+  is one step. Proof: `tests/site/cookie-layers.spec.ts` (the opacity of the layer on every frame, and the curve of the
+  seven cards and bars) and `specimens/cookie-consent-banner/NoticeMotion.test.tsx`.
+- **A focus that a script hands on after a keyboard action lands in the window.** A control that takes the focus because
+  the reader answered with the keyboard (the footer's "Cookie settings", far under the cookie notice that the answer
+  took away, or the control that a dialog returns the focus to) brings itself wholly into the window when the focus is
+  the keyboard's (`:focus-visible`), scrolling no more than it needs (`revealKeyboardFocus` of
+  `specimens/focus-reveal.ts`, called from the control's own `focus` handler: Base UI returns the focus with
+  `preventScroll`, and the specimen host reveals only the Tab key's stops). A focus that a mouse or a finger set going
+  draws no ring and scrolls nothing (the review of round 3: after Enter on "Reject all" the ring stood at y 1159 in a
+  window 800px high). Proof: `tests/site/cookie-focus.spec.ts` (the nine cookie variants, the focused control inside the
+  window and drawn at its centre) and `specimens/focus-reveal.test.ts`.
+- **A dialog leaves clear what the specimen lifts over its scrim to be read.** The cookie specimens' sample bar, which
+  says what an answer costs, stands over the scrim while a dialog is open; the dialog stands under the bar's foot
+  (`useDialogPlace`, measured as the bar moves or changes its size), centred in the room left when it is short and
+  scrolling inside it when it is tall, and never covers a line of the bar (the review of round 3: "Manage cookies"
+  started at y 16 and covered the bar's second line at 1280px). Proof: `tests/site/cookie-layers.spec.ts` (every point
+  of a lattice over the bar is the bar, at 390, 768 and 1280px) and
+  `specimens/cookie-consent-banner/use-dialog-place.test.ts`.
 - **A `<details>` folds as a transition.** Its body is one box (`min-height: 0; overflow: clip; overflow-clip-margin: 6px;`
   so focus rings inside it stay whole) in a `::details-content` that is a grid, and the track runs from `0fr` to `1fr` over
   200ms with `content-visibility` allowed to change at the end (`transition-behavior: allow-discrete`), so that the content
@@ -2185,6 +2227,22 @@ naming the file, the field and the words; `pnpm namethatui:runs` hashes the page
 writes keeps hashes, never a sentence. Why: in version 1, 94 entries held a run of six or more words of those pages (up
 to 21), and 13 more held one of their sentences with words swapped. Write from the facts of the thing (its other sources and its specimen), never
 from a source's sentence, and reword a run of common words that happens to match too.
+
+And one of names: **a name leads to one thing**. An other name ("Also called") is never the name of another entry, in
+any letters or as its plural (`DW1209`, `lib/catalog.test.ts`): the A to Z index lists every title and every other name,
+so "Navigation bar" under Bottom navigation led a reader to two entries. Where two entries share a name in their sources
+(Material Design 3 calls its bottom bar a navigation bar), the name stays with the entry whose title it is, and each
+entry names the other under "Not the same as". The five other names that #534 named as a zone, a use or a tool of their
+entry left "Also called" (Fitts's law's "Magic corners" and "Index of difficulty", Gutenberg diagram's "Primary optical
+area" and "Terminal area", Easing's "Bezier curve"); whether a part, a use or a related term may stand there when a
+source's own list of "also called" holds it waits for the owner (#534, the branch `proposal/also-called-related-terms`).
+A Japanese name (`namesJa`) cites a page about the interface thing whose title, a heading, its lead or a row of its
+glossary holds the name (`CLAUDE.md`, "Content and builds"), written as that page writes it ("マウスポインタ", "オルファン"):
+never a page about another thing that shares the word (原色 for a design system's primary colour, ライトボックス for a
+tracing table), a page that only lists the senses of a word, or a page that holds the name in its menu or a footnote. No
+page found, no name. Why: the audit of version 1 found four names that led to two entries (#533), and 21 Japanese names
+on pages about another thing and 20 more that stood on their pages only in passing (#512). Only the first can be
+measured; the second is judged with the sources open.
 
 ## Spacing
 
@@ -2765,14 +2823,26 @@ has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-whi
   `tests/site/specimen-mouse-targets.spec.ts`. On 2026-12-06 the first sweep found 209 targets on 50 of 631 pages under 40px (issue #290): the shared class lists
   of the dialogs, the menus, the forms and the quiet button, and the lists of 20 specimens; this change and `FC2` (#306: the
   job log's line numbers and the week grid's half hours) close them all.
-- **A static specimen never uses `<details>` for a popup, a menu or a list of choices** (issues #366 and #369). A
-  `<details>` is an inline disclosure: Escape does not close it and picking an item leaves it open. A static specimen that
-  opens a popup, menu or choice list uses a native control (`<select>`), the Popover API (`popover="auto"` with
-  `popovertarget`), or a React specimen (`ContextMenuStates.tsx`). The three HUD panel toggles
-  (`hud-panel/settings-*.html`) hold empty `<details open>` elements with no list inside them as open-by-default toggles for
-  persistent tool surfaces (`tests/site/hud-panel.spec.ts`). Proof: `tests/site/details-fold.spec.ts` operates the live
-  popovers by keyboard (Enter opens, Escape closes with focus back on the trigger, and a pick closes where the pattern
-  closes on a pick).
+- **A static specimen never uses `<details>` for a popup, a menu or a list of choices** (issues #366, #369 and #496). A
+  `<details>` is an inline disclosure: Escape does not close it, picking an item leaves it open, and a page with no script
+  cannot close it on Escape, so whatever it shows stays open. A static specimen that opens a popup, menu, choice list or
+  floating surface uses a native control (`<select>`), the Popover API (`popover="auto"` with `popovertarget`: Escape, a
+  press outside and its button close it, and the focus goes back to the button), or a React specimen
+  (`ContextMenuStates.tsx`). A `<details>` styles only itself and what it holds: one with nothing but its `<summary>`
+  shows something outside itself, and so does a selector that carries its `[open]` through `:has()` or to a sibling
+  with `~` or `+` (the HUD panel's settings button was such a `<details>`, and its card stayed open on Escape in three
+  engines). A popover that floats on a place of the specimen's own (the HUD panel's card, menu and panel) stands on a
+  faint picture of itself, a copy that is `inert` and `aria-hidden`, which holds its room so that opening it moves
+  nothing and the still shows it; an anchor (`anchor-name` on the picture, `position-anchor` and `anchor()` on the
+  popover) places it there, and a browser without anchor positioning shows it in the middle of the window. In the stage,
+  an Escape that closes such a popover stays in the specimen: `hasOpenOverlay` of `specimens/frame-bridge.ts` counts an
+  open popover that Escape closes, as it counts a React specimen's open overlay. Proof: `specimen-rules.test.ts` reads
+  every static specimen for a live `<details>` with no body and for a selector that carries `[open]` out
+  (`detailsThatShowAPopup`, proved on the HUD panel's old markup and the old popover's sibling rule);
+  `tests/site/details-fold.spec.ts` operates the live popovers by keyboard (Enter opens, Escape closes with focus back on
+  the trigger, and a pick closes where the pattern closes on a pick), the HUD panel's three in Chromium, Firefox and
+  WebKit and in the entry page's stage. A `<details>` whose own body floats over the page (`position: absolute`) is the
+  same fault, which the read does not yet catch: seven pages still hold one (#559).
 - **A box that only clips uses `overflow: clip`, never `overflow: hidden`** (issue #373). `overflow: hidden` makes a
   programmatic scroll container that silently scrolls out of shape when Tab focuses a control near an edge beside a
   decorative child that reaches past the box (a phone frame's glow, a banner's background sheets, a hero's wash, a

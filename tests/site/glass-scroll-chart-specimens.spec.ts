@@ -918,6 +918,78 @@ test('every bar of the three charts is as tall as its figure within 1 px and sta
   expect(Math.max(...baselineSpreads)).toBeLessThanOrEqual(0.5)
 })
 
+test('every bar of the three charts has its day named under it, centred on the bar within 1 px, in words of 13 px', async ({
+  page,
+}) => {
+  // protects=a sighted reader can tell which bar is which day in each of the three charts, at every width; fails_when=a chart draws its bars with no day under them (the finding of round 3), or a name stands under the wrong bar; no_claim=the names a screen reader hears, which the table carries
+  // Arrange
+  const charts: { days: string[]; sizes: number[]; offsets: number[] }[] = []
+
+  // Act
+  // Each window of the table
+  for (const width of WINDOWS) {
+    await openSpecimen(page, CHART, width)
+    charts.push(
+      ...(await page.locator('svg:has(rect.bar)').evaluateAll((svgs) =>
+        svgs.map((svg) => {
+          const bars = [...svg.querySelectorAll('rect.bar')]
+          const names = [
+            ...(svg.parentElement?.querySelectorAll('.days span') ?? []),
+          ]
+          return {
+            days: names.map((name) => name.textContent),
+            sizes: names.map((name) =>
+              Number.parseFloat(getComputedStyle(name).fontSize),
+            ),
+            offsets: names.map((name, index) => {
+              const nameBox = name.getBoundingClientRect()
+              const barBox = bars[index]?.getBoundingClientRect() ?? nameBox
+              return Math.abs(
+                nameBox.left +
+                  nameBox.width / 2 -
+                  (barBox.left + barBox.width / 2),
+              )
+            }),
+          }
+        }),
+      )),
+    )
+  }
+
+  // Assert
+  expect(charts).toHaveLength(12)
+  expect(charts.map(({ days }) => days.join(' '))).toEqual(
+    Array.from({ length: 12 }, () => 'Mon Tue Wed Thu Fri'),
+  )
+  expect(Math.min(...charts.flatMap(({ sizes }) => sizes))).toBe(13)
+  expect(
+    Math.max(...charts.flatMap(({ offsets }) => offsets)),
+  ).toBeLessThanOrEqual(1)
+})
+
+test('the Visits column of the table stands flush right in figures of one width, its heading over it', async ({
+  page,
+}) => {
+  // protects=the figures line up by their places, so that 90 stands under the tens of 120; fails_when=the number column is set flush left (the finding of round 3) or in figures of their own widths; no_claim=the day column
+  // Arrange
+  await openSpecimen(page, CHART, 1280)
+  const table = page.locator('details.data').first()
+  await table.locator('summary').click()
+
+  // Act
+  const cells = await table
+    .locator('td, thead th:last-child')
+    .evaluateAll((elements) =>
+      elements.map((element) => {
+        const style = getComputedStyle(element)
+        return `${style.textAlign} ${style.fontVariantNumeric}`
+      }),
+    )
+
+  // Assert
+  expect(cells).toEqual(Array.from({ length: 6 }, () => 'right tabular-nums'))
+})
+
 /**
  * Reads what the table control and the table look like in one window: the painted extent of the control's arrow
  * closed and open, whether the table opened under the chart, and the caption under the card.

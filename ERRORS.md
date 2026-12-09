@@ -174,6 +174,15 @@ The Markdown copy of a page finds its entry by the title. Give one of the two an
 The `entry` of a line of `notTheSameAs` is the id of another entry: the name of its file under
 `content/atlas/<area>/`. Correct the id, or write that entry first.
 
+### DW1209
+
+**An other name of an entry is the name of another entry.**
+
+The A to Z index lists every title and every other name, so a name that is another entry's title, in any letters or as
+its plural, would lead a reader to two entries. A name leads to one entry. Read the sources: if the name belongs to the
+other entry, remove it from `otherNames`, and where readers confuse the two, add a line for that entry under
+`notTheSameAs`.
+
 ## Variants
 
 ### DW1301
