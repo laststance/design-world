@@ -8,14 +8,16 @@
     <section class="cell wide">
       <h2 class="state">Rest</h2>
       <p class="note">
-        Press the settings button: a card floats above the bar with every
-        setting in one view, as switches, sliders and buttons by section.
-        Changes apply as they are made, and the card stays open for the next
-        one. Press the button again to fold it. Stop ends the session and
-        becomes Start; the transcript button shows the last lines under the bar.
+        Press the settings button: a card floats above the bar, on its faint
+        picture, with every setting in one view, as switches, sliders and
+        buttons by section. Changes apply as they are made, and the card stays
+        open for the next one. The button again, Escape or a press outside the
+        card folds it, and the focus goes back to the button. Stop ends the
+        session and becomes Start; the transcript button shows the last lines
+        under the bar.
       </p>
       <div class="stage rest">
-        <div class="hudbar" role="group" aria-label="Cueboard bar, card open">
+        <div class="hudbar" role="group" aria-label="Cueboard bar, card live">
           <span class="chip"
             ><span class="dot" aria-hidden="true"></span
             ><span class="lbl"
@@ -37,18 +39,21 @@
             >
           </button>
           <div class="txstate" id="tx-rest" popover="manual"></div>
-          <details class="sd" open>
-            <summary class="ib" aria-label="Settings">
-              <svg class="s-closed" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M4 7h9M19 7h1M4 17h2M12 17h8" />
-                <circle cx="16" cy="7" r="2.5" />
-                <circle cx="9" cy="17" r="2.5" />
-              </svg>
-              <svg class="s-open" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M6 6l12 12M18 6L6 18" />
-              </svg>
-            </summary>
-          </details>
+          <button
+            class="ib set"
+            type="button"
+            popovertarget="settings-card"
+            aria-label="Settings"
+          >
+            <svg class="s-closed" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 7h9M19 7h1M4 17h2M12 17h8" />
+              <circle cx="16" cy="7" r="2.5" />
+              <circle cx="9" cy="17" r="2.5" />
+            </svg>
+            <svg class="s-open" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
           <span class="sep" aria-hidden="true"></span
           ><button
             class="stop"
@@ -66,7 +71,71 @@
           </button>
           <div class="stopstate" id="stop-rest" popover="manual"></div>
         </div>
-        <div class="surface card wide2" role="group" aria-label="Settings card">
+        <div class="surface card wide2 ghost" inert aria-hidden="true">
+          <div class="sh card-title">Settings</div>
+          <div class="cols">
+            <div class="sc">
+              <div class="sh">Transcript</div>
+              <label class="row"
+                ><span>Show transcript</span
+                ><input
+                  class="swt"
+                  type="checkbox"
+                  role="switch"
+                  checked /></label
+              ><label class="row"
+                ><span>Fold long lines</span
+                ><input
+                  class="swt"
+                  type="checkbox"
+                  role="switch"
+                  checked /></label
+              ><label class="row sl"
+                ><span>Text size</span
+                ><input type="range" min="0" max="100" value="40" /></label
+              ><label class="row sl"
+                ><span>Background opacity</span
+                ><input type="range" min="0" max="100" value="90" /></label
+              ><button class="row" type="button">Reset position</button>
+            </div>
+            <div class="sc">
+              <div class="sh">Bar</div>
+              <label class="row"
+                ><span>Flash on update</span
+                ><input
+                  class="swt"
+                  type="checkbox"
+                  role="switch"
+                  checked /></label
+              ><label class="row sl"
+                ><span>Background opacity</span
+                ><input type="range" min="0" max="100" value="45" /></label
+              ><button class="row" type="button">Reset position</button>
+              <div class="sh">Confirm</div>
+              <label class="row"
+                ><span>Sound on confirm</span
+                ><input class="swt" type="checkbox" role="switch" checked
+              /></label>
+              <div class="sh">General</div>
+              <label class="row"
+                ><span
+                  >Stop shortcut <span class="keys">Ctrl+Opt+Cmd+S</span></span
+                ><input
+                  class="swt"
+                  type="checkbox"
+                  role="switch"
+                  checked /></label
+              ><button class="row" type="button">Quit Cueboard</button>
+            </div>
+          </div>
+        </div>
+        <div
+          class="surface card wide2"
+          id="settings-card"
+          popover="auto"
+          role="group"
+          aria-label="Settings card"
+        >
           <div class="sh card-title">Settings</div>
           <div class="cols">
             <div class="sc">
@@ -585,7 +654,7 @@
     outline-offset: 2px;
   }
   /* The state of Stop and of the transcript is a popover that is never drawn: a button opens and closes it by mouse, finger, Enter or Space, with no script. */
-  .sp [popover] {
+  .sp :is(.txstate, .stopstate) {
     display: none !important;
   }
   .sp svg {
@@ -768,10 +837,6 @@
     background: rgba(255, 255, 255, 0.1);
     color: #f5f5f5;
     cursor: pointer;
-    list-style: none;
-  }
-  .sp .ib::-webkit-details-marker {
-    display: none;
   }
   .sp .ib.is-hover {
     border-color: rgba(255, 255, 255, 0.7);
@@ -781,15 +846,15 @@
   .sp .ib.is-press {
     filter: brightness(0.82);
   }
-  .sp details[open] > .ib,
+  .sp .stage:has(> .surface:popover-open) .set,
   .sp .tg:has(input:checked) {
     background: #2f5fa8;
   }
   .sp .ib .s-open,
-  .sp details[open] > .ib .s-closed {
+  .sp .stage:has(> .surface:popover-open) .set .s-closed {
     display: none;
   }
-  .sp details[open] > .ib .s-open {
+  .sp .stage:has(> .surface:popover-open) .set .s-open {
     display: block;
   }
   .sp .tg {
@@ -921,16 +986,43 @@
     background: rgba(24, 26, 34, 0.97);
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
     overflow-wrap: normal;
-    visibility: hidden;
-    opacity: 0;
-    transform: translateY(12px);
-    pointer-events: none;
   }
-  .sp .stage:has(.sd[open]) > .surface {
-    visibility: visible;
+  /* Folded, its place holds a faint picture of it, so that opening it moves nothing and the still shows it: a copy
+     that no key or press reaches (inert) and a screen reader does not read */
+  .sp .surface.ghost {
+    border-style: dashed;
+    box-shadow: none;
+  }
+  .sp .surface.ghost > * {
+    opacity: 0.4;
+  }
+  /* While the surface is open its picture is not drawn; it stays visible to the anchor, which hides a box whose anchor
+     is hidden */
+  .sp .stage:has(> .surface:popover-open) > .ghost {
+    opacity: 0;
+  }
+  /* The surface itself is a popover (issue #496): the settings button opens it, and Escape, a press outside it or the
+     button again folds it and puts the focus back on the button, with no script. Where the browser cannot place it by
+     its picture (below) it stands in the middle of the window */
+  .sp .surface[popover] {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    max-height: calc(100dvh - 32px);
+    overflow: auto;
+    color: #f5f5f5;
     opacity: 1;
     transform: none;
-    pointer-events: auto;
+  }
+  .sp .surface[popover]:not(:popover-open) {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  @starting-style {
+    .sp .surface[popover]:popover-open {
+      opacity: 0;
+      transform: translateY(12px);
+    }
   }
   .sp .sh {
     padding: 10px 14px 4px;
@@ -1064,7 +1156,7 @@
       border-color: transparent;
       filter: brightness(0.82);
     }
-    .sp details[open] > .ib:hover,
+    .sp .stage:has(> .surface:popover-open) .set:hover,
     .sp .tg:has(input:checked):hover {
       background: #3a6fc0;
     }
@@ -1121,16 +1213,40 @@
         opacity 150ms ease,
         visibility 150ms ease;
     }
-    .sp .surface,
     .sp .transcript {
       transition:
         opacity 220ms ease,
         transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
         visibility 220ms ease;
     }
+    .sp .surface[popover] {
+      transition:
+        opacity 220ms ease,
+        transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
+        display 220ms allow-discrete,
+        overlay 220ms allow-discrete;
+    }
   }
 
   .sp .menu .row {
     min-height: 44px;
+  }
+
+  /* A browser that places a box by an anchor stands the surface on its picture, as wide as it */
+  @supports (anchor-name: --settings-card) {
+    .sp .surface.ghost {
+      anchor-name: --settings-card;
+    }
+    .sp .surface[popover] {
+      position: absolute;
+      position-anchor: --settings-card;
+      inset: auto;
+      top: anchor(top);
+      left: anchor(left);
+      width: anchor-size(width);
+      max-height: none;
+      margin: 0;
+      overflow: visible;
+    }
   }
 </style>

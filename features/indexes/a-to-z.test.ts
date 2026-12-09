@@ -135,16 +135,24 @@ test('puts the entries of every area in one alphabetical order, each with the na
   ])
 })
 
-test('keeps a pointer apart from the entry of the same name and lists the entry first', () => {
+test('keeps a pointer apart from the entry of the same name and lists the entry first, in a catalog handed over whole', () => {
   // Arrange
-  const catalog = buildCatalog({
+  // The catalog refuses an other name that is another entry's title (DW1209), so the sheet's "drawer" is set on the
+  // catalog it built: the index must still order such a catalog, entry first, for its sort to be total
+  const built = buildCatalog({
     contentFiles: [
       ...INDEX_FILES,
       entryFile('drawer', 'Drawer', 'components', []),
-      entryFile('sheet', 'Sheet', 'components', ['drawer']),
+      entryFile('sheet', 'Sheet', 'components', []),
     ],
     variantFiles: [],
   })
+  const catalog = {
+    ...built,
+    entries: built.entries.map((entry) =>
+      entry.id === 'sheet' ? { ...entry, otherNames: ['drawer'] } : entry,
+    ),
+  }
 
   // Act
   const group = aToZView(catalog).groups.find(({ letter }) => letter === 'D')

@@ -4,9 +4,9 @@ import type { Locator, Page } from '@playwright/test'
 /**
  * Verifies the two `<details>` classes of fault (`DESIGN.md`, "Motion and place in a specimen" and "Specimens:
  * feedback, motion and states"):
- * 1. Static specimens that open a popup, menu or choice list (`#369`) use the Popover API instead of `<details>`, so
- *    Enter opens them, Escape closes them with focus back on the trigger, and picking an action closes where the
- *    pattern closes on a pick.
+ * 1. Static specimens that open a popup, menu or choice list (`#369`, and the HUD panel's settings surfaces of `#496`)
+ *    use the Popover API instead of `<details>`, so Enter opens them, Escape closes them with focus back on the
+ *    trigger, also in the entry page's stage, and picking an action closes where the pattern closes on a pick.
  * 2. Static specimens with an interactive `<details>` (`#285`) fold over 200ms on `no-preference` and in one step
  *    under `reduce`.
  */
@@ -167,6 +167,142 @@ test('sidebar-layout--states phone menu opens by Enter, closes on Escape with fo
   expect(focusBackAfterEscape).toBe(true)
   expect(reopened).toBe(true)
   expect(closedByPick).toBe(true)
+})
+
+/** The HUD panel's three variants whose settings float over the bar as a popover, with the surface each one opens. */
+const HUD_SURFACES = [
+  { variant: 'card', surface: 'Settings card' },
+  { variant: 'menu', surface: 'Settings menu' },
+  { variant: 'panel', surface: 'Settings panel' },
+] as const
+
+// One test for each of the three HUD surfaces
+for (const { variant, surface } of HUD_SURFACES) {
+  test(`hud-panel--settings-${variant} opens its ${surface.toLowerCase()} by Enter and folds it on Escape, from its button and from inside it, with the focus back on the button, and on a press outside (#496)`, async ({
+    page,
+  }) => {
+    // Arrange
+    await openSpecimen(
+      page,
+      `hud-panel--settings-${variant}`,
+      { width: 1280, height: 900 },
+      'reduce',
+    )
+    const rest = page.locator('.cell.wide')
+    const button = rest.getByRole('button', { name: 'Settings', exact: true })
+    const settings = rest.getByRole('group', { name: surface })
+    const found: string[] = []
+
+    // Act
+    found.push(`arrived ${(await settings.isVisible()) ? 'open' : 'folded'}`)
+    await button.focus()
+    await page.keyboard.press('Enter')
+    found.push(`Enter ${(await settings.isVisible()) ? 'open' : 'folded'}`)
+    await page.keyboard.press('Escape')
+    found.push(
+      `Escape on the button ${(await settings.isVisible()) ? 'open' : 'folded'}, button focused ${String(await button.evaluate((element) => document.activeElement === element))}`,
+    )
+    await page.keyboard.press('Enter')
+    await settings.locator('input').first().focus()
+    await page.keyboard.press('Escape')
+    found.push(
+      `Escape inside ${(await settings.isVisible()) ? 'open' : 'folded'}, button focused ${String(await button.evaluate((element) => document.activeElement === element))}`,
+    )
+    await button.click()
+    // A press on the surface's first label: a switch row, a check item or a section tab
+    await settings.locator('label').first().click()
+    found.push(
+      `a press inside ${(await settings.isVisible()) ? 'open' : 'folded'}`,
+    )
+    await rest.getByRole('heading', { name: 'Rest' }).click()
+    found.push(
+      `a press outside ${(await settings.isVisible()) ? 'open' : 'folded'}`,
+    )
+
+    // Assert
+    expect(found).toEqual([
+      'arrived folded',
+      'Enter open',
+      'Escape on the button folded, button focused true',
+      'Escape inside folded, button focused true',
+      'a press inside open',
+      'a press outside folded',
+    ])
+  })
+}
+
+test('on a phone a tap on the settings button opens the HUD card, a tap on a switch in it keeps it open, and a tap outside folds it (#496)', async ({
+  browser,
+}) => {
+  // Arrange
+  const context = await browser.newContext({
+    hasTouch: true,
+    viewport: { width: 390, height: 844 },
+    reducedMotion: 'reduce',
+  })
+  const page = await context.newPage()
+  await page.goto('/specimens/hud-panel--settings-card')
+  await expect(page.locator('html')).toHaveAttribute('data-specimen-ready', '')
+  const rest = page.locator('.cell.wide')
+  const card = rest.getByRole('group', { name: 'Settings card' })
+  const found: string[] = []
+
+  // Act
+  await rest.getByRole('button', { name: 'Settings', exact: true }).tap()
+  found.push(`tap on Settings ${(await card.isVisible()) ? 'open' : 'folded'}`)
+  await card.getByRole('switch', { name: 'Fold long lines' }).tap()
+  found.push(`tap on a switch ${(await card.isVisible()) ? 'open' : 'folded'}`)
+  await rest.getByRole('heading', { name: 'Rest' }).tap()
+  found.push(`tap outside ${(await card.isVisible()) ? 'open' : 'folded'}`)
+  await context.close()
+
+  // Assert
+  expect(found).toEqual([
+    'tap on Settings open',
+    'tap on a switch open',
+    'tap outside folded',
+  ])
+})
+
+test("in the entry page's stage, Escape folds the HUD card and the reader stays in the specimen on its settings button; the next Escape leaves the specimen (#496)", async ({
+  page,
+}) => {
+  // Arrange
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.goto(
+    '/atlas/components/hud-panel?variant=hud-panel--settings-card',
+  )
+  const frame = page.frameLocator('iframe.stage-frame')
+  const operate = page.getByRole('button', { name: 'Operate the specimen' })
+  await expect(operate).toBeAttached()
+  await operate.focus()
+  await page.keyboard.press('Enter')
+  const button = frame
+    .locator('.cell.wide')
+    .getByRole('button', { name: 'Settings', exact: true })
+  const card = frame.getByRole('group', { name: 'Settings card' })
+
+  // Act
+  await button.focus()
+  await page.keyboard.press('Enter')
+  await expect(card).toBeVisible()
+  await page.keyboard.press('Escape')
+
+  // Assert
+  await expect(card).toBeHidden()
+  await expect(button).toBeFocused()
+  await expect(page.locator('iframe.stage-frame')).not.toHaveAttribute(
+    'inert',
+    '',
+  )
+
+  // Act
+  await page.keyboard.press('Escape')
+
+  // Assert
+  await expect(operate).toBeFocused()
+  await expect(page.locator('iframe.stage-frame')).toHaveAttribute('inert', '')
 })
 
 test('disclosure--states folds smoothly over 200ms on no-preference and opens in one step under reduce (#285)', async ({

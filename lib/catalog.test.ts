@@ -780,6 +780,94 @@ test('fails on two entries with the same title', () => {
   )
 })
 
+test('fails on an other name that is the title of another entry, so that one name leads to one entry (DW1209)', () => {
+  // Arrange
+  const modalCalledDrawer: ContentFile = {
+    ...MODAL_FILE,
+    frontmatter: {
+      ...MODAL_FILE.frontmatter,
+      otherNames: ['dialog', 'drawer'],
+    },
+  }
+
+  // Act
+  const build = () =>
+    buildCatalog({
+      contentFiles: [...INDEX_FILES, DRAWER_FILE, modalCalledDrawer],
+      variantFiles: [],
+    })
+
+  // Assert
+  expect(build).toThrow(
+    '- content/atlas/components/modal.mdx, otherNames[1]: "drawer" is the name of the entry Drawer (content/atlas/components/drawer.mdx): a name leads to one entry, so remove it here, or name that entry under notTheSameAs. (DW1209)',
+  )
+})
+
+test("fails on an other name that is the plural of another entry's title, which the A to Z index would list beside it (DW1209)", () => {
+  // Arrange
+  const modalCalledDrawers: ContentFile = {
+    ...MODAL_FILE,
+    frontmatter: { ...MODAL_FILE.frontmatter, otherNames: ['Drawers'] },
+  }
+
+  // Act
+  const build = () =>
+    buildCatalog({
+      contentFiles: [...INDEX_FILES, DRAWER_FILE, modalCalledDrawers],
+      variantFiles: [],
+    })
+
+  // Assert
+  expect(build).toThrow(
+    '- content/atlas/components/modal.mdx, otherNames[0]: "Drawers" is the name of the entry Drawer (content/atlas/components/drawer.mdx): a name leads to one entry, so remove it here, or name that entry under notTheSameAs. (DW1209)',
+  )
+})
+
+test('fails on an other name that is the title of another entry with accents, which the A to Z index sorts as one name (DW1209)', () => {
+  // Arrange
+  const modalCalledDrawerWithAnAccent: ContentFile = {
+    ...MODAL_FILE,
+    frontmatter: { ...MODAL_FILE.frontmatter, otherNames: ['Dràwer'] },
+  }
+
+  // Act
+  const build = () =>
+    buildCatalog({
+      contentFiles: [
+        ...INDEX_FILES,
+        DRAWER_FILE,
+        modalCalledDrawerWithAnAccent,
+      ],
+      variantFiles: [],
+    })
+
+  // Assert
+  expect(build).toThrow(
+    '- content/atlas/components/modal.mdx, otherNames[0]: "Dràwer" is the name of the entry Drawer (content/atlas/components/drawer.mdx): a name leads to one entry, so remove it here, or name that entry under notTheSameAs. (DW1209)',
+  )
+})
+
+test('builds an entry whose other name is its own title in other letters, which leads to no other entry', () => {
+  // Arrange
+  const drawerCalledDrawers: ContentFile = {
+    ...DRAWER_FILE,
+    frontmatter: {
+      ...DRAWER_FILE.frontmatter,
+      otherNames: ['side panel', 'Drawers'],
+    },
+  }
+
+  // Act
+  const build = () =>
+    buildCatalog({
+      contentFiles: [...INDEX_FILES, drawerCalledDrawers, MODAL_FILE],
+      variantFiles: [],
+    })
+
+  // Assert
+  expect(build).not.toThrow(/DW1209/u)
+})
+
 test('fails on an entry whose title is in Title Case, naming the file, the key and the sentence case to write', () => {
   // Arrange
   const titleCaseFile: ContentFile = {
