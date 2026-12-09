@@ -211,6 +211,7 @@ test('a query line that can be read fills the form and stays as it was typed', (
   const edited = run(start, {
     type: 'line',
     text: '  "dark mode"   #dark  min-likes:5 ',
+    caret: 35,
   })
 
   // Assert
@@ -239,7 +240,11 @@ test('a query line that cannot be read keeps the form as it was and says why', (
   const start = initialSearchState()
 
   // Act
-  const edited = run(start, { type: 'line', text: 'design "focus' })
+  const edited = run(start, {
+    type: 'line',
+    text: 'design "focus',
+    caret: 13,
+  })
 
   // Assert
   expect(edited.line).toBe('design "focus')
@@ -255,10 +260,15 @@ test('fixing the line clears its error, and leaving the line writes it in its ca
   const broken = run(initialSearchState(), {
     type: 'line',
     text: 'design "focus',
+    caret: 13,
   })
 
   // Act
-  const fixed = run(broken, { type: 'line', text: 'design  "focus ring"' })
+  const fixed = run(broken, {
+    type: 'line',
+    text: 'design  "focus ring"',
+    caret: 20,
+  })
   const left = run(fixed, { type: 'line-left' })
 
   // Assert
@@ -272,6 +282,7 @@ test('leaving a line that cannot be read keeps the person’s text and the error
   const broken = run(initialSearchState(), {
     type: 'line',
     text: 'design "focus',
+    caret: 13,
   })
 
   // Act
@@ -279,6 +290,99 @@ test('leaving a line that cannot be read keeps the person’s text and the error
 
   // Assert
   expect(left).toBe(broken)
+})
+
+test('typing button OR link key by key never puts the O of a half-typed OR into the form, and ends on any of the two words', () => {
+  // Arrange
+  const emptied = run(initialSearchState(), { type: 'cleared' })
+  const line = 'button OR link'
+  const keys = [...line].map((_key, index): SearchAction => ({
+    type: 'line',
+    text: line.slice(0, index + 1),
+    caret: index + 1,
+  }))
+
+  // Act
+  const states = keys.map((_key, index) =>
+    run(emptied, ...keys.slice(0, index + 1)),
+  )
+
+  // Assert
+  expect(states.map(({ form }) => [form.all, form.any])).toEqual([
+    ['b', ''],
+    ['bu', ''],
+    ['but', ''],
+    ['butt', ''],
+    ['butto', ''],
+    ['button', ''],
+    ['button', ''],
+    ['button', ''],
+    ['button', ''],
+    ['button', ''],
+    ['', 'button l'],
+    ['', 'button li'],
+    ['', 'button lin'],
+    ['', 'button link'],
+  ])
+  expect(states.map(({ lineError }) => lineError)).toEqual(keys.map(() => null))
+  expect(states.at(-1)?.line).toBe('button OR link')
+})
+
+test('leaving the line with an OR that waits for its word says why and keeps the words before it; leaving it with a whole OR writes the bracket', () => {
+  // Arrange
+  const emptied = run(initialSearchState(), { type: 'cleared' })
+  const waiting = run(emptied, { type: 'line', text: 'button OR', caret: 9 })
+  const whole = run(emptied, {
+    type: 'line',
+    text: 'button OR link',
+    caret: 14,
+  })
+
+  // Act
+  const leftWaiting = run(waiting, { type: 'line-left' })
+  const leftWhole = run(whole, { type: 'line-left' })
+
+  // Assert
+  expect(leftWaiting.line).toBe('button OR')
+  expect(leftWaiting.lineError).toBe(
+    'Write OR between two words, like button OR link.',
+  )
+  expect(leftWaiting.form.all).toBe('button')
+  expect(leftWhole.line).toBe('(button OR link)')
+  expect(leftWhole.lineError).toBeNull()
+  expect(leftWhole.form.any).toBe('button link')
+})
+
+test('leaving the line with an O at its end reads the O as a word, since nothing more is typed', () => {
+  // Arrange
+  const emptied = run(initialSearchState(), { type: 'cleared' })
+  const typed = run(emptied, { type: 'line', text: 'button O', caret: 8 })
+
+  // Act
+  const left = run(typed, { type: 'line-left' })
+
+  // Assert
+  expect(typed.form.all).toBe('button')
+  expect(left.form.all).toBe('button O')
+  expect(left.line).toBe('button O')
+})
+
+test('leaving a line the form wrote keeps a refused field as the person typed it', () => {
+  // Arrange
+  const refused = run(initialSearchState(), {
+    type: 'field',
+    name: 'minLikes',
+    value: '-1',
+  })
+
+  // Act
+  const left = run(refused, { type: 'line-left' })
+
+  // Assert
+  expect(left.form.minLikes).toBe('-1')
+  expect(left.line).toBe(
+    'design system "focus ring" (button OR link) -modal from:@ana since:2026-01-01',
+  )
 })
 
 test('removing a chip takes its filter out of the form and the line', () => {

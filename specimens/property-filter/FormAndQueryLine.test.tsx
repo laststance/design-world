@@ -292,10 +292,11 @@ test('editing the query line fills the form in, and Enter writes the line in its
   ])
 })
 
-test('a query line that cannot be read says why under the line, marks it invalid and leaves the form as it was', async () => {
+test('a query line that cannot be read says why under the line in a polite live region, marks it invalid and leaves the form as it was', async () => {
   // Arrange
   await drawSpecimen()
   const line = field('Query line') as HTMLTextAreaElement
+  const liveBefore = container.querySelector('[aria-live="polite"]')
 
   // Act
   typeInto(line, 'design "focus')
@@ -306,13 +307,58 @@ test('a query line that cannot be read says why under the line, marks it invalid
   expect(error?.textContent).toBe(
     'A quote is never closed. Close it, or take it out. The form keeps the last line that could be read.',
   )
-  expect(line.getAttribute('aria-describedby')).toBe(
-    'query-line-hint query-line-error',
-  )
+  expect(error?.closest('[aria-live="polite"]')).toBe(liveBefore)
+  expect(liveBefore?.id).toBe('query-line-hint')
+  expect(line.getAttribute('aria-describedby')).toBe('query-line-hint')
   expect((field('All of these words') as HTMLInputElement).value).toBe(
     'design system',
   )
   expect(chipWords()).toHaveLength(7)
+})
+
+test('typing button OR link into the line key by key shows no chip of a half-typed OR and no message, and ends on one OR chip and its results', async () => {
+  // Arrange
+  await drawSpecimen()
+  press(button('Clear all'))
+  const line = field('Query line') as HTMLTextAreaElement
+  const typed = 'button OR link'
+  const chipsSeen: string[][] = []
+  const errorsSeen: string[] = []
+
+  // Act
+  // Each key adds one letter, and the caret stands after it
+  for (let length = 1; length <= typed.length; length += 1) {
+    typeInto(line, typed.slice(0, length))
+    chipsSeen.push(chipWords())
+    errorsSeen.push(
+      container.querySelector('#query-line-error')?.textContent ?? '',
+    )
+  }
+  wait(SEARCH_DELAY_MS)
+
+  // Assert
+  expect(chipsSeen).toEqual([
+    ['b'],
+    ['bu'],
+    ['but'],
+    ['butt'],
+    ['butto'],
+    ['button'],
+    ['button'],
+    ['button'],
+    ['button'],
+    ['button'],
+    ['button OR l'],
+    ['button OR li'],
+    ['button OR lin'],
+    ['button OR link'],
+  ])
+  expect(errorsSeen.filter((error) => error !== '')).toEqual([])
+  expect((field('Any of these words') as HTMLInputElement).value).toBe(
+    'button link',
+  )
+  expect((field('All of these words') as HTMLInputElement).value).toBe('')
+  expect(status()).toBe('6 results.')
 })
 
 test('fixing the line takes its error away', async () => {

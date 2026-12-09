@@ -4,7 +4,7 @@ import { EMPTY_FORM } from './filter-fields.ts'
 import type { FormValues } from './filter-fields.ts'
 import { EMPTY_QUERY, formOf, readForm } from './filter-form.ts'
 import type { Query } from './filter-form.ts'
-import { buildQueryLine, parseQueryLine } from './query-line.ts'
+import { buildQueryLine, parseQueryLine, parseTypedLine } from './query-line.ts'
 
 /**
  * Writes the form's values for a test, from only the fields it is about.
@@ -261,17 +261,208 @@ test('a bracket that is never closed and a closing bracket with no opening one a
   ])
 })
 
-test('the word OR outside brackets is refused with where it belongs', () => {
+test('a bare OR between two words asks for any of them, as the bracket does', () => {
   // Arrange
-  const line = 'button OR link'
+  const lines = ['button OR link', '(button OR link)']
+
+  // Act
+  const forms = lines.map((line) => parseQueryLine(line))
+
+  // Assert
+  expect(forms).toEqual([
+    { ok: true, form: formWith({ any: 'button link' }) },
+    { ok: true, form: formWith({ any: 'button link' }) },
+  ])
+})
+
+test('a chain of ORs is one group of any words, and the words beside the chain are still all needed', () => {
+  // Arrange
+  const lines = [
+    'a OR b OR c',
+    'design button OR link -modal',
+    'button OR link design',
+  ]
+
+  // Act
+  const forms = lines.map((line) => parseQueryLine(line))
+
+  // Assert
+  expect(forms).toEqual([
+    { ok: true, form: formWith({ any: 'a b c' }) },
+    {
+      ok: true,
+      form: formWith({ all: 'design', any: 'button link', none: 'modal' }),
+    },
+    { ok: true, form: formWith({ all: 'design', any: 'button link' }) },
+  ])
+})
+
+test('a lower-case or is a word like any other, and an OR inside quotes is a word of the phrase', () => {
+  // Arrange
+  const lines = ['button or link', '"button OR link"']
+
+  // Act
+  const forms = lines.map((line) => parseQueryLine(line))
+
+  // Assert
+  expect(forms).toEqual([
+    { ok: true, form: formWith({ all: 'button or link' }) },
+    { ok: true, form: formWith({ phrase: 'button OR link' }) },
+  ])
+})
+
+test('a bare OR group stands beside the accounts, the days and the counts', () => {
+  // Arrange
+  const line =
+    'button OR link from:@ana to:@bo since:2026-01-01 until:2026-06-30 min-likes:5'
 
   // Act
   const parsed = parseQueryLine(line)
 
   // Assert
   expect(parsed).toEqual({
+    ok: true,
+    form: formWith({
+      any: 'button link',
+      from: '@ana',
+      to: '@bo',
+      since: '2026-01-01',
+      until: '2026-06-30',
+      minLikes: '5',
+    }),
+  })
+})
+
+test('an OR with no word on one side of it is refused with the shape to write', () => {
+  // Arrange
+  const lines = [
+    'OR link',
+    'button OR',
+    'OR',
+    'button OR OR link',
+    'button OR -modal',
+    'from:@ana OR link',
+    '"focus ring" OR link',
+    '#a11y OR link',
+    'a OR b c OR',
+  ]
+
+  // Act
+  const messages = lines.map((line) => parseQueryLine(line))
+
+  // Assert
+  expect(messages).toEqual(
+    lines.map(() => ({
+      ok: false,
+      message: 'Write OR between two words, like button OR link.',
+    })),
+  )
+})
+
+test('a second group of OR words, bare or in brackets, is refused because the form has one place for them', () => {
+  // Arrange
+  const lines = ['a OR b c OR d', '(a OR b) c OR d', 'a OR b (c OR d)']
+
+  // Act
+  const messages = lines.map((line) => parseQueryLine(line))
+
+  // Assert
+  expect(messages).toEqual(
+    lines.map(() => ({
+      ok: false,
+      message: 'Only one group of OR words fits the form.',
+    })),
+  )
+})
+
+test('a line with a bare OR, read and written again, gives the bracket and the same fields, beside every other kind of piece', () => {
+  // Arrange
+  const lines = [
+    'button OR link',
+    'a OR b OR c',
+    'design button OR link -modal',
+    'button OR link design',
+    'button OR link from:@ana to:@bo since:2026-01-01 until:2026-06-30 min-likes:5',
+  ]
+
+  // Act
+  const written = lines.map((line) =>
+    buildQueryLine(readForm(formOfLine(line)).query),
+  )
+  const readAgain = written.map((line) => formOfLine(line))
+
+  // Assert
+  expect(written).toEqual([
+    '(button OR link)',
+    '(a OR b OR c)',
+    'design (button OR link) -modal',
+    'design (button OR link)',
+    '(button OR link) from:@ana to:@bo min-likes:5 since:2026-01-01 until:2026-06-30',
+  ])
+  expect(readAgain).toEqual(lines.map((line) => formOfLine(line)))
+})
+
+test('while the line is typed, an OR still being typed at the caret waits and the rest of the line is read', () => {
+  // Arrange
+  const typed: readonly (readonly [string, number])[] = [
+    ['button O', 8],
+    ['button OR', 9],
+    ['button OR ', 10],
+    ['button OR O', 11],
+    ['O', 1],
+    ['button O from:@ana', 8],
+    ['button OR l', 11],
+  ]
+
+  // Act
+  const forms = typed.map(([text, caret]) => parseTypedLine(text, caret))
+
+  // Assert
+  expect(forms).toEqual([
+    { ok: true, form: formWith({ all: 'button' }) },
+    { ok: true, form: formWith({ all: 'button' }) },
+    { ok: true, form: formWith({ all: 'button' }) },
+    { ok: true, form: formWith({ all: 'button' }) },
+    { ok: true, form: EMPTY_FORM },
+    { ok: true, form: formWith({ all: 'button', from: '@ana' }) },
+    { ok: true, form: formWith({ any: 'button l' }) },
+  ])
+})
+
+test('while the line is typed, an O with a space after it, a longer word, an O inside quotes and an OR with a word after it are read at once', () => {
+  // Arrange
+  const typed: readonly (readonly [string, number])[] = [
+    ['button O ', 9],
+    ['button ORDER', 12],
+    ['"focus O ring"', 8],
+    ['button OR link', 9],
+    ['button OR link', 14],
+  ]
+
+  // Act
+  const forms = typed.map(([text, caret]) => parseTypedLine(text, caret))
+
+  // Assert
+  expect(forms).toEqual([
+    { ok: true, form: formWith({ all: 'button O' }) },
+    { ok: true, form: formWith({ all: 'button ORDER' }) },
+    { ok: true, form: formWith({ phrase: 'focus O ring' }) },
+    { ok: true, form: formWith({ any: 'button link' }) },
+    { ok: true, form: formWith({ any: 'button link' }) },
+  ])
+})
+
+test('while the line is typed, a line that cannot be read for another reason still says why', () => {
+  // Arrange
+  const text = 'design "focus O'
+
+  // Act
+  const parsed = parseTypedLine(text, text.length)
+
+  // Assert
+  expect(parsed).toEqual({
     ok: false,
-    message: 'OR belongs inside brackets, like (button OR link).',
+    message: 'A quote is never closed. Close it, or take it out.',
   })
 })
 
@@ -299,7 +490,7 @@ test('a bracket that does not alternate words with OR, and a second bracket, are
       message:
         'Write words with OR between them inside the brackets, like (button OR link).',
     },
-    { ok: false, message: 'Only one bracket of OR words fits the form.' },
+    { ok: false, message: 'Only one group of OR words fits the form.' },
   ])
 })
 
