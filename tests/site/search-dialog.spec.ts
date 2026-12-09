@@ -93,28 +93,44 @@ function roomInside(
 }
 
 /**
- * Lists the chips of the dialog that a box of filter chips shows cut: a chip that the box's top edge crosses, or that
- * the start of the box's fade crosses. A chip that lies wholly above the fade is whole, one that lies wholly inside
- * the fade is the faded top of the next row, and one scrolled out of the box is not shown.
+ * Reads the dialog's row of filter chips as a reader sees it: whether its chips stand on one line, whether a chip lies
+ * past the row's end (under its fade or beyond it), and whether the last chip ends clear of the fade, which is the row's
+ * last item and stands after the last chip once the row is at its end.
  *
- * @param box - The box of filter chips.
- * @returns The labels of the cut chips; none when every row the box shows is whole.
+ * @param row - The row of filter chips.
+ * @returns The row's chips' heights and lines, whether more lies beyond its end, and whether the last chip is clear of
+ * the fade.
  */
-function cutChipsOf(box: Element): string[] {
-  const style = getComputedStyle(box)
-  const edge = box.getBoundingClientRect()
-  const top = edge.top + Number.parseFloat(style.borderTopWidth)
+function chipRowOf(row: Element): {
+  heights: number[]
+  lines: number
+  hasMoreBeyond: boolean
+  isLastChipClearOfTheFade: boolean
+} {
+  const chips = [...row.querySelectorAll('button')]
+  const box = row.getBoundingClientRect()
+  const style = getComputedStyle(row)
+  // The fade stands at the end of the row's content, inside its border and padding, once the row is at its end
+  const end =
+    box.right -
+    Number.parseFloat(style.borderRightWidth) -
+    Number.parseFloat(style.paddingRight)
   const fadeStart =
-    edge.bottom - Number.parseFloat(style.getPropertyValue('--search-fade'))
-  return [...box.querySelectorAll('button')]
-    .filter((chip) => {
-      const { top: chipTop, bottom: chipBottom } = chip.getBoundingClientRect()
-      const crossesTheTop = chipTop < top - 0.5 && chipBottom > top + 0.5
-      const crossesTheFade =
-        chipTop < fadeStart - 0.5 && chipBottom > fadeStart + 0.5
-      return crossesTheTop || crossesTheFade
-    })
-    .map((chip) => chip.textContent ?? '')
+    end - Number.parseFloat(getComputedStyle(row, '::after').width)
+  const last = chips.at(-1)?.getBoundingClientRect()
+  return {
+    heights: [
+      ...new Set(chips.map((chip) => chip.getBoundingClientRect().height)),
+    ],
+    lines: new Set(
+      chips.map((chip) => Math.round(chip.getBoundingClientRect().top)),
+    ).size,
+    hasMoreBeyond: chips.some(
+      (chip) => chip.getBoundingClientRect().right > fadeStart + 0.5,
+    ),
+    isLastChipClearOfTheFade:
+      last !== undefined && last.right <= fadeStart + 0.5,
+  }
 }
 
 // The meaning layer arrives some moments after the dialog first opens and puts the list on screen in another order, in
@@ -689,7 +705,7 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     await expect(hints).toBeVisible()
   })
 
-  test('under a mouse the chips wrap into the strip of the dialog and are not a row that scrolls sideways', async ({
+  test('under a mouse the chips are one row that moves sideways, as under a finger, and not a box of rows that scrolls down', async ({
     page,
   }) => {
     // Arrange
@@ -704,10 +720,15 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     const row = await chips.evaluate((element) => ({
       wrap: getComputedStyle(element).flexWrap,
       overflowX: getComputedStyle(element).overflowX,
+      overflowY: getComputedStyle(element).overflowY,
     }))
 
     // Assert
-    expect(row).toEqual({ wrap: 'wrap', overflowX: 'hidden' })
+    expect(row).toEqual({
+      wrap: 'nowrap',
+      overflowX: 'auto',
+      overflowY: 'hidden',
+    })
   })
 
   // Each window of a mouse, and in it each state of the dialog, as a test of its own so that the one that fails names itself
@@ -785,82 +806,49 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     expect(heights).toEqual([40])
   })
 
-  test('with a mouse the filter chips are 40px, and their box shows whole rows only: none is cut at its top or at the start of its fade, at rest, after the wheel and at its end', async ({
+  // protects=every area of an answer is in reach of a mouse and none hides with no sign (#537: a box of two rows cut its
+  // third through the words and hid UX, Devices and Pages); fails_when=the chips wrap into rows again, the row loses its
+  // fade while more lies beyond, the wheel no longer moves it, or the fade covers the last chip at the end;
+  // no_claim=a finger's row, which the phone's tests read
+  test('with a mouse at 1280 px the filter chips are one row of 40px whose end fades while more chips lie beyond, and the wheel brings in the last chip, clear of the fade', async ({
     page,
   }) => {
     // Arrange
+    await page.setViewportSize({ width: 1280, height: 720 })
     await page.goto('/')
     await page.keyboard.press('Control+k')
     const dialog = page.getByRole('dialog', { name: 'Search Design World' })
-
-    // Act
-    // "a" is in nearly every page, so that its chips fill more rows than the box shows
+    // "a" is in nearly every page, so that its chips are more than the row shows
     await dialog.getByRole('combobox').fill('a')
     const chips = dialog.locator('[data-blume-search-filters]')
     await expect(chips.getByRole('button').first()).toBeVisible()
-    const atRest = await chips.evaluate((box) => ({
-      heights: [
-        ...new Set(
-          [...box.querySelectorAll('button')].map(
-            (chip) => chip.getBoundingClientRect().height,
-          ),
-        ),
-      ],
-      rows: new Set(
-        [...box.querySelectorAll('button')].map((chip) =>
-          Math.round(chip.getBoundingClientRect().top - box.scrollTop),
-        ),
-      ).size,
-      scrolls: box.scrollHeight > box.clientHeight,
-      mask: getComputedStyle(box).maskImage,
-      // The first row stands 8px under the box's rule, and the box is two rows, the room under them and the fade high
-      firstChipFromTheRule: Math.round(
-        (box.querySelector('button')?.getBoundingClientRect().top ?? 0) -
-          box.getBoundingClientRect().top -
-          Number.parseFloat(getComputedStyle(box).borderTopWidth),
-      ),
-      boxHeight: Math.round(box.getBoundingClientRect().height),
-    }))
-    const cutAtRest = await chips.evaluate(cutChipsOf)
+
+    // Act
+    const atRest = await chips.evaluate(chipRowOf)
     await chips.hover()
-    await page.mouse.wheel(0, 60)
-    // The box rests on a row after the wheel, never between two
-    await expect
-      .poll(async () => chips.evaluate((box) => box.scrollTop))
-      .toBeGreaterThan(0)
-    await expect.poll(async () => chips.evaluate(cutChipsOf)).toEqual([])
     await page.mouse.wheel(0, 2000)
     await expect
       .poll(async () =>
         chips.evaluate(
-          (box) => box.scrollHeight - box.clientHeight - box.scrollTop,
+          (row) => row.scrollWidth - row.clientWidth - row.scrollLeft,
         ),
       )
       .toBeLessThan(1)
-    const cutAtTheEnd = await chips.evaluate(cutChipsOf)
-    const lastChipEndsAboveTheFade = await chips.evaluate((box) => {
-      const fadeStart =
-        box.getBoundingClientRect().bottom -
-        Number.parseFloat(
-          getComputedStyle(box).getPropertyValue('--search-fade'),
-        )
-      const last = [...box.querySelectorAll('button')].at(-1)
-      return (
-        (last?.getBoundingClientRect().bottom ?? Infinity) <= fadeStart + 0.5
-      )
-    })
+    const atTheEnd = await chips.evaluate(chipRowOf)
 
     // Assert
-    expect(atRest.heights).toEqual([40])
-    expect(atRest.firstChipFromTheRule).toBe(8)
-    expect(atRest.boxHeight).toBe(117)
-    // More rows of chips than the box shows: it scrolls, and it ends in a fade
-    expect(atRest.rows).toBeGreaterThan(2)
-    expect(atRest.scrolls).toBe(true)
-    expect(atRest.mask).toContain('linear-gradient')
-    expect(cutAtRest).toEqual([])
-    expect(cutAtTheEnd).toEqual([])
-    expect(lastChipEndsAboveTheFade).toBe(true)
+    expect(atRest).toEqual({
+      heights: [40],
+      lines: 1,
+      hasMoreBeyond: true,
+      isLastChipClearOfTheFade: false,
+    })
+    expect(atTheEnd).toEqual({
+      heights: [40],
+      lines: 1,
+      hasMoreBeyond: false,
+      isLastChipClearOfTheFade: true,
+    })
   })
 
   test('with a mouse a word with results shows at least six whole rows above the fade of the list in a window of 1280 by 800', async ({
@@ -1785,6 +1773,46 @@ for (const screen of [
 
       // Assert
       await expect(dialog.locator('kbd:visible')).toHaveCount(0)
+    })
+
+    // protects=on a touch screen every area of an answer is in reach and the row says that more lies beyond (#537);
+    // fails_when=the row loses its fade while chips lie past its end, or the fade still covers the last chip at the end;
+    // no_claim=how a finger moves the row, which the browser does
+    test(`on ${screen.name} the row of chips fades at its end while more lie beyond, and at its end the last chip stands clear of the fade`, async ({
+      page,
+    }) => {
+      // Arrange
+      await page.goto('/')
+      await page
+        .locator('[data-blume-header]')
+        .getByRole('button', { name: 'Search' })
+        .tap()
+      const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+      // "a" is in nearly every page, so that its chips are more than the row shows
+      await dialog.getByRole('combobox').fill('a')
+      const chips = dialog.locator('[data-blume-search-filters]')
+      await expect(chips.getByRole('button').first()).toBeVisible()
+
+      // Act
+      const atRest = await chips.evaluate(chipRowOf)
+      await chips.evaluate((row) => {
+        row.scrollTo({ left: row.scrollWidth, behavior: 'instant' })
+      })
+      const atTheEnd = await chips.evaluate(chipRowOf)
+
+      // Assert
+      expect(atRest).toEqual({
+        heights: [44],
+        lines: 1,
+        hasMoreBeyond: true,
+        isLastChipClearOfTheFade: false,
+      })
+      expect(atTheEnd).toEqual({
+        heights: [44],
+        lines: 1,
+        hasMoreBeyond: false,
+        isLastChipClearOfTheFade: true,
+      })
     })
   })
 }

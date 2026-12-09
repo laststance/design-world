@@ -10,7 +10,7 @@
    top. */
 [data-blume-nav-drawer] {
   --tree-row: var(--hit-mouse);
-  scroll-padding-block-start: calc(2 * var(--tree-row) + var(--space-16));
+  scroll-padding-block-start: calc(2 * var(--tree-row));
 }
 
 /* A row and a group's summary are one height: 40px with a mouse (`--hit-mouse`), where a finger has 48px below. A row is
@@ -60,14 +60,15 @@
   top: var(--tree-row);
 }
 
-/* Dissolve scrolled entry rows cleanly beneath the sticky area heading instead of hard-clipping mid-glyph. */
-[data-blume-nav-tree] details details[open] > summary.blume-nav-summary::after {
-  position: absolute;
-  inset: 100% 0 auto;
-  height: var(--space-16);
-  background: linear-gradient(to bottom, var(--bg), transparent);
-  pointer-events: none;
-  content: '';
+/* A row whose words the stuck names cut in two is not drawn, so that the tree shows whole rows under its names however
+   it was scrolled: a row cut through its letters showed the foot of its words under the area's name, and a fade of 16px
+   under the name only dimmed them (`v1-dr-12`, #526). `components/tree-scroll.ts` marks such a row on each scroll; it
+   keeps its place and its size, and only the band of the row under the names is empty. It stays in the page for the
+   keyboard and a screen reader (`visibility: hidden` would take it out of both, and the Tab key would pass it by), and
+   a press on its band still opens it, as it did while the row was drawn there (`tests/walk/press.spec.ts`: a press
+   reaches every row the window holds). A row that has the keyboard stands above the names (below) and is drawn. */
+[data-blume-nav-tree] [data-cut-by-names]:not(:focus-visible) {
+  opacity: 0;
 }
 
 [data-blume-nav-tree] details details details > summary.blume-nav-summary {

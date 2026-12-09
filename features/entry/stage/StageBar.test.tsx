@@ -81,6 +81,7 @@ function mountBar(
     act(() => {
       root.render(
         <StageBar
+          isFrameLoading={false}
           isTreeShown={false}
           onSelect={onSelect}
           onToggleTree={vi.fn()}

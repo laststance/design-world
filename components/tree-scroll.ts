@@ -4,6 +4,24 @@ const CURRENT_ROW = '[data-blume-nav-drawer] a[aria-current="page"]'
 /** The page tree's panel, which is the sidebar from 64rem and the menu below it. */
 const TREE_PANEL = '[data-blume-nav-drawer]'
 
+/** The rows of a copy of the page tree that scroll under its stuck names: the links to pages and the names of groups. */
+const TREE_ROWS = 'a.blume-nav-link, summary.blume-nav-summary'
+
+/** The two copies of the page tree: the sidebar's, and the menu's below 64rem, each in a box of its own. */
+const TREE_COPY = '[data-blume-nav-tree] > div'
+
+/**
+ * The mark of a row whose words the stuck names cut in two (`components/page-tree.css` does not draw such a row): a
+ * row cut through its letters showed the foot of its words under the area's name (`v1-dr-12`, #526).
+ */
+const CUT_ROW_MARK = 'data-cut-by-names'
+
+/** How far below a scroller's top a row is looked at for a cut: the two names that can stick and one row under them. */
+const ROWS_UNDER_THE_NAMES = 3
+
+/** A fraction of a pixel: a row's words that meet the names' foot to within it touch it, and are not cut. */
+const EDGE_TOLERANCE_PX = 0.5
+
 /** The Astro router's event that fires while the old page is still the one on screen, just before the new one replaces it. */
 const BEFORE_SWAP_EVENT = 'astro:before-swap'
 
@@ -161,6 +179,87 @@ function stuckNamesHeight(row: Element): number {
 }
 
 /**
+ * Tells whether the foot of the stuck names cuts a row's words in two: the words begin above it and end below it, so
+ * that the names hide their top and the rest shows under them. Words wholly under the names are hidden, and words wholly
+ * below them are whole.
+ *
+ * {@link markRowsCutByNames} calls it for each row near the top of the tree's scroller.
+ *
+ * @param words - The span of the row's words in the window.
+ * @param edge - Where the stuck names end, in the window.
+ * @returns Whether the names cut the words.
+ *
+ * @example
+ * ```ts
+ * isCutByNames({ top: 72, bottom: 92 }, 144) // => false, wholly under the names
+ * isCutByNames({ top: 136, bottom: 156 }, 144) // => true
+ * isCutByNames({ top: 154, bottom: 174 }, 144) // => false, whole below them
+ * ```
+ */
+export function isCutByNames(words: VerticalSpan, edge: number): boolean {
+  return (
+    words.top < edge - EDGE_TOLERANCE_PX &&
+    words.bottom > edge + EDGE_TOLERANCE_PX
+  )
+}
+
+/**
+ * Finds where a row's words stand: a page's link holds its words itself, and a group's name holds them in its first
+ * part, beside the chevron.
+ *
+ * @param row - A row, or a group's name, of the page tree.
+ * @returns The span of the words' box in the window.
+ */
+function wordsOf(row: Element): VerticalSpan {
+  const words = row.tagName === 'SUMMARY' ? (row.firstElementChild ?? row) : row
+  const range = row.ownerDocument.createRange()
+  range.selectNodeContents(words)
+  const { top, bottom } = range.getBoundingClientRect()
+  return { top, bottom }
+}
+
+/**
+ * Marks each row of the page's trees whose words the stuck names cut in two, and unmarks the rest, so that the tree
+ * shows whole rows under its names however it was scrolled: by the wheel, a finger, the keyboard, Blume's script that
+ * centres the page's row, or the site's own (`v1-dr-12`, #526). A row's place changes nothing: only whether it is drawn.
+ * A row that has the keyboard stands above the names and is never cut (`components/page-tree.css`).
+ *
+ * {@link installTreeScroll} calls it on each scroll of a tree, after its own scrolls, when a group opens or closes and
+ * when the window changes size.
+ *
+ * @param root - The page.
+ */
+function markRowsCutByNames(root: Document): void {
+  // Each copy of the tree: the sidebar's, and the menu's
+  for (const copy of root.querySelectorAll(TREE_COPY)) {
+    const rows = [...copy.querySelectorAll(TREE_ROWS)]
+    const [firstRow] = rows
+    const scroller = firstRow ? scrollerOf(firstRow) : null
+    // A copy that nothing scrolls has no row under a stuck name
+    if (!scroller) {
+      // Each row of such a copy is whole
+      for (const row of rows) {
+        row.toggleAttribute(CUT_ROW_MARK, false)
+      }
+      continue
+    }
+    const top = scroller.getBoundingClientRect().top
+    // Each row: one that reaches into the band under the scroller's top may lie under the names, the others do not
+    for (const row of rows) {
+      const box = row.getBoundingClientRect()
+      const isInTheBand =
+        box.height > 0 &&
+        box.bottom > top &&
+        box.top < top + ROWS_UNDER_THE_NAMES * box.height
+      row.toggleAttribute(
+        CUT_ROW_MARK,
+        isInTheBand && isCutByNames(wordsOf(row), top + stuckNamesHeight(row)),
+      )
+    }
+  }
+}
+
+/**
  * Scrolls the tree's scroller so that a row stands in view under the stuck names.
  *
  * @param row - A row, or a group's name, of the page tree.
@@ -295,7 +394,8 @@ function keepNameInView(group: HTMLDetailsElement): void {
 /**
  * Makes the page tree scroll to where the reader is: the page's row in view under its stuck names, on load and after a
  * change of page, the rows of the tree where they stood in the window across a change of page, and the name of a group
- * that closes in view.
+ * that closes in view; and keeps every row the stuck names would cut through its words out of sight
+ * ({@link markRowsCutByNames}).
  *
  * {@link SiteHeader} runs it once per page load from its bundled script, next to the menu's toggle.
  *
@@ -312,8 +412,37 @@ export function installTreeScroll(browserWindow: Window): () => void {
   const listeners = new AbortController()
   /** Where the tree stood in the window as the page on screen was leaving; `null` between two changes of page. */
   let placeOfLeavingTree: TreePlace | null = null
+  /** The frame on which the cut rows are marked again, while one is asked for. */
+  let markFrame: number | null = null
+  const markCutRows = (): void => {
+    // One marking a frame, however many scrolls the frame saw
+    if (markFrame !== null) {
+      return
+    }
+    markFrame = browserWindow.requestAnimationFrame(() => {
+      markFrame = null
+      markRowsCutByNames(document)
+    })
+  }
   // Blume's own script has centred the row in the sidebar by now; this puts it below the stuck names too
   revealCurrentRow(document)
+  markRowsCutByNames(document)
+  document.addEventListener(
+    'scroll',
+    (event) => {
+      // Only a box of the tree's panel moves rows under its names: the sidebar itself, or the menu's tree box
+      if (
+        event.target instanceof Element &&
+        event.target.closest(TREE_PANEL) !== null
+      ) {
+        markCutRows()
+      }
+    },
+    { capture: true, passive: true, signal: listeners.signal },
+  )
+  browserWindow.addEventListener('resize', markCutRows, {
+    signal: listeners.signal,
+  })
   document.addEventListener(
     BEFORE_SWAP_EVENT,
     () => {
@@ -330,6 +459,7 @@ export function installTreeScroll(browserWindow: Window): () => void {
       }
       placeOfLeavingTree = null
       revealCurrentRow(document)
+      markRowsCutByNames(document)
     },
     { signal: listeners.signal },
   )
@@ -345,10 +475,18 @@ export function installTreeScroll(browserWindow: Window): () => void {
       ) {
         keepNameInView(group)
       }
+      // A group that opens or closes moves the rows under it
+      if (group instanceof HTMLDetailsElement && group.closest(TREE_PANEL)) {
+        markCutRows()
+      }
     },
     { capture: true, signal: listeners.signal },
   )
   return (): void => {
     listeners.abort()
+    // A marking still asked for goes with the listeners
+    if (markFrame !== null) {
+      browserWindow.cancelAnimationFrame(markFrame)
+    }
   }
 }

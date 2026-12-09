@@ -1,11 +1,17 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react'
 import type { RefObject } from 'react'
 
 import { pagePath } from '../../../lib/page-moves.ts'
+import { moveRowByWheel } from '../../../lib/sideways-wheel.ts'
 
 import {
   focusAfterStepGone,
-  scrollLeftAfterWheel,
   scrollLeftForStep,
   scrollLeftToReveal,
   tabsOutOfSight,
@@ -110,45 +116,51 @@ export function useSelectedVariant(
 
 /**
  * Measures an element's width and follows it as the window is resized, so that the stage's scale follows its own
- * width.
+ * width, except while the stage's frame loads its specimen page.
+ *
+ * While a page of a frame loads its style sheet, Firefox lays that page out early on every turn of every
+ * `ResizeObserver` of the page that frames it, and says "Layout was forced before the page was fully loaded" for it
+ * (#542). The observer is let go for that time, in the commit that adds the frame and before the browser draws again,
+ * and the frame is made only once the width is known ({@link useStageFrame}), so that its size does not change after it
+ * has loaded. A new observer reports the width at once when the frame has loaded.
  *
  * The stage calls it while it renders and attaches the returned ref to its view.
  *
- * @returns The ref callback to attach, and the width in CSS pixels (`null` until measured).
+ * @param isPaused - Whether the stage's frame is loading: no width is followed meanwhile, and the last one stands.
+ * @param onWidth - Takes each width the element reports, in CSS pixels.
+ * @returns The ref callback to attach.
  *
  * @example
  * ```tsx
- * const [measure, widthPx] = useElementWidth()
+ * const [widthPx, setWidthPx] = useState<number | null>(null)
+ * const measure = useElementWidth(frame.state.phase === 'loading', setWidthPx)
  * <div ref={measure} />
  * ```
  */
-export function useElementWidth(): readonly [
-  (element: HTMLElement | null) => () => void,
-  number | null,
-] {
-  const [widthPx, setWidthPx] = useState<number | null>(null)
-  // Made once, so that React attaches the ref once rather than on every render
-  const [measure] = useState(
-    () =>
-      (element: HTMLElement | null): (() => void) => {
-        const observer = new ResizeObserver((entries) => {
-          // One element is observed, so the last entry is its latest size
-          const entry = entries.at(-1)
-          // A report with no entry has no size to take, so the width stays as it was
-          if (entry) {
-            setWidthPx(entry.contentRect.width)
-          }
-        })
-        // React hands the element when it attaches the ref
-        if (element) {
-          observer.observe(element)
-        }
-        return (): void => {
-          observer.disconnect()
-        }
-      },
-  )
-  return [measure, widthPx]
+export function useElementWidth(
+  isPaused: boolean,
+  onWidth: (widthPx: number) => void,
+): (element: HTMLElement | null) => void {
+  const [element, setElement] = useState<HTMLElement | null>(null)
+  useLayoutEffect(() => {
+    // No element to follow yet, or a frame that loads: no observer runs
+    if (element === null || isPaused) {
+      return undefined
+    }
+    const observer = new ResizeObserver((entries) => {
+      // One element is observed, so the last entry is its latest size
+      const entry = entries.at(-1)
+      // A report with no entry has no size to take, so the width stays as it was
+      if (entry) {
+        onWidth(entry.contentRect.width)
+      }
+    })
+    observer.observe(element)
+    return (): void => {
+      observer.disconnect()
+    }
+  }, [element, isPaused, onWidth])
+  return setElement
 }
 
 /**
@@ -184,24 +196,31 @@ interface ScrollingTabs {
  * follow the scroll position, which changes many times a second, and nothing React draws depends on them. The counts
  * are state that changes only when a count does. A track whose tabs all fit is marked on neither side.
  *
+ * A change of the track's own width is followed with a `ResizeObserver`, which is let go while the stage's frame loads
+ * its specimen page, as {@link useElementWidth} says why: the marks are taken again when it comes back.
+ *
  * @param track - The ref of the track, a scroll box whose children are the tabs.
  * @param selectedId - The id of the variant on the stage, whose tab is `[data-variant-tab]`.
+ * @param isPaused - Whether the stage's frame is loading: the track's width is not followed meanwhile.
  * @returns The counts the steps show, and what a press on a step does.
  *
  * @example
  * ```tsx
  * const tabList = useRef<HTMLDivElement>(null)
- * const { counts, step } = useScrollingTabs(tabList, selected.id)
+ * const { counts, step } = useScrollingTabs(tabList, selected.id, frame.state.phase === 'loading')
  * ```
  */
 export function useScrollingTabs(
   track: RefObject<HTMLElement | null>,
   selectedId: string,
+  isPaused: boolean,
 ): ScrollingTabs {
   const [counts, setCounts] = useState<TabsOutOfSight>({
     before: 0,
     after: 0,
   })
+  // How the track is marked, once the tab list is on the page: the observer of its width calls it too
+  const markTrack = useRef<() => void>(() => undefined)
   // The marks follow the scroll position and the track's own width, which a turn of the phone changes
   useEffect(() => {
     const element = track.current
@@ -265,30 +284,34 @@ export function useScrollingTabs(
     }
     // A wheel that runs up and down moves the row sideways while it can; at an end the page scrolls on
     const onWheel = (event: WheelEvent): void => {
-      // A pinch (the browser sends it as a wheel with the control key) is the page's zoom
-      if (event.ctrlKey) {
-        return
-      }
-      const left = scrollLeftAfterWheel(element, event)
-      // The row cannot move that way, or the wheel runs along it: the browser does what it does
-      if (left === null) {
-        return
-      }
-      event.preventDefault()
-      element.scrollTo({ left, behavior: 'instant' })
+      moveRowByWheel(element, event)
     }
+    markTrack.current = mark
     mark()
     element.addEventListener('scroll', mark, { passive: true })
     // Not passive: a wheel that moves the row must keep the page from moving too
     element.addEventListener('wheel', onWheel, { passive: false })
-    const observer = new ResizeObserver(mark)
-    observer.observe(element)
     return (): void => {
+      markTrack.current = (): void => undefined
       element.removeEventListener('scroll', mark)
       element.removeEventListener('wheel', onWheel)
-      observer.disconnect()
     }
   }, [track])
+  // A change of the track's own width is a new measure, but no observer runs while the stage's frame loads (#542)
+  useLayoutEffect(() => {
+    const element = track.current
+    // No tab list on the page, or a frame that loads: nothing is observed (a new observer reports the width at once)
+    if (element === null || isPaused) {
+      return undefined
+    }
+    const observer = new ResizeObserver(() => {
+      markTrack.current()
+    })
+    observer.observe(element)
+    return (): void => {
+      observer.disconnect()
+    }
+  }, [track, isPaused])
   // The variant on the stage is in view: its tab may lie past the edge of the track
   useEffect(() => {
     const element = track.current

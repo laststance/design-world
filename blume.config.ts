@@ -313,14 +313,20 @@ const buildSteps: AstroIntegration = {
         ),
         prerender: true,
       })
+      // The site's icon as a file, for the browsers, crawlers and tools that ask for it at this address (#541)
+      injectRoute({
+        pattern: '/favicon.ico',
+        entrypoint: projectFile('./features/site-icon/favicon-endpoint.ts'),
+        prerender: true,
+      })
       injectRoute({
         pattern: '/stills/[id].png',
         entrypoint: projectFile('./features/variant-files/still-endpoint.ts'),
         prerender: true,
       })
       // The two front doors: a route of its own outranks Blume's page at the address, which stays for the copy, the
-      // search record and the card. They are mounted here and not as files of `pages/`, because Blume draws the card of
-      // a page it finds there from the site's one subtitle, and the card of a content page from the page's own sentence.
+      // search record and the card, drawn from the page's own sentence (as for every page of `pages/` that stands in
+      // for a content page: the patch of Blume's card endpoint, #535).
       injectRoute({
         pattern: '/',
         entrypoint: projectFile('./pages/_front-doors/index.astro'),

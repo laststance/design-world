@@ -113,13 +113,27 @@ test('the list takes the dialog whole width while the preview has nothing in it,
   expect(pane).toEqual(['display: none'])
 })
 
-test('on a finger the chips are one row of 44px that moves sideways and fades out at its end', () => {
+// protects=the dialog's chips are one row that moves sideways under every pointer, with a fade at its end while more
+// lie beyond, and no box of rows that cuts its third row (#537); fails_when=the row wraps into a box again, or loses its
+// fade; no_claim=what the browser draws, which tests/site/search-dialog.spec.ts measures
+test('the chips are one row that moves sideways and fades out at its end, 40px under a mouse and 44px under a finger', () => {
   // Arrange
-  const touch = '@media (any-pointer: coarse)'
+  const finger = '@media (any-pointer: coarse)'
 
   // Act
-  const row = dialogDeclarations('[data-blume-search-filters]', touch)
-  const fade = dialogDeclarations('[data-blume-search-filters]::after', touch)
+  const row = dialogDeclarations('[data-blume-search-filters]')
+  const chip = dialogDeclarations('[data-blume-search-filters] button')
+  const fingerChip = dialogDeclarations(
+    '[data-blume-search-filters] button',
+    finger,
+  )
+  const fade = dialogDeclarations('[data-blume-search-filters]::after')
+  const mouseRules = ownStyleRules().filter(
+    (rule) =>
+      rule.file === 'components/search-dialog.css' &&
+      rule.selector.startsWith('[data-blume-search-filters]') &&
+      rule.conditions.includes('@media not (any-pointer: coarse)'),
+  )
 
   // Assert
   expect(row).toEqual([
@@ -127,37 +141,21 @@ test('on a finger the chips are one row of 44px that moves sideways and fades ou
     'max-height: none',
     'overflow-x: auto',
     'overflow-y: hidden',
+    'scroll-padding-inline: var(--space-32)',
   ])
+  expect(chip).toEqual([
+    'flex-shrink: 0',
+    'min-height: var(--hit-mouse)',
+    'padding-inline: var(--space-14)',
+  ])
+  expect(fingerChip).toEqual(['min-height: 44px'])
   expect(fade).toContain('position: sticky')
+  expect(fade).toContain('inset-inline-end: 0')
   expect(fade).toContain(
     'background: linear-gradient(to right, transparent, var(--s2))',
   )
-})
-
-test('with no touch screen the filter chips are 40px, the mouse’s target, and wrap in a box of whole rows that rests on a row and fades out at its foot', () => {
-  // Arrange
-  const mouse = '@media not (any-pointer: coarse)'
-
-  // Act
-  const box = dialogDeclarations('[data-blume-search-filters]', mouse)
-  const chip = dialogDeclarations('[data-blume-search-filters] button', mouse)
-
-  // Assert
-  // The box is as high as its rows of 40px with the 8px above each, and no padding stands above its first row
-  expect(box).toContain(
-    'max-height: calc( var(--search-chip-rows) * (var(--hit-mouse) + var(--space-8)) )',
-  )
-  expect(box).toContain(
-    'padding-block: 0 calc(var(--search-fade) + var(--space-8))',
-  )
-  expect(box).toContain('scroll-padding-block-start: var(--space-8)')
-  expect(box).toContain('scroll-snap-type: y mandatory')
-  expect(box).toContain(
-    'mask-image: linear-gradient( to bottom, var(--bg) calc(100% - var(--search-fade)), transparent )',
-  )
-  expect(chip).toContain('min-height: var(--hit-mouse)')
-  expect(chip).toContain('margin-block-start: var(--space-8)')
-  expect(chip).toContain('scroll-snap-align: start')
+  // No rule of a mouse's own wraps the chips into a box again
+  expect(mouseRules).toEqual([])
 })
 
 test('the field and every row of the list are 40px, the mouse’s target, and a finger’s 44px stands under any-pointer: coarse', () => {
@@ -202,8 +200,6 @@ test('the dialog takes its height from the window where a mouse is the main poin
   // Assert
   expect(tokens).toContain('--search-dialog-height: 48rem')
   expect(tokens).toContain('--search-dialog-share: 94dvh')
-  expect(tokens).toContain('--search-chip-rows: 2')
-  expect(tokens).toContain('--search-fade: var(--space-12)')
   expect(height).toEqual([
     'height: min(var(--search-dialog-height), var(--search-dialog-share))',
   ])
@@ -211,7 +207,7 @@ test('the dialog takes its height from the window where a mouse is the main poin
   expect(allHeights).toEqual([`${wide} [data-blume-search-dialog]`])
 })
 
-test('DESIGN.md lists the four sizes of the dialog with the values its style sheet declares', () => {
+test('DESIGN.md lists the two sizes of the dialog with the values its style sheet declares', () => {
   // Arrange
   const designFile = readFileSync(
     new URL('./DESIGN.md', import.meta.url),
@@ -231,10 +227,8 @@ test('DESIGN.md lists the four sizes of the dialog with the values its style she
   // Assert
   expect(documented.toSorted()).toEqual(declared)
   expect(declared).toEqual([
-    '--search-chip-rows: 2',
     '--search-dialog-height: 48rem',
     '--search-dialog-share: 94dvh',
-    '--search-fade: var(--space-12)',
   ])
 })
 

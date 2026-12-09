@@ -22,7 +22,7 @@ interface StageViewProps {
   readonly isTreeShown: boolean
   readonly isWaitingForPlay: boolean
   /** Attach to the view, so that the stage follows its width. */
-  readonly measure: (element: HTMLElement | null) => () => void
+  readonly measure: (element: HTMLElement | null) => void
   readonly onPlay: () => void
   readonly onRetry: () => void
 }

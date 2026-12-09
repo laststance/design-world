@@ -1515,7 +1515,7 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
     'native-controls.spec.ts': ['@desktop', '@desktop', '@desktop'],
     'node-graph.spec.ts': ['@desktop', '@chromium', '@chromium'],
     'page-tree-move.spec.ts': ['@desktop'],
-    'page-tree.spec.ts': Array.from({ length: 13 }, () => '@desktop'),
+    'page-tree.spec.ts': Array.from({ length: 14 }, () => '@desktop'),
     'palette-banding-specimens.spec.ts': ['@desktop'],
     'pointer-targets.spec.ts': ['@desktop', '@desktop'],
     'reading-progress.spec.ts': [
@@ -1618,7 +1618,10 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
     'still-pictures.spec.ts': ['@desktop', '@desktop', '@desktop', '@desktop'],
     'stage-keyboard.spec.ts': ['@desktop'],
     'stage-more-below.spec.ts': ['@desktop'],
-    'stage.spec.ts': Array.from({ length: 4 }, () => '@desktop'),
+    'stage.spec.ts': [
+      ...Array.from({ length: 4 }, () => '@desktop'),
+      '@firefox',
+    ],
     'systems.spec.ts': ['@desktop'],
     'ten-foot-ui.spec.ts': [
       '@desktop',
