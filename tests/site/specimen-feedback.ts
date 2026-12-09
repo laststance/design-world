@@ -100,14 +100,14 @@ function findControls(search: {
     const reactPropsKey = Object.keys(control).find((key) =>
       key.startsWith('__reactProps$'),
     )
-    const reactProps =
+    const reactProps: unknown =
       reactPropsKey === undefined
         ? undefined
-        : (control as unknown as Record<string, unknown>)[reactPropsKey]
+        : Reflect.get(control, reactPropsKey)
     return (
       typeof reactProps === 'object' &&
       reactProps !== null &&
-      typeof (reactProps as Record<string, unknown>).onClick === 'function'
+      typeof Reflect.get(reactProps, 'onClick') === 'function'
     )
   }
   /**

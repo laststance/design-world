@@ -1630,6 +1630,7 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
     'text-scramble.spec.ts': ['@desktop'],
     'the-three-dots.spec.ts': ['@chromium'],
     'time-field.spec.ts': ['@desktop'],
+    'touch-gesture.spec.ts': ['@chromium'],
     'typewriter.spec.ts': ['@desktop'],
     'waffle-menu.spec.ts': ['@desktop', '@desktop'],
   })

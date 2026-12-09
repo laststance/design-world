@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test'
+import type { CDPSession, Page } from '@playwright/test'
 
 /** A place on the screen, in the page's CSS pixels. */
 export interface TouchPoint {
@@ -16,7 +16,10 @@ export interface TouchSwipeOptions {
   readonly stepDelayMs?: number
 }
 
-/** One or more fingers held down, moved and lifted as `PointerEvent`s of type `touch`. */
+/**
+ * One or more fingers held down, moved and lifted: through Chromium's own touch input, or as events that the page's script
+ * dispatches in an engine that has no such input in Playwright ({@link touchPointers}).
+ */
 export interface FingerPointers {
   /** Touches down at each point in order (`pointerId` 1000, 1001, ...). */
   readonly down: (points: readonly TouchPoint[]) => Promise<void>
@@ -277,24 +280,56 @@ function dispatchTouchEventInPage(payload: TouchEventPayload): void {
 }
 
 /**
- * Creates a DevTools-free touch pointer controller for one page, dispatching `PointerEvent`s of `pointerType: 'touch'`
- * with a synthetic pointer-capture shim so specimens work identically across Chromium, Firefox, WebKit, iPhone and iPad.
+ * Whether the page runs in Chromium, whose DevTools protocol puts a real finger on the screen (`Input.dispatchTouchEvent`).
+ * The browser's own touch input is the one that reads `touch-action`: it lets a touch drag the element under it or takes
+ * it for a pan of the page (a `pointercancel`, and the page scrolls). Events that a page's script dispatches never start
+ * that decision, so a drag target that lost `touch-action: none` passes under them. WebKit and Firefox have no touch input
+ * in Playwright, so the helpers dispatch events from the page there.
  *
- * Called by specs that drag or pinch pointer-driven specimens (whiteboard, node graph, cropper, drag-and-drop, kanban,
- * data grid, spreadsheet, keepsake card, keyframe timeline).
+ * @param page - The Playwright page.
+ * @returns `true` in the `chromium` project.
+ */
+function hasBrowserTouch(page: Page): boolean {
+  return page.context().browser()?.browserType().name() === 'chromium'
+}
+
+/**
+ * Puts fingers on the screen through Chromium's own touch input, as the drag tests did before they ran in every project:
+ * the browser turns the touches into touch and pointer events, and into a pan where `touch-action` allows one. The page
+ * needs a touch screen (`hasTouch`).
+ *
+ * @param page - The Playwright page, in Chromium.
+ * @returns Controller to press fingers down, move them and lift them.
+ */
+function browserFingers(page: Page): FingerPointers {
+  let session: Promise<CDPSession> | null = null
+  const send = async (
+    type: 'touchStart' | 'touchMove' | 'touchEnd',
+    points: readonly TouchPoint[],
+  ): Promise<void> => {
+    // The first touch opens the session, and the fingers' later steps go through it
+    session ??= page.context().newCDPSession(page)
+    const opened = await session
+    await opened.send('Input.dispatchTouchEvent', {
+      type,
+      touchPoints: points.map(({ x, y }, id) => ({ x, y, id })),
+    })
+  }
+  return {
+    down: async (points): Promise<void> => send('touchStart', points),
+    move: async (points): Promise<void> => send('touchMove', points),
+    up: async (): Promise<void> => send('touchEnd', []),
+  }
+}
+
+/**
+ * Dispatches one finger's `PointerEvent`s of `pointerType: 'touch'` from the page's script, with a pointer-capture shim,
+ * for the engines that have no touch input in Playwright (WebKit, the iPhone, the iPad and Firefox).
  *
  * @param page - The Playwright page.
  * @returns Controller to press fingers down, move them and lift them.
- *
- * @example
- * ```ts
- * const fingers = touchPointers(page)
- * await fingers.down([{ x: 100, y: 120 }])
- * await fingers.move([{ x: 180, y: 120 }])
- * await fingers.up()
- * ```
  */
-export function touchPointers(page: Page): FingerPointers {
+function scriptPointerFingers(page: Page): FingerPointers {
   return {
     down: async (points): Promise<void> => {
       await page.evaluate(ensurePointerShimInPage, BASE_POINTER_ID)
@@ -318,7 +353,68 @@ export function touchPointers(page: Page): FingerPointers {
 }
 
 /**
- * Drags one finger from `from` to `to` in linear steps using `PointerEvent`s of type `touch`, without DevTools.
+ * Dispatches one finger's `TouchEvent`s (`touchstart`, `touchmove`, `touchend`) from the page's script, on the element
+ * the finger first touched, for the engines that have no touch input in Playwright. Only the first point of each step
+ * is a finger.
+ *
+ * @param page - The Playwright page.
+ * @returns Controller to press the finger down, move it and lift it.
+ */
+function scriptTouchEventFingers(page: Page): FingerPointers {
+  let last: TouchPoint = { x: 0, y: 0 }
+  return {
+    down: async ([point = last]): Promise<void> => {
+      last = point
+      await page.evaluate(beginTouchTargetInPage, point)
+      await page.evaluate(dispatchTouchEventInPage, {
+        type: 'touchstart',
+        point,
+      })
+    },
+    move: async ([point = last]): Promise<void> => {
+      last = point
+      await page.evaluate(dispatchTouchEventInPage, {
+        type: 'touchmove',
+        point,
+      })
+    },
+    up: async (): Promise<void> => {
+      await page.evaluate(dispatchTouchEventInPage, {
+        type: 'touchend',
+        point: last,
+      })
+    },
+  }
+}
+
+/**
+ * Creates a touch pointer controller for one page: Chromium's own touch input in the `chromium` project, and elsewhere
+ * `PointerEvent`s of `pointerType: 'touch'` dispatched from the page's script with a synthetic pointer-capture shim, so
+ * that a specimen is dragged in every project and a drag target without `touch-action: none` still fails in Chromium.
+ *
+ * Called by specs that drag or pinch pointer-driven specimens (whiteboard, node graph, cropper, drag-and-drop, kanban,
+ * data grid, spreadsheet, keepsake card, keyframe timeline).
+ *
+ * @param page - The Playwright page, opened with a touch screen (`hasTouch`).
+ * @returns Controller to press fingers down, move them and lift them.
+ *
+ * @example
+ * ```ts
+ * const fingers = touchPointers(page)
+ * await fingers.down([{ x: 100, y: 120 }])
+ * await fingers.move([{ x: 180, y: 120 }])
+ * await fingers.up()
+ * ```
+ */
+export function touchPointers(page: Page): FingerPointers {
+  return hasBrowserTouch(page)
+    ? browserFingers(page)
+    : scriptPointerFingers(page)
+}
+
+/**
+ * Drags one finger from `from` to `to` in linear steps, through {@link touchPointers}: Chromium's own touch input in the
+ * `chromium` project, `PointerEvent`s of type `touch` from the page's script elsewhere.
  *
  * Called by pointer-driven touch drag tests that run across all projects including `iphone` and `ipad`.
  *
@@ -354,15 +450,29 @@ export async function touchDrag(
 }
 
 /**
- * Swipes one finger using `TouchEvent`s (`touchstart`, timed `touchmove` steps, `touchend`), without DevTools.
+ * The one finger of a swipe or a long press: Chromium's own touch input in the `chromium` project (which sends touch and
+ * pointer events and decides a pan by `touch-action`), `TouchEvent`s from the page's script elsewhere.
+ *
+ * @param page - The Playwright page.
+ * @returns Controller to press the finger down, move it and lift it.
+ */
+function touchEventFinger(page: Page): FingerPointers {
+  return hasBrowserTouch(page)
+    ? browserFingers(page)
+    : scriptTouchEventFingers(page)
+}
+
+/**
+ * Swipes one finger (a touch down, timed moves, a lift): through Chromium's own touch input in the `chromium` project, and
+ * as `TouchEvent`s from the page's script elsewhere.
  *
  * Called by specs whose specimens listen to native `TouchEvent` gestures (such as Base UI `Drawer` swipe-to-dismiss).
  *
- * @param page - The Playwright page.
+ * @param page - The Playwright page, opened with a touch screen (`hasTouch`).
  * @param from - Starting point in viewport CSS pixels.
  * @param travel - Horizontal and vertical delta to move from `from`.
  * @param options - Optional step count and per-step delay in ms.
- * @returns Nothing, once `touchend` has fired.
+ * @returns Nothing, once the finger has lifted.
  *
  * @example
  * ```ts
@@ -377,39 +487,32 @@ export async function touchEventSwipe(
 ): Promise<void> {
   const steps = options.steps ?? 10
   const stepDelayMs = options.stepDelayMs ?? 16
-  await page.evaluate(beginTouchTargetInPage, from)
-  await page.evaluate(dispatchTouchEventInPage, {
-    type: 'touchstart',
-    point: from,
-  })
-  // Emit timed move events along the swipe path so velocity and swipe direction register
+  const finger = touchEventFinger(page)
+  await finger.down([from])
+  // Timed moves along the swipe's path, so that its speed and its direction register
   for (let step = 1; step <= steps; step += 1) {
-    const point = {
-      x: from.x + (travel.x * step) / steps,
-      y: from.y + (travel.y * step) / steps,
-    }
-    await page.evaluate(dispatchTouchEventInPage, {
-      type: 'touchmove',
-      point,
-    })
+    await finger.move([
+      {
+        x: from.x + (travel.x * step) / steps,
+        y: from.y + (travel.y * step) / steps,
+      },
+    ])
     await page.waitForTimeout(stepDelayMs)
   }
-  await page.evaluate(dispatchTouchEventInPage, {
-    type: 'touchend',
-    point: { x: from.x + travel.x, y: from.y + travel.y },
-  })
+  await finger.up()
 }
 
 /**
- * Holds a finger down using `TouchEvent`s (`touchstart`, optional `touchmove`, wait, `touchend`), without DevTools.
+ * Holds a finger down (a touch down, an optional move, a wait, a lift): through Chromium's own touch input in the
+ * `chromium` project, and as `TouchEvent`s from the page's script elsewhere.
  *
  * Called by long-press specs (such as Base UI `ContextMenu` touch long-press and move-cancellation).
  *
- * @param page - The Playwright page.
+ * @param page - The Playwright page, opened with a touch screen (`hasTouch`).
  * @param point - Point where the finger touches down, in viewport CSS pixels.
  * @param holdMs - How long to hold before lifting, in milliseconds.
  * @param options - Optional destination point to test cancellation when the finger slides.
- * @returns Nothing, once `touchend` has fired.
+ * @returns Nothing, once the finger has lifted.
  *
  * @example
  * ```ts
@@ -422,21 +525,12 @@ export async function touchEventHold(
   holdMs: number,
   options: TouchHoldOptions = {},
 ): Promise<void> {
-  await page.evaluate(beginTouchTargetInPage, point)
-  await page.evaluate(dispatchTouchEventInPage, {
-    type: 'touchstart',
-    point,
-  })
-  // Move before the hold expires when testing long-press cancellation
+  const finger = touchEventFinger(page)
+  await finger.down([point])
+  // A finger that slides before the hold ends tests that the long press is called off
   if (options.moveTo !== undefined) {
-    await page.evaluate(dispatchTouchEventInPage, {
-      type: 'touchmove',
-      point: options.moveTo,
-    })
+    await finger.move([options.moveTo])
   }
   await page.waitForTimeout(holdMs)
-  await page.evaluate(dispatchTouchEventInPage, {
-    type: 'touchend',
-    point: options.moveTo ?? point,
-  })
+  await finger.up()
 }

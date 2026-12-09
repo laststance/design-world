@@ -1094,7 +1094,10 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   table as well as a control or a link, and the text inside each folded disclosure once it is open. A token of more than 24
   characters, a word broken at a hyphen, a word the browser hyphenates (`hyphens: auto`, which marks the break) and Hangul,
   kana and han (a line breaks between their letters) are no fault; a box whose subject is where a word breaks says so
-  (`data-breaks-words="<why>"` on it or on the box that holds it: the `break-all` box of `word-break`). A cell's
+  (`data-breaks-words="<why>"` on it or on the box that holds it: the `break-all` box of `word-break`). A slash is no
+  place to break a short name: Firefox breaks a path after its `/` where Chromium and WebKit do not, so a path of 24
+  characters or fewer in a line of text stands whole (`span.whole`, the `code.whole` pattern below; the code blocks'
+  log lines). A cell's
   `overflow-wrap: anywhere` is a net for a long address and never what decides where a word breaks: the box grows, stacks
   its parts or scrolls in a labelled region, so that a name and a value keep one line (`white-space: nowrap`), a table that
   cannot hold its longest word stands its rows as a stack, and a card too narrow for a name and its tier side by side puts

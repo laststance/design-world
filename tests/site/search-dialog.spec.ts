@@ -1920,6 +1920,29 @@ test.describe(
     }) => {
       // Arrange
       await page.goto('/')
+      // A row that slides under the resting pointer gets the pointer's boundary event when the browser next updates what
+      // the pointer is over (Chromium within a frame or two, Firefox and WebKit later): that is the moment a stray
+      // selection would happen, so the test counts the rows that got it and waits for one
+      await page.evaluate(() => {
+        Reflect.set(window, 'rowsThePointerCameOver', 0)
+        document.addEventListener(
+          'pointerover',
+          (event) => {
+            // Only a row of the results counts
+            if (
+              event.target instanceof Element &&
+              event.target.closest('[role="option"]') !== null
+            ) {
+              const counted: unknown = Reflect.get(
+                window,
+                'rowsThePointerCameOver',
+              )
+              Reflect.set(window, 'rowsThePointerCameOver', Number(counted) + 1)
+            }
+          },
+          { capture: true },
+        )
+      })
       const homeOpener = page.locator('[data-open-search]').first()
       const openerBox = await homeOpener.boundingBox()
       // Home page search field must be visible to click
@@ -1938,7 +1961,13 @@ test.describe(
       )
       const dialog = page.getByRole('dialog', { name: 'Search Design World' })
       await expect(dialog.getByRole('option').first()).toBeVisible()
-      await page.waitForTimeout(100)
+      await expect
+        .poll(async () =>
+          page.evaluate(() =>
+            Number(Reflect.get(window, 'rowsThePointerCameOver')),
+          ),
+        )
+        .toBeGreaterThan(0)
 
       // Assert
       await expect(dialog.getByRole('option').first()).toHaveAttribute(
