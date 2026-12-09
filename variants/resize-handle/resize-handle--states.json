@@ -4,6 +4,7 @@
   "title": "Resize handle states",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "A resize handle on a real text box, hovered, reached by keyboard steps, being dragged, at its limits, absent when disabled and in its three places.",
   "platform": "web",
   "movesByItself": false,

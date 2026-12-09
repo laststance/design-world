@@ -4,6 +4,7 @@
   "title": "Crop box and handles",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "One picture drawn in code with a crop box that moves and resizes by mouse, finger and keyboard, a ratio, zoom, turn and straighten, a preview and Apply, with every state named under it.",
   "platform": "web",
   "movesByItself": false,

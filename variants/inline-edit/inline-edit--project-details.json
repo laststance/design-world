@@ -4,6 +4,7 @@
   "title": "Project details",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-06",
   "keptBecause": "Two values that read as text and open as an input in place: click, Enter or F2 to edit, Enter or blur saves, Escape cancels, with saving, error and saved states.",
   "platform": "web",
   "movesByItself": false,

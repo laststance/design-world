@@ -4,6 +4,7 @@
   "title": "Profile picture",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-06",
   "keptBecause": "A square that shows a drawn sample and takes a dropped file, a pasted image or a chosen file, with drop target, loading, wrong kind, too large, replaced and removed states, Enter to choose and Delete to remove.",
   "platform": "web",
   "movesByItself": false,

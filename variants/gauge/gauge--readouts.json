@@ -4,6 +4,7 @@
   "title": "Semicircle, ring and bar readouts",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-06",
   "keptBecause": "A semicircle with a needle, a ring and a native meter with low, optimum and high bands, the written status, the edge values and the no-reading case.",
   "platform": "web",
   "movesByItself": false,

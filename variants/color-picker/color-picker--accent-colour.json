@@ -4,6 +4,7 @@
   "title": "Notebook accent colour",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-06",
   "keptBecause": "A saturation and brightness field and a hue strip that take a pointer, a finger or the arrow keys, a hex box with an invalid state, swatches, a copy button and a contrast note for white and black text.",
   "platform": "web",
   "movesByItself": false,

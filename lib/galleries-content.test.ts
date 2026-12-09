@@ -1,10 +1,29 @@
 import { expect, test } from 'vitest'
 
 import { loadCatalog, partsOf } from './catalog.ts'
+import type { Catalog } from './catalog.ts'
+
+/** The catalog, read once for the whole file: a read of all the content takes over a second under coverage in CI. */
+let catalogOfTheFile: Catalog | undefined
+
+/**
+ * Reads the catalog the first time a test of the file asks for it, and hands the same one to every test after.
+ *
+ * @returns The catalog.
+ *
+ * @example
+ * ```ts
+ * catalogOnce().entries.length // => 464
+ * ```
+ */
+function catalogOnce(): Catalog {
+  catalogOfTheFile ??= loadCatalog()
+  return catalogOfTheFile
+}
 
 test('the Galleries page lists the twelve galleries the goal names, in its order, each with its own link', () => {
   // Arrange
-  const catalog = loadCatalog()
+  const catalog = catalogOnce()
 
   // Act
   const galleries = catalog.galleries.map(({ id, name, url }) => ({
@@ -40,7 +59,7 @@ test('the Galleries page lists the twelve galleries the goal names, in its order
 
 test('the ten picks the goal names each have a page at /galleries/picks/<slug>, by title', () => {
   // Arrange
-  const catalog = loadCatalog()
+  const catalog = catalogOnce()
 
   // Act
   const picks = catalog.picks.map(({ address, title }) => ({ address, title }))
@@ -77,7 +96,7 @@ test('the ten picks the goal names each have a page at /galleries/picks/<slug>, 
 
 test('every pick sends the reader to examples in at least two galleries, and to at least three entries of the Atlas found through the catalog', () => {
   // Arrange
-  const catalog = loadCatalog()
+  const catalog = catalogOnce()
 
   // Act
   const thinPicks = catalog.picks
@@ -95,7 +114,7 @@ test('every pick sends the reader to examples in at least two galleries, and to 
 
 test('every link of the galleries and the picks is an https address, never a plain one', () => {
   // Arrange
-  const catalog = loadCatalog()
+  const catalog = catalogOnce()
 
   // Act
   const plainAddresses = [

@@ -4,6 +4,7 @@
   "title": "Toolbar states",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "A toolbar at rest, hovered, focused, toggled on, disabled, overflowing, busy and with labels, each in a cell with its name.",
   "platform": "web",
   "movesByItself": false,

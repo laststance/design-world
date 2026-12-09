@@ -323,6 +323,14 @@ A reference site about interface design for developers who build UI with a codin
   reports as `nested-interactive` on every page. The patch keeps the summary link-free and shows the group's own page as
   the first row inside the group, "Overview". An upgrade of Blume needs it made anew;
   `scripts/blume-page-tree-patch.test.ts` and `tests/site/page-tree.spec.ts` fail without it.
+- The same Blume patch holds a sixth change, to the social cards (`DESIGN.md`, "Social cards"). `truncate` of
+  `src/og/card.ts` cuts a card's sentence at the last whole word, where Blume cut inside a word (#427). Blume keeps the
+  cards in `node_modules/.cache/blume/og`, which Vercel restores between builds, under a key that held Blume's version
+  and not the patch, so production kept the old cards (#494): the patch gives the key `getOgCardVersion`
+  (`dist/cli/chunk-93ac4ym0.js`, used by the build in `dist/cli/chunk-8qc6p7b7.js`), Blume's version and a digest of
+  every file of `src/` (the card's code in `src/og/` and what it imports), so that a patch of how a card is drawn draws
+  every card again; a patch of another file of `src/` does too, which costs a build a few seconds. An upgrade of Blume
+  needs it made anew; `scripts/blume-patch.test.ts` and `social-cards.test.ts` fail without it.
 - The licences are the owner's choice (2026-12-02): code under MIT (`LICENSE`), content under CC BY 4.0
   (`LICENSE-CONTENT`). `content/licence.mdx` (`/licence`), the footer's line (`LICENCE_LINE` in `lib/site.ts`),
   `package.json` and the README say the same, and `licence.test.ts` fails when one of them does not. Never change a
@@ -483,6 +491,12 @@ no-preference`.
   `fix-keywords.ts` with `entry-keywords.ts` (`pnpm keywords:fix`) writes the derived search keywords into the entries.
   `fix-writing.ts` with `lib/writing-fixes.ts` (`pnpm writing:fix`) writes the three rules of the site's words into every
   page and variant file: sentence case for a title, straight marks, British spelling (below, "The site's words").
+  `make-namethatui-runs.ts` (`pnpm namethatui:runs`, logic in `lib/namethatui-runs.ts`) fetches NameThatUI's index and
+  the page of each of its 115 names and writes `lib/namethatui-runs.json`: for each name, the first 16 hex digits of the
+  SHA-256 of every run of six words of its page, never a sentence. `lib/namethatui-runs.test.ts` fails when an entry's
+  own words (definition, Used for, checks, phrases, differences, what to look for in a source, its variants' titles and
+  reasons) hold a run of the page of a name it is tied to: its inventory row, or a page it cites (`PRODUCT_GOAL.md`,
+  "文は写さない"). Write an entry from the facts, never from NameThatUI's sentence.
   `changelog-draft.ts` (`pnpm changelog:draft`, git through `changelog-git.ts`) prints the next version's section of
   `CHANGELOG.md`: the counts of the catalog and the names added since the last tag.
   `search-dev-set.ts` (`pnpm search:dev`, after `pnpm build`) ranks the development questions with the search box's own
@@ -544,12 +558,13 @@ no-preference`.
     deployed site what it answers. `check-source-links.ts` (`pnpm sources:links`; pure logic in `lib/source-links.ts`,
     run weekly and on demand by `.github/workflows/source-links.yml`) checks every distinct external `read`, `see`,
     `galleries` and `findIn` URL across entries, decisions, systems, exhibitions, galleries and picks with retries,
-    classifying a `403` with Cloudflare's `cf-mitigated: challenge` header as a bot challenge while failing plain `403`
-    responses. `pnpm search:names:check`
-    (`scripts/search-dev-set.ts --names-only`) runs right after `pnpm search:proof:check` in `build.yml`'s `search-proof`
-    job and fails if any of the 26 Japanese names in `lib/search-names-questions.json` does not put its entry at rank 1,
-    followed by `pnpm search:pages:check` (`scripts/search-dev-set.ts --pages-only`), which fails if the meaning layer
-    lowers any non-entry page in `lib/search-pages-questions.json` below its words-only rank.
+    classifying a `403` with Cloudflare's `cf-mitigated: challenge` header as a bot challenge, which passes unread and
+    which the log names one line each, while failing plain `403` responses; the same workflow then runs
+    `pnpm names:check` (`scripts/check-japanese-names.ts`), which opens the page of every `namesJa`.
+    `pnpm search:names:check` (`scripts/search-dev-set.ts --names-only`) runs right after `pnpm search:proof:check` in
+    `build.yml`'s `search-proof` job and fails if any of the 26 Japanese names in `lib/search-names-questions.json` does
+    not put its entry at rank 1, followed by `pnpm search:pages:check` (`scripts/search-dev-set.ts --pages-only`), which
+    fails if the meaning layer lowers any non-entry page in `lib/search-pages-questions.json` below its words-only rank.
     `daily-rebuild.ts` (`pnpm rebuild:daily`) asks Vercel for a new production build.
     `.fallowrc.json` names each script as an entry point, one by one.
   - The PR cycle's scripts. `qa-production.ts` (`pnpm qa:production`; its rules in `production-qa.ts`) opens every
@@ -561,7 +576,11 @@ no-preference`.
     `pageRenderingLibFiles`, which finds the files of `lib/` a page is rendered from by their imports). `qa-record.ts`
     (`pnpm qa:record`) records a visual review as the one comment of a merged pull request and takes the label off.
     `qa-release.ts` (`pnpm qa:release`, its rules in `release-gate.ts`) fails while a merged pull request carries the
-    label and while a workflow of `main` is not green. Each GitHub call goes through `github-cli.ts` as a function the tests replace.
+    label, while a workflow of `.github/workflows/` has no green newest run on `main` (`REQUIRED_WORKFLOWS`: the daily
+    whole runs of E2E and Production QA count on their own, Live's runs for production alone, Source links 7 days old
+    at most), while an issue is open, and while a `fixedBy` of the version's file is no merged pull
+    request; it says that it cannot see `pnpm verify`. Each GitHub call goes through `github-cli.ts` as a function the
+    tests replace.
 - `lib/`: pure TypeScript shared across features.
   - `catalog.ts` is the one reader of content and the one builder of addresses. No other module reads content or builds
     a site address. `catalog-boundary.test.ts` lists the few modules that do, each with its reason: add one there only
@@ -574,7 +593,9 @@ no-preference`.
     area is live is one question, `isLive(catalog, address)` of the catalog (`PLACE_HOLDS_SOMETHING` has one line for
     each section and page that is no area). Every list asks it, and so does a new navigation list, chip or list of
     links, never the entries themselves. `variantsNewestFirst` and `decisionsNewestFirst` order the two indexes by the
-    `added` day of a variant and the `date` of a decision; one with no day comes first.
+    `added` day of a variant (the day its file first entered `main`) and the `date` of a decision, the newest first; a
+    day's variants stand by entry title and then the entry's own order, a day's decisions by title. Both keys are
+    required (`DW1101`): a file with no day fails the build, so none can stand outside the order.
   - `blume-data.ts` is the one file that imports `blume:data`. Each internal of Blume the site uses is imported by one
     file, and `blume-internals.test.ts` holds the list. A new import of `blume/…` or `blume:…` goes behind one file and
     into that list.
@@ -710,11 +731,11 @@ no-preference`.
   by a class (`.is-focus`) is a picture, never a Tab stop: it is `inert`, as a bad example, such as a button with no
   ring, is a picture (`aria-hidden`, nothing focusable). A check box hidden with `.vh` fills its
   container (`.sp input.vh`), because a browser scrolls to the box and not to what draws it, and `SpecimenDocument.astro`
-  gives every scroller a `scroll-padding` so that a browser reveals a focused control whole. The document's own block
-  padding is `min(240px, 35vh)` in Firefox alone (`@supports (-moz-appearance: none)`): Firefox reveals a control only
-  when none of it lies inside the padded scroller, so the padding must clear the tallest stop (a 224 px scroll area);
-  Chromium and WebKit scrolled the page on a Tab for a stop in view with it. A taller stop (a table's region, a phone's
-  screen) sets `html { scroll-padding-block: 64px }` in its own style (`DESIGN.md`, "Specimens"). `AppScreen`'s `main` is
+  gives every scroller a `scroll-padding` of 64px so that a browser reveals a focused control whole. The 64px holds in
+  every engine: no engine has a larger band of its own since #433 took out the one Firefox had (a band of 240px made
+  Chromium and WebKit scroll the page on a Tab for a stop in view). Two specimens with a stop taller than a
+  laptop's window (a table's region, a phone's screen) set `html { scroll-padding-block: 64px }` in their own style, the
+  same 64px (`DESIGN.md`, "Specimens"). `AppScreen`'s `main` is
   `tabIndex={-1}`: Firefox makes a scrolling box a Tab stop of its own, which a positioned child of a specimen lies over
   (the stop shows nothing and is covered), and every control inside the area takes the focus and scrolls into view.
 - The rules of the specimens (`DESIGN.md`, "Specimens: feedback, motion and states") each have a test.

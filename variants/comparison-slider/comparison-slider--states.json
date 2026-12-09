@@ -4,6 +4,7 @@
   "title": "Comparison slider states",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "A five-stop before and after slider that works with a click or the arrow keys, shown at rest, hovered, focused, dragging, at both ends and locked.",
   "platform": "web",
   "movesByItself": false,

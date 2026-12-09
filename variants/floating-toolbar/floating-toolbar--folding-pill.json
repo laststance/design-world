@@ -4,6 +4,7 @@
   "title": "Folding action pill",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "A pill of icon actions that toggles, presses and disables, folds to one round button and opens again, with every state named.",
   "platform": "web",
   "movesByItself": false,

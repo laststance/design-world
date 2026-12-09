@@ -415,7 +415,7 @@ test('classifies a 403 carrying cf-mitigated: challenge as a Cloudflare bot chal
   })
 })
 
-test('formats a concise summary when every link passes, notes Cloudflare challenges when present, and lists every failing link with its citing files when any fail', () => {
+test('formats a concise summary when every link passes, names every link that passed as a Cloudflare challenge with its citing files so that a reader sees which sources nobody read, and lists every failing link with its citing files when any fail', () => {
   // Arrange
   const allOk = [
     {
@@ -458,7 +458,11 @@ test('formats a concise summary when every link passes, notes Cloudflare challen
   // Assert
   expect(okReport).toBe('Checked 1 distinct source links: 1 ok, 0 failed.')
   expect(challengeReport).toBe(
-    'Checked 2 distinct source links: 2 ok (1 Cloudflare challenge), 0 failed.',
+    [
+      'Checked 2 distinct source links: 2 ok (1 Cloudflare challenge), 0 failed.',
+      'Passed as a Cloudflare challenge, so nobody read the page (1):',
+      '- [HTTP 403 (Cloudflare challenge)] https://land-book.com/ (cited in content/galleries/index.mdx)',
+    ].join('\n'),
   )
   expect(failReport).toBe(
     [

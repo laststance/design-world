@@ -1,6 +1,6 @@
 ---
 title: 'Waffle menu'
-description: 'A waffle menu is a round button drawn as a grid of nine dots that opens a panel of tiles, each an icon over a short name, so a person can jump from one app of a suite to another.'
+description: 'A waffle menu is a button that shows a square of nine dots and opens a grid of the apps of one suite, each named under its picture, so that a person can move from one app to another.'
 type: term
 mode: wide
 area: components
@@ -18,7 +18,7 @@ describedAs:
   - 'the icon beside my profile picture that drops a box of colourful app pictures over the page'
   - 'a square of dots in the header of a work suite that lets me hop over to mail, calendar and files'
   - 'a little panel of equal tiles, each with a picture above a short name, hanging under a corner button'
-  - "the button that keeps a pale circle behind it while the list of the company's other apps is showing"
+  - "the button with a pale circle around it while the list of the company's other apps is showing"
   - header icon for hopping to a sister service under the same login
   - tiny dotted square listing every product my account can reach
   - tiles with a padlock on the ones I may not open
@@ -61,7 +61,7 @@ usedFor: 'Office suites, admin consoles and school portals keep many apps under 
 checks:
   - 'The button is named Apps for assistive technology, and its expanded state says whether the panel is open.'
   - 'The panel is a popover, not a menu: the arrow keys, Home and End move over its tiles, and Tab leaves the grid.'
-  - 'Escape and a press outside close the panel and put focus back on the button.'
+  - 'Pressing Escape, or pressing anywhere outside the panel, shuts it and returns the focus to the nine-dot button.'
   - 'The current app is marked aria-current and says Current in a word, and a locked app says Locked in a word.'
   - 'At 390 px the panel stays inside the screen, and every tile is at least 44 px by 44 px.'
 read:
@@ -127,9 +127,9 @@ search:
     - short
     - name
     - hanging
-    - keeps
     - pale
     - circle
+    - around
     - list
     - company's
     - other

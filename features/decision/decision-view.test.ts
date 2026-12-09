@@ -93,6 +93,7 @@ const VARIANT_FILES: VariantFile[] = [
       title: 'Push',
       origin: 'original',
       credit: 'Made for this site, November 2026',
+      added: '2026-12-05',
       keptBecause: 'The list stays usable while one row is edited.',
       platform: 'web',
       movesByItself: false,
@@ -110,6 +111,7 @@ const VARIANT_FILES: VariantFile[] = [
       title: 'Overlay',
       origin: 'original',
       credit: 'Made for this site, November 2026',
+      added: '2026-12-05',
       keptBecause: 'The page stays in view but dimmed.',
       platform: 'web',
       movesByItself: false,
@@ -129,6 +131,7 @@ const DECISION_FILE: ContentFile = {
     description:
       'An overlay drawer takes the page away while it is open and a push drawer leaves it in use.',
     type: 'decision',
+    date: '2026-12-03',
     question:
       'Does the page behind the drawer stay usable while the drawer is open?',
     variants: [

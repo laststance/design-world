@@ -4,6 +4,7 @@
   "title": "Tabs states",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "A working tab row with underline marks, shown at rest, selected, hovered, focused, pressed, disabled and as a vertical list, each with its name.",
   "platform": "web",
   "movesByItself": false,

@@ -4,6 +4,7 @@
   "title": "Grooves of a slider, a progress bar, a meter, a scroll box and a switch",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-06",
   "keptBecause": "The filled and the empty part, the thumb and the ticks of real range, progress and meter elements, a scroll box and a switch, each with a 44 px hit area around a thin groove.",
   "platform": "web",
   "movesByItself": false,

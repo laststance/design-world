@@ -4,6 +4,7 @@
   "title": "Avatar in the top bar",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "An avatar button with a ring while its panel is open, an identity header, three places and Sign out last, which swaps the avatar for Sign in.",
   "platform": "web",
   "movesByItself": false,

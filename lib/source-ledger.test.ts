@@ -12,7 +12,6 @@ import {
   hashBytes,
   hashOfHashes,
   ledgerProblems,
-  MUI_STORYBOOK_NOT_BROUGHT_IN_REASONS,
   NOT_BROUGHT_IN_REASONS,
   parseSourceLedger,
   readSourceLedger,
@@ -738,19 +737,7 @@ test('the ledger file holds no path: it has no slash, no backslash and no file e
   expect(pathLikeParts).toBeNull()
 })
 
-test('every mui-storybook reason a document can stay out has a clear meaning', () => {
-  // Arrange
-  const reasons = Object.keys(MUI_STORYBOOK_NOT_BROUGHT_IN_REASONS)
-
-  // Act
-  const meanings = Object.values(MUI_STORYBOOK_NOT_BROUGHT_IN_REASONS)
-
-  // Assert
-  expect(reasons).toEqual(['library-specific'])
-  expect(meanings.every((meaning) => meaning.length > 10)).toBe(true)
-})
-
-test('refuses duplicate mui-storybook item names, empty destination lists and path-like item identifiers', () => {
+test('refuses duplicate mui-storybook item names, empty destination lists, path-like item identifiers and a reason to leave an item out that is not on the list', () => {
   // Arrange
   const validRow = {
     item: 'SingleColumnLayout',
@@ -774,16 +761,38 @@ test('refuses duplicate mui-storybook item names, empty destination lists and pa
       },
     ],
   })
+  const listedReasonText = ledgerTextWith({
+    muiStorybook: [
+      {
+        item: 'Breakpoints',
+        kind: 'document',
+        destinations: [{ kind: 'not-brought-in', reason: 'library-specific' }],
+      },
+    ],
+  })
+  const unlistedReasonText = ledgerTextWith({
+    muiStorybook: [
+      {
+        item: 'Breakpoints',
+        kind: 'document',
+        destinations: [{ kind: 'not-brought-in', reason: 'too-hard' }],
+      },
+    ],
+  })
 
   // Act
   const parseDuplicate = () => parseSourceLedger(duplicateText)
   const parseEmpty = () => parseSourceLedger(emptyDestinationsText)
   const parsePathLike = () => parseSourceLedger(pathLikeItemText)
+  const listedReason = parseSourceLedger(listedReasonText).muiStorybook
+  const parseUnlistedReason = () => parseSourceLedger(unlistedReasonText)
 
   // Assert
   expect(parseDuplicate).toThrow(/an item has one row\./u)
   expect(parseEmpty).toThrow(/destinations/u)
   expect(parsePathLike).toThrow(/letters, digits or hyphens only/u)
+  expect(listedReason).toHaveLength(1)
+  expect(parseUnlistedReason).toThrow(/expected "library-specific"/u)
 })
 
 test('names missing mui-storybook variants, entries, out-of-range checks and out-of-order item names', () => {

@@ -4,6 +4,7 @@
   "title": "Floating label states",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-06",
   "keptBecause": "A CSS-only label that rises when the field takes focus or holds a value: empty, focus, hover, filled, error, disabled, textarea and select, with the hint staying below.",
   "platform": "web",
   "movesByItself": false,

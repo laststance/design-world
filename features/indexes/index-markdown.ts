@@ -249,9 +249,7 @@ export function decisionsIndexList(catalog: Catalog, siteUrl?: string): string {
   const items = decisions
     .map((decision) => {
       const facts = `${countWords(decision.variants.length, 'variant', 'variants')} · ${countWords(decision.checks.length, 'check', 'checks')}`
-      const meta =
-        decision.date === undefined ? facts : `${decision.date}, ${facts}`
-      return `- ${markdownLink(decision.title, absoluteAddress(decision.address, siteUrl))} (${meta}): ${decision.description} Question: ${decision.question}`
+      return `- ${markdownLink(decision.title, absoluteAddress(decision.address, siteUrl))} (${decision.date}, ${facts}): ${decision.description} Question: ${decision.question}`
     })
     .join('\n')
   return `${DECISIONS_INDEX_LEAD}\n\n${items}`

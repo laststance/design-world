@@ -4,6 +4,7 @@
   "title": "Directions and turns",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-06",
   "keptBecause": "One glyph pointing four ways, turning with a details element, trailing a list row, separating a breadcrumb and flipping in right-to-left text.",
   "platform": "web",
   "movesByItself": false,

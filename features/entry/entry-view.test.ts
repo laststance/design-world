@@ -136,6 +136,7 @@ const VARIANT_FILES: VariantFile[] = [
       title: 'Overlay',
       origin: 'original',
       credit: 'Made for this site, November 2026',
+      added: '2026-12-05',
       keptBecause: 'The page stays in view but dimmed.',
       platform: 'web',
       movesByItself: false,
@@ -151,6 +152,7 @@ const VARIANT_FILES: VariantFile[] = [
       title: 'Push',
       origin: 'original',
       credit: 'Made for this site, November 2026',
+      added: '2026-12-05',
       keptBecause:
         'The list stays readable and usable while one row is edited.',
       platform: 'web',

@@ -11,10 +11,20 @@ import type { Query } from './filter-form.ts'
  *   lang:en min-replies:5 min-likes:20 min-shares:3 since:2026-01-01 until:2026-06-30
  * ```
  *
- * Bare words must all be in the post, a quoted phrase is one exact phrase, one bracket holds the words of which any
- * will do, a minus puts a word out, `#` names a tag and `@` an account named in the post. Each `key:value` filter
- * stands once.
+ * Bare words must all be in the post, a quoted phrase is one exact phrase, words joined by `OR` (bare, `button OR
+ * link`, or in one bracket, `(button OR link)`) are the words of which any will do, a minus puts a word out, `#` names
+ * a tag and `@` an account named in the post. Each `key:value` filter stands once. Only `OR` in capitals joins words: a
+ * lower-case `or` is a word like any other.
  */
+
+/** The word that joins the words of which any will do. */
+const OR = 'OR'
+
+/** What a line says when an {@link OR} has no word on one side of it. */
+const OR_PROBLEM = 'Write OR between two words, like button OR link.'
+
+/** What a line says when it holds two groups of {@link OR} words, which the form has one place for. */
+const SECOND_GROUP_PROBLEM = 'Only one group of OR words fits the form.'
 
 /** A bare word as the query line writes it: letters, digits and `_ ' . -`, never starting with a mark. */
 const WORD = /^[\p{L}\p{N}_][\p{L}\p{N}_'.-]*$/u
@@ -159,7 +169,10 @@ const KEYED_FILTERS: Readonly<
 function takeKeyed(draft: Draft, piece: string): string | null {
   const colon = piece.indexOf(':')
   const key = piece.slice(0, colon).toLowerCase()
-  const filter = KEYED_FILTERS[key]
+  // A key that only an object's prototype holds, such as constructor, is no filter either
+  const filter = Object.hasOwn(KEYED_FILTERS, key)
+    ? KEYED_FILTERS[key]
+    : undefined
   // A key the form has no field for is named, with the keys that exist
   if (filter === undefined) {
     return `"${key}:" is not a filter. Use ${Object.keys(KEYED_FILTERS).join(', ')}.`
@@ -254,9 +267,9 @@ function takeBare(draft: Draft, piece: string): string | null {
   if (piece.includes(':')) {
     return takeKeyed(draft, piece)
   }
-  // The word OR belongs to the brackets
-  if (piece === 'OR') {
-    return 'OR belongs inside brackets, like (button OR link).'
+  // An OR that no chain took has no word on one side of it
+  if (piece === OR) {
+    return OR_PROBLEM
   }
   // Anything else must be a word
   if (!WORD.test(piece)) {
@@ -277,19 +290,77 @@ function takeGroup(draft: Draft, inside: string): string | null {
   const pieces = inside.trim().split(/\s+/u)
   // The words stand on the even places and the word OR on the odd ones
   const isShaped = pieces.every((piece, index) =>
-    index % 2 === 0 ? WORD.test(piece) && piece !== 'OR' : piece === 'OR',
+    index % 2 === 0 ? isWord(piece) : piece === OR,
   )
   // Words and ORs alternate, starting and ending with a word
   if (!isShaped || pieces.length % 2 === 0) {
     return 'Write words with OR between them inside the brackets, like (button OR link).'
   }
+  return takeAnyWords(
+    draft,
+    pieces.filter((_piece, index) => index % 2 === 0),
+  )
+}
+
+/**
+ * Takes the words of which any will do into the draft, from a bracket or from a chain of bare words joined by OR.
+ *
+ * @param draft - What has been read so far.
+ * @param words - The group's words.
+ * @returns The sentence that says why the group cannot be read; `null` once it is in the draft.
+ */
+function takeAnyWords(draft: Draft, words: string[]): string | null {
   // The form has one place for the words of which any will do
   if (draft.groups.length > 0) {
-    return 'Only one bracket of OR words fits the form.'
+    return SECOND_GROUP_PROBLEM
   }
-  draft.groups.push(pieces.filter((_piece, index) => index % 2 === 0))
+  draft.groups.push(words)
   return null
 }
+
+/**
+ * Tells whether a piece of text is a word that OR can join: a bare word that is not OR itself.
+ *
+ * @param text - The text.
+ * @returns Whether it is such a word.
+ */
+function isWord(text: string | undefined): text is string {
+  return text !== undefined && text !== OR && WORD.test(text)
+}
+
+/**
+ * Takes a chain of bare words joined by OR into the draft, `a OR b OR c`, as the words of which any will do.
+ *
+ * @param draft - What has been read so far.
+ * @param pieces - The line's pieces.
+ * @param first - The chain's first word.
+ * @param start - Where the first word stands; an OR stands right after it.
+ * @returns Where the piece after the chain stands, or the sentence that says why the chain cannot be read.
+ */
+function takeChain(
+  draft: Draft,
+  pieces: readonly Piece[],
+  first: string,
+  start: number,
+): Taken {
+  const words = [first]
+  let next = start + 1
+  // Each OR takes the word after it into the chain
+  while (pieces[next]?.bare === OR) {
+    const word = pieces[next + 1]?.bare
+    // An OR at the end of the line, or before a piece that is no word, joins nothing
+    if (!isWord(word)) {
+      return { problem: OR_PROBLEM }
+    }
+    words.push(word)
+    next += 2
+  }
+  const problem = takeAnyWords(draft, words)
+  return problem === null ? { next } : { problem }
+}
+
+/** What taking a piece, or a chain of them, gives: where the next piece to read stands, or why it cannot be read. */
+type Taken = { readonly next: number } | { readonly problem: string }
 
 /**
  * Takes a quoted phrase into the draft.
@@ -354,10 +425,11 @@ function formOfDraft(draft: Draft): FormValues {
 /**
  * Reads a query line into the form's values: each piece goes to the field it belongs to.
  *
- * The specimen calls it each time the person edits the line, so that the form follows. It reads what the form can hold
- * and says in words what it cannot: a quote or a bracket left open, a filter it does not know, a filter written twice,
- * more than one phrase or bracket, a day that does not exist. A count with a minus is read, since the form refuses it
- * next to its field.
+ * The specimen calls it when the person leaves the line or presses Enter in it, and to read its example; while the
+ * person types, {@link parseTypedLine} reads the line. It reads what the form can hold and says in words what it cannot:
+ * a quote or a bracket left open, an OR with no word on one side, a filter it does not know, a filter written twice,
+ * more than one phrase or group of OR words, a day that does not exist. A count with a minus is read, since the form
+ * refuses it next to its field.
  *
  * @param text - The line.
  * @returns The form's values, or the first sentence that says what is wrong with the line.
@@ -366,10 +438,73 @@ function formOfDraft(draft: Draft): FormValues {
  * ```ts
  * parseQueryLine('design -modal from:@ana')
  * // => { ok: true, form: { ...EMPTY_FORM, all: 'design', none: 'modal', from: '@ana' } }
+ * parseQueryLine('button OR link')
+ * // => { ok: true, form: { ...EMPTY_FORM, any: 'button link' } }
  * parseQueryLine('"focus ring').ok // => false
  * ```
  */
 export function parseQueryLine(text: string): ParseResult {
+  return readPieces(piecesOf(text))
+}
+
+/**
+ * Reads a query line while the person is typing at its end: an OR that is still being typed waits, and the rest is
+ * read as {@link parseQueryLine} reads it. With the caret at the end of the line, a last `O` or `OR` that ends at the
+ * caret may still become OR or a longer word, and a last OR after a word has no word after it yet: neither is read
+ * until the person types on, moves the caret away or leaves the line, so that the form never shows the word `O` or a
+ * message on the way to `button OR link`. Only the end of the line waits, so a piece read later is added after the
+ * others and no chip changes its place; a caret inside the line reads the line whole.
+ *
+ * The specimen calls it on every change of the line or of its caret.
+ *
+ * @param text - The line.
+ * @param caret - Where the caret stands in the line, as the field's `selectionStart` gives it.
+ * @returns The form's values of what can be read so far, or the first sentence that says what is wrong with the line.
+ *
+ * @example
+ * ```ts
+ * parseTypedLine('button O', 8) // => { ok: true, form: { ...EMPTY_FORM, all: 'button' } }
+ * parseTypedLine('button OR ', 10) // => { ok: true, form: { ...EMPTY_FORM, all: 'button' } }
+ * parseTypedLine('button OR l', 11) // => { ok: true, form: { ...EMPTY_FORM, any: 'button l' } }
+ * parseTypedLine('button O', 0) // => { ok: true, form: { ...EMPTY_FORM, all: 'button O' } }
+ * ```
+ */
+export function parseTypedLine(text: string, caret: number): ParseResult {
+  const pieces = piecesOf(text)
+  // Only a caret at the end of the line types the last piece; anywhere else the line is read whole
+  if (text.slice(caret).trim() !== '') {
+    return readPieces(pieces)
+  }
+  const last = pieces.at(-1)
+  const isTyping =
+    last?.end === caret && (last.bare === 'O' || last.bare === OR)
+  const typed = isTyping ? pieces.slice(0, -1) : pieces
+  const isWaitingOr = typed.at(-1)?.bare === OR && isWord(typed.at(-2)?.bare)
+  // An OR after a word waits for the word after it; one with no word before it can never join two
+  return readPieces(isWaitingOr ? typed.slice(0, -1) : typed)
+}
+
+/**
+ * Splits a line into its pieces, in the order written.
+ *
+ * @param text - The line.
+ * @returns The pieces.
+ */
+function piecesOf(text: string): Piece[] {
+  return [...text.matchAll(PIECE)].map((match) => {
+    const [whole, phrase, group, bare, stray] = match
+    return { phrase, group, bare, stray, end: match.index + whole.length }
+  })
+}
+
+/**
+ * Reads the pieces of a line into the form's values, in the order written: a word that an OR follows starts a chain,
+ * which is read whole, and any other piece is read alone.
+ *
+ * @param pieces - The pieces to read.
+ * @returns The form's values, or the first sentence that says what is wrong with the pieces.
+ */
+function readPieces(pieces: readonly Piece[]): ParseResult {
   const draft: Draft = {
     all: [],
     phrases: [],
@@ -379,23 +514,45 @@ export function parseQueryLine(text: string): ParseResult {
     mentions: [],
     keyed: new Map(),
   }
+  let next = 0
   // Each piece in the order written; the first piece that cannot be read ends the parse
-  for (const [, phrase, group, bare, stray] of text.matchAll(PIECE)) {
-    const problem = takePiece(draft, { phrase, group, bare, stray })
-    // The first piece that cannot be read ends the parse
-    if (problem !== null) {
-      return { ok: false, message: problem }
+  for (const [index, piece] of pieces.entries()) {
+    // A piece that a chain has taken is read already
+    if (index < next) {
+      continue
     }
+    const taken =
+      isWord(piece.bare) && pieces[index + 1]?.bare === OR
+        ? takeChain(draft, pieces, piece.bare, index)
+        : takenAlone(takePiece(draft, piece), index)
+    // The first piece that cannot be read ends the parse
+    if ('problem' in taken) {
+      return { ok: false, message: taken.problem }
+    }
+    next = taken.next
   }
   return { ok: true, form: formOfDraft(draft) }
 }
 
-/** The four ways a piece of the line can match {@link PIECE}: only one of them is set. */
+/**
+ * Says what taking one piece alone gives, from the sentence its reader returned.
+ *
+ * @param problem - The sentence that says why the piece cannot be read; `null` once it is in the draft.
+ * @param index - Where the piece stands.
+ * @returns Where the next piece stands, or the problem.
+ */
+function takenAlone(problem: string | null, index: number): Taken {
+  return problem === null ? { next: index + 1 } : { problem }
+}
+
+/** The four ways a piece of the line can match {@link PIECE} (only one of them is set), and where the piece ends. */
 interface Piece {
   readonly phrase: string | undefined
   readonly group: string | undefined
   readonly bare: string | undefined
   readonly stray: string | undefined
+  /** Where the piece ends in the line: the place right after its last character. */
+  readonly end: number
 }
 
 /**

@@ -4,7 +4,7 @@
   "title": "Postcard gallery",
   "origin": "original",
   "credit": "Made for this site, December 2026",
-  "added": "2026-12-05",
+  "added": "2026-12-06",
   "keptBecause": "A grid of six postcards whose pressed tile moves and grows into the detail view by document.startViewTransition, with a plain swap for a browser without it and for reduced motion, and a panel that says which path ran.",
   "platform": "web",
   "movesByItself": false,

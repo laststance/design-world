@@ -63,9 +63,9 @@ jobs:
   # The suite in the Chromium project (Chrome), in jobs of under ten minutes, all at once: the only project a push to
   # main runs. At 570 pages and 7 jobs a job took 10 to 11 minutes; 12 jobs brought it to about 8, until the entries of
   # batches 8 to 11 came: a run of 6,784 tests in 12 jobs took 11.8 to 16.0 minutes a job (about 3 minutes of set-up and
-  # 1.2 seconds a test). 24 jobs of about 330 tests each take about 9.5 minutes with 8,000 tests, the size that the
-  # entries on their way bring it to; the account runs 20 jobs at a time, so the last four wait for a free runner.
-  # The other four projects are the job below. The tests are dealt out to a project's jobs one by one
+  # 1.2 seconds a test). The tests grew, and so did the jobs: the Chromium project has 36 today, and the account runs 20
+  # jobs at a time, so the rest wait for a free runner. The other four projects are the jobs below, with 36 (Firefox), 40
+  # (WebKit), 32 (iPhone) and 28 (iPad). The tests are dealt out to a project's jobs one by one
   # (tests/site/shard-reporter.ts), so every job takes about the same time: Playwright's own ranges put the slow tests,
   # which lie side by side, in a few jobs (issue #45).
   e2e:

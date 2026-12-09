@@ -4,6 +4,7 @@
   "title": "Stepper states",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "A working quantity stepper with a visible minimum and maximum, shown at rest, hovered, focused, held down, disabled and out of range, with the stacked-arrow style.",
   "platform": "web",
   "movesByItself": false,

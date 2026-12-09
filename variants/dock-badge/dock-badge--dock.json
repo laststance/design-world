@@ -4,6 +4,7 @@
   "title": "Dock with a badge",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "A made-up Dock strip where one icon carries a count, a word, a large count or nothing, beside the bounce as a separate cue.",
   "platform": "desktop",
   "movesByItself": false,

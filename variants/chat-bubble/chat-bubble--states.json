@@ -4,6 +4,7 @@
   "title": "Chat bubble states",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "A short thread of received and sent bubbles with a delivery status you can step through, plus typing, failed-with-retry, long text and empty forms.",
   "platform": "web",
   "movesByItself": false,

@@ -238,8 +238,8 @@ export interface Decision {
   readonly title: string
   /** The decision in one sentence (its frontmatter `description`). */
   readonly description: string
-  /** The day it was published (`YYYY-MM-DD`); none while its file names none. */
-  readonly date?: string
+  /** The day it was published (`YYYY-MM-DD`). */
+  readonly date: string
   /** The one property being decided. */
   readonly question: string
   /** The variants compared, in the order the page shows them. */
@@ -2142,34 +2142,23 @@ export function shownVariants(
 }
 
 /**
- * What an undated page or variant is compared as: later than any day, so that it comes first when the newest are first.
- * It was written after the days were written down.
- */
-const UNDATED = '9999-12-31'
-
-/**
- * Compares two days so that the later one comes first; a missing day counts as the latest ({@link UNDATED}).
+ * Compares two days so that the later one comes first.
  *
- * @param first - The first item's day (`YYYY-MM-DD`), when it has one.
- * @param second - The second item's day, when it has one.
+ * @param first - The first item's day (`YYYY-MM-DD`).
+ * @param second - The second item's day.
  * @returns A negative number when `first` is the later, a positive number when `second` is, and 0 for one day.
  */
-function compareNewestFirst(
-  first: string | undefined,
-  second: string | undefined,
-): number {
-  const firstDay = first ?? UNDATED
-  const secondDay = second ?? UNDATED
+function compareNewestFirst(first: string, second: string): number {
   // Days of one form sort as text, the later one last: this turns that round
-  if (firstDay === secondDay) {
+  if (first === second) {
     return 0
   }
-  return firstDay < secondDay ? 1 : -1
+  return first < second ? 1 : -1
 }
 
 /**
  * Lists every variant, the newest first: by the day each was added, and within one day as {@link shownVariants} has
- * them (entry by title, then the entry's own order). A variant that names no day comes before every one that does.
+ * them (entry by title, then the entry's own order). Every variant names its day: the schema refuses a file without.
  *
  * The Variants index calls it.
  *
@@ -2419,8 +2408,8 @@ export function shownDecisions(catalog: Catalog): Decision[] {
 }
 
 /**
- * Lists the decisions, the newest first: by the day each was published, and within one day by title. A decision that
- * names no day comes before every one that does.
+ * Lists the decisions, the newest first: by the day each was published, and within one day by title. Every decision
+ * names its day: the schema refuses a decision without.
  *
  * The Decisions index calls it.
  *
@@ -3227,31 +3216,6 @@ export function readStill(
 /** The catalogs a command that ends has read, by the project's folder. */
 const readCatalogs = new Map<string, Catalog>()
 
-/** Process-wide cache key so isolated Vitest test files in one worker reuse the checkout's immutable catalog. */
-const PROCESS_CATALOG_CACHE = Symbol.for('design-world.catalog-cache')
-
-/** Shape of `globalThis` when the process-wide catalog cache is attached. */
-interface GlobalWithCatalogCache {
-  readonly Object: typeof Object
-  [PROCESS_CATALOG_CACHE]?: Map<string, Catalog>
-}
-
-/**
- * Returns the process-wide catalog cache map, creating it once per Node.js process.
- *
- * @returns The map from project root to built {@link Catalog}.
- */
-function processCatalogCache(): Map<string, Catalog> {
-  const holder: GlobalWithCatalogCache = globalThis
-  let cache = holder[PROCESS_CATALOG_CACHE]
-  // The first read of the process creates the map that later isolated test files reuse
-  if (cache === undefined) {
-    cache = new Map()
-    holder[PROCESS_CATALOG_CACHE] = cache
-  }
-  return cache
-}
-
 /**
  * Reads the content from disk and builds the catalog: the one way any part of the site reads entries and variants.
  *
@@ -3281,18 +3245,6 @@ export function loadCatalog(
     projectRoot = process.cwd(),
     argv = withOwnProgramPath(process.argv),
   } = options
-  const isVitestCheckoutRead =
-    options.argv === undefined &&
-    projectRoot === process.cwd() &&
-    process.env.VITEST === 'true'
-  // Isolated Vitest test files in the same worker reuse the checkout's immutable content
-  if (isVitestCheckoutRead) {
-    const cached = processCatalogCache().get(projectRoot)
-    // A catalog already built in this worker process needs no second disk read
-    if (cached !== undefined) {
-      return cached
-    }
-  }
   const read = readCatalogs.get(projectRoot)
   // The content cannot change under a command that ends
   if (read !== undefined && isOneOffBlumeCommand(argv)) {
@@ -3300,9 +3252,5 @@ export function loadCatalog(
   }
   const catalog = buildCatalog(readCatalogFiles(projectRoot))
   readCatalogs.set(projectRoot, catalog)
-  // Keep the checkout's catalog on the worker process for later isolated test files
-  if (isVitestCheckoutRead) {
-    processCatalogCache().set(projectRoot, catalog)
-  }
   return catalog
 }

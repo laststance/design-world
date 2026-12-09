@@ -4,6 +4,7 @@
   "title": "Scrim states",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "A scrim behind a dialog that opens and closes, at three strengths with and without blur, over a picture, with hover and focus on its toggle and while busy.",
   "platform": "web",
   "movesByItself": false,

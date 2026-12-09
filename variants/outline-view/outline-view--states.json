@@ -4,6 +4,7 @@
   "title": "Outline view states",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "An outline at rest with working triangles and selection, hovered, focused, selected against open, locked, loading, empty and as a drop target.",
   "platform": "desktop",
   "movesByItself": false,

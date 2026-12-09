@@ -125,6 +125,10 @@ time out instead of taking its token.
 - **Below 400px** the tools sit closer (8px apart, 16px from the edges under 375px), and no part is ever squeezed.
   **Below 360px** the "GitHub" pill leaves the bar and is the last row of the menu, so that the bar fits a 320px
   screen; where no script runs, and the menu cannot open, it stands in the bar in the Menu pill's place.
+- **The scrollbar's room stays at rest.** The root keeps the room of a classic scrollbar whether the page scrolls or not
+  (`theme.css`: `scrollbar-gutter: stable` on `:root`), so that the frame and the column do not move sideways between a
+  short page and a long one, or when a dialog stops the page from scrolling. A scrollbar that overlays the page takes no
+  room, and the rule changes nothing there. Test: `tests/site/page-sides.spec.ts` reads it on three pages.
 - **"Skip to content"** (Blume's link, the first stop of the keyboard) shows once the keyboard is on it: a pill 8px in
   from the window's corner, over the start of the top bar. The site's name and "Menu" are not painted while it shows,
   so that no part of them shows beside it; both keep their place and still take the keyboard, so the next Tab reaches
@@ -287,7 +291,7 @@ text start ("The page's sides").
 The search dialog is Blume's (Orama), worded and drawn for this site (`components/search-dialog.ts`,
 `components/search-dialog.css`, `components/SearchMissPanel.astro`, `components/SearchClose.astro`) with the small
 patch of Blume in `scripts/patches/` that gives it a slot for each of the last two and marks whole words. The top bar's
-field keeps its name, "Search".
+field is named by the words it shows, "Search or describe a UI" (`SEARCH_PROMPT` of `lib/site.ts`, "The frame").
 
 - **Words.** The dialog names itself "Search Design World" and asks "Search or describe a UI"; Blume's words for
   documentation ("Search docs", "Search documentation…", "Popular") are not heard. Before a word is typed it lists the
@@ -791,8 +795,9 @@ door for a reader who is lost, so it offers two ways on, a search and the sectio
 ## Social cards
 
 A link to the site shows a card: the page's title and, under it, one sentence (`/og/<page>.png`, which Blume draws at
-build time, with `SITE_URL` set). Blume cuts that sentence at 140 characters and ends it with "…" wherever the cut falls,
-inside a word too, so a sentence of the site's own is written to fit.
+build time, with `SITE_URL` set). A sentence longer than 140 characters is cut at the last whole word before the 140th
+and ends with "…" (`truncate` of Blume's `src/og/card.ts`, as the repository's patch has it: Blume itself cut inside a
+word), so a front door's sentence is written to fit whole.
 
 - **The sentence fits.** The site's sentence (`SITE_DESCRIPTION` of `lib/site.ts`, the card's subtitle where a page has
   none, and the line under the site's name in `llms.txt`), the home page's lead and the Atlas index's description are each
@@ -802,8 +807,18 @@ inside a word too, so a sentence of the site's own is written to fit.
   sentence. The home page and the Atlas index are content pages (`content/index.mdx`, `content/atlas/index.mdx`) whose
   routes are mounted by the integration of `blume.config.ts` (`pages/_front-doors/`; the `_` keeps Blume from mounting
   them itself), so the Atlas's card says the Atlas's sentence and the home page's says the home page's.
-- **Not covered yet:** an entry's definition is longer than 140 characters on many entries, and its card is cut with "…"
-  (the entry's own `description` is the card's sentence). A cut at a word is Blume's to give; it is filed as an issue.
+- **A cut sentence ends on a whole word.** An entry's definition is often longer than 140 characters (the entry's own
+  `description` is its card's sentence), and its card shows it up to the last whole word, with "…": "… content and
+  the…", never "… and the s…". `social-cards.test.ts` cuts every page's description with Blume's `truncate` and fails
+  on a sentence that stops inside a word.
+- **A change to how a card is drawn draws every card again.** Blume keeps the cards it has drawn in
+  `node_modules/.cache/blume/og`, which Vercel restores from the build before, under a key of the card's words, fonts and
+  colours and a version. Blume's version alone missed the patch's change of `truncate`, and production kept the cards
+  cut inside a word (#494). The patch makes that version Blume's version and a digest of every file of Blume's `src/`
+  (`getOgCardVersion`), the code the card endpoint compiles: the card's layout in `src/og/` and what it imports, such as
+  `src/theme/palette.ts`. A patch of any of them gives every card a new key, and the next build draws them all again
+  (512 cards took about 2 seconds more than reusing them); a build that changes none of them takes its cards from the
+  cache. `scripts/blume-patch.test.ts` fails when the key does not follow those files.
 
 ## The entry page
 
@@ -1170,13 +1185,14 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   recorder and by `tests/site/stills.spec.ts` alike. Proof: `tests/site/narrow-still-phone.spec.ts` holds the box of every
   element of the specimen page opened as the recording opens it to the box in the stage's live frame on a phone (no box
   more than a pixel apart) for six variants, and finds the fault on a still taken with a mouse.
-- **A Tab stop lies whole inside the window.** The specimen's document keeps a band of 240px above and below the middle
-  of its window (`SpecimenDocument.astro`: `scroll-padding-block: min(240px, 35vh)`), so that a control at an edge is
-  revealed whole; a stop up to 224px high comes in whole, and a taller one (a table's scrolling region of 553px, a
-  phone's screen of 544px) could only have its top put at the band's edge, with its foot below a laptop's window. A
-  specimen with such a stop sets `html { scroll-padding-block: 64px }` in its own style, the 64px every element has, which
-  Chromium, Firefox and WebKit all honour. `tests/site/specimen-keyboard.spec.ts` holds it: every stop lies inside the
-  window.
+- **A Tab stop lies whole inside the window.** Every element of the specimen's document has a scroll padding of 64px, in
+  every engine (`SpecimenDocument.astro`: `:where(*) { scroll-padding: 64px }`). A browser scrolls a focused control
+  into view only until part of it shows; the padding makes it count only what lies inside the padding, so a control at
+  an edge comes in whole (64px clears a stop up to 96px high, a text area). No engine has a larger band of its own (#433
+  took out the one Firefox alone had). Two specimens whose stop is taller than a laptop's window (a table's scrolling
+  region of 553px, a phone's screen of 544px: `comparison-table/plans.html`, `landing-page/phone.html`) set
+  `html { scroll-padding-block: 64px }` in their own style, the same 64px. `tests/site/specimen-keyboard.spec.ts` holds
+  it: every stop lies inside the window.
 - **A card or a bar fixed over the specimen never covers a control that the keyboard reaches.** A floating card (the
   scheduler's suggestion, the bulk action bar) lies over the part of the window that scrolls, and a control that the Tab
   key brought into view under it stands in plain sight and covered. The controls that can come to its place keep room
@@ -2154,6 +2170,15 @@ a single prominent colour`: a sentence is in one spelling, and a name is the sou
   the site's own, so it reads "Colour" (its address, `/atlas/color`, is the folder's id). The verbs ending in `-ize` are
   British too and are left alone. A spelling the list lacks is added to `lib/writing-rules.ts` with its British form.
 
+Beside the three rules of form stands one of origin: **a sentence is the site's own, never a source's**. An entry's own
+words (the definition, Used for, the checks, the plain phrases, the differences, what to look for in a source, a
+variant's title and its reason) share no run of six words with the NameThatUI page of a name the entry is tied to: its
+row of the inventory, or a page it cites (`PRODUCT_GOAL.md`, "文は写さない"). `lib/namethatui-runs.test.ts` fails on one,
+naming the file, the field and the words; `pnpm namethatui:runs` hashes the pages again when they change, and the file it
+writes keeps hashes, never a sentence. Why: in version 1, 94 entries held a run of six or more words of those pages (up
+to 21), and 13 more held one of their sentences with words swapped. Write from the facts of the thing (its other sources and its specimen), never
+from a source's sentence, and reword a run of common words that happens to match too.
+
 ## Spacing
 
 A margin, a padding or a gap of the site's own style sheets takes its lengths from this scale, and writes none out.
@@ -2549,10 +2574,11 @@ the movement is; the stage's switch, which a script runs, keeps its own time (24
   frames, 80ms, between the page that goes and the first block of the next.
 - What two pages share moves from its place on the one to its place on the other, over 480ms: "you are here" in the
   sidebar, and the title of an entry or of an area between its row on an index and its own page
-  (`lib/shared-transitions.ts` names them). A definition is not shared: its lines break differently in a row. Two
-  words never show on each other: the title crosses no block (above), and "you are here", whose words change as it
-  moves (Components, then Drawer), shows the picture of the row it leaves until it is half way and the picture of the
-  row it opens from then on, never both.
+  (`lib/shared-transitions.ts` names them). A definition is not shared: its lines break differently in a row. Two words
+  never show on each other: the title crosses no block (above), and "you are here" carries no words. Only its white mark
+  moves (the row's `::before`, `site-nav-current` in `theme.css`): it slides from the row the reader leaves to the row
+  they open, drawn as the new mark from the first frame (the old picture at `opacity: 0`, both with `animation: none`),
+  while the words of every row stay in their places.
 - **A shared title name stands on one front door only.** The title of an area (`area-title-<id>`) is carried by the Atlas's
   tiles alone, where it travels to the area's own headline. The home page's rows of areas carry none
   (`homeAreaRows` of `features/indexes/index-lists.ts`, held by its test and by `tests/site/motion.spec.ts`), so that a
@@ -2659,7 +2685,10 @@ no list of exceptions kept in a test.
   `grid-template-*`, a border's width, or `all`. A layout property that the specimen is about (the `margin` of the
   margin specimen, the width a push drawer pushes by, the height an accordion's panel opens by) is named in its
   markup, `data-layout-motion="margin"` (a JSX attribute, or a key of a constant, in the source of a React specimen),
-  and the test reads the name. A floating label rises by `translate` and `scale`
+  and the test reads the name. The grid track of a `<details>` fold, moved in a rule whose every selector ends in
+  `::details-content`, is the fold every `<details>` takes ("A `<details>` folds as a transition"), never one specimen's
+  subject, and carries no mark: the test knows it by that selector, and still names the track on any other selector
+  and any other property on `::details-content`. A floating label rises by `translate` and `scale`
   from its corner; a switch's knob slides by `translate`; a progress fill grows by `scale` from its left edge. Test:
   `specimen-rules.test.ts` (the `<style>` blocks and `@keyframes` of the static specimens, the Tailwind
   `transition-[…]` of the React sources).
@@ -2699,10 +2728,10 @@ has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-whi
   runner, so that the walk of the last pages of the site ran out of its time there. A variant with a selector,
   `[.group:focus-within_&]:opacity-100`, comes out as `.group:focus-within .x`, which costs nothing. Test:
   `specimen-rules.test.ts` reads every specimen file.
-- **A scroll never moves for a stop in view.** The specimen page's scroll padding is 64px (`scroll-padding` of every
-  element), which reveals a focused control whole; the 240px that Firefox needs (it scrolls a focused control into view
-  only when none of it lies inside the padded scroller) stands under `@supports (-moz-appearance: none)` and so is
-  Firefox's alone: elsewhere it made Tab scroll the page for a stop that was in view already. Test: the walk of
+- **A scroll never moves for a stop in view.** The specimen page's scroll padding is 64px in every engine
+  (`scroll-padding` of every element), which reveals a focused control whole. A larger band scrolls the page for a stop
+  that is in view already: with 240px, a Tab at 1280 by 800 to the next link, at 560 to 604px, scrolled the page 182px
+  for a step of 44px, and the Firefox-only band of 240px went with #433. Test: the walk of
   `tests/site/specimen-keyboard.spec.ts` names a Tab that scrolled the page for a stop that lay in view.
 - **The choice switch has a rounded track, never an oval.** The group of choices that a reader switches a setting with
   (`RADIO_GROUP_CLASS`, `specimens/shared/radio-row-class-names.ts`) has 27px corners, half of the 54px of one row (a

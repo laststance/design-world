@@ -4,6 +4,7 @@
   "title": "Decode a line",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "A line churns through random glyphs and settles letter by letter on a phrase, started by hover, focus, press or a phrase picker, with every state held still and named under it.",
   "platform": "web",
   "movesByItself": false,

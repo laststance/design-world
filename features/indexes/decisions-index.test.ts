@@ -74,6 +74,7 @@ function decisionFile(
       title: `Question of ${slug}?`,
       description: `The answer of ${slug} in one sentence.`,
       type: 'decision',
+      date: '2026-12-03',
       question: 'Does the page behind stay usable?',
       variants: [
         { id: 'drawer--overlay', chooseWhen: 'One task to finish.' },
@@ -101,6 +102,7 @@ const VARIANT_FILES = ['drawer--overlay', 'drawer--push'].map((id) => ({
     title: id,
     origin: 'original',
     credit: 'Made for this site, December 2026',
+    added: '2026-12-05',
     keptBecause: 'The page stays in view but dimmed.',
     platform: 'web',
     movesByItself: false,
@@ -166,32 +168,6 @@ test('lists each decision with its day, what it compares and checks, its questio
       dayLabel: 'Nov 20, 2026',
       facts: '2 variants · 5 checks',
     },
-  ])
-})
-
-test('lists a decision that names no day with no day, and before the dated ones', () => {
-  // Arrange
-  const catalog = buildCatalog({
-    contentFiles: [
-      ...INDEX_FILES,
-      entryFile('drawer', 'Drawer'),
-      decisionFile('dated', { date: '2026-12-03' }),
-      decisionFile('undated', {}),
-    ],
-    variantFiles: VARIANT_FILES,
-  })
-
-  // Act
-  const rows = decisionRows(catalog).map((row) => [
-    row.id,
-    row.day,
-    row.dayLabel,
-  ])
-
-  // Assert
-  expect(rows).toEqual([
-    ['undated', null, null],
-    ['dated', '2026-12-03', 'Dec 3, 2026'],
   ])
 })
 

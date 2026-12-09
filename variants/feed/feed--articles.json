@@ -4,7 +4,7 @@
   "title": "Bulletin feed with paging keys",
   "origin": "original",
   "credit": "Made for this site, December 2026",
-  "added": "2026-12-05",
+  "added": "2026-12-06",
   "keptBecause": "A real element with the feed role whose articles take the focus: Page Down and Page Up move between them, Control+End and Control+Home leave, more load while it is busy, the size says -1 until the end, and a failed load offers Retry.",
   "platform": "web",
   "movesByItself": false,

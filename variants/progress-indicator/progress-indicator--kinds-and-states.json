@@ -4,6 +4,7 @@
   "title": "Which kind, and the states of one task",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-06",
   "keptBecause": "Linear and circular, determinate and indeterminate on native progress elements, which kind suits which task, and one export that goes from queued to running, paused, failed and complete.",
   "platform": "web",
   "movesByItself": false,

@@ -4,6 +4,7 @@
   "title": "Status dot states",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "A dot you can set to each status, shown with its shape and word, plus the live halo, the separation ring and an unread dot that is not the same thing.",
   "platform": "web",
   "movesByItself": false,

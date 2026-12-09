@@ -4,6 +4,7 @@
   "title": "Segmented states",
   "origin": "original",
   "credit": "Made for this site, December 2026",
+  "added": "2026-12-05",
   "keptBecause": "A working pill bar that reshapes the content below, shown at rest, selected, hovered, focused, pressed, with a disabled segment, disabled whole and with five segments.",
   "platform": "web",
   "movesByItself": false,

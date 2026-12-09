@@ -72,6 +72,7 @@ function variantFile(
       title,
       origin: 'original',
       credit: 'Made for this site, December 2026',
+      added: '2026-12-05',
       keptBecause: 'It shows the part in its states.',
       platform: 'web',
       movesByItself: false,

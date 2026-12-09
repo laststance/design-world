@@ -123,6 +123,7 @@ const VARIANT_FILES: VariantFile[] = [
       title: 'Overlay',
       origin: 'original',
       credit: 'Made for this site, November 2026',
+      added: '2026-12-05',
       keptBecause: 'The page stays in view but dimmed.',
       platform: 'web',
       movesByItself: false,
@@ -138,6 +139,7 @@ const VARIANT_FILES: VariantFile[] = [
       title: 'Push',
       origin: 'original',
       credit: 'Made for this site, November 2026',
+      added: '2026-12-05',
       keptBecause:
         'The list stays readable and usable while one row is edited.',
       platform: 'web',
@@ -154,6 +156,7 @@ const VARIANT_FILES: VariantFile[] = [
       title: 'Confirmation',
       origin: 'original',
       credit: 'Made for this site, November 2026',
+      added: '2026-12-05',
       keptBecause: 'One question, two answers, nothing else on the screen.',
       platform: 'web',
       movesByItself: false,
@@ -203,6 +206,7 @@ const DRAWER_DECISION_FILE: ContentFile = {
     description:
       'An overlay drawer takes the page away while it is open and a push drawer leaves it in use.',
     type: 'decision',
+    date: '2026-12-03',
     question:
       'Does the page behind the drawer stay usable while the drawer is open?',
     variants: [
@@ -235,6 +239,7 @@ const DRAWER_OR_MODAL_DECISION_FILE: ContentFile = {
     description:
       'A drawer lets the person look away from the question and a modal holds the page until it is answered.',
     type: 'decision',
+    date: '2026-12-03',
     question: 'Must the person answer before anything else happens?',
     variants: [
       {

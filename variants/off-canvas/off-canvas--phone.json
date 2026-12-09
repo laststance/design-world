@@ -4,7 +4,7 @@
   "title": "A narrow window",
   "origin": "original",
   "credit": "Made for this site, December 2026",
-  "added": "2026-12-05",
+  "added": "2026-12-06",
   "keptBecause": "The menu sits off the edge, slides in over the page with a scrim, moves focus in and back, and is out of the keyboard and the screen reader while closed.",
   "platform": "mobile",
   "movesByItself": false,

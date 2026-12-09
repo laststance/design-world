@@ -107,21 +107,12 @@ const MUI_STORYBOOK_KINDS = [
   'document',
 ] as const
 
-/** Reasons an item of `laststance/mui-storybook` stays out, whole or in part. */
-const MUI_STORYBOOK_REASONS = ['library-specific'] as const
-
-/** One reason an item of `laststance/mui-storybook` is not brought in. */
-type MuiStorybookNotBroughtInReason = (typeof MUI_STORYBOOK_REASONS)[number]
-
 /**
- * What each reason of a `muiStorybook` `not-brought-in` destination means.
+ * Reasons an item of `laststance/mui-storybook` stays out, whole or in part.
+ *
+ * - `library-specific`: it teaches MUI installation, overview or MUI-only APIs rather than a general interface pattern.
  */
-export const MUI_STORYBOOK_NOT_BROUGHT_IN_REASONS: Readonly<
-  Record<MuiStorybookNotBroughtInReason, string>
-> = {
-  'library-specific':
-    'teaches MUI installation, overview or MUI-only APIs rather than a general interface pattern',
-}
+const MUI_STORYBOOK_REASONS = ['library-specific'] as const
 
 /** An item identifier from `laststance/mui-storybook` (no slashes or file extensions). */
 const MUI_STORYBOOK_ITEM_ID = z.string().regex(/^[A-Za-z][A-Za-z0-9-]*$/u, {

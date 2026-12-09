@@ -60,7 +60,7 @@ notTheSameAs:
     difference: 'can hold free content and hangs from a button, where a submenu holds a list of choices and hangs from a menu row'
 usedFor: 'Desktop-style menus, context menus and toolbars use a submenu to tuck a group of related options under a single row, such as Move to, Sort by or Share. It keeps the first level short while the rarer choices stay one hover or arrow key away. One level of nesting works well; a third level is a sign that the choices need a different control.'
 checks:
-  - 'The row that owns the submenu shows an arrow and stays highlighted while the submenu is open.'
+  - 'A row with a submenu ends in an arrow, and its highlight holds until that submenu closes.'
   - 'The submenu opens on hover with a forgiving diagonal path, on a click or tap, and with Right Arrow.'
   - 'Left Arrow or Escape closes only the submenu and puts focus back on its row.'
   - 'Where there is no room on the right, the submenu opens on the left.'
@@ -70,7 +70,7 @@ read:
     url: 'https://namethatui.com/web/cascading-menus'
     publisher: 'NameThatUI'
     kind: 'Glossary'
-    lookFor: 'the heading "Submenu vs. Cascader vs. Drill-Down Menu" and the line "also called cascading menu, flyout menu, nested menu"'
+    lookFor: 'the other names it lists, and how a menu that opens beside its row differs from the other two'
   - title: 'Submenu (nested menu)'
     url: 'https://vocab.design/submenu'
     publisher: 'vocab.design'

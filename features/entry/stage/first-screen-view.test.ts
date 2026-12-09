@@ -42,6 +42,7 @@ const OVERLAY: Variant = {
   title: 'Overlay',
   origin: 'original',
   credit: 'Made for this site, November 2026',
+  added: '2026-12-05',
   keptBecause: 'The page stays in view but dimmed.',
   platform: 'web',
   movesByItself: false,
