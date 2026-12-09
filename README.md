@@ -503,7 +503,10 @@ coverage and keeps its blob, and one job merges the blobs into the one `coverage
 number to the matrix. A shard runs two workers, one for each core of the runner (`VITEST_MAX_WORKERS`: its 4 CPUs are
 2 cores of 2 threads, and a third worker shared a core and stretched the tests that read the whole project), and
 restores the parse cache that the Fallow workflow keeps (`.fallow/`), so that `fallow suppressions` in a test parses
-only the files a change touched. Locally `pnpm test:unit` and `pnpm verify` run the suite whole.
+only the files a change touched. Every test process, in CI and locally, first parses a short document with js-yaml
+(`frontmatter-parser-warm-up.ts`, `execArgv` in `vitest.config.ts`), before V8's coverage starts: the parser then reads
+every page's frontmatter in a read of the catalog without block counts that no report reads. Locally `pnpm test:unit`
+and `pnpm verify` run the suite whole.
 
 **How the run is split.** Measured on a machine of 16 cores in Chromium, each row once or twice:
 

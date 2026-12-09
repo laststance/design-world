@@ -11,6 +11,8 @@
       "components.ts",
       "CONTRIBUTING.md",
       "content.test.ts",
+      "frontmatter-parser-warm-up.test.ts",
+      "frontmatter-parser-warm-up.ts",
       "host-headers.test.ts",
       "pr-cycle-document.test.ts",
       "PR_CYCLE.md",
