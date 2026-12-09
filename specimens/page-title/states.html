@@ -40,9 +40,11 @@
         </div>
       </div>
       <p class="val">
-        &lt;title&gt;<span class="s1">Invoices - Sample Desk</span
+        <span class="whole">&lt;title&gt;</span
+        ><span class="s1">Invoices - Sample Desk</span
         ><span class="s2">Projects - Sample Desk</span
-        ><span class="s3">Team - Sample Desk</span>&lt;/title&gt;
+        ><span class="s3">Team - Sample Desk</span
+        ><span class="whole">&lt;/title&gt;</span>
       </p>
     </section>
     <section class="cell">
@@ -163,6 +165,11 @@
     font-size: 0.8125rem;
     line-height: 1.4;
     color: #f5f5f5;
+    overflow-wrap: anywhere;
+  }
+  .sp .whole {
+    display: inline-block;
+    max-width: 100%;
     overflow-wrap: anywhere;
   }
   .sp :focus-visible {
