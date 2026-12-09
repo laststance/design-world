@@ -1008,6 +1008,69 @@ test('the scan of <details> folds names a live non-empty <details> with no ::det
   expect(foundToggle).toEqual([])
 })
 
+/** The attribute selector of an open `<details>` (or dialog). */
+const OPEN = '[open]'
+
+/**
+ * Says whether a `:has(` holds the place of a selector list: whether, at that place, a `:has(` is still open. It helps
+ * {@link carriesOpenOutside}.
+ *
+ * @param selector - The selector list of a rule.
+ * @param place - The index of a character of it.
+ * @returns Whether a `:has(` that opened before the place is not yet closed there.
+ *
+ * @example
+ * ```ts
+ * isInsideHas('.a:has(.b[open]) .c', 11) // => true
+ * isInsideHas('.a:has(.b) .c[open]', 14) // => false
+ * ```
+ */
+function isInsideHas(selector: string, place: number): boolean {
+  // For each bracket still open: whether it opened a `:has(`
+  const brackets: boolean[] = []
+  // Each character before the place
+  for (let index = 0; index < place; index += 1) {
+    const character = selector.charAt(index)
+    // A bracket opens and notes whether it is a `:has(`, or closes
+    if (character === '(') {
+      brackets.push(selector.slice(0, index).endsWith(':has'))
+    } else if (character === ')') {
+      brackets.pop()
+    }
+  }
+  return brackets.includes(true)
+}
+
+/**
+ * Says whether a sibling combinator follows the compound that holds a place of a selector list: the compound ends at
+ * the first space, combinator or comma outside every bracket it stands in. It helps {@link carriesOpenOutside}.
+ *
+ * @param selector - The selector list of a rule.
+ * @param place - The index where an `[open]` starts.
+ * @returns Whether `~` or `+` comes next after the compound.
+ *
+ * @example
+ * ```ts
+ * isFollowedBySibling('details[open] ~ .hint', 7) // => true
+ * isFollowedBySibling('details[open] > summary + p', 7) // => false
+ * ```
+ */
+function isFollowedBySibling(selector: string, place: number): boolean {
+  let depth = 0
+  let end = place + OPEN.length
+  // Walk to the end of the compound, out of every bracket it stands in
+  for (; end < selector.length; end += 1) {
+    const character = selector.charAt(end)
+    depth += character === '(' ? 1 : 0
+    depth -= character === ')' ? 1 : 0
+    // A space, a combinator or a comma at the compound's own level ends it
+    if (depth <= 0 && /[\s>~+,]/u.test(character)) {
+      break
+    }
+  }
+  return /^\s*[~+]/u.test(selector.slice(end))
+}
+
 /**
  * Says whether a selector carries the open state of a `<details>` out of it: an `[open]` inside `:has()` styles what
  * holds the `<details>` or stands beside it, and an `[open]` in the compound that a `~` or a `+` follows styles a
@@ -1025,48 +1088,13 @@ test('the scan of <details> folds names a live non-empty <details> with no ::det
  * ```
  */
 function carriesOpenOutside(selector: string): boolean {
-  const OPEN = '[open]'
-  // For each bracket open at the place read: whether it opened a `:has(`
-  const brackets: boolean[] = []
-  // Each character of the selector list, in order
-  for (let index = 0; index < selector.length; index += 1) {
-    const character = selector.charAt(index)
-    // A bracket opens: note whether it is a `:has(`
-    if (character === '(') {
-      brackets.push(selector.slice(0, index).endsWith(':has'))
-      continue
-    }
-    // A bracket closes
-    if (character === ')') {
-      brackets.pop()
-      continue
-    }
-    // Only an `[open]` is read further
-    if (!selector.startsWith(OPEN, index)) {
-      continue
-    }
-    // An `[open]` that a `:has(` holds styles what holds or stands beside the element
-    if (brackets.includes(true)) {
-      return true
-    }
-    let depth = brackets.length
-    let end = index + OPEN.length
-    // Walk to the end of the compound that holds the `[open]`, out of every bracket it stands in
-    for (; end < selector.length; end += 1) {
-      const next = selector.charAt(end)
-      depth += next === '(' ? 1 : next === ')' ? -1 : 0
-      // A combinator, a space or a comma at the compound's own level ends it
-      if (depth <= 0 && /[\s>~+,]/u.test(next)) {
-        break
-      }
-    }
-    const combinator = selector.slice(end).trimStart().charAt(0)
-    // A sibling combinator right after the compound styles a sibling of the element
-    if (combinator === '~' || combinator === '+') {
-      return true
-    }
-  }
-  return false
+  const places = [...selector.matchAll(/\[open\]/gu)].map(
+    (found) => found.index,
+  )
+  return places.some(
+    (place) =>
+      isInsideHas(selector, place) || isFollowedBySibling(selector, place),
+  )
 }
 
 /**
