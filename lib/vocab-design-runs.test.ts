@@ -1,0 +1,215 @@
+import { expect, test } from 'vitest'
+
+import { loadCatalog, shownEntries, shownVariantsOf } from './catalog.ts'
+import type { Catalog, Entry } from './catalog.ts'
+import { copiedRunsOf, ownTextsOf } from './namethatui-runs.ts'
+import {
+  citedVocabPagesOf,
+  nameOfVocabPage,
+  parseVocabDesignRuns,
+  readVocabDesignRuns,
+  vocabNamesCitedBy,
+  vocabPagesCitedBy,
+  vocabRunsFileOf,
+} from './vocab-design-runs.ts'
+
+/** The catalog, read once for the whole file: a read of all the content takes seconds under coverage in CI. */
+let catalogOfTheFile: Catalog | undefined
+
+/**
+ * Reads the catalog the first time a test of the file asks for it, and hands the same one to every test after.
+ *
+ * @returns The catalog.
+ * @throws When the content has a problem, as {@link loadCatalog} does.
+ *
+ * @example
+ * ```ts
+ * catalogOnce().entries.length // => 464
+ * ```
+ */
+function catalogOnce(): Catalog {
+  catalogOfTheFile ??= loadCatalog()
+  return catalogOfTheFile
+}
+
+/** A page made up for the tests, in the shape of a vocab.design page: a frame around a main part with a heading. */
+const MADE_UP_PAGE =
+  '<html><body><nav>Every term</nav><main><p>component · paper</p><h1 class="title">Folding <b>widget</b></h1><p>A folding widget tucks seven paper corners neatly away.<script>count()</script></p></main><footer>Made by someone</footer></body></html>'
+
+/** A second made-up page, of another term. */
+const OTHER_MADE_UP_PAGE =
+  '<html><body><main><h1>Paper look</h1><p>The paper look lays every card on a soft grey desk.</p></main></body></html>'
+
+/**
+ * Makes an entry that cites the given addresses under Read and nothing under See, for the tests of what an entry cites.
+ *
+ * @param urls - The addresses it cites.
+ * @returns The entry: only its sources are read by the functions under test.
+ */
+function entryCiting(urls: readonly string[]): Entry {
+  const [first] = shownEntries(catalogOnce())
+  // A catalog with no entry has none to dress
+  if (first === undefined) {
+    throw new Error('The catalog holds no entry.')
+  }
+  return {
+    ...first,
+    read: urls.map((url) => ({
+      title: 'A source',
+      url,
+      publisher: 'A publisher',
+      kind: 'Reference',
+      lookFor: 'the definition',
+    })),
+    see: [],
+  }
+}
+
+test("a vocab.design page's name is the text of its first-level heading, whatever inline elements it holds", () => {
+  // Arrange
+  const page = MADE_UP_PAGE
+
+  // Act
+  const name = nameOfVocabPage(page)
+
+  // Assert
+  expect(name).toBe('Folding widget')
+})
+
+test('a page with no first-level heading is refused, because the file would hold no name for its runs', () => {
+  // Arrange
+  const page = '<html><body><main><p>Only a paragraph</p></main></body></html>'
+
+  // Act
+  const read = (): string => nameOfVocabPage(page)
+
+  // Assert
+  expect(read).toThrow('The page has no <h1> heading: its shape changed.')
+})
+
+test('the vocab.design pages an entry cites are its addresses on that site, each once, without a part of a page or a slash at its end', () => {
+  // Arrange
+  const entry = entryCiting([
+    'https://vocab.design/chip',
+    'https://namethatui.com/web/chip',
+    'https://vocab.design/chip/#demo',
+    'https://vocab.design/tag',
+  ])
+
+  // Act
+  const pages = vocabPagesCitedBy(entry)
+
+  // Assert
+  expect(pages).toEqual([
+    'https://vocab.design/chip',
+    'https://vocab.design/tag',
+  ])
+})
+
+test('a text that shares six words in a row with a vocab.design page its entry cites is found, with every word of the shared stretch', () => {
+  // Arrange
+  const runs = vocabRunsFileOf('2026-12-10', [
+    { url: 'https://vocab.design/folding-widget', html: MADE_UP_PAGE },
+    { url: 'https://vocab.design/paper-look', html: OTHER_MADE_UP_PAGE },
+  ])
+  const entry = entryCiting(['https://vocab.design/folding-widget'])
+  const texts = [
+    {
+      field: 'description',
+      text: 'Ours says a folding widget tucks seven paper corners in a drawer.',
+    },
+  ]
+
+  // Act
+  const copies = copiedRunsOf(texts, runs, vocabNamesCitedBy(entry, runs))
+
+  // Assert
+  expect(copies).toEqual([
+    {
+      field: 'description',
+      words: 'a folding widget tucks seven paper corners',
+      names: ['Folding widget'],
+    },
+  ])
+})
+
+test('a run shared with a vocab.design page the entry does not cite does not count against it', () => {
+  // Arrange
+  const runs = vocabRunsFileOf('2026-12-10', [
+    { url: 'https://vocab.design/folding-widget', html: MADE_UP_PAGE },
+    { url: 'https://vocab.design/paper-look', html: OTHER_MADE_UP_PAGE },
+  ])
+  const entry = entryCiting(['https://vocab.design/paper-look'])
+  const texts = [
+    {
+      field: 'usedFor',
+      text: 'A folding widget tucks seven paper corners neatly away.',
+    },
+  ]
+
+  // Act
+  const copies = copiedRunsOf(texts, runs, vocabNamesCitedBy(entry, runs))
+
+  // Assert
+  expect(copies).toEqual([])
+})
+
+test('the file of vocab.design runs refuses a sentence in place of a hash, so no text of a page can be kept in it', () => {
+  // Arrange
+  const text = JSON.stringify({
+    fetchedOn: '2026-12-10',
+    site: 'https://vocab.design',
+    runWords: 6,
+    hashDigits: 16,
+    names: [
+      {
+        name: 'Folding widget',
+        url: 'https://vocab.design/folding-widget',
+        hashes: ['a folding widget tucks seven paper'],
+      },
+    ],
+  })
+
+  // Act
+  const parse = (): unknown => parseVocabDesignRuns(text)
+
+  // Assert
+  expect(parse).toThrow('A hash is 16 digits of 0-9 and a-f.')
+})
+
+test('every vocab.design page a live entry cites has its runs in the file, once, under a name no other page has (pnpm vocab:runs adds a new one)', () => {
+  // Arrange
+  const cited = citedVocabPagesOf(catalogOnce())
+  const runs = readVocabDesignRuns()
+
+  // Act
+  const pagesInFile = runs.names.map(({ url }) => url)
+  const missing = cited.filter((url) => !pagesInFile.includes(url))
+  const names = new Set(runs.names.map(({ name }) => name))
+
+  // Assert
+  expect(missing).toEqual([])
+  expect(new Set(pagesInFile).size).toBe(pagesInFile.length)
+  expect(names.size).toBe(runs.names.length)
+})
+
+test('no entry copies a run of six words from a vocab.design page it cites (PRODUCT_GOAL.md: 文は写さない)', () => {
+  // Arrange
+  const catalog = catalogOnce()
+  const runs = readVocabDesignRuns()
+
+  // Act
+  const copies = shownEntries(catalog).flatMap((entry) =>
+    copiedRunsOf(
+      ownTextsOf(entry, shownVariantsOf(catalog, entry)),
+      runs,
+      vocabNamesCitedBy(entry, runs),
+    ).map(
+      ({ field, words, names }) =>
+        `${entry.file} ${field}: "${words}" (${names.join(', ')})`,
+    ),
+  )
+
+  // Assert
+  expect(copies).toEqual([])
+})
