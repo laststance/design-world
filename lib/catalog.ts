@@ -2040,8 +2040,8 @@ function readSitePages(contentFiles: readonly ContentFile[]): SitePage[] {
  * @throws {@link CatalogError} listing every problem (file, key and code) when any file is wrong: a misplaced or invalid
  * entry, variant or decision, a page that hides itself or whose keys nothing checks, a `notTheSameAs`, a variant's
  * `entry` or `specimen` or a decision's variant that names nothing, keywords that differ from the derived ones, a
- * repeated id, title or position, a pick that names a gallery that is not there or an address off its gallery's
- * site, or an index page that is missing.
+ * repeated id, title or position, an other name that is another entry's title, a pick that names a gallery that is not
+ * there or an address off its gallery's site, or an index page that is missing.
  *
  * @example
  * ```ts
