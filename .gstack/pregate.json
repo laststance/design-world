@@ -11,6 +11,8 @@
       "components.ts",
       "CONTRIBUTING.md",
       "content.test.ts",
+      "frontmatter-parser-warm-up.test.ts",
+      "frontmatter-parser-warm-up.ts",
       "host-headers.test.ts",
       "pr-cycle-document.test.ts",
       "PR_CYCLE.md",
@@ -18,6 +20,7 @@
       "site-marks.test.ts",
       "social-cards.test.ts",
       "specimen-files.test.ts",
+      "specimen-imports-worker.ts",
       "specimen-lit-hover.test.ts",
       "specimen-rules.test.ts",
       "text-words.test.ts",
@@ -36,6 +39,16 @@
       "paths": ["lib/catalog.ts"],
       "pattern": "search\\.keywords",
       "reason": "the name of a frontmatter key (key: 'search.keywords') in a content problem; no secret value"
+    },
+    {
+      "finding": "env.kv",
+      "paths": [
+        ".github/workflows/fallow.yml",
+        ".github/workflows/test.yml",
+        "ci-workflows.test.ts"
+      ],
+      "pattern": "fallow-parse-",
+      "reason": "the key of fallow's parse cache in actions/cache (key:), made of the runner's system, the lockfile's hash and the commit; no secret value"
     },
     {
       "finding": "env.kv",

@@ -407,6 +407,8 @@ test('the content comes from its files through the catalog alone: of the modules
     'blume.config.ts',
     // The project's own source files, which the owner's code rules are checked on (code-rules.test.ts asks it in a worker thread)
     'code-rules.ts',
+    // js-yaml's manifest, for the build that Blume's frontmatter reader imports, which each test process warms before the coverage starts; no content of the site
+    'frontmatter-parser-warm-up.ts',
     // The real path of the command that runs, to tell which of Blume's commands it is
     'lib/blume-command.ts',
     // The search index a build wrote (dist/blume-search.json), which the search proof asks of Blume's own search

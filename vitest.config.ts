@@ -1,3 +1,5 @@
+import { fileURLToPath } from 'node:url'
+
 import { defineConfig } from 'vitest/config'
 
 // Unit tests live beside what they test. Each pattern names its folder (or the root level alone), so the runner
@@ -12,6 +14,14 @@ export default defineConfig({
       'features/**/*.test.{ts,tsx}',
       'specimens/**/*.test.{ts,tsx}',
       'scripts/**/*.test.ts',
+    ],
+    // Each test process parses a document with js-yaml before V8's coverage starts, so that the parse of every page's
+    // frontmatter in a read of the catalog runs without block counts that no report reads (frontmatter-parser-warm-up.ts)
+    execArgv: [
+      '--import',
+      fileURLToPath(
+        new URL('./frontmatter-parser-warm-up.ts', import.meta.url),
+      ),
     ],
     coverage: {
       provider: 'v8',
