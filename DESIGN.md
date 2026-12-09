@@ -208,9 +208,10 @@ and not a list of every row on every page (the review's C1: 788 links in a page,
   keyboard, Blume's script that centres the page's row or the site's own. `components/tree-scroll.ts` marks such a row
   (`data-cut-by-names`) on each scroll of a tree, after the site's own scrolls, when a group opens or closes and when the
   window changes size, in the sidebar and in the menu; the row keeps its place and its size, so nothing else in the tree
-  moves, and only the band of the row under the names is empty. It is made transparent (`opacity: 0`) and a press goes
-  through it, but it stays in the page for the keyboard and a screen reader: `visibility: hidden` took it out of both, and
-  the Tab key passed it by. A row that has the keyboard stands above the names and is drawn. A 16px fade under the area's
+  moves, and only the band of the row under the names is empty. It is made transparent (`opacity: 0`), and it stays in
+  the page for the keyboard, a screen reader and a press: `visibility: hidden` took it out of the first two, so that the
+  Tab key passed it by, and `pointer-events: none` left a press on its band to nothing where it had opened the row
+  (`tests/walk/press.spec.ts`: a press reaches every row the window holds). A row that has the keyboard stands above the names and is drawn. A 16px fade under the area's
   name left the foot of the words readable ("Comment" under "Components", the review's `v1-dr-12`, #526), and a fade as
   high as a row would dim the first whole row under the names as well. `tests/site/page-tree.spec.ts` scrolls the
   sidebar and the menu's tree through two rows' height in steps and reads, in three engines, that no drawn row's words

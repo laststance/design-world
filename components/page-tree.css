@@ -64,11 +64,11 @@
    it was scrolled: a row cut through its letters showed the foot of its words under the area's name, and a fade of 16px
    under the name only dimmed them (`v1-dr-12`, #526). `components/tree-scroll.ts` marks such a row on each scroll; it
    keeps its place and its size, and only the band of the row under the names is empty. It stays in the page for the
-   keyboard and a screen reader (`visibility: hidden` would take it out of both, and the Tab key would pass it by), and a
-   press on the empty band goes to no row. A row that has the keyboard stands above the names (below) and is drawn. */
+   keyboard and a screen reader (`visibility: hidden` would take it out of both, and the Tab key would pass it by), and
+   a press on its band still opens it, as it did while the row was drawn there (`tests/walk/press.spec.ts`: a press
+   reaches every row the window holds). A row that has the keyboard stands above the names (below) and is drawn. */
 [data-blume-nav-tree] [data-cut-by-names]:not(:focus-visible) {
   opacity: 0;
-  pointer-events: none;
 }
 
 [data-blume-nav-tree] details details details > summary.blume-nav-summary {
