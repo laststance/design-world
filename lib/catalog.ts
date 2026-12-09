@@ -3227,31 +3227,6 @@ export function readStill(
 /** The catalogs a command that ends has read, by the project's folder. */
 const readCatalogs = new Map<string, Catalog>()
 
-/** Process-wide cache key so isolated Vitest test files in one worker reuse the checkout's immutable catalog. */
-const PROCESS_CATALOG_CACHE = Symbol.for('design-world.catalog-cache')
-
-/** Shape of `globalThis` when the process-wide catalog cache is attached. */
-interface GlobalWithCatalogCache {
-  readonly Object: typeof Object
-  [PROCESS_CATALOG_CACHE]?: Map<string, Catalog>
-}
-
-/**
- * Returns the process-wide catalog cache map, creating it once per Node.js process.
- *
- * @returns The map from project root to built {@link Catalog}.
- */
-function processCatalogCache(): Map<string, Catalog> {
-  const holder: GlobalWithCatalogCache = globalThis
-  let cache = holder[PROCESS_CATALOG_CACHE]
-  // The first read of the process creates the map that later isolated test files reuse
-  if (cache === undefined) {
-    cache = new Map()
-    holder[PROCESS_CATALOG_CACHE] = cache
-  }
-  return cache
-}
-
 /**
  * Reads the content from disk and builds the catalog: the one way any part of the site reads entries and variants.
  *
@@ -3281,18 +3256,6 @@ export function loadCatalog(
     projectRoot = process.cwd(),
     argv = withOwnProgramPath(process.argv),
   } = options
-  const isVitestCheckoutRead =
-    options.argv === undefined &&
-    projectRoot === process.cwd() &&
-    process.env.VITEST === 'true'
-  // Isolated Vitest test files in the same worker reuse the checkout's immutable content
-  if (isVitestCheckoutRead) {
-    const cached = processCatalogCache().get(projectRoot)
-    // A catalog already built in this worker process needs no second disk read
-    if (cached !== undefined) {
-      return cached
-    }
-  }
   const read = readCatalogs.get(projectRoot)
   // The content cannot change under a command that ends
   if (read !== undefined && isOneOffBlumeCommand(argv)) {
@@ -3300,9 +3263,5 @@ export function loadCatalog(
   }
   const catalog = buildCatalog(readCatalogFiles(projectRoot))
   readCatalogs.set(projectRoot, catalog)
-  // Keep the checkout's catalog on the worker process for later isolated test files
-  if (isVitestCheckoutRead) {
-    processCatalogCache().set(projectRoot, catalog)
-  }
   return catalog
 }

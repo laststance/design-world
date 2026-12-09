@@ -1,4 +1,6 @@
 name: Live
+# The run says what it checked, so that the release gate reads the runs for production alone (scripts/release-gate.ts)
+run-name: Live ${{ contains(github.event.branches.*.name, 'main') && 'production' || 'preview' }}
 
 # Vercel reports each deployment as a status of its commit. Once one is done, ask the deployed site what it answers:
 # no check of the repository's files can read what the host really serves.

@@ -1,21 +1,33 @@
 /**
  * The release gate of `PR_CYCLE.md` (step 8): asks GitHub for the merged pull requests that still carry the label
- * `qa: visual pending`, and for the workflows of `main` that are not green (the slow suites are no merge gate, so a
- * version is where they are looked at), and fails when there is one, naming each. Given a version (`pnpm qa:release 3`),
- * it also holds the version's file `reviews/v3.json` to the gate: written, and with no finding open.
+ * `qa: visual pending`, for the newest run on `main` of every workflow of `.github/workflows/` (the slow suites are no
+ * merge gate, so a version is where they are looked at; the daily runs of E2E and Production QA count on their own,
+ * only Live's runs for production count, and the weekly link check must be 7 days old at most), for the
+ * open issues (a version ships with none), and for the merged pull requests that each `fixedBy` of a version file must
+ * be, and fails when one of them stops the tag, naming each. Given a version (`pnpm qa:release 3`), it also holds the
+ * version's file `reviews/v3.json` to the gate: written, and with no finding open. It always ends by saying that
+ * `pnpm verify` is outside what it sees.
  *
  * Run it before a version's tag, with the GitHub command line signed in (`gh auth status`). Its rules are in
  * `release-gate.ts` and `lib/review-record.ts`.
  */
-import { reviewRecordProblems } from '../lib/review-record.ts'
+import {
+  readVersionRecords,
+  reviewRecordProblems,
+} from '../lib/review-record.ts'
 
 import { runGitHubCli } from './github-cli.ts'
 import {
+  fixesOf,
+  gateReport,
+  mergedPullRequestNumbers,
+  openIssues,
   pendingPullRequests,
   releaseProblems,
+  requiredWorkflowProblems,
+  unmergedFixProblems,
+  VERIFY_UNSEEN,
   versionAsked,
-  workflowProblems,
-  workflowRunsOfMain,
 } from './release-gate.ts'
 
 /**
@@ -25,17 +37,20 @@ import {
  */
 function gate(): void {
   const version = versionAsked(process.argv.slice(2))
-  const problems = releaseProblems(
-    pendingPullRequests(runGitHubCli),
-    reviewRecordProblems(process.cwd(), version),
-    workflowProblems(workflowRunsOfMain(runGitHubCli)),
+  const records = readVersionRecords(process.cwd()).filter(
+    ({ record }) => version === undefined || record.version === version,
   )
-  // Each problem on a line of its own; a release with none says so
-  console.log(
-    problems.length === 0
-      ? 'No merged pull request waits for its visual review, and every workflow of main is green.'
-      : problems.join('\n'),
-  )
+  const problems = releaseProblems({
+    pending: pendingPullRequests(runGitHubCli),
+    recordProblems: reviewRecordProblems(process.cwd(), version),
+    fixProblems: unmergedFixProblems(
+      fixesOf(records),
+      mergedPullRequestNumbers(runGitHubCli),
+    ),
+    workflows: requiredWorkflowProblems(runGitHubCli, new Date()),
+    issues: openIssues(runGitHubCli),
+  })
+  console.log(gateReport(problems))
   process.exitCode = problems.length === 0 ? 0 : 1
 }
 
@@ -43,5 +58,6 @@ try {
   gate()
 } catch (error: unknown) {
   console.error(error)
+  console.log(VERIFY_UNSEEN)
   process.exitCode = 1
 }

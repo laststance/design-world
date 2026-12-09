@@ -2,7 +2,8 @@
  * The check of the Japanese names: opens the address of every `namesJa` of the catalog and fails on a name that its page
  * does not hold, so that no name is one that nobody wrote.
  *
- * Run it with `pnpm names:check` after a pull request adds or changes names: it asks the web, so it is no part of
+ * Run it with `pnpm names:check` after a pull request adds or changes names, and the weekly Source links workflow
+ * (`.github/workflows/source-links.yml`) runs it after the link check: it asks the web, so it is no part of
  * `pnpm verify` (a page that is down for a minute would fail a build). It changes no file.
  */
 import { loadCatalog } from '../lib/catalog.ts'

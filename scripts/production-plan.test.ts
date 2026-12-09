@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest'
 
 import { loadCatalog } from '../lib/catalog.ts'
+import type { Catalog } from '../lib/catalog.ts'
 
 import {
   addressesOf,
@@ -12,6 +13,24 @@ import {
   planCatalogOf,
 } from './production-plan.ts'
 import type { PlanCatalog } from './production-plan.ts'
+
+/** The catalog, read once for the whole file: a read of all the content takes over a second under coverage in CI. */
+let catalogOfTheFile: Catalog | undefined
+
+/**
+ * Reads the catalog the first time a test of the file asks for it, and hands the same one to every test after.
+ *
+ * @returns The catalog.
+ *
+ * @example
+ * ```ts
+ * catalogOnce().entries.length // => 464
+ * ```
+ */
+function catalogOnce(): Catalog {
+  catalogOfTheFile ??= loadCatalog()
+  return catalogOfTheFile
+}
 
 /** A small site: two areas, three entries (the drawer has two variants), one decision. */
 const CATALOG: PlanCatalog = {
@@ -263,7 +282,7 @@ test('reads a plan file back, and refuses a file of another shape', () => {
 
 test('reduces the real catalog to entries, variants and decisions whose pages agree with one another: each variant belongs to an entry that is there, and its page is a specimen page', () => {
   // Arrange
-  const catalog = loadCatalog()
+  const catalog = catalogOnce()
 
   // Act
   const plan = planCatalogOf(catalog)
@@ -285,7 +304,7 @@ test('reduces the real catalog to entries, variants and decisions whose pages ag
 
 test('the fixed sample of the real site is a small share of its pages: it holds the first and the last entry of each area and no more than a third of the entries', () => {
   // Arrange
-  const plan = planCatalogOf(loadCatalog())
+  const plan = planCatalogOf(catalogOnce())
   const sitemap = plan.entries.map((entry) => entry.address)
 
   // Act

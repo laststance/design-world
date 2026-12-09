@@ -2,6 +2,7 @@ import type { NavNode, UIStrings } from 'blume'
 import { expect, test } from 'vitest'
 
 import { loadCatalog } from '../lib/catalog.ts'
+import type { Catalog } from '../lib/catalog.ts'
 
 import {
   atlasFragmentPaths,
@@ -9,6 +10,24 @@ import {
   siteTree,
   siteTreeIds,
 } from './site-tree.ts'
+
+/** The catalog, read once for the whole file: a read of all the content takes over a second under coverage in CI. */
+let catalogOfTheFile: Catalog | undefined
+
+/**
+ * Reads the catalog the first time a test of the file asks for it, and hands the same one to every test after.
+ *
+ * @returns The catalog.
+ *
+ * @example
+ * ```ts
+ * catalogOnce().entries.length // => 464
+ * ```
+ */
+function catalogOnce(): Catalog {
+  catalogOfTheFile ??= loadCatalog()
+  return catalogOfTheFile
+}
 
 /**
  * Makes a page row of Blume's tree.
@@ -221,7 +240,7 @@ test('keeps unchanged groups and area nodes as the same objects, preserves Decis
 
 test('prepares root SiteNavTree props via siteTree and passes fragment renders straight through without reordering', () => {
   // Arrange
-  const catalog = loadCatalog()
+  const catalog = catalogOnce()
   const components = group('Components', '/atlas/components')
   const atlas = {
     kind: 'group' as const,
@@ -255,7 +274,7 @@ test('prepares root SiteNavTree props via siteTree and passes fragment renders s
 
 test('builds one deferred Atlas fragment path per variant with A to Z first and original area fragment ids preserved', () => {
   // Arrange
-  const catalog = loadCatalog()
+  const catalog = catalogOnce()
   const components = group('Components', '/atlas/components')
   const atlas = {
     kind: 'group' as const,

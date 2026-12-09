@@ -372,8 +372,12 @@ export async function checkSourceLinks(
  *
  * `scripts/check-source-links.ts` prints its output before exiting with status 0 or 1.
  *
+ * A link that passed as a Cloudflare challenge was never read, so the report names each one, so that a reader of the
+ * log sees which sources nobody looked at.
+ *
  * @param outcomes - The classified outcomes returned by {@link checkSourceLinks}.
- * @returns A human-readable summary, followed by one line per failing URL and its citing files.
+ * @returns A human-readable summary, followed by one line per failing URL and its citing files, then a heading and one
+ * line per URL that passed as a Cloudflare challenge, with its citing files.
  *
  * @example
  * ```ts
@@ -388,19 +392,23 @@ export function formatSourceLinkReport(
   const passed = outcomes.length - failures.length
   const challenged = outcomes.filter(
     (outcome) => outcome.ok && outcome.challenged,
-  ).length
+  )
   const okSummary =
-    challenged > 0
-      ? `${passed} ok (${challenged} Cloudflare challenge)`
+    challenged.length > 0
+      ? `${passed} ok (${challenged.length} Cloudflare challenge)`
       : `${passed} ok`
   const summary = `Checked ${outcomes.length} distinct source links: ${okSummary}, ${failures.length} failed.`
-  // When every link passed, the summary line stands alone
-  if (failures.length === 0) {
-    return summary
-  }
-  const details = failures.map(
-    (failure) =>
-      `- [${failure.reason}] ${failure.url} (cited in ${failure.files.join(', ')})`,
-  )
-  return `${summary}\n${details.join('\n')}`
+  const lineOf = (outcome: SourceLinkOutcome): string =>
+    `- [${outcome.reason}] ${outcome.url} (cited in ${outcome.files.join(', ')})`
+  return [
+    summary,
+    ...failures.map(lineOf),
+    // The challenged links get a heading of their own, so that none reads as a failure
+    ...(challenged.length > 0
+      ? [
+          `Passed as a Cloudflare challenge, so nobody read the page (${challenged.length}):`,
+          ...challenged.map(lineOf),
+        ]
+      : []),
+  ].join('\n')
 }

@@ -1,13 +1,32 @@
 import { expect, test } from 'vitest'
 
 import { liveAreas, loadCatalog, shownVariants } from './catalog.ts'
+import type { Catalog } from './catalog.ts'
+
+/** The catalog, read once for the whole file: a read of all the content takes over a second under coverage in CI. */
+let catalogOfTheFile: Catalog | undefined
+
+/**
+ * Reads the catalog the first time a test of the file asks for it, and hands the same one to every test after.
+ *
+ * @returns The catalog.
+ *
+ * @example
+ * ```ts
+ * catalogOnce().entries.length // => 464
+ * ```
+ */
+function catalogOnce(): Catalog {
+  catalogOfTheFile ??= loadCatalog()
+  return catalogOfTheFile
+}
 
 // The marks are read from the real variant files: a wrong mark is a fault of the content, which no unit test of a
 // made-up catalog could see.
 
 test('every live area has exactly one variant marked areaCover, so that the Atlas tile of an area never takes the fallback rule’s picture and never has two to choose from', () => {
   // Arrange
-  const catalog = loadCatalog()
+  const catalog = catalogOnce()
   const marked = shownVariants(catalog).filter(
     ({ variant }) => variant.areaCover === true,
   )
@@ -31,7 +50,7 @@ test('every live area has exactly one variant marked areaCover, so that the Atla
 
 test('a mark stands only on a published variant of a live area that has a wide still, so that no mark is passed over by the Atlas', () => {
   // Arrange
-  const catalog = loadCatalog()
+  const catalog = catalogOnce()
   const liveAreaIds = new Set(liveAreas(catalog).map((area) => area.id))
   const publishedIds = new Set(
     shownVariants(catalog).map(({ variant }) => variant.id),
