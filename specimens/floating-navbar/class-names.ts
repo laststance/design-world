@@ -89,3 +89,10 @@ export const SHEET_CLASS =
 /** A link in the sheet: a row at least 44px high. */
 export const SHEET_LINK_CLASS =
   'group flex min-h-11 cursor-pointer items-center rounded-lg px-3 text-sm font-medium text-neutral-100 hover:bg-white/10 active:brightness-[.82] motion-safe:transition-[background-color,filter] motion-safe:duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
+
+/**
+ * The bar's main action as the sheet's last row: the light fill of {@link BAR_MAIN_CLASS}, the whole width of the sheet and
+ * at least 44px high. It stands in the sheet only where the bar itself has no room for the action (a bar under 30rem),
+ * so that a phone reader reaches "Get Cindermoth" from the Menu, and a wider bar never lists it twice.
+ */
+export const SHEET_MAIN_CLASS = `group mt-1 flex min-h-11 cursor-pointer items-center justify-center rounded-lg bg-neutral-100 px-3 text-sm font-semibold text-neutral-950 hover:bg-white active:brightness-[.82] motion-safe:transition-[background-color,filter] motion-safe:duration-150 @min-[30rem]/bar:hidden ${FOCUS_RING}`

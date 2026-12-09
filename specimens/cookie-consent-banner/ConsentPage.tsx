@@ -72,6 +72,7 @@ export function ConsentPage({
       <div className={CONTENT_CLASS}>
         <SampleBar
           answer={state.answer}
+          barRef={consent.barRef}
           cost={config.cost}
           isLifted={consent.isBlocked}
         />

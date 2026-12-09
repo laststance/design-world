@@ -26,6 +26,8 @@ export interface Consent {
    * the layer is answered, so that it never falls to the page's body.
    */
   readonly settingsRef: RefObject<HTMLButtonElement | null>
+  /** The sample bar above the shop, which says what an answer costs: a dialog of the notice stands under its foot. */
+  readonly barRef: RefObject<HTMLDivElement | null>
 }
 
 /** What every variant's first layer gets: the notice's state and its dispatcher. */
@@ -43,7 +45,8 @@ export interface NoticeProps {
  *
  * @param config - The variant's config: its id keys the answer, its entry says which layer shows first.
  * @param initialState - The state the specimen starts in; `closed` shows no layer.
- * @returns The state, the dispatcher, whether a modal layer holds the page back and the ref of "Cookie settings".
+ * @returns The state, the dispatcher, whether a modal layer holds the page back, the ref of "Cookie settings" and the
+ * ref of the sample bar.
  *
  * @example
  * ```tsx
@@ -57,6 +60,7 @@ export function useConsent(
 ): Consent {
   const key = storageKeyOf(config)
   const settingsRef = useRef<HTMLButtonElement>(null)
+  const barRef = useRef<HTMLDivElement>(null)
   const [state, dispatch] = useReducer(consentReducer, undefined, () =>
     initialConsentState(
       config.entry,
@@ -75,5 +79,5 @@ export function useConsent(
   const isBlocked =
     state.layer === 'preferences' ||
     (config.blocksPage && state.layer === 'first')
-  return { state, dispatch, isBlocked, settingsRef }
+  return { state, dispatch, isBlocked, settingsRef, barRef }
 }

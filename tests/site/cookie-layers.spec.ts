@@ -4,7 +4,7 @@ import type { Page } from '@playwright/test'
 import {
   readControlsCoveredByLayers,
   readFirstLayerButtonsOnTop,
-  readSampleBarUnderScrim,
+  readWhatCoversSampleBar,
 } from './painted-layers.ts'
 import { filmOfTransitionsWhile } from './transition-film.ts'
 
@@ -110,18 +110,18 @@ for (const slug of LAYERED_SLUGS) {
 for (const slug of SCRIM_SLUGS) {
   // Each window gets a test of its own
   for (const size of WINDOWS) {
-    test(`${slug} at ${String(size.width)} px leaves the bar that says what an answer costs outside the scrim, wherever the dialog does not cover it`, async ({
+    test(`${slug} at ${String(size.width)} px leaves the bar that says what an answer costs outside the scrim and clear of the dialog, which stands under it`, async ({
       page,
     }) => {
       // Arrange
       await openDialog(page, slug, size)
 
       // Act
-      const { measured, dimmed } = await page.evaluate(readSampleBarUnderScrim)
+      const { measured, covered } = await page.evaluate(readWhatCoversSampleBar)
 
       // Assert
       expect(measured).toBeGreaterThanOrEqual(16)
-      expect(dimmed).toEqual([])
+      expect(covered).toEqual([])
     })
   }
 }
@@ -301,6 +301,42 @@ for (const slug of NOTICE_SLUGS) {
     expect(returning.flat()[0]?.opacity).toBeLessThan(0.5)
     expect(partwayLooksOf(returning)).toBeGreaterThanOrEqual(2)
     expect(returning.at(-1)?.[0]?.opacity).toBe(1)
+  })
+}
+
+// A first layer enters and leaves on the curve of a fade, ease-out, as the banner strip does, and not on Tailwind's
+// default ease-in-out, which starts slowly where an entrance should be quick
+for (const slug of NOTICE_SLUGS) {
+  test(`${slug} fades and rises its first layer on ease-out over 200 ms`, async ({
+    page,
+  }) => {
+    // Arrange
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await page.setViewportSize({ width: 1280, height: 720 })
+    await page.goto(`/specimens/cookie-consent-banner--${slug}?state=open`)
+    await expect(page.locator('html')).toHaveAttribute(
+      'data-specimen-ready',
+      '',
+    )
+
+    // Act
+    const motion = await page
+      .getByRole('region', { name: 'Cookie notice' })
+      .evaluate((layer) => {
+        const style = getComputedStyle(layer)
+        return {
+          property: style.transitionProperty,
+          duration: style.transitionDuration,
+          curve: style.transitionTimingFunction,
+        }
+      })
+
+    // Assert
+    expect(motion).toEqual({
+      property: 'opacity, translate',
+      duration: '0.2s',
+      curve: 'cubic-bezier(0, 0, 0.2, 1)',
+    })
   })
 }
 

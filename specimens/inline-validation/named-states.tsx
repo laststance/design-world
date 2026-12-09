@@ -6,6 +6,7 @@ import {
   RULE_LIST_CLASS,
   SAMPLE_BOX_CLASS,
   SAMPLE_BOX_INVALID_CLASS,
+  SAMPLE_DOT_PITCH_PX,
   SAMPLE_DOTS_CLASS,
   SAMPLE_EYE_CLASS,
 } from './class-names.ts'
@@ -24,7 +25,8 @@ interface PasswordSampleProps {
 }
 
 /**
- * What stands in a pinned box: a word for an empty box, dots for a masked one and the characters for a revealed one.
+ * What stands in a pinned box: a word for an empty box, one dot for each character of a masked one and the characters
+ * of a revealed one.
  *
  * @param props - The value and whether it shows.
  * @returns The part of the box that holds the value.
@@ -46,7 +48,16 @@ function SampleValue({
   if (isRevealed === true) {
     return <span>{value}</span>
   }
-  return <span aria-hidden="true" className={SAMPLE_DOTS_CLASS} />
+  // A masked box shows one dot for each character, so that the dots and the length rule tell the same count
+  return (
+    <span
+      aria-hidden="true"
+      className={SAMPLE_DOTS_CLASS}
+      style={{
+        width: `${String(Array.from(value).length * SAMPLE_DOT_PITCH_PX)}px`,
+      }}
+    />
+  )
 }
 
 /**

@@ -42,18 +42,35 @@ async function openNotice(
 }
 
 /**
- * Reads how far the page and each of its scrolling regions are scrolled.
+ * Reads where the control that has the focus stands: whether it lies wholly inside the window, and whether the browser
+ * draws it at its own centre (nothing lies over it), the two rules of a stop of `specimen-keyboard.spec.ts`.
  *
  * @param page - The page.
- * @returns The window's offset, then the offset of each `main`.
+ * @returns The focused control's words, whether it lies inside the window and whether it is drawn at its centre.
  */
-async function readScrollOffsets(page: Page): Promise<number[]> {
-  return page.evaluate(() => [
-    window.scrollY,
-    ...Array.from(document.querySelectorAll('main')).map(
-      (region) => region.scrollTop,
-    ),
-  ])
+async function readFocusedPlace(page: Page): Promise<{
+  words: string
+  isInsideWindow: boolean
+  isDrawnAtCentre: boolean
+}> {
+  return page.evaluate(() => {
+    const focused = document.activeElement
+    const box = focused?.getBoundingClientRect() ?? new DOMRect()
+    const atCentre = document.elementFromPoint(
+      box.left + box.width / 2,
+      box.top + box.height / 2,
+    )
+    return {
+      words: focused?.textContent.trim() ?? '',
+      isInsideWindow:
+        box.top >= 0 &&
+        box.left >= 0 &&
+        box.bottom <= window.innerHeight &&
+        box.right <= window.innerWidth,
+      isDrawnAtCentre:
+        focused !== null && atCentre !== null && focused.contains(atCentre),
+    }
+  })
 }
 
 /**
@@ -71,7 +88,7 @@ async function showsFocusRing(control: Locator): Promise<boolean> {
 for (const variant of VARIANTS) {
   // With the 200ms exit and without any motion
   for (const reducedMotion of ['no-preference', 'reduce'] as const) {
-    test(`${variant.slug}: a keyboard answer leaves the focus on Cookie settings, not on the page's body, with ${reducedMotion === 'reduce' ? 'reduced' : 'full'} motion`, async ({
+    test(`${variant.slug}: a keyboard answer leaves the focus on Cookie settings, in the window and drawn on top, with ${reducedMotion === 'reduce' ? 'reduced' : 'full'} motion`, async ({
       page,
     }) => {
       // Arrange
@@ -83,7 +100,6 @@ for (const variant of VARIANTS) {
       })
       await answer.focus()
       await expect(answer).toBeFocused()
-      const offsetsBefore = await readScrollOffsets(page)
 
       // Act
       await page.keyboard.press('Enter')
@@ -96,8 +112,12 @@ for (const variant of VARIANTS) {
         page.getByRole('button', { name: variant.accept, exact: true }),
       ).toHaveCount(0)
       await expect(settings).toBeFocused()
-      // The page did not scroll to bring the footer's button into view
-      expect(await readScrollOffsets(page)).toEqual(offsetsBefore)
+      // The footer's button, far under the notice, was brought into the window, where the reader sees its ring
+      expect(await readFocusedPlace(page)).toEqual({
+        words: 'Cookie settings',
+        isInsideWindow: true,
+        isDrawnAtCentre: true,
+      })
     })
   }
 }
@@ -155,7 +175,7 @@ for (const variant of VARIANTS) {
 
 // The notices whose Customise button opens the dialog of choices over the first layer that stays behind it
 for (const slug of ['three-button-card', 'three-column-bar'] as const) {
-  test(`${slug}: an answer given in the dialog of choices leaves the focus on Cookie settings`, async ({
+  test(`${slug}: an answer given in the dialog of choices leaves the focus on Cookie settings, in the window`, async ({
     page,
   }) => {
     // Arrange
@@ -175,6 +195,12 @@ for (const slug of ['three-button-card', 'three-column-bar'] as const) {
     await expect(
       page.getByRole('button', { name: 'Cookie settings' }),
     ).toBeFocused()
+    // The dialog's own return of the focus scrolls nothing: the footer's button brings itself into the window
+    expect(await readFocusedPlace(page)).toEqual({
+      words: 'Cookie settings',
+      isInsideWindow: true,
+      isDrawnAtCentre: true,
+    })
   })
 
   test(`${slug}: the dialog of choices closed without an answer returns the focus to the button that opened it`, async ({

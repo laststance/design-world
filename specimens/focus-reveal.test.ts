@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { expect, onTestFinished, test, vi } from 'vitest'
 
-import { revealFocusedElements } from './focus-reveal.ts'
+import { revealFocusedElements, revealKeyboardFocus } from './focus-reveal.ts'
 
 /**
  * Makes a focusable button whose box and whose scrolling are the test's own, since happy-dom lays nothing out.
@@ -178,6 +178,53 @@ test('stops bringing buttons into view once it is disconnected', () => {
   pressTabKey()
   button.focus()
   releaseKey()
+
+  // Assert
+  expect(scrolls).not.toHaveBeenCalled()
+})
+
+test('brings a button that a script gave the keyboard focus, far below a 800 px window, wholly into view', () => {
+  // Arrange
+  window.innerWidth = 1280
+  window.innerHeight = 800
+  const { button, scrolls } = buttonAt({
+    left: 180,
+    top: 1159,
+    right: 340,
+    bottom: 1199,
+  })
+  // happy-dom draws no ring: the button says it matches `:focus-visible`, as a browser does after a key
+  Object.defineProperty(button, 'matches', {
+    value: (selectors: string): boolean => selectors === ':focus-visible',
+  })
+
+  // Act
+  button.focus()
+  revealKeyboardFocus(button)
+
+  // Assert
+  expect(scrolls).toHaveBeenCalledTimes(1)
+  expect(scrolls).toHaveBeenCalledWith({ block: 'nearest', inline: 'nearest' })
+})
+
+test('leaves the page where a mouse reader left it when a script gives a button the focus with no ring', () => {
+  // Arrange
+  window.innerWidth = 1280
+  window.innerHeight = 800
+  const { button, scrolls } = buttonAt({
+    left: 180,
+    top: 1159,
+    right: 340,
+    bottom: 1199,
+  })
+  // A focus that a mouse set going draws no ring: the button matches no `:focus-visible`
+  Object.defineProperty(button, 'matches', {
+    value: (): boolean => false,
+  })
+
+  // Act
+  button.focus()
+  revealKeyboardFocus(button)
 
   // Assert
   expect(scrolls).not.toHaveBeenCalled()
