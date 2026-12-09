@@ -11,33 +11,37 @@ interface SocialCard {
 }
 
 /**
- * Works out the canonical address and the social card of a page of the site's own that has a content page at the same
- * address (the home page, the Atlas index): Blume writes the card `/og/<slug>.png` for that content page (named index
- * for the home page) and, on its own pages, the head that names it. A page under `pages/` renders Blume's layout without that
- * head, so it names them here and a link to the home page or the Atlas keeps its preview.
+ * Works out the canonical address and the social card of a page of the site's own (a route under `pages/`), so that its
+ * head says what the head of a page Blume builds says: the card `/og/<slug>.png` (named index for the home page), its
+ * size and its own address. Each such page that a search engine may list stands in for a content page at the same
+ * address (a front door, an index, a decision, an exhibition, a system), and Blume draws that page's card from its own
+ * title and sentence (`scripts/patches/blume@2.2.7.patch`: Blume gave a page of `pages/` the site's one subtitle, #535).
+ * Blume's layout writes that head only on its own pages, so a page of `pages/` names it here and a link to it keeps its
+ * preview.
  *
- * {@link SiteLayout} calls it while a page that asks for its card renders.
+ * {@link SiteLayout} calls it while each page under `pages/` renders.
  *
  * @param route - The page's root-relative address.
  * @param siteUrl - The site's base address, or nothing while no domain is chosen (Blume writes cards only with one).
- * @param isAsked - Whether the page has a card: a page with no content page at its address names neither.
- * @returns The canonical address and the card's address; `null` for both without a base address or for a page that
- * asks for no card.
+ * @param isListed - Whether a search engine may list the page: one that may not (the "Page not found" page) names no
+ * address and no card.
+ * @returns The canonical address and the card's address; `null` for both without a base address or for a page that is
+ * not listed.
  *
  * @example
  * ```ts
  * socialCardOf('/', 'https://design-world.example', true).ogImage // => 'https://design-world.example/og/index.png'
- * socialCardOf('/atlas', 'https://design-world.example', true).canonical // => 'https://design-world.example/atlas'
- * socialCardOf('/atlas', null, true) // => { canonical: null, ogImage: null, isGenerated: false }
+ * socialCardOf('/atlas/a-z', 'https://design-world.example', true).ogImage // => 'https://design-world.example/og/atlas/a-z.png'
+ * socialCardOf('/404', 'https://design-world.example', false) // => { canonical: null, ogImage: null, isGenerated: false }
  * ```
  */
 export function socialCardOf(
   route: `/${string}`,
   siteUrl: string | null | undefined,
-  isAsked: boolean,
+  isListed: boolean,
 ): SocialCard {
-  // Without a base address Blume writes no card and no page can name an absolute address; a page that asks for none names none
-  if (!siteUrl || !isAsked) {
+  // Without a base address Blume writes no card and no page can name an absolute address; a page kept out of search names none
+  if (!siteUrl || !isListed) {
     return { canonical: null, ogImage: null, isGenerated: false }
   }
   const slug = route === '/' ? 'index' : route.slice(1)

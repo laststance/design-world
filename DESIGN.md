@@ -203,6 +203,19 @@ and not a list of every row on every page (the review's C1: 788 links in a page,
   FD2). A name answers a hovering pointer with the shade of a row (`--s2`, opaque), and the row or name that has the
   keyboard stands above the names (`z-index` 3 over their 2 and 1), so that its double ring, which reaches 6px past the
   row, is whole above and below even where the row is the first under a name and the last above the next.
+- **No row is cut through its words under the names.** A row whose words the foot of the stuck names crosses is not
+  drawn, so that the tree shows whole rows under its names however it was scrolled: by the wheel, a finger, the
+  keyboard, Blume's script that centres the page's row or the site's own. `components/tree-scroll.ts` marks such a row
+  (`data-cut-by-names`) on each scroll of a tree, after the site's own scrolls, when a group opens or closes and when the
+  window changes size, in the sidebar and in the menu; the row keeps its place and its size, so nothing else in the tree
+  moves, and only the band of the row under the names is empty. It is made transparent (`opacity: 0`), and it stays in
+  the page for the keyboard, a screen reader and a press: `visibility: hidden` took it out of the first two, so that the
+  Tab key passed it by, and `pointer-events: none` left a press on its band to nothing where it had opened the row
+  (`tests/walk/press.spec.ts`: a press reaches every row the window holds). A row that has the keyboard stands above the names and is drawn. A 16px fade under the area's
+  name left the foot of the words readable ("Comment" under "Components", the review's `v1-dr-12`, #526), and a fade as
+  high as a row would dim the first whole row under the names as well. `tests/site/page-tree.spec.ts` scrolls the
+  sidebar and the menu's tree through two rows' height in steps and reads, in three engines, that no drawn row's words
+  cross the names' foot and that a row they crossed was not drawn.
 - **The reader's row shows its name whole.** The row of the page on screen is heavier (600), a pixel or two wider than the
   same name at the regular weight of the rows around it, and Blume's `truncate` ended "Recognition rather than recall"
   in an ellipsis on its own page, where every other page shows it whole. The reader's own row is never cut: a name wider
@@ -308,15 +321,13 @@ field is named by the words it shows, "Search or describe a UI" (`SEARCH_PROMPT`
   page's brightest text reaches 1.3:1 against its ground at most and no row of it can be read (at 0.72 it read at 2.2:1).
   The field is a field: `--r-card` corners (so the double focus ring has a field's corners, between the round "Close"
   pill and the panel's) and `--space-12` at its sides.
-- **Size.** The dialog's own sizes are four tokens of `components/search-dialog.css`, which `search-dialog-style.test.ts`
+- **Size.** The dialog's own sizes are two tokens of `components/search-dialog.css`, which `search-dialog-style.test.ts`
   holds to this table:
 
-  | Token                    | Value             | Use                                                                        |
-  | ------------------------ | ----------------- | -------------------------------------------------------------------------- |
-  | `--search-dialog-height` | `48rem`           | The tallest the dialog grows where a mouse is the main pointer             |
-  | `--search-dialog-share`  | `94dvh`           | The share of the window it takes at most, so that it stays inside it       |
-  | `--search-chip-rows`     | `2`               | The rows of filter chips their box shows whole, with a mouse               |
-  | `--search-fade`          | `var(--space-12)` | The fade at the foot of the chips' box, and the padding under its last row |
+  | Token                    | Value   | Use                                                                  |
+  | ------------------------ | ------- | -------------------------------------------------------------------- |
+  | `--search-dialog-height` | `48rem` | The tallest the dialog grows where a mouse is the main pointer       |
+  | `--search-dialog-share`  | `94dvh` | The share of the window it takes at most, so that it stays inside it |
 
   Where a mouse is the main pointer (`pointer: fine`) and the window is 40rem wide or more, the dialog is as tall as
   `min(--search-dialog-height, --search-dialog-share)` (752px in a window of 800px, 768px in one of 1024px), so that the
@@ -438,15 +449,17 @@ field is named by the words it shows, "Search or describe a UI" (`SEARCH_PROMPT`
   `…` only where the part goes on in the middle of a sentence.
 - **Mouse.** With no touch screen (`@media not (any-pointer: coarse)`) every control of the dialog is a 40px target
   (`--hit-mouse`, "Hit areas"): the field (the header has 8px above and below it), the filter chips, and the rows of
-  results and of areas (a row of one line centres it). The chips wrap in a box that shows `--search-chip-rows` whole rows
-  and the 12px top of the next, which fades out into the panel (`--search-fade`, a mask over the box's foot). A chip has
-  8px above it (`--space-8`: the first row's room under the box's rule, and every other row's gap) and no padding stands
-  above the first row, so that the box rests on a row's top (`scroll-snap-type: y mandatory`, each chip a snap point
-  with the same 8px) with the row before it wholly out of sight, never a sliver of it; the box is a whole number of rows
-  high, so that the end of the box is a resting place too. The padding under the last row is the fade and the 8px, so
-  that the next row's top lies in the fade and, at the end of the box, the last row stands above it. The wheel and the
-  Tab key bring the other rows in. A box of controls that scrolls shows whole rows and a fade, never a row cut with no
-  cue or a sliver of the row before.
+  results and of areas (a row of one line centres it).
+- **Chips.** The filter chips are one row that moves sideways, under a mouse as under a finger, and fades out at its end
+  while more chips lie beyond: the fade is the row's last item, stuck to the box's end (`--space-32` wide), so that at the
+  end of the row it stands after the last chip and covers none. A box that wrapped them in rows and scrolled down showed
+  two rows and the top of a third, cut through its words, and hid the areas after it (UX, Devices, Pages) with no sign
+  that it scrolled (#537); a box that wrapped them all took three to five rows from the list, which then showed five
+  whole rows at 1280 by 800 instead of six. A chip that the Tab key brings into view stops clear of the fade
+  (`scroll-padding-inline`), and a wheel that runs up and down moves the row sideways while it can, as the stage's tabs
+  do (`components/search-chips.ts`, `moveRowByWheel` of `lib/sideways-wheel.ts`), so that a mouse with no sideways wheel
+  reaches every area; at the row's ends the wheel is the dialog's. A box of controls that scrolls shows a fade where more
+  lies, never a row cut with no cue.
 - **Preview.** The preview shows each part of an entry (its definition, its other names, its near entries, what it is
   used for, its variants) on a line of its own: the search index ends each heading, paragraph and list item with a
   line break. A label (a few words with no stop in them, alone or before a colon: "Also called", "Not the same as",
@@ -477,7 +490,7 @@ field is named by the words it shows, "Search or describe a UI" (`SEARCH_PROMPT`
   the end of the box the last row stands above the fade, and so does the row the arrow keys select (`scroll-padding`). A
   sticky bottom fade inside a scrolling box sits flush against the scrollport's bottom edge (`padding-block-end: 0` on
   `[data-blume-search-results]`), never leaving an unmasked bottom padding strip where a scrolled row can reappear at
-  full brightness. On a finger the chips are one row that moves sideways and fades out at its end in the same way.
+  full brightness. The chips are one row that moves sideways and fades out at its end in the same way ("Chips").
 - **A search that finds nothing** puts a panel in the place of the results, at the dialog's whole width: "0 results
   for" and the query between straight double quotes (the lead step, 17px, white; a long query wraps), "Nothing in the Atlas is described with these
   words yet. Try other words, or browse instead." (the compact step, `--fg-2`, `text-wrap: balance`, so that its last
@@ -504,7 +517,7 @@ field is named by the words it shows, "Search or describe a UI" (`SEARCH_PROMPT`
   dialog, that a press shades a row, and what the dialog's boxes do at their foot. With a mouse at 768 and 1280 it asks
   the browser where a press lands on every control of the dialog in each state (before a word is typed, a word with
   results, a long question, a query that finds nothing) and wants 40px each way; it counts the rows of the areas (40px),
-  the chips (40px, and none cut at the top of their box, at the start of its fade, after the wheel or at its end), the
+  the chips (40px, one row whose fade shows while more chips lie beyond and goes at its end, which the wheel reaches), the
   whole rows of the list above its fade at 1280 by 800 (six), and that the dialog stays inside the window at four
   sizes; and it reads every row's excerpt against the page's text, so that none runs two parts together.
   `lib/blume-search.test.ts` holds the rules of the marks, the windows, the excerpt and the preview,
@@ -802,11 +815,17 @@ word), so a front door's sentence is written to fit whole.
 - **The sentence fits.** The site's sentence (`SITE_DESCRIPTION` of `lib/site.ts`, the card's subtitle where a page has
   none, and the line under the site's name in `llms.txt`), the home page's lead and the Atlas index's description are each
   at most 139 characters, so that Blume has nothing to cut. `social-cards.test.ts` holds the three.
-- **Each front door has its own sentence on its card.** Blume draws the card of a page it finds under `pages/` from the
-  site's one subtitle (such a page has no frontmatter to read), and the card of a content page from the page's own
-  sentence. The home page and the Atlas index are content pages (`content/index.mdx`, `content/atlas/index.mdx`) whose
-  routes are mounted by the integration of `blume.config.ts` (`pages/_front-doors/`; the `_` keeps Blume from mounting
-  them itself), so the Atlas's card says the Atlas's sentence and the home page's says the home page's.
+- **Every page has a card with its own sentence, and its head names it.** Blume draws the card of a content page from
+  the page's own sentence, and the card of a page it finds under `pages/` from the site's one subtitle (such a page has
+  no frontmatter to read). Every page of `pages/` that a search engine may list stands in for a content page at the
+  same address (the two front doors, `/decisions`, `/exhibitions`, `/systems`, `/variants`, A to Z, and each decision,
+  exhibition and system), so the patch of Blume's card endpoint (`scripts/patches/blume@2.2.7.patch`) has such a page
+  take that content page's title and sentence: 17 pages showed "A Z" or "Decisions" over the site's subtitle, and their
+  heads named no card at all (#535). Blume's layout writes the head of a card (`og:image`, its size, `og:url`, the
+  canonical link, `twitter:card` "summary_large_image") only on its own pages, so `components/SiteLayout.astro` names
+  them for every page of `pages/` that may be listed (`socialCardOf`), and the "Page not found" page names neither.
+  `tests/site/agents-files.spec.ts` reads every page of the hosted build's sitemap for its card, its file and its own
+  address, and `scripts/blume-patch.test.ts` the card endpoint's titles and sentences.
 - **A cut sentence ends on a whole word.** An entry's definition is often longer than 140 characters (the entry's own
   `description` is its card's sentence), and its card shows it up to the last whole word, with "…": "… content and
   the…", never "… and the s…". `social-cards.test.ts` cuts every page's description with Blume's `truncate` and fails

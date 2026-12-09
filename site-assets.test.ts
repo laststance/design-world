@@ -108,3 +108,27 @@ test("holds no third-party image or OpenAI asset: every picture is the still of 
   ])
   expect(loadsFromAnotherAddress).toEqual([])
 })
+
+/** The icon files Blume looks for in `public/` and at the project's root before it falls back to its own mark. */
+const ICON_FILES = /^(?:public\/)?(?:icon|favicon)(?:-dark)?\.(?:svg|png|ico)$/u
+
+// protects=/favicon.ico answers with the site's icon (#541): the route that writes it from the head's icon link is
+// mounted, and no icon file stands where Blume would take it instead of its inline mark, which the route reads;
+// fails_when=the route is dropped from blume.config.ts, or an icon file is added that the head would then name by
+// address while /favicon.ico kept the old picture; no_claim=the bytes of the file, which features/site-icon holds
+test('the site serves its icon at /favicon.ico from the icon its head names, and keeps no icon file of its own', () => {
+  // Arrange
+  const configuration = readFileSync('blume.config.ts', 'utf8')
+  const files = projectFiles()
+
+  // Act
+  const route =
+    /pattern: '\/favicon\.ico',\s*entrypoint: projectFile\('(?<file>[^']+)'\)/u.exec(
+      configuration,
+    )?.groups?.file
+  const iconFiles = files.filter((file) => ICON_FILES.test(file))
+
+  // Assert
+  expect(route).toBe('./features/site-icon/favicon-endpoint.ts')
+  expect(iconFiles).toEqual([])
+})

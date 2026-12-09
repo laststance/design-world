@@ -205,6 +205,36 @@ index 677151a352814e88dad99f26dd782bb429a5b4b6..2d2e2192086f474c46264c6f4a7c87d3
      error: z68.string().default("Something went wrong. Please try again."),
      label: z68.string().default("Search docs"),
      latest: z68.string().default("latest"),
+diff --git a/dist/cli/chunk-yxv8yw3t.js b/dist/cli/chunk-yxv8yw3t.js
+index 9e2e0c20ace2e4967772ece08395b2731e414417..a39ed5241d5c735e72b0982d39a20c926473a52a 100644
+--- a/dist/cli/chunk-yxv8yw3t.js
++++ b/dist/cli/chunk-yxv8yw3t.js
+@@ -1494,9 +1494,23 @@ export function getStaticPaths() {
+     });
+   };
+   // A custom page wins over a content route sharing its path, so add it first.
+-  // Its description is unknown at generate time, so it takes the site subtitle.
++  // Patched for Design World (#535): such a page stands in for the content
++  // page at its path, so it takes that page's title and description and its
++  // card says the page's own sentence. Only a custom page with no content page
++  // behind it takes the site subtitle.
++  const contentRoutes = new Map(
++    data.routes.map((route) => [
++      route.path === "/" ? "index" : route.path.slice(1),
++      route,
++    ])
++  );
+   for (const route of customRoutes) {
+-    add(route.slug, route.title, null);
++    const content = contentRoutes.get(route.slug);
++    add(
++      route.slug,
++      content?.title ?? route.title,
++      content?.description ?? null
++    );
+   }
+   for (const route of data.routes) {
+     add(
 diff --git a/dist/types/components/layout/search/types.d.ts b/dist/types/components/layout/search/types.d.ts
 index 335ff4e22c00fc4f59db2d033f7b7debe6ef0f18..5cee289373a4d20b08fc36b8f4d1cdeccf4bf489 100644
 --- a/dist/types/components/layout/search/types.d.ts
@@ -499,6 +529,36 @@ index 2ec5e638d061db890393322af2cc09a3364224c6..a0f13ed9f82b42bab4543e0d93984a75
 + * that also counts their closeness in meaning to the question.
 + */
 +export declare const queryOramaFused: (db: AnyOrama, term: string, limit: number, filters: OramaQueryFilters | undefined, meaning: MeaningData, japanese?: MeaningData) => Promise<OramaDoc[]>;
+diff --git a/src/astro/templates.ts b/src/astro/templates.ts
+index 7c1527a64892eb29f8a5f53ddfc424dfc08051e0..b049a1d259988786f27b74a29264a3c07ba4c2e6 100644
+--- a/src/astro/templates.ts
++++ b/src/astro/templates.ts
+@@ -2255,9 +2255,23 @@ export function getStaticPaths() {
+     });
+   };
+   // A custom page wins over a content route sharing its path, so add it first.
+-  // Its description is unknown at generate time, so it takes the site subtitle.
++  // Patched for Design World (#535): such a page stands in for the content
++  // page at its path, so it takes that page's title and description and its
++  // card says the page's own sentence. Only a custom page with no content page
++  // behind it takes the site subtitle.
++  const contentRoutes = new Map(
++    data.routes.map((route) => [
++      route.path === "/" ? "index" : route.path.slice(1),
++      route,
++    ])
++  );
+   for (const route of customRoutes) {
+-    add(route.slug, route.title, null);
++    const content = contentRoutes.get(route.slug);
++    add(
++      route.slug,
++      content?.title ?? route.title,
++      content?.description ?? null
++    );
+   }
+   for (const route of data.routes) {
+     add(
 diff --git a/src/components/content/Tooltip.astro b/src/components/content/Tooltip.astro
 index f033a43b48d0858fe161f58dd3a235fb9d1f52fe..8b6fe8b4118ea834abfd4751f8d201a43eafee2a 100644
 --- a/src/components/content/Tooltip.astro

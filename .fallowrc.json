@@ -10,7 +10,8 @@
         "content/**/meta.ts",
         "pages/**/*.astro",
         "features/variant-files/*-endpoint.ts",
-        "features/search-meaning/*-endpoint.ts"
+        "features/search-meaning/*-endpoint.ts",
+        "features/site-icon/*-endpoint.ts"
       ],
       "configPatterns": ["blume.config.ts", "components.ts"],
       "entryPointRole": "runtime",

@@ -270,6 +270,100 @@ test('with a base address the build writes a sitemap of the published pages and 
   expect(cardsWithoutAFile).toEqual([])
 })
 
+/** The site's base address in the hosted build, which every address and card of its pages begins with. */
+const HOSTED_SITE = 'https://design-world.example/'
+
+/** What a page's head names of itself for search engines and link previews, each a pattern with one named group. */
+const HEAD_NAMES = {
+  canonical: /<link rel="canonical" href="(?<value>[^"]*)">/u,
+  previewAddress: /<meta property="og:url" content="(?<value>[^"]*)">/u,
+  card: /<meta property="og:image" content="(?<value>[^"]*)"/u,
+  kind: /<meta name="twitter:card" content="(?<value>[^"]*)">/u,
+}
+
+/**
+ * Reads what a page's head names of itself: its canonical address, its address for link previews, its card and the kind
+ * of card, each the empty string where the head names none.
+ *
+ * @param html - The page's file.
+ * @returns The four values.
+ */
+function headNamesOf(html: string): Record<keyof typeof HEAD_NAMES, string> {
+  const valueOf = (pattern: RegExp): string =>
+    pattern.exec(html)?.groups?.value ?? ''
+  return {
+    canonical: valueOf(HEAD_NAMES.canonical),
+    previewAddress: valueOf(HEAD_NAMES.previewAddress),
+    card: valueOf(HEAD_NAMES.card),
+    kind: valueOf(HEAD_NAMES.kind),
+  }
+}
+
+// protects=every page of the site has a social card of its own that its head names, with its own address (#535: the 17
+// pages of pages/, the decisions, the exhibitions, the systems, the Variants index and A to Z, named neither); fails_when=a
+// page of the sitemap names no card, a card the build does not hold, or no address of its own; no_claim=the words on the
+// cards, which scripts/blume-patch.test.ts holds
+test('with a base address every page of the sitemap names a large card of its own, which the build holds, and its own address as canonical and for link previews', () => {
+  // Arrange
+  const sitemap = readFileSync(`${HOSTED_SAMPLE_OUTPUT}sitemap.xml`, 'utf8')
+  const paths = [...sitemap.matchAll(/<loc>(?<address>[^<]+)<\/loc>/gu)].map(
+    (match) => (match.groups?.address ?? '').replace(HOSTED_SITE, ''),
+  )
+
+  // Act
+  const heads = paths.map((path) => {
+    const folder = path === '' ? '' : `${path}/`
+    const head = headNamesOf(
+      readFileSync(`${HOSTED_SAMPLE_OUTPUT}${folder}index.html`, 'utf8'),
+    )
+    return {
+      ...head,
+      hasCardFile: existsSync(
+        `${HOSTED_SAMPLE_OUTPUT}${head.card.replace(HOSTED_SITE, '')}`,
+      ),
+    }
+  })
+  const expected = paths.map((path) => ({
+    canonical: `${HOSTED_SITE}${path}`,
+    previewAddress: `${HOSTED_SITE}${path}`,
+    card: `${HOSTED_SITE}og/${path === '' ? 'index' : path}.png`,
+    kind: 'summary_large_image',
+    hasCardFile: true,
+  }))
+
+  // Assert
+  expect(paths).toContain('atlas/a-z')
+  expect(paths).toContain('systems/primer')
+  expect(heads).toEqual(expected)
+})
+
+/** The first icon a page's head names: the one a browser, a crawler or a tool takes when it reads no colour scheme. */
+const FIRST_ICON =
+  /<link href="data:image\/png;base64,(?<picture>[^"]+)" rel="icon"/u
+
+// protects=/favicon.ico answers with the site's own icon (#541: it answered 404, and crawlers and tools ask for it);
+// fails_when=the build writes no such file, or a picture other than the head's; no_claim=how a browser shows it
+test('the build writes /favicon.ico, an icon file whose one picture is the icon every page’s head names first', () => {
+  // Arrange
+  const head = readFileSync(`${SAMPLE_OUTPUT}index.html`, 'utf8')
+  const headIcon = Buffer.from(
+    FIRST_ICON.exec(head)?.groups?.picture ?? '',
+    'base64',
+  )
+
+  // Act
+  const file = readFileSync(`${SAMPLE_OUTPUT}favicon.ico`)
+
+  // Assert
+  expect([
+    file.readUInt16LE(0),
+    file.readUInt16LE(2),
+    file.readUInt16LE(4),
+  ]).toEqual([0, 1, 1])
+  expect(headIcon.length).toBeGreaterThan(0)
+  expect(file.subarray(file.readUInt32LE(18)).equals(headIcon)).toBe(true)
+})
+
 test('each section the build publishes has every page of its own in one file at <section>/llms-full.txt, which llms.txt names: the Atlas’s holds the Atlas, its area and the entry and no other page, the Systems’ holds its own pages, and a section with no page has no file', () => {
   // Arrange
   const sectionFile = readFileSync(

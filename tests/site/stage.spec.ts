@@ -1422,3 +1422,46 @@ test('requests only the visible variant still on initial load and defers hidden 
   expect(initialStills).toEqual(['/stills/drawer--overlay.png'])
   await expect.poll(() => requestedStills).toContain('/stills/drawer--push.png')
 })
+
+/** What Firefox prints when a page lays a document out before its style sheets have loaded. */
+const FORCED_LAYOUT = 'Layout was forced before the page was fully loaded'
+
+// protects=the stage lets its frame's specimen page load its style sheet before anything lays that page out (#542:
+// Firefox printed "Layout was forced before the page was fully loaded" for the frame on every entry page, since every
+// turn of the stage's size observers laid the loading page out); fails_when=a size observer of the entry page runs while
+// the frame loads, on arrival or after a switch of variant; no_claim=the other engines, which print no such warning, and
+// a specimen's own layout once its page has loaded
+test(
+  'in Firefox the entry page loads its specimen’s frame with no layout forced before the frame’s style sheet has loaded, on arrival and after a switch of variant',
+  { tag: '@firefox' },
+  async ({ page }) => {
+    // Arrange
+    await page.setViewportSize({ width: 1280, height: 720 })
+    const warnings: string[] = []
+    page.on('console', (message) => {
+      // Only Firefox's warning of a layout forced too early is this test's
+      if (message.text().includes(FORCED_LAYOUT)) {
+        warnings.push(message.text())
+      }
+    })
+
+    // Act
+    await page.goto('/atlas/components/drawer')
+    await expect(page.locator('.stage-view')).toHaveAttribute(
+      'data-phase',
+      'ready',
+    )
+    await page.getByRole('tab', { name: 'Push' }).click()
+    await expect(page.locator('.stage-frame')).toHaveAttribute(
+      'src',
+      /\/specimens\/drawer--push\?/u,
+    )
+    await expect(page.locator('.stage-view')).toHaveAttribute(
+      'data-phase',
+      'ready',
+    )
+
+    // Assert
+    expect(warnings).toEqual([])
+  },
+)
