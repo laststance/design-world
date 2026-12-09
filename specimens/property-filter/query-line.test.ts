@@ -423,7 +423,7 @@ test('while the end of the line is typed, an OR still being typed at the caret w
     { ok: true, form: formWith({ all: 'button' }) },
     { ok: true, form: formWith({ all: 'button' }) },
     { ok: true, form: formWith({ all: 'button' }) },
-    { ok: true, form: EMPTY_FORM },
+    { ok: true, form: formWith({}) },
     { ok: true, form: formWith({ tags: '#a11y' }) },
     { ok: true, form: formWith({ any: 'button l' }) },
   ])
