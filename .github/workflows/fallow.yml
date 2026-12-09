@@ -46,6 +46,18 @@ jobs:
       - name: Prepare environment
         uses: ./.github/actions/prepare
 
+      # fallow's parse cache (.fallow/), which fallow reads by each file's content, so that a run parses only the files
+      # that changed ("Cache the analysis" in fallow's guide to CI). The latest cache of the branch, or of main, is the
+      # one restored, and the job keeps what dead-code leaves for the next run and for the unit tests (test.yml, "Restore
+      # fallow's parse cache"), where fallow-config.test.ts runs `fallow suppressions` on the whole project.
+      - name: Keep fallow's parse cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .fallow
+          key: fallow-parse-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
+          restore-keys: |
+            fallow-parse-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
+
       - name: Run fallow dead-code
         run: pnpm dead-code
 

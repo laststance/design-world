@@ -1,4 +1,5 @@
 import {
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -160,6 +161,51 @@ test('fallow suppressions itself reports zero suppression markers across the pro
 
   // Assert
   expect(inventory.summary.total).toBe(0)
+})
+
+test("fallow suppressions finds a marker written into a file after fallow kept the file's parse in its cache, so that the cache the unit tests restore in CI hides no marker", () => {
+  // Arrange
+  const fixture = mkdtempSync(join(tmpdir(), 'design-world-parse-cache-'))
+  mkdirSync(join(fixture, 'lib'))
+  writeFileSync(
+    join(fixture, 'package.json'),
+    '{ "private": true, "type": "module" }\n',
+  )
+  writeFileSync(
+    join(fixture, '.fallowrc.json'),
+    JSON.stringify({ entry: ['lib/a.ts'] }),
+  )
+  writeFileSync(
+    join(fixture, 'lib', 'a.ts'),
+    'export const a = 1\nexport const b = 2\n',
+  )
+  // The marker is put together here, so that this file holds no marker of its own
+  const marker = ['//', 'fallow-ignore-next-line', 'unused-export'].join(' ')
+
+  // Act
+  let before: SuppressionInventory
+  let cacheKept: boolean
+  let after: SuppressionInventory
+  try {
+    before = JSON.parse(
+      runFallow(['suppressions', '--format', 'json'], fixture).stdout,
+    )
+    cacheKept = existsSync(join(fixture, '.fallow', 'cache.bin'))
+    writeFileSync(
+      join(fixture, 'lib', 'a.ts'),
+      `export const a = 1\n${marker}\nexport const b = 2\n`,
+    )
+    after = JSON.parse(
+      runFallow(['suppressions', '--format', 'json'], fixture).stdout,
+    )
+  } finally {
+    rmSync(fixture, { recursive: true })
+  }
+
+  // Assert
+  expect(before.summary.total).toBe(0)
+  expect(cacheKept).toBe(true)
+  expect(after.summary.total).toBe(1)
 })
 
 test('names a baseline of fallow by its path but not an entry about the baseline of a line of text: a file of fallow findings is one, a page, a variant and a specimen of the Atlas are not', () => {

@@ -39,6 +39,7 @@ interface Job {
   readonly if?: string
   readonly needs?: string | readonly string[]
   readonly 'timeout-minutes'?: number
+  readonly 'runs-on'?: string
   readonly strategy?: {
     readonly 'fail-fast'?: boolean
     readonly matrix?: Readonly<Record<string, unknown>> & {
@@ -422,6 +423,52 @@ test('runs the unit tests in shards, each measuring V8 coverage and keeping it i
   )
   expect(unitJob.strategy).toMatchObject({ 'fail-fast': false })
   expect(unitJob['timeout-minutes']).toBeLessThanOrEqual(10)
+})
+
+test('runs two test workers in each shard of the unit tests, one for each core of the runner, so that no two workers share a core and stretch the tests that read the whole project', () => {
+  // Arrange
+  const unitJob = jobOf('test.yml', 'unit')
+
+  // Act
+  const workers = unitJob.env?.VITEST_MAX_WORKERS
+
+  // Assert
+  // The runner's 4 CPUs are 2 cores of 2 threads each, and Vitest would start 3 workers on them
+  expect(workers).toBe('2')
+  expect(unitJob['runs-on']).toBe('ubuntu-24.04')
+})
+
+test("restores fallow's parse cache before the unit tests of each shard, the cache that the Fallow workflow keeps where it runs dead-code, under one key, so that fallow suppressions in fallow-config.test.ts parses only the files a change touched", () => {
+  // Arrange
+  const unitSteps = jobOf('test.yml', 'unit').steps
+  const deadCodeSteps = jobOf('fallow.yml', 'dead-code').steps
+
+  // Act
+  const restoreAt = unitSteps.findIndex((step) =>
+    step.uses?.startsWith('actions/cache/restore@'),
+  )
+  const testsAt = unitSteps.findIndex((step) =>
+    step.run?.startsWith('pnpm test:unit'),
+  )
+  const keepAt = deadCodeSteps.findIndex((step) =>
+    step.uses?.startsWith('actions/cache@'),
+  )
+  const deadCodeAt = deadCodeSteps.findIndex(
+    (step) => step.run === 'pnpm dead-code',
+  )
+
+  // Assert
+  expect(unitSteps[restoreAt]?.with).toEqual({
+    path: '.fallow',
+    key: "fallow-parse-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}",
+    'restore-keys':
+      "fallow-parse-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-\n",
+  })
+  expect(deadCodeSteps[keepAt]?.with).toEqual(unitSteps[restoreAt]?.with)
+  expect(restoreAt).toBeGreaterThan(-1)
+  expect(restoreAt).toBeLessThan(testsAt)
+  expect(keepAt).toBeGreaterThan(-1)
+  expect(keepAt).toBeLessThan(deadCodeAt)
 })
 
 test('keeps the blob of every shard and merges them: one upload for each shard, one download of all of them, and a merge job that needs the shards and writes the one coverage file', () => {
