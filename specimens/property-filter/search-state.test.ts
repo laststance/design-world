@@ -353,6 +353,27 @@ test('leaving the line with an OR that waits for its word says why and keeps the
   expect(leftWhole.form.any).toBe('button link')
 })
 
+test('moving the caret away from an O that waits at the end of the line reads the O, and moving it in a line the form wrote changes nothing', () => {
+  // Arrange
+  const emptied = run(initialSearchState(), { type: 'cleared' })
+  const typed = run(emptied, { type: 'line', text: 'button O', caret: 8 })
+  const refused = run(initialSearchState(), {
+    type: 'field',
+    name: 'minLikes',
+    value: '-1',
+  })
+
+  // Act
+  const moved = run(typed, { type: 'caret', caret: 0 })
+  const movedInWritten = run(refused, { type: 'caret', caret: 0 })
+
+  // Assert
+  expect(typed.form.all).toBe('button')
+  expect(moved.form.all).toBe('button O')
+  expect(moved.line).toBe('button O')
+  expect(movedInWritten.form.minLikes).toBe('-1')
+})
+
 test('leaving the line with an O at its end reads the O as a word, since nothing more is typed', () => {
   // Arrange
   const emptied = run(initialSearchState(), { type: 'cleared' })

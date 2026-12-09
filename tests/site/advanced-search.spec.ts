@@ -516,6 +516,25 @@ test('leaving the line on an OR with no word after it says why in a polite live 
   expect(await chipWords(page)).toEqual(['button'])
 })
 
+test('an O typed at the end of the line waits while the caret stands after it, and is read as a word once the caret moves back over it', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await openEmptySearch(page)
+  await lineOf(page).pressSequentially('button O', { delay: 50 })
+  await expect(fieldOf(page, 'All of these words')).toHaveValue('button')
+
+  // Act
+  await lineOf(page).press('ArrowLeft')
+
+  // Assert
+  await expect(fieldOf(page, 'All of these words')).toHaveValue('button O')
+  expect(await chipWords(page)).toEqual(['button', 'O'])
+  await expect(lineOf(page)).toHaveValue('button O')
+  await expect(lineOf(page)).toBeFocused()
+})
+
 test('removing a chip takes its filter out of the form and the line, and focus goes to the chip that took its place', async ({
   page,
 }) => {

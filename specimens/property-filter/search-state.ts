@@ -71,6 +71,7 @@ export type SearchAction =
       /** Where the caret stands once the change is made, as the field's `selectionStart` gives it. */
       readonly caret: number
     }
+  | { readonly type: 'caret'; readonly caret: number }
   | { readonly type: 'line-left' }
   | { readonly type: 'chip-removed'; readonly chip: Chip }
   | { readonly type: 'cleared' }
@@ -261,6 +262,30 @@ function canonicalLine(form: FormValues): string {
 }
 
 /**
+ * Reads the person's own line again once the caret has moved: an OR that waited for the caret at the end of the line
+ * is read once the caret stands elsewhere, so that the form never holds less than the line says for longer than the
+ * caret stays there.
+ *
+ * @param state - The state before.
+ * @param caret - Where the caret stands now.
+ * @returns The state after.
+ */
+function movedCaret(state: SearchState, caret: number): SearchState {
+  // A line the form wrote holds nothing that waits, and a field it leaves out stays as it was typed
+  if (state.line === canonicalLine(state.form)) {
+    return state
+  }
+  const parsed = parseTypedLine(state.line, caret)
+  // A line that cannot be read keeps the form, and a sentence already said is not said again
+  if (!parsed.ok) {
+    return parsed.message === state.lineError
+      ? state
+      : { ...state, lineError: parsed.message }
+  }
+  return withForm(state, parsed.form, state.line, null)
+}
+
+/**
  * Reads the line once the person has left it or pressed Enter in it, as a whole: nothing waits for a next key any
  * more, so an OR at its end is read too. A line that can be read fills the form and is written in its canonical form;
  * one that cannot keeps the person's text and says why.
@@ -317,6 +342,8 @@ export function searchReducer(
       }
       return withForm(state, parsed.form, action.text, null)
     }
+    case 'caret':
+      return movedCaret(state, action.caret)
     case 'line-left':
       return leftLine(state)
     case 'chip-removed': {

@@ -17,8 +17,10 @@ interface QueryLineProps {
   readonly error: string | null
   /** The line's field, which the specimen focuses when a chip or the whole form is cleared. */
   readonly fieldRef: Ref<HTMLTextAreaElement>
-  /** Called on every change with the line's text and where the caret stands in it. */
+  /** Called on every change of the text with the line's text and where the caret stands in it. */
   readonly onChange: (text: string, caret: number) => void
+  /** Called with where the caret stands each time it moves, by a key, a press or a change of the text. */
+  readonly onCaret: (caret: number) => void
   /** Called when the person leaves the line, or presses Enter in it. */
   readonly onLeave: () => void
   /** Called when "Try an example" is pressed. */
@@ -46,6 +48,7 @@ export function QueryLine({
   error,
   fieldRef,
   onChange,
+  onCaret,
   onLeave,
   onExample,
 }: QueryLineProps): ReactElement {
@@ -83,6 +86,9 @@ export function QueryLine({
             event.currentTarget.value,
             event.currentTarget.selectionStart,
           )
+        }}
+        onSelect={(event) => {
+          onCaret(event.currentTarget.selectionStart)
         }}
         onKeyDown={(event) => {
           // Enter writes the line in its canonical form and adds no break to it

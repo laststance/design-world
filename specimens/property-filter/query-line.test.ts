@@ -402,7 +402,7 @@ test('a line with a bare OR, read and written again, gives the bracket and the s
   expect(readAgain).toEqual(lines.map((line) => formOfLine(line)))
 })
 
-test('while the line is typed, an OR still being typed at the caret waits and the rest of the line is read', () => {
+test('while the end of the line is typed, an OR still being typed at the caret waits and the rest of the line is read', () => {
   // Arrange
   const typed: readonly (readonly [string, number])[] = [
     ['button O', 8],
@@ -410,7 +410,7 @@ test('while the line is typed, an OR still being typed at the caret waits and th
     ['button OR ', 10],
     ['button OR O', 11],
     ['O', 1],
-    ['button O from:@ana', 8],
+    ['#a11y OR', 8],
     ['button OR l', 11],
   ]
 
@@ -424,9 +424,44 @@ test('while the line is typed, an OR still being typed at the caret waits and th
     { ok: true, form: formWith({ all: 'button' }) },
     { ok: true, form: formWith({ all: 'button' }) },
     { ok: true, form: EMPTY_FORM },
-    { ok: true, form: formWith({ all: 'button', from: '@ana' }) },
+    { ok: true, form: formWith({ tags: '#a11y' }) },
     { ok: true, form: formWith({ any: 'button l' }) },
   ])
+})
+
+test('while the line is typed, a caret inside the line or moved away from the end reads the line whole, so no OR binds to the wrong word', () => {
+  // Arrange
+  const typed: readonly (readonly [string, number])[] = [
+    ['button O from:@ana', 8],
+    ['button OR O design', 11],
+    ['a O b', 3],
+    ['button O', 0],
+  ]
+
+  // Act
+  const forms = typed.map(([text, caret]) => parseTypedLine(text, caret))
+
+  // Assert
+  expect(forms).toEqual([
+    { ok: true, form: formWith({ all: 'button O', from: '@ana' }) },
+    { ok: true, form: formWith({ all: 'design', any: 'button O' }) },
+    { ok: true, form: formWith({ all: 'a O b' }) },
+    { ok: true, form: formWith({ all: 'button O' }) },
+  ])
+})
+
+test('while the line is typed, an OR with a space after it and no word before it says why at once, since no word can complete it', () => {
+  // Arrange
+  const text = '#a11y OR '
+
+  // Act
+  const parsed = parseTypedLine(text, text.length)
+
+  // Assert
+  expect(parsed).toEqual({
+    ok: false,
+    message: 'Write OR between two words, like button OR link.',
+  })
 })
 
 test('while the line is typed, an O with a space after it, a longer word, an O inside quotes and an OR with a word after it are read at once', () => {
@@ -464,6 +499,33 @@ test('while the line is typed, a line that cannot be read for another reason sti
     ok: false,
     message: 'A quote is never closed. Close it, or take it out.',
   })
+})
+
+test('a key that only an object prototype holds, such as constructor, is refused as a filter the form does not know', () => {
+  // Arrange
+  const lines = ['constructor:x', '__proto__:a', 'button OR link constructor:x']
+
+  // Act
+  const messages = lines.map((line) => parseQueryLine(line))
+
+  // Assert
+  expect(messages).toEqual([
+    {
+      ok: false,
+      message:
+        '"constructor:" is not a filter. Use from, to, since, until, lang, min-replies, min-likes, min-shares.',
+    },
+    {
+      ok: false,
+      message:
+        '"__proto__:" is not a filter. Use from, to, since, until, lang, min-replies, min-likes, min-shares.',
+    },
+    {
+      ok: false,
+      message:
+        '"constructor:" is not a filter. Use from, to, since, until, lang, min-replies, min-likes, min-shares.',
+    },
+  ])
 })
 
 test('a bracket that does not alternate words with OR, and a second bracket, are refused with the shape to write', () => {

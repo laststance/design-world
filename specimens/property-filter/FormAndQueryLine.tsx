@@ -69,6 +69,9 @@ export default function FormAndQueryLine(): ReactElement {
         <QueryLine
           error={state.lineError}
           fieldRef={lineRef}
+          onCaret={(caret) => {
+            dispatch({ type: 'caret', caret })
+          }}
           onChange={(text, caret) => {
             dispatch({ type: 'line', text, caret })
           }}

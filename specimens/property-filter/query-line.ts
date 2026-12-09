@@ -169,7 +169,10 @@ const KEYED_FILTERS: Readonly<
 function takeKeyed(draft: Draft, piece: string): string | null {
   const colon = piece.indexOf(':')
   const key = piece.slice(0, colon).toLowerCase()
-  const filter = KEYED_FILTERS[key]
+  // A key that only an object's prototype holds, such as constructor, is no filter either
+  const filter = Object.hasOwn(KEYED_FILTERS, key)
+    ? KEYED_FILTERS[key]
+    : undefined
   // A key the form has no field for is named, with the keys that exist
   if (filter === undefined) {
     return `"${key}:" is not a filter. Use ${Object.keys(KEYED_FILTERS).join(', ')}.`
@@ -445,12 +448,14 @@ export function parseQueryLine(text: string): ParseResult {
 }
 
 /**
- * Reads a query line while the person is typing in it: an OR that is still being typed waits, and the rest is read as
- * {@link parseQueryLine} reads it. A lone `O` that ends at the caret may be the first letter of OR, and an OR that ends
- * the line has no word after it yet: neither is read until the person types on or leaves the line, so that the form
- * never shows the word `O` or a message on the way to `button OR link`.
+ * Reads a query line while the person is typing at its end: an OR that is still being typed waits, and the rest is
+ * read as {@link parseQueryLine} reads it. With the caret at the end of the line, a last `O` or `OR` that ends at the
+ * caret may still become OR or a longer word, and a last OR after a word has no word after it yet: neither is read
+ * until the person types on, moves the caret away or leaves the line, so that the form never shows the word `O` or a
+ * message on the way to `button OR link`. Only the end of the line waits, so a piece read later is added after the
+ * others and no chip changes its place; a caret inside the line reads the line whole.
  *
- * The specimen calls it on every change of the line, with the caret where the change left it.
+ * The specimen calls it on every change of the line or of its caret.
  *
  * @param text - The line.
  * @param caret - Where the caret stands in the line, as the field's `selectionStart` gives it.
@@ -461,14 +466,22 @@ export function parseQueryLine(text: string): ParseResult {
  * parseTypedLine('button O', 8) // => { ok: true, form: { ...EMPTY_FORM, all: 'button' } }
  * parseTypedLine('button OR ', 10) // => { ok: true, form: { ...EMPTY_FORM, all: 'button' } }
  * parseTypedLine('button OR l', 11) // => { ok: true, form: { ...EMPTY_FORM, any: 'button l' } }
+ * parseTypedLine('button O', 0) // => { ok: true, form: { ...EMPTY_FORM, all: 'button O' } }
  * ```
  */
 export function parseTypedLine(text: string, caret: number): ParseResult {
-  const typed = piecesOf(text).filter(
-    (piece) => !(piece.bare === 'O' && piece.end === caret),
-  )
-  // An OR at the end of the line waits for the word after it
-  return readPieces(typed.at(-1)?.bare === OR ? typed.slice(0, -1) : typed)
+  const pieces = piecesOf(text)
+  // Only a caret at the end of the line types the last piece; anywhere else the line is read whole
+  if (text.slice(caret).trim() !== '') {
+    return readPieces(pieces)
+  }
+  const last = pieces.at(-1)
+  const isTyping =
+    last?.end === caret && (last.bare === 'O' || last.bare === OR)
+  const typed = isTyping ? pieces.slice(0, -1) : pieces
+  const isWaitingOr = typed.at(-1)?.bare === OR && isWord(typed.at(-2)?.bare)
+  // An OR after a word waits for the word after it; one with no word before it can never join two
+  return readPieces(isWaitingOr ? typed.slice(0, -1) : typed)
 }
 
 /**
