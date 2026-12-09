@@ -415,3 +415,68 @@ test('puts a box that scrolls back where it stood, with the window', async () =>
     behavior: 'instant',
   })
 })
+
+test('puts the window back when a browser commits the fragment jump via hashchange after the first frames have passed', async () => {
+  // Arrange
+  openPage(
+    '<main id="sp-top"><a id="show" href="#result">Show the result</a><p id="result">The result</p></main>',
+  )
+  const scrolls = standWindowAt(0)
+  isPressHeld('#show')
+  await framesPass(4)
+
+  // Act
+  Object.defineProperty(window, 'scrollY', {
+    configurable: true,
+    get: () => 939,
+  })
+  window.dispatchEvent(new Event('hashchange'))
+  await jumpWindowTo(939)
+
+  // Assert
+  expect(scrolls).toHaveBeenCalledWith({
+    left: 0,
+    top: 0,
+    behavior: 'instant',
+  })
+})
+
+test('cancels the late hashchange watch as soon as the reader scrolls manually', async () => {
+  // Arrange
+  openPage(
+    '<main id="sp-top"><a id="show" href="#result">Show the result</a><p id="result">The result</p></main>',
+  )
+  const scrolls = standWindowAt(700)
+  isPressHeld('#show')
+  await framesPass(4)
+
+  // Act
+  window.dispatchEvent(new Event('wheel'))
+  Object.defineProperty(window, 'scrollY', {
+    configurable: true,
+    get: () => 300,
+  })
+  window.dispatchEvent(new Event('hashchange'))
+  await framesPass(1)
+
+  // Assert
+  expect(scrolls).not.toHaveBeenCalled()
+})
+
+test('holds a press on a fragment link whose fragment is already active in the address bar', () => {
+  // Arrange
+  const previousHash = window.location.hash
+  window.location.hash = '#result'
+  onTestFinished(() => {
+    window.location.hash = previousHash
+  })
+  openPage(
+    '<main id="sp-top"><a id="show" href="#result">Show the result</a><p id="result">The result</p></main>',
+  )
+
+  // Act
+  const isHeld = isPressHeld('#show')
+
+  // Assert
+  expect(isHeld).toBe(true)
+})

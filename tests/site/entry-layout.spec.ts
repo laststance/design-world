@@ -729,19 +729,43 @@ async function settledCopyIcons(page: Page): Promise<string> {
     if (!button || !copyIcon || !check) {
       return 'no button, copy icon or check'
     }
-    // Reading opacity flushes styles so transitions started by `data-copy-state` are running before awaiting them
-    void getComputedStyle(copyIcon).opacity
-    void getComputedStyle(check).opacity
-    await Promise.allSettled(
-      [...copyIcon.getAnimations(), ...check.getAnimations()].map(
-        async (animation) => animation.finished,
-      ),
-    )
-    return [
-      button.getAttribute('data-copy-state') ?? 'at rest',
-      getComputedStyle(copyIcon).opacity,
-      getComputedStyle(check).opacity,
-    ].join(' | ')
+    const readState = (): string =>
+      [
+        button.getAttribute('data-copy-state') ?? 'at rest',
+        getComputedStyle(copyIcon).opacity,
+        getComputedStyle(check).opacity,
+      ].join(' | ')
+    const nextFrame = async (): Promise<void> =>
+      new Promise<void>((resolve) => {
+        requestAnimationFrame(() => {
+          resolve()
+        })
+      })
+    let previous = ''
+    // Wait until transitions on the button (doc-rail hover color) and both icons have ended and two consecutive frames
+    // agree on the computed opacities: in WebKit, a color transition on the button restarts transitions on the `<use>`
+    // copy icon across frames and can leave one frame between cancel and restart with an empty animation list
+    for (let pass = 0; pass < 60; pass += 1) {
+      const current = readState()
+      const active = [
+        ...button.getAnimations(),
+        ...copyIcon.getAnimations(),
+        ...check.getAnimations(),
+      ].filter((animation) => animation.playState !== 'finished')
+      // Stop once no transition is active and the computed opacities did not change since the previous frame
+      if (active.length === 0 && current === previous) {
+        return current
+      }
+      previous = current
+      // When transitions are running, jump straight to when they settle instead of polling every frame
+      if (active.length > 0) {
+        await Promise.allSettled(
+          active.map(async (animation) => animation.finished),
+        )
+      }
+      await nextFrame()
+    }
+    return readState()
   })
 }
 
@@ -1079,11 +1103,17 @@ test('documentation pages also swap the Copy page icon to a check on Copied!, st
     }
   })
 
+  const copyButton = page.locator('[data-blume-copy-page]').first()
+  // Scroll the button into view before clicking so scrolling down the page does not consume Blume's 1.5 s flash
+  await copyButton.scrollIntoViewIfNeeded()
+
   // Act
-  await page.locator('[data-blume-copy-page]').first().click()
+  await copyButton.click()
   await expect(page.locator('[data-blume-copy-label]').first()).toHaveText(
     'Copied!',
   )
+  await expect(copyButton).toHaveAttribute('data-copy-state', 'copied')
+  const copied = await settledCopyIcons(page)
 
   // Assert
   expect(restCheck).toEqual({
@@ -1091,5 +1121,5 @@ test('documentation pages also swap the Copy page icon to a check on Copied!, st
     scale: '0.25',
     filter: 'blur(4px)',
   })
-  await expect.poll(async () => copyIcons(page)).toBe('copied | 0 | 1')
+  expect(copied).toBe('copied | 0 | 1')
 })
