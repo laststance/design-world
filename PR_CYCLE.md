@@ -401,8 +401,10 @@ Before a version's tag:
 6. Run `pnpm qa:release <N>`. It asks GitHub (`gh`) for merged pull requests that still carry the label; for the newest
    runs on `main` of every workflow of `.github/workflows/` (`REQUIRED_WORKFLOWS` of `scripts/release-gate.ts`), and
    names a workflow with no run, with only cancelled or skipped runs, still running, red, or, for Source links, older
-   than 7 days; for the open issues (a version ships with none); and for the merged pull requests, which each `fixedBy`
-   of `reviews/v<N>.json` must be. It names each problem and fails when there is one. It also fails when
+   than 7 days. The daily runs of E2E (all five projects) and of Production QA (the whole sitemap) count on their own,
+   so that a green run of a part never hides a red run of the whole, and only Live's runs for production (run name
+   `Live production`) count; for the open issues (a version ships with none); and for the merged pull requests, which
+   each `fixedBy` of `reviews/v<N>.json` must be. It names each problem and fails when there is one. It also fails when
    `reviews/v<N>.json` is missing or has an open finding. It cannot see `pnpm verify`, and its last line says so: run it
    on the commit to be tagged.
 

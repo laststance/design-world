@@ -74,30 +74,48 @@ export function versionAsked(args: readonly string[]): number | undefined {
   return Number(first.replace(/^v/u, ''))
 }
 
-/** A workflow that must be green on `main` before a version's tag. */
+/** A workflow, or one kind of its runs, that must be green on `main` before a version's tag. */
 interface RequiredWorkflow {
   /** Its file in `.github/workflows/`, which `gh run list --workflow` takes. */
   readonly file: string
-  /** Its `name:`, which GitHub shows and the problems say. */
+  /** What the problems call it: the file's `name:`, and which of its runs when the row reads only some. */
   readonly name: string
+  /** The one trigger whose runs count (`gh run list --event`); every trigger's when not given. */
+  readonly event?: string
+  /** The one run name (the workflow's `run-name:`) whose runs count; every run's when not given. */
+  readonly title?: string
   /** How many days old its newest run may be; any age when not given. */
   readonly maxAgeDays?: number
 }
 
 /**
  * The workflows that must be green on `main` before a version's tag: every file of `.github/workflows/`, since
- * `PRODUCT_GOAL.md` (Proof) asks for every workflow of `main`, and the slow suites are no merge gate. The weekly link
- * check must also be recent, so that a source that died since its last run does not ship. `release-gate.test.ts` fails
- * when a file of the folder has no row here, or a row no file.
+ * `PRODUCT_GOAL.md` (Proof) asks for every workflow of `main`, and the slow suites are no merge gate. A workflow whose
+ * runs differ by what started them has a row for each kind that must be green: E2E runs Chromium alone on a push and
+ * all five projects on its daily schedule, Production QA a plan of the pages on a deploy and the whole sitemap on its
+ * daily schedule, so a green partial run never hides a red whole one; Live checks a preview as well as production, and
+ * only its production runs speak for `main`. The weekly link check must also be recent, so that a source that died
+ * since its last run does not ship. `release-gate.test.ts` fails when a file of the folder has no row here, or a row no
+ * file.
  */
 export const REQUIRED_WORKFLOWS: readonly RequiredWorkflow[] = [
   { file: 'build.yml', name: 'Build' },
   { file: 'e2e.yml', name: 'E2E' },
+  {
+    file: 'e2e.yml',
+    name: 'E2E, the daily run of all five projects',
+    event: 'schedule',
+  },
   { file: 'fallow.yml', name: 'Fallow' },
   { file: 'format.yml', name: 'Format' },
   { file: 'lint.yml', name: 'Lint' },
-  { file: 'live.yml', name: 'Live' },
+  { file: 'live.yml', name: 'Live, for production', title: 'Live production' },
   { file: 'production-qa.yml', name: 'Production QA' },
+  {
+    file: 'production-qa.yml',
+    name: 'Production QA, the daily run of the whole sitemap',
+    event: 'schedule',
+  },
   { file: 'rebuild.yml', name: 'Rebuild' },
   { file: 'source-links.yml', name: 'Source links', maxAgeDays: 7 },
   { file: 'test.yml', name: 'Test' },
@@ -107,13 +125,14 @@ export const REQUIRED_WORKFLOWS: readonly RequiredWorkflow[] = [
 
 /**
  * How many of a workflow's newest runs on `main` the gate reads. Live and Production QA skip about half of their runs
- * (a status of a preview deploy starts them too), so 50 holds a run that says something for every workflow.
+ * (the status of any deploy starts them), so 100 holds a run that says something for every workflow.
  */
-const RUNS_READ = 50
+const RUNS_READ = 100
 
 /** The runs of one workflow on `main`, as `gh run list` gives them. */
 const WORKFLOW_RUNS = z.array(
   z.object({
+    displayTitle: z.string(),
     status: z.string(),
     conclusion: z.string(),
     createdAt: z.string(),
@@ -131,22 +150,27 @@ const SAYS_NOTHING = ['cancelled', 'skipped', 'neutral', 'stale']
 const DAY_MS = 24 * 60 * 60 * 1000
 
 /**
- * Asks GitHub for the newest runs of one workflow on `main`.
+ * Asks GitHub for the newest runs of one required workflow on `main`, of its one trigger when the row names one, and
+ * keeps those of its one run name when the row names one.
  *
  * {@link requiredWorkflowProblems} calls it for each of the {@link REQUIRED_WORKFLOWS}: asked one by one, a weekly
  * workflow is never pushed out of the list by the runs of the busy ones.
  *
  * @param gh - The GitHub command line.
- * @param file - The workflow's file in `.github/workflows/`.
- * @returns Its newest {@link RUNS_READ} runs on `main`, newest first.
+ * @param workflow - The required workflow.
+ * @returns Its newest runs on `main` that the row counts, of the {@link RUNS_READ} asked for, newest first.
  * @throws When GitHub does not answer, knows no such workflow, or answers in another shape.
  *
  * @example
  * ```ts
- * workflowRunsOf(gh, 'walk.yml')[0]?.conclusion // => 'success'
+ * workflowRunsOf(gh, { file: 'walk.yml', name: 'Walk' })[0]?.conclusion // => 'success'
  * ```
  */
-export function workflowRunsOf(gh: GitHubCli, file: string): WorkflowRun[] {
+export function workflowRunsOf(
+  gh: GitHubCli,
+  workflow: RequiredWorkflow,
+): WorkflowRun[] {
+  const { file, event, title } = workflow
   return WORKFLOW_RUNS.parse(
     JSON.parse(
       gh([
@@ -156,13 +180,18 @@ export function workflowRunsOf(gh: GitHubCli, file: string): WorkflowRun[] {
         file,
         '--branch',
         'main',
+        ...(event === undefined ? [] : ['--event', event]),
         '--limit',
         String(RUNS_READ),
         '--json',
-        'status,conclusion,createdAt,url',
+        'displayTitle,status,conclusion,createdAt,url',
       ]),
     ),
-  ).toSorted((first, second) => second.createdAt.localeCompare(first.createdAt))
+  )
+    .filter((run) => title === undefined || run.displayTitle === title)
+    .toSorted((first, second) =>
+      second.createdAt.localeCompare(first.createdAt),
+    )
 }
 
 /**
@@ -235,11 +264,7 @@ export function requiredWorkflowProblems(
   required: readonly RequiredWorkflow[] = REQUIRED_WORKFLOWS,
 ): string[] {
   return required.flatMap((workflow) => {
-    const problem = workflowProblem(
-      workflow,
-      workflowRunsOf(gh, workflow.file),
-      now,
-    )
+    const problem = workflowProblem(workflow, workflowRunsOf(gh, workflow), now)
     return problem === undefined ? [] : [problem]
   })
 }
@@ -414,7 +439,7 @@ export function releaseProblems(findings: GateFindings): string[] {
 }
 
 /** The line the gate prints after its verdict: `pnpm verify` runs on a machine, and no workflow runs it whole. */
-const VERIFY_UNSEEN =
+export const VERIFY_UNSEEN =
   'The gate cannot see pnpm verify (PRODUCT_GOAL.md, Proof): run it on the commit to be tagged and see it exit 0.'
 
 /**

@@ -113,10 +113,12 @@ test('lets a version be tagged when nothing is pending, the version file and its
  *
  * @param conclusion - How the run ended; empty while it runs.
  * @param createdAt - When it was made.
+ * @param displayTitle - The run's name; the workflow's own unless given.
  * @returns The run.
  */
-function runOf(conclusion: string, createdAt: string) {
+function runOf(conclusion: string, createdAt: string, displayTitle = 'Run') {
   return {
+    displayTitle,
     status: conclusion === '' ? 'in_progress' : 'completed',
     conclusion,
     createdAt,
@@ -125,10 +127,10 @@ function runOf(conclusion: string, createdAt: string) {
 }
 
 /**
- * Makes a fake GitHub command line that answers `gh run list --workflow <file>` with the runs given for that file, and
- * notes each call.
+ * Makes a fake GitHub command line that answers `gh run list --workflow <file>` with the runs given for that file, or
+ * for `<file> <event>` when the call names a trigger with `--event`, and notes each call.
  *
- * @param runsByFile - The runs of each workflow file, in any order.
+ * @param runsByFile - The runs of each workflow file, or of a file and a trigger, in any order.
  * @param calls - Where each call's arguments are noted.
  * @returns The fake.
  */
@@ -139,7 +141,10 @@ function ghWithRuns(
   return (args: readonly string[]): string => {
     calls.push([...args])
     const file = args[args.indexOf('--workflow') + 1] ?? ''
-    return JSON.stringify(runsByFile[file] ?? [])
+    const event = args.includes('--event')
+      ? ` ${args[args.indexOf('--event') + 1] ?? ''}`
+      : ''
+    return JSON.stringify(runsByFile[`${file}${event}`] ?? [])
   }
 }
 
@@ -214,7 +219,7 @@ test('names a required workflow with no run on main, one whose runs were all can
   ])
 })
 
-test('lets the weekly workflow pass while its green run is under 7 days old', () => {
+test('lets the weekly workflow pass while its green run is 7 days old at most', () => {
   // Arrange
   const gh = ghWithRuns({
     'source-links.yml': [runOf('success', '2026-11-29T01:00:00Z')],
@@ -248,7 +253,7 @@ test('asks GitHub for the runs of each workflow on main by its file, and lists t
   )
 
   // Act
-  const runs = workflowRunsOf(gh, 'lint.yml')
+  const runs = workflowRunsOf(gh, { file: 'lint.yml', name: 'Lint' })
 
   // Assert
   expect(runs.map((run) => run.conclusion)).toEqual(['failure', 'success'])
@@ -261,34 +266,112 @@ test('asks GitHub for the runs of each workflow on main by its file, and lists t
       '--branch',
       'main',
       '--limit',
-      '50',
+      '100',
       '--json',
-      'status,conclusion,createdAt,url',
+      'displayTitle,status,conclusion,createdAt,url',
     ],
   ])
 })
 
-test('requires every workflow of .github/workflows, each by the name its file gives, and the weekly link check under 7 days old, so that no workflow falls out of the gate', () => {
+test('reads a red daily run of all five projects that a newer green run of one project would hide, and reads only the runs a row names by their run name', () => {
+  // Arrange
+  const calls: string[][] = []
+  const gh = ghWithRuns(
+    {
+      'e2e.yml': [
+        runOf('success', '2026-12-05T12:00:00Z'),
+        runOf('failure', '2026-12-05T03:00:00Z'),
+      ],
+      'e2e.yml schedule': [runOf('failure', '2026-12-05T03:00:00Z')],
+      'live.yml': [
+        runOf('success', '2026-12-05T12:00:00Z', 'Live preview'),
+        runOf('failure', '2026-12-05T11:00:00Z', 'Live production'),
+      ],
+    },
+    calls,
+  )
+  const required = [
+    { file: 'e2e.yml', name: 'E2E' },
+    {
+      file: 'e2e.yml',
+      name: 'E2E, the daily run of all five projects',
+      event: 'schedule',
+    },
+    {
+      file: 'live.yml',
+      name: 'Live, for production',
+      title: 'Live production',
+    },
+  ]
+
+  // Act
+  const problems = requiredWorkflowProblems(
+    gh,
+    new Date('2026-12-06T00:00:00Z'),
+    required,
+  )
+
+  // Assert
+  expect(problems).toEqual([
+    'The workflow E2E, the daily run of all five projects is red on main (failure): https://github.com/o/r/actions/runs/2026-12-05T03:00:00Z',
+    'The workflow Live, for production is red on main (failure): https://github.com/o/r/actions/runs/2026-12-05T11:00:00Z',
+  ])
+  expect(calls.map((call) => call.slice(2, 7))).toEqual([
+    ['--workflow', 'e2e.yml', '--branch', 'main', '--limit'],
+    ['--workflow', 'e2e.yml', '--branch', 'main', '--event'],
+    ['--workflow', 'live.yml', '--branch', 'main', '--limit'],
+  ])
+})
+
+test('requires every workflow of .github/workflows, each under the name its file gives, the daily whole runs of E2E and Production QA on their own, Live for production alone, and the weekly link check 7 days old at most, so that no workflow falls out of the gate', () => {
   // Arrange
   const files = readdirSync('.github/workflows').filter((file) =>
-    file.endsWith('.yml'),
+    /\.ya?ml$/u.test(file),
   )
 
   // Act
-  const named = files.map((file) => {
-    const workflow: { name: string } = parse(
-      readFileSync(`.github/workflows/${file}`, 'utf8'),
-    )
-    return { file, name: workflow.name }
-  })
+  const nameOf = new Map(
+    files.map((file) => {
+      const workflow: { name: string } = parse(
+        readFileSync(`.github/workflows/${file}`, 'utf8'),
+      )
+      return [file, workflow.name]
+    }),
+  )
+  const rowsNamedOtherwise = REQUIRED_WORKFLOWS.filter(
+    (row) => !row.name.startsWith(nameOf.get(row.file) ?? '\u0000'),
+  )
 
   // Assert
-  expect(REQUIRED_WORKFLOWS.map(({ file, name }) => ({ file, name }))).toEqual(
-    named.toSorted((first, second) => first.file.localeCompare(second.file)),
+  expect([...new Set(REQUIRED_WORKFLOWS.map((row) => row.file))]).toEqual(
+    files.toSorted(),
   )
+  expect(rowsNamedOtherwise).toEqual([])
   expect(
-    REQUIRED_WORKFLOWS.filter((workflow) => workflow.maxAgeDays !== undefined),
-  ).toEqual([{ file: 'source-links.yml', name: 'Source links', maxAgeDays: 7 }])
+    REQUIRED_WORKFLOWS.filter(
+      (row) =>
+        row.event !== undefined ||
+        row.title !== undefined ||
+        row.maxAgeDays !== undefined,
+    ),
+  ).toEqual([
+    {
+      file: 'e2e.yml',
+      name: 'E2E, the daily run of all five projects',
+      event: 'schedule',
+    },
+    {
+      file: 'live.yml',
+      name: 'Live, for production',
+      title: 'Live production',
+    },
+    {
+      file: 'production-qa.yml',
+      name: 'Production QA, the daily run of the whole sitemap',
+      event: 'schedule',
+    },
+    { file: 'source-links.yml', name: 'Source links', maxAgeDays: 7 },
+  ])
 })
 
 test('asks GitHub for the open issues and lists them by number', () => {

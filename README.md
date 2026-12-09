@@ -574,8 +574,9 @@ reviews of the deployed pages, recorded as one comment on the pull request (`pnp
 off. A finding that is a class of fault changes `DESIGN.md` in the pull request that fixes it. Before a version's tag,
 `pnpm qa:release <version>` fails while a merged pull request still carries the label, the version's file
 `reviews/v<N>.json` has an open finding or a `fixedBy` that is no merged pull request, a workflow of
-`.github/workflows/` has no green newest run on `main` (the weekly link check's must be under 7 days old), or an issue
-is open. It cannot see `pnpm verify`, and says so.
+`.github/workflows/` has no green newest run on `main` (the daily whole runs of E2E and Production QA count on their
+own, Live's runs for production alone, and the weekly link check's must be 7 days old at most), or an issue is open. It
+cannot see `pnpm verify`, and says so.
 
 ## Hosting
 

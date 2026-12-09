@@ -1297,11 +1297,12 @@ test('builds the static site in CI with pnpm build and refuses a build that Astr
   expect(letsAStaticBuildPass).not.toThrow()
 })
 
-test('once Vercel reports a deployment as done, the Live workflow asks the deployed site what it answers: the production site for a commit of main, the branch’s preview for any other, each through pnpm live', () => {
+test('once Vercel reports a deployment as done, the Live workflow asks the deployed site what it answers: the production site for a commit of main, the branch’s preview for any other, each through pnpm live, and names its run after which of the two it checked', () => {
   // Arrange
   const scripts = packageScripts()
   const source = readFileSync('.github/workflows/live.yml', 'utf8')
   const workflow: {
+    readonly 'run-name': string
     readonly on: Readonly<Record<string, unknown>>
     readonly jobs: Readonly<Record<string, Job>>
   } = parse(source)
@@ -1316,6 +1317,9 @@ test('once Vercel reports a deployment as done, the Live workflow asks the deplo
 
   // Assert
   expect(Object.keys(workflow.on)).toEqual(['status'])
+  expect(workflow['run-name']).toBe(
+    "Live ${{ contains(github.event.branches.*.name, 'main') && 'production' || 'preview' }}",
+  )
   expect(job?.if).toBe(
     "github.event.context == 'Vercel' && github.event.state == 'success'",
   )

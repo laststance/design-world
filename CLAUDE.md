@@ -562,8 +562,9 @@ no-preference`.
     `pageRenderingLibFiles`, which finds the files of `lib/` a page is rendered from by their imports). `qa-record.ts`
     (`pnpm qa:record`) records a visual review as the one comment of a merged pull request and takes the label off.
     `qa-release.ts` (`pnpm qa:release`, its rules in `release-gate.ts`) fails while a merged pull request carries the
-    label, while a workflow of `.github/workflows/` has no green newest run on `main` (`REQUIRED_WORKFLOWS`; Source
-    links under 7 days old), while an issue is open, and while a `fixedBy` of the version's file is no merged pull
+    label, while a workflow of `.github/workflows/` has no green newest run on `main` (`REQUIRED_WORKFLOWS`: the daily
+    whole runs of E2E and Production QA count on their own, Live's runs for production alone, Source links 7 days old
+    at most), while an issue is open, and while a `fixedBy` of the version's file is no merged pull
     request; it says that it cannot see `pnpm verify`. Each GitHub call goes through `github-cli.ts` as a function the
     tests replace.
 - `lib/`: pure TypeScript shared across features.

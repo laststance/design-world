@@ -1,7 +1,8 @@
 /**
  * The release gate of `PR_CYCLE.md` (step 8): asks GitHub for the merged pull requests that still carry the label
  * `qa: visual pending`, for the newest run on `main` of every workflow of `.github/workflows/` (the slow suites are no
- * merge gate, so a version is where they are looked at; the weekly link check must also be under 7 days old), for the
+ * merge gate, so a version is where they are looked at; the daily runs of E2E and Production QA count on their own,
+ * only Live's runs for production count, and the weekly link check must be 7 days old at most), for the
  * open issues (a version ships with none), and for the merged pull requests that each `fixedBy` of a version file must
  * be, and fails when one of them stops the tag, naming each. Given a version (`pnpm qa:release 3`), it also holds the
  * version's file `reviews/v3.json` to the gate: written, and with no finding open. It always ends by saying that
@@ -25,6 +26,7 @@ import {
   releaseProblems,
   requiredWorkflowProblems,
   unmergedFixProblems,
+  VERIFY_UNSEEN,
   versionAsked,
 } from './release-gate.ts'
 
@@ -56,5 +58,6 @@ try {
   gate()
 } catch (error: unknown) {
   console.error(error)
+  console.log(VERIFY_UNSEEN)
   process.exitCode = 1
 }
