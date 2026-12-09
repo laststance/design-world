@@ -17,6 +17,7 @@
     "search:proof": "SITE_URL= VERCEL= pnpm build && jiti scripts/search-proof.ts",
     "meaning:make": "jiti scripts/make-search-meaning.ts",
     "names:check": "jiti scripts/check-japanese-names.ts",
+    "namethatui:runs": "jiti scripts/make-namethatui-runs.ts",
     "writing:fix": "jiti scripts/fix-writing.ts",
     "changelog:draft": "jiti scripts/changelog-draft.ts",
     "search:dev": "jiti scripts/search-dev-set.ts",

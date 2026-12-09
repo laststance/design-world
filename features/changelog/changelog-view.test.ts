@@ -1,9 +1,28 @@
 import { expect, test } from 'vitest'
 
 import { loadCatalog } from '../../lib/catalog.ts'
+import type { Catalog } from '../../lib/catalog.ts'
 import { parseChangelog } from '../../lib/changelog.ts'
 
 import { changelogView, dayLabel, plural } from './changelog-view.ts'
+
+/** The catalog, read once for the whole file: a read of all the content takes over a second under coverage in CI. */
+let catalogOfTheFile: Catalog | undefined
+
+/**
+ * Reads the catalog the first time a test of the file asks for it, and hands the same one to every test after.
+ *
+ * @returns The catalog.
+ *
+ * @example
+ * ```ts
+ * catalogOnce().entries.length // => 464
+ * ```
+ */
+function catalogOnce(): Catalog {
+  catalogOfTheFile ??= loadCatalog()
+  return catalogOfTheFile
+}
 
 /** A version after the Baseline: one entry more, in a new area, and a name that no entry of the catalog carries. */
 const V1 = `## v1 (2026-12-06)
@@ -77,7 +96,7 @@ test('makes a row of each version, newest first, with its heading, its summary, 
   const changelog = parseChangelog(`${V1}\n${BASELINE}`)
 
   // Act
-  const { rows } = changelogView(changelog, loadCatalog())
+  const { rows } = changelogView(changelog, catalogOnce())
 
   // Assert
   expect(rows.map((row) => row.title)).toEqual([
@@ -119,7 +138,7 @@ test('gives the findings of a review that ran as its number, and leaves a name t
   const changelog = parseChangelog(`${V1}\n${BASELINE}`)
 
   // Act
-  const [row] = changelogView(changelog, loadCatalog()).rows
+  const [row] = changelogView(changelog, catalogOnce()).rows
 
   // Assert
   expect(row?.findings.map((review) => review.value)).toEqual([
@@ -142,7 +161,7 @@ test('offers the filter only the areas some version added a name to, in the Atla
   const changelog = parseChangelog(`${V1}\n${BASELINE}`)
 
   // Act
-  const { areaFilters } = changelogView(changelog, loadCatalog())
+  const { areaFilters } = changelogView(changelog, catalogOnce())
 
   // Assert
   expect(areaFilters).toEqual([
@@ -156,7 +175,7 @@ test('has no rows and no area to filter by for a file with no version', () => {
   const changelog = parseChangelog('# Changelog\n')
 
   // Act
-  const view = changelogView(changelog, loadCatalog())
+  const view = changelogView(changelog, catalogOnce())
 
   // Assert
   expect(view).toEqual({ rows: [], areaFilters: [] })

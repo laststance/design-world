@@ -3,7 +3,7 @@
  * decisions, systems, exhibitions, galleries and picks, and exits 1 when any link fails after retries.
  *
  * A 403 carrying Cloudflare's `cf-mitigated: challenge` header is classified as a bot challenge rather than a dead
- * link; plain 403 responses still fail.
+ * link, and the report names each such link, which nobody read; plain 403 responses still fail.
  *
  * Run it with `pnpm sources:links` (or on schedule in `.github/workflows/source-links.yml`). It asks the web, so it is
  * no part of `pnpm verify`, which runs offline. It changes no file.

@@ -159,8 +159,44 @@ const LAYOUT_PROPERTY =
 const SUBJECT_ATTRIBUTE = 'data-layout-motion'
 
 /**
+ * Says whether a rule styles the body of a `<details>` and nothing else: each selector of its list ends in
+ * `::details-content`. Every `<details>` of a specimen folds by a transition of that body's grid track
+ * (`DESIGN.md`, "A `<details>` folds as a transition"), so the track is the pattern every fold takes and never the
+ * subject of one specimen, and needs no `data-layout-motion`.
+ *
+ * @param selector - The selector list of a rule.
+ * @returns Whether every selector of the list ends in `::details-content`.
+ *
+ * @example
+ * ```ts
+ * stylesOnlyTheBodyOfADetails('details::details-content, .faq[open]::details-content') // => true
+ * stylesOnlyTheBodyOfADetails('details::details-content, .panel') // => false
+ * ```
+ */
+function stylesOnlyTheBodyOfADetails(selector: string): boolean {
+  const parts: string[] = []
+  let depth = 0
+  let part = ''
+  // A comma splits the list only outside every bracket: `:is(.a, .b)::details-content` is one selector
+  for (const character of selector) {
+    depth += character === '(' ? 1 : character === ')' ? -1 : 0
+    // A comma at the top level ends a selector of the list
+    if (character === ',' && depth === 0) {
+      parts.push(part)
+      part = ''
+    } else {
+      part += character
+    }
+  }
+  parts.push(part)
+  return parts.every((each) => each.trim().endsWith('::details-content'))
+}
+
+/**
  * Lists the layout properties a specimen's style blocks animate: the properties of its `transition` and
- * `transition-property` declarations, and the declarations inside its `@keyframes`.
+ * `transition-property` declarations, and the declarations inside its `@keyframes`. The grid track of a `<details>`
+ * fold, transitioned on `::details-content` alone, is the fold every `<details>` takes and is left out
+ * ({@link stylesOnlyTheBodyOfADetails}).
  *
  * @param rules - The rules of one specimen's style blocks.
  * @returns The properties, each once, in the order they are found.
@@ -171,11 +207,12 @@ const SUBJECT_ATTRIBUTE = 'data-layout-motion'
  * ```
  */
 function layoutPropertiesAnimated(rules: readonly StyleRule[]): string[] {
-  const found = rules.flatMap(({ conditions, declarations }) => {
+  const found = rules.flatMap(({ selector, conditions, declarations }) => {
     const isKeyframe = conditions.some((condition) =>
       condition.startsWith('@keyframes'),
     )
-    return declarations.flatMap(({ property, value }) => {
+    const isFold = stylesOnlyTheBodyOfADetails(selector)
+    const transitioned = declarations.flatMap(({ property, value }) => {
       // Every declaration of a keyframe is a property that the animation moves
       if (isKeyframe) {
         return [property]
@@ -190,6 +227,10 @@ function layoutPropertiesAnimated(rules: readonly StyleRule[]): string[] {
         ? value.split(',').map((part) => part.trim())
         : []
     })
+    // The body of a `<details>` that folds moves its grid track as every fold does; any other property still counts
+    return isFold
+      ? transitioned.filter((name) => name !== 'grid-template-rows')
+      : transitioned
   })
   return [...new Set(found.filter((name) => LAYOUT_PROPERTY.test(name)))]
 }
@@ -591,6 +632,52 @@ test('no specimen animates a layout property unless it says that property is its
   // A scan that read no source would pass on nothing
   expect(sources.length).toBeGreaterThan(300)
   expect([...staticFindings, ...reactFindings]).toEqual([])
+})
+
+test('the scan of layout motion passes the grid track of a <details> fold on ::details-content with no mark, and still names the grid track on another selector, in a list that holds another selector, and a height on ::details-content', () => {
+  // Arrange
+  const fold = readStaticSpecimen(
+    'specimens/right/fold.html',
+    `<details><summary>More</summary><p>Body</p></details>
+    <style>
+      details::details-content, :is(.faq, :not(.compact))[open]::details-content { display: grid; grid-template-rows: 0fr; }
+      @media (prefers-reduced-motion: no-preference) {
+        details::details-content, :is(.faq, :not(.compact))::details-content { transition: grid-template-rows 200ms ease-out, content-visibility 200ms allow-discrete; }
+      }
+    </style>`,
+  )
+  const otherSelector = readStaticSpecimen(
+    'specimens/wrong/panel.html',
+    `<div class="panel"><p>Body</p></div>
+    <style>.panel { transition: grid-template-rows 200ms ease-out; }</style>`,
+  )
+  const mixedList = readStaticSpecimen(
+    'specimens/wrong/mixed.html',
+    `<details><summary>More</summary><div class="panel"><p>Body</p></div></details>
+    <style>details::details-content, .panel { transition-property: grid-template-rows; }</style>`,
+  )
+  const otherProperty = readStaticSpecimen(
+    'specimens/wrong/height.html',
+    `<details><summary>More</summary><p>Body</p></details>
+    <style>details::details-content { transition: height 200ms ease-out; }</style>`,
+  )
+
+  // Act
+  const found = [fold, otherSelector, mixedList, otherProperty].flatMap(
+    (specimen) =>
+      layoutMotionWithoutSubject(
+        layoutPropertiesAnimated(specimen.rules),
+        specimen.markup,
+        specimen.file,
+      ),
+  )
+
+  // Assert
+  expect(found).toEqual([
+    'specimens/wrong/panel.html: grid-template-rows',
+    'specimens/wrong/mixed.html: grid-template-rows',
+    'specimens/wrong/height.html: height',
+  ])
 })
 
 test("a layout property that a constant of the source names as its subject counts, as `data-layout-motion=\"width\"` and as the key `'data-layout-motion': 'height'` do", () => {

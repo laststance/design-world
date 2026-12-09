@@ -363,7 +363,7 @@ test('every live entry of the Atlas is named by a row: its title or one of its o
   expect(entriesNoRowNames.map((entry) => entry.id)).toEqual([])
 })
 
-test('the inventory holds 3175 rows, from the 3978 pages of 20 sources, exceeding the v99 target of 3000 rows', () => {
+test('the inventory holds 3175 rows, from the 3978 pages of 20 sources, so that a row added or lost by a change of the file is seen', () => {
   // Arrange
   const inventory = readInventory()
 
@@ -372,7 +372,6 @@ test('the inventory holds 3175 rows, from the 3978 pages of 20 sources, exceedin
 
   // Assert
   expect(inventory.rows).toHaveLength(3175)
-  expect(inventory.rows.length).toBeGreaterThanOrEqual(3000)
   expect(pages).toHaveLength(3978)
   expect(inventory.sources).toHaveLength(20)
 })

@@ -1,9 +1,28 @@
 import { expect, onTestFinished, test, vi } from 'vitest'
 
 import { loadCatalog } from '../../lib/catalog.ts'
+import type { Catalog } from '../../lib/catalog.ts'
 import { parseChangelog } from '../../lib/changelog.ts'
 
 import { changelogList, changelogMarkdown } from './changelog-markdown.ts'
+
+/** The catalog, read once for the whole file: a read of all the content takes over a second under coverage in CI. */
+let catalogOfTheFile: Catalog | undefined
+
+/**
+ * Reads the catalog the first time a test of the file asks for it, and hands the same one to every test after.
+ *
+ * @returns The catalog.
+ *
+ * @example
+ * ```ts
+ * catalogOnce().entries.length // => 464
+ * ```
+ */
+function catalogOnce(): Catalog {
+  catalogOfTheFile ??= loadCatalog()
+  return catalogOfTheFile
+}
 
 /** The Baseline, as the file holds it. */
 const BASELINE = `## Baseline (2026-12-03)
@@ -34,7 +53,7 @@ test('writes each version as a heading, a line of what it holds with its commit,
   // Act
   const markdown = changelogList(
     changelog,
-    loadCatalog(),
+    catalogOnce(),
     'https://design-world.example',
   )
 
@@ -70,7 +89,7 @@ test('writes a name that no entry carries as words, not as a link', () => {
   )
 
   // Act
-  const markdown = changelogList(changelog, loadCatalog())
+  const markdown = changelogList(changelog, catalogOnce())
 
   // Assert
   expect(markdown).toContain(
@@ -83,7 +102,7 @@ test('says so when the file holds no version', () => {
   const changelog = parseChangelog('# Changelog\n')
 
   // Act
-  const markdown = changelogList(changelog, loadCatalog())
+  const markdown = changelogList(changelog, catalogOnce())
 
   // Assert
   expect(markdown).toBe('No version has been made yet.')

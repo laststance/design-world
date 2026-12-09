@@ -17,6 +17,7 @@ import { join, relative } from 'node:path'
 import { expect, onTestFinished, test } from 'vitest'
 
 import { loadCatalog } from '../lib/catalog.ts'
+import type { Catalog } from '../lib/catalog.ts'
 
 import {
   acquireRecordingLock,
@@ -31,9 +32,27 @@ import {
 } from './specimen-recording.ts'
 import type { RecordingJob } from './specimen-recording.ts'
 
+/** The catalog, read once for the whole file: a read of all the content takes over a second under coverage in CI. */
+let catalogOfTheFile: Catalog | undefined
+
+/**
+ * Reads the catalog the first time a test of the file asks for it, and hands the same one to every test after.
+ *
+ * @returns The catalog.
+ *
+ * @example
+ * ```ts
+ * catalogOnce().entries.length // => 464
+ * ```
+ */
+function catalogOnce(): Catalog {
+  catalogOfTheFile ??= loadCatalog()
+  return catalogOfTheFile
+}
+
 test("records every variant the review build shows, at its window size and at a phone's stage, in its forced still state", () => {
   // Arrange
-  const reviewCatalog = loadCatalog({})
+  const reviewCatalog = catalogOnce()
 
   // Act
   const allJobs = recordingJobs(reviewCatalog)
@@ -136,7 +155,7 @@ test("records every variant the review build shows, at its window size and at a 
 
 test("records the still of a phone's stage as a phone, with a touch screen, and a variant's own still with a mouse, for a mobile variant as for a wide one", () => {
   // Arrange
-  const reviewCatalog = loadCatalog({})
+  const reviewCatalog = catalogOnce()
 
   // Act
   const jobs = recordingJobs(reviewCatalog).filter(

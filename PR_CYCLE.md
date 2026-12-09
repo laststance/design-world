@@ -398,9 +398,15 @@ Before a version's tag:
    fields: `fixedBy` (the pull request that fixed it), `rule` (`heading` of `DESIGN.md`, and `test`, the test file, or
    `null` with `untested` saying why the rule cannot be measured) or `reason`. `lib/review-record.test.ts` holds the
    shape. The `CHANGELOG.md` row of the version takes its four counts from this file.
-6. Run `pnpm qa:release <N>`. It asks GitHub (`gh`) for merged pull requests that still carry the label, and for the
-   workflows of `main` whose newest run is not a success, names each, and fails when there is one. It also fails when
-   `reviews/v<N>.json` is missing or has an open finding.
+6. Run `pnpm qa:release <N>`. It asks GitHub (`gh`) for merged pull requests that still carry the label; for the newest
+   runs on `main` of every workflow of `.github/workflows/` (`REQUIRED_WORKFLOWS` of `scripts/release-gate.ts`), and
+   names a workflow with no run, with only cancelled or skipped runs, still running, red, or, for Source links, older
+   than 7 days. The daily runs of E2E (all five projects) and of Production QA (the whole sitemap) count on their own,
+   so that a green run of a part never hides a red run of the whole, and only Live's runs for production (run name
+   `Live production`) count; for the open issues (a version ships with none); and for the merged pull requests, which
+   each `fixedBy` of `reviews/v<N>.json` must be. It names each problem and fails when there is one. It also fails when
+   `reviews/v<N>.json` is missing or has an open finding. It cannot see `pnpm verify`, and its last line says so: run it
+   on the commit to be tagged.
 
 The tests keep the files honest. They fail on a wrong shape, an id used twice, a count that is not the number of
 findings, a `fixed-with-rule` whose heading `DESIGN.md` does not have or whose test file does not exist, a `declined`

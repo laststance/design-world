@@ -72,6 +72,14 @@ publicHoistPattern:
 # own page as the first row inside the group, named Overview, in the markup the server writes (so a closed group whose
 # rows are fetched has it too). scripts/blume-page-tree-patch.test.ts and tests/site/page-tree.spec.ts fail on a Blume
 # without it.
+# Blume's social card (src/og/card.ts) cut a sentence longer than 140 characters inside a word ("... and the s..."): the
+# patch's truncate cuts it at the last whole word. Blume keeps the cards it has drawn in node_modules/.cache/blume/og,
+# which Vercel restores between builds, under a key that holds Blume's version, and a patch does not change that
+# version, so the build kept serving the cards cut inside a word. The patch gives the key the version of the card code
+# (getOgCardVersion in dist/cli/chunk-93ac4ym0.js, which the build passes to the card endpoint): Blume's version and a
+# digest of every file of src/ (the card's code in src/og/ and what it imports), so that a patch of how a card is drawn
+# draws every card again.
+# scripts/blume-patch.test.ts and social-cards.test.ts fail on a Blume without it.
 patchedDependencies:
   '@astrojs/react-renderer@0.1.3': scripts/patches/@astrojs__react-renderer@0.1.3.patch
   '@base-ui/react@1.9.0': scripts/patches/@base-ui__react@1.9.0.patch

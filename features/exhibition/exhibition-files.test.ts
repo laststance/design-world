@@ -3,6 +3,25 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { expect, test } from 'vitest'
 
 import { loadCatalog } from '../../lib/catalog.ts'
+import type { Catalog } from '../../lib/catalog.ts'
+
+/** The catalog, read once for the whole file: a read of all the content takes over a second under coverage in CI. */
+let catalogOfTheFile: Catalog | undefined
+
+/**
+ * Reads the catalog the first time a test of the file asks for it, and hands the same one to every test after.
+ *
+ * @returns The catalog.
+ *
+ * @example
+ * ```ts
+ * catalogOnce().entries.length // => 464
+ * ```
+ */
+function catalogOnce(): Catalog {
+  catalogOfTheFile ??= loadCatalog()
+  return catalogOfTheFile
+}
 
 /** The folder of the exhibitions' files. */
 const EXHIBITIONS_FOLDER = 'content/exhibitions'
@@ -26,7 +45,7 @@ function bodyOf(slug: string): string {
 
 test('places every piece an exhibition holds in its article exactly once, and no piece it does not hold', () => {
   // Arrange
-  const exhibitions = loadCatalog().exhibitions
+  const exhibitions = catalogOnce().exhibitions
 
   // Act
   const placements = exhibitions.map((exhibition) => ({
@@ -47,7 +66,7 @@ test('places every piece an exhibition holds in its article exactly once, and no
 
 test('puts a second-level heading before each piece, so that a piece’s own title is never a heading out of order', () => {
   // Arrange
-  const exhibitions = loadCatalog().exhibitions
+  const exhibitions = catalogOnce().exhibitions
 
   // Act
   const piecesBeforeAHeading = exhibitions.flatMap((exhibition) => {
@@ -68,7 +87,7 @@ test('puts a second-level heading before each piece, so that a piece’s own tit
 
 test('wraps every article in the exhibition tag, and writes no link inside a sentence, since a link in a sentence is no 44px target', () => {
   // Arrange
-  const exhibitions = loadCatalog().exhibitions
+  const exhibitions = catalogOnce().exhibitions
 
   // Act
   const articles = exhibitions.map((exhibition) => ({
@@ -87,7 +106,7 @@ test('wraps every article in the exhibition tag, and writes no link inside a sen
 
 test('keeps the retired words out of every exhibition: no label or heading "Say", and never the word the site retired', () => {
   // Arrange
-  const exhibitions = loadCatalog().exhibitions
+  const exhibitions = catalogOnce().exhibitions
 
   // Act
   const files = exhibitions.map((exhibition) =>
@@ -126,7 +145,7 @@ test('holds no page in the exhibitions’ folder but the index and the exhibitio
 
   // Act
   const ids = files.map((name) => name.replace(/\.mdx$/u, ''))
-  const exhibitionIds = loadCatalog().exhibitions.map(({ id }) => id)
+  const exhibitionIds = catalogOnce().exhibitions.map(({ id }) => id)
 
   // Assert
   expect(ids.toSorted()).toEqual(['index', ...exhibitionIds].toSorted())
