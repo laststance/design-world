@@ -155,7 +155,6 @@ for (const part of pagesInParts(SPECIMEN_PAGES)) {
     async ({ page }) => {
       // Arrange
       test.setTimeout(part.addresses.length * MS_PER_PAGE)
-      await page.emulateMedia({ reducedMotion: 'reduce' })
       await page.setViewportSize(WINDOW)
       const found: string[] = []
 
