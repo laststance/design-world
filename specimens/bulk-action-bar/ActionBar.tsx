@@ -103,7 +103,10 @@ export function ActionBar({
           </button>
           <button
             className={ACTION_CLASS}
-            onClick={() => {
+            onClick={(event) => {
+              // WebKit leaves the focus where it was when a mouse presses a button: Clear takes it, so that the bar's
+              // leaving hands it to the list's own check box in every browser
+              event.currentTarget.focus()
               dispatch({ type: 'clear' })
             }}
             type="button"
