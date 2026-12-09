@@ -1,12 +1,21 @@
+import { readdirSync, readFileSync } from 'node:fs'
+
 import { expect, test } from 'vitest'
+import { parse } from 'yaml'
 
 import { runGitHubCli } from './github-cli.ts'
 import {
+  fixesOf,
+  gateReport,
+  mergedPullRequestNumbers,
+  openIssues,
   pendingPullRequests,
   releaseProblems,
+  REQUIRED_WORKFLOWS,
+  requiredWorkflowProblems,
+  unmergedFixProblems,
   versionAsked,
-  workflowProblems,
-  workflowRunsOfMain,
+  workflowRunsOf,
 } from './release-gate.ts'
 
 test('asks GitHub for the merged pull requests that carry the visual pending label, and lists them by number', () => {
@@ -41,41 +50,59 @@ test('asks GitHub for the merged pull requests that carry the visual pending lab
   ])
 })
 
-test('names each merged pull request that still carries the label, and the problems of the version file, as what stops the tag', () => {
+test('names each merged pull request that still carries the label, each problem of the version file, each fix that is no merged pull request, each workflow that is not green and each open issue, as what stops the tag', () => {
   // Arrange
-  const pending = [
-    {
-      number: 73,
-      title: 'Add the card grid',
-      url: 'https://github.com/o/r/pull/73',
-    },
-  ]
-
-  // Act
-  const problems = releaseProblems(
-    pending,
-    [
+  const findings = {
+    pending: [
+      {
+        number: 73,
+        title: 'Add the card grid',
+        url: 'https://github.com/o/r/pull/73',
+      },
+    ],
+    recordProblems: [
       'reviews/v1.json: v1-wd-1 is open in the released version v1: close it as fixed, fixed-with-rule or declined.',
     ],
-    [
+    fixProblems: [
+      'reviews/v1.json: v1-dr-2 is fixed by #7, which is no merged pull request of the repository.',
+    ],
+    workflows: [
       'The workflow E2E is red on main (failure): https://github.com/o/r/actions/runs/1',
     ],
-  )
+    issues: [
+      {
+        number: 466,
+        title: 'A slow test',
+        url: 'https://github.com/o/r/issues/466',
+      },
+    ],
+  }
+
+  // Act
+  const problems = releaseProblems(findings)
 
   // Assert
   expect(problems).toEqual([
     '#73 "Add the card grid" is merged and still carries "qa: visual pending": record its visual review (https://github.com/o/r/pull/73).',
     'reviews/v1.json: v1-wd-1 is open in the released version v1: close it as fixed, fixed-with-rule or declined.',
+    'reviews/v1.json: v1-dr-2 is fixed by #7, which is no merged pull request of the repository.',
     'The workflow E2E is red on main (failure): https://github.com/o/r/actions/runs/1',
+    'Issue #466 "A slow test" is open: a version ships only when no issue is open (https://github.com/o/r/issues/466).',
   ])
 })
 
-test('lets a version be tagged when no merged pull request carries the label and the version file has no problem', () => {
+test('lets a version be tagged when nothing is pending, the version file and its fixes are sound, every workflow is green and no issue is open', () => {
   // Arrange
-  const pending: never[] = []
+  const findings = {
+    pending: [],
+    recordProblems: [],
+    fixProblems: [],
+    workflows: [],
+    issues: [],
+  }
 
   // Act
-  const problems = releaseProblems(pending, [], [])
+  const problems = releaseProblems(findings)
 
   // Assert
   expect(problems).toEqual([])
@@ -84,70 +111,144 @@ test('lets a version be tagged when no merged pull request carries the label and
 /**
  * Makes one run of a workflow on main, as GitHub lists it.
  *
- * @param workflowName - The workflow's name.
  * @param conclusion - How the run ended; empty while it runs.
  * @param createdAt - When it was made.
  * @returns The run.
  */
-function runOf(workflowName: string, conclusion: string, createdAt: string) {
+function runOf(conclusion: string, createdAt: string) {
   return {
-    workflowName,
     status: conclusion === '' ? 'in_progress' : 'completed',
     conclusion,
     createdAt,
-    url: `https://github.com/o/r/actions/runs/${workflowName}-${createdAt}`,
+    url: `https://github.com/o/r/actions/runs/${createdAt}`,
   }
 }
 
-test('finds no problem on main when the newest run of every workflow that said something is a success, whatever older runs and called-off runs say', () => {
+/**
+ * Makes a fake GitHub command line that answers `gh run list --workflow <file>` with the runs given for that file, and
+ * notes each call.
+ *
+ * @param runsByFile - The runs of each workflow file, in any order.
+ * @param calls - Where each call's arguments are noted.
+ * @returns The fake.
+ */
+function ghWithRuns(
+  runsByFile: Readonly<Record<string, readonly ReturnType<typeof runOf>[]>>,
+  calls: string[][] = [],
+) {
+  return (args: readonly string[]): string => {
+    calls.push([...args])
+    const file = args[args.indexOf('--workflow') + 1] ?? ''
+    return JSON.stringify(runsByFile[file] ?? [])
+  }
+}
+
+test('finds a workflow green when its newest run that says something is a success, whatever older runs and called-off or skipped runs after it say', () => {
   // Arrange
-  const runs = [
-    runOf('E2E', 'cancelled', '2026-12-05T12:00:00Z'),
-    runOf('E2E', 'success', '2026-12-05T11:00:00Z'),
-    runOf('E2E', 'failure', '2026-12-05T10:00:00Z'),
-    runOf('Live', 'skipped', '2026-12-05T11:30:00Z'),
-    runOf('Walk', 'success', '2026-12-05T09:00:00Z'),
+  const gh = ghWithRuns({
+    'e2e.yml': [
+      runOf('cancelled', '2026-12-05T12:00:00Z'),
+      runOf('success', '2026-12-05T11:00:00Z'),
+      runOf('failure', '2026-12-05T10:00:00Z'),
+    ],
+    'live.yml': [
+      runOf('skipped', '2026-12-05T11:30:00Z'),
+      runOf('success', '2026-12-05T11:00:00Z'),
+    ],
+  })
+  const required = [
+    { file: 'e2e.yml', name: 'E2E' },
+    { file: 'live.yml', name: 'Live' },
   ]
 
   // Act
-  const problems = workflowProblems(runs)
+  const problems = requiredWorkflowProblems(
+    gh,
+    new Date('2026-12-06T00:00:00Z'),
+    required,
+  )
 
   // Assert
   expect(problems).toEqual([])
 })
 
-test('names each workflow of main whose newest meaningful run is red, and each that is still running', () => {
+test('names a required workflow with no run on main, one whose runs were all cancelled or skipped, one whose newest run is red, one still running, and a weekly one whose green run is over 7 days old', () => {
   // Arrange
-  const runs = [
-    runOf('Walk', 'failure', '2026-12-05T11:00:00Z'),
-    runOf('Walk', 'success', '2026-12-05T10:00:00Z'),
-    runOf('E2E', '', '2026-12-05T11:00:00Z'),
-    runOf('Lint', 'success', '2026-12-05T11:00:00Z'),
+  const gh = ghWithRuns({
+    'walk.yml': [
+      runOf('failure', '2026-12-05T11:00:00Z'),
+      runOf('success', '2026-12-05T10:00:00Z'),
+    ],
+    'e2e.yml': [
+      runOf('', '2026-12-05T11:00:00Z'),
+      runOf('success', '2026-12-05T10:00:00Z'),
+    ],
+    'lint.yml': [
+      runOf('cancelled', '2026-12-05T11:00:00Z'),
+      runOf('skipped', '2026-12-05T10:00:00Z'),
+    ],
+    'source-links.yml': [runOf('success', '2026-11-28T23:00:00Z')],
+  })
+  const required = [
+    { file: 'build.yml', name: 'Build' },
+    { file: 'e2e.yml', name: 'E2E' },
+    { file: 'lint.yml', name: 'Lint' },
+    { file: 'source-links.yml', name: 'Source links', maxAgeDays: 7 },
+    { file: 'walk.yml', name: 'Walk' },
   ]
 
   // Act
-  const problems = workflowProblems(runs)
+  const problems = requiredWorkflowProblems(
+    gh,
+    new Date('2026-12-06T00:00:00Z'),
+    required,
+  )
 
   // Assert
   expect(problems).toEqual([
-    'The workflow E2E is still running on main: https://github.com/o/r/actions/runs/E2E-2026-12-05T11:00:00Z',
-    'The workflow Walk is red on main (failure): https://github.com/o/r/actions/runs/Walk-2026-12-05T11:00:00Z',
+    'The workflow Build (build.yml) has no run on main.',
+    'The workflow E2E is still running on main: https://github.com/o/r/actions/runs/2026-12-05T11:00:00Z',
+    'The workflow Lint (lint.yml) has no run on main that says anything: its newest 2 were cancelled or skipped.',
+    'The workflow Source links last ran on main on 2026-11-28, over 7 days ago: run it again (gh workflow run source-links.yml): https://github.com/o/r/actions/runs/2026-11-28T23:00:00Z',
+    'The workflow Walk is red on main (failure): https://github.com/o/r/actions/runs/2026-12-05T11:00:00Z',
   ])
 })
 
-test('asks GitHub for the runs of main and lists them newest first', () => {
+test('lets the weekly workflow pass while its green run is under 7 days old', () => {
   // Arrange
-  const calls: string[][] = []
-  const gh = (args: readonly string[]): string => {
-    calls.push([...args])
-    return JSON.stringify([
-      runOf('Lint', 'success', '2026-12-05T09:00:00Z'),
-      runOf('Lint', 'failure', '2026-12-05T10:00:00Z'),
-    ])
-  }
+  const gh = ghWithRuns({
+    'source-links.yml': [runOf('success', '2026-11-29T01:00:00Z')],
+  })
+  const required = [
+    { file: 'source-links.yml', name: 'Source links', maxAgeDays: 7 },
+  ]
 
   // Act
-  const runs = workflowRunsOfMain(gh)
+  const problems = requiredWorkflowProblems(
+    gh,
+    new Date('2026-12-06T00:00:00Z'),
+    required,
+  )
+
+  // Assert
+  expect(problems).toEqual([])
+})
+
+test('asks GitHub for the runs of each workflow on main by its file, and lists them newest first', () => {
+  // Arrange
+  const calls: string[][] = []
+  const gh = ghWithRuns(
+    {
+      'lint.yml': [
+        runOf('success', '2026-12-05T09:00:00Z'),
+        runOf('failure', '2026-12-05T10:00:00Z'),
+      ],
+    },
+    calls,
+  )
+
+  // Act
+  const runs = workflowRunsOf(gh, 'lint.yml')
 
   // Assert
   expect(runs.map((run) => run.conclusion)).toEqual(['failure', 'success'])
@@ -155,14 +256,153 @@ test('asks GitHub for the runs of main and lists them newest first', () => {
     [
       'run',
       'list',
+      '--workflow',
+      'lint.yml',
       '--branch',
       'main',
       '--limit',
-      '300',
+      '50',
       '--json',
-      'workflowName,status,conclusion,createdAt,url',
+      'status,conclusion,createdAt,url',
     ],
   ])
+})
+
+test('requires every workflow of .github/workflows, each by the name its file gives, and the weekly link check under 7 days old, so that no workflow falls out of the gate', () => {
+  // Arrange
+  const files = readdirSync('.github/workflows').filter((file) =>
+    file.endsWith('.yml'),
+  )
+
+  // Act
+  const named = files.map((file) => {
+    const workflow: { name: string } = parse(
+      readFileSync(`.github/workflows/${file}`, 'utf8'),
+    )
+    return { file, name: workflow.name }
+  })
+
+  // Assert
+  expect(REQUIRED_WORKFLOWS.map(({ file, name }) => ({ file, name }))).toEqual(
+    named.toSorted((first, second) => first.file.localeCompare(second.file)),
+  )
+  expect(
+    REQUIRED_WORKFLOWS.filter((workflow) => workflow.maxAgeDays !== undefined),
+  ).toEqual([{ file: 'source-links.yml', name: 'Source links', maxAgeDays: 7 }])
+})
+
+test('asks GitHub for the open issues and lists them by number', () => {
+  // Arrange
+  const calls: string[][] = []
+  const gh = (args: readonly string[]): string => {
+    calls.push([...args])
+    return JSON.stringify([
+      {
+        number: 467,
+        title: 'Second',
+        url: 'https://github.com/o/r/issues/467',
+      },
+      { number: 466, title: 'First', url: 'https://github.com/o/r/issues/466' },
+    ])
+  }
+
+  // Act
+  const issues = openIssues(gh)
+
+  // Assert
+  expect(issues.map((issue) => issue.number)).toEqual([466, 467])
+  expect(calls).toEqual([
+    [
+      'issue',
+      'list',
+      '--state',
+      'open',
+      '--json',
+      'number,title,url',
+      '--limit',
+      '1000',
+    ],
+  ])
+})
+
+test('names a finding whose fixedBy is no merged pull request, and passes one fixed by a merged pull request and one declined', () => {
+  // Arrange
+  const calls: string[][] = []
+  const gh = (args: readonly string[]): string => {
+    calls.push([...args])
+    return JSON.stringify([{ number: 458 }, { number: 459 }])
+  }
+  const finding = {
+    review: 'design-review' as const,
+    severity: 'medium' as const,
+    page: '/atlas/components/drawer',
+    width: 390 as const,
+    sentence: 'The close control sits under the top bar.',
+    evidence: 'The control starts at y=40 and the bar ends at y=64.',
+  }
+  const records = [
+    {
+      file: 'reviews/v1.json',
+      record: {
+        version: 1,
+        date: '2026-12-08',
+        commit: 'c6002477c6002477c6002477c6002477c6002477',
+        counts: {
+          'design-review': 3,
+          'visual-lint': 0,
+          'web-designer': 0,
+          'make-interfaces-feel-better': 0,
+        },
+        findings: [
+          { ...finding, id: 'v1-dr-1', status: 'fixed' as const, fixedBy: 458 },
+          { ...finding, id: 'v1-dr-2', status: 'fixed' as const, fixedBy: 466 },
+          {
+            ...finding,
+            id: 'v1-dr-3',
+            status: 'declined' as const,
+            reason: 'The bar is drawn by the page itself.',
+          },
+        ],
+      },
+    },
+  ]
+
+  // Act
+  const problems = unmergedFixProblems(
+    fixesOf(records),
+    mergedPullRequestNumbers(gh),
+  )
+
+  // Assert
+  expect(problems).toEqual([
+    'reviews/v1.json: v1-dr-2 is fixed by #466, which is no merged pull request of the repository.',
+  ])
+  expect(calls).toEqual([
+    ['pr', 'list', '--state', 'merged', '--json', 'number', '--limit', '10000'],
+  ])
+})
+
+test('ends what the gate prints with the line that it cannot see pnpm verify, when the gate passes and when it fails', () => {
+  // Arrange
+  const problems = ['The workflow Walk (walk.yml) has no run on main.']
+
+  // Act
+  const passing = gateReport([])
+  const failing = gateReport(problems)
+
+  // Assert
+  expect(passing).toBe(
+    [
+      'No merged pull request waits for its visual review, every fix is a merged pull request, every workflow of main is green and no issue is open.',
+      'The gate cannot see pnpm verify (PRODUCT_GOAL.md, Proof): run it on the commit to be tagged and see it exit 0.',
+    ].join('\n'),
+  )
+  expect(failing).toBe(
+    [
+      'The workflow Walk (walk.yml) has no run on main.',
+      'The gate cannot see pnpm verify (PRODUCT_GOAL.md, Proof): run it on the commit to be tagged and see it exit 0.',
+    ].join('\n'),
+  )
 })
 
 test('reads the version the gate is asked about, with or without its v, and none when none is asked about', () => {
