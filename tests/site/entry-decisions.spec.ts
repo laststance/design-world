@@ -381,16 +381,21 @@ test.describe(
 
       // Act
       await page.locator('.entry-decision').hover()
-      await page.waitForTimeout(300)
-      const during = await rowLookOf(page)
 
       // Assert
       expect(before.ground).toBe('rgba(0, 0, 0, 0)')
       expect(before.arrow).toBe('0')
-      expect(during.ground).toBe('rgb(24, 24, 24)')
-      expect(during.ring).toContain('rgb(58, 58, 58)')
-      expect(during.sentence).toBe('rgb(255, 255, 255)')
-      expect(during.arrow).toBe('1')
+      await expect
+        .poll(async () => {
+          const { ground, ring, sentence, arrow } = await rowLookOf(page)
+          return { ground, ring, sentence, arrow }
+        })
+        .toEqual({
+          ground: 'rgb(24, 24, 24)',
+          ring: expect.stringContaining('rgb(58, 58, 58)'),
+          sentence: 'rgb(255, 255, 255)',
+          arrow: '1',
+        })
     })
 
     // protects=the keyboard lifts the row the same way the pointer does, so that the two answers match; fails_when=Tab rings the title's words and leaves the row and its sentence as they were; no_claim=the focus mark of the link itself, which the page draws
@@ -408,14 +413,19 @@ test.describe(
       await link.focus()
       await pressTab(page, 'back')
       await pressTab(page)
-      await page.waitForTimeout(300)
-      const during = await rowLookOf(page)
 
       // Assert
       await expect(link).toBeFocused()
-      expect(during.ground).toBe('rgb(24, 24, 24)')
-      expect(during.sentence).toBe('rgb(255, 255, 255)')
-      expect(during.arrow).toBe('1')
+      await expect
+        .poll(async () => {
+          const { ground, sentence, arrow } = await rowLookOf(page)
+          return { ground, sentence, arrow }
+        })
+        .toEqual({
+          ground: 'rgb(24, 24, 24)',
+          sentence: 'rgb(255, 255, 255)',
+          arrow: '1',
+        })
     })
 
     // protects=a press on the row darkens it as every control's press does, with and without a preference for reduced motion; fails_when=the row keeps `filter: none` under the mouse button; no_claim=the give of what is on a control, which a row does not have

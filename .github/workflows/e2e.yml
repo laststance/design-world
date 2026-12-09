@@ -510,10 +510,10 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-  # One report of every project and job; the run fails here when a job (or the build) did.
+  # One report of every project and job; the run fails here when a job (or the build) did, and skips when the run itself is cancelled.
   report:
     name: Report
-    if: ${{ always() }}
+    if: ${{ !cancelled() }}
     needs: [build, e2e, e2e_firefox, e2e_webkit, e2e_iphone, e2e_ipad]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
