@@ -1362,7 +1362,7 @@ test('once a day the Rebuild workflow asks Vercel for a new production build thr
   expect(scripts['rebuild:daily']).toBe('jiti scripts/daily-rebuild.ts')
 })
 
-test('once a week and on demand, the Source links workflow checks every distinct source URL of the catalog through pnpm sources:links with read-only permissions and no stored token', () => {
+test('once a week and on demand, the Source links workflow checks every distinct source URL of the catalog through pnpm sources:links and then every Japanese name on its page through pnpm names:check, even after a failed link check, with read-only permissions and no stored token', () => {
   // Arrange
   const scripts = packageScripts()
   const workflow = readWorkflow('source-links.yml')
@@ -1373,14 +1373,17 @@ test('once a week and on demand, the Source links workflow checks every distinct
     step.uses?.startsWith('actions/checkout@'),
   )
   const commands = runCommandsOf(job)
+  const namesStep = job?.steps.find((step) => step.run === 'pnpm names:check')
 
   // Assert
   expect(Object.keys(workflow.on)).toEqual(['schedule', 'workflow_dispatch'])
   expect(workflow.on.schedule).toEqual([{ cron: '23 4 * * 1' }])
   expect(workflow.permissions).toEqual({ contents: 'read' })
   expect(checkout?.with?.['persist-credentials']).toBe(false)
-  expect(commands).toEqual(['pnpm sources:links'])
+  expect(commands).toEqual(['pnpm sources:links', 'pnpm names:check'])
+  expect(namesStep?.if).toBe('${{ !cancelled() }}')
   expect(scripts['sources:links']).toBe('jiti scripts/check-source-links.ts')
+  expect(scripts['names:check']).toBe('jiti scripts/check-japanese-names.ts')
 })
 
 test('leaves a tagged test out of the projects that cannot run it, and no test is tagged without a change to this list: only chromium runs a test that needs its DevTools protocol, only firefox one that needs its preferences, and neither iphone nor ipad one of the layout for a mouse and a keyboard', () => {
