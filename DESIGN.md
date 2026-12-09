@@ -795,8 +795,9 @@ door for a reader who is lost, so it offers two ways on, a search and the sectio
 ## Social cards
 
 A link to the site shows a card: the page's title and, under it, one sentence (`/og/<page>.png`, which Blume draws at
-build time, with `SITE_URL` set). Blume cuts that sentence at 140 characters and ends it with "…" wherever the cut falls,
-inside a word too, so a sentence of the site's own is written to fit.
+build time, with `SITE_URL` set). A sentence longer than 140 characters is cut at the last whole word before the 140th
+and ends with "…" (`truncate` of Blume's `src/og/card.ts`, as the repository's patch has it: Blume itself cut inside a
+word), so a front door's sentence is written to fit whole.
 
 - **The sentence fits.** The site's sentence (`SITE_DESCRIPTION` of `lib/site.ts`, the card's subtitle where a page has
   none, and the line under the site's name in `llms.txt`), the home page's lead and the Atlas index's description are each
@@ -806,8 +807,18 @@ inside a word too, so a sentence of the site's own is written to fit.
   sentence. The home page and the Atlas index are content pages (`content/index.mdx`, `content/atlas/index.mdx`) whose
   routes are mounted by the integration of `blume.config.ts` (`pages/_front-doors/`; the `_` keeps Blume from mounting
   them itself), so the Atlas's card says the Atlas's sentence and the home page's says the home page's.
-- **Not covered yet:** an entry's definition is longer than 140 characters on many entries, and its card is cut with "…"
-  (the entry's own `description` is the card's sentence). A cut at a word is Blume's to give; it is filed as an issue.
+- **A cut sentence ends on a whole word.** An entry's definition is often longer than 140 characters (the entry's own
+  `description` is its card's sentence), and its card shows it up to the last whole word, with "…": "… content and
+  the…", never "… and the s…". `social-cards.test.ts` cuts every page's description with Blume's `truncate` and fails
+  on a sentence that stops inside a word.
+- **A change to how a card is drawn draws every card again.** Blume keeps the cards it has drawn in
+  `node_modules/.cache/blume/og`, which Vercel restores from the build before, under a key of the card's words, fonts and
+  colours and a version. Blume's version alone missed the patch's change of `truncate`, and production kept the cards
+  cut inside a word (#494). The patch makes that version Blume's version and a digest of every file of Blume's `src/`
+  (`getOgCardVersion`), the code the card endpoint compiles: the card's layout in `src/og/` and what it imports, such as
+  `src/theme/palette.ts`. A patch of any of them gives every card a new key, and the next build draws them all again
+  (512 cards took about 2 seconds more than reusing them); a build that changes none of them takes its cards from the
+  cache. `scripts/blume-patch.test.ts` fails when the key does not follow those files.
 
 ## The entry page
 

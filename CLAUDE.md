@@ -323,6 +323,14 @@ A reference site about interface design for developers who build UI with a codin
   reports as `nested-interactive` on every page. The patch keeps the summary link-free and shows the group's own page as
   the first row inside the group, "Overview". An upgrade of Blume needs it made anew;
   `scripts/blume-page-tree-patch.test.ts` and `tests/site/page-tree.spec.ts` fail without it.
+- The same Blume patch holds a sixth change, to the social cards (`DESIGN.md`, "Social cards"). `truncate` of
+  `src/og/card.ts` cuts a card's sentence at the last whole word, where Blume cut inside a word (#427). Blume keeps the
+  cards in `node_modules/.cache/blume/og`, which Vercel restores between builds, under a key that held Blume's version
+  and not the patch, so production kept the old cards (#494): the patch gives the key `getOgCardVersion`
+  (`dist/cli/chunk-93ac4ym0.js`, used by the build in `dist/cli/chunk-8qc6p7b7.js`), Blume's version and a digest of
+  every file of `src/` (the card's code in `src/og/` and what it imports), so that a patch of how a card is drawn draws
+  every card again; a patch of another file of `src/` does too, which costs a build a few seconds. An upgrade of Blume
+  needs it made anew; `scripts/blume-patch.test.ts` and `social-cards.test.ts` fail without it.
 - The licences are the owner's choice (2026-12-02): code under MIT (`LICENSE`), content under CC BY 4.0
   (`LICENSE-CONTENT`). `content/licence.mdx` (`/licence`), the footer's line (`LICENCE_LINE` in `lib/site.ts`),
   `package.json` and the README say the same, and `licence.test.ts` fails when one of them does not. Never change a
