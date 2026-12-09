@@ -40,6 +40,16 @@
     },
     {
       "finding": "env.kv",
+      "paths": [
+        ".github/workflows/fallow.yml",
+        ".github/workflows/test.yml",
+        "ci-workflows.test.ts"
+      ],
+      "pattern": "fallow-parse-",
+      "reason": "the key of fallow's parse cache in actions/cache (key:), made of the runner's system, the lockfile's hash and the commit; no secret value"
+    },
+    {
+      "finding": "env.kv",
       "paths": ["vercel.json"],
       "pattern": "Content-Security-Policy",
       "reason": "the name of a response header in the host's header rule, whose field is called key; no secret value"
