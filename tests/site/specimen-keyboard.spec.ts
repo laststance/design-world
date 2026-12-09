@@ -308,13 +308,18 @@ function placeProblemsOf(
  *
  * The whole viewport is compared, not the control's box: a mark may be drawn off the control, on a part of it that
  * spreads over its row (`after:absolute after:inset-0`), and a change anywhere in the viewport is a change the reader
- * sees.
+ * sees. Taken at CSS scale (`scale: 'css'`), so high-DPI mobile devices compare the same CSS-pixel picture as desktop
+ * windows instead of encoding 9x larger PNGs per Tab stop.
  *
  * @param page - The page with the stop.
  * @returns The picture's PNG.
  */
 async function pictureOfViewport(page: Page): Promise<Buffer> {
-  return page.screenshot({ animations: 'disabled', caret: 'hide' })
+  return page.screenshot({
+    animations: 'disabled',
+    caret: 'hide',
+    scale: 'css',
+  })
 }
 
 /**
