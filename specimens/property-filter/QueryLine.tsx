@@ -17,8 +17,10 @@ interface QueryLineProps {
   readonly error: string | null
   /** The line's field, which the specimen focuses when a chip or the whole form is cleared. */
   readonly fieldRef: Ref<HTMLTextAreaElement>
-  /** Called with the line's text on every change. */
-  readonly onChange: (text: string) => void
+  /** Called on every change of the text with the line's text and where the caret stands in it. */
+  readonly onChange: (text: string, caret: number) => void
+  /** Called with where the caret stands each time it moves, by a key, a press or a change of the text. */
+  readonly onCaret: (caret: number) => void
   /** Called when the person leaves the line, or presses Enter in it. */
   readonly onLeave: () => void
   /** Called when "Try an example" is pressed. */
@@ -28,7 +30,8 @@ interface QueryLineProps {
 /**
  * The query line: the search written as one line of code that the form builds as it is filled in, and that the person
  * can edit to fill the form in turn. A line that cannot be read says why under the field and leaves the form as it
- * was. Enter does not add a line break: it writes the line in its canonical form.
+ * was: the sentence stands in the hint, a polite live region, so that a screen reader says it when it comes. Enter
+ * does not add a line break: it writes the line in its canonical form.
  *
  * The specimen draws it above the applied filters. It is the control the stage focuses first.
  *
@@ -45,6 +48,7 @@ export function QueryLine({
   error,
   fieldRef,
   onChange,
+  onCaret,
   onLeave,
   onExample,
 }: QueryLineProps): ReactElement {
@@ -68,7 +72,7 @@ export function QueryLine({
         </Button>
       </div>
       <textarea
-        aria-describedby={`query-line-hint${error === null ? '' : ' query-line-error'}`}
+        aria-describedby="query-line-hint"
         aria-invalid={error !== null}
         autoCapitalize="off"
         autoComplete="off"
@@ -78,7 +82,13 @@ export function QueryLine({
         id="query-line"
         onBlur={onLeave}
         onChange={(event) => {
-          onChange(event.currentTarget.value)
+          onChange(
+            event.currentTarget.value,
+            event.currentTarget.selectionStart,
+          )
+        }}
+        onSelect={(event) => {
+          onCaret(event.currentTarget.selectionStart)
         }}
         onKeyDown={(event) => {
           // Enter writes the line in its canonical form and adds no break to it
@@ -93,18 +103,21 @@ export function QueryLine({
         spellCheck={false}
         value={value}
       />
-      <p className={HINT_CLASS} id="query-line-hint">
+      <p aria-live="polite" className={HINT_CLASS} id="query-line-hint">
         Edit the line and the form follows. Words are all needed, a quoted
         phrase is kept whole, (a OR b) wants one of them, -word leaves a word
         out, #tag, @name, from:@name, to:@name, lang:en, min-replies:5,
         min-likes:20, min-shares:3, since:2026-01-01 and until:2026-06-30 are
         the rest.
+        {error === null ? null : (
+          <>
+            {' '}
+            <span className={`mt-2 block ${ERROR_CLASS}`} id="query-line-error">
+              {`${error} The form keeps the last line that could be read.`}
+            </span>
+          </>
+        )}
       </p>
-      {error === null ? null : (
-        <p className={ERROR_CLASS} id="query-line-error">
-          {error} The form keeps the last line that could be read.
-        </p>
-      )}
     </section>
   )
 }

@@ -420,6 +420,121 @@ test('a line that cannot be read says why under the line, marks it invalid, and 
   await expect(fieldOf(page, 'This exact phrase')).toHaveValue('focus ring')
 })
 
+test('typing button OR link key by key asks for any of the two words, with no chip of a half-typed OR and no message on the way', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await openEmptySearch(page)
+  await page.evaluate(() => {
+    const chipsSeen: string[][] = []
+    const messagesSeen: string[] = []
+    Reflect.set(window, 'chipsSeen', chipsSeen)
+    Reflect.set(window, 'messagesSeen', messagesSeen)
+    // Each change of the page: the chips it shows and the line's message, if it has one
+    new MutationObserver(() => {
+      chipsSeen.push(
+        [...document.querySelectorAll('[data-chip]')].map(
+          (chip) => chip.firstElementChild?.textContent ?? '',
+        ),
+      )
+      const message =
+        document.querySelector('#query-line-error')?.textContent ?? ''
+      // A line that reads has no message to note
+      if (message !== '') {
+        messagesSeen.push(message)
+      }
+    }).observe(document.body, {
+      childList: true,
+      characterData: true,
+      subtree: true,
+    })
+  })
+
+  // Act
+  await lineOf(page).pressSequentially('button OR link', { delay: 50 })
+
+  // Assert
+  await expect(page.getByRole('status')).toHaveText('6 results.')
+  expect(await chipWords(page)).toEqual(['button OR link'])
+  await expect(fieldOf(page, 'Any of these words')).toHaveValue('button link')
+  await expect(fieldOf(page, 'All of these words')).toHaveValue('')
+  await expect(lineOf(page)).toHaveAttribute('aria-invalid', 'false')
+  const chipsSeen: unknown = await page.evaluate(() =>
+    Reflect.get(window, 'chipsSeen'),
+  )
+  expect(chipsSeen).toContainEqual(['button'])
+  expect(chipsSeen).toContainEqual(['button OR l'])
+  expect(chipsSeen).not.toContainEqual(['button', 'O'])
+  expect(
+    await page.evaluate(() => Reflect.get(window, 'messagesSeen')),
+  ).toEqual([])
+})
+
+test('filling button OR link into the line in one step asks for any of the two words, and the form, the chips and the results follow', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await openSearch(page)
+
+  // Act
+  await lineOf(page).fill('button OR link')
+
+  // Assert
+  await expect(fieldOf(page, 'Any of these words')).toHaveValue('button link')
+  await expect(fieldOf(page, 'All of these words')).toHaveValue('')
+  await expect(fieldOf(page, 'This exact phrase')).toHaveValue('')
+  await expect(lineOf(page)).toHaveAttribute('aria-invalid', 'false')
+  await expect(page.getByRole('status')).toHaveText('6 results.')
+  expect(await chipWords(page)).toEqual(['button OR link'])
+  expect(await postIds(page)).toHaveLength(6)
+})
+
+test('leaving the line on an OR with no word after it says why in a polite live region, and the form keeps the word before it', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await openEmptySearch(page)
+  const hint = page.locator('#query-line-hint')
+  await expect(hint).toHaveAttribute('aria-live', 'polite')
+  await lineOf(page).pressSequentially('button OR', { delay: 50 })
+  await expect(page.locator('#query-line-error')).toHaveCount(0)
+
+  // Act
+  await lineOf(page).press('Enter')
+
+  // Assert
+  await expect(hint.locator('#query-line-error')).toHaveText(
+    'Write OR between two words, like button OR link. The form keeps the last line that could be read.',
+  )
+  await expect(hint.locator('#query-line-error')).toBeVisible()
+  await expect(lineOf(page)).toHaveAttribute('aria-invalid', 'true')
+  await expect(lineOf(page)).toHaveValue('button OR')
+  await expect(fieldOf(page, 'All of these words')).toHaveValue('button')
+  expect(await chipWords(page)).toEqual(['button'])
+})
+
+test('an O typed at the end of the line waits while the caret stands after it, and is read as a word once the caret moves back over it', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await openEmptySearch(page)
+  await lineOf(page).pressSequentially('button O', { delay: 50 })
+  await expect(fieldOf(page, 'All of these words')).toHaveValue('button')
+
+  // Act
+  await lineOf(page).press('ArrowLeft')
+
+  // Assert
+  await expect(fieldOf(page, 'All of these words')).toHaveValue('button O')
+  expect(await chipWords(page)).toEqual(['button', 'O'])
+  await expect(lineOf(page)).toHaveValue('button O')
+  await expect(lineOf(page)).toBeFocused()
+})
+
 test('removing a chip takes its filter out of the form and the line, and focus goes to the chip that took its place', async ({
   page,
 }) => {
