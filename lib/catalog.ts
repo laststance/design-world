@@ -1389,6 +1389,77 @@ function checkNearEntries(
 }
 
 /**
+ * Gives the forms a name is compared by when a name must lead to one entry: the name trimmed, in lower case and without
+ * its accents (the A to Z index sorts "Résumé" and "Resume" as one name), and the same without the `s` of an English
+ * plural, so that "Placeholders" and "Placeholder" count as one name, as they stand side by side in the index.
+ *
+ * {@link checkOtherNames} calls it for every title and every other name.
+ *
+ * @param name - A title or an other name.
+ * @returns One or two forms.
+ *
+ * @example
+ * ```ts
+ * nameForms('Placeholders') // => ['placeholders', 'placeholder']
+ * nameForms('Focus ring') // => ['focus ring']
+ * nameForms('Résumé') // => ['resume']
+ * ```
+ */
+function nameForms(name: string): string[] {
+  const lower = name
+    .normalize('NFD')
+    .replaceAll(/\p{M}/gu, '')
+    .trim()
+    .toLowerCase()
+  const singular = lower.replace(/(?<=[a-z])(?<!s)s$/u, '')
+  // A name that is no plural has one form
+  return singular === lower ? [lower] : [lower, singular]
+}
+
+/**
+ * Reports an other name that is the name of another entry, in any letters or as its plural: the A to Z index lists every
+ * title and every other name, so such a name would lead a reader to two entries (the audit of version 1 found "Navigation
+ * bar", "Focus ring", "Floating toolbar" and "Placeholder" twice each, issue #533).
+ *
+ * @param entries - Every entry.
+ * @param problems - Where problems are collected.
+ */
+function checkOtherNames(
+  entries: readonly Entry[],
+  problems: ContentProblem[],
+): void {
+  const entryByForm = new Map<string, Entry>()
+  // Each form of each title points to its entry; titles are unique, so the first holds
+  for (const entry of entries) {
+    // A title and its singular both lead to the entry
+    for (const form of nameForms(entry.title)) {
+      // A form two titles share keeps the first entry, and DW1206 reports the second
+      if (!entryByForm.has(form)) {
+        entryByForm.set(form, entry)
+      }
+    }
+  }
+  // Every other name of every entry is looked up among the titles
+  for (const entry of entries) {
+    // Each other name is judged on its own, and a problem names its place in the list
+    for (const [index, otherName] of entry.otherNames.entries()) {
+      const owner = nameForms(otherName)
+        .map((form) => entryByForm.get(form))
+        .find((found) => found !== undefined && found.id !== entry.id)
+      // A name that is the entry's own title in other letters, or no title at all, leads nowhere else
+      if (owner !== undefined) {
+        problems.push({
+          code: 'DW1209',
+          file: entry.file,
+          key: `otherNames[${index}]`,
+          message: `"${otherName}" is the name of the entry ${owner.title} (${owner.file}): a name leads to one entry, so remove it here, or name that entry under notTheSameAs.`,
+        })
+      }
+    }
+  }
+}
+
+/**
  * Gives the site an address is on, so that two addresses of one gallery compare equal whether or not they write
  * `www.`.
  *
@@ -2000,6 +2071,7 @@ export function buildCatalog(input: CatalogInput): Catalog {
     .flatMap((file) => readSystem(file, problems) ?? [])
   checkUniqueness(entries, problems)
   checkNearEntries(entries, problems)
+  checkOtherNames(entries, problems)
   checkDecisionTitles(decisions, problems)
   checkSystemTitles(systems, problems)
 

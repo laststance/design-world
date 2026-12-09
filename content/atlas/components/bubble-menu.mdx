@@ -5,7 +5,6 @@ type: term
 mode: wide
 area: components
 otherNames:
-  - 'Floating toolbar'
   - 'Inline toolbar'
   - 'Hovering toolbar'
 describedAs:
@@ -55,6 +54,8 @@ notTheSameAs:
     difference: 'a fixed strip of controls that stays where the layout puts it; a bubble menu exists only while text is selected, just above the words'
   - entry: context-menu
     difference: 'a list of commands opened by a right press; a bubble menu is a strip of formatting buttons that appears by itself on selection'
+  - entry: floating-toolbar
+    difference: 'a rounded bar of actions that floats over the content and stays while the page scrolls; some editors call a bubble menu a floating toolbar, but a bubble menu exists only while text is selected'
 usedFor: "Rich text editors for notes, comments and documents show the strip when someone selects words, so that bold, italic or a link is one press away without a trip to the toolbar at the top. It acts on the selected range only and goes away with the selection. The same actions stay in the editor's main toolbar and on shortcuts for readers who do not select with a pointer."
 checks:
   - 'The strip appears only while text is selected, sits above the selection without covering it, and goes away when the selection collapses or Escape is pressed.'
@@ -78,7 +79,6 @@ platform: web
 tier: 2
 search:
   keywords:
-    - floating toolbar
     - inline toolbar
     - hovering toolbar
     - little
@@ -97,6 +97,7 @@ search:
     - above
     - selected
     - text
+    - floating
     - row
     - icons
     - appears
