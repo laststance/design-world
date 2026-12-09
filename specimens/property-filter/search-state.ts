@@ -5,7 +5,7 @@ import type { Chip, Problem, Query } from './filter-form.ts'
 import { searchPosts } from './match-posts.ts'
 import { POSTS } from './posts.ts'
 import type { Post } from './posts.ts'
-import { buildQueryLine, parseQueryLine } from './query-line.ts'
+import { buildQueryLine, parseQueryLine, parseTypedLine } from './query-line.ts'
 
 /** How long the form must stay still before the search runs, in milliseconds: the debounce, and the fake wait. */
 export const SEARCH_DELAY_MS = 400
@@ -65,7 +65,12 @@ export interface SearchState {
 /** What a person or a timer can do to the specimen. */
 export type SearchAction =
   | { readonly type: 'field'; readonly name: FieldName; readonly value: string }
-  | { readonly type: 'line'; readonly text: string }
+  | {
+      readonly type: 'line'
+      readonly text: string
+      /** Where the caret stands once the change is made, as the field's `selectionStart` gives it. */
+      readonly caret: number
+    }
   | { readonly type: 'line-left' }
   | { readonly type: 'chip-removed'; readonly chip: Chip }
   | { readonly type: 'cleared' }
@@ -256,11 +261,34 @@ function canonicalLine(form: FormValues): string {
 }
 
 /**
+ * Reads the line once the person has left it or pressed Enter in it, as a whole: nothing waits for a next key any
+ * more, so an OR at its end is read too. A line that can be read fills the form and is written in its canonical form;
+ * one that cannot keeps the person's text and says why.
+ *
+ * @param state - The state before.
+ * @returns The state after.
+ */
+function leftLine(state: SearchState): SearchState {
+  // A line the form wrote holds nothing that the form has not read, and a field it leaves out stays as it was typed
+  if (state.line === canonicalLine(state.form)) {
+    return state
+  }
+  const parsed = parseQueryLine(state.line)
+  // A line that cannot be read keeps the form, and a sentence already said is not said again
+  if (!parsed.ok) {
+    return parsed.message === state.lineError
+      ? state
+      : { ...state, lineError: parsed.message }
+  }
+  return withForm(state, parsed.form, canonicalLine(parsed.form), null)
+}
+
+/**
  * The reducer of the specimen: every edit of the form, the line, the chips and the groups, and the end of a search.
  *
  * `useReducer` calls it for each action. A field or a chip rewrites the query line; a line that can be read rewrites
- * the form but is left as typed, so that the caret stays where it is; a line that cannot be read leaves the form as it
- * was and says why.
+ * the form but is left as typed, so that the caret stays where it is, and an OR still being typed at its end waits for
+ * the next key; a line that cannot be read leaves the form as it was and says why.
  *
  * @param state - The state before.
  * @param action - What happened.
@@ -282,7 +310,7 @@ export function searchReducer(
       return withForm(state, form, canonicalLine(form), null)
     }
     case 'line': {
-      const parsed = parseQueryLine(action.text)
+      const parsed = parseTypedLine(action.text, action.caret)
       // A line that cannot be read changes nothing but its own text and its message
       if (!parsed.ok) {
         return { ...state, line: action.text, lineError: parsed.message }
@@ -290,10 +318,7 @@ export function searchReducer(
       return withForm(state, parsed.form, action.text, null)
     }
     case 'line-left':
-      // The person has left the line: a line that can be read is written in its canonical form
-      return state.lineError === null
-        ? { ...state, line: canonicalLine(state.form) }
-        : state
+      return leftLine(state)
     case 'chip-removed': {
       const form = removeChip(state.form, action.chip)
       return withForm(state, form, canonicalLine(form), null)
