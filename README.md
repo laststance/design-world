@@ -26,17 +26,17 @@ pnpm search:proof:check # after pnpm build: rank the proof again and fail when l
 pnpm search:names:check # after pnpm build: rank lib/search-names-questions.json against the built index and fail if any Japanese name is not rank 1
 pnpm search:pages:check # after pnpm build: compare words-only vs meaning ranking on lib/search-pages-questions.json and fail if any non-entry page drops
 pnpm search:proof:flags # --out <folder>: write the ids the proof's checks flag, and a brief for their replacement, outside the repository
-pnpm names:check      # open the page of every Japanese name of an entry (`namesJa`) and check that it holds the name
+pnpm names:check      # open the page of every Japanese name of an entry (`namesJa`) and check that it holds the name (weekly in CI)
 pnpm writing:fix      # write the sentence-case titles, the straight marks and the British spelling the catalog asks for (DW3101 to DW3103)
 pnpm changelog:draft  # print the next version's section for CHANGELOG.md, from the catalog and git
 pnpm search:dev:prune # take from the development sets the questions that nearly repeat a question of the search proof
 pnpm search:dev       # after pnpm build: rank the development questions with the search box's engine, print the top-3 rate
 pnpm sources:ledger   # on the owner's machine: walk the tried ideas, hash every file, and check each file and session has a row in the ledger
-pnpm sources:links    # check every distinct external read and see source URL across entries, decisions, systems and exhibitions (run weekly in CI)
+pnpm sources:links    # check every distinct external source URL (read, see, galleries, picks' findIn); a Cloudflare challenge passes unread, named in the log (weekly in CI)
 pnpm live production  # ask the deployed site what it answers (the Live workflow runs it after each deployment)
 pnpm qa:production    # open every page of the deployed site in three engines at three widths (the whole sitemap; a workflow runs a plan of it after each production deploy)
 pnpm qa:record 73 review.json  # record the visual review of merged pull request 73
-pnpm qa:release 3     # the gate before version 3's tag: no merged pull request still waits for its visual review
+pnpm qa:release 3     # the gate before version 3's tag: visual reviews recorded, fixes merged, every workflow green on main, no open issue
 ```
 
 Run by hand, `pnpm preview` serves at `http://localhost:4321`, which answers on `localhost` and not on `127.0.0.1`.
@@ -572,8 +572,10 @@ comments the result on the pull request that was merged and labels it `qa: visua
 a page shows. The visual half is the four
 reviews of the deployed pages, recorded as one comment on the pull request (`pnpm qa:record`), which takes the label
 off. A finding that is a class of fault changes `DESIGN.md` in the pull request that fixes it. Before a version's tag,
-`pnpm qa:release <version>` fails while a merged pull request still carries the label or the version's file
-`reviews/v<N>.json` has an open finding.
+`pnpm qa:release <version>` fails while a merged pull request still carries the label, the version's file
+`reviews/v<N>.json` has an open finding or a `fixedBy` that is no merged pull request, a workflow of
+`.github/workflows/` has no green newest run on `main` (the weekly link check's must be under 7 days old), or an issue
+is open. It cannot see `pnpm verify`, and says so.
 
 ## Hosting
 

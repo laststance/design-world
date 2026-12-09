@@ -60,8 +60,6 @@ reviews:
         may ever be committed. The one exception is .gstack/pregate.json, the policy
         of the pre-gate: review it, and flag an allowlist entry that is wider than
         the finding it is for.
-        Content is published only after the owner's review: flag an entry or a
-        variant marked as checked, or a lastSeen date, added by an automated change.
 
     - path: '**/*.{ts,tsx,mts,cts}'
       instructions: |

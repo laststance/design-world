@@ -125,6 +125,10 @@ time out instead of taking its token.
 - **Below 400px** the tools sit closer (8px apart, 16px from the edges under 375px), and no part is ever squeezed.
   **Below 360px** the "GitHub" pill leaves the bar and is the last row of the menu, so that the bar fits a 320px
   screen; where no script runs, and the menu cannot open, it stands in the bar in the Menu pill's place.
+- **The scrollbar's room stays at rest.** The root keeps the room of a classic scrollbar whether the page scrolls or not
+  (`theme.css`: `scrollbar-gutter: stable` on `:root`), so that the frame and the column do not move sideways between a
+  short page and a long one, or when a dialog stops the page from scrolling. A scrollbar that overlays the page takes no
+  room, and the rule changes nothing there. Test: `tests/site/page-sides.spec.ts` reads it on three pages.
 - **"Skip to content"** (Blume's link, the first stop of the keyboard) shows once the keyboard is on it: a pill 8px in
   from the window's corner, over the start of the top bar. The site's name and "Menu" are not painted while it shows,
   so that no part of them shows beside it; both keep their place and still take the keyboard, so the next Tab reaches
@@ -287,7 +291,7 @@ text start ("The page's sides").
 The search dialog is Blume's (Orama), worded and drawn for this site (`components/search-dialog.ts`,
 `components/search-dialog.css`, `components/SearchMissPanel.astro`, `components/SearchClose.astro`) with the small
 patch of Blume in `scripts/patches/` that gives it a slot for each of the last two and marks whole words. The top bar's
-field keeps its name, "Search".
+field is named by the words it shows, "Search or describe a UI" (`SEARCH_PROMPT` of `lib/site.ts`, "The frame").
 
 - **Words.** The dialog names itself "Search Design World" and asks "Search or describe a UI"; Blume's words for
   documentation ("Search docs", "Search documentation…", "Popular") are not heard. Before a word is typed it lists the
@@ -1167,13 +1171,14 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   recorder and by `tests/site/stills.spec.ts` alike. Proof: `tests/site/narrow-still-phone.spec.ts` holds the box of every
   element of the specimen page opened as the recording opens it to the box in the stage's live frame on a phone (no box
   more than a pixel apart) for six variants, and finds the fault on a still taken with a mouse.
-- **A Tab stop lies whole inside the window.** The specimen's document keeps a band of 240px above and below the middle
-  of its window (`SpecimenDocument.astro`: `scroll-padding-block: min(240px, 35vh)`), so that a control at an edge is
-  revealed whole; a stop up to 224px high comes in whole, and a taller one (a table's scrolling region of 553px, a
-  phone's screen of 544px) could only have its top put at the band's edge, with its foot below a laptop's window. A
-  specimen with such a stop sets `html { scroll-padding-block: 64px }` in its own style, the 64px every element has, which
-  Chromium, Firefox and WebKit all honour. `tests/site/specimen-keyboard.spec.ts` holds it: every stop lies inside the
-  window.
+- **A Tab stop lies whole inside the window.** Every element of the specimen's document has a scroll padding of 64px, in
+  every engine (`SpecimenDocument.astro`: `:where(*) { scroll-padding: 64px }`). A browser scrolls a focused control
+  into view only until part of it shows; the padding makes it count only what lies inside the padding, so a control at
+  an edge comes in whole (64px clears a stop up to 96px high, a text area). No engine has a larger band of its own (#433
+  took out the one Firefox alone had). Two specimens whose stop is taller than a laptop's window (a table's scrolling
+  region of 553px, a phone's screen of 544px: `comparison-table/plans.html`, `landing-page/phone.html`) set
+  `html { scroll-padding-block: 64px }` in their own style, the same 64px. `tests/site/specimen-keyboard.spec.ts` holds
+  it: every stop lies inside the window.
 - **A card or a bar fixed over the specimen never covers a control that the keyboard reaches.** A floating card (the
   scheduler's suggestion, the bulk action bar) lies over the part of the window that scrolls, and a control that the Tab
   key brought into view under it stands in plain sight and covered. The controls that can come to its place keep room
@@ -2546,10 +2551,11 @@ the movement is; the stage's switch, which a script runs, keeps its own time (24
   frames, 80ms, between the page that goes and the first block of the next.
 - What two pages share moves from its place on the one to its place on the other, over 480ms: "you are here" in the
   sidebar, and the title of an entry or of an area between its row on an index and its own page
-  (`lib/shared-transitions.ts` names them). A definition is not shared: its lines break differently in a row. Two
-  words never show on each other: the title crosses no block (above), and "you are here", whose words change as it
-  moves (Components, then Drawer), shows the picture of the row it leaves until it is half way and the picture of the
-  row it opens from then on, never both.
+  (`lib/shared-transitions.ts` names them). A definition is not shared: its lines break differently in a row. Two words
+  never show on each other: the title crosses no block (above), and "you are here" carries no words. Only its white mark
+  moves (the row's `::before`, `site-nav-current` in `theme.css`): it slides from the row the reader leaves to the row
+  they open, drawn as the new mark from the first frame (the old picture at `opacity: 0`, both with `animation: none`),
+  while the words of every row stay in their places.
 - **A shared title name stands on one front door only.** The title of an area (`area-title-<id>`) is carried by the Atlas's
   tiles alone, where it travels to the area's own headline. The home page's rows of areas carry none
   (`homeAreaRows` of `features/indexes/index-lists.ts`, held by its test and by `tests/site/motion.spec.ts`), so that a
@@ -2656,7 +2662,10 @@ no list of exceptions kept in a test.
   `grid-template-*`, a border's width, or `all`. A layout property that the specimen is about (the `margin` of the
   margin specimen, the width a push drawer pushes by, the height an accordion's panel opens by) is named in its
   markup, `data-layout-motion="margin"` (a JSX attribute, or a key of a constant, in the source of a React specimen),
-  and the test reads the name. A floating label rises by `translate` and `scale`
+  and the test reads the name. The grid track of a `<details>` fold, moved in a rule whose every selector ends in
+  `::details-content`, is the fold every `<details>` takes ("A `<details>` folds as a transition"), never one specimen's
+  subject, and carries no mark: the test knows it by that selector, and still names the track on any other selector
+  and any other property on `::details-content`. A floating label rises by `translate` and `scale`
   from its corner; a switch's knob slides by `translate`; a progress fill grows by `scale` from its left edge. Test:
   `specimen-rules.test.ts` (the `<style>` blocks and `@keyframes` of the static specimens, the Tailwind
   `transition-[…]` of the React sources).
@@ -2696,10 +2705,10 @@ has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-whi
   runner, so that the walk of the last pages of the site ran out of its time there. A variant with a selector,
   `[.group:focus-within_&]:opacity-100`, comes out as `.group:focus-within .x`, which costs nothing. Test:
   `specimen-rules.test.ts` reads every specimen file.
-- **A scroll never moves for a stop in view.** The specimen page's scroll padding is 64px (`scroll-padding` of every
-  element), which reveals a focused control whole; the 240px that Firefox needs (it scrolls a focused control into view
-  only when none of it lies inside the padded scroller) stands under `@supports (-moz-appearance: none)` and so is
-  Firefox's alone: elsewhere it made Tab scroll the page for a stop that was in view already. Test: the walk of
+- **A scroll never moves for a stop in view.** The specimen page's scroll padding is 64px in every engine
+  (`scroll-padding` of every element), which reveals a focused control whole. A larger band scrolls the page for a stop
+  that is in view already: with 240px, a Tab at 1280 by 800 to the next link, at 560 to 604px, scrolled the page 182px
+  for a step of 44px, and the Firefox-only band of 240px went with #433. Test: the walk of
   `tests/site/specimen-keyboard.spec.ts` names a Tab that scrolled the page for a stop that lay in view.
 - **The choice switch has a rounded track, never an oval.** The group of choices that a reader switches a setting with
   (`RADIO_GROUP_CLASS`, `specimens/shared/radio-row-class-names.ts`) has 27px corners, half of the 54px of one row (a

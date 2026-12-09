@@ -544,12 +544,13 @@ no-preference`.
     deployed site what it answers. `check-source-links.ts` (`pnpm sources:links`; pure logic in `lib/source-links.ts`,
     run weekly and on demand by `.github/workflows/source-links.yml`) checks every distinct external `read`, `see`,
     `galleries` and `findIn` URL across entries, decisions, systems, exhibitions, galleries and picks with retries,
-    classifying a `403` with Cloudflare's `cf-mitigated: challenge` header as a bot challenge while failing plain `403`
-    responses. `pnpm search:names:check`
-    (`scripts/search-dev-set.ts --names-only`) runs right after `pnpm search:proof:check` in `build.yml`'s `search-proof`
-    job and fails if any of the 26 Japanese names in `lib/search-names-questions.json` does not put its entry at rank 1,
-    followed by `pnpm search:pages:check` (`scripts/search-dev-set.ts --pages-only`), which fails if the meaning layer
-    lowers any non-entry page in `lib/search-pages-questions.json` below its words-only rank.
+    classifying a `403` with Cloudflare's `cf-mitigated: challenge` header as a bot challenge, which passes unread and
+    which the log names one line each, while failing plain `403` responses; the same workflow then runs
+    `pnpm names:check` (`scripts/check-japanese-names.ts`), which opens the page of every `namesJa`.
+    `pnpm search:names:check` (`scripts/search-dev-set.ts --names-only`) runs right after `pnpm search:proof:check` in
+    `build.yml`'s `search-proof` job and fails if any of the 26 Japanese names in `lib/search-names-questions.json` does
+    not put its entry at rank 1, followed by `pnpm search:pages:check` (`scripts/search-dev-set.ts --pages-only`), which
+    fails if the meaning layer lowers any non-entry page in `lib/search-pages-questions.json` below its words-only rank.
     `daily-rebuild.ts` (`pnpm rebuild:daily`) asks Vercel for a new production build.
     `.fallowrc.json` names each script as an entry point, one by one.
   - The PR cycle's scripts. `qa-production.ts` (`pnpm qa:production`; its rules in `production-qa.ts`) opens every
@@ -561,7 +562,10 @@ no-preference`.
     `pageRenderingLibFiles`, which finds the files of `lib/` a page is rendered from by their imports). `qa-record.ts`
     (`pnpm qa:record`) records a visual review as the one comment of a merged pull request and takes the label off.
     `qa-release.ts` (`pnpm qa:release`, its rules in `release-gate.ts`) fails while a merged pull request carries the
-    label and while a workflow of `main` is not green. Each GitHub call goes through `github-cli.ts` as a function the tests replace.
+    label, while a workflow of `.github/workflows/` has no green newest run on `main` (`REQUIRED_WORKFLOWS`; Source
+    links under 7 days old), while an issue is open, and while a `fixedBy` of the version's file is no merged pull
+    request; it says that it cannot see `pnpm verify`. Each GitHub call goes through `github-cli.ts` as a function the
+    tests replace.
 - `lib/`: pure TypeScript shared across features.
   - `catalog.ts` is the one reader of content and the one builder of addresses. No other module reads content or builds
     a site address. `catalog-boundary.test.ts` lists the few modules that do, each with its reason: add one there only
@@ -710,11 +714,11 @@ no-preference`.
   by a class (`.is-focus`) is a picture, never a Tab stop: it is `inert`, as a bad example, such as a button with no
   ring, is a picture (`aria-hidden`, nothing focusable). A check box hidden with `.vh` fills its
   container (`.sp input.vh`), because a browser scrolls to the box and not to what draws it, and `SpecimenDocument.astro`
-  gives every scroller a `scroll-padding` so that a browser reveals a focused control whole. The document's own block
-  padding is `min(240px, 35vh)` in Firefox alone (`@supports (-moz-appearance: none)`): Firefox reveals a control only
-  when none of it lies inside the padded scroller, so the padding must clear the tallest stop (a 224 px scroll area);
-  Chromium and WebKit scrolled the page on a Tab for a stop in view with it. A taller stop (a table's region, a phone's
-  screen) sets `html { scroll-padding-block: 64px }` in its own style (`DESIGN.md`, "Specimens"). `AppScreen`'s `main` is
+  gives every scroller a `scroll-padding` of 64px so that a browser reveals a focused control whole. The 64px holds in
+  every engine: no engine has a larger band of its own since #433 took out the one Firefox had (a band of 240px made
+  Chromium and WebKit scroll the page on a Tab for a stop in view). Two specimens with a stop taller than a
+  laptop's window (a table's region, a phone's screen) set `html { scroll-padding-block: 64px }` in their own style, the
+  same 64px (`DESIGN.md`, "Specimens"). `AppScreen`'s `main` is
   `tabIndex={-1}`: Firefox makes a scrolling box a Tab stop of its own, which a positioned child of a specimen lies over
   (the stop shows nothing and is covered), and every control inside the area takes the focus and scrolls into view.
 - The rules of the specimens (`DESIGN.md`, "Specimens: feedback, motion and states") each have a test.
