@@ -435,12 +435,12 @@ test('the content comes from its files through the catalog alone: of the modules
     'lib/section-llms.ts',
     // The ledger of destinations (lib/source-ledger.json), which is no content of the site: it checks the file with its schema
     'lib/source-ledger.ts',
-    // The hashes of NameThatUI's runs of words, which it writes from the pages it fetched (pnpm namethatui:runs)
-    'scripts/make-namethatui-runs.ts',
     // The entries' files, whose search keywords it writes anew (pnpm keywords:fix)
     'scripts/fix-keywords.ts',
     // The pages' and the variants' files, whose titles, marks and spelling it writes anew (pnpm writing:fix)
     'scripts/fix-writing.ts',
+    // The hashes of NameThatUI's runs of words, which it writes from the pages it fetched (pnpm namethatui:runs)
+    'scripts/make-namethatui-runs.ts',
     // The proof file by which a script knows the server of the build it started
     'scripts/own-build-server.ts',
     // The development questions it takes the near-repeats of the search proof out of (pnpm search:dev:prune)
