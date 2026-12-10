@@ -79,3 +79,41 @@ test('shows the same markup whether the specimen starts open or closed, since a 
     root.unmount()
   })
 })
+
+/** Two removable tags, each cross a check box at no opacity inside its label, whose press hides its tag. */
+const TWO_TAGS =
+  '<span class="rm"><span>Design</span><label class="x"><input type="checkbox" id="design"><span>Remove design</span></label></span>' +
+  '<span class="rm"><span>Urgent</span><label class="x"><input type="checkbox" id="urgent"><span>Remove urgent</span></label></span>' +
+  '<style>.rm:has(input:checked) { display: none }</style>'
+
+/**
+ * Waits two frames: the one in which the rule reads the new state of a press, and one more.
+ */
+async function twoFrames(): Promise<void> {
+  // One frame after another
+  for (let frame = 0; frame < 2; frame += 1) {
+    await new Promise((resolve) => {
+      requestAnimationFrame(resolve)
+    })
+  }
+}
+
+test('hands the focus to the next tag cross when a press on a tag cross of a static specimen removes its tag', async () => {
+  // Arrange
+  const Tags = staticSpecimen(TWO_TAGS)
+  const container = document.body.appendChild(document.createElement('div'))
+  const root = createRoot(container)
+  await act(async () => {
+    root.render(<Tags initialState="open" />)
+  })
+
+  // Act
+  container.querySelector<HTMLLabelElement>('label:has(#design)')?.click()
+  await twoFrames()
+
+  // Assert
+  expect(document.activeElement).toBe(container.querySelector('#urgent'))
+  act(() => {
+    root.unmount()
+  })
+})
