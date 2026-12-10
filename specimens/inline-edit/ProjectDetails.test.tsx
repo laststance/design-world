@@ -137,7 +137,7 @@ async function letTimePass(milliseconds: number): Promise<void> {
  * @returns The line's text.
  */
 function statusOf(noun: string): string {
-  return rowOf(noun).querySelector('[data-row-status]')?.textContent ?? ''
+  return rowOf(noun).querySelector('[role="status"]')?.textContent ?? ''
 }
 
 test('a click on the value opens an input that holds the value, has the focus and shows Save and Cancel', async () => {
@@ -155,9 +155,7 @@ test('a click on the value opens an input that holds the value, has the focus an
   expect(document.activeElement).toBe(input)
   expect(rowOf('project name').textContent).toContain('Save')
   expect(rowOf('project name').textContent).toContain('Cancel')
-  expect(statusOf('project name')).toBe(
-    'Editing the project name. Enter saves, Escape cancels.',
-  )
+  expect(statusOf('project name')).toBe('Editing the project name.')
 })
 
 test('F2 on the value opens the input as a click does', async () => {
@@ -193,6 +191,29 @@ test('Enter saves a changed value: the input shows Saving, then the row shows th
   expect(button.textContent).toContain('Saved')
   expect(document.activeElement).toBe(button)
   expect(statusOf('project name')).toBe('The project name is saved.')
+})
+
+test('while a value saves, the row says Saving once, in its status line, and Save turns a spinner where its check stood', async () => {
+  // Arrange
+  await drawSpecimen()
+  await act(async () => {
+    readButtonOf('project name').click()
+  })
+  await typeInto('project name', 'Harbour Cup 2027')
+
+  // Act
+  await pressKey(inputOf('project name'), 'Enter')
+
+  // Assert
+  const rowText = rowOf('project name').textContent
+  expect(rowText.split('Saving…')).toHaveLength(2)
+  expect(statusOf('project name')).toBe('Saving…')
+  const save = Array.from(
+    rowOf('project name').querySelectorAll('button'),
+  ).find((button) => button.textContent.trim() === 'Save')
+  expect(save?.querySelector('svg')?.getAttribute('class')).toContain(
+    'animate-spin',
+  )
 })
 
 test('the Saved mark goes after a few seconds and the value stays', async () => {
@@ -250,6 +271,30 @@ test('an empty project name stays open with an error line, marks the input inval
     'Error: Enter a project name. It cannot be empty.',
   )
   expect(document.activeElement).toBe(inputOf('project name'))
+})
+
+test('an error stands in the hint place as a polite live line that describes the input, and the status line still says the edit goes on', async () => {
+  // Arrange
+  await drawSpecimen()
+  await act(async () => {
+    readButtonOf('project name').click()
+  })
+  await typeInto('project name', '')
+
+  // Act
+  await pressKey(inputOf('project name'), 'Enter')
+
+  // Assert
+  const describedBy = inputOf('project name').getAttribute('aria-describedby')
+  const errorLine = container.querySelector(`[id="${describedBy ?? ''}"]`)
+  expect(errorLine?.textContent).toBe(
+    'Error: Enter a project name. It cannot be empty.',
+  )
+  expect(errorLine?.getAttribute('aria-live')).toBe('polite')
+  expect(statusOf('project name')).toBe('Editing the project name.')
+  expect(
+    rowOf('project name').textContent.split('Enter a project name'),
+  ).toHaveLength(2)
 })
 
 test('leaving the input saves the change and leaves the focus where the reader put it', async () => {

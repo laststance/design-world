@@ -52,6 +52,16 @@ export const SECONDARY_BUTTON_CLASS = `${BUTTON_SHAPE_CLASS} border-white/20 bg-
 /** The pinned look of the main action while it is sending: the same shape, dimmed. */
 export const PINNED_PRIMARY_BUTTON_CLASS = `${BUTTON_SHAPE_CLASS} border-transparent bg-neutral-100 text-neutral-950 opacity-60`
 
+/**
+ * The pinned looks of the two buttons at rest, for the state keys: the shapes and colours of {@link PRIMARY_BUTTON_CLASS}
+ * and {@link SECONDARY_BUTTON_CLASS}, held on by plain classes, with no hover and no press. A key draws a button that is
+ * off with `opacity-60` added, as the real button dims.
+ */
+export const PINNED_BUTTON_CLASS = {
+  primary: `${BUTTON_SHAPE_CLASS} border-transparent bg-neutral-100 text-neutral-950`,
+  secondary: `${BUTTON_SHAPE_CLASS} border-white/20 bg-white/5 text-neutral-100`,
+} as const
+
 /** The small heading of one part of a live page. */
 export const GROUP_HEADING_CLASS = 'text-sm font-semibold text-neutral-50'
 

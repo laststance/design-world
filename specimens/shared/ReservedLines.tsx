@@ -19,8 +19,8 @@ interface ReservedLinesProps {
  * brings an error line then moves nothing under it, above all not the button that was pressed
  * (`DESIGN.md`, "A press moves nothing under the pointer").
  *
- * {@link TableRow} draws one under the boxes of each row that has a required part, and the browser validation bubble's
- * card one under its email box.
+ * {@link TableRow} draws one under the boxes of each row that has a required part, the browser validation bubble's
+ * card one under its email box, and each row of the inline edit one in the place of its hint.
  *
  * @param props - The sentences each line can say, and the live lines.
  * @returns The area.
