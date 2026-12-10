@@ -1,12 +1,15 @@
 name: E2E
 
-# The five-project suite is slow: its jobs of ten minutes each would hold the account's runners after every merge while the
-# quick checks of every pull request wait. So a push to main runs the Chromium project only, and all five projects run
-# on a daily schedule and on demand (`workflow_dispatch`: before a version is tagged, `main` has every project green);
-# no pull request runs any of it. A pull request merges on the quick checks, production is this project's staging,
-# and what the slow suites find is fixed in a later pull request.
+# A pull request to main runs the Chromium project, as a push to main does, and merges only when every job of its CI is
+# green: the Report job below stands for the build and the Chromium jobs in the branch rule of main (PR_CYCLE.md, step
+# 4). Until 2026-12-10 no pull request ran it, so what it found showed on main after the merge (two pull requests merged
+# green and left 17 specimen pages failing the press sweep on main). The other four projects are slow (136 jobs of ten
+# minutes), so they run on a daily schedule and on demand (`workflow_dispatch`: before a version is tagged, `main` has
+# every project green), never on a push or a pull request.
 on:
   push:
+    branches: [main]
+  pull_request:
     branches: [main]
   schedule:
     # Every day at 03:00 UTC, when the account's runners are quiet
@@ -21,15 +24,18 @@ on:
 permissions:
   contents: read
 
+# A newer run of the same kind (a push to main, one pull request, the schedule, a run by hand) calls off the older one,
+# and no kind calls off another: with one group for every event of main, a merge called off the daily run (#619).
 concurrency:
-  group: e2e-${{ github.ref }}
+  group: e2e-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   # Makes the two builds once (the build the suite serves, and the one with a base address, which only some specs read)
-  # for every job of the matrix below.
+  # for every job of the matrix below. Named apart from the Build job of build.yml: a pull request runs both, and a
+  # required check of the branch rule matches a job by its name alone.
   build:
-    name: Build
+    name: E2E build
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -61,17 +67,17 @@ jobs:
           retention-days: 1
 
   # The suite in the Chromium project (Chrome), in jobs of under ten minutes, all at once: the only project a push to
-  # main runs. At 570 pages and 7 jobs a job took 10 to 11 minutes; 12 jobs brought it to about 8, until the entries of
-  # batches 8 to 11 came: a run of 6,784 tests in 12 jobs took 11.8 to 16.0 minutes a job (about 3 minutes of set-up and
-  # 1.2 seconds a test). The tests grew, and so did the jobs: the Chromium project has 36 today, and the account runs 20
-  # jobs at a time, so the rest wait for a free runner. The other four projects are the jobs below, with 36 (Firefox), 40
-  # (WebKit), 32 (iPhone) and 28 (iPad). The tests are dealt out to a project's jobs one by one
-  # (tests/site/shard-reporter.ts), so every job takes about the same time: Playwright's own ranges put the slow tests,
-  # which lie side by side, in a few jobs (issue #45).
+  # main or a pull request runs. At 570 pages and 7 jobs a job took 10 to 11 minutes; 12 jobs brought it to about 8,
+  # until the entries of batches 8 to 11 came: a run of 6,784 tests in 12 jobs took 11.8 to 16.0 minutes a job (about 3
+  # minutes of set-up and 1.2 seconds a test). The tests grew, and so did the jobs: the Chromium project has 36 today,
+  # and the account runs 20 jobs at a time, so the rest wait for a free runner. The other four projects are the jobs
+  # below, with 36 (Firefox), 40 (WebKit), 32 (iPhone) and 28 (iPad). The tests are dealt out to a project's jobs one
+  # by one (tests/site/shard-reporter.ts), so every job takes about the same time: Playwright's own ranges put the slow
+  # tests, which lie side by side, in a few jobs (issue #45).
   e2e:
     name: ${{ matrix.project }} ${{ matrix.shard }}/${{ matrix.total }}
     needs: build
-    # A push and the schedule run it; a run by hand runs it when `projects` names it
+    # A push, a pull request and the schedule run it; a run by hand runs it when `projects` names it
     if: ${{ github.event_name != 'workflow_dispatch' || contains(inputs.projects, 'chromium') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -158,11 +164,12 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-  # The suite in Firefox, on the schedule and on demand, not on a push, and on demand only when `projects` names it.
+  # The suite in Firefox, on the schedule, and on demand when `projects` names it: never on a push or a pull
+  # request.
   e2e_firefox:
     name: ${{ matrix.project }} ${{ matrix.shard }}/${{ matrix.total }}
     needs: build
-    if: ${{ github.event_name != 'push' && (github.event_name != 'workflow_dispatch' || contains(inputs.projects, 'firefox')) }}
+    if: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && contains(inputs.projects, 'firefox')) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     strategy:
@@ -248,11 +255,12 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-  # The suite in Safari (WebKit), on the schedule and on demand, not on a push, and on demand only when `projects` names it.
+  # The suite in Safari (WebKit), on the schedule, and on demand when `projects` names it: never on a push or a pull
+  # request.
   e2e_webkit:
     name: ${{ matrix.project }} ${{ matrix.shard }}/${{ matrix.total }}
     needs: build
-    if: ${{ github.event_name != 'push' && (github.event_name != 'workflow_dispatch' || contains(inputs.projects, 'webkit')) }}
+    if: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && contains(inputs.projects, 'webkit')) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     strategy:
@@ -342,11 +350,12 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-  # The suite in an iPhone, on the schedule and on demand, not on a push, and on demand only when `projects` names it.
+  # The suite in an iPhone, on the schedule, and on demand when `projects` names it: never on a push or a pull
+  # request.
   e2e_iphone:
     name: ${{ matrix.project }} ${{ matrix.shard }}/${{ matrix.total }}
     needs: build
-    if: ${{ github.event_name != 'push' && (github.event_name != 'workflow_dispatch' || contains(inputs.projects, 'iphone')) }}
+    if: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && contains(inputs.projects, 'iphone')) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     strategy:
@@ -428,11 +437,12 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-  # The suite in an iPad, on the schedule and on demand, not on a push, and on demand only when `projects` names it.
+  # The suite in an iPad, on the schedule, and on demand when `projects` names it: never on a push or a pull
+  # request.
   e2e_ipad:
     name: ${{ matrix.project }} ${{ matrix.shard }}/${{ matrix.total }}
     needs: build
-    if: ${{ github.event_name != 'push' && (github.event_name != 'workflow_dispatch' || contains(inputs.projects, 'ipad')) }}
+    if: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && contains(inputs.projects, 'ipad')) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     strategy:
@@ -510,7 +520,9 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-  # One report of every project and job; the run fails here when a job (or the build) did, and skips when the run itself is cancelled.
+  # One report of every project and job, and the one check of this workflow that the branch rule of main requires: it
+  # fails when the build or a job failed or was called off, and it ends cancelled, which is no green, when the run
+  # itself is.
   report:
     name: Report
     if: ${{ !cancelled() }}
