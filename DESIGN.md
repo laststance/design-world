@@ -1620,7 +1620,19 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   cleared (the card grid's "Clear search", `pr563-dr-106`). Measured on every specimen page, for every link and control
   shown on arrival that its press takes away (gone, hidden, `inert`), by a mouse at 1280px and a finger at 390px in
   Chromium, Firefox and WebKit: `tests/site/specimen-presses.spec.ts` (issue #574); the presses of a control that only a
-  press or typing brings: `tests/site/focus-after-press.spec.ts`.
+  press or typing brings: `tests/site/focus-after-press.spec.ts`. A static specimen has no script to hand the focus on,
+  and its markup shows a state by a check box or a popover that its style reads: a tag's, a pill's or a token's cross
+  hides its item, a row of a settings list replaces the list with its detail, a toast's Dismiss hides the toast, Send
+  hides itself once sent. The browser left the focus on the hidden check box or dropped it to the page body, and Safari,
+  which focuses no pressed button, had it there all along (issue #614). The static specimen's component gives every
+  such press the rule (`passFocusFromGoneControls`, `specimens/press-focus.ts`): once the press has done what it does
+  (a frame, and the end of a fade of the control or of what holds it), a control that is no longer drawn hands the
+  focus, when it has fallen, to the control whose press brought it, when that one is back (the detail's Back gives it
+  to the row that opened the detail, Start again to Send), else to the next control of the page that can take it (what
+  takes its place: Show again, Start again, the detail's Back, the next cross, the field after the last token, the
+  Restore button after the last tag), else to the one before, without scrolling and with the keyboard's ring in the
+  window. A press inside a popover is the popover rule's, below. Measured in `specimens/press-focus.test.ts`, and on
+  the pages of issue #614 by `tests/site/specimen-presses.spec.ts`.
 - **A popup that a press outside closes gives the focus back to its button, unless the press chose a control.** The
   fake application's scrolling area has `tabindex="-1"` (`AppScreen`), so a press on empty space moves the focus to it,
   in Chromium, Firefox and WebKit alike. Base UI returns the focus only from inside the popup or from the page body,
