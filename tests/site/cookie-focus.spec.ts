@@ -369,6 +369,7 @@ for (const variant of DOCKED_CARDS) {
       // The same move a Tab makes: the control takes the focus and the browser brings it into view
       for (let index = 0; index < count; index += 1) {
         await controls.nth(index).evaluate(async (control) => {
+          // Only an HTML element takes the focus
           if (control instanceof HTMLElement) {
             control.focus()
           }
@@ -492,6 +493,7 @@ for (const slug of ['corner-switch-panel', 'preference-dialog'] as const) {
       for (let index = 0; index < count; index += 1) {
         gaps.push(
           await switchControls.nth(index).evaluate((control) => {
+            // Only an HTML element takes the focus
             if (control instanceof HTMLElement) {
               control.focus({ focusVisible: true, preventScroll: true })
             }

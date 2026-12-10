@@ -21,6 +21,7 @@ function accordionOfTwo(placesAfterPress: readonly number[]): {
     '<details name="steps"><summary>Your project</summary><p>Title</p></details>'
   document.body.replaceChildren(block)
   const second = block.querySelectorAll('summary')[1]
+  // A page without the second summary is a mistake the test must show
   if (!(second instanceof HTMLElement)) {
     throw new Error('The accordion has no second summary.')
   }
@@ -34,8 +35,12 @@ function accordionOfTwo(placesAfterPress: readonly number[]): {
     return new DOMRect(0, place - scrolled, 200, 44)
   })
   const scroller = document.scrollingElement ?? document.body
-  vi.spyOn(scroller, 'scrollBy').mockImplementation((options) => {
-    scrolls.push(typeof options === 'object' ? (options.top ?? 0) : 0)
+  vi.spyOn(scroller, 'scrollBy').mockImplementation((options: unknown) => {
+    const top =
+      typeof options === 'object' && options !== null && 'top' in options
+        ? Number(options.top)
+        : 0
+    scrolls.push(top)
   })
   return { block, second, scrolls }
 }
