@@ -58,7 +58,7 @@ notTheSameAs:
     difference: 'the shape that places colour stops along a line at an angle; interpolation is the rule for the colours between those stops'
   - entry: rgb-color
     difference: 'the red, green and blue way of writing one colour; sRGB is only one of the spaces in which a blend between two colours can be walked'
-usedFor: 'Gradients, backgrounds that blend two brand colours and mixed colour values all depend on it, because the same two end colours can give a dull, a bright or a rainbow-like middle depending on the space and the arc chosen. A designer states the method, often a perceptual space such as oklch with the shorter arc, so a ramp stays vivid, and changes the route only when the route is the point.'
+usedFor: 'Gradients, backgrounds that blend two brand colours and mixed colour values all depend on it, because the same two end colours can give a dull, a bright or a rainbow-like middle depending on the space and the arc chosen. A designer states the method, often a perceptual space such as oklch with the shorter arc, so a ramp stays vivid, and leaves it only when another route is wanted on purpose.'
 checks:
   - 'The midpoint of a blue to yellow ramp in srgb is a flat grey, and in oklch it keeps its colour.'
   - 'The method is written once for the whole gradient, after the direction, or as the first argument of color-mix().'
