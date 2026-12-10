@@ -252,7 +252,10 @@ test('on a phone the rows of the menu are targets that a finger presses over 44 
   ).toBeVisible()
 
   // Act
-  const areas = await measureHitAreas(menu)
+  // The test asks only whether each row is enough, as the sweep does: spread through cell by cell, the 214 rows took
+  // 9.2 s, a CPU four times slower ran out of the test's 30 s, and the window round each row's middle gives the same
+  // verdicts in 1.4 s (#622)
+  const areas = await measureHitAreas(menu, { stopWhenEnough: true })
 
   // Assert
   // The menu lists the page tree, so it holds a row for each entry

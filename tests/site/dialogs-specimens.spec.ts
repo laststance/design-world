@@ -884,7 +884,10 @@ test.describe('the modal bottom sheet', () => {
     // Act
     await dragVertically(page, handle, -300)
     await expect.poll(async () => (await boxOf(sheet)).y).toBeLessThan(40)
-    await dragVertically(page, handle, 500)
+    // Down past the middle between the half height (25 rem) and the bottom, so that the sheet closes by where it is let
+    // go: 500 px stopped nearer the half height, and the sheet closed only when the moves came fast enough to count as a
+    // flick (0.5 px a millisecond), which a loaded runner's moves were not, and it rightly rested at half height (#637)
+    await dragVertically(page, handle, 700)
 
     // Assert
     await expect(sheet).toBeHidden()
