@@ -178,8 +178,8 @@ The `entry` of a line of `notTheSameAs` is the id of another entry: the name of 
 
 **An other name of an entry is the name of another entry.**
 
-The A to Z index lists every title and every other name, so a name that is another entry's title, in any letters or as
-its plural, would lead a reader to two entries. A name leads to one entry. Read the sources: if the name belongs to the
+The A to Z index lists every title and every other name, so a name that is another entry's title, in any letters,
+spaces or hyphens or as its plural, would lead a reader to two entries. A name leads to one entry. Read the sources: if the name belongs to the
 other entry, remove it from `otherNames`, and where readers confuse the two, add a line for that entry under
 `notTheSameAs`.
 
@@ -188,7 +188,7 @@ other entry, remove it from `otherNames`, and where readers confuse the two, add
 **Two entries hold one other name or kind.**
 
 The A to Z index lists every other name and every kind as a pointer to its entry, so a name that two entries hold, in
-any letters or as its plural, leads a reader to both ("Label" of Form label and of Tag). A name leads to one entry. Read
+any letters, spaces or hyphens or as its plural, leads a reader to both ("Label" of Form label and of Tag). A name leads to one entry. Read
 the two entries' sources: keep the name on the entry whose sources call the thing by it, remove it from the other's
 `otherNames` or `kinds`, and where readers confuse the two, add a line for the first under the other's `notTheSameAs`.
 
@@ -196,8 +196,8 @@ the two entries' sources: keep the name on the entry whose sources call the thin
 
 **A kind of an entry is the name of another entry.**
 
-A kind points to its entry in the A to Z index, so a kind that is another entry's title, in any letters or as its
-plural, would lead a reader to two entries. Remove it from `kinds`, and where readers confuse the two entries, add a line
+A kind points to its entry in the A to Z index, so a kind that is another entry's title, in any letters, spaces or
+hyphens or as its plural, would lead a reader to two entries. Remove it from `kinds`, and where readers confuse the two entries, add a line
 for the other under `notTheSameAs`.
 
 ## Variants

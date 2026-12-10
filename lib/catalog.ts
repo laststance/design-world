@@ -1431,7 +1431,8 @@ function nameForms(name: string): string[] {
  * no spaces, hyphens or underscores, so that "Tool tip", "Menubar", "accent-color" and "Menus" are the titles Tooltip,
  * Menu bar, Accent color and Menu written another way.
  *
- * {@link alsoCalled} calls it for an entry's title and for each of its other names.
+ * {@link alsoCalled} calls it for an entry's title and for each of its other names, and {@link entriesByForm} for every
+ * name the rules of names compare.
  *
  * @param name - A title or an other name.
  * @returns One or two forms.
@@ -1506,7 +1507,8 @@ function namePlacesOf(entry: Entry): NamePlace[] {
 }
 
 /**
- * Reports a name that would lead a reader to two entries, in any letters or as its plural: the A to Z index lists every
+ * Reports a name that would lead a reader to two entries, in any letters, spaces or hyphens or as its plural
+ * ({@link spellingForms}): the A to Z index lists every
  * title, every other name and every kind, so one name in two places names two things. An other name that is another
  * entry's title is `DW1209` (the audit of version 1 found "Navigation bar", "Focus ring", "Floating toolbar" and
  * "Placeholder" twice each, issue #533), a name that two entries hold as an other name or a kind is `DW1210` ("Label" of
@@ -1549,8 +1551,8 @@ function checkNames(
 }
 
 /**
- * Indexes names by the forms they are compared by ({@link nameForms}): each form leads to every entry that holds a name
- * of that form, each entry once, in the order of the names.
+ * Indexes names by the forms they are compared by ({@link spellingForms}, so that "Tool tip" is the name Tooltip): each
+ * form leads to every entry that holds a name of that form, each entry once, in the order of the names.
  *
  * {@link checkNames} calls it once for the titles and once for the other names and kinds.
  *
@@ -1563,8 +1565,8 @@ function entriesByForm(
   const byForm = new Map<string, Entry[]>()
   // Each form of each name points to every entry that holds it
   for (const [name, entry] of named) {
-    // A name and its singular both lead to the entry
-    for (const form of nameForms(name)) {
+    // A name and its singular both lead to the entry, whatever its spaces and hyphens
+    for (const form of spellingForms(name)) {
       const holders = byForm.get(form) ?? []
       byForm.set(form, holders.includes(entry) ? holders : [...holders, entry])
     }
@@ -1585,7 +1587,7 @@ function otherEntryHolding(
   byForm: ReadonlyMap<string, readonly Entry[]>,
   place: NamePlace,
 ): Entry | undefined {
-  return nameForms(place.name)
+  return spellingForms(place.name)
     .flatMap((form) => byForm.get(form) ?? [])
     .find((holder) => holder.id !== place.entry.id)
 }

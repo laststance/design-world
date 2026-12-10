@@ -86,7 +86,10 @@ file.
   body of `<EntryPage />` only. The page is rendered from the frontmatter. The title is the entry's name and the
   description its one-sentence definition. The other keys:
   - `area`: the folder's name.
-  - `otherNames`: other names of the pattern.
+  - `otherNames`: other names of the pattern, each naming the whole thing; one that is only the title written another
+    way ("Menus" of Menu) stays a search keyword and no page shows it.
+  - `kinds`: the kinds or values of the thing that its sources name ("Multiply" of Blend mode), shown under "Kinds", kept
+    as search keywords and as pointers of the A to Z index; none by default.
   - `namesJa`: the names that Japanese pages write for it (`ドロワー`), each with the address of a Japanese page that
     holds it (`name` and `url`); none where no such page is known. The search puts the entry first for a name typed
     whole. A name is never made up (`DW3401` to `DW3403`).
@@ -98,7 +101,7 @@ file.
     (`DW1112`).
   - `checks`: at least three sentences that are true or false of the result, each written once.
   - `read`: sources to read. `see`: places to see the pattern in use; none by default.
-  - `search.keywords`: the words derived from `otherNames`, `namesJa`, `describedAs` and `describedAsJa`.
+  - `search.keywords`: the words derived from `otherNames`, `kinds`, `namesJa`, `describedAs` and `describedAsJa`.
     `pnpm keywords:fix` writes them.
   - Optional: `siteKinds` (any of `product-app`, `marketing-site`, `shop`, `editorial`, `portfolio`,
     `documentation`, each once), `platform` (`any`, `web`, `desktop`, `mobile` or `terminal`) and `tier` (`1` on

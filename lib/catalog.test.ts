@@ -961,6 +961,39 @@ test('fails on a kind that is the title of another entry, which the A to Z index
   )
 })
 
+test('fails on an other name that is the title of another entry with other spaces or hyphens, which a reader takes for the same name (DW1209)', () => {
+  // Arrange
+  const modalCalledDrawer: ContentFile = {
+    ...MODAL_FILE,
+    frontmatter: {
+      ...MODAL_FILE.frontmatter,
+      otherNames: ['Dra-wer'],
+      search: {
+        keywords: [
+          'dra-wer',
+          'popup',
+          'blocks',
+          'page',
+          '後ろを操作できなくする箱',
+          '真ん中に出る確認',
+        ],
+      },
+    },
+  }
+
+  // Act
+  const build = () =>
+    buildCatalog({
+      contentFiles: [...INDEX_FILES, DRAWER_FILE, modalCalledDrawer],
+      variantFiles: [],
+    })
+
+  // Assert
+  expect(build).toThrow(
+    '- content/atlas/components/modal.mdx, otherNames[0]: "Dra-wer" is the name of the entry Drawer (content/atlas/components/drawer.mdx): a name leads to one entry, so remove it here, or name that entry under notTheSameAs. (DW1209)',
+  )
+})
+
 test('builds an entry whose other name is its own title in other letters, which leads to no other entry', () => {
   // Arrange
   const drawerCalledDrawers: ContentFile = {

@@ -2551,7 +2551,7 @@ name or two at most. Write from the facts of the thing (its other sources and it
 sentence, and reword a run of common words that happens to match too.
 
 And one of names: **a name leads to one thing**. An other name ("Also called") is never the name of another entry, in
-any letters or as its plural (`DW1209`, `lib/catalog.test.ts`): the A to Z index lists every title and every other name,
+any letters, spaces or hyphens or as its plural (`DW1209`, `lib/catalog.test.ts`): the A to Z index lists every title and every other name,
 so "Navigation bar" under Bottom navigation led a reader to two entries. Where two entries share a name in their sources
 (Material Design 3 calls its bottom bar a navigation bar), the name stays with the entry whose title it is, and each
 entry names the other under "Not the same as". The five other names that #534 named as a zone, a use or a tool of their
@@ -2562,7 +2562,7 @@ source's own list of "also called" holds it, and it stands in the entry's text o
 names left 85 entries). A kind or a value of the thing names some of it and never all ("Multiply" and "Screen" of
 Blend mode, "Ordered List" of List, "Kebab menu" of The three dots): it stands under **Kinds** (`kinds`), plain text
 beside "Also called" on the page and a line of its own in the Markdown copy, and it stays a search keyword and a pointer
-of the A to Z index, because a reader who knows only the kind still finds the entry (64 names of 35 entries). A name
+of the A to Z index, because a reader who knows only the kind still finds the entry (63 names of 34 entries). A name
 that is only the title written another way, its plural or other spaces, hyphens or letters ("Menus" of Menu, "Tool
 tip" of Tooltip, `accent-color` of Accent color), says nothing new: it stays a search keyword, and neither the page, nor
 its copy, nor the search's preview, nor the A to Z index shows it (`alsoCalled` in `lib/catalog.ts`). One name leads to

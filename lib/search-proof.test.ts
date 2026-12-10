@@ -470,12 +470,13 @@ test('the questions that the proof’s checks flag are the ones listed as awaiti
   expect(flagged).toEqual(FLAGGED_AND_AWAITING_REPLACEMENT)
 })
 
-test('no question of the search proof is only the name of an entry or one of its other names', () => {
+test('no question of the search proof is only the name of an entry, one of its other names or one of its kinds', () => {
   // Arrange
   const catalog = catalogOnce()
   const names = catalog.entries.flatMap((entry) => [
     entry.title,
     ...entry.otherNames,
+    ...(entry.kinds ?? []),
   ])
 
   // Act

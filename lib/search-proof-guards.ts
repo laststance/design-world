@@ -108,13 +108,15 @@ function holdsRun(words: readonly string[], run: readonly string[]): boolean {
 }
 
 /**
- * Names an entry goes by in Latin letters: its title and its other names.
+ * Names an entry goes by in Latin letters: its title, its other names and its kinds, each of which leads a reader to it.
  *
  * @param entry - The entry.
  * @returns The names, the title first.
  */
-function latinNamesOf(entry: Pick<Entry, 'title' | 'otherNames'>): string[] {
-  return [entry.title, ...entry.otherNames]
+function latinNamesOf(
+  entry: Pick<Entry, 'title' | 'otherNames' | 'kinds'>,
+): string[] {
+  return [entry.title, ...entry.otherNames, ...(entry.kinds ?? [])]
 }
 
 /**

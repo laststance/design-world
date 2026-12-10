@@ -371,13 +371,13 @@ function escapeRegExp(text: string): string {
 
 /**
  * Finds the first occurrence of {@link RETIRED_WORD} in a Used for text that does not stand inside one of the entry's
- * own names (its `title` or `otherNames`, matched case-insensitively as whole words, singular or plural).
+ * own names (its `title`, `otherNames` or `kinds`, matched case-insensitively as whole words, singular or plural).
  *
  * {@link TERM_PAGE} calls it so that an entry whose real UI name contains the word ("Prompt input", "Rating prompt")
  * can name itself while every other occurrence of the word is still refused.
  *
  * @param text - The entry's `usedFor` text.
- * @param ownNames - The entry's `title` and `otherNames`.
+ * @param ownNames - The entry's `title`, `otherNames` and `kinds`.
  * @returns The disallowed word as the text writes it, or `undefined` when every occurrence stands inside an own name.
  */
 function retiredWordOutsideNames(
@@ -404,7 +404,7 @@ function retiredWordOutsideNames(
 /**
  * An entry's Used for: where the thing is usually used and the job it does there, in 2 to 4 sentences of 200 to 400
  * characters, written in the site's own words. {@link TERM_PAGE} also refuses the word the site retired on 2026-12-05
- * ({@link RETIRED_WORD}) everywhere outside the entry's own `title` and `otherNames`.
+ * ({@link RETIRED_WORD}) everywhere outside the entry's own `title`, `otherNames` and `kinds`.
  *
  * {@link TERM_KEYS} declares it as `usedFor`. A text that breaks the rule reports `DW1112`, once for each part it breaks,
  * each saying what is wrong and what to do.

@@ -575,7 +575,12 @@ test('no question of the development set repeats four words or eight Japanese ch
         return []
       }
       const texts = textsOfEntry(entry, shownVariantsOf(catalog, entry))
-      const names = [entry.title, entry.id, ...entry.otherNames]
+      const names = [
+        entry.title,
+        entry.id,
+        ...entry.otherNames,
+        ...(entry.kinds ?? []),
+      ]
       return [
         ...(copiedRun(question.question, question.language, texts) === undefined
           ? []
