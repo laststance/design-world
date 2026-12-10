@@ -220,7 +220,13 @@ test('lists each kind of an entry under its own letter as a pointer to the entry
   const catalog = buildCatalog({
     contentFiles: [
       ...INDEX_FILES,
-      entryFile('drawer', 'Drawer', 'components', ['side panel'], ['Push drawer']),
+      entryFile(
+        'drawer',
+        'Drawer',
+        'components',
+        ['side panel'],
+        ['Push drawer'],
+      ),
     ],
     variantFiles: [],
   })

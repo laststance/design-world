@@ -12,9 +12,9 @@ import {
   specimenAddress,
   stillAddress,
   variantDataAddress,
-} from '../../lib/catalog.ts'
-import type { Catalog } from '../../lib/catalog.ts'
-import { vercelSourcesMayMatchOneAddress } from '../../lib/host-headers.ts'
+} from './catalog.ts'
+import type { Catalog } from './catalog.ts'
+import { vercelSourcesMayMatchOneAddress } from './host-headers.ts'
 
 /** A redirect of vercel.json, as far as these tests read it. */
 const REDIRECT = z.object({
@@ -28,7 +28,7 @@ const REDIRECTS = z
   .object({ redirects: z.array(REDIRECT) })
   .parse(
     JSON.parse(
-      readFileSync(new URL('../../vercel.json', import.meta.url), 'utf8'),
+      readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'),
     ),
   ).redirects
 

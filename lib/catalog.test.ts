@@ -2611,9 +2611,13 @@ test('finds the entries a name leads to: a title, one of the other names or one 
   })
 
   // Act
-  const found = ['Drawer', ' side panel ', 'DIALOG', 'push drawer', 'sheet'].map(
-    (name) => entriesNamed(catalog, name).map(({ id }) => id),
-  )
+  const found = [
+    'Drawer',
+    ' side panel ',
+    'DIALOG',
+    'push drawer',
+    'sheet',
+  ].map((name) => entriesNamed(catalog, name).map(({ id }) => id))
 
   // Assert
   expect(found).toEqual([['drawer'], ['drawer'], ['modal'], ['drawer'], []])
