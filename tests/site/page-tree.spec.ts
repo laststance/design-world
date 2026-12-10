@@ -1139,91 +1139,83 @@ for (const { width, height } of [
 }
 
 /**
- * Reads the rows of a tree that the foot of its stuck names crosses through their words, as a reader would see them: the
- * names stuck at the top of the box that scrolls the tree are those whose top stands at their own `top` from the box's
- * top, and their foot is the lowest of them. A row's words are its text's box (a group's name holds them in its first
- * part). Runs in the page.
- *
- * @param scroller - The box that scrolls the tree.
- * @returns The words of the drawn rows that the foot crosses, and how many rows it crosses that are not drawn.
- */
-function rowsCrossedByTheNames(scroller: Element): {
-  drawn: string[]
-  hidden: number
-} {
-  const top = scroller.getBoundingClientRect().top
-  const names = [
-    ...scroller.querySelectorAll<HTMLElement>(
-      '[data-blume-nav-tree] details[open] > summary.blume-nav-summary',
-    ),
-  ].filter((name) => {
-    const style = getComputedStyle(name)
-    const box = name.getBoundingClientRect()
-    return (
-      style.position === 'sticky' &&
-      box.height > 0 &&
-      Math.abs(box.top - top - Number.parseFloat(style.top)) < 0.5
-    )
-  })
-  const foot = Math.max(
-    top,
-    ...names.map((name) => name.getBoundingClientRect().bottom),
-  )
-  const crossed = [
-    ...scroller.querySelectorAll<HTMLElement>(
-      '[data-blume-nav-tree] a.blume-nav-link, [data-blume-nav-tree] summary.blume-nav-summary',
-    ),
-  ].filter((row) => {
-    const words = row.tagName === 'SUMMARY' ? row.firstElementChild : row
-    const range = document.createRange()
-    range.selectNodeContents(words ?? row)
-    const box = range.getBoundingClientRect()
-    return (
-      !names.includes(row) &&
-      box.height > 0 &&
-      box.top < foot - 0.5 &&
-      box.bottom > foot + 0.5
-    )
-  })
-  return {
-    drawn: crossed
-      .filter((row) => getComputedStyle(row).opacity !== '0')
-      .map((row) => (row.textContent ?? '').trim()),
-    hidden: crossed.filter((row) => getComputedStyle(row).opacity === '0')
-      .length,
-  }
-}
-
-/**
- * Scrolls the box that scrolls a tree by a number of pixels and waits for the frame after the scroll, by which the page
- * has marked the rows its names cut. Runs in the page.
+ * Scrolls the box that scrolls a tree by a number of pixels and reads, in the first frame after the scroll and before any
+ * script of that frame runs, the rows that the foot of its stuck names crosses through their words, as a reader would see
+ * them in that frame. A script that answered the scroll by hiding such a row ran later in the frame, or a frame later
+ * where the browser scrolled on its own (`pr564-mi-102`: each row was drawn cut for a frame under a wheel), so what this
+ * reads is what the browser itself decided for the frame of the scroll. The names stuck at the top of the box are those
+ * whose top stands at their own `top` from the box's top, and their foot is the lowest of them. A row's words are its
+ * text's box (a group's name holds them in its first part). Runs in the page.
  *
  * @param scroller - The box that scrolls the tree.
  * @param by - How far to scroll it.
+ * @returns The words of the drawn rows that the foot crosses, and how many rows it crosses that are not drawn.
  */
-async function scrollTreeBy(scroller: Element, by: number): Promise<void> {
-  await new Promise<void>((resolve) => {
-    scroller.addEventListener(
-      'scroll',
-      () => {
-        requestAnimationFrame(() => {
-          requestAnimationFrame(() => {
-            resolve()
-          })
-        })
-      },
-      { once: true },
+async function rowsCrossedInTheFrameAfterAScroll(
+  scroller: Element,
+  by: number,
+): Promise<{ drawn: string[]; hidden: number }> {
+  const readRows = (): { drawn: string[]; hidden: number } => {
+    const top = scroller.getBoundingClientRect().top
+    const names = [
+      ...scroller.querySelectorAll<HTMLElement>(
+        '[data-blume-nav-tree] details[open] > summary.blume-nav-summary',
+      ),
+    ].filter((name) => {
+      const style = getComputedStyle(name)
+      const box = name.getBoundingClientRect()
+      return (
+        style.position === 'sticky' &&
+        box.height > 0 &&
+        Math.abs(box.top - top - Number.parseFloat(style.top)) < 0.5
+      )
+    })
+    const foot = Math.max(
+      top,
+      ...names.map((name) => name.getBoundingClientRect().bottom),
     )
-    scroller.scrollBy(0, by)
-  })
+    const crossed = [
+      ...scroller.querySelectorAll<HTMLElement>(
+        '[data-blume-nav-tree] a.blume-nav-link, [data-blume-nav-tree] summary.blume-nav-summary',
+      ),
+    ].filter((row) => {
+      const words = row.tagName === 'SUMMARY' ? row.firstElementChild : row
+      const range = document.createRange()
+      range.selectNodeContents(words ?? row)
+      const box = range.getBoundingClientRect()
+      return (
+        !names.includes(row) &&
+        box.height > 0 &&
+        box.top < foot - 0.5 &&
+        box.bottom > foot + 0.5
+      )
+    })
+    return {
+      drawn: crossed
+        .filter((row) => getComputedStyle(row).opacity !== '0')
+        .map((row) => (row.textContent ?? '').trim()),
+      hidden: crossed.filter((row) => getComputedStyle(row).opacity === '0')
+        .length,
+    }
+  }
+  // Asked for before the scroll, so that it runs first among the callbacks of the next frame
+  const reading = new Promise<{ drawn: string[]; hidden: number }>(
+    (resolve) => {
+      requestAnimationFrame(() => {
+        resolve(readRows())
+      })
+    },
+  )
+  scroller.scrollBy(0, by)
+  return reading
 }
 
-// protects=no row of the sidebar is cut through its letters under the stuck names of the Atlas and its area, however far
-// it is scrolled (v1-dr-12, #526: "Comment" under "Components" in Chromium and WebKit); fails_when=a row whose words the
-// names' foot crosses is drawn, at any of the places a scroll can stop within two rows; no_claim=the menu below 64rem,
-// which the next test reads
+// protects=no row of the sidebar is drawn cut through its letters under the stuck names of the Atlas and its area, in any
+// frame of a scroll (v1-dr-12, #526: "Comment" under "Components"; pr564-mi-102: each row drawn cut for the frame of the
+// scroll, then gone); fails_when=a row whose words the names' foot crosses is drawn in the frame after a scroll, at any of
+// the places a scroll can stop within two rows; no_claim=the menu below 64rem, which the next test reads
 test(
-  'the sidebar shows no row cut through its words under the stuck names of the Atlas and Components, wherever a scroll stops',
+  'the sidebar draws no row cut through its words under the stuck names of the Atlas and Components, in the very frame of a scroll',
   { tag: '@desktop' },
   async ({ page }) => {
     // Arrange
@@ -1238,8 +1230,7 @@ test(
     const steps: { drawn: string[]; hidden: number }[] = []
     // Two rows' height in steps of 3px: every way a row can stand under the names' foot
     for (let step = 0; step < 28; step += 1) {
-      await panel.evaluate(scrollTreeBy, 3)
-      steps.push(await panel.evaluate(rowsCrossedByTheNames))
+      steps.push(await panel.evaluate(rowsCrossedInTheFrameAfterAScroll, 3))
     }
 
     // Assert
@@ -1249,9 +1240,10 @@ test(
   },
 )
 
-// protects=no row of the phone's menu is cut through its letters under its stuck names (v1-dr-12, #526); fails_when=a
-// row whose words the names' foot crosses is drawn in the menu's tree; no_claim=the sidebar, which the test above reads
-test('at 390px the menu’s tree shows no row cut through its words under the stuck names of the Atlas and Components, wherever a scroll stops', async ({
+// protects=no row of the phone's menu is drawn cut through its letters under its stuck names, in any frame of a scroll
+// (v1-dr-12, #526; pr564-mi-102); fails_when=a row whose words the names' foot crosses is drawn in the menu's tree in the
+// frame after a scroll; no_claim=the sidebar, which the test above reads
+test('at 390px the menu’s tree draws no row cut through its words under the stuck names of the Atlas and Components, in the very frame of a scroll', async ({
   page,
 }) => {
   // Arrange
@@ -1267,8 +1259,7 @@ test('at 390px the menu’s tree shows no row cut through its words under the st
   const steps: { drawn: string[]; hidden: number }[] = []
   // Two rows' height in steps of 3px: every way a row can stand under the names' foot
   for (let step = 0; step < 34; step += 1) {
-    await tree.evaluate(scrollTreeBy, 3)
-    steps.push(await tree.evaluate(rowsCrossedByTheNames))
+    steps.push(await tree.evaluate(rowsCrossedInTheFrameAfterAScroll, 3))
   }
 
   // Assert
@@ -1276,3 +1267,107 @@ test('at 390px the menu’s tree shows no row cut through its words under the st
   // The scroll stopped where the names' foot crossed a row's words, and that row was not drawn
   expect(steps.some(({ hidden }) => hidden > 0)).toBe(true)
 })
+
+/**
+ * Scrolls a tree so that a row lies with the top half of its height under the foot of the two stuck names, where it is
+ * not drawn and leaves an empty band under them, and says where the middle of that band is. Runs in the page.
+ *
+ * @param scroller - The box that scrolls the tree.
+ * @param label - The words of a row of the area that holds the page.
+ * @returns The middle of the empty band under the names, in the window.
+ * @throws When the tree has no such row.
+ */
+function middleOfTheBandAbove(
+  scroller: Element,
+  label: string,
+): { x: number; y: number } {
+  const row = [
+    ...scroller.querySelectorAll<HTMLElement>(
+      'details details a.blume-nav-link',
+    ),
+  ].find((link) => (link.textContent ?? '').trim() === label)
+  // A tree without the row has no band to press
+  if (row === undefined) {
+    throw new Error(`The tree has no row "${label}"`)
+  }
+  const names = [
+    ...scroller.querySelectorAll<HTMLElement>(
+      'details[open] > summary.blume-nav-summary',
+    ),
+  ]
+  const foot = Math.max(
+    ...names.map(
+      (name) =>
+        Number.parseFloat(getComputedStyle(name).top) + name.offsetHeight,
+    ),
+  )
+  const height = row.getBoundingClientRect().height
+  scroller.scrollBy(
+    0,
+    row.getBoundingClientRect().top -
+      (scroller.getBoundingClientRect().top + foot) +
+      height / 2,
+  )
+  const { left, width, bottom } = row.getBoundingClientRect()
+  return {
+    x: left + width / 2,
+    y: (scroller.getBoundingClientRect().top + foot + bottom) / 2,
+  }
+}
+
+// protects=the empty band under the tree's stuck names takes no press (pr564-mi-103: a press under "Atlas" opened the
+// Atlas, a page whose row the reader could not see; pr564-wd-103: a hand showed over the band); fails_when=a press on the
+// band reaches the hidden row or any other link or group name, or the pointer shows a hand there; no_claim=the rows that
+// are drawn, whose hit areas the test of the rows' targets reads
+for (const screen of [
+  { name: 'the sidebar at 1280px', width: 1280, height: 720, menu: false },
+  { name: 'the menu at 390px', width: 390, height: 844, menu: true },
+]) {
+  test(`in ${screen.name} a press on the empty band under the stuck names opens nothing`, async ({
+    page,
+    hasTouch,
+  }) => {
+    // Arrange
+    await page.setViewportSize({ width: screen.width, height: screen.height })
+    await page.goto('/atlas/components/data-grid')
+    // The menu below 64rem holds the tree there
+    if (screen.menu) {
+      await page.getByRole('button', { name: 'Menu' }).click()
+    }
+    const scroller = page.locator(
+      screen.menu ? '#blume-nav-drawer [data-menu-tree]' : '#blume-nav-drawer',
+    )
+    await expect(
+      visibleTreeOf(page).locator('a[aria-current="page"]'),
+    ).toBeVisible()
+    const band = await scroller.evaluate(middleOfTheBandAbove, 'Drawer')
+    await page.evaluate(() => {
+      document.addEventListener(
+        'click',
+        (event) => {
+          const target = event.target instanceof Element ? event.target : null
+          Reflect.set(window, 'pressedOn', {
+            control: target?.closest('a, summary')?.textContent?.trim() ?? null,
+            cursor: target === null ? null : getComputedStyle(target).cursor,
+          })
+        },
+        { capture: true, once: true },
+      )
+    })
+
+    // Act
+    // A finger taps where a touch screen is the pointer, a mouse presses elsewhere
+    if (hasTouch) {
+      await page.touchscreen.tap(band.x, band.y)
+    } else {
+      await page.mouse.click(band.x, band.y)
+    }
+    const pressedOn = await page.evaluate(() =>
+      Reflect.get(window, 'pressedOn'),
+    )
+
+    // Assert
+    expect(pressedOn).toEqual({ control: null, cursor: 'auto' })
+    expect(new URL(page.url()).pathname).toBe('/atlas/components/data-grid')
+  })
+}

@@ -8,11 +8,12 @@
     <section class="cell wide">
       <h2 class="state">Rest</h2>
       <p class="note">
-        Press the settings button: a card floats above the bar, on its faint
-        picture, with every setting in one view, as switches, sliders and
-        buttons by section. Changes apply as they are made, and the card stays
-        open for the next one. The button again, Escape or a press outside the
-        card folds it, and the focus goes back to the button. Stop ends the
+        Press the settings button: a card floats above the bar, over the page,
+        with every setting in one view, as switches, sliders and buttons by
+        section; where the window has too little room for all of them, the card
+        scrolls inside itself. Changes apply as they are made, and the card
+        stays open for the next one. The button again, Escape or a press outside
+        the card folds it, and the focus goes back to the button. Stop ends the
         session and becomes Start; the transcript button shows the last lines
         under the bar.
       </p>
@@ -71,64 +72,7 @@
           </button>
           <div class="stopstate" id="stop-rest" popover="manual"></div>
         </div>
-        <div class="surface card wide2 ghost" inert aria-hidden="true">
-          <div class="sh card-title">Settings</div>
-          <div class="cols">
-            <div class="sc">
-              <div class="sh">Transcript</div>
-              <label class="row"
-                ><span>Show transcript</span
-                ><input
-                  class="swt"
-                  type="checkbox"
-                  role="switch"
-                  checked /></label
-              ><label class="row"
-                ><span>Fold long lines</span
-                ><input
-                  class="swt"
-                  type="checkbox"
-                  role="switch"
-                  checked /></label
-              ><label class="row sl"
-                ><span>Text size</span
-                ><input type="range" min="0" max="100" value="40" /></label
-              ><label class="row sl"
-                ><span>Background opacity</span
-                ><input type="range" min="0" max="100" value="90" /></label
-              ><button class="row" type="button">Reset position</button>
-            </div>
-            <div class="sc">
-              <div class="sh">Bar</div>
-              <label class="row"
-                ><span>Flash on update</span
-                ><input
-                  class="swt"
-                  type="checkbox"
-                  role="switch"
-                  checked /></label
-              ><label class="row sl"
-                ><span>Background opacity</span
-                ><input type="range" min="0" max="100" value="45" /></label
-              ><button class="row" type="button">Reset position</button>
-              <div class="sh">Confirm</div>
-              <label class="row"
-                ><span>Sound on confirm</span
-                ><input class="swt" type="checkbox" role="switch" checked
-              /></label>
-              <div class="sh">General</div>
-              <label class="row"
-                ><span
-                  >Stop shortcut <span class="keys">Ctrl+Opt+Cmd+S</span></span
-                ><input
-                  class="swt"
-                  type="checkbox"
-                  role="switch"
-                  checked /></label
-              ><button class="row" type="button">Quit Cueboard</button>
-            </div>
-          </div>
-        </div>
+        <div class="surface card wide2 room" aria-hidden="true"></div>
         <div
           class="surface card wide2"
           id="settings-card"
@@ -735,14 +679,10 @@
       linear-gradient(#cfd8e3, #cfd8e3) 16px 84px / 76% 10px no-repeat,
       linear-gradient(#3b5b86, #243a5a);
   }
+  /* The live stage draws no lines of its own: the room above its bar is the page (below) */
   .sp .stage.rest {
     align-content: start;
-  }
-  /* A window wide enough shows the lines of the page above the card; a narrow one gives the room to the card */
-  @media (min-width: 40rem) {
-    .sp .stage.rest {
-      padding-top: 7rem;
-    }
+    background: linear-gradient(#3b5b86, #243a5a);
   }
   .sp .stage.short {
     min-height: 9rem;
@@ -983,33 +923,54 @@
     padding: 0 8px 8px;
     border: 1px solid rgba(255, 255, 255, 0.35);
     border-radius: 17px;
-    background: rgba(24, 26, 34, 0.97);
+    background: #181a22;
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
     overflow-wrap: normal;
   }
-  /* Folded, its place holds a faint picture of it, so that opening it moves nothing and the still shows it: a copy
-     that no key or press reaches (inert) and a screen reader does not read */
-  .sp .surface.ghost {
-    border-style: dashed;
+  /* Folded, its place is the page the bar floats over: the lines of a page, as wide as the surface, that a screen reader
+     does not read. Nothing of it looks like a setting, as the Folded cell shows none (issue #573: a faint copy of the
+     surface read as a disabled card). It holds no copy of the surface: the surface stands in the window by its bar
+     (below), and the room only puts the bar where a press on it has room above */
+  .sp .surface.room {
+    height: 6rem;
+    border-color: transparent;
+    border-radius: 0;
+    background:
+      linear-gradient(#e9eef5, #e9eef5) 8px 0 / 55% 14px no-repeat,
+      repeating-linear-gradient(
+          rgba(207, 216, 227, 0.5) 0 10px,
+          transparent 10px 100px
+        )
+        8px 28px / 80% calc(100% - 44px) no-repeat,
+      repeating-linear-gradient(
+          rgba(207, 216, 227, 0.5) 0 10px,
+          transparent 10px 100px
+        )
+        8px 48px / 74% calc(100% - 64px) no-repeat,
+      repeating-linear-gradient(
+          rgba(207, 216, 227, 0.5) 0 10px,
+          transparent 10px 100px
+        )
+        8px 68px / 46% calc(100% - 84px) no-repeat;
     box-shadow: none;
   }
-  .sp .surface.ghost > * {
-    opacity: 0.4;
-  }
-  /* While the surface is open its picture is not drawn; it stays visible to the anchor, which hides a box whose anchor
-     is hidden */
-  .sp .stage:has(> .surface:popover-open) > .ghost {
-    opacity: 0;
+  /* A window wide enough holds the whole surface above the bar: the room stands the bar low enough for it, and still in
+     the first view of the stage's 576 px window */
+  @media (min-width: 40rem) {
+    .sp .surface.room {
+      height: 17.5rem;
+    }
   }
   /* The surface itself is a popover (issue #496): the settings button opens it, and Escape, a press outside it or the
-     button again folds it and puts the focus back on the button, with no script. Where the browser cannot place it by
-     its picture (below) it stands in the middle of the window */
+     button again folds it, with no script of its own (the specimen host gives the focus back to the button). It stands
+     in the window, never past its edge: where the browser cannot place it by the bar (below) it stands in the middle */
   .sp .surface[popover] {
     position: fixed;
     inset: 0;
     margin: auto;
     max-height: calc(100dvh - 32px);
     overflow: auto;
+    overscroll-behavior: contain;
     color: #f5f5f5;
     opacity: 1;
     transform: none;
@@ -1232,21 +1193,47 @@
     min-height: 44px;
   }
 
-  /* A browser that places a box by an anchor stands the surface on its picture, as wide as it */
+  /* A browser that places a box by an anchor stands the surface above the bar, as wide as its room, and inside the window
+     wherever the reader has scrolled the bar to (issue #573: its head stood above the window). The options go in order,
+     the first that the window holds whole: above the bar, below it, then shorter and scrolling inside itself above the
+     bar or below it where either side has 15rem, and last above it whatever room it has. The order alone chooses, so
+     that every engine chooses alike (one engine has no position-try-order and squeezed the card into a sliver above
+     a bar near the window's top) */
+  @position-try --settings-card-short-above {
+    position-area: top;
+    max-height: calc(100% - 20px);
+    min-height: 15rem;
+    margin: 8px 0 12px;
+  }
+  @position-try --settings-card-short-below {
+    position-area: bottom;
+    max-height: calc(100% - 20px);
+    min-height: 15rem;
+    margin: 12px 0 8px;
+  }
+  @position-try --settings-card-shortest-above {
+    position-area: top;
+    max-height: calc(100% - 20px);
+    margin: 8px 0 12px;
+  }
   @supports (anchor-name: --settings-card) {
-    .sp .surface.ghost {
+    .sp .stage.rest > .hudbar {
+      anchor-name: --settings-card-bar;
+    }
+    .sp .surface.room {
       anchor-name: --settings-card;
     }
     .sp .surface[popover] {
-      position: absolute;
-      position-anchor: --settings-card;
+      position-anchor: --settings-card-bar;
+      position-area: top;
+      position-try-fallbacks:
+        flip-block, --settings-card-short-above, --settings-card-short-below,
+        --settings-card-shortest-above;
+      justify-self: anchor-center;
       inset: auto;
-      top: anchor(top);
-      left: anchor(left);
-      width: anchor-size(width);
+      width: anchor-size(--settings-card width);
       max-height: none;
-      margin: 0;
-      overflow: visible;
+      margin: 8px 0 12px;
     }
   }
 </style>

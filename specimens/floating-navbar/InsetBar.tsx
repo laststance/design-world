@@ -1,6 +1,6 @@
 import { Button } from '@base-ui/react/button'
-import { useEffect, useId, useState } from 'react'
-import type { KeyboardEvent, ReactElement } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
+import type { KeyboardEvent, MouseEvent, ReactElement } from 'react'
 
 import { isEscapeOfPage } from '../escape-key.ts'
 import { AppScreen } from '../shared/AppScreen.tsx'
@@ -33,7 +33,8 @@ import { StateKey } from './StateKey.tsx'
  * picture. Where the bar itself is narrower than 46rem (736px; the screen's rail and the frame's sides come off the
  * window, so the window's own width would fold it too late) the links fold into one Menu button that opens a sheet of
  * the same material. Where the bar is narrower than 30rem it has no room for its main action either, and the sheet ends
- * with "Get Cindermoth" as its last row, so that a phone reader can reach it.
+ * with "Get Cindermoth" as its last row, so that a phone reader can reach it. A row of the sheet closes it and gives the
+ * focus back to the Menu button.
  *
  * Loaded through the specimen registry by the specimen host, on the specimen page of
  * `floating-navbar--inset-blurred-bar`.
@@ -52,6 +53,7 @@ export default function InsetBar({
   const [hasScrolled, setHasScrolled] = useState(false)
   const [isSheetOpen, setIsSheetOpen] = useState(false)
   const sheetId = useId()
+  const menuButtonRef = useRef<HTMLButtonElement>(null)
 
   // The bar's ground changes once content lies under it. The page scrolls inside the screen's main area, and a scroll
   // does not bubble, so the listener takes it in the capture phase from whichever area scrolls
@@ -70,6 +72,14 @@ export default function InsetBar({
       document.removeEventListener('scroll', update, true)
     }
   }, [])
+
+  // A row of the sheet leads nowhere in a picture of a site, and goes with the sheet it closes: the focus goes back to
+  // the Menu button, never to the page body (a jump to the article would take the focus off the button again)
+  const closeSheetFromRow = (event: MouseEvent<HTMLAnchorElement>): void => {
+    event.preventDefault()
+    setIsSheetOpen(false)
+    menuButtonRef.current?.focus()
+  }
 
   const closeSheetOnEscape = (event: KeyboardEvent<HTMLElement>): void => {
     // Only an Escape of the page, with a sheet to close, is the sheet's
@@ -139,6 +149,7 @@ export default function InsetBar({
                     onClick={() => {
                       setIsSheetOpen((current) => !current)
                     }}
+                    ref={menuButtonRef}
                   >
                     <span className={GIVE_CLASS}>Menu</span>
                   </Button>
@@ -156,9 +167,7 @@ export default function InsetBar({
                   className={SHEET_LINK_CLASS}
                   href="#article"
                   key={destination.id}
-                  onClick={() => {
-                    setIsSheetOpen(false)
-                  }}
+                  onClick={closeSheetFromRow}
                 >
                   {destination.title}
                 </a>
@@ -168,9 +177,7 @@ export default function InsetBar({
                   className={SHEET_LINK_CLASS}
                   href="#article"
                   key={name}
-                  onClick={() => {
-                    setIsSheetOpen(false)
-                  }}
+                  onClick={closeSheetFromRow}
                 >
                   {name}
                 </a>
@@ -178,9 +185,7 @@ export default function InsetBar({
               <a
                 className={SHEET_LINK_CLASS}
                 href="#article"
-                onClick={() => {
-                  setIsSheetOpen(false)
-                }}
+                onClick={closeSheetFromRow}
               >
                 Contact us
               </a>
@@ -188,9 +193,7 @@ export default function InsetBar({
               <a
                 className={SHEET_MAIN_CLASS}
                 href="#article"
-                onClick={() => {
-                  setIsSheetOpen(false)
-                }}
+                onClick={closeSheetFromRow}
               >
                 Get Cindermoth
               </a>

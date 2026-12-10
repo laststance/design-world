@@ -7,16 +7,19 @@ import { readPresses } from './specimen-presses.ts'
 import type { PressMode } from './specimen-presses.ts'
 
 /**
- * A press leaves the page where it is, and throws nothing from under the pointer (`DESIGN.md`, "Specimens", the rules "A
- * link that leads inside a specimen does not scroll the page" and "A press moves nothing under the pointer"). Each test
+ * A press leaves the page where it is, throws nothing from under the pointer, and leaves the focus on a control
+ * (`DESIGN.md`, "Specimens", the rules "A link that leads inside a specimen does not scroll the page", "A press moves
+ * nothing under the pointer" and "Focus never falls to the page body"). Each test
  * opens every specimen page of a part and presses every shown link to a place of the page and every shown button,
  * summary and field (a hidden check box or radio through the chip that draws it, each choice on the choices the page
  * arrived with: the review of #566 found a Filter chip that moved 72px, `pr566-dr-101`), brought to the middle of the
  * window first: by a mouse in a laptop's window and by a finger in a phone's. A link may move 40px; a control that stays may move 8px, or up to 40px while the point of the press still
  * lies inside it, and the window may scroll 40px; no other control that takes something away (remove, delete, trash,
- * discard, clear, erase, archive) may lie under the point 100ms later. The reviews of #242, #264, #265, #279, #306 and
- * #318 found the faults page by page (`pr242-vl-104`, `pr265-wd-104`, `pr306-wd-102`, `pr279-wd-101`, `pr318-wd-102`,
- * `pr306-wd-101`, `pr265-wd-105`); this reads every page for them.
+ * discard, clear, erase, archive) may lie under the point 100ms later; and a link or a control that its press takes
+ * away (closed, removed, hidden, made `inert`) leaves the focus on another control, never on the page body. The reviews
+ * of #242, #264, #265, #279, #306 and #318 found the faults page by page (`pr242-vl-104`, `pr265-wd-104`, `pr306-wd-102`,
+ * `pr279-wd-101`, `pr318-wd-102`, `pr306-wd-101`, `pr265-wd-105`), and the review of #562 and #563 the focus that fell
+ * (`pr562-dr-101`, `pr563-dr-106`, `pr563-dr-104`; issue #574); this reads every page for them.
  */
 
 /** The specimens' pages, from the build's own files, so that a specimen is under the rule from the build that first writes it. */
@@ -69,9 +72,9 @@ test.describe('with a mouse in a laptop window', () => {
   test.use({ viewport: LAPTOP_WINDOW })
   // One test for each part of the specimens, so that the parts run side by side
   for (const part of pagesInParts(SPECIMEN_PAGES)) {
-    // protects=a press by a mouse leaves the pressed link or control, the window and the point of the press where they were; fails_when=a link scrolls the window, a button inserts a line above itself or sends the focus far, or a removal slides another destructive control under the pointer; no_claim=the controls that only appear after a press (menu items, a dialog's buttons)
+    // protects=a press by a mouse leaves the pressed link or control, the window and the point of the press where they were, and a control that takes itself away hands the focus on; fails_when=a link scrolls the window, a button inserts a line above itself or sends the focus far, a removal slides another destructive control under the pointer, or a control that its press takes away leaves the focus on the page body; no_claim=the controls that only appear after a press (menu items, a dialog's buttons)
     test(
-      `no press by a mouse throws a link, a control or the window from under the pointer at 1280 px (${part.name})`,
+      `no press by a mouse throws a link, a control or the window from under the pointer, or drops the focus to the page body, at 1280 px (${part.name})`,
       { tag: '@desktop' },
       async ({ page }) => {
         // Arrange
@@ -98,9 +101,9 @@ test.describe('with a finger in a phone window', () => {
   test.use({ viewport: PHONE_WINDOW, hasTouch: true, isMobile: true })
   // One test for each part of the specimens, so that the parts run side by side
   for (const part of pagesInParts(SPECIMEN_PAGES)) {
-    // protects=a tap by a finger leaves the pressed link or control, the window and the point of the press where they were, in the phone's layout; fails_when=a link scrolls the window, a button inserts a line above itself or sends the focus far, or a removal slides another destructive control under the finger; no_claim=the controls that only appear after a press (menu items, a dialog's buttons)
+    // protects=a tap by a finger leaves the pressed link or control, the window and the point of the press where they were, in the phone's layout, and a control that takes itself away hands the focus on; fails_when=a link scrolls the window, a button inserts a line above itself or sends the focus far, a removal slides another destructive control under the finger, or a control that its tap takes away leaves the focus on the page body; no_claim=the controls that only appear after a press (menu items, a dialog's buttons)
     test(
-      `no tap by a finger throws a link, a control or the window from under the finger at 390 px (${part.name})`,
+      `no tap by a finger throws a link, a control or the window from under the finger, or drops the focus to the page body, at 390 px (${part.name})`,
       { tag: '@desktop' },
       async ({ page }) => {
         // Arrange
@@ -255,7 +258,7 @@ test(
     // Arrange
     const rows = (removal: string): string =>
       tallPageAround(
-        `<ul style="margin: 0; padding: 0; list-style: none">${[
+        `<h2 id="shelf" tabindex="-1">Shelf</h2><ul style="margin: 0; padding: 0; list-style: none">${[
           'Orchard',
           'Lantern',
           'Meadow',
@@ -266,9 +269,12 @@ test(
           )
           .join('')}</ul>`,
       )
-    const closesUp = rows("this.closest('li').remove()")
+    // Each removal hands the focus to the list's heading, so that only the slide is read here
+    const closesUp = rows(
+      "this.closest('li').remove(); document.getElementById('shelf').focus({ preventScroll: true })",
+    )
     const keepsRoom = rows(
-      "const row = this.closest('li'); row.replaceChildren(); row.style.border = '1px dashed #888'",
+      "const row = this.closest('li'); row.replaceChildren(); row.style.border = '1px dashed #888'; document.getElementById('shelf').focus({ preventScroll: true })",
     )
 
     // Act
@@ -281,6 +287,33 @@ test(
       'pressing button "Remove Lantern" leaves button "Remove Meadow" under the pointer',
     ])
     expect(keeping).toEqual([])
+  },
+)
+
+// protects=the control read names a control that its press takes away with the focus left on the page body, and passes one that hands the focus to the button that opened the thing; fails_when=a Close that hides its notice and drops the focus passes, or a Close that gives the focus back to its opener is named; no_claim=the controls that only appear after a press, and where the focus goes when it does not fall (the specimen's own tests hold that)
+test(
+  'the control read names a Close that takes itself away and leaves the focus on the page body, and passes a Close that gives the focus back to the button that opened the notice',
+  { tag: '@chromium' },
+  async ({ page }) => {
+    // Arrange
+    const notice = (closing: string): string =>
+      tallPageAround(
+        `<button type="button" id="opener" style="height: 44px">Show the notice</button><div id="notice"><p style="margin: 0">Saved to the shelf.</p><button type="button" onclick="${closing}" style="height: 44px">Close</button></div>`,
+      )
+    const dropping = notice("this.parentElement.style.visibility = 'hidden'")
+    const handing = notice(
+      "this.parentElement.style.visibility = 'hidden'; document.getElementById('opener').focus({ preventScroll: true })",
+    )
+
+    // Act
+    const dropped = await faultsOfBuiltPage(page, dropping, 'controls')
+    const handed = await faultsOfBuiltPage(page, handing, 'controls')
+
+    // Assert
+    expect(dropped).toEqual([
+      'pressing button "Close" takes it away and leaves the focus on the page body',
+    ])
+    expect(handed).toEqual([])
   },
 )
 

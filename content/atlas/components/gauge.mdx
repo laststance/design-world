@@ -61,7 +61,7 @@ notTheSameAs:
     difference: 'a capacity strip, a row of stars or ticks in a window; a gauge draws one value on an arc, a ring or a bar with a needle or fill and bands'
   - entry: donut-chart
     difference: 'divides a whole into the shares of several values; a gauge shows one value against its scale'
-usedFor: 'Dashboards, device panels and settings pages use a gauge to answer one question: where does this value sit between the lowest and the highest it can be? Temperature, battery, signal strength and load all fit. Bands on the scale add a judgement, so they have to be honest and always come with a written status, since a reading at the top of the dial is often the worst one.'
+usedFor: 'Dashboards, device panels and settings pages use a gauge when a person needs to see how close a value is to its floor or its ceiling: temperature, battery, signal strength, load. Bands on the scale say whether a reading is fine, so they must be drawn truthfully and always come with a written status, since a reading at the top of the dial is often the worst one.'
 checks:
   - 'The value is written as text, a number with its unit and a status word, as well as pointed at, and the scale names both ends of its range.'
   - 'The role and range come from a native meter or role="meter" with aria-valuemin, aria-valuemax, aria-valuenow and an aria-valuetext, and a gauge never stands for the progress of a task.'

@@ -1,6 +1,6 @@
 ---
 title: 'Word break'
-description: 'Word break is the permission for a long unbroken string, such as an identifier or a URL, to split inside a word instead of running past the edge of its box, and the rules for where that split may fall.'
+description: 'Word break is the permission for a long unbroken string, such as an identifier or a URL, to split inside a word rather than overflow its box, and the rules for where that split may fall.'
 type: term
 mode: wide
 area: typography
@@ -54,13 +54,13 @@ describedAsJa:
 notTheSameAs:
   - entry: text-truncation
     difference: 'cuts the text off and marks the cut, so characters are hidden; word break keeps every character and splits the string across lines'
-usedFor: 'Chat messages, comments, user-supplied titles and table cells of identifiers hold strings that the author of the page did not write and that may have no space to break at. Giving such containers permission to split inside a word keeps long links, tokens and file names from bursting out of a card or pushing the page sideways. The rule belongs on the container, not on the whole page.'
+usedFor: 'Comments, chat messages, user-supplied titles and table cells of identifiers hold strings that the author of the page did not write and that may have no space to break at. Letting such containers break a word in the middle keeps long links, tokens and file names from bursting out of a card or pushing the page sideways. The rule belongs on the container, not on the whole page.'
 checks:
   - 'A long unbroken string stays inside its container at 390, 768 and 1280 px and causes no sideways scroll.'
-  - 'Ordinary words in the same container are not split in the middle; the rule acts only on a word that cannot fit on a line of its own.'
+  - 'Ordinary words in the same container are not split in the middle; the rule acts only on a word too long for a whole line.'
   - 'A flex or grid item that holds user text can shrink below the width of its longest word.'
   - 'The rule is set on the containers of text the author did not write, not on the whole page.'
-  - 'Where the full string is not meant to be read, it is truncated with a way to reach the full value instead of split across many lines.'
+  - 'Where nobody needs to read the full string, it is truncated with a way to reach the full value instead of split across many lines.'
 read:
   - title: 'Word break'
     url: 'https://vocab.design/word-break'

@@ -57,11 +57,13 @@ async function animationsEnded(page: Page): Promise<void> {
       document
         .getAnimations()
         // Only what is drawn is waited for: on an iPhone, WebKit never settles `finished` of a
-        // transition on an element that is not shown, and the test ran out of time
+        // transition on an element that is not shown, and the test ran out of time. An animation that a scroll drives (a
+        // row of the page tree under its names) never ends on a clock, so it is not waited for either
         .filter(
           (animation) =>
             animation.effect instanceof KeyframeEffect &&
-            animation.effect.target?.checkVisibility() === true,
+            animation.effect.target?.checkVisibility() === true &&
+            !(animation.timeline && 'source' in animation.timeline),
         )
         .map(async (animation) => animation.finished),
     )

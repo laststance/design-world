@@ -37,7 +37,7 @@ notTheSameAs:
     difference: 'the browser fills whole fields from what it stored, where inline autocomplete finishes one word as it is typed'
   - entry: address-autocomplete
     difference: 'a lookup that fills several structured fields from one match, where inline autocomplete completes the text of one field'
-usedFor: 'Address bars, mail recipient lines, command lines and word processors use it to finish a word the reader has begun. The field shows the likeliest whole word, with only the part the reader has not typed selected, so a reader who ignores the guess keeps typing and a reader who wants it presses a key. A list under the caret can show the other candidates, so the guess is a choice and never a trap.'
+usedFor: 'Address bars, mail recipient lines, command lines and word processors use it to finish a word the reader has begun. The field shows the likeliest whole word, with only the part the reader has not typed selected: typing on discards the guess, and one key accepts it. A list under the caret can show the other candidates, so the guess is a choice and never a trap.'
 checks:
   - 'Only the guessed remainder is selected, so the next letter typed replaces it and the text never turns into two words run together.'
   - 'Backspace deletes what the reader sees and does not make a new guess straight away.'
@@ -50,12 +50,12 @@ read:
     url: 'https://vocab.design/inline-autocomplete'
     publisher: 'vocab.design'
     kind: 'Glossary'
-    lookFor: 'the heading "Inline autocomplete" and its line "also called autocomplete inline (aria-apg), inline completion, ghost text, type-ahead completion, URL bar autofill"'
+    lookFor: 'the heading "Inline autocomplete" and its list of other names, from the ARIA guide''s own term to ghost text and URL bar autofill'
   - title: 'Editable Combobox With Both List and Inline Autocomplete Example'
     url: 'https://www.w3.org/WAI/ARIA/apg/patterns/combobox/examples/combobox-autocomplete-both/'
     publisher: 'W3C'
     kind: 'Guidelines'
-    lookFor: 'the heading "Editable Combobox With Both List and Inline Autocomplete Example" and the part on the completion string that follows the input cursor'
+    lookFor: 'the example of an editable combobox that offers a list and an inline completion at once, and the part on the completion string that follows the input cursor'
   - title: 'ARIA: aria-autocomplete attribute'
     url: 'https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-autocomplete'
     publisher: 'MDN Web Docs'

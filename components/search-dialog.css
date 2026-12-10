@@ -207,12 +207,18 @@
 /* The filter chips are one row that moves sideways, under a mouse as under a finger. A box that wrapped them in rows
    and scrolled down showed two rows and the top of a third, cut through its words, and hid the areas after it with no
    sign that it scrolled (#537). The row fades out at its end while more chips lie beyond: the fade is the row's last
-   item, stuck to the box's end, so that at the end of the row it stands after the last chip and covers none. A chip
-   that the keyboard brings into view stops clear of the fade (`scroll-padding-inline`), and a wheel that runs up and
-   down moves the row sideways (`components/search-chips.ts`). A chip is a mouse's 40px target (`--hit-mouse`), as every
-   pill is; a finger's 44px stands below. */
+   item, stuck to the box's end, so that at the end of the row it stands after the last chip and covers none. Once the
+   row has moved it fades at its start as well, where it cut a chip through its words with no cue (the reviews'
+   `pr564-mi-101`): that fade is the row's first item, stuck to the box's start, and takes back its width and the gap
+   beside it, so that no chip moves for it. It comes in over the first `--space-32` the row moves, tied to the row's own
+   scroll (a scroll timeline), so that the browser draws it in the frame the row moves (DESIGN.md, "Focus and motion").
+   A chip the keyboard reaches stands whole, its ring clear of the fade: `components/search-chips.ts` moves the row (the
+   fade's width is the row's `scroll-padding-inline`, which the browsers' own scroll on focus does not keep). A wheel that
+   runs up and down moves the row sideways, and the row is no Tab stop of its own. A chip is a mouse's 40px target
+   (`--hit-mouse`), as every pill is; a finger's 44px stands below. */
 [data-blume-search-filters] {
   flex-wrap: nowrap;
+  gap: var(--space-6);
   max-height: none;
   overflow-x: auto;
   overflow-y: hidden;
@@ -223,6 +229,36 @@
   flex-shrink: 0;
   min-height: var(--hit-mouse);
   padding-inline: var(--space-14);
+}
+
+@keyframes chip-row-moved {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* The animation is written in longhands, as in page-tree.css: the build's minifier folds a shorthand and its
+   `animation-timeline` into one shorthand that no browser reads. */
+[data-blume-search-filters]::before {
+  position: sticky;
+  flex: none;
+  align-self: stretch;
+  inset-inline-start: 0;
+  width: var(--space-32);
+  margin-inline-end: calc(-1 * (var(--space-32) + var(--space-6)));
+  background: linear-gradient(to left, transparent, var(--s2));
+  opacity: 0;
+  pointer-events: none;
+  content: '';
+  animation-name: chip-row-moved;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+  animation-timeline: scroll(nearest inline);
+  animation-range: 0 var(--space-32);
 }
 
 [data-blume-search-filters]::after {

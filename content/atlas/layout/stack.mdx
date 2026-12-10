@@ -1,6 +1,6 @@
 ---
 title: 'Stack'
-description: 'A stack is a layout primitive that puts one consistent gap between every child in a run, so the space between items belongs to the parent and not to each item.'
+description: 'A stack is a layout primitive in which the parent sets one even gap between its children along a single axis, so no child carries spacing of its own.'
 type: term
 mode: wide
 area: layout
@@ -59,7 +59,7 @@ notTheSameAs:
     difference: 'places items on two axes so that they line up in rows and columns; a stack has one axis and each item keeps its own size'
   - entry: flexbox-layout
     difference: 'the general tool for laying items along an axis, with many options; a stack is one habit of using it, a single gap set by the parent'
-usedFor: 'Forms, cards, settings panels and article bodies are made of parts that follow one another with the same space between them. A stack gives that space to the container, so a part can be moved into another place without carrying a margin that fights its new neighbours. The gap is chosen once from a spacing scale and exceptions are declared by the parent that wants them.'
+usedFor: 'Forms, cards, settings panels and article bodies are made of parts that follow one another with the same space between them. A stack gives that space to the container, so a part can be moved into another place without carrying a margin that fights its new neighbours. The gap is chosen once from a spacing scale and any exception is set on the parent that needs it.'
 checks:
   - 'The gap between every pair of neighbouring items is the same value, taken from the spacing scale.'
   - 'No space is left above the first item or below the last item of the stack.'
@@ -71,7 +71,7 @@ read:
     url: 'https://vocab.design/stack'
     publisher: 'vocab.design'
     kind: 'Glossary'
-    lookFor: 'the claim that the space between things belongs to their container, and the other names such as owl selector and VStack'
+    lookFor: 'the claim that the container, not the items, owns the space between them, and the other names such as owl selector and VStack'
   - title: 'The Stack'
     url: 'https://every-layout.dev/layouts/stack/'
     publisher: 'Every Layout'

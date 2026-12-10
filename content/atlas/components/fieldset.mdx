@@ -61,7 +61,7 @@ notTheSameAs:
     difference: 'a single round control; the fieldset is the group that names the question the radios answer'
 usedFor: 'Checkout, profile and settings forms use fieldsets wherever several controls answer one question: radio buttons for the delivery speed, a row of notification checkboxes, an address block. The legend names the group, so a screen reader says Delivery address before each Street field and two fields with one label stay apart. One attribute turns off every control inside.'
 checks:
-  - 'The legend is the first child of the fieldset and reads as the question that the controls inside answer.'
+  - "The legend is the fieldset's first child and reads as the question that the controls inside answer."
   - 'A screen reader says the legend before each control of the group, so that two fields with the same label are told apart by their legend.'
   - 'Disabling the fieldset turns off every control inside it, and none of them takes focus.'
   - 'An error for the group stands once, tied to the fieldset, and starts with a word such as Error, not only a red edge.'

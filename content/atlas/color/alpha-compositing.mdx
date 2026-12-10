@@ -17,7 +17,7 @@ describedAs:
   - 'the calculation a screen runs for every pixel where a translucent layer sits on another picture'
   - 'why a pile of faint overlays creeps towards solid but never quite gets there'
   - 'the rule for working out the colour you see when a tinted glass pane lies over a photo'
-  - 'the step that decides how much of each layer survives where they overlap'
+  - 'the step that settles what share of each layer survives where they overlap'
   - formula a canvas uses to place one picture above another
   - text contrast ratio that must be judged on the final mixed colour
   - storing colour channels already multiplied by coverage, versus stored plain
@@ -56,7 +56,7 @@ describedAsJa:
   - すべての半透明の画素の裏にある規則
 notTheSameAs:
   - entry: blend-mode
-    difference: 'decides what colour comes out where two layers are both present; compositing decides how much of each layer survives'
+    difference: 'works out the colour that results where two layers overlap; compositing sets what share of each layer survives'
   - entry: opacity
     difference: 'the property that fades a whole element; compositing is the arithmetic the browser then runs to lay it over the backdrop'
   - entry: alpha-channel
@@ -136,8 +136,9 @@ search:
     - lies
     - photo
     - step
-    - decides
-    - much
+    - settles
+    - what
+    - share
     - each
     - survives
     - they

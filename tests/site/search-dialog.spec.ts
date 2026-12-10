@@ -133,6 +133,61 @@ function chipRowOf(row: Element): {
   }
 }
 
+/**
+ * Reads the start of the dialog's row of filter chips as a reader sees it: how strongly its fade is drawn, and whether a
+ * chip stands past the row's start edge, cut by it. Runs in the page.
+ *
+ * @param row - The row of filter chips.
+ * @returns The start fade's opacity and whether the start edge cuts a chip.
+ */
+function startOfChipRow(row: Element): {
+  fadeOpacity: string
+  isAChipCutAtTheStart: boolean
+} {
+  const start = row.getBoundingClientRect().left + row.clientLeft
+  return {
+    fadeOpacity: getComputedStyle(row, '::before').opacity,
+    isAChipCutAtTheStart: [...row.querySelectorAll('button')].some(
+      (chip) => chip.getBoundingClientRect().left < start - 0.5,
+    ),
+  }
+}
+
+/**
+ * Reads where the chip that has the focus stands in the dialog's row of filter chips: whether it and its focus ring lie
+ * inside the row and clear of a fade, the start's once the row has moved and the end's while more chips lie beyond (each
+ * as wide as the row's `scroll-padding-inline`). Runs in the page.
+ *
+ * @param row - The row of filter chips.
+ * @returns The chip's words and whether its ring is clear, or `null` when no chip of the row has the focus.
+ */
+function ringOfTheFocusedChip(
+  row: Element,
+): { chip: string; isClear: boolean } | null {
+  const chip = document.activeElement
+  // The focus on another control, or on the row itself, is no chip's
+  if (chip === null || chip === row || !row.contains(chip)) {
+    return null
+  }
+  const style = getComputedStyle(chip)
+  const reach =
+    Number.parseFloat(style.outlineOffset) +
+    Number.parseFloat(style.outlineWidth)
+  const box = chip.getBoundingClientRect()
+  const left = row.getBoundingClientRect().left + row.clientLeft
+  const right = left + row.clientWidth
+  const fade = Number.parseFloat(getComputedStyle(row).scrollPaddingInlineStart)
+  const clearStart = left + (row.scrollLeft > 1 ? fade : 0)
+  const clearEnd =
+    right - (row.scrollLeft + row.clientWidth < row.scrollWidth - 1 ? fade : 0)
+  return {
+    chip: (chip.textContent ?? '').trim().replaceAll(/\s+/gu, ' '),
+    isClear:
+      box.left - reach >= clearStart - 0.5 &&
+      box.right + reach <= clearEnd + 0.5,
+  }
+}
+
 // The meaning layer arrives some moments after the dialog first opens and puts the list on screen in another order, in
 // one step. The tests below read, measure and press the rows of the answer they have just seen, and a list replaced
 // in the middle of a measure is no fault of the dialog, so the file is held back from all of them. The dialog with the
@@ -849,6 +904,105 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
       hasMoreBeyond: false,
       isLastChipClearOfTheFade: true,
     })
+  })
+
+  // protects=once the row of chips has moved, the chip it cuts at its start is not cut with no cue (pr564-mi-101,
+  // pr564-dr-101, pr564-vl-101, pr564-wd-102: "evices 1" and "ecisions 2" at the start after a wheel); fails_when=the start
+  // shows no fade once the row has moved, or shows one at rest over the first chip; no_claim=the end's fade, which the test
+  // above reads
+  test('with a mouse at 1280 px the row of chips fades at its start once a wheel has moved it, and not at rest', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.setViewportSize({ width: 1280, height: 720 })
+    await page.goto('/')
+    await page.keyboard.press('Control+k')
+    const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+    // "a" is in nearly every page, so that its chips are more than the row shows
+    await dialog.getByRole('combobox').fill('a')
+    const chips = dialog.locator('[data-blume-search-filters]')
+    await expect(chips.getByRole('button').first()).toBeVisible()
+    const atRest = await chips.evaluate(startOfChipRow)
+
+    // Act
+    await chips.hover()
+    await page.mouse.wheel(0, 240)
+
+    // Assert
+    expect(atRest).toEqual({ fadeOpacity: '0', isAChipCutAtTheStart: false })
+    await expect
+      .poll(async () => chips.evaluate(startOfChipRow))
+      .toEqual({ fadeOpacity: '1', isAChipCutAtTheStart: true })
+  })
+
+  // protects=the Tab key brings each chip whole into view, its ring clear of the row's fades (pr564-wd-101: Accessibility
+  // 3 stood 84px past the end under the fade, Patterns 2 46px past the start); fails_when=a chip that Tab or Shift+Tab
+  // reaches has its ring under a fade or past the row's edge; no_claim=a finger's row, which has no Tab key
+  test('with a keyboard at 1280 px every chip that Tab or Shift+Tab reaches stands whole in the row, its ring clear of the fades', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.setViewportSize({ width: 1280, height: 720 })
+    await page.goto('/')
+    await page.keyboard.press('Control+k')
+    const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+    // "a" is in nearly every page, so that its chips are more than the row shows
+    await dialog.getByRole('combobox').fill('a')
+    const chips = dialog.locator('[data-blume-search-filters]')
+    await expect(chips.getByRole('button').first()).toBeVisible()
+    const count = await chips.getByRole('button').count()
+    await chips.getByRole('button').first().focus()
+
+    // Act
+    const onTheWayOut: ({ chip: string; isClear: boolean } | null)[] = []
+    // Each chip in turn, to the last
+    for (let step = 0; step < count; step += 1) {
+      onTheWayOut.push(await chips.evaluate(ringOfTheFocusedChip))
+      // The last chip is where the walk turns back
+      if (step < count - 1) {
+        await pressTab(page)
+      }
+    }
+    const onTheWayBack: ({ chip: string; isClear: boolean } | null)[] = []
+    // Each chip in turn, back to the first
+    for (let step = 1; step < count; step += 1) {
+      await pressTab(page, 'back')
+      onTheWayBack.push(await chips.evaluate(ringOfTheFocusedChip))
+    }
+
+    // Assert
+    const places = [...onTheWayOut, ...onTheWayBack]
+    expect(count).toBeGreaterThan(5)
+    expect(places.filter((place) => place === null)).toEqual([])
+    expect(
+      places
+        .filter((place) => place?.isClear === false)
+        .map((place) => place?.chip),
+    ).toEqual([])
+  })
+
+  // protects=the row of chips is no Tab stop of its own (pr564-wd-106: Firefox stopped on the row between the results and
+  // the first chip, with no name, its ring cut at the dialog's edge); fails_when=the focus rests on the row itself;
+  // no_claim=the chips' own stops, which the test above reads
+  test('with a keyboard Shift+Tab from the first chip goes back past the row of chips, which is no Tab stop of its own', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.setViewportSize({ width: 1280, height: 720 })
+    await page.goto('/')
+    await page.keyboard.press('Control+k')
+    const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+    await dialog.getByRole('combobox').fill('drawer')
+    const chips = dialog.locator('[data-blume-search-filters]')
+    await expect(chips.getByRole('button').first()).toBeVisible()
+    await chips.getByRole('button').first().focus()
+
+    // Act
+    await pressTab(page, 'back')
+
+    // Assert
+    await expect(chips).not.toBeFocused()
+    await expect(chips.getByRole('button').first()).not.toBeFocused()
   })
 
   test('with a mouse a word with results shows at least six whole rows above the fade of the list in a window of 1280 by 800', async ({

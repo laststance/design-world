@@ -5,7 +5,7 @@
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "added": "2026-12-06",
-  "keptBecause": "A real description list of answers with a Change link beside each that names its answer, a skipped question that offers Add, a panel at the foot of the window that shows where each link leads without moving the page, and a final button that names the action and says what it did.",
+  "keptBecause": "A real description list of answers, each row with its own Change link that names its answer, a skipped question that offers Add, a panel at the foot of the window that shows where each link leads without moving the page, and a final button that names the action and says what it did.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",

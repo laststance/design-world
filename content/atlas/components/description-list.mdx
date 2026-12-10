@@ -1,6 +1,6 @@
 ---
 title: 'Description list'
-description: 'A description list shows labels paired with their values as a list of facts about one thing, such as its owner, its date of creation and its status.'
+description: 'A description list shows the facts of one thing as labels paired with their values, such as its owner, its date of creation and its status.'
 type: term
 mode: wide
 area: components
@@ -17,7 +17,7 @@ describedAs:
   - 'a panel of small grey labels with their values next to them, like Owner and Status'
   - 'a details section showing name, email and plan as pairs of lines'
   - 'the summary at the end of a form that lists each answer with a Change button'
-  - 'a list of facts about one record where every label has its value beside it'
+  - 'facts about a single record where every label has its value beside it'
   - 'rows of property names on the left and their values on the right, but not a table with headers'
   - html dl element for showing an item's attributes
   - a table feels heavy when showing the info of just one thing
@@ -61,7 +61,7 @@ notTheSameAs:
   - entry: list
     difference: 'plain items one under another with no pairing; a description list ties each label to its values'
   - entry: inspector
-    difference: 'a panel whose contents follow the selection and which often holds several kinds of control; a description list is only the read-only pairs, and an inspector may contain one'
+    difference: 'a side pane of settings that switches with the selection and often holds several kinds of control; a description list is only the read-only pairs, and an inspector may contain one'
 usedFor: 'Detail pages, order summaries, profile panels and review screens use a description list to show the facts of a single record: who owns it, when it was made, what state it is in. The label sits beside its value on a wide stage and above it on a narrow one. A summary list adds a Change action to each row, so that a person can check the answers and fix one line.'
 checks:
   - 'Labels and values are dt and dd pairs of one dl, so a screen reader announces each value together with its label.'
@@ -125,7 +125,7 @@ search:
     - change
     - button
     - facts
-    - one
+    - single
     - record
     - every
     - label
@@ -147,6 +147,7 @@ search:
     - heavy
     - info
     - just
+    - one
     - thing
     - desktop
     - stacked

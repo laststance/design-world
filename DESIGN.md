@@ -203,19 +203,29 @@ and not a list of every row on every page (the review's C1: 788 links in a page,
   FD2). A name answers a hovering pointer with the shade of a row (`--s2`, opaque), and the row or name that has the
   keyboard stands above the names (`z-index` 3 over their 2 and 1), so that its double ring, which reaches 6px past the
   row, is whole above and below even where the row is the first under a name and the last above the next.
-- **No row is cut through its words under the names.** A row whose words the foot of the stuck names crosses is not
-  drawn, so that the tree shows whole rows under its names however it was scrolled: by the wheel, a finger, the
-  keyboard, Blume's script that centres the page's row or the site's own. `components/tree-scroll.ts` marks such a row
-  (`data-cut-by-names`) on each scroll of a tree, after the site's own scrolls, when a group opens or closes and when the
-  window changes size, in the sidebar and in the menu; the row keeps its place and its size, so nothing else in the tree
-  moves, and only the band of the row under the names is empty. It is made transparent (`opacity: 0`), and it stays in
-  the page for the keyboard, a screen reader and a press: `visibility: hidden` took it out of the first two, so that the
-  Tab key passed it by, and `pointer-events: none` left a press on its band to nothing where it had opened the row
-  (`tests/walk/press.spec.ts`: a press reaches every row the window holds). A row that has the keyboard stands above the names and is drawn. A 16px fade under the area's
-  name left the foot of the words readable ("Comment" under "Components", the review's `v1-dr-12`, #526), and a fade as
-  high as a row would dim the first whole row under the names as well. `tests/site/page-tree.spec.ts` scrolls the
-  sidebar and the menu's tree through two rows' height in steps and reads, in three engines, that no drawn row's words
-  cross the names' foot and that a row they crossed was not drawn.
+- **No row is cut through its words under the names, in any frame.** A row is drawn while only the room above its words
+  (`--tree-row-room`, its padding: 10px with a mouse, 14px on a touch screen) lies under the foot of the stuck names, and
+  is not drawn (`opacity: 0`) from the moment the foot reaches its words until the whole row has gone under the names,
+  whose opaque ground covers it from then on (a row scrolled past them is drawn again, so that a script that brings it
+  back into view, as the tests' measure of a row's hit area does, finds it as it was), so that the tree shows whole rows
+  under its names however it is scrolled: by the wheel, a finger, the keyboard, Blume's script that centres the page's row or the
+  site's own. The browser ties this to where the row stands (`components/page-tree.css`: a scroll-driven animation on a
+  view timeline of the box that scrolls the tree, inset by the names above the row, none for a row of the first level,
+  one for a row in a group, two for a row in an area), so it draws the row's state in the frame of the scroll itself, as
+  "Focus and motion" asks: a script that marked such a row on each scroll (`data-cut-by-names`, until the reviews of
+  #564) ran after the browser had drawn the frame, so under a wheel each row was drawn cut for a frame, then vanished
+  (`pr564-mi-102`, three engines). The row does not fade on its way: a tree at rest would often hold a row halfway
+  through the fade, whose words read under 4.5:1 ("Rules"; axe measures the opacity). The row keeps its place and its
+  size, so nothing else in the tree moves, and only the band of the row under the names is empty. A row that is not
+  drawn takes no press (`pointer-events: none`): a press on the empty band opened the hidden row, a page the reader could
+  not see, and showed a hand there (`pr564-mi-103`, `pr564-wd-103`). It stays in the page for the keyboard and a screen reader:
+  `visibility: hidden` took it out of both, so that the Tab key passed it by. A row that has the keyboard stands above
+  the names and is drawn. A 16px fade under the area's name left the foot of the words readable ("Comment" under
+  "Components", the review's `v1-dr-12`, #526), and a fade as high as a row would dim the first whole row under the
+  names as well. `tests/site/page-tree.spec.ts` scrolls the sidebar and the menu's tree through two rows' height in steps
+  and reads, in three engines and in the first frame after each step, before any script of that frame runs, that no
+  drawn row's words cross the names' foot and that a row they crossed was not drawn; and it presses the empty band under
+  the names, with a mouse at 1280px and in the menu at 390px, and reads that the press reaches no row and shows no hand.
 - **The reader's row shows its name whole.** The row of the page on screen is heavier (600), a pixel or two wider than the
   same name at the regular weight of the rows around it, and Blume's `truncate` ended "Recognition rather than recall"
   in an ellipsis on its own page, where every other page shows it whole. The reader's own row is never cut: a name wider
@@ -455,11 +465,22 @@ field is named by the words it shows, "Search or describe a UI" (`SEARCH_PROMPT`
   end of the row it stands after the last chip and covers none. A box that wrapped them in rows and scrolled down showed
   two rows and the top of a third, cut through its words, and hid the areas after it (UX, Devices, Pages) with no sign
   that it scrolled (#537); a box that wrapped them all took three to five rows from the list, which then showed five
-  whole rows at 1280 by 800 instead of six. A chip that the Tab key brings into view stops clear of the fade
-  (`scroll-padding-inline`), and a wheel that runs up and down moves the row sideways while it can, as the stage's tabs
-  do (`components/search-chips.ts`, `moveRowByWheel` of `lib/sideways-wheel.ts`), so that a mouse with no sideways wheel
-  reaches every area; at the row's ends the wheel is the dialog's. A box of controls that scrolls shows a fade where more
-  lies, never a row cut with no cue.
+  whole rows at 1280 by 800 instead of six. Once the row has moved it fades at its start as well (`--space-32`, the
+  row's first item, stuck to the box's start, which takes back its width and the gap beside it so that no chip moves
+  for it): the start edge cut a chip through its words with no cue ("evices 1", "ecisions 2"; the reviews'
+  `pr564-mi-101`, `pr564-dr-101`, `pr564-vl-101`, `pr564-wd-102`). The start fade comes in over the first 32px the row
+  moves, on a scroll timeline of the row ("Focus and motion"). A chip that the Tab key or Shift+Tab reaches stands
+  whole, its double ring clear of the fade: `components/search-chips.ts` moves the row (`scrollLeftToRevealPill` of
+  `components/section-track.ts`), since Chromium and WebKit leave a control where it is once 32px of it shows, whatever
+  the row's `scroll-padding-inline`, and so left every third chip under the end fade with its ring cut (`pr564-wd-101`).
+  It moves for the keyboard alone (`:focus-visible`): a chip that a mouse presses stays under the pointer, since
+  Chromium focuses a button on the press and a row that moved before the release would send the click to the row.
+  The row is no Tab stop of its own (`tabindex="-1"`): Firefox makes a box that scrolls one, and stopped on the row with
+  no name between the results and the first chip (`pr564-wd-106`). A wheel that runs up and down moves the row sideways
+  while it can, as the stage's tabs do (`moveRowByWheel` of `lib/sideways-wheel.ts`), so that a mouse with no sideways
+  wheel reaches every area; at the row's ends the wheel is the dialog's. A box of controls that scrolls shows a fade
+  wherever more lies, at its start as at its end, never a row cut with no cue, and the keyboard brings each control whole
+  into view.
 - **Preview.** The preview shows each part of an entry (its definition, its other names, its near entries, what it is
   used for, its variants) on a line of its own: the search index ends each heading, paragraph and list item with a
   line break. A label (a few words with no stop in them, alone or before a colon: "Also called", "Not the same as",
@@ -517,7 +538,9 @@ field is named by the words it shows, "Search or describe a UI" (`SEARCH_PROMPT`
   dialog, that a press shades a row, and what the dialog's boxes do at their foot. With a mouse at 768 and 1280 it asks
   the browser where a press lands on every control of the dialog in each state (before a word is typed, a word with
   results, a long question, a query that finds nothing) and wants 40px each way; it counts the rows of the areas (40px),
-  the chips (40px, one row whose fade shows while more chips lie beyond and goes at its end, which the wheel reaches), the
+  the chips (40px, one row whose end fade shows while more chips lie beyond and goes at its end, which the wheel reaches,
+  whose start fade shows once a wheel has moved it and not at rest, each chip that Tab and Shift+Tab reach whole with its
+  ring clear of the fades, and no Tab stop on the row itself), the
   whole rows of the list above its fade at 1280 by 800 (six), and that the dialog stays inside the window at four
   sizes; and it reads every row's excerpt against the page's text, so that none runs two parts together.
   `lib/blume-search.test.ts` holds the rules of the marks, the windows, the excerpt and the preview,
@@ -927,7 +950,10 @@ characters (`DW1112`).
   for every entry, so that at least 284px of it, a third of the window, is on the first screen. That is why the facts
   (other names, near entries) and the page's actions stand under the first screen: their length is not bounded, and
   the definition's is bounded by the measure (five lines at most). A device with a touch screen puts the label's
-  strip (60px) at the top of the view; the strip counts in the 560px.
+  strip (60px) at the top of the view; the strip counts in the 560px. The five lines are measured: at 390 px
+  `entry-layout.spec.ts` counts the lines of every entry's definition and fails on a sixth. A definition of about 200
+  characters fits; one of 233 or 241 took six lines in every engine (`pr551-mi-104`), so a longer one is cut to the
+  one fact that tells the thing apart, and the rest goes to Used for.
 - The stage is as wide as the page's column allows and is never drawn smaller than 0.85 of its window, so a
   specimen's text is read in place. Without a touch screen at 1280 by 800 the stage is 936px wide (0.914 of its
   window), its view starts at 304px (the bar above it is 40px, as high as a pill) and is 527px high: the whole stage
@@ -1587,7 +1613,14 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   once for all nine variants; a dialog gives the focus back to nothing where the notice ends, `finalFocus` false);
   "Cookie settings" hands it on to a card's or a bar's first control (`data-specimen-start`), scrolled into view, and a
   mouse answer draws no ring on the control it lands on. Measured in each of the nine cookie variants, with and without
-  motion: `tests/site/cookie-focus.spec.ts`.
+  motion: `tests/site/cookie-focus.spec.ts`. A row of a menu or a sheet that closes it hands the focus to the button that
+  opened it, and a row that leads nowhere in a picture of a site calls off its jump, since a browser's jump to a place
+  that takes no focus (`#article`) takes the focus off the button again (the floating navbar's phone sheet, "Get
+  Cindermoth", `pr562-dr-101`); a Clear that goes with the empty result it clears hands the focus to the field it
+  cleared (the card grid's "Clear search", `pr563-dr-106`). Measured on every specimen page, for every link and control
+  shown on arrival that its press takes away (gone, hidden, `inert`), by a mouse at 1280px and a finger at 390px in
+  Chromium, Firefox and WebKit: `tests/site/specimen-presses.spec.ts` (issue #574); the presses of a control that only a
+  press or typing brings: `tests/site/focus-after-press.spec.ts`.
 - **A popup that a press outside closes gives the focus back to its button, unless the press chose a control.** The
   fake application's scrolling area has `tabindex="-1"` (`AppScreen`), so a press on empty space moves the focus to it,
   in Chromium, Firefox and WebKit alike. Base UI returns the focus only from inside the popup or from the page body,
@@ -1597,7 +1630,14 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   which focuses the button once the popup is gone, from the page and from an element that takes no press of its own,
   and leaves the focus on a control that the reader pressed or that a choice focused on purpose. Measured as
   `document.activeElement` after a mouse press on empty space: `tests/site/the-three-dots.spec.ts` and
-  `tests/site/waffle-menu.spec.ts`.
+  `tests/site/waffle-menu.spec.ts`. A static specimen's popover has no script of its own, and the browser leaves the
+  focus on the page body after a press outside it (and after any close in a browser that does not focus a pressed
+  button), and gives it back after an Escape without scrolling: a keyboard reader who had walked into the HUD panel's
+  tall card lost the ring below the window (`pr563-dr-102`, `pr563-dr-104`). The specimen host gives every such
+  popover the rule (`returnFocusFromPopovers`, `specimens/popover-focus.ts`): when it closes and the focus has fallen to
+  the page body or stays in it, the focus goes to the button that opened it, unless the press chose another control,
+  and a keyboard's focus on the button is brought into the window. Measured in `specimens/popover-focus.test.ts` and,
+  by mouse, keyboard and touch, in `tests/site/focus-after-press.spec.ts`.
 - Read without scripts, a specimen's page says that the specimen runs only as a script, and shows the variant's still
   in its place once the variant has one; until then it promises no picture.
 - **A button that says it opens a panel opens one that is drawn.** The menu bar extra's Steps, Log and Settings buttons
@@ -2411,8 +2451,15 @@ variant's title and its reason) share no run of six words with the NameThatUI pa
 row of the inventory, or a page it cites (`PRODUCT_GOAL.md`, "文は写さない"). `lib/namethatui-runs.test.ts` fails on one,
 naming the file, the field and the words; `pnpm namethatui:runs` hashes the pages again when they change, and the file it
 writes keeps hashes, never a sentence. Why: in version 1, 94 entries held a run of six or more words of those pages (up
-to 21), and 13 more held one of their sentences with words swapped. Write from the facts of the thing (its other sources and its specimen), never
-from a source's sentence, and reword a run of common words that happens to match too.
+to 21), and 13 more held one of their sentences with words swapped. The same holds for vocab.design, the other dictionary
+of names the goal reads: an entry's own words share no run of six words with a vocab.design page the entry cites under
+Read or See. `lib/vocab-design-runs.test.ts` fails on one, naming the file, the field and the words, and fails when a
+cited page has no hashes; `pnpm vocab:runs` hashes the cited pages again (a new citation needs it), into
+`lib/vocab-design-runs.json`, hashes only. Why: after #551, four texts still retold vocab.design with words swapped
+(`pr551-mi-106`, `pr551-mi-107`, `pr561-mi-101`), and the check, once built, found 428 shared runs in 196 entries, 48
+of them Read lines that quoted the page's line of other names whole. A Read line says what to find there, quoting a
+name or two at most. Write from the facts of the thing (its other sources and its specimen), never from a source's
+sentence, and reword a run of common words that happens to match too.
 
 And one of names: **a name leads to one thing**. An other name ("Also called") is never the name of another entry, in
 any letters or as its plural (`DW1209`, `lib/catalog.test.ts`): the A to Z index lists every title and every other name,
@@ -2802,6 +2849,20 @@ the movement is; the stage's switch, which a script runs, keeps its own time (24
   movement. `style-tokens.test.ts` holds the times and the place of every transition, and `tests/site/stage.spec.ts`
   and `tests/site/stage-more-below.spec.ts` read that a transition starts where motion is welcome and none where it is
   not (the review's `pr184-mi-1` and `pr189-mi-1`: the fades switched in one frame).
+- **What a scroll changes in how a part is drawn, the browser draws in the frame of the scroll.** A part of the frame
+  whose look follows where a box is scrolled, and which would show a cut word or a cut control without it, takes its
+  state from a scroll-driven animation (`animation-timeline: view()` or `scroll()`): a row of the page tree that slides
+  under the stuck names ("The page tree") and the start fade of the search dialog's chips ("Search"). A browser scrolls a
+  box on a thread of its own under a wheel or a finger and draws the frame before a script hears the scroll, so a script
+  that answered the scroll hid the tree's cut row a frame late, and each row blinked cut through its letters
+  (`pr564-mi-102`). Such an animation is a state of where the box stands, not a movement in time: it stands outside
+  `prefers-reduced-motion: no-preference` and holds for a reader who asked for less (the scroll is its clock, so the
+  0.01ms of `reduce` changes nothing of it), and its keyframes change only `opacity` and `pointer-events`, never a place,
+  a size or a turn (`style-tokens.test.ts` holds both and names each such animation). It is written in longhands: the
+  build's minifier folds the `animation` shorthand and its `animation-timeline` into one shorthand that every browser
+  drops. It runs for as long as its box can scroll and never ends on a clock, so whatever waits for the page's movements
+  to end leaves it out (`!(animation.timeline && 'source' in animation.timeline)`: `tests/site/arrival-settled.ts`, the
+  walker's look in `tests/walk/walk-check.ts`).
 - A change of page (`theme.css`, under `no-preference`): the page the reader leaves goes first, upwards, fading in
   160ms; the next page's column fades in behind it (180ms) while its blocks rise 28px into place one after the
   other, 45ms apart, each over 620ms (words that lead into a list come after the heading above them, and its rows
@@ -3017,18 +3078,33 @@ has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-whi
   (`ContextMenuStates.tsx`). A `<details>` styles only itself and what it holds: one with nothing but its `<summary>`
   shows something outside itself, and so does a selector that carries its `[open]` through `:has()` or to a sibling
   with `~` or `+` (the HUD panel's settings button was such a `<details>`, and its card stayed open on Escape in three
-  engines). A popover that floats on a place of the specimen's own (the HUD panel's card, menu and panel) stands on a
-  faint picture of itself, a copy that is `inert` and `aria-hidden`, which holds its room so that opening it moves
-  nothing and the still shows it; an anchor (`anchor-name` on the picture, `position-anchor` and `anchor()` on the
-  popover) places it there, and a browser without anchor positioning shows it in the middle of the window. In the stage,
-  an Escape that closes such a popover stays in the specimen: `hasOpenOverlay` of `specimens/frame-bridge.ts` counts an
+  engines). A popover that floats over a place of the specimen's own (the HUD panel's card, menu and panel) leaves that
+  place showing what lies under it (the HUD's page of lines, `aria-hidden`, no control), never a faint picture of
+  itself: the copy at 40 % read as a disabled card whose switches did nothing, flashed a bare stage and doubled every
+  label as it handed over to the live surface, disagreed with the Folded cell, which draws none, and was as tall as the
+  surface, so that the bar stood below the stage's first view (`pr563-dr-103`, `pr563-vl-101`, `pr563-wd-103`,
+  `pr563-mi-103`, `pr563-mi-102`). The place is as tall as stands the bar where the surface has room above it and still
+  in the first view of the stage's 576px window (`17.5rem` from 40rem, `6rem` below, where no window holds the card
+  above its bar). The popover itself stands inside the window wherever the reader has scrolled its button to: it is
+  `position: fixed`, placed by its bar (`position-anchor`, `position-area: top`) and as wide as its room
+  (`anchor-size()`), and its `position-try-fallbacks` go in an order that alone chooses: whole above the bar, whole
+  below it (`flip-block`), then shorter and scrolling inside itself (`overflow: auto`, a `max-height` of its area)
+  above or below where that side has `15rem`, and last above whatever room it has. Placed on its room, it stood with
+  its head above the window (`pr563-dr-101`, `pr563-wd-101`); `position-try-order: most-height`, which one engine lacks,
+  squeezed it into a sliver above a bar near the window's top there. A browser without anchor positioning shows it in
+  the middle of the window. In the stage, an Escape that closes such a
+  popover stays in the specimen: `hasOpenOverlay` of `specimens/frame-bridge.ts` counts an
   open popover that Escape closes, as it counts a React specimen's open overlay. Proof: `specimen-rules.test.ts` reads
   every static specimen for a live `<details>` with no body and for a selector that carries `[open]` out
   (`detailsThatShowAPopup`, proved on the HUD panel's old markup and the old popover's sibling rule);
   `tests/site/details-fold.spec.ts` operates the live popovers by keyboard (Enter opens, Escape closes with focus back on
   the trigger, and a pick closes where the pattern closes on a pick), the HUD panel's three in Chromium, Firefox and
-  WebKit and in the entry page's stage. A `<details>` whose own body floats over the page (`position: absolute`) is the
-  same fault, which the read does not yet catch: seven pages still hold one (#559).
+  WebKit and in the entry page's stage; `tests/site/hud-panel.spec.ts` opens the HUD panel's three with the bar at the
+  window's foot, in its middle and at its top, on the specimen pages and in the stage, at 342, 390, 768 and 1280px, and
+  wants the surface inside the window and off the bar, no control in its place, and the button in the stage's first
+  view on arrival. A `<details>` whose own body
+  floats over the page (`position: absolute`) is the same fault, which the read does not yet catch: seven pages still
+  hold one (#559).
 - **A box that only clips uses `overflow: clip`, never `overflow: hidden`** (issue #373). `overflow: hidden` makes a
   programmatic scroll container that silently scrolls out of shape when Tab focuses a control near an edge beside a
   decorative child that reaches past the box (a phone frame's glow, a banner's background sheets, a hero's wash, a

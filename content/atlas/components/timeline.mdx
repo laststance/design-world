@@ -54,7 +54,7 @@ describedAsJa:
 notTheSameAs:
   - entry: steps
     difference: 'lists stages still to be done, where a timeline records events that already happened'
-usedFor: 'Order tracking, invoice and ticket histories, changelogs and company milestones use it to tell a story in sequence. Each entry carries a date and a short label; the finished ones are solid, and at most one is still in progress. It records what already happened, which sets it apart from steps, where the stages still lie ahead.'
+usedFor: 'Order tracking, invoice and ticket histories, changelogs and company milestones use it to tell a story in sequence. Each entry pairs a date with a short label; the finished ones are solid, and at most one is still in progress. It records what already happened, which sets it apart from steps, where the stages still lie ahead.'
 checks:
   - 'Events form an ordered list, and every date sits in a time element that carries a machine-readable value.'
   - 'The connector between two markers runs from one to the next and stops at the last marker.'
@@ -71,7 +71,7 @@ read:
     url: 'https://vocab.design/timeline'
     publisher: 'vocab.design'
     kind: 'Glossary'
-    lookFor: 'the heading "Timeline" and the line "also called history list (community), event stream (community), vertical timeline (community)"'
+    lookFor: 'the heading "Timeline" and its list of other names, such as history list and event stream, each marked as a community name'
   - title: 'Timeline'
     url: 'https://primer.style/product/components/timeline/'
     publisher: 'GitHub Primer'

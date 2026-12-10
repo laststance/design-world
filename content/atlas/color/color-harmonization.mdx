@@ -1,6 +1,6 @@
 ---
 title: 'Color harmonization'
-description: 'Colour harmonization nudges the hue of an outside colour a short way toward the current scheme, so that a fixed brand or status colour sits inside a generated palette without looking imported.'
+description: 'Colour harmonization rotates the hue of a colour from outside a generated palette, such as a brand or status colour, a short way toward that palette, so the two read as one family.'
 type: term
 mode: wide
 area: color
@@ -58,7 +58,7 @@ usedFor: 'Apps that generate a palette from one seed colour, such as one taken f
 checks:
   - 'Only the hue of the outside colour changes: its lightness and chroma stay as they were, and so does its contrast.'
   - 'The rotation is capped, so that a status or brand colour never moves far enough to change its meaning.'
-  - 'A colour already near the scheme barely moves, and a colour far away moves by the cap and no further.'
+  - 'The shift grows with the distance: a hue close to the scheme hardly turns, while a distant hue stops at the cap.'
   - 'The colour wheel used for the rotation is named, because a perceptual hue circle and another give different results.'
   - 'A colour fixed by a contract or by a physical product is left as it is.'
 read:

@@ -1,6 +1,6 @@
 - main:
   - heading "Rest" [level=2]
-  - paragraph: "Press the settings button: a small panel opens on its faint picture, with a list of sections on the left and the chosen section on the right. A new group of settings is a new row in the list, not a longer card. In a narrow window the list moves above the chosen section. The button again, Escape or a press outside the panel closes it, and the focus goes back to the button. Stop ends the session and becomes Start; the transcript button shows the last lines under the bar."
+  - paragraph: "Press the settings button: a small panel opens above the bar, over the page, with a list of sections on the left and the chosen section on the right. A new group of settings is a new row in the list, not a longer card. In a narrow window the list moves above the chosen section. The button again, Escape or a press outside the panel closes it, and the focus goes back to the button. Stop ends the session and becomes Start; the transcript button shows the last lines under the bar."
   - group "Cueboard bar, panel live":
     - text: Running
     - button "Show transcript"

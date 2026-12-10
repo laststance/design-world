@@ -11,6 +11,28 @@ const LENGTH_WRITTEN_OUT = /(?<![\w.-])-?\d*\.?\d+(?:px|rem|em)\b/u
 /** A time written out, other than no time at all (`0s`), where a token of the theme's durations belongs. */
 const TIME_WRITTEN_OUT = /(?<![\w.-])(?!0m?s\b)\d*\.?\d+m?s\b/u
 
+/** A timeline that a scroll drives: a box's own scroll (`scroll()`), or where an element stands in its box (`view()`). */
+const SCROLL_DRIVEN_TIMELINE = /^(?:scroll|view)\(/u
+
+/**
+ * Tells whether a rule ties its animation to a scroll: its `animation-timeline` is a scroll or a view timeline, so the
+ * animation's progress is where a box is scrolled, which the browser sets in the frame of the scroll, and not a time.
+ *
+ * @param declarations - The rule's declarations.
+ * @returns Whether the rule's animation follows a scroll.
+ */
+function isDrivenByAScroll(
+  declarations: readonly {
+    readonly property: string
+    readonly value: string
+  }[],
+): boolean {
+  return declarations.some(
+    ({ property, value }) =>
+      property === 'animation-timeline' && SCROLL_DRIVEN_TIMELINE.test(value),
+  )
+}
+
 /**
  * Lists the declarations of the site's own style sheets whose property a pattern matches, each with where it stands.
  *
@@ -108,7 +130,15 @@ test('every transition and animation of the site’s own style sheets stands und
   const motions = ownStyleRules().flatMap(
     ({ file, selector, conditions, declarations }) =>
       declarations
-        .filter((declaration) => MOTION_PROPERTY.test(declaration.property))
+        .filter(
+          (declaration) =>
+            MOTION_PROPERTY.test(declaration.property) &&
+            // An animation that a scroll drives is a state of where a box stands, not a movement in time (the test below)
+            !(
+              declaration.property.startsWith('animation') &&
+              isDrivenByAScroll(declarations)
+            ),
+        )
         .map((declaration) => ({
           where: `${file}: ${[...conditions, selector].join(' ')} { ${declaration.property}: ${declaration.value} }`,
           isUnderNoPreference: standsUnderNoPreference(conditions),
@@ -127,6 +157,69 @@ test('every transition and animation of the site’s own style sheets stands und
     'theme.css: @media (prefers-reduced-motion: reduce) *, *::before, *::after { transition-duration: 0s !important }',
     'theme.css: @media (prefers-reduced-motion: reduce) *, *::before, *::after { transition-delay: 0s !important }',
   ])
+})
+
+// protects=a part whose look follows where a box is scrolled is drawn in the frame of the scroll, for every reader, and
+// moves nothing (pr564-mi-102: a script that hid the page tree's cut row answered the scroll a frame late);
+// fails_when=an animation that a scroll drives changes a place, a size or a turn, or the two that keep the tree's rows and
+// the chips' start fade in step with their scroll are gone; no_claim=how the rows and the fade look, which
+// tests/site/page-tree.spec.ts and tests/site/search-dialog.spec.ts read
+test('an animation that a scroll drives changes only how much of a part is drawn and whether it takes a press, never its place, its size or its turn', () => {
+  // Arrange
+  const rules = ownStyleRules()
+
+  // Act
+  const names = [
+    ...new Set(
+      rules
+        .filter(({ declarations }) => isDrivenByAScroll(declarations))
+        .flatMap(({ declarations }) =>
+          declarations
+            .filter(({ property }) =>
+              ['animation', 'animation-name'].includes(property),
+            )
+            .map(({ value }) => value.split(' ')[0]),
+        ),
+    ),
+  ].toSorted()
+  const keyframeProperties = [
+    ...new Set(
+      rules
+        .filter(({ conditions }) =>
+          conditions.some((condition) =>
+            names.some((name) => condition === `@keyframes ${name}`),
+          ),
+        )
+        .flatMap(({ declarations }) =>
+          declarations.map(({ property }) => property),
+        ),
+    ),
+  ].toSorted()
+
+  // Assert
+  expect(names).toEqual(['chip-row-moved', 'tree-row-under-names'])
+  expect(keyframeProperties).toEqual(['opacity', 'pointer-events'])
+})
+
+// protects=an animation that a scroll drives reaches the browser at all; fails_when=a rule sets the `animation` shorthand
+// beside its `animation-timeline`, which the build's minifier folds into one shorthand that holds the timeline, where it
+// is reset-only, so that every browser drops the whole declaration (found while building #584 and #585); no_claim=what
+// the browser does with the longhands, which tests/site/page-tree.spec.ts and tests/site/search-dialog.spec.ts read
+test('an animation that a scroll drives is written in longhands, never in the animation shorthand that the minifier would fold its timeline into', () => {
+  // Arrange
+  const rules = ownStyleRules()
+
+  // Act
+  const shorthandsBesideATimeline = rules
+    .filter(
+      ({ declarations }) =>
+        isDrivenByAScroll(declarations) &&
+        declarations.some(({ property }) => property === 'animation'),
+    )
+    .map(({ file, selector }) => `${file} ${selector}`)
+
+  // Assert
+  expect(shorthandsBesideATimeline).toEqual([])
 })
 
 test('the pill is drawn by one rule: only the pill’s rule in theme.css gives a control the pill’s radius, and the capsule that holds the stage’s tabs is the one other part with it', () => {
