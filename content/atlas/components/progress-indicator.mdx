@@ -61,8 +61,6 @@ notTheSameAs:
     difference: 'the circular kind with a known total; a progress indicator asks which kind a task needs and how that task changes from queued to done'
   - entry: spinner
     difference: 'the loop for a wait of unknown length; a progress indicator may be a spinner or a filling shape, depending on whether the total is known'
-  - entry: skeleton
-    difference: 'a grey outline of the content that is on its way; a progress indicator reports on the work itself'
 usedFor: 'Uploads, installs, exports, sign-in checks and page loads show a progress indicator so that a person knows the app has not stalled. When the total is known, a bar or a ring that fills lets them judge whether to stay or come back later. When it is not, a looping stripe or arc still shows that the work is alive. It shows while the work runs and gives way to a clear message at the end.'
 checks:
   - 'Each indicator names its task and gives its value in text, such as 45% or Working, beside the shape, so that the number is not carried by the fill alone.'
