@@ -25,7 +25,8 @@ function catalogOnce(): Catalog {
  * A "Look for" that names a heading of the source and nothing to find under it (`DESIGN.md`, "The entry page"): the
  * reader learns the page's title and no fact to check there. "below" and a closing stop are the same line.
  */
-const ONLY_A_HEADING = /^the heading "[^"]*" and the text (?:under|below) it\.?$/iu
+const ONLY_A_HEADING =
+  /^the heading "[^"]*" and the text (?:under|below) it\.?$/iu
 
 /**
  * Lists every source of the catalog whose "Look for" names only a heading, with the page that cites it.
@@ -44,20 +45,15 @@ function headingOnlyLines(catalog: {
       file: entry.file,
       lists: { read: entry.read, see: entry.see },
     })),
-    ...[
-      ...catalog.decisions,
-      ...catalog.exhibitions,
-      ...catalog.systems,
-    ].map((page) => ({ file: page.file, lists: { read: page.read } })),
+    ...[...catalog.decisions, ...catalog.exhibitions, ...catalog.systems].map(
+      (page) => ({ file: page.file, lists: { read: page.read } }),
+    ),
   ]
   return pages.flatMap(({ file, lists }) =>
     Object.entries(lists).flatMap(([list, sources]) =>
       sources
         .filter((source) => ONLY_A_HEADING.test(source.lookFor.trim()))
-        .map(
-          (source) =>
-            `${file} ${list}: ${source.title}: ${source.lookFor}`,
-        ),
+        .map((source) => `${file} ${list}: ${source.title}: ${source.lookFor}`),
     ),
   )
 }
