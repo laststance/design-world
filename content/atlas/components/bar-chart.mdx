@@ -52,7 +52,13 @@ describedAsJa:
   - 各棒の先のラベル
   - 強調した棒の色
   - 項目が多すぎて読めない
-notTheSameAs: []
+notTheSameAs:
+  - entry: line-chart
+    difference: 'joins points with a line to follow a value over time; a bar chart compares categories by the length of their bars'
+  - entry: pie-chart
+    difference: 'shows parts of one whole as slices of a circle; a bar chart sets values side by side as lengths'
+  - entry: chart
+    difference: 'the general name for any drawing of data; a bar chart is one kind, with a bar for each category'
 usedFor: 'Dashboards, reports and survey summaries reach for bars when a few named categories need comparing by size: sales per region, votes per option, visits per weekday. Because every bar starts from the same baseline, a taller bar really means a larger amount, so the biggest and smallest values stand out at a glance.'
 checks:
   - 'The value axis starts at zero, so bar length matches the value.'
@@ -65,7 +71,7 @@ read:
     url: 'https://en.wikipedia.org/wiki/Bar_chart'
     publisher: 'Wikipedia'
     kind: 'Reference'
-    lookFor: 'the heading "Bar chart" and the text under it'
+    lookFor: "a history that starts with William Playfair's chart of Scotland's trade, and the grouped, stacked and variable-width kinds"
   - title: 'React Bar chart'
     url: 'https://mui.com/x/react-charts/bars/'
     publisher: 'MUI'
@@ -75,12 +81,12 @@ read:
     url: 'https://developers.google.com/chart/interactive/docs/gallery/barchart?hl=en'
     publisher: 'developers.google.com'
     kind: 'Documentation'
-    lookFor: 'the heading "Bar Charts" and the text under it'
+    lookFor: 'examples that colour, style and label the bars, stack them, and add a second x-axis, with the data format and options'
   - title: 'Bar Chart'
     url: 'https://www.chartjs.org/docs/latest/charts/bar.html'
     publisher: 'www.chartjs.org'
     kind: 'Documentation'
-    lookFor: 'the heading "# Bar Chart" and the text under it'
+    lookFor: 'the dataset properties for bar width and thickness, how barPercentage and categoryPercentage differ, and the stacked and horizontal forms'
 see: []
 platform: any
 tier: 1

@@ -53,7 +53,13 @@ describedAsJa:
   - 夕焼けのような帯の背景
   - ボタンの陰影
   - 虹色の帯のように、区切りがいくつもあるグラデーション
-notTheSameAs: []
+notTheSameAs:
+  - entry: conic-gradient
+    difference: 'changes colour with the angle around a centre point; a linear gradient changes it along a straight line'
+  - entry: color-stop
+    difference: 'one colour fixed at a position inside a gradient; a linear gradient is the whole blend between its stops'
+  - entry: color-banding
+    difference: 'the stripes that show when a fade has too few steps; a linear gradient is the fade that should look smooth'
 usedFor: 'A gradient adds mood and direction to a hero banner, a button, a card or a page background without needing a photograph. A fade from one hue to the next leads the eye along a line, for example toward a call to action, and it can make a flat expanse feel lit. Text laid over it has to stay readable at every point of the blend.'
 checks:
   - 'The colours blend smoothly along a straight line at the set angle.'

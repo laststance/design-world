@@ -54,7 +54,9 @@ describedAsJa:
   - モバイルのアクセシビリティ監査での指摘
   - 見える形より大きな反応範囲
   - 隣を誤って押さないための間隔
-notTheSameAs: []
+notTheSameAs:
+  - entry: fitts-law
+    difference: 'says the time to hit a target grows with its distance and falls with its width; touch target size is the area that answers a finger'
 usedFor: 'A fingertip is far less precise than a mouse pointer, so phone and tablet screens punish small controls. Buttons, links, checkboxes and icons need room enough to hit on the first try, with a gap to the next one. That protects against pressing a neighbour by mistake, and it keeps the product usable for people with limited hand control.'
 checks:
   - 'Every button and link is at least 44 px wide and 44 px tall at 390 px.'
@@ -72,12 +74,12 @@ read:
     url: 'https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html'
     publisher: 'W3C WAI'
     kind: 'Guidelines'
-    lookFor: 'the heading "Understanding SC 2.5.8 Target Size (Minimum) (Level AA)" and the text under it'
+    lookFor: "a minimum of 24 CSS pixels each way and its exceptions (spacing, an equivalent control, inline targets, the browser's own control)"
   - title: 'Touch target size'
     url: 'https://support.google.com/accessibility/android/answer/7101858'
     publisher: 'Android Accessibility Help'
     kind: 'Documentation'
-    lookFor: 'the heading "Touch target size" and the text under it'
+    lookFor: 'the 48dp guideline, with how to meet it in Views and in Compose, and how to find small targets by hand or with Accessibility Scanner'
 see: []
 platform: mobile
 tier: 1

@@ -49,7 +49,11 @@ describedAsJa:
   - 入れた品物がここで待っている
   - 買い物を続けるリンク
   - かごの絵が数を示し開くとここになる
-notTheSameAs: []
+notTheSameAs:
+  - entry: checkout-page
+    difference: 'collects shipping and payment to finish the order; the cart page lists the chosen items before that'
+  - entry: product-page
+    difference: 'presents one item with its options and a button to add it; the cart page holds every item already added'
 usedFor: 'After adding things, shoppers open the cart from a basket icon to look over what they have before paying. Here they review and adjust: change a quantity, remove an item, see the subtotal and shipping, and decide whether to go on. A running item count in the header keeps the basket in mind on every page, and one clear route onward leads to checkout.'
 checks:
   - 'Each item shows a name, a price, a quantity and a way to remove it.'
@@ -62,17 +66,17 @@ read:
     url: 'https://www.nngroup.com/articles/shopping-cart/'
     publisher: 'Nielsen Norman Group'
     kind: 'Article'
-    lookFor: 'the heading "Decision Making in the Ecommerce Shopping Cart: 4 Tips for Supporting Users" and the text under it'
+    lookFor: 'four numbered tips: a full cart within reach, details and a clear image for each item, links back to each product, and easy removal'
   - title: 'Shopping cart software'
     url: 'https://en.wikipedia.org/wiki/Shopping_cart_software'
     publisher: 'Wikipedia'
     kind: 'Reference'
-    lookFor: 'the heading "Shopping cart software" and the text under it'
+    lookFor: 'the history of cart software, its parts and types, and the card-data rules it must follow under PCI'
   - title: 'Wishlist or shopping cart? Saving products for later in ecommerce'
     url: 'https://www.nngroup.com/articles/wishlist-or-cart/'
     publisher: 'Nielsen Norman Group'
     kind: 'Article'
-    lookFor: 'the heading "Shopping Cart or Wishlist? Saving Products for Later in Ecommerce" and the text under it'
+    lookFor: 'how shoppers use the cart as a memory aid, how a wishlist and save for later differ from it, and why saving must be easy to find'
 see: []
 platform: web
 tier: 1
