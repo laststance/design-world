@@ -309,10 +309,11 @@
     flex-wrap: wrap;
     gap: 16px 24px;
   }
-  /* The two groups stand side by side where each holds 15rem, and else each takes the card's whole width, so that the
-     choices of both end at one edge where they stand in a column (245px and 288px before) */
+  /* Each group starts from one row of its own choices, so the two stand side by side where both rows fit and share
+     what is left, and else each takes the card's whole width. From 15rem each, the gap choices stood in a column of
+     three in the stage at 768px, beside the width choices' one row, with 3px short of their row (#580). */
   .sp .controls > fieldset {
-    flex: 1 1 15rem;
+    flex: 1 1 var(--one-row);
   }
   .sp .pick {
     display: inline-flex;
@@ -701,17 +702,19 @@
 
   /* A set of equal choices stands in one row where its card holds the whole row, and in one column below that, never
      two and one: the basis is huge under the width of the row and nothing from it on, and each choice keeps its own
-     width. Each row stacks at its own width, one row of its choices and about 8px (width at 253px, gap at 305px): one
-     length for every row stacked the narrower rows where they fit (#503). */
+     width. Each row stacks at its own width, one row of its choices as the widest engine lays it out and 2px: one
+     length for every row stacked the narrower rows where they fit (#503). Its group carries the length, which its own
+     basis reads too. */
   .sp .row > label.pick {
     flex: 0 1 calc((var(--one-row) - 100%) * 999);
     min-width: max-content;
+    justify-content: flex-start;
   }
-  .sp .row.width {
-    --one-row: 253px;
+  .sp .controls > fieldset:has(> .row.width) {
+    --one-row: 247px;
   }
-  .sp .row.gap {
-    --one-row: 305px;
+  .sp .controls > fieldset:has(> .row.gap) {
+    --one-row: 298px;
   }
 
   /* Equal cards stand in one row where their grid holds each at its own width, and in one column below that, never two

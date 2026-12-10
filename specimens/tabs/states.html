@@ -495,7 +495,16 @@
   /* A set of equal choices stands in one row where its card holds the whole row, and in one column below that, never two
      and one: the basis is huge under the width of the row and nothing from it on, and each choice keeps its own width. */
   .sp .tl > label.tb {
-    flex: 0 1 calc((273px - 100%) * 999);
+    flex: 0 1 calc((var(--one-row) - 100%) * 999);
     min-width: max-content;
+    justify-content: flex-start;
+  }
+  /* Each row stacks at its own width, one row of its tabs as the widest engine lays it out and 2px: the disabled row's
+     tabs are wider than the rest (#580) */
+  .sp .tl {
+    --one-row: 256px;
+  }
+  .sp .tl:has(> label > input[name='td']) {
+    --one-row: 268px;
   }
 </style>

@@ -1,11 +1,11 @@
 import type { ActionDispatch, ReactElement } from 'react'
 
 import {
-  ACTION_CLASS,
   BAR_CLASS,
   BAR_NOTE_CLASS,
-  COUNT_CLASS,
-  DANGER_ACTION_CLASS,
+  PARCEL_ACTION_CLASS,
+  PARCEL_COUNT_CLASS,
+  PARCEL_DANGER_ACTION_CLASS,
 } from './class-names.ts'
 import { DeleteQuestion, useDeleteQuestionFocus } from './delete-question.tsx'
 import { moveBlockedReason, parcelsIn } from './parcel-model.ts'
@@ -70,9 +70,9 @@ export function ActionBar({
         />
       ) : (
         <>
-          <p className={COUNT_CLASS}>{count} selected</p>
+          <p className={PARCEL_COUNT_CLASS}>{count} selected</p>
           <button
-            className={ACTION_CLASS}
+            className={PARCEL_ACTION_CLASS}
             onClick={() => {
               dispatch({ type: 'archive' })
             }}
@@ -83,7 +83,7 @@ export function ActionBar({
           <button
             aria-describedby={blockedReason === null ? undefined : 'move-off'}
             aria-disabled={blockedReason === null ? undefined : true}
-            className={ACTION_CLASS}
+            className={PARCEL_ACTION_CLASS}
             onClick={() => {
               dispatch({ type: 'move' })
             }}
@@ -92,7 +92,7 @@ export function ActionBar({
             Move
           </button>
           <button
-            className={DANGER_ACTION_CLASS}
+            className={PARCEL_DANGER_ACTION_CLASS}
             onClick={() => {
               dispatch({ type: 'askDelete' })
             }}
@@ -102,7 +102,7 @@ export function ActionBar({
             Delete
           </button>
           <button
-            className={ACTION_CLASS}
+            className={PARCEL_ACTION_CLASS}
             onClick={(event) => {
               // WebKit leaves the focus where it was when a mouse presses a button: Clear takes it, so that the bar's
               // leaving hands it to the list's own check box in every browser

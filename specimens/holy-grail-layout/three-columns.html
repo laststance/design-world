@@ -646,17 +646,18 @@
 
   /* A set of equal choices stands in one row where the holder of its group has room for the whole row, and in one
      column below that, never two and one: the basis is huge under that width and nothing from it on, and each choice
-     keeps its own width. Each row stacks at its own width, one row of its choices and about 8px (widths at 474px,
-     narrow at 236px). */
+     keeps its own width. Each row stacks at its own width, one row of its choices as the widest engine lays it out and
+     2px. */
   .sp .row > label.pick {
     flex: 0 1 calc((var(--one-row) - 100cqw) * 999);
     min-width: max-content;
+    justify-content: flex-start;
   }
   .sp .row.widths {
-    --one-row: 474px;
+    --one-row: 468px;
   }
   .sp .row.narrow {
-    --one-row: 236px;
+    --one-row: 230px;
   }
 
   /* Equal cards stand in one row where their grid holds each at its own width, and in one column below that, never two

@@ -429,7 +429,7 @@
     rotate: 45deg;
   }
   .sp .d:nth-child(10) {
-    left: 58%;
+    left: 66%;
     bottom: 7%;
     --sz: 38px;
     rotate: -8deg;
@@ -497,9 +497,11 @@
       background: #f5a524;
     }
   }
+  /* The live control above its held-on copy, at every width: side by side, the Hover card's pair wrapped where the
+     Focus card's stood in one row, and the two cards of one row ended at two heights (#582) */
   .sp .pair {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    justify-items: start;
     gap: 12px;
     padding: 16px;
     border-radius: 10px;
@@ -509,6 +511,32 @@
   @media (max-width: 30rem) {
     .sp .msg h3 {
       font-size: 1.5rem;
+    }
+    /* On a phone the message takes the stage's whole width, so the shapes keep to a band above it and a band below it,
+       set in px and clear of the words by 8px and more: the two at its sides touched its first line (#582) */
+    .sp .stage {
+      padding-block: 72px;
+    }
+    .sp .d:nth-child(6),
+    .sp .d:nth-child(7) {
+      display: none;
+    }
+    .sp .d:nth-child(1),
+    .sp .d:nth-child(2),
+    .sp .d:nth-child(4) {
+      top: 8px;
+    }
+    .sp .d:nth-child(3) {
+      top: 10px;
+    }
+    .sp .d:nth-child(5) {
+      top: 14px;
+    }
+    .sp .d:nth-child(n + 8) {
+      bottom: 10px;
+    }
+    .sp .d:nth-child(10) {
+      left: 50%;
     }
     .sp:has(#fm-tall:checked) .stage {
       min-height: 28rem;
@@ -542,20 +570,21 @@
 
   /* A set of equal choices stands in one row where its card holds the whole row, and in one column below that, never
      two and one: the basis is huge under the width of the row and nothing from it on, and each choice keeps its own
-     width. Each row stacks at its own width, one row of its choices and about 8px (occasion at 308px, form at 189px,
-     decoration at 171px): one length for every row stacked the narrower rows where they fit (#503). */
+     width. Each row stacks at its own width, one row of its choices as the widest engine lays it out and 2px: one
+     length for every row stacked the narrower rows where they fit (#503). */
   .sp .row > label.pick {
     flex: 0 1 calc((var(--one-row) - 100%) * 999);
     min-width: max-content;
+    justify-content: flex-start;
   }
   .sp .row.occasion {
-    --one-row: 308px;
+    --one-row: 305px;
   }
   .sp .row.form {
-    --one-row: 189px;
+    --one-row: 184px;
   }
   .sp .row.decoration {
-    --one-row: 171px;
+    --one-row: 165px;
   }
   /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): the label that draws a check box or radio answers a mouse with a hover one shade lighter, also when it is the lit one, a press a shade darker, after the hover, an ease over 150ms where motion is welcome. */
   @media (hover: hover) {

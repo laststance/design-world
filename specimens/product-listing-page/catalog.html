@@ -29,9 +29,13 @@
             <label class="pick"
               ><input class="vh" type="checkbox" id="f-gift" />Gift wrap</label
             >
-            <button type="reset" class="pick clear">Clear filters</button>
           </div>
         </fieldset>
+        <button type="reset" class="clear">
+          <svg class="x" viewBox="0 0 12 12" aria-hidden="true">
+            <path d="M2 2l8 8M10 2l-8 8" /></svg
+          >Clear filters
+        </button>
       </form>
       <div class="ctrl">
         <fieldset>
@@ -208,8 +212,10 @@
             Nothing is both new and wrapped as a gift. Remove a filter to see
             more.
           </p>
-          <button type="reset" form="sp-filters" class="pick clear">
-            Clear filters
+          <button type="reset" form="sp-filters" class="clear">
+            <svg class="x" viewBox="0 0 12 12" aria-hidden="true">
+              <path d="M2 2l8 8M10 2l-8 8" /></svg
+            >Clear filters
           </button>
         </div>
         <p class="count"></p>
@@ -498,6 +504,48 @@
     outline: 3px solid #f5a524;
     outline-offset: 2px;
   }
+  /* The filters' form is a container: the four chips read their stack point against its width (100cqw), never the
+     width of their own group, which their choices hand it. Clear filters stands after them where the form has room,
+     and under them, at the start, where it has not (#582). */
+  .sp form.filters {
+    container-type: inline-size;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 8px 16px;
+  }
+  /* Clear filters is an action, not a fifth filter: no ring and no chip edge, a cross before its words in the
+     filters' amber, on a ground that a hover and a press bring */
+  .sp .clear {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: #f5a524;
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .sp .clear .x {
+    flex: none;
+    width: 12px;
+    height: 12px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+  @media (hover: hover) {
+    .sp button.clear:hover {
+      background: #2c2c2c;
+    }
+  }
 
   /* The list: a grid of cards, or rows */
   .sp .results {
@@ -521,8 +569,35 @@
     flex: 1 1 min(100%, 9rem);
     min-width: 0;
   }
-  .sp .items.two {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* The listing is one grid of one card size (#582): its columns divide the six products of a page (one, two, then
+     three where each card keeps 9rem), so no card grows to fill a row that the others leave, as the last two did beside
+     four. The rows that hold the place of a page coming take the same columns. */
+  .sp .cell.wide {
+    container-type: inline-size;
+  }
+  .sp .results .items,
+  .sp .items.sk {
+    --cols: 1;
+    display: grid;
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  }
+  @container (min-width: 18.625rem) {
+    .sp .results .items,
+    .sp .items.sk {
+      --cols: 2;
+    }
+  }
+  @container (min-width: 28.25rem) {
+    .sp .results .items,
+    .sp .items.sk {
+      --cols: 3;
+    }
+  }
+  /* The rows coming hold one row of the listing's columns: two of their three in two columns, never two and one */
+  @container (min-width: 18.625rem) and (width < 28.25rem) {
+    .sp .items.sk > .item:nth-child(3) {
+      display: none;
+    }
   }
   .sp .item {
     display: grid;
@@ -623,8 +698,24 @@
   }
   /* Density: the compact grid holds more, smaller cards and no tag line */
   .sp:has(#d-compact:checked) .results .items {
+    --cols: 1;
     gap: 6px;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 6.5rem), 1fr));
+  }
+  /* The compact grid steps through counts that divide six as well, each card keeping 6.5rem */
+  @container (min-width: 13.375rem) {
+    .sp:has(#d-compact:checked) .results .items {
+      --cols: 2;
+    }
+  }
+  @container (min-width: 20.25rem) {
+    .sp:has(#d-compact:checked) .results .items {
+      --cols: 3;
+    }
+  }
+  @container (min-width: 40.875rem) {
+    .sp:has(#d-compact:checked) .results .items {
+      --cols: 6;
+    }
   }
   .sp:has(#d-compact:checked):has(#v-list:checked) .results .items {
     grid-template-columns: minmax(0, 1fr);
@@ -729,7 +820,7 @@
 
   /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
   @media (prefers-reduced-motion: no-preference) {
-    .sp button.pick.clear {
+    .sp button.clear {
       transition:
         filter 150ms ease-out,
         background-color 150ms ease-out,
@@ -739,31 +830,33 @@
     }
   }
 
-  .sp button.pick.clear:active:not(:disabled, [aria-disabled='true']),
+  .sp button.clear:active:not(:disabled, [aria-disabled='true']),
   .sp a.card:active:not(:disabled, [aria-disabled='true']) {
     filter: brightness(0.82);
   }
 
   /* A set of equal choices stands in one row where its card holds the whole row, and in one column below that, never
      two and one: the basis is huge under the width of the row and 44px from it on, so a single digit keeps its hit area
-     and a longer choice keeps its own width. Each row stacks at its own width, one row of its choices and about 8px
-     (the filters at 531px, the views at 159px, the densities at 249px, the pages at 198px): one length for every row
-     stacked them where they fit (#503). */
+     and a longer choice keeps its own width. Each row stacks at its own width, one row of its choices as the widest
+     engine lays it out and 2px, its words at the start of a stacked chip (#580): one length for every row stacked them
+     where they fit (#503). */
   .sp .row > label.pick {
     flex: 0 1 max(44px, calc((var(--one-row) - 100%) * 999));
     min-width: max-content;
+    justify-content: flex-start;
   }
-  .sp .ctrl .row > label.pick {
+  .sp .ctrl .row > label.pick,
+  .sp .filters .row > label.pick {
     flex: 0 1 max(44px, calc((var(--one-row) - 100cqw) * 999));
   }
   .sp .row.filters {
-    --one-row: 531px;
+    --one-row: 396px;
   }
   .sp .row.view {
-    --one-row: 159px;
+    --one-row: 153px;
   }
   .sp .row.density {
-    --one-row: 249px;
+    --one-row: 243px;
   }
   .sp .row.page {
     --one-row: 198px;
