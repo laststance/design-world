@@ -1,11 +1,12 @@
 - main:
-  - 'heading "Pixels: the padding ignores the text" [level=2]'
-  - group "Three chips with padding in pixels": Label Label Label
-  - paragraph:
-    - code: "padding: 8px 12px"
-    - text: on text of 14, 16 and 24px
-  - paragraph: The same fixed padding is loose around small text and tight around large text. Change the type size and the rule has to be edited.
-  - 'heading "Em: the padding follows the text" [level=2]'
+  - 'heading "Try it: padding in px or in em" [level=2]'
+  - group "Unit of the padding":
+    - text: Unit of the padding
+    - radio "px"
+    - text: px
+    - radio "em" [checked]
+    - text: em
+  - 'heading "Em: the padding follows the text" [level=3]'
   - group "Three chips with padding in em": Label Label Label
   - paragraph:
     - code: "padding: 0.5em 0.75em"
@@ -19,18 +20,19 @@
     - text: by
     - code: 1em
     - text: . The name comes from metal type, where the em was the square body a letter was cast on, and the em quad was that square used as a space.
-  - heading "Nested ems compound" [level=2]
+  - 'heading "Try it: nest em or rem" [level=2]'
+  - group "Unit of the font size":
+    - text: Unit of the font size
+    - radio "em" [checked]
+    - text: em
+    - radio "rem"
+    - text: rem
+  - heading "Nested ems compound" [level=3]
   - group "Three boxes nested in one another, each with font-size 1.5em, giving 24, 36 and 54 pixels": 24px 36px 54px
   - paragraph:
     - code: "font-size: 1.5em"
     - text: three deep, from a base of 16px
   - paragraph: "Each 1.5em is 1.5 times the size of its parent, not of the page: 16 becomes 24, then 36, then 54. A component that lands inside another copy of itself grows, or with 0.9em shrinks, at every level."
-  - heading "Rem stays fixed, for contrast" [level=2]
-  - group "Three boxes nested in one another, each with font-size 1.5rem, all the same size": 1.5rem 1.5rem 1.5rem
-  - paragraph:
-    - code: "font-size: 1.5rem"
-    - text: three deep
-  - paragraph: A rem asks the root of the document, so the depth makes no difference. Use em for values that belong to the text beside them and rem for values that belong to the page.
   - heading "One unit, two readings" [level=2]
   - group "A 20 pixel parent holding a child with font-size 1.5em and padding 1em": 30px
   - paragraph: parent 20px

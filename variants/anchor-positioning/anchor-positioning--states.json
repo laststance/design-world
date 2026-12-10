@@ -5,7 +5,7 @@
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "added": "2026-12-05",
-  "keptBecause": "A tooltip placed by hand that stays behind and one tethered by name that follows, the tiles of position-area, a flip with the writing direction, a fallback, a list as wide as its field and a name that matches nothing.",
+  "keptBecause": "A tooltip that the reader places by hand, where it stays behind, or tethers by name, where it follows, the tiles of position-area, a flip with the writing direction, a fallback, a list as wide as its field and a name that matches nothing.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",

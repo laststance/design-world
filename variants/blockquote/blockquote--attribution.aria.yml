@@ -1,8 +1,12 @@
 - main:
-  - heading "Long quote set inline" [level=2]
-  - paragraph: Maren Oakhollow notes that "a good chair does not announce itself, you notice it only at the end of a long day, when the back still feels like yours, and by then the room has already learned to leave the chair alone" and that is why the chairs in our reading room are plain.
-  - paragraph: Past a few lines the marks are too far apart to hold the borrowed words together. The reader cannot tell where the quotation stops and the sentence carries on.
-  - heading "Blockquote with its attribution" [level=2]
+  - 'heading "Try it: set the long quote" [level=2]'
+  - group "How the quote is set":
+    - text: How the quote is set
+    - radio "Inline"
+    - text: Inline
+    - radio "As a blockquote" [checked]
+    - text: As a blockquote
+  - heading "Blockquote with its attribution" [level=3]
   - paragraph: "In her book on small rooms, Maren Oakhollow writes:"
   - figure "Maren Oakhollow, A Year of Small Rooms":
     - blockquote:

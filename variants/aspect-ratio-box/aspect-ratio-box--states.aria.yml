@@ -1,15 +1,12 @@
 - main:
-  - 'heading "Without a ratio: the text jumps" [level=2]'
-  - figure "before":
-    - 'group "Before the picture arrives: the slot has no height and the caption sits at the top"':
-      - paragraph: Caption text
-    - text: before
-  - figure "after":
-    - 'group "After the picture arrives: the caption has been pushed down"':
-      - paragraph: Caption text
-    - text: after
-  - paragraph: The slot has no height of its own, so it collapses and the caption sits right under it. When the picture arrives the caption is pushed down. The dashed line marks where the text started.
-  - 'heading "With aspect-ratio: the hole is reserved" [level=2]'
+  - 'heading "Try it: reserve the hole" [level=2]'
+  - group "The box of the picture":
+    - text: The box of the picture
+    - radio "No ratio"
+    - text: No ratio
+    - radio "aspect-ratio" [checked]
+    - text: aspect-ratio
+  - 'heading "With aspect-ratio: the hole is reserved" [level=3]'
   - figure "before":
     - 'group "Before the picture arrives: an empty 16 to 9 hole is already there and the caption is below it"':
       - paragraph: Caption text

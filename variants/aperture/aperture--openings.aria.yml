@@ -13,8 +13,14 @@
   - text: Closed aperture
   - paragraph: Two rings cut from the same stroke, not letters from a typeface. The gap is a design decision, and it sorts whole families of sans-serif faces.
   - heading "The gap fills in when the picture gets small" [level=2]
-  - text: Sharp Blurred, as on a low-resolution screen
-  - paragraph: Each row shows an open c, a closed c and an o, at 40 px. Blurred, the closed c is hard to tell from the o, while the open c still reads as a c. The blur stands in for few pixels, glare, distance or low vision.
+  - group "How the rings are seen":
+    - text: How the rings are seen
+    - radio "Sharp" [checked]
+    - text: Sharp
+    - radio "Blurred"
+    - text: Blurred
+  - text: Sharp
+  - paragraph: An open c, a closed c and an o, at 40 px. Blurred, the closed c is hard to tell from the o, while the open c still reads as a c. The blur stands in for few pixels, glare, distance or low vision.
   - heading "A wide aperture in a real face" [level=2]
   - group "The letters c, o, e and s set in the page's typeface, sharp and blurred":
     - paragraph: cc oo ee ss

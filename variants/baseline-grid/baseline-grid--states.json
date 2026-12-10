@@ -5,7 +5,7 @@
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "added": "2026-12-05",
-  "keptBecause": "Two columns that drift off a drawn ruler beside two that rest on it, headings in units, a leaking border, a baseline that moves in a line box and a figure of the wrong height.",
+  "keptBecause": "Two columns that the reader moves off a drawn ruler or onto it, headings in units, a leaking border, a baseline that moves in a line box and a figure of the wrong height.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",

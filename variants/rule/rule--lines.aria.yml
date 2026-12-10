@@ -1,16 +1,18 @@
 - main:
-  - heading "Plain rule" [level=2]
-  - paragraph: The first scene ends when the lights go out in the hall.
-  - separator
-  - paragraph: Morning comes, and the house is quiet again.
-  - paragraph: One hr, one line, one change of topic.
-  - heading "Spaced as a break" [level=2]
+  - 'heading "Try it: the space round the rule" [level=2]'
+  - group "The rule":
+    - text: The rule
+    - radio "Plain"
+    - text: Plain
+    - radio "Spaced as a break" [checked]
+    - text: Spaced as a break
+    - radio "Cramped"
+    - text: Cramped
+  - heading "Spaced as a break" [level=3]
   - paragraph: The invoice was paid on the third of the month.
   - separator
   - paragraph: Notes for the next quarter start here.
   - paragraph: The room above equals the room below, and both are larger than the gap between paragraphs.
-  - heading "Cramped (wrong)" [level=2]
-  - paragraph: "A picture of the mistake: with no room the line reads as an underline."
   - heading "Hairline and thick" [level=2]
   - paragraph: "Hairline: a quiet break."
   - separator

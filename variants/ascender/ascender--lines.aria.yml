@@ -2,6 +2,18 @@
   - heading "Where the ascender line stands" [level=2]
   - img "The letters b, h and p drawn large, with ruler lines at the ascender line, the cap height, the x-height, the baseline and the descender line": bhp ascender cap height x-height baseline descender
   - paragraph: "The stems of b and h climb past the x-height line to the ascender line. The p has no ascender: its bowl stops at the x-height and its stem hangs below the baseline as a descender. In this face the ascender line stands at 0.72 em above the baseline."
+  - 'heading "Try it: a box round the ink" [level=2]'
+  - group "Height of the box":
+    - text: Height of the box
+    - radio "Shorter than the ink" [checked]
+    - text: Shorter than the ink
+    - radio "As tall as the ink"
+    - text: As tall as the ink
+  - group "The word Kind hall in a fixed-height box with overflow hidden": Kind hall
+  - paragraph:
+    - text: A fixed height with
+    - code: "overflow: hidden"
+    - text: that is smaller than the letters takes the tops of the ascenders first, and the capital K goes with them. The x-height letters look fine, so a test string of short letters passes.
   - heading "Letters that carry one" [level=2]
   - img "The letters b, d, f, h, k, l and t, with the part above the x-height tinted blue": bdfhklt x-height
   - img "The letters a, c, e, o, r, s, u and z, none of which rises above the x-height": aceorsuz x-height
@@ -12,15 +24,3 @@
   - heading "Ascender is not the font's ascent" [level=2]
   - img "A capital E with an acute accent beside a lowercase b, with ruler lines at the font's declared ascent, the ascender line and the baseline, and the space between the first two hatched": Éb ascent ascender baseline
   - paragraph: "A font declares an ascent that is taller than any ascender, here 0.95 em. The hatched band is room kept for accents: the acute on the capital uses it, the b never does. That is why a line box looks taller than the letters in it."
-  - heading "A box shorter than the ink" [level=2]
-  - group "The word Kind hall in a fixed-height box that cuts off its top": Kind hall
-  - paragraph:
-    - text: A fixed height with
-    - code: "overflow: hidden"
-    - text: that is smaller than the letters takes the tops of the ascenders first, and the capital K goes with them. The x-height letters look fine, so a test string of short letters passes.
-  - heading "A box as tall as the ink" [level=2]
-  - group "The word Kind hall in a fixed-height box tall enough to show the whole ascender": Kind hall
-  - paragraph:
-    - text: The same word and the same overflow rule in a box that reaches the ascender line. Nothing is cut. The fix is an honest box, and the leftover air can be cropped with
-    - code: text-box-trim
-    - text: ", not hidden."

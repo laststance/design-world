@@ -1,13 +1,16 @@
 - main:
-  - 'heading "Nothing may break: the string overflows" [level=2]'
+  - 'heading "Try it: let the long string break" [level=2]'
+  - group "Rule on the box":
+    - text: Rule on the box
+    - radio "None" [checked]
+    - text: None
+    - radio "break-word"
+    - text: break-word
+    - radio "anywhere"
+    - text: anywhere
+  - 'heading "Nothing may break: the string overflows" [level=3]'
   - text: Send quarterly_summary_final_export to the front desk.
   - paragraph: A name with no space or hyphen has no place to break, so the browser lets it run out of the box, over whatever sits beside it.
-  - 'heading "overflow-wrap: break-word" [level=2]'
-  - text: Send quarterly_summary_final_export to the front desk.
-  - paragraph: "A last resort: only the word that cannot fit on a line of its own is split. Every other word stays whole."
-  - 'heading "overflow-wrap: anywhere" [level=2]'
-  - text: Send quarterly_summary_final_export to the front desk.
-  - paragraph: The same split here. The difference only shows when the box can shrink, as in the next two samples.
   - heading "In a flex row, break-word still overflows" [level=2]
   - group "A chat row whose message uses break-word":
     - paragraph: quarterly_summary_final_export
