@@ -18,6 +18,7 @@ import {
 import { SearchResults } from './SearchResults.tsx'
 import { StateKey } from './StateKey.tsx'
 import { StatusPanel } from './StatusPanel.tsx'
+import { useLineStill } from './use-line-still.ts'
 import { useIsNarrow, useIsSideBySide } from './use-media.ts'
 import { useSettle } from './use-settle.ts'
 
@@ -54,6 +55,7 @@ export default function FormAndQueryLine(): ReactElement {
   const lineRef = useRef<HTMLTextAreaElement>(null)
   const chipsRef = useRef<HTMLDivElement>(null)
   useSettle(keyOf(state.form), state.settled, dispatch)
+  useLineStill(state.line, state.lineError !== state.lineErrorSaid, dispatch)
 
   return (
     <AppScreen>
@@ -67,7 +69,7 @@ export default function FormAndQueryLine(): ReactElement {
           </p>
         </header>
         <QueryLine
-          error={state.lineError}
+          error={state.lineErrorSaid}
           fieldRef={lineRef}
           onCaret={(caret) => {
             dispatch({ type: 'caret', caret })

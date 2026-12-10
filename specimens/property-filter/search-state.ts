@@ -54,6 +54,12 @@ export interface SearchState {
   readonly line: string
   /** Why the query line cannot be read; `null` while it can. */
   readonly lineError: string | null
+  /**
+   * The sentence the line's hint says, a polite live region: {@link SearchState.lineError} once the line has held still
+   * for {@link SEARCH_DELAY_MS} or has been left, and `null` while a bracket or a quote may still be being typed, so that
+   * a screen reader does not say "A bracket is never closed" as the reader types the bracket's first word (#543).
+   */
+  readonly lineErrorSaid: string | null
   /** The groups of the form that are open, which only a phone's disclosure buttons use. */
   readonly open: readonly SectionId[]
   /** The key of the search whose results the page shows, once it has settled. */
@@ -73,6 +79,7 @@ export type SearchAction =
     }
   | { readonly type: 'caret'; readonly caret: number }
   | { readonly type: 'line-left' }
+  | { readonly type: 'line-still' }
   | { readonly type: 'chip-removed'; readonly chip: Chip }
   | { readonly type: 'cleared' }
   | { readonly type: 'example' }
@@ -202,6 +209,7 @@ export function initialSearchState(): SearchState {
     form: EXAMPLE_FORM,
     line: canonicalLine(EXAMPLE_FORM),
     lineError: null,
+    lineErrorSaid: null,
     open: GROUPS_OPEN_AT_START,
     settled: keyOf(EXAMPLE_FORM),
     settledMessage: sentenceOf(EXAMPLE_FORM),
@@ -247,6 +255,7 @@ function withForm(
     form,
     line,
     lineError,
+    lineErrorSaid: lineError === null ? null : state.lineErrorSaid,
     open: openWithProblems(state.open, readForm(form).problems),
   }
 }
@@ -259,6 +268,29 @@ function withForm(
  */
 function canonicalLine(form: FormValues): string {
   return buildQueryLine(readForm(form).query)
+}
+
+/**
+ * Keeps a line that cannot be read as it was typed, with the reason why, and waits to say the reason until the line has
+ * held still ({@link SearchState.lineErrorSaid}): the sentence the hint already says stays only while it is still the
+ * reason.
+ *
+ * @param state - The state before.
+ * @param line - The line as it stands now.
+ * @param message - Why it cannot be read.
+ * @returns The state after.
+ */
+function unreadLine(
+  state: SearchState,
+  line: string,
+  message: string,
+): SearchState {
+  return {
+    ...state,
+    line,
+    lineError: message,
+    lineErrorSaid: state.lineErrorSaid === message ? message : null,
+  }
 }
 
 /**
@@ -280,7 +312,7 @@ function movedCaret(state: SearchState, caret: number): SearchState {
   if (!parsed.ok) {
     return parsed.message === state.lineError
       ? state
-      : { ...state, lineError: parsed.message }
+      : unreadLine(state, state.line, parsed.message)
   }
   return withForm(state, parsed.form, state.line, null)
 }
@@ -299,11 +331,11 @@ function leftLine(state: SearchState): SearchState {
     return state
   }
   const parsed = parseQueryLine(state.line)
-  // A line that cannot be read keeps the form, and a sentence already said is not said again
+  // A line that cannot be read keeps the form and says why at once, since nothing is being typed into it any more
   if (!parsed.ok) {
-    return parsed.message === state.lineError
+    return parsed.message === state.lineErrorSaid
       ? state
-      : { ...state, lineError: parsed.message }
+      : { ...state, lineError: parsed.message, lineErrorSaid: parsed.message }
   }
   return withForm(state, parsed.form, canonicalLine(parsed.form), null)
 }
@@ -338,7 +370,7 @@ export function searchReducer(
       const parsed = parseTypedLine(action.text, action.caret)
       // A line that cannot be read changes nothing but its own text and its message
       if (!parsed.ok) {
-        return { ...state, line: action.text, lineError: parsed.message }
+        return unreadLine(state, action.text, parsed.message)
       }
       return withForm(state, parsed.form, action.text, null)
     }
@@ -346,6 +378,11 @@ export function searchReducer(
       return movedCaret(state, action.caret)
     case 'line-left':
       return leftLine(state)
+    case 'line-still':
+      // The line held still: its hint says why it cannot be read
+      return state.lineErrorSaid === state.lineError
+        ? state
+        : { ...state, lineErrorSaid: state.lineError }
     case 'chip-removed': {
       const form = removeChip(state.form, action.chip)
       return withForm(state, form, canonicalLine(form), null)

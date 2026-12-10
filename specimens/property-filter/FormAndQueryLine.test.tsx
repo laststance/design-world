@@ -292,16 +292,22 @@ test('editing the query line fills the form in, and Enter writes the line in its
   ])
 })
 
-test('a query line that cannot be read says why under the line in a polite live region, marks it invalid and leaves the form as it was', async () => {
+test('a query line that cannot be read says why under the line in a polite live region once it holds still, marks it invalid and leaves the form as it was', async () => {
   // Arrange
   await drawSpecimen()
   const line = field('Query line') as HTMLTextAreaElement
   const liveBefore = container.querySelector('[aria-live="polite"]')
+  typeInto(line, 'design "focus')
+  const errorWhileTyping = container.querySelector('#query-line-error')
+  const invalidWhileTyping = line.getAttribute('aria-invalid')
 
   // Act
-  typeInto(line, 'design "focus')
+  wait(SEARCH_DELAY_MS)
 
   // Assert
+  // The quote may still be being typed: the region says nothing until the line rests (#543)
+  expect(errorWhileTyping).toBeNull()
+  expect(invalidWhileTyping).toBe('false')
   expect(line.getAttribute('aria-invalid')).toBe('true')
   const error = container.querySelector('#query-line-error')
   expect(error?.textContent).toBe(
@@ -366,6 +372,8 @@ test('fixing the line takes its error away', async () => {
   await drawSpecimen()
   const line = field('Query line') as HTMLTextAreaElement
   typeInto(line, 'design "focus')
+  wait(SEARCH_DELAY_MS)
+  expect(container.querySelector('#query-line-error')).not.toBeNull()
 
   // Act
   typeInto(line, 'design "focus ring"')
@@ -613,4 +621,50 @@ test('on a phone a problem opens the group that holds its field, so that the sen
   // Assert
   expect(numbers.getAttribute('aria-expanded')).toBe('true')
   expect(field('Minimum likes').getAttribute('aria-invalid')).toBe('true')
+})
+
+test('typing a bracket and a quote into the line key by key, 50 ms a key, puts no sentence into its live region', async () => {
+  // Arrange
+  await drawSpecimen()
+  press(button('Clear all'))
+  const line = field('Query line') as HTMLTextAreaElement
+  const typed = '(button OR link) "focus ring"'
+  const sentencesSaid: string[] = []
+
+  // Act
+  // Each key adds one letter, 50 ms after the one before
+  for (let length = 1; length <= typed.length; length += 1) {
+    typeInto(line, typed.slice(0, length))
+    wait(50)
+    sentencesSaid.push(
+      container.querySelector('#query-line-error')?.textContent ?? '',
+    )
+  }
+  wait(SEARCH_DELAY_MS)
+
+  // Assert
+  // "A bracket is never closed" stood in the region from the first key until the bracket closed
+  expect(sentencesSaid.filter((sentence) => sentence !== '')).toEqual([])
+  expect(container.querySelector('#query-line-error')).toBeNull()
+  expect(chipWords()).toEqual(['"focus ring"', 'button OR link'])
+})
+
+test('a line left while it cannot be read says why at once, in its live region', async () => {
+  // Arrange
+  await drawSpecimen()
+  const line = field('Query line') as HTMLTextAreaElement
+  typeInto(line, 'design (button')
+
+  // Act
+  act(() => {
+    line.dispatchEvent(new FocusEvent('focusout', { bubbles: true }))
+  })
+
+  // Assert
+  expect(
+    container.querySelector('#query-line-hint #query-line-error')?.textContent,
+  ).toBe(
+    'A bracket is never closed. Close it, or take it out. The form keeps the last line that could be read.',
+  )
+  expect(line.getAttribute('aria-invalid')).toBe('true')
 })

@@ -471,6 +471,50 @@ test('typing button OR link key by key asks for any of the two words, with no ch
   ).toEqual([])
 })
 
+test("typing a bracket and a quote key by key, 50 ms a key, puts no sentence into the line's live region, and a line left open says why there", async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await openEmptySearch(page)
+  await page.evaluate(() => {
+    const sentencesSaid: string[] = []
+    Reflect.set(window, 'sentencesSaid', sentencesSaid)
+    const hint = document.querySelector('#query-line-hint')
+    // Each change of the live region: the reason it gives, if it gives one
+    new MutationObserver(() => {
+      const sentence =
+        document.querySelector('#query-line-error')?.textContent ?? ''
+      // A line that reads has no reason to note
+      if (sentence !== '') {
+        sentencesSaid.push(sentence)
+      }
+    }).observe(hint ?? document.body, {
+      childList: true,
+      characterData: true,
+      subtree: true,
+    })
+  })
+
+  // Act
+  await lineOf(page).pressSequentially('(button OR link) "focus ring"', {
+    delay: 50,
+  })
+  const saidWhileTyping: unknown = await page.evaluate(() =>
+    Reflect.get(window, 'sentencesSaid'),
+  )
+  await lineOf(page).fill('design (button')
+  await lineOf(page).press('Enter')
+
+  // Assert
+  // "A bracket is never closed" stood in the region from the first key until the bracket closed (#543)
+  expect(saidWhileTyping).toEqual([])
+  await expect(page.locator('#query-line-hint #query-line-error')).toHaveText(
+    'A bracket is never closed. Close it, or take it out. The form keeps the last line that could be read.',
+  )
+  await expect(lineOf(page)).toHaveAttribute('aria-invalid', 'true')
+})
+
 test('filling button OR link into the line in one step asks for any of the two words, and the form, the chips and the results follow', async ({
   page,
 }) => {
