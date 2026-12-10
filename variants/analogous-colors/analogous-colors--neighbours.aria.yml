@@ -7,7 +7,13 @@
     - text: over
     - code: oklch
     - text: hues. The bright arc spans hues 200 to 260 and the dots mark 200, 230 and 260, thirty degrees apart. A red, yellow, blue wheel would place neighbours differently.
-  - heading "Three hues, lightness and chroma set apart" [level=2]
+  - 'heading "Three hues: set apart, or a wash" [level=2]'
+  - group "Lightness and chroma":
+    - text: Lightness and chroma
+    - radio "Set apart" [checked]
+    - text: Set apart
+    - radio "One for all"
+    - text: One for all
   - paragraph: 200°
   - paragraph:
     - code: oklch(0.86 0.08 200)
@@ -18,17 +24,6 @@
   - paragraph:
     - code: oklch(0.42 0.16 260)
   - paragraph: "Neighbouring hues cannot separate anything alone, so lightness and chroma do it: a pale cyan, a mid blue and a deep indigo. One hue takes the lead and the others support it."
-  - 'heading "Same lightness: a wash" [level=2]'
-  - paragraph: 200°
-  - paragraph:
-    - code: oklch(0.7 0.12 200)
-  - paragraph: 230°
-  - paragraph:
-    - code: oklch(0.7 0.12 230)
-  - paragraph: 260°
-  - paragraph:
-    - code: oklch(0.7 0.12 260)
-  - paragraph: "The same three hues at one lightness and one chroma. The scheme still has no tension, and now it has no hierarchy either: nothing leads and nothing can be told apart at a glance."
   - heading "Anchored on neutrals" [level=2]
   - paragraph: Harbour mornings
   - paragraph: Field notes, spring

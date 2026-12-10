@@ -1,20 +1,19 @@
 - main:
-  - 'heading "orphans: 1, a lone first line" [level=2]'
+  - 'heading "Try it: the orphans value" [level=2]'
+  - group "orphans":
+    - text: orphans
+    - radio "1" [checked]
+    - text: "1"
+    - radio "2"
+    - text: "2"
+    - radio "3"
+    - text: "3"
+  - 'heading "orphans: 1, a lone first line" [level=3]'
   - paragraph: Rain stopped at six and the street went quiet for a while. Nobody was about.
   - paragraph: Then the baker
   - paragraph: came out with a broom, swept the step before dawn.
   - text: Column 1 Column 2
   - paragraph: One line of the second paragraph fits under the first, so it stays there (amber) and the other three go to the next column.
-  - 'heading "orphans: 2, the paragraph moves whole" [level=2]'
-  - paragraph: Rain stopped at six and the street went quiet for a while. Nobody was about.
-  - paragraph: Then the baker came out with a broom, swept the step before dawn.
-  - text: Column 1 Column 2
-  - paragraph: Two lines are the least that may stay behind and only one fits, so the whole paragraph goes to column 2 and column 1 ends early.
-  - 'heading "orphans: 3, two lines are not enough" [level=2]'
-  - paragraph: Rain stopped at six and the street went quiet for a while.
-  - paragraph: Then the baker came out with a broom, swept the step before dawn.
-  - text: Column 1 Column 2
-  - paragraph: Here two lines would fit at the foot. The value is a minimum, so with 3 they are carried over too.
   - heading "A heading left at the foot" [level=2]
   - paragraph: Rain stopped at six and the street went quiet for a while. Nobody was about.
   - heading "The baker" [level=3]

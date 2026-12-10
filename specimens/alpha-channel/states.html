@@ -8,24 +8,34 @@
   <div class="grid">
     <section class="cell wide">
       <h2 class="state">One colour, four alphas, two surfaces</h2>
-      <p class="cap">Over a light surface</p>
-      <div
-        class="surface light"
-        role="img"
-        aria-label="A pink swatch at alpha 1, 0.75, 0.5 and 0.25 over a light surface: it fades towards the surface"
-      >
-        <div class="strip">
-          <div class="swatch a100"></div>
-          <div class="swatch a75"></div>
-          <div class="swatch a50"></div>
-          <div class="swatch a25"></div>
+      <fieldset>
+        <legend>Surface under the swatches</legend>
+        <div class="picks surfaces">
+          <label class="pick"
+            ><input
+              class="vh"
+              type="radio"
+              name="sp-surface"
+              id="surface-light"
+              checked
+            />
+            Light</label
+          >
+          <label class="pick"
+            ><input
+              class="vh"
+              type="radio"
+              name="sp-surface"
+              id="surface-dark"
+            />
+            Dark</label
+          >
         </div>
-      </div>
-      <p class="cap">Over a dark surface</p>
+      </fieldset>
       <div
-        class="surface dark"
+        class="surface"
         role="img"
-        aria-label="The same pink swatch at the same four alphas over a dark surface: it fades towards the dark and lands on other colours"
+        aria-label="A pink swatch at alpha 1, 0.75, 0.5 and 0.25 over the chosen surface: it fades towards the surface and lands on other colours"
       >
         <div class="strip">
           <div class="swatch a100"></div>
@@ -42,8 +52,8 @@
       </ul>
       <p class="note">
         The colour is <code class="whole">rgb(214 51 132 / alpha)</code> in all
-        eight swatches. Only the surface changed, and the same value lands on
-        different colours.
+        four swatches. Switch the surface: only the surface changes, and the
+        same value lands on different colours.
       </p>
     </section>
     <section class="cell">
@@ -232,17 +242,16 @@
     overflow-wrap: anywhere;
   }
 
-  /* One colour at four alphas, over two surfaces. */
+  /* One colour at four alphas, over the surface the reader chooses. */
   .sp .surface {
     padding: 12px;
+    border: 1px solid #f3f4f6;
     border-radius: 8px;
-  }
-  .sp .surface.light {
     background: #f3f4f6;
   }
-  .sp .surface.dark {
+  .sp:has(#surface-dark:checked) .surface {
+    border-color: #2e2e2e;
     background: #050505;
-    border: 1px solid #2e2e2e;
   }
   .sp .strip {
     display: grid;
@@ -421,5 +430,130 @@
   .sp code.whole {
     white-space: nowrap;
     line-height: 1;
+  }
+
+  .sp fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .sp legend {
+    margin-bottom: 8px;
+    padding: 0;
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+
+  /* A choice the reader presses: a chip that draws a hidden radio (DESIGN.md, "A concept's specimen is operated").
+     The input covers its chip and takes no press of its own, so the chip is what a mouse, a finger and the keyboard's
+     focus ring meet. */
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    clip: auto;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp .picks {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .sp .pick {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 0;
+    box-shadow: inset 0 0 0 1px #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  @media (hover: hover) {
+    .sp .pick:hover {
+      box-shadow: inset 0 0 0 1px #b3b3b3;
+      background: #2c2c2c;
+    }
+  }
+  .sp .pick:has(input:checked) {
+    box-shadow: inset 0 0 0 1px #8fb4ff;
+    background: #16243d;
+    color: #ffffff;
+  }
+  /* The dot is drawn on every chip, an empty ring at rest and a filled one on the chosen chip, so that a press changes no chip's width or place */
+  .sp .pick::before {
+    content: '';
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border: 2px solid #7a7a7a;
+    border-radius: 50%;
+  }
+  .sp .pick:has(input:checked)::before {
+    border-color: #8fb4ff;
+    background: #8fb4ff;
+  }
+  .sp .pick:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  /* A set of equal choices stands in one row where its row holds the whole row, and in one column below that: the
+     basis is huge under one row of the chips as the widest engine lays it out, and 2px, and nothing from it on
+     (DESIGN.md, "A set of equal choices or equal cards stands in one row or in one column"). */
+  .sp .picks > label.pick {
+    flex: 0 1 calc((var(--one-row) - 100%) * 999);
+    min-width: max-content;
+    justify-content: flex-start;
+  }
+  .sp .picks.surfaces {
+    --one-row: 163px;
+  }
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover one shade lighter, also on a lit chip, a
+     press a shade darker, after the hover, and an ease over 150ms where motion is welcome. */
+  @media (hover: hover) {
+    .sp label.pick:has(input:checked):hover {
+      filter: brightness(1.12);
+    }
+  }
+  .sp label.pick:active,
+  .sp label.pick:has(input:checked):active {
+    filter: brightness(0.82);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp label.pick {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        box-shadow 150ms ease-out,
+        color 150ms ease-out;
+    }
   }
 </style>

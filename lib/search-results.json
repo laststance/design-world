@@ -940,7 +940,7 @@
       "entry": "form-labels",
       "language": "en",
       "address": "/atlas/accessibility/form-labels",
-      "rank": 31,
+      "rank": 32,
       "top3": [
         "/atlas/components/form-label",
         "/atlas/accessibility/captions",
@@ -1516,10 +1516,10 @@
       "entry": "product-listing-page",
       "language": "en",
       "address": "/atlas/pages/product-listing-page",
-      "rank": 2,
+      "rank": 1,
       "top3": [
-        "/atlas/layout/dashboard-grid",
         "/atlas/pages/product-listing-page",
+        "/atlas/layout/dashboard-grid",
         "/atlas/pages/product-page"
       ],
       "hit": true

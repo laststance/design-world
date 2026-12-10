@@ -1,22 +1,19 @@
 - main:
-  - 'heading "widows: 1, a lone last line" [level=2]'
+  - 'heading "Try it: the widows value" [level=2]'
+  - group "widows":
+    - text: widows
+    - radio "1" [checked]
+    - text: "1"
+    - radio "2"
+    - text: "2"
+    - radio "3"
+    - text: "3"
+  - 'heading "widows: 1, a lone last line" [level=3]'
   - paragraph: Rain stopped at six and the street slept.
   - paragraph: The kettle clicked off and the whole kitchen smelled of
   - paragraph: toast.
   - text: Column 1 Column 2
   - paragraph: Three lines of the second paragraph fit and one word is left over. It starts column 2 (amber) with nothing above it and nothing after it.
-  - 'heading "widows: 2, two lines carried" [level=2]'
-  - paragraph: Rain stopped at six and the street slept.
-  - paragraph: The kettle clicked off and the whole
-  - paragraph: kitchen smelled of toast.
-  - text: Column 1 Column 2
-  - paragraph: At least two lines must go to the next column, so one more line is pulled over with the last word. Column 1 ends a line early.
-  - 'heading "widows: 3, a longer minimum" [level=2]'
-  - paragraph: Rain stopped at six and the street slept.
-  - paragraph: The kettle clicked off and the whole
-  - paragraph: kitchen slowly filled with the smell of toast.
-  - text: Column 1 Column 2
-  - paragraph: With a five-line paragraph and a minimum of three, three lines start column 2. Two would have been enough to avoid the lone word.
   - 'heading "The web sense: one word on the last line" [level=2]'
   - group "A paragraph whose last line holds one word":
     - paragraph: The kettle clicked off and the whole kitchen slowly filled with the smell of toast.
