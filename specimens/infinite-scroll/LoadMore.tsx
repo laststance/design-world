@@ -58,8 +58,9 @@ function isButtonOfListFocused(scroller: HTMLElement | null): boolean {
  * end comes into view (an `IntersectionObserver`), with a visible Load more button as the keyboard's way and the
  * fallback. A load shows placeholder rows that keep the room; a failed load keeps what is on the page and offers Try
  * again; a search that matches nothing says so; the end of the results is a line of words. A live region says how many
- * notes are on the page after each change, a press of Load more moves focus to the first new note, and the footer
- * stands outside the scroller, with a link that skips to it. Switches make the failure and the end-of-view loading
+ * notes are on the page after each change, a press of Load more hands the focus to the list it loads into while the
+ * placeholders stand and then to the first new note, and the footer stands outside the scroller, with a link that skips
+ * to it. Switches make the failure and the end-of-view loading
  * happen on request, and a key under the page names every state.
  *
  * Loaded through the specimen registry by the specimen host, on the specimen page of `infinite-scroll--load-more`. The
@@ -212,6 +213,9 @@ export default function LoadMore(): ReactElement {
               }}
               onLoadByButton={() => {
                 dispatch({ type: 'load', source: 'button' })
+                // The button goes with its press while the placeholders stand: the list it loads into holds the focus until
+                // the first new note takes it, never the page body
+                scrollerRef.current?.focus({ preventScroll: true })
               }}
               sentinelRef={sentinelRef}
               state={state}

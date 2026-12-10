@@ -1617,10 +1617,19 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   opened it, and a row that leads nowhere in a picture of a site calls off its jump, since a browser's jump to a place
   that takes no focus (`#article`) takes the focus off the button again (the floating navbar's phone sheet, "Get
   Cindermoth", `pr562-dr-101`); a Clear that goes with the empty result it clears hands the focus to the field it
-  cleared (the card grid's "Clear search", `pr563-dr-106`). Measured on every specimen page, for every link and control
-  shown on arrival that its press takes away (gone, hidden, `inert`), by a mouse at 1280px and a finger at 390px in
-  Chromium, Firefox and WebKit: `tests/site/specimen-presses.spec.ts` (issue #574); the presses of a control that only a
-  press or typing brings: `tests/site/focus-after-press.spec.ts`.
+  cleared (the card grid's "Clear search", `pr563-dr-106`). An item of a menu that runs closes it and hands the focus
+  to the menu's name in the bar (the access key's Edit menu). A Clear of a row of filters goes with the filters it takes
+  away and hands the focus to the first filter it cleared, or to the button that opens them (the applied filters'
+  Clear and Clear all). A sheet that no button opens gives the focus, as it closes, to the control that raised it (the
+  standard bottom sheet's pin, `finalFocus`). A button of a set whose members change with each press (the access key's
+  on-screen letters, the recipe chips' suggestions) hands the focus to the button that then stands in its place, or to
+  the last one of a set that got shorter (`changeAndFocusInPlace`, `specimens/shared/focus-in-place.ts`). A button that
+  a card or a field replaces hands the focus to it: the card's heading (the combo gems' Next page), the field (the
+  inspector's Detach), and the list a load goes into until its first new row takes it (Load more; issue #605). Measured
+  on every specimen page, for every link and control shown on arrival that its press takes away (gone, hidden, `inert`),
+  by a mouse at 1280px and a finger at 390px in Chromium, Firefox and WebKit: `tests/site/specimen-presses.spec.ts`
+  (issue #574); the presses of a control that only a press or typing brings, and the keyboard's Enter on the controls of
+  issue #605: `tests/site/focus-after-press.spec.ts`.
 - **A popup that a press outside closes gives the focus back to its button, unless the press chose a control.** The
   fake application's scrolling area has `tabindex="-1"` (`AppScreen`), so a press on empty space moves the focus to it,
   in Chromium, Firefox and WebKit alike. Base UI returns the focus only from inside the popup or from the page body,

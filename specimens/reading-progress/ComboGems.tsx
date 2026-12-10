@@ -1,5 +1,6 @@
-import { useEffect, useReducer, useState } from 'react'
+import { useEffect, useReducer, useRef, useState } from 'react'
 import type { ReactElement } from 'react'
+import { flushSync } from 'react-dom'
 
 import { AppScreen } from '../shared/AppScreen.tsx'
 import { ArrowIcon } from '../shared/popup-icons.tsx'
@@ -23,6 +24,10 @@ const CLOCK_INTERVAL_MS = 250
 /** The gem's button: 44 px square, with the focus ring on the gem inside it. */
 const GEM_BUTTON_CLASS =
   'group relative grid size-11 shrink-0 cursor-pointer place-items-center rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-not-allowed disabled:opacity-60'
+
+/** The stage-clear card's heading, which takes the focus from Next page: the ring stands off its words. */
+const STAGE_CLEAR_HEADING_CLASS =
+  'rounded text-lg font-semibold focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white'
 
 /** The gem itself: a diamond that fills when its block is marked. */
 const GEM_CLASS =
@@ -160,9 +165,9 @@ function BlockBody({ block }: BlockBodyProps): ReactElement {
  * Reading progress as gems and a combo: a made-up page of five blocks, each with a gem beside it. Pressing a gem marks
  * its block as read; marks that come within ten seconds of each other build a combo, shown in the bar with a line that
  * runs down the time left, and a gap longer than that ends it. Marking every block shows "Perfect", and "Next page"
- * ends the reading with a stage-clear card: stars for how much was read, and the best combo. Every change is also said
- * in words in a status line, so that nothing depends on colour or motion; the burst on a fresh gem moves only when
- * motion is allowed.
+ * ends the reading with a stage-clear card, whose heading takes the focus in its place: stars for how much was read, and
+ * the best combo. Every change is also said in words in a status line, so that nothing depends on colour or motion; the
+ * burst on a fresh gem moves only when motion is allowed.
  *
  * Loaded through the specimen registry by the specimen host, on the specimen page of `reading-progress--combo-gems`.
  *
@@ -180,6 +185,7 @@ export default function ComboGems(): ReactElement {
     startingComboState,
   )
   const [now, setNow] = useState(() => Date.now())
+  const stageClearRef = useRef<HTMLHeadingElement>(null)
   // The clock runs while the page is open, so that the combo's line runs down and a late combo ends
   useEffect(() => {
     const timer = setInterval(() => {
@@ -286,7 +292,13 @@ export default function ComboGems(): ReactElement {
             aria-label="Stage clear"
             className="grid justify-items-start gap-2 rounded-xl border border-fuchsia-300 bg-fuchsia-950 p-4"
           >
-            <h2 className="text-lg font-semibold">Stage clear</h2>
+            <h2
+              className={STAGE_CLEAR_HEADING_CLASS}
+              ref={stageClearRef}
+              tabIndex={-1}
+            >
+              Stage clear
+            </h2>
             <p
               aria-label={`${stars} of 3 stars`}
               className="flex gap-1"
@@ -314,7 +326,11 @@ export default function ComboGems(): ReactElement {
           <button
             className="inline-flex min-h-11 items-center justify-self-start rounded-lg border border-white/40 bg-neutral-800 px-5 font-semibold hover:bg-neutral-700 active:bg-neutral-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150"
             onClick={() => {
-              dispatch({ type: 'finish' })
+              flushSync(() => {
+                dispatch({ type: 'finish' })
+              })
+              // Next page goes with its press: the stage-clear card's heading in its place takes the focus, never the page body
+              stageClearRef.current?.focus()
             }}
             type="button"
           >
