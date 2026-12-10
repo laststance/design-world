@@ -1510,25 +1510,30 @@ test('pressing Send application changes the status line from not sent to sent, a
 })
 
 test(
-  'Enter on Send application sends it and the status line says so',
+  'Enter on Send application sends it, the status line says so and the focus goes to Start again in its place, and Space there gives the focus back to Send application',
   { tag: '@desktop' },
   async ({ page }) => {
-    // protects=the button works from the keyboard; fails_when=a key press leaves the status line as it was; no_claim=a mouse or a finger
+    // protects=the button works from the keyboard and the focus never falls to the page body as Send hides itself (issue #614); fails_when=a key press leaves the status line as it was, or the focus is left on the page body after Send or after Start again; no_claim=a mouse or a finger, which the press sweep reads
     // Arrange
     await openSpecimen(page, REVIEW, 1280)
     const status = page.getByRole('status')
+    const send = page.getByRole('button', { name: 'Send application' })
+    const startAgain = page.getByRole('button', { name: 'Start again' })
 
     // Act
-    await tabTo(page, page.getByRole('button', { name: 'Send application' }))
+    await tabTo(page, send)
     await page.keyboard.press('Enter')
     await expect
       .poll(async () => normalised(await status.innerText()))
       .toContain('was sent')
-    await pressTab(page)
+    await expect(startAgain).toBeFocused()
     await page.keyboard.press('Space')
 
     // Assert
-    expect(normalised(await status.innerText())).toContain('not sent yet')
+    await expect
+      .poll(async () => normalised(await status.innerText()))
+      .toContain('not sent yet')
+    await expect(send).toBeFocused()
   },
 )
 
