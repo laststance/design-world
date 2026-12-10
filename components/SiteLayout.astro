@@ -15,7 +15,9 @@
  * first heading. The path above the page, the page's end and the site's footer stay.
  *
  * The page ends with the pager of every page of the tree ({@link SitePagination}): the page before and the page after
- * in the order of the page tree. A page the tree has no row for (the "Page not found" page) has none.
+ * in the order of the page tree. A page the tree has no row for (the "Page not found" page) has none, and neither has
+ * a page that asks for none (`hasPager`: the Decisions index, whose Previous was the home page and whose Next the first
+ * of its own rows; `DESIGN.md`, "The pager").
  *
  * @example
  * ```astro
@@ -50,6 +52,8 @@ interface Props {
   isListed: boolean
   /** The frame the page stands in; beside the page tree unless given. */
   frame?: SiteFrame
+  /** Whether the page ends with the pager; it does unless it says otherwise. */
+  hasPager?: boolean
 }
 
 const {
@@ -58,6 +62,7 @@ const {
   route,
   isListed,
   frame = 'beside-the-page-tree',
+  hasPager = true,
 } = Astro.props
 const { config, navigation, ui } = blumeData
 const { pageMode, isHeadingTheLayouts } = frameLayoutOf(frame)
@@ -97,7 +102,7 @@ const socialCard = socialCardOf(route, config.site, isListed)
   ogImage={socialCard.ogImage}
   page={{ title, description, route }}
   pageMode={pageMode}
-  pagination={true}
+  pagination={hasPager}
   related={false}
   searchEnabled={config.search.enabled}
   site={{ title: config.title, description: config.description }}

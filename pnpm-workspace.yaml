@@ -78,7 +78,8 @@ publicHoistPattern:
 # version, so the build kept serving the cards cut inside a word. The patch gives the key the version of the card code
 # (getOgCardVersion in dist/cli/chunk-93ac4ym0.js, which the build passes to the card endpoint): Blume's version and a
 # digest of every file of src/ (the card's code in src/og/ and what it imports), so that a patch of how a card is drawn
-# draws every card again.
+# draws every card again. The same file sets a card's sentence at most 680px wide (DESCRIPTION_MEASURE), where Blume's
+# 900px ran a sentence of two lines nearly the card's width and a sentence of three at about 47 characters (#586).
 # scripts/blume-patch.test.ts and social-cards.test.ts fail on a Blume without it.
 # Blume's card endpoint (the template of dist/cli/chunk-yxv8yw3t.js and src/astro/templates.ts) gave a page of pages/ the
 # card of its path made into words ("A Z") over the site's one subtitle, though a content page at the same address had a

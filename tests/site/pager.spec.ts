@@ -254,14 +254,12 @@ for (const width of WIDTHS) {
   })
 }
 
-test('every kind of page of pages/ carries the pager, and Next from it leads to a page whose Previous leads back: an exhibition, a system, a decision, the indexes and the front doors', async ({
+test('every kind of page of pages/ but the Decisions index carries the pager, and Next from it leads to a page whose Previous leads back: an exhibition, a system, a decision, the indexes and the Atlas', async ({
   page,
 }) => {
   // Arrange
   await page.setViewportSize({ width: 1280, height: 800 })
   const pages = [
-    '/',
-    '/decisions',
     '/decisions/drawer-over-or-beside',
     '/atlas',
     '/atlas/a-z',
@@ -329,14 +327,36 @@ test('the title of a pager card is balanced, so that none ends on one word alone
   expect(wraps).toEqual(['balance', 'balance'])
 })
 
-test('Next from the home page visits Decisions before its decision, the decision pager uses its headline, and whole-width pages align the pager with the article column', async ({
+// protects=the foot of /decisions offers nothing it does not already show (the reviews' pr554-wd-103, pr564-dr-104: its
+// pager led back to the home page and repeated its one row); fails_when=the Decisions index has a pager, or the pages
+// around it stop leading to it; no_claim=the pager of any other index, whose Next is its first row too
+test('the Decisions index has no pager, and the home page’s Next and its decision’s Previous still lead to it', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 900 })
+
+  // Act
+  await page.goto('/decisions')
+  const pagers = await page.locator('nav[aria-label="Pagination"]').count()
+  await page.goto('/')
+  const homeNext = await pagerAddress(page, 'Next')
+  await page.goto('/decisions/drawer-over-or-beside')
+  const decisionPrevious = await pagerAddress(page, 'Previous')
+
+  // Assert
+  expect(pagers).toBe(0)
+  expect(homeNext).toBe('/decisions')
+  expect(decisionPrevious).toBe('/decisions')
+})
+
+test('the decision pager uses its headline, and whole-width pages align the pager with the article column', async ({
   page,
 }) => {
   // Arrange
   await page.setViewportSize({ width: 1280, height: 900 })
   const wholeWidthPages = [
     '/',
-    '/decisions',
     '/decisions/drawer-over-or-beside',
     '/atlas',
     '/systems',
@@ -347,13 +367,11 @@ test('Next from the home page visits Decisions before its decision, the decision
   const misaligned: string[] = []
 
   // Act
-  await page.goto('/')
-  const homeNext = await pagerAddress(page, 'Next')
-  await page.goto('/decisions')
-  const decisionsNext = await pagerAddress(page, 'Next')
-  const decisionsNextLabel = await page
+  await page.goto('/atlas')
+  const atlasPrevious = await pagerAddress(page, 'Previous')
+  const atlasPreviousLabel = await page
     .locator('nav[aria-label="Pagination"] a span.font-medium')
-    .last()
+    .first()
     .innerText()
   // Measure pager edges against the 1180px article column on every whole-width page
   for (const address of wholeWidthPages) {
@@ -385,8 +403,7 @@ test('Next from the home page visits Decisions before its decision, the decision
   }
 
   // Assert
-  expect(homeNext).toBe('/decisions')
-  expect(decisionsNext).toBe('/decisions/drawer-over-or-beside')
-  expect(decisionsNextLabel).toBe('A drawer over the page or beside it?')
+  expect(atlasPrevious).toBe('/decisions/drawer-over-or-beside')
+  expect(atlasPreviousLabel).toBe('A drawer over the page or beside it?')
   expect(misaligned).toEqual([])
 })

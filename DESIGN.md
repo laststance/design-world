@@ -602,11 +602,21 @@ from 64rem) and one sentence under it (17px, the second grey, at the measure): t
 width (`features/page-opening/page-opening.css`), set at the left (`page-opening-start`). With nothing published a page says
 "Nothing is published yet." in the place of its list, and the top bar links to it only while it has something to list.
 
+- **A list that names its order shows each row's key of it.** An index whose sentence says how it is ordered ("the
+  newest first") gives every row what it is ordered by. On a page a day is written one way, "Dec 6, 2026" (`dayLabel` of
+  `features/indexes/decisions-index.ts`), in a `<time>` that carries the day for a machine (`2026-12-06`), which is how
+  the pages' Markdown copies write it. The
+  Variants index said "the newest first" and no tile showed a day, so its next day began at A again with nothing to say
+  why (the reviews' `pr554-dr-101`, `pr554-wd-101`, `pr554-mi-101`). A day stands on each row, not as a heading over a
+  day's rows: a filter and "Show more" hide rows one by one, and a heading would have to go with the last of them.
+  `tests/site/variants-index.spec.ts` reads every tile's day at 390, 768 and 1280px.
 - **Decisions**: a calm dated list under a hairline. A row has the day (14px, the second grey) with what the decision
   compares and checks under it (the third grey) at the left, and at the right the question as a heading (the 22px
   step) that is the row's link, with the decision in one sentence under it (17px, the second grey). From 48rem the day
   stands in a column 14rem wide beside the question; below it, above. A row under the pointer or the keyboard is lifted
-  as an index row of the Atlas is, and the whole row is the link's target.
+  as an index row of the Atlas is, and the whole row is the link's target. Its rules, over the list and under each row,
+  end at the text column as the rules of every list of link rows do ("Link rows"), and the page has no pager ("The
+  pager"), so its last row keeps the rule under it.
 - **Variants**: the controls stand under the opening, then the tiles. Origin and platform are rows of pills that
   toggle (the chosen one is lighter and underlined, never colour alone), each with the number of variants it shows;
   area is a list to pick from, since a dozen areas do not fit a row. Each offers only the values a variant has. While
@@ -614,7 +624,8 @@ width (`features/page-opening/page-opening.css`), set at the left (`page-opening
   entries" while nothing is). The choice is kept in the address, `?origin=original&platform=web&area=layout`. A tile is
   a still on a ground of the first surface (shown whole, never cropped, with the image outline), a title of two lines
   (16px: the entry's name in weight 500, and under it the variant's in the second grey, weight 400, with no separator
-  between them, so that none can end a line) and one meta line (14px, the second grey: area, origin, platform; a trial that was chosen says so). The meta line
+  between them, so that none can end a line), one meta line (14px, the second grey: area, origin, platform; a trial that
+  was chosen says so) and under it, on a line of its own and in the same type, the day the variant was added. The meta line
   wraps between its parts and never inside one, and a separator ("·") stands only between two parts on one line, drawn
   by each part's own gutter and clipped where the part starts a line (`tests/site/still-pictures.spec.ts` measures it at
   390, 768 and 1280px); there is no card round it. Two tiles across below 40rem, as many as fit from there. A filter that matches nothing says
@@ -826,6 +837,17 @@ word), so a front door's sentence is written to fit whole.
   them for every page of `pages/` that may be listed (`socialCardOf`), and the "Page not found" page names neither.
   `tests/site/agents-files.spec.ts` reads every page of the hosted build's sitemap for its card, its file and its own
   address, and `scripts/blume-patch.test.ts` the card endpoint's titles and sentences.
+- **No mark.** A card has nothing at its top left (`seo.og.logo: false` in `blume.config.ts`): the site has no mark of
+  its own (the top bar names it in words), and Blume's stand-in, a tile of the accent with the site's initial in white,
+  drew a blank white square on the site's white accent, the brightest shape of every card (the reviews' `pr549-wd-101`,
+  `pr549-dr-101`, `pr549-mi-101`, `pr564-wd-104`, `pr564-mi-106`). `blume-config.test.ts` draws a card with the
+  configuration and reads that square.
+- **One measure for the sentence.** A card's sentence stands at most 680px wide (`DESCRIPTION_MEASURE` of Blume's
+  `src/og/card.ts`, as the patch has it: about 50 characters of the 30px text). Blume set it at 900px and balanced its
+  lines, so a sentence of two lines (100 to 128 characters: `/decisions`, the home page) ran 62 characters to a line,
+  nearly the card's width, while a sentence of three balanced to about 47 (the review's `pr564-vl-102`). A sentence of
+  140 characters still takes three lines. `scripts/blume-patch.test.ts` draws three cards and reads where their ink
+  ends.
 - **A cut sentence ends on a whole word.** An entry's definition is often longer than 140 characters (the entry's own
   `description` is its card's sentence), and its card shows it up to the last whole word, with "…": "… content and
   the…", never "… and the s…". `social-cards.test.ts` cuts every page's description with Blume's `truncate` and fails
@@ -837,7 +859,24 @@ word), so a front door's sentence is written to fit whole.
   (`getOgCardVersion`), the code the card endpoint compiles: the card's layout in `src/og/` and what it imports, such as
   `src/theme/palette.ts`. A patch of any of them gives every card a new key, and the next build draws them all again
   (512 cards took about 2 seconds more than reusing them); a build that changes none of them takes its cards from the
-  cache. `scripts/blume-patch.test.ts` fails when the key does not follow those files.
+  cache. `scripts/blume-patch.test.ts` fails when the key does not follow those files. The key holds the card's options
+  too, so a change of the configuration's card (`seo.og`, such as its `logo`) draws every card again as well.
+
+## The site's icon
+
+Every page's head names Blume's mark as the site's icon, written into the link's address: black dots for a light
+browser and white ones for a dark one, chosen by the colour scheme. A client that reads no colour scheme takes one
+picture alone, so that picture stands on a plate of its own.
+
+- **`/favicon.ico` reads on a light and on a dark ground.** It is one picture of 48 by 48px: the head's white mark, every
+  pixel of it, in the middle of a black disc (the site's ground, `--bg`), its corners empty
+  (`features/site-icon/site-icon.ts`, made at build time: the project keeps no picture file). Before, it was the head's
+  black mark on nothing, which all but vanished on a dark tab strip (the reviews' `pr564-dr-102`, `pr564-wd-105`,
+  `pr564-mi-104`). 48px is the size Google asks of a favicon, and it holds the 32px mark as it is, with no pixel
+  resampled. `features/site-icon/site-icon.test.ts` lays the picture on a white and on a dark strip and wants 4.5:1 at
+  least between the middle dot and the disc; `tests/site/agents-files.spec.ts` reads the built file.
+- A new icon a client takes without a colour scheme (an apple-touch icon, an icon of `public/`) stands on a plate the
+  same way, or carries a ground of its own.
 
 ## The entry page
 
@@ -1798,6 +1837,12 @@ press, and keeps the page's double ring on its title's words, so that focus and 
 - A list of rows, not of cards: a 1px `--line` rule above the list and under every row. The list reaches 12px
   (`--space-12`) past the text on both sides, so that a lifted row's shade frames the words; a row has 20px
   (`--space-20`) above and below and 12px at its sides.
+- **The rules end at the text column.** The rule above the list and the rule under each row are pseudo-elements inset by
+  the 12px the list reaches past the text (`theme.css`, `.link-rows[data-columns='1']`), so that they start and end
+  where the headline, the lead and the pager's rule do. A list of rows with a sheet of its own draws them the same way,
+  never as a border of the list: the Decisions index's border ran 12px past the column on each side, a few lines above
+  the pager's rule (the reviews' `pr554-wd-102`, `pr554-mi-102`; `features/indexes/decisions-index.css`,
+  `tests/site/decisions-index.spec.ts`).
 - The title is the row's one link, at the lead step (`--type-lead`, weight 500, underlined 3px under its words). The
   link's `::after` stretches over the whole row, so the row is the target. Under the title stands one line at the lead
   step in `--fg-2`: the entry's definition, an area's sentence or a decision's sentence. A row that has a fact to give
@@ -1834,7 +1879,7 @@ Used by: every page that has a row in the page tree: a documentation page, an en
 the pages of `pages/` too, a decision, an exhibition, a system and the front doors and indexes (`SiteLayout.astro` hands
 the layout `SitePagination` and turns the pager on; `components/SitePagination.astro`, `components/site-pagination.ts`,
 `theme.css`). Blume draws it; the site gives it the two pages and the rules below. A page that the tree has no row for
-(the "Page not found" page) has none.
+(the "Page not found" page) has none, and neither has the Decisions index (below).
 
 - **It follows the page tree.** Next is the row under the one the reader is on, in the order of the tree the reader sees
   ("The page tree": the sections in the top bar's order, a group's own page before its rows, About last: Principles, For
@@ -1856,11 +1901,18 @@ the layout `SitePagination` and turns the pager on; `components/SitePagination.a
   `pages/` (a decision, an exhibition, a system, the indexes and the front doors) stand in `SiteLayout.astro`, which
   had `pagination={false}`, so that Next from Principles' Previous, the last exhibition, had no Next back (the review's
   `pr339-dr-101`).
+- **The Decisions index has none.** Decisions is the first section of the tree, so its Previous was the home page, no
+  page of the decisions, and its Next the first of its own rows, a few lines under that row: the foot of the page offered
+  nothing the page did not (the reviews' `pr554-wd-103`, `pr564-dr-104`). It asks `SiteLayout.astro` for no pager
+  (`hasPager={false}`); the home page's Next and the newest decision's Previous still lead to it, and its list is the way
+  on. Another index keeps its pager: its Previous is a page of the section before, and its Next a way into a list of
+  many rows.
 - **A title ends on more than one word.** It is a short block and is balanced (`text-wrap: balance`, "Type").
 - **The arrows keep their 16px.** A long title never squeezes them.
 - Proof: `tests/site/pager.spec.ts` reads every title's lines at 390, 768 and 1280px, the card of a pager of one at
-  those widths, the chain through the pages of `pages/`, and the last line of every title (never one word alone);
-  `tests/site/entry-layout.spec.ts` holds the arrows and the right edge.
+  those widths, the chain through the pages of `pages/`, the Decisions index with no pager and the pages that lead to
+  it, and the last line of every title (never one word alone); `tests/site/entry-layout.spec.ts` holds the arrows and
+  the right edge.
 
 ### Section track
 
@@ -1908,12 +1960,12 @@ Used by: the principles and the tokens of a system page (`features/system/card-c
 
 ### The foot of a page
 
-Used by: every page that a list of rows ends (an area's index, `/decisions`, `/atlas/a-z`, the licence, the Galleries
-page, the Changelog) and every page that has no headings.
+Used by: every page that a list of rows ends above the pager (an area's index, `/atlas/a-z`, the licence, the Galleries
+page, the Changelog) and every page that has no headings. The Decisions index has no pager ("The pager"), so its last row
+keeps the rule under it, as every row of a list does ("Link rows").
 
 - **One rule stands between the page and the pager, and it is the pager's.** The last row of a list that ends the page
-  has no rule under it, as the last row of an entry page's last section has none (`theme.css`, `decisions-index.css`,
-  `a-to-z.css`, and the Changelog's own rule for the last version that is not hidden by its filter; on multi-column A to
+  has no rule under it, as the last row of an entry page's last section has none (`theme.css`, `a-to-z.css`, and the Changelog's own rule for the last version that is not hidden by its filter; on multi-column A to
   Z lists, each column's last row in the final letter group drops its rule at 55rem and above, while below 55rem only
   the final list's last row drops it). Before, a list's last rule and the pager's stood 48px apart (the scan's
   `v1-scan-P03-8`, `v1-scan-P02-3`, "A12" again).
@@ -1922,7 +1974,7 @@ page, the Changelog) and every page that has no headings.
   rule above it. Blume draws a rule and padding round that block for the dropdown it usually rides in, which made three
   rules in a row with a full-width row between them and 56px of nothing (the scan's `v1-scan-P02-3`).
 - Proof: `tests/site/page-foot.spec.ts` counts the rules between the last row and the pager of the area indexes,
-  `/decisions`, `/atlas/a-z`, the licence, the Galleries page and the Changelog at 390, 768 and 1280px.
+  `/atlas/a-z`, the licence, the Galleries page and the Changelog at 390, 768 and 1280px.
 
 ### Section head with its count
 
