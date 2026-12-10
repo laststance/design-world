@@ -6,7 +6,7 @@ import ts from 'typescript'
 import { expect, test } from 'vitest'
 
 import { isStaticSpecimen, loadCatalog, specimenFile } from '../lib/catalog.ts'
-import type { Catalog, Variant } from '../lib/catalog.ts'
+import type { Variant } from '../lib/catalog.ts'
 
 /**
  * Every entry has a specimen that a reader operates (`PRODUCT_GOAL.md`: "見本は mouse、keyboard、touch で操作できる";
@@ -16,31 +16,12 @@ import type { Catalog, Variant } from '../lib/catalog.ts'
  * act on it. Three readings say so, the cheapest first:
  *
  * - its committed accessibility tree (recorded from the running page, and held equal to it by `tests/site/lens.spec.ts`)
- *   lists a control that is not disabled;
+ *   lists a control, and in a static specimen one that is not disabled;
  * - the markup of a static specimen holds an element that takes the focus (a summary, a scrolling region with
  *   `tabindex="0"`), outside what is `inert`, `aria-hidden`, `hidden` or disabled;
  * - the JSX of a React specimen, or of a module of `specimens/` that it imports, holds such an element outside an
  *   `inert` or `aria-hidden` element: a control that comes only after a scroll is in no recorded tree.
  */
-
-/** The catalog, read once for the whole file: a read of all the content takes seconds under coverage in CI. */
-let catalogOfTheFile: Catalog | undefined
-
-/**
- * Reads the catalog the first time a test of the file asks for it, and hands the same one to every test after.
- *
- * @returns The catalog.
- * @throws When the content has a problem, as {@link loadCatalog} does.
- *
- * @example
- * ```ts
- * catalogOnce().entries.length // => 464
- * ```
- */
-function catalogOnce(): Catalog {
-  catalogOfTheFile ??= loadCatalog()
-  return catalogOfTheFile
-}
 
 /**
  * The roles of a node of an accessibility tree that a reader presses, types into, drags or moves through: a node with
@@ -325,7 +306,7 @@ function isOperable(variant: Variant): boolean {
 
 test('every entry has a specimen that a reader operates by mouse, keyboard and touch, so that no entry page shows only a drawing', () => {
   // Arrange
-  const catalog = catalogOnce()
+  const catalog = loadCatalog()
   const operableEntries = new Set(
     catalog.variants.filter(isOperable).map((variant) => variant.entry),
   )

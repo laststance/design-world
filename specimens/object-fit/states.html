@@ -13,7 +13,13 @@
         <legend>object-fit</legend>
         <div class="picks fits">
           <label class="pick"
-            ><input class="vh" type="radio" name="sp-fit" id="fit-fill" />
+            ><input
+              class="vh"
+              type="radio"
+              name="sp-fit"
+              id="fit-fill"
+              checked
+            />
             fill</label
           >
           <label class="pick"
@@ -27,16 +33,6 @@
           <label class="pick"
             ><input class="vh" type="radio" name="sp-fit" id="fit-none" />
             none</label
-          >
-          <label class="pick"
-            ><input
-              class="vh"
-              type="radio"
-              name="sp-fit"
-              id="fit-scale-down"
-              checked
-            />
-            scale-down</label
           >
         </div>
       </fieldset>
@@ -118,48 +114,48 @@
             and the 160 by 160 box shows only the middle of it.
           </p>
         </div>
-        <div class="choice-pane is-fit-scale-down">
-          <h3 class="state">scale-down: never bigger than it is</h3>
-          <div class="row">
-            <figure class="solo">
-              <div class="frame small-box">
-                <img
-                  src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='200' viewBox='0 0 300 200' preserveAspectRatio='none'><rect width='300' height='200' fill='%23496a9b'/><circle cx='222' cy='62' r='26' fill='%23ffd166'/><path d='M0 200V132Q70 82 130 128T300 118V200Z' fill='%23356f55'/><path d='M0 200V166Q90 126 170 164T300 152V200Z' fill='%23244d3b'/><rect x='14' y='128' width='28' height='24' fill='%23f2e3c6'/><path d='M10 128L28 110L46 128Z' fill='%23b4533a'/><rect x='280' y='70' width='4' height='100' fill='%23f5f5f5'/><path d='M284 70H298V84H284Z' fill='%23e5484d'/><rect x='2' y='2' width='296' height='196' fill='none' stroke='%23f5f5f5' stroke-width='4'/></svg>"
-                  alt="A drawn landscape with a sun, two hills, a hut on the left edge and a flag on the right edge"
-                  style="object-fit: scale-down"
-                />
-              </div>
-              <figcaption><code>scale-down</code>, large picture</figcaption>
-            </figure>
-            <figure class="solo">
-              <div class="frame small-box">
-                <img
-                  src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='60' height='40' viewBox='0 0 300 200' preserveAspectRatio='none'><rect width='300' height='200' fill='%23496a9b'/><circle cx='222' cy='62' r='26' fill='%23ffd166'/><path d='M0 200V132Q70 82 130 128T300 118V200Z' fill='%23356f55'/><path d='M0 200V166Q90 126 170 164T300 152V200Z' fill='%23244d3b'/><rect x='14' y='128' width='28' height='24' fill='%23f2e3c6'/><path d='M10 128L28 110L46 128Z' fill='%23b4533a'/><rect x='280' y='70' width='4' height='100' fill='%23f5f5f5'/><path d='M284 70H298V84H284Z' fill='%23e5484d'/><rect x='2' y='2' width='296' height='196' fill='none' stroke='%23f5f5f5' stroke-width='4'/></svg>"
-                  alt="The same drawn landscape at a small size"
-                  style="object-fit: scale-down"
-                />
-              </div>
-              <figcaption><code>scale-down</code>, small picture</figcaption>
-            </figure>
-            <figure class="solo">
-              <div class="frame small-box">
-                <img
-                  src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='60' height='40' viewBox='0 0 300 200' preserveAspectRatio='none'><rect width='300' height='200' fill='%23496a9b'/><circle cx='222' cy='62' r='26' fill='%23ffd166'/><path d='M0 200V132Q70 82 130 128T300 118V200Z' fill='%23356f55'/><path d='M0 200V166Q90 126 170 164T300 152V200Z' fill='%23244d3b'/><rect x='14' y='128' width='28' height='24' fill='%23f2e3c6'/><path d='M10 128L28 110L46 128Z' fill='%23b4533a'/><rect x='280' y='70' width='4' height='100' fill='%23f5f5f5'/><path d='M284 70H298V84H284Z' fill='%23e5484d'/><rect x='2' y='2' width='296' height='196' fill='none' stroke='%23f5f5f5' stroke-width='4'/></svg>"
-                  alt="The same drawn landscape at a small size"
-                  style="object-fit: contain"
-                />
-              </div>
-              <figcaption><code>contain</code>, small picture</figcaption>
-            </figure>
-          </div>
-          <p class="note">
-            It takes the smaller result of none and contain. The large picture
-            is shrunk to fit, as with contain. The small one stays at its own 60
-            by 40 size, where contain enlarges it to the width of the box and
-            makes it soft.
-          </p>
-        </div>
       </div>
+    </section>
+    <section class="cell wide">
+      <h2 class="state">scale-down: never bigger than it is</h2>
+      <div class="row">
+        <figure class="solo">
+          <div class="frame small-box">
+            <img
+              src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='200' viewBox='0 0 300 200' preserveAspectRatio='none'><rect width='300' height='200' fill='%23496a9b'/><circle cx='222' cy='62' r='26' fill='%23ffd166'/><path d='M0 200V132Q70 82 130 128T300 118V200Z' fill='%23356f55'/><path d='M0 200V166Q90 126 170 164T300 152V200Z' fill='%23244d3b'/><rect x='14' y='128' width='28' height='24' fill='%23f2e3c6'/><path d='M10 128L28 110L46 128Z' fill='%23b4533a'/><rect x='280' y='70' width='4' height='100' fill='%23f5f5f5'/><path d='M284 70H298V84H284Z' fill='%23e5484d'/><rect x='2' y='2' width='296' height='196' fill='none' stroke='%23f5f5f5' stroke-width='4'/></svg>"
+              alt="A drawn landscape with a sun, two hills, a hut on the left edge and a flag on the right edge"
+              style="object-fit: scale-down"
+            />
+          </div>
+          <figcaption><code>scale-down</code>, large picture</figcaption>
+        </figure>
+        <figure class="solo">
+          <div class="frame small-box">
+            <img
+              src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='60' height='40' viewBox='0 0 300 200' preserveAspectRatio='none'><rect width='300' height='200' fill='%23496a9b'/><circle cx='222' cy='62' r='26' fill='%23ffd166'/><path d='M0 200V132Q70 82 130 128T300 118V200Z' fill='%23356f55'/><path d='M0 200V166Q90 126 170 164T300 152V200Z' fill='%23244d3b'/><rect x='14' y='128' width='28' height='24' fill='%23f2e3c6'/><path d='M10 128L28 110L46 128Z' fill='%23b4533a'/><rect x='280' y='70' width='4' height='100' fill='%23f5f5f5'/><path d='M284 70H298V84H284Z' fill='%23e5484d'/><rect x='2' y='2' width='296' height='196' fill='none' stroke='%23f5f5f5' stroke-width='4'/></svg>"
+              alt="The same drawn landscape at a small size"
+              style="object-fit: scale-down"
+            />
+          </div>
+          <figcaption><code>scale-down</code>, small picture</figcaption>
+        </figure>
+        <figure class="solo">
+          <div class="frame small-box">
+            <img
+              src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='60' height='40' viewBox='0 0 300 200' preserveAspectRatio='none'><rect width='300' height='200' fill='%23496a9b'/><circle cx='222' cy='62' r='26' fill='%23ffd166'/><path d='M0 200V132Q70 82 130 128T300 118V200Z' fill='%23356f55'/><path d='M0 200V166Q90 126 170 164T300 152V200Z' fill='%23244d3b'/><rect x='14' y='128' width='28' height='24' fill='%23f2e3c6'/><path d='M10 128L28 110L46 128Z' fill='%23b4533a'/><rect x='280' y='70' width='4' height='100' fill='%23f5f5f5'/><path d='M284 70H298V84H284Z' fill='%23e5484d'/><rect x='2' y='2' width='296' height='196' fill='none' stroke='%23f5f5f5' stroke-width='4'/></svg>"
+              alt="The same drawn landscape at a small size"
+              style="object-fit: contain"
+            />
+          </div>
+          <figcaption><code>contain</code>, small picture</figcaption>
+        </figure>
+      </div>
+      <p class="note">
+        It takes the smaller result of none and contain. The large picture is
+        shrunk to fit, as with contain. The small one stays at its own 60 by 40
+        size, where contain enlarges it to the width of the box and makes it
+        soft.
+      </p>
     </section>
     <section class="cell wide">
       <h2 class="state">cover with object-position: choose what survives</h2>
@@ -386,8 +382,7 @@
   .sp:has(#fit-fill:checked) .choice-pane.is-fit-fill,
   .sp:has(#fit-contain:checked) .choice-pane.is-fit-contain,
   .sp:has(#fit-cover:checked) .choice-pane.is-fit-cover,
-  .sp:has(#fit-none:checked) .choice-pane.is-fit-none,
-  .sp:has(#fit-scale-down:checked) .choice-pane.is-fit-scale-down {
+  .sp:has(#fit-none:checked) .choice-pane.is-fit-none {
     visibility: visible;
   }
 
@@ -493,7 +488,7 @@
     justify-content: flex-start;
   }
   .sp .picks.fits {
-    --one-row: 462px;
+    --one-row: 2000px;
   }
   /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover one shade lighter, also on a lit chip, a
      press a shade darker, after the hover, and an ease over 150ms where motion is welcome. */
