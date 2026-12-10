@@ -53,7 +53,11 @@ describedAsJa:
   - サインインの選択肢を分ける線
   - 最後の項目以外に付ける下の枠線
   - 読み上げでは意味を持たない飾りの線
-notTheSameAs: []
+notTheSameAs:
+  - entry: rule
+    difference: 'marks a change of subject inside a text, the hr element; a divider splits the controls and groups of an interface'
+  - entry: whitespace
+    difference: 'separates groups with empty space and draws nothing; a divider draws a thin line between them'
 usedFor: 'Quiet separation is the whole point of a divider. Menus, long lists, settings panels and toolbars use a thin line to show where one group ends and the next begins. A horizontal line splits items that are stacked, and a vertical one splits controls that sit side by side. Being faint, it organizes the eye without adding a box or a heading to read.'
 checks:
   - 'The line is a thin neutral colour and not a heavy bar.'

@@ -54,7 +54,11 @@ describedAsJa:
   - 入力欄の内側の光
   - タブでは出てクリックでは出ない
   - いまの停止点を示す印
-notTheSameAs: []
+notTheSameAs:
+  - entry: focus-visible
+    difference: 'the requirement that the keyboard focus can be seen, and the CSS pseudo-class for it; a focus ring is the mark that meets it'
+  - entry: outline-color
+    difference: 'a design system''s role for the edges of cards and fields; a focus ring is drawn only while a control holds the focus'
 usedFor: 'A person who moves through a page with the Tab key needs a sign of where they are among many buttons, links and fields. The ring marks the one control that will react to the next key press. That is orientation for keyboard users, and also protection against mistakes: Enter on the wrong control does the wrong thing. Mouse users rarely see it on buttons, so the page stays calm for them.'
 checks:
   - 'Pressing Tab shows an outline around each control in turn.'

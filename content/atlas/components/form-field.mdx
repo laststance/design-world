@@ -53,7 +53,13 @@ describedAsJa:
   - 入力の上にラベルを重ねる型
   - 読み取り専用や使用不可の欄の型
   - ページ中の質問ごとに繰り返す一組
-notTheSameAs: []
+notTheSameAs:
+  - entry: text-input
+    difference: 'the control alone that takes one line of text; a form field adds its label, helper text and error message'
+  - entry: form-label
+    difference: 'the caption that names a control; a form field holds that caption with the control and its messages'
+  - entry: fieldset
+    difference: 'groups several controls that answer one question under a legend; a form field wraps a single control'
 usedFor: 'Sign-up pages, checkouts, settings and surveys collect information through fields, each one a question with its own answer box. Around the box sit the parts that make the ask clear and the fix easy: the label says what to enter, the helper line says the format, and an error message appears at the exact spot that went wrong. A mark on required fields tells the person what cannot be skipped.'
 checks:
   - 'Clicking the label focuses the input.'
