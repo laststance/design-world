@@ -66,6 +66,19 @@ async function pressAnswered(): Promise<void> {
   }
 }
 
+/**
+ * Presses an element the way a pointer does: the press begins (`pointerdown`), then the click it makes.
+ *
+ * @param element - What the pointer presses.
+ */
+function pressWithPointer(element: Element): void {
+  element.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))
+  // Only an element of the page's markup takes a click
+  if (element instanceof HTMLElement) {
+    element.click()
+  }
+}
+
 /** Three removable tags and a Restore button, each cross a check box at no opacity inside its label, as the tag specimen has them. */
 const TAGS = `
   <form>
@@ -85,8 +98,7 @@ test('hands the focus to the next tag cross when a press on a tag cross removes 
   const cross = find<HTMLLabelElement>('label:has(#design)')
 
   // Act
-  cross.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))
-  cross.click()
+  pressWithPointer(cross)
   await pressAnswered()
 
   // Assert
@@ -119,6 +131,23 @@ test('hands the focus to the Restore button after the last tag when the last tag
 
   // Assert
   expect(document.activeElement).toBe(find('.restore'))
+})
+
+test('hands the focus to the next tag cross, not back to a cross removed before Restore, when a tag cross removes its tag again', async () => {
+  // Arrange
+  specimenOf(TAGS)
+  pressWithPointer(find('label:has(#design)'))
+  await pressAnswered()
+  pressWithPointer(find('.restore'))
+  await pressAnswered()
+
+  // Act
+  pressWithPointer(find('label:has(#urgent)'))
+  await pressAnswered()
+
+  // Assert
+  expect(find<HTMLInputElement>('#design').checked).toBe(false)
+  expect(document.activeElement).toBe(find('#billing'))
 })
 
 test('hands the focus to the control before a gone one when no control after it can take the focus', async () => {
@@ -156,7 +185,7 @@ test('hands the focus to the detail Back button that takes the place of the sect
   specimenOf(SETTINGS)
 
   // Act
-  find<HTMLLabelElement>('label:has(#writing)').click()
+  pressWithPointer(find('label:has(#writing)'))
   await pressAnswered()
 
   // Assert
@@ -166,16 +195,16 @@ test('hands the focus to the detail Back button that takes the place of the sect
 test('gives the focus back to the section row that opened the detail when its Back button takes the detail away', async () => {
   // Arrange
   specimenOf(SETTINGS)
-  find<HTMLLabelElement>('label:has(#writing)').click()
+  pressWithPointer(find('label:has(#application)'))
   await pressAnswered()
 
   // Act
-  find<HTMLButtonElement>('.back').click()
+  pressWithPointer(find('.back'))
   await pressAnswered()
 
   // Assert
-  expect(find<HTMLInputElement>('#writing').checked).toBe(false)
-  expect(document.activeElement).toBe(find('#writing'))
+  expect(find<HTMLInputElement>('#application').checked).toBe(false)
+  expect(document.activeElement).toBe(find('#application'))
 })
 
 test('leaves the focus where it stands when a press leaves its control in place', async () => {

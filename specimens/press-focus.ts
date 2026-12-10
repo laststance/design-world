@@ -104,7 +104,7 @@ async function pressSettled(control: Element, root: Element): Promise<void> {
  *
  * @param gone - The control that its press took away.
  * @param root - The specimen's block.
- * @param openerOf - For each control that took the focus from a gone one, the control that was gone.
+ * @param openerOf - For each control that a press brought and handed the focus, the control that the press took away.
  * @returns The control, or none when the specimen has no other control the focus can stand on.
  */
 function successorOf(
@@ -156,12 +156,21 @@ function successorOf(
  */
 export function passFocusFromGoneControls(root: HTMLElement): () => void {
   const openerOf = new WeakMap<HTMLElement, HTMLElement>()
-  // The controls whose press is still being answered: a label's press reaches its check box with a second click
-  const answering = new Set<HTMLElement>()
-  const answerPress = async (control: HTMLElement): Promise<void> => {
-    answering.add(control)
+  // The controls the focus could stand on as the latest press began, noted by its pointer or its key before the press
+  // changed anything; none before the first such press (a click a script makes)
+  let reachableAtStart: ReadonlySet<HTMLElement> | null = null
+  const noteStart = (): void => {
+    reachableAtStart = new Set(
+      Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
+        isReachable,
+      ),
+    )
+  }
+  const answerPress = async (
+    control: HTMLElement,
+    before: ReadonlySet<HTMLElement> | null,
+  ): Promise<void> => {
     await pressSettled(control, root)
-    answering.delete(control)
     // A control that stays, or a focus that stands on a control, has nothing to hand on
     if (
       isReachable(control) ||
@@ -174,33 +183,28 @@ export function passFocusFromGoneControls(root: HTMLElement): () => void {
     if (successor === null) {
       return
     }
-    openerOf.set(successor, control)
+    // A control that the press brought (the detail's Back, Start again) gives the focus back to the gone one later; one
+    // that stood there already (the next cross) owes it nothing
+    if (before !== null && !before.has(successor)) {
+      openerOf.set(successor, control)
+    }
     successor.focus({ preventScroll: true })
     revealKeyboardFocus(successor)
   }
-  // Whether each control could take the focus as the press on it began, before the press changed anything: a press
-  // can only take away a control that was there (the live label of an inert field in a picture held in hover was not)
-  const reachableAtStart = new WeakMap<HTMLElement, boolean>()
-  const noteStart = (event: Event): void => {
-    const control = controlOfPress(event.target)
-    // A press that begins on no control has nothing to note
-    if (control !== null) {
-      reachableAtStart.set(control, isReachable(control))
-    }
-  }
   const notePress = (event: MouseEvent): void => {
     const control = controlOfPress(event.target)
-    // A press on no control, on a control that was not there as the press began, a press already being answered and a
-    // press inside a popover hand nothing on here
+    const before = reachableAtStart
+    // A press on no control, on a control that could not take the focus as the press began (the live label of an inert
+    // field in a picture held in hover), and a press inside a popover hand nothing on here; a label's press reaches its
+    // check box with a second click, whose answer finds the focus already handed on
     if (
       control === null ||
-      reachableAtStart.get(control) === false ||
-      answering.has(control) ||
+      (before !== null && !before.has(control)) ||
       control.closest('[popover]') !== null
     ) {
       return
     }
-    void answerPress(control)
+    void answerPress(control, before)
   }
   // A pointer's press and a key's press begin before the click that the press makes
   root.addEventListener('pointerdown', noteStart, true)
