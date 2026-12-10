@@ -17,7 +17,7 @@
   - paragraph:
     - text: Where it is supported,
     - code: "text-box: trim-both cap alphabetic"
-    - text: does the same cut.
+    - text: does the cut that negative margins do by hand.
     - code: text-box-trim
     - text: says which ends to cut (
     - code: trim-start

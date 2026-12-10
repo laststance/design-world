@@ -1,5 +1,5 @@
 - main:
-  - 'heading "Try it: open the Inbox" [level=2]'
+  - 'heading "Try it: with a shell or without" [level=2]'
   - group "The application":
     - text: The application
     - radio "Without a shell"
@@ -7,7 +7,7 @@
     - radio "With an app shell" [checked]
     - text: With an app shell
   - 'heading "App shell: the frame stays, the content swaps" [level=3]'
-  - group "Invoices page inside a shell":
+  - 'img "Invoices page inside a shell: the kept header, the navigation with Reports open on Monthly and Yearly, the Invoices content and a player at 1:12"':
     - text: Header · kept
     - list:
       - listitem: Inbox
@@ -16,7 +16,7 @@
       - listitem: Monthly
       - listitem: Yearly
     - text: Invoices Now playing · 1:12
-  - group "Inbox page inside the same shell":
+  - 'img "Inbox page inside the same shell: the same header, the navigation still open on Monthly and Yearly, the Inbox content and the player still at 1:12"':
     - text: Header · kept
     - list:
       - listitem: Inbox
@@ -27,7 +27,7 @@
     - text: Inbox Now playing · 1:12
   - paragraph: Header, navigation and footer are the same nodes on both pages. The open Reports group and the playing 1:12 survive the move. Only the content region (amber) is swapped.
   - heading "What counts as shell" [level=2]
-  - group "One screen with its parts named":
+  - 'img "One screen with its parts named: the header, the navigation and the footer are shell; the Invoices page and its filter panel are content"':
     - text: Header · shell
     - list:
       - listitem: Inbox
@@ -36,11 +36,11 @@
     - text: Invoices Filter panel · content Footer · shell
   - paragraph: What every destination needs is in the frame. A filter panel that two screens use belongs in the content region, because a thing in the shell is promised to every screen.
   - heading "Shell on a phone" [level=2]
-  - group "Phone showing Invoices inside a shell": Header Invoices Inbox Bills More
-  - group "The same phone showing Inbox inside the same shell": Header Inbox Inbox Bills More
+  - 'img "Phone showing Invoices inside a shell: a header, the Invoices content and a bottom bar of Inbox, Bills and More"': Header Invoices Inbox Bills More
+  - 'img "The same phone showing Inbox inside the same shell: the same header and bottom bar, the Inbox content"': Header Inbox Inbox Bills More
   - paragraph: The navigation becomes a bottom bar, and the shell still stands around a content region that changes.
   - heading "Shell painted before the content" [level=2]
-  - group "A shell whose content region is still loading":
+  - 'img "A shell whose content region is still loading: the kept header, navigation and footer, with Reports chosen, and the Reports content still loading"':
     - text: Header · kept
     - list:
       - listitem: Inbox
@@ -49,6 +49,6 @@
     - text: Reports Footer · kept
   - paragraph: The frame appears at once and the navigation can already be used, while placeholders hold the place of the content. It earns its keep only when the frame is useful on its own.
   - heading "State that outlives its page" [level=2]
-  - group "Settings page with a search left over from the previous page": "Search: overdue Settings"
-  - group "Settings page with the search cleared on the move": "Search: empty Settings"
+  - 'img "Settings page with a search left over from the previous page: the search field still says overdue"': "Search: overdue Settings"
+  - 'img "Settings page with the search cleared on the move: the search field is empty"': "Search: empty Settings"
   - paragraph: Nothing redraws the shell, so nothing clears it. The left box still shows a search for the old page. The right box is cleared on purpose.

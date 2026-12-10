@@ -6,7 +6,7 @@
     - listitem: Tabs
     - listitem: Content
   - 'heading "No silhouette chosen: every bar added" [level=2]'
-  - group "A window with every kind of bar": Title bar Menu strip Command bar Tab Tab Navigation band Pane Content, what is left
+  - 'img "A window with every kind of bar: a title bar, a menu strip, a command bar, a row of tabs, a navigation band and a pane, and a sliver of content left"': Title bar Menu strip Command bar Tab Tab Navigation band Pane Content, what is left
   - paragraph: Each control was added where there was room. Five bars share the top and a pane takes the side, so the content has a sliver. The window still has a silhouette, but nobody chose it.
   - 'heading "Try it: choose a silhouette" [level=2]'
   - group "Silhouette of the window":
@@ -20,7 +20,7 @@
     - radio "Tab view"
     - text: Tab view
   - heading "Top navigation" [level=3]
-  - group "Top navigation silhouette": Title bar Library Albums People
+  - 'img "Top navigation silhouette: a title bar, then a row of sections, Library, Albums and People, over a wide content area"': Title bar Library Albums People
   - paragraph: One band under the title bar. The content gets the widest area, and the band holds only a few destinations.
   - heading "Furniture and arrangement" [level=2]
   - list "Single pieces of chrome":
@@ -28,5 +28,5 @@
     - listitem: Toolbar
     - listitem: Navigation pane
     - listitem: Set of tabs
-  - group "The pieces arranged as a left navigation silhouette": One Two Title bar
+  - 'img "The pieces arranged as a left navigation silhouette: a navigation column of One and Two beside the title bar and the content"': One Two Title bar
   - paragraph: Chrome is the single pieces. The silhouette is how they are arranged, and a reader recognises the arrangement before reading any label.

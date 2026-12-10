@@ -24,7 +24,7 @@
     - text: In colour
     - radio "In greyscale"
     - text: In greyscale
-  - img "A small app screen with a neutral body, a blue sidebar and header, and amber where the accent goes": Save
+  - img "A small app screen with a side column, a header and a body with a Save button, painted in the accent and the colours that the choices above set": Save
   - paragraph: Neutral body, blue structure about a third of the area, and amber on one button and the current item. The eye has one place to go.
   - paragraph: Squint at a screen, or drop it to greyscale, and see whether the thing you want looked at is still found first. With the accent rare the button is still the first thing found; with it everywhere the button is lost in the light grey.
   - heading "Count elements, not area" [level=2]
