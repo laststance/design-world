@@ -672,6 +672,8 @@ longer asks for it.
 - After the queue merges a group, the push to `main` runs every workflow once more on the commit it made. Those runs
   are of `main` itself, and they are the ones `pnpm qa:release` reads (`gh run list --branch main`); a group's run is
   never read. Production QA starts from the status Vercel gives the production deployment of a commit of `main`.
+- Vercel deploys no branch of the queue (`vercel.json`, "Hosting"): it deploys no commit twice, so a preview of the
+  group's commit would leave `main`, which the queue moves to that commit, with no production build (#699).
 
 ## Hosting
 
@@ -688,7 +690,10 @@ repository reaches a setting made in a host's own dashboard.
 
 The site is deployed on Vercel, at https://design-world-two.vercel.app: the project `design-world` of the team
 `laststance`, connected to this repository. A merge to `main` is the production deploy. A push to any other branch
-gets a preview, which Vercel shows only to members of the team. Vercel's settings are in its dashboard: no framework
+gets a preview, which Vercel shows only to members of the team, except a branch of the merge queue
+(`gh-readonly-queue/**`, turned off by `git.deploymentEnabled` in `vercel.json`): Vercel deploys no commit twice, and
+the queue moves `main` to the commit of the group it tested, so a preview of the group would leave `main` with no
+production build (#699). Vercel's settings are in its dashboard: no framework
 preset, `pnpm build`, the output folder `dist`, and the variable `ENABLE_EXPERIMENTAL_COREPACK=1`, so that a build runs
 the pnpm that `package.json` names. Vercel takes the Node.js release from `engines` in `package.json`, which names the
 major of `.node-version` (`node-version.test.ts`).

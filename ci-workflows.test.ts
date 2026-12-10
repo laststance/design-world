@@ -1790,6 +1790,22 @@ test('runs every workflow that holds a required check of main on the merge group
   expect(jobsThatTellTheTwoApart).toEqual([])
 })
 
+test("turns off Vercel's deployment of the merge queue's branches, and of no other: Vercel deploys no commit twice, so a group's commit deployed as a preview would leave main, which the queue moves to that commit, with no production build and Production QA with nothing to start from (#699)", () => {
+  // Arrange
+  const hostFile: unknown = JSON.parse(readFileSync('vercel.json', 'utf8'))
+
+  // Act
+  const gitSettings =
+    typeof hostFile === 'object' && hostFile !== null && 'git' in hostFile
+      ? hostFile.git
+      : undefined
+
+  // Assert
+  expect(gitSettings).toEqual({
+    deploymentEnabled: { 'gh-readonly-queue/**': false },
+  })
+})
+
 test("checks out the whole history of main in every shard of the unit tests, which the test of the variants' added days reads and which fails in a shallow clone (DW1309, #553)", () => {
   // Arrange
   const unitJob = jobOf('test.yml', 'unit')

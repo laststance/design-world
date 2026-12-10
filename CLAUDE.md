@@ -675,7 +675,9 @@ no-preference`.
   head lines, serves the specimen host its registry, and hands Tailwind the paths to leave out), `components.ts`,
   `theme.css`, `astro-components.d.ts`, `vercel.json` (the specimen pages' `frame-ancestors 'self'` beside the header
   rules Blume writes: a Git-connected Vercel project reads this file, and `tests/site/host-files.spec.ts` fails when it
-  lacks a rule the build writes), `DESIGN.md` with `design-document.test.ts`, `style-sheets.ts` with
+  lacks a rule the build writes; and `git.deploymentEnabled`, which keeps Vercel from deploying the merge queue's
+  branches, since a deployed preview of a group's commit would leave `main` with no production build: #699),
+  `DESIGN.md` with `design-document.test.ts`, `style-sheets.ts` with
   `style-tokens.test.ts`, and the root guard tests (`package-scripts.test.ts`, `build-dependencies.test.ts`,
   `blume-config.test.ts`, `content-errors.test.ts`, `ci-workflows.test.ts`, `fallow-config.test.ts`, and the others
   beside them), `PR_CYCLE.md` with `pr-cycle-document.test.ts` (a new root document goes in `ROOT_DOCUMENTS`),
