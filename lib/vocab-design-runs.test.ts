@@ -8,7 +8,7 @@ import {
   nameOfVocabPage,
   parseVocabDesignRuns,
   readVocabDesignRuns,
-  vocabNamesCitedBy,
+  vocabRunsCitedBy,
   vocabPagesCitedBy,
   vocabRunsFileOf,
 } from './vocab-design-runs.ts'
@@ -70,30 +70,49 @@ test("a vocab.design page's name is the text of its first-level heading, whateve
   const page = MADE_UP_PAGE
 
   // Act
-  const name = nameOfVocabPage(page)
+  const name = nameOfVocabPage(page, 'https://vocab.design/folding-widget')
 
   // Assert
   expect(name).toBe('Folding widget')
 })
 
-test('a page with no first-level heading is refused, because the file would hold no name for its runs', () => {
+test('a page with no first-level heading in its main part is refused with its address, because the file would hold no name for its runs', () => {
   // Arrange
-  const page = '<html><body><main><p>Only a paragraph</p></main></body></html>'
+  const page =
+    '<html><body><h1>Every term</h1><main><p>Only a paragraph</p></main></body></html>'
 
   // Act
-  const read = (): string => nameOfVocabPage(page)
+  const read = (): string =>
+    nameOfVocabPage(page, 'https://vocab.design/folding-widget')
 
   // Assert
-  expect(read).toThrow('The page has no <h1> heading: its shape changed.')
+  expect(read).toThrow(
+    'https://vocab.design/folding-widget has no <h1> heading in its main part',
+  )
 })
 
-test('the vocab.design pages an entry cites are its addresses on that site, each once, without a part of a page or a slash at its end', () => {
+test('an alias page that only refreshes to its term has no main part and is refused, so that the citation is pointed at the term itself', () => {
+  // Arrange
+  const page =
+    '<html><head><meta http-equiv="refresh" content="0; url=/chip"></head><body></body></html>'
+
+  // Act
+  const read = (): string => nameOfVocabPage(page, 'https://vocab.design/pill')
+
+  // Assert
+  expect(read).toThrow(
+    "it is an alias page that refreshes to its term's page, whose address the citation should hold",
+  )
+})
+
+test('the vocab.design pages an entry cites are its addresses on that site, with or without www, each once, without a part of a page or a slash at its end', () => {
   // Arrange
   const entry = entryCiting([
     'https://vocab.design/chip',
     'https://namethatui.com/web/chip',
     'https://vocab.design/chip/#demo',
     'https://vocab.design/tag',
+    'https://www.vocab.design/toast',
   ])
 
   // Act
@@ -103,6 +122,7 @@ test('the vocab.design pages an entry cites are its addresses on that site, each
   expect(pages).toEqual([
     'https://vocab.design/chip',
     'https://vocab.design/tag',
+    'https://www.vocab.design/toast',
   ])
 })
 
@@ -121,7 +141,7 @@ test('a text that shares six words in a row with a vocab.design page its entry c
   ]
 
   // Act
-  const copies = copiedRunsOf(texts, runs, vocabNamesCitedBy(entry, runs))
+  const copies = copiedRunsOf(texts, vocabRunsCitedBy(entry, runs))
 
   // Assert
   expect(copies).toEqual([
@@ -148,7 +168,7 @@ test('a run shared with a vocab.design page the entry does not cite does not cou
   ]
 
   // Act
-  const copies = copiedRunsOf(texts, runs, vocabNamesCitedBy(entry, runs))
+  const copies = copiedRunsOf(texts, vocabRunsCitedBy(entry, runs))
 
   // Assert
   expect(copies).toEqual([])
@@ -185,7 +205,7 @@ test('a text that shares six words in a row with a vocab.design page its entry c
   ]
 
   // Act
-  const copies = copiedRunsOf(texts, runs, vocabNamesCitedBy(entry, runs))
+  const copies = copiedRunsOf(texts, vocabRunsCitedBy(entry, runs))
 
   // Assert
   expect(copies).toEqual([
@@ -241,7 +261,7 @@ test('the file of vocab.design runs refuses a sentence in place of a hash, so no
   expect(parse).toThrow('A hash is 16 digits of 0-9 and a-f.')
 })
 
-test('every vocab.design page a live entry cites has its runs in the file, once, under a name no other page has (pnpm vocab:runs adds a new one)', () => {
+test('every vocab.design page a live entry cites has its runs in the file, once (pnpm vocab:runs adds a new one)', () => {
   // Arrange
   const cited = citedVocabPagesOf(catalogOnce())
   const runs = readVocabDesignRuns()
@@ -249,12 +269,10 @@ test('every vocab.design page a live entry cites has its runs in the file, once,
   // Act
   const pagesInFile = runs.names.map(({ url }) => url)
   const missing = cited.filter((url) => !pagesInFile.includes(url))
-  const names = new Set(runs.names.map(({ name }) => name))
 
   // Assert
   expect(missing).toEqual([])
   expect(new Set(pagesInFile).size).toBe(pagesInFile.length)
-  expect(names.size).toBe(runs.names.length)
 })
 
 test('no entry copies a run of six words from a vocab.design page it cites (PRODUCT_GOAL.md: 文は写さない)', () => {
@@ -266,8 +284,7 @@ test('no entry copies a run of six words from a vocab.design page it cites (PROD
   const copies = shownEntries(catalog).flatMap((entry) =>
     copiedRunsOf(
       ownTextsOf(entry, shownVariantsOf(catalog, entry)),
-      runs,
-      vocabNamesCitedBy(entry, runs),
+      vocabRunsCitedBy(entry, runs),
     ).map(
       ({ field, words, names }) =>
         `${entry.file} ${field}: "${words}" (${names.join(', ')})`,

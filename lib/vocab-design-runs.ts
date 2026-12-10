@@ -24,6 +24,9 @@ export const VOCAB_DESIGN_RUNS_FILE = 'lib/vocab-design-runs.json'
 /** The address of vocab.design, the dictionary of interface words that `PRODUCT_GOAL.md` names as a source of names. */
 const VOCAB_DESIGN_SITE = 'https://vocab.design'
 
+/** The site's host, whichever protocol or `www.` a citation writes it with. */
+const VOCAB_DESIGN_HOST = 'vocab.design'
+
 /** The file: the day its pages were fetched, the site, the run's length and each cited page's hashes. */
 const VOCAB_DESIGN_RUNS = z.strictObject({
   fetchedOn: z.iso.date(),
@@ -39,7 +42,7 @@ type VocabDesignRuns = z.infer<typeof VOCAB_DESIGN_RUNS>
 /**
  * Lists the vocab.design pages an entry cites under Read or See, each written as {@link pageAddressOf} writes it.
  *
- * {@link citedVocabPagesOf} calls it for every live entry, and {@link vocabNamesCitedBy} for one.
+ * {@link citedVocabPagesOf} calls it for every live entry, and {@link vocabRunsCitedBy} for one.
  *
  * @param entry - The entry.
  * @returns The addresses, each once, in the order the entry cites them; none when it cites no page of the site.
@@ -51,7 +54,10 @@ type VocabDesignRuns = z.infer<typeof VOCAB_DESIGN_RUNS>
  */
 export function vocabPagesCitedBy(entry: Entry): string[] {
   const pages = [...entry.read, ...entry.see]
-    .filter(({ url }) => new URL(url).origin === VOCAB_DESIGN_SITE)
+    .filter(
+      ({ url }) =>
+        new URL(url).hostname.replace(/^www\./u, '') === VOCAB_DESIGN_HOST,
+    )
     .map(({ url }) => pageAddressOf(url))
   return [...new Set(pages)]
 }
@@ -80,25 +86,30 @@ export function citedVocabPagesOf(catalog: Catalog): string[] {
 const PAGE_HEADING = /<h1\b[^>]*>[\s\S]*?<\/h1>/iu
 
 /**
- * Reads the name of the term a vocab.design page defines: the text of its first-level heading.
+ * Reads the name of the term a vocab.design page defines: the text of the first-level heading of its main part.
  *
  * {@link vocabRunsFileOf} calls it for each page it is handed.
  *
  * @param html - The page's HTML.
+ * @param url - The page's address, which the error names.
  * @returns The name, such as "Autoplay".
- * @throws When the page has no first-level heading inside its main part: its shape changed.
+ * @throws When the main part has no first-level heading: the page's shape changed, or the address is an alias page
+ * that only refreshes to its term's page (a fetch does not follow a refresh), which a citation replaces by that page.
  *
  * @example
  * ```ts
- * nameOfVocabPage('<main><h1 class="title">Chip</h1><p>…</p></main>') // => 'Chip'
+ * nameOfVocabPage('<main><h1 class="title">Chip</h1><p>…</p></main>', 'https://vocab.design/chip') // => 'Chip'
  * ```
  */
-export function nameOfVocabPage(html: string): string {
-  const heading = PAGE_HEADING.exec(html)?.[0]
+export function nameOfVocabPage(html: string, url: string): string {
+  const mainStart = html.search(/<main\b/iu)
+  const heading = PAGE_HEADING.exec(html.slice(Math.max(mainStart, 0)))?.[0]
   const name = linesOfPage(`<main>${heading ?? ''}</main>`).join(' ')
   // A page without its heading is not the page the file was made from
-  if (name === '') {
-    throw new Error('The page has no <h1> heading: its shape changed.')
+  if (mainStart === -1 || name === '') {
+    throw new Error(
+      `${url} has no <h1> heading in its main part: its shape changed, or it is an alias page that refreshes to its term's page, whose address the citation should hold.`,
+    )
   }
   return name
 }
@@ -135,7 +146,7 @@ export function vocabRunsFileOf(
     runWords: RUN_WORDS,
     hashDigits: HASH_DIGITS,
     names: pages.map(({ url, html }) => ({
-      name: nameOfVocabPage(html),
+      name: nameOfVocabPage(html, url),
       url,
       hashes: runHashesOf(linesOfPage(html)),
     })),
@@ -189,26 +200,25 @@ export function readVocabDesignRuns(
 }
 
 /**
- * Names the pages of the file that an entry cites, the pages whose runs count against its words. An entry is held to
- * the pages it cites alone: the pages of other terms share only common phrases with it.
+ * Keeps the pages of the file that an entry cites, matched by address, the pages whose runs count against its words.
+ * An entry is held to the pages it cites alone: the pages of other terms share only common phrases with it.
  *
- * The test of the file calls it for each live entry, and hands the names to {@link copiedRunsOf}.
+ * The test of the file calls it for each live entry, and hands what it returns to {@link copiedRunsOf}.
  *
  * @param entry - The entry.
  * @param runs - The file's data.
- * @returns The names of the cited pages that the file holds; none when the entry cites no page of the site.
+ * @returns The cited pages that the file holds, each with its name and hashes; none when the entry cites no page of the
+ * site.
  *
  * @example
  * ```ts
- * vocabNamesCitedBy(autoplay, readVocabDesignRuns()) // => Set { 'Autoplay' }
+ * vocabRunsCitedBy(autoplay, readVocabDesignRuns()).names.map(({ name }) => name) // => ['Autoplay']
  * ```
  */
-export function vocabNamesCitedBy(
+export function vocabRunsCitedBy(
   entry: Entry,
   runs: VocabDesignRuns,
-): Set<string> {
+): Pick<VocabDesignRuns, 'names'> {
   const cited = new Set(vocabPagesCitedBy(entry))
-  return new Set(
-    runs.names.filter(({ url }) => cited.has(url)).map(({ name }) => name),
-  )
+  return { names: runs.names.filter(({ url }) => cited.has(url)) }
 }
