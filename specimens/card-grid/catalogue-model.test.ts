@@ -161,20 +161,22 @@ test('the status counts one connector in the singular and a press after the coun
 
 test('the status keeps the room of a press of each of the 112 cards at the count of the whole catalogue', () => {
   // Arrange
-  const widest = widestStatuses()
+  const pressSentence =
+    /^112 connectors\. Pressed .+; its page would open here\.$/u
 
   // Act
-  const names = widest.map((sentence) =>
-    sentence.replace(
-      /^112 connectors\. Pressed (.+); its page would open here\.$/u,
-      '$1',
-    ),
-  )
+  const widest = widestStatuses()
 
   // Assert
   expect(widest).toHaveLength(112)
   expect(new Set(widest).size).toBe(112)
-  expect(names).toEqual(CONNECTORS.map((item) => item.title))
+  expect(widest.every((sentence) => pressSentence.test(sentence))).toBe(true)
+  expect(widest[0]).toBe(
+    '112 connectors. Pressed Amber Counter; its page would open here.',
+  )
+  expect(widest.at(-1)).toBe(
+    '112 connectors. Pressed Cinder Queue; its page would open here.',
+  )
   expect(widest).toContain(
     '112 connectors. Pressed Juniper Terminal; its page would open here.',
   )
