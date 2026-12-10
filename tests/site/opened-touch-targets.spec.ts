@@ -306,6 +306,42 @@ test("on a phone a finger that scrolls the HUD settings card and menu to their e
   ])
 })
 
+// protects=the scan measures a target inside a box fixed to the window where the box shows it, without scrolling the page
+// under the box (#725), and still names a target that something covers; fails_when=the scan scrolls the page to bring such
+// a target to the middle, or passes a button covered over most of its height; no_claim=a box that scrolls with the page
+test('the scan of a box fixed to the window that scrolls inside itself names its last button, covered over its lower 30 px, passes the twelve others, and leaves the page where it was', async ({
+  page,
+}) => {
+  // Arrange
+  const buttons = Array.from(
+    { length: 12 },
+    (_, index) =>
+      `<button type="button" style="display: block; width: 100%; height: 48px">Row ${String(index + 1)}</button>`,
+  ).join('')
+  await page.setContent(`
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <body style="height: 3000px; margin: 0">
+      <div id="surface" style="position: fixed; top: 8px; left: 8px; width: 300px; max-height: 400px; overflow: auto; background: #222">
+        ${buttons}
+        <div style="position: relative">
+          <button type="button" style="display: block; width: 100%; height: 48px">Last</button>
+          <div style="position: absolute; right: 0; bottom: 0; left: 0; height: 30px; background: #a00"></div>
+        </div>
+      </div>
+    </body>`)
+
+  // Act
+  const areas = await measureHitAreas(page.locator('#surface'))
+  const pageScroll = await page.evaluate(() => scrollY)
+
+  // Assert
+  expect(
+    areas.filter((area) => !area.isEnough).map((area) => area.target),
+  ).toEqual(['button "Last"'])
+  expect(areas).toHaveLength(13)
+  expect(pageScroll).toBe(0)
+})
+
 test('the opened-surface scan catches a 30 px control inside a popup that only exists after a press and passes a 44 px one', async ({
   page,
 }) => {
