@@ -56,11 +56,13 @@
           </div>
           <div class="f">
             <label for="p-budget">Budget range</label>
-            <select id="p-budget">
-              <option>Under 5 thousand</option>
-              <option>5 to 20 thousand</option>
-              <option>Over 20 thousand</option>
-            </select>
+            <span class="sel"
+              ><select id="p-budget">
+                <option>Under 5 thousand</option>
+                <option>5 to 20 thousand</option>
+                <option>Over 20 thousand</option>
+              </select></span
+            >
           </div>
         </fieldset>
         <fieldset class="sec">
@@ -102,9 +104,7 @@
           </div>
         </details>
         <details class="acc" name="sp-acc">
-          <summary
-            data-scrolls-by-design="an exclusive accordion closes the open section above this heading when it opens"
-          >
+          <summary>
             <span class="num" aria-hidden="true">2</span>Your project
           </summary>
           <div class="accbody">
@@ -114,18 +114,18 @@
             </div>
             <div class="f">
               <label for="a-budget">Budget range</label>
-              <select id="a-budget">
-                <option>Under 5 thousand</option>
-                <option>5 to 20 thousand</option>
-                <option>Over 20 thousand</option>
-              </select>
+              <span class="sel"
+                ><select id="a-budget">
+                  <option>Under 5 thousand</option>
+                  <option>5 to 20 thousand</option>
+                  <option>Over 20 thousand</option>
+                </select></span
+              >
             </div>
           </div>
         </details>
         <details class="acc" name="sp-acc">
-          <summary
-            data-scrolls-by-design="an exclusive accordion closes the open section above this heading when it opens"
-          >
+          <summary>
             <span class="num" aria-hidden="true">3</span>Review and send
           </summary>
           <div class="accbody">
@@ -196,11 +196,13 @@
           </div>
           <div class="f">
             <label for="s-budget">Budget range</label>
-            <select id="s-budget">
-              <option>Under 5 thousand</option>
-              <option>5 to 20 thousand</option>
-              <option>Over 20 thousand</option>
-            </select>
+            <span class="sel"
+              ><select id="s-budget">
+                <option>Under 5 thousand</option>
+                <option>5 to 20 thousand</option>
+                <option>Over 20 thousand</option>
+              </select></span
+            >
           </div>
         </fieldset>
         <fieldset class="sec panel p-3">
@@ -267,15 +269,17 @@
           </legend>
           <div class="f bad">
             <label for="e-budget">Budget range</label>
-            <select
-              id="e-budget"
-              aria-invalid="true"
-              aria-describedby="e-budget-m"
+            <span class="sel"
+              ><select
+                id="e-budget"
+                aria-invalid="true"
+                aria-describedby="e-budget-m"
+              >
+                <option>Choose one</option>
+                <option>Under 5 thousand</option>
+                <option>Over 5 thousand</option>
+              </select></span
             >
-              <option>Choose one</option>
-              <option>Under 5 thousand</option>
-              <option>Over 5 thousand</option>
-            </select>
             <p class="msg" id="e-budget-m">
               <span aria-hidden="true">✕ </span>Choose a budget range.
             </p>
@@ -541,6 +545,29 @@
     color: #fff;
     font: inherit;
     font-size: 0.9375rem;
+  }
+  /* A select drawn by the page (DESIGN.md, "Focus"): WebKit on macOS keeps a select of the native look at its own 23px
+     and ignores the height and the padding, so the select has no native look and its wrapper draws the chevron, as
+     form/personal-details.html does (issue #550). */
+  .sp .sel {
+    position: relative;
+    display: block;
+  }
+  .sp .f select {
+    appearance: none;
+    padding-right: 40px;
+  }
+  .sp .sel::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: 16px;
+    width: 8px;
+    height: 8px;
+    border-right: 2px solid #f5f5f5;
+    border-bottom: 2px solid #f5f5f5;
+    transform: translateY(-70%) rotate(45deg);
+    pointer-events: none;
   }
   .sp .chk {
     display: flex;

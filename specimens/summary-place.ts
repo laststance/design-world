@@ -1,0 +1,138 @@
+/** Frames in a row in which the pressed summary has not moved before the hold ends: the 200ms fold and some to spare. */
+const STILL_FRAMES_TO_END = 12
+
+/** The most frames a hold lasts, whatever the page does. */
+const MOST_FRAMES = 90
+
+/** Inputs by which the reader moves the page themselves: the hold lets go at once, and never scrolls against them. */
+const READER_MOVES = ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const
+
+/**
+ * Finds the box that scrolls an element: its nearest ancestor that scrolls, else the document's scroller.
+ *
+ * @param element - The element.
+ * @returns The box whose scroll moves the element.
+ */
+function scrollerOf(element: Element): Element {
+  const view = element.ownerDocument.defaultView
+  // Each ancestor, from the nearest
+  for (let box = element.parentElement; box !== null; box = box.parentElement) {
+    const overflow = view?.getComputedStyle(box).overflowY ?? 'visible'
+    const scrolls =
+      (overflow === 'auto' || overflow === 'scroll') &&
+      box.scrollHeight > box.clientHeight
+    // The first box that scrolls is the one that moves the element
+    if (scrolls) {
+      return box
+    }
+  }
+  return element.ownerDocument.scrollingElement ?? element.ownerDocument.body
+}
+
+/**
+ * Tells whether a press on a summary opens its `<details>` and so closes an open member of the same exclusive group
+ * above it, which moves the summary up by the height of what folds.
+ *
+ * @param summary - The pressed summary.
+ * @returns Whether the press folds an open section above it.
+ */
+function foldsSectionAbove(summary: Element): boolean {
+  const details = summary.parentElement
+  const name = details?.getAttribute('name') ?? ''
+  // Only the summary of a closed member of an exclusive group (one `name`) opens it and closes another
+  if (
+    !(details instanceof HTMLDetailsElement) ||
+    details.open ||
+    name === '' ||
+    details.querySelector(':scope > summary') !== summary
+  ) {
+    return false
+  }
+  return [...details.ownerDocument.querySelectorAll('details[open]')].some(
+    (other) =>
+      other !== details &&
+      other.getAttribute('name') === name &&
+      (other.compareDocumentPosition(details) &
+        Node.DOCUMENT_POSITION_FOLLOWING) !==
+        0,
+  )
+}
+
+/**
+ * Keeps the summary of an exclusive accordion under the reader's pointer when its press opens it: the open section
+ * above it closes and folds, and the host scrolls the page by what the fold takes away, frame by frame, until the
+ * summary has stood still for a while.
+ *
+ * A press never moves the page under the pointer (`DESIGN.md`, "Motion and place in a specimen"). An exclusive
+ * accordion (`<details name>`) closes its open member as another opens, and a press on the summary below it moved that
+ * summary up by the open body's height: 166px on the form's sections (`form--sections`, #499). A static specimen has no
+ * script, so the host keeps the place, as a browser's scroll anchoring would where it has one; the reader's own wheel,
+ * touch, key or press ends the hold, so it never scrolls against them.
+ *
+ * The static specimen's component calls it on the block that holds the markup, and calls the returned function when it
+ * unmounts.
+ *
+ * @param root - The block that holds the specimen's markup.
+ * @returns A function that stops listening.
+ *
+ * @example
+ * ```ts
+ * const release = keepPressedSummariesInPlace(block)
+ * ```
+ */
+export function keepPressedSummariesInPlace(root: HTMLElement): () => void {
+  const listeners = new AbortController()
+  const view = root.ownerDocument.defaultView
+  root.addEventListener(
+    'click',
+    (event) => {
+      const summary =
+        event.target instanceof Element ? event.target.closest('summary') : null
+      // Only a press that opens a section below an open one moves the pressed summary
+      if (summary === null || view === null || !foldsSectionAbove(summary)) {
+        return
+      }
+      const placeAtPress = summary.getBoundingClientRect().top
+      const scroller = scrollerOf(summary)
+      const hold = new AbortController()
+      // The reader's own move ends the hold
+      for (const type of READER_MOVES) {
+        view.addEventListener(
+          type,
+          () => {
+            hold.abort()
+          },
+          { capture: true, once: true, signal: hold.signal },
+        )
+      }
+      let stillFrames = 0
+      let frames = 0
+      const keepPlace = (): void => {
+        // A hold that the reader or the page ended does nothing more
+        if (hold.signal.aborted || listeners.signal.aborted) {
+          return
+        }
+        const drift = summary.getBoundingClientRect().top - placeAtPress
+        // The fold above moved the summary: the page follows it back under the pointer
+        if (Math.abs(drift) >= 0.5) {
+          scroller.scrollBy({ top: drift, behavior: 'instant' })
+          stillFrames = 0
+        } else {
+          stillFrames += 1
+        }
+        frames += 1
+        // The summary has stood still long enough, or the hold has run its longest
+        if (stillFrames >= STILL_FRAMES_TO_END || frames >= MOST_FRAMES) {
+          hold.abort()
+          return
+        }
+        view.requestAnimationFrame(keepPlace)
+      }
+      view.requestAnimationFrame(keepPlace)
+    },
+    { capture: true, signal: listeners.signal },
+  )
+  return (): void => {
+    listeners.abort()
+  }
+}

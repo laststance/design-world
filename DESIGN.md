@@ -1565,9 +1565,10 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   of 573 variants arrived open, 23 of them with an overlay, 3 of those a menu. The donut chart's palette menu lay over
   no control, and over the whole ring and the first five legend rows of a phone's stage, so that the first screen showed
   a menu and none of the chart it recolours (the visual scan of production, finding `v1-scan-P01-2`); it starts shut now,
-  and `?state=open` gives the open menu. A menu that is the entry's own subject (`menu--edit`, `pop-up-button--sort-key-direction`)
+  and `?state=open` gives the open menu. A menu that is the entry's own subject (`pop-up-button--sort-key-direction`)
   may start open and cover the words it acts on: the menu's popup says so in its markup, `data-covers-by-design="<why>"`,
-  and a rule keeps no list of such variants in a test. Measured as the controls, and then the elements with words of
+  and a rule keeps no list of such variants in a test. `menu--edit` arrives closed (#525): its open menu covered the
+  Keys list on a phone, so the menu is one press away and a pinned "Open" sample of its key (`lists-specimens.spec.ts`). Measured as the controls, and then the elements with words of
   their own, the drawings and the pictures, whose middle lies under a `role="menu"` on arrival, for every variant that
   arrives open: `tests/site/review-186-specimens.spec.ts`.
 - **A page whose key says "press this to watch it" arrives waiting for the press.** A run that arrives already running
@@ -1947,9 +1948,14 @@ top: Npx` where it stood lower), or is a block of its own (`flex w-fit`, `block 
   link to its field, a dot of a snapping scroller, a
   row of a wheel picker, whose press spins its value into the wheel's fixed band as a snapping scroller does, a
   link of a page list or of a table of contents that a scroll spy follows, the policy that a notice links to, a button
-  that takes the reader past a list to the footer, a follow-up that puts the focus on the heading it names) carries
+  that takes the reader past a list to the footer, a follow-up that puts the focus on the heading or the control it
+  names (the onboarding checklist's Show me), a submit whose check fails and takes the focus to the first wrong field
+  above it (the club form's Join the club, the credential blocks' Sign in)) carries
   `data-scrolls-by-design="<why>"` on that one control, with the reason in the attribute: the host leaves it to the
-  browser and the read does not press it. A mark on a box above a control exempts nothing: each control of a list of
+  browser and the read does not press it. A summary of an exclusive accordion is no such case: its press folds the open
+  section above it, and the host keeps it under the pointer by scrolling the page back by what the fold takes away, frame
+  by frame, until it stands still or the reader moves the page by a wheel, a touch, a key or a press
+  (`keepPressedSummariesInPlace`, `specimens/summary-place.ts`; the form's sections moved 166px, #499). A mark on a box above a control exempts nothing: each control of a list of
   such links carries its own (`tests/site/specimen-presses.spec.ts` proves a link under a marked box is pressed and
   named, and `specimens/fragment-links.test.ts` that the host holds its press). A press that
   its page already answered (`preventDefault`), one with a modifier key or another button, a link with a `target` and a
@@ -3466,12 +3472,13 @@ antialiased`, `-moz-osx-font-smoothing: grayscale`), breaks a heading in balance
   choice cards, the floating bar's panel (over the headline), the app launcher (over its intro and its State line), the tap term's tip
   (over the lead), the header field's results (over the title) and the login dialog (over the page's own button and states).
   A layer that is the entry itself may arrive open and says so in its markup, `data-covers-by-design="<why>"` on the layer: the
-  menu of `menu--edit` and of `pop-up-button--sort-key-direction`, and the dialog of an entry that is a dialog (`modal`,
+  menu of `pop-up-button--sort-key-direction`, and the dialog of an entry that is a dialog (`modal`,
   `confirmation-dialog`, the cookie notices' modal and preference layer, `keyboard-shortcuts-dialog`, the express checkout's
-  payment modal, the stepped welcome, the modal tour, the overlay drawer, the edge handle's drawer, the standard bottom sheet, the bell's
+  payment modal, the stepped welcome, the modal tour, the edge handle's drawer, the standard bottom sheet, the bell's
   panel, and the combobox whose list opens upward). Its page
-  under it may be covered; the specimen's other words may not: the Edit menu's Keys list stands in a column that ends before the
-  menu's. Test: `tests/site/specimen-arrival.spec.ts` opens every specimen page in the four windows (342, 390, 768 and 1280px) and
+  under it may be covered; the specimen's other words may not. A layer open on arrival that covers the page's own key
+  arrives closed instead, and its key holds a pinned "Open" sample (#525): the overlay drawer covered the States key at
+  1280px and the Edit menu (`menu--edit`) the Keys list at 390px. Test: `tests/site/specimen-arrival.spec.ts` opens every specimen page in the four windows (342, 390, 768 and 1280px) and
   reads what a menu, dialog, list or tip that is open on arrival lies over (`tests/site/arrival-layers.ts`), proved on a
   page that is wrong in one way each.
 - **A static specimen opens at the top of its window, and an introduction stops at 38rem** (the visual scan of production,
