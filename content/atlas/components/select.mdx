@@ -55,7 +55,13 @@ describedAsJa:
   - ラジオボタンを使わずにたくさんから一つ選ぶ
   - 打つと項目へ飛ぶ
   - 押すまで閉じている
-notTheSameAs: []
+notTheSameAs:
+  - entry: combobox
+    difference: 'a text field that narrows its list as one types; a select only picks from a fixed list'
+  - entry: dropdown-menu
+    difference: 'a list of actions that run as soon as one is chosen; a select keeps the chosen value for the form'
+  - entry: radio-button
+    difference: 'shows every option at once and one is chosen; a select hides its options until it opens'
 usedFor: 'Forms that need one answer from a fixed set, such as country, language, sort order or category, use selects. Choice with protection against mistakes is the job: the person can only pick what exists, so there are no typos, and the closed box takes little room. Because the options stay hidden until opened, that closed box has to show the current pick.'
 checks:
   - 'The select has a visible label connected to it.'
@@ -68,27 +74,27 @@ read:
     url: 'https://component.gallery/components/select/'
     publisher: 'The Component Gallery'
     kind: 'Reference'
-    lookFor: 'the heading "Select" and the text under it'
+    lookFor: '82 selects from design systems, many called dropdown, with tree, multi and native forms among them'
   - title: '<select> HTML select element'
     url: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Element/select'
     publisher: 'MDN Web Docs'
     kind: 'Documentation'
-    lookFor: 'the heading "<select> HTML select element" and the text under it'
+    lookFor: 'options grouped with optgroup, choosing several at once, styling it with CSS old and new, and its accessibility notes'
   - title: 'Select'
     url: 'https://open-ui.org/components/select.research/'
     publisher: 'Open UI'
     kind: 'Reference'
-    lookFor: 'the heading "Select" and the text under it'
+    lookFor: 'the names systems give it, a list of its concepts, and the research on its behaviours and its API'
   - title: 'Select'
     url: 'https://primer.style/product/components/select/'
     publisher: 'GitHub Primer'
     kind: 'Documentation'
-    lookFor: 'the heading "Select" and the text under it'
+    lookFor: 'examples with a caption, a placeholder, option groups and a validation message, at a custom size'
   - title: 'Select'
     url: 'https://design-system.service.gov.uk/components/select/'
     publisher: 'GOV.UK Design System'
     kind: 'Pattern'
-    lookFor: 'the heading "Select" and the text under it'
+    lookFor: 'the advice to ask questions that shrink a long list, or use radios, before choosing a select, and not to let it take several values'
 see: []
 platform: any
 tier: 1
