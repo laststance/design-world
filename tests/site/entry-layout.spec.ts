@@ -733,26 +733,29 @@ async function copyIcons(page: Page): Promise<string> {
   })
 }
 
-/** What the page's "Copy page" button showed right after a click, at the end of its icon cross-fade. */
+/** What the page's "Copy page" button showed after a click, from Blume's flash of its words to their end. */
 interface CopyConfirmation {
-  /** The label text shown when `data-copy-state` changed (for example `'Copied!'`). */
+  /** The words Blume flashed on the label (for example `'Copied!'`). */
   readonly label: string
-  /** The button's `data-copy-state` attribute value when it changed (for example `'copied'`). */
+  /** The button's `data-copy-state` when the page first named it (for example `'copied'`), or `'at rest'` with none. */
   readonly state: string
   /** The state and the icon opacities (`state | copy icon | check`) at the end of the cross-fade. */
   readonly icons: string
+  /** Each state the button held while the label flashed, in order: `['copied']` where the check stood through it. */
+  readonly statesWhileFlashing: readonly string[]
 }
 
 /**
- * Arms an in-page observer on a "Copy page" button before clicking it, so that the label, `data-copy-state` attribute
- * and the end of the icon cross-fade are read in the browser in the task in which Blume flashes "Copied!".
+ * Arms an in-page observer on a "Copy page" button before clicking it, which reads the press from Blume's flash of
+ * "Copied!" to the label's own words again, on the page's own signals and on no clock.
  *
  * The cross-fade is read at its end as its own timing says (each running transition is taken to its end, as
- * `animation-end.ts` does), not after the frames that draw it: a loaded iPad drew those frames past Blume's 1.5 s
- * hold, and the read found the button at rest again (#716).
+ * `animation-end.ts` does) in the task in which the page names the state, not after the frames that draw it: a loaded
+ * iPad drew those frames past Blume's 1.5 s hold, and the read found the button at rest again (#716). Each state the
+ * button holds while the label flashes is noted, so a check that leaves before the words do is seen.
  *
  * @param button - The "Copy page" button locator.
- * @returns A handle wrapping the promise that resolves once the copy state appears, with the icons at the cross-fade's end.
+ * @returns A handle wrapping the promise that resolves once the label shows its own words again after the flash.
  */
 async function armCopyConfirmation(
   button: Locator,
@@ -786,28 +789,52 @@ async function armCopyConfirmation(
         }
       }
     }
+    const restLabel = readLabel()
     const done = new Promise<CopyConfirmation>((resolve) => {
-      const finish = (): void => {
-        observer.disconnect()
-        clearTimeout(giveUp)
-        endTheCrossFade()
-        resolve({
-          label: readLabel(),
-          state: element.getAttribute('data-copy-state') ?? 'at rest',
-          icons: readIcons(),
-        })
-      }
+      let flashedLabel = ''
+      let named: { readonly state: string; readonly icons: string } | null =
+        null
+      const statesWhileFlashing: string[] = []
       const observer = new MutationObserver(() => {
-        // Resolve on the first transition into a copy outcome (`copied` or `failed`)
-        if (element.hasAttribute('data-copy-state')) {
-          finish()
+        const label = readLabel()
+        const state = element.getAttribute('data-copy-state') ?? 'at rest'
+        const isFlashing = label !== restLabel
+        // The first words Blume flashes are the press's outcome
+        if (flashedLabel === '' && isFlashing) {
+          flashedLabel = label
+        }
+        // The page names the state once (`copied` or `failed`): its cross-fade is read at its end, in this same task
+        if (named === null && element.hasAttribute('data-copy-state')) {
+          endTheCrossFade()
+          named = { state, icons: readIcons() }
+        }
+        // Each state that stands while the label flashes is noted once: a check that goes before the words do blinks
+        if (
+          named !== null &&
+          isFlashing &&
+          statesWhileFlashing.at(-1) !== state
+        ) {
+          statesWhileFlashing.push(state)
+        }
+        // The flash ends when the label shows its own words again: no clock bounds the wait, since a loaded runner once
+        // took longer than the 5 s bound this wait had to copy (#716)
+        if (flashedLabel !== '' && !isFlashing) {
+          observer.disconnect()
+          resolve({
+            label: flashedLabel,
+            state: named?.state ?? 'at rest',
+            icons: named?.icons ?? readIcons(),
+            statesWhileFlashing,
+          })
         }
       })
-      // Bound the wait so a broken copy button fails cleanly instead of hanging the test
-      const giveUp = setTimeout(finish, 5_000)
+      // The state's attribute and the label's words, which Blume changes on every press
       observer.observe(element, {
         attributes: true,
         attributeFilter: ['data-copy-state'],
+        characterData: true,
+        childList: true,
+        subtree: true,
       })
     })
     return { done }
@@ -815,12 +842,12 @@ async function armCopyConfirmation(
 }
 
 /**
- * Clicks a "Copy page" button while an in-page observer watches its `data-copy-state` attribute and icon transitions,
- * returning the observed label, state and the icons at the end of their cross-fade, read in the task in which Blume
- * flashes "Copied!", before its 1.5 s hold can end.
+ * Clicks a "Copy page" button while an in-page observer watches its `data-copy-state` attribute, its label and its icon
+ * transitions, and gives what the press showed once Blume's flash of the label has ended.
  *
  * @param button - The "Copy page" button locator.
- * @returns The label, `data-copy-state` value and icon opacities at the end of the cross-fade.
+ * @returns The flashed words, the state the page named, the icons at the end of the cross-fade and the states held
+ *   while the label flashed.
  */
 async function clickAndObserveCopy(button: Locator): Promise<CopyConfirmation> {
   const watcher = await armCopyConfirmation(button)
@@ -852,6 +879,8 @@ test('after a copy that landed, "Copy page" shows a check icon with "Copied!" in
   expect(confirmed.state).toBe('copied')
   // The two icons cross-fade, so they are read once their animations have ended
   expect(confirmed.icons).toBe('copied | 0 | 1')
+  // The check stands for as long as the label says "Copied!"
+  expect(confirmed.statesWhileFlashing).toEqual(['copied'])
   await expect(
     page.locator('[data-blume-copy-page] [data-copy-check]'),
   ).toHaveAttribute('aria-hidden', 'true')
@@ -1194,6 +1223,7 @@ test('documentation pages also swap the Copy page icon to a check on Copied!, st
   expect(confirmed.label).toBe('Copied!')
   expect(confirmed.state).toBe('copied')
   expect(confirmed.icons).toBe('copied | 0 | 1')
+  expect(confirmed.statesWhileFlashing).toEqual(['copied'])
   // Blume resets the confirmation flash back to rest after 1.5 s
   await expect.poll(async () => copyIcons(page)).toBe('at rest | 1 | 0')
 })
