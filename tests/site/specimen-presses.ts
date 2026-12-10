@@ -2,10 +2,11 @@ import type { Page } from '@playwright/test'
 
 /**
  * The reads of what a press does to a specimen page (`DESIGN.md`, "Specimens", the rules "A link that leads inside a
- * specimen does not scroll the page" and "A press moves nothing under the pointer"). {@link readPresses} presses each
- * shown link to a place of the page, or each shown control (a check box or radio that its label draws is pressed through
- * that label), the way a reader does (a mouse at a laptop's width, a finger at a phone's), and says which presses threw the thing pressed away from under the pointer, scrolled the window, or
- * left another control that takes something away under the pointer.
+ * specimen does not scroll the page", "A press moves nothing under the pointer" and "Focus never falls to the page
+ * body"). {@link readPresses} presses each shown link to a place of the page, or each shown control (a check box or radio
+ * that its label draws is pressed through that label), the way a reader does (a mouse at a laptop's width, a finger at a
+ * phone's), and says which presses threw the thing pressed away from under the pointer, scrolled the window, left another
+ * control that takes something away under the pointer, or took the control away with the focus left on the page body.
  *
  * The reads that run in the browser are small function declarations that use nothing outside themselves but one
  * another: {@link inPage} sends the source of every one of them to the page and calls one there, as
@@ -626,6 +627,19 @@ async function hasLeft(index: number): Promise<boolean> {
   return control === null || !isShownForPress(control)
 }
 
+/**
+ * Says whether the focus has fallen to the page body: the document's focused element is the body, or nothing. A control
+ * that took itself away with its press left the focus there unless it handed it on (`DESIGN.md`, "Focus never falls to
+ * the page body").
+ *
+ * @returns Whether no control of the page holds the focus.
+ */
+function isFocusOnBody(): boolean {
+  return (
+    document.activeElement === null || document.activeElement === document.body
+  )
+}
+
 /** Every function that a read needs in the page: {@link inPage} sends the source of each. */
 const PAGE_FUNCTIONS: readonly ((...args: never[]) => unknown)[] = [
   wordsOf,
@@ -652,6 +666,7 @@ const PAGE_FUNCTIONS: readonly ((...args: never[]) => unknown)[] = [
   placeOfPressed,
   readAfterPress,
   hasLeft,
+  isFocusOnBody,
 ]
 
 /**
@@ -787,17 +802,26 @@ function isThrown(kind: PressKind, moves: Moves, holdsPoint: boolean): boolean {
  * @param prepared - The press as it was made.
  * @param answered - What the page was after {@link SETTLE_MS}.
  * @param hasLeft - Whether the control had gone, with the animations over, for a reason of its press.
+ * @param isFocusDropped - Whether the focus stood on the page body once the control had gone.
  * @returns A line for the move of what was pressed or the scroll of the window, one for a destructive control under the
- * point; none for a press that kept both in place.
+ * point, one for a control that took itself away and left the focus on the page body; none for a press that kept all
+ * three in place.
  */
 function faultsOfPress(
   kind: PressKind,
   prepared: Extract<Prepared, { state: 'ready' }>,
   answered: Answered,
   hasLeft: boolean,
+  isFocusDropped: boolean,
 ): string[] {
   const moves = movesOf(prepared, answered, hasLeft)
   const faults: string[] = []
+  // A control that took itself away hands the focus on: to the control that opened the thing, or to what takes its place
+  if (hasLeft && isFocusDropped) {
+    faults.push(
+      `pressing ${prepared.description} takes it away and leaves the focus on the page body`,
+    )
+  }
   // A press that threw what it was made on from under the pointer is named
   if (isThrown(kind, moves, answered.holdsPoint)) {
     faults.push(
@@ -847,10 +871,13 @@ async function pressOne(
     return { state: 'pressed', faults: [], isNavigated: true }
   }
   const hasGone = await inPage<boolean>(page, hasLeft, [index])
+  // The focus is read once the control has gone and its animations are over, when a hand-over has had its time
+  const isFocusDropped =
+    hasGone && (await inPage<boolean>(page, isFocusOnBody, []))
   await inPage<undefined>(page, restoreChoice, [])
   return {
     state: 'pressed',
-    faults: faultsOfPress(kind, prepared, answered, hasGone),
+    faults: faultsOfPress(kind, prepared, answered, hasGone, isFocusDropped),
     isNavigated: false,
   }
 }

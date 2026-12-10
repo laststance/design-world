@@ -1,6 +1,6 @@
 - main:
   - heading "Rest" [level=2]
-  - paragraph: "Press the settings button: a menu opens above the bar, on its faint picture, in sections, with check items and sliders in it. A real menu would close after each choice; here it stays open so each item can be seen. The button again, Escape or a press outside the menu closes it, and the focus goes back to the button. Stop ends the session and becomes Start; the transcript button shows the last lines under the bar."
+  - paragraph: "Press the settings button: a menu opens above the bar, over the page, in sections, with check items and sliders in it. A real menu would close after each choice; here it stays open so each item can be seen. The button again, Escape or a press outside the menu closes it, and the focus goes back to the button. Stop ends the session and becomes Start; the transcript button shows the last lines under the bar."
   - group "Cueboard bar, menu live":
     - text: Running
     - button "Show transcript"
