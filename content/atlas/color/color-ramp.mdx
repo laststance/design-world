@@ -1,6 +1,6 @@
 ---
 title: 'Color ramp'
-description: 'A colour ramp is one hue drawn at a fixed series of lightness steps, numbered so that the same step has the same job in every hue.'
+description: 'A colour ramp is a single hue run from light to dark in numbered lightness steps, and a given number does one job across all of a system''s hues.'
 type: term
 mode: wide
 area: color
@@ -12,7 +12,7 @@ describedAs:
   - 'a column of one colour running from nearly white to nearly black in numbered steps'
   - 'the numbered row of blues, from 50 to 950, that a design system hands out instead of a single blue'
   - 'why a design system needs a faint blue for a selected row, a solid blue for a button and a dark blue for text'
-  - 'a scale in which step 600 is the accent in every hue, so that swapping the colour is a one-word change'
+  - 'a scale in which every hue keeps its accent at step 600, so that swapping the colour is a one-word change'
   - 'a set of shades of one colour whose steps look evenly spaced and do not jump around the yellow end'
   - one seed colour expanded into lighter and darker versions
   - button hover and pressed shades picked by eye, never consistent
@@ -54,10 +54,10 @@ notTheSameAs:
   - entry: color-palette
     difference: 'the whole set of colours a product uses, where a ramp is one hue stepped through lightness'
   - entry: semantic-colors
-    difference: 'colours with a fixed meaning such as success or danger; a ramp is a set of values and says nothing about what step 600 is for'
-usedFor: 'Design systems build a ramp for each hue so that every need for that colour has a numbered step: a faint fill for a selected row, a solid one for a button, a dark one for text. Because step 600 is the accent in every ramp, a component asks for the step and swapping a whole interface from one hue to another is one substitution. A perceptual space such as OKLCH keeps the steps evenly spaced.'
+    difference: 'colours with a fixed meaning such as success or danger; a ramp only holds values and says nothing about what step 600 is for'
+usedFor: 'Design systems build a ramp for each hue so that every need for that colour has a numbered step: a faint fill for a selected row, a solid one for a button, a dark one for text. Because every ramp uses step 600 as its accent, a component asks for the step and swapping a whole interface from one hue to another is one substitution. A perceptual space such as OKLCH keeps the steps evenly spaced.'
 checks:
-  - 'Steps are numbered, and the same step number has the same job in every hue.'
+  - 'Steps are numbered, and one step number does one job across all hues.'
   - 'Steps are generated in a perceptual space, so that equal steps of lightness look equal in every hue.'
   - 'Chroma tapers toward the light and dark ends and is not held at one value for every step.'
   - 'Which step is the accent or the body text is decided by a separate semantic layer, not by the ramp itself.'
@@ -113,11 +113,12 @@ search:
     - button
     - dark
     - text
-    - step
-    - '600'
-    - accent
     - every
     - hue
+    - keeps
+    - accent
+    - step
+    - '600'
     - swapping
     - one-word
     - change
