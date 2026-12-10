@@ -3,8 +3,8 @@ import type { Page } from '@playwright/test'
 /**
  * The reads of what a press does to a specimen page (`DESIGN.md`, "Specimens", the rules "A link that leads inside a
  * specimen does not scroll the page" and "A press moves nothing under the pointer"). {@link readPresses} presses each
- * shown link to a place of the page, or each shown control, the way a reader does (a mouse at a laptop's width, a finger
- * at a phone's), and says which presses threw the thing pressed away from under the pointer, scrolled the window, or
+ * shown link to a place of the page, or each shown control (a check box or radio that its label draws is pressed through
+ * that label), the way a reader does (a mouse at a laptop's width, a finger at a phone's), and says which presses threw the thing pressed away from under the pointer, scrolled the window, or
  * left another control that takes something away under the pointer.
  *
  * The reads that run in the browser are small function declarations that use nothing outside themselves but one
@@ -169,11 +169,31 @@ function controlSelector(): string {
 }
 
 /**
+ * Says what a reader presses for a control: the control itself where it is drawn, or the label that draws it. A check box
+ * or a radio that a static specimen hides (`.sp input.vh`: an input at no opacity over its label, which takes no pointer)
+ * is drawn by its label, a chip or a pill, and a reader presses that label; the press reads it, so that a chip whose
+ * press moves it from under the pointer is found (the CSS grid specimen's Filter chips, `pr566-dr-101`).
+ *
+ * @param element - A link, or a control of {@link controlSelector}.
+ * @returns The link or the control, the shown label that stands for a hidden input, or none when neither is drawn.
+ */
+function pressTargetOf(element: Element): Element | null {
+  // A control drawn where a reader can reach it is pressed itself
+  if (isShownForPress(element)) {
+    return element
+  }
+  const label =
+    element instanceof HTMLInputElement ? (element.labels?.[0] ?? null) : null
+  // A hidden input's label is pressed in its place, when the label itself is drawn
+  return label !== null && isShownForPress(label) ? label : null
+}
+
+/**
  * Marks each shown link to a place of the page (or each shown control) with its number, so that a press that takes one
- * away or adds one leaves the others where they were counted. A link that says its scroll is the subject
- * (`data-scrolls-by-design` with its reason, on the link or the control itself; a mark on a box above it exempts nothing)
- * is left out, and so is a control that
- * the browser disables: it takes no press.
+ * away or adds one leaves the others where they were counted. A control that its label draws is marked by that label
+ * ({@link pressTargetOf}). A link that says its scroll is the subject (`data-scrolls-by-design` with its reason, on the
+ * link or the control itself; a mark on a box above it exempts nothing) is left out, and so is a control that the browser
+ * disables: it takes no press.
  *
  * It marks the document too, so that a press that loads another one is told from one that does not.
  *
@@ -182,23 +202,31 @@ function controlSelector(): string {
  */
 function tagForPress(kind: PressKind): number {
   document.documentElement.setAttribute('data-press-read-page', '')
-  const found = Array.from(
+  const candidates = Array.from(
     document.querySelectorAll(
       kind === 'links' ? 'a[href^="#"]' : controlSelector(),
     ),
   ).filter(
     (element) =>
-      isShownForPress(element) &&
       !element.matches(':disabled') &&
       !element.matches(
         '[data-scrolls-by-design]:not([data-scrolls-by-design=""])',
       ),
   )
+  const found = new Set<Element>()
+  // Each one is pressed where a reader presses it: itself, or the label that draws it (a link is never an input)
+  for (const element of candidates) {
+    const target = pressTargetOf(element)
+    // A control that nothing on the screen stands for takes no press
+    if (target !== null) {
+      found.add(target)
+    }
+  }
   // Each one carries its place in the list, which no press of another can change
-  found.forEach((element, index) => {
+  Array.from(found).forEach((element, index) => {
     element.setAttribute('data-press-read', String(index))
   })
-  return found.length
+  return found.size
 }
 
 /**
@@ -536,6 +564,7 @@ const PAGE_FUNCTIONS: readonly ((...args: never[]) => unknown)[] = [
   pressDescription,
   isShownForPress,
   controlSelector,
+  pressTargetOf,
   tagForPress,
   gateFieldsOf,
   frames,

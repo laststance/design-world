@@ -283,6 +283,33 @@ test(
   },
 )
 
+// protects=a radio that a static specimen hides and its label draws (`.sp input.vh`) is pressed through that label, and a chip whose press hides the items above it is named; fails_when=the read skips a label that draws a hidden radio (the CSS grid specimen's Filter chips moved 72px up unseen, pr566-dr-101), or names a filter whose hidden items keep their cells; no_claim=a label that draws a control the page shows itself (the control is pressed)
+test(
+  'the control read presses a chip that a hidden radio draws, names one whose press hides the items above it, and passes one whose hidden items keep their cells',
+  { tag: '@chromium' },
+  async ({ page }) => {
+    // Arrange
+    const chips = (hiding: string): string =>
+      tallPageAround(
+        `<style>.vh { position: absolute; inset: 0; opacity: 0; pointer-events: none } label { position: relative; display: inline-block; height: 44px } li { height: 44px } body:has(#only-boats:checked) li.pier { ${hiding} }</style><ul style="margin: 0"><li class="boat">Boat</li><li class="pier">Pier</li><li class="pier">Pier</li></ul><label><input class="vh" type="radio" name="filter" checked> All</label><label><input class="vh" type="radio" name="filter" id="only-boats"> Boats</label>`,
+      )
+    const hidesAbove = chips('display: none')
+    const keepsCells = chips('visibility: hidden')
+
+    // Act
+    const hiding = await faultsOfBuiltPage(page, hidesAbove, 'controls')
+    const keeping = await faultsOfBuiltPage(page, keepsCells, 'controls')
+
+    // Assert
+    expect(hiding).toEqual([
+      expect.stringMatching(
+        /^label "Boats" was pressed and moves -88px \(the window scrolled 0px\)$/u,
+      ),
+    ])
+    expect(keeping).toEqual([])
+  },
+)
+
 // protects=a button that a gate keeps off is pressed on once the fields of the gate hold what they ask for; fails_when=the read presses Delete with the fields empty and never sees the line that its press inserts; no_claim=a gate that asks for anything but words after "Type" and before "to"
 test(
   'the control read types what a gate asks for before it presses the button the gate keeps off, so that the line the press inserts above the button is found',
