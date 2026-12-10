@@ -47,7 +47,7 @@
     - text: Page 2
     - radio "Page 3"
     - text: Page 3
-  - paragraph: Each page holds two tiles of every kind, so no filter leaves a page empty. The filter hides tiles and the grid closes the gaps they leave.
+  - paragraph: "Each page holds two tiles of every kind, so no filter leaves a page empty. The filter hides tiles: the shown ones close up at the front of the grid, and the hidden ones keep their cells at its end, so the grid keeps its height."
   - heading "One column" [level=2]
   - paragraph: repeat(1, 1fr) A list; the phone form.
   - heading "Three columns" [level=2]

@@ -18,6 +18,7 @@
     "meaning:make": "jiti scripts/make-search-meaning.ts",
     "names:check": "jiti scripts/check-japanese-names.ts",
     "namethatui:runs": "jiti scripts/make-namethatui-runs.ts",
+    "vocab:runs": "jiti scripts/make-vocab-design-runs.ts",
     "writing:fix": "jiti scripts/fix-writing.ts",
     "changelog:draft": "jiti scripts/changelog-draft.ts",
     "search:dev": "jiti scripts/search-dev-set.ts",

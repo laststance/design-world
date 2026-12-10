@@ -19,8 +19,8 @@ interface ReservedNoteProps {
  * the tallest at the width the page has now, at 342, 390, 768 and 1280px alike, and the first press that writes a
  * sentence moves nothing under it (`DESIGN.md`, "A press moves nothing under the pointer").
  *
- * The specimens that write a line under their controls draw it: the legal strip, the yes/no suggestion card and the promo
- * card.
+ * The specimens that write a line under their controls draw it: the legal strip, the yes/no suggestion card, the promo
+ * card and each row of the inline edit.
  *
  * @param props - The sentence now, every sentence the line can say, and an id for the live line.
  * @returns The live line over its invisible reserve.

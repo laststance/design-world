@@ -59,7 +59,10 @@ interface FieldSpec {
   readonly hint: string
   /** How the field is drawn. */
   readonly control: FieldControl
-  /** The example the empty field shows; none for a date and a choice. */
+  /**
+   * The hint the empty field shows: an example after "e.g.", in words the example line never writes, so that a field the
+   * query line empties reads as empty and not as the old query; none for a date and a choice.
+   */
   readonly example?: string
 }
 
@@ -74,7 +77,7 @@ export const FIELDS = [
     label: 'All of these words',
     hint: 'Every word must be in the post.',
     control: 'text',
-    example: 'design system',
+    example: 'e.g. empty state',
   },
   {
     name: 'phrase',
@@ -82,7 +85,7 @@ export const FIELDS = [
     label: 'This exact phrase',
     hint: 'The words in this order, side by side.',
     control: 'text',
-    example: 'focus ring',
+    example: 'e.g. tab order',
   },
   {
     name: 'any',
@@ -90,7 +93,7 @@ export const FIELDS = [
     label: 'Any of these words',
     hint: 'At least one of them must be in the post.',
     control: 'text',
-    example: 'button link',
+    example: 'e.g. menu tooltip',
   },
   {
     name: 'none',
@@ -98,7 +101,7 @@ export const FIELDS = [
     label: 'None of these words',
     hint: 'A post with one of them is left out.',
     control: 'text',
-    example: 'modal',
+    example: 'e.g. draft',
   },
   {
     name: 'tags',
@@ -106,7 +109,7 @@ export const FIELDS = [
     label: 'These tags',
     hint: 'A post must carry every tag.',
     control: 'text',
-    example: '#a11y',
+    example: 'e.g. #motion',
   },
   {
     name: 'language',
@@ -121,7 +124,7 @@ export const FIELDS = [
     label: 'From this account',
     hint: 'The account that wrote the post.',
     control: 'text',
-    example: '@ana',
+    example: 'e.g. @dee',
   },
   {
     name: 'to',
@@ -129,7 +132,7 @@ export const FIELDS = [
     label: 'To this account',
     hint: 'The account the post replies to.',
     control: 'text',
-    example: '@bo',
+    example: 'e.g. @eli',
   },
   {
     name: 'mentioning',
@@ -137,7 +140,7 @@ export const FIELDS = [
     label: 'Mentioning this account',
     hint: 'An account the post names.',
     control: 'text',
-    example: '@cy',
+    example: 'e.g. @fay',
   },
   {
     name: 'minReplies',
@@ -145,7 +148,7 @@ export const FIELDS = [
     label: 'Minimum replies',
     hint: 'A whole number, 0 or more.',
     control: 'number',
-    example: '5',
+    example: 'e.g. 5',
   },
   {
     name: 'minLikes',
@@ -153,7 +156,7 @@ export const FIELDS = [
     label: 'Minimum likes',
     hint: 'A whole number, 0 or more.',
     control: 'number',
-    example: '20',
+    example: 'e.g. 20',
   },
   {
     name: 'minShares',
@@ -161,7 +164,7 @@ export const FIELDS = [
     label: 'Minimum shares',
     hint: 'A whole number, 0 or more.',
     control: 'number',
-    example: '3',
+    example: 'e.g. 3',
   },
   {
     name: 'since',

@@ -1,6 +1,6 @@
 ---
 title: 'Autoplay'
-description: 'Autoplay is playback that starts with no gesture from the reader; browsers allow it while the sound is off and by default block it when it has sound, so in practice it usually means a silent moving picture.'
+description: 'Autoplay is a video or a sound that starts by itself as its page opens or as it scrolls into view; browsers let it run muted and usually refuse sound until the reader has clicked, tapped or typed.'
 type: term
 mode: wide
 area: patterns
@@ -61,9 +61,9 @@ notTheSameAs:
     difference: 'a carousel is a component of slides, which may or may not advance by itself; autoplay is the starting of playback with no press, for any media'
   - entry: marquee
     difference: 'a marquee is text that scrolls by itself; autoplay is media that starts without a press'
-usedFor: 'Hero loops, short product clips, feeds and previews use it. The honest uses are narrow: the reader came for the media, as when a clip opens in a lightbox, or a short muted loop stands in for an animated illustration and can be stopped. Sound is never fair without a press, so the picture carries its meaning alone, and anything that moves for more than five seconds needs a way to pause it.'
+usedFor: 'Landing pages run a muted loop behind their headline, shops play short product clips and feeds start videos as they scroll into view. It is welcome when the reader opened the media on purpose and intrusive when it greets them unasked. With no sound, the moving picture must make its point unaided, and anything that moves for over five seconds needs a way to stop it.'
 checks:
-  - 'Nothing with sound starts before a click, a tap or a key press, and the clip is muted until the reader turns the sound on.'
+  - 'Nothing with sound starts until the reader clicks, taps or presses a key, and the clip stays muted until the reader turns the sound on.'
   - 'A moving clip has a Pause control that is reachable by keyboard, with a name and a target of at least 44 by 44 px, so that anything moving over five seconds can be stopped.'
   - 'The clip does not start by itself for a reader whose system asks for less motion, and waits on a poster frame.'
   - 'The picture carries its whole message without sound, with burnt-in words or a text track, and has a poster frame that is judged on its own.'
@@ -78,7 +78,7 @@ read:
     url: 'https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Autoplay'
     publisher: 'MDN Web Docs'
     kind: 'Guide'
-    lookFor: 'the heading "Autoplay guide for media and Web Audio APIs", the autoplay attribute, and the NotAllowedError that a refused play() returns'
+    lookFor: 'the autoplay attribute of audio and video, and the NotAllowedError that a refused play() returns'
   - title: 'Autoplay policy in Chrome'
     url: 'https://developer.chrome.com/blog/autoplay'
     publisher: 'Chrome for Developers'

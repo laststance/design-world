@@ -48,6 +48,40 @@ export function CheckIcon({ className = 'size-4' }: IconProps): ReactElement {
 }
 
 /**
+ * A cross drawn for this site at the stroke of {@link CheckIcon}, so that a check and a cross side by side read as one
+ * pair (the review of #566, `pr566-mi-104`, found the overlays' bolder cross beside this check). It is hidden from
+ * assistive technology, because the button that holds it says its name in words.
+ *
+ * The inline edit's Cancel draws it beside Save's check, on a phone, where the two buttons show their marks alone.
+ *
+ * @param props - The classes of the icon.
+ * @returns The icon.
+ *
+ * @example
+ * ```tsx
+ * <CrossMarkIcon className="size-4" />
+ * ```
+ */
+export function CrossMarkIcon({
+  className = 'size-4',
+}: IconProps): ReactElement {
+  return (
+    <svg
+      aria-hidden="true"
+      className={className}
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth={ICON_STROKE_WIDTH}
+      viewBox="0 0 24 24"
+    >
+      <path d="m6 6 12 12M18 6 6 18" />
+    </svg>
+  )
+}
+
+/**
  * A small chevron that points down: it tells that a button opens something below it. It is hidden from assistive
  * technology, because the button's `aria-expanded` and its menu say what opens.
  *

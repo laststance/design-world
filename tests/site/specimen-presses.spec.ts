@@ -11,8 +11,9 @@ import type { PressMode } from './specimen-presses.ts'
  * (`DESIGN.md`, "Specimens", the rules "A link that leads inside a specimen does not scroll the page", "A press moves
  * nothing under the pointer" and "Focus never falls to the page body"). Each test
  * opens every specimen page of a part and presses every shown link to a place of the page and every shown button,
- * summary and field, brought to the middle of the window first: by a mouse in a laptop's window and by a finger in a
- * phone's. A link may move 40px; a control that stays may move 8px, or up to 40px while the point of the press still
+ * summary and field (a hidden check box or radio through the chip that draws it, each choice on the choices the page
+ * arrived with: the review of #566 found a Filter chip that moved 72px, `pr566-dr-101`), brought to the middle of the
+ * window first: by a mouse in a laptop's window and by a finger in a phone's. A link may move 40px; a control that stays may move 8px, or up to 40px while the point of the press still
  * lies inside it, and the window may scroll 40px; no other control that takes something away (remove, delete, trash,
  * discard, clear, erase, archive) may lie under the point 100ms later; and a link or a control that its press takes
  * away (closed, removed, hidden, made `inert`) leaves the focus on another control, never on the page body. The reviews
@@ -313,6 +314,33 @@ test(
       'pressing button "Close" takes it away and leaves the focus on the page body',
     ])
     expect(handed).toEqual([])
+  },
+)
+
+// protects=a radio that a static specimen hides and its label draws (`.sp input.vh`) is pressed through that label, from the choices the page arrived with, and a chip whose press hides the items above it is named; fails_when=the read skips a label that draws a hidden radio (the CSS grid specimen's Filter chips moved 72px up unseen, pr566-dr-101), judges a chip on the choices of the chips pressed before it (a Short chip above that folds the list hid the move), or names a filter whose hidden items keep their cells; no_claim=a label that draws a control the page shows itself (the control is pressed)
+test(
+  'the control read presses a chip that a hidden radio draws on the choices the page arrived with, names one whose press hides the items above it, and passes one whose hidden items keep their cells',
+  { tag: '@chromium' },
+  async ({ page }) => {
+    // Arrange
+    const chips = (hiding: string): string =>
+      tallPageAround(
+        `<style>.vh { position: absolute; inset: 0; opacity: 0; pointer-events: none } label { position: relative; display: inline-block; height: 44px } li { height: 44px } body:has(#only-boats:checked) li.pier { ${hiding} } body:has(#short:checked) ul { height: 44px; overflow: hidden }</style><label><input class="vh" type="radio" name="size" checked> Tall</label><label><input class="vh" type="radio" name="size" id="short"> Short</label><ul style="margin: 0"><li class="boat">Boat</li><li class="pier">Pier</li><li class="pier">Pier</li></ul><label><input class="vh" type="radio" name="filter" checked> All</label><label><input class="vh" type="radio" name="filter" id="only-boats"> Boats</label>`,
+      )
+    const hidesAbove = chips('display: none')
+    const keepsCells = chips('visibility: hidden')
+
+    // Act
+    const hiding = await faultsOfBuiltPage(page, hidesAbove, 'controls')
+    const keeping = await faultsOfBuiltPage(page, keepsCells, 'controls')
+
+    // Assert
+    expect(hiding).toEqual([
+      expect.stringMatching(
+        /^label "Boats" was pressed and moves -88px \(the window scrolled 0px\)$/u,
+      ),
+    ])
+    expect(keeping).toEqual([])
   },
 )
 

@@ -1,6 +1,6 @@
 ---
 title: 'Breakout'
-description: 'A breakout is a layout track that is wider than the reading column but still narrower than the viewport, which a figure, a table or a block of code can ask for when it needs more room than prose.'
+description: 'A breakout is a layout track that reaches past the reading column but stops short of the viewport, which a figure, a table or a block of code can ask for when it needs more room than prose.'
 type: term
 mode: wide
 area: layout
@@ -58,13 +58,13 @@ notTheSameAs:
     difference: 'a wrapper that caps the width of the page content and centres it; a breakout is a second, wider track inside the same page that selected items opt into'
   - entry: layout-grid
     difference: 'the set of columns, gutters and margins a whole product aligns to; the breakout is one named track of a small grid that serves one article'
-usedFor: 'Articles, documentation and long reads set their prose at a comfortable measure, and the figures, wide tables and code blocks inside them need more room than that. A breakout gives them a second width, declared once for the page, so every wide item lines up with every other. The reader still sees a margin of page around the item, so it reads as part of the article.'
+usedFor: "Articles, documentation and long reads set their prose at a comfortable measure, and the figures, wide tables and code blocks inside them need more room than that. A breakout gives them a second width, set once in the page's grid, so that all wide items line up with each other. The reader still sees a margin of page around the item, so it reads as part of the article."
 checks:
   - 'Prose stays at its comfortable measure, and only the figures, tables and code that need room use the wider track.'
   - 'Every wide item on the site uses the same breakout width, declared once for the page.'
   - 'The breakout stops short of the viewport and keeps a margin of page on each side; only a full-bleed band touches both edges.'
   - 'Nothing overflows and no horizontal scrollbar appears at any width, and no hidden overflow is used to cover a mistake.'
-  - 'On a narrow screen the breakout clamps to the available width, and the collapsed figure still looks deliberate.'
+  - 'When the screen is too narrow for the wide track, the item shrinks to the room there is, and the collapsed figure still looks deliberate.'
 read:
   - title: 'Breakout'
     url: 'https://vocab.design/breakout'

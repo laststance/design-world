@@ -1,6 +1,6 @@
 ---
 title: 'Live activity'
-description: 'A live activity is a persistent, updating view of something that is still happening, shown outside its app, for example on the lock screen, so that a person can follow it without opening the app.'
+description: 'A live activity is a view, shown outside its app on the lock screen and elsewhere, that keeps updating with the state of an event still under way, so nobody has to open the app to check it.'
 type: term
 mode: wide
 area: components
@@ -18,7 +18,7 @@ describedAs:
   - 'one live message that rewrites itself as the courier gets closer and goes away when the order arrives'
   - update an existing status card from the server instead of sending another alert
   - stale ride status still lingering after the trip ended
-  - small capsule near the top of the display that grows when pressed
+  - small capsule at the top edge of the phone that grows when pressed
   - gate changes for my flight visible while the phone stays locked
   - kitchen timer counting down on a screen I never unlocked
   - delivery tracker pinned to the lock screen
@@ -57,7 +57,7 @@ notTheSameAs:
     difference: 'announces one event and fades; a live activity is one state that is rewritten in place until the thing it follows ends'
   - entry: widget
     difference: 'stays on its surface and is redrawn when the system allows; a live activity exists for the length of one event and is updated by the app as it happens'
-usedFor: 'Deliveries, rides, flights, timers and match scores use a live activity for something that changes on its own over minutes or hours. The system lends it a card on the lock screen and a compact, expanded or minimal form near the top of the display, and the app rewrites it in place. When the event ends it says so and then leaves, rather than staying behind as a stale card.'
+usedFor: "Deliveries, rides, flights, timers and match scores use a live activity for something that changes on its own over minutes or hours. The system lends it a card on the lock screen and a compact, expanded or minimal form along the display's top edge, while the app rewrites it in place. When the event ends it says so and then leaves, rather than staying behind as a stale card."
 checks:
   - 'There is one activity for one event and it is rewritten in place; a change never adds a second message.'
   - 'It has a compact and a minimal form as well as the lock screen card, and each keeps the one figure that matters, with words only where there is room.'
@@ -69,7 +69,7 @@ read:
     url: 'https://vocab.design/live-activity'
     publisher: 'vocab.design'
     kind: 'Glossary'
-    lookFor: 'why a live activity is a state and not an event, and how it differs from a push notification'
+    lookFor: 'why the page calls a live activity a state and not one event, and how it differs from a push notification'
   - title: 'Live Activities'
     url: 'https://developer.apple.com/design/human-interface-guidelines/live-activities'
     publisher: 'Apple Developer'
@@ -150,8 +150,7 @@ search:
     - ended
     - small
     - capsule
-    - near
-    - display
+    - edge
     - grows
     - pressed
     - gate
@@ -166,6 +165,7 @@ search:
     - sports
     - ticking
     - home
+    - near
     - camera
     - cutout
     - countdown

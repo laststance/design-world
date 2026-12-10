@@ -116,6 +116,13 @@ export const MAX_COLUMN_WIDTH_PX = 480
 /** How far Shift and an arrow key resize a column from its header, in CSS pixels. */
 export const KEY_RESIZE_STEP_PX = 16
 
+/**
+ * The width of the fade at the scroller's right edge while columns lie past it, in CSS pixels (the `w-10` of the fade's
+ * classes in `class-names.ts`): a column the keyboard brings into view from the right stops this far from the edge,
+ * clear of it.
+ */
+export const EDGE_FADE_WIDTH_PX = 40
+
 /** How many rows are drawn beyond the ones on screen, on each side, so that a scroll shows no gap. */
 export const OVERSCAN_ROWS = 4
 
