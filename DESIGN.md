@@ -1965,9 +1965,14 @@ state them (`tests/site/hud-panel.spec.ts`, `menu-bar-extra.spec.ts`, `combobox.
   says what an answer costs, stands over the scrim while a dialog is open; the dialog stands under the bar's foot
   (`useDialogPlace`, measured as the bar moves or changes its size), centred in the room left when it is short and
   scrolling inside it when it is tall, and never covers a line of the bar (the review of round 3: "Manage cookies"
-  started at y 16 and covered the bar's second line at 1280px). Proof: `tests/site/cookie-layers.spec.ts` (every point
-  of a lattice over the bar is the bar, at 390, 768 and 1280px) and
-  `specimens/cookie-consent-banner/use-dialog-place.test.ts`.
+  started at y 16 and covered the bar's second line at 1280px). It follows the bar in the frame that draws the bar's
+  new place, not one frame later: a place that a scroll or a resize observer measures is committed inside that callback
+  (`flushSync`), since a state set there is drawn by React in a task of its own after the frame (#702: a phone turned
+  to portrait drew the dialog 28px over the bar's foot for a frame, and the layer spec, which scrolls the page back to
+  its top and reads two frames later, once found it still at y 16 on a loaded runner). Proof:
+  `tests/site/cookie-layers.spec.ts` (every point of a lattice over the bar is the bar, at 390, 768 and 1280px; the
+  frame after a scroll and the frame after a turn draw the dialog under the bar, and the same reads find a dialog that
+  follows one task late over it) and `specimens/cookie-consent-banner/use-dialog-place.test.ts`.
 - **A `<details>` folds as a transition, and no line of its body is drawn outside its box.** Its body is one box
   (`min-height: 0; overflow: clip; overflow-clip-margin: 6px;` so focus rings inside it stay whole) in a
   `::details-content` that is a grid, and the track runs from `minmax(0, 0fr)` to `minmax(0, 1fr)` over 200ms with
