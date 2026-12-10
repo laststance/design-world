@@ -1,6 +1,6 @@
 ---
 title: 'Widow'
-description: 'A widow is the short last line of a paragraph, often a single word, stranded at the top of the next column or page.'
+description: "A widow is a paragraph's short final line, often a lone word, that ends up alone where the next column or page begins."
 type: term
 mode: wide
 area: typography
@@ -11,8 +11,8 @@ namesJa:
   - name: ウィドウ
     url: 'https://developer.mozilla.org/ja/docs/Web/CSS/widows'
 describedAs:
-  - 'one lonely word on the last line of a paragraph'
-  - 'the tail end of a paragraph that has been pushed over to the top of the next column'
+  - "one lonely word on a paragraph's last line"
+  - 'the tail end of a paragraph that has been pushed over to start the next column'
   - 'a short last line that makes a gap below a heading look unfinished'
   - 'a stray word dangling on its own line after the rest of the sentence'
   - 'the end of a paragraph that is all by itself at the top of a new page'
@@ -21,7 +21,7 @@ describedAs:
   - CSS text-wrap balance to even out the rows of a short title
   - translated or user-written paragraphs that end with a runt row after reflowing
   - newspaper column that starts with a tiny leftover from the previous paragraph
-  - stray line at the top of a new column
+  - stray line opening a new column
   - runt line in a headline
   - text-wrap balance and pretty
   - typesetter trick to avoid one word lines
@@ -53,11 +53,11 @@ describedAsJa:
   - 段落を詰めて直す
 notTheSameAs:
   - entry: orphan
-    difference: 'the first line of a paragraph left alone at the bottom of a column; a widow is the last line left alone at the top of the next one'
-usedFor: 'Articles, reports and books are set in columns and pages, and a paragraph that ends with a single short line at the top of the next column looks careless. On the web the word is mostly used for a last line that holds one lonely word in a paragraph or a heading. Designers bind the last two words, ask the browser for a balanced or pretty wrap, or set a minimum number of lines for columns.'
+    difference: 'the first line of a paragraph left alone as a column ends; a widow is the last line left alone as the next one begins'
+usedFor: 'Articles, reports and books are set in columns and pages, and a paragraph whose single short closing line spills over to head the next column looks careless. On the web the word is mostly used for a last line that holds one lonely word in a paragraph or a heading. Designers bind the last two words, ask the browser for a balanced or pretty wrap, or set a minimum number of lines for columns.'
 checks:
-  - 'No paragraph carries fewer than two lines to the top of the next column or page.'
-  - 'The last line of a paragraph or heading holds more than a single word at the widths it is set in.'
+  - 'No paragraph carries fewer than two lines over into the next column or onto the next page.'
+  - 'At every width it is set in, the closing line of a paragraph or heading holds more than one word.'
   - 'Where the last two words are bound with a no-break space, the line still fits and does not overflow.'
   - 'The layout is not distorted, by tightening spacing or forcing hyphens, to rescue a single word.'
   - 'Text that reflows, such as user content or translations, is given a declarative rule and not hand-edited breaks.'
@@ -81,7 +81,7 @@ read:
     url: 'https://clagnut.com/blog/2424/'
     publisher: 'Clagnut'
     kind: 'Article'
-    lookFor: 'text-wrap: balance as a way to avoid a single word on the last line of a heading'
+    lookFor: 'text-wrap: balance as a way to keep a heading from ending on one lonely word'
 see: []
 platform: any
 tier: 3
@@ -93,14 +93,15 @@ search:
     - one
     - lonely
     - word
+    - paragraph's
     - last
-    - paragraph
     - tail
     - end
+    - paragraph
     - has
     - been
     - pushed
-    - top
+    - start
     - next
     - column
     - short
@@ -117,6 +118,7 @@ search:
     - sentence
     - all
     - itself
+    - top
     - new
     - page
     - headline
@@ -146,6 +148,7 @@ search:
     - tiny
     - leftover
     - previous
+    - opening
     - pretty
     - typesetter
     - trick

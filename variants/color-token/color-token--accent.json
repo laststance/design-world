@@ -5,7 +5,7 @@
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "added": "2026-12-06",
-  "keptBecause": "A choice of primitive behind the token color-accent that recolours a button, a link, a focus ring and a selected row at once while a badge that reads a primitive directly stays behind, with the three tiers written out.",
+  "keptBecause": "A choice of primitive behind the token color-accent that recolours four things at once (a selected row, a link, a button and a focus ring) while a badge that reads a primitive directly stays behind, with the three tiers written out.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",

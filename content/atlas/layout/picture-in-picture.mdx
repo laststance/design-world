@@ -58,13 +58,13 @@ notTheSameAs:
     difference: 'the moving image shown inline with its own controls; a picture in picture is where that image goes when the reader leaves its place, shrunk and parked in a corner'
   - entry: sticky-positioning
     difference: 'a way of holding an element at an offset while its container scrolls; an in-page mini player may use it, but a picture in picture can also float outside the page'
-usedFor: 'Video calls, turn-by-turn directions, live sport and lectures are worth a glance and not a stare, so they are kept in a corner while the reader writes, browses or scrolls an article. A mini player in a long article or a course page does the same inside one page. The reader keeps the picture and the place in the work, and decides when the window closes.'
+usedFor: 'Video calls, turn-by-turn directions, live sport and lectures are worth a glance and not a stare, so they are parked in a corner as the reader writes, browses or scrolls an article. A mini player in a long article or a course page does the same inside one page. The reader keeps the picture and the place in the work, and decides when the window closes.'
 checks:
   - 'The window has a close control that is easy to reach, and a window that was closed stays closed for the rest of the session.'
   - 'It sits in a corner at a modest size and does not cover the content the reader is working on.'
   - 'The video does not start again when it moves to the corner: the same element, or the same playing time, carries over.'
   - 'Play, pause and a way to move in time come along with it, for anything the reader may want to skip back in.'
-  - 'A slot of the same height stays where the inline player was, so the page does not jump when the player leaves.'
+  - "A slot of the same height keeps the inline player's place, so the page does not jump when the player leaves."
 read:
   - title: 'Picture in picture'
     url: 'https://vocab.design/picture-in-picture'
