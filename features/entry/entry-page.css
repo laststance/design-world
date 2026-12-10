@@ -1151,13 +1151,23 @@
     scroll-behavior: smooth;
   }
 
-  /* The running specimen fades in over its still, which goes only once the fade is over. */
+  /* The running specimen fades in. In the scaled layout, where the still is its own picture, it fades in over the still,
+     which goes only once the fade is over. */
   [data-entry-page] .stage-frame {
     transition: opacity var(--dur-fade) ease-out;
   }
 
   [data-entry-page] .stage-view[data-phase='ready'] .stage-still {
     transition: visibility 0s linear var(--dur-fade);
+  }
+
+  /* Where the specimen lays out at the stage's own width, the still is another layout at another scale (the window's
+     picture drawn smaller, or a phone's that another engine wraps otherwise): it goes at once, and the specimen fades in
+     over the view's ground, so that two copies of it never stand over each other (DESIGN.md, "The stage"). */
+  [data-entry-page]
+    .stage-view[data-layout='unscaled'][data-phase='ready']
+    .stage-still {
+    transition: none;
   }
 
   [data-entry-page] .stage-operate .stage-pill {

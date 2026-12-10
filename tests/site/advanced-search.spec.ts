@@ -491,6 +491,45 @@ test('filling button OR link into the line in one step asks for any of the two w
   expect(await postIds(page)).toHaveLength(6)
 })
 
+test('the fields the query line empties look empty: each shows a hint after "e.g." with no word of the example the form held, and so does the line once Clear all empties it', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await openSearch(page)
+
+  // Act
+  await lineOf(page).fill('button OR link')
+  await expect(fieldOf(page, 'All of these words')).toHaveValue('')
+  const hintsOfTheEmptiedFields = await page.evaluate(() =>
+    Array.from(
+      document.querySelectorAll<HTMLInputElement>('[data-field] input'),
+    )
+      .filter((field) => field.value === '' && field.placeholder !== '')
+      .map((field) => field.placeholder),
+  )
+  await page.getByRole('button', { name: 'Clear all' }).click()
+  await expect(lineOf(page)).toHaveValue('')
+  const hintOfTheEmptyLine = await lineOf(page).getAttribute('placeholder')
+
+  // Assert
+  expect(hintsOfTheEmptiedFields).toEqual([
+    'e.g. empty state',
+    'e.g. tab order',
+    'e.g. draft',
+    'e.g. #motion',
+    'e.g. @dee',
+    'e.g. @eli',
+    'e.g. @fay',
+    'e.g. 5',
+    'e.g. 20',
+    'e.g. 3',
+  ])
+  expect(hintOfTheEmptyLine).toBe(
+    'e.g. empty state "tab order" (menu OR tooltip) -draft from:@dee',
+  )
+})
+
 test('leaving the line on an OR with no word after it says why in a polite live region, and the form keeps the word before it', async ({
   page,
 }) => {

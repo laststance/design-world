@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest'
 
+import { FIELDS } from './filter-fields.ts'
 import { EMPTY_QUERY } from './filter-form.ts'
 import {
   announcementOf,
@@ -71,6 +72,44 @@ test('the specimen starts with the example in the form and the query line, its t
     'since 2026-01-01',
   ])
   expect(state.open).toEqual(['words'])
+})
+
+test('every empty field shows a hint after "e.g." that holds no word of the example the form starts with, so a field the query line empties never reads as the old query', () => {
+  // Arrange
+  const exampleWords = new Set(
+    initialSearchState()
+      .line.toLowerCase()
+      .split(/[\s"():-]+/u)
+      .filter((word) => word !== ''),
+  )
+
+  // Act
+  const hints = FIELDS.flatMap((field) =>
+    'example' in field ? [field.example] : [],
+  )
+  const wordsOfTheExample = hints.flatMap((hint) =>
+    hint
+      .replace(/^e\.g\. /u, '')
+      .toLowerCase()
+      .split(/[\s#]+/u)
+      .filter((word) => exampleWords.has(word)),
+  )
+
+  // Assert
+  expect(hints).toEqual([
+    'e.g. empty state',
+    'e.g. tab order',
+    'e.g. menu tooltip',
+    'e.g. draft',
+    'e.g. #motion',
+    'e.g. @dee',
+    'e.g. @eli',
+    'e.g. @fay',
+    'e.g. 5',
+    'e.g. 20',
+    'e.g. 3',
+  ])
+  expect(wordsOfTheExample).toEqual([])
 })
 
 test('typing in a field rewrites the query line, goes quiet, and shows the wait until the search settles', () => {

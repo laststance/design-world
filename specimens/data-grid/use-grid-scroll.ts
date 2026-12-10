@@ -5,6 +5,7 @@ import { ROW_HEIGHT_PX, isDataColumn } from './columns.ts'
 import type { ColumnDefinition } from './columns.ts'
 import {
   columnLeft,
+  hasMoreToTheRight,
   pinnedLeft,
   pinnedWidthOf,
   scrollLeftToReveal,
@@ -16,12 +17,17 @@ import type { GridState } from './grid-state.ts'
 /** The height of the scroller before the page has measured it: 26 rem at the root size of 16 px. */
 const INITIAL_HEIGHT_PX = 416
 
-/** How far the scroller is scrolled, as the rows the page draws need it: the first row on screen, and the height. */
+/**
+ * How far the scroller is scrolled, as the page draws it: the first row on screen, the height, and whether columns lie
+ * past the right edge.
+ */
 interface Viewport {
   /** The place of the row at the top of the body, as a whole number of rows; the window is drawn from it. */
   readonly topRow: number
-  /** The scroller's height in CSS pixels. */
+  /** The scroller's height in CSS pixels, without its border and its scroll bar. */
   readonly heightPx: number
+  /** Whether columns lie past the right edge, which the grid then fades. */
+  readonly hasMoreRight: boolean
 }
 
 /** What {@link useGridScroll} gives the grid. */
@@ -32,8 +38,8 @@ interface GridScroll {
 }
 
 /**
- * Reads the viewport from the scroller, and keeps the viewport it had when nothing a row depends on has changed, so that
- * a scroll inside one row does not draw the grid again.
+ * Reads the viewport from the scroller, and keeps the viewport it had when nothing the page draws from it has changed,
+ * so that a scroll inside one row does not draw the grid again.
  *
  * @param grid - The scroller's element.
  * @param current - The viewport so far.
@@ -41,15 +47,19 @@ interface GridScroll {
  */
 function viewportOf(grid: HTMLElement, current: Viewport): Viewport {
   const topRow = Math.floor(grid.scrollTop / ROW_HEIGHT_PX)
-  return current.topRow === topRow && current.heightPx === grid.clientHeight
+  const hasMoreRight = hasMoreToTheRight(grid)
+  return current.topRow === topRow &&
+    current.heightPx === grid.clientHeight &&
+    current.hasMoreRight === hasMoreRight
     ? current
-    : { topRow, heightPx: grid.clientHeight }
+    : { topRow, heightPx: grid.clientHeight, hasMoreRight }
 }
 
 /**
- * Follows the scroller: which rows are on screen, so that the grid draws only those and a few more, and the scroll that
- * keeps the focused cell in view when a key, a click or a sort moves it, under the sticky header and beside the pinned
- * columns. A scroll that the page makes is drawn at once, before the screen is painted, so that no gap shows.
+ * Follows the scroller: which rows are on screen, so that the grid draws only those and a few more, whether columns lie
+ * past its right edge, and the scroll that keeps the focused cell in view when a key, a click or a sort moves it, under
+ * the sticky header and beside the pinned columns. A scroll that the page makes is drawn at once, before the screen is
+ * painted, so that no gap shows.
  *
  * The specimen calls it once and puts the scroller's `scroll` handler on the grid's element.
  *
@@ -71,6 +81,7 @@ export function useGridScroll(
   const [viewport, setViewport] = useState<Viewport>({
     topRow: 0,
     heightPx: INITIAL_HEIGHT_PX,
+    hasMoreRight: false,
   })
   const focusIndex = rowIndexOf(state, state.focus.rowId)
 
@@ -99,6 +110,7 @@ export function useGridScroll(
             state.widths,
             state.isFirstPinned,
           ),
+          contentWidth: grid.scrollWidth,
         })
       : grid.scrollLeft
     // A cell already on screen needs no scroll
@@ -109,14 +121,31 @@ export function useGridScroll(
     }
   })
 
-  // The scroller's height is known once it is on the page
+  // The scroller's sizes change with the window's width
+  useLayoutEffect(() => {
+    const grid = gridRef.current
+    // The scroller is there once the page has drawn it
+    if (grid === null) {
+      return undefined
+    }
+    const observer = new ResizeObserver(() => {
+      setViewport((current) => viewportOf(grid, current))
+    })
+    observer.observe(grid)
+    return (): void => {
+      observer.disconnect()
+    }
+  }, [gridRef])
+
+  // The scroller's sizes are known once it is on the page, and a column hidden, shown or resized changes what lies past
+  // the right edge with no scroll and no change of the scroller
   useLayoutEffect(() => {
     const grid = gridRef.current
     // The scroller is there once the page has drawn it
     if (grid !== null) {
       setViewport((current) => viewportOf(grid, current))
     }
-  }, [gridRef])
+  }, [gridRef, columns, state.widths])
 
   // The cell the focus moved to is scrolled into view; a scroll by the reader does not move it back
   useLayoutEffect(() => {
