@@ -1494,6 +1494,94 @@ test('a scroll that comes as soon as Close shuts the panel stays where it took t
   expect(scrollAfterSixFrames).toBe(400)
 })
 
+/** The entry page whose stage runs the review specimen. */
+const REVIEW_ENTRY =
+  '/atlas/patterns/check-answers?variant=check-answers--review-page'
+
+/**
+ * Waits until the page's window stands still, by the page's own frames: the site scrolls smoothly, so a scroll that a
+ * test asks for goes on for some frames after it is asked.
+ *
+ * @param page - The entry page.
+ * @returns Where the window stands once it has stood at one place for three frames in a row.
+ * @throws When the window still moves after 120 frames.
+ */
+async function stillScrollOf(page: Page): Promise<number> {
+  return page.evaluate(async () => {
+    let last = window.scrollY
+    let stillFrames = 0
+    // One frame at a time, until three frames in a row find the window where it was
+    for (let frame = 0; frame < 120 && stillFrames < 3; frame += 1) {
+      await new Promise((resolve) => {
+        window.requestAnimationFrame(resolve)
+      })
+      stillFrames = window.scrollY === last ? stillFrames + 1 : 0
+      last = window.scrollY
+    }
+    // A window that never stood still has no place to compare with
+    if (stillFrames < 3) {
+      throw new Error('The window still moves after 120 frames.')
+    }
+    return last
+  })
+}
+
+/**
+ * Reads how far the page's window goes from a place over the page's next twenty frames, about a third of a second:
+ * longer than a smooth scroll of the site takes to cover the page.
+ *
+ * @param page - The entry page.
+ * @param place - Where the window stood before.
+ * @returns The farthest the window stood from the place, in px.
+ */
+async function farthestScrollFrom(page: Page, place: number): Promise<number> {
+  return page.evaluate(async (start) => {
+    let farthest = Math.abs(window.scrollY - start)
+    // One frame at a time
+    for (let frame = 0; frame < 20; frame += 1) {
+      await new Promise((resolve) => {
+        window.requestAnimationFrame(resolve)
+      })
+      farthest = Math.max(farthest, Math.abs(window.scrollY - start))
+    }
+    return farthest
+  }, place)
+}
+
+test("following a Change link in the entry page's stage leaves the entry page where it stood", async ({
+  page,
+}) => {
+  // protects=a link inside the stage's frame that leads to a place of the specimen moves the reader's page no more than it moves the specimen's (DESIGN.md, Specimens: the window and every box that scrolls around the link go back); fails_when=the browser's jump scrolls the entry page around the frame (WebKit scrolled it by about 600 px on Change, so the link and the stage's top left the window; issue #633); no_claim=the specimen's own page, which the tests above read
+  // Arrange
+  const farthest: number[] = []
+  const panel = page.frameLocator('iframe.stage-frame').locator('#change-name')
+
+  // Act
+  // A phone's window and a laptop's
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 800 })
+    await page.goto(REVIEW_ENTRY)
+    const operate = page.getByRole('button', { name: 'Operate the specimen' })
+    await operate.focus()
+    await page.keyboard.press('Enter')
+    const frame = page.frameLocator('iframe.stage-frame')
+    await expect(frame.locator('html')).toHaveAttribute(
+      'data-specimen-ready',
+      '',
+    )
+    await expect(frame.locator('html')).not.toHaveAttribute('inert', '')
+    const link = frame.getByRole('link', { name: 'Change full name' })
+    await link.scrollIntoViewIfNeeded()
+    const before = await stillScrollOf(page)
+    await link.click()
+    await expect(panel).toBeVisible()
+    farthest.push(await farthestScrollFrom(page, before))
+  }
+
+  // Assert
+  expect(farthest).toEqual([0, 0])
+})
+
 test(
   'Enter on a Change link opens its panel and puts the focus in it, and Tab then Enter on Close shuts it',
   { tag: '@desktop' },
