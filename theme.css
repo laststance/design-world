@@ -429,6 +429,15 @@ input[type='range'].drawn-range {
   animation-range: calc(100% - var(--space-16)) 100%;
 }
 
+/* A browser that cannot tie an animation to a scroll (Safari before 26) runs the fades' animations at once and holds
+   their ends: the start's fade would stand over the first pill at rest. There it is not drawn, nor the end's, held at its
+   end: the track scrolls with its pills cut at an edge, as it did before it had fades. */
+@supports not (animation-timeline: scroll()) {
+  .section-track::before {
+    visibility: hidden;
+  }
+}
+
 /* The two fades of a row that scrolls sideways (the section track's, the stage's tabs'), on its scroll timeline: the
    start's comes in as the row leaves its start, the end's goes as the row reaches its end. They change only how much of
    a fade is drawn, and hold for every reader: the scroll is their clock (DESIGN.md, "Focus and motion"). */

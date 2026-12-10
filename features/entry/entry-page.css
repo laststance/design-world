@@ -470,7 +470,14 @@
   flex: 1 0 100%;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-8);
+  gap: var(--space-6);
+}
+
+/* In their own row the tools sit a little closer, 8px in from each side, so that "Accessibility tree", "Open in a new
+   tab" and "All variants" stay one row on a phone of 360px (a stage of 312px holds 310px of them), where a third row
+   would push the stage down its first screen. */
+.entry-page[data-entry-page] .stage-tools .stage-tool:not(.stage-all-variants) {
+  padding: 0 var(--space-8);
 }
 
 @container entry-stage (width >= 640px) {
@@ -480,6 +487,13 @@
 
   [data-entry-page] .stage-tools {
     flex: none;
+    gap: var(--space-8);
+  }
+
+  .entry-page[data-entry-page]
+    .stage-tools
+    .stage-tool:not(.stage-all-variants) {
+    padding: 0 var(--space-14);
   }
 }
 
@@ -567,6 +581,15 @@
   animation-fill-mode: both;
   animation-timeline: scroll(nearest inline);
   animation-range: calc(100% - var(--space-16)) 100%;
+}
+
+/* A browser that cannot tie an animation to a scroll (Safari before 26) runs the fades' animations at once and holds
+   their ends: the start's fade would stand over the first tab at rest. There it is drawn only while the script marks the
+   start as holding tabs out of sight, and the end's, held at its end, is not drawn; the steps still say the row scrolls. */
+@supports not (animation-timeline: scroll()) {
+  [data-entry-page] .stage-tabs:not([data-more-before])::before {
+    visibility: hidden;
+  }
 }
 
 /* A step: a small pill with the number of tabs out of sight on its side and a chevron towards them, inside the capsule

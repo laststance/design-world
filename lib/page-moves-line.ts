@@ -41,9 +41,11 @@ declare global {
  * and Astro's own second try fails the same way) has the page load itself again once, so that the reader gets the page
  * of the new deploy with its new scripts: the guard of the specimen's own page (`specimens/SpecimenBoundary.tsx`), by
  * the same key of `sessionStorage` for the path, once in 30 seconds, a quarter of a second later and not while the page
- * is being left (the browser stops a script that is on its way when a page goes, which looks the same). Only the errors
- * that say a module did not load count, as the engines word them; another error of an island is no deploy's. A press on
- * a control marked `data-reload-page` loads the page again, also where no island has started to answer it.
+ * is being left (the browser stops a script that is on its way when a page goes, which looks the same), and not while
+ * the browser is offline (a script that a dropped connection stopped looks the same too, and a reload would give the
+ * reader the browser's offline page in place of the one they read). Only the errors that say a module did not load
+ * count, as the engines word them; another error of an island is no deploy's. A press on a control marked
+ * `data-reload-page` loads the page again, also where no island has started to answer it.
  *
  * Its own source is an inline line in every page's head ({@link PAGE_MOVES_LINE}), so it holds no branch and no
  * comment, and reads nothing from outside its body: the attributes are written out, and unit tests keep them in step
@@ -110,6 +112,7 @@ export function markPageMoves(page: Document, view: Window): void {
         ),
       )
       .filter(() => !isLeaving)
+      .filter(() => view.navigator.onLine)
       .forEach(() => {
         view.setTimeout(() => {
           ;[Number(view.sessionStorage.getItem(reloadKey))]

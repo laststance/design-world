@@ -448,6 +448,40 @@ test("loads the page again once when an island's script did not come, as each en
   expect(reloadsAfter).toEqual([0, 1, 1, 2, 3])
 })
 
+// protects=a reader whose connection dropped keeps the page they read: a script stopped offline looks like one a deploy
+// took away, and a reload would give them the browser's offline page (review of #467); fails_when=the page loads itself
+// again while the browser is offline; no_claim=what the page says, which tests/site/stage.spec.ts reads
+test("does not load the page again for an island's script that did not come while the browser is offline", async () => {
+  // Arrange
+  window.sessionStorage.clear()
+  const reload = vi
+    .spyOn(window.location, 'reload')
+    .mockImplementation(() => undefined)
+  const offline = vi
+    .spyOn(window.navigator, 'onLine', 'get')
+    .mockReturnValue(false)
+  onTestFinished(() => {
+    reload.mockRestore()
+    offline.mockRestore()
+    window.sessionStorage.clear()
+    document.documentElement.removeAttribute('data-island-failed')
+  })
+  markPageMoves(document, window)
+  const island = document.body.appendChild(
+    document.createElement('astro-island'),
+  )
+
+  // Act
+  islandFailsWith(island, 'Failed to fetch dynamically imported module')
+  await pastTheReloadsWait()
+
+  // Assert
+  expect([
+    reload.mock.calls.length,
+    island.hasAttribute('data-island-failed'),
+  ]).toEqual([0, true])
+})
+
 test('loads the page again on a press of a control marked to do so, whether or not an island answers it', () => {
   // Arrange
   const reload = vi

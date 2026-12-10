@@ -1044,7 +1044,8 @@ What a specimen's rows, headings and introductions do when the window is narrow 
   and scroll in what is left. Under 640px they are one row of their own under the tabs, at the left. "All variants" is
   a square pill at every width (a grid of four tiles, a mouse's 40px, a finger's 44px), named by its words, which
   assistive technology reads and a resting pointer shows (`title`): under 640px the row of tools holds one more pill of
-  that size and no more, and a third row would take a phone's stage under 560px; beside the tabs, its words would take
+  that size and no more (in that row the tools stand 8px in from their sides and 6px apart, so that the three stay one
+  row on a phone of 360px), and a third row would take a phone's stage under 560px; beside the tabs, its words would take
   75px from them, and the Modal's three tabs, which fit the 936px stage of a 1280px window, would scroll (#488). The rule asks the stage's width
   and never the number of tabs: a bar that set the tools beside the tabs while they fit and under them when they did not
   moved the stage's start by 76px from one entry to the next (the review's `pr184-wd-2`: three tabs at the right, six
@@ -1117,7 +1118,8 @@ What a specimen's rows, headings and introductions do when the window is narrow 
   the stage's script away while a page is open (the host answers its old address with a page of words, or not at all),
   Astro tells the page (`astro:hydration-error`), and the line in the head (`markPageMoves`) loads the page again once,
   with a specimen page's own guard (`SpecimenBoundary`: a key of `sessionStorage` for the path, once in 30 seconds, a
-  quarter of a second later and not while the page is being left), for the error of a module that did not load alone.
+  quarter of a second later, not while the page is being left and not while the browser is offline, where a reload
+  would give the reader the browser's offline page), for the error of a module that did not load alone.
   Where that does not help, the stage's view shows a specimen page's words, "This specimen could not load. Reload the
   page to fetch the latest version.", and "Reload page", in the look of "Could not load": they are in the server's HTML
   and shown by the mark on the island, and the button is answered by the head line, since no script of the stage runs.
@@ -2144,7 +2146,8 @@ takes no press where the track is not) and `section-track` (`theme.css`).
   `--space-56` at each edge that holds more pills, tied to the track's scroll by the browser (a scroll timeline:
   "Focus and motion"; the start's fade comes in over the first 16px the track moves, the end's goes over the last 16px),
   so that no frame of a wheel or a swipe shows a pill cut with no fade (#611: marks that a script set on each scroll drew
-  the fade a frame late), and so that "Read" never lies wholly outside the capsule with nothing to say it is there (at 390px the system page showed 4
+  the fade a frame late; a browser with no scroll timelines, Safari before 26, draws no fade rather than one over the
+  first pill at rest), and so that "Read" never lies wholly outside the capsule with nothing to say it is there (at 390px the system page showed 4
   of its 5 pills and the exhibition 2 of its 6: the reviews' `pr339-vl-101`, `pr339-wd-101`). The fades are the track's
   own `::before` and `::after`, stuck to the edges of the box that scrolls, and take no press. A pill the keyboard
   brings into view stops short of the fade (`scroll-padding-inline`). The stage's tabs also have a step with the number
