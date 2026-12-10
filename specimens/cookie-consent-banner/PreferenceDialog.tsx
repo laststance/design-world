@@ -1,4 +1,5 @@
 import { Dialog } from '@base-ui/react/dialog'
+import { useRef } from 'react'
 import type { ReactElement } from 'react'
 
 import { AnswerPair } from './AnswerPair.tsx'
@@ -11,6 +12,7 @@ import {
 } from './class-names.ts'
 import { isFirstLayerShown, PURPOSES } from './consent-model.ts'
 import { ConsentButton } from './ConsentButton.tsx'
+import { focusChoicesOpener, focusDialogStart } from './dialog-focus.ts'
 import { PolicyRow } from './PolicyRow.tsx'
 import { PurposeRow } from './PurposeRow.tsx'
 import type { Consent } from './use-consent.ts'
@@ -53,6 +55,7 @@ export function PreferenceDialog({
   const { state, dispatch } = consent
   const isDialogOpen = state.layer === 'preferences'
   const place = useDialogPlace(consent.barRef, isDialogOpen)
+  const popupRef = useRef<HTMLDivElement>(null)
   return (
     <Dialog.Root
       onOpenChange={(isOpen) => {
@@ -71,7 +74,13 @@ export function PreferenceDialog({
           data-specimen-overlay=""
           // Back to the first layer, the focus returns to the control that opened this one; once no layer shows, the page
           // hands the focus to "Cookie settings" in the commit that closed the dialog
-          finalFocus={isFirstLayerShown(state)}
+          finalFocus={
+            isFirstLayerShown(state)
+              ? (): boolean => focusChoicesOpener(document)
+              : false
+          }
+          initialFocus={(): boolean => focusDialogStart(popupRef.current)}
+          ref={popupRef}
           style={place}
         >
           <div className={DIALOG_BODY_CLASS}>

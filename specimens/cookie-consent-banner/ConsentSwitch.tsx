@@ -75,7 +75,8 @@ export function ConsentSwitch({
   isStart = false,
 }: ConsentSwitchProps): ReactElement {
   return (
-    <span className="flex shrink-0 items-center gap-1">
+    // 8px between the words and the switch: the keyboard's ring (2px out, 2px wide) keeps 4px clear of "Always on" (#680)
+    <span className="flex shrink-0 items-center gap-2">
       <span
         aria-hidden="true"
         className="w-16 text-right text-[13px] text-neutral-700"

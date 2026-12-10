@@ -82,9 +82,14 @@ export const FOOTER_ACTIONS_CLASS = 'flex flex-wrap items-center gap-3'
  * welcome (the curve the banner strip's fade takes), from the
  * slot's `data-closed` ({@link NOTICE_SLOT_CLASS}), which the slot sets while the notice is on its way out and for the
  * frame before it comes back. It stands at layer 10, under the scrim and the dialog that its own button opens.
+ *
+ * Its controls are always in view, so they take a scroll margin that cancels the 64px scroll padding the specimen's
+ * document gives every scroller (`-scroll-mb-16`): a control of a notice docked at the window's foot stood inside that
+ * band, and Chromium scrolled the page 31px for each one a key focused (Customise, then Reject all), though the notice
+ * stayed where it was and the sample bar's first line went under the window's top (#565).
  */
 export const DOCKED_CLASS =
-  'sticky z-10 motion-safe:transition-[opacity,translate] motion-safe:duration-200 motion-safe:ease-out group-data-closed/notice:translate-y-2 group-data-closed/notice:opacity-0'
+  'sticky z-10 [&_*]:-scroll-mb-16 motion-safe:transition-[opacity,translate] motion-safe:duration-200 motion-safe:ease-out group-data-closed/notice:translate-y-2 group-data-closed/notice:opacity-0'
 
 /**
  * The slot the page puts the first layer in: a box of no size of its own, so that the docked notice inside it still

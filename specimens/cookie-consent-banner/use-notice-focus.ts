@@ -1,5 +1,7 @@
-import { useEffect, useLayoutEffect, useRef } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import type { RefObject } from 'react'
+
+import { handFocus } from '../shared/hand-focus.ts'
 
 /** What {@link useNoticeFocus} needs to find the two places the focus moves between. */
 interface NoticeFocusPlaces {
@@ -21,7 +23,7 @@ interface NoticeFocusPlaces {
  * ("Cookie settings"); when "Cookie settings" brings a card or a bar back, the focus goes to the layer's first control,
  * the one the stage focuses when a reader enters the specimen (`data-specimen-start`).
  *
- * Each move says whose the focus is (`focusVisible`), from the reader's last input in the document: a key draws the
+ * Each move says whose the focus is ({@link handFocus}), from the reader's last input in the document: a key draws the
  * ring, a pointer's press (a mouse, a finger, a pen) draws none. The browser's own guess copies the ring of the control
  * that held the focus, so in Chromium and Firefox a tap on an answer that already had the focus with its ring (the
  * modal's Decline on arrival) gave "Cookie settings" a ring. The move to "Cookie settings" asks for no scroll, since a
@@ -50,23 +52,6 @@ export function useNoticeFocus({
   settingsRef,
 }: NoticeFocusPlaces): void {
   const wasShownRef = useRef(isShown)
-  // Whether the reader's last input was a pointer's press and not a key: the input that gave the answer
-  const wasPointerRef = useRef(false)
-  useEffect(() => {
-    const noteKey = (): void => {
-      wasPointerRef.current = false
-    }
-    const notePointer = (): void => {
-      wasPointerRef.current = true
-    }
-    // Heard in the capture phase, before any control's own handler answers the notice
-    document.addEventListener('keydown', noteKey, true)
-    document.addEventListener('pointerdown', notePointer, true)
-    return (): void => {
-      document.removeEventListener('keydown', noteKey, true)
-      document.removeEventListener('pointerdown', notePointer, true)
-    }
-  }, [])
   useLayoutEffect(() => {
     const wasShown = wasShownRef.current
     wasShownRef.current = isShown
@@ -74,15 +59,14 @@ export function useNoticeFocus({
     if (wasShown === isShown) {
       return
     }
-    const focusVisible = !wasPointerRef.current
     // The notice came back: a card's or a bar's first control takes the focus, as on arrival, scrolled into view
     if (isShown) {
-      slotRef.current
-        ?.querySelector<HTMLElement>('[data-specimen-start]')
-        ?.focus({ focusVisible })
+      handFocus(
+        slotRef.current?.querySelector<HTMLElement>('[data-specimen-start]'),
+      )
       return
     }
     // The notice went: the control that brings it back takes the focus, and shows itself to a keyboard reader
-    settingsRef.current?.focus({ preventScroll: true, focusVisible })
+    handFocus(settingsRef.current, { preventScroll: true })
   }, [isShown, slotRef, settingsRef])
 }

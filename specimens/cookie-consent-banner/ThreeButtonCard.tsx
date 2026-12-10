@@ -47,6 +47,7 @@ function ThreeButtonNotice({ consent }: NoticeProps): ReactElement {
       <PolicyRow surface="light" />
       <div className="mt-2 grid gap-2 sm:grid-cols-3">
         <ConsentButton
+          opensChoices
           isStart
           onClick={() => {
             dispatch({ type: 'openPreferences' })

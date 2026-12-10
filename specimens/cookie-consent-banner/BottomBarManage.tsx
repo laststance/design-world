@@ -69,6 +69,7 @@ function ManageBar({ consent }: NoticeProps): ReactElement {
             Accept all cookies
           </ConsentButton>
           <ConsentButton
+            opensChoices
             className="sm:min-w-44"
             onClick={() => {
               dispatch({ type: 'openPreferences' })

@@ -20,6 +20,8 @@ interface ConsentButtonProps {
   readonly pinned?: ButtonLook
   /** Whether it is where the stage puts the reader's focus when they enter the specimen. */
   readonly isStart?: boolean
+  /** Whether it opens the dialog of choices, which gives the focus back to it when it closes. */
+  readonly opensChoices?: boolean
   /** Extra classes that place the button in its row: its width, never its colours. */
   readonly className?: string
   /** Where the real button is kept, for a page that hands the focus to it; a sample has no button to keep. */
@@ -55,6 +57,7 @@ export function ConsentButton({
   buttonRef,
   scrollsByDesign,
   onFocus,
+  opensChoices = false,
 }: ConsentButtonProps): ReactElement {
   // A sample is a picture of one look: no selector waits for the pointer, and nothing takes focus
   if (pinned !== undefined) {
@@ -72,6 +75,7 @@ export function ConsentButton({
     <button
       className={`${BUTTON_SHAPE_CLASS} ${TONES[tone].real} ${className}`}
       data-scrolls-by-design={scrollsByDesign}
+      data-opens-choices={opensChoices ? '' : undefined}
       data-specimen-start={isStart ? '' : undefined}
       onClick={onClick}
       onFocus={onFocus}
