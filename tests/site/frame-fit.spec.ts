@@ -437,34 +437,28 @@ test('on a phone the address of a file on "For agents" breaks between folders an
   expect(lines).toEqual({ file: 'drawer.json', lines: 1 })
 })
 
-test('on a phone a section track that holds pills out of sight marks that side and draws its fade there, and where every pill fits it marks and draws none', async ({
+// protects=a section track that holds pills out of sight says so with a fade at that edge, in the very frame it moves
+// there, with no script to answer the scroll a frame late (#611; pr339-vl-101, pr339-wd-101: pills past the capsule's
+// edge with nothing to say so); fails_when=an edge that holds pills shows no fade where no script runs, or a fade lies
+// over the first pill at rest, over the last one at the end, or over a track whose pills all fit; no_claim=the keyboard's
+// reveal of a pill, which the next test reads
+test('on a phone a section track draws its fade at each edge that holds pills out of sight, with no script to mark it, and where every pill fits it draws none', async ({
   browser,
 }) => {
   // Arrange
-  const readTrack = async (
+  const readFades = async (
     page: Page,
-  ): Promise<{
-    before: { isMarked: boolean; fade: string }
-    after: { isMarked: boolean; fade: string }
-  }> =>
-    page.evaluate(() => {
-      const track = document.querySelector('.section-track')
-      // Every page of this test has a track
-      if (!track) {
-        throw new Error('no section track')
-      }
-      return {
-        before: {
-          isMarked: track.hasAttribute('data-more-before'),
-          fade: getComputedStyle(track, '::before').opacity,
-        },
-        after: {
-          isMarked: track.hasAttribute('data-more-after'),
-          fade: getComputedStyle(track, '::after').opacity,
-        },
-      }
-    })
-  const phone = await pageAt(browser, PHONE.width)
+  ): Promise<{ before: string; after: string }> =>
+    page.locator('.section-track').evaluate((track) => ({
+      before: getComputedStyle(track, '::before').opacity,
+      after: getComputedStyle(track, '::after').opacity,
+    }))
+  const phoneContext = await browser.newContext({
+    viewport: PHONE,
+    hasTouch: true,
+    javaScriptEnabled: false,
+  })
+  const phone = await phoneContext.newPage()
   const faults: string[] = []
 
   // Act
@@ -474,50 +468,37 @@ test('on a phone a section track that holds pills out of sight marks that side a
     '/exhibitions/easing-twelve-curves',
   ]) {
     await phone.goto(address)
-    await expect(phone.locator('.section-track')).toHaveAttribute(
-      'data-more-after',
-      '',
-    )
-    const atStart = await readTrack(phone)
-    await phone
-      .locator('.section-track')
-      .evaluate((track) => track.scrollTo({ left: track.scrollWidth }))
-    await expect(phone.locator('.section-track')).toHaveAttribute(
-      'data-more-before',
-      '',
-    )
-    const atEnd = await readTrack(phone)
+    await expect
+      .poll(async () => readFades(phone))
+      .toEqual({ before: '0', after: '1' })
+    const atStart = await readFades(phone)
+    await phone.locator('.section-track').evaluate((track) => {
+      track.scrollTo({ left: track.scrollWidth, behavior: 'instant' })
+    })
+    await expect
+      .poll(async () => readFades(phone))
+      .toEqual({ before: '1', after: '0' })
+    const atEnd = await readFades(phone)
     // At the start only the end holds more, and at the end only the start does
     faults.push(
-      ...(JSON.stringify(atStart) ===
-      JSON.stringify({
-        before: { isMarked: false, fade: '0' },
-        after: { isMarked: true, fade: '1' },
-      })
+      ...(atStart.before === '0' && atStart.after === '1'
         ? []
         : [`${address} at the start: ${JSON.stringify(atStart)}`]),
-      ...(JSON.stringify(atEnd) ===
-      JSON.stringify({
-        before: { isMarked: true, fade: '1' },
-        after: { isMarked: false, fade: '0' },
-      })
+      ...(atEnd.before === '1' && atEnd.after === '0'
         ? []
         : [`${address} at the end: ${JSON.stringify(atEnd)}`]),
     )
   }
-  await phone.context().close()
+  await phoneContext.close()
   const desktop = await pageAt(browser, 1280)
   await desktop.goto('/exhibitions/easing-twelve-curves')
   await expect(desktop.locator('.section-track')).toBeVisible()
-  const wide = await readTrack(desktop)
+  const wide = await readFades(desktop)
   await desktop.context().close()
 
   // Assert
   expect(faults).toEqual([])
-  expect(wide).toEqual({
-    before: { isMarked: false, fade: '0' },
-    after: { isMarked: false, fade: '0' },
-  })
+  expect(wide).toEqual({ before: '0', after: '0' })
 })
 
 // One test for each of the two windows
@@ -789,7 +770,11 @@ test('a scrolling section track covers its inner borders with edge fades and scr
 
   // Act
   const track = page.locator('.section-track')
-  await expect(track).toHaveAttribute('data-more-after', '')
+  await expect
+    .poll(async () =>
+      track.evaluate((element) => getComputedStyle(element, '::after').opacity),
+    )
+    .toBe('1')
   const fadeCoverage = await track.evaluate((element) => {
     const box = element.getBoundingClientRect()
     const before = getComputedStyle(element, '::before')
@@ -819,10 +804,11 @@ test('a scrolling section track covers its inner borders with edge fades and scr
       const innerLeft = trackBox.left + element.clientLeft
       const innerRight = innerLeft + element.clientWidth
       const pillBox = target.getBoundingClientRect()
-      const clearLeft =
-        innerLeft + (element.hasAttribute('data-more-before') ? 56 : 0)
-      const clearRight =
-        innerRight - (element.hasAttribute('data-more-after') ? 56 : 0)
+      // A fade that is drawn at an edge, however little of it, is one a pill must clear
+      const isFadeDrawn = (side: '::before' | '::after'): boolean =>
+        getComputedStyle(element, side).opacity !== '0'
+      const clearLeft = innerLeft + (isFadeDrawn('::before') ? 56 : 0)
+      const clearRight = innerRight - (isFadeDrawn('::after') ? 56 : 0)
       return {
         label: target.textContent.trim(),
         clipsStart: pillBox.left < clearLeft - 1,
