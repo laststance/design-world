@@ -69,6 +69,7 @@ test('says that an app screen whose document fits the window still has more belo
     clientHeight: 576,
     scrollHeight: 1477,
     overflowY: 'auto',
+    isInert: false,
   }
 
   // Act
@@ -91,6 +92,7 @@ test('reads the document alone when the document itself scrolls, so reaching the
     clientHeight: 500,
     scrollHeight: 1400,
     overflowY: 'auto',
+    isInert: false,
   }
 
   // Act
@@ -98,4 +100,23 @@ test('reads the document alone when the document itself scrolls, so reaching the
 
   // Assert
   expect(result).toBe(false)
+})
+
+test('says that an app screen a modal holds back has nothing below: its last buttons stand clear of the fade', () => {
+  // Arrange
+  const document = { scrollTop: 0, clientHeight: 576, scrollHeight: 576 }
+  const main = {
+    scrollTop: 0,
+    clientHeight: 576,
+    scrollHeight: 1477,
+    overflowY: 'auto',
+    isInert: false,
+  }
+
+  // Act
+  const whileOpen = hasMoreBelow(document, { ...main, isInert: true })
+  const onceAnswered = hasMoreBelow(document, main)
+
+  // Assert
+  expect([whileOpen, onceAnswered]).toEqual([false, true])
 })

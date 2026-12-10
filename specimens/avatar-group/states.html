@@ -379,10 +379,12 @@
   .sp .more::details-content {
     flex-basis: 100%;
     display: grid;
-    grid-template-rows: 0fr;
+    grid-template-rows: minmax(0, 0fr);
+    overflow: clip;
   }
   .sp .more[open]::details-content {
-    grid-template-rows: 1fr;
+    grid-template-rows: minmax(0, 1fr);
+    overflow: visible;
   }
   .sp .more > :not(summary) {
     min-height: 0;
@@ -394,6 +396,12 @@
       transition:
         grid-template-rows 200ms ease-out,
         content-visibility 200ms allow-discrete;
+    }
+    .sp .more[open]::details-content {
+      transition:
+        grid-template-rows 200ms ease-out,
+        content-visibility 200ms allow-discrete,
+        overflow 200ms step-end allow-discrete;
     }
   }
   .sp .stack .chip {

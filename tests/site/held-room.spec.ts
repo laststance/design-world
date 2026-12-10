@@ -7,10 +7,11 @@ import type { Locator, Page } from '@playwright/test'
  * open part so that a press would move nothing (#402), and the room showed at rest: the chat launcher's page grew from
  * 21rem to 31rem, most of it empty, and each row of the inline edit kept a phone's 96px under a value of 44px. Each test
  * opens the specimen at the widths a reader gives it and reads both halves of the rule: the press still moves nothing,
- * and at rest no more room is held than the open part takes. The review of #566 found the inline edit's other steps
- * still moving the rows below (`DESIGN.md`, "A line that a press writes, and a row that a press moves, keep their room
- * from the start"): a saving line and an error line between the input and its hint, and a status line that grew to two
- * lines on a phone, so the last tests read every step of an edit.
+ * and at rest no more room is held than the open part takes. The room the launcher's panel takes is its made-up page,
+ * filled with the page's own content down to the tile's row (#581). The review of #566 found the inline edit's other
+ * steps still moving the rows below (`DESIGN.md`, "A line that a press writes, and a row that a press moves, keep their
+ * room from the start"): a saving line and an error line between the input and its hint, and a status line that grew
+ * to two lines on a phone, so the last tests read every step of an edit.
  */
 
 const CHAT_PAGE = '/specimens/chat-launcher--labelled-tile-launcher'
@@ -99,6 +100,70 @@ for (const width of WINDOWS) {
     },
   )
 }
+
+// One test for each window: the made-up page at rest, under the tile's panel
+for (const width of WINDOWS) {
+  test(`at ${String(width)}px the chat launcher's made-up page is filled with its own content at rest down to the row of the tile, so that it reads as a page and not as an empty frame (#581)`, async ({
+    page,
+  }) => {
+    // Arrange
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await openSpecimen(page, CHAT_PAGE, width)
+
+    // Act
+    const tile = await boxOf(page.locator('summary.tile'))
+    const packets = await boxOf(page.locator('.sp .packets'))
+    const tallPackets = await page
+      .locator('.sp .packet')
+      .evaluateAll(
+        (packetElements) =>
+          packetElements.filter(
+            (packet) => packet.getBoundingClientRect().height > 100,
+          ).length,
+      )
+
+    // Assert
+    // The packets reach to the 16px over the tile's row, and at least three of them stand whole in it
+    expect(tile.top - packets.bottom).toBeLessThanOrEqual(16)
+    expect(packets.height).toBeGreaterThan(120)
+    expect(tallPackets).toBeGreaterThanOrEqual(3)
+  })
+}
+
+test("in a phone's 342 px stage the chat launcher's tile arrives whole, above the stage's foot fade, and its panel offers only the questions it holds (#581)", async ({
+  page,
+}) => {
+  // Arrange
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.setViewportSize({ width: 390, height: 844 })
+
+  // Act
+  await page.goto(
+    '/atlas/components/chat-launcher?variant=chat-launcher--labelled-tile-launcher',
+  )
+  const frame = page.frameLocator('iframe.stage-frame')
+  await expect(frame.locator('html')).toHaveAttribute('data-specimen-ready', '')
+  // The tile's box inside the frame, which the stage draws at its own size at 390px
+  const tile = await frame.locator('summary.tile').evaluate((element) => {
+    const { height, bottom } = element.getBoundingClientRect()
+    return { height, bottom }
+  })
+  const frameTop = await page
+    .locator('iframe.stage-frame')
+    .evaluate((element) => element.getBoundingClientRect().top)
+  const viewBottom = await page
+    .locator('.stage-view')
+    .evaluate((element) => element.getBoundingClientRect().bottom)
+  const line = await frame.locator('.panel .pt').textContent()
+
+  // Assert
+  // The fade over the view's lowest 64px (`--space-64`) is clear of the tile
+  expect(Math.round(tile.height)).toBe(104)
+  expect(
+    Math.round(viewBottom - 64) - Math.round(frameTop + tile.bottom),
+  ).toBeGreaterThanOrEqual(0)
+  expect(line).toBe('Pick a question to see its answer.')
+})
 
 // A phone's stage and a laptop: the edit view's buttons stand beside the input at both
 for (const width of [342, 1280]) {

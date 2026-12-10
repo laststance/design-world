@@ -30,7 +30,7 @@ afterEach(() => {
 interface PinnedSample {
   /** The state's name. */
   readonly name: string
-  /** How many characters the box shows: its dots (one to each 12px of their row), or the characters of a revealed box. */
+  /** How many characters the box shows: its bullets, or the characters of a revealed box. */
   readonly characters: number
   /** The status of each rule under the box, in order. */
   readonly rules: (string | null)[]
@@ -47,16 +47,10 @@ async function readPinnedSamples(): Promise<PinnedSample[]> {
   })
   return Array.from(container.querySelectorAll('section > ul > li')).map(
     (item) => {
-      const dots = item.querySelector<HTMLElement>('span[style]')
       const box = item.querySelector('[data-status]')?.closest('div.grid')
-      const revealed = box?.firstElementChild?.firstElementChild
-      // A masked box counts its dots, a revealed one its characters, an empty one nothing
-      const characters =
-        dots === null
-          ? revealed?.textContent === 'Empty'
-            ? 0
-            : (revealed?.textContent.length ?? 0)
-          : Number.parseFloat(dots.style.width) / 12
+      const shown = box?.firstElementChild?.firstElementChild?.textContent ?? ''
+      // A masked box counts its bullets, a revealed one its characters, an empty one nothing
+      const characters = shown === 'Empty' ? 0 : Array.from(shown).length
       return {
         name: item.querySelector('h3')?.textContent ?? '',
         characters,

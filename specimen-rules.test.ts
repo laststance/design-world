@@ -1008,6 +1008,166 @@ test('the scan of <details> folds names a live non-empty <details> with no ::det
   expect(foundToggle).toEqual([])
 })
 
+/**
+ * Names a static specimen whose `<details>` fold can draw its body outside its box while it moves (`DESIGN.md`, "A
+ * `<details>` folds as a transition", #588). A fold is a `::details-content` rule whose transition moves the grid track.
+ * Three things keep its body inside the box at every frame: the track folds on `minmax(0, 0fr)`, since a bare `0fr`
+ * keeps the body's padding as the track's least height (the body then stood 16px under the closed box, its first line
+ * drawn there); the closed `::details-content` clips (`overflow: clip`), since the body overflows a track of no height;
+ * and the open one lets go of the clip (`overflow: visible`) only when the open has ended (`overflow … step-end`), so
+ * that a focus ring inside the body is whole once it stands open.
+ *
+ * @param rules - The rules of one specimen's style blocks.
+ * @param file - The specimen's path, which each finding names.
+ * @returns One line for each of the three that the specimen's fold lacks; none for a specimen with no fold.
+ *
+ * @example
+ * ```ts
+ * foldsThatDrawOutsideTheirBox(readStaticSpecimen('a.html', '<style>details::details-content { grid-template-rows: 0fr; transition: grid-template-rows 200ms }</style>').rules, 'a.html')
+ * // => three lines, one for each of the three
+ * ```
+ */
+function foldsThatDrawOutsideTheirBox(
+  rules: readonly StyleRule[],
+  file: string,
+): Findings {
+  const bodyRules = rules.filter(({ selector }) =>
+    stylesOnlyTheBodyOfADetails(selector),
+  )
+  /** The value a rule declares for a property, on one line; empty where it declares none. */
+  const valueOf = (rule: StyleRule, property: string): string =>
+    (
+      rule.declarations.find((declaration) => declaration.property === property)
+        ?.value ?? ''
+    )
+      .replace(/\s+/gu, ' ')
+      .trim()
+  const isFold = bodyRules.some((rule) =>
+    valueOf(rule, 'transition').includes('grid-template-rows'),
+  )
+  // A specimen whose `<details>` only fades, or has none, folds no track
+  if (!isFold) {
+    return []
+  }
+  const isOpen = (rule: StyleRule): boolean => rule.selector.includes('[open]')
+  const findings: Findings = []
+  // A bare `0fr` is as tall as the body's padding
+  if (bodyRules.some((rule) => valueOf(rule, 'grid-template-rows') === '0fr')) {
+    findings.push(
+      `${file}: the fold's track is 0fr, which keeps the body's padding under the closed box (fold on minmax(0, 0fr))`,
+    )
+  }
+  // The closed body overflows a track of no height unless its box clips it
+  if (
+    !bodyRules.some(
+      (rule) => !isOpen(rule) && valueOf(rule, 'overflow') === 'clip',
+    )
+  ) {
+    findings.push(
+      `${file}: the fold's body is not clipped at the foot of its box while it moves (overflow: clip on ::details-content)`,
+    )
+  }
+  const letsGoWhenOpen = bodyRules.some(
+    (rule) => isOpen(rule) && valueOf(rule, 'overflow') === 'visible',
+  )
+  const letsGoAtTheEnd = bodyRules.some(
+    (rule) =>
+      isOpen(rule) &&
+      /(?:^|, )overflow \S+ step-end\b/u.test(valueOf(rule, 'transition')),
+  )
+  // The clip comes off once an open has ended, and not before
+  if (!letsGoWhenOpen || !letsGoAtTheEnd) {
+    findings.push(
+      `${file}: the fold's clip does not come off when an open has ended (overflow: visible and overflow 200ms step-end allow-discrete on [open]::details-content)`,
+    )
+  }
+  return findings
+}
+
+test('every static specimen whose <details> folds on a grid track folds it to nothing and clips it at the foot of its box until an open has ended, so that no line of its body is drawn under the box while it moves (#588)', () => {
+  // Arrange
+  const specimens = staticSpecimens()
+
+  // Act
+  const folds = specimens.filter(({ rules }) =>
+    rules.some(
+      ({ selector, declarations }) =>
+        stylesOnlyTheBodyOfADetails(selector) &&
+        declarations.some(
+          ({ property, value }) =>
+            property === 'transition' && value.includes('grid-template-rows'),
+        ),
+    ),
+  )
+  const found = folds.flatMap(({ file, rules }) =>
+    foldsThatDrawOutsideTheirBox(rules, file),
+  )
+
+  // Assert
+  // A scan that read no fold would pass on nothing: 39 specimens fold a <details> on 2026-12-10
+  expect(folds.length).toBeGreaterThanOrEqual(39)
+  expect(found).toEqual([])
+})
+
+test("the scan of folds names the three faults of the fold that drew its body under the closed box, and passes the fold that clips at the box's foot and a fold that only fades", () => {
+  // Arrange
+  const wrong = readStaticSpecimen(
+    'specimens/wrong/states.html',
+    `<details><summary>More</summary><p>Body</p></details>
+    <style>
+      details::details-content { display: grid; grid-template-rows: 0fr; }
+      details[open]::details-content { grid-template-rows: 1fr; }
+      details > :not(summary) { min-height: 0; overflow: clip; overflow-clip-margin: 6px; }
+      @media (prefers-reduced-motion: no-preference) {
+        details::details-content { transition: grid-template-rows 200ms ease-out, content-visibility 200ms allow-discrete; }
+      }
+    </style>`,
+  )
+  const right = readStaticSpecimen(
+    'specimens/right/states.html',
+    `<details><summary>More</summary><p>Body</p></details>
+    <style>
+      details::details-content { display: grid; grid-template-rows: minmax(0, 0fr); overflow: clip; }
+      details[open]::details-content { grid-template-rows: minmax(0, 1fr); overflow: visible; }
+      details > :not(summary) { min-height: 0; overflow: clip; overflow-clip-margin: 6px; }
+      @media (prefers-reduced-motion: no-preference) {
+        details::details-content { transition: grid-template-rows 200ms ease-out, content-visibility 200ms allow-discrete; }
+        details[open]::details-content {
+          transition:
+            grid-template-rows 200ms ease-out,
+            content-visibility 200ms allow-discrete,
+            overflow 200ms step-end allow-discrete;
+        }
+      }
+    </style>`,
+  )
+  const fade = readStaticSpecimen(
+    'specimens/fade/states.html',
+    `<details><summary>More</summary><p>Body</p></details>
+    <style>
+      .sp details::details-content { opacity: 0; }
+      .sp details[open]::details-content { opacity: 1; }
+      @media (prefers-reduced-motion: no-preference) {
+        .sp details::details-content { transition: opacity 200ms ease-out, content-visibility 200ms allow-discrete; }
+      }
+    </style>`,
+  )
+
+  // Act
+  const foundWrong = foldsThatDrawOutsideTheirBox(wrong.rules, wrong.file)
+  const foundRight = foldsThatDrawOutsideTheirBox(right.rules, right.file)
+  const foundFade = foldsThatDrawOutsideTheirBox(fade.rules, fade.file)
+
+  // Assert
+  expect(foundWrong).toEqual([
+    "specimens/wrong/states.html: the fold's track is 0fr, which keeps the body's padding under the closed box (fold on minmax(0, 0fr))",
+    "specimens/wrong/states.html: the fold's body is not clipped at the foot of its box while it moves (overflow: clip on ::details-content)",
+    "specimens/wrong/states.html: the fold's clip does not come off when an open has ended (overflow: visible and overflow 200ms step-end allow-discrete on [open]::details-content)",
+  ])
+  expect(foundRight).toEqual([])
+  expect(foundFade).toEqual([])
+})
+
 /** The attribute selector of an open `<details>` (or dialog). */
 const OPEN = '[open]'
 
