@@ -1,6 +1,6 @@
 import type { UIStrings } from 'blume'
 
-import { isLive, liveAreas } from '../lib/catalog.ts'
+import { ATLAS_ADDRESS, isLive, liveAreas } from '../lib/catalog.ts'
 import type { Catalog } from '../lib/catalog.ts'
 import { countWords } from '../lib/count-words.ts'
 import { AREA_IDS, AREA_LABELS } from '../lib/schemas.ts'
@@ -25,10 +25,10 @@ const DIALOG_WORDS = {
   popular: 'Browse by area',
 } as const
 
-/** The address the closing link of every list of results opens: the Atlas index, which lists the areas. */
-const ATLAS_ADDRESS = '/atlas'
-
-/** The words of the closing link of every list of results, which name what it opens (design review MISS-W1). */
+/**
+ * The words of the closing link of every list of results, which name what it opens, the Atlas index that lists the
+ * areas (design review MISS-W1).
+ */
 const BROWSE_LABEL = 'Browse the areas of the Atlas'
 
 /**

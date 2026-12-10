@@ -361,6 +361,7 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     await page.keyboard.press('Control+k')
     const dialog = page.getByRole('dialog', { name: 'Search Design World' })
 
+    // A word and a long question: each list ends with the link
     for (const query of ['drawer', LONG_QUESTION]) {
       // Act
       await dialog.getByRole('combobox').fill(query)
@@ -403,6 +404,7 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
       return
     }
     await expect(sentence).toBeVisible()
+    // Each area not open yet is named, and never linked
     for (const name of AREAS_NOT_OPEN) {
       await expect(sentence).toContainText(name)
       await expect(miss.getByRole('link', { name })).toHaveCount(0)

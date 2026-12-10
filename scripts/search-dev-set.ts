@@ -232,6 +232,7 @@ if (isNamesOnly) {
 }
 // Round 8's two halves are a measure, not a gate: counts alone, A then B, and no miss
 if (isHalves) {
+  // One block of counts for each half
   for (const [half, isA] of [
     ['A (read, tuned on)', true],
     ['B (only scored)', false],

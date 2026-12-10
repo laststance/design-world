@@ -2504,7 +2504,7 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
     'specimen-utilities.spec.ts': ['@chromium', '@chromium'],
     'rotating-words.spec.ts': ['@desktop'],
     'rule-editor.spec.ts': ['@desktop'],
-    'search-dialog.spec.ts': ['@desktop', '@desktop'],
+    'search-dialog.spec.ts': ['@desktop', '@desktop', '@desktop', '@desktop'],
     'search-meaning.spec.ts': ['@desktop'],
     'set-g-specimens.spec.ts': Array.from({ length: 10 }, () => '@chromium'),
     'spreadsheet-touch.spec.ts': ['@chromium'],
