@@ -225,6 +225,21 @@ The `specimen` key of a variant file names a file under `specimens/` that is not
 `specimens/`, such as `drawer/Overlay.tsx` or `badge/dot.html`, or add the file. A `.tsx` file is a React component. An
 `.html` file is a fragment of markup with an optional `<style>` block and no script.
 
+### DW1309
+
+**The added day of a variant is not a day its file could have entered main.**
+
+`added` is the day the variant's file first entered `main` (`DW1101`), and the Variants index lists the newest first. A
+file copied from another variant keeps that file's day and lands in the middle of the list, and a day in the future
+holds a tile at the top until that day. So a file on `main` names the day its file first entered it, following a move
+to another entry as `git log --diff-filter=A --follow --format=%cd --date=short -- <file>` does; a file that is not on
+`main` yet names today, the day it enters `main` if it is merged now, in the time zone of `main`'s newest commit (the
+zone GitHub dates a merge in). The catalog cannot see git's history, so the unit test
+`scripts/check-variant-days.test.ts` reports this code: CI's `Unit tests` check out the whole history
+(`fetch-depth: 0`), and a shallow clone fails the test rather than pass it. A pull request that waits past midnight
+before it merges writes the day again: the merge queue's run tests the commit that becomes `main`, on the day it is
+made.
+
 ## Pages
 
 ### DW1401

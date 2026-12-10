@@ -55,6 +55,8 @@ test('keeps every code with the meaning it was given: none is renumbered or reus
       DW1304: 'The entry of a variant does not exist',
       DW1305: 'Two variants of an entry claim one position',
       DW1308: 'The specimen file of a variant does not exist',
+      DW1309:
+        'The added day of a variant is not a day its file could have entered main',
       DW1401: 'An index page the site links to is missing',
       DW1403: 'A page in the Atlas is no entry',
       DW1405: 'A page says it is a draft',

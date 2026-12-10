@@ -40,6 +40,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # main's whole history and its branch, origin/main: scripts/check-variant-days.test.ts holds each variant's
+          # added day to the day its file first entered main (DW1309), and fails in a shallow clone
+          fetch-depth: 0
 
       - name: Prepare environment
         uses: ./.github/actions/prepare
