@@ -11,7 +11,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 import ts from 'typescript'
-import { expect, test } from 'vitest'
+import { expect, test, vi } from 'vitest'
 import { parse } from 'yaml'
 
 import { runFallow } from './fallow-run.ts'
@@ -745,10 +745,10 @@ test('runs lint, type check, unit tests with V8 coverage and the Playwright test
     expect.stringContaining('pnpm test:unit --merge-reports'),
   )
   // CI runs what pnpm test:e2e runs in the jobs of the matrix: the builds once in a job of their own, then in each job the
-  // browser's install beside the download of the builds, and the Playwright run
+  // browser's install beside the download of the builds (Chromium's headless shell alone), and the Playwright run
   expect(commandsByWorkflow.build).toEqual(['pnpm build:e2e'])
   expect(commandsByWorkflow.e2e).toEqual([
-    'pnpm exec playwright install --with-deps ${{ matrix.browser }}',
+    'pnpm exec playwright install --with-deps --only-shell ${{ matrix.browser }}',
     'ln -s "$(dirname "$(realpath node_modules/blume)")" .blume/node_modules',
     'pnpm test:e2e:built --project=${{ matrix.project }}',
   ])
@@ -834,7 +834,49 @@ test('runs the end-to-end matrix over the five projects of the config, each in t
   })
 })
 
-test('deals the end-to-end tests of each project out to its jobs one by one: the jobs of a project are numbered 1 to its total with no gap, Chromium has 36 jobs (24 hit the 20-minute limit after every-page chip checks landed), Firefox 36, WebKit 40, an iPhone 32 and an iPad 28, the shard reporter is a reporter of the suite, and the limit of a job is 20 minutes', () => {
+test('installs no full Chromium for a job of the Chromium project, whose every launch is headless and names no channel, in the config and in every file of the suite: a channel or a headed run would need the full browser, which the job lacks, and fail with "Executable doesn\'t exist"', () => {
+  // Arrange
+  const chromiumProject = (playwrightConfig.projects ?? []).find(
+    (project) => project.name === 'chromium',
+  )
+  const suiteFiles = readdirSync('tests/site', { recursive: true })
+    .map(String)
+    .filter((file) => file.endsWith('.ts'))
+  const opensAFullChromium = /\bheadless\s*:\s*false\b|\bchannel\s*:\s*['"`]/u
+
+  // Act
+  const launchSettings = {
+    channelOfTheSuite: playwrightConfig.use?.channel,
+    headlessOfTheSuite: playwrightConfig.use?.headless,
+    channelOfTheProject: chromiumProject?.use?.channel,
+    headlessOfTheProject: chromiumProject?.use?.headless,
+    headlessAtLaunch: chromiumProject?.use?.launchOptions?.headless,
+  }
+  const filesThatOpenAFullChromium = suiteFiles.filter((file) =>
+    opensAFullChromium.test(readFileSync(join('tests/site', file), 'utf8')),
+  )
+
+  // Assert: nothing is set, so every launch takes Playwright's default, headless with no channel
+  expect(launchSettings).toStrictEqual({
+    channelOfTheSuite: undefined,
+    headlessOfTheSuite: undefined,
+    channelOfTheProject: undefined,
+    headlessOfTheProject: undefined,
+    headlessAtLaunch: undefined,
+  })
+  expect(suiteFiles.length).toBeGreaterThan(200)
+  expect(filesThatOpenAFullChromium).toEqual([])
+  // The pattern finds a headed launch and a channel the way a spec would write them, and no colour's channel
+  expect(
+    [
+      'await chromium.launch({ headless: false })',
+      "test.use({ channel: 'chrome' })",
+      'const linear = (channel: number): number => value',
+    ].map((line) => opensAFullChromium.test(line)),
+  ).toEqual([true, true, false])
+})
+
+test("deals the end-to-end tests of each project out to its jobs one by one: the jobs of a project are numbered 1 to its total with no gap, Chromium has 36 jobs of 2 workers (they start beside a pull request's other jobs within the 60 that GitHub Team runs at once, where 15 of them waited for a second wave of GitHub Free's 20), Firefox 36, WebKit 40, an iPhone 32 and an iPad 28, the shard reporter is a reporter of the suite, and the limit of a job is 20 minutes", () => {
   // Arrange
   const workflow = readWorkflow('e2e.yml')
   const jobsOfTheWorkflow = E2E_JOBS.map((name) => workflow.jobs[name])
@@ -873,6 +915,90 @@ test('deals the end-to-end tests of each project out to its jobs one by one: the
   )
   expect(reporterFiles).toContain('./tests/site/shard-reporter.ts')
   expect(existsSync('tests/site/shard-reporter.ts')).toBe(true)
+})
+
+test("counts a pull request's jobs against the 60 that the account runs at once on GitHub Team (since 2026-12-10): 26 outside E2E and E2E's 36 Chromium jobs are 62, so that two of them wait for one of the quick checks that run beside E2E's build to end, and a job added to either side shows here", () => {
+  // Arrange
+  const workflowsOfAPullRequest = readdirSync('.github/workflows').filter(
+    (file) => runsOnPullRequestsToMain(readWorkflow(file)),
+  )
+
+  // Act
+  const jobsOutsideE2e = workflowsOfAPullRequest
+    .filter((file) => file !== 'e2e.yml')
+    .flatMap((file) => Object.values(readWorkflow(file).jobs))
+    .reduce(
+      (count, job) =>
+        count +
+        (job.strategy?.matrix === undefined
+          ? 1
+          : matrixCombinationsOf(job.strategy.matrix).length),
+      0,
+    )
+  const chromiumJobs = matrixCombinationsOf(
+    readWorkflow('e2e.yml').jobs.e2e?.strategy?.matrix ?? {},
+  ).length
+
+  // Assert
+  expect(jobsOutsideE2e).toBe(26)
+  expect(chromiumJobs).toBe(36)
+  // E2E's build runs before its Chromium jobs and its report after them, so they are no part of the count
+  expect(jobsOutsideE2e + chromiumJobs).toBe(62)
+})
+
+/**
+ * Loads `playwright.config.ts` anew under an environment, as Playwright loads it in a job of CI or on a developer's
+ * machine, and reads the number of workers it gives.
+ *
+ * @param environment - `CI` and `E2E_WORKERS` as the job sets them; a value left undefined is unset.
+ * @returns The config's `workers`.
+ */
+async function workersOfTheConfigUnder(environment: {
+  readonly CI: string | undefined
+  readonly E2E_WORKERS: string | undefined
+}): Promise<unknown> {
+  vi.stubEnv('CI', environment.CI)
+  vi.stubEnv('E2E_WORKERS', environment.E2E_WORKERS)
+  vi.resetModules()
+  try {
+    const { default: config } = await import('./playwright.config.ts')
+    return config.workers
+  } finally {
+    vi.unstubAllEnvs()
+  }
+}
+
+test("names 2 workers in each job of the Chromium project, where 4 failed six tests on their own time limits and 3 failed one (#637), and gives half the cores, the same 2, to the jobs of the other four projects, while a developer's machine takes every core", async () => {
+  // Arrange
+  const jobs = readWorkflow('e2e.yml').jobs
+  const workersNamedByEachJob = E2E_JOBS.map(
+    (name) => jobs[name]?.env?.E2E_WORKERS,
+  )
+
+  // Act
+  const workersOfEachJob: unknown[] = []
+  // The config as each job of the workflow loads it, one after the other: the environment is the process's own
+  for (const workers of workersNamedByEachJob) {
+    workersOfEachJob.push(
+      await workersOfTheConfigUnder({ CI: 'true', E2E_WORKERS: workers }),
+    )
+  }
+  const workersOnADevelopersMachine = await workersOfTheConfigUnder({
+    CI: undefined,
+    E2E_WORKERS: undefined,
+  })
+
+  // Assert
+  expect(workersNamedByEachJob).toEqual([
+    '2',
+    undefined,
+    undefined,
+    undefined,
+    undefined,
+  ])
+  // A number, not the string '2': Playwright takes a string only as a share of the cores
+  expect(workersOfEachJob).toEqual([2, '50%', '50%', '50%', '50%'])
+  expect(workersOnADevelopersMachine).toBe('100%')
 })
 
 test('makes the builds once in a job of their own and hands them to every job of the matrix', () => {
@@ -914,11 +1040,12 @@ test('runs the project of a job with the share of the tests the job is dealt, an
 
   // Assert
   expect(runCommandsOf(e2e)).toEqual([
-    'pnpm exec playwright install --with-deps ${{ matrix.browser }}',
+    'pnpm exec playwright install --with-deps --only-shell ${{ matrix.browser }}',
     'ln -s "$(dirname "$(realpath node_modules/blume)")" .blume/node_modules',
     'pnpm test:e2e:built --project=${{ matrix.project }}',
   ])
-  // The job's share of the tests comes from E2E_SHARD, which the job sets for the shard reporter
+  // The job's share of the tests comes from E2E_SHARD, and its number of workers from E2E_WORKERS, which the job sets
+  // for the shard reporter and the config
   expect(testStep?.env).toBeUndefined()
   expect(blobUpload?.if).toBe('${{ always() }}')
 })
