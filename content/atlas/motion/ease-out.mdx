@@ -50,7 +50,13 @@ describedAsJa:
   - メニューやダイアログが開くときの標準
   - 摩擦のような自然な減速
   - CSSのキーワードease-out
-notTheSameAs: []
+notTheSameAs:
+  - entry: easing
+    difference: 'the general change of speed over an animation; ease-out is one curve of it, fast at the start and slow at the end'
+  - entry: spring-animation
+    difference: 'moves as if pulled by a spring, set by stiffness and damping; ease-out follows a fixed curve over a set time'
+  - entry: asymmetric-easing
+    difference: 'uses one curve for a move and another for its return; ease-out is one curve on its own'
 usedFor: 'Something new arrives on screen at the moment someone asks for it: a drawer, a dropdown, a modal, a toast. A curve that reacts at once and then eases off makes the arrival feel immediate yet calm, and it gives the eye time to land on the new element. Exits take a different curve, so a team names one entrance curve and reuses it everywhere.'
 checks:
   - 'An element that enters the screen moves fastest at the start and slowest at the end.'

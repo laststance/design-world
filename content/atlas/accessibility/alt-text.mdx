@@ -51,7 +51,11 @@ describedAsJa:
   - 全画素ではなく目的を語る
   - 複雑な図のための長い説明
   - SNSで写真を説明する欄
-notTheSameAs: []
+notTheSameAs:
+  - entry: chart-description
+    difference: 'a written stand-in for a whole chart, its point and its figures; alt text is a short equivalent of one image'
+  - entry: captions
+    difference: 'write out the speech and sounds of a video as it plays; alt text stands in for a still picture'
 usedFor: 'A product photo, a chart or a screenshot carries facts that a person browsing by listening would miss, and that everyone loses when the file fails to load. The written stand-in gives equal access to those facts. A purely decorative picture is marked as such, so the screen reader skips it and the listener is spared the noise.'
 checks:
   - 'An image that carries facts has an alt attribute with those facts in words.'
@@ -69,17 +73,17 @@ read:
     url: 'https://webaim.org/techniques/alttext/'
     publisher: 'WebAIM'
     kind: 'Article'
-    lookFor: 'the heading "Alternative Text" and the text under it'
+    lookFor: 'how context decides the text, with numbered examples for functional, decorative and complex images, logos and image maps'
   - title: 'Alt Text: What to Write'
     url: 'https://www.nngroup.com/articles/write-alt-text/'
     publisher: 'Nielsen Norman Group'
     kind: 'Article'
-    lookFor: 'the heading "Alt Text: What to Write" and the text under it'
+    lookFor: 'a three-step method (context, intention, trimming), a decision tree, and advice for decorative, linked, button and icon images'
   - title: '<img> HTML image embed element'
     url: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/img'
     publisher: 'MDN Web Docs'
     kind: 'Documentation'
-    lookFor: 'the heading "Alternative text" and the text under it'
+    lookFor: 'the alt attribute among the attributes, the part on writing meaningful alternate descriptions, and what a failed image load shows'
 see: []
 platform: web
 tier: 1

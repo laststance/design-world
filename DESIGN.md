@@ -919,6 +919,21 @@ checks stand once, on the first screen, all of them. What the entry is used for 
 for" (14px, the second grey), at the reading step (17px) in the text colour: 2 to 4 sentences of 200 to 400
 characters (`DW1112`).
 
+- "Not the same as" stands under the first screen, with the other names, and every entry fills it: one to three near
+  entries. Decided on 2026-12-10 (#489): the design review of 2026-11-29 (D15) put it directly under the definition,
+  and it moved below the first screen so that the stage starts at 560px or above on a 390 by 844 phone for every entry,
+  whatever the length of the facts ("The first screen", `entry-layout.spec.ts`); the audit of version 1 kept that
+  place. What it lost was filled instead: 51 entries had no near entry (#489) and 17 named four or five (#638), and
+  `lib/near-entries.test.ts` fails on an entry with none or with more than three. A near entry is the one a
+  reader most likely takes for this one (a sibling of the area, a part, the thing it is mixed up with, a name that
+  sounds alike); a looser neighbour stands in the entry's own text, not in the list. Its difference says first what the
+  near thing is, then what this one is.
+- A source's line under Read or See ("Look for") names what the reader finds on that page: a section, a rule, a figure,
+  a list, a table or an example, in the site's own words, with a heading or a name or two in quotes at most. A line
+  that names only a heading ("the heading "Button Pattern" and the text under it") gives the reader the page's title
+  and no fact to check there: 157 lines on 65 entry pages had that form in version 1 (#595, from the findings
+  `pr561-wd-101` and `pr561-mi-103`). `lib/read-lines.test.ts` fails on one in an entry, a decision, an exhibition or a
+  system. The line is written with the source open and shares no run of six words with it ("The site's words").
 - An entry whose variants a decision compares has a section Decisions below its Variants and above Read
   (`features/entry/EntryDecisions.astro`), so that a reader of the entry finds the page that helps them choose
   between its variants. It is a section with its count ("1 decision", "2 decisions"). A row is one decision: its

@@ -51,7 +51,11 @@ describedAsJa:
   - 灰色の斜めのヒント
   - 読み込み中の骨組みの仮の表示は別のもの
   - 自動入力の色との衝突
-notTheSameAs: []
+notTheSameAs:
+  - entry: form-label
+    difference: 'names the field and stays in sight while typing; a placeholder is sample text that goes at the first key'
+  - entry: text-input
+    difference: 'the field that takes a typed line; a placeholder is the faint hint inside it while it is empty'
 usedFor: 'Search boxes, sign-up forms and filter fields often show one while empty. It gives a hint about the shape of the answer, such as a sample email address or a date format, which goes away as soon as typing starts. It is no replacement for the label, because once the grey text is gone the person can no longer see what the field asked. Pale grey is also hard to read.'
 checks:
   - 'Every field with a placeholder also has a visible label.'

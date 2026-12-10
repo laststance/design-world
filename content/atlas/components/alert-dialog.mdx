@@ -59,8 +59,6 @@ notTheSameAs:
     difference: 'a message that is announced and stays beside the content with no buttons to answer; an alert dialog takes the page over and needs a reply'
   - entry: confirmation-dialog
     difference: 'the wording pattern of a question that names its consequence and a confirm verb; an alert dialog is the role and the behaviour, and also carries errors with one button'
-  - entry: toast
-    difference: 'a short message that fades by itself and blocks nothing; an alert dialog waits for an answer'
 usedFor: 'Editors and forms raise an alert dialog when something has gone wrong or is about to be lost and carrying on would be a mistake: a failed save, an expiring session, a draft about to be thrown away. A screen reader announces it at once, the page behind waits, and the reader answers first. It is kept for urgent moments, because a reader interrupted all day stops hearing the interruption.'
 checks:
   - 'The dialog has the role alertdialog with a title that names it and a description, and a screen reader says both as soon as it opens.'

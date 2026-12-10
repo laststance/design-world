@@ -1,0 +1,62 @@
+- main:
+  - heading "Workshop notices" [level=1]
+  - button "Refresh"
+  - paragraph: Pull the list down from its top with a finger or the mouse, and let go once it says Release to refresh. The Refresh button does the same.
+  - checkbox "Make the next refresh fail"
+  - text: Make the next refresh fail
+  - button "Start over"
+  - paragraph:
+    - text: "State:"
+    - strong: Resting
+  - status
+  - region "Workshop notices, pull down to refresh":
+    - list "Notices, newest first":
+      - listitem:
+        - paragraph: Saw bench booked for Thursday evening
+        - paragraph: Wood room, 09:40
+      - listitem:
+        - paragraph: New tin of wood glue in cupboard B
+        - paragraph: Stores, 09:12
+      - listitem:
+        - paragraph: Kiln firing moved to Saturday
+        - paragraph: Clay room, Yesterday
+      - listitem:
+        - paragraph: "Lost: a blue tape measure near the lathe"
+        - paragraph: Front desk, Yesterday
+      - listitem:
+        - paragraph: Sharpening session for chisels, all welcome
+        - paragraph: Wood room, Monday
+      - listitem:
+        - paragraph: Dust extractor filter replaced
+        - paragraph: Upkeep, Monday
+      - listitem:
+        - paragraph: Spare offcuts free to take from the rack
+        - paragraph: Stores, Sunday
+      - listitem:
+        - paragraph: Door code changes at the end of the month
+        - paragraph: Front desk, Saturday
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every phase of the board above, held still and named. Pull the list, press Refresh, or use the switch to make each one happen.
+    - list:
+      - listitem:
+        - heading "Resting" [level=3]
+        - paragraph: The list sits at its top with nothing above it; the Refresh button waits beside the title.
+      - listitem:
+        - heading "Pulling" [level=3]
+        - paragraph: The list follows the finger at half its travel; the arrow turns and says to pull further.
+      - listitem:
+        - heading "Ready to release" [level=3]
+        - paragraph: Past the threshold the arrow has turned fully and the words say that letting go will refresh.
+      - listitem:
+        - heading "Refreshing" [level=3]
+        - paragraph: The list holds at the threshold while the request runs; a second pull or press asks for nothing more.
+      - listitem:
+        - heading "Refreshed" [level=3]
+        - paragraph: The new notices stand at the top marked New, and the status line says how many came.
+      - listitem:
+        - heading "Nothing new" [level=3]
+        - paragraph: The list springs back unchanged, and the status line says that nothing came since the last refresh.
+      - listitem:
+        - heading "Failed, with Try again" [level=3]
+        - paragraph: The notices already there stay; a panel at the top says the refresh failed and offers one way to retry.

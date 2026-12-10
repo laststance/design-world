@@ -51,7 +51,11 @@ describedAsJa:
   - 違うパスワードの誤り
   - パスワードの後の二段階の符号
   - ログオンして自分の画面を見る
-notTheSameAs: []
+notTheSameAs:
+  - entry: accessible-authentication
+    difference: 'the requirement that a sign-in asks nobody to recall or solve something without help; a sign-in page is the page that must meet it'
+  - entry: one-time-code-input
+    difference: 'the field for a short code sent by text or e-mail, often a second step; a sign-in page asks first for the account and password'
 usedFor: 'A returning visitor meets this page when opening an account area, pressing Log in, or being sent back after a session ended. It asks who they are, so the site can show them their own data and keep everyone else out. Its job is protection with little friction: two labelled fields, one main button, and words that explain a wrong entry. Options for a forgotten password sit close by.'
 checks:
   - 'Both fields have visible labels tied to them.'
@@ -64,7 +68,7 @@ read:
     url: 'https://namethatui.com/web/sign-in-form'
     publisher: 'NameThatUI'
     kind: 'Glossary'
-    lookFor: 'the heading "Sign-in Form" and the text under it'
+    lookFor: 'the anatomy that names each part of the form, the autocomplete values for the account and password fields, and the code'
   - title: 'Login'
     url: 'https://en.wikipedia.org/wiki/Login'
     publisher: 'Wikipedia'
