@@ -13,6 +13,9 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import ts from 'typescript'
 import { expect, test } from 'vitest'
 
+import { decodePng } from '../lib/png-pixels.ts'
+import type { PngPixels } from '../lib/png-pixels.ts'
+
 /** Where the installed Blume's command line is. */
 const BLUME_CODE = new URL('../node_modules/blume/dist/cli/', import.meta.url)
 
@@ -68,6 +71,82 @@ test("Blume's social card description truncation cuts at the last whole word wit
   expect([...cut].length).toBeLessThanOrEqual(140)
   expect(shortKept).toBe('Short description.')
   expect(hardCut).toBe('AAAAAAAAA…')
+})
+
+/** What a test hands Blume's card renderer: the words and the colours of a card (`OgCardOptions` of `og/card.ts`). */
+interface CardOptions {
+  readonly title: string
+  readonly description: string
+  readonly logo: false
+  readonly palette: Readonly<
+    Record<'background' | 'foreground' | 'muted', string>
+  >
+}
+
+/**
+ * Finds the rightmost column of a drawn card that holds anything but the card's black ground.
+ *
+ * @param card - The card's pixels, three channels.
+ * @returns The column, from 0.
+ */
+function rightmostInkOf(card: PngPixels): number {
+  let rightmost = -1
+  // Each pixel, row by row; a pixel that is not black is ink
+  for (let pixel = 0; pixel < card.width * card.height; pixel += 1) {
+    const at = pixel * card.channels
+    const isInk =
+      (card.data[at] ?? 0) +
+        (card.data[at + 1] ?? 0) +
+        (card.data[at + 2] ?? 0) >
+      0
+    // The rightmost ink so far moves only to the right
+    if (isInk) {
+      rightmost = Math.max(rightmost, pixel % card.width)
+    }
+  }
+  return rightmost
+}
+
+// protects=every card sets its sentence at one measure (the review's pr564-vl-102: the cards of /decisions and of the
+// home page ran their two lines nearly the card's width, 62 characters, where a sentence of three lines balanced to about
+// 47); fails_when=a sentence of two lines runs past 680px from the card's left padding of 72; no_claim=the font of a
+// build's card, which is the site's Albert Sans where this draws Takumi's own
+test("Blume's social card sets every sentence at one measure: no line ends past 680px from the card's left padding, the long sentences of /decisions and of the home page included", async () => {
+  // Arrange
+  const card: {
+    renderOgImage: (options: CardOptions) => Promise<Uint8Array>
+  } = await import(BLUME_OG_CARD.href)
+  const palette = { background: '#000', foreground: '#fff', muted: '#a1a1a1' }
+  const sentences = {
+    decisions:
+      'Choices between variants of a pattern: each decision asks one question and says when to choose which. The newest come first.',
+    site: 'Interface patterns for developers who build UI with a coding agent: each entry names a pattern and says what it is used for.',
+    accordion:
+      'An accordion is a set of sections on one page, each opened and closed by its own heading button, so that a long page stays short until the reader opens what they need.',
+  }
+
+  // Act
+  const rightmost = await Promise.all(
+    Object.entries(sentences).map(async ([name, description]) => ({
+      name,
+      column: rightmostInkOf(
+        decodePng(
+          await card.renderOgImage({
+            title: 'Cards',
+            description,
+            logo: false,
+            palette,
+          }),
+        ),
+      ),
+    })),
+  )
+
+  // Assert
+  // Each sentence reaches past 472px (it was drawn, in lines of some length) and none past 752px
+  expect(
+    rightmost.filter(({ column }) => column <= 472 || column > 752),
+  ).toEqual([])
 })
 
 /**
