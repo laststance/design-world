@@ -733,23 +733,26 @@ async function copyIcons(page: Page): Promise<string> {
   })
 }
 
-/** What the page's "Copy page" button showed right after a click, once its icon cross-fade settled. */
+/** What the page's "Copy page" button showed right after a click, at the end of its icon cross-fade. */
 interface CopyConfirmation {
   /** The label text shown when `data-copy-state` changed (for example `'Copied!'`). */
   readonly label: string
   /** The button's `data-copy-state` attribute value when it changed (for example `'copied'`). */
   readonly state: string
-  /** The state and settled icon opacities (`state | copy icon | check`), read after transitions ended. */
+  /** The state and the icon opacities (`state | copy icon | check`) at the end of the cross-fade. */
   readonly icons: string
 }
 
 /**
  * Arms an in-page observer on a "Copy page" button before clicking it, so that the label, `data-copy-state` attribute
- * and settled icon cross-fade are captured directly in the browser as soon as Blume flashes "Copied!" without losing
- * Blume's 1.5 s confirmation window to sequential Playwright IPC round-trips.
+ * and the end of the icon cross-fade are read in the browser in the task in which Blume flashes "Copied!".
+ *
+ * The cross-fade is read at its end as its own timing says (each running transition is taken to its end, as
+ * `animation-end.ts` does), not after the frames that draw it: a loaded iPad drew those frames past Blume's 1.5 s
+ * hold, and the read found the button at rest again (#716).
  *
  * @param button - The "Copy page" button locator.
- * @returns A handle wrapping the promise that resolves once the copy state appears and its icon transitions settle.
+ * @returns A handle wrapping the promise that resolves once the copy state appears, with the icons at the cross-fade's end.
  */
 async function armCopyConfirmation(
   button: Locator,
@@ -771,86 +774,53 @@ async function armCopyConfirmation(
         getComputedStyle(check).opacity,
       ].join(' | ')
     }
-    const nextFrame = async (): Promise<void> =>
-      new Promise<void>((resolve) => {
-        requestAnimationFrame(() => {
-          resolve()
-        })
-      })
-    const activeTransitions = (): Animation[] =>
-      [element, copyIcon, check]
+    const endTheCrossFade = (): void => {
+      // Asking for the animations makes the page resolve its style, which starts the cross-fade the state just caused;
+      // the button's own colour transition (the doc rail's hover) is taken to its end with the icons'
+      for (const animation of [element, copyIcon, check]
         .filter((target): target is Element => target !== null)
-        .flatMap((target) => target.getAnimations())
-        .filter((animation) => animation.playState !== 'finished')
-    const settleStep = async (): Promise<boolean> => {
-      const active = activeTransitions()
-      // Jump straight to when running transitions settle instead of polling every frame
-      if (active.length > 0) {
-        await Promise.allSettled(
-          active.map(async (animation) => animation.finished),
-        )
-        return false
-      }
-      return true
-    }
-    const waitUntilSettled = async (): Promise<string> => {
-      let previous = ''
-      // Wait until transitions on the button (doc-rail hover colour) and both icons have ended and two consecutive
-      // frames agree: in WebKit, a colour transition on the button restarts transitions on the `<use>` copy icon
-      // across frames and can leave one frame between cancel and restart with an empty animation list
-      for (let pass = 0; pass < 60; pass += 1) {
-        const current = readIcons()
-        const isIdle = await settleStep()
-        // Stop once no transition is active and the computed opacities did not change since the previous frame
-        if (isIdle && current === previous) {
-          return current
+        .flatMap((target) => target.getAnimations())) {
+        // Only a running transition has an end to go to: a paused one stays where it stands, and the read shows it
+        if (animation.playState === 'running') {
+          animation.finish()
         }
-        previous = current
-        await nextFrame()
       }
-      return readIcons()
     }
-    const waitForStateChange = async (): Promise<{
-      label: string
-      state: string
-    }> =>
-      new Promise((resolve) => {
-        const finish = (): void => {
-          observer.disconnect()
-          clearTimeout(giveUp)
-          resolve({
-            label: readLabel(),
-            state: element.getAttribute('data-copy-state') ?? 'at rest',
-          })
+    const done = new Promise<CopyConfirmation>((resolve) => {
+      const finish = (): void => {
+        observer.disconnect()
+        clearTimeout(giveUp)
+        endTheCrossFade()
+        resolve({
+          label: readLabel(),
+          state: element.getAttribute('data-copy-state') ?? 'at rest',
+          icons: readIcons(),
+        })
+      }
+      const observer = new MutationObserver(() => {
+        // Resolve on the first transition into a copy outcome (`copied` or `failed`)
+        if (element.hasAttribute('data-copy-state')) {
+          finish()
         }
-        const observer = new MutationObserver(() => {
-          // Resolve on the first transition into a copy outcome (`copied` or `failed`)
-          if (element.hasAttribute('data-copy-state')) {
-            finish()
-          }
-        })
-        // Bound the wait so a broken copy button fails cleanly instead of hanging the test
-        const giveUp = setTimeout(finish, 5_000)
-        observer.observe(element, {
-          attributes: true,
-          attributeFilter: ['data-copy-state'],
-        })
       })
-    const done = waitForStateChange().then(async ({ label, state }) => ({
-      label,
-      state,
-      icons: await waitUntilSettled(),
-    }))
+      // Bound the wait so a broken copy button fails cleanly instead of hanging the test
+      const giveUp = setTimeout(finish, 5_000)
+      observer.observe(element, {
+        attributes: true,
+        attributeFilter: ['data-copy-state'],
+      })
+    })
     return { done }
   })
 }
 
 /**
  * Clicks a "Copy page" button while an in-page observer watches its `data-copy-state` attribute and icon transitions,
- * returning the observed label, state and settled icons before Blume's 1.5 s confirmation flash resets.
+ * returning the observed label, state and the icons at the end of their cross-fade, read in the task in which Blume
+ * flashes "Copied!", before its 1.5 s hold can end.
  *
  * @param button - The "Copy page" button locator.
- * @returns The label, `data-copy-state` value and settled icon opacities captured after the click.
+ * @returns The label, `data-copy-state` value and icon opacities at the end of the cross-fade.
  */
 async function clickAndObserveCopy(button: Locator): Promise<CopyConfirmation> {
   const watcher = await armCopyConfirmation(button)

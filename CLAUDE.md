@@ -902,6 +902,14 @@ no-preference`.
   with a message it does not wait for and a key pressed at once can reach the browser first; a test that only asks whether each target is enough measures with
   `stopWhenEnough`; and a sweep that runs near the test's limit of 30 s is cut into parts, each a test of its own
   (`header-clearance.spec.ts`).
+- What a loaded runner does to a read of a state that does not last (#716): a state the page leaves on a timer (Blume's
+  "Copied!", a loop's phase) is read in the task that brings it, its transitions taken to their end (`finish()`), or on
+  a clock held from before the page opens (`page.clock.install` and `pauseAt` before `goto`: a specimen then shows only
+  once the clock is turned past React's Suspense reveal, 304 ms, `found-overlays.spec.ts`); a sampler of frames also
+  reads at each change of the markup, which no stall skips, and proves its reach by the states it saw, never by a count
+  of frames; a transition is noted by asking for the animations when the change that starts it is made, never by waiting
+  a time for `transitionrun`; and a key to a menu waits for the focus that the menu moves at its next frame (Base UI's
+  `enqueueFocus`).
 - Use `test`, never `it`. Name each test by observable behaviour. Arrange, Act, Assert, with those three comments.
   Hard-code expected values. Prefer descriptive, repeated setup over shared helpers. Use `toBeVisible()` for what is
   on screen.

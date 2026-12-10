@@ -1416,15 +1416,27 @@ test.describe(
         await openNineTabs(page, NINE_TABS_ENTRY)
         const result = await page.evaluate(async () => {
           const list = document.querySelector('[role="tablist"]')
-          const frame = list?.parentElement
-          const started: string[] = []
-          // A transition that starts on the row (its two fades) or on a step is told here, at its start
-          frame?.addEventListener('transitionrun', (event) => {
-            const where = event.target instanceof Element ? event.target : null
-            started.push(
-              `${where?.className.split(' ')[0] ?? ''}${event.pseudoElement} ${event.propertyName}`,
-            )
-          })
+          const frame = list?.parentElement ?? document.body
+          const runningBefore = new Set(document.getAnimations())
+          const started = new Set<string>()
+          // A change of the row's markup starts its transitions when the page resolves its style, which asking for the
+          // animations makes it do at once: each is noted at its first moment, however late a loaded engine draws (#716)
+          const noteTransitions = (): void => {
+            // Each transition of the row (its two fades) or of a step that the scroll started
+            for (const animation of frame.getAnimations({ subtree: true })) {
+              const effect = animation.effect
+              // Only a transition that began after the scroll, on an element of the row or one of its pseudo-elements
+              if (
+                animation instanceof CSSTransition &&
+                !runningBefore.has(animation) &&
+                effect instanceof KeyframeEffect
+              ) {
+                started.add(
+                  `${effect.target?.getAttribute('class')?.split(' ')[0] ?? ''}${effect.pseudoElement ?? ''} ${animation.transitionProperty}`,
+                )
+              }
+            }
+          }
           const durations = [
             getComputedStyle(list ?? document.body, '::before')
               .transitionDuration,
@@ -1435,11 +1447,30 @@ test.describe(
                 document.body,
             ).transitionDuration.split(', ')[0] ?? '',
           ]
+          // The row marks that its start holds tabs out of sight when its scroll reaches it, which brings the earlier step in
+          const isMarked = new Promise<void>((resolve) => {
+            const observer = new MutationObserver(() => {
+              noteTransitions()
+              // The mark is the row's own word that the scroll has reached it
+              if (list?.hasAttribute('data-more-before') === true) {
+                observer.disconnect()
+                resolve()
+              }
+            })
+            observer.observe(frame, {
+              attributes: true,
+              characterData: true,
+              childList: true,
+              subtree: true,
+            })
+          })
           // The row scrolls to its middle: the earlier step and the start's fade come in
           list?.scrollTo({ left: 400, behavior: 'instant' })
-          await new Promise((resolve) => setTimeout(resolve, 400))
+          await isMarked
+          // The fades follow the row's scroll timeline, which the browser moves on before the frame's callbacks
+          await new Promise((resolve) => requestAnimationFrame(resolve))
           return {
-            started,
+            started: [...started],
             durations,
             fades: [
               getComputedStyle(list ?? document.body, '::before').opacity,

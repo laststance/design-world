@@ -757,7 +757,13 @@ test('sort menu: the keyboard opens the menu, moves through both groups and Esca
   await page.keyboard.press('ArrowDown')
   const menu = page.locator('main [role="menu"]')
   await expect(menu).toBeVisible()
+  // Each key waits for the menu to have moved the focus, which it does at the next frame: a key pressed before that
+  // frame reached the item the focus was still on (#716)
+  await expect(menu.getByRole('menuitemradio', { name: 'Name' })).toBeFocused()
   await page.keyboard.press('End')
+  await expect(
+    menu.getByRole('menuitemradio', { name: 'Descending' }),
+  ).toBeFocused()
   await page.keyboard.press('Space')
   await page.keyboard.press('Escape')
 

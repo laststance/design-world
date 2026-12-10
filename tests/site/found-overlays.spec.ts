@@ -158,10 +158,16 @@ async function openOnPhone(
  *
  * @param page - The page, in the state to check.
  * @param state - The name of the state, which every line starts with.
+ * @param options - `isClockHeld`: the page's clock is held by the test, so a state that the page's own timers would leave
+ *   is read as it stands ({@link axeResultsOf}).
  * @returns `<state>: <rule id>, <how many elements>` for each violation; none when axe finds nothing.
  */
-async function violationsIn(page: Page, state: string): Promise<string[]> {
-  const results = await axeResultsOf(page)
+async function violationsIn(
+  page: Page,
+  state: string,
+  options: { readonly isClockHeld?: boolean } = {},
+): Promise<string[]> {
+  const results = await axeResultsOf(page, options)
   return results.violations.map(
     (violation) =>
       `${state}: ${violation.id} (${String(violation.nodes.length)} elements)`,
@@ -990,22 +996,37 @@ test.describe('the reconnect overlay, Offline indicator', () => {
   }) => {
     // Arrange
     await page.setViewportSize({ width: 1280, height: 900 })
-    await openSpecimen(page, ADDRESS)
+    // The page's clock is held from its first moment: the loop steps from Disconnected to Connecting by itself 1.5 s
+    // after it starts, and a loaded engine took longer than that to show the specimen, so a pause came after the step
+    // and left "Try again now" disabled (a try is under way, #716)
+    await page.clock.install()
+    await page.clock.pauseAt(Date.now() + 1_000)
+    await page.goto(ADDRESS)
+    const disconnected = page.getByText('Disconnected').first()
+    // React reveals the specimen from its Suspense boundary on a timer (304 ms of the clock, measured), which a held
+    // clock fires only as far as it is turned: a frame's 16 ms at a time until the specimen shows, so that its loop is
+    // never turned as far as its first step
+    while (!(await disconnected.isVisible())) {
+      await page.clock.runFor(16)
+    }
     const found: string[] = []
 
     // Act
-    await expect(page.getByText('Disconnected').first()).toBeVisible()
-    // The loop is stopped before anything slow: it steps from Disconnected to Connecting by itself 1.5 s after it starts,
-    // and a scan by axe takes longer than that on a phone's engine, which left "Try again now" disabled (a try is under way)
     await page.getByRole('button', { name: 'Pause the loop' }).click()
-    found.push(...(await violationsIn(page, 'disconnected')))
+    found.push(
+      ...(await violationsIn(page, 'disconnected', { isClockHeld: true })),
+    )
     await page.getByRole('button', { name: 'Try again now' }).click()
     await expect(page.getByText('Connecting…').first()).toBeVisible()
-    found.push(...(await violationsIn(page, 'connecting')))
+    found.push(
+      ...(await violationsIn(page, 'connecting', { isClockHeld: true })),
+    )
     const blur = await page.evaluate(() => {
       const overlay = document.querySelector('[data-phase]')
       return overlay === null ? '' : getComputedStyle(overlay).backdropFilter
     })
+    // The loop runs on the machine's own clock again, to Connected
+    await page.clock.resume()
     await page.getByRole('button', { name: 'Play the loop' }).click()
 
     // Assert
