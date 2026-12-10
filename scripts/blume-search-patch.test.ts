@@ -843,6 +843,38 @@ test("Blume's search puts a name typed alone in tiers (the page it names, a page
   })
 })
 
+test("Blume's search offers a question that found nothing spelt as the pages' names spell it, a word of five letters or more that no page holds replaced by the nearest name within two edits, and ranks nothing by it", () => {
+  // Arrange
+  const index = readFileSync(BLUME_SEARCH_INDEX, 'utf8')
+  const result = readFileSync(BLUME_SEARCH_MARKS, 'utf8')
+
+  // Act
+  const reading = {
+    suggestsTheSpelling: index.includes(
+      'export const suggestSpelling = (db: AnyOrama, query: string): string | undefined => {',
+    ),
+    readsWordsOfFiveLetters: index.includes('const MISSPELT_WORD_LETTERS = 5;'),
+    allowsTwoEdits: index.includes('const MISSPELT_WORD_EDITS = 2;'),
+    countsASwapAsOneEdit: index.includes(
+      'edits = Math.min(edits, (beforePrevious[column - 2] ?? tooFar) + 1);',
+    ),
+    asksOnlyWhenNoPageMatched: result.includes(
+      'const suggestion = docs.length === 0 ? suggest?.() : undefined;',
+    ),
+    givesTheSuggestion: result.includes('  suggestion?: string;'),
+  }
+
+  // Assert
+  expect(reading).toEqual({
+    suggestsTheSpelling: true,
+    readsWordsOfFiveLetters: true,
+    allowsTwoEdits: true,
+    countsASwapAsOneEdit: true,
+    asksOnlyWhenNoPageMatched: true,
+    givesTheSuggestion: true,
+  })
+})
+
 /** The installed Blume's Latin folding, which the index and the dialog's marks both read. */
 const BLUME_SEARCH_FOLD = new URL(
   '../node_modules/blume/src/search/fold.ts',
