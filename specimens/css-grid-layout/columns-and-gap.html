@@ -138,7 +138,9 @@
     </div>
     <p class="note">
       Each page holds two tiles of every kind, so no filter leaves a page empty.
-      The filter hides tiles and the grid closes the gaps they leave.
+      The filter hides tiles: the shown ones close up at the front of the grid,
+      and the hidden ones keep their cells at its end, so the grid keeps its
+      height.
     </p>
   </section>
   <div class="trio">
@@ -476,13 +478,21 @@
   .sp .t.ntc span {
     background: #c8b6ff;
   }
+  /* A page holds six tiles: the tiles of the other pages leave the grid, and every page fills the same rows */
   .sp:has(#p-1:checked) .t:not(.p1),
   .sp:has(#p-2:checked) .t:not(.p2),
-  .sp:has(#p-3:checked) .t:not(.p3),
+  .sp:has(#p-3:checked) .t:not(.p3) {
+    display: none;
+  }
+  /* A filter hides the page's other tiles but keeps their cells: they go to the end of the grid unseen, so the shown
+     tiles close up at the front and the grid keeps the height of its six tiles. The Filter row under the grid then stays
+     under the pointer; a tile that left the grid took a row with it and moved the pressed chip 72px up (DESIGN.md, "A
+     press moves nothing under the pointer"; pr566-dr-101) */
   .sp:has(#f-boat:checked) .t:not(.boat),
   .sp:has(#f-pier:checked) .t:not(.pier),
   .sp:has(#f-note:checked) .t:not(.ntc) {
-    display: none;
+    visibility: hidden;
+    order: 1;
   }
   @container (max-width: 30rem) {
     .sp .gr {

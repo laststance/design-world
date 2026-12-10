@@ -1409,22 +1409,29 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   A sentence that a press only shows ("In a real page the file starts downloading here") has its room from the first
   frame and comes by `opacity` and `visibility` (a hidden one is out of the page's tree); it never goes from
   `display: none` to `block`, which pushed the text below it 26 to 91px down on four confirmation pages, and, on a card
-  that the window centres, moved the pressed pill itself.
+  that the window centres, moved the pressed pill itself. A filter whose chips stand under the items it hides keeps the
+  items' room: a hidden item keeps its cell at the end of the grid (`visibility: hidden; order: 1`), so that the shown
+  ones close up at the front and the grid keeps its height; the CSS grid specimen's tiles left the grid with
+  `display: none`, the grid lost a row and the pressed Filter chip went 72px up from under the pointer (the review of
+  #566, `pr566-dr-101`, `pr566-mi-102`). `tests/site/specimen-presses.spec.ts` presses such a chip: a check box or radio
+  that a static specimen hides (`.sp input.vh`) is pressed through the label that draws it.
 - **Room held for a press is a place the layout already has, never a blank band at rest** (the audit of version 1, issue
   #504). The room that keeps a press from moving the page showed as empty space at rest on two specimens: the chat
   launcher's page held 31rem for its open panel, most of it empty, with the tile at the fold and "Save my list" out of
   the still; each row of the inline edit kept a phone's 96px under a value of 44px. The opened part stands where the
   layout has room already: over the page's own content (the launcher's panel lies over the page's body, and the page is
   as tall as the panel needs above the tile, 23.5rem, and no taller), or in the line of what it replaces (the inline
-  edit's Save and Cancel stand beside the input at every width, a check and a cross on a phone that name themselves in
-  words to assistive technology, so that the open value is as tall as the read view and the hint under it stays). A part
-  that changes after it opens keeps its height: the launcher's answer takes the place of the line under its heading, so
-  that a chosen question stays under the pointer. Held room never parts words from what they belong to: a line whose
-  room is wider than its words at rest starts where they start, beside what it speaks of, and the room stretches after
-  them. The catalogue's count stood at the end of a `justify-between` title row in a box held for its longest press
-  sentence, so "112 connectors" floated 528px from "Connectors" at 1280px (`pr563-dr-107`, `pr563-wd-105`,
-  `pr563-mi-106`); it follows the heading 16px after it now, and stands right under it on a phone. Test:
-  `tests/site/held-room.spec.ts`, at 342, 390, 768 and 1280px, and the count in `tests/site/found-layout.spec.ts`.
+  edit's Save and Cancel stand beside the input at every width, a check and a cross of one set and one stroke on a
+  phone (`CheckIcon` and `CrossMarkIcon` of `specimens/shared/popup-icons.tsx`; `pr566-mi-104` found a bolder cross of
+  another set) that name themselves in words to assistive technology, so that the open value is as tall as the read
+  view and the hint under it stays). A part that changes after it opens keeps its height: the launcher's answer takes
+  the place of the line under its heading, so that a chosen question stays under the pointer. Held room never parts
+  words from what they belong to: a line whose room is wider than its words at rest starts where they start, beside
+  what it speaks of, and the room stretches after them. The catalogue's count stood at the end of a `justify-between`
+  title row in a box held for its longest press sentence, so "112 connectors" floated 528px from "Connectors" at 1280px
+  (`pr563-dr-107`, `pr563-wd-105`, `pr563-mi-106`); it follows the heading 16px after it now, and stands right under
+  it on a phone. Test: `tests/site/held-room.spec.ts`, at 342, 390, 768 and 1280px, and the count in
+  `tests/site/found-layout.spec.ts`.
 - **A line that a press writes, and a row that a press moves, keep their room from the start** (the review of #266 and
   #218, `pr266-mi-1`, `pr266-mi-2`). A status line that is empty at rest and takes a sentence at the first press, an error
   line that appears under a box, and a row that leaves one list for another (a workspace to the trash and back) all push
@@ -1436,7 +1443,15 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   together whichever way the rows are shared: each workspace keeps its place in the list while it is in the trash, empty and
   dashed, and the trash holds the room of four rows (`PLACE_CLASS`, `TRASH_CLASS`, `specimens/toast/undo-class-names.ts`).
   The sentences are
-  read from the model, never typed a second time.
+  read from the model, never typed a second time. A value that opens in place (the inline edit) draws nothing between
+  its input and the hint under it: an error takes the hint's place, over a reserve of every error the value can have
+  (`ReservedLines`, the hint and the error in one cell); a save says itself once, by a spinner in Save where its check
+  stands and by the status line, never by a second "Saving…" under the input; and the status line keeps the room of its
+  longest sentence (`ReservedNote`). Before, the saving line and the error line came between the input and the hint and
+  the status line wrapped to two lines on a phone, so the rows below dropped 16 to 46px on every open, save and error
+  (the review of #566, `pr566-dr-107`, `pr566-vl-101`, `pr566-wd-105`, `pr566-mi-101`, `pr566-mi-103`). Test:
+  `tests/site/held-room.spec.ts` reads where the next row stands after each step of an edit (open, an empty name's
+  error, cancel, saving, saved) at 342, 390, 768 and 1280px.
   A sentence built from a count and a name keeps a copy for each name at the widest count (figures of one width,
   `tabular-nums`, only narrow with fewer digits): one guessed sentence is no reserve. The catalogue's status kept "32
   connectors. Pressed Juniper Terminal; ...", and a press of Amber Counter wrote a second line at 768px and pushed the
@@ -1800,8 +1815,10 @@ top: Npx` where it stood lower), or is a block of its own (`flex w-fit`, `block 
   link in an `inert` part are left alone. `tests/site/specimen-presses.spec.ts` presses every shown `a[href^="#"]`, each
   brought to the window's middle first, by a mouse at 1280 and by a finger at 390, and wants the link within 40px of
   where it was 100ms after the press. It presses every shown button, `[role=button]`, summary and field the same way on
-  one load of the page (each is numbered first, so that a removed one does not shift the others; a control that an
-  earlier press took away or covered, the Delete of a dialog that Cancel closed, is pressed on a fresh load; a field
+  one load of the page (a hidden check box or radio through the label that draws it, as a reader presses the chip, and
+  a check box or radio is put back as it was once its press is read, so that each choice is judged on the choices the
+  page arrived with and not on those of the presses before it; each is numbered first, so that a removed one does not
+  shift the others; a control that an earlier press took away or covered, the Delete of a dialog that Cancel closed, is pressed on a fresh load; a field
   whose label says "Type <the words> to" is filled first, so that the control it keeps off is pressed on), and wants the pressed
   control within 40px of where it was and, past 8px, still holding the point of the press (a Delete that a line above
   moved by 23px is no longer under the pointer), the window to stay within 40px when the control is gone, and no other
@@ -1809,7 +1826,8 @@ top: Npx` where it stood lower), or is a block of its own (`flex w-fit`, `block 
   controls that stand on arrival: the items of a menu and the buttons of a dialog that a press brings are pressed only
   when the page arrives with them. The proofs are small pages built with `setContent`, each wrong in one way (a link to
   a far place, a line inserted above a button, a press that sends the focus to a far field, a Remove that slides the
-  next Remove under the pointer, a gate that keeps a button off) beside a page that is right.
+  next Remove under the pointer, a gate that keeps a button off, a chip of a hidden radio whose press hides the items
+  above it) beside a page that is right.
 
 ### Motion and place in a specimen
 

@@ -1,6 +1,12 @@
 import { expect, test } from 'vitest'
 
-import { editReducer, initialEditState, judgeDraft } from './edit-model.ts'
+import {
+  editReducer,
+  errorSentencesOf,
+  initialEditState,
+  judgeDraft,
+  statusSentencesOf,
+} from './edit-model.ts'
 
 const REQUIRED_RULES = { isRequired: true, maxLength: 20, noun: 'project name' }
 const OPTIONAL_RULES = { isRequired: false, maxLength: 20, noun: 'note' }
@@ -26,7 +32,58 @@ test('refuses an empty draft where a value is required and a draft past the leng
   ])
 })
 
-test('opens the input with the saved value as the draft and says which keys save and cancel', () => {
+test('lists every error the judge can say of a value, so that the line under the input keeps the room of the longest', () => {
+  // Arrange
+  const rules = [REQUIRED_RULES, OPTIONAL_RULES]
+
+  // Act
+  const sentences = rules.map((rule) => errorSentencesOf(rule))
+
+  // Assert
+  expect(sentences).toEqual([
+    [
+      'Enter a project name. It cannot be empty.',
+      'Keep the project name to 20 characters or fewer.',
+    ],
+    ['Keep the note to 20 characters or fewer.'],
+  ])
+})
+
+test('lists every sentence the status line says, and every step of the reducer writes one of them', () => {
+  // Arrange
+  const sentences = Object.values(statusSentencesOf('project name'))
+  const start = initialEditState('Harbour Cup', 'project name')
+  const editing = editReducer(start, { type: 'begin' }, REQUIRED_RULES)
+  const typed = editReducer(
+    editing,
+    { type: 'change', draft: 'Harbour Cup 2027' },
+    REQUIRED_RULES,
+  )
+
+  // Act
+  const saving = editReducer(typed, { type: 'commit' }, REQUIRED_RULES)
+  const messages = [
+    start.message,
+    editing.message,
+    editReducer(editing, { type: 'commit' }, REQUIRED_RULES).message,
+    saving.message,
+    editReducer(typed, { type: 'cancel' }, REQUIRED_RULES).message,
+    editReducer(saving, { type: 'save-finished' }, REQUIRED_RULES).message,
+  ]
+
+  // Assert
+  expect(sentences).toEqual([
+    'Showing the project name.',
+    'Editing the project name.',
+    'No change to the project name.',
+    'Saving…',
+    'Edit cancelled. Nothing changed.',
+    'The project name is saved.',
+  ])
+  expect(messages).toEqual(sentences)
+})
+
+test('opens the input with the saved value as the draft and says the value is being edited', () => {
   // Arrange
   const state = initialEditState('Harbour Cup', 'project name')
 
@@ -36,9 +93,7 @@ test('opens the input with the saved value as the draft and says which keys save
   // Assert
   expect(editing.phase).toBe('editing')
   expect(editing.draft).toBe('Harbour Cup')
-  expect(editing.message).toBe(
-    'Editing the project name. Enter saves, Escape cancels.',
-  )
+  expect(editing.message).toBe('Editing the project name.')
 })
 
 test('keeps a wrong draft open with its error, and takes the error away when the reader types again', () => {
@@ -65,6 +120,7 @@ test('keeps a wrong draft open with its error, and takes the error away when the
   // Assert
   expect(committed.phase).toBe('editing')
   expect(committed.error).toBe('Enter a project name. It cannot be empty.')
+  expect(committed.message).toBe('Editing the project name.')
   expect(typedAgain.error).toBeNull()
 })
 
@@ -135,9 +191,7 @@ test('throws the draft away on cancel, and ignores a cancel or a commit when no 
   // Assert
   expect(cancelled.phase).toBe('reading')
   expect(cancelled.draft).toBe('Harbour Cup')
-  expect(cancelled.message).toBe(
-    'Edit cancelled. The project name is unchanged.',
-  )
+  expect(cancelled.message).toBe('Edit cancelled. Nothing changed.')
   expect(cancelWhileReading).toBe(state)
   expect(commitWhileReading).toBe(state)
 })
