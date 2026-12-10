@@ -126,6 +126,7 @@
     "specimens/pop-up-button/SortMenu.tsx",
     "specimens/dropdown-menu/FileActions.tsx",
     "specimens/pull-down-button/NewMenu.tsx",
+    "specimens/pull-to-refresh/PullToRefresh.tsx",
     "specimens/account-menu/TopBar.tsx",
     "specimens/chip/RecipeChips.tsx",
     "specimens/property-filter/FormAndQueryLine.tsx",
