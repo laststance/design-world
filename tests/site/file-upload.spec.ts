@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test'
 import type { JSHandle, Locator, Page } from '@playwright/test'
 
 import { axeResultsOf } from './axe-results.ts'
+import { holdFilePickers } from './file-pickers.ts'
 import { hitAreaOf, measureHitAreas } from './hit-area.ts'
 import { pressTab, pressTabToControl } from './tab-key.ts'
 
@@ -383,6 +384,7 @@ test('a keyboard alone reaches the file input first and opens the picker with En
 }) => {
   // Arrange
   await page.setViewportSize({ width: 1280, height: 800 })
+  const nextPicker = holdFilePickers(page)
   await openUpload(page)
   const input = page.getByLabel('Choose files')
 
@@ -391,10 +393,8 @@ test('a keyboard alone reaches the file input first and opens the picker with En
   const inputHadFocus = await input.evaluate(
     (element) => element === document.activeElement,
   )
-  const [chooser] = await Promise.all([
-    page.waitForEvent('filechooser'),
-    page.keyboard.press('Enter'),
-  ])
+  await page.keyboard.press('Enter')
+  const chooser = await nextPicker()
   await chooser.setFiles([sampleFile('a.png', 'image/png')])
 
   // Assert
@@ -402,21 +402,22 @@ test('a keyboard alone reaches the file input first and opens the picker with En
   await expect(page.getByRole('status')).toHaveText('Chose a.png. Uploading.')
 })
 
-// One picker for each test: Playwright's Firefox, when a test opens a second picker after it answered the first, now and
-// then takes the key's click and opens none, with the input focused and enabled and nothing else different on the page
+// One picker for each test, held from before the page loads (`holdFilePickers`). Playwright turns its hold of a picker on
+// with a message it does not wait for: a picker asked for in the same breath as the key, or a second one after the first
+// (which turned the hold off and on again), let the key reach the browser first now and then, and the browser's own
+// picker, cancelled at once, was no picker to the test, with the input focused and enabled (#622, #642)
 test('a keyboard alone opens the picker of the focused file input with Space', async ({
   page,
 }) => {
   // Arrange
   await page.setViewportSize({ width: 1280, height: 800 })
+  const nextPicker = holdFilePickers(page)
   await openUpload(page)
   await pressTabToControl(page)
 
   // Act
-  const [chooser] = await Promise.all([
-    page.waitForEvent('filechooser'),
-    page.keyboard.press('Space'),
-  ])
+  await page.keyboard.press('Space')
+  const chooser = await nextPicker()
   await chooser.setFiles([sampleFile('b.png', 'image/png')])
 
   // Assert
@@ -994,14 +995,13 @@ test.describe('with a touch screen', () => {
     page,
   }) => {
     // Arrange
+    const nextPicker = holdFilePickers(page)
     await openUpload(page)
     const label = page.locator('label', { hasText: 'Choose files' })
 
     // Act
-    const [chooser] = await Promise.all([
-      page.waitForEvent('filechooser'),
-      label.tap(),
-    ])
+    await label.tap()
+    const chooser = await nextPicker()
     await chooser.setFiles([
       sampleFile('a.png', 'image/png'),
       sampleFile('b.png', 'image/png'),

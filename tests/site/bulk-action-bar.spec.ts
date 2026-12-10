@@ -703,7 +703,11 @@ for (const { label, reducedMotion } of [
         page,
       }) => {
         // Arrange
+        // The bar leaves on a timer of 150 ms, which the test holds and turns: read on the wall's clock, the exit ended
+        // between two reads of a loaded runner, and the bar was gone before its `inert` was read (#637)
+        await page.clock.install()
         const bar = await openWithBar(page)
+        await page.clock.pauseAt(Date.now() + 1_000)
 
         // Act
         await page.keyboard.press('Escape')
@@ -711,6 +715,7 @@ for (const { label, reducedMotion } of [
         // Assert
         await expect(bar).toHaveAttribute('data-leaving', '')
         await expect(bar).toHaveAttribute('inert', '')
+        await page.clock.runFor(150)
         await expect(bar).toHaveCount(0)
       })
 

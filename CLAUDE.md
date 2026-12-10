@@ -349,8 +349,8 @@ A reference site about interface design for developers who build UI with a codin
   Chromium project) and Walk beside the quick checks, and merges only when every job of its CI is green and its diff is
   read. A branch rule on `main` holds it: the checks of the table in `PR_CYCLE.md`, step 4 (`README.md` holds the same
   table, and `ci-workflows.test.ts` holds both to the workflows' job names), the branch up to date with `main`, and no
-  bypass for an administrator. A required job renamed, added or removed changes both tables and the rule (step 4 says
-  in which order). No check is removed or weakened, and `main` must be all green when a version is tagged
+  bypass for an administrator; it is on since 2026-12-11 00:35 JST. A required job renamed, added or removed changes
+  both tables and the rule (step 4 says in which order). No check is removed or weakened, and `main` must be all green when a version is tagged
   (`pnpm qa:release`), the daily run of E2E's five projects among them.
 - Nobody answers a question in any of the three skills: take the recommended option, write the choice down, and never
   take a destructive or irreversible option on your own.
@@ -794,10 +794,17 @@ no-preference`.
   (`playwright.config.ts`, specs in `tests/site/`). One project: `pnpm test:e2e:built --project=firefox` (after the
   builds). CI (`.github/workflows/e2e.yml`: Chromium alone on every pull request to `main` and every push to it, all five
   projects on a daily schedule and on demand, each kind of run in a concurrency group of its own) makes the builds once
-  in a `build` job (named `E2E build`), then runs each project as a matrix of jobs of about ten minutes
-  (`fail-fast: false`, one blob report for each): the shard reporter (`tests/site/shard-reporter.ts`) deals the
-  project's tests out to its jobs one by one (`E2E_SHARD=3/13`), and a slower build asks for more jobs of a project
-  (raise its `total`, add its jobs), never for a longer limit. A `report` job merges the blobs into one HTML report and
+  in a `build` job (named `E2E build`), then runs each project as a matrix of jobs (`fail-fast: false`, one blob report
+  for each): the shard reporter (`tests/site/shard-reporter.ts`) deals the project's tests out to its jobs one by one
+  (`E2E_SHARD=3/13`), and a slower build asks for more jobs of a project (raise its `total`, add its jobs), never for a
+  longer limit (20 minutes). The Chromium project runs in 36 jobs, which start beside a pull request's 26 other jobs
+  within the 60 the account runs at once (GitHub Team since 2026-12-10; 20 under GitHub Free), each of 2
+  workers on the runner's 4 cores (`E2E_WORKERS: '2'`, which `workers` of `playwright.config.ts` reads; 4 workers
+  failed six tests on their own time limits and wall-clock windows and 3 failed one, #637), and
+  installs Chromium's headless shell alone (`playwright install --only-shell`): a test never names a `channel` or runs
+  headed, which would need the full browser (`ci-workflows.test.ts`). The other four projects take 2 workers, half the
+  cores, and keep their numbers of jobs (#624). README, "How the run is split", holds
+  the measurement (issue #621). A `report` job merges the blobs into one HTML report and
   fails the run when the build or a job failed or was called off: it is the check `Report` that the branch rule of
   `main` requires for the whole workflow. The scripts clear `SITE_URL` and `VERCEL` for every build the tests
   read, which would otherwise give the files a host's addresses (`package-scripts.test.ts`). The build is served by
@@ -816,6 +823,9 @@ no-preference`.
     rests, by rules that need no model: the page, its stage, its Used for and its history entry agree with its
     address, and a page whose address has no stage holds no part of one (`addressViolations`, `STAGE_PARTS`).
   - The walker counts a key only as the browser delivers it (`walk-page.ts`, `walkKeyNoted`).
+  - The walker reads a variant's file with `Connection: close` (`READ_ONCE` of `walk-page.ts`): Playwright keeps an idle
+    connection for ever, `blume preview` closes it after 6 s, and the read of `cross.spec.ts`'s next burst met
+    `read ECONNRESET` when it came as the server closed it (#569).
   - `rules.spec.ts` builds pages that are wrong in one way each and expects the walker to report them.
     `stillness.spec.ts` holds the walker's own waits. `press.spec.ts` and `moves.spec.ts` hold what must be true in the
     three engines and is no walk.
@@ -854,6 +864,15 @@ no-preference`.
   time (`page.clock.pauseAt`, `runFor`); a press that must fall in a run that is going holds the run part way in the task of
   its first press; `tests/site/animation-end.ts` judges an animation by its own timing. A test of the layout for a mouse
   (a tooltip that a hover brings) carries `@desktop`, and what a touch screen must hold stays in a test of its own.
+- What a loaded runner does to a test's own actions (#622, #637): a press aimed at a part that is still growing in waits
+  for its own animations to end (`settled` of `menu-bar-extra.spec.ts`), since Playwright's stable box passes on a runner
+  that stalls and the press lands beside the part; a drag is judged by where it is let go, never by its speed, since its
+  moves come as fast as the runner sends them (a sheet let go nearer its half height rightly stays there); a file picker
+  is held from before the page loads by one listener for the whole test (`holdFilePickers` of `tests/site/file-pickers.ts`;
+  `file-picker-holds.test.ts` fails on a spec that asks for a picker any other way), since Playwright turns its hold on
+  with a message it does not wait for and a key pressed at once can reach the browser first; a test that only asks whether each target is enough measures with
+  `stopWhenEnough`; and a sweep that runs near the test's limit of 30 s is cut into parts, each a test of its own
+  (`header-clearance.spec.ts`).
 - Use `test`, never `it`. Name each test by observable behaviour. Arrange, Act, Assert, with those three comments.
   Hard-code expected values. Prefer descriptive, repeated setup over shared helpers. Use `toBeVisible()` for what is
   on screen.

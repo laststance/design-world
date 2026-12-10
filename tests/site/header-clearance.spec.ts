@@ -149,41 +149,59 @@ function faultsOfTheBar(
   return faults
 }
 
+/**
+ * The sweep of widths in three parts, each a test of its own, cut where the bar's layout changes: a phone's bar (Menu, the
+ * search button), the search field from 640, and the sections in place of Menu from 64rem. One test of all 145 widths
+ * took 17.8 s of its 30 s at two workers on a runner of CI and ran out of time at four (#637); a part lays out a third
+ * of them. `fewest` and `most` are the controls the bar holds at the part's widths, so that a bar that was not there
+ * passes on nothing: Menu, search and GitHub on a phone, and the name, the seven sections, the search and GitHub from
+ * 64rem.
+ */
+const SWEEP_PARTS = [
+  { from: 320, to: 639, fewest: 3, most: 4 },
+  { from: 640, to: 1023, fewest: 4, most: 4 },
+  { from: 1024, to: 1440, fewest: 10, most: 10 },
+] as const
+
 // A card: protects = a reader's focus mark and press on every control of the top bar (the review's H2-1: the site's name
 // and Menu overlapped by 4px at 390, so the name's capsule was cut and two hit areas shared a press; the sections overlapped
 // by up to 10px from 1024 to 1100); fails_when = two controls of the bar are nearer than the mark's reach, a press in the
 // gap lands on one, or the window cuts the first or last mark, at any width of 320 to 1440; no_claim = the look of the ring
 // (shell.spec.ts) and the keyboard's order (header.spec.ts).
-test(
-  'no two controls of the top bar are nearer than the focus mark reaches, no press between two lands on a control, and the window cuts no mark, at every width where the bar changes and every 8px between 320 and 1440',
-  { tag: '@desktop' },
-  async ({ page }) => {
-    // Arrange
-    await page.setViewportSize({ width: 1440, height: 800 })
-    await page.goto('/atlas/components/drawer')
-    const widths = [
-      ...new Set([...WIDTHS_WHERE_THE_BAR_CHANGES, ...SWEPT_WIDTHS]),
-    ].toSorted((first, second) => first - second)
-    const faults: string[] = []
-    let controlCounts: number[] = []
+for (const { from, to, fewest, most } of SWEEP_PARTS) {
+  test(
+    `no two controls of the top bar are nearer than the focus mark reaches, no press between two lands on a control, and the window cuts no mark, at every width where the bar changes and every 8px from ${String(from)} to ${String(to)}`,
+    { tag: '@desktop' },
+    async ({ page }) => {
+      // Arrange
+      await page.setViewportSize({ width: 1440, height: 800 })
+      await page.goto('/atlas/components/drawer')
+      const widths = [
+        ...new Set([...WIDTHS_WHERE_THE_BAR_CHANGES, ...SWEPT_WIDTHS]),
+      ]
+        .filter((width) => width >= from && width <= to)
+        .toSorted((first, second) => first - second)
+      const faults: string[] = []
+      let controlCounts: number[] = []
 
-    // Act
-    // Each width: the browser lays the bar out again, and every neighbouring pair is measured
-    for (const width of widths) {
-      await page.setViewportSize({ width, height: 800 })
-      const controls = await controlsOfTheBar(page)
-      controlCounts = [...controlCounts, controls.length]
-      faults.push(...faultsOfTheBar(controls, width))
-    }
+      // Act
+      // Each width: the browser lays the bar out again, and every neighbouring pair is measured
+      for (const width of widths) {
+        await page.setViewportSize({ width, height: 800 })
+        const controls = await controlsOfTheBar(page)
+        controlCounts = [...controlCounts, controls.length]
+        faults.push(...faultsOfTheBar(controls, width))
+      }
 
-    // Assert
-    // A bar that was not there would pass on nothing: Menu, search and GitHub on a phone, and the name, the seven sections,
-    // the search and GitHub from 64rem
-    expect(Math.min(...controlCounts)).toBeGreaterThanOrEqual(3)
-    expect(Math.max(...controlCounts)).toBe(10)
-    expect(faults).toEqual([])
-  },
-)
+      // Assert
+      expect([Math.min(...controlCounts), Math.max(...controlCounts)]).toEqual([
+        fewest,
+        most,
+      ])
+      expect(faults).toEqual([])
+    },
+  )
+}
 
 // A card: protects = the bar holds its parts at their natural width (from 64rem the seven sections stand 8px apart and
 // are never squeezed into each other), with the search as a field where it fits and as its 44px button where it does not;
