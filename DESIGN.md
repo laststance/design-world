@@ -1633,8 +1633,10 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   to the row that opened the detail, Start again to Send), else to the next control of the page that can take it (what
   takes its place: Show again, Start again, the detail's Back, the next cross, the field after the last token, the
   Restore button after the last tag), else to the one before, without scrolling and with the keyboard's ring in the
-  window. A press inside a popover is the popover rule's, below. Measured in `specimens/press-focus.test.ts`, and on
-  the pages of issue #614 by `tests/site/specimen-presses.spec.ts`.
+  window. Only a press can take a control away: one that could not take the focus as the press began (the live label
+  of an inert field in a picture held in hover) moves nothing, since focusing the next field scrolled a phone's page
+  78px (the placeholder text's States). A press inside a popover is the popover rule's, below. Measured in
+  `specimens/press-focus.test.ts`, and on the pages of issue #614 by `tests/site/specimen-presses.spec.ts`.
 - **A popup that a press outside closes gives the focus back to its button, unless the press chose a control.** The
   fake application's scrolling area has `tabindex="-1"` (`AppScreen`), so a press on empty space moves the focus to it,
   in Chromium, Firefox and WebKit alike. Base UI returns the focus only from inside the popup or from the page body,

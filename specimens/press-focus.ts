@@ -147,7 +147,7 @@ function successorOf(
  * when the component unmounts.
  *
  * @param root - The block that holds the specimen's markup.
- * @returns The function that takes the listener away.
+ * @returns The function that takes the listeners away.
  *
  * @example
  * ```ts
@@ -178,11 +178,23 @@ export function passFocusFromGoneControls(root: HTMLElement): () => void {
     successor.focus({ preventScroll: true })
     revealKeyboardFocus(successor)
   }
+  // Whether each control could take the focus as the press on it began, before the press changed anything: a press
+  // can only take away a control that was there (the live label of an inert field in a picture held in hover was not)
+  const reachableAtStart = new WeakMap<HTMLElement, boolean>()
+  const noteStart = (event: Event): void => {
+    const control = controlOfPress(event.target)
+    // A press that begins on no control has nothing to note
+    if (control !== null) {
+      reachableAtStart.set(control, isReachable(control))
+    }
+  }
   const notePress = (event: MouseEvent): void => {
     const control = controlOfPress(event.target)
-    // A press on no control, a press already being answered and a press inside a popover hand nothing on here
+    // A press on no control, on a control that was not there as the press began, a press already being answered and a
+    // press inside a popover hand nothing on here
     if (
       control === null ||
+      reachableAtStart.get(control) === false ||
       answering.has(control) ||
       control.closest('[popover]') !== null
     ) {
@@ -190,8 +202,13 @@ export function passFocusFromGoneControls(root: HTMLElement): () => void {
     }
     void answerPress(control)
   }
+  // A pointer's press and a key's press begin before the click that the press makes
+  root.addEventListener('pointerdown', noteStart, true)
+  root.addEventListener('keydown', noteStart, true)
   root.addEventListener('click', notePress, true)
   return (): void => {
+    root.removeEventListener('pointerdown', noteStart, true)
+    root.removeEventListener('keydown', noteStart, true)
     root.removeEventListener('click', notePress, true)
   }
 }

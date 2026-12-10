@@ -17,6 +17,19 @@ function specimenOf(markup: string): HTMLDivElement {
     ...new DOMParser().parseFromString(markup, 'text/html').body.childNodes,
   )
   document.body.append(block)
+  // happy-dom keeps the styles it worked out for an element until that element changes, so a check box that a press
+  // changes, or a form's reset, would leave the styles of the state before; a browser styles the page again, which a
+  // mark on each element of the block makes
+  const restyle = (): void => {
+    queueMicrotask(() => {
+      // Each element is marked, since any of them may draw the new state
+      for (const element of block.querySelectorAll('*')) {
+        element.toggleAttribute('data-restyled')
+      }
+    })
+  }
+  block.addEventListener('change', restyle)
+  block.addEventListener('reset', restyle)
   onTestFinished(passFocusFromGoneControls(block))
   onTestFinished(() => {
     document.body.replaceChildren()
@@ -72,6 +85,7 @@ test('hands the focus to the next tag cross when a press on a tag cross removes 
   const cross = find<HTMLLabelElement>('label:has(#design)')
 
   // Act
+  cross.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))
   cross.click()
   await pressAnswered()
 
@@ -87,6 +101,7 @@ test('hands the focus to the next tag cross when Space on a focused cross remove
   box.focus()
 
   // Act
+  box.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true }))
   box.click()
   await pressAnswered()
 
@@ -151,13 +166,6 @@ test('hands the focus to the detail Back button that takes the place of the sect
 test('gives the focus back to the section row that opened the detail when its Back button takes the detail away', async () => {
   // Arrange
   specimenOf(SETTINGS)
-  const form = find<HTMLFormElement>('.screen')
-  // happy-dom does not style the page again when a form's reset clears its check boxes, as a browser does
-  form.addEventListener('reset', () => {
-    queueMicrotask(() => {
-      form.setAttribute('data-reset', '')
-    })
-  })
   find<HTMLLabelElement>('label:has(#writing)').click()
   await pressAnswered()
 
@@ -197,6 +205,24 @@ test('leaves the focus on the field the reader is in when a tap that takes no fo
 
   // Assert
   expect(document.activeElement).toBe(field)
+})
+
+test('leaves the focus where it stands when the live label of an inert field in a picture held in hover is pressed', async () => {
+  // Arrange
+  specimenOf(`
+    <label class="lbl" for="held">Work email</label>
+    <input inert class="in is-hover" id="held" type="email">
+    <input class="next" type="email" aria-label="Another email">`)
+
+  const label = find<HTMLLabelElement>('.lbl')
+
+  // Act
+  label.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))
+  label.click()
+  await pressAnswered()
+
+  // Assert
+  expect(document.activeElement).toBe(document.body)
 })
 
 test('hands nothing on for a press inside a popover, whose own rule gives the focus back to its button', async () => {
