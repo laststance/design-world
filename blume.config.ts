@@ -525,6 +525,9 @@ export default defineConfig({
   seo: {
     // Social cards in the same dark scheme (Blume draws them only once the site has a base address).
     og: {
+      // No mark at the card's top left: the site has none (its top bar names it in words), and Blume's stand-in, a tile
+      // of the accent with the site's initial in white, was a blank white square on a white accent (#586).
+      logo: false,
       palette: {
         accent: TEXT,
         background: BACKGROUND,

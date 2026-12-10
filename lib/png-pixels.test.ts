@@ -1,9 +1,10 @@
 import { readFileSync } from 'node:fs'
-import { deflateSync } from 'node:zlib'
+import { crc32, deflateSync } from 'node:zlib'
 
 import { expect, test } from 'vitest'
 
-import { decodePng } from './png-pixels.ts'
+import { decodePng, encodePng } from './png-pixels.ts'
+import type { PngPixels } from './png-pixels.ts'
 
 /**
  * Writes the bytes of a PNG file out of rows that are already filtered. The checksums are left at zero: the reader
@@ -11,6 +12,7 @@ import { decodePng } from './png-pixels.ts'
  *
  * @param header - The picture's width, height, bit depth, colour type and interlace method.
  * @param filteredRows - The bytes of the rows, each with its filter byte first.
+ * @param chunksBeforeRows - Chunks that stand between the header and the rows, such as a palette (`PLTE`).
  * @returns The file's bytes.
  */
 function pngOf(
@@ -22,6 +24,7 @@ function pngOf(
     interlace: number
   },
   filteredRows: readonly number[],
+  chunksBeforeRows: readonly { type: string; data: readonly number[] }[] = [],
 ): Uint8Array {
   const chunk = (type: string, data: Uint8Array): number[] => {
     const length = new Uint8Array(4)
@@ -54,6 +57,9 @@ function pngOf(
     0x1a,
     0x0a,
     ...chunk('IHDR', headerBytes),
+    ...chunksBeforeRows.flatMap(({ type, data }) =>
+      chunk(type, Uint8Array.from(data)),
+    ),
     ...chunk('IDAT', deflateSync(Uint8Array.from(filteredRows))),
     ...chunk('IEND', new Uint8Array(0)),
   ])
@@ -142,13 +148,53 @@ test('refuses bytes that are no PNG file', () => {
   expect(read).toThrow('The bytes are not a PNG file.')
 })
 
-test('refuses a palette picture, a picture of 16 bits and an interlaced one, which the stills never are', () => {
+test('reads a palette picture, the form of Blume’s social cards, as the three channels of the colour each pixel names', () => {
+  // Arrange
+  const file = pngOf(
+    { width: 3, height: 1, bitDepth: 8, colourType: 3, interlace: 0 },
+    [0, 1, 0, 1],
+    [{ type: 'PLTE', data: [0, 0, 0, 161, 161, 161] }],
+  )
+
+  // Act
+  const picture = decodePng(file)
+
+  // Assert
+  expect(picture.channels).toBe(3)
+  expect([...picture.data]).toEqual([161, 161, 161, 0, 0, 0, 161, 161, 161])
+})
+
+test('refuses a palette picture with no palette, or with transparency in its palette', () => {
+  // Arrange
+  const withoutPalette = pngOf(
+    { width: 1, height: 1, bitDepth: 8, colourType: 3, interlace: 0 },
+    [0, 0],
+  )
+  const withTransparency = pngOf(
+    { width: 1, height: 1, bitDepth: 8, colourType: 3, interlace: 0 },
+    [0, 0],
+    [
+      { type: 'PLTE', data: [0, 0, 0] },
+      { type: 'tRNS', data: [128] },
+    ],
+  )
+
+  // Act
+  const readWithoutPalette = (): unknown => decodePng(withoutPalette)
+  const readWithTransparency = (): unknown => decodePng(withTransparency)
+
+  // Assert
+  expect(readWithoutPalette).toThrow(
+    'The PNG file is a palette picture with no palette.',
+  )
+  expect(readWithTransparency).toThrow(
+    'The PNG file has transparency in its palette.',
+  )
+})
+
+test('refuses a picture of 16 bits and an interlaced one, which neither the stills nor the cards are', () => {
   // Arrange
   const rows = [0, 0, 0, 0]
-  const palette = pngOf(
-    { width: 1, height: 1, bitDepth: 8, colourType: 3, interlace: 0 },
-    rows,
-  )
   const sixteenBits = pngOf(
     { width: 1, height: 1, bitDepth: 16, colourType: 2, interlace: 0 },
     rows,
@@ -159,14 +205,12 @@ test('refuses a palette picture, a picture of 16 bits and an interlaced one, whi
   )
 
   // Act
-  const reads = [palette, sixteenBits, interlaced].map(
-    (file) => () => decodePng(file),
-  )
+  const reads = [sixteenBits, interlaced].map((file) => () => decodePng(file))
 
   // Assert
   for (const read of reads) {
     expect(read).toThrow(
-      'The PNG file is not an 8-bit RGB or RGBA picture without interlacing.',
+      'The PNG file is not an 8-bit RGB, RGBA or palette picture without interlacing.',
     )
   }
 })
@@ -183,4 +227,47 @@ test('refuses a row with a filter the specification does not name', () => {
 
   // Assert
   expect(read).toThrow('The PNG file has an unknown filter, 9.')
+})
+
+test('writes pixels as a PNG file that reads back the same, with the checksum of each chunk that a browser checks', () => {
+  // Arrange
+  const pixels: PngPixels = {
+    width: 2,
+    height: 2,
+    channels: 4,
+    data: Uint8Array.from([
+      255, 255, 255, 255, 0, 0, 0, 128, 10, 20, 30, 0, 200, 100, 50, 255,
+    ]),
+  }
+
+  // Act
+  const file = encodePng(pixels)
+  const picture = decodePng(file)
+  const headerChecksum = new DataView(file.buffer, file.byteOffset).getUint32(
+    8 + 8 + 13,
+  )
+
+  // Assert
+  expect(picture).toEqual(pixels)
+  // The CRC-32 of "IHDR" and its 13 bytes, as the PNG specification computes it
+  expect(headerChecksum).toBe(crc32(file.subarray(12, 12 + 4 + 13)))
+  expect(encodePng(pixels)).toEqual(file)
+})
+
+test('refuses to write pixels that are not as many bytes as the picture’s size says', () => {
+  // Arrange
+  const pixels: PngPixels = {
+    width: 2,
+    height: 2,
+    channels: 3,
+    data: Uint8Array.from([1, 2, 3]),
+  }
+
+  // Act
+  const write = (): unknown => encodePng(pixels)
+
+  // Assert
+  expect(write).toThrow(
+    'The pixels are 3 bytes, not the 12 of a 2 by 2 picture.',
+  )
 })
