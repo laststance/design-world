@@ -39,6 +39,60 @@ test('the Drawer page lists its other names as plain text under "Also called"', 
   await expect(otherNames.locator('a, button')).toHaveCount(0)
 })
 
+test('the Blend mode page lists Multiply and Screen as plain text under "Kinds" and keeps them out of "Also called", since a blend mode is not also called Multiply', async ({
+  page,
+}) => {
+  // Arrange
+  const blendModePath = '/atlas/color/blend-mode'
+
+  // Act
+  await page.goto(blendModePath)
+  const otherNames = page
+    .locator('dt', { hasText: 'Also called' })
+    .locator('+ dd')
+  const kinds = page.locator('dt', { hasText: 'Kinds' }).locator('+ dd')
+
+  // Assert
+  await expect(otherNames).toBeVisible()
+  await expect(otherNames).toHaveText('mix-blend-mode, Layer blending')
+  await expect(kinds).toBeVisible()
+  await expect(kinds).toHaveText('Multiply, Screen')
+  await expect(kinds.locator('a, button')).toHaveCount(0)
+})
+
+test('the Tooltip page shows "Help tag" under "Also called" and never "Tool tip", the title written with a space', async ({
+  page,
+}) => {
+  // Arrange
+  const tooltipPath = '/atlas/components/tooltip'
+
+  // Act
+  await page.goto(tooltipPath)
+  const otherNames = page
+    .locator('dt', { hasText: 'Also called' })
+    .locator('+ dd')
+
+  // Assert
+  await expect(otherNames).toBeVisible()
+  await expect(otherNames).toHaveText('Help tag')
+})
+
+test('the Menu page, whose one other name is its plural, shows no "Also called" at all', async ({
+  page,
+}) => {
+  // Arrange
+  const menuPath = '/atlas/components/menu'
+
+  // Act
+  await page.goto(menuPath)
+
+  // Assert
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Menu' }),
+  ).toBeVisible()
+  await expect(page.locator('dt', { hasText: 'Also called' })).toHaveCount(0)
+})
+
 test('"Not the same as" on the Drawer page names Modal with the difference, and its link opens Modal', async ({
   page,
 }) => {
