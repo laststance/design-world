@@ -55,3 +55,18 @@ test('a page with no button that opens the dialog of choices leaves the return t
   // Assert
   expect(leavesItToBaseUi).toBe(true)
 })
+
+test('closing the dialog of choices leaves the focus on a control that a press chose outside it', async () => {
+  // Arrange
+  document.body.innerHTML =
+    '<button type="button" data-opens-choices>Customise</button><button type="button">Cookie settings</button>'
+  const chosen = document.querySelectorAll('button')[1]
+  chosen?.focus()
+
+  // Act
+  focusChoicesOpener(document)
+  await Promise.resolve()
+
+  // Assert
+  expect(document.activeElement?.textContent).toBe('Cookie settings')
+})

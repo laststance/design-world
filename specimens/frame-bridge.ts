@@ -131,8 +131,9 @@ function hearFramingPage(
 
 /**
  * Moves the focus to where the reader's work starts as they enter the stage, saying whose it is: after a press of the
- * stage it draws no ring and scrolls nothing, after a key it draws the keyboard's ring and brings the control into the
- * window, scrolling no more than it needs.
+ * stage it draws no ring and scrolls nothing, after a key it draws the keyboard's ring and lets the browser bring the
+ * control into view, the entry page around the frame included (the frame's own window is only part of what the reader
+ * sees, so a reveal measured in it alone left the ring under the entry page's foot).
  *
  * @param view - The specimen page's window.
  * @param focusVisible - What the input that entered says: true for a key, false for a press, `undefined` before either.
@@ -144,7 +145,8 @@ function focusStart(view: Window, focusVisible: boolean | undefined): void {
     return
   }
   start.focus({
-    preventScroll: true,
+    // Only a press keeps the page still: a key's focus, or one with no input heard, scrolls as far as the browser needs
+    preventScroll: focusVisible === false,
     // Nothing heard yet: no word on the ring, so the browser decides
     ...(focusVisible === undefined ? {} : { focusVisible }),
   })
@@ -297,6 +299,16 @@ export function connectSpecimenFrame(options: FrameBridgeOptions): () => void {
   const listeners = new AbortController()
   const ownOrigin = view.location.origin
   const focusVisibleOnFramingPage = hearFramingPage(options, listeners.signal)
+  // A frame that the stage takes out of the page fires `pagehide` (Chromium, Firefox and WebKit alike): it lets go of
+  // the page that held it, whose listeners would otherwise keep this page's whole script world alive after the frame is
+  // gone, since nothing unmounts a specimen whose frame the stage replaces
+  view.addEventListener(
+    'pagehide',
+    () => {
+      listeners.abort()
+    },
+    { signal: listeners.signal },
+  )
 
   const post = (type: 'ready' | 'exit'): void => {
     // Only a page the stage framed, and gave a token, talks to its parent

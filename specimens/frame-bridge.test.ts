@@ -406,11 +406,11 @@ test("moves focus to where the reader's work starts when the stage lets the read
 })
 
 // A press of the stage and a key on it, each with the ring the focus on entering should say
-for (const { input, focusVisible } of [
-  { input: 'press', focusVisible: false },
-  { input: 'key', focusVisible: true },
+for (const { input, focusVisible, preventScroll } of [
+  { input: 'press', focusVisible: false, preventScroll: true },
+  { input: 'key', focusVisible: true, preventScroll: false },
 ] as const) {
-  test(`moves focus to where the work starts without scrolling and with ${focusVisible ? 'the keyboard ring' : 'no ring'} when a ${input} on the framing page entered the stage`, async () => {
+  test(`moves focus to where the work starts ${preventScroll ? 'without scrolling' : 'scrolled into the entry page'} and with ${focusVisible ? 'the keyboard ring' : 'no ring'} when a ${input} on the framing page entered the stage`, async () => {
     // Arrange
     const start = document.createElement('button')
     start.type = 'button'
@@ -448,11 +448,47 @@ for (const { input, focusVisible } of [
 
     // Assert
     expect(focusOfStart).toHaveBeenCalledWith({
-      preventScroll: true,
+      preventScroll,
       focusVisible,
     })
   })
 }
+
+test('lets go of the framing page once the stage takes the frame out, so a key there no longer reaches the gone page', async () => {
+  // Arrange
+  const start = document.createElement('button')
+  start.type = 'button'
+  start.dataset.specimenStart = ''
+  document.body.replaceChildren(start)
+  const focusOfStart = vi.spyOn(start, 'focus')
+  const stage = fakeStage()
+  onTestFinished(
+    connectSpecimenFrame({
+      view: window,
+      parentWindow: stage.parentWindow,
+      variantId: 'choice-cards--billing-period-bar',
+      token: 'a1',
+    }),
+  )
+  stage.parentWindow.document.dispatchEvent(new Event('pointerdown'))
+
+  // Act
+  window.dispatchEvent(new Event('pagehide'))
+  stage.parentWindow.document.dispatchEvent(
+    new KeyboardEvent('keydown', { key: 'Enter' }),
+  )
+  window.dispatchEvent(
+    new MessageEvent('message', {
+      data: specimenMessage('enter', 'choice-cards--billing-period-bar', 'a1'),
+      origin: window.location.origin,
+      source: stage.parentWindow,
+    }),
+  )
+
+  // Assert
+  // The page let go of every listener: the enter that follows finds no bridge, and nothing takes the focus
+  expect(focusOfStart).not.toHaveBeenCalled()
+})
 
 test('ignores an enter from another window, another origin or with another token', async () => {
   // Arrange

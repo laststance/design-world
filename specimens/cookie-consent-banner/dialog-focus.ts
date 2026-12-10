@@ -33,7 +33,8 @@ export function focusDialogStart(popup: HTMLElement | null): boolean {
  * Base UI gives it back to the control that held the focus before the dialog opened, and Safari focuses no pressed
  * button: in WebKit a click or a tap on Customise left the focus where it was, so closing the dialog put it on the
  * notice's first link, "Read the cookie policy" (`pr601-mi-103`, #680). The move waits a microtask, as Base UI's own
- * does, so that the first layer is no longer inert under the dialog. Passed as the popup's `finalFocus`.
+ * does, so that the first layer is no longer inert under the dialog, and, as Base UI's own does, leaves a focus that a
+ * press put on another control where it is. Passed as the popup's `finalFocus`.
  *
  * @param page - The specimen's document, which holds one notice.
  * @returns `false` once the move is on its way (Base UI then moves nothing itself), `true` for Base UI's own return
@@ -51,6 +52,15 @@ export function focusChoicesOpener(page: Document): boolean {
     return true
   }
   queueMicrotask(() => {
+    const focused = page.activeElement
+    // A press that chose another control keeps its focus: the opener takes it only from the closing dialog or the body
+    if (
+      focused !== null &&
+      focused !== page.body &&
+      focused.closest('[role="dialog"]') === null
+    ) {
+      return
+    }
     handFocus(opener, { preventScroll: true })
   })
   return false
