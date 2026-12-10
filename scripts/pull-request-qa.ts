@@ -21,8 +21,10 @@ import {
   errorSentence,
   mergeQaResults,
   parseQaResult,
+  QA_WINDOWS,
   resultProblems,
   runVerdict,
+  windowName,
 } from './production-qa.ts'
 import type { QaFailure, QaResult } from './production-qa.ts'
 
@@ -196,29 +198,31 @@ export function changesWhatAPageShows(
 }
 
 /**
- * Groups the failures of a run by page and problem, each with the engines and widths it showed in.
+ * Groups the failures of a run by page and problem, each with the engines and the windows it showed in, the windows in
+ * the order the QA opens them ({@link QA_WINDOWS}).
  *
  * @param failures - The failures of a merged run.
  * @returns One group for each page and problem, by page.
  *
  * @example
  * ```ts
- * groupedFailures(failures)[0]?.where // => 'chromium 390, 768; firefox 390'
+ * groupedFailures(failures)[0]?.where // => 'chromium 390 px touch, 768 px mouse; firefox 390 px touch'
  * ```
  */
 export function groupedFailures(
   failures: readonly QaFailure[],
 ): { address: string; problem: string; where: string }[] {
-  const groups = new Map<string, Map<string, Set<number>>>()
+  const windowOrder = QA_WINDOWS.map(windowName)
+  const groups = new Map<string, Map<string, Set<string>>>()
   // Each failing problem of each page lands in the group of its page and its words
   for (const failure of failures) {
     // A failure may name several problems of the page
     for (const problem of failure.problems) {
       const key = `${failure.address}\u0000${problem}`
-      const engines = groups.get(key) ?? new Map<string, Set<number>>()
-      const widths = engines.get(failure.engine) ?? new Set<number>()
-      widths.add(failure.width)
-      engines.set(failure.engine, widths)
+      const engines = groups.get(key) ?? new Map<string, Set<string>>()
+      const windows = engines.get(failure.engine) ?? new Set<string>()
+      windows.add(windowName(failure))
+      engines.set(failure.engine, windows)
       groups.set(key, engines)
     }
   }
@@ -227,8 +231,13 @@ export function groupedFailures(
       const [address = '', problem = ''] = key.split('\u0000')
       const where = [...engines.entries()]
         .map(
-          ([engine, widths]) =>
-            `${engine} ${[...widths].toSorted((a, b) => a - b).join(', ')}`,
+          ([engine, windows]) =>
+            `${engine} ${[...windows]
+              .toSorted(
+                (first, second) =>
+                  windowOrder.indexOf(first) - windowOrder.indexOf(second),
+              )
+              .join(', ')}`,
         )
         .join('; ')
       return { address, problem, where }
@@ -294,7 +303,7 @@ export function mechanicalComment(
       ? '**Pass.** Every address answered 200, with no axe violation, no horizontal overflow and no console error.'
       : `**Fail.** ${problems.length} ${problems.length === 1 ? 'problem' : 'problems'}.`,
     '',
-    `${result.origin}, commit ${result.commit ?? 'unknown'}: ${result.addresses} addresses in ${result.engines.join(', ')} at ${result.widths.join(', ')} px, ${result.checked} page loads, the longest part took ${Math.round(result.seconds)} s.`,
+    `${result.origin}, commit ${result.commit ?? 'unknown'}: ${result.addresses} addresses in ${result.engines.join(', ')} in windows of ${result.windows.map(windowName).join(', ')}, ${result.checked} page loads, the longest part took ${Math.round(result.seconds)} s.`,
     '',
     ...runProblems.map((problem) => `- ${problem}`),
     ...(runProblems.length > 0 ? [''] : []),

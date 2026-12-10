@@ -584,7 +584,8 @@ no-preference`.
     `daily-rebuild.ts` (`pnpm rebuild:daily`) asks Vercel for a new production build.
     `.fallowrc.json` names each script as an entry point, one by one.
   - The PR cycle's scripts. `qa-production.ts` (`pnpm qa:production`; its rules in `production-qa.ts`) opens every
-    address of the deployed sitemap and every specimen page in three engines at three widths; on a deploy the workflow
+    address of the deployed sitemap and every specimen page in three engines in four windows (390 px touch, 768 px
+    touch, 768 px mouse, 1280 px mouse: `QA_WINDOWS`); on a deploy the workflow
     gives it the plan of `qa-plan.ts` (the pages the merge changed and a fixed sample; rules in `production-plan.ts`),
     and the whole sitemap on a schedule. `qa-report.ts`
     (`pnpm qa:report`, run by the Production QA workflow) comments on the merged pull request and labels it
@@ -857,7 +858,8 @@ no-preference`.
   desktop window of that width has a fine pointer and hides what a coarse one shows (a link made a 44px target is a flex
   box, which does not break a long word), so a width is never judged in a desktop window alone. The same spec puts a word
   of 90 characters into each kind of text and eight long tabs into the stage's row, and builds pages that are wrong in
-  one way each to prove the measure. The production QA opens its 390px width the same way (`contextOptionsOf`).
+  one way each to prove the measure. The production QA opens its 390px width the same way, and its 768px width both
+  ways, a tablet's touch window and a narrow desktop window with a mouse (`contextOptionsOf`).
 - A test of `tests/site/` that starts a browser by name (`chromium.launch(...)` for a touch screen's Blink settings) carries
   `{ tag: '@chromium' }`, because each project's job installs its own browser alone and the test would fail in the other four
   (`Executable doesn't exist`); no tag keeps a test to Firefox or WebKit by name, so a test never launches those: one that

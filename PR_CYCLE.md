@@ -251,7 +251,8 @@ The production QA has two halves. Both look at the deployed site, never at a loc
 ### Mechanical
 
 `pnpm qa:production` opens every address of the deployed sitemap and every specimen page (`/specimens/<variant-id>`) in
-Chromium, Firefox and WebKit at 390, 768 and 1280 px. It fails on any of:
+Chromium, Firefox and WebKit in four windows: 390 px with a touch screen, 768 px with a touch screen, 768 px with a
+mouse and 1280 px with a mouse (`QA_WINDOWS` in `scripts/production-qa.ts`). It fails on any of:
 
 - an answer that is not 200;
 - an axe violation;
@@ -262,8 +263,10 @@ The 390 px width is opened as a phone: Chromium and WebKit with `isMobile` and `
 pointer is coarse, as a phone's is), Firefox with `hasTouch` alone, since Playwright's Firefox has no mobile mode (its
 pointer is coarse, its layout viewport is not a phone's). A desktop window of that width has a fine pointer and read a
 page as sound that was wider than a phone's window (`DESIGN.md`, "Text and controls fit a phone"). The 768 px width is
-opened as a tablet with `hasTouch` in all three engines (a coarse pointer, so touch-layout overflow and accessibility
-are measured there too); the 1280 px width stays a desktop window.
+opened both ways (#507): as a tablet with `hasTouch` in all three engines (a coarse pointer, so touch-layout overflow
+and accessibility are measured there too), and as a narrow desktop window with a mouse (a fine pointer, as a desktop
+browser that a reader makes narrow has), since a width is judged neither in a desktop window alone nor in a touch
+window alone. The 1280 px width stays a desktop window. A failure names its window (`768 px mouse`).
 
 A page with a problem is opened a second time. A fault that is there again fails the run. One that is gone (a
 deployment swapped the page's files while it loaded) is listed as flaky, and fails nothing. At the second look an answer
@@ -308,7 +311,8 @@ time for each engine, so a runner of CI should do no worse):
 The whole sitemap in one process took 2261 s (3393 page loads). With the set-up of each job (checkout, install, the
 browser: about 3 minutes) and the plan and report jobs, the whole sitemap in 4 shares ends in about 10 to 12 minutes
 today and grows with every entry: at 3000 entries it would take hours. A deploy's plan ends in about 6 to 8 minutes
-and stays so.
+and stays so. The times above are of three windows; since #507 the QA opens a fourth (768 px with a mouse), so a share
+makes a third more page loads and takes about a third longer (counted from the loads, not measured).
 
 A failing run is a fault of the live site. Fix it in a pull request of its own, now.
 
