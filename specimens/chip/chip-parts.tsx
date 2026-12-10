@@ -68,8 +68,8 @@ interface ActionChipProps {
   readonly label?: string
   /** Whether the chip is off: dim, with a dashed edge, and out of the Tab order. */
   readonly isDisabled?: boolean
-  /** Called when the chip is pressed. */
-  readonly onPress: () => void
+  /** Called when the chip is pressed, with the press, so that a chip that its press takes away can hand the focus on. */
+  readonly onPress: (event: MouseEvent<HTMLButtonElement>) => void
 }
 
 /**

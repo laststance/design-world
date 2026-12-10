@@ -1,5 +1,5 @@
 import { Drawer } from '@base-ui/react/drawer'
-import { useReducer } from 'react'
+import { useId, useReducer } from 'react'
 import type { ReactElement } from 'react'
 
 import { AppScreen } from '../shared/AppScreen.tsx'
@@ -43,8 +43,8 @@ const SHEET_ROOM_CLASS = 'h-[26rem] shrink-0'
  * not modal: the map stays lit and usable, pressing another pin changes what the sheet shows, a press outside does not
  * close it, and focus is not pulled into it. The sheet rests at peek, half or full height; a drag moves it between
  * them, and below the lowest height closes it. The handle is a 96 by 44 px bar for the pointer; the Expand button
- * beside the title and its arrow keys do the same for a reader with no pointer, and Close and Escape close it. Nothing
- * real is saved: it is a specimen.
+ * beside the title and its arrow keys do the same for a reader with no pointer, and Close and Escape close it and give
+ * the focus to the pin of the trail it showed. Nothing real is saved: it is a specimen.
  *
  * Loaded through the specimen registry by the specimen host, on the specimen page of `bottom-sheet--standard`.
  *
@@ -65,6 +65,7 @@ export default function Standard({
     (isOpen) => initialBottomSheetState('standard', isOpen),
   )
   const trail = trailById(state.trailId)
+  const pinIdPrefix = useId()
 
   return (
     <Drawer.Root
@@ -103,6 +104,7 @@ export default function Standard({
               <button
                 aria-pressed={state.isOpen && state.trailId === candidate.id}
                 className={`${PIN_CLASS} ${PIN_PLACES[index] ?? ''}`}
+                id={`${pinIdPrefix}-${candidate.id}`}
                 key={candidate.id}
                 onClick={() => {
                   // With the sheet open a pin chooses the trail; with it closed a pin raises the sheet
@@ -133,6 +135,10 @@ export default function Standard({
             className={STANDARD_POPUP_CLASS}
             data-covers-by-design="the entry is the bottom sheet itself, and its open sheet lies over the page it rises from"
             data-specimen-overlay=""
+            // The sheet no button opens gives the focus to the pin of the trail it showed, never to the page body
+            finalFocus={() =>
+              document.getElementById(`${pinIdPrefix}-${state.trailId}`)
+            }
             initialFocus={false}
           >
             <SheetBody

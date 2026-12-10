@@ -2,6 +2,7 @@ import { useReducer, useRef, useState } from 'react'
 import type { FormEvent, KeyboardEvent, ReactElement } from 'react'
 
 import { AppScreen } from '../shared/AppScreen.tsx'
+import { changeAndFocusInPlace } from '../shared/focus-in-place.ts'
 import { listSlotsOf, slotIndexOf } from '../shared/held-rooms.ts'
 import {
   STATUS_LABEL_CLASS,
@@ -33,7 +34,8 @@ import { NAMED_STATES, STATES_INTRO } from './named-states.tsx'
  * Chip, Recipe chips: a made-up recipe finder with three kinds of chip. Filter chips toggle and narrow a list of dishes
  * (they are buttons that say `aria-pressed` and show a check mark when on); input chips are the ingredients in a field,
  * each with a remove button named after it, added with Enter and taken off the end with Backspace; suggestion and assist
- * chips do one thing when pressed. A live region says every add, removal and filter in words. Nothing is saved or sent.
+ * chips do one thing when pressed; a suggestion goes once it is added, and the chip now in its place takes the focus. A
+ * live region says every add, removal and filter in words. Nothing is saved or sent.
  *
  * Loaded through the specimen registry by the specimen host, on the specimen page of `chip--recipe-chips`. The state a
  * specimen starts in makes no difference here, so it takes no props.
@@ -50,6 +52,7 @@ export default function RecipeChips(): ReactElement {
   // What the text box holds is a draft until Enter makes it a chip
   const [draft, setDraft] = useState('')
   const inputRef = useRef<HTMLInputElement>(null)
+  const actionsRef = useRef<HTMLDivElement>(null)
   const { rooms, holdRoom, boxProps } = useHeldRooms()
   const dishes = dishesFor(state.filters)
   const suggestions = suggestionsFor(state.ingredients)
@@ -194,14 +197,22 @@ export default function RecipeChips(): ReactElement {
         <div
           aria-labelledby="actions-heading"
           className="flex flex-wrap items-center gap-2"
+          ref={actionsRef}
           role="group"
         >
           {suggestions.map((suggestion) => (
             <ActionChip
               key={suggestion}
               label={`Add ${suggestion}`}
-              onPress={() => {
-                dispatch({ type: 'add', text: suggestion })
+              onPress={(event) => {
+                // The suggestion goes once it is added: the chip now in its place takes the focus, never the page body
+                changeAndFocusInPlace(
+                  event.currentTarget,
+                  actionsRef.current,
+                  () => {
+                    dispatch({ type: 'add', text: suggestion })
+                  },
+                )
               }}
             >
               {suggestion}
