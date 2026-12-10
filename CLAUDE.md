@@ -344,11 +344,14 @@ A reference site about interface design for developers who build UI with a codin
   production QA (CI's mechanical half and the four reviews of the deployed pages), the record, the closing of every
   finding, and a version's gate. A fix for a review finding follows the same steps, and its issue names the finding's id.
   The procedure lives there, not here.
-- Production is this project's staging: a merge to `main` is the production deploy, and the production QA is the
-  judgement. CI is a rough cutoff ahead of it, never a gate that lengthens the cycle. A pull request merges when its
-  quick checks (Build, Search proof, TypeCheck, Lint, Format, Test and Fallow) are green and its diff is read. E2E and Walk run on
-  every pull request and on `main`, and are no merge gate: what they find is fixed in a later pull request. No check is
-  removed or weakened, and `main` must be all green when a version is tagged (`pnpm qa:release`).
+- Production is this project's staging: a merge to `main` is the production deploy, and the production QA judges the
+  deployed pages after it. Ahead of the merge, CI is the gate (the owner, 2026-12-10): every pull request runs E2E (the
+  Chromium project) and Walk beside the quick checks, and merges only when every job of its CI is green and its diff is
+  read. A branch rule on `main` holds it: the checks of the table in `PR_CYCLE.md`, step 4 (`README.md` holds the same
+  table, and `ci-workflows.test.ts` holds both to the workflows' job names), the branch up to date with `main`, and no
+  bypass for an administrator. A required job renamed, added or removed changes both tables and the rule (step 4 says
+  in which order). No check is removed or weakened, and `main` must be all green when a version is tagged
+  (`pnpm qa:release`), the daily run of E2E's five projects among them.
 - Nobody answers a question in any of the three skills: take the recommended option, write the choice down, and never
   take a destructive or irreversible option on your own.
 - The ship step leaves the version and the changelog alone (there is no `VERSION`, and a version's row in `CHANGELOG.md`
@@ -789,12 +792,14 @@ no-preference`.
   (`pnpm test:e2e:built`) in five projects, all of them in parallel (`fullyParallel`): `chromium` (Desktop Chrome),
   `firefox` (Desktop Firefox), `webkit` (Desktop Safari), `iphone` (iPhone 15) and `ipad` (iPad Pro 11)
   (`playwright.config.ts`, specs in `tests/site/`). One project: `pnpm test:e2e:built --project=firefox` (after the
-  builds). CI (`.github/workflows/e2e.yml`: Chromium alone on every push to `main`, all five projects on a daily schedule and on
-  demand, no project on a pull request) makes the builds once in a `build`
-  job, then runs each project as a matrix of jobs of about ten minutes (`fail-fast: false`, one blob report for each):
-  the shard reporter (`tests/site/shard-reporter.ts`) deals the project's tests out to its jobs one by one
-  (`E2E_SHARD=3/13`), and a slower build asks for more jobs of a project (raise its `total`, add its jobs), never for
-  a longer limit. A `report` job merges the blobs into one HTML report and fails the run when a job failed. The scripts clear `SITE_URL` and `VERCEL` for every build the tests
+  builds). CI (`.github/workflows/e2e.yml`: Chromium alone on every pull request to `main` and every push to it, all five
+  projects on a daily schedule and on demand, each kind of run in a concurrency group of its own) makes the builds once
+  in a `build` job (named `E2E build`), then runs each project as a matrix of jobs of about ten minutes
+  (`fail-fast: false`, one blob report for each): the shard reporter (`tests/site/shard-reporter.ts`) deals the
+  project's tests out to its jobs one by one (`E2E_SHARD=3/13`), and a slower build asks for more jobs of a project
+  (raise its `total`, add its jobs), never for a longer limit. A `report` job merges the blobs into one HTML report and
+  fails the run when the build or a job failed or was called off: it is the check `Report` that the branch rule of
+  `main` requires for the whole workflow. The scripts clear `SITE_URL` and `VERCEL` for every build the tests
   read, which would otherwise give the files a host's addresses (`package-scripts.test.ts`). The build is served by
   `blume preview` on 127.0.0.1:8821: the suite adds `--host 127.0.0.1 --port 8821` to `pnpm preview`; run by hand, it
   serves at http://localhost:4321, which answers on `localhost` and not on `127.0.0.1`. Nothing else may hold the port
