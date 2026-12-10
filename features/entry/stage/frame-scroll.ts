@@ -18,6 +18,8 @@ interface FrameDocumentSizes {
 export interface FrameInnerScroller extends FrameDocumentSizes {
   /** Its computed `overflow-y`: only `auto` or `scroll` lets a reader scroll it. */
   readonly overflowY: string
+  /** Whether it stands in an `inert` part: a modal drawer or dialog holds the app screen back, and nobody scrolls it. */
+  readonly isInert: boolean
 }
 
 /**
@@ -53,8 +55,9 @@ function isTallerThanWindow(
  * The stage calls it for the frame's document once the specimen is ready, and again whenever the document or its inner
  * scroller is resized or scrolled. Where the document itself fits its window (an app screen whose root is `100dvh`
  * tall), it reads the app screen's own scrolling `main` instead, so that an app screen whose content continues past the
- * stage's foot shows the same fade and hint as a taller document. A specimen that fits its window, and one scrolled to
- * its end, have no more below.
+ * stage's foot shows the same fade and hint as a taller document. A specimen that fits its window, one scrolled to its
+ * end, and an app screen that a modal drawer or dialog makes inert have no more below: the fade marks only what a
+ * reader can scroll to, and over a dialog it washed out the dialog's last buttons.
  *
  * @param document - The sizes of the document in the frame.
  * @param innerScroller - The sizes and `overflow-y` of the frame's `main`, when one stands inside it.
@@ -64,7 +67,8 @@ function isTallerThanWindow(
  * ```ts
  * hasMoreBelow({ scrollTop: 0, clientHeight: 576, scrollHeight: 4417 }) // => true
  * hasMoreBelow({ scrollTop: 3841, clientHeight: 576, scrollHeight: 4417 }) // => false
- * hasMoreBelow({ scrollTop: 0, clientHeight: 576, scrollHeight: 576 }, { scrollTop: 0, clientHeight: 576, scrollHeight: 1477, overflowY: 'auto' }) // => true
+ * hasMoreBelow({ scrollTop: 0, clientHeight: 576, scrollHeight: 576 }, { scrollTop: 0, clientHeight: 576, scrollHeight: 1477, overflowY: 'auto', isInert: false }) // => true
+ * hasMoreBelow({ scrollTop: 0, clientHeight: 576, scrollHeight: 576 }, { scrollTop: 0, clientHeight: 576, scrollHeight: 1477, overflowY: 'auto', isInert: true }) // => false
  * ```
  */
 export function hasMoreBelow(
@@ -75,8 +79,12 @@ export function hasMoreBelow(
   if (isTallerThanWindow(document)) {
     return hasMoreInBox(document)
   }
-  // An app screen holds the document at the window's height and scrolls inside its own `main`
-  if (innerScroller !== null && /auto|scroll/u.test(innerScroller.overflowY)) {
+  // An app screen holds the document at the window's height and scrolls inside its own `main`, unless a modal holds it back
+  if (
+    innerScroller !== null &&
+    !innerScroller.isInert &&
+    /auto|scroll/u.test(innerScroller.overflowY)
+  ) {
     return hasMoreInBox(innerScroller)
   }
   return false

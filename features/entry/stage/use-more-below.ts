@@ -9,7 +9,8 @@ import type { FrameInnerScroller } from './frame-scroll.ts'
  *
  * @param frameDocument - The frame's document.
  * @param frameWindow - The frame's window, used to read computed `overflow-y`.
- * @returns The `main` element's sizes and `overflow-y`, or `null` when the frame has no `main`.
+ * @returns The `main` element's sizes, its `overflow-y` and whether it stands in an `inert` part, or `null` when the
+ * frame has no `main`.
  */
 function readInnerScroller(
   frameDocument: Document,
@@ -31,6 +32,9 @@ function readInnerScroller(
       clientHeight: main.clientHeight,
       scrollHeight: main.scrollHeight,
       overflowY,
+      // A modal drawer or dialog makes the app screen around `main` inert while it is open; the root's own `inert` is the
+      // stage's hold on a page the reader has not entered, which entering lifts, so it is no modal
+      isInert: (main.closest?.('body [inert]') ?? null) !== null,
     },
   }
 }
@@ -41,7 +45,8 @@ function readInnerScroller(
  *
  * The stage calls it while it renders. The frame is the site's own and of the same origin (`DESIGN.md`, "Specimens"),
  * so its document and its app screen's `main` scroller are read directly: once the frame is ready, their sizes and
- * scrolls are followed, and the answer changes state only when it flips, never on every scroll event. Before the frame
+ * scrolls are followed, and so is every `inert` attribute that a modal drawer or dialog sets or takes off as it opens and
+ * shuts, and the answer changes state only when it flips, never on every scroll event. Before the frame
  * is ready, while it is gone, or for a specimen that is no document of ours (the browser would refuse the read), there
  * is no more below.
  *
@@ -98,6 +103,17 @@ export function useMoreBelow(
     const observer = new ResizeObserver(read)
     observer.observe(frameDocument.documentElement)
     observer.observe(frameDocument.body)
+    // A modal that opens or shuts sets or takes off `inert` and changes no size: the frame's own observer hears it
+    const FrameMutationObserver = frameDocument.defaultView?.MutationObserver
+    const inertChanges =
+      FrameMutationObserver === undefined
+        ? null
+        : new FrameMutationObserver(read)
+    inertChanges?.observe(frameDocument.documentElement, {
+      attributes: true,
+      attributeFilter: ['inert'],
+      subtree: true,
+    })
     const inner = readInnerScroller(frameDocument, frameWindow)
     let mutations: MutationObserver | null = null
     // Inside an app screen `main` stays the height of the window, so its children's height changes are what grow its scrollHeight
@@ -126,6 +142,7 @@ export function useMoreBelow(
       frameWindow.removeEventListener('scroll', read)
       frameDocument.removeEventListener?.('scroll', read, { capture: true })
       observer.disconnect()
+      inertChanges?.disconnect()
       mutations?.disconnect()
     }
   }, [frameRef, isReady, address])
