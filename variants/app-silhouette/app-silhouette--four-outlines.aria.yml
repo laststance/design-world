@@ -8,18 +8,20 @@
   - 'heading "No silhouette chosen: every bar added" [level=2]'
   - group "A window with every kind of bar": Title bar Menu strip Command bar Tab Tab Navigation band Pane Content, what is left
   - paragraph: Each control was added where there was room. Five bars share the top and a pane takes the side, so the content has a sliver. The window still has a silhouette, but nobody chose it.
-  - heading "Top navigation" [level=2]
+  - 'heading "Try it: choose a silhouette" [level=2]'
+  - group "Silhouette of the window":
+    - text: Silhouette of the window
+    - radio "Top navigation" [checked]
+    - text: Top navigation
+    - radio "Menu bar"
+    - text: Menu bar
+    - radio "Left navigation"
+    - text: Left navigation
+    - radio "Tab view"
+    - text: Tab view
+  - heading "Top navigation" [level=3]
   - group "Top navigation silhouette": Title bar Library Albums People
   - paragraph: One band under the title bar. The content gets the widest area, and the band holds only a few destinations.
-  - heading "Menu bar" [level=2]
-  - group "Menu bar silhouette": Title bar File · Edit · View Bold · Italic · Link
-  - paragraph: A short strip of menus and a command bar over one document. Attention stays on the thing being edited.
-  - heading "Left navigation" [level=2]
-  - group "Left navigation silhouette": General Sound Network Account Title bar
-  - paragraph: A full-height pane beside the content. It carries many destinations and takes width from the content to do it.
-  - heading "Tab view" [level=2]
-  - group "Tab view silhouette": Draft Plan Log +
-  - paragraph: Tabs attach to the top edge of the content itself. This is the outline of an app built on several documents open at once.
   - heading "Furniture and arrangement" [level=2]
   - list "Single pieces of chrome":
     - listitem: Title bar

@@ -1,23 +1,12 @@
 - main:
-  - 'heading "Without a shell: the whole page is replaced" [level=2]'
-  - group "Invoices page, first page of the pair, nothing kept":
-    - text: Header · drawn again
-    - list:
-      - listitem: Inbox
-      - listitem: Invoices
-      - listitem: Reports
-      - listitem: Monthly
-      - listitem: Yearly
-    - text: Invoices Now playing · 1:12
-  - group "Inbox page, second page of the pair, everything drawn again":
-    - text: Header · drawn again
-    - list:
-      - listitem: Inbox
-      - listitem: Invoices
-      - listitem: Reports
-    - text: Inbox Now playing · 0:00
-  - paragraph: Every part is replaced. The Reports group the reader had opened has folded shut again, and the player has gone back to 0:00.
-  - 'heading "App shell: the frame stays, the content swaps" [level=2]'
+  - 'heading "Try it: open the Inbox" [level=2]'
+  - group "The application":
+    - text: The application
+    - radio "Without a shell"
+    - text: Without a shell
+    - radio "With an app shell" [checked]
+    - text: With an app shell
+  - 'heading "App shell: the frame stays, the content swaps" [level=3]'
   - group "Invoices page inside a shell":
     - text: Header · kept
     - list:

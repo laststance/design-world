@@ -1,10 +1,13 @@
 - main:
-  - heading "at 1280 px" [level=2]
-  - text: Photos Name Price Size choices S M L Add to cart Description
-  - paragraph: Photos on the left. Name, price, size choices, Add to cart and the description stack on the right.
-  - heading "at 768 px" [level=2]
-  - text: Photos Name Price Size choices S M L Add to cart Description
-  - paragraph: Photos and the buying choices sit side by side. The description runs full width below.
-  - heading "at 390 px" [level=2]
-  - text: Photos Name Price Size choices S M L Add to cart Description
+  - 'heading "Try it: the width of the page" [level=2]'
+  - group "Width of the window":
+    - text: Width of the window
+    - radio "1280 px"
+    - text: 1280 px
+    - radio "768 px"
+    - text: 768 px
+    - radio "390 px" [checked]
+    - text: 390 px
+  - heading "at 390 px" [level=3]
+  - 'img "A wireframe of a product page at 390 px: one column of photos, name, price, size choices, Add to cart and the description"': Photos Name Price Size choices S M L Add to cart Description
   - paragraph: "One column in buying order: photos, name and price, size choices, Add to cart, then the description."

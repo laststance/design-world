@@ -4,18 +4,19 @@
   - paragraph: The same gap at a smaller size
   - paragraph: In this face the word space is 0.28em wide, a little more than a quarter of the type size. It is tuned against the letters around it.
   - heading "word-spacing adds to the gap" [level=2]
+  - group "word-spacing":
+    - text: word-spacing
+    - radio "normal" [checked]
+    - text: normal
+    - radio "0.16em"
+    - text: 0.16em
+    - radio "0.3em"
+    - text: 0.3em
+    - radio "-0.08em"
+    - text: "-0.08em"
   - paragraph: "word-spacing: normal"
   - paragraph: Field notes from a quiet week
   - paragraph: gap 0.28em
-  - paragraph: "word-spacing: 0.16em"
-  - paragraph: Field notes from a quiet week
-  - paragraph: gap 0.44em, the floor a reader may ask for
-  - paragraph: "word-spacing: 0.3em"
-  - paragraph: Field notes from a quiet week
-  - paragraph: gap 0.58em
-  - paragraph: "word-spacing: -0.08em"
-  - paragraph: Field notes from a quiet week
-  - paragraph: gap 0.2em, cramped
   - paragraph: The value is added to the space of the font, so 0.3em makes a gap of 0.28em plus 0.3em, not a gap 0.3em wide.
   - 'heading "Justified in a narrow column: rivers" [level=2]'
   - paragraph: "Justified: the gaps stretch to reach both edges"

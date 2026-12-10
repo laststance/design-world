@@ -1,15 +1,13 @@
 - main:
   - paragraph: "This browser runs anchor positioning: every tooltip below is placed by the browser from its anchor."
-  - 'heading "By hand: the tooltip stays behind" [level=2]'
-  - figure "before":
-    - group "A tooltip placed by fixed numbers sits under its anchor": Save Saved
-    - text: before
-  - figure "the anchor moved":
-    - group "The anchor has moved right and the tooltip placed by fixed numbers stayed where it was, pointing at nothing": Save Saved
-    - text: the anchor moved
-  - code: "left: 24px; top: 46px"
-  - paragraph: The tooltip is placed with numbers that someone measured. When the layout moves the anchor, the tooltip does not come along and points at nothing. A script used to redo the sums on every scroll and resize.
-  - 'heading "Anchored by name: the tooltip follows" [level=2]'
+  - 'heading "Try it: the anchor moves" [level=2]'
+  - group "The tooltip is placed":
+    - text: The tooltip is placed
+    - radio "By hand"
+    - text: By hand
+    - radio "Anchored by name" [checked]
+    - text: Anchored by name
+  - 'heading "Anchored by name: the tooltip follows" [level=3]'
   - figure "before":
     - group "A tooltip anchored by name sits centred under its anchor": Save Saved
     - text: before

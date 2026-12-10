@@ -1,11 +1,14 @@
 - main:
-  - heading "The line box as it comes" [level=2]
-  - paragraph: Quarterly summary
-  - paragraph: "A 1.5 line height leaves 0.4 em of empty box above the capitals (blue line) and 0.4 em below the baseline (amber line): 0.15 em of leading plus 0.25 em that the face reserves above and below its letters."
-  - heading "Trimmed with margins, in every browser" [level=2]
-  - paragraph: Quarterly summary
-  - paragraph: "The older way: a negative margin of 0.4 em at each end, worked out from the font's metrics, so the box is exactly the height of the capitals. The tail of the y hangs below the box, as it should."
-  - heading "Trimmed by the browser" [level=2]
+  - 'heading "Try it: trim the line box" [level=2]'
+  - group "The space over and under the words":
+    - text: The space over and under the words
+    - radio "As it comes"
+    - text: As it comes
+    - radio "Negative margins"
+    - text: Negative margins
+    - radio "text-box-trim" [checked]
+    - text: text-box-trim
+  - heading "Trimmed by the browser" [level=3]
   - paragraph: Quarterly summary
   - paragraph:
     - text: This browser reads

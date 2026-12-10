@@ -1,5 +1,11 @@
 - main:
   - heading "Spelled out on first use" [level=2]
+  - group "The first time the short form comes":
+    - text: The first time the short form comes
+    - radio "Spelled out" [checked]
+    - text: Spelled out
+    - radio "Short form alone"
+    - text: Short form alone
   - paragraph: The quarterly progress report (QPR) goes out on Friday. Please send your notes before the QPR is closed.
   - paragraph: "The first use writes the phrase in plain text and puts the short form in brackets. Later uses are the short form alone. This is the one way that reaches every reader: it needs no hover, no focus and no special software."
   - heading "Expansion in title only" [level=2]:

@@ -1,10 +1,15 @@
 - main:
-  - heading "Flat" [level=2]
-  - paragraph: No edges at all. The label sits on the surface, and nothing says that it can be pressed.
-  - heading "Raised" [level=2]
+  - 'heading "Try it: the face of the button" [level=2]'
+  - group "Edge":
+    - text: Edge
+    - radio "Flat"
+    - text: Flat
+    - radio "Raised" [checked]
+    - text: Raised
+    - radio "Pressed"
+    - text: Pressed
+  - heading "Raised" [level=3]
   - paragraph: Pale tones on the top and left, dark tones on the bottom and right. This edge uses four tones, an outer pair wrapped around an inner pair, which makes it thicker than a plain two-tone border.
-  - heading "Pressed" [level=2]
-  - paragraph: The same four tones with their places exchanged, and the label shifted a pixel towards the bottom right. The down state needs no second drawing.
   - heading "Two tones are enough" [level=2]
   - paragraph:
     - code: "border-color: #fff #555 #555 #fff"

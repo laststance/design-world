@@ -11,18 +11,22 @@
     - strong: Accent, about 10
     - text: "The colour that points: the main action, the current item."
   - paragraph: An accent works by being rare, so the ten is not a limit placed on it but the way it works. A brand colour usually lives in that ten.
-  - 'heading "On a screen: the accent points" [level=2]'
-  - img "A small app screen with a neutral body, a blue sidebar and header, and one amber button": Save
+  - 'heading "Try it: where the accent goes" [level=2]'
+  - group "Accent":
+    - text: Accent
+    - radio "Rare, about 10" [checked]
+    - text: Rare, about 10
+    - radio "On half the screen"
+    - text: On half the screen
+  - group "Squint test":
+    - text: Squint test
+    - radio "In colour" [checked]
+    - text: In colour
+    - radio "In greyscale"
+    - text: In greyscale
+  - img "A small app screen with a neutral body, a blue sidebar and header, and amber where the accent goes": Save
   - paragraph: Neutral body, blue structure about a third of the area, and amber on one button and the current item. The eye has one place to go.
-  - heading "Accent on half the screen" [level=2]
-  - img "The same screen with amber filling the body and the header": Save
-  - paragraph: "The same layout with the accent in the header and the whole body. It no longer points at anything: the button is one more amber thing, and the fix is subtraction, not a new colour."
-  - 'heading "Squint test: the same two screens in greyscale" [level=2]'
-  - img "The screen with the accent kept rare, in greyscale": Save
-  - paragraph: "Accent rare: the button is still the first thing found"
-  - img "The screen with the accent on half of it, in greyscale": Save
-  - paragraph: "Accent everywhere: the button is lost in the light grey"
-  - paragraph: Squint at a screen, or drop it to greyscale, and see whether the thing you want looked at is still found first. That is visual hierarchy, answered in paint.
+  - paragraph: Squint at a screen, or drop it to greyscale, and see whether the thing you want looked at is still found first. With the accent rare the button is still the first thing found; with it everywhere the button is lost in the light grey.
   - heading "Count elements, not area" [level=2]
   - group "Two rows of ten coloured elements":
     - paragraph: 1 of 10 wears the accent
