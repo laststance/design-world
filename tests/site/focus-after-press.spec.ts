@@ -500,7 +500,8 @@ for (const way of WAYS) {
       await openSpecimen(page, '/specimens/inline-edit--project-details')
       const row = page.locator('[data-row="project name"]')
       await press(page, row.getByRole('button', { name: /Project name/ }), way)
-      await row.getByRole('textbox').fill('Harbour Cup final')
+      // The reader types the new value key by key, as the reviews did, over the value the open edit selected
+      await row.getByRole('textbox').pressSequentially('Harbour Cup final')
       const button = row.getByRole('button', { name: ending })
 
       // Act
@@ -734,7 +735,8 @@ for (const way of WAYS) {
     const frame = await enterStage(page, way)
     const row = frame.locator('[data-row="project name"]')
     await press(page, row.getByRole('button', { name: /Project name/ }), way)
-    await row.getByRole('textbox').fill('Harbour Cup final')
+    // The reader types the new value key by key, as the reviews did, over the value the open edit selected
+    await row.getByRole('textbox').pressSequentially('Harbour Cup final')
 
     // Act
     await press(page, row.getByRole('button', { name: 'Save' }), way)
