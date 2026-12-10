@@ -376,7 +376,11 @@
   .sp .filtered:has(#k-black:checked) .herbal,
   .sp .filtered:has(#k-herbal:checked) .green,
   .sp .filtered:has(#k-herbal:checked) .black {
-    display: none;
+    /* A blend the chip filters out keeps its cell at the end of the shelf, so that the shelf keeps its height and the
+       page does not get shorter under a reader who has scrolled to its end, which pulled the pressed chip 94px down
+       (DESIGN.md, "A press moves nothing under the pointer"). */
+    visibility: hidden;
+    order: 1;
   }
   @media (prefers-reduced-motion: no-preference) {
     .sp .pick span,

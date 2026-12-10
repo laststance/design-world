@@ -1,12 +1,15 @@
+import { useEffect, useRef } from 'react'
 import type { ComponentType, ReactElement } from 'react'
 
+import { passFocusFromGoneControls } from './press-focus.ts'
 import type { SpecimenProps } from './specimen-state.ts'
 
 /**
  * Makes a specimen of a fragment of markup: a component that puts the fragment on the page as it is written, with the
  * style block it may carry. A static specimen needs no logic, so its file is markup alone (`specimens/<folder>/<name>.html`);
  * the browser runs no script of a fragment put on a page this way, and the guard of the specimens' files refuses one
- * that holds a script element or an event-handler attribute.
+ * that holds a script element or an event-handler attribute. The one rule the component adds is the host's: a press that
+ * takes its own control away hands the focus on ({@link passFocusFromGoneControls}), since the markup cannot.
  *
  * The registry of the specimen host calls it for each variant whose specimen is an `.html` file
  * ({@link specimenRegistrySource}), with the file's text, so that the host runs it as it runs a React specimen: in the
@@ -28,8 +31,19 @@ export function staticSpecimen(fragment: string): ComponentType<SpecimenProps> {
    * @returns The block that holds the fragment.
    */
   function StaticSpecimen(): ReactElement {
+    const blockRef = useRef<HTMLDivElement>(null)
+    // A press that takes its own control away hands the focus on, from the block that holds the markup
+    useEffect(() => {
+      const block = blockRef.current
+      // The block is on the page once the component has mounted
+      if (block === null) {
+        return undefined
+      }
+      return passFocusFromGoneControls(block)
+    }, [])
     return (
       <div
+        ref={blockRef}
         className="static-specimen"
         // The text of a file of this repository, which the guard holds to markup and styles
         dangerouslySetInnerHTML={{ __html: fragment }}
