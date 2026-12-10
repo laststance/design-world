@@ -10,7 +10,7 @@ test('the Decisions index lists every decision once, the newest first, each with
 }) => {
   // Arrange
   const newestFirst = DECISIONS.toSorted((first, second) =>
-    (second.date ?? '9999-12-31').localeCompare(first.date ?? '9999-12-31'),
+    second.date.localeCompare(first.date),
   )
 
   // Act
@@ -26,10 +26,7 @@ test('the Decisions index lists every decision once, the newest first, each with
   const days = await page
     .locator('[data-decisions-page] time')
     .evaluateAll((times) => times.map((time) => time.getAttribute('datetime')))
-  const datedFirst = newestFirst
-    .map(({ date }) => date)
-    .filter((date) => date !== undefined)
-  expect(days).toEqual(datedFirst)
+  expect(days).toEqual(newestFirst.map(({ date }) => date))
 })
 
 test('a row of the Decisions index gives the day, what the decision compares and checks, its question and its sentence', async ({

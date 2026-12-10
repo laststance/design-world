@@ -1619,24 +1619,33 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   opened it, and a row that leads nowhere in a picture of a site calls off its jump, since a browser's jump to a place
   that takes no focus (`#article`) takes the focus off the button again (the floating navbar's phone sheet, "Get
   Cindermoth", `pr562-dr-101`); a Clear that goes with the empty result it clears hands the focus to the field it
-  cleared (the card grid's "Clear search", `pr563-dr-106`). Measured on every specimen page, for every link and control
-  shown on arrival that its press takes away (gone, hidden, `inert`), by a mouse at 1280px and a finger at 390px in
-  Chromium, Firefox and WebKit: `tests/site/specimen-presses.spec.ts` (issue #574); the presses of a control that only a
-  press or typing brings: `tests/site/focus-after-press.spec.ts`. A static specimen has no script to hand the focus on,
-  and its markup shows a state by a check box or a popover that its style reads: a tag's, a pill's or a token's cross
-  hides its item, a row of a settings list replaces the list with its detail, a toast's Dismiss hides the toast, Send
-  hides itself once sent. The browser left the focus on the hidden check box or dropped it to the page body, and Safari,
-  which focuses no pressed button, had it there all along (issue #614). The static specimen's component gives every
-  such press the rule (`passFocusFromGoneControls`, `specimens/press-focus.ts`): once the press has done what it does
-  (a frame, and the end of a fade of the control or of what holds it), a control that is no longer drawn hands the
-  focus, when it has fallen, to the control whose press brought it, when that one is back (the detail's Back gives it
-  to the row that opened the detail, Start again to Send), else to the next control of the page that can take it (what
-  takes its place: Show again, Start again, the detail's Back, the next cross, the field after the last token, the
-  Restore button after the last tag), else to the one before, without scrolling and with the keyboard's ring in the
-  window. Only a press can take a control away: one that could not take the focus as the press began (the live label
-  of an inert field in a picture held in hover) moves nothing, since focusing the next field scrolled a phone's page
-  78px (the placeholder text's States). A press inside a popover is the popover rule's, below. Measured in
-  `specimens/press-focus.test.ts`, and on the pages of issue #614 by `tests/site/specimen-presses.spec.ts`.
+  cleared (the card grid's "Clear search", `pr563-dr-106`). An item of a menu that runs closes it and hands the focus to
+  the menu's name in the bar (the access key's Edit menu). A Clear of a row of filters goes with the filters it takes
+  away and hands the focus to the first filter it cleared, or to the button that opens them (the applied filters' Clear
+  and Clear all). A sheet that no button opens gives the focus, as it closes, to the control that raised it (the
+  standard bottom sheet's pin, `finalFocus`). A button of a set whose members change with each press (the access key's
+  on-screen letters, the recipe chips' suggestions) hands the focus to the button that then stands in its place, or to
+  the last one of a set that got shorter (`changeAndFocusInPlace`, `specimens/shared/focus-in-place.ts`). A button that
+  a card or a field replaces hands the focus to it: the card's heading (the combo gems' Next page), the field (the
+  inspector's Detach), and the list a load goes into until its first new row takes it (Load more; issue #605). Measured
+  on every specimen page, for every link and control shown on arrival that its press takes away (gone, hidden, `inert`),
+  by a mouse at 1280px and a finger at 390px in Chromium, Firefox and WebKit: `tests/site/specimen-presses.spec.ts`
+  (issue #574); the presses of a control that only a press or typing brings, and the keyboard's Enter on the controls of
+  issue #605: `tests/site/focus-after-press.spec.ts`. A static specimen has no script to hand the focus on, and its
+  markup shows a state by a check box or a popover that its style reads: a tag's, a pill's or a token's cross hides its
+  item, a row of a settings list replaces the list with its detail, a toast's Dismiss hides the toast, Send hides itself
+  once sent. The browser left the focus on the hidden check box or dropped it to the page body, and Safari, which
+  focuses no pressed button, had it there all along (issue #614). The static specimen's component gives every such press
+  the rule (`passFocusFromGoneControls`, `specimens/press-focus.ts`): once the press has done what it does (a frame, and
+  the end of a fade of the control or of what holds it), a control that is no longer drawn hands the focus, when it has
+  fallen, to the control whose press brought it, when that one is back (the detail's Back gives it to the row that
+  opened the detail, Start again to Send), else to the next control of the page that can take it (what takes its place:
+  Show again, Start again, the detail's Back, the next cross, the field after the last token, the Restore button after
+  the last tag), else to the one before, without scrolling and with the keyboard's ring in the window. Only a press can
+  take a control away: one that could not take the focus as the press began (the live label of an inert field in a
+  picture held in hover) moves nothing, since focusing the next field scrolled a phone's page 78px (the placeholder
+  text's States). A press inside a popover is the popover rule's, below. Measured in `specimens/press-focus.test.ts`,
+  and on the pages of issue #614 by `tests/site/specimen-presses.spec.ts`.
 - **A popup that a press outside closes gives the focus back to its button, unless the press chose a control.** The
   fake application's scrolling area has `tabindex="-1"` (`AppScreen`), so a press on empty space moves the focus to it,
   in Chromium, Firefox and WebKit alike. Base UI returns the focus only from inside the popup or from the page body,
@@ -3481,11 +3490,17 @@ more>"`, and the test leaves that file out: a rule has no list of exceptions kep
   furthest, and proves the measure on three pages (a hidden word against the page, one against a positioned parent, and
   content in the flow under the app).
 - **A phone's first screen holds some of the specimen** (the visual scan of production, finding `v1-scan-S02-7`). The choices
-  that tune a specimen stand in as few rows as the rule of equal choices allows: five numbers and three pages in one row, four
-  corners or four filters two by two (below the width that holds them in one row), two labels in one row; each choice keeps its
-  44px height and its own width; the fieldsets of a row of controls grow (`flex: 1 1 auto`) so that a row's own width is the
-  width of its card and not of its widest choice. On `floating-action-button--app-screens` the nine choices were nine
-  full-width rows and the three app screens began at 843px (687px now, the Mail screen's header and first row in view); on
+  that tune a specimen stand in as few rows as the rule of equal choices allows: five numbers and three pages in one row, two
+  labels in one row, and a set that does not fit one row in one column, never two by two; each choice keeps its 44px height
+  and its own width; the fieldsets of a row of controls grow (`flex: 1 1 auto`) so that a row's own width is the width of
+  its card and not of its widest choice. **Where the choices push the specimen's picture out of the first screen, two sets
+  that each stand in a column stand side by side where both columns fit** (#615): below the lower of their two stack points
+  (a container query on the holder of the fieldsets, at the length the choices' basis reads) the two fieldsets take
+  `flex: 1 1 0; min-width: min-content`, so that each is at least as wide as its widest choice and they grow alike, and the
+  second wraps under the first where they do not fit. A line for each fieldset put the floating action button's sizes'
+  column under its corners' and the Mail screen's first row at 906px. On `floating-action-button--app-screens` the
+  nine choices were nine full-width rows and the three app screens began at 843px (609px now, the four corners beside the
+  three sizes, the Mail screen's header and first row in view); on
   `css-grid-layout--columns-and-gap` the fifteen rows put the first tile at 863px (641px now). At 390 by 844 the first screen
   holds the first row of the specimen's own picture. Test: `tests/site/specimen-first-screen.spec.ts` reads the two pages as a
   phone and proves the measure on a page whose fifteen choices push its picture to 810px. `columns--two-columns` (frame at

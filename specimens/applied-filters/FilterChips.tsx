@@ -28,7 +28,8 @@ import {
  * period and the category are chosen. What is chosen stays in sight after the popover closes, as a row of removable
  * chips ("Completed: This month", the category with its dot), each with a Remove button that names what it removes and a
  * 44 px target. Removing a chip takes that one filter away and puts the focus on the Filter button, and Clear all takes
- * every chip away. The count of wins in the heading is a live line, and the popover never outgrows the window.
+ * every chip away, itself with them, and puts the focus there too. The count of wins in the heading is a live line, and
+ * the popover never outgrows the window.
  *
  * Loaded through the specimen registry by the specimen host, on the specimen page of `applied-filters--filter-chips`. The
  * state a specimen starts in makes no difference to the list, so it takes no props.
@@ -45,11 +46,12 @@ export default function FilterChips(): ReactElement {
     useFilters()
   const triggerRef = useRef<HTMLButtonElement>(null)
   /**
-   * Takes one chip away and puts the focus on the Filter button, which is still there when the chip is gone.
+   * Takes one filter or every filter away and puts the focus on the Filter button, which is still there when the chip,
+   * or Clear all, is gone.
    *
-   * @param remove - The change that takes the filter away.
+   * @param remove - The change that takes the filters away.
    */
-  const removeChip = (remove: () => void): void => {
+  const removeAndFocusFilter = (remove: () => void): void => {
     remove()
     triggerRef.current?.focus()
   }
@@ -84,7 +86,12 @@ export default function FilterChips(): ReactElement {
                   </FilterPopup>
                 </Popover.Root>
                 {activeCount > 0 ? (
-                  <ClearFilters label="Clear all" onClear={clear} />
+                  <ClearFilters
+                    label="Clear all"
+                    onClear={() => {
+                      removeAndFocusFilter(clear)
+                    }}
+                  />
                 ) : null}
               </div>
               <ul aria-label="Applied filters" className={TOOLBAR_CLASS}>
@@ -95,7 +102,7 @@ export default function FilterChips(): ReactElement {
                       aria-label={`Remove filter: Completed: ${PERIOD_LABELS[state.period]}`}
                       className={CHIP_REMOVE_CLASS}
                       onClick={() => {
-                        removeChip(() => {
+                        removeAndFocusFilter(() => {
                           setPeriod('all')
                         })
                       }}
@@ -113,7 +120,7 @@ export default function FilterChips(): ReactElement {
                       aria-label={`Remove filter: ${categoryLabelOf(state.category)}`}
                       className={CHIP_REMOVE_CLASS}
                       onClick={() => {
-                        removeChip(() => {
+                        removeAndFocusFilter(() => {
                           setCategory('all')
                         })
                       }}

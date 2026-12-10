@@ -1,8 +1,9 @@
 import { Button } from '@base-ui/react/button'
 import { Radio } from '@base-ui/react/radio'
 import { RadioGroup } from '@base-ui/react/radio-group'
-import { useId, useState } from 'react'
-import type { ActionDispatch, ReactElement } from 'react'
+import { useId, useRef, useState } from 'react'
+import type { ActionDispatch, ReactElement, Ref } from 'react'
+import { flushSync } from 'react-dom'
 
 import {
   BUTTON_CLASS,
@@ -60,6 +61,8 @@ interface HexFieldProps {
   readonly value: string
   /** Called with a colour each time the text is a whole one. */
   readonly onValue: (hex: string) => void
+  /** The text box, for the fill section to focus once a detach has put the field in the token's place. */
+  readonly ref?: Ref<HTMLInputElement>
 }
 
 /** The titles of the sections. */
@@ -117,7 +120,7 @@ const NUMBER_FIELDS: Readonly<
  * <HexField onValue={setHex} value="#1f3d36" />
  * ```
  */
-function HexField({ value, onValue }: HexFieldProps): ReactElement {
+function HexField({ value, onValue, ref }: HexFieldProps): ReactElement {
   const id = useId()
   const [draft, setDraft] = useState(value)
   const [seen, setSeen] = useState(value)
@@ -149,6 +152,7 @@ function HexField({ value, onValue }: HexFieldProps): ReactElement {
               onValue(text)
             }
           }}
+          ref={ref}
           type="text"
           value={draft}
         />
@@ -165,7 +169,8 @@ function HexField({ value, onValue }: HexFieldProps): ReactElement {
 /**
  * The fields of the fill section: a fill bound to a token shows the token's name, its present shade and how many layers
  * use it, with a button to detach it and another to try the token's next shade; a plain fill shows its colour in a field
- * and one button for each token to bind.
+ * and one button for each token to bind. Detach goes with the token it takes off, and the colour field that takes its
+ * place takes the focus.
  *
  * Drawn by {@link InspectorPanel} in the fill section.
  *
@@ -183,6 +188,7 @@ function FillFields({
   dispatch,
 }: InspectorPanelProps & { readonly layer: Layer }): ReactElement {
   const colour = resolveFill(layer.fill, state.shades)
+  const colourFieldRef = useRef<HTMLInputElement>(null)
   // A fill bound to a token says the token's name and not its colour
   if (layer.fill.kind === 'token') {
     const { token } = layer.fill
@@ -198,7 +204,11 @@ function FillFields({
           <Button
             className={BUTTON_CLASS}
             onClick={() => {
-              dispatch({ type: 'detachFill', id: layer.id })
+              flushSync(() => {
+                dispatch({ type: 'detachFill', id: layer.id })
+              })
+              // Detach goes with the token: the colour field that takes its place takes the focus, never the page body
+              colourFieldRef.current?.focus()
             }}
           >
             Detach
@@ -234,6 +244,7 @@ function FillFields({
         onValue={(hex) => {
           dispatch({ type: 'setHex', id: layer.id, hex })
         }}
+        ref={colourFieldRef}
         value={layer.fill.hex}
       />
       <p className={FINE_PRINT_CLASS}>Bind the fill to a token:</p>
