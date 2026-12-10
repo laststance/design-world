@@ -97,7 +97,7 @@
       <p class="note">Long lines break at the edge, so nothing scrolls.</p>
       <pre
         class="code wrap"
-      ><code><span class="k">worklog</span> export --team ops --month 2026-11 --format csv --out <span class="whole">reports/invoices-november.csv</span> --include-paid --include-open</code></pre>
+      ><code><span class="k">worklog</span> export <span class="whole">--team</span> ops <span class="whole">--month</span> 2026-11 <span class="whole">--format</span> csv <span class="whole">--out</span> <span class="whole">reports/invoices-november.csv</span> <span class="whole">--include-paid</span> <span class="whole">--include-open</span></code></pre>
     </section>
     <section class="cell wide">
       <h2 class="state">Scrolling</h2>
@@ -253,10 +253,12 @@
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
+  /* A flag and a path are one token each: a line breaks between them and never inside one, so no line ends on a bare
+     "--" (a browser breaks after a hyphen) or a folder's slash. The longest, the path, is 226px and the line holds 234px
+     in the stage's 342px; an inline box that does not wrap stands on the words' baseline with no box of its own
+     (DESIGN.md, "A code token stays whole on its line"). */
   .sp .whole {
-    display: inline-block;
-    max-width: 100%;
-    overflow-wrap: anywhere;
+    white-space: nowrap;
   }
   .sp .code:focus-visible {
     outline: 3px solid #7cb7ff;

@@ -88,7 +88,12 @@
           </li>
           <li id="L3167">
             <a class="ln" href="#L3167" aria-label="Line 3167">3167</a
-            ><span class="tx dim">Retry 2 of 2: checks/slots.spec.ts:22:3</span>
+            ><span class="tx dim"
+              ><span
+                >Retry 2 of 2:
+                <span class="whole">checks/slots.spec.ts:22:3</span></span
+              ></span
+            >
           </li>
           <li id="L3168">
             <a class="ln" href="#L3168" aria-label="Line 3168">3168</a
@@ -114,29 +119,41 @@
           <li id="L3172">
             <a class="ln" href="#L3172" aria-label="Line 3172">3172</a
             ><span class="tx fail"
-              >[wide] &gt; checks/slots.spec.ts:22:3 &gt; Slot picker &gt;
-              Morning &gt; holds a slot</span
+              ><span
+                >[wide] &gt;
+                <span class="whole">checks/slots.spec.ts:22:3</span> &gt; Slot
+                picker &gt; Morning &gt; holds a slot</span
+              ></span
             >
           </li>
           <li id="L3173">
             <a class="ln" href="#L3173" aria-label="Line 3173">3173</a
             ><span class="tx fail"
-              >[wide] &gt; checks/slots.spec.ts:41:3 &gt; Slot picker &gt;
-              Evening &gt; shows the last slot</span
+              ><span
+                >[wide] &gt;
+                <span class="whole">checks/slots.spec.ts:41:3</span> &gt; Slot
+                picker &gt; Evening &gt; shows the last slot</span
+              ></span
             >
           </li>
           <li id="L3174">
             <a class="ln" href="#L3174" aria-label="Line 3174">3174</a
             ><span class="tx fail"
-              >[narrow] &gt; checks/slots.spec.ts:22:3 &gt; Slot picker &gt;
-              Morning &gt; holds a slot</span
+              ><span
+                >[narrow] &gt;
+                <span class="whole">checks/slots.spec.ts:22:3</span> &gt; Slot
+                picker &gt; Morning &gt; holds a slot</span
+              ></span
             >
           </li>
           <li id="L3175">
             <a class="ln" href="#L3175" aria-label="Line 3175">3175</a
             ><span class="tx fail"
-              >[narrow] &gt; checks/cancel.spec.ts:9:3 &gt; Cancel &gt; Refund
-              &gt; says when it arrives</span
+              ><span
+                >[narrow] &gt;
+                <span class="whole">checks/cancel.spec.ts:9:3</span> &gt; Cancel
+                &gt; Refund &gt; says when it arrives</span
+              ></span
             >
           </li>
           <li id="L3176">
@@ -253,13 +270,21 @@
           <li class="is-target">
             <span class="ln">3172</span
             ><span class="tx fail"
-              >[wide] &gt; checks/slots.spec.ts:22:3 &gt; Slot picker</span
+              ><span
+                >[wide] &gt;
+                <span class="whole">checks/slots.spec.ts:22:3</span> &gt; Slot
+                picker</span
+              ></span
             >
           </li>
           <li>
             <span class="ln">3173</span
             ><span class="tx fail"
-              >[wide] &gt; checks/slots.spec.ts:41:3 &gt; Slot picker</span
+              ><span
+                >[wide] &gt;
+                <span class="whole">checks/slots.spec.ts:41:3</span> &gt; Slot
+                picker</span
+              ></span
             >
           </li>
         </ol>
@@ -495,9 +520,11 @@
   .sp .dim {
     color: #8b95a3;
   }
-  /* A short path stays whole: an inline box that does not wrap moves to the next line whole and stands on the words'
-     baseline with no box of its own, where an inline-block set by the baseline stood a pixel apart on each machine
-     (DESIGN.md, "A box that stands in a line of words does not stand on the words' baseline"). */
+  /* A path and a test reference stay whole: an inline box that does not wrap moves to the next line whole and stands on
+     the words' baseline with no box of its own, where an inline-block set by the baseline stood a pixel apart on each
+     machine (DESIGN.md, "A box that stands in a line of words does not stand on the words' baseline"). Firefox breaks a
+     path after its slash, and `overflow-wrap: anywhere` broke a reference inside its line number (DESIGN.md, "A code
+     token stays whole on its line"). */
   .sp .whole {
     white-space: nowrap;
   }
@@ -577,6 +604,18 @@
     }
     .sp .lines li {
       grid-template-columns: 4.75rem minmax(0, 1fr);
+    }
+  }
+  /* A phone's line holds the digest's longest test reference whole: `checks/slots.spec.ts:22:3` is 25 characters, 195px,
+     and the stage's 342px gave the line 179px with a touch screen, so the reference broke inside its line number. The
+     number's column (four digits and its padding fit in 3.5rem, a 44px target still) and the line's end give up 24px
+     below 40rem (DESIGN.md, "A code token stays whole on its line"). */
+  @media (max-width: 40rem) {
+    .sp .lines li {
+      grid-template-columns: 3.5rem minmax(0, 1fr);
+    }
+    .sp .tx {
+      padding-right: 12px;
     }
   }
   @media (prefers-reduced-motion: no-preference) {
