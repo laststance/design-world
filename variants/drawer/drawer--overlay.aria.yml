@@ -1,13 +1,51 @@
-- dialog "Release notes":
-  - heading "Release notes" [level=2]
-  - paragraph: Document · Edited Tuesday
-  - button "Close"
-  - term: Status
-  - definition: In review
-  - term: Shared with
-  - definition: Design team
-  - term: Folder
-  - definition: Files
-  - text: Notes
-  - textbox "Notes":
-    - /placeholder: Add a note for the team
+- main:
+  - region "Files":
+    - heading "Files" [level=1]
+    - paragraph: 6 files
+    - list:
+      - listitem:
+        - button "Quarterly plan"
+        - paragraph: Document · Edited Monday
+        - text: Draft
+      - listitem:
+        - button "Release notes"
+        - paragraph: Document · Edited Tuesday
+        - text: In review
+      - listitem:
+        - button "Team handbook"
+        - paragraph: Document · Edited last week
+        - text: Published
+      - listitem:
+        - button "Budget sheet"
+        - paragraph: Spreadsheet · Edited last week
+        - text: Draft
+      - listitem:
+        - button "Design review"
+        - paragraph: Slides · Edited in March
+        - text: In review
+      - listitem:
+        - button "Launch checklist"
+        - paragraph: Checklist · Edited in March
+        - text: Published
+  - region "States":
+    - heading "States" [level=2]
+    - paragraph: Every state of the drawer and of its rows, held still and named. Use the drawer above to see each one as it happens.
+    - list:
+      - listitem:
+        - heading "Closed" [level=3]
+        - paragraph: The list fills the window with no scrim and no panel, as the live list above does before a row is pressed and after Close.
+      - listitem:
+        - heading "Open" [level=3]
+        - paragraph: A panel stands at the right edge over a dimmed list that cannot be reached, as the live drawer above does after a press on a row.
+      - listitem:
+        - heading "Row hover" [level=3]
+        - paragraph: A pointer over a row lightens it across its whole width and turns into a hand, as the rows of the live list above do; a touch screen has no hover.
+      - listitem:
+        - heading "Row focus" [level=3]
+        - paragraph: A white outline runs round the whole row that the keyboard is on, as Tab shows in the live list above.
+      - listitem:
+        - heading "Row press" [level=3]
+        - paragraph: A mouse button or a finger is down on a row, which takes a stronger shade than its hover across its whole width, as a press on the live list above shows.
+      - listitem:
+        - heading "Swiping" [level=3]
+        - paragraph: A drag to the right across the open panel pulls it along and fades the scrim, and letting go far enough closes it; the live panel above follows a finger or a mouse.
