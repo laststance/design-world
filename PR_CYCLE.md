@@ -233,8 +233,10 @@ branch and opens the pull request. Read the file and follow it, and read each se
    called off, and `Unit tests` when a shard did not pass. `Fallow analyses (report only)` judges nothing, so it is not
    required. `README.md` ("The branch rule of main") holds the same table, and `ci-workflows.test.ts` fails when the two
    differ, when a name is not the name of exactly one job a pull request runs, or when a job a pull request runs is
-   neither in the table, nor needed by a job in it, nor report only. A pull request that renames or adds a job changes
-   both tables, and the branch rule on GitHub after its merge.
+   neither in the table, nor needed by a job in it, nor report only. A pull request that renames, adds or removes a
+   required job changes both tables, and the branch rule on GitHub with them. A new check goes into the rule after the
+   merge. A check that is renamed or removed changes in the rule just before the merge, because the rule would
+   otherwise wait for a check that the pull request no longer runs.
 3. No check is removed or weakened. `main` must be all green when a version is tagged (`PRODUCT_GOAL.md`, Proof), so
    step 8 checks every workflow of `main`.
 4. A pull request that fixes a class of fault changes `DESIGN.md` in the same pull request (step 7).

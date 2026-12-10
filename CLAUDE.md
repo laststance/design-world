@@ -349,8 +349,9 @@ A reference site about interface design for developers who build UI with a codin
   Chromium project) and Walk beside the quick checks, and merges only when every job of its CI is green and its diff is
   read. A branch rule on `main` holds it: the checks of the table in `PR_CYCLE.md`, step 4 (`README.md` holds the same
   table, and `ci-workflows.test.ts` holds both to the workflows' job names), the branch up to date with `main`, and no
-  bypass for an administrator. A job renamed or added changes both tables. No check is removed or weakened, and `main`
-  must be all green when a version is tagged (`pnpm qa:release`), the daily run of E2E's five projects among them.
+  bypass for an administrator. A required job renamed, added or removed changes both tables and the rule (step 4 says
+  in which order). No check is removed or weakened, and `main` must be all green when a version is tagged
+  (`pnpm qa:release`), the daily run of E2E's five projects among them.
 - Nobody answers a question in any of the three skills: take the recommended option, write the choice down, and never
   take a destructive or irreversible option on your own.
 - The ship step leaves the version and the changelog alone (there is no `VERSION`, and a version's row in `CHANGELOG.md`

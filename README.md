@@ -616,8 +616,10 @@ A job of shards is required through the job that stands for it (`Report`, `Unit 
 number of shards, which changes when the tests are dealt out anew. `Fallow analyses (report only)` judges nothing, so it
 is not required. `PR_CYCLE.md` (step 4) holds the same table, and `ci-workflows.test.ts` fails when the two differ, when
 a name is not the name of exactly one job a pull request runs, or when a job a pull request runs is neither required,
-nor needed by a required job, nor report only. A pull request that renames or adds a job changes both tables, and the
-branch rule on GitHub after its merge. The production QA still judges the deployed pages after the merge.
+nor needed by a required job, nor report only. A pull request that renames, adds or removes a required job changes both
+tables, and the branch rule on GitHub with them. A new check goes into the rule after the merge. A check that is renamed
+or removed changes in the rule just before the merge, because the rule would otherwise wait for a check that the pull
+request no longer runs. The production QA still judges the deployed pages after the merge.
 
 ## Hosting
 
