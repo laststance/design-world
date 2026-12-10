@@ -30,12 +30,20 @@ declare global {
  * - `data-tree-opens`: on the page a move has reached, when it stands beside the page tree and the page the reader left did
  *   not (a move from a front door, which has none, to an entry): the tree is then new to the window, and `theme.css` has it
  *   fade in after the page that leaves, so that its words never lie over that page's.
- * - `data-island-failed` when an island of the page could not start, its script not having come: the page's styles then
- *   show the line that says so.
+ * - `data-island-failed` when an island of the page could not start, its script not having come, on `<html>` and on
+ *   the island itself: the page's styles then show the words that say so (the stage's, in its view, `StageView.tsx`).
  *
  * It also loads the page of the address when the reader comes back to a history entry without state that is another
  * page's. The browser makes such an entry for a link to a place on a page whose router was not there yet, and the
  * router, which ignores entries without state, would leave the other page on screen.
+ *
+ * An island whose script a deploy has taken away (the host answers its old address with a page of words, or not at all,
+ * and Astro's own second try fails the same way) has the page load itself again once, so that the reader gets the page
+ * of the new deploy with its new scripts: the guard of the specimen's own page (`specimens/SpecimenBoundary.tsx`), by
+ * the same key of `sessionStorage` for the path, once in 30 seconds, a quarter of a second later and not while the page
+ * is being left (the browser stops a script that is on its way when a page goes, which looks the same). Only the errors
+ * that say a module did not load count, as the engines word them; another error of an island is no deploy's. A press on
+ * a control marked `data-reload-page` loads the page again, also where no island has started to answer it.
  *
  * Its own source is an inline line in every page's head ({@link PAGE_MOVES_LINE}), so it holds no branch and no
  * comment, and reads nothing from outside its body: the attributes are written out, and unit tests keep them in step
@@ -78,8 +86,50 @@ export function markPageMoves(page: Document, view: Window): void {
       .filter(() => page.location.pathname !== path)
       .forEach(() => page.location.reload())
   })
-  page.addEventListener('astro:hydration-error', () => {
+  let isLeaving = false
+  view.addEventListener('pagehide', () => {
+    isLeaving = true
+  })
+  view.addEventListener('beforeunload', () => {
+    isLeaving = true
+  })
+  view.addEventListener('pageshow', () => {
+    isLeaving = false
+  })
+  page.addEventListener('astro:hydration-error', (failure) => {
+    const error = Object(Object(failure.detail).error)
+    const reloadKey = `design-world:stale-module-reload:${page.location.pathname}`
     root.setAttribute('data-island-failed', '')
+    ;[failure.target]
+      .filter((island) => island instanceof Element)
+      .forEach((island) => island.setAttribute('data-island-failed', ''))
+    ;[`${String(error.name)}: ${String(error.message)}`]
+      .filter((summary) =>
+        /failed to fetch dynamically imported module|error loading dynamically imported module|importing a module script failed|failed to load module script|disallowed mime type|chunkloaderror/iu.test(
+          summary,
+        ),
+      )
+      .filter(() => !isLeaving)
+      .forEach(() => {
+        view.setTimeout(() => {
+          ;[Number(view.sessionStorage.getItem(reloadKey))]
+            .filter((reloadedAt) => Date.now() - reloadedAt >= 30_000)
+            .filter(() => !isLeaving)
+            .filter(() => moves.size === 0)
+            .forEach(() => {
+              view.sessionStorage.setItem(reloadKey, String(Date.now()))
+              view.location.reload()
+            })
+        }, 250)
+      })
+  })
+  page.addEventListener('click', (press) => {
+    ;[press.target]
+      .filter((target) => target instanceof Element)
+      .filter((target) => target.closest('[data-reload-page]') !== null)
+      .forEach(() => {
+        view.location.reload()
+      })
   })
   page.addEventListener('astro:before-preparation', (move) => {
     const load = move.loader

@@ -1,9 +1,6 @@
 /** The row of pills that leads to the sections of a page (`theme.css`, "Section track"): the box that scrolls. */
 const TRACK = '.section-track'
 
-/** The Astro router's event that fires on the first load and after every change of page. */
-const PAGE_LOAD_EVENT = 'astro:page-load'
-
 /** How far a scroll position may be from an end and still count as at it: a fractional position never reaches it. */
 const END_TOLERANCE_PX = 1
 
@@ -41,9 +38,10 @@ interface SidesWithMore {
 }
 
 /**
- * Says which sides of a scrolling row hold more than the row shows.
+ * Says which sides of a scrolling row hold more than the row shows: where its fades are drawn, which the page's CSS ties
+ * to the row's scroll itself (`theme.css`, "Section track" in `DESIGN.md`).
  *
- * {@link markSectionTrack} calls it on each scroll and each change of the track's size.
+ * {@link scrollLeftToRevealPill} calls it to know which fade a focused pill must clear.
  *
  * @param scrollLeft - How far the row has scrolled from its start.
  * @param clientWidth - The width the row shows.
@@ -66,27 +64,6 @@ export function sidesWithMore(
     before: scrollLeft > END_TOLERANCE_PX,
     after: scrollLeft + clientWidth < scrollWidth - END_TOLERANCE_PX,
   }
-}
-
-/**
- * Marks a track with the sides that hold pills out of sight (`data-more-before`, `data-more-after`), which the page's
- * CSS draws as a fade at that end, as the stage's row of tabs does ("Section track" in `DESIGN.md`).
- *
- * @param track - The scroll box of a section track.
- *
- * @example
- * ```ts
- * markSectionTrack(document.querySelector('.section-track'))
- * ```
- */
-export function markSectionTrack(track: HTMLElement): void {
-  const { before, after } = sidesWithMore(
-    track.scrollLeft,
-    track.clientWidth,
-    track.scrollWidth,
-  )
-  track.toggleAttribute('data-more-before', before)
-  track.toggleAttribute('data-more-after', after)
 }
 
 /**
@@ -157,16 +134,16 @@ export function scrollLeftToRevealPill(
 }
 
 /**
- * Keeps every section track of the page marked with the sides that hold more pills, and scrolls keyboard-focused pills
- * clear of the sticky edge fades: after the page loads, after the router swaps a page in, on each scroll or focus move
- * inside a track, on a change of the window's width and when a face arrives and the pills change their width.
+ * Scrolls a keyboard-focused pill of any section track clear of the track's sticky edge fades, which Chromium and WebKit
+ * leave a pill under once 32px of it shows, whatever the track's `scroll-padding`. The fades themselves need no script:
+ * the page's CSS ties them to where the track is scrolled (`theme.css`).
  *
  * {@link SiteHeader} runs it once per page load from its bundled script, next to the menu's toggle, so that the system
- * page and the exhibitions need no script of their own. A scroll does not bubble, so one listener on the document in
- * the capture phase hears every track, whenever the router brought it in.
+ * page and the exhibitions need no script of their own. A focus move does bubble (`focusin`), so one listener on the
+ * document hears every track, whenever the router brought it in.
  *
  * @param browserWindow - The window whose document holds the tracks.
- * @returns A function that removes the listeners and the observer again.
+ * @returns A function that removes the listener again.
  *
  * @example
  * ```ts
@@ -176,39 +153,6 @@ export function scrollLeftToRevealPill(
 export function installSectionTracks(browserWindow: Window): () => void {
   const { document } = browserWindow
   const listeners = new AbortController()
-  const tracks = (): HTMLElement[] => [
-    ...document.querySelectorAll<HTMLElement>(TRACK),
-  ]
-  const markAll = (): void => {
-    // Each track of the page in turn
-    for (const track of tracks()) {
-      markSectionTrack(track)
-    }
-  }
-  // A pill that changes its width (a face arrives) or a track that changes its own is a new measure
-  const observer = new ResizeObserver(markAll)
-  const observeAll = (): void => {
-    observer.disconnect()
-    // The track and each pill in it: the track's own box does not change when a pill does
-    for (const track of tracks()) {
-      observer.observe(track)
-      // Each pill of the track
-      for (const pill of track.children) {
-        observer.observe(pill)
-      }
-    }
-    markAll()
-  }
-  document.addEventListener(
-    'scroll',
-    (event) => {
-      // Only a section track is marked; the page and every other box that scrolls are none of this
-      if (event.target instanceof HTMLElement && event.target.matches(TRACK)) {
-        markSectionTrack(event.target)
-      }
-    },
-    { capture: true, passive: true, signal: listeners.signal },
-  )
   document.addEventListener(
     'focusin',
     (event) => {
@@ -236,20 +180,14 @@ export function installSectionTracks(browserWindow: Window): () => void {
         pillBox,
         FADE_WIDTH_PX,
       )
-      // Shift the track and refresh its fade marks when the focused pill sat under a fade
+      // Shift the track when the focused pill sat under a fade
       if (nextScrollLeft !== track.scrollLeft) {
         track.scrollLeft = nextScrollLeft
-        markSectionTrack(track)
       }
     },
     { signal: listeners.signal },
   )
-  document.addEventListener(PAGE_LOAD_EVENT, observeAll, {
-    signal: listeners.signal,
-  })
-  observeAll()
   return (): void => {
     listeners.abort()
-    observer.disconnect()
   }
 }
