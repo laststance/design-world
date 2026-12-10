@@ -758,7 +758,7 @@ index f82d4b4434b0c405de38a0fa8c196df787fd3340..6d9fe9c8a6c604391a8d54cb8a69e671
  </style>
  
 diff --git a/src/components/layout/Search.astro b/src/components/layout/Search.astro
-index a95c8951b0a961b6f23750ce7c8ef578298c499d..ec93cebab1714d1c1d17f81b451029b93e941861 100644
+index a95c8951b0a961b6f23750ce7c8ef578298c499d..8bd001851aa0667e9b611ee44221014bebc2258e 100644
 --- a/src/components/layout/Search.astro
 +++ b/src/components/layout/Search.astro
 @@ -138,12 +138,36 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
@@ -854,7 +854,14 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..ec93cebab1714d1c1d17f81b451029b9
          <span class="flex items-center gap-1">
            <kbd class={`${kbd} text-[0.65rem]`}>↑</kbd>
            <kbd class={`${kbd} text-[0.65rem]`}>↓</kbd>
-@@ -249,13 +272,15 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -243,19 +266,21 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+   <script>
+     import { navigate } from "astro:transitions/client";
+     import { chromeIcons as icons } from "../../theme/chrome-icons.ts";
+-    import { mountBase } from "../islands/base-path.ts";
++    import { joinBase, mountBase } from "../islands/base-path.ts";
+     import { escape as escapeHtml } from "html-escaper";
+ 
      import { track } from "./analytics-client.ts";
      import { createSearchTracker } from "./search/analytics.ts";
      import type { SearchTracker } from "./search/analytics.ts";
@@ -872,7 +879,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..ec93cebab1714d1c1d17f81b451029b9
        url?: string;
      }
  
-@@ -267,7 +292,32 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -267,7 +292,29 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
        label: string;
      }
  
@@ -885,12 +892,9 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..ec93cebab1714d1c1d17f81b451029b9
 +      loading?: string;
 +      examplesLabel?: string;
 +      examples?: string[];
-+      browse?: { label: string; href: string } | null;
++      browse?: { label: string; href: string; description?: string } | null;
 +    }
 +
-+    // What the dialog tells the window when it opens: the search client fetches the meaning layer from then on, and
-+    // not when it was made early, as the search button took the hover or the focus (search/orama.ts).
-+    const SEARCH_OPENED_EVENT = "blume:search-opened";
 +
      const GRID_COLS = "md:grid-cols-[22rem_minmax(0,1fr)]";
 +    // How long the field rests before a typed query is answered. The word
@@ -905,7 +909,30 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..ec93cebab1714d1c1d17f81b451029b9
      const ROW_CLASS =
        "flex w-full cursor-pointer items-start gap-2.5 rounded-blume border border-transparent px-2.5 py-2 text-start text-inherit transition-colors hover:no-underline";
      // A transparent border sits on every row so selecting one only recolors it
-@@ -333,6 +383,7 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -325,6 +372,22 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+       return searchClient;
+     };
+ 
++    // The index the generated client of Orama fetches (`blume:search-client`, which builds the same address). The
++    // browser keeps the download, so the client the dialog makes when it opens finds it at hand.
++    const INDEX_URL = joinBase(import.meta.env.BASE_URL, "blume-search.json");
++    let isPrefetched = false;
++    const prefetchSearch = (): void => {
++      // Once for the page: a hover and a focus ask the same download
++      if (isPrefetched) {
++        return;
++      }
++      isPrefetched = true;
++      void import("blume:search-client").catch(() => undefined);
++      void fetch(INDEX_URL)
++        .then((response) => response.arrayBuffer())
++        .catch(() => undefined);
++    };
++
+     class BlumeSearch extends HTMLElement {
+       dialog!: HTMLDialogElement;
+       input!: HTMLInputElement;
+@@ -333,6 +396,7 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
        results!: HTMLElement;
        message!: HTMLElement;
        preview!: HTMLElement;
@@ -913,7 +940,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..ec93cebab1714d1c1d17f81b451029b9
        searchFn: SearchFn | null = null;
        /** Records settled queries and picked results (search/analytics.ts). */
        tracker!: SearchTracker;
-@@ -342,12 +393,37 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -342,12 +406,37 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
        loading = false;
        assistantEnabled = false;
        popular: PopularPage[] = [];
@@ -951,7 +978,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..ec93cebab1714d1c1d17f81b451029b9
        /** Monotonic id source for option rows (aria-activedescendant). */
        optionSeq = 0;
        previewOn = true;
-@@ -370,6 +446,28 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -370,6 +459,28 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
        version = "";
        allVersions = false;
  
@@ -980,7 +1007,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..ec93cebab1714d1c1d17f81b451029b9
        // Document-level, so it outlives this element unless removed: each
        // client-router swap rebuilds the header (and this element with it), and
        // an orphaned copy would keep toggling a dialog that is no longer in the
-@@ -428,6 +526,7 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -428,6 +539,7 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
          this.results = this.querySelector("[data-blume-search-results]")!;
          this.message = this.querySelector("[data-blume-search-message]")!;
          this.preview = this.querySelector("[data-blume-search-preview]")!;
@@ -988,7 +1015,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..ec93cebab1714d1c1d17f81b451029b9
          this.assistantEnabled = this.hasAttribute("data-ask");
          // `search.analytics.queries: false` keeps query text off providers.
          this.tracker = createSearchTracker(track, {
-@@ -442,6 +541,31 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -442,6 +554,31 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
          } catch {
            this.popular = [];
          }
@@ -1020,18 +1047,16 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..ec93cebab1714d1c1d17f81b451029b9
  
          this.previewOn = readStorage("blume-search-preview") !== "0";
          this.applyPreviewState();
-@@ -503,16 +627,62 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -503,16 +640,60 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
            "click",
            () => this.open()
          );
 +        // The client and the index start on their way as the search button takes the hover or the focus, so that most
-+        // readers never see the wait when they press it. A failure here is no reader's yet: the open tries again.
++        // readers never see the wait when they press it. Only the download: the index is built when the dialog opens,
++        // since its build is one long task that a press landing during it would wait for. A failure here is no
++        // reader's yet: the open tries again.
 +        for (const type of ["pointerenter", "focus"]) {
-+          trigger?.addEventListener(
-+            type,
-+            () => void loadSearchClient().catch(() => undefined),
-+            { once: true }
-+          );
++          trigger?.addEventListener(type, prefetchSearch, { once: true });
 +        }
  
          document.addEventListener("keydown", this.#onDocumentKeydown);
@@ -1084,7 +1109,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..ec93cebab1714d1c1d17f81b451029b9
          });
          this.dialog.addEventListener("click", (event) => {
            if (event.target === this.dialog) {
-@@ -523,6 +693,9 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -523,6 +704,9 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
  
        disconnectedCallback() {
          document.removeEventListener("keydown", this.#onDocumentKeydown);
@@ -1094,7 +1119,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..ec93cebab1714d1c1d17f81b451029b9
          this.unlockPageScroll();
        }
  
-@@ -542,32 +715,62 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -542,32 +726,61 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
          if (this.dialog.open) {
            return;
          }
@@ -1106,7 +1131,6 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..ec93cebab1714d1c1d17f81b451029b9
 +        this.shouldRestoreFocus = true;
 +        this.pointerAtRender = { x: this.pointerX, y: this.pointerY };
          this.dialog.showModal();
-+        window.dispatchEvent(new CustomEvent(SEARCH_OPENED_EVENT));
          this.lockPageScroll();
          this.input.focus();
          this.input.select();
@@ -1173,7 +1197,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..ec93cebab1714d1c1d17f81b451029b9
        lockPageScroll() {
          document.documentElement.setAttribute("data-blume-search-dialog-open", "");
        }
-@@ -576,20 +779,87 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -576,20 +789,94 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
          document.documentElement.removeAttribute("data-blume-search-dialog-open");
        }
  
@@ -1229,12 +1253,19 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..ec93cebab1714d1c1d17f81b451029b9
            // `isComposing` guards IME input: Enter confirming a CJK conversion
 -          // must commit the text, not activate the selected result.
 +          // must commit the text, not activate the selected result. A key acts
-+          // on the control that has the focus: Enter in the field or on a row
-+          // opens the current row, and Enter on another control (a filter chip,
-+          // a link of the miss state) is that control's own, as Space is.
++          // on the control that has the focus: Enter in the field opens the
++          // current row, Enter on a row opens that row, and Enter on another
++          // control (a filter chip, a link of the miss state) is that control's
++          // own, as Space is.
++          const focusedRow = this.selectables.find(
++            (item) => item.el === event.target
++          );
 +          const answering =
 +            this.settleTimer !== undefined || this.answer !== undefined;
-+          if (this.selectables[this.selectedIndex] || answering) {
++          if (focusedRow) {
++            event.preventDefault();
++            this.activate(focusedRow);
++          } else if (this.selectables[this.selectedIndex] || answering) {
 +            event.preventDefault();
 +            this.whenSettled(() => {
 +              const item = this.selectables[this.selectedIndex];
@@ -1266,7 +1297,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..ec93cebab1714d1c1d17f81b451029b9
            }
          } else if (
            (event.key === "j" || event.key === "J") &&
-@@ -600,19 +870,115 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -600,19 +887,115 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
          }
        }
  
@@ -1388,7 +1419,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..ec93cebab1714d1c1d17f81b451029b9
  
          if (!query) {
            this.renderFilters([]);
-@@ -627,11 +993,11 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -627,11 +1010,11 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
            if (this.loading) {
              // Typing while the first-open load (client import + index fetch)
              // is still in flight: the dev-only hint would be wrong in
@@ -1404,7 +1435,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..ec93cebab1714d1c1d17f81b451029b9
            }
            return;
          }
-@@ -649,11 +1015,11 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -649,11 +1032,12 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
            });
          } catch {
            // A hosted provider can reject (network error, outage); the results
@@ -1415,10 +1446,11 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..ec93cebab1714d1c1d17f81b451029b9
              this.clearPreview();
 -            this.setMessage(this.errorMsg);
 +            this.showFailure();
++            this.finishRender();
            }
            return;
          }
-@@ -664,6 +1030,10 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -664,6 +1048,10 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
            return;
          }
  
@@ -1429,7 +1461,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..ec93cebab1714d1c1d17f81b451029b9
          // A section picked for an earlier query can be missing from the new
          // pool — and when the pool has fewer than two sections the pills that
          // would clear it are hidden too, so the stale filter would silently
-@@ -693,8 +1063,19 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -693,8 +1081,19 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
              group.appendChild(item.el);
              this.selectables.push(item);
            }
@@ -1450,7 +1482,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..ec93cebab1714d1c1d17f81b451029b9
          }
  
          this.tracker.settled(query, result.hits.length);
-@@ -708,6 +1089,16 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -708,6 +1107,16 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
            group.appendChild(ask.el);
            this.selectables.push(ask);
          }
@@ -1467,7 +1499,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..ec93cebab1714d1c1d17f81b451029b9
          if (this.popular.length > 0) {
            const group = this.addGroup(this.popularMsg);
            for (const page of this.popular) {
-@@ -793,6 +1184,21 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -793,6 +1202,21 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
          return item;
        }
  
@@ -1489,7 +1521,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..ec93cebab1714d1c1d17f81b451029b9
        createHitRow(hit: SearchHit, query: string): Selectable {
          const el = document.createElement("a");
          // Index URLs are base-less logical routes; mount them under the
-@@ -847,10 +1253,30 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -847,10 +1271,30 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
          item.el.setAttribute("aria-selected", "false");
          this.optionSeq += 1;
          item.el.id = `blume-search-option-${this.optionSeq}`;
@@ -1522,7 +1554,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..ec93cebab1714d1c1d17f81b451029b9
            item.el.addEventListener("click", (event) => {
              event.preventDefault();
              this.activate(item);
-@@ -914,7 +1340,12 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -914,7 +1358,12 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
        }
  
        activate(item: Selectable) {
@@ -1536,7 +1568,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..ec93cebab1714d1c1d17f81b451029b9
            const query = this.input.value.trim();
            this.dialog.close();
            window.dispatchEvent(
-@@ -932,6 +1363,7 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -932,6 +1381,7 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
            // Close first so the dialog isn't left open over the transition;
            // navigate() rides the client router (and falls back to a normal
            // full load on pages without it).
@@ -1544,7 +1576,25 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..ec93cebab1714d1c1d17f81b451029b9
            this.dialog.close();
            navigate(item.url);
          }
-@@ -953,7 +1385,7 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -946,6 +1396,17 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+           return;
+         }
+         const item = this.selectables[this.selectedIndex];
++        // The closing row to browse has no page to preview: the pane says where it leads, and keeps its place, so that
++        // the list does not widen under the reader as the row becomes current
++        if (
++          item?.el.hasAttribute("data-blume-search-browse") &&
++          this.site.browse?.description
++        ) {
++          this.preview.innerHTML = `
++          <h3 class="m-0 mb-3 font-medium text-foreground text-lg">${escapeHtml(this.site.browse.label)}</h3>
++          <div class="text-muted-foreground text-sm leading-relaxed">${escapeHtml(this.site.browse.description)}</div>`;
++          return;
++        }
+         if (!item || item.kind !== "link" || !item.hit) {
+           this.clearPreview();
+           return;
+@@ -953,7 +1414,7 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
          const hit = item.hit;
          const query = this.input.value.trim();
          const body = hit.content
@@ -1554,10 +1604,10 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..ec93cebab1714d1c1d17f81b451029b9
          this.preview.innerHTML = `
            <h3 class="m-0 mb-3 font-medium text-foreground text-lg ${MARK}">${hit.title}</h3>
 diff --git a/src/components/layout/search/orama.ts b/src/components/layout/search/orama.ts
-index a5f293201411c863b30215678cac9ded502d5f00..4610b48ccf533b6652aa02a897d028f631158ac9 100644
+index a5f293201411c863b30215678cac9ded502d5f00..c2ee941f5028bd4e3f9dd01d388c3cdd750d9a62 100644
 --- a/src/components/layout/search/orama.ts
 +++ b/src/components/layout/search/orama.ts
-@@ -1,10 +1,78 @@
+@@ -1,10 +1,67 @@
 +import { holdsJapanese, parseMeaning } from "../../../search/meaning.ts";
 +import type { MeaningData } from "../../../search/meaning.ts";
  import {
@@ -1586,17 +1636,6 @@ index a5f293201411c863b30215678cac9ded502d5f00..4610b48ccf533b6652aa02a897d028f6
 +
 +/** The event the window gets when the meaning layer has been read: the dialog may put its open list in the fused order. */
 +export const MEANING_READY_EVENT = "blume:search-meaning";
-+
-+/**
-+ * The event the dialog sends the window when it opens. A client made before (the search button took the hover or the
-+ * focus) fetches the index alone, and the meaning layer waits for this: no page loads its megabytes before the dialog
-+ * opens.
-+ */
-+const SEARCH_OPENED_EVENT = "blume:search-opened";
-+
-+/** Whether the search dialog of the page stands open. */
-+const isDialogOpen = (): boolean =>
-+  document.querySelector("dialog[data-blume-search-dialog][open]") !== null;
 +
 +/** Whether a run of bytes starts with the two bytes of a gzip stream. */
 +const isGzip = (bytes: Uint8Array): boolean =>
@@ -1636,14 +1675,10 @@ index a5f293201411c863b30215678cac9ded502d5f00..4610b48ccf533b6652aa02a897d028f6
  /**
   * Orama (default): fetch the static `blume-search.json` index, build an
   * in-memory full-text database in the browser, and query it. Keyless and
-@@ -25,11 +93,60 @@ export const createSearch = async (opts: {
+@@ -25,11 +82,53 @@ export const createSearch = async (opts: {
    const documents = (await response.json()) as IndexedDocument[];
    const db = await buildOramaIndex(documents, opts.locale);
  
--  return async (query, options) => {
--    const docs = await queryOramaIndex(db, query, RESULT_POOL, {
--      locale: options?.locale,
--      version: options?.version,
 +  // The words answer from here on; the meaning layer is fetched after the
 +  // index is built, so that the first answer never waits for its megabytes, and
 +  // answers the queries that come once it has been read. The dialog is told, so
@@ -1653,23 +1688,20 @@ index a5f293201411c863b30215678cac9ded502d5f00..4610b48ccf533b6652aa02a897d028f6
 +  let japanese: MeaningData | undefined;
 +  let isJapaneseAsked = false;
 +  performance.mark("blume-search-index-ready");
-+  const startMeaning = () =>
-+    void loadMeaning(opts.indexUrl, MEANING_FILE).then((data) => {
-+      meaning = data;
-+      if (data) {
-+        performance.mark("blume-search-meaning-ready");
-+        window.dispatchEvent(new CustomEvent(MEANING_READY_EVENT));
-+      }
-     });
--    return buildResult(docs, query, options?.section);
-+  // A client made while the dialog stands open fetches the layer at once; one made early waits for the dialog to open
-+  if (isDialogOpen()) {
-+    startMeaning();
-+  } else {
-+    window.addEventListener(SEARCH_OPENED_EVENT, startMeaning, { once: true });
-+  }
++  void loadMeaning(opts.indexUrl, MEANING_FILE).then((data) => {
++    meaning = data;
++    if (data) {
++      performance.mark("blume-search-meaning-ready");
++      window.dispatchEvent(new CustomEvent(MEANING_READY_EVENT));
++    }
++  });
 +
-+  return async (query, options) => {
+   return async (query, options) => {
+-    const docs = await queryOramaIndex(db, query, RESULT_POOL, {
+-      locale: options?.locale,
+-      version: options?.version,
+-    });
+-    return buildResult(docs, query, options?.section);
 +    const filters = { locale: options?.locale, version: options?.version };
 +    // The first question that holds a Japanese character fetches the Japanese table, once; the dialog is told when
 +    // it has been read, as for the layer, and refines under the same guards

@@ -31,6 +31,10 @@ const DIALOG_WORDS = {
  */
 const BROWSE_LABEL = 'Browse the areas of the Atlas'
 
+/** What the preview says while the closing link is the current row: where it leads, since it has no page to show. */
+const BROWSE_DESCRIPTION =
+  'The Atlas lists its areas, each with the entries it holds. Open one to look through its entries by name.'
+
 /**
  * Three descriptions the dialog offers before a word is typed (design review D22), each in the words of a person who
  * does not know the name, and each putting its entry first (`tests/site/search-dialog.spec.ts` asks them).
@@ -90,6 +94,11 @@ interface DialogLink {
   readonly href: string
 }
 
+/** The link that ends every list of results, with what the preview says of it while it is the current row. */
+interface BrowseLink extends DialogLink {
+  readonly description: string
+}
+
 /** What the dialog shows when a search finds nothing, as words and links; the query is written in by Blume's script. */
 interface SearchMiss {
   /** "0 results for": the query follows. */
@@ -134,7 +143,7 @@ interface SearchDialogSite {
   /** Three descriptions a reader can try with one press. */
   readonly examples: readonly string[]
   /** The link every list of results ends with (design review D7); `null` when no area is published. */
-  readonly browse: DialogLink | null
+  readonly browse: BrowseLink | null
 }
 
 /**
@@ -308,12 +317,13 @@ export function searchFailure(catalog: Catalog): SearchFailure {
  */
 export function searchDialogSiteJson(catalog: Catalog): string {
   const browse = browseLink(catalog)
-  // With no entry published an example would find nothing, so none is offered
+  // With no entry published an example would find nothing, so none is offered, and no link leads to browse
   const site: SearchDialogSite = {
     loading: LOADING_WORDS,
     examplesLabel: EXAMPLES_LABEL,
     examples: browse === null ? [] : SEARCH_EXAMPLES,
-    browse,
+    browse:
+      browse === null ? null : { ...browse, description: BROWSE_DESCRIPTION },
   }
-  return JSON.stringify(site).replaceAll('<', String.raw`<`)
+  return JSON.stringify(site).replaceAll('<', String.raw`\u003c`)
 }

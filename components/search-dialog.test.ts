@@ -351,7 +351,12 @@ test('the dialog gets from the site its words while the search loads, three exam
       'a short message that pops up in a corner and goes away by itself',
       'the trail of links at the top that shows the pages above this one',
     ],
-    browse: { label: 'Browse the areas of the Atlas', href: '/atlas' },
+    browse: {
+      label: 'Browse the areas of the Atlas',
+      href: '/atlas',
+      description:
+        'The Atlas lists its areas, each with the entries it holds. Open one to look through its entries by name.',
+    },
   })
 })
 

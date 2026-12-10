@@ -298,7 +298,8 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     const dialog = page.getByRole('dialog', { name: 'Search Design World' })
     const results = dialog.locator('[data-blume-search-results]')
     await expect(results.getByText('Try a description')).toBeVisible()
-    const examples = results.getByRole('option', { name: /^"/u })
+    // The examples are the rows that are buttons: the areas under them are links
+    const examples = results.locator('button[role="option"]')
     await expect(examples).toHaveText([
       '"a panel that slides in from the edge of the screen"',
       '"a short message that pops up in a corner and goes away by itself"',
@@ -381,6 +382,72 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
 
     // Assert
     await expect(page).toHaveURL(/\/atlas$/u)
+  })
+
+  test('the arrows reach the closing link like any row, and while it is the current row the preview says where it leads', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.goto('/')
+    await page.keyboard.press('Control+k')
+    const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+    await dialog.getByRole('combobox').fill('drawer')
+    await expect(dialog.getByRole('option').first()).toHaveText(/^\s*Drawer\s/u)
+    const rows = await dialog.getByRole('option').count()
+    const preview = dialog.locator('[data-blume-search-preview]')
+    const listWidth = await dialog
+      .locator('[data-blume-search-results]')
+      .evaluate((list) => list.getBoundingClientRect().width)
+
+    // Act
+    // Down every row to the last one, the closing link
+    for (let press = 1; press < rows; press += 1) {
+      await page.keyboard.press('ArrowDown')
+    }
+
+    // Assert
+    const last = dialog.getByRole('option').last()
+    await expect(last).toHaveAttribute('aria-selected', 'true')
+    await expect(last).toHaveText('Browse the areas of the Atlas')
+    await expect(preview).toContainText(
+      'The Atlas lists its areas, each with the entries it holds.',
+    )
+    expect(
+      await dialog
+        .locator('[data-blume-search-results]')
+        .evaluate((list) => list.getBoundingClientRect().width),
+    ).toBe(listWidth)
+
+    // Act
+    await page.keyboard.press('Enter')
+
+    // Assert
+    await expect(page).toHaveURL(/\/atlas$/u)
+  })
+
+  test('Enter on a row the Tab key reached opens that row, though the arrows chose another after it', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.goto('/')
+    await page.keyboard.press('Control+k')
+    const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+    await dialog.getByRole('combobox').fill('drawer')
+    const first = dialog.getByRole('option').first()
+    await expect(first).toHaveText(/^\s*Drawer\s/u)
+    await pressTab(page)
+    await expect(first).toBeFocused()
+    await page.keyboard.press('ArrowDown')
+    await expect(dialog.getByRole('option').nth(1)).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
+
+    // Act
+    await page.keyboard.press('Enter')
+
+    // Assert
+    await expect(page).toHaveURL(/\/atlas\/components\/drawer$/u)
   })
 
   test('a search that finds nothing names in one sentence the areas that are not open yet, in words and not as links', async ({
@@ -507,7 +574,7 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     await expect(dialog.getByRole('option').first()).toHaveText(/^\s*Drawer\s/u)
   })
 
-  test('a search that fails as it answers shows the same failure state, not Blume’s "Something went wrong"', async ({
+  test('an index that the server answers with an error shows the same failure state, not Blume’s "Something went wrong"', async ({
     page,
   }) => {
     // Arrange
@@ -559,17 +626,16 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     const button = page
       .locator('[data-blume-header]')
       .getByRole('button', { name: 'Search' })
+    const indexDownloaded = page.waitForResponse(
+      (response) => new URL(response.url()).pathname === '/blume-search.json',
+    )
 
     // Act
     await button.hover()
 
     // Assert
     await expect.poll(() => asked.includes('/blume-search.json')).toBe(true)
-    await page.waitForFunction(() =>
-      performance
-        .getEntriesByType('mark')
-        .some((mark) => mark.name === 'blume-search-index-ready'),
-    )
+    await indexDownloaded
     expect(asked.filter((path) => path.endsWith('.bin.gz'))).toEqual([])
     await expect(page.getByRole('dialog')).toBeHidden()
 

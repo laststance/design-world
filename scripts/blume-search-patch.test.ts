@@ -960,7 +960,7 @@ test("Blume's search dialog marks a question typed in Japanese through the Engli
   })
 })
 
-test("Blume's search dialog takes from the site its words while it loads, its examples, the link that ends every list, a failure state that tries again and a suggestion for a miss, and fetches the index on the hover or the focus of its button", () => {
+test("Blume's search dialog takes from the site its words while it loads, its examples, the link that ends every list, a failure state that tries again and a suggestion for a miss, and downloads the index on the hover or the focus of its button", () => {
   // Arrange
   const dialog = readFileSync(BLUME_SEARCH_DIALOG, 'utf8')
   const client = readFileSync(BLUME_SEARCH_CLIENT, 'utf8')
@@ -986,16 +986,19 @@ test("Blume's search dialog takes from the site its words while it loads, its ex
       '"[data-blume-search-miss-suggestion]"',
     ),
     prefetchesOnHoverAndFocus: dialog.includes(
-      'for (const type of ["pointerenter", "focus"]) {',
+      'trigger?.addEventListener(type, prefetchSearch, { once: true });',
     ),
+    prefetchesTheDownloadAlone:
+      dialog.includes('void fetch(INDEX_URL)') &&
+      !dialog
+        .slice(dialog.indexOf('const prefetchSearch'))
+        .split('};')[0]
+        ?.includes('createSearch'),
     enterActsFromTheFieldOrARowOnly: dialog.includes(
       '(event.target === this.input ||\n            this.selectables.some((item) => item.el === event.target))',
     ),
-    tellsTheWindowItOpened: dialog.includes(
-      'window.dispatchEvent(new CustomEvent(SEARCH_OPENED_EVENT));',
-    ),
-    clientWaitsForTheOpenToFetchTheLayer: client.includes(
-      'window.addEventListener(SEARCH_OPENED_EVENT, startMeaning, { once: true });',
+    previewsTheClosingRow: dialog.includes(
+      'item?.el.hasAttribute("data-blume-search-browse") &&',
     ),
     clientAsksTheSpellingOfAMiss:
       client.split('suggestSpelling(db, query)').length - 1 === 2,
@@ -1012,9 +1015,9 @@ test("Blume's search dialog takes from the site its words while it loads, its ex
     triesAgain: true,
     offersTheSuggestion: true,
     prefetchesOnHoverAndFocus: true,
+    prefetchesTheDownloadAlone: true,
     enterActsFromTheFieldOrARowOnly: true,
-    tellsTheWindowItOpened: true,
-    clientWaitsForTheOpenToFetchTheLayer: true,
+    previewsTheClosingRow: true,
     clientAsksTheSpellingOfAMiss: true,
   })
 })

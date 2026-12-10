@@ -326,12 +326,14 @@ field is named by the words it shows, "Search or describe a UI" (`SEARCH_PROMPT`
   typed meanwhile waits for them. In its place the dialog says "Loading the search… On a slow connection this can take
   some seconds." in a status that is in the page before it has words, so that a screen reader hears them (#536). The
   client and the index start on their way when the search button takes the hover or the focus, so most readers never
-  see the wait; the meaning layer still waits for the dialog to open ("Meaning"). A page that sits in no group of the
+  see the wait. That is the download alone: the index is built when the dialog opens, since its build is one long task
+  that a press landing during it would wait for, and the meaning layer waits for the dialog to open ("Meaning"). A page that sits in no group of the
   page tree is filed under "About", the site's own section: no filter chip says "Docs".
 - **The end of every list.** Every list of results, whatever its length, ends with a row "Browse the areas of the Atlas"
   that opens the Atlas index (`/atlas`), for a reader whose thing is not in the list (design review D7; its words name
-  what it opens, MISS-W1). It is a row of the list, which the arrows and Tab reach as any other; with no area published
-  it is not drawn.
+  what it opens, MISS-W1). It is a row of the list, which the arrows and Tab reach as any other; while it is the
+  current row the preview says where it leads, so that the pane keeps its place and the list does not widen under the
+  reader. With no area published it is not drawn.
 - **A search that cannot answer** (its client or index does not load, or the search rejects) puts a panel in the place of
   the results: "Search is not available right now.", a "Try again" pill that loads the search once more and answers the
   field, and a pill "Browse the areas of the Atlas" (design review D22). Blume's "Something went wrong. Please try
@@ -532,10 +534,11 @@ field is named by the words it shows, "Search or describe a UI" (`SEARCH_PROMPT`
   arrows choose a row while the focus stays in the field; the Tab key then takes the focus to a row of the list, and
   that row becomes the current one, so that the ring never stands on one row with the fill and the pane on another
   (the review's `pr350-wd-102`: the ring on the first row and the fill on the third).
-- **A key acts on the control that has the focus.** Enter opens the current row only from the field or a row of the
-  list; on any other control of the dialog (a filter chip, an area or a pill of the miss state) Enter is that control's
-  own, as Space is. Enter on a chip chooses its area and the page stays; it opened the last row the Tab key had passed
-  and left the page (#639, the review's `pr610-wd-103`).
+- **A key acts on the control that has the focus.** Enter in the field opens the current row, and Enter on a row that
+  has the focus opens that row, whichever row the arrows chose since; on any other control of the dialog (a filter
+  chip, an area or a pill of the miss state) Enter is that control's own, as Space is. Enter on a chip chooses its area
+  and the page stays; it opened the last row the Tab key had passed and left the page (#639, the review's
+  `pr610-wd-103`).
 - **Typing.** A typed query is answered once the field has rested for 150ms, and an emptied field at once: the word
   being typed matches by its first letters, so a list that follows every key flashes entries that have nothing to do
   with the question (the first row changed 17 times in 43 keys). Enter and the arrows wait for the answer to the words
@@ -2777,7 +2780,7 @@ disclosure, the end of a page, the entry's row beside "Report a problem", the ce
 and an exhibition), and a dialog moves none of them. It is a panel as the search dialog is (the second surface, the
 panel's corners, the scrim at 0.72), stands inside the window at 390, 768 and 1280 px, and opens and closes in one
 frame. `components/copy-state.ts` loads the Markdown again (the browser answers from what it has just loaded) and opens
-it; theme.css draws it.
+it; `components/search-dialog.css`, which the top bar loads on every page, draws it.
 
 ## Hit areas
 

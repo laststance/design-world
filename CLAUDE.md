@@ -336,8 +336,8 @@ A reference site about interface design for developers who build UI with a codin
   (`SearchMissPanel.astro`, since `SiteHeader.astro` gives no other) a failure part with "Try again", the "Did you mean"
   of a misspelt query and a JSON script (`data-blume-search-site`: its words while the search loads, three examples
   before typing, the link that ends every list); its message line is a status that stays in the page; Enter opens a row
-  only from the field or a row; and the client and the index start on the hover or the focus of the search button,
-  while the meaning file waits for the dialog to open (`blume:search-opened` in `orama.ts`).
+  only from the field or a row; and the client and the index's download start on the hover or the focus of the search
+  button, while the index is built, and the meaning file fetched, when the dialog opens.
 - The home page, the Atlas index and every area index carry `search: boost: 0.5` in their frontmatter, so that a
   question lands on an entry and not on a list of entries (`list-pages-search.test.ts` fails on one without it). A
   new area's index page takes the same two lines.
