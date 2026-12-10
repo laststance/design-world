@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
 import { axeResultsOf } from './axe-results.ts'
+import { holdFilePickers } from './file-pickers.ts'
 import { measureHitAreas } from './hit-area.ts'
 
 /** The pages of the five specimens of this file, which the tests open on their own. */
@@ -673,14 +674,14 @@ test.describe('the image well, Profile picture', () => {
     page,
   }) => {
     // Arrange
+    const nextPicker = holdFilePickers(page)
     await openSpecimen(page, PAGES.well)
     const input = page.getByLabel(/^Profile picture/u)
     await input.focus()
 
     // Act
-    const chooser = page.waitForEvent('filechooser')
     await page.keyboard.press('Enter')
-    const picker = await chooser
+    const picker = await nextPicker()
     await picker.setFiles({
       name: 'sunrise.png',
       mimeType: 'image/png',
@@ -698,17 +699,20 @@ test.describe('the image well, Profile picture', () => {
     page,
   }) => {
     // Arrange
+    const nextPicker = holdFilePickers(page)
     await openSpecimen(page, PAGES.well)
 
     // Act
-    const fromButton = page.waitForEvent('filechooser')
     await page.getByRole('button', { name: 'Choose a file' }).click()
-    await fromButton
-    const fromWell = page.waitForEvent('filechooser')
+    const fromButton = await nextPicker()
     await page.getByLabel(/^Profile picture/u).click()
+    const fromWell = await nextPicker()
 
     // Assert
-    expect((await fromWell).isMultiple()).toBe(false)
+    expect([fromButton.isMultiple(), fromWell.isMultiple()]).toEqual([
+      false,
+      false,
+    ])
   })
 
   test('Delete on the well removes the picture and turns Remove off, and the sample button draws the next picture', async ({

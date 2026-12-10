@@ -837,6 +837,9 @@ no-preference`.
     rests, by rules that need no model: the page, its stage, its Used for and its history entry agree with its
     address, and a page whose address has no stage holds no part of one (`addressViolations`, `STAGE_PARTS`).
   - The walker counts a key only as the browser delivers it (`walk-page.ts`, `walkKeyNoted`).
+  - The walker reads a variant's file with `Connection: close` (`READ_ONCE` of `walk-page.ts`): Playwright keeps an idle
+    connection for ever, `blume preview` closes it after 6 s, and the read of `cross.spec.ts`'s next burst met
+    `read ECONNRESET` when it came as the server closed it (#569).
   - `rules.spec.ts` builds pages that are wrong in one way each and expects the walker to report them.
     `stillness.spec.ts` holds the walker's own waits. `press.spec.ts` and `moves.spec.ts` hold what must be true in the
     three engines and is no walk.
@@ -876,6 +879,15 @@ no-preference`.
   time (`page.clock.pauseAt`, `runFor`); a press that must fall in a run that is going holds the run part way in the task of
   its first press; `tests/site/animation-end.ts` judges an animation by its own timing. A test of the layout for a mouse
   (a tooltip that a hover brings) carries `@desktop`, and what a touch screen must hold stays in a test of its own.
+- What a loaded runner does to a test's own actions (#622, #637): a press aimed at a part that is still growing in waits
+  for its own animations to end (`settled` of `menu-bar-extra.spec.ts`), since Playwright's stable box passes on a runner
+  that stalls and the press lands beside the part; a drag is judged by where it is let go, never by its speed, since its
+  moves come as fast as the runner sends them (a sheet let go nearer its half height rightly stays there); a file picker
+  is held from before the page loads by one listener for the whole test (`holdFilePickers` of `tests/site/file-pickers.ts`;
+  `file-picker-holds.test.ts` fails on a spec that asks for a picker any other way), since Playwright turns its hold on
+  with a message it does not wait for and a key pressed at once can reach the browser first; a test that only asks whether each target is enough measures with
+  `stopWhenEnough`; and a sweep that runs near the test's limit of 30 s is cut into parts, each a test of its own
+  (`header-clearance.spec.ts`).
 - Use `test`, never `it`. Name each test by observable behaviour. Arrange, Act, Assert, with those three comments.
   Hard-code expected values. Prefer descriptive, repeated setup over shared helpers. Use `toBeVisible()` for what is
   on screen.
