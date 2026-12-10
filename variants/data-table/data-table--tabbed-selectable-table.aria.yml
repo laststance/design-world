@@ -46,6 +46,7 @@
             - columnheader "Reorder"
             - columnheader "Select all tasks in this tab":
               - checkbox "Select all tasks in this tab"
+              - text: Select all tasks in this tab
             - columnheader "Task"
             - columnheader "Kind"
             - columnheader "Status"
@@ -59,6 +60,7 @@
               - button "Reorder Cover sheet"
             - cell "Select Cover sheet":
               - checkbox "Select Cover sheet"
+              - text: Select Cover sheet
             - rowheader "Cover sheet"
             - cell "Front matter"
             - cell "In progress"
@@ -72,6 +74,7 @@
               - button "Reorder Contents page"
             - cell "Select Contents page":
               - checkbox "Select Contents page"
+              - text: Select Contents page
             - rowheader "Contents page"
             - cell "Front matter"
             - cell "Done"
@@ -85,6 +88,7 @@
               - button "Reorder One-page summary"
             - cell "Select One-page summary":
               - checkbox "Select One-page summary"
+              - text: Select One-page summary
             - rowheader "One-page summary"
             - cell "Writing"
             - cell "Done"
@@ -98,6 +102,7 @@
               - button "Reorder Method and sources"
             - cell "Select Method and sources":
               - checkbox "Select Method and sources"
+              - text: Select Method and sources
             - rowheader "Method and sources"
             - cell "Writing"
             - cell "In progress"
@@ -111,6 +116,7 @@
               - button "Reorder Budget tables"
             - cell "Select Budget tables":
               - checkbox "Select Budget tables"
+              - text: Select Budget tables
             - rowheader "Budget tables"
             - cell "Numbers"
             - cell "Blocked"
@@ -124,6 +130,7 @@
               - button "Reorder Delivery schedule"
             - cell "Select Delivery schedule":
               - checkbox "Select Delivery schedule"
+              - text: Select Delivery schedule
             - rowheader "Delivery schedule"
             - cell "Numbers"
             - cell "In progress"
@@ -137,6 +144,7 @@
               - button "Reorder Risks and answers"
             - cell "Select Risks and answers":
               - checkbox "Select Risks and answers"
+              - text: Select Risks and answers
             - rowheader "Risks and answers"
             - cell "Writing"
             - cell "Blocked"
@@ -150,6 +158,7 @@
               - button "Reorder People and roles"
             - cell "Select People and roles":
               - checkbox "Select People and roles"
+              - text: Select People and roles
             - rowheader "People and roles"
             - cell "Writing"
             - cell "In progress"
@@ -163,6 +172,7 @@
               - button "Reorder Annex of drawings"
             - cell "Select Annex of drawings":
               - checkbox "Select Annex of drawings"
+              - text: Select Annex of drawings
             - rowheader "Annex of drawings"
             - cell "Attachments"
             - cell "Blocked"

@@ -1414,7 +1414,21 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   ones close up at the front and the grid keeps its height; the CSS grid specimen's tiles left the grid with
   `display: none`, the grid lost a row and the pressed Filter chip went 72px up from under the pointer (the review of
   #566, `pr566-dr-101`, `pr566-mi-102`). `tests/site/specimen-presses.spec.ts` presses such a chip: a check box or radio
-  that a static specimen hides (`.sp input.vh`) is pressed through the label that draws it.
+  that a static specimen hides (`.sp input.vh`) is pressed through the label that draws it. A chip that changes a choice
+  moves nothing either (issue #598): chips that change how many columns a wall has stand above the wall, never under it
+  (the masonry layout's Columns moved 168px down and 80px up); a sheet hangs over its window's content in the content's
+  own cell and is laid out while it is closed (`visibility: hidden`), so that the window keeps its height and the button
+  that opens the sheet stands below the sheet's reach (it went 159px down, and over it lay the sheet's own Archive); a
+  column whose control stands at its foot keeps one height for every choice (the tinted tab sidebar's dots on a phone,
+  46 and 92px). Three causes are the browser's, not the layout's. A control in a sticky bar that is stuck at the window's
+  top lies inside the document's 64px scroll padding, and Chromium scrolls the page when the control takes the focus
+  (184 and 310px), so a sticky bar holds no control (the focus frame's Dim switch stands in the page's head). Chromium's
+  scroll anchoring takes a row inside a screen of fixed height as the window's anchor and scrolls the page by the row's
+  move (42px), so a part whose rows a press replaces takes `overflow-anchor: none`. A popup that follows its trigger out
+  of a phone's window makes the page wider than the window (781px), and the phone's browser then pulls the page up at the
+  next change (70 and 123px), so a menu whose trigger a region scrolls sideways stays in the window (`sticky` on the
+  tabbed table's row menu). A label that draws a hidden check box holds its name in words (visually hidden ones beside a
+  drawn box), so that the read, a reader and a screen reader name it.
 - **Room held for a press is a place the layout already has, never a blank band at rest** (the audit of version 1, issue
   #504). The room that keeps a press from moving the page showed as empty space at rest on two specimens: the chat
   launcher's page held 31rem for its open panel, most of it empty, with the tile at the fold and "Save my list" out of

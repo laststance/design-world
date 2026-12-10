@@ -5,6 +5,13 @@
       The frame sits on the block you are reading. Press Read to slide it to the
       next one, or press any block to move the frame without marking.
     </p>
+    <label class="sw"
+      ><input class="vh" type="checkbox" id="dim" checked /><span
+        class="track"
+        aria-hidden="true"
+      ></span
+      ><span>Dim what is ahead</span></label
+    >
   </div>
   <div role="radiogroup" aria-label="Where you are reading" class="grp">
     <ol class="doc">
@@ -177,16 +184,7 @@
       >
     </div>
   </div>
-  <div class="status">
-    <span class="cnt"></span
-    ><label class="sw"
-      ><input class="vh" type="checkbox" id="dim" checked /><span
-        class="track"
-        aria-hidden="true"
-      ></span
-      ><span>Dim what is ahead</span></label
-    >
-  </div>
+  <div class="status"><span class="cnt"></span></div>
   <div class="card" role="status">
     <span class="ringmark" aria-hidden="true"
       ><svg class="tk" viewBox="0 0 16 16" aria-hidden="true">
@@ -305,8 +303,8 @@
         <div>
           <h3>Dim switch</h3>
           <p>
-            A switch in the bar turns the dimming off and on. A bright track
-            with the knob at the right is on.
+            A switch under the title turns the dimming off and on. A bright
+            track with the knob at the right is on.
           </p>
         </div>
       </li>
@@ -614,10 +612,13 @@
   .sp .cnt::after {
     content: counter(read) ' / 5 read';
   }
+  /* The switch stands in the head and never in the sticky bar: stuck at the window's top, the bar lies inside the
+     document's scroll padding, and a browser scrolls the page to the switch when its input takes the focus */
   .sp .sw {
     position: relative;
     display: inline-flex;
     align-items: center;
+    justify-self: start;
     gap: 10px;
     min-height: 44px;
     padding: 0 4px;

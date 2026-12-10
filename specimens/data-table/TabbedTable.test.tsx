@@ -84,12 +84,12 @@ beforeEach(async () => {
 
 test('shows the dash in the header box while some rows are ticked', async () => {
   // Arrange
-  const header = container.querySelector<HTMLInputElement>(
-    'input[aria-label="Select all tasks in this tab"]',
+  const header = find('label', 'Select all tasks in this tab').querySelector(
+    'input',
   )
 
   // Act
-  await press(find('input[type="checkbox"]', 'Select Cover sheet'))
+  await press(find('label', 'Select Cover sheet'))
 
   // Assert
   expect(header?.indeterminate).toBe(true)
