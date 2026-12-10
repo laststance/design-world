@@ -72,6 +72,32 @@ const NEEDS_ANOTHER_BROWSER_OR_A_DESKTOP = /@chromium|@firefox|@desktop/u
 /** Where the suite's own server answers. */
 const SITE_URL = `http://127.0.0.1:${SITE_PORT}`
 
+/**
+ * Says how many workers a run of the suite starts: the number a job of CI names in `E2E_WORKERS`, else every core on a
+ * developer's machine and half the cores in CI.
+ *
+ * It exists because the jobs of one workflow differ: the Chromium jobs of `.github/workflows/e2e.yml` name 4 workers,
+ * the jobs of the other four projects name none, and all five run the same steps. Read once, when Playwright loads this
+ * configuration, by `workers` below, and by the guard test in `ci-workflows.test.ts`.
+ *
+ * @param environment - The process's environment: `CI` and `E2E_WORKERS` are read.
+ * @returns A number of workers or a share of the cores, as Playwright's `workers` takes it.
+ *
+ * @example
+ * ```ts
+ * workersOf({ CI: 'true', E2E_WORKERS: '4' }) // => '4'
+ * workersOf({ CI: 'true' }) // => '50%'
+ * workersOf({}) // => '100%'
+ * ```
+ */
+export function workersOf(environment: NodeJS.ProcessEnv): string {
+  // A job that names its number of workers gets it
+  if (environment.E2E_WORKERS !== undefined) {
+    return environment.E2E_WORKERS
+  }
+  return environment.CI === undefined ? '100%' : '50%'
+}
+
 /** The part of the suite a run takes, as CI's matrix names it (`E2E_SHARD=2/4`); a run without it takes the whole. */
 const [SHARD_CURRENT = 0, SHARD_TOTAL = 0] = (process.env.E2E_SHARD ?? '')
   .split('/')
@@ -80,18 +106,25 @@ const [SHARD_CURRENT = 0, SHARD_TOTAL = 0] = (process.env.E2E_SHARD ?? '')
 // End-to-end tests in five projects against the one build, which `pnpm test:e2e` makes first: Chrome (`chromium`),
 // Firefox (`firefox`), Safari (`webkit`), an iPhone (`iphone`) and an iPad (`ipad`). What is written is published, so the
 // build the tests read is the site as it is deployed. Playwright starts the server and stops it itself. The files of a
-// project's run are `pnpm exec playwright test --project=<name>`; CI runs each project in jobs of about ten minutes, each the tests it is dealt (`.github/workflows/e2e.yml`).
+// project's run are `pnpm exec playwright test --project=<name>`; CI runs each project in jobs of under 20 minutes, each the tests it is dealt (`.github/workflows/e2e.yml`).
 export default defineConfig({
   testDir: './tests/site',
   outputDir: './test-results',
   forbidOnly: true,
   // Every test of a file runs on a worker of its own, so that the five projects share the machine's cores
   fullyParallel: true,
-  // On a developer's machine every core takes a worker; CI keeps Playwright's default, half the cores of its runner.
-  // Measured on 16 cores with the 968 tests of `chromium`: 218 to 228 s with half the cores, 157 s with three quarters
-  // and 134 s with all of them. Two or four `--shard` processes side by side took 211 to 383 s and failed tests, so a
-  // slice of the run is for CI alone, where each one has a machine of its own (README, "How the run is split").
-  workers: process.env.CI === undefined ? '100%' : '50%',
+  // On a developer's machine every core takes a worker. Measured on 16 cores with the 968 tests of `chromium`: 218 to
+  // 228 s with half the cores, 157 s with three quarters and 134 s with all of them. Two or four `--shard` processes
+  // side by side took 211 to 383 s and failed tests, so a slice of the run is for CI alone, where each one has a machine
+  // of its own (README, "How the run is split").
+  // CI ran half the cores, a share nobody had measured against more: 2 workers on a runner of 4 cores, which stood 54
+  // to 66 % idle. A job of the Chromium project runs 4 workers (`E2E_WORKERS` of `e2e.yml`), one for each core and no
+  // more: Playwright's guide to CI says more workers than cores cause "unnecessary timeouts and failures". Measured on
+  // 4 parts of 36 of the Chromium project, each twice under each setting (run 48485986899, issue #621): 4 workers took
+  // 0.57 to 0.64 of the time of 2 (375 to 528 s against 670 to 843 s), 3 workers 0.68 to 0.78; one test failed in the 8
+  // runs of 4 workers, as one did in the 8 of 2 workers with no trace. The jobs of the other four projects keep half the
+  // cores until they are measured (#624).
+  workers: workersOf(process.env),
   // One job of CI's matrix runs one part of the suite. The shard reporter deals the tests out to the jobs one by one;
   // Playwright's own ranges would put 3087 s of tests in one job and 2 s in another (README, "How the run is split")
   shard:

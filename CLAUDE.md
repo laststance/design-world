@@ -794,10 +794,15 @@ no-preference`.
   (`playwright.config.ts`, specs in `tests/site/`). One project: `pnpm test:e2e:built --project=firefox` (after the
   builds). CI (`.github/workflows/e2e.yml`: Chromium alone on every pull request to `main` and every push to it, all five
   projects on a daily schedule and on demand, each kind of run in a concurrency group of its own) makes the builds once
-  in a `build` job (named `E2E build`), then runs each project as a matrix of jobs of about ten minutes
-  (`fail-fast: false`, one blob report for each): the shard reporter (`tests/site/shard-reporter.ts`) deals the
-  project's tests out to its jobs one by one (`E2E_SHARD=3/13`), and a slower build asks for more jobs of a project
-  (raise its `total`, add its jobs), never for a longer limit. A `report` job merges the blobs into one HTML report and
+  in a `build` job (named `E2E build`), then runs each project as a matrix of jobs (`fail-fast: false`, one blob report
+  for each): the shard reporter (`tests/site/shard-reporter.ts`) deals the project's tests out to its jobs one by one
+  (`E2E_SHARD=3/13`), and a slower build asks for more jobs of a project (raise its `total`, add its jobs), never for a
+  longer limit (20 minutes). The Chromium project runs in 20 jobs, the number the account runs at once, each of 4
+  workers, one for each core of the runner (`E2E_WORKERS: '4'`, read by `workersOf` of `playwright.config.ts`), and
+  installs Chromium's headless shell alone (`playwright install --only-shell`): a test never names a `channel` or runs
+  headed, which would need the full browser (`ci-workflows.test.ts`). The other four projects keep 2 workers, half the
+  cores, and their numbers of jobs until they are measured the same way (#624). README, "How the run is split", holds
+  the measurement (issue #621). A `report` job merges the blobs into one HTML report and
   fails the run when the build or a job failed or was called off: it is the check `Report` that the branch rule of
   `main` requires for the whole workflow. The scripts clear `SITE_URL` and `VERCEL` for every build the tests
   read, which would otherwise give the files a host's addresses (`package-scripts.test.ts`). The build is served by

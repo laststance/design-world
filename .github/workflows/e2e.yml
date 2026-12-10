@@ -66,14 +66,16 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
-  # The suite in the Chromium project (Chrome), in jobs of under ten minutes, all at once: the only project a push to
-  # main or a pull request runs. At 570 pages and 7 jobs a job took 10 to 11 minutes; 12 jobs brought it to about 8,
-  # until the entries of batches 8 to 11 came: a run of 6,784 tests in 12 jobs took 11.8 to 16.0 minutes a job (about 3
-  # minutes of set-up and 1.2 seconds a test). The tests grew, and so did the jobs: the Chromium project has 36 today,
-  # and the account runs 20 jobs at a time, so the rest wait for a free runner. The other four projects are the jobs
-  # below, with 36 (Firefox), 40 (WebKit), 32 (iPhone) and 28 (iPad). The tests are dealt out to a project's jobs one
-  # by one (tests/site/shard-reporter.ts), so every job takes about the same time: Playwright's own ranges put the slow
-  # tests, which lie side by side, in a few jobs (issue #45).
+  # The suite in the Chromium project (Chrome), in 20 jobs at once: the only project a push to main or a pull request
+  # runs. The account runs 20 jobs at a time. With 36 jobs of 2 workers, 15 jobs waited for the first wave to end and
+  # the run took 1,961 s (run 48471533639, issue #621). Each job now runs 4 workers, one for each core of the runner
+  # (E2E_WORKERS below; playwright.config.ts says what was measured), so a job does nearly twice the work in the same
+  # time, and 20 jobs start together. The jobs install Chromium's headless shell alone (`--only-shell`): a headless run
+  # with no `channel` starts it, and no test opens a window or names a channel. The other four projects
+  # are the jobs below, with 36 (Firefox), 40 (WebKit), 32 (iPhone) and 28 (iPad) jobs of 2 workers: nobody has
+  # measured 4 workers there (#624). The tests are dealt out to a project's jobs one by one
+  # (tests/site/shard-reporter.ts), so every job takes about the same time: Playwright's own ranges put the slow tests,
+  # which lie side by side, in a few jobs (issue #45).
   e2e:
     name: ${{ matrix.project }} ${{ matrix.shard }}/${{ matrix.total }}
     needs: build
@@ -89,44 +91,30 @@ jobs:
         # job's number and how many jobs the project has. More entries mean more tests: raise `total` of a project and
         # add its jobs, and each takes its share of the new total
         include:
-          - { project: chromium, browser: chromium, shard: 1, total: 36 }
-          - { project: chromium, browser: chromium, shard: 2, total: 36 }
-          - { project: chromium, browser: chromium, shard: 3, total: 36 }
-          - { project: chromium, browser: chromium, shard: 4, total: 36 }
-          - { project: chromium, browser: chromium, shard: 5, total: 36 }
-          - { project: chromium, browser: chromium, shard: 6, total: 36 }
-          - { project: chromium, browser: chromium, shard: 7, total: 36 }
-          - { project: chromium, browser: chromium, shard: 8, total: 36 }
-          - { project: chromium, browser: chromium, shard: 9, total: 36 }
-          - { project: chromium, browser: chromium, shard: 10, total: 36 }
-          - { project: chromium, browser: chromium, shard: 11, total: 36 }
-          - { project: chromium, browser: chromium, shard: 12, total: 36 }
-          - { project: chromium, browser: chromium, shard: 13, total: 36 }
-          - { project: chromium, browser: chromium, shard: 14, total: 36 }
-          - { project: chromium, browser: chromium, shard: 15, total: 36 }
-          - { project: chromium, browser: chromium, shard: 16, total: 36 }
-          - { project: chromium, browser: chromium, shard: 17, total: 36 }
-          - { project: chromium, browser: chromium, shard: 18, total: 36 }
-          - { project: chromium, browser: chromium, shard: 19, total: 36 }
-          - { project: chromium, browser: chromium, shard: 20, total: 36 }
-          - { project: chromium, browser: chromium, shard: 21, total: 36 }
-          - { project: chromium, browser: chromium, shard: 22, total: 36 }
-          - { project: chromium, browser: chromium, shard: 23, total: 36 }
-          - { project: chromium, browser: chromium, shard: 24, total: 36 }
-          - { project: chromium, browser: chromium, shard: 25, total: 36 }
-          - { project: chromium, browser: chromium, shard: 26, total: 36 }
-          - { project: chromium, browser: chromium, shard: 27, total: 36 }
-          - { project: chromium, browser: chromium, shard: 28, total: 36 }
-          - { project: chromium, browser: chromium, shard: 29, total: 36 }
-          - { project: chromium, browser: chromium, shard: 30, total: 36 }
-          - { project: chromium, browser: chromium, shard: 31, total: 36 }
-          - { project: chromium, browser: chromium, shard: 32, total: 36 }
-          - { project: chromium, browser: chromium, shard: 33, total: 36 }
-          - { project: chromium, browser: chromium, shard: 34, total: 36 }
-          - { project: chromium, browser: chromium, shard: 35, total: 36 }
-          - { project: chromium, browser: chromium, shard: 36, total: 36 }
+          - { project: chromium, browser: chromium, shard: 1, total: 20 }
+          - { project: chromium, browser: chromium, shard: 2, total: 20 }
+          - { project: chromium, browser: chromium, shard: 3, total: 20 }
+          - { project: chromium, browser: chromium, shard: 4, total: 20 }
+          - { project: chromium, browser: chromium, shard: 5, total: 20 }
+          - { project: chromium, browser: chromium, shard: 6, total: 20 }
+          - { project: chromium, browser: chromium, shard: 7, total: 20 }
+          - { project: chromium, browser: chromium, shard: 8, total: 20 }
+          - { project: chromium, browser: chromium, shard: 9, total: 20 }
+          - { project: chromium, browser: chromium, shard: 10, total: 20 }
+          - { project: chromium, browser: chromium, shard: 11, total: 20 }
+          - { project: chromium, browser: chromium, shard: 12, total: 20 }
+          - { project: chromium, browser: chromium, shard: 13, total: 20 }
+          - { project: chromium, browser: chromium, shard: 14, total: 20 }
+          - { project: chromium, browser: chromium, shard: 15, total: 20 }
+          - { project: chromium, browser: chromium, shard: 16, total: 20 }
+          - { project: chromium, browser: chromium, shard: 17, total: 20 }
+          - { project: chromium, browser: chromium, shard: 18, total: 20 }
+          - { project: chromium, browser: chromium, shard: 19, total: 20 }
+          - { project: chromium, browser: chromium, shard: 20, total: 20 }
     env:
       E2E_SHARD: ${{ matrix.shard }}/${{ matrix.total }}
+      # Four workers, one for each core of the runner; the jobs of the other four projects keep half the cores
+      E2E_WORKERS: '4'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -142,9 +130,11 @@ jobs:
             with:
               name: site-builds
 
-          # Only the browser of the project; --with-deps adds the system libraries it needs on the runner.
+          # Only the browser of the project; --with-deps adds the system libraries it needs on the runner. --only-shell
+          # gives Chromium its headless shell alone, which a headless run with no `channel` starts, without the full
+          # browser of 199 MiB that no test opens; Firefox and WebKit have no shell, and it changes nothing for them.
           - name: Install the browser for Playwright
-            run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
+            run: pnpm exec playwright install --with-deps --only-shell ${{ matrix.browser }}
 
       # The artifact holds no .blume/node_modules: it is a link to the folder of pnpm's store that holds Blume.
       - name: Link the build to its modules
@@ -233,9 +223,11 @@ jobs:
             with:
               name: site-builds
 
-          # Only the browser of the project; --with-deps adds the system libraries it needs on the runner.
+          # Only the browser of the project; --with-deps adds the system libraries it needs on the runner. --only-shell
+          # gives Chromium its headless shell alone, which a headless run with no `channel` starts, without the full
+          # browser of 199 MiB that no test opens; Firefox and WebKit have no shell, and it changes nothing for them.
           - name: Install the browser for Playwright
-            run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
+            run: pnpm exec playwright install --with-deps --only-shell ${{ matrix.browser }}
 
       # The artifact holds no .blume/node_modules: it is a link to the folder of pnpm's store that holds Blume.
       - name: Link the build to its modules
@@ -328,9 +320,11 @@ jobs:
             with:
               name: site-builds
 
-          # Only the browser of the project; --with-deps adds the system libraries it needs on the runner.
+          # Only the browser of the project; --with-deps adds the system libraries it needs on the runner. --only-shell
+          # gives Chromium its headless shell alone, which a headless run with no `channel` starts, without the full
+          # browser of 199 MiB that no test opens; Firefox and WebKit have no shell, and it changes nothing for them.
           - name: Install the browser for Playwright
-            run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
+            run: pnpm exec playwright install --with-deps --only-shell ${{ matrix.browser }}
 
       # The artifact holds no .blume/node_modules: it is a link to the folder of pnpm's store that holds Blume.
       - name: Link the build to its modules
@@ -415,9 +409,11 @@ jobs:
             with:
               name: site-builds
 
-          # Only the browser of the project; --with-deps adds the system libraries it needs on the runner.
+          # Only the browser of the project; --with-deps adds the system libraries it needs on the runner. --only-shell
+          # gives Chromium its headless shell alone, which a headless run with no `channel` starts, without the full
+          # browser of 199 MiB that no test opens; Firefox and WebKit have no shell, and it changes nothing for them.
           - name: Install the browser for Playwright
-            run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
+            run: pnpm exec playwright install --with-deps --only-shell ${{ matrix.browser }}
 
       # The artifact holds no .blume/node_modules: it is a link to the folder of pnpm's store that holds Blume.
       - name: Link the build to its modules
@@ -498,9 +494,11 @@ jobs:
             with:
               name: site-builds
 
-          # Only the browser of the project; --with-deps adds the system libraries it needs on the runner.
+          # Only the browser of the project; --with-deps adds the system libraries it needs on the runner. --only-shell
+          # gives Chromium its headless shell alone, which a headless run with no `channel` starts, without the full
+          # browser of 199 MiB that no test opens; Firefox and WebKit have no shell, and it changes nothing for them.
           - name: Install the browser for Playwright
-            run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
+            run: pnpm exec playwright install --with-deps --only-shell ${{ matrix.browser }}
 
       # The artifact holds no .blume/node_modules: it is a link to the folder of pnpm's store that holds Blume.
       - name: Link the build to its modules

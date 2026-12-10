@@ -16,7 +16,10 @@ import { parse } from 'yaml'
 
 import { runFallow } from './fallow-run.ts'
 import { assertStaticBuild } from './lib/host-headers.ts'
-import playwrightConfig, { CHROMIUM_ONLY_SPECS } from './playwright.config.ts'
+import playwrightConfig, {
+  CHROMIUM_ONLY_SPECS,
+  workersOf,
+} from './playwright.config.ts'
 import vitestConfig from './vitest.config.ts'
 
 /** One step of a job, as the workflow file holds it. */
@@ -745,10 +748,10 @@ test('runs lint, type check, unit tests with V8 coverage and the Playwright test
     expect.stringContaining('pnpm test:unit --merge-reports'),
   )
   // CI runs what pnpm test:e2e runs in the jobs of the matrix: the builds once in a job of their own, then in each job the
-  // browser's install beside the download of the builds, and the Playwright run
+  // browser's install beside the download of the builds (Chromium's headless shell alone), and the Playwright run
   expect(commandsByWorkflow.build).toEqual(['pnpm build:e2e'])
   expect(commandsByWorkflow.e2e).toEqual([
-    'pnpm exec playwright install --with-deps ${{ matrix.browser }}',
+    'pnpm exec playwright install --with-deps --only-shell ${{ matrix.browser }}',
     'ln -s "$(dirname "$(realpath node_modules/blume)")" .blume/node_modules',
     'pnpm test:e2e:built --project=${{ matrix.project }}',
   ])
@@ -834,7 +837,49 @@ test('runs the end-to-end matrix over the five projects of the config, each in t
   })
 })
 
-test('deals the end-to-end tests of each project out to its jobs one by one: the jobs of a project are numbered 1 to its total with no gap, Chromium has 36 jobs (24 hit the 20-minute limit after every-page chip checks landed), Firefox 36, WebKit 40, an iPhone 32 and an iPad 28, the shard reporter is a reporter of the suite, and the limit of a job is 20 minutes', () => {
+test('installs no full Chromium for a job of the Chromium project, whose every launch is headless and names no channel, in the config and in every file of the suite: a channel or a headed run would need the full browser, which the job lacks, and fail with "Executable doesn\'t exist"', () => {
+  // Arrange
+  const chromiumProject = (playwrightConfig.projects ?? []).find(
+    (project) => project.name === 'chromium',
+  )
+  const suiteFiles = readdirSync('tests/site', { recursive: true })
+    .map(String)
+    .filter((file) => file.endsWith('.ts'))
+  const opensAFullChromium = /\bheadless\s*:\s*false\b|\bchannel\s*:\s*['"`]/u
+
+  // Act
+  const launchSettings = {
+    channelOfTheSuite: playwrightConfig.use?.channel,
+    headlessOfTheSuite: playwrightConfig.use?.headless,
+    channelOfTheProject: chromiumProject?.use?.channel,
+    headlessOfTheProject: chromiumProject?.use?.headless,
+    headlessAtLaunch: chromiumProject?.use?.launchOptions?.headless,
+  }
+  const filesThatOpenAFullChromium = suiteFiles.filter((file) =>
+    opensAFullChromium.test(readFileSync(join('tests/site', file), 'utf8')),
+  )
+
+  // Assert: nothing is set, so every launch takes Playwright's default, headless with no channel
+  expect(launchSettings).toStrictEqual({
+    channelOfTheSuite: undefined,
+    headlessOfTheSuite: undefined,
+    channelOfTheProject: undefined,
+    headlessOfTheProject: undefined,
+    headlessAtLaunch: undefined,
+  })
+  expect(suiteFiles.length).toBeGreaterThan(200)
+  expect(filesThatOpenAFullChromium).toEqual([])
+  // The pattern finds a headed launch and a channel the way a spec would write them, and no colour's channel
+  expect(
+    [
+      'await chromium.launch({ headless: false })',
+      "test.use({ channel: 'chrome' })",
+      'const linear = (channel: number): number => value',
+    ].map((line) => opensAFullChromium.test(line)),
+  ).toEqual([true, true, false])
+})
+
+test('deals the end-to-end tests of each project out to its jobs one by one: the jobs of a project are numbered 1 to its total with no gap, Chromium has 20 jobs of 4 workers (the 20 jobs the account runs at once; 36 jobs of 2 workers made 15 wait for a second wave), Firefox 36, WebKit 40, an iPhone 32 and an iPad 28, the shard reporter is a reporter of the suite, and the limit of a job is 20 minutes', () => {
   // Arrange
   const workflow = readWorkflow('e2e.yml')
   const jobsOfTheWorkflow = E2E_JOBS.map((name) => workflow.jobs[name])
@@ -861,7 +906,7 @@ test('deals the end-to-end tests of each project out to its jobs one by one: the
       new Set([jobsOf(project).length]),
     )
   }
-  expect(jobsOf('chromium')).toHaveLength(36)
+  expect(jobsOf('chromium')).toHaveLength(20)
   // The other four projects, scaled from their last whole run by Chromium's growth: a count that fell back would
   // have every job of the project cancelled at the limit, and a cancelled job reports nothing
   expect(jobsOf('firefox')).toHaveLength(36)
@@ -873,6 +918,34 @@ test('deals the end-to-end tests of each project out to its jobs one by one: the
   )
   expect(reporterFiles).toContain('./tests/site/shard-reporter.ts')
   expect(existsSync('tests/site/shard-reporter.ts')).toBe(true)
+})
+
+test("runs 4 workers in each job of the Chromium project, one for each core of its runner, and half the cores in the jobs of the other four projects, which nobody has measured with more, while a developer's machine takes every core", () => {
+  // Arrange
+  const jobs = readWorkflow('e2e.yml').jobs
+
+  // Act
+  const workersNamedByEachJob = E2E_JOBS.map(
+    (name) => jobs[name]?.env?.E2E_WORKERS,
+  )
+  const workersOfEachJob = workersNamedByEachJob.map((workers) =>
+    workersOf({
+      CI: 'true',
+      ...(workers === undefined ? {} : { E2E_WORKERS: workers }),
+    }),
+  )
+
+  // Assert
+  expect(workersNamedByEachJob).toEqual([
+    '4',
+    undefined,
+    undefined,
+    undefined,
+    undefined,
+  ])
+  expect(workersOfEachJob).toEqual(['4', '50%', '50%', '50%', '50%'])
+  expect(workersOf({})).toBe('100%')
+  expect(playwrightConfig.workers).toBe(workersOf(process.env))
 })
 
 test('makes the builds once in a job of their own and hands them to every job of the matrix', () => {
@@ -914,11 +987,12 @@ test('runs the project of a job with the share of the tests the job is dealt, an
 
   // Assert
   expect(runCommandsOf(e2e)).toEqual([
-    'pnpm exec playwright install --with-deps ${{ matrix.browser }}',
+    'pnpm exec playwright install --with-deps --only-shell ${{ matrix.browser }}',
     'ln -s "$(dirname "$(realpath node_modules/blume)")" .blume/node_modules',
     'pnpm test:e2e:built --project=${{ matrix.project }}',
   ])
-  // The job's share of the tests comes from E2E_SHARD, which the job sets for the shard reporter
+  // The job's share of the tests comes from E2E_SHARD, and its number of workers from E2E_WORKERS, which the job sets
+  // for the shard reporter and the config
   expect(testStep?.env).toBeUndefined()
   expect(blobUpload?.if).toBe('${{ always() }}')
 })
