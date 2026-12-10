@@ -384,10 +384,14 @@ input[type='range'].drawn-range {
 }
 
 /* The sign that more pills lie beyond an edge, as the stage's row of tabs has it: the row fades into the capsule's ground
-   there, over as wide as a pill brought into view keeps clear. `installSectionTracks` marks the sides that hold pills out
-   of sight (`data-more-before`, `data-more-after`); the fades are the track's own first and last items, stuck to the
-   edges of the box that scrolls, so that they stay where they are while the pills pass under them and take no press. Each
-   takes back its width and the gap beside it with a negative margin, so that no pill moves for it. */
+   there, over as wide as a pill brought into view keeps clear. The fades are the track's own first and last items,
+   stuck to the edges of the box that scrolls, so that they stay where they are while the pills pass under them and take
+   no press. Each takes back its width and the gap beside it with a negative margin, so that no pill moves for it.
+   Whether an edge holds pills is where the track is scrolled, and the browser ties each fade to that itself (a scroll
+   timeline of the track, DESIGN.md "Focus and motion"), so that under a wheel or a finger no frame shows a pill cut at
+   an edge with no fade, which a script that marked the sides on each scroll drew a frame late (#611): the start's fade
+   comes in over the first 16px the track moves and the end's goes over the last 16px, before a pill's words (22px in)
+   can reach the edge. A track whose pills all fit scrolls nowhere and draws neither. */
 .section-track::before,
 .section-track::after {
   position: sticky;
@@ -400,21 +404,61 @@ input[type='range'].drawn-range {
   pointer-events: none;
 }
 
+/* Each fade's animation is written in longhands in its own rule, beside its timeline: the build's minifier folds a
+   shorthand and its `animation-timeline` into one shorthand that no browser reads. */
+
 .section-track::before {
   inset-inline-start: 0;
   margin-inline-end: calc(-1 * (var(--space-56) + var(--space-2)));
   background: linear-gradient(to right, var(--s3) var(--space-24), transparent);
+  animation-name: row-start-fade;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+  animation-timeline: scroll(nearest inline);
+  animation-range: 0 var(--space-16);
 }
 
 .section-track::after {
   inset-inline-end: 0;
   margin-inline-start: calc(-1 * (var(--space-56) + var(--space-2)));
   background: linear-gradient(to left, var(--s3) var(--space-24), transparent);
+  animation-name: row-end-fade;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+  animation-timeline: scroll(nearest inline);
+  animation-range: calc(100% - var(--space-16)) 100%;
 }
 
-.section-track[data-more-before]::before,
-.section-track[data-more-after]::after {
-  opacity: 1;
+/* A browser that cannot tie an animation to a scroll (Safari before 26) runs the fades' animations at once and holds
+   their ends: the start's fade would stand over the first pill at rest. There it is not drawn, nor the end's, held at its
+   end: the track scrolls with its pills cut at an edge, as it did before it had fades. */
+@supports not (animation-timeline: scroll()) {
+  .section-track::before {
+    visibility: hidden;
+  }
+}
+
+/* The two fades of a row that scrolls sideways (the section track's, the stage's tabs'), on its scroll timeline: the
+   start's comes in as the row leaves its start, the end's goes as the row reaches its end. They change only how much of
+   a fade is drawn, and hold for every reader: the scroll is their clock (DESIGN.md, "Focus and motion"). */
+@keyframes row-start-fade {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes row-end-fade {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
 }
 
 /* A pill keeps its own width: a row item that shrank would stand under the pill beside it, and the track scrolls instead.

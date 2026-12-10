@@ -92,6 +92,7 @@ const OVERLAY: StageVariantView = {
   accessibilityTree: '- dialog "Release notes"\n',
   window: { widthPx: 1024, heightPx: 576 },
   movesByItself: false,
+  choice: null,
 }
 
 /** Push as the stage shows it. */
@@ -117,6 +118,7 @@ const VIEW: FirstScreenView = {
     'A list of orders or a set of filters opens a panel from the screen edge while the page stays in sight behind it. The person reads or edits one row in context without losing their place.',
   checks: ['Escape closes it.', 'Focus returns.'],
   checkCount: '2 checks',
+  allVariantsAddress: '/variants',
 }
 
 test("renders every variant's still and the entry's Used for on the server, and no frame", () => {

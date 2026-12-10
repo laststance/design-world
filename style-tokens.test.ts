@@ -161,9 +161,10 @@ test('every transition and animation of the site’s own style sheets stands und
 
 // protects=a part whose look follows where a box is scrolled is drawn in the frame of the scroll, for every reader, and
 // moves nothing (pr564-mi-102: a script that hid the page tree's cut row answered the scroll a frame late);
-// fails_when=an animation that a scroll drives changes a place, a size or a turn, the chips' start fade is gone, or a
-// rule that a scroll drives names no animation and is not one of the page tree's covers, whose keyframes a script
-// writes and whose unit test holds that they change only their height; no_claim=how the rows and the fade look, which
+// fails_when=an animation that a scroll drives changes a place, a size or a turn, the chips' start fade or the fades of
+// a row of pills or tabs (the section track's, the stage's: #611) are gone, or a rule that a scroll drives names no
+// animation and is not one of the page tree's covers, whose keyframes a script writes and whose unit test holds that
+// they change only their height; no_claim=how the rows and the fade look, which
 // tests/site/page-tree.spec.ts and tests/site/search-dialog.spec.ts read
 test('an animation that a scroll drives changes only how much of a part is drawn and whether it takes a press, never its place, its size or its turn', () => {
   // Arrange
@@ -208,7 +209,7 @@ test('an animation that a scroll drives changes only how much of a part is drawn
     .map(({ file, selector }) => `${file}: ${selector}`)
 
   // Assert
-  expect(names).toEqual(['chip-row-moved'])
+  expect(names).toEqual(['chip-row-moved', 'row-end-fade', 'row-start-fade'])
   expect(keyframeProperties).toEqual(['opacity'])
   // The two rules whose keyframes a script writes (components/tree-covers.ts, held by tree-covers.test.ts): the covers
   // under the stuck names, and the covers the rows of the first level draw over themselves
@@ -324,7 +325,7 @@ test('the stage’s tabs keep room for a step as wide as the fade and the margin
     'scroll-padding-inline',
   )
   const fadeWidth = valueOf(
-    '[data-entry-page] .stage-tabs-frame::before, [data-entry-page] .stage-tabs-frame::after',
+    '[data-entry-page] .stage-tabs::before, [data-entry-page] .stage-tabs::after',
     'width',
   )
 

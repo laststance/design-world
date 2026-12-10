@@ -9,7 +9,7 @@ owner (`PRODUCT_GOAL.md`).
 | 1    | Spec: `/spec` files the issue                     | The author                                  |
 | 2    | Implement: `/pstack:poteto-mode` builds the issue | The author                                  |
 | 3    | Open the pull request: `/gstack-ship`             | The author; CI runs the checks              |
-| 4    | Merge                                             | The author, once every check of CI is green |
+| 4    | Merge, through the merge queue                    | The author, once every check of CI is green |
 | 5    | Production QA, after the deploy                   | CI (mechanical), the author (visual)        |
 | 6    | Record the visual review                          | The author, with `pnpm qa:record`           |
 | 7    | Close every finding                               | The author, in a pull request               |
@@ -17,7 +17,9 @@ owner (`PRODUCT_GOAL.md`).
 
 Production is this project's staging. A merge to `main` is the production deploy, and the production QA (step 5) judges
 the real site after it. Ahead of the merge, CI is the gate: a pull request merges only when every check of its CI is
-green and its diff is read, and a branch rule on `main` holds it (step 4). The rule is on since 2026-12-11 00:35 JST.
+green and its diff is read, and a branch rule on `main` holds it (step 4). The rule is on since 2026-12-11 00:35 JST. A
+pull request merges through the merge queue of `main`, which runs the checks once more on the commit that becomes
+`main`: the pull request on top of `main` and of the pull requests ahead of it in the queue (step 4).
 
 Steps 1 to 3 are three skills, in this order, for every pull request. A fix for a review finding follows them too: its
 issue names the finding's id (`pr73-dr-1`) and says how the finding is closed (step 7). A pull request that is open
@@ -209,10 +211,18 @@ branch and opens the pull request. Read the file and follow it, and read each se
 ## 4. Merge
 
 1. Every check of the pull request's CI is green, and you have read the whole diff. A branch rule on `main` holds the
-   merge until the checks below are green. It also asks for the branch to be up to date with `main` (merge
-   `origin/main`, then wait for the checks again), and it lets nobody merge past it, an administrator neither (the
-   owner, 2026-12-10; on since 2026-12-11 00:35 JST). A required check matches a job by its name alone, so each name below is the `name` of one job of
-   `.github/workflows/` that a pull request runs:
+   merge until the checks below are green. The rule requires them of the pull request and of its merge group, and it
+   lets nobody merge past it, an administrator neither (the owner,
+   2026-12-10; on since 2026-12-11 00:35 JST). The merge itself goes through the merge queue of `main` (#625): put the
+   pull request in it with `gh pr merge <number> --auto`, with no merge method, since the queue squashes every pull
+   request into one commit. A pull request whose checks are still running waits for them and joins the queue when they
+   are green. The queue makes a merge group, the pull request on top of `main` and of the pull requests ahead of it,
+   pushes it to a branch of its own (`gh-readonly-queue/main/pr-<number>-<base>`) and runs the workflows of the checks
+   below on it, each as a `merge_group` run. When they are green it merges the group into `main`, which is the
+   production deploy. The branch needs no update with `main` before it joins: the group is the commit that is tested,
+   so what lands is what was tested without a rerun of every other pull request at each merge. A required check
+   matches a job by its name alone, so each name below is the `name` of one job of `.github/workflows/` that a pull
+   request and a merge group run:
 
    | Required check        | Workflow        | What it is                                     |
    | --------------------- | --------------- | ---------------------------------------------- |
@@ -235,14 +245,28 @@ branch and opens the pull request. Read the file and follow it, and read each se
    called off, and `Unit tests` when a shard did not pass. `Fallow analyses (report only)` judges nothing, so it is not
    required. `README.md` ("The branch rule of main") holds the same table, and `ci-workflows.test.ts` fails when the two
    differ, when a name is not the name of exactly one job a pull request runs, or when a job a pull request runs is
-   neither in the table, nor needed by a job in it, nor report only. A pull request that renames, adds or removes a
+   neither in the table, nor needed by a job in it, nor report only. It also fails when a workflow of a required check
+   does not run on `merge_group`, or when a job a required check stands on tells a merge group from a pull request in
+   its condition: a check the group never reports holds the queue until its timeout. After the queue merges a group,
+   the push to `main` runs the workflows once more on the same commit. Those runs, of `main` itself, are the ones
+   `pnpm qa:release` reads (`gh run list --branch main`): a group's run stands on the branch of its group and is never
+   read, since it tested the commit before `main` held it. Production QA starts from the status Vercel gives the
+   production deployment of a commit of `main`, so a merge group starts none. A pull request that renames, adds or removes a
    required job changes both tables, and the branch rule on GitHub with them. A new check goes into the rule after the
    merge. A check that is renamed or removed changes in the rule just before the merge, because the rule would
    otherwise wait for a check that the pull request no longer runs.
 3. No check is removed or weakened. `main` must be all green when a version is tagged (`PRODUCT_GOAL.md`, Proof), so
    step 8 checks every workflow of `main`.
 4. A pull request that fixes a class of fault changes `DESIGN.md` in the same pull request (step 7).
-5. Merge it. A merge to `main` is the production deploy. Delete the branch and the worktree.
+5. A merge group that fails takes its pull request out of the queue, and the pull request's timeline says why ("removed
+   from the merge queue"). The group's runs are those of the event `merge_group` on its branch:
+   `gh run list --event merge_group --json headBranch,workflowName,conclusion,url --jq '.[] | select(.headBranch | contains("/pr-<number>-"))'`.
+   A failure of the change, alone or on top of the pull requests ahead of it, is fixed on the pull request's branch
+   (`git merge origin/main` when the failure comes from `main`), pushed, and queued again with
+   `gh pr merge <number> --auto` once its checks are green. A failure that is not the change's (the same test is red on
+   `main`) is proved, named with the issue that fixes it, and queued again. A pull request ahead that failed does not
+   take this one out: the queue builds the groups behind it again.
+6. The queue merges it, and a merge to `main` is the production deploy. Delete the branch and the worktree.
 
 ## 5. Production QA, after the deploy
 
@@ -251,7 +275,8 @@ The production QA has two halves. Both look at the deployed site, never at a loc
 ### Mechanical
 
 `pnpm qa:production` opens every address of the deployed sitemap and every specimen page (`/specimens/<variant-id>`) in
-Chromium, Firefox and WebKit at 390, 768 and 1280 px. It fails on any of:
+Chromium, Firefox and WebKit in four windows: 390 px with a touch screen, 768 px with a touch screen, 768 px with a
+mouse and 1280 px with a mouse (`QA_WINDOWS` in `scripts/production-qa.ts`). It fails on any of:
 
 - an answer that is not 200;
 - an axe violation;
@@ -262,8 +287,10 @@ The 390 px width is opened as a phone: Chromium and WebKit with `isMobile` and `
 pointer is coarse, as a phone's is), Firefox with `hasTouch` alone, since Playwright's Firefox has no mobile mode (its
 pointer is coarse, its layout viewport is not a phone's). A desktop window of that width has a fine pointer and read a
 page as sound that was wider than a phone's window (`DESIGN.md`, "Text and controls fit a phone"). The 768 px width is
-opened as a tablet with `hasTouch` in all three engines (a coarse pointer, so touch-layout overflow and accessibility
-are measured there too); the 1280 px width stays a desktop window.
+opened both ways (#507): as a tablet with `hasTouch` in all three engines (a coarse pointer, so touch-layout overflow
+and accessibility are measured there too), and as a narrow desktop window with a mouse (a fine pointer, as a desktop
+browser that a reader makes narrow has), since a width is judged neither in a desktop window alone nor in a touch
+window alone. The 1280 px width stays a desktop window. A failure names its window (`768 px mouse`).
 
 A page with a problem is opened a second time. A fault that is there again fails the run. One that is gone (a
 deployment swapped the page's files while it loaded) is listed as flaky, and fails nothing. At the second look an answer
@@ -291,8 +318,10 @@ production deploy it opens the pages that the merge changed and a fixed sample, 
   - posts the mechanical result as a comment under the heading `## Production QA (mechanical)` (a rerun writes over
     it);
   - puts the label `qa: visual pending` on the pull request when the merge changed what a page shows: `theme.css`,
-    `components.ts`, `blume.config.ts`, a file of `components/`, `features/`, `specimens/`, `pages/`, `content/` or
-    `variants/`, or a file of `lib/` that a page is rendered from (`changesWhatAPageShows`, in
+    `components.ts`, `blume.config.ts`, a file of `components/`, `features/`, `specimens/`, `pages/`, `content/`,
+    `variants/` or `scripts/patches/` (the patches of Blume, Astro, its React renderer and Base UI, which change the
+    search dialog, the page tree, the social cards and the hover of every page), or a file of `lib/` that a page is
+    rendered from (`changesWhatAPageShows`, in
     `scripts/pull-request-qa.ts`). A unit test shows nothing.
 
 **Why this scope: the times measured** (2026-12-05, from a machine under a load of 50 to 70 on 16 cores, 4 pages at a
@@ -306,7 +335,8 @@ time for each engine, so a runner of CI should do no worse):
 The whole sitemap in one process took 2261 s (3393 page loads). With the set-up of each job (checkout, install, the
 browser: about 3 minutes) and the plan and report jobs, the whole sitemap in 4 shares ends in about 10 to 12 minutes
 today and grows with every entry: at 3000 entries it would take hours. A deploy's plan ends in about 6 to 8 minutes
-and stays so.
+and stays so. The times above are of three windows; since #507 the QA opens a fourth (768 px with a mouse), so a share
+makes a third more page loads and takes about a third longer (counted from the loads, not measured).
 
 A failing run is a fault of the live site. Fix it in a pull request of its own, now.
 

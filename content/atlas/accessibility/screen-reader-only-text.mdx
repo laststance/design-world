@@ -51,7 +51,11 @@ describedAsJa:
   - 目の見えない人への補足
   - 見せずに入力の誤りを告げる
   - BootstrapやTailwindの補助のクラス
-notTheSameAs: []
+notTheSameAs:
+  - entry: accessible-name
+    difference: 'the name a control is announced by, from its label, content or an attribute; screen reader only text is hidden text that adds words for a listener'
+  - entry: skip-link
+    difference: 'a link hidden until it takes focus, then shown; screen reader only text stays out of sight at all times'
 usedFor: 'An icon-only button, a link that opens a new window and a bell icon with a count all carry meaning that sighted people read from the picture. Visually hidden text puts that meaning into words for people who listen. The page looks unchanged, yet nobody is left facing a control with no name or a surprise they were never warned about.'
 checks:
   - 'The text takes no visible space and cannot be seen on screen.'

@@ -13,6 +13,7 @@ import type { Catalog, Entry } from '../../lib/catalog.ts'
 import { markdownLink } from '../../lib/markdown.ts'
 import type { Source } from '../../lib/schemas.ts'
 import { siteUrlFrom } from '../../lib/site.ts'
+import { trialChoiceOf } from '../variant-files/variant-record.ts'
 
 import { entryDecisionsBlocks } from './entry-decisions.ts'
 
@@ -29,8 +30,8 @@ function sourceItem(source: Source): string {
 
 /**
  * Writes the Markdown copy of an entry page: the definition, "Also called", "Not the same as" with links, what the
- * entry is used for, each variant with its title, address and JSON file, the sources with what to look for and the
- * entry's checks. It holds no component tag, so an agent reads it as plain Markdown, and its addresses are absolute once
+ * entry is used for, each variant with its title, address and JSON file (and, for one kept from a trial, whether the
+ * product chose it: {@link trialChoiceOf}), the sources with what to look for and the entry's checks. It holds no component tag, so an agent reads it as plain Markdown, and its addresses are absolute once
  * the site has a base address: the copy is read wherever it was pasted.
  * Between the variants and the sources it lists the decisions that compare the entry's variants
  * ({@link entryDecisionsBlocks}).
@@ -78,6 +79,7 @@ export function entryMarkdown(
     blocks.push('## Variants')
     // The variants follow each other in their order of position, the first being the one the stage opens on
     for (const variant of variants) {
+      const choice = trialChoiceOf(variant)
       blocks.push(
         `### ${variant.title}`,
         [
@@ -85,6 +87,8 @@ export function entryMarkdown(
           `Data: ${absoluteAddress(variantDataAddress(variant.id), siteUrl)}`,
           `Credit: ${variant.credit}`,
           `Kept because: ${variant.keptBecause}`,
+          // Only a variant kept from a trial says whether the product chose it
+          ...(choice === null ? [] : [`Choice: ${choice}`]),
         ].join('\n\n'),
       )
     }

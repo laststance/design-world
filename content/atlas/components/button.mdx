@@ -52,7 +52,11 @@ describedAsJa:
   - アイコンとラベル
   - スペースとEnterで作動するキーボード操作
   - 押したときの反応
-notTheSameAs: []
+notTheSameAs:
+  - entry: link
+    difference: 'takes the reader to another page or place and reads as part of the text; a button runs an action where the reader is'
+  - entry: icon-button
+    difference: 'shows a glyph alone, so its name is supplied in code; a button carries a word the reader sees'
 usedFor: 'Wherever a person must commit to something, whether Save, Send, Buy, Delete or Next, a button stands there. It makes an action available and obvious. The label says what will happen, and the state shows whether it can be pressed now, is busy, or is switched off. Primary, secondary and destructive looks tell people which action is the main one and which one risks losing something.'
 checks:
   - 'The control is a button element and Space or Enter presses it.'
@@ -65,17 +69,17 @@ read:
     url: 'https://component.gallery/components/button/'
     publisher: 'The Component Gallery'
     kind: 'Reference'
-    lookFor: 'the heading "Button" and the text under it'
+    lookFor: 'over a hundred buttons from design systems, filtered by technology, and a note on the pointer cursor'
   - title: 'Button Pattern'
     url: 'https://www.w3.org/WAI/ARIA/apg/patterns/button/'
     publisher: 'W3C APG'
     kind: 'Pattern'
-    lookFor: 'the heading "Button Pattern" and the text under it'
+    lookFor: 'the keyboard section: Space and Enter press it, and where the focus goes when a press opens or closes a dialog'
   - title: '<button> HTML button element'
     url: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Element/button'
     publisher: 'MDN Web Docs'
     kind: 'Documentation'
-    lookFor: 'the heading "<button> HTML button element" and the text under it'
+    lookFor: 'the notes on icon buttons, on size and proximity, and on whether a click gives the button focus in each browser'
   - title: 'Buttons'
     url: 'https://developer.apple.com/design/human-interface-guidelines/buttons'
     publisher: 'Apple Human Interface Guidelines'
@@ -85,7 +89,7 @@ read:
     url: 'https://getbootstrap.com/docs/5.3/components/buttons/'
     publisher: 'Bootstrap'
     kind: 'Documentation'
-    lookFor: 'the heading "Buttons" and the text under it'
+    lookFor: 'the colour variants, outline buttons, sizes and the disabled state, where a link drawn as a button needs a class'
 see: []
 platform: any
 tier: 1

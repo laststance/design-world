@@ -2,6 +2,13 @@ import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
 /**
+ * The name of the stage's way into its running specimen: "Operate the specimen" where something in it takes the focus,
+ * "Scroll the specimen" where it only scrolls (#636). The cut's words describe either, and the specimens these tests
+ * read may be either, as their drawings gain controls.
+ */
+const WAY_IN = /^(?:Operate|Scroll) the specimen$/u
+
+/**
  * Entries whose first variant runs in the stage: two whose document is taller than its window, an app screen whose
  * inner `<main>` scrolls past the window, and one that fits its window at every screen width, so that the sign is
  * judged on all three kinds.
@@ -232,7 +239,7 @@ test.describe('on a phone', () => {
     await openStage(page, '/atlas/layout/anchor-positioning')
     const view = page.locator('.stage-view')
     await expect(view).toHaveAttribute('data-more-below', '')
-    await page.getByRole('button', { name: 'Operate the specimen' }).click()
+    await page.getByRole('button', { name: WAY_IN }).click()
     await expect(view).toHaveAttribute('data-entered', '')
 
     // Act
@@ -268,7 +275,7 @@ test.describe('on a phone', () => {
       })
       .toBe(true)
     const whileOpen = await markAndFact(page)
-    await page.getByRole('button', { name: 'Operate the specimen' }).click()
+    await page.getByRole('button', { name: WAY_IN }).click()
     await expect(view).toHaveAttribute('data-entered', '')
 
     // Act
@@ -347,7 +354,7 @@ test.describe('the cut of the view, at a laptop with a mouse', () => {
       const afterOpening = await page.evaluate(
         () => Reflect.get(window, 'startedTransitions').length,
       )
-      await page.getByRole('button', { name: 'Operate the specimen' }).click()
+      await page.getByRole('button', { name: WAY_IN }).click()
       await expect(view).toHaveAttribute('data-entered', '')
       await page.keyboard.press('End')
       await expect(view).not.toHaveAttribute('data-more-below')
@@ -426,10 +433,11 @@ test.describe('the cut of the view, at a laptop with a mouse', () => {
     await expect(hint).toHaveText('Press the stage to scroll it')
     expect(geometry).toEqual({ pointerEvents: 'none', isInTheFadesFoot: true })
     await expect(
-      page.getByRole('button', { name: 'Operate the specimen' }),
+      page.getByRole('button', { name: WAY_IN }),
     ).toHaveAccessibleDescription('Press the stage to scroll it')
     // The one keyboard stop of the view is the button that lets the reader in, as before
-    expect(stops).toEqual(['Operate the specimen'])
+    expect(stops).toHaveLength(1)
+    expect(stops[0]).toMatch(WAY_IN)
   })
 
   test(
@@ -468,7 +476,7 @@ test.describe('the cut of the view, at a laptop with a mouse', () => {
     const hint = page.locator('.stage-more')
 
     // Act
-    await page.getByRole('button', { name: 'Operate the specimen' }).click()
+    await page.getByRole('button', { name: WAY_IN }).click()
     await expect(view).toHaveAttribute('data-entered', '')
     const isHiddenInside = await hint.evaluate(
       (element) => getComputedStyle(element).visibility === 'hidden',

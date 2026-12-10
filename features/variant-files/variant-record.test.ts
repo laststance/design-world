@@ -157,6 +157,7 @@ test("gives an agent a variant's facts, what its entry is used for, its entry's 
     origin: 'original',
     credit: 'Made for this site, November 2026',
     keptBecause: 'The list stays readable and usable while one row is edited.',
+    choice: null,
     usedFor:
       'A list of orders or a set of filters opens a panel from the screen edge while the page stays in sight behind it. The person reads or edits one row in context without losing their place. A drawer suits a quick look better than a decision that must be answered first.',
     platform: 'web',
@@ -168,6 +169,58 @@ test("gives an agent a variant's facts, what its entry is used for, its entry's 
     address: '/atlas/components/drawer?variant=drawer--push',
     specimenAddress: '/specimens/drawer--push',
   })
+})
+
+// protects=a variant's JSON file tells an agent which variant of a trial the product chose, and that none was recorded
+// where the trial named none (#479: production's /variants/applied-filters--preset-bar.json dropped the field);
+// fails_when=a trial's record leaves its choice out or says the wrong one; no_claim=the Markdown copy, which
+// entry-markdown.test.ts reads
+test('says in the file of each variant kept from a trial whether the product chose it, and that no choice was recorded where the trial named none', () => {
+  // Arrange
+  const trialVariant = (
+    id: string,
+    chosen: boolean | undefined,
+  ): VariantFile => ({
+    path: `variants/drawer/${id}.json`,
+    data: {
+      id,
+      entry: 'drawer',
+      title: id,
+      origin: 'trial',
+      credit:
+        'Made for this site, December 2026, from an idea tried in a product',
+      added: '2026-12-06',
+      keptBecause: 'The list stays in view.',
+      platform: 'web',
+      movesByItself: false,
+      stillState: 'open',
+      specimen: 'drawer/Push.tsx',
+      ...(chosen === undefined ? {} : { chosen }),
+      sourceHash:
+        'bf154bd54be89ab3a3d4d9d18ba56c5c1cd28a837a77ba529631dbd2a130cf97',
+    },
+  })
+  const catalog = buildCatalog({
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
+    variantFiles: [
+      trialVariant('drawer--rail', true),
+      trialVariant('drawer--sheet', false),
+      trialVariant('drawer--tray', undefined),
+    ],
+  })
+
+  // Act
+  const choices = variantRecordPaths(catalog).map(({ props }) => {
+    const record = variantRecord(props.entry, props.variant, null)
+    return [record.id, record.choice]
+  })
+
+  // Assert
+  expect(choices).toEqual([
+    ['drawer--rail', 'Chosen in the product'],
+    ['drawer--sheet', 'Not chosen in the product'],
+    ['drawer--tray', 'No choice was recorded'],
+  ])
 })
 
 test("makes a record's addresses absolute once the site has a base address", () => {

@@ -4,8 +4,9 @@
  * the entry is used for and the checks, all in one island ({@link EntryStage}) that the server renders in place.
  * Before it, the rules that show the variant the address names (`?variant=<id>`): the inline head line marks
  * `<html>` before the first paint, and these rules act on the mark, so a link to a variant never shows another first.
- * Right after it, the line that has the head line select the address's tab. Above it, the words for a page whose script
- * did not come, hidden until the head line marks `<html>` with it (`lib/page-moves-line.ts`).
+ * Right after it, the line that has the head line select the address's tab. Above it, the words for a page read without
+ * scripts, where no island starts; a stage whose own script could not start says so in its view instead, with "Reload
+ * page" (`StageView.tsx`), once the head line has loaded the page again (`lib/page-moves-line.ts`).
  *
  * Rendered by {@link EntryPage} while an entry page renders, with the view {@link entryPageView} worked out.
  *

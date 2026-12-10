@@ -49,7 +49,13 @@ describedAsJa:
   - 一覧の言葉を順に回す
   - 時間で消えて現れる
   - 一行でたくさんの客に向ける
-notTheSameAs: []
+notTheSameAs:
+  - entry: typewriter
+    difference: 'builds a line letter by letter with a caret at its end; rotating words swap one whole word for the next'
+  - entry: text-scramble
+    difference: 'turns letters into random symbols until each lands on its character; rotating words replace a word in one move'
+  - entry: marquee
+    difference: 'a strip of text gliding past in a loop; rotating words change one word in place'
 usedFor: 'A landing page headline uses it to say who the product is for without picking one answer: a single slot holds cleaners, florists, tutors and bakers in turn. It packs several audiences into the room of one line, and the motion draws the eye before the visitor reads on. Because the words keep changing, it suits a short phrase that can be skipped, never an instruction someone has to read.'
 checks:
   - 'A screen reader reads the headline once with every word in it and says nothing when a word swaps.'

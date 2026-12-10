@@ -54,7 +54,13 @@ describedAsJa:
   - デザインの対象とする端末と画面の大きさ
   - 飛び目を探すためにブラウザの窓を縮める
   - 小さい、中くらい、大きいを名付けたデザイントークン
-notTheSameAs: []
+notTheSameAs:
+  - entry: media-queries
+    difference: 'the CSS rules that test the viewport or the device; breakpoints are the widths at which those rules change the layout'
+  - entry: responsive-layout
+    difference: 'the one design that reshapes itself to the viewport; breakpoints are the widths where it changes'
+  - entry: adaptive-layout
+    difference: 'switches between a few drawn arrangements by window size class; breakpoints are the widths a fluid layout changes at'
 usedFor: 'Teams meet them whenever a design has to work on a phone, a tablet and a desktop monitor, as a menu folds away or one column becomes three. One short shared list of widths keeps every screen of a product changing at the same points. They hold up best when chosen where the content starts to look cramped, not at the sizes of popular devices.'
 checks:
   - 'The base styles hold the one column layout, and min-width queries add columns.'
@@ -68,7 +74,7 @@ read:
     url: 'https://www.nngroup.com/articles/breakpoints-in-responsive-design/'
     publisher: 'Nielsen Norman Group'
     kind: 'Article'
-    lookFor: 'the heading "Breakpoints in Responsive Design" and the text under it'
+    lookFor: 'four common breakpoints in T-shirt sizes, each with its range in pixels and its number of grid columns, and three examples of layouts changing'
   - title: 'Breakpoints'
     url: 'https://m3.material.io/foundations/layout/breakpoints/overview'
     publisher: 'Material Design 3'
@@ -78,7 +84,7 @@ read:
     url: 'https://web.dev/learn/design/media-queries'
     publisher: 'web.dev'
     kind: 'Article'
-    lookFor: 'the heading "Choose breakpoints based on the content" and the text under it'
+    lookFor: 'the part on choosing breakpoints from the content rather than from devices, after the styles that follow the viewport size'
 see: []
 platform: web
 tier: 1

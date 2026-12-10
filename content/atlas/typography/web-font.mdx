@@ -53,7 +53,9 @@ describedAsJa:
   - 使う文字だけに切り出す
   - プライバシーと速さのための自前の配信
   - 本物の書体が届いたときの配置のずれ
-notTheSameAs: []
+notTheSameAs:
+  - entry: typeface
+    difference: 'the design of the letters; a web font is the file that brings such a design into a page'
 usedFor: "Sites that want one look on every visitor's device, instead of whatever happens to be installed, use web fonts. The font file travels with the page, so the first moments matter. A stand-in typeface should show at once, the swap should barely shift the text, and only the weights in use should be fetched."
 checks:
   - 'Text shows in a fallback font while the font file loads.'

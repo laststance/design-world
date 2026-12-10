@@ -6,6 +6,7 @@ import {
   useSyncExternalStore,
 } from 'react'
 import type { RefObject } from 'react'
+import { flushSync } from 'react-dom'
 
 import { pagePath } from '../../../lib/page-moves.ts'
 import { moveRowByWheel } from '../../../lib/sideways-wheel.ts'
@@ -188,13 +189,16 @@ interface ScrollingTabs {
 
 /**
  * Keeps a track of tabs that scrolls sideways honest about it: it marks on the track which sides hold tabs out of sight
- * (`data-more-before`, `data-more-after`, which the page's CSS draws as a fade and a step), counts them for the steps,
+ * (`data-more-before`, `data-more-after`, which the page's CSS draws as a step; the fades follow the row's scroll by
+ * themselves), counts them for the steps,
  * lets a wheel that runs up and down move the row, and brings the tab of the variant on the stage into view whenever
  * that variant changes, whether by the address, a press or a key.
  *
  * The stage's tab list calls it while it renders. The marks are set on the element itself and not held in state: they
  * follow the scroll position, which changes many times a second, and nothing React draws depends on them. The counts
- * are state that changes only when a count does. A track whose tabs all fit is marked on neither side.
+ * are state that changes only when a count does, drawn at once (`flushSync`) before the marks that show the steps, so
+ * that a step never comes in with a number it no longer has (#645). A track whose tabs all fit is marked on neither
+ * side.
  *
  * A change of the track's own width is followed with a `ResizeObserver`, which is let go while the stage's frame loads
  * its specimen page, as {@link useElementWidth} says why: the marks are taken again when it comes back.
@@ -230,16 +234,21 @@ export function useScrollingTabs(
     }
     const mark = (): void => {
       const outOfSight = tabsOutOfSight(element, tabBoxesOf(element))
+      // The steps' numbers are drawn before the marks that show the steps, so that a step never comes in for a frame
+      // with the number it had before, or 0 the first time (#645)
+      flushSync(() => {
+        setCounts((shown) => {
+          const before =
+            outOfSight.before > 0 ? outOfSight.before : shown.before
+          const after = outOfSight.after > 0 ? outOfSight.after : shown.after
+          // A count that says what was shown changes nothing: not even a render
+          return before === shown.before && after === shown.after
+            ? shown
+            : { before, after }
+        })
+      })
       element.toggleAttribute('data-more-before', outOfSight.before > 0)
       element.toggleAttribute('data-more-after', outOfSight.after > 0)
-      setCounts((shown) => {
-        const before = outOfSight.before > 0 ? outOfSight.before : shown.before
-        const after = outOfSight.after > 0 ? outOfSight.after : shown.after
-        // A count that says what was shown changes nothing: not even a render
-        return before === shown.before && after === shown.after
-          ? shown
-          : { before, after }
-      })
       // A step that has just gone (the end was reached) takes no focus with it: the selected tab has it
       const stepWithFocus =
         document.activeElement?.getAttribute('data-tab-step')
@@ -287,11 +296,19 @@ export function useScrollingTabs(
       moveRowByWheel(element, event)
     }
     markTrack.current = mark
-    mark()
+    let isListening = true
+    // The first mark waits for React's own commit to end, as a scroll does, so that it can draw its numbers at once too
+    queueMicrotask(() => {
+      // A tab list taken away in the meantime is marked no more
+      if (isListening) {
+        mark()
+      }
+    })
     element.addEventListener('scroll', mark, { passive: true })
     // Not passive: a wheel that moves the row must keep the page from moving too
     element.addEventListener('wheel', onWheel, { passive: false })
     return (): void => {
+      isListening = false
       markTrack.current = (): void => undefined
       element.removeEventListener('scroll', mark)
       element.removeEventListener('wheel', onWheel)

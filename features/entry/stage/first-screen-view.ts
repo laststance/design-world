@@ -1,4 +1,8 @@
-import { specimenAddress, stillAddress } from '../../../lib/catalog.ts'
+import {
+  specimenAddress,
+  stillAddress,
+  VARIANTS_ADDRESS,
+} from '../../../lib/catalog.ts'
 import type { Entry, Variant } from '../../../lib/catalog.ts'
 import { countWords } from '../../../lib/count-words.ts'
 import {
@@ -6,6 +10,8 @@ import {
   specimenWindowOf,
 } from '../../../lib/specimen-window.ts'
 import type { SpecimenWindow } from '../../../lib/specimen-window.ts'
+import { trialChoiceOf } from '../../variant-files/variant-record.ts'
+import type { TrialChoice } from '../../variant-files/variant-record.ts'
 
 import { variantSelectionStyles } from './variant-selection.ts'
 
@@ -31,6 +37,8 @@ export interface StageVariantView {
   /** The window the variant runs in. */
   readonly window: SpecimenWindow
   readonly movesByItself: boolean
+  /** For a variant kept from a trial, whether the product chose it, which its tab says; `null` for any other. */
+  readonly choice: TrialChoice | null
 }
 
 /**
@@ -50,6 +58,11 @@ export interface FirstScreenView {
   readonly checks: readonly string[]
   /** "4 checks". */
   readonly checkCount: string
+  /**
+   * The page that lists every variant of the site, which the stage's bar links ("All variants"). A stage has a variant
+   * to show, so the page is live wherever there is a stage.
+   */
+  readonly allVariantsAddress: string
 }
 
 /**
@@ -109,6 +122,7 @@ function stageVariantView(
     accessibilityTree: variant.accessibilityTree,
     window: specimenWindowOf(variant.platform),
     movesByItself: variant.movesByItself,
+    choice: trialChoiceOf(variant),
   }
 }
 
@@ -138,6 +152,7 @@ export function firstScreenOf(subject: FirstScreenSubject): FirstScreenView {
     usedFor: subject.usedFor,
     checks,
     checkCount: countWords(checks.length, 'check', 'checks'),
+    allVariantsAddress: VARIANTS_ADDRESS,
   }
 }
 

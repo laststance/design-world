@@ -948,6 +948,21 @@ checks stand once, on the first screen, all of them. What the entry is used for 
 for" (14px, the second grey), at the reading step (17px) in the text colour: 2 to 4 sentences of 200 to 400
 characters (`DW1112`).
 
+- "Not the same as" stands under the first screen, with the other names, and every entry fills it: one to three near
+  entries. Decided on 2026-12-10 (#489): the design review of 2026-11-29 (D15) put it directly under the definition,
+  and it moved below the first screen so that the stage starts at 560px or above on a 390 by 844 phone for every entry,
+  whatever the length of the facts ("The first screen", `entry-layout.spec.ts`); the audit of version 1 kept that
+  place. What it lost was filled instead: 51 entries had no near entry (#489) and 17 named four or five (#638), and
+  `lib/near-entries.test.ts` fails on an entry with none or with more than three. A near entry is the one a
+  reader most likely takes for this one (a sibling of the area, a part, the thing it is mixed up with, a name that
+  sounds alike); a looser neighbour stands in the entry's own text, not in the list. Its difference says first what the
+  near thing is, then what this one is.
+- A source's line under Read or See ("Look for") names what the reader finds on that page: a section, a rule, a figure,
+  a list, a table or an example, in the site's own words, with a heading or a name or two in quotes at most. A line
+  that names only a heading ("the heading "Button Pattern" and the text under it") gives the reader the page's title
+  and no fact to check there: 157 lines on 65 entry pages had that form in version 1 (#595, from the findings
+  `pr561-wd-101` and `pr561-mi-103`). `lib/read-lines.test.ts` fails on one in an entry, a decision, an exhibition or a
+  system. The line is written with the source open and shares no run of six words with it ("The site's words").
 - An entry whose variants a decision compares has a section Decisions below its Variants and above Read
   (`features/entry/EntryDecisions.astro`), so that a reader of the entry finds the page that helps them choose
   between its variants. It is a section with its count ("1 decision", "2 decisions"). A row is one decision: its
@@ -1031,8 +1046,13 @@ What a specimen's rows, headings and introductions do when the window is narrow 
 
 - A bar on top: the variants as tabs (Left, Right, Home and End move between them, once while a key is held; with a
   modifier they are the browser's), "Accessibility tree" (the committed tree in
-  place of the specimen) and "Open in a new tab" (the specimen page). The selected tab is the raised segment with a
-  white line under its name, as the top bar marks the current section. Tabs that do not fit the stage's width stay in
+  place of the specimen), "Open in a new tab" (the specimen page) and "All variants" (the Variants index, `/variants`:
+  the design review's D6, #488). The selected tab is the raised segment with a
+  white line under its name, as the top bar marks the current section. The tab of the variant that a trial's product
+  chose carries the word "Chosen" after its name, in the label's step and the second grey, and every tab of a trial is
+  described for assistive technology by its choice ("Chosen in the product", "Not chosen in the product", "No choice
+  was recorded"), which the variant's Markdown copy (`Choice:`) and JSON file (`choice`) say too (#479;
+  `trialChoiceOf` of `features/variant-files/variant-record.ts`). Tabs that do not fit the stage's width stay in
   one row that scrolls sideways inside its own track, and never wrap or widen the page ("Text and controls fit a
   phone"). The stage has no caption: the variant's credit and why it was kept are in its row of Variants, once.
 - **A track of tabs that do not fit says that it scrolls, and how far.** Each end of the track that holds tabs out of
@@ -1049,18 +1069,28 @@ What a specimen's rows, headings and introductions do when the window is narrow 
   that nobody can see (the review of #244, `pr244-mi-1`: after three presses of "Show 7 later variants" the selected tab
   lay 1331px left of the track and the row did not move). The row fades into the capsule's ground at an end that holds tabs, over `--space-56`, the room a step
   takes: a tab brought into view stops that far from the edge (`TAB_REVEAL_MARGIN_PX`), and so does the track's
-  `scroll-padding`. A count alone could not be pressed and an arrow alone does not say how far, so the step is both. It
+  `scroll-padding`. The fades are the track's own sticky first and last items, tied to its scroll by the browser (a
+  scroll timeline, "Focus and motion"): the start's comes in over the first 16px the row moves, the end's goes over the
+  last 16px, before a tab's words reach the edge, so that under a wheel or a finger no frame shows a tab cut with no
+  fade (#611; a script's marks drew them a frame late). The steps keep the script's marks, since they count the tabs, and
+  a step comes in with its number from its first frame: the number is drawn before the mark that shows the step (#645:
+  the earlier step said "0" for a frame when the row first moved; `features/entry/stage/StageBar.test.tsx`). A count alone could not be pressed and an arrow alone does not say how far, so the step is both. It
   stands over the track and takes no width from it: a step that took width as it appeared would change which tabs are out
   of sight, and flicker at the boundary. A wheel over the track that runs up and down moves it sideways while it can still
   move that way, so that a mouse with no sideways wheel reaches the tabs; at its ends, for a wheel that runs along the
   row (the browser moves that by itself) and for a pinch it is the page's, so that a reader is never held by the row.
-  The fades and the steps ease in and out over `--dur-hint`, only under `prefers-reduced-motion: no-preference`; under
-  reduced motion they are states. `tests/site/stage.spec.ts` reads the number against the tabs, a wheel in the middle and
+  The steps ease in and out over `--dur-hint`, only under `prefers-reduced-motion: no-preference`; under
+  reduced motion they are states. The fades follow the scroll itself, for every reader. `tests/site/stage.spec.ts` reads the number against the tabs, a wheel in the middle and
   at the end, the keyboard through every page of tabs to the end, the 40px and 44px targets and the easing;
   `features/entry/stage/tab-scroll.test.ts` holds the arithmetic.
-- **The two tools keep one place.** "Accessibility tree" and "Open in a new tab" stand at the bar's right edge, in the
-  tabs' row, from a stage 640px wide (the width where Used for stands beside the checks); the tabs shrink and scroll in
-  what is left. Under 640px they are one row of their own under the tabs, at the left. The rule asks the stage's width
+- **The tools keep one place.** "Accessibility tree", "Open in a new tab" and "All variants" stand at the bar's right
+  edge, in the tabs' row, from a stage 640px wide (the width where Used for stands beside the checks); the tabs shrink
+  and scroll in what is left. Under 640px they are one row of their own under the tabs, at the left. "All variants" is
+  a square pill at every width (a grid of four tiles, a mouse's 40px, a finger's 44px), named by its words, which
+  assistive technology reads and a resting pointer shows (`title`): under 640px the row of tools holds one more pill of
+  that size and no more (in that row the tools stand 8px in from their sides and 6px apart, so that the three stay one
+  row on a phone of 360px), and a third row would take a phone's stage under 560px; beside the tabs, its words would take
+  75px from them, and the Modal's three tabs, which fit the 936px stage of a 1280px window, would scroll (#488). The rule asks the stage's width
   and never the number of tabs: a bar that set the tools beside the tabs while they fit and under them when they did not
   moved the stage's start by 76px from one entry to the next (the review's `pr184-wd-2`: three tabs at the right, six
   under). `tests/site/stage.spec.ts` stands entries of one, three, six and nine variants at 1280, 768 and 390px.
@@ -1119,6 +1149,26 @@ What a specimen's rows, headings and introductions do when the window is narrow 
   `features/entry/stage/frame-scroll.test.ts`, `features/entry/stage/use-more-below.test.tsx` and
   `tests/site/stage-more-below.spec.ts` (the cookie modal's page at 390px: no fade while the dialog is open, the fade
   again once it is answered).
+- **The stage lets a reader in only where there is something to do inside** (#636). Once the frame is ready the stage
+  reads the running page (`specimenReachOf`, `features/entry/stage/specimen-reach.ts`): where something in it takes the
+  focus (a control outside what is inert, hidden or disabled) it offers "Operate the specimen"; where nothing does but
+  the page or a box of it scrolls (a drawing taller than its window, whose lower part is seen only by scrolling inside),
+  it offers "Scroll the specimen", the same keyboard stop and press, whose keys then move the page; where neither is so it
+  offers nothing and says "Nothing to operate in this variant" where the label stands (at the view's foot, in the
+  label's strip on a touch screen). It reads the page, not a list: a variant made later is read the day it runs.
+  `tests/site/stage.spec.ts` enters every variant whose recorded tree names no control and fails on one let in with
+  nothing to focus (or, offered to scroll, nothing to scroll).
+- **A stage whose own script could not start says so, after one reload** (#467, the rest of #65). When a deploy takes
+  the stage's script away while a page is open (the host answers its old address with a page of words, or not at all),
+  Astro tells the page (`astro:hydration-error`), and the line in the head (`markPageMoves`) loads the page again once,
+  with a specimen page's own guard (`SpecimenBoundary`: a key of `sessionStorage` for the path, once in 30 seconds, a
+  quarter of a second later, not while the page is being left and not while the browser is offline, where a reload
+  would give the reader the browser's offline page), for the error of a module that did not load alone.
+  Where that does not help, the stage's view shows a specimen page's words, "This specimen could not load. Reload the
+  page to fetch the latest version.", and "Reload page", in the look of "Could not load": they are in the server's HTML
+  and shown by the mark on the island, and the button is answered by the head line, since no script of the stage runs.
+  The line above the first screen stays for a page read without scripts. `tests/site/stage.spec.ts` answers the script
+  with a page of words and with nothing.
 - From the page the stage is one keyboard stop, "Operate the specimen", preceded by a "Skip the specimen" link, whose
   target (the side column) shows the focus mark when the link takes the reader there; the
   frame stays inert until the reader enters it (that button, or a press on the stage), and so does the specimen
@@ -1911,8 +1961,19 @@ top: Npx` where it stood lower), or is a block of its own (`flex w-fit`, `block 
   that holds the link too (the group of lines that a blame view's message selects), takes its `:target` state, and the
   window and every box that scrolls around the link and the place go back where they stood in
   the scroll event that the browser sends before it paints the next frame (Chromium's screencast paints no frame at the
-  place; the order of the events is the same in the three engines). A link or a button whose subject is the scroll or
-  the focus's move to a far place (a skip link, an error summary's link to its field, a dot of a snapping scroller, a
+  place; the order of the events is the same in the three engines). Only the jump goes back: once the press has landed
+  on a place with no box (a `hidden` place, such as the one a Close link leads to so that an open panel's `:target`
+  ends), no engine jumps, so the press holds nothing and a scroll that comes after it, the reader's or a script's,
+  stays where it took the page (#633: the hold took back the scroll that brought the next link into view, and the link
+  was thrown by 259 to 299px; `specimens/fragment-links.test.ts`, `tests/site/glass-scroll-chart-specimens.spec.ts`).
+  In the entry page's stage the jump inside the frame scrolls the page that frames it too, smoothly (WebKit by about
+  600px on the review page's Change, Chromium and WebKit by 200 to 260px on the required field indicator's Cancel), so
+  the hold puts back the scrollers of each page that frames the specimen's, from the frame up, as it does the
+  specimen's own, and stops the smooth scroll the jump sets off there before its first step; it counts its frames on
+  the outermost page, which outlives the frame (#633; `specimens/fragment-links.test.ts`,
+  `tests/site/glass-scroll-chart-specimens.spec.ts`).
+  A link or a button whose subject is the scroll or the focus's move to a far place (a skip link, an error summary's
+  link to its field, a dot of a snapping scroller, a
   row of a wheel picker, whose press spins its value into the wheel's fixed band as a snapping scroller does, a
   link of a page list or of a table of contents that a scroll spy follows, the policy that a notice links to, a button
   that takes the reader past a list to the footer, a follow-up that puts the focus on the heading it names) carries
@@ -2137,9 +2198,11 @@ takes no press where the track is not) and `section-track` (`theme.css`).
 - It is one row at every width. A window too narrow for every pill scrolls the track inside itself, as the stage's tabs
   scroll: a row of pills that wrapped took a second row from 640 to 1023px and left "Read" alone on it.
 - A track that scrolls says so, as the stage's row of tabs does: the row fades into the capsule's ground over
-  `--space-56` at each edge that holds more pills (`data-more-before`, `data-more-after`, which
-  `components/section-track.ts` marks on the track, on each scroll, on a change of width and when a face arrives), so
-  that "Read" never lies wholly outside the capsule with nothing to say it is there (at 390px the system page showed 4
+  `--space-56` at each edge that holds more pills, tied to the track's scroll by the browser (a scroll timeline:
+  "Focus and motion"; the start's fade comes in over the first 16px the track moves, the end's goes over the last 16px),
+  so that no frame of a wheel or a swipe shows a pill cut with no fade (#611: marks that a script set on each scroll drew
+  the fade a frame late; a browser with no scroll timelines, Safari before 26, draws no fade rather than one over the
+  first pill at rest), and so that "Read" never lies wholly outside the capsule with nothing to say it is there (at 390px the system page showed 4
   of its 5 pills and the exhibition 2 of its 6: the reviews' `pr339-vl-101`, `pr339-wd-101`). The fades are the track's
   own `::before` and `::after`, stuck to the edges of the box that scrolls, and take no press. A pill the keyboard
   brings into view stops short of the fade (`scroll-padding-inline`). The stage's tabs also have a step with the number
@@ -2151,9 +2214,9 @@ takes no press where the track is not) and `section-track` (`theme.css`).
   capsule never floats over phone content or clips behind the fixed header (`tests/site/frame-fit.spec.ts`). The track
   itself says nothing of `position` or `z-index`.
 - Proof: `tests/site/frame-fit.spec.ts` counts the rows of the pills of the three exhibitions and the eight systems at
-  390, 640, 768, 1023 and 1280px, and reads the track's ground; at 390px it reads that a track which holds pills out of
-  sight is marked on that side, that the fade is drawn there and that it is gone at the other end, and
-  `components/section-track.test.ts` holds the marks.
+  390, 640, 768, 1023 and 1280px, and reads the track's ground; at 390px, with no script running, it reads that a track
+  which holds pills out of sight draws its fade on that side and none at the other end, and
+  `components/section-track.test.ts` holds the reveal of a focused pill.
 
 ### Equal cards
 
@@ -2637,8 +2700,10 @@ short one (the scan's `v1-scan-P02-2`, 66 pages; `tests/site/frame-fit.spec.ts`)
   wrong in one way each to show that the measure reports them (`lib/page-overflow.ts` holds the measure). `tests/site/touch.spec.ts`
   takes the same overflow measure on every built page at the two tablet widths (768 and 1024px) with a touch screen, and
   proves it fails on a page wider than 768px. The production QA opens its 390px width as a phone (Chromium and WebKit
-  with `isMobile` and `hasTouch`, Firefox with `hasTouch` alone, which has no mobile mode) and its 768px width as a
-  tablet (`hasTouch` in all three engines; `contextOptionsOf` in `scripts/production-qa.ts`).
+  with `isMobile` and `hasTouch`, Firefox with `hasTouch` alone, which has no mobile mode) and its 768px width both
+  ways: as a tablet (`hasTouch` in all three engines) and as a narrow desktop window with a mouse, since a width is
+  judged neither in a desktop window alone nor in a touch window alone (`QA_WINDOWS` and `contextOptionsOf` in
+  `scripts/production-qa.ts`, #507).
 
 ## The pill
 
@@ -2907,20 +2972,22 @@ the movement is; the stage's switch, which a script runs, keeps its own time (24
 - **What a scroll changes in how a part is drawn, the browser draws in the frame of the scroll.** A part of the frame
   whose look follows where a box is scrolled, and which would show a cut word or a cut control without it, takes its
   state from a scroll-driven animation (`animation-timeline: view()` or `scroll()`): the covers under the page tree's
-  stuck names and its first level's rows at the box's edge ("The page tree"), and the start fade of the search dialog's
-  chips ("Search"). A browser scrolls a box on a
-  thread of its own under a wheel or a finger and draws the frame before a script hears the scroll, so a script that
-  answered the scroll hid the tree's cut row a frame late, and each row blinked cut through its letters
-  (`pr564-mi-102`). Nor does every scroll-driven animation keep up: a view timeline on each row of the tree was drawn a
-  frame late in all three engines under a wheel (`pr610-dr-102`), where one animation of a transform on the scroll of
-  the box that holds it (`scroll()`) is drawn with the scroll in all three; a film of the painted frames tells them apart
-  (`tests/site/page-tree.spec.ts`). Such an animation is a state of where the box stands, not a movement in time: it
-  stands outside `prefers-reduced-motion: no-preference` and holds for a reader who asked for less (the scroll is its
-  clock, so the 0.01ms of `reduce` changes nothing of it). Its keyframes change only how much of a part is drawn: its
-  `opacity`, whether it takes a press (`pointer-events`), or the height of one of the tree's covers (`transform: scaleY`),
-  whose edge follows the edge of a row the content carries, so that it moves only as the content moves; never a place or a
-  turn (`style-tokens.test.ts` holds the style sheets' rules and names each such animation, and
-  `components/tree-covers.test.ts` holds the keyframes the covers' script writes). It is written in longhands: the
+  stuck names and its first level's rows at the box's edge ("The page tree"), the start fade of the search dialog's
+  chips ("Search"), and the fades at the ends of a row of pills or tabs that scrolls sideways, the section track's
+  ("Section track") and the stage's tabs' ("The stage"), whose keyframes `row-start-fade` and `row-end-fade` stand in
+  `theme.css` (#611). A browser scrolls a box on a thread of its own under a wheel or a finger and draws the frame
+  before a script hears the scroll, so a script that answered the scroll hid the tree's cut row a frame late, and each
+  row blinked cut through its letters (`pr564-mi-102`). Nor does every scroll-driven animation keep up: a view timeline
+  on each row of the tree was drawn a frame late in all three engines under a wheel (`pr610-dr-102`), where one
+  animation of a transform on the scroll of the box that holds it (`scroll()`) is drawn with the scroll in all three; a
+  film of the painted frames tells them apart (`tests/site/page-tree.spec.ts`). Such an animation is a state of where
+  the box stands, not a movement in time: it stands outside `prefers-reduced-motion: no-preference` and holds for a
+  reader who asked for less (the scroll is its clock, so the 0.01ms of `reduce` changes nothing of it). Its keyframes
+  change only how much of a part is drawn: its `opacity`, whether it takes a press (`pointer-events`), or the height of
+  one of the tree's covers (`transform: scaleY`), whose edge follows the edge of a row the content carries, so that it
+  moves only as the content moves; never a place or a turn (`style-tokens.test.ts` holds the style sheets' rules and
+  names each such animation, and `components/tree-covers.test.ts` holds the keyframes the covers' script writes). It is
+  written in longhands: the
   build's minifier folds the `animation` shorthand and its `animation-timeline` into one shorthand that every browser
   drops. It runs for as long as its box can scroll and never ends on a clock, so whatever waits for the page's movements
   to end leaves it out (`!(animation.timeline && 'source' in animation.timeline)`: `tests/site/arrival-settled.ts`, the
@@ -3218,9 +3285,13 @@ stretch` written on purpose ("the cards of a row are one height") that left 118p
   it names and nowhere above, so it stands on the pane or the label cell and never on the table or the window. Test: `tests/site/specimen-fit.spec.ts` sets `align-self:
 start` on each card for the moment of a measure and reads how much shorter it is.
 - **A set of equal choices or equal cards stands in one row or in one column, at every width a reader gives it** (the
-  visual scan of production, findings `v1-scan-P01-1` and `v1-scan-P01-10`, the class of `pr235-mi-3`). The stage frames a
-  specimen at 342px on a phone, at 656px in a tablet's window and at 736px in a laptop's, each narrower than the page's own
-  window, so that a set that stood in a row at 768 and 1280 stood two and one in the stage: 100 pages had one choice or one
+  visual scan of production, findings `v1-scan-P01-1` and `v1-scan-P01-10`, the class of `pr235-mi-3`). The stage gives
+  a specimen of a 1024px window a window of 342px on a phone (390px), 704px in a tablet's window (768px), 680px in a narrow
+  laptop's (1024px, the page tree beside the page) and 1024px, scaled to 936px, in a laptop's (1280px), each but the last
+  narrower than the page's own window, so that a set that stood in a row at 768 and 1280 stood two and one in the stage
+  (the read took 656 and 736px, widths the stage no longer gave, and passed the sidebar layout's gap choices in a column
+  in the 704px frame, #596; the frames' widths then named four states that stood three and one at 1024px on three
+  confirmation pages and an error page, and a pager whose Next link stood alone at 680px, #640): 100 pages had one choice or one
   card alone on a row (the same test of `v1-scan-P02-1` had run on the found designs only). The row of choices keeps its
   own width and gives each choice that width from the width of its row on (`flex: 0 1 calc((<row width + 8px> - 100%) * 999);
 min-width: max-content`: the basis is huge under the row's own width, so that each choice takes a line of its own, and
@@ -3240,8 +3311,11 @@ min-width: max-content`: the basis is huge under the row's own width, so that ea
   point leaves the row two and one, or three and two, between the two widths. **A row of choices that stands in a column
   takes one look** (issue #580): each choice as wide as the column, its mark and its words at its start, so that the
   marks and the first letters stand under one another as in a list; the chip keeps its own corners, height and colours.
-  A row that does not fit one row stands in one column, with no step of two by two. A row is stacked when the stack rule
-  or a column direction stands it in a column (the shared switch's `data-stacked`). Stacked rows took four looks across
+  A row that does not fit one row stands in one column, with no step of two by two. A row is stacked when it stands one
+  choice to a line, whatever put it there: the stack rule, a column direction (the shared switch's `data-stacked`), or
+  choices that each wrap on their own. Thirteen rows of choices with no stack rule (a plain `flex-wrap: wrap`) stood one
+  choice to a line at the choices' own widths with their words centred in a narrow window, a column that nothing stacked
+  (#597); a row of choices takes the stack rule wherever one row of them does not fit its narrowest card. Stacked rows took four looks across
   the specimens (bars with their words centred, bars with their words at the start, capsules, two by two, three of them
   in the CSS grid's one panel), and the shared choice switch stood its stacked choices at their own widths; it now
   stretches them across its track (`data-stacked:items-stretch`). The rule needs a width that does not come from the choices: a group as wide as its
@@ -3268,8 +3342,10 @@ min-width: max-content`: the basis is huge under the row's own width, so that ea
   `tests/site/specimen-fit.spec.ts` reads `readLoneChoices`, `readStackedChoices` (a row that takes the stack rule and
   stands in a column though one row of its choices fits with more than 16px to spare), `readStackedLooks` (a stacked row
   of choices whose choices are narrower than the column, or whose words do not start at one place nearer their start
-  than their end) and `readLoneCards` at 342, 390, 656, 736 (the two widths of the stage's frame read the sets alone),
-  768 and 1280px on every specimen page, and `readStackPointFaults` for every width at once (at the first and the last width a page opens at) (the least width at which a row
+  than their end) and `readLoneCards` at 342, 390, 680, 704 and 1024 (the stage's frames in a desktop's window read the
+  sets alone, and the desktop tests hold each width to the stage of a real entry page before they read a set,
+  `STAGE_FRAMES`), 768 and 1280px on
+  every specimen page, and `readStackPointFaults` for every width at once (at the first and the last width a page opens at) (the least width at which a row
   stands in one row is more than 4px above the least width at which one row of its choices fits, for the engines' letters
   and the rule's 2px, or the row wraps at its choices' own widths just under it), and proves each on a page that is wrong
   in one way;
@@ -3421,7 +3497,8 @@ antialiased`, `-moz-osx-font-smoothing: grayscale`), breaks a heading in balance
   that leave a member out: a control out of the flow (the pins of a map), in the columns of a masonry wall, in a line of text, or
   in a picture; a box that says it is placed by hand (`data-placed-by-hand`: a remote's pad, a calendar's days, the boxes of a drawing
   with a hole in it, a page drawn with its grid broken on purpose). The fit spec reads the sets at 342 and 390px as a phone and with a mouse (the sets alone: a window narrowed to a phone's
-  width has the same page), at 656 and 736px (the stage's frame in a tablet's and a laptop's window) and at 768 and 1280px. Test: `tests/site/specimen-fit.spec.ts` (`readLoneChoices`, `readLoneCards`, proved on a page that is wrong
+  width has the same page), at 704, 680 and 1024px (the stage's frame in a tablet's, a narrow laptop's and a laptop's
+  window) and at 768 and 1280px. Test: `tests/site/specimen-fit.spec.ts` (`readLoneChoices`, `readLoneCards`, proved on a page that is wrong
   in one way each, including 4 plain buttons standing 3+1 and grids of 5 and 7 cards).
 - **A layer that a press opens starts closed over a page that has words, controls or figures of its own** (the visual scan of
   production, `v1-scan-S01-11`, `v1-scan-S02-3`, `v1-scan-S03-4` and `v1-scan-S04-1`; the rule of the menu above, for every layer).
