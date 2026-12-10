@@ -39,11 +39,12 @@ const PAGES_ENDED_BY_A_LIST = [
 ] as const
 
 /**
- * The pages ended by a list in four parts of four, one test each: a page is read once its arrival has ended, about a
- * second after it loads, and the sixteen pages in one test ran past its 30s in Firefox.
+ * The pages ended by a list in parts of four, one test each: a page is read once its arrival has ended, about a second
+ * after it loads, and the sixteen pages in one test ran past its 30s in Firefox.
  */
-const PARTS_OF_PAGES_ENDED_BY_A_LIST = [0, 4, 8, 12].map((first) =>
-  PAGES_ENDED_BY_A_LIST.slice(first, first + 4),
+const PARTS_OF_PAGES_ENDED_BY_A_LIST = Array.from(
+  { length: Math.ceil(PAGES_ENDED_BY_A_LIST.length / 4) },
+  (_, index) => PAGES_ENDED_BY_A_LIST.slice(index * 4, index * 4 + 4),
 )
 
 /**
@@ -239,6 +240,53 @@ for (const width of [390, 768] as const) {
   })
 }
 
+/**
+ * Reads the elements that draw a rule (a border of 1px or more) between the bottom of a heading and the top of the first
+ * row of the list under it. The row's own top edge counts to the half pixel: the rule under a heading stands on the row's
+ * top, and Firefox places the two edges a fraction of a pixel apart, so that a read with no allowance found none (#715).
+ *
+ * Called by the test of a pick's "In the Atlas", once the page is at rest, and by the proof that the read counts one rule
+ * and a double.
+ *
+ * @param page - The page, loaded.
+ * @param heading - The selector of the heading.
+ * @returns Each rule's element by its class or its tag, or `null` when the page has no such heading or no row.
+ *
+ * @example
+ * ```ts
+ * await rulesUnderHeading(page, '#in-the-atlas') // => ['entry-section-head']
+ * ```
+ */
+async function rulesUnderHeading(
+  page: Page,
+  heading: string,
+): Promise<string[] | null> {
+  return page.evaluate((selector) => {
+    const headingElement = document.querySelector(selector)
+    const firstRow = document.querySelector('.link-rows > li')
+    // A page without both has nothing to read
+    if (!headingElement || !firstRow) {
+      return null
+    }
+    const from = headingElement.getBoundingClientRect().bottom + scrollY
+    const to = firstRow.getBoundingClientRect().top + scrollY
+    const isBetween = (edge: number): boolean =>
+      edge >= from && edge <= to + 0.5
+    return [...document.querySelectorAll('main *')]
+      .filter((element) => {
+        const style = getComputedStyle(element)
+        const box = element.getBoundingClientRect()
+        return (
+          (parseFloat(style.borderTopWidth) >= 1 &&
+            isBetween(box.top + scrollY)) ||
+          (parseFloat(style.borderBottomWidth) >= 1 &&
+            isBetween(box.bottom + scrollY))
+        )
+      })
+      .map((element) => element.className || element.tagName)
+  }, heading)
+}
+
 test('on a pick, "In the Atlas" has one rule under its heading, where a second 24px under it made a double', async ({
   page,
 }) => {
@@ -249,33 +297,32 @@ test('on a pick, "In the Atlas" has one rule under its heading, where a second 2
   await waitForArrivalToEnd(page)
 
   // Act
-  const rules = await page.evaluate(() => {
-    const heading = document.querySelector('#in-the-atlas')
-    const firstRow = document.querySelector('.link-rows > li')
-    // Both stand on every pick that lists parts
-    if (!heading || !firstRow) {
-      return null
-    }
-    const from = heading.getBoundingClientRect().bottom + scrollY
-    const to = firstRow.getBoundingClientRect().top + scrollY
-    return [...document.querySelectorAll('main *')]
-      .filter((element) => {
-        const style = getComputedStyle(element)
-        const box = element.getBoundingClientRect()
-        const top = box.top + scrollY
-        const bottom = box.bottom + scrollY
-        return (
-          (parseFloat(style.borderTopWidth) >= 1 && top >= from && top <= to) ||
-          (parseFloat(style.borderBottomWidth) >= 1 &&
-            bottom >= from &&
-            bottom <= to)
-        )
-      })
-      .map((element) => element.className || element.tagName)
-  })
+  const rules = await rulesUnderHeading(page, '#in-the-atlas')
 
   // Assert
   expect(rules).toHaveLength(1)
+})
+
+// protects=the read under a heading counts the rule that stands on the first row's top edge, and a second rule under it
+// (#715); fails_when=the read finds no rule where the heading's rule meets the first row, or one where there are two;
+// no_claim=the picks themselves, which the test above reads
+test("the read under a heading finds the heading's rule on the first row's top edge, and two rules where the row draws a second 24px under it", async ({
+  page,
+}) => {
+  // Arrange
+  const pageOf = (rowRule: string): string =>
+    `<body style="margin: 0"><main><h2 id="heading" style="margin: 0; font: 20px/28px sans-serif">In the Atlas</h2><div style="height: 8px; border-bottom: 1px solid rgb(38, 38, 38)"></div><ul class="link-rows" style="margin: ${rowRule === '0' ? '0' : '24px 0 0'}; padding: 0; list-style: none"><li style="height: 44px; border-top: ${rowRule}">One</li></ul></main></body>`
+  const found: (string[] | null)[] = []
+
+  // Act
+  // A heading whose rule meets the first row, and one whose first row draws a second rule 24px under it
+  for (const rowRule of ['0', '1px solid rgb(38, 38, 38)']) {
+    await page.setContent(pageOf(rowRule))
+    found.push(await rulesUnderHeading(page, '#heading'))
+  }
+
+  // Assert
+  expect(found).toEqual([['DIV'], ['DIV', 'LI']])
 })
 
 // One test for each of the three exhibitions

@@ -307,21 +307,23 @@ test("on a phone a finger that scrolls the HUD settings card and menu to their e
 })
 
 // protects=the scan measures a target inside a box fixed to the window where the box shows it, without scrolling the page
-// under the box (#725), and still names a target that something covers; fails_when=the scan scrolls the page to bring such
-// a target to the middle, or passes a button covered over most of its height; no_claim=a box that scrolls with the page
-test('the scan of a box fixed to the window that scrolls inside itself names its last button, covered over its lower 30 px, passes the twelve others, and leaves the page where it was', async ({
+// under the box, which would move the bar the box is placed by and shrink the box under the target (#725), and still
+// names a target that something covers; fails_when=the scan scrolls the page to bring such a target to the middle, or
+// passes a button covered over most of its height; no_claim=a box that scrolls with the page
+test('the scan of a popover placed above a bar on the page, that scrolls inside itself, names its last button, covered over its lower 30 px, passes the twenty others, and leaves the page where it was', async ({
   page,
 }) => {
   // Arrange
   const buttons = Array.from(
-    { length: 12 },
+    { length: 20 },
     (_, index) =>
       `<button type="button" style="display: block; width: 100%; height: 48px">Row ${String(index + 1)}</button>`,
   ).join('')
   await page.setContent(`
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <body style="height: 3000px; margin: 0">
-      <div id="surface" style="position: fixed; top: 8px; left: 8px; width: 300px; max-height: 400px; overflow: auto; background: #222">
+      <div style="height: 44px; margin-top: 600px; background: #333; anchor-name: --proof-bar">Bar</div>
+      <div id="surface" popover="manual" style="position: fixed; inset: auto; width: 300px; max-height: calc(100% - 20px); margin: 0 0 8px; padding: 0; overflow: auto; border: 0; background: #222; position-anchor: --proof-bar; position-area: top">
         ${buttons}
         <div style="position: relative">
           <button type="button" style="display: block; width: 100%; height: 48px">Last</button>
@@ -329,6 +331,12 @@ test('the scan of a box fixed to the window that scrolls inside itself names its
         </div>
       </div>
     </body>`)
+  await page.locator('#surface').evaluate((surface) => {
+    // The surface opens as the HUD's card does, into the top layer
+    if (surface instanceof HTMLElement) {
+      surface.showPopover()
+    }
+  })
 
   // Act
   const areas = await measureHitAreas(page.locator('#surface'))
@@ -338,7 +346,7 @@ test('the scan of a box fixed to the window that scrolls inside itself names its
   expect(
     areas.filter((area) => !area.isEnough).map((area) => area.target),
   ).toEqual(['button "Last"'])
-  expect(areas).toHaveLength(13)
+  expect(areas).toHaveLength(21)
   expect(pageScroll).toBe(0)
 })
 
