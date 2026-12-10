@@ -15,10 +15,12 @@ export const STATUS_PANEL_CLASS =
 
 /**
  * The row of the two Try buttons and Reset after them. The Try buttons stay during a run (dashed and dim), so nothing in
- * the row moves.
+ * the row moves. The three stand in one row where it holds them all, and in one column below that (the basis is huge
+ * under one row of them, 416px, and 2px): wrapped where they fell, they stood two and one on the phone's page and one
+ * and two in its stage, Reset alone on a row or a Try button apart from the other (#580).
  */
 export const TOOLBAR_CLASS =
-  'flex flex-wrap items-center gap-2 max-[30rem]:[&>*]:grow'
+  'flex flex-wrap items-center gap-2 [&>*]:basis-[calc((418px_-_100%)*999)] [&>*]:min-w-max [&>*]:shrink'
 
 /** The side column and the Parcel desk side by side from 1024 px up, one over the other below. */
 export const LAYOUT_CLASS =

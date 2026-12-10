@@ -284,6 +284,20 @@
     font-size: 0.875rem;
     box-shadow: var(--sh, none);
   }
+  /* The ladder is a container: below the width at which its widest row (Raised button, Step 2 and its shadow: 228px of
+     words and 28px of padding) holds its use and its step on one line, every row puts its step under its use, so that
+     the rows of one scale stand at one height. Wrapped where each fell, four rows of seven stood taller than the rest
+     in the phone's stage (#580). */
+  .sp .ground {
+    container-type: inline-size;
+  }
+  @container (width < 258px) {
+    .sp .use {
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+    }
+  }
   .sp:has(#gd:checked) .use {
     background: color-mix(in srgb, #ffffff calc(var(--lift) * 0.5%), #17181b);
     color: #f2f4f8;

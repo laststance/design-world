@@ -12,7 +12,7 @@
       - text: New
       - checkbox "Gift wrap"
       - text: Gift wrap
-      - button "Clear filters"
+    - button "Clear filters"
   - group "View":
     - text: View
     - radio "Grid" [checked]

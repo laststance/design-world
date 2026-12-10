@@ -867,7 +867,8 @@
     align-items: center;
     row-gap: 2px;
   }
-  /* The five stars are 220px wide, and their row wraps to a column under the 212px of its threshold. */
+  /* The five stars are 220px wide, and their row stands in a column under those 220px: boxes of 44px with no letters
+     in them, their one row is the same in every engine (#580) */
   .sp .strip > .stars {
     flex: none;
     width: 220px;
@@ -1135,9 +1136,9 @@
   /* A set of equal choices stands in one row where its card holds the whole row, and in one column below that, never two
      and one: the basis is huge under the width of the row and nothing from it on, and each choice keeps its own width. */
   .sp .stars > label.star {
-    flex: 0 1 calc((212px - 100%) * 999);
+    flex: 0 1 calc((220px - 100%) * 999);
   }
   .sp .stars.is-preview-4 > label.star {
-    flex: 0 1 calc((212px - 100%) * 999);
+    flex: 0 1 calc((220px - 100%) * 999);
   }
 </style>

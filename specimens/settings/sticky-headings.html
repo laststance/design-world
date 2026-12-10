@@ -801,19 +801,20 @@
      that, never two and one: the basis is huge under that width and nothing from it on, and each choice keeps its own
      width. The set is as wide as its choices, so it reads the width of its settings row, a container (100cqw), never
      its own, which would hand it its own width back and stand it in a column at every width; and each set stacks at its
-     own width, one row of its choices and about 8px (the text sizes at 255px, the themes at 240px; #503). */
+     own width, one row of its choices as the widest engine lays it out and 2px (#503). */
   .sp .row:has(> .segs) {
     container-type: inline-size;
   }
   .sp .segs > label.seg {
     flex: 0 1 calc((var(--one-row) - 100cqw) * 999);
     min-width: max-content;
+    justify-content: flex-start;
   }
   .sp .segs.size {
-    --one-row: 255px;
+    --one-row: 249px;
   }
   .sp .segs.theme {
-    --one-row: 240px;
+    --one-row: 234px;
   }
   /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): the label that draws a check box or radio answers a mouse with a hover one shade lighter, also when it is the lit one, a press a shade darker, after the hover, an ease over 150ms where motion is welcome. */
   @media (hover: hover) {

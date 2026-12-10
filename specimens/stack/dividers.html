@@ -10,7 +10,7 @@
     <div class="controls">
       <fieldset>
         <legend class="cap">Spacing step</legend>
-        <div class="row">
+        <div class="row step">
           <label class="pick"
             ><input class="vh" type="radio" name="sp-space" id="s-8" /> Tight
             8px</label
@@ -31,7 +31,7 @@
       </fieldset>
       <fieldset>
         <legend class="cap">Divider</legend>
-        <div class="row">
+        <div class="row divider">
           <label class="pick"
             ><input class="vh" type="radio" name="sp-div" id="d-none" />
             None</label
@@ -56,7 +56,7 @@
       </fieldset>
       <fieldset>
         <legend class="cap">Width of the stack</legend>
-        <div class="row">
+        <div class="row width">
           <label class="pick"
             ><input
               class="vh"
@@ -279,7 +279,11 @@
     align-items: center;
     gap: 8px;
   }
+  /* The holder of the three groups is a container: each group is as wide as its choices, so their choices read their
+     stack point against the holder's width (100cqw), never their own row's, which would hand them their own width
+     back and stand them in a column at every width */
   .sp .controls {
+    container-type: inline-size;
     display: flex;
     flex-wrap: wrap;
     gap: 16px 24px;
@@ -472,10 +476,23 @@
   .sp .mini .l3 {
     border-top: 4px solid #f5a524;
   }
-  /* Keep the 5-choice divider row three over two on 342px phones instead of two, two and one */
-  .sp .controls > fieldset:nth-child(2) .pick {
-    gap: 6px;
-    padding: 0 10px;
+  /* A set of equal choices stands in one row where its holder has room for the whole row, and in one column below
+     that, never two and two or three and two, as the spacing steps and the dividers stood on a phone (#580): the basis
+     is huge under that width and nothing from it on, and each choice keeps its own width. Each row stacks at its own
+     width, one row of its choices as the widest engine lays it out and 2px. */
+  .sp .row > label.pick {
+    flex: 0 1 calc((var(--one-row) - 100cqw) * 999);
+    min-width: max-content;
+    justify-content: flex-start;
+  }
+  .sp .row.step {
+    --one-row: 479px;
+  }
+  .sp .row.divider {
+    --one-row: 461px;
+  }
+  .sp .row.width {
+    --one-row: 255px;
   }
   /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): the label that draws a check box or radio answers a mouse with a hover one shade lighter, also when it is the lit one, a press a shade darker, after the hover, an ease over 150ms where motion is welcome. */
   @media (hover: hover) {

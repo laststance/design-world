@@ -183,7 +183,7 @@ export function Desk({
           Put the macro in a phase
         </legend>
         {/* Four equal choices stand in one row from their own width (446px) and in one column below, never three and one */}
-        <div className="flex flex-wrap gap-2 [&>*]:basis-[calc((454px_-_100%)*999)] [&>*]:min-w-max [&>*]:shrink">
+        <div className="flex flex-wrap gap-2 [&>*]:basis-[calc((448px_-_100%)*999)] [&>*]:min-w-max [&>*]:shrink">
           {PHASES.map((option) => (
             <label
               className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-white/25 px-3 text-sm hover:bg-white/10 active:brightness-[0.82] has-checked:border-sky-300 has-checked:bg-sky-950 has-checked:hover:bg-sky-900 has-checked:active:bg-sky-800 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150"

@@ -5,7 +5,7 @@ import type { Page } from '@playwright/test'
  * specimen fits its card at every width a reader gives it"). Each read runs in the browser's page and returns the lines
  * of the faults it finds: {@link readFitFaults}, {@link readStretchedCells}, {@link readBrokenFigures},
  * {@link readBrokenWords}, {@link readBrokenCodeTokens}, {@link readBrokenLabels}, {@link readLoneChoices},
- * {@link readStackedChoices} and {@link readLoneCards}.
+ * {@link readStackedChoices}, {@link readStackPointFaults}, {@link readStackedLooks} and {@link readLoneCards}.
  *
  * A read is a set of small function declarations that use nothing outside themselves but one another: {@link fromPage}
  * sends the source of every one of them to the page and calls the read there, so that each function is as small as a
@@ -1290,6 +1290,63 @@ export function readLoneChoices(): string[] {
 }
 
 /**
+ * Gives each box the style attribute it had before a measure set styles on it, or none where it had none: every measure
+ * that widens or narrows a box for a moment calls it once it has read the layout.
+ *
+ * @param boxes - The boxes a measure set styles on.
+ * @param styles - Their style attributes from before, in the same order (`null` for none).
+ */
+function giveStylesBack(
+  boxes: readonly Element[],
+  styles: readonly (string | null)[],
+): void {
+  boxes.forEach((box, index) => {
+    const style = styles[index] ?? null
+    // A box with no style of its own gets none back
+    if (style === null) {
+      box.removeAttribute('style')
+    } else {
+      box.setAttribute('style', style)
+    }
+  })
+}
+
+/**
+ * Lists the flex boxes of the page that wrap their children, each with its computed style and its children that stand
+ * in a row of it and show: the rows that a stack rule may stand in a column, which {@link readStackedChoices},
+ * {@link readStackPointFaults} and {@link readStackedLooks} read.
+ *
+ * @returns Each wrapping flex box that is an HTML element (no SVG), with its style and its children in the flow.
+ */
+function wrappingRows(): {
+  readonly row: HTMLElement
+  readonly style: CSSStyleDeclaration
+  readonly members: Element[]
+}[] {
+  const rows: {
+    readonly row: HTMLElement
+    readonly style: CSSStyleDeclaration
+    readonly members: Element[]
+  }[] = []
+  // Each element of the page
+  for (const row of document.body.querySelectorAll('*')) {
+    const style = getComputedStyle(row)
+    // Only an HTML flex box that wraps lays its children out in rows that a rule may stack
+    if (
+      row instanceof HTMLElement &&
+      style.display.includes('flex') &&
+      style.flexWrap === 'wrap'
+    ) {
+      const members = Array.from(row.children).filter(
+        (child) => isInARow(child) && child.getBoundingClientRect().width > 0,
+      )
+      rows.push({ row, style, members })
+    }
+  }
+  return rows
+}
+
+/**
  * Tells whether a row of controls takes the stack rule: a flex box that wraps its children in rows, each of whose children
  * is a choice or a control, and one of which takes the huge basis of `calc((<length> - 100%) * 999)`, whatever way the
  * engine writes it back (`calc(-99900% + 357642px)`, or `max(44px, -99900% + 309690px)` inside a `max()`): a percentage
@@ -1359,16 +1416,7 @@ function oneRowWidthOf(row: HTMLElement, members: Element[]): number {
   }
   const lefts = members.map((member) => member.getBoundingClientRect().left)
   const rights = members.map((member) => member.getBoundingClientRect().right)
-  // Each box gets its own style back
-  boxes.forEach((box, index) => {
-    const style = styles[index] ?? null
-    // A box with no style of its own gets none back
-    if (style === null) {
-      box.removeAttribute('style')
-    } else {
-      box.setAttribute('style', style)
-    }
-  })
+  giveStylesBack(boxes, styles)
   return Math.max(...rights) - Math.min(...lefts)
 }
 
@@ -1424,16 +1472,7 @@ function roomOf(row: HTMLElement, members: Element[]): number {
   )
   const cap =
     kept === undefined ? document.documentElement.clientWidth : innerOf(kept)
-  // Each child gets its own style back
-  children.forEach((child, index) => {
-    const before = styles[index] ?? null
-    // A child with no style of its own gets none back
-    if (before === null) {
-      child.removeAttribute('style')
-    } else {
-      child.setAttribute('style', before)
-    }
-  })
+  giveStylesBack(children, styles)
   return Math.min(grown, cap)
 }
 
@@ -1442,9 +1481,9 @@ function roomOf(row: HTMLElement, members: Element[]): number {
  * (`calc((<length> - 100%) * 999)`) is the width one row of its own choices needs, and a length written for the widest
  * row of a specimen and given to all of them stacked the two count filters of the pill under one another at every width
  * (issue #503: the stack point went from 320 to 358px for three filters and held two filters of 273px with it). A row
- * stands in a column only where it is narrower than one row of its choices, give or take 16px: the 8px of the stack rule
- * (`DESIGN.md`, "A set of equal choices or equal cards stands in one row or in one column") and 8px for the engines,
- * whose letters differ by a few pixels in a row.
+ * stands in a column only where it is narrower than one row of its choices, give or take 16px, at the width the page is
+ * opened at. {@link readStackPointFaults} holds the stack point itself to 4px of one row of the choices, at every width
+ * at once (`DESIGN.md`, "A set of equal choices or equal cards stands in one row or in one column").
  *
  * @returns One line for each row, none for a page whose rows stack only where they must.
  *
@@ -1457,24 +1496,12 @@ export function readStackedChoices(): string[] {
   const slackPx = 16
   const lines: string[] = []
   // Each wrapping row of the page whose controls take the stack rule
-  for (const row of document.body.querySelectorAll('*')) {
-    const style = getComputedStyle(row)
-    // Only a flex box that wraps can stack its controls by the rule
-    if (!style.display.includes('flex') || style.flexWrap !== 'wrap') {
-      continue
-    }
-    const members = Array.from(row.children).filter(
-      (child) => isInARow(child) && child.getBoundingClientRect().width > 0,
-    )
+  for (const { row, members } of wrappingRows()) {
     // A row that takes no stack rule, or that stands its controls on fewer rows than it has, is left to the other reads
     if (
       !takesTheStackRule(row, members) ||
       rowsOfMembers(members).length < members.length
     ) {
-      continue
-    }
-    // A row that is no HTML element (an SVG) is never laid out by the rule
-    if (!(row instanceof HTMLElement)) {
       continue
     }
     const room = roomOf(row, members)
@@ -1483,6 +1510,372 @@ export function readStackedChoices(): string[] {
     if (room - needed > slackPx) {
       lines.push(
         `${String(members.length)} choices in ${nameOf(row)} stand in a column, though one row of them takes ${String(Math.round(needed))}px of the ${String(Math.round(room))}px it has`,
+      )
+    }
+  }
+  return lines
+}
+
+/**
+ * Finds the box whose width a row's stack rule reads: the row itself where the basis reads `100%`, and the nearest box
+ * above it with a `container-type` where it reads `100cqw`, which the engine writes back as a length with no percentage.
+ *
+ * @param row - A row of controls that takes the stack rule.
+ * @param members - Its children in the flow.
+ * @returns The box to widen and narrow for a measure of the row's stack point.
+ */
+function stackReferenceOf(row: HTMLElement, members: Element[]): HTMLElement {
+  const readsItsRow = members.some((member) =>
+    getComputedStyle(member).flexBasis.includes('%'),
+  )
+  let container: HTMLElement | null = row.parentElement
+  // The nearest box above the row that is a container, whose width a `100cqw` reads
+  while (
+    container !== null &&
+    getComputedStyle(container).containerType === 'normal'
+  ) {
+    container = container.parentElement
+  }
+  return readsItsRow || container === null ? row : container
+}
+
+/**
+ * Tells whether a row of controls takes the stack rule at some width, whatever width it has now. A basis that reads the
+ * row (`100%`) keeps its percentage in the engine's computed style at every width, but a basis that reads a container
+ * (`100cqw`) is a length there, and the engine writes a negative length back as `0px`: a row that stands in one row
+ * shows no trace of its rule. Such a row shows its huge basis once its container is narrow, which the container is
+ * made for the moment of the measure.
+ *
+ * @param row - An element of the page.
+ * @param members - Its children in the flow.
+ * @returns Whether the row stacks its controls by a length of its own at some width.
+ */
+function takesTheStackRuleAtSomeWidth(
+  row: Element,
+  members: Element[],
+): boolean {
+  // A row whose rule shows at its width needs no other measure
+  if (takesTheStackRule(row, members)) {
+    return true
+  }
+  let container: HTMLElement | null = row.parentElement
+  // The nearest box above the row that is a container, whose width a `100cqw` reads
+  while (
+    container !== null &&
+    getComputedStyle(container).containerType === 'normal'
+  ) {
+    container = container.parentElement
+  }
+  // A row with no container above it reads no container's width
+  if (container === null) {
+    return false
+  }
+  const style = container.getAttribute('style')
+  container.style.setProperty('width', '1px', 'important')
+  container.style.setProperty('min-width', '0', 'important')
+  container.style.setProperty('flex', 'none', 'important')
+  const takesIt = takesTheStackRule(row, members)
+  giveStylesBack([container], [style])
+  return takesIt
+}
+
+/**
+ * Lays a row's controls out while the box its stack rule reads is a given width, for the moment of the measure: the box
+ * takes that width as its content's width, and every style set for it is taken off again.
+ *
+ * @param reference - The box the stack rule reads, from {@link stackReferenceOf}.
+ * @param members - The row's children in the flow.
+ * @param widthPx - The width of the box's content, in px.
+ * @param rowWidths - `null` for the controls as they are (the stack rule), or the width each takes in one row (the
+ * stack rule's floor of 44px included), at which each is laid out (`flex: 0 0 <width>`) to tell where one row of them
+ * fits.
+ * @returns How many rows the controls stand on (0 where the width hides them), whether each is as wide as the row that
+ * holds them, as the stack rule stands them in its column, and the width of each.
+ */
+function layoutAtWidth(
+  reference: HTMLElement,
+  members: Element[],
+  widthPx: number,
+  rowWidths: readonly number[] | null,
+): {
+  readonly rows: number
+  readonly eachFillsTheRow: boolean
+  readonly widths: readonly number[]
+} {
+  const boxes = [reference, ...members].filter(
+    (box): box is HTMLElement => box instanceof HTMLElement,
+  )
+  const styles = boxes.map((box) => box.getAttribute('style'))
+  reference.style.setProperty('box-sizing', 'content-box', 'important')
+  reference.style.setProperty('flex', 'none', 'important')
+  reference.style.setProperty('width', `${String(widthPx)}px`, 'important')
+  reference.style.setProperty('min-width', '0', 'important')
+  reference.style.setProperty('max-width', 'none', 'important')
+  // The controls laid out at the width each takes in one row, where one row of them fits is asked
+  if (rowWidths !== null) {
+    // Each control at its width in one row
+    members.forEach((member, index) => {
+      // Only an HTML element takes a style
+      if (member instanceof HTMLElement) {
+        member.style.setProperty(
+          'flex',
+          `0 0 ${String(rowWidths[index] ?? 0)}px`,
+          'important',
+        )
+      }
+    })
+  }
+  const isHidden = members.some(
+    (member) => member.getBoundingClientRect().width === 0,
+  )
+  const rows = isHidden ? 0 : rowsOfMembers(members).length
+  const row = members[0]?.parentElement ?? reference
+  const eachFillsTheRow = members.every((member) => fillsItsRow(member, row))
+  const widths = members.map((member) => member.getBoundingClientRect().width)
+  giveStylesBack(boxes, styles)
+  return { rows, eachFillsTheRow, widths }
+}
+
+/**
+ * Finds the least width of a box at which a row's controls stand in one row, to the pixel, by halving the span of
+ * widths: the controls stand on fewer rows as the box widens.
+ *
+ * @param reference - The box the stack rule reads.
+ * @param members - The row's children in the flow.
+ * @param rowWidths - `null` for the controls as they are, or the width each takes in one row.
+ * @returns The width in px, or `null` where no width up to 4,000px stands them in one row or a width hides them.
+ */
+function leastOneRowWidthOf(
+  reference: HTMLElement,
+  members: Element[],
+  rowWidths: readonly number[] | null,
+): number | null {
+  let narrow = 0
+  let wide = 4000
+  // A row that no width holds in one row has no stack point to read
+  if (layoutAtWidth(reference, members, wide, rowWidths).rows !== 1) {
+    return null
+  }
+  // Each step halves the span between a width too narrow and a width that holds one row
+  while (wide - narrow > 1) {
+    const middle = Math.floor((narrow + wide) / 2)
+    const { rows } = layoutAtWidth(reference, members, middle, rowWidths)
+    // A width that hides the row says nothing of its stack point
+    if (rows === 0) {
+      return null
+    }
+    // A width that holds one row is wide enough, and the span narrows from above
+    if (rows === 1) {
+      wide = middle
+    } else {
+      narrow = middle
+    }
+  }
+  return wide
+}
+
+/**
+ * Finds the rows of controls whose stack point does not match their own choices, at any width and not only at the
+ * widths the page is opened at (issue #580). The stack point of a row is the least width at which its controls stand in
+ * one row; one row of them as they are laid out at their own width needs a width of its own. A stack point more than
+ * 4px above that width stands the row in a column where one row fits: the gap choices of the sidebar layout stood in a
+ * column with 3px to spare in the stage at 768px, under a stack point written as one row of them and 8px. A stack point
+ * under it leaves the row two and one, or three and two, between the two widths: the choices take their own width
+ * there, and they do not fit one row. The stack point is one row of the choices as the widest engine lays them out, and
+ * 2px; the three engines lay one row out within 1px of each other, so 4px holds it in each (`DESIGN.md`, "A set of
+ * equal choices or equal cards stands in one row or in one column").
+ *
+ * @returns One line for each row, none for a page whose rows stack where one row of their choices stops fitting.
+ *
+ * @example
+ * ```ts
+ * await fromPage(page, readStackPointFaults) // => ['3 choices in div.row.gap stand in a column below 305px, though one row of them fits from 296px']
+ * ```
+ */
+export function readStackPointFaults(): string[] {
+  return wrappingRows()
+    .filter(({ row, members }) => takesTheStackRuleAtSomeWidth(row, members))
+    .flatMap(({ row, members }) => stackPointFaultsOf(row, members))
+}
+
+/**
+ * Measures the width each control of a row takes in one row, where the rule has room and the control is kept from
+ * growing: its own width, or the rule's floor of 44px. {@link stackPointFaultsOf} lays the controls out at these widths
+ * to tell where one row of them fits.
+ *
+ * @param reference - The box the stack rule reads, from {@link stackReferenceOf}.
+ * @param members - The row's children in the flow.
+ * @returns The width of each control in one row, in px.
+ */
+function rowWidthsOf(
+  reference: HTMLElement,
+  members: Element[],
+): readonly number[] {
+  const memberStyles = members.map((member) => member.getAttribute('style'))
+  // Each control kept from growing for the moment of the measure
+  for (const member of members) {
+    // Only an HTML element takes a style
+    if (member instanceof HTMLElement) {
+      member.style.setProperty('flex-grow', '0', 'important')
+    }
+  }
+  const { widths } = layoutAtWidth(reference, members, 4000, null)
+  giveStylesBack(members, memberStyles)
+  return widths
+}
+
+/**
+ * Finds the faults of one row's stack point ({@link readStackPointFaults}): a stack point more than 4px above the width
+ * one row of its choices needs, and a row that stands at its choices' own widths just under its stack point.
+ *
+ * @param row - A row of controls that takes the stack rule at some width.
+ * @param members - Its children in the flow.
+ * @returns One line for each fault, none for a row whose stack point matches its choices.
+ */
+function stackPointFaultsOf(row: HTMLElement, members: Element[]): string[] {
+  const slackPx = 4
+  const reference = stackReferenceOf(row, members)
+  const stackPoint = leastOneRowWidthOf(reference, members, null)
+  const fits = leastOneRowWidthOf(
+    reference,
+    members,
+    rowWidthsOf(reference, members),
+  )
+  // A row that some width hides, or that no width holds in one row, has no stack point to compare
+  if (stackPoint === null || fits === null) {
+    return []
+  }
+  const count = String(members.length)
+  const name = nameOf(row)
+  const below = layoutAtWidth(reference, members, stackPoint - 1, null)
+  return [
+    // A stack point well above the width one row needs stands the row in a column where it fits
+    ...(stackPoint - fits > slackPx
+      ? [
+          `${count} choices in ${name} stand in a column below ${String(stackPoint)}px, though one row of them fits from ${String(fits)}px`,
+        ]
+      : []),
+    // Just under the stack point the rule stands the row in one column of choices as wide as it; a row that wraps at
+    // its choices' own widths there has a stack point under one row of them
+    ...(below.rows !== members.length || !below.eachFillsTheRow
+      ? [
+          `${count} choices in ${name} stand on ${String(below.rows)} rows at their own widths just below their stack point of ${String(stackPoint)}px, where the rule should stand them in one column`,
+        ]
+      : []),
+  ]
+}
+
+/**
+ * Tells whether the words of a column of choices start at one place, nearer each choice's start than its end: the look
+ * {@link readStackedLooks} holds a stacked row to. Words of different widths that start at one place are at the start
+ * whatever room is left after them (a mark before the words of the widest choice leaves less after them than before);
+ * words of one width (`1`, `2`, `3`) are also held nearer the start than the end, which centred words are not.
+ *
+ * @param starts - For each choice, the room before its words, the room after them and their width, in px (the room is
+ * infinite for a choice with no words, a star or a swatch).
+ * @returns Whether the words stand at the start, true for choices with no words.
+ */
+function wordsStandAtTheStart(
+  starts: readonly {
+    readonly before: number
+    readonly after: number
+    readonly words: number
+  }[],
+): boolean {
+  // A choice with no words (a star, a swatch) has no place where its words start
+  const worded = starts.filter((start) => Number.isFinite(start.before))
+  const befores = worded.map((start) => start.before)
+  const widths = worded.map((start) => start.words)
+  const isOnePlace = Math.max(...befores) - Math.min(...befores) <= 2
+  const isOneWidth = Math.max(...widths) - Math.min(...widths) <= 2
+  return (
+    worded.length === 0 ||
+    (isOnePlace &&
+      (!isOneWidth || worded.every((start) => start.before <= start.after + 1)))
+  )
+}
+
+/**
+ * Finds the rows of choices that stand in a column and do not take its one look (issue #580): each choice as wide as
+ * the column, and its mark and its words at its start, so that the marks and the first letters stand under one another
+ * as in a list. A stacked row took four looks across the specimens (bars with their words centred, bars with their
+ * words at the start, capsules, two by two), and the shared choice switch (`specimens/shared/RadioRow.tsx`) stood its
+ * stacked choices at their own widths. A choice is a check box or a radio with its label, a tab, a radio button or a
+ * button that holds a state. A row is stacked when the stack rule or a column direction stands it in a column; a row of
+ * choices that wraps where each choice falls, and so stands one choice on each line in a narrow window, is no stacked
+ * row (#597 brings those rows under the stack rule).
+ *
+ * @returns One line for each stacked row, none for a page whose stacked rows all look alike.
+ *
+ * @example
+ * ```ts
+ * await fromPage(page, readStackedLooks) // => ['3 choices in div.row stand in a column with their words centred']
+ * ```
+ */
+export function readStackedLooks(): string[] {
+  const choiceSelector =
+    'label:has(> input[type="radio"], > input[type="checkbox"]), [role="radio"], [role="tab"], [aria-pressed]'
+  const lines: string[] = []
+  // Each wrapping flex box of the page, whose children may be choices
+  for (const { row, style, members } of wrappingRows()) {
+    const isStacked =
+      members.length >= 2 &&
+      members.every((member) => member.matches(choiceSelector)) &&
+      rowsOfMembers(members).length === members.length &&
+      (style.flexDirection.startsWith('column') ||
+        takesTheStackRuleAtSomeWidth(row, members))
+    // A row that stands in one row, in rows of more than one choice, or in a column only because each of its choices
+    // wraps on its own (no stack rule and no column put it there), is left to the other reads
+    if (!isStacked) {
+      continue
+    }
+    const inner =
+      row.clientWidth -
+      parseFloat(style.paddingLeft) -
+      parseFloat(style.paddingRight)
+    const starts = members.map((member) => {
+      const box = member.getBoundingClientRect()
+      const walker = document.createTreeWalker(member, NodeFilter.SHOW_TEXT)
+      let left = Number.POSITIVE_INFINITY
+      let right = Number.NEGATIVE_INFINITY
+      // Each text of the choice that shows a letter
+      for (
+        let node = walker.nextNode();
+        node !== null;
+        node = walker.nextNode()
+      ) {
+        // A text of spaces alone shows nothing
+        if ((node.textContent ?? '').trim() === '') {
+          continue
+        }
+        const range = document.createRange()
+        range.selectNodeContents(node)
+        // Each box of the text's lines
+        for (const rect of range.getClientRects()) {
+          left = Math.min(left, rect.left)
+          right = Math.max(right, rect.right)
+        }
+      }
+      return {
+        before: left - box.left,
+        after: box.right - right,
+        words: right - left,
+      }
+    })
+    const count = String(members.length)
+    const name = nameOf(row)
+    // A choice narrower than the column stands at its own width
+    if (
+      members.some((member) => member.getBoundingClientRect().width < inner - 1)
+    ) {
+      lines.push(
+        `${count} choices in ${name} stand in a column, not each as wide as it`,
+      )
+    }
+    // Words that start at different places, or nearer the end, are centred or set at the end
+    if (!wordsStandAtTheStart(starts)) {
+      lines.push(
+        `${count} choices in ${name} stand in a column with their words centred`,
       )
     }
   }
@@ -1660,10 +2053,21 @@ const PAGE_FUNCTIONS: readonly ((...args: never[]) => unknown)[] = [
   fillsItsRow,
   loneMemberOf,
   readLoneChoices,
+  giveStylesBack,
+  wrappingRows,
   takesTheStackRule,
   roomOf,
   oneRowWidthOf,
   readStackedChoices,
+  takesTheStackRuleAtSomeWidth,
+  stackReferenceOf,
+  layoutAtWidth,
+  leastOneRowWidthOf,
+  rowWidthsOf,
+  stackPointFaultsOf,
+  readStackPointFaults,
+  wordsStandAtTheStart,
+  readStackedLooks,
   isCardOfASet,
   groupsOfEqualWidth,
   cardSets,
@@ -1679,7 +2083,7 @@ const PAGE_FUNCTIONS: readonly ((...args: never[]) => unknown)[] = [
  * @param page - The browser's page, with a specimen on it.
  * @param read - One of {@link readFitFaults}, {@link readStretchedCells}, {@link readBrokenFigures},
  * {@link readBrokenWords}, {@link readBrokenCodeTokens}, {@link readBrokenLabels}, {@link readLoneChoices},
- * {@link readStackedChoices} and {@link readLoneCards}.
+ * {@link readStackedChoices}, {@link readStackPointFaults}, {@link readStackedLooks} and {@link readLoneCards}.
  * @returns What the read returns in the page: one line for each fault.
  *
  * @example

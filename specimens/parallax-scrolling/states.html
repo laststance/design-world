@@ -577,17 +577,18 @@
 
   /* A set of equal choices stands in one row where its card holds the whole row, and in one column below that, never
      two and one: the basis is huge under the width of the row and nothing from it on, and each choice keeps its own
-     width. Each row stacks at its own width, one row of its choices and about 8px (position at 265px, speed at 406px):
-     one length for every row stacked the narrower rows where they fit (#503). */
+     width. Each row stacks at its own width, one row of its choices as the widest engine lays it out and 2px: one
+     length for every row stacked the narrower rows where they fit (#503). */
   .sp .row > label.pick {
     flex: 0 1 calc((var(--one-row) - 100%) * 999);
     min-width: max-content;
+    justify-content: flex-start;
   }
   .sp .row.position {
-    --one-row: 265px;
+    --one-row: 259px;
   }
   .sp .row.speed {
-    --one-row: 406px;
+    --one-row: 400px;
   }
   /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): the label that draws a check box or radio answers a mouse with a hover one shade lighter, also when it is the lit one, a press a shade darker, after the hover, an ease over 150ms where motion is welcome. */
   @media (hover: hover) {

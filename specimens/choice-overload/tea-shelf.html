@@ -427,7 +427,11 @@
   /* A set of equal choices stands in one row where its card holds the whole row, and in one column below that, never two
      and one: the basis is huge under the width of the row and nothing from it on, and each choice keeps its own width. */
   .sp .chips > label.chip {
-    flex: 0 1 calc((301px - 100%) * 999);
+    flex: 0 1 calc((295px - 100%) * 999);
     min-width: max-content;
+  }
+  /* A stacked chip draws its face as wide as the column, its words at its start (#580) */
+  .sp .chips > label.chip > span {
+    justify-content: flex-start;
   }
 </style>
