@@ -692,9 +692,18 @@ for (const { address, start } of STAGE_ENTRIES) {
         frame.getByRole(start.role, { name: start.name, exact: true }),
         way,
       )
-      // A press scrolls nothing; the keyboard's ring may bring the control into the window
+      // A press scrolls nothing; the keyboard's ring is brought into the entry page's window, frame and all
       if (way !== 'keyboard') {
         expect(await page.evaluate(() => window.scrollY)).toBe(scrollBefore)
+      } else {
+        const box = await frame
+          .getByRole(start.role, { name: start.name, exact: true })
+          .boundingBox()
+        const windowHeight = page.viewportSize()?.height ?? 0
+        expect([
+          (box?.y ?? -1) >= 0,
+          (box?.y ?? 0) + (box?.height ?? 0) <= windowHeight,
+        ]).toEqual([true, true])
       }
       await context.close()
     })
