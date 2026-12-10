@@ -11,23 +11,25 @@ const MAIN = 'origin/main'
 /** A day as a variant file writes it, `YYYY-MM-DD`: the first ten characters of an ISO date. */
 const DAY_LENGTH = 10
 
-/** The minutes of an hour, for a time zone's offset. */
-const MINUTES_PER_HOUR = 60
+/**
+ * The zone a day of the variants is read in: Japan time, UTC+9 with no summer time, as a POSIX zone that needs no zone
+ * database. Every commit of main before the merge queue was dated in it, so every `added` day of the catalog is a day
+ * there; the merge queue dates its commits in UTC, and a day read in the commit's own zone would differ from the day an
+ * author in Japan writes for nine hours of each day (#625, #553).
+ */
+const JAPAN_TIME_ZONE = 'JST-9'
 
-/** The milliseconds of a minute. */
-const MS_PER_MINUTE = 60_000
+/** Japan time's offset from UTC, in milliseconds. */
+const JAPAN_OFFSET_MS = 9 * 60 * 60 * 1000
 
 /** The mark that opens the line of a commit's day in {@link MAIN_LOG_FORMAT}'s output. */
 const COMMIT_MARK = '\u0000'
 
 /**
  * The format of each commit's line in the log of main: the mark (git's `%x00`, since an argument cannot hold the byte
- * itself), then the day the commit was made, `%cd` short.
+ * itself), then the day the commit was made, `%cd` short in the local zone, which {@link git} sets to Japan time.
  */
 const MAIN_LOG_FORMAT = '--format=%x00%cd'
-
-/** A time zone's offset as git writes it at the end of a strict ISO date: `+09:00`, `-05:30` or `Z`. */
-const OFFSET = /(?<sign>[+-])(?<hours>\d{2}):(?<minutes>\d{2})$/u
 
 /** A variant file and the day it says it was added. */
 interface VariantDay {
@@ -43,7 +45,7 @@ interface MainHistory {
   readonly daysOnMain: ReadonlyMap<string, string>
   /** For each path a branch moved a file of main to since it left main, the path the file had. */
   readonly movedFrom: ReadonlyMap<string, string>
-  /** Today, in the time zone of main's newest commit: the day a file merged now enters main. */
+  /** Today in Japan time: the day a file merged now enters main. */
   readonly today: string
 }
 
@@ -110,31 +112,21 @@ export function movesOf(nameStatus: string): Map<string, string> {
 }
 
 /**
- * Gives the day a moment falls on in a time zone, as a variant file writes a day.
+ * Gives the day a moment falls on in Japan time, as a variant file writes a day.
  *
- * {@link readMainHistory} calls it with the offset of main's newest commit: GitHub dates a merge in the zone of the
- * person who merged it, and every commit of main is dated in that zone.
+ * {@link readMainHistory} calls it for today, the day a file merged now enters main; git reads the commits' days in the
+ * same zone ({@link JAPAN_TIME_ZONE}), whatever zone each commit was dated in.
  *
  * @param now - The moment.
- * @param isoDate - A strict ISO date whose offset names the zone (`git log --format=%cI`).
  * @returns The day, `YYYY-MM-DD`.
- * @throws When the date ends in no offset.
  *
  * @example
  * ```ts
- * dayInZoneOf(new Date('2026-12-10T16:30:00Z'), '2026-12-11T01:19:53+09:00') // => '2026-12-11'
+ * dayInJapan(new Date('2026-12-10T16:30:00Z')) // => '2026-12-11'
  * ```
  */
-export function dayInZoneOf(now: Date, isoDate: string): string {
-  const groups = OFFSET.exec(isoDate)?.groups
-  // A date that names no zone cannot say which day it is there
-  if (groups === undefined) {
-    throw new Error(`"${isoDate}" ends in no time zone offset.`)
-  }
-  const sign = groups.sign === '-' ? -1 : 1
-  const offsetMinutes =
-    sign * (Number(groups.hours) * MINUTES_PER_HOUR + Number(groups.minutes))
-  return new Date(now.getTime() + offsetMinutes * MS_PER_MINUTE)
+export function dayInJapan(now: Date): string {
+  return new Date(now.getTime() + JAPAN_OFFSET_MS)
     .toISOString()
     .slice(0, DAY_LENGTH)
 }
@@ -192,7 +184,7 @@ export function variantDayProblems(
 }
 
 /**
- * Runs git in the project and gives what it printed.
+ * Runs git in the project, in Japan time, and gives what it printed.
  *
  * @param projectRoot - The project's folder.
  * @param args - The arguments after `git`.
@@ -203,13 +195,14 @@ function git(projectRoot: string, args: readonly string[]): string {
   return execFileSync('git', args, {
     cwd: projectRoot,
     encoding: 'utf8',
+    env: { ...process.env, TZ: JAPAN_TIME_ZONE },
     maxBuffer: 64 * 1024 * 1024,
   })
 }
 
 /**
  * Reads from git what the variant days are judged by: the day each variant file first entered main, the files the
- * checked-out branch moved since it left main, and today in the zone main's commits are dated in. A clone needs main's
+ * checked-out branch moved since it left main, and today, all in Japan time. A clone needs main's
  * whole history (`origin/main`): CI's unit tests check it out with `fetch-depth: 0` (`.github/workflows/test.yml`).
  *
  * The test of the repository's variant files calls it.
@@ -249,7 +242,7 @@ export function readMainHistory(projectRoot: string, now: Date): MainHistory {
     '-M',
     '--name-status',
     MAIN_LOG_FORMAT,
-    '--date=short',
+    '--date=short-local',
     MAIN,
     '--',
     VARIANTS_FOLDER,
@@ -264,10 +257,9 @@ export function readMainHistory(projectRoot: string, now: Date): MainHistory {
     '--',
     VARIANTS_FOLDER,
   ])
-  const newestOfMain = git(projectRoot, ['log', '-1', '--format=%cI', MAIN])
   return {
     daysOnMain: firstDaysOnMain(log),
     movedFrom: movesOf(moves),
-    today: dayInZoneOf(now, newestOfMain.trim()),
+    today: dayInJapan(now),
   }
 }

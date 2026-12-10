@@ -50,11 +50,11 @@ a comma after the last key, a comment, and single quotes.
 **A key is missing.**
 
 The file lacks a key that its schema requires (`lib/schemas.ts`). The message says what belongs there: `expected
-string`, or the values to choose from. Add the key. An entry needs `area`, `otherNames`, `describedAs`,
-`describedAsJa`, `usedFor`, `checks` and `read`. A variant file needs every key of `VARIANT` except `position`,
-`chosen`, `sourceHash`, `siteKinds`, `areaCover` and `areaCrop`. Its `added` is the day the file first entered `main`
-(`git log --diff-filter=A --follow --format=%cd --date=short -- <file>`; today for a new file), and a decision's
-`date` the day it was published: the indexes list the newest first, so neither can be left out.
+string`, or the values to choose from. Add the key. An entry needs `area`, `otherNames`, `describedAs`, `describedAsJa`,
+`usedFor`, `checks` and `read`. A variant file needs every key of `VARIANT` except `position`, `chosen`, `sourceHash`,
+`siteKinds`, `areaCover` and `areaCrop`. Its `added` is the day the file first entered `main` (`TZ=JST-9 git log
+--diff-filter=A --follow --format=%cd --date=short-local -- <file>`, the day in Japan time; today for a new file), and a
+decision's `date` the day it was published: the indexes list the newest first, so neither can be left out.
 
 ### DW1102
 
@@ -231,14 +231,15 @@ The `specimen` key of a variant file names a file under `specimens/` that is not
 
 `added` is the day the variant's file first entered `main` (`DW1101`), and the Variants index lists the newest first. A
 file copied from another variant keeps that file's day and lands in the middle of the list, and a day in the future
-holds a tile at the top until that day. So a file on `main` names the day its file first entered it, following a move
-to another entry as `git log --diff-filter=A --follow --format=%cd --date=short -- <file>` does; a file that is not on
-`main` yet names today, the day it enters `main` if it is merged now, in the time zone of `main`'s newest commit (the
-zone GitHub dates a merge in). The catalog cannot see git's history, so the unit test
-`scripts/check-variant-days.test.ts` reports this code: CI's `Unit tests` check out the whole history
-(`fetch-depth: 0`), and a shallow clone fails the test rather than pass it. A pull request that waits past midnight
-before it merges writes the day again: the merge queue's run tests the commit that becomes `main`, on the day it is
-made.
+holds a tile at the top until that day. So a file on `main` names the day its file first entered it, following a move to
+another entry as `git log --follow` does; a file that is not on `main` yet names today, the day it enters `main` if it
+is merged now. Every day is read in Japan time (UTC+9, the zone of every commit of `main` before the merge queue, which
+dates its commits in UTC), so that a pull request, its merge group and `main` agree on the day. The catalog cannot see
+git's history, so the unit test `scripts/check-variant-days.test.ts` reports this code: CI's `Unit tests` check out the
+whole history (`fetch-depth: 0`), and a shallow clone fails the test rather than pass it. A pull request that waits past
+midnight in Japan before it merges writes the day again: the merge queue's run checks the day on which the group becomes
+`main`. A group made in the last minutes before midnight and checked after it fails once; queue it again with the new
+day.
 
 ## Pages
 

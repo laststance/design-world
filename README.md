@@ -149,13 +149,13 @@ file.
   - `movesByItself`: whether the variant moves without input.
   - `stillState`: `open` or `closed`, the state the still shows and the specimen starts in.
   - `specimen`: the specimen's file under `specimens/`, such as `drawer/Push.tsx` or `badge/dot.html`.
-  - `added`: the day the variant was added, `YYYY-MM-DD`, which is the day its file first entered `main` (for a file
-    already there, `git log --diff-filter=A --follow --format=%cd --date=short -- <file>`). The Variants index lists the
-    newest first, and the variants of one day by entry title and then the entry's own order. A file with no `added`
-    fails the build (`DW1101`). A file whose `added` is not a day it could have entered `main` (its first day on `main`,
-    or today for a file not on `main` yet: a copied file's old day, a day in the future) fails the unit test
-    `scripts/check-variant-days.test.ts` (`DW1309`), which reads git's history: CI's unit tests check out the whole
-    history.
+  - `added`: the day the variant was added, `YYYY-MM-DD`, which is the day its file first entered `main`, in Japan time
+    (for a file already there, `TZ=JST-9 git log --diff-filter=A --follow --format=%cd --date=short-local -- <file>`).
+    The Variants index lists the newest first, and the variants of one day by entry title and then the entry's own
+    order. A file with no `added` fails the build (`DW1101`). A file whose `added` is not a day it could have entered
+    `main` (its first day on `main`, or today for a file not on `main` yet: a copied file's old day, a day in the
+    future) fails the unit test `scripts/check-variant-days.test.ts` (`DW1309`), which reads git's history: CI's unit
+    tests check out the whole history.
   - Optional: `position` (1 is first; the first variant is the one the stage opens on; those without it follow by
     title), `chosen`, `sourceHash`, `siteKinds` and `areaCover` (`true`:
     the variant's still stands for its area on the Atlas index; one variant of each live area carries it, chosen by looking

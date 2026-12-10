@@ -8,7 +8,7 @@ import { expect, onTestFinished, test } from 'vitest'
 import { loadCatalog } from '../lib/catalog.ts'
 
 import {
-  dayInZoneOf,
+  dayInJapan,
   firstDaysOnMain,
   movesOf,
   readMainHistory,
@@ -60,7 +60,8 @@ function writeVariant(folder: string, path: string, added: string): void {
 }
 
 /**
- * Makes a repository whose main added one variant on 2026-12-05 and another on 2026-12-06, with a branch off main
+ * Makes a repository whose main added one variant on 2026-12-05 and another on 2026-12-07 in Japan time (a commit
+ * dated in UTC on 2026-12-06 at 16:00, as the merge queue dates its commits), with a branch off main
  * that moves the first to another entry and adds a third; `origin/main` names main, as in a clone.
  *
  * @returns The repository's folder, removed when the test ends.
@@ -83,7 +84,7 @@ function repositoryWithABranch(): string {
   gitIn(
     folder,
     ['commit', '--quiet', '-m', 'Add another variant'],
-    '2026-12-06T23:30:00+09:00',
+    '2026-12-06T16:00:00+00:00',
   )
   gitIn(folder, ['update-ref', 'refs/remotes/origin/main', 'HEAD'])
   gitIn(folder, ['switch', '--quiet', '-c', 'feature'])
@@ -250,27 +251,22 @@ test('reads the moves of a branch from a diff, and nothing else it changed', () 
   })
 })
 
-test('reads today in the time zone main’s commits are dated in, which can be a day ahead of the runner’s clock', () => {
+test('reads today in Japan time, the zone every commit of main was dated in before the merge queue, which can be a day ahead of the runner’s clock', () => {
   // Arrange
-  const now = new Date('2026-12-10T16:30:00Z')
+  const beforeMidnightInJapan = new Date('2026-12-10T14:59:00Z')
+  const afterMidnightInJapan = new Date('2026-12-10T15:00:00Z')
 
   // Act
-  const inTokyo = dayInZoneOf(now, '2026-12-11T01:19:53+09:00')
-  const inUtc = dayInZoneOf(now, '2026-12-10T16:19:53+00:00')
-  const inNewYork = dayInZoneOf(
-    new Date('2026-12-11T03:00:00Z'),
-    '2026-12-10T21:00:00-05:00',
-  )
+  const days = [
+    dayInJapan(beforeMidnightInJapan),
+    dayInJapan(afterMidnightInJapan),
+  ]
 
   // Assert
-  expect([inTokyo, inUtc, inNewYork]).toEqual([
-    '2026-12-11',
-    '2026-12-10',
-    '2026-12-10',
-  ])
+  expect(days).toEqual(['2026-12-10', '2026-12-11'])
 })
 
-test('reads from a clone the day each file entered main, the files its branch moved and today in the zone of main’s newest commit', () => {
+test('reads from a clone the day each file entered main in Japan time, a commit the merge queue dated in UTC included, the files its branch moved and today', () => {
   // Arrange
   const folder = repositoryWithABranch()
 
@@ -280,7 +276,7 @@ test('reads from a clone the day each file entered main, the files its branch mo
   // Assert
   expect(Object.fromEntries(history.daysOnMain)).toEqual({
     'variants/steps/steps--sections.json': '2026-12-05',
-    'variants/drawer/drawer--push.json': '2026-12-06',
+    'variants/drawer/drawer--push.json': '2026-12-07',
   })
   expect(Object.fromEntries(history.movedFrom)).toEqual({
     'variants/form/form--sections.json': 'variants/steps/steps--sections.json',
