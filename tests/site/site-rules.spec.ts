@@ -940,14 +940,89 @@ async function faultsOfRuleOn(
   }
 }
 
+/** What one rule found on one load of a page, or on the home page. */
+interface RuleFaults {
+  readonly rule: PageRule
+  readonly faults: readonly string[]
+}
+
+/**
+ * Has each of some rules read the page as it is loaded now, one after another.
+ *
+ * @param page - The browser's page, loaded as the rules read it.
+ * @param address - The page's address.
+ * @param rules - The rules that read this load, in the order of {@link RULES_OF_EVERY_PAGE}.
+ * @param context - What the sweep read before the page's load.
+ * @returns What each rule found.
+ */
+async function faultsOnLoad(
+  page: Page,
+  address: string,
+  rules: readonly PageRule[],
+  context: PageContext,
+): Promise<RuleFaults[]> {
+  const found: RuleFaults[] = []
+  // Each rule reads the same load in turn
+  for (const rule of rules) {
+    found.push({
+      rule,
+      faults: await faultsOfRuleOn(rule, page, address, context),
+    })
+  }
+  return found
+}
+
+/**
+ * Opens one page once for each load its rules read and has each rule read its load: a load under a dark system, whose
+ * look the rule of the dark scheme compares; a load as the page arrives for a light system with motion on, which every
+ * rule that only reads it reads; a load of its own for axe, which changes the page as it reads; and a load under
+ * reduced motion for the walk of the focus mark, where a rule reads it.
+ *
+ * @param page - The browser's page.
+ * @param address - The page's address.
+ * @param home - The home page, as the sweep read it before the part.
+ * @returns What each rule that holds the page found on it.
+ */
+async function faultsOnPage(
+  page: Page,
+  address: string,
+  home: HomeReading,
+): Promise<RuleFaults[]> {
+  const rules = rulesOf(address)
+  const reading = (load: PageLoad): PageRule[] =>
+    rules.filter((rule) => rule.load === load)
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await openWhole(page, address)
+  const context = {
+    home,
+    lookUnderDark: await lookOf(page),
+    walksTheTree: walksPageTree(SITE_PART_OF.get(address) ?? [], address),
+  }
+  await page.emulateMedia({ colorScheme: 'light' })
+  await openWhole(page, address)
+  const found = await faultsOnLoad(page, address, reading('arrived'), context)
+  // Each rule that changes the page as it reads it, on a load of its own
+  for (const rule of reading('arrived alone')) {
+    await openWhole(page, address)
+    found.push(...(await faultsOnLoad(page, address, [rule], context)))
+  }
+  const underReducedMotion = reading('reduced motion')
+  // A specimen's page is not walked: no rule of it reads a load under reduced motion
+  if (underReducedMotion.length > 0) {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await openWhole(page, address)
+    found.push(
+      ...(await faultsOnLoad(page, address, underReducedMotion, context)),
+    )
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+  }
+  return found
+}
+
 /**
  * Opens each page once for each load its rules read, and has every rule that holds the page read it: a rule of every
- * page that opened every page again for itself spent most of its time on the load (#623).
- *
- * First the home page, which two rules hold the others to. Then for each page: a load under a dark system, whose look
- * the rule of the dark scheme compares; a load as the page arrives for a light system with motion on, which every rule
- * that only reads it reads, in the order of {@link RULES_OF_EVERY_PAGE}; a load of its own for axe, which changes the
- * page as it reads; and a load under reduced motion for the walk of the focus mark, where a rule reads it.
+ * page that opened every page again for itself spent most of its time on the load (#623). First the home page, which
+ * two rules hold the others to; then each page in turn ({@link faultsOnPage}).
  *
  * Called by the test of each part of the build's pages, and by the proofs on the pages built wrong for one rule each.
  *
@@ -959,58 +1034,24 @@ async function sweepOf(
   page: Page,
   addresses: readonly string[],
 ): Promise<FaultsByRule> {
-  const faults: FaultsByRule = Object.fromEntries(
-    RULES_OF_EVERY_PAGE.map((rule) => [rule.name, []]),
-  )
   await openWhole(page, '/')
   const home = { tree: await treeLinksOf(page), look: await lookOf(page) }
-  // Each rule that holds the pages to the home page holds the home page first
-  for (const rule of RULES_OF_EVERY_PAGE) {
-    faults[rule.name]?.push(...(rule.faultsOfHome?.(home) ?? []))
-  }
+  const found: RuleFaults[] = RULES_OF_EVERY_PAGE.map((rule) => ({
+    rule,
+    faults: rule.faultsOfHome?.(home) ?? [],
+  }))
   // Each page, once for each load its rules read
   for (const address of addresses) {
-    const rules = rulesOf(address)
-    await page.emulateMedia({ colorScheme: 'dark' })
-    await openWhole(page, address)
-    const context = {
-      home,
-      lookUnderDark: await lookOf(page),
-      walksTheTree: walksPageTree(SITE_PART_OF.get(address) ?? [], address),
-    }
-    await page.emulateMedia({ colorScheme: 'light' })
-    await openWhole(page, address)
-    // Each rule that only reads the page as it arrived, on one load
-    for (const rule of rules.filter(({ load }) => load === 'arrived')) {
-      faults[rule.name]?.push(
-        ...(await faultsOfRuleOn(rule, page, address, context)),
-      )
-    }
-    // Each rule that changes the page as it reads it, on a load of its own
-    for (const rule of rules.filter(({ load }) => load === 'arrived alone')) {
-      await openWhole(page, address)
-      faults[rule.name]?.push(
-        ...(await faultsOfRuleOn(rule, page, address, context)),
-      )
-    }
-    const underReducedMotion = rules.filter(
-      ({ load }) => load === 'reduced motion',
-    )
-    // A specimen's page is not walked: no rule of it reads a load under reduced motion
-    if (underReducedMotion.length === 0) {
-      continue
-    }
-    await page.emulateMedia({ reducedMotion: 'reduce' })
-    await openWhole(page, address)
-    // Each rule that reads the page under reduced motion
-    for (const rule of underReducedMotion) {
-      faults[rule.name]?.push(
-        ...(await faultsOfRuleOn(rule, page, address, context)),
-      )
-    }
-    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    found.push(...(await faultsOnPage(page, address, home)))
   }
-  return faults
+  return Object.fromEntries(
+    RULES_OF_EVERY_PAGE.map((rule) => [
+      rule.name,
+      found
+        .filter((each) => each.rule === rule)
+        .flatMap(({ faults }) => faults),
+    ]),
+  )
 }
 
 /**
