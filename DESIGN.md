@@ -1712,8 +1712,9 @@ top: Npx` where it stood lower), or is a block of its own (`flex w-fit`, `block 
   link in an `inert` part are left alone. `tests/site/specimen-presses.spec.ts` presses every shown `a[href^="#"]`, each
   brought to the window's middle first, by a mouse at 1280 and by a finger at 390, and wants the link within 40px of
   where it was 100ms after the press. It presses every shown button, `[role=button]`, summary and field the same way on
-  one load of the page (a hidden check box or radio through the label that draws it, as a reader presses the chip; each
-  is numbered first, so that a removed one does not shift the others; a control that an
+  one load of the page (a hidden check box or radio through the label that draws it, as a reader presses the chip, and
+  a check box or radio is put back as it was once its press is read, so that each choice is judged on the choices the
+  page arrived with and not on those of the presses before it; each is numbered first, so that a removed one does not shift the others; a control that an
   earlier press took away or covered, the Delete of a dialog that Cancel closed, is pressed on a fresh load; a field
   whose label says "Type <the words> to" is filled first, so that the control it keeps off is pressed on), and wants the pressed
   control within 40px of where it was and, past 8px, still holding the point of the press (a Delete that a line above
