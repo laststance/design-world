@@ -99,6 +99,10 @@ function frameWith(
   fire: (target: 'window' | 'document', type: string) => void
   /** How many listeners of the stage still stand on the frame's window and document. */
   standingListeners: () => number
+  /** Draws the frame's next frame: runs every callback the stage asked for. */
+  drawFrame: () => void
+  /** How many frames the stage has asked for and the test has not drawn. */
+  framesAsked: () => number
 } {
   const frame = document.createElement('iframe')
   const windowListeners: Listeners = new Map()
@@ -107,11 +111,22 @@ function frameWith(
   let onMutation: (
     records: readonly { attributeName: string }[],
   ) => void = () => undefined
+  // The frames the stage asked the frame's window for, which the test draws when it says so
+  const askedFrames = new Map<number, () => void>()
+  let lastFrame = 0
   const frameWindow = {
     ...listenerTarget(windowListeners),
     getComputedStyle: (): { overflowY: string } => ({
       overflowY: main?.overflowY ?? 'visible',
     }),
+    requestAnimationFrame: (callback: () => void): number => {
+      lastFrame += 1
+      askedFrames.set(lastFrame, callback)
+      return lastFrame
+    },
+    cancelAnimationFrame: (frameId: number): void => {
+      askedFrames.delete(frameId)
+    },
   }
   // The page's own observer is the one that sees the frame's document: the test calls its listener when it resizes it
   vi.stubGlobal(
@@ -169,6 +184,17 @@ function frameWith(
     frame,
     standingListeners: (): number =>
       windowListeners.size + documentListeners.size,
+    drawFrame: (): void => {
+      act(() => {
+        const callbacks = [...askedFrames.values()]
+        askedFrames.clear()
+        // Each callback asked for before this frame
+        for (const callback of callbacks) {
+          callback()
+        }
+      })
+    },
+    framesAsked: (): number => askedFrames.size,
     scroll: (): void => {
       act(() => {
         windowListeners.get('scroll')?.()
@@ -433,7 +459,7 @@ test('says that nothing lies below while a layer pinned to the window’s foot s
 
 test('reads the frame again when a popover opens, a link shows a panel by its fragment, or a layer ends its move into the foot', () => {
   // Arrange
-  const { frame, fire } = frameWith({
+  const { frame, fire, drawFrame } = frameWith({
     scrollTop: 0,
     clientHeight: 576,
     scrollHeight: 3039,
@@ -451,9 +477,11 @@ test('reads the frame again when a popover opens, a link shows a panel by its fr
   ] as const) {
     vi.mocked(isFootHeldByPinnedLayer).mockReturnValue(true)
     fire(target, type)
+    drawFrame()
     shown.push(part.shown())
     vi.mocked(isFootHeldByPinnedLayer).mockReturnValue(false)
     fire(target, type)
+    drawFrame()
     shown.push(part.shown())
   }
 
@@ -487,4 +515,33 @@ test('does not read the frame again for a change of `style` alone, which a part 
   // Assert
   expect(vi.mocked(isFootHeldByPinnedLayer)).not.toHaveBeenCalled()
   expect(part.shown()).toBe('true')
+})
+
+test('reads the frame once at the next frame for every transition that ends before it, and not at all once the stage lets the frame go', () => {
+  // Arrange
+  const { frame, fire, drawFrame, framesAsked } = frameWith({
+    scrollTop: 0,
+    clientHeight: 576,
+    scrollHeight: 3039,
+  })
+  const part = mountPart(frame, true)
+  vi.mocked(isFootHeldByPinnedLayer).mockClear()
+
+  // Act
+  // A row of nine checkboxes that change their colours: nine ends in one frame
+  for (let row = 0; row < 9; row += 1) {
+    fire('document', 'transitionend')
+  }
+  const readsBeforeTheFrame = vi.mocked(isFootHeldByPinnedLayer).mock.calls
+    .length
+  drawFrame()
+  const readsAfterTheFrame = vi.mocked(isFootHeldByPinnedLayer).mock.calls
+    .length
+  fire('document', 'animationend')
+  part.render(false)
+
+  // Assert
+  expect([readsBeforeTheFrame, readsAfterTheFrame, framesAsked()]).toEqual([
+    0, 1, 0,
+  ])
 })

@@ -1137,7 +1137,7 @@ What a specimen's rows, headings and introductions do when the window is narrow 
   holds nothing a fade could wash out, and a part the page hides or that has no box does not count. The stage reads
   again whenever an element is added or taken away in the frame, an attribute other than `style` changes, a popover or a
   `<details>` toggles, the address's fragment changes (a panel shown by `:target`) and a transition or an animation ends
-  (`isFootHeldByPinnedLayer` of `features/entry/stage/pinned-layer.ts`, called by `useMoreBelow`). Proof:
+  (once at the next frame for all the ends that come before it) (`isFootHeldByPinnedLayer` of `features/entry/stage/pinned-layer.ts`, called by `useMoreBelow`). Proof:
   `features/entry/stage/pinned-layer.test.ts`, `features/entry/stage/use-more-below.test.tsx` and
   `tests/site/stage-more-below.spec.ts`, which reads every variant whose specimen pins a layer to its foot (the 23 a
   survey of the 634 variants found on arrival, and the check answers panel and the HUD's card, menu and panel, which a

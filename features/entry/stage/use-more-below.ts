@@ -75,7 +75,8 @@ function fadeHeightInTheFrame(
  * element), the address's fragment that a link changes (`hashchange`: a panel shown by `:target`), and the end of a
  * transition or an animation that moved a layer into the window's foot or out of it. A change of `style` alone is not
  * heard: a script that moves a part on every frame sets it, and a layer it shows or hides ends in another attribute or
- * a transition.
+ * a transition. The ends of transitions and animations come many to a frame (each property of each row of a list that
+ * changes its colours), so they ask for one read at the next frame, which the page draws after them all.
  *
  * @param frameDocument - The frame's document.
  * @param frameWindow - The frame's window.
@@ -104,10 +105,27 @@ function followLayerChanges(
     childList: true,
     subtree: true,
   })
+  // The read that the ends of motion asked for at the next frame, while one is asked for
+  let endsRead: number | null = null
+  const readOnceTheMotionsEnd = (): void => {
+    // One read at the next frame answers every end that comes before it
+    if (endsRead !== null) {
+      return
+    }
+    endsRead = frameWindow.requestAnimationFrame(() => {
+      endsRead = null
+      onChange()
+    })
+  }
   const listeners = new AbortController()
   // Each event that changes a layer and no attribute: it reaches the document on its way down to the element
-  for (const type of ['toggle', 'transitionend', 'animationend']) {
-    frameDocument.addEventListener(type, onChange, {
+  frameDocument.addEventListener('toggle', onChange, {
+    capture: true,
+    signal: listeners.signal,
+  })
+  // Each end of a motion, which come many to a frame
+  for (const type of ['transitionend', 'animationend']) {
+    frameDocument.addEventListener(type, readOnceTheMotionsEnd, {
       capture: true,
       signal: listeners.signal,
     })
@@ -118,6 +136,10 @@ function followLayerChanges(
   return (): void => {
     changes.disconnect()
     listeners.abort()
+    // A read still asked for has nothing left to read
+    if (endsRead !== null) {
+      frameWindow.cancelAnimationFrame(endsRead)
+    }
   }
 }
 
