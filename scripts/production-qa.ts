@@ -13,11 +13,53 @@ export type QaEngine = (typeof QA_ENGINES)[number]
 /** The width of a phone's window that the production QA opens every address at, in pixels. */
 const QA_PHONE_WIDTH_PX = 390
 
-/** The width of a tablet's window that the production QA opens every address at, in pixels. */
+/** The width of a tablet's window, and of a narrow desktop window, that the production QA opens every address at, in pixels. */
 const QA_TABLET_WIDTH_PX = 768
 
-/** The three widths the production QA opens every address at, in pixels: a phone, a tablet and a laptop. */
-export const QA_WIDTHS = [QA_PHONE_WIDTH_PX, QA_TABLET_WIDTH_PX, 1280] as const
+/** The width of a laptop's window that the production QA opens every address at, in pixels. */
+const QA_LAPTOP_WIDTH_PX = 1280
+
+/** The pointers a window of the production QA has: a touch screen's, which is coarse, or a mouse's, which is fine. */
+const QA_POINTERS = ['touch', 'mouse'] as const
+
+/** One window the production QA opens every address in: how wide it is, and which pointer it has. */
+const QA_WINDOW = z.strictObject({
+  width: z.int().positive(),
+  pointer: z.enum(QA_POINTERS),
+})
+
+/** One window of the production QA. */
+type QaWindow = z.infer<typeof QA_WINDOW>
+
+/**
+ * The windows the production QA opens every address in: a phone, a tablet, a desktop window as narrow as the tablet,
+ * and a laptop. A width is never judged in a desktop window alone, nor in a touch window alone: 768 px is a tablet's
+ * width and a narrow desktop window's, and a page can fit with one pointer and not with the other (#507).
+ */
+export const QA_WINDOWS: readonly QaWindow[] = [
+  { width: QA_PHONE_WIDTH_PX, pointer: 'touch' },
+  { width: QA_TABLET_WIDTH_PX, pointer: 'touch' },
+  { width: QA_TABLET_WIDTH_PX, pointer: 'mouse' },
+  { width: QA_LAPTOP_WIDTH_PX, pointer: 'mouse' },
+]
+
+/**
+ * Names a window in a line of the report: its width and its pointer.
+ *
+ * The runner's log, the problems of a result and the comment on the pull request call it, so that a fault found at 768
+ * px says which of the two windows of that width it showed in.
+ *
+ * @param qaWindow - The window, or a failure, which names its window.
+ * @returns The width in pixels and the pointer.
+ *
+ * @example
+ * ```ts
+ * windowName({ width: 768, pointer: 'mouse' }) // => '768 px mouse'
+ * ```
+ */
+export function windowName(qaWindow: QaWindow): string {
+  return `${String(qaWindow.width)} px ${qaWindow.pointer}`
+}
 
 /** The height of the window the production QA opens a page in, in pixels. */
 const QA_WINDOW_HEIGHT_PX = 844
@@ -25,7 +67,7 @@ const QA_WINDOW_HEIGHT_PX = 844
 /** The pixels of a phone's screen for each CSS pixel: an iPhone 15's. */
 const QA_PHONE_DEVICE_SCALE_FACTOR = 3
 
-/** The options of the window one engine opens the pages of one width in. */
+/** The options of the window one engine opens the pages of one window of the QA in. */
 interface QaContextOptions {
   readonly viewport: { readonly width: number; readonly height: number }
   /** A phone's layout viewport and meta viewport handling; Firefox has none. */
@@ -36,40 +78,40 @@ interface QaContextOptions {
 }
 
 /**
- * Says how the production QA opens a window of one width in one engine. The phone's width is opened as a phone: a
- * desktop window 390 px wide has a fine pointer, and a page that is wider only on a touch screen (a link that is made
- * a 44 px target and cannot break a long word, found on 2026-12-06) reads as sound in it. Chromium and WebKit get a
- * mobile window with a touch screen; Firefox, whose Playwright build has no mobile mode, gets the touch screen alone,
- * which is the coarse pointer that causes the fault but not a phone's layout viewport. The tablet's width (768 px) is
- * opened with a touch screen in all three engines so coarse-pointer layout rules run there too. The laptop width stays
- * a desktop window.
+ * Says how the production QA opens one of its windows in one engine. A window with a mouse is a desktop window, whose
+ * pointer is fine. The phone's window is opened as a phone: a desktop window 390 px wide has a fine pointer, and a page
+ * that is wider only on a touch screen (a link that is made a 44 px target and cannot break a long word, found on
+ * 2026-12-06) reads as sound in it. Chromium and WebKit get a mobile window with a touch screen; Firefox, whose
+ * Playwright build has no mobile mode, gets the touch screen alone, which is the coarse pointer that causes the fault
+ * but not a phone's layout viewport. The tablet's window (768 px with a touch screen) gets the touch screen in all three
+ * engines, so that the coarse pointer's layout is measured there too.
  *
- * The runner calls it once for each engine and width.
+ * The runner calls it once for each engine and window.
  *
  * @param engine - The engine.
- * @param width - The window's width in pixels.
+ * @param qaWindow - The window: its width and its pointer.
  * @returns The options to open the window with.
  *
  * @example
  * ```ts
- * contextOptionsOf('chromium', 390) // => { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3 }
- * contextOptionsOf('firefox', 390) // => { viewport: { width: 390, height: 844 }, hasTouch: true }
- * contextOptionsOf('chromium', 768) // => { viewport: { width: 768, height: 844 }, hasTouch: true }
- * contextOptionsOf('webkit', 1280) // => { viewport: { width: 1280, height: 844 } }
+ * contextOptionsOf('chromium', { width: 390, pointer: 'touch' }) // => { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3 }
+ * contextOptionsOf('firefox', { width: 390, pointer: 'touch' }) // => { viewport: { width: 390, height: 844 }, hasTouch: true }
+ * contextOptionsOf('chromium', { width: 768, pointer: 'touch' }) // => { viewport: { width: 768, height: 844 }, hasTouch: true }
+ * contextOptionsOf('webkit', { width: 768, pointer: 'mouse' }) // => { viewport: { width: 768, height: 844 } }
  * ```
  */
 export function contextOptionsOf(
   engine: QaEngine,
-  width: number,
+  qaWindow: QaWindow,
 ): QaContextOptions {
-  const viewport = { width, height: QA_WINDOW_HEIGHT_PX }
-  // The tablet width is opened with a touch screen in every engine so coarse-pointer rules run there
-  if (width === QA_TABLET_WIDTH_PX) {
-    return { viewport, hasTouch: true }
-  }
-  // A width that is neither phone nor tablet is a desktop window
-  if (width !== QA_PHONE_WIDTH_PX) {
+  const viewport = { width: qaWindow.width, height: QA_WINDOW_HEIGHT_PX }
+  // A window with a mouse is a desktop window, whose pointer is fine
+  if (qaWindow.pointer === 'mouse') {
     return { viewport }
+  }
+  // A touch window that is no phone's is a tablet's: the touch screen alone, in every engine
+  if (qaWindow.width !== QA_PHONE_WIDTH_PX) {
+    return { viewport, hasTouch: true }
   }
   // Firefox has no mobile mode: it takes the touch screen alone
   if (engine === 'firefox') {
@@ -84,7 +126,7 @@ export function contextOptionsOf(
 }
 
 /**
- * What the production QA read from one page at one width in one engine: the answer's status, what axe found, how far
+ * What the production QA read from one page in one window of one engine: the answer's status, what axe found, how far
  * the page reaches past the window, and every console error and page error.
  */
 export interface PageObservation {
@@ -100,10 +142,11 @@ export interface PageObservation {
   readonly errors: readonly string[]
 }
 
-/** One page that failed, in one engine at one width, and why. */
+/** One page that failed, in one engine in one window, and why. */
 const QA_FAILURE = z.strictObject({
   engine: z.enum(QA_ENGINES),
   width: z.int().positive(),
+  pointer: z.enum(QA_POINTERS),
   address: z.string().min(1),
   problems: z.array(z.string().min(1)).min(1),
 })
@@ -117,7 +160,7 @@ const QA_RESULT = z.strictObject({
     count: z.int().positive(),
   }),
   engines: z.array(z.enum(QA_ENGINES)).min(1),
-  widths: z.array(z.int().positive()).min(1),
+  windows: z.array(QA_WINDOW).min(1),
   addresses: z.int().min(0),
   checked: z.int().min(0),
   seconds: z.number().min(0),
@@ -126,7 +169,7 @@ const QA_RESULT = z.strictObject({
   flaky: z.array(QA_FAILURE).default([]),
 })
 
-/** One page that failed, in one engine at one width. */
+/** One page that failed, in one engine in one window. */
 export type QaFailure = z.infer<typeof QA_FAILURE>
 
 /** The result of the production QA, as the JSON file holds it. */
@@ -599,7 +642,7 @@ type PageLook = 'first' | 'second'
  * 304 as a fault could never come back clean there, and a moment of the host failed the run in Firefox alone. A first
  * look holds no copy, so a 304 there is a fault.
  *
- * The runner calls it for each page at each width in each engine, and again with `'second'` for a page that had a
+ * The runner calls it for each page in each window of each engine, and again with `'second'` for a page that had a
  * problem ({@link judgeSecondLook}).
  *
  * @param observation - What was read from the page.
@@ -636,22 +679,22 @@ export function observationProblems(
 }
 
 /**
- * Counts the page loads a result should hold: each address in each engine at each width.
+ * Counts the page loads a result should hold: each address in each engine in each window.
  *
  * @param result - A result.
  * @returns The number of loads.
  *
  * @example
  * ```ts
- * expectedLoads({ addresses: 10, engines: ['chromium'], widths: [390, 768, 1280] }) // => 30
+ * expectedLoads({ addresses: 10, engines: ['chromium'], windows: QA_WINDOWS }) // => 40
  * ```
  */
 export function expectedLoads(result: {
   readonly addresses: number
   readonly engines: readonly QaEngine[]
-  readonly widths: readonly number[]
+  readonly windows: readonly QaWindow[]
 }): number {
-  return result.addresses * result.engines.length * result.widths.length
+  return result.addresses * result.engines.length * result.windows.length
 }
 
 /**
@@ -676,7 +719,7 @@ export function resultProblems(result: QaResult): string[] {
     ...result.failures.flatMap((failure) =>
       failure.problems.map(
         (problem) =>
-          `${failure.engine} ${failure.width} ${failure.address}: ${problem}`,
+          `${failure.engine} ${windowName(failure)} ${failure.address}: ${problem}`,
       ),
     ),
   ]
@@ -709,7 +752,7 @@ export function mergeQaResults(
       ...fallback,
       shard: { index: 1, count: 1 },
       engines: [...QA_ENGINES],
-      widths: [...QA_WIDTHS],
+      windows: [...QA_WINDOWS],
       addresses: 0,
       checked: 0,
       seconds: 0,
@@ -738,7 +781,7 @@ export function mergeQaResults(
     commit: first.commit,
     shard: { index: 1, count: 1 },
     engines: [...new Set(results.flatMap((result) => result.engines))],
-    widths: first.widths,
+    windows: first.windows,
     // Every engine opens the same addresses: the most any engine's shards add up to is the run's whole list
     addresses: Math.max(
       ...QA_ENGINES.map((engine) =>

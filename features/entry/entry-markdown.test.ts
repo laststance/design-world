@@ -329,6 +329,69 @@ test('lists the decisions that compare the entry under Decisions, between its Va
   ])
 })
 
+// protects=an agent learns from the copy alone which variant of a trial the product chose, and that none was recorded
+// where the trial named none (#479; the design document: the copy says "whether it was the one chosen"); fails_when=a
+// trial's variant has no Choice line, a line says the wrong one, or a variant made for the site says it was up for a
+// choice; no_claim=the stage's mark and the JSON file, which their own tests read
+test('says of each variant kept from a trial whether the product chose it, and that no choice was recorded where the trial named none', () => {
+  // Arrange
+  const trialVariant = (
+    id: string,
+    title: string,
+    position: number,
+    chosen: boolean | undefined,
+  ): VariantFile => ({
+    path: `variants/drawer/${id}.json`,
+    data: {
+      id,
+      entry: 'drawer',
+      title,
+      origin: 'trial',
+      credit:
+        'Made for this site, December 2026, from an idea tried in a product',
+      added: '2026-12-06',
+      keptBecause: 'The list stays in view.',
+      platform: 'web',
+      movesByItself: false,
+      stillState: 'open',
+      specimen: 'drawer/Push.tsx',
+      position,
+      ...(chosen === undefined ? {} : { chosen }),
+      sourceHash:
+        'bf154bd54be89ab3a3d4d9d18ba56c5c1cd28a837a77ba529631dbd2a130cf97',
+    },
+  })
+  const catalog = buildCatalog({
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
+    variantFiles: [
+      trialVariant('drawer--rail', 'Rail', 1, true),
+      trialVariant('drawer--sheet', 'Sheet', 2, false),
+      trialVariant('drawer--tray', 'Tray', 3, undefined),
+      ...VARIANT_FILES,
+    ],
+  })
+  const drawer = entryTitled(catalog, 'Drawer')
+
+  // Act
+  const markdown = drawer ? entryMarkdown(catalog, drawer) : 'no drawer'
+
+  // Assert
+  expect(
+    markdown
+      .split('\n')
+      .filter((line) => line.startsWith('### ') || line.startsWith('Choice:')),
+  ).toEqual([
+    '### Rail',
+    'Choice: Chosen in the product',
+    '### Sheet',
+    'Choice: Not chosen in the product',
+    '### Tray',
+    'Choice: No choice was recorded',
+    '### Overlay',
+    '### Push',
+  ])
+})
+
 test('writes no Decisions heading in the copy of an entry that no decision compares', () => {
   // Arrange
   const catalog = buildCatalog({

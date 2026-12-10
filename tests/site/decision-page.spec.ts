@@ -388,7 +388,7 @@ for (const variant of [
     const frame = page.frameLocator('iframe.stage-frame')
     await page
       .locator('.stage-bar')
-      .getByRole('link', { name: 'Open in a new tab' })
+      .getByRole('link', { name: 'All variants' })
       .focus()
 
     // Act

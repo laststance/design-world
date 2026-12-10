@@ -1,8 +1,13 @@
+import { readdirSync, readFileSync } from 'node:fs'
+
 import { expect, test } from '@playwright/test'
-import type { Locator, Page } from '@playwright/test'
+import type { Locator, Page, Route } from '@playwright/test'
+
+import { decodePng } from '../../lib/png-pixels.ts'
 
 import { waitForArrivalToEnd } from './arrival-settled.ts'
 import { axeResultsOf } from './axe-results.ts'
+import { entryStates } from './content-state.ts'
 import { measureHitAreas } from './hit-area.ts'
 import { filmOfTransitionsWhile } from './transition-film.ts'
 
@@ -811,28 +816,101 @@ test('a link to a variant selects its tab for assistive technology as soon as th
   letTheScriptsCome()
 })
 
-test('a page whose stage does not arrive says so, and one whose stage does says nothing', async ({
+/** How a host answers the address of a script that a deploy has replaced: with its page of words, or not at all. */
+const ANSWERS_FOR_A_GONE_SCRIPT = [
+  {
+    name: 'its page of words',
+    answer: async (route: Route): Promise<void> =>
+      route.fulfill({
+        status: 404,
+        contentType: 'text/html',
+        body: '<!doctype html><title>Not found</title><p>Not found</p>',
+      }),
+  },
+  {
+    name: 'nothing at all',
+    answer: async (route: Route): Promise<void> => route.abort(),
+  },
+] as const
+
+// protects=a reader whose page lost its stage's script to a deploy gets the fresh page once, then the words and the
+// button that say so in the stage, as a specimen's own page does (#467, the rest of #65: the stage stayed idle and
+// silent, its tabs doing nothing); fails_when=the page loads itself again never or more than once, or the stage says
+// nothing, or says it without "Reload page", or "Reload page" does not load the page; no_claim=a specimen whose own code
+// is gone, which specimens.spec.ts reads
+for (const { name, answer } of ANSWERS_FOR_A_GONE_SCRIPT) {
+  test(`a stage whose script a deploy has taken away (its address answers ${name}) loads the page once more, then says in the stage that the specimen could not load, with "Reload page", which loads the page again`, async ({
+    page,
+  }) => {
+    // Arrange
+    const documents: string[] = []
+    page.on('request', (request) => {
+      // Only a document of the page counts, not the stills, the scripts or a frame's
+      if (
+        request.isNavigationRequest() &&
+        request.frame() === page.mainFrame()
+      ) {
+        documents.push(new URL(request.url()).pathname)
+      }
+    })
+    // Astro's own second try at the script, with `?astro-retry=` after it, is answered the same
+    await page.route('**/_astro/EntryStage*', answer)
+    const alert = page
+      .getByRole('region', { name: 'Drawer running' })
+      .getByRole('alert')
+
+    // Act
+    await page.goto('/atlas/components/drawer')
+    await expect.poll(() => documents.length).toBe(2)
+    await expect(alert).toBeVisible()
+    const documentsBeforeThePress = documents.length
+    await alert.getByRole('button', { name: 'Reload page' }).click()
+    await expect.poll(() => documents.length).toBe(3)
+    await expect(alert).toBeVisible()
+
+    // Assert
+    await expect(alert).toHaveText(
+      'This specimen could not load. Reload the page to fetch the latest version.Reload page',
+    )
+    expect([documentsBeforeThePress, documents]).toEqual([
+      2,
+      [
+        '/atlas/components/drawer',
+        '/atlas/components/drawer',
+        '/atlas/components/drawer',
+      ],
+    ])
+    await expect(
+      page.getByText(
+        'Part of this page did not load: the stage may not answer. Load the page again.',
+      ),
+    ).toBeHidden()
+  })
+}
+
+test('a page whose stage arrives says nothing of a stage that could not load', async ({
   page,
 }) => {
   // Arrange
-  const words = page.getByText(
-    'Part of this page did not load: the stage may not answer. Load the page again.',
-  )
+  const stage = page.getByRole('region', { name: 'Drawer running' })
+
+  // Act
   await page.goto('/atlas/components/drawer')
   await expect(page.locator('.stage-view')).toHaveAttribute(
     'data-phase',
     'ready',
   )
-  const isSaidOfTheWholePage = await words.isVisible()
-  // The second try that Astro makes by itself is refused as well
-  await page.route('**/_astro/EntryStage*', async (route) => route.abort())
-
-  // Act
-  await page.reload()
 
   // Assert
-  expect(isSaidOfTheWholePage).toBe(false)
-  await expect(words).toBeVisible()
+  await expect(stage.getByRole('alert')).toHaveCount(0)
+  await expect(
+    page.getByText('This specimen could not load', { exact: false }),
+  ).toBeHidden()
+  await expect(
+    page.getByText(
+      'Part of this page did not load: the stage may not answer. Load the page again.',
+    ),
+  ).toBeHidden()
 })
 
 /**
@@ -874,8 +952,119 @@ test.describe('a page read without scripts', () => {
 
     // Assert
     await expect(words).toBeVisible()
+    await expect(
+      page.getByText('This specimen could not load', { exact: false }),
+    ).toBeHidden()
+  })
+
+  // protects=the row of tabs shows its fade at an end in the very frame it moves there, with no script to answer the
+  // scroll a frame late (#611, DESIGN.md "Focus and motion": a pill cut at the start with no fade under a wheel);
+  // fails_when=an end that holds tabs out of sight shows them cut with no fade where no script runs, or a fade lies over
+  // the first tab at rest or over the last one at the end; no_claim=the steps, which a script counts and draws
+  test('at 390 px the row of tabs fades at each end that holds tabs out of sight, and only there, with no script to mark it', async ({
+    page,
+  }) => {
+    // Arrange
+    // The page's blocks rise in over their first second where motion is welcome: the fades are the scroll's, not the clock's
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto('/atlas/patterns/applied-filters')
+    const row = page.getByRole('tablist')
+    const atRest = {
+      start: await groundShareOfTheRow(page, row, 'start', 20, 40),
+      end: await groundShareOfTheRow(page, row, 'end', 20, 40),
+    }
+
+    // Act
+    await row.evaluate((list) => {
+      list.scrollTo({ left: 30, behavior: 'instant' })
+    })
+    const moved = {
+      start: await groundShareOfTheRow(page, row, 'start', 2, 18),
+      end: await groundShareOfTheRow(page, row, 'end', 20, 40),
+    }
+    await row.evaluate((list) => {
+      list.scrollTo({ left: list.scrollWidth, behavior: 'instant' })
+    })
+    const atTheEnd = {
+      start: await groundShareOfTheRow(page, row, 'start', 2, 18),
+      end: await groundShareOfTheRow(page, row, 'end', 20, 40),
+    }
+
+    // Assert
+    // At rest the first tab's words read whole and the end is faded; once moved the start is faded too (the strips stand
+    // 2px in from the edge, whose own pixels the capsule's round edge blends with the page); at the end the last tab's
+    // words read whole
+    expect({
+      atRest: [atRest.start < 1, atRest.end],
+      moved: [moved.start, moved.end],
+      atTheEnd: [atTheEnd.start, atTheEnd.end < 1],
+    }).toEqual({
+      atRest: [true, 1],
+      moved: [1, 1],
+      atTheEnd: [1, true],
+    })
   })
 })
+
+/**
+ * Reads how much of a strip of a row of tabs is the capsule's own ground, as the browser drew it: a fade over the strip
+ * leaves the ground alone, and a tab cut there with no fade shows its words or its mark. The strip is the middle band of
+ * the row's height, where a tab's words stand, between two distances from one of its ends.
+ *
+ * @param page - The browser's page.
+ * @param row - The row of tabs (the tab list, which scrolls).
+ * @param end - The row's end the strip is measured from.
+ * @param fromPx - Where the strip starts, from that end.
+ * @param toPx - Where the strip ends, from that end.
+ * @returns The share of the strip's pixels that are the ground, from 0 to 1.
+ */
+async function groundShareOfTheRow(
+  page: Page,
+  row: Locator,
+  end: 'start' | 'end',
+  fromPx: number,
+  toPx: number,
+): Promise<number> {
+  const box = await row.boundingBox()
+  const ground = await row.evaluate((list) =>
+    (
+      getComputedStyle(list.parentElement ?? list).backgroundColor.match(
+        /\d+/gu,
+      ) ?? []
+    )
+      .slice(0, 3)
+      .map(Number),
+  )
+  // A row that is not drawn has no strip to read
+  if (box === null) {
+    return Number.NaN
+  }
+  const picture = decodePng(
+    await page.screenshot({
+      clip: {
+        x: end === 'start' ? box.x + fromPx : box.x + box.width - toPx,
+        y: box.y + box.height / 2 - 8,
+        width: toPx - fromPx,
+        height: 16,
+      },
+    }),
+  )
+  const pixels = picture.width * picture.height
+  let groundPixels = 0
+  // Each pixel in turn: a pixel within a few steps of the ground in every channel is the ground
+  for (let pixel = 0; pixel < pixels; pixel += 1) {
+    const offset = pixel * picture.channels
+    const isGround = [0, 1, 2].every(
+      (channel) =>
+        Math.abs(
+          (picture.data[offset + channel] ?? 0) - (ground[channel] ?? 0),
+        ) <= 4,
+    )
+    groundPixels += isGround ? 1 : 0
+  }
+  return groundPixels / pixels
+}
 
 // The edges of the stage, where a control that gave way under the press would lose it
 for (const edge of ['left', 'right'] as const) {
@@ -1156,12 +1345,13 @@ test.describe(
       }
 
       // Assert
-      expect(stops).toHaveLength(4)
+      expect(stops).toHaveLength(5)
       expect(stops[0]).toBe('Order confirmation with share')
       expect(stops[1]).toMatch(/^Show \d+ later variants$/u)
       expect(stops.slice(2)).toEqual([
         'Accessibility tree',
         'Open in a new tab',
+        'All variants',
       ])
       await expect(later).toBeHidden()
       // The step has gone with the end of the row, and the tab on the stage lies out of sight at the row's start: the
@@ -1203,7 +1393,11 @@ test.describe(
       expect(ring[2]).toContain('0px 0px 0px 2px')
     })
 
-    test('the edge fades and the steps ease in and out over a hint’s 150 ms where motion is welcome, and are states where it is not', async ({
+    // protects=the steps ease where motion is welcome and are states where it is not, and the fades follow the row's own
+    // scroll for every reader, with no transition to answer a frame late (#611); fails_when=a step has no ease where
+    // motion is welcome, or one where it is not, or a fade eases in time instead of following the scroll; no_claim=the
+    // frame of a wheel, which the films of #611 and the row's test without scripts read
+    test('the steps ease in and out over a hint’s 150 ms where motion is welcome and are states where it is not, and the edge fades follow the scroll for every reader, with no ease of their own', async ({
       browser,
     }) => {
       // Arrange
@@ -1212,6 +1406,7 @@ test.describe(
       ): Promise<{
         readonly started: string[]
         readonly durations: string[]
+        readonly fades: string[]
       }> => {
         const context = await browser.newContext({
           viewport: { width: 1280, height: 800 },
@@ -1223,7 +1418,7 @@ test.describe(
           const list = document.querySelector('[role="tablist"]')
           const frame = list?.parentElement
           const started: string[] = []
-          // A transition that starts on the capsule (its two fades) or on a step is told here, at its start
+          // A transition that starts on the row (its two fades) or on a step is told here, at its start
           frame?.addEventListener('transitionrun', (event) => {
             const where = event.target instanceof Element ? event.target : null
             started.push(
@@ -1231,24 +1426,32 @@ test.describe(
             )
           })
           const durations = [
-            getComputedStyle(frame ?? document.body, '::before')
+            getComputedStyle(list ?? document.body, '::before')
               .transitionDuration,
-            getComputedStyle(frame ?? document.body, '::after')
+            getComputedStyle(list ?? document.body, '::after')
               .transitionDuration,
             getComputedStyle(
               document.querySelector('[data-tab-step="before"]') ??
                 document.body,
             ).transitionDuration.split(', ')[0] ?? '',
           ]
-          // The row scrolls to its middle: the earlier step and its fade come in
+          // The row scrolls to its middle: the earlier step and the start's fade come in
           list?.scrollTo({ left: 400, behavior: 'instant' })
           await new Promise((resolve) => setTimeout(resolve, 400))
-          return { started, durations }
+          return {
+            started,
+            durations,
+            fades: [
+              getComputedStyle(list ?? document.body, '::before').opacity,
+              getComputedStyle(list ?? document.body, '::after').opacity,
+            ],
+          }
         })
         await context.close()
         return {
           started: result.started.toSorted(),
           durations: result.durations,
+          fades: result.fades,
         }
       }
 
@@ -1257,14 +1460,21 @@ test.describe(
       const withoutMotion = await readTransitions('reduce')
 
       // Assert
-      expect(withMotion.durations).toEqual(['0.15s', '0.15s', '0.15s'])
-      expect(withMotion.started).toContain('stage-tabs-frame::before opacity')
+      expect(withMotion.durations).toEqual(['0s', '0s', '0.15s'])
       expect(withMotion.started).toContain('stage-tabs-step opacity')
+      expect(
+        withMotion.started.filter((started) => started.includes('::')),
+      ).toEqual([])
       expect(withoutMotion.durations).toEqual(['0s', '0s', '0s'])
       expect(withoutMotion.started).toEqual([])
+      // In the middle of the row both ends hold tabs, for a reader who asked for less motion too
+      expect([withMotion.fades, withoutMotion.fades]).toEqual([
+        ['1', '1'],
+        ['1', '1'],
+      ])
     })
 
-    test('at the end of a scrolling tab row the fade beside the step has a straight inner edge and masks the cut tab smoothly', async ({
+    test('at the end of a scrolling tab row the fade beside the step has a straight inner edge, its ground whole and then thinning out, with no mask on the tabs', async ({
       page,
     }) => {
       // Arrange
@@ -1277,19 +1487,18 @@ test.describe(
       await later.click()
       await expect(earlier).toBeVisible()
       const fade = await page.evaluate(() => {
-        const frame = document.querySelector('.stage-tabs-frame')
         const list = document.querySelector('.stage-tabs')
-        // Missing tab frame or list fails the fade check loudly instead of masking missing markup
-        if (!frame || !list) {
-          throw new Error('Expected .stage-tabs-frame and .stage-tabs')
+        // A missing list fails the fade check loudly instead of passing on missing markup
+        if (!list) {
+          throw new Error('Expected .stage-tabs')
         }
-        const before = getComputedStyle(frame, '::before')
-        const listStyle = getComputedStyle(list)
+        const before = getComputedStyle(list, '::before')
         return {
           opacity: before.opacity,
           innerTopRightRadius: before.borderTopRightRadius,
           innerBottomRightRadius: before.borderBottomRightRadius,
-          maskImage: listStyle.maskImage,
+          ground: before.backgroundImage,
+          maskImage: getComputedStyle(list).maskImage,
         }
       })
 
@@ -1297,7 +1506,10 @@ test.describe(
       expect(fade.opacity).toBe('1')
       expect(fade.innerTopRightRadius).toBe('0px')
       expect(fade.innerBottomRightRadius).toBe('0px')
-      expect(fade.maskImage).toContain('linear-gradient')
+      expect(fade.ground).toBe(
+        'linear-gradient(to right, rgb(34, 34, 34) 40px, rgba(0, 0, 0, 0))',
+      )
+      expect(fade.maskImage).toBe('none')
     })
   },
 )
@@ -1342,13 +1554,18 @@ const ENTRIES_BY_TABS = [
 // Each width a test of its own, so that the one that fails names itself
 for (const width of [1280, 768]) {
   test(
-    `at ${String(width)} px the two tools stand at the bar's right edge, in the tabs' row, for an entry of one, three, six and nine variants`,
+    `at ${String(width)} px the tools stand at the bar's right edge, in the tabs' row, the last a link to the page of every variant, "All variants", a mouse's 40 px pill, for an entry of one, three, six and nine variants, and the Modal's tabs keep the room they had`,
     { tag: '@desktop' },
     async ({ page }) => {
       // Arrange
       await page.emulateMedia({ reducedMotion: 'reduce' })
       await page.setViewportSize({ width, height: 900 })
       const places: { toolsRightGap: number; toolsCentreOffset: number }[] = []
+      const links: {
+        href: string | null
+        title: string | null
+        box: readonly number[]
+      }[] = []
 
       // Act
       for (const address of ENTRIES_BY_TABS) {
@@ -1367,7 +1584,21 @@ for (const width of [1280, 768]) {
             (first.top + first.bottom) / 2 - (bar.top + bar.bottom) / 2,
           ),
         })
+        // The last tool is the link to the page of every variant (#488; the design review's D6)
+        const link = page
+          .locator('.stage-tools > :last-child')
+          .and(page.getByRole('link', { name: 'All variants', exact: true }))
+        const box = await link.boundingBox()
+        links.push({
+          href: await link.getAttribute('href'),
+          title: await link.getAttribute('title'),
+          box: [Math.round(box?.width ?? 0), Math.round(box?.height ?? 0)],
+        })
       }
+      await page.goto('/atlas/components/modal')
+      const doModalTabsFit = await page
+        .getByRole('tablist')
+        .evaluate((list) => list.scrollWidth <= list.clientWidth)
 
       // Assert
       // Each entry: the last tool ends at the bar's right edge and the tools start at the bar's top, whatever the tabs
@@ -1377,6 +1608,10 @@ for (const width of [1280, 768]) {
         { toolsRightGap: 0, toolsCentreOffset: 0 },
         { toolsRightGap: 0, toolsCentreOffset: 0 },
       ])
+      const link = { href: '/variants', title: 'All variants', box: [40, 40] }
+      expect(links).toEqual([link, link, link, link])
+      // The Modal's three tabs fit the 936px stage of a 1280px window, as they did before the link
+      expect(doModalTabsFit).toBe(width === 1280)
     },
   )
 }
@@ -1386,6 +1621,37 @@ test.describe('on a phone', () => {
     viewport: { width: 390, height: 844 },
     hasTouch: true,
     isMobile: true,
+  })
+
+  // protects=a finger reaches the page of every variant from the stage, in the row of tools, without pushing the stage
+  // down the phone's first screen (#488: a 44 px target on a touch screen; DESIGN.md "Hit areas"); fails_when=the link is
+  // under 44 px either way, or takes a row of its own; no_claim=the words, which the wider bar shows
+  test('the link to the page of every variant is a 44 px target with a finger, in the one row of the tools', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/atlas/components/drawer')
+    const link = page
+      .locator('.stage-bar')
+      .getByRole('link', { name: 'All variants', exact: true })
+    await expect(link).toBeVisible()
+
+    // Act
+    const box = await link.boundingBox()
+    const { tools } = await readBarBoxes(page)
+    const href = await link.getAttribute('href')
+    // The scan brings each target to the middle of the screen: it is the last thing done
+    const areas = await measureHitAreas(link)
+
+    // Assert
+    expect(href).toBe('/variants')
+    expect([
+      Math.round(box?.width ?? 0) >= 44,
+      Math.round(box?.height ?? 0) >= 44,
+    ]).toEqual([true, true])
+    expect(new Set(tools.map((tool) => Math.round(tool.top))).size).toBe(1)
+    expect(areas.map(({ isEnough }) => isEnough)).toEqual([true])
   })
 
   test('the two tools stand in one row under the tabs, at the left, for an entry of one, three, six and nine variants', async ({
@@ -1556,3 +1822,251 @@ test(
     expect(warnings).toEqual([])
   },
 )
+
+// protects=a reader sees on the stage which variant of a trial the product chose, and assistive technology hears of
+// every tab of a trial whether it was (#479: only the tiles of /variants said "chosen"); fails_when=the chosen tab has no
+// mark, another tab has one, or a tab of a trial is not described by its choice; no_claim=the copies, which the next
+// test reads
+test('the stage marks the tab of the variant the product chose, and describes every tab of a trial by whether it was chosen', async ({
+  page,
+}) => {
+  // Arrange
+  await page.goto('/atlas/patterns/applied-filters')
+  const chosen = page.getByRole('tab', { name: 'Preset bar', exact: true })
+  const notChosen = page.getByRole('tab', {
+    name: 'Period navigator',
+    exact: true,
+  })
+  await expect(chosen).toBeVisible()
+
+  // Act
+  const marks = await page
+    .getByRole('tablist')
+    .getByText('Chosen', { exact: true })
+    .count()
+
+  // Assert
+  expect(marks).toBe(1)
+  await expect(chosen.getByText('Chosen', { exact: true })).toBeVisible()
+  await expect(chosen).toHaveAccessibleDescription('Chosen in the product')
+  await expect(notChosen).toHaveAccessibleDescription(
+    'Not chosen in the product',
+  )
+})
+
+// protects=an agent learns from either copy alone which variant of a trial the product chose (#479: production's
+// /variants/applied-filters--preset-bar.json dropped the field, and the Markdown copy said nothing); fails_when=a copy
+// of a trial's variant leaves its choice out or says the wrong one, or a variant made for the site claims one;
+// no_claim=a trial that recorded no choice, which no entry has today and the unit tests read
+test('the Markdown copy and the JSON file of a variant kept from a trial say whether the product chose it', async ({
+  request,
+}) => {
+  // Arrange
+  const markdown = await (
+    await request.get('/atlas/patterns/applied-filters.md')
+  ).text()
+
+  // Act
+  const choices = markdown
+    .split('\n')
+    .filter((line) => line.startsWith('### ') || line.startsWith('Choice:'))
+  const files = await Promise.all(
+    [
+      'applied-filters--preset-bar',
+      'applied-filters--period-navigator',
+      'drawer--overlay',
+    ].map(async (id) => {
+      const file: unknown = await (
+        await request.get(`/variants/${id}.json`)
+      ).json()
+      return [id, Reflect.get(Object(file), 'choice')]
+    }),
+  )
+
+  // Assert
+  expect(choices).toEqual([
+    '### Rail and chips',
+    '### Preset bar',
+    'Choice: Chosen in the product',
+    '### Two labelled selects',
+    'Choice: Not chosen in the product',
+    '### Filter chips',
+    'Choice: Not chosen in the product',
+    '### Single view menu',
+    'Choice: Not chosen in the product',
+    '### Period navigator',
+    'Choice: Not chosen in the product',
+  ])
+  expect(files).toEqual([
+    ['applied-filters--preset-bar', 'Chosen in the product'],
+    ['applied-filters--period-navigator', 'Not chosen in the product'],
+    ['drawer--overlay', null],
+  ])
+})
+
+/** The roles of a line of a recorded tree that a reader presses, types into, drags or moves through. */
+const CONTROL_ROLES =
+  /^\s*- '?(?:button|checkbox|combobox|link|menuitem|menuitemcheckbox|menuitemradio|option|radio|searchbox|slider|spinbutton|switch|tab|textbox|treeitem)\b/mu
+
+/**
+ * Lists the variants whose committed accessibility tree names no control, each with the entry page that shows it: the
+ * ones whose stage may have nothing to let a reader into. The trees are the variants' own files, so a new variant of the
+ * kind is read the day it is recorded.
+ *
+ * @returns The variants' ids and the addresses of their entries on them.
+ */
+function variantsWithNoControlInTheirTree(): {
+  readonly id: string
+  readonly address: string
+}[] {
+  const entries = new Map(
+    entryStates().map(({ address }) => [address.split('/').at(-1), address]),
+  )
+  const variantsRoot = new URL('../../variants/', import.meta.url)
+  return readdirSync(variantsRoot, { recursive: true, encoding: 'utf8' })
+    .filter((path) => path.endsWith('.aria.yml'))
+    .toSorted()
+    .flatMap((path) => {
+      const id = path.split('/').at(-1)?.replace('.aria.yml', '') ?? ''
+      const entry = entries.get(id.split('--')[0])
+      const tree = readFileSync(new URL(path, variantsRoot), 'utf8')
+      // A tree that names a control, or a variant of no entry, is not this test's
+      return CONTROL_ROLES.test(tree) || entry === undefined
+        ? []
+        : [{ id, address: `${entry}?variant=${id}` }]
+    })
+}
+
+/** The variants whose tree names no control, read once while the tests are collected. */
+const VARIANTS_WITH_NO_CONTROL_IN_THEIR_TREE =
+  variantsWithNoControlInTheirTree()
+
+/** How many tests share the variants out, so that they run side by side, each a few pages long in any engine. */
+const PARTS_OF_THE_OPERABLE_SWEEP = 12
+
+// protects=the stage lets a reader into a specimen only where there is something to do inside: a control to focus or a
+// page to scroll; where there is none it says so in words (#636: 16 variants, such as Breakout's three widths, let the
+// reader into a frame where Tab found nothing); fails_when=the stage offers "Operate the specimen" on a variant whose
+// page holds nothing that takes the focus and nothing to scroll, or offers nothing and says nothing; no_claim=a variant
+// whose tree names a control, which every other test of the stage enters
+for (let part = 0; part < PARTS_OF_THE_OPERABLE_SWEEP; part += 1) {
+  test(`the stage lets the reader into a variant only when it holds something to focus or to scroll, and says so where it holds nothing (part ${String(part + 1)} of ${String(PARTS_OF_THE_OPERABLE_SWEEP)})`, async ({
+    page,
+  }) => {
+    // Arrange
+    await page.setViewportSize({ width: 1280, height: 720 })
+    const variants = VARIANTS_WITH_NO_CONTROL_IN_THEIR_TREE.filter(
+      (_, index) => index % PARTS_OF_THE_OPERABLE_SWEEP === part,
+    )
+    const faults: string[] = []
+
+    // Act
+    for (const { id, address } of variants) {
+      await page.goto(address)
+      const view = page.locator('.stage-view')
+      await expect(view).toHaveAttribute('data-phase', 'ready')
+      const operate = page.getByRole('button', {
+        name: 'Operate the specimen',
+      })
+      const scroll = page.getByRole('button', { name: 'Scroll the specimen' })
+      const counts = [await operate.count(), await scroll.count()]
+      const offer =
+        (['operate', 'scroll'] as const).find(
+          (_, index) => (counts[index] ?? 0) > 0,
+        ) ?? 'nothing'
+      // A stage that offers no way in must say why; one that does must lead somewhere
+      if (offer === 'nothing') {
+        const isSaid = await page
+          .getByText('Nothing to operate in this variant')
+          .isVisible()
+        faults.push(...(isSaid ? [] : [`${id}: offers nothing, says nothing`]))
+        continue
+      }
+      // The keyboard's way in: Enter on the way in, which a press on the stage does the same as
+      await (offer === 'operate' ? operate : scroll).focus()
+      await page.keyboard.press('Enter')
+      await expect(view).toHaveAttribute('data-entered', '')
+      const inside = await page.locator('.stage-frame').evaluate((frame) => {
+        const frameDocument =
+          frame instanceof HTMLIFrameElement ? frame.contentDocument : null
+        // A frame whose page the stage cannot read holds nothing it can say of
+        if (frameDocument === null) {
+          return { focusable: 0, scrolls: false }
+        }
+        const root = frameDocument.documentElement
+        // The browser itself says what takes the focus: an element that a Tab reaches and that keeps the focus
+        const focusable = [
+          ...frameDocument.body.querySelectorAll<HTMLElement>('*'),
+        ].filter((element) => {
+          element.focus()
+          return (
+            frameDocument.activeElement === element && element.tabIndex >= 0
+          )
+        }).length
+        const boxes = [root, ...frameDocument.body.querySelectorAll('*')]
+        return {
+          focusable,
+          scrolls: boxes.some((box) => {
+            const style = getComputedStyle(box)
+            const canMove = (overflow: string): boolean =>
+              box === root || /auto|scroll/u.test(overflow)
+            return (
+              (canMove(style.overflowY) &&
+                box.scrollHeight > box.clientHeight + 1) ||
+              (canMove(style.overflowX) &&
+                box.scrollWidth > box.clientWidth + 1)
+            )
+          }),
+        }
+      })
+      // To operate is to focus something inside; to scroll, to move the page or a box of it
+      faults.push(
+        ...((offer === 'operate' ? inside.focusable > 0 : inside.scrolls)
+          ? []
+          : [`${id}: offers to ${offer} a page with nothing to ${offer}`]),
+      )
+    }
+
+    // Assert
+    expect(faults).toEqual([])
+    expect(variants.length).toBeGreaterThan(0)
+  })
+}
+
+// protects=the stage offers a drawing with nothing to focus to be scrolled, not operated, and the reader's keys then move
+// it (#636: Breakout's first variant, which the issue names, let the reader in to "operate" a frame where Tab found
+// nothing); fails_when=the stage offers "Operate the specimen" on Breakout's three widths, offers no way to scroll it,
+// or the keyboard does not move it once the reader is in; no_claim=a variant with nothing to scroll either, which the
+// unit tests of the stage's view read
+test("the stage offers Breakout's three widths, which hold nothing to focus, to be scrolled and not operated, and the keyboard scrolls it once the reader is in", async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto('/atlas/layout/breakout?variant=breakout--three-widths')
+  const view = page.locator('.stage-view')
+  await expect(view).toHaveAttribute('data-phase', 'ready')
+  const scroll = page.getByRole('button', { name: 'Scroll the specimen' })
+  const operateOffers = await page
+    .getByRole('button', { name: 'Operate the specimen' })
+    .count()
+
+  // Act
+  await scroll.click()
+  await expect(view).toHaveAttribute('data-entered', '')
+  await page.keyboard.press('PageDown')
+
+  // Assert
+  expect(operateOffers).toBe(0)
+  await expect
+    .poll(async () =>
+      page
+        .locator('.stage-frame')
+        .evaluate((frame) =>
+          frame instanceof HTMLIFrameElement
+            ? (frame.contentWindow?.scrollY ?? 0)
+            : 0,
+        ),
+    )
+    .toBeGreaterThan(0)
+})

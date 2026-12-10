@@ -11,6 +11,7 @@
       "components.ts",
       "CONTRIBUTING.md",
       "content.test.ts",
+      "file-picker-holds.test.ts",
       "frontmatter-parser-warm-up.test.ts",
       "frontmatter-parser-warm-up.ts",
       "host-headers.test.ts",

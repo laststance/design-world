@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { Window } from 'happy-dom'
 import { expect, onTestFinished, test, vi } from 'vitest'
 
 import { holdFragmentLinks, targetOfFragment } from './fragment-links.ts'
@@ -461,6 +462,163 @@ test('cancels the late hashchange watch as soon as the reader scrolls manually',
 
   // Assert
   expect(scrolls).not.toHaveBeenCalled()
+})
+
+/**
+ * Does what a browser does when the press on a link lands: the address takes the link's place.
+ *
+ * @param fragment - The place, with its `#`.
+ */
+function landOn(fragment: string): void {
+  const previousHash = window.location.hash
+  window.location.hash = fragment
+  onTestFinished(() => {
+    window.location.hash = previousHash
+  })
+}
+
+test("takes back no scroll once a press has landed on a place with no box, since no browser jumps there and the scroll is the reader's", async () => {
+  // Arrange
+  openPage(
+    '<main id="sp-top"><a id="close" href="#closed">Close</a><span id="closed" hidden></span></main>',
+  )
+  // happy-dom lays out nothing: the place has no box, as a hidden element has none in a browser
+  Object.defineProperty(document.querySelector('#closed'), 'getClientRects', {
+    value: () => [],
+  })
+  const scrolls = standWindowAt(150)
+  isPressHeld('#close')
+  landOn('#closed')
+
+  // Act
+  await jumpWindowTo(400)
+
+  // Assert
+  expect(scrolls).not.toHaveBeenCalled()
+})
+
+test('puts the window back when the press has landed on a place that has a box, which is the jump a browser makes', async () => {
+  // Arrange
+  openPage(
+    '<main id="sp-top"><a id="show" href="#result">Show the result</a><p id="result">The result</p></main>',
+  )
+  const scrolls = standWindowAt(700)
+  isPressHeld('#show')
+  landOn('#result')
+
+  // Act
+  await jumpWindowTo(974)
+
+  // Assert
+  expect(scrolls).toHaveBeenCalledWith({
+    left: 0,
+    top: 700,
+    behavior: 'instant',
+  })
+})
+
+/** The entry page around the specimen in a test: its window, and the spy that sees every scroll asked of it. */
+interface FramingPage {
+  /** The window of the page that frames the specimen's. */
+  readonly framingWindow: Window
+  /** The spy of the page's `scrollTo`. */
+  readonly scrolls: ReturnType<typeof vi.spyOn>
+  /**
+   * Scrolls the page the way a browser does: it moves, and the scroll event comes.
+   *
+   * @param top - Where the page goes, in px from the top.
+   */
+  readonly scrollTo: (top: number) => void
+}
+
+/**
+ * Puts the specimen's window in a stage's frame on a second page, as the entry page holds it, for the length of one
+ * test: happy-dom frames nothing, so the specimen's window is given the frame.
+ *
+ * @param top - Where the entry page stands, in px from the top.
+ * @returns The entry page.
+ */
+function standInStageFrame(top: number): FramingPage {
+  const framingWindow = new Window()
+  const stageFrame = framingWindow.document.createElement('iframe')
+  framingWindow.document.body.append(stageFrame)
+  Object.defineProperty(window, 'frameElement', {
+    configurable: true,
+    value: stageFrame,
+  })
+  onTestFinished(async () => {
+    Reflect.deleteProperty(window, 'frameElement')
+    await framingWindow.happyDOM.close()
+  })
+  let framingTop = top
+  Object.defineProperty(framingWindow, 'scrollY', {
+    configurable: true,
+    get: () => framingTop,
+  })
+  const scrolls = vi
+    .spyOn(framingWindow, 'scrollTo')
+    .mockImplementation(() => undefined)
+  return {
+    framingWindow,
+    scrolls,
+    scrollTo: (to: number): void => {
+      framingTop = to
+      framingWindow.dispatchEvent(new framingWindow.Event('scroll'))
+    },
+  }
+}
+
+test("puts the entry page that frames the specimen back where it stood, since a browser's jump inside the stage's frame scrolls it too", async () => {
+  // Arrange
+  const entryPage = standInStageFrame(400)
+  openPage(
+    '<main id="sp-top"><a id="show" href="#result">Show the result</a><p id="result">The result</p></main>',
+  )
+  standWindowAt(0)
+  isPressHeld('#show')
+
+  // Act
+  entryPage.scrollTo(1000)
+  await framesPass(1)
+
+  // Assert
+  expect(entryPage.scrolls).toHaveBeenCalledWith({
+    left: 0,
+    top: 400,
+    behavior: 'instant',
+  })
+})
+
+test('ends its watch on the frames of the entry page, so that a stage frame taken out of the page leaves the page free to scroll', async () => {
+  // Arrange
+  const entryPage = standInStageFrame(400)
+  openPage(
+    '<main id="sp-top"><a id="show" href="#result">Show the result</a><p id="result">The result</p></main>',
+  )
+  standWindowAt(0)
+  // A frame taken out of its page draws no more frames of its own
+  const frameFrames = vi
+    .spyOn(window, 'requestAnimationFrame')
+    .mockImplementation(() => 0)
+  onTestFinished(() => {
+    frameFrames.mockRestore()
+  })
+  isPressHeld('#show')
+  // Four frames of the entry page, one more than the hold watches; in them the hold asks the page to stand still
+  for (let frame = 0; frame < 4; frame += 1) {
+    await new Promise<void>((resolve) => {
+      entryPage.framingWindow.requestAnimationFrame(() => {
+        resolve()
+      })
+    })
+  }
+  entryPage.scrolls.mockClear()
+
+  // Act
+  entryPage.scrollTo(1000)
+
+  // Assert
+  expect(entryPage.scrolls).not.toHaveBeenCalled()
 })
 
 test('holds a press on a fragment link whose fragment is already active in the address bar', () => {

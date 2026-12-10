@@ -331,6 +331,15 @@ A reference site about interface design for developers who build UI with a codin
   every file of `src/` (the card's code in `src/og/` and what it imports), so that a patch of how a card is drawn draws
   every card again; a patch of another file of `src/` does too, which costs a build a few seconds. An upgrade of Blume
   needs it made anew; `scripts/blume-patch.test.ts` and `social-cards.test.ts` fail without it.
+- The same Blume patch holds a seventh change, to Blume's `:hover` rules: each stands inside `@media (hover: hover)`, so
+  that a tap on a touch screen leaves nothing lit, as `DESIGN.md` ("Feedback: hover, press and focus") holds the site's
+  own rules. It wraps the theme's rules (`src/theme/entry.ts` and its copy in
+  `dist/cli/chunk-8qc6p7b7.js`: the heading anchor, the code block's expand button, the lines of a block with focused
+  lines), the twoslash styles (`guardHoverRules` in `src/theme/twoslash.ts` and in the same chunk), the tooltip
+  (`src/components/content/Tooltip.astro`), the page actions' menu (`src/components/layout/PageActions.astro`), the
+  narration player (`src/components/layout/NarrationPlayer.astro`) and the assistant's links
+  (`src/components/islands/assistant.tsx`). An upgrade of Blume needs it made anew; `scripts/blume-patch.test.ts` fails
+  without it.
 - The licences are the owner's choice (2026-12-02): code under MIT (`LICENSE`), content under CC BY 4.0
   (`LICENSE-CONTENT`). `content/licence.mdx` (`/licence`), the footer's line (`LICENCE_LINE` in `lib/site.ts`),
   `package.json` and the README say the same, and `licence.test.ts` fails when one of them does not. Never change a
@@ -348,8 +357,10 @@ A reference site about interface design for developers who build UI with a codin
   deployed pages after it. Ahead of the merge, CI is the gate (the owner, 2026-12-10): every pull request runs E2E (the
   Chromium project) and Walk beside the quick checks, and merges only when every job of its CI is green and its diff is
   read. A branch rule on `main` holds it: the checks of the table in `PR_CYCLE.md`, step 4 (`README.md` holds the same
-  table, and `ci-workflows.test.ts` holds both to the workflows' job names), the branch up to date with `main`, and no
-  bypass for an administrator; it is on since 2026-12-11 00:35 JST. A required job renamed, added or removed changes
+  table, and `ci-workflows.test.ts` holds both to the workflows' job names) and no bypass for an administrator; it is on
+  since 2026-12-11 00:35 JST. A pull request merges through the merge queue of `main` (`gh pr merge <n> --auto`; #625),
+  which runs every workflow of a required check on the merge group, the commit that becomes `main`, so no branch is
+  brought up to date by hand (`README.md`, "The merge queue"). A required job renamed, added or removed changes
   both tables and the rule (step 4 says in which order). No check is removed or weakened, and `main` must be all green when a version is tagged
   (`pnpm qa:release`), the daily run of E2E's five projects among them.
 - Nobody answers a question in any of the three skills: take the recommended option, write the choice down, and never
@@ -575,7 +586,8 @@ no-preference`.
     `daily-rebuild.ts` (`pnpm rebuild:daily`) asks Vercel for a new production build.
     `.fallowrc.json` names each script as an entry point, one by one.
   - The PR cycle's scripts. `qa-production.ts` (`pnpm qa:production`; its rules in `production-qa.ts`) opens every
-    address of the deployed sitemap and every specimen page in three engines at three widths; on a deploy the workflow
+    address of the deployed sitemap and every specimen page in three engines in four windows (390 px touch, 768 px
+    touch, 768 px mouse, 1280 px mouse: `QA_WINDOWS`); on a deploy the workflow
     gives it the plan of `qa-plan.ts` (the pages the merge changed and a fixed sample; rules in `production-plan.ts`),
     and the whole sitemap on a schedule. `qa-report.ts`
     (`pnpm qa:report`, run by the Production QA workflow) comments on the merged pull request and labels it
@@ -663,7 +675,9 @@ no-preference`.
   head lines, serves the specimen host its registry, and hands Tailwind the paths to leave out), `components.ts`,
   `theme.css`, `astro-components.d.ts`, `vercel.json` (the specimen pages' `frame-ancestors 'self'` beside the header
   rules Blume writes: a Git-connected Vercel project reads this file, and `tests/site/host-files.spec.ts` fails when it
-  lacks a rule the build writes), `DESIGN.md` with `design-document.test.ts`, `style-sheets.ts` with
+  lacks a rule the build writes; and `git.deploymentEnabled`, which keeps Vercel from deploying the merge queue's
+  branches, since a deployed preview of a group's commit would leave `main` with no production build: #699),
+  `DESIGN.md` with `design-document.test.ts`, `style-sheets.ts` with
   `style-tokens.test.ts`, and the root guard tests (`package-scripts.test.ts`, `build-dependencies.test.ts`,
   `blume-config.test.ts`, `content-errors.test.ts`, `ci-workflows.test.ts`, `fallow-config.test.ts`, and the others
   beside them), `PR_CYCLE.md` with `pr-cycle-document.test.ts` (a new root document goes in `ROOT_DOCUMENTS`),
@@ -823,6 +837,9 @@ no-preference`.
     rests, by rules that need no model: the page, its stage, its Used for and its history entry agree with its
     address, and a page whose address has no stage holds no part of one (`addressViolations`, `STAGE_PARTS`).
   - The walker counts a key only as the browser delivers it (`walk-page.ts`, `walkKeyNoted`).
+  - The walker reads a variant's file with `Connection: close` (`READ_ONCE` of `walk-page.ts`): Playwright keeps an idle
+    connection for ever, `blume preview` closes it after 6 s, and the read of `cross.spec.ts`'s next burst met
+    `read ECONNRESET` when it came as the server closed it (#569).
   - `rules.spec.ts` builds pages that are wrong in one way each and expects the walker to report them.
     `stillness.spec.ts` holds the walker's own waits. `press.spec.ts` and `moves.spec.ts` hold what must be true in the
     three engines and is no walk.
@@ -848,7 +865,8 @@ no-preference`.
   desktop window of that width has a fine pointer and hides what a coarse one shows (a link made a 44px target is a flex
   box, which does not break a long word), so a width is never judged in a desktop window alone. The same spec puts a word
   of 90 characters into each kind of text and eight long tabs into the stage's row, and builds pages that are wrong in
-  one way each to prove the measure. The production QA opens its 390px width the same way (`contextOptionsOf`).
+  one way each to prove the measure. The production QA opens its 390px width the same way, and its 768px width both
+  ways, a tablet's touch window and a narrow desktop window with a mouse (`contextOptionsOf`).
 - A test of `tests/site/` that starts a browser by name (`chromium.launch(...)` for a touch screen's Blink settings) carries
   `{ tag: '@chromium' }`, because each project's job installs its own browser alone and the test would fail in the other four
   (`Executable doesn't exist`); no tag keeps a test to Firefox or WebKit by name, so a test never launches those: one that
@@ -861,6 +879,15 @@ no-preference`.
   time (`page.clock.pauseAt`, `runFor`); a press that must fall in a run that is going holds the run part way in the task of
   its first press; `tests/site/animation-end.ts` judges an animation by its own timing. A test of the layout for a mouse
   (a tooltip that a hover brings) carries `@desktop`, and what a touch screen must hold stays in a test of its own.
+- What a loaded runner does to a test's own actions (#622, #637): a press aimed at a part that is still growing in waits
+  for its own animations to end (`settled` of `menu-bar-extra.spec.ts`), since Playwright's stable box passes on a runner
+  that stalls and the press lands beside the part; a drag is judged by where it is let go, never by its speed, since its
+  moves come as fast as the runner sends them (a sheet let go nearer its half height rightly stays there); a file picker
+  is held from before the page loads by one listener for the whole test (`holdFilePickers` of `tests/site/file-pickers.ts`;
+  `file-picker-holds.test.ts` fails on a spec that asks for a picker any other way), since Playwright turns its hold on
+  with a message it does not wait for and a key pressed at once can reach the browser first; a test that only asks whether each target is enough measures with
+  `stopWhenEnough`; and a sweep that runs near the test's limit of 30 s is cut into parts, each a test of its own
+  (`header-clearance.spec.ts`).
 - Use `test`, never `it`. Name each test by observable behaviour. Arrange, Act, Assert, with those three comments.
   Hard-code expected values. Prefer descriptive, repeated setup over shared helpers. Use `toBeVisible()` for what is
   on screen.

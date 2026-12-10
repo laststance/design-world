@@ -154,7 +154,10 @@ const DAY_MS = 24 * 60 * 60 * 1000
  * keeps those of its one run name when the row names one.
  *
  * {@link requiredWorkflowProblems} calls it for each of the {@link REQUIRED_WORKFLOWS}: asked one by one, a weekly
- * workflow is never pushed out of the list by the runs of the busy ones.
+ * workflow is never pushed out of the list by the runs of the busy ones. `--branch main` lists the runs of `main` itself
+ * (a push, the schedule, a run by hand). The run of a merge group of the merge queue stands on its group's branch
+ * (`gh-readonly-queue/main/pr-<n>-<base>`) and is never listed: it tested the commit before `main` held it, and the
+ * push that merges the group runs every workflow on `main` again (#625).
  *
  * @param gh - The GitHub command line.
  * @param workflow - The required workflow.
