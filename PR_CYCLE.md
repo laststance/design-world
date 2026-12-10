@@ -180,9 +180,11 @@ branch and opens the pull request. Read the file and follow it, and read each se
 3. Attach screenshots of each changed screen at 390, 768 and 1280 px (`--attach`). Attach a video for anything that
    moves: motion is judged on frames, never on one still.
 4. Wait for every check of the pull request (`gh pr checks <number>`; step 4 lists the ones the branch rule requires),
-   E2E and Walk with the rest: E2E's Chromium jobs take about half an hour. Fix every failure. A check that fails for a
-   reason outside your change: prove it (the same failure on `main`) and say so in the pull request, and name the
-   issue that fixes it. The branch rule holds the merge until the check is green.
+   E2E and Walk with the rest: E2E's Chromium jobs take about 20 minutes once they have runners (a build of 3
+   minutes, then 20 jobs of 13 to 16 minutes at once), longer while other pull requests' runs hold the account's 20
+   runners. Fix every failure. A check that fails for a reason outside your change: prove it (the same failure on
+   `main`) and say so in the pull request, and name the issue that fixes it. The branch rule holds the merge until the
+   check is green.
 5. A conflict with `main` is solved with `git merge origin/main`, never a rebase of a pushed branch. In
    `lib/inventory.test.ts`, count again from the merged `lib/inventory.json`. In `tests/site/still-looks.json` and
    `.fallowrc.json`, keep both sides. Then run the checks again.

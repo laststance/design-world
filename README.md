@@ -538,7 +538,10 @@ Each failed run was one test, one of them under 2 workers, so the runs do not sh
 The account runs 20 jobs at a time, so the Chromium project has 20 jobs and they start together: with 36 jobs of 2
 workers, 15 jobs waited for the first wave to end, and the run took 1,961 s (run 48471533639). Its jobs install
 Chromium's headless shell alone (`playwright install --only-shell`), which a headless run with no `channel` starts: no
-test opens a window or names a channel (`ci-workflows.test.ts` holds both). One test that opened every page alone set the time of the whole run,
+test opens a window or names a channel (`ci-workflows.test.ts` holds both). The whole suite in CI, once each way: 12,971
+tests in 36 jobs of 2 workers took 25,960 s of test steps (run 48471533639), and in 20 jobs of 4 workers 15,841 s, the
+longest job 969 s of its limit of 1,200 and the browser's install 26 s where it was 36 (run 48509112451, the pull
+request of #621). One test that opened every page alone set the time of the whole run,
 whatever the workers: a rule of every page is one test for each ten pages or fewer, each of the same number of pages give or take one, so that no test is left with one page and the time of one (`pagesInParts` in `tests/site/built-pages.ts`).
 
 The jobs of CI take about the same time because the tests are dealt out to them one by one (`tests/site/shard-reporter.ts`,
