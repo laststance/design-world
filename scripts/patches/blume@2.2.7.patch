@@ -727,7 +727,7 @@ index f82d4b4434b0c405de38a0fa8c196df787fd3340..6d9fe9c8a6c604391a8d54cb8a69e671
  </style>
  
 diff --git a/src/components/layout/Search.astro b/src/components/layout/Search.astro
-index a95c8951b0a961b6f23750ce7c8ef578298c499d..9a8fd45c97f01f2a2c60c9c4d108c37b8135ae5f 100644
+index a95c8951b0a961b6f23750ce7c8ef578298c499d..42cd7592b046e36a6282031de5022604e6b35db3 100644
 --- a/src/components/layout/Search.astro
 +++ b/src/components/layout/Search.astro
 @@ -138,12 +138,36 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
@@ -1398,7 +1398,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..9a8fd45c97f01f2a2c60c9c4d108c37b
          // A section picked for an earlier query can be missing from the new
          // pool — and when the pool has fewer than two sections the pills that
          // would clear it are hidden too, so the stale filter would silently
-@@ -693,8 +1063,17 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -693,8 +1063,19 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
              group.appendChild(item.el);
              this.selectables.push(item);
            }
@@ -1408,6 +1408,8 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..9a8fd45c97f01f2a2c60c9c4d108c37b
 +              mountBase(import.meta.env.BASE_URL, this.site.browse.href),
 +              this.site.browse.label
 +            );
++            // Marked, so that it is told from a result that opens the same page
++            item.el.setAttribute("data-blume-search-browse", "");
 +            group.appendChild(item.el);
 +            this.selectables.push(item);
 +          }
@@ -1417,7 +1419,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..9a8fd45c97f01f2a2c60c9c4d108c37b
          }
  
          this.tracker.settled(query, result.hits.length);
-@@ -708,6 +1087,16 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -708,6 +1089,16 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
            group.appendChild(ask.el);
            this.selectables.push(ask);
          }
@@ -1434,7 +1436,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..9a8fd45c97f01f2a2c60c9c4d108c37b
          if (this.popular.length > 0) {
            const group = this.addGroup(this.popularMsg);
            for (const page of this.popular) {
-@@ -793,6 +1182,21 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -793,6 +1184,21 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
          return item;
        }
  
@@ -1456,7 +1458,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..9a8fd45c97f01f2a2c60c9c4d108c37b
        createHitRow(hit: SearchHit, query: string): Selectable {
          const el = document.createElement("a");
          // Index URLs are base-less logical routes; mount them under the
-@@ -847,10 +1251,30 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -847,10 +1253,30 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
          item.el.setAttribute("aria-selected", "false");
          this.optionSeq += 1;
          item.el.id = `blume-search-option-${this.optionSeq}`;
@@ -1489,7 +1491,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..9a8fd45c97f01f2a2c60c9c4d108c37b
            item.el.addEventListener("click", (event) => {
              event.preventDefault();
              this.activate(item);
-@@ -914,7 +1338,12 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -914,7 +1340,12 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
        }
  
        activate(item: Selectable) {
@@ -1503,7 +1505,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..9a8fd45c97f01f2a2c60c9c4d108c37b
            const query = this.input.value.trim();
            this.dialog.close();
            window.dispatchEvent(
-@@ -932,6 +1361,7 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -932,6 +1363,7 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
            // Close first so the dialog isn't left open over the transition;
            // navigate() rides the client router (and falls back to a normal
            // full load on pages without it).
@@ -1511,7 +1513,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..9a8fd45c97f01f2a2c60c9c4d108c37b
            this.dialog.close();
            navigate(item.url);
          }
-@@ -953,7 +1383,7 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -953,7 +1385,7 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
          const hit = item.hit;
          const query = this.input.value.trim();
          const body = hit.content

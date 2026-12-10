@@ -29,10 +29,10 @@ const SWITCH_QUESTION =
 const FIRST_BY_WORDS = '/atlas/components/carousel'
 const FIRST_BY_MEANING = '/atlas/components/switch'
 
-/** The rows the dialog shows for a question: their routes, in order. */
+/** The results the dialog shows for a question: their routes, in order, without the closing link to browse. */
 async function rowsOf(dialog: Locator): Promise<string[]> {
   return dialog
-    .getByRole('option')
+    .locator('[role="option"]:not([data-blume-search-browse])')
     .evaluateAll((rows) =>
       rows.map((row) => row.getAttribute('href') ?? '').filter(Boolean),
     )

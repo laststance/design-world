@@ -396,6 +396,7 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
       const last = dialog.getByRole('option').last()
       await expect(last).toHaveText('Browse the areas of the Atlas')
       await expect(last).toHaveAttribute('href', '/atlas')
+      await expect(last).toHaveAttribute('data-blume-search-browse', '')
       await expect(dialog.getByRole('option').first()).not.toHaveText(
         'Browse the areas of the Atlas',
       )
@@ -601,15 +602,26 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
 
     // Act
     await page.keyboard.press('Enter')
+    // Whichever comes first: the chip chooses its area, or the page goes to another address (the fault named by #639)
+    const outcome = await Promise.race([
+      expect(
+        dialog.locator(
+          '[data-blume-search-filters] button[aria-pressed="true"]',
+        ),
+      )
+        .toHaveText(chipWords)
+        .then(() => 'the chip chose its area')
+        .catch(() => 'the chip chose nothing'),
+      page
+        .waitForURL((url) => !url.pathname.endsWith('/atlas/components/drawer'))
+        .then(() => `the page went to ${new URL(page.url()).pathname}`)
+        .catch(() => 'the page stayed'),
+    ])
 
     // Assert
-    await expect(page).toHaveURL(/\/atlas\/components\/drawer$/u)
+    expect(outcome).toBe('the chip chose its area')
     await expect(dialog).toBeVisible()
-    await expect(
-      dialog
-        .locator('[data-blume-search-filters] button[aria-pressed="true"]')
-        .first(),
-    ).toHaveText(chipWords)
+    await expect(page).toHaveURL(/\/atlas\/components\/drawer$/u)
   })
 
   test('the miss state goes when the reader types a word that finds something, and comes back for one that does not', async ({
@@ -2477,7 +2489,9 @@ test.describe(
         /^\s*Drawer\s/u,
       )
       // Every result: the closing link to browse the areas has no page to preview
-      const rows = dialog.locator('[role="option"]:not([href="/atlas"])')
+      const rows = dialog.locator(
+        '[role="option"]:not([data-blume-search-browse])',
+      )
       const firstLines: string[] = []
 
       // Act
