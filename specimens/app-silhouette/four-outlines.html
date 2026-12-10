@@ -18,8 +18,8 @@
       <div
         class="win piled"
         data-reaches-out="the page draws windows whose content area fills what the bars leave"
-        role="group"
-        aria-label="A window with every kind of bar"
+        role="img"
+        aria-label="A window with every kind of bar: a title bar, a menu strip, a command bar, a row of tabs, a navigation band and a pane, and a sliver of content left"
       >
         <div class="bar-title">Title bar</div>
         <div class="bar-cmd">Menu strip</div>
@@ -40,110 +40,158 @@
         a silhouette, but nobody chose it.
       </p>
     </section>
-    <section class="cell">
-      <h2 class="state">Top navigation</h2>
-      <div
-        class="win top"
-        data-reaches-out="the page draws windows whose content area fills what the bars leave"
-        role="group"
-        aria-label="Top navigation silhouette"
-      >
-        <div class="bar-title">Title bar</div>
-        <div class="bar-nav">
-          <span class="on">Library</span><span>Albums</span><span>People</span>
+    <section class="cell wide">
+      <h2 class="state">Try it: choose a silhouette</h2>
+      <fieldset>
+        <legend>Silhouette of the window</legend>
+        <div class="picks outlines">
+          <label class="pick"
+            ><input
+              class="vh"
+              type="radio"
+              name="sp-outline"
+              id="outline-top"
+              checked
+            />
+            Top navigation</label
+          >
+          <label class="pick"
+            ><input
+              class="vh"
+              type="radio"
+              name="sp-outline"
+              id="outline-menu"
+            />
+            Menu bar</label
+          >
+          <label class="pick"
+            ><input
+              class="vh"
+              type="radio"
+              name="sp-outline"
+              id="outline-left"
+            />
+            Left navigation</label
+          >
+          <label class="pick"
+            ><input
+              class="vh"
+              type="radio"
+              name="sp-outline"
+              id="outline-tabs"
+            />
+            Tab view</label
+          >
         </div>
-        <div
-          class="area"
-          data-reaches-out="the content area fills what the bars of its window leave"
-        >
-          <i class="tile" aria-hidden="true"></i>
-          <i class="tile" aria-hidden="true"></i>
-          <i class="tile" aria-hidden="true"></i>
-          <i class="tile" aria-hidden="true"></i>
+      </fieldset>
+      <div class="shown">
+        <div class="choice-pane is-outline-top">
+          <h3 class="state">Top navigation</h3>
+          <div
+            class="win top"
+            data-reaches-out="the page draws windows whose content area fills what the bars leave"
+            role="img"
+            aria-label="Top navigation silhouette: a title bar, then a row of sections, Library, Albums and People, over a wide content area"
+          >
+            <div class="bar-title">Title bar</div>
+            <div class="bar-nav">
+              <span class="on">Library</span><span>Albums</span
+              ><span>People</span>
+            </div>
+            <div
+              class="area"
+              data-reaches-out="the content area fills what the bars of its window leave"
+            >
+              <i class="tile" aria-hidden="true"></i>
+              <i class="tile" aria-hidden="true"></i>
+              <i class="tile" aria-hidden="true"></i>
+              <i class="tile" aria-hidden="true"></i>
+            </div>
+          </div>
+          <p class="note">
+            One band under the title bar. The content gets the widest area, and
+            the band holds only a few destinations.
+          </p>
+        </div>
+        <div class="choice-pane is-outline-menu">
+          <h3 class="state">Menu bar</h3>
+          <div
+            class="win menubar"
+            data-reaches-out="the page draws windows whose content area fills what the bars leave"
+            role="img"
+            aria-label="Menu bar silhouette: a title bar, a menu bar of File, Edit and View, and a command bar of Bold, Italic and Link over the content"
+          >
+            <div class="bar-title">Title bar</div>
+            <div class="bar-cmd">File · Edit · View</div>
+            <div class="bar-cmd alt">Bold · Italic · Link</div>
+            <div
+              class="area"
+              data-reaches-out="the content area fills what the bars of its window leave"
+            >
+              <i class="line" aria-hidden="true"></i>
+              <i class="line short" aria-hidden="true"></i>
+              <i class="line" aria-hidden="true"></i>
+            </div>
+          </div>
+          <p class="note">
+            A short strip of menus and a command bar over one document.
+            Attention stays on the thing being edited.
+          </p>
+        </div>
+        <div class="choice-pane is-outline-left">
+          <h3 class="state">Left navigation</h3>
+          <div
+            class="win left"
+            data-reaches-out="the page draws windows whose content area fills what the bars leave"
+            role="img"
+            aria-label="Left navigation silhouette: a column of sections, General, Sound, Network and Account, beside the title bar and the content"
+          >
+            <div class="bar-nav">
+              <span class="on">General</span><span>Sound</span
+              ><span>Network</span><span>Account</span>
+            </div>
+            <div class="bar-title">Title bar</div>
+            <div
+              class="area"
+              data-reaches-out="the content area fills what the bars of its window leave"
+            >
+              <i class="line" aria-hidden="true"></i>
+              <i class="line short" aria-hidden="true"></i>
+              <i class="line" aria-hidden="true"></i>
+            </div>
+          </div>
+          <p class="note">
+            A full-height pane beside the content. It carries many destinations
+            and takes width from the content to do it.
+          </p>
+        </div>
+        <div class="choice-pane is-outline-tabs">
+          <h3 class="state">Tab view</h3>
+          <div
+            class="win tabview"
+            data-reaches-out="the page draws windows whose content area fills what the bars leave"
+            role="img"
+            aria-label="Tab view silhouette: a row of tabs, Draft, Plan and Log, with a new-tab button, over the content of the chosen tab"
+          >
+            <div class="bar-tabs">
+              <span class="on">Draft</span><span>Plan</span><span>Log</span
+              ><span>+</span>
+            </div>
+            <div
+              class="area"
+              data-reaches-out="the content area fills what the bars of its window leave"
+            >
+              <i class="line" aria-hidden="true"></i>
+              <i class="line short" aria-hidden="true"></i>
+              <i class="line" aria-hidden="true"></i>
+            </div>
+          </div>
+          <p class="note">
+            Tabs attach to the top edge of the content itself. This is the
+            outline of an app built on several documents open at once.
+          </p>
         </div>
       </div>
-      <p class="note">
-        One band under the title bar. The content gets the widest area, and the
-        band holds only a few destinations.
-      </p>
-    </section>
-    <section class="cell">
-      <h2 class="state">Menu bar</h2>
-      <div
-        class="win menubar"
-        data-reaches-out="the page draws windows whose content area fills what the bars leave"
-        role="group"
-        aria-label="Menu bar silhouette"
-      >
-        <div class="bar-title">Title bar</div>
-        <div class="bar-cmd">File · Edit · View</div>
-        <div class="bar-cmd alt">Bold · Italic · Link</div>
-        <div
-          class="area"
-          data-reaches-out="the content area fills what the bars of its window leave"
-        >
-          <i class="line" aria-hidden="true"></i>
-          <i class="line short" aria-hidden="true"></i>
-          <i class="line" aria-hidden="true"></i>
-        </div>
-      </div>
-      <p class="note">
-        A short strip of menus and a command bar over one document. Attention
-        stays on the thing being edited.
-      </p>
-    </section>
-    <section class="cell">
-      <h2 class="state">Left navigation</h2>
-      <div
-        class="win left"
-        data-reaches-out="the page draws windows whose content area fills what the bars leave"
-        role="group"
-        aria-label="Left navigation silhouette"
-      >
-        <div class="bar-nav">
-          <span class="on">General</span><span>Sound</span><span>Network</span
-          ><span>Account</span>
-        </div>
-        <div class="bar-title">Title bar</div>
-        <div
-          class="area"
-          data-reaches-out="the content area fills what the bars of its window leave"
-        >
-          <i class="line" aria-hidden="true"></i>
-          <i class="line short" aria-hidden="true"></i>
-          <i class="line" aria-hidden="true"></i>
-        </div>
-      </div>
-      <p class="note">
-        A full-height pane beside the content. It carries many destinations and
-        takes width from the content to do it.
-      </p>
-    </section>
-    <section class="cell">
-      <h2 class="state">Tab view</h2>
-      <div
-        class="win tabview"
-        data-reaches-out="the page draws windows whose content area fills what the bars leave"
-        role="group"
-        aria-label="Tab view silhouette"
-      >
-        <div class="bar-tabs">
-          <span class="on">Draft</span><span>Plan</span><span>Log</span
-          ><span>+</span>
-        </div>
-        <div
-          class="area"
-          data-reaches-out="the content area fills what the bars of its window leave"
-        >
-          <i class="line" aria-hidden="true"></i>
-          <i class="line short" aria-hidden="true"></i>
-          <i class="line" aria-hidden="true"></i>
-        </div>
-      </div>
-      <p class="note">
-        Tabs attach to the top edge of the content itself. This is the outline
-        of an app built on several documents open at once.
-      </p>
     </section>
     <section class="cell wide">
       <h2 class="state">Furniture and arrangement</h2>
@@ -158,8 +206,8 @@
         <div
           class="win left small"
           data-reaches-out="the page draws windows whose content area fills what the bars leave"
-          role="group"
-          aria-label="The pieces arranged as a left navigation silhouette"
+          role="img"
+          aria-label="The pieces arranged as a left navigation silhouette: a navigation column of One and Two beside the title bar and the content"
         >
           <div class="bar-nav"><span class="on">One</span><span>Two</span></div>
           <div class="bar-title">Title bar</div>
@@ -204,6 +252,7 @@
     font-weight: 600;
   }
   .sp h2,
+  .sp h3,
   .sp p,
   .sp ul {
     margin: 0;
@@ -454,6 +503,153 @@
       grid-template-columns: minmax(0, 12rem) auto minmax(0, 1fr);
       align-items: center;
       gap: 16px;
+    }
+  }
+
+  /* The states share one place as tall as the tallest, and the chosen one shows (DESIGN.md, "A concept's specimen is
+     operated") */
+  .sp .shown {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sp .shown > .choice-pane {
+    grid-area: 1 / 1;
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    visibility: hidden;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sp:has(#outline-top:checked) .choice-pane.is-outline-top,
+  .sp:has(#outline-menu:checked) .choice-pane.is-outline-menu,
+  .sp:has(#outline-left:checked) .choice-pane.is-outline-left,
+  .sp:has(#outline-tabs:checked) .choice-pane.is-outline-tabs {
+    visibility: visible;
+  }
+
+  .sp fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .sp legend {
+    margin-bottom: 8px;
+    padding: 0;
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+
+  /* A choice the reader presses: a chip that draws a hidden radio (DESIGN.md, "A concept's specimen is operated").
+     The input covers its chip and takes no press of its own, so the chip is what a mouse, a finger and the keyboard's
+     focus ring meet. */
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    clip: auto;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp .picks {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .sp .pick {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 0;
+    box-shadow: inset 0 0 0 1px #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  @media (hover: hover) {
+    .sp .pick:hover {
+      box-shadow: inset 0 0 0 1px #b3b3b3;
+      background: #2c2c2c;
+    }
+  }
+  .sp .pick:has(input:checked) {
+    box-shadow: inset 0 0 0 1px #8fb4ff;
+    background: #16243d;
+    color: #ffffff;
+  }
+  /* The dot is drawn on every chip, an empty ring at rest and a filled one on the chosen chip, so that a press changes no chip's width or place */
+  .sp .pick::before {
+    content: '';
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border: 2px solid #7a7a7a;
+    border-radius: 50%;
+  }
+  .sp .pick:has(input:checked)::before {
+    border-color: #8fb4ff;
+    background: #8fb4ff;
+  }
+  .sp .pick:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  /* A set of equal choices stands in one row where its row holds the whole row, and in one column below that: the
+     basis is huge under one row of the chips as the widest engine lays it out, and 2px, and nothing from it on
+     (DESIGN.md, "A set of equal choices or equal cards stands in one row or in one column"). */
+  .sp .picks > label.pick {
+    flex: 0 1 calc((var(--one-row) - 100%) * 999);
+    min-width: max-content;
+    justify-content: flex-start;
+  }
+  .sp .picks.outlines {
+    --one-row: 512px;
+  }
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover one shade lighter, also on a lit chip, a
+     press a shade darker, after the hover, and an ease over 150ms where motion is welcome. */
+  @media (hover: hover) {
+    .sp label.pick:has(input:checked):hover {
+      filter: brightness(1.12);
+    }
+  }
+  .sp label.pick:active,
+  .sp label.pick:has(input:checked):active {
+    filter: brightness(0.82);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp label.pick {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        box-shadow 150ms ease-out,
+        color 150ms ease-out;
     }
   }
 </style>

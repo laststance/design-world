@@ -1,17 +1,20 @@
 - main:
-  - heading "1, 2 and 3 stacked layers at 50 percent" [level=2]
-  - figure "1 layer alpha 0.5":
-    - 'img "One blue layer at 50 percent over a checkerboard: the checkerboard shows clearly"'
+  - heading "Stacked layers at 50 percent" [level=2]
+  - group "Layers stacked":
+    - text: Layers stacked
+    - radio "1 layer"
     - text: 1 layer
-    - code: alpha 0.5
-  - figure "2 layers alpha 0.75":
-    - 'img "Two blue layers at 50 percent each over a checkerboard: the checkerboard shows faintly"'
+    - radio "2 layers" [checked]
     - text: 2 layers
-    - code: alpha 0.75
-  - figure "3 layers alpha 0.875":
-    - 'img "Three blue layers at 50 percent each over a checkerboard: the checkerboard barely shows"'
+    - radio "3 layers"
     - text: 3 layers
-    - code: alpha 0.875
+    - radio "4 layers"
+    - text: 4 layers
+  - figure "2 layers alpha 0.75":
+    - 'img "Blue layers at 50 percent each, as many as chosen, over a checkerboard: the more layers, the less the checkerboard shows"'
+    - status:
+      - text: 2 layers
+      - code: alpha 0.75
   - paragraph: Each new 50 percent layer covers half of the gap that is still left, so the alpha climbs 0.5, 0.75, 0.875, then 0.9375 and about 0.97 for the fifth. It creeps towards 1, and no number of layers reaches it.
   - heading "Overlap counts, side by side" [level=2]
   - img "Three square blue layers at 50 percent, each moved down and to the right of the one before, so that the corner is covered once, then twice, then three times. The labels read 0.5, 0.75 and 0.875.": 0.5 0.75 0.875

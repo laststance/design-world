@@ -2,13 +2,15 @@
   - paragraph:
     - text: "Your window now:"
     - strong: wide, 1024 px or more
-  - heading "at 1280 px" [level=2]
-  - paragraph: Your window matches this frame
-  - paragraph: "@media (min-width: 1024px)"
-  - paragraph: "This rule matches: three columns."
-  - heading "at 768 px" [level=2]
-  - paragraph: "@media (min-width: 600px)"
-  - paragraph: "Only this rule matches: the menu moves on top and two columns remain."
-  - heading "at 390 px" [level=2]
+  - 'heading "Try it: the frame''s width" [level=2]'
+  - group "Width of the frame":
+    - text: Width of the frame
+    - radio "1280 px"
+    - text: 1280 px
+    - radio "768 px"
+    - text: 768 px
+    - radio "390 px" [checked]
+    - text: 390 px
+  - heading "at 390 px" [level=3]
   - paragraph: no min-width rule matches
   - paragraph: "Only the base rules apply: one column."

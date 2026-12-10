@@ -1,19 +1,18 @@
 - main:
-  - 'heading "No clamp: the whole text" [level=2]'
+  - 'heading "Try it: clamp the text" [level=2]'
+  - group "Lines shown":
+    - text: Lines shown
+    - radio "All" [checked]
+    - text: All
+    - radio "1"
+    - text: "1"
+    - radio "2"
+    - text: "2"
+    - radio "3"
+    - text: "3"
+  - 'heading "No clamp: the whole text" [level=3]'
   - paragraph: "Field notes from a week of small repairs: a hinge that no longer squeaks, a drawer that closes on the first push, and a window latch rebuilt from parts that were already in the box. Nothing here is dramatic, which is the point, and most of it took less than an hour."
   - paragraph: The block is as tall as its text, so in a list or a grid every item has its own height.
-  - heading "Clamped to 1 line" [level=2]
-  - paragraph: "Field notes from a week of small repairs: a hinge that no longer squeaks, a drawer that closes on the first push, and a window latch rebuilt from parts that were already in the box. Nothing here is dramatic, which is the point, and most of it took less than an hour."
-  - paragraph:
-    - text: One line and an ellipsis. For this case alone
-    - code: text-overflow
-    - text: also works, but it needs the text held on one line first.
-  - heading "Clamped to 2 lines" [level=2]
-  - paragraph: "Field notes from a week of small repairs: a hinge that no longer squeaks, a drawer that closes on the first push, and a window latch rebuilt from parts that were already in the box. Nothing here is dramatic, which is the point, and most of it took less than an hour."
-  - paragraph: The text wraps as usual and is cut after the second line. The ellipsis lands wherever that line ends.
-  - heading "Clamped to 3 lines" [level=2]
-  - paragraph: "Field notes from a week of small repairs: a hinge that no longer squeaks, a drawer that closes on the first push, and a window latch rebuilt from parts that were already in the box. Nothing here is dramatic, which is the point, and most of it took less than an hour."
-  - paragraph: Three lines is the usual cap for a card description. A text that is shorter than the cap is left alone.
   - heading "Cut by characters or by lines" [level=2]
   - paragraph: Cut at 88 characters, in a wide and a narrow card
   - paragraph: "Field notes from a week of small repairs: a hinge that no longer squeaks, a drawer that…"
