@@ -1,6 +1,6 @@
 ---
 title: 'Busy state'
-description: 'A busy state marks a region as still loading, with aria-busy set to true, so that assistive technology waits for the finished result instead of reading each row as it streams in.'
+description: 'A busy state is aria-busy set to true on a region still loading, so assistive technology holds its announcements until the content is complete, rather than speaking each row as it arrives.'
 type: term
 mode: wide
 area: accessibility
@@ -55,18 +55,18 @@ describedAsJa:
   - 結果が確定するまで音声を待たせる
 notTheSameAs:
   - entry: atomic-live-region
-    difference: 'atomic decides how much of a live region is read when something changes; busy decides whether it is read yet at all'
+    difference: 'atomic decides how much of a live region is read when something changes; busy holds back any reading of it until the content is done'
   - entry: spinner
     difference: 'a spinner shows the reader that work is going on; busy silences the region and tells nobody, so it needs a status message beside it'
   - entry: skeleton
     difference: 'a skeleton is the placeholder the eye sees while content loads; the busy state is what assistive technology is told about the region'
-usedFor: 'Search results, feeds, dashboards and tables that arrive in chunks use it. It is set on the container about to change, before the first row is written, and taken down in the same code path that finishes the update, the error path included. A region left busy is a region gone silent, so no error inside it is spoken, and a status message outside it still has to say that work is going on.'
+usedFor: 'Search results, feeds, dashboards and tables that arrive in chunks use it. It is set on the container about to change, before the first row is written, and taken down by the code that completes the update, on its error path as well. A region left busy is a region gone silent, so no error inside it is spoken, and a status message outside it still has to say that work is going on.'
 checks:
   - 'aria-busy is set to true on the container that is about to change, and not on the page, before the first row is written.'
-  - 'It is taken down in the same code path that finishes the update, including the error path, and on a timeout if the request can hang.'
+  - 'It is removed by every branch that ends the update, the error branch included, and after a timeout if the request can hang.'
   - 'A status message outside the region says that work is going on and how it ended, because busy silences speech and produces none.'
   - 'With the flag, a screen reader reads the list once when it is finished, and without it reads a fragment for each chunk.'
-  - 'The flag marks the writing of the region, and is not used to say that content is stale, unavailable or switched off.'
+  - 'The flag marks the writing of the region, and is not used to say that content is stale, cannot be reached or is switched off.'
 read:
   - title: 'Busy state'
     url: 'https://vocab.design/busy-state'

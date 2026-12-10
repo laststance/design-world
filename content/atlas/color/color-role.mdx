@@ -1,6 +1,6 @@
 ---
 title: 'Color role'
-description: 'A colour role is a named job in the interface, such as surface, outline or on-primary, that components style themselves against instead of reaching for a value from the palette.'
+description: 'A colour role is the name of a job on screen, such as surface, outline or on-primary, which a component asks for in place of a palette value.'
 type: term
 mode: wide
 area: color
@@ -13,7 +13,7 @@ namesJa:
     url: 'https://developer.android.com/develop/ui/compose/designsystems/material3?hl=ja'
 describedAs:
   - 'a label such as surface or on-primary that says what a colour is for and not which colour it is'
-  - 'the reason one card can be shown in a light theme, a dark theme and a high contrast theme without being edited'
+  - 'the reason one card can be shown in light, dark and high contrast themes without being edited'
   - 'the names a design system gives to the backgrounds, outlines and text colours of a screen'
   - 'a short list of jobs such as primary, outline and error that every component picks its colours from'
   - 'the difference between asking for the page background and asking for one particular white'
@@ -60,7 +60,7 @@ notTheSameAs:
     difference: 'any named colour value in the chain, where a role is the tier whose name states a job and which components read'
   - entry: color-palette
     difference: 'the answer to which colours exist, where the roles answer what each of them is for'
-usedFor: 'Design systems use roles so that a component is written once and drawn in any scheme: light, dark, high contrast or a tenant brand. A palette answers which colours exist, and the roles answer what each is for, with pairs such as surface and on-surface that are built to keep their contrast. The set stays small enough to hold in the head, and genuine one-offs stay one-offs.'
+usedFor: 'Design systems use roles so that a component is written once and drawn in any scheme: light, dark, high contrast or a tenant brand. A palette answers which colours exist, and the roles answer what each is for, with pairs such as surface and on-surface that are built to keep their contrast. The set stays small enough to hold in the head, and a true one-off is left as a one-off.'
 checks:
   - 'A component names roles such as surface and on-surface and contains no palette value or hex code.'
   - 'Switching the scheme changes the values behind the roles and needs no edit to any component.'
@@ -72,7 +72,7 @@ read:
     url: 'https://vocab.design/color-role'
     publisher: 'vocab.design'
     kind: 'Glossary'
-    lookFor: 'the heading "Color role" with the other names "semantic token", "color slot" and "role token", the test of whether a name is a role, and the failure of a vocabulary that is a palette wearing a costume'
+    lookFor: 'the heading "Color role" with the other names "semantic token", "color slot" and "role token", the way to tell a role''s name from a colour''s name, and the fault of role names that are only palette names renamed'
   - title: 'Color roles'
     url: 'https://m3.material.io/styles/color/roles'
     publisher: 'Material Design 3'
@@ -100,10 +100,10 @@ search:
     - can
     - shown
     - light
-    - theme
     - dark
     - high
     - contrast
+    - themes
     - without
     - being
     - edited
@@ -173,7 +173,6 @@ search:
     - function
     - hue
     - container
-    - themes
     - swapping
     - slots
     - asks

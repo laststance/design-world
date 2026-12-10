@@ -17,6 +17,7 @@ import {
   PINNED_ACTION_CLASS,
   PINNED_FIELD_CLASS,
 } from './class-names.ts'
+import { FIELDS } from './filter-fields.ts'
 import { LoadingRows, NO_RESULTS_TEXT, Notice } from './SearchResults.tsx'
 
 /** What {@link SampleField} draws. */
@@ -25,7 +26,7 @@ interface SampleFieldProps {
   readonly id: string
   /** The state the field is pinned in: a key of {@link PINNED_FIELD_CLASS}. */
   readonly pinned: keyof typeof PINNED_FIELD_CLASS
-  /** What the field holds; the example in grey when it is empty. */
+  /** What the field holds; the first field's hint in grey when it is empty. */
   readonly value: string
 }
 
@@ -43,9 +44,9 @@ function SampleField({ id, pinned, value }: SampleFieldProps): ReactElement {
       data-invalid={pinned === 'invalid' ? '' : undefined}
       data-sample={id}
     >
-      {/* The example of an empty field is grey, as the browser draws a placeholder, and the field's own text colour stays */}
+      {/* The hint of an empty field is grey, as the browser draws a placeholder, and the field's own text colour stays */}
       <span className={value === '' ? 'text-neutral-400' : undefined}>
-        {value === '' ? 'design system' : value}
+        {value === '' ? FIELDS[0].example : value}
       </span>
     </span>
   )
@@ -89,7 +90,7 @@ const NAMED_STATES: readonly NamedState[] = [
     id: 'rest',
     name: 'Rest',
     description:
-      'A field with nothing in it shows its example in grey. With every field empty the results rest and say how to start.',
+      'A field with nothing in it shows a hint in grey, an example after "e.g.", so that it never reads as a value. With every field empty the results rest and say how to start.',
     sample: <SampleField id="rest" pinned="rest" value="" />,
   },
   {

@@ -1411,6 +1411,85 @@ for (const { width, height } of [
   })
 }
 
+test('the right edge of the grid fades while columns lie past it, in the stage window of 1024 px and at 390 px, a column the keyboard brings in stops clear of the fade, and the fade is gone at the end of the grid', async ({
+  page,
+}) => {
+  // Arrange
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.setViewportSize({ width: 1024, height: 576 })
+  await openGrid(page)
+  const fade = page.locator('[data-edge-fade]')
+  const placeOfTheFade = async (): Promise<Record<string, number> | null> =>
+    page.evaluate(() => {
+      const grid = document.querySelector('[role="grid"]')
+      const edgeFade = document.querySelector('[data-edge-fade]')
+      // Both are in the page once the specimen runs: a missing one fails the comparison below
+      if (grid === null || edgeFade === null) {
+        return null
+      }
+      const gridBox = grid.getBoundingClientRect()
+      const fadeBox = edgeFade.getBoundingClientRect()
+      return {
+        width: Math.round(fadeBox.width),
+        fromTheRightEdge: Math.round(
+          gridBox.left + grid.clientLeft + grid.clientWidth - fadeBox.right,
+        ),
+        fromTheTop: Math.round(fadeBox.top - gridBox.top - grid.clientTop),
+        shorterThanTheGrid: Math.round(grid.clientHeight - fadeBox.height),
+      }
+    })
+  const shelfFromTheRightEdge = async (): Promise<number> =>
+    page.evaluate(() => {
+      const grid = document.querySelector('[role="grid"]')
+      const shelf = document.querySelector(
+        '[data-cell][data-row-id="PT-0001"][data-column-id="shelf"]',
+      )
+      // Both are in the page once the specimen runs
+      if (grid === null || shelf === null) {
+        return -1
+      }
+      const gridBox = grid.getBoundingClientRect()
+      return Math.round(
+        gridBox.left +
+          grid.clientLeft +
+          grid.clientWidth -
+          shelf.getBoundingClientRect().right,
+      )
+    })
+
+  // Act
+  await expect(fade).toHaveCSS('opacity', '1')
+  const atRest = await placeOfTheFade()
+  await cellOf(page, 'PT-0001', 'item').focus()
+  // Six steps to the right, from the pinned Item to Shelf, the last column before Note
+  for (let press = 0; press < 6; press++) {
+    await page.keyboard.press('ArrowRight')
+  }
+  await expect(cellOf(page, 'PT-0001', 'shelf')).toBeFocused()
+  const shelfGap = await shelfFromTheRightEdge()
+  const isShownBesideShelf = await fade.evaluate(
+    (element) => getComputedStyle(element).opacity === '1',
+  )
+  await page.keyboard.press('ArrowRight')
+  await expect(cellOf(page, 'PT-0001', 'note')).toBeFocused()
+  await expect(fade).toHaveCSS('opacity', '0')
+  await page.setViewportSize({ width: 390, height: 844 })
+  await gridOf(page).evaluate((element) => {
+    element.scrollLeft = 0
+  })
+
+  // Assert
+  expect(atRest).toEqual({
+    width: 40,
+    fromTheRightEdge: 0,
+    fromTheTop: 0,
+    shorterThanTheGrid: 0,
+  })
+  expect(shelfGap).toBe(40)
+  expect(isShownBesideShelf).toBe(true)
+  await expect(fade).toHaveCSS('opacity', '1')
+})
+
 test('at 390 px the grid scrolls sideways inside itself with its header and pinned columns in place, and the page does not move', async ({
   page,
 }) => {

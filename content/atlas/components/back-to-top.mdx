@@ -1,6 +1,6 @@
 ---
 title: 'Back-to-top'
-description: 'A back-to-top control is a button that appears after the reader has scrolled a fair distance and returns them to the top of the page or the scroll area in one press.'
+description: 'A back-to-top control is a button, often in a corner, that shows up once a long page has been scrolled down and jumps back to the start of the page or of its scroll area when pressed.'
 type: term
 mode: wide
 area: components
@@ -60,7 +60,7 @@ notTheSameAs:
     difference: 'is the general control; a back-to-top control is one button with one job, which appears only after a long scroll'
   - entry: floating-action-button
     difference: "the app's main action, shown all the time; the back-to-top button only shows up once the page has been scrolled far, and its one job is to return to the top"
-usedFor: 'Long articles, documentation pages, feeds and shop listings use it to spare a long trip back up: on a phone there is no Home key and the header has usually scrolled away. It shows only after about one screen of scrolling, since the top is still in view before that, and one press returns to the start with focus moved there. It sits in a corner, clear of the text and of the content a thumb needs.'
+usedFor: 'Long articles, documentation, feeds and shop listings offer it so the title and the navigation of the page are one press away again. It helps most on a phone, where getting back up a long page by hand takes many swipes. It waits until the top has left the screen, puts focus at the start of the content when pressed, and stays in a corner clear of the text and of other floating buttons.'
 checks:
   - 'The button is not on the page before about one screen of scrolling, so that Tab never lands on a control nobody can see.'
   - 'Its accessible name is Back to top, and its target is at least 44 by 44 px.'

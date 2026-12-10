@@ -59,7 +59,7 @@ test('the specimen route is the page under pages/_specimens/ that the integratio
   expect(written).toBe('pages/_specimens/[id].astro')
 })
 
-test('a build leaves the tests, the scripts, the test files, the documents at the root, the modules of the code rules, the inventory of names, the hashes of the runs of NameThatUI pages, the version files of the reviews and the folder of the agents out of its styles, and nothing of specimens/, which every build shows', () => {
+test('a build leaves the tests, the scripts, the test files, the documents at the root, the modules of the code rules, the inventory of names, the hashes of the runs of NameThatUI and vocab.design pages, the version files of the reviews and the folder of the agents out of its styles, and nothing of specimens/, which every build shows', () => {
   // Arrange
   const projectRoot = '/project'
 
@@ -83,6 +83,7 @@ test('a build leaves the tests, the scripts, the test files, the documents at th
     '/project/code-rules-worker.ts',
     '/project/lib/inventory.json',
     '/project/lib/namethatui-runs.json',
+    '/project/lib/vocab-design-runs.json',
     '/project/reviews',
     '/project/.claude',
   ])
@@ -146,6 +147,7 @@ test("the paths a build leaves out, given to the transform, end Blume's style sh
       '@source not "/project/code-rules-worker.ts";',
       '@source not "/project/lib/inventory.json";',
       '@source not "/project/lib/namethatui-runs.json";',
+      '@source not "/project/lib/vocab-design-runs.json";',
       '@source not "/project/reviews";',
       '@source not "/project/.claude";',
       '',

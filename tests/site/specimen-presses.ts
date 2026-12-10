@@ -3,8 +3,8 @@ import type { Page } from '@playwright/test'
 /**
  * The reads of what a press does to a specimen page (`DESIGN.md`, "Specimens", the rules "A link that leads inside a
  * specimen does not scroll the page" and "A press moves nothing under the pointer"). {@link readPresses} presses each
- * shown link to a place of the page, or each shown control, the way a reader does (a mouse at a laptop's width, a finger
- * at a phone's), and says which presses threw the thing pressed away from under the pointer, scrolled the window, or
+ * shown link to a place of the page, or each shown control (a check box or radio that its label draws is pressed through
+ * that label), the way a reader does (a mouse at a laptop's width, a finger at a phone's), and says which presses threw the thing pressed away from under the pointer, scrolled the window, or
  * left another control that takes something away under the pointer.
  *
  * The reads that run in the browser are small function declarations that use nothing outside themselves but one
@@ -169,11 +169,31 @@ function controlSelector(): string {
 }
 
 /**
+ * Says what a reader presses for a control: the control itself where it is drawn, or the label that draws it. A check box
+ * or a radio that a static specimen hides (`.sp input.vh`: an input at no opacity over its label, which takes no pointer)
+ * is drawn by its label, a chip or a pill, and a reader presses that label; the press reads it, so that a chip whose
+ * press moves it from under the pointer is found (the CSS grid specimen's Filter chips, `pr566-dr-101`).
+ *
+ * @param element - A link, or a control of {@link controlSelector}.
+ * @returns The link or the control, the shown label that stands for a hidden input, or none when neither is drawn.
+ */
+function pressTargetOf(element: Element): Element | null {
+  // A control drawn where a reader can reach it is pressed itself
+  if (isShownForPress(element)) {
+    return element
+  }
+  const label =
+    element instanceof HTMLInputElement ? (element.labels?.[0] ?? null) : null
+  // A hidden input's label is pressed in its place, when the label itself is drawn
+  return label !== null && isShownForPress(label) ? label : null
+}
+
+/**
  * Marks each shown link to a place of the page (or each shown control) with its number, so that a press that takes one
- * away or adds one leaves the others where they were counted. A link that says its scroll is the subject
- * (`data-scrolls-by-design` with its reason, on the link or the control itself; a mark on a box above it exempts nothing)
- * is left out, and so is a control that
- * the browser disables: it takes no press.
+ * away or adds one leaves the others where they were counted. A control that its label draws is marked by that label
+ * ({@link pressTargetOf}). A link that says its scroll is the subject (`data-scrolls-by-design` with its reason, on the
+ * link or the control itself; a mark on a box above it exempts nothing) is left out, and so is a control that the browser
+ * disables: it takes no press.
  *
  * It marks the document too, so that a press that loads another one is told from one that does not.
  *
@@ -182,23 +202,31 @@ function controlSelector(): string {
  */
 function tagForPress(kind: PressKind): number {
   document.documentElement.setAttribute('data-press-read-page', '')
-  const found = Array.from(
+  const candidates = Array.from(
     document.querySelectorAll(
       kind === 'links' ? 'a[href^="#"]' : controlSelector(),
     ),
   ).filter(
     (element) =>
-      isShownForPress(element) &&
       !element.matches(':disabled') &&
       !element.matches(
         '[data-scrolls-by-design]:not([data-scrolls-by-design=""])',
       ),
   )
+  const found = new Set<Element>()
+  // Each one is pressed where a reader presses it: itself, or the label that draws it (a link is never an input)
+  for (const element of candidates) {
+    const target = pressTargetOf(element)
+    // A control that nothing on the screen stands for takes no press
+    if (target !== null) {
+      found.add(target)
+    }
+  }
   // Each one carries its place in the list, which no press of another can change
-  found.forEach((element, index) => {
+  Array.from(found).forEach((element, index) => {
     element.setAttribute('data-press-read', String(index))
   })
-  return found.length
+  return found.size
 }
 
 /**
@@ -358,7 +386,75 @@ function whyNotPressable(
 }
 
 /**
+ * Gives the check box or radio that a marked control is, or that the label marked in its place draws: the choice a press
+ * of it changes.
+ *
+ * @param control - A marked control.
+ * @returns The input of the choice, or none for a control that is no check box or radio.
+ */
+function choiceOf(control: Element): HTMLInputElement | null {
+  const input = control instanceof HTMLLabelElement ? control.control : control
+  return input instanceof HTMLInputElement &&
+    (input.type === 'radio' || input.type === 'checkbox')
+    ? input
+    : null
+}
+
+/**
+ * Notes the choice that a press is about to change, so that {@link restoreChoice} puts it back once the press is read:
+ * the radio of the group that is chosen now, or the check box with its state, takes `data-press-restore`. A choice's
+ * press is then judged on the page with the choices it arrived with, never on the choices of the presses before it: the
+ * CSS grid specimen's Filter chips moved 72px from its first three columns, and no row at all after the read had pressed
+ * its six-column chip (`pr566-dr-101`).
+ *
+ * @param control - The marked control about to be pressed.
+ */
+function noteChoice(control: Element): void {
+  const input = choiceOf(control)
+  // A control that is no choice has nothing to put back
+  if (input === null) {
+    return
+  }
+  // A check box keeps its own state
+  if (input.type === 'checkbox') {
+    input.setAttribute('data-press-restore', String(input.checked))
+    return
+  }
+  const group =
+    input.name === ''
+      ? [input]
+      : Array.from(
+          (input.form ?? document).querySelectorAll(
+            `input[type="radio"][name="${CSS.escape(input.name)}"]`,
+          ),
+        )
+  // The radio of the group that is chosen now is chosen again after the press
+  group
+    .find((radio) => radio instanceof HTMLInputElement && radio.checked)
+    ?.setAttribute('data-press-restore', 'true')
+}
+
+/**
+ * Puts back the choice that {@link noteChoice} noted, by a click in the page: the radio chosen before is chosen again,
+ * and a check box takes its state again.
+ *
+ * @returns Nothing, once the inputs are clicked.
+ */
+function restoreChoice(): void {
+  // Each noted input, once
+  for (const input of document.querySelectorAll('[data-press-restore]')) {
+    const wasChecked = input.getAttribute('data-press-restore') === 'true'
+    input.removeAttribute('data-press-restore')
+    // Only a choice that the press changed is clicked back
+    if (input instanceof HTMLInputElement && input.checked !== wasChecked) {
+      input.click()
+    }
+  }
+}
+
+/**
  * Scrolls a marked control to the middle of the window, as a reader brings a control to hand, and says where to press.
+ * A choice that the press will change is noted ({@link noteChoice}).
  *
  * It says why not when the control cannot be pressed now: an earlier press took it away, it lies under a layer, or it
  * lies outside the window although it has been scrolled to the middle (a scroller that cannot take it there).
@@ -388,6 +484,7 @@ async function prepareToPress(index: number): Promise<Prepared> {
   if (why !== null) {
     return { state: 'left', why }
   }
+  noteChoice(control)
   return {
     state: 'ready',
     pointLeftPx,
@@ -536,6 +633,7 @@ const PAGE_FUNCTIONS: readonly ((...args: never[]) => unknown)[] = [
   pressDescription,
   isShownForPress,
   controlSelector,
+  pressTargetOf,
   tagForPress,
   gateFieldsOf,
   frames,
@@ -544,6 +642,9 @@ const PAGE_FUNCTIONS: readonly ((...args: never[]) => unknown)[] = [
   isTheControlAt,
   isInsideWindow,
   whyNotPressable,
+  choiceOf,
+  noteChoice,
+  restoreChoice,
   prepareToPress,
   isDestructiveName,
   isInsideBox,
@@ -714,7 +815,7 @@ function faultsOfPress(
 
 /**
  * Presses one marked control: brings it to the middle of the window, makes the press, reads the page once it has had
- * {@link SETTLE_MS}, and says what the press did.
+ * {@link SETTLE_MS}, puts back a choice that the press changed ({@link restoreChoice}), and says what the press did.
  *
  * @param page - The browser's page.
  * @param kind - The links or the controls.
@@ -746,6 +847,7 @@ async function pressOne(
     return { state: 'pressed', faults: [], isNavigated: true }
   }
   const hasGone = await inPage<boolean>(page, hasLeft, [index])
+  await inPage<undefined>(page, restoreChoice, [])
   return {
     state: 'pressed',
     faults: faultsOfPress(kind, prepared, answered, hasGone),

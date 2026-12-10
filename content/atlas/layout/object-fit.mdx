@@ -1,6 +1,6 @@
 ---
 title: 'Object fit'
-description: 'Object fit is the choice, made for an image or video in a box of another shape, between distorting it to the box, keeping all of it with empty space left over, or filling the box and cropping what overflows.'
+description: 'Object fit is the choice, for an image or video in a box of another shape, between stretching it to the box, keeping all of it with space left over, or filling the box and cropping the overflow.'
 type: term
 mode: wide
 area: layout
@@ -54,7 +54,7 @@ notTheSameAs:
     difference: 'gives the box its shape and reserves its space before the media arrives; object fit says what the media does inside a box that already has its size'
   - entry: responsive-images
     difference: 'chooses which file the browser loads for the screen; object fit only changes how the loaded picture sits in its box'
-usedFor: 'Avatars, card headers, product thumbnails and galleries put pictures of many shapes into slots of one shape. Object fit says what the picture gives up: cover fills the slot and crops the edges, contain keeps the whole picture and leaves bands. It is a content decision, because cropping a landscape costs nothing while cropping a chart removes the point of it.'
+usedFor: 'Avatars, card headers, product thumbnails and galleries put pictures of many shapes into slots of one shape. Object fit says what the picture gives up: cover fills the slot and crops the edges, contain shows all of the picture and leaves bands. It is a content decision, because cropping a landscape costs nothing while cropping a chart removes the point of it.'
 checks:
   - 'No picture in a fixed slot is stretched: a circle in the source is still a circle on the page.'
   - 'Where a picture is cropped, the part that has to survive, such as a face or a product, is still inside the box, and its position is set whenever the centre would lose it.'

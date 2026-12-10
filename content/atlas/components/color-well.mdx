@@ -1,6 +1,6 @@
 ---
 title: 'Color well'
-description: 'A colour well is a small control painted with the colour it currently holds, which opens a colour picker when pressed and repaints itself as the picked colour changes.'
+description: 'A colour well is a small control painted with the colour it currently holds; pressing it brings up a colour picker, and it repaints itself as the picked colour changes.'
 type: term
 mode: wide
 area: components
@@ -61,7 +61,7 @@ notTheSameAs:
 usedFor: 'Design tools, editors and settings panels put a colour well beside a label such as Fill, Text or Accent. It shows the value in force at a glance and keeps the large picker out of the way until it is needed. Many apps pair the well with a field for the hex code, and the two stay in step. The well is only the trigger, while the picker holds the palette and the eyedropper.'
 checks:
   - 'The well shows the current colour and repaints as the colour is dragged in the picker, before the picker closes.'
-  - 'The well has an outline, so a white or very pale colour is still visible against its surface.'
+  - 'The well has an outline, so that white or a very light colour still stands out from its surface.'
   - 'Its accessible name says what the colour sets, such as Fill colour, and the current value is exposed as its value.'
   - 'A transparent value is drawn over a checkerboard, not over a plain grey.'
   - 'The well can be reached and opened with the keyboard, and a ring shows when it has focus.'
@@ -75,7 +75,7 @@ read:
     url: 'https://vocab.design/color-well'
     publisher: 'vocab.design'
     kind: 'Glossary'
-    lookFor: 'the heading "Color well" and the line "also called color swatch button (community), colour chip (community), color field (polaris)"'
+    lookFor: 'the heading "Color well" and its list of other names, among them "colour chip" and "color field", the name Polaris uses'
   - title: '<input type="color">'
     url: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input/color'
     publisher: 'MDN Web Docs'

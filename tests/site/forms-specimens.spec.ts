@@ -435,8 +435,8 @@ test.describe('the inline edit, Project details', () => {
     // Assert
     const button = row.getByRole('button', { name: /Harbour Cup regatta/ })
     await expect(button).toBeFocused()
-    await expect(row.locator('[data-row-status]')).toHaveText(
-      'Edit cancelled. The project name is unchanged.',
+    await expect(row.getByRole('status')).toHaveText(
+      'Edit cancelled. Nothing changed.',
     )
   })
 
@@ -457,7 +457,7 @@ test.describe('the inline edit, Project details', () => {
     await page.keyboard.press('Enter')
 
     // Assert
-    await expect(row.locator('[data-row-status]')).toHaveText('Saving…')
+    await expect(row.getByRole('status')).toHaveText('Saving…')
     await expect(row.getByRole('textbox')).toHaveAttribute('readonly', '')
     const savedValue = row.getByRole('button', { name: /Harbour Cup 2027/ })
     await expect(savedValue.getByText('Saved')).toBeVisible()

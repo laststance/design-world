@@ -1,6 +1,6 @@
 ---
 title: 'Button group'
-description: 'A button group sets a few related buttons flush against each other, with shared edges and rounded outer corners only, so that they read as one unit of actions on the same thing.'
+description: 'A button group sets a few related buttons flush against each other, with shared edges and rounded outer corners only, so that the eye takes them as one set of actions on the same thing.'
 type: term
 mode: wide
 area: components
@@ -55,18 +55,18 @@ describedAsJa:
   - 隣との間隔がゼロ
 notTheSameAs:
   - entry: segmented-control
-    difference: 'always has exactly one segment selected and reports a choice; a button group holds no state and each button just acts'
+    difference: 'keeps exactly one segment on and so holds a choice; in a button group no button keeps a state and each one just acts'
   - entry: toggle-group
-    difference: 'joined buttons that each stay pressed after the press; in a button group nothing stays pressed once the press ends'
+    difference: 'a row of toggle buttons, each staying pressed or unpressed after a press; in a button group nothing stays pressed once the press ends'
   - entry: toolbar
-    difference: 'takes one Tab stop for the whole set and moves between members with the arrow keys; the buttons of a group keep a Tab stop each'
+    difference: 'shares one place in the Tab order, and the arrow keys move inside it; each button of a group is a Tab stop of its own'
   - entry: combo-button
     difference: 'one main action with an attached arrow that opens more actions; the buttons of a group are equals that sit side by side'
 usedFor: 'Toolbars, table headers and detail pages use a button group to collect a few actions that all work on the same object, such as Copy, Duplicate and Archive for one file. Setting the buttons flush makes the eye read one unit instead of three loose buttons, and it saves room. A destructive action stays apart from the joined row, because edges that touch make a slip cheap.'
 checks:
   - 'The buttons touch, share one edge between neighbours and round only the outer corners: the two ends of a row, or the top and bottom of a vertical group.'
   - 'Every member acts on the same object, and a destructive member stands apart from the joined row instead of sitting in the middle of it.'
-  - 'The group is a role="group" with an accessible name, and each member is a native button with its own Tab stop and its own accessible name.'
+  - 'The wrapper carries role="group" and an accessible name, and each member is a native button with its own Tab stop and its own accessible name.'
   - 'Members share one height, so a label that wraps stretches its neighbours instead of leaving a ragged edge, and each member is at least 44 by 44 px for a finger.'
   - 'The focus ring of the member in focus is drawn whole and above its neighbours, a disabled member keeps its place and edges while it is dimmed, and on a narrow stage the group stacks instead of running past the page.'
 read:

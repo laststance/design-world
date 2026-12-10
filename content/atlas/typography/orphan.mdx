@@ -1,6 +1,6 @@
 ---
 title: 'Orphan'
-description: 'An orphan is the first line of a paragraph left alone at the bottom of a column or page, while the rest of the paragraph carries on in the next one.'
+description: "An orphan is a paragraph's opening line stranded by itself at the end of a column or page, while everything after it continues in the next one."
 type: term
 mode: wide
 area: typography
@@ -11,9 +11,9 @@ namesJa:
   - name: オルファン
     url: 'https://developer.mozilla.org/ja/docs/Web/CSS/Reference/Properties/orphans'
 describedAs:
-  - 'a single line of a paragraph sitting by itself at the foot of a column, with the rest on the next one'
-  - 'the start of a paragraph that gets left behind at the bottom of a page'
-  - 'a heading that ends up at the bottom of a column with its text on the next column'
+  - 'a single line of a paragraph sitting by itself at the end of a column, with the rest on the next one'
+  - "the start of a paragraph that gets left behind at a page's bottom"
+  - "a heading that ends up at a column's bottom with its text on the next column"
   - 'a lonely opening line you read before having to turn to the next page'
   - 'a paragraph that is cut right after its first line by the edge of the column'
   - rule preventing a paragraph from breaking after a single row
@@ -22,10 +22,10 @@ describedAs:
   - print stylesheet keeping at least two rows together before the page ends
   - keeping a caption or table row from splitting across a column break
   - first line of a paragraph stranded at the bottom of a page
-  - widow's counterpart at the top of a column
+  - widow's counterpart at a column's top
   - lonely opening line before a page break
   - break-after and orphans property in print css
-  - stranded heading at the foot of a column
+  - stranded heading at a column's foot
   - typesetters' minimum of two lines
   - paragraph beginning that never gets company
   - pagination fix for long documents
@@ -52,12 +52,12 @@ describedAsJa:
   - ページの終わりの一行で、本当は次に属するもの
 notTheSameAs:
   - entry: widow
-    difference: 'the short last line of a paragraph stranded at the top of the next column; an orphan is the first line left at the bottom of the previous one'
+    difference: 'the short last line of a paragraph stranded at the top of the next column; an orphan is the first line, stranded at the foot of the column before'
 usedFor: 'Multi-column articles, printed pages and print style sheets break paragraphs wherever a column ends. A single line left at the foot reads as a mistake, and a heading left there promises text that is on the next page. Setting a minimum number of lines and tying headings to what follows lets the layout move the break by itself, which matters on screens where the window decides where columns end.'
 checks:
-  - 'No paragraph leaves fewer than two lines at the bottom of a column or page.'
+  - 'No paragraph leaves fewer than two lines before a column or page break.'
   - 'A heading is never the last thing in a column: it moves along with the paragraph that follows it.'
-  - 'A short block such as a caption, a figure or a table row is kept together and not split across the break.'
+  - 'A short block such as a caption, a table row or a figure is kept together and not split across the break.'
   - 'The fix is stated with a rule such as orphans, break-after or break-inside, not by editing the copy for one window size.'
   - 'The rule is written where columns or print pages exist, since it has no effect in a single scrolling column.'
 read:
@@ -88,7 +88,7 @@ search:
     - paragraph
     - sitting
     - itself
-    - foot
+    - end
     - column
     - rest
     - next
@@ -96,10 +96,11 @@ search:
     - start
     - gets
     - left
+    - page's
     - bottom
-    - page
     - heading
     - ends
+    - column's
     - text
     - lonely
     - opening
@@ -107,6 +108,7 @@ search:
     - read
     - having
     - turn
+    - page
     - cut
     - right
     - first
@@ -146,6 +148,7 @@ search:
     - orphans
     - property
     - css
+    - foot
     - typesetters
     - minimum
     - lines
@@ -156,7 +159,6 @@ search:
     - fix
     - long
     - documents
-    - end
     - belongs
     - 段落の最初の1行だけが段の下に残され、続きが次の段に送られたもの
     - ページの最下部にぽつんと取り残された、文章の書き出しの行

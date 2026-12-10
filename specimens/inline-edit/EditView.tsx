@@ -2,15 +2,12 @@ import { Input } from '@base-ui/react/input'
 import type { ReactElement } from 'react'
 
 import {
-  ERROR_ICON_CLASS,
-  FIELD_ERROR_CLASS,
   PRIMARY_BUTTON_CLASS,
   SECONDARY_BUTTON_CLASS,
   TEXT_CONTROL_CLASS,
 } from '../shared/form-class-names.ts'
-import { ErrorIcon, SpinnerIcon } from '../shared/form-icons.tsx'
-import { CloseIcon } from '../shared/overlay-icons.tsx'
-import { CheckIcon } from '../shared/popup-icons.tsx'
+import { SpinnerIcon } from '../shared/form-icons.tsx'
+import { CheckIcon, CrossMarkIcon } from '../shared/popup-icons.tsx'
 
 import {
   BUTTON_WORD_CLASS,
@@ -18,7 +15,6 @@ import {
   EDIT_BOX_CLASS,
   EDIT_BUTTONS_CLASS,
   EDIT_INPUT_CLASS,
-  SAVING_LINE_CLASS,
 } from './class-names.ts'
 import type { InlineEditControls } from './use-inline-edit.ts'
 
@@ -50,10 +46,11 @@ function keepInputFocused(event: { preventDefault: () => void }): void {
 /**
  * The edit view of a value: the input in the place of the text, with Save and Cancel beside it on the same line, so that
  * the row is as tall open as at rest and nothing under it moves (a phone shows the two by their marks, a check and a
- * cross, and names them in words to assistive technology). While the value is on
- * its way to the server the input is read-only, keeps the focus and says Saving, and the buttons are off. A value that is
- * not allowed shows an error line with an icon and marks the input invalid. The box is marked as the specimen's own
- * overlay while it is open, so that Escape closes the edit and does not leave the specimen.
+ * cross of one stroke, and names them in words to assistive technology). Nothing is drawn under the input: an error
+ * takes the place of the hint, and the row's status line says Saving. While the value is on its way to the server the
+ * input is read-only and keeps the focus, a spinner turns in Save where its check stands, and the buttons are off. A
+ * value that is not allowed marks the input invalid. The box is marked as the specimen's own overlay while it is open,
+ * so that Escape closes the edit and does not leave the specimen.
  *
  * {@link InlineEditRow} draws it while the row is open.
  *
@@ -81,34 +78,20 @@ export function EditView({
       data-specimen-overlay=""
       ref={edit.editBoxRef}
     >
-      <div className="grid gap-1.5">
-        <Input
-          aria-describedby={hasError ? errorId : hintId}
-          aria-invalid={hasError ? true : undefined}
-          aria-labelledby={labelId}
-          autoComplete="off"
-          className={`${TEXT_CONTROL_CLASS} ${EDIT_INPUT_CLASS}`}
-          data-invalid={hasError ? '' : undefined}
-          onBlur={edit.leaveInput}
-          onKeyDown={edit.pressKey}
-          onValueChange={edit.change}
-          readOnly={isSaving}
-          ref={edit.inputRef}
-          value={state.draft}
-        />
-        {hasError ? (
-          <p className={FIELD_ERROR_CLASS} id={errorId}>
-            <ErrorIcon className={ERROR_ICON_CLASS} />
-            <span>Error: {state.error}</span>
-          </p>
-        ) : null}
-        {isSaving ? (
-          <p className={SAVING_LINE_CLASS}>
-            <SpinnerIcon className="size-3.5" />
-            Saving…
-          </p>
-        ) : null}
-      </div>
+      <Input
+        aria-describedby={hasError ? errorId : hintId}
+        aria-invalid={hasError ? true : undefined}
+        aria-labelledby={labelId}
+        autoComplete="off"
+        className={`${TEXT_CONTROL_CLASS} ${EDIT_INPUT_CLASS}`}
+        data-invalid={hasError ? '' : undefined}
+        onBlur={edit.leaveInput}
+        onKeyDown={edit.pressKey}
+        onValueChange={edit.change}
+        readOnly={isSaving}
+        ref={edit.inputRef}
+        value={state.draft}
+      />
       <div className={EDIT_BUTTONS_CLASS}>
         <button
           className={PRIMARY_BUTTON_CLASS}
@@ -117,7 +100,12 @@ export function EditView({
           onMouseDown={keepInputFocused}
           type="button"
         >
-          <CheckIcon className="size-4" />
+          {/* A save on its way turns a spinner where the check stands, at the check's size, so Save keeps its width */}
+          {isSaving ? (
+            <SpinnerIcon className="size-4" />
+          ) : (
+            <CheckIcon className="size-4" />
+          )}
           <span className={BUTTON_WORD_CLASS}>Save</span>
         </button>
         <button
@@ -127,7 +115,7 @@ export function EditView({
           onMouseDown={keepInputFocused}
           type="button"
         >
-          <CloseIcon className={CANCEL_ICON_CLASS} />
+          <CrossMarkIcon className={CANCEL_ICON_CLASS} />
           <span className={BUTTON_WORD_CLASS}>Cancel</span>
         </button>
       </div>

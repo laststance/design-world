@@ -15,6 +15,9 @@ const PHONE = { width: 390, height: 844 }
 /** The lowest the stage's view may start on a phone, in px: 284px of it (a third of the window) is on the first screen. */
 const LATEST_VIEW_TOP_PX = 560
 
+/** The most lines an entry's definition takes on a phone: the measure bounds it to five (DESIGN.md, "The first screen"). */
+const MOST_DEFINITION_LINES = 5
+
 /** The most characters a line of running text has, spaces included. */
 const MOST_CHARACTERS_PER_LINE = 75
 
@@ -75,7 +78,7 @@ async function longestLines(
 
 // One test for each part of the entries, so that the parts run side by side
 for (const part of pagesInParts(entryStates().map(({ address }) => address))) {
-  test(`on a phone the stage's view of every entry starts at 560 px or above, so that a third of the window shows the specimen (${part.name})`, async ({
+  test(`on a phone the definition of every entry takes five lines at most and the stage's view starts at 560 px or above, so that a third of the window shows the specimen (${part.name})`, async ({
     browser,
   }) => {
     // Arrange
@@ -85,25 +88,44 @@ for (const part of pagesInParts(entryStates().map(({ address }) => address))) {
     })
     const page = await context.newPage()
     const tooLow: string[] = []
+    const tooLong: string[] = []
 
     // Act
     for (const address of part.addresses) {
       await page.goto(address)
-      const viewTop = await page.evaluate(() => {
+      const { viewTop, definitionLines } = await page.evaluate(() => {
         const view = document.querySelector('.stage-view')
-        return view === null
-          ? null
-          : Math.round(view.getBoundingClientRect().top + window.scrollY)
+        const definition = document.querySelector(
+          '#blume-content article > h1 + p',
+        )
+        return {
+          viewTop:
+            view === null
+              ? null
+              : Math.round(view.getBoundingClientRect().top + window.scrollY),
+          definitionLines:
+            definition === null
+              ? 0
+              : Math.round(
+                  definition.getBoundingClientRect().height /
+                    Number.parseFloat(getComputedStyle(definition).lineHeight),
+                ),
+        }
       })
       // An entry without a stage has no view to start high
       if (viewTop !== null && viewTop > LATEST_VIEW_TOP_PX) {
         tooLow.push(`${address} at ${String(viewTop)}`)
       }
+      // A definition past the bound pushes the stage down and reads as a paragraph, not a sentence
+      if (definitionLines > MOST_DEFINITION_LINES) {
+        tooLong.push(`${address} in ${String(definitionLines)} lines`)
+      }
     }
     await context.close()
 
     // Assert
-    expect(tooLow).toEqual([])
+    expect(tooLong, 'definitions over five lines').toEqual([])
+    expect(tooLow, 'stages whose view starts under 560 px').toEqual([])
   })
 }
 

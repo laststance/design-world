@@ -1,6 +1,6 @@
 ---
 title: 'Bounce'
-description: 'A bounce is motion that arrives, rebounds and arrives again in smaller and smaller amounts, and reads as an object landing on a surface.'
+description: 'A bounce is a motion that reaches its end, springs back from it and lands again, each rebound smaller than the one before, the way a dropped ball settles on a floor.'
 type: term
 mode: wide
 area: motion
@@ -57,7 +57,7 @@ notTheSameAs:
     difference: 'ease-out arrives once and slows to a stop; a bounce arrives, rebounds and arrives again'
   - entry: easing
     difference: 'easing is the general speed curve of a move; a bounce is one particular shape of it that a cubic Bezier cannot make'
-usedFor: 'A notification badge, a file that lands in its tray and a mascot in an onboarding screen use it, because they arrive rarely and are meant to be noticed. It suits nothing the reader waits for or sees many times, such as a menu or a validation message, since the change is finished at the first landing. It is made with keyframes or a linear() easing, kept under about 600 ms.'
+usedFor: 'A notification badge, a file that lands in its tray and an onboarding mascot use it, because they arrive rarely and are meant to be noticed. It suits nothing the reader waits for or sees many times, such as a menu or a validation message, since the change is already complete the first time it touches down. It is made with keyframes or a linear() easing, kept under about 600 ms.'
 checks:
   - 'The rebounds get smaller each time, and the whole motion stops within about 600 ms and two rebounds.'
   - 'The element never passes through the line it lands on: every rebound comes back from the same side.'
