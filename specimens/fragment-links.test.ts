@@ -517,12 +517,31 @@ test('puts the window back when the press has landed on a place that has a box, 
   })
 })
 
-test("puts the entry page that frames the specimen back where it stood, since a browser's jump inside the stage's frame scrolls it too", async () => {
-  // Arrange
+/** The entry page around the specimen in a test: its window, and the spy that sees every scroll asked of it. */
+interface FramingPage {
+  /** The window of the page that frames the specimen's. */
+  readonly framingWindow: Window
+  /** The spy of the page's `scrollTo`. */
+  readonly scrolls: ReturnType<typeof vi.spyOn>
+  /**
+   * Scrolls the page the way a browser does: it moves, and the scroll event comes.
+   *
+   * @param top - Where the page goes, in px from the top.
+   */
+  readonly scrollTo: (top: number) => void
+}
+
+/**
+ * Puts the specimen's window in a stage's frame on a second page, as the entry page holds it, for the length of one
+ * test: happy-dom frames nothing, so the specimen's window is given the frame.
+ *
+ * @param top - Where the entry page stands, in px from the top.
+ * @returns The entry page.
+ */
+function standInStageFrame(top: number): FramingPage {
   const framingWindow = new Window()
   const stageFrame = framingWindow.document.createElement('iframe')
   framingWindow.document.body.append(stageFrame)
-  // happy-dom frames nothing: the specimen's window is given the frame that a stage holds it in
   Object.defineProperty(window, 'frameElement', {
     configurable: true,
     value: stageFrame,
@@ -531,14 +550,27 @@ test("puts the entry page that frames the specimen back where it stood, since a 
     Reflect.deleteProperty(window, 'frameElement')
     await framingWindow.happyDOM.close()
   })
-  let framingTop = 400
+  let framingTop = top
   Object.defineProperty(framingWindow, 'scrollY', {
     configurable: true,
     get: () => framingTop,
   })
-  const framingScrolls = vi
+  const scrolls = vi
     .spyOn(framingWindow, 'scrollTo')
     .mockImplementation(() => undefined)
+  return {
+    framingWindow,
+    scrolls,
+    scrollTo: (to: number): void => {
+      framingTop = to
+      framingWindow.dispatchEvent(new framingWindow.Event('scroll'))
+    },
+  }
+}
+
+test("puts the entry page that frames the specimen back where it stood, since a browser's jump inside the stage's frame scrolls it too", async () => {
+  // Arrange
+  const entryPage = standInStageFrame(400)
   openPage(
     '<main id="sp-top"><a id="show" href="#result">Show the result</a><p id="result">The result</p></main>',
   )
@@ -546,16 +578,46 @@ test("puts the entry page that frames the specimen back where it stood, since a 
   isPressHeld('#show')
 
   // Act
-  framingTop = 1000
-  framingWindow.dispatchEvent(new framingWindow.Event('scroll'))
+  entryPage.scrollTo(1000)
   await framesPass(1)
 
   // Assert
-  expect(framingScrolls).toHaveBeenCalledWith({
+  expect(entryPage.scrolls).toHaveBeenCalledWith({
     left: 0,
     top: 400,
     behavior: 'instant',
   })
+})
+
+test('ends its watch on the frames of the entry page, so that a stage frame taken out of the page leaves the page free to scroll', async () => {
+  // Arrange
+  const entryPage = standInStageFrame(400)
+  openPage(
+    '<main id="sp-top"><a id="show" href="#result">Show the result</a><p id="result">The result</p></main>',
+  )
+  standWindowAt(0)
+  // A frame taken out of its page draws no more frames of its own
+  const frameFrames = vi
+    .spyOn(window, 'requestAnimationFrame')
+    .mockImplementation(() => 0)
+  onTestFinished(() => {
+    frameFrames.mockRestore()
+  })
+  isPressHeld('#show')
+  // Four frames of the entry page, one more than the hold watches
+  for (let frame = 0; frame < 4; frame += 1) {
+    await new Promise<void>((resolve) => {
+      entryPage.framingWindow.requestAnimationFrame(() => {
+        resolve()
+      })
+    })
+  }
+
+  // Act
+  entryPage.scrollTo(1000)
+
+  // Assert
+  expect(entryPage.scrolls).not.toHaveBeenCalled()
 })
 
 test('holds a press on a fragment link whose fragment is already active in the address bar', () => {

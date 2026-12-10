@@ -1465,20 +1465,24 @@ test('a scroll that comes as soon as Close shuts the panel stays where it took t
   const panel = page.locator('#change-email')
   await page.getByRole('link', { name: 'Change email address' }).click()
   await expect(panel).toBeVisible()
-  // The page scrolls in the task that tells it Close has landed, the first moment a reader's scroll can come after it
+  // The page scrolls in the task that tells it Close has landed, the first moment a reader's scroll can come after it;
+  // Change's own news of its landing may still be on its way, so the scroll waits for Close's
   await page.evaluate(() => {
-    window.addEventListener(
-      'hashchange',
-      () => {
+    const scrollOnceClosed = (event: HashChangeEvent): void => {
+      // Only the landing on the place Close leads to
+      if (new URL(event.newURL).hash === '#edit-closed') {
+        window.removeEventListener('hashchange', scrollOnceClosed)
         window.scrollTo(0, 400)
-      },
-      { once: true },
-    )
+        document.documentElement.toggleAttribute('data-close-landed', true)
+      }
+    }
+    window.addEventListener('hashchange', scrollOnceClosed)
   })
 
   // Act
   await page.getByRole('link', { name: 'Close this panel' }).click()
   await expect(panel).toBeHidden()
+  await expect(page.locator('html')).toHaveAttribute('data-close-landed', '')
   // The scroll stands for six frames of the page's own, twice as long as the hold watches a jump after the address changes
   const scrollAfterSixFrames = await page.evaluate(async () => {
     // One frame at a time
@@ -1494,9 +1498,24 @@ test('a scroll that comes as soon as Close shuts the panel stays where it took t
   expect(scrollAfterSixFrames).toBe(400)
 })
 
-/** The entry page whose stage runs the review specimen. */
-const REVIEW_ENTRY =
-  '/atlas/patterns/check-answers?variant=check-answers--review-page'
+/**
+ * Links inside an entry page's stage that lead to a place of the specimen, each with the place: Change of the review
+ * page, whose jump WebKit carried to the entry page (about 600 px), and Cancel of the required field indicator, whose
+ * jump Chromium and WebKit carried to it (200 to 260 px).
+ */
+const STAGE_LINKS = [
+  {
+    entry: '/atlas/patterns/check-answers?variant=check-answers--review-page',
+    link: 'Change full name',
+    place: '#change-name',
+  },
+  {
+    entry:
+      '/atlas/accessibility/required-field-indicator?variant=required-field-indicator--optional-word-after-label',
+    link: 'Cancel',
+    place: '#ro-closed',
+  },
+]
 
 /**
  * Waits until the page's window stands still, by the page's own frames: the site scrolls smoothly, so a scroll that a
@@ -1548,38 +1567,42 @@ async function farthestScrollFrom(page: Page, place: number): Promise<number> {
   }, place)
 }
 
-test("following a Change link in the entry page's stage leaves the entry page where it stood", async ({
+test("following a link to a place of the specimen in the entry page's stage leaves the entry page where it stood", async ({
   page,
 }) => {
-  // protects=a link inside the stage's frame that leads to a place of the specimen moves the reader's page no more than it moves the specimen's (DESIGN.md, Specimens: the window and every box that scrolls around the link go back); fails_when=the browser's jump scrolls the entry page around the frame (WebKit scrolled it by about 600 px on Change, so the link and the stage's top left the window; issue #633); no_claim=the specimen's own page, which the tests above read
+  // protects=a link inside the stage's frame that leads to a place of the specimen moves the reader's page no more than it moves the specimen's (DESIGN.md, Specimens: the window and every box that scrolls around the link go back, those of the page that frames the specimen too); fails_when=the browser's jump scrolls the entry page around the frame (WebKit scrolled it by about 600 px on Change, so the link and the stage's top left the window; Chromium by 260 px on Cancel; issue #633); no_claim=the specimen's own page, which the tests above read
   // Arrange
   const farthest: number[] = []
-  const panel = page.frameLocator('iframe.stage-frame').locator('#change-name')
+  const frame = page.frameLocator('iframe.stage-frame')
 
   // Act
-  // A phone's window and a laptop's
-  for (const width of [390, 1280]) {
-    await page.setViewportSize({ width, height: 800 })
-    await page.goto(REVIEW_ENTRY)
-    const operate = page.getByRole('button', { name: 'Operate the specimen' })
-    await operate.focus()
-    await page.keyboard.press('Enter')
-    const frame = page.frameLocator('iframe.stage-frame')
-    await expect(frame.locator('html')).toHaveAttribute(
-      'data-specimen-ready',
-      '',
-    )
-    await expect(frame.locator('html')).not.toHaveAttribute('inert', '')
-    const link = frame.getByRole('link', { name: 'Change full name' })
-    await link.scrollIntoViewIfNeeded()
-    const before = await stillScrollOf(page)
-    await link.click()
-    await expect(panel).toBeVisible()
-    farthest.push(await farthestScrollFrom(page, before))
+  // Each link, in a phone's window and a laptop's
+  for (const { entry, link, place } of STAGE_LINKS) {
+    // A phone's window and a laptop's
+    for (const width of [390, 1280]) {
+      await page.setViewportSize({ width, height: 800 })
+      await page.goto(entry)
+      const operate = page.getByRole('button', {
+        name: 'Operate the specimen',
+      })
+      await operate.focus()
+      await page.keyboard.press('Enter')
+      await expect(frame.locator('html')).toHaveAttribute(
+        'data-specimen-ready',
+        '',
+      )
+      await expect(frame.locator('html')).not.toHaveAttribute('inert', '')
+      const pressed = frame.getByRole('link', { name: link, exact: true })
+      await pressed.scrollIntoViewIfNeeded()
+      const before = await stillScrollOf(page)
+      await pressed.click()
+      await expect(frame.locator(place)).toBeVisible()
+      farthest.push(await farthestScrollFrom(page, before))
+    }
   }
 
   // Assert
-  expect(farthest).toEqual([0, 0])
+  expect(farthest).toEqual([0, 0, 0, 0])
 })
 
 test(
