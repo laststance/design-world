@@ -27,10 +27,11 @@ jobs:
   walk:
     name: Walk (${{ matrix.shard }}/2)
     runs-on: ubuntu-24.04
-    # The install's 8 minutes (the build runs beside it), the walk's 20 and 2 for the rest. Over the 40 runs before
-    # 2026-12-11 the install took 60 s at the median and 666 s at the most, the walk 251 s and 371 s; one runner had
-    # spent 28 minutes installing, and a job's limit then cancelled the walk about a minute after it had started (#717).
-    timeout-minutes: 30
+    # The install's 30 minutes (the build runs beside it), the walk's 20 and 2 for the rest. The three browsers take
+    # longer than one: over the 40 runs before 2026-12-11 the install took 60 s at the median, and over 193 jobs two
+    # took 666 s and 1,626 s, both green under the job's old limit of 60 minutes, which had been raised from 30 after a
+    # runner spent 28 minutes installing; the walk took 251 s at the median and 371 s at the most (#717).
+    timeout-minutes: 52
     strategy:
       # Each half reports on its own, also when the other fails
       fail-fast: false
@@ -48,9 +49,9 @@ jobs:
       # The browser download (network and apt) and the build (CPU) do not wait for each other.
       - parallel:
           # The three engines the walker compares; --with-deps adds the system libraries they need on the runner. At
-          # most 8 minutes, as in the E2E jobs (#717): past them GitHub stops the step and fails the job.
+          # most 30 minutes (#717): past them GitHub stops the step and fails the job, and the walk never starts.
           - name: Install the browsers for Playwright
-            timeout-minutes: 8
+            timeout-minutes: 30
             run: pnpm exec playwright install --with-deps chromium firefox webkit
 
           - name: Build the site

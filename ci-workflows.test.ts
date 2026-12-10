@@ -948,7 +948,7 @@ test("deals the end-to-end tests of each project out to its jobs one by one: the
   expect(existsSync('tests/site/shard-reporter.ts')).toBe(true)
 })
 
-test("stops a browser's install that runs past 8 minutes in every job that installs one, and keeps it out of the time the tests have: the tests' step has a limit of its own, and the job's is the two and a little for the rest, so that a slow download of the browser's system packages fails its own step and no longer calls off a job with its tests half run (#717)", () => {
+test("stops a browser's install that runs past its own limit in every job that installs one (10 minutes, 30 for Walk's three browsers, each past the slowest install that passed), and keeps it out of the time the tests have: the tests' step has a limit of its own, and the job's is the two and a little for the rest, so that a slow download of the browser's system packages fails its own step and no longer calls off a job with its tests half run (#717)", () => {
   // Arrange
   const jobsThatInstallABrowser = [
     ...E2E_JOBS.map((job) => ({
@@ -978,19 +978,19 @@ test("stops a browser's install that runs past 8 minutes in every job that insta
     }
   })
 
-  // Assert: the five E2E jobs and Walk give their tests 20 minutes after an install of 8 at most, and the job 2 more for
+  // Assert: the five E2E jobs and Walk give their tests 20 minutes after the install's limit, and the job 2 more for
   // setting up, the checkout, Prepare and the reports; Production QA's pages share the job's 45 minutes with the
-  // install, which leaves them 35 at least
+  // install, which leaves them 33 at least
   expect(limits).toEqual([
-    { job: 'e2e.yml: e2e', install: 8, tests: 20, whole: 30 },
-    { job: 'e2e.yml: e2e_firefox', install: 8, tests: 20, whole: 30 },
-    { job: 'e2e.yml: e2e_webkit', install: 8, tests: 20, whole: 30 },
-    { job: 'e2e.yml: e2e_iphone', install: 8, tests: 20, whole: 30 },
-    { job: 'e2e.yml: e2e_ipad', install: 8, tests: 20, whole: 30 },
-    { job: 'walk.yml: walk', install: 8, tests: 20, whole: 30 },
+    { job: 'e2e.yml: e2e', install: 10, tests: 20, whole: 32 },
+    { job: 'e2e.yml: e2e_firefox', install: 10, tests: 20, whole: 32 },
+    { job: 'e2e.yml: e2e_webkit', install: 10, tests: 20, whole: 32 },
+    { job: 'e2e.yml: e2e_iphone', install: 10, tests: 20, whole: 32 },
+    { job: 'e2e.yml: e2e_ipad', install: 10, tests: 20, whole: 32 },
+    { job: 'walk.yml: walk', install: 30, tests: 20, whole: 52 },
     {
       job: 'production-qa.yml: pages',
-      install: 8,
+      install: 10,
       tests: undefined,
       whole: 45,
     },
@@ -1904,66 +1904,74 @@ test('runs every workflow that holds a required check of main on the merge group
 })
 
 /**
- * A fake `gh` for the watch job of the E2E workflow: it logs each call, and gives the next of the answers the test wrote
- * for its kind of question (the group's branch, the run's jobs, the run's cancelling), the last answer once they run out.
- * `fail` is no answer: what `gh api` does when GitHub answers 502 or not at all.
+ * A fake `gh` for the watch job of the E2E workflow, in bash alone so that 125 questions take little time: it logs each
+ * call, and gives the next of the answers the test put in its environment for that kind of question (the group's branch,
+ * the group's runs, this run's jobs, a run's cancelling: `|` between answers), the last answer once they run out.
+ * `fail` is no answer, what `gh api` does when GitHub answers 502 or not at all; `none` is an empty answer.
  */
 const FAKE_GH = `#!/bin/bash
 echo "$*" >> "$FAKE_DIR/calls.log"
 case "$*" in
-  *git/matching-refs/*) kind=branch ;;
-  */cancel*) kind=cancel ;;
-  */jobs*) kind=jobs ;;
+  *git/matching-refs/*) kind=branch; list=$BRANCH_ANSWERS ;;
+  */cancel*) kind=cancel; list=ok ;;
+  */jobs\\?*) kind=jobs; list=$JOB_ANSWERS ;;
+  *runs\\?head_sha=*) kind=runs; list=$RUN_ANSWERS ;;
   *) exit 99 ;;
 esac
-echo asked >> "$FAKE_DIR/$kind.asked"
-asked=$(( $(wc -l < "$FAKE_DIR/$kind.asked") ))
-answer=$(sed -n "\${asked}p" "$FAKE_DIR/$kind.answers")
-if [ -z "$answer" ]; then answer=$(tail -n 1 "$FAKE_DIR/$kind.answers"); fi
-if [ "$answer" = fail ]; then echo 'gh: Bad Gateway (HTTP 502)' >&2; exit 1; fi
-if [ "$answer" != ok ]; then echo "$answer"; fi
+asked=0
+if [ -f "$FAKE_DIR/$kind.asked" ]; then read -r asked < "$FAKE_DIR/$kind.asked"; fi
+echo $((asked + 1)) > "$FAKE_DIR/$kind.asked"
+IFS='|' read -ra answers <<< "$list"
+last=$(( \${#answers[@]} - 1 ))
+answer=\${answers[$(( asked < last ? asked : last ))]}
+case "$answer" in
+  fail) echo 'gh: Bad Gateway (HTTP 502)' >&2; exit 1 ;;
+  ok|none) ;;
+  *) echo "$answer" ;;
+esac
 `
 
 /** What GitHub says to each question of the watch job, one answer for each time it is asked. */
 interface WatchAnswers {
   /** How many refs are the group's branch: `1` while it stands, `0` once it is gone, `fail` for no answer. */
   readonly branch: readonly string[]
-  /** How many other jobs of the run are still going, or `fail` for no answer. */
+  /** The ids of the group's other runs still going, `none`, or `fail` for no answer. */
+  readonly runs: readonly string[]
+  /** How many other jobs of this run are still going, or `fail` for no answer. */
   readonly jobs: readonly string[]
 }
 
 /** What the watch job did: how many times it asked each question, the calls that cancel a run, and its minutes of waiting. */
 interface WatchRun {
   readonly branchQuestions: number
+  readonly runQuestions: number
   readonly jobQuestions: number
   readonly cancels: readonly string[]
   readonly minutesWaited: number
 }
 
 /**
- * Runs the script of the E2E workflow's watch job as a runner runs a step (`bash -eo pipefail`), in the run of the merge
- * group of #706 that the queue removed on 2026-12-10, with a fake `gh` and a `sleep` that waits for nothing first on the
- * PATH, so that the test reads what the job asks GitHub and whether it calls the run off.
+ * Runs the script of the E2E workflow's watch job as a runner runs a step (`bash -eo pipefail`), in the E2E run of the
+ * merge group of #706 that the queue removed on 2026-12-10, with a fake `gh` and a `sleep` that waits for nothing first
+ * on the PATH, so that the test reads what the job asks GitHub and which runs it calls off.
  *
  * @param answers - What GitHub answers, question by question.
+ * @param watchMinutes - How many minutes the job asks; the workflow's own unless given.
  * @returns What the job did.
  */
-function runTheWatch(answers: WatchAnswers): WatchRun {
+function runTheWatch(
+  answers: WatchAnswers,
+  watchMinutes = readWorkflow('e2e.yml').jobs.watch?.env?.WATCH_MINUTES ?? '',
+): WatchRun {
   const watch = readWorkflow('e2e.yml').jobs.watch
   const folder = mkdtempSync(join(tmpdir(), 'merge-group-watch-'))
   try {
-    writeFileSync(
-      join(folder, 'branch.answers'),
-      `${answers.branch.join('\n')}\n`,
-    )
-    writeFileSync(join(folder, 'jobs.answers'), `${answers.jobs.join('\n')}\n`)
-    writeFileSync(join(folder, 'cancel.answers'), 'ok\n')
     writeFileSync(join(folder, 'calls.log'), '')
     writeFileSync(join(folder, 'sleeps.log'), '')
     writeFileSync(join(folder, 'gh'), FAKE_GH, { mode: 0o755 })
     writeFileSync(
       join(folder, 'sleep'),
-      '#!/bin/bash\necho "$*" >> "$FAKE_DIR/sleeps.log"\n',
+      '#!/bin/sh\necho "$*" >> "$FAKE_DIR/sleeps.log"\n',
       { mode: 0o755 },
     )
     execFileSync(
@@ -1980,11 +1988,16 @@ function runTheWatch(answers: WatchAnswers): WatchRun {
         env: {
           PATH: `${folder}:${process.env.PATH ?? ''}`,
           FAKE_DIR: folder,
+          BRANCH_ANSWERS: answers.branch.join('|'),
+          RUN_ANSWERS: answers.runs.join('|'),
+          JOB_ANSWERS: answers.jobs.join('|'),
           GITHUB_REPOSITORY: 'laststance/design-world',
           GITHUB_REF:
             'refs/heads/gh-readonly-queue/main/pr-706-84ebc6d57eb24962b7461ecd55357621625b68ea',
+          GITHUB_SHA: '71401e69501e3bad554bd783c0144c41c812b3b3',
           GITHUB_RUN_ID: '48644950572',
           WATCH_JOB: watch?.env?.WATCH_JOB ?? '',
+          WATCH_MINUTES: watchMinutes,
         },
         stdio: 'pipe',
         timeout: 10_000,
@@ -1996,6 +2009,11 @@ function runTheWatch(answers: WatchAnswers): WatchRun {
     return {
       branchQuestions: calls.filter((call) =>
         call.includes('git/matching-refs/'),
+      ).length,
+      runQuestions: calls.filter((call) =>
+        call.includes(
+          'actions/runs?head_sha=71401e69501e3bad554bd783c0144c41c812b3b3&event=merge_group',
+        ),
       ).length,
       jobQuestions: calls.filter((call) => call.includes('/jobs?')).length,
       cancels: calls.filter((call) => call.includes('/cancel')),
@@ -2023,8 +2041,8 @@ test("watches the runs of a merge group alone, from a job that runs none of the 
       .map(([jobId]) => `${file}: ${jobId}`),
   )
 
-  // Assert: a pull request, a push to main, the schedule and a run by hand skip it; the queue waits 120 minutes at most
-  // for a group's checks, after which the group is gone either way
+  // Assert: a pull request, the schedule and a run by hand skip it; its script stops asking after 125 minutes, before
+  // the job's limit, which would end it cancelled
   expect({
     name: watch?.name,
     if: watch?.if,
@@ -2040,34 +2058,125 @@ test("watches the runs of a merge group alone, from a job that runs none of the 
     'continue-on-error': true,
     'timeout-minutes': 130,
     permissions: { actions: 'write', contents: 'read' },
-    steps: ["Call the run off once the group's branch is gone"],
+    steps: ["Call off the group's runs once its branch is gone"],
   })
-  // The job leaves itself out of the jobs it asks about by the name the API gives it, its own
+  // The job leaves itself out of the jobs it asks about by the name the API gives it, its own, and asks for 125 minutes,
+  // past the 120 the queue waits for a check of a group and inside the job's 130
   expect(watch?.env?.WATCH_JOB).toBe('Watch the merge group')
+  expect(watch?.env?.WATCH_MINUTES).toBe('125')
   expect(jobsThatWriteToActions).toEqual(['e2e.yml: watch'])
   // The Report job, which the branch rule requires, never waits for the watch
   expect(readWorkflow('e2e.yml').jobs.report?.needs).not.toContain('watch')
 })
 
-test("keeps a merge group's run going while the group's branch stands, and asks again each minute (#727)", () => {
-  // Arrange: the group stands three minutes, then merges once every job of the run has ended
-  const answers = { branch: ['1', '1', '1', '0'], jobs: ['0'] }
+test("keeps a merge group's runs going while the group's branch stands, and asks again each minute (#727)", () => {
+  // Arrange: the group stands three minutes, then merges once every run of it has ended
+  const answers = {
+    branch: ['1', '1', '1', '0', '0'],
+    runs: ['none'],
+    jobs: ['0'],
+  }
 
   // Act
   const watched = runTheWatch(answers)
 
   // Assert
   expect(watched).toEqual({
+    branchQuestions: 5,
+    runQuestions: 1,
+    jobQuestions: 1,
+    cancels: [],
+    minutesWaited: 4,
+  })
+})
+
+test("calls off every run of a merge group still going, its own E2E run last, within two minutes of the group's branch going (#727)", () => {
+  // Arrange: the queue removes the group in its second minute, while its Walk and Test runs and 25 E2E jobs still go
+  const answers = {
+    branch: ['1', '0', '0'],
+    runs: ['48644950912 48644950601'],
+    jobs: ['25'],
+  }
+
+  // Act
+  const watched = runTheWatch(answers)
+
+  // Assert
+  expect(watched).toEqual({
+    branchQuestions: 3,
+    runQuestions: 1,
+    jobQuestions: 1,
+    cancels: [
+      'api --method POST repos/laststance/design-world/actions/runs/48644950912/cancel --silent',
+      'api --method POST repos/laststance/design-world/actions/runs/48644950601/cancel --silent',
+      'api --method POST repos/laststance/design-world/actions/runs/48644950572/cancel --silent',
+    ],
+    minutesWaited: 2,
+  })
+})
+
+test('cuts nothing on one answer that the branch is gone, which a read that lags behind a branch just made can give: the branch counts as gone at its second answer of none in a row (#727)', () => {
+  // Arrange: no branch at the first question, the branch at the second, then the group merged
+  const answers = {
+    branch: ['0', '1', '0', '0'],
+    runs: ['none'],
+    jobs: ['0'],
+  }
+
+  // Act
+  const watched = runTheWatch(answers)
+
+  // Assert: the runs are asked about only after the fourth question
+  expect(watched).toEqual({
     branchQuestions: 4,
+    runQuestions: 1,
     jobQuestions: 1,
     cancels: [],
     minutesWaited: 3,
   })
 })
 
-test("calls a merge group's run off within a minute of the group's branch going while a job of the run is still going (#727)", () => {
-  // Arrange: the queue removes the group in its second minute, with 25 jobs of the run still going
-  const answers = { branch: ['1', '0'], jobs: ['25'] }
+test("stops asking after its minutes, the workflow's 125 past the 120 the queue waits for a check of a group, so that the job never reaches its limit, which would end it cancelled (#727)", () => {
+  // Arrange: the branch stands for good, and the job asks for 3 minutes
+  const answers = { branch: ['1'], runs: ['48644950912'], jobs: ['25'] }
+
+  // Act
+  const watched = runTheWatch(answers, '3')
+
+  // Assert
+  expect(watched).toEqual({
+    branchQuestions: 3,
+    runQuestions: 0,
+    jobQuestions: 0,
+    cancels: [],
+    minutesWaited: 3,
+  })
+})
+
+test('cuts nothing while GitHub does not answer, about the branch or about the runs, and asks again a minute later (#727)', () => {
+  // Arrange: no answer about the branch twice, then no answer about the runs once, then the group merged
+  const answers = {
+    branch: ['fail', 'fail', '0', '0'],
+    runs: ['fail', 'none'],
+    jobs: ['0'],
+  }
+
+  // Act
+  const watched = runTheWatch(answers)
+
+  // Assert
+  expect(watched).toEqual({
+    branchQuestions: 5,
+    runQuestions: 2,
+    jobQuestions: 1,
+    cancels: [],
+    minutesWaited: 4,
+  })
+})
+
+test('leaves alone the runs of a group that merged: the queue deletes its branch only once every required check is green, and Report needs every other job of E2E, so no run of the group is still going (#727)', () => {
+  // Arrange
+  const answers = { branch: ['0', '0'], runs: ['none'], jobs: ['0'] }
 
   // Act
   const watched = runTheWatch(answers)
@@ -2075,43 +2184,10 @@ test("calls a merge group's run off within a minute of the group's branch going 
   // Assert
   expect(watched).toEqual({
     branchQuestions: 2,
+    runQuestions: 1,
     jobQuestions: 1,
-    cancels: [
-      'api --method POST repos/laststance/design-world/actions/runs/48644950572/cancel --silent',
-    ],
+    cancels: [],
     minutesWaited: 1,
-  })
-})
-
-test('cuts nothing while GitHub does not answer, about the branch or about the jobs, and asks again a minute later (#727)', () => {
-  // Arrange: no answer about the branch twice, then no answer about the jobs once, then the group merged
-  const answers = { branch: ['fail', 'fail', '0'], jobs: ['fail', '0'] }
-
-  // Act
-  const watched = runTheWatch(answers)
-
-  // Assert
-  expect(watched).toEqual({
-    branchQuestions: 4,
-    jobQuestions: 2,
-    cancels: [],
-    minutesWaited: 3,
-  })
-})
-
-test('leaves alone the run of a group that merged: the queue deletes its branch only once every required check is green, and the Report job needs every other job, so no job of the run is still going (#727)', () => {
-  // Arrange
-  const answers = { branch: ['0'], jobs: ['0'] }
-
-  // Act
-  const watched = runTheWatch(answers)
-
-  // Assert
-  expect(watched).toEqual({
-    branchQuestions: 1,
-    jobQuestions: 1,
-    cancels: [],
-    minutesWaited: 0,
   })
 })
 

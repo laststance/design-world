@@ -561,7 +561,7 @@ entries one range took 3087 s of tests and another 2 s. Each test is in exactly 
 WebKit job is about eight minutes of tests and a Chromium or Firefox job less: each project has the
 jobs its time asks for), and when the entries grow, raise the total of a project and add its jobs in
 `.github/workflows/e2e.yml`, never the limit of a job's tests: 20 minutes, the limit of their own step. The browser's
-install before them has 8 minutes of its own, so that a slow download of its system packages fails that step and no
+install before them has 10 minutes of its own (Walk's three browsers 30), so that a slow download of its system packages fails that step and no
 longer eats the tests' time (#717; it took 42 s at the median and up to 18 minutes in the daily run 48604049706).
 
 The fallow checks fail on any finding at fallow's default thresholds. There are no baseline files and no suppression
@@ -680,15 +680,17 @@ longer asks for it.
   (`gh run list --commit <sha>`), the group's among them, and fails when the head has none, has a red one or one still
   going. No commit reaches
   `main` another way: the branch rule asks every commit for the twelve checks and lets nobody past it, an administrator
-  neither, and the queue's ruleset has no bypass; a commit that got in anyway would have no run, and the gate would
-  fail. Production QA starts from the status Vercel gives the production deployment of a commit of `main`.
+  neither, and the queue's ruleset has no bypass; a commit that got in anyway would have no run of Build, Format, Lint,
+  Test, TypeCheck or Walk, which run on nothing else, and the gate would fail. Production QA starts from the status Vercel gives the production deployment of a commit of `main`.
 - A group that the queue removes loses its branch, and GitHub calls off none of its runs (#727): `merge_group` has one
   activity type, `checks_requested`, so no workflow is told that its group left. The E2E workflow's job
   `Watch the merge group`, in a group's run alone, asks once a minute whether the group's branch still stands
-  (`git/matching-refs`), and calls the run off (`actions/runs/<id>/cancel`) once the branch is gone while another job of
-  the run is still going. A group that merges loses its branch too, but only once its checks are green, when no job of
-  the run is going; a question GitHub does not answer cuts nothing. It is the one job of any workflow that may write to
-  Actions, and it runs none of the group's code (`ci-workflows.test.ts` runs its script against a fake `gh`).
+  (`git/matching-refs`). At the second answer in a row that it is gone, it calls off every run of the group's commit
+  that is still going (`actions/runs/<id>/cancel`), its own last and only while another of its jobs goes. A group that
+  merges loses its branch too, but only once its checks are green, when no run of it is going; a question GitHub does
+  not answer cuts nothing, and the job stops asking after 125 minutes (the queue waits 120 for a group's checks). It is
+  the one job of any workflow that may write to Actions, and it runs none of the group's code (`ci-workflows.test.ts`
+  runs its script against a fake `gh`).
 - Vercel deploys no branch of the queue (`vercel.json`, "Hosting"): it deploys no commit twice, so a preview of the
   group's commit would leave `main`, which the queue moves to that commit, with no production build (#699).
 

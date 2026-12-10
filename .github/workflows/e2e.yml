@@ -93,9 +93,9 @@ jobs:
     # A pull request, a merge group and the schedule run it; a run by hand runs it when `projects` names it
     if: ${{ github.event_name != 'workflow_dispatch' || contains(inputs.projects, 'chromium') }}
     runs-on: ubuntu-24.04
-    # The install's 8 minutes, the tests' 20 and 2 for the rest: at their longest in the daily run 48604049706, setting
-    # up (4 s), the checkout (19 s), Prepare (35 s) and the blob report (3 s) took 61 s together (#717)
-    timeout-minutes: 30
+    # The install's 10 minutes, the tests' 20 and 2 for the rest: at their longest in the daily run 48604049706,
+    # setting up (4 s), the checkout (19 s), Prepare (35 s) and the blob report (3 s) took 61 s together (#717)
+    timeout-minutes: 32
     strategy:
       # Every job reports on its own, also when another fails
       fail-fast: false
@@ -163,11 +163,12 @@ jobs:
           # Only the browser of the project; --with-deps adds the system libraries it needs on the runner. --only-shell
           # gives Chromium its headless shell alone, which a headless run with no `channel` starts, without the full
           # browser of 199 MiB that no test opens; Firefox and WebKit have no shell, and it changes nothing for them.
-          # At most 8 minutes (#717): the install took 42 s at the median and 126 s at the 90th percentile of the daily
-          # run 48604049706, and up to 18 minutes when apt's downloads from the runner's mirror crawled. Past 8, GitHub
-          # stops the step and fails the job with the step's name and its limit, and the tests never start.
+          # At most 10 minutes (#717): the install took 42 s at the median and 126 s at the 90th percentile of the
+          # daily run 48604049706, 481 s at the most in 2,410 Chromium jobs, and up to 18 minutes when apt's downloads
+          # from the runner's mirror crawled. Past 10, GitHub stops the step and fails the job ("The background step
+          # 'Install the browser for Playwright' has timed out after 10 minutes."), and the tests never start.
           - name: Install the browser for Playwright
-            timeout-minutes: 8
+            timeout-minutes: 10
             run: pnpm exec playwright install --with-deps --only-shell ${{ matrix.browser }}
 
       # The artifact holds no .blume/node_modules: it is a link to the folder of pnpm's store that holds Blume.
@@ -197,9 +198,9 @@ jobs:
     needs: build
     if: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && contains(inputs.projects, 'firefox')) }}
     runs-on: ubuntu-24.04
-    # The install's 8 minutes, the tests' 20 and 2 for the rest: at their longest in the daily run 48604049706, setting
-    # up (4 s), the checkout (19 s), Prepare (35 s) and the blob report (3 s) took 61 s together (#717)
-    timeout-minutes: 30
+    # The install's 10 minutes, the tests' 20 and 2 for the rest: at their longest in the daily run 48604049706,
+    # setting up (4 s), the checkout (19 s), Prepare (35 s) and the blob report (3 s) took 61 s together (#717)
+    timeout-minutes: 32
     strategy:
       # Every job reports on its own, also when another fails
       fail-fast: false
@@ -264,11 +265,12 @@ jobs:
           # Only the browser of the project; --with-deps adds the system libraries it needs on the runner. --only-shell
           # gives Chromium its headless shell alone, which a headless run with no `channel` starts, without the full
           # browser of 199 MiB that no test opens; Firefox and WebKit have no shell, and it changes nothing for them.
-          # At most 8 minutes (#717): the install took 42 s at the median and 126 s at the 90th percentile of the daily
-          # run 48604049706, and up to 18 minutes when apt's downloads from the runner's mirror crawled. Past 8, GitHub
-          # stops the step and fails the job with the step's name and its limit, and the tests never start.
+          # At most 10 minutes (#717): the install took 42 s at the median and 126 s at the 90th percentile of the
+          # daily run 48604049706, 481 s at the most in 2,410 Chromium jobs, and up to 18 minutes when apt's downloads
+          # from the runner's mirror crawled. Past 10, GitHub stops the step and fails the job ("The background step
+          # 'Install the browser for Playwright' has timed out after 10 minutes."), and the tests never start.
           - name: Install the browser for Playwright
-            timeout-minutes: 8
+            timeout-minutes: 10
             run: pnpm exec playwright install --with-deps --only-shell ${{ matrix.browser }}
 
       # The artifact holds no .blume/node_modules: it is a link to the folder of pnpm's store that holds Blume.
@@ -298,9 +300,9 @@ jobs:
     needs: build
     if: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && contains(inputs.projects, 'webkit')) }}
     runs-on: ubuntu-24.04
-    # The install's 8 minutes, the tests' 20 and 2 for the rest: at their longest in the daily run 48604049706, setting
-    # up (4 s), the checkout (19 s), Prepare (35 s) and the blob report (3 s) took 61 s together (#717)
-    timeout-minutes: 30
+    # The install's 10 minutes, the tests' 20 and 2 for the rest: at their longest in the daily run 48604049706,
+    # setting up (4 s), the checkout (19 s), Prepare (35 s) and the blob report (3 s) took 61 s together (#717)
+    timeout-minutes: 32
     strategy:
       # Every job reports on its own, also when another fails
       fail-fast: false
@@ -369,11 +371,12 @@ jobs:
           # Only the browser of the project; --with-deps adds the system libraries it needs on the runner. --only-shell
           # gives Chromium its headless shell alone, which a headless run with no `channel` starts, without the full
           # browser of 199 MiB that no test opens; Firefox and WebKit have no shell, and it changes nothing for them.
-          # At most 8 minutes (#717): the install took 42 s at the median and 126 s at the 90th percentile of the daily
-          # run 48604049706, and up to 18 minutes when apt's downloads from the runner's mirror crawled. Past 8, GitHub
-          # stops the step and fails the job with the step's name and its limit, and the tests never start.
+          # At most 10 minutes (#717): the install took 42 s at the median and 126 s at the 90th percentile of the
+          # daily run 48604049706, 481 s at the most in 2,410 Chromium jobs, and up to 18 minutes when apt's downloads
+          # from the runner's mirror crawled. Past 10, GitHub stops the step and fails the job ("The background step
+          # 'Install the browser for Playwright' has timed out after 10 minutes."), and the tests never start.
           - name: Install the browser for Playwright
-            timeout-minutes: 8
+            timeout-minutes: 10
             run: pnpm exec playwright install --with-deps --only-shell ${{ matrix.browser }}
 
       # The artifact holds no .blume/node_modules: it is a link to the folder of pnpm's store that holds Blume.
@@ -403,9 +406,9 @@ jobs:
     needs: build
     if: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && contains(inputs.projects, 'iphone')) }}
     runs-on: ubuntu-24.04
-    # The install's 8 minutes, the tests' 20 and 2 for the rest: at their longest in the daily run 48604049706, setting
-    # up (4 s), the checkout (19 s), Prepare (35 s) and the blob report (3 s) took 61 s together (#717)
-    timeout-minutes: 30
+    # The install's 10 minutes, the tests' 20 and 2 for the rest: at their longest in the daily run 48604049706,
+    # setting up (4 s), the checkout (19 s), Prepare (35 s) and the blob report (3 s) took 61 s together (#717)
+    timeout-minutes: 32
     strategy:
       # Every job reports on its own, also when another fails
       fail-fast: false
@@ -466,11 +469,12 @@ jobs:
           # Only the browser of the project; --with-deps adds the system libraries it needs on the runner. --only-shell
           # gives Chromium its headless shell alone, which a headless run with no `channel` starts, without the full
           # browser of 199 MiB that no test opens; Firefox and WebKit have no shell, and it changes nothing for them.
-          # At most 8 minutes (#717): the install took 42 s at the median and 126 s at the 90th percentile of the daily
-          # run 48604049706, and up to 18 minutes when apt's downloads from the runner's mirror crawled. Past 8, GitHub
-          # stops the step and fails the job with the step's name and its limit, and the tests never start.
+          # At most 10 minutes (#717): the install took 42 s at the median and 126 s at the 90th percentile of the
+          # daily run 48604049706, 481 s at the most in 2,410 Chromium jobs, and up to 18 minutes when apt's downloads
+          # from the runner's mirror crawled. Past 10, GitHub stops the step and fails the job ("The background step
+          # 'Install the browser for Playwright' has timed out after 10 minutes."), and the tests never start.
           - name: Install the browser for Playwright
-            timeout-minutes: 8
+            timeout-minutes: 10
             run: pnpm exec playwright install --with-deps --only-shell ${{ matrix.browser }}
 
       # The artifact holds no .blume/node_modules: it is a link to the folder of pnpm's store that holds Blume.
@@ -500,9 +504,9 @@ jobs:
     needs: build
     if: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && contains(inputs.projects, 'ipad')) }}
     runs-on: ubuntu-24.04
-    # The install's 8 minutes, the tests' 20 and 2 for the rest: at their longest in the daily run 48604049706, setting
-    # up (4 s), the checkout (19 s), Prepare (35 s) and the blob report (3 s) took 61 s together (#717)
-    timeout-minutes: 30
+    # The install's 10 minutes, the tests' 20 and 2 for the rest: at their longest in the daily run 48604049706,
+    # setting up (4 s), the checkout (19 s), Prepare (35 s) and the blob report (3 s) took 61 s together (#717)
+    timeout-minutes: 32
     strategy:
       # Every job reports on its own, also when another fails
       fail-fast: false
@@ -559,11 +563,12 @@ jobs:
           # Only the browser of the project; --with-deps adds the system libraries it needs on the runner. --only-shell
           # gives Chromium its headless shell alone, which a headless run with no `channel` starts, without the full
           # browser of 199 MiB that no test opens; Firefox and WebKit have no shell, and it changes nothing for them.
-          # At most 8 minutes (#717): the install took 42 s at the median and 126 s at the 90th percentile of the daily
-          # run 48604049706, and up to 18 minutes when apt's downloads from the runner's mirror crawled. Past 8, GitHub
-          # stops the step and fails the job with the step's name and its limit, and the tests never start.
+          # At most 10 minutes (#717): the install took 42 s at the median and 126 s at the 90th percentile of the
+          # daily run 48604049706, 481 s at the most in 2,410 Chromium jobs, and up to 18 minutes when apt's downloads
+          # from the runner's mirror crawled. Past 10, GitHub stops the step and fails the job ("The background step
+          # 'Install the browser for Playwright' has timed out after 10 minutes."), and the tests never start.
           - name: Install the browser for Playwright
-            timeout-minutes: 8
+            timeout-minutes: 10
             run: pnpm exec playwright install --with-deps --only-shell ${{ matrix.browser }}
 
       # The artifact holds no .blume/node_modules: it is a link to the folder of pnpm's store that holds Blume.
@@ -630,56 +635,69 @@ jobs:
           exit 1
 
   # A merge group that the queue removes (a required check of it failed, or its pull request left the queue) loses its
-  # branch, and GitHub calls off none of its runs: the jobs of this run went on holding the runners, which the account
-  # runs 60 at a time, while the pull requests behind it waited (#727: 1,117 runner minutes for the two groups removed
-  # on 2026-12-10). The merge_group event has one activity type, checks_requested, so no workflow is told that its
-  # group is gone, and concurrency cannot tell it: the queue builds two groups at once, each on a branch of its own. So
-  # this job, in a merge group's run alone, asks once a minute whether the group's branch still stands, and calls the run
-  # off once it is gone while another job of the run is still going. A group that merges loses its branch too, but only
-  # once every required check of it is green, and Report needs every other job, so no job of the run is going then. A
-  # question GitHub does not answer cuts nothing: it is asked again a minute later. The job runs none of the group's
-  # code, and it is the one job of any workflow that may write to Actions.
+  # branch, and GitHub calls off none of its runs: they went on holding the runners, which the account runs 60 at a
+  # time, while the pull requests behind them waited (#727: 1,117 runner minutes for the two groups removed on
+  # 2026-12-10). The merge_group event has one activity type, checks_requested, so no workflow is told that its group is
+  # gone, and concurrency cannot tell it: the queue builds two groups at once, each on a branch of its own. So this job,
+  # in a merge group's run alone, asks once a minute whether the group's branch still stands, and once it is gone calls
+  # off every run of the group's commit that is still going, this one last and only while another of its jobs goes. A
+  # group that merges loses its branch too, but only once every required check of it is green, when no run of it is
+  # going. The branch counts as gone at the second answer of none in a row, so that a read that lags behind a branch
+  # just made cuts nothing, and a question GitHub does not answer cuts nothing either: it is asked again a minute later.
+  # The job runs none of the group's code, and it is the one job of any workflow that may write to Actions.
   watch:
     name: Watch the merge group
     if: ${{ github.event_name == 'merge_group' }}
     runs-on: ubuntu-24.04
-    # Longer than the 120 minutes the queue waits for a check of a group, after which the group is gone either way
+    # Longer than the script's 125 minutes, which outlast the 120 the queue waits for a check of a group
     timeout-minutes: 130
     # It never fails the run, it only calls it off
     continue-on-error: true
-    # Reading the branch takes contents, reading the jobs and calling the run off takes actions
+    # Reading the branch takes contents, reading and calling off runs takes actions
     permissions:
       actions: write
       contents: read
     env:
       GH_TOKEN: ${{ github.token }}
-      # The name the API gives this job, which it leaves out when it asks whether another job of the run is going
+      # The name the API gives this job, which it leaves out when it asks whether another job of its run is going
       WATCH_JOB: Watch the merge group
+      # How many minutes it asks: the 120 the queue waits for a check of a group and 5 more, inside the job's limit
+      WATCH_MINUTES: '125'
     steps:
-      - name: Call the run off once the group's branch is gone
+      - name: Call off the group's runs once its branch is gone
         run: |
           branch="${GITHUB_REF#refs/heads/}"
-          # One question a minute, until the group's branch is gone
-          while true; do
+          gone=0
+          # One question a minute, for WATCH_MINUTES minutes
+          for minute in $(seq 1 "$WATCH_MINUTES"); do
             # The refs that are the group's branch: one while the group is in the queue, none once it left
             if standing=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/heads/$branch" --jq "[.[] | select(.ref == \"$GITHUB_REF\")] | length"); then
-              # The branch is gone: ask which jobs of the run are still going
-              if [ "$standing" = 0 ]; then
-                if going=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs?filter=latest&per_page=100" --jq "[.jobs[] | select(.status != \"completed\" and .name != \"$WATCH_JOB\")] | length"); then
-                  # None is going: the group merged, or left once this run had ended
-                  if [ "$going" = 0 ]; then
-                    echo "The branch $branch is gone, and every other job of this run has ended."
-                    exit 0
-                  fi
-                  # A job is still going for a group that left the queue: call the run off
-                  if gh api --method POST "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/cancel" --silent; then
-                    echo "::warning title=Merge group gone::The branch $branch is gone, so the queue removed the group, and $going jobs of this run were still going: the run is called off (#727)."
-                    exit 0
-                  fi
-                fi
-              fi
+              # Answers of none in a row; one that it stands starts the count again
+              if [ "$standing" = 0 ]; then gone=$((gone + 1)); else gone=0; fi
             else
               echo "GitHub did not answer whether $branch stands: asking again in a minute."
             fi
+            # Gone twice in a row: the group's other runs still going, and whether a job of this run other than this one goes
+            if [ "$gone" -ge 2 ] &&
+              others=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$GITHUB_SHA&event=merge_group&per_page=100" --jq "[.workflow_runs[] | select(.status != \"completed\" and .id != $GITHUB_RUN_ID) | .id | tostring] | join(\" \")") &&
+              going=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs?filter=latest&per_page=100" --jq "[.jobs[] | select(.status != \"completed\" and .name != \"$WATCH_JOB\")] | length"); then
+              runs="$others"
+              # This run last, since calling it off ends this job, and only while another of its jobs goes
+              if [ "$going" != 0 ]; then runs="$runs $GITHUB_RUN_ID"; fi
+              # Nothing of the group is going: it merged, or left once its runs had ended
+              if [ -z "${runs// /}" ]; then
+                echo "The branch $branch is gone, and every run of the group has ended."
+                exit 0
+              fi
+              echo "::warning title=Merge group gone::The branch $branch is gone, so the queue removed the group: calling off its runs still going ($runs) (#727)."
+              left=0
+              # Each run still going is called off; a run GitHub did not call off is asked about again a minute later
+              for run in $runs; do
+                gh api --method POST "repos/$GITHUB_REPOSITORY/actions/runs/$run/cancel" --silent || left=$((left + 1))
+              done
+              # Every run called off: nothing is left to watch
+              if [ "$left" = 0 ]; then exit 0; fi
+            fi
             sleep 60
           done
+          echo "Asked for $WATCH_MINUTES minutes, past the 120 the queue waits for a check of a group: the runs stay as they are."
