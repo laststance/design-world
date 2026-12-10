@@ -29,7 +29,8 @@ const WATCH_MS = 900
  *
  * A control that a panel which scrolls has scrolled past its own edge is not shown: the page tree of a site with many
  * entries scrolls, and a row it has scrolled above its top edge lies under the top bar, where no press reaches it. Nor is
- * a row that has scrolled under the name of its group or area, which the tree keeps stuck at its top.
+ * a row that has scrolled under the name of its group or area, which the tree keeps stuck at its top, nor one that has
+ * gone under that name, no longer drawn and taking no press (`components/page-tree.css`).
  *
  * A look made while the browser takes its picture for a view transition does not count: from the moment a transition
  * is asked for until it is ready to move, the browser holds the rendering and gives every press to the root of the
@@ -95,17 +96,22 @@ async function watchPresses(
       }
       // Whether the window shows the middle of a control, and what a press there would reach instead of it, if it
       // would not reach it
-      // Whether a name that the page tree keeps stuck at its top lies over the point: a row of the tree that scrolled
-      // under the name of its group or area is out of the window's view as one scrolled past the panel's top edge is
+      // Whether a row of the page tree has gone under the names it keeps stuck at its top: a name lies over the point,
+      // or the row is no longer drawn and takes no press, which it does from the moment the names reach its words
+      // (page-tree.css). Either is out of the window's view as a row scrolled past the panel's top edge is
       const isUnderStuckName = (
         control: Element,
         hit: Element | null,
       ): boolean => {
         const name = hit?.closest('[data-blume-nav-tree] summary') ?? null
+        const isHiddenUnderTheNames =
+          control.closest('[data-blume-nav-tree]') !== null &&
+          getComputedStyle(control).pointerEvents === 'none'
         return (
-          name !== null &&
-          !name.contains(control) &&
-          getComputedStyle(name).position === 'sticky'
+          isHiddenUnderTheNames ||
+          (name !== null &&
+            !name.contains(control) &&
+            getComputedStyle(name).position === 'sticky')
         )
       }
       const pressOn = (
@@ -224,7 +230,15 @@ async function watchPresses(
 async function arrived(page: Page): Promise<void> {
   await page.evaluate(async () => {
     await Promise.allSettled(
-      document.getAnimations().map(async (animation) => animation.finished),
+      document
+        .getAnimations()
+        // An animation that a scroll drives (a row of the page tree under its names) follows where a box stands and
+        // never ends on a clock: it is no movement to wait for
+        .filter(
+          (animation) =>
+            !(animation.timeline && 'source' in animation.timeline),
+        )
+        .map(async (animation) => animation.finished),
     )
   })
 }

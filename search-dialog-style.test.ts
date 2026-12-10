@@ -114,9 +114,10 @@ test('the list takes the dialog whole width while the preview has nothing in it,
 })
 
 // protects=the dialog's chips are one row that moves sideways under every pointer, with a fade at its end while more
-// lie beyond, and no box of rows that cuts its third row (#537); fails_when=the row wraps into a box again, or loses its
-// fade; no_claim=what the browser draws, which tests/site/search-dialog.spec.ts measures
-test('the chips are one row that moves sideways and fades out at its end, 40px under a mouse and 44px under a finger', () => {
+// lie beyond and one at its start once it has moved, and no box of rows that cuts its third row (#537, pr564-mi-101);
+// fails_when=the row wraps into a box again, loses either fade, or its start fade takes room from the chips or waits for a
+// script; no_claim=what the browser draws, which tests/site/search-dialog.spec.ts measures
+test('the chips are one row that moves sideways, fades out at its end and, once it has moved, at its start, 40px under a mouse and 44px under a finger', () => {
   // Arrange
   const finger = '@media (any-pointer: coarse)'
 
@@ -128,6 +129,7 @@ test('the chips are one row that moves sideways and fades out at its end, 40px u
     finger,
   )
   const fade = dialogDeclarations('[data-blume-search-filters]::after')
+  const startFade = dialogDeclarations('[data-blume-search-filters]::before')
   const mouseRules = ownStyleRules().filter(
     (rule) =>
       rule.file === 'components/search-dialog.css' &&
@@ -138,6 +140,7 @@ test('the chips are one row that moves sideways and fades out at its end, 40px u
   // Assert
   expect(row).toEqual([
     'flex-wrap: nowrap',
+    'gap: var(--space-6)',
     'max-height: none',
     'overflow-x: auto',
     'overflow-y: hidden',
@@ -154,6 +157,23 @@ test('the chips are one row that moves sideways and fades out at its end, 40px u
   expect(fade).toContain(
     'background: linear-gradient(to right, transparent, var(--s2))',
   )
+  expect(startFade).toEqual([
+    'position: sticky',
+    'flex: none',
+    'align-self: stretch',
+    'inset-inline-start: 0',
+    'width: var(--space-32)',
+    'margin-inline-end: calc(-1 * (var(--space-32) + var(--space-6)))',
+    'background: linear-gradient(to left, transparent, var(--s2))',
+    'opacity: 0',
+    'pointer-events: none',
+    "content: ''",
+    'animation-name: chip-row-moved',
+    'animation-timing-function: linear',
+    'animation-fill-mode: both',
+    'animation-timeline: scroll(nearest inline)',
+    'animation-range: 0 var(--space-32)',
+  ])
   // No rule of a mouse's own wraps the chips into a box again
   expect(mouseRules).toEqual([])
 })
