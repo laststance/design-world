@@ -3010,7 +3010,9 @@ no list of exceptions kept in a test.
   added by the screen blend in the swatch beside them). Test: `specimens/operable-specimens.test.ts` counts the entries
   with no specimen whose recorded tree lists a control, whose static markup holds an element that takes the focus, or
   whose JSX does, and fails above 0; it is proved on a drawing, a control that is `inert`, `aria-hidden` or disabled,
-  and a chip, a summary and a scrolling region.
+  and a chip, a summary and a scrolling region. `tests/site/concept-switches.spec.ts` presses each chip of every row of
+  them (`div.picks`) and runs axe after each press, since the sweep of every page reads a page as it arrives (a
+  `figcaption` took `role="status"`, which axe allows on no caption: the live region is a `span` inside it).
 - **A control that stays lit shows a hover of its own, and a press stands after the hover.** The current page, the open
   popup's trigger, a pressed toggle and a ready key cap already stand on a lit ground, and a hover that is the same
   ground (`hover:bg-white/10` under `aria-[current=page]:bg-white/10`) shows nothing: eight specimens had it. The lit
