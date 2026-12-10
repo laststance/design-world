@@ -1454,8 +1454,10 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   items' room: a hidden item keeps its cell at the end of the grid (`visibility: hidden; order: 1`), so that the shown
   ones close up at the front and the grid keeps its height; the CSS grid specimen's tiles left the grid with
   `display: none`, the grid lost a row and the pressed Filter chip went 72px up from under the pointer (the review of
-  #566, `pr566-dr-101`, `pr566-mi-102`). `tests/site/specimen-presses.spec.ts` presses such a chip: a check box or radio
-  that a static specimen hides (`.sp input.vh`) is pressed through the label that draws it. A chip that changes a choice
+  #566, `pr566-dr-101`, `pr566-mi-102`). Chips above the items keep the items' room too: a shelf that lost its hidden
+  blends made the page shorter, and a reader scrolled to its end saw the window pulled up and the pressed chip go 94px
+  down (the choice overload's tea shelf, issue #614). `tests/site/specimen-presses.spec.ts` presses such a chip: a
+  check box or radio that a static specimen hides (`.sp input.vh`) is pressed through the label that draws it. A chip that changes a choice
   moves nothing either (issue #598): chips that change how many columns a wall has stand above the wall, never under it
   (the masonry layout's Columns moved 168px down and 80px up); a sheet hangs over its window's content in the content's
   own cell and is laid out while it is closed (`visibility: hidden`), so that the window keeps its height and the button
@@ -1632,10 +1634,10 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   opened it, and a row that leads nowhere in a picture of a site calls off its jump, since a browser's jump to a place
   that takes no focus (`#article`) takes the focus off the button again (the floating navbar's phone sheet, "Get
   Cindermoth", `pr562-dr-101`); a Clear that goes with the empty result it clears hands the focus to the field it
-  cleared (the card grid's "Clear search", `pr563-dr-106`). An item of a menu that runs closes it and hands the focus
-  to the menu's name in the bar (the access key's Edit menu). A Clear of a row of filters goes with the filters it takes
-  away and hands the focus to the first filter it cleared, or to the button that opens them (the applied filters'
-  Clear and Clear all). A sheet that no button opens gives the focus, as it closes, to the control that raised it (the
+  cleared (the card grid's "Clear search", `pr563-dr-106`). An item of a menu that runs closes it and hands the focus to
+  the menu's name in the bar (the access key's Edit menu). A Clear of a row of filters goes with the filters it takes
+  away and hands the focus to the first filter it cleared, or to the button that opens them (the applied filters' Clear
+  and Clear all). A sheet that no button opens gives the focus, as it closes, to the control that raised it (the
   standard bottom sheet's pin, `finalFocus`). A button of a set whose members change with each press (the access key's
   on-screen letters, the recipe chips' suggestions) hands the focus to the button that then stands in its place, or to
   the last one of a set that got shorter (`changeAndFocusInPlace`, `specimens/shared/focus-in-place.ts`). A button that
@@ -1644,7 +1646,21 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   on every specimen page, for every link and control shown on arrival that its press takes away (gone, hidden, `inert`),
   by a mouse at 1280px and a finger at 390px in Chromium, Firefox and WebKit: `tests/site/specimen-presses.spec.ts`
   (issue #574); the presses of a control that only a press or typing brings, and the keyboard's Enter on the controls of
-  issue #605: `tests/site/focus-after-press.spec.ts`.
+  issue #605: `tests/site/focus-after-press.spec.ts`. A static specimen has no script to hand the focus on, and its
+  markup shows a state by a check box or a popover that its style reads: a tag's, a pill's or a token's cross hides its
+  item, a row of a settings list replaces the list with its detail, a toast's Dismiss hides the toast, Send hides itself
+  once sent. The browser left the focus on the hidden check box or dropped it to the page body, and Safari, which
+  focuses no pressed button, had it there all along (issue #614). The static specimen's component gives every such press
+  the rule (`passFocusFromGoneControls`, `specimens/press-focus.ts`): once the press has done what it does (a frame, and
+  the end of a fade of the control or of what holds it), a control that is no longer drawn hands the focus, when it has
+  fallen, to the control whose press brought it, when that one is back (the detail's Back gives it to the row that
+  opened the detail, Start again to Send), else to the next control of the page that can take it (what takes its place:
+  Show again, Start again, the detail's Back, the next cross, the field after the last token, the Restore button after
+  the last tag), else to the one before, without scrolling and with the keyboard's ring in the window. Only a press can
+  take a control away: one that could not take the focus as the press began (the live label of an inert field in a
+  picture held in hover) moves nothing, since focusing the next field scrolled a phone's page 78px (the placeholder
+  text's States). A press inside a popover is the popover rule's, below. Measured in `specimens/press-focus.test.ts`,
+  and on the pages of issue #614 by `tests/site/specimen-presses.spec.ts`.
 - **A popup that a press outside closes gives the focus back to its button, unless the press chose a control.** The
   fake application's scrolling area has `tabindex="-1"` (`AppScreen`), so a press on empty space moves the focus to it,
   in Chromium, Firefox and WebKit alike. Base UI returns the focus only from inside the popup or from the page body,
@@ -1883,6 +1899,7 @@ top: Npx` where it stood lower), or is a block of its own (`flex w-fit`, `block 
   the scroll event that the browser sends before it paints the next frame (Chromium's screencast paints no frame at the
   place; the order of the events is the same in the three engines). A link or a button whose subject is the scroll or
   the focus's move to a far place (a skip link, an error summary's link to its field, a dot of a snapping scroller, a
+  row of a wheel picker, whose press spins its value into the wheel's fixed band as a snapping scroller does, a
   link of a page list or of a table of contents that a scroll spy follows, the policy that a notice links to, a button
   that takes the reader past a list to the footer, a follow-up that puts the focus on the heading it names) carries
   `data-scrolls-by-design="<why>"` on that one control, with the reason in the attribute: the host leaves it to the
