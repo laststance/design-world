@@ -10,8 +10,9 @@ import { fromPage, readBrokenCodeTokens } from './specimen-fit.ts'
  * number in the stage's 342px ("checks/slots.spec.ts:2" over "2:3"), the Wrapped state's flags after their dashes ("--"
  * over "include-paid") and the query line's help at a hyphen ("-" over "word", "min-" over "shares:3"; findings
  * `pr555-dr-101`, `pr555-vl-101`, `pr555-wd-101`, `pr555-mi-101`, `pr563-dr-109`, `pr555-vl-102`, `pr555-wd-102`,
- * `pr548-vl-101` and `pr548-wd-102`, #583). This file opens those specimens at 342, 390, 768 and 1280px, in a phone's
- * window and in a desktop's, in Chromium, Firefox and WebKit, and fails on any token of code that stands on two lines.
+ * `pr548-vl-101` and `pr548-wd-102`, #583). This file opens those specimens at 342 and 390px in a phone's window and at
+ * 342, 390, 768 and 1280px in a desktop's, in Chromium, Firefox and WebKit, and fails on any token of code that stands on
+ * two lines.
  * The read is tried first on a page that is wrong in one way each.
  */
 

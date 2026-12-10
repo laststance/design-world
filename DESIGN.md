@@ -1171,8 +1171,8 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   and broke. A token that no line can hold at 342px (a long address) goes in a box that scrolls, or in a box that says its
   subject is where a word breaks (`data-breaks-words`). Proof: `tests/site/code-tokens.spec.ts` (`readBrokenCodeTokens`
   in `tests/site/specimen-fit.ts`, which gives each broken token's width and its line's) opens the three specimens at
-  342, 390, 768 and 1280px, in a phone's window and in a desktop's, in Chromium, Firefox and WebKit, and is proved on a
-  page that is wrong in one way each. The read stands on those three pages alone until the specimens it finds on the
+  342 and 390px in a phone's window and at 342, 390, 768 and 1280px in a desktop's, in Chromium, Firefox and WebKit, and
+  is proved on a page that is wrong in one way each. The read stands on those three pages alone until the specimens it finds on the
   others are mended (#592).
 - **A name of several words keeps them on one line** (the review of round 3: "CSS Color" over "4 method" in the colour
   gamut's mapped chip). A name whose words mean nothing apart, a standard and its level above all ("CSS Color 4"), joins
