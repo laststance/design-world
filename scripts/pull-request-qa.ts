@@ -43,7 +43,11 @@ const LABEL_DESCRIPTION =
  */
 export type GitHubCli = (args: readonly string[]) => string
 
-/** The folders whose files are what a page shows; a file in one of them changes the pages. */
+/**
+ * The folders whose files are what a page shows; a file in one of them changes the pages. `scripts/patches/` holds the
+ * patches of Blume, Astro, its React renderer and Base UI, which change the search dialog, the page tree, the social
+ * cards and the hover of every page (#545).
+ */
 const FOLDERS_THAT_SHOW = [
   'components/',
   'features/',
@@ -51,6 +55,7 @@ const FOLDERS_THAT_SHOW = [
   'pages/',
   'content/',
   'variants/',
+  'scripts/patches/',
 ]
 
 /** The files at the root that shape every page: the theme, the registry of the site's tags and the site's configuration. */
@@ -162,7 +167,8 @@ export function pageRenderingLibFiles(projectRoot: string): Set<string> {
 
 /**
  * Says whether a merge changed what a page shows: the theme, a component, a feature, a specimen, a page, the content,
- * a variant, or a file of `lib/` that a page is rendered from. A unit test shows nothing, wherever it stands.
+ * a variant, a patch of a package the site is built with, or a file of `lib/` that a page is rendered from. A unit test
+ * shows nothing, wherever it stands.
  *
  * The report step asks it of the files of a merged pull request; a yes puts the label {@link VISUAL_PENDING_LABEL} on it.
  *

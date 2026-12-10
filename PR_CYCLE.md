@@ -291,8 +291,10 @@ production deploy it opens the pages that the merge changed and a fixed sample, 
   - posts the mechanical result as a comment under the heading `## Production QA (mechanical)` (a rerun writes over
     it);
   - puts the label `qa: visual pending` on the pull request when the merge changed what a page shows: `theme.css`,
-    `components.ts`, `blume.config.ts`, a file of `components/`, `features/`, `specimens/`, `pages/`, `content/` or
-    `variants/`, or a file of `lib/` that a page is rendered from (`changesWhatAPageShows`, in
+    `components.ts`, `blume.config.ts`, a file of `components/`, `features/`, `specimens/`, `pages/`, `content/`,
+    `variants/` or `scripts/patches/` (the patches of Blume, Astro, its React renderer and Base UI, which change the
+    search dialog, the page tree, the social cards and the hover of every page), or a file of `lib/` that a page is
+    rendered from (`changesWhatAPageShows`, in
     `scripts/pull-request-qa.ts`). A unit test shows nothing.
 
 **Why this scope: the times measured** (2026-12-05, from a machine under a load of 50 to 70 on 16 cores, 4 pages at a

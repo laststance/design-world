@@ -123,6 +123,24 @@ test('counts a change to the theme, a component, a feature, a specimen, a page, 
   expect(shown).toEqual([true, true, true, true, true, true, true])
 })
 
+test('puts the visual review on a merge that changes a patch of Blume, Astro, its React renderer or Base UI, which change the search dialog, the page tree, the social cards and the hover of every page (#545)', () => {
+  // Arrange
+  const changes = [
+    ['scripts/patches/blume@2.2.7.patch'],
+    ['scripts/patches/astro@7.4.13.patch'],
+    ['scripts/patches/@astrojs__react-renderer@0.1.3.patch'],
+    ['scripts/patches/@base-ui__react@1.9.0.patch'],
+  ]
+
+  // Act
+  const shown = changes.map((files) =>
+    changesWhatAPageShows(files, new Set<string>()),
+  )
+
+  // Assert
+  expect(shown).toEqual([true, true, true, true])
+})
+
 test('counts a change to a file of lib/ that a page is rendered from, and not one to a file of lib/ that no page reads', () => {
   // Arrange
   const rendering = new Set(['lib/catalog.ts'])
