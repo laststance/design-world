@@ -1453,6 +1453,158 @@ test('following a Change link moves no link by more than 40 px and neither scrol
   expect(followed).toHaveLength(12)
 })
 
+test('a scroll that comes as soon as Close shuts the panel stays where it took the page, since Close makes no jump to undo', async ({
+  page,
+}) => {
+  // protects=after Close the page goes where the reader scrolls it at once: Close leads to a place with no box, which no browser jumps to, so the host's hold of a link's jump has nothing to take back (issue #633: the hold put the page back where it stood at the press, and the next Change link was thrown by 259 to 299 px); fails_when=the page is put back after the scroll; no_claim=a link to a place in the page's flow, whose jump the hold does take back (specimens/fragment-links.test.ts)
+  // Arrange
+  await openSpecimen(page, REVIEW, 390, 520)
+  await page.evaluate(() => {
+    window.scrollTo(0, 150)
+  })
+  const panel = page.locator('#change-email')
+  await page.getByRole('link', { name: 'Change email address' }).click()
+  await expect(panel).toBeVisible()
+  // The page scrolls in the task that tells it Close has landed, the first moment a reader's scroll can come after it;
+  // Change's own news of its landing may still be on its way, so the scroll waits for Close's
+  await page.evaluate(() => {
+    const scrollOnceClosed = (event: HashChangeEvent): void => {
+      // Only the landing on the place Close leads to
+      if (new URL(event.newURL).hash === '#edit-closed') {
+        window.removeEventListener('hashchange', scrollOnceClosed)
+        window.scrollTo(0, 400)
+        document.documentElement.toggleAttribute('data-close-landed', true)
+      }
+    }
+    window.addEventListener('hashchange', scrollOnceClosed)
+  })
+
+  // Act
+  await page.getByRole('link', { name: 'Close this panel' }).click()
+  await expect(panel).toBeHidden()
+  await expect(page.locator('html')).toHaveAttribute('data-close-landed', '')
+  // The scroll stands for six frames of the page's own, twice as long as the hold watches a jump after the address changes
+  const scrollAfterSixFrames = await page.evaluate(async () => {
+    // One frame at a time
+    for (let frame = 0; frame < 6; frame += 1) {
+      await new Promise((resolve) => {
+        window.requestAnimationFrame(resolve)
+      })
+    }
+    return window.scrollY
+  })
+
+  // Assert
+  expect(scrollAfterSixFrames).toBe(400)
+})
+
+/**
+ * Links inside an entry page's stage that lead to a place of the specimen, each with the place: Change of the review
+ * page, whose jump WebKit carried to the entry page (about 600 px), and Cancel of the required field indicator, whose
+ * jump Chromium and WebKit carried to it (200 to 260 px).
+ */
+const STAGE_LINKS = [
+  {
+    entry: '/atlas/patterns/check-answers?variant=check-answers--review-page',
+    link: 'Change full name',
+    place: '#change-name',
+  },
+  {
+    entry:
+      '/atlas/accessibility/required-field-indicator?variant=required-field-indicator--optional-word-after-label',
+    link: 'Cancel',
+    place: '#ro-closed',
+  },
+]
+
+/**
+ * Waits until the page's window stands still, by the page's own frames: the site scrolls smoothly, so a scroll that a
+ * test asks for goes on for some frames after it is asked.
+ *
+ * @param page - The entry page.
+ * @returns Where the window stands once it has stood at one place for three frames in a row.
+ * @throws When the window still moves after 120 frames.
+ */
+async function stillScrollOf(page: Page): Promise<number> {
+  return page.evaluate(async () => {
+    let last = window.scrollY
+    let stillFrames = 0
+    // One frame at a time, until three frames in a row find the window where it was
+    for (let frame = 0; frame < 120 && stillFrames < 3; frame += 1) {
+      await new Promise((resolve) => {
+        window.requestAnimationFrame(resolve)
+      })
+      stillFrames = window.scrollY === last ? stillFrames + 1 : 0
+      last = window.scrollY
+    }
+    // A window that never stood still has no place to compare with
+    if (stillFrames < 3) {
+      throw new Error('The window still moves after 120 frames.')
+    }
+    return last
+  })
+}
+
+/**
+ * Reads how far the page's window goes from a place over the page's next twenty frames, about a third of a second:
+ * longer than a smooth scroll of the site takes to cover the page.
+ *
+ * @param page - The entry page.
+ * @param place - Where the window stood before.
+ * @returns The farthest the window stood from the place, in px.
+ */
+async function farthestScrollFrom(page: Page, place: number): Promise<number> {
+  return page.evaluate(async (start) => {
+    let farthest = Math.abs(window.scrollY - start)
+    // One frame at a time
+    for (let frame = 0; frame < 20; frame += 1) {
+      await new Promise((resolve) => {
+        window.requestAnimationFrame(resolve)
+      })
+      farthest = Math.max(farthest, Math.abs(window.scrollY - start))
+    }
+    return farthest
+  }, place)
+}
+
+test("following a link to a place of the specimen in the entry page's stage leaves the entry page where it stood", async ({
+  page,
+}) => {
+  // protects=a link inside the stage's frame that leads to a place of the specimen moves the reader's page no more than it moves the specimen's (DESIGN.md, Specimens: the window and every box that scrolls around the link go back, those of the page that frames the specimen too); fails_when=the browser's jump scrolls the entry page around the frame (WebKit scrolled it by about 600 px on Change, so the link and the stage's top left the window; Chromium by 260 px on Cancel; issue #633); no_claim=the specimen's own page, which the tests above read
+  // Arrange
+  const farthest: number[] = []
+  const frame = page.frameLocator('iframe.stage-frame')
+
+  // Act
+  // Each link, in a phone's window and a laptop's
+  for (const { entry, link, place } of STAGE_LINKS) {
+    // A phone's window and a laptop's
+    for (const width of [390, 1280]) {
+      await page.setViewportSize({ width, height: 800 })
+      await page.goto(entry)
+      const operate = page.getByRole('button', {
+        name: 'Operate the specimen',
+      })
+      await operate.focus()
+      await page.keyboard.press('Enter')
+      await expect(frame.locator('html')).toHaveAttribute(
+        'data-specimen-ready',
+        '',
+      )
+      await expect(frame.locator('html')).not.toHaveAttribute('inert', '')
+      const pressed = frame.getByRole('link', { name: link, exact: true })
+      await pressed.scrollIntoViewIfNeeded()
+      const before = await stillScrollOf(page)
+      await pressed.click()
+      await expect(frame.locator(place)).toBeVisible()
+      farthest.push(await farthestScrollFrom(page, before))
+    }
+  }
+
+  // Assert
+  expect(farthest).toEqual([0, 0, 0, 0])
+})
+
 test(
   'Enter on a Change link opens its panel and puts the focus in it, and Tab then Enter on Close shuts it',
   { tag: '@desktop' },
