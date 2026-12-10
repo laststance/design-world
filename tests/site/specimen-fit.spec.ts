@@ -23,7 +23,8 @@ import {
  * fits its card"). The stage lays a specimen out at 342px on a phone (390px less the page's sides and the stage's own
  * padding), and a specimen that fits at 390 and at 1280 let its labels, its lines and its controls leave their card at
  * 342 (the visual review of #128, finding Y2: ascender, z-index, bidirectional-text, columns, baseline, orphan). This
- * file opens every specimen page at 342, 390, 768 and 1280px and fails on a line of text that a box cuts or that lies
+ * file opens every specimen page at 342, 390, 768 and 1280px, and at the widths of the stage's frame in a tablet's and a
+ * laptop's window (680, 704 and 1024px, held to a real entry page's stage first), and fails on a line of text that a box cuts or that lies
  * past its card, on a control that leaves its card, on a page that scrolls sideways, on a number cut from its unit, on
  * a short piece of code that breaks in the middle, on a word of any text that breaks inside itself, on a button whose
  * label of five words or fewer stands on two lines, on one of a set of equal choices or equal cards that stands alone
@@ -51,13 +52,31 @@ const MS_PER_PAGE = 20_000
 const SPECIMEN_READY_MS = 15_000
 
 /**
- * The widths of the stage's frame in a tablet's window (656px, in the 768px window) and in a laptop's (736px, in the
- * 1280px one): the specimen runs in that frame on the entry page, which is narrower than the page's own window, so a set
- * of choices or cards that stands in a row at 768 and 1280 stood two and one in the stage (the visual scan of production,
- * findings `v1-scan-P01-1` and `v1-scan-P01-10`). The two widths read the sets alone: every other read is of the page in
- * its own window.
+ * The window the stage gives a specimen of a 1024px window on its entry page, in each desktop window a reader opens the
+ * page in: a tablet's (768px: 704px, unscaled), a narrow laptop's (1024px, with the page tree beside the page: 680px,
+ * unscaled) and a laptop's (1280px: the stage scales the specimen's 1024px window to its 936px). A phone's stage is 342px,
+ * the narrow window every specimen is opened in already. The specimen runs in a window narrower than the page's own, so a
+ * set of choices or cards that stands in a row at 768 and 1280 stood two and one in the stage (the visual scan of
+ * production, findings `v1-scan-P01-1` and `v1-scan-P01-10`), and a read at 656 and 736px, widths the stage no longer
+ * gave, let a row of choices stand in a column in the 704px frame (#596). The desktop tests hold each width equal to the
+ * stage of a real entry page before they read a set, so that a change of the page's layout names the width it moved.
  */
-const STAGE_FRAME_WIDTHS_PX: readonly number[] = [656, 736]
+const STAGE_FRAMES: readonly {
+  readonly windowPx: number
+  readonly specimenPx: number
+}[] = [
+  { windowPx: 768, specimenPx: 704 },
+  { windowPx: 1024, specimenPx: 680 },
+  { windowPx: 1280, specimenPx: 1024 },
+]
+
+/** The widths of the stage's frame in a desktop's window (704, 680 and 1024px), which read the sets alone. */
+const STAGE_FRAME_WIDTHS_PX: readonly number[] = STAGE_FRAMES.map(
+  (frame) => frame.specimenPx,
+)
+
+/** An entry page whose variant runs in a window of 1024 by 576px, the window most specimens take. */
+const ENTRY_OF_A_1024_WINDOW = '/atlas/components/drawer'
 
 /**
  * The widths of a narrow window with a mouse: the stage's phone width and a phone's, read in a desktop window, where the
@@ -154,6 +173,25 @@ async function faultsOfSpecimen(
   return [...faults, ...stackPointFaults]
 }
 
+/**
+ * Opens the entry page of a 1024px window in the page's current window and reads the width of the window its stage gives
+ * the specimen: the specimen's own `innerWidth`, which is what its layout reads, scaled or not. The desktop tests call it
+ * once in each worker, for each of {@link STAGE_FRAMES}.
+ *
+ * @param page - The browser's page, in the window to read.
+ * @returns The specimen's window width, in px.
+ */
+async function specimenWidthInTheStage(page: Page): Promise<number> {
+  await page.goto(ENTRY_OF_A_1024_WINDOW)
+  const frame = page.locator('iframe.stage-frame').contentFrame()
+  await expect(frame.locator('html')).toHaveAttribute(
+    'data-specimen-ready',
+    '',
+    { timeout: SPECIMEN_READY_MS },
+  )
+  return frame.locator('html').evaluate(() => window.innerWidth)
+}
+
 // The stage's window on a phone and a phone's own, with a touch screen: a desktop window of that width has a fine
 // pointer, and hides what a coarse one shows (a link made a 44px target is a flex box, which does not break a long word)
 test.describe('in a phone window', () => {
@@ -189,25 +227,43 @@ test.describe('in a phone window', () => {
 
 // A tablet's and a laptop's window, with a mouse
 test.describe('in a desktop window', () => {
+  // The stage's frames are held to a real entry page's stage once in each worker, before any set is read at them: a
+  // change of the page's layout fails every test of the sets with the width it moved, never reads a stale width
+  test.beforeAll(async ({ browser }, testInfo) => {
+    const page = await browser.newPage({
+      baseURL: testInfo.project.use.baseURL,
+    })
+    const found: { windowPx: number; specimenPx: number }[] = []
+    // Each desktop window, with the width its stage gives the specimen
+    for (const { windowPx } of STAGE_FRAMES) {
+      await page.setViewportSize({ width: windowPx, height: WINDOW_HEIGHT_PX })
+      found.push({ windowPx, specimenPx: await specimenWidthInTheStage(page) })
+    }
+    await page.close()
+    expect(found).toEqual(STAGE_FRAMES)
+  })
+
   // One test for each part of the specimens, so that the parts run side by side
   for (const part of pagesInParts(SPECIMEN_PAGES)) {
     test(
-      `no line, control, figure or card of a specimen leaves its card or its words at 342, 390, 656, 736, 768 and 1280 px (the two narrowest with a mouse, for the sets alone) (${part.name})`,
+      `no line, control, figure or card of a specimen leaves its card or its words at 342, 390, 680, 704, 768, 1024 and 1280 px (the two narrowest with a mouse and the stage's frames, for the sets alone) (${part.name})`,
       { tag: '@desktop' },
       async ({ page }) => {
         // Arrange
         test.setTimeout(part.addresses.length * MS_PER_PAGE)
         const found: string[] = []
+        const setsOnlyWidths = [
+          ...NARROW_MOUSE_WIDTHS_PX,
+          ...STAGE_FRAME_WIDTHS_PX,
+        ]
+        const widths = [...setsOnlyWidths, 768, 1280].toSorted(
+          (narrower, wider) => narrower - wider,
+        )
 
         // Act
         for (const address of part.addresses) {
           found.push(
-            ...(await faultsOfSpecimen(
-              page,
-              address,
-              [...NARROW_MOUSE_WIDTHS_PX, ...STAGE_FRAME_WIDTHS_PX, 768, 1280],
-              [...NARROW_MOUSE_WIDTHS_PX, ...STAGE_FRAME_WIDTHS_PX],
-            )),
+            ...(await faultsOfSpecimen(page, address, widths, setsOnlyWidths)),
           )
         }
 
@@ -585,7 +641,7 @@ test(
 )
 
 test(
-  'the stacked-look measure names a column of choices whose words stand centred and a column whose choices keep their own widths, and passes a column of choices as wide as it with their words at the start, a row of choices, a row whose choices each wrap on their own and a column as wide as its widest marked choice',
+  'the stacked-look measure names a column of choices whose words stand centred, a column whose choices keep their own widths and a row with no stack rule whose choices each wrap on their own, one to a line, and passes a column of choices as wide as it with their words at the start, a row of choices, a row with no stack rule whose choices fill their lines with their words at the start and a column as wide as its widest marked choice',
   { tag: '@chromium' },
   async ({ page }) => {
     // Arrange
@@ -620,7 +676,8 @@ test(
     const atTheStart = await fromPage(page, readStackedLooks)
     await page.setContent(rowOf('700px', 'center'))
     const oneRow = await fromPage(page, readStackedLooks)
-    // A row with no stack rule whose choices each wrap on their own: one choice to a line, though nothing stacked it
+    // A row with no stack rule whose choices each wrap on their own: one choice to a line at their own widths, which a
+    // reader sees as a column as much as a stacked one (#597)
     await page.setContent(
       `<div class="row" style="display: flex; flex-wrap: wrap; gap: 8px; width: 120px">${[
         'Compact',
@@ -634,6 +691,20 @@ test(
         .join('')}</div>`,
     )
     const wrappedOneByOne = await fromPage(page, readStackedLooks)
+    // A row with no stack rule whose choices each take a whole line, their words at the start: one look, whatever put it there
+    await page.setContent(
+      `<div class="row" style="display: flex; flex-wrap: wrap; gap: 8px; width: 120px">${[
+        'Compact',
+        'Normal size',
+        'Spacious',
+      ]
+        .map(
+          (word) =>
+            `<label style="display: inline-flex; flex: 1 1 100%; align-items: center; justify-content: flex-start; padding: 0 12px; height: 44px; font: 14px/1 sans-serif; white-space: nowrap"><input type="radio" name="g" style="appearance: none; width: 0; height: 0; margin: 0">${word}</label>`,
+        )
+        .join('')}</div>`,
+    )
+    const filledOneByOne = await fromPage(page, readStackedLooks)
     // A column as wide as its widest choice, a mark before each choice's words: the widest has less room after its
     // words than before them, and its words still start where the others' do
     await page.setContent(
@@ -658,7 +729,10 @@ test(
     ])
     expect(atTheStart).toEqual([])
     expect(oneRow).toEqual([])
-    expect(wrappedOneByOne).toEqual([])
+    expect(wrappedOneByOne).toEqual([
+      '3 choices in div.row stand in a column, not each as wide as it',
+    ])
+    expect(filledOneByOne).toEqual([])
     expect(markedToTheWidest).toEqual([])
   },
 )
@@ -803,6 +877,102 @@ test(
     expect(sevenBalanced).toEqual([])
   },
 )
+
+/**
+ * Reads each drawing of an expanded window on the adaptive layout's page: whether its note pane is wider than its
+ * related pane, and each text of an empty state that shows, as the words of each of its lines.
+ *
+ * @param page - The browser's page, on `/specimens/adaptive-layout--desktop`.
+ * @returns For each drawing, whether the note pane has the larger share, and the lines of each of its empty states.
+ */
+async function readExpandedDrawings(
+  page: Page,
+): Promise<{ readonly noteIsWider: boolean; readonly texts: string[][][] }[]> {
+  return page.locator('.fr.desktop').evaluateAll((drawings) =>
+    drawings.map((drawing) => {
+      const widthOf = (selector: string): number =>
+        drawing.querySelector(selector)?.getBoundingClientRect().width ?? 0
+      const texts: string[][][] = []
+      // Each empty state that shows, read word by word
+      for (const empty of drawing.querySelectorAll('.empty')) {
+        const byTop = new Map<number, string[]>()
+        const walker = document.createTreeWalker(empty, NodeFilter.SHOW_TEXT)
+        // Each text of the empty state, whose words each have a line
+        for (
+          let node = walker.nextNode();
+          node !== null;
+          node = walker.nextNode()
+        ) {
+          // A word of a text that shows takes a box on a line
+          for (const word of (node.textContent ?? '').matchAll(/\S+/gu)) {
+            const range = document.createRange()
+            range.setStart(node, word.index)
+            range.setEnd(node, word.index + word[0].length)
+            const box = range.getBoundingClientRect()
+            // A word that takes no room is hidden
+            if (box.width > 0) {
+              const top = Math.round(box.top)
+              byTop.set(top, [...(byTop.get(top) ?? []), word[0]])
+            }
+          }
+        }
+        // An empty state that is hidden has no line
+        if (byTop.size > 0) {
+          texts.push([...byTop.values()])
+        }
+      }
+      return {
+        noteIsWider: widthOf('.detail') > widthOf('.support'),
+        texts,
+      }
+    }),
+  )
+}
+
+test("the expanded window's drawing gives the note pane the larger share and stands no word of an empty state alone on a line, in a phone's stage and at every width the page is read at", async ({
+  page,
+}) => {
+  // Arrange
+  const faults: string[] = []
+  await page.goto('/specimens/adaptive-layout--desktop')
+  await expect(page.locator('html')).toHaveAttribute(
+    'data-specimen-ready',
+    '',
+    { timeout: SPECIMEN_READY_MS },
+  )
+
+  // Act
+  // Each width the page is read at, the phone's stage first
+  for (const width of [342, 390, 680, 704, 768, 1024, 1280]) {
+    await page.setViewportSize({ width, height: WINDOW_HEIGHT_PX })
+    const drawings = await readExpandedDrawings(page)
+    expect(drawings).toHaveLength(3)
+    // Each drawing: the live one and the two held ones
+    for (const [index, drawing] of drawings.entries()) {
+      // The note pane, which the layout is about, is the wider of the two
+      if (!drawing.noteIsWider) {
+        faults.push(
+          `${String(width)}px, drawing ${String(index + 1)}: the note pane is narrower than the related pane`,
+        )
+      }
+      // A line of one word, in a text of more than one word, stands alone
+      for (const lines of drawing.texts) {
+        const lone = lines.filter(
+          (line) => line.length === 1 && lines.flat().length > 1,
+        )
+        // Each word alone on its line is a fault
+        for (const line of lone) {
+          faults.push(
+            `${String(width)}px, drawing ${String(index + 1)}: "${line.join(' ')}" of "${lines.flat().join(' ')}" stands alone on a line`,
+          )
+        }
+      }
+    }
+  }
+
+  // Assert
+  expect(faults).toEqual([])
+})
 
 /** The pages whose chips draw a dot on the chosen one: a choice must move no chip on them (`pr264-vl-102`). */
 const CHIP_PAGES: readonly {
