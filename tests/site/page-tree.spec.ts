@@ -1748,16 +1748,18 @@ async function lightPixelsIn(
 // followed its own scroll and never came, and "Variants" stood cut under the menu's sections); fails_when=the part of
 // "Variants" that the edge leaves holds light pixels while the edge crosses its words; no_claim=a group's name, which the
 // films of the top of the tree read
+// On the About page the Atlas is closed, so Variants stands near the top of the tree, and a short window lets the tree
+// scroll it past the box's top edge
 for (const screen of [
-  { name: 'the menu at 390px', width: 390, height: 844, menu: true },
-  { name: 'the sidebar at 1280px', width: 1280, height: 720, menu: false },
+  { name: 'the menu at 390px', width: 390, height: 600, menu: true },
+  { name: 'the sidebar at 1280px', width: 1280, height: 400, menu: false },
 ]) {
   test(`in ${screen.name} the link Variants of the first level draws none of its words while the top edge of its box cuts them`, async ({
     page,
   }) => {
     // Arrange
     await page.setViewportSize({ width: screen.width, height: screen.height })
-    await page.goto('/atlas/components/drawer')
+    await page.goto('/about')
     // The menu below 64rem holds the tree there
     if (screen.menu) {
       await page.getByRole('button', { name: 'Menu' }).click()
@@ -1786,6 +1788,7 @@ for (const screen of [
       const row = link?.getBoundingClientRect()
       return {
         found: link !== undefined,
+        wordsAboveTheEdge: edge - range.getBoundingClientRect().top,
         x: Math.ceil(row?.left ?? 0),
         y: Math.ceil(edge),
         width: Math.floor(row?.width ?? 0),
@@ -1811,7 +1814,8 @@ for (const screen of [
 
     // Assert
     expect(visible.found).toBe(true)
-    expect(visible.height).toBeGreaterThan(10)
+    // The edge runs through the words: their top 6px lie above it
+    expect(Math.round(visible.wordsAboveTheEdge)).toBe(6)
     expect(light).toBe(0)
   })
 }
