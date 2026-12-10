@@ -861,9 +861,9 @@ no-preference`.
   for its own animations to end (`settled` of `menu-bar-extra.spec.ts`), since Playwright's stable box passes on a runner
   that stalls and the press lands beside the part; a drag is judged by where it is let go, never by its speed, since its
   moves come as fast as the runner sends them (a sheet let go nearer its half height rightly stays there); a file picker
-  is held from before the page loads by one listener for the whole test (`holdFilePickers` of
-  `editing-specimens.spec.ts`), since Playwright turns its hold on with a message it does not wait for and a key pressed
-  at once can reach the browser first; a test that only asks whether each target is enough measures with
+  is held from before the page loads by one listener for the whole test (`holdFilePickers` of `tests/site/file-pickers.ts`;
+  `file-picker-holds.test.ts` fails on a spec that asks for a picker any other way), since Playwright turns its hold on
+  with a message it does not wait for and a key pressed at once can reach the browser first; a test that only asks whether each target is enough measures with
   `stopWhenEnough`; and a sweep that runs near the test's limit of 30 s is cut into parts, each a test of its own
   (`header-clearance.spec.ts`).
 - Use `test`, never `it`. Name each test by observable behaviour. Arrange, Act, Assert, with those three comments.
