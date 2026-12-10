@@ -15,8 +15,8 @@ Every pull request follows `PR_CYCLE.md`.
       `TODOS.md`, and links an issue for each follow-up.
 - [ ] I read `DESIGN.md` and built from its tokens, rules and patterns.
 - [ ] `pnpm exec vitest run`, `pnpm check`, `pnpm lint`, `pnpm exec fallow` and `pnpm format:check` are green.
-- [ ] The quick checks (Build, Search proof, TypeCheck, Lint, Format, Test, Fallow) are green. E2E and Walk are no merge gate: what
-      they find is fixed in a later pull request.
+- [ ] Every check of this pull request's CI is green, E2E and Walk among them. The branch rule of `main` holds the merge
+      until the checks of `PR_CYCLE.md`, step 4, are green and the branch is up to date with `main`.
 - [ ] Screenshots of each changed screen at 390, 768 and 1280 px are attached, and a video where something moves.
 - [ ] If this fixes a class of fault (not a one-off), `DESIGN.md` holds the rule (a token, a rule or a pattern), and a
       test measures it where it can be measured.

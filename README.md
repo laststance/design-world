@@ -547,9 +547,10 @@ take their cases from the variants' files and the entries' files.
 CI runs the quick checks on every push to `main` and every pull request to `main` (`.github/workflows/`: Format, Lint,
 TypeCheck, Test, Build and Fallow), plus a report-only fallow job (audit, flags, security, similar code, suppressions)
 that writes to the job summary; the similar-code vectors are cached between runs, so that the job embeds only the
-functions that changed. E2E and Walk run on every push to `main` and on demand, not on a pull request
-(`gh workflow run e2e.yml --ref <branch>`, `gh workflow run walk.yml --ref <branch>`): in each of their jobs the browser
-download runs beside the builds (`parallel` steps). The Source links workflow (`.github/workflows/source-links.yml`) runs
+functions that changed. E2E (its Chromium project) and Walk run on every pull request to `main`, on every push to
+`main` and on demand (`gh workflow run e2e.yml --ref <branch>`, `gh workflow run walk.yml --ref <branch>`): in each of
+their jobs the browser download runs beside the builds (`parallel` steps). A pull request merges only when every one of
+those jobs is green ("The branch rule of main"). The Source links workflow (`.github/workflows/source-links.yml`) runs
 `pnpm sources:links` on a weekly schedule and on demand to verify every distinct external source URL in the catalog. The
 Live and Rebuild workflows are in "Hosting".
 
@@ -557,9 +558,11 @@ The end-to-end tests run in five Playwright projects: `chromium` (Desktop Chrome
 (Desktop Safari), `iphone` (iPhone 15) and `ipad` (iPad Pro 11). To run one after the builds exist: `pnpm
 test:e2e:built --project=firefox`. In CI the E2E workflow makes the builds once, then runs each project as a matrix of
 jobs of about ten minutes (the tests dealt out to it, a blob report for each), and a report job merges the blob reports into
-one HTML report. A push to `main` runs the Chromium project alone (24 jobs); the five projects run every day at 03:00 UTC
-and on demand (`gh workflow run e2e.yml --ref <branch>`, or before a version is tagged), and no project runs on a pull
-request: 136 jobs of ten minutes on every merge would hold the runners that the quick checks of every pull request wait for.
+one HTML report. A pull request to `main` and a push to `main` run the Chromium project alone; the five projects run every
+day at 03:00 UTC and on demand (`gh workflow run e2e.yml --ref <branch>`, or before a version is tagged): the other four
+projects' 136 jobs of ten minutes on every pull request would hold the account's runners, which run 20 jobs at a time.
+Each kind of run (a push to `main`, one pull request, the schedule, a run by hand) has a concurrency group of its own: a
+newer run of one kind calls off its older run, and never a run of another kind.
 A run by hand names the projects it wants (`gh workflow run e2e.yml --ref <branch> -f projects=firefox`, all five by
 default): each project has a job of its own, and the jobs of a project that is not named are skipped, so a run for one
 project costs the jobs of that project only. The Walk workflow runs the walker's three engines in two halves.
@@ -571,9 +574,8 @@ firefox webkit`.
 
 Every pull request follows `PR_CYCLE.md`: `/spec` files the issue, `/pstack:poteto-mode` implements it from
 `DESIGN.md`, `/gstack-ship` opens the pull request that closes the issue, with its checklist
-(`.github/pull_request_template.md`) and screenshots at 390, 768 and 1280 px; then merge once the quick checks (Build,
-TypeCheck, Lint, Format, Test and Fallow) are green and the diff is read (E2E and Walk run, and are no merge gate); then
-the production QA after the deploy. It has two halves. The mechanical half is `pnpm qa:production`: it opens every address of the deployed sitemap
+(`.github/pull_request_template.md`) and screenshots at 390, 768 and 1280 px; then merge once every check of its CI is
+green ("The branch rule of main") and the diff is read; then the production QA after the deploy. It has two halves. The mechanical half is `pnpm qa:production`: it opens every address of the deployed sitemap
 and every specimen page in Chromium, Firefox and WebKit at the three widths, and fails on an answer that is not 200, an
 axe violation, horizontal overflow, a console error or a page error. Production is this project's staging, so the
 Production QA workflow (`.github/workflows/production-qa.yml`) runs after the merge and no pull request waits for it: on
@@ -587,6 +589,37 @@ off. A finding that is a class of fault changes `DESIGN.md` in the pull request 
 `.github/workflows/` has no green newest run on `main` (the daily whole runs of E2E and Production QA count on their
 own, Live's runs for production alone, and the weekly link check's must be 7 days old at most), or an issue is open. It
 cannot see `pnpm verify`, and says so.
+
+## The branch rule of main
+
+A pull request merges into `main` only when every job of its CI is green (the owner, 2026-12-10). A branch rule on
+`main`, a setting of GitHub, holds it: it requires the checks below, asks for the branch to be up to date with `main`,
+and lets nobody merge past it, an administrator neither. A required check matches a job by its name alone, so each name
+below is the `name` of one job of `.github/workflows/` that a pull request runs:
+
+| Required check        | Workflow        | What it is                                     |
+| --------------------- | --------------- | ---------------------------------------------- |
+| `Build`               | `build.yml`     | The build, `pnpm check` and `pnpm validate`    |
+| `Search proof`        | `build.yml`     | The search proof ranked again, after Build     |
+| `TypeCheck`           | `typecheck.yml` | `pnpm typecheck`                               |
+| `Lint`                | `lint.yml`      | `pnpm lint`                                    |
+| `Format`              | `format.yml`    | `pnpm format:check`                            |
+| `Unit tests`          | `test.yml`      | The unit tests' shards, coverage and health    |
+| `Fallow dupes`        | `fallow.yml`    | `pnpm dupes`                                   |
+| `Fallow dead-code`    | `fallow.yml`    | `pnpm dead-code`                               |
+| `Fallow architecture` | `fallow.yml`    | `pnpm architecture`                            |
+| `Report`              | `e2e.yml`       | E2E: `E2E build` and the Chromium project jobs |
+| `Walk (1/2)`          | `walk.yml`      | The walker's first half, in three engines      |
+| `Walk (2/2)`          | `walk.yml`      | The walker's second half, in three engines     |
+
+A job of shards is required through the job that stands for it (`Report`, `Unit tests`): a shard's own name holds the
+number of shards, which changes when the tests are dealt out anew. `Fallow analyses (report only)` judges nothing, so it
+is not required. `PR_CYCLE.md` (step 4) holds the same table, and `ci-workflows.test.ts` fails when the two differ, when
+a name is not the name of exactly one job a pull request runs, or when a job a pull request runs is neither required,
+nor needed by a required job, nor report only. A pull request that renames, adds or removes a required job changes both
+tables, and the branch rule on GitHub with them. A new check goes into the rule after the merge. A check that is renamed
+or removed changes in the rule just before the merge, because the rule would otherwise wait for a check that the pull
+request no longer runs. The production QA still judges the deployed pages after the merge.
 
 ## Hosting
 
