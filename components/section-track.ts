@@ -90,30 +90,35 @@ export function markSectionTrack(track: HTMLElement): void {
 }
 
 /**
- * Works out the horizontal scroll position that keeps a keyboard-focused pill clear of a section track's sticky edge
- * fades.
+ * Works out the horizontal scroll position that keeps a keyboard-focused pill clear of a row's sticky edge fades.
  *
- * When a reader tabs through a narrow section track, the browser may leave the focused pill tucked behind the 56px
- * sticky fade on either end. This shifts `scrollLeft` just enough to clear the active fade, clamped to the track's
- * scroll bounds, or returns the current `scrollLeft` when the pill already sits in the clear middle band.
+ * When a reader tabs through a row that scrolls sideways, the browser may leave the focused pill tucked behind the
+ * sticky fade on either end: Chromium and WebKit leave a control where it is once 32px of it shows, whatever the row's
+ * `scroll-padding`. This shifts `scrollLeft` just enough to clear the active fade, clamped to the row's scroll bounds,
+ * or returns the current `scrollLeft` when the pill already sits in the clear middle band.
  *
- * {@link installSectionTracks} calls it on `focusin` inside any `.section-track`.
+ * {@link installSectionTracks} calls it on `focusin` inside any `.section-track`, and {@link installChipRow} inside the
+ * search dialog's row of filter chips.
  *
- * @param track - The track's visible viewport span and scroll bounds.
- * @param pill - The focused pill's horizontal span in viewport pixels.
- * @returns The clamped `scrollLeft` to apply to the track.
+ * @param track - The row's visible viewport span and scroll bounds.
+ * @param pill - The focused pill's horizontal span in viewport pixels: with its focus ring, where the ring is to clear
+ *   the fade too.
+ * @param fadeWidth - How wide each edge fade is: 56px on a section track, 32px on the row of chips.
+ * @returns The clamped `scrollLeft` to apply to the row.
  *
  * @example
  * ```ts
  * scrollLeftToRevealPill(
  *   { left: 24, right: 364, scrollLeft: 0, clientWidth: 340, scrollWidth: 500 },
  *   { left: 290, right: 360 },
+ *   56,
  * ) // => 52
  * ```
  */
 export function scrollLeftToRevealPill(
   track: TrackViewport,
   pill: PillSpan,
+  fadeWidth: number,
 ): number {
   const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth)
   // A track whose pills all fit needs no scroll
@@ -125,8 +130,8 @@ export function scrollLeftToRevealPill(
     track.clientWidth,
     track.scrollWidth,
   )
-  const clearStart = track.left + (before ? FADE_WIDTH_PX : 0)
-  const clearEnd = track.right - (after ? FADE_WIDTH_PX : 0)
+  const clearStart = track.left + (before ? fadeWidth : 0)
+  const clearEnd = track.right - (after ? fadeWidth : 0)
   // Pill sits under or before the start fade: scroll back until it clears the fade
   if (pill.left < clearStart) {
     return Math.max(
@@ -222,6 +227,7 @@ export function installSectionTracks(browserWindow: Window): () => void {
           scrollWidth: track.scrollWidth,
         },
         pillBox,
+        FADE_WIDTH_PX,
       )
       // Shift the track and refresh its fade marks when the focused pill sat under a fade
       if (nextScrollLeft !== track.scrollLeft) {

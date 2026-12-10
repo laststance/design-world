@@ -6,10 +6,11 @@
    others. Blume's utilities are in a cascade layer, and these rules are not: they win without a selector's weight. */
 
 /* The height of a row of the tree, which the names that stay in view stack by: 40px with a mouse (`--hit-mouse`), 48px
-   under a finger (below). The panel scrolls the tree, and scrolls a row into view below the two names it keeps stuck at its
-   top. */
+   under a finger (below), and the room above a row's words, which is what of a row can slide under the names before its
+   words do. The panel scrolls the tree, and scrolls a row into view below the two names it keeps stuck at its top. */
 [data-blume-nav-drawer] {
   --tree-row: var(--hit-mouse);
+  --tree-row-room: var(--space-10);
   scroll-padding-block-start: calc(2 * var(--tree-row));
 }
 
@@ -19,7 +20,7 @@
    is the part that truncates. */
 [data-blume-nav-tree] a.blume-nav-link {
   display: block;
-  padding-block: var(--space-10);
+  padding-block: var(--tree-row-room);
 }
 
 [data-blume-nav-tree] summary.blume-nav-summary {
@@ -60,15 +61,48 @@
   top: var(--tree-row);
 }
 
-/* A row whose words the stuck names cut in two is not drawn, so that the tree shows whole rows under its names however
-   it was scrolled: a row cut through its letters showed the foot of its words under the area's name, and a fade of 16px
-   under the name only dimmed them (`v1-dr-12`, #526). `components/tree-scroll.ts` marks such a row on each scroll; it
-   keeps its place and its size, and only the band of the row under the names is empty. It stays in the page for the
-   keyboard and a screen reader (`visibility: hidden` would take it out of both, and the Tab key would pass it by), and
-   a press on its band still opens it, as it did while the row was drawn there (`tests/walk/press.spec.ts`: a press
-   reaches every row the window holds). A row that has the keyboard stands above the names (below) and is drawn. */
-[data-blume-nav-tree] [data-cut-by-names]:not(:focus-visible) {
-  opacity: 0;
+/* No row is drawn cut through its words under the stuck names, so that the tree shows whole rows under its names however
+   it is scrolled: a row cut through its letters showed the foot of its words under the area's name, and a fade of 16px
+   under the name only dimmed them (`v1-dr-12`, #526). A row is drawn while only the room above its words lies under the
+   names' foot, and is not drawn from the moment the foot reaches its words until the whole row has gone under the names,
+   whose opaque ground covers it from then on; it keeps its place and its size, so nothing else in the tree moves. A row
+   scrolled past the names is drawn again, so that a script that brings it back into view finds it as it was. The
+   browser ties this to where the row is scrolled (a view timeline of the box that scrolls the tree, inset by the names
+   that stand above the row: none for a row of the first level, one for a row in a group, two for a row in an area), in
+   the frame of the scroll itself: a script that marked such a row on each scroll ran a frame after the browser had drawn
+   it cut (the reviews' `pr564-mi-102`). It is a state of where the row stands, not a movement in time, so it holds for a
+   reader who asked for less motion too. It is no fade: a row at rest halfway through one would read under 4.5:1. A row
+   that is not drawn takes no press, as a band with nothing drawn in it should not (`pr564-mi-103`: a press on the empty
+   band under "Atlas" opened the Atlas), and it stays in the page for the keyboard and a screen reader
+   (`visibility: hidden` would take it out of both, and the Tab key would pass it by). A row that has the keyboard stands
+   above the names (below) and is drawn. */
+@keyframes tree-row-under-names {
+  from,
+  to {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+/* Longhands, not the `animation` shorthand: the build's minifier folds a shorthand and its `animation-timeline` into one
+   shorthand that holds the timeline, which no browser reads (the timeline is reset-only in it), and drops the whole. */
+[data-blume-nav-tree]
+  :is(a.blume-nav-link, summary.blume-nav-summary):not(:focus-visible) {
+  animation-name: tree-row-under-names;
+  animation-timeline: view(block 0 0);
+  animation-range: exit var(--tree-row-room) exit 100%;
+}
+
+[data-blume-nav-tree] details a.blume-nav-link:not(:focus-visible),
+[data-blume-nav-tree]
+  details
+  details
+  > summary.blume-nav-summary:not(:focus-visible) {
+  animation-timeline: view(block var(--tree-row) 0);
+}
+
+[data-blume-nav-tree] details details a.blume-nav-link:not(:focus-visible) {
+  animation-timeline: view(block calc(2 * var(--tree-row)) 0);
 }
 
 [data-blume-nav-tree] details details details > summary.blume-nav-summary {
@@ -121,10 +155,7 @@
 @media (any-pointer: coarse) {
   [data-blume-nav-drawer] {
     --tree-row: var(--space-48);
-  }
-
-  [data-blume-nav-tree] a.blume-nav-link {
-    padding-block: var(--space-14);
+    --tree-row-room: var(--space-14);
   }
 
   [data-blume-nav-tree] summary.blume-nav-summary {

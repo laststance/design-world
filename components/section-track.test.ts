@@ -167,8 +167,8 @@ test('scrolls a focused pill forward so it clears the end edge fade, clamped to 
   const lastPillPastEnd = { left: 430, right: 520 }
 
   // Act
-  const revealed = scrollLeftToRevealPill(track, pillUnderEndFade)
-  const clamped = scrollLeftToRevealPill(track, lastPillPastEnd)
+  const revealed = scrollLeftToRevealPill(track, pillUnderEndFade, 56)
+  const clamped = scrollLeftToRevealPill(track, lastPillPastEnd, 56)
 
   // Assert
   // End fade starts at 364 - 56 = 308: 360 needs 52px; maxScroll is 160
@@ -189,8 +189,8 @@ test('scrolls a focused pill back so it clears the start edge fade, and leaves a
   const pillInClearBand = { left: 100, right: 200 }
 
   // Act
-  const revealed = scrollLeftToRevealPill(track, pillUnderStartFade)
-  const unchanged = scrollLeftToRevealPill(track, pillInClearBand)
+  const revealed = scrollLeftToRevealPill(track, pillUnderStartFade, 56)
+  const unchanged = scrollLeftToRevealPill(track, pillInClearBand, 56)
 
   // Assert
   // Start fade ends at 24 + 56 = 80: 50 needs 30px back (80 - 30 = 50)

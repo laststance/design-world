@@ -203,19 +203,29 @@ and not a list of every row on every page (the review's C1: 788 links in a page,
   FD2). A name answers a hovering pointer with the shade of a row (`--s2`, opaque), and the row or name that has the
   keyboard stands above the names (`z-index` 3 over their 2 and 1), so that its double ring, which reaches 6px past the
   row, is whole above and below even where the row is the first under a name and the last above the next.
-- **No row is cut through its words under the names.** A row whose words the foot of the stuck names crosses is not
-  drawn, so that the tree shows whole rows under its names however it was scrolled: by the wheel, a finger, the
-  keyboard, Blume's script that centres the page's row or the site's own. `components/tree-scroll.ts` marks such a row
-  (`data-cut-by-names`) on each scroll of a tree, after the site's own scrolls, when a group opens or closes and when the
-  window changes size, in the sidebar and in the menu; the row keeps its place and its size, so nothing else in the tree
-  moves, and only the band of the row under the names is empty. It is made transparent (`opacity: 0`), and it stays in
-  the page for the keyboard, a screen reader and a press: `visibility: hidden` took it out of the first two, so that the
-  Tab key passed it by, and `pointer-events: none` left a press on its band to nothing where it had opened the row
-  (`tests/walk/press.spec.ts`: a press reaches every row the window holds). A row that has the keyboard stands above the names and is drawn. A 16px fade under the area's
-  name left the foot of the words readable ("Comment" under "Components", the review's `v1-dr-12`, #526), and a fade as
-  high as a row would dim the first whole row under the names as well. `tests/site/page-tree.spec.ts` scrolls the
-  sidebar and the menu's tree through two rows' height in steps and reads, in three engines, that no drawn row's words
-  cross the names' foot and that a row they crossed was not drawn.
+- **No row is cut through its words under the names, in any frame.** A row is drawn while only the room above its words
+  (`--tree-row-room`, its padding: 10px with a mouse, 14px on a touch screen) lies under the foot of the stuck names, and
+  is not drawn (`opacity: 0`) from the moment the foot reaches its words until the whole row has gone under the names,
+  whose opaque ground covers it from then on (a row scrolled past them is drawn again, so that a script that brings it
+  back into view, as the tests' measure of a row's hit area does, finds it as it was), so that the tree shows whole rows
+  under its names however it is scrolled: by the wheel, a finger, the keyboard, Blume's script that centres the page's row or the
+  site's own. The browser ties this to where the row stands (`components/page-tree.css`: a scroll-driven animation on a
+  view timeline of the box that scrolls the tree, inset by the names above the row, none for a row of the first level,
+  one for a row in a group, two for a row in an area), so it draws the row's state in the frame of the scroll itself, as
+  "Focus and motion" asks: a script that marked such a row on each scroll (`data-cut-by-names`, until the reviews of
+  #564) ran after the browser had drawn the frame, so under a wheel each row was drawn cut for a frame, then vanished
+  (`pr564-mi-102`, three engines). The row does not fade on its way: a tree at rest would often hold a row halfway
+  through the fade, whose words read under 4.5:1 ("Rules"; axe measures the opacity). The row keeps its place and its
+  size, so nothing else in the tree moves, and only the band of the row under the names is empty. A row that is not
+  drawn takes no press (`pointer-events: none`): a press on the empty band opened the hidden row, a page the reader could
+  not see, and showed a hand there (`pr564-mi-103`, `pr564-wd-103`). It stays in the page for the keyboard and a screen reader:
+  `visibility: hidden` took it out of both, so that the Tab key passed it by. A row that has the keyboard stands above
+  the names and is drawn. A 16px fade under the area's name left the foot of the words readable ("Comment" under
+  "Components", the review's `v1-dr-12`, #526), and a fade as high as a row would dim the first whole row under the
+  names as well. `tests/site/page-tree.spec.ts` scrolls the sidebar and the menu's tree through two rows' height in steps
+  and reads, in three engines and in the first frame after each step, before any script of that frame runs, that no
+  drawn row's words cross the names' foot and that a row they crossed was not drawn; and it presses the empty band under
+  the names, with a mouse at 1280px and in the menu at 390px, and reads that the press reaches no row and shows no hand.
 - **The reader's row shows its name whole.** The row of the page on screen is heavier (600), a pixel or two wider than the
   same name at the regular weight of the rows around it, and Blume's `truncate` ended "Recognition rather than recall"
   in an ellipsis on its own page, where every other page shows it whole. The reader's own row is never cut: a name wider
@@ -455,11 +465,20 @@ field is named by the words it shows, "Search or describe a UI" (`SEARCH_PROMPT`
   end of the row it stands after the last chip and covers none. A box that wrapped them in rows and scrolled down showed
   two rows and the top of a third, cut through its words, and hid the areas after it (UX, Devices, Pages) with no sign
   that it scrolled (#537); a box that wrapped them all took three to five rows from the list, which then showed five
-  whole rows at 1280 by 800 instead of six. A chip that the Tab key brings into view stops clear of the fade
-  (`scroll-padding-inline`), and a wheel that runs up and down moves the row sideways while it can, as the stage's tabs
-  do (`components/search-chips.ts`, `moveRowByWheel` of `lib/sideways-wheel.ts`), so that a mouse with no sideways wheel
-  reaches every area; at the row's ends the wheel is the dialog's. A box of controls that scrolls shows a fade where more
-  lies, never a row cut with no cue.
+  whole rows at 1280 by 800 instead of six. Once the row has moved it fades at its start as well (`--space-32`, the
+  row's first item, stuck to the box's start, which takes back its width and the gap beside it so that no chip moves
+  for it): the start edge cut a chip through its words with no cue ("evices 1", "ecisions 2"; the reviews'
+  `pr564-mi-101`, `pr564-dr-101`, `pr564-vl-101`, `pr564-wd-102`). The start fade comes in over the first 32px the row
+  moves, on a scroll timeline of the row ("Focus and motion"). A chip that the Tab key or Shift+Tab reaches stands
+  whole, its double ring clear of the fade: `components/search-chips.ts` moves the row (`scrollLeftToRevealPill` of
+  `components/section-track.ts`), since Chromium and WebKit leave a control where it is once 32px of it shows, whatever
+  the row's `scroll-padding-inline`, and so left every third chip under the end fade with its ring cut (`pr564-wd-101`).
+  The row is no Tab stop of its own (`tabindex="-1"`): Firefox makes a box that scrolls one, and stopped on the row with
+  no name between the results and the first chip (`pr564-wd-106`). A wheel that runs up and down moves the row sideways
+  while it can, as the stage's tabs do (`moveRowByWheel` of `lib/sideways-wheel.ts`), so that a mouse with no sideways
+  wheel reaches every area; at the row's ends the wheel is the dialog's. A box of controls that scrolls shows a fade
+  wherever more lies, at its start as at its end, never a row cut with no cue, and the keyboard brings each control whole
+  into view.
 - **Preview.** The preview shows each part of an entry (its definition, its other names, its near entries, what it is
   used for, its variants) on a line of its own: the search index ends each heading, paragraph and list item with a
   line break. A label (a few words with no stop in them, alone or before a colon: "Also called", "Not the same as",
@@ -517,7 +536,9 @@ field is named by the words it shows, "Search or describe a UI" (`SEARCH_PROMPT`
   dialog, that a press shades a row, and what the dialog's boxes do at their foot. With a mouse at 768 and 1280 it asks
   the browser where a press lands on every control of the dialog in each state (before a word is typed, a word with
   results, a long question, a query that finds nothing) and wants 40px each way; it counts the rows of the areas (40px),
-  the chips (40px, one row whose fade shows while more chips lie beyond and goes at its end, which the wheel reaches), the
+  the chips (40px, one row whose end fade shows while more chips lie beyond and goes at its end, which the wheel reaches,
+  whose start fade shows once a wheel has moved it and not at rest, each chip that Tab and Shift+Tab reach whole with its
+  ring clear of the fades, and no Tab stop on the row itself), the
   whole rows of the list above its fade at 1280 by 800 (six), and that the dialog stays inside the window at four
   sizes; and it reads every row's excerpt against the page's text, so that none runs two parts together.
   `lib/blume-search.test.ts` holds the rules of the marks, the windows, the excerpt and the preview,
@@ -2635,6 +2656,16 @@ the movement is; the stage's switch, which a script runs, keeps its own time (24
   movement. `style-tokens.test.ts` holds the times and the place of every transition, and `tests/site/stage.spec.ts`
   and `tests/site/stage-more-below.spec.ts` read that a transition starts where motion is welcome and none where it is
   not (the review's `pr184-mi-1` and `pr189-mi-1`: the fades switched in one frame).
+- **What a scroll changes in how a part is drawn, the browser draws in the frame of the scroll.** A part of the frame
+  whose look follows where a box is scrolled, and which would show a cut word or a cut control without it, takes its
+  state from a scroll-driven animation (`animation-timeline: view()` or `scroll()`): a row of the page tree that slides
+  under the stuck names ("The page tree") and the start fade of the search dialog's chips ("Search"). A browser scrolls a
+  box on a thread of its own under a wheel or a finger and draws the frame before a script hears the scroll, so a script
+  that answered the scroll hid the tree's cut row a frame late, and each row blinked cut through its letters
+  (`pr564-mi-102`). Such an animation is a state of where the box stands, not a movement in time: it stands outside
+  `prefers-reduced-motion: no-preference` and holds for a reader who asked for less (the scroll is its clock, so the
+  0.01ms of `reduce` changes nothing of it), and its keyframes change only `opacity` and `pointer-events`, never a place,
+  a size or a turn (`style-tokens.test.ts` holds both and names each such animation).
 - A change of page (`theme.css`, under `no-preference`): the page the reader leaves goes first, upwards, fading in
   160ms; the next page's column fades in behind it (180ms) while its blocks rise 28px into place one after the
   other, 45ms apart, each over 620ms (words that lead into a list come after the heading above them, and its rows
