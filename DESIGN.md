@@ -3467,11 +3467,12 @@ more>"`, and the test leaves that file out: a rule has no list of exceptions kep
   that tune a specimen stand in as few rows as the rule of equal choices allows: five numbers and three pages in one row, two
   labels in one row, and a set that does not fit one row in one column, never two by two; each choice keeps its 44px height
   and its own width; the fieldsets of a row of controls grow (`flex: 1 1 auto`) so that a row's own width is the width of
-  its card and not of its widest choice. **Two sets that each stand in a column stand side by side where both columns fit**
-  (#615): below the lower of their two stack points (a container query on the holder of the fieldsets, at the length the
-  choices' basis reads) the two fieldsets take `flex: 1 1 0; min-width: min-content`, so that each is as wide as its widest
-  choice and they grow alike, and the second wraps under the first where they do not fit. A line for each fieldset put the
-  sizes' column under the corners' and the Mail screen's first row at 906px. On `floating-action-button--app-screens` the
+  its card and not of its widest choice. **Where the choices push the specimen's picture out of the first screen, two sets
+  that each stand in a column stand side by side where both columns fit** (#615): below the lower of their two stack points
+  (a container query on the holder of the fieldsets, at the length the choices' basis reads) the two fieldsets take
+  `flex: 1 1 0; min-width: min-content`, so that each is at least as wide as its widest choice and they grow alike, and the
+  second wraps under the first where they do not fit. A line for each fieldset put the floating action button's sizes'
+  column under its corners' and the Mail screen's first row at 906px. On `floating-action-button--app-screens` the
   nine choices were nine full-width rows and the three app screens began at 843px (609px now, the four corners beside the
   three sizes, the Mail screen's header and first row in view); on
   `css-grid-layout--columns-and-gap` the fifteen rows put the first tile at 863px (641px now). At 390 by 844 the first screen
