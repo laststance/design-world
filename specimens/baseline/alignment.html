@@ -30,13 +30,7 @@
         <legend>Align the boxes</legend>
         <div class="picks aligns">
           <label class="pick"
-            ><input
-              class="vh"
-              type="radio"
-              name="sp-align"
-              id="align-centre"
-              checked
-            />
+            ><input class="vh" type="radio" name="sp-align" id="align-centre" />
             Centred</label
           >
           <label class="pick"
@@ -49,6 +43,7 @@
               type="radio"
               name="sp-align"
               id="align-baseline"
+              checked
             />
             On the baseline</label
           >
@@ -399,6 +394,7 @@
      operated") */
   .sp .shown {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
   }
   .sp .shown > .choice-pane {
     grid-area: 1 / 1;
@@ -407,6 +403,7 @@
     align-content: start;
     min-width: 0;
     visibility: hidden;
+    grid-template-columns: minmax(0, 1fr);
   }
   .sp:has(#align-centre:checked) .choice-pane.is-align-centre,
   .sp:has(#align-top:checked) .choice-pane.is-align-top,
@@ -516,7 +513,7 @@
     justify-content: flex-start;
   }
   .sp .picks.aligns {
-    --one-row: 2000px;
+    --one-row: 371px;
   }
   /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover one shade lighter, also on a lit chip, a
      press a shade darker, after the hover, and an ease over 150ms where motion is welcome. */

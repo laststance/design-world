@@ -2981,7 +2981,9 @@ no list of exceptions kept in a test.
   row of chips that draw hidden radios or check boxes (`label.pick` round `input.vh`, the drawing read by
   `:has(input:checked)`, no script), standing above what it changes, which keeps one room for every choice (the parts
   that change share one grid cell or a box as tall as the tallest, and the one not chosen is `visibility: hidden`), so
-  that a press moves nothing on the page. A control that a specimen draws works (a size is a radio; a button that says
+  that a press moves nothing on the page; the choice checked at rest is the tallest state, so that the held room is no
+  blank band at rest (fourteen switches left 28 to 209px of empty card under a shorter first state), and the cell they
+  share is `minmax(0, 1fr)` wide, so that a state with a box of a set width never lays the others out past the card. A control that a specimen draws works (a size is a radio; a button that says
   what it does opens it through `popovertarget`) or is plainly a picture: inside an `aria-hidden` box, with nothing in it
   that takes the focus, no hover and no press. The models are `ascender--lines` (a typographic concept: the height of a
   box round the ink, shorter than the ink or as tall) and `additive-colour--states` (a colour concept: three emitters,

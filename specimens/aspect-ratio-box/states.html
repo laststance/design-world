@@ -12,17 +12,17 @@
         <legend>The box of the picture</legend>
         <div class="picks ratios">
           <label class="pick"
+            ><input class="vh" type="radio" name="sp-ratio" id="ratio-none" />
+            No ratio</label
+          >
+          <label class="pick"
             ><input
               class="vh"
               type="radio"
               name="sp-ratio"
-              id="ratio-none"
+              id="ratio-set"
               checked
             />
-            No ratio</label
-          >
-          <label class="pick"
-            ><input class="vh" type="radio" name="sp-ratio" id="ratio-set" />
             aspect-ratio</label
           >
         </div>
@@ -481,6 +481,7 @@
      operated") */
   .sp .shown {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
   }
   .sp .shown > .choice-pane {
     grid-area: 1 / 1;
@@ -489,6 +490,7 @@
     align-content: start;
     min-width: 0;
     visibility: hidden;
+    grid-template-columns: minmax(0, 1fr);
   }
   .sp:has(#ratio-none:checked) .choice-pane.is-ratio-none,
   .sp:has(#ratio-set:checked) .choice-pane.is-ratio-set {
@@ -597,7 +599,7 @@
     justify-content: flex-start;
   }
   .sp .picks.ratios {
-    --one-row: 2000px;
+    --one-row: 232px;
   }
   /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover one shade lighter, also on a lit chip, a
      press a shade darker, after the hover, and an ease over 150ms where motion is welcome. */

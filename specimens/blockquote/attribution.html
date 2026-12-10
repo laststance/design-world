@@ -12,18 +12,18 @@
         <legend>How the quote is set</legend>
         <div class="picks sets">
           <label class="pick"
+            ><input class="vh" type="radio" name="sp-set" id="set-inline" />
+            Inline</label
+          >
+          <label class="pick"
             ><input
               class="vh"
               type="radio"
               name="sp-set"
-              id="set-inline"
+              id="set-block"
               checked
             />
-            Inline</label
-          >
-          <label class="pick"
-            ><input class="vh" type="radio" name="sp-set" id="set-block" /> As a
-            blockquote</label
+            As a blockquote</label
           >
         </div>
       </fieldset>
@@ -310,6 +310,7 @@
      operated") */
   .sp .shown {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
   }
   .sp .shown > .choice-pane {
     grid-area: 1 / 1;
@@ -318,6 +319,7 @@
     align-content: start;
     min-width: 0;
     visibility: hidden;
+    grid-template-columns: minmax(0, 1fr);
   }
   .sp:has(#set-inline:checked) .choice-pane.is-set-inline,
   .sp:has(#set-block:checked) .choice-pane.is-set-block {
@@ -426,7 +428,7 @@
     justify-content: flex-start;
   }
   .sp .picks.sets {
-    --one-row: 2000px;
+    --one-row: 238px;
   }
   /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover one shade lighter, also on a lit chip, a
      press a shade darker, after the hover, and an ease over 150ms where motion is welcome. */

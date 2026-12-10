@@ -361,6 +361,7 @@
   /* The two versions of the sentence share one place as tall as the taller, and the chosen one shows */
   .sp .tries {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
   }
   .sp .tries > .try {
     grid-area: 1 / 1;
@@ -368,6 +369,7 @@
     gap: 12px;
     align-content: start;
     min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
   }
   .sp .try.bare,
   .sp:has(#first-bare:checked) .try.spelled {
@@ -479,7 +481,7 @@
     justify-content: flex-start;
   }
   .sp .picks.first {
-    --one-row: 2000px;
+    --one-row: 280px;
   }
   /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover one shade lighter, also on a lit chip, a
      press a shade darker, after the hover, and an ease over 150ms where motion is welcome. */

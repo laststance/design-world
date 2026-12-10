@@ -13,13 +13,7 @@
         <legend>object-fit</legend>
         <div class="picks fits">
           <label class="pick"
-            ><input
-              class="vh"
-              type="radio"
-              name="sp-fit"
-              id="fit-fill"
-              checked
-            />
+            ><input class="vh" type="radio" name="sp-fit" id="fit-fill" />
             fill</label
           >
           <label class="pick"
@@ -35,7 +29,13 @@
             none</label
           >
           <label class="pick"
-            ><input class="vh" type="radio" name="sp-fit" id="fit-scale-down" />
+            ><input
+              class="vh"
+              type="radio"
+              name="sp-fit"
+              id="fit-scale-down"
+              checked
+            />
             scale-down</label
           >
         </div>
@@ -372,6 +372,7 @@
      operated") */
   .sp .shown {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
   }
   .sp .shown > .choice-pane {
     grid-area: 1 / 1;
@@ -380,6 +381,7 @@
     align-content: start;
     min-width: 0;
     visibility: hidden;
+    grid-template-columns: minmax(0, 1fr);
   }
   .sp:has(#fit-fill:checked) .choice-pane.is-fit-fill,
   .sp:has(#fit-contain:checked) .choice-pane.is-fit-contain,
@@ -491,7 +493,7 @@
     justify-content: flex-start;
   }
   .sp .picks.fits {
-    --one-row: 2000px;
+    --one-row: 462px;
   }
   /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover one shade lighter, also on a lit chip, a
      press a shade darker, after the hover, and an ease over 150ms where motion is welcome. */

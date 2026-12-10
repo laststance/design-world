@@ -298,6 +298,7 @@
      operated") */
   .sp .shown {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
   }
   .sp .shown > .choice-pane {
     grid-area: 1 / 1;
@@ -306,6 +307,7 @@
     align-content: start;
     min-width: 0;
     visibility: hidden;
+    grid-template-columns: minmax(0, 1fr);
   }
   .sp:has(#wrap-none:checked) .choice-pane.is-wrap-none,
   .sp:has(#wrap-break-word:checked) .choice-pane.is-wrap-break-word,
@@ -415,7 +417,7 @@
     justify-content: flex-start;
   }
   .sp .picks.wraps {
-    --one-row: 2000px;
+    --one-row: 324px;
   }
   /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover one shade lighter, also on a lit chip, a
      press a shade darker, after the hover, and an ease over 150ms where motion is welcome. */

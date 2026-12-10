@@ -443,6 +443,7 @@
      operated") */
   .sp .shown {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
   }
   .sp .shown > .choice-pane {
     grid-area: 1 / 1;
@@ -451,6 +452,7 @@
     align-content: start;
     min-width: 0;
     visibility: hidden;
+    grid-template-columns: minmax(0, 1fr);
   }
   .sp:has(#space-srgb:checked) .choice-pane.is-space-srgb,
   .sp:has(#space-oklab:checked) .choice-pane.is-space-oklab,

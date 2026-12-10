@@ -12,18 +12,18 @@
         <legend>The list</legend>
         <div class="picks eyes">
           <label class="pick"
+            ><input class="vh" type="radio" name="sp-eye" id="eye-plain" /> As
+            written</label
+          >
+          <label class="pick"
             ><input
               class="vh"
               type="radio"
               name="sp-eye"
-              id="eye-plain"
+              id="eye-skips"
               checked
             />
-            As written</label
-          >
-          <label class="pick"
-            ><input class="vh" type="radio" name="sp-eye" id="eye-skips" /> With
-            what the eye skips</label
+            With what the eye skips</label
           >
         </div>
       </fieldset>
@@ -388,6 +388,7 @@
      operated") */
   .sp .shown {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
   }
   .sp .shown > .choice-pane {
     grid-area: 1 / 1;
@@ -396,6 +397,7 @@
     align-content: start;
     min-width: 0;
     visibility: hidden;
+    grid-template-columns: minmax(0, 1fr);
   }
   .sp:has(#eye-plain:checked) .choice-pane.is-eye-plain,
   .sp:has(#eye-skips:checked) .choice-pane.is-eye-skips {
@@ -504,7 +506,7 @@
     justify-content: flex-start;
   }
   .sp .picks.eyes {
-    --one-row: 2000px;
+    --one-row: 320px;
   }
   /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover one shade lighter, also on a lit chip, a
      press a shade darker, after the hover, and an ease over 150ms where motion is welcome. */

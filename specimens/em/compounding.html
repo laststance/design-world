@@ -12,11 +12,11 @@
         <legend>Unit of the padding</legend>
         <div class="picks pads">
           <label class="pick"
-            ><input class="vh" type="radio" name="sp-pad" id="pad-px" checked />
+            ><input class="vh" type="radio" name="sp-pad" id="pad-px" />
             px</label
           >
           <label class="pick"
-            ><input class="vh" type="radio" name="sp-pad" id="pad-em" />
+            ><input class="vh" type="radio" name="sp-pad" id="pad-em" checked />
             em</label
           >
         </div>
@@ -393,6 +393,7 @@
      operated") */
   .sp .shown {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
   }
   .sp .shown > .choice-pane {
     grid-area: 1 / 1;
@@ -401,6 +402,7 @@
     align-content: start;
     min-width: 0;
     visibility: hidden;
+    grid-template-columns: minmax(0, 1fr);
   }
   .sp:has(#pad-px:checked) .choice-pane.is-pad-px,
   .sp:has(#pad-em:checked) .choice-pane.is-pad-em {
@@ -514,10 +516,10 @@
     justify-content: flex-start;
   }
   .sp .picks.pads {
-    --one-row: 2000px;
+    --one-row: 136px;
   }
   .sp .picks.nests {
-    --one-row: 2000px;
+    --one-row: 146px;
   }
   /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover one shade lighter, also on a lit chip, a
      press a shade darker, after the hover, and an ease over 150ms where motion is welcome. */

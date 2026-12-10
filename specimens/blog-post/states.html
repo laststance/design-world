@@ -11,13 +11,7 @@
         <legend>Width of the window</legend>
         <div class="picks widths">
           <label class="pick"
-            ><input
-              class="vh"
-              type="radio"
-              name="sp-width"
-              id="width-1280"
-              checked
-            />
+            ><input class="vh" type="radio" name="sp-width" id="width-1280" />
             1280 px</label
           >
           <label class="pick"
@@ -25,7 +19,13 @@
             768 px</label
           >
           <label class="pick"
-            ><input class="vh" type="radio" name="sp-width" id="width-390" />
+            ><input
+              class="vh"
+              type="radio"
+              name="sp-width"
+              id="width-390"
+              checked
+            />
             390 px</label
           >
         </div>
@@ -345,6 +345,7 @@
      operated") */
   .sp .shown {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
   }
   .sp .shown > .choice-pane {
     grid-area: 1 / 1;
@@ -353,6 +354,7 @@
     align-content: start;
     min-width: 0;
     visibility: hidden;
+    grid-template-columns: minmax(0, 1fr);
   }
   .sp:has(#width-1280:checked) .choice-pane.is-width-1280,
   .sp:has(#width-768:checked) .choice-pane.is-width-768,
@@ -462,7 +464,7 @@
     justify-content: flex-start;
   }
   .sp .picks.widths {
-    --one-row: 2000px;
+    --one-row: 291px;
   }
   /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover one shade lighter, also on a lit chip, a
      press a shade darker, after the hover, and an ease over 150ms where motion is welcome. */

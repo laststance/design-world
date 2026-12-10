@@ -16,21 +16,21 @@
         <legend>The opening quote mark</legend>
         <div class="picks hangs">
           <label class="pick"
-            ><input
-              class="vh"
-              type="radio"
-              name="sp-hang"
-              id="hang-none"
-              checked
-            />
-            Not hung</label
+            ><input class="vh" type="radio" name="sp-hang" id="hang-none" /> Not
+            hung</label
           >
           <label class="pick"
             ><input class="vh" type="radio" name="sp-hang" id="hang-indent" />
             text-indent</label
           >
           <label class="pick"
-            ><input class="vh" type="radio" name="sp-hang" id="hang-property" />
+            ><input
+              class="vh"
+              type="radio"
+              name="sp-hang"
+              id="hang-property"
+              checked
+            />
             hanging-punctuation</label
           >
         </div>
@@ -358,6 +358,7 @@
      operated") */
   .sp .shown {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
   }
   .sp .shown > .choice-pane {
     grid-area: 1 / 1;
@@ -366,6 +367,7 @@
     align-content: start;
     min-width: 0;
     visibility: hidden;
+    grid-template-columns: minmax(0, 1fr);
   }
   .sp:has(#hang-none:checked) .choice-pane.is-hang-none,
   .sp:has(#hang-indent:checked) .choice-pane.is-hang-indent,
@@ -475,7 +477,7 @@
     justify-content: flex-start;
   }
   .sp .picks.hangs {
-    --one-row: 2000px;
+    --one-row: 420px;
   }
   /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover one shade lighter, also on a lit chip, a
      press a shade darker, after the hover, and an ease over 150ms where motion is welcome. */

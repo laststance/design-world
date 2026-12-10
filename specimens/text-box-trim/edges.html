@@ -13,21 +13,21 @@
         <legend>The space over and under the words</legend>
         <div class="picks trims">
           <label class="pick"
-            ><input
-              class="vh"
-              type="radio"
-              name="sp-trim"
-              id="trim-none"
-              checked
-            />
-            As it comes</label
+            ><input class="vh" type="radio" name="sp-trim" id="trim-none" /> As
+            it comes</label
           >
           <label class="pick"
             ><input class="vh" type="radio" name="sp-trim" id="trim-margins" />
             Negative margins</label
           >
           <label class="pick"
-            ><input class="vh" type="radio" name="sp-trim" id="trim-property" />
+            ><input
+              class="vh"
+              type="radio"
+              name="sp-trim"
+              id="trim-property"
+              checked
+            />
             text-box-trim</label
           >
         </div>
@@ -403,6 +403,7 @@
      operated") */
   .sp .shown {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
   }
   .sp .shown > .choice-pane {
     grid-area: 1 / 1;
@@ -411,6 +412,7 @@
     align-content: start;
     min-width: 0;
     visibility: hidden;
+    grid-template-columns: minmax(0, 1fr);
   }
   .sp:has(#trim-none:checked) .choice-pane.is-trim-none,
   .sp:has(#trim-margins:checked) .choice-pane.is-trim-margins,
@@ -520,7 +522,7 @@
     justify-content: flex-start;
   }
   .sp .picks.trims {
-    --one-row: 2000px;
+    --one-row: 431px;
   }
   /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover one shade lighter, also on a lit chip, a
      press a shade darker, after the hover, and an ease over 150ms where motion is welcome. */

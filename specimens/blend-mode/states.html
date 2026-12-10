@@ -381,6 +381,7 @@
   /* The six modes share one place as tall as the tallest, and the chosen one shows */
   .sp .modes-shown {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
   }
   .sp .modes-shown > .mode {
     grid-area: 1 / 1;
@@ -389,6 +390,7 @@
     align-content: start;
     min-width: 0;
     visibility: hidden;
+    grid-template-columns: minmax(0, 1fr);
   }
   .sp:has(#mode-normal:checked) .mode.is-normal,
   .sp:has(#mode-multiply:checked) .mode.is-multiply,

@@ -474,6 +474,7 @@
   /* The two notes share one place as tall as the longer, and the chosen one shows */
   .sp .says {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
   }
   .sp .says > .note {
     grid-area: 1 / 1;

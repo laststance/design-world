@@ -12,17 +12,17 @@
         <legend>The application</legend>
         <div class="picks shells">
           <label class="pick"
+            ><input class="vh" type="radio" name="sp-shell" id="shell-none" />
+            Without a shell</label
+          >
+          <label class="pick"
             ><input
               class="vh"
               type="radio"
               name="sp-shell"
-              id="shell-none"
+              id="shell-kept"
               checked
             />
-            Without a shell</label
-          >
-          <label class="pick"
-            ><input class="vh" type="radio" name="sp-shell" id="shell-kept" />
             With an app shell</label
           >
         </div>
@@ -519,6 +519,7 @@
      operated") */
   .sp .shown {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
   }
   .sp .shown > .choice-pane {
     grid-area: 1 / 1;
@@ -527,6 +528,7 @@
     align-content: start;
     min-width: 0;
     visibility: hidden;
+    grid-template-columns: minmax(0, 1fr);
   }
   .sp:has(#shell-none:checked) .choice-pane.is-shell-none,
   .sp:has(#shell-kept:checked) .choice-pane.is-shell-kept {
@@ -635,7 +637,7 @@
     justify-content: flex-start;
   }
   .sp .picks.shells {
-    --one-row: 2000px;
+    --one-row: 308px;
   }
   /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover one shade lighter, also on a lit chip, a
      press a shade darker, after the hover, and an ease over 150ms where motion is welcome. */

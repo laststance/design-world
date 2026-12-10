@@ -12,17 +12,17 @@
         <legend>The rule</legend>
         <div class="picks rules">
           <label class="pick"
+            ><input class="vh" type="radio" name="sp-rule" id="rule-plain" />
+            Plain</label
+          >
+          <label class="pick"
             ><input
               class="vh"
               type="radio"
               name="sp-rule"
-              id="rule-plain"
+              id="rule-spaced"
               checked
             />
-            Plain</label
-          >
-          <label class="pick"
-            ><input class="vh" type="radio" name="sp-rule" id="rule-spaced" />
             Spaced as a break</label
           >
           <label class="pick"
@@ -284,6 +284,7 @@
      operated") */
   .sp .shown {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
   }
   .sp .shown > .choice-pane {
     grid-area: 1 / 1;
@@ -292,6 +293,7 @@
     align-content: start;
     min-width: 0;
     visibility: hidden;
+    grid-template-columns: minmax(0, 1fr);
   }
   .sp:has(#rule-plain:checked) .choice-pane.is-rule-plain,
   .sp:has(#rule-spaced:checked) .choice-pane.is-rule-spaced,
@@ -401,7 +403,7 @@
     justify-content: flex-start;
   }
   .sp .picks.rules {
-    --one-row: 2000px;
+    --one-row: 361px;
   }
   /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover one shade lighter, also on a lit chip, a
      press a shade darker, after the hover, and an ease over 150ms where motion is welcome. */
