@@ -1,3 +1,7 @@
+import { z } from 'zod'
+
+import type { GitHubCli } from './pull-request-qa.ts'
+
 /** What an address of the deployed site answered, as far as the checks read it. */
 export interface LiveAnswer {
   readonly status: number
@@ -209,20 +213,186 @@ export function previewProblems(address: string, answer: LiveAnswer): string[] {
 }
 
 /**
- * Gives the address of a branch's preview on Vercel: the project, `git`, the branch's name in lowercase with every
- * character that is no letter or digit as a hyphen, and the team.
+ * Says why a preview gave no answer at all, naming the branch and the address asked, so that a run that read nothing
+ * says what it asked and not only `fetch failed`.
  *
- * The live check calls it with the branch of the commit Vercel has just deployed.
+ * The live check calls it when the request for a preview's address throws (the host does not exist, or the network
+ * fails).
  *
- * @param branch - The branch's name.
- * @returns The preview's address, with its closing slash.
+ * @param branch - The branch whose preview was asked.
+ * @param address - The address asked.
+ * @param error - What the request threw: Node's `fetch` throws `fetch failed` with the network's reason as its cause.
+ * @returns The sentence.
  *
  * @example
  * ```ts
- * previewAddress('feat/step-6') // => 'https://design-world-git-feat-step-6-laststance.vercel.app/'
+ * unreachablePreviewProblem('fix/x', 'https://design-world-git-fix-x-laststance.vercel.app/', new TypeError('fetch failed', { cause: new Error('getaddrinfo ENOTFOUND design-world-git-fix-x-laststance.vercel.app') }))
+ * // => 'The preview of fix/x did not answer at https://design-world-git-fix-x-laststance.vercel.app/ (getaddrinfo ENOTFOUND design-world-git-fix-x-laststance.vercel.app).'
  * ```
  */
-export function previewAddress(branch: string): string {
+export function unreachablePreviewProblem(
+  branch: string,
+  address: string,
+  error: unknown,
+): string {
+  // The network's own reason, which `fetch` keeps as the cause, says more than its "fetch failed"
+  const reason =
+    error instanceof Error && error.cause instanceof Error
+      ? error.cause.message
+      : String(error)
+  return `The preview of ${branch} did not answer at ${address} (${reason}).`
+}
+
+/** The Vercel project of the site, the first word of every generated address of its deployments. */
+const VERCEL_PROJECT = 'design-world'
+
+/** The slug of the Vercel team that holds the project, the last word of a branch's address. */
+const VERCEL_TEAM = 'laststance'
+
+/** The GitHub login of the Vercel app, which comments on each pull request with the addresses of its preview. */
+const VERCEL_BOT = 'vercel[bot]'
+
+/** The longest label of a host name (RFC 1035): Vercel shortens a longer one, in a way its documentation does not give. */
+const HOST_LABEL_MAX_CHARACTERS = 63
+
+/** The first line of Vercel's comment: `[vc]: #<signature>:<the comment's data, as base64 JSON>`. */
+const VERCEL_COMMENT_DATA = /^\[vc\]: #[^:\s]*:(?<data>[A-Za-z0-9+/=]+)/u
+
+/** The part of the data of Vercel's comment that names each project's preview of the branch. */
+const VERCEL_COMMENT_PROJECTS = z.object({
+  projects: z.array(
+    z.object({ name: z.string(), previewUrl: z.string().nullish() }),
+  ),
+})
+
+/** What GitHub lists for the pull requests of a branch, as far as the live check reads it. */
+const BRANCH_PULL_REQUESTS = z.array(z.object({ number: z.int() }))
+
+/** What GitHub lists for the comments of a pull request, page by page (`gh api --paginate --slurp`). */
+const COMMENT_PAGES = z.array(
+  z.array(
+    z.object({
+      user: z.object({ login: z.string() }).nullable(),
+      body: z.string(),
+    }),
+  ),
+)
+
+/** Where the live check reads a branch's preview, or why it reads nothing. */
+type PreviewLocation =
+  | { readonly kind: 'found'; readonly address: string }
+  | { readonly kind: 'not-found'; readonly problem: string }
+
+/**
+ * Reads the data of a comment of Vercel's, which is JSON in base64 on its first line.
+ *
+ * @param body - The comment's text.
+ * @returns The data, or `null` when the comment holds none that parses.
+ */
+function vercelCommentData(body: string): unknown {
+  const data = VERCEL_COMMENT_DATA.exec(body)?.groups?.data
+  // A comment without the line holds no data
+  if (data === undefined) {
+    return null
+  }
+  // Vercel does not document the line, so a form it changes reads as no data rather than as a crash
+  try {
+    return JSON.parse(Buffer.from(data, 'base64').toString('utf8'))
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Finds the address that Vercel's comment on a pull request names for the project's preview of the branch.
+ *
+ * @param comments - The pull request's comments.
+ * @returns The address with its closing slash, or `null` when no comment of Vercel's names one.
+ */
+function addressNamedByVercel(
+  comments: z.infer<typeof COMMENT_PAGES>[number],
+): string | null {
+  // The first comment of Vercel's that names the project's preview gives the address
+  for (const comment of comments) {
+    // Only the Vercel app's own comment is read: anyone can write the same line into a comment of a public repository
+    if (comment.user?.login !== VERCEL_BOT) {
+      continue
+    }
+    const data = VERCEL_COMMENT_PROJECTS.safeParse(
+      vercelCommentData(comment.body),
+    )
+    const previewHost = data.success
+      ? data.data.projects.find((project) => project.name === VERCEL_PROJECT)
+          ?.previewUrl
+      : null
+    // The comment names this project's preview
+    if (typeof previewHost === 'string') {
+      return `https://${previewHost}/`
+    }
+  }
+  return null
+}
+
+/**
+ * Finds where to read the preview of a branch: the address that Vercel names in its comment on a pull request of the
+ * branch (the "Preview" link, where Vercel's documentation sends a reader for a branch's address), or else the address
+ * Vercel's documentation gives a branch, `<project>-git-<branch>-<team>.vercel.app`, while its first label holds 63
+ * characters or fewer. Vercel shortens a longer label and puts a hash in it by a rule its documentation does not give
+ * (https://vercel.com/docs/deployments/generated-urls#truncation), so such a branch is found through the comment only.
+ *
+ * The live check calls it with the branch of the commit Vercel has just deployed, before it asks the preview anything.
+ *
+ * @param gh - The GitHub command line.
+ * @param repo - The repository, `owner/name`.
+ * @param branch - The branch's name.
+ * @returns The address with its closing slash; or, when Vercel named none and the branch's own would be too long, a
+ * sentence that names the branch and that address.
+ * @throws When GitHub does not answer ({@link GitHubCli}) or answers in a shape other than its lists of pull requests
+ * and comments.
+ *
+ * @example
+ * ```ts
+ * previewLocationOf(gh, 'laststance/design-world', 'fix/cookie-dialog-placed-before-read')
+ * // => { kind: 'found', address: 'https://design-world-git-fix-cookie-dialog-placed-bef-88cb6a-laststance.vercel.app/' }
+ * ```
+ */
+export function previewLocationOf(
+  gh: GitHubCli,
+  repo: string,
+  branch: string,
+): PreviewLocation {
+  const [owner = ''] = repo.split('/')
+  const head = encodeURIComponent(`${owner}:${branch}`)
+  const pullRequests = BRANCH_PULL_REQUESTS.parse(
+    JSON.parse(gh(['api', `repos/${repo}/pulls?state=all&head=${head}`])),
+  )
+  // The newest pull request of the branch first, as GitHub lists them; a branch's address is the same in each
+  for (const pullRequest of pullRequests) {
+    const pages = COMMENT_PAGES.parse(
+      JSON.parse(
+        gh([
+          'api',
+          `repos/${repo}/issues/${pullRequest.number}/comments`,
+          '--paginate',
+          '--slurp',
+        ]),
+      ),
+    )
+    const named = addressNamedByVercel(pages.flat())
+    // Vercel's own word for the address comes before any address made from the branch's name
+    if (named !== null) {
+      return { kind: 'found', address: named }
+    }
+  }
   const name = branch.toLowerCase().replaceAll(/[^a-z0-9]+/gu, '-')
-  return `https://design-world-git-${name}-laststance.vercel.app/`
+  const label = `${VERCEL_PROJECT}-git-${name}-${VERCEL_TEAM}`
+  const address = `https://${label}.vercel.app/`
+  // A label that fits is the address as Vercel's documentation gives it
+  if (label.length <= HOST_LABEL_MAX_CHARACTERS) {
+    return { kind: 'found', address }
+  }
+  return {
+    kind: 'not-found',
+    problem: `Vercel named no address for the preview of ${branch} (no pull request of the branch holds its comment), and ${address}, the address the branch's name makes, has a first label of ${label.length} characters: over ${HOST_LABEL_MAX_CHARACTERS}, Vercel shortens it by a rule its documentation does not give, so the preview was not read.`,
+  }
 }

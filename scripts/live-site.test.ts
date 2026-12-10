@@ -2,9 +2,10 @@ import { expect, test } from 'vitest'
 
 import {
   meaningFileProblems,
-  previewAddress,
+  previewLocationOf,
   previewProblems,
   productionProblems,
+  unreachablePreviewProblem,
 } from './live-site.ts'
 import type { LiveAnswer, LiveBinaryAnswer } from './live-site.ts'
 
@@ -192,17 +193,212 @@ test('a preview that sends a reader without a sign-in to Vercel’s sign-in has 
   ])
 })
 
-test('the preview of a branch is at the address Vercel gives the branch: its name in lowercase, every other character a hyphen, between the project and the team', () => {
+/**
+ * Writes a comment of Vercel's as the Vercel app writes it on a pull request: its data as base64 JSON on the first line,
+ * then the table a reader sees.
+ *
+ * @param signature - The signature Vercel puts before the data.
+ * @param project - The project's part of the data, as Vercel wrote it.
+ * @returns The comment's text.
+ */
+function vercelCommentBody(
+  signature: string,
+  project: Readonly<Record<string, string>>,
+): string {
+  const data = Buffer.from(
+    JSON.stringify({ isMonorepo: true, type: 'github', projects: [project] }),
+  ).toString('base64')
+  return `[vc]: #${signature}:${data}\nThe latest updates on your projects.`
+}
+
+/**
+ * Makes a fake GitHub command line that answers each call it is given by the call's arguments, and refuses any other.
+ *
+ * @param answers - What each call prints, by its arguments joined with spaces.
+ * @returns The fake.
+ */
+function ghAnswering(answers: Readonly<Record<string, string>>) {
+  return (args: readonly string[]): string => {
+    const answer = answers[args.join(' ')]
+    // A call the test did not expect is a fault of the code under test
+    if (answer === undefined) {
+      throw new Error(`gh ${args.join(' ')} was not expected`)
+    }
+    return answer
+  }
+}
+
+test('the live check reads the preview of each branch at the address that Vercel’s comment on its pull request names, also where the branch’s own name makes a host label over 63 characters, which Vercel shortens with a hash', () => {
   // Arrange
-  const branches = ['feat/step-6-milestone-one', 'Fix_The.Header', 'main']
+  const gh = ghAnswering({
+    'api repos/laststance/design-world/pulls?state=all&head=laststance%3Afix%2Fread-lines-near-entries-pull-refresh':
+      '[{"number":647}]',
+    'api repos/laststance/design-world/issues/647/comments --paginate --slurp':
+      JSON.stringify([
+        [
+          {
+            user: { login: 'vercel[bot]' },
+            body: vercelCommentBody(
+              'pkSBtI5iVxMFHfEsfQYrpwmW/5Q37M+OE7kH/tGaFt4=',
+              {
+                name: 'design-world',
+                projectId: 'prj_HQzvdktRAsfy3TZFDUcg2ViEClgJ',
+                inspectorUrl:
+                  'https://vercel.com/laststance/design-world/A575qCQRzqpazVsExfFAU6bjL7sy',
+                previewUrl:
+                  'design-world-git-fix-read-lines-near-entries-7c76f9-laststance.vercel.app',
+                nextCommitStatus: 'DEPLOYED',
+              },
+            ),
+          },
+          { user: { login: 'coderabbitai[bot]' }, body: 'Walkthrough' },
+        ],
+      ]),
+    'api repos/laststance/design-world/pulls?state=all&head=laststance%3Afix%2Fcookie-dialog-placed-before-read':
+      '[{"number":706}]',
+    'api repos/laststance/design-world/issues/706/comments --paginate --slurp':
+      JSON.stringify([
+        [
+          {
+            user: { login: 'vercel[bot]' },
+            body: vercelCommentBody(
+              'e9TlVJrgHMihGJ/L/KJ7/29m9YBO9e+6BQhgovYmJP4=',
+              {
+                name: 'design-world',
+                projectId: 'prj_HQzvdktRAsfy3TZFDUcg2ViEClgJ',
+                inspectorUrl:
+                  'https://vercel.com/laststance/design-world/hP4ccLEjrfzQQkivp5wF9BRRGj6d',
+                previewUrl:
+                  'design-world-git-fix-cookie-dialog-placed-bef-88cb6a-laststance.vercel.app',
+                nextCommitStatus: 'DEPLOYED',
+              },
+            ),
+          },
+          { user: { login: 'coderabbitai[bot]' }, body: 'Walkthrough' },
+        ],
+      ]),
+    'api repos/laststance/design-world/pulls?state=all&head=laststance%3Afix%2Fentry-stage-faults-and-links':
+      '[{"number":700}]',
+    'api repos/laststance/design-world/issues/700/comments --paginate --slurp':
+      JSON.stringify([
+        [
+          {
+            user: { login: 'vercel[bot]' },
+            body: vercelCommentBody(
+              'tO/ZcrQOt6zIMOla7FaDDq4hZL1T2ElvoKgG7/53CUQ=',
+              {
+                name: 'design-world',
+                projectId: 'prj_HQzvdktRAsfy3TZFDUcg2ViEClgJ',
+                inspectorUrl:
+                  'https://vercel.com/laststance/design-world/BAeM7REcA1S9sKpdVW8VJcvTRoSu',
+                previewUrl:
+                  'design-world-git-fix-entry-stage-faults-and-links-laststance.vercel.app',
+                nextCommitStatus: 'DEPLOYED',
+              },
+            ),
+          },
+          { user: { login: 'ryota-murakami' }, body: 'Merged by hand.' },
+        ],
+      ]),
+  })
+  const branches = [
+    'fix/read-lines-near-entries-pull-refresh',
+    'fix/cookie-dialog-placed-before-read',
+    'fix/entry-stage-faults-and-links',
+  ]
 
   // Act
-  const addresses = branches.map((branch) => previewAddress(branch))
+  const locations = branches.map((branch) =>
+    previewLocationOf(gh, 'laststance/design-world', branch),
+  )
 
   // Assert
-  expect(addresses).toEqual([
-    'https://design-world-git-feat-step-6-milestone-one-laststance.vercel.app/',
-    'https://design-world-git-fix-the-header-laststance.vercel.app/',
-    'https://design-world-git-main-laststance.vercel.app/',
+  expect(locations).toEqual([
+    {
+      kind: 'found',
+      address:
+        'https://design-world-git-fix-read-lines-near-entries-7c76f9-laststance.vercel.app/',
+    },
+    {
+      kind: 'found',
+      address:
+        'https://design-world-git-fix-cookie-dialog-placed-bef-88cb6a-laststance.vercel.app/',
+    },
+    {
+      kind: 'found',
+      address:
+        'https://design-world-git-fix-entry-stage-faults-and-links-laststance.vercel.app/',
+    },
   ])
+})
+
+test('a branch that no comment of Vercel’s names is read at the address Vercel’s documentation gives a branch while its host label holds 63 characters, and a longer one fails, naming the branch and the address its name makes: a comment that copies Vercel’s line is not Vercel’s', () => {
+  // Arrange
+  const copiedLine = vercelCommentBody('copied', {
+    name: 'design-world',
+    previewUrl:
+      'design-world-git-fix-read-lines-near-entries-7c76f9.example.org',
+  })
+  const gh = ghAnswering({
+    'api repos/laststance/design-world/pulls?state=all&head=laststance%3AFix_The.Header':
+      '[]',
+    'api repos/laststance/design-world/pulls?state=all&head=laststance%3Afix%2Fa-label-of-63-characters-fit-in':
+      '[]',
+    'api repos/laststance/design-world/pulls?state=all&head=laststance%3Afix%2Fread-lines-near-entries-pull-refresh':
+      '[{"number":647}]',
+    'api repos/laststance/design-world/issues/647/comments --paginate --slurp':
+      JSON.stringify([
+        [{ user: { login: 'someone' }, body: copiedLine }],
+        [{ user: null, body: 'A comment of a deleted account.' }],
+      ]),
+  })
+  const branches = [
+    'Fix_The.Header',
+    'fix/a-label-of-63-characters-fit-in',
+    'fix/read-lines-near-entries-pull-refresh',
+  ]
+
+  // Act
+  const locations = branches.map((branch) =>
+    previewLocationOf(gh, 'laststance/design-world', branch),
+  )
+
+  // Assert
+  expect(locations).toEqual([
+    {
+      kind: 'found',
+      address: 'https://design-world-git-fix-the-header-laststance.vercel.app/',
+    },
+    {
+      kind: 'found',
+      address:
+        'https://design-world-git-fix-a-label-of-63-characters-fit-in-laststance.vercel.app/',
+    },
+    {
+      kind: 'not-found',
+      problem:
+        "Vercel named no address for the preview of fix/read-lines-near-entries-pull-refresh (no pull request of the branch holds its comment), and https://design-world-git-fix-read-lines-near-entries-pull-refresh-laststance.vercel.app/, the address the branch's name makes, has a first label of 68 characters: over 63, Vercel shortens it by a rule its documentation does not give, so the preview was not read.",
+    },
+  ])
+})
+
+test('a preview whose address gives no answer at all is reported with the branch, the address asked and the network’s reason, not a bare "fetch failed"', () => {
+  // Arrange
+  const cannotResolve = new TypeError('fetch failed', {
+    cause: new Error(
+      'getaddrinfo ENOTFOUND design-world-git-fix-read-lines-near-entries-pull-refresh-laststance.vercel.app',
+    ),
+  })
+
+  // Act
+  const problem = unreachablePreviewProblem(
+    'fix/read-lines-near-entries-pull-refresh',
+    'https://design-world-git-fix-read-lines-near-entries-pull-refresh-laststance.vercel.app/',
+    cannotResolve,
+  )
+
+  // Assert
+  expect(problem).toBe(
+    'The preview of fix/read-lines-near-entries-pull-refresh did not answer at https://design-world-git-fix-read-lines-near-entries-pull-refresh-laststance.vercel.app/ (getaddrinfo ENOTFOUND design-world-git-fix-read-lines-near-entries-pull-refresh-laststance.vercel.app).',
+  )
 })
