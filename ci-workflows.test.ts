@@ -11,15 +11,12 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 import ts from 'typescript'
-import { expect, test } from 'vitest'
+import { expect, test, vi } from 'vitest'
 import { parse } from 'yaml'
 
 import { runFallow } from './fallow-run.ts'
 import { assertStaticBuild } from './lib/host-headers.ts'
-import playwrightConfig, {
-  CHROMIUM_ONLY_SPECS,
-  workersOf,
-} from './playwright.config.ts'
+import playwrightConfig, { CHROMIUM_ONLY_SPECS } from './playwright.config.ts'
 import vitestConfig from './vitest.config.ts'
 
 /** One step of a job, as the workflow file holds it. */
@@ -920,20 +917,47 @@ test('deals the end-to-end tests of each project out to its jobs one by one: the
   expect(existsSync('tests/site/shard-reporter.ts')).toBe(true)
 })
 
-test("runs 4 workers in each job of the Chromium project, one for each core of its runner, and half the cores in the jobs of the other four projects, which nobody has measured with more, while a developer's machine takes every core", () => {
+/**
+ * Loads `playwright.config.ts` anew under an environment, as Playwright loads it in a job of CI or on a developer's
+ * machine, and reads the number of workers it gives.
+ *
+ * @param environment - `CI` and `E2E_WORKERS` as the job sets them; a value left undefined is unset.
+ * @returns The config's `workers`.
+ */
+async function workersOfTheConfigUnder(environment: {
+  readonly CI: string | undefined
+  readonly E2E_WORKERS: string | undefined
+}): Promise<unknown> {
+  vi.stubEnv('CI', environment.CI)
+  vi.stubEnv('E2E_WORKERS', environment.E2E_WORKERS)
+  vi.resetModules()
+  try {
+    const { default: config } = await import('./playwright.config.ts')
+    return config.workers
+  } finally {
+    vi.unstubAllEnvs()
+  }
+}
+
+test("runs 4 workers in each job of the Chromium project, one for each core of its runner, and half the cores in the jobs of the other four projects, which nobody has measured with more, while a developer's machine takes every core", async () => {
   // Arrange
   const jobs = readWorkflow('e2e.yml').jobs
-
-  // Act
   const workersNamedByEachJob = E2E_JOBS.map(
     (name) => jobs[name]?.env?.E2E_WORKERS,
   )
-  const workersOfEachJob = workersNamedByEachJob.map((workers) =>
-    workersOf({
-      CI: 'true',
-      ...(workers === undefined ? {} : { E2E_WORKERS: workers }),
-    }),
-  )
+
+  // Act
+  const workersOfEachJob: unknown[] = []
+  // The config as each job of the workflow loads it, one after the other: the environment is the process's own
+  for (const workers of workersNamedByEachJob) {
+    workersOfEachJob.push(
+      await workersOfTheConfigUnder({ CI: 'true', E2E_WORKERS: workers }),
+    )
+  }
+  const workersOnADevelopersMachine = await workersOfTheConfigUnder({
+    CI: undefined,
+    E2E_WORKERS: undefined,
+  })
 
   // Assert
   expect(workersNamedByEachJob).toEqual([
@@ -944,8 +968,7 @@ test("runs 4 workers in each job of the Chromium project, one for each core of i
     undefined,
   ])
   expect(workersOfEachJob).toEqual(['4', '50%', '50%', '50%', '50%'])
-  expect(workersOf({})).toBe('100%')
-  expect(playwrightConfig.workers).toBe(workersOf(process.env))
+  expect(workersOnADevelopersMachine).toBe('100%')
 })
 
 test('makes the builds once in a job of their own and hands them to every job of the matrix', () => {

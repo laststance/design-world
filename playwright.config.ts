@@ -72,32 +72,6 @@ const NEEDS_ANOTHER_BROWSER_OR_A_DESKTOP = /@chromium|@firefox|@desktop/u
 /** Where the suite's own server answers. */
 const SITE_URL = `http://127.0.0.1:${SITE_PORT}`
 
-/**
- * Says how many workers a run of the suite starts: the number a job of CI names in `E2E_WORKERS`, else every core on a
- * developer's machine and half the cores in CI.
- *
- * It exists because the jobs of one workflow differ: the Chromium jobs of `.github/workflows/e2e.yml` name 4 workers,
- * the jobs of the other four projects name none, and all five run the same steps. Read once, when Playwright loads this
- * configuration, by `workers` below, and by the guard test in `ci-workflows.test.ts`.
- *
- * @param environment - The process's environment: `CI` and `E2E_WORKERS` are read.
- * @returns A number of workers or a share of the cores, as Playwright's `workers` takes it.
- *
- * @example
- * ```ts
- * workersOf({ CI: 'true', E2E_WORKERS: '4' }) // => '4'
- * workersOf({ CI: 'true' }) // => '50%'
- * workersOf({}) // => '100%'
- * ```
- */
-export function workersOf(environment: NodeJS.ProcessEnv): string {
-  // A job that names its number of workers gets it
-  if (environment.E2E_WORKERS !== undefined) {
-    return environment.E2E_WORKERS
-  }
-  return environment.CI === undefined ? '100%' : '50%'
-}
-
 /** The part of the suite a run takes, as CI's matrix names it (`E2E_SHARD=2/4`); a run without it takes the whole. */
 const [SHARD_CURRENT = 0, SHARD_TOTAL = 0] = (process.env.E2E_SHARD ?? '')
   .split('/')
@@ -124,7 +98,8 @@ export default defineConfig({
   // 0.57 to 0.64 of the time of 2 (375 to 528 s against 670 to 843 s), 3 workers 0.68 to 0.78; one test failed in the 8
   // runs of 4 workers, as one did in the 8 of 2 workers with no trace. The jobs of the other four projects keep half the
   // cores until they are measured (#624).
-  workers: workersOf(process.env),
+  workers:
+    process.env.E2E_WORKERS ?? (process.env.CI === undefined ? '100%' : '50%'),
   // One job of CI's matrix runs one part of the suite. The shard reporter deals the tests out to the jobs one by one;
   // Playwright's own ranges would put 3087 s of tests in one job and 2 s in another (README, "How the run is split")
   shard:

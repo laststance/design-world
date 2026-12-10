@@ -798,7 +798,7 @@ no-preference`.
   for each): the shard reporter (`tests/site/shard-reporter.ts`) deals the project's tests out to its jobs one by one
   (`E2E_SHARD=3/13`), and a slower build asks for more jobs of a project (raise its `total`, add its jobs), never for a
   longer limit (20 minutes). The Chromium project runs in 20 jobs, the number the account runs at once, each of 4
-  workers, one for each core of the runner (`E2E_WORKERS: '4'`, read by `workersOf` of `playwright.config.ts`), and
+  workers, one for each core of the runner (`E2E_WORKERS: '4'`, which `workers` of `playwright.config.ts` reads), and
   installs Chromium's headless shell alone (`playwright install --only-shell`): a test never names a `channel` or runs
   headed, which would need the full browser (`ci-workflows.test.ts`). The other four projects keep 2 workers, half the
   cores, and their numbers of jobs until they are measured the same way (#624). README, "How the run is split", holds
