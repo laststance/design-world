@@ -7,7 +7,32 @@
     - textbox "Query line":
       - /placeholder: design system "focus ring" (button OR link) -modal from:@ana since:2026-01-01
       - text: design system "focus ring" (button OR link) -modal from:@ana since:2026-01-01
-    - paragraph: "Edit the line and the form follows. Words are all needed, a quoted phrase is kept whole, (a OR b) wants one of them, -word leaves a word out, #tag, @name, from:@name, to:@name, lang:en, min-replies:5, min-likes:20, min-shares:3, since:2026-01-01 and until:2026-06-30 are the rest."
+    - paragraph:
+      - text: Edit the line and the form follows. Words are all needed, a quoted phrase is kept whole,
+      - code: (a OR b)
+      - text: wants one of them,
+      - code: "-word"
+      - text: leaves a word out,
+      - code: "#tag"
+      - text: ","
+      - code: "@name"
+      - text: ","
+      - code: from:@name
+      - text: ","
+      - code: to:@name
+      - text: ","
+      - code: lang:en
+      - text: ","
+      - code: min-replies:5
+      - text: ","
+      - code: min-likes:20
+      - text: ","
+      - code: min-shares:3
+      - text: ","
+      - code: since:2026-01-01
+      - text: and
+      - code: until:2026-06-30
+      - text: are the rest.
   - region "Applied filters":
     - heading "Applied filters" [level=2]
     - button "Clear all"

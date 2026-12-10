@@ -33,6 +33,8 @@ interface Sizes {
 /** The sizes the test gives an app screen's inner `main` scroller. */
 interface MainSizes extends Sizes {
   overflowY: string
+  /** Whether a modal makes the app screen around it inert; left out, it is not. */
+  isInert?: boolean
 }
 
 /**
@@ -52,6 +54,8 @@ function frameWith(
   scroll: () => void
   scrollMain: () => void
   resize: () => void
+  /** Tells the stage that an `inert` attribute changed in the frame, as a modal that opens or shuts does. */
+  changeInert: () => void
   /** How many listeners the stage took off the frame's window and document. */
   removed: () => number
 } {
@@ -59,6 +63,7 @@ function frameWith(
   let onWindowScroll: () => void = () => undefined
   let onDocumentScroll: () => void = () => undefined
   let onResize: () => void = () => undefined
+  let onInertChange: () => void = () => undefined
   let removedCount = 0
   const frameWindow = {
     addEventListener: (_type: string, listener: () => void): void => {
@@ -91,10 +96,33 @@ function frameWith(
   Object.defineProperty(frame, 'contentWindow', { value: frameWindow })
   Object.defineProperty(frame, 'contentDocument', {
     value: {
+      // The frame's own observer hears the `inert` attributes of its document: the test calls its listener
+      defaultView: {
+        MutationObserver: class {
+          constructor(listener: () => void) {
+            onInertChange = listener
+          }
+
+          observe(): void {
+            // The test calls the listener itself, when it changes an `inert` attribute
+          }
+
+          disconnect(): void {
+            // Nothing is observed beyond what the test calls
+          }
+        },
+      },
       documentElement: sizes,
       body: {},
-      querySelector: (selector: string): MainSizes | null =>
-        selector === 'main' ? main : null,
+      querySelector: (
+        selector: string,
+      ): (MainSizes & { closest: () => object | null }) | null =>
+        selector === 'main' && main !== null
+          ? {
+              ...main,
+              closest: () => (main.isInert === true ? {} : null),
+            }
+          : null,
       addEventListener: (_type: string, listener: () => void): void => {
         onDocumentScroll = listener
       },
@@ -119,6 +147,11 @@ function frameWith(
     resize: (): void => {
       act(() => {
         onResize()
+      })
+    },
+    changeInert: (): void => {
+      act(() => {
+        onInertChange()
       })
     },
   }
@@ -311,4 +344,27 @@ test('follows an app screen’s scrolling main to its end and back to its top', 
 
   // Assert
   expect([atStart, atEnd, backAtTop]).toEqual(['true', 'false', 'true'])
+})
+
+test('says that nothing lies below while a modal holds the app screen back, and that more does once it is answered', () => {
+  // Arrange
+  const documentSizes = { scrollTop: 0, clientHeight: 576, scrollHeight: 576 }
+  const mainSizes = {
+    scrollTop: 0,
+    clientHeight: 576,
+    scrollHeight: 1477,
+    overflowY: 'auto',
+    isInert: true,
+  }
+  const { frame, changeInert } = frameWith(documentSizes, mainSizes)
+  const part = mountPart(frame, true)
+  const whileOpen = part.shown()
+
+  // Act
+  mainSizes.isInert = false
+  changeInert()
+  const onceAnswered = part.shown()
+
+  // Assert
+  expect([whileOpen, onceAnswered]).toEqual(['false', 'true'])
 })

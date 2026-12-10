@@ -1,3 +1,5 @@
+import { PINNED_TEXT_CONTROL_CLASS } from '../shared/form-class-names.ts'
+
 import type { RuleStatus } from './password-rules.ts'
 
 /**
@@ -62,23 +64,16 @@ export const RULE_MARK_CLASS = 'mt-px size-5 shrink-0'
 export const SYMBOLS_CLASS =
   '[font-family:Geist_Mono,monospace] text-[13px] leading-4 whitespace-nowrap text-neutral-50'
 
-/** The pinned box of the state key: the shape of the real one, a div that holds no focus. */
-export const SAMPLE_BOX_CLASS =
-  'relative flex min-h-11 w-full items-center rounded-lg border border-white/25 bg-neutral-950 px-3 pr-12 text-sm text-neutral-50'
-
-/** The pinned box of the state key once a failure shows: the same box with the rose edge. */
-export const SAMPLE_BOX_INVALID_CLASS = 'border-rose-400'
-
 /**
- * The dots of a masked sample: drawn from the text colour, so that no character of a font is needed, one dot to each
- * {@link SAMPLE_DOT_PITCH_PX} of the row's width. The width is the sample's own, one pitch for each character of its
- * value, so that a sample shows as many dots as the value it judges holds.
+ * The pinned box of the state key: the text control's own pinned look ({@link PINNED_TEXT_CONTROL_CLASS}), at rest or
+ * with the rose edge of a failure, laid out as the real box with room at its right for the eye. It is a div that holds no
+ * focus. Each look sets its edge's colour once: a failure's rose added over the rest's white lost to the white, whose
+ * rule stands later in the style sheet.
  */
-export const SAMPLE_DOTS_CLASS =
-  'h-3 shrink-0 bg-[radial-gradient(circle,currentColor_3px,transparent_3.5px)] bg-size-[12px_12px] bg-position-[0_50%] bg-repeat-x'
-
-/** The room of one dot of a masked sample, in px: the size of the tile that {@link SAMPLE_DOTS_CLASS} repeats. */
-export const SAMPLE_DOT_PITCH_PX = 12
+export const SAMPLE_BOX_CLASS = {
+  rest: `${PINNED_TEXT_CONTROL_CLASS.rest} relative flex items-center pr-12`,
+  failed: `${PINNED_TEXT_CONTROL_CLASS.invalid} relative flex items-center pr-12`,
+} as const
 
 /** The eye of a pinned box: drawn, with no button behind it. */
 export const SAMPLE_EYE_CLASS =

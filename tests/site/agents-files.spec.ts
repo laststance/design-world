@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url'
 
 import { expect, test } from '@playwright/test'
 
+import { decodePng } from '../../lib/png-pixels.ts'
 import { AREA_IDS, AREA_LABELS } from '../../lib/schemas.ts'
 
 import { entryStates } from './content-state.ts'
@@ -337,31 +338,46 @@ test('with a base address every page of the sitemap names a large card of its ow
   expect(heads).toEqual(expected)
 })
 
-/** The first icon a page's head names: the one a browser, a crawler or a tool takes when it reads no colour scheme. */
-const FIRST_ICON =
-  /<link href="data:image\/png;base64,(?<picture>[^"]+)" rel="icon"/u
+/** The icon a page's head names for a dark browser: Blume's mark in white. */
+const DARK_SCHEME_ICON =
+  /<link href="data:image\/png;base64,(?<picture>[^"]+)" media="\(prefers-color-scheme: dark\)" rel="icon"/u
 
-// protects=/favicon.ico answers with the site's own icon (#541: it answered 404, and crawlers and tools ask for it);
-// fails_when=the build writes no such file, or a picture other than the head's; no_claim=how a browser shows it
-test('the build writes /favicon.ico, an icon file whose one picture is the icon every page’s head names first', () => {
+// protects=/favicon.ico answers with the site's own icon (#541: it answered 404, and crawlers and tools ask for it), in a
+// picture that reads on a light and a dark tab strip (#586); fails_when=the build writes no such file, or a picture
+// other than the head's white mark on its black disc; no_claim=how a browser shows it
+test('the build writes /favicon.ico, an icon file of one 48 by 48 picture: the white mark every page’s head names for a dark browser, in the middle of a black disc', () => {
   // Arrange
   const head = readFileSync(`${SAMPLE_OUTPUT}index.html`, 'utf8')
-  const headIcon = Buffer.from(
-    FIRST_ICON.exec(head)?.groups?.picture ?? '',
-    'base64',
+  const headMark = decodePng(
+    Buffer.from(DARK_SCHEME_ICON.exec(head)?.groups?.picture ?? '', 'base64'),
   )
 
   // Act
   const file = readFileSync(`${SAMPLE_OUTPUT}favicon.ico`)
+  const picture = decodePng(file.subarray(file.readUInt32LE(18)))
+  const pixelAt = (column: number, row: number): number[] => {
+    const at = (row * picture.width + column) * picture.channels
+    return [...picture.data.subarray(at, at + picture.channels)]
+  }
+  const markAt = (column: number, row: number): number[] => {
+    const at = (row * headMark.width + column) * headMark.channels
+    return [...headMark.data.subarray(at, at + headMark.channels)]
+  }
 
   // Assert
   expect([
     file.readUInt16LE(0),
     file.readUInt16LE(2),
     file.readUInt16LE(4),
-  ]).toEqual([0, 1, 1])
-  expect(headIcon.length).toBeGreaterThan(0)
-  expect(file.subarray(file.readUInt32LE(18)).equals(headIcon)).toBe(true)
+    file.readUInt8(6),
+    file.readUInt8(7),
+  ]).toEqual([0, 1, 1, 48, 48])
+  // The middle of the head's white mark stands in the middle of the picture, as it is
+  expect(markAt(16, 16)).toEqual([255, 255, 255, 255])
+  expect(pixelAt(24, 24)).toEqual([255, 255, 255, 255])
+  // The disc round the mark is black, and the corners are empty
+  expect(pixelAt(24, 3)).toEqual([0, 0, 0, 255])
+  expect(pixelAt(0, 0)).toEqual([0, 0, 0, 0])
 })
 
 test('each section the build publishes has every page of its own in one file at <section>/llms-full.txt, which llms.txt names: the Atlas’s holds the Atlas, its area and the entry and no other page, the Systems’ holds its own pages, and a section with no page has no file', () => {

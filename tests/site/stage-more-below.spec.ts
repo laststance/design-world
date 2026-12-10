@@ -45,6 +45,8 @@ interface ScrollBox {
 /** Scroll sizes and computed vertical overflow of an inner `main` scroller. */
 interface InnerScrollBox extends ScrollBox {
   readonly overflowY: string
+  /** Whether a modal drawer or dialog makes the app screen around it inert, so that nobody scrolls it. */
+  readonly isInert: boolean
 }
 
 /**
@@ -76,8 +78,12 @@ function frameHasMoreBelow(
   if (doc.scrollHeight > doc.clientHeight + 1) {
     return hasMoreInBox(doc)
   }
-  // An app screen holds its document to the window and scrolls inside `main`
-  if (inner === null || !/auto|scroll/u.test(inner.overflowY)) {
+  // An app screen holds its document to the window and scrolls inside `main`, unless a modal holds it back
+  if (
+    inner === null ||
+    inner.isInert ||
+    !/auto|scroll/u.test(inner.overflowY)
+  ) {
     return false
   }
   return hasMoreInBox(inner)
@@ -119,6 +125,8 @@ function readStageSizes(): {
             clientHeight: main.clientHeight,
             scrollHeight: main.scrollHeight,
             overflowY: win.getComputedStyle(main).overflowY,
+            // The root's own inert is the stage's hold on a page the reader has not entered, not a modal
+            isInert: main.closest('body [inert]') !== null,
           },
   }
 }
@@ -238,6 +246,38 @@ test.describe('on a phone', () => {
 
     // Assert
     expect(atTheEnd).toBe(false)
+  })
+
+  test('a dialog that holds its app screen back stands under no fade, and the fade comes back once it is answered', async ({
+    page,
+  }) => {
+    // Arrange
+    await openStage(
+      page,
+      '/atlas/patterns/cookie-consent-banner?variant=cookie-consent-banner--modal-decline-accept',
+    )
+    const view = page.locator('.stage-view')
+    const frame = page.frameLocator('iframe.stage-frame')
+    await expect(
+      frame.locator('[data-specimen-overlay][data-open]'),
+    ).toBeVisible()
+    await expect
+      .poll(async () => {
+        const { isMarked, isTaller } = await markAndFact(page)
+        return isMarked === isTaller
+      })
+      .toBe(true)
+    const whileOpen = await markAndFact(page)
+    await page.getByRole('button', { name: 'Operate the specimen' }).click()
+    await expect(view).toHaveAttribute('data-entered', '')
+
+    // Act
+    await frame.getByRole('button', { name: 'Decline', exact: true }).click()
+
+    // Assert
+    // The fade over the dialog's foot washed out Accept, the last button, though the page behind it could not scroll
+    expect(whileOpen).toEqual({ isMarked: false, isTaller: false })
+    await expect(view).toHaveAttribute('data-more-below', '')
   })
 
   test('the accessibility tree has no fade over it: the tree is the whole of the variant’s page', async ({
