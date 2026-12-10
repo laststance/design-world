@@ -5,7 +5,7 @@
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "added": "2026-12-05",
-  "keptBecause": "An invented identifier overflowing its box, then overflow-wrap break-word and anywhere, the flex row where only anywhere shrinks the bubble, break-all chopping ordinary words and keep-all for Korean.",
+  "keptBecause": "An invented identifier that overflows its box or breaks by overflow-wrap break-word or anywhere, as the reader chooses, the flex row where only anywhere shrinks the bubble, break-all chopping ordinary words and keep-all for Korean.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",

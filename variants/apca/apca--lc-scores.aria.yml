@@ -1,17 +1,17 @@
 - main:
   - heading "The ratio is symmetric, Lc is not" [level=2]
+  - group "Which colour is the text":
+    - text: Which colour is the text
+    - radio "Black on white" [checked]
+    - text: Black on white
+    - radio "White on black"
+    - text: White on black
   - paragraph: Aa Field notes
-  - paragraph:
+  - status:
     - text: "Black on white. WCAG 2:"
     - strong: 21:1
     - text: ". Lc:"
     - strong: "106"
-  - paragraph: Aa Field notes
-  - paragraph:
-    - text: "White on black. WCAG 2:"
-    - strong: 21:1
-    - text: ". Lc:"
-    - strong: −108
   - paragraph: "Swapping the two colours leaves the WCAG 2 ratio unchanged, since it divides lighter by darker. Lc knows which colour is the text: the sign marks light text on a dark field."
   - heading "One pair, two type settings" [level=2]
   - paragraph: Field notes for the morning walk

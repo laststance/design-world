@@ -1,16 +1,17 @@
 - main:
-  - 'heading "Without a grid: the second column drifts off the lines" [level=2]'
+  - 'heading "Try it: put the columns on the grid" [level=2]'
+  - group "The second column":
+    - text: The second column
+    - radio "Off the grid" [checked]
+    - text: Off the grid
+    - radio "On the grid"
+    - text: On the grid
+  - 'heading "Without a grid: the second column drifts off the lines" [level=3]'
   - group "Two columns of text over a ruler; the lines of the second column sit between the lines of the ruler":
     - paragraph: The ferry crosses the bay twice an hour. On the upper deck a woman sorts postcards into small piles, one for each island, while a boy counts the gulls that follow the wake.
     - heading "Harbour notes" [level=3]
     - paragraph: By the time the lights come on, the postcards are addressed and the gulls have lost interest. Nobody on board says much, and the water does most of the talking.
   - paragraph: The ruler is drawn, but the heading of the second column has a line height and a margin of its own, 22 and 9 px. Every line after it sits 7 px below a line of the first column, so the two columns read as stacks that merely stand side by side.
-  - 'heading "On the baseline grid: every line rests on a line" [level=2]'
-  - group "Two columns of text over a ruler; every line of both columns rests on a line of the ruler":
-    - paragraph: The ferry crosses the bay twice an hour. On the upper deck a woman sorts postcards into small piles, one for each island, while a boy counts the gulls that follow the wake.
-    - heading "Harbour notes" [level=3]
-    - paragraph: By the time the lights come on, the postcards are addressed and the gulls have lost interest. Nobody on board says much, and the water does most of the talking.
-  - paragraph: The heading takes exactly one unit, 24 px, and no margin, so both columns come back to the same lines. The eye crossing the gutter lands on a line and not between two.
   - heading "Headings take multiples of the unit" [level=2]
   - group "A large heading set on two lines of the grid, with the body text under it still on the lines":
     - heading "Harbour notes" [level=3]

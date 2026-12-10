@@ -7,108 +7,174 @@
     mode changes.
   </p>
   <div class="grid">
-    <section class="cell">
-      <h2 class="state">Normal</h2>
-      <div
-        class="stage m-normal"
-        role="img"
-        aria-label="An orange circle with a blue circle laid over it: the blue circle covers the orange one where they meet"
-      >
-        <div class="duo"><span class="a"></span><span class="b"></span></div>
+    <section class="cell wide">
+      <h2 class="state">Try it: the blue circle's mode</h2>
+      <fieldset>
+        <legend>Mode of the blue circle</legend>
+        <div class="picks modes">
+          <label class="pick"
+            ><input
+              class="vh"
+              type="radio"
+              name="sp-mode"
+              id="mode-normal"
+              checked
+            />
+            Normal</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-mode" id="mode-multiply" />
+            Multiply</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-mode" id="mode-screen" />
+            Screen</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-mode" id="mode-overlay" />
+            Overlay</label
+          >
+          <label class="pick"
+            ><input
+              class="vh"
+              type="radio"
+              name="sp-mode"
+              id="mode-difference"
+            />
+            Difference</label
+          >
+          <label class="pick"
+            ><input
+              class="vh"
+              type="radio"
+              name="sp-mode"
+              id="mode-luminosity"
+            />
+            Luminosity</label
+          >
+        </div>
+      </fieldset>
+      <div class="modes-shown">
+        <div class="mode is-normal">
+          <h3 class="state">Normal</h3>
+          <div
+            class="stage m-normal"
+            role="img"
+            aria-label="An orange circle with a blue circle laid over it: the blue circle covers the orange one where they meet"
+          >
+            <div class="duo">
+              <span class="a"></span><span class="b"></span>
+            </div>
+          </div>
+          <p class="code-line">
+            <code class="whole">mix-blend-mode: normal</code>
+          </p>
+          <p class="note">
+            The default. The top circle simply covers what is under it. The only
+            way to let the backdrop through is to lower the opacity.
+          </p>
+        </div>
+        <div class="mode is-multiply">
+          <h3 class="state">Multiply</h3>
+          <div
+            class="stage m-multiply"
+            role="img"
+            aria-label="The same circles with the blue one multiplied: it turns dark navy and the place where the circles meet is a dark olive"
+          >
+            <div class="duo">
+              <span class="a"></span><span class="b"></span>
+            </div>
+          </div>
+          <p class="code-line">
+            <code class="whole">mix-blend-mode: multiply</code>
+          </p>
+          <p class="note">
+            Each channel is multiplied by the one behind it, so the result is
+            never lighter than either layer, and a white layer changes nothing.
+            Where the circles meet it is darkest.
+          </p>
+        </div>
+        <div class="mode is-screen">
+          <h3 class="state">Screen</h3>
+          <div
+            class="stage m-screen"
+            role="img"
+            aria-label="The same circles with the blue one screened: it turns a light blue and the place where the circles meet is a pale pink"
+          >
+            <div class="duo">
+              <span class="a"></span><span class="b"></span>
+            </div>
+          </div>
+          <p class="code-line">
+            <code class="whole">mix-blend-mode: screen</code>
+          </p>
+          <p class="note">
+            Both layers are inverted, multiplied and inverted again, so the
+            result is never darker than either layer, and a black layer changes
+            nothing. Where the circles meet it is lightest.
+          </p>
+        </div>
+        <div class="mode is-overlay">
+          <h3 class="state">Overlay</h3>
+          <div
+            class="stage m-overlay"
+            role="img"
+            aria-label="The same circles with the blue one in overlay: it becomes a deeper blue and the place where the circles meet is a coral"
+          >
+            <div class="duo">
+              <span class="a"></span><span class="b"></span>
+            </div>
+          </div>
+          <p class="code-line">
+            <code class="whole">mix-blend-mode: overlay</code>
+          </p>
+          <p class="note">
+            Dark parts of the backdrop get darker and light parts get lighter,
+            which steepens contrast. Grain and texture layers are often laid on
+            in this mode.
+          </p>
+        </div>
+        <div class="mode is-difference">
+          <h3 class="state">Difference</h3>
+          <div
+            class="stage m-difference"
+            role="img"
+            aria-label="The same circles with the blue one in difference: it turns a dark blue and the place where the circles meet is a vivid magenta"
+          >
+            <div class="duo">
+              <span class="a"></span><span class="b"></span>
+            </div>
+          </div>
+          <p class="code-line">
+            <code class="whole">mix-blend-mode: difference</code>
+          </p>
+          <p class="note">
+            Each channel becomes the gap between the two layers' values, so
+            equal colours give black. The result is computed, not chosen, and
+            can land on any colour.
+          </p>
+        </div>
+        <div class="mode is-luminosity">
+          <h3 class="state">Luminosity</h3>
+          <div
+            class="stage m-luminosity"
+            role="img"
+            aria-label="The same circles with the blue one in luminosity: it turns a grey on the slate surface and a dark orange where it meets the orange circle"
+          >
+            <div class="duo">
+              <span class="a"></span><span class="b"></span>
+            </div>
+          </div>
+          <p class="code-line">
+            <code class="whole">mix-blend-mode: luminosity</code>
+          </p>
+          <p class="note">
+            A mode that works on the whole colour rather than channel by
+            channel: the brightness comes from the top layer, and the hue and
+            saturation from what is behind it.
+          </p>
+        </div>
       </div>
-      <p class="code-line"><code class="whole">mix-blend-mode: normal</code></p>
-      <p class="note">
-        The default. The top circle simply covers what is under it. The only way
-        to let the backdrop through is to lower the opacity.
-      </p>
-    </section>
-    <section class="cell">
-      <h2 class="state">Multiply</h2>
-      <div
-        class="stage m-multiply"
-        role="img"
-        aria-label="The same circles with the blue one multiplied: it turns dark navy and the place where the circles meet is a dark olive"
-      >
-        <div class="duo"><span class="a"></span><span class="b"></span></div>
-      </div>
-      <p class="code-line">
-        <code class="whole">mix-blend-mode: multiply</code>
-      </p>
-      <p class="note">
-        Each channel is multiplied by the one behind it, so the result is never
-        lighter than either layer, and a white layer changes nothing. Where the
-        circles meet it is darkest.
-      </p>
-    </section>
-    <section class="cell">
-      <h2 class="state">Screen</h2>
-      <div
-        class="stage m-screen"
-        role="img"
-        aria-label="The same circles with the blue one screened: it turns a light blue and the place where the circles meet is a pale pink"
-      >
-        <div class="duo"><span class="a"></span><span class="b"></span></div>
-      </div>
-      <p class="code-line"><code class="whole">mix-blend-mode: screen</code></p>
-      <p class="note">
-        Both layers are inverted, multiplied and inverted again, so the result
-        is never darker than either layer, and a black layer changes nothing.
-        Where the circles meet it is lightest.
-      </p>
-    </section>
-    <section class="cell">
-      <h2 class="state">Overlay</h2>
-      <div
-        class="stage m-overlay"
-        role="img"
-        aria-label="The same circles with the blue one in overlay: it becomes a deeper blue and the place where the circles meet is a coral"
-      >
-        <div class="duo"><span class="a"></span><span class="b"></span></div>
-      </div>
-      <p class="code-line">
-        <code class="whole">mix-blend-mode: overlay</code>
-      </p>
-      <p class="note">
-        Dark parts of the backdrop get darker and light parts get lighter, which
-        steepens contrast. Grain and texture layers are often laid on in this
-        mode.
-      </p>
-    </section>
-    <section class="cell">
-      <h2 class="state">Difference</h2>
-      <div
-        class="stage m-difference"
-        role="img"
-        aria-label="The same circles with the blue one in difference: it turns a dark blue and the place where the circles meet is a vivid magenta"
-      >
-        <div class="duo"><span class="a"></span><span class="b"></span></div>
-      </div>
-      <p class="code-line">
-        <code class="whole">mix-blend-mode: difference</code>
-      </p>
-      <p class="note">
-        Each channel becomes the gap between the two layers' values, so equal
-        colours give black. The result is computed, not chosen, and can land on
-        any colour.
-      </p>
-    </section>
-    <section class="cell">
-      <h2 class="state">Luminosity</h2>
-      <div
-        class="stage m-luminosity"
-        role="img"
-        aria-label="The same circles with the blue one in luminosity: it turns a grey on the slate surface and a dark orange where it meets the orange circle"
-      >
-        <div class="duo"><span class="a"></span><span class="b"></span></div>
-      </div>
-      <p class="code-line">
-        <code class="whole">mix-blend-mode: luminosity</code>
-      </p>
-      <p class="note">
-        A mode that works on the whole colour rather than channel by channel:
-        the brightness comes from the top layer, and the hue and saturation from
-        what is behind it.
-      </p>
     </section>
     <section class="cell wide">
       <h2 class="state">Isolation keeps a blend inside its card</h2>
@@ -212,6 +278,7 @@
     font-weight: 600;
   }
   .sp h2,
+  .sp h3,
   .sp p,
   .sp figure {
     margin: 0;
@@ -311,6 +378,29 @@
     mix-blend-mode: luminosity;
   }
 
+  /* The six modes share one place as tall as the tallest, and the chosen one shows */
+  .sp .modes-shown {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sp .modes-shown > .mode {
+    grid-area: 1 / 1;
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    visibility: hidden;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sp:has(#mode-normal:checked) .mode.is-normal,
+  .sp:has(#mode-multiply:checked) .mode.is-multiply,
+  .sp:has(#mode-screen:checked) .mode.is-screen,
+  .sp:has(#mode-overlay:checked) .mode.is-overlay,
+  .sp:has(#mode-difference:checked) .mode.is-difference,
+  .sp:has(#mode-luminosity:checked) .mode.is-luminosity {
+    visibility: visible;
+  }
+
   /* Isolation: the same shape in two cards on a striped page. */
   .sp .twins {
     display: grid;
@@ -378,5 +468,130 @@
   .sp code.whole {
     white-space: nowrap;
     line-height: 1;
+  }
+
+  .sp fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .sp legend {
+    margin-bottom: 8px;
+    padding: 0;
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+
+  /* A choice the reader presses: a chip that draws a hidden radio (DESIGN.md, "A concept's specimen is operated").
+     The input covers its chip and takes no press of its own, so the chip is what a mouse, a finger and the keyboard's
+     focus ring meet. */
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    clip: auto;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp .picks {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .sp .pick {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 0;
+    box-shadow: inset 0 0 0 1px #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  @media (hover: hover) {
+    .sp .pick:hover {
+      box-shadow: inset 0 0 0 1px #b3b3b3;
+      background: #2c2c2c;
+    }
+  }
+  .sp .pick:has(input:checked) {
+    box-shadow: inset 0 0 0 1px #8fb4ff;
+    background: #16243d;
+    color: #ffffff;
+  }
+  /* The dot is drawn on every chip, an empty ring at rest and a filled one on the chosen chip, so that a press changes no chip's width or place */
+  .sp .pick::before {
+    content: '';
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border: 2px solid #7a7a7a;
+    border-radius: 50%;
+  }
+  .sp .pick:has(input:checked)::before {
+    border-color: #8fb4ff;
+    background: #8fb4ff;
+  }
+  .sp .pick:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  /* A set of equal choices stands in one row where its row holds the whole row, and in one column below that: the
+     basis is huge under one row of the chips as the widest engine lays it out, and 2px, and nothing from it on
+     (DESIGN.md, "A set of equal choices or equal cards stands in one row or in one column"). */
+  .sp .picks > label.pick {
+    flex: 0 1 calc((var(--one-row) - 100%) * 999);
+    min-width: max-content;
+    justify-content: flex-start;
+  }
+  .sp .picks.modes {
+    --one-row: 637px;
+  }
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover one shade lighter, also on a lit chip, a
+     press a shade darker, after the hover, and an ease over 150ms where motion is welcome. */
+  @media (hover: hover) {
+    .sp label.pick:has(input:checked):hover {
+      filter: brightness(1.12);
+    }
+  }
+  .sp label.pick:active,
+  .sp label.pick:has(input:checked):active {
+    filter: brightness(0.82);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp label.pick {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        box-shadow 150ms ease-out,
+        color 150ms ease-out;
+    }
   }
 </style>

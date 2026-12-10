@@ -28,48 +28,67 @@
       </p>
     </section>
     <section class="cell">
-      <h2 class="state">Three hues, lightness and chroma set apart</h2>
+      <h2 class="state">Three hues: set apart, or a wash</h2>
+      <fieldset>
+        <legend>Lightness and chroma</legend>
+        <div class="picks tones">
+          <label class="pick"
+            ><input
+              class="vh"
+              type="radio"
+              name="sp-tones"
+              id="tones-apart"
+              checked
+            />
+            Set apart</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-tones" id="tones-wash" />
+            One for all</label
+          >
+        </div>
+      </fieldset>
       <div class="swatches">
         <div class="sw s200">
           <p class="h">200°</p>
-          <p class="v"><code>oklch(0.86 0.08 200)</code></p>
+          <p class="v">
+            <code
+              ><span class="apart">oklch(0.86 0.08 200)</span
+              ><span class="wash">oklch(0.7 0.12 200)</span></code
+            >
+          </p>
         </div>
         <div class="sw s230">
           <p class="h">230°</p>
-          <p class="v"><code>oklch(0.66 0.14 230)</code></p>
+          <p class="v">
+            <code
+              ><span class="apart">oklch(0.66 0.14 230)</span
+              ><span class="wash">oklch(0.7 0.12 230)</span></code
+            >
+          </p>
         </div>
         <div class="sw s260">
           <p class="h">260°</p>
-          <p class="v"><code>oklch(0.42 0.16 260)</code></p>
+          <p class="v">
+            <code
+              ><span class="apart">oklch(0.42 0.16 260)</span
+              ><span class="wash">oklch(0.7 0.12 260)</span></code
+            >
+          </p>
         </div>
       </div>
-      <p class="note">
-        Neighbouring hues cannot separate anything alone, so lightness and
-        chroma do it: a pale cyan, a mid blue and a deep indigo. One hue takes
-        the lead and the others support it.
-      </p>
-    </section>
-    <section class="cell">
-      <h2 class="state">Same lightness: a wash</h2>
-      <div class="swatches">
-        <div class="sw w200">
-          <p class="h">200°</p>
-          <p class="v"><code>oklch(0.7 0.12 200)</code></p>
-        </div>
-        <div class="sw w230">
-          <p class="h">230°</p>
-          <p class="v"><code>oklch(0.7 0.12 230)</code></p>
-        </div>
-        <div class="sw w260">
-          <p class="h">260°</p>
-          <p class="v"><code>oklch(0.7 0.12 260)</code></p>
-        </div>
+      <div class="says">
+        <p class="note apart-note">
+          Neighbouring hues cannot separate anything alone, so lightness and
+          chroma do it: a pale cyan, a mid blue and a deep indigo. One hue takes
+          the lead and the others support it.
+        </p>
+        <p class="note wash-note">
+          The same three hues at one lightness and one chroma. The scheme still
+          has no tension, and now it has no hierarchy either: nothing leads and
+          nothing can be told apart at a glance.
+        </p>
       </div>
-      <p class="note">
-        The same three hues at one lightness and one chroma. The scheme still
-        has no tension, and now it has no hierarchy either: nothing leads and
-        nothing can be told apart at a glance.
-      </p>
     </section>
     <section class="cell">
       <h2 class="state">Anchored on neutrals</h2>
@@ -114,7 +133,7 @@
         decoration and keep hue distance where it is information.
       </p>
     </section>
-    <section class="cell">
+    <section class="cell wide">
       <h2 class="state">Beside a complementary pair</h2>
       <div
         class="rows"
@@ -180,6 +199,10 @@
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
     align-items: start;
+  }
+  /* The fifth card takes the whole row, so that no card stands alone in half of one */
+  .sp .cell.wide {
+    grid-column: 1 / -1;
   }
   .sp .cell {
     display: grid;
@@ -317,14 +340,38 @@
     background: oklch(0.42 0.16 260);
     color: #ffffff;
   }
-  .sp .sw.w200 {
+  /* A wash: the same three hues at one lightness and one chroma */
+  .sp:has(#tones-wash:checked) .sw.s200 {
     background: oklch(0.7 0.12 200);
   }
-  .sp .sw.w230 {
+  .sp:has(#tones-wash:checked) .sw.s230 {
     background: oklch(0.7 0.12 230);
   }
-  .sp .sw.w260 {
+  .sp:has(#tones-wash:checked) .sw.s260 {
     background: oklch(0.7 0.12 260);
+    color: #0a0a0a;
+  }
+  .sp .wash,
+  .sp:has(#tones-wash:checked) .apart {
+    display: none;
+  }
+  .sp:has(#tones-wash:checked) .wash {
+    display: inline;
+  }
+  /* The two notes share one place as tall as the longer, and the chosen one shows */
+  .sp .says {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sp .says > .note {
+    grid-area: 1 / 1;
+  }
+  .sp .wash-note,
+  .sp:has(#tones-wash:checked) .apart-note {
+    visibility: hidden;
+  }
+  .sp:has(#tones-wash:checked) .wash-note {
+    visibility: visible;
   }
 
   /* A poster: one hue leads, the others support, text sits on a paper ground. */
@@ -431,5 +478,130 @@
   }
   .sp .chip.c50 {
     background: oklch(0.7 0.13 50);
+  }
+
+  .sp fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .sp legend {
+    margin-bottom: 8px;
+    padding: 0;
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+
+  /* A choice the reader presses: a chip that draws a hidden radio (DESIGN.md, "A concept's specimen is operated").
+     The input covers its chip and takes no press of its own, so the chip is what a mouse, a finger and the keyboard's
+     focus ring meet. */
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    clip: auto;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp .picks {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .sp .pick {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 0;
+    box-shadow: inset 0 0 0 1px #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  @media (hover: hover) {
+    .sp .pick:hover {
+      box-shadow: inset 0 0 0 1px #b3b3b3;
+      background: #2c2c2c;
+    }
+  }
+  .sp .pick:has(input:checked) {
+    box-shadow: inset 0 0 0 1px #8fb4ff;
+    background: #16243d;
+    color: #ffffff;
+  }
+  /* The dot is drawn on every chip, an empty ring at rest and a filled one on the chosen chip, so that a press changes no chip's width or place */
+  .sp .pick::before {
+    content: '';
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border: 2px solid #7a7a7a;
+    border-radius: 50%;
+  }
+  .sp .pick:has(input:checked)::before {
+    border-color: #8fb4ff;
+    background: #8fb4ff;
+  }
+  .sp .pick:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  /* A set of equal choices stands in one row where its row holds the whole row, and in one column below that: the
+     basis is huge under one row of the chips as the widest engine lays it out, and 2px, and nothing from it on
+     (DESIGN.md, "A set of equal choices or equal cards stands in one row or in one column"). */
+  .sp .picks > label.pick {
+    flex: 0 1 calc((var(--one-row) - 100%) * 999);
+    min-width: max-content;
+    justify-content: flex-start;
+  }
+  .sp .picks.tones {
+    --one-row: 225px;
+  }
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover one shade lighter, also on a lit chip, a
+     press a shade darker, after the hover, and an ease over 150ms where motion is welcome. */
+  @media (hover: hover) {
+    .sp label.pick:has(input:checked):hover {
+      filter: brightness(1.12);
+    }
+  }
+  .sp label.pick:active,
+  .sp label.pick:has(input:checked):active {
+    filter: brightness(0.82);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp label.pick {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        box-shadow 150ms ease-out,
+        color 150ms ease-out;
+    }
   }
 </style>

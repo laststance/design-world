@@ -1,8 +1,11 @@
 - main:
   - heading "A sentence, two ways" [level=2]
-  - text: Mixed case
-  - paragraph: Your quarterly summary is ready. Read it before Friday and send your notes to the whole team.
-  - text: All caps
+  - group "Case of the sentence":
+    - text: Case of the sentence
+    - radio "Mixed case" [checked]
+    - text: Mixed case
+    - radio "All caps"
+    - text: All caps
   - paragraph: Your quarterly summary is ready. Read it before Friday and send your notes to the whole team.
   - paragraph: The words are the same. In capitals every letter is one height, so the eye cannot match a word by its shape and reads it letter by letter. On a paragraph that costs time, and on the web it also sounds like shouting.
   - heading "The squint test" [level=2]

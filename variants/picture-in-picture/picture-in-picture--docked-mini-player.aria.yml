@@ -1,8 +1,14 @@
 - main:
-  - 'heading "Without it: the video scrolls away" [level=2]'
-  - group "An article scrolled past its video"
-  - paragraph: The reader scrolled down to the text. Only the bottom edge of the video is left on screen, and the picture is lost.
-  - heading "Docked in a corner" [level=2]
+  - 'heading "Try it: scroll past the video" [level=2]'
+  - group "The video":
+    - text: The video
+    - radio "Scrolls away"
+    - text: Scrolls away
+    - radio "Docked in a corner" [checked]
+    - text: Docked in a corner
+    - radio "Closed with its cross"
+    - text: Closed with its cross
+  - heading "Docked in a corner" [level=3]
   - group "The same article with the video docked in the bottom right corner"
   - paragraph: The same text, scrolled the same way, and the video has shrunk into the corner with a close control on it. It sits clear of the text column.
   - heading "Corner placements" [level=2]

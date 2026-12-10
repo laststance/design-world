@@ -3065,6 +3065,29 @@ no list of exceptions kept in a test.
   lit tile, pill and square that showed no hover (the review of round 3, `pr272-mi-101`, `pr268-vl-104`, `pr319-vl-101`: the
   walk listed 135 pages that it had passed). Proof: `tests/site/specimen-feedback.spec.ts` builds a lit radio and a lit
   label with no hover and finds both.
+- **A concept's specimen is operated, and a drawn control works or is a picture** (the audit of version 1, issue
+  #530). Every entry has a specimen that a reader operates with a mouse, the keyboard and a finger (`PRODUCT_GOAL.md`:
+  "見本は mouse、keyboard、touch で操作できる"). Forty entries had only drawings (Ascender, Cap height, Em and the colour
+  concepts among them) with nothing that takes the focus, so the stage's "Operate the specimen" let the reader into a
+  frame with nothing to press. A concept that is only looked at takes a switch between the states its drawing shows: a
+  row of chips that draw hidden radios or check boxes (`label.pick` round `input.vh`, the drawing read by
+  `:has(input:checked)`, no script), standing above what it changes, which keeps one room for every choice (the parts
+  that change share one grid cell or a box as tall as the tallest, and the one not chosen is `visibility: hidden`), so
+  that a press moves nothing on the page; the choice checked at rest is the tallest state, so that the held room is no
+  blank band at rest (fourteen switches left 28 to 209px of empty card under a shorter first state), and the cell they
+  share is `minmax(0, 1fr)` wide, so that a state with a box of a set width never lays the others out past the card. A
+  control that a specimen draws works (a size is a radio; a button that says what it does opens it through
+  `popovertarget`) or is plainly a picture: inside an `aria-hidden` box or a `role="img"` drawing, with nothing in it
+  that takes the focus, no hover, no press and no button's fill (Product page's wireframe draws its "Add to cart" region
+  with the dashed edge of every region; Picture in picture's cross is part of the drawn player, and the switch's "Closed
+  with its cross" is its press). The models are `ascender--lines` (a typographic concept: the height of a
+  box round the ink, shorter than the ink or as tall) and `additive-colour--states` (a colour concept: three emitters,
+  added by the screen blend in the swatch beside them). Test: `specimens/operable-specimens.test.ts` counts the entries
+  with no specimen whose recorded tree lists a control, whose static markup holds an element that takes the focus, or
+  whose JSX does, and fails above 0; it is proved on a drawing, a control that is `inert`, `aria-hidden` or disabled,
+  and a chip, a summary and a scrolling region. `tests/site/concept-switches.spec.ts` presses each chip of every row of
+  them (`div.picks`) and runs axe after each press, since the sweep of every page reads a page as it arrives (a
+  `figcaption` took `role="status"`, which axe allows on no caption: the live region is a `span` inside it).
 - **A control that stays lit shows a hover of its own, and a press stands after the hover.** The current page, the open
   popup's trigger, a pressed toggle and a ready key cap already stand on a lit ground, and a hover that is the same
   ground (`hover:bg-white/10` under `aria-[current=page]:bg-white/10`) shows nothing: eight specimens had it. The lit
