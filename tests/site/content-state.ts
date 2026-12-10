@@ -24,8 +24,8 @@ interface DecisionState {
   readonly title: string
   /** The decision in one sentence. */
   readonly description: string
-  /** The day it was published, `YYYY-MM-DD`; none while its file names none. */
-  readonly date?: string
+  /** The day it was published, `YYYY-MM-DD`. Every decision names one: the schema refuses a decision without (DW1101). */
+  readonly date: string
   /** How many variants it compares. */
   readonly variantCount: number
   /** The ids of the variants it compares, in the order its page shows them. */
