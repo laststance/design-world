@@ -217,54 +217,320 @@ async function distinctFramesOf(
   ).size
 }
 
-test('the settings card shows all of its settings with no inner scroll in a 342, 390, 768 and 1280 px window, so that "Every setting is in view" is true', async ({
+/**
+ * Presses a control at its own point with the mouse, as a reader whose pointer is already there: nothing scrolls first,
+ * which a locator's click does in some engines even for a control in view, and which would move the bar from the place
+ * the test put it.
+ *
+ * @param page - The page (a control in the stage's frame is pressed through it, at its place on the page).
+ * @param control - The control.
+ * @throws When the control has no box to press.
+ */
+async function pressWhereItStands(page: Page, control: Locator): Promise<void> {
+  const box = await control.boundingBox()
+  // A control that draws no box cannot be pressed
+  if (box === null) {
+    throw new Error('The control has no box to press')
+  }
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+}
+
+/** Where the reader has scrolled the bar to before pressing Settings: its foot, its middle, or near its top. */
+type BarPlace = 'foot' | 'middle' | 'top'
+
+/**
+ * Scrolls a document so that the Rest cell's bar stands at a place of its window, as a reader scrolls to it before a
+ * press: 16 px above the window's foot, at its middle, or 40 px under its top.
+ *
+ * @param document - The `html` element of the specimen's document, on its page or in the stage's frame.
+ * @param place - Where the bar is to stand.
+ */
+async function scrollBarTo(document: Locator, place: BarPlace): Promise<void> {
+  await document.evaluate((root, where) => {
+    const view = root.ownerDocument.defaultView
+    const bar = root
+      .querySelector('.cell.wide .stage.rest > .hudbar')
+      ?.getBoundingClientRect()
+    // A page with no bar has nothing to scroll to
+    if (view === null || bar === undefined) {
+      throw new Error('No bar in the Rest cell')
+    }
+    const offsets: Record<string, number> = {
+      foot: bar.bottom - view.innerHeight + 16,
+      middle: bar.top - view.innerHeight / 2,
+      top: bar.top - 40,
+    }
+    view.scrollBy({ top: offsets[where] ?? 0, behavior: 'instant' })
+  }, place)
+}
+
+/** A box in its own window's coordinates, with the size of that window: the specimen page's, or the stage frame's. */
+interface BoxInWindow {
+  readonly top: number
+  readonly left: number
+  readonly bottom: number
+  readonly right: number
+  readonly windowWidth: number
+  readonly windowHeight: number
+}
+
+/**
+ * Reads an element's box in the window of its own document, which for a specimen in the stage is the frame's.
+ *
+ * @param element - The element.
+ * @returns Its box and the size of its window, in px.
+ */
+async function boxInItsWindow(element: Locator): Promise<BoxInWindow> {
+  return element.evaluate((node) => {
+    const box = node.getBoundingClientRect()
+    return {
+      top: box.top,
+      left: box.left,
+      bottom: box.bottom,
+      right: box.right,
+      windowWidth: window.innerWidth,
+      windowHeight: window.innerHeight,
+    }
+  })
+}
+
+/**
+ * Tells whether a box lies wholly inside its window, give or take half a pixel of rounding.
+ *
+ * @param box - The box.
+ * @returns Whether no edge of it reaches past the window's.
+ */
+function isInsideItsWindow(box: BoxInWindow): boolean {
+  return (
+    box.top >= -0.5 &&
+    box.left >= -0.5 &&
+    box.bottom <= box.windowHeight + 0.5 &&
+    box.right <= box.windowWidth + 0.5
+  )
+}
+
+/**
+ * Names the side of the bar that a surface stands on.
+ *
+ * @param surface - The surface's box.
+ * @param bar - The bar's box.
+ * @returns `above the bar`, `below the bar`, or `over the bar` when the two overlap.
+ */
+function sideOfBar(surface: BoxInWindow, bar: BoxInWindow): string {
+  // A surface whose foot is at or above the bar's top stands above it
+  if (surface.bottom <= bar.top + 0.5) {
+    return 'above the bar'
+  }
+  // One whose head is at or below the bar's foot stands below it
+  if (surface.top >= bar.bottom - 0.5) {
+    return 'below the bar'
+  }
+  return 'over the bar'
+}
+
+/**
+ * Says where the open surface of a popover variant stands: inside its window or past an edge of it, and on which side
+ * of the bar.
+ *
+ * @param root - The `html` element of the specimen's document, on its page or in the stage's frame.
+ * @returns For example `inside the window, above the bar`.
+ */
+async function placeOfSurface(root: Locator): Promise<string> {
+  const surface = await boxInItsWindow(
+    root.locator('.cell.wide .surface[popover]'),
+  )
+  const bar = await boxInItsWindow(
+    root.locator('.cell.wide .stage.rest > .hudbar'),
+  )
+  return `${isInsideItsWindow(surface) ? 'inside' : 'past an edge of'} the window, ${sideOfBar(surface, bar)}`
+}
+
+/**
+ * The places of the bar, each with where the surface must stand: above a bar at the window's foot, below a bar near its
+ * top, and on either side of a bar in its middle, whichever has more room.
+ */
+const PLACES: readonly { readonly place: BarPlace; readonly stands: string }[] =
+  [
+    { place: 'foot', stands: 'inside the window, above the bar' },
+    { place: 'middle', stands: 'inside the window, (?:above|below) the bar' },
+    { place: 'top', stands: 'inside the window, below the bar' },
+  ]
+
+// One test for each popover variant
+for (const variant of POPOVER_VARIANTS) {
+  test(`the ${variant} variant opens its settings inside the window and off the bar wherever the reader has scrolled the bar, in a 342, 390, 768 and 1280 px window (#573)`, async ({
+    page,
+  }) => {
+    // Arrange
+    const found: string[] = []
+    // The place is read at rest: an opening surface rises the last 12 px into it
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+
+    // Each window the specimen must hold in
+    for (const width of WINDOWS) {
+      // Each place of the bar
+      for (const { place } of PLACES) {
+        await openSpecimen(page, variant, width)
+        await scrollBarTo(page.locator('html'), place)
+
+        // Act
+        await pressWhereItStands(page, openerOf(page, variant))
+        await expect(liveSurface(page)).toBeVisible()
+        found.push(
+          `${String(width)}, bar at ${place}: ${await placeOfSurface(page.locator('html'))}`,
+        )
+      }
+    }
+
+    // Assert
+    expect(found).toEqual(
+      WINDOWS.flatMap((width) =>
+        PLACES.map(({ place, stands }) =>
+          expect.stringMatching(
+            new RegExp(`^${String(width)}, bar at ${place}: ${stands}$`, 'u'),
+          ),
+        ),
+      ),
+    )
+  })
+
+  // A phone's stage, a tablet's and a laptop's
+  for (const width of [390, 768, 1280]) {
+    test(`in the entry page's stage at ${String(width)} px, the ${variant} variant opens its settings inside the stage's window with the bar at its foot and at its top (#573)`, async ({
+      page,
+    }) => {
+      // Arrange
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      // A window tall enough to show the whole stage, so that a press inside it scrolls nothing first
+      await page.setViewportSize({ width, height: 1100 })
+      await page.goto(
+        `/atlas/components/hud-panel?variant=hud-panel--settings-${variant}`,
+      )
+      const operate = page.getByRole('button', {
+        name: 'Operate the specimen',
+      })
+      await expect(operate).toBeAttached()
+      await operate.focus()
+      await page.keyboard.press('Enter')
+      const frame = page.frameLocator('iframe.stage-frame')
+      const document = frame.locator('html')
+      const button = frame
+        .locator('.cell.wide')
+        .getByRole('button', { name: 'Settings', exact: true })
+      const surface = frame.locator('.cell.wide .surface[popover]')
+      const found: string[] = []
+
+      // Act
+      for (const place of ['foot', 'top'] as const) {
+        await scrollBarTo(document, place)
+        await pressWhereItStands(page, button)
+        await expect(surface).toBeVisible()
+        found.push(`bar at ${place}: ${await placeOfSurface(document)}`)
+        await pressWhereItStands(page, button)
+        await expect(surface).toBeHidden()
+      }
+
+      // Assert
+      expect(found).toEqual([
+        'bar at foot: inside the window, above the bar',
+        'bar at top: inside the window, below the bar',
+      ])
+    })
+  }
+
+  test(`the ${variant} variant arrives with its settings folded to the page under the bar, no control in their place, and the settings button in the first view of the stage at 390, 768 and 1280 px (#573)`, async ({
+    page,
+  }) => {
+    // Arrange
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    const found: string[] = []
+
+    // A phone's stage, a tablet's and a laptop's
+    for (const width of [390, 768, 1280]) {
+      await page.setViewportSize({ width, height: 900 })
+      await page.goto(
+        `/atlas/components/hud-panel?variant=hud-panel--settings-${variant}`,
+      )
+      const frame = page.frameLocator('iframe.stage-frame')
+      await expect(frame.locator('html')).toHaveAttribute(
+        'data-specimen-ready',
+        '',
+      )
+
+      // Act
+      const arrival = await frame.locator('html').evaluate((root) => {
+        const view = root.ownerDocument.defaultView
+        const room = root.querySelector('.cell.wide .surface.room')
+        const settings = root
+          .querySelector('.cell.wide .stage.rest .set')
+          ?.getBoundingClientRect()
+        // A page with no room or no settings button has nothing to read
+        if (view === null || room === null || settings === undefined) {
+          throw new Error('No room or no settings button in the Rest cell')
+        }
+        const controls = room.querySelectorAll(
+          'a, button, input, label, select, textarea',
+        ).length
+        const isInFirstView =
+          settings.top >= 0 && settings.bottom <= view.innerHeight
+        return `${String(controls)} controls in the room, the settings button ${isInFirstView ? 'in' : 'past'} the first view`
+      })
+      found.push(`${String(width)}: ${arrival}`)
+      await expect(frame.locator('.cell.wide .surface[popover]')).toBeHidden()
+    }
+
+    // Assert
+    expect(found).toEqual([
+      '390: 0 controls in the room, the settings button in the first view',
+      '768: 0 controls in the room, the settings button in the first view',
+      '1280: 0 controls in the room, the settings button in the first view',
+    ])
+  })
+}
+
+test('the settings card and menu show all of their settings with no inner scroll when the bar stands at the foot of a 768 or a 1280 px window, and their head inside a 342 or a 390 px window, where they scroll inside themselves (#573)', async ({
   page,
 }) => {
   // Arrange
   const found: string[] = []
 
-  // Both variants that float a surface above the bar
+  // Both variants that float a surface of every setting above the bar
   for (const variant of ['card', 'menu'] as const) {
     // Each window the specimen must hold in
     for (const width of WINDOWS) {
       await openSpecimen(page, variant, width)
+      await scrollBarTo(page.locator('html'), 'foot')
       await openSettings(page)
 
       // Act
       const surface = liveSurface(page)
       const measure = await surface.evaluate((element) => {
         const box = element.getBoundingClientRect()
-        const rows = [...element.querySelectorAll('.row')].map((row) =>
-          row.getBoundingClientRect(),
-        )
         return {
-          scrollHeight: element.scrollHeight,
-          clientHeight: element.clientHeight,
-          rows: rows.length,
-          // A row lying wholly inside the surface is in view: none is cut through by its edge
-          cut: rows.filter(
-            (rect) =>
-              rect.top < box.top - 0.5 || rect.bottom > box.bottom + 0.5,
-          ).length,
+          rows: element.querySelectorAll('.row').length,
+          isHeadInside: box.top >= -0.5,
+          scrolls: element.scrollHeight > element.clientHeight,
         }
       })
 
       // Assert
-      await expect(surface).toBeVisible()
       found.push(
-        `${variant} ${String(width)}: ${String(measure.rows)} rows, ${String(measure.cut)} cut, scrolls ${String(measure.scrollHeight > measure.clientHeight)}`,
+        `${variant} ${String(width)}: ${String(measure.rows)} rows, head inside ${String(measure.isHeadInside)}, scrolls ${String(measure.scrolls)}`,
       )
     }
   }
 
   // Assert
-  expect(found).toEqual(
-    ['card', 'menu'].flatMap((variant) =>
-      WINDOWS.map(
-        (width) => `${variant} ${String(width)}: 11 rows, 0 cut, scrolls false`,
-      ),
-    ),
-  )
+  expect(found).toEqual([
+    'card 342: 11 rows, head inside true, scrolls true',
+    'card 390: 11 rows, head inside true, scrolls true',
+    'card 768: 11 rows, head inside true, scrolls false',
+    'card 1280: 11 rows, head inside true, scrolls false',
+    'menu 342: 11 rows, head inside true, scrolls true',
+    'menu 390: 11 rows, head inside true, scrolls true',
+    'menu 768: 11 rows, head inside true, scrolls false',
+    'menu 1280: 11 rows, head inside true, scrolls false',
+  ])
 })
 
 test('the settings column shows all of its settings with no inner scroll in a 342, 390, 768 and 1280 px window, beside the transcript where the window is wide', async ({
@@ -832,7 +1098,7 @@ for (const variant of ['card', 'menu', 'panel', 'tray', 'column'] as const) {
     // Arrange
     await openSpecimen(page, variant, 1280)
     const isPopover = POPOVER_VARIANTS.includes(variant)
-    // A popover variant shows its sliders once its settings are open, and its faint picture holds copies of them
+    // A popover variant shows its sliders once its settings are open
     if (isPopover) {
       await openSettings(page)
     }

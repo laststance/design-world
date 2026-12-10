@@ -1,6 +1,6 @@
 - main:
   - heading "Rest" [level=2]
-  - paragraph: "Press the settings button: a card floats above the bar, on its faint picture, with every setting in one view, as switches, sliders and buttons by section. Changes apply as they are made, and the card stays open for the next one. The button again, Escape or a press outside the card folds it, and the focus goes back to the button. Stop ends the session and becomes Start; the transcript button shows the last lines under the bar."
+  - paragraph: "Press the settings button: a card floats above the bar, over the page, with every setting in one view, as switches, sliders and buttons by section; where the window has too little room for all of them, the card scrolls inside itself. Changes apply as they are made, and the card stays open for the next one. The button again, Escape or a press outside the card folds it, and the focus goes back to the button. Stop ends the session and becomes Start; the transcript button shows the last lines under the bar."
   - group "Cueboard bar, card live":
     - text: Running
     - button "Show transcript"

@@ -167,8 +167,8 @@ test('scrolls a focused pill forward so it clears the end edge fade, clamped to 
   const lastPillPastEnd = { left: 430, right: 520 }
 
   // Act
-  const revealed = scrollLeftToRevealPill(track, pillUnderEndFade)
-  const clamped = scrollLeftToRevealPill(track, lastPillPastEnd)
+  const revealed = scrollLeftToRevealPill(track, pillUnderEndFade, 56)
+  const clamped = scrollLeftToRevealPill(track, lastPillPastEnd, 56)
 
   // Assert
   // End fade starts at 364 - 56 = 308: 360 needs 52px; maxScroll is 160
@@ -189,13 +189,39 @@ test('scrolls a focused pill back so it clears the start edge fade, and leaves a
   const pillInClearBand = { left: 100, right: 200 }
 
   // Act
-  const revealed = scrollLeftToRevealPill(track, pillUnderStartFade)
-  const unchanged = scrollLeftToRevealPill(track, pillInClearBand)
+  const revealed = scrollLeftToRevealPill(track, pillUnderStartFade, 56)
+  const unchanged = scrollLeftToRevealPill(track, pillInClearBand, 56)
 
   // Assert
   // Start fade ends at 24 + 56 = 80: 50 needs 30px back (80 - 30 = 50)
   expect(revealed).toBe(50)
   expect(unchanged).toBe(80)
+})
+
+// protects=a pill whose edge lies between two pixels still ends clear of the fade in WebKit, which keeps a scroll position
+// to whole pixels (the search dialog's chips stood 0.8px inside the fade); fails_when=the position is a fraction that a
+// browser rounds back under the fade; no_claim=the browser's own rounding
+test('scrolls by whole pixels past the fade when a focused pill’s edge lies between two pixels, forward and back', () => {
+  // Arrange
+  const track = {
+    left: 24,
+    right: 364,
+    scrollLeft: 80,
+    clientWidth: 340,
+    scrollWidth: 500,
+  }
+  const pillPastTheEndFade = { left: 290, right: 340.8 }
+  const pillUnderTheStartFade = { left: 50.4, right: 120 }
+
+  // Act
+  const forward = scrollLeftToRevealPill(track, pillPastTheEndFade, 32)
+  const back = scrollLeftToRevealPill(track, pillUnderTheStartFade, 32)
+
+  // Assert
+  // The end fade starts at 364 - 32 = 332, 8.8px before the pill's end: 88.8 becomes 89
+  expect(forward).toBe(89)
+  // The start fade ends at 24 + 32 = 56, 5.6px after the pill's start: 74.4 becomes 74
+  expect(back).toBe(74)
 })
 
 test('scrolls a section track and updates its edge marks when focus lands on a pill tucked under the end fade', () => {

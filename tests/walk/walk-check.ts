@@ -155,13 +155,14 @@ export function isPageStill(quietMs: number): boolean {
     ),
   ]
   const isRunning = documents.some((shown) =>
-    shown
-      .getAnimations()
-      .some(
-        (animation) =>
-          animation.playState === 'running' &&
-          animation.effect?.getComputedTiming().iterations !== Infinity,
-      ),
+    shown.getAnimations().some(
+      (animation) =>
+        animation.playState === 'running' &&
+        animation.effect?.getComputedTiming().iterations !== Infinity &&
+        // An animation that a scroll drives (a row of the page tree under its names) runs for as long as its box can
+        // scroll, and moves nothing on a clock
+        !(animation.timeline && 'source' in animation.timeline),
+    ),
   )
   // A frame asked for another document still shows its old one, long loaded: the new one has its load to come
   const framesOnTheirWay: unknown = Reflect.get(window, 'walkFramesOnTheirWay')
@@ -259,7 +260,9 @@ function movingParts(quietMs: number): string[] {
       .filter(
         (animation) =>
           animation.playState === 'running' &&
-          animation.effect?.getComputedTiming().iterations !== Infinity,
+          animation.effect?.getComputedTiming().iterations !== Infinity &&
+          // An animation that a scroll drives moves nothing on a clock (the test of the look above)
+          !(animation.timeline && 'source' in animation.timeline),
       )
       .map((animation) => {
         const what =

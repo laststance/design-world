@@ -338,7 +338,9 @@ test('a row that rises under the pointer stays under it: a press on its lower ed
         .filter(
           (animation) =>
             animation.effect instanceof KeyframeEffect &&
-            animation.effect.target?.checkVisibility() === true,
+            animation.effect.target?.checkVisibility() === true &&
+            // An animation that a scroll drives (a row of the page tree under its names) never ends on a clock
+            !(animation.timeline && 'source' in animation.timeline),
         )
         .map(async (animation) => animation.finished),
     )

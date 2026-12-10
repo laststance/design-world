@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { expect, onTestFinished, test, vi } from 'vitest'
 
-import { installChipRowWheel } from './search-chips.ts'
+import { installChipRow } from './search-chips.ts'
 
 /**
  * Builds the dialog's row of chips in the page with the geometry a browser would give it: happy-dom does no layout, so
@@ -46,7 +46,7 @@ test('a wheel that runs down over the row of chips moves it sideways by as much,
     clientWidth: 351,
     scrollWidth: 1100,
   })
-  const uninstall = installChipRowWheel(window)
+  const uninstall = installChipRow(window)
   onTestFinished(uninstall)
   const wheel = new WheelEvent('wheel', {
     deltaY: 120,
@@ -71,7 +71,7 @@ test('a wheel that runs down over a row of chips at its end is left to the dialo
     clientWidth: 351,
     scrollWidth: 1100,
   })
-  const uninstall = installChipRowWheel(window)
+  const uninstall = installChipRow(window)
   onTestFinished(uninstall)
   const wheel = new WheelEvent('wheel', {
     deltaY: 120,
@@ -91,7 +91,7 @@ test('a wheel that runs down over a row of chips at its end is left to the dialo
 // added only to the first page's row, or twice to a row that stays; no_claim=Astro's router itself
 test('a row of chips that a new page brings in hears the wheel, and a row that stays hears it once', () => {
   // Arrange
-  const uninstall = installChipRowWheel(window)
+  const uninstall = installChipRow(window)
   onTestFinished(uninstall)
   const { row, scrollTo } = rowWith({
     scrollLeft: 0,
@@ -108,4 +108,141 @@ test('a row of chips that a new page brings in hears the wheel, and a row that s
 
   // Assert
   expect(scrollTo.mock.calls).toEqual([[{ left: 40, behavior: 'instant' }]])
+})
+
+// protects=the Tab key brings a chip whole into view, its ring clear of the fade (pr564-wd-101: Chromium and WebKit left
+// a chip that showed 32px where it was, under the end fade); fails_when=the row is not moved, or moved so that the chip
+// or its ring still stands under the fade; no_claim=the browser's own scroll on focus
+test('a chip that the Tab key reaches under the end fade is brought into view with its ring clear of the fade', () => {
+  // Arrange
+  const row = document.createElement('div')
+  row.setAttribute('data-blume-search-filters', '')
+  row.style.scrollPaddingInlineStart = '32px'
+  let scrollLeft = 0
+  Object.defineProperty(row, 'scrollLeft', {
+    configurable: true,
+    get: () => scrollLeft,
+    set: (value: number) => {
+      scrollLeft = value
+    },
+  })
+  Object.defineProperty(row, 'clientWidth', { value: 351 })
+  Object.defineProperty(row, 'scrollWidth', { value: 1100 })
+  Object.defineProperty(row, 'clientLeft', { value: 0 })
+  row.getBoundingClientRect = () => new DOMRect(400, 600, 351, 57)
+  const chip = document.createElement('button')
+  chip.textContent = 'Accessibility 3'
+  chip.style.outline = '2px solid white'
+  chip.style.outlineOffset = '2px'
+  // The chip begins 315px into the row and ends 84px past its edge
+  chip.getBoundingClientRect = () => new DOMRect(715, 608, 120, 40)
+  row.append(chip)
+  document.body.append(row)
+  onTestFinished(() => {
+    row.remove()
+  })
+  onTestFinished(installChipRow(window))
+
+  // Act
+  chip.focus()
+
+  // Assert
+  // The fade starts at 751 - 32 = 719 and the ring ends at 835 + 4 = 839: the row moves by 120px
+  expect(scrollLeft).toBe(120)
+})
+
+// protects=Shift+Tab brings a chip at the row's start whole into view (pr564-wd-101: Patterns 2 stood 46px past the
+// start); fails_when=the row is not moved back clear of the start fade; no_claim=the end, which the test above reads
+test('a chip that Shift+Tab reaches under the start fade is brought back into view with its ring clear of the fade', () => {
+  // Arrange
+  const row = document.createElement('div')
+  row.setAttribute('data-blume-search-filters', '')
+  row.style.scrollPaddingInlineStart = '32px'
+  let scrollLeft = 616
+  Object.defineProperty(row, 'scrollLeft', {
+    configurable: true,
+    get: () => scrollLeft,
+    set: (value: number) => {
+      scrollLeft = value
+    },
+  })
+  Object.defineProperty(row, 'clientWidth', { value: 351 })
+  Object.defineProperty(row, 'scrollWidth', { value: 1100 })
+  Object.defineProperty(row, 'clientLeft', { value: 0 })
+  row.getBoundingClientRect = () => new DOMRect(400, 600, 351, 57)
+  const chip = document.createElement('button')
+  chip.textContent = 'Patterns 2'
+  chip.style.outline = '2px solid white'
+  chip.style.outlineOffset = '2px'
+  // The chip begins 46px before the row's start
+  chip.getBoundingClientRect = () => new DOMRect(354, 608, 100, 40)
+  row.append(chip)
+  document.body.append(row)
+  onTestFinished(() => {
+    row.remove()
+  })
+  onTestFinished(installChipRow(window))
+
+  // Act
+  chip.focus()
+
+  // Assert
+  // The start fade ends at 400 + 32 = 432 and the ring begins at 354 - 4 = 350: the row moves back by 82px
+  expect(scrollLeft).toBe(534)
+})
+
+// protects=a mouse's press on a chip half under the end fade still toggles it: Chromium focuses a button on the press,
+// and a row that moved before the release sent the click to the row; fails_when=the row moves for a focus that no
+// keyboard gave (no :focus-visible); no_claim=the keyboard's chips, which the tests above read
+test('a chip that a mouse presses under the end fade stays under the pointer: the row moves for the keyboard alone', () => {
+  // Arrange
+  const row = document.createElement('div')
+  row.setAttribute('data-blume-search-filters', '')
+  row.style.scrollPaddingInlineStart = '32px'
+  let scrollLeft = 0
+  Object.defineProperty(row, 'scrollLeft', {
+    configurable: true,
+    get: () => scrollLeft,
+    set: (value: number) => {
+      scrollLeft = value
+    },
+  })
+  Object.defineProperty(row, 'clientWidth', { value: 351 })
+  Object.defineProperty(row, 'scrollWidth', { value: 1100 })
+  Object.defineProperty(row, 'clientLeft', { value: 0 })
+  row.getBoundingClientRect = () => new DOMRect(400, 600, 351, 57)
+  const chip = document.createElement('button')
+  chip.textContent = 'Accessibility 3'
+  chip.getBoundingClientRect = () => new DOMRect(715, 608, 120, 40)
+  row.append(chip)
+  document.body.append(row)
+  onTestFinished(() => {
+    row.remove()
+  })
+  onTestFinished(installChipRow(window))
+
+  // Act
+  // The focus a press gives a button: the event, with no keyboard behind it, so no :focus-visible
+  chip.dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
+
+  // Assert
+  expect(scrollLeft).toBe(0)
+})
+
+// protects=Firefox puts no nameless stop between the results and the first chip (pr564-wd-106); fails_when=the row is
+// left in the Tab order; no_claim=Firefox's own rule for boxes that scroll, which tests/site/search-dialog.spec.ts reads
+test('the row of chips is no Tab stop of its own, so that the Tab key goes from the results to the first chip', () => {
+  // Arrange
+  const row = document.createElement('div')
+  row.setAttribute('data-blume-search-filters', '')
+  document.body.append(row)
+  onTestFinished(() => {
+    row.remove()
+  })
+
+  // Act
+  onTestFinished(installChipRow(window))
+
+  // Assert
+  expect(row.getAttribute('tabindex')).toBe('-1')
 })
