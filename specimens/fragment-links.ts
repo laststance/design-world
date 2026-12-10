@@ -279,9 +279,11 @@ function mayJumpTo(
 }
 
 /**
- * Watches the next {@link FRAMES_WATCHED} frames for scroll events and answers each one.
+ * Watches the next {@link FRAMES_WATCHED} frames and answers each scroll event in them, and each frame too: a smooth
+ * scroll of the page around the stage can take its first step after the scroll events of a frame and before the frame
+ * is drawn (WebKit, 2px once in 20 presses on an iPhone's page), so each frame puts the scrollers back once more.
  *
- * @param putBack - What a scroll event of those frames calls: it puts the scrollers back, or ends the hold.
+ * @param putBack - What a scroll event or a frame calls: it puts the scrollers back, or ends the hold.
  * @param clock - The window whose frames are counted: the outermost page's, which outlives the specimen's frame.
  * @param views - Every window whose scroll events count: the specimen's and those of the pages that frame it.
  * @returns A function that stops the watch early.
@@ -309,9 +311,10 @@ function watchScrollFrames(
     if (!isActive) {
       return
     }
+    putBack()
     framesLeft -= 1
-    // The watch ends once the jump has had its frames
-    if (framesLeft <= 0) {
+    // The watch ends once the jump has had its frames, or once the put-back has ended the hold
+    if (framesLeft <= 0 || !isActive) {
       stop()
       return
     }

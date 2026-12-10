@@ -604,7 +604,7 @@ test('ends its watch on the frames of the entry page, so that a stage frame take
     frameFrames.mockRestore()
   })
   isPressHeld('#show')
-  // Four frames of the entry page, one more than the hold watches
+  // Four frames of the entry page, one more than the hold watches; in them the hold asks the page to stand still
   for (let frame = 0; frame < 4; frame += 1) {
     await new Promise<void>((resolve) => {
       entryPage.framingWindow.requestAnimationFrame(() => {
@@ -612,6 +612,7 @@ test('ends its watch on the frames of the entry page, so that a stage frame take
       })
     })
   }
+  entryPage.scrolls.mockClear()
 
   // Act
   entryPage.scrollTo(1000)
