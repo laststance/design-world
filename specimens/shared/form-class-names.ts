@@ -57,7 +57,7 @@ export const PINNED_PRIMARY_BUTTON_CLASS = `${BUTTON_SHAPE_CLASS} border-transpa
  * and {@link SECONDARY_BUTTON_CLASS}, held on by plain classes, with no hover and no press. A key draws a button that is
  * off with `opacity-60` added, as the real button dims.
  */
-export const PINNED_BUTTON_CLASS = {
+export const PINNED_FORM_BUTTON_CLASS = {
   primary: `${BUTTON_SHAPE_CLASS} border-transparent bg-neutral-100 text-neutral-950`,
   secondary: `${BUTTON_SHAPE_CLASS} border-white/20 bg-white/5 text-neutral-100`,
 } as const

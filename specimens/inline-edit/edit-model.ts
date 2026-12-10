@@ -68,7 +68,7 @@ export function statusSentencesOf(
     editing: `Editing the ${noun}.`,
     unchanged: `No change to the ${noun}.`,
     saving: 'Saving…',
-    cancelled: `Edit cancelled. The ${noun} is unchanged.`,
+    cancelled: 'Edit cancelled. Nothing changed.',
     saved: `The ${noun} is saved.`,
   }
 }

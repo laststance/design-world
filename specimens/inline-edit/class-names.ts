@@ -64,6 +64,19 @@ export const BUTTON_WORD_CLASS = 'max-sm:sr-only'
  */
 export const CANCEL_ICON_CLASS = 'size-4 sm:hidden'
 
+/**
+ * The state key's sample of the edit view: a container, so that its buttons say their words only where the sample has
+ * room for the value and both words on one line (24rem), and show the marks a phone shows in a narrower column. The key's
+ * columns are 18rem and more, so words from 640 px up broke the sample's value over two lines, which an input never does.
+ */
+export const EDIT_SAMPLE_CLASS = '@container grid gap-1.5'
+
+/** The word of a sample's Save or Cancel: shown where the sample is 24rem wide. */
+export const SAMPLE_BUTTON_WORD_CLASS = 'hidden @min-[24rem]:inline'
+
+/** The cross of a sample's Cancel: shown where the sample is narrower than 24rem, where the word is not. */
+export const SAMPLE_CANCEL_ICON_CLASS = 'size-4 @min-[24rem]:hidden'
+
 /** The input: the shared text control, a little quieter while its value is on its way to the server. */
 export const EDIT_INPUT_CLASS = 'read-only:opacity-70'
 

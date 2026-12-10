@@ -7,7 +7,7 @@ import {
   TEXT_CONTROL_CLASS,
 } from '../shared/form-class-names.ts'
 import { SpinnerIcon } from '../shared/form-icons.tsx'
-import { CheckIcon, CrossIcon } from '../shared/popup-icons.tsx'
+import { CheckIcon, CrossMarkIcon } from '../shared/popup-icons.tsx'
 
 import {
   BUTTON_WORD_CLASS,
@@ -115,7 +115,7 @@ export function EditView({
           onMouseDown={keepInputFocused}
           type="button"
         >
-          <CrossIcon className={CANCEL_ICON_CLASS} />
+          <CrossMarkIcon className={CANCEL_ICON_CLASS} />
           <span className={BUTTON_WORD_CLASS}>Cancel</span>
         </button>
       </div>

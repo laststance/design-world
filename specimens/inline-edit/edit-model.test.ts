@@ -77,7 +77,7 @@ test('lists every sentence the status line says, and every step of the reducer w
     'Editing the project name.',
     'No change to the project name.',
     'Saving…',
-    'Edit cancelled. The project name is unchanged.',
+    'Edit cancelled. Nothing changed.',
     'The project name is saved.',
   ])
   expect(messages).toEqual(sentences)
@@ -191,9 +191,7 @@ test('throws the draft away on cancel, and ignores a cancel or a commit when no 
   // Assert
   expect(cancelled.phase).toBe('reading')
   expect(cancelled.draft).toBe('Harbour Cup')
-  expect(cancelled.message).toBe(
-    'Edit cancelled. The project name is unchanged.',
-  )
+  expect(cancelled.message).toBe('Edit cancelled. Nothing changed.')
   expect(cancelWhileReading).toBe(state)
   expect(commitWhileReading).toBe(state)
 })

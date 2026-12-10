@@ -436,7 +436,7 @@ test.describe('the inline edit, Project details', () => {
     const button = row.getByRole('button', { name: /Harbour Cup regatta/ })
     await expect(button).toBeFocused()
     await expect(row.getByRole('status')).toHaveText(
-      'Edit cancelled. The project name is unchanged.',
+      'Edit cancelled. Nothing changed.',
     )
   })
 

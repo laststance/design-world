@@ -110,18 +110,15 @@ export function InlineEditRow({
             Click the value, or press Enter or F2, to edit. Enter saves, Escape
             cancels, and leaving the box saves.
           </p>
-          <p
-            aria-live="polite"
-            className={`${FIELD_ERROR_CLASS} col-start-1 row-start-1`}
-            id={errorId}
-          >
+          {/* The live region stands from the start, so that the error that comes into it is said; empty, it is no paragraph */}
+          <div aria-live="polite" className="col-start-1 row-start-1">
             {hasError ? (
-              <>
+              <p className={FIELD_ERROR_CLASS} id={errorId}>
                 <ErrorIcon className={ERROR_ICON_CLASS} />
                 <span>Error: {state.error}</span>
-              </>
+              </p>
             ) : null}
-          </p>
+          </div>
         </div>
       </ReservedLines>
       <ReservedNote

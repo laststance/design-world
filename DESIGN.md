@@ -1375,10 +1375,11 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   layout has room already: over the page's own content (the launcher's panel lies over the page's body, and the page is
   as tall as the panel needs above the tile, 23.5rem, and no taller), or in the line of what it replaces (the inline
   edit's Save and Cancel stand beside the input at every width, a check and a cross of one set and one stroke on a
-  phone (`CheckIcon` and `CrossIcon` of `specimens/shared/popup-icons.tsx`; `pr566-mi-104` found a bolder cross of
+  phone (`CheckIcon` and `CrossMarkIcon` of `specimens/shared/popup-icons.tsx`; `pr566-mi-104` found a bolder cross of
   another set) that name themselves in words to assistive technology, so that the open value is as tall as the read
   view and the hint under it stays). A part that changes after it opens keeps its height: the launcher's answer takes
-  the place of the line under its heading, so that a chosen question stays under the pointer. Test: `tests/site/held-room.spec.ts`, at 342, 390, 768 and 1280px.
+  the place of the line under its heading, so that a chosen question stays under the pointer. Test:
+  `tests/site/held-room.spec.ts`, at 342, 390, 768 and 1280px.
 - **A line that a press writes, and a row that a press moves, keep their room from the start** (the review of #266 and
   #218, `pr266-mi-1`, `pr266-mi-2`). A status line that is empty at rest and takes a sentence at the first press, an error
   line that appears under a box, and a row that leaves one list for another (a workspace to the trash and back) all push
@@ -1753,8 +1754,8 @@ top: Npx` where it stood lower), or is a block of its own (`flex w-fit`, `block 
   where it was 100ms after the press. It presses every shown button, `[role=button]`, summary and field the same way on
   one load of the page (a hidden check box or radio through the label that draws it, as a reader presses the chip, and
   a check box or radio is put back as it was once its press is read, so that each choice is judged on the choices the
-  page arrived with and not on those of the presses before it; each is numbered first, so that a removed one does not shift the others; a control that an
-  earlier press took away or covered, the Delete of a dialog that Cancel closed, is pressed on a fresh load; a field
+  page arrived with and not on those of the presses before it; each is numbered first, so that a removed one does not
+  shift the others; a control that an earlier press took away or covered, the Delete of a dialog that Cancel closed, is pressed on a fresh load; a field
   whose label says "Type <the words> to" is filled first, so that the control it keeps off is pressed on), and wants the pressed
   control within 40px of where it was and, past 8px, still holding the point of the press (a Delete that a line above
   moved by 23px is no longer under the pointer), the window to stay within 40px when the control is gone, and no other

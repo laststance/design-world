@@ -59,10 +59,12 @@ export function CheckIcon({ className = 'size-4' }: IconProps): ReactElement {
  *
  * @example
  * ```tsx
- * <CrossIcon className="size-4" />
+ * <CrossMarkIcon className="size-4" />
  * ```
  */
-export function CrossIcon({ className = 'size-4' }: IconProps): ReactElement {
+export function CrossMarkIcon({
+  className = 'size-4',
+}: IconProps): ReactElement {
   return (
     <svg
       aria-hidden="true"

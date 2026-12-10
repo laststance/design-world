@@ -249,9 +249,7 @@ test('Escape throws the draft away, brings back the old value and returns the fo
   const button = readButtonOf('project name')
   expect(button.textContent).toContain('Harbour Cup regatta')
   expect(document.activeElement).toBe(button)
-  expect(statusOf('project name')).toBe(
-    'Edit cancelled. The project name is unchanged.',
-  )
+  expect(statusOf('project name')).toBe('Edit cancelled. Nothing changed.')
 })
 
 test('an empty project name stays open with an error line, marks the input invalid and saves nothing', async () => {
@@ -290,7 +288,9 @@ test('an error stands in the hint place as a polite live line that describes the
   expect(errorLine?.textContent).toBe(
     'Error: Enter a project name. It cannot be empty.',
   )
-  expect(errorLine?.getAttribute('aria-live')).toBe('polite')
+  expect(errorLine?.closest('[aria-live]')?.getAttribute('aria-live')).toBe(
+    'polite',
+  )
   expect(statusOf('project name')).toBe('Editing the project name.')
   expect(
     rowOf('project name').textContent.split('Enter a project name'),

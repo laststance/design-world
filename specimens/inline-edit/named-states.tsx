@@ -3,21 +3,23 @@ import type { ReactElement } from 'react'
 import {
   ERROR_ICON_CLASS,
   FIELD_ERROR_CLASS,
-  PINNED_BUTTON_CLASS,
+  PINNED_FORM_BUTTON_CLASS,
   PINNED_TEXT_CONTROL_CLASS,
 } from '../shared/form-class-names.ts'
 import { ErrorIcon, SpinnerIcon } from '../shared/form-icons.tsx'
-import { CheckIcon, CrossIcon } from '../shared/popup-icons.tsx'
+import { CheckIcon, CrossMarkIcon } from '../shared/popup-icons.tsx'
 import type { NamedState } from '../shared/StateKeyList.tsx'
 
 import {
-  BUTTON_WORD_CLASS,
-  CANCEL_ICON_CLASS,
   EDIT_BOX_CLASS,
   EDIT_BUTTONS_CLASS,
+  EDIT_SAMPLE_CLASS,
   PINNED_READ_CLASS,
+  SAMPLE_BUTTON_WORD_CLASS,
+  SAMPLE_CANCEL_ICON_CLASS,
   SAVED_MARK_CLASS,
 } from './class-names.ts'
+import { statusSentencesOf } from './edit-model.ts'
 import { PencilIcon } from './PencilIcon.tsx'
 
 /** What {@link ReadSample} draws. */
@@ -81,7 +83,7 @@ interface EditSampleProps {
 
 /**
  * The edit view pinned in one state, as the live row draws it: the input with Save and Cancel beside it on its line
- * (marks on a phone, words from 640 px up), and an error, when there is one, in the hint's place under it. It holds no
+ * (their words where the sample has room for them, the marks of a phone in a narrower column), and an error, when there is one, in the hint's place under it. It holds no
  * control and takes no focus. The review of #566 (`pr566-dr-108`) found the key still drawing the input alone, with a
  * saving line under it, after the live row had moved Save and Cancel beside the input.
  *
@@ -105,7 +107,7 @@ function EditSample({
   const inputOff = isSaving ? 'opacity-70' : ''
   const buttonOff = isSaving ? 'opacity-60' : ''
   return (
-    <div className="grid gap-1.5">
+    <div className={EDIT_SAMPLE_CLASS}>
       <div className={EDIT_BOX_CLASS}>
         <div
           className={`${PINNED_TEXT_CONTROL_CLASS[look]} flex items-center ${inputOff}`}
@@ -117,18 +119,20 @@ function EditSample({
           )}
         </div>
         <div className={EDIT_BUTTONS_CLASS}>
-          <span className={`${PINNED_BUTTON_CLASS.primary} ${buttonOff}`}>
+          <span className={`${PINNED_FORM_BUTTON_CLASS.primary} ${buttonOff}`}>
             {/* The spinner of a save stands where the check stands, held still as every sample is */}
             {isSaving ? (
               <SpinnerIcon className="size-4" isStill />
             ) : (
               <CheckIcon className="size-4" />
             )}
-            <span className={BUTTON_WORD_CLASS}>Save</span>
+            <span className={SAMPLE_BUTTON_WORD_CLASS}>Save</span>
           </span>
-          <span className={`${PINNED_BUTTON_CLASS.secondary} ${buttonOff}`}>
-            <CrossIcon className={CANCEL_ICON_CLASS} />
-            <span className={BUTTON_WORD_CLASS}>Cancel</span>
+          <span
+            className={`${PINNED_FORM_BUTTON_CLASS.secondary} ${buttonOff}`}
+          >
+            <CrossMarkIcon className={SAMPLE_CANCEL_ICON_CLASS} />
+            <span className={SAMPLE_BUTTON_WORD_CLASS}>Cancel</span>
           </span>
         </div>
       </div>
@@ -219,7 +223,7 @@ export const NAMED_STATES: readonly NamedState[] = [
       <div className="grid gap-2">
         <ReadSample look="rest" text="Harbour Cup regatta" />
         <p className="text-sm text-neutral-200">
-          Edit cancelled. The project name is unchanged.
+          {statusSentencesOf('project name').cancelled}
         </p>
       </div>
     ),
