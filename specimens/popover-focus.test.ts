@@ -171,6 +171,21 @@ test('leaves the focus where it was when a popover that only its button closes (
   expect(document.activeElement).toBe(document.body)
 })
 
+test('leaves the focus where a press on the note put it when a popover that only holds a state, drawn as nothing, closes', () => {
+  // Arrange
+  const { note, settings, card } = barWithCard('auto')
+  card.style.display = 'none'
+  settings.click()
+  toggle(card, 'open')
+
+  // Act
+  pressDown(note)
+  toggle(card, 'closed')
+
+  // Assert
+  expect(document.activeElement).toBe(document.body)
+})
+
 test('leaves the focus where it was as the card opens', () => {
   // Arrange
   const { note, card } = barWithCard('auto')

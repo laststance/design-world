@@ -81,8 +81,9 @@ function isFocusLost(focused: Element | null, popover: HTMLElement): boolean {
  * settings card, a press on its note) dismisses it and leaves the focus on the page body, and so does a press that a
  * browser does not focus (a button in Safari); an Escape gives the focus back to the button without scrolling, so a
  * keyboard reader who had walked into a tall card lost the ring below the window (issues #573 and #574). A press that
- * chose another control (a label, a field, a button) keeps that control's focus, and a focus that the browser gave back
- * already is only brought into view.
+ * chose another control (a label, a field, a button) keeps that control's focus, a focus that the browser gave back
+ * already is only brought into view, and a popover that only holds a state and is never drawn (`display: none` while
+ * open) is no popup: its close moves no focus.
  *
  * Called by the specimen host once the specimen has mounted (the way {@link revealFocusedElements} is), and undone when
  * the host unmounts.
@@ -120,14 +121,27 @@ export function returnFocusFromPopovers(view: Window): () => void {
       openedBy.set(popover, button)
     }
   }
-  const answerClose = (event: Event): void => {
+  // The popovers that only hold a state and are never drawn (a Dock item's, a Change button's): no popup the focus left
+  const undrawn = new WeakSet<HTMLElement>()
+  const answerToggle = (event: Event): void => {
     const popover = event.target
-    // Only a popover that closes on its own, and only as it closes, hands the focus on
+    // Only a popover that closes on its own hands the focus on
     if (
       !(popover instanceof HTMLElement) ||
-      !popover.matches(CLOSING_POPOVER) ||
-      !isClosing(event)
+      !popover.matches(CLOSING_POPOVER)
     ) {
+      return
+    }
+    // As it opens, nothing happens but a note of a popover that the page draws as nothing
+    if (!isClosing(event)) {
+      // A state holder is `display: none` even while it is open
+      if (view.getComputedStyle(popover).display === 'none') {
+        undrawn.add(popover)
+      }
+      return
+    }
+    // A state that closes leaves the focus where the reader's press put it
+    if (undrawn.has(popover)) {
       return
     }
     const button = buttonOf(popover, openedBy)
@@ -155,11 +169,11 @@ export function returnFocusFromPopovers(view: Window): () => void {
   view.document.addEventListener('keydown', noteKey, true)
   view.document.addEventListener('click', noteOpener, true)
   // A popover's toggle does not bubble, so the document listens while it travels down
-  view.document.addEventListener('toggle', answerClose, true)
+  view.document.addEventListener('toggle', answerToggle, true)
   return (): void => {
     view.document.removeEventListener('pointerdown', notePress, true)
     view.document.removeEventListener('keydown', noteKey, true)
     view.document.removeEventListener('click', noteOpener, true)
-    view.document.removeEventListener('toggle', answerClose, true)
+    view.document.removeEventListener('toggle', answerToggle, true)
   }
 }
