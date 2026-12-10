@@ -1271,6 +1271,78 @@ test('at 390px the menu’s tree draws no row cut through its words under the st
   expect(steps.some(({ hidden }) => hidden > 0)).toBe(true)
 })
 
+// protects=the covers follow the tree when a group opens under a press: its rows arrive from a fragment, the tree's lists
+// change size, and the covers' keyframes are written again (components/tree-covers.ts); fails_when=a row of the opened
+// area whose words its stuck name crosses is drawn in the frame after a scroll; no_claim=the area of the page itself,
+// which the test of the very frame of a scroll reads
+test(
+  'after a press opens another area, the sidebar draws no row of it cut through its words under its stuck name, in the very frame of a scroll',
+  { tag: '@desktop' },
+  async ({ page }) => {
+    // Arrange
+    await page.setViewportSize({ width: 1280, height: 720 })
+    await page.goto('/atlas/components/data-grid')
+    const panel = page.locator('#blume-nav-drawer')
+    const patterns = groupLabelled(page, 'Patterns')
+    await patterns.locator('> summary').click()
+    const fifthRow = patterns.locator('a.blume-nav-link').nth(5)
+    await expect(fifthRow).toBeVisible()
+    // The fifth row of Patterns stands 20px below the foot of the Atlas's and Patterns' names, which stick once it is there
+    await panel.evaluate(
+      (box, rowTop) => {
+        box.scrollBy(0, rowTop - (box.getBoundingClientRect().top + 80) - 20)
+      },
+      (await boxOf(fifthRow)).y,
+    )
+
+    // Act
+    const steps: { drawn: string[]; hidden: number }[] = []
+    // Two rows' height in steps of 3px: every way a row can stand under the names' foot
+    for (let step = 0; step < 28; step += 1) {
+      steps.push(await panel.evaluate(rowsCrossedInTheFrameAfterAScroll, 3))
+    }
+
+    // Assert
+    expect(steps.flatMap(({ drawn }) => drawn)).toEqual([])
+    // The scroll stopped where the names' foot crossed a row's words, and that row was not drawn
+    expect(steps.some(({ hidden }) => hidden > 0)).toBe(true)
+  },
+)
+
+// protects=the covers follow the tree across a change of page: the router swaps in a new tree, and the covers' keyframes
+// are written for it (components/tree-covers.ts, after the swap); fails_when=a row whose words the names' foot crosses is
+// drawn in the frame after a scroll on the page the router brought; no_claim=a page loaded anew, which the tests above read
+test(
+  'after the router changes the page, the sidebar draws no row cut through its words under the stuck names, in the very frame of a scroll',
+  { tag: '@desktop' },
+  async ({ page }) => {
+    // Arrange
+    await page.setViewportSize({ width: 1280, height: 720 })
+    await page.goto('/atlas/components/drawer')
+    const panel = page.locator('#blume-nav-drawer')
+    await page
+      .locator('.entry-near')
+      .getByRole('link', { name: 'Modal' })
+      .click()
+    await expect(page).toHaveURL('/atlas/components/modal')
+    await expect(
+      visibleTreeOf(page).locator('a[aria-current="page"]'),
+    ).toHaveText('Modal')
+
+    // Act
+    const steps: { drawn: string[]; hidden: number }[] = []
+    // Two rows' height in steps of 3px: every way a row can stand under the names' foot
+    for (let step = 0; step < 28; step += 1) {
+      steps.push(await panel.evaluate(rowsCrossedInTheFrameAfterAScroll, 3))
+    }
+
+    // Assert
+    expect(steps.flatMap(({ drawn }) => drawn)).toEqual([])
+    // The scroll stopped where the names' foot crossed a row's words, and that row was not drawn
+    expect(steps.some(({ hidden }) => hidden > 0)).toBe(true)
+  },
+)
+
 /** What a film of the tree found: how many frames it held, how far the tree scrolled, and the frames with a cut row. */
 interface TreeFilm {
   readonly frames: number

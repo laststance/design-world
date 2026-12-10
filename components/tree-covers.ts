@@ -17,6 +17,12 @@ const AFTER_SWAP_EVENT = 'astro:after-swap'
 /** The mark of a stuck name while the pointer lies on its cover and not on the name itself: the name takes no shade. */
 const POINTER_ON_COVER = 'data-pointer-on-cover'
 
+/** The page tree's panel, the sidebar from 64rem and the menu below it, whose boxes scroll the tree. */
+const TREE_PANEL = '[data-blume-nav-drawer]'
+
+/** The properties whose transition moves a box of the tree: the menu's tree box comes down 8px as the menu opens. */
+const MOVING_PROPERTIES = new Set(['translate', 'transform'])
+
 /** How many decimals a keyframe's place keeps, in percent of the scroll: a ten-thousandth is under a hundredth of a pixel. */
 const OFFSET_DECIMALS = 4
 
@@ -312,9 +318,12 @@ function isOnACover(event: MouseEvent): boolean {
 }
 
 /**
- * Keeps the page tree's covers in step with the tree: writes their keyframes now, after each change of page, and
- * whenever a list of the tree changes size; and keeps the band a cover draws no part of the name above it, so that a
- * press there opens and closes nothing, takes no focus, and the pointer there gives the name no shade.
+ * Keeps the page tree's covers in step with the tree: writes their keyframes now, after each change of page, whenever a
+ * list of the tree changes size, and once a box of the tree has come to rest after a transition that moved it (the
+ * menu's tree box comes down 8px as it opens, and a box measured on its way puts every cover 8px off); and keeps the
+ * band a cover draws no part of the name above it, so that a press there opens and closes nothing, takes no focus, and
+ * the pointer there gives the name no shade, whether the pointer moved onto the band or the tree scrolled a cover under
+ * a pointer at rest.
  *
  * {@link installTreeScroll} calls it once per page load.
  *
@@ -356,6 +365,20 @@ export function installTreeCovers(
     observer.disconnect()
   })
   document.addEventListener(
+    'transitionend',
+    (event) => {
+      // A box of the tree that a transition moved stands where its rows are measured from only once it has stopped
+      if (
+        MOVING_PROPERTIES.has(event.propertyName) &&
+        event.target instanceof Element &&
+        event.target.closest(TREE_PANEL) !== null
+      ) {
+        write()
+      }
+    },
+    { capture: true, signal },
+  )
+  document.addEventListener(
     'click',
     (event) => {
       // A press of a pointer on a cover opens and closes nothing (a key's press has no place, and is the name's)
@@ -375,15 +398,48 @@ export function installTreeCovers(
     },
     { capture: true, signal },
   )
+  /** Where the pointer last stood in the window; `null` until it moves. */
+  let pointer: { readonly x: number; readonly y: number } | null = null
+  /** The name whose cover the pointer lies on, which carries the mark; `null` when there is none. */
+  let markedName: Element | null = null
+  const markNameUnder = (hit: Element | null, pointerY: number): void => {
+    const name = hit?.closest(OPEN_GROUP_NAME) ?? null
+    const coveredName =
+      name !== null && pointerY >= name.getBoundingClientRect().bottom
+        ? name
+        : null
+    // The mark moves only when the name whose cover the pointer is on changes
+    if (coveredName !== markedName) {
+      markedName?.removeAttribute(POINTER_ON_COVER)
+      coveredName?.setAttribute(POINTER_ON_COVER, '')
+      markedName = coveredName
+    }
+  }
   document.addEventListener(
     'pointermove',
     (event) => {
-      const target =
-        event.target instanceof Element
-          ? event.target.closest(OPEN_GROUP_NAME)
-          : null
-      // A name the pointer is over is marked while the pointer lies on its cover, and unmarked on the name itself
-      target?.toggleAttribute(POINTER_ON_COVER, isOnACover(event))
+      pointer = { x: event.clientX, y: event.clientY }
+      markNameUnder(
+        event.target instanceof Element ? event.target : null,
+        event.clientY,
+      )
+    },
+    { capture: true, passive: true, signal },
+  )
+  document.addEventListener(
+    'scroll',
+    (event) => {
+      // A box of the tree that scrolled under a pointer at rest may have brought a cover under it, or taken one away
+      if (
+        pointer !== null &&
+        event.target instanceof Element &&
+        event.target.closest(TREE_PANEL) !== null
+      ) {
+        markNameUnder(
+          document.elementFromPoint(pointer.x, pointer.y),
+          pointer.y,
+        )
+      }
     },
     { capture: true, passive: true, signal },
   )

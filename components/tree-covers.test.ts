@@ -354,3 +354,51 @@ test('the pointer on the cover marks the stuck name above it, so that it takes n
   expect(isMarkedOnTheCover).toBe(true)
   expect(areaName.hasAttribute('data-pointer-on-cover')).toBe(false)
 })
+
+test('a scroll of the tree that slides a cover under a pointer at rest marks the name above it, so that it takes no shade', () => {
+  // Arrange
+  const { areaName } = buildSidebarTree()
+  const listeners = new AbortController()
+  onTestFinished(() => {
+    listeners.abort()
+  })
+  installTreeCovers(window, listeners.signal)
+  const panel = document.querySelector('aside')
+  // The pointer rests on a row 6px under Components' foot, where the scroll brings the cover
+  document.body.dispatchEvent(
+    new MouseEvent('pointermove', { bubbles: true, clientX: 60, clientY: 150 }),
+  )
+  document.elementFromPoint = () => areaName
+
+  // Act
+  panel?.dispatchEvent(new Event('scroll'))
+
+  // Assert
+  expect(areaName.hasAttribute('data-pointer-on-cover')).toBe(true)
+})
+
+test('the keyframes are written again once a box of the tree has come to rest after a transition that moved it', () => {
+  // Arrange
+  buildSidebarTree()
+  const listeners = new AbortController()
+  onTestFinished(() => {
+    listeners.abort()
+  })
+  installTreeCovers(window, listeners.signal)
+  const style = document.head.querySelector('style[data-tree-covers]')
+  const before = style?.textContent
+  // Dock now stands 8px lower than it was measured, as the menu's tree box stands once it has come down
+  const dock = document.querySelector('a')
+  Object.defineProperty(dock, 'getBoundingClientRect', {
+    value: () => new DOMRect(0, 132, 200, 40),
+  })
+  const moved = new Event('transitionend', { bubbles: true })
+  Object.defineProperty(moved, 'propertyName', { value: 'translate' })
+
+  // Act
+  document.querySelector('nav')?.dispatchEvent(moved)
+
+  // Assert
+  expect(before).toContain('24.7500%{transform:scaleY(0.7500)')
+  expect(style?.textContent).toContain('24.9500%{transform:scaleY(0.7500)')
+})

@@ -8,13 +8,14 @@ import { waitForArrivalToEnd } from './arrival-settled.ts'
  * arrived, in units of one parse of the page's own markup on the same machine. The change's work is the time the thread
  * spent on the processor (`ThreadTime` of Chromium's performance metrics), which no other job of a shared runner adds
  * to, and a slower runner draws fewer frames of the arrival in its second, which takes work away and never adds it. The
- * unit is the shortest of seven parses timed inside one task of the page, where no frame falls and the shortest is the
- * one no other job broke into. Neither can push the measure over the budget by the runner's own noise.
+ * unit is a parse taken from the shortest of seven runs of three, timed inside one task of the page, where no frame
+ * falls and the shortest is the one no other job broke into. Neither can push the measure over the budget by the
+ * runner's own noise.
  *
- * Measured on 2026-12-11 on the development laptop under a load average of 18 to 50, six runs of each build in two
+ * Measured on 2026-12-11 on the development laptop under a load average of 16 to 18, six runs of each build in two
  * rounds alternated: the change from Drawer to Modal on `main` at d6d70d06, whose page tree ran a scroll-driven
- * animation on each of its 207 rows, gave the thread 358 to 366 ms, 192 to 203 parses; with the page tree's covers (one
- * animation for each open group, #643) 194 to 200 ms, 93 to 97 parses.
+ * animation on each of its 207 rows, gave the thread 361 to 385 ms, 197 to 207 parses; with the page tree's covers
+ * (one animation for each open group, #643) 198 to 229 ms, 97 to 113 parses.
  */
 const WORK_BUDGET_IN_PARSES = 140
 
@@ -52,16 +53,21 @@ test(
     await waitForArrivalToEnd(page)
     const devtools = await context.newCDPSession(page)
     await devtools.send('Performance.enable', { timeDomain: 'threadTicks' })
-    // The unit: the shortest of seven parses of the page's own markup, timed inside one task of the page, where no
-    // frame of the page can fall; the shortest is the one that no other job of the machine broke into
+    // The unit: one parse of the page's own markup, from the shortest of seven runs of three parses each, timed inside
+    // one task of the page, where no frame of the page can fall; the shortest run is the one that no other job of the
+    // machine broke into, and three parses a run keep the browser's clock, which counts in tenths of a millisecond, from
+    // rounding the unit by more than a few in a hundred
     const parseMs = await page.evaluate(() => {
       const markup = document.documentElement.outerHTML
       const runs: number[] = []
-      // A first parse warms the parser, and the seven after it are timed
+      // A first run warms the parser, and the seven after it are timed
       for (let run = 0; run < 8; run += 1) {
         const start = performance.now()
-        new DOMParser().parseFromString(markup, 'text/html')
-        runs.push(performance.now() - start)
+        // Three parses a run
+        for (let parse = 0; parse < 3; parse += 1) {
+          new DOMParser().parseFromString(markup, 'text/html')
+        }
+        runs.push((performance.now() - start) / 3)
       }
       return Math.min(...runs.slice(1))
     })

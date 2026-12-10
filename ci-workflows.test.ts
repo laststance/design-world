@@ -2195,7 +2195,7 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
     'page-tree-move.spec.ts': ['@desktop'],
     'page-change-work.spec.ts': ['@chromium'],
     'page-tree.spec.ts': [
-      ...Array.from({ length: 14 }, () => '@desktop'),
+      ...Array.from({ length: 16 }, () => '@desktop'),
       '@chromium',
       '@chromium',
     ],

@@ -239,7 +239,7 @@ and not a list of every row on every page (the review's C1: 788 links in a page,
   menu at 390px, and reads that the press reaches no row, opens and closes no group, gives nothing the focus, shows no
   hand and shades no name. The cost of a change of page has a budget of its own, in units of the machine's own work
   (`tests/site/page-change-work.spec.ts`: the main thread's time from the press until the next page has arrived, under
-  140 parses of the page's markup; `main` with an animation on each row took 192 to 203, the covers 93 to 97).
+  140 parses of the page's markup; `main` with an animation on each row took 197 to 207, the covers 97 to 113).
 - **A row that the keyboard reaches is whole and clear of the names.** A row that Tab or Shift+Tab reaches under the
   stuck names is scrolled out from under them, in every engine: `installTreeScroll` brings a row that has the keyboard
   below the names wherever the browser scrolled it (Firefox scrolled a row that Shift+Tab reached only as far as its
