@@ -93,7 +93,19 @@ export function takeKeyNote(page: Page): KeyNote | undefined {
 }
 
 /**
- * Reads a variant's own file, from where the site serves it (`/variants/<variant id>.json`).
+ * What every read of a variant's file asks of the site: to close the connection once it has answered.
+ *
+ * The request context of a page belongs to its browser context, which `cross.spec.ts` keeps for four bursts, and
+ * Playwright keeps an idle connection for ever (its agent sets no timeout, so Node never reads the server's
+ * `Keep-Alive: timeout=5`). `blume preview` closes an idle connection after 6 s (Node's 5 s and its 1 s margin): a read
+ * of the next burst that came as the server closed the connection met `read ECONNRESET` (#569). A connection that ends
+ * with its answer is never asked again.
+ */
+const READ_ONCE = { headers: { connection: 'close' } }
+
+/**
+ * Reads a variant's own file, from where the site serves it (`/variants/<variant id>.json`), on a connection of its
+ * own ({@link READ_ONCE}).
  *
  * @param page - The page, whose site is asked.
  * @param variantId - The variant's id.
@@ -105,7 +117,7 @@ async function readVariantFile(
   variantId: string,
 ): Promise<unknown> {
   const address = `/variants/${variantId}.json`
-  const response = await page.request.get(address)
+  const response = await page.request.get(address, READ_ONCE)
   // The build has no file at this address
   if (!response.ok()) {
     throw new Error(
