@@ -333,16 +333,18 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     await expect(results.getByText('Try a description')).toBeVisible()
     const examples = results.getByRole('option', { name: /^"/u })
     await expect(examples).toHaveText([
-      `"${EXAMPLES[0]}"`,
-      `"${EXAMPLES[1]}"`,
-      `"${EXAMPLES[2]}"`,
+      '"a panel that slides in from the edge of the screen"',
+      '"a short message that pops up in a corner and goes away by itself"',
+      '"the trail of links at the top that shows the pages above this one"',
     ])
 
     // Act
     await examples.first().click()
 
     // Assert
-    await expect(dialog.getByRole('combobox')).toHaveValue(EXAMPLES[0])
+    await expect(dialog.getByRole('combobox')).toHaveValue(
+      'a panel that slides in from the edge of the screen',
+    )
     await expect(dialog.getByRole('combobox')).toBeFocused()
     await expect(dialog.getByRole('option').first()).toHaveText(/^\s*Drawer\s/u)
   })
@@ -362,19 +364,23 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
       .first()
 
     // Act
-    await field.fill(EXAMPLES[0])
+    await field.fill('a panel that slides in from the edge of the screen')
 
     // Assert
     await expect(firstTitle).toHaveText('Drawer')
 
     // Act
-    await field.fill(EXAMPLES[1])
+    await field.fill(
+      'a short message that pops up in a corner and goes away by itself',
+    )
 
     // Assert
     await expect(firstTitle).toHaveText('Toast')
 
     // Act
-    await field.fill(EXAMPLES[2])
+    await field.fill(
+      'the trail of links at the top that shows the pages above this one',
+    )
 
     // Assert
     await expect(firstTitle).toHaveText('Breadcrumbs')
