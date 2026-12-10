@@ -110,3 +110,60 @@ test('serves the four faces of Albert Sans for text and headings from fonts/albe
   expect(facesOf(body)).toEqual(albertSansFaces)
   expect(facesOf(display)).toEqual(albertSansFaces)
 })
+
+/** Blume's code that draws a social card, with the repository's patch (`scripts/patches/`). */
+const BLUME_OG_CARD = new URL(
+  './node_modules/blume/src/og/card.ts',
+  import.meta.url,
+)
+
+/** The square at a card's top left where Blume draws its mark: 60px, inside the card's padding of 72px. */
+const MARK_SQUARE = { from: 72, to: 132 }
+
+// protects=a link to any page shows a card with nothing at its top left (the reviews' pr549-wd-101, pr549-dr-101,
+// pr549-mi-101, pr564-wd-104, pr564-mi-106: a blank white tile, Blume's stand-in mark, the site's initial in white on the
+// site's white accent); fails_when=the configuration leaves the card a mark; no_claim=the cards a build kept from an
+// earlier build, which the cards' cache key holds (`scripts/blume-patch.test.ts`)
+test('a social card drawn with the configuration has nothing at its top left, where Blume drew a blank white tile', async () => {
+  // Arrange
+  const commandLine = process.argv
+  process.argv = ['node', '/project/node_modules/blume/bin/blume.mjs', 'build']
+  vi.resetModules()
+  onTestFinished(() => {
+    process.argv = commandLine
+  })
+  const { default: configuration } = await import('./blume.config.ts')
+  const { decodePng } = await import('./lib/png-pixels.ts')
+  const card: {
+    renderOgImage: (options: {
+      title: string
+      brand: string
+      description: string
+      logo: string | false | undefined
+      palette: object | undefined
+    }) => Promise<Uint8Array>
+  } = await import(BLUME_OG_CARD.href)
+
+  // Act
+  const picture = decodePng(
+    await card.renderOgImage({
+      title: 'Decisions',
+      brand: 'Design World',
+      description: 'Choices between variants of a pattern.',
+      logo: configuration.seo?.og?.logo,
+      palette: configuration.seo?.og?.palette,
+    }),
+  )
+  const colours = new Set<string>()
+  // Each pixel of the square where the mark stood
+  for (let row = MARK_SQUARE.from; row < MARK_SQUARE.to; row += 1) {
+    // Each pixel of the row
+    for (let column = MARK_SQUARE.from; column < MARK_SQUARE.to; column += 1) {
+      const at = (row * picture.width + column) * picture.channels
+      colours.add(picture.data.subarray(at, at + 3).join())
+    }
+  }
+
+  // Assert
+  expect([...colours]).toEqual(['0,0,0'])
+})

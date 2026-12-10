@@ -1,7 +1,7 @@
 ---
 /**
  * The Variants index: every variant of every entry as a tile, the newest first, each a picture (the variant's still),
- * a title and one meta line in a link that opens the variant's entry on that variant (`?variant=<id>`). Above the
+ * a title, one meta line and the day it was added in a link that opens the variant's entry on that variant (`?variant=<id>`). Above the
  * tiles stand the controls that filter them by origin, platform and area ({@link VariantFilters}); the island keeps the
  * filters in the page's address, hides the tiles that do not match and, under a long list, offers "Show more" in the
  * place left for it. Each tile carries its origin, platform and area, and the page's own style
@@ -66,6 +66,7 @@ const filterStyles = prePaintFilterStyles(view.options)
                 art: 'variants-art',
                 title: 'variants-tile-title',
                 meta: 'variants-meta',
+                day: 'variants-day',
               }}
               tile={tile}
             />

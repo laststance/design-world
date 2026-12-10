@@ -179,7 +179,11 @@
   text-wrap: balance;
 }
 
-[data-variants-page] .variants-meta {
+/* The day the variant was added, which orders the index, stands on a row of the link's grid under the meta line and is
+   drawn as the meta line is: a day is another kind of fact than the area, the origin and the platform, so it takes a
+   line of its own (DESIGN.md, "The index pages"). */
+[data-variants-page] .variants-meta,
+[data-variants-page] .variants-day {
   color: var(--fg-2);
   font-size: var(--type-ui);
   line-height: 1.5;
