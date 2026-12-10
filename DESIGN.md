@@ -1887,6 +1887,10 @@ top: Npx` where it stood lower), or is a block of its own (`flex w-fit`, `block 
   ends), no engine jumps, so the press holds nothing and a scroll that comes after it, the reader's or a script's,
   stays where it took the page (#633: the hold took back the scroll that brought the next link into view, and the link
   was thrown by 259 to 299px; `specimens/fragment-links.test.ts`, `tests/site/glass-scroll-chart-specimens.spec.ts`).
+  In the entry page's stage the jump inside the frame scrolls the page that frames it too, smoothly (WebKit by about
+  600px on the review page's Change, Chromium and WebKit by 200 to 260px on the required field indicator's Cancel), so
+  the hold puts back the scrollers of each page that frames the specimen's, from the frame up, as it does the
+  specimen's own (#633; `tests/site/glass-scroll-chart-specimens.spec.ts`).
   A link or a button whose subject is the scroll or the focus's move to a far place (a skip link, an error summary's
   link to its field, a dot of a snapping scroller, a
   row of a wheel picker, whose press spins its value into the wheel's fixed band as a snapping scroller does, a

@@ -23,8 +23,10 @@ const READER_MOVED_EVENTS = [
   'keydown',
 ] as const
 
-/** Where one scroller stood: the window (`scroller` is `null`) or a box with its own scrolling. */
+/** Where one scroller stood: a window (`scroller` is `null`) or a box with its own scrolling. */
 interface ScrollOffset {
+  /** The window of the document the scroller stands in: the specimen's own, or a page that frames it. */
+  readonly view: Window
   /** The box that scrolls, or `null` for the window. */
   readonly scroller: Element | null
   /** How far it was scrolled from the left, in px. */
@@ -150,25 +152,27 @@ function fragmentLinkOf(event: MouseEvent): HTMLAnchorElement | null {
 
 /**
  * Reads where the window and every box that scrolls around a link and its place stand, so that a jump to the place can
- * be undone. The page's own scroller is the window's: boxes with their own scrolling are the ones between the link or
- * the place and the document.
+ * be undone, and does the same in each page that frames the specimen's: a browser's jump inside a frame scrolls the
+ * pages above it too (the entry page's stage, smoothly, by up to 600px in WebKit for Change of
+ * `check-answers--review-page` and by 260px in Chromium for Cancel of `required-field-indicator--optional-word-after-label`;
+ * issue #633). A page's own scroller is its window's: boxes with their own scrolling are the ones between the link, the
+ * place or the frame and the document. A frame of another origin hides its page (`frameElement` is `null`).
  *
- * @param link - The link that was pressed.
- * @param target - The place it leads to.
- * @param view - The window of the document.
- * @returns The window's offset first, then the offset of each scroller that holds the link or the place.
+ * @param starts - The elements whose scrollers count: the link and the place, then the frame that holds them.
+ * @param view - The window of the document they stand in.
+ * @returns For each document from the specimen's up, the window's offset first, then the offset of each box that
+ * scrolls around the starts.
  */
 function scrollOffsetsAround(
-  link: Element,
-  target: Element,
+  starts: readonly Element[],
   view: Window,
 ): ScrollOffset[] {
   const offsets: ScrollOffset[] = [
-    { scroller: null, left: view.scrollX, top: view.scrollY },
+    { view, scroller: null, left: view.scrollX, top: view.scrollY },
   ]
   const seen = new Set<Element>()
-  // The link's boxes and the place's boxes, from each one up to the document
-  for (const start of [link, target]) {
+  // The boxes of each start, from each one up to the document
+  for (const start of starts) {
     // Each box above it, up to the document
     for (let box = start.parentElement; box !== null; box = box.parentElement) {
       // The document's own scroller is the window, and a box is read once
@@ -184,6 +188,7 @@ function scrollOffsetsAround(
         box.scrollLeft !== 0
       ) {
         offsets.push({
+          view,
           scroller: box,
           left: box.scrollLeft,
           top: box.scrollTop,
@@ -191,21 +196,23 @@ function scrollOffsetsAround(
       }
     }
   }
-  return offsets
+  const frame = view.frameElement
+  const framingView = frame?.ownerDocument.defaultView ?? null
+  // A page that frames this one is scrolled by the jump too: its scrollers around the frame are read the same way
+  return frame === null || framingView === null
+    ? offsets
+    : [...offsets, ...scrollOffsetsAround([frame], framingView)]
 }
 
 /**
- * Puts every scroller back where it stood, at once (never as a smooth scroll), and leaves alone one that has not moved.
+ * Puts every scroller back where it stood, at once (never as a smooth scroll, and calling off one that runs), and leaves
+ * alone one that has not moved.
  *
  * @param offsets - Where the scrollers stood.
- * @param view - The window of the document.
  */
-function putScrollersBack(
-  offsets: readonly ScrollOffset[],
-  view: Window,
-): void {
+function putScrollersBack(offsets: readonly ScrollOffset[]): void {
   // Each scroller that has moved goes back
-  for (const { scroller, left, top } of offsets) {
+  for (const { view, scroller, left, top } of offsets) {
     const reach = scroller ?? view
     const nowLeft = scroller === null ? view.scrollX : scroller.scrollLeft
     const nowTop = scroller === null ? view.scrollY : scroller.scrollTop
@@ -241,10 +248,15 @@ function mayJumpTo(
  * Watches the next {@link FRAMES_WATCHED} frames for scroll events and answers each one.
  *
  * @param putBack - What a scroll event of those frames calls: it puts the scrollers back, or ends the hold.
- * @param view - The window of the document.
+ * @param view - The window of the specimen's document, whose frames are counted.
+ * @param views - Every window whose scroll events count: the specimen's and those of the pages that frame it.
  * @returns A function that stops the watch early.
  */
-function watchScrollFrames(putBack: () => void, view: Window): () => void {
+function watchScrollFrames(
+  putBack: () => void,
+  view: Window,
+  views: readonly Window[],
+): () => void {
   let isActive = true
   let framesLeft = FRAMES_WATCHED
   const stop = (): void => {
@@ -253,7 +265,10 @@ function watchScrollFrames(putBack: () => void, view: Window): () => void {
       return
     }
     isActive = false
-    view.removeEventListener('scroll', putBack, true)
+    // Each window stops listening
+    for (const listened of views) {
+      listened.removeEventListener('scroll', putBack, true)
+    }
   }
   const watch = (): void => {
     // A watch stopped early schedules no more frames
@@ -268,8 +283,10 @@ function watchScrollFrames(putBack: () => void, view: Window): () => void {
     }
     view.requestAnimationFrame(watch)
   }
-  // A scroll event of a box does not bubble, so the window listens while the event travels down
-  view.addEventListener('scroll', putBack, true)
+  // A scroll event of a box does not bubble, so each window listens while the event travels down
+  for (const listened of views) {
+    listened.addEventListener('scroll', putBack, true)
+  }
   view.requestAnimationFrame(watch)
   return stop
 }
@@ -281,11 +298,12 @@ function watchScrollFrames(putBack: () => void, view: Window): () => void {
  * after those first frames (as WebKit's navigation policy IPC can under load), a bounded `hashchange` listener restores
  * the scrollers as soon as the navigation lands and watches {@link FRAMES_WATCHED} more frames, while any deliberate
  * reader input cancels it. A press that lands on a place no browser jumps to ({@link mayJumpTo}) ends the hold at once
- * and puts nothing back. The `:target` state of the place, which is the thing the press changes, stays.
+ * and puts nothing back. The pages that frame the specimen's (the entry page's stage) are held with it, since the jump
+ * scrolls them too. The `:target` state of the place, which is the thing the press changes, stays.
  *
- * @param offsets - Where the scrollers stood before the press.
+ * @param offsets - Where the scrollers stood before the press, in the specimen's document and the pages that frame it.
  * @param mayJump - Whether a scroll that comes now may be the browser's jump to the place.
- * @param view - The window of the document.
+ * @param view - The window of the specimen's document.
  * @returns A function that cancels both the frame watch and any pending `hashchange` watch.
  */
 function keepScrollThroughJump(
@@ -293,21 +311,25 @@ function keepScrollThroughJump(
   mayJump: () => boolean,
   view: Window,
 ): () => void {
+  const views = [...new Set(offsets.map((offset) => offset.view))]
   const putBackTheJump = (): void => {
     // A press that has landed on a place with no jump leaves nothing to undo: the scroll is the reader's
     if (!mayJump()) {
       stopAll()
       return
     }
-    putScrollersBack(offsets, view)
+    putScrollersBack(offsets)
   }
-  let stopFrames = watchScrollFrames(putBackTheJump, view)
+  let stopFrames = watchScrollFrames(putBackTheJump, view, views)
   let timer: ReturnType<typeof setTimeout> | null = null
   const stopHashWatch = (): void => {
     view.removeEventListener('hashchange', onHashChange)
-    // Detach every reader-input guard attached with the late-navigation watch
+    // Detach every reader-input guard attached with the late-navigation watch, in each window
     for (const type of READER_MOVED_EVENTS) {
-      view.removeEventListener(type, stopAll, true)
+      // The reader may act in the specimen or in a page that frames it
+      for (const listened of views) {
+        listened.removeEventListener(type, stopAll, true)
+      }
     }
     // Cancel the timeout when the watch ends before the window expires
     if (timer !== null) {
@@ -327,13 +349,16 @@ function keepScrollThroughJump(
       return
     }
     // WebKit has already jumped by the time hashchange runs; restore immediately and catch any scroll on the next frames
-    putScrollersBack(offsets, view)
-    stopFrames = watchScrollFrames(putBackTheJump, view)
+    putScrollersBack(offsets)
+    stopFrames = watchScrollFrames(putBackTheJump, view, views)
   }
   view.addEventListener('hashchange', onHashChange)
   // Any deliberate reader input cancels the watch so a late hashchange never fights manual scrolling
   for (const type of READER_MOVED_EVENTS) {
-    view.addEventListener(type, stopAll, true)
+    // The reader may act in the specimen or in a page that frames it
+    for (const listened of views) {
+      listened.addEventListener(type, stopAll, true)
+    }
   }
   timer = setTimeout(stopHashWatch, HASHCHANGE_WAIT_MS)
   return stopAll
@@ -353,7 +378,8 @@ function keepScrollThroughJump(
  *   called off, and the address does not change.
  * - Any other place in the page, one that holds the link too included, is let be: the address changes and the place
  *   takes its `:target` state, and the scrollers go back to where they stood before the browser's jump is drawn
- *   ({@link keepScrollThroughJump}). A place with no box, to which no browser jumps, holds nothing ({@link mayJumpTo}).
+ *   ({@link keepScrollThroughJump}), those of the entry page that frames the specimen in its stage too
+ *   ({@link scrollOffsetsAround}). A place with no box, to which no browser jumps, holds nothing ({@link mayJumpTo}).
  * - A link that says its scroll is the subject (`data-scrolls-by-design` with the reason, on the link itself: an error
  *   summary's link to its field, a dot of a snapping scroller; a mark on a box above it exempts nothing) is left to the
  *   browser, as is a press that
@@ -401,7 +427,7 @@ export function holdFragmentLinks(view: Window): () => void {
     // Any other place, one that holds the link too (the group of lines that a blame view's message selects): the browser
     // may take its state, and the scrollers go back before the frame is drawn
     stopPendingJump = keepScrollThroughJump(
-      scrollOffsetsAround(link, target, view),
+      scrollOffsetsAround([link, target], view),
       () => mayJumpTo(link, target, view),
       view,
     )
