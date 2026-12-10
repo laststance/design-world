@@ -151,7 +151,7 @@
       </fieldset>
       <div class="smalls">
         <div class="small">
-          <span class="mini"
+          <span class="mini sight-words"
             ><span class="when-sharp">Sharp</span
             ><span class="when-soft"
               >Blurred, as on a low-resolution screen</span
@@ -372,13 +372,19 @@
   .sp:has(#sight-soft:checked) .set {
     filter: blur(2px);
   }
-  /* The words that name the chosen sight */
+  /* The words that name the chosen sight share one place as tall as the longer, so that a press moves nothing */
+  .sp .sight-words {
+    display: grid;
+  }
+  .sp .sight-words > span {
+    grid-area: 1 / 1;
+  }
   .sp .when-soft,
   .sp:has(#sight-soft:checked) .when-sharp {
-    display: none;
+    visibility: hidden;
   }
   .sp:has(#sight-soft:checked) .when-soft {
-    display: inline;
+    visibility: visible;
   }
 
   /* Real letters of the page's face, sharp and blurred. */

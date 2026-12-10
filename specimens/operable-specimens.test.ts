@@ -1,4 +1,11 @@
-import { existsSync, readFileSync } from 'node:fs'
+import {
+  existsSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
+import { tmpdir } from 'node:os'
 import { dirname, join, normalize } from 'node:path/posix'
 
 import { Window } from 'happy-dom'
@@ -21,6 +28,9 @@ import type { Variant } from '../lib/catalog.ts'
  *   `tabindex="0"`), outside what is `inert`, `aria-hidden`, `hidden` or disabled;
  * - the JSX of a React specimen, or of a module of `specimens/` that it imports, holds such an element outside an
  *   `inert` or `aria-hidden` element: a control that comes only after a scroll is in no recorded tree.
+ *
+ * The parser reads no style, so a control that a specimen's own CSS hides still counts; the walk of every specimen page
+ * in `tests/site/specimen-keyboard.spec.ts` finds a stop that shows nothing.
  */
 
 /**
@@ -92,7 +102,8 @@ const OUT_OF_REACH = '[inert], [aria-hidden="true"], [hidden]'
  * Tells whether the markup of a static specimen holds an element that a reader can put the focus on and act on.
  *
  * @param markup - The specimen's markup, as its `.html` file holds it.
- * @returns Whether an element takes the focus outside what is inert, `aria-hidden`, hidden or disabled.
+ * @returns Whether an element takes the focus outside what is inert, `aria-hidden`, hidden or disabled, and no
+ * negative `tabindex` takes it out of the Tab order.
  *
  * @example
  * ```ts
@@ -111,7 +122,8 @@ function markupHoldsAControl(markup: string): boolean {
     (element) =>
       element.closest(OUT_OF_REACH) === null &&
       !element.hasAttribute('disabled') &&
-      element.closest('fieldset[disabled]') === null,
+      element.closest('fieldset[disabled]') === null &&
+      !(element.getAttribute('tabindex') ?? '').trim().startsWith('-'),
   )
 }
 
@@ -279,6 +291,19 @@ function modulesOf(file: string): string[] {
 }
 
 /**
+ * Tells whether the JSX of a React specimen, or of a module of `specimens/` that it imports at any depth, holds an
+ * element that takes the focus.
+ *
+ * @param file - The specimen's path from the project root.
+ * @returns Whether a module it is drawn from holds a control.
+ */
+function modulesHoldAControl(file: string): boolean {
+  return modulesOf(file)
+    .filter((module) => module.endsWith('.tsx'))
+    .some((module) => jsxHoldsAControl(readFileSync(module, 'utf8')))
+}
+
+/**
  * Tells whether a reader can operate a variant's specimen: its tree lists a control, or its markup or its JSX holds an
  * element that takes the focus.
  *
@@ -299,9 +324,7 @@ function isOperable(variant: Variant): boolean {
   if (isStatic) {
     return markupHoldsAControl(readFileSync(file, 'utf8'))
   }
-  return modulesOf(file)
-    .filter((module) => module.endsWith('.tsx'))
-    .some((module) => jsxHoldsAControl(readFileSync(module, 'utf8')))
+  return modulesHoldAControl(file)
 }
 
 test('every entry has a specimen that a reader operates by mouse, keyboard and touch, so that no entry page shows only a drawing', () => {
@@ -356,6 +379,7 @@ test('static markup with a chip, a summary or a scrolling region is operable, an
     '<div aria-hidden="true"><a href="#top">Top</a></div>',
     '<button disabled>Add to cart</button>',
     '<fieldset disabled><label><input type="checkbox" /> Red</label></fieldset>',
+    '<button tabindex="-1">Add to cart</button>',
   ]
 
   // Act
@@ -364,7 +388,15 @@ test('static markup with a chip, a summary or a scrolling region is operable, an
 
   // Assert
   expect(operableReadings).toEqual([true, true, true])
-  expect(drawingReadings).toEqual([false, false, false, false, false, false])
+  expect(drawingReadings).toEqual([
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+  ])
 })
 
 test('JSX with a button or a focusable scrolling region is operable, and JSX whose only control is inert or aria-hidden is not', () => {
@@ -388,4 +420,35 @@ test('JSX with a button or a focusable scrolling region is operable, and JSX who
   // Assert
   expect(operableReadings).toEqual([true, true, true])
   expect(drawingReadings).toEqual([false, false, false, false])
+})
+
+test('a React specimen is operable when a module it imports draws the control, and not when no module of it does', () => {
+  // Arrange
+  const folder = mkdtempSync(join(tmpdir(), 'operable-'))
+  writeFileSync(
+    join(folder, 'Article.tsx'),
+    "import { BackButton } from './BackButton.tsx'\nexport const Article = () => <article><p>Text</p><BackButton /></article>\n",
+  )
+  writeFileSync(
+    join(folder, 'BackButton.tsx'),
+    'export const BackButton = () => <button type="button">Back to top</button>\n',
+  )
+  writeFileSync(
+    join(folder, 'Drawing.tsx'),
+    "import { Shape } from './Shape.tsx'\nexport const Drawing = () => <figure><Shape /></figure>\n",
+  )
+  writeFileSync(
+    join(folder, 'Shape.tsx'),
+    'export const Shape = () => <span className="btn">Add to cart</span>\n',
+  )
+
+  // Act
+  const readings = [
+    modulesHoldAControl(join(folder, 'Article.tsx')),
+    modulesHoldAControl(join(folder, 'Drawing.tsx')),
+  ]
+  rmSync(folder, { recursive: true })
+
+  // Assert
+  expect(readings).toEqual([true, false])
 })
