@@ -55,7 +55,13 @@ describedAsJa:
   - viewportのmetaタグ
   - 試すためにブラウザの幅を変える
   - 拡大せずに内容が並び直る
-notTheSameAs: []
+notTheSameAs:
+  - entry: adaptive-layout
+    difference: 'switches between a few drawn arrangements by window size class; a responsive layout reflows one design at any width'
+  - entry: mobile-first
+    difference: 'a way to write the styles, starting from the narrowest screen; a responsive layout is the result that fits every width'
+  - entry: breakpoints
+    difference: 'the widths at which a layout changes; a responsive layout is the whole design that changes at them'
 usedFor: 'Any page opened on a phone, a tablet and a wide monitor needs a responsive layout, which today means almost every site and web app. The arrangement adapts so text stays readable, nothing scrolls sideways and the main content comes first. Several columns on a desktop become one stack on a phone, in the order a person would read them.'
 checks:
   - 'At 390 px wide the page has no horizontal scrollbar.'

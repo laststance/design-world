@@ -52,7 +52,11 @@ describedAsJa:
   - 上に残すz index
   - overflow hiddenが壊す
   - 案内の下に留まる帯
-notTheSameAs: []
+notTheSameAs:
+  - entry: fixed-positioning
+    difference: 'anchors an element to the viewport from the start; a sticky element scrolls with the page until it reaches its offset'
+  - entry: hide-on-scroll-header
+    difference: 'a top bar that slides away while scrolling down and returns on the way up; sticky positioning holds an element still once it arrives'
 usedFor: 'While a long page scrolls past, a section heading, a table header or a top bar can stay in view. Readers keep their bearings, and the main controls stay within reach with no trip back to the top. Unlike a bar fixed to the window, a sticky element travels with the page until its moment comes, holds, and leaves when its section ends.'
 checks:
   - 'Before the offset is reached, the element scrolls with the page.'

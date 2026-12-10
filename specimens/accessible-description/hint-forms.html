@@ -380,6 +380,18 @@
     flex-wrap: wrap;
     gap: 8px;
   }
+  /* One row of the choices where the card holds it, and below that one column of choices as wide as the card, never
+     each choice at its own width with its words in its middle (#597): the basis is huge under one row of the choices,
+     as the widest engine lays it out and 2px (DESIGN.md, "A set of equal choices or equal cards stands in one row or in
+     one column") */
+  .sp .opts {
+    --one-row: 610px;
+  }
+  .sp .opts > .opt {
+    flex: 0 1 calc((var(--one-row) - 100%) * 999);
+    min-width: max-content;
+    justify-content: flex-start;
+  }
   .sp .opt {
     position: relative;
     display: inline-flex;

@@ -57,7 +57,11 @@ describedAsJa:
   - 検索結果の経路のための構造化データ
   - 自分はどこにいて、どう上がるか
   - 一行で見せる階層
-notTheSameAs: []
+notTheSameAs:
+  - entry: path-bar
+    difference: 'a strip at the foot of a file window spelling out the folders of the selected item; breadcrumbs lead up through the pages of a site'
+  - entry: navigation-bar
+    difference: 'a row of links to the main sections of a site; breadcrumbs show the steps down to the page in view'
 usedFor: 'Documentation sets, catalogues and admin areas have many levels, and a person who arrives deep inside one from a search result needs to see how it fits. Breadcrumbs under the header give that orientation and a quick way up to any parent level, with no repeated presses of Back. The last item also confirms which page the person has reached.'
 checks:
   - 'Every item but the last is a link to the page at that level.'
