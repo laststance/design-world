@@ -1022,15 +1022,19 @@ async function countPlaceOf(page: Page): Promise<{
   fromHeadingBottom: number
 }> {
   return page.evaluate(() => {
-    const heading = document.querySelector('h1')?.getBoundingClientRect()
-    const count = document
-      .querySelector('[role="status"]')
-      ?.getBoundingClientRect()
+    const heading = document.querySelector('h1')
+    const count = document.querySelector('[role="status"]')
+    // A catalogue without its heading or its count is a fault of the page
+    if (heading === null || count === null) {
+      throw new Error('The catalogue has no heading or no count.')
+    }
+    const headingBox = heading.getBoundingClientRect()
+    const countBox = count.getBoundingClientRect()
     return {
-      fromHeadingEnd: Math.round((count?.left ?? 0) - (heading?.right ?? 0)),
-      fromHeadingStart: Math.round((count?.left ?? 0) - (heading?.left ?? 0)),
-      fromHeadingTop: Math.round((count?.top ?? 0) - (heading?.top ?? 0)),
-      fromHeadingBottom: Math.round((count?.top ?? 0) - (heading?.bottom ?? 0)),
+      fromHeadingEnd: Math.round(countBox.left - headingBox.right),
+      fromHeadingStart: Math.round(countBox.left - headingBox.left),
+      fromHeadingTop: Math.round(countBox.top - headingBox.top),
+      fromHeadingBottom: Math.round(countBox.top - headingBox.bottom),
     }
   })
 }

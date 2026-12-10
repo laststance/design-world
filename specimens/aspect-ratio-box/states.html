@@ -290,7 +290,8 @@
     min-width: 0;
   }
   /* The old way's two pages fill their card: side by side where each is as wide as its longest caption (156px), one over
-     the other below that. The row is contained in its inline size, so that no min-content pass of the layout ever lays a
+     the other below that. Two take 324px, and a card of the grid's two columns gives 326px from 1024px on (157px each, the
+     88.3125px the 200 loads read): a wider padding or gap of the card stacks them there. The row is contained in its inline size, so that no min-content pass of the layout ever lays a
      page out: the percentage of `.hack` resolves against the width of its page, and Chromium on the runner now and then
      gave `getComputedStyle` the padding of such a pass, 56.25% of 62.39px (the caption's min-content, "padding-" before
      its break) for 56.25% of 157px (#384, #498). */

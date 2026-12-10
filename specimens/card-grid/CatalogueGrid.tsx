@@ -73,11 +73,11 @@ export default function CatalogueGrid(): ReactElement {
           <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:gap-x-4">
             <h1 className="text-xl font-semibold">Connectors</h1>
             <div className="grid sm:mt-1">
-              {/* One invisible copy of each widest sentence: the cell is as tall as the tallest of them */}
+              {/* One invisible copy of each widest sentence, broken into lines as the live paragraph is: the cell is as tall as the tallest of them */}
               {RESERVED_STATUSES.map((sentence) => (
                 <span
                   aria-hidden="true"
-                  className="invisible col-start-1 row-start-1 text-sm tabular-nums before:content-[attr(data-sentence)]"
+                  className="invisible col-start-1 row-start-1 text-sm tabular-nums [text-wrap-style:pretty] before:content-[attr(data-sentence)]"
                   data-sentence={sentence}
                   key={sentence}
                 />
