@@ -357,8 +357,10 @@ A reference site about interface design for developers who build UI with a codin
   deployed pages after it. Ahead of the merge, CI is the gate (the owner, 2026-12-10): every pull request runs E2E (the
   Chromium project) and Walk beside the quick checks, and merges only when every job of its CI is green and its diff is
   read. A branch rule on `main` holds it: the checks of the table in `PR_CYCLE.md`, step 4 (`README.md` holds the same
-  table, and `ci-workflows.test.ts` holds both to the workflows' job names), the branch up to date with `main`, and no
-  bypass for an administrator; it is on since 2026-12-11 00:35 JST. A required job renamed, added or removed changes
+  table, and `ci-workflows.test.ts` holds both to the workflows' job names) and no bypass for an administrator; it is on
+  since 2026-12-11 00:35 JST. A pull request merges through the merge queue of `main` (`gh pr merge <n> --auto`; #625),
+  which runs every workflow of a required check on the merge group, the commit that becomes `main`, so no branch is
+  brought up to date by hand (`README.md`, "The merge queue"). A required job renamed, added or removed changes
   both tables and the rule (step 4 says in which order). No check is removed or weakened, and `main` must be all green when a version is tagged
   (`pnpm qa:release`), the daily run of E2E's five projects among them.
 - Nobody answers a question in any of the three skills: take the recommended option, write the choice down, and never

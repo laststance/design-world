@@ -573,11 +573,11 @@ elements exactly (with the fingerprints in `tests/site/still-looks.json`), and t
 letters. After changing a specimen, run `pnpm specimens:record` and review the tree's diff with the still. The tests
 take their cases from the variants' files and the entries' files.
 
-CI runs the quick checks on every push to `main` and every pull request to `main` (`.github/workflows/`: Format, Lint,
-TypeCheck, Test, Build and Fallow), plus a report-only fallow job (audit, flags, security, similar code, suppressions)
+CI runs the quick checks on every push to `main`, every pull request to `main` and every merge group of the merge queue
+(`.github/workflows/`: Format, Lint, TypeCheck, Test, Build and Fallow), plus a report-only fallow job (audit, flags, security, similar code, suppressions)
 that writes to the job summary; the similar-code vectors are cached between runs, so that the job embeds only the
-functions that changed. E2E (its Chromium project) and Walk run on every pull request to `main`, on every push to
-`main` and on demand (`gh workflow run e2e.yml --ref <branch>`, `gh workflow run walk.yml --ref <branch>`): in each of
+functions that changed. E2E (its Chromium project) and Walk run on every pull request to `main`, on every merge group,
+on every push to `main` and on demand (`gh workflow run e2e.yml --ref <branch>`, `gh workflow run walk.yml --ref <branch>`): in each of
 their jobs the browser download runs beside the builds (`parallel` steps). A pull request merges only when every one of
 those jobs is green ("The branch rule of main"). The Source links workflow (`.github/workflows/source-links.yml`) runs
 `pnpm sources:links` on a weekly schedule and on demand to verify every distinct external source URL in the catalog. The
@@ -625,9 +625,9 @@ cannot see `pnpm verify`, and says so.
 ## The branch rule of main
 
 A pull request merges into `main` only when every job of its CI is green (the owner, 2026-12-10). A branch rule on
-`main`, a setting of GitHub, holds it (on since 2026-12-11 00:35 JST): it requires the checks below, asks for the branch to be up to date with `main`,
-and lets nobody merge past it, an administrator neither. A required check matches a job by its name alone, so each name
-below is the `name` of one job of `.github/workflows/` that a pull request runs:
+`main`, a setting of GitHub, holds it (on since 2026-12-11 00:35 JST): it requires the checks below and lets nobody
+merge past it, an administrator neither. A required check matches a job by its name alone, so each name below is the
+`name` of one job of `.github/workflows/` that a pull request and a merge group run:
 
 | Required check        | Workflow        | What it is                                     |
 | --------------------- | --------------- | ---------------------------------------------- |
@@ -652,6 +652,26 @@ nor needed by a required job, nor report only. A pull request that renames, adds
 tables, and the branch rule on GitHub with them. A new check goes into the rule after the merge. A check that is renamed
 or removed changes in the rule just before the merge, because the rule would otherwise wait for a check that the pull
 request no longer runs. The production QA still judges the deployed pages after the merge.
+
+### The merge queue
+
+A pull request merges through the merge queue of `main` (#625), a ruleset of the repository (`Merge queue of main`).
+The branch rule asked first for a branch up to date with `main`, so that what lands is what was tested, and each merge
+sent every other open pull request back through E2E (#625 counts the runs). The queue tests each pull request once
+more on top of `main` and of the pull requests ahead of it, as a merge group, and nobody updates a branch: the rule no
+longer asks for it.
+
+- An agent puts a pull request in the queue with `gh pr merge <number> --auto` once its checks are green, or before,
+  and names no merge method (`PR_CYCLE.md`, step 4, which also says what a failed group means).
+- The queue squashes each pull request into one commit, as every commit of `main` is; merges one pull request at a time,
+  since Production QA plans, reports and labels the pull request of the commit that Vercel deployed and a group of two
+  would land as one push; builds two groups at once, since one group's CI is about 60 jobs, the 60 the account runs at
+  once; asks every group to be green, not only the last; and waits 120 minutes for a check to report.
+- Every workflow of a required check runs on `merge_group`, on the group's branch (`gh-readonly-queue/main/pr-<n>-<base>`),
+  whose concurrency group no other run shares (`ci-workflows.test.ts`). The report-only fallow job skips a group.
+- After the queue merges a group, the push to `main` runs every workflow once more on the commit it made. Those runs
+  are of `main` itself, and they are the ones `pnpm qa:release` reads (`gh run list --branch main`); a group's run is
+  never read. Production QA starts from the status Vercel gives the production deployment of a commit of `main`.
 
 ## Hosting
 

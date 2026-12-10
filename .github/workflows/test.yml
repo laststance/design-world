@@ -5,10 +5,16 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  # A merge group of the merge queue, the commit that becomes main: each workflow with a required check runs on it
+  merge_group:
+    types: [checks_requested]
+    branches: [main]
 
 permissions:
   contents: read
 
+# A newer run on the same ref calls off the older one: main, one pull request, or one merge group, whose ref
+# (gh-readonly-queue/main/pr-<n>-<base>) is its own
 concurrency:
   group: test-${{ github.ref }}
   cancel-in-progress: true

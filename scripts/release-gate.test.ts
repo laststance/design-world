@@ -239,7 +239,7 @@ test('lets the weekly workflow pass while its green run is 7 days old at most', 
   expect(problems).toEqual([])
 })
 
-test('asks GitHub for the runs of each workflow on main by its file, and lists them newest first', () => {
+test("asks GitHub for the runs of each workflow on main by its file, and lists them newest first: the runs of main itself, never a merge group's, which stands on its group's branch (#625)", () => {
   // Arrange
   const calls: string[][] = []
   const gh = ghWithRuns(
