@@ -2043,7 +2043,12 @@ state them (`tests/site/hud-panel.spec.ts`, `menu-bar-extra.spec.ts`, `combobox.
   #562, `pr562-vl-103`); the dialog of choices' close button did the same in all three engines (#591). A control that
   already holds the focus cannot lose a ring by a second `focus()`: the first move must say it. A library that returns
   the focus itself (Base UI's `finalFocus`) passes `focusVisible` only for a keyboard close, so the specimen makes the
-  move (`useNoticeFocus` of `specimens/cookie-consent-banner/`, the standard bottom sheet's close). Every hand-over of a
+  move (`useNoticeFocus` of `specimens/cookie-consent-banner/`, the standard bottom sheet's close). Base UI's first focus
+  of a dialog says nothing either, so a click on "Cookie settings" in the keyboard's ring brought the modal back with
+  Decline ringed, and the preference dialog with its close (`pr601-mi-102`): a cookie dialog gives its own first focus
+  and, back over a first layer, gives the focus to the button that opened it (`focusDialogStart` and `focusChoicesOpener`
+  of `specimens/cookie-consent-banner/dialog-focus.ts`), which Safari, focusing no pressed button, had left to the
+  notice's first link (`pr601-mi-103`, #680). Every hand-over of a
   specimen makes it through one helper, `handFocus` of `specimens/shared/hand-focus.ts`, which hears the document's last
   input; without it the reviews of #608, #631 and #632 found the ring after a press on the inline edit's value (copied
   from the input), the legal strip's Drafts heading, the nine hand-overs of #605 after a Tab and a click, and, in
