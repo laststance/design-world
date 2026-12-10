@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process'
 import {
   existsSync,
   mkdirSync,
@@ -43,6 +44,7 @@ interface Job {
   readonly needs?: string | readonly string[]
   readonly 'timeout-minutes'?: number
   readonly 'runs-on'?: string
+  readonly permissions?: Readonly<Record<string, string>>
   readonly strategy?: {
     readonly 'fail-fast'?: boolean
     readonly matrix?: Readonly<Record<string, unknown>> & {
@@ -326,6 +328,13 @@ function placeInTheBranchRule(
   // Every check of the job is required
   if (requiredIds.has(jobId)) {
     return 'required'
+  }
+  // A job that runs on a merge group alone and cannot fail the run judges nothing a required check reads
+  if (
+    job.if === "${{ github.event_name == 'merge_group' }}" &&
+    job['continue-on-error'] === true
+  ) {
+    return 'merge groups only'
   }
   // A required job needs it, and fails when it did not pass
   if (neededByARequiredJob.has(jobId)) {
@@ -825,7 +834,12 @@ test('runs the end-to-end matrix over the five projects of the config, each in t
   )
 
   // Assert
-  expect(Object.keys(workflow.jobs)).toEqual(['build', ...E2E_JOBS, 'report'])
+  expect(Object.keys(workflow.jobs)).toEqual([
+    'build',
+    ...E2E_JOBS,
+    'report',
+    'watch',
+  ])
   expect(jobsOfTheWorkflow.map((job) => job?.needs)).toEqual(
     E2E_JOBS.map(() => 'build'),
   )
@@ -1783,6 +1797,7 @@ test('leaves no job of a pull request outside the branch rule of main: each is a
     'e2e.yml: e2e_iphone: needed by a required job',
     'e2e.yml: e2e_ipad: needed by a required job',
     'e2e.yml: report: required',
+    'e2e.yml: watch: merge groups only',
     'fallow.yml: dupes: required',
     'fallow.yml: dead-code: required',
     'fallow.yml: architecture: required',
@@ -1846,6 +1861,218 @@ test('runs every workflow that holds a required check of main on the merge group
     })),
   )
   expect(jobsThatTellTheTwoApart).toEqual([])
+})
+
+/**
+ * A fake `gh` for the watch job of the E2E workflow: it logs each call, and gives the next of the answers the test wrote
+ * for its kind of question (the group's branch, the run's jobs, the run's cancelling), the last answer once they run out.
+ * `fail` is no answer: what `gh api` does when GitHub answers 502 or not at all.
+ */
+const FAKE_GH = `#!/bin/bash
+echo "$*" >> "$FAKE_DIR/calls.log"
+case "$*" in
+  *git/matching-refs/*) kind=branch ;;
+  */cancel*) kind=cancel ;;
+  */jobs*) kind=jobs ;;
+  *) exit 99 ;;
+esac
+echo asked >> "$FAKE_DIR/$kind.asked"
+asked=$(( $(wc -l < "$FAKE_DIR/$kind.asked") ))
+answer=$(sed -n "\${asked}p" "$FAKE_DIR/$kind.answers")
+if [ -z "$answer" ]; then answer=$(tail -n 1 "$FAKE_DIR/$kind.answers"); fi
+if [ "$answer" = fail ]; then echo 'gh: Bad Gateway (HTTP 502)' >&2; exit 1; fi
+if [ "$answer" != ok ]; then echo "$answer"; fi
+`
+
+/** What GitHub says to each question of the watch job, one answer for each time it is asked. */
+interface WatchAnswers {
+  /** How many refs are the group's branch: `1` while it stands, `0` once it is gone, `fail` for no answer. */
+  readonly branch: readonly string[]
+  /** How many other jobs of the run are still going, or `fail` for no answer. */
+  readonly jobs: readonly string[]
+}
+
+/** What the watch job did: how many times it asked each question, the calls that cancel a run, and its minutes of waiting. */
+interface WatchRun {
+  readonly branchQuestions: number
+  readonly jobQuestions: number
+  readonly cancels: readonly string[]
+  readonly minutesWaited: number
+}
+
+/**
+ * Runs the script of the E2E workflow's watch job as a runner runs a step (`bash -eo pipefail`), in the run of the merge
+ * group of #706 that the queue removed on 2026-12-10, with a fake `gh` and a `sleep` that waits for nothing first on the
+ * PATH, so that the test reads what the job asks GitHub and whether it calls the run off.
+ *
+ * @param answers - What GitHub answers, question by question.
+ * @returns What the job did.
+ */
+function runTheWatch(answers: WatchAnswers): WatchRun {
+  const watch = readWorkflow('e2e.yml').jobs.watch
+  const folder = mkdtempSync(join(tmpdir(), 'merge-group-watch-'))
+  try {
+    writeFileSync(
+      join(folder, 'branch.answers'),
+      `${answers.branch.join('\n')}\n`,
+    )
+    writeFileSync(join(folder, 'jobs.answers'), `${answers.jobs.join('\n')}\n`)
+    writeFileSync(join(folder, 'cancel.answers'), 'ok\n')
+    writeFileSync(join(folder, 'calls.log'), '')
+    writeFileSync(join(folder, 'sleeps.log'), '')
+    writeFileSync(join(folder, 'gh'), FAKE_GH, { mode: 0o755 })
+    writeFileSync(
+      join(folder, 'sleep'),
+      '#!/bin/bash\necho "$*" >> "$FAKE_DIR/sleeps.log"\n',
+      { mode: 0o755 },
+    )
+    execFileSync(
+      'bash',
+      [
+        '--noprofile',
+        '--norc',
+        '-eo',
+        'pipefail',
+        '-c',
+        watch?.steps[0]?.run ?? 'exit 1',
+      ],
+      {
+        env: {
+          PATH: `${folder}:${process.env.PATH ?? ''}`,
+          FAKE_DIR: folder,
+          GITHUB_REPOSITORY: 'laststance/design-world',
+          GITHUB_REF:
+            'refs/heads/gh-readonly-queue/main/pr-706-84ebc6d57eb24962b7461ecd55357621625b68ea',
+          GITHUB_RUN_ID: '48644950572',
+          WATCH_JOB: watch?.env?.WATCH_JOB ?? '',
+        },
+        stdio: 'pipe',
+        timeout: 10_000,
+      },
+    )
+    const calls = readFileSync(join(folder, 'calls.log'), 'utf8')
+      .split('\n')
+      .filter((call) => call !== '')
+    return {
+      branchQuestions: calls.filter((call) =>
+        call.includes('git/matching-refs/'),
+      ).length,
+      jobQuestions: calls.filter((call) => call.includes('/jobs?')).length,
+      cancels: calls.filter((call) => call.includes('/cancel')),
+      minutesWaited: readFileSync(join(folder, 'sleeps.log'), 'utf8')
+        .split('\n')
+        .filter((line) => line === '60').length,
+    }
+  } finally {
+    rmSync(folder, { recursive: true, force: true })
+  }
+}
+
+test("watches the runs of a merge group alone, from a job that runs none of the group's code, cannot fail the run and holds the narrowest token that calls a run off: no other job of any workflow may write to Actions (#727)", () => {
+  // Arrange
+  const workflows = readdirSync('.github/workflows').map((file) => ({
+    file,
+    workflow: readWorkflow(file),
+  }))
+
+  // Act
+  const watch = readWorkflow('e2e.yml').jobs.watch
+  const jobsThatWriteToActions = workflows.flatMap(({ file, workflow }) =>
+    Object.entries(workflow.jobs)
+      .filter(([, job]) => job.permissions?.actions === 'write')
+      .map(([jobId]) => `${file}: ${jobId}`),
+  )
+
+  // Assert: a pull request, a push to main, the schedule and a run by hand skip it; the queue waits 120 minutes at most
+  // for a group's checks, after which the group is gone either way
+  expect({
+    name: watch?.name,
+    if: watch?.if,
+    needs: watch?.needs,
+    'continue-on-error': watch?.['continue-on-error'],
+    'timeout-minutes': watch?.['timeout-minutes'],
+    permissions: watch?.permissions,
+    steps: watch?.steps.map((step) => step.uses ?? step.name),
+  }).toEqual({
+    name: 'Watch the merge group',
+    if: "${{ github.event_name == 'merge_group' }}",
+    needs: undefined,
+    'continue-on-error': true,
+    'timeout-minutes': 130,
+    permissions: { actions: 'write', contents: 'read' },
+    steps: ["Call the run off once the group's branch is gone"],
+  })
+  // The job leaves itself out of the jobs it asks about by the name the API gives it, its own
+  expect(watch?.env?.WATCH_JOB).toBe('Watch the merge group')
+  expect(jobsThatWriteToActions).toEqual(['e2e.yml: watch'])
+  // The Report job, which the branch rule requires, never waits for the watch
+  expect(readWorkflow('e2e.yml').jobs.report?.needs).not.toContain('watch')
+})
+
+test("keeps a merge group's run going while the group's branch stands, and asks again each minute (#727)", () => {
+  // Arrange: the group stands three minutes, then merges once every job of the run has ended
+  const answers = { branch: ['1', '1', '1', '0'], jobs: ['0'] }
+
+  // Act
+  const watched = runTheWatch(answers)
+
+  // Assert
+  expect(watched).toEqual({
+    branchQuestions: 4,
+    jobQuestions: 1,
+    cancels: [],
+    minutesWaited: 3,
+  })
+})
+
+test("calls a merge group's run off within a minute of the group's branch going while a job of the run is still going (#727)", () => {
+  // Arrange: the queue removes the group in its second minute, with 25 jobs of the run still going
+  const answers = { branch: ['1', '0'], jobs: ['25'] }
+
+  // Act
+  const watched = runTheWatch(answers)
+
+  // Assert
+  expect(watched).toEqual({
+    branchQuestions: 2,
+    jobQuestions: 1,
+    cancels: [
+      'api --method POST repos/laststance/design-world/actions/runs/48644950572/cancel --silent',
+    ],
+    minutesWaited: 1,
+  })
+})
+
+test('cuts nothing while GitHub does not answer, about the branch or about the jobs, and asks again a minute later (#727)', () => {
+  // Arrange: no answer about the branch twice, then no answer about the jobs once, then the group merged
+  const answers = { branch: ['fail', 'fail', '0'], jobs: ['fail', '0'] }
+
+  // Act
+  const watched = runTheWatch(answers)
+
+  // Assert
+  expect(watched).toEqual({
+    branchQuestions: 4,
+    jobQuestions: 2,
+    cancels: [],
+    minutesWaited: 3,
+  })
+})
+
+test('leaves alone the run of a group that merged: the queue deletes its branch only once every required check is green, and the Report job needs every other job, so no job of the run is still going (#727)', () => {
+  // Arrange
+  const answers = { branch: ['0'], jobs: ['0'] }
+
+  // Act
+  const watched = runTheWatch(answers)
+
+  // Assert
+  expect(watched).toEqual({
+    branchQuestions: 1,
+    jobQuestions: 1,
+    cancels: [],
+    minutesWaited: 0,
+  })
 })
 
 test("turns off Vercel's deployment of the merge queue's branches, and of no other: Vercel deploys no commit twice, so a group's commit deployed as a preview would leave main, which the queue moves to that commit, with no production build and Production QA with nothing to start from (#699)", () => {
@@ -2135,7 +2362,7 @@ test('has every pull request run the search proof and the Japanese names rank-1 
   expect(workflow.jobs.build?.needs).toBeUndefined()
 })
 
-test('installs Node.js 24 from .node-version and the pnpm release package.json names, with the frozen pnpm lockfile, in every job of CI, and has pnpm as the package manager', () => {
+test('installs Node.js 24 from .node-version and the pnpm release package.json names, with the frozen pnpm lockfile, in every job of CI that checks out the project, and has pnpm as the package manager: the one job that checks out nothing is the watch of a merge group, which asks GitHub with gh alone (#727)', () => {
   // Arrange
   const manifest: { packageManager: string } = JSON.parse(
     readFileSync('package.json', 'utf8'),
@@ -2154,11 +2381,18 @@ test('installs Node.js 24 from .node-version and the pnpm release package.json n
   const setupPnpm = prepare.runs.steps.find((step) =>
     step.uses?.startsWith('pnpm/action-setup@'),
   )
+  // A job that checks out nothing runs none of the project's code, so it needs neither Node.js nor pnpm
+  const checksOutTheProject = ([, job]: [string, Job]): boolean =>
+    job.steps.some((step) => step.uses?.startsWith('actions/checkout@'))
   const jobsWithoutPrepare = jobsOfEveryWorkflow
+    .filter(checksOutTheProject)
     .filter(
       ([, job]) =>
         !job.steps.some((step) => step.uses === './.github/actions/prepare'),
     )
+    .map(([name]) => name)
+  const jobsWithoutACheckout = jobsOfEveryWorkflow
+    .filter((entry) => !checksOutTheProject(entry))
     .map(([name]) => name)
   const otherLockfiles = [
     'package-lock.json',
@@ -2177,6 +2411,7 @@ test('installs Node.js 24 from .node-version and the pnpm release package.json n
   ])
   expect(jobsOfEveryWorkflow.length).toBeGreaterThan(0)
   expect(jobsWithoutPrepare).toEqual([])
+  expect(jobsWithoutACheckout).toEqual(['watch'])
   expect(manifest.packageManager).toMatch(/^pnpm@\d+\.\d+\.\d+$/u)
   expect(existsSync('pnpm-lock.yaml')).toBe(true)
   expect(otherLockfiles).toEqual([])

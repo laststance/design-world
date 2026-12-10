@@ -674,6 +674,13 @@ longer asks for it.
 - After the queue merges a group, the push to `main` runs every workflow once more on the commit it made. Those runs
   are of `main` itself, and they are the ones `pnpm qa:release` reads (`gh run list --branch main`); a group's run is
   never read. Production QA starts from the status Vercel gives the production deployment of a commit of `main`.
+- A group that the queue removes loses its branch, and GitHub calls off none of its runs (#727): `merge_group` has one
+  activity type, `checks_requested`, so no workflow is told that its group left. The E2E workflow's job
+  `Watch the merge group`, in a group's run alone, asks once a minute whether the group's branch still stands
+  (`git/matching-refs`), and calls the run off (`actions/runs/<id>/cancel`) once the branch is gone while another job of
+  the run is still going. A group that merges loses its branch too, but only once its checks are green, when no job of
+  the run is going; a question GitHub does not answer cuts nothing. It is the one job of any workflow that may write to
+  Actions, and it runs none of the group's code (`ci-workflows.test.ts` runs its script against a fake `gh`).
 - Vercel deploys no branch of the queue (`vercel.json`, "Hosting"): it deploys no commit twice, so a preview of the
   group's commit would leave `main`, which the queue moves to that commit, with no production build (#699).
 

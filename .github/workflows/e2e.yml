@@ -628,3 +628,58 @@ jobs:
         run: |
           echo "build: ${{ needs.build.result }}, Chromium: ${{ needs.e2e.result }}, Firefox: ${{ needs.e2e_firefox.result }}, WebKit: ${{ needs.e2e_webkit.result }}, iPhone: ${{ needs.e2e_iphone.result }}, iPad: ${{ needs.e2e_ipad.result }}"
           exit 1
+
+  # A merge group that the queue removes (a required check of it failed, or its pull request left the queue) loses its
+  # branch, and GitHub calls off none of its runs: the jobs of this run went on holding the runners, which the account
+  # runs 60 at a time, while the pull requests behind it waited (#727: 1,117 runner minutes for the two groups removed
+  # on 2026-12-10). The merge_group event has one activity type, checks_requested, so no workflow is told that its
+  # group is gone, and concurrency cannot tell it: the queue builds two groups at once, each on a branch of its own. So
+  # this job, in a merge group's run alone, asks once a minute whether the group's branch still stands, and calls the run
+  # off once it is gone while another job of the run is still going. A group that merges loses its branch too, but only
+  # once every required check of it is green, and Report needs every other job, so no job of the run is going then. A
+  # question GitHub does not answer cuts nothing: it is asked again a minute later. The job runs none of the group's
+  # code, and it is the one job of any workflow that may write to Actions.
+  watch:
+    name: Watch the merge group
+    if: ${{ github.event_name == 'merge_group' }}
+    runs-on: ubuntu-24.04
+    # Longer than the 120 minutes the queue waits for a check of a group, after which the group is gone either way
+    timeout-minutes: 130
+    # It never fails the run, it only calls it off
+    continue-on-error: true
+    # Reading the branch takes contents, reading the jobs and calling the run off takes actions
+    permissions:
+      actions: write
+      contents: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      # The name the API gives this job, which it leaves out when it asks whether another job of the run is going
+      WATCH_JOB: Watch the merge group
+    steps:
+      - name: Call the run off once the group's branch is gone
+        run: |
+          branch="${GITHUB_REF#refs/heads/}"
+          # One question a minute, until the group's branch is gone
+          while true; do
+            # The refs that are the group's branch: one while the group is in the queue, none once it left
+            if standing=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/heads/$branch" --jq "[.[] | select(.ref == \"$GITHUB_REF\")] | length"); then
+              # The branch is gone: ask which jobs of the run are still going
+              if [ "$standing" = 0 ]; then
+                if going=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs?filter=latest&per_page=100" --jq "[.jobs[] | select(.status != \"completed\" and .name != \"$WATCH_JOB\")] | length"); then
+                  # None is going: the group merged, or left once this run had ended
+                  if [ "$going" = 0 ]; then
+                    echo "The branch $branch is gone, and every other job of this run has ended."
+                    exit 0
+                  fi
+                  # A job is still going for a group that left the queue: call the run off
+                  if gh api --method POST "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/cancel" --silent; then
+                    echo "::warning title=Merge group gone::The branch $branch is gone, so the queue removed the group, and $going jobs of this run were still going: the run is called off (#727)."
+                    exit 0
+                  fi
+                fi
+              fi
+            else
+              echo "GitHub did not answer whether $branch stands: asking again in a minute."
+            fi
+            sleep 60
+          done
