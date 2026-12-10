@@ -23,6 +23,7 @@ test("a shown variant's JSON file gives an agent what its entry is used for, its
     origin: 'original',
     credit: 'Made for this site, November 2026',
     keptBecause: 'The list stays readable and usable while one row is edited.',
+    choice: null,
     usedFor:
       'A list of orders, a set of filters or the menu of a small screen opens a panel from the screen edge, and the page stays in sight behind it. The person reads or edits one row in context, without losing their place in the list. Because the page remains usable, a drawer fits a quick look better than a decision that must be answered first.',
     platform: 'web',

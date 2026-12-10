@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 
 import { pressTab } from './tab-key.ts'
 
-test('from the page, Tab passes the stage in one stop: "Operate the specimen", then the first link of the facts under the first screen', async ({
+test('from the page, Tab passes the stage in one stop: from the bar\'s last tool, "All variants", to "Operate the specimen", then the first link of the facts under the first screen', async ({
   page,
 }) => {
   // Arrange
@@ -18,6 +18,10 @@ test('from the page, Tab passes the stage in one stop: "Operate the specimen", t
     .focus()
 
   // Act
+  await pressTab(page)
+  await expect(
+    page.locator('.stage-bar').getByRole('link', { name: 'All variants' }),
+  ).toBeFocused()
   await pressTab(page)
   await expect(
     page.getByRole('button', { name: 'Operate the specimen' }),
