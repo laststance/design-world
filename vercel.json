@@ -242,6 +242,36 @@
       "source": "/stills/live-activity--stop-pill.narrow.png",
       "destination": "/stills/menu-bar-extra--stop-pill.narrow.png",
       "permanent": true
+    },
+    {
+      "source": "/atlas/ux/placeholder-text",
+      "destination": "/atlas/components/placeholder",
+      "permanent": true
+    },
+    {
+      "source": "/atlas/ux/placeholder-text.md",
+      "destination": "/atlas/components/placeholder.md",
+      "permanent": true
+    },
+    {
+      "source": "/specimens/placeholder-text--states",
+      "destination": "/specimens/placeholder--kept-and-broken",
+      "permanent": true
+    },
+    {
+      "source": "/variants/placeholder-text--states.json",
+      "destination": "/variants/placeholder--kept-and-broken.json",
+      "permanent": true
+    },
+    {
+      "source": "/stills/placeholder-text--states.png",
+      "destination": "/stills/placeholder--kept-and-broken.png",
+      "permanent": true
+    },
+    {
+      "source": "/stills/placeholder-text--states.narrow.png",
+      "destination": "/stills/placeholder--kept-and-broken.narrow.png",
+      "permanent": true
     }
   ]
 }

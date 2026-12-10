@@ -356,7 +356,8 @@ function addPosition(
 }
 
 /**
- * Folds the title and the other names of a catalog's live entries once, and keeps where each folded name stands.
+ * Folds the title, the other names and the kinds of a catalog's live entries once, and keeps where each folded name
+ * stands: a kind points to its entry as an other name does ("Kebab menu" to The three dots, as in the A to Z index).
  *
  * {@link entriesCalled} and {@link destinationsOf} call it. Folding every entry's names for each of the inventory's
  * rows cost the product of the two (2342 rows by 389 entries, 2.5 s in CI), and the entries and the rows only grow. A
@@ -377,7 +378,7 @@ function nameIndexOf(catalog: Catalog): NameIndex {
   const positionsByAcronym = new Map<string, number[]>()
   // Every entry is folded once, whatever the number of rows
   for (const [position, entry] of entries.entries()) {
-    const rawNames = [entry.title, ...entry.otherNames]
+    const rawNames = [entry.title, ...entry.otherNames, ...(entry.kinds ?? [])]
     const allFolded = new Set(rawNames.map(foldName))
     const plainFolded = new Set(
       rawNames.filter((name) => !isAllCapsAcronym(name)).map(foldName),

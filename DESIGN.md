@@ -906,7 +906,7 @@ picture alone, so that picture stands on a plate of its own.
 An entry page uses Blume's `wide` mode (sidebar and title, no contents column). From the top: the entry's name (the
 documentation title step), its one-sentence definition (17px, white, at the measure), then the first screen (below),
 which holds what the entry is used for and its checks. Under the first screen, in one block: "Also called" with the
-other names as plain text (each name one unit: a line breaks between names, and inside one only when the name is wider than the column), "Not the same as" with
+other names as plain text (each name one unit: a line breaks between names, and inside one only when the name is wider than the column), "Kinds" with the kinds or values its sources name, set the same way ("The site's words", a name leads to one thing), "Not the same as" with
 one to three near entries, each a row (its title, which leads to the entry, and its difference in a few words; the
 whole row is the target), and the page's actions at the right ("Copy page", a dark grey pill, and a "Report a
 problem" link). The facts stand under the first screen because their length is not bounded (up to five names and
@@ -2545,8 +2545,20 @@ so "Navigation bar" under Bottom navigation led a reader to two entries. Where t
 (Material Design 3 calls its bottom bar a navigation bar), the name stays with the entry whose title it is, and each
 entry names the other under "Not the same as". The five other names that #534 named as a zone, a use or a tool of their
 entry left "Also called" (Fitts's law's "Magic corners" and "Index of difficulty", Gutenberg diagram's "Primary optical
-area" and "Terminal area", Easing's "Bezier curve"); whether a part, a use or a related term may stand there when a
-source's own list of "also called" holds it waits for the owner (#534, the branch `proposal/also-called-related-terms`).
+area" and "Terminal area", Easing's "Bezier curve"). Decided on 2026-12-11 (#534, #558, #556): an other name names the
+whole thing, every one of it. A part, a use, a way to make it, a related term or a tool is no other name even where a
+source's own list of "also called" holds it, and it stands in the entry's text or under "Not the same as" instead (123
+names left 85 entries). A kind or a value of the thing names some of it and never all ("Multiply" and "Screen" of
+Blend mode, "Ordered List" of List, "Kebab menu" of The three dots): it stands under **Kinds** (`kinds`), plain text
+beside "Also called" on the page and a line of its own in the Markdown copy, and it stays a search keyword and a pointer
+of the A to Z index, because a reader who knows only the kind still finds the entry (64 names of 35 entries). A name
+that is only the title written another way, its plural or other spaces, hyphens or letters ("Menus" of Menu, "Tool
+tip" of Tooltip, `accent-color` of Accent color), says nothing new: it stays a search keyword, and neither the page, nor
+its copy, nor the search's preview, nor the A to Z index shows it (`alsoCalled` in `lib/catalog.ts`). One name leads to
+one entry in every place: an other name or a kind that two entries hold fails the build (`DW1210`, "Label" of Form label
+and of Tag, "Text field" of Form field and of Text input), and so does a kind that is another entry's title
+(`DW1211`). Where two entries' sources both use a name, it stays with the entry whose sources call the thing by it.
+`lib/catalog.test.ts`, `features/entry/entry-view.test.ts` and `features/indexes/a-to-z.test.ts` hold the rule.
 A Japanese name (`namesJa`) cites a page about the interface thing whose title, a heading, its lead or a row of its
 glossary holds the name (`CLAUDE.md`, "Content and builds"), written as that page writes it ("マウスポインタ", "オルファン"):
 never a page about another thing that shares the word (原色 for a design system's primary colour, ライトボックス for a

@@ -4425,7 +4425,7 @@
     "id": "ja-c400",
     "language": "ja",
     "question": "入力すると欄の中の説明が消え、何の欄か忘れる人が出る。これで十分か知りたい",
-    "entry": "placeholder-text"
+    "entry": "placeholder"
   },
   {
     "id": "en-c339",

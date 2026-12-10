@@ -56,6 +56,8 @@ describedAsJa:
 notTheSameAs:
   - entry: form-field
     difference: 'the whole group of label, box, help text and message; the label is one part of it'
+  - entry: form-labels
+    difference: 'the WCAG rule that every field asking for input has a label or instructions; this is the caption itself'
 usedFor: 'Every field in a sign-up form, a checkout or a settings screen needs one. It tells the person what to enter and stays in view while they type, which a hint inside the box cannot do. A click on it moves the cursor into the box, which makes the target larger, and a screen reader announces it when the field is reached. Words like required or optional inside it prevent failed submits.'
 checks:
   - 'Clicking the label focuses the input.'

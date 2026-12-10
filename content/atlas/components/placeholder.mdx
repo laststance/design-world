@@ -7,9 +7,12 @@ area: components
 otherNames:
   - 'Placeholder text'
   - 'Ghost text'
+  - 'Input placeholder'
 namesJa:
   - name: プレースホルダー
     url: 'https://developer.mozilla.org/ja/docs/Web/HTML/Reference/Attributes/placeholder'
+  - name: プレースホルダーテキスト
+    url: 'https://u-site.jp/alertbox/form-design-placeholders'
 describedAs:
   - 'grey words inside an empty box that vanish when I type'
   - 'sample entry showing in a field before I start'
@@ -56,6 +59,8 @@ notTheSameAs:
     difference: 'names the field and stays in sight while typing; a placeholder is sample text that goes at the first key'
   - entry: text-input
     difference: 'the field that takes a typed line; a placeholder is the faint hint inside it while it is empty'
+  - entry: form-field
+    difference: 'the whole field with label, box and message; the placeholder is only the hint inside the box'
 usedFor: 'Search boxes, sign-up forms and filter fields often show one while empty. It gives a hint about the shape of the answer, such as a sample email address or a date format, which goes away as soon as typing starts. It is no replacement for the label, because once the grey text is gone the person can no longer see what the field asked. Pale grey is also hard to read.'
 checks:
   - 'Every field with a placeholder also has a visible label.'
@@ -63,6 +68,8 @@ checks:
   - 'The placeholder colour has at least 4.5 to 1 contrast on the field.'
   - 'The placeholder disappears at the first typed character.'
   - 'An error shows in its own message, not in the placeholder.'
+  - 'After the first key the label is still visible.'
+  - 'No required rule is written only in the placeholder.'
 read:
   - title: 'Form Field'
     url: 'https://namethatui.com/web/form-field'
@@ -91,7 +98,9 @@ search:
   keywords:
     - placeholder text
     - ghost text
+    - input placeholder
     - プレースホルダー
+    - プレースホルダーテキスト
     - grey
     - words
     - inside
@@ -158,7 +167,6 @@ search:
     - substitute
     - contrast
     - low
-    - input
     - attribute
     - search
     - prompts
