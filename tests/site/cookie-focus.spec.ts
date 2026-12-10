@@ -528,17 +528,18 @@ for (const dialog of [
     start: 'Close without changing the answer',
   },
 ] as const) {
-  test(`${dialog.slug}: a click on Cookie settings brings the dialog back with the focus on ${dialog.start} and no ring`, async ({
+  test(`${dialog.slug}: a click on Cookie settings, which holds the keyboard's ring, brings the dialog back with the focus on ${dialog.start} and no ring`, async ({
     page,
   }) => {
     // Arrange
     await openNotice(page, dialog.slug, WINDOWS[0])
-    await pressWithMouse(
-      page,
-      page.getByRole('button', { name: dialog.accept, exact: true }),
-    )
+    await page.getByRole('button', { name: dialog.accept, exact: true }).focus()
+    await page.keyboard.press('Enter')
     const settings = page.getByRole('button', { name: 'Cookie settings' })
     await expect(settings).toBeFocused()
+    expect(await showsFocusRing(settings)).toBe(true)
+    // The dialog's scrim fades for 200ms and takes the presses until it has gone
+    await expect(page.getByRole('dialog')).toHaveCount(0)
     // The reader scrolls down to the footer, where the button stands
     await settings.scrollIntoViewIfNeeded()
 
@@ -546,7 +547,7 @@ for (const dialog of [
     await pressWithMouse(page, settings)
 
     // Assert
-    // Chromium drew Decline, and the round close, in the keyboard's double ring after a click
+    // The browser copied the ring of Cookie settings: Decline, and the round close, drew the keyboard's double ring
     const start = page.getByRole('button', { name: dialog.start, exact: true })
     await expect(start).toBeFocused()
     expect(await showsFocusRing(start)).toBe(false)
@@ -574,14 +575,18 @@ for (const dialog of [
   test.describe(`${dialog.slug} brought back on a touch screen`, () => {
     test.use({ hasTouch: true })
 
-    test(`${dialog.slug}: a tap on Cookie settings brings the dialog back with the focus on ${dialog.start} and no ring`, async ({
+    test(`${dialog.slug}: a tap on Cookie settings, which holds the keyboard's ring, brings the dialog back with the focus on ${dialog.start} and no ring`, async ({
       page,
     }) => {
       // Arrange
       await openNotice(page, dialog.slug, WINDOWS[1])
-      await page.getByRole('button', { name: dialog.accept, exact: true }).tap()
+      await page
+        .getByRole('button', { name: dialog.accept, exact: true })
+        .focus()
+      await page.keyboard.press('Enter')
       const settings = page.getByRole('button', { name: 'Cookie settings' })
       await expect(settings).toBeFocused()
+      expect(await showsFocusRing(settings)).toBe(true)
 
       // Act
       await settings.tap()
