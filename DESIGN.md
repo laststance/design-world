@@ -3265,7 +3265,8 @@ has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-whi
   `position-anchor`, a `position-area` on the side it opens to (`bottom span-right` under a button from its left edge,
   `top span-left` above a button in a corner), `position-try-fallbacks` that flip it to the other side or the other
   edge where the window has no room, `inset: auto` and a margin of 8px at most, so that it touches its button or stands
-  within 8px of it, and never over it. A popover that belongs to the bar or box that holds its button (the floating
+  within 8px of it, and never over it (the HUD panel's surfaces, placed by their bar in #496, stand 12px above it, the
+  widest gap the rule allows). A popover that belongs to the bar or box that holds its button (the floating
   navbar's sheet, the navigation bar's phone menu) is placed by that box, as wide as it (`anchor-size(width)`). The place
   stands inside `@supports (anchor-name: …)`: a browser without anchor positioning shows the popover in the middle of
   the window (`position: fixed; inset: 0; margin: auto` and a `max-height` of the window), never at its corner. A
@@ -3282,7 +3283,8 @@ has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-whi
   a static specimen page that opens an `auto` popover, from the specimens' files and the build and from no list kept by
   hand, presses it with the button at the window's top, middle and foot in windows of 342, 390, 768 and 1280px and in
   the entry page's stage at 390 and 1280px, in Chromium, Firefox and WebKit, and wants each popover that draws a box
-  inside the window, touching its button (or the box it is placed by) or within 8px of it and never over it, and
+  inside the window, touching its button (or the box it is placed by) or within 12px of it and never over it (a dialog, `role="dialog"`,
+  only inside the window: the masonry layout's zoom of a picture), and
   Escape, from the button and from the first control inside it, to close it with the focus on its button and the reader
   still in the specimen; it reads each popover's box at five moments of its open and its close, on its own transitions'
   timeline, and wants it on its own side of the button, no further from it than it rests and inside its own far edges;

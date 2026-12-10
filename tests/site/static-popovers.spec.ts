@@ -42,8 +42,12 @@ const WIDTHS: readonly number[] = [342, 390, 768, 1280]
 /** The height of every window of the test: a phone's. */
 const WINDOW_HEIGHT = 844
 
-/** How far a popover may stand from its button, in px: it touches the button or stands within this much of it. */
-const MOST_GAP_PX = 8
+/**
+ * How far a popover may stand from its button, in px: it touches the button or stands within this much of it. The
+ * popovers of #559 and #658 keep 8px; the HUD panel's surfaces stand 12px above their bar (#496), the widest gap a
+ * popover of the site keeps at its control, where the faults of #658 stood 55 to 422px away.
+ */
+const MOST_GAP_PX = 12
 
 /** Half a pixel of rounding, which a box's edge may stand past a line it meets. */
 const ROUNDING_PX = 0.5
