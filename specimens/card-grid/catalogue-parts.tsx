@@ -78,8 +78,8 @@ export function CategoryRail({
 interface ConnectorCardProps {
   /** The connector the card shows. */
   readonly item: Connector
-  /** What pressing the card does: it names the connector. */
-  readonly onOpen: (title: string) => void
+  /** What pressing the card does: it is given the connector's id. */
+  readonly onOpen: (id: string) => void
 }
 
 /**
@@ -112,7 +112,7 @@ export function ConnectorCard({
         aria-describedby={`card-text-${item.id}`}
         className={CARD_BUTTON_CLASS}
         onClick={() => {
-          onOpen(item.title)
+          onOpen(item.id)
         }}
         type="button"
       >

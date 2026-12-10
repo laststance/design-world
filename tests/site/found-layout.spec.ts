@@ -1008,3 +1008,88 @@ test("the buttons of a row show with the keyboard's focus and name the list they
   )
   await expect(remove).toBeFocused()
 })
+
+/**
+ * Reads where the catalogue's count stands from its heading's box.
+ *
+ * @param page - The page with the catalogue open.
+ * @returns The distances in px, rounded, from the heading's end, start, top and bottom to the count's start and top.
+ */
+async function countPlaceOf(page: Page): Promise<{
+  fromHeadingEnd: number
+  fromHeadingStart: number
+  fromHeadingTop: number
+  fromHeadingBottom: number
+}> {
+  return page.evaluate(() => {
+    const heading = document.querySelector('h1')?.getBoundingClientRect()
+    const count = document
+      .querySelector('[role="status"]')
+      ?.getBoundingClientRect()
+    return {
+      fromHeadingEnd: Math.round((count?.left ?? 0) - (heading?.right ?? 0)),
+      fromHeadingStart: Math.round((count?.left ?? 0) - (heading?.left ?? 0)),
+      fromHeadingTop: Math.round((count?.top ?? 0) - (heading?.top ?? 0)),
+      fromHeadingBottom: Math.round((count?.top ?? 0) - (heading?.bottom ?? 0)),
+    }
+  })
+}
+
+// A tablet, the stage's laptop window and a laptop
+for (const width of [768, 936, 1280]) {
+  // protects=the count of the catalogue follows its heading 16px after it, its 20px line in the middle of the heading's 28px (pr563-dr-107, pr563-wd-105, pr563-mi-106); fails_when=the room held for the press sentence is pushed to the end of the row and the count's words float in its middle, 528px from the heading at 1280; no_claim=the press sentence, whose room press-keeps-place.spec.ts holds
+  test(`the catalogue's count stands 16px after its heading at ${String(width)} px`, async ({
+    page,
+  }) => {
+    // Arrange
+    await page.setViewportSize({ width, height: 720 })
+    await openSpecimen(page, CATALOGUE)
+
+    // Act
+    const place = await countPlaceOf(page)
+
+    // Assert
+    await expect(page.getByRole('status')).toHaveText('112 connectors')
+    expect(place.fromHeadingEnd).toBe(16)
+    expect(place.fromHeadingTop).toBe(4)
+  })
+}
+
+// The stage's phone window and a phone
+for (const width of [342, 390]) {
+  // protects=on a phone the count of the catalogue stands right under its heading, at its start; fails_when=the count leaves the heading's start or a gap opens between them; no_claim=the wider windows, where the count stands beside the heading
+  test(`the catalogue's count stands right under its heading at ${String(width)} px`, async ({
+    page,
+  }) => {
+    // Arrange
+    await page.setViewportSize({ width, height: 720 })
+    await openSpecimen(page, CATALOGUE)
+
+    // Act
+    const place = await countPlaceOf(page)
+
+    // Assert
+    await expect(page.getByRole('status')).toHaveText('112 connectors')
+    expect(place.fromHeadingStart).toBe(0)
+    expect(place.fromHeadingBottom).toBe(4)
+  })
+}
+
+// protects=a search that empties the catalogue leaves the count alone in its status, with no press of a card the list no longer shows (pr563-dr-108); fails_when=the status still says "0 connectors. Pressed Birch Funnel; its page would open here."; no_claim=Clear search, which another test presses
+test('a search that empties the catalogue after a press of a card leaves the status counting 0 connectors and nothing else', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 390, height: 844 })
+  await openSpecimen(page, CATALOGUE)
+  await page.getByRole('button', { name: 'Birch Funnel' }).click()
+  await expect(page.getByRole('status')).toHaveText(
+    '112 connectors. Pressed Birch Funnel; its page would open here.',
+  )
+
+  // Act
+  await page.getByRole('searchbox', { name: 'Search connectors' }).fill('zzzz')
+
+  // Assert
+  await expect(page.getByRole('status')).toHaveText('0 connectors')
+})

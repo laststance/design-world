@@ -1333,7 +1333,12 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   edit's Save and Cancel stand beside the input at every width, a check and a cross on a phone that name themselves in
   words to assistive technology, so that the open value is as tall as the read view and the hint under it stays). A part
   that changes after it opens keeps its height: the launcher's answer takes the place of the line under its heading, so
-  that a chosen question stays under the pointer. Test: `tests/site/held-room.spec.ts`, at 342, 390, 768 and 1280px.
+  that a chosen question stays under the pointer. Held room never parts words from what they belong to: a line whose
+  room is wider than its words at rest starts where they start, beside what it speaks of, and the room stretches after
+  them. The catalogue's count stood at the end of a `justify-between` title row in a box held for its longest press
+  sentence, so "112 connectors" floated 528px from "Connectors" at 1280px (`pr563-dr-107`, `pr563-wd-105`,
+  `pr563-mi-106`); it follows the heading 16px after it now, and stands right under it on a phone. Test:
+  `tests/site/held-room.spec.ts`, at 342, 390, 768 and 1280px, and the count in `tests/site/found-layout.spec.ts`.
 - **A line that a press writes, and a row that a press moves, keep their room from the start** (the review of #266 and
   #218, `pr266-mi-1`, `pr266-mi-2`). A status line that is empty at rest and takes a sentence at the first press, an error
   line that appears under a box, and a row that leaves one list for another (a workspace to the trash and back) all push
@@ -1346,6 +1351,11 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   dashed, and the trash holds the room of four rows (`PLACE_CLASS`, `TRASH_CLASS`, `specimens/toast/undo-class-names.ts`).
   The sentences are
   read from the model, never typed a second time.
+  A sentence built from a count and a name keeps a copy for each name at the widest count (figures of one width,
+  `tabular-nums`, only narrow with fewer digits): one guessed sentence is no reserve. The catalogue's status kept "32
+  connectors. Pressed Juniper Terminal; ...", and a press of Amber Counter wrote a second line at 768px and pushed the
+  grid 12px down (`pr563-mi-107`; `widestStatuses` in `specimens/card-grid/catalogue-model.ts`, and all 24 cards of a
+  page pressed in `tests/site/press-keeps-place.spec.ts`).
   What a reader types into the line is the one thing that cannot be reserved. The States key, and the
   button that was pressed, are measured against the page's heading before and after every press, at 342, 390, 768 and
   1280px: `tests/site/press-keeps-place.spec.ts`.
@@ -1635,13 +1645,16 @@ top: Npx` where it stood lower), or is a block of its own (`flex w-fit`, `block 
     drawing inside the container, which computes to pixels and inherits; the rest of the drawing takes shares of it
     (`calc(var(--u) * 3)`). Forty-nine `cqw` in eight containers took a third of a second to lay out on one machine and
     a second on another, and the page was not ready for two (`specimens/top-shelf/home-screen-band.html`).
-  - A percentage padding or margin that a still reads resolves against a width that no content sizes: its box's
-    container takes its width from the window alone (a length, or a track of fixed lengths), so that every pass of the
-    layout gives it the same width. In a track that its content sizes, Chromium on the runner now and then gave
-    `getComputedStyle` the padding of an earlier pass, 56.25% of 62px for 56.25% of 157px, once in 25 to 160 loads under
-    load (#384); a container query length in its place ran a padding that only looked like the percentage the page is
-    about (#498). Proof: `specimens/aspect-ratio-box/states.test.ts`, and 200 loads under a CPU slowed one to eight
-    times in `tests/site/aspect-ratio-box.spec.ts`.
+  - A percentage padding or margin that a still reads resolves against a width that no min-content pass of the layout
+    lays out: a box above it takes inline-size containment (`container-type: inline-size`), so that the intrinsic sizes
+    its ancestors' `auto` tracks ask for never lay out what is inside it, and its own tracks may follow its card.
+    Chromium on the runner now and then gave `getComputedStyle` the padding of such a pass, 56.25% of 62.39px (the
+    min-content of the caption `padding-top: 56.25%`, "padding-" before its break) for 56.25% of 157px, once in 25 to 160
+    loads under load (#384). A container query length in its place ran a padding that only looked like the percentage the
+    page is about (#498), and fixed widths in its place left the old way's boxes 104px wide in a card of 260 to 318px, a
+    third of it empty and both code captions broken over two lines (`pr563-dr-105`, `pr563-mi-105`). Proof:
+    `specimens/aspect-ratio-box/states.test.ts`, and in `tests/site/aspect-ratio-box.spec.ts` 200 loads under a CPU
+    slowed one to eight times and the boxes filling their card at 342, 390, 768 and 1280px.
 - **A page arrives at rest, and `?state=open` is what a reader's actions make** (the review of #245 and #356, `pr245-mi-101`,
   `pr245-dr-102`, `pr220-wd-101`, `pr356-mi-101`, `pr356-dr-101`, `pr356-vl-101`). An open state that a reader's own
   actions would make takes the page away from the reader: the save bar stood raised over a name already typed over

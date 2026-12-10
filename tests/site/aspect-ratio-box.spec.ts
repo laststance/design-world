@@ -65,3 +65,65 @@ for (const rate of CPU_RATES) {
     },
   )
 }
+
+/** The windows the old way's boxes must fill their card in, with how many stand side by side there. */
+const FILL_CASES = [
+  { widthPx: 342, columns: 1 },
+  { widthPx: 390, columns: 1 },
+  { widthPx: 768, columns: 1 },
+  { widthPx: 1280, columns: 2 },
+] as const
+
+// One window after the other
+for (const { widthPx, columns } of FILL_CASES) {
+  // protects=the old way's two boxes reach from one edge of their card to the other, and each code caption stands on one line (pr563-dr-105, pr563-mi-105); fails_when=the boxes keep a fixed 104px in a card of 260 to 318px and "padding-top: 56.25%" and "aspect-ratio: 16 / 9" break after their colon; no_claim=the 200 loads above, which hold the padding's read
+  test(`the old way's two boxes fill their card, ${columns === 1 ? 'one over the other' : 'side by side'}, with each code caption on one line at ${String(widthPx)} px`, async ({
+    page,
+  }) => {
+    // Arrange
+    await page.setViewportSize({ width: widthPx, height: 900 })
+    await page.goto('/specimens/aspect-ratio-box--states')
+    await expect(page.locator('html')).toHaveAttribute(
+      'data-specimen-ready',
+      '',
+    )
+
+    // Act
+    const read = await page.locator('.hack-twin').evaluate((row) => {
+      const card = row.closest('.cell')
+      // A row outside its card is a fault of the page
+      if (card === null) {
+        throw new Error('The old way has no card.')
+      }
+      const cardStyle = getComputedStyle(card)
+      const cardBox = card.getBoundingClientRect()
+      const contentLeft =
+        cardBox.left +
+        parseFloat(cardStyle.borderLeftWidth) +
+        parseFloat(cardStyle.paddingLeft)
+      const contentRight =
+        cardBox.right -
+        parseFloat(cardStyle.borderRightWidth) -
+        parseFloat(cardStyle.paddingRight)
+      const boxes = [...row.querySelectorAll('.hack, .modern')].map((box) =>
+        box.getBoundingClientRect(),
+      )
+      const tops = new Set(boxes.map((box) => Math.round(box.top)))
+      return {
+        startGap: Math.round(
+          Math.min(...boxes.map((box) => box.left)) - contentLeft,
+        ),
+        endGap: Math.round(
+          contentRight - Math.max(...boxes.map((box) => box.right)),
+        ),
+        columns: boxes.length + 1 - tops.size,
+        lines: [...row.querySelectorAll('figcaption code')].map(
+          (code) => code.getClientRects().length,
+        ),
+      }
+    })
+
+    // Assert
+    expect(read).toEqual({ startGap: 0, endGap: 0, columns, lines: [1, 1] })
+  })
+}

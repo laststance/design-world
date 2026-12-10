@@ -2,11 +2,14 @@ import { expect, test } from 'vitest'
 
 import {
   catalogueReducer,
+  catalogueStatus,
   CONNECTORS,
   filterConnectors,
   initialCatalogueState,
   pageCountOf,
   pageOf,
+  statusOf,
+  widestStatuses,
 } from './catalogue-model.ts'
 
 test('holds 112 connectors that fill five pages of twenty-four', () => {
@@ -72,7 +75,7 @@ test('finds nothing for words no connector holds and still counts one page', () 
 
 test('goes back to the first page when the category or the search changes', () => {
   // Arrange
-  const onThird = { categoryId: 'all', query: '', page: 3 }
+  const onThird = { categoryId: 'all', query: '', page: 3, pressedId: null }
 
   // Act
   const byCategory = catalogueReducer(onThird, {
@@ -98,4 +101,81 @@ test('stops stepping at the first and the last page', () => {
   // Assert
   expect(before.page).toBe(1)
   expect(after.page).toBe(5)
+})
+
+test('the status names the pressed card, and forgets it when a category, a search or a step changes the cards on screen', () => {
+  // Arrange
+  const pressed = catalogueReducer(initialCatalogueState(), {
+    type: 'press',
+    id: 'analytics-2',
+  })
+
+  // Act
+  const byCategory = catalogueReducer(pressed, {
+    type: 'category',
+    id: 'design',
+  })
+  const bySearch = catalogueReducer(pressed, { type: 'search', query: 'zzzz' })
+  const byStep = catalogueReducer(pressed, { type: 'step', by: 1 })
+
+  // Assert
+  expect(catalogueStatus(pressed)).toBe(
+    '112 connectors. Pressed Birch Funnel; its page would open here.',
+  )
+  expect(catalogueStatus(byCategory)).toBe('14 connectors')
+  expect(catalogueStatus(bySearch)).toBe('0 connectors')
+  expect(catalogueStatus(byStep)).toBe('112 connectors')
+})
+
+test('a step past the first page keeps the pressed card, whose page is still on screen', () => {
+  // Arrange
+  const pressed = catalogueReducer(initialCatalogueState(), {
+    type: 'press',
+    id: 'analytics-2',
+  })
+
+  // Act
+  const pastFirst = catalogueReducer(pressed, { type: 'step', by: -1 })
+
+  // Assert
+  expect(pastFirst.page).toBe(1)
+  expect(catalogueStatus(pastFirst)).toBe(
+    '112 connectors. Pressed Birch Funnel; its page would open here.',
+  )
+})
+
+test('the status counts one connector in the singular and a press after the count', () => {
+  // Arrange
+  const one = 1
+
+  // Act
+  const counted = statusOf(one, null)
+  const pressed = statusOf(one, 'Kiln Vault')
+
+  // Assert
+  expect(counted).toBe('1 connector')
+  expect(pressed).toBe(
+    '1 connector. Pressed Kiln Vault; its page would open here.',
+  )
+})
+
+test('the status keeps the room of a press of each of the 112 cards at the count of the whole catalogue', () => {
+  // Arrange
+  const widest = widestStatuses()
+
+  // Act
+  const names = widest.map((sentence) =>
+    sentence.replace(
+      /^112 connectors\. Pressed (.+); its page would open here\.$/u,
+      '$1',
+    ),
+  )
+
+  // Assert
+  expect(widest).toHaveLength(112)
+  expect(new Set(widest).size).toBe(112)
+  expect(names).toEqual(CONNECTORS.map((item) => item.title))
+  expect(widest).toContain(
+    '112 connectors. Pressed Juniper Terminal; its page would open here.',
+  )
 })
