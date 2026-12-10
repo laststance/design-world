@@ -5,14 +5,18 @@ import type { NamedState } from '../shared/StateKeyList.tsx'
 import {
   RULE_LIST_CLASS,
   SAMPLE_BOX_CLASS,
-  SAMPLE_BOX_INVALID_CLASS,
-  SAMPLE_DOT_PITCH_PX,
-  SAMPLE_DOTS_CLASS,
   SAMPLE_EYE_CLASS,
 } from './class-names.ts'
 import { EyeIcon } from './EyeIcon.tsx'
 import { metRules, ruleStatuses } from './password-rules.ts'
 import { RuleRows } from './RuleRows.tsx'
+
+/**
+ * The character a masked box shows for each character of its value: the bullet the browsers draw in the live box, in
+ * the box's own face (Albert Sans at 14px, 6.2px apart and about 3.5px across in Chromium, Firefox and WebKit alike), so
+ * that a pinned mask is the live one.
+ */
+const MASK_CHARACTER = '\u2022'
 
 /** What {@link PasswordSample} draws. */
 interface PasswordSampleProps {
@@ -25,8 +29,8 @@ interface PasswordSampleProps {
 }
 
 /**
- * What stands in a pinned box: a word for an empty box, one dot for each character of a masked one and the characters
- * of a revealed one.
+ * What stands in a pinned box: a word for an empty box, one bullet for each character of a masked one and the
+ * characters of a revealed one.
  *
  * @param props - The value and whether it shows.
  * @returns The part of the box that holds the value.
@@ -48,15 +52,11 @@ function SampleValue({
   if (isRevealed === true) {
     return <span>{value}</span>
   }
-  // A masked box shows one dot for each character, so that the dots and the length rule tell the same count
+  // A masked box shows one bullet for each character, so that the dots and the length rule tell the same count
   return (
-    <span
-      aria-hidden="true"
-      className={SAMPLE_DOTS_CLASS}
-      style={{
-        width: `${String(Array.from(value).length * SAMPLE_DOT_PITCH_PX)}px`,
-      }}
-    />
+    <span aria-hidden="true">
+      {MASK_CHARACTER.repeat(Array.from(value).length)}
+    </span>
   )
 }
 
@@ -83,9 +83,7 @@ function PasswordSample({
   const hasFailure = Object.values(statuses).includes('failed')
   return (
     <div className="grid gap-2">
-      <div
-        className={`${SAMPLE_BOX_CLASS} ${hasFailure ? SAMPLE_BOX_INVALID_CLASS : ''}`}
-      >
+      <div className={SAMPLE_BOX_CLASS[hasFailure ? 'failed' : 'rest']}>
         <SampleValue isRevealed={isRevealed} value={value} />
         <span aria-hidden="true" className={SAMPLE_EYE_CLASS}>
           <EyeIcon className="size-6" isStruck={!isRevealed} />

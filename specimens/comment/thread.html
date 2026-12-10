@@ -882,13 +882,16 @@
     filter: brightness(0.82);
   }
 
-  /* Fold (DESIGN.md, "Motion and place in a specimen"): a <details> folds on a grid track over 200ms, one step under reduce, with room for focus rings. */
+  /* Fold (DESIGN.md, "Motion and place in a specimen"): a <details> folds on a grid track over 200ms, one step under reduce, with room for focus rings once it stands open.
+     While it moves, its body is clipped at the foot of the box, so that no line of it is drawn outside the box. */
   details::details-content {
     display: grid;
-    grid-template-rows: 0fr;
+    grid-template-rows: minmax(0, 0fr);
+    overflow: clip;
   }
   details[open]::details-content {
-    grid-template-rows: 1fr;
+    grid-template-rows: minmax(0, 1fr);
+    overflow: visible;
   }
   details > :not(summary) {
     min-height: 0;
@@ -900,6 +903,12 @@
       transition:
         grid-template-rows 200ms ease-out,
         content-visibility 200ms allow-discrete;
+    }
+    details[open]::details-content {
+      transition:
+        grid-template-rows 200ms ease-out,
+        content-visibility 200ms allow-discrete,
+        overflow 200ms step-end allow-discrete;
     }
   }
 </style>

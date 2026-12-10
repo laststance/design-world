@@ -31,8 +31,10 @@ const DIALOG_CLOSE_CLASS =
  * purpose (the necessary one fixed on, the others off until the reader turns them on, each with a list of its
  * cookies behind a disclosure), and Save at its foot, so that a reader can finish from either end. The bulk buttons
  * answer at once; Save stores the switches as they stand. Escape and the round close button leave the answer as it
- * was. It stands under the sample bar ({@link useDialogPlace}), so that the line that says what an answer costs stays
- * clear while the reader chooses.
+ * was. Closed back to the first layer, it gives the focus back to the control that opened it; closed with no layer left,
+ * it gives back nothing, and the page hands the focus to "Cookie settings" ({@link useNoticeFocus}). It stands under
+ * the sample bar ({@link useDialogPlace}), so that the line that says what an answer costs stays clear while the reader
+ * chooses.
  *
  * The specimen shell draws it for the variants that open it from their first layer (Customise, More options, Manage
  * cookies) and for the variant that is this dialog itself.
@@ -67,11 +69,9 @@ export function PreferenceDialog({
           className={DIALOG_POPUP_CLASS}
           data-covers-by-design="the variant is the cookie notice as a preference dialog, and its open card lies over the page it asks about"
           data-specimen-overlay=""
-          finalFocus={() =>
-            // Back to the first layer, the focus returns to the control that opened this one; an answer ends both, and
-            // the focus goes to "Cookie settings"
-            isFirstLayerShown(state) ? true : consent.settingsRef.current
-          }
+          // Back to the first layer, the focus returns to the control that opened this one; once no layer shows, the page
+          // hands the focus to "Cookie settings" in the commit that closed the dialog
+          finalFocus={isFirstLayerShown(state)}
           style={place}
         >
           <div className={DIALOG_BODY_CLASS}>

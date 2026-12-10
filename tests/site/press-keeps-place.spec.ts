@@ -276,3 +276,60 @@ for (const widthPx of [342, 390, 768]) {
     )
   })
 }
+
+/**
+ * Reads where the catalogue's search field and its grid start, from the page's first heading, so that a scroll of the
+ * page or of the grid does not count as a move.
+ *
+ * @param page - The page that has the catalogue open.
+ * @returns The two distances in px, rounded.
+ */
+async function catalogueTopsOf(
+  page: Page,
+): Promise<{ search: number; grid: number }> {
+  return page.evaluate(() => {
+    const heading = document.querySelector('h1')
+    const search = document.querySelector('input[type="search"]')
+    const grid = document.querySelector('[aria-label="Connector results"]')
+    // A page without its heading, its search or its grid is a fault of the page
+    if (heading === null || search === null || grid === null) {
+      throw new Error('The page has no heading, no search or no grid.')
+    }
+    const headingTop = heading.getBoundingClientRect().top
+    return {
+      search: Math.round(search.getBoundingClientRect().top - headingTop),
+      grid: Math.round(grid.getBoundingClientRect().top - headingTop),
+    }
+  })
+}
+
+// Each window gets a test of its own
+for (const widthPx of WIDTHS_PX) {
+  // protects=a press of any card of the catalogue names it in the status beside the heading and moves neither the search field nor the grid, whatever the length of its name (pr563-mi-107); fails_when=the status keeps the room of one guessed sentence and a long name (Amber Counter at 768px) writes a second line that pushes the grid 12px down; no_claim=the scroll of the grid that brings a card into view before the press
+  test(`card-grid--catalogue-with-category-rail at ${String(widthPx)}px: no press of a card moves the search field or the grid`, async ({
+    page,
+  }) => {
+    // Arrange
+    await openSpecimen(page, 'card-grid--catalogue-with-category-rail', widthPx)
+    const restTops = await catalogueTopsOf(page)
+    const cards = page
+      .getByRole('region', { name: 'Connector results' })
+      .getByRole('button')
+    const cardCount = await cards.count()
+
+    // Act
+    const tops: { search: number; grid: number }[] = []
+    // Every card of the first page, one press after the other
+    for (let index = 0; index < cardCount; index += 1) {
+      await cards.nth(index).click()
+      tops.push(await catalogueTopsOf(page))
+    }
+
+    // Assert
+    expect(cardCount).toBe(24)
+    await expect(page.getByRole('status')).toHaveText(
+      '112 connectors. Pressed Moss Inbox; its page would open here.',
+    )
+    expect(tops).toEqual(Array.from({ length: 24 }, () => restTops))
+  })
+}

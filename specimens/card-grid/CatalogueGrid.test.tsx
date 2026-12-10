@@ -138,3 +138,59 @@ test('says when nothing matches the typed words and offers to clear the search',
     '112 connectors',
   )
 })
+
+test('a press of a card names it in the status, beside the count', async () => {
+  // Arrange
+  const card = find('button', 'Birch Funnel')
+
+  // Act
+  await press(card)
+
+  // Assert
+  expect(container.querySelector('[role="status"]')?.textContent).toBe(
+    '112 connectors. Pressed Birch Funnel; its page would open here.',
+  )
+})
+
+test('a search that empties the list leaves the count alone in the status, with no press the list no longer shows', async () => {
+  // Arrange
+  await press(find('button', 'Birch Funnel'))
+  const field = container.querySelector<HTMLInputElement>(
+    'input[type="search"]',
+  )
+  const setter = Object.getOwnPropertyDescriptor(
+    HTMLInputElement.prototype,
+    'value',
+  )?.set
+
+  // Act
+  await act(async () => {
+    setter?.call(field, 'zzzz')
+    field?.dispatchEvent(new Event('input', { bubbles: true }))
+  })
+
+  // Assert
+  expect(container.querySelector('[role="status"]')?.textContent).toBe(
+    '0 connectors',
+  )
+})
+
+test('the status keeps an invisible copy of the press of each of the 112 cards, so that no press makes it taller', () => {
+  // Arrange
+  const status = container.querySelector('[role="status"]')
+
+  // Act
+  const reserve = Array.from(
+    status?.parentElement?.querySelectorAll<HTMLElement>('[data-sentence]') ??
+      [],
+  )
+
+  // Assert
+  expect(reserve).toHaveLength(112)
+  expect(
+    reserve.every((copy) => copy.getAttribute('aria-hidden') === 'true'),
+  ).toBe(true)
+  expect(reserve.map((copy) => copy.dataset.sentence)).toContain(
+    '112 connectors. Pressed Amber Counter; its page would open here.',
+  )
+})

@@ -51,19 +51,20 @@ test('the old way box runs the percentage padding that its caption and its note 
   )
 })
 
-test('the old way pages take their width from the window alone, so the percentage resolves against one width in every pass of the layout', () => {
+test('the old way pages fill their card in a row that no min-content pass of the layout lays out, so the percentage resolves against one width', () => {
   // Arrange
   const markup = markupOfStates()
 
   // Act
-  const narrow = declarationsOf(markup, '.sp .hack-twin')
-  const wide = declarationsOf(markup, '    .sp .hack-twin')
+  const row = declarationsOf(markup, '.sp .hack-twin')
   const page = declarationsOf(markup, '.sp .mini')
 
   // Assert
-  expect(narrow).toEqual(['grid-template-columns: repeat(2, 6.5rem)'])
-  expect(wide).toEqual(['grid-template-columns: repeat(2, 9.8125rem)'])
+  expect(row).toEqual([
+    'container-type: inline-size',
+    'grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.75rem), 1fr))',
+  ])
   expect(page).toContain('grid-template-columns: minmax(0, 1fr)')
-  expect(markup).toContain('@media (min-width: 49rem) {\n    .sp .hack-twin {')
+  expect(markup).not.toContain('@media (min-width: 49rem)')
   expect(markup).toContain('<div class="twin hack-twin">')
 })

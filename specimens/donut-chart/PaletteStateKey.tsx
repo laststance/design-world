@@ -77,11 +77,9 @@ const NAMED_STATES: readonly NamedState[] = [
     sample: (
       <div className="grid gap-2">
         <span className={SAMPLE_TRIGGER_CLASS}>
-          <span className="flex items-center justify-between gap-2">
-            Palette: Green
-            <ChevronDownIcon />
-          </span>
+          Palette: Green
           <Swatches colours={swatchesOf('green', SEGMENTS.length)} />
+          <ChevronDownIcon />
         </span>
         <p className={NOTE_CLASS}>
           {paletteSentence('green', SEGMENTS.length)}

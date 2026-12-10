@@ -67,17 +67,26 @@ export const LEGEND_SHARE_CLASS = 'text-right text-neutral-300 tabular-nums'
 export const NOTE_CLASS = 'min-h-5 text-sm text-neutral-200'
 
 /**
- * The palette button: 40 px with a mouse, 44 px under a finger. On a phone it stands on its own row under the title, at the
- * middle: a modal menu cuts a hole in its backdrop where the button is, and the check that axe makes for an open modal
- * (`isModalOpen`) reads five points of the window (an eighth in from each corner, and the middle); a button that covers one
- * of them takes the backdrop out of that stack, and the focus guards of the menu, which are `aria-hidden` and focusable
- * by design, are then reported (`aria-hidden-focus`).
+ * The palette button's look at rest, which the live button and the key's "Menu closed" sample share: one row of the
+ * words, the ramp and the chevron, 40 px with a mouse and 44 px under a finger.
  */
-export const TRIGGER_CLASS =
-  'inline-flex h-10 any-pointer-coarse:h-11 min-w-44 max-[30rem]:mx-auto items-center justify-between gap-3 rounded-md border border-white/20 bg-white/5 px-3 text-sm text-neutral-100 hover:bg-white/10 active:brightness-[0.82] data-popup-open:border-white/60 data-popup-open:bg-white/15 data-popup-open:hover:bg-white/25 data-popup-open:active:bg-neutral-950 data-popup-open:active:border-white/15 data-popup-open:active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[filter,background-color]'
+const TRIGGER_LOOK_CLASS =
+  'inline-flex h-10 any-pointer-coarse:h-11 min-w-44 items-center justify-between gap-3 rounded-md border border-white/20 bg-white/5 px-3 text-sm text-neutral-100'
 
-/** The menu's popup: the shared menu surface, 15 rem wide, as tall as the window leaves room for. */
-export const POPUP_CLASS = `${MENU_POPUP_CLASS} w-60 max-h-[min(30rem,var(--available-height))] overflow-y-auto rounded-[14px]!`
+/**
+ * The palette button. On a phone it stands on its own row under the title, at the middle: a modal menu cuts a hole in
+ * its backdrop where the button is, and the check that axe makes for an open modal (`isModalOpen`) reads five points of
+ * the window (an eighth in from each corner, and the middle); a button that covers one of them takes the backdrop out of
+ * that stack, and the focus guards of the menu, which are `aria-hidden` and focusable by design, are then reported
+ * (`aria-hidden-focus`).
+ */
+export const TRIGGER_CLASS = `${TRIGGER_LOOK_CLASS} max-[30rem]:mx-auto hover:bg-white/10 active:brightness-[0.82] data-popup-open:border-white/60 data-popup-open:bg-white/15 data-popup-open:hover:bg-white/25 data-popup-open:active:bg-neutral-950 data-popup-open:active:border-white/15 data-popup-open:active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-[filter,background-color]`
+
+/**
+ * The menu's popup: the shared menu surface, 15 rem wide, as tall as its eleven rows wherever the window leaves room for
+ * them, and scrolling only where it does not. A cap of 30 rem cut the last row in half on a phone that had room to spare.
+ */
+export const POPUP_CLASS = `${MENU_POPUP_CLASS} w-60 max-h-(--available-height) overflow-y-auto rounded-[14px]!`
 
 /** The ramp of a menu row: five swatches at the row's right end. */
 export const SWATCHES_CLASS = 'ml-auto flex shrink-0 gap-0.5'
@@ -105,6 +114,8 @@ export const SAMPLE_ROW_ON_CLASS = `${SAMPLE_ROW_BASE_CLASS} bg-white/10 text-wh
 export const SAMPLE_MENU_CLASS =
   'rounded-[14px] border border-white/10 bg-neutral-900 p-1 shadow-[0_16px_48px_rgb(0_0_0/0.55)]'
 
-/** A sample palette button of the key. */
-export const SAMPLE_TRIGGER_CLASS =
-  'inline-flex flex-col gap-2 rounded-md border border-white/20 bg-white/5 px-3 py-2 text-sm whitespace-nowrap text-neutral-100'
+/**
+ * A sample palette button of the key: the live button's look at rest, as wide as its words, its ramp and its chevron, at
+ * the start of its cell (a grid would stretch it across the whole cell).
+ */
+export const SAMPLE_TRIGGER_CLASS = `${TRIGGER_LOOK_CLASS} justify-self-start whitespace-nowrap`

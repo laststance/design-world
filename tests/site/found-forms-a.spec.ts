@@ -524,6 +524,76 @@ test.describe('the password rule checklist', () => {
     expect(found).toEqual([])
   })
 
+  test('the key\'s "Left with a failure" box draws the rose edge of the live box that failed, and "All met" the white of the live box at rest', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await openSpecimen(page, PASSWORD_PAGE)
+    const box = page.locator('input').first()
+    const restEdge = await box.evaluate(
+      (element) => getComputedStyle(element).borderTopColor,
+    )
+    await box.fill('alder')
+    await box.blur()
+    await expect(box).toHaveAttribute('aria-invalid', 'true')
+    const failedEdge = await box.evaluate(
+      (element) => getComputedStyle(element).borderTopColor,
+    )
+
+    // Act
+    const sampleEdges = await page
+      .locator('li')
+      .filter({ has: page.locator('h3') })
+      .evaluateAll((items) =>
+        Object.fromEntries(
+          items.map((item) => {
+            const sampleBox = item
+              .querySelector('svg')
+              ?.closest('span')?.parentElement
+            return [
+              item.querySelector('h3')?.textContent ?? '',
+              sampleBox ? getComputedStyle(sampleBox).borderTopColor : '',
+            ]
+          }),
+        ),
+      )
+
+    // Assert
+    // The failure's rose lost to the rest's white, whose rule stands later in the style sheet
+    expect(failedEdge).not.toBe(restEdge)
+    expect(sampleEdges['Left with a failure']).toBe(failedEdge)
+    expect(sampleEdges['All met']).toBe(restEdge)
+  })
+
+  test('a masked sample of the key draws its dots as the live box does: 6.2 px apart, one for each character', async ({
+    page,
+  }) => {
+    // Arrange
+    await openSpecimen(page, PASSWORD_PAGE)
+    const partlyMet = page
+      .locator('li')
+      .filter({ has: page.locator('h3', { hasText: 'Partly met' }) })
+
+    // Act
+    const mask = await partlyMet.evaluate((item) => {
+      const value = item
+        .querySelector('svg')
+        ?.closest('span')
+        ?.parentElement?.querySelector('span')
+      const text = value?.textContent ?? ''
+      return {
+        dots: Array.from(text).length,
+        pitch: (value?.getBoundingClientRect().width ?? 0) / text.length,
+      }
+    })
+
+    // Assert
+    // The samples drew dots 12 px apart and 6 px wide, twice the live box's
+    expect(mask.dots).toBe(5)
+    expect(mask.pitch).toBeCloseTo(6.2, 1)
+  })
+
   test('on a touch screen a tap on the eye shows the characters @chromium', async ({
     baseURL,
   }) => {
