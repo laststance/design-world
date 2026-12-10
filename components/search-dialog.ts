@@ -51,8 +51,8 @@ const EXAMPLES_LABEL = 'Try a description'
 const LOADING_WORDS =
   'Loading the search… On a slow connection this can take some seconds.'
 
-/** The words before a misspelled query's nearest names, in the miss state. */
-const SUGGESTION_LABEL = 'Did you mean'
+/** What the miss state offers for a misspelled query: the script writes the nearest names in place of `{query}`. */
+const SUGGESTION_WORDS = 'Did you mean "{query}"?'
 
 /** The words of the control that loads the search again after a failure. */
 const RETRY_LABEL = 'Try again'
@@ -101,8 +101,11 @@ interface SearchMiss {
    * area is open.
    */
   readonly notOpenYet: string | null
-  /** "Did you mean": the script writes in the nearest names of a misspelled query, when the search has some (#532). */
-  readonly suggestionLabel: string
+  /**
+   * `Did you mean "{query}"?`: the script writes in the nearest names of a misspelled query, when the search has some
+   * (#532), as one run of words, so that the control's name reads as it shows.
+   */
+  readonly suggestionWords: string
   /** The label over the areas; `null` when no area is published, and then no list stands under it either. */
   readonly areasLabel: string | null
   /** The live areas, in the Atlas's order. */
@@ -216,7 +219,7 @@ export function searchMiss(catalog: Catalog): SearchMiss {
         (area) => AREA_LABELS[area],
       ),
     ),
-    suggestionLabel: SUGGESTION_LABEL,
+    suggestionWords: SUGGESTION_WORDS,
     areasLabel: areas.length > 0 ? MISS_AREAS_LABEL : null,
     areas,
   }

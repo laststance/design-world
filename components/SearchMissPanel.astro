@@ -10,8 +10,8 @@
  *
  * Rendered by {@link SiteHeader} into the `miss` slot of Blume's search dialog (the site's patch of Blume gives it
  * one), once for every page. It stays hidden until a search finds nothing or fails; then Blume's script shows the part
- * marked `data-blume-search-miss-state` (writing the query into `data-blume-search-miss-query` and a suggestion into
- * `data-blume-search-suggested`) or the part marked `data-blume-search-failure`. Its words and areas come from
+ * marked `data-blume-search-miss-state` (writing the query into `data-blume-search-miss-query` and a suggestion into the words of
+ * `data-blume-search-miss-suggestion`) or the part marked `data-blume-search-failure`. Its words and areas come from
  * {@link searchMiss} and {@link searchFailure}, and only live areas are linked.
  *
  * @example
@@ -41,11 +41,10 @@ const siteJson = searchDialogSiteJson(catalog)
   <button
     class="pill miss-suggestion"
     data-blume-search-miss-suggestion
+    data-words={miss.suggestionWords}
     hidden
     type="button"
-  >
-    {miss.suggestionLabel} "<span data-blume-search-suggested></span>"?
-  </button>
+  ></button>
   {miss.areasLabel !== null && (
     <>
       <p class="miss-label">{miss.areasLabel}</p>

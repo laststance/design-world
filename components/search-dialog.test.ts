@@ -216,7 +216,7 @@ test('the miss state says how many results there were, what to try, and links ea
       'Nothing in the Atlas is described with these words yet. Try other words, or browse instead.',
     notOpenYet:
       'The Patterns, Interactions, Layout, Typography, Colour, Motion, Effects, Styles, Pages, UX, Accessibility, Devices and Systems areas are not open yet.',
-    suggestionLabel: 'Did you mean',
+    suggestionWords: 'Did you mean "{query}"?',
     areasLabel: 'Browse by area',
     areas: [
       {
@@ -246,7 +246,7 @@ test('the miss state sends the reader to no area while the site has no entry: it
       'Nothing in the Atlas is described with these words yet. Try other words.',
     notOpenYet:
       'The Components, Patterns, Interactions, Layout, Typography, Colour, Motion, Effects, Styles, Pages, UX, Accessibility, Devices and Systems areas are not open yet.',
-    suggestionLabel: 'Did you mean',
+    suggestionWords: 'Did you mean "{query}"?',
     areasLabel: null,
     areas: [],
   })

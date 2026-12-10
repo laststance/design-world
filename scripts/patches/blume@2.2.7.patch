@@ -758,7 +758,7 @@ index f82d4b4434b0c405de38a0fa8c196df787fd3340..6d9fe9c8a6c604391a8d54cb8a69e671
  </style>
  
 diff --git a/src/components/layout/Search.astro b/src/components/layout/Search.astro
-index a95c8951b0a961b6f23750ce7c8ef578298c499d..42cd7592b046e36a6282031de5022604e6b35db3 100644
+index a95c8951b0a961b6f23750ce7c8ef578298c499d..0e7976883a384eaccfc0e3c3ea3e15c1f272a4f3 100644
 --- a/src/components/layout/Search.astro
 +++ b/src/components/layout/Search.astro
 @@ -138,12 +138,36 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
@@ -1296,14 +1296,14 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..42cd7592b046e36a6282031de5022604
 +        const offer = this.miss.querySelector<HTMLElement>(
 +          "[data-blume-search-miss-suggestion]"
 +        );
-+        // A suggestion is written into its offer and shown; none hides the offer
++        // A suggestion is written into the offer's words (`data-words`, "{query}" standing for it) and shown; none hides
++        // the offer. One run of words, so that the control's name reads as it shows.
 +        if (offer) {
 +          offer.dataset.query = suggestion ?? "";
-+          for (const echo of offer.querySelectorAll(
-+            "[data-blume-search-suggested]"
-+          )) {
-+            echo.textContent = suggestion ?? "";
-+          }
++          offer.textContent = (offer.dataset.words ?? "{query}").replace(
++            "{query}",
++            () => suggestion ?? ""
++          );
 +          offer.hidden = !suggestion;
 +        }
 +        this.showPanel("[data-blume-search-miss-state]");

@@ -332,7 +332,12 @@ A reference site about interface design for developers who build UI with a codin
   `SearchMissPanel.astro`) and draws the dialog in `components/search-dialog.css` (`DESIGN.md`, "Search"). An upgrade
   of Blume needs the additions made anew; `scripts/blume-search-patch.test.ts`, `lib/blume-search.test.ts`,
   `blume-internals.test.ts` and `tests/site/search-dialog.spec.ts` fail without them. A new list of links in the dialog
-  asks `isLive`, as every list does.
+  asks `isLive`, as every list does. Since #485, #536 and #639 (2026-12-11) the dialog also reads from the `miss` slot
+  (`SearchMissPanel.astro`, since `SiteHeader.astro` gives no other) a failure part with "Try again", the "Did you mean"
+  of a misspelt query and a JSON script (`data-blume-search-site`: its words while the search loads, three examples
+  before typing, the link that ends every list); its message line is a status that stays in the page; Enter opens a row
+  only from the field or a row; and the client and the index start on the hover or the focus of the search button,
+  while the meaning file waits for the dialog to open (`blume:search-opened` in `orama.ts`).
 - The home page, the Atlas index and every area index carry `search: boost: 0.5` in their frontmatter, so that a
   question lands on an entry and not on a list of entries (`list-pages-search.test.ts` fails on one without it). A
   new area's index page takes the same two lines.
