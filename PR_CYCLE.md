@@ -17,7 +17,7 @@ owner (`PRODUCT_GOAL.md`).
 
 Production is this project's staging. A merge to `main` is the production deploy, and the production QA (step 5) judges
 the real site after it. Ahead of the merge, CI is the gate: a pull request merges only when every check of its CI is
-green and its diff is read, and a branch rule on `main` holds it (step 4).
+green and its diff is read, and a branch rule on `main` holds it (step 4). The rule is on since 2026-12-11 00:35 JST.
 
 Steps 1 to 3 are three skills, in this order, for every pull request. A fix for a review finding follows them too: its
 issue names the finding's id (`pr73-dr-1`) and says how the finding is closed (step 7). A pull request that is open
@@ -180,8 +180,8 @@ branch and opens the pull request. Read the file and follow it, and read each se
 3. Attach screenshots of each changed screen at 390, 768 and 1280 px (`--attach`). Attach a video for anything that
    moves: motion is judged on frames, never on one still.
 4. Wait for every check of the pull request (`gh pr checks <number>`; step 4 lists the ones the branch rule requires),
-   E2E and Walk with the rest: E2E's Chromium jobs take about a quarter of an hour once they have runners (a build of 3
-   minutes, then 30 jobs of about 12 minutes at once), longer while other pull requests' runs hold the account's 60
+   E2E and Walk with the rest: E2E's Chromium jobs take about 18 minutes once they have runners (a build of 2 to 3
+   minutes, then 36 jobs of 13 to 15 minutes at once), longer while other pull requests' runs hold the account's 60
    runners (GitHub Team, since 2026-12-10). Fix every failure. A check that fails for a reason outside your change: prove it (the same failure on
    `main`) and say so in the pull request, and name the issue that fixes it. The branch rule holds the merge until the
    check is green.
@@ -211,7 +211,7 @@ branch and opens the pull request. Read the file and follow it, and read each se
 1. Every check of the pull request's CI is green, and you have read the whole diff. A branch rule on `main` holds the
    merge until the checks below are green. It also asks for the branch to be up to date with `main` (merge
    `origin/main`, then wait for the checks again), and it lets nobody merge past it, an administrator neither (the
-   owner, 2026-12-10). A required check matches a job by its name alone, so each name below is the `name` of one job of
+   owner, 2026-12-10; on since 2026-12-11 00:35 JST). A required check matches a job by its name alone, so each name below is the `name` of one job of
    `.github/workflows/` that a pull request runs:
 
    | Required check        | Workflow        | What it is                                     |

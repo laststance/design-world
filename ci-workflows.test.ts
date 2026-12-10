@@ -876,7 +876,7 @@ test('installs no full Chromium for a job of the Chromium project, whose every l
   ).toEqual([true, true, false])
 })
 
-test("deals the end-to-end tests of each project out to its jobs one by one: the jobs of a project are numbered 1 to its total with no gap, Chromium has 30 jobs of 3 workers (they start beside a pull request's other jobs in one wave of the 60 that GitHub Team runs at once; 36 jobs of 2 workers made 15 wait for a second wave of GitHub Free's 20), Firefox 36, WebKit 40, an iPhone 32 and an iPad 28, the shard reporter is a reporter of the suite, and the limit of a job is 20 minutes", () => {
+test("deals the end-to-end tests of each project out to its jobs one by one: the jobs of a project are numbered 1 to its total with no gap, Chromium has 36 jobs of 2 workers (they start beside a pull request's other jobs within the 60 that GitHub Team runs at once, where 15 of them waited for a second wave of GitHub Free's 20), Firefox 36, WebKit 40, an iPhone 32 and an iPad 28, the shard reporter is a reporter of the suite, and the limit of a job is 20 minutes", () => {
   // Arrange
   const workflow = readWorkflow('e2e.yml')
   const jobsOfTheWorkflow = E2E_JOBS.map((name) => workflow.jobs[name])
@@ -903,7 +903,7 @@ test("deals the end-to-end tests of each project out to its jobs one by one: the
       new Set([jobsOf(project).length]),
     )
   }
-  expect(jobsOf('chromium')).toHaveLength(30)
+  expect(jobsOf('chromium')).toHaveLength(36)
   // The other four projects, scaled from their last whole run by Chromium's growth: a count that fell back would
   // have every job of the project cancelled at the limit, and a cancelled job reports nothing
   expect(jobsOf('firefox')).toHaveLength(36)
@@ -917,7 +917,7 @@ test("deals the end-to-end tests of each project out to its jobs one by one: the
   expect(existsSync('tests/site/shard-reporter.ts')).toBe(true)
 })
 
-test("starts a pull request's jobs in one wave: its 26 jobs outside E2E and E2E's 30 Chromium jobs are 56, within the 60 jobs that the account runs at once on GitHub Team (since 2026-12-10), so that no Chromium job waits for a runner that its own pull request holds", () => {
+test("counts a pull request's jobs against the 60 that the account runs at once on GitHub Team (since 2026-12-10): 26 outside E2E and E2E's 36 Chromium jobs are 62, so that two of them wait for one of the quick checks that run beside E2E's build to end, and a job added to either side shows here", () => {
   // Arrange
   const workflowsOfAPullRequest = readdirSync('.github/workflows').filter(
     (file) => runsOnPullRequestsToMain(readWorkflow(file)),
@@ -941,9 +941,9 @@ test("starts a pull request's jobs in one wave: its 26 jobs outside E2E and E2E'
 
   // Assert
   expect(jobsOutsideE2e).toBe(26)
-  expect(chromiumJobs).toBe(30)
-  // E2E's build runs before its Chromium jobs and its report after them, so they are no part of the wave
-  expect(jobsOutsideE2e + chromiumJobs).toBeLessThanOrEqual(60)
+  expect(chromiumJobs).toBe(36)
+  // E2E's build runs before its Chromium jobs and its report after them, so they are no part of the count
+  expect(jobsOutsideE2e + chromiumJobs).toBe(62)
 })
 
 /**
@@ -968,7 +968,7 @@ async function workersOfTheConfigUnder(environment: {
   }
 }
 
-test("runs 3 workers in each job of the Chromium project, where 4 failed six tests on their own time limits (#637), and half the cores in the jobs of the other four projects, which nobody has measured with more, while a developer's machine takes every core", async () => {
+test("names 2 workers in each job of the Chromium project, where 4 failed six tests on their own time limits and 3 failed one (#637), and gives half the cores, the same 2, to the jobs of the other four projects, while a developer's machine takes every core", async () => {
   // Arrange
   const jobs = readWorkflow('e2e.yml').jobs
   const workersNamedByEachJob = E2E_JOBS.map(
@@ -990,14 +990,14 @@ test("runs 3 workers in each job of the Chromium project, where 4 failed six tes
 
   // Assert
   expect(workersNamedByEachJob).toEqual([
-    '3',
+    '2',
     undefined,
     undefined,
     undefined,
     undefined,
   ])
-  // A number, not the string '3': Playwright takes a string only as a share of the cores
-  expect(workersOfEachJob).toEqual([3, '50%', '50%', '50%', '50%'])
+  // A number, not the string '2': Playwright takes a string only as a share of the cores
+  expect(workersOfEachJob).toEqual([2, '50%', '50%', '50%', '50%'])
   expect(workersOnADevelopersMachine).toBe('100%')
 })
 

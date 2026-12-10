@@ -349,8 +349,8 @@ A reference site about interface design for developers who build UI with a codin
   Chromium project) and Walk beside the quick checks, and merges only when every job of its CI is green and its diff is
   read. A branch rule on `main` holds it: the checks of the table in `PR_CYCLE.md`, step 4 (`README.md` holds the same
   table, and `ci-workflows.test.ts` holds both to the workflows' job names), the branch up to date with `main`, and no
-  bypass for an administrator. A required job renamed, added or removed changes both tables and the rule (step 4 says
-  in which order). No check is removed or weakened, and `main` must be all green when a version is tagged
+  bypass for an administrator; it is on since 2026-12-11 00:35 JST. A required job renamed, added or removed changes
+  both tables and the rule (step 4 says in which order). No check is removed or weakened, and `main` must be all green when a version is tagged
   (`pnpm qa:release`), the daily run of E2E's five projects among them.
 - Nobody answers a question in any of the three skills: take the recommended option, write the choice down, and never
   take a destructive or irreversible option on your own.
@@ -797,13 +797,13 @@ no-preference`.
   in a `build` job (named `E2E build`), then runs each project as a matrix of jobs (`fail-fast: false`, one blob report
   for each): the shard reporter (`tests/site/shard-reporter.ts`) deals the project's tests out to its jobs one by one
   (`E2E_SHARD=3/13`), and a slower build asks for more jobs of a project (raise its `total`, add its jobs), never for a
-  longer limit (20 minutes). The Chromium project runs in 30 jobs, so that they and a pull request's 26 other jobs
-  start in one wave of the 60 the account runs at once (GitHub Team since 2026-12-10; 20 under GitHub Free), each of 3
-  workers on the runner's 4 cores (`E2E_WORKERS: '3'`, which `workers` of `playwright.config.ts` reads; 4 failed six
-  tests on their own time limits, #637), and
+  longer limit (20 minutes). The Chromium project runs in 36 jobs, which start beside a pull request's 26 other jobs
+  within the 60 the account runs at once (GitHub Team since 2026-12-10; 20 under GitHub Free), each of 2
+  workers on the runner's 4 cores (`E2E_WORKERS: '2'`, which `workers` of `playwright.config.ts` reads; 4 workers
+  failed six tests on their own time limits and wall-clock windows and 3 failed one, #637), and
   installs Chromium's headless shell alone (`playwright install --only-shell`): a test never names a `channel` or runs
-  headed, which would need the full browser (`ci-workflows.test.ts`). The other four projects keep 2 workers, half the
-  cores, and their numbers of jobs until they are measured the same way (#624). README, "How the run is split", holds
+  headed, which would need the full browser (`ci-workflows.test.ts`). The other four projects take 2 workers, half the
+  cores, and keep their numbers of jobs (#624). README, "How the run is split", holds
   the measurement (issue #621). A `report` job merges the blobs into one HTML report and
   fails the run when the build or a job failed or was called off: it is the check `Report` that the branch rule of
   `main` requires for the whole workflow. The scripts clear `SITE_URL` and `VERCEL` for every build the tests
