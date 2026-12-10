@@ -1047,6 +1047,16 @@ What a specimen's rows, headings and introductions do when the window is narrow 
   `tests/site/stage-more-below.spec.ts` holds the mark against the frame's own document at 390, 768 and 1280px, the
   fade's size and its easing, the sentence (its place, its description, its one stop), and End and Home inside the
   specimen.
+- **The fade marks only what a reader can scroll to.** An app screen that a modal drawer or dialog holds back (`inert`
+  on the screen while the modal is open, `AppScreen`'s `inert`) has nothing more below: nobody scrolls it, and the
+  view's fade lay over the dialog's foot and washed out its last buttons (the review of #562, `pr562-mi-102`: in the
+  342px stage the cookie modal's Accept and the dialog of choices' Save choices stood in the fade). The stage reads the
+  `inert` of a part inside the frame's body, never the root's own, which is the stage's hold on a page the reader has not
+  entered; and it reads again whenever an `inert` attribute changes in the frame, since a modal that opens or shuts
+  changes no size (`hasMoreBelow` and `useMoreBelow` of `features/entry/stage/`). Proof:
+  `features/entry/stage/frame-scroll.test.ts`, `features/entry/stage/use-more-below.test.tsx` and
+  `tests/site/stage-more-below.spec.ts` (the cookie modal's page at 390px: no fade while the dialog is open, the fade
+  again once it is answered).
 - From the page the stage is one keyboard stop, "Operate the specimen", preceded by a "Skip the specimen" link, whose
   target (the side column) shows the focus mark when the link takes the reader there; the
   frame stays inert until the reader enters it (that button, or a press on the stage), and so does the specimen
@@ -1142,7 +1152,8 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   whole at 390, 768 and 1280px but broken in the stage's 342px). The read covers every text, a name in code and a cell of a
   table as well as a control or a link, and the text inside each folded disclosure once it is open. A token of more than 24
   characters, a word broken at a hyphen, a word the browser hyphenates (`hyphens: auto`, which marks the break) and Hangul,
-  kana and han (a line breaks between their letters) are no fault; a box whose subject is where a word breaks says so
+  kana and han (a line breaks between their letters) are no fault in a sentence (a token of code is held whole whatever
+  its length and its hyphens: the next rule); a box whose subject is where a word breaks says so
   (`data-breaks-words="<why>"` on it or on the box that holds it: the `break-all` box of `word-break`). A slash is no
   place to break a short name: Firefox breaks a path after its `/` where Chromium and WebKit do not, so a path of 24
   characters or fewer in a line of text stands whole (`span.whole`, the `code.whole` pattern below; the code blocks'
@@ -1152,6 +1163,27 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   cannot hold its longest word stands its rows as a stack, and a card too narrow for a name and its tier side by side puts
   the tier under the name by its own width (a container query: the token tree). Proof: `tests/site/specimen-fit.spec.ts`
   (`readBrokenWords`), proved on pages that are wrong in one way each.
+- **A code token stays whole on its line** (the visual reviews after the audit of version 1, `pr555-dr-101`,
+  `pr555-vl-102` and `pr548-vl-101`, #583: the job log's "checks/" over "slots.spec.ts:22:3" in Firefox and
+  "checks/slots.spec.ts:2" over "2:3" in the stage's 342px, the Wrapped state's "--" over "include-paid", the query line's
+  help "-" over "word" and "min-" over "shares:3"). A token of code is a run of characters with no space in a `code`, a
+  `pre`, a `kbd`, a `samp` or a text set in a fixed-width face (a log's lines): a path with its line number, a flag, an
+  operator of a query, a value. A reader types or copies it whole, so a line breaks between tokens and never inside one:
+  not after a slash (Firefox breaks there, Chromium and WebKit do not), not after a hyphen or a flag's two dashes (every
+  engine breaks there before a letter), not in the middle of a number. Unlike a word of a sentence, a token has no length
+  under which it may break and no hyphen at which it may. A token that holds a slash or a hyphen is marked whole:
+  `span.whole` (`white-space: nowrap`, an inline box with no box of its own, in a log's line and inside `pre-wrap` code
+  alike), or a `code` with `whitespace-nowrap` in a sentence, its line height under its line's (`HINT_CODE_CLASS` of the
+  property filter: 13px Geist Mono, `leading-none`, in a 16px line). In a line that is a flex box (a log's `.tx`) the
+  words and their tokens stand in one span, or each token would be a flex item of its own. The box gives its lines the
+  room for its longest token at 342px, the stage's width: below 40rem the job log's number column is 3.5rem and its lines
+  end 12px short, so that a 25-character reference (195px) has a line of 203px, where it had 179px with a touch screen
+  and broke. A token that no line can hold at 342px (a long address) goes in a box that scrolls, or in a box that says its
+  subject is where a word breaks (`data-breaks-words`). Proof: `tests/site/code-tokens.spec.ts` (`readBrokenCodeTokens`
+  in `tests/site/specimen-fit.ts`, which gives each broken token's width and its line's) opens the three specimens at
+  342 and 390px in a phone's window and at 342, 390, 768 and 1280px in a desktop's, in Chromium, Firefox and WebKit, and
+  is proved on a page that is wrong in one way each. The read stands on those three pages alone until the specimens it finds on the
+  others are mended (#592).
 - **A name of several words keeps them on one line** (the review of round 3: "CSS Color" over "4 method" in the colour
   gamut's mapped chip). A name whose words mean nothing apart, a standard and its level above all ("CSS Color 4"), joins
   them with no-break spaces (`&nbsp;`), in every sentence of the specimen that holds it, so that the line breaks before
@@ -1507,9 +1539,10 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   round 3, `pr242-vl-102`). Measured as `document.activeElement` after the keyboard press: `tests/site/ten-foot-ui.spec.ts`
   and `tests/site/menu-bar-extra.spec.ts`. A notice that is
   answered (a cookie notice's card, bar or dialog) hands the focus to the control that brings it back ("Cookie
-  settings"), in the commit of the answer and without scrolling the page (`useNoticeFocus`; a dialog's own
-  `finalFocus`); "Cookie settings" hands it on to the notice's first control (`data-specimen-start`), scrolled into
-  view, and a mouse answer draws no ring on the control it lands on. Measured in each of the nine cookie variants, with and without
+  settings"), in the commit of the answer and without scrolling the page (`useNoticeFocus`, which `ConsentPage` calls
+  once for all nine variants; a dialog gives the focus back to nothing where the notice ends, `finalFocus` false);
+  "Cookie settings" hands it on to a card's or a bar's first control (`data-specimen-start`), scrolled into view, and a
+  mouse answer draws no ring on the control it lands on. Measured in each of the nine cookie variants, with and without
   motion: `tests/site/cookie-focus.spec.ts`. A row of a menu or a sheet that closes it hands the focus to the button that
   opened it, and a row that leads nowhere in a picture of a site calls off its jump, since a browser's jump to a place
   that takes no focus (`#article`) takes the focus off the button again (the floating navbar's phone sheet, "Get
@@ -1817,6 +1850,18 @@ state them (`tests/site/hud-panel.spec.ts`, `menu-bar-extra.spec.ts`, `combobox.
   draws no ring and scrolls nothing (the review of round 3: after Enter on "Reject all" the ring stood at y 1159 in a
   window 800px high). Proof: `tests/site/cookie-focus.spec.ts` (the nine cookie variants, the focused control inside the
   window and drawn at its centre) and `specimens/focus-reveal.test.ts`.
+- **A focus that a script hands on says whose it is.** The move passes `focusVisible` to `focus()`: true when the
+  reader's last input in the document was a key, false when it was a pointer's press (a mouse, a finger, a pen), heard
+  on `keydown` and `pointerdown` in the capture phase. The browser's own guess copies the ring of the control that held
+  the focus, and a press on a control that already holds the focus with its ring leaves that ring on: in Chromium and
+  Firefox a tap on the cookie modal's Decline, which holds the focus on arrival, gave "Cookie settings" a ring, and its
+  own `focus` handler then read the ring as the keyboard's and scrolled the page 582px down to the footer (the review of
+  #562, `pr562-vl-103`); the dialog of choices' close button did the same in all three engines (#591). A control that
+  already holds the focus cannot lose a ring by a second `focus()`: the first move must say it. A library that returns
+  the focus itself (Base UI's `finalFocus`) passes `focusVisible` only for a keyboard close, so the specimen makes the
+  move (`useNoticeFocus` of `specimens/cookie-consent-banner/`). Proof: `tests/site/cookie-focus.spec.ts` (a mouse press
+  on the answer that holds the focus, in the nine variants; a tap and a click on the two dialogs' first controls, the
+  page where it was).
 - **A dialog leaves clear what the specimen lifts over its scrim to be read.** The cookie specimens' sample bar, which
   says what an answer costs, stands over the scrim while a dialog is open; the dialog stands under the bar's foot
   (`useDialogPlace`, measured as the bar moves or changes its size), centred in the room left when it is short and
@@ -1824,13 +1869,21 @@ state them (`tests/site/hud-panel.spec.ts`, `menu-bar-extra.spec.ts`, `combobox.
   started at y 16 and covered the bar's second line at 1280px). Proof: `tests/site/cookie-layers.spec.ts` (every point
   of a lattice over the bar is the bar, at 390, 768 and 1280px) and
   `specimens/cookie-consent-banner/use-dialog-place.test.ts`.
-- **A `<details>` folds as a transition.** Its body is one box (`min-height: 0; overflow: clip; overflow-clip-margin: 6px;`
-  so focus rings inside it stay whole) in a `::details-content` that is a grid, and the track runs from `0fr` to `1fr` over
-  200ms with `content-visibility` allowed to change at the end (`transition-behavior: allow-discrete`), so that the content
-  stays drawn while it folds; the arrow turns over the same 200ms and the rows below move with the body. A browser without
-  `::details-content` keeps the instant fold. Under `reduce` it is one step. Proof: `specimen-rules.test.ts` (every static
-  specimen with a live non-empty `<details>` declares a `::details-content` transition), `tests/site/details-fold.spec.ts`
-  and `tests/site/review-set-f-found-designs.spec.ts` (the release notes: the height of an opened release on every frame).
+- **A `<details>` folds as a transition, and no line of its body is drawn outside its box.** Its body is one box
+  (`min-height: 0; overflow: clip; overflow-clip-margin: 6px;` so focus rings inside it stay whole) in a
+  `::details-content` that is a grid, and the track runs from `minmax(0, 0fr)` to `minmax(0, 1fr)` over 200ms with
+  `content-visibility` allowed to change at the end (`transition-behavior: allow-discrete`), so that the content stays
+  drawn while it folds; the arrow turns over the same 200ms and the rows below move with the body. A bare `0fr` keeps the
+  body's padding as the track's least height, and a body overflows a track of no height, so the closed
+  `::details-content` clips (`overflow: clip`) and the open one lets go of the clip (`overflow: visible`) only once the
+  open has ended (`overflow 200ms step-end allow-discrete` in the transition of `[open]::details-content`): the review of
+  #544 saw the first line of a body with 16px of padding drawn under the closed box at the start of an open and the end
+  of a close, through the 6px that the body's own clip lets out (#588). A browser without `::details-content` keeps the
+  instant fold. Under `reduce` it is one step. Proof: `specimen-rules.test.ts` (every static specimen with a live
+  non-empty `<details>` declares a `::details-content` transition, and every fold on a grid track folds on
+  `minmax(0, 0fr)` and clips until an open has ended), `tests/site/details-fold.spec.ts` (the strip under the box at five
+  moments of an open and a close is the strip under the closed box) and `tests/site/review-set-f-found-designs.spec.ts`
+  (the release notes: the height of an opened release on every frame).
 - **A state glyph that is swapped cross-fades.** Every drawing a state can take stays in the page in one cell, and the
   state's own is at full opacity; the box that carries it is one element in every state, so that its colour fades too.
 - **A control that is pressed again and again keeps its place.** A name that changes with each press (a month, a phase)

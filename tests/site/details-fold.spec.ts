@@ -8,7 +8,7 @@ import type { Locator, Page } from '@playwright/test'
  *    use the Popover API instead of `<details>`, so Enter opens them, Escape closes them with focus back on the
  *    trigger, also in the entry page's stage, and picking an action closes where the pattern closes on a pick.
  * 2. Static specimens with an interactive `<details>` (`#285`) fold over 200ms on `no-preference` and in one step
- *    under `reduce`.
+ *    under `reduce`, and draw no line of their body under the box at any moment of the fold (`#588`).
  */
 
 /**
@@ -305,6 +305,203 @@ test("in the entry page's stage, Escape folds the HUD card and the reader stays 
   // Assert
   await expect(operate).toBeFocused()
   await expect(page.locator('iframe.stage-frame')).toHaveAttribute('inert', '')
+})
+
+/** The moments of a fold at which the strip under its box is read, as shares of its length: its first frame, three between and its last. */
+const FOLD_MOMENTS = [0, 0.25, 0.5, 0.75, 0.995] as const
+
+/** How long a held fold lasts, in seconds: so long that it does not move while the strip is taken. */
+const HELD_FOLD_S = 100
+
+/**
+ * Takes the strip of the page under a `<details>` box at one moment of an open or a close: from 2px under the box, so
+ * that the box's own edge stays out of it, and `stripPx` tall.
+ *
+ * It exists because the fold's transition is on no list of the page's animations (`document.getAnimations()` holds no
+ * transition of `::details-content` in the three engines), so it cannot be held on its timeline as
+ * `transition-film.ts` holds a fade. Each moment is reached instead by giving the fold's own transitions a length of
+ * 100 s and a delay of minus that share of it, so that the fold starts at that moment and stands still while the strip
+ * is taken; each transition keeps its own property and its own curve. The fold is first set to where the open or the
+ * close starts with no transition.
+ *
+ * @param page - The specimen page.
+ * @param selector - Selects the `<details>`.
+ * @param isOpening - Whether the moment is one of an open; else of a close.
+ * @param moment - The share of the fold's length that has passed, from 0 to 1.
+ * @param stripPx - The strip's height, which stops short of what stands next under the box.
+ * @returns The strip as a PNG, and the box's height in whole pixels, read on the frame the strip shows.
+ */
+async function stripUnderTheBoxAt(
+  page: Page,
+  selector: string,
+  isOpening: boolean,
+  moment: number,
+  stripPx: number,
+): Promise<{ strip: Buffer; heightPx: number }> {
+  const box = await page.evaluate(
+    async ({ detailsSelector, opening, delayS, heldS }) => {
+      const nextFrame = async (): Promise<void> =>
+        new Promise((resolve) => {
+          requestAnimationFrame(() => {
+            resolve()
+          })
+        })
+      const details = document.querySelector(detailsSelector)
+      // A selector that finds no `<details>` leaves nothing to fold
+      if (!(details instanceof HTMLDetailsElement)) {
+        throw new Error(`no <details> at ${detailsSelector}`)
+      }
+      const timing =
+        document.querySelector('#held-fold') ?? document.createElement('style')
+      timing.id = 'held-fold'
+      document.head.append(timing)
+      timing.textContent =
+        'details::details-content { transition: none !important; }'
+      details.open = !opening
+      await nextFrame()
+      await nextFrame()
+      timing.textContent = `details::details-content { transition-duration: ${String(heldS)}s !important; transition-delay: -${String(delayS)}s !important; }`
+      await nextFrame()
+      details.open = opening
+      await nextFrame()
+      await nextFrame()
+      const { left, bottom, width, height } = details.getBoundingClientRect()
+      return { left, bottom, width, heightPx: Math.round(height) }
+    },
+    {
+      detailsSelector: selector,
+      opening: isOpening,
+      delayS: moment * HELD_FOLD_S,
+      heldS: HELD_FOLD_S,
+    },
+  )
+  const strip = await page.screenshot({
+    clip: {
+      x: Math.ceil(box.left) + 2,
+      y: Math.ceil(box.bottom) + 2,
+      width: Math.floor(box.width) - 4,
+      height: stripPx,
+    },
+  })
+  return { strip, heightPx: box.heightPx }
+}
+
+/** The folds whose body has padding or text at its top, which the shared fold drew under the closed box (#588). */
+const FOLDS_WITH_A_BODY_AT_THEIR_TOP = [
+  {
+    slug: 'disclosure--states',
+    selector: '.cell.wide details.disc',
+    stripPx: 12,
+  },
+  { slug: 'comment--thread', selector: '#cm-fold-closed', stripPx: 8 },
+] as const
+
+// One test for each fold whose body the shared fold drew under its box
+for (const { slug, selector, stripPx } of FOLDS_WITH_A_BODY_AT_THEIR_TOP) {
+  test(`${slug} draws no line of its body under the box at any moment of an open or a close, and its box starts and ends at its closed height (#588)`, async ({
+    page,
+  }) => {
+    // Arrange
+    await openSpecimen(
+      page,
+      slug,
+      { width: 1280, height: 800 },
+      'no-preference',
+    )
+    const details = page.locator(selector)
+    const closedBox = await details.evaluate((element) => {
+      // The fold stands in the middle of the window, so that the strip under it is in the picture while it opens
+      element.scrollIntoView({ block: 'center' })
+      const { left, bottom, width, height } = element.getBoundingClientRect()
+      return { left, bottom, width, height }
+    })
+    const atRest = await page.screenshot({
+      clip: {
+        x: Math.ceil(closedBox.left) + 2,
+        y: Math.ceil(closedBox.bottom) + 2,
+        width: Math.floor(closedBox.width) - 4,
+        height: stripPx,
+      },
+    })
+    const underTheBox: string[] = []
+    const heightAt = new Map<string, number>()
+
+    // Act
+    for (const isOpening of [true, false]) {
+      // Each moment of the open, then of the close
+      for (const moment of FOLD_MOMENTS) {
+        const { strip, heightPx } = await stripUnderTheBoxAt(
+          page,
+          selector,
+          isOpening,
+          moment,
+          stripPx,
+        )
+        const at = `${isOpening ? 'open' : 'close'} at ${String(moment)}`
+        heightAt.set(at, heightPx)
+        underTheBox.push(
+          `${at}: ${strip.equals(atRest) ? 'as under the closed box' : 'drawn under the box'}`,
+        )
+      }
+    }
+
+    // Assert
+    expect(underTheBox).toEqual([
+      'open at 0: as under the closed box',
+      'open at 0.25: as under the closed box',
+      'open at 0.5: as under the closed box',
+      'open at 0.75: as under the closed box',
+      'open at 0.995: as under the closed box',
+      'close at 0: as under the closed box',
+      'close at 0.25: as under the closed box',
+      'close at 0.5: as under the closed box',
+      'close at 0.75: as under the closed box',
+      'close at 0.995: as under the closed box',
+    ])
+    // The open starts, and the close ends, at the closed box's height
+    expect(heightAt.get('open at 0')).toBe(Math.round(closedBox.height))
+    expect(heightAt.get('close at 0.995')).toBe(Math.round(closedBox.height))
+  })
+}
+
+test('disclosure--states names each fold right: a press on the Collapsed and the Expanded pictures changes neither, and the fold under Try it opens (#588)', async ({
+  page,
+}) => {
+  // Arrange
+  await openSpecimen(
+    page,
+    'disclosure--states',
+    { width: 1280, height: 800 },
+    'reduce',
+  )
+  const foldUnder = (heading: string): Locator =>
+    page
+      .locator('.cell')
+      .filter({
+        has: page.getByRole('heading', { name: heading, exact: true }),
+      })
+      .locator('details')
+  const pressAtItsSummary = async (details: Locator): Promise<void> => {
+    const box = await details.locator('summary').boundingBox()
+    await page.mouse.click(
+      (box?.x ?? 0) + (box?.width ?? 0) / 2,
+      (box?.y ?? 0) + (box?.height ?? 0) / 2,
+    )
+  }
+  const isOpen = async (details: Locator): Promise<boolean> =>
+    details.evaluate(
+      (element) => element instanceof HTMLDetailsElement && element.open,
+    )
+
+  // Act
+  await pressAtItsSummary(foldUnder('Collapsed (held on)'))
+  await pressAtItsSummary(foldUnder('Expanded (held on)'))
+  await pressAtItsSummary(foldUnder('Try it'))
+
+  // Assert
+  expect(await isOpen(foldUnder('Collapsed (held on)'))).toBe(false)
+  expect(await isOpen(foldUnder('Expanded (held on)'))).toBe(true)
+  expect(await isOpen(foldUnder('Try it'))).toBe(true)
 })
 
 test('disclosure--states folds smoothly over 200ms on no-preference and opens in one step under reduce (#285)', async ({

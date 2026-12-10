@@ -5,16 +5,23 @@
     open or close it.
   </p>
   <div class="grid">
-    <section class="cell">
-      <h2 class="state">Collapsed</h2>
+    <section class="cell wide">
+      <h2 class="state">Try it</h2>
       <details class="disc">
         <summary>Shipping notes</summary>
         <p>Parcels leave on weekdays. Allow two days for packing.</p>
       </details>
     </section>
     <section class="cell">
-      <h2 class="state">Expanded</h2>
-      <details class="disc" open>
+      <h2 class="state">Collapsed (held on)</h2>
+      <details inert class="disc">
+        <summary>Shipping notes</summary>
+        <p>Parcels leave on weekdays. Allow two days for packing.</p>
+      </details>
+    </section>
+    <section class="cell">
+      <h2 class="state">Expanded (held on)</h2>
+      <details inert class="disc" open>
         <summary>Shipping notes</summary>
         <p>Parcels leave on weekdays. Allow two days for packing.</p>
       </details>
@@ -35,8 +42,9 @@
     </section>
   </div>
   <p class="note">
-    Real hover and keyboard focus work on every heading above: press Tab, then
-    Enter or Space.
+    Real hover and keyboard focus work on the heading under Try it: press Tab,
+    then Enter or Space. The four below it are pictures held in their states,
+    which a press does not change.
   </p>
 </main>
 <style>
@@ -89,6 +97,9 @@
     border: 1px solid #2e2e2e;
     border-radius: 12px;
     background: #141414;
+  }
+  .sp .wide {
+    grid-column: 1 / -1;
   }
   .sp .state {
     font-size: 0.875rem;
@@ -229,13 +240,16 @@
     filter: brightness(0.82);
   }
 
-  /* Fold (DESIGN.md, "Motion and place in a specimen"): a <details> folds on a grid track over 200ms, one step under reduce, with room for focus rings. */
+  /* Fold (DESIGN.md, "Motion and place in a specimen"): a <details> folds on a grid track over 200ms, one step under reduce, with room for focus rings once it stands open.
+     While it moves, its body is clipped at the foot of the box, so that no line of it is drawn outside the box. */
   details::details-content {
     display: grid;
-    grid-template-rows: 0fr;
+    grid-template-rows: minmax(0, 0fr);
+    overflow: clip;
   }
   details[open]::details-content {
-    grid-template-rows: 1fr;
+    grid-template-rows: minmax(0, 1fr);
+    overflow: visible;
   }
   details > :not(summary) {
     min-height: 0;
@@ -247,6 +261,12 @@
       transition:
         grid-template-rows 200ms ease-out,
         content-visibility 200ms allow-discrete;
+    }
+    details[open]::details-content {
+      transition:
+        grid-template-rows 200ms ease-out,
+        content-visibility 200ms allow-discrete,
+        overflow 200ms step-end allow-discrete;
     }
   }
 </style>

@@ -40,6 +40,15 @@ export const LABEL_CLASS = 'text-sm font-medium text-neutral-50'
 /** The sentence under a field that says what it asks for. */
 export const HINT_CLASS = 'text-xs text-neutral-300'
 
+/**
+ * A token of the query line's syntax in the line's hint (`-word`, `min-shares:3`): set in the line's own face, one unit
+ * that moves to the next line whole and never breaks at its hyphen, where a browser breaks a word, so that no line ends
+ * on a bare minus (`DESIGN.md`, "A code token stays whole on its line"). Its line height is under the hint's 16px, so
+ * the line keeps its height on every machine.
+ */
+export const HINT_CODE_CLASS =
+  'font-mono text-xs leading-none whitespace-nowrap'
+
 /** The sentence next to a field that says what is wrong with it: the colour only adds to the words. */
 export const ERROR_CLASS = 'text-sm font-medium text-rose-300'
 

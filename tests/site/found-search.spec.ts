@@ -678,6 +678,55 @@ test('a tap on the palette button and on a row recolours the donut on a phone @c
   )
 })
 
+test('on a phone the open palette menu shows its eleven rows whole, with room left under it', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize(WIDTHS[1])
+  await openSpecimen(page, `${PALETTE_PAGE}?state=open`)
+  const menu = page.getByRole('menu')
+  await expect(menu).toBeVisible()
+
+  // Act
+  const sizes = await menu.evaluate((element) => ({
+    hidden: element.scrollHeight - element.clientHeight,
+    rows: element.querySelectorAll('[role="menuitemradio"]').length,
+  }))
+
+  // Assert
+  // A cap of 480 px left the last row, Red, cut in half under 249 px of free window
+  expect(sizes).toEqual({ hidden: 0, rows: 11 })
+})
+
+test('the key draws "Menu closed" as the live palette button: one row as wide and as tall as the button that names Green', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize(WIDTHS[3])
+  await openSpecimen(page, `${PALETTE_PAGE}?state=closed`)
+  const trigger = page.getByRole('button', { name: /^Palette:/u })
+  await trigger.click()
+  await page.getByRole('menuitemradio', { name: 'Green', exact: true }).click()
+  await expect(trigger).toHaveText('Palette: Green')
+
+  // Act
+  const live = await trigger.boundingBox()
+  const sample = await page
+    .locator('span')
+    .filter({ hasText: /^Palette: Green$/u })
+    .boundingBox()
+
+  // Assert
+  // The sample stood in two rows (the ramp under the words) and stretched across its 588 px cell
+  expect({
+    width: Math.round(sample?.width ?? 0),
+    height: Math.round(sample?.height ?? 0),
+  }).toEqual({
+    width: Math.round(live?.width ?? 0),
+    height: Math.round(live?.height ?? 0),
+  })
+})
+
 test('the style dialog holds nine cards, the arrow keys move the choice between them, Use this style applies it and focus returns to the page button', async ({
   page,
 }) => {
