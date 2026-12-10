@@ -3,9 +3,14 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
 
 import { entryStates } from './content-state.ts'
+import { recordedVariants } from './recorded-variants.ts'
 
 /** A JSX component tag as MDX writes one: `<` and a capital letter (`<EntryPage />`, `<Callout>`). */
 const COMPONENT_TAG = /<\/?[A-Z][A-Za-z0-9]*[\s/>]/u
+
+/** The end of a line of the Variants index's copy: the day its variant was added, then the variant's JSON file. */
+const VARIANT_LINE_END =
+  /, added (?<day>\d{4}-\d{2}-\d{2})\. Data: \/variants\/(?<id>[^/]+)\.json$/u
 
 test('the Markdown copy of Drawer carries its definition, other names and near entry with a link', async ({
   request,
@@ -182,17 +187,52 @@ test('the Decisions, Variants and A to Z indexes have Markdown copies without co
     false,
     false,
   ])
-  expect(decisions).toContain('2026-12-03')
   expect(decisions).toContain(
-    'Question: Does the page behind the drawer stay usable while the drawer is open?',
+    '- [A drawer over the page or beside it?](/decisions/drawer-over-or-beside) (2026-12-03, 2 variants · 6 checks): An overlay drawer takes the page away while it is open and a push drawer leaves it in use, so the choice follows what the reader does with the list meanwhile. Question: Does the page behind the drawer stay usable while the drawer is open?',
   )
   expect(variants).toContain('JSON index: [/variants.json](/variants.json)')
   expect(variants).toContain(
-    '- [Drawer · Push](/atlas/components/drawer?variant=drawer--push): Components, original, web. Data: /variants/drawer--push.json',
+    '- [Drawer · Push](/atlas/components/drawer?variant=drawer--push): Components, original, web, added 2026-12-02. Data: /variants/drawer--push.json',
   )
   expect(aToZ).toContain('## D\n\n')
   expect(aToZ).toContain('- [Drawer](/atlas/components/drawer) (Components)')
   expect(aToZ).toContain('- side panel -> [Drawer](/atlas/components/drawer)')
+})
+
+// protects=an agent that reads /variants.md meets the variants in the page's order, the newest day first (#554), and
+// each line says the day its variant was added; fails_when=a line loses its day, says another day than its variant's
+// file, a later day stands below an earlier one, or the list ends with anything but the four variants of 2026-12-02;
+// no_claim=the order inside a day other than 2026-12-02, which the unit tests of variantsNewestFirst hold
+test('the Markdown copy of the Variants index says on every line the day its variant was added, and lists the newest day first, the four variants of 2026-12-02 last', async ({
+  request,
+}) => {
+  // Arrange
+  const fileDays = recordedVariants().map(({ id, added }) => `${id} ${added}`)
+
+  // Act
+  const markdown = await (await request.get('/variants.md')).text()
+  const lines = markdown.split('\n').filter((line) => line.startsWith('- ['))
+  const stated = lines.map((line) => {
+    const groups = VARIANT_LINE_END.exec(line)?.groups
+    // A line without its day keeps its whole text, so that the failure shows it
+    return { id: groups?.id ?? line, day: groups?.day ?? 'no day' }
+  })
+  const days = stated.map(({ day }) => day)
+
+  // Assert
+  // Every variant has one line, and the line says the day the variant's file names
+  expect(stated.map(({ id, day }) => `${id} ${day}`).toSorted()).toEqual(
+    fileDays.toSorted(),
+  )
+  // The day never rises from one line to the next
+  expect(days).toEqual(days.toSorted().toReversed())
+  // The oldest day closes the list: its variants by entry title, then in the entry's own order
+  expect(lines.slice(-4)).toEqual([
+    '- [Drawer · Overlay](/atlas/components/drawer?variant=drawer--overlay): Components, original, web, added 2026-12-02. Data: /variants/drawer--overlay.json',
+    '- [Drawer · Push](/atlas/components/drawer?variant=drawer--push): Components, original, web, added 2026-12-02. Data: /variants/drawer--push.json',
+    '- [Drawer · Inline](/atlas/components/drawer?variant=drawer--inline): Components, original, web, added 2026-12-02. Data: /variants/drawer--inline.json',
+    '- [Modal · Confirmation](/atlas/components/modal?variant=modal--confirm): Components, original, web, added 2026-12-02. Data: /variants/modal--confirm.json',
+  ])
 })
 
 // protects=the copy action has one name on every page of the site, "Copy page"; fails_when=Blume's own word "Copy as
