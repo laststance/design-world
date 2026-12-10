@@ -1427,17 +1427,27 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     const dialog = page.getByRole('dialog', { name: 'Search Design World' })
 
     // Act
-    await dialog.getByRole('combobox').fill('badge')
-    await expect(dialog.getByRole('option').first()).toHaveText(/^\s*Badge\s/u)
+    // The words of Skeuomorphism's one variant, which its text holds nowhere above its Variants: the pane's window of
+    // 600 characters opens on the match, so it stands on the variant's block (its title, then the Address and Data
+    // lines, then its credit) however long the entry's facts above grow. A question of the entry's name opened the
+    // window at the top of the text, and Badge's near entries (#489) pushed its variants out of it (#650).
+    await dialog.getByRole('combobox').fill('leather paper metal')
+    await expect(dialog.getByRole('option').first()).toHaveText(
+      /^\s*Skeuomorphism\s/u,
+    )
     const preview = await dialog
       .locator('[data-blume-search-preview]')
       .innerText()
 
     // Assert
-    // The window reaches the entry's variants, where the copy of the entry lists the addresses
+    // The window reaches the entry's variants: the title of the variant stands above where its address lines would,
+    // and its credit after them, so the window spans the place of both lines
     expect(preview).toContain('Variants')
+    expect(preview).toContain('Leather, paper and metal')
+    expect(preview).toContain('Made for this site, December 2026')
     expect(preview).not.toMatch(/^(?:Address|Data):/mu)
     expect(preview).not.toContain('https://')
+    expect(preview).not.toContain('/variants/skeuomorphism--states.json')
   })
 
   test('the first key typed keeps the list in its place: it starts where it started, and the filter chips stand under it', async ({
