@@ -13,6 +13,8 @@ import {
   readLoneCards,
   readLoneChoices,
   readStackedChoices,
+  readStackedLooks,
+  readStackPointFaults,
   readStretchedCells,
 } from './specimen-fit.ts'
 
@@ -25,7 +27,9 @@ import {
  * past its card, on a control that leaves its card, on a page that scrolls sideways, on a number cut from its unit, on
  * a short piece of code that breaks in the middle, on a word of any text that breaks inside itself, on a button whose
  * label of five words or fewer stands on two lines, on one of a set of equal choices or equal cards that stands alone
- * on a row, on a row of choices that stands in a column where one row of them fits, and (at 768 and 1280px, where cards
+ * on a row, on a row of choices that stands in a column where one row of them fits, on a stack point more than 4px
+ * above one row of its choices or under it (read once, for every width), on a stacked row of choices that does not
+ * take the one look (each as wide as the column, its words at its start), and (at 768 and 1280px, where cards
  * stand side by side) on a card that a neighbour stretches past its words. The last tests hold the two pages whose
  * chips draw a dot on the chosen one: a choice moves no chip, by mouse, keyboard and touch. Each page opens in the
  * window the page before it left (390px), so the window narrows to 342px under it: a popup that is open on arrival and
@@ -90,7 +94,7 @@ async function faultsOfSpecimen(
   )
   const faults: string[] = []
   // Each width: the window is resized and the page lays out again
-  for (const width of widths) {
+  for (const [index, width] of widths.entries()) {
     await page.setViewportSize({ width, height: WINDOW_HEIGHT_PX })
     // Two frames, so that a container query and a grid have settled
     await page.evaluate(
@@ -103,6 +107,14 @@ async function faultsOfSpecimen(
           })
         }),
     )
+    // A row's stack point is read for every width at once, at the first width the page is opened at
+    if (index === 0) {
+      faults.push(
+        ...(await fromPage(page, readStackPointFaults)).map(
+          (fault) => `${address}: ${fault}`,
+        ),
+      )
+    }
     const isSetsOnly = setsOnlyWidths.includes(width)
     // The stage's frame widths and a narrow window with a mouse read the sets of choices and cards alone
     if (isSetsOnly) {
@@ -110,6 +122,7 @@ async function faultsOfSpecimen(
         ...[
           ...(await fromPage(page, readLoneChoices)),
           ...(await fromPage(page, readStackedChoices)),
+          ...(await fromPage(page, readStackedLooks)),
           ...(await fromPage(page, readLoneCards)),
         ].map((fault) => `${address} at ${String(width)}px: ${fault}`),
       )
@@ -128,6 +141,7 @@ async function faultsOfSpecimen(
       ...(await fromPage(page, readBrokenLabels)),
       ...(await fromPage(page, readLoneChoices)),
       ...(await fromPage(page, readStackedChoices)),
+      ...(await fromPage(page, readStackedLooks)),
       ...(await fromPage(page, readLoneCards)),
       // Cards stand side by side from a tablet's width
       ...(width >= 768 ? await fromPage(page, readStretchedCells) : []),
@@ -507,6 +521,124 @@ test(
     expect(stackedWhereItMust).toEqual([])
     expect(oneRow).toEqual([])
     expect(noStackRule).toEqual([])
+  },
+)
+
+test(
+  'the stack-point measure names a row whose stack point stands it in a column where one row of its choices fits, a group that reads its holder with such a stack point, and a row that wraps two and one under its stack point, and passes a stack point 2px over one row and a row with no stack rule',
+  { tag: '@chromium' },
+  async ({ page }) => {
+    // Arrange
+    await page.setViewportSize({ width: 800, height: 600 })
+    // Choices of 100px each, so that one row of three takes 316px with its two gaps of 8px
+    const choicesOf = (basis: string, count: number): string =>
+      Array.from(
+        { length: count },
+        (_, index) =>
+          `<label style="display: inline-flex; flex: 0 1 ${basis}; min-width: max-content; height: 44px"><input type="radio" name="g" value="${String(index)}" style="appearance: none; width: 0; height: 0; margin: 0"><span style="display: inline-block; width: 100px"></span></label>`,
+      ).join('')
+    const rowOf = (basis: string, count = 3): string =>
+      `<div class="row" style="display: flex; flex-wrap: wrap; gap: 8px; width: 600px">${choicesOf(basis, count)}</div>`
+    // A group as wide as its choices, whose choices read the width of the box that holds it (a container)
+    const groupOf = (stackPx: number): string =>
+      `<div style="container-type: inline-size; width: 600px"><div style="display: flex; flex-wrap: wrap"><fieldset style="min-width: 0; margin: 0; padding: 0; border: 0"><div class="row" style="display: flex; flex-wrap: wrap; gap: 8px">${choicesOf(`calc((${String(stackPx)}px - 100cqw) * 999)`, 3)}</div></fieldset></div></div>`
+
+    // Act
+    await page.setContent(rowOf('calc((400px - 100%) * 999)'))
+    const looseStackPoint = await fromPage(page, readStackPointFaults)
+    await page.setContent(rowOf('calc((400px - 100%) * 999)', 2))
+    const looseStackPointOfTwo = await fromPage(page, readStackPointFaults)
+    await page.setContent(groupOf(400))
+    const looseGroup = await fromPage(page, readStackPointFaults)
+    await page.setContent(rowOf('calc((250px - 100%) * 999)'))
+    const tightStackPoint = await fromPage(page, readStackPointFaults)
+    await page.setContent(rowOf('calc((318px - 100%) * 999)'))
+    const ownStackPoint = await fromPage(page, readStackPointFaults)
+    await page.setContent(groupOf(318))
+    const ownGroup = await fromPage(page, readStackPointFaults)
+    await page.setContent(rowOf('auto'))
+    const noStackRule = await fromPage(page, readStackPointFaults)
+
+    // Assert
+    expect(looseStackPoint).toEqual([
+      '3 choices in div.row stand in a column below 400px, though one row of them fits from 316px',
+    ])
+    expect(looseStackPointOfTwo).toEqual([
+      '2 choices in div.row stand in a column below 400px, though one row of them fits from 208px',
+    ])
+    expect(looseGroup).toEqual([
+      '3 choices in div.row stand in a column below 400px, though one row of them fits from 316px',
+    ])
+    expect(tightStackPoint).toEqual([
+      '3 choices in div.row stand on 2 rows just below their stack point of 316px, neither one row nor one column',
+    ])
+    expect(ownStackPoint).toEqual([])
+    expect(ownGroup).toEqual([])
+    expect(noStackRule).toEqual([])
+  },
+)
+
+test(
+  'the stacked-look measure names a column of choices whose words stand centred and a column whose choices keep their own widths, and passes a column of choices as wide as it with their words at the start, a row of choices and a row whose choices each wrap on their own',
+  { tag: '@chromium' },
+  async ({ page }) => {
+    // Arrange
+    await page.setViewportSize({ width: 800, height: 600 })
+    const choicesOf = (justify: string): string =>
+      ['Compact', 'Normal size', 'Spacious']
+        .map(
+          (word) =>
+            `<label style="display: inline-flex; align-items: center; justify-content: ${justify}; gap: 6px; padding: 0 12px; height: 44px; flex: 0 1 calc((600px - 100%) * 999); min-width: max-content; font: 14px/1 sans-serif"><input type="radio" name="g" style="appearance: none; width: 0; height: 0; margin: 0">${word}</label>`,
+        )
+        .join('')
+    const rowOf = (width: string, justify: string): string =>
+      `<div class="row" style="display: flex; flex-wrap: wrap; gap: 8px; width: ${width}">${choicesOf(justify)}</div>`
+    // A column whose choices stand at their own widths, as a switch whose track is a column of its items
+    const ownWidths = `<div class="row" style="display: flex; flex-wrap: wrap; flex-direction: column; align-items: flex-start; gap: 4px; width: 200px">${[
+      'Compact',
+      'Normal size',
+      'Spacious',
+    ]
+      .map(
+        (word) =>
+          `<button aria-pressed="false" style="height: 44px; padding: 0 12px; font: 14px/1 sans-serif">${word}</button>`,
+      )
+      .join('')}</div>`
+
+    // Act
+    await page.setContent(rowOf('200px', 'center'))
+    const centred = await fromPage(page, readStackedLooks)
+    await page.setContent(ownWidths)
+    const atOwnWidths = await fromPage(page, readStackedLooks)
+    await page.setContent(rowOf('200px', 'flex-start'))
+    const atTheStart = await fromPage(page, readStackedLooks)
+    await page.setContent(rowOf('700px', 'center'))
+    const oneRow = await fromPage(page, readStackedLooks)
+    // A row with no stack rule whose choices each wrap on their own: one choice to a line, though nothing stacked it
+    await page.setContent(
+      `<div class="row" style="display: flex; flex-wrap: wrap; gap: 8px; width: 120px">${[
+        'Compact',
+        'Normal size',
+        'Spacious',
+      ]
+        .map(
+          (word) =>
+            `<label style="display: inline-flex; align-items: center; justify-content: center; padding: 0 12px; height: 44px; font: 14px/1 sans-serif; white-space: nowrap"><input type="radio" name="g" style="appearance: none; width: 0; height: 0; margin: 0">${word}</label>`,
+        )
+        .join('')}</div>`,
+    )
+    const wrappedOneByOne = await fromPage(page, readStackedLooks)
+
+    // Assert
+    expect(centred).toEqual([
+      '3 choices in div.row stand in a column with their words centred',
+    ])
+    expect(atOwnWidths).toEqual([
+      '3 choices in div.row stand in a column, not each as wide as it',
+    ])
+    expect(atTheStart).toEqual([])
+    expect(oneRow).toEqual([])
+    expect(wrappedOneByOne).toEqual([])
   },
 )
 

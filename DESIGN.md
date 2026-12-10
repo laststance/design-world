@@ -2924,10 +2924,21 @@ min-width: max-content`: the basis is huge under the row's own width, so that ea
   `min-width: 44px`) lost it to `min-width: max-content`: the row's rule gives its choices `shrink` and leaves a minimum of
   44px alone (`tests/site/specimen-keyboard.spec.ts`, `tests/site/touch.spec.ts`). The shared choice switch (`RadioRow`) measures the width of one row of its choices and stacks them in one column
   (`data-stacked`, the track's corner at 27px) where the row that holds it is narrower. **Each row takes the stack
-  point of its own choices** (issue #503): one row of them and about 8px, a custom property on the row (`--one-row`)
-  that the choices' basis reads, never one length for every row of a specimen. The pill's 358px, written for three
-  filters, stood its two count filters (273px) under each other at every width, and 22 more specimens stood a row of
-  choices in a column where it fit. The rule needs a width that does not come from the choices: a group as wide as its
+  point of its own choices** (issue #503): one row of them as the widest of the three engines lays it out, and 2px, a
+  custom property on the row (`--one-row`) that the choices' basis reads, never one length for every row of a
+  specimen. The pill's 358px, written for three filters, stood its two count filters (273px) under each other at every
+  width, and 22 more specimens stood a row of choices in a column where it fit. The three engines lay one row of the
+  same choices out within 1px of each other, and a stack point of one row and about 8px still stood rows in a column
+  where they fit (issue #580): the sidebar layout's gap choices with 3px to spare in the stage at 768px, breakout's and
+  the colour palette's with 1px in a phone's stage, the pill's plants at 768px. Under one row of its choices a stack
+  point leaves the row two and one, or three and two, between the two widths. **A row of choices that stands in a column
+  takes one look** (issue #580): each choice as wide as the column, its mark and its words at its start, so that the
+  marks and the first letters stand under one another as in a list; the chip keeps its own corners, height and colours.
+  A row that does not fit one row stands in one column, with no step of two by two. A row is stacked when the stack rule
+  or a column direction stands it in a column (the shared switch's `data-stacked`). Stacked rows took four looks across
+  the specimens (bars with their words centred, bars with their words at the start, capsules, two by two, three of them
+  in the CSS grid's one panel), and the shared choice switch stood its stacked choices at their own widths; it now
+  stretches them across its track (`data-stacked:items-stretch`). The rule needs a width that does not come from the choices: a group as wide as its
   choices (a fieldset in a flex row, a set beside its label, sized by their content) hands the rule its own width
   back, and the rule stood the split screen's ratios, the breakout's backgrounds, the catalogue's views and the
   settings' text sizes in a column at every width. Such a group's choices read the width of its holder instead, a
@@ -2949,9 +2960,13 @@ min-width: max-content`: the basis is huge under the row's own width, so that ea
   balanced rows (`twelveColumnSpans`), a two-column static grid widens the last card of any odd run (`wide`), a dynamic
   two-column list spans an odd last item, and a fixed-count ladder steps only through column counts that divide it. Test:
   `tests/site/specimen-fit.spec.ts` reads `readLoneChoices`, `readStackedChoices` (a row that takes the stack rule and
-  stands in a column though one row of its choices fits with more than 16px to spare: the rule's 8px and 8px for the
-  engines' letters) and `readLoneCards` at 342, 390, 656, 736 (the two widths of the stage's frame read the sets alone),
-  768 and 1280px on every specimen page, and proves each on a page that is wrong in one way;
+  stands in a column though one row of its choices fits with more than 16px to spare), `readStackedLooks` (a stacked row
+  of choices whose choices are narrower than the column, or whose words do not start at one place nearer their start
+  than their end) and `readLoneCards` at 342, 390, 656, 736 (the two widths of the stage's frame read the sets alone),
+  768 and 1280px on every specimen page, and `readStackPointFaults` once for every width (the least width at which a row
+  stands in one row is more than 4px above the least width at which one row of its choices fits, for the engines' letters
+  and the rule's 2px, or the row wraps in rows of unequal counts just under it), and proves each on a page that is wrong
+  in one way;
   `specimens/shared/RadioRow.test.tsx` holds the stacking of the switch.
 - **A number stays with its unit, and a short name stays whole** (the visual review of #128, finding Y8). A number and
   its unit stand on one line (`7&nbsp;px`, `16.90&nbsp;to&nbsp;1`), and a short piece of code in a line of text (48
