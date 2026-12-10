@@ -327,7 +327,7 @@ const HELD_FOLD_S = 100
  * @param isOpening - Whether the moment is one of an open; else of a close.
  * @param moment - The share of the fold's length that has passed, from 0 to 1.
  * @param stripPx - The strip's height, which stops short of what stands next under the box.
- * @returns The strip as a PNG.
+ * @returns The strip as a PNG, and the box's height in whole pixels, read on the frame the strip shows.
  */
 async function stripUnderTheBoxAt(
   page: Page,
@@ -335,7 +335,7 @@ async function stripUnderTheBoxAt(
   isOpening: boolean,
   moment: number,
   stripPx: number,
-): Promise<Buffer> {
+): Promise<{ strip: Buffer; heightPx: number }> {
   const box = await page.evaluate(
     async ({ detailsSelector, opening, delayS, heldS }) => {
       const nextFrame = async (): Promise<void> =>
@@ -363,8 +363,8 @@ async function stripUnderTheBoxAt(
       details.open = opening
       await nextFrame()
       await nextFrame()
-      const { left, bottom, width } = details.getBoundingClientRect()
-      return { left, bottom, width }
+      const { left, bottom, width, height } = details.getBoundingClientRect()
+      return { left, bottom, width, heightPx: Math.round(height) }
     },
     {
       detailsSelector: selector,
@@ -373,7 +373,7 @@ async function stripUnderTheBoxAt(
       heldS: HELD_FOLD_S,
     },
   )
-  return page.screenshot({
+  const strip = await page.screenshot({
     clip: {
       x: Math.ceil(box.left) + 2,
       y: Math.ceil(box.bottom) + 2,
@@ -381,6 +381,7 @@ async function stripUnderTheBoxAt(
       height: stripPx,
     },
   })
+  return { strip, heightPx: box.heightPx }
 }
 
 /** The folds whose body has padding or text at its top, which the shared fold drew under the closed box (#588). */
@@ -427,7 +428,7 @@ for (const { slug, selector, stripPx } of FOLDS_WITH_A_BODY_AT_THEIR_TOP) {
     for (const isOpening of [true, false]) {
       // Each moment of the open, then of the close
       for (const moment of FOLD_MOMENTS) {
-        const strip = await stripUnderTheBoxAt(
+        const { strip, heightPx } = await stripUnderTheBoxAt(
           page,
           selector,
           isOpening,
@@ -435,12 +436,7 @@ for (const { slug, selector, stripPx } of FOLDS_WITH_A_BODY_AT_THEIR_TOP) {
           stripPx,
         )
         const at = `${isOpening ? 'open' : 'close'} at ${String(moment)}`
-        heightAt.set(
-          at,
-          await details.evaluate((element) =>
-            Math.round(element.getBoundingClientRect().height),
-          ),
-        )
+        heightAt.set(at, heightPx)
         underTheBox.push(
           `${at}: ${strip.equals(atRest) ? 'as under the closed box' : 'drawn under the box'}`,
         )

@@ -76,6 +76,29 @@ for (const width of [1280, 390]) {
   })
 }
 
+test("in the stage's 342 px each value of the accordion's help list keeps one line, and aria-expanded never breaks at its hyphen (#588)", async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 342, height: 900 })
+  await openSpecimen(page, ACCORDION_PAGE)
+  const list = page.locator('section[aria-labelledby="report-heading"] dl')
+
+  // Act
+  const linesOfEachValue = await list.evaluate((element) =>
+    [...element.querySelectorAll('dd')].map((value) => {
+      const words = document.createRange()
+      words.selectNodeContents(value)
+      return new Set(
+        [...words.getClientRects()].map((line) => Math.round(line.top)),
+      ).size
+    }),
+  )
+
+  // Assert
+  expect(linesOfEachValue).toEqual([1, 1, 1, 1])
+})
+
 test('Enter and Space on a focused accordion header open and close its panel', async ({
   page,
 }) => {

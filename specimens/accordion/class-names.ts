@@ -39,13 +39,14 @@ export const PANEL_BODY_CLASS = 'px-4 pt-1 pb-4 leading-relaxed'
  * The list under the accordion that says what each header's button reports. The names take the width of the longest
  * one and each value stands 24px after it, and the box is as wide as the two columns, so that a name and its value read
  * as one row at every width: with the names in a column of all the room left, the values stood at the far edge, about
- * 1000px from their names at 1280 (#588).
+ * 1000px from their names at 1280 (#588). Where the two do not fit (the stage's 342px), the names take two lines and a
+ * value keeps its one.
  */
 export const REPORT_LIST_CLASS =
-  'grid w-fit max-w-full grid-cols-[max-content_minmax(0,1fr)] gap-x-6 gap-y-1 rounded-lg border border-white/10 bg-neutral-900 p-3 text-sm'
+  'grid w-fit max-w-full grid-cols-[minmax(0,max-content)_auto] gap-x-6 gap-y-1 rounded-lg border border-white/10 bg-neutral-900 p-3 text-sm'
 
-/** The value of an `aria-expanded` line, in a monospaced face. */
-export const REPORT_VALUE_CLASS = 'font-mono text-neutral-50'
+/** The value of an `aria-expanded` line, in a monospaced face, on one line: `aria-expanded` never breaks at its hyphen. */
+export const REPORT_VALUE_CLASS = 'font-mono whitespace-nowrap text-neutral-50'
 
 /** The pinned samples of the state key: a header row held in one state. */
 export const SAMPLE_CLASS =
