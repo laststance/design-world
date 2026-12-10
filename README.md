@@ -560,7 +560,9 @@ entries one range took 3087 s of tests and another 2 s. Each test is in exactly 
 `playwright test --list` list a job's tests), and a job takes its total from the matrix: each project has its own (a
 WebKit job is about eight minutes of tests and a Chromium or Firefox job less: each project has the
 jobs its time asks for), and when the entries grow, raise the total of a project and add its jobs in
-`.github/workflows/e2e.yml`, never the limit of a job.
+`.github/workflows/e2e.yml`, never the limit of a job's tests: 20 minutes, the limit of their own step. The browser's
+install before them has 8 minutes of its own, so that a slow download of its system packages fails that step and no
+longer eats the tests' time (#717; it took 42 s at the median and up to 18 minutes in the daily run 48604049706).
 
 The fallow checks fail on any finding at fallow's default thresholds. There are no baseline files and no suppression
 comments. The zones of `.fallowrc.json` let only the specimen route import `specimens/`, and only through its public

@@ -28,6 +28,8 @@ interface Step {
   readonly with?: Readonly<Record<string, unknown>>
   readonly 'continue-on-error'?: boolean
   readonly if?: string
+  /** The step's own limit, after which GitHub stops it and fails it. */
+  readonly 'timeout-minutes'?: number
   /** A group of steps that run at the same time; the job goes on when all have ended. */
   readonly parallel?: readonly Step[]
 }
@@ -882,7 +884,7 @@ test('installs no full Chromium for a job of the Chromium project, whose every l
   ).toEqual([true, true, false])
 })
 
-test("deals the end-to-end tests of each project out to its jobs one by one: the jobs of a project are numbered 1 to its total with no gap, Chromium has 36 jobs of 2 workers (they start beside a pull request's other jobs within the 60 that GitHub Team runs at once, where 15 of them waited for a second wave of GitHub Free's 20), Firefox 36, WebKit 40, an iPhone 32 and an iPad 28, the shard reporter is a reporter of the suite, and the limit of a job is 20 minutes", () => {
+test("deals the end-to-end tests of each project out to its jobs one by one: the jobs of a project are numbered 1 to its total with no gap, Chromium has 36 jobs of 2 workers (they start beside a pull request's other jobs within the 60 that GitHub Team runs at once, where 15 of them waited for a second wave of GitHub Free's 20), Firefox 36, WebKit 40, an iPhone 32 and an iPad 28, the shard reporter is a reporter of the suite, and the tests of a job have 20 minutes of their own", () => {
   // Arrange
   const workflow = readWorkflow('e2e.yml')
   const jobsOfTheWorkflow = E2E_JOBS.map((name) => workflow.jobs[name])
@@ -916,11 +918,66 @@ test("deals the end-to-end tests of each project out to its jobs one by one: the
   expect(jobsOf('webkit')).toHaveLength(40)
   expect(jobsOf('iphone')).toHaveLength(32)
   expect(jobsOf('ipad')).toHaveLength(28)
-  expect(jobsOfTheWorkflow.map((job) => job?.['timeout-minutes'])).toEqual(
-    E2E_JOBS.map(() => 20),
-  )
+  // A slower suite asks for more jobs, never for more than these 20 minutes of a job's tests
+  expect(
+    jobsOfTheWorkflow.map(
+      (job) =>
+        flattenSteps(job?.steps ?? []).find(
+          (step) => step.name === 'Run end-to-end tests',
+        )?.['timeout-minutes'],
+    ),
+  ).toEqual(E2E_JOBS.map(() => 20))
   expect(reporterFiles).toContain('./tests/site/shard-reporter.ts')
   expect(existsSync('tests/site/shard-reporter.ts')).toBe(true)
+})
+
+test("stops a browser's install that runs past 8 minutes in every job that installs one, and keeps it out of the time the tests have: the tests' step has a limit of its own, and the job's is the two and a little for the rest, so that a slow download of the browser's system packages fails its own step and no longer calls off a job with its tests half run (#717)", () => {
+  // Arrange
+  const jobsThatInstallABrowser = [
+    ...E2E_JOBS.map((job) => ({
+      file: 'e2e.yml',
+      job,
+      tests: 'Run end-to-end tests',
+    })),
+    { file: 'walk.yml', job: 'walk', tests: 'Walk' },
+    {
+      file: 'production-qa.yml',
+      job: 'pages',
+      tests: 'Open the pages of the deployed site',
+    },
+  ]
+
+  // Act
+  const limits = jobsThatInstallABrowser.map(({ file, job, tests }) => {
+    const theJob = readWorkflow(file).jobs[job]
+    const steps = flattenSteps(theJob?.steps ?? [])
+    return {
+      job: `${file}: ${job}`,
+      install: steps.find((step) =>
+        step.run?.startsWith('pnpm exec playwright install --with-deps'),
+      )?.['timeout-minutes'],
+      tests: steps.find((step) => step.name === tests)?.['timeout-minutes'],
+      whole: theJob?.['timeout-minutes'],
+    }
+  })
+
+  // Assert: the five E2E jobs and Walk give their tests 20 minutes after an install of 8 at most, and the job 2 more for
+  // setting up, the checkout, Prepare and the reports; Production QA's pages share the job's 45 minutes with the
+  // install, which leaves them 35 at least
+  expect(limits).toEqual([
+    { job: 'e2e.yml: e2e', install: 8, tests: 20, whole: 30 },
+    { job: 'e2e.yml: e2e_firefox', install: 8, tests: 20, whole: 30 },
+    { job: 'e2e.yml: e2e_webkit', install: 8, tests: 20, whole: 30 },
+    { job: 'e2e.yml: e2e_iphone', install: 8, tests: 20, whole: 30 },
+    { job: 'e2e.yml: e2e_ipad', install: 8, tests: 20, whole: 30 },
+    { job: 'walk.yml: walk', install: 8, tests: 20, whole: 30 },
+    {
+      job: 'production-qa.yml: pages',
+      install: 8,
+      tests: undefined,
+      whole: 45,
+    },
+  ])
 })
 
 test("counts a pull request's jobs against the 60 that the account runs at once on GitHub Team (since 2026-12-10): 26 outside E2E and E2E's 36 Chromium jobs are 62, so that two of them wait for one of the quick checks that run beside E2E's build to end, and a job added to either side shows here", () => {

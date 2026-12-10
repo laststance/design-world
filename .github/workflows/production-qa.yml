@@ -81,8 +81,10 @@ jobs:
       - name: Prepare environment
         uses: ./.github/actions/prepare
 
-      # One engine; --with-deps adds the system libraries it needs on the runner.
+      # One engine; --with-deps adds the system libraries it needs on the runner. At most 8 minutes, as in the E2E
+      # jobs (#717), so that the pages keep at least 35 of the job's 45.
       - name: Install the browser for Playwright
+        timeout-minutes: 8
         run: pnpm exec playwright install --with-deps ${{ matrix.engine }}
 
       - name: Fetch the plan

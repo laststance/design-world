@@ -93,7 +93,9 @@ jobs:
     # A push, a pull request, a merge group and the schedule run it; a run by hand runs it when `projects` names it
     if: ${{ github.event_name != 'workflow_dispatch' || contains(inputs.projects, 'chromium') }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    # The install's 8 minutes, the tests' 20 and 2 for the rest: at their longest in the daily run 48604049706, setting
+    # up (4 s), the checkout (19 s), Prepare (35 s) and the blob report (3 s) took 61 s together (#717)
+    timeout-minutes: 30
     strategy:
       # Every job reports on its own, also when another fails
       fail-fast: false
@@ -161,7 +163,11 @@ jobs:
           # Only the browser of the project; --with-deps adds the system libraries it needs on the runner. --only-shell
           # gives Chromium its headless shell alone, which a headless run with no `channel` starts, without the full
           # browser of 199 MiB that no test opens; Firefox and WebKit have no shell, and it changes nothing for them.
+          # At most 8 minutes (#717): the install took 42 s at the median and 126 s at the 90th percentile of the daily
+          # run 48604049706, and up to 18 minutes when apt's downloads from the runner's mirror crawled. Past 8, GitHub
+          # stops the step and fails the job with the step's name and its limit, and the tests never start.
           - name: Install the browser for Playwright
+            timeout-minutes: 8
             run: pnpm exec playwright install --with-deps --only-shell ${{ matrix.browser }}
 
       # The artifact holds no .blume/node_modules: it is a link to the folder of pnpm's store that holds Blume.
@@ -169,8 +175,10 @@ jobs:
         run: ln -s "$(dirname "$(realpath node_modules/blume)")" .blume/node_modules
 
       # Serves the build on 127.0.0.1 and runs the job's share of tests/site/ against it. Each job writes a blob
-      # report, which the report job merges.
+      # report, which the report job merges. The tests have 20 minutes of their own, whatever the install took: a
+      # slower suite asks for more jobs of its project, never for more minutes.
       - name: Run end-to-end tests
+        timeout-minutes: 20
         run: pnpm test:e2e:built --project=${{ matrix.project }}
 
       - name: Keep the blob report
@@ -189,7 +197,9 @@ jobs:
     needs: build
     if: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && contains(inputs.projects, 'firefox')) }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    # The install's 8 minutes, the tests' 20 and 2 for the rest: at their longest in the daily run 48604049706, setting
+    # up (4 s), the checkout (19 s), Prepare (35 s) and the blob report (3 s) took 61 s together (#717)
+    timeout-minutes: 30
     strategy:
       # Every job reports on its own, also when another fails
       fail-fast: false
@@ -254,7 +264,11 @@ jobs:
           # Only the browser of the project; --with-deps adds the system libraries it needs on the runner. --only-shell
           # gives Chromium its headless shell alone, which a headless run with no `channel` starts, without the full
           # browser of 199 MiB that no test opens; Firefox and WebKit have no shell, and it changes nothing for them.
+          # At most 8 minutes (#717): the install took 42 s at the median and 126 s at the 90th percentile of the daily
+          # run 48604049706, and up to 18 minutes when apt's downloads from the runner's mirror crawled. Past 8, GitHub
+          # stops the step and fails the job with the step's name and its limit, and the tests never start.
           - name: Install the browser for Playwright
+            timeout-minutes: 8
             run: pnpm exec playwright install --with-deps --only-shell ${{ matrix.browser }}
 
       # The artifact holds no .blume/node_modules: it is a link to the folder of pnpm's store that holds Blume.
@@ -262,8 +276,10 @@ jobs:
         run: ln -s "$(dirname "$(realpath node_modules/blume)")" .blume/node_modules
 
       # Serves the build on 127.0.0.1 and runs the job's share of tests/site/ against it. Each job writes a blob
-      # report, which the report job merges.
+      # report, which the report job merges. The tests have 20 minutes of their own, whatever the install took: a
+      # slower suite asks for more jobs of its project, never for more minutes.
       - name: Run end-to-end tests
+        timeout-minutes: 20
         run: pnpm test:e2e:built --project=${{ matrix.project }}
 
       - name: Keep the blob report
@@ -282,7 +298,9 @@ jobs:
     needs: build
     if: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && contains(inputs.projects, 'webkit')) }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    # The install's 8 minutes, the tests' 20 and 2 for the rest: at their longest in the daily run 48604049706, setting
+    # up (4 s), the checkout (19 s), Prepare (35 s) and the blob report (3 s) took 61 s together (#717)
+    timeout-minutes: 30
     strategy:
       # Every job reports on its own, also when another fails
       fail-fast: false
@@ -351,7 +369,11 @@ jobs:
           # Only the browser of the project; --with-deps adds the system libraries it needs on the runner. --only-shell
           # gives Chromium its headless shell alone, which a headless run with no `channel` starts, without the full
           # browser of 199 MiB that no test opens; Firefox and WebKit have no shell, and it changes nothing for them.
+          # At most 8 minutes (#717): the install took 42 s at the median and 126 s at the 90th percentile of the daily
+          # run 48604049706, and up to 18 minutes when apt's downloads from the runner's mirror crawled. Past 8, GitHub
+          # stops the step and fails the job with the step's name and its limit, and the tests never start.
           - name: Install the browser for Playwright
+            timeout-minutes: 8
             run: pnpm exec playwright install --with-deps --only-shell ${{ matrix.browser }}
 
       # The artifact holds no .blume/node_modules: it is a link to the folder of pnpm's store that holds Blume.
@@ -359,8 +381,10 @@ jobs:
         run: ln -s "$(dirname "$(realpath node_modules/blume)")" .blume/node_modules
 
       # Serves the build on 127.0.0.1 and runs the job's share of tests/site/ against it. Each job writes a blob
-      # report, which the report job merges.
+      # report, which the report job merges. The tests have 20 minutes of their own, whatever the install took: a
+      # slower suite asks for more jobs of its project, never for more minutes.
       - name: Run end-to-end tests
+        timeout-minutes: 20
         run: pnpm test:e2e:built --project=${{ matrix.project }}
 
       - name: Keep the blob report
@@ -379,7 +403,9 @@ jobs:
     needs: build
     if: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && contains(inputs.projects, 'iphone')) }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    # The install's 8 minutes, the tests' 20 and 2 for the rest: at their longest in the daily run 48604049706, setting
+    # up (4 s), the checkout (19 s), Prepare (35 s) and the blob report (3 s) took 61 s together (#717)
+    timeout-minutes: 30
     strategy:
       # Every job reports on its own, also when another fails
       fail-fast: false
@@ -440,7 +466,11 @@ jobs:
           # Only the browser of the project; --with-deps adds the system libraries it needs on the runner. --only-shell
           # gives Chromium its headless shell alone, which a headless run with no `channel` starts, without the full
           # browser of 199 MiB that no test opens; Firefox and WebKit have no shell, and it changes nothing for them.
+          # At most 8 minutes (#717): the install took 42 s at the median and 126 s at the 90th percentile of the daily
+          # run 48604049706, and up to 18 minutes when apt's downloads from the runner's mirror crawled. Past 8, GitHub
+          # stops the step and fails the job with the step's name and its limit, and the tests never start.
           - name: Install the browser for Playwright
+            timeout-minutes: 8
             run: pnpm exec playwright install --with-deps --only-shell ${{ matrix.browser }}
 
       # The artifact holds no .blume/node_modules: it is a link to the folder of pnpm's store that holds Blume.
@@ -448,8 +478,10 @@ jobs:
         run: ln -s "$(dirname "$(realpath node_modules/blume)")" .blume/node_modules
 
       # Serves the build on 127.0.0.1 and runs the job's share of tests/site/ against it. Each job writes a blob
-      # report, which the report job merges.
+      # report, which the report job merges. The tests have 20 minutes of their own, whatever the install took: a
+      # slower suite asks for more jobs of its project, never for more minutes.
       - name: Run end-to-end tests
+        timeout-minutes: 20
         run: pnpm test:e2e:built --project=${{ matrix.project }}
 
       - name: Keep the blob report
@@ -468,7 +500,9 @@ jobs:
     needs: build
     if: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && contains(inputs.projects, 'ipad')) }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    # The install's 8 minutes, the tests' 20 and 2 for the rest: at their longest in the daily run 48604049706, setting
+    # up (4 s), the checkout (19 s), Prepare (35 s) and the blob report (3 s) took 61 s together (#717)
+    timeout-minutes: 30
     strategy:
       # Every job reports on its own, also when another fails
       fail-fast: false
@@ -525,7 +559,11 @@ jobs:
           # Only the browser of the project; --with-deps adds the system libraries it needs on the runner. --only-shell
           # gives Chromium its headless shell alone, which a headless run with no `channel` starts, without the full
           # browser of 199 MiB that no test opens; Firefox and WebKit have no shell, and it changes nothing for them.
+          # At most 8 minutes (#717): the install took 42 s at the median and 126 s at the 90th percentile of the daily
+          # run 48604049706, and up to 18 minutes when apt's downloads from the runner's mirror crawled. Past 8, GitHub
+          # stops the step and fails the job with the step's name and its limit, and the tests never start.
           - name: Install the browser for Playwright
+            timeout-minutes: 8
             run: pnpm exec playwright install --with-deps --only-shell ${{ matrix.browser }}
 
       # The artifact holds no .blume/node_modules: it is a link to the folder of pnpm's store that holds Blume.
@@ -533,8 +571,10 @@ jobs:
         run: ln -s "$(dirname "$(realpath node_modules/blume)")" .blume/node_modules
 
       # Serves the build on 127.0.0.1 and runs the job's share of tests/site/ against it. Each job writes a blob
-      # report, which the report job merges.
+      # report, which the report job merges. The tests have 20 minutes of their own, whatever the install took: a
+      # slower suite asks for more jobs of its project, never for more minutes.
       - name: Run end-to-end tests
+        timeout-minutes: 20
         run: pnpm test:e2e:built --project=${{ matrix.project }}
 
       - name: Keep the blob report
