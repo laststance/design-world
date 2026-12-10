@@ -15,6 +15,12 @@ const PHONE = { width: 390, height: 844 }
 /** The lowest the stage's view may start on a phone, in px: 284px of it (a third of the window) is on the first screen. */
 const LATEST_VIEW_TOP_PX = 560
 
+/** The most lines an entry's definition takes on a phone: the measure bounds it to five (DESIGN.md, "The first screen"). */
+const MOST_DEFINITION_LINES = 5
+
+/** The height of one line of the definition, in px: 17px letters at a line height of 1.65. */
+const DEFINITION_LINE_PX = 28.05
+
 /** The most characters a line of running text has, spaces included. */
 const MOST_CHARACTERS_PER_LINE = 75
 
@@ -104,6 +110,38 @@ for (const part of pagesInParts(entryStates().map(({ address }) => address))) {
 
     // Assert
     expect(tooLow).toEqual([])
+  })
+}
+
+// One test for each part of the entries, so that the parts run side by side
+for (const part of pagesInParts(entryStates().map(({ address }) => address))) {
+  test(`on a phone the definition of every entry takes five lines at most, the bound that keeps the stage high (${part.name})`, async ({
+    browser,
+  }) => {
+    // Arrange
+    const context = await browser.newContext({
+      viewport: PHONE,
+      hasTouch: true,
+    })
+    const page = await context.newPage()
+    const tooLong: string[] = []
+
+    // Act
+    for (const address of part.addresses) {
+      await page.goto(address)
+      const heightPx = await page
+        .locator('#blume-content article > h1 + p')
+        .evaluate((definition) => definition.getBoundingClientRect().height)
+      const lines = Math.round(heightPx / DEFINITION_LINE_PX)
+      // A definition past the bound pushes the stage down and reads as a paragraph, not a sentence
+      if (lines > MOST_DEFINITION_LINES) {
+        tooLong.push(`${address} in ${String(lines)} lines`)
+      }
+    }
+    await context.close()
+
+    // Assert
+    expect(tooLong).toEqual([])
   })
 }
 

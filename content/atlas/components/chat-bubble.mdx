@@ -1,6 +1,6 @@
 ---
 title: 'Chat bubble'
-description: 'A chat bubble is the rounded shape that holds a single message of a conversation, set to one side and coloured by who sent it, often with a small tail toward that person.'
+description: 'A chat bubble wraps one message of a thread in a rounded box, usually on the right for what the reader sent and on the left for what they received, each side in its own fill.'
 type: term
 mode: wide
 area: components
@@ -59,11 +59,11 @@ notTheSameAs:
     difference: 'points at a control to explain it, where a chat bubble holds one message'
   - entry: card
     difference: 'is a boxed note with no speaker, where a chat bubble belongs to one sender'
-usedFor: 'Messaging apps, support widgets and assistants use it to show a thread as a column of single messages. Alignment, fill colour and tail all answer who said this, and the line under a bubble carries the time and a sent or read mark. A bubble hugs its text up to about three quarters of the column, so short replies stay small and long ones wrap.'
+usedFor: 'Messaging apps, support chats and assistants show each turn of a conversation as a bubble, newest at the bottom. Placing what the reader sent on one side and every reply on the other lets anyone scrolling back follow the talk at a glance. A run of messages from one sender shares a single tail, and the time and a read receipt sit just under it.'
 checks:
   - 'The sender is shown by alignment and by text such as a name or label, not by colour alone.'
   - 'A bubble stops growing at about three quarters of the column, and a long unbroken string wraps instead of overflowing.'
-  - 'Time, delivery mark and avatar sit around the bubble rather than inside its text.'
+  - 'The time, the delivered or read mark and the avatar stand next to the bubble, outside its text.'
   - 'The thread is one list that a screen reader announces as new messages arrive, not once per bubble.'
   - 'In a group of messages from one sender, the tail appears on the final bubble alone.'
 read:

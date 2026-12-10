@@ -888,7 +888,10 @@ characters (`DW1112`).
   for every entry, so that at least 284px of it, a third of the window, is on the first screen. That is why the facts
   (other names, near entries) and the page's actions stand under the first screen: their length is not bounded, and
   the definition's is bounded by the measure (five lines at most). A device with a touch screen puts the label's
-  strip (60px) at the top of the view; the strip counts in the 560px.
+  strip (60px) at the top of the view; the strip counts in the 560px. The five lines are measured: at 390 px
+  `entry-layout.spec.ts` counts the lines of every entry's definition and fails on a sixth. A definition of about 200
+  characters fits; one of 233 or 241 took six lines in every engine (`pr551-mi-104`), so a longer one is cut to the
+  one fact that tells the thing apart, and the rest goes to Used for.
 - The stage is as wide as the page's column allows and is never drawn smaller than 0.85 of its window, so a
   specimen's text is read in place. Without a touch screen at 1280 by 800 the stage is 936px wide (0.914 of its
   window), its view starts at 304px (the bar above it is 40px, as high as a pill) and is 527px high: the whole stage
@@ -2244,8 +2247,15 @@ variant's title and its reason) share no run of six words with the NameThatUI pa
 row of the inventory, or a page it cites (`PRODUCT_GOAL.md`, "文は写さない"). `lib/namethatui-runs.test.ts` fails on one,
 naming the file, the field and the words; `pnpm namethatui:runs` hashes the pages again when they change, and the file it
 writes keeps hashes, never a sentence. Why: in version 1, 94 entries held a run of six or more words of those pages (up
-to 21), and 13 more held one of their sentences with words swapped. Write from the facts of the thing (its other sources and its specimen), never
-from a source's sentence, and reword a run of common words that happens to match too.
+to 21), and 13 more held one of their sentences with words swapped. The same holds for vocab.design, the other dictionary
+of names the goal reads: an entry's own words share no run of six words with a vocab.design page the entry cites under
+Read or See. `lib/vocab-design-runs.test.ts` fails on one, naming the file, the field and the words, and fails when a
+cited page has no hashes; `pnpm vocab:runs` hashes the cited pages again (a new citation needs it), into
+`lib/vocab-design-runs.json`, hashes only. Why: after #551, four texts still retold vocab.design with words swapped
+(`pr551-mi-106`, `pr551-mi-107`, `pr561-mi-101`), and the check, once built, found 428 shared runs in 196 entries, 48
+of them Read lines that quoted the page's line of other names whole. A Read line says what to find there, quoting a
+name or two at most. Write from the facts of the thing (its other sources and its specimen), never from a source's
+sentence, and reword a run of common words that happens to match too.
 
 And one of names: **a name leads to one thing**. An other name ("Also called") is never the name of another entry, in
 any letters or as its plural (`DW1209`, `lib/catalog.test.ts`): the A to Z index lists every title and every other name,
