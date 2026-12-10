@@ -1326,6 +1326,227 @@ function detailsThatShowAPopup(
   return [...emptyToggles, ...carriers]
 }
 
+/** A value of `position` that takes a box out of the flow, so that it floats over the page. */
+const FLOATING_POSITION = /^(?:absolute|fixed)\b/u
+
+/** The states a selector may hold that no markup at rest shows: a `<details>` opened, a hover, a press, a focus. */
+const STATE_IN_SELECTOR =
+  /:not\(\[open\]\)|\[open\]|:(?:hover|active|focus-visible|focus-within|focus|checked|popover-open)\b/gu
+
+/** The pseudo-element that holds the body of a `<details>`. */
+const DETAILS_CONTENT = '::details-content'
+
+/**
+ * Splits a selector list at its commas, leaving the commas inside brackets (`:is(a, b)`) in their selector.
+ *
+ * @param list - The selector list of a rule.
+ * @returns Each selector, trimmed.
+ *
+ * @example
+ * ```ts
+ * selectorsOf('.a :is(b, c), .d') // => ['.a :is(b, c)', '.d']
+ * ```
+ */
+function selectorsOf(list: string): string[] {
+  const selectors: string[] = []
+  let depth = 0
+  let start = 0
+  // Each character, which a comma outside every bracket ends a selector at
+  for (let index = 0; index < list.length; index += 1) {
+    const character = list.charAt(index)
+    depth += character === '(' ? 1 : 0
+    depth -= character === ')' ? 1 : 0
+    // A comma at the list's own level ends a selector
+    if (character === ',' && depth === 0) {
+      selectors.push(list.slice(start, index).trim())
+      start = index + 1
+    }
+  }
+  selectors.push(list.slice(start).trim())
+  return selectors
+}
+
+/**
+ * Says which elements of a specimen's markup at rest a selector would style once its states are held: what it matches
+ * with its `[open]`, hover, press and focus taken out, and whether it styles their `::details-content`. A selector that
+ * ends in another pseudo-element styles a drawing (a chevron, a dot), never a body, and matches nothing here.
+ *
+ * @param document - The specimen's markup, parsed.
+ * @param selector - One selector of a rule.
+ * @returns The elements it styles, and whether it styles their `::details-content`.
+ *
+ * @example
+ * ```ts
+ * elementsStyledBy(document, '.more details[open]::details-content') // => { elements: [<details>], content: true }
+ * ```
+ */
+function elementsStyledBy(
+  document: Document,
+  selector: string,
+): { readonly elements: readonly Element[]; readonly content: boolean } {
+  const content = selector.endsWith(DETAILS_CONTENT)
+  const atRest = selector
+    .slice(0, content ? -DETAILS_CONTENT.length : undefined)
+    .replaceAll(STATE_IN_SELECTOR, '')
+  // A pseudo-element other than the body's styles a drawing, and a selector of no element styles nothing
+  if (atRest.includes('::') || atRest.trim() === '') {
+    return { elements: [], content }
+  }
+  return { elements: [...document.querySelectorAll(atRest)], content }
+}
+
+/**
+ * Names the live `<details>` of a static specimen whose body floats over the page as a popup (`DESIGN.md`, "A static
+ * specimen never uses `<details>` for a popup", issue #559): a rule puts its `::details-content`, or a child of it other
+ * than its `<summary>`, out of the flow (`position: absolute` or `fixed`). Such a body floats as a menu or a panel, and
+ * Escape leaves it open. A `<details>` that no reader can press is a picture (as {@link detailsThatShowAPopup} reads it).
+ *
+ * @param markup - The specimen's markup, with its style blocks taken out.
+ * @param rules - The rules of one specimen's style blocks.
+ * @param file - The specimen's path, which each finding names.
+ * @returns One line for each `<details>` whose body a rule floats, naming the rule.
+ *
+ * @example
+ * ```ts
+ * const menu = readStaticSpecimen('a.html', '<details class="m"><summary>Menu</summary><ul><li>A</li></ul></details><style>.m ul { position: absolute }</style>')
+ * detailsWhoseBodyFloats(menu.markup, menu.rules, menu.file)
+ * // => ['a.html: <details> "Menu" floats its body (.m ul: position absolute)']
+ * ```
+ */
+function detailsWhoseBodyFloats(
+  markup: string,
+  rules: readonly StyleRule[],
+  file: string,
+): Findings {
+  // Most specimens hold no `<details>` at all and need no DOM parse
+  if (!/<details\b/iu.test(markup)) {
+    return []
+  }
+  const document = new PARSING_WINDOW.DOMParser().parseFromString(
+    markup,
+    'text/html',
+  )
+  const live = [...document.querySelectorAll('details')].filter(
+    (details) =>
+      details.closest('[inert], [aria-hidden="true"]') === null &&
+      details.querySelector(':scope > summary')?.hasAttribute('inert') !== true,
+  )
+  const floating = rules.filter(
+    ({ conditions, declarations }) =>
+      !conditions.some((condition) => condition.startsWith('@keyframes')) &&
+      declarations.some(
+        ({ property, value }) =>
+          property === 'position' && FLOATING_POSITION.test(value),
+      ),
+  )
+  return live.flatMap((details) => {
+    const summary = details.querySelector(':scope > summary')
+    const name = (
+      summary?.getAttribute('aria-label') ??
+      summary?.textContent ??
+      ''
+    )
+      .replaceAll(/\s+/gu, ' ')
+      .trim()
+    const floaters = floating.flatMap(({ selector, declarations }) =>
+      selectorsOf(selector)
+        .filter((one) => {
+          const { elements, content } = elementsStyledBy(document, one)
+          // The body floats when the rule moves the details' own body box, or a child of the details that is no summary
+          return content
+            ? elements.includes(details)
+            : elements.some(
+                (element) =>
+                  element.parentElement === details && element !== summary,
+              )
+        })
+        .map(
+          (one) =>
+            `${one}: position ${declarations.find(({ property }) => property === 'position')?.value ?? ''}`,
+        ),
+    )
+    return [...new Set(floaters)].map(
+      (floater) => `${file}: <details> "${name}" floats its body (${floater})`,
+    )
+  })
+}
+
+test('no static specimen floats the body of a live <details> over the page: no ::details-content and no child of a <details> but its summary is placed absolute or fixed (#559)', () => {
+  // Arrange
+  const specimens = staticSpecimensOnce()
+
+  // Act
+  const found = specimens.flatMap(({ file, markup, rules }) =>
+    detailsWhoseBodyFloats(markup, rules, file),
+  )
+
+  // Assert
+  // A scan that read no specimen would pass on nothing
+  expect(specimens.length).toBeGreaterThan(300)
+  expect(found).toEqual([])
+})
+
+test("the scan of floating <details> bodies names the breadcrumbs' hidden levels and the floating action button's speed dial as they stood before #559, and passes an inline disclosure, a picture, a drawing in the summary and a visually hidden label", () => {
+  // Arrange
+  const breadcrumbs = readStaticSpecimen(
+    'specimens/breadcrumbs/states.html',
+    `<ol class="crumbs sep"><li><a href="#sp-top">Home</a></li><li class="more"><details><summary aria-label="Show 2 hidden levels">…</summary><ul class="inner"><li><a href="#sp-top">Projects</a></li></ul></details></li></ol>
+    <style>
+      .more details::details-content { position: absolute; top: 100%; left: 0; z-index: 1; }
+      details::details-content { display: grid; overflow: clip; }
+    </style>`,
+  )
+  const speedDial = readStaticSpecimen(
+    'specimens/floating-action-button/states.html',
+    `<main class="sp"><div class="screen"><details class="dial" open><summary class="fab" aria-label="Quick add"><i class="pl"></i></summary><ul><li><a class="act" href="#sp-top">New invoice</a></li></ul></details></div></main>
+    <style>
+      .sp .screen > .fab, .sp .dial { position: absolute; right: 16px; bottom: 16px; }
+      .sp .dial ul { position: absolute; right: 0; bottom: 68px; }
+      .sp .dial[open] .pl::before { transform: rotate(45deg); }
+    </style>`,
+  )
+  const inline = readStaticSpecimen(
+    'specimens/faq/states.html',
+    `<main class="sp"><details class="faq"><summary>Shipping <span class="chev"></span></summary><p>Body <span class="vh">more</span></p></details>
+    <details class="faq" inert open><summary>Picture</summary><ul class="pic"><li>A</li></ul></details>
+    <div aria-hidden="true"><details open><summary>Picture</summary><ul class="pic"><li>A</li></ul></details></div></main>
+    <style>
+      .sp .faq { position: relative; }
+      .sp .faq summary .chev { position: absolute; right: 0; }
+      .sp .faq[open]::after { position: absolute; inset: 0; }
+      .sp .vh { position: absolute; width: 1px; height: 1px; }
+      .sp .pic { position: absolute; }
+      @keyframes rise { from { position: absolute; } }
+    </style>`,
+  )
+
+  // Act
+  const foundBreadcrumbs = detailsWhoseBodyFloats(
+    breadcrumbs.markup,
+    breadcrumbs.rules,
+    breadcrumbs.file,
+  )
+  const foundSpeedDial = detailsWhoseBodyFloats(
+    speedDial.markup,
+    speedDial.rules,
+    speedDial.file,
+  )
+  const foundInline = detailsWhoseBodyFloats(
+    inline.markup,
+    inline.rules,
+    inline.file,
+  )
+
+  // Assert
+  expect(foundBreadcrumbs).toEqual([
+    'specimens/breadcrumbs/states.html: <details> "Show 2 hidden levels" floats its body (.more details::details-content: position absolute)',
+  ])
+  expect(foundSpeedDial).toEqual([
+    'specimens/floating-action-button/states.html: <details> "Quick add" floats its body (.sp .dial ul: position absolute)',
+  ])
+  expect(foundInline).toEqual([])
+})
+
 test('no static specimen shows a popup from a <details>: no live <details> without a body, and no selector that carries [open] out of its <details>', () => {
   // Arrange
   const specimens = staticSpecimensOnce()
