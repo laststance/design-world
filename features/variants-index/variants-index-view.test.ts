@@ -125,6 +125,41 @@ test('names a tile by its entry and its variant, apart as two lines and together
   ])
 })
 
+// protects=a reader of /variants sees the order the page names, the newest first (the reviews' pr554-dr-101, pr554-wd-101,
+// pr554-mi-101: no tile showed its day, and the next day's tiles started at A again with nothing to say why);
+// fails_when=a tile carries no day, another day than its variant's, or a day written otherwise than the Decisions index
+// writes one; no_claim=that the page shows it, which `tests/site/variants-index.spec.ts` reads
+test('gives each tile the day its variant was added, as the Decisions index writes a day, beside the day for a machine', () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [
+      ...INDEX_FILES,
+      entryFile('drawer', 'Drawer', 'components'),
+      entryFile('grid', 'Grid', 'layout'),
+    ],
+    variantFiles: [
+      variantFile('drawer--overlay', 'drawer', { added: '2026-11-30' }),
+      variantFile('grid--twelve', 'grid', {
+        added: '2026-12-06',
+        title: 'Twelve',
+      }),
+    ],
+  })
+
+  // Act
+  const days = variantsIndexView(catalog).tiles.map((tile) => [
+    tile.id,
+    tile.day,
+    tile.dayLabel,
+  ])
+
+  // Assert
+  expect(days).toEqual([
+    ['grid--twelve', '2026-12-06', 'Dec 6, 2026'],
+    ['drawer--overlay', '2026-11-30', 'Nov 30, 2026'],
+  ])
+})
+
 test('gives the meta line as its three parts, the area, the origin and the platform, so that the page can wrap it between parts', () => {
   // Arrange
   const trial = {

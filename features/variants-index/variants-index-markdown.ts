@@ -16,8 +16,8 @@ import { VARIANTS_INDEX_LEAD } from './variants-index-view.ts'
 
 /**
  * Writes the Variants index as Markdown, newest first: the lead, a link to the JSON variant index (`/variants.json`),
- * and each shown variant linked with its entry, area, origin, platform and JSON file address; or the empty state while
- * no variant is published.
+ * and each shown variant linked with its entry, area, origin, platform, the day it was added (which orders the list) and
+ * JSON file address; or the empty state while no variant is published.
  *
  * {@link variantsIndexMarkdown} calls it for the Variants index's Markdown copy; tests call it with plain catalogs.
  *
@@ -47,7 +47,7 @@ export function variantsIndexList(catalog: Catalog, siteUrl?: string): string {
         variantDataAddress(variant.id),
         siteUrl,
       )
-      return `- ${markdownLink(`${entry.title} · ${variant.title}`, address)}: ${AREA_LABELS[entry.area]}, ${variant.origin}, ${variant.platform}. Data: ${dataAddress}`
+      return `- ${markdownLink(`${entry.title} · ${variant.title}`, address)}: ${AREA_LABELS[entry.area]}, ${variant.origin}, ${variant.platform}, added ${variant.added}. Data: ${dataAddress}`
     })
     .join('\n')
   return [
