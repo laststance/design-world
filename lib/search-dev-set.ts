@@ -108,6 +108,7 @@ export function textsOfEntry(
     | 'title'
     | 'definition'
     | 'otherNames'
+    | 'kinds'
     | 'describedAs'
     | 'describedAsJa'
     | 'usedFor'
