@@ -7,8 +7,11 @@ run-name: Live ${{ contains(github.event.branches.*.name, 'main') && 'production
 on:
   status:
 
+# A preview's address is the one Vercel's comment on the branch's pull request names (scripts/live-site.ts), which the
+# run reads through GitHub's API.
 permissions:
   contents: read
+  pull-requests: read
 
 concurrency:
   group: live-${{ github.event.sha }}
@@ -32,6 +35,7 @@ jobs:
       - name: Ask the deployed site what it answers
         env:
           BRANCHES: ${{ join(github.event.branches.*.name, ' ') }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           case " $BRANCHES " in
             *" main "*) pnpm live production ;;

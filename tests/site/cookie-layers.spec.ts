@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import type { Page } from '@playwright/test'
+import type { JSHandle, Page } from '@playwright/test'
 
 import {
   readControlsCoveredByLayers,
@@ -125,6 +125,246 @@ for (const slug of SCRIM_SLUGS) {
     })
   }
 }
+
+/** Where the sample bar's foot and the open dialog's top stand in one frame, in px from the window's top, and how wide the bar is. */
+interface DialogPlace {
+  readonly barFoot: number
+  readonly barWidth: number
+  readonly dialogTop: number
+}
+
+/**
+ * Scrolls the page's scrolling area to a place and reads where the sample bar's foot and the dialog's top stand in the
+ * first frame after it: the frame whose scroll event tells the dialog that the bar has moved, and the first that draws
+ * the bar at its new place. Its animation frame callback runs after that event and before the frame is drawn, so a
+ * dialog that follows the bar in the event's own task stands under the bar's foot here, and a dialog that follows it in
+ * a later task still stands where it stood.
+ *
+ * @param page - The page, with its dialog open.
+ * @param scrollTop - Where the scrolling area is scrolled to, in px.
+ * @returns What that frame draws.
+ * @throws When the page has no sample bar, dialog or scrolling area, which is a mistake of the test.
+ */
+async function placeInFrameAfterScrollTo(
+  page: Page,
+  scrollTop: number,
+): Promise<DialogPlace> {
+  return page.evaluate(async (target) => {
+    const bar = document.querySelector('[role="status"]')?.parentElement ?? null
+    const dialog = document.querySelector('[role="dialog"]')
+    const scroller = document.querySelector('main')
+    // A page without the three parts is a mistake of the test
+    if (bar === null || dialog === null || scroller === null) {
+      throw new Error('The page has no sample bar, dialog or scrolling area.')
+    }
+    scroller.scrollTop = target
+    await new Promise<void>((resolve) => {
+      requestAnimationFrame(() => {
+        resolve()
+      })
+    })
+    const barBox = bar.getBoundingClientRect()
+    return {
+      barFoot: barBox.bottom,
+      barWidth: barBox.width,
+      dialogTop: dialog.getBoundingClientRect().top,
+    }
+  }, scrollTop)
+}
+
+/**
+ * Reads, from now on, where the sample bar's foot and the dialog's top stand each time the bar changes its size. The
+ * reading comes from a resize observer made after the dialog's own, which runs after the dialog's in the same frame and
+ * is the last script before the frame is drawn: each reading is what a frame draws.
+ *
+ * @param page - The page, with its dialog open.
+ * @returns The readings, which grow each time the bar changes its size.
+ * @throws When the page has no sample bar or dialog, which is a mistake of the test.
+ */
+async function watchPlaceAtEachResizeOfBar(
+  page: Page,
+): Promise<JSHandle<DialogPlace[]>> {
+  return page.evaluateHandle(() => {
+    const bar = document.querySelector('[role="status"]')?.parentElement ?? null
+    const dialog = document.querySelector('[role="dialog"]')
+    // A page without the two parts is a mistake of the test
+    if (bar === null || dialog === null) {
+      throw new Error('The page has no sample bar or dialog.')
+    }
+    const readings: DialogPlace[] = []
+    new ResizeObserver(() => {
+      const barBox = bar.getBoundingClientRect()
+      readings.push({
+        barFoot: barBox.bottom,
+        barWidth: barBox.width,
+        dialogTop: dialog.getBoundingClientRect().top,
+      })
+    }).observe(bar)
+    return readings
+  })
+}
+
+/**
+ * Waits for the first reading of {@link watchPlaceAtEachResizeOfBar} taken once the bar is drawn at a phone's width in
+ * portrait (358px between the page's sides of 16px), and returns it: what the first frame after the turn draws.
+ *
+ * @param readings - The readings of the bar's resizes.
+ * @returns The first reading at a phone's width.
+ * @throws When no such reading is found, which the wait before it rules out.
+ */
+async function firstReadingAtPhoneWidth(
+  readings: JSHandle<DialogPlace[]>,
+): Promise<DialogPlace> {
+  await expect
+    .poll(async () =>
+      (await readings.jsonValue()).some(({ barWidth }) => barWidth < 390),
+    )
+    .toBe(true)
+  const turned = (await readings.jsonValue()).find(
+    ({ barWidth }) => barWidth < 390,
+  )
+  // The wait above found it, so a missing reading is a mistake of the test
+  if (turned === undefined) {
+    throw new Error("No reading was taken at a phone's width.")
+  }
+  return turned
+}
+
+/**
+ * Opens the variant that is the dialog of choices itself, which arrives with its dialog open and the page at its top: no
+ * press, so nothing has scrolled the page.
+ *
+ * @param page - The page.
+ * @param size - The window.
+ */
+async function openPreferenceDialogAtTop(
+  page: Page,
+  size: { readonly width: number; readonly height: number },
+): Promise<void> {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.setViewportSize(size)
+  await page.goto(
+    '/specimens/cookie-consent-banner--preference-dialog?state=open',
+  )
+  await expect(page.locator('html')).toHaveAttribute('data-specimen-ready', '')
+  await expect(page.getByRole('dialog')).toBeVisible()
+}
+
+/**
+ * Builds a page of the parts the dialog's place depends on and nothing else: a scrolling area whose first part is a bar
+ * with a sentence that wraps on a phone, and a tall dialog fixed over it, placed 8px under the bar's foot when the page
+ * loads. Its one fault: when the bar moves or changes its size, the dialog follows one task later, as a state that a
+ * browser's callback sets and React draws in a task of its own, so the frame that draws the bar's new place draws the
+ * dialog at its old one.
+ *
+ * @param page - The page.
+ */
+async function openPageWhoseDialogFollowsTheBarLate(page: Page): Promise<void> {
+  // The viewport line makes the layout viewport the window's own on a phone's engine
+  await page.setContent(`<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><style>
+    html, body { margin: 0; }
+    main { height: 100vh; overflow-y: auto; }
+    .bar { margin: 16px; font: 13px/1.4 sans-serif; }
+    .shop { height: 2000px; }
+    [role="dialog"] { position: fixed; inset: 16px; background: white; }
+  </style></head><body><main><div class="bar"><p role="status">Cookie answer: none yet. Only necessary storage runs, and an answer of either kind takes one press in this sample.</p></div><div class="shop"></div></main>
+  <div aria-label="Manage cookies" role="dialog"></div>
+  <script>
+    const bar = document.querySelector('.bar');
+    const dialog = document.querySelector('[role="dialog"]');
+    const place = () => { dialog.style.top = Math.max(16, Math.ceil(bar.getBoundingClientRect().bottom) + 8) + 'px'; };
+    const placeLate = () => { setTimeout(place, 0); };
+    place();
+    new ResizeObserver(placeLate).observe(bar);
+    document.addEventListener('scroll', placeLate, { capture: true, passive: true });
+  </script></body></html>`)
+}
+
+test('preference-dialog at 390 px draws its dialog under the bar in the very frame that scrolls the bar back into the window', async ({
+  page,
+}) => {
+  // Arrange
+  await openPreferenceDialogAtTop(page, { width: 390, height: 844 })
+  await placeInFrameAfterScrollTo(page, 400)
+  // The bar has left the window, and the dialog stands at the window's edge, where the bar comes back
+  await expect
+    .poll(async () =>
+      page
+        .getByRole('dialog')
+        .evaluate((dialog) => dialog.getBoundingClientRect().top),
+    )
+    .toBe(16)
+
+  // Act
+  const back = await placeInFrameAfterScrollTo(page, 0)
+
+  // Assert
+  expect(back.barFoot).toBeGreaterThan(16)
+  expect(back.dialogTop - back.barFoot).toBeGreaterThanOrEqual(8)
+})
+
+test('preference-dialog draws its dialog under the bar in the very frame that shows a phone turned from landscape to portrait, whose bar wraps taller', async ({
+  page,
+}) => {
+  // Arrange
+  await openPreferenceDialogAtTop(page, { width: 844, height: 390 })
+  const landscapeTop = await page
+    .getByRole('dialog')
+    .evaluate((dialog) => dialog.getBoundingClientRect().top)
+  const readings = await watchPlaceAtEachResizeOfBar(page)
+
+  // Act
+  await page.setViewportSize({ width: 390, height: 844 })
+  const turned = await firstReadingAtPhoneWidth(readings)
+
+  // Assert
+  // The place the dialog had would cover the foot of the taller bar, so that frame had to move it
+  expect(landscapeTop).toBeLessThan(turned.barFoot)
+  expect(turned.dialogTop - turned.barFoot).toBeGreaterThanOrEqual(8)
+})
+
+test('the frame read after a scroll finds a dialog that follows the bar one task late still over the bar, so the read cannot pass a dialog not yet placed', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 390, height: 844 })
+  await openPageWhoseDialogFollowsTheBarLate(page)
+  await placeInFrameAfterScrollTo(page, 400)
+  await expect
+    .poll(async () =>
+      page
+        .getByRole('dialog')
+        .evaluate((dialog) => dialog.getBoundingClientRect().top),
+    )
+    .toBe(16)
+
+  // Act
+  const back = await placeInFrameAfterScrollTo(page, 0)
+
+  // Assert
+  expect(back.dialogTop).toBe(16)
+  expect(back.barFoot).toBeGreaterThan(back.dialogTop)
+})
+
+test('the frame read after a turn finds a dialog that follows the bar one task late still over the taller bar, so the read cannot pass a dialog not yet placed', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 844, height: 390 })
+  await openPageWhoseDialogFollowsTheBarLate(page)
+  const landscapeTop = await page
+    .getByRole('dialog')
+    .evaluate((dialog) => dialog.getBoundingClientRect().top)
+  const readings = await watchPlaceAtEachResizeOfBar(page)
+
+  // Act
+  await page.setViewportSize({ width: 390, height: 844 })
+  const turned = await firstReadingAtPhoneWidth(readings)
+
+  // Assert
+  expect(turned.dialogTop).toBe(landscapeTop)
+  expect(turned.barFoot).toBeGreaterThan(landscapeTop)
+})
 
 /** The variants whose first layer is a card or a bar on the page, which an answer takes away. */
 const NOTICE_SLUGS = [

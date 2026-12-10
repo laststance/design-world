@@ -1,5 +1,6 @@
 import { useLayoutEffect, useState } from 'react'
 import type { CSSProperties, RefObject } from 'react'
+import { flushSync } from 'react-dom'
 
 /** The room between a dialog and the window's top and bottom edges, in px: the `1rem` the dialog kept before. */
 const WINDOW_EDGE_PX = 16
@@ -34,8 +35,10 @@ export function dialogTopUnder(barBottom: number): number {
  * foot, centred in it when it is short and scrolling inside it when it is tall.
  *
  * The bar is measured when the dialog opens, and again whenever the page scrolls or the bar changes its size (its
- * lines wrap at another width, a face loads), so that the dialog follows the bar. Until it is measured the dialog's own
- * classes hold it 16px from the window's edges.
+ * lines wrap at another width, a face loads, a phone is turned). The dialog follows the bar in the frame that draws the
+ * bar's new place, since the new top is committed inside the browser's own callback: a plain state set there is drawn
+ * by React in a later task, after that frame (#702). Until it is measured the dialog's own classes hold it 16px from
+ * the window's edges.
  *
  * The preference dialog and the modal notice call it for their popup.
  *
@@ -59,20 +62,26 @@ export function useDialogPlace(
     if (!isOpen || bar === null) {
       return
     }
-    const measure = (): void => {
-      setTop(dialogTopUnder(bar.getBoundingClientRect().bottom))
+    const topUnderBar = (): number =>
+      dialogTopUnder(bar.getBoundingClientRect().bottom)
+    // React commits a layout effect's update before the browser draws the dialog
+    setTop(topUnderBar())
+    // The bar moved: the frame that draws it there must draw the dialog under it, so React commits the top now
+    const follow = (): void => {
+      flushSync(() => {
+        setTop(topUnderBar())
+      })
     }
-    measure()
-    const sizes = new ResizeObserver(measure)
+    const sizes = new ResizeObserver(follow)
     sizes.observe(bar)
     // A scroll does not bubble, so the page's scrolling area is heard in the capture phase
-    document.addEventListener('scroll', measure, {
+    document.addEventListener('scroll', follow, {
       capture: true,
       passive: true,
     })
     return (): void => {
       sizes.disconnect()
-      document.removeEventListener('scroll', measure, true)
+      document.removeEventListener('scroll', follow, true)
     }
   }, [barRef, isOpen])
   // Before the first measure the dialog's classes place it
