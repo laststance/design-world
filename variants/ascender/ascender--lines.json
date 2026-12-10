@@ -5,7 +5,7 @@
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "added": "2026-12-05",
-  "keptBecause": "The ascender line drawn beside the x-height, cap height and baseline, the letters that carry one, the hair above a capital, the font's reserved ascent and a box that cuts the tops off.",
+  "keptBecause": "The ascender line drawn beside the x-height, cap height and baseline, the letters that carry one, the hair above a capital, the font's reserved ascent, and a switch of a box's height that cuts the tops off or keeps them whole.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",

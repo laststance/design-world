@@ -2973,6 +2973,22 @@ no list of exceptions kept in a test.
   lit tile, pill and square that showed no hover (the review of round 3, `pr272-mi-101`, `pr268-vl-104`, `pr319-vl-101`: the
   walk listed 135 pages that it had passed). Proof: `tests/site/specimen-feedback.spec.ts` builds a lit radio and a lit
   label with no hover and finds both.
+- **A concept's specimen is operated, and a drawn control works or is a picture** (the audit of version 1, issue
+  #530). Every entry has a specimen that a reader operates with a mouse, the keyboard and a finger (`PRODUCT_GOAL.md`:
+  "見本は mouse、keyboard、touch で操作できる"). Forty entries had only drawings (Ascender, Cap height, Em and the colour
+  concepts among them) with nothing that takes the focus, so the stage's "Operate the specimen" let the reader into a
+  frame with nothing to press. A concept that is only looked at takes a switch between the states its drawing shows: a
+  row of chips that draw hidden radios or check boxes (`label.pick` round `input.vh`, the drawing read by
+  `:has(input:checked)`, no script), standing above what it changes, which keeps one room for every choice (the parts
+  that change share one grid cell or a box as tall as the tallest, and the one not chosen is `visibility: hidden`), so
+  that a press moves nothing on the page. A control that a specimen draws works (a size is a radio; a button that says
+  what it does opens it through `popovertarget`) or is plainly a picture: inside an `aria-hidden` box, with nothing in it
+  that takes the focus, no hover and no press. The models are `ascender--lines` (a typographic concept: the height of a
+  box round the ink, shorter than the ink or as tall) and `additive-colour--states` (a colour concept: three emitters,
+  added by the screen blend in the swatch beside them). Test: `specimens/operable-specimens.test.ts` counts the entries
+  with no specimen whose recorded tree lists a control, whose static markup holds an element that takes the focus, or
+  whose JSX does, and fails above 0; it is proved on a drawing, a control that is `inert`, `aria-hidden` or disabled, and
+  a chip, a summary and a scrolling region.
 - **A control that stays lit shows a hover of its own, and a press stands after the hover.** The current page, the open
   popup's trigger, a pressed toggle and a ready key cap already stand on a lit ground, and a hover that is the same
   ground (`hover:bg-white/10` under `aria-[current=page]:bg-white/10`) shows nothing: eight specimens had it. The lit

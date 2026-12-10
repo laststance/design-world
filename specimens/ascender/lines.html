@@ -28,6 +28,52 @@
       </p>
     </section>
     <section class="cell wide">
+      <h2 class="state">Try it: a box round the ink</h2>
+      <fieldset>
+        <legend class="cap">Height of the box</legend>
+        <div class="row heights">
+          <label class="pick"
+            ><input
+              class="vh"
+              type="radio"
+              name="asc-box"
+              id="h-short"
+              checked
+            />
+            Shorter than the ink</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="asc-box" id="h-fit" /> As tall
+            as the ink</label
+          >
+        </div>
+      </fieldset>
+      <div class="clipwell">
+        <div
+          class="clipbox"
+          data-reaches-out="a box of a set height round the word, which cuts the tops of the ascenders while it is shorter than the ink"
+          role="group"
+          aria-label="The word Kind hall in a fixed-height box with overflow hidden"
+        >
+          <span class="clipword">Kind hall</span>
+        </div>
+      </div>
+      <div class="says">
+        <p class="note say-short">
+          A fixed height with <code class="whole">overflow: hidden</code> that
+          is smaller than the letters takes the tops of the ascenders first, and
+          the capital K goes with them. The x-height letters look fine, so a
+          test string of short letters passes.
+        </p>
+        <p class="note say-fit">
+          The same word and the same overflow rule in a box that reaches the
+          ascender line. Nothing is cut. The fix is an honest box, and the
+          leftover air can be cropped with
+          <code class="whole">text-box-trim</code>, not hidden.
+        </p>
+      </div>
+    </section>
+    <section class="cell wide">
       <h2 class="state">Letters that carry one</h2>
       <div class="pair">
         <div
@@ -90,40 +136,6 @@
         taller than the letters in it.
       </p>
     </section>
-    <section class="cell">
-      <h2 class="state">A box shorter than the ink</h2>
-      <div
-        class="clipbox short"
-        data-reaches-out="demonstrates a box shorter than the ink clipping the tops of ascenders"
-        role="group"
-        aria-label="The word Kind hall in a fixed-height box that cuts off its top"
-      >
-        <span class="clipword">Kind hall</span>
-      </div>
-      <p class="note">
-        A fixed height with <code class="whole">overflow: hidden</code> that is
-        smaller than the letters takes the tops of the ascenders first, and the
-        capital K goes with them. The x-height letters look fine, so a test
-        string of short letters passes.
-      </p>
-    </section>
-    <section class="cell">
-      <h2 class="state">A box as tall as the ink</h2>
-      <div
-        class="clipbox fit"
-        data-reaches-out="crops the empty ascent and descent air of the line box to the ascender line while keeping the ink whole"
-        role="group"
-        aria-label="The word Kind hall in a fixed-height box tall enough to show the whole ascender"
-      >
-        <span class="clipword">Kind hall</span>
-      </div>
-      <p class="note">
-        The same word and the same overflow rule in a box that reaches the
-        ascender line. Nothing is cut. The fix is an honest box, and the
-        leftover air can be cropped with
-        <code class="whole">text-box-trim</code>, not hidden.
-      </p>
-    </section>
   </div>
 </main>
 <style>
@@ -152,8 +164,24 @@
     font-weight: 600;
   }
   .sp h2,
-  .sp p {
+  .sp p,
+  .sp fieldset {
     margin: 0;
+  }
+  .sp fieldset {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+  .sp legend {
+    margin-bottom: 8px;
+    padding: 0;
+  }
+  .sp .cap {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
   }
   .sp .lead {
     max-width: 37.75rem;
@@ -350,37 +378,53 @@
     .sp .metric.air {
       font-size: 4.5rem;
     }
-    .sp .clipbox {
+    .sp .clipwell {
       font-size: 3rem;
     }
   }
 
-  /* A fixed-height box that crops what overflows, with the baseline on its bottom edge. */
+  /* A fixed-height box that crops what overflows, with the baseline on its bottom edge. The well is as tall as the taller
+     box and holds the baseline on its floor, so that a choice moves neither the word nor what stands below it. */
+  .sp .clipwell {
+    display: flex;
+    align-items: flex-end;
+    height: 0.78em;
+    font-size: 3.5rem;
+    font-weight: 500;
+    line-height: 1;
+  }
   .sp .clipbox {
     position: relative;
     overflow: hidden;
     width: max-content;
     max-width: 100%;
+    height: 0.62em;
     outline: 1px dashed #8a8a8a;
-    font-size: 3.5rem;
-    font-weight: 500;
-    line-height: 1;
   }
   .sp .clipbox .clipword {
     display: block;
+    margin-top: -0.23em;
     white-space: nowrap;
   }
-  .sp .clipbox.short {
-    height: 0.62em;
-  }
-  .sp .clipbox.short .clipword {
-    margin-top: -0.23em;
-  }
-  .sp .clipbox.fit {
+  .sp:has(#h-fit:checked) .clipbox {
     height: 0.78em;
   }
-  .sp .clipbox.fit .clipword {
+  .sp:has(#h-fit:checked) .clipbox .clipword {
     margin-top: -0.07em;
+  }
+  /* The two notes share one place as tall as the longer, and the chosen one shows */
+  .sp .says {
+    display: grid;
+  }
+  .sp .says > .note {
+    grid-area: 1 / 1;
+  }
+  .sp .say-fit,
+  .sp:has(#h-fit:checked) .say-short {
+    visibility: hidden;
+  }
+  .sp:has(#h-fit:checked) .say-fit {
+    visibility: visible;
   }
   /* A short piece of code stays whole: nowrap, so that it moves to the next line before it breaks in the middle of a name. It is
      an inline box, not an inline-block: an inline-block set by the words' baseline stood a pixel apart on each machine,
@@ -389,5 +433,116 @@
   .sp code.whole {
     white-space: nowrap;
     line-height: 1;
+  }
+
+  /* A choice the reader presses: a chip that draws a hidden radio (DESIGN.md, "A concept's specimen is operated"). The
+     radio covers its chip and takes no press of its own, so the chip is what a mouse, a finger and the keyboard's focus
+     ring meet. */
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    clip: auto;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .sp .pick {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 0;
+    box-shadow: inset 0 0 0 1px #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  @media (hover: hover) {
+    .sp .pick:hover {
+      box-shadow: inset 0 0 0 1px #b3b3b3;
+      background: #2c2c2c;
+    }
+  }
+  .sp .pick:has(input:checked) {
+    box-shadow: inset 0 0 0 1px #8fb4ff;
+    background: #16243d;
+    color: #ffffff;
+  }
+  /* The dot is drawn on every chip, an empty ring at rest and a filled one on the chosen chip, so that a choice changes
+     no chip's width or place */
+  .sp .pick::before {
+    content: '';
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border: 2px solid #7a7a7a;
+    border-radius: 50%;
+  }
+  .sp .pick:has(input:checked)::before {
+    border-color: #8fb4ff;
+    background: #8fb4ff;
+  }
+  .sp .pick:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  /* A set of equal choices stands in one row where its row holds the whole row, and in one column below that: the
+     basis is huge under one row of the chips as the widest engine lays it out, and 2px, and nothing from it on
+     (DESIGN.md, "A set of equal choices or equal cards stands in one row or in one column"). */
+  .sp .row > label.pick {
+    flex: 0 1 calc((var(--one-row) - 100%) * 999);
+    min-width: max-content;
+    justify-content: flex-start;
+  }
+  .sp .row.heights {
+    --one-row: 340px;
+  }
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover one shade lighter, also on the lit chip, a
+     press a shade darker, after the hover, and an ease over 150ms where motion is welcome. */
+  @media (hover: hover) {
+    .sp label.pick:has(input:checked):hover {
+      filter: brightness(1.12);
+    }
+  }
+  .sp label.pick:active,
+  .sp label.pick:has(input:checked):active {
+    filter: brightness(0.82);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp label.pick {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        box-shadow 150ms ease-out,
+        color 150ms ease-out;
+    }
   }
 </style>
