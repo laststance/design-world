@@ -5,6 +5,7 @@ import {
 } from '../../lib/catalog.ts'
 import type { Catalog, Entry, Variant } from '../../lib/catalog.ts'
 import { AREA_IDS, AREA_LABELS, ORIGINS, PLATFORMS } from '../../lib/schemas.ts'
+import { dayLabel } from '../indexes/decisions-index.ts'
 
 import type {
   FacetOption,
@@ -43,7 +44,7 @@ export const VARIANTS_INDEX_TITLE = 'Variants'
 export const VARIANTS_INDEX_LEAD =
   'Every variant of every entry, the newest first. A tile opens its entry on that variant.'
 
-/** One variant as the Variants index draws it: a picture, a title and one meta line, all in one link. */
+/** One variant as the Variants index draws it: a picture, a title, one meta line and the day it was added, all in one link. */
 export interface VariantTile {
   /** The variant's id, which names its tile for a test and for the picture's file. */
   readonly id: string
@@ -74,6 +75,10 @@ export interface VariantTile {
    * where two parts stand on one line: the area, the origin and the platform.
    */
   readonly metaParts: readonly string[]
+  /** The day the variant was added, `2026-12-06`, which orders the index: for the `datetime` of the tile's `<time>`. */
+  readonly day: string
+  /** The same day for a reader, as the Decisions index writes a day: "Dec 6, 2026". */
+  readonly dayLabel: string
 }
 
 /** What the Variants index shows: the tiles, and what the filter island needs to filter them. */
@@ -119,8 +124,10 @@ export function metaPartGroups(parts: readonly string[]): MetaPartGroups {
 }
 
 /**
- * Works out one variant as a tile: its still, its title and its one meta line, in a link to the variant's entry
- * opened on that variant.
+ * Works out one variant as a tile: its still, its title, its one meta line and the day it was added, in a link to the
+ * variant's entry opened on that variant. The day is what the index is ordered by, the newest first, so each tile says
+ * it: without it the tiles of one day ran A to Z and the next day's started at A again with nothing to say why (the
+ * reviews' `pr554-dr-101`, `pr554-wd-101`, `pr554-mi-101`).
  *
  * {@link variantsIndexView} calls it for every tile of the Variants index; the home page and the Atlas index call it
  * for the stills they show, so that a still is drawn from the same words everywhere.
@@ -163,6 +170,8 @@ export function variantTile(
     variantTitle: variant.title,
     meta: metaParts.join(' · '),
     metaParts,
+    day: variant.added,
+    dayLabel: dayLabel(variant.added),
   }
 }
 
