@@ -174,22 +174,27 @@ async function faultsOfSpecimen(
 }
 
 /**
- * Opens the entry page of a 1024px window in the page's current window and reads the width of the window its stage gives
- * the specimen: the specimen's own `innerWidth`, which is what its layout reads, scaled or not. The desktop tests call it
- * once in each worker, for each of {@link STAGE_FRAMES}.
+ * Opens the entry page of a 1024px window in the page's current window, with no scrollbar that takes room from the page
+ * (WebKit's on Linux does, where Chromium's and Firefox's headless windows draw none, as `entry-layout.spec.ts` says),
+ * and waits for its specimen to run. The desktop tests call it once in each worker, for each of {@link STAGE_FRAMES}.
  *
  * @param page - The browser's page, in the window to read.
- * @returns The specimen's window width, in px.
+ * @returns A reader of the width of the window the stage gives the specimen: the specimen's own `innerWidth`, which is
+ * what its layout reads, scaled or not.
  */
-async function specimenWidthInTheStage(page: Page): Promise<number> {
+async function openTheStage(page: Page): Promise<() => Promise<number>> {
   await page.goto(ENTRY_OF_A_1024_WINDOW)
+  await page.addStyleTag({
+    content:
+      'html { scrollbar-width: none } html::-webkit-scrollbar { display: none }',
+  })
   const frame = page.locator('iframe.stage-frame').contentFrame()
   await expect(frame.locator('html')).toHaveAttribute(
     'data-specimen-ready',
     '',
     { timeout: SPECIMEN_READY_MS },
   )
-  return frame.locator('html').evaluate(() => window.innerWidth)
+  return async () => frame.locator('html').evaluate(() => window.innerWidth)
 }
 
 // The stage's window on a phone and a phone's own, with a touch screen: a desktop window of that width has a fine
@@ -233,14 +238,17 @@ test.describe('in a desktop window', () => {
     const page = await browser.newPage({
       baseURL: testInfo.project.use.baseURL,
     })
-    const found: { windowPx: number; specimenPx: number }[] = []
-    // Each desktop window, with the width its stage gives the specimen
-    for (const { windowPx } of STAGE_FRAMES) {
+    // Each desktop window, with the width its stage gives the specimen once the stage has measured itself again
+    for (const { windowPx, specimenPx } of STAGE_FRAMES) {
       await page.setViewportSize({ width: windowPx, height: WINDOW_HEIGHT_PX })
-      found.push({ windowPx, specimenPx: await specimenWidthInTheStage(page) })
+      const specimenWidth = await openTheStage(page)
+      await expect
+        .poll(specimenWidth, {
+          message: `the stage gives a specimen of a 1024px window ${String(specimenPx)}px in a ${String(windowPx)}px window`,
+        })
+        .toBe(specimenPx)
     }
     await page.close()
-    expect(found).toEqual(STAGE_FRAMES)
   })
 
   // One test for each part of the specimens, so that the parts run side by side
