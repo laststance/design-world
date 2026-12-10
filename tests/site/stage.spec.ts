@@ -676,7 +676,7 @@ test("the still shows the whole pattern at every screen: the window's on a deskt
   ])
 })
 
-test("the running specimen arrives as one copy: in the scaled window of 1280px it fades in over its own still, and at 768 and 390px, where it lays out at the stage's own width, the still goes at once and the specimen fades in over the stage's ground", async ({
+test("the running specimen arrives as one copy with no frame of the stage's empty ground: in the scaled window of 1280px it fades in over its own still, and at 768 and 390px, where it lays out at the stage's own width, it takes the still's place whole in one frame", async ({
   browser,
 }) => {
   // Arrange
@@ -690,6 +690,7 @@ test("the running specimen arrives as one copy: in the scaled window of 1280px i
     readonly layout: string | null
     readonly isStillUnderTheFade: boolean
     readonly doesTheSpecimenFade: boolean
+    readonly isTheGroundShownAlone: boolean
   }[] = []
 
   // Act
@@ -738,26 +739,38 @@ test("the running specimen arrives as one copy: in the scaled window of 1280px i
       doesTheSpecimenFade: looks.some(
         (look) => look.frameOpacity > 0 && look.frameOpacity < 1,
       ),
+      // A picture with the still gone and the specimen not yet whole shows the ground through it: the blink of #696
+      isTheGroundShownAlone: looks.some(
+        (look) => !look.isStillShown && look.frameOpacity < 1,
+      ),
     })
   }
 
   // Assert
   expect(arrivals).toEqual([
-    { layout: 'scaled', isStillUnderTheFade: true, doesTheSpecimenFade: true },
     {
-      layout: 'unscaled',
-      isStillUnderTheFade: false,
+      layout: 'scaled',
+      isStillUnderTheFade: true,
       doesTheSpecimenFade: true,
+      isTheGroundShownAlone: false,
     },
     {
       layout: 'unscaled',
       isStillUnderTheFade: false,
-      doesTheSpecimenFade: true,
+      doesTheSpecimenFade: false,
+      isTheGroundShownAlone: false,
     },
     {
       layout: 'unscaled',
       isStillUnderTheFade: false,
-      doesTheSpecimenFade: true,
+      doesTheSpecimenFade: false,
+      isTheGroundShownAlone: false,
+    },
+    {
+      layout: 'unscaled',
+      isStillUnderTheFade: false,
+      doesTheSpecimenFade: false,
+      isTheGroundShownAlone: false,
     },
   ])
 })
