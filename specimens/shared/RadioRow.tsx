@@ -95,7 +95,16 @@ function widthOfOneRow(group: HTMLElement): number {
     (Number.parseFloat(style.paddingRight) || 0) +
     (Number.parseFloat(style.borderLeftWidth) || 0) +
     (Number.parseFloat(style.borderRightWidth) || 0)
-  return choices.reduce((sum, choice) => sum + choice.offsetWidth, frame + gaps)
+  // Each choice at its own width for the moment of the measure: a stacked track stretches every choice to its widest,
+  // and a sum of stretched widths would keep the group stacked where one row fits again
+  const alignItems = group.style.alignItems
+  group.style.alignItems = 'flex-start'
+  const width = choices.reduce(
+    (sum, choice) => sum + choice.offsetWidth,
+    frame + gaps,
+  )
+  group.style.alignItems = alignItems
+  return width
 }
 
 /**

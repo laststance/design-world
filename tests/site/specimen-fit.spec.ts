@@ -28,13 +28,13 @@ import {
  * a short piece of code that breaks in the middle, on a word of any text that breaks inside itself, on a button whose
  * label of five words or fewer stands on two lines, on one of a set of equal choices or equal cards that stands alone
  * on a row, on a row of choices that stands in a column where one row of them fits, on a stack point more than 4px
- * above one row of its choices or under it (read once, for every width), on a stacked row of choices that does not
- * take the one look (each as wide as the column, its words at its start), and (at 768 and 1280px, where cards
- * stand side by side) on a card that a neighbour stretches past its words. The last tests hold the two pages whose
- * chips draw a dot on the chosen one: a choice moves no chip, by mouse, keyboard and touch. Each page opens in the
- * window the page before it left (390px), so the window narrows to 342px under it: a popup that is open on arrival and
- * is positioned absolutely stands past the narrow window for a frame, and a phone's browser zooms the page out to hold
- * it.
+ * above one row of its choices or under it (read for every width at once, at the first and the last width), on a
+ * stacked row of choices that does not take the one look (each as wide as the column, its words at its start), and (at
+ * 768 and 1280px, where cards stand side by side) on a card that a neighbour stretches past its words. The last tests
+ * hold the two pages whose chips draw a dot on the chosen one: a choice moves no chip, by mouse, keyboard and touch.
+ * Each page opens in the window the page before it left (390px), so the window narrows to 342px under it: a popup that
+ * is open on arrival and is positioned absolutely stands past the narrow window for a frame, and a phone's browser
+ * zooms the page out to hold it.
  */
 
 /** The specimens' pages, from the build's own files, so that a specimen is under the rule from the build that first writes it. */
@@ -93,6 +93,7 @@ async function faultsOfSpecimen(
     { timeout: SPECIMEN_READY_MS },
   )
   const faults: string[] = []
+  const stackPointFaults = new Set<string>()
   // Each width: the window is resized and the page lays out again
   for (const [index, width] of widths.entries()) {
     await page.setViewportSize({ width, height: WINDOW_HEIGHT_PX })
@@ -107,13 +108,13 @@ async function faultsOfSpecimen(
           })
         }),
     )
-    // A row's stack point is read for every width at once, at the first width the page is opened at
-    if (index === 0) {
-      faults.push(
-        ...(await fromPage(page, readStackPointFaults)).map(
-          (fault) => `${address}: ${fault}`,
-        ),
-      )
+    // A row's stack point is read for every width at once, at the first and the last width the page is opened at, so
+    // that a row one of them hides is read at the other
+    if (index === 0 || index === widths.length - 1) {
+      // Each fault once, whichever width found it
+      for (const fault of await fromPage(page, readStackPointFaults)) {
+        stackPointFaults.add(`${address}: ${fault}`)
+      }
     }
     const isSetsOnly = setsOnlyWidths.includes(width)
     // The stage's frame widths and a narrow window with a mouse read the sets of choices and cards alone
@@ -150,7 +151,7 @@ async function faultsOfSpecimen(
       ...found.map((fault) => `${address} at ${String(width)}px: ${fault}`),
     )
   }
-  return faults
+  return [...faults, ...stackPointFaults]
 }
 
 // The stage's window on a phone and a phone's own, with a touch screen: a desktop window of that width has a fine
@@ -584,7 +585,7 @@ test(
 )
 
 test(
-  'the stacked-look measure names a column of choices whose words stand centred and a column whose choices keep their own widths, and passes a column of choices as wide as it with their words at the start, a row of choices and a row whose choices each wrap on their own',
+  'the stacked-look measure names a column of choices whose words stand centred and a column whose choices keep their own widths, and passes a column of choices as wide as it with their words at the start, a row of choices, a row whose choices each wrap on their own and a column as wide as its widest marked choice',
   { tag: '@chromium' },
   async ({ page }) => {
     // Arrange
@@ -633,6 +634,20 @@ test(
         .join('')}</div>`,
     )
     const wrappedOneByOne = await fromPage(page, readStackedLooks)
+    // A column as wide as its widest choice, a mark before each choice's words: the widest has less room after its
+    // words than before them, and its words still start where the others' do
+    await page.setContent(
+      `<div class="row" style="display: inline-flex; flex-direction: column; flex-wrap: wrap; gap: 4px">${[
+        'Compact',
+        'Normal size',
+      ]
+        .map(
+          (word) =>
+            `<label style="display: flex; align-items: center; gap: 8px; padding: 0 12px; height: 44px; font: 14px/1 sans-serif"><input type="radio" name="g" style="width: 16px; margin: 0">${word}</label>`,
+        )
+        .join('')}</div>`,
+    )
+    const markedToTheWidest = await fromPage(page, readStackedLooks)
 
     // Assert
     expect(centred).toEqual([
@@ -644,6 +659,7 @@ test(
     expect(atTheStart).toEqual([])
     expect(oneRow).toEqual([])
     expect(wrappedOneByOne).toEqual([])
+    expect(markedToTheWidest).toEqual([])
   },
 )
 

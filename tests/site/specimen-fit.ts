@@ -1766,6 +1766,36 @@ function stackPointFaultsOf(row: HTMLElement, members: Element[]): string[] {
 }
 
 /**
+ * Tells whether the words of a column of choices start at one place, nearer each choice's start than its end: the look
+ * {@link readStackedLooks} holds a stacked row to. Words of different widths that start at one place are at the start
+ * whatever room is left after them (a mark before the words of the widest choice leaves less after them than before);
+ * words of one width (`1`, `2`, `3`) are also held nearer the start than the end, which centred words are not.
+ *
+ * @param starts - For each choice, the room before its words, the room after them and their width, in px (the room is
+ * infinite for a choice with no words, a star or a swatch).
+ * @returns Whether the words stand at the start, true for choices with no words.
+ */
+function wordsStandAtTheStart(
+  starts: readonly {
+    readonly before: number
+    readonly after: number
+    readonly words: number
+  }[],
+): boolean {
+  // A choice with no words (a star, a swatch) has no place where its words start
+  const worded = starts.filter((start) => Number.isFinite(start.before))
+  const befores = worded.map((start) => start.before)
+  const widths = worded.map((start) => start.words)
+  const isOnePlace = Math.max(...befores) - Math.min(...befores) <= 2
+  const isOneWidth = Math.max(...widths) - Math.min(...widths) <= 2
+  return (
+    worded.length === 0 ||
+    (isOnePlace &&
+      (!isOneWidth || worded.every((start) => start.before <= start.after + 1)))
+  )
+}
+
+/**
  * Finds the rows of choices that stand in a column and do not take its one look (issue #580): each choice as wide as
  * the column, and its mark and its words at its start, so that the marks and the first letters stand under one another
  * as in a list. A stacked row took four looks across the specimens (bars with their words centred, bars with their
@@ -1826,7 +1856,11 @@ export function readStackedLooks(): string[] {
           right = Math.max(right, rect.right)
         }
       }
-      return { before: left - box.left, after: box.right - right }
+      return {
+        before: left - box.left,
+        after: box.right - right,
+        words: right - left,
+      }
     })
     const count = String(members.length)
     const name = nameOf(row)
@@ -1838,15 +1872,8 @@ export function readStackedLooks(): string[] {
         `${count} choices in ${name} stand in a column, not each as wide as it`,
       )
     }
-    // A choice with no words (a star, a swatch) has no place where its words start
-    const worded = starts.filter((start) => Number.isFinite(start.before))
-    const befores = worded.map((start) => start.before)
-    const isAtTheStart =
-      worded.length === 0 ||
-      (Math.max(...befores) - Math.min(...befores) <= 2 &&
-        worded.every((start) => start.before <= start.after + 1))
     // Words that start at different places, or nearer the end, are centred or set at the end
-    if (!isAtTheStart) {
+    if (!wordsStandAtTheStart(starts)) {
       lines.push(
         `${count} choices in ${name} stand in a column with their words centred`,
       )
@@ -2039,6 +2066,7 @@ const PAGE_FUNCTIONS: readonly ((...args: never[]) => unknown)[] = [
   rowWidthsOf,
   stackPointFaultsOf,
   readStackPointFaults,
+  wordsStandAtTheStart,
   readStackedLooks,
   isCardOfASet,
   groupsOfEqualWidth,

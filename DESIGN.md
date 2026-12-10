@@ -3126,7 +3126,7 @@ min-width: max-content`: the basis is huge under the row's own width, so that ea
   stands in a column though one row of its choices fits with more than 16px to spare), `readStackedLooks` (a stacked row
   of choices whose choices are narrower than the column, or whose words do not start at one place nearer their start
   than their end) and `readLoneCards` at 342, 390, 656, 736 (the two widths of the stage's frame read the sets alone),
-  768 and 1280px on every specimen page, and `readStackPointFaults` once for every width (the least width at which a row
+  768 and 1280px on every specimen page, and `readStackPointFaults` for every width at once (at the first and the last width a page opens at) (the least width at which a row
   stands in one row is more than 4px above the least width at which one row of its choices fits, for the engines' letters
   and the rule's 2px, or the row wraps at its choices' own widths just under it), and proves each on a page that is wrong
   in one way;
