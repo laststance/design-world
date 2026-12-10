@@ -51,7 +51,7 @@
   - paragraph: "Window up to 17 rem wide: folded into one button, here with the focus on it."
   - heading "Pop-up style" [level=2]
   - paragraph: "The second style of a path control: one item that shows the selected name, and a menu of the disk and every folder above it. Press it."
-  - group: plan.txt
+  - button "plan.txt"
   - heading "Disabled (unreachable volume)" [level=2]
   - paragraph: When the disk behind the path is not connected, every segment dims, is skipped by Tab and takes no press.
   - paragraph: "Backup disk: not connected."

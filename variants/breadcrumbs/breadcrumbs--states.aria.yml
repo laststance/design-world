@@ -19,9 +19,9 @@
         - link "Home":
           - /url: "#sp-top"
       - listitem:
-        - group: …
+        - button "Show 2 hidden levels": …
       - listitem: Notes
-  - paragraph: Press the dots to show the hidden levels.
+  - paragraph: Press the dots to show the hidden levels under them. Escape, a press outside or the dots again hide them.
   - heading "Current page" [level=2]
   - navigation "Breadcrumb, current page":
     - list:

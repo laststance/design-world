@@ -49,11 +49,11 @@
   - heading "Scrolled (shrunk)" [level=2]
   - paragraph: Once the page has moved under it, the bar tightens, gets more opaque and casts a deeper shadow. The live bar does this on its own in browsers that can tell a bar is stuck to the top.
   - 'heading "Narrow screen: Menu closed" [level=2]'
-  - paragraph: Below about 30 rem of width the links fold into one Menu button. Press it, or Tab to it and press Enter.
+  - paragraph: Below about 30 rem of width the links fold into one Menu button. Press it, or Tab to it and press Enter. Escape, a press outside or Menu again closes the panel.
   - navigation "Main, narrow screen":
     - link "Alder & Finch":
       - /url: "#sp-top"
-    - group: Menu
+    - button "Menu"
   - paragraph: Spring batch
   - paragraph: Bowls, cups and plates, thrown by hand.
   - 'heading "Narrow screen: Menu open (held on)" [level=2]'

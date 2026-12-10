@@ -2,7 +2,7 @@
   - heading "The page, 300 px wide" [level=2]
   - region "Landing page of a made-up habit app, scrollable":
     - text: Tallymark
-    - group: Menu
+    - button "Menu"
     - heading "Keep a streak without keeping a spreadsheet" [level=3]
     - paragraph: Tap once a day. Tallymark counts the days and tells you when one slips.
     - link "Start free":
@@ -23,7 +23,7 @@
       - /url: "#sp-top"
   - heading "What changes on a phone" [level=2]
   - list:
-    - listitem: The menu folds. Three links wait behind one 44 px button.
+    - listitem: The menu folds. Three links wait behind one 44 px button, and Escape or a press outside folds them away again.
     - listitem: One column. Features and plans stack; nothing sits side by side except the two plans.
     - listitem: The action stays in reach. The bar at the bottom keeps "Start free" under the thumb while the page scrolls.
     - listitem: Questions fold. Each answer opens on press, one at a time or together.
