@@ -415,11 +415,27 @@
     color: #b3b3b3;
     text-wrap: pretty;
   }
+  /* The four states stand in one column, two by two, or four in a row, never three and one (#640): the key that holds
+     them is a container, and the count of columns steps through those that divide four, at the widths where each card
+     keeps its 15rem (DESIGN.md, "A set of equal choices or equal cards stands in one row or in one column") */
+  .cp-key {
+    container-type: inline-size;
+  }
   .cp-states {
     display: grid;
     gap: 12px;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    grid-template-columns: minmax(0, 1fr);
     align-items: start;
+  }
+  @container (min-width: 30.75rem) {
+    .cp-states {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @container (min-width: 62.25rem) {
+    .cp-states {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
   }
   .cp-state {
     display: grid;

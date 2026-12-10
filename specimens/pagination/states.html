@@ -591,6 +591,20 @@
       min-width: 14px;
     }
   }
+  /* A pager narrower than the middle page's seven parts at a gap of 4px (276px) closes its gaps to 2px, as a phone's
+     does: in a cell of the two-column grid at 680px (274px) the Next link stood alone on a second line (#640). The nav
+     is a container, so the rule follows the pager's own width and not the window's */
+  .sp nav {
+    container-type: inline-size;
+  }
+  @container (width < 17.25rem) {
+    .sp .pgs {
+      gap: 2px;
+    }
+    .sp .gap {
+      min-width: 14px;
+    }
+  }
   .sp .short {
     justify-content: space-between;
   }
