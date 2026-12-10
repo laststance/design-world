@@ -597,7 +597,7 @@ test('the words of a page are set by the type scale: its title at 40 px and its 
 // document is taller than the window, or the footer ends anywhere but at the window's foot; no_claim = a long page,
 // which scrolls by its own words.
 for (const { width, height, shortPages } of [
-  // A page with no page tree and no contents column: `/decisions` (with its pager) is ~1097px tall, shorter than 1200px
+  // A page with no page tree and no contents column: `/decisions` (with no pager since #587) is shorter than 1200px
   { width: 1280, height: 1200, shortPages: ['/decisions'] },
   { width: 1440, height: 1200, shortPages: ['/decisions'] },
   { width: 1920, height: 1200, shortPages: ['/decisions'] },

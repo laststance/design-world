@@ -1830,10 +1830,10 @@ index 09925672d4c16e186c3d70d30be4243aec87d725..752bcb4f76d2f1ab9bbdcc5e0d47d8e9
        label: z.string().default("Search docs"),
        // The version tag on a result from the current docs in an all-versions
 diff --git a/src/og/card.ts b/src/og/card.ts
-index 31f43b841117825ead73e3ca975ee8d43adb3e63..6ce5c802d7619686030fd7273b4742110c7f8126 100644
+index 31f43b841117825ead73e3ca975ee8d43adb3e63..6a23c609ce083c20f9b01c7e8f98708a46ddba79 100644
 --- a/src/og/card.ts
 +++ b/src/og/card.ts
-@@ -366,18 +366,27 @@ const resolvePalette = (
+@@ -366,20 +366,39 @@ const resolvePalette = (
  });
  
  /**
@@ -1869,7 +1869,28 @@ index 31f43b841117825ead73e3ca975ee8d43adb3e63..6ce5c802d7619686030fd7273b474211
 +  return `${clean || cut}…`;
  };
  
++/**
++ * The widest line of a card's sentence, in pixels: about 50 characters of the
++ * 30px text. Patched for Design World (#586): at 900px a sentence of two lines
++ * ran nearly the card's whole width (62 characters to a line) while a sentence
++ * of three balanced to about 47, so the cards set their sentences at two
++ * measures. A sentence of 140 characters, the most a card shows, still takes
++ * three lines.
++ */
++export const DESCRIPTION_MEASURE = 680;
++
  // Brand mark sizing: target this height, but scale down so an extremely wide
+ // logo stays within the lockup. The cap leaves room for a wordmark to render
+ // at full height — it stands alone as the brand (no text label beside it).
+@@ -528,7 +547,7 @@ export const renderOgImage = async (
+             fontSize: 30,
+             lineHeight: 1.4,
+             marginTop: 28,
+-            maxWidth: 900,
++            maxWidth: DESCRIPTION_MEASURE,
+             textWrap: "balance",
+             ...bodyFamily,
+           })
 diff --git a/src/search/fold.ts b/src/search/fold.ts
 index 46ae4afb41debb64c86f163ed05950a942fe4f18..9610f610b13f5cdcb4f3aa0c2a317e6a930edd18 100644
 --- a/src/search/fold.ts

@@ -5,7 +5,10 @@
  * ({@link DecisionsIndex}).
  *
  * Blume mounts it in every build, and the top bar links to it while a decision is published ({@link isLive}); a
- * decision's page is the sibling route `[slug].astro`.
+ * decision's page is the sibling route `[slug].astro`. It has no pager: Decisions is the first section of the tree, so
+ * its Previous was the home page, no page of the decisions, and its Next the first of its own rows, which the list above
+ * it shows already (the reviews' `pr554-wd-103`, `pr564-dr-104`; `DESIGN.md`, "The pager"). The home page's Next and a
+ * decision's Previous still lead here.
  *
  * @example
  * ```text
@@ -24,6 +27,7 @@ import { DECISIONS_ADDRESS } from '../../lib/catalog.ts'
 <SiteLayout
   description={DECISIONS_INDEX_LEAD}
   frame="whole-width"
+  hasPager={false}
   isListed={true}
   route={DECISIONS_ADDRESS}
   title={DECISIONS_INDEX_TITLE}
