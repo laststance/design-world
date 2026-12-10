@@ -967,7 +967,8 @@ test("runs 4 workers in each job of the Chromium project, one for each core of i
     undefined,
     undefined,
   ])
-  expect(workersOfEachJob).toEqual(['4', '50%', '50%', '50%', '50%'])
+  // A number, not the string '4': Playwright takes a string only as a share of the cores
+  expect(workersOfEachJob).toEqual([4, '50%', '50%', '50%', '50%'])
   expect(workersOnADevelopersMachine).toBe('100%')
 })
 

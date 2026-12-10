@@ -97,9 +97,14 @@ export default defineConfig({
   // 4 parts of 36 of the Chromium project, each twice under each setting (run 48485986899, issue #621): 4 workers took
   // 0.57 to 0.64 of the time of 2 (375 to 528 s against 670 to 843 s), 3 workers 0.68 to 0.78; one test failed in the 8
   // runs of 4 workers, as one did in the 8 of 2 workers with no trace. The jobs of the other four projects keep half the
-  // cores until they are measured (#624).
+  // cores until they are measured (#624). A number of workers is a number here: Playwright takes a string only as a share
+  // of the cores ('50%'), and stops on '4' with "config.workers must be a number or percentage".
   workers:
-    process.env.E2E_WORKERS ?? (process.env.CI === undefined ? '100%' : '50%'),
+    process.env.E2E_WORKERS === undefined
+      ? process.env.CI === undefined
+        ? '100%'
+        : '50%'
+      : Number(process.env.E2E_WORKERS),
   // One job of CI's matrix runs one part of the suite. The shard reporter deals the tests out to the jobs one by one;
   // Playwright's own ranges would put 3087 s of tests in one job and 2 s in another (README, "How the run is split")
   shard:
