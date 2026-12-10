@@ -42,6 +42,19 @@ const PAGES = withOpenStates(builtAddresses('.html'))
 /** The site's own pages: every page of the build but the specimens' pages. */
 const SITE_PAGES = PAGES.filter((address) => !SPECIMEN_PAGE.test(address))
 
+/**
+ * The pages of each part of the site's own pages, by each page: the walk of the focus mark goes through the page tree
+ * on the first page of each such part ({@link walksPageTree}), as it did when the rule read those parts itself.
+ */
+const SITE_PART_OF = new Map(
+  pagesInParts(SITE_PAGES).flatMap(({ addresses }) =>
+    addresses.map((address): [string, readonly string[]] => [
+      address,
+      addresses,
+    ]),
+  ),
+)
+
 /** The address of an entry's page: `/atlas/<area>/<entry>`. */
 const ENTRY_PAGE = /^\/atlas\/[^/]+\/[^/]+$/u
 
@@ -88,16 +101,18 @@ interface PageContext {
   readonly home: HomeReading
   /** The page's look under a dark system, from the sweep's first load of the page. */
   readonly lookUnderDark: string
-  /** Whether the walk of the Tab stops goes through the page tree here: on the first page of the site in the part. */
+  /** Whether the walk of the Tab stops goes through the page tree here: the first page of a part of the site's pages. */
   readonly walksTheTree: boolean
 }
 
 /**
  * The load of a page that a rule reads. `arrived` is the page as it arrives for a reader whose system asks for a light
- * scheme and allows motion, as a test's page opens it by default; `reduced motion` is the page opened anew for a reader
- * who asks for reduced motion.
+ * scheme and allows motion, as a test's page opens it by default, which the rules that only read share; `arrived alone`
+ * is the same page opened anew for one rule that changes it as it reads (axe ends the animations and adds its script,
+ * and reads the animations at once, as the page arrives); `reduced motion` is the page opened anew for a reader who
+ * asks for reduced motion.
  */
-type PageLoad = 'arrived' | 'reduced motion'
+type PageLoad = 'arrived' | 'arrived alone' | 'reduced motion'
 
 /** A rule that stands on every page: the name a failure gives it, the pages it holds and what it finds on one page. */
 interface PageRule {
@@ -459,8 +474,9 @@ async function focusMarkFaultsOn(
 }
 
 /**
- * The rules that stand on every page, in the order the sweep reads them on a page that has arrived: axe comes last,
- * since it takes the page's animations to their end and adds its own script, which no other rule may read.
+ * The rules that stand on every page, in the order the sweep reads them on a page that has arrived. Axe reads a load of
+ * its own, since it takes the page's animations to their end and adds its own script, which no other rule may read,
+ * and judges the animations as the page arrives.
  *
  * Read by the sweep of every part ({@link sweepOf}), and by the proofs that build a page wrong for each rule.
  */
@@ -825,7 +841,7 @@ const RULES_OF_EVERY_PAGE: readonly PageRule[] = [
   {
     name: 'every page of the build has no accessibility violations that axe finds',
     holds: 'every page',
-    load: 'arrived',
+    load: 'arrived alone',
     faultsOn: async (page, address) => {
       // The page has arrived: its blocks rise in over their first second, and axe reads colours as they are drawn
       const unsettled = await unfinishedAnimationsOf(page, ANIMATION_END_MS)
@@ -864,6 +880,23 @@ function rulesOf(address: string): PageRule[] {
 }
 
 /**
+ * Counts the loads the sweep makes of a page: one under a dark system, one as it arrives for the rules that only read
+ * it, one more for each rule that reads a load of its own, and one under reduced motion where a rule reads it.
+ *
+ * @param address - The page's address.
+ * @returns The number of loads.
+ */
+function loadsOf(address: string): number {
+  const loads = rulesOf(address).map(({ load }) => load)
+  return (
+    1 +
+    (loads.includes('arrived') ? 1 : 0) +
+    loads.filter((load) => load === 'arrived alone').length +
+    (loads.includes('reduced motion') ? 1 : 0)
+  )
+}
+
+/**
  * The time a sweep of some pages allows: each load of each page and of the home page, and each Tab stop of a page that
  * the focus mark is walked on. It grows with the pages, and with the entries, which the page tree lists.
  *
@@ -871,14 +904,40 @@ function rulesOf(address: string): PageRule[] {
  * @returns The time, in milliseconds.
  */
 function timeOfASweep(addresses: readonly string[]): number {
+  const loads = addresses.reduce((sum, address) => sum + loadsOf(address), 1)
   const walked = addresses.filter((address) =>
     rulesOf(address).some((rule) => rule.load === 'reduced motion'),
   )
-  // The home page, two loads of each page (under a dark system and as it arrives), and one more of each page walked
-  const loads = 1 + 2 * addresses.length + walked.length
   return (
     loads * MS_PER_LOAD + walked.length * TAB_STOPS_PER_PAGE * MS_PER_TAB_STOP
   )
+}
+
+/**
+ * Has one rule read one page, and names the rule and the page in any error that stops it, so that a sweep stopped by a
+ * rule's own read (axe rejects its run, a page closes) says which rule and which page as a failed assertion does.
+ *
+ * @param rule - The rule.
+ * @param page - The browser's page, loaded as the rule reads it.
+ * @param address - The page's address.
+ * @param context - What the sweep read before the page's load.
+ * @returns The rule's faults on the page.
+ * @throws The rule's own error, with the rule's name and the page's address before its message.
+ */
+async function faultsOfRuleOn(
+  rule: PageRule,
+  page: Page,
+  address: string,
+  context: PageContext,
+): Promise<string[]> {
+  try {
+    return await rule.faultsOn(page, address, context)
+  } catch (error) {
+    throw new Error(
+      `${rule.name}, ${address}: ${error instanceof Error ? error.message : String(error)}`,
+      { cause: error },
+    )
+  }
 }
 
 /**
@@ -887,8 +946,8 @@ function timeOfASweep(addresses: readonly string[]): number {
  *
  * First the home page, which two rules hold the others to. Then for each page: a load under a dark system, whose look
  * the rule of the dark scheme compares; a load as the page arrives for a light system with motion on, which every rule
- * but the focus mark's reads, in the order of {@link RULES_OF_EVERY_PAGE}; and a load under reduced motion for the walk
- * of the focus mark, where a rule reads it.
+ * that only reads it reads, in the order of {@link RULES_OF_EVERY_PAGE}; a load of its own for axe, which changes the
+ * page as it reads; and a load under reduced motion for the walk of the focus mark, where a rule reads it.
  *
  * Called by the test of each part of the build's pages, and by the proofs on the pages built wrong for one rule each.
  *
@@ -903,7 +962,6 @@ async function sweepOf(
   const faults: FaultsByRule = Object.fromEntries(
     RULES_OF_EVERY_PAGE.map((rule) => [rule.name, []]),
   )
-  const sitePages = addresses.filter((address) => !SPECIMEN_PAGE.test(address))
   await openWhole(page, '/')
   const home = { tree: await treeLinksOf(page), look: await lookOf(page) }
   // Each rule that holds the pages to the home page holds the home page first
@@ -918,13 +976,22 @@ async function sweepOf(
     const context = {
       home,
       lookUnderDark: await lookOf(page),
-      walksTheTree: walksPageTree(sitePages, address),
+      walksTheTree: walksPageTree(SITE_PART_OF.get(address) ?? [], address),
     }
     await page.emulateMedia({ colorScheme: 'light' })
     await openWhole(page, address)
-    // Each rule that reads the page as it arrived, axe last
+    // Each rule that only reads the page as it arrived, on one load
     for (const rule of rules.filter(({ load }) => load === 'arrived')) {
-      faults[rule.name]?.push(...(await rule.faultsOn(page, address, context)))
+      faults[rule.name]?.push(
+        ...(await faultsOfRuleOn(rule, page, address, context)),
+      )
+    }
+    // Each rule that changes the page as it reads it, on a load of its own
+    for (const rule of rules.filter(({ load }) => load === 'arrived alone')) {
+      await openWhole(page, address)
+      faults[rule.name]?.push(
+        ...(await faultsOfRuleOn(rule, page, address, context)),
+      )
     }
     const underReducedMotion = rules.filter(
       ({ load }) => load === 'reduced motion',
@@ -937,7 +1004,9 @@ async function sweepOf(
     await openWhole(page, address)
     // Each rule that reads the page under reduced motion
     for (const rule of underReducedMotion) {
-      faults[rule.name]?.push(...(await rule.faultsOn(page, address, context)))
+      faults[rule.name]?.push(
+        ...(await faultsOfRuleOn(rule, page, address, context)),
+      )
     }
     await page.emulateMedia({ reducedMotion: 'no-preference' })
   }
