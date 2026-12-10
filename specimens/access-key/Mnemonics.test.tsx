@@ -308,6 +308,43 @@ test('Escape closes the open menu', async () => {
   expect(strip('message')).toBe('Escape closed the menu.')
 })
 
+test('Escape from inside the open Edit menu closes it and gives the focus to Edit, never to the page body', async () => {
+  // Arrange
+  await drawSpecimen()
+  await pressKey('e', true)
+  await pressKey('c')
+
+  // Act
+  await act(async () => {
+    window.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key: 'Escape',
+        code: 'Escape',
+        bubbles: true,
+      }),
+    )
+  })
+
+  // Assert
+  expect(buttonNamed('Edit').getAttribute('aria-expanded')).toBe('false')
+  expect(document.activeElement).toBe(buttonNamed('Edit'))
+})
+
+test('a letter that runs an item from inside the open Edit menu closes it and gives the focus to Edit, never to the page body', async () => {
+  // Arrange
+  await drawSpecimen()
+  await pressKey('e', true)
+  await pressKey('c')
+
+  // Act
+  await pressKey('t')
+
+  // Assert
+  expect(strip('command')).toBe('Last command: Cut')
+  expect(buttonNamed('Edit').getAttribute('aria-expanded')).toBe('false')
+  expect(document.activeElement).toBe(buttonNamed('Edit'))
+})
+
 test('Control with a letter is left to the browser and changes nothing', async () => {
   // Arrange
   await drawSpecimen()

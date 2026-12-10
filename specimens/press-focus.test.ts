@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { expect, onTestFinished, test } from 'vitest'
+import { expect, onTestFinished, test, vi } from 'vitest'
 
 import { passFocusFromGoneControls } from './press-focus.ts'
 
@@ -326,4 +326,67 @@ test('stops answering presses once it is disconnected', async () => {
 
   // Assert
   expect(document.activeElement).toBe(document.body)
+})
+
+/** A dismissible alert as the alert's States has it: the check box stands outside the alert, its Close and its "Show it again" name it. */
+const DISMISSIBLE_ALERT = `
+  <section class="cell">
+    <input class="vh" type="checkbox" id="gone" aria-label="Dismiss the alert">
+    <section class="alert"><p>Backup finished at 09:30.</p><label class="x" for="gone">Close the alert</label></section>
+    <label class="again" for="gone">Show it again</label>
+  </section>
+  <style>
+    .vh { opacity: 0 }
+    .again { display: none }
+    .cell:has(#gone:checked) .alert { display: none }
+    .cell:has(#gone:checked) .again { display: inline-flex }
+  </style>`
+
+test("gives the focus to the alert's check box, which brings the alert back, when a press on its Close hides the alert and the focus fell to the page body", async () => {
+  // Arrange
+  specimenOf(DISMISSIBLE_ALERT)
+  const close = find<HTMLLabelElement>('label.x')
+
+  // Act
+  pressWithPointer(close)
+  await pressAnswered()
+
+  // Assert
+  expect(find<HTMLInputElement>('#gone').checked).toBe(true)
+  expect(document.activeElement).toBe(find('#gone'))
+})
+
+test('hands the focus to the next tag cross with no keyboard ring when a pointer removes a tag', async () => {
+  // Arrange
+  specimenOf(TAGS)
+  const focusOfNextCross = vi.spyOn(find<HTMLInputElement>('#urgent'), 'focus')
+
+  // Act
+  pressWithPointer(find<HTMLLabelElement>('label:has(#design)'))
+  await pressAnswered()
+
+  // Assert
+  expect(focusOfNextCross).toHaveBeenCalledWith({
+    preventScroll: true,
+    focusVisible: false,
+  })
+})
+
+test('hands the focus to the next tag cross with the keyboard ring when Space removes a tag', async () => {
+  // Arrange
+  specimenOf(TAGS)
+  const box = find<HTMLInputElement>('#urgent')
+  box.focus()
+  const focusOfNextCross = vi.spyOn(find<HTMLInputElement>('#billing'), 'focus')
+
+  // Act
+  box.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true }))
+  box.click()
+  await pressAnswered()
+
+  // Assert
+  expect(focusOfNextCross).toHaveBeenCalledWith({
+    preventScroll: true,
+    focusVisible: true,
+  })
 })

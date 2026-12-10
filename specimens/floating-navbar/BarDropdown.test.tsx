@@ -21,7 +21,7 @@ let container: HTMLElement
 async function draw(initialState: 'open' | 'closed'): Promise<void> {
   await act(async () => {
     root.render(
-      <main>
+      <main tabIndex={-1}>
         <button type="button">Elsewhere</button>
         <BarDropdown initialState={initialState} />
       </main>,
@@ -195,7 +195,7 @@ test('closes when the page scrolls far from where it stood, and stays when it mo
   expect(trigger().getAttribute('aria-expanded')).toBe('false')
 })
 
-test('closes when a destination is chosen', async () => {
+test('closes when a destination is chosen and puts the focus back on the button, never on the page body', async () => {
   // Arrange
   await draw('open')
 
@@ -206,6 +206,7 @@ test('closes when a destination is chosen', async () => {
 
   // Assert
   expect(trigger().getAttribute('aria-expanded')).toBe('false')
+  expect(document.activeElement).toBe(trigger())
 })
 
 test('closes when the focus goes to a control outside the dropdown', async () => {
@@ -224,6 +225,29 @@ test('closes when the focus goes to a control outside the dropdown', async () =>
 
   // Assert
   expect(trigger().getAttribute('aria-expanded')).toBe('false')
+})
+
+test("stays open when a press on a destination moves the focus to the screen's main area, as Safari does, so that the pick closes it and gives the focus back to the button", async () => {
+  // Arrange
+  await draw('open')
+  const link = container.querySelector('a')
+  const main = container.querySelector('main')
+  trigger().focus()
+
+  // Act
+  await act(async () => {
+    link?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))
+    main?.focus()
+  })
+  const isOpenAfterPress = trigger().getAttribute('aria-expanded')
+  await act(async () => {
+    link?.click()
+  })
+
+  // Assert
+  expect(isOpenAfterPress).toBe('true')
+  expect(trigger().getAttribute('aria-expanded')).toBe('false')
+  expect(document.activeElement).toBe(trigger())
 })
 
 /**
