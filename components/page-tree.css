@@ -109,10 +109,13 @@
    the top bar or the menu's sections, and from the moment that edge reaches its words until it has gone the row draws a
    cover of its own over the part the edge leaves (a link's `::after`, a group's name's `::before`), on the same scroll
    timeline and from keyframes written the same way (`tree-covers.ts`; a view timeline on each row was drawn a frame late,
-   #708). A press on such a row while it is covered opens nothing (`tree-covers.ts`), and the cover shows no hand. */
+   #708). A press on such a row while it is covered opens nothing (`tree-covers.ts`), and the cover shows no hand. Such a
+   link clips its words as Blume's `truncate` does, but with `clip`: `overflow: hidden` made the link a box that scrolls,
+   whose `scroll(nearest)` was its own, which never moves, so its cover never came (the review of #708). */
 [data-blume-nav-tree] > div > ul > li > a.blume-nav-link,
 [data-menu-tree] > ul > li > a.blume-nav-link {
   position: relative;
+  overflow: clip;
 }
 
 [data-blume-nav-tree]

@@ -1704,6 +1704,119 @@ test.describe('on a phone, with a finger, at the top of the menu', () => {
 })
 
 /**
+ * Counts the light pixels a picture of the window holds in a rectangle: the words of a row on the panel's black ground.
+ * The picture is the one the browser paints for a screenshot, read in the page.
+ *
+ * @param page - The page.
+ * @param area - The rectangle, in the window.
+ * @returns How many pixels in it are lighter than {@link LIGHT_OF_WORDS}.
+ */
+async function lightPixelsIn(
+  page: Page,
+  area: { x: number; y: number; width: number; height: number },
+): Promise<number> {
+  const picture = (await page.screenshot({ clip: area })).toString('base64')
+  return page.evaluate(
+    async ({ data, threshold }) => {
+      const bitmap = await createImageBitmap(
+        await (await fetch(`data:image/png;base64,${data}`)).blob(),
+      )
+      const canvas = new OffscreenCanvas(bitmap.width, bitmap.height)
+      const context = canvas.getContext('2d')
+      context?.drawImage(bitmap, 0, 0)
+      const pixels =
+        context?.getImageData(0, 0, bitmap.width, bitmap.height).data ??
+        new Uint8ClampedArray()
+      let count = 0
+      // Each pixel: a light one is part of a word
+      for (let index = 0; index < pixels.length; index += 4) {
+        const lightness =
+          ((pixels[index] ?? 0) +
+            (pixels[index + 1] ?? 0) +
+            (pixels[index + 2] ?? 0)) /
+          3
+        count += lightness > threshold ? 1 : 0
+      }
+      return count
+    },
+    { data: picture, threshold: LIGHT_OF_WORDS },
+  )
+}
+
+// protects=a link of the first level, which stands under no name, is not drawn cut through its words at the top edge of
+// the box that scrolls the tree (the review of #708: Blume's `truncate` made the link a box that scrolls, so its cover
+// followed its own scroll and never came, and "Variants" stood cut under the menu's sections); fails_when=the part of
+// "Variants" that the edge leaves holds light pixels while the edge crosses its words; no_claim=a group's name, which the
+// films of the top of the tree read
+for (const screen of [
+  { name: 'the menu at 390px', width: 390, height: 844, menu: true },
+  { name: 'the sidebar at 1280px', width: 1280, height: 720, menu: false },
+]) {
+  test(`in ${screen.name} the link Variants of the first level draws none of its words while the top edge of its box cuts them`, async ({
+    page,
+  }) => {
+    // Arrange
+    await page.setViewportSize({ width: screen.width, height: screen.height })
+    await page.goto('/atlas/components/drawer')
+    // The menu below 64rem holds the tree there
+    if (screen.menu) {
+      await page.getByRole('button', { name: 'Menu' }).click()
+    }
+    const box = page.locator(
+      screen.menu ? '#blume-nav-drawer [data-menu-tree]' : '#blume-nav-drawer',
+    )
+    await expect(
+      visibleTreeOf(page).locator('a[aria-current="page"]'),
+    ).toBeVisible()
+
+    // Act
+    // Scrolled so that the box's top edge runs 6px into the words of Variants, then left for two frames
+    const visible = await box.evaluate((scroller) => {
+      const link = [
+        ...scroller.querySelectorAll<HTMLElement>('a.blume-nav-link'),
+      ].find(
+        (row) =>
+          row.getClientRects().length > 0 &&
+          (row.textContent ?? '').trim() === 'Variants',
+      )
+      const range = document.createRange()
+      range.selectNodeContents(link ?? scroller)
+      const edge = scroller.getBoundingClientRect().top + scroller.clientTop
+      scroller.scrollTop += range.getBoundingClientRect().top + 6 - edge
+      const row = link?.getBoundingClientRect()
+      return {
+        found: link !== undefined,
+        x: Math.ceil(row?.left ?? 0),
+        y: Math.ceil(edge),
+        width: Math.floor(row?.width ?? 0),
+        height: Math.floor((row?.bottom ?? edge) - edge),
+      }
+    })
+    await page.evaluate(
+      async () =>
+        new Promise<void>((resolve) => {
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              resolve()
+            })
+          })
+        }),
+    )
+    const light = await lightPixelsIn(page, {
+      x: visible.x,
+      y: visible.y,
+      width: visible.width,
+      height: visible.height,
+    })
+
+    // Assert
+    expect(visible.found).toBe(true)
+    expect(visible.height).toBeGreaterThan(10)
+    expect(light).toBe(0)
+  })
+}
+
+/**
  * Scrolls a tree so that a row lies with the top half of its height under the foot of the two stuck names, where its
  * group's cover leaves an empty band under them, and says where the middle of that band is. Runs in the page.
  *
