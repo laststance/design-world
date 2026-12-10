@@ -84,7 +84,7 @@ const EDGE_FILE: VariantFile = {
   },
 }
 
-test('writes the Variants index as Markdown newest first with entry, area, origin, platform and JSON links', () => {
+test('writes the Variants index as Markdown newest first with entry, area, origin, platform, the day each was added and JSON links', () => {
   // Arrange
   const catalog = buildCatalog({
     contentFiles: [...INDEX_FILES, DRAWER_FILE],
@@ -100,8 +100,8 @@ test('writes the Variants index as Markdown newest first with entry, area, origi
       'Every variant of every entry, the newest first. A tile opens its entry on that variant.',
       'JSON index: [/variants.json](/variants.json)',
       [
-        '- [Drawer · Edge](/atlas/components/drawer?variant=drawer--edge): Components, found, mobile. Data: /variants/drawer--edge.json',
-        '- [Drawer · Push](/atlas/components/drawer?variant=drawer--push): Components, original, web. Data: /variants/drawer--push.json',
+        '- [Drawer · Edge](/atlas/components/drawer?variant=drawer--edge): Components, found, mobile, added 2026-12-05. Data: /variants/drawer--edge.json',
+        '- [Drawer · Push](/atlas/components/drawer?variant=drawer--push): Components, original, web, added 2026-12-01. Data: /variants/drawer--push.json',
       ].join('\n'),
     ].join('\n\n'),
   )
@@ -127,7 +127,7 @@ test('makes Variants index links absolute once the site has a base address, and 
     'JSON index: [/variants.json](https://design-world.example/variants.json)',
   )
   expect(withUrl).toContain(
-    '- [Drawer · Push](https://design-world.example/atlas/components/drawer?variant=drawer--push): Components, original, web. Data: https://design-world.example/variants/drawer--push.json',
+    '- [Drawer · Push](https://design-world.example/atlas/components/drawer?variant=drawer--push): Components, original, web, added 2026-12-01. Data: https://design-world.example/variants/drawer--push.json',
   )
   expect(emptyCopy).toBe('Nothing is published yet.')
 })
