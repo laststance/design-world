@@ -8,7 +8,7 @@ import { entryStates } from './content-state.ts'
 import { hitAreaOf, measureHitAreas } from './hit-area.ts'
 import { contrastOutside } from './page-contrast.ts'
 import { colourAt, paintedPictureOf } from './painted-picture.ts'
-import { pressTab } from './tab-key.ts'
+import { pressTab, pressTabToControl } from './tab-key.ts'
 
 /** A query that no page of the site matches: it has no word the index knows. */
 const MISS_QUERY = 'zxqvj kwpf'
@@ -435,7 +435,8 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     await dialog.getByRole('combobox').fill('drawer')
     const first = dialog.getByRole('option').first()
     await expect(first).toHaveText(/^\s*Drawer\s/u)
-    await pressTab(page)
+    // Firefox stops on the list itself, a box that scrolls, before its first row
+    await pressTabToControl(page)
     await expect(first).toBeFocused()
     await page.keyboard.press('ArrowDown')
     await expect(dialog.getByRole('option').nth(1)).toHaveAttribute(
