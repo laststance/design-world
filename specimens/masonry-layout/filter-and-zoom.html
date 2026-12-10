@@ -736,8 +736,12 @@
     color: #f5f5f5;
     box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65);
   }
+  /* One column no wider than the zoom: a portrait picture's own width (3/4 of its 480px) made the column 360px in a
+     zoom of 332px on a phone, so the zoom scrolled sideways, and WebKit's band for that scroll covered the lowest 5px of
+     Close (issue #550). */
   .sp .zoom:popover-open {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 12px;
   }
   .sp .zoom::backdrop {
