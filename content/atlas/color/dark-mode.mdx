@@ -53,7 +53,11 @@ describedAsJa:
   - 両方の主題で確かめた対比
   - 月と太陽の切り替え
   - 明るい面で示す高さ
-notTheSameAs: []
+notTheSameAs:
+  - entry: dark-mode-system-setting
+    difference: 'follows the system''s light or dark preference through prefers-color-scheme; dark mode is the dark scheme itself'
+  - entry: color-theme
+    difference: 'a whole set of colour values switched as a unit, of which a dark look is one; dark mode is that one scheme'
 usedFor: "Apps that people open late in the evening, in a dim room or for a long read often come with a dark theme. It cuts glare, sets a calmer mood, and on some displays it saves power. A good one starts from the system setting, remembers the person's own switch afterwards and does not flash white while loading."
 checks:
   - 'The page follows the system colour setting on the first visit.'
