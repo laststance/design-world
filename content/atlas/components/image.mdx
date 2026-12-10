@@ -51,7 +51,13 @@ describedAsJa:
   - ずれを避ける確保した縦横比
   - WebPとAVIFの形式
   - 空のaltの飾りの画像
-notTheSameAs: []
+notTheSameAs:
+  - entry: figure
+    difference: 'binds a picture, chart or table to its caption; an image is the picture alone'
+  - entry: responsive-images
+    difference: 'offers several files of one image so the browser picks the one that fits; an image is the graphic itself'
+  - entry: avatar
+    difference: 'a small picture that stands for a person or account, with initials when no photo exists; an image can show anything'
 usedFor: 'When words describe something badly, a picture does it better: how a product looks, where a place is, what a finished result looks like. Articles, product pages, profiles and galleries place one in the flow of the page for exactly that, and for a rest from long text. A reserved box, alt text and a caption keep the page steady and meaningful even while the picture loads or fails.'
 checks:
   - 'The img element has alt text, or an empty alt when it is decoration.'
@@ -64,17 +70,17 @@ read:
     url: 'https://component.gallery/components/image/'
     publisher: 'The Component Gallery'
     kind: 'Reference'
-    lookFor: 'the heading "Image" and the text under it'
+    lookFor: '29 images from design systems, under names such as picture, thumbnail and figure, with a link to image guidelines'
   - title: '<img> HTML image embed element'
     url: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Element/img'
     publisher: 'MDN Web Docs'
     kind: 'Documentation'
-    lookFor: 'the heading "<img> HTML image embed element" and the text under it'
+    lookFor: 'the attributes, what a failed load shows, styling with CSS, and examples with srcset and sizes'
   - title: 'Image'
     url: 'https://open-ui.org/components/image.research/'
     publisher: 'Open UI'
     kind: 'Reference'
-    lookFor: 'the heading "Image" and the text under it'
+    lookFor: 'the names systems give the part: Image, Img in the browsers, and Thumbnail in one'
 see: []
 platform: any
 tier: 1

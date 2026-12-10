@@ -4,8 +4,8 @@
   "ranking": "words and meaning",
   "questionsSha256": "29fd1b6359fbe2454ec2b2419c36c1a0c7b30b35446dbcae5ff107139d221365",
   "totals": {
-    "liveEntries": 464,
-    "indexedPages": 511,
+    "liveEntries": 465,
+    "indexedPages": 512,
     "pending": 0,
     "all": { "active": 180, "hits": 173, "hitRate": 0.9611 },
     "english": { "active": 90, "hits": 86, "hitRate": 0.9556 },
@@ -512,7 +512,7 @@
       "top3": [
         "/atlas/components/list",
         "/atlas/components/color-picker",
-        "/atlas/components/back-to-top"
+        "/atlas/styles/neobrutalism"
       ],
       "hit": true
     },
@@ -547,8 +547,8 @@
       "rank": 1,
       "top3": [
         "/atlas/styles/minimalism",
-        "/galleries/picks/empty-states-with-something-to-do",
-        "/atlas/layout/whitespace"
+        "/atlas/layout/whitespace",
+        "/galleries/picks/empty-states-with-something-to-do"
       ],
       "hit": true
     },
@@ -679,7 +679,7 @@
       "rank": 1,
       "top3": [
         "/atlas/accessibility/screen-reader-only-text",
-        "/atlas/accessibility/reading-order",
+        "/atlas/accessibility/alt-text",
         "/atlas/accessibility/busy-state"
       ],
       "hit": true
@@ -920,7 +920,7 @@
       "top3": [
         "/atlas/accessibility/screen-reader-only-text",
         "/atlas/accessibility/accessible-name",
-        "/atlas/accessibility/log-role"
+        "/atlas/accessibility/audio-description"
       ],
       "hit": true
     },
@@ -943,7 +943,7 @@
       "rank": 48,
       "top3": [
         "/atlas/components/form-label",
-        "/atlas/components/confirmation-dialog",
+        "/atlas/accessibility/captions",
         "/atlas/accessibility/atomic-live-region"
       ],
       "hit": false
@@ -1112,7 +1112,7 @@
       "top3": [
         "/atlas/components/toast",
         "/atlas/motion/stacking-cards",
-        "/atlas/components/back-to-top"
+        "/atlas/motion/hide-on-scroll-header"
       ],
       "hit": true
     },
@@ -1351,7 +1351,7 @@
       "rank": 1,
       "top3": [
         "/atlas/components/multi-select",
-        "/atlas/components/listbox",
+        "/atlas/components/select",
         "/atlas/components/checkbox"
       ],
       "hit": true
@@ -1399,8 +1399,8 @@
       "rank": 1,
       "top3": [
         "/atlas/interactions/drag-and-drop",
-        "/atlas/components/resize-handle",
-        "/atlas/interactions/affordance"
+        "/atlas/interactions/pull-to-refresh",
+        "/atlas/components/resize-handle"
       ],
       "hit": true
     },
@@ -1496,7 +1496,7 @@
       "top3": [
         "/atlas/motion/parallax-scrolling",
         "/atlas/layout/scroll-snap",
-        "/atlas/components/scrollbar"
+        "/atlas/motion/ease-out"
       ],
       "hit": true
     },
@@ -1516,10 +1516,10 @@
       "entry": "product-listing-page",
       "language": "en",
       "address": "/atlas/pages/product-listing-page",
-      "rank": 2,
+      "rank": 1,
       "top3": [
-        "/atlas/layout/dashboard-grid",
         "/atlas/pages/product-listing-page",
+        "/atlas/layout/dashboard-grid",
         "/atlas/pages/product-page"
       ],
       "hit": true
@@ -1868,7 +1868,7 @@
       "top3": [
         "/atlas/components/pie-chart",
         "/atlas/components/donut-chart",
-        "/atlas/components/chart"
+        "/atlas/color/conic-gradient"
       ],
       "hit": true
     },

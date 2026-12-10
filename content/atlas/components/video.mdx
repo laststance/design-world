@@ -53,7 +53,11 @@ describedAsJa:
   - 動画の埋め込み
   - 映画の遅延読み込み
   - 記事の中の手順の録画
-notTheSameAs: []
+notTheSameAs:
+  - entry: picture-in-picture
+    difference: 'a small window on top that keeps a video playing while the reader does something else; a video plays in its place on the page'
+  - entry: captions
+    difference: "the text of a video's speech and sounds; a video is the moving picture they belong to"
 usedFor: 'Landing pages, tutorials, course lessons, product tours and news articles carry one when motion and sound explain something faster than text and pictures. The clip demonstrates while the viewer stays in charge: play, pause, volume, loading and muting are all visible. A clip that starts by itself with sound surprises people, so it should wait for a press.'
 checks:
   - 'The video does not start playing on page load.'
@@ -66,12 +70,12 @@ read:
     url: 'https://component.gallery/components/video/'
     publisher: 'The Component Gallery'
     kind: 'Reference'
-    lookFor: 'the heading "Video" and the text under it'
+    lookFor: '15 video players from design systems, among them an embed and an animated image, with guidelines for audio and video players'
   - title: '<video> HTML video embed element'
     url: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Element/video'
     publisher: 'MDN Web Docs'
     kind: 'Documentation'
-    lookFor: 'the heading "<video> HTML video embed element" and the text under it'
+    lookFor: 'its attributes and events, adding subtitles as timed text tracks, the accessibility notes, and examples with one source and several'
   - title: 'Playing video'
     url: 'https://developer.apple.com/design/human-interface-guidelines/playing-video'
     publisher: 'Apple Human Interface Guidelines'

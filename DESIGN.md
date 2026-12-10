@@ -919,6 +919,21 @@ checks stand once, on the first screen, all of them. What the entry is used for 
 for" (14px, the second grey), at the reading step (17px) in the text colour: 2 to 4 sentences of 200 to 400
 characters (`DW1112`).
 
+- "Not the same as" stands under the first screen, with the other names, and every entry fills it: one to three near
+  entries. Decided on 2026-12-10 (#489): the design review of 2026-11-29 (D15) put it directly under the definition,
+  and it moved below the first screen so that the stage starts at 560px or above on a 390 by 844 phone for every entry,
+  whatever the length of the facts ("The first screen", `entry-layout.spec.ts`); the audit of version 1 kept that
+  place. What it lost was filled instead: 51 entries had no near entry (#489) and 17 named four or five (#638), and
+  `lib/near-entries.test.ts` fails on an entry with none or with more than three. A near entry is the one a
+  reader most likely takes for this one (a sibling of the area, a part, the thing it is mixed up with, a name that
+  sounds alike); a looser neighbour stands in the entry's own text, not in the list. Its difference says first what the
+  near thing is, then what this one is.
+- A source's line under Read or See ("Look for") names what the reader finds on that page: a section, a rule, a figure,
+  a list, a table or an example, in the site's own words, with a heading or a name or two in quotes at most. A line
+  that names only a heading ("the heading "Button Pattern" and the text under it") gives the reader the page's title
+  and no fact to check there: 157 lines on 65 entry pages had that form in version 1 (#595, from the findings
+  `pr561-wd-101` and `pr561-mi-103`). `lib/read-lines.test.ts` fails on one in an entry, a decision, an exhibition or a
+  system. The line is written with the source open and shares no run of six words with it ("The site's words").
 - An entry whose variants a decision compares has a section Decisions below its Variants and above Read
   (`features/entry/EntryDecisions.astro`), so that a reader of the entry finds the page that helps them choose
   between its variants. It is a section with its count ("1 decision", "2 decisions"). A row is one decision: its
@@ -3256,9 +3271,13 @@ stretch` written on purpose ("the cards of a row are one height") that left 118p
   it names and nowhere above, so it stands on the pane or the label cell and never on the table or the window. Test: `tests/site/specimen-fit.spec.ts` sets `align-self:
 start` on each card for the moment of a measure and reads how much shorter it is.
 - **A set of equal choices or equal cards stands in one row or in one column, at every width a reader gives it** (the
-  visual scan of production, findings `v1-scan-P01-1` and `v1-scan-P01-10`, the class of `pr235-mi-3`). The stage frames a
-  specimen at 342px on a phone, at 656px in a tablet's window and at 736px in a laptop's, each narrower than the page's own
-  window, so that a set that stood in a row at 768 and 1280 stood two and one in the stage: 100 pages had one choice or one
+  visual scan of production, findings `v1-scan-P01-1` and `v1-scan-P01-10`, the class of `pr235-mi-3`). The stage gives
+  a specimen of a 1024px window a window of 342px on a phone (390px), 704px in a tablet's window (768px), 680px in a narrow
+  laptop's (1024px, the page tree beside the page) and 1024px, scaled to 936px, in a laptop's (1280px), each but the last
+  narrower than the page's own window, so that a set that stood in a row at 768 and 1280 stood two and one in the stage
+  (the read took 656 and 736px, widths the stage no longer gave, and passed the sidebar layout's gap choices in a column
+  in the 704px frame, #596; the frames' widths then named four states that stood three and one at 1024px on three
+  confirmation pages and an error page, and a pager whose Next link stood alone at 680px, #640): 100 pages had one choice or one
   card alone on a row (the same test of `v1-scan-P02-1` had run on the found designs only). The row of choices keeps its
   own width and gives each choice that width from the width of its row on (`flex: 0 1 calc((<row width + 8px> - 100%) * 999);
 min-width: max-content`: the basis is huge under the row's own width, so that each choice takes a line of its own, and
@@ -3278,8 +3297,11 @@ min-width: max-content`: the basis is huge under the row's own width, so that ea
   point leaves the row two and one, or three and two, between the two widths. **A row of choices that stands in a column
   takes one look** (issue #580): each choice as wide as the column, its mark and its words at its start, so that the
   marks and the first letters stand under one another as in a list; the chip keeps its own corners, height and colours.
-  A row that does not fit one row stands in one column, with no step of two by two. A row is stacked when the stack rule
-  or a column direction stands it in a column (the shared switch's `data-stacked`). Stacked rows took four looks across
+  A row that does not fit one row stands in one column, with no step of two by two. A row is stacked when it stands one
+  choice to a line, whatever put it there: the stack rule, a column direction (the shared switch's `data-stacked`), or
+  choices that each wrap on their own. Thirteen rows of choices with no stack rule (a plain `flex-wrap: wrap`) stood one
+  choice to a line at the choices' own widths with their words centred in a narrow window, a column that nothing stacked
+  (#597); a row of choices takes the stack rule wherever one row of them does not fit its narrowest card. Stacked rows took four looks across
   the specimens (bars with their words centred, bars with their words at the start, capsules, two by two, three of them
   in the CSS grid's one panel), and the shared choice switch stood its stacked choices at their own widths; it now
   stretches them across its track (`data-stacked:items-stretch`). The rule needs a width that does not come from the choices: a group as wide as its
@@ -3306,8 +3328,10 @@ min-width: max-content`: the basis is huge under the row's own width, so that ea
   `tests/site/specimen-fit.spec.ts` reads `readLoneChoices`, `readStackedChoices` (a row that takes the stack rule and
   stands in a column though one row of its choices fits with more than 16px to spare), `readStackedLooks` (a stacked row
   of choices whose choices are narrower than the column, or whose words do not start at one place nearer their start
-  than their end) and `readLoneCards` at 342, 390, 656, 736 (the two widths of the stage's frame read the sets alone),
-  768 and 1280px on every specimen page, and `readStackPointFaults` for every width at once (at the first and the last width a page opens at) (the least width at which a row
+  than their end) and `readLoneCards` at 342, 390, 680, 704 and 1024 (the stage's frames in a desktop's window read the
+  sets alone, and the desktop tests hold each width to the stage of a real entry page before they read a set,
+  `STAGE_FRAMES`), 768 and 1280px on
+  every specimen page, and `readStackPointFaults` for every width at once (at the first and the last width a page opens at) (the least width at which a row
   stands in one row is more than 4px above the least width at which one row of its choices fits, for the engines' letters
   and the rule's 2px, or the row wraps at its choices' own widths just under it), and proves each on a page that is wrong
   in one way;
@@ -3459,7 +3483,8 @@ antialiased`, `-moz-osx-font-smoothing: grayscale`), breaks a heading in balance
   that leave a member out: a control out of the flow (the pins of a map), in the columns of a masonry wall, in a line of text, or
   in a picture; a box that says it is placed by hand (`data-placed-by-hand`: a remote's pad, a calendar's days, the boxes of a drawing
   with a hole in it, a page drawn with its grid broken on purpose). The fit spec reads the sets at 342 and 390px as a phone and with a mouse (the sets alone: a window narrowed to a phone's
-  width has the same page), at 656 and 736px (the stage's frame in a tablet's and a laptop's window) and at 768 and 1280px. Test: `tests/site/specimen-fit.spec.ts` (`readLoneChoices`, `readLoneCards`, proved on a page that is wrong
+  width has the same page), at 704, 680 and 1024px (the stage's frame in a tablet's, a narrow laptop's and a laptop's
+  window) and at 768 and 1280px. Test: `tests/site/specimen-fit.spec.ts` (`readLoneChoices`, `readLoneCards`, proved on a page that is wrong
   in one way each, including 4 plain buttons standing 3+1 and grids of 5 and 7 cards).
 - **A layer that a press opens starts closed over a page that has words, controls or figures of its own** (the visual scan of
   production, `v1-scan-S01-11`, `v1-scan-S02-3`, `v1-scan-S03-4` and `v1-scan-S04-1`; the rule of the menu above, for every layer).
