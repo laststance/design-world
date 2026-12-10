@@ -766,6 +766,8 @@ async function armCopyConfirmation(
     const check = element.querySelector('[data-copy-check]')
     const readLabel = (): string =>
       labelElement === null ? '' : labelElement.textContent.trim()
+    const readState = (): string =>
+      element.getAttribute('data-copy-state') ?? 'at rest'
     const opacityAtTheEnd = (icon: Element): string => {
       // Asking for the animations makes the page resolve its style, which starts the cross-fade the state just caused
       const fade = icon
@@ -787,47 +789,52 @@ async function armCopyConfirmation(
         return 'no button, copy icon or check'
       }
       return [
-        element.getAttribute('data-copy-state') ?? 'at rest',
+        readState(),
         opacityAtTheEnd(copyIcon),
         opacityAtTheEnd(check),
       ].join(' | ')
     }
     const restLabel = readLabel()
+    let flashedLabel = ''
+    let named: { readonly state: string; readonly icons: string } | null = null
+    const statesWhileFlashing: string[] = []
+    const noteTheOutcome = (label: string): void => {
+      // The first words Blume flashes are the press's outcome
+      if (flashedLabel === '' && label !== restLabel) {
+        flashedLabel = label
+      }
+      // The page names the state once (`copied` or `failed`): its cross-fade is read at its end, in this same task
+      if (named === null && element.hasAttribute('data-copy-state')) {
+        named = { state: readState(), icons: readIcons() }
+      }
+    }
+    const noteTheState = (label: string): void => {
+      const state = readState()
+      // Each state that stands while the label flashes is noted once: a check that goes before the words do blinks
+      if (
+        named !== null &&
+        label !== restLabel &&
+        statesWhileFlashing.at(-1) !== state
+      ) {
+        statesWhileFlashing.push(state)
+      }
+    }
+    const confirmation = (): CopyConfirmation => ({
+      label: flashedLabel,
+      state: named?.state ?? 'at rest',
+      icons: named?.icons ?? readIcons(),
+      statesWhileFlashing,
+    })
     const done = new Promise<CopyConfirmation>((resolve) => {
-      let flashedLabel = ''
-      let named: { readonly state: string; readonly icons: string } | null =
-        null
-      const statesWhileFlashing: string[] = []
       const observer = new MutationObserver(() => {
         const label = readLabel()
-        const state = element.getAttribute('data-copy-state') ?? 'at rest'
-        const isFlashing = label !== restLabel
-        // The first words Blume flashes are the press's outcome
-        if (flashedLabel === '' && isFlashing) {
-          flashedLabel = label
-        }
-        // The page names the state once (`copied` or `failed`): its cross-fade is read at its end, in this same task
-        if (named === null && element.hasAttribute('data-copy-state')) {
-          named = { state, icons: readIcons() }
-        }
-        // Each state that stands while the label flashes is noted once: a check that goes before the words do blinks
-        if (
-          named !== null &&
-          isFlashing &&
-          statesWhileFlashing.at(-1) !== state
-        ) {
-          statesWhileFlashing.push(state)
-        }
+        noteTheOutcome(label)
+        noteTheState(label)
         // The flash ends when the label shows its own words again: no clock bounds the wait, since a loaded runner once
         // took longer than the 5 s bound this wait had to copy (#716)
-        if (flashedLabel !== '' && !isFlashing) {
+        if (flashedLabel !== '' && label === restLabel) {
           observer.disconnect()
-          resolve({
-            label: flashedLabel,
-            state: named?.state ?? 'at rest',
-            icons: named?.icons ?? readIcons(),
-            statesWhileFlashing,
-          })
+          resolve(confirmation())
         }
       })
       // The state's attribute and the label's words, which Blume changes on every press
