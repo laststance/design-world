@@ -1833,13 +1833,21 @@ state them (`tests/site/hud-panel.spec.ts`, `menu-bar-extra.spec.ts`, `combobox.
   started at y 16 and covered the bar's second line at 1280px). Proof: `tests/site/cookie-layers.spec.ts` (every point
   of a lattice over the bar is the bar, at 390, 768 and 1280px) and
   `specimens/cookie-consent-banner/use-dialog-place.test.ts`.
-- **A `<details>` folds as a transition.** Its body is one box (`min-height: 0; overflow: clip; overflow-clip-margin: 6px;`
-  so focus rings inside it stay whole) in a `::details-content` that is a grid, and the track runs from `0fr` to `1fr` over
-  200ms with `content-visibility` allowed to change at the end (`transition-behavior: allow-discrete`), so that the content
-  stays drawn while it folds; the arrow turns over the same 200ms and the rows below move with the body. A browser without
-  `::details-content` keeps the instant fold. Under `reduce` it is one step. Proof: `specimen-rules.test.ts` (every static
-  specimen with a live non-empty `<details>` declares a `::details-content` transition), `tests/site/details-fold.spec.ts`
-  and `tests/site/review-set-f-found-designs.spec.ts` (the release notes: the height of an opened release on every frame).
+- **A `<details>` folds as a transition, and no line of its body is drawn outside its box.** Its body is one box
+  (`min-height: 0; overflow: clip; overflow-clip-margin: 6px;` so focus rings inside it stay whole) in a
+  `::details-content` that is a grid, and the track runs from `minmax(0, 0fr)` to `minmax(0, 1fr)` over 200ms with
+  `content-visibility` allowed to change at the end (`transition-behavior: allow-discrete`), so that the content stays
+  drawn while it folds; the arrow turns over the same 200ms and the rows below move with the body. A bare `0fr` keeps the
+  body's padding as the track's least height, and a body overflows a track of no height, so the closed
+  `::details-content` clips (`overflow: clip`) and the open one lets go of the clip (`overflow: visible`) only once the
+  open has ended (`overflow 200ms step-end allow-discrete` in the transition of `[open]::details-content`): the review of
+  #544 saw the first line of a body with 16px of padding drawn under the closed box at the start of an open and the end
+  of a close, through the 6px that the body's own clip lets out (#588). A browser without `::details-content` keeps the
+  instant fold. Under `reduce` it is one step. Proof: `specimen-rules.test.ts` (every static specimen with a live
+  non-empty `<details>` declares a `::details-content` transition, and every fold on a grid track folds on
+  `minmax(0, 0fr)` and clips until an open has ended), `tests/site/details-fold.spec.ts` (the strip under the box at five
+  moments of an open and a close is the strip under the closed box) and `tests/site/review-set-f-found-designs.spec.ts`
+  (the release notes: the height of an opened release on every frame).
 - **A state glyph that is swapped cross-fades.** Every drawing a state can take stays in the page in one cell, and the
   state's own is at full opacity; the box that carries it is one element in every state, so that its colour fades too.
 - **A control that is pressed again and again keeps its place.** A name that changes with each press (a month, a phase)
