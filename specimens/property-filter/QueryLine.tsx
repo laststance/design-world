@@ -6,6 +6,7 @@ import {
   ACTION_CLASS,
   ERROR_CLASS,
   HINT_CLASS,
+  HINT_CODE_CLASS,
   LINE_CLASS,
 } from './class-names.ts'
 
@@ -105,10 +106,18 @@ export function QueryLine({
       />
       <p aria-live="polite" className={HINT_CLASS} id="query-line-hint">
         Edit the line and the form follows. Words are all needed, a quoted
-        phrase is kept whole, (a OR b) wants one of them, -word leaves a word
-        out, #tag, @name, from:@name, to:@name, lang:en, min-replies:5,
-        min-likes:20, min-shares:3, since:2026-01-01 and until:2026-06-30 are
-        the rest.
+        phrase is kept whole, <code className={HINT_CODE_CLASS}>(a OR b)</code>{' '}
+        wants one of them, <code className={HINT_CODE_CLASS}>-word</code> leaves
+        a word out, <code className={HINT_CODE_CLASS}>#tag</code>,{' '}
+        <code className={HINT_CODE_CLASS}>@name</code>,{' '}
+        <code className={HINT_CODE_CLASS}>from:@name</code>,{' '}
+        <code className={HINT_CODE_CLASS}>to:@name</code>,{' '}
+        <code className={HINT_CODE_CLASS}>lang:en</code>,{' '}
+        <code className={HINT_CODE_CLASS}>min-replies:5</code>,{' '}
+        <code className={HINT_CODE_CLASS}>min-likes:20</code>,{' '}
+        <code className={HINT_CODE_CLASS}>min-shares:3</code>,{' '}
+        <code className={HINT_CODE_CLASS}>since:2026-01-01</code> and{' '}
+        <code className={HINT_CODE_CLASS}>until:2026-06-30</code> are the rest.
         {error === null ? null : (
           <>
             {' '}
