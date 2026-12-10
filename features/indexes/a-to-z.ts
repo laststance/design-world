@@ -1,5 +1,5 @@
 import { balancedColumnCount } from '../../lib/balanced-rows.ts'
-import { shownEntries } from '../../lib/catalog.ts'
+import { alsoCalled, shownEntries } from '../../lib/catalog.ts'
 import type { Catalog } from '../../lib/catalog.ts'
 import { countWords } from '../../lib/count-words.ts'
 import { AREA_LABELS } from '../../lib/schemas.ts'
@@ -9,7 +9,7 @@ export const A_TO_Z_TITLE = 'A to Z'
 
 /** The A to Z index's description for a search engine and the page's own meta description. */
 export const A_TO_Z_DESCRIPTION =
-  'Every entry of the Atlas by name, with its other names listed as pointers to the entry they name.'
+  'Every entry of the Atlas by name, with its other names and kinds listed as pointers to the entry they name.'
 
 /** The words of the link that leads to the A to Z index from the Atlas index. */
 export const BROWSE_ALL_ENTRIES = 'Browse all entries'
@@ -104,9 +104,9 @@ function compareRows(first: NameRow, second: NameRow): number {
 }
 
 /**
- * Lists every name of the catalog as a row: the title of each entry, and each other name of an entry as a pointer to
- * it. An other name that is the entry's own title in other letters is no pointer, and the same name twice for one
- * entry is listed once.
+ * Lists every name of the catalog as a row: the title of each entry, and each other name and each kind of an entry as a
+ * pointer to it ("Multiply", pointing to Blend mode). An other name that is only the entry's own title written another
+ * way ({@link alsoCalled}) is no pointer, and the same name twice for one entry is listed once.
  *
  * @param catalog - The catalog.
  * @returns The rows, unordered.
@@ -116,7 +116,7 @@ function nameRows(catalog: Catalog): NameRow[] {
     const own = entry.title.trim().toLowerCase()
     const pointers = new Map<string, string>()
     // A pointer is kept once, under the first spelling, and never for the entry's own name
-    for (const otherName of entry.otherNames) {
+    for (const otherName of [...alsoCalled(entry), ...(entry.kinds ?? [])]) {
       const key = otherName.trim().toLowerCase()
       // The entry's own name in other letters points nowhere new, and a name seen already is kept as it was first written
       if (key !== own && !pointers.has(key)) {
@@ -175,7 +175,7 @@ function columnsOf(rows: readonly NameRow[]): NameRow[][] {
 }
 
 /**
- * Works out the A to Z index from the catalog: every published entry by name, with its other names beside it as
+ * Works out the A to Z index from the catalog: every published entry by name, with its other names and kinds beside it as
  * pointers to the entry ("slide-over", pointing to Drawer), filed under their own letters, so that a reader who knows
  * a thing by another name finds the entry. Only the letters that have a name are listed.
  *

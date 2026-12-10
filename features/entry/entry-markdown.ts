@@ -16,6 +16,7 @@ import { siteUrlFrom } from '../../lib/site.ts'
 import { trialChoiceOf } from '../variant-files/variant-record.ts'
 
 import { entryDecisionsBlocks } from './entry-decisions.ts'
+import { entryNameFacts } from './entry-view.ts'
 
 /**
  * Writes one Read or See source as a Markdown list item: its title linked, its publisher and kind, and what to look
@@ -29,7 +30,7 @@ function sourceItem(source: Source): string {
 }
 
 /**
- * Writes the Markdown copy of an entry page: the definition, "Also called", "Not the same as" with links, what the
+ * Writes the Markdown copy of an entry page: the definition, "Also called" and "Kinds", "Not the same as" with links, what the
  * entry is used for, each variant with its title, address and JSON file (and, for one kept from a trial, whether the
  * product chose it: {@link trialChoiceOf}), the sources with what to look for and the entry's checks. It holds no component tag, so an agent reads it as plain Markdown, and its addresses are absolute once
  * the site has a base address: the copy is read wherever it was pasted.
@@ -57,9 +58,9 @@ export function entryMarkdown(
 ): string {
   const blocks: string[] = [entry.definition]
 
-  // "Also called" only when the pattern has other names
-  if (entry.otherNames.length > 0) {
-    blocks.push(`Also called: ${entry.otherNames.join(', ')}.`)
+  // "Also called" and "Kinds", each only when the entry has a name to show on it, as the page shows them
+  for (const fact of entryNameFacts(entry)) {
+    blocks.push(`${fact.label}: ${fact.names.join(', ')}.`)
   }
 
   const nearItems = nearEntries(catalog, entry).map(

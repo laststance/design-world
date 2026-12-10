@@ -328,7 +328,18 @@ test('says every area and the Atlas live once each of the fourteen areas has an 
       ...MODAL_FILE.frontmatter,
       title: `Sample of ${area}`,
       area,
+      // Modal's other name stays Modal's: a name leads to one entry (DW1210)
+      otherNames: [],
       notTheSameAs: [{ entry: 'modal', difference: 'is another entry' }],
+      search: {
+        keywords: [
+          'popup',
+          'blocks',
+          'page',
+          '後ろを操作できなくする箱',
+          '真ん中に出る確認',
+        ],
+      },
     },
   }))
   const indexFiles: ContentFile[] = areaIds.map((area) => ({
@@ -756,7 +767,7 @@ test('fails on search keywords that differ from the derived ones, giving the rig
 
   // Assert
   expect(build).toThrow(
-    '- content/atlas/components/drawer.mdx, search.keywords: must be ["side panel","slides","right","右から出てくるパネル","横から開く板"], the words derived from otherNames, namesJa, describedAs and describedAsJa: run `pnpm keywords:fix`, which writes them. (DW1204)',
+    '- content/atlas/components/drawer.mdx, search.keywords: must be ["side panel","slides","right","右から出てくるパネル","横から開く板"], the words derived from otherNames, kinds, namesJa, describedAs and describedAsJa: run `pnpm keywords:fix`, which writes them. (DW1204)',
   )
 })
 
@@ -844,6 +855,109 @@ test('fails on an other name that is the title of another entry with accents, wh
   // Assert
   expect(build).toThrow(
     '- content/atlas/components/modal.mdx, otherNames[0]: "Dràwer" is the name of the entry Drawer (content/atlas/components/drawer.mdx): a name leads to one entry, so remove it here, or name that entry under notTheSameAs. (DW1209)',
+  )
+})
+
+test('fails on an other name that two entries hold, in any letters or as its plural, which the A to Z index would list under both (DW1210)', () => {
+  // Arrange
+  const drawerCalledDialogs: ContentFile = {
+    ...DRAWER_FILE,
+    frontmatter: {
+      ...DRAWER_FILE.frontmatter,
+      otherNames: ['side panel', 'Dialogs'],
+      search: {
+        keywords: [
+          'side panel',
+          'dialogs',
+          'slides',
+          'right',
+          '右から出てくるパネル',
+          '横から開く板',
+        ],
+      },
+    },
+  }
+
+  // Act
+  const build = () =>
+    buildCatalog({
+      contentFiles: [...INDEX_FILES, drawerCalledDialogs, MODAL_FILE],
+      variantFiles: [],
+    })
+
+  // Assert
+  expect(build).toThrow(
+    '- content/atlas/components/drawer.mdx, otherNames[1]: "Dialogs" is also an other name or a kind of the entry Modal (content/atlas/components/modal.mdx): a name leads to one entry, so keep it on the entry whose sources call the thing by it, remove it from the other, and name that entry under notTheSameAs where readers confuse the two. (DW1210)',
+  )
+  expect(build).toThrow(
+    '- content/atlas/components/modal.mdx, otherNames[0]: "dialog" is also an other name or a kind of the entry Drawer (content/atlas/components/drawer.mdx): a name leads to one entry, so keep it on the entry whose sources call the thing by it, remove it from the other, and name that entry under notTheSameAs where readers confuse the two. (DW1210)',
+  )
+})
+
+test('fails on a kind of one entry that is an other name of another, which the A to Z index would list under both (DW1210)', () => {
+  // Arrange
+  const drawerOfTheDialogKind: ContentFile = {
+    ...DRAWER_FILE,
+    frontmatter: {
+      ...DRAWER_FILE.frontmatter,
+      kinds: ['Dialog'],
+      search: {
+        keywords: [
+          'side panel',
+          'dialog',
+          'slides',
+          'right',
+          '右から出てくるパネル',
+          '横から開く板',
+        ],
+      },
+    },
+  }
+
+  // Act
+  const build = () =>
+    buildCatalog({
+      contentFiles: [...INDEX_FILES, drawerOfTheDialogKind, MODAL_FILE],
+      variantFiles: [],
+    })
+
+  // Assert
+  expect(build).toThrow(
+    '- content/atlas/components/drawer.mdx, kinds[0]: "Dialog" is also an other name or a kind of the entry Modal (content/atlas/components/modal.mdx): a name leads to one entry, so keep it on the entry whose sources call the thing by it, remove it from the other, and name that entry under notTheSameAs where readers confuse the two. (DW1210)',
+  )
+})
+
+test('fails on a kind that is the title of another entry, which the A to Z index would point to two entries (DW1211)', () => {
+  // Arrange
+  const modalOfTheDrawerKind: ContentFile = {
+    ...MODAL_FILE,
+    frontmatter: {
+      ...MODAL_FILE.frontmatter,
+      kinds: ['Drawers'],
+      search: {
+        keywords: [
+          'dialog',
+          'drawers',
+          'popup',
+          'blocks',
+          'page',
+          '後ろを操作できなくする箱',
+          '真ん中に出る確認',
+        ],
+      },
+    },
+  }
+
+  // Act
+  const build = () =>
+    buildCatalog({
+      contentFiles: [...INDEX_FILES, DRAWER_FILE, modalOfTheDrawerKind],
+      variantFiles: [],
+    })
+
+  // Assert
+  expect(build).toThrow(
+    '- content/atlas/components/modal.mdx, kinds[0]: "Drawers" is the name of the entry Drawer (content/atlas/components/drawer.mdx): a name leads to one entry, so remove it here, or name that entry under notTheSameAs. (DW1211)',
   )
 })
 
@@ -2472,20 +2586,37 @@ test('finds an entry by its id, and none for an id no entry has', () => {
   expect(found).toEqual(['Drawer', 'Modal', undefined])
 })
 
-test('finds the entries a name leads to: a title or one of the other names, whatever the case of its letters and the spaces around it', () => {
+test('finds the entries a name leads to: a title, one of the other names or one of the kinds, whatever the case of its letters and the spaces around it', () => {
   // Arrange
+  const drawerWithAKind: ContentFile = {
+    ...DRAWER_FILE,
+    frontmatter: {
+      ...DRAWER_FILE.frontmatter,
+      kinds: ['Push drawer'],
+      search: {
+        keywords: [
+          'side panel',
+          'push drawer',
+          'slides',
+          'right',
+          '右から出てくるパネル',
+          '横から開く板',
+        ],
+      },
+    },
+  }
   const catalog = buildCatalog({
-    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
+    contentFiles: [...INDEX_FILES, drawerWithAKind, MODAL_FILE],
     variantFiles: [],
   })
 
   // Act
-  const found = ['Drawer', ' side panel ', 'DIALOG', 'sheet'].map((name) =>
-    entriesNamed(catalog, name).map(({ id }) => id),
+  const found = ['Drawer', ' side panel ', 'DIALOG', 'push drawer', 'sheet'].map(
+    (name) => entriesNamed(catalog, name).map(({ id }) => id),
   )
 
   // Assert
-  expect(found).toEqual([['drawer'], ['drawer'], ['modal'], []])
+  expect(found).toEqual([['drawer'], ['drawer'], ['modal'], ['drawer'], []])
 })
 
 test('lists what leads to an entry: the entries that name it as a near entry and the decisions that compare one of its variants', () => {

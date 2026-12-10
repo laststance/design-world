@@ -443,8 +443,19 @@ const USED_FOR = TEXT.superRefine((text, context) => {
 export const TERM_KEYS = {
   /** The area the entry belongs to; its file lives in the folder of that name. */
   area: AREA,
-  /** Other names the pattern goes by. They show as plain text under "Also called". */
+  /**
+   * Other names the pattern goes by, each a name a source gives the whole thing; never a part of it, a use, a way to make
+   * it, a related term or a kind (`kinds`). They show as plain text under "Also called", except a name that is only the
+   * title written another way ("Menus" of Menu, "Tool tip" of Tooltip), which stays a search keyword alone.
+   */
   otherNames: z.array(TEXT),
+  /**
+   * The kinds or values of the thing that its sources name ("Multiply" and "Screen" of Blend mode, "Ordered list" of
+   * List): each names some of the things the entry is about and never all, so none is another name of it. They show as
+   * plain text under "Kinds", are search keywords and point to the entry in the A to Z index; none where no source names
+   * one.
+   */
+  kinds: z.array(TEXT).default([]),
   /**
    * The names that Japanese pages write for the thing, each with the page that holds it ("ドロワー" for a drawer): the
    * search puts the entry first for a name typed whole. None where no Japanese page holds a name, or where Japanese
@@ -516,6 +527,7 @@ export const TERM_PAGE = z
     const retiredWord = retiredWordOutsideNames(page.usedFor, [
       page.title,
       ...page.otherNames,
+      ...page.kinds,
     ])
     // The retired word may not come back outside the entry's own title or other names
     if (retiredWord !== undefined) {

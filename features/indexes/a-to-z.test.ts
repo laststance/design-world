@@ -6,12 +6,13 @@ import { deriveSearchKeywords } from '../../lib/search-keywords.ts'
 
 import { aToZView, letterOf } from './a-to-z.ts'
 
-/** An entry as its file reads, with the other names it goes by. */
+/** An entry as its file reads, with the other names it goes by and the kinds its sources name. */
 function entryFile(
   id: string,
   title: string,
   area: string,
   otherNames: readonly string[],
+  kinds: readonly string[] = [],
 ): ContentFile {
   const describedAs = [`${title} in plain words`, `${title} as someone says it`]
   const describedAsJa = ['画面に出る部品', '名前を知らない部品']
@@ -24,6 +25,7 @@ function entryFile(
       mode: 'wide',
       area,
       otherNames,
+      kinds,
       describedAs,
       describedAsJa,
       notTheSameAs: [],
@@ -33,7 +35,11 @@ function entryFile(
       read: [],
       see: [],
       search: {
-        keywords: deriveSearchKeywords(otherNames, describedAs, describedAsJa),
+        keywords: deriveSearchKeywords(
+          [...otherNames, ...kinds],
+          describedAs,
+          describedAsJa,
+        ),
       },
     },
   }
@@ -184,6 +190,65 @@ test('lists no pointer for an other name that is the entry’s own title in othe
 
   // Assert
   expect(names).toEqual(['Drawer', 'side panel'])
+})
+
+test('lists no pointer for an other name that is only the entry’s title in its plural or with other spaces or hyphens, so Drawers never stands beside Drawer', () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [
+      ...INDEX_FILES,
+      entryFile('drawer', 'Drawer', 'components', [
+        'Drawers',
+        'Draw-er',
+        'side panel',
+      ]),
+    ],
+    variantFiles: [],
+  })
+
+  // Act
+  const names = aToZView(catalog)
+    .groups.flatMap((group) => group.rows)
+    .map((row) => row.name)
+
+  // Assert
+  expect(names).toEqual(['Drawer', 'side panel'])
+})
+
+test('lists each kind of an entry under its own letter as a pointer to the entry, so a reader who knows only "Push drawer" finds Drawer', () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [
+      ...INDEX_FILES,
+      entryFile('drawer', 'Drawer', 'components', ['side panel'], ['Push drawer']),
+    ],
+    variantFiles: [],
+  })
+
+  // Act
+  const rows = aToZView(catalog).groups.flatMap((group) => group.rows)
+
+  // Assert
+  expect(rows).toEqual([
+    {
+      name: 'Drawer',
+      address: '/atlas/components/drawer',
+      kind: 'entry',
+      note: 'Components',
+    },
+    {
+      name: 'Push drawer',
+      address: '/atlas/components/drawer',
+      kind: 'pointer',
+      note: 'Drawer',
+    },
+    {
+      name: 'side panel',
+      address: '/atlas/components/drawer',
+      kind: 'pointer',
+      note: 'Drawer',
+    },
+  ])
 })
 
 test('gives the letters that have a name a heading id of their own, # last-named "Numbers and symbols", and none for a letter without a name', () => {

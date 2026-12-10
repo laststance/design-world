@@ -199,7 +199,16 @@ export interface Entry {
   readonly title: string
   /** The entry's one-sentence definition (its frontmatter `description`). */
   readonly definition: string
+  /**
+   * The other names as the file writes them, a spelling of the title among them ("Menus" of Menu), which stays a search
+   * keyword and which no page shows ({@link alsoCalled}).
+   */
   readonly otherNames: readonly string[]
+  /**
+   * The kinds or values of the thing that its sources name ("Multiply" of Blend mode); none where the file names none.
+   * Left out by the plain objects of a test that has no use for them.
+   */
+  readonly kinds?: readonly string[]
   /** The names that Japanese pages write for it, each with the page that holds it; none where there is none. */
   readonly namesJa: readonly JapaneseName[]
   readonly describedAs: readonly string[]
@@ -896,18 +905,18 @@ function readEntry(
   }
   checkNoSlug(file, 'an entry', problems)
   const keywords = deriveSearchKeywords(
-    page.otherNames,
+    [...page.otherNames, ...page.kinds],
     page.describedAs,
     page.describedAsJa,
     page.namesJa.map(({ name }) => name),
   )
-  // Blume indexes search.keywords, which have to follow otherNames, namesJa, describedAs and describedAsJa
+  // Blume indexes search.keywords, which have to follow otherNames, kinds, namesJa, describedAs and describedAsJa
   if (JSON.stringify(page.search.keywords) !== JSON.stringify(keywords)) {
     problems.push({
       code: 'DW1204',
       file: file.path,
       key: 'search.keywords',
-      message: `must be ${JSON.stringify(keywords)}, the words derived from otherNames, namesJa, describedAs and describedAsJa: run \`pnpm keywords:fix\`, which writes them.`,
+      message: `must be ${JSON.stringify(keywords)}, the words derived from otherNames, kinds, namesJa, describedAs and describedAsJa: run \`pnpm keywords:fix\`, which writes them.`,
     })
   }
   return {
@@ -918,6 +927,7 @@ function readEntry(
     title: page.title,
     definition: page.description,
     otherNames: page.otherNames,
+    kinds: page.kinds,
     namesJa: page.namesJa,
     describedAs: page.describedAs,
     describedAsJa: page.describedAsJa,
@@ -1393,9 +1403,9 @@ function checkNearEntries(
  * its accents (the A to Z index sorts "Résumé" and "Resume" as one name), and the same without the `s` of an English
  * plural, so that "Placeholders" and "Placeholder" count as one name, as they stand side by side in the index.
  *
- * {@link checkOtherNames} calls it for every title and every other name.
+ * {@link checkNames} calls it for every title, other name and kind, and {@link spellingForms} for a name and its title.
  *
- * @param name - A title or an other name.
+ * @param name - A title, an other name or a kind.
  * @returns One or two forms.
  *
  * @example
@@ -1417,46 +1427,167 @@ function nameForms(name: string): string[] {
 }
 
 /**
- * Reports an other name that is the name of another entry, in any letters or as its plural: the A to Z index lists every
- * title and every other name, so such a name would lead a reader to two entries (the audit of version 1 found "Navigation
- * bar", "Focus ring", "Floating toolbar" and "Placeholder" twice each, issue #533).
+ * Gives the forms a name is compared by when it may be only a spelling of a title: the forms of {@link nameForms} with
+ * no spaces, hyphens or underscores, so that "Tool tip", "Menubar", "accent-color" and "Menus" are the titles Tooltip,
+ * Menu bar, Accent color and Menu written another way.
+ *
+ * {@link alsoCalled} calls it for an entry's title and for each of its other names.
+ *
+ * @param name - A title or an other name.
+ * @returns One or two forms.
+ *
+ * @example
+ * ```ts
+ * spellingForms('Tool tip') // => ['tooltip']
+ * spellingForms('accessibilityTraits') // => ['accessibilitytraits', 'accessibilitytrait']
+ * ```
+ */
+function spellingForms(name: string): string[] {
+  return nameForms(name).map((form) => form.replaceAll(/[\s_-]+/gu, ''))
+}
+
+/**
+ * Gives the other names a page shows under "Also called": the entry's other names without those that are only its title
+ * written another way (its plural, other spaces or hyphens, other letters: "Menus" of Menu, "Tool tip" of Tooltip),
+ * which say nothing new to a reader and stay search keywords alone (issue #534).
+ *
+ * The entry page ({@link entryPageView}), its Markdown copy, which the search shows in its preview, and the A to Z index
+ * call it.
+ *
+ * @param entry - The entry, or its title and other names.
+ * @returns The other names to show, in the file's order; none where every other name is a spelling of the title.
+ *
+ * @example
+ * ```ts
+ * alsoCalled({ title: 'Tooltip', otherNames: ['Tool tip', 'Infotip'] }) // => ['Infotip']
+ * ```
+ */
+export function alsoCalled(
+  entry: Pick<Entry, 'title' | 'otherNames'>,
+): string[] {
+  const titleForms = new Set(spellingForms(entry.title))
+  return entry.otherNames.filter(
+    (otherName) =>
+      !spellingForms(otherName).some((form) => titleForms.has(form)),
+  )
+}
+
+/** A name of an entry besides its title, with the place it stands in the entry's file. */
+interface NamePlace {
+  readonly entry: Entry
+  readonly key: 'otherNames' | 'kinds'
+  readonly index: number
+  readonly name: string
+}
+
+/**
+ * Lists the names an entry holds besides its title: its other names, then its kinds, each with its place.
+ *
+ * {@link checkNames} calls it for every entry.
+ *
+ * @param entry - The entry.
+ * @returns The places, in the file's order.
+ */
+function namePlacesOf(entry: Entry): NamePlace[] {
+  return [
+    ...entry.otherNames.map((name, index) => ({
+      entry,
+      key: 'otherNames' as const,
+      index,
+      name,
+    })),
+    ...(entry.kinds ?? []).map((name, index) => ({
+      entry,
+      key: 'kinds' as const,
+      index,
+      name,
+    })),
+  ]
+}
+
+/**
+ * Reports a name that would lead a reader to two entries, in any letters or as its plural: the A to Z index lists every
+ * title, every other name and every kind, so one name in two places names two things. An other name that is another
+ * entry's title is `DW1209` (the audit of version 1 found "Navigation bar", "Focus ring", "Floating toolbar" and
+ * "Placeholder" twice each, issue #533), a name that two entries hold as an other name or a kind is `DW1210` ("Label" of
+ * Form label and of Tag, issue #556), and a kind that is another entry's title is `DW1211`.
  *
  * @param entries - Every entry.
  * @param problems - Where problems are collected.
  */
-function checkOtherNames(
+function checkNames(
   entries: readonly Entry[],
   problems: ContentProblem[],
 ): void {
-  const entryByForm = new Map<string, Entry>()
-  // Each form of each title points to its entry; titles are unique, so the first holds
-  for (const entry of entries) {
-    // A title and its singular both lead to the entry
-    for (const form of nameForms(entry.title)) {
-      // A form two titles share keeps the first entry, and DW1206 reports the second
-      if (!entryByForm.has(form)) {
-        entryByForm.set(form, entry)
-      }
+  const titled = entriesByForm(entries.map((entry) => [entry.title, entry]))
+  const places = entries.flatMap(namePlacesOf)
+  const held = entriesByForm(places.map((place) => [place.name, place.entry]))
+  // Every other name and kind of every entry is looked up among the titles and among the other entries' names
+  for (const place of places) {
+    const where = `${place.key}[${place.index}]`
+    const titleOwner = otherEntryHolding(titled, place)
+    // A name that is another entry's title leads to that entry: an other name is DW1209, a kind DW1211
+    if (titleOwner !== undefined) {
+      problems.push({
+        code: place.key === 'otherNames' ? 'DW1209' : 'DW1211',
+        file: place.entry.file,
+        key: where,
+        message: `"${place.name}" is the name of the entry ${titleOwner.title} (${titleOwner.file}): a name leads to one entry, so remove it here, or name that entry under notTheSameAs.`,
+      })
+    }
+    const sharer = otherEntryHolding(held, place)
+    // A name another entry also holds leads to both
+    if (sharer !== undefined) {
+      problems.push({
+        code: 'DW1210',
+        file: place.entry.file,
+        key: where,
+        message: `"${place.name}" is also an other name or a kind of the entry ${sharer.title} (${sharer.file}): a name leads to one entry, so keep it on the entry whose sources call the thing by it, remove it from the other, and name that entry under notTheSameAs where readers confuse the two.`,
+      })
     }
   }
-  // Every other name of every entry is looked up among the titles
-  for (const entry of entries) {
-    // Each other name is judged on its own, and a problem names its place in the list
-    for (const [index, otherName] of entry.otherNames.entries()) {
-      const owner = nameForms(otherName)
-        .map((form) => entryByForm.get(form))
-        .find((found) => found !== undefined && found.id !== entry.id)
-      // A name that is the entry's own title in other letters, or no title at all, leads nowhere else
-      if (owner !== undefined) {
-        problems.push({
-          code: 'DW1209',
-          file: entry.file,
-          key: `otherNames[${index}]`,
-          message: `"${otherName}" is the name of the entry ${owner.title} (${owner.file}): a name leads to one entry, so remove it here, or name that entry under notTheSameAs.`,
-        })
-      }
+}
+
+/**
+ * Indexes names by the forms they are compared by ({@link nameForms}): each form leads to every entry that holds a name
+ * of that form, each entry once, in the order of the names.
+ *
+ * {@link checkNames} calls it once for the titles and once for the other names and kinds.
+ *
+ * @param named - Each name with the entry that holds it.
+ * @returns The entries of each form.
+ */
+function entriesByForm(
+  named: readonly (readonly [string, Entry])[],
+): Map<string, Entry[]> {
+  const byForm = new Map<string, Entry[]>()
+  // Each form of each name points to every entry that holds it
+  for (const [name, entry] of named) {
+    // A name and its singular both lead to the entry
+    for (const form of nameForms(name)) {
+      const holders = byForm.get(form) ?? []
+      byForm.set(form, holders.includes(entry) ? holders : [...holders, entry])
     }
   }
+  return byForm
+}
+
+/**
+ * Finds another entry than the one that holds a name, which a name of the same form leads to as well.
+ *
+ * {@link checkNames} calls it for each other name and kind, among the titles and among the other entries' names.
+ *
+ * @param byForm - The entries of each form ({@link entriesByForm}).
+ * @param place - The name and the entry that holds it.
+ * @returns The first other entry, or nothing when the name leads to its own entry alone.
+ */
+function otherEntryHolding(
+  byForm: ReadonlyMap<string, readonly Entry[]>,
+  place: NamePlace,
+): Entry | undefined {
+  return nameForms(place.name)
+    .flatMap((form) => byForm.get(form) ?? [])
+    .find((holder) => holder.id !== place.entry.id)
 }
 
 /**
@@ -2040,7 +2171,7 @@ function readSitePages(contentFiles: readonly ContentFile[]): SitePage[] {
  * @throws {@link CatalogError} listing every problem (file, key and code) when any file is wrong: a misplaced or invalid
  * entry, variant or decision, a page that hides itself or whose keys nothing checks, a `notTheSameAs`, a variant's
  * `entry` or `specimen` or a decision's variant that names nothing, keywords that differ from the derived ones, a
- * repeated id, title or position, an other name that is another entry's title, a pick that names a gallery that is not
+ * repeated id, title or position, a name that leads to two entries, a pick that names a gallery that is not
  * there or an address off its gallery's site, or an index page that is missing.
  *
  * @example
@@ -2071,7 +2202,7 @@ export function buildCatalog(input: CatalogInput): Catalog {
     .flatMap((file) => readSystem(file, problems) ?? [])
   checkUniqueness(entries, problems)
   checkNearEntries(entries, problems)
-  checkOtherNames(entries, problems)
+  checkNames(entries, problems)
   checkDecisionTitles(decisions, problems)
   checkSystemTitles(systems, problems)
 
@@ -2862,12 +2993,12 @@ export function entryById(catalog: Catalog, id: string): Entry | undefined {
 }
 
 /**
- * Finds the entries a name leads to: those titled so, and those that go by it as another name, whatever the case of
- * the letters and the spaces around the name. A reader, or an agent, who knows a pattern by another of its names finds
- * the entry through it.
+ * Finds the entries a name leads to: those titled so, and those that go by it as another name or name it as one of their
+ * kinds, whatever the case of the letters and the spaces around the name. A reader, or an agent, who knows a pattern by
+ * another of its names, or by the name of its kind, finds the entry through it.
  *
  * @param catalog - The catalog.
- * @param name - A title or another name.
+ * @param name - A title, another name or a kind.
  * @returns The entries that carry the name, by title; none for a name no entry carries.
  *
  * @example
@@ -2878,7 +3009,7 @@ export function entryById(catalog: Catalog, id: string): Entry | undefined {
 export function entriesNamed(catalog: Catalog, name: string): Entry[] {
   const wanted = name.trim().toLowerCase()
   return shownEntries(catalog).filter((entry) =>
-    [entry.title, ...entry.otherNames].some(
+    [entry.title, ...entry.otherNames, ...(entry.kinds ?? [])].some(
       (carried) => carried.trim().toLowerCase() === wanted,
     ),
   )
