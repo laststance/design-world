@@ -3220,7 +3220,8 @@ antialiased`, `-moz-osx-font-smoothing: grayscale`), breaks a heading in balance
   A table whose width follows the window does not count on a column the edge happens to cut: at one width the edge falls
   between two columns, and at another it cuts a column through the blank end of its short values, so that nothing looks
   cut. It fades its edge while more lies past it, and the fade is gone at the end; a column the keyboard brings in from
-  that edge stops clear of the fade (the review of #564, `pr564-dr-103`: in the stage's 1024px window the edge cut the
+  that edge stops clear of the fade, and one too wide for the room beside the pinned columns starts where they end (the
+  review of #564, `pr564-dr-103`: in the stage's 1024px window the edge cut the
   data grid's Shelf column after its heading and its values, "A-01", and Note lay behind it, in three engines). Test:
   `tests/site/data-grid.spec.ts` reads the fade at 1024px and at 390px, at rest, scrolled to the end and with a cell
   brought in by the keyboard.

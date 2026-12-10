@@ -127,7 +127,8 @@ interface ColumnPlace {
 /**
  * Tells how far to scroll sideways so that a column is whole on screen beside the pinned ones, and clear of the fade at
  * the right edge ({@link EDGE_FADE_WIDTH_PX}) while more lies past it. At the end of the grid there is no fade, so the
- * last column stops at the edge.
+ * last column stops at the edge. A column wider than the room between the pinned ones and the fade (a phone's grid)
+ * starts where the pinned ones end, so that its start and its focus mark are never under them.
  *
  * @param place - Where the column and the scroller stand.
  * @returns The scroll position that shows the column; the one it has when the column is on screen already.
@@ -152,11 +153,14 @@ export function scrollLeftToReveal(place: ColumnPlace): number {
     place.left + place.width >
     place.scrollLeft + place.viewportWidth - EDGE_FADE_WIDTH_PX
   ) {
+    const room = place.viewportWidth - place.pinnedWidth - EDGE_FADE_WIDTH_PX
+    // A column wider than that room starts where the pinned ones end instead, its far part under the fade
+    const target =
+      place.width > room
+        ? place.left - place.pinnedWidth
+        : place.left + place.width + EDGE_FADE_WIDTH_PX - place.viewportWidth
     return Math.max(
-      Math.min(
-        place.left + place.width + EDGE_FADE_WIDTH_PX - place.viewportWidth,
-        place.contentWidth - place.viewportWidth,
-      ),
+      Math.min(target, place.contentWidth - place.viewportWidth),
       0,
     )
   }

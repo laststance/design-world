@@ -140,6 +140,41 @@ test('a column whole on screen but under the fade at the right edge scrolls clea
   expect(lastColumnAtTheEnd).toBe(426)
 })
 
+test('on a phone a column wider than the room between the pinned columns and the fade starts where the pinned columns end, never under them', () => {
+  // Arrange
+  const place = {
+    isPinned: false,
+    viewportWidth: 356,
+    pinnedWidth: 216,
+    contentWidth: 1227,
+  }
+
+  // Act
+  const code = scrollLeftToReveal({
+    ...place,
+    left: 216,
+    width: 120,
+    scrollLeft: 0,
+  })
+  const category = scrollLeftToReveal({
+    ...place,
+    left: 336,
+    width: 150,
+    scrollLeft: 0,
+  })
+  const categoryAlreadyBesideThePinned = scrollLeftToReveal({
+    ...place,
+    left: 336,
+    width: 150,
+    scrollLeft: 120,
+  })
+
+  // Assert
+  expect(code).toBe(0)
+  expect(category).toBe(120)
+  expect(categoryAlreadyBesideThePinned).toBe(120)
+})
+
 test('the right edge says more columns lie past it until the grid is scrolled to its end, a fraction of a pixel short counting as the end', () => {
   // Arrange
   const widths = { clientWidth: 918, scrollWidth: 1226 }

@@ -688,8 +688,11 @@ test("the running specimen arrives as one copy: in the scaled window of 1280px i
   // Act
   // Each page and width in turn: the specimen's address waits until the film is ready to catch the arrival
   for (const { path, width } of pages) {
+    // A window with a mouse in every project: a touch screen lays the specimen out unscaled at every width
     const context = await browser.newContext({
       viewport: { width, height: 900 },
+      hasTouch: false,
+      isMobile: false,
     })
     const page = await context.newPage()
     let letTheSpecimenCome = (): void => undefined
