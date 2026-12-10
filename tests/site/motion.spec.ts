@@ -7,7 +7,11 @@ import { entryStates } from './content-state.ts'
 const INSTANT_MS = 0.01
 
 /**
- * Starts recording, on every frame, the animations and transitions the page runs: their name and duration.
+ * Starts recording, on every frame, the animations and transitions the page runs in time: their name and duration.
+ *
+ * An animation that a scroll drives (`animation-timeline: view()` or `scroll()`, a timeline with a `source`) is left out:
+ * it is a state of where a box stands, which holds for a reader who asked for less motion too (DESIGN.md, "Focus and
+ * motion"), and its duration is no time (Firefox gives a row of the page tree 4,310 ms, Chromium and WebKit `4.31%`).
  *
  * @param page - The page.
  */
@@ -16,8 +20,12 @@ async function startRecordingAnimations(page: Page): Promise<void> {
     const seen = new Set<string>()
     Reflect.set(window, 'recordedAnimations', seen)
     const record = (): void => {
-      // Whatever runs on this frame is noted once, by its name and duration, however many frames it lasts
+      // Whatever runs on this frame in time is noted once, by its name and duration, however many frames it lasts
       for (const animation of document.getAnimations()) {
+        // An animation that a scroll drives keeps no time: the scroll is its clock
+        if (animation.timeline && 'source' in animation.timeline) {
+          continue
+        }
         const name =
           animation instanceof CSSAnimation
             ? animation.animationName
@@ -51,7 +59,7 @@ async function recordedAnimations(page: Page): Promise<string[]> {
  * A duration that is no number of milliseconds counts as a movement too, so that nothing passes because `Number()` cannot
  * read it: Chromium and WebKit give an animation that a scroll drives a share of the scroll (`23%`) for its duration.
  *
- * Called by the reduced-motion tests, which expect none.
+ * Called by the reduced-motion tests: the two on the site's own pages expect none, the page built wrong one.
  *
  * @param animations - What the recorder saw, as `name:durationMs`.
  * @returns The ones that last longer than {@link INSTANT_MS}, or whose duration is no number.
