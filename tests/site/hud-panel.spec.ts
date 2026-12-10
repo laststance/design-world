@@ -217,6 +217,24 @@ async function distinctFramesOf(
   ).size
 }
 
+/**
+ * Presses a control at its own point with the mouse, as a reader whose pointer is already there: nothing scrolls first,
+ * which a locator's click does in some engines even for a control in view, and which would move the bar from the place
+ * the test put it.
+ *
+ * @param page - The page (a control in the stage's frame is pressed through it, at its place on the page).
+ * @param control - The control.
+ * @throws When the control has no box to press.
+ */
+async function pressWhereItStands(page: Page, control: Locator): Promise<void> {
+  const box = await control.boundingBox()
+  // A control that draws no box cannot be pressed
+  if (box === null) {
+    throw new Error('The control has no box to press')
+  }
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+}
+
 /** Where the reader has scrolled the bar to before pressing Settings: its foot, its middle, or near its top. */
 type BarPlace = 'foot' | 'middle' | 'top'
 
@@ -309,7 +327,8 @@ for (const variant of POPOVER_VARIANTS) {
         await scrollBarTo(page.locator('html'), place)
 
         // Act
-        await openSettings(page)
+        await pressWhereItStands(page, openerOf(page, variant))
+        await expect(liveSurface(page)).toBeVisible()
         found.push(
           `${String(width)}, bar at ${place}: ${await placeOfSurface(page.locator('html'))}`,
         )
@@ -357,10 +376,10 @@ for (const variant of POPOVER_VARIANTS) {
       // Act
       for (const place of ['foot', 'top'] as const) {
         await scrollBarTo(document, place)
-        await button.click()
+        await pressWhereItStands(page, button)
         await expect(surface).toBeVisible()
         found.push(`bar at ${place}: ${await placeOfSurface(document)}`)
-        await button.click()
+        await pressWhereItStands(page, button)
         await expect(surface).toBeHidden()
       }
 

@@ -214,7 +214,8 @@ for (const { variant, surface } of HUD_SURFACES) {
     found.push(
       `a press inside ${(await settings.isVisible()) ? 'open' : 'folded'}`,
     )
-    await rest.getByRole('heading', { name: 'Rest' }).click()
+    // The surface stands over the page above the bar, the Rest heading too: the press outside it lands on the bar's state
+    await rest.locator('.hudbar .chip').click()
     found.push(
       `a press outside ${(await settings.isVisible()) ? 'open' : 'folded'}`,
     )

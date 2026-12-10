@@ -2937,7 +2937,7 @@ has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-whi
   label as it handed over to the live surface, disagreed with the Folded cell, which draws none, and was as tall as the
   surface, so that the bar stood below the stage's first view (`pr563-dr-103`, `pr563-vl-101`, `pr563-wd-103`,
   `pr563-mi-103`, `pr563-mi-102`). The place is as tall as stands the bar where the surface has room above it and still
-  in the first view of the stage's 576px window (`17.5rem` from 40rem, `8rem` below, where no window holds the card
+  in the first view of the stage's 576px window (`17.5rem` from 40rem, `6rem` below, where no window holds the card
   above its bar). The popover itself stands inside the window wherever the reader has scrolled its button to: it is
   `position: fixed`, placed by its bar (`position-anchor`, `position-area: top`) and as wide as its room
   (`anchor-size()`), and its `position-try-fallbacks` go in an order that alone chooses: whole above the bar, whole
