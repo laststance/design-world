@@ -4,7 +4,7 @@ import type { Locator, Page } from '@playwright/test'
 /**
  * The nine variants of the cookie consent banner, each with the name of the button that accepts, which a keyboard
  * reader presses to answer. Seven first layers are a card or a bar that stays in the page's flow; two are dialogs
- * (Base UI's), which return the focus themselves.
+ * (Base UI's). The page hands the focus on for all nine alike.
  */
 const VARIANTS = [
   { slug: 'three-button-card', accept: 'Accept all' },
