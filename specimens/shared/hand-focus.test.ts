@@ -12,7 +12,10 @@ test('a focus handed on after a key draws the keyboard ring', () => {
   document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }))
   handFocus(button, { preventScroll: true })
   // Assert
-  expect(focus).toHaveBeenCalledWith({ preventScroll: true, focusVisible: true })
+  expect(focus).toHaveBeenCalledWith({
+    preventScroll: true,
+    focusVisible: true,
+  })
 })
 
 test('a focus handed on after a mouse or finger press draws no ring', () => {
@@ -40,7 +43,8 @@ test('a modifier held for a click leaves the press as the last input', () => {
 
 test('a document with no input heard yet leaves the ring to the browser', () => {
   // Arrange
-  const otherDocument = document.implementation.createHTMLDocument('framing page')
+  const otherDocument =
+    document.implementation.createHTMLDocument('framing page')
   // Act
   const readFocusVisible = hearLastInput(otherDocument)
   // Assert

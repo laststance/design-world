@@ -60,7 +60,9 @@ export function hearLastInput(
 
 /** What a focus in this specimen's own document should say, heard from the moment the module loads. */
 const focusVisibleInOwnDocument: () => boolean | undefined =
-  typeof document === 'undefined' ? (): undefined => undefined : hearLastInput(document)
+  typeof document === 'undefined'
+    ? (): undefined => undefined
+    : hearLastInput(document)
 
 /**
  * Hands the focus to an element and says whose it is: the keyboard's ring when the reader's last input was a key, none
