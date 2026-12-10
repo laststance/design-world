@@ -374,11 +374,13 @@
       flex: 1 1 100%;
     }
   }
+  /* 6px between the choices, so that a row of two holds one row of the 260px a phone's stage gives it (it missed by
+     a pixel at 8px, and stood in a column: #580) */
   .sp .row {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
   }
   .sp .pick {
     display: inline-flex;
@@ -516,10 +518,10 @@
     justify-content: flex-start;
   }
   .sp .row.roles {
-    --one-row: 360px;
+    --one-row: 354px;
   }
   .sp .row.sizes {
-    --one-row: 262px;
+    --one-row: 260px;
   }
   /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): the label that draws a check box or radio answers a mouse with a hover one shade lighter, also when it is the lit one, a press a shade darker, after the hover, an ease over 150ms where motion is welcome. */
   @media (hover: hover) {

@@ -429,6 +429,9 @@
   .sp .chips > label.chip {
     flex: 0 1 calc((295px - 100%) * 999);
     min-width: max-content;
+  }
+  /* A stacked chip draws its face as wide as the column, its words at its start (#580) */
+  .sp .chips > label.chip > span {
     justify-content: flex-start;
   }
 </style>

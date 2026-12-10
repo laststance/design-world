@@ -1203,7 +1203,8 @@
     align-items: center;
     row-gap: 2px;
   }
-  /* The five stars are 220px wide, and their row wraps to a column under the 212px of its threshold. */
+  /* The five stars are 220px wide, and their row stands in a column under those 220px: boxes of 44px with no letters
+     in them, their one row is the same in every engine (#580) */
   .sp .strip > .stars {
     flex: none;
     width: 220px;
@@ -1394,7 +1395,7 @@
   /* A set of equal choices stands in one row where its card holds the whole row, and in one column below that, never two
      and one: the basis is huge under the width of the row and 44px from it on, so each star keeps its 44px hit area. */
   .sp .stars > label.st {
-    flex: 0 1 max(44px, calc((222px - 100%) * 999));
+    flex: 0 1 max(44px, calc((220px - 100%) * 999));
     min-width: 44px;
   }
   /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): the label that draws a check box or radio answers a mouse with a press a shade darker, after the hover, an ease over 150ms where motion is welcome. */
