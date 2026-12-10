@@ -239,7 +239,7 @@ function scrollOffsetsAround(
  * Puts every scroller back where it stood, at once (never as a smooth scroll), and leaves alone one of the specimen's
  * page that has not moved. A scroller of a page that frames the specimen's is asked even before it moves: the entry
  * page's root scrolls smoothly, so the jump sets off a smooth scroll that has not moved yet when the hold first looks,
- * and its first step showed for a frame in WebKit (1 to 3px, #633). An instant scroll to the place a scroller stands at
+ * and its first step showed for a frame in WebKit (1 to 52px, #633). An instant scroll to the place a scroller stands at
  * calls off its smooth scroll in Chromium, Firefox and WebKit.
  *
  * @param offsets - Where the scrollers stood.
