@@ -1,6 +1,6 @@
 ---
 title: Offline indicator
-description: An offline indicator is a persistent notice that a product has lost its connection, saying what still works, what is waiting to be sent and how old the data on screen is.
+description: An offline indicator is a persistent notice shown while a product has no connection, which tells the person how old the data on screen is, what is queued to send and what still works.
 type: term
 mode: wide
 area: patterns
@@ -35,8 +35,8 @@ notTheSameAs:
   - entry: banner
     difference: a banner is a standing message that a reader can close, where this notice follows the state of the connection and goes by itself
   - entry: toast
-    difference: a toast leaves after a few seconds, where this notice stays as long as the condition does
-usedFor: Dashboards, editors and chat apps show it when the network or the server connection goes away, so that nobody trusts a screen that has quietly gone stale. It stays for as long as the condition lasts, says what still works and what will be sent later, and tries again on its own, with a way to try at once. It leaves by itself when the connection returns.
+    difference: a toast leaves after a few seconds, where this notice stays until the connection is back
+usedFor: Dashboards, editors and chat apps show it when the network or the server connection goes away, so that nobody trusts a screen that has quietly gone stale. It remains while the outage lasts, says what still works and what will be sent later, and tries again on its own, with a way to try at once. It leaves by itself when the connection returns.
 checks:
   - The notice stays on screen for as long as the connection is down and leaves by itself when it returns, and it is not a message that goes after a few seconds.
   - Its words say what still works, what waits to be sent or how old the data is, and not only that something failed.

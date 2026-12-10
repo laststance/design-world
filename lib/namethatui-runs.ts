@@ -22,15 +22,18 @@ export const NAMETHATUI_RUNS_FILE = 'lib/namethatui-runs.json'
 /** NameThatUI's index of its names (`PRODUCT_GOAL.md`, "載せるもの 1"), which links the page of each one. */
 export const NAMETHATUI_INDEX = 'https://namethatui.com/llms.txt'
 
-/** How many words in a row make a copied run: six, the length the audit of version 1 measured copies by (#518). */
-const RUN_WORDS = 6
+/**
+ * How many words in a row make a copied run: six, the length the audit of version 1 measured copies by (#518). The file
+ * of vocab.design's runs ({@link VOCAB_DESIGN_RUNS_FILE}) counts the same length.
+ */
+export const RUN_WORDS = 6
 
 /**
  * How many hexadecimal digits of a run's SHA-256 the file keeps: 16, 64 bits. About 50,000 runs against some 150,000 of
  * the site's own give a chance of a false match near 1 in 2 billion, and the file is a quarter of the size the whole
  * hashes would make it.
  */
-const HASH_DIGITS = 16
+export const HASH_DIGITS = 16
 
 /** The sections of the index that list names; its guides and its optional files are no names. */
 const NAME_SECTIONS: ReadonlySet<string> = new Set([
@@ -159,7 +162,8 @@ function characterOf(reference: string): string {
  * list. A line break in the HTML of a paragraph is a space, as a browser draws it, and two parts of a sentence that the
  * page writes as two elements inside a line stay one line.
  *
- * `scripts/make-namethatui-runs.ts` calls it on each page it fetched, and hashes the runs of each line.
+ * `scripts/make-namethatui-runs.ts` and `scripts/make-vocab-design-runs.ts` call it on each page they fetched, and hash
+ * the runs of each line.
  *
  * @param html - The page's HTML.
  * @returns The lines of its main part, each with its spaces made single.
@@ -239,7 +243,8 @@ function hashOfRun(words: readonly string[]): string {
  * Hashes every run of {@link RUN_WORDS} words of some lines. A run never crosses from one line into the next, as a
  * sentence of a page does not run on into the next heading.
  *
- * `scripts/make-namethatui-runs.ts` calls it for each name's page, and the tests for a made-up page.
+ * {@link runsFileOf} calls it for each NameThatUI page, {@link vocabRunsFileOf} for each vocab.design page, and the tests
+ * for a made-up page.
  *
  * @param lines - The lines, such as {@link linesOfPage} gives.
  * @returns The hashes, each once, in order.
@@ -249,7 +254,7 @@ function hashOfRun(words: readonly string[]): string {
  * runHashesOf(['one two three four five six seven']) // => two hashes of 16 digits
  * ```
  */
-function runHashesOf(lines: readonly string[]): string[] {
+export function runHashesOf(lines: readonly string[]): string[] {
   const hashes = new Set<string>()
   // Each line is cut into runs of its own
   for (const line of lines) {
@@ -262,8 +267,11 @@ function runHashesOf(lines: readonly string[]): string[] {
   return [...hashes].toSorted()
 }
 
-/** One name of the file: the name, its page and the hashes of the runs of its page. */
-const NAME_RUNS = z.strictObject({
+/**
+ * One name of the file: the name, its page and the hashes of the runs of its page. The file of vocab.design's runs holds
+ * its pages in the same shape, so that {@link copiedRunsOf} reads both.
+ */
+export const NAME_RUNS = z.strictObject({
   name: z.string().trim().min(1),
   url: z.url({ protocol: /^https$/u }),
   hashes: z
@@ -286,6 +294,9 @@ const NAMETHATUI_RUNS = z.strictObject({
 
 /** The hashes of the runs of NameThatUI's pages, as the file holds them. */
 type NameThatUiRuns = z.infer<typeof NAMETHATUI_RUNS>
+
+/** What {@link copiedRunsOf} reads of a file of runs: its pages, each with its name and its hashes. */
+type RunsOfPages = Pick<NameThatUiRuns, 'names'>
 
 /**
  * Checks the text of the file against its schema and hands the hashes out.
@@ -334,7 +345,7 @@ export function readNameThatUiRuns(
 }
 
 /** One page of NameThatUI as a script fetched it: its name, its address and its HTML. */
-export interface FetchedPage extends NameThatUiName {
+interface FetchedPage extends NameThatUiName {
   readonly html: string
 }
 
@@ -476,14 +487,21 @@ export function tiedNamesOf(
  * Writes the address of a page without a part of it (`#examples`) and without a slash at its end, so that the ways of
  * writing one page compare equal.
  *
+ * {@link tiedNamesOf} and the vocab.design check ({@link vocabPagesCitedBy}) call it.
+ *
  * @param url - An address.
  * @returns The address of the page.
+ *
+ * @example
+ * ```ts
+ * pageAddressOf('https://vocab.design/chip/#demo') // => 'https://vocab.design/chip'
+ * ```
  */
-function pageAddressOf(url: string): string {
+export function pageAddressOf(url: string): string {
   return url.replace(/#.*$/u, '').replace(/\/$/u, '')
 }
 
-/** A run of words that a text of the site shares with a page of NameThatUI. */
+/** A run of words that a text of the site shares with a page of NameThatUI or of vocab.design. */
 interface CopiedRun {
   /** Where the text stands ({@link OwnText}). */
   readonly field: string
@@ -494,13 +512,13 @@ interface CopiedRun {
 }
 
 /**
- * Finds the runs of {@link RUN_WORDS} words or more that some texts share with NameThatUI's pages. Runs that overlap
- * or touch are joined, so that a sentence copied whole is one finding with all its words.
+ * Finds the runs of {@link RUN_WORDS} words or more that some texts share with the pages of a file of runs. Runs that
+ * overlap or touch are joined, so that a sentence copied whole is one finding with all its words.
  *
- * The test of the file calls it for each live entry ({@link ownTextsOf}).
+ * The tests of NameThatUI's file and of vocab.design's file call it for each live entry ({@link ownTextsOf}).
  *
  * @param texts - The texts, each with where it stands.
- * @param runs - The file's data ({@link readNameThatUiRuns}).
+ * @param runs - A file's data ({@link readNameThatUiRuns}, {@link readVocabDesignRuns}).
  * @param names - The names whose pages count ({@link tiedNamesOf}); every name of the file when left out.
  * @returns A finding for each stretch of shared words, by text and in order; none when the texts are the site's own.
  *
@@ -512,7 +530,7 @@ interface CopiedRun {
  */
 export function copiedRunsOf(
   texts: readonly OwnText[],
-  runs: NameThatUiRuns,
+  runs: RunsOfPages,
   names?: ReadonlySet<string>,
 ): CopiedRun[] {
   const namesByHash = namesByHashOf(runs)
@@ -588,7 +606,7 @@ function findingOf(
 }
 
 /** The map of each file's hashes to the names that hold them, made once for each file read. */
-const namesByHashOfFile = new WeakMap<NameThatUiRuns, Map<string, string[]>>()
+const namesByHashOfFile = new WeakMap<RunsOfPages, Map<string, string[]>>()
 
 /**
  * Maps each hash of the file to the names whose pages hold its run, once for each file read.
@@ -596,7 +614,7 @@ const namesByHashOfFile = new WeakMap<NameThatUiRuns, Map<string, string[]>>()
  * @param runs - The file's data.
  * @returns The names of each hash.
  */
-function namesByHashOf(runs: NameThatUiRuns): Map<string, string[]> {
+function namesByHashOf(runs: RunsOfPages): Map<string, string[]> {
   const known = namesByHashOfFile.get(runs)
   // A file looked up before keeps its map
   if (known !== undefined) {

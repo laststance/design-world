@@ -9,7 +9,7 @@ otherNames:
   - 'capsize'
   - 'cap height trimming'
 describedAs:
-  - 'cutting away the blank band above and below a line of text so that its box fits the letters tightly'
+  - 'cutting away the blank band over and under a line of text so that its box fits the letters tightly'
   - 'the fix for a button label that looks a little too high or too low even though the padding numbers are equal'
   - 'making the space around a heading equal the gap you typed, with no hidden air over the capitals'
   - 'a way to remove the mystery empty strip that sits above the first line of a paragraph'
@@ -57,7 +57,7 @@ notTheSameAs:
 usedFor: 'Buttons, chips, badges and headings are boxes whose padding has to look equal on every side, yet a line of text carries empty space above its capitals and below its baseline. Cutting that space lets a label sit in the middle of its box and a heading keep the gap that was designed. Design systems once did this with negative margins worked out for each font, and CSS now does it from the metrics.'
 checks:
   - 'The box of a trimmed line ends at the top of its capitals and at its baseline, so the padding measured in the browser is the padding that shows.'
-  - 'A label centred in a button has the same visible space above its capitals as below its baseline.'
+  - 'A button label set in the middle of its box shows as much space above its capitals as below its baseline.'
   - 'A trimmed paragraph keeps the full spacing between its lines; only the space above its first line and below its last line is cut.'
   - 'In a browser that does not read the property, the same box is still drawn, by a fallback such as negative margins worked out from the font metrics.'
   - 'No letter is clipped by the trim: the tails of descenders hang below the trimmed box and nothing is hidden.'
@@ -66,7 +66,7 @@ read:
     url: 'https://vocab.design/text-box-trim'
     publisher: 'vocab.design'
     kind: 'Glossary'
-    lookFor: 'why a line of text keeps space the designer did not ask for, and how cutting it makes spacing mean what it says'
+    lookFor: 'why a line of text carries space nobody designed, and how cutting it makes spacing mean what it says'
   - title: 'text-box-trim'
     url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/text-box-trim'
     publisher: 'MDN Web Docs'
@@ -94,8 +94,6 @@ search:
     - away
     - blank
     - band
-    - above
-    - below
     - line
     - text
     - box
@@ -132,6 +130,7 @@ search:
     - empty
     - strip
     - sits
+    - above
     - first
     - paragraph
     - starts
@@ -177,6 +176,7 @@ search:
     - spare
     - extra
     - leading
+    - below
     - last
     - baseline
     - text-box-edge

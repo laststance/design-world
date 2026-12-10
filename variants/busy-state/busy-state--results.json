@@ -1,7 +1,7 @@
 {
   "id": "busy-state--results",
   "entry": "busy-state",
-  "title": "A results list that arrives in chunks, with three ways to mark it",
+  "title": "A results list loaded in chunks, with three ways to mark it",
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "added": "2026-12-06",

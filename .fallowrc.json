@@ -29,6 +29,7 @@
         "scripts/daily-rebuild.ts",
         "scripts/make-namethatui-runs.ts",
         "scripts/make-search-meaning.ts",
+        "scripts/make-vocab-design-runs.ts",
         "scripts/prune-near-repeats.ts",
         "scripts/qa-plan.ts",
         "scripts/qa-production.ts",

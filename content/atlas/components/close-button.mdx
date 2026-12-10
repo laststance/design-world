@@ -1,6 +1,6 @@
 ---
 title: 'Close button'
-description: 'A close button is the small X control in the corner of a dialog, banner or panel that puts that surface away, and does nothing else.'
+description: 'A close button is a small X that sits at a corner of a dialog, panel or banner and dismisses that surface, doing nothing else.'
 type: term
 mode: wide
 area: components
@@ -63,7 +63,7 @@ notTheSameAs:
 usedFor: 'Dialogs, drawers, banners and toasts carry a close button in the corner furthest from their content, so a reader always knows where to put the surface away. It means one thing, close, and a control there that saves or discards would be a trap. Because the cross is small, its target is padded out to a finger, and Escape or a click outside gives a faster second way to leave.'
 checks:
   - 'The accessible name is "Close", or says what closes such as "Close filters", never "X", and the drawn cross is hidden from assistive technology.'
-  - 'The button sits in the corner furthest from the content and means only close: it never saves, cancels or discards.'
+  - 'The button takes the corner furthest away from the content and means only close: it never saves, cancels or discards.'
   - 'The drawn cross is about 16 px but the hit area is at least 44 by 44 px, with room around it so that a neighbouring control does not take the press.'
   - 'After the surface closes, the focus goes back to what opened it, and a modal surface can also be left with Escape.'
   - 'Hover and focus each change what the button draws, and a close button that cannot work yet is dimmed and says why.'

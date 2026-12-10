@@ -14,44 +14,11 @@ import {
   NAMETHATUI_RUNS_FILE,
   namesOfIndex,
   runsFileOf,
-  type FetchedPage,
 } from '../lib/namethatui-runs.ts'
 
-/** Milliseconds allowed for each request. */
-const REQUEST_TIMEOUT_MS = 30_000
+import { textOf, withHtmlOf } from './fetch-slowly.ts'
 
-/** Milliseconds between two requests, so that the site is asked one page at a time and slowly. */
-const PAUSE_MS = 300
-
-/**
- * Fetches one address as text, and fails on any answer but 200.
- *
- * @param url - The address.
- * @returns The text of the answer.
- * @throws When the answer is not 200.
- */
-async function textOf(url: string): Promise<string> {
-  const response = await fetch(url, {
-    headers: { 'user-agent': 'Mozilla/5.0 (a check of copied words)' },
-    redirect: 'follow',
-    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-  })
-  // Any other answer is no page to hash
-  if (response.status !== 200) {
-    throw new Error(`${url} answered ${response.status}.`)
-  }
-  return response.text()
-}
-
-const names = namesOfIndex(await textOf(NAMETHATUI_INDEX))
-const pages: FetchedPage[] = []
-// One page at a time, with a pause between two
-for (const name of names) {
-  pages.push({ ...name, html: await textOf(name.url) })
-  await new Promise<void>((resolve) => {
-    setTimeout(resolve, PAUSE_MS)
-  })
-}
+const pages = await withHtmlOf(namesOfIndex(await textOf(NAMETHATUI_INDEX)))
 const runs = runsFileOf(new Date().toISOString().slice(0, 10), pages)
 writeFileSync(NAMETHATUI_RUNS_FILE, `${JSON.stringify(runs, null, 2)}\n`)
 console.log(

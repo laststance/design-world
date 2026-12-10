@@ -1,6 +1,6 @@
 ---
 title: 'Rich text editor'
-description: 'A rich text editor is an editing surface in which a writer types and formats text, with bold, italic and lists, and sees it drawn the way readers will see it, so that no markup has to be written or read.'
+description: 'A rich text editor is an editing surface where a writer types and formats text, with bold, italic and lists, and sees it as readers will, so that no markup has to be written or read.'
 type: term
 mode: wide
 area: components
@@ -55,7 +55,7 @@ notTheSameAs:
     difference: 'takes plain text in one style; a rich text editor holds text with marks and lists, and shows them as they will be read'
   - entry: toolbar
     difference: 'the strip of buttons over the text; the editor is the surface under it, and it still works from the keyboard with no toolbar at all'
-usedFor: 'Blog tools, comment boxes, email composers and help-centre authoring screens use a rich text editor when a writer should format text without learning a markup language. Bold, lists and the like are drawn in place, and the product keeps a small document of its own instead of whatever markup the browser made. The editor also has to say what it will keep, so that a paste does not bring in a surprise.'
+usedFor: 'Blog tools, comment boxes, email composers and help-centre authoring screens use a rich text editor when a writer should format text without learning a markup language. Bold, lists and the like are drawn in place, and the product keeps a small document of its own instead of whatever markup the browser made. The editor also has to list what it keeps, so that a paste does not bring in a surprise.'
 checks:
   - 'The editing region is a named text box of many lines: it has the role textbox, says aria-multiline, shows a placeholder while it is empty and has a focus ring that can be seen.'
   - 'The toolbar is one tab stop, each of its buttons says aria-pressed for the text at the caret, and the buttons follow the caret into and out of bold text.'

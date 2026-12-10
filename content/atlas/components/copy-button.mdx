@@ -1,6 +1,6 @@
 ---
 title: 'Copy button'
-description: 'A copy button is a small control beside a value that copies it to the clipboard and confirms by changing for a moment, for example from a copy glyph to a tick.'
+description: 'A copy button sits beside a value and, when pressed, places that value on the clipboard and briefly changes its look, often swapping its copy glyph for a tick.'
 type: term
 mode: wide
 area: components
@@ -10,7 +10,7 @@ otherNames:
   - 'Copy icon'
 describedAs:
   - 'a little button next to a command or a key that copies it when I press it'
-  - 'the two overlapping squares that turn into a tick for a second'
+  - 'the two overlapping squares that briefly turn into a tick'
   - 'the button at the corner of a code block that says Copied after I click it'
   - 'a Copy link button that tells me when the copy did not work'
   - 'the small icon beside an ID or a share link that puts it on my clipboard'
@@ -57,11 +57,11 @@ notTheSameAs:
     difference: 'any control drawn as a glyph alone; a copy button may be one, and it adds a confirming beat, a busy state and a failure state'
   - entry: code-block
     difference: 'shows the code as text; the copy button beside it only copies that text'
-usedFor: 'Code blocks, API key fields, invoice numbers and share links use a copy button because copying has no visible result: the clipboard is elsewhere and the page does not change. The control answers for itself, turning into a tick or the word Copied for a beat and then changing back, and a live region says it aloud. When the browser refuses, the button says so and offers the text to select.'
+usedFor: 'Code blocks, API key fields, invoice numbers and share links use a copy button because copying leaves no trace on screen: the clipboard is out of sight and the page does not change. The control answers for itself, turning into a tick or the word Copied for a beat and then changing back, and a live region says it aloud. When the browser refuses, the button says so and offers the text to select.'
 checks:
   - 'The accessible name says what is copied, such as "Copy install command", and not only "Copy", because the button is read out of its row.'
   - 'After a press the button confirms in place with a tick or the word Copied, and the result is announced once in a polite live region: the glyph swap alone is not the announcement.'
-  - 'The button keeps its size while it changes and goes back to idle by itself after a short time, so that the tick reports the last press and is never a standing state.'
+  - 'The button stays the same size through the change and goes back to idle by itself after a short time, so that the tick reports the last press and is never a standing state.'
   - 'When the clipboard refuses, because of a denied permission or an insecure context, the button says so and selects the text so that the person can copy it by hand: a rejection is a state, not an edge case.'
   - 'A press in progress shows a busy state without taking away the focus, and a button with nothing to copy is disabled and says why.'
 read:
@@ -69,7 +69,7 @@ read:
     url: 'https://vocab.design/copy-button'
     publisher: 'vocab.design'
     kind: 'Glossary'
-    lookFor: 'the confirming tick for a second or two, the accessible name with the value, the live region, and the rejected promise as a real state'
+    lookFor: 'the tick that confirms a copy and then fades, the accessible name with the value, the live region, and the refusal of the clipboard, handled as a state of its own'
   - title: 'Code snippet'
     url: 'https://carbondesignsystem.com/components/code-snippet/usage/'
     publisher: 'Carbon Design System'
@@ -101,9 +101,9 @@ search:
     - two
     - overlapping
     - squares
+    - briefly
     - turn
     - tick
-    - second
     - corner
     - code
     - block
@@ -157,6 +157,7 @@ search:
     - check
     - mark
     - replacing
+    - second
     - navigator.clipboard.writetext
     - snippet
     - control
