@@ -154,6 +154,70 @@ test('a run shared with a vocab.design page the entry does not cite does not cou
   expect(copies).toEqual([])
 })
 
+// Test coverage audit of the ship workflow, pass 1.
+// Value: protects=a vocab.design page that an entry cites under See is held against its words, as a page under Read is
+// (DESIGN.md: "under Read or See"); fails_when=vocabPagesCitedBy reads the Read list alone; why_new=the tests above build
+// entries with no See line and no live entry cites vocab.design under See, so the catalog's tests pass either way;
+// seam=none; no_claim=the entry is the catalog's first with its sources replaced, and the pages are made up
+test('a text that shares six words in a row with a vocab.design page its entry cites under See is found, as under Read', () => {
+  // Arrange
+  const runs = vocabRunsFileOf('2026-12-10', [
+    { url: 'https://vocab.design/folding-widget', html: MADE_UP_PAGE },
+    { url: 'https://vocab.design/paper-look', html: OTHER_MADE_UP_PAGE },
+  ])
+  const entry: Entry = {
+    ...entryCiting(['https://namethatui.com/web/folding-widget']),
+    see: [
+      {
+        title: 'A source',
+        url: 'https://vocab.design/folding-widget',
+        publisher: 'A publisher',
+        kind: 'Reference',
+        lookFor: 'the definition',
+      },
+    ],
+  }
+  const texts = [
+    {
+      field: 'definition',
+      text: 'Ours says a folding widget tucks seven paper corners in a drawer.',
+    },
+  ]
+
+  // Act
+  const copies = copiedRunsOf(texts, runs, vocabNamesCitedBy(entry, runs))
+
+  // Assert
+  expect(copies).toEqual([
+    {
+      field: 'definition',
+      words: 'a folding widget tucks seven paper corners',
+      names: ['Folding widget'],
+    },
+  ])
+})
+
+// Test coverage audit of the ship workflow, pass 1.
+// Value: protects=a cited page whose main part holds no run of six words (a page drawn by script) is refused, so the file
+// never holds a page that no text can match; fails_when=the file's schema no longer asks each page for one hash or more;
+// why_new=every made-up page above holds runs, and the NameThatUI tests hand no empty page either; seam=none;
+// no_claim=the page is made up; what vocab.design serves today is not fetched
+test('a cited page whose main part holds no six words in a row is refused, so the file never holds a page that no text can match', () => {
+  // Arrange
+  const pages = [
+    {
+      url: 'https://vocab.design/chip',
+      html: '<html><body><main><h1>Chip</h1><p>Loading the term</p></main></body></html>',
+    },
+  ]
+
+  // Act
+  const make = (): unknown => vocabRunsFileOf('2026-12-10', pages)
+
+  // Assert
+  expect(make).toThrow(/"path": \[\s*"names",\s*0,\s*"hashes"\s*\]/u)
+})
+
 test('the file of vocab.design runs refuses a sentence in place of a hash, so no text of a page can be kept in it', () => {
   // Arrange
   const text = JSON.stringify({
