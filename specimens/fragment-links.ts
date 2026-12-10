@@ -29,6 +29,8 @@ interface ScrollOffset {
   readonly view: Window
   /** The box that scrolls, or `null` for the window. */
   readonly scroller: Element | null
+  /** Whether the scroller stands in a page that frames the specimen's, whose smooth scroll the jump may set off. */
+  readonly isFraming: boolean
   /** How far it was scrolled from the left, in px. */
   readonly left: number
   /** How far it was scrolled from the top, in px. */
@@ -183,6 +185,7 @@ function boxOffsetsAround(
         offsets.push({
           view,
           scroller: box,
+          isFraming: false,
           left: box.scrollLeft,
           top: box.scrollTop,
         })
@@ -209,7 +212,13 @@ function scrollOffsetsAround(
   view: Window,
 ): ScrollOffset[] {
   const offsets: ScrollOffset[] = [
-    { view, scroller: null, left: view.scrollX, top: view.scrollY },
+    {
+      view,
+      scroller: null,
+      isFraming: false,
+      left: view.scrollX,
+      top: view.scrollY,
+    },
     ...boxOffsetsAround(starts, view),
   ]
   const frame = view.frameElement
@@ -217,23 +226,32 @@ function scrollOffsetsAround(
   // A page that frames this one is scrolled by the jump too: its scrollers around the frame are read the same way
   return frame === null || framingView === null
     ? offsets
-    : [...offsets, ...scrollOffsetsAround([frame], framingView)]
+    : [
+        ...offsets,
+        ...scrollOffsetsAround([frame], framingView).map((offset) => ({
+          ...offset,
+          isFraming: true,
+        })),
+      ]
 }
 
 /**
- * Puts every scroller back where it stood, at once (never as a smooth scroll, and calling off one that runs), and leaves
- * alone one that has not moved.
+ * Puts every scroller back where it stood, at once (never as a smooth scroll), and leaves alone one of the specimen's
+ * page that has not moved. A scroller of a page that frames the specimen's is asked even before it moves: the entry
+ * page's root scrolls smoothly, so the jump sets off a smooth scroll that has not moved yet when the hold first looks,
+ * and its first step showed for a frame in WebKit (1 to 3px, #633). An instant scroll to the place a scroller stands at
+ * calls off its smooth scroll in Chromium, Firefox and WebKit.
  *
  * @param offsets - Where the scrollers stood.
  */
 function putScrollersBack(offsets: readonly ScrollOffset[]): void {
-  // Each scroller that has moved goes back
-  for (const { view, scroller, left, top } of offsets) {
+  // Each scroller that has moved goes back, and each of a framing page stops
+  for (const { view, scroller, isFraming, left, top } of offsets) {
     const reach = scroller ?? view
     const nowLeft = scroller === null ? view.scrollX : scroller.scrollLeft
     const nowTop = scroller === null ? view.scrollY : scroller.scrollTop
-    // A scroller that stands where it stood has nothing to undo
-    if (nowLeft !== left || nowTop !== top) {
+    // A scroller of the specimen's page that stands where it stood has nothing to undo
+    if (isFraming || nowLeft !== left || nowTop !== top) {
       reach.scrollTo({ left, top, behavior: 'instant' })
     }
   }
@@ -264,13 +282,13 @@ function mayJumpTo(
  * Watches the next {@link FRAMES_WATCHED} frames for scroll events and answers each one.
  *
  * @param putBack - What a scroll event of those frames calls: it puts the scrollers back, or ends the hold.
- * @param view - The window of the specimen's document, whose frames are counted.
+ * @param clock - The window whose frames are counted: the outermost page's, which outlives the specimen's frame.
  * @param views - Every window whose scroll events count: the specimen's and those of the pages that frame it.
  * @returns A function that stops the watch early.
  */
 function watchScrollFrames(
   putBack: () => void,
-  view: Window,
+  clock: Window,
   views: readonly Window[],
 ): () => void {
   let isActive = true
@@ -297,13 +315,13 @@ function watchScrollFrames(
       stop()
       return
     }
-    view.requestAnimationFrame(watch)
+    clock.requestAnimationFrame(watch)
   }
   // A scroll event of a box does not bubble, so each window listens while the event travels down
   for (const listened of views) {
     listened.addEventListener('scroll', putBack, true)
   }
-  view.requestAnimationFrame(watch)
+  clock.requestAnimationFrame(watch)
   return stop
 }
 
@@ -328,6 +346,9 @@ function keepScrollThroughJump(
   view: Window,
 ): () => void {
   const views = [...new Set(offsets.map((offset) => offset.view))]
+  // The outermost page counts the frames and the wait: a frame that leaves its page (a move to another page of the
+  // site, Back) runs no more frames or timers, and the hold's listeners on the page around it must still end
+  const clock = views.at(-1) ?? view
   const putBackTheJump = (): void => {
     // A press that has landed on a place with no jump leaves nothing to undo: the scroll is the reader's
     if (!mayJump()) {
@@ -336,8 +357,8 @@ function keepScrollThroughJump(
     }
     putScrollersBack(offsets)
   }
-  let stopFrames = watchScrollFrames(putBackTheJump, view, views)
-  let timer: ReturnType<typeof setTimeout> | null = null
+  let stopFrames = watchScrollFrames(putBackTheJump, clock, views)
+  let timer: number | null = null
   const stopHashWatch = (): void => {
     view.removeEventListener('hashchange', onHashChange)
     // Detach every reader-input guard attached with the late-navigation watch, in each window
@@ -349,7 +370,7 @@ function keepScrollThroughJump(
     }
     // Cancel the timeout when the watch ends before the window expires
     if (timer !== null) {
-      clearTimeout(timer)
+      clock.clearTimeout(timer)
       timer = null
     }
   }
@@ -366,7 +387,7 @@ function keepScrollThroughJump(
     }
     // WebKit has already jumped by the time hashchange runs; restore immediately and catch any scroll on the next frames
     putScrollersBack(offsets)
-    stopFrames = watchScrollFrames(putBackTheJump, view, views)
+    stopFrames = watchScrollFrames(putBackTheJump, clock, views)
   }
   view.addEventListener('hashchange', onHashChange)
   // Any deliberate reader input cancels the watch so a late hashchange never fights manual scrolling
@@ -376,7 +397,7 @@ function keepScrollThroughJump(
       listened.addEventListener(type, stopAll, true)
     }
   }
-  timer = setTimeout(stopHashWatch, HASHCHANGE_WAIT_MS)
+  timer = clock.setTimeout(stopHashWatch, HASHCHANGE_WAIT_MS)
   return stopAll
 }
 
