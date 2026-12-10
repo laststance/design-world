@@ -50,7 +50,13 @@ describedAsJa:
   - どのカードも高さが同じなので行が揃う
   - 箱の形をした投稿のブログ一覧
   - 作品集の見渡しの壁
-notTheSameAs: []
+notTheSameAs:
+  - entry: masonry-layout
+    difference: 'cards of uneven height dropped into the shortest column; a card grid keeps its rows level'
+  - entry: bento-grid
+    difference: 'some tiles take two or more cells beside small ones; a card grid gives every card the same width'
+  - entry: card
+    difference: 'one container for one item; a card grid is the layout that sets many of them in rows and columns'
 usedFor: 'Shops, galleries, blog archives and boards of saved items use card grids when many similar things have to be browsed at a glance. Equal sizes let the eye sweep across and compare without relearning each box. As the window narrows, the arrangement gives up columns one by one, so every card stays readable. Grid layout is the technique underneath, and the card grid is the pattern people see.'
 checks:
   - 'Cards in the same row have the same height and their action buttons line up.'

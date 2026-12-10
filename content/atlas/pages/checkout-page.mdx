@@ -50,7 +50,13 @@ describedAsJa:
   - 支払いボタンの近くの信頼の印
   - 税と送料のある注文の合計
   - 一ページか複数の手順かの会計
-notTheSameAs: []
+notTheSameAs:
+  - entry: shopping-cart-page
+    difference: 'lists the chosen items with quantities and totals before paying; a checkout page collects shipping and payment'
+  - entry: confirmation-page
+    difference: 'follows the finished purchase and says it worked; a checkout page comes before, to complete it'
+  - entry: express-checkout
+    difference: 'a one-tap wallet button at the top of the payment step; a checkout page is the whole set of steps'
 usedFor: 'Ready to pay but still free to leave: that is the shopper who reaches this page from the cart. It asks for delivery address, shipping speed and payment, and every extra field or surprise cost is a reason to abandon the purchase. It exists to finish the sale with confidence, by showing the current step, keeping the total in view and listing everything once more before the final button.'
 checks:
   - 'The current step is named and marked with more than colour.'
@@ -63,12 +69,12 @@ read:
     url: 'https://www.nngroup.com/articles/mobile-checkout-ux/'
     publisher: 'Nielsen Norman Group'
     kind: 'Article'
-    lookFor: 'the heading "The Mobile Checkout Experience" and the text under it'
+    lookFor: 'findings on a phone''s cart and checkout options, the order summary, form inputs, and payment options that spare typing a card'
   - title: 'Checkout UX Best Practices 2026 – Baymard Institute'
     url: 'https://baymard.com/research-articles/current-state-of-checkout-ux'
     publisher: 'baymard.com'
     kind: 'Article'
-    lookFor: 'the heading "Checkout UX 2026: 10 Pitfalls and Best Practices (Most Sites Have Mediocre-to-Poor Performance)" and the text under it'
+    lookFor: 'ten numbered pitfalls, each with the share of sites that miss it, from account creation at the end to delivery dates and gift options'
   - title: 'Online shopping'
     url: 'https://en.wikipedia.org/wiki/Online_shopping'
     publisher: 'Wikipedia'

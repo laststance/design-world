@@ -53,7 +53,13 @@ describedAsJa:
   - 案内の列のある土台
   - 管理画面の枠
   - 左に目次のある文書の配置
-notTheSameAs: []
+notTheSameAs:
+  - entry: holy-grail-layout
+    difference: 'a header, a footer and three columns between them; a sidebar layout has one narrow column beside the main one'
+  - entry: off-canvas
+    difference: 'parks a region outside a narrow window and slides it in on demand; a sidebar layout keeps its column in view'
+  - entry: split-view
+    difference: 'panes of a window where a choice in one fills the next; a sidebar layout sets a secondary column beside the page''s main one'
 usedFor: 'People who move between many sections of a documentation site, a mail app or a settings screen need the navigation to stay put. A slim strip of links or tools beside the main content lets them jump around while the strip stays on hand as they read. On a small screen it drops below the main content or collapses, so the reading area gets the whole width.'
 checks:
   - 'At 1280 px wide the side column stands beside the main column.'
