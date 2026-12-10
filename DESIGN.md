@@ -1873,6 +1873,7 @@ top: Npx` where it stood lower), or is a block of its own (`flex w-fit`, `block 
   the scroll event that the browser sends before it paints the next frame (Chromium's screencast paints no frame at the
   place; the order of the events is the same in the three engines). A link or a button whose subject is the scroll or
   the focus's move to a far place (a skip link, an error summary's link to its field, a dot of a snapping scroller, a
+  row of a wheel picker, whose press spins its value into the wheel's fixed band as a snapping scroller does, a
   link of a page list or of a table of contents that a scroll spy follows, the policy that a notice links to, a button
   that takes the reader past a list to the footer, a follow-up that puts the focus on the heading it names) carries
   `data-scrolls-by-design="<why>"` on that one control, with the reason in the attribute: the host leaves it to the
