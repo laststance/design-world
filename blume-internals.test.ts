@@ -4,6 +4,7 @@ import ts from 'typescript'
 import { expect, test } from 'vitest'
 
 import { projectFiles } from './git-files.ts'
+import { mayHold } from './text-words.ts'
 
 /**
  * The parts of Blume the site uses that are no part of Blume's public entry: files inside the package, the modules
@@ -20,6 +21,15 @@ const BLUME_SOURCE = new URL('./node_modules/blume/src/', import.meta.url)
 
 /** A module of Blume that its public entry (`blume`) does not export: a file of the package, or a served module. */
 const BLUME_INTERNAL = /^blume[/:]/u
+
+/**
+ * The words that a file which imports a module of Blume holds: a quotation mark and then `blume/` or `blume:`, the
+ * start of the module's name in its import. {@link mayHold} adds an escape, which may write a letter of it. A file whose
+ * text holds neither imports no module of Blume, so it is not parsed: 199 code files write the word "blume", most in
+ * prose, and the TypeScript parser was 47 % of the test's time under coverage (#567); 27 hold these words, and 33
+ * more an escape.
+ */
+const BLUME_IMPORT_WORDS = /['"]blume[/:]/u
 
 /** A file that can import a module or name a mark: code, a component, a style sheet. */
 const CODE_OR_STYLES = /\.(?:astro|css|mjs|tsx?)$/u
@@ -44,14 +54,28 @@ function blumeSource(path: string): string {
 }
 
 /**
- * Lists the modules a file of the project imports or exports from, as its code writes them.
+ * Lists the modules of Blume's internals that a file of the project imports or exports from, as its code writes them.
+ *
+ * Called by the test of the project's files, and by the test of the wrong files that shows the narrowed scan still
+ * finds an import however it is written.
  *
  * @param file - The file, as a path from the project's root: TypeScript, or an Astro component, of which the
  *   frontmatter and the inline scripts are read.
- * @returns The module specifiers, in the order written.
+ * @param text - The file's text.
+ * @returns The module specifiers of Blume's internals ({@link BLUME_INTERNAL}), in the order written; none, without a
+ *   parse, for a text that holds no {@link BLUME_IMPORT_WORDS}.
+ *
+ * @example
+ * ```ts
+ * internalsImportedBy('lib/a.ts', "import data from 'blume:data'\nimport { z } from 'zod'") // => ['blume:data']
+ * internalsImportedBy('lib/b.ts', '// Blume renders the page') // => []
+ * ```
  */
-function importedModulesOf(file: string): string[] {
-  const text = readFileSync(new URL(file, PROJECT_ROOT), 'utf8')
+function internalsImportedBy(file: string, text: string): string[] {
+  // A file that holds no quoted start of a module of Blume imports none
+  if (!mayHold(text, BLUME_IMPORT_WORDS)) {
+    return []
+  }
   const code = file.endsWith('.astro')
     ? [...text.matchAll(ASTRO_CODE)]
         .map((part) => part.groups?.frontmatter ?? part.groups?.script ?? '')
@@ -73,6 +97,7 @@ function importedModulesOf(file: string): string[] {
     .filter((specifier) => specifier !== undefined)
     .filter((specifier) => ts.isStringLiteral(specifier))
     .map((specifier) => specifier.text)
+    .filter((module) => BLUME_INTERNAL.test(module))
 }
 
 /**
@@ -106,21 +131,17 @@ function propsOfBlumePart(path: string): string[] {
 
 test('each internal of Blume the site uses is imported by one file of the site, which the rest of the site goes through', () => {
   // Arrange
-  // A file that never writes the word blume cannot import a module of Blume, so only the ones that do are parsed
-  const codeFiles = projectFiles()
-    .filter((file) => CODE_OR_STYLES.test(file) && !file.endsWith('.css'))
-    .filter((file) =>
-      readFileSync(new URL(file, PROJECT_ROOT), 'utf8').includes('blume'),
-    )
+  const codeFiles = projectFiles().filter(
+    (file) => CODE_OR_STYLES.test(file) && !file.endsWith('.css'),
+  )
   const importersOf: Record<string, string[]> = {}
 
   // Act
   // Each file's imports are read, since any file can reach into Blume
   for (const file of codeFiles) {
+    const text = readFileSync(new URL(file, PROJECT_ROOT), 'utf8')
     // Each internal the file imports gets the file as one of its importers
-    for (const internal of importedModulesOf(file).filter((module) =>
-      BLUME_INTERNAL.test(module),
-    )) {
+    for (const internal of internalsImportedBy(file, text)) {
       importersOf[internal] = [...(importersOf[internal] ?? []), file]
     }
   }
@@ -153,6 +174,41 @@ test('each internal of Blume the site uses is imported by one file of the site, 
     'blume:data': ['lib/blume-data.ts'],
     'blume:examples-theme': ['specimens/SpecimenDocument.astro'],
   })
+})
+
+test('the scan of imports names an internal of Blume imported by a module, exported from one, imported by the frontmatter or a script of a component, and spelt through an escape, and parses no file that only names Blume in prose', () => {
+  // Arrange
+  const imported = "import { matter } from 'blume/core/frontmatter.ts'"
+  const exported = 'export { data } from "blume:data"'
+  const inAFrontmatter =
+    "---\nimport Search from 'blume/components/layout/Search.astro'\n---\n<Search />"
+  const inAScript =
+    "<div /><script>\nimport { words } from 'blume/search/words.ts'\n</script>"
+  const throughAnEscape = "import { words } from '\\x62lume/search/words.ts'"
+  const inProse =
+    "// Blume renders the page; blume/core is its folder\nimport { z } from 'zod'"
+
+  // Act
+  const found = [
+    internalsImportedBy('wrong.ts', imported),
+    internalsImportedBy('wrong.ts', exported),
+    internalsImportedBy('wrong.astro', inAFrontmatter),
+    internalsImportedBy('wrong.astro', inAScript),
+    internalsImportedBy('wrong.ts', throughAnEscape),
+  ]
+  const areParsed = [imported, throughAnEscape, inProse].map((text) =>
+    mayHold(text, BLUME_IMPORT_WORDS),
+  )
+
+  // Assert
+  expect(found).toEqual([
+    ['blume/core/frontmatter.ts'],
+    ['blume:data'],
+    ['blume/components/layout/Search.astro'],
+    ['blume/search/words.ts'],
+    ['blume/search/words.ts'],
+  ])
+  expect(areParsed).toEqual([true, true, false])
 })
 
 test('Blume still has the page tree the menu and the sidebar render, NavTree.astro, with the props components/SiteNavTree.astro passes it', () => {

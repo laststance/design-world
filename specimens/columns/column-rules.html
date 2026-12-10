@@ -359,6 +359,28 @@
       padding: 0 10px;
     }
   }
+  /* The two ways of filling the columns stand in one row where the card holds them, and below that in one column of
+     chips as wide as the card, never each chip at its own width with its words in its middle (#597): the basis is huge
+     under one row of them, as the widest engine lays it out and 2px (DESIGN.md, "A set of equal choices or equal cards
+     stands in one row or in one column"), which the chips' smaller padding in a narrow window makes 20px shorter. The
+     fieldset is as wide as its chips, so the chips read the width of the controls that hold it, a container: their own
+     row's width would hand the rule the width of its stacked chips back */
+  .sp .controls {
+    container-type: inline-size;
+  }
+  .sp .row:has(> .pick > input[name='sp-fill']) {
+    --one-row: 295px;
+  }
+  @media (max-width: 30rem) {
+    .sp .row:has(> .pick > input[name='sp-fill']) {
+      --one-row: 275px;
+    }
+  }
+  .sp .row:has(> .pick > input[name='sp-fill']) > .pick {
+    flex: 0 1 calc((var(--one-row) - 100cqw) * 999);
+    min-width: max-content;
+    justify-content: flex-start;
+  }
   .sp .pick.is-hover {
     box-shadow: inset 0 0 0 1px #b3b3b3;
     background: #2c2c2c;

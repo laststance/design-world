@@ -1801,9 +1801,9 @@ function wordsStandAtTheStart(
  * as in a list. A stacked row took four looks across the specimens (bars with their words centred, bars with their
  * words at the start, capsules, two by two), and the shared choice switch (`specimens/shared/RadioRow.tsx`) stood its
  * stacked choices at their own widths. A choice is a check box or a radio with its label, a tab, a radio button or a
- * button that holds a state. A row is stacked when the stack rule or a column direction stands it in a column; a row of
- * choices that wraps where each choice falls, and so stands one choice on each line in a narrow window, is no stacked
- * row (#597 brings those rows under the stack rule).
+ * button that holds a state. A row is stacked when it stands one choice to a line, whatever put it there: the stack
+ * rule, a column direction, or choices that each wrap on their own in a narrow window, which stood thirteen rows one
+ * choice to a line at the choices' own widths with their words centred, a column that nothing stacked (#597).
  *
  * @returns One line for each stacked row, none for a page whose stacked rows all look alike.
  *
@@ -1821,11 +1821,8 @@ export function readStackedLooks(): string[] {
     const isStacked =
       members.length >= 2 &&
       members.every((member) => member.matches(choiceSelector)) &&
-      rowsOfMembers(members).length === members.length &&
-      (style.flexDirection.startsWith('column') ||
-        takesTheStackRuleAtSomeWidth(row, members))
-    // A row that stands in one row, in rows of more than one choice, or in a column only because each of its choices
-    // wraps on its own (no stack rule and no column put it there), is left to the other reads
+      rowsOfMembers(members).length === members.length
+    // A row that stands in one row, or in rows of more than one choice, is left to the other reads
     if (!isStacked) {
       continue
     }
