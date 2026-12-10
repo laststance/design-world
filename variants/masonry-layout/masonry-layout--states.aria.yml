@@ -1,7 +1,6 @@
 - main:
   - heading "Masonry, CSS columns" [level=2]
   - paragraph: Nine cards in CSS columns. Items run down each column, so 1 2 3 stand in the first column. Native masonry, called grid lanes, is still arriving.
-  - text: 1 2 3 4 5 6 7 8 9
   - group "Columns":
     - text: Columns
     - radio "2"
@@ -10,6 +9,7 @@
     - text: "3"
     - radio "4"
     - text: "4"
+  - text: 1 2 3 4 5 6 7 8 9
   - heading "Plain grid, for contrast" [level=2]
   - paragraph: The same cards in rows. Each row is as tall as its tallest card, so short cards leave dashed dead air below them.
   - text: 1 2 3 4 5 6 7 8 9

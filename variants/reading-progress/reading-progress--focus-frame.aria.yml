@@ -1,6 +1,8 @@
 - main:
   - heading "How a returned book finds its shelf" [level=1]
   - paragraph: The frame sits on the block you are reading. Press Read to slide it to the next one, or press any block to move the frame without marking.
+  - checkbox "Dim what is ahead" [checked]
+  - text: Dim what is ahead
   - radiogroup "Where you are reading":
     - list:
       - listitem:
@@ -59,8 +61,6 @@
         - paragraph: Read the stations in order. A book that stopped early is found by the station before the one that never saw it.
     - radio "Finished reading"
     - text: Finished reading
-  - checkbox "Dim what is ahead" [checked]
-  - text: Dim what is ahead
   - region "States":
     - heading "States" [level=2]
     - paragraph: Every look of the circles, the frame, the dimmed blocks and the finish card, held still and named. The page above is the real thing.
@@ -88,7 +88,7 @@
         - paragraph: With Dim what is ahead on, the blocks after the frame are fainter, so that the eye stays where you are reading.
       - listitem:
         - heading "Dim switch" [level=3]
-        - paragraph: A switch in the bar turns the dimming off and on. A bright track with the knob at the right is on.
+        - paragraph: A switch under the title turns the dimming off and on. A bright track with the knob at the right is on.
       - listitem:
         - heading "Finish" [level=3]
         - paragraph: "The last block has a Finish button, and \"Finished reading\" under the list does the same: it ends the page."

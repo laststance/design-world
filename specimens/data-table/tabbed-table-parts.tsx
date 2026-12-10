@@ -46,7 +46,8 @@ interface RowCheckboxProps {
 /**
  * A native check box with a drawn box over it: the real input fills a 44 px square and is see-through, so that the press
  * lands on a control the browser and assistive technology know, and the box beneath it is drawn at 20 px with a tick or a
- * dash. The header's box says "mixed" through the input's `indeterminate` property.
+ * dash. The label holds the box's name in words that only a screen reader shows, so that the label a reader presses is
+ * named as the box is ("Select Cover sheet"). The header's box says "mixed" through the input's `indeterminate` property.
  *
  * Every row and the header of the table draw one.
  *
@@ -75,7 +76,6 @@ export function RowCheckbox({
   return (
     <label className="relative grid size-11 cursor-pointer place-items-center">
       <input
-        aria-label={label}
         checked={isChecked}
         // The input stays over the drawn box while the box is pressed (a filter makes the box a layer of its own, which would take the press)
         className="peer absolute inset-0 z-10 size-full cursor-pointer opacity-0"
@@ -89,6 +89,7 @@ export function RowCheckbox({
           <ScreenIcon className="size-3.5" name="check" />
         ) : null}
       </span>
+      <span className="sr-only">{label}</span>
     </label>
   )
 }
@@ -155,7 +156,10 @@ export function RowMenu({
         <ScreenIcon className="size-5" name="kebab" />
       </Menu.Trigger>
       <Menu.Portal container={popupHost}>
-        <Menu.Positioner align="end" className="z-40" sideOffset={4}>
+        {/* The menu stays inside the window when the table's region scrolls its trigger away sideways: a menu that followed
+            the trigger out made a phone's page wider than its window, and the browser then pulled the page up at the next
+            tick of a box */}
+        <Menu.Positioner align="end" className="z-40" sideOffset={4} sticky>
           <Menu.Popup className={MENU_POPUP_CLASS} data-specimen-overlay="">
             <Menu.Item
               className={MENU_ITEM_CLASS}

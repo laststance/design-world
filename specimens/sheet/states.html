@@ -17,17 +17,19 @@
           <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span
           ><span class="wt">Brand site</span>
         </div>
-        <div class="sh">
-          <p class="stt">Archive project "Brand site"?</p>
-          <p class="cn">It leaves the active list. You can restore it later.</p>
-          <div class="row">
-            <button type="reset" class="btn">Cancel</button
-            ><button type="reset" class="btn pri">Archive</button>
-          </div>
-        </div>
         <div class="wb">
           <div class="ct" aria-hidden="true">
             <i class="h"></i><i></i><i class="s"></i>
+          </div>
+          <div class="sh">
+            <p class="stt">Archive project "Brand site"?</p>
+            <p class="cn">
+              It leaves the active list. You can restore it later.
+            </p>
+            <div class="row">
+              <button type="reset" class="btn">Cancel</button
+              ><button type="reset" class="btn pri">Archive</button>
+            </div>
           </div>
           <label class="btn tr"
             ><input class="vh" type="checkbox" />Archive project…</label
@@ -46,18 +48,21 @@
           <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span
           ><span class="wt">Brand site</span>
         </div>
-        <div class="sh on">
-          <p class="stt">Archive project "Brand site"?</p>
-          <p class="cn">It leaves the active list. You can restore it later.</p>
-          <div class="row">
-            <button type="button" class="btn">Cancel</button
-            ><button type="button" class="btn pri">Archive</button>
-          </div>
-        </div>
         <div class="wb dim">
           <div class="ct" aria-hidden="true">
             <i class="h"></i><i></i><i class="s"></i>
           </div>
+          <div class="sh on">
+            <p class="stt">Archive project "Brand site"?</p>
+            <p class="cn">
+              It leaves the active list. You can restore it later.
+            </p>
+            <div class="row">
+              <button type="button" class="btn">Cancel</button
+              ><button type="button" class="btn pri">Archive</button>
+            </div>
+          </div>
+          <span class="btn tr" aria-hidden="true">Archive project…</span>
         </div>
       </div>
     </section>
@@ -468,11 +473,32 @@
   .sp .wb {
     position: relative;
     display: grid;
+    grid-template-areas: 'top' 'foot';
     gap: 12px;
     align-content: start;
     justify-items: start;
     padding: 13px;
     border-radius: 0 0 13px 13px;
+  }
+  /* The sheet hangs from the title bar over the window's content, in the content's own cell, and is laid out while it is
+     closed too: the window is as tall as the open sheet from the first frame, and the button that opens the sheet stands
+     under the sheet's reach, so that a press moves nothing and never lands on the sheet's own Archive */
+  .sp .wb > .ct,
+  .sp .wb > .sh {
+    grid-area: top;
+    align-self: start;
+  }
+  .sp .wb > .btn {
+    grid-area: foot;
+  }
+  .sp .wb > .sh {
+    display: grid;
+    margin-top: -13px;
+    visibility: hidden;
+  }
+  .sp .wb > .sh.on,
+  .sp .win:has(.tr input:checked) .wb > .sh {
+    visibility: visible;
   }
   .sp .wb.dim::after,
   .sp .win:has(.tr input:checked) .wb::after {
@@ -481,12 +507,6 @@
     inset: 0;
     border-radius: 0 0 13px 13px;
     background: rgba(0, 0, 0, 0.6);
-  }
-  .sp .win.l .wb {
-    min-height: 15.5rem;
-  }
-  .sp .win.l:has(.tr input:checked) .wb {
-    min-height: 7rem;
   }
   .sp .ct {
     display: grid;
