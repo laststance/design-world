@@ -90,13 +90,13 @@ interface RequiredWorkflow {
 
 /**
  * The workflows that must be green on `main` before a version's tag: every file of `.github/workflows/`, since
- * `PRODUCT_GOAL.md` (Proof) asks for every workflow of `main`, and the slow suites are no merge gate. A workflow whose
- * runs differ by what started them has a row for each kind that must be green: E2E runs Chromium alone on a push and
- * all five projects on its daily schedule, Production QA a plan of the pages on a deploy and the whole sitemap on its
- * daily schedule, so a green partial run never hides a red whole one; Live checks a preview as well as production, and
- * only its production runs speak for `main`. The weekly link check must also be recent, so that a source that died
- * since its last run does not ship. `release-gate.test.ts` fails when a file of the folder has no row here, or a row no
- * file.
+ * `PRODUCT_GOAL.md` (Proof) asks for every workflow of `main`, and a pull request runs only some of what they judge. A
+ * workflow whose runs differ by what started them has a row for each kind that must be green: E2E runs Chromium alone
+ * on a push and all five projects on its daily schedule, Production QA a plan of the pages on a deploy and the whole
+ * sitemap on its daily schedule, so a green partial run never hides a red whole one; Live checks a preview as well as
+ * production, and only its production runs speak for `main`. The weekly link check must also be recent, so that a
+ * source that died since its last run does not ship. `release-gate.test.ts` fails when a file of the folder has no row
+ * here, or a row no file.
  */
 export const REQUIRED_WORKFLOWS: readonly RequiredWorkflow[] = [
   { file: 'build.yml', name: 'Build' },
