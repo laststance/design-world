@@ -646,6 +646,16 @@
   .sp .row.four > label.pick {
     flex: 0 1 calc((517px - 100cqw) * 999);
   }
+  /* Below the sizes' stack point both the corners and the sizes stand in a column, and the two columns stand side by
+     side where both fit, each at least as wide as its widest choice and growing alike, so that a phone's first screen holds the
+     Mail screen's first row (#615); where they do not fit, the sizes wrap under the corners */
+  @container (width < 389px) {
+    .sp .controls > fieldset:has(> .row.four),
+    .sp .controls > fieldset:has(> .row.three) {
+      flex: 1 1 0;
+      min-width: min-content;
+    }
+  }
 
   /* Equal cards stand in one row where their grid holds each at its own width, and in one column below that, never two
      and one: the basis is huge under that width and nothing from it on. */

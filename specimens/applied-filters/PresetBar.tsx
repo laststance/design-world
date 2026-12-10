@@ -1,5 +1,5 @@
 import { Menu } from '@base-ui/react/menu'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import type { ReactElement } from 'react'
 
 import { AppScreen } from '../shared/AppScreen.tsx'
@@ -39,7 +39,8 @@ const MORE_PERIODS: readonly PeriodId[] = ['year', 'last30']
  * Applied filters, Preset bar: the periods asked most often, All, This week and This month, stand in the bar as one choice
  * each, so that a common question costs one press. The deeper ones (This year, Last 30 days) sit in a More menu whose
  * button takes the chosen period's name while one is in force. A category select stands beside them, and Clear appears only
- * while a filter is in force. This week and This month are calendar periods, and the count of wins in the heading is a live
+ * while a filter is in force: it goes with the filters it takes away, and the focus goes to the period's first choice,
+ * All, which is on again. This week and This month are calendar periods, and the count of wins in the heading is a live
  * line that every change of the filters updates. A filter that matches nothing leaves a dashed box with the way out.
  *
  * Loaded through the specimen registry by the specimen host, on the specimen page of `applied-filters--preset-bar`. The
@@ -58,6 +59,7 @@ export default function PresetBar(): ReactElement {
   const isDeeper = MORE_PERIODS.includes(state.period)
   // The element inside the main area that the menu is drawn into
   const [popupHost, setPopupHost] = useState<HTMLDivElement | null>(null)
+  const toolbarRef = useRef<HTMLDivElement>(null)
   return (
     <AppScreen>
       <div className="contents" ref={setPopupHost}>
@@ -73,6 +75,7 @@ export default function PresetBar(): ReactElement {
               <div
                 aria-label="Filters"
                 className={TOOLBAR_CLASS}
+                ref={toolbarRef}
                 role="toolbar"
               >
                 <RadioRow
@@ -138,7 +141,17 @@ export default function PresetBar(): ReactElement {
                   </Menu.Portal>
                 </Menu.Root>
                 <CategorySelect onChange={setCategory} value={state.category} />
-                {activeCount > 0 ? <ClearFilters onClear={clear} /> : null}
+                {activeCount > 0 ? (
+                  <ClearFilters
+                    onClear={() => {
+                      clear()
+                      // Clear goes with the filters: the focus goes to the period's first choice, All, never to the page body
+                      toolbarRef.current
+                        ?.querySelector<HTMLElement>('[role="radio"]')
+                        ?.focus()
+                    }}
+                  />
+                ) : null}
               </div>
             }
           />

@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import type { ReactElement } from 'react'
 
 import { AppScreen } from '../shared/AppScreen.tsx'
@@ -25,8 +26,9 @@ import {
  * Applied filters, Two labelled selects: two controls of the same shape, Period and Category, each with its name written
  * in the control and its current value always in sight. Every period is in the Period list (All, This week, This month,
  * This year, Last 30 days), so a change of period costs two presses where the preset bar costs one, and every list is the
- * browser's own select, with its keyboard and touch behaviour. Clear appears only while a filter is in force, and the count
- * of wins in the heading is a live line.
+ * browser's own select, with its keyboard and touch behaviour. Clear appears only while a filter is in force, and goes with
+ * the filters it takes away: the focus goes to the Period select, the first field it cleared. The count of wins in the
+ * heading is a live line.
  *
  * Loaded through the specimen registry by the specimen host, on the specimen page of `applied-filters--two-selects`. The
  * state a specimen starts in makes no difference to the list, so it takes no props.
@@ -41,6 +43,7 @@ import {
 export default function DualSelects(): ReactElement {
   const { state, jobs, activeCount, setPeriod, setCategory, clear } =
     useFilters()
+  const periodRef = useRef<HTMLSelectElement>(null)
   return (
     <AppScreen>
       <FilterPage
@@ -64,6 +67,7 @@ export default function DualSelects(): ReactElement {
                     )
                     setPeriod(period ?? 'all')
                   }}
+                  ref={periodRef}
                   style={NATIVE_SELECT_ARROW_STYLE}
                   value={state.period}
                 >
@@ -83,7 +87,15 @@ export default function DualSelects(): ReactElement {
                   value={state.category}
                 />
               </label>
-              {activeCount > 0 ? <ClearFilters onClear={clear} /> : null}
+              {activeCount > 0 ? (
+                <ClearFilters
+                  onClear={() => {
+                    clear()
+                    // Clear goes with the filters: the focus goes to the first field it cleared, never to the page body
+                    periodRef.current?.focus()
+                  }}
+                />
+              ) : null}
             </div>
           }
         />

@@ -1,4 +1,5 @@
-import type { ActionDispatch, ReactElement } from 'react'
+import type { ActionDispatch, MouseEvent, ReactElement } from 'react'
+import { flushSync } from 'react-dom'
 
 import {
   MENU_ITEM_CLASS,
@@ -29,7 +30,7 @@ interface MenuPanelProps {
  * all the time, and the panels share one cell with the document ({@link MENU_ROOM_CLASS}), so the cell is as tall as the
  * tallest panel at the width the page has now, with no height written down. A panel that is not open is invisible,
  * inert and hidden from assistive technology: it gives its room and nothing else, and the one open panel lies over the
- * document.
+ * document. An item that runs closes its menu, and the focus goes back to the menu's name in the bar, which opened it.
  *
  * The window draws one for each menu of the bar.
  *
@@ -48,6 +49,27 @@ export function MenuPanel({
   dispatch,
 }: MenuPanelProps): ReactElement {
   const shared = sharedLettersOf(menu)
+  const activate = (
+    event: MouseEvent<HTMLButtonElement>,
+    itemId: string,
+  ): void => {
+    const item = event.currentTarget
+    flushSync(() => {
+      // A click made by a key (Enter or Space on the item) has no pointer detail
+      dispatch({
+        type: 'activate',
+        itemId,
+        via: event.detail === 0 ? 'key' : 'pointer',
+      })
+    })
+    // An item that ran closed its menu, which leaves it inert: the menu's name in the bar takes the focus, never the page body
+    if (item.closest('[inert]') !== null) {
+      item
+        .closest('[data-window]')
+        ?.querySelector<HTMLElement>(`[data-menu="${menu.id}"]`)
+        ?.focus()
+    }
+  }
   return (
     <div
       aria-hidden={isOpen ? undefined : true}
@@ -70,12 +92,7 @@ export function MenuPanel({
               data-highlighted={highlightedId === item.id ? 'true' : 'false'}
               data-item-id={item.id}
               onClick={(event) => {
-                // A click made by a key (Enter or Space on the item) has no pointer detail
-                dispatch({
-                  type: 'activate',
-                  itemId: item.id,
-                  via: event.detail === 0 ? 'key' : 'pointer',
-                })
+                activate(event, item.id)
               }}
               type="button"
             >

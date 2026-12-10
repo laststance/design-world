@@ -515,14 +515,16 @@
     gap: 8px 16px;
   }
   /* Clear filters is an action, not a fifth filter: no ring and no chip edge, a cross before its words in the
-     filters' amber, on a ground that a hover and a press bring */
+     filters' amber, on a ground that a hover and a press bring. The cross is a mark, so its side takes less room than
+     the words' side (DESIGN.md, "An icon beside words takes less room on its own side"), 8px against 12px: the button
+     keeps the width that equal sides of 10px gave it (#616) */
   .sp .clear {
     display: inline-flex;
     align-items: center;
     gap: 6px;
     min-width: 44px;
     min-height: 44px;
-    padding: 0 10px;
+    padding: 0 12px 0 8px;
     border: 0;
     border-radius: 10px;
     background: transparent;
