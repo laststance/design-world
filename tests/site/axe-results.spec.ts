@@ -59,7 +59,7 @@ test('reports an image without alt text in the top document and one inside a fra
   ])
 })
 
-test('reads a frame that the page adds while the read waits for its animations on the document of its own address, so a frame that comes late is neither read empty nor lost (#712)', async ({
+test('reads the frames that a page adds after its load on the documents of their own addresses, so a frame that comes late is neither read empty nor lost (#712)', async ({
   page,
 }) => {
   // Arrange
@@ -68,37 +68,56 @@ test('reads a frame that the page adds while the read waits for its animations o
       contentType: 'text/html',
       body: `<!doctype html>
 <html lang="en">
-  <head>
-    <title>Top document</title>
-    <style>
-      @keyframes rise { from { opacity: 0 } to { opacity: 1 } }
-      h1 { animation: rise 1000ms }
-    </style>
-  </head>
+  <head><title>Top document</title></head>
   <body>
     <main aria-label="Top content">
       <h1>Top document</h1>
     </main>
     <script>
-      // The frame comes once the heading has risen in, as the stage's frame comes once its view is measured
-      document.querySelector('h1').getAnimations()[0].finished.then(() => {
-        const frame = document.createElement('iframe')
-        frame.id = 'late-frame'
-        frame.title = 'Late frame'
-        frame.src = '/axe-proof-late-frame.html'
-        document.querySelector('main').append(frame)
-        // The page asks the new frame where it is, as the stage does (watchFrameAddress), which gives the empty
-        // document a script of its own until the frame's address replaces it
-        document.title = frame.contentWindow.location.href
+      // A first frame comes once the page has loaded, and the late frame once the first one has, as the stage's frame
+      // comes once the stage's view is measured
+      window.addEventListener('load', () => {
+        const first = document.createElement('iframe')
+        first.id = 'first-frame'
+        first.title = 'First frame'
+        first.src = '/axe-proof-late-first.html'
+        first.addEventListener('load', () => {
+          const late = document.createElement('iframe')
+          late.id = 'late-frame'
+          late.title = 'Late frame'
+          late.src = '/axe-proof-late-frame.html'
+          document.querySelector('main').append(late)
+          // The page asks the new frame where it is, as the stage does (watchFrameAddress), which gives the empty
+          // document a script of its own until the frame's address replaces it
+          document.title = late.contentWindow.location.href
+        })
+        document.querySelector('main').append(first)
       })
     </script>
   </body>
 </html>`,
     })
   })
+  // Each frame's own page answers late, as a loaded runner's does: until then the frame holds the empty document that
+  // every frame begins with, and the late frame comes after a read that began at once has listed the frames
+  await page.route('**/axe-proof-late-first.html', async (route) => {
+    await new Promise((resolve) => {
+      setTimeout(resolve, 500)
+    })
+    await route.fulfill({
+      contentType: 'text/html',
+      body: `<!doctype html>
+<html lang="en">
+  <head><title>First frame document</title></head>
+  <body>
+    <main aria-label="First frame content">
+      <h1>First frame document</h1>
+    </main>
+  </body>
+</html>`,
+    })
+  })
   await page.route('**/axe-proof-late-frame.html', async (route) => {
-    // The frame's own page answers a second late, as a loaded runner's does: until then the frame holds the empty
-    // document that every frame begins with, which this one then replaces
     await new Promise((resolve) => {
       setTimeout(resolve, 1_000)
     })

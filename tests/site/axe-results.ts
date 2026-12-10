@@ -210,8 +210,8 @@ async function endTheFiniteAnimations(limitMs: number | null): Promise<void> {
 }
 
 /**
- * Waits until the page stands still for axe, and gives its frames: each has loaded its document and that document's
- * animations have ended, and no frame came or took another document while the read waited.
+ * Waits until the page stands still for axe, and gives its frames: each has loaded its document, the animations of
+ * every frame have ended, and no frame came or took another address while the read waited.
  *
  * A frame can come after the page is whole: an entry's stage makes its frame once its view has been measured (#564),
  * and in the WebKit, iPhone and iPad jobs of 2026-12-10 that frame came after the read had first listed the frames on 80
@@ -220,13 +220,13 @@ async function endTheFiniteAnimations(limitMs: number | null): Promise<void> {
  * script of its own. axe put into it went with it when the frame's address replaced it: "Execution context was
  * destroyed" on the 5 of those 80 pages where that came during the put, and a frame read empty and passed as clean
  * where it came later (`axe-results.spec.ts` shows it in every engine). So each frame that comes, or takes another
- * document, while the read waits is waited for in a round of its own, until a round finds every frame on the document
- * whose load it waited for. The read waits for the frames' own loads and animations, never for a time.
+ * address, while the read waits is waited for in a round of its own, and the rounds end when one finds every frame at
+ * the address whose load it waited for: on the frames' own loads, not on a time. A new document at the same address
+ * counts as the one waited for.
  *
  * @param page - The page.
  * @param isClockHeld - Whether the test holds the page's clock ({@link waitForTheAnimationsToEnd}).
- * @returns Every frame of the page, the top one first, each on the document whose load and animations the read waited
- *   for.
+ * @returns Every frame of the page, the top one first, each at the address whose load the read waited for.
  */
 async function stillFramesOf(
   page: Page,
@@ -245,7 +245,8 @@ async function stillFramesOf(
         loadedAddresses.set(frame, frame.url())
       }),
     )
-    await waitForTheAnimationsToEnd(page, unsettled, isClockHeld)
+    // Every frame's, since a frame that comes can start some in the others (the stage fades its still once its frame is ready)
+    await waitForTheAnimationsToEnd(page, frames, isClockHeld)
     frames = page.frames()
     unsettled = frames.filter(
       (frame) => loadedAddresses.get(frame) !== frame.url(),
