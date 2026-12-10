@@ -4,9 +4,10 @@ import { expect, test } from 'vitest'
 
 import { loadCatalog } from '../../lib/catalog.ts'
 import type { Catalog } from '../../lib/catalog.ts'
-import { decodePng } from '../../lib/png-pixels.ts'
+import { findingsWithoutCoverage } from '../../lib/findings-without-coverage.ts'
+import { encodePng } from '../../lib/png-pixels.ts'
 
-import { cropBoxOf, crossedEdgesOf } from './cover-crop.ts'
+import { coverCropProblems } from './area-cover-scan.ts'
 
 /** The catalog, read once for the whole file: a read of all the content takes over a second under coverage in CI. */
 let catalogOfTheFile: Catalog | undefined
@@ -29,7 +30,7 @@ function catalogOnce(): Catalog {
 // The crops are read from the real variant files and their stills: a crop that cuts a word is a fault of the content, which
 // no unit test of a made-up still could see (`lib/area-covers.test.ts` holds the marks themselves).
 
-test('every cover carries an areaCrop that lies inside its still and whose four edges cross no word, shape or border, so that each Atlas tile shows whole things', () => {
+test('every cover carries an areaCrop that lies inside its still and whose four edges cross no word, shape or border, so that each Atlas tile shows whole things', async () => {
   // Arrange
   const catalog = catalogOnce()
   const covers = catalog.variants.filter(
@@ -37,28 +38,23 @@ test('every cover carries an areaCrop that lies inside its still and whose four 
   )
 
   // Act
-  const problems = covers.flatMap((cover) => {
-    // A cover with no crop would be shown whole, which a marked cover never is
-    if (cover.areaCrop === undefined) {
-      return [`${cover.id} has no areaCrop`]
-    }
-    const still = decodePng(
-      readFileSync(
-        new URL(
-          `../../variants/${cover.entry}/${cover.id}.png`,
-          import.meta.url,
+  // The stills are read in a worker thread, where the coverage of the test's own thread does not slow their rows
+  const problems = await findingsWithoutCoverage(
+    new URL('./area-cover-scan.ts', import.meta.url),
+    'coverCropProblems',
+    [
+      covers.map((cover) => ({
+        id: cover.id,
+        still: readFileSync(
+          new URL(
+            `../../variants/${cover.entry}/${cover.id}.png`,
+            import.meta.url,
+          ),
         ),
-      ),
-    )
-    const box = cropBoxOf(cover.areaCrop)
-    // A box that reaches past the still has nothing to show there
-    if (box.x + box.width > still.width || box.y + box.height > still.height) {
-      return [`${cover.id}: the crop reaches past its still`]
-    }
-    return crossedEdgesOf(still, cover.areaCrop).map(
-      (edge) => `${cover.id}: the crop's ${edge} edge crosses something`,
-    )
-  })
+        areaCrop: cover.areaCrop,
+      })),
+    ],
+  )
 
   // Assert
   // A catalog that read no cover would pass on nothing
@@ -82,4 +78,52 @@ test('a cover’s crop is 304 to 608px wide, so that a tile at 1280px enlarges i
   // Assert
   expect(widths.length).toBeGreaterThanOrEqual(13)
   expect(outside).toEqual([])
+})
+
+test('the scan of the covers names a cover with no crop, a crop that reaches past its still and the one edge that crosses a shape, and passes a crop on flat ground, in a worker thread as in the test’s own', async () => {
+  // Arrange
+  // A still of 64 by 36 on a dark ground, with a light bar across rows 10 to 13 from column 0 to 31: the crop across the
+  // bar crosses it with its left edge alone, and its other three edges run along the ground
+  const width = 64
+  const height = 36
+  const data = new Uint8Array(width * height * 3).fill(16)
+  // Each pixel of the bar
+  for (let row = 10; row < 14; row += 1) {
+    data.fill(240, row * width * 3, (row * width + 32) * 3)
+  }
+  const still = encodePng({ width, height, channels: 3, data })
+  const covers = [
+    { id: 'no-crop', still, areaCrop: undefined },
+    {
+      id: 'past-the-still',
+      still,
+      areaCrop: { x: 32, y: 0, width: 48 },
+    },
+    {
+      id: 'across-the-bar',
+      still,
+      areaCrop: { x: 16, y: 4, width: 32 },
+    },
+    {
+      id: 'on-the-ground',
+      still,
+      areaCrop: { x: 36, y: 16, width: 16 },
+    },
+  ]
+
+  // Act
+  const problems = coverCropProblems(covers)
+  const problemsInTheThread = await findingsWithoutCoverage(
+    new URL('./area-cover-scan.ts', import.meta.url),
+    'coverCropProblems',
+    [covers],
+  )
+
+  // Assert
+  expect(problems).toEqual([
+    'no-crop has no areaCrop',
+    'past-the-still: the crop reaches past its still',
+    "across-the-bar: the crop's left edge crosses something",
+  ])
+  expect(problemsInTheThread).toEqual(problems)
 })

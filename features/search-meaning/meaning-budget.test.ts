@@ -39,6 +39,44 @@ function catalogOnce(): Catalog {
   return catalogOfTheFile
 }
 
+/** The committed table and the tokenizer built from its pieces, read once for the whole file. */
+let tableOfTheFile:
+  | {
+      readonly table: ReturnType<typeof readTableFiles>
+      readonly unigram: ReturnType<typeof createUnigram>
+    }
+  | undefined
+
+/**
+ * Reads the committed table and builds the tokenizer of its pieces the first time a test of the file asks for them,
+ * and hands the same ones to every test after: three tests read the 3.5 MB of the table, and two built the tokenizer
+ * of its 12,641 pieces.
+ *
+ * @returns The table and the tokenizer.
+ *
+ * @example
+ * ```ts
+ * tableOnce().table.dim // => 256
+ * ```
+ */
+function tableOnce(): {
+  readonly table: ReturnType<typeof readTableFiles>
+  readonly unigram: ReturnType<typeof createUnigram>
+} {
+  // The first call reads the table and builds its tokenizer
+  if (tableOfTheFile === undefined) {
+    const table = readTableFiles()
+    tableOfTheFile = {
+      table,
+      unigram: createUnigram(
+        table.pieces.map(([piece]) => piece),
+        table.pieces.map(([, score]) => score),
+      ),
+    }
+  }
+  return tableOfTheFile
+}
+
 /** The most the committed table's three files may weigh together, before the build gzips them: 3.7 MB. */
 const TABLE_BUDGET_BYTES = 3_700_000
 
@@ -71,7 +109,7 @@ test('keeps the committed table within 3.7 MB, so that the file the dialog fetch
 
 test('holds one row of 256 numbers and one scale for each piece, so that no row is cut or left over', () => {
   // Arrange
-  const table = readTableFiles()
+  const { table } = tableOnce()
 
   // Act
   const counts = {
@@ -90,11 +128,7 @@ test('holds one row of 256 numbers and one scale for each piece, so that no row 
 
 test('cuts the phrases of every entry, in both languages, with fewer than one character in a thousand that no piece holds', () => {
   // Arrange
-  const table = readTableFiles()
-  const unigram = createUnigram(
-    table.pieces.map(([piece]) => piece),
-    table.pieces.map(([, score]) => score),
-  )
+  const { unigram } = tableOnce()
   const phrases = catalogOnce().entries.flatMap((entry) => [
     ...entry.describedAs,
     ...entry.describedAsJa,
@@ -119,12 +153,8 @@ test('cuts the phrases of every entry, in both languages, with fewer than one ch
 
 test("keeps the pieces of the entries' and non-entry pages' texts, which the late interaction of the reranker reads, within 0.3 MB gzipped", () => {
   // Arrange
-  const table = readTableFiles()
   const catalog = catalogOnce()
-  const unigram = createUnigram(
-    table.pieces.map(([piece]) => piece),
-    table.pieces.map(([, score]) => score),
-  )
+  const { unigram } = tableOnce()
   const bagPieces = [
     ...catalog.entries.flatMap((entry) => entryBagTexts(entry)),
     ...shownPages(catalog).flatMap((page) => pageBagTexts(catalog, page)),

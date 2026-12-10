@@ -1,10 +1,16 @@
 import { readdirSync, readFileSync } from 'node:fs'
 
 import { Window } from 'happy-dom'
-import { expect, test } from 'vitest'
+import { afterAll, expect, test } from 'vitest'
 
 import { projectFiles } from './git-files.ts'
-import { HELD_STATE_CLASSES, HELD_STATE_SELECTOR } from './lib/held-states.ts'
+import { startScanThread } from './lib/findings-without-coverage.ts'
+import {
+  focusableHeldCopies,
+  focusableHeldCopiesIn,
+  HELD_COPY_WORDS,
+} from './lib/held-copies-scan.ts'
+import { HELD_STATE_CLASSES } from './lib/held-states.ts'
 import { readStaticSpecimen, staticSpecimens } from './style-sheets.ts'
 import type { StyleRule } from './style-sheets.ts'
 
@@ -90,62 +96,34 @@ function selectorsThatSwallowAnAtRule(
 const PARSING_WINDOW = new Window()
 
 /**
- * The words that a specimen with a held-on copy of a state holds: the class of any held state
- * ({@link HELD_STATE_CLASSES}: `is-hover`, `is-focus`, `is-active`, `is-pressed` and the others), in any letter case (a
- * page with no doctype is in quirks mode, where a class selector ignores the case), or a class attribute that holds a
- * character reference, which the parser reads as the characters it stands for (`is&#45;focus`). A specimen whose markup
- * holds neither has no copy for the parser to find, so it is not parsed: the parser is the cost of the scan, and under
- * coverage it took 2.4 s of the test's 5 on a runner of CI.
+ * The worker thread of the held-copies scan, where V8's coverage does not run: started with the file, so that it loads
+ * happy-dom while the tests before the held copies run, and ended after the file's tests.
  */
-const HELD_COPY_WORDS = new RegExp(
-  `${HELD_STATE_CLASSES.join('|')}|class\\s*=\\s*(?:"[^"]*&|'[^']*&|[^\\s"'>]*&)`,
-  'iu',
+const HELD_COPIES_THREAD = startScanThread(
+  new URL('./lib/held-copies-scan.ts', import.meta.url),
 )
 
-/** The elements that take the focus from a Tab or a press. */
-const FOCUSABLE =
-  'button, a[href], input:not([type="hidden"]), select, textarea, summary, [tabindex]:not([tabindex="-1"]), [contenteditable=""], [contenteditable="true"], iframe, audio[controls], video[controls]'
+afterAll(async () => {
+  await HELD_COPIES_THREAD.end()
+})
+
+/** The static specimens, read once for the whole file: each read lists, reads and parses the style of all of them. */
+let staticSpecimensOfTheFile: ReturnType<typeof staticSpecimens> | undefined
 
 /**
- * Names the copies of a state held on by a class ({@link HELD_STATE_SELECTOR}: the hover, the focus, the press, the
- * drag) that a reader's Tab or press can still reach: the copy is, or holds, a focusable control that nothing made
- * inert. A held-on state is a picture, whichever state it is; a copy that can take the focus is a Tab stop that does
- * nothing (the review of round 3, `pr218-wd-101`: 138 files held a live hover or press, and only `is-focus` was read).
+ * Reads the static specimens the first time a test of the file asks for them, and hands the same ones to every test
+ * after: eight tests read them, and each read listed the project's files, read every specimen and parsed its style.
  *
- * @param markup - The specimen's markup, with its style blocks taken out.
- * @param file - The specimen's path, which each finding names.
- * @returns One line for each copy that a Tab can land on.
+ * @returns The static specimens ({@link staticSpecimens}).
  *
  * @example
  * ```ts
- * focusableHeldCopies('<button class="btn is-focus">Focus held</button>', 'a.html')
- * // => ['a.html: <button class="btn is-focus"> holds <button>']
+ * staticSpecimensOnce().length // => 318
  * ```
  */
-function focusableHeldCopies(markup: string, file: string): Findings {
-  // A specimen that cannot write the class has no held-on copy
-  if (!HELD_COPY_WORDS.test(markup)) {
-    return []
-  }
-  // The parser reads the markup as a browser does, and runs none of it
-  const document = new PARSING_WINDOW.DOMParser().parseFromString(
-    markup,
-    'text/html',
-  )
-  return [...document.querySelectorAll(HELD_STATE_SELECTOR)].flatMap((copy) => {
-    const reachable = [
-      ...(copy.matches(FOCUSABLE) ? [copy] : []),
-      ...copy.querySelectorAll(FOCUSABLE),
-    ].filter(
-      (control) =>
-        control.closest('[inert]') === null &&
-        !control.hasAttribute('disabled'),
-    )
-    return reachable.map(
-      (control) =>
-        `${file}: <${copy.localName} class="${copy.getAttribute('class') ?? ''}"> holds <${control.localName}>`,
-    )
-  })
+function staticSpecimensOnce(): ReturnType<typeof staticSpecimens> {
+  staticSpecimensOfTheFile ??= staticSpecimens()
+  return staticSpecimensOfTheFile
 }
 
 /**
@@ -414,7 +392,7 @@ const TEST_FILE = /\.test\.tsx?$/u
 
 test('no static specimen has a :hover rule outside @media (hover: hover), so that a tap on a touch screen leaves no control lit', () => {
   // Arrange
-  const specimens = staticSpecimens()
+  const specimens = staticSpecimensOnce()
 
   // Act
   const hoverRules = specimens.flatMap(({ rules }) =>
@@ -456,7 +434,7 @@ test('the scan of hover rules names a rule outside the media query and passes on
 
 test('no static specimen has a selector that swallows an at-rule, so that a press, a hover or an ease written in a block is never dropped without a word', () => {
   // Arrange
-  const specimens = staticSpecimens()
+  const specimens = staticSpecimensOnce()
 
   // Act
   const found = specimens.flatMap(({ file, rules }) =>
@@ -490,22 +468,48 @@ test('the scan of swallowed at-rules names a selector list that ends in a comma 
   ])
 })
 
-test('no static specimen holds a state on a control a reader can reach: a held-on copy of the hover, the focus, the press or the drag is a picture that Tab never lands on', () => {
+test('no static specimen holds a state on a control a reader can reach: a held-on copy of the hover, the focus, the press or the drag is a picture that Tab never lands on', async () => {
   // Arrange
-  const specimens = staticSpecimens()
+  const specimens = staticSpecimensOnce()
 
   // Act
   const held = specimens.filter(({ markup }) =>
     HELD_STATE_CLASSES.some((name) => markup.includes(name)),
   )
-  const found = specimens.flatMap(({ file, markup }) =>
-    focusableHeldCopies(markup, file),
-  )
+  const found = await HELD_COPIES_THREAD.findings('focusableHeldCopiesIn', [
+    specimens.map(({ file, markup }) => ({ file, markup })),
+  ])
 
   // Assert
   // A scan that met no held-on copy would pass on nothing
   expect(held.length).toBeGreaterThan(100)
   expect(found).toEqual([])
+})
+
+test("the scan of held-on copies in its worker thread names the copies of each specimen handed to it that Tab can reach, as the scan in the test's own thread does", async () => {
+  // Arrange
+  const focusHeld = '<button class="btn is-focus">Focus held</button>'
+  const madeInert = '<button inert class="btn is-focus">Inert focus</button>'
+  const dragHeld = '<div class="knob is-drag"><button>Drag held</button></div>'
+
+  const specimens = [
+    { file: 'one.html', markup: focusHeld },
+    { file: 'two.html', markup: madeInert },
+    { file: 'three.html', markup: dragHeld },
+  ]
+
+  // Act
+  const found = await HELD_COPIES_THREAD.findings('focusableHeldCopiesIn', [
+    specimens,
+  ])
+  const foundInTheTestsThread = focusableHeldCopiesIn(specimens)
+
+  // Assert
+  expect(found).toEqual([
+    'one.html: <button class="btn is-focus"> holds <button>',
+    'three.html: <div class="knob is-drag"> holds <button>',
+  ])
+  expect(foundInTheTestsThread).toEqual(found)
 })
 
 test('the scan of held-on copies names a button, a link, a field and a label that hold the focus, the hover, the press or the drag, and passes a copy made inert, a copy that cannot take the focus and a disabled one', () => {
@@ -611,8 +615,9 @@ test('the scan of held-on copies names a button, a link, a field and a label tha
 
 test('no specimen animates a layout property unless it says that property is its subject, so that a movement is drawn by the graphics processor and never lays the page out on every frame', () => {
   // Arrange
-  const staticFindings = staticSpecimens().flatMap(({ file, markup, rules }) =>
-    layoutMotionWithoutSubject(layoutPropertiesAnimated(rules), markup, file),
+  const staticFindings = staticSpecimensOnce().flatMap(
+    ({ file, markup, rules }) =>
+      layoutMotionWithoutSubject(layoutPropertiesAnimated(rules), markup, file),
   )
   const sources = projectFiles().filter(
     (file) => SPECIMEN_SOURCE.test(file) && !TEST_FILE.test(file),
@@ -849,7 +854,7 @@ test('the scan of group-focus-within: names the utility among other classes and 
 
 test('no static specimen gives a drawn marker an alternative text that is a shape, so that the running specimen names its controls as its recorded tree does', () => {
   // Arrange
-  const specimens = staticSpecimens()
+  const specimens = staticSpecimensOnce()
 
   // Act
   const found = specimens.flatMap(({ file, rules }) =>
@@ -939,7 +944,7 @@ function detailsWithoutFoldTransition(
 
 test('every static specimen with a live non-empty <details> folds it with a ::details-content transition', () => {
   // Arrange
-  const specimens = staticSpecimens()
+  const specimens = staticSpecimensOnce()
 
   // Act
   const found = specimens.flatMap(({ file, markup, rules }) =>
@@ -1086,7 +1091,7 @@ function foldsThatDrawOutsideTheirBox(
 
 test('every static specimen whose <details> folds on a grid track folds it to nothing and clips it at the foot of its box until an open has ended, so that no line of its body is drawn under the box while it moves (#588)', () => {
   // Arrange
-  const specimens = staticSpecimens()
+  const specimens = staticSpecimensOnce()
 
   // Act
   const folds = specimens.filter(({ rules }) =>
@@ -1323,7 +1328,7 @@ function detailsThatShowAPopup(
 
 test('no static specimen shows a popup from a <details>: no live <details> without a body, and no selector that carries [open] out of its <details>', () => {
   // Arrange
-  const specimens = staticSpecimens()
+  const specimens = staticSpecimensOnce()
 
   // Act
   const found = specimens.flatMap(({ file, markup, rules }) =>
