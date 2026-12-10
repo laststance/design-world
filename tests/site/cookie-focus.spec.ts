@@ -144,6 +144,97 @@ for (const variant of VARIANTS) {
   })
 }
 
+/**
+ * Reads how far the app screen's scrolling area stands from its top, the page a reader of the specimen sees.
+ *
+ * @param page - The page.
+ * @returns The `scrollTop` of the specimen's `main`, in px.
+ */
+async function readPagePlace(page: Page): Promise<number> {
+  return page.locator('main').evaluate((main) => Math.round(main.scrollTop))
+}
+
+// Each variant, answered with a mouse on the answer that already holds the focus with its ring
+for (const variant of VARIANTS) {
+  test(`${variant.slug}: a mouse press on the answer that holds the focus gives Cookie settings the focus without a ring`, async ({
+    page,
+  }) => {
+    // Arrange
+    await openNotice(page, variant.slug, WINDOWS[0])
+    const answer = page.getByRole('button', {
+      name: variant.accept,
+      exact: true,
+    })
+    await answer.focus()
+    expect(await showsFocusRing(answer)).toBe(true)
+
+    // Act
+    await answer.click()
+
+    // Assert
+    const settings = page.getByRole('button', { name: 'Cookie settings' })
+    await expect(settings).toBeFocused()
+    // Chromium and Firefox copied the pressed answer's ring onto Cookie settings, which then scrolled itself into view
+    expect(await showsFocusRing(settings)).toBe(false)
+  })
+}
+
+// The two dialogs whose first control holds the focus with a ring on arrival, pressed there by a finger and by a mouse
+for (const arrival of [
+  { slug: 'modal-decline-accept', start: 'Decline' },
+  { slug: 'preference-dialog', start: 'Close without changing the answer' },
+] as const) {
+  test.describe(`${arrival.slug} on a touch screen`, () => {
+    test.use({ hasTouch: true })
+
+    test(`${arrival.slug}: a tap on ${arrival.start}, which holds the focus on arrival, leaves the page where it was`, async ({
+      page,
+    }) => {
+      // Arrange
+      await openNotice(page, arrival.slug, WINDOWS[1])
+      const start = page.getByRole('button', {
+        name: arrival.start,
+        exact: true,
+      })
+      await expect(start).toBeFocused()
+      const placeBefore = await readPagePlace(page)
+
+      // Act
+      await start.tap()
+
+      // Assert
+      const settings = page.getByRole('button', { name: 'Cookie settings' })
+      await expect(settings).toBeFocused()
+      expect(await showsFocusRing(settings)).toBe(false)
+      // The tap jumped 582 px down to the footer's Cookie settings (565 px from the dialog of choices)
+      expect(await readPagePlace(page)).toBe(placeBefore)
+    })
+  })
+
+  test(`${arrival.slug}: a click on ${arrival.start}, which holds the focus on arrival, leaves the page where it was`, async ({
+    page,
+  }) => {
+    // Arrange
+    await openNotice(page, arrival.slug, WINDOWS[0])
+    const start = page.getByRole('button', {
+      name: arrival.start,
+      exact: true,
+    })
+    await expect(start).toBeFocused()
+    const placeBefore = await readPagePlace(page)
+
+    // Act
+    await start.click()
+
+    // Assert
+    const settings = page.getByRole('button', { name: 'Cookie settings' })
+    await expect(settings).toBeFocused()
+    expect(await showsFocusRing(settings)).toBe(false)
+    // The click jumped 525 px down to the footer's Cookie settings
+    expect(await readPagePlace(page)).toBe(placeBefore)
+  })
+}
+
 // Each variant, brought back by Cookie settings, in a laptop's and in a phone's window
 for (const variant of VARIANTS) {
   // A laptop's window and a phone's
