@@ -5,10 +5,16 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  # A merge group of the merge queue, the commit that becomes main: each workflow with a required check runs on it
+  merge_group:
+    types: [checks_requested]
+    branches: [main]
 
 permissions:
   contents: read
 
+# A newer run on the same ref calls off the older one: main, one pull request, or one merge group, whose ref
+# (gh-readonly-queue/main/pr-<n>-<base>) is its own
 concurrency:
   group: test-${{ github.ref }}
   cancel-in-progress: true
@@ -40,6 +46,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # main's whole history and its branch, origin/main: scripts/check-variant-days.test.ts holds each variant's
+          # added day to the day its file first entered main (DW1309), and fails in a shallow clone
+          fetch-depth: 0
 
       - name: Prepare environment
         uses: ./.github/actions/prepare

@@ -1,9 +1,9 @@
 /**
  * The mechanical production QA: opens every address of the deployed site's sitemap and every specimen page in
- * Chromium, Firefox and WebKit at 390, 768 and 1280 px, and fails on an answer that is not 200, an axe violation,
- * horizontal overflow, a console error or a page error. It writes its result as JSON. The 390 px width is opened as a
- * phone and the 768 px width as a tablet, both with a touch screen ({@link contextOptionsOf}); 1280 px is a desktop
- * window.
+ * Chromium, Firefox and WebKit in four windows ({@link QA_WINDOWS}), and fails on an answer that is not 200, an axe
+ * violation, horizontal overflow, a console error or a page error. It writes its result as JSON. The 390 px window is
+ * opened as a phone and one 768 px window as a tablet, both with a touch screen; the other 768 px window and the 1280 px
+ * one are desktop windows with a mouse ({@link contextOptionsOf}), so that 768 px is judged both ways.
  *
  * Run it with `pnpm qa:production` (all three engines at once, in one process) or, as the Production QA workflow does,
  * one engine and one share of the addresses at a time (`--engine chromium --shard 2/4`). The rules it judges by are in
@@ -35,12 +35,13 @@ import {
   judgeSecondLook,
   observationProblems,
   parseQaOptions,
-  QA_WIDTHS,
+  QA_WINDOWS,
   runVerdict,
   shardOf,
   sitemapReading,
   statusOf,
   unreadablePage,
+  windowName,
 } from './production-qa.ts'
 import type {
   PageObservation,
@@ -233,7 +234,7 @@ async function axeOf(page: Page, axeSource: string): Promise<string[]> {
 /**
  * Opens a page and reads what the QA judges: its answer, axe's violations, its overflow and its errors.
  *
- * @param context - The window of the engine and width.
+ * @param context - The browser window of the engine and the QA's window.
  * @param target - The page's path, and whether it is a specimen page.
  * @param origin - The site.
  * @param axeSource - The script of axe-core.
@@ -270,7 +271,7 @@ async function observeOnce(
  * there again is the page's own, and one that is gone was a moment of the host (a deployment that swapped the page's
  * files while it loaded, a network that dropped one), which the run lists as flaky and does not fail on.
  *
- * @param context - The window of the engine and width.
+ * @param context - The browser window of the engine and the QA's window.
  * @param target - The page's path, and whether it is a specimen page.
  * @param origin - The site.
  * @param axeSource - The script of axe-core.
@@ -302,7 +303,7 @@ async function observe(
  * Says whether a window has the coarse pointer of a touch screen, which the phone's width is opened with: the site draws
  * its links as 44 px targets only under it, and a window without it would read a page as sound that a phone shows wide.
  *
- * @param context - The window of the engine and width.
+ * @param context - The browser window of the engine and the QA's window.
  * @returns Whether the window's pointer is coarse.
  */
 async function hasCoarsePointer(context: BrowserContext): Promise<boolean> {
@@ -317,7 +318,7 @@ async function hasCoarsePointer(context: BrowserContext): Promise<boolean> {
 }
 
 /**
- * Opens every address in one engine at each width, a few pages at a time.
+ * Opens every address in one engine in each window of the QA, a few pages at a time.
  *
  * @param engine - The engine.
  * @param targets - The pages to open.
@@ -336,9 +337,10 @@ async function runEngine(
   const flaky: QaFailure[] = []
   let checked = 0
   try {
-    // One window for each width, whose pages are opened a few at a time; phone and tablet widths are touch screens
-    for (const width of QA_WIDTHS) {
-      const contextOptions = contextOptionsOf(engine, width)
+    // One browser window for each window of the QA, whose pages are opened a few at a time; a touch window is a touch screen
+    for (const qaWindow of QA_WINDOWS) {
+      const { width, pointer } = qaWindow
+      const contextOptions = contextOptionsOf(engine, qaWindow)
       const context = await browser.newContext(contextOptions)
       // Touch windows must have a coarse pointer, or the run would pass what only a coarse pointer shows
       if (
@@ -346,24 +348,32 @@ async function runEngine(
         !(await hasCoarsePointer(context))
       ) {
         throw new Error(
-          `The ${engine} window of ${String(width)} px has no coarse pointer: it is no touch screen's.`,
+          `The ${engine} window of ${windowName(qaWindow)} has no coarse pointer: it is no touch screen's.`,
         )
       }
       await inParallel(targets, options.concurrency, async (target) => {
         const seen = await observe(context, target, options.origin, axeSource)
         const { address } = target
         checked += 1
-        // A page with a fault, and a page that had one once, are kept with their engine and width
+        // A page with a fault, and a page that had one once, are kept with their engine and window
         if (seen.problems.length > 0) {
-          failures.push({ engine, width, address, problems: seen.problems })
+          failures.push({
+            engine,
+            width,
+            pointer,
+            address,
+            problems: seen.problems,
+          })
         }
         // A page that failed at its first look only is listed, and fails nothing
         if (seen.flaky.length > 0) {
-          flaky.push({ engine, width, address, problems: seen.flaky })
+          flaky.push({ engine, width, pointer, address, problems: seen.flaky })
         }
       })
       await context.close()
-      console.log(`${engine} ${width}: ${targets.length} addresses opened`)
+      console.log(
+        `${engine} ${windowName(qaWindow)}: ${targets.length} addresses opened`,
+      )
     }
   } finally {
     await browser.close()
@@ -446,7 +456,7 @@ async function main(): Promise<void> {
     commit: options.commit,
     shard: options.shard,
     engines: [...options.engines],
-    widths: [...QA_WIDTHS],
+    windows: [...QA_WINDOWS],
     addresses: addresses.length,
     checked: parts.reduce((sum, part) => sum + part.checked, 0),
     seconds: (Date.now() - started) / 1000,

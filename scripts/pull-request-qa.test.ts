@@ -68,34 +68,45 @@ const CLEAN_RUN: QaResult = {
   commit: 'e'.repeat(40),
   shard: { index: 1, count: 1 },
   engines: ['chromium', 'firefox', 'webkit'],
-  widths: [390, 768, 1280],
+  windows: [
+    { width: 390, pointer: 'touch' },
+    { width: 768, pointer: 'touch' },
+    { width: 768, pointer: 'mouse' },
+    { width: 1280, pointer: 'mouse' },
+  ],
   addresses: 2,
-  checked: 18,
+  checked: 24,
   seconds: 61.4,
   problems: [],
   failures: [],
   flaky: [],
 }
 
-/** A merged result of a run in which the licence page was wider than a phone's window in two engines. */
+/**
+ * A merged result of a run in which the licence page was wider than a phone's window in two engines, and wider than a
+ * narrow desktop window in one of them.
+ */
 const FAILING_RUN: QaResult = {
   ...CLEAN_RUN,
   failures: [
     {
       engine: 'chromium',
       width: 390,
-      address: '/licence',
-      problems: ['The page is 13px wider than the window.'],
-    },
-    {
-      engine: 'firefox',
-      width: 390,
+      pointer: 'touch',
       address: '/licence',
       problems: ['The page is 13px wider than the window.'],
     },
     {
       engine: 'firefox',
       width: 768,
+      pointer: 'mouse',
+      address: '/licence',
+      problems: ['The page is 13px wider than the window.'],
+    },
+    {
+      engine: 'firefox',
+      width: 390,
+      pointer: 'touch',
       address: '/licence',
       problems: ['The page is 13px wider than the window.'],
     },
@@ -121,6 +132,24 @@ test('counts a change to the theme, a component, a feature, a specimen, a page, 
 
   // Assert
   expect(shown).toEqual([true, true, true, true, true, true, true])
+})
+
+test('puts the visual review on a merge that changes a patch of Blume, Astro, its React renderer or Base UI, which change the search dialog, the page tree, the social cards and the hover of every page (#545)', () => {
+  // Arrange
+  const changes = [
+    ['scripts/patches/blume@2.2.7.patch'],
+    ['scripts/patches/astro@7.4.13.patch'],
+    ['scripts/patches/@astrojs__react-renderer@0.1.3.patch'],
+    ['scripts/patches/@base-ui__react@1.9.0.patch'],
+  ]
+
+  // Act
+  const shown = changes.map((files) =>
+    changesWhatAPageShows(files, new Set<string>()),
+  )
+
+  // Assert
+  expect(shown).toEqual([true, true, true, true])
 })
 
 test('counts a change to a file of lib/ that a page is rendered from, and not one to a file of lib/ that no page reads', () => {
@@ -248,7 +277,7 @@ test('finds no file of lib/ in a project that has none of the folders a page is 
   expect([...found]).toEqual([])
 })
 
-test('groups the failures by page and problem, with each engine and the widths it failed at', () => {
+test('groups the failures by page and problem, with each engine and the windows it failed in, in the order the QA opens them', () => {
   // Arrange
   const failures = FAILING_RUN.failures
 
@@ -260,9 +289,30 @@ test('groups the failures by page and problem, with each engine and the widths i
     {
       address: '/licence',
       problem: 'The page is 13px wider than the window.',
-      where: 'chromium 390; firefox 390, 768',
+      where: 'chromium 390 px touch; firefox 390 px touch, 768 px mouse',
     },
   ])
+})
+
+test("tells the two windows of 768 px apart in the comment, so that a fault of the narrow desktop window is not read as the tablet's (#507)", () => {
+  // Arrange
+  const failures = [
+    {
+      engine: 'webkit' as const,
+      width: 768,
+      pointer: 'mouse' as const,
+      address: '/atlas',
+      problems: ['The page is 4px wider than the window.'],
+    },
+  ]
+
+  // Act
+  const comment = mechanicalComment({ ...CLEAN_RUN, failures }, false)
+
+  // Assert
+  expect(comment).toContain(
+    '| `/atlas` | webkit 768 px mouse | The page is 4px wider than the window. |',
+  )
 })
 
 test('writes a passing comment under the fixed heading with the size of the run', () => {
@@ -279,7 +329,7 @@ test('writes a passing comment under the fixed heading with the size of the run'
       '',
       '**Pass.** Every address answered 200, with no axe violation, no horizontal overflow and no console error.',
       '',
-      `https://example.org, commit ${'e'.repeat(40)}: 2 addresses in chromium, firefox, webkit at 390, 768, 1280 px, 18 page loads, the longest part took 61 s.`,
+      `https://example.org, commit ${'e'.repeat(40)}: 2 addresses in chromium, firefox, webkit in windows of 390 px touch, 768 px touch, 768 px mouse, 1280 px mouse, 24 page loads, the longest part took 61 s.`,
       '',
     ].join('\n'),
   )
@@ -295,7 +345,7 @@ test('writes a failing comment with a row for each failing page, and asks for th
   // Assert
   expect(comment).toContain('**Fail.** 3 problems.')
   expect(comment).toContain(
-    '| `/licence` | chromium 390; firefox 390, 768 | The page is 13px wider than the window. |',
+    '| `/licence` | chromium 390 px touch; firefox 390 px touch, 768 px mouse | The page is 13px wider than the window. |',
   )
   expect(comment).toContain(
     'the pull request now carries the label `qa: visual pending`. Record its visual review (`PR_CYCLE.md`, steps 5 and 6).',
@@ -310,6 +360,7 @@ test('lists the pages that failed once and passed under a table of their own, ap
       {
         engine: 'firefox',
         width: 390,
+        pointer: 'touch',
         address: '/atlas/components/lightbox',
         problems: ['Error in the page: a module was blocked'],
       },
@@ -325,7 +376,7 @@ test('lists the pages that failed once and passed under a table of their own, ap
     'Failed at a first look and passed at a second (a moment of the host; not counted as failures):',
   )
   expect(comment).toContain(
-    '| `/atlas/components/lightbox` | firefox 390 | Error in the page: a module was blocked |',
+    '| `/atlas/components/lightbox` | firefox 390 px touch | Error in the page: a module was blocked |',
   )
 })
 
@@ -338,6 +389,7 @@ test('lists the problems of the run itself above the table, and escapes a bar in
       {
         engine: 'webkit',
         width: 1280,
+        pointer: 'mouse',
         address: '/atlas',
         problems: ['axe: aria-allowed-attr | serious'],
       },
@@ -357,6 +409,7 @@ test('counts the failing pages it does not list when there are more than thirty'
   const failures = Array.from({ length: 32 }, (_unused, position) => ({
     engine: 'chromium' as const,
     width: 390,
+    pointer: 'touch' as const,
     address: `/page-${String(position).padStart(2, '0')}`,
     problems: ['The page answered 404, not 200.'],
   }))
@@ -725,7 +778,7 @@ test('writes the merged result as JSON into folders it makes, and the comment in
 
   // Assert
   expect(wroteSummary).toBe(true)
-  expect(written.checked).toBe(18)
+  expect(written.checked).toBe(24)
   expect(
     summary.startsWith('Earlier words.\n## Production QA (mechanical)'),
   ).toBe(true)
@@ -959,7 +1012,7 @@ test('reports a run from its result files: merges them, tells the pull request a
   // Assert
   expect(run.isSound).toBe(true)
   expect(run.lines).toEqual([
-    'Every page is sound: 18 page loads in 61 s.',
+    'Every page is sound: 24 page loads in 61 s.',
     'Posted on pull request 76.',
   ])
 })
@@ -1008,7 +1061,7 @@ test('reports a run outside the workflow without telling any pull request', () =
   })
 
   // Assert
-  expect(run.lines).toEqual(['Every page is sound: 18 page loads in 61 s.'])
+  expect(run.lines).toEqual(['Every page is sound: 24 page loads in 61 s.'])
   expect(calls).toEqual([])
 })
 
