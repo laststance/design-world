@@ -100,7 +100,7 @@ const ROUND8_FILES = [
  *
  * @example
  * ```ts
- * isRound8HalfA('drawer') // => true or false, the same on every run
+ * isRound8HalfA('drawer') // => false: the drawer's questions are in half B
  * ```
  */
 function isRound8HalfA(entry: string): boolean {
