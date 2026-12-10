@@ -1,6 +1,6 @@
 ---
 title: 'Navigation rail'
-description: 'A navigation rail is a narrow vertical strip of three to seven top-level destinations at the side of a screen, each an icon with a short label, with an indicator on the current one.'
+description: 'A navigation rail is a narrow vertical column along one edge of a screen that holds three to seven top-level destinations, each an icon above a brief label, with an indicator on the current one.'
 type: term
 mode: wide
 area: components
@@ -58,10 +58,10 @@ notTheSameAs:
   - entry: bottom-navigation
     difference: 'the same kind of destinations rotated onto the lower edge of a phone, where thumbs are; the rail runs down the side of a wider screen'
   - entry: drawer
-    difference: 'slides in over the content and goes away again; the rail is always there, always narrow and never over anything'
+    difference: 'slides in from an edge when called and is closed again after use; a rail stays in place at its narrow width and covers nothing'
   - entry: sidebar-layout
     difference: 'is the wide page layout with labels beside icons and room for sections; a rail is designed at its narrow width, with its own labels and indicator, and is not a sidebar with its text cut off'
-usedFor: 'Tablets, foldables and desktop windows have room beside the content, so main destinations go down the side as a rail: an icon with a short label, an indicator on the current one and an optional menu or action button on top. It sits between the bottom bar of a phone and the drawer of a wide window, always there, never over the content. The menu button expands it to show labels beside the icons.'
+usedFor: 'Tablets, foldables and desktop windows have room beside the content, so main destinations go down the side as a rail: a labelled icon for each, an indicator on the current one and an optional menu or action button on top. It sits between the bottom bar of a phone and the drawer of a wide window, always there, never over the content. The menu button expands it to show labels beside the icons.'
 checks:
   - 'The rail holds three to seven top-level destinations only, each an icon with a visible label, in a nav landmark that has a name.'
   - 'The current destination has aria-current="page" and an indicator that is more than colour: a solid pill behind the icon and a bold label.'

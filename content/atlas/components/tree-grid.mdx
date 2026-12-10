@@ -65,7 +65,7 @@ checks:
   - 'The element has the role treegrid and a name, each row has the role row with aria-level, aria-posinset and aria-setsize, and its cells are a rowheader or gridcells.'
   - 'A parent row says aria-expanded true or false, and a row with no children has no aria-expanded at all.'
   - 'The grid is one Tab stop: Right on a closed parent opens it, Right on an open one steps into its first cell, and Left on an open parent closes it.'
-  - 'Up and Down move by row from a row and by cell from a cell, and Home and End go to the ends of the row or of the grid.'
+  - 'Up and Down move by row from a row and by cell from a cell, and Home and End take the focus to the start or end of its row, or of the grid.'
   - 'Closing a row never leaves the keyboard on a row that has gone, and a chosen row says aria-selected true.'
 read:
   - title: 'Tree grid (tree table)'

@@ -1,6 +1,6 @@
 ---
 title: 'Baseline grid'
-description: 'A baseline grid is an underlay of horizontal guide lines spaced by one line of body text; setting every line of type on those lines is what makes the writing in side-by-side columns match up row for row.'
+description: 'A baseline grid is a set of evenly ruled horizontal lines, one body-text line apart, on which every line of type sits so that text in side-by-side columns lines up row for row.'
 type: term
 mode: wide
 area: layout
@@ -57,10 +57,10 @@ notTheSameAs:
 usedFor: 'Magazines, books and long articles use it so that text in neighbouring columns and on facing pages lines up row by row. Headings, images and rules are sized in whole lines to stay on it. On the web it is only approximate, because browsers align line boxes and not baselines, so teams keep it for multi-column text and dense tables and use a spacing scale elsewhere.'
 checks:
   - 'Every line of body text in every column rests on one of the grid lines, so the rows of neighbouring columns line up across the gutter.'
-  - 'The unit is one line of body text, a size and a leading that multiply to a whole number of pixels, and it is the only vertical measure the layout uses.'
-  - 'Headings take line heights that are multiples of the unit, so the text after a heading is back on the grid.'
+  - 'The unit is one line of body text, its font size times its line-height ratio landing on whole pixels, and it is the only vertical measure the layout uses.'
+  - 'Each heading''s line height is a whole number of units, so the text after a heading is back on the grid.'
   - 'Space around blocks, rule heights and image boxes are counted in whole lines, and a border or a padding gives back the pixel that it takes.'
-  - 'The grid is applied to multi-column text and dense tables, where it pays off, and the rest of the page uses a spacing scale derived from the same unit.'
+  - 'The grid is applied to multi-column text and dense tables, where it pays off, and the rest of the page uses a spacing scale built on that same unit.'
 read:
   - title: 'Baseline grid'
     url: 'https://vocab.design/baseline-grid'

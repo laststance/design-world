@@ -1,6 +1,6 @@
 ---
 title: 'Autosave'
-description: "Autosave keeps a reader's work continuously without a save action, usually with a quiet status line that reports whether the work is saving, saved or could not be saved."
+description: "Autosave stores a person's changes by itself as they work, with no Save button to press, and a small status line tells whether the work is saving, saved or failed to save."
 type: term
 mode: wide
 area: patterns
@@ -56,7 +56,7 @@ notTheSameAs:
     difference: 'autofill puts values the browser remembered into empty fields; autosave keeps what the reader has typed so far'
   - entry: form-field
     difference: 'a form field is the control a person types into; autosave is what keeps its content without a press on a save button'
-usedFor: 'Documents, drafts, notes, settings and forms a person can freely revise use it, so that nobody has to decide when to save. The work is committed on a short pause after typing stops, and the only trace of the old Save button is a status line. That line must be honest about saving, saved and failed, because a green mark that stays up after a dropped connection turns an interruption into lost work.'
+usedFor: 'Documents, drafts, notes, settings and forms a person can freely revise use it, so that nobody has to decide when to save. The work is committed on a short pause after typing stops, and only a status line remains of the old Save button. That line must be honest about saving, saved and failed, because a green mark that stays up after a dropped connection turns an interruption into lost work.'
 checks:
   - 'The status line names all three outcomes in words: saving, saved, and could not save, and no state is told by a colour alone.'
   - "A failed save is shown at once, keeps the reader's words in the box, offers Retry, and tries again by itself when the connection is back."
