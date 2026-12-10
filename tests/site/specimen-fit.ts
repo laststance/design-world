@@ -1455,22 +1455,28 @@ function takesTheStackRuleAtSomeWidth(
 }
 
 /**
- * Counts the rows a row's controls stand on while the box its stack rule reads is a given width, for the moment of the
- * measure: the box takes that width as its content's width, and every style set for it is taken off again.
+ * Lays a row's controls out while the box its stack rule reads is a given width, for the moment of the measure: the box
+ * takes that width as its content's width, and every style set for it is taken off again.
  *
  * @param reference - The box the stack rule reads, from {@link stackReferenceOf}.
  * @param members - The row's children in the flow.
  * @param widthPx - The width of the box's content, in px.
- * @param asTheyAre - Whether the controls keep their own basis (the stack rule), or are laid out at their own width
- * (`flex: none`), which tells where one row of them fits.
- * @returns How many rows the controls stand on, 0 where the width hides them.
+ * @param rowWidths - `null` for the controls as they are (the stack rule), or the width each takes in one row (the
+ * stack rule's floor of 44px included), at which each is laid out (`flex: 0 0 <width>`) to tell where one row of them
+ * fits.
+ * @returns How many rows the controls stand on (0 where the width hides them), whether each is as wide as the row that
+ * holds them, as the stack rule stands them in its column, and the width of each.
  */
-function rowsAtWidth(
+function layoutAtWidth(
   reference: HTMLElement,
   members: Element[],
   widthPx: number,
-  asTheyAre: boolean,
-): number {
+  rowWidths: readonly number[] | null,
+): {
+  readonly rows: number
+  readonly eachFillsTheRow: boolean
+  readonly widths: readonly number[]
+} {
   const boxes = [reference, ...members].filter(
     (box): box is HTMLElement => box instanceof HTMLElement,
   )
@@ -1480,20 +1486,27 @@ function rowsAtWidth(
   reference.style.setProperty('width', `${String(widthPx)}px`, 'important')
   reference.style.setProperty('min-width', '0', 'important')
   reference.style.setProperty('max-width', 'none', 'important')
-  // The controls laid out at their own width, where one row of them fits is asked
-  if (!asTheyAre) {
-    // Each control at its own width
-    for (const member of members) {
+  // The controls laid out at the width each takes in one row, where one row of them fits is asked
+  if (rowWidths !== null) {
+    // Each control at its width in one row
+    members.forEach((member, index) => {
       // Only an HTML element takes a style
       if (member instanceof HTMLElement) {
-        member.style.setProperty('flex', 'none', 'important')
+        member.style.setProperty(
+          'flex',
+          `0 0 ${String(rowWidths[index] ?? 0)}px`,
+          'important',
+        )
       }
-    }
+    })
   }
   const isHidden = members.some(
     (member) => member.getBoundingClientRect().width === 0,
   )
   const rows = isHidden ? 0 : rowsOfMembers(members).length
+  const row = members[0]?.parentElement ?? reference
+  const eachFillsTheRow = members.every((member) => fillsItsRow(member, row))
+  const widths = members.map((member) => member.getBoundingClientRect().width)
   // Each box gets its own style back
   boxes.forEach((box, index) => {
     const style = styles[index] ?? null
@@ -1504,7 +1517,7 @@ function rowsAtWidth(
       box.setAttribute('style', style)
     }
   })
-  return rows
+  return { rows, eachFillsTheRow, widths }
 }
 
 /**
@@ -1513,24 +1526,24 @@ function rowsAtWidth(
  *
  * @param reference - The box the stack rule reads.
  * @param members - The row's children in the flow.
- * @param asTheyAre - Whether the controls keep their own basis, or are laid out at their own width.
+ * @param rowWidths - `null` for the controls as they are, or the width each takes in one row.
  * @returns The width in px, or `null` where no width up to 4,000px stands them in one row or a width hides them.
  */
 function leastOneRowWidthOf(
   reference: HTMLElement,
   members: Element[],
-  asTheyAre: boolean,
+  rowWidths: readonly number[] | null,
 ): number | null {
   let narrow = 0
   let wide = 4000
   // A row that no width holds in one row has no stack point to read
-  if (rowsAtWidth(reference, members, wide, asTheyAre) !== 1) {
+  if (layoutAtWidth(reference, members, wide, rowWidths).rows !== 1) {
     return null
   }
   // Each step halves the span between a width too narrow and a width that holds one row
   while (wide - narrow > 1) {
     const middle = Math.floor((narrow + wide) / 2)
-    const rows = rowsAtWidth(reference, members, middle, asTheyAre)
+    const { rows } = layoutAtWidth(reference, members, middle, rowWidths)
     // A width that hides the row says nothing of its stack point
     if (rows === 0) {
       return null
@@ -1585,8 +1598,28 @@ export function readStackPointFaults(): string[] {
       continue
     }
     const reference = stackReferenceOf(row, members)
-    const stackPoint = leastOneRowWidthOf(reference, members, true)
-    const fits = leastOneRowWidthOf(reference, members, false)
+    const stackPoint = leastOneRowWidthOf(reference, members, null)
+    // One row of the choices at the widths the rule gives them where it has room, kept from growing: their own, or its
+    // floor of 44px
+    const memberStyles = members.map((member) => member.getAttribute('style'))
+    // Each choice kept from growing for the moment of the measure
+    for (const member of members) {
+      // Only an HTML element takes a style
+      if (member instanceof HTMLElement) {
+        member.style.setProperty('flex-grow', '0', 'important')
+      }
+    }
+    const { widths } = layoutAtWidth(reference, members, 4000, null)
+    members.forEach((member, index) => {
+      const before = memberStyles[index] ?? null
+      // A choice with no style of its own gets none back
+      if (before === null) {
+        member.removeAttribute('style')
+      } else {
+        member.setAttribute('style', before)
+      }
+    })
+    const fits = leastOneRowWidthOf(reference, members, widths)
     // A row that some width hides, or that no width holds in one row, has no stack point to compare
     if (stackPoint === null || fits === null) {
       continue
@@ -1599,11 +1632,12 @@ export function readStackPointFaults(): string[] {
         `${count} choices in ${name} stand in a column below ${String(stackPoint)}px, though one row of them fits from ${String(fits)}px`,
       )
     }
-    const rowsBelow = rowsAtWidth(reference, members, stackPoint - 1, true)
-    // Just under the stack point the row stands in one column, or it wraps in rows of unequal counts
-    if (members.length > 2 && rowsBelow !== members.length) {
+    const below = layoutAtWidth(reference, members, stackPoint - 1, null)
+    // Just under the stack point the rule stands the row in one column of choices as wide as it; a row that wraps at
+    // its choices' own widths there has a stack point under one row of them
+    if (below.rows !== members.length || !below.eachFillsTheRow) {
       lines.push(
-        `${count} choices in ${name} stand on ${String(rowsBelow)} rows just below their stack point of ${String(stackPoint)}px, neither one row nor one column`,
+        `${count} choices in ${name} stand on ${String(below.rows)} rows at their own widths just below their stack point of ${String(stackPoint)}px, where the rule should stand them in one column`,
       )
     }
   }
@@ -1691,10 +1725,13 @@ export function readStackedLooks(): string[] {
         `${count} choices in ${name} stand in a column, not each as wide as it`,
       )
     }
-    const befores = starts.map((start) => start.before)
+    // A choice with no words (a star, a swatch) has no place where its words start
+    const worded = starts.filter((start) => Number.isFinite(start.before))
+    const befores = worded.map((start) => start.before)
     const isAtTheStart =
-      Math.max(...befores) - Math.min(...befores) <= 2 &&
-      starts.every((start) => start.before <= start.after + 1)
+      worded.length === 0 ||
+      (Math.max(...befores) - Math.min(...befores) <= 2 &&
+        worded.every((start) => start.before <= start.after + 1))
     // Words that start at different places, or nearer the end, are centred or set at the end
     if (!isAtTheStart) {
       lines.push(
@@ -1877,7 +1914,7 @@ const PAGE_FUNCTIONS: readonly ((...args: never[]) => unknown)[] = [
   readStackedChoices,
   takesTheStackRuleAtSomeWidth,
   stackReferenceOf,
-  rowsAtWidth,
+  layoutAtWidth,
   leastOneRowWidthOf,
   readStackPointFaults,
   readStackedLooks,

@@ -525,7 +525,7 @@ test(
 )
 
 test(
-  'the stack-point measure names a row whose stack point stands it in a column where one row of its choices fits, a group that reads its holder with such a stack point, and a row that wraps two and one under its stack point, and passes a stack point 2px over one row and a row with no stack rule',
+  'the stack-point measure names a row whose stack point stands it in a column where one row of its choices fits, a group that reads its holder with such a stack point, and rows of three and of two that wrap at their own widths under their stack point, and passes a stack point 2px over one row and a row with no stack rule',
   { tag: '@chromium' },
   async ({ page }) => {
     // Arrange
@@ -552,6 +552,8 @@ test(
     const looseGroup = await fromPage(page, readStackPointFaults)
     await page.setContent(rowOf('calc((250px - 100%) * 999)'))
     const tightStackPoint = await fromPage(page, readStackPointFaults)
+    await page.setContent(rowOf('calc((150px - 100%) * 999)', 2))
+    const tightStackPointOfTwo = await fromPage(page, readStackPointFaults)
     await page.setContent(rowOf('calc((318px - 100%) * 999)'))
     const ownStackPoint = await fromPage(page, readStackPointFaults)
     await page.setContent(groupOf(318))
@@ -570,7 +572,10 @@ test(
       '3 choices in div.row stand in a column below 400px, though one row of them fits from 316px',
     ])
     expect(tightStackPoint).toEqual([
-      '3 choices in div.row stand on 2 rows just below their stack point of 316px, neither one row nor one column',
+      '3 choices in div.row stand on 2 rows at their own widths just below their stack point of 316px, where the rule should stand them in one column',
+    ])
+    expect(tightStackPointOfTwo).toEqual([
+      '2 choices in div.row stand on 2 rows at their own widths just below their stack point of 208px, where the rule should stand them in one column',
     ])
     expect(ownStackPoint).toEqual([])
     expect(ownGroup).toEqual([])

@@ -2965,7 +2965,7 @@ min-width: max-content`: the basis is huge under the row's own width, so that ea
   than their end) and `readLoneCards` at 342, 390, 656, 736 (the two widths of the stage's frame read the sets alone),
   768 and 1280px on every specimen page, and `readStackPointFaults` once for every width (the least width at which a row
   stands in one row is more than 4px above the least width at which one row of its choices fits, for the engines' letters
-  and the rule's 2px, or the row wraps in rows of unequal counts just under it), and proves each on a page that is wrong
+  and the rule's 2px, or the row wraps at its choices' own widths just under it), and proves each on a page that is wrong
   in one way;
   `specimens/shared/RadioRow.test.tsx` holds the stacking of the switch.
 - **A number stays with its unit, and a short name stays whole** (the visual review of #128, finding Y8). A number and
