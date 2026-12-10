@@ -247,10 +247,11 @@ branch and opens the pull request. Read the file and follow it, and read each se
    differ, when a name is not the name of exactly one job a pull request runs, or when a job a pull request runs is
    neither in the table, nor needed by a job in it, nor report only. It also fails when a workflow of a required check
    does not run on `merge_group`, or when a job a required check stands on tells a merge group from a pull request in
-   its condition: a check the group never reports holds the queue until its timeout. After the queue merges a group,
-   the push to `main` runs the workflows once more on the same commit. Those runs, of `main` itself, are the ones
-   `pnpm qa:release` reads (`gh run list --branch main`): a group's run stands on the branch of its group and is never
-   read, since it tested the commit before `main` held it. Production QA starts from the status Vercel gives the
+   its condition: a check the group never reports holds the queue until its timeout. The queue moves `main` to the
+   commit of the group it tested, and the push of that commit runs no workflow (#728): the workflows of the checks below
+   run on no push, so each commit is tested once, as its group. `pnpm qa:release` reads their runs of the commit at
+   `main`'s head (`gh run list --commit <sha>`), the group's among them; the rule lets nobody push past it, so a head
+   with no such run came in another way and fails the gate. Production QA starts from the status Vercel gives the
    production deployment of a commit of `main`, so a merge group starts none. A pull request that renames, adds or removes a
    required job changes both tables, and the branch rule on GitHub with them. A new check goes into the rule after the
    merge. A check that is renamed or removed changes in the rule just before the merge, because the rule would
@@ -456,8 +457,9 @@ Before a version's tag:
    fields: `fixedBy` (the pull request that fixed it), `rule` (`heading` of `DESIGN.md`, and `test`, the test file, or
    `null` with `untested` saying why the rule cannot be measured) or `reason`. `lib/review-record.test.ts` holds the
    shape. The `CHANGELOG.md` row of the version takes its four counts from this file.
-6. Run `pnpm qa:release <N>`. It asks GitHub (`gh`) for merged pull requests that still carry the label; for the newest
-   runs on `main` of every workflow of `.github/workflows/` (`REQUIRED_WORKFLOWS` of `scripts/release-gate.ts`), and
+6. Run `pnpm qa:release <N>`. It asks GitHub (`gh`) for merged pull requests that still carry the label; for the runs of
+   every workflow of `.github/workflows/` (`REQUIRED_WORKFLOWS` of `scripts/release-gate.ts`: the eight of the merge
+   queue by their runs of the commit at `main`'s head, the others by their newest runs on `main`), and
    names a workflow with no run, with only cancelled or skipped runs, still running, red, or, for Source links, older
    than 7 days. The daily runs of E2E (all five projects) and of Production QA (the whole sitemap) count on their own,
    so that a green run of a part never hides a red run of the whole, and only Live's runs for production (run name

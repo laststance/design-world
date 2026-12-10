@@ -1,20 +1,25 @@
 name: Fallow
 
 on:
-  push:
-    branches: [main]
+  # No push to main: a commit reaches main only as the head of a merge group, whose run below tested that very commit,
+  # so a run of the push would test it twice (#728)
   pull_request:
     branches: [main]
   # A merge group of the merge queue, the commit that becomes main: each workflow with a required check runs on it
   merge_group:
     types: [checks_requested]
     branches: [main]
+  # Every day, so that main holds a fresh parse cache and similar-code vectors, which pull requests and merge groups
+  # restore: with no push to main, only a schedule or a run by hand may write a cache in main's scope (GitHub's
+  # "Dependency caching": "Restrictions for accessing a cache" and "Cache access for low-trust workflow triggers")
+  schedule:
+    - cron: '0 2 * * *'
 
 permissions:
   contents: read
 
-# A newer run on the same ref calls off the older one: main, one pull request, or one merge group, whose ref
-# (gh-readonly-queue/main/pr-<n>-<base>) is its own
+# A newer run on the same ref calls off the older one: main (its schedule), one pull request, or one merge group, whose
+# ref (gh-readonly-queue/main/pr-<n>-<base>) is its own
 concurrency:
   group: fallow-${{ github.ref }}
   cancel-in-progress: true
@@ -93,8 +98,8 @@ jobs:
     timeout-minutes: 15
     continue-on-error: true
     env:
-      # The change's base: the pull request's base commit, or the commit before a push to main (fallow reads it).
-      FALLOW_AUDIT_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+      # The change's base: the pull request's base commit (fallow reads it); the schedule has none.
+      FALLOW_AUDIT_BASE: ${{ github.event.pull_request.base.sha }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

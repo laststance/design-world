@@ -145,15 +145,17 @@ function e2eMatrixJobsOf(workflow: Workflow): E2eMatrixJob[] {
 }
 
 /**
- * Says whether a workflow runs on every push to `main` and on every pull request to it.
+ * Says whether a workflow runs on every pull request to `main` and on every merge group of its queue, and on no push: a
+ * commit reaches `main` only as the head of a merge group, whose run tested that very commit (#728).
  *
  * @param workflow - A workflow file's content.
- * @returns Whether both triggers are there, for the `main` branch.
+ * @returns Whether both triggers are there, for the `main` branch, and no push.
  */
-function runsOnPushAndPullRequest(workflow: Workflow): boolean {
+function runsOnPullRequestsAndMergeGroupsAlone(workflow: Workflow): boolean {
   return (
-    workflow.on.push?.branches?.includes('main') === true &&
-    workflow.on.pull_request?.branches?.includes('main') === true
+    workflow.on.pull_request?.branches?.includes('main') === true &&
+    workflow.on.merge_group?.branches?.includes('main') === true &&
+    workflow.on.push === undefined
   )
 }
 
@@ -366,7 +368,7 @@ function packageScripts(): Readonly<Record<string, string>> {
   return manifest.scripts
 }
 
-test('runs the four fallow checks on every push to main and every pull request, each through its package.json script, which carries --fail-on-issues and no threshold', () => {
+test('runs the four fallow checks on every pull request and every merge group, each through its package.json script, which carries --fail-on-issues and no threshold', () => {
   // Arrange
   const scripts = packageScripts()
   const workflow = readWorkflow('fallow.yml')
@@ -391,8 +393,8 @@ test('runs the four fallow checks on every push to main and every pull request, 
   )
 
   // Assert
-  expect(runsOnPushAndPullRequest(workflow)).toBe(true)
-  expect(runsOnPushAndPullRequest(testWorkflow)).toBe(true)
+  expect(runsOnPullRequestsAndMergeGroupsAlone(workflow)).toBe(true)
+  expect(runsOnPullRequestsAndMergeGroupsAlone(testWorkflow)).toBe(true)
   expect(commandsOfEachJob).toEqual([
     ['pnpm dead-code'],
     ['pnpm dupes'],
@@ -710,7 +712,7 @@ test('keeps the blob of every shard and merges them: one upload for each shard, 
   expect(runCommandsOf(mergeJob)).toContainEqual(
     expect.stringContaining('pnpm test:unit --merge-reports'),
   )
-  expect(runsOnPushAndPullRequest(workflow)).toBe(true)
+  expect(runsOnPullRequestsAndMergeGroupsAlone(workflow)).toBe(true)
 })
 
 test('fails the check of the unit tests when a shard did not pass, when a shard’s report is missing, or when a test file did not run exactly once, so that the merged coverage is never made of fewer tests than the suite has', () => {
@@ -1290,7 +1292,7 @@ test('has every pull request run the quick gates: lint, types, unit tests with c
   expect(gatesWithoutAPullRequestRun).toEqual([])
 })
 
-test('runs the Playwright tests (the lens and the keyboard among them) and the walker on every pull request to main, on every push to main and on demand, so that what they find holds the pull request and never shows first on main', () => {
+test('runs the Playwright tests (the lens and the keyboard among them) and the walker on every pull request to main, on every merge group and on demand, and on no push, so that what they find holds the pull request and never shows first on main', () => {
   // Arrange
   const slowSuites = [
     { file: 'e2e.yml', command: 'pnpm test:e2e:built' },
@@ -1308,7 +1310,9 @@ test('runs the Playwright tests (the lens and the keyboard among them) and the w
       file,
       runsItsCommand: commands.some((run) => run.includes(command)),
       onEveryPullRequestToMain: runsOnPullRequestsToMain(workflow),
-      onEveryPushToMain: workflow.on.push?.branches?.includes('main') === true,
+      onEveryMergeGroup:
+        workflow.on.merge_group?.branches?.includes('main') === true,
+      onAPush: workflow.on.push !== undefined,
       onDemand: 'workflow_dispatch' in workflow.on,
     }
   })
@@ -1319,14 +1323,16 @@ test('runs the Playwright tests (the lens and the keyboard among them) and the w
       file: 'e2e.yml',
       runsItsCommand: true,
       onEveryPullRequestToMain: true,
-      onEveryPushToMain: true,
+      onEveryMergeGroup: true,
+      onAPush: false,
       onDemand: true,
     },
     {
       file: 'walk.yml',
       runsItsCommand: true,
       onEveryPullRequestToMain: true,
-      onEveryPushToMain: true,
+      onEveryMergeGroup: true,
+      onAPush: false,
       onDemand: true,
     },
   ])
@@ -1335,7 +1341,7 @@ test('runs the Playwright tests (the lens and the keyboard among them) and the w
   expect(existsSync('tests/site/stage-keyboard.spec.ts')).toBe(true)
 })
 
-test('runs the Chromium project alone on a pull request to main and on a push to main, and all five projects on a daily schedule and on demand: the jobs of the other four name the schedule and a run by hand as the only events they run on', () => {
+test('runs the Chromium project alone on a pull request to main and on a merge group, and all five projects on a daily schedule and on demand: the jobs of the other four name the schedule and a run by hand as the only events they run on', () => {
   // Arrange
   const workflow = readWorkflow('e2e.yml')
 
@@ -1364,7 +1370,8 @@ test('runs the Chromium project alone on a pull request to main and on a push to
 
   // Assert
   expect(workflow.on.pull_request?.branches).toEqual(['main'])
-  expect(workflow.on.push?.branches).toEqual(['main'])
+  expect(workflow.on.merge_group?.branches).toEqual(['main'])
+  expect(workflow.on.push).toBeUndefined()
   expect(workflow.on.schedule?.map(({ cron }) => cron)).toEqual(['0 3 * * *'])
   expect('workflow_dispatch' in workflow.on).toBe(true)
   // Each job runs the one project it is named for
@@ -1399,17 +1406,13 @@ test('runs the Chromium project alone on a pull request to main and on a push to
   ])
 })
 
-test("gives each kind of run of every workflow with a required check, and of Production QA, a concurrency group of its own: a newer push to main, to one pull request or to one merge group calls off the older run of that kind, and no run of one kind calls off a run of another (issue #619: a merge called off the daily run of all five projects; #625: a merge group must not call off a pull request's run or another group's)", () => {
+test("gives each kind of run of every workflow with a required check, and of Production QA, a concurrency group of its own: a newer run of one pull request, of one merge group, of the schedule or by hand calls off the older run of that kind, and no run of one kind calls off a run of another (issue #619: a merge called off the daily run of all five projects; #625: a merge group must not call off a pull request's run or another group's)", () => {
   // Arrange
   const mergeGroupOf7 =
     'refs/heads/gh-readonly-queue/main/pr-7-' + 'a'.repeat(40)
   const mergeGroupOf8 =
     'refs/heads/gh-readonly-queue/main/pr-8-' + 'b'.repeat(40)
   const quickKinds = {
-    'a push to main': [
-      runOf('push', 'refs/heads/main', 1),
-      runOf('push', 'refs/heads/main', 2),
-    ],
     'pull request 7': [
       runOf('pull_request', 'refs/pull/7/merge', 3),
       runOf('pull_request', 'refs/pull/7/merge', 4),
@@ -1429,16 +1432,19 @@ test("gives each kind of run of every workflow with a required check, and of Pro
   }
   const kindsOfEachWorkflow = {
     'build.yml': quickKinds,
-    'fallow.yml': quickKinds,
+    // Fallow runs on a schedule as well, which keeps main's caches warm (#728)
+    'fallow.yml': {
+      ...quickKinds,
+      'the schedule': [
+        runOf('schedule', 'refs/heads/main', 7),
+        runOf('schedule', 'refs/heads/main', 8),
+      ],
+    },
     'format.yml': quickKinds,
     'lint.yml': quickKinds,
     'test.yml': quickKinds,
     'typecheck.yml': quickKinds,
     'e2e.yml': {
-      'a push to main': [
-        runOf('push', 'refs/heads/main', 1),
-        runOf('push', 'refs/heads/main', 2),
-      ],
       'pull request 7': [
         runOf('pull_request', 'refs/pull/7/merge', 3),
         runOf('pull_request', 'refs/pull/7/merge', 4),
@@ -1465,10 +1471,6 @@ test("gives each kind of run of every workflow with a required check, and of Pro
       ],
     },
     'walk.yml': {
-      'a push to main': [
-        runOf('push', 'refs/heads/main', 1),
-        runOf('push', 'refs/heads/main', 2),
-      ],
       'pull request 7': [
         runOf('pull_request', 'refs/pull/7/merge', 3),
         runOf('pull_request', 'refs/pull/7/merge', 4),
@@ -1548,7 +1550,6 @@ test("gives each kind of run of every workflow with a required check, and of Pro
       file: 'build.yml',
       cancelsAnOlderRunInProgress: true,
       newerRunCallsOffTheOlder: {
-        'a push to main': true,
         'pull request 7': true,
         'pull request 8': true,
         'the merge group of 7': true,
@@ -1560,11 +1561,11 @@ test("gives each kind of run of every workflow with a required check, and of Pro
       file: 'fallow.yml',
       cancelsAnOlderRunInProgress: true,
       newerRunCallsOffTheOlder: {
-        'a push to main': true,
         'pull request 7': true,
         'pull request 8': true,
         'the merge group of 7': true,
         'the merge group of 8': true,
+        'the schedule': true,
       },
       groupsSharedByTwoKinds: [],
     },
@@ -1572,7 +1573,6 @@ test("gives each kind of run of every workflow with a required check, and of Pro
       file: 'format.yml',
       cancelsAnOlderRunInProgress: true,
       newerRunCallsOffTheOlder: {
-        'a push to main': true,
         'pull request 7': true,
         'pull request 8': true,
         'the merge group of 7': true,
@@ -1584,7 +1584,6 @@ test("gives each kind of run of every workflow with a required check, and of Pro
       file: 'lint.yml',
       cancelsAnOlderRunInProgress: true,
       newerRunCallsOffTheOlder: {
-        'a push to main': true,
         'pull request 7': true,
         'pull request 8': true,
         'the merge group of 7': true,
@@ -1596,7 +1595,6 @@ test("gives each kind of run of every workflow with a required check, and of Pro
       file: 'test.yml',
       cancelsAnOlderRunInProgress: true,
       newerRunCallsOffTheOlder: {
-        'a push to main': true,
         'pull request 7': true,
         'pull request 8': true,
         'the merge group of 7': true,
@@ -1608,7 +1606,6 @@ test("gives each kind of run of every workflow with a required check, and of Pro
       file: 'typecheck.yml',
       cancelsAnOlderRunInProgress: true,
       newerRunCallsOffTheOlder: {
-        'a push to main': true,
         'pull request 7': true,
         'pull request 8': true,
         'the merge group of 7': true,
@@ -1620,7 +1617,6 @@ test("gives each kind of run of every workflow with a required check, and of Pro
       file: 'e2e.yml',
       cancelsAnOlderRunInProgress: true,
       newerRunCallsOffTheOlder: {
-        'a push to main': true,
         'pull request 7': true,
         'pull request 8': true,
         'the merge group of 7': true,
@@ -1634,7 +1630,6 @@ test("gives each kind of run of every workflow with a required check, and of Pro
       file: 'walk.yml',
       cancelsAnOlderRunInProgress: true,
       newerRunCallsOffTheOlder: {
-        'a push to main': true,
         'pull request 7': true,
         'pull request 8': true,
         'the merge group of 7': true,
@@ -1654,6 +1649,51 @@ test("gives each kind of run of every workflow with a required check, and of Pro
         'a run by hand': false,
       },
       groupsSharedByTwoKinds: [],
+    },
+  ])
+})
+
+test("runs no workflow on a push to main: a commit reaches main only as the head of a merge group, whose runs tested that very commit, so a push would test it twice and draw every flaky test a second time; Fallow runs on a daily schedule instead, which keeps main's parse cache and similar-code vectors fresh, since only a push, a schedule or a run by hand may write a cache in main's scope (#728)", () => {
+  // Arrange
+  const workflows = readdirSync('.github/workflows').map((file) => ({
+    file,
+    workflow: readWorkflow(file),
+  }))
+  const fallow = readWorkflow('fallow.yml')
+
+  // Act
+  const onAPush = workflows
+    .filter(({ workflow }) => workflow.on.push !== undefined)
+    .map(({ file }) => file)
+  const onMergeGroups = workflows
+    .filter(({ workflow }) => workflow.on.merge_group !== undefined)
+    .map(({ file }) => file)
+  const cacheSteps = Object.entries(fallow.jobs).flatMap(([jobId, job]) =>
+    job.steps
+      .filter((step) => step.uses?.startsWith('actions/cache@'))
+      .map((step) => ({ jobId, condition: job.if, path: step.with?.path })),
+  )
+
+  // Assert
+  expect(onAPush).toEqual([])
+  expect(onMergeGroups).toEqual([
+    'build.yml',
+    'e2e.yml',
+    'fallow.yml',
+    'format.yml',
+    'lint.yml',
+    'test.yml',
+    'typecheck.yml',
+    'walk.yml',
+  ])
+  expect(fallow.on.schedule?.map(({ cron }) => cron)).toEqual(['0 2 * * *'])
+  // The two jobs that keep a cache run on the schedule: dead-code on every event, analyses on every one but a merge group
+  expect(cacheSteps).toEqual([
+    { jobId: 'dead-code', condition: undefined, path: '.fallow' },
+    {
+      jobId: 'analyses',
+      condition: "github.event_name != 'merge_group'",
+      path: '${{ runner.temp }}/fallow-similar-code/vectors',
     },
   ])
 })
@@ -2260,7 +2300,7 @@ test('keeps the similar-code vectors of fallow between runs of the report-only j
   expect(cacheIndex).toBeLessThan(similarCodeIndex)
 })
 
-test('runs format, lint and type checks as jobs of their own, each the only job of a workflow that runs on every push to main and every pull request', () => {
+test('runs format, lint and type checks as jobs of their own, each the only job of a workflow that runs on every pull request and every merge group', () => {
   // Arrange
   const scripts = packageScripts()
   const checks = [
@@ -2281,7 +2321,11 @@ test('runs format, lint and type checks as jobs of their own, each the only job 
     [['pnpm lint']],
     [['pnpm typecheck']],
   ])
-  expect(workflows.map(runsOnPushAndPullRequest)).toEqual([true, true, true])
+  expect(workflows.map(runsOnPullRequestsAndMergeGroupsAlone)).toEqual([
+    true,
+    true,
+    true,
+  ])
   expect(scripts['format:check']).toMatch(/^prettier --check /u)
   expect(scripts.lint).toMatch(/^eslint /u)
   expect(scripts.typecheck).toBe('tsc --noEmit')
@@ -2298,7 +2342,7 @@ test("builds the site in CI and runs blume check and blume validate: the build j
 
   // Assert
   expect(buildCommands).toEqual(['pnpm build', 'pnpm check', 'pnpm validate'])
-  expect(runsOnPushAndPullRequest(workflow)).toBe(true)
+  expect(runsOnPullRequestsAndMergeGroupsAlone(workflow)).toBe(true)
   expect(scripts.build).toBe('blume build')
   expect(scripts.check).toBe('jiti scripts/check-content.ts')
   expect(checkSource).toMatch(
@@ -2331,7 +2375,7 @@ test('has every pull request run the search proof and the Japanese names rank-1 
   // Assert
   expect(proofJob?.name).toBe('Search proof')
   expect(proofJob?.needs).toBe('build')
-  expect(runsOnPushAndPullRequest(workflow)).toBe(true)
+  expect(runsOnPullRequestsAndMergeGroupsAlone(workflow)).toBe(true)
   expect(proofCommands).toEqual([
     'pnpm search:proof:check',
     'pnpm search:names:check',
