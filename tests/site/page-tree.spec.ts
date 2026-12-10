@@ -1637,14 +1637,26 @@ test('at 390px Shift+Tab brings a row of the menu that lies under the stuck name
   })
   await expect(dock).toBeVisible()
   await next.focus()
-  // Scrolled so that Dock lies 10px under the box's top, where the two names are, and the next row is in view
-  const treeTop = (await boxOf(tree)).y
+  // Scrolled so that the top 10px of Dock, the room above its words, lie under the names' foot: Firefox took such a row
+  // for one in view and left it there, its ring over the foot of "Components", where a row further under was centred
+  const areaNameFoot = await groupLabelled(page, 'Components')
+    .locator('> summary')
+    .evaluate((name) => {
+      const treeTop =
+        name.closest('[data-menu-tree]')?.getBoundingClientRect().top ??
+        Number.NaN
+      return (
+        treeTop +
+        Number.parseFloat(getComputedStyle(name).top) +
+        name.getBoundingClientRect().height
+      )
+    })
   const dockTop = (await boxOf(dock)).y
   await tree.evaluate(
     (element, offset) => {
       element.scrollBy(0, offset)
     },
-    dockTop - treeTop - 10,
+    dockTop - (areaNameFoot - 10),
   )
 
   // Act
