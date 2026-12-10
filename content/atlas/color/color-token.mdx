@@ -57,8 +57,6 @@ notTheSameAs:
     difference: 'a token whose value is the name of another token, so that one scale can answer to several meanings'
   - entry: color-role
     difference: 'the tier of tokens whose names state a job, where a token is any named value in the chain, primitive or semantic'
-  - entry: semantic-colors
-    difference: 'colours that carry a fixed meaning such as success or danger, where a token is any named colour value in the chain'
 usedFor: 'Design systems store colours as tokens so that a rebrand, a dark theme or a tenant theme is a change of values and not an edit of every component. Tokens come in tiers: raw palette values, semantic names such as accent or surface, and names for single components, and components ask for the semantic tier only. Tools export the same set to CSS custom properties, Figma variables and native code.'
 checks:
   - 'A colour used in more than one place is written as a token and is not repeated as a raw value.'

@@ -919,6 +919,21 @@ checks stand once, on the first screen, all of them. What the entry is used for 
 for" (14px, the second grey), at the reading step (17px) in the text colour: 2 to 4 sentences of 200 to 400
 characters (`DW1112`).
 
+- "Not the same as" stands under the first screen, with the other names, and every entry fills it: one to three near
+  entries. Decided on 2026-12-10 (#489): the design review of 2026-11-29 (D15) put it directly under the definition,
+  and it moved below the first screen so that the stage starts at 560px or above on a 390 by 844 phone for every entry,
+  whatever the length of the facts ("The first screen", `entry-layout.spec.ts`); the audit of version 1 kept that
+  place. What it lost was filled instead: 51 entries had no near entry (#489) and 17 named four or five (#638), and
+  `lib/near-entries.test.ts` fails on an entry with none or with more than three. A near entry is the one a
+  reader most likely takes for this one (a sibling of the area, a part, the thing it is mixed up with, a name that
+  sounds alike); a looser neighbour stands in the entry's own text, not in the list. Its difference says first what the
+  near thing is, then what this one is.
+- A source's line under Read or See ("Look for") names what the reader finds on that page: a section, a rule, a figure,
+  a list, a table or an example, in the site's own words, with a heading or a name or two in quotes at most. A line
+  that names only a heading ("the heading "Button Pattern" and the text under it") gives the reader the page's title
+  and no fact to check there: 157 lines on 65 entry pages had that form in version 1 (#595, from the findings
+  `pr561-wd-101` and `pr561-mi-103`). `lib/read-lines.test.ts` fails on one in an entry, a decision, an exhibition or a
+  system. The line is written with the source open and shares no run of six words with it ("The site's words").
 - An entry whose variants a decision compares has a section Decisions below its Variants and above Read
   (`features/entry/EntryDecisions.astro`), so that a reader of the entry finds the page that helps them choose
   between its variants. It is a section with its count ("1 decision", "2 decisions"). A row is one decision: its
@@ -1917,8 +1932,19 @@ top: Npx` where it stood lower), or is a block of its own (`flex w-fit`, `block 
   that holds the link too (the group of lines that a blame view's message selects), takes its `:target` state, and the
   window and every box that scrolls around the link and the place go back where they stood in
   the scroll event that the browser sends before it paints the next frame (Chromium's screencast paints no frame at the
-  place; the order of the events is the same in the three engines). A link or a button whose subject is the scroll or
-  the focus's move to a far place (a skip link, an error summary's link to its field, a dot of a snapping scroller, a
+  place; the order of the events is the same in the three engines). Only the jump goes back: once the press has landed
+  on a place with no box (a `hidden` place, such as the one a Close link leads to so that an open panel's `:target`
+  ends), no engine jumps, so the press holds nothing and a scroll that comes after it, the reader's or a script's,
+  stays where it took the page (#633: the hold took back the scroll that brought the next link into view, and the link
+  was thrown by 259 to 299px; `specimens/fragment-links.test.ts`, `tests/site/glass-scroll-chart-specimens.spec.ts`).
+  In the entry page's stage the jump inside the frame scrolls the page that frames it too, smoothly (WebKit by about
+  600px on the review page's Change, Chromium and WebKit by 200 to 260px on the required field indicator's Cancel), so
+  the hold puts back the scrollers of each page that frames the specimen's, from the frame up, as it does the
+  specimen's own, and stops the smooth scroll the jump sets off there before its first step; it counts its frames on
+  the outermost page, which outlives the frame (#633; `specimens/fragment-links.test.ts`,
+  `tests/site/glass-scroll-chart-specimens.spec.ts`).
+  A link or a button whose subject is the scroll or the focus's move to a far place (a skip link, an error summary's
+  link to its field, a dot of a snapping scroller, a
   row of a wheel picker, whose press spins its value into the wheel's fixed band as a snapping scroller does, a
   link of a page list or of a table of contents that a scroll spy follows, the policy that a notice links to, a button
   that takes the reader past a list to the footer, a follow-up that puts the focus on the heading it names) carries

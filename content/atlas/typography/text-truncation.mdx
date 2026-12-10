@@ -51,7 +51,11 @@ describedAsJa:
   - もっと見るリンク
   - 折り返さずに点にする
   - 行の高さを一行に保つ
-notTheSameAs: []
+notTheSameAs:
+  - entry: line-clamp
+    difference: 'stops a block after a set number of lines; text truncation is any cut of text that does not fit, marked with an ellipsis'
+  - entry: scroll-edge-fade
+    difference: 'fades the edge of a scrolling area to show that more lies beyond; truncation cuts the text itself'
 usedFor: 'A table cell, a list row or a notification header has a fixed amount of space and unpredictable text. Cutting a long title with an ellipsis keeps rows even and the layout intact, at the cost of hiding the end. So the full text should stay reachable on hover, by a link or behind a control that expands it. Key facts like prices and statuses never get cut.'
 checks:
   - 'A line that is too long ends with an ellipsis.'

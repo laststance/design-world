@@ -1,0 +1,186 @@
+---
+title: 'Pull to refresh'
+description: 'Pull to refresh is a touch gesture that reloads a list: the person drags its top edge down past a set distance and lets go, and the list asks for what is new.'
+type: term
+mode: wide
+area: interactions
+otherNames:
+  - 'Swipe to refresh'
+namesJa:
+  - name: 引っ張って更新
+    url: https://learn.microsoft.com/ja-jp/windows/apps/design/controls/pull-to-refresh
+describedAs:
+  - 'drag the list down from the top and let go to load new items'
+  - 'the spinning arrow that shows up when you drag a feed downward'
+  - 'a list that stretches down and snaps back, fetching fresh posts'
+  - 'tugging an inbox downward to check for new mail'
+  - 'the gesture that reloads a timeline with no reload button pressed'
+  - 'a little circle above the list that turns while you drag'
+  - 'words that change from pull down to release once you have gone far enough'
+  - 'on a phone the list bounces at its top and then shows newer messages'
+  - 'how to let people update a feed with a downward drag on touch screens'
+  - 'a feed that never updates unless I yank it down'
+  - 'touch gesture at the top of a scrolling list that asks the server again'
+  - 'drag past a line, lift the finger, wait for the spinner, see what came in'
+  - 'refresh by pulling, with a button beside it for mouse and keyboard users'
+  - 'keep the browser from reloading the whole page when someone drags a chat window down'
+  - 'swipe down on the list to sync'
+describedAsJa:
+  - 'リストの一番上から指で下へ引き下ろして離すと、新しい項目が読み込まれる'
+  - 'フィードを指で下げると現れる、くるくる回る矢印'
+  - 'メールの受信箱を指で引き下ろして新着を確かめる操作'
+  - '一覧を下へ引くと少し伸びて、離すと元に戻って最新になる'
+  - 'タイムラインを新しくするための、上端で下へ引く動き'
+  - '引いている間に「離して更新」と表示が変わる'
+  - 'スマホのアプリで一覧を最新にする、いつもの仕草'
+  - '一定の距離まで引かないと戻ってしまい、何も起きない'
+  - '読み込み中は一覧の上で丸い印が回り続ける'
+  - '新着がないときは、新しいお知らせはありませんと出る'
+  - 'タッチできない人のために、横に更新ボタンを置く'
+  - 'ブラウザが勝手にページ全体を再読み込みしないように止める設定'
+  - '指でつまみ下ろして離すだけで同期が始まる'
+  - 'スクロールの一番上でさらに下へ引くと出てくる読み込み表示'
+  - '一覧の更新を指先だけで頼む方法'
+notTheSameAs:
+  - entry: infinite-scroll
+    difference: 'loads the next batch by itself as the reader nears the end of a list; pull to refresh asks for what is new at its top, on request'
+  - entry: spinner
+    difference: 'the turning ring shown while anything loads; pull to refresh is the gesture that starts a reload and may show one'
+usedFor: 'Mail apps, social feeds, news readers and order lists on a phone let people drag the top of the list down to ask for anything new. It saves a button on a small screen and puts the action where the thumb already rests. Because a pull needs a touch screen and stays hidden until it is learnt, a visible Refresh button or an automatic update stands beside it for mouse and keyboard users.'
+checks:
+  - 'A pull short of the threshold springs back without a refresh, and a release past it refreshes.'
+  - 'The indicator says, before the finger lifts, whether letting go now will refresh.'
+  - 'A Refresh button does the same refresh for the keyboard and the mouse.'
+  - 'A status message says how many new items came, that nothing is new, or that the refresh failed.'
+  - 'Pulling the list never reloads the whole page in the browser.'
+read:
+  - title: 'Pull to refresh'
+    url: 'https://learn.microsoft.com/en-us/windows/apps/design/controls/pull-to-refresh'
+    publisher: 'Microsoft Learn'
+    kind: 'Guidelines'
+    lookFor: 'when to choose it, the five states of its indicator from idle through pending to refreshing, the threshold, and a refresh button for people without touch'
+  - title: 'Pull to refresh'
+    url: 'https://developer.android.com/develop/ui/compose/components/pull-to-refresh'
+    publisher: 'Android Developers'
+    kind: 'Documentation'
+    lookFor: 'the PullToRefreshBox container with its isRefreshing and onRefresh parameters, and examples that recolour or replace the indicator'
+  - title: 'Add swipe-to-refresh to your app'
+    url: 'https://developer.android.com/develop/ui/views/touch-and-input/swipe/add-swipe-interface'
+    publisher: 'Android Developers'
+    kind: 'Documentation'
+    lookFor: 'the SwipeRefreshLayout widget around a list, and a refresh item in the overflow menu for people who cannot swipe'
+  - title: 'Take control of your scroll - customizing pull-to-refresh and overflow effects'
+    url: 'https://developer.chrome.com/blog/overscroll-behavior'
+    publisher: 'Chrome for Developers'
+    kind: 'Article'
+    lookFor: "how overscroll-behavior turns off the browser's own pull-to-refresh, and a chat demo that draws a refresh of its own instead"
+see: []
+platform: mobile
+tier: 2
+search:
+  keywords:
+    - swipe to refresh
+    - 引っ張って更新
+    - drag
+    - list
+    - down
+    - top
+    - let
+    - go
+    - load
+    - new
+    - items
+    - spinning
+    - arrow
+    - shows
+    - you
+    - feed
+    - downward
+    - stretches
+    - snaps
+    - back
+    - fetching
+    - fresh
+    - posts
+    - tugging
+    - inbox
+    - check
+    - mail
+    - gesture
+    - reloads
+    - timeline
+    - no
+    - reload
+    - button
+    - pressed
+    - little
+    - circle
+    - above
+    - turns
+    - words
+    - change
+    - pull
+    - release
+    - once
+    - have
+    - gone
+    - far
+    - enough
+    - phone
+    - bounces
+    - newer
+    - messages
+    - people
+    - update
+    - touch
+    - screens
+    - never
+    - updates
+    - unless
+    - i
+    - yank
+    - scrolling
+    - asks
+    - server
+    - again
+    - past
+    - line
+    - lift
+    - finger
+    - wait
+    - spinner
+    - see
+    - what
+    - came
+    - pulling
+    - mouse
+    - keyboard
+    - users
+    - keep
+    - browser
+    - reloading
+    - whole
+    - page
+    - someone
+    - drags
+    - chat
+    - window
+    - sync
+    - リストの一番上から指で下へ引き下ろして離すと、新しい項目が読み込まれる
+    - フィードを指で下げると現れる、くるくる回る矢印
+    - メールの受信箱を指で引き下ろして新着を確かめる操作
+    - 一覧を下へ引くと少し伸びて、離すと元に戻って最新になる
+    - タイムラインを新しくするための、上端で下へ引く動き
+    - 引いている間に「離して更新」と表示が変わる
+    - スマホのアプリで一覧を最新にする、いつもの仕草
+    - 一定の距離まで引かないと戻ってしまい、何も起きない
+    - 読み込み中は一覧の上で丸い印が回り続ける
+    - 新着がないときは、新しいお知らせはありませんと出る
+    - タッチできない人のために、横に更新ボタンを置く
+    - ブラウザが勝手にページ全体を再読み込みしないように止める設定
+    - 指でつまみ下ろして離すだけで同期が始まる
+    - スクロールの一番上でさらに下へ引くと出てくる読み込み表示
+    - 一覧の更新を指先だけで頼む方法
+---
+
+<EntryPage />
