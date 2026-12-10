@@ -469,10 +469,17 @@ field is named by the words it shows, "Search or describe a UI" (`SEARCH_PROMPT`
   row's first item, stuck to the box's start, which takes back its width and the gap beside it so that no chip moves
   for it): the start edge cut a chip through its words with no cue ("evices 1", "ecisions 2"; the reviews'
   `pr564-mi-101`, `pr564-dr-101`, `pr564-vl-101`, `pr564-wd-102`). The start fade comes in over the first 32px the row
-  moves, on a scroll timeline of the row ("Focus and motion"). A chip that the Tab key or Shift+Tab reaches stands
-  whole, its double ring clear of the fade: `components/search-chips.ts` moves the row (`scrollLeftToRevealPill` of
-  `components/section-track.ts`), since Chromium and WebKit leave a control where it is once 32px of it shows, whatever
-  the row's `scroll-padding-inline`, and so left every third chip under the end fade with its ring cut (`pr564-wd-101`).
+  moves, on a scroll timeline of the row ("Focus and motion"). Each fade starts at the row's own edge: a box sticks its
+  items inside its padding, so each is pulled out by the row's 12px of padding (`--space-12`, written by the site and
+  no longer Blume's `px-3`); stuck 12px inside, the fades left the letters of a cut chip at full ink in the outer 12px
+  ("rn" of Patterns, "cc" of Accessibility; the reviews' `pr610-dr-101`, `pr610-mi-101`, `pr610-wd-101`). A chip that
+  the Tab key, Shift+Tab or a press brings into view stands whole, its double ring clear of the fade: the row's
+  `scroll-padding-inline` is the fade's 32px and the 4px the ring reaches past a chip, so that a chip stands 36px from
+  the edge and its ring ends where the fade ends (the fades reached 44px in while a ring stopped 32px from the edge:
+  `pr610-vl-102`). Blume's scroll to the chosen chip after a press keeps it, and `components/search-chips.ts` moves the
+  row to it for the keyboard (`scrollLeftToRevealPill` of `components/section-track.ts`), since Chromium and WebKit
+  leave a control where it is once 32px of it shows, whatever the row's `scroll-padding-inline`, and so left every third
+  chip under the end fade with its ring cut (`pr564-wd-101`).
   It moves for the keyboard alone (`:focus-visible`): a chip that a mouse presses stays under the pointer, since
   Chromium focuses a button on the press and a row that moved before the release would send the click to the row.
   The row is no Tab stop of its own (`tabindex="-1"`): Firefox makes a box that scrolls one, and stopped on the row with
@@ -539,10 +546,14 @@ field is named by the words it shows, "Search or describe a UI" (`SEARCH_PROMPT`
   the browser where a press lands on every control of the dialog in each state (before a word is typed, a word with
   results, a long question, a query that finds nothing) and wants 40px each way; it counts the rows of the areas (40px),
   the chips (40px, one row whose end fade shows while more chips lie beyond and goes at its end, which the wheel reaches,
-  whose start fade shows once a wheel has moved it and not at rest, each chip that Tab and Shift+Tab reach whole with its
-  ring clear of the fades, and no Tab stop on the row itself), the
+  whose start fade shows once a wheel has moved it and not at rest, and no Tab stop on the row itself), the
   whole rows of the list above its fade at 1280 by 800 (six), and that the dialog stays inside the window at four
-  sizes; and it reads every row's excerpt against the page's text, so that none runs two parts together.
+  sizes; and it reads every row's excerpt against the page's text, so that none runs two parts together. At 390, 768
+  and 1280 px it photographs the row of chips with both fades painted red (`paintedPictureOf`, with the scroll timeline
+  left to run) and reads the red columns: each fade's box starts at the row's edge, at rest, once moved and at the
+  row's end, where the end fade stands after the last chip; and every chip that Tab, Shift+Tab or a press on a cut chip
+  brings into view has its ring clear of the red. It also opens "Copy page" on an entry with the clipboard refused,
+  and with the Markdown refused ("The pill").
   `lib/blume-search.test.ts` holds the rules of the marks, the windows, the excerpt and the preview,
   `scripts/blume-search-patch.test.ts` what the patch gives the dialog, `components/area-tiles.test.ts` the rows of the
   miss state's areas, and `search-dialog-style.test.ts` what the dialog's style sheet holds, tokens included.
@@ -2717,6 +2728,18 @@ alike: a check with "Copied!", and the copy icon still with "Copy failed" (`comp
 `SiteHeader.astro`, tells the two apart by the words Blume flashes). The check stands over the copy icon, so the width
 holds; under `prefers-reduced-motion: no-preference` the two cross-fade from `scale: 0.25; filter: blur(4px)` to
 `scale: 1; filter: blur(0px)` over `--dur-hint`, and swap at once for a reader who asked for less motion.
+
+A copy that failed hands the reader the text on the spot (the design review's D22, rule 1; #485): while the label
+reads "Copy failed", a dialog, "Copy the page by hand", opens over the page with the page's Markdown in a field that
+cannot be edited, selected whole and focused, under the line "The page could not be copied for you. Its Markdown is
+selected below: copy it by hand." When the Markdown did not load either, the line says so and a pill, "Open the page's
+Markdown", leads to its `.md` address. "Close" or Escape closes it and gives the focus back to "Copy page" (Safari
+gives a pressed button no focus, so the browser's own return would go nowhere). A dialog, and not a panel under the pill, because the pill stands in six places (the rail, the "On this page"
+disclosure, the end of a page, the entry's row beside "Report a problem", the centred openings of a decision, a system
+and an exhibition), and a dialog moves none of them. It is a panel as the search dialog is (the second surface, the
+panel's corners, the scrim at 0.72), stands inside the window at 390, 768 and 1280 px, and opens and closes in one
+frame. `components/copy-state.ts` loads the Markdown again (the browser answers from what it has just loaded) and opens
+it; theme.css draws it.
 
 ## Hit areas
 

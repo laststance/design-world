@@ -623,6 +623,65 @@ select.pill:open {
   }
 }
 
+/* After a copy that failed, "Copy page" hands the reader the page's Markdown in a dialog, selected in a field, to copy
+   by hand (`copy-state.ts` opens it). It is a panel as the search dialog is: the second surface, the panel's corners and
+   the scrim of black at 0.72, and it opens and closes in one frame, so it has no motion to leave out for a reader who
+   asked for less. It stands in the middle of the window at every width, and its field shows twelve lines of the
+   Markdown, scrolling for the rest. */
+.copy-by-hand {
+  width: min(40rem, calc(100% - 2 * var(--space-16)));
+  max-height: calc(100dvh - 2 * var(--space-16));
+  margin: auto;
+  padding: var(--space-24);
+  border: 1px solid var(--line);
+  border-radius: var(--r-panel);
+  background: var(--s2);
+  color: var(--fg);
+}
+
+.copy-by-hand::backdrop {
+  background: color-mix(in srgb, var(--bg) 72%, transparent);
+}
+
+/* The title is a small heading of the lead step, and the line under it is text to read, in the second grey. */
+.copy-by-hand h2 {
+  margin: 0;
+  font-size: var(--type-lead);
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.copy-by-hand p {
+  max-width: var(--measure);
+  margin: var(--space-8) 0 var(--space-16);
+  color: var(--fg-2);
+  font-size: var(--type-lead);
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+
+/* The Markdown is code: Geist Mono at the compact step, in a field with the corners and the border of a field. */
+.copy-by-hand textarea {
+  display: block;
+  width: 100%;
+  padding: var(--space-12);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-card);
+  background: var(--s1);
+  color: var(--fg);
+  font-family: var(--font-mono);
+  font-size: var(--type-compact);
+  line-height: 1.45;
+  resize: vertical;
+}
+
+/* "Close" stands at the end of the dialog, under the field or the link. */
+.copy-by-hand form {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--space-16);
+}
+
 /* On a device with a touch screen a pill is a 44px target. */
 @media (any-pointer: coarse) {
   .pill,
