@@ -1439,8 +1439,10 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   items' room: a hidden item keeps its cell at the end of the grid (`visibility: hidden; order: 1`), so that the shown
   ones close up at the front and the grid keeps its height; the CSS grid specimen's tiles left the grid with
   `display: none`, the grid lost a row and the pressed Filter chip went 72px up from under the pointer (the review of
-  #566, `pr566-dr-101`, `pr566-mi-102`). `tests/site/specimen-presses.spec.ts` presses such a chip: a check box or radio
-  that a static specimen hides (`.sp input.vh`) is pressed through the label that draws it. A chip that changes a choice
+  #566, `pr566-dr-101`, `pr566-mi-102`). Chips above the items keep the items' room too: a shelf that lost its hidden
+  blends made the page shorter, and a reader scrolled to its end saw the window pulled up and the pressed chip go 94px
+  down (the choice overload's tea shelf, issue #614). `tests/site/specimen-presses.spec.ts` presses such a chip: a
+  check box or radio that a static specimen hides (`.sp input.vh`) is pressed through the label that draws it. A chip that changes a choice
   moves nothing either (issue #598): chips that change how many columns a wall has stand above the wall, never under it
   (the masonry layout's Columns moved 168px down and 80px up); a sheet hangs over its window's content in the content's
   own cell and is laid out while it is closed (`visibility: hidden`), so that the window keeps its height and the button
