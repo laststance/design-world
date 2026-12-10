@@ -1,6 +1,6 @@
 ---
 title: 'Track'
-description: 'A track is the groove that a slider thumb, a switch knob or a scroll box travels along; it states the whole range at once and is usually filled up to the thumb and empty beyond it.'
+description: 'A track is the groove that a slider thumb, a switch knob or a scroll box travels along; it shows the full range in one glance, usually filled up to the thumb and empty beyond it.'
 type: term
 mode: wide
 area: components
@@ -62,7 +62,7 @@ notTheSameAs:
     difference: 'the whole scroll control with its thumb; the track is the lane that thumb sits in'
   - entry: switch
     difference: 'the whole on-off control with its knob; the track is the pill behind that knob'
-usedFor: 'Sliders, scrubbers, progress bars, switches and scrollbars all draw a track, and it is what makes their movement readable: it states the whole range and shows where in it the value sits. The part before the thumb is filled and the part after is empty, so the control reads as a quantity. The painted line can be thin, but the pointer target must be much taller than the paint.'
+usedFor: 'Sliders, scrubbers, progress bars, switches and scrollbars all draw a track, and the track is what lets a person read their movement: the whole range lies along it and the thumb marks the value on it. Fill before the thumb and an empty lane after it turn the position into an amount. The painted line may be a hairline, while the area that takes a pointer or a finger stays far taller.'
 checks:
   - 'The filled part ends exactly at the thumb and the empty part runs on to the end, while a scrollbar track has no fill because the size of its thumb already says how much is in view.'
   - 'The groove, its two halves and the thumb each differ from the surface by at least 3:1, so that the amount is read without relying on a colour name.'
