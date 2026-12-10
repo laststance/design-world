@@ -1047,6 +1047,16 @@ What a specimen's rows, headings and introductions do when the window is narrow 
   `tests/site/stage-more-below.spec.ts` holds the mark against the frame's own document at 390, 768 and 1280px, the
   fade's size and its easing, the sentence (its place, its description, its one stop), and End and Home inside the
   specimen.
+- **The fade marks only what a reader can scroll to.** An app screen that a modal drawer or dialog holds back (`inert`
+  on the screen while the modal is open, `AppScreen`'s `inert`) has nothing more below: nobody scrolls it, and the
+  view's fade lay over the dialog's foot and washed out its last buttons (the review of #562, `pr562-mi-102`: in the
+  342px stage the cookie modal's Accept and the dialog of choices' Save choices stood in the fade). The stage reads the
+  `inert` of a part inside the frame's body, never the root's own, which is the stage's hold on a page the reader has not
+  entered; and it reads again whenever an `inert` attribute changes in the frame, since a modal that opens or shuts
+  changes no size (`hasMoreBelow` and `useMoreBelow` of `features/entry/stage/`). Proof:
+  `features/entry/stage/frame-scroll.test.ts`, `features/entry/stage/use-more-below.test.tsx` and
+  `tests/site/stage-more-below.spec.ts` (the cookie modal's page at 390px: no fade while the dialog is open, the fade
+  again once it is answered).
 - From the page the stage is one keyboard stop, "Operate the specimen", preceded by a "Skip the specimen" link, whose
   target (the side column) shows the focus mark when the link takes the reader there; the
   frame stays inert until the reader enters it (that button, or a press on the stage), and so does the specimen
@@ -1507,9 +1517,10 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   round 3, `pr242-vl-102`). Measured as `document.activeElement` after the keyboard press: `tests/site/ten-foot-ui.spec.ts`
   and `tests/site/menu-bar-extra.spec.ts`. A notice that is
   answered (a cookie notice's card, bar or dialog) hands the focus to the control that brings it back ("Cookie
-  settings"), in the commit of the answer and without scrolling the page (`useNoticeFocus`; a dialog's own
-  `finalFocus`); "Cookie settings" hands it on to the notice's first control (`data-specimen-start`), scrolled into
-  view, and a mouse answer draws no ring on the control it lands on. Measured in each of the nine cookie variants, with and without
+  settings"), in the commit of the answer and without scrolling the page (`useNoticeFocus`, which `ConsentPage` calls
+  once for all nine variants; a dialog gives the focus back to nothing where the notice ends, `finalFocus` false);
+  "Cookie settings" hands it on to a card's or a bar's first control (`data-specimen-start`), scrolled into view, and a
+  mouse answer draws no ring on the control it lands on. Measured in each of the nine cookie variants, with and without
   motion: `tests/site/cookie-focus.spec.ts`.
 - **A popup that a press outside closes gives the focus back to its button, unless the press chose a control.** The
   fake application's scrolling area has `tabindex="-1"` (`AppScreen`), so a press on empty space moves the focus to it,
@@ -1803,6 +1814,18 @@ state them (`tests/site/hud-panel.spec.ts`, `menu-bar-extra.spec.ts`, `combobox.
   draws no ring and scrolls nothing (the review of round 3: after Enter on "Reject all" the ring stood at y 1159 in a
   window 800px high). Proof: `tests/site/cookie-focus.spec.ts` (the nine cookie variants, the focused control inside the
   window and drawn at its centre) and `specimens/focus-reveal.test.ts`.
+- **A focus that a script hands on says whose it is.** The move passes `focusVisible` to `focus()`: true when the
+  reader's last input in the document was a key, false when it was a pointer's press (a mouse, a finger, a pen), heard
+  on `keydown` and `pointerdown` in the capture phase. The browser's own guess copies the ring of the control that held
+  the focus, and a press on a control that already holds the focus with its ring leaves that ring on: in Chromium and
+  Firefox a tap on the cookie modal's Decline, which holds the focus on arrival, gave "Cookie settings" a ring, and its
+  own `focus` handler then read the ring as the keyboard's and scrolled the page 582px down to the footer (the review of
+  #562, `pr562-vl-103`); the dialog of choices' close button did the same in all three engines (#591). A control that
+  already holds the focus cannot lose a ring by a second `focus()`: the first move must say it. A library that returns
+  the focus itself (Base UI's `finalFocus`) passes `focusVisible` only for a keyboard close, so the specimen makes the
+  move (`useNoticeFocus` of `specimens/cookie-consent-banner/`). Proof: `tests/site/cookie-focus.spec.ts` (a mouse press
+  on the answer that holds the focus, in the nine variants; a tap and a click on the two dialogs' first controls, the
+  page where it was).
 - **A dialog leaves clear what the specimen lifts over its scrim to be read.** The cookie specimens' sample bar, which
   says what an answer costs, stands over the scrim while a dialog is open; the dialog stands under the bar's foot
   (`useDialogPlace`, measured as the bar moves or changes its size), centred in the room left when it is short and

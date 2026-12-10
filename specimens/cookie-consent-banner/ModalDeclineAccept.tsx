@@ -40,8 +40,9 @@ const CONFIG: ConsentConfig = {
 /**
  * The dialog: a title with the drawn cookie, a paragraph that says what is stored, a second that says what a refusal
  * does, the policy on a row of its own, and Decline and Accept of one style at the foot. The page behind is inert and
- * the scrim is no way out: only an answer ends it, and Escape is a refusal. It stands under the sample bar
- * ({@link useDialogPlace}), so that the line that says what an answer costs stays clear.
+ * the scrim is no way out: only an answer ends it, and Escape is a refusal. It gives the focus back to nothing: the
+ * page hands it to "Cookie settings" ({@link useNoticeFocus}). It stands under the sample bar ({@link useDialogPlace}),
+ * so that the line that says what an answer costs stays clear.
  *
  * @param props - The notice's state and dispatcher.
  * @returns The dialog, open while the first layer shows; it fades out when it is answered and is taken from the page
@@ -69,8 +70,8 @@ function DeclineAcceptDialog({ consent }: NoticeProps): ReactElement {
           className={DIALOG_POPUP_CLASS}
           data-covers-by-design="the variant is the cookie notice as a modal, and its open card lies over the page it asks about"
           data-specimen-overlay=""
-          // The dialog is the first layer and has no opener: its answer hands the focus to "Cookie settings", not the body
-          finalFocus={consent.settingsRef}
+          // An answer ends the notice, and the page hands the focus to "Cookie settings" in the commit of the answer
+          finalFocus={false}
           initialFocus={() =>
             // Focus goes to the refusal, the answer that stores nothing, and not to the first link
             popupRef.current?.querySelector<HTMLElement>(
