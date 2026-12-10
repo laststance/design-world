@@ -6,6 +6,8 @@ import { AppScreen } from '../shared/AppScreen.tsx'
 import { BodyRow } from './BodyRow.tsx'
 import {
   BODY_CLASS,
+  EDGE_ANCHOR_CLASS,
+  EDGE_FADE_CLASS,
   HEADER_GROUP_CLASS,
   SCROLLER_CLASS,
 } from './class-names.ts'
@@ -46,8 +48,9 @@ const EMPTY_BODY_HEIGHT_PX = 176
  * box), Enter saves, Escape cancels, and a value that is not allowed shows an error on the cell. The columns sort from
  * their headers, resize by a dragged handle or by Shift and the side arrows, hide and show from a list, and the first
  * stays pinned while the rest scroll sideways. Rows are selected with check boxes, with Shift for a range. Only the rows
- * near the screen are drawn, so that the scroll stays smooth, and the header stays in place. A finger taps a cell to
- * focus it and double taps to edit it. A key under the grid names every state.
+ * near the screen are drawn, so that the scroll stays smooth, and the header stays in place. The right edge fades while
+ * columns lie past it. A finger taps a cell to focus it and double taps to edit it. A key under the grid names every
+ * state.
  *
  * Loaded through the specimen registry by the specimen host, on the specimen page of `data-grid--editable-records`. The
  * state a specimen starts in makes no difference to the grid, so it takes no props.
@@ -135,6 +138,16 @@ export default function EditableRecords(): ReactElement {
             role="rowgroup"
             style={{ width: totalWidthPx }}
           >
+            {/* The fade at the right edge, while columns lie past it: it sticks there with the header, as tall as the
+                scroller shows */}
+            <span aria-hidden="true" className={EDGE_ANCHOR_CLASS}>
+              <span
+                className={EDGE_FADE_CLASS}
+                data-edge-fade=""
+                data-shown={viewport.hasMoreRight ? '' : undefined}
+                style={{ height: viewport.heightPx }}
+              />
+            </span>
             <HeaderRow
               columns={columns}
               isFirstPinned={state.isFirstPinned}

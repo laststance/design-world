@@ -97,7 +97,7 @@ export function QueryLine({
             onLeave()
           }
         }}
-        placeholder='design system "focus ring" (button OR link) -modal from:@ana since:2026-01-01'
+        placeholder='e.g. empty state "tab order" (menu OR tooltip) -draft from:@dee'
         ref={fieldRef}
         rows={3}
         spellCheck={false}

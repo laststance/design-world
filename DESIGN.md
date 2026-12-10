@@ -977,8 +977,15 @@ What a specimen's rows, headings and introductions do when the window is narrow 
   drawn under 0.85 of its size: a specimen's 13px text (the floor, "Specimens: feedback, motion and states") is drawn at 11px at the least. The scale follows the window.
 - The still shows first, and the whole pattern is in it at every screen, never cropped: the one at the variant's
   window, or the one taken at a phone's stage (342 by 576) on a screen under 663px. The running specimen replaces it
-  once its frame reports ready (fading in over 200ms where motion is welcome). After 8 seconds without a ready frame:
-  "Could not load", "Try again", "Open in a new tab"; only the time the stage is on the reader's screen counts, all of
+  once its frame reports ready, fading in over 200ms where motion is welcome. **Two copies of the specimen never stand
+  over each other.** In the scaled layout the still is the running specimen's own picture, so the specimen fades in over
+  it and the still goes once the fade is over. Where the specimen lays out at the stage's own width (unscaled), the
+  still is another layout at another scale: the window's picture drawn smaller, or a phone's that another engine wraps
+  otherwise. There it goes the moment the frame is ready, and the specimen fades in over the view's ground (the review
+  of #564, `pr564-mi-105`: at 768px the data grid's and the drawer's small desktop still lay under their larger running
+  specimen for 300ms in three engines, and at 390px WebKit and Firefox doubled the words of the Chromium still).
+  `tests/site/stage.spec.ts` films the arrival on its own timeline at 390, 768 and 1280px. After 8 seconds without a
+  ready frame: "Could not load", "Try again", "Open in a new tab"; only the time the stage is on the reader's screen counts, all of
   it together, so a tab opened in the background or a page opened further down never gives up, and a reader who looks
   away and back does not wait again. A button that goes once it is pressed ("Play", "Try again") leaves focus on the
   stage's view. For a
@@ -1065,6 +1072,14 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   chart's segments), never a literal beside a computed swatch. Proof: `specimens/inline-validation/named-states.test.tsx`
   (each sample's dots against its length rule) and `specimens/donut-chart/PaletteDonut.test.tsx` (the Auto row's words,
   its swatches and the named row's, in the menu and in the key).
+- **A placeholder is a hint that the field is empty, never a value** (the review of #548, `pr548-wd-101`). It never
+  shows, as it stands, a value that the specimen itself writes into that field (its example, a preset, the value it
+  starts with): once a change empties the field, the grey words read as that value kept. The property filter's fields
+  showed the example query's own words ("design system", "@ana", and the whole line in the empty query line), so a
+  field the query line emptied seemed to keep the old query beside the new one. A hint that names an example follows
+  "e.g." (the placeholder entry's Filled sample holds "Spring launch" under the hint "e.g. Spring launch"). Proof:
+  `specimens/property-filter/search-state.test.ts` (each hint follows "e.g." and holds no word of the example line) and
+  `tests/site/advanced-search.spec.ts` (the hints of the fields the query line empties, and of the empty line).
 - **A number in a specimen's words that names a measure of the specimen** (a width, a count) equals the measured one;
   where the window changes the measure, the words change with it, in real text and never a character.
 - **A set of N equal items stands in a count of columns that divides N** (four contrast pairs: one row, two by two, or one
@@ -3150,6 +3165,13 @@ antialiased`, `-moz-osx-font-smoothing: grayscale`), breaks a heading in balance
   area. A box whose subject is the lack of a sign (a bar that is hidden, shown beside the box that gives the cue) says so,
   `data-no-scroll-cue="<why, in 20 characters or more>"`. Test: `tests/site/specimen-scroll-cues.spec.ts` opens every specimen page as a
   phone at 342 and 390px and reads every scroll area (`tests/site/scroll-cues.ts`), proved on a page that is wrong in one way each.
+  A table whose width follows the window does not count on a column the edge happens to cut: at one width the edge falls
+  between two columns, and at another it cuts a column through the blank end of its short values, so that nothing looks
+  cut. It fades its edge while more lies past it, and the fade is gone at the end; a column the keyboard brings in from
+  that edge stops clear of the fade (the review of #564, `pr564-dr-103`: in the stage's 1024px window the edge cut the
+  data grid's Shelf column after its heading and its values, "A-01", and Note lay behind it, in three engines). Test:
+  `tests/site/data-grid.spec.ts` reads the fade at 1024px and at 390px, at rest, scrolled to the end and with a cell
+  brought in by the keyboard.
 - **A specimen's own sentences and labels write the straight marks** (the visual scan of production, finding
   `v1-scan-S04-14`, and v1 review `v1-dr-8`). `DW3102` judges the pages and the variants' files and `site-marks.test.ts` the chrome's code, and a
   specimen is none of them: 45 files wrote "No results for “invoce”", "window’s title bar", "Archive project “Brand

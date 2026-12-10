@@ -5,6 +5,7 @@
  * lives here as plain numbers, tested without a browser.
  */
 import {
+  EDGE_FADE_WIDTH_PX,
   HEADER_HEIGHT_PX,
   OVERSCAN_ROWS,
   ROW_HEIGHT_PX,
@@ -119,17 +120,21 @@ interface ColumnPlace {
   readonly viewportWidth: number
   /** How wide the pinned columns are together: what lies over the left edge of the scroller. */
   readonly pinnedWidth: number
+  /** How wide everything the scroller holds is: it scrolls no further than its end. */
+  readonly contentWidth: number
 }
 
 /**
- * Tells how far to scroll sideways so that a column is whole on screen beside the pinned ones.
+ * Tells how far to scroll sideways so that a column is whole on screen beside the pinned ones, and clear of the fade at
+ * the right edge ({@link EDGE_FADE_WIDTH_PX}) while more lies past it. At the end of the grid there is no fade, so the
+ * last column stops at the edge.
  *
  * @param place - Where the column and the scroller stand.
  * @returns The scroll position that shows the column; the one it has when the column is on screen already.
  *
  * @example
  * ```ts
- * scrollLeftToReveal({ left: 1000, width: 100, isPinned: false, scrollLeft: 0, viewportWidth: 800, pinnedWidth: 268 }) // => 300
+ * scrollLeftToReveal({ left: 1000, width: 100, isPinned: false, scrollLeft: 0, viewportWidth: 800, pinnedWidth: 268, contentWidth: 1226 }) // => 340
  * ```
  */
 export function scrollLeftToReveal(place: ColumnPlace): number {
@@ -141,11 +146,51 @@ export function scrollLeftToReveal(place: ColumnPlace): number {
   if (place.left < place.scrollLeft + place.pinnedWidth) {
     return Math.max(place.left - place.pinnedWidth, 0)
   }
-  // A column past the right edge scrolls left until its right edge meets the scroller's
-  if (place.left + place.width > place.scrollLeft + place.viewportWidth) {
-    return place.left + place.width - place.viewportWidth
+  // A column past the right edge, or under its fade, scrolls left until its right edge stands clear of the fade, and no
+  // further than the end of the grid
+  if (
+    place.left + place.width >
+    place.scrollLeft + place.viewportWidth - EDGE_FADE_WIDTH_PX
+  ) {
+    return Math.max(
+      Math.min(
+        place.left + place.width + EDGE_FADE_WIDTH_PX - place.viewportWidth,
+        place.contentWidth - place.viewportWidth,
+      ),
+      0,
+    )
   }
   return place.scrollLeft
+}
+
+/** What {@link hasMoreToTheRight} needs to know of the scroller: its scroll and its two widths. */
+interface SideScroll {
+  /** How far the scroller is scrolled sideways. */
+  readonly scrollLeft: number
+  /** The width the scroller shows, without its border and its scroll bar. */
+  readonly clientWidth: number
+  /** The width of everything it holds. */
+  readonly scrollWidth: number
+}
+
+/**
+ * Tells whether columns lie past the scroller's right edge, so that the grid fades that edge (`DESIGN.md`, "A scroll area
+ * shows that more lies beyond its edge"): a column that ends flush with the edge says nothing of the ones behind it. A
+ * browser may scroll by a fraction of a pixel short of the end, so less than one pixel more is none.
+ *
+ * {@link useGridScroll} asks it at every scroll and every change of the scroller's width or of the columns'.
+ *
+ * @param scroll - The scroller's scroll and widths.
+ * @returns Whether more of the grid lies to the right of what it shows.
+ *
+ * @example
+ * ```ts
+ * hasMoreToTheRight({ scrollLeft: 0, clientWidth: 918, scrollWidth: 1226 }) // => true
+ * hasMoreToTheRight({ scrollLeft: 308, clientWidth: 918, scrollWidth: 1226 }) // => false
+ * ```
+ */
+export function hasMoreToTheRight(scroll: SideScroll): boolean {
+  return scroll.scrollLeft + scroll.clientWidth < scroll.scrollWidth - 1
 }
 
 /**

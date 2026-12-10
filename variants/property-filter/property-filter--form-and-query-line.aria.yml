@@ -5,7 +5,7 @@
     - heading "Query line" [level=2]
     - button "Try an example"
     - textbox "Query line":
-      - /placeholder: design system "focus ring" (button OR link) -modal from:@ana since:2026-01-01
+      - /placeholder: e.g. empty state "tab order" (menu OR tooltip) -draft from:@dee
       - text: design system "focus ring" (button OR link) -modal from:@ana since:2026-01-01
     - paragraph: "Edit the line and the form follows. Words are all needed, a quoted phrase is kept whole, (a OR b) wants one of them, -word leaves a word out, #tag, @name, from:@name, to:@name, lang:en, min-replies:5, min-likes:20, min-shares:3, since:2026-01-01 and until:2026-06-30 are the rest."
   - region "Applied filters":
@@ -43,27 +43,27 @@
       - heading "Words and tags" [level=3]
       - text: All of these words
       - textbox "All of these words":
-        - /placeholder: design system
+        - /placeholder: e.g. empty state
         - text: design system
       - paragraph: Every word must be in the post.
       - text: This exact phrase
       - textbox "This exact phrase":
-        - /placeholder: focus ring
+        - /placeholder: e.g. tab order
         - text: focus ring
       - paragraph: The words in this order, side by side.
       - text: Any of these words
       - textbox "Any of these words":
-        - /placeholder: button link
+        - /placeholder: e.g. menu tooltip
         - text: button link
       - paragraph: At least one of them must be in the post.
       - text: None of these words
       - textbox "None of these words":
-        - /placeholder: modal
+        - /placeholder: e.g. draft
         - text: modal
       - paragraph: A post with one of them is left out.
       - text: These tags
       - textbox "These tags":
-        - /placeholder: "#a11y"
+        - /placeholder: "e.g. #motion"
       - paragraph: A post must carry every tag.
       - text: Language
       - combobox "Language":
@@ -76,16 +76,16 @@
       - heading "Accounts" [level=3]
       - text: From this account
       - textbox "From this account":
-        - /placeholder: "@ana"
+        - /placeholder: e.g. @dee
         - text: "@ana"
       - paragraph: The account that wrote the post.
       - text: To this account
       - textbox "To this account":
-        - /placeholder: "@bo"
+        - /placeholder: e.g. @eli
       - paragraph: The account the post replies to.
       - text: Mentioning this account
       - textbox "Mentioning this account":
-        - /placeholder: "@cy"
+        - /placeholder: e.g. @fay
       - paragraph: An account the post names.
     - region "Minimum counts":
       - heading "Minimum counts" [level=3]
@@ -164,7 +164,7 @@
     - list:
       - listitem:
         - heading "Rest" [level=3]
-        - paragraph: A field with nothing in it shows its example in grey. With every field empty the results rest and say how to start.
+        - paragraph: A field with nothing in it shows a hint in grey, an example after "e.g.", so that it never reads as a value. With every field empty the results rest and say how to start.
       - listitem:
         - heading "Hover" [level=3]
         - paragraph: "The pointer is over a field: its border gets brighter. A touch screen has no hover."

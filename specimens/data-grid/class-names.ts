@@ -42,6 +42,22 @@ export const COLUMN_CHOICE_CLASS =
 export const SCROLLER_CLASS =
   'relative h-[26rem] max-w-full touch-manipulation overflow-auto border border-white/15 bg-neutral-950'
 
+/**
+ * The anchor of the fade at the scroller's right edge: a box of no size at the far end of the header, which sticks to the
+ * scroller's right edge while the columns scroll under it, and to its top with the header, so that the fade stands inside
+ * the scroll bar and over every row. It is a picture: it takes no press, and no screen reader reads it.
+ */
+export const EDGE_ANCHOR_CLASS =
+  'pointer-events-none sticky right-0 z-40 ml-auto block size-0'
+
+/**
+ * The fade at the scroller's right edge while columns lie past it (`DESIGN.md`, "A scroll area shows that more lies beyond
+ * its edge"): 40 px that go into the grid's ground, over the header and the rows, as tall as the scroller shows (the height
+ * is inline). It is gone at the end of the grid, and eases in and out where motion is welcome.
+ */
+export const EDGE_FADE_CLASS =
+  'pointer-events-none absolute top-0 right-0 w-10 bg-linear-to-l from-neutral-950 to-transparent opacity-0 data-shown:opacity-100 motion-safe:transition-opacity motion-safe:duration-150'
+
 /** The header: it sticks to the top of the scroller while the rows scroll under it. */
 export const HEADER_GROUP_CLASS =
   'sticky top-0 z-20 border-b border-white/20 bg-neutral-900'
