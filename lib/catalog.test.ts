@@ -1781,10 +1781,12 @@ test("reads the still and the accessibility tree committed beside Overlay's file
   )
 
   // Assert
+  // The overlay drawer arrives closed (#525): its tree is the list of files, and the drawer is one press away
   expect([
     overlay?.hasStill,
-    overlay?.accessibilityTree?.startsWith('- dialog "Release notes":\n'),
-  ]).toEqual([true, true])
+    overlay?.accessibilityTree?.startsWith('- main:\n  - region "Files":\n'),
+    overlay?.accessibilityTree?.includes('- button "Release notes"'),
+  ]).toEqual([true, true, true])
 })
 
 test("reads a still's bytes as a PNG file", () => {

@@ -1636,35 +1636,6 @@ const RING_PROPERTY = /^(?:outline|outline-style|outline-width|box-shadow)$/u
 const NO_RING_VALUE = /^(?:none|0|0px|hidden)$/u
 
 /**
- * Splits a selector list at its commas, leaving the commas inside brackets (`:is(.a, .b)`) where they are.
- *
- * @param list - A rule's selector list.
- * @returns Each selector, trimmed.
- *
- * @example
- * ```ts
- * selectorsOf('.a:is(.b, .c), .d') // => ['.a:is(.b, .c)', '.d']
- * ```
- */
-function selectorsOf(list: string): string[] {
-  const selectors: string[] = []
-  let depth = 0
-  let start = 0
-  // Each character, counting the brackets it stands in
-  for (let index = 0; index < list.length; index += 1) {
-    const character = list.charAt(index)
-    depth += character === '(' ? 1 : 0
-    depth -= character === ')' ? 1 : 0
-    // A comma outside every bracket ends a selector
-    if (character === ',' && depth === 0) {
-      selectors.push(list.slice(start, index).trim())
-      start = index + 1
-    }
-  }
-  return [...selectors, list.slice(start).trim()]
-}
-
-/**
  * Gives the compound of a selector that names the element the rule styles: the part after its last combinator (a
  * space, `>`, `+` or `~`) outside every bracket.
  *
