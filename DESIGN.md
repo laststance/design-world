@@ -924,7 +924,7 @@ characters (`DW1112`).
   and it moved below the first screen so that the stage starts at 560px or above on a 390 by 844 phone for every entry,
   whatever the length of the facts ("The first screen", `entry-layout.spec.ts`); the audit of version 1 kept that
   place. What it lost was filled instead: 51 entries had no near entry (#489) and 17 named four or five (#638), and
-  `content/atlas/near-entries.test.ts` fails on an entry with none or with more than three. A near entry is the one a
+  `lib/near-entries.test.ts` fails on an entry with none or with more than three. A near entry is the one a
   reader most likely takes for this one (a sibling of the area, a part, the thing it is mixed up with, a name that
   sounds alike); a looser neighbour stands in the entry's own text, not in the list. Its difference says first what the
   near thing is, then what this one is.

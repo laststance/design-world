@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 
-import { loadCatalog } from '../../lib/catalog.ts'
+import { loadCatalog } from './catalog.ts'
 
 // A card: protects = every entry page has its "Not the same as" under the first screen, one to three rows long
 // (DESIGN.md, "The entry page"); fails_when = an entry is written with `notTheSameAs: []`, as 51 were before #489, or
