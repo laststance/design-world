@@ -174,13 +174,14 @@
   content: '';
 }
 
-/* What the dialog says in place of a list (the "…" of a word typed while the index is on its way, a failed load) stands
-   in the middle of the panel, not under an empty list. */
+/* What the dialog says in place of a list (the words of a search that is on its way) stands in the middle of the panel,
+   not under an empty list. The line is a status that stays in the page, so that a screen reader hears its words when
+   they come; empty, it takes no room. */
 [data-blume-search-results]:empty {
   display: none;
 }
 
-[data-blume-search-message]:not([hidden]) {
+[data-blume-search-message]:not(:empty) {
   display: grid;
   flex: 1;
   place-content: center;

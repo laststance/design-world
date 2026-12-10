@@ -317,12 +317,25 @@ patch of Blume in `scripts/patches/` that gives it a slot for each of the last t
 field is named by the words it shows, "Search or describe a UI" (`SEARCH_PROMPT` of `lib/site.ts`, "The frame").
 
 - **Words.** The dialog names itself "Search Design World" and asks "Search or describe a UI"; Blume's words for
-  documentation ("Search docs", "Search documentation…", "Popular") are not heard. Before a word is typed it lists the
-  areas that have an entry, under "Browse by area", and nothing else: it links to no area with nothing published
-  (`isLive`, through `liveAreas`). That list needs no index, so it stands in the frame the dialog opens in: the first
-  open is never a blank panel while the client and the index arrive (350ms on a fast line, 2.8s on Slow 4G), and only a
-  word typed meanwhile waits for them (Blume's "…" line stands in its place). A page that sits in no group of the page
-  tree is filed under "About", the site's own section: no filter chip says "Docs".
+  documentation ("Search docs", "Search documentation…", "Popular") are not heard. Before a word is typed it offers
+  three example descriptions under "Try a description" (a press, or Enter, asks one in the field; each puts its entry
+  first: Drawer, Toast, Breadcrumbs), then lists the areas that have an entry, under "Browse by area", and nothing else:
+  it links to no area with nothing published (`isLive`, through `liveAreas`), and with no entry it offers no example.
+  Those lists need no index, so they stand in the frame the dialog opens in: the first open is never a blank panel while
+  the client and the index arrive (350ms on a fast line, 2.8s on Slow 4G, about 14s at 500 kbit/s), and only a word
+  typed meanwhile waits for them. In its place the dialog says "Loading the search… On a slow connection this can take
+  some seconds." in a status that is in the page before it has words, so that a screen reader hears them (#536). The
+  client and the index start on their way when the search button takes the hover or the focus, so most readers never
+  see the wait; the meaning layer still waits for the dialog to open ("Meaning"). A page that sits in no group of the
+  page tree is filed under "About", the site's own section: no filter chip says "Docs".
+- **The end of every list.** Every list of results, whatever its length, ends with a row "Browse the areas of the Atlas"
+  that opens the Atlas index (`/atlas`), for a reader whose thing is not in the list (design review D7; its words name
+  what it opens, MISS-W1). It is a row of the list, which the arrows and Tab reach as any other; with no area published
+  it is not drawn.
+- **A search that cannot answer** (its client or index does not load, or the search rejects) puts a panel in the place of
+  the results: "Search is not available right now.", a "Try again" pill that loads the search once more and answers the
+  field, and a pill "Browse the areas of the Atlas" (design review D22). Blume's "Something went wrong. Please try
+  again." is not heard. It is a status, as the miss state is.
 - **Ground.** The dialog is a panel: the second surface (`--s2`), the panel's corners (`--r-panel`) and no blur. The
   row the keys or the pointer are on is the fourth surface (`--s4`), a key cap the third (`--s3`). What lies behind is
   dimmed by black (`--bg`) at 0.72 where a mouse is the pointer and the window is 64rem wide or more: a laptop's page
@@ -448,6 +461,11 @@ field is named by the words it shows, "Search or describe a UI" (`SEARCH_PROMPT`
   fences it stands only where the text goes on in the middle of a sentence: none after a full stop or before a line, and
   none before a sentence's first word. The count in a filter chip is `--fg-3` on an unselected chip and the chip's own black on the selected
   one, with no opacity: Blume's count, the chip's grey at 0.6 of its strength, was 4.05:1.
+- **A row's line.** The design review agreed that a result shows the entry's definition (D15). A row shows instead the
+  line of the entry that holds the match, with the match marked ("Excerpt"), and the preview opens on the definition:
+  a description asks in words the definition rarely holds, so its line is the row's reason for being in the list, and a
+  row of definitions would read alike for near entries (a drawer and a sheet, a toast and a snackbar) while their lines
+  tell them apart. Below 48rem, where no preview stands, the entry's page opens on its definition.
 - **Excerpt.** The excerpt under a result's title is cut from one part of the entry: the first line of the page's plain text
   that holds the match and says something about the thing (its definition, a near entry, its used-for text, a variant's
   line), and not the line of its other names ("Also called: …"), a credit or a citation ("… Look for: …") unless only such
@@ -500,6 +518,10 @@ field is named by the words it shows, "Search or describe a UI" (`SEARCH_PROMPT`
   arrows choose a row while the focus stays in the field; the Tab key then takes the focus to a row of the list, and
   that row becomes the current one, so that the ring never stands on one row with the fill and the pane on another
   (the review's `pr350-wd-102`: the ring on the first row and the fill on the third).
+- **A key acts on the control that has the focus.** Enter opens the current row only from the field or a row of the
+  list; on any other control of the dialog (a filter chip, an area or a pill of the miss state) Enter is that control's
+  own, as Space is. Enter on a chip chooses its area and the page stays; it opened the last row the Tab key had passed
+  and left the page (#639, the review's `pr610-wd-103`).
 - **Typing.** A typed query is answered once the field has rested for 150ms, and an emptied field at once: the word
   being typed matches by its first letters, so a list that follows every key flashes entries that have nothing to do
   with the question (the first row changed 17 times in 43 keys). Enter and the arrows wait for the answer to the words
@@ -523,7 +545,11 @@ field is named by the words it shows, "Search or describe a UI" (`SEARCH_PROMPT`
   4, 3, 3 and 3 where four fit, 3, 3, 3, 2 and 2 where three do, and a card that has a row of its own, with two to a
   row, takes the whole row, as the "Page not found" page's odd pill does); the widths of the panel that change the
   count are 27, 40 and 53.5rem of its own width (a container query), and a phone has one column. With no area published the advice reads "Try other
-  words." and neither the label nor a list stands. It is a status, so a screen reader hears it. None of the three keys
+  words." and neither the label nor a list stands. Under the advice one sentence names the areas that are not open yet,
+  in words and never as links ("The Systems area is not open yet."; design review D16), and none stands once every area
+  is open. When a word of five letters or more matches no page and lies one or two edits from a word of an entry's
+  name, a pill offers the nearest names ("Did you mean "accordion"?"), which a press asks in the field (#532); it is a
+  control of its own, never a link inside the advice. It is a status, so a screen reader hears it. None of the three keys
   of the strip of hints does anything there (the arrows and Enter belong to the list of results, "Preview" to the pane),
   so the strip and its row are not drawn.
 - **Touch.** On a device with a touch screen (`any-pointer: coarse`) every control of the dialog is a 44px target: the
@@ -542,7 +568,12 @@ field is named by the words it shows, "Search or describe a UI" (`SEARCH_PROMPT`
   whose start fade shows once a wheel has moved it and not at rest, each chip that Tab and Shift+Tab reach whole with its
   ring clear of the fades, and no Tab stop on the row itself), the
   whole rows of the list above its fade at 1280 by 800 (six), and that the dialog stays inside the window at four
-  sizes; and it reads every row's excerpt against the page's text, so that none runs two parts together.
+  sizes; and it reads every row's excerpt against the page's text, so that none runs two parts together. It holds the
+  states of the design review: the three examples before typing (each puts its entry first), the link that ends every
+  list, the sentence of the areas not open yet, the failure state with "Try again" (the index aborted, then mended),
+  the words while the search loads (the index held back) and the fetch of the index on the hover or the focus of the
+  search button with no meaning file before the dialog opens, a row's marked line, and Enter on a chip that chooses
+  its area and leaves the page where it is.
   `lib/blume-search.test.ts` holds the rules of the marks, the windows, the excerpt and the preview,
   `scripts/blume-search-patch.test.ts` what the patch gives the dialog, `components/area-tiles.test.ts` the rows of the
   miss state's areas, and `search-dialog-style.test.ts` what the dialog's style sheet holds, tokens included.

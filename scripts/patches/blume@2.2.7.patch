@@ -727,10 +727,10 @@ index f82d4b4434b0c405de38a0fa8c196df787fd3340..6d9fe9c8a6c604391a8d54cb8a69e671
  </style>
  
 diff --git a/src/components/layout/Search.astro b/src/components/layout/Search.astro
-index a95c8951b0a961b6f23750ce7c8ef578298c499d..fda8955665c716861bee74b03df429440784db26 100644
+index a95c8951b0a961b6f23750ce7c8ef578298c499d..9a8fd45c97f01f2a2c60c9c4d108c37b8135ae5f 100644
 --- a/src/components/layout/Search.astro
 +++ b/src/components/layout/Search.astro
-@@ -138,27 +138,15 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -138,12 +138,36 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
          type="search"
        />
        <kbd class={`${kbd} text-[0.7rem]`}>Esc</kbd>
@@ -743,49 +743,58 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..fda8955665c716861bee74b03df42944
        data-blume-search-grid
      >
        <div class="flex min-h-0 flex-col md:border-border md:border-e">
--        {/* The cap shows two full rows of pills plus most of a third as the
--            scroll cue: pills are 26px (PILL_BASE below: text-xs, py-1, 1px
--            border — change that string and this cap together) on a 32px pitch
--            (gap-1.5) below the row's py-2, so their tops sit at 8, 40 and 72
--            inside the 91px scrollport 5.75rem leaves after border-b — the
--            third row shows 19px of its pills, a recognizable cut rather than
--            a sliver of rounded caps. Pills never wrap (whitespace-nowrap), so
--            the arithmetic holds for long section labels; one wider than the
--            column is clipped rather than growing a horizontal bar. */}
--        <div
--          class="flex max-h-[5.75rem] flex-wrap gap-1.5 overflow-x-hidden overflow-y-auto overscroll-contain border-border border-b px-3 py-2 scrollbar-thin scrollbar-thumb-border scrollbar-track-transparent"
--          data-blume-search-filters
--          hidden
--        >
--        </div>
-         <div
-           aria-label={s.label}
-           class="min-h-0 flex-1 scrollbar-thin scrollbar-thumb-border scrollbar-track-transparent overflow-y-auto p-2"
-@@ -173,6 +161,23 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
-           hidden
-         >
-         </p>
-+        {/* The chips stand under the list, not over it, so that the first key
-+            typed leaves the list where it was. */}
-+        {/* The cap shows two full rows of pills plus most of a third as the
-+            scroll cue: pills are 26px (PILL_BASE below: text-xs, py-1, 1px
-+            border — change that string and this cap together) on a 32px pitch
-+            (gap-1.5) below the row's py-2, so their tops sit at 8, 40 and 72
-+            inside the 91px scrollport 5.75rem leaves after border-b — the
-+            third row shows 19px of its pills, a recognizable cut rather than
-+            a sliver of rounded caps. Pills never wrap (whitespace-nowrap), so
-+            the arithmetic holds for long section labels; one wider than the
-+            column is clipped rather than growing a horizontal bar. */}
 +        <div
-+          class="flex max-h-[5.75rem] flex-wrap gap-1.5 overflow-x-hidden overflow-y-auto overscroll-contain border-border border-t px-3 py-2 scrollbar-thin scrollbar-thumb-border scrollbar-track-transparent"
-+          data-blume-search-filters
-+          hidden
++          aria-label={s.label}
++          class="min-h-0 flex-1 scrollbar-thin scrollbar-thumb-border scrollbar-track-transparent overflow-y-auto p-2"
++          data-blume-search-results
++          id="blume-search-listbox"
++          role="listbox"
 +        >
 +        </div>
++        {/* A status that is always in the page, empty while it has nothing to
++            say, so that a screen reader hears what it comes to say (the words
++            while the search loads, a miss with no site panel): a region shown
++            in the same step as its words is often not heard. */}
++        <p
++          aria-live="polite"
++          class="m-0 px-4 text-center text-muted-foreground text-sm"
++          data-blume-search-message
++          role="status"
++        >
++        </p>
++        {/* The chips stand under the list, not over it, so that the first key
++            typed leaves the list where it was. */}
+         {/* The cap shows two full rows of pills plus most of a third as the
+             scroll cue: pills are 26px (PILL_BASE below: text-xs, py-1, 1px
+             border — change that string and this cap together) on a 32px pitch
+@@ -154,25 +178,11 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+             the arithmetic holds for long section labels; one wider than the
+             column is clipped rather than growing a horizontal bar. */}
+         <div
+-          class="flex max-h-[5.75rem] flex-wrap gap-1.5 overflow-x-hidden overflow-y-auto overscroll-contain border-border border-b px-3 py-2 scrollbar-thin scrollbar-thumb-border scrollbar-track-transparent"
++          class="flex max-h-[5.75rem] flex-wrap gap-1.5 overflow-x-hidden overflow-y-auto overscroll-contain border-border border-t px-3 py-2 scrollbar-thin scrollbar-thumb-border scrollbar-track-transparent"
+           data-blume-search-filters
+           hidden
+         >
+         </div>
+-        <div
+-          aria-label={s.label}
+-          class="min-h-0 flex-1 scrollbar-thin scrollbar-thumb-border scrollbar-track-transparent overflow-y-auto p-2"
+-          data-blume-search-results
+-          id="blume-search-listbox"
+-          role="listbox"
+-        >
+-        </div>
+-        <p
+-          class="m-0 px-4 py-6 text-center text-muted-foreground text-sm"
+-          data-blume-search-message
+-          hidden
+-        >
+-        </p>
        </div>
        <div
          class="hidden min-h-0 scrollbar-thin scrollbar-thumb-border scrollbar-track-transparent overflow-y-auto p-5 md:block"
-@@ -180,6 +185,19 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -180,6 +190,19 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
        >
        </div>
      </div>
@@ -805,7 +814,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..fda8955665c716861bee74b03df42944
      <div
        class="flex items-center justify-between gap-3 border-border border-t px-3 py-2 text-muted-foreground text-xs"
      >
-@@ -211,7 +229,7 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -211,7 +234,7 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
            <span />
          )
        }
@@ -814,7 +823,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..fda8955665c716861bee74b03df42944
          <span class="flex items-center gap-1">
            <kbd class={`${kbd} text-[0.65rem]`}>↑</kbd>
            <kbd class={`${kbd} text-[0.65rem]`}>↓</kbd>
-@@ -249,7 +267,7 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -249,13 +272,15 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
      import { track } from "./analytics-client.ts";
      import { createSearchTracker } from "./search/analytics.ts";
      import type { SearchTracker } from "./search/analytics.ts";
@@ -823,9 +832,35 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..fda8955665c716861bee74b03df42944
      import type { SearchFn, SearchHit } from "./search/types.ts";
  
      interface Selectable {
-@@ -268,6 +286,15 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+       el: HTMLElement;
+       hit?: SearchHit;
+-      kind: "ask" | "link";
++      /** "example": a description the site offers before typing, which a press asks (`query`). */
++      kind: "ask" | "example" | "link";
++      query?: string;
+       url?: string;
      }
  
+@@ -267,7 +292,32 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+       label: string;
+     }
+ 
++    /**
++     * What a site gives the dialog in the element marked `data-blume-search-site` (JSON), all of it optional: the
++     * words it says while the search loads, descriptions a reader can try before typing (under their label), and a
++     * link that ends every list of results.
++     */
++    interface SiteParts {
++      loading?: string;
++      examplesLabel?: string;
++      examples?: string[];
++      browse?: { label: string; href: string } | null;
++    }
++
++    // What the dialog tells the window when it opens: the search client fetches the meaning layer from then on, and
++    // not when it was made early, as the search button took the hover or the focus (search/orama.ts).
++    const SEARCH_OPENED_EVENT = "blume:search-opened";
++
      const GRID_COLS = "md:grid-cols-[22rem_minmax(0,1fr)]";
 +    // How long the field rests before a typed query is answered. The word
 +    // still being typed matches by its first letters, so a list that follows
@@ -839,7 +874,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..fda8955665c716861bee74b03df42944
      const ROW_CLASS =
        "flex w-full cursor-pointer items-start gap-2.5 rounded-blume border border-transparent px-2.5 py-2 text-start text-inherit transition-colors hover:no-underline";
      // A transparent border sits on every row so selecting one only recolors it
-@@ -333,6 +360,7 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -333,6 +383,7 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
        results!: HTMLElement;
        message!: HTMLElement;
        preview!: HTMLElement;
@@ -847,7 +882,14 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..fda8955665c716861bee74b03df42944
        searchFn: SearchFn | null = null;
        /** Records settled queries and picked results (search/analytics.ts). */
        tracker!: SearchTracker;
-@@ -348,6 +376,30 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -342,12 +393,37 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+       loading = false;
+       assistantEnabled = false;
+       popular: PopularPage[] = [];
++      site: SiteParts = {};
+       selectables: Selectable[] = [];
+       selectedIndex = -1;
+       activeSection: string | null = null;
        /** The section pill for `activeSection` in the current filter row. */
        activePill: HTMLElement | undefined;
        renderGeneration = 0;
@@ -878,7 +920,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..fda8955665c716861bee74b03df42944
        /** Monotonic id source for option rows (aria-activedescendant). */
        optionSeq = 0;
        previewOn = true;
-@@ -370,6 +422,28 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -370,6 +446,28 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
        version = "";
        allVersions = false;
  
@@ -907,7 +949,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..fda8955665c716861bee74b03df42944
        // Document-level, so it outlives this element unless removed: each
        // client-router swap rebuilds the header (and this element with it), and
        // an orphaned copy would keep toggling a dialog that is no longer in the
-@@ -428,6 +502,7 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -428,6 +526,7 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
          this.results = this.querySelector("[data-blume-search-results]")!;
          this.message = this.querySelector("[data-blume-search-message]")!;
          this.preview = this.querySelector("[data-blume-search-preview]")!;
@@ -915,8 +957,51 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..fda8955665c716861bee74b03df42944
          this.assistantEnabled = this.hasAttribute("data-ask");
          // `search.analytics.queries: false` keeps query text off providers.
          this.tracker = createSearchTracker(track, {
-@@ -505,14 +580,51 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -442,6 +541,31 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+         } catch {
+           this.popular = [];
+         }
++        // What the site gives the dialog through its slots; none leaves Blume's own behaviour
++        try {
++          this.site = JSON.parse(
++            this.querySelector("[data-blume-search-site]")?.textContent || "{}"
++          );
++        } catch {
++          this.site = {};
++        }
++        // The failure state's control loads the search again
++        this.querySelector("[data-blume-search-retry]")?.addEventListener(
++          "click",
++          () => void this.retry()
++        );
++        // A misspelled query's suggestion asks itself when pressed
++        const suggestion = this.querySelector<HTMLElement>(
++          "[data-blume-search-miss-suggestion]"
++        );
++        suggestion?.addEventListener("click", () => {
++          // Only a suggestion the last miss wrote is asked
++          if (suggestion.dataset.query) {
++            this.input.value = suggestion.dataset.query;
++            this.input.focus();
++            this.render();
++          }
++        });
+ 
+         this.previewOn = readStorage("blume-search-preview") !== "0";
+         this.applyPreviewState();
+@@ -503,16 +627,62 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+           "click",
+           () => this.open()
          );
++        // The client and the index start on their way as the search button takes the hover or the focus, so that most
++        // readers never see the wait when they press it. A failure here is no reader's yet: the open tries again.
++        for (const type of ["pointerenter", "focus"]) {
++          trigger?.addEventListener(
++            type,
++            () => void loadSearchClient().catch(() => undefined),
++            { once: true }
++          );
++        }
  
          document.addEventListener("keydown", this.#onDocumentKeydown);
 +        document.addEventListener("pointermove", this.#onDocumentPointer, {
@@ -968,7 +1053,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..fda8955665c716861bee74b03df42944
          });
          this.dialog.addEventListener("click", (event) => {
            if (event.target === this.dialog) {
-@@ -523,6 +635,9 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -523,6 +693,9 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
  
        disconnectedCallback() {
          document.removeEventListener("keydown", this.#onDocumentKeydown);
@@ -978,7 +1063,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..fda8955665c716861bee74b03df42944
          this.unlockPageScroll();
        }
  
-@@ -542,12 +657,23 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -542,32 +715,62 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
          if (this.dialog.open) {
            return;
          }
@@ -990,32 +1075,74 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..fda8955665c716861bee74b03df42944
 +        this.shouldRestoreFocus = true;
 +        this.pointerAtRender = { x: this.pointerX, y: this.pointerY };
          this.dialog.showModal();
++        window.dispatchEvent(new CustomEvent(SEARCH_OPENED_EVENT));
          this.lockPageScroll();
          this.input.focus();
          this.input.select();
          if (!this.loaded) {
-           this.loading = true;
-+          // What needs no index (the site's list before a word is typed)
-+          // stands in the frame the dialog opens in, not once the client and
-+          // the index have arrived: the first open is a blank panel until then.
-+          this.render();
-           try {
-             this.searchFn = await loadSearchClient();
-             // Only latch on success — a transient failure (flaky network
-@@ -564,6 +690,12 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
-           } finally {
-             this.loading = false;
-           }
+-          this.loading = true;
+-          try {
+-            this.searchFn = await loadSearchClient();
+-            // Only latch on success — a transient failure (flaky network
+-            // fetching the index) must retry on the next open, not disable
+-            // search until a full page reload.
+-            this.loaded = true;
+-            this.loadFailed = false;
+-          } catch {
+-            this.searchFn = null;
+-            // In dev a client can be missing by design (Pagefind's bundle
+-            // only exists in the production build) — that's the "dev only"
+-            // hint. The same failure in production is a real error.
+-            this.loadFailed = !import.meta.env.DEV;
+-          } finally {
+-            this.loading = false;
++          await this.load();
 +          // The list for an empty field stands already, and a render would
 +          // rebuild it under a reader who has begun to scroll it: only a word
-+          // typed meanwhile still waits for the answer.
-+          if (!this.input.value.trim()) {
++          // typed meanwhile, or a load that failed, still waits for a render.
++          if (!this.input.value.trim() && !this.loadFailed) {
 +            return;
-+          }
+           }
          }
          this.render();
        }
-@@ -576,20 +708,79 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+ 
++      /** Loads the client and the index, the list before a word is typed standing meanwhile. */
++      async load() {
++        this.loading = true;
++        // What needs no index (the site's list before a word is typed)
++        // stands in the frame the dialog opens in, not once the client and
++        // the index have arrived: the first open is a blank panel until then.
++        this.render();
++        try {
++          this.searchFn = await loadSearchClient();
++          // Only latch on success — a transient failure (flaky network
++          // fetching the index) must retry on the next open, not disable
++          // search until a full page reload.
++          this.loaded = true;
++          this.loadFailed = false;
++        } catch {
++          this.searchFn = null;
++          // In dev a client can be missing by design (Pagefind's bundle
++          // only exists in the production build) — that's the "dev only"
++          // hint. The same failure in production is a real error.
++          this.loadFailed = !import.meta.env.DEV;
++        } finally {
++          this.loading = false;
++        }
++      }
++
++      /** The failure state's "Try again": loads the search once more and answers the field. */
++      async retry() {
++        this.input.focus();
++        await this.load();
++        this.render();
++      }
++
+       lockPageScroll() {
+         document.documentElement.setAttribute("data-blume-search-dialog-open", "");
+       }
+@@ -576,20 +779,87 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
          document.documentElement.removeAttribute("data-blume-search-dialog-open");
        }
  
@@ -1060,10 +1187,20 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..fda8955665c716861bee74b03df42944
          } else if (event.key === "ArrowUp") {
            event.preventDefault();
 -          this.move(-1);
+-        } else if (event.key === "Enter" && !event.isComposing) {
 +          this.whenSettled(() => this.move(-1));
-         } else if (event.key === "Enter" && !event.isComposing) {
++        } else if (
++          event.key === "Enter" &&
++          !event.isComposing &&
++          (event.target === this.input ||
++            this.selectables.some((item) => item.el === event.target))
++        ) {
            // `isComposing` guards IME input: Enter confirming a CJK conversion
-           // must commit the text, not activate the selected result.
+-          // must commit the text, not activate the selected result.
++          // must commit the text, not activate the selected result. A key acts
++          // on the control that has the focus: Enter in the field or on a row
++          // opens the current row, and Enter on another control (a filter chip,
++          // a link of the miss state) is that control's own, as Space is.
 +          const answering =
 +            this.settleTimer !== undefined || this.answer !== undefined;
 +          if (this.selectables[this.selectedIndex] || answering) {
@@ -1098,15 +1235,24 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..fda8955665c716861bee74b03df42944
            }
          } else if (
            (event.key === "j" || event.key === "J") &&
-@@ -605,14 +796,64 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
-         this.message.hidden = !text;
+@@ -600,19 +870,115 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+         }
+       }
+ 
++      // The line is a status that stays in the page; empty, it takes no room
+       setMessage(text: string) {
+         this.message.textContent = text;
+-        this.message.hidden = !text;
++        this.message.classList.toggle("py-6", Boolean(text));
        }
  
 -      async render() {
 +      // A search that found nothing: the site's `miss` slot in place of the
 +      // grid, with the query written into each element that echoes it; Blume's
 +      // one line when the site gave the slot nothing.
-+      showMiss(query: string) {
++      // `suggestion` is the search's nearest names for a misspelled query: the site's element marked
++      // `data-blume-search-miss-suggestion` offers it, and stays hidden without one.
++      showMiss(query: string, suggestion?: string) {
 +        if (this.miss.childElementCount === 0) {
 +          this.setMessage(this.noResultsMsg);
 +          return;
@@ -1115,6 +1261,40 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..fda8955665c716861bee74b03df42944
 +          "[data-blume-search-miss-query]"
 +        )) {
 +          echo.textContent = query;
++        }
++        const offer = this.miss.querySelector<HTMLElement>(
++          "[data-blume-search-miss-suggestion]"
++        );
++        // A suggestion is written into its offer and shown; none hides the offer
++        if (offer) {
++          offer.dataset.query = suggestion ?? "";
++          for (const echo of offer.querySelectorAll(
++            "[data-blume-search-suggested]"
++          )) {
++            echo.textContent = suggestion ?? "";
++          }
++          offer.hidden = !suggestion;
++        }
++        this.showPanel("[data-blume-search-miss-state]");
++      }
++
++      // A search that cannot load or answer: the site's element marked `data-blume-search-failure` in the place of the
++      // grid; Blume's one line when the site gave none.
++      showFailure() {
++        if (!this.miss.querySelector("[data-blume-search-failure]")) {
++          this.setMessage(this.errorMsg);
++          return;
++        }
++        this.showPanel("[data-blume-search-failure]");
++      }
++
++      // Shows the site's panel in the place of the grid with only its part that `selector` marks; a panel with no marked
++      // parts is shown whole.
++      showPanel(selector: string) {
++        for (const part of this.miss.querySelectorAll<HTMLElement>(
++          "[data-blume-search-miss-state], [data-blume-search-failure]"
++        )) {
++          part.hidden = !part.matches(selector);
 +        }
 +        this.grid.hidden = true;
 +        this.miss.hidden = false;
@@ -1165,10 +1345,49 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..fda8955665c716861bee74b03df42944
 +          this.pointerAtRender = { x: this.pointerX, y: this.pointerY };
 +          clearList();
 +        }
++
++        // A search that could not load says so whatever the field holds: its examples would answer nothing
++        if (!this.searchFn && !this.loading && this.loadFailed) {
++          this.renderFilters([]);
++          this.clearPreview();
++          this.showFailure();
++          this.finishRender();
++          return;
++        }
  
          if (!query) {
            this.renderFilters([]);
-@@ -664,6 +905,10 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -627,11 +993,11 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+           if (this.loading) {
+             // Typing while the first-open load (client import + index fetch)
+             // is still in flight: the dev-only hint would be wrong in
+-            // production and the error message premature. Show a neutral
+-            // placeholder; `open()` re-renders once the load settles.
+-            this.setMessage("…");
++            // production and the error message premature. The site's words
++            // say that the search loads; `open()` re-renders once it settles.
++            this.setMessage(this.site.loading || "…");
+           } else {
+-            this.setMessage(this.loadFailed ? this.errorMsg : this.devOnlyMsg);
++            this.setMessage(this.devOnlyMsg);
+           }
+           return;
+         }
+@@ -649,11 +1015,11 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+           });
+         } catch {
+           // A hosted provider can reject (network error, outage); the results
+-          // list is already cleared, so show a message instead of a blank pane.
++          // list is already cleared, so show the failure instead of a blank pane.
+           if (generation === this.renderGeneration) {
+             this.renderFilters([]);
+             this.clearPreview();
+-            this.setMessage(this.errorMsg);
++            this.showFailure();
+           }
+           return;
+         }
+@@ -664,6 +1030,10 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
            return;
          }
  
@@ -1179,16 +1398,65 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..fda8955665c716861bee74b03df42944
          // A section picked for an earlier query can be missing from the new
          // pool — and when the pool has fewer than two sections the pills that
          // would clear it are hidden too, so the stale filter would silently
-@@ -694,7 +939,7 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -693,8 +1063,17 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+             group.appendChild(item.el);
              this.selectables.push(item);
            }
++          // Every list of results, whatever its length, ends with the site's link to browse instead
++          if (this.site.browse) {
++            const item = this.createLinkRow(
++              mountBase(import.meta.env.BASE_URL, this.site.browse.href),
++              this.site.browse.label
++            );
++            group.appendChild(item.el);
++            this.selectables.push(item);
++          }
          } else if (!this.assistantEnabled) {
 -          this.setMessage(this.noResultsMsg);
-+          this.showMiss(query);
++          this.showMiss(query, result.suggestion);
          }
  
          this.tracker.settled(query, result.hits.length);
-@@ -847,7 +1092,27 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -708,6 +1087,16 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+           group.appendChild(ask.el);
+           this.selectables.push(ask);
+         }
++        // The site's example descriptions come first: a press asks one
++        const examples = this.site.examples ?? [];
++        if (examples.length > 0) {
++          const group = this.addGroup(this.site.examplesLabel || "");
++          for (const query of examples) {
++            const item = this.createExampleRow(query);
++            group.appendChild(item.el);
++            this.selectables.push(item);
++          }
++        }
+         if (this.popular.length > 0) {
+           const group = this.addGroup(this.popularMsg);
+           for (const page of this.popular) {
+@@ -793,6 +1182,21 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+         return item;
+       }
+ 
++      // A description the site offers before a word is typed: a press, or Enter, asks it in the field
++      createExampleRow(query: string): Selectable {
++        const el = document.createElement("button");
++        el.type = "button";
++        el.className = ROW_CLASS;
++        el.innerHTML = `
++          <span class="mt-0.5 shrink-0 text-muted-foreground">${svg("search")}</span>
++          <span class="flex-1">
++            <span class="block font-normal text-foreground text-sm">“${escapeHtml(query)}”</span>
++          </span>`;
++        const item: Selectable = { el, kind: "example", query };
++        this.bindRow(item);
++        return item;
++      }
++
+       createHitRow(hit: SearchHit, query: string): Selectable {
+         const el = document.createElement("a");
+         // Index URLs are base-less logical routes; mount them under the
+@@ -847,10 +1251,30 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
          item.el.setAttribute("aria-selected", "false");
          this.optionSeq += 1;
          item.el.id = `blume-search-option-${this.optionSeq}`;
@@ -1216,8 +1484,26 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..fda8955665c716861bee74b03df42944
 +        item.el.addEventListener("focus", () => {
            this.selectIndex(this.selectables.indexOf(item));
          });
-         if (item.kind === "ask") {
-@@ -932,6 +1197,7 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+-        if (item.kind === "ask") {
++        if (item.kind === "ask" || item.kind === "example") {
+           item.el.addEventListener("click", (event) => {
+             event.preventDefault();
+             this.activate(item);
+@@ -914,7 +1338,12 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+       }
+ 
+       activate(item: Selectable) {
+-        if (item.kind === "ask") {
++        if (item.kind === "example") {
++          // The example is asked as if typed: the field holds it and the focus returns there
++          this.input.value = item.query ?? "";
++          this.input.focus();
++          this.render();
++        } else if (item.kind === "ask") {
+           const query = this.input.value.trim();
+           this.dialog.close();
+           window.dispatchEvent(
+@@ -932,6 +1361,7 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
            // Close first so the dialog isn't left open over the transition;
            // navigate() rides the client router (and falls back to a normal
            // full load on pages without it).
@@ -1225,7 +1511,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..fda8955665c716861bee74b03df42944
            this.dialog.close();
            navigate(item.url);
          }
-@@ -953,7 +1219,7 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
+@@ -953,7 +1383,7 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
          const hit = item.hit;
          const query = this.input.value.trim();
          const body = hit.content
@@ -1235,10 +1521,10 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..fda8955665c716861bee74b03df42944
          this.preview.innerHTML = `
            <h3 class="m-0 mb-3 font-medium text-foreground text-lg ${MARK}">${hit.title}</h3>
 diff --git a/src/components/layout/search/orama.ts b/src/components/layout/search/orama.ts
-index a5f293201411c863b30215678cac9ded502d5f00..796f874a8610db734c599298903353c07ba36e3d 100644
+index a5f293201411c863b30215678cac9ded502d5f00..c3f1744e30ebae5f52e75cfb912de968b9f581ab 100644
 --- a/src/components/layout/search/orama.ts
 +++ b/src/components/layout/search/orama.ts
-@@ -1,10 +1,66 @@
+@@ -1,10 +1,77 @@
 +import { holdsJapanese, parseMeaning } from "../../../search/meaning.ts";
 +import type { MeaningData } from "../../../search/meaning.ts";
  import {
@@ -1266,6 +1552,17 @@ index a5f293201411c863b30215678cac9ded502d5f00..796f874a8610db734c599298903353c0
 +
 +/** The event the window gets when the meaning layer has been read: the dialog may put its open list in the fused order. */
 +export const MEANING_READY_EVENT = "blume:search-meaning";
++
++/**
++ * The event the dialog sends the window when it opens. A client made before (the search button took the hover or the
++ * focus) fetches the index alone, and the meaning layer waits for this: no page loads its megabytes before the dialog
++ * opens.
++ */
++const SEARCH_OPENED_EVENT = "blume:search-opened";
++
++/** Whether the search dialog of the page stands open. */
++const isDialogOpen = (): boolean =>
++  document.querySelector("dialog[data-blume-search-dialog][open]") !== null;
 +
 +/** Whether a run of bytes starts with the two bytes of a gzip stream. */
 +const isGzip = (bytes: Uint8Array): boolean =>
@@ -1305,10 +1602,14 @@ index a5f293201411c863b30215678cac9ded502d5f00..796f874a8610db734c599298903353c0
  /**
   * Orama (default): fetch the static `blume-search.json` index, build an
   * in-memory full-text database in the browser, and query it. Keyless and
-@@ -25,11 +81,49 @@ export const createSearch = async (opts: {
+@@ -25,11 +92,56 @@ export const createSearch = async (opts: {
    const documents = (await response.json()) as IndexedDocument[];
    const db = await buildOramaIndex(documents, opts.locale);
  
+-  return async (query, options) => {
+-    const docs = await queryOramaIndex(db, query, RESULT_POOL, {
+-      locale: options?.locale,
+-      version: options?.version,
 +  // The words answer from here on; the meaning layer is fetched after the
 +  // index is built, so that the first answer never waits for its megabytes, and
 +  // answers the queries that come once it has been read. The dialog is told, so
@@ -1318,19 +1619,22 @@ index a5f293201411c863b30215678cac9ded502d5f00..796f874a8610db734c599298903353c0
 +  let japanese: MeaningData | undefined;
 +  let isJapaneseAsked = false;
 +  performance.mark("blume-search-index-ready");
-+  void loadMeaning(opts.indexUrl, MEANING_FILE).then((data) => {
-+    meaning = data;
-+    if (data) {
-+      performance.mark("blume-search-meaning-ready");
-+      window.dispatchEvent(new CustomEvent(MEANING_READY_EVENT));
-+    }
-+  });
++  const startMeaning = () =>
++    void loadMeaning(opts.indexUrl, MEANING_FILE).then((data) => {
++      meaning = data;
++      if (data) {
++        performance.mark("blume-search-meaning-ready");
++        window.dispatchEvent(new CustomEvent(MEANING_READY_EVENT));
++      }
+     });
++  // A client made while the dialog stands open fetches the layer at once; one made early waits for the dialog to open
++  if (isDialogOpen()) {
++    startMeaning();
++  } else {
++    window.addEventListener(SEARCH_OPENED_EVENT, startMeaning, { once: true });
++  }
 +
-   return async (query, options) => {
--    const docs = await queryOramaIndex(db, query, RESULT_POOL, {
--      locale: options?.locale,
--      version: options?.version,
--    });
++  return async (query, options) => {
 +    const filters = { locale: options?.locale, version: options?.version };
 +    // The first question that holds a Japanese character fetches the Japanese table, once; the dialog is told when
 +    // it has been read, as for the layer, and refines under the same guards

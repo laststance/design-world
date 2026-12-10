@@ -226,7 +226,9 @@ test("Blume's search dialog gives a site a slot for a close control, a slot for 
     missBoxIsAStatus: dialog.includes('role="status"'),
     echoesTheQuery: dialog.includes('"[data-blume-search-miss-query]"'),
     hidesTheResultsOnAMiss: dialog.includes('this.grid.hidden = true;'),
-    showsTheMissOnNoHit: dialog.includes('this.showMiss(query);'),
+    showsTheMissOnNoHit: dialog.includes(
+      'this.showMiss(query, result.suggestion);',
+    ),
     clearsTheMissOnEachRender: dialog.includes('this.hideMiss();'),
     keepsBlumesLineWithNoSlot: dialog.includes(
       'if (this.miss.childElementCount === 0) {\n          this.setMessage(this.noResultsMsg);',
@@ -434,21 +436,27 @@ test("Blume's search dialog draws the list that needs no index in the frame it o
   const code = readFileSync(BLUME_SEARCH_DIALOG, 'utf8')
 
   // Act
-  const open = code.slice(code.indexOf('async open()'))
-  const openBeforeTheLoad = open.slice(0, open.indexOf('lockPageScroll() {'))
+  const open = code.slice(
+    code.indexOf('async open()'),
+    code.indexOf('async load() {'),
+  )
+  const load = code.slice(
+    code.indexOf('async load() {'),
+    code.indexOf('async retry() {'),
+  )
   const rendersBeforeItWaits =
-    openBeforeTheLoad.indexOf('this.render();') <
-    openBeforeTheLoad.indexOf('await loadSearchClient()')
+    load.includes('this.render();') &&
+    load.indexOf('this.render();') < load.indexOf('await loadSearchClient()')
 
   // Assert
   expect({
     rendersBeforeItWaits,
-    rendersAgainOnlyForAWordTyped: openBeforeTheLoad.includes(
-      'if (!this.input.value.trim()) {\n            return;\n          }',
+    rendersAgainOnlyForAWordTypedOrAFailure: open.includes(
+      'if (!this.input.value.trim() && !this.loadFailed) {\n            return;\n          }',
     ),
   }).toEqual({
     rendersBeforeItWaits: true,
-    rendersAgainOnlyForAWordTyped: true,
+    rendersAgainOnlyForAWordTypedOrAFailure: true,
   })
 })
 
@@ -917,6 +925,62 @@ test("Blume's search dialog marks a question typed in Japanese through the Engli
     leavesOutTheAddresses: true,
     judgesTheWordOfTheText: true,
     keepsATokenWhole: true,
+  })
+})
+
+test("Blume's search dialog takes from the site its words while it loads, its examples, the link that ends every list, a failure state that tries again and a suggestion for a miss, and fetches the index on the hover or the focus of its button", () => {
+  // Arrange
+  const dialog = readFileSync(BLUME_SEARCH_DIALOG, 'utf8')
+  const client = readFileSync(BLUME_SEARCH_CLIENT, 'utf8')
+
+  // Act
+  const marks = {
+    readsTheSiteParts: dialog.includes('"[data-blume-search-site]"'),
+    saysTheSiteWordsWhileLoading: dialog.includes(
+      'this.setMessage(this.site.loading || "…");',
+    ),
+    messageIsAStatusThatStays:
+      dialog.includes('data-blume-search-message\n          role="status"') &&
+      !dialog.includes('this.message.hidden'),
+    offersTheExamplesBeforeTyping: dialog.includes(
+      'const item = this.createExampleRow(query);',
+    ),
+    endsEveryListWithTheBrowseLink: dialog.includes('if (this.site.browse) {'),
+    showsTheFailureState: dialog.includes(
+      'this.showPanel("[data-blume-search-failure]");',
+    ),
+    triesAgain: dialog.includes('"[data-blume-search-retry]"'),
+    offersTheSuggestion: dialog.includes(
+      '"[data-blume-search-miss-suggestion]"',
+    ),
+    prefetchesOnHoverAndFocus: dialog.includes(
+      'for (const type of ["pointerenter", "focus"]) {',
+    ),
+    enterActsFromTheFieldOrARowOnly: dialog.includes(
+      '(event.target === this.input ||\n            this.selectables.some((item) => item.el === event.target))',
+    ),
+    tellsTheWindowItOpened: dialog.includes(
+      'window.dispatchEvent(new CustomEvent(SEARCH_OPENED_EVENT));',
+    ),
+    clientWaitsForTheOpenToFetchTheLayer: client.includes(
+      'window.addEventListener(SEARCH_OPENED_EVENT, startMeaning, { once: true });',
+    ),
+  }
+
+  // Assert
+  expect(marks).toEqual({
+    readsTheSiteParts: true,
+    saysTheSiteWordsWhileLoading: true,
+    messageIsAStatusThatStays: true,
+    offersTheExamplesBeforeTyping: true,
+    endsEveryListWithTheBrowseLink: true,
+    showsTheFailureState: true,
+    triesAgain: true,
+    offersTheSuggestion: true,
+    prefetchesOnHoverAndFocus: true,
+    enterActsFromTheFieldOrARowOnly: true,
+    tellsTheWindowItOpened: true,
+    clientWaitsForTheOpenToFetchTheLayer: true,
   })
 })
 

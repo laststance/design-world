@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test'
 
+import { AREA_IDS, AREA_LABELS } from '../../lib/schemas.ts'
+
 import { axeResultsOf } from './axe-results.ts'
 import { entryStates } from './content-state.ts'
 import { hitAreaOf, measureHitAreas } from './hit-area.ts'
@@ -47,6 +49,22 @@ function pressTargetsOf(element: Element): {
       .at(-1)
   return { shade: last('filter'), give: last('scale') }
 }
+
+/** The three descriptions the dialog offers before a word is typed (`SEARCH_EXAMPLES` of components/search-dialog.ts). */
+const EXAMPLES = [
+  'a panel that slides in from the edge of the screen',
+  'a short message that pops up in a corner and goes away by itself',
+  'the trail of links at the top that shows the pages above this one',
+]
+
+/** What the dialog says while the search's client and index are on their way. */
+const LOADING_WORDS =
+  'Loading the search… On a slow connection this can take some seconds.'
+
+/** The names of the areas that hold no entry yet, in the Atlas's order: the miss state names them in one sentence. */
+const AREAS_NOT_OPEN = AREA_IDS.filter(
+  (area) => !LIVE_AREA_ADDRESSES.includes(`/atlas/${area}`),
+).map((area) => AREA_LABELS[area])
 
 /** The screens the dialog is judged on: a phone, a tablet and a laptop. */
 const WIDTHS = [390, 768, 1280]
@@ -221,12 +239,15 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
       dialog.locator('[data-blume-search-results]').getByText('Browse by area'),
     ).toBeVisible()
     const rows = dialog.getByRole('option')
-    await expect(rows).toHaveCount(LIVE_AREA_ADDRESSES.length)
-    const addresses = await rows.evaluateAll((links) =>
-      links.map(
-        (link) => new URL(link.getAttribute('href') ?? '', 'http://x').pathname,
-      ),
-    )
+    await expect(rows).toHaveCount(EXAMPLES.length + LIVE_AREA_ADDRESSES.length)
+    const addresses = await dialog
+      .locator('a[role="option"]')
+      .evaluateAll((links) =>
+        links.map(
+          (link) =>
+            new URL(link.getAttribute('href') ?? '', 'http://x').pathname,
+        ),
+      )
     expect(addresses.toSorted()).toEqual(LIVE_AREA_ADDRESSES)
   })
 
@@ -299,6 +320,296 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
 
     // Assert
     await expect(page).toHaveURL(/\/atlas\/[a-z-]+$/u)
+  })
+
+  test('before a word is typed the dialog offers three example descriptions, and a press on one asks it and lists its entry first', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.goto('/')
+    await page.keyboard.press('Control+k')
+    const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+    const results = dialog.locator('[data-blume-search-results]')
+    await expect(results.getByText('Try a description')).toBeVisible()
+    const examples = results.getByRole('option', { name: /^“/u })
+    await expect(examples).toHaveText([
+      `“${EXAMPLES[0]}”`,
+      `“${EXAMPLES[1]}”`,
+      `“${EXAMPLES[2]}”`,
+    ])
+
+    // Act
+    await examples.first().click()
+
+    // Assert
+    await expect(dialog.getByRole('combobox')).toHaveValue(EXAMPLES[0])
+    await expect(dialog.getByRole('combobox')).toBeFocused()
+    await expect(dialog.getByRole('option').first()).toHaveText(/^\s*Drawer\s/u)
+  })
+
+  test('each example description puts its entry first: Drawer, Toast and Breadcrumbs', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.goto('/')
+    await page.keyboard.press('Control+k')
+    const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+    const field = dialog.getByRole('combobox')
+    const firstTitle = dialog
+      .getByRole('option')
+      .first()
+      .locator('span.block')
+      .first()
+
+    // Act
+    await field.fill(EXAMPLES[0])
+
+    // Assert
+    await expect(firstTitle).toHaveText('Drawer')
+
+    // Act
+    await field.fill(EXAMPLES[1])
+
+    // Assert
+    await expect(firstTitle).toHaveText('Toast')
+
+    // Act
+    await field.fill(EXAMPLES[2])
+
+    // Assert
+    await expect(firstTitle).toHaveText('Breadcrumbs')
+  })
+
+  test('every list of results ends with a link to browse the areas of the Atlas, after a word and after a long question', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.goto('/')
+    await page.keyboard.press('Control+k')
+    const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+
+    for (const query of ['drawer', LONG_QUESTION]) {
+      // Act
+      await dialog.getByRole('combobox').fill(query)
+
+      // Assert
+      const last = dialog.getByRole('option').last()
+      await expect(last).toHaveText('Browse the areas of the Atlas')
+      await expect(last).toHaveAttribute('href', '/atlas')
+      await expect(dialog.getByRole('option').first()).not.toHaveText(
+        'Browse the areas of the Atlas',
+      )
+    }
+
+    // Act
+    await dialog.getByRole('option').last().click()
+
+    // Assert
+    await expect(page).toHaveURL(/\/atlas$/u)
+  })
+
+  test('a search that finds nothing names in one sentence the areas that are not open yet, in words and not as links', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.goto('/')
+    await page.keyboard.press('Control+k')
+    const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+
+    // Act
+    await dialog.getByRole('combobox').fill(MISS_QUERY)
+
+    // Assert
+    const miss = dialog.locator('[data-blume-search-miss]')
+    await expect(miss.getByText('0 results for')).toBeVisible()
+    const sentence = miss.getByText(/not open yet\.$/u)
+    // With every area open there is nothing to name
+    if (AREAS_NOT_OPEN.length === 0) {
+      await expect(sentence).toHaveCount(0)
+      return
+    }
+    await expect(sentence).toBeVisible()
+    for (const name of AREAS_NOT_OPEN) {
+      await expect(sentence).toContainText(name)
+      await expect(miss.getByRole('link', { name })).toHaveCount(0)
+    }
+  })
+
+  test('a search that cannot load says that it is not available right now, offers Try again and the link to browse, and Try again brings the search back', async ({
+    page,
+  }) => {
+    // Arrange
+    let isIndexBroken = true
+    await page.route('**/blume-search.json', async (route) => {
+      // The index fails until the test mends it
+      if (isIndexBroken) {
+        await route.abort()
+        return
+      }
+      await route.continue()
+    })
+    await page.goto('/')
+
+    // Act
+    await page.keyboard.press('Control+k')
+    const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+
+    // Assert
+    const failure = dialog.locator('[data-blume-search-failure]')
+    await expect(
+      failure.getByText('Search is not available right now.'),
+    ).toBeVisible()
+    await expect(
+      failure.getByRole('button', { name: 'Try again' }),
+    ).toBeVisible()
+    await expect(
+      failure.getByRole('link', { name: 'Browse the areas of the Atlas' }),
+    ).toHaveAttribute('href', '/atlas')
+    await expect(dialog.locator('[data-blume-search-miss-state]')).toBeHidden()
+    await expect(dialog.getByRole('option')).toHaveCount(0)
+    expect((await axeResultsOf(page)).violations).toEqual([])
+
+    // Act
+    isIndexBroken = false
+    await failure.getByRole('button', { name: 'Try again' }).click()
+    await dialog.getByRole('combobox').fill('drawer')
+
+    // Assert
+    await expect(failure).toBeHidden()
+    await expect(dialog.getByRole('option').first()).toHaveText(/^\s*Drawer\s/u)
+  })
+
+  test('a search that fails as it answers shows the same failure state, not Blume’s "Something went wrong"', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.route('**/blume-search.json', async (route) => {
+      await route.fulfill({ status: 500, body: 'not an index' })
+    })
+    await page.goto('/')
+    await page.keyboard.press('Control+k')
+    const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+
+    // Act
+    await dialog.getByRole('combobox').fill('drawer')
+
+    // Assert
+    await expect(
+      dialog.getByText('Search is not available right now.'),
+    ).toBeVisible()
+    await expect(dialog.getByText('Something went wrong')).toHaveCount(0)
+  })
+
+  test('a row shows the line of its entry that holds the match, marked, rather than the definition, which opens the preview', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.goto('/')
+    await page.keyboard.press('Control+k')
+    const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+
+    // Act
+    await dialog.getByRole('combobox').fill('slides in from the edge')
+
+    // Assert
+    const firstRow = dialog.getByRole('option').first()
+    await expect(firstRow.locator('mark').first()).toBeVisible()
+    await expect(
+      dialog.locator('[data-blume-search-preview] mark').first(),
+    ).toBeVisible()
+  })
+
+  test('the search button starts the index on its way when a mouse hovers it, before any press, and the meaning layer only when the dialog opens', async ({
+    page,
+  }) => {
+    // Arrange
+    const asked: string[] = []
+    page.on('request', (request) => {
+      asked.push(new URL(request.url()).pathname)
+    })
+    await page.goto('/')
+    const button = page
+      .locator('[data-blume-header]')
+      .getByRole('button', { name: 'Search' })
+
+    // Act
+    await button.hover()
+
+    // Assert
+    await expect.poll(() => asked.includes('/blume-search.json')).toBe(true)
+    await page.waitForFunction(() =>
+      performance
+        .getEntriesByType('mark')
+        .some((mark) => mark.name === 'blume-search-index-ready'),
+    )
+    expect(asked.filter((path) => path.endsWith('.bin.gz'))).toEqual([])
+    await expect(page.getByRole('dialog')).toBeHidden()
+
+    // Act
+    await button.click()
+
+    // Assert
+    await expect
+      .poll(() => asked.filter((path) => path === '/search-meaning.bin.gz'))
+      .toEqual(['/search-meaning.bin.gz'])
+  })
+
+  test('the search button starts the index on its way when the keyboard brings the focus to it', async ({
+    page,
+  }) => {
+    // Arrange
+    const asked: string[] = []
+    page.on('request', (request) => {
+      asked.push(new URL(request.url()).pathname)
+    })
+    await page.goto('/')
+
+    // Act
+    await page
+      .locator('[data-blume-header]')
+      .getByRole('button', { name: 'Search' })
+      .focus()
+
+    // Assert
+    await expect.poll(() => asked.includes('/blume-search.json')).toBe(true)
+    await expect(page.getByRole('dialog')).toBeHidden()
+  })
+
+  test('Enter on a filter chip the keyboard reached chooses its area as Space does, and the page stays where it is', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.goto('/atlas/components/drawer')
+    await page.keyboard.press('Control+k')
+    const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+    await dialog.getByRole('combobox').fill('menu')
+    const chips = dialog.locator('[data-blume-search-filters] button')
+    await expect(chips.nth(1)).toBeVisible()
+    const chipWords = ((await chips.nth(1).textContent()) ?? '').trim()
+    // Tab through the rows to the chip after "All", as a reader of the keyboard does
+    for (let step = 0; step < 40; step += 1) {
+      await pressTab(page)
+      const isOnTheChip = await chips
+        .nth(1)
+        .evaluate((chip) => chip === document.activeElement)
+      // The second chip has the focus: stop there
+      if (isOnTheChip) {
+        break
+      }
+    }
+    await expect(chips.nth(1)).toBeFocused()
+
+    // Act
+    await page.keyboard.press('Enter')
+
+    // Assert
+    await expect(page).toHaveURL(/\/atlas\/components\/drawer$/u)
+    await expect(dialog).toBeVisible()
+    await expect(
+      dialog
+        .locator('[data-blume-search-filters] button[aria-pressed="true"]')
+        .first(),
+    ).toHaveText(chipWords)
   })
 
   test('the miss state goes when the reader types a word that finds something, and comes back for one that does not', async ({
@@ -554,20 +865,24 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
 
     // Assert
     await expect(dialog.getByRole('option')).toHaveCount(
-      LIVE_AREA_ADDRESSES.length,
+      EXAMPLES.length + LIVE_AREA_ADDRESSES.length,
     )
     await expect(
       dialog.locator('[data-blume-search-results]').getByText('Browse by area'),
     ).toBeVisible()
+    // The status that will say it loads is in the page before it has words, so that a screen reader hears them
+    const status = dialog.locator('[data-blume-search-message]')
+    await expect(status).toHaveAttribute('role', 'status')
+    await expect(status).toHaveText('')
 
     // Act
     // A word typed while the index is on its way waits for it
     await dialog.getByRole('combobox').fill('drawer')
 
     // Assert
-    const waiting = dialog.locator('[data-blume-search-message]')
-    await expect(waiting).toHaveText('…')
-    await expect(waiting).toBeVisible()
+    await expect(
+      dialog.getByRole('status').filter({ hasText: LOADING_WORDS }),
+    ).toBeVisible()
 
     // Act
     release()
@@ -1525,7 +1840,7 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     await expect(dialog.getByRole('group', { name: 'Results' })).toBeVisible()
     await field.fill('')
     await expect(dialog.getByRole('option')).toHaveCount(
-      LIVE_AREA_ADDRESSES.length,
+      EXAMPLES.length + LIVE_AREA_ADDRESSES.length,
     )
 
     // Act
@@ -1550,8 +1865,12 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     await expect(dialog.getByRole('option').first()).toBeVisible()
 
     // Act
-    // Down the whole list of areas, past the foot of the box
-    for (let press = 0; press < LIVE_AREA_ADDRESSES.length - 1; press += 1) {
+    // Down the whole list of examples and areas, past the foot of the box
+    for (
+      let press = 0;
+      press < EXAMPLES.length + LIVE_AREA_ADDRESSES.length - 1;
+      press += 1
+    ) {
       await page.keyboard.press('ArrowDown')
     }
     const gap = await list.evaluate((box) => {
@@ -2157,7 +2476,8 @@ test.describe(
       await expect(dialog.getByRole('option').first()).toHaveText(
         /^\s*Drawer\s/u,
       )
-      const rows = dialog.getByRole('option')
+      // Every result: the closing link to browse the areas has no page to preview
+      const rows = dialog.locator('[role="option"]:not([href="/atlas"])')
       const firstLines: string[] = []
 
       // Act

@@ -268,9 +268,9 @@ test('a box of the dialog that scrolls ends in a sticky fade of the panel ground
   )
 })
 
-test('the line that stands in place of an empty list (the "…" of a word typed while the index loads) is centred in the panel and the empty list is not drawn', () => {
+test('the line that stands in place of an empty list (the words of a search still loading) is centred in the panel while it has words, and the empty list is not drawn', () => {
   // Arrange
-  const message = '[data-blume-search-message]:not([hidden])'
+  const message = '[data-blume-search-message]:not(:empty)'
 
   // Act
   const line = dialogDeclarations(message)

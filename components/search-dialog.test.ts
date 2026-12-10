@@ -4,7 +4,9 @@ import { buildCatalog } from '../lib/catalog.ts'
 import type { ContentFile } from '../lib/catalog.ts'
 
 import {
+  searchDialogSiteJson,
   searchDialogStrings,
+  searchFailure,
   searchMiss,
   searchPopularLinks,
 } from './search-dialog.ts'
@@ -122,6 +124,17 @@ test('the search dialog asks for a name or a description and names itself after 
   expect(strings?.popular).toBe('Browse by area')
 })
 
+test('a search that cannot answer says that it is not available right now, in place of Blume’s "Something went wrong"', () => {
+  // Arrange
+  const blumeStrings = BLUME_STRINGS
+
+  // Act
+  const strings = searchDialogStrings(blumeStrings)
+
+  // Assert
+  expect(strings?.error).toBe('Search is not available right now.')
+})
+
 test('the top bar’s search field is named for what it takes, a name or a description, so that its word and its tooltip say so', () => {
   // Arrange
   const blumeStrings = BLUME_STRINGS
@@ -201,6 +214,9 @@ test('the miss state says how many results there were, what to try, and links ea
     heading: '0 results for',
     advice:
       'Nothing in the Atlas is described with these words yet. Try other words, or browse instead.',
+    notOpenYet:
+      'The Patterns, Interactions, Layout, Typography, Colour, Motion, Effects, Styles, Pages, UX, Accessibility, Devices and Systems areas are not open yet.',
+    suggestionLabel: 'Did you mean',
     areasLabel: 'Browse by area',
     areas: [
       {
@@ -228,7 +244,133 @@ test('the miss state sends the reader to no area while the site has no entry: it
     heading: '0 results for',
     advice:
       'Nothing in the Atlas is described with these words yet. Try other words.',
+    notOpenYet:
+      'The Components, Patterns, Interactions, Layout, Typography, Colour, Motion, Effects, Styles, Pages, UX, Accessibility, Devices and Systems areas are not open yet.',
+    suggestionLabel: 'Did you mean',
     areasLabel: null,
     areas: [],
+  })
+})
+
+test('the miss state names the one area that is not open yet in the singular, in words', () => {
+  // Arrange
+  const areaIds = [
+    'components',
+    'patterns',
+    'interactions',
+    'layout',
+    'typography',
+    'color',
+    'motion',
+    'effects',
+    'styles',
+    'pages',
+    'accessibility',
+    'devices',
+    'systems',
+  ]
+  const catalog = buildCatalog({
+    contentFiles: [
+      { path: 'content/atlas/index.mdx', frontmatter: { title: 'Atlas' } },
+      ...areaIds.flatMap((area): ContentFile[] => [
+        {
+          path: `content/atlas/${area}/index.mdx`,
+          frontmatter: { title: area },
+        },
+        {
+          ...DRAWER_FILE,
+          path: `content/atlas/${area}/drawer-${area}.mdx`,
+          frontmatter: {
+            ...DRAWER_FILE.frontmatter,
+            title: `Drawer ${area}`,
+            area,
+            notTheSameAs: [],
+          },
+        },
+      ]),
+    ],
+    variantFiles: [],
+  })
+
+  // Act
+  const miss = searchMiss(catalog)
+
+  // Assert
+  expect(miss.notOpenYet).toBe('The UX area is not open yet.')
+})
+
+test('the failure state says that search is not available right now, offers to try again and links the Atlas to browse', () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
+    variantFiles: [],
+  })
+
+  // Act
+  const failure = searchFailure(catalog)
+
+  // Assert
+  expect(failure).toEqual({
+    heading: 'Search is not available right now.',
+    retry: 'Try again',
+    browse: { label: 'Browse the areas of the Atlas', href: '/atlas' },
+  })
+})
+
+test('the failure state links nowhere to browse while the site has no entry', () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [...INDEX_FILES],
+    variantFiles: [],
+  })
+
+  // Act
+  const failure = searchFailure(catalog)
+
+  // Assert
+  expect(failure.browse).toBeNull()
+})
+
+test('the dialog gets from the site its words while the search loads, three example descriptions and the link that ends every list of results', () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
+    variantFiles: [],
+  })
+
+  // Act
+  const site: unknown = JSON.parse(searchDialogSiteJson(catalog))
+
+  // Assert
+  expect(site).toEqual({
+    loading:
+      'Loading the search… On a slow connection this can take some seconds.',
+    examplesLabel: 'Try a description',
+    examples: [
+      'a panel that slides in from the edge of the screen',
+      'a short message that pops up in a corner and goes away by itself',
+      'the trail of links at the top that shows the pages above this one',
+    ],
+    browse: { label: 'Browse the areas of the Atlas', href: '/atlas' },
+  })
+})
+
+test('the dialog offers no example and no link to browse while the site has no entry, since both would lead nowhere', () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [...INDEX_FILES],
+    variantFiles: [],
+  })
+
+  // Act
+  const site: unknown = JSON.parse(searchDialogSiteJson(catalog))
+
+  // Assert
+  expect(site).toEqual({
+    loading:
+      'Loading the search… On a slow connection this can take some seconds.',
+    examplesLabel: 'Try a description',
+    examples: [],
+    browse: null,
   })
 })

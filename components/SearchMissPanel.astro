@@ -1,13 +1,18 @@
 ---
 /**
- * What the search dialog says when a search finds nothing: how many results there were and for what, what to try
- * next, and the live areas as links, each a 44px target with its number of entries. It stands where the results stand
- * and takes the width of the whole dialog.
+ * The two states that stand where the results stand, at the width of the whole dialog, and what the dialog's script
+ * reads from the site:
+ * - a search that finds nothing: how many results there were and for what, what to try next, the areas not open yet,
+ *   a "Did you mean" for a misspelled name, and the live areas as links, each a 44px target with its number of entries;
+ * - a search that cannot load or answer: "Search is not available right now", "Try again" and the link to browse;
+ * - the JSON of {@link searchDialogSiteJson}: the words while the search loads, the examples before a word is typed and
+ *   the link that ends every list of results.
  *
  * Rendered by {@link SiteHeader} into the `miss` slot of Blume's search dialog (the site's patch of Blume gives it
- * one), once for every page. It stays hidden until a search finds nothing; then Blume's script writes the query into
- * the element marked `data-blume-search-miss-query` and shows the panel. Its words and areas come from
- * {@link searchMiss}, and only live areas are linked.
+ * one), once for every page. It stays hidden until a search finds nothing or fails; then Blume's script shows the part
+ * marked `data-blume-search-miss-state` (writing the query into `data-blume-search-miss-query` and a suggestion into
+ * `data-blume-search-suggested`) or the part marked `data-blume-search-failure`. Its words and areas come from
+ * {@link searchMiss} and {@link searchFailure}, and only live areas are linked.
  *
  * @example
  * ```astro
@@ -15,16 +20,32 @@
  * ```
  */
 import { loadCatalog } from '../lib/catalog.ts'
-import { searchMiss } from './search-dialog.ts'
+import {
+  searchDialogSiteJson,
+  searchFailure,
+  searchMiss,
+} from './search-dialog.ts'
 
-const miss = searchMiss(loadCatalog())
+const catalog = loadCatalog()
+const miss = searchMiss(catalog)
+const failure = searchFailure(catalog)
+const siteJson = searchDialogSiteJson(catalog)
 ---
 
-<div class="search-miss">
+<div class="search-miss" data-blume-search-miss-state>
   <p class="miss-heading">
     {miss.heading} "<span data-blume-search-miss-query></span>"
   </p>
   <p class="miss-advice">{miss.advice}</p>
+  {miss.notOpenYet !== null && <p class="miss-not-open">{miss.notOpenYet}</p>}
+  <button
+    class="pill miss-suggestion"
+    data-blume-search-miss-suggestion
+    hidden
+    type="button"
+  >
+    {miss.suggestionLabel} "<span data-blume-search-suggested></span>"?
+  </button>
   {miss.areasLabel !== null && (
     <>
       <p class="miss-label">{miss.areasLabel}</p>
@@ -42,6 +63,26 @@ const miss = searchMiss(loadCatalog())
   )}
 </div>
 
+<div class="search-miss" data-blume-search-failure hidden>
+  <p class="miss-heading">{failure.heading}</p>
+  <div class="failure-actions">
+    <button class="pill" data-blume-search-retry type="button">
+      {failure.retry}
+    </button>
+    {failure.browse !== null && (
+      <a class="pill" href={failure.browse.href}>
+        {failure.browse.label}
+      </a>
+    )}
+  </div>
+</div>
+
+<script
+  data-blume-search-site
+  is:inline
+  set:html={siteJson}
+  type="application/json"
+/>
 <style>
   /* The panel is the container its tiles' widths follow: the dialog is as wide as the window, or 1000px */
   .search-miss {
@@ -59,7 +100,8 @@ const miss = searchMiss(loadCatalog())
     overflow-wrap: anywhere;
   }
 
-  .miss-advice {
+  .miss-advice,
+  .miss-not-open {
     max-width: 40rem;
     margin: var(--space-8) 0 0;
     color: var(--fg-2);
@@ -67,6 +109,20 @@ const miss = searchMiss(loadCatalog())
     line-height: 1.5;
     /* Two or three lines of advice end on more than a word ("instead."), in the three engines */
     text-wrap: balance;
+  }
+
+  /* "Did you mean …?" is a control of its own, never a link inside the advice: a finger needs its 44px. */
+  .miss-suggestion {
+    margin-top: var(--space-16);
+    overflow-wrap: anywhere;
+  }
+
+  /* "Try again" and the link to browse stand on one row under the failure's words, and wrap on a phone. */
+  .failure-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-8);
+    margin-top: var(--space-16);
   }
 
   .miss-label {
