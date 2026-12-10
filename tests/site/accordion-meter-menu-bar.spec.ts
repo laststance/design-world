@@ -38,6 +38,67 @@ test('pressing a collapsed accordion header opens its panel and closes the one t
   await expect(page.getByRole('status')).toHaveText('Open now: Returns.')
 })
 
+// A laptop, where the names and the values once stood 1000px apart, and a phone
+for (const width of [1280, 390]) {
+  test(`at ${String(width)} px each line of the accordion's help list stands its value 24px after the header names, on the name's line, so that a name and its value read as one row (#588)`, async ({
+    page,
+  }) => {
+    // Arrange
+    await page.setViewportSize({ width, height: 900 })
+    await openSpecimen(page, ACCORDION_PAGE)
+    const list = page.locator('section[aria-labelledby="report-heading"] dl')
+
+    // Act
+    const rows = await list.evaluate((element) => {
+      // Each name's words, not its cell: a cell stretched over a wide column ends far after its words
+      const names = [...element.querySelectorAll('dt')].map((name) => {
+        const words = document.createRange()
+        words.selectNodeContents(name)
+        return words.getBoundingClientRect()
+      })
+      const namesEnd = Math.max(...names.map((name) => name.right))
+      return [...element.querySelectorAll('dd')].map((value, index) => {
+        const box = value.getBoundingClientRect()
+        return {
+          gapPx: Math.round(box.left - namesEnd),
+          isOnTheNamesLine: Math.abs(box.top - (names[index]?.top ?? 0)) < 2,
+        }
+      })
+    })
+
+    // Assert
+    expect(rows).toEqual([
+      { gapPx: 24, isOnTheNamesLine: true },
+      { gapPx: 24, isOnTheNamesLine: true },
+      { gapPx: 24, isOnTheNamesLine: true },
+      { gapPx: 24, isOnTheNamesLine: true },
+    ])
+  })
+}
+
+test("in the stage's 342 px each value of the accordion's help list keeps one line, and aria-expanded never breaks at its hyphen (#588)", async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 342, height: 900 })
+  await openSpecimen(page, ACCORDION_PAGE)
+  const list = page.locator('section[aria-labelledby="report-heading"] dl')
+
+  // Act
+  const linesOfEachValue = await list.evaluate((element) =>
+    [...element.querySelectorAll('dd')].map((value) => {
+      const words = document.createRange()
+      words.selectNodeContents(value)
+      return new Set(
+        [...words.getClientRects()].map((line) => Math.round(line.top)),
+      ).size
+    }),
+  )
+
+  // Assert
+  expect(linesOfEachValue).toEqual([1, 1, 1, 1])
+})
+
 test('Enter and Space on a focused accordion header open and close its panel', async ({
   page,
 }) => {
