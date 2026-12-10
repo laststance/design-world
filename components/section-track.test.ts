@@ -3,38 +3,9 @@ import { expect, onTestFinished, test } from 'vitest'
 
 import {
   installSectionTracks,
-  markSectionTrack,
   scrollLeftToRevealPill,
   sidesWithMore,
 } from './section-track.ts'
-
-/**
- * Builds a section track in the page with the geometry a browser would give it: happy-dom does no layout, so the
- * numbers a scroll box reports are written onto the element.
- *
- * @param geometry - What the box reports: where it has scrolled, how wide it shows and how wide its pills are together.
- * @returns The track, which the page holds until the test ends.
- */
-function trackWith(geometry: {
-  scrollLeft: number
-  clientWidth: number
-  scrollWidth: number
-}): HTMLElement {
-  const track = document.createElement('ul')
-  track.className = 'section-track'
-  // Each number a scroll box reports is written onto the element
-  for (const name of ['scrollLeft', 'clientWidth', 'scrollWidth'] as const) {
-    Object.defineProperty(track, name, {
-      configurable: true,
-      value: geometry[name],
-    })
-  }
-  document.body.append(track)
-  onTestFinished(() => {
-    track.remove()
-  })
-  return track
-}
 
 test('says only the end holds more pills for a row that has not scrolled', () => {
   // Arrange
@@ -80,78 +51,6 @@ test('counts a fractional position that stops a pixel short of the end as the en
 
   // Assert
   expect(sides.after).toBe(false)
-})
-
-test('marks the track with the side that holds more pills, so that the page can draw a fade there', () => {
-  // Arrange
-  const track = trackWith({ scrollLeft: 0, clientWidth: 340, scrollWidth: 414 })
-
-  // Act
-  markSectionTrack(track)
-
-  // Assert
-  expect(track.hasAttribute('data-more-before')).toBe(false)
-  expect(track.hasAttribute('data-more-after')).toBe(true)
-})
-
-test('takes the mark of the end off when the row has scrolled to it, and puts the mark of the start on', () => {
-  // Arrange
-  const track = trackWith({ scrollLeft: 0, clientWidth: 340, scrollWidth: 414 })
-  markSectionTrack(track)
-  Object.defineProperty(track, 'scrollLeft', { value: 74 })
-
-  // Act
-  markSectionTrack(track)
-
-  // Assert
-  expect(track.hasAttribute('data-more-before')).toBe(true)
-  expect(track.hasAttribute('data-more-after')).toBe(false)
-})
-
-test('marks every track of the page when it starts, and the one that scrolls afterwards', () => {
-  // Arrange
-  const track = trackWith({ scrollLeft: 0, clientWidth: 340, scrollWidth: 414 })
-  const stop = installSectionTracks(window)
-  onTestFinished(stop)
-
-  // Act
-  Object.defineProperty(track, 'scrollLeft', { value: 74 })
-  track.dispatchEvent(new Event('scroll'))
-
-  // Assert
-  expect(track.hasAttribute('data-more-before')).toBe(true)
-  expect(track.hasAttribute('data-more-after')).toBe(false)
-})
-
-test('leaves a box that is no section track alone when it scrolls', () => {
-  // Arrange
-  const stop = installSectionTracks(window)
-  onTestFinished(stop)
-  const other = document.createElement('div')
-  document.body.append(other)
-  onTestFinished(() => {
-    other.remove()
-  })
-
-  // Act
-  other.dispatchEvent(new Event('scroll'))
-
-  // Assert
-  expect(other.hasAttribute('data-more-after')).toBe(false)
-})
-
-test('stops hearing scrolls once it is removed', () => {
-  // Arrange
-  const track = trackWith({ scrollLeft: 0, clientWidth: 340, scrollWidth: 414 })
-  const stop = installSectionTracks(window)
-  stop()
-
-  // Act
-  Object.defineProperty(track, 'scrollLeft', { value: 74 })
-  track.dispatchEvent(new Event('scroll'))
-
-  // Assert
-  expect(track.hasAttribute('data-more-before')).toBe(false)
 })
 
 test('scrolls a focused pill forward so it clears the end edge fade, clamped to the track’s maximum scroll', () => {
@@ -224,7 +123,7 @@ test('scrolls by whole pixels past the fade when a focused pill’s edge lies be
   expect(back).toBe(74)
 })
 
-test('scrolls a section track and updates its edge marks when focus lands on a pill tucked under the end fade', () => {
+test('scrolls a section track when focus lands on a pill tucked under the end fade, and no more once it is removed', () => {
   // Arrange
   const track = document.createElement('ul')
   track.className = 'section-track'
@@ -251,13 +150,16 @@ test('scrolls a section track and updates its edge marks when focus lands on a p
   onTestFinished(() => {
     track.remove()
   })
-  onTestFinished(installSectionTracks(window))
+  const stop = installSectionTracks(window)
+  onTestFinished(stop)
 
   // Act
   pill.dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
+  const afterTheFocus = scrollLeft
+  stop()
+  scrollLeft = 0
+  pill.dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
 
   // Assert
-  expect(scrollLeft).toBe(52)
-  expect(track.hasAttribute('data-more-before')).toBe(true)
-  expect(track.hasAttribute('data-more-after')).toBe(true)
+  expect([afterTheFocus, scrollLeft]).toEqual([52, 0])
 })

@@ -10,6 +10,44 @@ import type { Catalog, Entry, StillSize, Variant } from '../../lib/catalog.ts'
 /** The shape version carried by every variant JSON file and the variants index JSON file. */
 export const VARIANT_RECORD_VERSION = 1
 
+/** What a variant kept from a trial says of the trial's choice: the one the product took, another one, or no record. */
+export type TrialChoice =
+  | 'Chosen in the product'
+  | 'Not chosen in the product'
+  | 'No choice was recorded'
+
+/**
+ * Says what a variant's copies tell of the trial it was kept from: whether the product chose it, and that no choice was
+ * recorded where the trial's record names none, so that an agent reading one variant alone learns it and none is
+ * invented.
+ *
+ * The variant's JSON file ({@link variantRecord}), the entry's Markdown copy (`entry-markdown.ts`) and the stage's mark
+ * on the chosen tab (`first-screen-view.ts`) call it, so that the three say the same.
+ *
+ * @param variant - The variant: where it came from and, for a trial, whether it was chosen.
+ * @returns The words, or `null` for a variant that came from no trial and so was never up for a choice.
+ *
+ * @example
+ * ```ts
+ * trialChoiceOf({ origin: 'trial', chosen: true }) // => 'Chosen in the product'
+ * trialChoiceOf({ origin: 'trial' }) // => 'No choice was recorded'
+ * trialChoiceOf({ origin: 'original' }) // => null
+ * ```
+ */
+export function trialChoiceOf(
+  variant: Pick<Variant, 'origin' | 'chosen'>,
+): TrialChoice | null {
+  // Only a variant kept from a trial was ever up for a choice
+  if (variant.origin !== 'trial') {
+    return null
+  }
+  // A trial whose record names no choice says so: none is invented
+  if (variant.chosen === undefined) {
+    return 'No choice was recorded'
+  }
+  return variant.chosen ? 'Chosen in the product' : 'Not chosen in the product'
+}
+
 /** A variant as its JSON file gives it to an agent: its schema version, what it is, what its entry is used for, its entry's checks and its addresses. */
 interface VariantRecord {
   /** The schema version of this JSON shape, so agents can tell a change from an older file. */
@@ -21,6 +59,8 @@ interface VariantRecord {
   readonly origin: Variant['origin']
   readonly credit: string
   readonly keptBecause: string
+  /** For a variant kept from a trial, whether the product chose it ({@link trialChoiceOf}); `null` for any other. */
+  readonly choice: TrialChoice | null
   /** What the variant's entry is used for. */
   readonly usedFor: string
   readonly platform: Variant['platform']
@@ -90,6 +130,7 @@ export function variantRecord(
     origin: variant.origin,
     credit: variant.credit,
     keptBecause: variant.keptBecause,
+    choice: trialChoiceOf(variant),
     usedFor: entry.usedFor,
     platform: variant.platform,
     checks: entry.checks,

@@ -383,6 +383,12 @@
   margin-top: var(--space-16);
 }
 
+/* Where scripts run, a stage whose island could not start says so in its own view, with "Reload page" (#467): the line
+   above the first screen stays for a page read without scripts, so that the page says it once. */
+:root[data-island-failed] [data-entry-page] .island-failed {
+  display: none;
+}
+
 /* ---------- The first screen: the stage; under it, or beside it where the page is wide, what the thing is used for and the checks ---------- */
 
 /* One column (the stage, then Used for and the checks) until the page's column is wide enough for the stage to keep
@@ -464,7 +470,14 @@
   flex: 1 0 100%;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-8);
+  gap: var(--space-6);
+}
+
+/* In their own row the tools sit a little closer, 8px in from each side, so that "Accessibility tree", "Open in a new
+   tab" and "All variants" stay one row on a phone of 360px (a stage of 312px holds 310px of them), where a third row
+   would push the stage down its first screen. */
+.entry-page[data-entry-page] .stage-tools .stage-tool:not(.stage-all-variants) {
+  padding: 0 var(--space-8);
 }
 
 @container entry-stage (width >= 640px) {
@@ -474,6 +487,13 @@
 
   [data-entry-page] .stage-tools {
     flex: none;
+    gap: var(--space-8);
+  }
+
+  .entry-page[data-entry-page]
+    .stage-tools
+    .stage-tool:not(.stage-all-variants) {
+    padding: 0 var(--space-14);
   }
 }
 
@@ -515,67 +535,61 @@
   display: none;
 }
 
-/* The sign that more tabs lie beyond an edge: the row fades into the capsule's ground there, over as much as a tab that
-   is brought into view keeps clear, and a step stands over the end. Both are drawn while `useScrollingTabs` marks the
-   side (`data-more-before`, `data-more-after`), the fade as a picture that takes no press. Only the outer corners of
-   each scrim inherit the capsule's radius, so its inner edge stays straight and softens the full height of a cut tab
-   (including its border and selected underline); a matching mask on the track extends the soft fade just past the step
-   without dimming the first letter of a cleanly revealed tab (at `--space-56` + `--space-14`). */
-[data-entry-page] .stage-tabs-frame::before,
-[data-entry-page] .stage-tabs-frame::after {
-  position: absolute;
+/* The sign that more tabs lie beyond an edge: the row fades into the capsule's ground there, over as much as a tab
+   brought into view keeps clear (`--space-56`), its ground whole for 40px and then thinning out, so that a cleanly
+   revealed tab's first letter (at `--space-56` and `--space-14`) is never dimmed, and a step stands over the end. The fades are the track's own first and last items,
+   stuck to the ends of the box that scrolls, so that the tabs pass under them, and take no press: each takes back its
+   width and the gap beside it, so that no tab moves for it, and reaches over the track's 4px of padding to its edge.
+   Inside the track the capsule's radius clips them, and they cover a cut tab's border and selected mark whole. Whether a
+   side holds tabs is where the row is scrolled, and the browser ties each fade to that itself (a scroll timeline of the
+   row, DESIGN.md "Focus and motion"), so that under a wheel or a finger no frame shows a tab cut at an end with no fade,
+   which a script that answered the scroll drew a frame late (#611): the start's fade comes in over the first 16px the
+   row moves and the end's goes over the last 16px, before a tab's words (18px in) can reach the edge. A row whose tabs
+   all fit scrolls nowhere and draws neither. The steps count the tabs out of sight, which `useScrollingTabs` marks on
+   the track (`data-more-before`, `data-more-after`). */
+[data-entry-page] .stage-tabs::before,
+[data-entry-page] .stage-tabs::after {
+  position: sticky;
   z-index: 1;
-  inset-block: 0;
+  flex: none;
+  align-self: stretch;
   width: var(--space-56);
-  content: '';
   opacity: 0;
   pointer-events: none;
+  content: '';
 }
 
-[data-entry-page] .stage-tabs-frame::before {
-  inset-inline-start: 0;
-  border-start-start-radius: inherit;
-  border-end-start-radius: inherit;
-  background: linear-gradient(to left, transparent, var(--s3) var(--space-12));
+/* Each fade's animation is written in longhands in its own rule, beside its timeline: the build's minifier folds a
+   shorthand and its `animation-timeline` into one shorthand that no browser reads. */
+[data-entry-page] .stage-tabs::before {
+  inset-inline-start: calc(-1 * var(--space-4));
+  margin-inline-end: calc(-1 * (var(--space-56) + var(--space-2)));
+  background: linear-gradient(to right, var(--s3) var(--space-40), transparent);
+  animation-name: row-start-fade;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+  animation-timeline: scroll(nearest inline);
+  animation-range: 0 var(--space-16);
 }
 
-[data-entry-page] .stage-tabs-frame::after {
-  inset-inline-end: 0;
-  border-start-end-radius: inherit;
-  border-end-end-radius: inherit;
-  background: linear-gradient(to right, transparent, var(--s3) var(--space-12));
+[data-entry-page] .stage-tabs::after {
+  inset-inline-end: calc(-1 * var(--space-4));
+  margin-inline-start: calc(-1 * (var(--space-56) + var(--space-2)));
+  background: linear-gradient(to left, var(--s3) var(--space-40), transparent);
+  animation-name: row-end-fade;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+  animation-timeline: scroll(nearest inline);
+  animation-range: calc(100% - var(--space-16)) 100%;
 }
 
-[data-entry-page] .stage-tabs[data-more-before] {
-  mask-image: linear-gradient(
-    to right,
-    transparent var(--space-40),
-    var(--bg) calc(var(--space-56) + var(--space-14))
-  );
-}
-
-[data-entry-page] .stage-tabs[data-more-after] {
-  mask-image: linear-gradient(
-    to left,
-    transparent var(--space-40),
-    var(--bg) calc(var(--space-56) + var(--space-14))
-  );
-}
-
-[data-entry-page] .stage-tabs[data-more-before][data-more-after] {
-  mask-image: linear-gradient(
-    to right,
-    transparent var(--space-40),
-    var(--bg) calc(var(--space-56) + var(--space-14)),
-    var(--bg) calc(100% - var(--space-56) - var(--space-14)),
-    transparent calc(100% - var(--space-40))
-  );
-}
-
-[data-entry-page]
-  .stage-tabs-frame:has(> .stage-tabs[data-more-before])::before,
-[data-entry-page] .stage-tabs-frame:has(> .stage-tabs[data-more-after])::after {
-  opacity: 1;
+/* A browser that cannot tie an animation to a scroll (Safari before 26) runs the fades' animations at once and holds
+   their ends: the start's fade would stand over the first tab at rest. There it is drawn only while the script marks the
+   start as holding tabs out of sight, and the end's, held at its end, is not drawn; the steps still say the row scrolls. */
+@supports not (animation-timeline: scroll()) {
+  [data-entry-page] .stage-tabs:not([data-more-before])::before {
+    visibility: hidden;
+  }
 }
 
 /* A step: a small pill with the number of tabs out of sight on its side and a chevron towards them, inside the capsule
@@ -666,6 +680,42 @@
   color: var(--fg);
   font-size: var(--type-ui);
   font-weight: 500;
+}
+
+/* The tab of the variant that a trial's product chose says so with a word after its name, in the label's step and the
+   second grey, which reads at 4.5:1 on the selected tab's mark too: a word, never a colour alone (#479). The tab keeps
+   its name for assistive technology, which hears the choice as the tab's description. */
+[data-entry-page] .stage-tab-chosen {
+  margin-inline-start: var(--space-6);
+  color: var(--fg-2);
+  font-size: var(--type-label);
+  font-weight: 500;
+}
+
+/* "All variants": the link from the stage to the page of every variant (#488), a square pill with a grid of four
+   tiles at every width (a mouse's 40px, a finger's 44px), its words kept for assistive technology and shown by the
+   browser under a pointer that rests on it. Under a stage 640px wide the row of tools holds one more pill of that size
+   and no more, and a third row would push a phone's stage under the 560px that its first screen keeps for the specimen;
+   where the tools stand beside the tabs, words would take 75px more from the tabs, and the Modal's three tabs, which fit
+   the 936px stage of a 1280px window, would scroll under a step. */
+.entry-page[data-entry-page] .stage-tool.stage-all-variants {
+  min-width: var(--hit-mouse);
+  padding: 0;
+}
+
+@media (any-pointer: coarse) {
+  .entry-page[data-entry-page] .stage-tool.stage-all-variants {
+    min-width: 44px;
+  }
+}
+
+[data-entry-page] .stage-all-variants-words {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* The stage's dark pills (its tools, Play, Try again and the label of "Operate the specimen") sit a little closer
@@ -1026,8 +1076,10 @@
   translate: -50% -50%;
 }
 
-/* "Could not load": over the still, with Try again and the variant's own page. */
-[data-entry-page] .stage-notice {
+/* "Could not load": over the still, with Try again and the variant's own page; and, of the same look, the words of a
+   stage whose own script could not start, with "Reload page" (below). */
+[data-entry-page] .stage-notice,
+[data-entry-page] .stage-script-notice {
   position: absolute;
   right: 12px;
   bottom: 12px;
@@ -1048,6 +1100,43 @@
 [data-entry-page] .stage-notice-actions {
   display: flex;
   gap: var(--space-8);
+}
+
+/* The notice of a stage whose own script could not start (a deploy took it away while the page was open: #467) is in
+   the server's HTML of every stage, and shows only once the line in the page's head marks the stage's island as failed,
+   after it has loaded the page again once. No script of the stage runs to show it then. */
+[data-entry-page] .stage-script-notice {
+  display: none;
+}
+
+[data-entry-page] astro-island[data-island-failed] .stage-script-notice {
+  display: flex;
+}
+
+/* Where nothing in the running specimen takes the focus and nothing of it scrolls, the stage says so in the place of
+   "Operate the specimen", which it does not offer (#636): at the foot of the view, where that label stands under a
+   pointer, and in the label's strip on a touch screen. Words on the notice's dark ground, so that they read over any
+   specimen, which take no press. */
+[data-entry-page] .stage-nothing {
+  position: absolute;
+  inset: auto 0 var(--space-16);
+  z-index: 1;
+  width: fit-content;
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-14);
+  border-radius: var(--r-card);
+  background: rgb(0 0 0 / 0.86);
+  color: var(--fg-2);
+  font-size: var(--type-label);
+  font-weight: 500;
+  line-height: 1.4;
+  pointer-events: none;
+}
+
+@media (any-pointer: coarse) {
+  [data-entry-page] .stage-nothing {
+    inset: var(--space-8) 0 auto;
+  }
 }
 
 /* The side column: what the thing is used for, and the checks. Under the stage it is two columns from 640px; beside the
@@ -1189,13 +1278,9 @@
       visibility var(--dur-hint);
   }
 
-  /* The tab track's fades and its steps ease in and out as the track scrolls past the point where a side holds tabs
-     out of sight. A step keeps the shade and the ease of every control (theme.css) beside its opacity. */
-  [data-entry-page] .stage-tabs-frame::before,
-  [data-entry-page] .stage-tabs-frame::after {
-    transition: opacity var(--dur-hint) ease-out;
-  }
-
+  /* The tab track's steps ease in and out as the track scrolls past the point where a side holds tabs out of sight; its
+     fades follow the scroll itself. A step keeps the shade and the ease of every control (theme.css) beside its
+     opacity. */
   .entry-page[data-entry-page] .stage-tabs-step {
     transition:
       opacity var(--dur-hint) ease-out,

@@ -60,7 +60,7 @@ test('PR_CYCLE.md has the eight steps of the cycle, in order, each under its own
   ])
 })
 
-test('PR_CYCLE.md says how the three skills of the start are used in this repo: nobody answers a question, the version and the changelog stay as they are, no TODOS.md, the pre-gate list is kept, and a pull request merges only when every check of its CI is green', () => {
+test('PR_CYCLE.md says how the three skills of the start are used in this repo: nobody answers a question, the version and the changelog stay as they are, no TODOS.md, the pre-gate list is kept, a pull request merges only when every check of its CI is green, through the merge queue, and what a failed merge group means', () => {
   // Arrange
   const cycle = readFileSync('PR_CYCLE.md', 'utf8').replace(/\s+/gu, ' ')
 
@@ -83,7 +83,11 @@ test('PR_CYCLE.md says how the three skills of the start are used in this repo: 
     "Production is this project's staging.",
     'Ahead of the merge, CI is the gate: a pull request merges only when every check of its CI is green and its diff is read, and a branch rule on `main` holds it (step 4).',
     "Every check of the pull request's CI is green, and you have read the whole diff. A branch rule on `main` holds the merge until the checks below are green.",
-    'It also asks for the branch to be up to date with `main`',
+    'The merge itself goes through the merge queue of `main` (#625): put the pull request in it with `gh pr merge <number> --auto`, with no merge method',
+    'The branch needs no update with `main` before it joins: the group is the commit that is tested',
+    'A merge group that fails takes its pull request out of the queue',
+    '`gh run list --event merge_group',
+    "Those runs, of `main` itself, are the ones `pnpm qa:release` reads (`gh run list --branch main`): a group's run stands on the branch of its group and is never read",
     'it lets nobody merge past it, an administrator neither',
     'E2E and Walk with the rest',
     'The branch rule holds the merge until the check is green.',
@@ -187,7 +191,7 @@ test('the pull request template asks for DESIGN.md read, every check of CI green
     'I read `DESIGN.md`',
     '`pnpm exec vitest run`, `pnpm check`, `pnpm lint`, `pnpm exec fallow` and `pnpm format:check`',
     "Every check of this pull request's CI is green, E2E and Walk among them.",
-    'The branch rule of `main` holds the merge until the checks of `PR_CYCLE.md`, step 4, are green and the branch is up to date with `main`.',
+    'The branch rule of `main` holds the merge until the checks of `PR_CYCLE.md`, step 4, are green, and the merge queue runs them again on the merge group (`gh pr merge <number> --auto`).',
     '390, 768 and 1280 px',
     'class of fault',
     '`qa: visual pending`',
@@ -221,8 +225,9 @@ test('CLAUDE.md has a section on the PR cycle that points to PR_CYCLE.md, names 
   expect(section).toContain(
     'A branch rule on `main` holds it: the checks of the table in `PR_CYCLE.md`, step 4',
   )
+  expect(section).toContain('and no bypass for an administrator')
   expect(section).toContain(
-    'the branch up to date with `main`, and no bypass for an administrator',
+    'A pull request merges through the merge queue of `main` (`gh pr merge <n> --auto`; #625)',
   )
   expect(section).toContain(
     'A review finding that is a class of fault changes `DESIGN.md` in the pull request that fixes it',
