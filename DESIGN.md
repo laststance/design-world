@@ -653,6 +653,9 @@ width (`features/page-opening/page-opening.css`), set at the left (`page-opening
   as an index row of the Atlas is, and the whole row is the link's target. Its rules, over the list and under each row,
   end at the text column as the rules of every list of link rows do ("Link rows"), and the page has no pager ("The
   pager"), so its last row keeps the rule under it.
+  A row's rule never paints over its own ring: the rule lies over the row's box, so it is not drawn while the row is
+  lit, and the ring's foot is one colour from end to end (the review's `pr599-dr-101`;
+  `tests/site/decisions-index.spec.ts` reads the foot's pixels at 390, 768 and 1280px).
 - **Variants**: the controls stand under the opening, then the tiles. Origin and platform are rows of pills that
   toggle (the chosen one is lighter and underlined, never colour alone), each with the number of variants it shows;
   area is a list to pick from, since a dozen areas do not fit a row. Each offers only the values a variant has. While
