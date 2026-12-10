@@ -372,7 +372,138 @@ test('marks a page whose island could not start, so that its styles can say so',
   expect([
     isMarkedBefore,
     document.documentElement.hasAttribute('data-island-failed'),
-  ]).toEqual([false, true])
+    island.hasAttribute('data-island-failed'),
+  ]).toEqual([false, true, true])
+})
+
+/** Waits past the quarter of a second the line gives a page to start leaving before it loads the page again. */
+async function pastTheReloadsWait(): Promise<void> {
+  await new Promise((resolve) => setTimeout(resolve, 300))
+}
+
+/**
+ * Dispatches the event Astro's island sends when it could not start, with the error it caught.
+ *
+ * @param island - The island element.
+ * @param message - The error's message, as an engine words it.
+ */
+function islandFailsWith(island: Element, message: string): void {
+  island.dispatchEvent(
+    new CustomEvent('astro:hydration-error', {
+      bubbles: true,
+      detail: { error: new TypeError(message), componentUrl: '/_astro/x.js' },
+    }),
+  )
+}
+
+// protects=a page whose island's script a deploy took away gets the new deploy's page once, and never loops (#467: the
+// stage stayed dead and silent); fails_when=the page is not loaded again for a script that did not come, is loaded again
+// a second time within 30 seconds, or is loaded again for an error of the island's own code; no_claim=what the page then
+// says, which tests/site/stage.spec.ts reads
+test("loads the page again once when an island's script did not come, as each engine words it, never twice within 30 seconds, and never for an island's own error", async () => {
+  // Arrange
+  window.sessionStorage.clear()
+  const reload = vi
+    .spyOn(window.location, 'reload')
+    .mockImplementation(() => undefined)
+  onTestFinished(() => {
+    reload.mockRestore()
+    window.sessionStorage.clear()
+    document.documentElement.removeAttribute('data-island-failed')
+  })
+  markPageMoves(document, window)
+  const island = document.body.appendChild(
+    document.createElement('astro-island'),
+  )
+  const reloadsAfter: number[] = []
+
+  // Act
+  islandFailsWith(island, 'Cannot read properties of undefined')
+  await pastTheReloadsWait()
+  reloadsAfter.push(reload.mock.calls.length)
+  islandFailsWith(island, 'Failed to fetch dynamically imported module')
+  await pastTheReloadsWait()
+  reloadsAfter.push(reload.mock.calls.length)
+  islandFailsWith(
+    island,
+    "Failed to load module script: Expected a JavaScript-or-Wasm module script but the server responded with a MIME type of 'text/html'.",
+  )
+  await pastTheReloadsWait()
+  reloadsAfter.push(reload.mock.calls.length)
+  // Half a minute later the guard lets the page load itself again, for Firefox's and WebKit's words too
+  for (const message of [
+    'error loading dynamically imported module: /_astro/x.js',
+    'Importing a module script failed.',
+  ]) {
+    window.sessionStorage.setItem(
+      `design-world:stale-module-reload:${window.location.pathname}`,
+      String(Date.now() - 31_000),
+    )
+    islandFailsWith(island, message)
+    await pastTheReloadsWait()
+    reloadsAfter.push(reload.mock.calls.length)
+  }
+
+  // Assert
+  expect(reloadsAfter).toEqual([0, 1, 1, 2, 3])
+})
+
+// protects=a reader whose connection dropped keeps the page they read: a script stopped offline looks like one a deploy
+// took away, and a reload would give them the browser's offline page (review of #467); fails_when=the page loads itself
+// again while the browser is offline; no_claim=what the page says, which tests/site/stage.spec.ts reads
+test("does not load the page again for an island's script that did not come while the browser is offline", async () => {
+  // Arrange
+  window.sessionStorage.clear()
+  const reload = vi
+    .spyOn(window.location, 'reload')
+    .mockImplementation(() => undefined)
+  const offline = vi
+    .spyOn(window.navigator, 'onLine', 'get')
+    .mockReturnValue(false)
+  onTestFinished(() => {
+    reload.mockRestore()
+    offline.mockRestore()
+    window.sessionStorage.clear()
+    document.documentElement.removeAttribute('data-island-failed')
+  })
+  markPageMoves(document, window)
+  const island = document.body.appendChild(
+    document.createElement('astro-island'),
+  )
+
+  // Act
+  islandFailsWith(island, 'Failed to fetch dynamically imported module')
+  await pastTheReloadsWait()
+
+  // Assert
+  expect([
+    reload.mock.calls.length,
+    island.hasAttribute('data-island-failed'),
+  ]).toEqual([0, true])
+})
+
+test('loads the page again on a press of a control marked to do so, whether or not an island answers it', () => {
+  // Arrange
+  const reload = vi
+    .spyOn(window.location, 'reload')
+    .mockImplementation(() => undefined)
+  onTestFinished(() => {
+    reload.mockRestore()
+  })
+  markPageMoves(document, window)
+  const button = document.body.appendChild(document.createElement('button'))
+  button.setAttribute('data-reload-page', '')
+  const words = button.appendChild(document.createElement('span'))
+  const other = document.body.appendChild(document.createElement('button'))
+
+  // Act
+  other.click()
+  const callsAfterAnotherPress = reload.mock.calls.length
+  words.click()
+
+  // Assert
+  expect(callsAfterAnotherPress).toBe(0)
+  expect(reload).toHaveBeenCalled()
 })
 
 test("where no line has marked a page, its path is the address's and no page is asked for", () => {

@@ -2,7 +2,7 @@
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import type { Root } from 'react-dom/client'
-import { afterEach, expect, test, vi } from 'vitest'
+import { afterEach, expect, onTestFinished, test, vi } from 'vitest'
 
 import type { FirstScreenView, StageVariantView } from './first-screen-view.ts'
 import { StageBar } from './StageBar.tsx'
@@ -42,6 +42,7 @@ function variantNamed(id: string, title: string): StageVariantView {
     accessibilityTree: null,
     window: { widthPx: 1024, heightPx: 576 },
     movesByItself: false,
+    choice: null,
   }
 }
 
@@ -57,6 +58,7 @@ const VIEW: FirstScreenView = {
   usedFor: 'A layout that changes with the window.',
   checks: [],
   checkCount: '0 checks',
+  allVariantsAddress: '/variants',
 }
 
 /**
@@ -197,6 +199,36 @@ test('marks the tab list on the side that holds tabs out of sight as it scrolls,
     [false, true],
     [true, false],
   ])
+})
+
+// protects=a step comes in with the number of tabs out of sight on its side, in the very frame its mark shows it (#645:
+// the earlier step showed "0" for a frame when the row first moved, the mark set at once and the number a render later);
+// fails_when=the mark of a side is set while its step still shows another number; no_claim=how the step fades in, which
+// tests/site/stage.spec.ts reads
+test('draws the number on the earlier step before the mark that shows it, so that a step never comes in saying 0', () => {
+  // Arrange
+  const { list } = mountBar(COMPACT)
+  sizeTrack(list, { ...THREE_TABS, scrollLeft: 0 })
+  act(() => {
+    list.dispatchEvent(new Event('scroll'))
+  })
+  sizeTrack(list, { ...THREE_TABS, scrollLeft: 30 })
+  // A scroll is the browser's event, which React does not wait for: what the page shows when the mark is set is read at once
+  Reflect.set(globalThis, 'IS_REACT_ACT_ENVIRONMENT', false)
+  onTestFinished(() => {
+    Reflect.set(globalThis, 'IS_REACT_ACT_ENVIRONMENT', true)
+  })
+
+  // Act
+  list.dispatchEvent(new Event('scroll'))
+  const asTheMarkComes = {
+    isMarked: list.hasAttribute('data-more-before'),
+    number: stepAt(list, 'before').querySelector('[data-numerals]')
+      ?.textContent,
+  }
+
+  // Assert
+  expect(asTheMarkComes).toEqual({ isMarked: true, number: '1' })
 })
 
 test('marks neither side of a tab list whose tabs all fit', () => {
@@ -448,4 +480,94 @@ test('leaves the tab list where it is when the tab of the variant on the stage i
 
   // Assert
   expect(scrollTo).not.toHaveBeenCalled()
+})
+
+// protects=the stage of every entry leads to the page of every variant (#488); fails_when=the bar has no link to it, or
+// the link's name is not "All variants" whichever of its two looks the page's CSS shows; no_claim=its size, which
+// tests/site/stage.spec.ts measures
+test('links the page of every variant from among the tools, named "All variants" for assistive technology and for a pointer that rests on it', () => {
+  // Arrange
+  const container = document.createElement('div')
+  document.body.append(container)
+  const root = createRoot(container)
+  mountedRoots.push(root)
+
+  // Act
+  act(() => {
+    root.render(
+      <StageBar
+        isFrameLoading={false}
+        isTreeShown={false}
+        onSelect={vi.fn()}
+        onToggleTree={vi.fn()}
+        selected={COMPACT}
+        view={VIEW}
+      />,
+    )
+  })
+  const link = container.querySelector('.stage-tools > a:last-child')
+
+  // Assert
+  expect([
+    link?.getAttribute('href'),
+    link?.textContent,
+    link?.getAttribute('title'),
+    [...(link?.querySelectorAll('svg') ?? [])].map((icon) =>
+      icon.getAttribute('aria-hidden'),
+    ),
+  ]).toEqual(['/variants', 'All variants', 'All variants', ['true']])
+})
+
+// protects=the stage says which variant of a trial the product chose (#479); fails_when=the chosen tab has no mark, a
+// tab of a trial is not described by its choice, a tab's name takes the mark's word, or a variant from no trial is
+// described; no_claim=the copies, which entry-markdown.test.ts and variant-record.test.ts read
+test('marks the tab of the variant the product chose with a word, and describes every tab of a trial by its choice while its name stays its own', () => {
+  // Arrange
+  const chosen: StageVariantView = {
+    ...MEDIUM,
+    choice: 'Chosen in the product',
+  }
+  const notChosen: StageVariantView = {
+    ...EXPANDED,
+    choice: 'Not chosen in the product',
+  }
+  const container = document.createElement('div')
+  document.body.append(container)
+  const root = createRoot(container)
+  mountedRoots.push(root)
+
+  // Act
+  act(() => {
+    root.render(
+      <StageBar
+        isFrameLoading={false}
+        isTreeShown={false}
+        onSelect={vi.fn()}
+        onToggleTree={vi.fn()}
+        selected={COMPACT}
+        view={{ ...VIEW, variants: [COMPACT, chosen, notChosen] }}
+      />,
+    )
+  })
+  const tabs = [...container.querySelectorAll('[role="tab"]')].map((tab) => {
+    const describedBy = tab.getAttribute('aria-describedby')
+    return {
+      mark: tab.querySelector('.stage-tab-chosen')?.textContent ?? null,
+      description:
+        describedBy === null
+          ? null
+          : (container.querySelector(`[id="${describedBy}"]`)?.textContent ??
+            null),
+    }
+  })
+
+  // Assert
+  expect(tabs).toEqual([
+    { mark: null, description: null },
+    { mark: 'Chosen', description: 'Chosen in the product' },
+    { mark: null, description: 'Not chosen in the product' },
+  ])
+  expect(
+    container.querySelector('.stage-tab-chosen')?.getAttribute('aria-hidden'),
+  ).toBe('true')
 })

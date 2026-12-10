@@ -1,8 +1,10 @@
+import { useSyncExternalStore } from 'react'
 import type { ReactElement, RefObject } from 'react'
 
 import type { FirstScreenView, StageVariantView } from './first-screen-view.ts'
 import { frameNameOf, giveFrameItsAddress } from './frame-address.ts'
 import type { FrameLayout } from './frame-layout.ts'
+import type { SpecimenReach } from './specimen-reach.ts'
 import { treeLinesOf } from './tree-lines.ts'
 import type { useStageFrame } from './use-stage-frame.ts'
 
@@ -30,9 +32,10 @@ interface StageViewProps {
 /**
  * The stage's view, the tab panel of the variant switch: every variant's still (the page's CSS shows the one on the
  * stage), then the running specimen in a frame that replaces the still once it is ready, the notice when it could not
- * load, "Play" for a variant that moves by itself shown to a reader who asked for reduced motion, the button that
- * lets the reader into the frame and, once they are in, the control that lets them out, and the variant's accessibility
- * tree when the lens is on.
+ * load, the notice when the stage's own script could not start (which the page's CSS shows), "Play" for a variant that
+ * moves by itself shown to a reader who asked for reduced motion, the button that lets the reader into the frame (to
+ * operate it, or to scroll it where nothing in it takes the focus) or the words that say there is nothing to operate
+ * and, once they are in, the control that lets them out, and the variant's accessibility tree when the lens is on.
  *
  * {@link Stage} renders it.
  *
@@ -59,6 +62,7 @@ export function StageView({
   onRetry,
 }: StageViewProps): ReactElement {
   const moreBelowId = `${view.subjectId}-stage-more`
+  const parts = partsOverThePicture(frame, isTreeShown, isWaitingForPlay)
   return (
     <div
       aria-labelledby={`${view.subjectId}-stage-tab-${selected.id}`}
@@ -91,20 +95,21 @@ export function StageView({
         selected={selected}
       />
       <StageNotice
-        isShown={frame.state.phase === 'failed' && !isTreeShown}
+        isShown={parts.notice}
         onRetry={onRetry}
         selected={selected}
       />
-      <PlayButton isShown={isWaitingForPlay && !isTreeShown} onPlay={onPlay} />
+      <StageScriptNotice />
+      <PlayButton isShown={parts.play} onPlay={onPlay} />
       <OperateButton
         describedById={moreBelowId}
         isDescribed={hasMoreBelow}
-        isShown={
-          frame.state.phase === 'ready' && !frame.entered && !isTreeShown
-        }
+        isShown={parts.operate}
         onEnter={frame.enter}
         operateRef={operateRef}
+        reach={frame.reach}
       />
+      <NothingToOperate isShown={parts.nothing} />
       <MoreBelowHint id={moreBelowId} />
       <LeaveStrip isShown={frame.entered} onLeave={frame.leaveToOperate} />
       {view.variants.map((variant) => (
@@ -112,6 +117,39 @@ export function StageView({
       ))}
     </div>
   )
+}
+
+/**
+ * Says which of the parts that stand over the picture show, from where the frame stands, the lens and what a reader
+ * can do inside the specimen: "Could not load" for a frame that gave no sign in time, "Play" for a variant that waits
+ * for it, the way in (to operate, or to scroll) for a ready specimen the reader is outside, and the words that there is
+ * nothing to operate for a ready specimen with nothing to focus or scroll. None lies over the accessibility tree.
+ *
+ * {@link StageView} calls it at each render.
+ *
+ * @param frame - The stage's frame: its state, whether the reader is in, and what they can do inside.
+ * @param isTreeShown - Whether the lens shows the accessibility tree in place of the picture.
+ * @param isWaitingForPlay - Whether the variant waits for "Play".
+ * @returns Whether each part shows.
+ */
+function partsOverThePicture(
+  frame: Pick<StageViewProps['frame'], 'state' | 'entered' | 'reach'>,
+  isTreeShown: boolean,
+  isWaitingForPlay: boolean,
+): {
+  readonly notice: boolean
+  readonly play: boolean
+  readonly operate: boolean
+  readonly nothing: boolean
+} {
+  const isReadyOverThePicture = frame.state.phase === 'ready' && !isTreeShown
+  return {
+    notice: frame.state.phase === 'failed' && !isTreeShown,
+    play: isWaitingForPlay && !isTreeShown,
+    operate:
+      isReadyOverThePicture && !frame.entered && frame.reach !== 'nothing',
+    nothing: isReadyOverThePicture && frame.reach === 'nothing',
+  }
 }
 
 /**
@@ -324,10 +362,11 @@ function MoreBelowHint({ id }: { readonly id: string }): ReactElement {
 /**
  * The stage's one keyboard stop: a button over the frame that lets the reader in. It covers the whole view, so a
  * press anywhere on the stage enters it too; its label shows on hover and focus, and always on a device with a touch
- * screen, where the page's CSS gives it a strip of its own above the specimen.
+ * screen, where the page's CSS gives it a strip of its own above the specimen. Its label says what the reader does
+ * inside: operate the specimen, or scroll it where nothing in it takes the focus (a drawing taller than its window).
  *
  * @param props - The id of the words at the cut and whether they describe it now (while more of the specimen lies below),
- * whether it shows, what pressing it does, and its ref (focus returns to it on Escape).
+ * whether it shows, what pressing it does, its ref (focus returns to it on Escape) and what the reader can do inside.
  * @returns The button, or nothing while the reader is inside the frame or there is nothing to operate.
  */
 function OperateButton({
@@ -336,12 +375,15 @@ function OperateButton({
   isShown,
   onEnter,
   operateRef,
+  reach,
 }: {
   readonly describedById: string
   readonly isDescribed: boolean
   readonly isShown: boolean
   readonly onEnter: () => void
   readonly operateRef: RefObject<HTMLButtonElement | null>
+  /** What the reader can do inside, which the label says. */
+  readonly reach: SpecimenReach
 }): ReactElement | null {
   // The button is there only while the running specimen waits for the reader
   if (!isShown) {
@@ -355,8 +397,73 @@ function OperateButton({
       ref={operateRef}
       type="button"
     >
-      <span className="stage-pill pill">Operate the specimen</span>
+      <span className="stage-pill pill">
+        {reach === 'scroll' ? 'Scroll the specimen' : 'Operate the specimen'}
+      </span>
     </button>
+  )
+}
+
+/**
+ * What the stage says in the place of "Operate the specimen" where nothing in the running specimen takes the focus and
+ * nothing of it scrolls: a drawing that a reader looks at, and nothing to let them into (#636). Words, no control: the
+ * page's CSS sets them where the label would stand.
+ *
+ * @param props - Whether they show.
+ * @returns The words, or nothing.
+ */
+function NothingToOperate({
+  isShown,
+}: {
+  readonly isShown: boolean
+}): ReactElement | null {
+  // Only a ready specimen with nothing to operate or scroll is said to have nothing
+  if (!isShown) {
+    return null
+  }
+  return <p className="stage-nothing">Nothing to operate in this variant</p>
+}
+
+/** Subscribes to nothing: whether the stage's script runs never changes once it does. */
+function subscribeToNothing(): () => void {
+  return () => undefined
+}
+
+/**
+ * What the stage says when its own script could not start: a deploy took it away while the page was open (Astro tells
+ * the page so, and the line in the page's head has loaded the page again once, `lib/page-moves-line.ts`), or it did not
+ * come. The words and the button are a specimen page's own (`specimens/SpecimenBoundary.tsx`), so that a reader meets
+ * one message wherever a specimen could not load. They stand in the server's HTML of every stage, and the page's CSS
+ * shows them only once that line marks the stage's island as failed: no script of the stage runs to show them then.
+ * Once the stage's script runs, it takes them out of the page (the render after hydration), so that a running stage
+ * holds no words of a failure, nor their button. The button is pressed through that line too (`data-reload-page`),
+ * since the stage's own script is not there to answer it.
+ *
+ * @returns The notice, hidden until then, or nothing once the stage's script runs.
+ */
+function StageScriptNotice(): ReactElement | null {
+  // The server, and the render that hydrates its HTML, have the notice; every render after it has none
+  const isScriptRunning = useSyncExternalStore(
+    subscribeToNothing,
+    () => true,
+    () => false,
+  )
+  // A stage whose script runs has started, and has nothing of the kind to say
+  if (isScriptRunning) {
+    return null
+  }
+  return (
+    <div className="stage-script-notice" role="alert">
+      <p>
+        This specimen could not load. Reload the page to fetch the latest
+        version.
+      </p>
+      <div className="stage-notice-actions">
+        <button className="stage-pill pill" data-reload-page="" type="button">
+          Reload page
+        </button>
+      </div>
+    </div>
   )
 }
 
