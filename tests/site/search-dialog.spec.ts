@@ -331,11 +331,11 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     const dialog = page.getByRole('dialog', { name: 'Search Design World' })
     const results = dialog.locator('[data-blume-search-results]')
     await expect(results.getByText('Try a description')).toBeVisible()
-    const examples = results.getByRole('option', { name: /^“/u })
+    const examples = results.getByRole('option', { name: /^"/u })
     await expect(examples).toHaveText([
-      `“${EXAMPLES[0]}”`,
-      `“${EXAMPLES[1]}”`,
-      `“${EXAMPLES[2]}”`,
+      `"${EXAMPLES[0]}"`,
+      `"${EXAMPLES[1]}"`,
+      `"${EXAMPLES[2]}"`,
     ])
 
     // Act

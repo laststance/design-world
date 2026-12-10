@@ -758,7 +758,7 @@ index f82d4b4434b0c405de38a0fa8c196df787fd3340..6d9fe9c8a6c604391a8d54cb8a69e671
  </style>
  
 diff --git a/src/components/layout/Search.astro b/src/components/layout/Search.astro
-index a95c8951b0a961b6f23750ce7c8ef578298c499d..0e7976883a384eaccfc0e3c3ea3e15c1f272a4f3 100644
+index a95c8951b0a961b6f23750ce7c8ef578298c499d..ec93cebab1714d1c1d17f81b451029b93e941861 100644
 --- a/src/components/layout/Search.astro
 +++ b/src/components/layout/Search.astro
 @@ -138,12 +138,36 @@ const kbd = "rounded border border-border bg-muted px-1 py-0.5 font-mono";
@@ -1479,7 +1479,7 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..0e7976883a384eaccfc0e3c3ea3e15c1
 +        el.innerHTML = `
 +          <span class="mt-0.5 shrink-0 text-muted-foreground">${svg("search")}</span>
 +          <span class="flex-1">
-+            <span class="block font-normal text-foreground text-sm">“${escapeHtml(query)}”</span>
++            <span class="block font-normal text-foreground text-sm">"${escapeHtml(query)}"</span>
 +          </span>`;
 +        const item: Selectable = { el, kind: "example", query };
 +        this.bindRow(item);
