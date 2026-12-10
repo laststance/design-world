@@ -12,6 +12,10 @@ import { pressTab } from './tab-key.ts'
  * The rules that stand on every page, whatever the step of the plan that added the page: each test here takes its
  * pages from the build's own files, so a page is under them from the build that first writes it.
  *
+ * One sweep opens each page and reads every rule of it ({@link RULES_OF_EVERY_PAGE}), each rule under its own name: a
+ * test that opened every page again for each rule spent 14.9 % of the Chromium project's test time on loads of the same
+ * pages (#623). Each rule is proved on a page built wrong for it alone ({@link WRONG_PAGES}).
+ *
  * No trace is kept for these tests. Each one walks pages and reports the list of faults it found, which a trace of
  * thousands of steps does not explain better, and the walk of the focus mark presses Tab at every stop of every page (664
  * times on the Variants index): the trace records each press and each read of the page, which WebKit on the Linux runner
@@ -20,8 +24,8 @@ import { pressTab } from './tab-key.ts'
  */
 test.use({ viewport: { width: 1280, height: 720 }, trace: 'off' })
 
-/** The time a test that opens a part of the build's pages allows for each page: its load, its islands and its checks. */
-const MS_PER_PAGE = 5_000
+/** The time a sweep allows for each load of a page: the load, its islands and the checks of the rules that read it. */
+const MS_PER_LOAD = 5_000
 
 /** The longest an animation of a page may take to end, by its own timing, before the axe rule names it. */
 const ANIMATION_END_MS = 2_000
@@ -32,7 +36,7 @@ const MS_PER_TAB_STOP = 40
 /** The specimens' pages: bare documents of a fake application, without the site's top bar, type and focus mark. */
 const SPECIMEN_PAGE = /^\/specimens\//u
 
-/** Every page of the build, the specimens' pages too. A rule of every page reads them in parts, one test for each. */
+/** Every page of the build, the specimens' pages too. The sweep reads them in parts, one test for each. */
 const PAGES = withOpenStates(builtAddresses('.html'))
 
 /** The site's own pages: every page of the build but the specimens' pages. */
@@ -51,6 +55,70 @@ const TAB_STOPS_PER_PAGE =
 
 /** The time a test that asks for every file of a kind allows for each file: the request and the read of its text. */
 const MS_PER_FILE = 1_000
+
+/** The pages of the Atlas that the rule of "Report a problem" must tell as entry pages, where its part opens them. */
+const TOLD_ENTRY_PAGES = ['/atlas/components/drawer', '/atlas/components/modal']
+
+/** The look of the site for every reader: a dark scheme, white text on black. */
+const SITE_LOOK = 'dark, rgb(255, 255, 255) on rgb(0, 0, 0)'
+
+/** A link of the page tree, in the tree's order, as the rule of the same page tree compares it with the home page's. */
+interface TreeLink {
+  /** Where the link leads. */
+  readonly href: string
+  /** The name of the group the link stands in: the text of its disclosure's summary. */
+  readonly group: string
+  /** Whether the link is the own page of a group of the first level, an "Overview of ..." that every page lists. */
+  readonly isOverview: boolean
+  /** Whether the link is an entry of a group that is open, which a page shows only where the group holds it. */
+  readonly isEntryOfOpenGroup: boolean
+}
+
+/** What the sweep of a part reads of the home page before the part's own pages: what two rules hold the pages to. */
+interface HomeReading {
+  /** The links of the home page's tree, which every page of the site lists but for its own group's entries. */
+  readonly tree: readonly TreeLink[]
+  /** The home page's look for a reader whose system asks for a light scheme. */
+  readonly look: string
+}
+
+/** What a rule reads of one page beside the page itself: what the sweep read before the page's load. */
+interface PageContext {
+  /** The home page, as the sweep read it before the part. */
+  readonly home: HomeReading
+  /** The page's look under a dark system, from the sweep's first load of the page. */
+  readonly lookUnderDark: string
+  /** Whether the walk of the Tab stops goes through the page tree here: on the first page of the site in the part. */
+  readonly walksTheTree: boolean
+}
+
+/**
+ * The load of a page that a rule reads. `arrived` is the page as it arrives for a reader whose system asks for a light
+ * scheme and allows motion, as a test's page opens it by default; `reduced motion` is the page opened anew for a reader
+ * who asks for reduced motion.
+ */
+type PageLoad = 'arrived' | 'reduced motion'
+
+/** A rule that stands on every page: the name a failure gives it, the pages it holds and what it finds on one page. */
+interface PageRule {
+  /** What the rule says, which names it in a failure. */
+  readonly name: string
+  /** The pages the rule holds: the specimens' pages too, or only the site's own. */
+  readonly holds: 'every page' | 'the pages of the site'
+  /** The load of the page the rule reads. */
+  readonly load: PageLoad
+  /** What the rule finds wrong with the home page, which it holds other pages to: one line each, none when right. */
+  readonly faultsOfHome?: (home: HomeReading) => string[]
+  /** What the rule finds wrong with one page, loaded as {@link PageRule.load} says: one line each, `<address>: ...`. */
+  readonly faultsOn: (
+    page: Page,
+    address: string,
+    context: PageContext,
+  ) => Promise<string[]>
+}
+
+/** The faults each rule found, under the rule's name, in the order of {@link RULES_OF_EVERY_PAGE}. */
+type FaultsByRule = Record<string, string[]>
 
 /**
  * Opens a page of the build and waits until it is whole: its islands run, and a specimen's page shows its
@@ -203,252 +271,260 @@ async function controlNamesOn(page: Page, controls: string): Promise<string[]> {
   )
 }
 
-// One test for each part of the build's pages, so that the parts run side by side
-for (const part of pagesInParts(PAGES)) {
-  test(`no page bears the label or the heading "Say" (${part.name})`, async ({
-    page,
-  }) => {
-    // Arrange
-    // The test opens each page of its part once, so the time it has grows with the part
-    test.setTimeout(MS_PER_PAGE * part.addresses.length)
-    const found: string[] = []
-
-    // Act
-    // Each page: an element that is the word alone
-    for (const address of part.addresses) {
-      await openWhole(page, address)
-      const labels = await labelsOn(page, 'say')
-      found.push(...labels.map((label) => `${address}: ${label}`))
-    }
-
-    // Assert
-    expect(PAGES).toEqual(
-      expect.arrayContaining([
-        '/',
-        '/atlas/components/drawer',
-        '/specimens/drawer--overlay',
-      ]),
-    )
-    expect(found).toEqual([])
+/**
+ * Reads the look of the page that a reader's system scheme could change: the scheme the page says it is in, and the
+ * colours of its text and its ground.
+ *
+ * Called by the sweep on the home page and on each page under a dark system, and by the rule of the dark scheme on the
+ * page as it arrived under a light one.
+ *
+ * @param page - The page, loaded.
+ * @returns The look, as `<color-scheme>, <text colour> on <ground colour>`.
+ */
+async function lookOf(page: Page): Promise<string> {
+  return page.evaluate(() => {
+    const root = getComputedStyle(document.documentElement)
+    const body = getComputedStyle(document.body)
+    return `${root.colorScheme}, ${body.color} on ${body.backgroundColor}`
   })
 }
 
-test('no Markdown copy bears the label or the heading "Say", and no variant file has a key of that name', async ({
-  request,
-}) => {
-  // Arrange
-  const copies = builtAddresses('.md')
-  const variantFiles = builtAddresses('.json').filter((address) =>
-    address.startsWith('/variants/'),
+/**
+ * Lists the links of the page tree in order, each with the group it stands in, and told apart by whether it is an
+ * entry of an open group: every group of the tree is a disclosure, which holds the page on screen and so shows its
+ * entries, while the own page of a group of the first level ("Overview of ...") stands in every page. The Atlas is open
+ * on the pages of the Atlas alone: there its entries are the areas' own pages, each an "Overview of ..." of a group
+ * that stands in the Atlas, and so an entry of the open Atlas and no page of a group of the first level. A group with
+ * no page of its own (About) has all its links in home's tree, where it is closed.
+ *
+ * Called by the sweep on the home page, and by the rule of the same page tree on each page of the site.
+ *
+ * @param page - The page, loaded.
+ * @returns The links of the tree, in order.
+ */
+async function treeLinksOf(page: Page): Promise<TreeLink[]> {
+  return page.locator(`${PAGE_TREE_SELECTOR} a[href]`).evaluateAll((links) =>
+    links.map((link) => {
+      const group = link.closest('details')
+      // The own page of a group of the first level: an "Overview of ..." whose group stands in no other group
+      const isOverview =
+        (link.getAttribute('aria-label') ?? '').startsWith('Overview of ') &&
+        group?.parentElement?.closest('details') === null
+      return {
+        href: link.getAttribute('href') ?? '',
+        group: group?.querySelector('summary')?.textContent?.trim() ?? '',
+        isOverview,
+        isEntryOfOpenGroup:
+          link.closest('details[open]') !== null && !isOverview,
+      }
+    }),
   )
-  // The test asks for every copy and every variant file, so the time it has grows with the build
-  test.setTimeout(MS_PER_FILE * (copies.length + variantFiles.length))
-  const found: string[] = []
-
-  // Act
-  // Each Markdown copy: a line that is the word alone, or that begins with it and a colon
-  for (const address of copies) {
-    const copy = await request.get(address)
-    const lines = labelLinesOf(await copy.text(), 'say')
-    found.push(...lines.map((line) => `${address}: ${line}`))
-  }
-  // Each variant file: a key of that name, however deep
-  for (const address of variantFiles) {
-    const file = await request.get(address)
-    // A quoted name followed by a colon is a key; the same word in a sentence is not
-    if (/"say"\s*:/iu.test(await file.text())) {
-      found.push(`${address}: a key "say"`)
-    }
-  }
-
-  // Assert
-  expect(copies).toEqual(
-    expect.arrayContaining(['/index.md', '/atlas/components/drawer.md']),
-  )
-  expect(variantFiles).toEqual(
-    expect.arrayContaining(['/variants/drawer--overlay.json']),
-  )
-  expect(found).toEqual([])
-})
-
-// One test for each part of the build's pages, so that the parts run side by side
-for (const part of pagesInParts(PAGES)) {
-  test(`no page bears the label or the heading "Prompt": the site says what a thing is used for (${part.name})`, async ({
-    page,
-  }) => {
-    // Arrange
-    // The test opens each page of its part once, so the time it has grows with the part
-    test.setTimeout(MS_PER_PAGE * part.addresses.length)
-    const found: string[] = []
-
-    // Act
-    // Each page: an element that is the word alone, or a control named after it ("Copy prompt")
-    for (const address of part.addresses) {
-      await openWhole(page, address)
-      const labels = await labelsOn(page, 'prompts?')
-      found.push(...labels.map((label) => `${address}: ${label}`))
-      const controls = await controlNamesOn(page, 'a, button, summary')
-      found.push(
-        ...controls
-          .filter((name) => /prompt/iu.test(name))
-          .map((name) => `${address}: a control named "${name}"`),
-      )
-    }
-
-    // Assert
-    expect(PAGES).toEqual(
-      expect.arrayContaining([
-        '/',
-        '/atlas/components/drawer',
-        '/specimens/drawer--overlay',
-      ]),
-    )
-    expect(found).toEqual([])
-  })
 }
 
-test('no Markdown copy bears the label or the heading "Prompt", and no variant file has a key of that name', async ({
-  request,
-}) => {
-  // Arrange
-  const copies = builtAddresses('.md')
-  const variantFiles = builtAddresses('.json').filter((address) =>
-    address.startsWith('/variants/'),
-  )
-  // The test asks for every copy and every variant file, so the time it has grows with the build
-  test.setTimeout(MS_PER_FILE * (copies.length + variantFiles.length))
+/**
+ * Goes Tab by Tab through a page until the focus leaves it, and names each stop where the focus mark is not the double
+ * ring (2 px of black against the control and then 2 px of white) or where a frame clips the ring.
+ *
+ * Called by the rule of the focus mark on each page of the site, opened anew under reduced motion: the ring is read as
+ * it stands, since for this reader no colour eases in over a moment.
+ *
+ * @param page - The page, loaded, with the focus at its start.
+ * @param address - The page's address, which each fault names.
+ * @param walksTheTree - Whether the walk goes through the page tree stop by stop, or passes over it.
+ * @returns One line for each problem of a stop, and one for a page with fewer than five stops.
+ */
+async function focusMarkFaultsOn(
+  page: Page,
+  address: string,
+  walksTheTree: boolean,
+): Promise<string[]> {
   const found: string[] = []
-
-  // Act
-  // Each Markdown copy: a line that is the word alone, or that begins with it and a colon
-  for (const address of copies) {
-    const copy = await request.get(address)
-    const lines = labelLinesOf(await copy.text(), 'prompts?')
-    found.push(...lines.map((line) => `${address}: ${line}`))
-  }
-  // Each variant file: a key of that name, however deep
-  for (const address of variantFiles) {
-    const file = await request.get(address)
-    // A quoted name followed by a colon is a key; the same word in a sentence is not
-    if (/"prompt"\s*:/iu.test(await file.text())) {
-      found.push(`${address}: a key "prompt"`)
+  let stops = 0
+  // Tab by Tab through the page, until the focus leaves it
+  for (;;) {
+    await pressTab(page)
+    const lookAtTheStop = async () =>
+      page.evaluate((treeSelector) => {
+        const control = document.activeElement
+        // The focus has left the page
+        if (control === null || control === document.body) {
+          return null
+        }
+        const style = getComputedStyle(control)
+        // Round the control, or inside it where the control fills its frame (the stage's own button)
+        const isInside = style.outlineOffset === '-4px'
+        const box = control.getBoundingClientRect()
+        // A frame on the way up that cuts what reaches out of it must hold the whole ring
+        const reachPx = isInside ? 0 : 4
+        const ringProblems = (): string[] => {
+          const whiteRing = `${style.outlineWidth} ${style.outlineStyle} ${style.outlineColor}`
+          const blackRing = isInside
+            ? 'rgb(0, 0, 0) 0px 0px 0px 2px inset'
+            : 'rgb(0, 0, 0) 0px 0px 0px 2px'
+          const firstShadow = style.boxShadow.split(/,(?![^(]*\))/u)[0] ?? ''
+          return [
+            // The outer ring is the outline: 2 px of solid white
+            ...(whiteRing === '2px solid rgb(255, 255, 255)'
+              ? []
+              : [`the outer ring is ${whiteRing}`]),
+            // The outer ring stands 2 px off the control, except inside a control that fills its frame
+            ...(isInside || style.outlineOffset === '2px'
+              ? []
+              : [`the outer ring stands ${style.outlineOffset} off`]),
+            // The inner ring is the first box shadow: 2 px of black against the control, inset where the ring is inside
+            ...(firstShadow.includes(blackRing)
+              ? []
+              : [`the inner ring is ${style.boxShadow}`]),
+          ]
+        }
+        // A frame cuts the ring along one axis when it cuts what overflows it there and the ring reaches past an edge
+        const cutsAlong = (
+          overflow: string,
+          ringStart: number,
+          ringEnd: number,
+          frameStart: number,
+          frameEnd: number,
+        ): boolean =>
+          overflow !== 'visible' &&
+          (ringStart - reachPx < frameStart - 0.5 ||
+            ringEnd + reachPx > frameEnd + 0.5)
+        const clipsRing = (frame: Element): boolean => {
+          const frameStyle = getComputedStyle(frame)
+          const frameBox = frame.getBoundingClientRect()
+          return (
+            cutsAlong(
+              frameStyle.overflowX,
+              box.left,
+              box.right,
+              frameBox.left,
+              frameBox.right,
+            ) ||
+            cutsAlong(
+              frameStyle.overflowY,
+              box.top,
+              box.bottom,
+              frameBox.top,
+              frameBox.bottom,
+            )
+          )
+        }
+        const frames: Element[] = []
+        // Each ancestor is a frame that may cut the ring where it reaches past the control
+        for (
+          let frame = control.parentElement;
+          frame !== null;
+          frame = frame.parentElement
+        ) {
+          frames.push(frame)
+        }
+        return {
+          name: `<${control.localName}> ${control.textContent.trim() || control.getAttribute('aria-label')}`,
+          isInPageTree: control.closest(treeSelector) !== null,
+          problems: [
+            ...ringProblems(),
+            ...frames
+              .filter(clipsRing)
+              .map(
+                (frame) =>
+                  `<${frame.localName} class="${frame.className}"> clips the ring`,
+              ),
+          ],
+        }
+      }, PAGE_TREE_SELECTOR)
+    const firstLook = await lookAtTheStop()
+    const isProblemSeen = firstLook !== null && firstLook.problems.length > 0
+    // WebKit on Linux eases the scroll to a focused control, which a loaded machine shows in the middle, with the
+    // control against the edge of a scrolling area: a problem is judged again once the scroll has come to rest, and
+    // only one that stays is a problem of the page
+    if (isProblemSeen) {
+      await waitForScrollToSettle(page)
     }
-  }
-
-  // Assert
-  expect(copies).toEqual(
-    expect.arrayContaining(['/index.md', '/atlas/components/drawer.md']),
-  )
-  expect(variantFiles).toEqual(
-    expect.arrayContaining(['/variants/drawer--overlay.json']),
-  )
-  expect(found).toEqual([])
-})
-
-// One test for each part of the build's pages, so that the parts run side by side
-for (const part of pagesInParts(PAGES)) {
-  test(`no page uses "For your agent" as a label (${part.name})`, async ({
-    page,
-  }) => {
-    // Arrange
-    // The test opens each page of its part once, so the time it has grows with the part
-    test.setTimeout(MS_PER_PAGE * part.addresses.length)
-    const found: string[] = []
-
-    // Act
-    // Each page: an element that is those words alone
-    for (const address of part.addresses) {
-      await openWhole(page, address)
-      const labels = await labelsOn(page, 'for your agents?')
-      found.push(...labels.map((label) => `${address}: ${label}`))
+    const stop = isProblemSeen ? await lookAtTheStop() : firstLook
+    // Focus that has left the page for the browser ends the walk through the page's Tab stops
+    if (stop === null) {
+      break
     }
-
-    // Assert
-    expect(PAGES).toEqual(
-      expect.arrayContaining(['/', '/atlas/components/drawer']),
+    stops += 1
+    found.push(
+      ...stop.problems.map((problem) => `${address}, ${stop.name}: ${problem}`),
     )
-    expect(found).toEqual([])
-  })
+    // The page tree is the same list of links on every page (the rule of the same page tree holds each page to
+    // that), so only the first page of the part is walked through it
+    stops += await skipPageTree(page, stop.isInPageTree, walksTheTree)
+  }
+  // A page with fewer than five stops was not walked: the top bar alone has more
+  return stops < 5
+    ? [...found, `${address}: ${String(stops)} Tab stops`]
+    : found
 }
 
-test('no Markdown copy uses "For your agent" as a label', async ({
-  request,
-}) => {
-  // Arrange
-  const copies = builtAddresses('.md')
-  // The test asks for every copy, so the time it has grows with the build
-  test.setTimeout(MS_PER_FILE * copies.length)
-  const found: string[] = []
-
-  // Act
-  // Each Markdown copy: a line that is those words alone, or that begins with them and a colon
-  for (const address of copies) {
-    const copy = await request.get(address)
-    const lines = labelLinesOf(await copy.text(), 'for your agents?')
-    found.push(...lines.map((line) => `${address}: ${line}`))
-  }
-
-  // Assert
-  expect(copies).toEqual(
-    expect.arrayContaining(['/index.md', '/atlas/components/drawer.md']),
-  )
-  expect(found).toEqual([])
-})
-
-// One test for each part of the build's pages, so that the parts run side by side
-for (const part of pagesInParts(PAGES)) {
-  test(`no page has an "Ask the atlas" control: the search field of the top bar is the one place to ask (${part.name})`, async ({
-    page,
-  }) => {
-    // Arrange
-    // The test opens each page of its part once, so the time it has grows with the part
-    test.setTimeout(MS_PER_PAGE * part.addresses.length)
-    const found: string[] = []
-    const pagesWithoutSearch: string[] = []
-
-    // Act
-    for (const address of part.addresses) {
-      await openWhole(page, address)
-      const names = await controlNamesOn(
-        page,
-        'a, button, input, textarea, select, summary, form, [role]',
+/**
+ * The rules that stand on every page, in the order the sweep reads them on a page that has arrived: axe comes last,
+ * since it takes the page's animations to their end and adds its own script, which no other rule may read.
+ *
+ * Read by the sweep of every part ({@link sweepOf}), and by the proofs that build a page wrong for each rule.
+ */
+const RULES_OF_EVERY_PAGE: readonly PageRule[] = [
+  {
+    name: 'no page bears the label or the heading "Say"',
+    holds: 'every page',
+    load: 'arrived',
+    faultsOn: async (page, address) =>
+      (await labelsOn(page, 'say')).map((label) => `${address}: ${label}`),
+  },
+  {
+    name: 'no page bears the label or the heading "Prompt": the site says what a thing is used for',
+    holds: 'every page',
+    load: 'arrived',
+    faultsOn: async (page, address) => [
+      // An element that is the word alone
+      ...(await labelsOn(page, 'prompts?')).map(
+        (label) => `${address}: ${label}`,
+      ),
+      // A control named after it ("Copy prompt")
+      ...(await controlNamesOn(page, 'a, button, summary'))
+        .filter((name) => /prompt/iu.test(name))
+        .map((name) => `${address}: a control named "${name}"`),
+    ],
+  },
+  {
+    name: 'no page uses "For your agent" as a label',
+    holds: 'every page',
+    load: 'arrived',
+    faultsOn: async (page, address) =>
+      (await labelsOn(page, 'for your agents?')).map(
+        (label) => `${address}: ${label}`,
+      ),
+  },
+  {
+    name: 'no page has an "Ask the atlas" control: the search field of the top bar is the one place to ask',
+    holds: 'every page',
+    load: 'arrived',
+    faultsOn: async (page, address) => {
+      const asking = (
+        await controlNamesOn(
+          page,
+          'a, button, input, textarea, select, summary, form, [role]',
+        )
       )
-      found.push(
-        ...names
-          .filter((name) => /ask the atlas/iu.test(name))
-          .map((name) => `${address}: ${name}`),
-      )
+        .filter((name) => /ask the atlas/iu.test(name))
+        .map((name) => `${address}: ${name}`)
       // A page of the site's own has the search field in its top bar
       const searchFields = await page
         .locator('[data-blume-header]')
         .getByRole('button', { name: 'Search' })
         .count()
       // A specimen's page has no top bar, so only the site's own pages are held to exactly one search field
-      if (!SPECIMEN_PAGE.test(address) && searchFields !== 1) {
-        pagesWithoutSearch.push(address)
-      }
-    }
-
-    // Assert
-    expect(PAGES).toEqual(
-      expect.arrayContaining(['/', '/404', '/atlas/components/drawer']),
-    )
-    expect(found).toEqual([])
-    expect(pagesWithoutSearch).toEqual([])
-  })
-}
-
-// One test for each part of the build's pages, so that the parts run side by side
-for (const part of pagesInParts(SITE_PAGES)) {
-  test(`no page of the site has an announcement banner: nothing stands above the top bar, and no other bar lies across the window (${part.name})`, async ({
-    page,
-  }) => {
-    // Arrange
-    const found: string[] = []
-
-    // Act
-    for (const address of part.addresses) {
-      await openWhole(page, address)
+      return !SPECIMEN_PAGE.test(address) && searchFields !== 1
+        ? [...asking, `${address}: ${String(searchFields)} search fields`]
+        : asking
+    },
+  },
+  {
+    name: 'no page of the site has an announcement banner: nothing stands above the top bar, and no other bar lies across the window',
+    holds: 'the pages of the site',
+    load: 'arrived',
+    faultsOn: async (page, address) => {
       const bars = await page.evaluate(() => {
         const topBar = document.querySelector('[data-blume-header]')
         // The top bar begins at the window's top edge: nothing is above it
@@ -484,230 +560,118 @@ for (const part of pagesInParts(SITE_PAGES)) {
           ...ownStrips,
         ]
       })
-      found.push(...bars.map((bar) => `${address}: ${bar}`))
-    }
-
-    // Assert
-    expect(SITE_PAGES).toEqual(
-      expect.arrayContaining(['/', '/404', '/atlas/components/drawer']),
-    )
-    expect(found).toEqual([])
-  })
-}
-
-// One test for each part of the build's pages, so that the parts run side by side
-for (const part of pagesInParts(PAGES)) {
-  test(`no page offers "Suggest a source": an entry page offers "Report a problem", which a suggestion goes through (${part.name})`, async ({
-    page,
-  }) => {
-    // Arrange
-    // The test opens each page of its part once, so the time it has grows with the part
-    test.setTimeout(MS_PER_PAGE * part.addresses.length)
-    const found: string[] = []
-    const entryPages: string[] = []
-    const entryPagesWithoutReport: string[] = []
-
-    // Act
-    for (const address of part.addresses) {
-      await openWhole(page, address)
-      const names = await controlNamesOn(
-        page,
-        'a, button, input, textarea, select, summary, form, [role]',
-      )
-      found.push(
-        ...names
-          .filter((name) => /suggest(?:ing)? a source/iu.test(name))
-          .map((name) => `${address}: ${name}`),
-      )
-      // An entry page has the one way a reader says something about it
-      if ((await page.locator('[data-entry-page]').count()) > 0) {
-        entryPages.push(address)
-        const reportLinks = await page
-          .getByRole('link', { name: 'Report a problem' })
-          .count()
-        // An entry page with no link to report a problem, or with more than one, does not give the one way
-        if (reportLinks !== 1) {
-          entryPagesWithoutReport.push(address)
-        }
-      }
-    }
-
-    // Assert
-    expect(PAGES).toEqual(
-      expect.arrayContaining([
-        '/atlas/components/drawer',
-        '/atlas/components/modal',
-      ]),
-    )
-    // The drawer's and the modal's pages are told as entry pages, in the part that opens them
-    expect(entryPages).toEqual(
-      expect.arrayContaining(
-        ['/atlas/components/drawer', '/atlas/components/modal'].filter(
-          (address) => part.addresses.includes(address),
-        ),
-      ),
-    )
-    expect(found).toEqual([])
-    expect(entryPagesWithoutReport).toEqual([])
-  })
-}
-
-// One test for each part of the build's pages, so that the parts run side by side
-for (const part of pagesInParts(PAGES)) {
-  test(`every page keeps its dark scheme for a reader whose system asks for a light one, and no page of the site has a control that changes the theme (${part.name})`, async ({
-    page,
-  }) => {
-    // Arrange
-    // The test opens each page of its part twice, so the time it has grows with the part
-    test.setTimeout(MS_PER_PAGE * part.addresses.length)
-    const changed: string[] = []
-    const toggles: string[] = []
-    const look = async (): Promise<string> =>
-      page.evaluate(() => {
-        const root = getComputedStyle(document.documentElement)
-        const body = getComputedStyle(document.body)
-        return `${root.colorScheme}, ${body.color} on ${body.backgroundColor}`
-      })
-
-    // Act
-    for (const address of part.addresses) {
-      await page.emulateMedia({ colorScheme: 'dark' })
-      await openWhole(page, address)
-      const underDark = await look()
-      await page.emulateMedia({ colorScheme: 'light' })
-      await openWhole(page, address)
-      const underLight = await look()
-      // The page says it is dark, and a light system changes neither its ground nor its text
-      if (!underDark.startsWith('dark, ') || underLight !== underDark) {
-        changed.push(
-          `${address}: ${underDark} for a dark system, ${underLight} for a light one`,
+      return bars.map((bar) => `${address}: ${bar}`)
+    },
+  },
+  {
+    name: 'no page offers "Suggest a source": an entry page offers "Report a problem", which a suggestion goes through',
+    holds: 'every page',
+    load: 'arrived',
+    faultsOn: async (page, address) => {
+      const suggesting = (
+        await controlNamesOn(
+          page,
+          'a, button, input, textarea, select, summary, form, [role]',
         )
+      )
+        .filter((name) => /suggest(?:ing)? a source/iu.test(name))
+        .map((name) => `${address}: ${name}`)
+      const isEntryPage = (await page.locator('[data-entry-page]').count()) > 0
+      // The drawer's and the modal's pages are told as entry pages: a rule that told none would hold no page to it
+      if (TOLD_ENTRY_PAGES.includes(address) && !isEntryPage) {
+        return [...suggesting, `${address}: not told as an entry page`]
       }
-      // A page of the site's own has no switch of its look (a specimen may show one as its subject)
-      if (!SPECIMEN_PAGE.test(address)) {
-        const names = await controlNamesOn(
+      // A page that is no entry page has no link of its own to report a problem
+      if (!isEntryPage) {
+        return suggesting
+      }
+      const reportLinks = await page
+        .getByRole('link', { name: 'Report a problem' })
+        .count()
+      // An entry page with no link to report a problem, or with more than one, does not give the one way
+      return reportLinks === 1
+        ? suggesting
+        : [
+            ...suggesting,
+            `${address}: ${String(reportLinks)} links to report a problem`,
+          ]
+    },
+  },
+  {
+    name: 'every page keeps its dark scheme for a reader whose system asks for a light one, and no page of the site has a control that changes the theme',
+    holds: 'every page',
+    load: 'arrived',
+    faultsOfHome: (home) =>
+      home.look === SITE_LOOK
+        ? []
+        : [
+            `/: ${home.look} for a light system, where the site is ${SITE_LOOK}`,
+          ],
+    faultsOn: async (page, address, { lookUnderDark }) => {
+      const underLight = await lookOf(page)
+      // The page says it is dark, and a light system changes neither its ground nor its text
+      const changed =
+        lookUnderDark.startsWith('dark, ') && underLight === lookUnderDark
+          ? []
+          : [
+              `${address}: ${lookUnderDark} for a dark system, ${underLight} for a light one`,
+            ]
+      // A specimen may show a switch of its look as its subject
+      if (SPECIMEN_PAGE.test(address)) {
+        return changed
+      }
+      // A page of the site's own has no switch of its look
+      const toggles = (
+        await controlNamesOn(
           page,
           'button, select, input, [role="switch"], [role="radio"], [role="menuitemradio"]',
         )
-        toggles.push(
-          ...names
-            .filter((name) =>
-              /theme|appearance|colou?r scheme|(?:light|dark) mode/iu.test(
-                name,
-              ),
-            )
-            .map((name) => `${address}: ${name}`),
+      )
+        .filter((name) =>
+          /theme|appearance|colou?r scheme|(?:light|dark) mode/iu.test(name),
         )
-      }
-    }
-    await page.emulateMedia({ colorScheme: 'light' })
-    await page.goto('/')
-    const homeUnderLight = await look()
-
-    // Assert
-    expect(PAGES).toEqual(
-      expect.arrayContaining([
-        '/',
-        '/404',
-        '/atlas/components/drawer',
-        '/specimens/drawer--overlay',
-      ]),
-    )
-    expect(homeUnderLight).toBe('dark, rgb(255, 255, 255) on rgb(0, 0, 0)')
-    expect(changed).toEqual([])
-    expect(toggles).toEqual([])
-  })
-}
-
-// One test for each part of the build's pages, so that the parts run side by side
-for (const part of pagesInParts(SITE_PAGES)) {
-  test(`no page of the site asks for an account, a key or a sign-in (${part.name})`, async ({
-    page,
-  }) => {
-    // Arrange
-    const asked: string[] = []
-
-    // Act
-    for (const address of part.addresses) {
-      await openWhole(page, address)
+        .map((name) => `${address}: ${name}`)
+      return [...changed, ...toggles]
+    },
+  },
+  {
+    name: 'no page of the site asks for an account, a key or a sign-in',
+    holds: 'the pages of the site',
+    load: 'arrived',
+    faultsOn: async (page, address) => {
       // A field for a password or a key
       const secretFields = await page
         .locator(
           'input[type="password"], input[autocomplete*="password"], input[autocomplete="username"], input[name*="key" i], input[name*="token" i]',
         )
         .count()
-      // A page with such a field asks the reader for a password or a key, which the site never does
-      if (secretFields > 0) {
-        asked.push(`${address}: ${secretFields} fields for a password or a key`)
-      }
       // A control that leads to an account
-      const names = await controlNamesOn(
-        page,
-        'a, button, input, summary, form, [role="button"], [role="link"]',
+      const accountControls = (
+        await controlNamesOn(
+          page,
+          'a, button, input, summary, form, [role="button"], [role="link"]',
+        )
       )
-      asked.push(
-        ...names
-          .filter((name) =>
-            /^(?:sign ?in|sign ?up|sign ?out|log ?in|log ?out|register|(?:create|my|your) account|account|get (?:an? )?api key|api keys?)$/iu.test(
-              name,
-            ),
-          )
-          .map((name) => `${address}: ${name}`),
-      )
-    }
-
-    // Assert
-    expect(SITE_PAGES).toEqual(
-      expect.arrayContaining(['/', '/404', '/atlas/components/drawer']),
-    )
-    expect(asked).toEqual([])
-  })
-}
-
-test('the files for agents answer a request that carries no account and no key', async ({
-  request,
-}) => {
-  // Arrange
-  const agentFiles = [...builtAddresses('.md'), ...builtAddresses('.json')]
-  // The test asks for every file an agent reads, so the time it has grows with the build
-  test.setTimeout(MS_PER_FILE * agentFiles.length)
-  const refused: string[] = []
-
-  // Act
-  // Each file an agent reads, asked for with no cookie and no key, and following no redirect
-  for (const address of agentFiles) {
-    const answer = await request.get(address, { maxRedirects: 0 })
-    // Anything but the file itself is a refusal: a redirect, an error, or a request for credentials
-    if (
-      answer.status() !== 200 ||
-      answer.headers()['www-authenticate'] !== undefined
-    ) {
-      refused.push(`${address}: ${answer.status()}`)
-    }
-  }
-
-  // Assert
-  expect(agentFiles).toEqual(
-    expect.arrayContaining([
-      '/atlas/components/drawer.md',
-      '/blume-search.json',
-      '/variants/drawer--overlay.json',
-    ]),
-  )
-  expect(refused).toEqual([])
-})
-
-// One test for each part of the build's pages, so that the parts run side by side
-for (const part of pagesInParts(SITE_PAGES)) {
-  test(`no text on any page of the site is set smaller than the smallest label, 13 px (${part.name})`, async ({
-    page,
-  }) => {
-    // Arrange
-    const found: string[] = []
-
-    // Act
-    for (const address of part.addresses) {
-      await openWhole(page, address)
+        .filter((name) =>
+          /^(?:sign ?in|sign ?up|sign ?out|log ?in|log ?out|register|(?:create|my|your) account|account|get (?:an? )?api key|api keys?)$/iu.test(
+            name,
+          ),
+        )
+        .map((name) => `${address}: ${name}`)
+      // A page with such a field asks the reader for a password or a key, which the site never does
+      return secretFields > 0
+        ? [
+            `${address}: ${String(secretFields)} fields for a password or a key`,
+            ...accountControls,
+          ]
+        : accountControls
+    },
+  },
+  {
+    name: 'no text on any page of the site is set smaller than the smallest label, 13 px',
+    holds: 'the pages of the site',
+    load: 'arrived',
+    faultsOn: async (page, address) => {
       const smallTexts = await page.evaluate(() => {
         const small: string[] = []
         const walker = document.createTreeWalker(
@@ -731,36 +695,14 @@ for (const part of pagesInParts(SITE_PAGES)) {
         }
         return small
       })
-      found.push(...smallTexts.map((text) => `${address}: ${text}`))
-    }
-
-    // Assert
-    expect(SITE_PAGES).toEqual(
-      expect.arrayContaining([
-        '/',
-        '/404',
-        '/atlas',
-        '/atlas/components',
-        '/atlas/components/drawer',
-        '/licence',
-      ]),
-    )
-    expect(found).toEqual([])
-  })
-}
-
-// One test for each part of the build's pages, so that the parts run side by side
-for (const part of pagesInParts(SITE_PAGES)) {
-  test(`every sentence on a page of the site is set at 16 px or more, the code and the links inside it too (${part.name})`, async ({
-    page,
-  }) => {
-    // Arrange
-    const found: string[] = []
-    const sentencesRead: number[] = []
-
-    // Act
-    for (const address of part.addresses) {
-      await openWhole(page, address)
+      return smallTexts.map((text) => `${address}: ${text}`)
+    },
+  },
+  {
+    name: 'every sentence on a page of the site is set at 16 px or more, the code and the links inside it too',
+    holds: 'the pages of the site',
+    load: 'arrived',
+    faultsOn: async (page, address) => {
       const reading = await page.evaluate(() => {
         // A sentence ends in a full stop, a question mark or an exclamation mark, and where more follows, the next
         // sentence begins with a capital letter. A label or a meta line does not end so, and neither does a name that
@@ -823,81 +765,39 @@ for (const part of pagesInParts(SITE_PAGES)) {
         )
         return { small, sentences: sentences.length }
       })
-      sentencesRead.push(reading.sentences)
-      found.push(...reading.small.map((text) => `${address}: ${text}`))
-    }
-
-    // Assert
-    expect(SITE_PAGES).toEqual(
-      expect.arrayContaining([
-        '/',
-        '/404',
-        '/atlas',
-        '/atlas/components',
-        '/atlas/components/drawer',
-        '/licence',
-      ]),
-    )
-    expect(sentencesRead.filter((sentences) => sentences === 0)).toEqual([])
-    expect(found).toEqual([])
-  })
-}
-
-// One test for each part of the build's pages, so that the parts run side by side
-for (const part of pagesInParts(SITE_PAGES)) {
-  test(`every page of the site lists the same page tree as the home page, but for the entries of the group the page is in: the same links in the same order, which is what lets the rules that walk the tree's controls walk it on one page of each part (${part.name})`, async ({
-    page,
-  }) => {
-    // Arrange
-    // The test opens the home page for the list to hold each page to, and then each page of its part
-    test.setTimeout(MS_PER_PAGE * (part.addresses.length + 1))
-    await openWhole(page, '/')
-    // The links of the tree, in order, each with the group it stands in, and told apart by whether it is an entry of an
-    // open group: every group of the tree is a disclosure, which holds the page on screen and so shows its entries, while
-    // the own page of a group of the first level ("Overview of ...") stands in every page. The Atlas is open on the pages
-    // of the Atlas alone: there its entries are the areas' own pages, each an "Overview of ..." of a group that stands in
-    // the Atlas, and so an entry of the open Atlas and no page of a group of the first level. A group with no page of
-    // its own (About) has all its links in home's tree, where it is closed
-    const treeLinksOf = async (): Promise<
-      {
-        href: string
-        group: string
-        isOverview: boolean
-        isEntryOfOpenGroup: boolean
-      }[]
-    > =>
-      page.locator(`${PAGE_TREE_SELECTOR} a[href]`).evaluateAll((links) =>
-        links.map((link) => {
-          const group = link.closest('details')
-          // The own page of a group of the first level: an "Overview of ..." whose group stands in no other group
-          const isOverview =
-            (link.getAttribute('aria-label') ?? '').startsWith(
-              'Overview of ',
-            ) && group?.parentElement?.closest('details') === null
-          return {
-            href: link.getAttribute('href') ?? '',
-            group: group?.querySelector('summary')?.textContent?.trim() ?? '',
-            isOverview,
-            isEntryOfOpenGroup:
-              link.closest('details[open]') !== null && !isOverview,
-          }
-        }),
-      )
-    const homeTree = await treeLinksOf()
-    const pagesWithAnotherTree: string[] = []
-    const pagesOutsideTheAtlasWithItsAreas: string[] = []
-
-    // Act
-    for (const address of part.addresses) {
-      await openWhole(page, address)
-      const tree = await treeLinksOf()
+      const small = reading.small.map((text) => `${address}: ${text}`)
+      // A page where no sentence was read gives the rule nothing to hold
+      return reading.sentences === 0
+        ? [...small, `${address}: no sentence read`]
+        : small
+    },
+  },
+  {
+    name: "every page of the site lists the same page tree as the home page, but for the entries of the group the page is in: the same links in the same order, which is what lets the rules that walk the tree's controls walk it on one page of each part",
+    holds: 'the pages of the site',
+    load: 'arrived',
+    faultsOfHome: (home) => {
+      const links = home.tree.map(({ href }) => href)
+      return [
+        // The Atlas's own page is in the home page's tree, and so is a page of the About group: both are closed there
+        ...(links.includes('/atlas') ? [] : ['/: the tree lists no /atlas']),
+        ...(links.includes('/licence')
+          ? []
+          : ['/: the tree lists no /licence']),
+        // The Atlas is shut on the home page, so that none of the areas' own pages is in its tree
+        ...(links.includes('/atlas/components')
+          ? ['/: the tree lists /atlas/components']
+          : []),
+      ]
+    },
+    faultsOn: async (page, address, { home }) => {
+      const tree = await treeLinksOf(page)
       // The areas' own pages are the entries of the open Atlas: a page outside the Atlas has the Atlas shut
-      if (
+      const areasOutsideTheAtlas =
         !address.startsWith('/atlas') &&
         tree.some(({ href }) => href === '/atlas/components')
-      ) {
-        pagesOutsideTheAtlasWithItsAreas.push(address)
-      }
+          ? [`${address}: the tree lists the areas outside the Atlas`]
+          : []
       const openGroups = new Set(
         tree
           .filter(({ isEntryOfOpenGroup }) => isEntryOfOpenGroup)
@@ -907,174 +807,202 @@ for (const part of pagesInParts(SITE_PAGES)) {
         .filter(({ isEntryOfOpenGroup }) => !isEntryOfOpenGroup)
         .map(({ href }) => href)
       // Home's links, but the entries of the group the page is in, which home shows where that group is closed
-      const linksOfHome = homeTree
+      const linksOfHome = home.tree
         .filter(
           ({ group, isOverview, isEntryOfOpenGroup }) =>
             !isEntryOfOpenGroup && (isOverview || !openGroups.has(group)),
         )
         .map(({ href }) => href)
       // The links of a page's tree, in order, are the home page's
-      if (linksOfPage.join(' ') !== linksOfHome.join(' ')) {
-        pagesWithAnotherTree.push(address)
-      }
-    }
+      return linksOfPage.join(' ') === linksOfHome.join(' ')
+        ? areasOutsideTheAtlas
+        : [
+            ...areasOutsideTheAtlas,
+            `${address}: the tree is not the home page's`,
+          ]
+    },
+  },
+  {
+    name: 'every page of the build has no accessibility violations that axe finds',
+    holds: 'every page',
+    load: 'arrived',
+    faultsOn: async (page, address) => {
+      // The page has arrived: its blocks rise in over their first second, and axe reads colours as they are drawn
+      const unsettled = await unfinishedAnimationsOf(page, ANIMATION_END_MS)
+      const results = await axeResultsOf(page)
+      return [
+        ...unsettled.map(
+          (animation) => `${address}: an animation does not end: ${animation}`,
+        ),
+        ...results.violations.map(
+          (violation) =>
+            `${address}: ${violation.id} (${violation.nodes.length} elements)`,
+        ),
+      ]
+    },
+  },
+  {
+    name: 'the focus mark is the double ring at every Tab stop of every page of the site, 2 px of black against the control and then 2 px of white, and nothing clips it',
+    holds: 'the pages of the site',
+    load: 'reduced motion',
+    faultsOn: async (page, address, { walksTheTree }) =>
+      focusMarkFaultsOn(page, address, walksTheTree),
+  },
+]
 
-    // Assert
-    // The Atlas's own page is in the home page's tree, and so is a page of the About group: both groups are closed there
-    expect(homeTree.map(({ href }) => href)).toContain('/atlas')
-    expect(homeTree.map(({ href }) => href)).toContain('/licence')
-    // The Atlas is shut on the home page, so that none of the areas' own pages is in its tree
-    expect(homeTree.map(({ href }) => href)).not.toContain('/atlas/components')
-    expect(pagesOutsideTheAtlasWithItsAreas).toEqual([])
-    expect(pagesWithAnotherTree).toEqual([])
-  })
+/**
+ * Lists the rules that hold a page: every rule holds the site's own pages, and the rules of every page hold the
+ * specimens' pages too.
+ *
+ * @param address - The page's address.
+ * @returns The rules, in the order of {@link RULES_OF_EVERY_PAGE}.
+ */
+function rulesOf(address: string): PageRule[] {
+  return RULES_OF_EVERY_PAGE.filter(
+    (rule) => rule.holds === 'every page' || !SPECIMEN_PAGE.test(address),
+  )
+}
+
+/**
+ * The time a sweep of some pages allows: each load of each page and of the home page, and each Tab stop of a page that
+ * the focus mark is walked on. It grows with the pages, and with the entries, which the page tree lists.
+ *
+ * @param addresses - The pages the sweep reads.
+ * @returns The time, in milliseconds.
+ */
+function timeOfASweep(addresses: readonly string[]): number {
+  const walked = addresses.filter((address) =>
+    rulesOf(address).some((rule) => rule.load === 'reduced motion'),
+  )
+  // The home page, two loads of each page (under a dark system and as it arrives), and one more of each page walked
+  const loads = 1 + 2 * addresses.length + walked.length
+  return (
+    loads * MS_PER_LOAD + walked.length * TAB_STOPS_PER_PAGE * MS_PER_TAB_STOP
+  )
+}
+
+/**
+ * Opens each page once for each load its rules read, and has every rule that holds the page read it: a rule of every
+ * page that opened every page again for itself spent most of its time on the load (#623).
+ *
+ * First the home page, which two rules hold the others to. Then for each page: a load under a dark system, whose look
+ * the rule of the dark scheme compares; a load as the page arrives for a light system with motion on, which every rule
+ * but the focus mark's reads, in the order of {@link RULES_OF_EVERY_PAGE}; and a load under reduced motion for the walk
+ * of the focus mark, where a rule reads it.
+ *
+ * Called by the test of each part of the build's pages, and by the proofs on the pages built wrong for one rule each.
+ *
+ * @param page - The browser's page.
+ * @param addresses - The pages of a part, in the build's order.
+ * @returns The faults of each rule under its name, every rule there (with no fault, an empty list).
+ */
+async function sweepOf(
+  page: Page,
+  addresses: readonly string[],
+): Promise<FaultsByRule> {
+  const faults: FaultsByRule = Object.fromEntries(
+    RULES_OF_EVERY_PAGE.map((rule) => [rule.name, []]),
+  )
+  const sitePages = addresses.filter((address) => !SPECIMEN_PAGE.test(address))
+  await openWhole(page, '/')
+  const home = { tree: await treeLinksOf(page), look: await lookOf(page) }
+  // Each rule that holds the pages to the home page holds the home page first
+  for (const rule of RULES_OF_EVERY_PAGE) {
+    faults[rule.name]?.push(...(rule.faultsOfHome?.(home) ?? []))
+  }
+  // Each page, once for each load its rules read
+  for (const address of addresses) {
+    const rules = rulesOf(address)
+    await page.emulateMedia({ colorScheme: 'dark' })
+    await openWhole(page, address)
+    const context = {
+      home,
+      lookUnderDark: await lookOf(page),
+      walksTheTree: walksPageTree(sitePages, address),
+    }
+    await page.emulateMedia({ colorScheme: 'light' })
+    await openWhole(page, address)
+    // Each rule that reads the page as it arrived, axe last
+    for (const rule of rules.filter(({ load }) => load === 'arrived')) {
+      faults[rule.name]?.push(...(await rule.faultsOn(page, address, context)))
+    }
+    const underReducedMotion = rules.filter(
+      ({ load }) => load === 'reduced motion',
+    )
+    // A specimen's page is not walked: no rule of it reads a load under reduced motion
+    if (underReducedMotion.length === 0) {
+      continue
+    }
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await openWhole(page, address)
+    // Each rule that reads the page under reduced motion
+    for (const rule of underReducedMotion) {
+      faults[rule.name]?.push(...(await rule.faultsOn(page, address, context)))
+    }
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+  }
+  return faults
+}
+
+/**
+ * Keeps the rules that found a fault, so that a proof says which rules a wrong page breaks.
+ *
+ * @param faults - The faults of every rule, as {@link sweepOf} gives them.
+ * @returns The same, without the rules that found none.
+ */
+function rulesBroken(faults: FaultsByRule): FaultsByRule {
+  return Object.fromEntries(
+    Object.entries(faults).filter(([, found]) => found.length > 0),
+  )
+}
+
+/**
+ * Serves one page of the build with a change made to its document, so that a proof reads a page that is wrong in one
+ * way: every load of that address gets the changed document, and every other request goes to the build.
+ *
+ * @param page - The browser's page.
+ * @param address - The page to change.
+ * @param change - What to make of the page's document.
+ */
+async function serveChanged(
+  page: Page,
+  address: string,
+  change: (document: string) => string,
+): Promise<void> {
+  await page.route(
+    (url) => url.pathname === address,
+    async (route) => {
+      const response = await route.fetch()
+      await route.fulfill({ response, body: change(await response.text()) })
+    },
+  )
 }
 
 // One test for each part of the build's pages, so that the parts run side by side
-for (const part of pagesInParts(SITE_PAGES)) {
-  test(`the focus mark is the double ring at every Tab stop of every page of the site, 2 px of black against the control and then 2 px of white, and nothing clips it (${part.name})`, async ({
+for (const part of pagesInParts(PAGES)) {
+  test(`every page of the build keeps each rule that stands on every page, and a failure names the rule and the page (${part.name})`, async ({
     page,
   }) => {
     // Arrange
-    // The test opens each page of its part and presses Tab at each of its stops, so the time it has grows with the part
-    // and with the stops of a page (the page tree lists every entry)
-    test.setTimeout(
-      part.addresses.length *
-        (MS_PER_PAGE + TAB_STOPS_PER_PAGE * MS_PER_TAB_STOP),
-    )
-    // The ring is read as it stands: for this reader no colour eases in over a moment
-    await page.emulateMedia({ reducedMotion: 'reduce' })
-    const found: string[] = []
-    const stopsOfPages: number[] = []
+    // The sweep opens each page of its part once for each load its rules read, so the time it has grows with the part
+    test.setTimeout(timeOfASweep(part.addresses))
 
     // Act
-    for (const address of part.addresses) {
-      await openWhole(page, address)
-      let stops = 0
-      // Tab by Tab through the page, until the focus leaves it
-      for (;;) {
-        await pressTab(page)
-        const lookAtTheStop = async () =>
-          page.evaluate((treeSelector) => {
-            const control = document.activeElement
-            // The focus has left the page
-            if (control === null || control === document.body) {
-              return null
-            }
-            const style = getComputedStyle(control)
-            // Round the control, or inside it where the control fills its frame (the stage's own button)
-            const isInside = style.outlineOffset === '-4px'
-            const box = control.getBoundingClientRect()
-            // A frame on the way up that cuts what reaches out of it must hold the whole ring
-            const reachPx = isInside ? 0 : 4
-            const ringProblems = (): string[] => {
-              const whiteRing = `${style.outlineWidth} ${style.outlineStyle} ${style.outlineColor}`
-              const blackRing = isInside
-                ? 'rgb(0, 0, 0) 0px 0px 0px 2px inset'
-                : 'rgb(0, 0, 0) 0px 0px 0px 2px'
-              const firstShadow =
-                style.boxShadow.split(/,(?![^(]*\))/u)[0] ?? ''
-              return [
-                // The outer ring is the outline: 2 px of solid white
-                ...(whiteRing === '2px solid rgb(255, 255, 255)'
-                  ? []
-                  : [`the outer ring is ${whiteRing}`]),
-                // The outer ring stands 2 px off the control, except inside a control that fills its frame
-                ...(isInside || style.outlineOffset === '2px'
-                  ? []
-                  : [`the outer ring stands ${style.outlineOffset} off`]),
-                // The inner ring is the first box shadow: 2 px of black against the control, inset where the ring is inside
-                ...(firstShadow.includes(blackRing)
-                  ? []
-                  : [`the inner ring is ${style.boxShadow}`]),
-              ]
-            }
-            // A frame cuts the ring along one axis when it cuts what overflows it there and the ring reaches past an edge
-            const cutsAlong = (
-              overflow: string,
-              ringStart: number,
-              ringEnd: number,
-              frameStart: number,
-              frameEnd: number,
-            ): boolean =>
-              overflow !== 'visible' &&
-              (ringStart - reachPx < frameStart - 0.5 ||
-                ringEnd + reachPx > frameEnd + 0.5)
-            const clipsRing = (frame: Element): boolean => {
-              const frameStyle = getComputedStyle(frame)
-              const frameBox = frame.getBoundingClientRect()
-              return (
-                cutsAlong(
-                  frameStyle.overflowX,
-                  box.left,
-                  box.right,
-                  frameBox.left,
-                  frameBox.right,
-                ) ||
-                cutsAlong(
-                  frameStyle.overflowY,
-                  box.top,
-                  box.bottom,
-                  frameBox.top,
-                  frameBox.bottom,
-                )
-              )
-            }
-            const frames: Element[] = []
-            // Each ancestor is a frame that may cut the ring where it reaches past the control
-            for (
-              let frame = control.parentElement;
-              frame !== null;
-              frame = frame.parentElement
-            ) {
-              frames.push(frame)
-            }
-            return {
-              name: `<${control.localName}> ${control.textContent.trim() || control.getAttribute('aria-label')}`,
-              isInPageTree: control.closest(treeSelector) !== null,
-              problems: [
-                ...ringProblems(),
-                ...frames
-                  .filter(clipsRing)
-                  .map(
-                    (frame) =>
-                      `<${frame.localName} class="${frame.className}"> clips the ring`,
-                  ),
-              ],
-            }
-          }, PAGE_TREE_SELECTOR)
-        const firstLook = await lookAtTheStop()
-        const isProblemSeen =
-          firstLook !== null && firstLook.problems.length > 0
-        // WebKit on Linux eases the scroll to a focused control, which a loaded machine shows in the middle, with the
-        // control against the edge of a scrolling area: a problem is judged again once the scroll has come to rest, and
-        // only one that stays is a problem of the page
-        if (isProblemSeen) {
-          await waitForScrollToSettle(page)
-        }
-        const stop = isProblemSeen ? await lookAtTheStop() : firstLook
-        // Focus that has left the page for the browser ends the walk through the page's Tab stops
-        if (stop === null) {
-          break
-        }
-        stops += 1
-        found.push(
-          ...stop.problems.map(
-            (problem) => `${address}, ${stop.name}: ${problem}`,
-          ),
-        )
-        // The page tree is the same list of links on every page (the rule of the same page tree holds each page to
-        // that), so only the first page of the part is walked through it
-        stops += await skipPageTree(
-          page,
-          stop.isInPageTree,
-          walksPageTree(part.addresses, address),
-        )
-      }
-      stopsOfPages.push(stops)
-    }
+    const faults = await sweepOf(page, part.addresses)
 
     // Assert
+    expect(PAGES).toEqual(
+      expect.arrayContaining([
+        '/',
+        '/404',
+        '/atlas',
+        '/atlas/components',
+        '/atlas/components/drawer',
+        '/atlas/components/modal',
+        '/licence',
+        '/specimens/drawer--overlay',
+      ]),
+    )
     expect(SITE_PAGES).toEqual(
       expect.arrayContaining([
         '/',
@@ -1085,10 +1013,335 @@ for (const part of pagesInParts(SITE_PAGES)) {
         '/licence',
       ]),
     )
-    expect(stopsOfPages.filter((stops) => stops < 5)).toEqual([])
-    expect(found).toEqual([])
+    // Each rule is judged on its own, so that a failure names each rule that found a fault, with the pages it found
+    for (const rule of RULES_OF_EVERY_PAGE) {
+      expect.soft(faults[rule.name], rule.name).toEqual([])
+    }
   })
 }
+
+/** The opening tag of the main part of a page of the site, after which a proof puts what makes the page wrong. */
+const MAIN_OPENING = /<main\b[^>]*\bid="blume-content"[^>]*>/u
+
+/**
+ * Puts some markup at the start of the main part of a page of the site.
+ *
+ * @param markup - What to put there.
+ * @returns The change, for {@link serveChanged}.
+ */
+function withInMain(markup: string): (document: string) => string {
+  return (document) => document.replace(MAIN_OPENING, `$&${markup}`)
+}
+
+/**
+ * The pages that the sweep must find wrong, one for each rule, each under that rule alone: the licence page with one
+ * thing added or taken away, or a specimen's page with a label put in it, which shows that the rules of every page read
+ * the specimens' pages too. The licence page as it is breaks no rule.
+ */
+const WRONG_PAGES: readonly {
+  readonly rule: string
+  readonly address: string
+  readonly wrongIn: string
+  readonly change: (document: string) => string
+  readonly faults: readonly string[]
+}[] = [
+  {
+    rule: 'no page bears the label or the heading "Say"',
+    address: '/licence',
+    wrongIn: 'a paragraph that is the word "Say" alone',
+    change: withInMain('<p>Say</p>'),
+    faults: ['/licence: <p> Say'],
+  },
+  {
+    rule: 'no page bears the label or the heading "Say"',
+    address: '/specimens/drawer--overlay',
+    wrongIn: 'a paragraph of a specimen that is the word "Say" alone',
+    change: (document) =>
+      document.replace(/<body\b[^>]*>/u, '$&<p hidden>Say</p>'),
+    faults: ['/specimens/drawer--overlay: <p> Say'],
+  },
+  {
+    rule: 'no page bears the label or the heading "Prompt": the site says what a thing is used for',
+    address: '/licence',
+    wrongIn: 'a paragraph that is the word "Prompt" alone',
+    change: withInMain('<p>Prompt</p>'),
+    faults: ['/licence: <p> Prompt'],
+  },
+  {
+    rule: 'no page uses "For your agent" as a label',
+    address: '/licence',
+    wrongIn: 'a paragraph that is the words "For your agent" alone',
+    change: withInMain('<p>For your agent</p>'),
+    faults: ['/licence: <p> For your agent'],
+  },
+  {
+    rule: 'no page has an "Ask the atlas" control: the search field of the top bar is the one place to ask',
+    address: '/licence',
+    wrongIn: 'a link named "Ask the atlas"',
+    change: withInMain('<a href="/">Ask the atlas</a>'),
+    faults: ['/licence: Ask the atlas'],
+  },
+  {
+    rule: 'no page of the site has an announcement banner: nothing stands above the top bar, and no other bar lies across the window',
+    address: '/licence',
+    wrongIn: 'a bar fixed across the foot of the window',
+    change: withInMain(
+      '<div style="position: fixed; inset: auto 0 0 0; height: 40px; background: rgb(0, 0, 0)"></div>',
+    ),
+    faults: ['/licence: <div class="">'],
+  },
+  {
+    rule: 'no page offers "Suggest a source": an entry page offers "Report a problem", which a suggestion goes through',
+    address: '/licence',
+    wrongIn: 'a link named "Suggest a source"',
+    change: withInMain('<a href="/">Suggest a source</a>'),
+    faults: ['/licence: Suggest a source'],
+  },
+  {
+    rule: 'every page keeps its dark scheme for a reader whose system asks for a light one, and no page of the site has a control that changes the theme',
+    address: '/licence',
+    wrongIn: 'a light scheme for a reader whose system asks for one',
+    change: withInMain(
+      '<style>@media (prefers-color-scheme: light) { :root { color-scheme: light !important } }</style>',
+    ),
+    faults: [
+      '/licence: dark, rgb(255, 255, 255) on rgb(0, 0, 0) for a dark system, light, rgb(255, 255, 255) on rgb(0, 0, 0) for a light one',
+    ],
+  },
+  {
+    rule: 'no page of the site asks for an account, a key or a sign-in',
+    address: '/licence',
+    wrongIn: 'a link named "Sign in"',
+    change: withInMain('<a href="/">Sign in</a>'),
+    faults: ['/licence: Sign in'],
+  },
+  {
+    rule: 'no text on any page of the site is set smaller than the smallest label, 13 px',
+    address: '/licence',
+    wrongIn: 'words set at 12 px',
+    change: withInMain('<p style="font-size: 12px">Fine print</p>'),
+    faults: ['/licence: 12px: Fine print'],
+  },
+  {
+    rule: 'every sentence on a page of the site is set at 16 px or more, the code and the links inside it too',
+    address: '/licence',
+    wrongIn: 'a sentence set at 15 px',
+    change: withInMain(
+      '<p style="font-size: 15px">This sentence is set too small to read.</p>',
+    ),
+    faults: [
+      '/licence: 15px: "This sentence is set too small to read." in "This sentence is set too small to read."',
+    ],
+  },
+  {
+    rule: "every page of the site lists the same page tree as the home page, but for the entries of the group the page is in: the same links in the same order, which is what lets the rules that walk the tree's controls walk it on one page of each part",
+    address: '/licence',
+    wrongIn: 'a page tree without the Variants index',
+    change: (document) =>
+      document.replaceAll(
+        /<a class="blume-nav-link[^"]*" href="\/variants">[\s\S]*?<\/a>/gu,
+        '',
+      ),
+    faults: ["/licence: the tree is not the home page's"],
+  },
+  {
+    rule: 'every page of the build has no accessibility violations that axe finds',
+    address: '/licence',
+    wrongIn: 'a picture without an alternative text',
+    change: withInMain(
+      '<img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" width="10" height="10">',
+    ),
+    faults: ['/licence: image-alt (1 elements)'],
+  },
+  {
+    rule: 'the focus mark is the double ring at every Tab stop of every page of the site, 2 px of black against the control and then 2 px of white, and nothing clips it',
+    address: '/licence',
+    wrongIn: 'a link whose focus shows a red dotted line and no black ring',
+    change: withInMain(
+      '<a href="/" style="outline: 1px dotted rgb(255, 0, 0) !important; box-shadow: none !important">Plain link</a>',
+    ),
+    faults: [
+      '/licence, <a> Plain link: the outer ring is 1px dotted rgb(255, 0, 0)',
+      '/licence, <a> Plain link: the inner ring is none',
+    ],
+  },
+]
+
+test('the sweep finds no fault on the licence page as the build writes it, which the proofs below change in one way each', async ({
+  page,
+}) => {
+  // Arrange
+  test.setTimeout(timeOfASweep(['/licence']))
+
+  // Act
+  const faults = await sweepOf(page, ['/licence'])
+
+  // Assert
+  expect(rulesBroken(faults)).toEqual({})
+})
+
+test('every rule that stands on every page is proved on a page built wrong for it', () => {
+  // Arrange
+  const rulesProved = new Set(WRONG_PAGES.map(({ rule }) => rule))
+
+  // Act
+  const rulesNotProved = RULES_OF_EVERY_PAGE.map(({ name }) => name).filter(
+    (name) => !rulesProved.has(name),
+  )
+
+  // Assert
+  expect(rulesNotProved).toEqual([])
+})
+
+// One test for each page built wrong for one rule
+for (const wrong of WRONG_PAGES) {
+  test(`the sweep names ${wrong.address} with ${wrong.wrongIn} under the rule "${wrong.rule}" alone`, async ({
+    page,
+  }) => {
+    // Arrange
+    test.setTimeout(timeOfASweep([wrong.address]))
+    await serveChanged(page, wrong.address, wrong.change)
+
+    // Act
+    const faults = await sweepOf(page, [wrong.address])
+
+    // Assert
+    expect(rulesBroken(faults)).toEqual({ [wrong.rule]: wrong.faults })
+  })
+}
+
+test('no Markdown copy bears the label or the heading "Say", and no variant file has a key of that name', async ({
+  request,
+}) => {
+  // Arrange
+  const copies = builtAddresses('.md')
+  const variantFiles = builtAddresses('.json').filter((address) =>
+    address.startsWith('/variants/'),
+  )
+  // The test asks for every copy and every variant file, so the time it has grows with the build
+  test.setTimeout(MS_PER_FILE * (copies.length + variantFiles.length))
+  const found: string[] = []
+
+  // Act
+  // Each Markdown copy: a line that is the word alone, or that begins with it and a colon
+  for (const address of copies) {
+    const copy = await request.get(address)
+    const lines = labelLinesOf(await copy.text(), 'say')
+    found.push(...lines.map((line) => `${address}: ${line}`))
+  }
+  // Each variant file: a key of that name, however deep
+  for (const address of variantFiles) {
+    const file = await request.get(address)
+    // A quoted name followed by a colon is a key; the same word in a sentence is not
+    if (/"say"\s*:/iu.test(await file.text())) {
+      found.push(`${address}: a key "say"`)
+    }
+  }
+
+  // Assert
+  expect(copies).toEqual(
+    expect.arrayContaining(['/index.md', '/atlas/components/drawer.md']),
+  )
+  expect(variantFiles).toEqual(
+    expect.arrayContaining(['/variants/drawer--overlay.json']),
+  )
+  expect(found).toEqual([])
+})
+
+test('no Markdown copy bears the label or the heading "Prompt", and no variant file has a key of that name', async ({
+  request,
+}) => {
+  // Arrange
+  const copies = builtAddresses('.md')
+  const variantFiles = builtAddresses('.json').filter((address) =>
+    address.startsWith('/variants/'),
+  )
+  // The test asks for every copy and every variant file, so the time it has grows with the build
+  test.setTimeout(MS_PER_FILE * (copies.length + variantFiles.length))
+  const found: string[] = []
+
+  // Act
+  // Each Markdown copy: a line that is the word alone, or that begins with it and a colon
+  for (const address of copies) {
+    const copy = await request.get(address)
+    const lines = labelLinesOf(await copy.text(), 'prompts?')
+    found.push(...lines.map((line) => `${address}: ${line}`))
+  }
+  // Each variant file: a key of that name, however deep
+  for (const address of variantFiles) {
+    const file = await request.get(address)
+    // A quoted name followed by a colon is a key; the same word in a sentence is not
+    if (/"prompt"\s*:/iu.test(await file.text())) {
+      found.push(`${address}: a key "prompt"`)
+    }
+  }
+
+  // Assert
+  expect(copies).toEqual(
+    expect.arrayContaining(['/index.md', '/atlas/components/drawer.md']),
+  )
+  expect(variantFiles).toEqual(
+    expect.arrayContaining(['/variants/drawer--overlay.json']),
+  )
+  expect(found).toEqual([])
+})
+
+test('no Markdown copy uses "For your agent" as a label', async ({
+  request,
+}) => {
+  // Arrange
+  const copies = builtAddresses('.md')
+  // The test asks for every copy, so the time it has grows with the build
+  test.setTimeout(MS_PER_FILE * copies.length)
+  const found: string[] = []
+
+  // Act
+  // Each Markdown copy: a line that is those words alone, or that begins with them and a colon
+  for (const address of copies) {
+    const copy = await request.get(address)
+    const lines = labelLinesOf(await copy.text(), 'for your agents?')
+    found.push(...lines.map((line) => `${address}: ${line}`))
+  }
+
+  // Assert
+  expect(copies).toEqual(
+    expect.arrayContaining(['/index.md', '/atlas/components/drawer.md']),
+  )
+  expect(found).toEqual([])
+})
+
+test('the files for agents answer a request that carries no account and no key', async ({
+  request,
+}) => {
+  // Arrange
+  const agentFiles = [...builtAddresses('.md'), ...builtAddresses('.json')]
+  // The test asks for every file an agent reads, so the time it has grows with the build
+  test.setTimeout(MS_PER_FILE * agentFiles.length)
+  const refused: string[] = []
+
+  // Act
+  // Each file an agent reads, asked for with no cookie and no key, and following no redirect
+  for (const address of agentFiles) {
+    const answer = await request.get(address, { maxRedirects: 0 })
+    // Anything but the file itself is a refusal: a redirect, an error, or a request for credentials
+    if (
+      answer.status() !== 200 ||
+      answer.headers()['www-authenticate'] !== undefined
+    ) {
+      refused.push(`${address}: ${answer.status()}`)
+    }
+  }
+
+  // Assert
+  expect(agentFiles).toEqual(
+    expect.arrayContaining([
+      '/atlas/components/drawer.md',
+      '/blume-search.json',
+      '/variants/drawer--overlay.json',
+    ]),
+  )
+  expect(refused).toEqual([])
+})
 
 test('"you are here" in the sidebar and in the top bar is a white bar on a dark ground, 3:1 or more, with heavier type: never the colour alone', async ({
   page,
@@ -1216,49 +1469,3 @@ test(
     })
   },
 )
-
-// One test for each part of the build's pages, so that the parts run side by side
-for (const part of pagesInParts(PAGES)) {
-  test(`every page of the build has no accessibility violations that axe finds (${part.name})`, async ({
-    page,
-  }) => {
-    // Arrange
-    // The test opens each page of its part and runs axe on it, so the time it has grows with the part
-    test.setTimeout(MS_PER_PAGE * part.addresses.length)
-    const found: string[] = []
-
-    // Act
-    for (const address of part.addresses) {
-      await openWhole(page, address)
-      // The page has arrived: its blocks rise in over their first second, and axe reads colours as they are drawn
-      const unsettled = await unfinishedAnimationsOf(page, ANIMATION_END_MS)
-      found.push(
-        ...unsettled.map(
-          (animation) => `${address}: an animation does not end: ${animation}`,
-        ),
-      )
-      const results = await axeResultsOf(page)
-      found.push(
-        ...results.violations.map(
-          (violation) =>
-            `${address}: ${violation.id} (${violation.nodes.length} elements)`,
-        ),
-      )
-    }
-
-    // Assert
-    expect(PAGES).toEqual(
-      expect.arrayContaining([
-        '/',
-        '/404',
-        '/atlas',
-        '/atlas/components',
-        '/atlas/components/drawer',
-        '/atlas/components/modal',
-        '/licence',
-        '/specimens/drawer--overlay',
-      ]),
-    )
-    expect(found).toEqual([])
-  })
-}
