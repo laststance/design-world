@@ -264,38 +264,85 @@ async function scrollBarTo(document: Locator, place: BarPlace): Promise<void> {
   }, place)
 }
 
+/** A box in its own window's coordinates, with the size of that window: the specimen page's, or the stage frame's. */
+interface BoxInWindow {
+  readonly top: number
+  readonly left: number
+  readonly bottom: number
+  readonly right: number
+  readonly windowWidth: number
+  readonly windowHeight: number
+}
+
+/**
+ * Reads an element's box in the window of its own document, which for a specimen in the stage is the frame's.
+ *
+ * @param element - The element.
+ * @returns Its box and the size of its window, in px.
+ */
+async function boxInItsWindow(element: Locator): Promise<BoxInWindow> {
+  return element.evaluate((node) => {
+    const box = node.getBoundingClientRect()
+    return {
+      top: box.top,
+      left: box.left,
+      bottom: box.bottom,
+      right: box.right,
+      windowWidth: window.innerWidth,
+      windowHeight: window.innerHeight,
+    }
+  })
+}
+
+/**
+ * Tells whether a box lies wholly inside its window, give or take half a pixel of rounding.
+ *
+ * @param box - The box.
+ * @returns Whether no edge of it reaches past the window's.
+ */
+function isInsideItsWindow(box: BoxInWindow): boolean {
+  return (
+    box.top >= -0.5 &&
+    box.left >= -0.5 &&
+    box.bottom <= box.windowHeight + 0.5 &&
+    box.right <= box.windowWidth + 0.5
+  )
+}
+
+/**
+ * Names the side of the bar that a surface stands on.
+ *
+ * @param surface - The surface's box.
+ * @param bar - The bar's box.
+ * @returns `above the bar`, `below the bar`, or `over the bar` when the two overlap.
+ */
+function sideOfBar(surface: BoxInWindow, bar: BoxInWindow): string {
+  // A surface whose foot is at or above the bar's top stands above it
+  if (surface.bottom <= bar.top + 0.5) {
+    return 'above the bar'
+  }
+  // One whose head is at or below the bar's foot stands below it
+  if (surface.top >= bar.bottom - 0.5) {
+    return 'below the bar'
+  }
+  return 'over the bar'
+}
+
 /**
  * Says where the open surface of a popover variant stands: inside its window or past an edge of it, and on which side
  * of the bar.
  *
- * @param document - The `html` element of the specimen's document, on its page or in the stage's frame.
+ * @param root - The `html` element of the specimen's document, on its page or in the stage's frame.
  * @returns For example `inside the window, above the bar`.
  */
-async function placeOfSurface(document: Locator): Promise<string> {
-  return document.evaluate((root) => {
-    const view = root.ownerDocument.defaultView
-    const surface = root
-      .querySelector('.cell.wide .surface[popover]')
-      ?.getBoundingClientRect()
-    const bar = root
-      .querySelector('.cell.wide .stage.rest > .hudbar')
-      ?.getBoundingClientRect()
-    // A page with no surface or no bar has nothing to measure
-    if (view === null || surface === undefined || bar === undefined) {
-      throw new Error('No surface or no bar in the Rest cell')
-    }
-    const isInside =
-      surface.top >= -0.5 &&
-      surface.left >= -0.5 &&
-      surface.bottom <= view.innerHeight + 0.5 &&
-      surface.right <= view.innerWidth + 0.5
-    const sides = [
-      [surface.bottom <= bar.top + 0.5, 'above the bar'],
-      [surface.top >= bar.bottom - 0.5, 'below the bar'],
-    ] as const
-    const side = sides.find(([holds]) => holds)?.[1] ?? 'over the bar'
-    return `${isInside ? 'inside' : 'past an edge of'} the window, ${side}`
-  })
+async function placeOfSurface(root: Locator): Promise<string> {
+  const surface = await boxInItsWindow(
+    root.locator('.cell.wide .surface[popover]'),
+  )
+  const bar = await boxInItsWindow(
+    root.locator('.cell.wide .stage.rest > .hudbar'),
+  )
+  return `${isInsideItsWindow(surface) ? 'inside' : 'past an edge of'} the window, ${sideOfBar(surface, bar)}`
 }
 
 /**
