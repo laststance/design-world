@@ -135,3 +135,55 @@ test('the Decisions index has no horizontal overflow at 390, 768 and 1280 px', a
   // Assert
   expect(overflows.map((overflow) => Math.max(overflow, 0))).toEqual([0, 0, 0])
 })
+
+// protects=the hairlines of /decisions end where its text does (the reviews' pr554-wd-102, pr554-mi-102: the rule over the
+// list ran 12px past the column on each side, where the headline and the pager's rule stood on it); fails_when=a rule of
+// the list (over it, or under a row) starts or ends anywhere but at the column's edges; no_claim=the shade of a lifted
+// row, which still reaches 12px past the column
+for (const width of [390, 768, 1280] as const) {
+  test(`at ${String(width)}px every rule of the Decisions index, over the list and under each row, starts at the headline's left edge and ends at the column's right edge`, async ({
+    page,
+  }) => {
+    // Arrange
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto('/decisions')
+
+    // Act
+    const { column, rules, borders } = await page.evaluate(() => {
+      const headline = document.querySelector('[data-decisions-page] h1')
+      const indexPage = document.querySelector('[data-decisions-page]')
+      const list = document.querySelector(
+        '[data-decisions-page] .decisions-rows',
+      )
+      const ruled = list
+        ? [list, ...list.querySelectorAll('.decisions-row')]
+        : []
+      // A rule is the 1px pseudo-element before the list or a row, drawn between its left and right insets
+      const ruleOf = (element: Element): string => {
+        const rule = getComputedStyle(element, '::before')
+        const box = element.getBoundingClientRect()
+        // A pseudo-element that draws nothing is no rule
+        if (rule.content === 'none' || rule.height !== '1px') {
+          return 'no rule'
+        }
+        return `${String(Math.round(box.left + parseFloat(rule.left)))} to ${String(Math.round(box.right - parseFloat(rule.right)))}`
+      }
+      return {
+        column: `${String(Math.round(headline?.getBoundingClientRect().left ?? -1))} to ${String(Math.round(indexPage?.getBoundingClientRect().right ?? -1))}`,
+        rules: ruled.map(ruleOf),
+        borders: ruled.map((element) => {
+          const style = getComputedStyle(element)
+          return `${style.borderTopWidth} ${style.borderBottomWidth}`
+        }),
+      }
+    })
+
+    // Assert
+    // One rule over the list and one under each row, every one from the column's left edge to its right edge
+    expect(rules).toEqual(
+      Array.from({ length: DECISIONS.length + 1 }, () => column),
+    )
+    // The rules are the pseudo-elements alone: no border of the list or of a row draws a second, longer one
+    expect([...new Set(borders)]).toEqual(['0px 0px'])
+  })
+}

@@ -461,10 +461,12 @@
   }
   .rn-older::details-content {
     display: grid;
-    grid-template-rows: 0fr;
+    grid-template-rows: minmax(0, 0fr);
+    overflow: clip;
   }
   .rn-older[open]::details-content {
-    grid-template-rows: 1fr;
+    grid-template-rows: minmax(0, 1fr);
+    overflow: visible;
   }
   .rn-body {
     display: grid;
@@ -543,11 +545,18 @@
     .rn-fold {
       transition: rotate 200ms ease-out;
     }
-    /* The body opens and closes on a grid track over the time the arrow turns: the content stays drawn until the fold ends */
+    /* The body opens and closes on a grid track over the time the arrow turns: the content stays drawn until the fold ends,
+       clipped at the foot of the box until an open has ended */
     .rn-older::details-content {
       transition:
         grid-template-rows 200ms ease-out,
         content-visibility 200ms allow-discrete;
+    }
+    .rn-older[open]::details-content {
+      transition:
+        grid-template-rows 200ms ease-out,
+        content-visibility 200ms allow-discrete,
+        overflow 200ms step-end allow-discrete;
     }
   }
 
