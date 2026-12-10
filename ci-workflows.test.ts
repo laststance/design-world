@@ -299,6 +299,45 @@ function concurrencyGroupOf(
 }
 
 /**
+ * Says where a job of a pull request stands in the branch rule of `main`: a required check, a job that a required check
+ * needs (and so stands for), a report-only job, or outside the rule.
+ *
+ * @param jobId - The job's key under `jobs`.
+ * @param job - The job.
+ * @param requiredIds - The keys of the workflow's jobs whose every check the rule requires.
+ * @param neededByARequiredJob - The keys of the jobs that one of those needs.
+ * @returns The job's place, in words.
+ */
+function placeInTheBranchRule(
+  jobId: string,
+  job: Job,
+  requiredIds: ReadonlySet<string>,
+  neededByARequiredJob: ReadonlySet<string>,
+): string {
+  // Every check of the job is required
+  if (requiredIds.has(jobId)) {
+    return 'required'
+  }
+  // A required job needs it, and fails when it did not pass
+  if (neededByARequiredJob.has(jobId)) {
+    return 'needed by a required job'
+  }
+  return job['continue-on-error'] === true ? 'report only' : 'outside the rule'
+}
+
+/**
+ * Says whether a step fails its job when a job it needs did not pass: its condition reads `needs.` and it exits 1.
+ *
+ * @param step - A step of a job.
+ * @returns Whether the step is such a guard.
+ */
+function failsWhenANeedDidNotPass(step: Step): boolean {
+  return (
+    (step.if ?? '').includes('needs.') && (step.run ?? '').includes('exit 1')
+  )
+}
+
+/**
  * Reads the commands of package.json's scripts, by name.
  *
  * @returns Each script's command.
@@ -1368,7 +1407,7 @@ test('leaves no job of a pull request outside the branch rule of main: each is a
     .filter(({ workflow }) => runsOnPullRequestsToMain(workflow))
 
   // Act
-  const placeOfEachJob = workflowsOfAPullRequest.flatMap(
+  const jobsOfAPullRequest = workflowsOfAPullRequest.flatMap(
     ({ file, workflow }) => {
       const jobs = Object.entries(workflow.jobs)
       const requiredIds = new Set(
@@ -1383,46 +1422,43 @@ test('leaves no job of a pull request outside the branch rule of main: each is a
           .filter(([jobId]) => requiredIds.has(jobId))
           .flatMap(([, job]) => [job.needs ?? []].flat()),
       )
-      return jobs.map(([jobId, job]) => {
-        // The jobs a required job stands for: what it needs that the rule does not require on its own
-        const standsFor = [job.needs ?? []]
+      return jobs.map(([jobId, job]) => ({
+        name: `${file}: ${jobId}`,
+        job,
+        place: placeInTheBranchRule(
+          jobId,
+          job,
+          requiredIds,
+          neededByARequiredJob,
+        ),
+        // The jobs a job stands for: what it needs that the rule does not require on its own
+        standsFor: [job.needs ?? []]
           .flat()
-          .filter((need) => !requiredIds.has(need))
-        const failsWhenOneDidNotPass = job.steps.some(
-          (step) =>
-            (step.if ?? '').includes('needs.') &&
-            (step.run ?? '').includes('exit 1'),
-        )
-        return {
-          job: `${file}: ${jobId}`,
-          place: requiredIds.has(jobId)
-            ? 'required'
-            : neededByARequiredJob.has(jobId)
-              ? 'needed by a required job'
-              : job['continue-on-error'] === true
-                ? 'report only'
-                : 'outside the rule',
-          // A required job that its condition skips reports success; only a cancelled run's cancellation is let through,
-          // and a cancelled run ends such a job as cancelled, which is no green
-          conditionThatCouldSkipIt:
-            requiredIds.has(jobId) &&
-            job.if !== undefined &&
-            job.if !== '${{ !cancelled() }}'
-              ? job.if
-              : null,
-          standsForJobsItDoesNotFailWithout:
-            requiredIds.has(jobId) &&
-            standsFor.length > 0 &&
-            !failsWhenOneDidNotPass
-              ? standsFor
-              : [],
-        }
-      })
+          .filter((need) => !requiredIds.has(need)),
+      }))
     },
   )
+  const requiredJobs = jobsOfAPullRequest.filter(
+    ({ place }) => place === 'required',
+  )
+  // A required job that its condition skips reports success; only a cancelled run's cancellation is let through, and a
+  // cancelled run ends such a job as cancelled, which is no green
+  const requiredJobsTheirConditionCouldSkip = requiredJobs
+    .filter(
+      ({ job }) => job.if !== undefined && job.if !== '${{ !cancelled() }}',
+    )
+    .map(({ name }) => name)
+  const requiredJobsThatPassWhenAJobTheyStandForFailed = requiredJobs
+    .filter(
+      ({ job, standsFor }) =>
+        standsFor.length > 0 && !job.steps.some(failsWhenANeedDidNotPass),
+    )
+    .map(({ name }) => name)
 
   // Assert
-  expect(placeOfEachJob.map(({ job, place }) => `${job}: ${place}`)).toEqual([
+  expect(
+    jobsOfAPullRequest.map(({ name, place }) => `${name}: ${place}`),
+  ).toEqual([
     'build.yml: build: required',
     'build.yml: search-proof: required',
     'e2e.yml: build: needed by a required job',
@@ -1443,17 +1479,8 @@ test('leaves no job of a pull request outside the branch rule of main: each is a
     'typecheck.yml: typecheck: required',
     'walk.yml: walk: required',
   ])
-  expect(
-    placeOfEachJob.filter(
-      ({ conditionThatCouldSkipIt }) => conditionThatCouldSkipIt !== null,
-    ),
-  ).toEqual([])
-  expect(
-    placeOfEachJob.filter(
-      ({ standsForJobsItDoesNotFailWithout }) =>
-        standsForJobsItDoesNotFailWithout.length > 0,
-    ),
-  ).toEqual([])
+  expect(requiredJobsTheirConditionCouldSkip).toEqual([])
+  expect(requiredJobsThatPassWhenAJobTheyStandForFailed).toEqual([])
 })
 
 test('lets a run by hand name the projects to run, all five by default, and skips the jobs of a project it does not name, so that a run for one project costs its own jobs and not those of all five', () => {
