@@ -5,7 +5,7 @@
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "added": "2026-12-05",
-  "keptBecause": "Chips with padding in pixels against padding in em at three sizes, the em square, nested ems compounding beside rem staying fixed, and the two readings of the unit.",
+  "keptBecause": "Chips at three sizes whose padding the reader writes in pixels or in em, the em square, nested boxes that compound in em or stay fixed in rem, and the two readings of the unit.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",

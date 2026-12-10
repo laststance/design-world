@@ -5,7 +5,7 @@
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "added": "2026-12-05",
-  "keptBecause": "The same page in three frames at 1280, 768 and 390 px, each with the rule that picks it, and a live marker for your window.",
+  "keptBecause": "The same page in a frame whose width the reader sets to 1280, 768 or 390 px, with the rule that picks its layout, and a live marker for your window.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",

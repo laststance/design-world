@@ -16,84 +16,111 @@
     >
   </p>
   <div class="grid">
-    <section class="cell">
-      <h2 class="state">By hand: the tooltip stays behind</h2>
-      <div class="pair">
-        <figure class="mini">
-          <div
-            class="stage"
-            role="group"
-            aria-label="A tooltip placed by fixed numbers sits under its anchor"
+    <section class="cell wide">
+      <h2 class="state">Try it: the anchor moves</h2>
+      <fieldset>
+        <legend>The tooltip is placed</legend>
+        <div class="picks places">
+          <label class="pick"
+            ><input
+              class="vh"
+              type="radio"
+              name="sp-place"
+              id="place-hand"
+              checked
+            />
+            By hand</label
           >
-            <div class="anchor a-left">Save</div>
-            <div class="tip pin pin-a">Saved</div>
-          </div>
-          <figcaption>before</figcaption>
-        </figure>
-        <figure class="mini">
-          <div
-            class="stage"
-            role="group"
-            aria-label="The anchor has moved right and the tooltip placed by fixed numbers stayed where it was, pointing at nothing"
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-place" id="place-anchor" />
+            Anchored by name</label
           >
-            <div class="anchor a-moved">Save</div>
-            <div class="tip pin pin-a">Saved</div>
+        </div>
+      </fieldset>
+      <div class="shown">
+        <div class="choice-pane is-place-hand">
+          <h3 class="state">By hand: the tooltip stays behind</h3>
+          <div class="pair">
+            <figure class="mini">
+              <div
+                class="stage"
+                role="group"
+                aria-label="A tooltip placed by fixed numbers sits under its anchor"
+              >
+                <div class="anchor a-left">Save</div>
+                <div class="tip pin pin-a">Saved</div>
+              </div>
+              <figcaption>before</figcaption>
+            </figure>
+            <figure class="mini">
+              <div
+                class="stage"
+                role="group"
+                aria-label="The anchor has moved right and the tooltip placed by fixed numbers stayed where it was, pointing at nothing"
+              >
+                <div class="anchor a-moved">Save</div>
+                <div class="tip pin pin-a">Saved</div>
+              </div>
+              <figcaption>the anchor moved</figcaption>
+            </figure>
           </div>
-          <figcaption>the anchor moved</figcaption>
-        </figure>
+          <code class="decl">left: 24px; top: 46px</code>
+          <p class="note">
+            The tooltip is placed with numbers that someone measured. When the
+            layout moves the anchor, the tooltip does not come along and points
+            at nothing. A script used to redo the sums on every scroll and
+            resize.
+          </p>
+        </div>
+        <div class="choice-pane is-place-anchor">
+          <h3 class="state">Anchored by name: the tooltip follows</h3>
+          <div class="pair">
+            <figure class="mini">
+              <div
+                class="stage"
+                role="group"
+                aria-label="A tooltip anchored by name sits centred under its anchor"
+              >
+                <div class="anchor a-left" style="anchor-name: --c2a">Save</div>
+                <div
+                  class="tip anch p-a"
+                  style="position-anchor: --c2a; position-area: block-end"
+                >
+                  Saved
+                </div>
+              </div>
+              <figcaption>before</figcaption>
+            </figure>
+            <figure class="mini">
+              <div
+                class="stage"
+                role="group"
+                aria-label="The anchor has moved right and the anchored tooltip moved with it"
+              >
+                <div class="anchor a-moved" style="anchor-name: --c2b">
+                  Save
+                </div>
+                <div
+                  class="tip anch p-b"
+                  style="position-anchor: --c2b; position-area: block-end"
+                >
+                  Saved
+                </div>
+              </div>
+              <figcaption>the anchor moved</figcaption>
+            </figure>
+          </div>
+          <code class="decl">anchor-name: --save</code>
+          <code class="decl"
+            >position-anchor: --save; position-area: block-end</code
+          >
+          <p class="note">
+            The anchor declares a name and the tooltip claims it. From then on
+            the browser keeps the two in register, so the tooltip follows when
+            the anchor moves.
+          </p>
+        </div>
       </div>
-      <code class="decl">left: 24px; top: 46px</code>
-      <p class="note">
-        The tooltip is placed with numbers that someone measured. When the
-        layout moves the anchor, the tooltip does not come along and points at
-        nothing. A script used to redo the sums on every scroll and resize.
-      </p>
-    </section>
-    <section class="cell">
-      <h2 class="state">Anchored by name: the tooltip follows</h2>
-      <div class="pair">
-        <figure class="mini">
-          <div
-            class="stage"
-            role="group"
-            aria-label="A tooltip anchored by name sits centred under its anchor"
-          >
-            <div class="anchor a-left" style="anchor-name: --c2a">Save</div>
-            <div
-              class="tip anch p-a"
-              style="position-anchor: --c2a; position-area: block-end"
-            >
-              Saved
-            </div>
-          </div>
-          <figcaption>before</figcaption>
-        </figure>
-        <figure class="mini">
-          <div
-            class="stage"
-            role="group"
-            aria-label="The anchor has moved right and the anchored tooltip moved with it"
-          >
-            <div class="anchor a-moved" style="anchor-name: --c2b">Save</div>
-            <div
-              class="tip anch p-b"
-              style="position-anchor: --c2b; position-area: block-end"
-            >
-              Saved
-            </div>
-          </div>
-          <figcaption>the anchor moved</figcaption>
-        </figure>
-      </div>
-      <code class="decl">anchor-name: --save</code>
-      <code class="decl"
-        >position-anchor: --save; position-area: block-end</code
-      >
-      <p class="note">
-        The anchor declares a name and the tooltip claims it. From then on the
-        browser keeps the two in register, so the tooltip follows when the
-        anchor moves.
-      </p>
     </section>
     <section class="cell wide">
       <h2 class="state">position-area: the tiles around the anchor</h2>
@@ -408,6 +435,7 @@
     font-weight: 600;
   }
   .sp h2,
+  .sp h3,
   .sp p,
   .sp figure {
     margin: 0;
@@ -700,6 +728,149 @@
     }
     .sp .anch.below {
       margin: 6px 0;
+    }
+  }
+
+  /* The states share one place as tall as the tallest, and the chosen one shows (DESIGN.md, "A concept's specimen is
+     operated") */
+  .sp .shown {
+    display: grid;
+  }
+  .sp .shown > .choice-pane {
+    grid-area: 1 / 1;
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    visibility: hidden;
+  }
+  .sp:has(#place-hand:checked) .choice-pane.is-place-hand,
+  .sp:has(#place-anchor:checked) .choice-pane.is-place-anchor {
+    visibility: visible;
+  }
+
+  .sp fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .sp legend {
+    margin-bottom: 8px;
+    padding: 0;
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+
+  /* A choice the reader presses: a chip that draws a hidden radio (DESIGN.md, "A concept's specimen is operated").
+     The input covers its chip and takes no press of its own, so the chip is what a mouse, a finger and the keyboard's
+     focus ring meet. */
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    clip: auto;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp .picks {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .sp .pick {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 0;
+    box-shadow: inset 0 0 0 1px #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  @media (hover: hover) {
+    .sp .pick:hover {
+      box-shadow: inset 0 0 0 1px #b3b3b3;
+      background: #2c2c2c;
+    }
+  }
+  .sp .pick:has(input:checked) {
+    box-shadow: inset 0 0 0 1px #8fb4ff;
+    background: #16243d;
+    color: #ffffff;
+  }
+  /* The dot is drawn on every chip, an empty ring at rest and a filled one on the chosen chip, so that a press changes no chip's width or place */
+  .sp .pick::before {
+    content: '';
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border: 2px solid #7a7a7a;
+    border-radius: 50%;
+  }
+  .sp .pick:has(input:checked)::before {
+    border-color: #8fb4ff;
+    background: #8fb4ff;
+  }
+  .sp .pick:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  /* A set of equal choices stands in one row where its row holds the whole row, and in one column below that: the
+     basis is huge under one row of the chips as the widest engine lays it out, and 2px, and nothing from it on
+     (DESIGN.md, "A set of equal choices or equal cards stands in one row or in one column"). */
+  .sp .picks > label.pick {
+    flex: 0 1 calc((var(--one-row) - 100%) * 999);
+    min-width: max-content;
+    justify-content: flex-start;
+  }
+  .sp .picks.places {
+    --one-row: 2000px;
+  }
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover one shade lighter, also on a lit chip, a
+     press a shade darker, after the hover, and an ease over 150ms where motion is welcome. */
+  @media (hover: hover) {
+    .sp label.pick:has(input:checked):hover {
+      filter: brightness(1.12);
+    }
+  }
+  .sp label.pick:active,
+  .sp label.pick:has(input:checked):active {
+    filter: brightness(0.82);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp label.pick {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        box-shadow 150ms ease-out,
+        color 150ms ease-out;
     }
   }
 </style>

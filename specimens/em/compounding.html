@@ -7,43 +7,61 @@
   </p>
   <div class="grid">
     <section class="cell">
-      <h2 class="state">Pixels: the padding ignores the text</h2>
-      <div
-        class="chips"
-        role="group"
-        aria-label="Three chips with padding in pixels"
-      >
-        <span class="chip px s14">Label</span>
-        <span class="chip px s16">Label</span>
-        <span class="chip px s24">Label</span>
+      <h2 class="state">Try it: padding in px or in em</h2>
+      <fieldset>
+        <legend>Unit of the padding</legend>
+        <div class="picks pads">
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-pad" id="pad-px" checked />
+            px</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-pad" id="pad-em" />
+            em</label
+          >
+        </div>
+      </fieldset>
+      <div class="shown">
+        <div class="choice-pane is-pad-px">
+          <h3 class="state">Pixels: the padding ignores the text</h3>
+          <div
+            class="chips"
+            role="group"
+            aria-label="Three chips with padding in pixels"
+          >
+            <span class="chip px s14">Label</span>
+            <span class="chip px s16">Label</span>
+            <span class="chip px s24">Label</span>
+          </div>
+          <p class="val">
+            <code>padding: 8px 12px</code> on text of 14, 16 and 24px
+          </p>
+          <p class="note">
+            The same fixed padding is loose around small text and tight around
+            large text. Change the type size and the rule has to be edited.
+          </p>
+        </div>
+        <div class="choice-pane is-pad-em">
+          <h3 class="state">Em: the padding follows the text</h3>
+          <div
+            class="chips"
+            role="group"
+            aria-label="Three chips with padding in em"
+          >
+            <span class="chip em s14">Label</span>
+            <span class="chip em s16">Label</span>
+            <span class="chip em s24">Label</span>
+          </div>
+          <p class="val">
+            <code>padding: 0.5em 0.75em</code> on text of 14, 16 and 24px
+          </p>
+          <p class="note">
+            One declaration resolves to 7 by 10.5px, 8 by 12px and 12 by 18px.
+            The chip keeps its shape at every size, so a value that belongs to
+            the text is written as a fraction of it.
+          </p>
+        </div>
       </div>
-      <p class="val">
-        <code>padding: 8px 12px</code> on text of 14, 16 and 24px
-      </p>
-      <p class="note">
-        The same fixed padding is loose around small text and tight around large
-        text. Change the type size and the rule has to be edited.
-      </p>
-    </section>
-    <section class="cell">
-      <h2 class="state">Em: the padding follows the text</h2>
-      <div
-        class="chips"
-        role="group"
-        aria-label="Three chips with padding in em"
-      >
-        <span class="chip em s14">Label</span>
-        <span class="chip em s16">Label</span>
-        <span class="chip em s24">Label</span>
-      </div>
-      <p class="val">
-        <code>padding: 0.5em 0.75em</code> on text of 14, 16 and 24px
-      </p>
-      <p class="note">
-        One declaration resolves to 7 by 10.5px, 8 by 12px and 12 by 18px. The
-        chip keeps its shape at every size, so a value that belongs to the text
-        is written as a fraction of it.
-      </p>
     </section>
     <section class="cell">
       <h2 class="state">The square the size sets</h2>
@@ -72,50 +90,74 @@
       </p>
     </section>
     <section class="cell">
-      <h2 class="state">Nested ems compound</h2>
-      <div
-        class="ladder"
-        role="group"
-        aria-label="Three boxes nested in one another, each with font-size 1.5em, giving 24, 36 and 54 pixels"
-      >
-        <div class="lvl l1">
-          <span>24px</span>
-          <div class="lvl l2">
-            <span>36px</span>
-            <div class="lvl l3"><span>54px</span></div>
+      <h2 class="state">Try it: nest em or rem</h2>
+      <fieldset>
+        <legend>Unit of the font size</legend>
+        <div class="picks nests">
+          <label class="pick"
+            ><input
+              class="vh"
+              type="radio"
+              name="sp-nest"
+              id="nest-em"
+              checked
+            />
+            em</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-nest" id="nest-rem" />
+            rem</label
+          >
+        </div>
+      </fieldset>
+      <div class="shown">
+        <div class="choice-pane is-nest-em">
+          <h3 class="state">Nested ems compound</h3>
+          <div
+            class="ladder"
+            role="group"
+            aria-label="Three boxes nested in one another, each with font-size 1.5em, giving 24, 36 and 54 pixels"
+          >
+            <div class="lvl l1">
+              <span>24px</span>
+              <div class="lvl l2">
+                <span>36px</span>
+                <div class="lvl l3"><span>54px</span></div>
+              </div>
+            </div>
           </div>
+          <p class="val">
+            <code>font-size: 1.5em</code> three deep, from a base of 16px
+          </p>
+          <p class="note">
+            Each 1.5em is 1.5 times the size of its parent, not of the page: 16
+            becomes 24, then 36, then 54. A component that lands inside another
+            copy of itself grows, or with 0.9em shrinks, at every level.
+          </p>
+        </div>
+        <div class="choice-pane is-nest-rem">
+          <h3 class="state">Rem stays fixed, for contrast</h3>
+          <div
+            class="ladder"
+            role="group"
+            aria-label="Three boxes nested in one another, each with font-size 1.5rem, all the same size"
+          >
+            <div class="lvl r1">
+              <span>1.5rem</span>
+              <div class="lvl r2">
+                <span>1.5rem</span>
+                <div class="lvl r3"><span>1.5rem</span></div>
+              </div>
+            </div>
+          </div>
+          <p class="val"><code>font-size: 1.5rem</code> three deep</p>
+          <p class="note">
+            A rem asks the root of the document, so the depth makes no
+            difference. Use em for values that belong to the text beside them
+            and rem for values that belong to the page.
+          </p>
         </div>
       </div>
-      <p class="val">
-        <code>font-size: 1.5em</code> three deep, from a base of 16px
-      </p>
-      <p class="note">
-        Each 1.5em is 1.5 times the size of its parent, not of the page: 16
-        becomes 24, then 36, then 54. A component that lands inside another copy
-        of itself grows, or with 0.9em shrinks, at every level.
-      </p>
-    </section>
-    <section class="cell">
-      <h2 class="state">Rem stays fixed, for contrast</h2>
-      <div
-        class="ladder"
-        role="group"
-        aria-label="Three boxes nested in one another, each with font-size 1.5rem, all the same size"
-      >
-        <div class="lvl r1">
-          <span>1.5rem</span>
-          <div class="lvl r2">
-            <span>1.5rem</span>
-            <div class="lvl r3"><span>1.5rem</span></div>
-          </div>
-        </div>
-      </div>
-      <p class="val"><code>font-size: 1.5rem</code> three deep</p>
-      <p class="note">
-        A rem asks the root of the document, so the depth makes no difference.
-        Use em for values that belong to the text beside them and rem for values
-        that belong to the page.
-      </p>
     </section>
     <section class="cell">
       <h2 class="state">One unit, two readings</h2>
@@ -163,6 +205,7 @@
     font-weight: 600;
   }
   .sp h2,
+  .sp h3,
   .sp p {
     margin: 0;
   }
@@ -344,5 +387,156 @@
     background: #2b3a55;
     color: #e6eeff;
     border-radius: 6px;
+  }
+
+  /* The states share one place as tall as the tallest, and the chosen one shows (DESIGN.md, "A concept's specimen is
+     operated") */
+  .sp .shown {
+    display: grid;
+  }
+  .sp .shown > .choice-pane {
+    grid-area: 1 / 1;
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    visibility: hidden;
+  }
+  .sp:has(#pad-px:checked) .choice-pane.is-pad-px,
+  .sp:has(#pad-em:checked) .choice-pane.is-pad-em {
+    visibility: visible;
+  }
+
+  .sp:has(#nest-em:checked) .choice-pane.is-nest-em,
+  .sp:has(#nest-rem:checked) .choice-pane.is-nest-rem {
+    visibility: visible;
+  }
+
+  .sp fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .sp legend {
+    margin-bottom: 8px;
+    padding: 0;
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+
+  /* A choice the reader presses: a chip that draws a hidden radio (DESIGN.md, "A concept's specimen is operated").
+     The input covers its chip and takes no press of its own, so the chip is what a mouse, a finger and the keyboard's
+     focus ring meet. */
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    clip: auto;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp .picks {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .sp .pick {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 0;
+    box-shadow: inset 0 0 0 1px #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  @media (hover: hover) {
+    .sp .pick:hover {
+      box-shadow: inset 0 0 0 1px #b3b3b3;
+      background: #2c2c2c;
+    }
+  }
+  .sp .pick:has(input:checked) {
+    box-shadow: inset 0 0 0 1px #8fb4ff;
+    background: #16243d;
+    color: #ffffff;
+  }
+  /* The dot is drawn on every chip, an empty ring at rest and a filled one on the chosen chip, so that a press changes no chip's width or place */
+  .sp .pick::before {
+    content: '';
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border: 2px solid #7a7a7a;
+    border-radius: 50%;
+  }
+  .sp .pick:has(input:checked)::before {
+    border-color: #8fb4ff;
+    background: #8fb4ff;
+  }
+  .sp .pick:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  /* A set of equal choices stands in one row where its row holds the whole row, and in one column below that: the
+     basis is huge under one row of the chips as the widest engine lays it out, and 2px, and nothing from it on
+     (DESIGN.md, "A set of equal choices or equal cards stands in one row or in one column"). */
+  .sp .picks > label.pick {
+    flex: 0 1 calc((var(--one-row) - 100%) * 999);
+    min-width: max-content;
+    justify-content: flex-start;
+  }
+  .sp .picks.pads {
+    --one-row: 2000px;
+  }
+  .sp .picks.nests {
+    --one-row: 2000px;
+  }
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover one shade lighter, also on a lit chip, a
+     press a shade darker, after the hover, and an ease over 150ms where motion is welcome. */
+  @media (hover: hover) {
+    .sp label.pick:has(input:checked):hover {
+      filter: brightness(1.12);
+    }
+  }
+  .sp label.pick:active,
+  .sp label.pick:has(input:checked):active {
+    filter: brightness(0.82);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp label.pick {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        box-shadow 150ms ease-out,
+        color 150ms ease-out;
+    }
   }
 </style>

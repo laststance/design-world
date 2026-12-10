@@ -50,7 +50,7 @@
       <h2 class="state">A pixel is three emitters: light them</h2>
       <fieldset>
         <legend class="cap">Emitters that are lit</legend>
-        <div class="row emitters">
+        <div class="picks emitters">
           <label class="pick"
             ><input class="vh" type="checkbox" id="e-r" checked /> Red</label
           >
@@ -483,7 +483,7 @@
   .sp :has(> input.vh) {
     position: relative;
   }
-  .sp .row {
+  .sp .picks {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -538,13 +538,13 @@
   /* A set of equal choices stands in one row where its row holds the whole row, and in one column below that, never two
      and one: the basis is huge under one row of the chips as the widest engine lays it out, and 2px, and nothing from
      it on (DESIGN.md, "A set of equal choices or equal cards stands in one row or in one column"). */
-  .sp .row > label.pick {
+  .sp .picks > label.pick {
     flex: 0 1 calc((var(--one-row) - 100%) * 999);
     min-width: max-content;
     justify-content: flex-start;
   }
-  .sp .row.emitters {
-    --one-row: 300px;
+  .sp .picks.emitters {
+    --one-row: 251px;
   }
   /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover one shade lighter, also on a lit chip, a
      press a shade darker, after the hover, and an ease over 150ms where motion is welcome. */

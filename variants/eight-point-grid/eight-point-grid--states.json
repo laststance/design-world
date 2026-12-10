@@ -5,7 +5,7 @@
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "added": "2026-12-05",
-  "keptBecause": "One card off the grid and on it over an 8 px lattice, the 4 px half step, boxes that snap while type does not, whole pixels at each density and a grid that is no scale.",
+  "keptBecause": "One card over an 8 px lattice that the reader moves off the grid or onto it, the 4 px half step, boxes that snap while type does not, whole pixels at each density and a grid that is no scale.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",

@@ -5,7 +5,7 @@
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "added": "2026-12-05",
-  "keptBecause": "A quoted paragraph with the quote inside the edge against hung by a negative text-indent, the property gated with @supports, bullets outside the text and hyphens and commas hung at a justified right edge.",
+  "keptBecause": "A quoted paragraph whose quote the reader leaves inside the edge or hangs by a negative text-indent or by the property gated with @supports, bullets outside the text and hyphens and commas hung at a justified right edge.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",

@@ -8,77 +8,105 @@
     <code>orphans</code>, and the picture must be the same in all of them.
   </p>
   <div class="grid">
-    <section class="cell">
-      <h2 class="state">orphans: 1, a lone first line</h2>
-      <div class="sheet">
-        <div class="pages">
-          <div class="col">
-            <p class="para">
-              Rain stopped at six<br />and the street went<br />quiet for a
-              while.<br />Nobody was about.
-            </p>
-            <p class="para"><span class="hit">Then the baker</span></p>
+    <section class="cell wide">
+      <h2 class="state">Try it: the orphans value</h2>
+      <fieldset>
+        <legend>orphans</legend>
+        <div class="picks orphanses">
+          <label class="pick"
+            ><input
+              class="vh"
+              type="radio"
+              name="sp-orphans"
+              id="orphans-1"
+              checked
+            />
+            1</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-orphans" id="orphans-2" />
+            2</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-orphans" id="orphans-3" />
+            3</label
+          >
+        </div>
+      </fieldset>
+      <div class="shown">
+        <div class="choice-pane is-orphans-1">
+          <h3 class="state">orphans: 1, a lone first line</h3>
+          <div class="sheet">
+            <div class="pages">
+              <div class="col">
+                <p class="para">
+                  Rain stopped at six<br />and the street went<br />quiet for a
+                  while.<br />Nobody was about.
+                </p>
+                <p class="para"><span class="hit">Then the baker</span></p>
+              </div>
+              <div class="col">
+                <p class="para">
+                  came out with a<br />broom, swept the<br />step before dawn.
+                </p>
+              </div>
+            </div>
           </div>
-          <div class="col">
-            <p class="para">
-              came out with a<br />broom, swept the<br />step before dawn.
-            </p>
+          <div class="labels"><span>Column 1</span><span>Column 2</span></div>
+          <p class="note">
+            One line of the second paragraph fits under the first, so it stays
+            there (amber) and the other three go to the next column.
+          </p>
+        </div>
+        <div class="choice-pane is-orphans-2">
+          <h3 class="state">orphans: 2, the paragraph moves whole</h3>
+          <div class="sheet">
+            <div class="pages">
+              <div class="col">
+                <p class="para">
+                  Rain stopped at six<br />and the street went<br />quiet for a
+                  while.<br />Nobody was about.
+                </p>
+              </div>
+              <div class="col">
+                <p class="para">
+                  Then the baker<br />came out with a<br />broom, swept the<br />step
+                  before dawn.
+                </p>
+              </div>
+            </div>
           </div>
+          <div class="labels"><span>Column 1</span><span>Column 2</span></div>
+          <p class="note">
+            Two lines are the least that may stay behind and only one fits, so
+            the whole paragraph goes to column 2 and column 1 ends early.
+          </p>
+        </div>
+        <div class="choice-pane is-orphans-3">
+          <h3 class="state">orphans: 3, two lines are not enough</h3>
+          <div class="sheet">
+            <div class="pages">
+              <div class="col">
+                <p class="para">
+                  Rain stopped at six<br />and the street went<br />quiet for a
+                  while.
+                </p>
+              </div>
+              <div class="col">
+                <p class="para">
+                  Then the baker<br />came out with a<br />broom, swept the<br />step
+                  before dawn.
+                </p>
+              </div>
+            </div>
+          </div>
+          <div class="labels"><span>Column 1</span><span>Column 2</span></div>
+          <p class="note">
+            Here two lines would fit at the foot. The value is a minimum, so
+            with 3 they are carried over too.
+          </p>
         </div>
       </div>
-      <div class="labels"><span>Column 1</span><span>Column 2</span></div>
-      <p class="note">
-        One line of the second paragraph fits under the first, so it stays there
-        (amber) and the other three go to the next column.
-      </p>
-    </section>
-    <section class="cell">
-      <h2 class="state">orphans: 2, the paragraph moves whole</h2>
-      <div class="sheet">
-        <div class="pages">
-          <div class="col">
-            <p class="para">
-              Rain stopped at six<br />and the street went<br />quiet for a
-              while.<br />Nobody was about.
-            </p>
-          </div>
-          <div class="col">
-            <p class="para">
-              Then the baker<br />came out with a<br />broom, swept the<br />step
-              before dawn.
-            </p>
-          </div>
-        </div>
-      </div>
-      <div class="labels"><span>Column 1</span><span>Column 2</span></div>
-      <p class="note">
-        Two lines are the least that may stay behind and only one fits, so the
-        whole paragraph goes to column 2 and column 1 ends early.
-      </p>
-    </section>
-    <section class="cell">
-      <h2 class="state">orphans: 3, two lines are not enough</h2>
-      <div class="sheet">
-        <div class="pages">
-          <div class="col">
-            <p class="para">
-              Rain stopped at six<br />and the street went<br />quiet for a
-              while.
-            </p>
-          </div>
-          <div class="col">
-            <p class="para">
-              Then the baker<br />came out with a<br />broom, swept the<br />step
-              before dawn.
-            </p>
-          </div>
-        </div>
-      </div>
-      <div class="labels"><span>Column 1</span><span>Column 2</span></div>
-      <p class="note">
-        Here two lines would fit at the foot. The value is a minimum, so with 3
-        they are carried over too.
-      </p>
     </section>
     <section class="cell">
       <h2 class="state">A heading left at the foot</h2>
@@ -173,7 +201,7 @@
         allowed to split at all.
       </p>
     </section>
-    <section class="cell">
+    <section class="cell wide">
       <h2 class="state">The rules that draw these pages</h2>
       <pre class="markup"><code>.page {
   columns: 2;
@@ -233,6 +261,10 @@
     align-items: start;
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+  /* A card that holds a switch, or that would stand alone in half a row, takes the whole row */
+  .sp .cell.wide {
+    grid-column: 1 / -1;
   }
   .sp .cell {
     display: grid;
@@ -345,6 +377,150 @@
     .sp .labels {
       gap: clamp(4px, 100cqw - 242px, 16px);
       padding: 0 4px;
+    }
+  }
+
+  /* The states share one place as tall as the tallest, and the chosen one shows (DESIGN.md, "A concept's specimen is
+     operated") */
+  .sp .shown {
+    display: grid;
+  }
+  .sp .shown > .choice-pane {
+    grid-area: 1 / 1;
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    visibility: hidden;
+  }
+  .sp:has(#orphans-1:checked) .choice-pane.is-orphans-1,
+  .sp:has(#orphans-2:checked) .choice-pane.is-orphans-2,
+  .sp:has(#orphans-3:checked) .choice-pane.is-orphans-3 {
+    visibility: visible;
+  }
+
+  .sp fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .sp legend {
+    margin-bottom: 8px;
+    padding: 0;
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+
+  /* A choice the reader presses: a chip that draws a hidden radio (DESIGN.md, "A concept's specimen is operated").
+     The input covers its chip and takes no press of its own, so the chip is what a mouse, a finger and the keyboard's
+     focus ring meet. */
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    clip: auto;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp .picks {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .sp .pick {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 0;
+    box-shadow: inset 0 0 0 1px #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  @media (hover: hover) {
+    .sp .pick:hover {
+      box-shadow: inset 0 0 0 1px #b3b3b3;
+      background: #2c2c2c;
+    }
+  }
+  .sp .pick:has(input:checked) {
+    box-shadow: inset 0 0 0 1px #8fb4ff;
+    background: #16243d;
+    color: #ffffff;
+  }
+  /* The dot is drawn on every chip, an empty ring at rest and a filled one on the chosen chip, so that a press changes no chip's width or place */
+  .sp .pick::before {
+    content: '';
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border: 2px solid #7a7a7a;
+    border-radius: 50%;
+  }
+  .sp .pick:has(input:checked)::before {
+    border-color: #8fb4ff;
+    background: #8fb4ff;
+  }
+  .sp .pick:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  /* A set of equal choices stands in one row where its row holds the whole row, and in one column below that: the
+     basis is huge under one row of the chips as the widest engine lays it out, and 2px, and nothing from it on
+     (DESIGN.md, "A set of equal choices or equal cards stands in one row or in one column"). */
+  .sp .picks > label.pick {
+    flex: 0 1 calc((var(--one-row) - 100%) * 999);
+    min-width: max-content;
+    justify-content: flex-start;
+  }
+  .sp .picks.orphanses {
+    --one-row: 2000px;
+  }
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover one shade lighter, also on a lit chip, a
+     press a shade darker, after the hover, and an ease over 150ms where motion is welcome. */
+  @media (hover: hover) {
+    .sp label.pick:has(input:checked):hover {
+      filter: brightness(1.12);
+    }
+  }
+  .sp label.pick:active,
+  .sp label.pick:has(input:checked):active {
+    filter: brightness(0.82);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp label.pick {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        box-shadow 150ms ease-out,
+        color 150ms ease-out;
     }
   }
 </style>

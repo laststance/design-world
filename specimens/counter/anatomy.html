@@ -165,8 +165,31 @@
     </section>
     <section class="cell wide">
       <h2 class="state">Weight spends the counter</h2>
+      <fieldset>
+        <legend>Weight of the o</legend>
+        <div class="picks weighs">
+          <label class="pick"
+            ><input
+              class="vh"
+              type="radio"
+              name="sp-weight"
+              id="weight-400"
+              checked
+            />
+            400</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-weight" id="weight-500" />
+            500</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-weight" id="weight-600" />
+            600</label
+          >
+        </div>
+      </fieldset>
       <div class="weights">
-        <div class="w">
+        <div class="w w400">
           <div class="frame">
             <svg
               class="glyphs h-70"
@@ -188,7 +211,7 @@
           </div>
           <p class="val">weight 400: counter at 100%</p>
         </div>
-        <div class="w">
+        <div class="w w500">
           <div class="frame">
             <svg
               class="glyphs h-70"
@@ -210,7 +233,7 @@
           </div>
           <p class="val">weight 500: counter at 82%</p>
         </div>
-        <div class="w">
+        <div class="w w600">
           <div class="frame">
             <svg
               class="glyphs h-70"
@@ -234,9 +257,9 @@
         </div>
       </div>
       <p class="note">
-        The same o at the same size in three weights. The outer contour hardly
-        moves while the strokes thicken inward, so the counter is what gets used
-        up. Counter area is measured against weight 400.
+        The same o at the same size in the weight you choose. The outer contour
+        hardly moves while the strokes thicken inward, so the counter is what
+        gets used up. Counter area is measured against weight 400.
       </p>
     </section>
     <section class="cell wide">
@@ -376,19 +399,22 @@
   .sp .glyphs.h-90 {
     height: 9rem;
   }
+  /* The three weights share one place, and the chosen one shows */
   .sp .weights {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-  }
-  .sp .weights > * {
-    flex: 1 1 min(100%, 9rem);
-    min-width: 0;
+    display: grid;
+    max-width: 16rem;
   }
   .sp .weights .w {
+    grid-area: 1 / 1;
     display: grid;
     gap: 8px;
     min-width: 0;
+    visibility: hidden;
+  }
+  .sp:has(#weight-400:checked) .w400,
+  .sp:has(#weight-500:checked) .w500,
+  .sp:has(#weight-600:checked) .w600 {
+    visibility: visible;
   }
   .sp .notthese {
     display: grid;
@@ -424,5 +450,130 @@
     font-size: 0.875rem;
     color: #d4d4d4;
     font-variant-numeric: tabular-nums;
+  }
+
+  .sp fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .sp legend {
+    margin-bottom: 8px;
+    padding: 0;
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+
+  /* A choice the reader presses: a chip that draws a hidden radio (DESIGN.md, "A concept's specimen is operated").
+     The input covers its chip and takes no press of its own, so the chip is what a mouse, a finger and the keyboard's
+     focus ring meet. */
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    clip: auto;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp .picks {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .sp .pick {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 0;
+    box-shadow: inset 0 0 0 1px #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  @media (hover: hover) {
+    .sp .pick:hover {
+      box-shadow: inset 0 0 0 1px #b3b3b3;
+      background: #2c2c2c;
+    }
+  }
+  .sp .pick:has(input:checked) {
+    box-shadow: inset 0 0 0 1px #8fb4ff;
+    background: #16243d;
+    color: #ffffff;
+  }
+  /* The dot is drawn on every chip, an empty ring at rest and a filled one on the chosen chip, so that a press changes no chip's width or place */
+  .sp .pick::before {
+    content: '';
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border: 2px solid #7a7a7a;
+    border-radius: 50%;
+  }
+  .sp .pick:has(input:checked)::before {
+    border-color: #8fb4ff;
+    background: #8fb4ff;
+  }
+  .sp .pick:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  /* A set of equal choices stands in one row where its row holds the whole row, and in one column below that: the
+     basis is huge under one row of the chips as the widest engine lays it out, and 2px, and nothing from it on
+     (DESIGN.md, "A set of equal choices or equal cards stands in one row or in one column"). */
+  .sp .picks > label.pick {
+    flex: 0 1 calc((var(--one-row) - 100%) * 999);
+    min-width: max-content;
+    justify-content: flex-start;
+  }
+  .sp .picks.weighs {
+    --one-row: 2000px;
+  }
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover one shade lighter, also on a lit chip, a
+     press a shade darker, after the hover, and an ease over 150ms where motion is welcome. */
+  @media (hover: hover) {
+    .sp label.pick:has(input:checked):hover {
+      filter: brightness(1.12);
+    }
+  }
+  .sp label.pick:active,
+  .sp label.pick:has(input:checked):active {
+    filter: brightness(0.82);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp label.pick {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        box-shadow 150ms ease-out,
+        color 150ms ease-out;
+    }
   }
 </style>
