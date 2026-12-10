@@ -690,6 +690,8 @@ test.describe('with a finger, on a phone', () => {
     // Act
     await trigger.tap()
     await expect(page.locator('#island-panel')).toBeVisible()
+    // The panel grows in over 150 ms: the tap waits for the end of it, so that it lands on the button it aims at (#637)
+    await settled(page)
     await page
       .locator('#island-panel')
       .getByRole('button', { name: 'Stop', exact: true })
@@ -736,6 +738,8 @@ test.describe('with a finger, on a phone', () => {
     // Act
     await page.getByRole('button', { name: /More controls/u }).tap()
     await expect(page.locator('#fold-panels')).toBeVisible()
+    // The fan grows in over 150 ms: the tap waits for the end of it, so that it lands on the button it aims at (#637)
+    await settled(page)
     await page.getByRole('button', { name: 'Log panel' }).tap()
 
     // Assert
@@ -759,6 +763,8 @@ for (const layout of LAYOUTS) {
     if (layout === 'notch-island') {
       await page.getByRole('button', { name: /Open the controls/u }).click()
       await expect(page.locator('#island-panel')).toBeVisible()
+      // The panel grows in from 95 % over 150 ms: a press aimed before it has ended can land beside its button (#637)
+      await settled(page)
       const stepsInIsland = page
         .locator('#island-panel')
         .getByRole('button', { name: 'Steps', exact: true })
@@ -771,6 +777,9 @@ for (const layout of LAYOUTS) {
     } else if (layout === 'overflow-fold') {
       await page.getByRole('button', { name: /More controls/u }).click()
       await expect(page.locator('#fold-panels')).toBeVisible()
+      // The fan grows in from 95 % over 150 ms: a press aimed at its button before that has ended landed beside it on the
+      // status line on a loaded runner, the pointer left the fold and the fan closed (#637)
+      await settled(page)
       const stepsInFan = page.getByRole('button', { name: 'Steps panel' })
       await stepsInFan.click()
       found.push(...(await violationsIn(page, 'fan open, a panel open')))
