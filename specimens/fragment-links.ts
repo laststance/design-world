@@ -151,25 +151,18 @@ function fragmentLinkOf(event: MouseEvent): HTMLAnchorElement | null {
 }
 
 /**
- * Reads where the window and every box that scrolls around a link and its place stand, so that a jump to the place can
- * be undone, and does the same in each page that frames the specimen's: a browser's jump inside a frame scrolls the
- * pages above it too (the entry page's stage, smoothly, by up to 600px in WebKit for Change of
- * `check-answers--review-page` and by 260px in Chromium for Cancel of `required-field-indicator--optional-word-after-label`;
- * issue #633). A page's own scroller is its window's: boxes with their own scrolling are the ones between the link, the
- * place or the frame and the document. A frame of another origin hides its page (`frameElement` is `null`).
+ * Reads where every box with its own scrolling around some elements of one document stands: the boxes between each
+ * element and the document. The document's own scroller is its window's, which {@link scrollOffsetsAround} reads.
  *
- * @param starts - The elements whose scrollers count: the link and the place, then the frame that holds them.
+ * @param starts - The elements whose boxes count: the link and the place, or the frame that holds them.
  * @param view - The window of the document they stand in.
- * @returns For each document from the specimen's up, the window's offset first, then the offset of each box that
- * scrolls around the starts.
+ * @returns The offset of each box that scrolls, or has been scrolled, around the starts, each box once.
  */
-function scrollOffsetsAround(
+function boxOffsetsAround(
   starts: readonly Element[],
   view: Window,
 ): ScrollOffset[] {
-  const offsets: ScrollOffset[] = [
-    { view, scroller: null, left: view.scrollX, top: view.scrollY },
-  ]
+  const offsets: ScrollOffset[] = []
   const seen = new Set<Element>()
   // The boxes of each start, from each one up to the document
   for (const start of starts) {
@@ -196,6 +189,29 @@ function scrollOffsetsAround(
       }
     }
   }
+  return offsets
+}
+
+/**
+ * Reads where the window and every box that scrolls around a link and its place stand, so that a jump to the place can
+ * be undone, and does the same in each page that frames the specimen's: a browser's jump inside a frame scrolls the
+ * pages above it too (the entry page's stage, smoothly, by up to 661px in WebKit for Change of
+ * `check-answers--review-page` and by 260px in Chromium for Cancel of `required-field-indicator--optional-word-after-label`;
+ * issue #633). A frame of another origin hides its page (`frameElement` is `null`).
+ *
+ * @param starts - The elements whose scrollers count: the link and the place, then the frame that holds them.
+ * @param view - The window of the document they stand in.
+ * @returns For each document from the specimen's up, the window's offset first, then the offset of each box that
+ * scrolls around the starts.
+ */
+function scrollOffsetsAround(
+  starts: readonly Element[],
+  view: Window,
+): ScrollOffset[] {
+  const offsets: ScrollOffset[] = [
+    { view, scroller: null, left: view.scrollX, top: view.scrollY },
+    ...boxOffsetsAround(starts, view),
+  ]
   const frame = view.frameElement
   const framingView = frame?.ownerDocument.defaultView ?? null
   // A page that frames this one is scrolled by the jump too: its scrollers around the frame are read the same way

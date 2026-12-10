@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { Window } from 'happy-dom'
 import { expect, onTestFinished, test, vi } from 'vitest'
 
 import { holdFragmentLinks, targetOfFragment } from './fragment-links.ts'
@@ -512,6 +513,47 @@ test('puts the window back when the press has landed on a place that has a box, 
   expect(scrolls).toHaveBeenCalledWith({
     left: 0,
     top: 700,
+    behavior: 'instant',
+  })
+})
+
+test("puts the entry page that frames the specimen back where it stood, since a browser's jump inside the stage's frame scrolls it too", async () => {
+  // Arrange
+  const framingWindow = new Window()
+  const stageFrame = framingWindow.document.createElement('iframe')
+  framingWindow.document.body.append(stageFrame)
+  // happy-dom frames nothing: the specimen's window is given the frame that a stage holds it in
+  Object.defineProperty(window, 'frameElement', {
+    configurable: true,
+    value: stageFrame,
+  })
+  onTestFinished(async () => {
+    Reflect.deleteProperty(window, 'frameElement')
+    await framingWindow.happyDOM.close()
+  })
+  let framingTop = 400
+  Object.defineProperty(framingWindow, 'scrollY', {
+    configurable: true,
+    get: () => framingTop,
+  })
+  const framingScrolls = vi
+    .spyOn(framingWindow, 'scrollTo')
+    .mockImplementation(() => undefined)
+  openPage(
+    '<main id="sp-top"><a id="show" href="#result">Show the result</a><p id="result">The result</p></main>',
+  )
+  standWindowAt(0)
+  isPressHeld('#show')
+
+  // Act
+  framingTop = 1000
+  framingWindow.dispatchEvent(new framingWindow.Event('scroll'))
+  await framesPass(1)
+
+  // Assert
+  expect(framingScrolls).toHaveBeenCalledWith({
+    left: 0,
+    top: 400,
     behavior: 'instant',
   })
 })
