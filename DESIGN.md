@@ -367,9 +367,11 @@ field is named by the words it shows, "Search or describe a UI" (`SEARCH_PROMPT`
   `prefers-reduced-motion: no-preference`.
 - **Names.** A name typed whole puts its entry first: the title in English, and in Japanese a name the entry holds in
   `namesJa` (`ドロワー`, `パンくずリスト`), which the build writes among the entry's search keywords. A name typed alone
-  (one English word, or one Japanese name that stands for one English word, "ダイアログ" for "dialog") has two more tiers
-  under that first one, each above every page that only holds the word: the pages it is another name of (the line "Also
-  called: Modal dialog, Dialog." of the entry's copy), then the pages whose title holds it ("Alert dialog"). A name
+  (one English word, or one Japanese name that stands for one English word, "ダイアログ" for "dialog") has three more
+  tiers under that first one, four in all, each above every page that only holds the word: the pages it is another name
+  of (the line "Also called: Modal dialog, Dialog." of the entry's copy), then the pages whose title holds it ("Alert
+  dialog"), then the pages whose title begins with it, three letters or more, a name still being typed ("drawe" for
+  Drawer; search round 15 measured it on the first letters of every entry's name). A name
   written in Katakana alone lists the pages that write it, or the English words it stands for, and no page that holds
   only a pair of its letters: such a row carries no mark and gives the reader nothing to read; a name no page writes
   keeps the pages it matches by pairs, as a description does. The question and
@@ -377,7 +379,12 @@ field is named by the words it shows, "Search or describe a UI" (`SEARCH_PROMPT`
   so "ドラッグ・アンド・ドロップ" and "ドラッグアンドドロップ" are one name; only a name can equal a question, since a
   phrase of `describedAsJa` is a sentence. No page shows `namesJa`: the entry page, its Markdown copy and the dialog's
   preview say what they said before. A name is one that a Japanese page holds (its `url` is beside it): a name that is
-  made up, a sentence or a name in Latin letters alone is no entry of the list (`DW3401` to `DW3403`).
+  made up, a sentence or a name in Latin letters alone is no entry of the list (`DW3401` to `DW3403`). For a question
+  that finds nothing the search gives the question as the pages' names spell it (`suggestion` of its result, for "Did
+  you mean"): each word of five letters or more that no page holds becomes the nearest word of a page's title
+  or "Also called" names within two edits (a swap of two letters side by side counts as one), the fewest edits first,
+  then the word most pages hold ("accordion" for "accordian", "mode" for "modle"). It ranks nothing: a question that
+  finds a page keeps its rows, misspelt or not.
 - **Phrases.** An entry's `describedAs` and `describedAsJa` hold two to twenty phrases each, the words a person says
   before the name is known. The first ten are the vague descriptions of someone who does not know the name; each
   phrase after the tenth brings words that no other field of the entry holds yet: another noun the person calls the

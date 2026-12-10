@@ -236,10 +236,24 @@ index 9e2e0c20ace2e4967772ece08395b2731e414417..a39ed5241d5c735e72b0982d39a20c92
    for (const route of data.routes) {
      add(
 diff --git a/dist/types/components/layout/search/types.d.ts b/dist/types/components/layout/search/types.d.ts
-index 335ff4e22c00fc4f59db2d033f7b7debe6ef0f18..5cee289373a4d20b08fc36b8f4d1cdeccf4bf489 100644
+index 335ff4e22c00fc4f59db2d033f7b7debe6ef0f18..18791fc4cffbbdad6f43ad65e379b0fa082d020a 100644
 --- a/dist/types/components/layout/search/types.d.ts
 +++ b/dist/types/components/layout/search/types.d.ts
-@@ -104,7 +104,17 @@ export declare const sanitizeExcerpt: (html: string) => string;
+@@ -26,6 +26,13 @@ export interface SectionCount {
+ export interface SearchResult {
+     hits: SearchHit[];
+     sections: SectionCount[];
++    /**
++     * The question spelt as the names of the pages spell it ("accordion" for
++     * "accordian"), which the dialog may offer as "Did you mean". Present only
++     * when the search found no page, and so `hits` is empty, and when a word of
++     * the question changed.
++     */
++    suggestion?: string;
+ }
+ /** A configured query function — the common contract every provider returns. */
+ export type SearchFn = (query: string, options?: {
+@@ -104,12 +111,24 @@ export declare const sanitizeExcerpt: (html: string) => string;
   * A plain-text window around the first query match, fenced with ellipses.
   * Falls back to the head of the text when nothing matches.
   */
@@ -258,6 +272,15 @@ index 335ff4e22c00fc4f59db2d033f7b7debe6ef0f18..5cee289373a4d20b08fc36b8f4d1cdec
  /** Build the excerpt shown under a result title. */
  export declare const excerptFor: (description: string, content: string, query?: string) => string;
  /**
+  * Shared shaping for the static providers (Orama, FlexSearch): count sections
+  * across the full match pool, apply the active section filter, then map the
+- * visible slice to highlighted hits.
++ * visible slice to highlighted hits. `suggest` gives the question spelt as the
++ * names of the pages spell it; it is asked only when no page matched, and its
++ * answer becomes the result's `suggestion`.
+  */
+-export declare const buildResult: (docs: IndexedDocument[], query: string, section?: string) => SearchResult;
++export declare const buildResult: (docs: IndexedDocument[], query: string, section?: string, suggest?: () => string | undefined) => SearchResult;
 diff --git a/dist/types/search/meaning.d.ts b/dist/types/search/meaning.d.ts
 new file mode 100644
 index 0000000000000000000000000000000000000000..373f539ec50df1a6520a217a7e505a476320b32f
@@ -499,7 +522,7 @@ index 0000000000000000000000000000000000000000..373f539ec50df1a6520a217a7e505a47
 + */
 +export declare const holdsJapanese: (term: string) => boolean;
 diff --git a/dist/types/search/orama-index.d.ts b/dist/types/search/orama-index.d.ts
-index 2ec5e638d061db890393322af2cc09a3364224c6..a0f13ed9f82b42bab4543e0d93984a75129047c2 100644
+index 2ec5e638d061db890393322af2cc09a3364224c6..3a907e2b5e7e1df50a01aa0533d621e5a2053285 100644
 --- a/dist/types/search/orama-index.d.ts
 +++ b/dist/types/search/orama-index.d.ts
 @@ -1,3 +1,4 @@
@@ -507,7 +530,7 @@ index 2ec5e638d061db890393322af2cc09a3364224c6..a0f13ed9f82b42bab4543e0d93984a75
  import type { AnyOrama } from "@orama/orama";
  /**
   * The minimal document shape both the client-side search dialog and the
-@@ -72,3 +73,21 @@ export interface OramaQueryFilters {
+@@ -72,3 +73,29 @@ export interface OramaQueryFilters {
   * search runs over the one index, so their scores share its term statistics.
   */
  export declare const queryOramaIndex: (db: AnyOrama, term: string, limit: number, filters?: OramaQueryFilters) => Promise<OramaDoc[]>;
@@ -529,6 +552,14 @@ index 2ec5e638d061db890393322af2cc09a3364224c6..a0f13ed9f82b42bab4543e0d93984a75
 + * that also counts their closeness in meaning to the question.
 + */
 +export declare const queryOramaFused: (db: AnyOrama, term: string, limit: number, filters: OramaQueryFilters | undefined, meaning: MeaningData, japanese?: MeaningData) => Promise<OramaDoc[]>;
++/**
++ * The question as the names of the pages spell it, for a search that found
++ * nothing: each word of five letters or more that no page holds is replaced by
++ * the nearest word of a page's name (its title or an "Also called" name) within
++ * two edits, so that the dialog can offer "accordion" for "accordian". It reads
++ * the index only, and ranks nothing.
++ */
++export declare const suggestSpelling: (db: AnyOrama, query: string) => string | undefined;
 diff --git a/src/astro/templates.ts b/src/astro/templates.ts
 index 7c1527a64892eb29f8a5f53ddfc424dfc08051e0..b049a1d259988786f27b74a29264a3c07ba4c2e6 100644
 --- a/src/astro/templates.ts
@@ -1523,16 +1554,17 @@ index a95c8951b0a961b6f23750ce7c8ef578298c499d..42cd7592b046e36a6282031de5022604
          this.preview.innerHTML = `
            <h3 class="m-0 mb-3 font-medium text-foreground text-lg ${MARK}">${hit.title}</h3>
 diff --git a/src/components/layout/search/orama.ts b/src/components/layout/search/orama.ts
-index a5f293201411c863b30215678cac9ded502d5f00..c3f1744e30ebae5f52e75cfb912de968b9f581ab 100644
+index a5f293201411c863b30215678cac9ded502d5f00..4610b48ccf533b6652aa02a897d028f631158ac9 100644
 --- a/src/components/layout/search/orama.ts
 +++ b/src/components/layout/search/orama.ts
-@@ -1,10 +1,77 @@
+@@ -1,10 +1,78 @@
 +import { holdsJapanese, parseMeaning } from "../../../search/meaning.ts";
 +import type { MeaningData } from "../../../search/meaning.ts";
  import {
    buildOramaIndex,
 +  queryOramaFused,
    queryOramaIndex,
++  suggestSpelling,
  } from "../../../search/orama-index.ts";
  import { buildResult, RESULT_POOL } from "./types.ts";
  import type { IndexedDocument, SearchFn } from "./types.ts";
@@ -1604,7 +1636,7 @@ index a5f293201411c863b30215678cac9ded502d5f00..c3f1744e30ebae5f52e75cfb912de968
  /**
   * Orama (default): fetch the static `blume-search.json` index, build an
   * in-memory full-text database in the browser, and query it. Keyless and
-@@ -25,11 +92,56 @@ export const createSearch = async (opts: {
+@@ -25,11 +93,60 @@ export const createSearch = async (opts: {
    const documents = (await response.json()) as IndexedDocument[];
    const db = await buildOramaIndex(documents, opts.locale);
  
@@ -1629,6 +1661,7 @@ index a5f293201411c863b30215678cac9ded502d5f00..c3f1744e30ebae5f52e75cfb912de968
 +        window.dispatchEvent(new CustomEvent(MEANING_READY_EVENT));
 +      }
      });
+-    return buildResult(docs, query, options?.section);
 +  // A client made while the dialog stands open fetches the layer at once; one made early waits for the dialog to open
 +  if (isDialogOpen()) {
 +    startMeaning();
@@ -1659,14 +1692,18 @@ index a5f293201411c863b30215678cac9ded502d5f00..c3f1744e30ebae5f52e75cfb912de968
 +        meaning,
 +        japanese
 +      );
-+      return buildResult(docs, query, options?.section);
++      return buildResult(docs, query, options?.section, () =>
++        suggestSpelling(db, query)
++      );
 +    }
 +    const docs = await queryOramaIndex(db, query, RESULT_POOL, filters);
-     return buildResult(docs, query, options?.section);
++    return buildResult(docs, query, options?.section, () =>
++      suggestSpelling(db, query)
++    );
    };
  };
 diff --git a/src/components/layout/search/types.ts b/src/components/layout/search/types.ts
-index 8336f5fb4ad1a146098176b32a545ba1cc03cae6..7df7aeb31f785b182465181cbc8e6d59265b377d 100644
+index 8336f5fb4ad1a146098176b32a545ba1cc03cae6..54ecff2c5801081fcaf9de3ed8462faab2e00c0c 100644
 --- a/src/components/layout/search/types.ts
 +++ b/src/components/layout/search/types.ts
 @@ -1,6 +1,16 @@
@@ -1687,7 +1724,21 @@ index 8336f5fb4ad1a146098176b32a545ba1cc03cae6..7df7aeb31f785b182465181cbc8e6d59
  
  /** A single result rendered in the search dialog. */
  export interface SearchHit {
-@@ -98,38 +108,149 @@ export const SEARCH_LIMIT = 12;
+@@ -32,6 +42,13 @@ export interface SectionCount {
+ export interface SearchResult {
+   hits: SearchHit[];
+   sections: SectionCount[];
++  /**
++   * The question spelt as the names of the pages spell it ("accordion" for
++   * "accordian"), which the dialog may offer as "Did you mean". Present only
++   * when the search found no page, and so `hits` is empty, and when a word of
++   * the question changed.
++   */
++  suggestion?: string;
+ }
+ 
+ /** A configured query function — the common contract every provider returns. */
+@@ -98,38 +115,149 @@ export const SEARCH_LIMIT = 12;
   */
  export const RESULT_POOL = 48;
  
@@ -1857,7 +1908,7 @@ index 8336f5fb4ad1a146098176b32a545ba1cc03cae6..7df7aeb31f785b182465181cbc8e6d59
  };
  
  // Either a tag-shaped run — an opening `<` with a letter or `/` after it,
-@@ -165,51 +286,226 @@ export const sanitizeExcerpt = (html: string): string =>
+@@ -165,51 +293,226 @@ export const sanitizeExcerpt = (html: string): string =>
      .join("");
  
  /**
@@ -1946,11 +1997,7 @@ index 8336f5fb4ad1a146098176b32a545ba1cc03cae6..7df7aeb31f785b182465181cbc8e6d59
 +    if (keep - lineStart <= radius - Math.floor(radius / 3)) {
 +      start = lineStart;
 +    }
-   }
--  const start = Math.max(0, index - Math.floor(radius / 3));
--  const end = Math.min(text.length, start + radius);
--  const slice = text.slice(start, end).trim();
--  return `${start > 0 ? "…" : ""}${slice}${end < text.length ? "…" : ""}`;
++  }
 +  let end = Math.min(text.length, start + radius);
 +  while (start < keep && cutsAWord(text, start)) {
 +    start += 1;
@@ -1958,7 +2005,11 @@ index 8336f5fb4ad1a146098176b32a545ba1cc03cae6..7df7aeb31f785b182465181cbc8e6d59
 +  // A window never opens on the mark that closes the sentence before it
 +  while (start < keep && CLOSING_MARK.test(text[start] ?? "")) {
 +    start += 1;
-+  }
+   }
+-  const start = Math.max(0, index - Math.floor(radius / 3));
+-  const end = Math.min(text.length, start + radius);
+-  const slice = text.slice(start, end).trim();
+-  return `${start > 0 ? "…" : ""}${slice}${end < text.length ? "…" : ""}`;
 +  while (end > keep && cutsAWord(text, end)) {
 +    end -= 1;
 +  }
@@ -1977,8 +2028,9 @@ index 8336f5fb4ad1a146098176b32a545ba1cc03cae6..7df7aeb31f785b182465181cbc8e6d59
 +    SENTENCE_END.test(slice) ||
 +    /^\s*\n/u.test(text.slice(end));
 +  return `${beginsASentence ? "" : "…"}${slice}${endsASentence ? "" : "…"}`;
-+};
-+
+ };
+ 
+-/** Build the excerpt shown under a result title. */
 +/**
 + * How the preview shows one line of a page's plain text: a label that stands
 + * alone ("Used for", "Not the same as:"), a label before its text ("Also
@@ -2041,9 +2093,8 @@ index 8336f5fb4ad1a146098176b32a545ba1cc03cae6..7df7aeb31f785b182465181cbc8e6d59
 +const isLoneLabel = (line: string): boolean => {
 +  const parts = PREVIEW_LABEL.exec(line.trim())?.groups;
 +  return parts?.label !== undefined && parts.rest === undefined;
- };
- 
--/** Build the excerpt shown under a result title. */
++};
++
 +/**
 + * The part of a page's plain text that the character at `index` stands in: its
 + * line (the plain text ends each block, a heading, a paragraph or a list item,
@@ -2108,7 +2159,25 @@ index 8336f5fb4ad1a146098176b32a545ba1cc03cae6..7df7aeb31f785b182465181cbc8e6d59
  };
  
  /** Tally how many matches fall into each section, in first-seen order. */
-@@ -239,8 +535,11 @@ export const buildResult = (
+@@ -226,12 +529,15 @@ const countSections = (docs: IndexedDocument[]): SectionCount[] => {
+ /**
+  * Shared shaping for the static providers (Orama, FlexSearch): count sections
+  * across the full match pool, apply the active section filter, then map the
+- * visible slice to highlighted hits.
++ * visible slice to highlighted hits. `suggest` gives the question spelt as the
++ * names of the pages spell it; it is asked only when no page matched, and its
++ * answer becomes the result's `suggestion`.
+  */
+ export const buildResult = (
+   docs: IndexedDocument[],
+   query: string,
+-  section?: string
++  section?: string,
++  suggest?: () => string | undefined
+ ): SearchResult => {
+   const sections = countSections(docs);
+   const filtered = section
+@@ -239,12 +545,17 @@ export const buildResult = (
      : docs;
    const hits = filtered.slice(0, SEARCH_LIMIT).map((doc) => ({
      breadcrumb: doc.breadcrumb ?? [],
@@ -2122,6 +2191,13 @@ index 8336f5fb4ad1a146098176b32a545ba1cc03cae6..7df7aeb31f785b182465181cbc8e6d59
      section: doc.section ?? "",
      title: highlight(doc.title, query),
      url: doc.route,
+     version: doc.version,
+   }));
+-  return { hits, sections };
++  // A search that found no page may offer the question spelt as the pages' names spell it
++  const suggestion = docs.length === 0 ? suggest?.() : undefined;
++  return suggestion === undefined ? { hits, sections } : { hits, sections, suggestion };
+ };
 diff --git a/src/core/i18n-ui.ts b/src/core/i18n-ui.ts
 index 09925672d4c16e186c3d70d30be4243aec87d725..752bcb4f76d2f1ab9bbdcc5e0d47d8e90f6cb1e7 100644
 --- a/src/core/i18n-ui.ts
@@ -3669,7 +3745,7 @@ index 0000000000000000000000000000000000000000..cd824a14a2f4f13d2f2f7dfccfd3c3b6
 +  ];
 +};
 diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
-index 6023fdd59861df0bcc90889cb03610c7e24d33ff..735e22c3dcdd18409ccc3fb5002523c5645e1549 100644
+index 6023fdd59861df0bcc90889cb03610c7e24d33ff..21be1b28e652737c9d6c113f71a3434c818c212c 100644
 --- a/src/search/orama-index.ts
 +++ b/src/search/orama-index.ts
 @@ -9,6 +9,28 @@ import type {
@@ -4050,13 +4126,14 @@ index 6023fdd59861df0bcc90889cb03610c7e24d33ff..735e22c3dcdd18409ccc3fb5002523c5
    const tokenizer = segmentingTokenizer(locale);
    const translations = tokenizer ? undefined : localeTokenizers(documents);
    let db: AnyOrama;
-@@ -399,6 +686,24 @@ export const buildOramaIndex = async (
+@@ -399,6 +686,25 @@ export const buildOramaIndex = async (
    if (documents.some((doc) => (doc.boost ?? 1) !== 1)) {
      boostedDatabases.add(db);
    }
 +  const { full, head } = termsOfPages(db, rows);
 +  pageTerms.set(db, full);
 +  pageHeadTerms.set(db, head);
++  indexedDocuments.set(db, documents);
 +  pageOtherNames.set(
 +    db,
 +    new Map(
@@ -4075,7 +4152,7 @@ index 6023fdd59861df0bcc90889cb03610c7e24d33ff..735e22c3dcdd18409ccc3fb5002523c5
    return db;
  };
  
-@@ -438,6 +743,15 @@ interface OramaWhereClause {
+@@ -438,6 +744,15 @@ interface OramaWhereClause {
  /** A ranked match, scored and carrying its document. */
  type Hit = Result<OramaDoc>;
  
@@ -4091,7 +4168,7 @@ index 6023fdd59861df0bcc90889cb03610c7e24d33ff..735e22c3dcdd18409ccc3fb5002523c5
  /**
   * One search, with the term tokenized under `language`. On a bigrammed
   * tokenizer the strict pass runs first: a term is only meant to match where
-@@ -475,23 +789,306 @@ const boostedScore = (hit: Hit): number =>
+@@ -475,23 +790,309 @@ const boostedScore = (hit: Hit): number =>
    hit.score * (hit.document.boost ?? 1);
  
  /**
@@ -4166,6 +4243,9 @@ index 6023fdd59861df0bcc90889cb03610c7e24d33ff..735e22c3dcdd18409ccc3fb5002523c5
 +
 +/** The other names of each page of an index: the question that is one of them names the page. */
 +const pageOtherNames = new WeakMap<AnyOrama, Map<string, Set<string>>>();
++
++/** The documents each index was built from: {@link suggestSpelling} reads the pages' names from them. */
++const indexedDocuments = new WeakMap<AnyOrama, readonly OramaDoc[]>();
 +
 +/**
 + * The one English word a name typed alone stands for: a question that is one
@@ -4409,7 +4489,7 @@ index 6023fdd59861df0bcc90889cb03610c7e24d33ff..735e22c3dcdd18409ccc3fb5002523c5
    const facetTerms = filters?.facets ? toFacetTerms(filters.facets) : [];
    const where: OramaWhereClause = {};
    if (filters?.locale) {
-@@ -513,17 +1110,47 @@ export const queryOramaIndex = async (
+@@ -513,17 +1114,47 @@ export const queryOramaIndex = async (
    const unfiltered = {
      boost: BOOST,
      limit,
@@ -4460,7 +4540,7 @@ index 6023fdd59861df0bcc90889cb03610c7e24d33ff..735e22c3dcdd18409ccc3fb5002523c5
    }
    if (filters?.locale) {
      const { language = "" } = translations.get(filters.locale) ?? {};
-@@ -560,3 +1187,87 @@ export const queryOramaIndex = async (
+@@ -560,3 +1191,295 @@ export const queryOramaIndex = async (
      .slice(0, limit)
      .map((hit) => hit.document);
  };
@@ -4547,6 +4627,214 @@ index 6023fdd59861df0bcc90889cb03610c7e24d33ff..735e22c3dcdd18409ccc3fb5002523c5
 +      const document = found.get(route);
 +      return document ? [document] : [];
 +    });
++};
++
++/**
++ * The fewest letters a word of a question has before {@link suggestSpelling}
++ * takes it for a misspelt name: a shorter word lies within two edits of too
++ * many names.
++ */
++const MISSPELT_WORD_LETTERS = 5;
++
++/**
++ * The most edits {@link suggestSpelling} allows between a misspelt word and a
++ * name: a letter added, dropped or changed, or two letters side by side
++ * swapped.
++ */
++const MISSPELT_WORD_EDITS = 2;
++
++/** A word as {@link suggestSpelling} compares it: lowercase Latin letters alone, once folded. */
++const LETTERS_ALONE = /^[a-z]+$/u;
++
++/** {@link LATIN_SEPARATOR} as a splitter that keeps what it splits at, so that a question can be put together again. */
++const KEPT_SEPARATOR = new RegExp(`(${LATIN_SEPARATOR.source})`, "u");
++
++/** What {@link suggestSpelling} reads of an index, made on the first search of the index that found nothing. */
++interface SpellingIndex {
++  /** Every term a page holds, sorted, so that a word still being typed is looked up as the start of one. */
++  readonly sortedTerms: readonly string[];
++  /** Every term a page holds. */
++  readonly terms: ReadonlySet<string>;
++  /** Each word of a page's name (its title or an "Also called" name), with how many pages hold the word. */
++  readonly nameWords: ReadonlyMap<string, number>;
++}
++
++/** The {@link SpellingIndex} of each index, once a search of it has found nothing. */
++const spellingIndexes = new WeakMap<AnyOrama, SpellingIndex>();
++
++/** The words of a name that {@link suggestSpelling} may offer: folded, lowercase, of letters alone, no little word. */
++const wordsOfName = (name: string): string[] =>
++  foldLatin(name.toLowerCase())
++    .split(LATIN_SEPARATOR)
++    .filter((word) => LETTERS_ALONE.test(word) && !STOP_WORDS.has(word));
++
++/** The {@link SpellingIndex} of an index, made once. */
++const spellingIndexOf = (db: AnyOrama): SpellingIndex => {
++  const known = spellingIndexes.get(db);
++  if (known) {
++    return known;
++  }
++  const pages = [...(pageTerms.get(db)?.values() ?? [])];
++  const terms = new Set<string>();
++  for (const pageTermSet of pages) {
++    for (const term of pageTermSet) {
++      terms.add(term);
++    }
++  }
++  const nameWords = new Map<string, number>();
++  for (const doc of indexedDocuments.get(db) ?? []) {
++    const otherNames = ALSO_CALLED.exec(doc.content)?.groups?.["names"] ?? "";
++    for (const word of [doc.title, ...otherNames.split(", ")].flatMap(wordsOfName)) {
++      // A word that stands in several names is counted once
++      if (!nameWords.has(word)) {
++        const term = wordTerm(foldSpelling(foldPlural(word)), false);
++        nameWords.set(word, pages.filter((pageTermSet) => pageTermSet.has(term)).length);
++      }
++    }
++  }
++  const index = { nameWords, sortedTerms: [...terms].sort(), terms };
++  spellingIndexes.set(db, index);
++  return index;
++};
++
++/** Whether a sorted list holds a term that starts with a prefix: the first term not below the prefix is the one to look at. */
++const startsSomeTerm = (sortedTerms: readonly string[], prefix: string): boolean => {
++  let low = 0;
++  let high = sortedTerms.length;
++  while (low < high) {
++    const middle = (low + high) >>> 1;
++    if ((sortedTerms[middle] ?? "") < prefix) {
++      low = middle + 1;
++    } else {
++      high = middle;
++    }
++  }
++  return (sortedTerms[low] ?? "").startsWith(prefix);
++};
++
++/**
++ * Whether some page holds a word of a question, as the search matches it: the
++ * word, a stem of it or a group of words it stands in, whole, or as the start
++ * of a word while it is still being typed.
++ */
++const isHeldWord = (index: SpellingIndex, word: string, isTyped: boolean): boolean => {
++  const terms = new Set<string>();
++  addWordTerms(terms, foldSpelling(foldPlural(word)), isTyped);
++  return [...terms].some((term) =>
++    isTyped ? startsSomeTerm(index.sortedTerms, term) : index.terms.has(term)
++  );
++};
++
++/**
++ * The edits between two words, a swap of two letters side by side counting as
++ * one (the optimal string alignment distance), or one more than
++ * {@link MISSPELT_WORD_EDITS} once they are further apart than that.
++ */
++const editsBetween = (typed: string, name: string): number => {
++  const tooFar = MISSPELT_WORD_EDITS + 1;
++  if (Math.abs(typed.length - name.length) > MISSPELT_WORD_EDITS) {
++    return tooFar;
++  }
++  let beforePrevious: number[] = [];
++  let previous = Array.from({ length: name.length + 1 }, (_, at) => at);
++  for (let row = 1; row <= typed.length; row += 1) {
++    const current = [row];
++    let fewest = row;
++    for (let column = 1; column <= name.length; column += 1) {
++      const isSame = typed[row - 1] === name[column - 1];
++      let edits = Math.min(
++        (previous[column] ?? tooFar) + 1,
++        (current[column - 1] ?? tooFar) + 1,
++        (previous[column - 1] ?? tooFar) + (isSame ? 0 : 1)
++      );
++      // Two letters side by side, swapped
++      if (
++        row > 1 &&
++        column > 1 &&
++        typed[row - 1] === name[column - 2] &&
++        typed[row - 2] === name[column - 1]
++      ) {
++        edits = Math.min(edits, (beforePrevious[column - 2] ?? tooFar) + 1);
++      }
++      current[column] = edits;
++      fewest = Math.min(fewest, edits);
++    }
++    // No row below can come back under the limit
++    if (fewest > MISSPELT_WORD_EDITS) {
++      return tooFar;
++    }
++    beforePrevious = previous;
++    previous = current;
++  }
++  return Math.min(previous[name.length] ?? tooFar, tooFar);
++};
++
++/**
++ * The word of a page's name nearest a word no page holds: the fewest edits
++ * first, then the word the most pages hold, then the first in alphabetical
++ * order; none when no name lies within {@link MISSPELT_WORD_EDITS}.
++ */
++const nearestNameWord = (index: SpellingIndex, word: string): string | undefined => {
++  let nearest: { edits: number; name: string; pages: number } | undefined;
++  for (const [name, pages] of index.nameWords) {
++    const edits = editsBetween(word, name);
++    // A name too far, or the word itself, is no suggestion
++    if (edits === 0 || edits > MISSPELT_WORD_EDITS) {
++      continue;
++    }
++    const isNearer =
++      nearest === undefined ||
++      edits < nearest.edits ||
++      (edits === nearest.edits &&
++        (pages > nearest.pages || (pages === nearest.pages && name < nearest.name)));
++    if (isNearer) {
++      nearest = { edits, name, pages };
++    }
++  }
++  return nearest?.name;
++};
++
++/**
++ * The question as the names of the pages spell it, for a search that found
++ * nothing: each word of {@link MISSPELT_WORD_LETTERS} letters or more that no
++ * page holds is replaced by the nearest word of a page's name (its title or an
++ * "Also called" name) within {@link MISSPELT_WORD_EDITS} edits, so that the
++ * dialog can offer "accordion" for "accordian". It reads the index only, and
++ * ranks nothing: the search of the question is what it was.
++ *
++ * @param db - The index.
++ * @param query - The question, as typed.
++ * @returns The question with its misspelt words replaced; none when no word
++ * changed.
++ */
++export const suggestSpelling = (db: AnyOrama, query: string): string | undefined => {
++  const pieces = query.split(KEPT_SEPARATOR);
++  let index: SpellingIndex | undefined;
++  let isChanged = false;
++  const suggested = pieces.map((piece, position) => {
++    const word = foldLatin(piece.toLowerCase());
++    // A separator, a short word, a word with a digit or a mark, or a little word (which no page holds) stays as typed
++    if (
++      position % 2 === 1 ||
++      word.length < MISSPELT_WORD_LETTERS ||
++      !LETTERS_ALONE.test(word) ||
++      STOP_WORDS.has(word)
++    ) {
++      return piece;
++    }
++    index ??= spellingIndexOf(db);
++    // The last word of a question is still being typed, and matches as the start of a word
++    if (isHeldWord(index, word, position === pieces.length - 1)) {
++      return piece;
++    }
++    const name = nearestNameWord(index, word);
++    if (name === undefined) {
++      return piece;
++    }
++    isChanged = true;
++    return name;
++  });
++  return isChanged ? suggested.join("") : undefined;
 +};
 diff --git a/src/search/words.ts b/src/search/words.ts
 new file mode 100644

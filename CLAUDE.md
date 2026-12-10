@@ -294,6 +294,33 @@ A reference site about interface design for developers who build UI with a codin
     464 live entries split by `sha256("round14:" + id)`: 214 entries (428 questions, `en-e*`/`ja-e*`) in
     `lib/search-round14-questions.json` and 250 entries (500 questions, `en-v*`/`ja-v*`) untouched in
     `lib/search-held-questions.json` (0 copy/name breaches, 0 proof near-repeats).
+- Round 15 (2026-12-11, issues #506 and #532) measured three changes of the ranking on round 8's two halves
+  (`pnpm search:dev --halves`: the six sets read on 2026-12-06, split by `sha256("round8:<entry id>")`, A 857 and B 917
+  questions, round 8's totals), in the fused order, first three. `main` (a85e496c) gives A 806 (English 393 of 415,
+  Japanese 413 of 442) and B 845 (English 422 of 444, Japanese 423 of 473). The round adds a rule beside round 8's bar.
+  The bar (B up by 9, no language lower) judges a change meant to raise B's kind of question, the descriptions. A change
+  made for another kind of query is judged by B as a guard (no B row crosses the first three, no language falls) and by
+  a set of the queries it was made for, built from the catalog and never from a question file.
+  - **The title-prefix tier of #463** (`ecab6b4d`): without it A and B are the same (806 and 845, no B row moves). Its
+    own set is `pnpm search:dev --prefixes`: the first letters of the first word of each entry's title (425 names: the
+    first five letters of a word of four or more, or all but its last). The entry stands first 281 times with the tier
+    and 228 without, and a page that is no entry stands first 3 times with it and 32 without ("drawe" lists the
+    exhibition of twelve easing curves first, "toolt" and "avata" a system's page). Kept.
+  - **The page meaning scores of #451** (`b6948184`): with the meaning file cut to the entries (the file of before #451,
+    row for row) A and B are the same (806 and 845). With the scores 3 B rows have their entry a place or more lower,
+    none across the first three, and no B row changes the order of its entries in the first twelve.
+    `pnpm search:pages:check` lowers 0 of its 37 pages with them and 36 without. Kept. Without them the prefix set gives
+    283 with the tier and 250 without, and no page that is no entry first either way: the scores lift such a page over
+    the entry for a name typed in part, and the tier holds the entry first.
+  - **A misspelt word as a change of the ranking** (a word of five letters or more that no page holds, replaced before
+    the search by the nearest word of a page's title or "Also called" names within two edits): it rewrites 17 questions,
+    all English, and gives A 806 and B 844 (English 421), so it fails even the guard and ranks nothing. The search's
+    result gains `suggestion` instead, the same rewrite offered as "Did you mean" (`suggestSpelling` of `orama-index.ts`,
+    asked by `buildResult` of `types.ts` only when no page matched). No question of A or B finds nothing, so it moves no
+    row (A 806 and B 845 with it). Ten of #532's eleven misspellings get the name they miss; "modle" gets "mode", one
+    edit away, before "modal", two. "progres bar" finds pages (Progress bar sixth), so it gets none.
+  - The proof, asked once: 173 of 180 (English 86, Japanese 87), every rank as `main` had it. An upgrade of Blume needs
+    the suggestion made anew; `lib/blume-search.test.ts` and `scripts/blume-search-patch.test.ts` fail without it.
 - The same patch also changes what a reader sees of a search, and none of how it ranks (the little words, the plural
   fold and the separator moved from `orama-index.ts` to `src/search/words.ts`, which the dialog's marks read too):
   the dialog's `highlight` marks whole words the way the index matches them, its windows of text begin and end

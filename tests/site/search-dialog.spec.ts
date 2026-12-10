@@ -436,6 +436,58 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
     }
   })
 
+  test('a misspelled name finds nothing, and the miss state offers "Did you mean" with the name, which a press asks', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.goto('/')
+    await page.keyboard.press('Control+k')
+    const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+    const field = dialog.getByRole('combobox')
+
+    // Act
+    await field.fill('accordian')
+
+    // Assert
+    const miss = dialog.locator('[data-blume-search-miss]')
+    await expect(miss.getByText('0 results for')).toHaveText(
+      '0 results for "accordian"',
+    )
+    const offer = miss.getByRole('button', {
+      name: 'Did you mean "accordion"?',
+    })
+    await expect(offer).toBeVisible()
+
+    // Act
+    await offer.click()
+
+    // Assert
+    await expect(field).toHaveValue('accordion')
+    await expect(field).toBeFocused()
+    await expect(dialog.getByRole('option').first()).toHaveText(
+      /^\s*Accordion\s/u,
+    )
+  })
+
+  test('a query that is no misspelling of a name finds nothing and offers no "Did you mean"', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.goto('/')
+    await page.keyboard.press('Control+k')
+    const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+
+    // Act
+    await dialog.getByRole('combobox').fill(MISS_QUERY)
+
+    // Assert
+    const miss = dialog.locator('[data-blume-search-miss]')
+    await expect(miss.getByText('0 results for')).toBeVisible()
+    await expect(
+      miss.getByRole('button', { name: /Did you mean/u }),
+    ).toHaveCount(0)
+  })
+
   test('a search that cannot load says that it is not available right now, offers Try again and the link to browse, and Try again brings the search back', async ({
     page,
   }) => {
