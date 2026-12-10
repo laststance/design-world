@@ -463,6 +463,59 @@ test('cancels the late hashchange watch as soon as the reader scrolls manually',
   expect(scrolls).not.toHaveBeenCalled()
 })
 
+/**
+ * Does what a browser does when the press on a link lands: the address takes the link's place.
+ *
+ * @param fragment - The place, with its `#`.
+ */
+function landOn(fragment: string): void {
+  const previousHash = window.location.hash
+  window.location.hash = fragment
+  onTestFinished(() => {
+    window.location.hash = previousHash
+  })
+}
+
+test("takes back no scroll once a press has landed on a place with no box, since no browser jumps there and the scroll is the reader's", async () => {
+  // Arrange
+  openPage(
+    '<main id="sp-top"><a id="close" href="#closed">Close</a><span id="closed" hidden></span></main>',
+  )
+  // happy-dom lays out nothing: the place has no box, as a hidden element has none in a browser
+  Object.defineProperty(document.querySelector('#closed'), 'getClientRects', {
+    value: () => [],
+  })
+  const scrolls = standWindowAt(150)
+  isPressHeld('#close')
+  landOn('#closed')
+
+  // Act
+  await jumpWindowTo(400)
+
+  // Assert
+  expect(scrolls).not.toHaveBeenCalled()
+})
+
+test('puts the window back when the press has landed on a place that has a box, which is the jump a browser makes', async () => {
+  // Arrange
+  openPage(
+    '<main id="sp-top"><a id="show" href="#result">Show the result</a><p id="result">The result</p></main>',
+  )
+  const scrolls = standWindowAt(700)
+  isPressHeld('#show')
+  landOn('#result')
+
+  // Act
+  await jumpWindowTo(974)
+
+  // Assert
+  expect(scrolls).toHaveBeenCalledWith({
+    left: 0,
+    top: 700,
+    behavior: 'instant',
+  })
+})
+
 test('holds a press on a fragment link whose fragment is already active in the address bar', () => {
   // Arrange
   const previousHash = window.location.hash

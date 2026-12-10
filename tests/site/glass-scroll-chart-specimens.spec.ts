@@ -1453,6 +1453,47 @@ test('following a Change link moves no link by more than 40 px and neither scrol
   expect(followed).toHaveLength(12)
 })
 
+test('a scroll that comes as soon as Close shuts the panel stays where it took the page, since Close makes no jump to undo', async ({
+  page,
+}) => {
+  // protects=after Close the page goes where the reader scrolls it at once: Close leads to a place with no box, which no browser jumps to, so the host's hold of a link's jump has nothing to take back (issue #633: the hold put the page back where it stood at the press, and the next Change link was thrown by 259 to 299 px); fails_when=the page is put back after the scroll; no_claim=a link to a place in the page's flow, whose jump the hold does take back (specimens/fragment-links.test.ts)
+  // Arrange
+  await openSpecimen(page, REVIEW, 390, 520)
+  await page.evaluate(() => {
+    window.scrollTo(0, 150)
+  })
+  const panel = page.locator('#change-email')
+  await page.getByRole('link', { name: 'Change email address' }).click()
+  await expect(panel).toBeVisible()
+  // The page scrolls in the task that tells it Close has landed, the first moment a reader's scroll can come after it
+  await page.evaluate(() => {
+    window.addEventListener(
+      'hashchange',
+      () => {
+        window.scrollTo(0, 400)
+      },
+      { once: true },
+    )
+  })
+
+  // Act
+  await page.getByRole('link', { name: 'Close this panel' }).click()
+  await expect(panel).toBeHidden()
+  // The scroll stands for six frames of the page's own, twice as long as the hold watches a jump after the address changes
+  const scrollAfterSixFrames = await page.evaluate(async () => {
+    // One frame at a time
+    for (let frame = 0; frame < 6; frame += 1) {
+      await new Promise((resolve) => {
+        window.requestAnimationFrame(resolve)
+      })
+    }
+    return window.scrollY
+  })
+
+  // Assert
+  expect(scrollAfterSixFrames).toBe(400)
+})
+
 test(
   'Enter on a Change link opens its panel and puts the focus in it, and Tab then Enter on Close shuts it',
   { tag: '@desktop' },
