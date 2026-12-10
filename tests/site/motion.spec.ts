@@ -46,6 +46,28 @@ async function recordedAnimations(page: Page): Promise<string[]> {
 }
 
 /**
+ * Picks the movements out of what {@link startRecordingAnimations} recorded: each one that lasts longer than an instant.
+ *
+ * A duration that is no number of milliseconds counts as a movement too, so that nothing passes because `Number()` cannot
+ * read it: Chromium and WebKit give an animation that a scroll drives a share of the scroll (`23%`) for its duration.
+ *
+ * Called by the reduced-motion tests, which expect none.
+ *
+ * @param animations - What the recorder saw, as `name:durationMs`.
+ * @returns The ones that last longer than {@link INSTANT_MS}, or whose duration is no number.
+ *
+ * @example
+ * ```ts
+ * movementsIn(['site-arrive:0.01', 'wrong-slide:300', 'row:23%']) // => ['wrong-slide:300', 'row:23%']
+ * ```
+ */
+function movementsIn(animations: string[]): string[] {
+  return animations.filter(
+    (animation) => !(Number(animation.split(':').at(-1)) <= INSTANT_MS),
+  )
+}
+
+/**
  * Waits until every animation and transition the page is running has ended, and for two frames more, so that the
  * recorder has seen whatever those ends started.
  *
@@ -152,11 +174,7 @@ test.describe('for a reader who asked for reduced motion', () => {
     const animations = await recordedAnimations(page)
 
     // Assert
-    expect(
-      animations.filter(
-        (animation) => Number(animation.split(':').at(-1)) > INSTANT_MS,
-      ),
-    ).toEqual([])
+    expect(movementsIn(animations)).toEqual([])
   })
 
   test('nothing of the site moves on a navigation between documentation pages', async ({
@@ -181,11 +199,68 @@ test.describe('for a reader who asked for reduced motion', () => {
     const animations = await recordedAnimations(page)
 
     // Assert
-    expect(
-      animations.filter(
-        (animation) => Number(animation.split(':').at(-1)) > INSTANT_MS,
+    expect(movementsIn(animations)).toEqual([])
+  })
+
+  // protects=the two tests above fail on a movement in time and on nothing else; fails_when=the recorder misses an
+  // animation that lasts, or counts one that a scroll drives (#705: Firefox gives the page tree's rows a duration in ms);
+  // seam=a page built wrong in one way, beside a part whose look follows a scroll as the page tree's rows do
+  test('a block that slides over 300 ms counts as a movement, and a shade that follows a scroll does not', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.setViewportSize({ width: 1280, height: 720 })
+    await page.goto('/atlas/components/drawer')
+    await expect(page.locator('.stage-view')).toHaveAttribute(
+      'data-phase',
+      'ready',
+    )
+    // The slide escapes the theme's rule for this reader (its selector outranks `*`), as a fault of a style sheet would
+    await page.addStyleTag({
+      content: `
+        @keyframes wrong-slide { from { translate: 0 28px; } }
+        @keyframes scroll-shade { from, to { opacity: 0.5; } }
+        .wrong-slide { animation: wrong-slide 300ms linear !important; }
+        .shade-scroller { height: 40px; overflow: auto; }
+        .shade-scroller > p {
+          height: 120px;
+          animation-name: scroll-shade;
+          animation-timeline: scroll(nearest block);
+        }
+      `,
+    })
+    await startRecordingAnimations(page)
+
+    // Act
+    await page.evaluate(() => {
+      const slide = document.createElement('p')
+      slide.className = 'wrong-slide'
+      slide.textContent = 'Slides in over 300 ms'
+      const scroller = document.createElement('div')
+      scroller.className = 'shade-scroller'
+      scroller.append(document.createElement('p'))
+      document.body.append(slide, scroller)
+    })
+    await animationsEnded(page)
+    const animations = await recordedAnimations(page)
+    const drivenByAScroll = await page.evaluate(() =>
+      document.getAnimations().flatMap((animation) =>
+        // Only the shade, and only on a timeline that a scroll drives
+        animation instanceof CSSAnimation &&
+        animation.animationName === 'scroll-shade' &&
+        animation.timeline &&
+        'source' in animation.timeline
+          ? [animation.animationName]
+          : [],
       ),
-    ).toEqual([])
+    )
+
+    // Assert
+    // The page ran the shade on its scroll, and the recorder named the slide alone
+    expect({ drivenByAScroll, movements: movementsIn(animations) }).toEqual({
+      drivenByAScroll: ['scroll-shade'],
+      movements: ['wrong-slide:300'],
+    })
   })
 
   test('a button still darkens under the press, which is a state and no movement, but what is on it keeps its size', async ({
