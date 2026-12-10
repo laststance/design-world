@@ -860,7 +860,10 @@ no-preference`.
   in its own once a test has resolved a locator. The helper makes these properties read as `null` in the page's world,
   so axe takes the references from the attributes (the site never reads or sets such a property: a test scans the build
   for them). `tests/site/axe-results.spec.ts` holds what the helper must find, frames included. Drop the hiding when
-  Playwright is on a Firefox with the fix.
+  Playwright is on a Firefox with the fix. The helper puts axe into a frame only once the frame has loaded the document
+  it keeps, a frame that comes while it waits too (`stillFramesOf`): an entry's stage makes its frame after the page is
+  whole, and axe put into the frame's first, empty document went with it (#712). axe skips an `inert` frame, so the
+  stage's frame is read on the specimen's own page, not on the entry page.
 - Touch targets: `tests/site/touch.spec.ts` asks the browser where a finger lands (`tests/site/hit-area.ts`, with
   `document.elementFromPoint` over a lattice) for every link and control of every built page, the specimens' pages too,
   on a phone (390 px) and on a tablet (768 and 1024 px), and wants 44 by 44 px. A stretched `::after` counts, an element

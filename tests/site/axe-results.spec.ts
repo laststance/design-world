@@ -59,6 +59,76 @@ test('reports an image without alt text in the top document and one inside a fra
   ])
 })
 
+test('reads a frame that the page adds while the read waits for its animations on the document of its own address, so a frame that comes late is neither read empty nor lost (#712)', async ({
+  page,
+}) => {
+  // Arrange
+  await page.route('**/axe-proof-late.html', async (route) => {
+    await route.fulfill({
+      contentType: 'text/html',
+      body: `<!doctype html>
+<html lang="en">
+  <head>
+    <title>Top document</title>
+    <style>
+      @keyframes rise { from { opacity: 0 } to { opacity: 1 } }
+      h1 { animation: rise 1000ms }
+    </style>
+  </head>
+  <body>
+    <main aria-label="Top content">
+      <h1>Top document</h1>
+    </main>
+    <script>
+      // The frame comes once the heading has risen in, as the stage's frame comes once its view is measured
+      document.querySelector('h1').getAnimations()[0].finished.then(() => {
+        const frame = document.createElement('iframe')
+        frame.id = 'late-frame'
+        frame.title = 'Late frame'
+        frame.src = '/axe-proof-late-frame.html'
+        document.querySelector('main').append(frame)
+        // The page asks the new frame where it is, as the stage does (watchFrameAddress), which gives the empty
+        // document a script of its own until the frame's address replaces it
+        document.title = frame.contentWindow.location.href
+      })
+    </script>
+  </body>
+</html>`,
+    })
+  })
+  await page.route('**/axe-proof-late-frame.html', async (route) => {
+    // The frame's own page answers a second late, as a loaded runner's does: until then the frame holds the empty
+    // document that every frame begins with, which this one then replaces
+    await new Promise((resolve) => {
+      setTimeout(resolve, 1_000)
+    })
+    await route.fulfill({
+      contentType: 'text/html',
+      body: `<!doctype html>
+<html lang="en">
+  <head><title>Late frame document</title></head>
+  <body>
+    <main aria-label="Late frame content">
+      <h1>Late frame document</h1>
+      <img id="late-image" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7">
+    </main>
+  </body>
+</html>`,
+    })
+  })
+  await page.goto('/axe-proof-late.html')
+
+  // Act
+  const results = await axeResultsOf(page)
+
+  // Assert
+  expect(
+    results.violations.flatMap(({ id, nodes }) =>
+      nodes.map(({ target }) => `${id} ${target.join(' >> ')}`),
+    ),
+  ).toEqual(['image-alt #late-frame >> #late-image'])
+})
+
 test('reports no violation for a page and a frame that have none, so a clean answer is one the helper can give', async ({
   page,
 }) => {
