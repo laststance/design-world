@@ -24,7 +24,7 @@ const BASE64_DATA_ADDRESS = /^data:(?<type>[^;,]+);base64,(?<bytes>.+)$/u
  * Reads the picture of an icon link whose address holds the picture itself (a `data:` address), as Blume writes the
  * site's icon into every page's head.
  *
- * The favicon route (`favicon-endpoint.ts`) calls it at build time with the address of the head's first icon link.
+ * {@link faviconFile} calls it at build time with the address of the head's icon for a dark browser.
  *
  * @param address - The link's address.
  * @returns The picture's bytes.
@@ -51,7 +51,7 @@ export function pngOfDataAddress(address: string): Uint8Array {
  * `/favicon.ico` when a page names no icon they read. An ICO entry may hold a PNG as it is (since Windows Vista), so
  * the picture keeps every byte.
  *
- * The favicon route (`favicon-endpoint.ts`) calls it at build time.
+ * {@link faviconFile} calls it at build time.
  *
  * @param png - The picture.
  * @returns The ICO file's bytes: its header, the entry that names the picture's size, then the picture.

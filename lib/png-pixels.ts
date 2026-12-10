@@ -140,12 +140,13 @@ function readChunks(file: Uint8Array): {
   if (headerData === undefined) {
     throw new Error('The PNG file has no header.')
   }
+  const header = headerOf(headerData)
   // A palette with transparency would need a fourth channel, which no picture read here has
-  if (chunksByType.has('tRNS')) {
+  if (header.isPalette && chunksByType.has('tRNS')) {
     throw new Error('The PNG file has transparency in its palette.')
   }
   return {
-    header: headerOf(headerData),
+    header,
     compressed: chunksByType.get('IDAT') ?? [],
     palette: chunksByType.get('PLTE')?.[0],
   }
@@ -321,7 +322,8 @@ function coloursOfIndexes(
  *
  * `features/indexes/area-cover-crops.test.ts` and `features/indexes/cover-crop.test.ts` call it, to see whether the edges of an Atlas
  * tile's crop cross anything of its still; `blume-config.test.ts` and `scripts/blume-patch.test.ts` to read a drawn
- * social card; the favicon route (`features/site-icon/favicon-endpoint.ts`) to read the mark it sets on its plate.
+ * social card; {@link faviconFile} of `features/site-icon/site-icon.ts`, at build time, to read the mark it sets on its plate,
+ * and `tests/site/agents-files.spec.ts` to read the built `/favicon.ico`.
  *
  * @param file - The bytes of the PNG file.
  * @returns The picture's size and pixels: a palette picture's pixels as the three channels of their colours.
@@ -384,8 +386,8 @@ function chunkOf(type: string, data: Uint8Array): Uint8Array {
  * Writes pixels as a PNG file: an 8-bit RGB or RGBA picture with no interlacing, each row stored with the None filter.
  * The same pixels give the same bytes on every run.
  *
- * The favicon route (`features/site-icon/favicon-endpoint.ts`) calls it at build time for the picture of
- * `/favicon.ico`, which the site makes from Blume's mark and keeps no file of.
+ * {@link faviconFile} of `features/site-icon/site-icon.ts` calls it at build time for the picture of `/favicon.ico`, which
+ * the site makes from Blume's mark and keeps no file of.
  *
  * @param pixels - The picture's size, channels and pixels.
  * @returns The bytes of the PNG file.

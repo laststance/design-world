@@ -47,7 +47,7 @@ interface DecisionRow {
  * Writes a day for a reader, the month's short name, the day and the year. It reads the text of the day and never a
  * `Date`, so that no time zone can move it by a day and a build on any machine writes the same words.
  *
- * {@link decisionRows} calls it for each decision, and `variantTile` of the Variants index for each tile, so that the
+ * {@link decisionRows} calls it for each decision, and {@link variantTile} of the Variants index for each tile, so that the
  * site writes a day one way.
  *
  * @param day - The day, `YYYY-MM-DD`.

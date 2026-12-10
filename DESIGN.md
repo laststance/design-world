@@ -603,8 +603,9 @@ width (`features/page-opening/page-opening.css`), set at the left (`page-opening
 "Nothing is published yet." in the place of its list, and the top bar links to it only while it has something to list.
 
 - **A list that names its order shows each row's key of it.** An index whose sentence says how it is ordered ("the
-  newest first") gives every row what it is ordered by, in the same words wherever the site writes it: a day is "Dec 6,
-  2026" (`dayLabel` of `features/indexes/decisions-index.ts`) in a `<time>` that carries the day for a machine. The
+  newest first") gives every row what it is ordered by. On a page a day is written one way, "Dec 6, 2026" (`dayLabel` of
+  `features/indexes/decisions-index.ts`), in a `<time>` that carries the day for a machine (`2026-12-06`), which is how
+  the pages' Markdown copies write it. The
   Variants index said "the newest first" and no tile showed a day, so its next day began at A again with nothing to say
   why (the reviews' `pr554-dr-101`, `pr554-wd-101`, `pr554-mi-101`). A day stands on each row, not as a heading over a
   day's rows: a filter and "Show more" hide rows one by one, and a heading would have to go with the last of them.

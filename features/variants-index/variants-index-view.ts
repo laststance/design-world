@@ -129,8 +129,8 @@ export function metaPartGroups(parts: readonly string[]): MetaPartGroups {
  * it: without it the tiles of one day ran A to Z and the next day's started at A again with nothing to say why (the
  * reviews' `pr554-dr-101`, `pr554-wd-101`, `pr554-mi-101`).
  *
- * {@link variantsIndexView} calls it for every tile of the Variants index; the home page and the Atlas index call it
- * for the stills they show, so that a still is drawn from the same words everywhere.
+ * {@link variantsIndexView} calls it for every tile of the Variants index; the Atlas index calls it
+ * for the stills it shows, so that a still is drawn from the same words everywhere.
  *
  * @param entry - The variant's entry.
  * @param variant - The variant.

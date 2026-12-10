@@ -4,6 +4,7 @@ import { crc32, deflateSync } from 'node:zlib'
 import { expect, test } from 'vitest'
 
 import { decodePng, encodePng } from './png-pixels.ts'
+import type { PngPixels } from './png-pixels.ts'
 
 /**
  * Writes the bytes of a PNG file out of rows that are already filtered. The checksums are left at zero: the reader
@@ -147,7 +148,7 @@ test('refuses bytes that are no PNG file', () => {
   expect(read).toThrow('The bytes are not a PNG file.')
 })
 
-test('reads a palette picture, the form of Blume\u2019s social cards, as the three channels of the colour each pixel names', () => {
+test('reads a palette picture, the form of Blume’s social cards, as the three channels of the colour each pixel names', () => {
   // Arrange
   const file = pngOf(
     { width: 3, height: 1, bitDepth: 8, colourType: 3, interlace: 0 },
@@ -230,10 +231,10 @@ test('refuses a row with a filter the specification does not name', () => {
 
 test('writes pixels as a PNG file that reads back the same, with the checksum of each chunk that a browser checks', () => {
   // Arrange
-  const pixels = {
+  const pixels: PngPixels = {
     width: 2,
     height: 2,
-    channels: 4 as const,
+    channels: 4,
     data: Uint8Array.from([
       255, 255, 255, 255, 0, 0, 0, 128, 10, 20, 30, 0, 200, 100, 50, 255,
     ]),
@@ -253,12 +254,12 @@ test('writes pixels as a PNG file that reads back the same, with the checksum of
   expect(encodePng(pixels)).toEqual(file)
 })
 
-test('refuses to write pixels that are not as many bytes as the picture\u2019s size says', () => {
+test('refuses to write pixels that are not as many bytes as the picture’s size says', () => {
   // Arrange
-  const pixels = {
+  const pixels: PngPixels = {
     width: 2,
     height: 2,
-    channels: 3 as const,
+    channels: 3,
     data: Uint8Array.from([1, 2, 3]),
   }
 

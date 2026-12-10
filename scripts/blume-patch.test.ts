@@ -143,9 +143,9 @@ test("Blume's social card sets every sentence at one measure: no line ends past 
   )
 
   // Assert
-  // Each sentence reaches past 472px (it was drawn, in lines of some length) and none past 752px
+  // Each sentence reaches past 472px (it was drawn, in lines of some length) and none past its last column, 751 (72 + 680 - 1)
   expect(
-    rightmost.filter(({ column }) => column <= 472 || column > 752),
+    rightmost.filter(({ column }) => column <= 472 || column > 751),
   ).toEqual([])
 })
 
