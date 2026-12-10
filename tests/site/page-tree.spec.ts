@@ -7,6 +7,7 @@ import { axeResultsOf } from './axe-results.ts'
 import { builtAddresses } from './built-pages.ts'
 import { hitAreaOf } from './hit-area.ts'
 import { PAGE_TREE_SELECTOR } from './page-tree.ts'
+import { swipe } from './swipe.ts'
 import { pressTab } from './tab-key.ts'
 
 /** The first level of the tree is the Atlas; its areas are the groups inside it. */
@@ -1140,12 +1141,13 @@ for (const { width, height } of [
 
 /**
  * Scrolls the box that scrolls a tree by a number of pixels and reads, in the first frame after the scroll and before any
- * script of that frame runs, the rows that the foot of its stuck names crosses through their words, as a reader would see
- * them in that frame. A script that answered the scroll by hiding such a row ran later in the frame, or a frame later
- * where the browser scrolled on its own (`pr564-mi-102`: each row was drawn cut for a frame under a wheel), so what this
- * reads is what the browser itself decided for the frame of the scroll. The names stuck at the top of the box are those
- * whose top stands at their own `top` from the box's top, and their foot is the lowest of them. A row's words are its
- * text's box (a group's name holds them in its first part). Runs in the page.
+ * script of that frame runs, the rows that the foot of its stuck names crosses through their words, and whether each is
+ * drawn there: a row is drawn when a press just under the names' foot, where its words are, reaches the row; the cover
+ * that the name of its group draws under itself takes it there instead (`components/page-tree.css`). A script that hid
+ * such a row ran later in the frame (`pr564-mi-102`), so what this reads is what the browser itself decided for the
+ * frame of the scroll. The names stuck at the top of the box are those whose top stands at their own `top` from the
+ * box's top, and their foot is the lowest of them. A row's words are its text's box (a group's name holds them in its
+ * first part). Runs in the page.
  *
  * @param scroller - The box that scrolls the tree.
  * @param by - How far to scroll it.
@@ -1178,24 +1180,24 @@ async function rowsCrossedInTheFrameAfterAScroll(
       ...scroller.querySelectorAll<HTMLElement>(
         '[data-blume-nav-tree] a.blume-nav-link, [data-blume-nav-tree] summary.blume-nav-summary',
       ),
-    ].filter((row) => {
+    ].flatMap((row) => {
       const words = row.tagName === 'SUMMARY' ? row.firstElementChild : row
       const range = document.createRange()
       range.selectNodeContents(words ?? row)
       const box = range.getBoundingClientRect()
-      return (
+      const isCrossed =
         !names.includes(row) &&
         box.height > 0 &&
         box.top < foot - 0.5 &&
         box.bottom > foot + 0.5
-      )
+      const hit = document.elementFromPoint(box.left + 2, foot + 1)
+      return isCrossed ? [{ row, isDrawn: row.contains(hit) }] : []
     })
     return {
       drawn: crossed
-        .filter((row) => getComputedStyle(row).opacity !== '0')
-        .map((row) => (row.textContent ?? '').trim()),
-      hidden: crossed.filter((row) => getComputedStyle(row).opacity === '0')
-        .length,
+        .filter(({ isDrawn }) => isDrawn)
+        .map(({ row }) => (row.textContent ?? '').trim()),
+      hidden: crossed.filter(({ isDrawn }) => !isDrawn).length,
     }
   }
   // Asked for before the scroll, so that it runs first among the callbacks of the next frame
@@ -1213,7 +1215,8 @@ async function rowsCrossedInTheFrameAfterAScroll(
 // protects=no row of the sidebar is drawn cut through its letters under the stuck names of the Atlas and its area, in any
 // frame of a scroll (v1-dr-12, #526: "Comment" under "Components"; pr564-mi-102: each row drawn cut for the frame of the
 // scroll, then gone); fails_when=a row whose words the names' foot crosses is drawn in the frame after a scroll, at any of
-// the places a scroll can stop within two rows; no_claim=the menu below 64rem, which the next test reads
+// the places a scroll can stop within two rows; no_claim=the menu below 64rem, which the next test reads, and the frames
+// a browser paints on its own while it scrolls, which the films below read
 test(
   'the sidebar draws no row cut through its words under the stuck names of the Atlas and Components, in the very frame of a scroll',
   { tag: '@desktop' },
@@ -1268,9 +1271,223 @@ test('at 390px the menu’s tree draws no row cut through its words under the st
   expect(steps.some(({ hidden }) => hidden > 0)).toBe(true)
 })
 
+/** What a film of the tree found: how many frames it held, how far the tree scrolled, and the frames with a cut row. */
+interface TreeFilm {
+  readonly frames: number
+  readonly scrolled: number
+  readonly cut: readonly string[]
+}
+
+/** How light a pixel of the film must be, of 255, to be part of a row's words on the panel's black ground. */
+const LIGHT_OF_WORDS = 90
+
+/** How many light pixels under the names' foot make a cut row: the 2px bar of "you are here" makes 4, and is no word. */
+const LIGHT_PIXELS_OF_A_CUT_ROW = 6
+
 /**
- * Scrolls a tree so that a row lies with the top half of its height under the foot of the two stuck names, where it is
- * not drawn and leaves an empty band under them, and says where the middle of that band is. Runs in the page.
+ * Films the window while a scroll moves the tree, frame by frame as the browser paints them (Chromium's screencast,
+ * which a recorded film is made of: the reviews of #610 found the cut rows in such films, `pr610-dr-102`), and reads in
+ * each frame the two rows of pixels right under the stuck names' foot, from where the rows' words begin to the box's
+ * right edge. A row drawn cut by the names puts its words there; a row drawn whole has its room above its words there,
+ * and a row the names cut is under its cover. The browser scrolls under a wheel or a finger on a thread of its own and
+ * paints frames there that no script of the page sees, so only a film can tell what such a frame showed.
+ *
+ * @param page - The page, with the tree in view.
+ * @param scroller - The box that scrolls the tree.
+ * @param scroll - The reader's scroll of the tree.
+ * @returns What the film found.
+ */
+async function filmOfTheTree(
+  page: Page,
+  scroller: Locator,
+  scroll: () => Promise<void>,
+): Promise<TreeFilm> {
+  const band = await scroller.evaluate((box) => {
+    const names = [
+      ...box.querySelectorAll<HTMLElement>(
+        'details[open] > summary.blume-nav-summary',
+      ),
+    ]
+    const foot = Math.max(
+      ...names.map(
+        (name) =>
+          Number.parseFloat(getComputedStyle(name).top) + name.offsetHeight,
+      ),
+    )
+    const wordsLeft = Math.min(
+      ...[...box.querySelectorAll('details details a.blume-nav-link')]
+        .filter((link) => link.getClientRects().length > 0)
+        .map((link) => {
+          const range = document.createRange()
+          range.selectNodeContents(link)
+          return range.getBoundingClientRect().left
+        }),
+    )
+    const { top, right } = box.getBoundingClientRect()
+    return {
+      top: Math.round(top + foot),
+      left: Math.ceil(wordsLeft),
+      right: Math.floor(right) - 8,
+      scrollTop: box.scrollTop,
+    }
+  })
+  const devtools = await page.context().newCDPSession(page)
+  const frames: string[] = []
+  devtools.on('Page.screencastFrame', ({ data, sessionId }) => {
+    frames.push(data)
+    void devtools.send('Page.screencastFrameAck', { sessionId })
+  })
+  await devtools.send('Page.startScreencast', {
+    format: 'jpeg',
+    quality: 90,
+    everyNthFrame: 1,
+  })
+  await scroll()
+  await devtools.send('Page.stopScreencast')
+  await devtools.detach()
+  const scrolled =
+    (await scroller.evaluate((box) => box.scrollTop)) - band.scrollTop
+  const light = await page.evaluate(
+    async ({ films, rows, threshold }) =>
+      Promise.all(
+        films.map(async (film) => {
+          const picture = await createImageBitmap(
+            await (await fetch(`data:image/jpeg;base64,${film}`)).blob(),
+          )
+          const scale = picture.width / innerWidth
+          const canvas = new OffscreenCanvas(picture.width, picture.height)
+          const context = canvas.getContext('2d')
+          context?.drawImage(picture, 0, 0)
+          const { data } = context?.getImageData(
+            Math.round(rows.left * scale),
+            Math.round(rows.top * scale),
+            Math.round((rows.right - rows.left) * scale),
+            Math.round(2 * scale),
+          ) ?? { data: new Uint8ClampedArray() }
+          let count = 0
+          // Each pixel of the two rows: a light one is part of a word
+          for (let index = 0; index < data.length; index += 4) {
+            const lightness =
+              ((data[index] ?? 0) +
+                (data[index + 1] ?? 0) +
+                (data[index + 2] ?? 0)) /
+              3
+            count += lightness > threshold ? 1 : 0
+          }
+          return count
+        }),
+      ),
+    { films: frames, rows: band, threshold: LIGHT_OF_WORDS },
+  )
+  return {
+    frames: frames.length,
+    scrolled,
+    cut: light.flatMap((count, index) =>
+      count >= LIGHT_PIXELS_OF_A_CUT_ROW
+        ? [`frame ${String(index)}: ${String(count)} light pixels`]
+        : [],
+    ),
+  }
+}
+
+/**
+ * Waits for the browser to paint twice: a wheel's step lands, and the browser paints it, before the next.
+ *
+ * @param page - The page.
+ */
+async function twoFrames(page: Page): Promise<void> {
+  await page.evaluate(
+    async () =>
+      new Promise<void>((resolve) => {
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            resolve()
+          })
+        })
+      }),
+  )
+}
+
+// protects=no frame the browser paints while a wheel scrolls the sidebar shows a row cut through its letters under the
+// stuck names, with motion and without (pr610-dr-102, pr610-mi-102, pr610-vl-101, pr610-wd-102: films of the deployed
+// site showed "Disclosure", "Dock" and "Floating action button" cut under "Components" for a frame, which no script of
+// the page saw); fails_when=a frame of the film holds the words of a row right under the names' foot; no_claim=Firefox and
+// WebKit, whose painted frames no protocol of theirs hands a test (the pull request of #585 holds their films)
+for (const motion of ['no-preference', 'reduce'] as const) {
+  test(
+    `a film of the sidebar under a wheel, with reduced motion ${motion === 'reduce' ? 'asked for' : 'not asked for'}, shows no row cut under the stuck names in any frame`,
+    { tag: '@chromium' },
+    async ({ page }) => {
+      // Arrange
+      await page.emulateMedia({ reducedMotion: motion })
+      await page.setViewportSize({ width: 1280, height: 720 })
+      await page.goto('/atlas/components/drawer')
+      const panel = page.locator('#blume-nav-drawer')
+      await expect(
+        visibleTreeOf(page).locator('a[aria-current="page"]'),
+      ).toBeVisible()
+      const box = await boxOf(panel)
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height - 120)
+
+      // Act
+      const film = await filmOfTheTree(page, panel, async () => {
+        // Seventy small steps of a wheel, each painted before the next: every way a row can stand under the names
+        for (let step = 0; step < 70; step += 1) {
+          await page.mouse.wheel(0, 7)
+          await twoFrames(page)
+        }
+      })
+
+      // Assert
+      expect(film.frames).toBeGreaterThan(20)
+      expect(film.scrolled).toBeGreaterThan(400)
+      expect(film.cut).toEqual([])
+    },
+  )
+}
+
+test.describe('on a phone, with a finger', () => {
+  test.use({ hasTouch: true, isMobile: true, deviceScaleFactor: 1 })
+
+  // protects=no frame the browser paints while a finger scrolls the menu's tree shows a row cut through its letters
+  // under the stuck names (pr610-mi-102: after a finger's scroll of the menu at 390 the cut row stayed drawn until the next
+  // scroll); fails_when=a frame of the film holds the words of a row right under the names' foot; no_claim=Firefox and
+  // WebKit (as above)
+  test(
+    'a film of the menu’s tree at 390px under a finger shows no row cut under the stuck names in any frame',
+    { tag: '@chromium' },
+    async ({ page }) => {
+      // Arrange
+      await page.setViewportSize({ width: 390, height: 844 })
+      await page.goto('/atlas/components/drawer')
+      await page.getByRole('button', { name: 'Menu' }).click()
+      const tree = page.locator('#blume-nav-drawer [data-menu-tree]')
+      await expect(
+        visibleTreeOf(page).locator('a[aria-current="page"]'),
+      ).toBeVisible()
+      const box = await boxOf(tree)
+      const from = { x: box.x + box.width / 2, y: box.y + box.height - 100 }
+
+      // Act
+      const film = await filmOfTheTree(page, tree, async () => {
+        // Six swipes of different lengths up the screen, each left to rest: the tree stops in six places
+        for (const travel of [-120, -150, -170, -190, -210, -230]) {
+          await swipe(page, from, { x: 0, y: travel })
+          await twoFrames(page)
+        }
+      })
+
+      // Assert
+      expect(film.frames).toBeGreaterThan(20)
+      expect(film.scrolled).toBeGreaterThan(400)
+      expect(film.cut).toEqual([])
+    },
+  )
+})
+
+/**
+ * Scrolls a tree so that a row lies with the top half of its height under the foot of the two stuck names, where its
+ * group's cover leaves an empty band under them, and says where the middle of that band is. Runs in the page.
  *
  * @param scroller - The box that scrolls the tree.
  * @param label - The words of a row of the area that holds the page.
@@ -1317,8 +1534,8 @@ function middleOfTheBandAbove(
 
 // protects=the empty band under the tree's stuck names takes no press (pr564-mi-103: a press under "Atlas" opened the
 // Atlas, a page whose row the reader could not see; pr564-wd-103: a hand showed over the band); fails_when=a press on the
-// band reaches the hidden row or any other link or group name, or the pointer shows a hand there; no_claim=the rows that
-// are drawn, whose hit areas the test of the rows' targets reads
+// band reaches the hidden row or any other link, opens or closes a group, gives a name or a row the focus, or the pointer
+// shows a hand there or shades the name above; no_claim=the rows that are drawn, whose hit areas the test of the rows' targets reads
 for (const screen of [
   { name: 'the sidebar at 1280px', width: 1280, height: 720, menu: false },
   { name: 'the menu at 390px', width: 390, height: 844, menu: true },
@@ -1341,14 +1558,23 @@ for (const screen of [
       visibleTreeOf(page).locator('a[aria-current="page"]'),
     ).toBeVisible()
     const band = await scroller.evaluate(middleOfTheBandAbove, 'Drawer')
+    const openGroups = await openGroupsOf(page)
     await page.evaluate(() => {
       document.addEventListener(
         'click',
         (event) => {
           const target = event.target instanceof Element ? event.target : null
+          const isOnTheCover =
+            target !== null &&
+            target.matches('summary') &&
+            event.clientY >= target.getBoundingClientRect().bottom
           Reflect.set(window, 'pressedOn', {
-            control: target?.closest('a, summary')?.textContent?.trim() ?? null,
-            cursor: target === null ? null : getComputedStyle(target).cursor,
+            link: target?.closest('a')?.textContent.trim() ?? null,
+            cursor:
+              target === null
+                ? null
+                : getComputedStyle(target, isOnTheCover ? '::after' : null)
+                    .cursor,
           })
         },
         { capture: true, once: true },
@@ -1365,9 +1591,111 @@ for (const screen of [
     const pressedOn = await page.evaluate(() =>
       Reflect.get(window, 'pressedOn'),
     )
+    const shades = await visibleTreeOf(page)
+      .locator('details[open] > summary')
+      .evaluateAll((names) =>
+        names.map((name) => getComputedStyle(name).backgroundColor),
+      )
 
     // Assert
-    expect(pressedOn).toEqual({ control: null, cursor: 'auto' })
+    expect(pressedOn).toEqual({ link: null, cursor: 'auto' })
     expect(new URL(page.url()).pathname).toBe('/atlas/components/data-grid')
+    expect(await openGroupsOf(page)).toEqual(openGroups)
+    // Nor does the press give the focus to a name or a row of the tree
+    expect(
+      await page.evaluate(
+        () =>
+          document.activeElement?.closest(
+            '[data-blume-nav-tree] :is(a, summary)',
+          ) ?? null,
+      ),
+    ).toBeNull()
+    // The pointer on the band shades no name: each keeps the panel's black ground
+    expect(shades).toEqual(['rgb(0, 0, 0)', 'rgb(0, 0, 0)'])
   })
 }
+
+// protects=Shift+Tab brings a row that lies under the stuck names out from under them in every engine (pr610-wd-105:
+// Firefox left "Dock" under the names, its ring over the foot of "Components"); fails_when=the row that Shift+Tab reached
+// stands, in any engine, with its top above the names' foot; no_claim=a row that a script focuses, which the test of the
+// menu's keyboard above reads
+test('at 390px Shift+Tab brings a row of the menu that lies under the stuck names out from under them', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/atlas/components/drawer')
+  await page.getByRole('button', { name: 'Menu' }).click()
+  const tree = page.locator('#blume-nav-drawer [data-menu-tree]')
+  const dock = visibleTreeOf(page).getByRole('link', {
+    name: 'Dock',
+    exact: true,
+  })
+  const next = visibleTreeOf(page).getByRole('link', {
+    name: 'Dock badge',
+    exact: true,
+  })
+  await expect(dock).toBeVisible()
+  await next.focus()
+  // Scrolled so that Dock lies 10px under the box's top, where the two names are, and the next row is in view
+  const treeTop = (await boxOf(tree)).y
+  const dockTop = (await boxOf(dock)).y
+  await tree.evaluate(
+    (element, offset) => {
+      element.scrollBy(0, offset)
+    },
+    dockTop - treeTop - 10,
+  )
+
+  // Act
+  await pressTab(page, 'back')
+  await expect(dock).toBeFocused()
+  const areaName = await boxOf(
+    groupLabelled(page, 'Components').locator('> summary'),
+  )
+  const dockBox = await boxOf(dock)
+
+  // Assert
+  expect(dockBox.y).toBeGreaterThanOrEqual(areaName.y + areaName.height)
+})
+
+// protects=the keyboard's double ring on a row of the menu's tree is whole, on both sides of the row (pr610-wd-104: it was
+// cut at the tree box's right edge, at about 376px); fails_when=the ring reaches past the edge of the box that clips it;
+// no_claim=the sidebar, whose panel leaves 16px beside its rows
+test('at 390px the ring of a row of the menu that has the keyboard lies inside the tree’s box, on both sides', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/atlas/components/drawer')
+  await page.getByRole('button', { name: 'Menu' }).click()
+  const modal = visibleTreeOf(page).getByRole('link', {
+    name: 'Modal',
+    exact: true,
+  })
+  await expect(modal).toBeVisible()
+
+  // Act
+  await modal.focus()
+  await pressTab(page)
+  await pressTab(page, 'back')
+  await expect(modal).toBeFocused()
+  const reach = await modal.evaluate((row) => {
+    const style = getComputedStyle(row)
+    const ring =
+      Number.parseFloat(style.outlineOffset) +
+      Number.parseFloat(style.outlineWidth)
+    const box = row.getBoundingClientRect()
+    const tree = row.closest('[data-menu-tree]')?.getBoundingClientRect()
+    return {
+      ringLeft: box.left - ring,
+      ringRight: box.right + ring,
+      boxLeft: tree?.left ?? Number.NaN,
+      boxRight: tree?.right ?? Number.NaN,
+    }
+  })
+
+  // Assert
+  expect(reach.ringLeft).toBeGreaterThanOrEqual(reach.boxLeft)
+  expect(reach.ringRight).toBeLessThanOrEqual(reach.boxRight)
+})

@@ -61,48 +61,39 @@
   top: var(--tree-row);
 }
 
-/* No row is drawn cut through its words under the stuck names, so that the tree shows whole rows under its names however
-   it is scrolled: a row cut through its letters showed the foot of its words under the area's name, and a fade of 16px
-   under the name only dimmed them (`v1-dr-12`, #526). A row is drawn while only the room above its words lies under the
-   names' foot, and is not drawn from the moment the foot reaches its words until the whole row has gone under the names,
-   whose opaque ground covers it from then on; it keeps its place and its size, so nothing else in the tree moves. A row
-   scrolled past the names is drawn again, so that a script that brings it back into view finds it as it was. The
-   browser ties this to where the row is scrolled (a view timeline of the box that scrolls the tree, inset by the names
-   that stand above the row: none for a row of the first level, one for a row in a group, two for a row in an area), in
-   the frame of the scroll itself: a script that marked such a row on each scroll ran a frame after the browser had drawn
-   it cut (the reviews' `pr564-mi-102`). It is a state of where the row stands, not a movement in time, so it holds for a
-   reader who asked for less motion too. It is no fade: a row at rest halfway through one would read under 4.5:1. A row
-   that is not drawn takes no press, as a band with nothing drawn in it should not (`pr564-mi-103`: a press on the empty
-   band under "Atlas" opened the Atlas), and it stays in the page for the keyboard and a screen reader
-   (`visibility: hidden` would take it out of both, and the Tab key would pass it by). A row that has the keyboard stands
-   above the names (below) and is drawn. */
-@keyframes tree-row-under-names {
-  from,
-  to {
-    opacity: 0;
-    pointer-events: none;
-  }
-}
-
-/* Longhands, not the `animation` shorthand: the build's minifier folds a shorthand and its `animation-timeline` into one
-   shorthand that holds the timeline, which no browser reads (the timeline is reset-only in it), and drops the whole. */
-[data-blume-nav-tree]
-  :is(a.blume-nav-link, summary.blume-nav-summary):not(:focus-visible) {
-  animation-name: tree-row-under-names;
-  animation-timeline: view(block 0 0);
-  animation-range: exit var(--tree-row-room) exit 100%;
-}
-
-[data-blume-nav-tree] details a.blume-nav-link:not(:focus-visible),
-[data-blume-nav-tree]
-  details
-  details
-  > summary.blume-nav-summary:not(:focus-visible) {
-  animation-timeline: view(block var(--tree-row) 0);
-}
-
-[data-blume-nav-tree] details details a.blume-nav-link:not(:focus-visible) {
-  animation-timeline: view(block calc(2 * var(--tree-row)) 0);
+/* No row is drawn cut through its words under the stuck names, in any frame, so that the tree shows whole rows under its
+   names however it is scrolled: a row cut through its letters showed the foot of its words under the area's name, and a
+   fade of 16px under the name only dimmed them (`v1-dr-12`, #526). A row is drawn while only the room above its words
+   lies under the names' foot; from the moment the foot reaches its words until the whole row has gone under the names,
+   the stuck name of its group draws a cover of the panel's ground under itself, from its foot down to the row's foot,
+   which follows the row's foot as the content scrolls and is gone at once when the row has gone. The row keeps its
+   place, its size and its look, so nothing else in the tree moves, and it stays in the page for the keyboard and a
+   screen reader. The cover is the name's `::after`, and its height comes from keyframes on the scroll of the box that
+   holds the tree (`scroll(nearest)`, the box the name sticks in), which `components/tree-covers.ts` writes from where
+   the group's rows stand whenever the tree is laid out anew: a browser draws such an animation with the scroll itself,
+   on the thread that scrolls, in all three engines. Every way the tree did it before drew a cut row for a frame or more
+   under a wheel or a finger: a script that marked the row on each scroll (`pr564-mi-102`), and a view timeline on every
+   row (`pr610-dr-102`, `pr610-mi-102`, `pr610-vl-101`, `pr610-wd-102`), which the browsers run apart from the scroll and
+   which made every change of page twice as costly (#643: two hundred animations in each copy of the tree, against one
+   for each open group now). It is no fade: a row at rest halfway through one would read under 4.5:1. The band the cover
+   draws is no part of the name: a press there opens and closes nothing and takes no focus, the pointer there is no hand
+   and gives the name no shade (`tree-covers.ts`; `pr564-mi-103`: a press on the empty band under "Atlas" opened the
+   Atlas). Its start stays right of the group's 1px guide, which goes on down the panel. It stands under a row that has
+   the keyboard (below), which is drawn above the names. Longhands, not the `animation` shorthand: the build's minifier
+   folds a shorthand and its `animation-timeline` into one shorthand that no browser reads. */
+[data-blume-nav-tree] details[open] > summary.blume-nav-summary::after {
+  content: '';
+  position: absolute;
+  inset-inline: 1px 0;
+  top: 100%;
+  height: 100%;
+  background: var(--bg);
+  cursor: auto;
+  transform: scaleY(0);
+  transform-origin: top;
+  animation-fill-mode: both;
+  animation-timing-function: linear;
+  animation-timeline: scroll(nearest block);
 }
 
 [data-blume-nav-tree] details details details > summary.blume-nav-summary {
@@ -110,9 +101,11 @@
 }
 
 /* A group's name that stays in view takes the shade of a row under a hovering pointer, as every row of the tree does. Its
-   ground is opaque, since the rows scroll under it, so the shade is the opaque `--s2` and not a veil over the ground. */
+   ground is opaque, since the rows scroll under it, so the shade is the opaque `--s2` and not a veil over the ground. The
+   pointer on the cover under the name is on no part of it (`tree-covers.ts` marks the name then). */
 @media (hover: hover) {
-  [data-blume-nav-tree] summary.blume-nav-summary:hover {
+  [data-blume-nav-tree]
+    summary.blume-nav-summary:hover:not([data-pointer-on-cover]) {
     background: var(--s2);
   }
 }
@@ -127,6 +120,14 @@
 
 [data-blume-nav-tree] summary.blume-nav-summary:focus-visible {
   z-index: 3;
+}
+
+/* The menu's tree box clips what overflows it, and its rows reach its two edges: the ring of a row that has the keyboard,
+   which reaches past the row, was cut at the box's right edge (`pr610-wd-104`). The box reaches as far past the rows as
+   the ring does, on both sides, and the rows stay where they were. */
+[data-menu-tree] {
+  margin-inline: calc(-1 * var(--space-4));
+  padding-inline: var(--space-4);
 }
 
 /* The row that holds the page on screen keeps its words white and heavy at every level. */

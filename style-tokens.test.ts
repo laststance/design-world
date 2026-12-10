@@ -161,8 +161,9 @@ test('every transition and animation of the site’s own style sheets stands und
 
 // protects=a part whose look follows where a box is scrolled is drawn in the frame of the scroll, for every reader, and
 // moves nothing (pr564-mi-102: a script that hid the page tree's cut row answered the scroll a frame late);
-// fails_when=an animation that a scroll drives changes a place, a size or a turn, or the two that keep the tree's rows and
-// the chips' start fade in step with their scroll are gone; no_claim=how the rows and the fade look, which
+// fails_when=an animation that a scroll drives changes a place, a size or a turn, the chips' start fade is gone, or a
+// rule that a scroll drives names no animation and is not the page tree's cover, whose keyframes a script writes and
+// whose unit test holds that they change only its height; no_claim=how the rows and the fade look, which
 // tests/site/page-tree.spec.ts and tests/site/search-dialog.spec.ts read
 test('an animation that a scroll drives changes only how much of a part is drawn and whether it takes a press, never its place, its size or its turn', () => {
   // Arrange
@@ -196,9 +197,23 @@ test('an animation that a scroll drives changes only how much of a part is drawn
     ),
   ].toSorted()
 
+  const rulesWithoutAName = rules
+    .filter(
+      ({ declarations }) =>
+        isDrivenByAScroll(declarations) &&
+        !declarations.some(({ property }) =>
+          ['animation', 'animation-name'].includes(property),
+        ),
+    )
+    .map(({ file, selector }) => `${file}: ${selector}`)
+
   // Assert
-  expect(names).toEqual(['chip-row-moved', 'tree-row-under-names'])
-  expect(keyframeProperties).toEqual(['opacity', 'pointer-events'])
+  expect(names).toEqual(['chip-row-moved'])
+  expect(keyframeProperties).toEqual(['opacity'])
+  // The one rule whose keyframes a script writes (components/tree-covers.ts, held by tree-covers.test.ts)
+  expect(rulesWithoutAName).toEqual([
+    'components/page-tree.css: [data-blume-nav-tree] details[open] > summary.blume-nav-summary::after',
+  ])
 })
 
 // protects=an animation that a scroll drives reaches the browser at all; fails_when=a rule sets the `animation` shorthand
