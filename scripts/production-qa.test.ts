@@ -13,6 +13,7 @@ import {
   parseQaOptions,
   parseQaResult,
   parseShard,
+  QA_WINDOWS,
   qaAddresses,
   resultProblems,
   runVerdict,
@@ -22,18 +23,24 @@ import {
   staleDeployProblems,
   statusOf,
   unreadablePage,
+  windowName,
 } from './production-qa.ts'
 import type { QaResult } from './production-qa.ts'
 
-/** The result of one shard of one engine that found nothing wrong: 2 addresses at 3 widths in 1 engine. */
+/** The result of one shard of one engine that found nothing wrong: 2 addresses in 4 windows of 1 engine. */
 const CLEAN_CHROMIUM_SHARD: QaResult = {
   origin: 'https://example.org',
   commit: 'c'.repeat(40),
   shard: { index: 1, count: 2 },
   engines: ['chromium'],
-  widths: [390, 768, 1280],
+  windows: [
+    { width: 390, pointer: 'touch' },
+    { width: 768, pointer: 'touch' },
+    { width: 768, pointer: 'mouse' },
+    { width: 1280, pointer: 'mouse' },
+  ],
   addresses: 2,
-  checked: 6,
+  checked: 8,
   seconds: 40,
   problems: [],
   failures: [],
@@ -318,12 +325,15 @@ test('lists a page as flaky in Firefox too: a first look with a fault, and a sec
   })
 })
 
-test('counts the loads of a result as its addresses in each engine at each width', () => {
+test('counts the loads of a result as its addresses in each engine in each window', () => {
   // Arrange
   const result = {
     addresses: 10,
     engines: ['chromium', 'webkit'],
-    widths: [390, 1280],
+    windows: [
+      { width: 390, pointer: 'touch' },
+      { width: 1280, pointer: 'mouse' },
+    ],
   } as const
 
   // Act
@@ -333,11 +343,11 @@ test('counts the loads of a result as its addresses in each engine at each width
   expect(loads).toBe(40)
 })
 
-test('fails a run that made fewer page loads than it should, and names each failing page with its engine and width', () => {
+test('fails a run that made fewer page loads than it should, and names each failing page with its engine and its window', () => {
   // Arrange
   const result: QaResult = {
     ...CLEAN_CHROMIUM_SHARD,
-    checked: 4,
+    checked: 6,
     problems: [
       'The deployed site lacks 1 page of this commit (/x): it is older than the commit.',
     ],
@@ -345,6 +355,7 @@ test('fails a run that made fewer page loads than it should, and names each fail
       {
         engine: 'chromium',
         width: 390,
+        pointer: 'touch',
         address: '/atlas',
         problems: ['The page is 13px wider than the window.'],
       },
@@ -357,8 +368,8 @@ test('fails a run that made fewer page loads than it should, and names each fail
   // Assert
   expect(problems).toEqual([
     'The deployed site lacks 1 page of this commit (/x): it is older than the commit.',
-    '4 of 6 page loads were made.',
-    'chromium 390 /atlas: The page is 13px wider than the window.',
+    '6 of 8 page loads were made.',
+    'chromium 390 px touch /atlas: The page is 13px wider than the window.',
   ])
 })
 
@@ -381,6 +392,7 @@ test('puts the shards of all three engines together into one run that adds up th
       {
         engine: 'firefox',
         width: 768,
+        pointer: 'mouse',
         address: '/licence',
         problems: ['The page answered 500, not 200.'],
       },
@@ -405,12 +417,12 @@ test('puts the shards of all three engines together into one run that adds up th
   expect(merged.shard).toEqual({ index: 1, count: 1 })
   expect(merged.engines).toEqual(['chromium', 'firefox', 'webkit'])
   expect(merged.addresses).toBe(4)
-  expect(merged.checked).toBe(36)
+  expect(merged.checked).toBe(48)
   expect(merged.seconds).toBe(20)
   expect(merged.failures).toHaveLength(1)
   expect(merged.problems).toEqual([])
   expect(resultProblems(merged)).toEqual([
-    'firefox 768 /licence: The page answered 500, not 200.',
+    'firefox 768 px mouse /licence: The page answered 500, not 200.',
   ])
 })
 
@@ -419,6 +431,7 @@ test('puts the pages that failed once and passed together from every shard, besi
   const flakyOne = {
     engine: 'webkit' as const,
     width: 390,
+    pointer: 'touch' as const,
     address: '/atlas/ux',
     problems: ['The page answered 404, not 200.'],
   }
@@ -470,7 +483,7 @@ test('takes a whole run of three engines in one result as covering every shard',
     ...CLEAN_CHROMIUM_SHARD,
     engines: ['chromium', 'firefox', 'webkit'],
     shard: { index: 1, count: 1 },
-    checked: 18,
+    checked: 24,
   }
 
   // Act
@@ -662,6 +675,7 @@ test('says a sound run in one line and names every problem of any other', () => 
       {
         engine: 'webkit',
         width: 768,
+        pointer: 'touch',
         address: '/atlas',
         problems: ['The page answered 500, not 200.'],
       },
@@ -675,11 +689,11 @@ test('says a sound run in one line and names every problem of any other', () => 
   // Assert
   expect(sound).toEqual({
     isSound: true,
-    text: 'Every page is sound: 6 page loads in 40 s.',
+    text: 'Every page is sound: 8 page loads in 40 s.',
   })
   expect(unsound).toEqual({
     isSound: false,
-    text: 'webkit 768 /atlas: The page answered 500, not 200.',
+    text: 'webkit 768 px touch /atlas: The page answered 500, not 200.',
   })
 })
 
@@ -722,6 +736,7 @@ test('says in a line of its own how many page loads failed once and passed, besi
     {
       engine: 'chromium' as const,
       width: 768,
+      pointer: 'touch' as const,
       address: '/atlas/ux',
       problems: ['The page answered 404, not 200.'],
     },
@@ -739,7 +754,7 @@ test('says in a line of its own how many page loads failed once and passed, besi
   // Assert
   expect(sound).toEqual({
     isSound: true,
-    text: 'Every page is sound: 6 page loads in 40 s. 1 page loads failed once and passed on a second look (listed as flaky in the result).',
+    text: 'Every page is sound: 8 page loads in 40 s. 1 page loads failed once and passed on a second look (listed as flaky in the result).',
   })
   expect(unsound.isSound).toBe(false)
   expect(unsound.text).toBe(
@@ -838,7 +853,7 @@ test('runs nothing and ends for no items', async () => {
   expect(seen).toEqual([])
 })
 
-test('opens the phone width of Chromium and WebKit as a phone: a mobile window with a touch screen, as a coarse pointer needs', () => {
+test("opens the phone's window of Chromium and WebKit as a phone: a mobile window with a touch screen, as a coarse pointer needs", () => {
   // Arrange
   const phone = {
     viewport: { width: 390, height: 844 },
@@ -848,18 +863,21 @@ test('opens the phone width of Chromium and WebKit as a phone: a mobile window w
   }
 
   // Act
-  const chromium = contextOptionsOf('chromium', 390)
-  const webkit = contextOptionsOf('webkit', 390)
+  const chromium = contextOptionsOf('chromium', {
+    width: 390,
+    pointer: 'touch',
+  })
+  const webkit = contextOptionsOf('webkit', { width: 390, pointer: 'touch' })
 
   // Assert
   expect([chromium, webkit]).toEqual([phone, phone])
 })
 
-test('opens the phone width of Firefox with a touch screen alone, since its Playwright build has no mobile mode', () => {
+test("opens the phone's window of Firefox with a touch screen alone, since its Playwright build has no mobile mode", () => {
   // Arrange
 
   // Act
-  const firefox = contextOptionsOf('firefox', 390)
+  const firefox = contextOptionsOf('firefox', { width: 390, pointer: 'touch' })
 
   // Assert
   expect(firefox).toEqual({
@@ -868,25 +886,25 @@ test('opens the phone width of Firefox with a touch screen alone, since its Play
   })
 })
 
-test('opens the tablet width as a touch screen in every engine so coarse-pointer rules run at 768 px', () => {
+test("opens the tablet's window as a touch screen in every engine so coarse-pointer rules run at 768 px", () => {
   // Arrange
   const tablet = { viewport: { width: 768, height: 844 }, hasTouch: true }
 
   // Act
   const windows = (['chromium', 'firefox', 'webkit'] as const).map((engine) =>
-    contextOptionsOf(engine, 768),
+    contextOptionsOf(engine, { width: 768, pointer: 'touch' }),
   )
 
   // Assert
   expect(windows).toEqual([tablet, tablet, tablet])
 })
 
-test('opens the laptop width as a desktop window in every engine, with a fine pointer', () => {
+test("opens the laptop's window as a desktop window in every engine, with a fine pointer", () => {
   // Arrange
 
   // Act
   const windows = (['chromium', 'firefox', 'webkit'] as const).map((engine) =>
-    contextOptionsOf(engine, 1280),
+    contextOptionsOf(engine, { width: 1280, pointer: 'mouse' }),
   )
 
   // Assert
@@ -894,5 +912,41 @@ test('opens the laptop width as a desktop window in every engine, with a fine po
     { viewport: { width: 1280, height: 844 } },
     { viewport: { width: 1280, height: 844 } },
     { viewport: { width: 1280, height: 844 } },
+  ])
+})
+
+test('opens 768 px both ways in every engine, as a tablet with a touch screen and as a narrow desktop window with a mouse, so that a page that fits with one pointer and not with the other is caught (#507)', () => {
+  // Arrange
+  const tablet = { viewport: { width: 768, height: 844 }, hasTouch: true }
+  const narrowDesktop = { viewport: { width: 768, height: 844 } }
+
+  // Act
+  const windowsAt768 = QA_WINDOWS.filter((qaWindow) => qaWindow.width === 768)
+  const opened = (['chromium', 'firefox', 'webkit'] as const).map((engine) =>
+    windowsAt768.map((qaWindow) => contextOptionsOf(engine, qaWindow)),
+  )
+
+  // Assert
+  expect(windowsAt768.map(windowName)).toEqual(['768 px touch', '768 px mouse'])
+  expect(opened).toEqual([
+    [tablet, narrowDesktop],
+    [tablet, narrowDesktop],
+    [tablet, narrowDesktop],
+  ])
+})
+
+test('opens every address in four windows: a phone, a tablet, a desktop window as narrow as the tablet, and a laptop', () => {
+  // Arrange
+  const windows = QA_WINDOWS
+
+  // Act
+  const names = windows.map(windowName)
+
+  // Assert
+  expect(names).toEqual([
+    '390 px touch',
+    '768 px touch',
+    '768 px mouse',
+    '1280 px mouse',
   ])
 })

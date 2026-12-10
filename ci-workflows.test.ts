@@ -60,6 +60,10 @@ interface Workflow {
   readonly on: {
     readonly push?: { readonly branches?: readonly string[] }
     readonly pull_request?: { readonly branches?: readonly string[] }
+    readonly merge_group?: {
+      readonly types?: readonly string[]
+      readonly branches?: readonly string[]
+    }
     readonly workflow_dispatch?: unknown
     readonly schedule?: readonly { readonly cron: string }[]
   }
@@ -235,8 +239,10 @@ const RUN_CONTEXT_PATHS = [
 /**
  * Makes what a run's `github` context holds of the paths a concurrency group reads.
  *
- * @param event - The event that started the run (`push`, `pull_request`, `schedule`, `workflow_dispatch`, `status`).
- * @param ref - The ref of the run: `refs/pull/<n>/merge` for a pull request, the branch for the others.
+ * @param event - The event that started the run (`push`, `pull_request`, `merge_group`, `schedule`, `workflow_dispatch`,
+ * `status`).
+ * @param ref - The ref of the run: `refs/pull/<n>/merge` for a pull request, `refs/heads/gh-readonly-queue/main/pr-<n>-<base>`
+ * for a merge group, the branch for the others.
  * @param runId - The run's own number.
  * @param sha - The commit a status is of; no other event has one.
  * @returns The values, by path.
@@ -1321,9 +1327,41 @@ test('runs the Chromium project alone on a pull request to main and on a push to
   ])
 })
 
-test('gives each kind of run of E2E, Walk and Production QA a concurrency group of its own: a newer push to main or to one pull request calls off the older run of that kind, and no run of one kind calls off a run of another (issue #619: a merge called off the daily run of all five projects)', () => {
+test("gives each kind of run of every workflow with a required check, and of Production QA, a concurrency group of its own: a newer push to main, to one pull request or to one merge group calls off the older run of that kind, and no run of one kind calls off a run of another (issue #619: a merge called off the daily run of all five projects; #625: a merge group must not call off a pull request's run or another group's)", () => {
   // Arrange
+  const mergeGroupOf7 =
+    'refs/heads/gh-readonly-queue/main/pr-7-' + 'a'.repeat(40)
+  const mergeGroupOf8 =
+    'refs/heads/gh-readonly-queue/main/pr-8-' + 'b'.repeat(40)
+  const quickKinds = {
+    'a push to main': [
+      runOf('push', 'refs/heads/main', 1),
+      runOf('push', 'refs/heads/main', 2),
+    ],
+    'pull request 7': [
+      runOf('pull_request', 'refs/pull/7/merge', 3),
+      runOf('pull_request', 'refs/pull/7/merge', 4),
+    ],
+    'pull request 8': [
+      runOf('pull_request', 'refs/pull/8/merge', 5),
+      runOf('pull_request', 'refs/pull/8/merge', 6),
+    ],
+    'the merge group of 7': [
+      runOf('merge_group', mergeGroupOf7, 11),
+      runOf('merge_group', mergeGroupOf7, 12),
+    ],
+    'the merge group of 8': [
+      runOf('merge_group', mergeGroupOf8, 13),
+      runOf('merge_group', mergeGroupOf8, 14),
+    ],
+  }
   const kindsOfEachWorkflow = {
+    'build.yml': quickKinds,
+    'fallow.yml': quickKinds,
+    'format.yml': quickKinds,
+    'lint.yml': quickKinds,
+    'test.yml': quickKinds,
+    'typecheck.yml': quickKinds,
     'e2e.yml': {
       'a push to main': [
         runOf('push', 'refs/heads/main', 1),
@@ -1336,6 +1374,14 @@ test('gives each kind of run of E2E, Walk and Production QA a concurrency group 
       'pull request 8': [
         runOf('pull_request', 'refs/pull/8/merge', 5),
         runOf('pull_request', 'refs/pull/8/merge', 6),
+      ],
+      'the merge group of 7': [
+        runOf('merge_group', mergeGroupOf7, 11),
+        runOf('merge_group', mergeGroupOf7, 12),
+      ],
+      'the merge group of 8': [
+        runOf('merge_group', mergeGroupOf8, 13),
+        runOf('merge_group', mergeGroupOf8, 14),
       ],
       'the schedule': [
         runOf('schedule', 'refs/heads/main', 7),
@@ -1358,6 +1404,14 @@ test('gives each kind of run of E2E, Walk and Production QA a concurrency group 
       'pull request 8': [
         runOf('pull_request', 'refs/pull/8/merge', 5),
         runOf('pull_request', 'refs/pull/8/merge', 6),
+      ],
+      'the merge group of 7': [
+        runOf('merge_group', mergeGroupOf7, 11),
+        runOf('merge_group', mergeGroupOf7, 12),
+      ],
+      'the merge group of 8': [
+        runOf('merge_group', mergeGroupOf8, 13),
+        runOf('merge_group', mergeGroupOf8, 14),
       ],
       'a run by hand': [
         runOf('workflow_dispatch', 'refs/heads/main', 9),
@@ -1419,12 +1473,86 @@ test('gives each kind of run of E2E, Walk and Production QA a concurrency group 
   // Assert
   expect(groupsOfEachWorkflow).toEqual([
     {
+      file: 'build.yml',
+      cancelsAnOlderRunInProgress: true,
+      newerRunCallsOffTheOlder: {
+        'a push to main': true,
+        'pull request 7': true,
+        'pull request 8': true,
+        'the merge group of 7': true,
+        'the merge group of 8': true,
+      },
+      groupsSharedByTwoKinds: [],
+    },
+    {
+      file: 'fallow.yml',
+      cancelsAnOlderRunInProgress: true,
+      newerRunCallsOffTheOlder: {
+        'a push to main': true,
+        'pull request 7': true,
+        'pull request 8': true,
+        'the merge group of 7': true,
+        'the merge group of 8': true,
+      },
+      groupsSharedByTwoKinds: [],
+    },
+    {
+      file: 'format.yml',
+      cancelsAnOlderRunInProgress: true,
+      newerRunCallsOffTheOlder: {
+        'a push to main': true,
+        'pull request 7': true,
+        'pull request 8': true,
+        'the merge group of 7': true,
+        'the merge group of 8': true,
+      },
+      groupsSharedByTwoKinds: [],
+    },
+    {
+      file: 'lint.yml',
+      cancelsAnOlderRunInProgress: true,
+      newerRunCallsOffTheOlder: {
+        'a push to main': true,
+        'pull request 7': true,
+        'pull request 8': true,
+        'the merge group of 7': true,
+        'the merge group of 8': true,
+      },
+      groupsSharedByTwoKinds: [],
+    },
+    {
+      file: 'test.yml',
+      cancelsAnOlderRunInProgress: true,
+      newerRunCallsOffTheOlder: {
+        'a push to main': true,
+        'pull request 7': true,
+        'pull request 8': true,
+        'the merge group of 7': true,
+        'the merge group of 8': true,
+      },
+      groupsSharedByTwoKinds: [],
+    },
+    {
+      file: 'typecheck.yml',
+      cancelsAnOlderRunInProgress: true,
+      newerRunCallsOffTheOlder: {
+        'a push to main': true,
+        'pull request 7': true,
+        'pull request 8': true,
+        'the merge group of 7': true,
+        'the merge group of 8': true,
+      },
+      groupsSharedByTwoKinds: [],
+    },
+    {
       file: 'e2e.yml',
       cancelsAnOlderRunInProgress: true,
       newerRunCallsOffTheOlder: {
         'a push to main': true,
         'pull request 7': true,
         'pull request 8': true,
+        'the merge group of 7': true,
+        'the merge group of 8': true,
         'the schedule': true,
         'a run by hand': true,
       },
@@ -1437,6 +1565,8 @@ test('gives each kind of run of E2E, Walk and Production QA a concurrency group 
         'a push to main': true,
         'pull request 7': true,
         'pull request 8': true,
+        'the merge group of 7': true,
+        'the merge group of 8': true,
         'a run by hand': true,
       },
       groupsSharedByTwoKinds: [],
@@ -1608,6 +1738,88 @@ test('leaves no job of a pull request outside the branch rule of main: each is a
   ])
   expect(requiredJobsTheirConditionCouldSkip).toEqual([])
   expect(requiredJobsThatPassWhenAJobTheyStandForFailed).toEqual([])
+})
+
+test('runs every workflow that holds a required check of main on the merge groups of the merge queue as well as on pull requests, and lets no job a required check stands on tell a merge group from a pull request, so that the group of a queued pull request reports every required check and none waits for ever (#625)', () => {
+  // Arrange
+  const required = new Set(
+    requiredChecksIn(readFileSync('PR_CYCLE.md', 'utf8'), '## 4. Merge'),
+  )
+  const workflowsOfAPullRequest = readdirSync('.github/workflows')
+    .map((file) => ({ file, workflow: readWorkflow(file) }))
+    .filter(({ workflow }) => runsOnPullRequestsToMain(workflow))
+
+  // Act
+  const workflowsWithARequiredCheck = workflowsOfAPullRequest.filter(
+    ({ workflow }) =>
+      Object.entries(workflow.jobs).some(([jobId, job]) =>
+        checkNamesOf(jobId, job).some((name) => required.has(name)),
+      ),
+  )
+  const mergeGroupTriggers = workflowsWithARequiredCheck.map(
+    ({ file, workflow }) => ({ file, mergeGroup: workflow.on.merge_group }),
+  )
+  // A job that judges something runs alike for a pull request and a merge group when its condition names neither event
+  const jobsThatTellTheTwoApart = workflowsWithARequiredCheck.flatMap(
+    ({ file, workflow }) =>
+      Object.entries(workflow.jobs)
+        .filter(
+          ([, job]) =>
+            job['continue-on-error'] !== true &&
+            /pull_request|merge_group/u.test(job.if ?? ''),
+        )
+        .map(([jobId]) => `${file}: ${jobId}`),
+  )
+
+  // Assert
+  expect(mergeGroupTriggers).toEqual(
+    [
+      'build.yml',
+      'e2e.yml',
+      'fallow.yml',
+      'format.yml',
+      'lint.yml',
+      'test.yml',
+      'typecheck.yml',
+      'walk.yml',
+    ].map((file) => ({
+      file,
+      mergeGroup: { types: ['checks_requested'], branches: ['main'] },
+    })),
+  )
+  expect(jobsThatTellTheTwoApart).toEqual([])
+})
+
+test("turns off Vercel's deployment of the merge queue's branches, and of no other: Vercel deploys no commit twice, so a group's commit deployed as a preview would leave main, which the queue moves to that commit, with no production build and Production QA with nothing to start from (#699)", () => {
+  // Arrange
+  const hostFile: unknown = JSON.parse(readFileSync('vercel.json', 'utf8'))
+
+  // Act
+  const gitSettings =
+    typeof hostFile === 'object' && hostFile !== null && 'git' in hostFile
+      ? hostFile.git
+      : undefined
+
+  // Assert
+  expect(gitSettings).toEqual({
+    deploymentEnabled: { 'gh-readonly-queue/**': false },
+  })
+})
+
+test("checks out the whole history of main in every shard of the unit tests, which the test of the variants' added days reads and which fails in a shallow clone (DW1309, #553)", () => {
+  // Arrange
+  const unitJob = jobOf('test.yml', 'unit')
+
+  // Act
+  const checkouts = unitJob.steps.filter((step) =>
+    step.uses?.startsWith('actions/checkout@'),
+  )
+
+  // Assert
+  expect(checkouts.map((step) => step.with)).toEqual([
+    { 'persist-credentials': false, 'fetch-depth': 0 },
+  ])
+  expect(existsSync('scripts/check-variant-days.test.ts')).toBe(true)
 })
 
 test('lets a run by hand name the projects to run, all five by default, and skips the jobs of a project it does not name, so that a run for one project costs its own jobs and not those of all five', () => {
