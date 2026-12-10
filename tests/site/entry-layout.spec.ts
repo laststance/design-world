@@ -749,10 +749,10 @@ interface CopyConfirmation {
  * Arms an in-page observer on a "Copy page" button before clicking it, which reads the press from Blume's flash of
  * "Copied!" to the label's own words again, on the page's own signals and on no clock.
  *
- * The cross-fade is read at its end as its own timing says (each running transition is taken to its end, as
- * `animation-end.ts` does) in the task in which the page names the state, not after the frames that draw it: a loaded
- * iPad drew those frames past Blume's 1.5 s hold, and the read found the button at rest again (#716). Each state the
- * button holds while the label flashes is noted, so a check that leaves before the words do is seen.
+ * The cross-fade is read at its end as its own timeline says (the last keyframe of each icon's opacity transition) in
+ * the task in which the page names the state, not after the frames that draw it: a loaded iPad drew those frames past
+ * Blume's 1.5 s hold, and the read found the button at rest again (#716). Each state the button holds while the label
+ * flashes is noted, so a check that leaves before the words do is seen.
  *
  * @param button - The "Copy page" button locator.
  * @returns A handle wrapping the promise that resolves once the label shows its own words again after the flash.
@@ -766,6 +766,21 @@ async function armCopyConfirmation(
     const check = element.querySelector('[data-copy-check]')
     const readLabel = (): string =>
       labelElement === null ? '' : labelElement.textContent.trim()
+    const opacityAtTheEnd = (icon: Element): string => {
+      // Asking for the animations makes the page resolve its style, which starts the cross-fade the state just caused
+      const fade = icon
+        .getAnimations()
+        .find(
+          (animation) =>
+            animation instanceof CSSTransition &&
+            animation.transitionProperty === 'opacity',
+        )
+      const keyframes =
+        fade?.effect instanceof KeyframeEffect ? fade.effect.getKeyframes() : []
+      // A fade ends at its last keyframe (WebKit puts the copy icon back where it started when the button's colour
+      // transition is taken to its end, and fades it again at its next frame); an icon with no fade stands where it is
+      return String(keyframes.at(-1)?.opacity ?? getComputedStyle(icon).opacity)
+    }
     const readIcons = (): string => {
       // A button without both icons has no cross-fade state to read
       if (copyIcon === null || check === null) {
@@ -773,21 +788,9 @@ async function armCopyConfirmation(
       }
       return [
         element.getAttribute('data-copy-state') ?? 'at rest',
-        getComputedStyle(copyIcon).opacity,
-        getComputedStyle(check).opacity,
+        opacityAtTheEnd(copyIcon),
+        opacityAtTheEnd(check),
       ].join(' | ')
-    }
-    const endTheCrossFade = (): void => {
-      // Asking for the animations makes the page resolve its style, which starts the cross-fade the state just caused;
-      // the button's own colour transition (the doc rail's hover) is taken to its end with the icons'
-      for (const animation of [element, copyIcon, check]
-        .filter((target): target is Element => target !== null)
-        .flatMap((target) => target.getAnimations())) {
-        // Only a running transition has an end to go to: a paused one stays where it stands, and the read shows it
-        if (animation.playState === 'running') {
-          animation.finish()
-        }
-      }
     }
     const restLabel = readLabel()
     const done = new Promise<CopyConfirmation>((resolve) => {
@@ -805,7 +808,6 @@ async function armCopyConfirmation(
         }
         // The page names the state once (`copied` or `failed`): its cross-fade is read at its end, in this same task
         if (named === null && element.hasAttribute('data-copy-state')) {
-          endTheCrossFade()
           named = { state, icons: readIcons() }
         }
         // Each state that stands while the label flashes is noted once: a check that goes before the words do blinks
@@ -877,7 +879,7 @@ test('after a copy that landed, "Copy page" shows a check icon with "Copied!" in
   expect(atRest).toBe('at rest | 1 | 0')
   expect(confirmed.label).toBe('Copied!')
   expect(confirmed.state).toBe('copied')
-  // The two icons cross-fade, so they are read once their animations have ended
+  // The two icons cross-fade, so they are read where their fades end
   expect(confirmed.icons).toBe('copied | 0 | 1')
   // The check stands for as long as the label says "Copied!"
   expect(confirmed.statesWhileFlashing).toEqual(['copied'])
