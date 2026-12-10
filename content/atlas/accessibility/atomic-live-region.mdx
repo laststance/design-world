@@ -57,7 +57,7 @@ notTheSameAs:
     difference: 'an alert interrupts the reader with one urgent message, and carries atomic reading by its role; atomic is a setting any live region can have'
   - entry: toast
     difference: 'a toast is the visible short message; atomic decides how much of a live region a screen reader reads when it changes'
-usedFor: 'Flight and train boards, order totals, countdowns, form summaries and any status line whose changed piece means nothing alone use it. When a row''s gate moves from B4 to B7, a region that is not atomic announces a bare B7, and an atomic one the flight number, the time and gate B7 together. Logs and chats should not use it, since every earlier line would be read again for each new one.'
+usedFor: "Flight and train boards, order totals, countdowns, form summaries and any status line whose changed piece means nothing alone use it. When a row's gate moves from B4 to B7, a region that is not atomic announces a bare B7, and an atomic one the flight number, the time and gate B7 together. Logs and chats should not use it, since every earlier line would be read again for each new one."
 checks:
   - 'The region has a live setting, polite or assertive, and aria-atomic is true only where a changed piece means nothing without the rest.'
   - 'Changing one piece of the region makes a screen reader read the whole region, in a sentence that stands on its own.'
