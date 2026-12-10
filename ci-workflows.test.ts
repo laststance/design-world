@@ -1961,9 +1961,9 @@ interface WatchRun {
  */
 function runTheWatch(
   answers: WatchAnswers,
-  watchMinutes = readWorkflow('e2e.yml').jobs.watch?.env?.WATCH_MINUTES ?? '',
+  watchMinutes = jobOf('e2e.yml', 'watch').env?.WATCH_MINUTES ?? '',
 ): WatchRun {
-  const watch = readWorkflow('e2e.yml').jobs.watch
+  const watch = jobOf('e2e.yml', 'watch')
   const folder = mkdtempSync(join(tmpdir(), 'merge-group-watch-'))
   try {
     writeFileSync(join(folder, 'calls.log'), '')
@@ -1982,7 +1982,7 @@ function runTheWatch(
         '-eo',
         'pipefail',
         '-c',
-        watch?.steps[0]?.run ?? 'exit 1',
+        watch.steps[0]?.run ?? 'exit 1',
       ],
       {
         env: {
@@ -1996,7 +1996,7 @@ function runTheWatch(
             'refs/heads/gh-readonly-queue/main/pr-706-84ebc6d57eb24962b7461ecd55357621625b68ea',
           GITHUB_SHA: '71401e69501e3bad554bd783c0144c41c812b3b3',
           GITHUB_RUN_ID: '48644950572',
-          WATCH_JOB: watch?.env?.WATCH_JOB ?? '',
+          WATCH_JOB: watch.env?.WATCH_JOB ?? '',
           WATCH_MINUTES: watchMinutes,
         },
         stdio: 'pipe',
@@ -2034,23 +2034,25 @@ test("watches the runs of a merge group alone, from a job that runs none of the 
   }))
 
   // Act
-  const watch = readWorkflow('e2e.yml').jobs.watch
+  const watch = jobOf('e2e.yml', 'watch')
   const jobsThatWriteToActions = workflows.flatMap(({ file, workflow }) =>
     Object.entries(workflow.jobs)
       .filter(([, job]) => job.permissions?.actions === 'write')
       .map(([jobId]) => `${file}: ${jobId}`),
   )
 
-  // Assert: a pull request, the schedule and a run by hand skip it; its script stops asking after 125 minutes, before
-  // the job's limit, which would end it cancelled
+  // Assert: a pull request, the schedule and a run by hand skip it; it leaves itself out of the jobs it asks about by
+  // the name the API gives it, its own; it asks for 125 minutes, past the 120 the queue waits for a check of a group and
+  // inside the job's 130, whose end would leave it cancelled; its one step uses no action and checks out nothing
   expect({
-    name: watch?.name,
-    if: watch?.if,
-    needs: watch?.needs,
-    'continue-on-error': watch?.['continue-on-error'],
-    'timeout-minutes': watch?.['timeout-minutes'],
-    permissions: watch?.permissions,
-    steps: watch?.steps.map((step) => step.uses ?? step.name),
+    name: watch.name,
+    if: watch.if,
+    needs: watch.needs,
+    'continue-on-error': watch['continue-on-error'],
+    'timeout-minutes': watch['timeout-minutes'],
+    permissions: watch.permissions,
+    env: watch.env,
+    steps: watch.steps.map((step) => ({ name: step.name, uses: step.uses })),
   }).toEqual({
     name: 'Watch the merge group',
     if: "${{ github.event_name == 'merge_group' }}",
@@ -2058,15 +2060,21 @@ test("watches the runs of a merge group alone, from a job that runs none of the 
     'continue-on-error': true,
     'timeout-minutes': 130,
     permissions: { actions: 'write', contents: 'read' },
-    steps: ["Call off the group's runs once its branch is gone"],
+    env: {
+      GH_TOKEN: '${{ github.token }}',
+      WATCH_JOB: 'Watch the merge group',
+      WATCH_MINUTES: '125',
+    },
+    steps: [
+      {
+        name: "Call off the group's runs once its branch is gone",
+        uses: undefined,
+      },
+    ],
   })
-  // The job leaves itself out of the jobs it asks about by the name the API gives it, its own, and asks for 125 minutes,
-  // past the 120 the queue waits for a check of a group and inside the job's 130
-  expect(watch?.env?.WATCH_JOB).toBe('Watch the merge group')
-  expect(watch?.env?.WATCH_MINUTES).toBe('125')
   expect(jobsThatWriteToActions).toEqual(['e2e.yml: watch'])
   // The Report job, which the branch rule requires, never waits for the watch
-  expect(readWorkflow('e2e.yml').jobs.report?.needs).not.toContain('watch')
+  expect(jobOf('e2e.yml', 'report').needs).not.toContain('watch')
 })
 
 test("keeps a merge group's runs going while the group's branch stands, and asks again each minute (#727)", () => {
