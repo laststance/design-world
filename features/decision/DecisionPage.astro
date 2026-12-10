@@ -9,11 +9,15 @@
  *
  * A decision's file wraps its article in this tag, and nothing else about the decision is typed in the page itself.
  * The decision route (`pages/decisions/[slug].astro`) renders the file's body with it, in the frame of the whole
- * width; it finds its decision by the page's own address. The contents list the article's sections as they were
- * rendered ({@link decisionContents}). The page's Markdown copy comes from the tag's serializer,
- * {@link decisionPageMarkdown}. The parts the page shares with an entry page (the page's actions, the first screen,
- * the closing sections) each stand in a block that carries the entry page's root, `data-entry-page`, which their
- * styles hang from; the article stands outside those blocks, so that it reads as any article Blume renders.
+ * width, and so does the layout route (`pages/decisions/[slug]/[variant].astro`) for each later layout of a page
+ * decision; the tag finds its decision and the layout by the page's own address ({@link decisionLayoutPageAt}), so one
+ * page's code serves every address. The reading part is set in the page's layout ({@link readingOf}): the contents
+ * beside the article, which list its sections as they were rendered, or the article with its sections folded and no
+ * contents. A page decision shows the switch between its layouts above its article, a pill for each. The page's
+ * Markdown copy comes from the tag's serializer, {@link decisionPageMarkdown}. The parts the page shares with an entry
+ * page (the page's actions, the first screen, the closing sections) each stand in a block that carries the entry
+ * page's root, `data-entry-page`, which their styles hang from; the article stands outside those blocks, so that it
+ * reads as any article Blume renders.
  *
  * @example
  * ```mdx
@@ -38,7 +42,8 @@ import EntrySources from '../entry/EntrySources.astro'
 import ProseRuns from '../entry/ProseRuns.astro'
 import PageActionsRow from '../page-actions/PageActionsRow.astro'
 import '../page-opening/page-opening.css'
-import { decisionContents } from './article-sections.ts'
+import { LAYOUT_SWITCH_ID } from './article-layouts.ts'
+import { readingOf } from './article-sections.ts'
 import './decision-page.css'
 import { decisionPageView } from './decision-view.ts'
 
@@ -48,8 +53,7 @@ const view = decisionPageView(
   blumeData.config.site,
 )
 const { decision } = view
-const articleHtml = await Astro.slots.render('default')
-const contents = decisionContents(articleHtml)
+const reading = readingOf(view.layout, await Astro.slots.render('default'))
 ---
 
 <div class="decision-page" data-decision-page>
@@ -96,24 +100,50 @@ const contents = decisionContents(articleHtml)
     <EntryFirstScreen styles={view.firstScreenStyles} view={view.firstScreen} />
   </div>
 
-  <div class="decision-reading">
-    <nav
-      aria-labelledby="decision-contents-title"
-      class="decision-contents not-prose"
-    >
-      <p class="decision-contents-title" id="decision-contents-title">
-        On this page
-      </p>
-      <ol>
-        {contents.map((section) => (
-          <li>
-            <a href={`#${section.id}`} set:html={section.titleHtml} />
-          </li>
-        ))}
-      </ol>
-    </nav>
+  <div class="decision-reading" data-article-layout={view.layout}>
+    {reading.contents.length > 0 && (
+      <nav
+        aria-labelledby="decision-contents-title"
+        class="decision-contents not-prose"
+      >
+        <p class="decision-contents-title" id="decision-contents-title">
+          On this page
+        </p>
+        <ol>
+          {reading.contents.map((section) => (
+            <li>
+              <a href={`#${section.id}`} set:html={section.titleHtml} />
+            </li>
+          ))}
+        </ol>
+      </nav>
+    )}
     <div class="decision-main">
-      <div class="decision-article" set:html={articleHtml} />
+      {view.layoutLinks.length > 0 && (
+        <nav
+          aria-labelledby="article-layout-title"
+          class="decision-layouts not-prose"
+          id={LAYOUT_SWITCH_ID}
+        >
+          <p class="decision-layouts-title" id="article-layout-title">
+            Layout of this article
+          </p>
+          <ul>
+            {view.layoutLinks.map((link) => (
+              <li>
+                <a
+                  aria-current={link.ariaCurrent}
+                  class="pill"
+                  href={link.address}
+                >
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
+      <div class="decision-article" set:html={reading.articleHtml} />
 
       <div class="entry-page not-prose" data-entry-page>
         <EntrySources section={view.sourceSection} />

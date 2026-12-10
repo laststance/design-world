@@ -13,10 +13,13 @@ import type { Catalog, Decision } from '../../lib/catalog.ts'
 import { markdownLink } from '../../lib/markdown.ts'
 import { siteUrlFrom } from '../../lib/site.ts'
 
+import { layoutsOf } from './article-layouts.ts'
+
 /**
  * Writes a decision as Markdown for the page's copy: the decision in one sentence, its question, each variant with
- * when to choose it, its address on its entry's page and its JSON file, then the article as it is written, the
- * sources with what to look for in each, what each entry the variants belong to is used for, and the checks.
+ * when to choose it, its address on its entry's page, its JSON file and, for a page decision, the address of the
+ * article set in its layout, then the article as it is written, the sources with what to look for in each, what each
+ * entry the variants belong to is used for, and the checks.
  *
  * {@link decisionPageMarkdown} calls it while Blume writes a decision's Markdown copy.
  *
@@ -38,15 +41,27 @@ export function decisionMarkdown(
   article: string,
   siteUrl?: string,
 ): string {
+  const layoutAddressOf = new Map(
+    layoutsOf(decision).map(({ variantId, address }) => [variantId, address]),
+  )
   const variantBlocks = comparedVariantsOf(catalog, decision).flatMap(
-    ({ variant, entry, chooseWhen }) => [
-      `### ${variant.title}`,
-      [
-        `Choose when: ${chooseWhen}`,
-        `Address: ${absoluteAddress(entryOnVariantAddress(entry, variant.id), siteUrl)}`,
-        `Data: ${absoluteAddress(variantDataAddress(variant.id), siteUrl)}`,
-      ].join('\n\n'),
-    ],
+    ({ variant, entry, chooseWhen }) => {
+      const layoutAddress = layoutAddressOf.get(variant.id)
+      return [
+        `### ${variant.title}`,
+        [
+          `Choose when: ${chooseWhen}`,
+          `Address: ${absoluteAddress(entryOnVariantAddress(entry, variant.id), siteUrl)}`,
+          `Data: ${absoluteAddress(variantDataAddress(variant.id), siteUrl)}`,
+          // A page decision sets this article in each variant's layout, each at an address of its own
+          ...(layoutAddress === undefined
+            ? []
+            : [
+                `Layout of this article: ${absoluteAddress(layoutAddress, siteUrl)}`,
+              ]),
+        ].join('\n\n'),
+      ]
+    },
   )
   const sourceItems = decision.read.map(
     (source) =>

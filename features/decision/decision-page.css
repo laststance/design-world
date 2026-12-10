@@ -6,7 +6,7 @@
 
 /* The resets come first; each class rule below has the same weight and so wins by coming later. */
 .decision-page[data-decision-page]
-  :where(.decision-choose, .decision-contents)
+  :where(.decision-choose, .decision-contents, .decision-layouts)
   :where(h1, h2, p, ul, ol, table) {
   margin: 0;
 }
@@ -170,4 +170,149 @@
     /* A link of one short word ("Read", "Check") is as wide as it is high */
     min-width: 44px;
   }
+}
+
+/* The switch between a page decision's layouts (DESIGN.md, "The decision page"): above the article, a label and a pill
+   for each layout, dark pills both (the page's one white control is no part of it). The pill of the page on screen is
+   lighter and underlined, never told by its colour alone, and under a hovering pointer it still answers, as a pressed
+   filter pill does. The pills are the theme's, which gives them a press, a focus mark, 44px on a touch screen and their
+   motion under `prefers-reduced-motion: no-preference`; these rules carry the root to outrank Blume's article links. */
+[data-decision-page] .decision-layouts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8) var(--space-16);
+  margin-bottom: var(--space-40);
+}
+
+[data-decision-page] .decision-layouts-title {
+  color: var(--fg-2);
+  font-size: var(--type-ui);
+  line-height: 1.5;
+}
+
+.decision-page[data-decision-page] .decision-layouts ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  padding: 0;
+  list-style: none;
+}
+
+.decision-page[data-decision-page] .decision-layouts li {
+  margin: 0;
+  padding: 0;
+}
+
+.decision-page[data-decision-page] .decision-layouts a.pill {
+  color: var(--fg);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.decision-page[data-decision-page]
+  .decision-layouts
+  a.pill[aria-current='page'] {
+  background: var(--line-2);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-decoration-skip-ink: none;
+  text-underline-offset: 6px;
+}
+
+@media (hover: hover) {
+  .decision-page[data-decision-page]
+    .decision-layouts
+    a.pill[aria-current='page']:hover {
+    background: color-mix(in srgb, var(--line-2) 82%, var(--fg));
+  }
+}
+
+/* The folded layout: one column of text in the middle, no contents beside it. */
+@media (min-width: 64rem) {
+  [data-decision-page]
+    .decision-reading[data-article-layout='sections-folded'] {
+    grid-template-columns: minmax(0, 760px);
+  }
+}
+
+/* A folded section: its heading is the summary's one line, with a chevron at its end that turns down while the section
+   is open, under a hairline; its text, when open, stands under the heading at the measure. The heading keeps the
+   article's second-level step. */
+[data-decision-page] .decision-article .decision-fold {
+  margin: 0;
+  border-bottom: 1px solid var(--line);
+}
+
+[data-decision-page] .decision-article .decision-fold:first-of-type {
+  margin-top: var(--space-32);
+  border-top: 1px solid var(--line);
+}
+
+[data-decision-page] .decision-article .decision-fold > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-16);
+  min-height: 44px;
+  padding: var(--space-16) 0;
+  list-style: none;
+  cursor: pointer;
+}
+
+[data-decision-page]
+  .decision-article
+  .decision-fold
+  > summary::-webkit-details-marker {
+  display: none;
+}
+
+.decision-page[data-decision-page]
+  .decision-article
+  .decision-fold
+  > summary
+  > h2 {
+  margin: 0;
+  color: var(--fg);
+}
+
+/* The chevron: two sides of a square, a quarter turned to point right while the section is closed and down while open. */
+[data-decision-page] .decision-article .decision-fold > summary::after {
+  flex-shrink: 0;
+  width: 10px;
+  height: 10px;
+  margin-inline-end: var(--space-8);
+  border-right: 2px solid var(--fg-2);
+  border-bottom: 2px solid var(--fg-2);
+  rotate: -45deg;
+  content: '';
+}
+
+[data-decision-page] .decision-article .decision-fold[open] > summary::after {
+  rotate: 45deg;
+}
+
+@media (hover: hover) {
+  [data-decision-page] .decision-article .decision-fold > summary:hover::after {
+    border-color: var(--fg);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-decision-page] .decision-article .decision-fold > summary::after {
+    transition:
+      rotate var(--dur-hint) var(--ease-out),
+      border-color var(--dur-hint) ease-out;
+  }
+}
+
+[data-decision-page]
+  .decision-article
+  .decision-fold
+  > :where(p, ul, ol, h3, blockquote) {
+  max-width: var(--measure);
+}
+
+[data-decision-page] .decision-article .decision-fold > :last-child {
+  margin-bottom: var(--space-24);
 }

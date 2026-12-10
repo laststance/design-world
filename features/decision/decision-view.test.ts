@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 
-import { buildCatalog } from '../../lib/catalog.ts'
+import { buildCatalog, loadCatalog } from '../../lib/catalog.ts'
 import type { ContentFile, VariantFile } from '../../lib/catalog.ts'
 
 import { decisionPageView } from './decision-view.ts'
@@ -361,6 +361,29 @@ test('"Report a problem" on a decision page opens a new issue that names the pag
     'https://github.com/laststance/design-world/issues/new?title=Problem%20on%20A%20drawer%20over%20the%20page%20or%20beside%20it%3F&body=Page%3A%20%2Fdecisions%2Fdrawer-over-or-beside%0A%0AWhat%20is%20wrong%3A%0A',
     'https://github.com/laststance/design-world/issues/new?title=Problem%20on%20A%20drawer%20over%20the%20page%20or%20beside%20it%3F&body=Page%3A%20https%3A%2F%2Fdesign-world.example%2Fdecisions%2Fdrawer-over-or-beside%0A%0AWhat%20is%20wrong%3A%0A',
   ])
+})
+
+test('the page decision’s folded layout is the decision’s page again, with its sections folded, the switch to both layouts and "Report a problem" naming the layout’s own address', () => {
+  // Arrange
+  const address =
+    '/decisions/contents-beside-or-sections-folded/accordion--help-list'
+
+  // Act
+  const view = decisionPageView(loadCatalog(), address, null)
+
+  // Assert
+  expect(view.decision.id).toBe('contents-beside-or-sections-folded')
+  expect(view.layout).toBe('sections-folded')
+  expect(
+    view.layoutLinks.map((link) => [link.label, link.ariaCurrent]),
+  ).toEqual([
+    ['Scrollspy', undefined],
+    ['Accordion', 'page'],
+  ])
+  expect(view.facts).toEqual(['2 variants', '5 sources', '5 checks'])
+  expect(view.reportProblemAddress).toBe(
+    'https://github.com/laststance/design-world/issues/new?title=Problem%20on%20A%20long%20article%3A%20contents%20beside%20it%2C%20or%20its%20sections%20folded%3F&body=Page%3A%20%2Fdecisions%2Fcontents-beside-or-sections-folded%2Faccordion--help-list%0A%0AWhat%20is%20wrong%3A%0A',
+  )
 })
 
 test('the decision’s tag refuses a page that is no decision’s, naming the page and where the tag belongs', () => {

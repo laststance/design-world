@@ -2,7 +2,6 @@ import {
   absoluteAddress,
   comparedEntriesOf,
   comparedVariantsOf,
-  decisionAtAddress,
 } from '../../lib/catalog.ts'
 import type { Catalog, Decision } from '../../lib/catalog.ts'
 import { countWords } from '../../lib/count-words.ts'
@@ -13,6 +12,9 @@ import {
   firstScreenStyles,
 } from '../entry/stage/first-screen-view.ts'
 import type { FirstScreenView } from '../entry/stage/first-screen-view.ts'
+
+import { decisionLayoutPageAt } from './article-layouts.ts'
+import type { DecisionLayoutPage } from './article-layouts.ts'
 
 /** One row of the table above the stage: a variant, and the condition that favours it. */
 interface ChooseRow {
@@ -34,6 +36,10 @@ interface DecisionUsedForRow {
 /** Everything a decision page shows, worked out before it renders. */
 interface DecisionPageView {
   readonly decision: Decision
+  /** How the page sets its article: the contents beside it, or its sections folded. */
+  readonly layout: DecisionLayoutPage['layout']
+  /** The switch between a page decision's layouts, a link to each; none for a decision with one layout. */
+  readonly layoutLinks: DecisionLayoutPage['layoutLinks']
   /** How much there is to compare, read and check, each in words ("2 variants"). */
   readonly facts: readonly string[]
   /** The table above the stage: each variant with when to choose it, in the decision's order. */
@@ -76,13 +82,14 @@ export function decisionPageView(
   pageAddress: string,
   siteUrl: string | null,
 ): DecisionPageView {
-  const decision = decisionAtAddress(catalog, pageAddress)
-  // The tag belongs on a decision's page only
-  if (!decision) {
+  const page = decisionLayoutPageAt(catalog, pageAddress)
+  // The tag belongs on a decision's page only, at its own address or at one of its layouts'
+  if (!page) {
     throw new Error(
       `<DecisionPage> is on ${pageAddress}, which is no decision's page. It belongs in the files under content/decisions/ with type: decision.`,
     )
   }
+  const { decision } = page
   const compared = comparedVariantsOf(catalog, decision)
   const usedForEntries = comparedEntriesOf(catalog, decision)
   const firstScreen = firstScreenOf({
@@ -97,6 +104,8 @@ export function decisionPageView(
   const checkCount = countWords(decision.checks.length, 'check', 'checks')
   return {
     decision,
+    layout: page.layout,
+    layoutLinks: page.layoutLinks,
     facts: [
       countWords(compared.length, 'variant', 'variants'),
       sourceCount,
@@ -124,7 +133,7 @@ export function decisionPageView(
     usedForCount: countWords(usedForEntries.length, 'entry', 'entries'),
     reportProblemAddress: reportProblemAddress({
       title: decision.title,
-      address: absoluteAddress(decision.address, siteUrl),
+      address: absoluteAddress(page.address, siteUrl),
     }),
   }
 }

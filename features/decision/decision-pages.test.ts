@@ -1,9 +1,9 @@
 import { expect, test } from 'vitest'
 
-import { buildCatalog } from '../../lib/catalog.ts'
+import { buildCatalog, loadCatalog, shownDecisions } from '../../lib/catalog.ts'
 import type { ContentFile, VariantFile } from '../../lib/catalog.ts'
 
-import { decisionPagePaths } from './decision-pages.ts'
+import { decisionLayoutPagePaths, decisionPagePaths } from './decision-pages.ts'
 
 /** What Drawer is used for, as its file writes it. */
 const DRAWER_USED_FOR =
@@ -197,4 +197,36 @@ test('the route stops the build when Blume has no page at a shown decision’s a
   expect(list).toThrow(
     'The catalog has the decision content/decisions/drawer-over-or-beside.mdx, but Blume has no page at /decisions/drawer-over-or-beside: the catalog and Blume disagree on what the site holds.',
   )
+})
+
+test('the layout route has one page for the folded layout of the page decision, at its own address, with the decision’s title, its sentence and the content entry the decision’s page renders', () => {
+  // Arrange
+  const catalog = loadCatalog()
+  const routes = shownDecisions(catalog).map((decision) => ({
+    path: decision.address,
+    entryId: `decisions/${decision.id}.mdx`,
+  }))
+
+  // Act
+  const paths = decisionLayoutPagePaths(catalog, routes)
+
+  // Assert
+  expect(paths).toEqual([
+    {
+      params: {
+        slug: 'contents-beside-or-sections-folded',
+        variant: 'accordion--help-list',
+      },
+      props: {
+        page: {
+          title: 'A long article: contents beside it, or its sections folded?',
+          description:
+            'Contents beside a long article keep every part of it in sight and in reach, and folded sections keep the page short for a reader who needs one part, so the choice follows how much of the article a reader needs.',
+          address:
+            '/decisions/contents-beside-or-sections-folded/accordion--help-list',
+          entryId: 'decisions/contents-beside-or-sections-folded.mdx',
+        },
+      },
+    },
+  ])
 })

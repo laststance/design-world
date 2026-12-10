@@ -1,0 +1,46 @@
+---
+/**
+ * The layout route: a page decision's article set in another layout, at `/decisions/<slug>/<variant>`, the id of the
+ * variant whose layout it is after the decision's address. It is the decision's page again, the same content entry
+ * rendered through its own tag ({@link DecisionPage}), which finds the decision and the layout by the page's address;
+ * which decisions have layouts, and which, is the table of `features/decision/article-layouts.ts`.
+ *
+ * The page asks a search engine not to list it (`isListed={false}`): the decision's own address is the one to list,
+ * and a route with parameters is in no sitemap, search record or line of `llms.txt`, which Blume writes from the
+ * content and from the static routes alone. Astro builds one page per path that `getStaticPaths` lists.
+ *
+ * @example
+ * ```text
+ * /decisions/contents-beside-or-sections-folded/accordion--help-list
+ * ```
+ */
+import BlumePage from 'blume/components/BlumePage.astro'
+
+import SiteLayout from '../../../components/SiteLayout.astro'
+import DecisionPage from '../../../features/decision/DecisionPage.astro'
+import { decisionLayoutPagePaths } from '../../../features/decision/decision-pages.ts'
+import type { DecisionPageProps } from '../../../features/decision/decision-pages.ts'
+import { blumeData } from '../../../lib/blume-data.ts'
+import { loadCatalog } from '../../../lib/catalog.ts'
+
+export function getStaticPaths() {
+  return decisionLayoutPagePaths(loadCatalog(), blumeData.routes)
+}
+
+interface Props {
+  /** The page's decision, as far as the page's frame needs it, at the layout's own address. */
+  page: DecisionPageProps
+}
+
+const { page } = Astro.props
+---
+
+<SiteLayout
+  description={page.description}
+  frame="whole-width"
+  isListed={false}
+  route={page.address}
+  title={page.title}
+>
+  <BlumePage components={{ DecisionPage }} id={page.entryId} />
+</SiteLayout>

@@ -567,6 +567,19 @@ the measure; its tables, whose words stand in columns, at the column's width, th
 read), then the entry page's sections: Read and Used for (each entry the variants belong to, once, with its name,
 which leads to the entry, and what it is used for).
 
+A page decision is a decision whose own page is its specimen (`PAGE_DECISIONS` of `features/decision/article-layouts.ts`,
+the one table that names one): it sets its article in one layout for each variant it compares. Its own address shows
+the first layout, the contents beside the article as above; each other layout stands at `/decisions/<slug>/<variant
+id>` (`pages/decisions/[slug]/[variant].astro`), the same page with its reading part set another way, which asks a
+search engine not to list it, so that no sitemap, search record or line of `llms.txt` names it; the decision's Markdown
+copy names each layout's address under its variant. The folded layout has no contents: the text is one column 760px
+wide in the middle, and each second-level section is a native disclosure, closed, whose summary holds the section's
+heading at its step with a chevron at its end that points right while the section is closed and down while it is open,
+a hairline under each. Above the article of either layout stands the switch: "Layout of this article" (14px, the second
+grey) and a dark pill for each layout, named by the entry its variant belongs to. The pill of the page on screen is
+`aria-current="page"`, lighter (`--line-2`) and underlined, never told by its colour alone; each pill leads to its
+layout's address with the fragment `#article-layout`, so that the next page opens on the switch.
+
 ## The Galleries page and a pick page
 
 - The Galleries page (`/galleries`) is a documentation page in the frame beside the page tree, as the Atlas index is: the
