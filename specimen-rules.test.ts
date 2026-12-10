@@ -1391,3 +1391,170 @@ test("the scan of <details> popups names the HUD panel's empty settings toggle a
   ])
   expect(foundInside).toEqual([])
 })
+
+/**
+ * A Tailwind utility that draws a box's ring for any focus inside it: an outline or a ring under `focus-within:` (or a
+ * variant that ends in it, `has-focus-within:`). A focus that a script hands to a control inside after a press of a
+ * mouse or a finger then rings the box as a key does: the two selects' Period label drew the white ring after a tap on
+ * Clear (`pr631-wd-101`). The box's ring follows the keyboard's focus inside it, `has-focus-visible:` (`DESIGN.md`, "A
+ * focus that a script hands on says whose it is"). A utility that takes the ring away (`outline-none`, `ring-0`) draws
+ * none, and the same state written as a selector of a group (`[.group:focus-within_&]:`) is left to its own rule.
+ */
+const FOCUS_WITHIN_RING_UTILITY =
+  /(?<![\w:[])(?:[\w-]+-)?focus-within:(?:[\w-]+:)*(?:\[(?:outline|box-shadow)|(?:outline|ring)(?!-(?:none|hidden|0)(?![\w-])))[^\s'"`]*/gu
+
+/** The properties of a static specimen's style that draw a ring round a box. */
+const RING_PROPERTY = /^(?:outline|outline-style|outline-width|box-shadow)$/u
+
+/** A value of a ring property that draws nothing. */
+const NO_RING_VALUE = /^(?:none|0|0px|hidden)$/u
+
+/**
+ * Splits a selector list at its commas, leaving the commas inside brackets (`:is(.a, .b)`) where they are.
+ *
+ * @param list - A rule's selector list.
+ * @returns Each selector, trimmed.
+ *
+ * @example
+ * ```ts
+ * selectorsOf('.a:is(.b, .c), .d') // => ['.a:is(.b, .c)', '.d']
+ * ```
+ */
+function selectorsOf(list: string): string[] {
+  const selectors: string[] = []
+  let depth = 0
+  let start = 0
+  // Each character, counting the brackets it stands in
+  for (let index = 0; index < list.length; index += 1) {
+    const character = list.charAt(index)
+    depth += character === '(' ? 1 : 0
+    depth -= character === ')' ? 1 : 0
+    // A comma outside every bracket ends a selector
+    if (character === ',' && depth === 0) {
+      selectors.push(list.slice(start, index).trim())
+      start = index + 1
+    }
+  }
+  return [...selectors, list.slice(start).trim()]
+}
+
+/**
+ * Gives the compound of a selector that names the element the rule styles: the part after its last combinator (a
+ * space, `>`, `+` or `~`) outside every bracket.
+ *
+ * @param selector - One selector.
+ * @returns Its last compound.
+ *
+ * @example
+ * ```ts
+ * lastCompoundOf('.sp .field:focus-within .lbl') // => '.lbl'
+ * lastCompoundOf('.sp .ig:has(> input)') // => '.ig:has(> input)'
+ * ```
+ */
+function lastCompoundOf(selector: string): string {
+  let depth = 0
+  let start = 0
+  // Each character, counting the brackets it stands in
+  for (let index = 0; index < selector.length; index += 1) {
+    const character = selector.charAt(index)
+    depth += character === '(' ? 1 : 0
+    depth -= character === ')' ? 1 : 0
+    // A combinator outside every bracket starts a new compound
+    if (depth === 0 && /[\s>+~]/u.test(character)) {
+      start = index + 1
+    }
+  }
+  return selector.slice(start)
+}
+
+/**
+ * Names what draws a box's ring for any focus inside it, in a specimen file: each such Tailwind utility
+ * ({@link FOCUS_WITHIN_RING_UTILITY}), and each rule of a static specimen's style whose element is the one with
+ * `:focus-within` and that draws an outline or a shadow.
+ *
+ * @param text - One specimen file's text.
+ * @param file - The file's path, which each finding names.
+ * @returns One line for each utility and each selector found.
+ *
+ * @example
+ * ```ts
+ * focusWithinRingsIn("'rounded focus-within:outline-2'", 'specimens/a/A.tsx') // => ['specimens/a/A.tsx: focus-within:outline-2']
+ * ```
+ */
+function focusWithinRingsIn(text: string, file: string): Findings {
+  const utilities = [...text.matchAll(FOCUS_WITHIN_RING_UTILITY)].map(
+    ([utility]) => `${file}: ${utility}`,
+  )
+  // Only a static specimen's file holds a style block
+  const rules = file.endsWith('.html')
+    ? readStaticSpecimen(file, text).rules
+    : []
+  const selectors = rules
+    .filter(({ declarations }) =>
+      declarations.some(
+        ({ property, value }) =>
+          RING_PROPERTY.test(property) && !NO_RING_VALUE.test(value),
+      ),
+    )
+    .flatMap(({ selector }) => selectorsOf(selector))
+    .filter((selector) => lastCompoundOf(selector).includes(':focus-within'))
+    .map((selector) => `${file}: ${selector}`)
+  return [...utilities, ...selectors]
+}
+
+test('no specimen draws the ring of a label or a box for any focus inside it, so that a press that hands the focus to a control inside draws no keyboard ring there', () => {
+  // Arrange
+  const sources = projectFiles().filter(
+    (file) => SPECIMEN_CLASS_SOURCE.test(file) && !TEST_FILE.test(file),
+  )
+
+  // Act
+  const found = sources.flatMap((file) =>
+    focusWithinRingsIn(readFileSync(file, 'utf8'), file),
+  )
+
+  // Assert
+  // A scan that read no source would pass on nothing
+  expect(sources.length).toBeGreaterThan(1000)
+  expect(found).toEqual([])
+})
+
+test("the scan of focus-within rings names the two selects' old label, a variant that ends in focus-within and a static box ringed for any focus inside, and passes the ring under has-focus-visible, a ring taken away, a group's selector and a colour that a field's label takes", () => {
+  // Arrange
+  const oldLabel =
+    "'inline-flex h-11 rounded-md ring-1 ring-white/20 ring-inset focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-white has-focus-within:ring-2'"
+  const right =
+    "'inline-flex h-11 has-focus-visible:outline-2 has-focus-visible:outline-white focus-within:outline-none [.group:focus-within_&]:opacity-100 focus-within:bg-white/5'"
+  const staticWrong =
+    '<div class="ig"><input aria-label="Deposit"></div><style>.sp .ig:focus-within, .sp .ig.is-focus { outline: 3px solid #7cb7ff; }</style>'
+  const staticRight =
+    '<div class="ig"><input aria-label="Deposit"></div><style>.sp .ig:has(:focus-visible) { outline: 3px solid #7cb7ff; } .sp .field:focus-within .lbl { outline: 2px solid #fff; } .sp .ig:focus-within { border-color: #7cb7ff; outline: none; }</style>'
+
+  // Act
+  const foundInOldLabel = focusWithinRingsIn(
+    oldLabel,
+    'specimens/wrong/filter-class-names.ts',
+  )
+  const foundInRight = focusWithinRingsIn(right, 'specimens/right/Right.tsx')
+  const foundInStaticWrong = focusWithinRingsIn(
+    staticWrong,
+    'specimens/wrong/addons.html',
+  )
+  const foundInStaticRight = focusWithinRingsIn(
+    staticRight,
+    'specimens/right/addons.html',
+  )
+
+  // Assert
+  expect(foundInOldLabel).toEqual([
+    'specimens/wrong/filter-class-names.ts: focus-within:outline-2',
+    'specimens/wrong/filter-class-names.ts: focus-within:outline-offset-2',
+    'specimens/wrong/filter-class-names.ts: focus-within:outline-white',
+    'specimens/wrong/filter-class-names.ts: has-focus-within:ring-2',
+  ])
+  expect(foundInRight).toEqual([])
+  expect(foundInStaticWrong).toEqual([
+    'specimens/wrong/addons.html: .sp .ig:focus-within',
+  ])
+  expect(foundInStaticRight).toEqual([])
+})

@@ -57,9 +57,12 @@ export const HELD_CHIP_CLASS =
 export const REMOVE_BUTTON_CLASS =
   'relative inline-flex size-6 shrink-0 items-center justify-center rounded-full text-neutral-300 after:absolute after:-inset-2.5 after:content-[""] hover:bg-white/15 hover:text-white active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'
 
-/** The field that holds the input chips and the text box: it shows the keyboard's place while the text box has it. */
+/**
+ * The field that holds the input chips and the text box: it shows the keyboard's place while what is inside has the
+ * keyboard's focus (`:has(:focus-visible)`), never for a focus that a press gave a chip's remove button.
+ */
 export const FIELD_CLASS =
-  'flex min-h-11 flex-wrap items-center gap-2 rounded-lg border border-white/20 bg-neutral-950 p-2 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-white'
+  'flex min-h-11 flex-wrap items-center gap-2 rounded-lg border border-white/20 bg-neutral-950 p-2 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-white'
 
 /** The text box inside the field: no edge of its own, so the field is the one box a reader sees. */
 export const FIELD_INPUT_CLASS =

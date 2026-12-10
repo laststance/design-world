@@ -1,4 +1,5 @@
 import { revealKeyboardFocus } from './focus-reveal.ts'
+import { handFocus } from './shared/hand-focus.ts'
 
 /**
  * A popover that closes on its own: on Escape, on a press outside it, and on a pick. A `manual` popover only holds a
@@ -75,7 +76,7 @@ function isFocusLost(focused: Element | null, popover: HTMLElement): boolean {
 /**
  * Gives a popover of a static specimen the focus rule of every popup (`DESIGN.md`, "A popup that a press outside closes
  * gives the focus back to its button, unless the press chose a control"): when it closes, the focus goes back to its
- * button and the keyboard's ring is in the window.
+ * button, with the keyboard's ring in the window after a key and no ring after a press ({@link handFocus}).
  *
  * It exists because the browser leaves the focus where the closing found it. A press outside a popover (the HUD panel's
  * settings card, a press on its note) dismisses it and leaves the focus on the page body, and so does a press that a
@@ -158,7 +159,7 @@ export function returnFocusFromPopovers(view: Window): () => void {
       isFocusLost(view.document.activeElement, popover) &&
       !hasChosenControl
     ) {
-      button.focus({ preventScroll: true })
+      handFocus(button, { preventScroll: true })
     }
     // A keyboard's focus on the button shows its ring in the window
     if (view.document.activeElement === button) {

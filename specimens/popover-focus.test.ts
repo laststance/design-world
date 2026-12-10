@@ -87,6 +87,46 @@ test('gives the focus back to the settings button when a press on the note outsi
   expect(document.activeElement).toBe(settings)
 })
 
+test('gives the focus back to the settings button with no keyboard ring when a press outside folds the card', () => {
+  // Arrange
+  const { note, settings, card } = barWithCard('auto')
+  settings.click()
+  toggle(card, 'open')
+  settings.blur()
+  const focusOfSettings = vi.spyOn(settings, 'focus')
+
+  // Act
+  pressDown(note)
+  toggle(card, 'closed')
+
+  // Assert
+  expect(focusOfSettings).toHaveBeenCalledWith({
+    preventScroll: true,
+    focusVisible: false,
+  })
+})
+
+test('gives the focus back to the settings button with the keyboard ring when Escape from inside folds the card', () => {
+  // Arrange
+  const { settings, card, cardSwitch } = barWithCard('auto')
+  settings.click()
+  toggle(card, 'open')
+  cardSwitch.focus()
+  const focusOfSettings = vi.spyOn(settings, 'focus')
+
+  // Act
+  cardSwitch.dispatchEvent(
+    new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+  )
+  toggle(card, 'closed')
+
+  // Assert
+  expect(focusOfSettings).toHaveBeenCalledWith({
+    preventScroll: true,
+    focusVisible: true,
+  })
+})
+
 test('gives the focus back to the settings button when a press on a switch in the card had it and the card then folded', () => {
   // Arrange
   const { settings, card, cardSwitch } = barWithCard('auto')

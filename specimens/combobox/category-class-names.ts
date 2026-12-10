@@ -27,7 +27,7 @@ export const JOURNAL_BAR_CLASS = 'flex flex-wrap items-center gap-3'
 
 /** The trigger of the picker and the field of the combobox: 44 px tall, with a visible ring for the keyboard. */
 export const CATEGORY_FIELD_CLASS =
-  'inline-flex h-11 min-w-0 items-center gap-2 rounded-md bg-neutral-950 px-3 text-sm text-neutral-50 ring-1 ring-white/20 ring-inset hover:ring-white/50 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-white data-popup-open:ring-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-shadow motion-safe:duration-150'
+  'inline-flex h-11 min-w-0 items-center gap-2 rounded-md bg-neutral-950 px-3 text-sm text-neutral-50 ring-1 ring-white/20 ring-inset hover:ring-white/50 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-white data-popup-open:ring-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-shadow motion-safe:duration-150'
 
 /** The text field inside the combobox: it takes the room the dot and the chevron leave. */
 export const COMBOBOX_INPUT_CLASS =

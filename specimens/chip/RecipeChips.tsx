@@ -1,8 +1,10 @@
 import { useReducer, useRef, useState } from 'react'
 import type { FormEvent, KeyboardEvent, ReactElement } from 'react'
+import { flushSync } from 'react-dom'
 
 import { AppScreen } from '../shared/AppScreen.tsx'
 import { changeAndFocusInPlace } from '../shared/focus-in-place.ts'
+import { handFocus } from '../shared/hand-focus.ts'
 import { listSlotsOf, slotIndexOf } from '../shared/held-rooms.ts'
 import {
   STATUS_LABEL_CLASS,
@@ -53,6 +55,7 @@ export default function RecipeChips(): ReactElement {
   const [draft, setDraft] = useState('')
   const inputRef = useRef<HTMLInputElement>(null)
   const actionsRef = useRef<HTMLDivElement>(null)
+  const filtersRef = useRef<HTMLDivElement>(null)
   const { rooms, holdRoom, boxProps } = useHeldRooms()
   const dishes = dishesFor(state.filters)
   const suggestions = suggestionsFor(state.ingredients)
@@ -88,6 +91,7 @@ export default function RecipeChips(): ReactElement {
         <div
           aria-labelledby="filters-heading"
           className="flex flex-wrap items-center gap-2 [&>*]:basis-[calc((470px_-_100%)*999)] [&>*]:min-w-max [&>*]:shrink"
+          ref={filtersRef}
           role="group"
         >
           {FILTER_CHOICES.map((choice, index) => (
@@ -104,7 +108,12 @@ export default function RecipeChips(): ReactElement {
           {state.filters.length > 0 ? (
             <ActionChip
               onPress={() => {
-                dispatch({ type: 'clear' })
+                flushSync(() => {
+                  dispatch({ type: 'clear' })
+                })
+                // Clear filters goes with the filters it clears: the first filter chip takes the focus, never the page
+                // body, with the keyboard's ring only after a key (issue #626)
+                handFocus(filtersRef.current?.querySelector('button'))
               }}
             >
               Clear filters

@@ -11,9 +11,10 @@ import {
 } from './frame-bridge.ts'
 
 /**
- * A stand-in for the stage's window: it records what the specimen page posts to it, says whether focus is on the page
- * that frames the specimen, and holds the page in its frame, open, which the page finds as its own frame element (as
- * it does in a page of its own origin) until the test is over.
+ * A stand-in for the stage's window: it records what the specimen page posts to it, has a document of its own where
+ * the reader's inputs land and which says whether focus is on the page that frames the specimen, and holds the page in
+ * its frame, open, which the page finds as its own frame element (as it does in a page of its own origin) until the
+ * test is over.
  *
  * @param isPageFocused - Whether the framing page has focus (`false`: another tab or application has it).
  * @returns The fake parent window, the messages it received with their target origins, and its frame.
@@ -24,15 +25,21 @@ function fakeStage(isPageFocused = true): {
   readonly frame: HTMLIFrameElement
 } {
   const posted: { message: unknown; targetOrigin: string }[] = []
+  // The framing page's own document, where the reader's press or key that enters the stage is made
+  const framingDocument = document.implementation.createHTMLDocument('stage')
+  Object.defineProperty(framingDocument, 'hasFocus', {
+    value: (): boolean => isPageFocused,
+  })
   const parentWindow: Window = Object.create(window, {
     postMessage: {
       value: (message: unknown, targetOrigin: string): void => {
         posted.push({ message, targetOrigin })
       },
     },
-    document: { value: { hasFocus: (): boolean => isPageFocused } },
+    document: { value: framingDocument },
   })
-  const frame = document.createElement('iframe')
+  // The frame belongs to the framing page's document, as a frame element does (it is not put in it: happy-dom would load it)
+  const frame = framingDocument.createElement('iframe')
   Object.defineProperty(window, 'frameElement', {
     configurable: true,
     value: frame,
@@ -397,6 +404,55 @@ test("moves focus to where the reader's work starts when the stage lets the read
   // Assert
   expect(document.activeElement?.textContent).toBe('Close')
 })
+
+// A press of the stage and a key on it, each with the ring the focus on entering should say
+for (const { input, focusVisible } of [
+  { input: 'press', focusVisible: false },
+  { input: 'key', focusVisible: true },
+] as const) {
+  test(`moves focus to where the work starts without scrolling and with ${focusVisible ? 'the keyboard ring' : 'no ring'} when a ${input} on the framing page entered the stage`, async () => {
+    // Arrange
+    const start = document.createElement('button')
+    start.type = 'button'
+    start.dataset.specimenStart = ''
+    start.textContent = 'Upgrade and pay'
+    document.body.replaceChildren(start)
+    const focusOfStart = vi.spyOn(start, 'focus')
+    const stage = fakeStage()
+    onTestFinished(
+      connectSpecimenFrame({
+        view: window,
+        parentWindow: stage.parentWindow,
+        variantId: 'choice-cards--billing-period-bar',
+        token: 'a1',
+      }),
+    )
+    stage.parentWindow.document.dispatchEvent(
+      input === 'press'
+        ? new Event('pointerdown')
+        : new KeyboardEvent('keydown', { key: 'Enter' }),
+    )
+
+    // Act
+    window.dispatchEvent(
+      new MessageEvent('message', {
+        data: specimenMessage(
+          'enter',
+          'choice-cards--billing-period-bar',
+          'a1',
+        ),
+        origin: window.location.origin,
+        source: stage.parentWindow,
+      }),
+    )
+
+    // Assert
+    expect(focusOfStart).toHaveBeenCalledWith({
+      preventScroll: true,
+      focusVisible,
+    })
+  })
+}
 
 test('ignores an enter from another window, another origin or with another token', async () => {
   // Arrange

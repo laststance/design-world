@@ -1,4 +1,5 @@
 import { revealKeyboardFocus } from './focus-reveal.ts'
+import { handFocus } from './shared/hand-focus.ts'
 
 /** What a press reaches and the focus can stand on: a button, a field, a summary. A label stands for its control. */
 const PRESSED_CONTROL = 'button, input, select, textarea, summary, label'
@@ -10,20 +11,31 @@ const FOCUSABLE =
 /** How long a control that leaves with a transition (a toast that fades) is waited for before the focus is judged, in ms. */
 const LONGEST_LEAVING_MS = 1000
 
+/** A press as the rule reads it: what the reader pressed, and the control that press acts on. */
+interface Press {
+  /** What the press landed on: a button, a field or a summary, or the label that draws a check box. */
+  readonly pressed: HTMLElement
+  /** The control the press acts on: the pressed control itself, or the check box of a pressed label. */
+  readonly control: HTMLElement
+}
+
 /**
- * Gives the control that a press acted on: the button, field or summary pressed, or the check box that a pressed label
- * draws (a static specimen's chip, cross or row: an input at no opacity inside the label).
+ * Reads a press: what it landed on (the button, field or summary pressed, or a label) and the control it acts on (the
+ * check box that a pressed label draws: a static specimen's chip, cross or row, an input at no opacity inside the label
+ * or named by its `for`).
  *
  * @param target - What the press landed on.
- * @returns The control, or none for a press on something that is no control (a link belongs to the fragment rule).
+ * @returns The press, or none for a press on something that is no control (a link belongs to the fragment rule).
  */
-function controlOfPress(target: EventTarget | null): HTMLElement | null {
+function pressOf(target: EventTarget | null): Press | null {
   const pressed =
     target instanceof Element ? target.closest(PRESSED_CONTROL) : null
   // A label is pressed for the control it draws
   const control =
     pressed instanceof HTMLLabelElement ? pressed.control : pressed
-  return control instanceof HTMLElement ? control : null
+  return pressed instanceof HTMLElement && control instanceof HTMLElement
+    ? { pressed, control }
+    : null
 }
 
 /**
@@ -63,18 +75,18 @@ function isFocusLost(focused: Element | null): boolean {
  * transitions and animations that run on the pressed control or on what holds it (a toast that fades out), for
  * {@link LONGEST_LEAVING_MS} at most. An animation that repeats for ever is never waited for.
  *
- * @param control - The control the press acted on.
+ * @param pressed - What the press landed on: the control, or the label that draws it.
  * @param root - The specimen's block, the last box that is asked.
  * @returns Nothing, once the control has had its time to leave.
  */
-async function pressSettled(control: Element, root: Element): Promise<void> {
+async function pressSettled(pressed: Element, root: Element): Promise<void> {
   await new Promise((resolve) => {
     requestAnimationFrame(resolve)
   })
   const leaving: Promise<unknown>[] = []
   // The animations of the control and of each box around it, up to the specimen's block
   for (
-    let box: Element | null = control;
+    let box: Element | null = pressed;
     box !== null && root.contains(box);
     box = box.parentElement
   ) {
@@ -132,16 +144,20 @@ function successorOf(
 
 /**
  * Gives a static specimen the rule "Focus never falls to the page body" (`DESIGN.md`): a press that takes away the
- * control it was made on hands the focus to the control that takes its place, the next control of the page, or the
- * control that brought the gone one, with the keyboard's ring in the window.
+ * control it was made on, or the label it was made on, hands the focus to the label's check box where that still stands,
+ * else to the control that takes its place, the next control of the page, or the control that brought the gone one. The
+ * focus says whose it is ({@link handFocus}): the keyboard's ring, brought into the window, after a key, and none after a
+ * press of a mouse or a finger, which Safari drew on every focus a script made (`pr632-dr-101`).
  *
  * It exists because a static specimen has no script, and its markup shows a state by a check box or a popover that its
  * style reads: a tag's cross removes the tag (`.rm:has(input:checked) { display: none }`), a row of a settings list
  * replaces the list with its detail, Send hides itself once sent. The browser then leaves the focus on the hidden check
  * box, or drops it to the page body, and a keyboard reader's next Tab starts again at the top; a browser that does not
- * focus a pressed button (Safari) had the focus on the page body all along (issue #614). A press that leaves its control
- * where it was, or after which the focus stands on a control, moves nothing; a press inside a popover belongs to the
- * popover's rule ({@link returnFocusFromPopovers}), which gives the focus back to the popover's button.
+ * focus a pressed button (Safari) had the focus on the page body all along (issue #614), and so it had after the alerts'
+ * Close, a label that hides its alert and leaves the check box that brings it back (issue #628). A press that leaves
+ * what it was made on where it was, or after which the focus stands on a control, moves nothing; a press inside a
+ * popover belongs to the popover's rule ({@link returnFocusFromPopovers}), which gives the focus back to the popover's
+ * button.
  *
  * Called by {@link staticSpecimen}'s component once its markup is on the page, with the block that holds it, and undone
  * when the component unmounts.
@@ -167,44 +183,49 @@ export function passFocusFromGoneControls(root: HTMLElement): () => void {
     )
   }
   const answerPress = async (
-    control: HTMLElement,
+    { pressed, control }: Press,
     before: ReadonlySet<HTMLElement> | null,
   ): Promise<void> => {
-    await pressSettled(control, root)
-    // A control that stays, or a focus that stands on a control, has nothing to hand on
+    await pressSettled(pressed, root)
+    // What was pressed stays, or a focus that stands on a control, has nothing to hand on
     if (
-      isReachable(control) ||
+      isReachable(pressed) ||
       !isFocusLost(root.ownerDocument.activeElement)
     ) {
       return
     }
-    const successor = successorOf(control, root, openerOf)
+    // A label that went with its press leaves its check box standing where the reader reaches it (the alert's Close,
+    // whose box brings the alert back): the box takes the focus, as Chromium and Firefox give it on the press and Safari,
+    // which focuses no pressed control, never does
+    const successor = isReachable(control)
+      ? control
+      : successorOf(control, root, openerOf)
     // A specimen with no other control has nowhere to give the focus
     if (successor === null) {
       return
     }
     // A control that the press brought (the detail's Back, Start again) gives the focus back to the gone one later; one
-    // that stood there already (the next cross) owes it nothing
+    // that stood there already (the next cross, the alert's own box) owes it nothing
     if (before !== null && !before.has(successor)) {
       openerOf.set(successor, control)
     }
-    successor.focus({ preventScroll: true })
+    handFocus(successor, { preventScroll: true })
     revealKeyboardFocus(successor)
   }
   const notePress = (event: MouseEvent): void => {
-    const control = controlOfPress(event.target)
+    const press = pressOf(event.target)
     const before = reachableAtStart
     // A press on no control, on a control that could not take the focus as the press began (the live label of an inert
     // field in a picture held in hover), and a press inside a popover hand nothing on here; a label's press reaches its
     // check box with a second click, whose answer finds the focus already handed on
     if (
-      control === null ||
-      (before !== null && !before.has(control)) ||
-      control.closest('[popover]') !== null
+      press === null ||
+      (before !== null && !before.has(press.control)) ||
+      press.control.closest('[popover]') !== null
     ) {
       return
     }
-    void answerPress(control, before)
+    void answerPress(press, before)
   }
   // A pointer's press and a key's press begin before the click that the press makes
   root.addEventListener('pointerdown', noteStart, true)

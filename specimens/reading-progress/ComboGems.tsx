@@ -3,6 +3,7 @@ import type { ReactElement } from 'react'
 import { flushSync } from 'react-dom'
 
 import { AppScreen } from '../shared/AppScreen.tsx'
+import { handFocus } from '../shared/hand-focus.ts'
 import { ArrowIcon } from '../shared/popup-icons.tsx'
 
 import { ARTICLE_BLOCKS } from './article.ts'
@@ -166,7 +167,8 @@ function BlockBody({ block }: BlockBodyProps): ReactElement {
  * its block as read; marks that come within ten seconds of each other build a combo, shown in the bar with a line that
  * runs down the time left, and a gap longer than that ends it. Marking every block shows "Perfect", and "Next page"
  * ends the reading with a stage-clear card, whose heading takes the focus in its place: stars for how much was read, and
- * the best combo. Every change is also said in words in a status line, so that nothing depends on colour or motion; the
+ * the best combo. "Read again" starts over, and "Next page" in its place takes the focus (issue #626); each hand-over
+ * draws the keyboard's ring only after a key. Every change is also said in words in a status line, so that nothing depends on colour or motion; the
  * burst on a fresh gem moves only when motion is allowed.
  *
  * Loaded through the specimen registry by the specimen host, on the specimen page of `reading-progress--combo-gems`.
@@ -186,6 +188,7 @@ export default function ComboGems(): ReactElement {
   )
   const [now, setNow] = useState(() => Date.now())
   const stageClearRef = useRef<HTMLHeadingElement>(null)
+  const nextPageRef = useRef<HTMLButtonElement>(null)
   // The clock runs while the page is open, so that the combo's line runs down and a late combo ends
   useEffect(() => {
     const timer = setInterval(() => {
@@ -315,7 +318,11 @@ export default function ComboGems(): ReactElement {
             <button
               className="inline-flex min-h-11 items-center rounded-lg border border-white/40 bg-white/10 px-4 font-semibold hover:bg-white/20 active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150"
               onClick={() => {
-                dispatch({ type: 'reset' })
+                flushSync(() => {
+                  dispatch({ type: 'reset' })
+                })
+                // Read again goes with the stage-clear card: Next page in its place takes the focus, never the page body
+                handFocus(nextPageRef.current)
               }}
               type="button"
             >
@@ -330,8 +337,9 @@ export default function ComboGems(): ReactElement {
                 dispatch({ type: 'finish' })
               })
               // Next page goes with its press: the stage-clear card's heading in its place takes the focus, never the page body
-              stageClearRef.current?.focus()
+              handFocus(stageClearRef.current)
             }}
+            ref={nextPageRef}
             type="button"
           >
             Next page

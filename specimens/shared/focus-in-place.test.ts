@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { expect, test } from 'vitest'
+import { expect, test, vi } from 'vitest'
 
 import { changeAndFocusInPlace } from './focus-in-place.ts'
 
@@ -128,4 +128,44 @@ test('a button that its press keeps on the page keeps the focus', () => {
 
   // Assert
   expect(document.activeElement).toBe(keyC)
+})
+
+test('a suggestion that a finger or a mouse takes away hands the focus on with no keyboard ring', () => {
+  // Arrange
+  const group = groupOf(['Salt', 'Basil', 'Pepper'])
+  const salt = buttonOf(group, 'Salt')
+  const focusOfBasil = vi.spyOn(buttonOf(group, 'Basil'), 'focus')
+  document.dispatchEvent(new Event('pointerdown'))
+
+  // Act
+  changeAndFocusInPlace(salt, group, () => {
+    salt.remove()
+  })
+
+  // Assert
+  expect(focusOfBasil).toHaveBeenCalledWith({
+    preventScroll: true,
+    focusVisible: false,
+  })
+})
+
+test('a key of the pad that Enter takes away hands the focus on with the keyboard ring', () => {
+  // Arrange
+  const group = groupOf(['Alt', 'Esc', 'U', 'T', 'P'])
+  const keyT = buttonOf(group, 'T')
+  const keyE = document.createElement('button')
+  keyE.textContent = 'E'
+  const focusOfE = vi.spyOn(keyE, 'focus')
+  document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }))
+
+  // Act
+  changeAndFocusInPlace(keyT, group, () => {
+    group.replaceChildren(...buttonsOf(['Alt', 'Esc', 'F']), keyE)
+  })
+
+  // Assert
+  expect(focusOfE).toHaveBeenCalledWith({
+    preventScroll: true,
+    focusVisible: true,
+  })
 })
