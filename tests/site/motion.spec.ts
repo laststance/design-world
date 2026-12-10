@@ -59,7 +59,8 @@ async function recordedAnimations(page: Page): Promise<string[]> {
  * A duration that is no number of milliseconds counts as a movement too, so that nothing passes because `Number()` cannot
  * read it: Chromium and WebKit give an animation that a scroll drives a share of the scroll (`23%`) for its duration.
  *
- * Called by the reduced-motion tests: the two on the site's own pages expect none, the page built wrong one.
+ * Called by the reduced-motion tests: the two on the site's own pages expect none, and the one on the page built wrong
+ * expects one.
  *
  * @param animations - What the recorder saw, as `name:durationMs`.
  * @returns The ones that last longer than {@link INSTANT_MS}, or whose duration is no number.
