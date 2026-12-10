@@ -52,7 +52,11 @@ describedAsJa:
   - 送信中や配信済みのチェック
   - 「送信中」と書かれた使えないボタン
   - 有名な十の使いやすさの原則の最初
-notTheSameAs: []
+notTheSameAs:
+  - entry: progress-indicator
+    difference: 'one way to show that work is under way and how much is done; this heuristic asks that every state be shown'
+  - entry: toast
+    difference: 'a short message that confirms what just happened; this heuristic is the rule such messages serve'
 usedFor: 'After a press on Pay, Upload or Save, the person wants to know whether anything is happening. Spinners, progress bars, step counters and saved messages answer that within a moment. The same answer settles whether to wait, press again or leave. Silence leads to repeated taps, duplicate orders and a lost sense of control.'
 checks:
   - 'A press that starts work changes the screen within one second.'
@@ -65,12 +69,12 @@ read:
     url: 'https://www.nngroup.com/articles/visibility-system-status/'
     publisher: 'Nielsen Norman Group'
     kind: 'Article'
-    lookFor: 'the heading "Visibility of System Status (Usability Heuristic #1)" and the text under it'
+    lookFor: 'why knowing the state gives people control, what feedback fits, and how open communication builds trust'
   - title: '10 Usability Heuristics for User Interface Design'
     url: 'https://www.nngroup.com/articles/ten-usability-heuristics/'
     publisher: 'Nielsen Norman Group'
     kind: 'Article'
-    lookFor: 'the heading "1: Visibility of System Status" and the text under it'
+    lookFor: 'the first of the ten heuristics, with its tips and an example, beside the other nine'
 see: []
 platform: any
 tier: 1

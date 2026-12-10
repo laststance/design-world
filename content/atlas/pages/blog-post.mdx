@@ -50,7 +50,11 @@ describedAsJa:
   - 見出しとコードの例が付いた手順の解説
   - 読了時間と共有ボタンが付いた記事の雛形
   - 日付がアドレスに入っている長文の固定リンク
-notTheSameAs: []
+notTheSameAs:
+  - entry: landing-page
+    difference: 'a standalone page built around one goal such as signing up; a blog post is one dated article'
+  - entry: feed
+    difference: 'a scrolling list of articles that loads more as one reads; a blog post is a single article on a page of its own'
 usedFor: "Readers arrive from search results, social links, newsletters and a site's own archive, wanting to read one piece. The page delivers it, with the byline and date saying who wrote it and how fresh it is. Lines of moderate length make long reading tolerable, and related posts at the end offer a next step. For the site, it builds trust and brings people back."
 checks:
   - 'The page has one h1 that holds the post headline.'
@@ -67,7 +71,7 @@ read:
     url: 'https://www.nngroup.com/articles/write-articles-not-blogs/'
     publisher: 'Nielsen Norman Group'
     kind: 'Article'
-    lookFor: 'the heading "Write Articles, Not Blog Postings" and the text under it'
+    lookFor: 'the case for in-depth articles over quick postings that become a commodity, to show expertise to buyers who decide slowly'
   - title: 'BlogPosting'
     url: 'https://schema.org/BlogPosting'
     publisher: 'Schema.org'

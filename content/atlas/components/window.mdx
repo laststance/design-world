@@ -55,7 +55,13 @@ describedAsJa:
   - 壁紙の上に浮かぶ窓
   - 書類ごとに一つ付く
   - 縁を引いて大きさを変える
-notTheSameAs: []
+notTheSameAs:
+  - entry: modal
+    difference: "a dialog that blocks the page behind it until answered; a window is an app's own frame that moves and resizes"
+  - entry: sheet
+    difference: "a dialog that drops from a window's title bar and stops work in that window only; a window is the frame itself"
+  - entry: traffic-lights
+    difference: 'the three round buttons at the left of a title bar; a window is the whole frame they close, shrink and enlarge'
 usedFor: 'A desktop app opens each document, folder or conversation in a frame of its own, so a person can keep several things in view and arrange them side by side. A frame keeps one piece of work apart from the rest, ready to be moved, resized, brought to the front or put away. The window in front looks active, and closing one that holds unsaved work asks first, which guards against losing it.'
 checks:
   - 'Dragging the title bar moves the window and dragging an edge or corner resizes it.'
