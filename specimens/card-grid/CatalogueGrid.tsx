@@ -45,6 +45,7 @@ export default function CatalogueGrid(): ReactElement {
   )
   const [opened, setOpened] = useState('')
   const scrollerRef = useRef<HTMLDivElement>(null)
+  const searchRef = useRef<HTMLInputElement>(null)
   const matches = filterConnectors(state.categoryId, state.query)
   const pageCount = pageCountOf(matches.length)
   // A new page, a new category or a new search starts the grid at its top
@@ -97,6 +98,7 @@ export default function CatalogueGrid(): ReactElement {
                 dispatch({ type: 'search', query: event.target.value })
               }}
               placeholder="Search connectors"
+              ref={searchRef}
               type="search"
               value={state.query}
             />
@@ -116,6 +118,8 @@ export default function CatalogueGrid(): ReactElement {
                 className="min-h-11 rounded-lg border border-neutral-300 bg-white px-4 font-medium text-neutral-900 hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 active:brightness-[0.82]"
                 onClick={() => {
                   dispatch({ type: 'search', query: '' })
+                  // The button goes with the empty result: the focus goes to the search field it cleared, never to the page body
+                  searchRef.current?.focus()
                 }}
                 type="button"
               >

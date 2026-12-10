@@ -138,3 +138,27 @@ test('says when nothing matches the typed words and offers to clear the search',
     '112 connectors',
   )
 })
+
+test('hands the focus to the search field when Clear search takes itself away with the empty result, never to the page body', async () => {
+  // Arrange
+  const field = container.querySelector<HTMLInputElement>(
+    'input[type="search"]',
+  )
+  const setter = Object.getOwnPropertyDescriptor(
+    HTMLInputElement.prototype,
+    'value',
+  )?.set
+  await act(async () => {
+    setter?.call(field, 'zzzz')
+    field?.dispatchEvent(new Event('input', { bubbles: true }))
+  })
+  const clear = find('button', 'Clear search')
+  clear.focus()
+
+  // Act
+  await press(clear)
+
+  // Assert
+  expect(clear.isConnected).toBe(false)
+  expect(document.activeElement).toBe(field)
+})

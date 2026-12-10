@@ -8,12 +8,12 @@
     <section class="cell wide">
       <h2 class="state">Rest</h2>
       <p class="note">
-        Press the settings button: a menu opens above the bar, on its faint
-        picture, in sections, with check items and sliders in it. A real menu
-        would close after each choice; here it stays open so each item can be
-        seen. The button again, Escape or a press outside the menu closes it,
-        and the focus goes back to the button. Stop ends the session and becomes
-        Start; the transcript button shows the last lines under the bar.
+        Press the settings button: a menu opens above the bar, over the page, in
+        sections, with check items and sliders in it. A real menu would close
+        after each choice; here it stays open so each item can be seen. The
+        button again, Escape or a press outside the menu closes it, and the
+        focus goes back to the button. Stop ends the session and becomes Start;
+        the transcript button shows the last lines under the bar.
       </p>
       <div class="stage rest">
         <div class="hudbar" role="group" aria-label="Cueboard bar, menu live">
@@ -70,68 +70,7 @@
           </button>
           <div class="stopstate" id="stop-rest" popover="manual"></div>
         </div>
-        <div class="surface menu wide2 ghost" inert aria-hidden="true">
-          <div class="cols">
-            <div class="sc">
-              <div class="sh">Transcript</div>
-              <label class="row"
-                ><input class="vh" type="checkbox" checked /><span
-                  class="ck"
-                  aria-hidden="true"
-                  ><svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span
-                ><span>Show transcript</span></label
-              ><label class="row"
-                ><input class="vh" type="checkbox" checked /><span
-                  class="ck"
-                  aria-hidden="true"
-                  ><svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span
-                ><span>Fold long lines</span></label
-              ><label class="row sl"
-                ><span>Text size</span
-                ><input type="range" min="0" max="100" value="40" /></label
-              ><label class="row sl"
-                ><span>Background opacity</span
-                ><input type="range" min="0" max="100" value="90" /></label
-              ><button class="row" type="button">Reset position</button>
-            </div>
-            <div class="sc">
-              <div class="sh">Bar</div>
-              <label class="row"
-                ><input class="vh" type="checkbox" checked /><span
-                  class="ck"
-                  aria-hidden="true"
-                  ><svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span
-                ><span>Flash on update</span></label
-              ><label class="row sl"
-                ><span>Background opacity</span
-                ><input type="range" min="0" max="100" value="45" /></label
-              ><button class="row" type="button">Reset position</button>
-              <div class="sh">Confirm</div>
-              <label class="row"
-                ><input class="vh" type="checkbox" checked /><span
-                  class="ck"
-                  aria-hidden="true"
-                  ><svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span
-                ><span>Sound on confirm</span></label
-              >
-              <div class="sh">General</div>
-              <label class="row"
-                ><input class="vh" type="checkbox" checked /><span
-                  class="ck"
-                  aria-hidden="true"
-                  ><svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span
-                ><span
-                  >Stop shortcut <span class="keys">Ctrl+Opt+Cmd+S</span></span
-                ></label
-              ><button class="row" type="button">Quit Cueboard</button>
-            </div>
-          </div>
-        </div>
+        <div class="surface menu wide2 room" aria-hidden="true"></div>
         <div
           class="surface menu wide2"
           id="settings-menu"
@@ -742,14 +681,10 @@
       linear-gradient(#cfd8e3, #cfd8e3) 16px 84px / 76% 10px no-repeat,
       linear-gradient(#3b5b86, #243a5a);
   }
+  /* The live stage draws no lines of its own: the room above its bar is the page (below) */
   .sp .stage.rest {
     align-content: start;
-  }
-  /* A window wide enough shows the lines of the page above the card; a narrow one gives the room to the card */
-  @media (min-width: 40rem) {
-    .sp .stage.rest {
-      padding-top: 7rem;
-    }
+    background: linear-gradient(#3b5b86, #243a5a);
   }
   .sp .stage.short {
     min-height: 9rem;
@@ -990,33 +925,54 @@
     padding: 0 8px 8px;
     border: 1px solid rgba(255, 255, 255, 0.35);
     border-radius: 17px;
-    background: rgba(24, 26, 34, 0.97);
+    background: #181a22;
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
     overflow-wrap: normal;
   }
-  /* Folded, its place holds a faint picture of it, so that opening it moves nothing and the still shows it: a copy
-     that no key or press reaches (inert) and a screen reader does not read */
-  .sp .surface.ghost {
-    border-style: dashed;
+  /* Folded, its place is the page the bar floats over: the lines of a page, as wide as the surface, that a screen reader
+     does not read. Nothing of it looks like a setting, as the Folded cell shows none (issue #573: a faint copy of the
+     surface read as a disabled card). It holds no copy of the surface: the surface stands in the window by its bar
+     (below), and the room only puts the bar where a press on it has room above */
+  .sp .surface.room {
+    height: 8rem;
+    border-color: transparent;
+    border-radius: 0;
+    background:
+      linear-gradient(#e9eef5, #e9eef5) 8px 0 / 55% 14px no-repeat,
+      repeating-linear-gradient(
+          rgba(207, 216, 227, 0.5) 0 10px,
+          transparent 10px 100px
+        )
+        8px 28px / 80% calc(100% - 44px) no-repeat,
+      repeating-linear-gradient(
+          rgba(207, 216, 227, 0.5) 0 10px,
+          transparent 10px 100px
+        )
+        8px 48px / 74% calc(100% - 64px) no-repeat,
+      repeating-linear-gradient(
+          rgba(207, 216, 227, 0.5) 0 10px,
+          transparent 10px 100px
+        )
+        8px 68px / 46% calc(100% - 84px) no-repeat;
     box-shadow: none;
   }
-  .sp .surface.ghost > * {
-    opacity: 0.4;
-  }
-  /* While the surface is open its picture is not drawn; it stays visible to the anchor, which hides a box whose anchor
-     is hidden */
-  .sp .stage:has(> .surface:popover-open) > .ghost {
-    opacity: 0;
+  /* A window wide enough holds the whole surface above the bar: the room stands the bar low enough for it, and still in
+     the first view of the stage's 576 px window */
+  @media (min-width: 40rem) {
+    .sp .surface.room {
+      height: 17.5rem;
+    }
   }
   /* The surface itself is a popover (issue #496): the settings button opens it, and Escape, a press outside it or the
-     button again folds it and puts the focus back on the button, with no script. Where the browser cannot place it by
-     its picture (below) it stands in the middle of the window */
+     button again folds it, with no script of its own (the specimen host gives the focus back to the button). It stands
+     in the window, never past its edge: where the browser cannot place it by the bar (below) it stands in the middle */
   .sp .surface[popover] {
     position: fixed;
     inset: 0;
     margin: auto;
     max-height: calc(100dvh - 32px);
     overflow: auto;
+    overscroll-behavior: contain;
     color: #f5f5f5;
     opacity: 1;
     transform: none;
@@ -1239,21 +1195,26 @@
     min-height: 44px;
   }
 
-  /* A browser that places a box by an anchor stands the surface on its picture, as wide as it */
+  /* A browser that places a box by an anchor stands the surface above the bar, as wide as its room, and inside the window
+     wherever the reader has scrolled the bar to: below the bar when it has more room there, and shorter, scrolling inside
+     itself, when neither side holds it whole (issue #573: its head stood above the window) */
   @supports (anchor-name: --settings-menu) {
-    .sp .surface.ghost {
+    .sp .stage.rest > .hudbar {
+      anchor-name: --settings-menu-bar;
+    }
+    .sp .surface.room {
       anchor-name: --settings-menu;
     }
     .sp .surface[popover] {
-      position: absolute;
-      position-anchor: --settings-menu;
+      position-anchor: --settings-menu-bar;
+      position-area: top;
+      position-try-fallbacks: flip-block;
+      position-try-order: most-height;
+      justify-self: anchor-center;
       inset: auto;
-      top: anchor(top);
-      left: anchor(left);
-      width: anchor-size(width);
-      max-height: none;
-      margin: 0;
-      overflow: visible;
+      width: anchor-size(--settings-menu width);
+      max-height: calc(100% - 20px);
+      margin: 8px 0 12px;
     }
   }
 </style>

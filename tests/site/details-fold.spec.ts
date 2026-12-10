@@ -252,7 +252,8 @@ test('on a phone a tap on the settings button opens the HUD card, a tap on a swi
   found.push(`tap on Settings ${(await card.isVisible()) ? 'open' : 'folded'}`)
   await card.getByRole('switch', { name: 'Fold long lines' }).tap()
   found.push(`tap on a switch ${(await card.isVisible()) ? 'open' : 'folded'}`)
-  await rest.getByRole('heading', { name: 'Rest' }).tap()
+  // The card stands over the page above the bar, the Rest heading too: the tap outside it lands on the bar's state
+  await rest.locator('.hudbar .chip').tap()
   found.push(`tap outside ${(await card.isVisible()) ? 'open' : 'folded'}`)
   await context.close()
 

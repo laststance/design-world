@@ -5,6 +5,7 @@ import { SPECIMENS } from 'virtual:design-world/specimen-registry'
 import { revealFocusedElements } from './focus-reveal.ts'
 import { holdFragmentLinks } from './fragment-links.ts'
 import { connectSpecimenFrame, holdFramedPage } from './frame-bridge.ts'
+import { returnFocusFromPopovers } from './popover-focus.ts'
 import { scrollRegionsByKey } from './scroll-region-keys.ts'
 import { readSpecimenAddress } from './specimen-state.ts'
 import { SpecimenBoundary } from './SpecimenBoundary.tsx'
@@ -109,7 +110,8 @@ function SpecimenWaiting(): ReactElement {
 /**
  * Connects the page to its stage once the specimen beside it has mounted (both resolve in the same Suspense
  * boundary), brings whatever takes the focus wholly into the window, keeps a press on a link to a place that holds it
- * from scrolling the page, and disconnects all three when the host unmounts.
+ * from scrolling the page, gives the focus of a popover that closes back to its button, and disconnects them all when
+ * the host unmounts.
  *
  * @param props - The variant and the frame's token.
  * @returns Nothing: it renders no element.
@@ -137,5 +139,7 @@ function FrameBridge({
   useEffect(() => holdFragmentLinks(window), [])
   // Every engine scrolls a focused horizontal region with the arrow, Home and End keys
   useEffect(() => scrollRegionsByKey(window), [])
+  // A popover that closes gives the focus back to its button, in every engine
+  useEffect(() => returnFocusFromPopovers(window), [])
   return null
 }

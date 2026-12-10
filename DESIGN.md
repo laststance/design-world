@@ -1461,7 +1461,14 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   settings"), in the commit of the answer and without scrolling the page (`useNoticeFocus`; a dialog's own
   `finalFocus`); "Cookie settings" hands it on to the notice's first control (`data-specimen-start`), scrolled into
   view, and a mouse answer draws no ring on the control it lands on. Measured in each of the nine cookie variants, with and without
-  motion: `tests/site/cookie-focus.spec.ts`.
+  motion: `tests/site/cookie-focus.spec.ts`. A row of a menu or a sheet that closes it hands the focus to the button that
+  opened it, and a row that leads nowhere in a picture of a site calls off its jump, since a browser's jump to a place
+  that takes no focus (`#article`) takes the focus off the button again (the floating navbar's phone sheet, "Get
+  Cindermoth", `pr562-dr-101`); a Clear that goes with the empty result it clears hands the focus to the field it
+  cleared (the card grid's "Clear search", `pr563-dr-106`). Measured on every specimen page, for every link and control
+  shown on arrival that its press takes away (gone, hidden, `inert`), by a mouse at 1280px and a finger at 390px in
+  Chromium, Firefox and WebKit: `tests/site/specimen-presses.spec.ts` (issue #574); the presses of a control that only a
+  press or typing brings: `tests/site/focus-after-press.spec.ts`.
 - **A popup that a press outside closes gives the focus back to its button, unless the press chose a control.** The
   fake application's scrolling area has `tabindex="-1"` (`AppScreen`), so a press on empty space moves the focus to it,
   in Chromium, Firefox and WebKit alike. Base UI returns the focus only from inside the popup or from the page body,
@@ -1471,7 +1478,14 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   which focuses the button once the popup is gone, from the page and from an element that takes no press of its own,
   and leaves the focus on a control that the reader pressed or that a choice focused on purpose. Measured as
   `document.activeElement` after a mouse press on empty space: `tests/site/the-three-dots.spec.ts` and
-  `tests/site/waffle-menu.spec.ts`.
+  `tests/site/waffle-menu.spec.ts`. A static specimen's popover has no script of its own, and the browser leaves the
+  focus on the page body after a press outside it (and after any close in a browser that does not focus a pressed
+  button), and gives it back after an Escape without scrolling: a keyboard reader who had walked into the HUD panel's
+  tall card lost the ring below the window (`pr563-dr-102`, `pr563-dr-104`). The specimen host gives every such
+  popover the rule (`returnFocusFromPopovers`, `specimens/popover-focus.ts`): when it closes and the focus has fallen to
+  the page body or stays in it, the focus goes to the button that opened it, unless the press chose another control,
+  and a keyboard's focus on the button is brought into the window. Measured in `specimens/popover-focus.test.ts` and,
+  by mouse, keyboard and touch, in `tests/site/focus-after-press.spec.ts`.
 - Read without scripts, a specimen's page says that the specimen runs only as a script, and shows the variant's still
   in its place once the variant has one; until then it promises no picture.
 - **A button that says it opens a panel opens one that is drawn.** The menu bar extra's Steps, Log and Settings buttons
@@ -2850,18 +2864,31 @@ has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-whi
   (`ContextMenuStates.tsx`). A `<details>` styles only itself and what it holds: one with nothing but its `<summary>`
   shows something outside itself, and so does a selector that carries its `[open]` through `:has()` or to a sibling
   with `~` or `+` (the HUD panel's settings button was such a `<details>`, and its card stayed open on Escape in three
-  engines). A popover that floats on a place of the specimen's own (the HUD panel's card, menu and panel) stands on a
-  faint picture of itself, a copy that is `inert` and `aria-hidden`, which holds its room so that opening it moves
-  nothing and the still shows it; an anchor (`anchor-name` on the picture, `position-anchor` and `anchor()` on the
-  popover) places it there, and a browser without anchor positioning shows it in the middle of the window. In the stage,
-  an Escape that closes such a popover stays in the specimen: `hasOpenOverlay` of `specimens/frame-bridge.ts` counts an
+  engines). A popover that floats over a place of the specimen's own (the HUD panel's card, menu and panel) leaves that
+  place showing what lies under it (the HUD's page of lines, `aria-hidden`, no control), never a faint picture of
+  itself: the copy at 40 % read as a disabled card whose switches did nothing, flashed a bare stage and doubled every
+  label as it handed over to the live surface, disagreed with the Folded cell, which draws none, and was as tall as the
+  surface, so that the bar stood below the stage's first view (`pr563-dr-103`, `pr563-vl-101`, `pr563-wd-103`,
+  `pr563-mi-103`, `pr563-mi-102`). The place is as tall as stands the bar where the surface has room above it and still
+  in the first view of the stage's 576px window (`17.5rem` from 40rem, `8rem` below, where no window holds the card
+  above its bar). The popover itself stands inside the window wherever the reader has scrolled its button to: it is
+  `position: fixed` and placed by its bar (`position-anchor`, `position-area: top`, the fallback `flip-block` with the
+  order `most-height`, a `max-height` of its area and `overflow: auto`), as wide as its room (`anchor-size()`), so that
+  it opens above the bar, below it when the bar has more room there, and shorter, scrolling inside itself, when neither
+  side holds it whole; placed on its room, it stood with its head above the window (`pr563-dr-101`, `pr563-wd-101`). A
+  browser without anchor positioning shows it in the middle of the window. In the stage, an Escape that closes such a
+  popover stays in the specimen: `hasOpenOverlay` of `specimens/frame-bridge.ts` counts an
   open popover that Escape closes, as it counts a React specimen's open overlay. Proof: `specimen-rules.test.ts` reads
   every static specimen for a live `<details>` with no body and for a selector that carries `[open]` out
   (`detailsThatShowAPopup`, proved on the HUD panel's old markup and the old popover's sibling rule);
   `tests/site/details-fold.spec.ts` operates the live popovers by keyboard (Enter opens, Escape closes with focus back on
   the trigger, and a pick closes where the pattern closes on a pick), the HUD panel's three in Chromium, Firefox and
-  WebKit and in the entry page's stage. A `<details>` whose own body floats over the page (`position: absolute`) is the
-  same fault, which the read does not yet catch: seven pages still hold one (#559).
+  WebKit and in the entry page's stage; `tests/site/hud-panel.spec.ts` opens the HUD panel's three with the bar at the
+  window's foot, in its middle and at its top, on the specimen pages and in the stage, at 342, 390, 768 and 1280px, and
+  wants the surface inside the window and off the bar, no control in its place, and the button in the stage's first
+  view on arrival. A `<details>` whose own body
+  floats over the page (`position: absolute`) is the same fault, which the read does not yet catch: seven pages still
+  hold one (#559).
 - **A box that only clips uses `overflow: clip`, never `overflow: hidden`** (issue #373). `overflow: hidden` makes a
   programmatic scroll container that silently scrolls out of shape when Tab focuses a control near an edge beside a
   decorative child that reaches past the box (a phone frame's glow, a banner's background sheets, a hero's wash, a
