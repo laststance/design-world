@@ -4,8 +4,8 @@ import type { Page } from '@playwright/test'
  * The reads of how a specimen fits its window (`DESIGN.md`, "Specimens: feedback, motion and states", the rule "A
  * specimen fits its card at every width a reader gives it"). Each read runs in the browser's page and returns the lines
  * of the faults it finds: {@link readFitFaults}, {@link readStretchedCells}, {@link readBrokenFigures},
- * {@link readBrokenWords}, {@link readBrokenLabels}, {@link readLoneChoices}, {@link readStackedChoices} and
- * {@link readLoneCards}.
+ * {@link readBrokenWords}, {@link readBrokenCodeTokens}, {@link readBrokenLabels}, {@link readLoneChoices},
+ * {@link readStackedChoices} and {@link readLoneCards}.
  *
  * A read is a set of small function declarations that use nothing outside themselves but one another: {@link fromPage}
  * sends the source of every one of them to the page and calls the read there, so that each function is as small as a
@@ -846,6 +846,109 @@ export function readBrokenWords(): string[] {
 }
 
 /**
+ * Tells whether a text is code: it stands in a `code`, a `pre`, a `kbd` or a `samp`, or it is set in a fixed-width face
+ * (a log's lines, which spans draw).
+ *
+ * @param holder - The element that holds the text.
+ * @returns Whether its words are tokens of code.
+ */
+function isCodeText(holder: Element): boolean {
+  return (
+    holder.closest('code, pre, kbd, samp') !== null ||
+    /mono/iu.test(getComputedStyle(holder).fontFamily)
+  )
+}
+
+/**
+ * Measures the room the lines of a text have: the width inside the padding of the nearest box above it that starts lines
+ * of its own (an inline box stands in the lines of its parent).
+ *
+ * @param holder - The element that holds the text.
+ * @returns The width in px.
+ */
+function lineRoomOf(holder: Element): number {
+  let box: Element | null = holder
+  // Up the chain of parents, past every box that stands in the lines of its parent
+  while (box !== null) {
+    const { display } = getComputedStyle(box)
+    // A box that starts lines of its own gives the room
+    if (!display.startsWith('inline') && display !== 'contents') {
+      break
+    }
+    box = box.parentElement
+  }
+  return contentWidthOf(box)
+}
+
+/**
+ * Finds the tokens of one text of code that break inside themselves.
+ *
+ * @param node - A text node that a reader sees.
+ * @returns One line for each broken token, named by the element that holds it, with its width on one line and the width
+ * of its line, which says whether the break or the room is the fault.
+ */
+function brokenCodeTokensOf(node: Text): string[] {
+  const holder = node.parentElement
+  const range = document.createRange()
+  range.selectNodeContents(node)
+  // Only a text of code that stands on more than one line can hold a broken token
+  if (
+    holder === null ||
+    !isCodeText(holder) ||
+    !isOnManyLines(range) ||
+    asksForBrokenWords(holder)
+  ) {
+    return []
+  }
+  const room = Math.round(lineRoomOf(holder))
+  return Array.from((node.textContent ?? '').matchAll(/\S+/gu))
+    .filter((token) => isWordBroken(node, token))
+    .map((token) => {
+      const tokenRange = document.createRange()
+      tokenRange.setStart(node, token.index)
+      tokenRange.setEnd(node, token.index + token[0].length)
+      // Its boxes on each line, end to end, are its width on one line
+      const width = Array.from(tokenRange.getClientRects()).reduce(
+        (sum, box) => sum + box.width,
+        0,
+      )
+      return `"${token[0]}" in ${nameOf(holder)} breaks inside the token (${String(Math.round(width))}px, its line ${String(room)}px)`
+    })
+}
+
+/**
+ * Finds the tokens of code in the page in its open state that break inside themselves.
+ *
+ * @returns One line for each broken token.
+ */
+function readCodeTokenFaults(): string[] {
+  return shownTextNodes().flatMap(brokenCodeTokensOf)
+}
+
+/**
+ * Finds the tokens of code that break inside themselves (`DESIGN.md`, "A code token stays whole on its line"): a path
+ * with its line number ("checks/" over "slots.spec.ts:22:3" in Firefox, which breaks after a slash, and
+ * "checks/slots.spec.ts:2" over "2:3" in the stage's 342px, whose line was 16px narrower than the reference), a flag
+ * after its dashes ("--" over "include-paid") and an operator of a query after its hyphen ("-" over "word", "min-" over
+ * "shares:3"; the visual reviews after the audit of version 1, findings `pr555-dr-101`, `pr555-vl-102` and
+ * `pr548-vl-101`). A token is a run of characters with no space in a text of code: a `code`, a `pre`, a `kbd`, a `samp`
+ * or a text set in a fixed-width face. Unlike a word of {@link readBrokenWords}, a token has no length under which it may
+ * break and no hyphen at which it may: its box gives its line the room for it, and only a box whose subject is where a
+ * word breaks says so (`data-breaks-words="<why>"`). Each line gives the token's width and its line's, so that a break
+ * where the token fits (the token needs `white-space: nowrap`) is told from a line too narrow for it (the box needs room).
+ *
+ * @returns One line for each broken token, none for a page whose tokens stay whole.
+ *
+ * @example
+ * ```ts
+ * await fromPage(page, readBrokenCodeTokens) // => ['"--include-paid" in code breaks inside the token (109px, its line 300px)']
+ * ```
+ */
+export function readBrokenCodeTokens(): string[] {
+  return readInEachDisclosure(readCodeTokenFaults)
+}
+
+/**
  * Tells whether a link is drawn as a button: a box of its own (a link in a line of text is inline) that has a ground, a
  * picture, an edge or a ring of shadow.
  *
@@ -1536,6 +1639,11 @@ const PAGE_FUNCTIONS: readonly ((...args: never[]) => unknown)[] = [
   brokenWordsOf,
   readWordFaults,
   readBrokenWords,
+  isCodeText,
+  lineRoomOf,
+  brokenCodeTokensOf,
+  readCodeTokenFaults,
+  readBrokenCodeTokens,
   isShownControl,
   isButtonLink,
   shownButtons,
@@ -1570,8 +1678,8 @@ const PAGE_FUNCTIONS: readonly ((...args: never[]) => unknown)[] = [
  *
  * @param page - The browser's page, with a specimen on it.
  * @param read - One of {@link readFitFaults}, {@link readStretchedCells}, {@link readBrokenFigures},
- * {@link readBrokenWords}, {@link readBrokenLabels}, {@link readLoneChoices}, {@link readStackedChoices} and
- * {@link readLoneCards}.
+ * {@link readBrokenWords}, {@link readBrokenCodeTokens}, {@link readBrokenLabels}, {@link readLoneChoices},
+ * {@link readStackedChoices} and {@link readLoneCards}.
  * @returns What the read returns in the page: one line for each fault.
  *
  * @example
