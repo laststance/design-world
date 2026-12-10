@@ -801,7 +801,14 @@ no-preference`.
   the docstrings, the comments before the branches, the test rules) runs in a worker thread, `code-rules-worker.ts`,
   which measures no coverage: V8's coverage makes the TypeScript parser five times slower (6.4 s against 1.3 s for the
   2,200 files), and the rules (`code-rules.ts`) hold the proof, with one wrong file of each kind, that each is still
-  found.
+  found. Any other scan whose cost is the code of another package (TypeScript's parser, happy-dom's) or the rows of the
+  stills runs in a worker thread through `lib/findings-without-coverage.ts` (`findingsWithoutCoverage` for one call,
+  `startScanThread` at the top of a file whose thread must load a large package while the tests before it run): the
+  scan is a module that Node loads as it is (`lib/browser-launch-scan.ts`, `lib/held-copies-scan.ts`,
+  `lib/english-first-scan.ts`, `features/indexes/area-cover-scan.ts`), that opens no file (the test reads the files and
+  hands it their texts or bytes), and a proof beside its test calls it once through the worker and once in the test's
+  own thread, which covers its lines (#567, #649). What two tests of a file read, the file reads once
+  (`staticSpecimensOnce` of `specimen-rules.test.ts`, `tableOnce` of `meaning-budget.test.ts`).
 - End-to-end tests: `pnpm test:e2e` makes the hosted build and the build (`pnpm build:e2e`), then runs Playwright
   (`pnpm test:e2e:built`) in five projects, all of them in parallel (`fullyParallel`): `chromium` (Desktop Chrome),
   `firefox` (Desktop Firefox), `webkit` (Desktop Safari), `iphone` (iPhone 15) and `ipad` (iPad Pro 11)
@@ -867,6 +874,13 @@ no-preference`.
   of 90 characters into each kind of text and eight long tabs into the stage's row, and builds pages that are wrong in
   one way each to prove the measure. The production QA opens its 390px width the same way, and its 768px width both
   ways, a tablet's touch window and a narrow desktop window with a mouse (`contextOptionsOf`).
+- The rules of every page at 1280 px (no retired label, the dark scheme, the floor of type, the same page tree, the
+  focus mark, axe and the others) are one table, `RULES_OF_EVERY_PAGE` of `tests/site/site-rules.spec.ts`, and one sweep
+  for each part of the build's pages opens a page once for each load its rules read (under a dark system, as it
+  arrives for the rules that only read it, as it arrives for axe alone, which changes it, under reduced motion): a rule
+  that opened every page again for itself made the file 14.9 % of the Chromium project's test time (#623). A failure
+  names each rule and its pages. A new rule of every page is a row of the table
+  and a page of `WRONG_PAGES` built wrong for it alone, never a sweep of its own.
 - A test of `tests/site/` that starts a browser by name (`chromium.launch(...)` for a touch screen's Blink settings) carries
   `{ tag: '@chromium' }`, because each project's job installs its own browser alone and the test would fail in the other four
   (`Executable doesn't exist`); no tag keeps a test to Firefox or WebKit by name, so a test never launches those: one that

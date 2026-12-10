@@ -183,31 +183,105 @@ function allContentFiles(folder: string): string[] {
   })
 }
 
+/**
+ * The words that a frontmatter which sets a sidebar label holds: the key `sidebar`, or an escape of YAML that can write
+ * one of its letters in a quoted key (`\x73`, `\u0073`, `\U00000073`) or join two lines into one word (a backslash
+ * at the end of a line). A frontmatter that holds none of them sets no label, so it is not parsed: the YAML parser was
+ * 82 % of the test's time under coverage (#567), and the frontmatter of 38 of the 512 pages holds one of them (the word
+ * in a description).
+ */
+const SIDEBAR_WORDS = /sidebar|\\[uUx]|\\\r?$/mu
+
+/**
+ * Names the sidebar label of a content file that differs from the page's title, where the tree, the pager and the
+ * headline would name the page differently.
+ *
+ * Called by the test of every content file, and by the test of the wrong files that shows the narrowed scan still finds
+ * a label however it is written.
+ *
+ * @param file - The file's path, which the finding names.
+ * @param source - The file's text.
+ * @returns One line when the label differs from the title, none otherwise.
+ *
+ * @example
+ * ```ts
+ * sidebarLabelMismatches('a.mdx', '---\ntitle: Drawer\nsidebar:\n  label: Side panel\n---\n')
+ * // => ['a.mdx: title "Drawer" vs sidebar.label "Side panel"']
+ * ```
+ */
+function sidebarLabelMismatches(file: string, source: string): string[] {
+  const frontmatter = /^---\n(?<front>[\s\S]*?)\n---/u.exec(source)?.groups
+    ?.front
+  // A file with no frontmatter, or whose frontmatter cannot write the key, sets no label
+  if (frontmatter === undefined || !SIDEBAR_WORDS.test(frontmatter)) {
+    return []
+  }
+  const parsed: unknown = parse(frontmatter)
+  // Skip files without object frontmatter
+  if (typeof parsed !== 'object' || parsed === null) {
+    return []
+  }
+  const record = parsed as {
+    readonly title?: unknown
+    readonly sidebar?: { readonly label?: unknown }
+  }
+  const label = record.sidebar?.label
+  return typeof label === 'string' && label !== record.title
+    ? [`${file}: title "${String(record.title)}" vs sidebar.label "${label}"`]
+    : []
+}
+
 test('no content file defines a sidebar label different from its page title, so the tree, pager and headline agree', () => {
   // Arrange
   const files = allContentFiles('content')
 
   // Act
-  const mismatches = files.flatMap((file) => {
-    const source = readFileSync(file, 'utf8')
-    const frontmatter = /^---\n(?<front>[\s\S]*?)\n---/u.exec(source)?.groups
-      ?.front
-    const parsed: unknown = frontmatter ? parse(frontmatter) : null
-    // Skip files without object frontmatter
-    if (typeof parsed !== 'object' || parsed === null) {
-      return []
-    }
-    const record = parsed as {
-      readonly title?: unknown
-      readonly sidebar?: { readonly label?: unknown }
-    }
-    const label = record.sidebar?.label
-    return typeof label === 'string' && label !== record.title
-      ? [`${file}: title "${String(record.title)}" vs sidebar.label "${label}"`]
-      : []
-  })
+  const mismatches = files.flatMap((file) =>
+    sidebarLabelMismatches(file, readFileSync(file, 'utf8')),
+  )
 
   // Assert
   expect(files.length).toBeGreaterThan(400)
   expect(mismatches).toEqual([])
+})
+
+test('the scan of sidebar labels names a label that differs from the title, written plainly, with its key spelt through each escape of YAML or joined across two lines, and parses no frontmatter that cannot write the key', () => {
+  // Arrange
+  const plain = '---\ntitle: Drawer\nsidebar:\n  label: Side panel\n---\n'
+  const keyWithAHexEscape =
+    '---\ntitle: Drawer\n"sid\\x65bar":\n  label: Side panel\n---\n'
+  const keyWithAShortEscape =
+    '---\ntitle: Drawer\n"sideb\\u0061r":\n  label: Side panel\n---\n'
+  const keyWithALongEscape =
+    '---\ntitle: Drawer\n"\\U00000073idebar":\n  label: Side panel\n---\n'
+  const sameLabel = '---\ntitle: Drawer\nsidebar:\n  label: Drawer\n---\n'
+  const keyJoinedAcrossLines =
+    '---\ntitle: Drawer\n? "side\\\n  bar"\n: { label: Side panel }\n---\n'
+  const noKey = '---\ntitle: Drawer\ndescription: A panel at the side.\n---\n'
+
+  // Act
+  const found = [
+    plain,
+    keyWithAHexEscape,
+    keyWithAShortEscape,
+    keyWithALongEscape,
+    keyJoinedAcrossLines,
+    sameLabel,
+  ].flatMap((source) => sidebarLabelMismatches('wrong.mdx', source))
+  const areParsed = [
+    plain,
+    keyWithALongEscape,
+    keyJoinedAcrossLines,
+    noKey,
+  ].map((source) => SIDEBAR_WORDS.test(source))
+
+  // Assert
+  expect(found).toEqual([
+    'wrong.mdx: title "Drawer" vs sidebar.label "Side panel"',
+    'wrong.mdx: title "Drawer" vs sidebar.label "Side panel"',
+    'wrong.mdx: title "Drawer" vs sidebar.label "Side panel"',
+    'wrong.mdx: title "Drawer" vs sidebar.label "Side panel"',
+    'wrong.mdx: title "Drawer" vs sidebar.label "Side panel"',
+  ])
+  expect(areParsed).toEqual([true, true, true, false])
 })

@@ -1,98 +1,19 @@
 import { readFileSync } from 'node:fs'
 
 import { expect, test } from 'vitest'
-import { parse } from 'yaml'
 
 import { projectFiles } from './git-files.ts'
+import { filesNotInEnglishFirst } from './lib/english-first-scan.ts'
+import { findingsWithoutCoverage } from './lib/findings-without-coverage.ts'
 
-/** The function words that an English text is full of, and a text in another language has few of. */
-const ENGLISH_FUNCTION_WORDS = new Set([
-  'the',
-  'a',
-  'an',
-  'and',
-  'or',
-  'of',
-  'to',
-  'in',
-  'on',
-  'for',
-  'with',
-  'is',
-  'are',
-  'be',
-  'it',
-  'its',
-  'that',
-  'this',
-  'as',
-  'at',
-  'by',
-  'from',
-  'not',
-  'no',
-  'can',
-  'when',
-  'then',
-  'than',
-  'so',
-  'if',
-  'but',
-  'you',
-  'your',
-  'they',
-  'their',
-  'which',
-  'who',
-  'what',
-  'how',
-])
+/** The module of the scan, which the test of every page and variant file runs in a worker thread. */
+const SCAN = new URL('./lib/english-first-scan.ts', import.meta.url)
 
-/** A letter of a script that English is not written in. */
-const NON_LATIN_LETTER =
-  /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\p{Script=Cyrillic}\p{Script=Greek}\p{Script=Arabic}\p{Script=Hebrew}\p{Script=Thai}\p{Script=Devanagari}]/u
+/** Words of a page in English, more than the scan needs to judge a text by its function words. */
+const ENGLISH_BODY =
+  'A drawer is a panel that slides in from the edge of the screen. It holds the navigation of the app, and it closes when the reader presses Escape or taps the ground outside it, so that the page behind it comes back as it was.'
 
-/** The share of words that must be English function words, in a text long enough to judge (English pages hold 25% or more). */
-const MINIMUM_FUNCTION_WORD_SHARE = 0.15
-
-/** The fewest words a text needs for its share of function words to say anything. */
-const MINIMUM_WORDS_TO_JUDGE = 30
-
-/** A page's file: its frontmatter between the two `---` lines, then its body. */
-const PAGE = /^---\n(?<head>[\s\S]*?)\n---\n(?<body>[\s\S]*)$/u
-
-/**
- * Reads what a file says to readers in English: a variant file by the values of its keys (the reason it is kept and
- * the other texts, never the keys' own names), and a page as it is written but for three keys of its
- * frontmatter: `describedAsJa`, an entry's descriptions in Japanese, and `namesJa`, the names that Japanese pages
- * write for it, which are Japanese by rule, and `search`, whose keywords are made from the entry's other keys (the
- * build fails when they differ) and so say nothing of their own.
- *
- * @param file - The path of a page under `content/` or a variant file under `variants/`.
- * @returns The text a reader of the site could meet in the file, which must be English.
- */
-function wordsOf(file: string): string {
-  const text = readFileSync(file, 'utf8')
-  // A variant file is JSON, whose keys are the code's names and no words for readers
-  if (file.endsWith('.json')) {
-    const variant: Record<string, unknown> = JSON.parse(text)
-    return Object.values(variant)
-      .filter((value) => typeof value === 'string')
-      .join(' ')
-  }
-  const { head, body } = PAGE.exec(text)?.groups ?? {}
-  // A page without frontmatter is read whole
-  if (head === undefined || body === undefined) {
-    return text
-  }
-  const keys: Record<string, unknown> = parse(head) ?? {}
-  const written = Object.entries(keys).filter(
-    ([key]) => key !== 'describedAsJa' && key !== 'namesJa' && key !== 'search',
-  )
-  return `${JSON.stringify(written)}\n${body}`
-}
-
-test('writes the pages and the variants in English first: no letter of another script but in an entry’s Japanese descriptions (describedAsJa), its Japanese names (namesJa) and its derived search keywords, and English function words in at least 15% of the words of each page and variant file', () => {
+test('writes the pages and the variants in English first: no letter of another script but in an entry’s Japanese descriptions (describedAsJa), its Japanese names (namesJa) and its derived search keywords, and English function words in at least 15% of the words of each page and variant file', async () => {
   // Arrange
   const writtenFiles = projectFiles().filter(
     (file) =>
@@ -101,32 +22,56 @@ test('writes the pages and the variants in English first: no letter of another s
   )
 
   // Act
-  // Each file is read and its frontmatter parsed once, since both rules judge the same words
-  const wordsOfEachFile = writtenFiles.map((file) => ({
-    file,
-    written: wordsOf(file),
-  }))
-  const filesInAnotherScript = wordsOfEachFile
-    .filter(({ written }) => NON_LATIN_LETTER.test(written))
-    .map(({ file }) => file)
-  const filesNotInEnglish = wordsOfEachFile
-    .filter(({ written }) => {
-      const words = written.toLowerCase().match(/[a-z]+/gu) ?? []
-      // A text too short to judge by its share of function words passes: only its script was read above
-      if (words.length < MINIMUM_WORDS_TO_JUDGE) {
-        return false
-      }
-      const functionWords = words.filter((word) =>
-        ENGLISH_FUNCTION_WORDS.has(word),
-      )
-      return functionWords.length / words.length < MINIMUM_FUNCTION_WORD_SHARE
-    })
-    .map(({ file }) => file)
+  // Each file is read here and its frontmatter parsed in the scan's thread, once, since both rules judge the same words
+  const found = await findingsWithoutCoverage(SCAN, 'filesNotInEnglishFirst', [
+    writtenFiles.map((file) => ({ file, text: readFileSync(file, 'utf8') })),
+  ])
 
   // Assert
   // A scan that found no page and no variant would pass on nothing
   expect(writtenFiles).toContain('content/licence.mdx')
   expect(writtenFiles).toContain('variants/drawer/drawer--overlay.json')
-  expect(filesInAnotherScript).toEqual([])
-  expect(filesNotInEnglish).toEqual([])
+  expect(found).toEqual([])
+})
+
+test('the scan names a page with a letter of another script outside its Japanese keys, a page in another language and a variant with a Cyrillic word, and passes Japanese in describedAsJa, namesJa and search, and a short text, in a worker thread as in the test’s own', async () => {
+  // Arrange
+  const files = [
+    {
+      file: 'content/atlas/components/han-in-title.mdx',
+      text: `---\ntitle: 引き出し\n---\n${ENGLISH_BODY}\n`,
+    },
+    {
+      file: 'content/atlas/components/japanese-keys.mdx',
+      text: `---\ntitle: Drawer\ndescribedAsJa:\n  - 横から出てくるパネル\nnamesJa:\n  - name: ドロワー\n    url: https://example.com/a\nsearch:\n  keywords:\n    - ドロワー\n---\n${ENGLISH_BODY}\n`,
+    },
+    {
+      file: 'content/atlas/components/in-another-language.mdx',
+      text: `---\ntitle: Tiroir\n---\n${'Le tiroir glisse depuis le bord gauche et montre la navigation principale du site entier. '.repeat(3)}\n`,
+    },
+    {
+      file: 'content/atlas/components/short.mdx',
+      text: '---\ntitle: Drawer\n---\nA drawer.\n',
+    },
+    {
+      file: 'variants/drawer/cyrillic.json',
+      text: JSON.stringify({ id: 'cyrillic', title: 'Ящик', position: 1 }),
+    },
+  ]
+
+  // Act
+  const foundInTheTestsThread = filesNotInEnglishFirst(files)
+  const foundInTheScansThread = await findingsWithoutCoverage(
+    SCAN,
+    'filesNotInEnglishFirst',
+    [files],
+  )
+
+  // Assert
+  expect(foundInTheTestsThread).toEqual([
+    'content/atlas/components/han-in-title.mdx: a letter of another script',
+    'content/atlas/components/in-another-language.mdx: too few English function words',
+    'variants/drawer/cyrillic.json: a letter of another script',
+  ])
+  expect(foundInTheScansThread).toEqual(foundInTheTestsThread)
 })
