@@ -3,6 +3,7 @@ import { useRef, useState } from 'react'
 import type { ReactElement } from 'react'
 
 import { AppScreen } from '../shared/AppScreen.tsx'
+import { handFocus } from '../shared/hand-focus.ts'
 import {
   MENU_GROUP_LABEL_CLASS,
   MENU_ITEM_CLASS,
@@ -145,10 +146,13 @@ export default function PresetBar(): ReactElement {
                   <ClearFilters
                     onClear={() => {
                       clear()
-                      // Clear goes with the filters: the focus goes to the period's first choice, All, never to the page body
-                      toolbarRef.current
-                        ?.querySelector<HTMLElement>('[role="radio"]')
-                        ?.focus()
+                      // Clear goes with the filters: the focus goes to the period's first choice, All, never to the page
+                      // body, with the keyboard's ring only after a key
+                      handFocus(
+                        toolbarRef.current?.querySelector<HTMLElement>(
+                          '[role="radio"]',
+                        ),
+                      )
                     }}
                   />
                 ) : null}

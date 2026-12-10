@@ -1,6 +1,8 @@
 import type { ActionDispatch, MouseEvent, ReactElement } from 'react'
 import { flushSync } from 'react-dom'
 
+import { handFocus } from '../shared/hand-focus.ts'
+
 import {
   MENU_ITEM_CLASS,
   MENU_LIST_CLASS,
@@ -62,12 +64,14 @@ export function MenuPanel({
         via: event.detail === 0 ? 'key' : 'pointer',
       })
     })
-    // An item that ran closed its menu, which leaves it inert: the menu's name in the bar takes the focus, never the page body
+    // An item that ran closed its menu, which leaves it inert: the menu's name in the bar takes the focus, never the page
+    // body, with the keyboard's ring only after a key
     if (item.closest('[inert]') !== null) {
-      item
-        .closest('[data-window]')
-        ?.querySelector<HTMLElement>(`[data-menu="${menu.id}"]`)
-        ?.focus()
+      handFocus(
+        item
+          .closest('[data-window]')
+          ?.querySelector<HTMLElement>(`[data-menu="${menu.id}"]`),
+      )
     }
   }
   return (

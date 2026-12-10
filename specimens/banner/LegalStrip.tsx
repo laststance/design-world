@@ -3,6 +3,7 @@ import { useReducer, useRef } from 'react'
 import type { ReactElement } from 'react'
 
 import { AppScreen } from '../shared/AppScreen.tsx'
+import { handFocus } from '../shared/hand-focus.ts'
 import {
   BUTTON_WORDS_CLASS,
   CLOSE_ON_LIGHT_CLASS,
@@ -117,8 +118,9 @@ export default function LegalStrip({
             data-specimen-start={isRemembered ? undefined : ''}
             onClick={() => {
               dispatch({ type: 'close' })
-              // The strip is leaving: focus goes to the heading that stays, never to the page's body
-              heading.current?.focus()
+              // The strip is leaving: focus goes to the heading that stays, never to the page's body, with the keyboard's
+              // ring only after a key
+              handFocus(heading.current)
             }}
           >
             <CloseIcon className="size-4" />

@@ -68,8 +68,8 @@ const focusVisibleInOwnDocument: () => boolean | undefined =
  *
  * A control that a press takes away hands the focus on (`DESIGN.md`, "Focus never falls to the page body"); the control
  * that takes it must draw the ring only for a keyboard reader. Every hand-over of a specimen calls it in place of a bare
- * `focus()`: the shared ones (`changeAndFocusInPlace`, the static specimens' `passFocusFromGoneControls` and
- * `returnFocusFromPopovers`) and a specimen's own.
+ * `focus()`: the shared ones ({@link changeAndFocusInPlace}, the static specimens' {@link passFocusFromGoneControls}
+ * and {@link returnFocusFromPopovers}) and a specimen's own.
  *
  * @param element - The element that takes the focus; nothing happens when there is none.
  * @param options - Whether the move scrolls (`preventScroll`), as for `focus()`.

@@ -32,9 +32,13 @@ export const TOOLBAR_CLASS = 'flex flex-wrap items-center gap-2'
 export const SELECT_CLASS =
   'h-11 min-w-0 rounded-md border border-white/20 bg-neutral-950 px-2 text-sm text-neutral-50 hover:border-white/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
 
-/** A control with its name beside it: the name in quiet text, the select in the same box. */
+/**
+ * A control with its name beside it: the name in quiet text, the select in the same box. The box draws the keyboard's
+ * ring while its select has it (`:has(:focus-visible)`), never for any focus inside it: a press of Clear that hands the
+ * focus to the Period select drew the ring for a mouse and a finger (`pr631-wd-101`).
+ */
 export const LABELLED_CLASS =
-  'inline-flex h-11 items-center gap-2 rounded-md bg-neutral-950 pl-3 text-sm text-neutral-300 ring-1 ring-white/20 ring-inset hover:ring-white/50 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-white'
+  'inline-flex h-11 items-center gap-2 rounded-md bg-neutral-950 pl-3 text-sm text-neutral-300 ring-1 ring-white/20 ring-inset hover:ring-white/50 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-white'
 
 /** The select inside a labelled control: it carries no border of its own. */
 export const LABELLED_SELECT_CLASS =

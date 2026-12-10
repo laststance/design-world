@@ -2,6 +2,7 @@ import { useRef } from 'react'
 import type { ReactElement } from 'react'
 
 import { AppScreen } from '../shared/AppScreen.tsx'
+import { handFocus } from '../shared/hand-focus.ts'
 import {
   NATIVE_SELECT_ARROW_STYLE,
   NATIVE_SELECT_CLASS,
@@ -91,8 +92,9 @@ export default function DualSelects(): ReactElement {
                 <ClearFilters
                   onClear={() => {
                     clear()
-                    // Clear goes with the filters: the focus goes to the first field it cleared, never to the page body
-                    periodRef.current?.focus()
+                    // Clear goes with the filters: the focus goes to the first field it cleared, never to the page body,
+                    // with the keyboard's ring only after a key
+                    handFocus(periodRef.current)
                   }}
                 />
               ) : null}

@@ -50,7 +50,7 @@ export const SHAPE_TEXT_CLASS =
 
 /** The box of a note while its text is edited: the note's size and place, with the ring on the box and not the field. */
 export const NOTE_EDITOR_CLASS =
-  'absolute top-0 left-0 box-border rounded-md border-2 border-white bg-amber-50 focus-within:[outline-offset:var(--ring-gap)] focus-within:[outline-width:var(--ring-width)] focus-within:outline-solid focus-within:outline-white'
+  'absolute top-0 left-0 box-border rounded-md border-2 border-white bg-amber-50 has-focus-visible:[outline-offset:var(--ring-gap)] has-focus-visible:[outline-width:var(--ring-width)] has-focus-visible:outline-solid has-focus-visible:outline-white'
 
 /** The text field of a note being edited: it has the note's whole box and no mark of its own, the box carries the ring. */
 export const NOTE_FIELD_CLASS =

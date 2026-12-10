@@ -1677,7 +1677,20 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   on-screen letters, the recipe chips' suggestions) hands the focus to the button that then stands in its place, or to
   the last one of a set that got shorter (`changeAndFocusInPlace`, `specimens/shared/focus-in-place.ts`). A button that
   a card or a field replaces hands the focus to it: the card's heading (the combo gems' Next page), the field (the
-  inspector's Detach), and the list a load goes into until its first new row takes it (Load more; issue #605). Measured
+  inspector's Detach), and the list a load goes into until its first new row takes it (Load more; issue #605), and the
+  other way round (issue #626): a token's button hands it to the Detach that takes its place, the stage-clear card's
+  Read again to Next page, Load more's Clear search to the search field it cleared, the recipe chips' Clear filters to
+  the first filter chip. A key that closes the menu the focus stands in (the access key's physical letter that runs an
+  item, Escape) hands the focus to the menu's name in the bar, as the item's own press does. A pick in a dropdown that
+  closes it gives the focus back to its button, and Escape inside a sheet to the button that opened the sheet (the
+  floating navbar's Product and Menu, issue #594; Safari, which focuses the screen's main for a press on a link, had
+  closed the dropdown as the focus left it, before the click of the pick, so a focus that only a press moved to such an
+  area closes nothing); a link of a picture of a site that leads nowhere (the bar's "Get Cindermoth") calls off its jump
+  and keeps the focus. The row that takes the focus draws the ring: a class list that
+  holds `outline-none` beside `focus-visible:outline-2` draws none at all, since Tailwind 4's `outline-none` sets
+  `--tw-outline-style: none`, which `outline-2` reads for its style (Load more's first new note, issue #627; the same
+  pair stands in seven more class lists of six specimens, which a grep for `outline-none` beside
+  `focus-visible:outline-` finds). Measured
   on every specimen page, for every link and control shown on arrival that its press takes away (gone, hidden, `inert`),
   by a mouse at 1280px and a finger at 390px in Chromium, Firefox and WebKit: `tests/site/specimen-presses.spec.ts`
   (issue #574); the presses of a control that only a press or typing brings, and the keyboard's Enter on the controls of
@@ -1687,15 +1700,20 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   once sent. The browser left the focus on the hidden check box or dropped it to the page body, and Safari, which
   focuses no pressed button, had it there all along (issue #614). The static specimen's component gives every such press
   the rule (`passFocusFromGoneControls`, `specimens/press-focus.ts`): once the press has done what it does (a frame, and
-  the end of a fade of the control or of what holds it), a control that is no longer drawn hands the focus, when it has
-  fallen, to the control whose press brought it, when that one is back (the detail's Back gives it to the row that
+  the end of a fade of the control or of what holds it), what was pressed and is no longer drawn hands the focus, when
+  it has fallen, to the check box of a pressed label where that box still stands (the alert's and the inline alert's
+  Close hide their alert and leave the box that "Show it again" draws, which Chromium and Firefox focus on the press and
+  Safari never did, issue #628), else to the control whose press brought it, when that one is back (the detail's Back
+  gives it to the row that
   opened the detail, Start again to Send), else to the next control of the page that can take it (what takes its place:
   Show again, Start again, the detail's Back, the next cross, the field after the last token, the Restore button after
-  the last tag), else to the one before, without scrolling and with the keyboard's ring in the window. Only a press can
+  the last tag), else to the one before, without scrolling, with the keyboard's ring in the window after a key and none
+  after a press (below, "A focus that a script hands on says whose it is"). Only a press can
   take a control away: one that could not take the focus as the press began (the live label of an inert field in a
   picture held in hover) moves nothing, since focusing the next field scrolled a phone's page 78px (the placeholder
   text's States). A press inside a popover is the popover rule's, below. Measured in `specimens/press-focus.test.ts`,
-  and on the pages of issue #614 by `tests/site/specimen-presses.spec.ts`.
+  and on the pages of issue #614 by `tests/site/specimen-presses.spec.ts` (the alerts' Close in WebKit too); the
+  controls of issues #626, #594 and #628 by a mouse, the keyboard and a finger in `tests/site/focus-after-press.spec.ts`.
 - **A popup that a press outside closes gives the focus back to its button, unless the press chose a control.** The
   fake application's scrolling area has `tabindex="-1"` (`AppScreen`), so a press on empty space moves the focus to it,
   in Chromium, Firefox and WebKit alike. Base UI returns the focus only from inside the popup or from the page body,
@@ -2019,9 +2037,25 @@ state them (`tests/site/hud-panel.spec.ts`, `menu-bar-extra.spec.ts`, `combobox.
   #562, `pr562-vl-103`); the dialog of choices' close button did the same in all three engines (#591). A control that
   already holds the focus cannot lose a ring by a second `focus()`: the first move must say it. A library that returns
   the focus itself (Base UI's `finalFocus`) passes `focusVisible` only for a keyboard close, so the specimen makes the
-  move (`useNoticeFocus` of `specimens/cookie-consent-banner/`). Proof: `tests/site/cookie-focus.spec.ts` (a mouse press
-  on the answer that holds the focus, in the nine variants; a tap and a click on the two dialogs' first controls, the
-  page where it was).
+  move (`useNoticeFocus` of `specimens/cookie-consent-banner/`, the standard bottom sheet's close). Every hand-over of a
+  specimen makes it through one helper, `handFocus` of `specimens/shared/hand-focus.ts`, which hears the document's last
+  input; without it the reviews of #608, #631 and #632 found the ring after a press on the inline edit's value (copied
+  from the input), the legal strip's Drafts heading, the nine hand-overs of #605 after a Tab and a click, and, in
+  Safari, which rings every focus a script makes, the next cross, Show again and the settings list's Back (issue #655).
+  Entering the stage says it too: the press or the key that enters is made on the entry page, so the specimen page
+  hears that page's last input (`connectSpecimenFrame` of `specimens/frame-bridge.ts`, on the document that holds its
+  frame): a press puts the focus on the first control with no ring and scrolls nothing, where it had drawn the ring and
+  scrolled the choice cards' entry page 575px (`pr608-mi-104`), and the ring of that first focus had then been copied
+  onto the next (the drawer's Close onto Release notes, `pr608-wd-104`); a key rings the control and brings it into the
+  window. A label or a box that draws the ring of a control inside it draws it for the keyboard's focus inside
+  (`:has(:focus-visible)`, `has-focus-visible:` in Tailwind), never for `focus-within`, which any focus matches: the two
+  selects' Period label drew the white ring after a tap on Clear (`pr631-wd-101`), whatever the select said.
+  `specimen-rules.test.ts` names a `focus-within:` outline or ring and a static rule that rings its own element for
+  `:focus-within`. Proof: `tests/site/cookie-focus.spec.ts` (a mouse press on the answer that holds the focus, in the
+  nine variants; a tap and a click on the two dialogs' first controls, the page where it was) and
+  `tests/site/focus-after-press.spec.ts` (each hand-over above by a click once the keyboard's ring stood on the
+  control, by a tap and by a key, on the specimen's page and in the entry's stage, and entering the stage, reading
+  `:focus-visible` on the new focus and the outline of the label).
 - **A dialog leaves clear what the specimen lifts over its scrim to be read.** The cookie specimens' sample bar, which
   says what an answer costs, stands over the scrim while a dialog is open; the dialog stands under the bar's foot
   (`useDialogPlace`, measured as the bar moves or changes its size), centred in the room left when it is short and

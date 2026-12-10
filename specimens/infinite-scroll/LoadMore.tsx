@@ -1,7 +1,9 @@
 import { useEffect, useReducer, useRef } from 'react'
 import type { ReactElement } from 'react'
+import { flushSync } from 'react-dom'
 
 import { AppScreen } from '../shared/AppScreen.tsx'
+import { handFocus } from '../shared/hand-focus.ts'
 
 import {
   BUTTON_CLASS,
@@ -59,9 +61,9 @@ function isButtonOfListFocused(scroller: HTMLElement | null): boolean {
  * fallback. A load shows placeholder rows that keep the room; a failed load keeps what is on the page and offers Try
  * again; a search that matches nothing says so; the end of the results is a line of words. A live region says how many
  * notes are on the page after each change, a press of Load more hands the focus to the list it loads into while the
- * placeholders stand and then to the first new note, and the footer stands outside the scroller, with a link that skips
- * to it. Switches make the failure and the end-of-view loading
- * happen on request, and a key under the page names every state.
+ * placeholders stand and then to the first new note, Clear search hands it to the search field it cleared, each with the
+ * keyboard's ring only after a key, and the footer stands outside the scroller, with a link that skips to it. Switches
+ * make the failure and the end-of-view loading happen on request, and a key under the page names every state.
  *
  * Loaded through the specimen registry by the specimen host, on the specimen page of `infinite-scroll--load-more`. The
  * state a specimen starts in makes no difference here, so it takes no props.
@@ -78,6 +80,7 @@ export default function LoadMore(): ReactElement {
   const scrollerRef = useRef<HTMLDivElement>(null)
   const sentinelRef = useRef<HTMLDivElement>(null)
   const footerRef = useRef<HTMLElement>(null)
+  const searchRef = useRef<HTMLInputElement>(null)
 
   // A load on its way holds one timer, which ends it after the wait a real request would take
   useEffect(() => {
@@ -99,9 +102,11 @@ export default function LoadMore(): ReactElement {
     if (state.focusId === null) {
       return
     }
-    scrollerRef.current
-      ?.querySelector<HTMLElement>(`[data-item-id="${state.focusId}"]`)
-      ?.focus()
+    handFocus(
+      scrollerRef.current?.querySelector<HTMLElement>(
+        `[data-item-id="${state.focusId}"]`,
+      ),
+    )
     dispatch({ type: 'focused' })
   }, [state.focusId])
 
@@ -139,6 +144,7 @@ export default function LoadMore(): ReactElement {
                 dispatch({ type: 'query', query: event.target.value })
               }}
               placeholder="Try map, survey or zzz"
+              ref={searchRef}
               type="search"
               value={state.query}
             />
@@ -209,13 +215,18 @@ export default function LoadMore(): ReactElement {
           >
             <ListBody
               onClearSearch={() => {
-                dispatch({ type: 'query', query: '' })
+                flushSync(() => {
+                  dispatch({ type: 'query', query: '' })
+                })
+                // Clear search goes with the empty result it clears: the search field takes the focus, never the page
+                // body (issue #626)
+                handFocus(searchRef.current)
               }}
               onLoadByButton={() => {
                 dispatch({ type: 'load', source: 'button' })
                 // The button goes with its press while the placeholders stand: the list it loads into holds the focus until
                 // the first new note takes it, never the page body
-                scrollerRef.current?.focus({ preventScroll: true })
+                handFocus(scrollerRef.current, { preventScroll: true })
               }}
               sentinelRef={sentinelRef}
               state={state}

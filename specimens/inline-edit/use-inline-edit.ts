@@ -2,6 +2,7 @@ import { useEffect, useMemo, useReducer, useRef } from 'react'
 import type { Dispatch, FocusEvent, KeyboardEvent, RefObject } from 'react'
 
 import { isEscapeOfPage } from '../escape-key.ts'
+import { handFocus } from '../shared/hand-focus.ts'
 
 import {
   createEditReducer,
@@ -122,13 +123,14 @@ export function useInlineEdit(
   useFocusOnOpen(state.phase, inputRef)
   useSaveTimers(state.phase, dispatch)
 
-  // When a key or a button ended the edit, the keyboard's place is the read view again
+  // When a key or a button ended the edit, the keyboard's place is the read view again, with the keyboard's ring only
+  // after a key: a press of Save or Cancel drew it, copied from the input (pr608-dr-101)
   useEffect(() => {
     const isPlain = state.phase === 'reading' || state.phase === 'saved'
     // Only a row that is plain again, after a key or a button, takes the focus back
     if (isPlain && returnsFocusRef.current) {
       returnsFocusRef.current = false
-      readRef.current?.focus()
+      handFocus(readRef.current)
     }
   }, [state.phase])
 
