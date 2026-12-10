@@ -119,6 +119,55 @@ test('a tile shows the variant’s still with its title and one meta line, and o
   )
 })
 
+// protects=a reader of /variants sees the order the page names, the newest first (the reviews' pr554-dr-101, pr554-wd-101,
+// pr554-mi-101: no tile showed its day, and the next day's tiles started at A again with nothing to say why);
+// fails_when=a tile shows no day, another day than its variant's, or a day under its meta line that a window cuts;
+// no_claim=the words of the day, which `variants-index-view.test.ts` holds
+for (const width of [390, 768, 1280] as const) {
+  test(`at ${String(width)}px every tile shows the day its variant was added, under its meta line, as a time of that day`, async ({
+    page,
+  }) => {
+    // Arrange
+    const addedOf = Object.fromEntries(
+      VARIANTS.map(({ id, added }) => [id, added]),
+    )
+    await page.setViewportSize({ width, height: 900 })
+    await openVariants(page)
+
+    // Act
+    const days = await page
+      .locator('[data-variant-tile]:visible')
+      .evaluateAll((tiles) =>
+        tiles.map((tile) => {
+          const day = tile.querySelector('time')
+          const meta = tile.querySelector('.variants-meta')
+          const dayBox = day?.getBoundingClientRect()
+          return {
+            id: tile.getAttribute('data-variant-id') ?? '',
+            day: day?.getAttribute('datetime') ?? 'no day',
+            isUnderTheMetaLine:
+              dayBox !== undefined &&
+              meta !== null &&
+              dayBox.height > 0 &&
+              dayBox.top >= meta.getBoundingClientRect().bottom,
+          }
+        }),
+      )
+    const drawerPush = page.locator('[data-variant-id="drawer--push"] time')
+
+    // Assert
+    expect(days.length).toBe(VARIANTS.length)
+    expect(
+      days.filter(
+        ({ id, day, isUnderTheMetaLine }) =>
+          day !== addedOf[id] || !isUnderTheMetaLine,
+      ),
+    ).toEqual([])
+    await expect(drawerPush).toBeVisible()
+    await expect(drawerPush).toHaveText('Dec 2, 2026')
+  })
+}
+
 test('the whole tile is the link’s target: a press on its picture opens the entry', async ({
   page,
 }) => {

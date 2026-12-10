@@ -1,4 +1,4 @@
-import { useEffect, useReducer, useRef, useState } from 'react'
+import { useEffect, useReducer, useRef } from 'react'
 import type { ReactElement } from 'react'
 
 import { AppScreen } from '../shared/AppScreen.tsx'
@@ -12,20 +12,26 @@ import {
 } from './catalogue-class-names.ts'
 import {
   catalogueReducer,
+  catalogueStatus,
   filterConnectors,
   initialCatalogueState,
   pageCountOf,
   pageOf,
+  widestStatuses,
 } from './catalogue-model.ts'
 import { CategoryRail, ConnectorCard, Pager } from './catalogue-parts.tsx'
 import { CATALOGUE_STATES } from './catalogue-states.tsx'
+
+/** The widest sentences the status can say, each laid out invisible under it, so that no press makes the line taller. */
+const RESERVED_STATUSES = widestStatuses()
 
 /**
  * Card grid, Catalogue with category rail and pager: a made-up shelf of connectors. A rail of categories stands at the
  * start (a row of chips on a phone), the heading, the search field and the pager stay where they are, and only the grid
  * between them scrolls. Every card is as tall as the next, because the description is clamped to three lines, and a page holds 24 of them, so that at a laptop's width the grid is taller than its window and is the one box that scrolls. Choosing a
- * category or typing in the search narrows the catalogue and goes back to page one; the count is said in a live region and
- * an empty result says so. Pressing a card only says which one it was.
+ * category or typing in the search narrows the catalogue and goes back to page one; the count is said in a live region
+ * beside the heading and an empty result says so. Pressing a card only says which one it was, in the same line, which
+ * keeps the room of its widest sentence from the first frame and forgets the press when the cards on screen change.
  *
  * Loaded through the specimen registry by the specimen host, on the specimen page of
  * `card-grid--catalogue-with-category-rail`. The state a specimen starts in makes no difference to it, so it takes no props.
@@ -43,7 +49,6 @@ export default function CatalogueGrid(): ReactElement {
     undefined,
     initialCatalogueState,
   )
-  const [opened, setOpened] = useState('')
   const scrollerRef = useRef<HTMLDivElement>(null)
   const searchRef = useRef<HTMLInputElement>(null)
   const matches = filterConnectors(state.categoryId, state.query)
@@ -65,23 +70,24 @@ export default function CatalogueGrid(): ReactElement {
         }
       >
         <div className="flex shrink-0 flex-col gap-2 border-b border-neutral-200 bg-white p-4 pb-3">
-          <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-x-4">
+          {/* The count follows the heading (under it on a phone), and its held room stretches after its words, never before them */}
+          <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:gap-x-4">
             <h1 className="text-xl font-semibold">Connectors</h1>
-            <div className="grid">
-              <span
-                aria-hidden="true"
-                className="invisible col-start-1 row-start-1 text-sm tabular-nums before:content-[attr(data-sentence)]"
-                data-sentence="32 connectors. Pressed Juniper Terminal; its page would open here."
-              />
+            <div className="grid sm:mt-1">
+              {/* One invisible copy of each widest sentence, broken into lines as the live paragraph is: the cell is as tall as the tallest of them */}
+              {RESERVED_STATUSES.map((sentence) => (
+                <span
+                  aria-hidden="true"
+                  className="invisible col-start-1 row-start-1 text-sm tabular-nums [text-wrap-style:pretty] before:content-[attr(data-sentence)]"
+                  data-sentence={sentence}
+                  key={sentence}
+                />
+              ))}
               <p
                 className="col-start-1 row-start-1 text-sm text-neutral-600 tabular-nums"
                 role="status"
               >
-                {matches.length}{' '}
-                {matches.length === 1 ? 'connector' : 'connectors'}
-                {opened === ''
-                  ? ''
-                  : `. Pressed ${opened}; its page would open here.`}
+                {catalogueStatus(state)}
               </p>
             </div>
           </div>
@@ -129,7 +135,13 @@ export default function CatalogueGrid(): ReactElement {
           ) : (
             <ul className={GRID_CLASS}>
               {pageOf(state).map((item) => (
-                <ConnectorCard item={item} key={item.id} onOpen={setOpened} />
+                <ConnectorCard
+                  item={item}
+                  key={item.id}
+                  onOpen={(id) => {
+                    dispatch({ type: 'press', id })
+                  }}
+                />
               ))}
             </ul>
           )}
