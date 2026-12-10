@@ -1652,7 +1652,9 @@ top: Npx` where it stood lower), or is a block of its own (`flex w-fit`, `block 
     min-content of the caption `padding-top: 56.25%`, "padding-" before its break) for 56.25% of 157px, once in 25 to 160
     loads under load (#384). A container query length in its place ran a padding that only looked like the percentage the
     page is about (#498), and fixed widths in its place left the old way's boxes 104px wide in a card of 260 to 318px, a
-    third of it empty and both code captions broken over two lines (`pr563-dr-105`, `pr563-mi-105`). Proof:
+    third of it empty and both code captions broken over two lines (`pr563-dr-105`, `pr563-mi-105`). On the runner, with
+    the boxes filling their card, 600 loads read 88.3125px with the containment, and without it 4 of 12 runs of 50 loads
+    read a stale 33.78px (#577). Proof:
     `specimens/aspect-ratio-box/states.test.ts`, and in `tests/site/aspect-ratio-box.spec.ts` 200 loads under a CPU
     slowed one to eight times and the boxes filling their card at 342, 390, 768 and 1280px.
 - **A page arrives at rest, and `?state=open` is what a reader's actions make** (the review of #245 and #356, `pr245-mi-101`,
