@@ -32,7 +32,7 @@
       "top3": [
         "/atlas/accessibility/alt-text",
         "/atlas/components/quote",
-        "/atlas/pages/blog-post"
+        "/atlas/accessibility/audio-description"
       ],
       "hit": true
     },
@@ -940,7 +940,7 @@
       "entry": "form-labels",
       "language": "en",
       "address": "/atlas/accessibility/form-labels",
-      "rank": 48,
+      "rank": 47,
       "top3": [
         "/atlas/components/form-label",
         "/atlas/components/confirmation-dialog",
@@ -1112,7 +1112,7 @@
       "top3": [
         "/atlas/components/toast",
         "/atlas/motion/stacking-cards",
-        "/atlas/motion/hide-on-scroll-header"
+        "/atlas/components/back-to-top"
       ],
       "hit": true
     },
