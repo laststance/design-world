@@ -1251,11 +1251,13 @@
   }
 
   /* Where the specimen lays out at the stage's own width, the still is another layout at another scale (the window's
-     picture drawn smaller, or a phone's that another engine wraps otherwise): it goes at once, and the specimen fades in
-     over the view's ground, so that two copies of it never stand over each other (DESIGN.md, "The stage"). */
+     picture drawn smaller, or a phone's that another engine wraps otherwise): the specimen takes its place whole in the
+     frame the still goes, with no fade, so that two copies of it never stand over each other and no frame shows the
+     view's empty ground between them (DESIGN.md, "The stage"; #696: a fade from the ground blinked every stage). */
   [data-entry-page]
     .stage-view[data-layout='unscaled'][data-phase='ready']
-    .stage-still {
+    .stage-still,
+  [data-entry-page] .stage-view[data-layout='unscaled'] .stage-frame {
     transition: none;
   }
 

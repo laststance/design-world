@@ -4,7 +4,13 @@ import { createRoot } from 'react-dom/client'
 import type { Root } from 'react-dom/client'
 import { afterEach, expect, test, vi } from 'vitest'
 
+import { isFootHeldByPinnedLayer } from './pinned-layer.ts'
 import { useMoreBelow } from './use-more-below.ts'
+
+// The read of the frame's pinned layers is `pinned-layer.test.ts`'s: here the test says what it finds
+vi.mock('./pinned-layer.ts', () => ({
+  isFootHeldByPinnedLayer: vi.fn(() => false),
+}))
 
 // React's act() expects to know it runs in a test
 Reflect.set(globalThis, 'IS_REACT_ACT_ENVIRONMENT', true)
@@ -14,6 +20,7 @@ const mountedRoots: Root[] = []
 
 afterEach(() => {
   vi.unstubAllGlobals()
+  vi.mocked(isFootHeldByPinnedLayer).mockReturnValue(false)
   act(() => {
     // Every root a test mounted goes with the test
     for (const root of mountedRoots.splice(0)) {
@@ -37,14 +44,46 @@ interface MainSizes extends Sizes {
   isInert?: boolean
 }
 
+/** The listeners that the stage put on one target of the frame, by the type of event, while they stand. */
+type Listeners = Map<string, () => void>
+
+/**
+ * Makes the part of a target of the frame (its window or its document) that the stage puts listeners on and takes them
+ * off again: by `removeEventListener`, or by the signal it gave with the listener.
+ *
+ * @param listeners - Where the target keeps the listeners that stand.
+ * @returns The target's `addEventListener` and `removeEventListener`.
+ */
+function listenerTarget(listeners: Listeners): {
+  addEventListener: (
+    type: string,
+    listener: () => void,
+    options?: { readonly signal?: AbortSignal },
+  ) => void
+  removeEventListener: (type: string) => void
+} {
+  return {
+    addEventListener: (type, listener, options): void => {
+      listeners.set(type, listener)
+      // A listener given with a signal goes when the signal is aborted
+      options?.signal?.addEventListener('abort', () => {
+        listeners.delete(type)
+      })
+    },
+    removeEventListener: (type): void => {
+      listeners.delete(type)
+    },
+  }
+}
+
 /**
  * Builds a frame whose document and window the stage can read, as the browser gives them for a specimen of the site: the
- * document's sizes, an optional app-screen `main` scroller, the window's and document's scroll listeners and the resize
- * observer that the window makes.
+ * document's sizes, an optional app-screen `main` scroller, the listeners the stage puts on the window and the document,
+ * the resize observer that the window makes and the mutation observer of the frame's own window.
  *
  * @param sizes - The document's sizes; the test changes them to move the document.
  * @param main - Optional `main` scroller sizes for an app screen whose document fits the window.
- * @returns The frame, and what it takes to move the document or `main`: scroll it, resize it.
+ * @returns The frame, and what it takes to move the document or `main`, resize it, change it or fire an event in it.
  */
 function frameWith(
   sizes: Sizes,
@@ -54,24 +93,22 @@ function frameWith(
   scroll: () => void
   scrollMain: () => void
   resize: () => void
-  /** Tells the stage that an `inert` attribute changed in the frame, as a modal that opens or shuts does. */
-  changeInert: () => void
-  /** How many listeners the stage took off the frame's window and document. */
-  removed: () => number
+  /** Tells the stage that attributes changed in the frame: an `inert` as a modal opens or shuts, or a `style` alone. */
+  changeAttribute: (attributeName: string) => void
+  /** Fires an event of the frame's window or document that the stage hears, if it still hears it. */
+  fire: (target: 'window' | 'document', type: string) => void
+  /** How many listeners of the stage still stand on the frame's window and document. */
+  standingListeners: () => number
 } {
   const frame = document.createElement('iframe')
-  let onWindowScroll: () => void = () => undefined
-  let onDocumentScroll: () => void = () => undefined
+  const windowListeners: Listeners = new Map()
+  const documentListeners: Listeners = new Map()
   let onResize: () => void = () => undefined
-  let onInertChange: () => void = () => undefined
-  let removedCount = 0
+  let onMutation: (
+    records: readonly { attributeName: string }[],
+  ) => void = () => undefined
   const frameWindow = {
-    addEventListener: (_type: string, listener: () => void): void => {
-      onWindowScroll = listener
-    },
-    removeEventListener: (): void => {
-      removedCount += 1
-    },
+    ...listenerTarget(windowListeners),
     getComputedStyle: (): { overflowY: string } => ({
       overflowY: main?.overflowY ?? 'visible',
     }),
@@ -96,19 +133,21 @@ function frameWith(
   Object.defineProperty(frame, 'contentWindow', { value: frameWindow })
   Object.defineProperty(frame, 'contentDocument', {
     value: {
-      // The frame's own observer hears the `inert` attributes of its document: the test calls its listener
+      // The frame's own observer hears what changes in its document: the test calls its listener
       defaultView: {
         MutationObserver: class {
-          constructor(listener: () => void) {
-            onInertChange = listener
+          constructor(
+            listener: (records: readonly { attributeName: string }[]) => void,
+          ) {
+            onMutation = listener
           }
 
           observe(): void {
-            // The test calls the listener itself, when it changes an `inert` attribute
+            // The test calls the listener itself, when it changes an attribute
           }
 
           disconnect(): void {
-            // Nothing is observed beyond what the test calls
+            onMutation = (): void => undefined
           }
         },
       },
@@ -123,25 +162,21 @@ function frameWith(
               closest: () => (main.isInert === true ? {} : null),
             }
           : null,
-      addEventListener: (_type: string, listener: () => void): void => {
-        onDocumentScroll = listener
-      },
-      removeEventListener: (): void => {
-        removedCount += 1
-      },
+      ...listenerTarget(documentListeners),
     },
   })
   return {
     frame,
-    removed: (): number => removedCount,
+    standingListeners: (): number =>
+      windowListeners.size + documentListeners.size,
     scroll: (): void => {
       act(() => {
-        onWindowScroll()
+        windowListeners.get('scroll')?.()
       })
     },
     scrollMain: (): void => {
       act(() => {
-        onDocumentScroll()
+        documentListeners.get('scroll')?.()
       })
     },
     resize: (): void => {
@@ -149,9 +184,16 @@ function frameWith(
         onResize()
       })
     },
-    changeInert: (): void => {
+    changeAttribute: (attributeName: string): void => {
       act(() => {
-        onInertChange()
+        onMutation([{ attributeName }])
+      })
+    },
+    fire: (target: 'window' | 'document', type: string): void => {
+      act(() => {
+        const listeners =
+          target === 'window' ? windowListeners : documentListeners
+        listeners.get(type)?.()
       })
     },
   }
@@ -301,23 +343,24 @@ test('renders the stage again only when the answer flips, not on each scroll eve
   ]).toEqual([0, 1])
 })
 
-test('stops following the frame once the stage takes it away: its listener is off the frame and the view shows no fade', () => {
+test('stops following the frame once the stage takes it away: none of its listeners stays on the frame and the view shows no fade', () => {
   // Arrange
-  const { frame, removed } = frameWith({
+  const { frame, standingListeners } = frameWith({
     scrollTop: 0,
     clientHeight: 576,
     scrollHeight: 4417,
   })
   const part = mountPart(frame, true)
-  const before = [part.shown(), removed()]
+  const before = [part.shown(), standingListeners()]
 
   // Act
   part.render(false)
 
   // Assert
-  expect([before, [part.shown(), removed()]]).toEqual([
-    ['true', 0],
-    ['false', 2],
+  // Scroll on the window and the document, toggle, the ends of transitions and animations, and the fragment's change
+  expect([before, [part.shown(), standingListeners()]]).toEqual([
+    ['true', 6],
+    ['false', 0],
   ])
 })
 
@@ -356,15 +399,92 @@ test('says that nothing lies below while a modal holds the app screen back, and 
     overflowY: 'auto',
     isInert: true,
   }
-  const { frame, changeInert } = frameWith(documentSizes, mainSizes)
+  const { frame, changeAttribute } = frameWith(documentSizes, mainSizes)
   const part = mountPart(frame, true)
   const whileOpen = part.shown()
 
   // Act
   mainSizes.isInert = false
-  changeInert()
+  changeAttribute('inert')
   const onceAnswered = part.shown()
 
   // Assert
   expect([whileOpen, onceAnswered]).toEqual(['false', 'true'])
+})
+
+test('says that nothing lies below while a layer pinned to the window’s foot stands under the fade, and that more does once it shuts', () => {
+  // Arrange
+  vi.mocked(isFootHeldByPinnedLayer).mockReturnValue(true)
+  const { frame, changeAttribute } = frameWith({
+    scrollTop: 0,
+    clientHeight: 576,
+    scrollHeight: 3039,
+  })
+  const part = mountPart(frame, true)
+  const whileDocked = part.shown()
+
+  // Act
+  vi.mocked(isFootHeldByPinnedLayer).mockReturnValue(false)
+  changeAttribute('data-closed')
+
+  // Assert
+  expect([whileDocked, part.shown()]).toEqual(['false', 'true'])
+})
+
+test('reads the frame again when a popover opens, a link shows a panel by its fragment, or a layer ends its move into the foot', () => {
+  // Arrange
+  const { frame, fire } = frameWith({
+    scrollTop: 0,
+    clientHeight: 576,
+    scrollHeight: 3039,
+  })
+  const part = mountPart(frame, true)
+  const shown: (string | null)[] = [part.shown()]
+
+  // Act
+  // Each change that sets no attribute and changes no size: the layer stands under the fade after it, and is gone again
+  for (const [target, type] of [
+    ['document', 'toggle'],
+    ['window', 'hashchange'],
+    ['document', 'transitionend'],
+    ['document', 'animationend'],
+  ] as const) {
+    vi.mocked(isFootHeldByPinnedLayer).mockReturnValue(true)
+    fire(target, type)
+    shown.push(part.shown())
+    vi.mocked(isFootHeldByPinnedLayer).mockReturnValue(false)
+    fire(target, type)
+    shown.push(part.shown())
+  }
+
+  // Assert
+  expect(shown).toEqual([
+    'true',
+    'false',
+    'true',
+    'false',
+    'true',
+    'false',
+    'true',
+    'false',
+    'true',
+  ])
+})
+
+test('does not read the frame again for a change of `style` alone, which a part that moves on every frame makes', () => {
+  // Arrange
+  const { frame, changeAttribute } = frameWith({
+    scrollTop: 0,
+    clientHeight: 576,
+    scrollHeight: 3039,
+  })
+  const part = mountPart(frame, true)
+  vi.mocked(isFootHeldByPinnedLayer).mockClear()
+
+  // Act
+  changeAttribute('style')
+
+  // Assert
+  expect(vi.mocked(isFootHeldByPinnedLayer)).not.toHaveBeenCalled()
+  expect(part.shown()).toBe('true')
 })

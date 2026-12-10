@@ -163,3 +163,33 @@ test('scrolls a section track when focus lands on a pill tucked under the end fa
   // Assert
   expect([afterTheFocus, scrollLeft]).toEqual([52, 0])
 })
+
+test('takes every section track out of the Tab order, the page’s own and one the router brings in later, so that Firefox stops on the first pill and never on the list', () => {
+  // Arrange
+  const trackOnArrival = document.createElement('ul')
+  trackOnArrival.className = 'section-track'
+  trackOnArrival.innerHTML =
+    '<li><a class="pill" href="#overview">Overview</a></li>'
+  document.body.append(trackOnArrival)
+  const trackOfTheNextPage = document.createElement('ol')
+  trackOfTheNextPage.className = 'section-track'
+  trackOfTheNextPage.innerHTML =
+    '<li><a class="pill" href="#read">Read</a></li>'
+  onTestFinished(() => {
+    trackOnArrival.remove()
+    trackOfTheNextPage.remove()
+  })
+  const stop = installSectionTracks(window)
+  onTestFinished(stop)
+
+  // Act
+  const onArrival = trackOnArrival.getAttribute('tabindex')
+  document.body.append(trackOfTheNextPage)
+  document.dispatchEvent(new Event('astro:page-load'))
+
+  // Assert
+  expect([onArrival, trackOfTheNextPage.getAttribute('tabindex')]).toEqual([
+    '-1',
+    '-1',
+  ])
+})
