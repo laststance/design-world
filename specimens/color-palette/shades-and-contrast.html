@@ -513,12 +513,13 @@
   .sp .row > label.pick {
     flex: 0 1 calc((var(--one-row) - 100cqw) * 999);
     min-width: max-content;
+    justify-content: flex-start;
   }
   .sp .row.roles {
-    --one-row: 366px;
+    --one-row: 360px;
   }
   .sp .row.sizes {
-    --one-row: 267px;
+    --one-row: 262px;
   }
   /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): the label that draws a check box or radio answers a mouse with a hover one shade lighter, also when it is the lit one, a press a shade darker, after the hover, an ease over 150ms where motion is welcome. */
   @media (hover: hover) {

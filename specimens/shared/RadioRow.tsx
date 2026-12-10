@@ -34,13 +34,14 @@ interface RadioRowProps<Value extends string> {
 }
 
 /**
- * The classes that stack the choices of a {@link RadioRow} in one column while the group is `data-stacked`: the choices
- * keep their own width, and the track keeps its 27px corner concentric with the 44px pills on the square page, or steps
- * down to an 11px corner (`data-in-panel`) when it sits inside a tighter rounded panel (12px or 16px) so it stays under
- * its holder's radius without turning into an oval.
+ * The classes that stack the choices of a {@link RadioRow} in one column while the group is `data-stacked`: each choice
+ * takes the column's width with its words at its start, the one look of a stacked row of choices (`DESIGN.md`, "A set of
+ * equal choices or equal cards stands in one row or in one column"; #580), and the track keeps its 27px corner concentric
+ * with the 44px pills on the square page, or steps down to an 11px corner (`data-in-panel`) when it sits inside a
+ * tighter rounded panel (12px or 16px) so it stays under its holder's radius without turning into an oval.
  */
 const STACKED_GROUP_CLASS =
-  'data-stacked:flex-col data-stacked:items-start data-stacked:rounded-[27px] data-in-panel:data-stacked:rounded-[11px]'
+  'data-stacked:flex-col data-stacked:items-stretch data-stacked:[&>*]:justify-start data-stacked:rounded-[27px] data-in-panel:data-stacked:rounded-[11px]'
 
 /** The track's own corner radius, in px: any rounded ancestor tighter than this holds a stacked track under its radius. */
 const TRACK_RADIUS_PX = 27

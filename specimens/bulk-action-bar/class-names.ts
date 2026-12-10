@@ -94,6 +94,23 @@ export const ACTION_CLASS = `${ACTION_BASE_CLASS} border-white/20`
 /** The Delete action of the bar, with a rose border and no second border colour utility on the element. */
 export const DANGER_ACTION_CLASS = `${ACTION_BASE_CLASS} border-rose-400/60`
 
+/**
+ * What the parcel list's bar adds on a phone (below 30rem), where its count and its four actions do not fit one line:
+ * the count takes the first line alone, and the four actions share the second, growing to fill it with 8px on each side
+ * of their words. Wrapped where it fell, the bar left Clear alone on a second line under Archive, Move and Delete, or
+ * Delete and Clear under the rest in the phone's stage (#580).
+ */
+const PHONE_BAR_ACTION_CLASS = 'max-[30rem]:grow max-[30rem]:px-2'
+
+/** The count of the parcel list's bar: alone on the bar's first line on a phone ({@link PHONE_BAR_ACTION_CLASS}). */
+export const PARCEL_COUNT_CLASS = `${COUNT_CLASS} max-[30rem]:basis-full`
+
+/** An action of the parcel list's bar: {@link ACTION_CLASS}, sharing the bar's second line on a phone. */
+export const PARCEL_ACTION_CLASS = `${ACTION_CLASS} ${PHONE_BAR_ACTION_CLASS}`
+
+/** The parcel list's Delete: {@link DANGER_ACTION_CLASS}, sharing the bar's second line on a phone. */
+export const PARCEL_DANGER_ACTION_CLASS = `${DANGER_ACTION_CLASS} ${PHONE_BAR_ACTION_CLASS}`
+
 /** The pinned look of an action in each state the pointer and the keyboard make, for the samples of the state key. */
 export const PINNED_ACTION_CLASS = {
   rest: 'border-white/20 bg-white/5 text-neutral-50',

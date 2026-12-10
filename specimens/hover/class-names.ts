@@ -70,11 +70,11 @@ export const RULE_NOTE_CLASS =
 
 /**
  * The row of the preview choice: three equal buttons stand in one row from their own width (384px) and in one column
- * below it, never two and one (the visual scan of production, finding `v1-scan-P01-1`: the basis is huge under that
- * width, so that each button takes a line of its own, and nothing from it on).
+ * below it, their words at the start (#580), never two and one (the visual scan of production, finding `v1-scan-P01-1`:
+ * the basis is huge under that width, so that each button takes a line of its own, and nothing from it on).
  */
 export const CHOICE_ROW_CLASS =
-  'flex flex-wrap items-center gap-2 [&>*]:basis-[calc((392px_-_100%)*999)] [&>*]:min-w-max [&>*]:shrink'
+  'flex flex-wrap items-center gap-2 [&>*]:basis-[calc((386px_-_100%)*999)] [&>*]:min-w-max [&>*]:shrink [&>*]:justify-start'
 
 /** The look of a button face on a sample of the state key: smaller than a real button, which a sample is not for pressing. */
 export const SAMPLE_BUTTON_CLASS =

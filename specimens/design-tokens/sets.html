@@ -879,16 +879,16 @@
 
   /* A set of equal choices stands in one row where the holder of its group has room for the whole row, and in one
      column below that, never two and one: the basis is huge under that width and nothing from it on, and each choice
-     keeps its own width. Each row stacks at its own width, one row of its choices and about 8px (set at 328px, brand at
-     342px). */
+     keeps its own width. Each row stacks at its own width, one row of its choices as the widest engine lays it out and
+     2px. */
   .sp .row > label.pick {
     flex: 0 1 calc((var(--one-row) - 100cqw) * 999);
     min-width: max-content;
   }
   .sp .row.set {
-    --one-row: 328px;
+    --one-row: 322px;
   }
   .sp .row.brand {
-    --one-row: 342px;
+    --one-row: 336px;
   }
 </style>

@@ -627,22 +627,20 @@
   .sp .row > label.pick {
     flex: 0 1 calc((467px - 100%) * 999);
     min-width: max-content;
+    justify-content: flex-start;
   }
 
-  /* The first screen of a phone holds the screens, not a column of choices: the two labels stand in one row, and the four
-     corners stand two by two below the width that holds them in one row, and in one column where two of the widest do not fit side by side (262px), never three and one. */
+  /* Each row stacks at its own width, one row of its choices as the widest engine lays it out and 2px: the two labels
+     stand in one row on a phone, and the four corners stand in one column below theirs, as every stacked row does,
+     never two by two (#580). */
   .sp .row.two > label.pick {
     flex: 0 1 calc((208px - 100%) * 999);
   }
   .sp .row.three > label.pick {
-    flex: 0 1 calc((357px - 100%) * 999);
+    flex: 0 1 calc((389px - 100%) * 999);
   }
   .sp .row.four > label.pick {
-    flex: 0 1
-      max(
-        calc((262px - 100%) * 999),
-        min(calc((467px - 100%) * 999), calc(50% - 4px))
-      );
+    flex: 0 1 calc((517px - 100%) * 999);
   }
 
   /* Equal cards stand in one row where their grid holds each at its own width, and in one column below that, never two

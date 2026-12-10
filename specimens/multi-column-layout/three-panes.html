@@ -822,8 +822,9 @@
   /* A set of equal choices stands in one row where its card holds the whole row, and in one column below that, never two
      and one: the basis is huge under the width of the row and nothing from it on, and each choice keeps its own width. */
   .sp .nb > label.pick {
-    flex: 0 1 calc((293px - 100%) * 999);
+    flex: 0 1 calc((325px - 100%) * 999);
     min-width: max-content;
+    justify-content: flex-start;
   }
 
   /* Equal cards stand in one row where their grid holds each at its own width, and in one column below that, never two
