@@ -8,7 +8,10 @@ import type { Locator, Page } from '@playwright/test'
  * 21rem to 31rem, most of it empty, and each row of the inline edit kept a phone's 96px under a value of 44px. Each test
  * opens the specimen at the widths a reader gives it and reads both halves of the rule: the press still moves nothing,
  * and at rest no more room is held than the open part takes. The room the launcher's panel takes is its made-up page,
- * filled with the page's own content down to the tile's row (#581).
+ * filled with the page's own content down to the tile's row (#581). The review of #566 found the inline edit's other
+ * steps still moving the rows below (`DESIGN.md`, "A line that a press writes, and a row that a press moves, keep their
+ * room from the start"): a saving line and an error line between the input and its hint, and a status line that grew
+ * to two lines on a phone, so the last tests read every step of an edit.
  */
 
 const CHAT_PAGE = '/specimens/chat-launcher--labelled-tile-launcher'
@@ -191,6 +194,55 @@ for (const width of [342, 1280]) {
       expect(open.hint.top).toBe(atRest.hint.top)
       // The row's own gap of 6px, and nothing held under the value
       expect(atRest.hint.top - atRest.value.bottom).toBeLessThanOrEqual(8)
+    },
+  )
+}
+
+// The stage's phone width, a phone, a tablet and a laptop: every step of an edit, read where the next row stands
+for (const width of WINDOWS) {
+  // protects=opening a value, an empty name's error, a save on its way, a saved value and a cancel move nothing under the row; fails_when=a line that a step writes (the saving line, the error line, a status sentence that wraps) has no room of its own and pushes the Note row down; no_claim=what the lines say (forms-specimens.spec.ts holds the words)
+  test(
+    `no step of an inline edit moves the row under it at ${String(width)}px: opening, an empty name's error, saving, saved and cancelled`,
+    { tag: '@desktop' },
+    async ({ page }) => {
+      // Arrange
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      await openSpecimen(page, INLINE_PAGE, width)
+      const row = page.locator('[data-row="project name"]')
+      const noteRow = page.locator('[data-row="note"]')
+      const hint = row.getByText('Click the value, or press Enter or F2')
+      const input = row.getByRole('textbox')
+      const atRest = { note: await boxOf(noteRow), hint: await boxOf(hint) }
+
+      // Act
+      await row.getByRole('button', { name: /Harbour Cup regatta/ }).click()
+      await expect(input).toBeFocused()
+      const open = await boxOf(noteRow)
+      await input.fill('')
+      await page.keyboard.press('Enter')
+      await expect(row.getByText('Error: Enter a project name.')).toBeVisible()
+      const error = await boxOf(noteRow)
+      await page.keyboard.press('Escape')
+      await expect(row).toHaveAttribute('data-phase', 'reading')
+      const cancelled = await boxOf(noteRow)
+      await row.getByRole('button', { name: /Harbour Cup regatta/ }).click()
+      await input.fill('Harbour Cup 2027')
+      await page.keyboard.press('Enter')
+      await expect(row).toHaveAttribute('data-phase', 'saving')
+      const saving = { note: await boxOf(noteRow), hint: await boxOf(hint) }
+      await expect(row).toHaveAttribute('data-phase', 'saved')
+      const saved = await boxOf(noteRow)
+
+      // Assert
+      expect({ open, error, cancelled, saving: saving.note, saved }).toEqual({
+        open: atRest.note,
+        error: atRest.note,
+        cancelled: atRest.note,
+        saving: atRest.note,
+        saved: atRest.note,
+      })
+      // The hint under the value stays while the value saves
+      expect(saving.hint).toEqual(atRest.hint)
     },
   )
 }

@@ -1,6 +1,6 @@
 ---
 title: 'App shortcut'
-description: 'An app shortcut is a short menu of things to do in an app, hung off its icon and opened by a long press or a secondary click, so that the app can start already inside one of them.'
+description: "An app shortcut is a short menu of actions hung off an app's icon, opened with a long press on a touch screen or a secondary click, so that the app can start already inside one of them."
 type: term
 mode: wide
 area: components
@@ -61,12 +61,12 @@ notTheSameAs:
   - entry: dock
     difference: 'is the strip of icons itself, where an app shortcut is the short menu that one of its icons can open'
   - entry: menu
-    difference: 'is any list of commands, however long and wherever it stands, where an app shortcut is a menu of two to four first steps drawn by the launcher'
-usedFor: 'Phones and desktop launchers let an app offer two to four first steps on its own icon: a new note, a scan, the last document. A long press, a secondary click or the Menu key opens them before the app runs, and choosing one launches the app already inside that action. The menu is short because it is read while a finger is still down, and each shortcut should also be reachable inside the app.'
+    difference: 'is any list of commands, however long and wherever it stands, where an app shortcut holds only two to four first steps and the launcher draws it'
+usedFor: 'Phones and desktop launchers let an app offer two to four first steps on its own icon: a new note, a scan, the last document. A long press, a secondary click or the Menu key opens them before the app runs, and a pick starts the app at that step, past its start screen. The list stays short because a person scans it mid-press, and each shortcut should also be reachable inside the app.'
 checks:
   - 'A long press of about half a second without moving, a secondary click, and the Menu key or Shift+F10 on the focused icon each open the same short menu.'
   - 'The menu holds two to four shortcuts, each with a title and at most one quiet line under it, the most useful first.'
-  - 'Choosing a shortcut opens the app already inside that action and skips its start screen, and the result shows at once.'
+  - 'Choosing a shortcut opens the app at that action, past its start screen, and the result shows at once.'
   - 'Enter or Space on the focused icon opens the app itself, and Escape closes the menu with the focus back on the icon.'
   - 'An icon that cannot open, such as an app that is still updating, opens no menu and says why instead of failing silently.'
 read:
@@ -74,7 +74,7 @@ read:
     url: 'https://vocab.design/app-shortcut'
     publisher: 'vocab.design'
     kind: 'Glossary'
-    lookFor: 'the heading "App shortcut" and the line "also called home screen quick action (hig), dock menu (hig), quick action (community), launcher shortcut (android), long press shortcut (community)"'
+    lookFor: 'the heading "App shortcut" and the list of its other names, such as "dock menu", each with the platform or the community that uses it'
   - title: 'Home Screen quick actions'
     url: 'https://developer.apple.com/design/human-interface-guidelines/home-screen-quick-actions'
     publisher: 'Apple Human Interface Guidelines'

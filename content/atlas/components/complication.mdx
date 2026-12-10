@@ -1,6 +1,6 @@
 ---
 title: 'Complication'
-description: 'A complication is a slot on a watch face that an app fills with one live figure, drawn in a shape the face chooses, so that the figure can be read in the second a wrist is raised.'
+description: 'A complication is a small slot of a watch face where an app shows one live figure, in a shape the face picks, readable in the moment the wrist turns up.'
 type: term
 mode: wide
 area: components
@@ -54,13 +54,13 @@ describedAsJa:
   - 自分のアプリを文字盤に追加したときに出るもの
 notTheSameAs:
   - entry: widget
-    difference: 'owns a rectangle on a screen, picks one of a few sizes and lays out what it likes inside it; a complication fills a slot the face already shaped, in the form the face allows'
+    difference: 'owns a rectangle on a screen, picks one of a few sizes and lays out what it likes inside it; a complication only fills a slot whose shape the face has set, in one of the forms it permits'
   - entry: progress-ring
     difference: 'is one ring that fills toward a known value; a complication may use a ring as one of its forms, but the complication is the slot and the figure in it'
-usedFor: 'Watch faces are read in about two seconds, so each slot carries one figure: the next meeting, the steps of the day, the temperature. An app supplies the same figure in every shape the face offers (circular, corner, rectangular, inline) and the face picks one, so the app writes a family of forms and not one small view. A press on the slot opens the app.'
+usedFor: 'Watch faces are read in about two seconds, so each slot carries one figure: the next meeting, the steps of the day, the temperature. An app gives the face that one figure in each shape it offers (circular, corner, rectangular, inline) and the face picks one, so the app writes a family of forms and not one small view. A press on the slot opens the app.'
 checks:
   - 'The same figure is supplied in every shape the face offers (circular, corner, rectangular and inline), and each smaller shape drops its words before it drops its number.'
-  - 'The figure reads in about two seconds: one value, one unit, and a label only where the slot has room for one.'
+  - 'The figure reads in about two seconds: a value with its unit, plus a label where there is space for it.'
   - 'In a tinted look every shape still says its figure by its form and its words, without leaning on the colours of the full-colour look.'
   - 'A slot with no data says so in words and still opens the app; a bare dash is never left in it.'
   - 'Every slot has an accessible name that holds the app, the figure and its unit, and a press opens the app at the thing the slot shows.'

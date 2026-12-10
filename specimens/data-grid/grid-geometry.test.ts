@@ -2,6 +2,7 @@ import { expect, test } from 'vitest'
 
 import {
   columnLeft,
+  hasMoreToTheRight,
   indexesToDraw,
   pageSizeOf,
   pinnedLeft,
@@ -64,12 +65,13 @@ test('a scroll position that shows the row already is kept, and one that hides i
   expect(above).toBe(88)
 })
 
-test('a column under the pinned ones scrolls into view beside them, a column past the right edge scrolls in from the right, and a pinned column needs no scroll', () => {
+test('a column under the pinned ones scrolls into view beside them, a column past the right edge scrolls in from the right and stops clear of the edge fade, and a pinned column needs no scroll', () => {
   // Arrange
   const place = {
     width: 100,
     viewportWidth: 800,
     pinnedWidth: 268,
+    contentWidth: 1226,
   }
 
   // Act
@@ -100,9 +102,100 @@ test('a column under the pinned ones scrolls into view beside them, a column pas
 
   // Assert
   expect(hidden).toBe(32)
-  expect(farRight).toBe(300)
+  expect(farRight).toBe(340)
   expect(visible).toBe(0)
   expect(pinned).toBe(250)
+})
+
+test('a column whole on screen but under the fade at the right edge scrolls clear of it, and the last column stops at the end of the grid, where no fade is', () => {
+  // Arrange
+  const place = {
+    width: 100,
+    isPinned: false,
+    viewportWidth: 800,
+    pinnedWidth: 268,
+    contentWidth: 1226,
+  }
+
+  // Act
+  const underTheFade = scrollLeftToReveal({
+    ...place,
+    left: 680,
+    scrollLeft: 0,
+  })
+  const lastColumn = scrollLeftToReveal({
+    ...place,
+    left: 1126,
+    scrollLeft: 0,
+  })
+  const lastColumnAtTheEnd = scrollLeftToReveal({
+    ...place,
+    left: 1126,
+    scrollLeft: 426,
+  })
+
+  // Assert
+  expect(underTheFade).toBe(20)
+  expect(lastColumn).toBe(426)
+  expect(lastColumnAtTheEnd).toBe(426)
+})
+
+test('on a phone a column wider than the room between the pinned columns and the fade starts where the pinned columns end, never under them', () => {
+  // Arrange
+  const place = {
+    isPinned: false,
+    viewportWidth: 356,
+    pinnedWidth: 216,
+    contentWidth: 1227,
+  }
+
+  // Act
+  const code = scrollLeftToReveal({
+    ...place,
+    left: 216,
+    width: 120,
+    scrollLeft: 0,
+  })
+  const category = scrollLeftToReveal({
+    ...place,
+    left: 336,
+    width: 150,
+    scrollLeft: 0,
+  })
+  const categoryAlreadyBesideThePinned = scrollLeftToReveal({
+    ...place,
+    left: 336,
+    width: 150,
+    scrollLeft: 120,
+  })
+
+  // Assert
+  expect(code).toBe(0)
+  expect(category).toBe(120)
+  expect(categoryAlreadyBesideThePinned).toBe(120)
+})
+
+test('the right edge says more columns lie past it until the grid is scrolled to its end, a fraction of a pixel short counting as the end', () => {
+  // Arrange
+  const widths = { clientWidth: 918, scrollWidth: 1226 }
+
+  // Act
+  const atRest = hasMoreToTheRight({ ...widths, scrollLeft: 0 })
+  const halfWay = hasMoreToTheRight({ ...widths, scrollLeft: 150 })
+  const atTheEnd = hasMoreToTheRight({ ...widths, scrollLeft: 308 })
+  const nearlyAtTheEnd = hasMoreToTheRight({ ...widths, scrollLeft: 307.5 })
+  const allColumnsFit = hasMoreToTheRight({
+    scrollLeft: 0,
+    clientWidth: 918,
+    scrollWidth: 918,
+  })
+
+  // Assert
+  expect(atRest).toBe(true)
+  expect(halfWay).toBe(true)
+  expect(atTheEnd).toBe(false)
+  expect(nearlyAtTheEnd).toBe(false)
+  expect(allColumnsFit).toBe(false)
 })
 
 test('a page is the rows of a screenful of the body, and at least one', () => {

@@ -61,13 +61,13 @@ notTheSameAs:
     difference: 'the arithmetic that combines a layer with what is under it; the alpha channel is the number that arithmetic reads from the colour'
   - entry: rgb-color
     difference: 'the three channels that name a colour; alpha is the fourth number written beside them'
-usedFor: 'Hairline borders, shadows, scrims, hover and pressed washes and frosted fills are written with it, so one value follows whatever surface it lands on. Design systems ship sets of alpha colours for light and dark themes for this reason. It suits lines, fills and washes, where blending is the point, and it is a poor choice for body text, whose contrast cannot be stated until the backdrop is known.'
+usedFor: 'Hairline borders, shadows, scrims, hover and pressed washes and frosted fills are written with it, so one value follows whatever surface it lands on. Design systems ship sets of alpha colours for light and dark themes for this reason. It suits lines, fills and washes, which are meant to blend, and it is a poor choice for body text, whose contrast cannot be stated until the backdrop is known.'
 checks:
   - 'The same colour value lands on a different result over a light surface than over a dark one.'
   - 'A border or fill that carries alpha lets the surface behind it show, while the text on top of it stays fully solid.'
   - 'Alpha 0 draws nothing and alpha 1 draws the colour at full strength, with its other three numbers unchanged.'
   - 'Contrast of text that carries alpha is measured on the composited colour over the actual backdrop, not on the value as written.'
-  - 'The alpha is written the same way in the modern colour functions, after a slash, and as a fourth pair of digits in hex.'
+  - 'The alpha is written the same way in the modern colour functions, after a slash, and in hex as two more digits at the end.'
 read:
   - title: 'Alpha channel'
     url: 'https://vocab.design/alpha-channel'

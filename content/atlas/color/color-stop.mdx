@@ -1,6 +1,6 @@
 ---
 title: 'Color stop'
-description: 'A colour stop is a colour pinned at a position along a gradient, with an optional hint between two stops that moves the point where they mix half and half away from the centre.'
+description: 'A colour stop is one colour of a gradient fixed at a chosen position, and between two stops an optional hint shifts the spot where they blend evenly away from the midpoint.'
 type: term
 mode: wide
 area: color
@@ -65,7 +65,7 @@ checks:
   - 'Each stop has a colour and, where it matters, a position written in the same unit as its neighbours.'
   - 'Stops that must make a hard edge share one position, and no stop is written at a lower position than the one before it by mistake.'
   - 'A hint is a bare position between two stops and is not mistaken for a stop that has a colour.'
-  - 'A gradient that fades out ends on the same colour at zero alpha, and its blend space is named where the default gives a dull middle.'
+  - 'A gradient that fades out ends on its last colour made fully transparent, and its blend space is named where the default gives a dull middle.'
   - 'Text over a gradient keeps its contrast at the point where the dimming is lightest.'
 read:
   - title: 'Color stop'

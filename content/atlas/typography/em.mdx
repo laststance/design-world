@@ -1,6 +1,6 @@
 ---
 title: 'Em'
-description: 'An em is a relative unit equal to the font size in force where it is written, so one em is as large as the text it belongs to; this entry is the unit, not the emphasis element.'
+description: 'An em is a relative unit set by the font size of the element that uses it, so one em equals the size of the surrounding text; this entry is the unit, not the emphasis element.'
 type: term
 mode: wide
 area: typography
@@ -52,7 +52,7 @@ describedAsJa:
 notTheSameAs:
   - entry: font-size
     difference: 'the property that sets how big the text is; an em is a unit that measures against that size'
-usedFor: 'Em is the unit for values that belong to the text beside them: the padding and radius of a chip or a button, the gap between an icon and its label, the width of a list bullet and the tracking of a heading. Written as fractions of the type size, these values stay in proportion when the type changes. Values that belong to the whole page, such as a spacing scale, are better set from the root size.'
+usedFor: 'Em is the unit for values that belong to the text beside them: the padding and radius of a chip or a button, the tracking of a heading, the width of a list bullet and the space from an icon to its label. Written as fractions of the type size, these values stay in proportion when the type changes. Values that belong to the whole page, such as a spacing scale, are better set from the root size.'
 checks:
   - 'Padding, radius and icon gaps that belong to a piece of text are written in em, so they scale with that text.'
   - 'A nested element that sets font-size in em is checked at its deepest level, because every level multiplies the one above it.'

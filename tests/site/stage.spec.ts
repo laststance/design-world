@@ -4,6 +4,7 @@ import type { Locator, Page } from '@playwright/test'
 import { waitForArrivalToEnd } from './arrival-settled.ts'
 import { axeResultsOf } from './axe-results.ts'
 import { measureHitAreas } from './hit-area.ts'
+import { filmOfTransitionsWhile } from './transition-film.ts'
 
 test('the Drawer page shows the stage running the Overlay drawer, styled, inside its frame', async ({
   page,
@@ -667,6 +668,92 @@ test("the still shows the whole pattern at every screen: the window's on a deskt
     ['/stills/drawer--overlay.narrow.png', 100],
     ['/stills/drawer--overlay.narrow.png', 100],
     ['/stills/drawer--overlay.narrow.png', 100],
+  ])
+})
+
+test("the running specimen arrives as one copy: in the scaled window of 1280px it fades in over its own still, and at 768 and 390px, where it lays out at the stage's own width, the still goes at once and the specimen fades in over the stage's ground", async ({
+  browser,
+}) => {
+  // Arrange
+  const pages = [
+    { path: '/atlas/components/data-grid', width: 1280 },
+    { path: '/atlas/components/data-grid', width: 768 },
+    { path: '/atlas/components/drawer', width: 768 },
+    { path: '/atlas/components/data-grid', width: 390 },
+  ]
+  const arrivals: {
+    readonly layout: string | null
+    readonly isStillUnderTheFade: boolean
+    readonly doesTheSpecimenFade: boolean
+  }[] = []
+
+  // Act
+  // Each page and width in turn: the specimen's address waits until the film is ready to catch the arrival
+  for (const { path, width } of pages) {
+    // A window with a mouse in every project: a touch screen lays the specimen out unscaled at every width
+    const context = await browser.newContext({
+      viewport: { width, height: 900 },
+      hasTouch: false,
+      isMobile: false,
+    })
+    const page = await context.newPage()
+    let letTheSpecimenCome = (): void => undefined
+    const specimen = new Promise<void>((resolve) => {
+      letTheSpecimenCome = resolve
+    })
+    await page.route('**/specimens/**', async (route) => {
+      await specimen
+      await route.continue()
+    })
+    await page.goto(path)
+    await expect(page.locator('iframe.stage-frame')).toHaveCount(1)
+    const film = await filmOfTransitionsWhile(
+      page,
+      '.stage-view img.stage-still:not([loading]), .stage-view .stage-frame',
+      async () => {
+        letTheSpecimenCome()
+        await expect(page.locator('.stage-view')).toHaveAttribute(
+          'data-phase',
+          'ready',
+        )
+      },
+    )
+    const layout = await page.locator('.stage-view').getAttribute('data-layout')
+    await context.close()
+    // A picture holds the still on the stage and then the frame, in the page's order
+    const looks = film.map(([still, frame]) => ({
+      isStillShown: still?.visibility === 'visible',
+      frameOpacity: frame?.opacity ?? 0,
+    }))
+    arrivals.push({
+      layout,
+      isStillUnderTheFade: looks.some(
+        (look) => look.isStillShown && look.frameOpacity > 0,
+      ),
+      doesTheSpecimenFade: looks.some(
+        (look) => look.frameOpacity > 0 && look.frameOpacity < 1,
+      ),
+    })
+  }
+
+  // Assert
+  expect(arrivals).toEqual([
+    { layout: 'scaled', isStillUnderTheFade: true, doesTheSpecimenFade: true },
+    {
+      layout: 'unscaled',
+      isStillUnderTheFade: false,
+      doesTheSpecimenFade: true,
+    },
+    {
+      layout: 'unscaled',
+      isStillUnderTheFade: false,
+      doesTheSpecimenFade: true,
+    },
+    {
+      layout: 'unscaled',
+      isStillUnderTheFade: false,
+      doesTheSpecimenFade: true,
+    },
   ])
 })
 

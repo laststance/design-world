@@ -4,6 +4,7 @@ import { join, posix, resolve } from 'node:path'
 import { INVENTORY_FILE } from '../lib/inventory.ts'
 import { NAMETHATUI_RUNS_FILE } from '../lib/namethatui-runs.ts'
 import { REVIEWS_FOLDER } from '../lib/review-record.ts'
+import { VOCAB_DESIGN_RUNS_FILE } from '../lib/vocab-design-runs.ts'
 
 /**
  * The specimen route, as a path from the project's folder. The integration in `blume.config.ts` mounts it while the
@@ -68,8 +69,8 @@ const CODE_RULE_MODULES = ['code-rules.ts', 'code-rules-worker.ts']
 /**
  * Lists the paths a build's style sheets must not read for classes, beside what Blume has them read (the whole
  * project): the tests, the scripts, every test file, the documents at the root, the modules of the code rules, the
- * inventory of names, the hashes of NameThatUI's runs of words (whose names, such as Sticky and Card, would write
- * rules), the version files of the reviews and the agents' folder `.claude/`, whose skills git tracks.
+ * inventory of names, the hashes of NameThatUI's and vocab.design's runs of words (whose names, such as Sticky and
+ * Card, would write rules), the version files of the reviews and the agents' folder `.claude/`, whose skills git tracks.
  * When a build mounts no variants (`hasVariants: false`), it also leaves out `pages/_specimens` by its folder path so
  * Tailwind skips `pages/_specimens/[id].astro` without tripping on `[id]` as a glob character class. None of them is a
  * source of the site's styles, and they name classes in prose, in expected values and in a list of the world's
@@ -102,6 +103,7 @@ export function sourcesLeftOutOfStyles(
     ...CODE_RULE_MODULES.map((module) => join(projectRoot, module)),
     join(projectRoot, INVENTORY_FILE),
     join(projectRoot, NAMETHATUI_RUNS_FILE),
+    join(projectRoot, VOCAB_DESIGN_RUNS_FILE),
     join(projectRoot, REVIEWS_FOLDER),
     join(projectRoot, '.claude'),
   ]

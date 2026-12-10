@@ -46,7 +46,8 @@ export const SAVED_MARK_CLASS =
 /**
  * The input with its Save and Cancel buttons on one line at every width, so that the open row is as tall as the read
  * view (44 px) and the rows under it never move: stacked on a phone, the buttons made the row 52 px taller while it was
- * open, and the row had to hold that room blank at rest (issue #504).
+ * open, and the row had to hold that room blank at rest (issue #504). Nothing stands under the input: an error takes
+ * the hint's place, and a save says itself by the spinner in Save and the status line (the review of #566).
  */
 export const EDIT_BOX_CLASS =
   'grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2'
@@ -57,18 +58,30 @@ export const EDIT_BOX_CLASS =
  */
 export const BUTTON_WORD_CLASS = 'max-sm:sr-only'
 
-/** The cross of Cancel: drawn only on a phone, where the word is not shown; from 640 px up the word says it. */
+/**
+ * The cross of Cancel, of the same set and stroke as Save's check: drawn only on a phone, where the word is not shown;
+ * from 640 px up the word says it.
+ */
 export const CANCEL_ICON_CLASS = 'size-4 sm:hidden'
+
+/**
+ * The state key's sample of the edit view: a container, so that its buttons say their words only where the sample has
+ * room for the value and both words on one line (24rem), and show the marks a phone shows in a narrower column. The key's
+ * columns are 18rem and more, so words from 640 px up broke the sample's value over two lines, which an input never does.
+ */
+export const EDIT_SAMPLE_CLASS = '@container grid gap-1.5'
+
+/** The word of a sample's Save or Cancel: shown where the sample is 24rem wide. */
+export const SAMPLE_BUTTON_WORD_CLASS = 'hidden @min-[24rem]:inline'
+
+/** The cross of a sample's Cancel: shown where the sample is narrower than 24rem, where the word is not. */
+export const SAMPLE_CANCEL_ICON_CLASS = 'size-4 @min-[24rem]:hidden'
 
 /** The input: the shared text control, a little quieter while its value is on its way to the server. */
 export const EDIT_INPUT_CLASS = 'read-only:opacity-70'
 
 /** The Save and Cancel buttons side by side. */
 export const EDIT_BUTTONS_CLASS = 'flex items-center gap-2'
-
-/** The sentence that says the value is on its way to the server: a spinner and words. */
-export const SAVING_LINE_CLASS =
-  'flex items-center gap-2 text-xs text-neutral-300'
 
 /** The group of rows. */
 export const ROWS_CLASS = 'grid gap-4'

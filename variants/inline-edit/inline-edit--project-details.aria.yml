@@ -26,13 +26,13 @@
         - paragraph: "Tab onto the value: a white outline stands off it. Enter, Space or F2 opens the input. The read view is a button, 44 px tall, so a finger can open it too."
       - listitem:
         - heading "Editing" [level=3]
-        - paragraph: The input takes the value's place with the text selected and the focus on it. Enter or Save keeps the change, Escape or Cancel throws it away.
+        - paragraph: The input takes the value's place with the text selected and the focus on it, and Save and Cancel stand on its line. Enter or Save keeps the change, Escape or Cancel throws it away.
       - listitem:
         - heading "Saving" [level=3]
-        - paragraph: "A kept change is on its way: the input is read-only but keeps the focus, and a spinner with words says Saving. Save and Cancel are off."
+        - paragraph: "A kept change is on its way: the input is read-only but keeps the focus, a spinner turns in Save, and the line under the row says Saving. Save and Cancel are off."
       - listitem:
         - heading "Error" [level=3]
-        - paragraph: A project name cannot be empty. The input stays open with a rose edge and an error line with an icon, and nothing is saved until it is fixed.
+        - paragraph: A project name cannot be empty. The input stays open with a rose edge, an error line with an icon takes the place of the hint, and nothing is saved until it is fixed.
       - listitem:
         - heading "Saved" [level=3]
         - paragraph: The row is plain text again, with a green edge and a Saved mark for a moment. A status line says the value is saved, and the focus is back on the value.

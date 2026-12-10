@@ -497,6 +497,10 @@ no-preference`.
   own words (definition, Used for, checks, phrases, differences, what to look for in a source, its variants' titles and
   reasons) hold a run of the page of a name it is tied to: its inventory row, or a page it cites (`PRODUCT_GOAL.md`,
   "文は写さない"). Write an entry from the facts, never from NameThatUI's sentence.
+  `make-vocab-design-runs.ts` (`pnpm vocab:runs`, logic in `lib/vocab-design-runs.ts`, the fetch shared with the
+  NameThatUI script in `fetch-slowly.ts`) fetches every vocab.design page a live entry cites and writes
+  `lib/vocab-design-runs.json` the same way; `lib/vocab-design-runs.test.ts` fails when an entry's own words hold a run
+  of a vocab.design page the entry cites, and when a cited page has no hashes (run the script after citing a new page).
   `changelog-draft.ts` (`pnpm changelog:draft`, git through `changelog-git.ts`) prints the next version's section of
   `CHANGELOG.md`: the counts of the catalog and the names added since the last tag.
   `search-dev-set.ts` (`pnpm search:dev`, after `pnpm build`) ranks the development questions with the search box's own

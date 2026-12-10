@@ -58,7 +58,7 @@ notTheSameAs:
     difference: only shows values for reading; in a data grid every cell takes the focus and can be edited in place
 usedFor: 'Stock lists, account books and review tools use a data grid when people must check and correct many records without leaving the list. Each cell takes the focus alone and opens an editor where it stands, and the reader sorts, resizes, hides and pins the columns. A data table only sorts and selects rows, and a spreadsheet holds formulas in free cells, where a grid cell holds one field of a record.'
 checks:
-  - The whole grid is one Tab stop, the arrow keys, Home, End, Page Up and Page Down move the focus from cell to cell without wrapping, and a second Tab leaves the grid.
+  - The whole grid is one Tab stop, the arrow keys, Home, End, Page Up and Page Down carry the focus from cell to cell without wrapping, and a second Tab leaves the grid.
   - Enter or F2 opens an editor in the cell, Enter saves it, Escape puts the old value back, and a value the column does not allow stays open with the reason said in words on the page and not by colour alone.
   - A column header sorts its column and says so in aria-sort, a column can be resized by dragging its edge and by the keyboard, and a column can be hidden, shown and pinned.
   - Rows are selected with check boxes, Shift selects a range, and the page says how many rows are selected.
@@ -68,7 +68,7 @@ read:
     url: https://vocab.design/data-grid
     publisher: vocab.design
     kind: Reference
-    lookFor: the name, the other name it goes by, and the one-line sense of cells that take focus and can be edited
+    lookFor: the name, the other name it goes by, and the one-line sense of cells that each take the focus and are edited in place
   - title: Grid (Interactive Tabular Data and Layout Containers) Pattern
     url: https://www.w3.org/WAI/ARIA/apg/patterns/grid/
     publisher: W3C APG
