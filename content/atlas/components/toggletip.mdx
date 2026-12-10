@@ -38,8 +38,8 @@ notTheSameAs:
   - entry: tooltip
     difference: a tooltip opens on hover or focus and holds plain text only, where a toggletip opens on a press and may hold links
   - entry: popover
-    difference: a popover is any panel a press opens, where the whole job of a toggletip is to explain the control beside it
-usedFor: A glossary term in a sentence, an i beside a form label or a help icon next to a setting opens one when pressed. The tip stays until the person closes it, because nothing about it depends on where a pointer went. It is the touch and keyboard answer to a tooltip, and its words are read out when it opens.
+    difference: a popover is any panel a press opens, where a toggletip exists only to explain the control next to it
+usedFor: A glossary term in a sentence, an i beside a form label or a help icon next to a setting opens one when pressed. The tip stays open until the person closes it, since it does not follow where a pointer goes. It is the touch and keyboard answer to a tooltip, and its words are read out when it opens.
 checks:
   - The control that opens it is a real button with aria-expanded, and a second press, Escape and a press elsewhere all close the tip.
   - The words of the tip are in a live region that was on the page before they were set, so that a screen reader reads them when the tip opens and the focus stays on the control.

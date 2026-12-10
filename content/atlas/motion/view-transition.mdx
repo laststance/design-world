@@ -1,6 +1,6 @@
 ---
 title: 'View transition'
-description: 'A view transition is an animated change between two states of a page, where the browser takes a picture of the old state and of the new one and animates between them, moving any element that both states share.'
+description: 'A view transition is the browser''s animation from one state of a page to the next, made from snapshots of the old and the new state, in which any element the two share moves to its new place.'
 type: term
 mode: wide
 area: motion
@@ -59,7 +59,7 @@ notTheSameAs:
     difference: 'a crossfade only blends old into new in place; a view transition can also move and resize a shared element between the two states'
   - entry: css-transition
     difference: 'a transition animates a property of one element when its style changes; a view transition animates the whole change from one state of the page to another'
-usedFor: 'A gallery that opens a thumbnail into a detail view, a list that turns into a page and a move between two pages of one site use it. The element both states share, such as the thumbnail, seems to travel and grow into its new place while the rest fades. A browser without it, and a person who asked for less motion, get the plain change.'
+usedFor: 'A gallery that grows a thumbnail into its detail view, a list that turns into a page and a move between two pages of one site use it. The element both states share, such as the thumbnail, seems to travel and grow into its new place while the rest fades. A browser without it, and a person who asked for less motion, get the plain change.'
 checks:
   - 'An element that exists in both states, given the same view-transition-name in each, moves and resizes from its old place to its new one.'
   - 'Only one element holds a given name at a time, because two with the same name cancel the transition.'

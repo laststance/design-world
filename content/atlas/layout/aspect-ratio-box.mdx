@@ -1,6 +1,6 @@
 ---
 title: 'Aspect ratio box'
-description: 'An aspect ratio box is a container whose shape is fixed as a ratio of width to height, so it already takes up the right room while the picture or video that will fill it is still on its way.'
+description: 'An aspect ratio box keeps a container to a fixed ratio of width to height, so it takes up the right room while the picture or video meant for it is still loading.'
 type: term
 mode: wide
 area: layout
@@ -21,7 +21,7 @@ describedAs:
   - width and height attributes on an image so proportions are known early
   - square thumbnails that stay square in a responsive gallery grid
   - fixed-proportion box bursting because the words inside need more height
-  - reserved space with a fixed width to height proportion
+  - reserved space held to one width to height proportion
   - padding-bottom hack for 56.25 percent
   - video embed that stays 16 by 9
   - square thumbnails in a grid
@@ -56,7 +56,7 @@ notTheSameAs:
     difference: 'decides what the media does inside a box that already has its shape; the ratio box is what gives the box that shape'
   - entry: skeleton
     difference: 'a drawn stand-in that looks like the content while it loads; a ratio box only reserves the shape and draws nothing'
-usedFor: 'Hero images, video embeds, card thumbnails and maps sit in layouts that must not shift while they load. A ratio box makes the slot the right shape from the first frame, so the text below it stays put and the jump a reader would feel never happens. It sets only the shape, so how a picture fills the slot is a separate choice, made with object fit.'
+usedFor: 'Hero images, video embeds, card thumbnails and maps sit in layouts that must not shift while they load. A ratio box gives the slot its right shape from the very first frame, so the text below it stays put and the jump a reader would feel never happens. It sets only the shape, so how a picture fills the slot is a separate choice, made with object fit.'
 checks:
   - 'The slot has its final shape before the media loads, so the content below it does not move when the picture or video arrives.'
   - 'The ratio is written as two numbers, or taken from the width and height attributes of the image, and not as a padding percentage that needs a comment to explain it.'
@@ -68,7 +68,7 @@ read:
     url: 'https://vocab.design/aspect-ratio-box'
     publisher: 'vocab.design'
     kind: 'Glossary'
-    lookFor: 'the idea of a container that knows its shape before its size, the padding-top trick that came before the property, and how reserved space prevents layout shift'
+    lookFor: 'the idea that the box''s shape is settled before its size is, the padding-top trick that came before the property, and how reserved space prevents layout shift'
   - title: 'aspect-ratio'
     url: 'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/aspect-ratio'
     publisher: 'MDN Web Docs'
@@ -157,14 +157,13 @@ search:
     - need
     - more
     - reserved
-    - fixed
+    - one
     - proportion
     - padding-bottom
     - '56.25'
     - percent
     - embed
     - cards
-    - one
     - whatever
     - stopping
     - content

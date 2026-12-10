@@ -59,12 +59,12 @@ notTheSameAs:
     difference: 'the columns, gutters and margins a page is divided into; the 8 point grid is the unit that all of those lengths are multiples of'
   - entry: type-scale
     difference: 'the ladder of sizes for letters; the 8 point grid leaves type outside its rule'
-usedFor: 'Design systems and component libraries use it to set paddings, gaps, icon sizes, control heights and card dimensions. One base unit lets a team check a layout by eye against a lattice instead of arguing about taste, and it keeps lengths whole when a screen scales them by one and a half, two or three. Type sizes and fine optical nudges stay outside the rule.'
+usedFor: 'Design systems and component libraries size paddings and gaps with it, as well as icons, control heights and card dimensions. One base unit lets a team check a layout by eye against a lattice instead of arguing about taste, and it keeps lengths whole when a screen scales them by one and a half, two or three. Type sizes and fine optical nudges stay outside the rule.'
 checks:
   - 'Paddings, gaps, icon sizes and control heights are multiples of eight, or of four for the half step, and every other value can be named as an exception.'
   - 'Each box edge of a layout sits on a line when an 8 px lattice is laid over it, and no length turns into half a pixel at 1.5x, 2x or 3x.'
   - 'The team publishes a shortlist of the allowed multiples, a spacing scale, instead of leaving every multiple of eight open.'
-  - 'Font sizes and line heights come from a type scale and are not bent to fit a multiple of eight.'
+  - 'Font sizes and line heights are taken from a type scale, not bent to fit a multiple of eight.'
   - 'Where an icon or a circle needs an optical nudge of a pixel or two, the exception is small and named, and it is not a reason to drop the rule.'
 read:
   - title: '8 point grid'
