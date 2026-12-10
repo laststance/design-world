@@ -145,7 +145,7 @@ test('the collapsed breadcrumb trail reads on one line: Home, the dots and Notes
     }
     return {
       home: centre('li:first-child a'),
-      dots: centre('li.more summary'),
+      dots: centre('li.more > button.dots'),
       notes: centre('li:last-child [aria-current]'),
       moreHeight: Math.round(
         trail?.querySelector('li.more')?.getBoundingClientRect().height ?? -1,

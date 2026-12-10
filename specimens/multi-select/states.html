@@ -9,9 +9,9 @@
     <section class="cell wide">
       <h2 class="state">Open, with choices</h2>
       <p class="note">
-        Press the field to open the list, tick or untick rows, and press Escape
-        to close. Each choice becomes a chip in the field, and the line below
-        counts them.
+        Press the field to open the list under it, tick or untick rows, and
+        press Escape to close. Each choice becomes a chip in the field, and the
+        line above counts them.
       </p>
       <div class="ms">
         <button
@@ -395,6 +395,11 @@
     color: #b3b3b3;
     font-size: 0.875rem;
   }
+  /* The count stands above the field, where the list that opens under the field leaves it in view; it follows the chips
+     in the markup, since a counter counts in the order of the markup */
+  .sp .ms > .sum {
+    order: -1;
+  }
   .sp .sum::after {
     content: counter(n) ' selected';
   }
@@ -404,20 +409,47 @@
     border-radius: 10px;
     background: #1c1c1c;
   }
-  .sp .lst[popover]:not(:popover-open) {
-    display: none;
-  }
+  /* The live list is a popover (#658): the field opens it, and Escape, a press outside it or the field again closes it,
+     with no script of its own. It stands under the field, from its left edge, so that the chips in the field and the
+     count above it stay in view while picks add up, inside the window (DESIGN.md, "A static specimen's popover stands
+     at the control that opened it"); where the browser cannot place a box by the field, it stands in the middle of the
+     window. It fades in and out where it stands, as one box, so that no line of it is drawn past its border while it
+     moves. */
   .sp .lst[popover] {
+    position: fixed;
+    inset: 0;
     width: min(22rem, calc(100vw - 32px));
-    max-height: calc(100dvh - 32px);
+    max-height: calc(100dvh - 16px);
     margin: auto;
     padding: 0;
     overflow: auto;
     color: #f5f5f5;
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+    opacity: 1;
   }
-  .sp .lst[popover]::backdrop {
-    background: rgba(0, 0, 0, 0.45);
+  .sp .lst[popover]:not(:popover-open) {
+    display: none;
+    opacity: 0;
+  }
+  @starting-style {
+    .sp .lst[popover]:popover-open {
+      opacity: 0;
+    }
+  }
+  @supports (anchor-name: --ms-field) {
+    .sp .ms > .trg {
+      anchor-name: --ms-field;
+    }
+    .sp .lst[popover] {
+      position-anchor: --ms-field;
+      position-area: bottom span-right;
+      position-try-fallbacks:
+        flip-block,
+        flip-inline,
+        flip-block flip-inline;
+      inset: auto;
+      margin: 4px 0;
+    }
   }
   .sp .rw {
     display: flex;

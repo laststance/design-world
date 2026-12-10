@@ -2,7 +2,7 @@
   - checkbox "Play"
   - text: Play
   - heading "Open, with choices" [level=2]
-  - paragraph: Press the field to open the list, tick or untick rows, and press Escape to close. Each choice becomes a chip in the field, and the line below counts them.
+  - paragraph: Press the field to open the list under it, tick or untick rows, and press Escape to close. Each choice becomes a chip in the field, and the line above counts them.
   - button "Design Urgent"
   - paragraph
   - heading "Rest" [level=2]

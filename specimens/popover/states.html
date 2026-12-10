@@ -386,26 +386,58 @@
     line-height: 1.3;
     text-align: center;
   }
+  /* The place under the trigger keeps its room while the live popover stands in it, so that opening it moves nothing */
   .sp .pop:has(.bub:popover-open) ~ .gh {
-    display: none;
+    visibility: hidden;
   }
 
-  .sp .bub[popover]:not(:popover-open) {
-    display: none;
-  }
+  /* The live popover (#658): the trigger opens it, and Done, Escape, a press outside it or the trigger again closes it,
+     with no script of its own. It stands under the trigger, from its left edge, over the place that says "The popover
+     opens here", inside the window (DESIGN.md, "A static specimen's popover stands at the control that opened it");
+     where the browser cannot place a box by the trigger, it stands in the middle of the window. Its arrow is the
+     picture's only: a popover flipped above its trigger would point the wrong way. It fades in and out where it stands,
+     as one box, so that no line of it is drawn past its border while it moves. */
   .sp .bub[popover] {
     position: fixed;
-    margin: auto;
+    inset: 0;
     width: min(18rem, calc(100vw - 32px));
-    max-height: calc(100dvh - 32px);
+    max-height: calc(100dvh - 16px);
+    margin: auto;
     overflow: auto;
     color: #f5f5f5;
+    opacity: 1;
+  }
+  .sp .bub[popover]:not(:popover-open) {
+    display: none;
+    opacity: 0;
+  }
+  @starting-style {
+    .sp .bub[popover]:popover-open {
+      opacity: 0;
+    }
   }
   .sp .bub[popover]::before {
     display: none;
   }
-  .sp .bub[popover]::backdrop {
-    background: rgba(0, 0, 0, 0.45);
+  @supports (anchor-name: --pop-trigger) {
+    .sp .pop > [popovertarget='pop-closed'] {
+      anchor-name: --pop-trigger;
+    }
+    .sp .gh {
+      anchor-name: --pop-place;
+    }
+    /* As wide as the place that says it opens there, so that it stands over that place and inside its cell */
+    .sp .bub[popover] {
+      position-anchor: --pop-trigger;
+      position-area: bottom span-right;
+      width: anchor-size(--pop-place width);
+      position-try-fallbacks:
+        flip-block,
+        flip-inline,
+        flip-block flip-inline;
+      inset: auto;
+      margin: 8px 0;
+    }
   }
 
   .sp .bub {
@@ -475,6 +507,13 @@
     }
     .sp .dn {
       transition: transform 0.15s ease;
+    }
+    /* The live popover fades in where it stands over 150ms, and fades out the same way */
+    .sp .bub[popover] {
+      transition:
+        opacity 150ms ease-out,
+        display 150ms allow-discrete,
+        overlay 150ms allow-discrete;
     }
   }
 

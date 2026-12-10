@@ -31,8 +31,8 @@
         ></span>
       </div>
       <button class="save" type="button">Save my list</button>
-      <details class="launcher">
-        <summary class="tile">
+      <div class="launcher">
+        <button class="tile" type="button" popovertarget="lt-panel">
           <span class="in"
             ><svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
               <use href="#lt-spark" /></svg
@@ -44,8 +44,14 @@
             ><span aria-hidden="true">2</span
             ><span class="vh">, 2 unread replies</span></span
           >
-        </summary>
-        <div class="panel" role="group" aria-label="Ask Alder">
+        </button>
+        <div
+          class="panel"
+          id="lt-panel"
+          popover
+          role="group"
+          aria-label="Ask Alder"
+        >
           <h3 class="ph">Ask Alder</h3>
           <div class="say">
             <p class="pt">Pick a question to see its answer.</p>
@@ -63,13 +69,13 @@
             >
           </div>
         </div>
-      </details>
+      </div>
     </div>
     <p class="note">
       The tile names the helper in words, so it reads as a feature and not as a
       bare chat icon. Press it, or Enter or Space on it: a small panel opens
-      above it and the label turns to Close. The page's own Save button stays
-      clear of it.
+      above it and the label turns to Close. Escape, a press outside or the tile
+      again closes it. The page's own Save button stays clear of it.
     </p>
   </section>
   <section class="cell wide">
@@ -228,8 +234,8 @@
   }
   /* The page is as tall as the open panel needs above the tile, at rest too, so that opening it moves nothing: the
      panel then lies over the page's own content, and the room it takes is the page's body, never a blank band held for
-     it (#504). The panel is 218px with its longest answer at every width, the tile 104px with 12px between them, and
-     the page's padding and edge 34px: 368px, and 8px to spare for another engine's lines. */
+     it (#504). The panel is 218px with its longest answer at every width, the tile 104px with 8px between them, and
+     the page's padding and edge 34px: 364px, and 12px to spare for another engine's lines. */
   .sp .page {
     position: relative;
     container-type: inline-size;
@@ -329,15 +335,13 @@
     min-width: 88px;
     min-height: 88px;
     aspect-ratio: 1;
+    padding: 0;
     border: 3px solid #6fe3d4;
     border-radius: 22px;
     background: #1d2630;
     color: #6fe3d4;
+    font: inherit;
     cursor: pointer;
-    list-style: none;
-  }
-  .sp .tile::-webkit-details-marker {
-    display: none;
   }
   /* A drawn chevron above the mark says whether the panel is shut or open: it points up while the panel is shut (it
      opens upward) and down once it is open, which is also what the label Close says in words. */
@@ -353,7 +357,7 @@
     border-bottom: 2px solid currentColor;
     transform: rotate(-135deg);
   }
-  .sp details[open] > .tile::after,
+  .sp .launcher:has(> .panel:popover-open) > .tile::after,
   .sp .tile.is-open::after {
     transform: rotate(45deg);
   }
@@ -389,10 +393,10 @@
   .sp .t-open {
     display: none;
   }
-  .sp details[open] .t-open {
+  .sp .launcher:has(> .panel:popover-open) .t-open {
     display: inline;
   }
-  .sp details[open] .t-closed {
+  .sp .launcher:has(> .panel:popover-open) .t-closed {
     display: none;
   }
   .sp .dot {
@@ -411,20 +415,52 @@
     font-weight: 700;
     line-height: 1;
   }
-  .sp .launcher::details-content {
-    position: absolute;
-    right: 0;
-    bottom: calc(100% + 12px);
-  }
+  /* The panel is a popover (#559): the tile opens it, and Escape, a press outside it or the tile again closes it, with
+     no script of its own. It stands above the tile, from the tile's right edge, inside the window (DESIGN.md, "A static
+     specimen's popover stands at the control that opened it"); where the browser cannot place a box by the tile, it
+     stands in the middle of the window. It fades in and out where it stands, as one box, so that no line of it is drawn
+     past its border while it moves. */
   .sp .panel {
-    display: grid;
+    position: fixed;
+    inset: 0;
     gap: 8px;
     width: min(17rem, calc(100cqw - 32px));
+    max-height: calc(100dvh - 16px);
+    margin: auto;
     padding: 12px;
+    overflow: auto;
     border: 1px solid #4a4a4a;
     border-radius: 16px;
     background: #1b1b1b;
+    color: #f5f5f5;
     box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+    opacity: 1;
+  }
+  .sp .panel:popover-open {
+    display: grid;
+  }
+  .sp .panel:not(:popover-open) {
+    opacity: 0;
+  }
+  @starting-style {
+    .sp .panel:popover-open {
+      opacity: 0;
+    }
+  }
+  @supports (anchor-name: --lt-tile) {
+    .sp .launcher > .tile {
+      anchor-name: --lt-tile;
+    }
+    .sp .panel {
+      position-anchor: --lt-tile;
+      position-area: top span-left;
+      position-try-fallbacks:
+        flip-block,
+        flip-inline,
+        flip-block flip-inline;
+      inset: auto;
+      margin: 8px 0;
+    }
   }
   .sp .ph {
     font-size: 1rem;
@@ -509,7 +545,7 @@
     gap: 8px;
   }
   @media (hover: hover) {
-    .sp summary.tile:hover {
+    .sp button.tile:hover {
       border-color: #9ff3e8;
       background: #28343f;
     }
@@ -543,44 +579,12 @@
     .sp .tile.is-pressed .in {
       scale: 0.96;
     }
-    @keyframes lt-rise {
-      from {
-        opacity: 0;
-        transform: translateY(8px);
-      }
-    }
-    .sp details[open] .panel {
-      animation: lt-rise 0.18s ease-out;
-    }
-  }
-
-  /* Fold (DESIGN.md, "Motion and place in a specimen"): a <details> folds on a grid track over 200ms, one step under reduce, with room for focus rings once it stands open.
-     While it moves, its body is clipped at the foot of the box, so that no line of it is drawn outside the box. */
-  details::details-content {
-    display: grid;
-    grid-template-rows: minmax(0, 0fr);
-    overflow: clip;
-  }
-  details[open]::details-content {
-    grid-template-rows: minmax(0, 1fr);
-    overflow: visible;
-  }
-  details > :not(summary) {
-    min-height: 0;
-    overflow: clip;
-    overflow-clip-margin: 6px;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    details::details-content {
+    /* The panel fades in where it stands over 150ms, and fades out the same way */
+    .sp .panel {
       transition:
-        grid-template-rows 200ms ease-out,
-        content-visibility 200ms allow-discrete;
-    }
-    details[open]::details-content {
-      transition:
-        grid-template-rows 200ms ease-out,
-        content-visibility 200ms allow-discrete,
-        overflow 200ms step-end allow-discrete;
+        opacity 150ms ease-out,
+        display 150ms allow-discrete,
+        overlay 150ms allow-discrete;
     }
   }
 </style>
