@@ -1,10 +1,14 @@
 - main:
-  - 'heading "Off the grid: 13, 29 and 45 px" [level=2]'
+  - 'heading "Try it: put the spacing on the grid" [level=2]'
+  - group "The spacing":
+    - text: The spacing
+    - radio "Off the grid" [checked]
+    - text: Off the grid
+    - radio "On the grid"
+    - text: On the grid
+  - 'heading "Off the grid: 13, 29 and 45 px" [level=3]'
   - 'img "A card laid out with sizes of 13, 29 and 45 pixels over an 8 pixel lattice: its edges miss the lines"'
   - paragraph: Padding of 11 and 13, a thumbnail of 45, a button of 29 by 91. Every edge lands between lines of the lattice, and nobody can say whether the next value should be 14 or 12.
-  - heading "On the 8 point grid" [level=2]
-  - 'img "The same card with sizes of 8, 16, 32 and 48 pixels: every edge sits on a line of the lattice"'
-  - paragraph: "The same card: padding of 8 and 16, a thumbnail of 48, a button of 32 by 96. Every edge sits on a line, and a wrong value can be seen without anyone's taste."
   - 'heading "The half step: 4 px" [level=2]'
   - img "Two chips and a row of three squares on a lattice with a line every 4 pixels and a stronger line every 8"
   - paragraph: "Eight halves once more. A 4 px gap between an icon and its label, 4 px of padding above and below it, and a chip 24 px high: small parts stay on the grid without a size that is too big."

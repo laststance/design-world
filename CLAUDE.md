@@ -573,7 +573,10 @@ no-preference`.
     test fails on a pair. A script that runs the proof or its checks prints ids, ranks and pages, never a question's
     words; whoever tunes the search never reads the proof's questions or writes one.
     `check-live-site.ts` (`pnpm live production` or `pnpm live preview <branch>`; its rules in `live-site.ts`) asks the
-    deployed site what it answers. `check-source-links.ts` (`pnpm sources:links`; pure logic in `lib/source-links.ts`,
+    deployed site what it answers. It asks a preview at the address that the Vercel app's comment on a pull request of
+    the branch names (`previewLocationOf`), never one made from a branch's name whose host label would pass 63
+    characters: Vercel shortens such a label with a hash by a rule its documentation does not give (#707).
+    `check-source-links.ts` (`pnpm sources:links`; pure logic in `lib/source-links.ts`,
     run weekly and on demand by `.github/workflows/source-links.yml`) checks every distinct external `read`, `see`,
     `galleries` and `findIn` URL across entries, decisions, systems, exhibitions, galleries and picks with retries,
     classifying a `403` with Cloudflare's `cf-mitigated: challenge` header as a bot challenge, which passes unread and

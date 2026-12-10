@@ -1,19 +1,24 @@
 /**
  * The live check: asks the deployed site what it answers, and fails on anything a reader, or the stage, would trip
  * over. `production` reads the production site (its home page, its licence page, an address nobody wrote, a specimen
- * page's frame rule); `preview <branch>` reads the preview of a branch, which must ask for a sign-in.
+ * page's frame rule); `preview <branch>` reads the preview of a branch, which must ask for a sign-in, at the address
+ * Vercel's comment on a pull request of the branch names ({@link previewLocationOf}).
  *
- * Run it with `pnpm live production` or `pnpm live preview <branch>`. The Live workflow runs it each time Vercel
- * reports a deployment as done: no check of the repository's files can read what a host really serves.
+ * Run it with `pnpm live production` or `pnpm live preview <branch>` (the second asks GitHub through `gh`, with
+ * `GH_TOKEN` or its own login). The Live workflow runs it each time Vercel reports a deployment as done: no check of
+ * the repository's files can read what a host really serves.
  */
+import { runGitHubCli } from './github-cli.ts'
 import {
   LIVE_MEANING_FILES,
-  previewAddress,
+  previewLocationOf,
   previewProblems,
   PRODUCTION_ADDRESS,
   productionProblems,
+  unreachablePreviewProblem,
 } from './live-site.ts'
 import type { LiveAnswer, LiveBinaryAnswer } from './live-site.ts'
+import { repositoryOf } from './pull-request-qa.ts'
 
 /**
  * Asks an address for its answer, following no redirect.
@@ -46,10 +51,29 @@ async function binaryAnswerOf(address: string): Promise<LiveBinaryAnswer> {
 }
 
 /**
+ * Asks an address of a branch's preview and says what is wrong with its answer, or that it gave none.
+ *
+ * @param branch - The branch whose preview it is.
+ * @param address - The address.
+ * @returns The problems; none when the address asks a reader who is not signed in to sign in.
+ */
+async function previewProblemsAt(
+  branch: string,
+  address: string,
+): Promise<string[]> {
+  // A host that does not exist, or a network that fails, throws: the run says which branch and which address
+  try {
+    return previewProblems(address, await answerOf(address))
+  } catch (error) {
+    return [unreachablePreviewProblem(branch, address, error)]
+  }
+}
+
+/**
  * Reads the production site, or the preview of the branch given, and says what is wrong with it.
  *
  * @returns The problems; none when all is well.
- * @throws When the site cannot be reached at all.
+ * @throws When the production site cannot be reached at all, or GitHub does not answer for a preview.
  */
 async function liveProblems(): Promise<string[]> {
   const [kind, branch = ''] = process.argv.slice(2)
@@ -68,16 +92,22 @@ async function liveProblems(): Promise<string[]> {
       ),
     })
   }
-  const address = previewAddress(branch)
+  const location = previewLocationOf(
+    runGitHubCli,
+    repositoryOf(process.env.GITHUB_REPOSITORY, runGitHubCli),
+    branch,
+  )
+  // No address to ask: the run says why, and fails
+  if (location.kind === 'not-found') {
+    return [location.problem]
+  }
+  const { address } = location
   const meaningAddress = `${address}${LIVE_MEANING_FILES.english.path.slice(1)}`
   const japaneseMeaningAddress = `${address}${LIVE_MEANING_FILES.japanese.path.slice(1)}`
   return [
-    ...previewProblems(address, await answerOf(address)),
-    ...previewProblems(meaningAddress, await answerOf(meaningAddress)),
-    ...previewProblems(
-      japaneseMeaningAddress,
-      await answerOf(japaneseMeaningAddress),
-    ),
+    ...(await previewProblemsAt(branch, address)),
+    ...(await previewProblemsAt(branch, meaningAddress)),
+    ...(await previewProblemsAt(branch, japaneseMeaningAddress)),
   ]
 }
 

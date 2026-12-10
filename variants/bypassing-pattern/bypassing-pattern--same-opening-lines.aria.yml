@@ -1,14 +1,12 @@
 - main:
-  - heading "Every line starts the same way" [level=2]
-  - list "Six steps that all open with the same two words":
-    - listitem: Steps to change the invoice name
-    - listitem: Steps to add a team role
-    - listitem: Steps to move a project
-    - listitem: Steps to turn on sign-in codes
-    - listitem: Steps to delete old exports
-    - listitem: Steps to reset a webhook
-  - paragraph: Six lines, and the first two words say nothing new in any of them. The words that tell the lines apart come after.
-  - heading "What the eye skips" [level=2]
+  - 'heading "Try it: where the eye goes" [level=2]'
+  - group "The list":
+    - text: The list
+    - radio "As written"
+    - text: As written
+    - radio "With what the eye skips" [checked]
+    - text: With what the eye skips
+  - heading "What the eye skips" [level=3]
   - list "The same six steps with the skipped opening marked":
     - listitem: Steps to change the invoice name
     - listitem: Steps to add a team role

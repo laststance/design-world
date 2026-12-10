@@ -195,7 +195,7 @@ test('a breadcrumb trail that wraps at 390px ends its line with a separator and 
 
 // One test of each kind for each width a specimen holds in
 for (const width of WINDOW_WIDTHS) {
-  test(`the related pane of the expanded window keeps the words "Nothing related" whole at ${String(width)}px`, async ({
+  test(`the related pane of the expanded window keeps the words of its empty state whole, "Nothing related" where the drawing holds them on one line beside the note pane's and "None" in a narrower drawing, at ${String(width)}px`, async ({
     page,
   }) => {
     // Arrange
@@ -203,40 +203,50 @@ for (const width of WINDOW_WIDTHS) {
 
     // Act
     const found = await page.evaluate(() => {
-      const labels = Array.from(document.querySelectorAll('.empty')).filter(
-        (label) =>
-          label.textContent.trim() === 'Nothing related' &&
-          label.getClientRects().length > 0,
-      )
+      const labels = Array.from(
+        document.querySelectorAll('.support .empty'),
+      ).filter((label) => label.getClientRects().length > 0)
+      const shownWords: string[] = []
       const brokenWords: string[] = []
-      // Each shown label is read word by word
+      // Each shown label is read word by word, in each of its texts that shows
       for (const label of labels) {
-        const text = label.firstChild
-        // A label that holds no text node has nothing to read
-        if (text === null) {
-          continue
-        }
-        // Each word's boxes must stand on one line
-        for (const word of (text.textContent ?? '').matchAll(/\S+/gu)) {
-          const range = document.createRange()
-          range.setStart(text, word.index)
-          range.setEnd(text, word.index + word[0].length)
-          const lineTops = new Set(
-            Array.from(range.getClientRects()).map((box) =>
-              Math.round(box.top),
-            ),
-          )
-          // A word whose boxes stand on two lines has broken inside itself
-          if (lineTops.size > 1) {
-            brokenWords.push(word[0])
+        const words: string[] = []
+        const walker = document.createTreeWalker(label, NodeFilter.SHOW_TEXT)
+        // Each text of the label: the long words and the short one, one of which is hidden
+        for (
+          let text = walker.nextNode();
+          text !== null;
+          text = walker.nextNode()
+        ) {
+          // Each word's boxes must stand on one line
+          for (const word of (text.textContent ?? '').matchAll(/\S+/gu)) {
+            const range = document.createRange()
+            range.setStart(text, word.index)
+            range.setEnd(text, word.index + word[0].length)
+            const boxes = Array.from(range.getClientRects())
+            // A word of a hidden text takes no box
+            if (boxes.length === 0) {
+              continue
+            }
+            words.push(word[0])
+            const lineTops = new Set(boxes.map((box) => Math.round(box.top)))
+            // A word whose boxes stand on two lines has broken inside itself
+            if (lineTops.size > 1) {
+              brokenWords.push(word[0])
+            }
           }
         }
+        shownWords.push(words.join(' '))
       }
-      return { shown: labels.length, brokenWords }
+      return { shownWords, brokenWords }
     })
 
     // Assert
-    expect(found.shown).toBeGreaterThanOrEqual(2)
+    // The live drawing and the held "Nothing open" one: the drawing is under 26.25rem in a phone's window, and a held one
+    // is at every width (#524)
+    expect(found.shownWords).toEqual(
+      width < 768 ? ['None', 'None'] : ['Nothing related', 'None'],
+    )
     expect(found.brokenWords).toEqual([])
   })
 

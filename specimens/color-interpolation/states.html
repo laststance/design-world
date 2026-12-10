@@ -7,87 +7,121 @@
     <code class="whole">in</code> changes.
   </p>
   <div class="grid">
-    <section class="cell">
-      <h2 class="state">in srgb: through the grey dead zone</h2>
-      <div
-        class="bar srgb"
-        role="img"
-        aria-label="A bar from blue to yellow that passes through a flat mid grey in the middle"
-      ></div>
-      <p class="mid">
-        <span class="chip c-srgb" aria-hidden="true"></span>
-        <code>color-mix(in srgb, blue, yellow)</code>
-      </p>
-      <p class="code-line">
-        <code>linear-gradient(to right in srgb, blue, yellow)</code>
-      </p>
-      <p class="note">
-        In srgb the two colours are points in a box whose edges are red, green
-        and blue, and the blend runs straight from one point to the other. Its
-        middle is <code class="whole">rgb(128 128 128)</code>: two vivid ends
-        with a dull patch between them, the dead zone.
-      </p>
-    </section>
-    <section class="cell">
-      <h2 class="state">in oklab: a perceptual space</h2>
-      <div
-        class="bar oklab"
-        role="img"
-        aria-label="A bar from blue to yellow that passes through a muted steel blue in the middle"
-      ></div>
-      <p class="mid">
-        <span class="chip c-oklab" aria-hidden="true"></span>
-        <code>color-mix(in oklab, blue, yellow)</code>
-      </p>
-      <p class="code-line">
-        <code>linear-gradient(to right in oklab, blue, yellow)</code>
-      </p>
-      <p class="note">
-        Lightness gets its own axis, so the ramp climbs evenly from dark to
-        light. The middle is a muted steel blue: livelier than the srgb grey,
-        but still toned down, since these two ends sit on opposite sides of the
-        space.
-      </p>
-    </section>
-    <section class="cell">
-      <h2 class="state">in oklch: the shorter hue</h2>
-      <div
-        class="bar oklch"
-        role="img"
-        aria-label="A bar from blue to yellow that turns through cyan and green, keeping its colour all the way"
-      ></div>
-      <p class="mid">
-        <span class="chip c-oklch" aria-hidden="true"></span>
-        <code>color-mix(in oklch, blue, yellow)</code>
-      </p>
-      <p class="code-line">
-        <code>linear-gradient(to right in oklch, blue, yellow)</code>
-      </p>
-      <p class="note">
-        Hue is an angle, so the walk turns instead of cutting across. The
-        shorter arc is the default, and here it passes through cyan and green
-        with colour in the middle.
-      </p>
-    </section>
-    <section class="cell">
-      <h2 class="state">in oklch longer hue: the other way round</h2>
-      <div
-        class="bar longer"
-        role="img"
-        aria-label="A bar from blue to yellow that turns the long way, through magenta, red and orange"
-      ></div>
-      <p class="mid">
-        <span class="chip c-longer" aria-hidden="true"></span>
-        <code>color-mix(in oklch longer hue, blue, yellow)</code>
-      </p>
-      <p class="code-line">
-        <code>linear-gradient(to right in oklch longer hue, blue, yellow)</code>
-      </p>
-      <p class="note">
-        The same ends, the other arc: through magenta, red and orange. Use it
-        when the route itself is the point. Between two brand colours it sweeps
-        most of the wheel.
-      </p>
+    <section class="cell wide">
+      <h2 class="state">Try it: the colour space of the blend</h2>
+      <fieldset>
+        <legend>Method after in</legend>
+        <div class="picks spaces">
+          <label class="pick"
+            ><input
+              class="vh"
+              type="radio"
+              name="sp-space"
+              id="space-srgb"
+              checked
+            />
+            srgb</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-space" id="space-oklab" />
+            oklab</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-space" id="space-oklch" />
+            oklch</label
+          >
+          <label class="pick"
+            ><input class="vh" type="radio" name="sp-space" id="space-longer" />
+            oklch longer hue</label
+          >
+        </div>
+      </fieldset>
+      <div class="shown">
+        <div class="choice-pane is-space-srgb">
+          <h3 class="state">in srgb: through the grey dead zone</h3>
+          <div
+            class="bar srgb"
+            role="img"
+            aria-label="A bar from blue to yellow that passes through a flat mid grey in the middle"
+          ></div>
+          <p class="mid">
+            <span class="chip c-srgb" aria-hidden="true"></span>
+            <code>color-mix(in srgb, blue, yellow)</code>
+          </p>
+          <p class="code-line">
+            <code>linear-gradient(to right in srgb, blue, yellow)</code>
+          </p>
+          <p class="note">
+            In srgb the two colours are points in a box whose edges are red,
+            green and blue, and the blend runs straight from one point to the
+            other. Its middle is <code class="whole">rgb(128 128 128)</code>:
+            two vivid ends with a dull patch between them, the dead zone.
+          </p>
+        </div>
+        <div class="choice-pane is-space-oklab">
+          <h3 class="state">in oklab: a perceptual space</h3>
+          <div
+            class="bar oklab"
+            role="img"
+            aria-label="A bar from blue to yellow that passes through a muted steel blue in the middle"
+          ></div>
+          <p class="mid">
+            <span class="chip c-oklab" aria-hidden="true"></span>
+            <code>color-mix(in oklab, blue, yellow)</code>
+          </p>
+          <p class="code-line">
+            <code>linear-gradient(to right in oklab, blue, yellow)</code>
+          </p>
+          <p class="note">
+            Lightness gets its own axis, so the ramp climbs evenly from dark to
+            light. The middle is a muted steel blue: livelier than the srgb
+            grey, but still toned down, since these two ends sit on opposite
+            sides of the space.
+          </p>
+        </div>
+        <div class="choice-pane is-space-oklch">
+          <h3 class="state">in oklch: the shorter hue</h3>
+          <div
+            class="bar oklch"
+            role="img"
+            aria-label="A bar from blue to yellow that turns through cyan and green, keeping its colour all the way"
+          ></div>
+          <p class="mid">
+            <span class="chip c-oklch" aria-hidden="true"></span>
+            <code>color-mix(in oklch, blue, yellow)</code>
+          </p>
+          <p class="code-line">
+            <code>linear-gradient(to right in oklch, blue, yellow)</code>
+          </p>
+          <p class="note">
+            Hue is an angle, so the walk turns instead of cutting across. The
+            shorter arc is the default, and here it passes through cyan and
+            green with colour in the middle.
+          </p>
+        </div>
+        <div class="choice-pane is-space-longer">
+          <h3 class="state">in oklch longer hue: the other way round</h3>
+          <div
+            class="bar longer"
+            role="img"
+            aria-label="A bar from blue to yellow that turns the long way, through magenta, red and orange"
+          ></div>
+          <p class="mid">
+            <span class="chip c-longer" aria-hidden="true"></span>
+            <code>color-mix(in oklch longer hue, blue, yellow)</code>
+          </p>
+          <p class="code-line">
+            <code
+              >linear-gradient(to right in oklch longer hue, blue, yellow)</code
+            >
+          </p>
+          <p class="note">
+            The same ends, the other arc: through magenta, red and orange. Use
+            it when the route itself is the point. Between two brand colours it
+            sweeps most of the wheel.
+          </p>
+        </div>
+      </div>
     </section>
     <section class="cell wide">
       <h2 class="state">Two arcs between two hues</h2>
@@ -176,6 +210,7 @@
     font-weight: 600;
   }
   .sp h2,
+  .sp h3,
   .sp p,
   .sp ul {
     margin: 0;
@@ -402,5 +437,152 @@
   .sp code.whole {
     white-space: nowrap;
     line-height: 1;
+  }
+
+  /* The states share one place as tall as the tallest, and the chosen one shows (DESIGN.md, "A concept's specimen is
+     operated") */
+  .sp .shown {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sp .shown > .choice-pane {
+    grid-area: 1 / 1;
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+    visibility: hidden;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sp:has(#space-srgb:checked) .choice-pane.is-space-srgb,
+  .sp:has(#space-oklab:checked) .choice-pane.is-space-oklab,
+  .sp:has(#space-oklch:checked) .choice-pane.is-space-oklch,
+  .sp:has(#space-longer:checked) .choice-pane.is-space-longer {
+    visibility: visible;
+  }
+
+  .sp fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .sp legend {
+    margin-bottom: 8px;
+    padding: 0;
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #d4d4d4;
+  }
+
+  /* A choice the reader presses: a chip that draws a hidden radio (DESIGN.md, "A concept's specimen is operated").
+     The input covers its chip and takes no press of its own, so the chip is what a mouse, a finger and the keyboard's
+     focus ring meet. */
+  .sp .vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sp input.vh {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    clip: auto;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sp :has(> input.vh) {
+    position: relative;
+  }
+  .sp .picks {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .sp .pick {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 0;
+    box-shadow: inset 0 0 0 1px #7a7a7a;
+    border-radius: 10px;
+    background: #1f1f1f;
+    color: #f5f5f5;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  @media (hover: hover) {
+    .sp .pick:hover {
+      box-shadow: inset 0 0 0 1px #b3b3b3;
+      background: #2c2c2c;
+    }
+  }
+  .sp .pick:has(input:checked) {
+    box-shadow: inset 0 0 0 1px #8fb4ff;
+    background: #16243d;
+    color: #ffffff;
+  }
+  /* The dot is drawn on every chip, an empty ring at rest and a filled one on the chosen chip, so that a press changes no chip's width or place */
+  .sp .pick::before {
+    content: '';
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border: 2px solid #7a7a7a;
+    border-radius: 50%;
+  }
+  .sp .pick:has(input:checked)::before {
+    border-color: #8fb4ff;
+    background: #8fb4ff;
+  }
+  .sp .pick:has(input:focus-visible) {
+    outline: 3px solid #7cb7ff;
+    outline-offset: 2px;
+  }
+  /* A set of equal choices stands in one row where its row holds the whole row, and in one column below that: the
+     basis is huge under one row of the chips as the widest engine lays it out, and 2px, and nothing from it on
+     (DESIGN.md, "A set of equal choices or equal cards stands in one row or in one column"). */
+  .sp .picks > label.pick {
+    flex: 0 1 calc((var(--one-row) - 100%) * 999);
+    min-width: max-content;
+    justify-content: flex-start;
+  }
+  .sp .picks.spaces {
+    --one-row: 410px;
+  }
+  /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover one shade lighter, also on a lit chip, a
+     press a shade darker, after the hover, and an ease over 150ms where motion is welcome. */
+  @media (hover: hover) {
+    .sp label.pick:has(input:checked):hover {
+      filter: brightness(1.12);
+    }
+  }
+  .sp label.pick:active,
+  .sp label.pick:has(input:checked):active {
+    filter: brightness(0.82);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp label.pick {
+      transition:
+        filter 150ms ease-out,
+        background-color 150ms ease-out,
+        box-shadow 150ms ease-out,
+        color 150ms ease-out;
+    }
   }
 </style>

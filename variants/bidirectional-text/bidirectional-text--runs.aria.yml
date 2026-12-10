@@ -1,16 +1,17 @@
 - main:
-  - heading "Base direction left to right" [level=2]
+  - 'heading "Try it: the base direction" [level=2]'
+  - group "Base direction of the line":
+    - text: Base direction of the line
+    - radio "Left to right" [checked]
+    - text: Left to right
+    - radio "Right to left"
+    - text: Right to left
+  - heading "Base direction left to right" [level=3]
   - paragraph: ההזמנה 482 של Tavi הגיעה
   - paragraph:
     - code: dir="ltr"
     - text: ", the page default"
   - paragraph: "A Hebrew sentence that holds a number and a Latin name: \"order 482 of Tavi arrived\". With the base direction left to right, the runs are laid out left to right, so a Hebrew reader meets the last word first. The characters are right; their order on screen is not."
-  - heading "Base direction declared right to left" [level=2]
-  - paragraph: ההזמנה 482 של Tavi הגיעה
-  - paragraph:
-    - code: dir="rtl"
-    - text: on the element
-  - paragraph: The same characters in the same memory order. The base direction now runs right to left, so the first word stands at the right edge and the sentence reads in order. The number and the Latin name still read left to right inside it.
   - heading "Where the question mark lands" [level=2]
   - paragraph: האם ההזמנה הגיעה?
   - paragraph:

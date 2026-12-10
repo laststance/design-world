@@ -9,25 +9,20 @@
   - paragraph:
     - code: "mix-blend-mode: multiply"
   - paragraph: Each layer of ink absorbs some of the light that reaches the paper, so more layers mean a darker mix. This opposite arrangement is called subtractive colour.
-  - heading "A pixel is three emitters" [level=2]
-  - list:
-    - listitem:
-      - text: Red + green
-      - code: rgb(255 255 0)
-      - text: yellow
-    - listitem:
-      - text: Green + blue
-      - code: rgb(0 255 255)
-      - text: cyan
-    - listitem:
-      - text: Blue + red
-      - code: rgb(255 0 255)
-      - text: magenta
-    - listitem:
-      - text: Red + green + blue
-      - code: rgb(255 255 255)
-      - text: white
-  - paragraph: Each row shows which of the three emitters are lit (left) and the colour the eye adds them up to (right). With every emitter off the pixel is black, and no colour can be darker than that.
+  - 'heading "A pixel is three emitters: light them" [level=2]'
+  - group "Emitters that are lit":
+    - text: Emitters that are lit
+    - checkbox "Red" [checked]
+    - text: Red
+    - checkbox "Green" [checked]
+    - text: Green
+    - checkbox "Blue"
+    - text: Blue
+  - status:
+    - text: The eye sees
+    - code: rgb(255 255 0)
+    - text: yellow
+  - paragraph: Each emitter is red, green or blue, and the eye adds up the ones that are lit. Red with green is yellow; all three are white. With every emitter off the pixel is black, and no colour can be darker than that.
   - heading "Blue light plus yellow light" [level=2]
   - img "A blue circle and a yellow circle of light on black. Where they overlap the colour is white, not green."
   - paragraph: "Paint teaches that blue and yellow make green. Light adds instead: yellow is already red plus green, so with blue added all three primaries are present and the overlap is white."

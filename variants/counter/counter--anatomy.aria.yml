@@ -12,13 +12,17 @@
   - img "The letters g and a, each with one closed counter tinted blue"
   - paragraph: This face draws a g with one closed counter and a hooked tail, and an a with a closed bowl under an open top. Stacked counters are called storeys.
   - heading "Weight spends the counter" [level=2]
+  - group "Weight of the o":
+    - text: Weight of the o
+    - radio "400" [checked]
+    - text: "400"
+    - radio "500"
+    - text: "500"
+    - radio "600"
+    - text: "600"
   - img "The letter o at weight 400 with its counter tinted blue"
   - paragraph: "weight 400: counter at 100%"
-  - img "The letter o at weight 500 with its counter tinted blue"
-  - paragraph: "weight 500: counter at 82%"
-  - img "The letter o at weight 600 with its counter tinted blue"
-  - paragraph: "weight 600: counter at 66%"
-  - paragraph: The same o at the same size in three weights. The outer contour hardly moves while the strokes thicken inward, so the counter is what gets used up. Counter area is measured against weight 400.
+  - paragraph: The same o at the same size in the weight you choose. The outer contour hardly moves while the strokes thicken inward, so the counter is what gets used up. Counter area is measured against weight 400.
   - 'heading "Not this: a CSS counter, a character count" [level=2]'
   - paragraph:
     - text: CSS

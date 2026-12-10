@@ -3005,7 +3005,10 @@ the movement is; the stage's switch, which a script runs, keeps its own time (24
   build's minifier folds the `animation` shorthand and its `animation-timeline` into one shorthand that every browser
   drops. It runs for as long as its box can scroll and never ends on a clock, so whatever waits for the page's movements
   to end leaves it out (`!(animation.timeline && 'source' in animation.timeline)`: `tests/site/arrival-settled.ts`, the
-  walker's look in `tests/walk/walk-check.ts`).
+  walker's look in `tests/walk/walk-check.ts`). Whatever records the page's movements to judge them leaves it out by the
+  same rule, since its duration is no time (Firefox gives a row of the page tree 4,310 ms, Chromium and WebKit `4.31%`):
+  the recorder of `tests/site/motion.spec.ts`, whose page built wrong proves that a slide of 300 ms still counts and a
+  shade that follows a scroll does not (#705).
 - A change of page (`theme.css`, under `no-preference`): the page the reader leaves goes first, upwards, fading in
   160ms; the next page's column fades in behind it (180ms) while its blocks rise 28px into place one after the
   other, 45ms apart, each over 620ms (words that lead into a list come after the heading above them, and its rows
@@ -3107,6 +3110,29 @@ no list of exceptions kept in a test.
   lit tile, pill and square that showed no hover (the review of round 3, `pr272-mi-101`, `pr268-vl-104`, `pr319-vl-101`: the
   walk listed 135 pages that it had passed). Proof: `tests/site/specimen-feedback.spec.ts` builds a lit radio and a lit
   label with no hover and finds both.
+- **A concept's specimen is operated, and a drawn control works or is a picture** (the audit of version 1, issue
+  #530). Every entry has a specimen that a reader operates with a mouse, the keyboard and a finger (`PRODUCT_GOAL.md`:
+  "見本は mouse、keyboard、touch で操作できる"). Forty entries had only drawings (Ascender, Cap height, Em and the colour
+  concepts among them) with nothing that takes the focus, so the stage's "Operate the specimen" let the reader into a
+  frame with nothing to press. A concept that is only looked at takes a switch between the states its drawing shows: a
+  row of chips that draw hidden radios or check boxes (`label.pick` round `input.vh`, the drawing read by
+  `:has(input:checked)`, no script), standing above what it changes, which keeps one room for every choice (the parts
+  that change share one grid cell or a box as tall as the tallest, and the one not chosen is `visibility: hidden`), so
+  that a press moves nothing on the page; the choice checked at rest is the tallest state, so that the held room is no
+  blank band at rest (fourteen switches left 28 to 209px of empty card under a shorter first state), and the cell they
+  share is `minmax(0, 1fr)` wide, so that a state with a box of a set width never lays the others out past the card. A
+  control that a specimen draws works (a size is a radio; a button that says what it does opens it through
+  `popovertarget`) or is plainly a picture: inside an `aria-hidden` box or a `role="img"` drawing, with nothing in it
+  that takes the focus, no hover, no press and no button's fill (Product page's wireframe draws its "Add to cart" region
+  with the dashed edge of every region; Picture in picture's cross is part of the drawn player, and the switch's "Closed
+  with its cross" is its press). The models are `ascender--lines` (a typographic concept: the height of a
+  box round the ink, shorter than the ink or as tall) and `additive-colour--states` (a colour concept: three emitters,
+  added by the screen blend in the swatch beside them). Test: `specimens/operable-specimens.test.ts` counts the entries
+  with no specimen whose recorded tree lists a control, whose static markup holds an element that takes the focus, or
+  whose JSX does, and fails above 0; it is proved on a drawing, a control that is `inert`, `aria-hidden` or disabled,
+  and a chip, a summary and a scrolling region. `tests/site/concept-switches.spec.ts` presses each chip of every row of
+  them (`div.picks`) and runs axe after each press, since the sweep of every page reads a page as it arrives (a
+  `figcaption` took `role="status"`, which axe allows on no caption: the live region is a `span` inside it).
 - **A control that stays lit shows a hover of its own, and a press stands after the hover.** The current page, the open
   popup's trigger, a pressed toggle and a ready key cap already stand on a lit ground, and a hover that is the same
   ground (`hover:bg-white/10` under `aria-[current=page]:bg-white/10`) shows nothing: eight specimens had it. The lit
@@ -3340,9 +3366,13 @@ stretch` written on purpose ("the cards of a row are one height") that left 118p
   it names and nowhere above, so it stands on the pane or the label cell and never on the table or the window. Test: `tests/site/specimen-fit.spec.ts` sets `align-self:
 start` on each card for the moment of a measure and reads how much shorter it is.
 - **A set of equal choices or equal cards stands in one row or in one column, at every width a reader gives it** (the
-  visual scan of production, findings `v1-scan-P01-1` and `v1-scan-P01-10`, the class of `pr235-mi-3`). The stage frames a
-  specimen at 342px on a phone, at 656px in a tablet's window and at 736px in a laptop's, each narrower than the page's own
-  window, so that a set that stood in a row at 768 and 1280 stood two and one in the stage: 100 pages had one choice or one
+  visual scan of production, findings `v1-scan-P01-1` and `v1-scan-P01-10`, the class of `pr235-mi-3`). The stage gives
+  a specimen of a 1024px window a window of 342px on a phone (390px), 704px in a tablet's window (768px), 680px in a narrow
+  laptop's (1024px, the page tree beside the page) and 1024px, scaled to 936px, in a laptop's (1280px), each but the last
+  narrower than the page's own window, so that a set that stood in a row at 768 and 1280 stood two and one in the stage
+  (the read took 656 and 736px, widths the stage no longer gave, and passed the sidebar layout's gap choices in a column
+  in the 704px frame, #596; the frames' widths then named four states that stood three and one at 1024px on three
+  confirmation pages and an error page, and a pager whose Next link stood alone at 680px, #640): 100 pages had one choice or one
   card alone on a row (the same test of `v1-scan-P02-1` had run on the found designs only). The row of choices keeps its
   own width and gives each choice that width from the width of its row on (`flex: 0 1 calc((<row width + 8px> - 100%) * 999);
 min-width: max-content`: the basis is huge under the row's own width, so that each choice takes a line of its own, and
@@ -3362,8 +3392,11 @@ min-width: max-content`: the basis is huge under the row's own width, so that ea
   point leaves the row two and one, or three and two, between the two widths. **A row of choices that stands in a column
   takes one look** (issue #580): each choice as wide as the column, its mark and its words at its start, so that the
   marks and the first letters stand under one another as in a list; the chip keeps its own corners, height and colours.
-  A row that does not fit one row stands in one column, with no step of two by two. A row is stacked when the stack rule
-  or a column direction stands it in a column (the shared switch's `data-stacked`). Stacked rows took four looks across
+  A row that does not fit one row stands in one column, with no step of two by two. A row is stacked when it stands one
+  choice to a line, whatever put it there: the stack rule, a column direction (the shared switch's `data-stacked`), or
+  choices that each wrap on their own. Thirteen rows of choices with no stack rule (a plain `flex-wrap: wrap`) stood one
+  choice to a line at the choices' own widths with their words centred in a narrow window, a column that nothing stacked
+  (#597); a row of choices takes the stack rule wherever one row of them does not fit its narrowest card. Stacked rows took four looks across
   the specimens (bars with their words centred, bars with their words at the start, capsules, two by two, three of them
   in the CSS grid's one panel), and the shared choice switch stood its stacked choices at their own widths; it now
   stretches them across its track (`data-stacked:items-stretch`). The rule needs a width that does not come from the choices: a group as wide as its
@@ -3390,8 +3423,10 @@ min-width: max-content`: the basis is huge under the row's own width, so that ea
   `tests/site/specimen-fit.spec.ts` reads `readLoneChoices`, `readStackedChoices` (a row that takes the stack rule and
   stands in a column though one row of its choices fits with more than 16px to spare), `readStackedLooks` (a stacked row
   of choices whose choices are narrower than the column, or whose words do not start at one place nearer their start
-  than their end) and `readLoneCards` at 342, 390, 656, 736 (the two widths of the stage's frame read the sets alone),
-  768 and 1280px on every specimen page, and `readStackPointFaults` for every width at once (at the first and the last width a page opens at) (the least width at which a row
+  than their end) and `readLoneCards` at 342, 390, 680, 704 and 1024 (the stage's frames in a desktop's window read the
+  sets alone, and the desktop tests hold each width to the stage of a real entry page before they read a set,
+  `STAGE_FRAMES`), 768 and 1280px on
+  every specimen page, and `readStackPointFaults` for every width at once (at the first and the last width a page opens at) (the least width at which a row
   stands in one row is more than 4px above the least width at which one row of its choices fits, for the engines' letters
   and the rule's 2px, or the row wraps at its choices' own widths just under it), and proves each on a page that is wrong
   in one way;
@@ -3543,7 +3578,8 @@ antialiased`, `-moz-osx-font-smoothing: grayscale`), breaks a heading in balance
   that leave a member out: a control out of the flow (the pins of a map), in the columns of a masonry wall, in a line of text, or
   in a picture; a box that says it is placed by hand (`data-placed-by-hand`: a remote's pad, a calendar's days, the boxes of a drawing
   with a hole in it, a page drawn with its grid broken on purpose). The fit spec reads the sets at 342 and 390px as a phone and with a mouse (the sets alone: a window narrowed to a phone's
-  width has the same page), at 656 and 736px (the stage's frame in a tablet's and a laptop's window) and at 768 and 1280px. Test: `tests/site/specimen-fit.spec.ts` (`readLoneChoices`, `readLoneCards`, proved on a page that is wrong
+  width has the same page), at 704, 680 and 1024px (the stage's frame in a tablet's, a narrow laptop's and a laptop's
+  window) and at 768 and 1280px. Test: `tests/site/specimen-fit.spec.ts` (`readLoneChoices`, `readLoneCards`, proved on a page that is wrong
   in one way each, including 4 plain buttons standing 3+1 and grids of 5 and 7 cards).
 - **A layer that a press opens starts closed over a page that has words, controls or figures of its own** (the visual scan of
   production, `v1-scan-S01-11`, `v1-scan-S02-3`, `v1-scan-S03-4` and `v1-scan-S04-1`; the rule of the menu above, for every layer).

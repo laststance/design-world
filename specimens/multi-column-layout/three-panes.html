@@ -415,6 +415,22 @@
     flex-wrap: wrap;
     gap: 16px 24px;
   }
+  /* The two layouts stand in one row where the controls hold them, and below that in one column of choices as wide as
+     the card, never each at its own width with its words in its middle (#640): the basis is huge under one row of
+     them, as the widest engine lays it out and 2px (DESIGN.md, "A set of equal choices or equal cards stands in one row
+     or in one column"). The fieldset is as wide as its choices, so the choices read the width of the controls that hold
+     it, a container: their own row's width would hand the rule the width of its stacked choices back */
+  .sp .controls {
+    container-type: inline-size;
+  }
+  .sp .row {
+    --one-row: 374px;
+  }
+  .sp .row > .pick {
+    flex: 0 1 calc((var(--one-row) - 100cqw) * 999);
+    min-width: max-content;
+    justify-content: flex-start;
+  }
   .sp .pick {
     display: inline-flex;
     align-items: center;

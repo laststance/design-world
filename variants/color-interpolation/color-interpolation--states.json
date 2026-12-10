@@ -5,7 +5,7 @@
   "origin": "original",
   "credit": "Made for this site, December 2026",
   "added": "2026-12-05",
-  "keptBecause": "The same two end colours as four gradient bars in srgb, oklab, oklch with the shorter hue and oklch with the longer hue, the two arcs of the hue wheel, and color-mix() at three shares.",
+  "keptBecause": "The same two end colours as a gradient bar that the reader walks in srgb, oklab, oklch with the shorter hue or oklch with the longer hue, the two arcs of the hue wheel, and color-mix() at three shares.",
   "platform": "web",
   "movesByItself": false,
   "stillState": "closed",

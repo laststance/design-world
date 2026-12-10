@@ -1,34 +1,24 @@
 - main:
-  - heading "Normal" [level=2]
+  - 'heading "Try it: the blue circle''s mode" [level=2]'
+  - group "Mode of the blue circle":
+    - text: Mode of the blue circle
+    - radio "Normal" [checked]
+    - text: Normal
+    - radio "Multiply"
+    - text: Multiply
+    - radio "Screen"
+    - text: Screen
+    - radio "Overlay"
+    - text: Overlay
+    - radio "Difference"
+    - text: Difference
+    - radio "Luminosity"
+    - text: Luminosity
+  - heading "Normal" [level=3]
   - 'img "An orange circle with a blue circle laid over it: the blue circle covers the orange one where they meet"'
   - paragraph:
     - code: "mix-blend-mode: normal"
   - paragraph: The default. The top circle simply covers what is under it. The only way to let the backdrop through is to lower the opacity.
-  - heading "Multiply" [level=2]
-  - 'img "The same circles with the blue one multiplied: it turns dark navy and the place where the circles meet is a dark olive"'
-  - paragraph:
-    - code: "mix-blend-mode: multiply"
-  - paragraph: Each channel is multiplied by the one behind it, so the result is never lighter than either layer, and a white layer changes nothing. Where the circles meet it is darkest.
-  - heading "Screen" [level=2]
-  - 'img "The same circles with the blue one screened: it turns a light blue and the place where the circles meet is a pale pink"'
-  - paragraph:
-    - code: "mix-blend-mode: screen"
-  - paragraph: Both layers are inverted, multiplied and inverted again, so the result is never darker than either layer, and a black layer changes nothing. Where the circles meet it is lightest.
-  - heading "Overlay" [level=2]
-  - 'img "The same circles with the blue one in overlay: it becomes a deeper blue and the place where the circles meet is a coral"'
-  - paragraph:
-    - code: "mix-blend-mode: overlay"
-  - paragraph: Dark parts of the backdrop get darker and light parts get lighter, which steepens contrast. Grain and texture layers are often laid on in this mode.
-  - heading "Difference" [level=2]
-  - 'img "The same circles with the blue one in difference: it turns a dark blue and the place where the circles meet is a vivid magenta"'
-  - paragraph:
-    - code: "mix-blend-mode: difference"
-  - paragraph: Each channel becomes the gap between the two layers' values, so equal colours give black. The result is computed, not chosen, and can land on any colour.
-  - heading "Luminosity" [level=2]
-  - 'img "The same circles with the blue one in luminosity: it turns a grey on the slate surface and a dark orange where it meets the orange circle"'
-  - paragraph:
-    - code: "mix-blend-mode: luminosity"
-  - paragraph: "A mode that works on the whole colour rather than channel by channel: the brightness comes from the top layer, and the hue and saturation from what is behind it."
   - heading "Isolation keeps a blend inside its card" [level=2]
   - 'figure "Without isolation mix-blend-mode: multiply"':
     - 'img "An orange shape inside a card on a striped page, multiplied with no isolation: the stripes of the page show through the shape"'
