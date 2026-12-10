@@ -1,6 +1,6 @@
 ---
 title: 'Ascender'
-description: 'An ascender is the part of a lowercase letter such as b, d or h that rises above the x-height, and the line its tops reach is the ascender line, which sits below the larger ascent that a font declares for its line box.'
+description: 'An ascender is the stroke of a lowercase letter that rises past the x-height, as in b, d and h; the line those strokes top out at is the ascender line, lower than the ascent a font declares.'
 type: term
 mode: wide
 area: typography
@@ -58,7 +58,7 @@ notTheSameAs:
     difference: 'the CSS cut that crops the empty space around a line of text; the ascenders are the strokes that a box has to leave room for when it is cropped'
 usedFor: 'Ascenders matter wherever lowercase text sits in a box of fixed height, such as badges, buttons, table cells, avatars and truncated titles. Their height, together with the x-height, decides how airy a face looks and how easily words are told apart at a glance. A box shorter than the ink cuts the tops of the b, d, h, k and l first, so labels are tested with real words.'
 checks:
-  - 'The tops of b, d, f, h, k, l and t are fully visible in every fixed-height box that holds lowercase text.'
+  - 'In every fixed-height box that holds lowercase text, letters with ascenders such as l, k, d and b show their tops in full.'
   - 'A label that is tested includes letters with ascenders, such as l and k, and not only short letters.'
   - 'The ascenders of a line stay clear of the descenders of the line above it.'
   - 'A box is sized from the height the letters actually draw, not from the ascent that the font declares.'
