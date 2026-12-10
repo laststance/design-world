@@ -132,18 +132,25 @@ export function scrollLeftToRevealPill(
   )
   const clearStart = track.left + (before ? fadeWidth : 0)
   const clearEnd = track.right - (after ? fadeWidth : 0)
-  // Pill sits under or before the start fade: scroll back until it clears the fade
+  // Pill sits under or before the start fade: scroll back until it clears the fade, by whole pixels (WebKit keeps a
+  // scroll position to whole pixels, and would round a fraction back under the fade)
   if (pill.left < clearStart) {
     return Math.max(
       0,
-      Math.min(maxScroll, track.scrollLeft - (clearStart - pill.left)),
+      Math.min(
+        maxScroll,
+        Math.floor(track.scrollLeft - (clearStart - pill.left)),
+      ),
     )
   }
-  // Pill sits under or past the end fade: scroll forward until it clears the fade
+  // Pill sits under or past the end fade: scroll forward until it clears the fade, by whole pixels
   if (pill.right > clearEnd) {
     return Math.max(
       0,
-      Math.min(maxScroll, track.scrollLeft + (pill.right - clearEnd)),
+      Math.min(
+        maxScroll,
+        Math.ceil(track.scrollLeft + (pill.right - clearEnd)),
+      ),
     )
   }
   return track.scrollLeft

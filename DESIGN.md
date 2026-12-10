@@ -2763,7 +2763,11 @@ the movement is; the stage's switch, which a script runs, keeps its own time (24
   (`pr564-mi-102`). Such an animation is a state of where the box stands, not a movement in time: it stands outside
   `prefers-reduced-motion: no-preference` and holds for a reader who asked for less (the scroll is its clock, so the
   0.01ms of `reduce` changes nothing of it), and its keyframes change only `opacity` and `pointer-events`, never a place,
-  a size or a turn (`style-tokens.test.ts` holds both and names each such animation).
+  a size or a turn (`style-tokens.test.ts` holds both and names each such animation). It is written in longhands: the
+  build's minifier folds the `animation` shorthand and its `animation-timeline` into one shorthand that every browser
+  drops. It runs for as long as its box can scroll and never ends on a clock, so whatever waits for the page's movements
+  to end leaves it out (`!(animation.timeline && 'source' in animation.timeline)`: `tests/site/arrival-settled.ts`, the
+  walker's look in `tests/walk/walk-check.ts`).
 - A change of page (`theme.css`, under `no-preference`): the page the reader leaves goes first, upwards, fading in
   160ms; the next page's column fades in behind it (180ms) while its blocks rise 28px into place one after the
   other, 45ms apart, each over 620ms (words that lead into a list come after the heading above them, and its rows

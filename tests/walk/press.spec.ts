@@ -230,7 +230,15 @@ async function watchPresses(
 async function arrived(page: Page): Promise<void> {
   await page.evaluate(async () => {
     await Promise.allSettled(
-      document.getAnimations().map(async (animation) => animation.finished),
+      document
+        .getAnimations()
+        // An animation that a scroll drives (a row of the page tree under its names) follows where a box stands and
+        // never ends on a clock: it is no movement to wait for
+        .filter(
+          (animation) =>
+            !(animation.timeline && 'source' in animation.timeline),
+        )
+        .map(async (animation) => animation.finished),
     )
   })
 }
