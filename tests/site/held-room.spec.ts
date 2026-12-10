@@ -67,7 +67,7 @@ for (const width of WINDOWS) {
       await page.emulateMedia({ reducedMotion: 'reduce' })
       await openSpecimen(page, CHAT_PAGE, width)
       const pageBox = page.locator('.sp .page')
-      const tile = page.locator('summary.tile')
+      const tile = page.locator('button.tile')
       const firstQuestion = page.locator('.panel .q').first()
       const atRest = { page: await boxOf(pageBox), tile: await boxOf(tile) }
 
@@ -91,11 +91,12 @@ for (const width of WINDOWS) {
       expect(open.tile).toEqual(atRest.tile)
       expect(answered.question).toEqual(open.question)
       expect(answered.panel).toEqual(open.panel)
-      // The open panel lies inside the page, and the page holds no more than the panel, the 12px under it, the tile and
-      // the page's padding and edge (34px) take, give or take 16px
+      // The open panel lies inside the page and stands 8px above the tile, and the page holds no more than the panel,
+      // the 8px under it, the tile and the page's padding and edge (34px) take, give or take 16px
       expect(open.panel.top).toBeGreaterThanOrEqual(atRest.page.top)
+      expect(open.tile.top - open.panel.bottom).toBe(8)
       expect(
-        atRest.page.height - (open.panel.height + 12 + atRest.tile.height + 34),
+        atRest.page.height - (open.panel.height + 8 + atRest.tile.height + 34),
       ).toBeLessThanOrEqual(16)
     },
   )
@@ -111,7 +112,7 @@ for (const width of WINDOWS) {
     await openSpecimen(page, CHAT_PAGE, width)
 
     // Act
-    const tile = await boxOf(page.locator('summary.tile'))
+    const tile = await boxOf(page.locator('button.tile'))
     const packets = await boxOf(page.locator('.sp .packets'))
     const tallPackets = await page
       .locator('.sp .packet')
@@ -144,7 +145,7 @@ test("in a phone's 342 px stage the chat launcher's tile arrives whole, above th
   const frame = page.frameLocator('iframe.stage-frame')
   await expect(frame.locator('html')).toHaveAttribute('data-specimen-ready', '')
   // The tile's box inside the frame, which the stage draws at its own size at 390px
-  const tile = await frame.locator('summary.tile').evaluate((element) => {
+  const tile = await frame.locator('button.tile').evaluate((element) => {
     const { height, bottom } = element.getBoundingClientRect()
     return { height, bottom }
   })

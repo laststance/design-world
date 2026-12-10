@@ -37,18 +37,18 @@
               <li><a class="lk" href="#sp-top">About</a></li>
             </ul>
             <a class="lk cta" href="#sp-top">Visit</a>
-            <details class="menu">
-              <summary><i></i>Menu</summary>
-              <ul class="sheet">
-                <li>
-                  <a class="lk" href="#sp-top" aria-current="page">Home</a>
-                </li>
-                <li><a class="lk" href="#sp-top">Shop</a></li>
-                <li><a class="lk" href="#sp-top">Blog</a></li>
-                <li><a class="lk" href="#sp-top">About</a></li>
-                <li><a class="lk cta" href="#sp-top">Visit</a></li>
-              </ul>
-            </details>
+            <button class="menu" type="button" popovertarget="fn-sheet">
+              <i></i>Menu
+            </button>
+            <ul class="sheet" id="fn-sheet" popover>
+              <li>
+                <a class="lk" href="#sp-top" aria-current="page">Home</a>
+              </li>
+              <li><a class="lk" href="#sp-top">Shop</a></li>
+              <li><a class="lk" href="#sp-top">Blog</a></li>
+              <li><a class="lk" href="#sp-top">About</a></li>
+              <li><a class="lk cta" href="#sp-top">Visit</a></li>
+            </ul>
           </nav>
           <div class="page">
             <div class="hero">
@@ -192,7 +192,8 @@
       <h2 class="state">Narrow screen: Menu closed</h2>
       <p class="note">
         Below about 30&nbsp;rem of width the links fold into one Menu button.
-        Press it, or Tab to it and press Enter.
+        Press it, or Tab to it and press Enter. Escape, a press outside or Menu
+        again closes the panel.
       </p>
       <div class="stage small">
         <nav class="fn" aria-label="Main, narrow screen">
@@ -204,18 +205,18 @@
             <li><a class="lk" href="#sp-top">About</a></li>
           </ul>
           <a class="lk cta" href="#sp-top">Visit</a>
-          <details class="menu">
-            <summary><i></i>Menu</summary>
-            <ul class="sheet">
-              <li>
-                <a class="lk" href="#sp-top" aria-current="page">Home</a>
-              </li>
-              <li><a class="lk" href="#sp-top">Shop</a></li>
-              <li><a class="lk" href="#sp-top">Blog</a></li>
-              <li><a class="lk" href="#sp-top">About</a></li>
-              <li><a class="lk cta" href="#sp-top">Visit</a></li>
-            </ul>
-          </details>
+          <button class="menu" type="button" popovertarget="fn-sheet-small">
+            <i></i>Menu
+          </button>
+          <ul class="sheet" id="fn-sheet-small" popover>
+            <li>
+              <a class="lk" href="#sp-top" aria-current="page">Home</a>
+            </li>
+            <li><a class="lk" href="#sp-top">Shop</a></li>
+            <li><a class="lk" href="#sp-top">Blog</a></li>
+            <li><a class="lk" href="#sp-top">About</a></li>
+            <li><a class="lk cta" href="#sp-top">Visit</a></li>
+          </ul>
         </nav>
         <div class="page">
           <div class="hero">
@@ -727,11 +728,8 @@
     background: #cfcfcf;
   }
 
-  /* The Menu button: a disclosure of the links, for a narrow screen */
-  .sp .fn .menu {
-    display: none;
-  }
-  .sp .fn .menu summary,
+  /* The Menu button: it opens the links as a panel, for a narrow screen */
+  .sp .fn .menu,
   .sp .fn .mbtn {
     display: inline-flex;
     align-items: center;
@@ -739,31 +737,32 @@
     min-width: 44px;
     min-height: 44px;
     padding: 0 16px 0 14px;
+    border: 0;
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.12);
     color: #f5f5f5;
+    font-family: inherit;
     font-size: 0.9375rem;
     font-weight: 500;
-    list-style: none;
     cursor: pointer;
   }
-  .sp .fn .menu summary::-webkit-details-marker {
+  .sp .fn .menu {
     display: none;
   }
   @media (hover: hover) {
-    .sp .fn .menu summary:hover {
+    .sp .fn .menu:hover {
       background: rgba(255, 255, 255, 0.2);
     }
   }
-  .sp .fn .menu summary i,
+  .sp .fn .menu i,
   .sp .fn .mbtn i {
     position: relative;
     flex: none;
     width: 16px;
     height: 12px;
   }
-  .sp .fn .menu summary i::before,
-  .sp .fn .menu summary i::after,
+  .sp .fn .menu i::before,
+  .sp .fn .menu i::after,
   .sp .fn .mbtn i::before,
   .sp .fn .mbtn i::after {
     content: '';
@@ -774,24 +773,24 @@
     border-radius: 1px;
     background: currentColor;
   }
-  .sp .fn .menu summary i::before,
+  .sp .fn .menu i::before,
   .sp .fn .mbtn i::before {
     top: 2px;
   }
-  .sp .fn .menu summary i::after,
+  .sp .fn .menu i::after,
   .sp .fn .mbtn i::after {
     bottom: 2px;
   }
   /* Each bar moves 3 px to the middle (to where top: 5px and bottom: 5px would put it) and turns */
-  .sp .fn .menu[open] summary i::before,
+  .sp .fn:has(> .sheet:popover-open) > .menu i::before,
   .sp .fn .mbtn.open i::before {
     transform: translateY(3px) rotate(45deg);
   }
-  .sp .fn .menu[open] summary i::after,
+  .sp .fn:has(> .sheet:popover-open) > .menu i::after,
   .sp .fn .mbtn.open i::after {
     transform: translateY(-3px) rotate(-45deg);
   }
-  .sp .fn .menu::details-content,
+  /* The picture's panel hangs 8px under its bar, as wide as the bar, where the live panel opens */
   .sp .fn.mini .sheet {
     position: absolute;
     top: calc(100% + 8px);
@@ -799,9 +798,13 @@
     left: 0;
     z-index: 4;
   }
-  .sp .fn .sheet {
+  .sp .fn .sheet:not([popover]),
+  .sp .fn .sheet:popover-open {
     display: grid;
+  }
+  .sp .fn .sheet {
     gap: 2px;
+    margin: 0;
     padding: 10px;
     border: 1px solid var(--bar-edge);
     border-radius: 10px;
@@ -837,6 +840,65 @@
   .sp .fn.mini .sheet {
     justify-items: stretch;
   }
+  /* The live panel is a popover (#559): Menu opens it, and Escape, a press outside it or Menu again closes it, with no
+     script of its own. It hangs 8px under the bar that holds Menu, as wide as the bar, inside the window (DESIGN.md, "A
+     static specimen's popover stands at the control that opened it"); where the browser cannot place a box by the bar,
+     it stands in the middle of the window. It fades in and out where it stands, as one box, so that no line of it is
+     drawn past its border while it moves. */
+  .sp .fn > .sheet[popover] {
+    position: fixed;
+    inset: 0;
+    width: min(20rem, calc(100vw - 32px));
+    max-height: calc(100dvh - 16px);
+    margin: auto;
+    overflow: auto;
+    color: #f5f5f5;
+    list-style: none;
+    opacity: 1;
+  }
+  .sp .fn > .sheet[popover]:not(:popover-open) {
+    opacity: 0;
+  }
+  @starting-style {
+    .sp .fn > .sheet[popover]:popover-open {
+      opacity: 0;
+    }
+  }
+  /* Where the window holds the whole panel on neither side of the bar (a short window with the bar in its middle), it
+     stands on the side with room, shorter, and scrolls inside itself */
+  @position-try --fn-sheet-short-below {
+    position-area: bottom;
+    max-height: calc(100% - 16px);
+    min-height: 9rem;
+    margin: 8px 0;
+  }
+  @position-try --fn-sheet-short-above {
+    position-area: top;
+    max-height: calc(100% - 16px);
+    min-height: 9rem;
+    margin: 8px 0;
+  }
+  @supports (anchor-name: --fn-bar) {
+    .sp .stage:not(.small) > .fn {
+      anchor-name: --fn-bar;
+    }
+    .sp .stage.small > .fn {
+      anchor-name: --fn-bar-small;
+    }
+    .sp .fn > .sheet[popover] {
+      position-anchor: --fn-bar;
+      position-area: bottom;
+      position-try-fallbacks:
+        flip-block, --fn-sheet-short-below, --fn-sheet-short-above;
+      justify-self: anchor-center;
+      inset: auto;
+      width: anchor-size(width);
+      margin: 8px 0;
+    }
+    .sp .stage.small > .fn > .sheet[popover] {
+      position-anchor: --fn-bar-small;
+    }
+  }
 
   /* Below 30rem of width the links fold into the Menu button */
   @container fnbox (max-width: 30rem) {
@@ -849,7 +911,7 @@
       display: none;
     }
     .sp .fn .menu {
-      display: block;
+      display: inline-flex;
     }
   }
 
@@ -861,35 +923,30 @@
         border-color 150ms ease-out;
     }
     .sp .fn .lk,
-    .sp .fn .menu summary {
+    .sp .fn .menu {
       transition:
         filter 150ms ease-out,
         background-color 150ms ease-out,
         color 150ms ease-out;
     }
-    .sp .fn .menu summary i::before,
-    .sp .fn .menu summary i::after {
+    .sp .fn .menu i::before,
+    .sp .fn .menu i::after {
       transition: transform 200ms ease-out;
     }
-    .sp .fn .menu[open] .sheet {
-      animation: fn-sheet-in 0.18s ease-out;
+    /* The panel fades in where it stands over 150ms, and fades out the same way */
+    .sp .fn > .sheet[popover] {
+      transition:
+        opacity 150ms ease-out,
+        translate 0.18s ease,
+        display 150ms allow-discrete,
+        overlay 150ms allow-discrete;
     }
-    @keyframes fn-sheet-in {
-      from {
-        opacity: 0;
-        transform: translateY(-6px) scale(0.98);
-      }
-    }
-    .sp .stage .fn > :not(.menu),
-    .sp .stage .fn .menu > summary {
+    .sp .stage .fn > :not(.sheet) {
       transition:
         translate 0.18s ease,
         filter 150ms ease-out,
         background-color 150ms ease-out,
         color 150ms ease-out;
-    }
-    .sp .stage .fn .sheet {
-      transition: translate 0.18s ease;
     }
     .sp .stage .fn::before {
       transition: scale 0.18s ease;
@@ -906,8 +963,7 @@
    * Once the page has moved under the bar it is stuck to the top: the bar tightens, darkens and casts a deeper shadow.
    * It tightens by 6 px (its 56 px height to 50) without a layout: its two layers scale from the top edge (the corner
    * radius is 25 px across and 28 px down, which the scale makes a circle of 25 px) and its links move 3 px up, to the
-   * middle of the layers. The Menu's panel hangs from the bar's full height, so it moves 6 px up. The Menu itself stays
-   * where it is: a transform would make it the box that its panel is placed in.
+   * middle of the layers. The Menu's panel hangs from the bar's full height, so it moves 6 px up.
    */
   .sp .stage .fn {
     container-type: scroll-state;
@@ -917,8 +973,7 @@
     transform-origin: 50% 0;
   }
   @container scroll-state(stuck: top) {
-    .sp .stage .fn > :not(.menu),
-    .sp .stage .fn .menu > summary {
+    .sp .stage .fn > :not(.sheet) {
       translate: 0 -3px;
     }
     .sp .stage .fn .sheet {
@@ -970,7 +1025,7 @@
   }
 
   .sp a.brand:active:not(:disabled, [aria-disabled='true']),
-  .sp details.menu summary:active:not(:disabled, [aria-disabled='true']) {
+  .sp button.menu:active:not(:disabled, [aria-disabled='true']) {
     filter: brightness(0.82);
   }
 
@@ -1007,36 +1062,6 @@
         border-color 150ms ease-out,
         box-shadow 150ms ease-out,
         color 150ms ease-out;
-    }
-  }
-
-  /* Fold (DESIGN.md, "Motion and place in a specimen"): a <details> folds on a grid track over 200ms, one step under reduce, with room for focus rings once it stands open.
-     While it moves, its body is clipped at the foot of the box, so that no line of it is drawn outside the box. */
-  details::details-content {
-    display: grid;
-    grid-template-rows: minmax(0, 0fr);
-    overflow: clip;
-  }
-  details[open]::details-content {
-    grid-template-rows: minmax(0, 1fr);
-    overflow: visible;
-  }
-  details > :not(summary) {
-    min-height: 0;
-    overflow: clip;
-    overflow-clip-margin: 6px;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    details::details-content {
-      transition:
-        grid-template-rows 200ms ease-out,
-        content-visibility 200ms allow-discrete;
-    }
-    details[open]::details-content {
-      transition:
-        grid-template-rows 200ms ease-out,
-        content-visibility 200ms allow-discrete,
-        overflow 200ms step-end allow-discrete;
     }
   }
 </style>

@@ -1,6 +1,10 @@
 import { readdirSync, readFileSync } from 'node:fs'
 
 import { Window } from 'happy-dom'
+import type {
+  Document as ParsedDocument,
+  Element as ParsedElement,
+} from 'happy-dom'
 import { afterAll, expect, test } from 'vitest'
 
 import { projectFiles } from './git-files.ts'
@@ -1109,8 +1113,9 @@ test('every static specimen whose <details> folds on a grid track folds it to no
   )
 
   // Assert
-  // A scan that read no fold would pass on nothing: 39 specimens fold a <details> on 2026-12-10
-  expect(folds.length).toBeGreaterThanOrEqual(39)
+  // A scan that read no fold would pass on nothing: 32 specimens fold a <details> on 2026-12-11, once #559 took seven
+  // popups out of their <details> and their folds with them
+  expect(folds.length).toBeGreaterThanOrEqual(32)
   expect(found).toEqual([])
 })
 
@@ -1381,9 +1386,9 @@ function selectorsOf(list: string): string[] {
  * ```
  */
 function elementsStyledBy(
-  document: Document,
+  document: ParsedDocument,
   selector: string,
-): { readonly elements: readonly Element[]; readonly content: boolean } {
+): { readonly elements: readonly ParsedElement[]; readonly content: boolean } {
   const content = selector.endsWith(DETAILS_CONTENT)
   const atRest = selector
     .slice(0, content ? -DETAILS_CONTENT.length : undefined)

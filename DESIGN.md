@@ -3200,9 +3200,49 @@ has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-whi
   WebKit and in the entry page's stage; `tests/site/hud-panel.spec.ts` opens the HUD panel's three with the bar at the
   window's foot, in its middle and at its top, on the specimen pages and in the stage, at 342, 390, 768 and 1280px, and
   wants the surface inside the window and off the bar, no control in its place, and the button in the stage's first
-  view on arrival. A `<details>` whose own body
-  floats over the page (`position: absolute`) is the same fault, which the read does not yet catch: seven pages still
-  hold one (#559).
+  view on arrival. A `<details>` whose own body floats over the page (`position: absolute` or `fixed` on its
+  `::details-content` or on a child of it other than its `<summary>`) is the same fault (#559): the breadcrumbs' hidden
+  levels, the chat launcher's panel, the floating action button's speed dial, the floating navbar's and the hero's menu
+  sheets, the landing page's menu and the path bar's menus were such bodies, and the navigation bar's More and Menu
+  panels were `<details>` whose Escape the specimen said "needs script"; each is a popover now. A state that arrived open
+  (the speed dial, the navigation bar's dropdown) cannot open a popover with no script: its cell draws the open state as
+  a picture (`inert`, `aria-hidden`), and a cell of its own holds the live control, closed on arrival, as the popover's
+  Closed and Open cells do. Proof: `specimen-rules.test.ts` reads every static specimen for a live `<details>` whose
+  body floats (`detailsWhoseBodyFloats`, proved on the breadcrumbs' and the speed dial's markup of before #559).
+- **A static specimen's popover stands at the control that opened it** (issue #658). The browser puts a popover in the
+  middle of the window (`inset: 0; margin: auto`), and a specimen's own `.sp * { margin: 0 }` sends it to the window's
+  top left corner: the popover's Notify team bubble stood in the middle of the window, over the Open cell's picture of
+  itself; the multi-select list stood over its own field and its chips; keyboard accessibility's Filters panel stood at
+  0,0 over the page's title; the sidebar layout's phone menu stood in the middle of the window, far above Menu
+  (`pr607-dr-101`, `pr607-mi-102`, `pr607-mi-104`, `pr607-vl-102`, `pr607-vl-103`, `pr607-wd-101`). A popover is
+  placed by the button that opens it with CSS anchor positioning, as the HUD panel's surfaces are placed: the button
+  takes an `anchor-name` (one name for each button, or an `anchor-scope` around a button that repeats), the popover a
+  `position-anchor`, a `position-area` on the side it opens to (`bottom span-right` under a button from its left edge,
+  `top span-left` above a button in a corner), `position-try-fallbacks` that flip it to the other side or the other
+  edge where the window has no room, `inset: auto` and a margin of 8px at most, so that it touches its button or stands
+  within 8px of it, and never over it. A popover that belongs to the bar or box that holds its button (the floating
+  navbar's sheet, the navigation bar's phone menu) is placed by that box, as wide as it (`anchor-size(width)`). The place
+  stands inside `@supports (anchor-name: …)`: a browser without anchor positioning shows the popover in the middle of
+  the window (`position: fixed; inset: 0; margin: auto` and a `max-height` of the window), never at its corner. A
+  dialog (`role="dialog"` or `"alertdialog"`: the save panel's Replace? alert) is a view of its own over the window and
+  stands in its middle. A popover opens and closes where it stands, as one box: it fades in over 150ms and out the
+  same way, with `display` and `overlay` held to the end of a close (`allow-discrete`), under `no-preference` only, and
+  neither clips nor moves, so that no line of it is drawn past its border and nothing of it stands further from its
+  button than it rests (the `<details>` folds clipped the floating navbar's sheet across its own border and showed the
+  chat launcher's heading as a bar 40px above its tile: `pr602-mi-101`, `pr602-vl-102`). A scale or a rise from the
+  corner at the button was tried and left out: CSS cannot tell a `transform-origin` which side a fallback flipped the
+  popover to, so a menu flipped above its button grew from its far edge. A sheet that
+  opens over words is solid: the hero's glass Menu sheet, whose blur did not take, let the headline under it read
+  through Extensions and Pro (`pr602-mi-102`). Proof: `tests/site/static-popovers.spec.ts` finds every live button of
+  a static specimen page that opens an `auto` popover, from the specimens' files and the build and from no list kept by
+  hand, presses it with the button at the window's top, middle and foot in windows of 342, 390, 768 and 1280px and in
+  the entry page's stage at 390 and 1280px, in Chromium, Firefox and WebKit, and wants each popover that draws a box
+  inside the window, touching its button (or the box it is placed by) or within 8px of it and never over it, and
+  Escape, from the button and from the first control inside it, to close it with the focus on its button and the reader
+  still in the specimen; it reads each popover's box at five moments of its open and its close, on its own transitions'
+  timeline, and wants it on its own side of the button, no further from it than it rests and inside its own far edges;
+  it also wants the popover specimen's live bubble inside its Closed cell and never over the Open cell, and the hero's
+  sheet solid.
 - **A box that only clips uses `overflow: clip`, never `overflow: hidden`** (issue #373). `overflow: hidden` makes a
   programmatic scroll container that silently scrolls out of shape when Tab focuses a control near an edge beside a
   decorative child that reaches past the box (a phone frame's glow, a banner's background sheets, a hero's wash, a

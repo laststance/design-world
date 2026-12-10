@@ -424,6 +424,13 @@
     .sp .drawer-btn::after {
       transition: transform 150ms ease-out;
     }
+    /* The menu fades in where it stands over 150ms, and fades out the same way */
+    .sp .drawer-panel[popover] {
+      transition:
+        opacity 150ms ease-out,
+        display 150ms allow-discrete,
+        overlay 150ms allow-discrete;
+    }
   }
   .sp .drawer-btn:focus-visible,
   .sp .drawer-item:focus-visible,
@@ -431,12 +438,16 @@
     outline: 2px solid #ffffff;
     outline-offset: 2px;
   }
-  .sp .drawer-panel[popover]:not(:popover-open) {
-    display: none;
-  }
+  /* The phone's menu is a popover (#658): Menu opens it, and a pick, Escape, a press outside it or Menu again closes
+     it, with no script of its own. It stands under Menu, from its left edge, inside the window (DESIGN.md, "A static
+     specimen's popover stands at the control that opened it"); where the browser cannot place a box by Menu, it stands
+     in the middle of the window. It fades in and out where it stands, as one box, so that no line of it is drawn past
+     its border while it moves. */
   .sp .drawer-panel[popover] {
+    position: fixed;
+    inset: 0;
     width: min(18rem, calc(100vw - 32px));
-    max-height: calc(100dvh - 32px);
+    max-height: calc(100dvh - 16px);
     margin: auto;
     padding: 8px;
     overflow: auto;
@@ -445,9 +456,31 @@
     background: #141414;
     color: #f5f5f5;
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+    opacity: 1;
   }
-  .sp .drawer-panel[popover]::backdrop {
-    background: rgba(0, 0, 0, 0.55);
+  .sp .drawer-panel[popover]:not(:popover-open) {
+    display: none;
+    opacity: 0;
+  }
+  @starting-style {
+    .sp .drawer-panel[popover]:popover-open {
+      opacity: 0;
+    }
+  }
+  @supports (anchor-name: --sb-menu) {
+    .sp .drawer-btn {
+      anchor-name: --sb-menu;
+    }
+    .sp .drawer-panel[popover] {
+      position-anchor: --sb-menu;
+      position-area: bottom span-right;
+      position-try-fallbacks:
+        flip-block,
+        flip-inline,
+        flip-block flip-inline;
+      inset: auto;
+      margin: 4px 0;
+    }
   }
   .sp .drawer ul {
     display: grid;

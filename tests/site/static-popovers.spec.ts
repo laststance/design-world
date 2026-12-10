@@ -216,9 +216,9 @@ interface Box {
   readonly left: number
 }
 
-/** Where an open popover stands, read in its own document: its box, the box it belongs to, and its window. */
-interface PlaceOfPopover {
-  /** The popover's box. */
+/** A popover read in its own document: where it stands now, the box it must stand at, and its window. */
+interface PopoverInDocument {
+  /** The popover's box now. */
   readonly open: Box
   /** The box it must stand at: its button, or the bar that holds the button when the popover is placed by that bar. */
   readonly at: Box
@@ -228,25 +228,36 @@ interface PlaceOfPopover {
   readonly isDialog: boolean
   readonly windowWidth: number
   readonly windowHeight: number
+  /** Where asked: the button pressed twice, and the popover's box at each moment of the open and the close that follow. */
+  readonly film: {
+    readonly rest: Box
+    readonly opening: readonly Box[]
+    readonly closing: readonly Box[]
+  } | null
 }
 
 /**
- * Reads where an open popover stands, in its own document. The box it must stand at is its button, or the element that
- * holds the button and that the popover is placed by (its `position-anchor` names that element's `anchor-name`: the HUD
- * panel's surfaces stand on the bar that holds Settings).
+ * Reads a popover in its own document. The box it must stand at is its button, or the element that holds the button and
+ * that the popover is placed by (its `position-anchor` names that element's `anchor-name`: the floating navbar's sheet
+ * hangs from the bar that holds Menu). Where moments are asked for, it also presses the button to open the popover and
+ * again to close it: each press shows or hides it in the same task, and the transitions that start are paused at once,
+ * set to each moment (a share of each transition's own length), read, then finished.
  *
  * Runs inside the page, so it closes over nothing outside itself.
  *
- * @param button - The button that opened the popover.
- * @param targetId - The popover's id.
- * @returns Its place.
+ * @param button - The button that opens the popover.
+ * @param input - The popover's id, and the moments of its open and close to read (none to read where it stands now).
+ * @returns The popover as its document draws it.
  * @throws When the document holds no element of that id.
  */
-function placeInDocument(button: Element, targetId: string): PlaceOfPopover {
-  const popover = button.ownerDocument.getElementById(targetId)
+function readInDocument(
+  button: Element,
+  input: { readonly targetId: string; readonly moments: readonly number[] },
+): PopoverInDocument {
+  const popover = button.ownerDocument.getElementById(input.targetId)
   // A button whose popover is gone opened nothing to read
   if (popover === null) {
-    throw new Error(`No popover #${targetId}`)
+    throw new Error(`No popover #${input.targetId}`)
   }
   const anchorName = getComputedStyle(popover)
     .getPropertyValue('position-anchor')
@@ -272,6 +283,37 @@ function placeInDocument(button: Element, targetId: string): PlaceOfPopover {
     const { top, right, bottom, left } = element.getBoundingClientRect()
     return { top, right, bottom, left }
   }
+  const filmOfTransitions = (): Box[] => {
+    const transitions = popover
+      .getAnimations()
+      .filter((animation) => animation instanceof CSSTransition)
+    // Each transition stands still from the moment it starts
+    for (const transition of transitions) {
+      transition.pause()
+    }
+    const boxes = input.moments.map((moment) => {
+      // Each transition is set to the same share of its own length
+      for (const transition of transitions) {
+        const end = Number(transition.effect?.getComputedTiming().endTime ?? 0)
+        transition.currentTime = end * moment
+      }
+      return boxOf(popover)
+    })
+    // The page goes on as it would have
+    for (const transition of transitions) {
+      transition.finish()
+    }
+    return boxes
+  }
+  let film: PopoverInDocument['film'] = null
+  // Only a reader that asks for moments presses the button
+  if (input.moments.length > 0 && button instanceof HTMLElement) {
+    button.click()
+    const opening = filmOfTransitions()
+    const rest = boxOf(popover)
+    button.click()
+    film = { rest, opening, closing: filmOfTransitions() }
+  }
   return {
     open: boxOf(popover),
     at: boxOf(at),
@@ -284,6 +326,7 @@ function placeInDocument(button: Element, targetId: string): PlaceOfPopover {
     ),
     windowWidth: window.innerWidth,
     windowHeight: window.innerHeight,
+    film,
   }
 }
 
@@ -301,7 +344,7 @@ async function faultsOfPlace(
   targetId: string,
 ): Promise<string[]> {
   const { open, at, atName, isDialog, windowWidth, windowHeight } =
-    await opener.evaluate(placeInDocument, targetId)
+    await opener.evaluate(readInDocument, { targetId, moments: [] })
   const across = Math.max(0, open.left - at.right, at.left - open.right)
   const down = Math.max(0, open.top - at.bottom, at.top - open.bottom)
   const gap = Math.hypot(across, down)
@@ -317,7 +360,7 @@ async function faultsOfPlace(
     )
   }
   // A popup that stands away from its button reads as no part of it
-  if (!isDialog && gap > MOST_GAP_PX) {
+  if (!isDialog && gap > MOST_GAP_PX + ROUNDING_PX) {
     faults.push(`stands ${String(Math.round(gap))} px from ${atName}`)
   }
   // A popover that reaches past an edge of the window cannot be read whole
@@ -464,12 +507,20 @@ async function pressAndMeasure(
 
 const POPOVER_PAGES = staticPopoverPages()
 
-test('the static specimen pages with a popover are found from the specimens and the build', () => {
+test('the static specimen pages with a popover are found from the specimens and the build, the seven popups of #559, the navigation bar and the four popovers of #658 among them', () => {
   // Arrange
   const variants = POPOVER_PAGES.map(({ variant }) => variant)
 
   // Act
   const found = [
+    'breadcrumbs--states',
+    'chat-launcher--labelled-tile-launcher',
+    'floating-action-button--states',
+    'floating-navbar--pill-over-page',
+    'hero--platform-download',
+    'landing-page--phone',
+    'path-bar--finder-window',
+    'navigation-bar--states',
     'popover--states',
     'multi-select--states',
     'keyboard-accessibility--states',
@@ -477,8 +528,16 @@ test('the static specimen pages with a popover are found from the specimens and 
   ].filter((variant) => variants.includes(variant))
 
   // Assert
-  // A scan that found nothing, or missed the four popovers of #658, would pass on nothing
+  // A scan that found nothing, or missed one of the popovers the two issues name, would pass on nothing
   expect(found).toEqual([
+    'breadcrumbs--states',
+    'chat-launcher--labelled-tile-launcher',
+    'floating-action-button--states',
+    'floating-navbar--pill-over-page',
+    'hero--platform-download',
+    'landing-page--phone',
+    'path-bar--finder-window',
+    'navigation-bar--states',
     'popover--states',
     'multi-select--states',
     'keyboard-accessibility--states',
@@ -486,8 +545,61 @@ test('the static specimen pages with a popover are found from the specimens and 
   ])
 })
 
+// One test for each width: the popover specimen's own live bubble and the picture of it beside it
+for (const width of WIDTHS) {
+  test(`at ${String(width)} px the popover specimen's live bubble opens in the Closed cell, over the place that says it opens there, and never over the Open cell's picture of it (#658)`, async ({
+    page,
+  }) => {
+    // Arrange
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.setViewportSize({ width, height: WINDOW_HEIGHT })
+    await page.goto('/specimens/popover--states')
+    await expect(page.locator('html')).toHaveAttribute(
+      'data-specimen-ready',
+      '',
+    )
+    const trigger = page.locator('.pop > [popovertarget="pop-closed"]')
+    const bubble = page.locator('#pop-closed')
+    await scrollButtonTo(trigger, 'middle')
+
+    // Act
+    await focusInPlace(trigger)
+    await page.keyboard.press('Enter')
+    await expect.poll(async () => isOpen(bubble)).toBe(true)
+    await settled(bubble)
+    const sharedWith = await bubble.evaluate((element) => {
+      const box = element.getBoundingClientRect()
+      const [closed, open] = [
+        ...element.ownerDocument.querySelectorAll('.cell'),
+      ].map((cell) => cell.getBoundingClientRect())
+      const overlap = (cell: DOMRect | undefined): number =>
+        cell === undefined
+          ? -1
+          : Math.max(
+              0,
+              Math.min(box.right, cell.right) - Math.max(box.left, cell.left),
+            ) *
+            Math.max(
+              0,
+              Math.min(box.bottom, cell.bottom) - Math.max(box.top, cell.top),
+            )
+      return {
+        closedCell: Math.round(overlap(closed)),
+        openCell: Math.round(overlap(open)),
+        area: Math.round(box.width * box.height),
+      }
+    })
+
+    // Assert
+    await expect(page.locator('.gh')).toBeHidden()
+    expect(sharedWith.openCell).toBe(0)
+    expect(sharedWith.closedCell).toBe(sharedWith.area)
+  })
+}
+
 // One test for each page and width
 for (const { variant } of POPOVER_PAGES) {
+  // Each width of window a popover must hold in
   for (const width of WIDTHS) {
     test(`on its own page at ${String(width)} px, every popover of ${variant} opens at its button and inside the window with its button at the window's top, middle and foot, and Escape closes it with the focus on its button (#559, #658)`, async ({
       page,
@@ -527,6 +639,7 @@ for (const { variant } of POPOVER_PAGES) {
 
 // One test for each page and width of the stage: a phone's, whose stage lays the specimen out at 342 px, and a laptop's
 for (const { variant, entryAddress } of POPOVER_PAGES) {
+  // A phone's window and a laptop's
   for (const width of [390, 1280]) {
     test(`in the entry page's stage at ${String(width)} px, every popover of ${variant} opens at its button and inside the stage's window, and Escape closes it with the focus on its button and the reader still in the specimen (#559, #658)`, async ({
       page,
@@ -571,3 +684,125 @@ for (const { variant, entryAddress } of POPOVER_PAGES) {
     })
   }
 }
+
+/** The moments of an open or a close at which a popover's box is read, as shares of each of its transitions. */
+const MOTION_MOMENTS = [0, 0.25, 0.5, 0.75, 1] as const
+
+/**
+ * Says how a popover's box moves at the moments of its open and its close against the box it rests in and its button:
+ * it comes from its button and goes back to it when it stays on its own side of the button, stands no further from the
+ * button than it rests, and never reaches past the far edges of the box it rests in.
+ *
+ * @param button - The box the popover must stand at: its button, or the box that holds the button and places it.
+ * @param film - The popover's box at the moments of its open and its close, and the box it rests in.
+ * @returns One line for each moment that breaks it, empty when none does.
+ */
+function faultsOfMotion(
+  button: Box,
+  film: NonNullable<PopoverInDocument['film']>,
+): string[] {
+  const { rest } = film
+  const isBelow = rest.top >= button.bottom - ROUNDING_PX
+  const isAbove = rest.bottom <= button.top + ROUNDING_PX
+  return [
+    ...film.opening.map((box, index) => ({
+      box,
+      moment: `open ${String(MOTION_MOMENTS[index])}`,
+    })),
+    ...film.closing.map((box, index) => ({
+      box,
+      moment: `close ${String(MOTION_MOMENTS[index])}`,
+    })),
+  ].flatMap(({ box, moment }) => {
+    // A popover that has closed draws no box, and is nowhere to judge
+    if (box.right - box.left < 1 || box.bottom - box.top < 1) {
+      return []
+    }
+    const pastFarEdge = isBelow
+      ? box.bottom > rest.bottom + 1
+      : isAbove
+        ? box.top < rest.top - 1
+        : false
+    const awayFromButton = isBelow
+      ? box.top > rest.top + 1
+      : isAbove
+        ? box.bottom < rest.bottom - 1
+        : false
+    const overButton = isBelow
+      ? box.top < button.bottom - 1
+      : isAbove
+        ? box.bottom > button.top + 1
+        : false
+    const pastSides = box.left < rest.left - 1 || box.right > rest.right + 1
+    const faults = [
+      pastFarEdge ? 'reaches past its far edge' : '',
+      awayFromButton ? 'stands further from its button than it rests' : '',
+      overButton ? 'lies over its button' : '',
+      pastSides ? 'reaches past its sides' : '',
+    ].filter((fault) => fault !== '')
+    return faults.map(
+      (fault) =>
+        `${moment}: ${fault} (${String(Math.round(box.left))},${String(Math.round(box.top))} to ${String(Math.round(box.right))},${String(Math.round(box.bottom))}, at rest ${String(Math.round(rest.left))},${String(Math.round(rest.top))} to ${String(Math.round(rest.right))},${String(Math.round(rest.bottom))})`,
+    )
+  })
+}
+
+// One test for each page and width: the motion of every popover, with its button at the window's middle
+for (const { variant } of POPOVER_PAGES) {
+  // A phone's window and a laptop's
+  for (const width of [390, 1280]) {
+    test(`at ${String(width)} px every popover of ${variant} opens from its button and closes back to it as one box: at each moment it stands on its own side of the button, no further from it than it rests, and inside its own far edges (#559)`, async ({
+      page,
+    }) => {
+      // Arrange
+      await page.emulateMedia({ reducedMotion: 'no-preference' })
+      await page.setViewportSize({ width, height: WINDOW_HEIGHT })
+      await page.goto(`/specimens/${variant}`)
+      await expect(page.locator('html')).toHaveAttribute(
+        'data-specimen-ready',
+        '',
+      )
+      const openers = await page.evaluate(openersInDocument)
+      const faults: string[] = []
+
+      // Act
+      for (const opener of openers) {
+        const button = page.locator('[popovertarget]').nth(opener.index)
+        await scrollButtonTo(button, 'middle')
+        const { at, film } = await button.evaluate(readInDocument, {
+          targetId: opener.target,
+          moments: MOTION_MOMENTS,
+        })
+        // A popover that draws no box has no motion to read
+        if (film !== null && film.rest.right > film.rest.left) {
+          faults.push(
+            ...faultsOfMotion(at, film).map(
+              (fault) => `"${opener.name}" (#${opener.target}): ${fault}`,
+            ),
+          )
+        }
+      }
+
+      // Assert
+      expect(faults).toEqual([])
+    })
+  }
+}
+
+test("the hero's phone Menu sheet is solid, so that the headline under it never reads through its links (#559, pr602-mi-102)", async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 390, height: WINDOW_HEIGHT })
+  await page.goto('/specimens/hero--platform-download')
+  await expect(page.locator('html')).toHaveAttribute('data-specimen-ready', '')
+  const sheet = page.locator('#hp-sheet')
+
+  // Act
+  await page.getByRole('button', { name: 'Menu' }).click()
+
+  // Assert
+  await expect(sheet).toBeVisible()
+  await expect(sheet).toHaveCSS('background-color', 'rgb(24, 24, 28)')
+  await expect(sheet).toHaveCSS('opacity', '1')
+})
