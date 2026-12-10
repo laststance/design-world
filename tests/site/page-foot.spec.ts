@@ -245,6 +245,8 @@ test('on a pick, "In the Atlas" has one rule under its heading, where a second 2
   // Arrange
   await page.setViewportSize({ width: 1280, height: 900 })
   await page.goto('/galleries/picks/command-palettes')
+  // The heading and the rows rise into place one after the other as the page arrives, so they are read at rest (#715)
+  await waitForArrivalToEnd(page)
 
   // Act
   const rules = await page.evaluate(() => {
