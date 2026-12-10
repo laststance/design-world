@@ -1152,7 +1152,8 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   whole at 390, 768 and 1280px but broken in the stage's 342px). The read covers every text, a name in code and a cell of a
   table as well as a control or a link, and the text inside each folded disclosure once it is open. A token of more than 24
   characters, a word broken at a hyphen, a word the browser hyphenates (`hyphens: auto`, which marks the break) and Hangul,
-  kana and han (a line breaks between their letters) are no fault; a box whose subject is where a word breaks says so
+  kana and han (a line breaks between their letters) are no fault in a sentence (a token of code is held whole whatever
+  its length and its hyphens: the next rule); a box whose subject is where a word breaks says so
   (`data-breaks-words="<why>"` on it or on the box that holds it: the `break-all` box of `word-break`). A slash is no
   place to break a short name: Firefox breaks a path after its `/` where Chromium and WebKit do not, so a path of 24
   characters or fewer in a line of text stands whole (`span.whole`, the `code.whole` pattern below; the code blocks'
@@ -1162,6 +1163,27 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   cannot hold its longest word stands its rows as a stack, and a card too narrow for a name and its tier side by side puts
   the tier under the name by its own width (a container query: the token tree). Proof: `tests/site/specimen-fit.spec.ts`
   (`readBrokenWords`), proved on pages that are wrong in one way each.
+- **A code token stays whole on its line** (the visual reviews after the audit of version 1, `pr555-dr-101`,
+  `pr555-vl-102` and `pr548-vl-101`, #583: the job log's "checks/" over "slots.spec.ts:22:3" in Firefox and
+  "checks/slots.spec.ts:2" over "2:3" in the stage's 342px, the Wrapped state's "--" over "include-paid", the query line's
+  help "-" over "word" and "min-" over "shares:3"). A token of code is a run of characters with no space in a `code`, a
+  `pre`, a `kbd`, a `samp` or a text set in a fixed-width face (a log's lines): a path with its line number, a flag, an
+  operator of a query, a value. A reader types or copies it whole, so a line breaks between tokens and never inside one:
+  not after a slash (Firefox breaks there, Chromium and WebKit do not), not after a hyphen or a flag's two dashes (every
+  engine breaks there before a letter), not in the middle of a number. Unlike a word of a sentence, a token has no length
+  under which it may break and no hyphen at which it may. A token that holds a slash or a hyphen is marked whole:
+  `span.whole` (`white-space: nowrap`, an inline box with no box of its own, in a log's line and inside `pre-wrap` code
+  alike), or a `code` with `whitespace-nowrap` in a sentence, its line height under its line's (`HINT_CODE_CLASS` of the
+  property filter: 13px Geist Mono, `leading-none`, in a 16px line). In a line that is a flex box (a log's `.tx`) the
+  words and their tokens stand in one span, or each token would be a flex item of its own. The box gives its lines the
+  room for its longest token at 342px, the stage's width: below 40rem the job log's number column is 3.5rem and its lines
+  end 12px short, so that a 25-character reference (195px) has a line of 203px, where it had 179px with a touch screen
+  and broke. A token that no line can hold at 342px (a long address) goes in a box that scrolls, or in a box that says its
+  subject is where a word breaks (`data-breaks-words`). Proof: `tests/site/code-tokens.spec.ts` (`readBrokenCodeTokens`
+  in `tests/site/specimen-fit.ts`, which gives each broken token's width and its line's) opens the three specimens at
+  342 and 390px in a phone's window and at 342, 390, 768 and 1280px in a desktop's, in Chromium, Firefox and WebKit, and
+  is proved on a page that is wrong in one way each. The read stands on those three pages alone until the specimens it finds on the
+  others are mended (#592).
 - **A name of several words keeps them on one line** (the review of round 3: "CSS Color" over "4 method" in the colour
   gamut's mapped chip). A name whose words mean nothing apart, a standard and its level above all ("CSS Color 4"), joins
   them with no-break spaces (`&nbsp;`), in every sentence of the specimen that holds it, so that the line breaks before
