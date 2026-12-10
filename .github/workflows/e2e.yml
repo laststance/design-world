@@ -66,14 +66,21 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
-  # The suite in the Chromium project (Chrome), in jobs of under ten minutes, all at once: the only project a push to
-  # main or a pull request runs. At 570 pages and 7 jobs a job took 10 to 11 minutes; 12 jobs brought it to about 8,
-  # until the entries of batches 8 to 11 came: a run of 6,784 tests in 12 jobs took 11.8 to 16.0 minutes a job (about 3
-  # minutes of set-up and 1.2 seconds a test). The tests grew, and so did the jobs: the Chromium project has 36 today,
-  # and the account runs 20 jobs at a time, so the rest wait for a free runner. The other four projects are the jobs
-  # below, with 36 (Firefox), 40 (WebKit), 32 (iPhone) and 28 (iPad). The tests are dealt out to a project's jobs one
-  # by one (tests/site/shard-reporter.ts), so every job takes about the same time: Playwright's own ranges put the slow
-  # tests, which lie side by side, in a few jobs (issue #45).
+  # The suite in the Chromium project (Chrome), in 36 jobs at once: the only project a push to main or a pull request
+  # runs. Each job runs 2 workers on the runner's 4 cores (E2E_WORKERS below; playwright.config.ts says what was
+  # measured). More workers stretch a test's own time: in three whole runs 4 workers failed six tests on their own time
+  # limits and wall-clock windows, and in one whole run 3 workers failed one of them, the bottom sheet's mouse drag
+  # (#637), while a pull request merges only when every job is green. The step up is measured again in #624 once those
+  # tests hold under load. Since 2026-12-10 the organisation is on GitHub Team, which runs 60 jobs at a time (GitHub
+  # Free ran 20, and 15 of the 36 jobs waited for the first wave: the run took 1,961 s, run 48471533639). A pull
+  # request's 26 other jobs (Build, Search proof, Format, Lint, TypeCheck, 14 unit shards and their merge, 4 fallow
+  # jobs, 2 walk jobs) and these 36 are 62: E2E's build runs first, so the Chromium jobs start beside the quick checks
+  # that are still running, and two of them wait at most for one to end. The jobs install Chromium's headless shell
+  # alone (`--only-shell`): a headless run with no `channel` starts it, and no test opens a window or names a channel.
+  # The other four projects are the jobs below, with 36 (Firefox), 40 (WebKit), 32 (iPhone) and 28 (iPad) jobs of 2
+  # workers (#624). The tests are dealt out to a project's jobs one by one (tests/site/shard-reporter.ts), so every job
+  # takes about the same time: Playwright's own ranges put the slow tests, which lie side by side, in a few jobs (issue
+  # #45).
   e2e:
     name: ${{ matrix.project }} ${{ matrix.shard }}/${{ matrix.total }}
     needs: build
@@ -127,6 +134,9 @@ jobs:
           - { project: chromium, browser: chromium, shard: 36, total: 36 }
     env:
       E2E_SHARD: ${{ matrix.shard }}/${{ matrix.total }}
+      # Two workers on the runner's 4 cores, named here so that a step to more is one line (#637, #624); the jobs of the
+      # other four projects take half the cores, the same 2
+      E2E_WORKERS: '2'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -142,9 +152,11 @@ jobs:
             with:
               name: site-builds
 
-          # Only the browser of the project; --with-deps adds the system libraries it needs on the runner.
+          # Only the browser of the project; --with-deps adds the system libraries it needs on the runner. --only-shell
+          # gives Chromium its headless shell alone, which a headless run with no `channel` starts, without the full
+          # browser of 199 MiB that no test opens; Firefox and WebKit have no shell, and it changes nothing for them.
           - name: Install the browser for Playwright
-            run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
+            run: pnpm exec playwright install --with-deps --only-shell ${{ matrix.browser }}
 
       # The artifact holds no .blume/node_modules: it is a link to the folder of pnpm's store that holds Blume.
       - name: Link the build to its modules
@@ -233,9 +245,11 @@ jobs:
             with:
               name: site-builds
 
-          # Only the browser of the project; --with-deps adds the system libraries it needs on the runner.
+          # Only the browser of the project; --with-deps adds the system libraries it needs on the runner. --only-shell
+          # gives Chromium its headless shell alone, which a headless run with no `channel` starts, without the full
+          # browser of 199 MiB that no test opens; Firefox and WebKit have no shell, and it changes nothing for them.
           - name: Install the browser for Playwright
-            run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
+            run: pnpm exec playwright install --with-deps --only-shell ${{ matrix.browser }}
 
       # The artifact holds no .blume/node_modules: it is a link to the folder of pnpm's store that holds Blume.
       - name: Link the build to its modules
@@ -328,9 +342,11 @@ jobs:
             with:
               name: site-builds
 
-          # Only the browser of the project; --with-deps adds the system libraries it needs on the runner.
+          # Only the browser of the project; --with-deps adds the system libraries it needs on the runner. --only-shell
+          # gives Chromium its headless shell alone, which a headless run with no `channel` starts, without the full
+          # browser of 199 MiB that no test opens; Firefox and WebKit have no shell, and it changes nothing for them.
           - name: Install the browser for Playwright
-            run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
+            run: pnpm exec playwright install --with-deps --only-shell ${{ matrix.browser }}
 
       # The artifact holds no .blume/node_modules: it is a link to the folder of pnpm's store that holds Blume.
       - name: Link the build to its modules
@@ -415,9 +431,11 @@ jobs:
             with:
               name: site-builds
 
-          # Only the browser of the project; --with-deps adds the system libraries it needs on the runner.
+          # Only the browser of the project; --with-deps adds the system libraries it needs on the runner. --only-shell
+          # gives Chromium its headless shell alone, which a headless run with no `channel` starts, without the full
+          # browser of 199 MiB that no test opens; Firefox and WebKit have no shell, and it changes nothing for them.
           - name: Install the browser for Playwright
-            run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
+            run: pnpm exec playwright install --with-deps --only-shell ${{ matrix.browser }}
 
       # The artifact holds no .blume/node_modules: it is a link to the folder of pnpm's store that holds Blume.
       - name: Link the build to its modules
@@ -498,9 +516,11 @@ jobs:
             with:
               name: site-builds
 
-          # Only the browser of the project; --with-deps adds the system libraries it needs on the runner.
+          # Only the browser of the project; --with-deps adds the system libraries it needs on the runner. --only-shell
+          # gives Chromium its headless shell alone, which a headless run with no `channel` starts, without the full
+          # browser of 199 MiB that no test opens; Firefox and WebKit have no shell, and it changes nothing for them.
           - name: Install the browser for Playwright
-            run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
+            run: pnpm exec playwright install --with-deps --only-shell ${{ matrix.browser }}
 
       # The artifact holds no .blume/node_modules: it is a link to the folder of pnpm's store that holds Blume.
       - name: Link the build to its modules
