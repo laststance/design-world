@@ -731,6 +731,18 @@ function measureInPage(
   }
 
   /**
+   * Centres a target in the areas round it ({@link centreInAreas}) and says whether that brought it onto the screen: a
+   * box taken for fixed that moves with the page shows its target only after the page's scroll.
+   */
+  const isCentredInAreas = (
+    target: Element,
+    areas: readonly { area: Element }[],
+  ): boolean => {
+    centreInAreas(target, areas)
+    return isOnScreen(target.getBoundingClientRect())
+  }
+
+  /**
    * Brings a target to the middle of the screen, as the finger's scan does, and sends the `scroll` event of each area round
    * it that moved: the browser would send it with the next frame, and this function runs in one task. A target with no
    * scrollable ancestor that already lies wholly inside the clear band stays where it is, avoiding redundant scrolls on
@@ -748,19 +760,8 @@ function measureInPage(
     ) {
       return
     }
-    const isFixed = isInFixedBox(target)
-    // A fixed box's target is centred in its own areas, and the page stays
-    if (isFixed) {
-      centreInAreas(target, areasBefore)
-    }
-    const box = target.getBoundingClientRect()
-    const isOnScreen =
-      box.bottom > 0 &&
-      box.top < screenHeight &&
-      box.right > 0 &&
-      box.left < screenWidth
-    // Any other target, and one that its areas left off the screen, is brought to the middle of the page as well
-    if (!isFixed || !isOnScreen) {
+    // A fixed box's target is centred in its own areas, and the page stays, unless that leaves it off the screen
+    if (!isInFixedBox(target) || !isCentredInAreas(target, areasBefore)) {
       target.scrollIntoView({
         block: 'center',
         inline: 'center',

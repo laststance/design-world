@@ -227,6 +227,118 @@ const SCROLLING_HUD_SURFACES = [
   { address: '/specimens/hud-panel--settings-menu', row: 'Stop shortcut' },
 ] as const
 
+/**
+ * Opens a HUD settings surface by a tap on its button and scrolls it to its end, as a swipe inside it leaves it.
+ *
+ * @param page - The browser's page on a touch screen.
+ * @param address - The specimen page of the surface.
+ * @returns The open surface, and how far it scrolled to reach its end, in whole px.
+ */
+async function openHudSurfaceAtItsEnd(
+  page: Page,
+  address: string,
+): Promise<{ opened: Locator; scrollEnd: number }> {
+  await page.goto(address)
+  await expect(page.locator('html')).toHaveAttribute('data-specimen-ready', '')
+  await page.locator('button[popovertarget^="settings-"]').tap()
+  const opened = page.locator('[popover]:popover-open[role="group"]')
+  await expect(opened).toBeVisible()
+  const scrollEnd = await opened.evaluate((element) => {
+    element.scrollTop = element.scrollHeight
+    return Math.round(element.scrollTop)
+  })
+  return { opened, scrollEnd }
+}
+
+/**
+ * Gives the words of each row that a click has reached since the page began to note them, a click that reached no row
+ * by the element it reached.
+ *
+ * @param page - The browser's page.
+ * @returns The rows' words, in the order the clicks came.
+ */
+async function rowsReachedIn(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    const reached: string[] = Reflect.get(window, 'rowsReached')
+    return reached
+  })
+}
+
+/**
+ * Taps a row 40px in from its right end, where its switch stands, and says which row the press reached, whichever row
+ * that is.
+ *
+ * @param page - The browser's page on a touch screen.
+ * @param row - The row to tap, where it stands now.
+ * @returns The words of the row the press reached, or the element it reached when that is no row.
+ */
+async function tapRowAndReadWhatItReached(
+  page: Page,
+  row: Locator,
+): Promise<string> {
+  await page.evaluate(() => {
+    const reached: string[] = []
+    Reflect.set(window, 'rowsReached', reached)
+    document.addEventListener(
+      'click',
+      (event) => {
+        const target = event.target
+        // A click that reaches no row is noted as the element it reached
+        if (target instanceof Element) {
+          const rowReached = target.closest('label, button')
+          reached.push(
+            rowReached === null
+              ? target.localName
+              : (rowReached.textContent ?? '').replace(/\s+/gu, ' ').trim(),
+          )
+        }
+      },
+      { capture: true },
+    )
+  })
+  const box = await row.boundingBox()
+  // A row with no box stands nowhere a finger can press
+  if (box === null) {
+    return 'no row on the page'
+  }
+  await page.touchscreen.tap(box.x + box.width - 40, box.y + box.height / 2)
+  await expect
+    .poll(async () => (await rowsReachedIn(page)).length)
+    .toBeGreaterThan(0)
+  const [firstReached] = await rowsReachedIn(page)
+  return firstReached ?? 'nothing'
+}
+
+/**
+ * Says in one line what a tap on a row at the end of a scrolled surface did.
+ *
+ * @param tap - The surface's page, how far it scrolled to its end, the row's name, the row the press reached, whether
+ * the row's switch is still on, and where the surface's scroll stood after the tap.
+ * @returns The line the test compares.
+ *
+ * @example
+ * ```ts
+ * lineOfTap({ address: '/specimens/a', scrollEnd: 173, row: 'Stop shortcut', reached: 'Stop shortcut', isStillOn: false, scrollAfter: 173 })
+ * // => '/specimens/a: scrolls more than a row, the press reached "Stop shortcut", Stop shortcut turned off, scroll at its end'
+ * ```
+ */
+function lineOfTap(tap: {
+  readonly address: string
+  readonly scrollEnd: number
+  readonly row: string
+  readonly reached: string
+  readonly isStillOn: boolean
+  readonly scrollAfter: number
+}): string {
+  const scrolls = tap.scrollEnd > 48 ? 'more than a row' : 'a row or less'
+  const turned = tap.isStillOn ? 'still on' : 'turned off'
+  const scroll =
+    tap.scrollAfter === tap.scrollEnd
+      ? 'at its end'
+      : `at ${String(tap.scrollAfter)} of ${String(tap.scrollEnd)}`
+  return `${tap.address}: scrolls ${scrolls}, the press reached "${tap.reached}", ${tap.row} ${turned}, scroll ${scroll}`
+}
+
 // protects=a finger presses the row it is on in an opened surface that scrolls inside itself: the HUD settings card and
 // menu, placed by their bar, keep their scroll through a press (#713); fails_when=a change of style inside the surface
 // (WebKit) or of its layout (Chromium: the row's press shade) makes the browser try its placements again from one that
@@ -242,60 +354,23 @@ test("on a phone a finger that scrolls the HUD settings card and menu to their e
   // Act
   // Each surface is opened, scrolled to its end as a swipe inside it leaves it, and its row tapped where it stands
   for (const surface of SCROLLING_HUD_SURFACES) {
-    await page.goto(surface.address)
-    await expect(page.locator('html')).toHaveAttribute(
-      'data-specimen-ready',
-      '',
+    const { opened, scrollEnd } = await openHudSurfaceAtItsEnd(
+      page,
+      surface.address,
     )
-    await page.locator('button[popovertarget^="settings-"]').tap()
-    const opened = page.locator('[popover]:popover-open[role="group"]')
-    await expect(opened).toBeVisible()
-    const scrollEnd = await opened.evaluate((element) => {
-      element.scrollTop = element.scrollHeight
-      return Math.round(element.scrollTop)
-    })
-    // The row that the press reaches is noted by its words, whichever row it is
-    await page.evaluate(() => {
-      const reached: string[] = []
-      Reflect.set(window, 'rowsReached', reached)
-      document.addEventListener(
-        'click',
-        (event) => {
-          const target = event.target
-          // A click that reaches no row is noted as the element it reached
-          if (target instanceof Element) {
-            const rowReached = target.closest('label, button')
-            reached.push(
-              rowReached === null
-                ? target.localName
-                : (rowReached.textContent ?? '').replace(/\s+/gu, ' ').trim(),
-            )
-          }
-        },
-        { capture: true },
-      )
-    })
     const row = opened.locator('label.row', { hasText: surface.row })
-    const rowBox = await row.boundingBox()
-    await page.touchscreen.tap(
-      (rowBox?.x ?? 0) + (rowBox?.width ?? 0) - 40,
-      (rowBox?.y ?? 0) + (rowBox?.height ?? 0) / 2,
-    )
-    const rowsReached = async (): Promise<string[]> =>
-      page.evaluate(() => {
-        const reached: string[] = Reflect.get(window, 'rowsReached')
-        return reached
-      })
-    await expect
-      .poll(async () => (await rowsReached()).length)
-      .toBeGreaterThan(0)
-    const [firstReached] = await rowsReached()
-    const isStillOn = await row.locator('input').isChecked()
-    const scrollAfter = await opened.evaluate((element) =>
-      Math.round(element.scrollTop),
-    )
+    const reached = await tapRowAndReadWhatItReached(page, row)
     seen.push(
-      `${surface.address}: scrolls ${scrollEnd > 48 ? 'more than a row' : 'a row or less'}, the press reached "${firstReached ?? 'nothing'}", ${surface.row} ${isStillOn ? 'still on' : 'turned off'}, scroll ${scrollAfter === scrollEnd ? 'at its end' : `at ${String(scrollAfter)} of ${String(scrollEnd)}`}`,
+      lineOfTap({
+        address: surface.address,
+        scrollEnd,
+        row: surface.row,
+        reached,
+        isStillOn: await row.locator('input').isChecked(),
+        scrollAfter: await opened.evaluate((element) =>
+          Math.round(element.scrollTop),
+        ),
+      }),
     )
   }
 
