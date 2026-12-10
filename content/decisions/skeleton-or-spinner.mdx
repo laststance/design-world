@@ -1,0 +1,77 @@
+---
+title: A skeleton or a spinner?
+description: A skeleton holds the place of content whose shape the page already knows, and a spinner only says that something is on its way, so the choice follows what the reader is waiting for.
+type: decision
+date: '2026-12-11'
+question: Does the page know the shape of what it is waiting for?
+variants:
+  - id: skeleton--states
+    chooseWhen: The content has a shape the page knows before it arrives (a list, a card, a profile), and it fills a region of its own while it loads.
+  - id: spinner--states
+    chooseWhen: The wait is for an action, such as a save or a send, or for content whose shape the page cannot know, and it fills no region of its own.
+read:
+  - title: Skeleton Screens 101
+    url: https://www.nngroup.com/articles/skeleton-screens/
+    publisher: Nielsen Norman Group
+    kind: Article
+    lookFor: the section "Are Skeleton Screens Better than Progress Bars or Spinners?" and the length of wait each one fits
+  - title: Loading
+    url: https://carbondesignsystem.com/patterns/loading-pattern/
+    publisher: Carbon Design System
+    kind: Guidelines
+    lookFor: which components take skeleton states and which take a loading indicator, full-screen or inline
+  - title: Loading
+    url: https://primer.style/product/ui-patterns/loading/
+    publisher: GitHub Primer
+    kind: Guidelines
+    lookFor: the section "Adapting to different wait times" and when a content skeleton suits better than a spinner
+  - title: 'ARIA: aria-busy attribute'
+    url: https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-busy
+    publisher: MDN
+    kind: Reference
+    lookFor: what assistive technology does with a region while `aria-busy` is true
+checks:
+  - A wait of under a second shows no loading state at all.
+  - Nothing below the loading state moves when the content takes its place.
+  - A screen reader hears once that the region is loading and once that it has loaded, never once for each placeholder.
+  - With reduced motion asked for, the loading state keeps still and still says that something is loading.
+  - A load that fails replaces the loading state with a message and a way to try again.
+---
+
+<DecisionPage>
+
+Both say the same thing first: something is on its way. They differ in what else they say. A skeleton also says what
+is coming and where it will stand; a spinner says only that the page is at work.
+
+## A skeleton
+
+A skeleton draws grey blocks where the content will stand: bars for lines of text, a circle for a portrait, a box for a
+picture. The reader sees the layout before the content and starts to read it; when the content arrives it takes the
+blocks' places, and nothing on the page jumps. That suits a region whose shape is known before its data comes: a feed,
+a list of cards, a profile, the rows of a table. It costs a drawing of the layout that has to stay in step with the real
+one, and it promises a shape: three rows of blocks for a list that turns out to hold one is a small broken promise.
+
+## A spinner
+
+A spinner is a turning ring and nothing more: the request went through, and a second press is not needed. It fits where
+a skeleton has nothing to draw: a button whose work runs after the press, a save, a send, a region whose content could
+take any shape. It costs the reader the preview. A ring in the middle of a blank region says nothing about what is
+coming, and the same wait feels longer behind it than behind a skeleton.
+
+## Side by side
+
+| Aspect                   | Skeleton                                              | Spinner                                        |
+| ------------------------ | ----------------------------------------------------- | ---------------------------------------------- |
+| The wait it fits         | Content that fills a region of the page               | An action, or content of a shape nobody knows  |
+| What the reader learns   | What is coming, and where it will stand               | That the page is at work                       |
+| When the content arrives | It takes the blocks' places; nothing moves            | It takes the ring's place; the region may grow |
+| Inside a button          | Never: a button has no content to preview             | The ring stands in the place of the label      |
+| With reduced motion      | The blocks keep still; their shape still says loading | The ring stops, so a word has to say loading   |
+
+## What does not differ
+
+Neither belongs on a wait of under a second, where it only flashes. Neither says how long the wait will be: past about
+ten seconds a bar that fills says more than either. A screen reader hears each as one region that is loading, not as
+its parts, and both give way to a message and a way to try again when the load fails.
+
+</DecisionPage>

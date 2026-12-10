@@ -1,0 +1,83 @@
+---
+title: 'A long article: contents beside it, or its sections folded?'
+description: Contents beside a long article keep every part of it in sight and in reach, and folded sections keep the page short for a reader who needs one part, so the choice follows how much of the article a reader needs.
+type: decision
+date: '2026-12-11'
+question: Does a reader of the article need most of it, or one part?
+variants:
+  - id: scrollspy--states
+    chooseWhen: Readers read the article through, or move back and forth between its parts, and need to see where they are in it.
+  - id: accordion--help-list
+    chooseWhen: Each reader comes for one or two parts that stand on their own, like the answers of a help page, and would only scroll past the rest.
+read:
+  - title: 'Table of Contents: The Ultimate Design Guide'
+    url: https://www.nngroup.com/articles/table-of-contents/
+    publisher: Nielsen Norman Group
+    kind: Article
+    lookFor: the section "Sticky vs. Nonsticky" and what marking the current section gives a reader
+  - title: 'Accordions on Desktop: When and How to Use'
+    url: https://www.nngroup.com/articles/accordions-on-desktop/
+    publisher: Nielsen Norman Group
+    kind: Article
+    lookFor: the section "When to Avoid" and what opening the panels one by one costs a reader
+  - title: Accordion
+    url: https://design-system.service.gov.uk/components/accordion/
+    publisher: GOV.UK Design System
+    kind: Guidelines
+    lookFor: the section "When not to use this component" and the ways it lists to do without one, a list of links at the top of the page among them
+  - title: Scrollspy
+    url: https://getbootstrap.com/docs/5.3/components/scrollspy/
+    publisher: Bootstrap
+    kind: Documentation
+    lookFor: how it marks the link of the section that is in view as the page scrolls
+  - title: Accordion Pattern (Sections With Show/Hide Functionality)
+    url: https://www.w3.org/WAI/ARIA/apg/patterns/accordion/
+    publisher: W3C WAI-ARIA Authoring Practices
+    kind: Pattern
+    lookFor: the section "Keyboard Interaction", where Enter or Space opens and closes a section and Tab moves on through the page
+checks:
+  - Every section is reached from the keyboard alone, with a visible focus on each control on the way.
+  - A link to a section lands on its heading, whole, under the top bar.
+  - Each section's heading says what the section holds, so that a reader can pick a part without opening it.
+  - A folded section shows whether it is open by its mark and its content, never by colour alone.
+  - In a window 390px wide the contents or the folded headings stand inside the window, and nothing reaches past it.
+---
+
+<DecisionPage>
+
+A long article can hand its reader the whole of it at once with a map beside it, or only its headings, each of which
+opens its own part. This page is both. At its own address its contents stand beside it; the switch above the article
+sets the same article with its sections folded, at an address of its own, and leads back.
+
+## Contents beside the article
+
+A list of the article's headings stands in a column beside the text and stays in view while the page scrolls. The
+reader sees the outline of the whole article at a glance, goes to a part with one press, and scrolls back and forth
+between parts; a scrollspy goes one step further and marks the part on screen. Nothing is hidden, so find in page,
+printing and a link to a section work as they do on any page. It costs width: the column needs room that a phone does
+not have, so there the list moves above the article and scrolls away with it.
+
+## Sections folded
+
+Each section is closed under its heading, and the page is only as long as its headings until the reader opens one. A
+reader who came for one answer reads the headings, opens the one they need and leaves; the rest never costs them a
+scroll. That suits parts that stand on their own, like the answers of a help page or the details of a product. It costs
+every reader who needs more than one part a press for each, and a reader who opens nothing may never learn what a
+closed section held: a heading that says too little hides its part for good.
+
+## Side by side
+
+| Aspect                     | Contents beside                               | Sections folded                           |
+| -------------------------- | --------------------------------------------- | ----------------------------------------- |
+| What the reader sees first | Every heading, and the text of the first part | Every heading, and no text under them     |
+| Reaching a part            | A press on its link in the contents           | A press on its heading                    |
+| Reading two parts together | Scroll between them                           | Open both                                 |
+| The length of the page     | The whole article                             | The headings, and the parts that are open |
+| In a window 390px wide     | The contents stand above the article          | The same headings, one under another      |
+
+## What does not differ
+
+Both start from the same headings, so both need headings that say what their part holds. In both, every part is
+reached from the keyboard, and a link to a section lands on its heading.
+
+</DecisionPage>

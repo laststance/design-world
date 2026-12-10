@@ -68,6 +68,8 @@ test('a press on a row’s sentence opens the decision: the whole row is the lin
   const sentence = page
     .locator('[data-decision-id="drawer-over-or-beside"]')
     .getByText('An overlay drawer takes the page away')
+  // The drawer's row is the oldest, below the newer rows: a press lands only where the window shows it
+  await sentence.scrollIntoViewIfNeeded()
   const box = await sentence.boundingBox()
 
   // Act
