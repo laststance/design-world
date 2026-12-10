@@ -317,3 +317,260 @@ for (const slug of ['three-button-card', 'three-column-bar'] as const) {
     await expect(opener).toBeFocused()
   })
 }
+
+/** The seven variants whose first layer is a card, a bar or a panel docked at the foot of the window. */
+const DOCKED_VARIANTS = VARIANTS.filter(
+  (variant) =>
+    variant.slug !== 'modal-decline-accept' &&
+    variant.slug !== 'preference-dialog',
+)
+
+/**
+ * Presses a control with the mouse at the middle of its box, as a reader does: Playwright's `click` first scrolls a
+ * control that stands in the scroller's 64px padding band, which a reader's mouse never does.
+ *
+ * @param page - The page.
+ * @param control - The control.
+ */
+async function pressWithMouse(page: Page, control: Locator): Promise<void> {
+  const box = await control.boundingBox()
+  expect(box).not.toBeNull()
+  await page.mouse.click(
+    (box?.x ?? 0) + (box?.width ?? 0) / 2,
+    (box?.y ?? 0) + (box?.height ?? 0) / 2,
+  )
+}
+
+// Each docked notice, in a laptop's and in a phone's window
+for (const variant of DOCKED_VARIANTS) {
+  // A laptop's window and a phone's
+  for (const size of WINDOWS) {
+    test(`${variant.slug} at ${String(size.width)} px: each control of the docked notice takes the focus without scrolling the page`, async ({
+      page,
+    }) => {
+      // Arrange
+      await openNotice(page, variant.slug, size)
+      const controls = page
+        .getByRole('region', { name: 'Cookie notice' })
+        .locator('a[href], button')
+      const count = await controls.count()
+
+      // Act
+      const places: number[] = []
+      // The same move a Tab makes: the control takes the focus and the browser brings it into view
+      for (let index = 0; index < count; index += 1) {
+        await controls.nth(index).evaluate((control) => {
+          if (control instanceof HTMLElement) {
+            control.focus()
+          }
+        })
+        places.push(await readPagePlace(page))
+      }
+
+      // Assert
+      // Chromium scrolled 31 px for each button of the card at 1280 px, and the sample bar's first line went under the window's top
+      expect(count).toBeGreaterThan(0)
+      expect(places).toEqual(places.map(() => 0))
+    })
+  }
+
+  test(`${variant.slug}: the notice arrives at the top of its page, and a mouse answer leaves the page there`, async ({
+    page,
+  }) => {
+    // Arrange
+    await openNotice(page, variant.slug, WINDOWS[0])
+    const placeOnArrival = await readPagePlace(page)
+
+    // Act
+    await pressWithMouse(
+      page,
+      page.getByRole('button', { name: variant.accept, exact: true }),
+    )
+
+    // Assert
+    await expect(
+      page.getByRole('button', { name: 'Cookie settings' }),
+    ).toBeFocused()
+    expect(placeOnArrival).toBe(0)
+    expect(await readPagePlace(page)).toBe(0)
+  })
+}
+
+// The notices whose button opens the dialog of choices over a first layer that stays behind it
+for (const choices of [
+  { slug: 'three-button-card', opener: 'Customise' },
+  { slug: 'bottom-bar-manage', opener: 'Manage cookies' },
+  { slug: 'illustrated-three-choice', opener: 'Customise settings' },
+  { slug: 'three-column-bar', opener: 'More options' },
+] as const) {
+  test(`${choices.slug}: the dialog of choices opened and closed by a mouse gives the focus back to ${choices.opener}, with no ring`, async ({
+    page,
+  }) => {
+    // Arrange
+    await openNotice(page, choices.slug, WINDOWS[0])
+    const opener = page.getByRole('button', {
+      name: choices.opener,
+      exact: true,
+    })
+    await pressWithMouse(page, opener)
+    await expect(page.getByRole('dialog')).toBeVisible()
+
+    // Act
+    await pressWithMouse(
+      page,
+      page.getByRole('button', { name: 'Close without changing the answer' }),
+    )
+
+    // Assert
+    // Safari focuses no pressed button: the dialog gave the focus to the notice's first link, "Read the cookie policy"
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    await expect(opener).toBeFocused()
+    expect(await showsFocusRing(opener)).toBe(false)
+  })
+
+  test.describe(`${choices.slug} on a touch screen`, () => {
+    test.use({ hasTouch: true })
+
+    test(`${choices.slug}: the dialog of choices opened and closed by a finger gives the focus back to ${choices.opener}, with no ring`, async ({
+      page,
+    }) => {
+      // Arrange
+      await openNotice(page, choices.slug, WINDOWS[1])
+      const opener = page.getByRole('button', {
+        name: choices.opener,
+        exact: true,
+      })
+      await opener.tap()
+      await expect(page.getByRole('dialog')).toBeVisible()
+
+      // Act
+      await page
+        .getByRole('button', { name: 'Close without changing the answer' })
+        .tap()
+
+      // Assert
+      await expect(page.getByRole('dialog')).toHaveCount(0)
+      await expect(opener).toBeFocused()
+      expect(await showsFocusRing(opener)).toBe(false)
+    })
+  })
+}
+
+// The two variants whose purposes have switches, the necessary one fixed on with the words "Always on"
+for (const slug of ['corner-switch-panel', 'preference-dialog'] as const) {
+  // A laptop's window and a phone's
+  for (const size of WINDOWS) {
+    test(`${slug} at ${String(size.width)} px: the keyboard ring of each switch keeps clear of the words that say its state`, async ({
+      page,
+    }) => {
+      // Arrange
+      await openNotice(page, slug, size)
+      const switchControls = page.getByRole('switch')
+      const count = await switchControls.count()
+
+      // Act
+      const gaps: number[] = []
+      // Each switch with the keyboard's ring, measured against the words at its left
+      for (let index = 0; index < count; index += 1) {
+        gaps.push(
+          await switchControls.nth(index).evaluate((control) => {
+            if (control instanceof HTMLElement) {
+              control.focus({ focusVisible: true, preventScroll: true })
+            }
+            const style = getComputedStyle(control)
+            const ringReach =
+              Number.parseFloat(style.outlineOffset) +
+              Number.parseFloat(style.outlineWidth)
+            const words = control.previousElementSibling
+            return (
+              control.getBoundingClientRect().left -
+              ringReach -
+              (words?.getBoundingClientRect().right ?? 0)
+            )
+          }),
+        )
+      }
+
+      // Assert
+      // The ring of "Necessary cookies" touched "Always on": no room at all between them
+      expect(count).toBeGreaterThan(0)
+      expect(gaps.every((gap) => gap >= 4)).toBe(true)
+    })
+  }
+}
+
+// The two dialogs that "Cookie settings" brings back, each with its own first control
+for (const dialog of [
+  { slug: 'modal-decline-accept', accept: 'Accept', start: 'Decline' },
+  {
+    slug: 'preference-dialog',
+    accept: 'Accept all',
+    start: 'Close without changing the answer',
+  },
+] as const) {
+  test(`${dialog.slug}: a click on Cookie settings brings the dialog back with the focus on ${dialog.start} and no ring`, async ({
+    page,
+  }) => {
+    // Arrange
+    await openNotice(page, dialog.slug, WINDOWS[0])
+    await pressWithMouse(
+      page,
+      page.getByRole('button', { name: dialog.accept, exact: true }),
+    )
+    const settings = page.getByRole('button', { name: 'Cookie settings' })
+    await expect(settings).toBeFocused()
+
+    // Act
+    await pressWithMouse(page, settings)
+
+    // Assert
+    // Chromium drew Decline, and the round close, in the keyboard's double ring after a click
+    const start = page.getByRole('button', { name: dialog.start, exact: true })
+    await expect(start).toBeFocused()
+    expect(await showsFocusRing(start)).toBe(false)
+  })
+
+  test(`${dialog.slug}: Enter on Cookie settings brings the dialog back with the keyboard ring on ${dialog.start}`, async ({
+    page,
+  }) => {
+    // Arrange
+    await openNotice(page, dialog.slug, WINDOWS[0])
+    await page.getByRole('button', { name: dialog.accept, exact: true }).focus()
+    await page.keyboard.press('Enter')
+    const settings = page.getByRole('button', { name: 'Cookie settings' })
+    await expect(settings).toBeFocused()
+
+    // Act
+    await page.keyboard.press('Enter')
+
+    // Assert
+    const start = page.getByRole('button', { name: dialog.start, exact: true })
+    await expect(start).toBeFocused()
+    expect(await showsFocusRing(start)).toBe(true)
+  })
+
+  test.describe(`${dialog.slug} brought back on a touch screen`, () => {
+    test.use({ hasTouch: true })
+
+    test(`${dialog.slug}: a tap on Cookie settings brings the dialog back with the focus on ${dialog.start} and no ring`, async ({
+      page,
+    }) => {
+      // Arrange
+      await openNotice(page, dialog.slug, WINDOWS[1])
+      await page.getByRole('button', { name: dialog.accept, exact: true }).tap()
+      const settings = page.getByRole('button', { name: 'Cookie settings' })
+      await expect(settings).toBeFocused()
+
+      // Act
+      await settings.tap()
+
+      // Assert
+      const start = page.getByRole('button', {
+        name: dialog.start,
+        exact: true,
+      })
+      await expect(start).toBeFocused()
+      expect(await showsFocusRing(start)).toBe(false)
+    })
+  })
+}
