@@ -1050,6 +1050,16 @@ What a specimen's rows, headings and introductions do when the window is narrow 
   `tests/site/stage-more-below.spec.ts` holds the mark against the frame's own document at 390, 768 and 1280px, the
   fade's size and its easing, the sentence (its place, its description, its one stop), and End and Home inside the
   specimen.
+- **The fade marks only what a reader can scroll to.** An app screen that a modal drawer or dialog holds back (`inert`
+  on the screen while the modal is open, `AppScreen`'s `inert`) has nothing more below: nobody scrolls it, and the
+  view's fade lay over the dialog's foot and washed out its last buttons (the review of #562, `pr562-mi-102`: in the
+  342px stage the cookie modal's Accept and the dialog of choices' Save choices stood in the fade). The stage reads the
+  `inert` of a part inside the frame's body, never the root's own, which is the stage's hold on a page the reader has not
+  entered; and it reads again whenever an `inert` attribute changes in the frame, since a modal that opens or shuts
+  changes no size (`hasMoreBelow` and `useMoreBelow` of `features/entry/stage/`). Proof:
+  `features/entry/stage/frame-scroll.test.ts`, `features/entry/stage/use-more-below.test.tsx` and
+  `tests/site/stage-more-below.spec.ts` (the cookie modal's page at 390px: no fade while the dialog is open, the fade
+  again once it is answered).
 - From the page the stage is one keyboard stop, "Operate the specimen", preceded by a "Skip the specimen" link, whose
   target (the side column) shows the focus mark when the link takes the reader there; the
   frame stays inert until the reader enters it (that button, or a press on the stage), and so does the specimen
@@ -1375,7 +1385,12 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   edit's Save and Cancel stand beside the input at every width, a check and a cross on a phone that name themselves in
   words to assistive technology, so that the open value is as tall as the read view and the hint under it stays). A part
   that changes after it opens keeps its height: the launcher's answer takes the place of the line under its heading, so
-  that a chosen question stays under the pointer. Test: `tests/site/held-room.spec.ts`, at 342, 390, 768 and 1280px.
+  that a chosen question stays under the pointer. Held room never parts words from what they belong to: a line whose
+  room is wider than its words at rest starts where they start, beside what it speaks of, and the room stretches after
+  them. The catalogue's count stood at the end of a `justify-between` title row in a box held for its longest press
+  sentence, so "112 connectors" floated 528px from "Connectors" at 1280px (`pr563-dr-107`, `pr563-wd-105`,
+  `pr563-mi-106`); it follows the heading 16px after it now, and stands right under it on a phone. Test:
+  `tests/site/held-room.spec.ts`, at 342, 390, 768 and 1280px, and the count in `tests/site/found-layout.spec.ts`.
 - **A line that a press writes, and a row that a press moves, keep their room from the start** (the review of #266 and
   #218, `pr266-mi-1`, `pr266-mi-2`). A status line that is empty at rest and takes a sentence at the first press, an error
   line that appears under a box, and a row that leaves one list for another (a workspace to the trash and back) all push
@@ -1388,6 +1403,11 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   dashed, and the trash holds the room of four rows (`PLACE_CLASS`, `TRASH_CLASS`, `specimens/toast/undo-class-names.ts`).
   The sentences are
   read from the model, never typed a second time.
+  A sentence built from a count and a name keeps a copy for each name at the widest count (figures of one width,
+  `tabular-nums`, only narrow with fewer digits): one guessed sentence is no reserve. The catalogue's status kept "32
+  connectors. Pressed Juniper Terminal; ...", and a press of Amber Counter wrote a second line at 768px and pushed the
+  grid 12px down (`pr563-mi-107`; `widestStatuses` in `specimens/card-grid/catalogue-model.ts`, and all 24 cards of a
+  page pressed in `tests/site/press-keeps-place.spec.ts`).
   What a reader types into the line is the one thing that cannot be reserved. The States key, and the
   button that was pressed, are measured against the page's heading before and after every press, at 342, 390, 768 and
   1280px: `tests/site/press-keeps-place.spec.ts`.
@@ -1500,9 +1520,10 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   round 3, `pr242-vl-102`). Measured as `document.activeElement` after the keyboard press: `tests/site/ten-foot-ui.spec.ts`
   and `tests/site/menu-bar-extra.spec.ts`. A notice that is
   answered (a cookie notice's card, bar or dialog) hands the focus to the control that brings it back ("Cookie
-  settings"), in the commit of the answer and without scrolling the page (`useNoticeFocus`; a dialog's own
-  `finalFocus`); "Cookie settings" hands it on to the notice's first control (`data-specimen-start`), scrolled into
-  view, and a mouse answer draws no ring on the control it lands on. Measured in each of the nine cookie variants, with and without
+  settings"), in the commit of the answer and without scrolling the page (`useNoticeFocus`, which `ConsentPage` calls
+  once for all nine variants; a dialog gives the focus back to nothing where the notice ends, `finalFocus` false);
+  "Cookie settings" hands it on to a card's or a bar's first control (`data-specimen-start`), scrolled into view, and a
+  mouse answer draws no ring on the control it lands on. Measured in each of the nine cookie variants, with and without
   motion: `tests/site/cookie-focus.spec.ts`.
 - **A popup that a press outside closes gives the focus back to its button, unless the press chose a control.** The
   fake application's scrolling area has `tabindex="-1"` (`AppScreen`), so a press on empty space moves the focus to it,
@@ -1677,13 +1698,18 @@ top: Npx` where it stood lower), or is a block of its own (`flex w-fit`, `block 
     drawing inside the container, which computes to pixels and inherits; the rest of the drawing takes shares of it
     (`calc(var(--u) * 3)`). Forty-nine `cqw` in eight containers took a third of a second to lay out on one machine and
     a second on another, and the page was not ready for two (`specimens/top-shelf/home-screen-band.html`).
-  - A percentage padding or margin that a still reads resolves against a width that no content sizes: its box's
-    container takes its width from the window alone (a length, or a track of fixed lengths), so that every pass of the
-    layout gives it the same width. In a track that its content sizes, Chromium on the runner now and then gave
-    `getComputedStyle` the padding of an earlier pass, 56.25% of 62px for 56.25% of 157px, once in 25 to 160 loads under
-    load (#384); a container query length in its place ran a padding that only looked like the percentage the page is
-    about (#498). Proof: `specimens/aspect-ratio-box/states.test.ts`, and 200 loads under a CPU slowed one to eight
-    times in `tests/site/aspect-ratio-box.spec.ts`.
+  - A percentage padding or margin that a still reads resolves against a width that no min-content pass of the layout
+    lays out: a box above it takes inline-size containment (`container-type: inline-size`), so that the intrinsic sizes
+    its ancestors' `auto` tracks ask for never lay out what is inside it, and its own tracks may follow its card.
+    Chromium on the runner now and then gave `getComputedStyle` the padding of such a pass, 56.25% of 62.39px (the
+    min-content of the caption `padding-top: 56.25%`, "padding-" before its break) for 56.25% of 157px, once in 25 to 160
+    loads under load (#384). A container query length in its place ran a padding that only looked like the percentage the
+    page is about (#498), and fixed widths in its place left the old way's boxes 104px wide in a card of 260 to 318px, a
+    third of it empty and both code captions broken over two lines (`pr563-dr-105`, `pr563-mi-105`). On the runner, with
+    the boxes filling their card, 600 loads read 88.3125px with the containment, and without it 4 of 12 runs of 50 loads
+    read a stale 33.78px (#577). Proof:
+    `specimens/aspect-ratio-box/states.test.ts`, and in `tests/site/aspect-ratio-box.spec.ts` 200 loads under a CPU
+    slowed one to eight times and the boxes filling their card at 342, 390, 768 and 1280px.
 - **A page arrives at rest, and `?state=open` is what a reader's actions make** (the review of #245 and #356, `pr245-mi-101`,
   `pr245-dr-102`, `pr220-wd-101`, `pr356-mi-101`, `pr356-dr-101`, `pr356-vl-101`). An open state that a reader's own
   actions would make takes the page away from the reader: the save bar stood raised over a name already typed over
@@ -1791,6 +1817,18 @@ state them (`tests/site/hud-panel.spec.ts`, `menu-bar-extra.spec.ts`, `combobox.
   draws no ring and scrolls nothing (the review of round 3: after Enter on "Reject all" the ring stood at y 1159 in a
   window 800px high). Proof: `tests/site/cookie-focus.spec.ts` (the nine cookie variants, the focused control inside the
   window and drawn at its centre) and `specimens/focus-reveal.test.ts`.
+- **A focus that a script hands on says whose it is.** The move passes `focusVisible` to `focus()`: true when the
+  reader's last input in the document was a key, false when it was a pointer's press (a mouse, a finger, a pen), heard
+  on `keydown` and `pointerdown` in the capture phase. The browser's own guess copies the ring of the control that held
+  the focus, and a press on a control that already holds the focus with its ring leaves that ring on: in Chromium and
+  Firefox a tap on the cookie modal's Decline, which holds the focus on arrival, gave "Cookie settings" a ring, and its
+  own `focus` handler then read the ring as the keyboard's and scrolled the page 582px down to the footer (the review of
+  #562, `pr562-vl-103`); the dialog of choices' close button did the same in all three engines (#591). A control that
+  already holds the focus cannot lose a ring by a second `focus()`: the first move must say it. A library that returns
+  the focus itself (Base UI's `finalFocus`) passes `focusVisible` only for a keyboard close, so the specimen makes the
+  move (`useNoticeFocus` of `specimens/cookie-consent-banner/`). Proof: `tests/site/cookie-focus.spec.ts` (a mouse press
+  on the answer that holds the focus, in the nine variants; a tap and a click on the two dialogs' first controls, the
+  page where it was).
 - **A dialog leaves clear what the specimen lifts over its scrim to be read.** The cookie specimens' sample bar, which
   says what an answer costs, stands over the scrim while a dialog is open; the dialog stands under the bar's foot
   (`useDialogPlace`, measured as the bar moves or changes its size), centred in the room left when it is short and

@@ -148,6 +148,8 @@ interface CatalogueState {
   readonly query: string
   /** The page on screen, counted from 1. */
   readonly page: number
+  /** The id of the card pressed last, while it is still on screen; `null` before a press and after the list changes. */
+  readonly pressedId: string | null
 }
 
 /** What a reader can do. */
@@ -155,6 +157,7 @@ export type CatalogueAction =
   | { readonly type: 'category'; readonly id: string }
   | { readonly type: 'search'; readonly query: string }
   | { readonly type: 'step'; readonly by: 1 | -1 }
+  | { readonly type: 'press'; readonly id: string }
 
 /**
  * Builds the first state: every category, no search, the first page.
@@ -163,11 +166,11 @@ export type CatalogueAction =
  *
  * @example
  * ```ts
- * initialCatalogueState() // => { categoryId: 'all', query: '', page: 1 }
+ * initialCatalogueState() // => { categoryId: 'all', query: '', page: 1, pressedId: null }
  * ```
  */
 export function initialCatalogueState(): CatalogueState {
-  return { categoryId: 'all', query: '', page: 1 }
+  return { categoryId: 'all', query: '', page: 1, pressedId: null }
 }
 
 /**
@@ -216,15 +219,17 @@ export function pageCountOf(count: number): number {
 
 /**
  * Applies what a reader did. A new category or a new search starts again at the first page; a step moves one page and
- * stops at the first and the last.
+ * stops at the first and the last; a press of a card remembers it. Each change of the cards on screen forgets the press,
+ * so that the status never names a card the list no longer shows (`pr563-dr-108`).
  *
  * @param state - The state before.
  * @param action - What the reader did.
- * @returns The state after.
+ * @returns The state after: the same state for a step past the first or the last page.
  *
  * @example
  * ```ts
- * catalogueReducer({ categoryId: 'all', query: '', page: 1 }, { type: 'step', by: 1 }).page // => 2
+ * catalogueReducer(initialCatalogueState(), { type: 'step', by: 1 }).page // => 2
+ * catalogueReducer(initialCatalogueState(), { type: 'press', id: 'analytics-2' }).pressedId // => 'analytics-2'
  * ```
  */
 export function catalogueReducer(
@@ -234,19 +239,87 @@ export function catalogueReducer(
   // Each kind of action is one case
   switch (action.type) {
     case 'category':
-      return { ...state, categoryId: action.id, page: 1 }
+      return { ...state, categoryId: action.id, page: 1, pressedId: null }
     case 'search':
-      return { ...state, query: action.query, page: 1 }
+      return { ...state, query: action.query, page: 1, pressedId: null }
     case 'step': {
       const last = pageCountOf(
         filterConnectors(state.categoryId, state.query).length,
       )
-      return {
-        ...state,
-        page: Math.min(last, Math.max(1, state.page + action.by)),
+      const page = Math.min(last, Math.max(1, state.page + action.by))
+      // A step past the first or the last page shows the same cards, so the press stays
+      if (page === state.page) {
+        return state
       }
+      return { ...state, page, pressedId: null }
     }
+    case 'press':
+      return { ...state, pressedId: action.id }
   }
+}
+
+/**
+ * Says what the status line beside the heading says: how many connectors match, and which card was pressed last.
+ *
+ * The catalogue's live status reads it, and {@link widestStatuses} reads it for the room the line keeps.
+ *
+ * @param count - How many connectors match.
+ * @param pressedTitle - The name of the card pressed last, or `null` when no card on screen was pressed.
+ * @returns The sentence.
+ *
+ * @example
+ * ```ts
+ * statusOf(1, null) // => '1 connector'
+ * statusOf(112, 'Birch Funnel') // => '112 connectors. Pressed Birch Funnel; its page would open here.'
+ * ```
+ */
+export function statusOf(count: number, pressedTitle: string | null): string {
+  const counted = `${String(count)} ${count === 1 ? 'connector' : 'connectors'}`
+  // Before a press, and once the list changed, the line only counts
+  if (pressedTitle === null) {
+    return counted
+  }
+  return `${counted}. Pressed ${pressedTitle}; its page would open here.`
+}
+
+/**
+ * Says the status of a state: the matching connectors counted, and the card pressed last named.
+ *
+ * The catalogue's live status line shows it after every action.
+ *
+ * @param state - The state.
+ * @returns The sentence of {@link statusOf}.
+ *
+ * @example
+ * ```ts
+ * catalogueStatus(initialCatalogueState()) // => '112 connectors'
+ * ```
+ */
+export function catalogueStatus(state: CatalogueState): string {
+  const pressed = CONNECTORS.find((item) => item.id === state.pressedId)
+  return statusOf(
+    filterConnectors(state.categoryId, state.query).length,
+    pressed?.title ?? null,
+  )
+}
+
+/**
+ * Lists the widest sentences the status line can say: a press of each card while the whole catalogue matches. Its figures
+ * are of one width (`tabular-nums`), so a count of fewer digits only makes a sentence narrower, and the line that keeps
+ * the room of each of these never grows under a press (`pr563-mi-107`: a guessed sentence kept one line at 768px, and
+ * a press of Amber Counter wrote two and pushed the grid 12px down).
+ *
+ * The catalogue lays each out, invisible, under its live status.
+ *
+ * @returns One sentence for each connector, in catalogue order.
+ *
+ * @example
+ * ```ts
+ * widestStatuses()[1] // => '112 connectors. Pressed Birch Funnel; its page would open here.'
+ * ```
+ */
+export function widestStatuses(): readonly string[] {
+  return CONNECTORS.map((item) => statusOf(CONNECTORS.length, item.title))
 }
 
 /**
