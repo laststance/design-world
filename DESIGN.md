@@ -2929,7 +2929,10 @@ the movement is; the stage's switch, which a script runs, keeps its own time (24
   build's minifier folds the `animation` shorthand and its `animation-timeline` into one shorthand that every browser
   drops. It runs for as long as its box can scroll and never ends on a clock, so whatever waits for the page's movements
   to end leaves it out (`!(animation.timeline && 'source' in animation.timeline)`: `tests/site/arrival-settled.ts`, the
-  walker's look in `tests/walk/walk-check.ts`).
+  walker's look in `tests/walk/walk-check.ts`). Whatever records the page's movements to judge them leaves it out by the
+  same rule, since its duration is no time (Firefox gives a row of the page tree 4,310 ms, Chromium and WebKit `4.31%`):
+  the recorder of `tests/site/motion.spec.ts`, whose page built wrong proves that a slide of 300 ms still counts and a
+  shade that follows a scroll does not (#705).
 - A change of page (`theme.css`, under `no-preference`): the page the reader leaves goes first, upwards, fading in
   160ms; the next page's column fades in behind it (180ms) while its blocks rise 28px into place one after the
   other, 45ms apart, each over 620ms (words that lead into a list come after the heading above them, and its rows
