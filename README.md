@@ -34,7 +34,7 @@ pnpm search:dev       # after pnpm build: rank the development questions with th
 pnpm sources:ledger   # on the owner's machine: walk the tried ideas, hash every file, and check each file and session has a row in the ledger
 pnpm sources:links    # check every distinct external source URL (read, see, galleries, picks' findIn); a Cloudflare challenge passes unread, named in the log (weekly in CI)
 pnpm live production  # ask the deployed site what it answers (the Live workflow runs it after each deployment)
-pnpm qa:production    # open every page of the deployed site in three engines at three widths (the whole sitemap; a workflow runs a plan of it after each production deploy)
+pnpm qa:production    # open every page of the deployed site in three engines in four windows, 768 px both ways (the whole sitemap; a workflow runs a plan of it after each production deploy)
 pnpm qa:record 73 review.json  # record the visual review of merged pull request 73
 pnpm qa:release 3     # the gate before version 3's tag: visual reviews recorded, fixes merged, every workflow green on main, no open issue
 ```
@@ -149,10 +149,13 @@ file.
   - `movesByItself`: whether the variant moves without input.
   - `stillState`: `open` or `closed`, the state the still shows and the specimen starts in.
   - `specimen`: the specimen's file under `specimens/`, such as `drawer/Push.tsx` or `badge/dot.html`.
-  - `added`: the day the variant was added, `YYYY-MM-DD`, which is the day its file first entered `main` (for a file
-    already there, `git log --diff-filter=A --follow --format=%cd --date=short -- <file>`). The Variants index lists the
-    newest first, and the variants of one day by entry title and then the entry's own order. A file with no `added`
-    fails the build (`DW1101`).
+  - `added`: the day the variant was added, `YYYY-MM-DD`, which is the day its file first entered `main`, in Japan time
+    (for a file already there, `TZ=JST-9 git log --diff-filter=A --follow --format=%cd --date=short-local -- <file>`).
+    The Variants index lists the newest first, and the variants of one day by entry title and then the entry's own
+    order. A file with no `added` fails the build (`DW1101`). A file whose `added` is not a day it could have entered
+    `main` (its first day on `main`, or today for a file not on `main` yet: a copied file's old day, a day in the
+    future) fails the unit test `scripts/check-variant-days.test.ts` (`DW1309`), which reads git's history: CI's unit
+    tests check out the whole history.
   - Optional: `position` (1 is first; the first variant is the one the stage opens on; those without it follow by
     title), `chosen`, `sourceHash`, `siteKinds` and `areaCover` (`true`:
     the variant's still stands for its area on the Atlas index; one variant of each live area carries it, chosen by looking
@@ -570,11 +573,11 @@ elements exactly (with the fingerprints in `tests/site/still-looks.json`), and t
 letters. After changing a specimen, run `pnpm specimens:record` and review the tree's diff with the still. The tests
 take their cases from the variants' files and the entries' files.
 
-CI runs the quick checks on every push to `main` and every pull request to `main` (`.github/workflows/`: Format, Lint,
-TypeCheck, Test, Build and Fallow), plus a report-only fallow job (audit, flags, security, similar code, suppressions)
+CI runs the quick checks on every push to `main`, every pull request to `main` and every merge group of the merge queue
+(`.github/workflows/`: Format, Lint, TypeCheck, Test, Build and Fallow), plus a report-only fallow job (audit, flags, security, similar code, suppressions)
 that writes to the job summary; the similar-code vectors are cached between runs, so that the job embeds only the
-functions that changed. E2E (its Chromium project) and Walk run on every pull request to `main`, on every push to
-`main` and on demand (`gh workflow run e2e.yml --ref <branch>`, `gh workflow run walk.yml --ref <branch>`): in each of
+functions that changed. E2E (its Chromium project) and Walk run on every pull request to `main`, on every merge group,
+on every push to `main` and on demand (`gh workflow run e2e.yml --ref <branch>`, `gh workflow run walk.yml --ref <branch>`): in each of
 their jobs the browser download runs beside the builds (`parallel` steps). A pull request merges only when every one of
 those jobs is green ("The branch rule of main"). The Source links workflow (`.github/workflows/source-links.yml`) runs
 `pnpm sources:links` on a weekly schedule and on demand to verify every distinct external source URL in the catalog. The
@@ -604,7 +607,8 @@ Every pull request follows `PR_CYCLE.md`: `/spec` files the issue, `/pstack:pote
 `DESIGN.md`, `/gstack-ship` opens the pull request that closes the issue, with its checklist
 (`.github/pull_request_template.md`) and screenshots at 390, 768 and 1280 px; then merge once every check of its CI is
 green ("The branch rule of main") and the diff is read; then the production QA after the deploy. It has two halves. The mechanical half is `pnpm qa:production`: it opens every address of the deployed sitemap
-and every specimen page in Chromium, Firefox and WebKit at the three widths, and fails on an answer that is not 200, an
+and every specimen page in Chromium, Firefox and WebKit in four windows (390 px as a phone, 768 px as a tablet and as a
+narrow desktop window with a mouse, 1280 px), and fails on an answer that is not 200, an
 axe violation, horizontal overflow, a console error or a page error. Production is this project's staging, so the
 Production QA workflow (`.github/workflows/production-qa.yml`) runs after the merge and no pull request waits for it: on
 each production deploy it opens the pages the merge changed and a fixed sample, and once a day the whole sitemap. It
@@ -621,9 +625,9 @@ cannot see `pnpm verify`, and says so.
 ## The branch rule of main
 
 A pull request merges into `main` only when every job of its CI is green (the owner, 2026-12-10). A branch rule on
-`main`, a setting of GitHub, holds it (on since 2026-12-11 00:35 JST): it requires the checks below, asks for the branch to be up to date with `main`,
-and lets nobody merge past it, an administrator neither. A required check matches a job by its name alone, so each name
-below is the `name` of one job of `.github/workflows/` that a pull request runs:
+`main`, a setting of GitHub, holds it (on since 2026-12-11 00:35 JST): it requires the checks below and lets nobody
+merge past it, an administrator neither. A required check matches a job by its name alone, so each name below is the
+`name` of one job of `.github/workflows/` that a pull request and a merge group run:
 
 | Required check        | Workflow        | What it is                                     |
 | --------------------- | --------------- | ---------------------------------------------- |
@@ -649,6 +653,28 @@ tables, and the branch rule on GitHub with them. A new check goes into the rule 
 or removed changes in the rule just before the merge, because the rule would otherwise wait for a check that the pull
 request no longer runs. The production QA still judges the deployed pages after the merge.
 
+### The merge queue
+
+A pull request merges through the merge queue of `main` (#625), a ruleset of the repository (`Merge queue of main`).
+The branch rule asked first for a branch up to date with `main`, so that what lands is what was tested, and each merge
+sent every other open pull request back through E2E (#625 counts the runs). The queue tests each pull request once
+more on top of `main` and of the pull requests ahead of it, as a merge group, and nobody updates a branch: the rule no
+longer asks for it.
+
+- An agent puts a pull request in the queue with `gh pr merge <number> --auto` once its checks are green, or before,
+  and names no merge method (`PR_CYCLE.md`, step 4, which also says what a failed group means).
+- The queue squashes each pull request into one commit, as every commit of `main` is; merges one pull request at a time,
+  since Production QA plans, reports and labels the pull request of the commit that Vercel deployed and a group of two
+  would land as one push; builds two groups at once, since one group's CI is about 60 jobs, the 60 the account runs at
+  once; asks every group to be green, not only the last; and waits 120 minutes for a check to report.
+- Every workflow of a required check runs on `merge_group`, on the group's branch (`gh-readonly-queue/main/pr-<n>-<base>`),
+  whose concurrency group no other run shares (`ci-workflows.test.ts`). The report-only fallow job skips a group.
+- After the queue merges a group, the push to `main` runs every workflow once more on the commit it made. Those runs
+  are of `main` itself, and they are the ones `pnpm qa:release` reads (`gh run list --branch main`); a group's run is
+  never read. Production QA starts from the status Vercel gives the production deployment of a commit of `main`.
+- Vercel deploys no branch of the queue (`vercel.json`, "Hosting"): it deploys no commit twice, so a preview of the
+  group's commit would leave `main`, which the queue moves to that commit, with no production build (#699).
+
 ## Hosting
 
 Every specimen page is sent with `Content-Security-Policy: frame-ancestors 'self'`, so that only the site itself can
@@ -664,7 +690,10 @@ repository reaches a setting made in a host's own dashboard.
 
 The site is deployed on Vercel, at https://design-world-two.vercel.app: the project `design-world` of the team
 `laststance`, connected to this repository. A merge to `main` is the production deploy. A push to any other branch
-gets a preview, which Vercel shows only to members of the team. Vercel's settings are in its dashboard: no framework
+gets a preview, which Vercel shows only to members of the team, except a branch of the merge queue
+(`gh-readonly-queue/**`, turned off by `git.deploymentEnabled` in `vercel.json`): Vercel deploys no commit twice, and
+the queue moves `main` to the commit of the group it tested, so a preview of the group would leave `main` with no
+production build (#699). Vercel's settings are in its dashboard: no framework
 preset, `pnpm build`, the output folder `dist`, and the variable `ENABLE_EXPERIMENTAL_COREPACK=1`, so that a build runs
 the pnpm that `package.json` names. Vercel takes the Node.js release from `engines` in `package.json`, which names the
 major of `.node-version` (`node-version.test.ts`).

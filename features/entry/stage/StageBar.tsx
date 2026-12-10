@@ -21,10 +21,10 @@ interface StageBarProps {
 /**
  * The stage's bar: the switch between the variants (a tab list that the arrow keys, Home and End move; a single
  * variant is named instead), the "Accessibility tree" button that swaps the picture for the variant's recorded
- * tree, and "Open in a new tab" to the variant's own page. Each variant's button and link are in the server's HTML;
- * the page's CSS shows those of the variant on the stage, and a variant with no recorded tree has no such button. The
- * tools keep one place whatever the number of tabs: at the bar's right from a stage 640px wide, in a row of their own
- * under the tabs below it (`entry-page.css`).
+ * tree, "Open in a new tab" to the variant's own page and "All variants" to the page that lists every variant of the
+ * site. Each variant's button and link are in the server's HTML; the page's CSS shows those of the variant on the stage,
+ * and a variant with no recorded tree has no such button. The tools keep one place whatever the number of tabs: at the
+ * bar's right from a stage 640px wide, in a row of their own under the tabs below it (`entry-page.css`).
  *
  * {@link Stage} renders it.
  *
@@ -89,8 +89,51 @@ export function StageBar({
             Open in a new tab
           </a>
         ))}
+        <AllVariantsLink address={view.allVariantsAddress} />
       </div>
     </div>
+  )
+}
+
+/**
+ * The link from the stage to the page that lists every variant of the site (the design review's D6: "reachable from the
+ * stage of every entry by a link 'All variants ›'"). It is a square pill with a grid of four tiles at every width, named
+ * "All variants" by its words, which assistive technology reads and a pointer that rests on it shows (`title`): a pill of
+ * words would take a third row of tools on a phone, under the 560px its first screen keeps for the specimen, and 75px
+ * from the tabs where the tools stand beside them (`entry-page.css`).
+ *
+ * {@link StageBar} renders it last in its tools.
+ *
+ * @param props - The address of the page of every variant.
+ * @returns The link.
+ */
+function AllVariantsLink({
+  address,
+}: {
+  readonly address: string
+}): ReactElement {
+  return (
+    <a
+      className="stage-tool stage-all-variants pill"
+      href={address}
+      title="All variants"
+    >
+      <svg
+        aria-hidden="true"
+        className="stage-all-variants-tiles"
+        fill="currentColor"
+        focusable="false"
+        height="14"
+        viewBox="0 0 14 14"
+        width="14"
+      >
+        <rect height="6" rx="1.5" width="6" />
+        <rect height="6" rx="1.5" width="6" x="8" />
+        <rect height="6" rx="1.5" width="6" y="8" />
+        <rect height="6" rx="1.5" width="6" x="8" y="8" />
+      </svg>
+      <span className="stage-all-variants-words">All variants</span>
+    </a>
   )
 }
 
@@ -162,6 +205,11 @@ function VariantTabs({
             onKeyDown={(event) => {
               onKeyDown(event, index)
             }}
+            aria-describedby={
+              variant.choice === null
+                ? undefined
+                : `${view.subjectId}-stage-tab-${variant.id}-choice`
+            }
             role="tab"
             // The inline head line selects the address's tab before this renders in the browser for the first time
             suppressHydrationWarning
@@ -169,12 +217,53 @@ function VariantTabs({
             type="button"
           >
             {variant.title}
+            <TrialChoiceMark
+              choice={variant.choice}
+              id={`${view.subjectId}-stage-tab-${variant.id}-choice`}
+            />
           </button>
         ))}
       </div>
       <TabStep count={counts.before} onPress={step} side="before" />
       <TabStep count={counts.after} onPress={step} side="after" />
     </div>
+  )
+}
+
+/**
+ * What the tab of a variant kept from a trial says of the trial's choice (#479): the tab of the one the product chose
+ * carries the word "Chosen", and every tab of a trial is described by its words for assistive technology ("Chosen in
+ * the product", "Not chosen in the product", "No choice was recorded"), which the variant's Markdown copy and JSON file
+ * say too. The mark is a word, not a colour, beside the variant's name, and the tab keeps that name alone.
+ *
+ * {@link VariantTabs} renders one in each tab.
+ *
+ * @param props - The variant's choice, or `null` for a variant from no trial, and the id that its tab names as its
+ * description.
+ * @returns The mark and the words of the description, or nothing for a variant from no trial.
+ */
+function TrialChoiceMark({
+  choice,
+  id,
+}: {
+  readonly choice: StageVariantView['choice']
+  readonly id: string
+}): ReactElement | null {
+  // Only a variant kept from a trial was ever up for a choice
+  if (choice === null) {
+    return null
+  }
+  return (
+    <>
+      {choice === 'Chosen in the product' && (
+        <span aria-hidden="true" className="stage-tab-chosen">
+          Chosen
+        </span>
+      )}
+      <span hidden id={id}>
+        {choice}
+      </span>
+    </>
   )
 }
 

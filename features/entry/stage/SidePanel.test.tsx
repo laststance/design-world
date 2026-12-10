@@ -13,6 +13,7 @@ const VIEW: FirstScreenView = {
     'Drawers hold the details of one item while the list stays in reach. The reader opens one, reads or edits, and closes it to go on.',
   checks: ['One.', 'Two.', 'Three.', 'Four.', 'Five.', 'Six.'],
   checkCount: '6 checks',
+  allVariantsAddress: '/variants',
 }
 
 test('lists every check, six of six, as a numbered list with no link to more', () => {
@@ -76,6 +77,7 @@ test('wraps each check sentence and its inline code spans in one grid-item eleme
       'Sortable headers carry `aria-sort`, and `aria-expanded` toggles.',
     ],
     checkCount: '1 check',
+    allVariantsAddress: '/variants',
   }
 
   // Act

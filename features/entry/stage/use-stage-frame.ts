@@ -17,6 +17,8 @@ import {
   READY_TIMEOUT_MS,
 } from './frame-readiness.ts'
 import type { FrameState } from './frame-readiness.ts'
+import type { SpecimenReach } from './specimen-reach.ts'
+import { useSpecimenReach } from './use-specimen-reach.ts'
 import { afterSeenTime } from './visible-wait.ts'
 
 /** What the stage says when its frame could not load, with the buttons that go with it. */
@@ -35,6 +37,8 @@ interface StageFrame {
   readonly state: FrameState
   /** The frame's address (the specimen page with the frame's token), or `null` while there is no frame. */
   readonly address: string | null
+  /** What a reader can do inside the running specimen: operate it, only scroll it, or nothing (#636). */
+  readonly reach: SpecimenReach
   /** Whether the reader entered the frame: until then it is inert, and the stage is one stop for the keyboard. */
   readonly entered: boolean
   /** Lets the reader in: the frame stops being inert and focus moves into it. */
@@ -74,7 +78,8 @@ function tokenOf(state: FrameState): string | null {
  *
  * @param input - The variant on the stage, its specimen page's address, whether the frame waits for Play, whether the
  * view is measured, the view's id, and the two refs.
- * @returns The frame's state and address, whether the reader is in, and the four actions.
+ * @returns The frame's state and address, what a reader can do inside its specimen ({@link useSpecimenReach}), whether
+ * the reader is in, and the four actions.
  *
  * @example
  * ```ts
@@ -265,12 +270,17 @@ export function useStageFrame(input: {
     )
   }
 
+  const address =
+    shown.phase === 'idle' || input.specimenAddress === undefined
+      ? null
+      : framedSpecimenAddress(input.specimenAddress, shown.token)
+  // The stage lets the reader in only where there is something to do inside: to operate, or else to scroll
+  const reach = useSpecimenReach(frameRef, shown.phase === 'ready', address)
+
   return {
     state: shown,
-    address:
-      shown.phase === 'idle' || input.specimenAddress === undefined
-        ? null
-        : framedSpecimenAddress(input.specimenAddress, shown.token),
+    address,
+    reach,
     entered,
     enter,
     leave: (): void => {
