@@ -221,6 +221,91 @@ for (const screen of SCREENS) {
   })
 }
 
+/** The HUD settings surfaces that scroll inside themselves on a phone, each with a switch row near its end. */
+const SCROLLING_HUD_SURFACES = [
+  { address: '/specimens/hud-panel--settings-card', row: 'Stop shortcut' },
+  { address: '/specimens/hud-panel--settings-menu', row: 'Stop shortcut' },
+] as const
+
+// protects=a finger presses the row it is on in an opened surface that scrolls inside itself: the HUD settings card and
+// menu, placed by their bar, keep their scroll through a press (#713); fails_when=a change of style inside the surface
+// (WebKit) or of its layout (Chromium: the row's press shade) makes the browser try its placements again from one that
+// lays it out whole, which puts its scroll back at the top, so that the tap turns another row;
+// no_claim=a swipe's own motion (the scroll is set where a swipe inside the surface leaves it)
+test("on a phone a finger that scrolls the HUD settings card and menu to their end and taps the Stop shortcut row turns that row's switch, and the surface stays scrolled", async ({
+  page,
+}) => {
+  // Arrange
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  const seen: string[] = []
+
+  // Act
+  // Each surface is opened, scrolled to its end as a swipe inside it leaves it, and its row tapped where it stands
+  for (const surface of SCROLLING_HUD_SURFACES) {
+    await page.goto(surface.address)
+    await expect(page.locator('html')).toHaveAttribute(
+      'data-specimen-ready',
+      '',
+    )
+    await page.locator('button[popovertarget^="settings-"]').tap()
+    const opened = page.locator('[popover]:popover-open[role="group"]')
+    await expect(opened).toBeVisible()
+    const scrollEnd = await opened.evaluate((element) => {
+      element.scrollTop = element.scrollHeight
+      return Math.round(element.scrollTop)
+    })
+    // The row that the press reaches is noted by its words, whichever row it is
+    await page.evaluate(() => {
+      const reached: string[] = []
+      Reflect.set(window, 'rowsReached', reached)
+      document.addEventListener(
+        'click',
+        (event) => {
+          const target = event.target
+          // A click that reaches no row is noted as the element it reached
+          if (target instanceof Element) {
+            const rowReached = target.closest('label, button')
+            reached.push(
+              rowReached === null
+                ? target.localName
+                : (rowReached.textContent ?? '').replace(/\s+/gu, ' ').trim(),
+            )
+          }
+        },
+        { capture: true },
+      )
+    })
+    const row = opened.locator('label.row', { hasText: surface.row })
+    const rowBox = await row.boundingBox()
+    await page.touchscreen.tap(
+      (rowBox?.x ?? 0) + (rowBox?.width ?? 0) - 40,
+      (rowBox?.y ?? 0) + (rowBox?.height ?? 0) / 2,
+    )
+    const rowsReached = async (): Promise<string[]> =>
+      page.evaluate(() => {
+        const reached: string[] = Reflect.get(window, 'rowsReached')
+        return reached
+      })
+    await expect
+      .poll(async () => (await rowsReached()).length)
+      .toBeGreaterThan(0)
+    const [firstReached] = await rowsReached()
+    const isStillOn = await row.locator('input').isChecked()
+    const scrollAfter = await opened.evaluate((element) =>
+      Math.round(element.scrollTop),
+    )
+    seen.push(
+      `${surface.address}: scrolls ${scrollEnd > 48 ? 'more than a row' : 'a row or less'}, the press reached "${firstReached ?? 'nothing'}", ${surface.row} ${isStillOn ? 'still on' : 'turned off'}, scroll ${scrollAfter === scrollEnd ? 'at its end' : `at ${String(scrollAfter)} of ${String(scrollEnd)}`}`,
+    )
+  }
+
+  // Assert
+  expect(seen).toEqual([
+    '/specimens/hud-panel--settings-card: scrolls more than a row, the press reached "Stop shortcut Ctrl+Opt+Cmd+S", Stop shortcut turned off, scroll at its end',
+    '/specimens/hud-panel--settings-menu: scrolls more than a row, the press reached "Stop shortcut Ctrl+Opt+Cmd+S", Stop shortcut turned off, scroll at its end',
+  ])
+})
+
 test('the opened-surface scan catches a 30 px control inside a popup that only exists after a press and passes a 44 px one', async ({
   page,
 }) => {

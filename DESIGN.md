@@ -3180,9 +3180,13 @@ has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-whi
   in the first view of the stage's 576px window (`17.5rem` from 40rem, `6rem` below, where no window holds the card
   above its bar). The popover itself stands inside the window wherever the reader has scrolled its button to: it is
   `position: fixed`, placed by its bar (`position-anchor`, `position-area: top`) and as wide as its room
-  (`anchor-size()`), and its `position-try-fallbacks` go in an order that alone chooses: whole above the bar, whole
-  below it (`flip-block`), then shorter and scrolling inside itself (`overflow: auto`, a `max-height` of its area)
-  above or below where that side has `15rem`, and last above whatever room it has. Placed on its room, it stood with
+  (`anchor-size()`), and its `position-try-fallbacks` go in an order that alone chooses: above the bar where that side
+  has `15rem`, below it where that side has `15rem` (`flip-block`), and last above whatever room it has, each as tall
+  as its content and its area allow and scrolling inside itself where it is taller (`overflow: auto`, a `max-height` of
+  its area). No option of a surface that scrolls inside itself lays it out whole, the first one included: a browser
+  tries the options again from the first on a change of style inside the surface (WebKit, any change) or of its layout
+  (Chromium: a row's press shade), and a first option with nothing to scroll put the scroll back at the top, so that a
+  finger that tapped the last row of a scrolled card pressed a row near its head (#713). Placed on its room, it stood with
   its head above the window (`pr563-dr-101`, `pr563-wd-101`); `position-try-order: most-height`, which one engine lacks,
   squeezed it into a sliver above a bar near the window's top there. A browser without anchor positioning shows it in
   the middle of the window. In the stage, an Escape that closes such a
@@ -3195,7 +3199,8 @@ has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-whi
   WebKit and in the entry page's stage; `tests/site/hud-panel.spec.ts` opens the HUD panel's three with the bar at the
   window's foot, in its middle and at its top, on the specimen pages and in the stage, at 342, 390, 768 and 1280px, and
   wants the surface inside the window and off the bar, no control in its place, and the button in the stage's first
-  view on arrival. A `<details>` whose own body
+  view on arrival; `tests/site/opened-touch-targets.spec.ts` scrolls the card and the menu to their end on a phone,
+  taps a row there, and wants that row's switch turned and the scroll where it was, in the five projects. A `<details>` whose own body
   floats over the page (`position: absolute`) is the same fault, which the read does not yet catch: seven pages still
   hold one (#559).
 - **A box that only clips uses `overflow: clip`, never `overflow: hidden`** (issue #373). `overflow: hidden` makes a
