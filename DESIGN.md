@@ -473,6 +473,8 @@ field is named by the words it shows, "Search or describe a UI" (`SEARCH_PROMPT`
   whole, its double ring clear of the fade: `components/search-chips.ts` moves the row (`scrollLeftToRevealPill` of
   `components/section-track.ts`), since Chromium and WebKit leave a control where it is once 32px of it shows, whatever
   the row's `scroll-padding-inline`, and so left every third chip under the end fade with its ring cut (`pr564-wd-101`).
+  It moves for the keyboard alone (`:focus-visible`): a chip that a mouse presses stays under the pointer, since
+  Chromium focuses a button on the press and a row that moved before the release would send the click to the row.
   The row is no Tab stop of its own (`tabindex="-1"`): Firefox makes a box that scrolls one, and stopped on the row with
   no name between the results and the first chip (`pr564-wd-106`). A wheel that runs up and down moves the row sideways
   while it can, as the stage's tabs do (`moveRowByWheel` of `lib/sideways-wheel.ts`), so that a mouse with no sideways

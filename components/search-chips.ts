@@ -98,8 +98,13 @@ export function installChipRow(browserWindow: Window): () => void {
       row.addEventListener(
         'focusin',
         (event) => {
-          // A chip that takes the focus; the row itself is none of this
-          if (event.target instanceof Element && event.target !== row) {
+          // A chip that the keyboard brings the focus to; the row itself is none of this, and a chip a mouse presses
+          // stays under the pointer, since a row that moved between the press and the release would lose the click
+          if (
+            event.target instanceof Element &&
+            event.target !== row &&
+            event.target.matches(':focus-visible')
+          ) {
             revealChip(row, event.target)
           }
         },

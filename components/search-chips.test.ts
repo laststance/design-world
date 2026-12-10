@@ -144,7 +144,7 @@ test('a chip that the Tab key reaches under the end fade is brought into view wi
   onTestFinished(installChipRow(window))
 
   // Act
-  chip.dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
+  chip.focus()
 
   // Assert
   // The fade starts at 751 - 32 = 719 and the ring ends at 835 + 4 = 839: the row moves by 120px
@@ -184,11 +184,49 @@ test('a chip that Shift+Tab reaches under the start fade is brought back into vi
   onTestFinished(installChipRow(window))
 
   // Act
-  chip.dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
+  chip.focus()
 
   // Assert
   // The start fade ends at 400 + 32 = 432 and the ring begins at 354 - 4 = 350: the row moves back by 82px
   expect(scrollLeft).toBe(534)
+})
+
+// protects=a mouse's press on a chip half under the end fade still toggles it: Chromium focuses a button on the press,
+// and a row that moved before the release sent the click to the row; fails_when=the row moves for a focus that no
+// keyboard gave (no :focus-visible); no_claim=the keyboard's chips, which the tests above read
+test('a chip that a mouse presses under the end fade stays under the pointer: the row moves for the keyboard alone', () => {
+  // Arrange
+  const row = document.createElement('div')
+  row.setAttribute('data-blume-search-filters', '')
+  row.style.scrollPaddingInlineStart = '32px'
+  let scrollLeft = 0
+  Object.defineProperty(row, 'scrollLeft', {
+    configurable: true,
+    get: () => scrollLeft,
+    set: (value: number) => {
+      scrollLeft = value
+    },
+  })
+  Object.defineProperty(row, 'clientWidth', { value: 351 })
+  Object.defineProperty(row, 'scrollWidth', { value: 1100 })
+  Object.defineProperty(row, 'clientLeft', { value: 0 })
+  row.getBoundingClientRect = () => new DOMRect(400, 600, 351, 57)
+  const chip = document.createElement('button')
+  chip.textContent = 'Accessibility 3'
+  chip.getBoundingClientRect = () => new DOMRect(715, 608, 120, 40)
+  row.append(chip)
+  document.body.append(row)
+  onTestFinished(() => {
+    row.remove()
+  })
+  onTestFinished(installChipRow(window))
+
+  // Act
+  // The focus a press gives a button: the event, with no keyboard behind it, so no :focus-visible
+  chip.dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
+
+  // Assert
+  expect(scrollLeft).toBe(0)
 })
 
 // protects=Firefox puts no nameless stop between the results and the first chip (pr564-wd-106); fails_when=the row is
