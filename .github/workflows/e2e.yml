@@ -66,11 +66,14 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
-  # The suite in the Chromium project (Chrome), in 20 jobs at once: the only project a push to main or a pull request
-  # runs. The account runs 20 jobs at a time. With 36 jobs of 2 workers, 15 jobs waited for the first wave to end and
-  # the run took 1,961 s (run 48471533639, issue #621). Each job now runs 4 workers, one for each core of the runner
-  # (E2E_WORKERS below; playwright.config.ts says what was measured), so a job does nearly twice the work in the same
-  # time, and 20 jobs start together. The jobs install Chromium's headless shell alone (`--only-shell`): a headless run
+  # The suite in the Chromium project (Chrome), in 30 jobs at once: the only project a push to main or a pull request
+  # runs. Each job runs 4 workers, one for each core of the runner (E2E_WORKERS below; playwright.config.ts says what
+  # was measured). Under GitHub Free the account ran 20 jobs at a time: 36 jobs of 2 workers made 15 jobs wait for the
+  # first wave, and the run took 1,961 s (run 48471533639); 20 jobs of 4 workers took 15,841 s of test steps against
+  # 25,960 s, the longest job 969 s (run 48509112451, issue #621). Since 2026-12-10 the organisation is on GitHub Team,
+  # which runs 60 jobs at a time: a pull request's 26 other jobs (Build, Search proof, Format, Lint, TypeCheck, 14 unit
+  # shards and their merge, 4 fallow jobs, 2 walk jobs) and these 30 start in one wave of 56, and a job takes about two
+  # thirds of the time it took in 20. The jobs install Chromium's headless shell alone (`--only-shell`): a headless run
   # with no `channel` starts it, and no test opens a window or names a channel. The other four projects
   # are the jobs below, with 36 (Firefox), 40 (WebKit), 32 (iPhone) and 28 (iPad) jobs of 2 workers: nobody has
   # measured 4 workers there (#624). The tests are dealt out to a project's jobs one by one
@@ -91,26 +94,36 @@ jobs:
         # job's number and how many jobs the project has. More entries mean more tests: raise `total` of a project and
         # add its jobs, and each takes its share of the new total
         include:
-          - { project: chromium, browser: chromium, shard: 1, total: 20 }
-          - { project: chromium, browser: chromium, shard: 2, total: 20 }
-          - { project: chromium, browser: chromium, shard: 3, total: 20 }
-          - { project: chromium, browser: chromium, shard: 4, total: 20 }
-          - { project: chromium, browser: chromium, shard: 5, total: 20 }
-          - { project: chromium, browser: chromium, shard: 6, total: 20 }
-          - { project: chromium, browser: chromium, shard: 7, total: 20 }
-          - { project: chromium, browser: chromium, shard: 8, total: 20 }
-          - { project: chromium, browser: chromium, shard: 9, total: 20 }
-          - { project: chromium, browser: chromium, shard: 10, total: 20 }
-          - { project: chromium, browser: chromium, shard: 11, total: 20 }
-          - { project: chromium, browser: chromium, shard: 12, total: 20 }
-          - { project: chromium, browser: chromium, shard: 13, total: 20 }
-          - { project: chromium, browser: chromium, shard: 14, total: 20 }
-          - { project: chromium, browser: chromium, shard: 15, total: 20 }
-          - { project: chromium, browser: chromium, shard: 16, total: 20 }
-          - { project: chromium, browser: chromium, shard: 17, total: 20 }
-          - { project: chromium, browser: chromium, shard: 18, total: 20 }
-          - { project: chromium, browser: chromium, shard: 19, total: 20 }
-          - { project: chromium, browser: chromium, shard: 20, total: 20 }
+          - { project: chromium, browser: chromium, shard: 1, total: 30 }
+          - { project: chromium, browser: chromium, shard: 2, total: 30 }
+          - { project: chromium, browser: chromium, shard: 3, total: 30 }
+          - { project: chromium, browser: chromium, shard: 4, total: 30 }
+          - { project: chromium, browser: chromium, shard: 5, total: 30 }
+          - { project: chromium, browser: chromium, shard: 6, total: 30 }
+          - { project: chromium, browser: chromium, shard: 7, total: 30 }
+          - { project: chromium, browser: chromium, shard: 8, total: 30 }
+          - { project: chromium, browser: chromium, shard: 9, total: 30 }
+          - { project: chromium, browser: chromium, shard: 10, total: 30 }
+          - { project: chromium, browser: chromium, shard: 11, total: 30 }
+          - { project: chromium, browser: chromium, shard: 12, total: 30 }
+          - { project: chromium, browser: chromium, shard: 13, total: 30 }
+          - { project: chromium, browser: chromium, shard: 14, total: 30 }
+          - { project: chromium, browser: chromium, shard: 15, total: 30 }
+          - { project: chromium, browser: chromium, shard: 16, total: 30 }
+          - { project: chromium, browser: chromium, shard: 17, total: 30 }
+          - { project: chromium, browser: chromium, shard: 18, total: 30 }
+          - { project: chromium, browser: chromium, shard: 19, total: 30 }
+          - { project: chromium, browser: chromium, shard: 20, total: 30 }
+          - { project: chromium, browser: chromium, shard: 21, total: 30 }
+          - { project: chromium, browser: chromium, shard: 22, total: 30 }
+          - { project: chromium, browser: chromium, shard: 23, total: 30 }
+          - { project: chromium, browser: chromium, shard: 24, total: 30 }
+          - { project: chromium, browser: chromium, shard: 25, total: 30 }
+          - { project: chromium, browser: chromium, shard: 26, total: 30 }
+          - { project: chromium, browser: chromium, shard: 27, total: 30 }
+          - { project: chromium, browser: chromium, shard: 28, total: 30 }
+          - { project: chromium, browser: chromium, shard: 29, total: 30 }
+          - { project: chromium, browser: chromium, shard: 30, total: 30 }
     env:
       E2E_SHARD: ${{ matrix.shard }}/${{ matrix.total }}
       # Four workers, one for each core of the runner; the jobs of the other four projects keep half the cores

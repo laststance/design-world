@@ -876,7 +876,7 @@ test('installs no full Chromium for a job of the Chromium project, whose every l
   ).toEqual([true, true, false])
 })
 
-test('deals the end-to-end tests of each project out to its jobs one by one: the jobs of a project are numbered 1 to its total with no gap, Chromium has 20 jobs of 4 workers (the 20 jobs the account runs at once; 36 jobs of 2 workers made 15 wait for a second wave), Firefox 36, WebKit 40, an iPhone 32 and an iPad 28, the shard reporter is a reporter of the suite, and the limit of a job is 20 minutes', () => {
+test("deals the end-to-end tests of each project out to its jobs one by one: the jobs of a project are numbered 1 to its total with no gap, Chromium has 30 jobs of 4 workers (they start beside a pull request's other jobs in one wave of the 60 that GitHub Team runs at once; 36 jobs of 2 workers made 15 wait for a second wave of GitHub Free's 20), Firefox 36, WebKit 40, an iPhone 32 and an iPad 28, the shard reporter is a reporter of the suite, and the limit of a job is 20 minutes", () => {
   // Arrange
   const workflow = readWorkflow('e2e.yml')
   const jobsOfTheWorkflow = E2E_JOBS.map((name) => workflow.jobs[name])
@@ -903,7 +903,7 @@ test('deals the end-to-end tests of each project out to its jobs one by one: the
       new Set([jobsOf(project).length]),
     )
   }
-  expect(jobsOf('chromium')).toHaveLength(20)
+  expect(jobsOf('chromium')).toHaveLength(30)
   // The other four projects, scaled from their last whole run by Chromium's growth: a count that fell back would
   // have every job of the project cancelled at the limit, and a cancelled job reports nothing
   expect(jobsOf('firefox')).toHaveLength(36)
@@ -915,6 +915,35 @@ test('deals the end-to-end tests of each project out to its jobs one by one: the
   )
   expect(reporterFiles).toContain('./tests/site/shard-reporter.ts')
   expect(existsSync('tests/site/shard-reporter.ts')).toBe(true)
+})
+
+test("starts a pull request's jobs in one wave: its 26 jobs outside E2E and E2E's 30 Chromium jobs are 56, within the 60 jobs that the account runs at once on GitHub Team (since 2026-12-10), so that no Chromium job waits for a runner that its own pull request holds", () => {
+  // Arrange
+  const workflowsOfAPullRequest = readdirSync('.github/workflows').filter(
+    (file) => runsOnPullRequestsToMain(readWorkflow(file)),
+  )
+
+  // Act
+  const jobsOutsideE2e = workflowsOfAPullRequest
+    .filter((file) => file !== 'e2e.yml')
+    .flatMap((file) => Object.values(readWorkflow(file).jobs))
+    .reduce(
+      (count, job) =>
+        count +
+        (job.strategy?.matrix === undefined
+          ? 1
+          : matrixCombinationsOf(job.strategy.matrix).length),
+      0,
+    )
+  const chromiumJobs = matrixCombinationsOf(
+    readWorkflow('e2e.yml').jobs.e2e?.strategy?.matrix ?? {},
+  ).length
+
+  // Assert
+  expect(jobsOutsideE2e).toBe(26)
+  expect(chromiumJobs).toBe(30)
+  // E2E's build runs before its Chromium jobs and its report after them, so they are no part of the wave
+  expect(jobsOutsideE2e + chromiumJobs).toBeLessThanOrEqual(60)
 })
 
 /**

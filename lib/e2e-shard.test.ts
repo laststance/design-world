@@ -30,16 +30,16 @@ test('keeps for a shard the tests it is dealt, and excludes the tests of every o
   expect(excludedFromThird).toEqual(['a', 'b', 'd', 'e', 'g'])
 })
 
-test('runs every test of a suite of 13000 tests, about the size of the Chromium project, in exactly one of its 20 jobs, 650 in each', () => {
+test('runs every test of a suite of 12990 tests, about the size of the Chromium project, in exactly one of its 30 jobs, 433 in each', () => {
   // Arrange
-  const tests = Array.from({ length: 13000 }, (_unused, index) => index)
+  const tests = Array.from({ length: 12990 }, (_unused, index) => index)
 
   // Act
   const runsOfEachTest = new Map<number, number>()
   const sizes: number[] = []
   // Each shard keeps the tests that it does not exclude
-  for (let current = 1; current <= 20; current += 1) {
-    const excluded = new Set(testsOfOtherShards(tests, { current, total: 20 }))
+  for (let current = 1; current <= 30; current += 1) {
+    const excluded = new Set(testsOfOtherShards(tests, { current, total: 30 }))
     const kept = tests.filter((candidate) => !excluded.has(candidate))
     sizes.push(kept.length)
     // Count each run of a test
@@ -49,8 +49,8 @@ test('runs every test of a suite of 13000 tests, about the size of the Chromium 
   }
 
   // Assert
-  expect(sizes).toEqual(Array.from({ length: 20 }, () => 650))
-  expect(runsOfEachTest.size).toBe(13000)
+  expect(sizes).toEqual(Array.from({ length: 30 }, () => 433))
+  expect(runsOfEachTest.size).toBe(12990)
   expect([...runsOfEachTest.values()].every((runs) => runs === 1)).toBe(true)
 })
 
