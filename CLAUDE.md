@@ -331,6 +331,15 @@ A reference site about interface design for developers who build UI with a codin
   every file of `src/` (the card's code in `src/og/` and what it imports), so that a patch of how a card is drawn draws
   every card again; a patch of another file of `src/` does too, which costs a build a few seconds. An upgrade of Blume
   needs it made anew; `scripts/blume-patch.test.ts` and `social-cards.test.ts` fail without it.
+- The same Blume patch holds a seventh change, to Blume's `:hover` rules: each stands inside `@media (hover: hover)`, so
+  that a tap on a touch screen leaves nothing lit, as `DESIGN.md` ("Feedback: hover, press and focus") holds the site's
+  own rules. It wraps the theme's rules (`src/theme/entry.ts` and its copy in
+  `dist/cli/chunk-8qc6p7b7.js`: the heading anchor, the code block's expand button, the lines of a block with focused
+  lines), the twoslash styles (`guardHoverRules` in `src/theme/twoslash.ts` and in the same chunk), the tooltip
+  (`src/components/content/Tooltip.astro`), the page actions' menu (`src/components/layout/PageActions.astro`), the
+  narration player (`src/components/layout/NarrationPlayer.astro`) and the assistant's links
+  (`src/components/islands/assistant.tsx`). An upgrade of Blume needs it made anew; `scripts/blume-patch.test.ts` fails
+  without it.
 - The licences are the owner's choice (2026-12-02): code under MIT (`LICENSE`), content under CC BY 4.0
   (`LICENSE-CONTENT`). `content/licence.mdx` (`/licence`), the footer's line (`LICENCE_LINE` in `lib/site.ts`),
   `package.json` and the README say the same, and `licence.test.ts` fails when one of them does not. Never change a
