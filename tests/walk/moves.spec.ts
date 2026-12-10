@@ -167,6 +167,9 @@ test.describe('with motion', () => {
           ),
         )}`,
       ).toBe('/atlas/components/modal null')
+      // Forward still brings the Drawer back after the press, as the next round of the loop these tests were cut from did
+      await page.evaluate(() => history.forward())
+      await expect(page.locator('h1')).toHaveText('Drawer')
     })
   }
 

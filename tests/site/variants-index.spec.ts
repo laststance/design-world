@@ -408,8 +408,13 @@ test('a filtered address whose list is still arriving when the island starts sho
   await page.goto('/variants?origin=original&platform=desktop', {
     waitUntil: 'commit',
   })
-  // The island has rendered the address's filters: its count line is no longer the server's. A page held halfway never
-  // has its load event, so this waits for the page as `goto` does, within the test's own limit
+  // The parser has reached the held script, halfway down the list, and the island has rendered the address's filters:
+  // its count line is no longer the server's. A page held halfway never has its load event, so this waits for the page
+  // as `goto` does, within the test's own limit
+  await page
+    .locator('[data-variant-tile]')
+    .nth(Math.floor(VARIANTS.length / 2) - 1)
+    .waitFor({ state: 'attached' })
   await page
     .getByText(`${keptIds.length} variants of ${VARIANTS.length}`, {
       exact: true,
