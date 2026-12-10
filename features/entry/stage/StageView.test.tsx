@@ -9,10 +9,15 @@ import { framedSpecimenAddress } from '../../../lib/specimen-messages.ts'
 
 import type { FirstScreenView, StageVariantView } from './first-screen-view.ts'
 import type { FrameState } from './frame-readiness.ts'
+import type { SpecimenReach } from './specimen-reach.ts'
 import { StageView } from './StageView.tsx'
 
 // React's act() expects to know it runs in a test
 Reflect.set(globalThis, 'IS_REACT_ACT_ENVIRONMENT', true)
+
+/** The server's HTML of the notice of a stage whose own script could not start, which every stage holds. */
+const SCRIPT_NOTICE_HTML =
+  '<div class="stage-script-notice" role="alert"><p>This specimen could not load. Reload the page to fetch the latest version.</p><div class="stage-notice-actions"><button class="stage-pill pill" data-reload-page="" type="button">Reload page</button></div></div>'
 
 /** Overlay as the stage shows it. */
 const OVERLAY: StageVariantView = {
@@ -29,6 +34,7 @@ const OVERLAY: StageVariantView = {
   accessibilityTree: '- dialog "Release notes"\n',
   window: { widthPx: 1024, heightPx: 576 },
   movesByItself: false,
+  choice: null,
 }
 
 /** Drawer's first screen with one variant. */
@@ -39,6 +45,7 @@ const VIEW: FirstScreenView = {
   usedFor: null,
   checks: ['Escape closes it.', 'Focus returns.'],
   checkCount: '2 checks',
+  allVariantsAddress: '/variants',
 }
 
 /**
@@ -55,6 +62,7 @@ function viewHtml(
     hasMoreBelow?: boolean
     isTreeShown?: boolean
     isWaitingForPlay?: boolean
+    reach?: SpecimenReach
   } = {},
 ): string {
   return renderToString(
@@ -66,6 +74,7 @@ function viewHtml(
             ? null
             : framedSpecimenAddress('/specimens/drawer--overlay', state.token),
         entered: options.entered ?? false,
+        reach: options.reach ?? 'operate',
         enter: () => undefined,
         leave: () => undefined,
         leaveToOperate: () => undefined,
@@ -99,6 +108,98 @@ test('shows the still alone, and no frame, before a frame exists', () => {
     html.includes('<iframe'),
     html.includes('Operate the specimen'),
   ]).toEqual([true, false, false])
+})
+
+// protects=the stage lets a reader in only where there is something to do inside, and says what (#636: "Operate the
+// specimen" let a reader into drawings where Tab found nothing); fails_when=a specimen with nothing to focus is offered to
+// be operated, one that only scrolls is not offered to be scrolled, or one with neither is offered anything or not said
+// to have nothing; no_claim=how the stage reads the specimen's page, which specimen-reach.test.ts holds
+test('offers to operate a ready specimen with something to focus, to scroll one that only scrolls, and says there is nothing to operate in one with neither', () => {
+  // Arrange
+  const state: FrameState = {
+    phase: 'ready',
+    variantId: 'drawer--overlay',
+    token: 'a1',
+  }
+
+  // Act
+  const offers = (['operate', 'scroll', 'nothing'] as const).map((reach) => {
+    const html = viewHtml(state, { reach })
+    return [
+      html.includes('>Operate the specimen<'),
+      html.includes('>Scroll the specimen<'),
+      html.includes('>Nothing to operate in this variant<'),
+    ]
+  })
+
+  // Assert
+  expect(offers).toEqual([
+    [true, false, false],
+    [false, true, false],
+    [false, false, true],
+  ])
+})
+
+// protects=a stage whose own script never starts can still say so and be reloaded, since the server's HTML holds the
+// words and a button that the line in the page's head answers (#467); fails_when=the notice is missing from the server's
+// HTML, its words differ from a specimen page's, or its button is not marked for the head line; no_claim=when the page's
+// CSS shows it, which tests/site/stage.spec.ts reads
+test("holds, in the server's HTML, the words of a stage whose script could not start and a button that the page's head line answers by loading the page again", () => {
+  // Arrange
+  const state: FrameState = { phase: 'idle' }
+
+  // Act
+  const html = viewHtml(state)
+
+  // Assert
+  expect(html.includes(SCRIPT_NOTICE_HTML)).toBe(true)
+})
+
+// protects=a stage whose script runs holds no words of a failure (a page that searches its text for "could not load", as
+// the walker does, finds none; #467); fails_when=the notice stays in the page once the stage's script runs;
+// no_claim=the server's HTML, which the test above reads
+test('takes the notice of a stage whose script could not start out of the page once the stage runs', async () => {
+  // Arrange
+  const container = document.body.appendChild(document.createElement('div'))
+  const root = createRoot(container)
+  onTestFinished(() => {
+    act(() => {
+      root.unmount()
+    })
+    container.remove()
+  })
+
+  // Act
+  await act(async () => {
+    root.render(
+      <StageView
+        frame={{
+          state: { phase: 'idle' },
+          address: null,
+          entered: false,
+          reach: 'operate',
+          enter: () => undefined,
+          leave: () => undefined,
+          leaveToOperate: () => undefined,
+          retry: () => undefined,
+        }}
+        frameRef={createRef()}
+        hasMoreBelow={false}
+        isTreeShown={false}
+        isWaitingForPlay={false}
+        layout={null}
+        measure={() => () => undefined}
+        onPlay={() => undefined}
+        onRetry={() => undefined}
+        operateRef={createRef()}
+        selected={OVERLAY}
+        view={VIEW}
+      />,
+    )
+  })
+
+  // Assert
+  expect(container.querySelector('.stage-script-notice')).toBeNull()
 })
 
 test('marks the view as a part of the specimen while more of it lies below, and does not while nothing does', () => {
@@ -142,7 +243,8 @@ test('says how to see the rest at the cut while more lies below: words that "Ope
     withMore.includes('Press the stage to scroll it'),
     withMore.includes('aria-describedby="drawer-stage-more"'),
     without.includes('aria-describedby'),
-    withMore.match(/<button/gu)?.length,
+    // The notice of a stage whose script did not start shows only then (the page's CSS): no control of a running stage
+    withMore.replace(SCRIPT_NOTICE_HTML, '').match(/<button/gu)?.length,
   ]).toEqual([true, true, true, false, 1])
 })
 
@@ -209,6 +311,7 @@ test('says how to leave the specimen while the reader is inside it, with a contr
         state,
         address: framedSpecimenAddress('/specimens/drawer--overlay', 'a1'),
         entered,
+        reach: 'operate',
         enter: () => undefined,
         leave: () => undefined,
         leaveToOperate: () => undefined,
@@ -285,6 +388,7 @@ test('keeps "Leave the specimen" out of the Tab key\'s order and out of the reac
           state,
           address: framedSpecimenAddress('/specimens/drawer--overlay', 'a1'),
           entered: true,
+          reach: 'operate',
           enter: () => undefined,
           leave: () => undefined,
           leaveToOperate: () => undefined,
@@ -448,6 +552,7 @@ test('shows no accessibility tree, and no note on how one was recorded, for a va
         state,
         address: framedSpecimenAddress('/specimens/drawer--overlay', 'a1'),
         entered: false,
+        reach: 'operate',
         enter: () => undefined,
         leave: () => undefined,
         leaveToOperate: () => undefined,
@@ -504,6 +609,7 @@ test('marks hidden variant stills as lazy-loaded while keeping the selected vari
           state,
           address: null,
           entered: false,
+          reach: 'operate',
           enter: () => undefined,
           leave: () => undefined,
           leaveToOperate: () => undefined,
