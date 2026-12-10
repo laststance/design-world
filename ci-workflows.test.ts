@@ -149,6 +149,195 @@ function runsOnPushAndPullRequest(workflow: Workflow): boolean {
 }
 
 /**
+ * Says whether a workflow runs on every pull request to `main`, and so puts its jobs' checks on a pull request.
+ *
+ * @param workflow - A workflow file's content.
+ * @returns Whether its `pull_request` trigger names the `main` branch.
+ */
+function runsOnPullRequestsToMain(workflow: Workflow): boolean {
+  return workflow.on.pull_request?.branches?.includes('main') === true
+}
+
+/**
+ * Lists every combination of a job's matrix: the `include` list as it stands, or else every value of each key of the
+ * matrix with every value of the others.
+ *
+ * @param matrix - The `strategy.matrix` of a job.
+ * @returns One record of the matrix's values for each job the matrix makes.
+ */
+function matrixCombinationsOf(
+  matrix: Readonly<Record<string, unknown>>,
+): Readonly<Record<string, unknown>>[] {
+  // A list of combinations, as the end-to-end jobs give theirs
+  if (Array.isArray(matrix.include)) {
+    return matrix.include
+  }
+  return Object.entries(matrix).reduce<Readonly<Record<string, unknown>>[]>(
+    (combinations, [key, values]) =>
+      // A key with a list of values multiplies the combinations so far; any other key adds none
+      Array.isArray(values)
+        ? combinations.flatMap((combination) =>
+            values.map((value: unknown) => ({ ...combination, [key]: value })),
+          )
+        : combinations,
+    [{}],
+  )
+}
+
+/**
+ * Lists the names of the checks a job puts on a commit, which a required check of the branch rule matches: the job's
+ * `name` with each combination of its matrix in place (`Walk (${{ matrix.shard }}/2)` gives `Walk (1/2)` and
+ * `Walk (2/2)`), or its id when it has no name, as GitHub names it.
+ *
+ * @param jobId - The job's key under `jobs`.
+ * @param job - The job.
+ * @returns One name for each job the matrix makes, or the one name of a job without a matrix.
+ */
+function checkNamesOf(jobId: string, job: Job): string[] {
+  const name = job.name ?? jobId
+  const matrix = job.strategy?.matrix
+  // A job without a matrix puts one check, of its own name
+  if (matrix === undefined) {
+    return [name]
+  }
+  const combinations = matrixCombinationsOf(matrix)
+  return combinations.map((combination) =>
+    name
+      .replaceAll(/\$\{\{ matrix\.([\w-]+) \}\}/gu, (_whole, key: string) =>
+        String(combination[key]),
+      )
+      .replaceAll('${{ strategy.job-total }}', String(combinations.length)),
+  )
+}
+
+/**
+ * Lists the checks that a document's table of the branch rule names: the first cell of each row, in backticks.
+ *
+ * @param document - The document's text.
+ * @param heading - The heading line that opens the part of the document with the table, such as `## 4. Merge`.
+ * @returns The names of the checks, in the table's order.
+ */
+function requiredChecksIn(document: string, heading: string): string[] {
+  const part = document.split(`\n${heading}\n`)[1]?.split(/\n## /u)[0] ?? ''
+  return [...part.matchAll(/^ *\| `([^`]+)` +\|/gmu)].map(
+    (match) => match[1] ?? '',
+  )
+}
+
+/** The paths of a run's `github` context that a concurrency group of the workflows reads. */
+const RUN_CONTEXT_PATHS = [
+  'github.event_name',
+  'github.ref',
+  'github.run_id',
+  'github.event.sha',
+] as const
+
+/**
+ * Makes what a run's `github` context holds of the paths a concurrency group reads.
+ *
+ * @param event - The event that started the run (`push`, `pull_request`, `schedule`, `workflow_dispatch`, `status`).
+ * @param ref - The ref of the run: `refs/pull/<n>/merge` for a pull request, the branch for the others.
+ * @param runId - The run's own number.
+ * @param sha - The commit a status is of; no other event has one.
+ * @returns The values, by path.
+ */
+function runOf(
+  event: string,
+  ref: string,
+  runId: number,
+  sha?: string,
+): ReadonlyMap<string, string> {
+  const values = new Map([
+    ['github.event_name', event],
+    ['github.ref', ref],
+    ['github.run_id', String(runId)],
+  ])
+  // Only a status carries the commit it is of
+  if (sha !== undefined) {
+    values.set('github.event.sha', sha)
+  }
+  return values
+}
+
+/**
+ * Works out the concurrency group of a run, as GitHub does from the workflow's `concurrency.group`: each `${{ }}` is
+ * replaced by the value it reads, and `a || b` takes the first side that holds one.
+ *
+ * @param workflow - The workflow.
+ * @param run - The run's context, from {@link runOf}.
+ * @returns The group's name.
+ * @throws When the group reads a path that {@link RUN_CONTEXT_PATHS} does not model, or that the run holds no value at.
+ */
+function concurrencyGroupOf(
+  workflow: Workflow,
+  run: ReadonlyMap<string, string>,
+): string {
+  const group = workflow.concurrency?.group ?? ''
+  return group.replaceAll(
+    /\$\{\{ (.+?) \}\}/gu,
+    (_whole, expression: string) => {
+      const sides = expression.split('||').map((side) => side.trim())
+      // Each side must be a path the model knows
+      for (const side of sides) {
+        // A path that the model does not know would make every run look alike
+        if (!RUN_CONTEXT_PATHS.some((path) => path === side)) {
+          throw new Error(
+            `${group} reads ${side}, which the test does not model`,
+          )
+        }
+      }
+      const value = sides
+        .map((side) => run.get(side))
+        .find((held) => held !== undefined)
+      // A group that reads nothing for the run would put every run of that kind in one group by accident
+      if (value === undefined) {
+        throw new Error(`${group} holds no value for this run`)
+      }
+      return value
+    },
+  )
+}
+
+/**
+ * Says where a job of a pull request stands in the branch rule of `main`: a required check, a job that a required check
+ * needs (and so stands for), a report-only job, or outside the rule.
+ *
+ * @param jobId - The job's key under `jobs`.
+ * @param job - The job.
+ * @param requiredIds - The keys of the workflow's jobs whose every check the rule requires.
+ * @param neededByARequiredJob - The keys of the jobs that one of those needs.
+ * @returns The job's place, in words.
+ */
+function placeInTheBranchRule(
+  jobId: string,
+  job: Job,
+  requiredIds: ReadonlySet<string>,
+  neededByARequiredJob: ReadonlySet<string>,
+): string {
+  // Every check of the job is required
+  if (requiredIds.has(jobId)) {
+    return 'required'
+  }
+  // A required job needs it, and fails when it did not pass
+  if (neededByARequiredJob.has(jobId)) {
+    return 'needed by a required job'
+  }
+  return job['continue-on-error'] === true ? 'report only' : 'outside the rule'
+}
+
+/**
+ * Says whether a step fails its job when a job it needs did not pass: its condition reads `needs.` and it exits 1.
+ *
+ * @param step - A step of a job.
+ * @returns Whether the step is such a guard.
+ */
+function failsWhenANeedDidNotPass(step: Step): boolean {
+  return (
+    (step.if ?? '').includes('needs.') && (step.run ?? '').includes('exit 1')
+  )
+}
+
+/**
  * Reads the commands of package.json's scripts, by name.
  *
  * @returns Each script's command.
@@ -802,8 +991,8 @@ test('pins every action of every workflow to a full commit with its version in a
     { contents: 'read' },
   ])
   expect(workflows.map((workflow) => workflow.concurrency?.group)).toEqual([
-    'e2e-${{ github.ref }}',
-    'walk-${{ github.ref }}',
+    'e2e-${{ github.event_name }}-${{ github.ref }}',
+    'walk-${{ github.event_name }}-${{ github.ref }}',
   ])
   // The build job, the five jobs of the matrix, the report job and the walk job
   expect(checkouts.map((step) => step.with?.['persist-credentials'])).toEqual([
@@ -896,7 +1085,7 @@ test('has every pull request run the quick gates: lint, types, unit tests with c
   expect(gatesWithoutAPullRequestRun).toEqual([])
 })
 
-test('runs the slow suites, the Playwright tests (the lens and the keyboard among them) and the walker, on every push to main and on demand, and on no pull request', () => {
+test('runs the Playwright tests (the lens and the keyboard among them) and the walker on every pull request to main, on every push to main and on demand, so that what they find holds the pull request and never shows first on main', () => {
   // Arrange
   const slowSuites = [
     { file: 'e2e.yml', command: 'pnpm test:e2e:built' },
@@ -913,9 +1102,9 @@ test('runs the slow suites, the Playwright tests (the lens and the keyboard amon
     return {
       file,
       runsItsCommand: commands.some((run) => run.includes(command)),
+      onEveryPullRequestToMain: runsOnPullRequestsToMain(workflow),
       onEveryPushToMain: workflow.on.push?.branches?.includes('main') === true,
       onDemand: 'workflow_dispatch' in workflow.on,
-      onPullRequests: 'pull_request' in workflow.on,
     }
   })
 
@@ -924,16 +1113,16 @@ test('runs the slow suites, the Playwright tests (the lens and the keyboard amon
     {
       file: 'e2e.yml',
       runsItsCommand: true,
+      onEveryPullRequestToMain: true,
       onEveryPushToMain: true,
       onDemand: true,
-      onPullRequests: false,
     },
     {
       file: 'walk.yml',
       runsItsCommand: true,
+      onEveryPullRequestToMain: true,
       onEveryPushToMain: true,
       onDemand: true,
-      onPullRequests: false,
     },
   ])
   // The lens and keyboard tests are specs of the suite, which the E2E workflow runs
@@ -941,7 +1130,7 @@ test('runs the slow suites, the Playwright tests (the lens and the keyboard amon
   expect(existsSync('tests/site/stage-keyboard.spec.ts')).toBe(true)
 })
 
-test('runs the Chromium project alone on a push to main, and all five projects on a daily schedule and on demand, and no project on a pull request', () => {
+test('runs the Chromium project alone on a pull request to main and on a push to main, and all five projects on a daily schedule and on demand: the jobs of the other four name the schedule and a run by hand as the only events they run on', () => {
   // Arrange
   const workflow = readWorkflow('e2e.yml')
 
@@ -956,13 +1145,24 @@ test('runs the Chromium project alone on a push to main, and all five projects o
           ),
         ]
       : []
+  const eventsEachOtherJobRunsOn = E2E_JOBS.slice(1).map((name) => {
+    const condition = String(workflow.jobs[name]?.if)
+    return {
+      name,
+      namesTheEventsItRunsOn: [
+        ...condition.matchAll(/github\.event_name == '(\w+)'/gu),
+      ].map((match) => match[1]),
+      // A condition that leaves events out (`!= 'push'`) lets in every event it does not name, a pull request among them
+      leavesEventsOut: condition.includes('github.event_name !='),
+    }
+  })
 
   // Assert
+  expect(workflow.on.pull_request?.branches).toEqual(['main'])
   expect(workflow.on.push?.branches).toEqual(['main'])
   expect(workflow.on.schedule?.map(({ cron }) => cron)).toEqual(['0 3 * * *'])
   expect('workflow_dispatch' in workflow.on).toBe(true)
-  expect('pull_request' in workflow.on).toBe(false)
-  // Each job runs the one project it is named for, and the jobs of the other four do not run on a push
+  // Each job runs the one project it is named for
   expect(E2E_JOBS.map((name) => projectsOf(workflow.jobs[name]))).toEqual([
     ['chromium'],
     ['firefox'],
@@ -970,15 +1170,317 @@ test('runs the Chromium project alone on a push to main, and all five projects o
     ['iphone'],
     ['ipad'],
   ])
-  // Each of the other four
-  for (const name of E2E_JOBS.slice(1)) {
-    expect(workflow.jobs[name]?.if).toContain("github.event_name != 'push'")
+  expect(eventsEachOtherJobRunsOn).toEqual([
+    {
+      name: 'e2e_firefox',
+      namesTheEventsItRunsOn: ['schedule', 'workflow_dispatch'],
+      leavesEventsOut: false,
+    },
+    {
+      name: 'e2e_webkit',
+      namesTheEventsItRunsOn: ['schedule', 'workflow_dispatch'],
+      leavesEventsOut: false,
+    },
+    {
+      name: 'e2e_iphone',
+      namesTheEventsItRunsOn: ['schedule', 'workflow_dispatch'],
+      leavesEventsOut: false,
+    },
+    {
+      name: 'e2e_ipad',
+      namesTheEventsItRunsOn: ['schedule', 'workflow_dispatch'],
+      leavesEventsOut: false,
+    },
+  ])
+})
+
+test('gives each kind of run of E2E, Walk and Production QA a concurrency group of its own: a newer push to main or to one pull request calls off the older run of that kind, and no run of one kind calls off a run of another (issue #619: a merge called off the daily run of all five projects)', () => {
+  // Arrange
+  const kindsOfEachWorkflow = {
+    'e2e.yml': {
+      'a push to main': [
+        runOf('push', 'refs/heads/main', 1),
+        runOf('push', 'refs/heads/main', 2),
+      ],
+      'pull request 7': [
+        runOf('pull_request', 'refs/pull/7/merge', 3),
+        runOf('pull_request', 'refs/pull/7/merge', 4),
+      ],
+      'pull request 8': [
+        runOf('pull_request', 'refs/pull/8/merge', 5),
+        runOf('pull_request', 'refs/pull/8/merge', 6),
+      ],
+      'the schedule': [
+        runOf('schedule', 'refs/heads/main', 7),
+        runOf('schedule', 'refs/heads/main', 8),
+      ],
+      'a run by hand': [
+        runOf('workflow_dispatch', 'refs/heads/main', 9),
+        runOf('workflow_dispatch', 'refs/heads/main', 10),
+      ],
+    },
+    'walk.yml': {
+      'a push to main': [
+        runOf('push', 'refs/heads/main', 1),
+        runOf('push', 'refs/heads/main', 2),
+      ],
+      'pull request 7': [
+        runOf('pull_request', 'refs/pull/7/merge', 3),
+        runOf('pull_request', 'refs/pull/7/merge', 4),
+      ],
+      'pull request 8': [
+        runOf('pull_request', 'refs/pull/8/merge', 5),
+        runOf('pull_request', 'refs/pull/8/merge', 6),
+      ],
+      'a run by hand': [
+        runOf('workflow_dispatch', 'refs/heads/main', 9),
+        runOf('workflow_dispatch', 'refs/heads/main', 10),
+      ],
+    },
+    // A status runs the file of the default branch with that branch's ref, and carries the commit it is of
+    'production-qa.yml': {
+      'a status of commit A': [
+        runOf('status', 'refs/heads/main', 1, 'a'.repeat(40)),
+        runOf('status', 'refs/heads/main', 2, 'a'.repeat(40)),
+      ],
+      'a status of commit B': [
+        runOf('status', 'refs/heads/main', 3, 'b'.repeat(40)),
+        runOf('status', 'refs/heads/main', 4, 'b'.repeat(40)),
+      ],
+      'the schedule': [
+        runOf('schedule', 'refs/heads/main', 7),
+        runOf('schedule', 'refs/heads/main', 8),
+      ],
+      'a run by hand': [
+        runOf('workflow_dispatch', 'refs/heads/main', 9),
+        runOf('workflow_dispatch', 'refs/heads/main', 10),
+      ],
+    },
   }
-  // One run at a time for a branch, a newer run taking the place of an older one
-  expect(workflow.concurrency).toEqual({
-    group: 'e2e-${{ github.ref }}',
-    'cancel-in-progress': true,
-  })
+
+  // Act
+  const groupsOfEachWorkflow = Object.entries(kindsOfEachWorkflow).map(
+    ([file, kinds]) => {
+      const workflow = readWorkflow(file)
+      const groupsOfEachKind = Object.entries(kinds).map(([kind, runs]) => ({
+        kind,
+        groups: runs.map((run) => concurrencyGroupOf(workflow, run)),
+      }))
+      return {
+        file,
+        cancelsAnOlderRunInProgress:
+          workflow.concurrency?.['cancel-in-progress'],
+        // Whether the newer run of a kind lands in the older run's group, and so calls it off
+        newerRunCallsOffTheOlder: Object.fromEntries(
+          groupsOfEachKind.map(({ kind, groups }) => [
+            kind,
+            new Set(groups).size === 1,
+          ]),
+        ),
+        // Every group that runs of two kinds would share
+        groupsSharedByTwoKinds: groupsOfEachKind.flatMap(({ kind, groups }) =>
+          groupsOfEachKind
+            .filter((other) => other.kind !== kind)
+            .flatMap((other) =>
+              groups.filter((group) => other.groups.includes(group)),
+            ),
+        ),
+      }
+    },
+  )
+
+  // Assert
+  expect(groupsOfEachWorkflow).toEqual([
+    {
+      file: 'e2e.yml',
+      cancelsAnOlderRunInProgress: true,
+      newerRunCallsOffTheOlder: {
+        'a push to main': true,
+        'pull request 7': true,
+        'pull request 8': true,
+        'the schedule': true,
+        'a run by hand': true,
+      },
+      groupsSharedByTwoKinds: [],
+    },
+    {
+      file: 'walk.yml',
+      cancelsAnOlderRunInProgress: true,
+      newerRunCallsOffTheOlder: {
+        'a push to main': true,
+        'pull request 7': true,
+        'pull request 8': true,
+        'a run by hand': true,
+      },
+      groupsSharedByTwoKinds: [],
+    },
+    // The schedule and a run by hand open the whole sitemap, each in a group of its own run, which nothing calls off
+    {
+      file: 'production-qa.yml',
+      cancelsAnOlderRunInProgress: true,
+      newerRunCallsOffTheOlder: {
+        'a status of commit A': true,
+        'a status of commit B': true,
+        'the schedule': false,
+        'a run by hand': false,
+      },
+      groupsSharedByTwoKinds: [],
+    },
+  ])
+})
+
+test('lists the same checks for the branch rule of main in PR_CYCLE.md and README.md, each the name of exactly one job of the workflows a pull request runs, so that no required check waits for ever for a job that was renamed and none means two jobs', () => {
+  // Arrange
+  const cycle = readFileSync('PR_CYCLE.md', 'utf8')
+  const readme = readFileSync('README.md', 'utf8')
+  const workflowsOfAPullRequest = readdirSync('.github/workflows')
+    .map(readWorkflow)
+    .filter(runsOnPullRequestsToMain)
+
+  // Act
+  const inTheCycle = requiredChecksIn(cycle, '## 4. Merge')
+  const inTheReadme = requiredChecksIn(readme, '## The branch rule of main')
+  const checksOfAPullRequest = workflowsOfAPullRequest.flatMap((workflow) =>
+    Object.entries(workflow.jobs).flatMap(([jobId, job]) =>
+      checkNamesOf(jobId, job),
+    ),
+  )
+  const jobsEachNameNames = inTheCycle.map((name) => [
+    name,
+    checksOfAPullRequest.filter((check) => check === name).length,
+  ])
+
+  // Assert
+  expect(inTheCycle).toEqual([
+    'Build',
+    'Search proof',
+    'TypeCheck',
+    'Lint',
+    'Format',
+    'Unit tests',
+    'Fallow dupes',
+    'Fallow dead-code',
+    'Fallow architecture',
+    'Report',
+    'Walk (1/2)',
+    'Walk (2/2)',
+  ])
+  expect(inTheReadme).toEqual([
+    'Build',
+    'Search proof',
+    'TypeCheck',
+    'Lint',
+    'Format',
+    'Unit tests',
+    'Fallow dupes',
+    'Fallow dead-code',
+    'Fallow architecture',
+    'Report',
+    'Walk (1/2)',
+    'Walk (2/2)',
+  ])
+  expect(jobsEachNameNames).toEqual([
+    ['Build', 1],
+    ['Search proof', 1],
+    ['TypeCheck', 1],
+    ['Lint', 1],
+    ['Format', 1],
+    ['Unit tests', 1],
+    ['Fallow dupes', 1],
+    ['Fallow dead-code', 1],
+    ['Fallow architecture', 1],
+    ['Report', 1],
+    ['Walk (1/2)', 1],
+    ['Walk (2/2)', 1],
+  ])
+  // The build of the E2E workflow has a name of its own, since build.yml's Build is a required check
+  expect(readWorkflow('e2e.yml').jobs.build?.name).toBe('E2E build')
+})
+
+test('leaves no job of a pull request outside the branch rule of main: each is a required check, a job that a required check needs and fails without, or a report-only job, and no required check is a job that its own condition could skip, which GitHub would count as green', () => {
+  // Arrange
+  const required = new Set(
+    requiredChecksIn(readFileSync('PR_CYCLE.md', 'utf8'), '## 4. Merge'),
+  )
+  const workflowsOfAPullRequest = readdirSync('.github/workflows')
+    .map((file) => ({ file, workflow: readWorkflow(file) }))
+    .filter(({ workflow }) => runsOnPullRequestsToMain(workflow))
+
+  // Act
+  const jobsOfAPullRequest = workflowsOfAPullRequest.flatMap(
+    ({ file, workflow }) => {
+      const jobs = Object.entries(workflow.jobs)
+      const requiredIds = new Set(
+        jobs
+          .filter(([jobId, job]) =>
+            checkNamesOf(jobId, job).every((name) => required.has(name)),
+          )
+          .map(([jobId]) => jobId),
+      )
+      const neededByARequiredJob = new Set(
+        jobs
+          .filter(([jobId]) => requiredIds.has(jobId))
+          .flatMap(([, job]) => [job.needs ?? []].flat()),
+      )
+      return jobs.map(([jobId, job]) => ({
+        name: `${file}: ${jobId}`,
+        job,
+        place: placeInTheBranchRule(
+          jobId,
+          job,
+          requiredIds,
+          neededByARequiredJob,
+        ),
+        // The jobs a job stands for: what it needs that the rule does not require on its own
+        standsFor: [job.needs ?? []]
+          .flat()
+          .filter((need) => !requiredIds.has(need)),
+      }))
+    },
+  )
+  const requiredJobs = jobsOfAPullRequest.filter(
+    ({ place }) => place === 'required',
+  )
+  // A required job that its condition skips reports success; only a cancelled run's cancellation is let through, and a
+  // cancelled run ends such a job as cancelled, which is no green
+  const requiredJobsTheirConditionCouldSkip = requiredJobs
+    .filter(
+      ({ job }) => job.if !== undefined && job.if !== '${{ !cancelled() }}',
+    )
+    .map(({ name }) => name)
+  const requiredJobsThatPassWhenAJobTheyStandForFailed = requiredJobs
+    .filter(
+      ({ job, standsFor }) =>
+        standsFor.length > 0 && !job.steps.some(failsWhenANeedDidNotPass),
+    )
+    .map(({ name }) => name)
+
+  // Assert
+  expect(
+    jobsOfAPullRequest.map(({ name, place }) => `${name}: ${place}`),
+  ).toEqual([
+    'build.yml: build: required',
+    'build.yml: search-proof: required',
+    'e2e.yml: build: needed by a required job',
+    'e2e.yml: e2e: needed by a required job',
+    'e2e.yml: e2e_firefox: needed by a required job',
+    'e2e.yml: e2e_webkit: needed by a required job',
+    'e2e.yml: e2e_iphone: needed by a required job',
+    'e2e.yml: e2e_ipad: needed by a required job',
+    'e2e.yml: report: required',
+    'fallow.yml: dupes: required',
+    'fallow.yml: dead-code: required',
+    'fallow.yml: architecture: required',
+    'fallow.yml: analyses: report only',
+    'format.yml: format: required',
+    'lint.yml: lint: required',
+    'test.yml: unit: needed by a required job',
+    'test.yml: merge: required',
+    'typecheck.yml: typecheck: required',
+    'walk.yml: walk: required',
+  ])
+  expect(requiredJobsTheirConditionCouldSkip).toEqual([])
+  expect(requiredJobsThatPassWhenAJobTheyStandForFailed).toEqual([])
 })
 
 test('lets a run by hand name the projects to run, all five by default, and skips the jobs of a project it does not name, so that a run for one project costs its own jobs and not those of all five', () => {
@@ -1003,10 +1505,10 @@ test('lets a run by hand name the projects to run, all five by default, and skip
   expect(conditionOf('e2e')).toBe(
     "${{ github.event_name != 'workflow_dispatch' || contains(inputs.projects, 'chromium') }}",
   )
-  // Each of the other four skips on a push, and on demand when it is not named
+  // Each of the other four runs on the schedule, and on demand when it is named: never on a push or a pull request
   for (const project of ['firefox', 'webkit', 'iphone', 'ipad']) {
     expect(conditionOf(`e2e_${project}` as (typeof E2E_JOBS)[number])).toBe(
-      `\${{ github.event_name != 'push' && (github.event_name != 'workflow_dispatch' || contains(inputs.projects, '${project}')) }}`,
+      `\${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && contains(inputs.projects, '${project}')) }}`,
     )
   }
   // The report merges what ran (unless the run is cancelled), and a skipped job is no failure
