@@ -593,6 +593,12 @@
       --cols: 3;
     }
   }
+  /* The rows coming hold one row of the listing's columns: two of their three in two columns, never two and one */
+  @container (min-width: 18.625rem) and (width < 28.25rem) {
+    .sp .items.sk > .item:nth-child(3) {
+      display: none;
+    }
+  }
   .sp .item {
     display: grid;
     min-width: 0;
