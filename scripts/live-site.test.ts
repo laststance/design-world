@@ -332,7 +332,7 @@ test('the live check reads the preview of each branch at the address that Vercel
   ])
 })
 
-test('a branch that no comment of Vercel’s names is read at the address Vercel’s documentation gives a branch while its host label holds 63 characters, and a longer one fails, naming the branch and the address its name makes: a comment that copies Vercel’s line is not Vercel’s', () => {
+test('a branch that no comment of Vercel’s names is read at the address Vercel’s documentation gives a branch while its host label holds 63 characters, and a longer one fails, naming the branch and the address its name makes: a comment that copies Vercel’s line is not Vercel’s, and Vercel’s comment with an empty address names nothing', () => {
   // Arrange
   const copiedLine = vercelCommentBody('copied', {
     name: 'design-world',
@@ -349,7 +349,16 @@ test('a branch that no comment of Vercel’s names is read at the address Vercel
     'api repos/laststance/design-world/issues/647/comments --paginate --slurp':
       JSON.stringify([
         [{ user: { login: 'someone' }, body: copiedLine }],
-        [{ user: null, body: 'A comment of a deleted account.' }],
+        [
+          { user: null, body: 'A comment of a deleted account.' },
+          {
+            user: { login: 'vercel[bot]' },
+            body: vercelCommentBody('empty', {
+              name: 'design-world',
+              previewUrl: '',
+            }),
+          },
+        ],
       ]),
   })
   const branches = [
@@ -377,7 +386,37 @@ test('a branch that no comment of Vercel’s names is read at the address Vercel
     {
       kind: 'not-found',
       problem:
-        "Vercel named no address for the preview of fix/read-lines-near-entries-pull-refresh (no pull request of the branch holds its comment), and https://design-world-git-fix-read-lines-near-entries-pull-refresh-laststance.vercel.app/, the address the branch's name makes, has a first label of 68 characters: over 63, Vercel shortens it by a rule its documentation does not give, so the preview was not read.",
+        "No address that Vercel named was found for the preview of fix/read-lines-near-entries-pull-refresh (no pull request of the branch holds its comment), and https://design-world-git-fix-read-lines-near-entries-pull-refresh-laststance.vercel.app/, the address the branch's name makes, has a first label of 68 characters: over 63, Vercel shortens it by a rule its documentation does not give, so the preview was not read.",
+    },
+  ])
+})
+
+test('while GitHub does not answer, a branch whose host label fits is still read at the address Vercel’s documentation gives it, and a longer one fails with GitHub’s refusal in its sentence', () => {
+  // Arrange
+  const gh = (args: readonly string[]): string => {
+    throw new Error(`gh ${args[0] ?? ''} failed: HTTP 503: Service Unavailable`)
+  }
+  const branches = [
+    'fix/entry-stage-faults-and-links',
+    'fix/read-lines-near-entries-pull-refresh',
+  ]
+
+  // Act
+  const locations = branches.map((branch) =>
+    previewLocationOf(gh, 'laststance/design-world', branch),
+  )
+
+  // Assert
+  expect(locations).toEqual([
+    {
+      kind: 'found',
+      address:
+        'https://design-world-git-fix-entry-stage-faults-and-links-laststance.vercel.app/',
+    },
+    {
+      kind: 'not-found',
+      problem:
+        "No address that Vercel named was found for the preview of fix/read-lines-near-entries-pull-refresh (GitHub did not answer: gh api failed: HTTP 503: Service Unavailable), and https://design-world-git-fix-read-lines-near-entries-pull-refresh-laststance.vercel.app/, the address the branch's name makes, has a first label of 68 characters: over 63, Vercel shortens it by a rule its documentation does not give, so the preview was not read.",
     },
   ])
 })

@@ -255,6 +255,9 @@ const VERCEL_BOT = 'vercel[bot]'
 /** The longest label of a host name (RFC 1035): Vercel shortens a longer one, in a way its documentation does not give. */
 const HOST_LABEL_MAX_CHARACTERS = 63
 
+/** A host name: labels of letters, digits and hyphens, joined by dots. */
+const HOST_NAME = /^[a-z0-9-]+(?:\.[a-z0-9-]+)+$/u
+
 /** The first line of Vercel's comment: `[vc]: #<signature>:<the comment's data, as base64 JSON>`. */
 const VERCEL_COMMENT_DATA = /^\[vc\]: #[^:\s]*:(?<data>[A-Za-z0-9+/=]+)/u
 
@@ -325,8 +328,8 @@ function addressNamedByVercel(
       ? data.data.projects.find((project) => project.name === VERCEL_PROJECT)
           ?.previewUrl
       : null
-    // The comment names this project's preview
-    if (typeof previewHost === 'string') {
+    // The comment names this project's preview by a host name, and an empty or broken one names nothing
+    if (typeof previewHost === 'string' && HOST_NAME.test(previewHost)) {
       return `https://${previewHost}/`
     }
   }
@@ -334,33 +337,20 @@ function addressNamedByVercel(
 }
 
 /**
- * Finds where to read the preview of a branch: the address that Vercel names in its comment on a pull request of the
- * branch (the "Preview" link, where Vercel's documentation sends a reader for a branch's address), or else the address
- * Vercel's documentation gives a branch, `<project>-git-<branch>-<team>.vercel.app`, while its first label holds 63
- * characters or fewer. Vercel shortens a longer label and puts a hash in it by a rule its documentation does not give
- * (https://vercel.com/docs/deployments/generated-urls#truncation), so such a branch is found through the comment only.
- *
- * The live check calls it with the branch of the commit Vercel has just deployed, before it asks the preview anything.
+ * Asks GitHub for the pull requests of a branch and finds the address that Vercel's comment on one of them names.
  *
  * @param gh - The GitHub command line.
  * @param repo - The repository, `owner/name`.
  * @param branch - The branch's name.
- * @returns The address with its closing slash; or, when Vercel named none and the branch's own would be too long, a
- * sentence that names the branch and that address.
+ * @returns The address with its closing slash, or `null` when no comment of Vercel's names one.
  * @throws When GitHub does not answer ({@link GitHubCli}) or answers in a shape other than its lists of pull requests
  * and comments.
- *
- * @example
- * ```ts
- * previewLocationOf(gh, 'laststance/design-world', 'fix/cookie-dialog-placed-before-read')
- * // => { kind: 'found', address: 'https://design-world-git-fix-cookie-dialog-placed-bef-88cb6a-laststance.vercel.app/' }
- * ```
  */
-export function previewLocationOf(
+function addressNamedOnPullRequests(
   gh: GitHubCli,
   repo: string,
   branch: string,
-): PreviewLocation {
+): string | null {
   const [owner = ''] = repo.split('/')
   const head = encodeURIComponent(`${owner}:${branch}`)
   const pullRequests = BRANCH_PULL_REQUESTS.parse(
@@ -379,10 +369,53 @@ export function previewLocationOf(
       ),
     )
     const named = addressNamedByVercel(pages.flat())
-    // Vercel's own word for the address comes before any address made from the branch's name
+    // A pull request whose comments name the preview ends the search
     if (named !== null) {
-      return { kind: 'found', address: named }
+      return named
     }
+  }
+  return null
+}
+
+/**
+ * Finds where to read the preview of a branch: the address that Vercel names in its comment on a pull request of the
+ * branch (the "Preview" link, where Vercel's documentation sends a reader for a branch's address), or else the address
+ * Vercel's documentation gives a branch, `<project>-git-<branch>-<team>.vercel.app`, while its first label holds 63
+ * characters or fewer. Vercel shortens a longer label and puts a hash in it by a rule its documentation does not give
+ * (https://vercel.com/docs/deployments/generated-urls#truncation), so such a branch is found through the comment only.
+ * A GitHub that does not answer leaves the second way, so a short branch is still read while GitHub is down.
+ *
+ * The live check calls it with the branch of the commit Vercel has just deployed, before it asks the preview anything.
+ *
+ * @param gh - The GitHub command line.
+ * @param repo - The repository, `owner/name`.
+ * @param branch - The branch's name.
+ * @returns The address with its closing slash; or, when no address of Vercel's was found and the branch's own would be
+ * too long, a sentence that names the branch, that address and why Vercel's was not found.
+ *
+ * @example
+ * ```ts
+ * previewLocationOf(gh, 'laststance/design-world', 'fix/cookie-dialog-placed-before-read')
+ * // => { kind: 'found', address: 'https://design-world-git-fix-cookie-dialog-placed-bef-88cb6a-laststance.vercel.app/' }
+ * ```
+ */
+export function previewLocationOf(
+  gh: GitHubCli,
+  repo: string,
+  branch: string,
+): PreviewLocation {
+  let named: string | null
+  let whyNotNamed = 'no pull request of the branch holds its comment'
+  // GitHub that refuses or fails is a reason to fall back, which the sentence of a long branch names
+  try {
+    named = addressNamedOnPullRequests(gh, repo, branch)
+  } catch (error) {
+    named = null
+    whyNotNamed = `GitHub did not answer: ${error instanceof Error ? error.message : String(error)}`
+  }
+  // Vercel's own word for the address comes before any address made from the branch's name
+  if (named !== null) {
+    return { kind: 'found', address: named }
   }
   const name = branch.toLowerCase().replaceAll(/[^a-z0-9]+/gu, '-')
   const label = `${VERCEL_PROJECT}-git-${name}-${VERCEL_TEAM}`
@@ -393,6 +426,6 @@ export function previewLocationOf(
   }
   return {
     kind: 'not-found',
-    problem: `Vercel named no address for the preview of ${branch} (no pull request of the branch holds its comment), and ${address}, the address the branch's name makes, has a first label of ${label.length} characters: over ${HOST_LABEL_MAX_CHARACTERS}, Vercel shortens it by a rule its documentation does not give, so the preview was not read.`,
+    problem: `No address that Vercel named was found for the preview of ${branch} (${whyNotNamed}), and ${address}, the address the branch's name makes, has a first label of ${label.length} characters: over ${HOST_LABEL_MAX_CHARACTERS}, Vercel shortens it by a rule its documentation does not give, so the preview was not read.`,
   }
 }
