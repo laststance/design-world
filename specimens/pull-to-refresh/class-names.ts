@@ -48,9 +48,12 @@ export const SWITCH_BOX_CLASS = 'size-5 accent-amber-400'
 export const STATUS_PANEL_CLASS =
   'min-h-20 rounded-lg border border-white/10 bg-neutral-900 px-3 py-2 text-sm'
 
-/** The window of the board: the indicator stands at its top, behind the list that moves down to show it. */
+/**
+ * The window of the board: the indicator stands at its top, behind the list that moves down to show it. It clips
+ * nothing itself, so that the ring of the scroller inside it shows whole around its edge.
+ */
 export const WINDOW_CLASS =
-  'relative h-[26rem] overflow-hidden rounded-lg border border-white/15 bg-neutral-900'
+  'relative h-[26rem] rounded-lg border border-white/15 bg-neutral-900'
 
 /** The indicator's place at the top of the window, out of the way of the pointer. */
 export const INDICATOR_CLASS =
@@ -60,11 +63,11 @@ export const INDICATOR_CLASS =
 export const INDICATOR_ICON_CLASS = 'size-6 text-neutral-50'
 
 /**
- * The scroller that holds the list: a focusable, named region that fills the window. It never passes a scroll on to the
- * page (`overscroll-contain`), so that a pull at its top never reaches the browser's own refresh of the page.
+ * The scroller that holds the list: a focusable, named region that fills the window and clips the moving list to the
+ * window's rounded corners. Its ring stands outside it, where no row of the list can cover it. It never passes a scroll
+ * on to the page (`overscroll-contain`), so that a pull at its top never reaches the browser's own refresh of the page.
  */
-export const SCROLLER_CLASS =
-  'relative h-full overflow-y-auto overscroll-contain outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white'
+export const SCROLLER_CLASS = `relative h-full overflow-y-auto overscroll-contain rounded-[7px] ${FOCUS_RING_CLASS}`
 
 /**
  * What a finger may do on the scroller at its top: slide sideways or scroll the list on, but not pull it down, which

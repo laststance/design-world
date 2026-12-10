@@ -24,7 +24,6 @@ import {
   WINDOW_CLASS,
 } from './class-names.ts'
 import { DemoControls } from './DemoControls.tsx'
-import { RefreshIcon } from './RefreshIcon.tsx'
 import {
   REFRESH_MS,
   THRESHOLD_PX,
@@ -33,6 +32,7 @@ import {
   phaseNameOf,
   refreshReducer,
 } from './refresh-model.ts'
+import { RefreshIcon } from './RefreshIcon.tsx'
 import { StateKey } from './StateKey.tsx'
 
 /** A pull under way: the pointer that started it and where it touched down. */

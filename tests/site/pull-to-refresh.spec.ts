@@ -2,8 +2,8 @@ import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
 import { axeResultsOf } from './axe-results.ts'
-import { swipe } from './swipe.ts'
 import { pressTab } from './tab-key.ts'
+import { touchDrag } from './touch-gesture.ts'
 
 /** The page of the pull to refresh specimen, which the tests open on its own. */
 const BOARD_PAGE = '/specimens/pull-to-refresh--notice-board'
@@ -192,85 +192,77 @@ test('a refresh asked to fail keeps the notices and offers Try again, and Try ag
   await expect(board(page).getByRole('listitem')).toHaveCount(11)
 })
 
-test(
-  'the page has no accessibility violations that axe finds, at rest and with a failed refresh',
-  { tag: '@chromium' },
-  async ({ page }) => {
-    // Arrange
-    await page.setViewportSize({ width: 1280, height: 800 })
-    await openSpecimen(page)
+test('the page has no accessibility violations that axe finds, at rest and with a failed refresh', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await openSpecimen(page)
 
-    // Act
-    const atRest = await axeResultsOf(page)
-    await page
-      .getByRole('checkbox', { name: 'Make the next refresh fail' })
-      .check()
-    await page.getByRole('button', { name: 'Refresh', exact: true }).click()
-    await expect(phase(page)).toHaveText('Failed')
-    const failed = await axeResultsOf(page)
+  // Act
+  const atRest = await axeResultsOf(page)
+  await page
+    .getByRole('checkbox', { name: 'Make the next refresh fail' })
+    .check()
+  await page.getByRole('button', { name: 'Refresh', exact: true }).click()
+  await expect(phase(page)).toHaveText('Failed')
+  const failed = await axeResultsOf(page)
 
-    // Assert
-    expect(atRest.violations).toEqual([])
-    expect(failed.violations).toEqual([])
-  },
-)
+  // Assert
+  expect(atRest.violations).toEqual([])
+  expect(failed.violations).toEqual([])
+})
 
 test.describe('with a touch screen', () => {
   test.use({ hasTouch: true, viewport: { width: 390, height: 844 } })
 
-  // Stays @chromium: a finger's pull through the browser's own touch input needs Chromium's DevTools touch events
-  test(
-    'a finger that pulls the list down past the threshold and lifts refreshes the board, and the page itself never reloads',
-    { tag: '@chromium' },
-    async ({ page }) => {
-      // Arrange
-      await openSpecimen(page)
-      await recordPhases(page)
-      await page.evaluate(() => {
-        Reflect.set(window, 'samePage', true)
-      })
-      const start = await pullStart(page)
+  test('a finger that pulls the list down past the threshold and lifts refreshes the board, and the page itself never reloads', async ({
+    page,
+  }) => {
+    // Arrange
+    await openSpecimen(page)
+    await recordPhases(page)
+    await page.evaluate(() => {
+      Reflect.set(window, 'samePage', true)
+    })
+    const start = await pullStart(page)
 
-      // Act
-      await swipe(page, start, { x: 0, y: 260 })
-      await expect(phase(page)).toHaveText('Refreshed')
+    // Act
+    await touchDrag(page, start, { x: start.x, y: start.y + 260 }, 12)
+    await expect(phase(page)).toHaveText('Refreshed')
 
-      // Assert
-      expect(await phasesSeen(page)).toEqual([
-        'Resting',
-        'Pulling',
-        'Ready to release',
-        'Refreshing',
-        'Refreshed',
-      ])
-      await expect(page.getByRole('status')).toHaveText(
-        '3 new notices at the top.',
-      )
-      expect(
-        await page.evaluate(() => Reflect.get(window, 'samePage') === true),
-      ).toBe(true)
-    },
-  )
+    // Assert
+    expect(await phasesSeen(page)).toEqual([
+      'Resting',
+      'Pulling',
+      'Ready to release',
+      'Refreshing',
+      'Refreshed',
+    ])
+    await expect(page.getByRole('status')).toHaveText(
+      '3 new notices at the top.',
+    )
+    expect(
+      await page.evaluate(() => Reflect.get(window, 'samePage') === true),
+    ).toBe(true)
+  })
 
-  // Stays @chromium: a finger's pull through the browser's own touch input needs Chromium's DevTools touch events
-  test(
-    'a short pull of a finger springs the list back without a refresh',
-    { tag: '@chromium' },
-    async ({ page }) => {
-      // Arrange
-      await openSpecimen(page)
-      await recordPhases(page)
-      const start = await pullStart(page)
+  test('a short pull of a finger springs the list back without a refresh', async ({
+    page,
+  }) => {
+    // Arrange
+    await openSpecimen(page)
+    await recordPhases(page)
+    const start = await pullStart(page)
 
-      // Act
-      await swipe(page, start, { x: 0, y: 80 })
-      await expect(phase(page)).toHaveText('Resting')
+    // Act
+    await touchDrag(page, start, { x: start.x, y: start.y + 80 }, 6)
+    await expect(phase(page)).toHaveText('Resting')
 
-      // Assert
-      expect(await phasesSeen(page)).toEqual(['Resting', 'Pulling', 'Resting'])
-      await expect(page.getByRole('status')).toHaveText('')
-    },
-  )
+    // Assert
+    expect(await phasesSeen(page)).toEqual(['Resting', 'Pulling', 'Resting'])
+    await expect(page.getByRole('status')).toHaveText('')
+  })
 
   test('a tap on Refresh refreshes the board', async ({ page }) => {
     // Arrange
