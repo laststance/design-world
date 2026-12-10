@@ -72,7 +72,7 @@ test("records every variant the review build shows, at its window size and at a 
   expect(jobs).toEqual([
     {
       variantId: 'drawer--overlay',
-      address: '/specimens/drawer--overlay?state=closed&framed=1',
+      address: '/specimens/drawer--overlay?state=open&framed=1',
       window: { widthPx: 1024, heightPx: 576 },
       context: { viewport: { width: 1024, height: 576 } },
       stillPath: 'variants/drawer/drawer--overlay.png',
@@ -80,7 +80,7 @@ test("records every variant the review build shows, at its window size and at a 
     },
     {
       variantId: 'drawer--overlay',
-      address: '/specimens/drawer--overlay?state=closed&framed=1',
+      address: '/specimens/drawer--overlay?state=open&framed=1',
       window: { widthPx: 342, heightPx: 576 },
       context: {
         viewport: { width: 342, height: 576 },

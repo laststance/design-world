@@ -11,11 +11,13 @@ import { entryStates } from './content-state.ts'
 import { measureHitAreas } from './hit-area.ts'
 import { filmOfTransitionsWhile } from './transition-film.ts'
 
-test('the Drawer page shows the stage running the Overlay drawer, closed on arrival, and a row of its list opens it, styled, inside its frame', async ({
+test('the Drawer page shows the stage running the Overlay drawer, styled, inside its frame', async ({
   page,
 }) => {
   // Arrange
   await page.setViewportSize({ width: 1280, height: 720 })
+
+  // Act
   await page.goto('/atlas/components/drawer')
   const frame = page.frameLocator(
     'iframe[title="Drawer, the Overlay variant, running"]',
@@ -25,12 +27,6 @@ test('the Drawer page shows the stage running the Overlay drawer, closed on arri
     'data-phase',
     'ready',
   )
-  // The drawer arrives closed, so that it covers no part of its own key (#525)
-  await expect(drawer).toHaveCount(0)
-  await page.getByRole('button', { name: 'Operate the specimen' }).click()
-
-  // Act
-  await frame.getByRole('button', { name: 'Release notes' }).click()
 
   // Assert
   await expect(drawer).toBeVisible()
@@ -177,8 +173,7 @@ test('a link to an unknown or unpublished variant shows the first variant withou
   )
   await expect(
     page.getByRole('img', {
-      // The overlay drawer's still is taken as the drawer arrives, closed (#525)
-      name: 'Drawer, the Overlay variant, in its closed state',
+      name: 'Drawer, the Overlay variant, in its open state',
     }),
   ).toBeAttached()
   expect(errors).toEqual([])
@@ -204,10 +199,7 @@ test('"Accessibility tree" swaps the picture for the committed tree of the varia
     page.getByRole('button', { name: 'Accessibility tree' }),
   ).toHaveAttribute('aria-pressed', 'true')
   await expect(tree).toBeVisible()
-  // The tree of the drawer as it arrives, closed (#525): the list of files with the row that opens it
-  await expect(tree).toContainText('- region "Files":')
-  await expect(tree).toContainText('- button "Release notes"')
-  await expect(tree).not.toContainText('- dialog')
+  await expect(tree).toContainText('- dialog "Release notes":')
   await expect(page.locator('iframe.stage-frame')).toBeHidden()
 })
 

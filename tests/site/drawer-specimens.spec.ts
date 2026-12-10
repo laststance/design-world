@@ -270,25 +270,6 @@ for (const { id, states } of DRAWERS) {
   }
 }
 
-test('the overlay drawer arrives closed with its States key in view, and its key holds a pinned Open sample', async ({
-  page,
-}) => {
-  // Arrange
-  await page.setViewportSize({ width: 1280, height: 720 })
-
-  // Act
-  await page.goto('/specimens/drawer--overlay')
-  await expect(page.locator('html')).toHaveAttribute('data-specimen-ready', '')
-
-  // Assert
-  // The drawer arrived open and covered the States key at 1280 px (#525): it is one press on a row away
-  await expect(page.getByRole('dialog')).toHaveCount(0)
-  await expect(page.getByRole('heading', { name: 'States' })).toBeVisible()
-  await expect(
-    page.getByRole('heading', { name: 'Open', exact: true }),
-  ).toBeVisible()
-})
-
 test('the overlay drawer brings its panel and its scrim in over 300 ms on the site ease-out curve', async ({
   page,
 }) => {

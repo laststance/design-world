@@ -8,7 +8,7 @@
   "keptBecause": "The page stays in view but dimmed, so the drawer has the reader's whole attention.",
   "platform": "web",
   "movesByItself": false,
-  "stillState": "closed",
+  "stillState": "open",
   "specimen": "drawer/Overlay.tsx",
   "position": 1
 }
