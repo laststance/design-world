@@ -92,13 +92,14 @@ export default defineConfig({
   // side by side took 211 to 383 s and failed tests, so a slice of the run is for CI alone, where each one has a machine
   // of its own (README, "How the run is split").
   // CI ran half the cores, a share nobody had measured against more: 2 workers on a runner of 4 cores, which stood 54
-  // to 66 % idle. A job of the Chromium project runs 4 workers (`E2E_WORKERS` of `e2e.yml`), one for each core and no
-  // more: Playwright's guide to CI says more workers than cores cause "unnecessary timeouts and failures". Measured on
-  // 4 parts of 36 of the Chromium project, each twice under each setting (run 48485986899, issue #621): 4 workers took
-  // 0.57 to 0.64 of the time of 2 (375 to 528 s against 670 to 843 s), 3 workers 0.68 to 0.78; one test failed in the 8
-  // runs of 4 workers, as one did in the 8 of 2 workers with no trace. The jobs of the other four projects keep half the
-  // cores until they are measured (#624). A number of workers is a number here: Playwright takes a string only as a share
-  // of the cores ('50%'), and stops on '4' with "config.workers must be a number or percentage".
+  // to 66 % idle. A job of the Chromium project runs 3 workers (`E2E_WORKERS` of `e2e.yml`). Measured on 4 parts of 36
+  // of the Chromium project, each twice under each setting (run 48485986899, issue #621): 3 workers took 0.68 to 0.78
+  // of the time of 2 and failed no test in 8 runs; 4 workers, one for each core, took 0.57 to 0.64. In three whole runs
+  // of the project, 4 workers failed six tests on their own time limits and wall-clock windows, a test's own time
+  // stretched 1.7 to 2.7 times (#637), so 4 waits until those tests hold under load. Playwright's guide to CI says more
+  // workers than cores cause "unnecessary timeouts and failures". The jobs of the other four projects keep half the
+  // cores until they are measured (#624). A number of workers is a number here: Playwright takes a string only as a
+  // share of the cores ('50%'), and stops on '3' with "config.workers must be a number or percentage".
   workers:
     process.env.E2E_WORKERS === undefined
       ? process.env.CI === undefined

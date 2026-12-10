@@ -522,27 +522,29 @@ and `pnpm verify` run the suite whole.
 | The same in four `--shard` processes at once, 2 workers each          | 968   | 383 s        | 17      |
 
 A local run takes every core and no shard (`workers` in `playwright.config.ts`). A shard pays where it is a machine of
-its own, so CI runs each project in jobs of its own (`E2E_SHARD`). A job of the Chromium project runs 4 workers, one for
-each core of GitHub's runner (`E2E_WORKERS` of `.github/workflows/e2e.yml`); the jobs of the other four projects keep
-half the cores, 2 workers, until they are measured the same way (#624). Measured on that runner, on 4 parts of 36 of the
+its own, so CI runs each project in jobs of its own (`E2E_SHARD`). A job of the Chromium project runs 3 workers on the 4
+cores of GitHub's runner (`E2E_WORKERS` of `.github/workflows/e2e.yml`); the jobs of the other four projects keep half
+the cores, 2 workers, until they are measured the same way (#624). Measured on that runner, on 4 parts of 36 of the
 Chromium project, each part twice under each setting (run 48485986899, issue #621):
 
-| Workers of a job                  | Time of a part | Share of the time of 2 workers | Failed runs | Cores idle |
-| --------------------------------- | -------------- | ------------------------------ | ----------- | ---------- |
-| 2, `trace: retain-on-failure`     | 670 to 843 s   | 1.00                           | 0 of 8      | 54 to 66 % |
-| 3                                 | 478 to 566 s   | 0.68 to 0.78                   | 0 of 8      | 38 to 52 % |
-| 4, one for each core: the setting | 375 to 528 s   | 0.57 to 0.64                   | 1 of 8      | 22 to 39 % |
-| 2, no trace                       | 645 to 717 s   | 0.90 to 0.98                   | 1 of 8      | 66 to 71 % |
+| Workers of a job              | Time of a part | Share of the time of 2 workers | Failed runs | Cores idle |
+| ----------------------------- | -------------- | ------------------------------ | ----------- | ---------- |
+| 2, `trace: retain-on-failure` | 670 to 843 s   | 1.00                           | 0 of 8      | 54 to 66 % |
+| 3: the setting                | 478 to 566 s   | 0.68 to 0.78                   | 0 of 8      | 38 to 52 % |
+| 4, one for each core          | 375 to 528 s   | 0.57 to 0.64                   | 1 of 8      | 22 to 39 % |
+| 2, no trace                   | 645 to 717 s   | 0.90 to 0.98                   | 1 of 8      | 66 to 71 % |
 
-Each failed run was one test, one of them under 2 workers, so the runs do not show that 4 workers fail more (#622).
-Under GitHub Free the account ran 20 jobs at a time: with 36 jobs of 2 workers, 15 jobs waited for the first wave to
-end, and the run took 1,961 s (run 48471533639). The whole suite in CI, once each way: 12,971 tests in 36 jobs of 2
-workers took 25,960 s of test steps, and in 20 jobs of 4 workers 15,841 s, the longest job 969 s of its limit of 1,200
-and the browser's install 26 s where it was 36 (run 48509112451, the pull request of #621). Since 2026-12-10 the
-organisation is on GitHub Team, which runs 60 jobs at a time, so the Chromium project has 30 jobs: a pull request's 26
-other jobs and these 30 start in one wave of 56 (`ci-workflows.test.ts` counts them), and a job takes about two thirds
-of the time it took in 20. Its jobs install Chromium's headless shell alone (`playwright install --only-shell`), which
-a headless run with no `channel` starts: no test opens a window or names a channel (`ci-workflows.test.ts` holds both).
+The whole suite in CI: 12,971 tests in 36 jobs of 2 workers took 25,960 s of test steps (run 48471533639), and in 20
+jobs of 4 workers 15,841 s and 15,240 s, the longest job 969 s of its limit of 1,200 and the browser's install 26 s
+where it was 36 (runs 48509112451 and 48527368822, the pull request of #621). But in three runs of 4 workers (those two,
+and the first one's 17 failed jobs run again) six tests failed on their own time limits and wall-clock windows, a test's
+own time stretched 1.7 to 2.7 times (#637), and a pull request merges only when every job is green: the jobs run 3
+workers until those tests hold under load. Under GitHub Free the account ran 20 jobs at a time: with 36 jobs of 2
+workers, 15 jobs waited for the first wave to end, and the run took 1,961 s. Since 2026-12-10 the organisation is on
+GitHub Team, which runs 60 jobs at a time, so the Chromium project has 30 jobs: a pull request's 26 other jobs and these
+30 start in one wave of 56 (`ci-workflows.test.ts` counts them). Its jobs install Chromium's headless shell alone
+(`playwright install --only-shell`), which a headless run with no `channel` starts: no test opens a window or names a
+channel (`ci-workflows.test.ts` holds both).
 One test that opened every page alone set the time of the whole run,
 whatever the workers: a rule of every page is one test for each ten pages or fewer, each of the same number of pages give or take one, so that no test is left with one page and the time of one (`pagesInParts` in `tests/site/built-pages.ts`).
 
@@ -551,7 +553,7 @@ The jobs of CI take about the same time because the tests are dealt out to them 
 and the slow tests (the touch sweep, the keyboard sweep, the rule tests of every page) lie side by side, so on 209
 entries one range took 3087 s of tests and another 2 s. Each test is in exactly one job (`E2E_SHARD=3/12` and
 `playwright test --list` list a job's tests), and a job takes its total from the matrix: each project has its own (a
-Chromium job runs 4 workers and the others 2, and a WebKit job is about eight minutes of tests: each project has the
+Chromium job runs 3 workers and the others 2, and a WebKit job is about eight minutes of tests: each project has the
 jobs its time asks for), and when the entries grow, raise the total of a project and add its jobs in
 `.github/workflows/e2e.yml`, never the limit of a job.
 
@@ -579,7 +581,7 @@ Live and Rebuild workflows are in "Hosting".
 The end-to-end tests run in five Playwright projects: `chromium` (Desktop Chrome), `firefox` (Desktop Firefox), `webkit`
 (Desktop Safari), `iphone` (iPhone 15) and `ipad` (iPad Pro 11). To run one after the builds exist: `pnpm
 test:e2e:built --project=firefox`. In CI the E2E workflow makes the builds once, then runs each project as a matrix of
-jobs (the Chromium project 30 jobs of 4 workers, the other four projects jobs of 2; the tests dealt out to it, a blob
+jobs (the Chromium project 30 jobs of 3 workers, the other four projects jobs of 2; the tests dealt out to it, a blob
 report for each; "How the run is split"), and a report job merges the blob reports into
 one HTML report. A pull request to `main` and a push to `main` run the Chromium project alone; the five projects run every
 day at 03:00 UTC and on demand (`gh workflow run e2e.yml --ref <branch>`, or before a version is tagged): the other four

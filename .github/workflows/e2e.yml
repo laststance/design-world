@@ -67,18 +67,18 @@ jobs:
           retention-days: 1
 
   # The suite in the Chromium project (Chrome), in 30 jobs at once: the only project a push to main or a pull request
-  # runs. Each job runs 4 workers, one for each core of the runner (E2E_WORKERS below; playwright.config.ts says what
-  # was measured). Under GitHub Free the account ran 20 jobs at a time: 36 jobs of 2 workers made 15 jobs wait for the
-  # first wave, and the run took 1,961 s (run 48471533639); 20 jobs of 4 workers took 15,841 s of test steps against
-  # 25,960 s, the longest job 969 s (run 48509112451, issue #621). Since 2026-12-10 the organisation is on GitHub Team,
-  # which runs 60 jobs at a time: a pull request's 26 other jobs (Build, Search proof, Format, Lint, TypeCheck, 14 unit
-  # shards and their merge, 4 fallow jobs, 2 walk jobs) and these 30 start in one wave of 56, and a job takes about two
-  # thirds of the time it took in 20. The jobs install Chromium's headless shell alone (`--only-shell`): a headless run
-  # with no `channel` starts it, and no test opens a window or names a channel. The other four projects
-  # are the jobs below, with 36 (Firefox), 40 (WebKit), 32 (iPhone) and 28 (iPad) jobs of 2 workers: nobody has
-  # measured 4 workers there (#624). The tests are dealt out to a project's jobs one by one
-  # (tests/site/shard-reporter.ts), so every job takes about the same time: Playwright's own ranges put the slow tests,
-  # which lie side by side, in a few jobs (issue #45).
+  # runs. Each job runs 3 workers on the runner's 4 cores (E2E_WORKERS below; playwright.config.ts says what was
+  # measured), where it ran 2. Four workers did nearly twice the work of 2 in a job's time, but in three whole runs they
+  # failed six tests on their own time limits and wall-clock windows (#637), and a pull request merges only when every
+  # job is green; 4 waits until those tests hold under load. Since 2026-12-10 the organisation is on GitHub Team, which
+  # runs 60 jobs at a time (GitHub Free ran 20, and 36 jobs of 2 workers made 15 jobs wait for the first wave: the run
+  # took 1,961 s, run 48471533639). A pull request's 26 other jobs (Build, Search proof, Format, Lint, TypeCheck, 14 unit
+  # shards and their merge, 4 fallow jobs, 2 walk jobs) and these 30 start in one wave of 56. The jobs install
+  # Chromium's headless shell alone (`--only-shell`): a headless run with no `channel` starts it, and no test opens a
+  # window or names a channel. The other four projects are the jobs below, with 36 (Firefox), 40 (WebKit), 32 (iPhone)
+  # and 28 (iPad) jobs of 2 workers: nobody has measured more workers there (#624). The tests are dealt out to a
+  # project's jobs one by one (tests/site/shard-reporter.ts), so every job takes about the same time: Playwright's own
+  # ranges put the slow tests, which lie side by side, in a few jobs (issue #45).
   e2e:
     name: ${{ matrix.project }} ${{ matrix.shard }}/${{ matrix.total }}
     needs: build
@@ -126,8 +126,8 @@ jobs:
           - { project: chromium, browser: chromium, shard: 30, total: 30 }
     env:
       E2E_SHARD: ${{ matrix.shard }}/${{ matrix.total }}
-      # Four workers, one for each core of the runner; the jobs of the other four projects keep half the cores
-      E2E_WORKERS: '4'
+      # Three workers on the runner's 4 cores; the jobs of the other four projects keep half the cores
+      E2E_WORKERS: '3'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

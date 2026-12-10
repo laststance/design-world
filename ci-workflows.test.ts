@@ -876,7 +876,7 @@ test('installs no full Chromium for a job of the Chromium project, whose every l
   ).toEqual([true, true, false])
 })
 
-test("deals the end-to-end tests of each project out to its jobs one by one: the jobs of a project are numbered 1 to its total with no gap, Chromium has 30 jobs of 4 workers (they start beside a pull request's other jobs in one wave of the 60 that GitHub Team runs at once; 36 jobs of 2 workers made 15 wait for a second wave of GitHub Free's 20), Firefox 36, WebKit 40, an iPhone 32 and an iPad 28, the shard reporter is a reporter of the suite, and the limit of a job is 20 minutes", () => {
+test("deals the end-to-end tests of each project out to its jobs one by one: the jobs of a project are numbered 1 to its total with no gap, Chromium has 30 jobs of 3 workers (they start beside a pull request's other jobs in one wave of the 60 that GitHub Team runs at once; 36 jobs of 2 workers made 15 wait for a second wave of GitHub Free's 20), Firefox 36, WebKit 40, an iPhone 32 and an iPad 28, the shard reporter is a reporter of the suite, and the limit of a job is 20 minutes", () => {
   // Arrange
   const workflow = readWorkflow('e2e.yml')
   const jobsOfTheWorkflow = E2E_JOBS.map((name) => workflow.jobs[name])
@@ -968,7 +968,7 @@ async function workersOfTheConfigUnder(environment: {
   }
 }
 
-test("runs 4 workers in each job of the Chromium project, one for each core of its runner, and half the cores in the jobs of the other four projects, which nobody has measured with more, while a developer's machine takes every core", async () => {
+test("runs 3 workers in each job of the Chromium project, where 4 failed six tests on their own time limits (#637), and half the cores in the jobs of the other four projects, which nobody has measured with more, while a developer's machine takes every core", async () => {
   // Arrange
   const jobs = readWorkflow('e2e.yml').jobs
   const workersNamedByEachJob = E2E_JOBS.map(
@@ -990,14 +990,14 @@ test("runs 4 workers in each job of the Chromium project, one for each core of i
 
   // Assert
   expect(workersNamedByEachJob).toEqual([
-    '4',
+    '3',
     undefined,
     undefined,
     undefined,
     undefined,
   ])
-  // A number, not the string '4': Playwright takes a string only as a share of the cores
-  expect(workersOfEachJob).toEqual([4, '50%', '50%', '50%', '50%'])
+  // A number, not the string '3': Playwright takes a string only as a share of the cores
+  expect(workersOfEachJob).toEqual([3, '50%', '50%', '50%', '50%'])
   expect(workersOnADevelopersMachine).toBe('100%')
 })
 
