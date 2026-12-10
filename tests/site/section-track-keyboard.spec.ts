@@ -94,8 +94,9 @@ async function stopsInTheTrack(
   return stops
 }
 
-// Each screen and each page with a track, a test of its own so that the one that fails names itself
+// Each screen, and in it each page with a track, a test of its own so that the one that fails names itself
 for (const screen of SCREENS) {
+  // Each page with a track, at this screen
   for (const { address, pills } of TRACKS) {
     test(`at ${String(screen.width)} px on ${address} the Tab key goes from the stop before the section track to its first pill and through every pill, never stopping on the list itself`, async ({
       page,

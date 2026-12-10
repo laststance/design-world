@@ -1061,10 +1061,13 @@ What a specimen's rows, headings and introductions do when the window is narrow 
   over each other.** In the scaled layout the still is the running specimen's own picture, so the specimen fades in over
   it and the still goes once the fade is over. Where the specimen lays out at the stage's own width (unscaled), the
   still is another layout at another scale: the window's picture drawn smaller, or a phone's that another engine wraps
-  otherwise. There it goes the moment the frame is ready, and the specimen fades in over the view's ground (the review
+  otherwise. There the specimen takes the still's place whole in the frame the still goes, with no fade (the review
   of #564, `pr564-mi-105`: at 768px the data grid's and the drawer's small desktop still lay under their larger running
-  specimen for 300ms in three engines, and at 390px WebKit and Firefox doubled the words of the Chromium still).
-  `tests/site/stage.spec.ts` films the arrival on its own timeline at 390, 768 and 1280px. After 8 seconds without a
+  specimen for 300ms in three engines, and at 390px WebKit and Firefox doubled the words of the Chromium still). **No
+  frame shows the view's empty ground between the two:** a specimen that faded in over the ground once the still had
+  gone made every stage blink out and in on a phone's arrival (#696, `pr604-wd-101`). `tests/site/stage.spec.ts` films
+  the arrival on its own timeline at 390, 768 and 1280px, and fails on a picture with the still gone and the specimen
+  not yet whole. After 8 seconds without a
   ready frame: "Could not load", "Try again", "Open in a new tab"; only the time the stage is on the reader's screen counts, all of
   it together, so a tab opened in the background or a page opened further down never gives up, and a reader who looks
   away and back does not wait again. A button that goes once it is pressed ("Play", "Try again") leaves focus on the
@@ -1105,6 +1108,26 @@ What a specimen's rows, headings and introductions do when the window is narrow 
   `features/entry/stage/frame-scroll.test.ts`, `features/entry/stage/use-more-below.test.tsx` and
   `tests/site/stage-more-below.spec.ts` (the cookie modal's page at 390px: no fade while the dialog is open, the fade
   again once it is answered).
+  **A layer pinned to the frame's foot is no more to scroll to either** (#653). A layer that no scroll of the page moves
+  (`position: fixed`, as every popover and modal dialog of the top layer is, or `sticky` by its bottom edge: a docked
+  notice, a panel fixed to the window's foot, an open sheet, a status bar, a popover that opens down into the foot)
+  stood under the fade for good, on arrival, once the reader was in and at every scroll, and the fade and "Press the
+  stage to scroll it" washed out its last row: the cookie bars' "Manage cookies" and "More options", each the only way
+  to refuse, nearly vanished, the corner cards' buttons, the check answers panel's last line and Close link, the open
+  bottom sheet's Parking row and the HUD settings' last rows dimmed (the reviews' `pr601-dr-101`, `pr601-mi-101`,
+  `pr601-vl-101`, `pr601-wd-101`, `pr607-vl-101`, `pr631-dr-102`). So while a line of words or a control of such a
+  layer lies in the fade's band (its 64px of the page, in the frame's own pixels where the frame is drawn scaled), the
+  view has no fade and no words at its cut: the layer is the frame's foot, and the page that goes on behind it shows
+  that it goes on. A layer that holds neither (a scrim, a box that only places a layer, an empty region for messages)
+  holds nothing a fade could wash out, and a part the page hides or that has no box does not count. The stage reads
+  again whenever an element is added or taken away in the frame, an attribute other than `style` changes, a popover or a
+  `<details>` toggles, the address's fragment changes (a panel shown by `:target`) and a transition or an animation ends
+  (`isFootHeldByPinnedLayer` of `features/entry/stage/pinned-layer.ts`, called by `useMoreBelow`). Proof:
+  `features/entry/stage/pinned-layer.test.ts`, `features/entry/stage/use-more-below.test.tsx` and
+  `tests/site/stage-more-below.spec.ts`, which reads every variant whose specimen pins a layer to its foot (the 23 a
+  survey of the 634 variants found on arrival, and the check answers panel and the HUD's card, menu and panel, which a
+  press opens) at 390, 768 and 1280px: on arrival, once the reader is in, with the layer open and with the page scrolled
+  half way, no part of the layer lies under the fade or its words.
 - **The stage lets a reader in only where there is something to do inside** (#636). Once the frame is ready the stage
   reads the running page (`specimenReachOf`, `features/entry/stage/specimen-reach.ts`): where something in it takes the
   focus (a control outside what is inert, hidden or disabled) it offers "Operate the specimen"; where nothing does but
@@ -2154,6 +2177,12 @@ takes no press where the track is not) and `section-track` (`theme.css`).
   of tabs out of sight; the section track has the fade alone, since each pill is a link and a step would be one more
   control.
 - A pill of the track has no ground until the pointer is on it (`--s4`), and its words are the second grey.
+- The track is no Tab stop of its own: Firefox makes a box that scrolls one, and the first Tab into the track stopped on
+  the list, with all its pills for a name, before the first pill (#697, `pr610-wd-106`, the fault the search dialog's
+  row of chips had). `installSectionTracks` of `components/section-track.ts` gives every track `tabindex="-1"` as its
+  page arrives, the router's pages too (`astro:page-load`). `tests/site/section-track-keyboard.spec.ts` tabs from the
+  stop before the track through every pill of the system page and of an exhibition at 390, 768 and 1280px, and
+  `components/section-track.test.ts` holds the attribute.
 - Every page that uses `.section-nav` (systems and exhibitions alike) keeps the track static below 40rem and sticks it
   (`position: sticky; top: calc(var(--header-height) + var(--space-12))`) only from `@media (min-width: 40rem)`, so the
   capsule never floats over phone content or clips behind the fixed header (`tests/site/frame-fit.spec.ts`). The track

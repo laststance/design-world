@@ -544,123 +544,136 @@ test.describe('the cut of the view, on a phone', () => {
 })
 
 /**
- * A layer that a specimen pins to its window's foot, and the last control or line of it, which the stage's fade must
- * never lie over (#653: `DESIGN.md`, "The fade marks only what a reader can scroll to").
+ * A layer that a specimen pins to its window's foot, and its last controls or lines, which the stage's fade must never
+ * lie over (#653: `DESIGN.md`, "The fade marks only what a reader can scroll to").
  */
 interface PinnedLayer {
   /** The entry page, with the variant on its stage. */
   readonly address: string
-  /** What the layer is and which of its parts is read: it names the test. */
+  /** What the layer is and which of its parts are read: it names the test. */
   readonly label: string
-  /** The layer's last control or line, in the stage's frame. */
-  readonly lastPart: (frame: FrameLocator) => Locator
-  /** The press inside the specimen that opens the layer, for a layer that is shut on arrival. */
+  /** The layer's last control or line, or every row of it where the window cuts it, in the stage's frame. */
+  readonly parts: (frame: FrameLocator) => Locator
+  /** Whether the layer stands on arrival, before the reader is in. */
+  readonly isOpenOnArrival: boolean
+  /** The press inside the specimen that opens the layer once the reader is in, for a layer that entering shuts or that is shut. */
   readonly open?: (frame: FrameLocator) => Promise<void>
 }
 
 /**
  * Every variant whose specimen pins a layer to its window's foot (fixed, or sticky by its bottom) with a control or a
  * line in the fade's band: those a survey of the 634 variants found on arrival, in the window of a variant and in a
- * phone's stage of 342px (2026-12-11), and the three that open one at a press, which the reviews named (the check
- * answers panel, the HUD's settings card, menu and panel).
+ * phone's stage of 342px (2026-12-11), and the four that open one at a press, which the reviews named (the check
+ * answers panel, the HUD's settings card, menu and panel). A part inside a named box finds the box by its id or its
+ * label's attribute: Firefox's page crashed when the read of the parts came after Playwright had found the box by its
+ * role and name.
  */
 const PINNED_LAYERS: readonly PinnedLayer[] = [
   {
     address: '/atlas/patterns/check-answers?variant=check-answers--review-page',
+    isOpenOnArrival: false,
     label: 'the check answers panel’s Close link',
-    lastPart: (frame) =>
+    parts: (frame) =>
       frame
-        .getByRole('region', { name: 'Where Change leads: full name' })
+        .locator('#change-name')
         .getByRole('link', { name: 'Close this panel' }),
-    open: async (frame) => {
+    open: async (frame): Promise<void> => {
       await frame.getByRole('link', { name: 'Change full name' }).click()
     },
   },
   {
     address: '/atlas/patterns/check-answers?variant=check-answers--review-page',
+    isOpenOnArrival: false,
     label: 'the check answers panel’s last line',
-    lastPart: (frame) =>
-      frame
-        .getByRole('region', { name: 'Where Change leads: full name' })
-        .locator('p'),
-    open: async (frame) => {
+    parts: (frame) => frame.locator('#change-name').locator('p'),
+    open: async (frame): Promise<void> => {
       await frame.getByRole('link', { name: 'Change full name' }).click()
     },
   },
   {
     address:
       '/atlas/patterns/cookie-consent-banner?variant=cookie-consent-banner--bottom-bar-manage',
+    isOpenOnArrival: true,
     label: 'the bottom bar’s "Manage cookies"',
-    lastPart: (frame) =>
+    parts: (frame) =>
       frame.getByRole('button', { name: 'Manage cookies', exact: true }),
   },
   {
     address:
       '/atlas/patterns/cookie-consent-banner?variant=cookie-consent-banner--three-column-bar',
+    isOpenOnArrival: true,
     label: 'the three-column bar’s "More options"',
-    lastPart: (frame) =>
+    parts: (frame) =>
       frame.getByRole('button', { name: 'More options', exact: true }),
   },
   {
     address:
       '/atlas/patterns/cookie-consent-banner?variant=cookie-consent-banner--three-button-card',
+    isOpenOnArrival: true,
     label: 'the three-button card’s "Accept all"',
-    lastPart: (frame) =>
+    parts: (frame) =>
       frame.getByRole('button', { name: 'Accept all', exact: true }),
   },
   {
     address:
       '/atlas/patterns/cookie-consent-banner?variant=cookie-consent-banner--corner-accept-reject',
+    isOpenOnArrival: true,
     label: 'the corner card’s "Reject"',
-    lastPart: (frame) =>
+    parts: (frame) =>
       frame.getByRole('button', { name: 'Reject', exact: true }),
   },
   {
     address:
       '/atlas/patterns/cookie-consent-banner?variant=cookie-consent-banner--corner-switch-panel',
+    isOpenOnArrival: true,
     label: 'the corner panel’s "Accept all"',
-    lastPart: (frame) =>
+    parts: (frame) =>
       frame.getByRole('button', { name: 'Accept all', exact: true }),
   },
   {
     address:
       '/atlas/patterns/cookie-consent-banner?variant=cookie-consent-banner--illustrated-three-choice',
+    isOpenOnArrival: true,
     label: 'the illustrated card’s "Customise settings"',
-    lastPart: (frame) =>
+    parts: (frame) =>
       frame.getByRole('button', { name: 'Customise settings', exact: true }),
   },
   {
     address:
       '/atlas/patterns/cookie-consent-banner?variant=cookie-consent-banner--ok-only-notice',
+    isOpenOnArrival: true,
     label: 'the OK notice’s policy link',
-    lastPart: (frame) =>
+    parts: (frame) =>
       frame.getByRole('link', { name: /^Read the cookie policy/u }),
   },
   {
     address:
       '/atlas/patterns/cookie-consent-banner?variant=cookie-consent-banner--modal-decline-accept',
+    isOpenOnArrival: true,
     label: 'the cookie modal’s "Accept"',
-    lastPart: (frame) =>
+    parts: (frame) =>
       frame.getByRole('button', { name: 'Accept', exact: true }),
   },
   {
     address:
       '/atlas/patterns/cookie-consent-banner?variant=cookie-consent-banner--preference-dialog',
+    isOpenOnArrival: true,
     label: 'the dialog of choices’ "Save choices"',
-    lastPart: (frame) =>
+    parts: (frame) =>
       frame.getByRole('button', { name: 'Save choices', exact: true }),
   },
   {
     address: '/atlas/components/bottom-sheet?variant=bottom-sheet--standard',
+    isOpenOnArrival: true,
     label: 'the open bottom sheet’s last row, Parking',
-    lastPart: (frame) => frame.getByText('Parking', { exact: true }),
+    parts: (frame) => frame.getByText('Parking', { exact: true }),
   },
   {
     address: '/atlas/components/hud-panel?variant=hud-panel--settings-card',
-    label: 'the HUD settings card’s last row',
-    lastPart: (frame) =>
-      frame.getByRole('button', { name: 'Quit Cueboard', exact: true }),
-    open: async (frame) => {
+    isOpenOnArrival: false,
+    label: 'every row of the HUD settings card in the window',
+    parts: (frame) => frame.locator('#settings-card .row'),
+    open: async (frame): Promise<void> => {
       await frame
         .getByRole('button', { name: 'Settings', exact: true })
         .first()
@@ -669,10 +682,10 @@ const PINNED_LAYERS: readonly PinnedLayer[] = [
   },
   {
     address: '/atlas/components/hud-panel?variant=hud-panel--settings-menu',
-    label: 'the HUD settings menu’s last row',
-    lastPart: (frame) =>
-      frame.getByRole('button', { name: 'Quit Cueboard', exact: true }),
-    open: async (frame) => {
+    isOpenOnArrival: false,
+    label: 'every row of the HUD settings menu in the window',
+    parts: (frame) => frame.locator('#settings-menu .row'),
+    open: async (frame): Promise<void> => {
       await frame
         .getByRole('button', { name: 'Settings', exact: true })
         .first()
@@ -681,10 +694,10 @@ const PINNED_LAYERS: readonly PinnedLayer[] = [
   },
   {
     address: '/atlas/components/hud-panel?variant=hud-panel--settings-panel',
-    label: 'the HUD settings panel’s last row',
-    lastPart: (frame) =>
-      frame.getByRole('button', { name: 'Quit Cueboard', exact: true }),
-    open: async (frame) => {
+    isOpenOnArrival: false,
+    label: 'every row of the HUD settings panel in the window',
+    parts: (frame) => frame.locator('#settings-panel .row'),
+    open: async (frame): Promise<void> => {
       await frame
         .getByRole('button', { name: 'Settings', exact: true })
         .first()
@@ -694,84 +707,108 @@ const PINNED_LAYERS: readonly PinnedLayer[] = [
   {
     address:
       '/atlas/components/bulk-action-bar?variant=bulk-action-bar--inspector',
+    isOpenOnArrival: true,
     label: 'the inspector’s last line',
-    lastPart: (frame) => frame.getByText(/^Select a pack to see/u),
+    parts: (frame) =>
+      frame
+        .locator('section[aria-label="Selection"]')
+        .getByText(/^Select a pack to see/u),
   },
   {
     address:
       '/atlas/components/choice-cards?variant=choice-cards--billing-period-bar',
+    isOpenOnArrival: true,
     label: 'the billing bar’s last line',
-    lastPart: (frame) => frame.getByText(/^Renews each year/u),
+    parts: (frame) => frame.getByText(/^Renews each year/u),
   },
   {
     address:
       '/atlas/components/confirmation-dialog?variant=confirmation-dialog--name-and-phrase',
+    isOpenOnArrival: true,
     label: 'the confirmation dialog’s "Delete project"',
-    lastPart: (frame) =>
+    parts: (frame) =>
       frame.getByRole('button', { name: 'Delete project', exact: true }),
   },
   {
     address:
       '/atlas/patterns/express-checkout?variant=express-checkout--wallet-first-payment-modal',
+    isOpenOnArrival: true,
     label: 'the payment modal’s last line',
-    lastPart: (frame) => frame.getByText(/^Payment is handled by/u),
+    parts: (frame) => frame.getByText(/^Payment is handled by/u),
   },
   {
     address:
       '/atlas/layout/fixed-positioning?variant=fixed-positioning--viewport',
+    isOpenOnArrival: true,
     label: 'the fixed bar’s "Back to top"',
-    lastPart: (frame) =>
+    parts: (frame) =>
       frame.getByRole('link', { name: 'Back to top', exact: true }),
   },
   {
     address:
       '/atlas/components/floating-toolbar?variant=floating-toolbar--folding-pill',
+    isOpenOnArrival: true,
     label: 'the floating toolbar’s "Undo"',
-    lastPart: (frame) =>
-      frame.getByRole('button', { name: 'Undo', exact: true }),
+    parts: (frame) => frame.getByRole('button', { name: 'Undo', exact: true }),
   },
   {
     address:
       '/atlas/layout/holy-grail-layout?variant=holy-grail-layout--docs-three-column',
+    isOpenOnArrival: true,
     label: 'the docs page’s "Ask the guide"',
-    lastPart: (frame) =>
+    parts: (frame) =>
       frame.getByRole('button', { name: 'Ask the guide', exact: true }),
   },
   {
     address:
       '/atlas/components/keyboard-shortcuts-dialog?variant=keyboard-shortcuts-dialog--two-column-keycaps',
+    isOpenOnArrival: true,
     label: 'the shortcuts dialog’s last row',
-    lastPart: (frame) => frame.getByText(/^Show the shortcuts/u),
+    parts: (frame) => frame.getByText(/^Show the shortcuts/u),
   },
   {
     address: '/atlas/pages/landing-page?variant=landing-page--phone',
-    label: 'the phone landing page’s "Start free"',
-    lastPart: (frame) =>
-      frame.getByRole('link', { name: 'Start free', exact: true }),
+    isOpenOnArrival: true,
+    label: 'the phone landing page’s docked "Start free"',
+    parts: (frame) =>
+      frame
+        .locator('.dock')
+        .getByRole('link', { name: 'Start free', exact: true }),
   },
   {
     address: '/atlas/components/menu?variant=menu--edit',
+    isOpenOnArrival: true,
     label: 'the open menu’s "Text size"',
-    lastPart: (frame) => frame.getByText('Text size', { exact: true }),
+    parts: (frame) =>
+      frame.getByRole('menuitem', { name: 'Text size', exact: true }),
   },
   {
     address:
       '/atlas/components/scheduler?variant=scheduler--week-grid-with-suggestion',
+    isOpenOnArrival: true,
     label: 'the suggestion’s "No"',
-    lastPart: (frame) => frame.getByRole('button', { name: 'No', exact: true }),
+    parts: (frame) => frame.getByRole('button', { name: 'No', exact: true }),
   },
   {
     address:
       '/atlas/components/status-bar?variant=status-bar--engine-and-resource-status-bar',
+    isOpenOnArrival: true,
     label: 'the status bar’s version',
-    lastPart: (frame) => frame.getByText('v2.8.1', { exact: true }),
+    parts: (frame) => frame.getByText('v2.8.1', { exact: true }),
   },
   {
     address:
       '/atlas/components/virtual-keyboard?variant=virtual-keyboard--contact-card',
-    label: 'the on-screen keyboard’s "Done"',
-    lastPart: (frame) =>
-      frame.getByRole('button', { name: 'Done', exact: true }),
+    isOpenOnArrival: true,
+    label: 'every key of the on-screen keyboard',
+    parts: (frame) =>
+      frame
+        .locator('section[aria-label="On-screen keyboard"]')
+        .getByRole('button'),
+    // Entering moves the focus off the field, which lowers the keyboard: a press on the field raises it again
+    open: async (frame): Promise<void> => {
+      await frame.getByRole('textbox').first().click()
+    },
   },
 ]
 
@@ -779,21 +816,22 @@ const PINNED_LAYERS: readonly PinnedLayer[] = [
 const FRAMES_TO_WATCH = 12
 
 /**
- * Watches a part of the running specimen for a number of the page's frames, and says whether the view's fade, or its
- * words, lay over it at any of them: the part's box as the page draws it (the frame scaled or not) against the fade's
- * lowest 64px while its opacity is above 0, and against the words while they show.
+ * Watches the parts of the running specimen for a number of the page's frames, and says whether the view's fade, or its
+ * words, lay over one of them at any of those frames: each part's box as the page draws it (the frame scaled or not)
+ * against the fade's lowest 64px while its opacity is above 0, and against the words while they show.
  *
- * It reads the frame's own timeline of frames, not the wall's clock, so a stalled runner draws the same frames later.
+ * It counts the frames the page draws, not the wall's clock, so a stalled runner draws the same frames later.
  *
- * @param part - The part, in the stage's frame.
- * @returns Whether the fade or its words lay over the part at one frame or more.
+ * @param parts - The parts, in the stage's frame: there must be one at least.
+ * @returns Whether the fade or its words lay over a part at one frame or more.
  */
-async function liesUnderTheFade(part: Locator): Promise<boolean> {
-  return part.evaluate(async (element, framesToWatch) => {
+async function liesUnderTheFade(parts: Locator): Promise<boolean> {
+  await expect(parts.first()).toBeAttached()
+  return parts.evaluateAll(async (elements, framesToWatch) => {
     const host = window.frameElement
     const view = host?.closest('.stage-view') ?? null
     const hint = view?.querySelector('.stage-more') ?? null
-    // A part outside the stage's frame has no fade over it
+    // Parts outside the stage's frame have no fade over them
     if (host === null || view === null || hint === null) {
       return false
     }
@@ -805,7 +843,7 @@ async function liesUnderTheFade(part: Locator): Promise<boolean> {
       box.bottom > other.top &&
       box.left < other.right &&
       box.right > other.left
-    const isUnderAtThisFrame = (): boolean => {
+    const isUnderAtThisFrame = (element: Element): boolean => {
       const frameBox = host.getBoundingClientRect()
       const scale = frameBox.height / window.innerHeight
       const own = element.getBoundingClientRect()
@@ -833,13 +871,13 @@ async function liesUnderTheFade(part: Locator): Promise<boolean> {
         (areWordsDrawn && overlaps(drawn, hint.getBoundingClientRect()))
       )
     }
-    let wasUnder = isUnderAtThisFrame()
+    let wasUnder = elements.some(isUnderAtThisFrame)
     // Each frame the page draws, while the stage may still be deciding
     for (let frame = 0; frame < framesToWatch; frame += 1) {
       await new Promise((resolve) => {
         window.parent.requestAnimationFrame(resolve)
       })
-      wasUnder ||= isUnderAtThisFrame()
+      wasUnder ||= elements.some(isUnderAtThisFrame)
     }
     return wasUnder
   }, FRAMES_TO_WATCH)
@@ -883,19 +921,19 @@ for (const screen of SCREENS) {
 
         // Act
         // A layer that is shut on arrival has nothing to read until it is open
-        if (layer.open === undefined) {
-          looks.onArrival = await liesUnderTheFade(layer.lastPart(frame))
+        if (layer.isOpenOnArrival) {
+          looks.onArrival = await liesUnderTheFade(layer.parts(frame))
         }
         await page.getByRole('button', { name: WAY_IN }).click()
         await expect(view).toHaveAttribute('data-entered', '')
         await layer.open?.(frame)
-        looks.inside = await liesUnderTheFade(layer.lastPart(frame))
+        looks.inside = await liesUnderTheFade(layer.parts(frame))
         await scrollTheSpecimenHalfWay(frame)
-        looks.scrolled = await liesUnderTheFade(layer.lastPart(frame))
+        looks.scrolled = await liesUnderTheFade(layer.parts(frame))
 
         // Assert
         expect(looks).toEqual({
-          ...(layer.open === undefined ? { onArrival: false } : {}),
+          ...(layer.isOpenOnArrival ? { onArrival: false } : {}),
           inside: false,
           scrolled: false,
         })
