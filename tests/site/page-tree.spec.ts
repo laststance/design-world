@@ -1343,6 +1343,48 @@ test(
   },
 )
 
+// protects=the covers follow the box that scrolls the tree when a change of the window's height alone hands the scroll to
+// another box (theme.css: under 36rem wide and 30rem high the whole menu scrolls, above it the tree's own box), which
+// changes the size of no list of the tree (the pre-landing review of #585: rows drawn cut at 156 to 163 places of 600 in
+// three engines); fails_when=a row of the menu whose words the names' foot crosses is drawn in the frame after a scroll,
+// once the window has grown from 460 to 844px high; no_claim=the width's changes, which change the lists' sizes too
+test('at 390px the menu’s tree draws no row cut under its stuck names after the window grows taller and its own box takes the scroll from the menu', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 390, height: 460 })
+  await page.goto('/atlas/components/data-grid')
+  await page.getByRole('button', { name: 'Menu' }).click()
+  await expect(
+    visibleTreeOf(page).locator('a[aria-current="page"]'),
+  ).toBeVisible()
+  await page.setViewportSize({ width: 390, height: 844 })
+  const tree = page.locator('#blume-nav-drawer [data-menu-tree]')
+  await expect(tree).toHaveCSS('overflow-y', 'auto')
+  // The page's row 200px under the box's top, deep in Components, under the Atlas's and Components' stuck names
+  await tree.evaluate((box) => {
+    const row = [
+      ...box.querySelectorAll<HTMLElement>('a[aria-current="page"]'),
+    ].find((link) => link.getClientRects().length > 0)
+    box.scrollTop +=
+      (row?.getBoundingClientRect().top ?? 0) -
+      box.getBoundingClientRect().top -
+      200
+  })
+
+  // Act
+  const steps: { drawn: string[]; hidden: number }[] = []
+  // Two rows' height in steps of 3px: every way a row can stand under the names' foot
+  for (let step = 0; step < 34; step += 1) {
+    steps.push(await tree.evaluate(rowsCrossedInTheFrameAfterAScroll, 3))
+  }
+
+  // Assert
+  expect(steps.flatMap(({ drawn }) => drawn)).toEqual([])
+  // The scroll stopped where the names' foot crossed a row's words, and that row was not drawn
+  expect(steps.some(({ hidden }) => hidden > 0)).toBe(true)
+})
+
 /** What a film of the tree found: how many frames it held, how far the tree scrolled, and the frames with a cut row. */
 interface TreeFilm {
   readonly frames: number
@@ -1367,27 +1409,39 @@ const LIGHT_PIXELS_OF_A_CUT_ROW = 6
  * @param page - The page, with the tree in view.
  * @param scroller - The box that scrolls the tree.
  * @param scroll - The reader's scroll of the tree.
+ * @param edge - What cuts the rows the film watches: the foot of the stuck names, or, for the rows of the first level,
+ *   which stand under no name, the top edge of the box itself.
  * @returns What the film found.
  */
 async function filmOfTheTree(
   page: Page,
   scroller: Locator,
   scroll: () => Promise<void>,
+  edge: 'the names' | 'the box' = 'the names',
 ): Promise<TreeFilm> {
-  const band = await scroller.evaluate((box) => {
+  const band = await scroller.evaluate((box, cutBy) => {
     const names = [
       ...box.querySelectorAll<HTMLElement>(
         'details[open] > summary.blume-nav-summary',
       ),
     ]
-    const foot = Math.max(
-      ...names.map(
-        (name) =>
-          Number.parseFloat(getComputedStyle(name).top) + name.offsetHeight,
-      ),
-    )
+    // The foot of the deepest stuck name, or the box's own top edge, which cuts a row of the first level
+    const foot =
+      cutBy === 'the box'
+        ? 0
+        : Math.max(
+            ...names.map(
+              (name) =>
+                Number.parseFloat(getComputedStyle(name).top) +
+                name.offsetHeight,
+            ),
+          )
+    const rowsCut =
+      cutBy === 'the box'
+        ? 'a.blume-nav-link, summary.blume-nav-summary'
+        : 'details details a.blume-nav-link'
     const wordsLeft = Math.min(
-      ...[...box.querySelectorAll('details details a.blume-nav-link')]
+      ...[...box.querySelectorAll(rowsCut)]
         .filter((link) => link.getClientRects().length > 0)
         .map((link) => {
           const range = document.createRange()
@@ -1402,7 +1456,7 @@ async function filmOfTheTree(
       right: Math.floor(right) - 8,
       scrollTop: box.scrollTop,
     }
-  })
+  }, edge)
   const devtools = await page.context().newCDPSession(page)
   const frames: string[] = []
   devtools.on('Page.screencastFrame', ({ data, sessionId }) => {
@@ -1552,6 +1606,98 @@ test.describe('on a phone, with a finger', () => {
       // Assert
       expect(film.frames).toBeGreaterThan(20)
       expect(film.scrolled).toBeGreaterThan(400)
+      expect(film.cut).toEqual([])
+    },
+  )
+})
+
+// protects=no frame the browser paints while a wheel scrolls the top of the sidebar shows a row of the first level cut
+// through its letters at the box's top edge, under the top bar (#708: such a row was hidden by a view timeline of its
+// own, which the browsers draw a frame late); fails_when=a frame of the film holds the words of a row right under the
+// box's top edge; no_claim=Firefox and WebKit (as above)
+test(
+  'a film of the top of the sidebar under a wheel shows no row of the first level cut at the edge of its box in any frame',
+  { tag: '@chromium' },
+  async ({ page }) => {
+    // Arrange
+    await page.setViewportSize({ width: 1280, height: 720 })
+    await page.goto('/atlas/components/drawer')
+    const panel = page.locator('#blume-nav-drawer')
+    await expect(
+      visibleTreeOf(page).locator('a[aria-current="page"]'),
+    ).toBeVisible()
+    await panel.evaluate((box) => {
+      box.scrollTop = 0
+    })
+    const box = await boxOf(panel)
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height - 120)
+
+    // Act
+    const film = await filmOfTheTree(
+      page,
+      panel,
+      async () => {
+        // Down and up through the first rows, five times, in steps of 11px each painted before the next: Decisions
+        // goes out at the edge and comes back, before the Atlas's name sticks
+        for (const direction of [1, -1, 1, -1, 1]) {
+          // Eight steps of 11px, past the 58px where the Atlas's name sticks
+          for (let step = 0; step < 8; step += 1) {
+            await page.mouse.wheel(0, 11 * direction)
+            await twoFrames(page)
+          }
+        }
+      },
+      'the box',
+    )
+
+    // Assert
+    expect(film.frames).toBeGreaterThan(20)
+    expect(film.scrolled).toBeGreaterThan(70)
+    expect(film.cut).toEqual([])
+  },
+)
+
+test.describe('on a phone, with a finger, at the top of the menu', () => {
+  test.use({ hasTouch: true, isMobile: true, deviceScaleFactor: 1 })
+
+  // protects=no frame the browser paints while a finger scrolls the top of the menu's tree shows a row of the first level
+  // cut through its letters at the box's top edge, under the sections (#708); fails_when=a frame of the film holds the
+  // words of a row right under the box's top edge; no_claim=Firefox and WebKit (as above)
+  test(
+    'a film of the top of the menu’s tree at 390px under a finger shows no row of the first level cut at the edge of its box in any frame',
+    { tag: '@chromium' },
+    async ({ page }) => {
+      // Arrange
+      await page.setViewportSize({ width: 390, height: 844 })
+      await page.goto('/atlas/components/drawer')
+      await page.getByRole('button', { name: 'Menu' }).click()
+      const tree = page.locator('#blume-nav-drawer [data-menu-tree]')
+      await expect(
+        visibleTreeOf(page).locator('a[aria-current="page"]'),
+      ).toBeVisible()
+      await tree.evaluate((box) => {
+        box.scrollTop = 0
+      })
+      const box = await boxOf(tree)
+      const from = { x: box.x + box.width / 2, y: box.y + box.height - 100 }
+
+      // Act
+      const film = await filmOfTheTree(
+        page,
+        tree,
+        async () => {
+          // Short swipes up, down and up again over the first rows, each left to rest
+          for (const travel of [-40, -50, 45, 40, -45, -60]) {
+            await swipe(page, from, { x: 0, y: travel })
+            await twoFrames(page)
+          }
+        },
+        'the box',
+      )
+
+      // Assert
+      expect(film.frames).toBeGreaterThan(20)
+      expect(film.scrolled).toBeGreaterThan(40)
       expect(film.cut).toEqual([])
     },
   )

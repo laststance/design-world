@@ -96,6 +96,55 @@
   animation-timeline: scroll(nearest block);
 }
 
+/* A scroll moves a name at once and its cover's height only from the next frame on: until then the cover of a name that
+   a scroll took away from the box's top is no cover (`tree-covers.ts` marks it, and unmarks it in that frame), so that
+   a script that scrolls the tree and reads the page in the same task meets no cover left from the place the tree had. */
+[data-blume-nav-tree]
+  details[open]
+  > summary.blume-nav-summary[data-tree-cover-paused]::after {
+  visibility: hidden;
+}
+
+/* A row of the first level stands under no name: it goes out at the top edge of the box that scrolls the tree, under
+   the top bar or the menu's sections, and from the moment that edge reaches its words until it has gone the row draws a
+   cover of its own over the part the edge leaves (a link's `::after`, a group's name's `::before`), on the same scroll
+   timeline and from keyframes written the same way (`tree-covers.ts`; a view timeline on each row was drawn a frame late,
+   #708). A press on such a row while it is covered opens nothing (`tree-covers.ts`), and the cover shows no hand. */
+[data-blume-nav-tree] > div > ul > li > a.blume-nav-link,
+[data-menu-tree] > ul > li > a.blume-nav-link {
+  position: relative;
+}
+
+[data-blume-nav-tree]
+  > div
+  > ul
+  > li
+  > a.blume-nav-link:not(:focus-visible)::after,
+[data-blume-nav-tree]
+  > div
+  > ul
+  > li
+  > details
+  > summary.blume-nav-summary:not(:focus-visible)::before,
+[data-menu-tree] > ul > li > a.blume-nav-link:not(:focus-visible)::after,
+[data-menu-tree]
+  > ul
+  > li
+  > details
+  > summary.blume-nav-summary:not(:focus-visible)::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: var(--bg);
+  cursor: auto;
+  transform: scaleY(0);
+  transform-origin: bottom;
+  animation-fill-mode: both;
+  animation-timing-function: linear;
+  animation-timeline: scroll(nearest block);
+}
+
 [data-blume-nav-tree] details details details > summary.blume-nav-summary {
   position: static;
 }

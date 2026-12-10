@@ -2196,8 +2196,7 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
     'page-change-work.spec.ts': ['@chromium'],
     'page-tree.spec.ts': [
       ...Array.from({ length: 16 }, () => '@desktop'),
-      '@chromium',
-      '@chromium',
+      ...Array.from({ length: 4 }, () => '@chromium'),
     ],
     'palette-banding-specimens.spec.ts': ['@desktop'],
     'pointer-targets.spec.ts': ['@desktop', '@desktop'],

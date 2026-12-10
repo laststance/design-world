@@ -222,7 +222,12 @@ and not a list of every row on every page (the review's C1: 788 links in a page,
   (`opacity: 0` from the moment the foot reached its words, until the reviews of #610: `pr610-dr-102`, `pr610-mi-102`,
   `pr610-vl-101`, `pr610-wd-102`), which the browsers run apart from the scroll (its opacity alone did no better) and
   which made every change of page cost the main thread twice as much (#643: two hundred animations in each copy of the
-  tree, against one for each open group now). A cover is no fade: a tree at rest would often hold a row halfway through
+  tree, against one for each open group now). A row of the first level stands under no name: it goes out at the top
+  edge of the box that scrolls the tree, under the top bar or the menu's sections, and from the moment that edge
+  reaches its words until it has gone it draws a cover of its own over the part the edge leaves (a link's `::after`, a
+  group's name's `::before`), from keyframes on the same scroll timeline, written the same way (a handful of rows; a
+  view timeline on each of them was drawn a frame late too, #708). A press on such a row while it is covered opens
+  nothing, and the cover shows no hand. A cover is no fade: a tree at rest would often hold a row halfway through
   one, whose words read under 4.5:1 ("Rules"). The row keeps its place, its size and its look, so nothing else in the
   tree moves, and it stays in the page for the keyboard and a screen reader. The cover starts right of the group's 1px
   guide, which goes on down the panel through it. The band a cover draws is no part of the name above it: a press there
@@ -2902,7 +2907,8 @@ the movement is; the stage's switch, which a script runs, keeps its own time (24
 - **What a scroll changes in how a part is drawn, the browser draws in the frame of the scroll.** A part of the frame
   whose look follows where a box is scrolled, and which would show a cut word or a cut control without it, takes its
   state from a scroll-driven animation (`animation-timeline: view()` or `scroll()`): the covers under the page tree's
-  stuck names ("The page tree") and the start fade of the search dialog's chips ("Search"). A browser scrolls a box on a
+  stuck names and its first level's rows at the box's edge ("The page tree"), and the start fade of the search dialog's
+  chips ("Search"). A browser scrolls a box on a
   thread of its own under a wheel or a finger and draws the frame before a script hears the scroll, so a script that
   answered the scroll hid the tree's cut row a frame late, and each row blinked cut through its letters
   (`pr564-mi-102`). Nor does every scroll-driven animation keep up: a view timeline on each row of the tree was drawn a
@@ -2911,8 +2917,8 @@ the movement is; the stage's switch, which a script runs, keeps its own time (24
   (`tests/site/page-tree.spec.ts`). Such an animation is a state of where the box stands, not a movement in time: it
   stands outside `prefers-reduced-motion: no-preference` and holds for a reader who asked for less (the scroll is its
   clock, so the 0.01ms of `reduce` changes nothing of it). Its keyframes change only how much of a part is drawn: its
-  `opacity`, whether it takes a press (`pointer-events`), or the height of the tree's cover (`transform: scaleY`), whose
-  foot follows the foot of a row the content carries, so that it moves only as the content moves; never a place or a
+  `opacity`, whether it takes a press (`pointer-events`), or the height of one of the tree's covers (`transform: scaleY`),
+  whose edge follows the edge of a row the content carries, so that it moves only as the content moves; never a place or a
   turn (`style-tokens.test.ts` holds the style sheets' rules and names each such animation, and
   `components/tree-covers.test.ts` holds the keyframes the covers' script writes). It is written in longhands: the
   build's minifier folds the `animation` shorthand and its `animation-timeline` into one shorthand that every browser

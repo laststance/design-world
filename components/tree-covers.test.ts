@@ -11,6 +11,12 @@ import {
   writeTreeCovers,
 } from './tree-covers.ts'
 
+// happy-dom has no set of the page's faces, which every browser has: the covers listen for its faces to load
+Object.defineProperty(document, 'fonts', {
+  configurable: true,
+  value: new EventTarget(),
+})
+
 test('a row of an area is cut by the names from the scroll at which their foot reaches its words until the one at which its own foot does', () => {
   // Arrange
   const row = { top: 2575, height: 40, wordsOffset: 10 }
@@ -355,7 +361,7 @@ test('the pointer on the cover marks the stuck name above it, so that it takes n
   expect(areaName.hasAttribute('data-pointer-on-cover')).toBe(false)
 })
 
-test('a scroll of the tree that slides a cover under a pointer at rest marks the name above it, so that it takes no shade', () => {
+test('a scroll of the tree that slides a cover under a pointer at rest marks the name above it, so that it takes no shade', async () => {
   // Arrange
   const { areaName } = buildSidebarTree()
   const listeners = new AbortController()
@@ -372,6 +378,10 @@ test('a scroll of the tree that slides a cover under a pointer at rest marks the
 
   // Act
   panel?.dispatchEvent(new Event('scroll'))
+  // The mark follows in the frame after the scroll, once the covers have followed it
+  await new Promise((resolve) => {
+    requestAnimationFrame(resolve)
+  })
 
   // Assert
   expect(areaName.hasAttribute('data-pointer-on-cover')).toBe(true)
@@ -401,4 +411,166 @@ test('the keyframes are written again once a box of the tree has come to rest af
   // Assert
   expect(before).toContain('24.7500%{transform:scaleY(0.7500)')
   expect(style?.textContent).toContain('24.9500%{transform:scaleY(0.7500)')
+})
+
+test('the keyframes are written again once the page’s faces have loaded, which move the rows’ words within their rows', () => {
+  // Arrange
+  buildSidebarTree()
+  const listeners = new AbortController()
+  onTestFinished(() => {
+    listeners.abort()
+  })
+  installTreeCovers(window, listeners.signal)
+  const style = document.head.querySelector('style[data-tree-covers]')
+  // The late face sets Dock's words 1px lower in its row
+  Range.prototype.getBoundingClientRect = function boxOfLaterWords(
+    this: Range,
+  ) {
+    const row = this.startContainer
+    return row instanceof Element
+      ? new DOMRect(0, row.getBoundingClientRect().top + 11, 100, 20)
+      : new DOMRect(0, 0, 100, 20)
+  }
+
+  // Act
+  document.fonts.dispatchEvent(new Event('loadingdone'))
+
+  // Assert
+  // Dock's words now reach the names' foot at 991, a pixel later
+  expect(style?.textContent).toContain('24.7750%{transform:scaleY(0.7250)')
+})
+
+/**
+ * Builds the first level of a sidebar's tree, scrolled 100px into its content: the panel that scrolls from 64px in the
+ * window, and a link of the first level, Variants, whose top stands at a place in the window. Its words start 10px
+ * below its top.
+ *
+ * @param rowTop - Where Variants stands in the window.
+ * @returns The link.
+ */
+function buildFirstLevel(rowTop: number): HTMLElement {
+  document.head.innerHTML = ''
+  document.body.innerHTML = `<aside data-blume-nav-drawer style="overflow-y: auto">
+    <nav data-blume-nav-tree><div><ul>
+      <li><a class="blume-nav-link" href="/variants">Variants</a></li>
+    </ul></div></nav></aside>`
+  const panel = document.querySelector('aside')
+  const row = document.querySelector<HTMLElement>('a')
+  // A tree that did not build has nothing to measure
+  if (!panel || !row) {
+    throw new Error('The tree did not build')
+  }
+  Object.defineProperty(panel, 'scrollHeight', { value: 4000 })
+  panel.scrollTop = 100
+  placeBox(panel, { top: 64, height: 656 })
+  placeBox(row, { top: rowTop, height: 40 })
+  Range.prototype.getBoundingClientRect = function boxOfWords(this: Range) {
+    return new DOMRect(0, rowTop + 10, 100, 20)
+  }
+  return row
+}
+
+test('a row of the first level, under no name, covers itself from the scroll at which the top edge of its box reaches its words until it has gone', () => {
+  // Arrange
+  const row = buildFirstLevel(50)
+
+  // Act
+  writeTreeCovers(document)
+  const style = document.head.querySelector('style[data-tree-covers]')
+
+  // Assert
+  // Variants stands 86px into the content: the edge reaches its words at 96 and its foot at 126
+  expect(row.dataset.treeEdgeCover).toBe('1')
+  expect(style?.textContent).toBe(
+    '[data-tree-edge-cover="1"]::after{animation-name:tree-edge-cover-1;animation-range:0px 4000px}' +
+      '@keyframes tree-edge-cover-1{0%{transform:scaleY(0);animation-timing-function:step-end}' +
+      '2.4000%{transform:scaleY(0.7500);animation-timing-function:linear}' +
+      '3.1500%{transform:scaleY(0);animation-timing-function:step-end}100%{transform:scaleY(0)}}',
+  )
+})
+
+test('a press on a row of the first level while the top edge of its box cuts it, and so its cover hides it, opens nothing', () => {
+  // Arrange
+  // Variants's words start at 60px, above the panel's top edge at 64px
+  const row = buildFirstLevel(50)
+  const listeners = new AbortController()
+  onTestFinished(() => {
+    listeners.abort()
+  })
+  installTreeCovers(window, listeners.signal)
+  const press = new MouseEvent('click', {
+    bubbles: true,
+    cancelable: true,
+    clientY: 80,
+    detail: 1,
+  })
+
+  // Act
+  row.dispatchEvent(press)
+
+  // Assert
+  expect(press.defaultPrevented).toBe(true)
+})
+
+test('a press on a row of the first level whose words stand whole below the top edge of its box opens it', () => {
+  // Arrange
+  // Variants's words start at 64px, at the panel's top edge, with only the room above them past it
+  const row = buildFirstLevel(54)
+  const listeners = new AbortController()
+  onTestFinished(() => {
+    listeners.abort()
+  })
+  installTreeCovers(window, listeners.signal)
+  const press = new MouseEvent('click', {
+    bubbles: true,
+    cancelable: true,
+    clientY: 80,
+    detail: 1,
+  })
+
+  // Act
+  row.dispatchEvent(press)
+
+  // Assert
+  expect(press.defaultPrevented).toBe(false)
+})
+
+test('a scroll of the tree that takes a stuck name away from the box’s top leaves its cover no cover until the next frame, when the cover follows the scroll again', async () => {
+  // Arrange
+  const { areaName } = buildSidebarTree()
+  const listeners = new AbortController()
+  onTestFinished(() => {
+    listeners.abort()
+  })
+  installTreeCovers(window, listeners.signal)
+  // A script scrolled the panel: Components' name stands 300px down, away from where it sticks (104px)
+  placeBox(areaName, { top: 404, height: 40 })
+
+  // Act
+  document.querySelector('aside')?.dispatchEvent(new Event('scroll'))
+  const isPausedInTheTask = areaName.hasAttribute('data-tree-cover-paused')
+  await new Promise((resolve) => {
+    requestAnimationFrame(resolve)
+  })
+
+  // Assert
+  expect(isPausedInTheTask).toBe(true)
+  expect(areaName.hasAttribute('data-tree-cover-paused')).toBe(false)
+})
+
+test('a scroll of the tree that leaves a name stuck at the box’s top keeps its cover', () => {
+  // Arrange
+  const { areaName } = buildSidebarTree()
+  const listeners = new AbortController()
+  onTestFinished(() => {
+    listeners.abort()
+  })
+  installTreeCovers(window, listeners.signal)
+
+  // Act
+  document.querySelector('aside')?.dispatchEvent(new Event('scroll'))
+
+  // Assert
+  // Components' name stands at 104px, 40px under the panel's top: where it sticks
+  expect(areaName.hasAttribute('data-tree-cover-paused')).toBe(false)
 })

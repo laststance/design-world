@@ -2,11 +2,31 @@
 const OPEN_GROUP_NAME =
   '[data-blume-nav-tree] details[open] > summary.blume-nav-summary'
 
-/** The lists of the first level of each copy of the tree: the sidebar's and the menu's. Every row lies inside one. */
-const TREE_LISTS = '[data-blume-nav-tree] > div > ul, [data-menu-tree] > ul'
+/**
+ * What the covers are measured from, whose sizes are watched: the lists of the first level of each copy of the tree (the
+ * sidebar's and the menu's; every row lies inside one, and a group that opens or closes changes their size), and the
+ * boxes that can scroll the tree (the panel, and the menu's tree box), one of which a change of the window's height
+ * alone can hand the scroll to (`theme.css`: under 36rem wide and 30rem high the whole menu scrolls).
+ */
+const MEASURED_BOXES =
+  '[data-blume-nav-tree] > div > ul, [data-menu-tree] > ul, [data-blume-nav-drawer], [data-menu-tree]'
 
 /** The mark that names a group's cover in the style sheet the script writes. */
 const COVER_MARK = 'treeCover'
+
+/**
+ * The rows of the first level of each copy of the tree, which stand under no name and go out at the top edge of the box
+ * that scrolls the tree: the links and the groups' names of the sidebar's first list and of the menu's.
+ */
+const FIRST_LEVEL_ROW = [
+  '[data-blume-nav-tree] > div > ul > li > a.blume-nav-link',
+  '[data-blume-nav-tree] > div > ul > li > details > summary.blume-nav-summary',
+  '[data-menu-tree] > ul > li > a.blume-nav-link',
+  '[data-menu-tree] > ul > li > details > summary.blume-nav-summary',
+].join(', ')
+
+/** The mark that names the cover a row of the first level draws over itself, in the style sheet the script writes. */
+const EDGE_MARK = 'treeEdgeCover'
 
 /** The mark of the style element in the page's head that holds the covers' keyframes. */
 const COVERS_STYLE_MARK = 'data-tree-covers'
@@ -16,6 +36,13 @@ const AFTER_SWAP_EVENT = 'astro:after-swap'
 
 /** The mark of a stuck name while the pointer lies on its cover and not on the name itself: the name takes no shade. */
 const POINTER_ON_COVER = 'data-pointer-on-cover'
+
+/**
+ * The mark of a stuck name's cover while a scroll of the box has taken the name away from the box's top, until the next
+ * frame: a cover's height follows the box's scroll from the next frame on, and a script that scrolls the tree and reads
+ * the page in the same task (the tests' measure of a hit area) would meet the cover of the place the tree had.
+ */
+const COVER_PAUSED = 'data-tree-cover-paused'
 
 /** The page tree's panel, the sidebar from 64rem and the menu below it, whose boxes scroll the tree. */
 const TREE_PANEL = '[data-blume-nav-drawer]'
@@ -238,6 +265,71 @@ function treeCoversStyle(root: Document): string {
 }
 
 /**
+ * Works out where a row of the first level stands where the top edge of its box can cut it: a link and a closed group's
+ * name where they stand, an open group's name where the end of its group pushes it up, since until then it sticks at
+ * the box's top.
+ *
+ * @param row - A link or a group's name of the first level.
+ * @param contentTopOf - Turns a place in the window into a place in the content of the box that scrolls the tree.
+ * @returns The row's place.
+ */
+function edgePlaceOf(
+  row: Element,
+  contentTopOf: (windowTop: number) => number,
+): RowPlace {
+  const height = row.getBoundingClientRect().height
+  const group = row.parentElement
+  const isOpenGroupName =
+    row.tagName === 'SUMMARY' &&
+    group instanceof HTMLDetailsElement &&
+    group.open
+  return {
+    top: isOpenGroupName
+      ? contentTopOf(group.getBoundingClientRect().bottom) - height
+      : contentTopOf(row.getBoundingClientRect().top),
+    height,
+    wordsOffset: wordsOffsetOf(row),
+  }
+}
+
+/**
+ * Writes the style sheet of the covers that the rows of the first level draw over themselves: each row's keyframes on
+ * the scroll of the box that holds it, over the stretch in which the box's top edge cuts it (no name stands above such
+ * a row), from its foot up as far as the edge leaves it. It marks each such row with the number its rules use.
+ *
+ * {@link writeTreeCovers} calls it.
+ *
+ * @param root - The document that holds the tree.
+ * @returns The style sheet's text: empty when no tree is drawn.
+ */
+function edgeCoversStyle(root: Document): string {
+  let text = ''
+  let count = 0
+  // Each row of the first level
+  for (const row of root.querySelectorAll<HTMLElement>(FIRST_LEVEL_ROW)) {
+    const box = scrollContainerOf(row)
+    // A row of a copy that is not drawn, or that no box holds, has nothing to cover
+    if (!box || row.getClientRects().length === 0) {
+      delete row.dataset[EDGE_MARK]
+      continue
+    }
+    const boxTop = box.getBoundingClientRect().top + box.clientTop
+    const place = edgePlaceOf(
+      row,
+      (windowTop) => windowTop - boxTop + box.scrollTop,
+    )
+    const part = row.tagName === 'SUMMARY' ? 'before' : 'after'
+    count += 1
+    row.dataset[EDGE_MARK] = String(count)
+    text +=
+      `[data-tree-edge-cover="${String(count)}"]::${part}{animation-name:tree-edge-cover-${String(count)};` +
+      `animation-range:0px ${String(box.scrollHeight)}px}` +
+      `@keyframes tree-edge-cover-${String(count)}{${coverKeyframes([cutStretchOf(place, 0)], box.scrollHeight, place.height)}}`
+  }
+  return text
+}
+
+/**
  * Writes the covers' keyframes into the style element of the page's head that holds them, which it adds when the page
  * has none (a page that loads, and a page the router swaps in: the router takes away what the next page's head lacks),
  * and leaves the element as it is when the tree has not moved, so that the covers' animations go on as they were.
@@ -255,7 +347,7 @@ function treeCoversStyle(root: Document): string {
  * ```
  */
 export function writeTreeCovers(page: Document): void {
-  const text = treeCoversStyle(page)
+  const text = treeCoversStyle(page) + edgeCoversStyle(page)
   let element = page.head.querySelector(`style[${COVERS_STYLE_MARK}]`)
   // A page without the element gets one
   if (!element) {
@@ -273,6 +365,8 @@ export function writeTreeCovers(page: Document): void {
 const LINE_CONSTANTS = {
   OPEN_GROUP_NAME,
   COVER_MARK,
+  FIRST_LEVEL_ROW,
+  EDGE_MARK,
   COVERS_STYLE_MARK,
   OFFSET_DECIMALS,
 }
@@ -296,6 +390,8 @@ export const TREE_COVERS_LINE = [
     wordsOffsetOf,
     rowPlacesOf,
     treeCoversStyle,
+    edgePlaceOf,
+    edgeCoversStyle,
     writeTreeCovers,
   ].map(String),
   'writeTreeCovers(document)',
@@ -303,27 +399,63 @@ export const TREE_COVERS_LINE = [
 ].join('\n')
 
 /**
- * Tells whether a pointer's event lies on the cover under a stuck name rather than on the name itself: the cover is
- * the name's own part, so the name is the event's target there, and the event lies below the name's box.
+ * Tells whether a pointer's event lies on a cover: the band under a stuck name (the name's own part, so the name is the
+ * event's target there, and the event lies below the name's box), or a row of the first level that the top edge of its
+ * box cuts, which its own cover hides whole.
  *
  * @param event - A pointer's event.
  * @returns Whether the event lies on a cover.
  */
 function isOnACover(event: MouseEvent): boolean {
-  const name =
-    event.target instanceof Element
-      ? event.target.closest(OPEN_GROUP_NAME)
-      : null
-  return name !== null && event.clientY >= name.getBoundingClientRect().bottom
+  const target = event.target instanceof Element ? event.target : null
+  const name = target?.closest(OPEN_GROUP_NAME) ?? null
+  // Under a stuck name, the band below the name's box is its cover
+  if (name !== null && event.clientY >= name.getBoundingClientRect().bottom) {
+    return true
+  }
+  const row = target?.closest(FIRST_LEVEL_ROW) ?? null
+  const box = row === null ? null : scrollContainerOf(row)
+  // Only a row of the first level that has no keyboard on it draws a cover of its own
+  if (row === null || box === null || row.matches(':focus-visible')) {
+    return false
+  }
+  const edge = box.getBoundingClientRect().top + box.clientTop
+  const rowBox = row.getBoundingClientRect()
+  return rowBox.top + wordsOffsetOf(row) < edge && rowBox.bottom > edge
+}
+
+/**
+ * Marks the cover of each open group's name that does not stick at its place in its box, so that it is no cover until
+ * the next frame: a scroll moves the name at once, and the cover's height, which follows the box's scroll timeline,
+ * only from the next frame on, so that a name a script's scroll took away from the box's top would carry the height of
+ * the place the tree had over the rows under it. A name that sticks keeps its cover, which is right within a frame.
+ *
+ * @param page - The document that holds the tree.
+ */
+function pauseCoversOfNamesNotStuck(page: Document): void {
+  // Each name that draws a cover
+  for (const name of page.querySelectorAll(`[data-tree-cover]`)) {
+    const box = scrollContainerOf(name)
+    const stuckTop =
+      (box?.getBoundingClientRect().top ?? 0) +
+      (box?.clientTop ?? 0) +
+      Number.parseFloat(getComputedStyle(name).top)
+    // A name away from the place it sticks at has no rows under it that the names cut
+    if (Math.abs(name.getBoundingClientRect().top - stuckTop) > 0.5) {
+      name.setAttribute(COVER_PAUSED, '')
+    }
+  }
 }
 
 /**
  * Keeps the page tree's covers in step with the tree: writes their keyframes now, after each change of page, whenever a
- * list of the tree changes size, and once a box of the tree has come to rest after a transition that moved it (the
+ * list of the tree or a box that can scroll it changes size, once the page's faces have loaded, and once a box of the
+ * tree has come to rest after a transition that moved it (the
  * menu's tree box comes down 8px as it opens, and a box measured on its way puts every cover 8px off); and keeps the
  * band a cover draws no part of the name above it, so that a press there opens and closes nothing, takes no focus, and
  * the pointer there gives the name no shade, whether the pointer moved onto the band or the tree scrolled a cover under
- * a pointer at rest.
+ * a pointer at rest. On a scroll of the tree, until the next frame, the cover of a name that the scroll took away from
+ * the box's top is no cover ({@link pauseCoversOfNamesNotStuck}).
  *
  * {@link installTreeScroll} calls it once per page load.
  *
@@ -344,19 +476,19 @@ export function installTreeCovers(
     writeTreeCovers(document)
   }
   const observer = new ResizeObserver(write)
-  const observeLists = (): void => {
+  const observeBoxes = (): void => {
     observer.disconnect()
-    // Each list of the first level: a group that opens or closes anywhere in the copy changes its size
-    for (const list of document.querySelectorAll(TREE_LISTS)) {
-      observer.observe(list)
+    // Each list of the first level and each box that can scroll the tree
+    for (const box of document.querySelectorAll(MEASURED_BOXES)) {
+      observer.observe(box)
     }
   }
-  observeLists()
+  observeBoxes()
   write()
   document.addEventListener(
     AFTER_SWAP_EVENT,
     () => {
-      observeLists()
+      observeBoxes()
       write()
     },
     { signal },
@@ -364,6 +496,8 @@ export function installTreeCovers(
   signal.addEventListener('abort', () => {
     observer.disconnect()
   })
+  // A face that arrives late moves the rows' words within their rows by a pixel or so, and no size with them
+  document.fonts.addEventListener('loadingdone', write, { signal })
   document.addEventListener(
     'transitionend',
     (event) => {
@@ -426,20 +560,38 @@ export function installTreeCovers(
     },
     { capture: true, passive: true, signal },
   )
+  /** Whether the frame that resumes the covers and marks the name under the pointer has been asked for. */
+  let isFrameAsked = false
   document.addEventListener(
     'scroll',
     (event) => {
-      // A box of the tree that scrolled under a pointer at rest may have brought a cover under it, or taken one away
+      // Only a box of the tree moves its rows under the names
       if (
-        pointer !== null &&
-        event.target instanceof Element &&
-        event.target.closest(TREE_PANEL) !== null
+        !(event.target instanceof Element) ||
+        event.target.closest(TREE_PANEL) === null
       ) {
-        markNameUnder(
-          document.elementFromPoint(pointer.x, pointer.y),
-          pointer.y,
-        )
+        return
       }
+      pauseCoversOfNamesNotStuck(document)
+      // One frame for however many scrolls come before it
+      if (isFrameAsked) {
+        return
+      }
+      isFrameAsked = true
+      browserWindow.requestAnimationFrame(() => {
+        isFrameAsked = false
+        // The covers follow the scroll from this frame on
+        for (const name of document.querySelectorAll(`[${COVER_PAUSED}]`)) {
+          name.removeAttribute(COVER_PAUSED)
+        }
+        // A scroll under a pointer at rest may have brought a cover under it, or taken one away
+        if (pointer !== null) {
+          markNameUnder(
+            document.elementFromPoint(pointer.x, pointer.y),
+            pointer.y,
+          )
+        }
+      })
     },
     { capture: true, passive: true, signal },
   )
