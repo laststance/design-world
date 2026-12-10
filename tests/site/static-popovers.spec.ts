@@ -76,6 +76,29 @@ function entryAreas(): ReadonlyMap<string, string> {
 }
 
 /**
+ * Reads one variant file for the three keys that find its static specimen: its id, its entry and its specimen's file.
+ *
+ * @param file - The variant file's path, under `variants/`.
+ * @returns The three keys, or `null` when a key is missing or the specimen is no static one (`.html`).
+ */
+function staticVariantOf(file: string): {
+  readonly id: string
+  readonly entry: string
+  readonly specimen: string
+} | null {
+  const { id, entry, specimen }: Record<string, unknown> = JSON.parse(
+    readFileSync(file, 'utf8'),
+  )
+  // Only a variant whose three keys are words, and whose specimen is markup, has a static specimen
+  return typeof id === 'string' &&
+    typeof entry === 'string' &&
+    typeof specimen === 'string' &&
+    specimen.endsWith('.html')
+    ? { id, entry, specimen }
+    : null
+}
+
+/**
  * Reads one variant file and says whether its specimen is a static one whose markup holds a button that opens a
  * popover which Escape closes.
  *
@@ -89,19 +112,12 @@ function popoverPageOf(
   built: ReadonlySet<string>,
   areas: ReadonlyMap<string, string>,
 ): PopoverPage | null {
-  const variant: { id?: unknown; entry?: unknown; specimen?: unknown } =
-    JSON.parse(readFileSync(file, 'utf8'))
-  const { id, entry, specimen } = variant
+  const variant = staticVariantOf(file)
   // A variant with no static specimen, or whose page the build has not written, holds no static popover
-  if (
-    typeof id !== 'string' ||
-    typeof entry !== 'string' ||
-    typeof specimen !== 'string' ||
-    !specimen.endsWith('.html') ||
-    !built.has(`/specimens/${id}`)
-  ) {
+  if (variant === null || !built.has(`/specimens/${variant.id}`)) {
     return null
   }
+  const { id, entry, specimen } = variant
   const markup = readFileSync(join('specimens', specimen), 'utf8')
   const entryAddress = `/atlas/${areas.get(entry) ?? ''}/${entry}`
   // Only a specimen that holds both a popover that Escape closes and a control that opens one is measured
@@ -153,34 +169,33 @@ interface Opener {
  * @returns The openers, in the order of the document.
  */
 function openersInDocument(): Opener[] {
+  /** The popover a button opens and Escape closes, or `null` where it only hides one, holds it, or opens none. */
+  const autoPopoverOf = (opener: Element): HTMLElement | null => {
+    const target = document.getElementById(
+      opener.getAttribute('popovertarget') ?? '',
+    )
+    const shows = opener.getAttribute('popovertargetaction') !== 'hide'
+    // A button that only hides, that stands in its own popover, or whose popover Escape does not close opens nothing
+    return target?.popover === 'auto' && shows && !target.contains(opener)
+      ? target
+      : null
+  }
+  /** Whether a reader can press the button: it is drawn at this width, and in no picture of a state. */
+  const isLive = (opener: Element): boolean =>
+    opener.closest('[inert], [aria-hidden="true"]') === null &&
+    opener.checkVisibility({ visibilityProperty: true })
+  /** The button's name, as a reader hears it. */
+  const nameOf = (opener: Element): string =>
+    (opener.getAttribute('aria-label') ?? opener.textContent)
+      .replaceAll(/\s+/gu, ' ')
+      .trim()
   return [...document.querySelectorAll('[popovertarget]')].flatMap(
     (opener, index) => {
-      const target = document.getElementById(
-        opener.getAttribute('popovertarget') ?? '',
-      )
-      const action = opener.getAttribute('popovertargetaction') ?? 'toggle'
-      const isLive =
-        opener.closest('[inert], [aria-hidden="true"]') === null &&
-        opener.checkVisibility({ visibilityProperty: true })
-      // A button that only hides, that stands in its own popover, that is a picture or is not drawn at this width, or
-      // whose popover Escape does not close, opens nothing to measure
-      if (
-        target === null ||
-        target.popover !== 'auto' ||
-        action === 'hide' ||
-        target.contains(opener) ||
-        !isLive
-      ) {
-        return []
-      }
-      const name = (
-        opener.getAttribute('aria-label') ??
-        opener.textContent ??
-        ''
-      )
-        .replaceAll(/\s+/gu, ' ')
-        .trim()
-      return [{ index, name, target: target.id }]
+      const target = autoPopoverOf(opener)
+      // A button that opens nothing to measure, or that no reader can press, is left out
+      return target === null || !isLive(opener)
+        ? []
+        : [{ index, name: nameOf(opener), target: target.id }]
     },
   )
 }
@@ -363,18 +378,33 @@ async function faultsOfPlace(
   if (!isDialog && gap > MOST_GAP_PX + ROUNDING_PX) {
     faults.push(`stands ${String(Math.round(gap))} px from ${atName}`)
   }
+  return [...faults, ...faultsOfWindow(open, windowWidth, windowHeight)]
+}
+
+/**
+ * Says whether a box reaches past an edge of its window, give or take half a pixel of rounding.
+ *
+ * @param open - The box.
+ * @param windowWidth - The window's width.
+ * @param windowHeight - The window's height.
+ * @returns One line when it does, none when it lies inside the window.
+ */
+function faultsOfWindow(
+  open: Box,
+  windowWidth: number,
+  windowHeight: number,
+): string[] {
+  const isInside =
+    open.top >= -ROUNDING_PX &&
+    open.left >= -ROUNDING_PX &&
+    open.bottom <= windowHeight + ROUNDING_PX &&
+    open.right <= windowWidth + ROUNDING_PX
   // A popover that reaches past an edge of the window cannot be read whole
-  if (
-    open.top < -ROUNDING_PX ||
-    open.left < -ROUNDING_PX ||
-    open.bottom > windowHeight + ROUNDING_PX ||
-    open.right > windowWidth + ROUNDING_PX
-  ) {
-    faults.push(
-      `reaches past the window (${String(Math.round(open.left))},${String(Math.round(open.top))} to ${String(Math.round(open.right))},${String(Math.round(open.bottom))} in ${String(windowWidth)} by ${String(windowHeight)})`,
-    )
-  }
-  return faults
+  return isInside
+    ? []
+    : [
+        `reaches past the window (${String(Math.round(open.left))},${String(Math.round(open.top))} to ${String(Math.round(open.right))},${String(Math.round(open.bottom))} in ${String(windowWidth)} by ${String(windowHeight)})`,
+      ]
 }
 
 /**
@@ -427,6 +457,62 @@ async function focusInPlace(element: Locator): Promise<void> {
   })
 }
 
+/**
+ * Presses Escape and says what it left: the popover open, or the focus off the button that opened it.
+ *
+ * @param page - The page, which the key is pressed on.
+ * @param button - The button that opened the popover.
+ * @param popover - The popover, open.
+ * @param from - Where the focus stood as Escape was pressed, for the line.
+ * @returns One line for a fault, none when Escape closed the popover with the focus on its button.
+ */
+async function faultsOfEscape(
+  page: Page,
+  button: Locator,
+  popover: Locator,
+  from: string,
+): Promise<string[]> {
+  await page.keyboard.press('Escape')
+  // Escape closes the popover and leaves the focus on the button, or gives it back to it
+  if (await isOpen(popover)) {
+    return [`Escape ${from} leaves it open`]
+  }
+  return (await isFocused(button))
+    ? []
+    : [`Escape ${from} leaves the focus off its button`]
+}
+
+/**
+ * Opens a popover again by Enter on its button, puts the focus on its first control, presses Escape and says what it
+ * left. A popover with no control inside is only closed again.
+ *
+ * @param page - The page, which the keys are pressed on.
+ * @param button - The button that opens the popover.
+ * @param popover - The popover, closed.
+ * @returns One line for a fault, none when Escape closed the popover with the focus back on its button.
+ */
+async function faultsOfEscapeFromInside(
+  page: Page,
+  button: Locator,
+  popover: Locator,
+): Promise<string[]> {
+  const inside = popover
+    .locator(
+      'a[href], button:not([disabled]), input:not([disabled]), select, textarea',
+    )
+    .first()
+  await focusInPlace(button)
+  await page.keyboard.press('Enter')
+  await expect.poll(async () => isOpen(popover)).toBe(true)
+  // A popover with no control inside has nothing to focus: it is closed again from its button
+  if ((await inside.count()) === 0) {
+    await page.keyboard.press('Escape')
+    return []
+  }
+  await focusInPlace(inside)
+  return faultsOfEscape(page, button, popover, 'inside it')
+}
+
 /** What pressing one button at one place found. */
 interface PressFindings {
   /** Whether the popover drew a box: a popover that holds a state draws none and is no popup to measure. */
@@ -466,36 +552,10 @@ async function pressAndMeasure(
   if (drew) {
     faults.push(...(await faultsOfPlace(button, opener.target)))
   }
-  await page.keyboard.press('Escape')
-  // Escape from the button closes the popover and leaves the focus on the button
-  if (await isOpen(popover)) {
-    faults.push('Escape on its button leaves it open')
-  } else if (!(await isFocused(button))) {
-    faults.push('Escape on its button leaves the focus elsewhere')
-  }
-  const inside = popover
-    .locator(
-      'a[href], button:not([disabled]), input:not([disabled]), select, textarea',
-    )
-    .first()
+  faults.push(...(await faultsOfEscape(page, button, popover, 'on its button')))
   // From inside: open it again, focus its first control, and Escape gives the focus back to the button
   if (fromInside && drew && !(await isOpen(popover))) {
-    await focusInPlace(button)
-    await page.keyboard.press('Enter')
-    await expect.poll(async () => isOpen(popover)).toBe(true)
-    // A popover with no control inside has nothing to focus
-    if ((await inside.count()) > 0) {
-      await focusInPlace(inside)
-      await page.keyboard.press('Escape')
-      // Escape from inside closes it and hands the focus back to its button
-      if (await isOpen(popover)) {
-        faults.push('Escape inside it leaves it open')
-      } else if (!(await isFocused(button))) {
-        faults.push('Escape inside it leaves the focus off its button')
-      }
-    } else {
-      await page.keyboard.press('Escape')
-    }
+    faults.push(...(await faultsOfEscapeFromInside(page, button, popover)))
   }
   return {
     drew,
@@ -689,9 +749,60 @@ for (const { variant, entryAddress } of POPOVER_PAGES) {
 const MOTION_MOMENTS = [0, 0.25, 0.5, 0.75, 1] as const
 
 /**
+ * Turns a box upside down about the window's top edge, so that a popover above its button reads as one below it.
+ *
+ * @param box - The box.
+ * @returns The box turned.
+ */
+function upsideDown(box: Box): Box {
+  return {
+    top: -box.bottom,
+    bottom: -box.top,
+    left: box.left,
+    right: box.right,
+  }
+}
+
+/**
+ * Says how a popover's box at one moment stands against the box it rests in and its button, the popover read as one
+ * under its button: it reaches past its far edge or its sides, stands further from the button than it rests, or lies
+ * over the button.
+ *
+ * @param box - Its box at the moment.
+ * @param rest - The box it rests in.
+ * @param button - Its button's box.
+ * @param isUnderButton - Whether it rests under its button (or above it, read upside down), and not beside it.
+ * @returns One line for each fault, none when it breaks nothing.
+ */
+function faultsOfMoment(
+  box: Box,
+  rest: Box,
+  button: Box,
+  isUnderButton: boolean,
+): string[] {
+  const faults: readonly (readonly [boolean, string])[] = [
+    [
+      isUnderButton && box.bottom > rest.bottom + 1,
+      'reaches past its far edge',
+    ],
+    [
+      isUnderButton && box.top > rest.top + 1,
+      'stands further from its button than it rests',
+    ],
+    [isUnderButton && box.top < button.bottom - 1, 'lies over its button'],
+    [
+      box.left < rest.left - 1 || box.right > rest.right + 1,
+      'reaches past its sides',
+    ],
+  ]
+  return faults.filter(([isBroken]) => isBroken).map(([, line]) => line)
+}
+
+/**
  * Says how a popover's box moves at the moments of its open and its close against the box it rests in and its button:
  * it comes from its button and goes back to it when it stays on its own side of the button, stands no further from the
- * button than it rests, and never reaches past the far edges of the box it rests in.
+ * button than it rests, and never reaches past the far edges of the box it rests in. A moment at which it has closed
+ * draws no box and is left out.
  *
  * @param button - The box the popover must stand at: its button, or the box that holds the button and places it.
  * @param film - The popover's box at the moments of its open and its close, and the box it rests in.
@@ -701,10 +812,11 @@ function faultsOfMotion(
   button: Box,
   film: NonNullable<PopoverInDocument['film']>,
 ): string[] {
-  const { rest } = film
-  const isBelow = rest.top >= button.bottom - ROUNDING_PX
-  const isAbove = rest.bottom <= button.top + ROUNDING_PX
-  return [
+  const isAbove = film.rest.bottom <= button.top + ROUNDING_PX
+  const isBelow = film.rest.top >= button.bottom - ROUNDING_PX
+  // A popover above its button is read upside down, as one under it
+  const turned = (box: Box): Box => (isAbove ? upsideDown(box) : box)
+  const moments = [
     ...film.opening.map((box, index) => ({
       box,
       moment: `open ${String(MOTION_MOMENTS[index])}`,
@@ -713,38 +825,18 @@ function faultsOfMotion(
       box,
       moment: `close ${String(MOTION_MOMENTS[index])}`,
     })),
-  ].flatMap(({ box, moment }) => {
-    // A popover that has closed draws no box, and is nowhere to judge
-    if (box.right - box.left < 1 || box.bottom - box.top < 1) {
-      return []
-    }
-    const pastFarEdge = isBelow
-      ? box.bottom > rest.bottom + 1
-      : isAbove
-        ? box.top < rest.top - 1
-        : false
-    const awayFromButton = isBelow
-      ? box.top > rest.top + 1
-      : isAbove
-        ? box.bottom < rest.bottom - 1
-        : false
-    const overButton = isBelow
-      ? box.top < button.bottom - 1
-      : isAbove
-        ? box.bottom > button.top + 1
-        : false
-    const pastSides = box.left < rest.left - 1 || box.right > rest.right + 1
-    const faults = [
-      pastFarEdge ? 'reaches past its far edge' : '',
-      awayFromButton ? 'stands further from its button than it rests' : '',
-      overButton ? 'lies over its button' : '',
-      pastSides ? 'reaches past its sides' : '',
-    ].filter((fault) => fault !== '')
-    return faults.map(
+  ].filter(({ box }) => box.right - box.left >= 1 && box.bottom - box.top >= 1)
+  return moments.flatMap(({ box, moment }) =>
+    faultsOfMoment(
+      turned(box),
+      turned(film.rest),
+      turned(button),
+      isAbove || isBelow,
+    ).map(
       (fault) =>
-        `${moment}: ${fault} (${String(Math.round(box.left))},${String(Math.round(box.top))} to ${String(Math.round(box.right))},${String(Math.round(box.bottom))}, at rest ${String(Math.round(rest.left))},${String(Math.round(rest.top))} to ${String(Math.round(rest.right))},${String(Math.round(rest.bottom))})`,
-    )
-  })
+        `${moment}: ${fault} (${String(Math.round(box.left))},${String(Math.round(box.top))} to ${String(Math.round(box.right))},${String(Math.round(box.bottom))}, at rest ${String(Math.round(film.rest.left))},${String(Math.round(film.rest.top))} to ${String(Math.round(film.rest.right))},${String(Math.round(film.rest.bottom))})`,
+    ),
+  )
 }
 
 // One test for each page and width: the motion of every popover, with its button at the window's middle

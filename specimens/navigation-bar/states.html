@@ -453,6 +453,13 @@
     flex: none;
     cursor: default;
   }
+  /* In a phone's stage the picture's links give up 8px of padding on each side, so that its bar holds More whole: the
+     live bar scrolls sideways there, and a picture cannot */
+  @media (max-width: 23.75rem) {
+    .sp .pic .lk {
+      padding-inline: 6px;
+    }
+  }
   .sp .panel a {
     display: flex;
     align-items: center;
