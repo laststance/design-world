@@ -10,11 +10,12 @@ import { recordedVariants } from './recorded-variants.ts'
  * A concept's specimen is operated (`DESIGN.md`, "A concept's specimen is operated, and a drawn control works or is a
  * picture"; issue #530): a row of chips (`div.picks`) that draw hidden radios or check boxes switches the states its
  * drawing shows. The sweep of every specimen page runs axe on a page as it arrives, and a state that a press makes is
- * read nowhere else (`DESIGN.md`, "A specimen that has states ... has a spec that runs axe through `axeResultsOf` in each
- * of them"). This file presses each chip of every such specimen in turn and runs axe after each press.
+ * read nowhere else (`DESIGN.md`, "A specimen that has states ... has a spec that runs axe through
+ * {@link axeResultsOf} in each of them"). This file presses each chip of every such specimen in turn and runs axe after
+ * each press.
  */
 
-/** The root of the project, from which a variant names its specimen's file. */
+/** The specimens' folder, from which a variant names its specimen's file. */
 const SPECIMENS_ROOT = new URL('../../specimens/', import.meta.url)
 
 /** The markup of a row of chips that switches a concept's drawing. */
