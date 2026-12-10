@@ -35,9 +35,14 @@ export const PANEL_SUBJECT = { 'data-layout-motion': 'height' } as const
 /** The words inside a panel. */
 export const PANEL_BODY_CLASS = 'px-4 pt-1 pb-4 leading-relaxed'
 
-/** The list under the accordion that says what each header's button reports. */
+/**
+ * The list under the accordion that says what each header's button reports. The names take the width of the longest
+ * one and each value stands 24px after it, and the box is as wide as the two columns, so that a name and its value read
+ * as one row at every width: with the names in a column of all the room left, the values stood at the far edge, about
+ * 1000px from their names at 1280 (#588).
+ */
 export const REPORT_LIST_CLASS =
-  'grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1 rounded-lg border border-white/10 bg-neutral-900 p-3 text-sm'
+  'grid w-fit max-w-full grid-cols-[max-content_minmax(0,1fr)] gap-x-6 gap-y-1 rounded-lg border border-white/10 bg-neutral-900 p-3 text-sm'
 
 /** The value of an `aria-expanded` line, in a monospaced face. */
 export const REPORT_VALUE_CLASS = 'font-mono text-neutral-50'

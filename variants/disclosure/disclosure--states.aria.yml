@@ -1,7 +1,9 @@
 - main:
-  - heading "Collapsed" [level=2]
+  - heading "Try it" [level=2]
   - group: Shipping notes
-  - heading "Expanded" [level=2]
+  - heading "Collapsed (held on)" [level=2]
+  - group: Shipping notes
+  - heading "Expanded (held on)" [level=2]
   - group:
     - text: Shipping notes
     - paragraph: Parcels leave on weekdays. Allow two days for packing.
@@ -9,4 +11,4 @@
   - group: Shipping notes
   - heading "Focus (held on)" [level=2]
   - group: Shipping notes
-  - paragraph: "Real hover and keyboard focus work on every heading above: press Tab, then Enter or Space."
+  - paragraph: "Real hover and keyboard focus work on the heading under Try it: press Tab, then Enter or Space. The four below it are pictures held in their states, which a press does not change."
