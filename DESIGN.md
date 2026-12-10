@@ -2939,11 +2939,13 @@ has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-whi
   `pr563-mi-103`, `pr563-mi-102`). The place is as tall as stands the bar where the surface has room above it and still
   in the first view of the stage's 576px window (`17.5rem` from 40rem, `8rem` below, where no window holds the card
   above its bar). The popover itself stands inside the window wherever the reader has scrolled its button to: it is
-  `position: fixed` and placed by its bar (`position-anchor`, `position-area: top`, the fallback `flip-block` with the
-  order `most-height`, a `max-height` of its area and `overflow: auto`), as wide as its room (`anchor-size()`), so that
-  it opens above the bar, below it when the bar has more room there, and shorter, scrolling inside itself, when neither
-  side holds it whole; placed on its room, it stood with its head above the window (`pr563-dr-101`, `pr563-wd-101`). A
-  browser without anchor positioning shows it in the middle of the window. In the stage, an Escape that closes such a
+  `position: fixed`, placed by its bar (`position-anchor`, `position-area: top`) and as wide as its room
+  (`anchor-size()`), and its `position-try-fallbacks` go in an order that alone chooses: whole above the bar, whole
+  below it (`flip-block`), then shorter and scrolling inside itself (`overflow: auto`, a `max-height` of its area)
+  above or below where that side has `15rem`, and last above whatever room it has. Placed on its room, it stood with
+  its head above the window (`pr563-dr-101`, `pr563-wd-101`); `position-try-order: most-height`, which one engine lacks,
+  squeezed it into a sliver above a bar near the window's top there. A browser without anchor positioning shows it in
+  the middle of the window. In the stage, an Escape that closes such a
   popover stays in the specimen: `hasOpenOverlay` of `specimens/frame-bridge.ts` counts an
   open popover that Escape closes, as it counts a React specimen's open overlay. Proof: `specimen-rules.test.ts` reads
   every static specimen for a live `<details>` with no body and for a selector that carries `[open]` out

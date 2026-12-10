@@ -1196,8 +1196,28 @@
   }
 
   /* A browser that places a box by an anchor stands the surface above the bar, as wide as its room, and inside the window
-     wherever the reader has scrolled the bar to: below the bar when it has more room there, and shorter, scrolling inside
-     itself, when neither side holds it whole (issue #573: its head stood above the window) */
+     wherever the reader has scrolled the bar to (issue #573: its head stood above the window). The options go in order,
+     the first that the window holds whole: above the bar, below it, then shorter and scrolling inside itself above the
+     bar or below it where either side has 15rem, and last above it whatever room it has. The order alone chooses, so
+     that every engine chooses alike (one engine has no position-try-order and squeezed the card into a sliver above
+     a bar near the window's top) */
+  @position-try --settings-menu-short-above {
+    position-area: top;
+    max-height: calc(100% - 20px);
+    min-height: 15rem;
+    margin: 8px 0 12px;
+  }
+  @position-try --settings-menu-short-below {
+    position-area: bottom;
+    max-height: calc(100% - 20px);
+    min-height: 15rem;
+    margin: 12px 0 8px;
+  }
+  @position-try --settings-menu-shortest-above {
+    position-area: top;
+    max-height: calc(100% - 20px);
+    margin: 8px 0 12px;
+  }
   @supports (anchor-name: --settings-menu) {
     .sp .stage.rest > .hudbar {
       anchor-name: --settings-menu-bar;
@@ -1208,12 +1228,13 @@
     .sp .surface[popover] {
       position-anchor: --settings-menu-bar;
       position-area: top;
-      position-try-fallbacks: flip-block;
-      position-try-order: most-height;
+      position-try-fallbacks:
+        flip-block, --settings-menu-short-above, --settings-menu-short-below,
+        --settings-menu-shortest-above;
       justify-self: anchor-center;
       inset: auto;
       width: anchor-size(--settings-menu width);
-      max-height: calc(100% - 20px);
+      max-height: none;
       margin: 8px 0 12px;
     }
   }

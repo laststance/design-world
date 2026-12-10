@@ -335,7 +335,8 @@ for (const variant of POPOVER_VARIANTS) {
     }) => {
       // Arrange
       await page.emulateMedia({ reducedMotion: 'reduce' })
-      await page.setViewportSize({ width, height: 900 })
+      // A window tall enough to show the whole stage, so that a press inside it scrolls nothing first
+      await page.setViewportSize({ width, height: 1100 })
       await page.goto(
         `/atlas/components/hud-panel?variant=hud-panel--settings-${variant}`,
       )
