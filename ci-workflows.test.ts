@@ -17,6 +17,7 @@ import { parse } from 'yaml'
 import { runFallow } from './fallow-run.ts'
 import { assertStaticBuild } from './lib/host-headers.ts'
 import playwrightConfig, { CHROMIUM_ONLY_SPECS } from './playwright.config.ts'
+import walkConfig from './playwright.walk.config.ts'
 import vitestConfig from './vitest.config.ts'
 
 /** One step of a job, as the workflow file holds it. */
@@ -1913,6 +1914,35 @@ test('lets a run by hand name the projects to run, all five by default, and skip
   expect(
     report?.steps.find((step) => step.run?.includes('exit 1'))?.if,
   ).not.toContain('skipped')
+})
+
+test('keeps what names the cause of a failed Walk test: the walker keeps the trace of a test that failed beside its error context, and each half of the Walk job uploads them as an artifact of its own for 7 days when its walk failed (#721)', () => {
+  // Arrange
+  const steps = flattenSteps(readWorkflow('walk.yml').jobs.walk?.steps ?? [])
+
+  // Act
+  const walkIndex = steps.findIndex((step) => step.name === 'Walk')
+  const upload = steps.find((step) =>
+    step.uses?.startsWith('actions/upload-artifact@'),
+  )
+
+  // Assert: the trace lands in the walker's output folder, which also holds each failed test's error-context.md
+  expect(walkConfig.use?.trace).toBe('retain-on-failure')
+  expect(walkConfig.outputDir).toBe('./test-results/walk')
+  expect(upload).toEqual({
+    name: 'Keep the results of a failed walk',
+    if: '${{ failure() }}',
+    uses: 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9',
+    with: {
+      name: 'walk-results-${{ matrix.shard }}',
+      path: 'test-results/walk/',
+      'if-no-files-found': 'ignore',
+      'retention-days': 7,
+    },
+  })
+  // The upload comes after the walk, so that it holds what the walk wrote
+  expect(steps.indexOf(upload ?? {})).toBeGreaterThan(walkIndex)
+  expect(walkIndex).toBeGreaterThan(-1)
 })
 
 test('installs the browsers beside the builds in the E2E and Walk jobs: one parallel group of the install and the build (in the E2E job the download of the builds that its build job made), then the step that runs the tests, so that the download does not wait for the build or the build for the download', () => {

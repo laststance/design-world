@@ -63,3 +63,14 @@ jobs:
       - name: Walk
         timeout-minutes: 20
         run: WALK_URL= pnpm exec playwright test --config playwright.walk.config.ts --shard ${{ matrix.shard }}/2
+
+      # A failed walk keeps what names its cause, one artifact for each half: each failed test's trace and error context,
+      # which the walker writes to test-results/walk/ (#721). A job that failed before the walk has none to keep.
+      - name: Keep the results of a failed walk
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: walk-results-${{ matrix.shard }}
+          path: test-results/walk/
+          if-no-files-found: ignore
+          retention-days: 7

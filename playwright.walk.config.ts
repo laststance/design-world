@@ -22,7 +22,12 @@ export default defineConfig({
   // A walk waits for the page more than it works: as many at a time as the CI runner has cores
   workers: 4,
   reporter: [['list']],
-  use: { baseURL: WALK_URL },
+  use: {
+    baseURL: WALK_URL,
+    // A failed test keeps its trace beside its error context in outputDir, which the Walk job uploads (#721): without
+    // them a failure in CI left only its log, and the step a test ran out of time in could not be named (#711)
+    trace: 'retain-on-failure',
+  },
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
     { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
