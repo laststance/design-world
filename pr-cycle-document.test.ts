@@ -60,7 +60,7 @@ test('PR_CYCLE.md has the eight steps of the cycle, in order, each under its own
   ])
 })
 
-test('PR_CYCLE.md says how the three skills of the start are used in this repo: nobody answers a question, the version and the changelog stay as they are, no TODOS.md, and the pre-gate list is kept', () => {
+test('PR_CYCLE.md says how the three skills of the start are used in this repo: nobody answers a question, the version and the changelog stay as they are, no TODOS.md, the pre-gate list is kept, and a pull request merges only when every check of its CI is green', () => {
   // Arrange
   const cycle = readFileSync('PR_CYCLE.md', 'utf8').replace(/\s+/gu, ' ')
 
@@ -81,10 +81,13 @@ test('PR_CYCLE.md says how the three skills of the start are used in this repo: 
     "go into GitHub issues, one for each, never into the pull request's body or a file",
     '`.gstack/pregate.json`',
     "Production is this project's staging.",
-    'CI is a rough cutoff ahead of it, and never a gate that makes the cycle longer.',
-    'The slow suites are no merge gate: E2E (`e2e.yml`, in shards) and Walk (`walk.yml`).',
-    'Build (`build.yml`), Search proof (the second job of `build.yml`, after Build:',
-    'No check is removed or weakened: only the waiting changes.',
+    'Ahead of the merge, CI is the gate: a pull request merges only when every check of its CI is green and its diff is read, and a branch rule on `main` holds it (step 4).',
+    "Every check of the pull request's CI is green, and you have read the whole diff. A branch rule on `main` holds the merge until the checks below are green.",
+    'It also asks for the branch to be up to date with `main`',
+    'it lets nobody merge past it, an administrator neither',
+    'E2E and Walk with the rest',
+    'The branch rule holds the merge until the check is green.',
+    'No check is removed or weakened.',
     'Every workflow of `main` is green',
     'the whole sitemap on a schedule',
   ].filter((words) => !cycle.includes(words))
@@ -167,9 +170,12 @@ test('PR_CYCLE.md names only pnpm qa commands that package.json has, and only fi
   expect(ignored).toContain('.qa-production/')
 })
 
-test('the pull request template asks for DESIGN.md read, the checks green, screenshots at three widths, a rule for a class of fault and the recorded visual review', () => {
+test('the pull request template asks for DESIGN.md read, every check of CI green with E2E and Walk among them, screenshots at three widths, a rule for a class of fault and the recorded visual review', () => {
   // Arrange
-  const template = readFileSync('.github/pull_request_template.md', 'utf8')
+  const template = readFileSync(
+    '.github/pull_request_template.md',
+    'utf8',
+  ).replace(/\s+/gu, ' ')
 
   // Act
   const missing = [
@@ -180,8 +186,8 @@ test('the pull request template asks for DESIGN.md read, the checks green, scree
     'opened with `/gstack-ship`',
     'I read `DESIGN.md`',
     '`pnpm exec vitest run`, `pnpm check`, `pnpm lint`, `pnpm exec fallow` and `pnpm format:check`',
-    'The quick checks (Build, Search proof, TypeCheck, Lint, Format, Test, Fallow) are green.',
-    'E2E and Walk are no merge gate',
+    "Every check of this pull request's CI is green, E2E and Walk among them.",
+    'The branch rule of `main` holds the merge until the checks of `PR_CYCLE.md`, step 4, are green and the branch is up to date with `main`.',
     '390, 768 and 1280 px',
     'class of fault',
     '`qa: visual pending`',
@@ -192,7 +198,7 @@ test('the pull request template asks for DESIGN.md read, the checks green, scree
   expect(missing).toEqual([])
 })
 
-test('CLAUDE.md has a section on the PR cycle that points to PR_CYCLE.md, names the three skills of the start, says that nobody answers a question and that a class of fault changes DESIGN.md', () => {
+test('CLAUDE.md has a section on the PR cycle that points to PR_CYCLE.md, names the three skills of the start, says that nobody answers a question, that a pull request runs E2E and Walk and merges only when every job of its CI is green, and that a class of fault changes DESIGN.md', () => {
   // Arrange
   const claude = readFileSync('CLAUDE.md', 'utf8')
 
@@ -210,14 +216,52 @@ test('CLAUDE.md has a section on the PR cycle that points to PR_CYCLE.md, names 
   expect(section).toContain('`.gstack/pregate.json`')
   expect(section).toContain("Production is this project's staging")
   expect(section).toContain(
-    'quick checks (Build, Search proof, TypeCheck, Lint, Format, Test and Fallow) are green and its diff is read',
+    'every pull request runs E2E (the Chromium project) and Walk beside the quick checks, and merges only when every job of its CI is green and its diff is read',
   )
   expect(section).toContain(
-    'E2E and Walk run on every pull request and on `main`, and are no merge gate',
+    'A branch rule on `main` holds it: the checks of the table in `PR_CYCLE.md`, step 4',
+  )
+  expect(section).toContain(
+    'the branch up to date with `main`, and no bypass for an administrator',
   )
   expect(section).toContain(
     'A review finding that is a class of fault changes `DESIGN.md` in the pull request that fixes it',
   )
+})
+
+test('no document of the cycle and no head of the E2E and Walk workflows says the rule of 2026-12-05 again, that a pull request merges on the quick checks while E2E and Walk are no gate, so that the documents hold one rule', () => {
+  // Arrange
+  const files = [
+    'CLAUDE.md',
+    'PR_CYCLE.md',
+    'README.md',
+    'CONTRIBUTING.md',
+    '.github/pull_request_template.md',
+    '.github/workflows/e2e.yml',
+    '.github/workflows/walk.yml',
+  ]
+
+  // Act
+  const oldRuleSaid = files.flatMap((file) => {
+    const text = readFileSync(file, 'utf8')
+      .replaceAll(/^\s*#\s?/gmu, '')
+      .replace(/\s+/gu, ' ')
+    return [
+      'no merge gate',
+      'are no gate',
+      'rough cutoff',
+      'merges on the quick checks',
+      'once the quick checks are green',
+      'once its quick checks are green',
+      'no pull request runs any of it',
+      'and on no pull request',
+    ]
+      .filter((words) => text.includes(words))
+      .map((words) => `${file}: ${words}`)
+  })
+
+  // Assert
+  expect(oldRuleSaid).toEqual([])
 })
 
 test('DESIGN.md says how a review finding becomes a rule, in the three ways, under Rules', () => {

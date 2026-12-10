@@ -9,15 +9,15 @@ owner (`PRODUCT_GOAL.md`).
 | 1    | Spec: `/spec` files the issue                     | The author                                  |
 | 2    | Implement: `/pstack:poteto-mode` builds the issue | The author                                  |
 | 3    | Open the pull request: `/gstack-ship`             | The author; CI runs the checks              |
-| 4    | Merge                                             | The author, once the quick checks are green |
+| 4    | Merge                                             | The author, once every check of CI is green |
 | 5    | Production QA, after the deploy                   | CI (mechanical), the author (visual)        |
 | 6    | Record the visual review                          | The author, with `pnpm qa:record`           |
 | 7    | Close every finding                               | The author, in a pull request               |
 | 8    | Version: the round over the whole site, then tag  | The author, with `pnpm qa:release`          |
 
-Production is this project's staging. A merge to `main` is the production deploy, and the production QA (step 5) is the
-judgement: it looks at the real site. CI is a rough cutoff ahead of it, and never a gate that makes the cycle longer. A
-pull request merges when its quick checks pass and its diff is read (step 4); the slow suites run and are no gate.
+Production is this project's staging. A merge to `main` is the production deploy, and the production QA (step 5) judges
+the real site after it. Ahead of the merge, CI is the gate: a pull request merges only when every check of its CI is
+green and its diff is read, and a branch rule on `main` holds it (step 4).
 
 Steps 1 to 3 are three skills, in this order, for every pull request. A fix for a review finding follows them too: its
 issue names the finding's id (`pr73-dr-1`) and says how the finding is closed (step 7). A pull request that is open
@@ -179,9 +179,10 @@ branch and opens the pull request. Read the file and follow it, and read each se
    ("Nobody answers a question").
 3. Attach screenshots of each changed screen at 390, 768 and 1280 px (`--attach`). Attach a video for anything that
    moves: motion is judged on frames, never on one still.
-4. Wait for the quick checks (`gh pr checks <number>`; step 4 names them), and no longer. Fix every failure of a quick
-   check. A quick check that fails for a reason outside your change: prove it (the same failure on `main`) and say so in
-   the pull request. The slow suites are no gate: do not wait for them.
+4. Wait for every check of the pull request (`gh pr checks <number>`; step 4 lists the ones the branch rule requires),
+   E2E and Walk with the rest: E2E's Chromium jobs take about half an hour. Fix every failure. A check that fails for a
+   reason outside your change: prove it (the same failure on `main`) and say so in the pull request, and name the
+   issue that fixes it. The branch rule holds the merge until the check is green.
 5. A conflict with `main` is solved with `git merge origin/main`, never a rebase of a pushed branch. In
    `lib/inventory.test.ts`, count again from the merged `lib/inventory.json`. In `tests/site/still-looks.json` and
    `.fallowrc.json`, keep both sides. Then run the checks again.
@@ -205,15 +206,37 @@ branch and opens the pull request. Read the file and follow it, and read each se
 
 ## 4. Merge
 
-1. The quick checks are green, and you have read the whole diff. The quick checks are the workflows that end in a few
-   minutes, from `.github/workflows/`: Build (`build.yml`), Search proof (the second job of `build.yml`, after Build: it
-   ranks the search proof's questions again and fails when `lib/search-results.json` is not what the search gives now or
-   the rate is under 95 in 100), TypeCheck (`typecheck.yml`), Lint (`lint.yml`), Format (`format.yml`), Test (`test.yml`,
-   the unit tests) and Fallow (`fallow.yml`).
-2. The slow suites are no merge gate: E2E (`e2e.yml`, in shards) and Walk (`walk.yml`). They run on every pull request
-   and on every push to `main`, and nobody waits for them to merge. What they find is fixed in a later pull request.
-3. No check is removed or weakened: only the waiting changes. `main` must be all green when a version is tagged
-   (`PRODUCT_GOAL.md`, Proof), so step 8 checks every workflow of `main`.
+1. Every check of the pull request's CI is green, and you have read the whole diff. A branch rule on `main` holds the
+   merge until the checks below are green. It also asks for the branch to be up to date with `main` (merge
+   `origin/main`, then wait for the checks again), and it lets nobody merge past it, an administrator neither (the
+   owner, 2026-12-10). A required check matches a job by its name alone, so each name below is the `name` of one job of
+   `.github/workflows/` that a pull request runs:
+
+   | Required check        | Workflow        | What it is                                     |
+   | --------------------- | --------------- | ---------------------------------------------- |
+   | `Build`               | `build.yml`     | The build, `pnpm check` and `pnpm validate`    |
+   | `Search proof`        | `build.yml`     | The search proof ranked again, after Build     |
+   | `TypeCheck`           | `typecheck.yml` | `pnpm typecheck`                               |
+   | `Lint`                | `lint.yml`      | `pnpm lint`                                    |
+   | `Format`              | `format.yml`    | `pnpm format:check`                            |
+   | `Unit tests`          | `test.yml`      | The unit tests' shards, coverage and health    |
+   | `Fallow dupes`        | `fallow.yml`    | `pnpm dupes`                                   |
+   | `Fallow dead-code`    | `fallow.yml`    | `pnpm dead-code`                               |
+   | `Fallow architecture` | `fallow.yml`    | `pnpm architecture`                            |
+   | `Report`              | `e2e.yml`       | E2E: `E2E build` and the Chromium project jobs |
+   | `Walk (1/2)`          | `walk.yml`      | The walker's first half, in three engines      |
+   | `Walk (2/2)`          | `walk.yml`      | The walker's second half, in three engines     |
+
+2. Search proof fails when `lib/search-results.json` is not what the search gives now or the rate is under 95 in 100.
+   A job of shards is required through the job that stands for it, never by a shard's name, which holds the number of
+   shards and changes when the tests are dealt out anew: `Report` fails when `E2E build` or a Chromium job failed or was
+   called off, and `Unit tests` when a shard did not pass. `Fallow analyses (report only)` judges nothing, so it is not
+   required. `README.md` ("The branch rule of main") holds the same table, and `ci-workflows.test.ts` fails when the two
+   differ, when a name is not the name of exactly one job a pull request runs, or when a job a pull request runs is
+   neither in the table, nor needed by a job in it, nor report only. A pull request that renames or adds a job changes
+   both tables, and the branch rule on GitHub after its merge.
+3. No check is removed or weakened. `main` must be all green when a version is tagged (`PRODUCT_GOAL.md`, Proof), so
+   step 8 checks every workflow of `main`.
 4. A pull request that fixes a class of fault changes `DESIGN.md` in the same pull request (step 7).
 5. Merge it. A merge to `main` is the production deploy. Delete the branch and the worktree.
 
@@ -391,7 +414,8 @@ Before a version's tag:
    `pnpm qa:production` over the whole sitemap.
 2. No merged pull request still carries `qa: visual pending`.
 3. No finding is open.
-4. Every workflow of `main` is green: the slow suites (E2E, Walk) were no merge gate, so a version is where they are
+4. Every workflow of `main` is green. A pull request runs E2E's Chromium project alone, and E2E's other four projects,
+   Production QA's whole sitemap and the weekly link check run on no pull request, so a version is where they are
    looked at. A red one is fixed first. No check is removed or weakened to make it green.
 5. The version's file is written: `reviews/v<N>.json`. It holds the round's date and commit, the four counts, and every
    finding of the version, each with its status (`open`, `fixed`, `fixed-with-rule` or `declined`) and its closing
