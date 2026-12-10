@@ -12,8 +12,10 @@ const PHONE = { width: 390, height: 844 }
 const WIDTHS = [390, 768, 1280] as const
 
 /**
- * The pages that a list of rows ends: the five area indexes the scan named twice over, three more, the Changelog, and the
- * home page and the Atlas index, whose list of decisions ends them above the pager they now carry.
+ * The pages that a list of rows ends above the pager: the five area indexes the scan named twice over, three more, the
+ * Changelog, and the home page and the Atlas index, whose list of decisions ends them above the pager they now carry.
+ * The Decisions index has no pager (DESIGN.md, "The pager"): its last row keeps its rule, which
+ * `tests/site/decisions-index.spec.ts` reads.
  */
 const PAGES_ENDED_BY_A_LIST = [
   '/',
@@ -29,7 +31,6 @@ const PAGES_ENDED_BY_A_LIST = [
   '/atlas/styles',
   '/atlas/typography',
   '/atlas/ux',
-  '/decisions',
   '/licence',
   '/galleries',
   '/changelog',
