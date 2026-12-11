@@ -174,18 +174,23 @@ async function handleIsAllPressable(
   return page.evaluate((id) => {
     const grid = document.querySelector('[role="grid"]')
     const handle = document.querySelector(`[data-resize-handle="${id}"]`)
-    const pinned = document.querySelector(
-      '[role="columnheader"][data-column-id="item"]',
-    )
-    // The page draws all three
-    if (grid === null || handle === null || pinned === null) {
+    // The header cells that stick at the left edge: the select box's, and Item's where the grid has room to pin it
+    const pinned = Array.from(
+      document.querySelectorAll('[role="columnheader"]'),
+    ).filter((header) => getComputedStyle(header).position === 'sticky')
+    // The page draws the grid and the handle
+    if (grid === null || handle === null) {
       return false
     }
-    const pinnedRight = pinned.getBoundingClientRect().right
+    const pinnedRight = Math.max(
+      grid.getBoundingClientRect().left,
+      ...pinned.map((header) => header.getBoundingClientRect().right),
+    )
     const roomCentre = (pinnedRight + grid.getBoundingClientRect().right) / 2
     const before = handle.getBoundingClientRect()
-    // The pinned column's own handle stays where it is; the others scroll into the middle of the room beside it
-    if (id !== 'item') {
+    const isPinnedHandle = pinned.some((header) => header.contains(handle))
+    // A pinned column's own handle stays where it is; the others scroll into the middle of the room beside them
+    if (!isPinnedHandle) {
       grid.scrollLeft += before.left + before.width / 2 - roomCentre
     }
     const box = handle.getBoundingClientRect()
@@ -1490,24 +1495,24 @@ test('the right edge of the grid fades while columns lie past it, in the stage w
   await expect(fade).toHaveCSS('opacity', '1')
 })
 
-// The stage's phone window and a phone, where no column fits between the pinned Item and the fade
+// The stage's phone window and a phone, where the scroller has no room to pin Item beside a column and the fade
 for (const width of [342, 390]) {
-  test(`at ${String(width)} px each cell the arrow keys bring in from the right ends clear of the fade, its ring whole beside it, and the last one at the end of the grid`, async ({
+  test(`at ${String(width)} px each cell the arrow keys bring in from the right is whole on screen, clear of the pinned columns and of the fade, and the last one at the end of the grid`, async ({
     page,
   }) => {
-    // protects=the focused cell's ring is never under the fade on a phone (#684: every column was wider than the 100px between the pinned Item and the 40px fade, so the cell started beside Item and the right side of its ring lay under the fade); fails_when=a cell brought in by the keyboard ends past the fade's left edge while the fade is drawn; no_claim=the left side of a cell wider than that room, which lies under the pinned columns
+    // protects=the focused cell is whole on a phone (#783: the pinned Item and the select box took 216px of a scroller of 308 or 356px, so no column fitted between them and the 40px fade, and a cell the keys brought in lay half under Item; #684: before, half under the fade); fails_when=a cell brought in by the keyboard starts under the pinned columns or ends past the fade's left edge while the fade is drawn; no_claim=a cell wider than the whole scroller, which no column of the grid is
     // Arrange
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.setViewportSize({ width, height: 844 })
     await openGrid(page)
     await cellOf(page, 'PT-0001', 'item').focus()
-    const ends: string[] = []
+    const cells: string[] = []
 
     // Act
-    // Seven steps to the right, from the pinned Item to Note, the last column
+    // Seven steps to the right, from Item to Note, the last column
     for (let press = 0; press < 7; press++) {
       await page.keyboard.press('ArrowRight')
-      ends.push(
+      cells.push(
         await page.evaluate(() => {
           const cell = document.activeElement
           const grid = document.querySelector('[role="grid"]')
@@ -1520,47 +1525,68 @@ for (const width of [342, 390]) {
           ) {
             return 'no cell'
           }
-          const cellRight = cell.getBoundingClientRect().right
+          const box = cell.getBoundingClientRect()
+          // The pinned cells of the focused cell's row stick at the scroller's left edge: the last one's right side
+          const pinnedRight = Math.max(
+            grid.getBoundingClientRect().left + grid.clientLeft,
+            ...Array.from(
+              cell.parentElement?.querySelectorAll('[data-cell]') ?? [],
+            )
+              .filter(
+                (sibling) =>
+                  sibling !== cell &&
+                  getComputedStyle(sibling).position === 'sticky',
+              )
+              .map((sibling) => sibling.getBoundingClientRect().right),
+          )
           const isFadeShown = getComputedStyle(fade).opacity === '1'
           const stop = isFadeShown
             ? fade.getBoundingClientRect().left
             : grid.getBoundingClientRect().left +
               grid.clientLeft +
               grid.clientWidth
-          // A cell is clear of the fade (or, at the end, of the edge) when its right side stands at or before it
-          return `${cell.dataset.columnId ?? ''}: ${cellRight <= stop + 0.5 ? 'clear' : `${String(Math.round(cellRight - stop))}px under`} of the ${isFadeShown ? 'fade' : 'edge'}`
+          const underPinned = pinnedRight - box.left
+          const pastStop = box.right - stop
+          // A cell starts under the pinned cells when its left side stands before their right side
+          if (underPinned > 0.5) {
+            return `${cell.dataset.columnId ?? ''}: ${String(Math.round(underPinned))}px under the pinned columns`
+          }
+          // A cell is whole when it also ends at or before the fade (or, at the end, the edge)
+          return `${cell.dataset.columnId ?? ''}: ${pastStop <= 0.5 ? 'whole' : `${String(Math.round(pastStop))}px under the ${isFadeShown ? 'fade' : 'edge'}`}`
         }),
       )
     }
 
     // Assert
-    expect(ends).toEqual([
-      'sku: clear of the fade',
-      'category: clear of the fade',
-      'quantity: clear of the fade',
-      'price: clear of the fade',
-      'inStock: clear of the fade',
-      'shelf: clear of the fade',
-      'note: clear of the edge',
+    expect(cells).toEqual([
+      'sku: whole',
+      'category: whole',
+      'quantity: whole',
+      'price: whole',
+      'inStock: whole',
+      'shelf: whole',
+      'note: whole',
     ])
   })
 }
 
-test('at 390 px the grid scrolls sideways inside itself with its header and pinned columns in place, and the page does not move', async ({
+test('at 390 px the grid scrolls sideways inside itself with its header and its pinned select column in place, the first column scrolling with the rest where the grid has no room to pin it, and the page does not move', async ({
   page,
 }) => {
   // Arrange
   await page.setViewportSize({ width: 390, height: 844 })
   await openGrid(page)
   const grid = gridOf(page)
-  const headerBefore = await boxOf(headerOf(page, 'item'))
+  const selectBefore = await boxOf(headerOf(page, 'select'))
+  const itemBefore = await boxOf(headerOf(page, 'item'))
 
   // Act
   await grid.evaluate((element) => {
     element.scrollLeft = 300
     element.scrollTop = 500
   })
-  const headerAfter = await boxOf(headerOf(page, 'item'))
+  const selectAfter = await boxOf(headerOf(page, 'select'))
+  const itemAfter = await boxOf(headerOf(page, 'item'))
   const scrollLeft = await grid.evaluate((element) => element.scrollLeft)
   const pageOverflow = await page.evaluate(
     () => document.documentElement.scrollWidth - innerWidth,
@@ -1568,8 +1594,12 @@ test('at 390 px the grid scrolls sideways inside itself with its header and pinn
 
   // Assert
   expect(scrollLeft).toBe(300)
-  expect(headerAfter).toEqual(headerBefore)
+  expect(selectAfter).toEqual(selectBefore)
+  expect(itemAfter.x).toBe(itemBefore.x - 300)
   expect(pageOverflow).toBeLessThanOrEqual(0)
+  await expect(
+    page.getByRole('button', { name: 'Pin first column' }),
+  ).toBeDisabled()
 })
 
 test('the page has no accessibility violations that axe finds, at rest and with a cell in focus, a selection and the Columns list open', async ({
