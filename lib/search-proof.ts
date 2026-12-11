@@ -153,7 +153,10 @@ export function questionsHashOf(questions: readonly SearchQuestion[]): string {
 interface QuestionSplit {
   /** The questions of entries that are on the site: these are asked of the search. */
   readonly active: readonly SearchQuestion[]
-  /** The questions of entries that are not on the site yet (a batch still in a pull request): these wait. */
+  /**
+   * The questions of entries that are not on the site yet (a batch still in a pull request): these wait. A question of
+   * an entry the site retired would wait for ever, so `lib/search-proof.test.ts` fails on one.
+   */
   readonly pending: readonly SearchQuestion[]
 }
 
