@@ -66,6 +66,13 @@ export const LINK_FIELD_CLASS =
 /** The line under a button that says in words what the last press did; it keeps its height while it is empty. */
 export const RESULT_LINE_CLASS = 'min-h-5 text-sm text-neutral-200'
 
+/**
+ * An invisible copy of one answer of the result line, laid out in the line's cell so that the line is as tall as its
+ * longest answer from the start; its words are painted by `content`, so the page holds no second copy of a sentence.
+ */
+export const RESULT_RESERVE_CLASS =
+  'invisible col-start-1 row-start-1 min-h-5 text-sm before:content-[attr(data-sentence)]'
+
 /** The quiet button of the page that makes a code. */
 export const MAKE_CODE_CLASS =
   'inline-flex h-11 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-white/20 bg-transparent px-4 text-sm font-medium text-neutral-100 hover:bg-white/10 active:brightness-[0.82] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-colors motion-safe:duration-150'

@@ -7,10 +7,14 @@ import {
   ICON_COPY_CLASS,
   LABEL_COPY_CLASS,
   RESULT_LINE_CLASS,
+  RESULT_RESERVE_CLASS,
 } from './class-names.ts'
 import { PhaseIcon } from './copy-icons.tsx'
 import { announcementFor, labelFor } from './copy-model.ts'
 import type { CopyPhase } from './copy-model.ts'
+
+/** The phases whose answer the result line says in words: the line keeps the room of each from the start. */
+const SPOKEN_PHASES: readonly CopyPhase[] = ['copied', 'failed']
 
 /** The props every copy button takes. */
 interface CopyButtonBaseProps {
@@ -89,13 +93,16 @@ interface CopyResultLineProps {
 /**
  * The line under a copy button that says in words what the press did. It is a polite live region that stays on the page
  * (a region added with its text is often not announced), so a screen reader hears the result once, and it keeps its
- * height while empty so that nothing jumps. After a refusal it names the keys that copy by hand, or, where the main pointer is
- * a finger, the touch and hold that does.
+ * height while empty so that nothing jumps. After a refusal it names the keys that copy by hand, or, where the main
+ * pointer is a finger, the touch and hold that does. It keeps the room of its longest answer from the start: each
+ * answer lies in its cell, invisible, with its words painted by `content` (DESIGN.md, "A line that a press writes, and
+ * a row that a press moves, keep their room from the start"), so that a refusal, two lines on a phone, moves nothing
+ * below it (#657).
  *
  * Each section of the specimen draws one under its button.
  *
  * @param props - The phase and what is copied.
- * @returns The live region.
+ * @returns The live region over its invisible reserve.
  *
  * @example
  * ```tsx
@@ -109,8 +116,22 @@ export function CopyResultLine({
   // A phone has no Ctrl or Command key: its line says to touch and hold the selected text
   const isTouchScreen = useMediaMatch('(pointer: coarse)')
   return (
-    <p className={RESULT_LINE_CLASS} role="status">
-      {announcementFor(phase, subject, isTouchScreen)}
-    </p>
+    <div className="grid">
+      {/* One invisible copy of each answer: the cell is as tall as the tallest at the width the page has now */}
+      {SPOKEN_PHASES.map((spokenPhase) => (
+        <span
+          aria-hidden="true"
+          className={RESULT_RESERVE_CLASS}
+          data-sentence={announcementFor(spokenPhase, subject, isTouchScreen)}
+          key={spokenPhase}
+        />
+      ))}
+      <p
+        className={`${RESULT_LINE_CLASS} col-start-1 row-start-1`}
+        role="status"
+      >
+        {announcementFor(phase, subject, isTouchScreen)}
+      </p>
+    </div>
   )
 }
