@@ -381,9 +381,10 @@ field is named by the words it shows, "Search or describe a UI" (`SEARCH_PROMPT`
   box scrolls already and fades at its foot while more lies below ("Scrolling"), and a reader goes on down it by the
   wheel, a finger or the arrow keys, which reach every row and Enter opens it, as before. A first answer draws its
   first twelve rows at once and the rest once those are on screen, and each row's words are made only when it is drawn,
-  so that it comes as fast as twelve did (first rows in the page 165.2 against 164.8ms from the key, the frame that
-  paints them, with the preview, 169.1 against 167.7ms, three rounds of 48 alternated in Chromium; the 150ms rest of
-  "Typing" is in both); a refine of the meaning layer replaces the whole list in one step, as "Meaning" asks.
+  so that it comes as fast as twelve did (from the key, the first rows in the page at 164.0ms on `main` and on the
+  change, the frame that paints them with the preview at 168.0 and 167.8ms: medians of three rounds of 48 questions,
+  alternated, in Chromium; the 150ms rest of "Typing" is in both); a refine of the meaning layer replaces the whole
+  list in one step, as "Meaning" asks.
 - **The end of every list.** Every list of results, whatever its length, ends with a row "Browse the areas of the Atlas"
   that opens the Atlas index (`/atlas`), for a reader whose thing is not in the list (design review D7; its words name
   what it opens, MISS-W1). It is a row of the list, which the arrows reach as any other ("One current row"); while it
