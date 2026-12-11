@@ -161,6 +161,19 @@
   box-shadow: 0 0 0 2px var(--bg);
 }
 
+/* A code block's text scrolls sideways in a box of its own (Blume's `pre.astro-code > code`, a Tab stop), which fills
+   the block, and the block cuts what reaches past its edge: the mark stands inside the box, 2px of black within its
+   edge and then 2px of white, and the text starts 4px lower, under the ring (DESIGN.md, "Rules"; the commands of the
+   page For agents). */
+pre.astro-code > code {
+  padding-block-start: var(--space-4);
+}
+
+pre.astro-code > code:focus-visible {
+  outline-offset: -4px;
+  box-shadow: inset 0 0 0 2px var(--bg);
+}
+
 /* The image outline (DESIGN.md, "Image outline"): every still drawn as a picture, a tile's still on the Atlas and on the
    Variants index, stands in a box of this class. The box clips the still to the media corners and draws a 1px outline of
    pure white at 10% just inside its edge, so that a dark still does not dissolve into the black page. It is the box's
@@ -1062,6 +1075,25 @@ nav:has(> a[class*='max-w-[48%]']) > span:empty {
      as high, and the words stand at its start, so that the rest of it is the finger's room. */
   #blume-content > nav:first-child a {
     min-width: 44px;
+  }
+}
+
+/* Blume's "Copy code" on a code block (`data-blume-copy`, the commands of the page For agents) is an icon chip of 30px,
+   over the block's corner or in its title strip. Its press reaches 40px with a mouse and 44px with a finger through a
+   stretched `::after` that draws nothing, round the chip and over no other target (DESIGN.md, "Hit areas"). */
+[data-blume-copy]:not(.absolute) {
+  position: relative;
+}
+
+[data-blume-copy]::after {
+  position: absolute;
+  inset: calc((100% - var(--hit-mouse)) / 2);
+  content: '';
+}
+
+@media (any-pointer: coarse) {
+  [data-blume-copy]::after {
+    inset: calc((100% - 44px) / 2);
   }
 }
 

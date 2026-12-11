@@ -27,6 +27,7 @@
       "text-words.test.ts",
       "text-words.ts",
       "vercel.json",
+      "api",
       "features",
       "reviews",
       "scripts",

@@ -335,7 +335,9 @@ A reference site about interface design for developers who build UI with a codin
   asks `isLive`, as every list does. Since #485, #536 and #639 (2026-12-11) the dialog also reads from the `miss` slot
   (`SearchMissPanel.astro`, since `SiteHeader.astro` gives no other) a failure part with "Try again", the "Did you mean"
   of a misspelt query and a JSON script (`data-blume-search-site`: its words while the search loads, three examples
-  before typing, the link that ends every list); its message line is a status that stays in the page; Enter opens a row
+  before typing, the link that ends every list); its message line is a status that stays in the page, and so is the
+  unseen status that says the miss or failure panel's line (`data-blume-search-miss-status`, written from the shown
+  part's `data-blume-search-miss-line`; the panel itself is no live region, #741); Enter opens a row
   only from the field or a row; and the client and the index's download start on the hover or the focus of the search
   button, while the index is built, and the meaning file fetched, when the dialog opens.
 - The home page, the Atlas index and every area index carry `search: boost: 0.5` in their frontmatter, so that a
@@ -372,6 +374,32 @@ A reference site about interface design for developers who build UI with a codin
   narration player (`src/components/layout/NarrationPlayer.astro`) and the assistant's links
   (`src/components/islands/assistant.tsx`). An upgrade of Blume needs it made anew; `scripts/blume-patch.test.ts` fails
   without it.
+- The same Blume patch holds an eighth change, an option of its own: `agents.omitFrontmatter` names the front matter
+  keys that the agent-facing Markdown leaves out (the `.md` mirror, so "Copy page", the JSON API's `markdown` and the
+  MCP server's `get_page`; the `.mdx` mirror stays the source as written). `blume.config.ts` names `search`,
+  `describedAs` and `describedAsJa` (#539): 7 to 11 KB of an entry's copy that only the search reads, and the search
+  index reads them from the pages themselves. It stands in `src/ai/markdown.ts`, `src/core/schema.ts`,
+  `src/core/config-input.ts`, their copies in `dist/cli/chunk-vnr4fm5s.js` and `dist/types/`. An upgrade of Blume needs
+  it made anew; `scripts/blume-patch.test.ts` and `tests/site/agents.spec.ts` fail without it.
+- The MCP server (#474) is a Vercel Function beside the static build, at `/api/mcp` (`api/mcp.ts`), with four read-only
+  tools: `search` (the search dialog's own ranking, `searchOf` of `lib/blume-search.ts`), `list_pages`, `get_page` and
+  `get_variant` (`features/agents/mcp-server.ts`). It reads the deployment's own files (`/api/docs/pages.json`, the
+  `.md` copies, the search index and the meaning files, the variants' JSON and the registry items) from the origin it
+  is asked at, and keeps no copy of the catalog. Vercel compiles a function's own TypeScript but not the TypeScript
+  Blume ships in its package, so every build bundles the server with rolldown into `api/_mcp-server.mjs`
+  (`features/agents/mcp-bundle.ts`, git-ignored), which `api/mcp.ts` re-exports with `maxDuration` 30 s; Vercel runs the
+  build command before it gathers a function's files. A rewrite from `/mcp` is not made: `lib/host-headers.ts` refuses
+  every rewrite, and reads the functions of `api/` instead (`vercelFunctionAddressesIn`: each answers under `/api/`,
+  never at a specimen page's address). `pnpm preview` serves no function, so the end-to-end suite reads the page For
+  agents and the registry's files, and the unit tests call the server through the SDK's own client.
+- The registry (#474): one shadcn "universal" item (`registry:item`, every file with its `target` under
+  `components/design-world/`) for each shown variant at `/r/<variant-id>.json`, and `/r/registry.json` lists them
+  (`features/registry/`, two prerendered routes). A React variant carries its specimen and every module it imports, its
+  relative imports written without `.ts` or `.tsx`; a static one its `.html` file. An item names only the packages of
+  `ALLOWED_PACKAGES` (`react`, `react-dom`, `@base-ui/react`, at `^` the site's versions): a specimen that imports
+  another package, or a file that is no TypeScript module, fails the build with its name. Adding a package to the list
+  is a change the owner reviews (design decision P4). `registry-item.test.ts` lands every item as the shadcn command line
+  lands a universal item; the journey test's record (`tests/agents/journey-test.md`) holds a run of the real command.
 - The licences are the owner's choice (2026-12-02): code under MIT (`LICENSE`), content under CC BY 4.0
   (`LICENSE-CONTENT`). `content/licence.mdx` (`/licence`), the footer's line (`LICENCE_LINE` in `lib/site.ts`),
   `package.json` and the README say the same, and `licence.test.ts` fails when one of them does not. Never change a
@@ -486,7 +514,9 @@ A reference site about interface design for developers who build UI with a codin
     the model's licence (`data/LICENSE-MODEL.txt`), the tokenizer's proof against the model's own and the budget of the
     file (`tokenizer.test.ts`, `meaning-budget.test.ts`). The maker's modules are in `lib/search-meaning-*.ts`
     (`lib/search-meaning.ts` is the one file that imports the layer of Blume's patch) and `scripts/make-search-meaning.ts`.
-  - `agents/`: the list of addresses of "For agents" (`agent-addresses.ts`, written from the catalog). `changelog/`:
+  - `agents/`: the list of addresses of "For agents" (`agent-addresses.ts`, written from the catalog), and the MCP
+    server, its function and its bundle step (`mcp-server.ts`, `mcp-function.ts`, `mcp-bundle.ts`). `registry/`: the
+    registry's items and index (`registry-item.ts`, `registry-addresses.ts`, the two endpoints). `changelog/`:
     the changelog page's rows and filter (`changelog-view.ts`, `changelog-filter.ts`, `changelog-markdown.ts`).
   - A link inside a sentence is no 44px target on a touch screen (`tests/site/touch.spec.ts` fails on one), so a page's
     links stand as rows or controls.

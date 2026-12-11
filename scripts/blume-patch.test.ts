@@ -417,3 +417,73 @@ test("Blume's card endpoint draws a page of pages/ with the title and the senten
     },
   ])
 })
+
+test("Blume's patch leaves the front matter keys that agents.omitFrontmatter names out of the copy for an agent, in the build's code and in its source, and accepts the option in its configuration", () => {
+  // Arrange
+  const files = [
+    '../node_modules/blume/dist/cli/chunk-vnr4fm5s.js',
+    '../node_modules/blume/src/ai/markdown.ts',
+    '../node_modules/blume/src/core/schema.ts',
+    '../node_modules/blume/dist/types/core/config-input.d.ts',
+  ]
+
+  // Act
+  const texts = files.map((file) =>
+    readFileSync(new URL(file, import.meta.url), 'utf8'),
+  )
+  const checks = {
+    buildLeavesThemOut:
+      texts[0]?.includes('omitFrontmatter: z69.array(') === true &&
+      texts[0].includes(
+        'omitFrontmatterKeys(downlevelComponents(source, components, frontmatter_default(source).data), project.config.agents.omitFrontmatter)',
+      ),
+    sourceLeavesThemOut:
+      texts[1]?.includes('export const omitFrontmatterKeys = (') === true &&
+      texts[1].includes('project.config.agents.omitFrontmatter'),
+    schemaTakesTheOption: texts[2]?.includes(
+      'omitFrontmatter: z.array(z.string().min(1)).default([])',
+    ),
+    typesTakeTheOption: texts[3]?.includes('omitFrontmatter?: string[];'),
+  }
+
+  // Assert
+  expect(checks).toEqual({
+    buildLeavesThemOut: true,
+    sourceLeavesThemOut: true,
+    schemaTakesTheOption: true,
+    typesTakeTheOption: true,
+  })
+})
+
+test("Blume's search dialog keeps a status in the page for its miss and failure panels, which takes the shown panel's line, and the panel itself is no live region", () => {
+  // Arrange
+  const dialog = readFileSync(
+    new URL(
+      '../node_modules/blume/src/components/layout/Search.astro',
+      import.meta.url,
+    ),
+    'utf8',
+  )
+
+  // Act
+  const checks = {
+    statusStands: dialog.includes(
+      '<p\n      aria-live="polite"\n      class="sr-only"\n      data-blume-search-miss-status\n      role="status"\n    >',
+    ),
+    panelIsNoLiveRegion: dialog.includes(
+      '      data-blume-search-miss\n      hidden\n    >',
+    ),
+    panelWritesItsLine: dialog.includes(
+      'shown.querySelector("[data-blume-search-miss-line]") ??',
+    ),
+    goneLineIsEmptied: dialog.includes('this.missStatus.textContent = "";'),
+  }
+
+  // Assert
+  expect(checks).toEqual({
+    statusStands: true,
+    panelIsNoLiveRegion: true,
+    panelWritesItsLine: true,
+    goneLineIsEmptied: true,
+  })
+})

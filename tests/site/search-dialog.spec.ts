@@ -591,9 +591,72 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
 
     // Assert
     await expect(
-      dialog.getByText('Search is not available right now.'),
+      dialog
+        .locator('[data-blume-search-failure]')
+        .getByText('Search is not available right now.'),
     ).toBeVisible()
     await expect(dialog.getByText('Something went wrong')).toHaveCount(0)
+  })
+
+  // A card: protects = a screen reader hears that a search found nothing or failed (#741: the panel entered the page with
+  // its words in one step, which NVDA, JAWS and at times VoiceOver do not announce); fails_when = the status is not in
+  // the accessibility tree, empty, before the panel's words come, or does not take the panel's line when it appears;
+  // no_claim = what a given screen reader says (no screen reader runs in the suite).
+  test('the line of the miss and of the failure is announced: a status of the dialog stands in the accessibility tree, empty, before the panel appears, and then says the panel’s first line', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.goto('/')
+    await page.keyboard.press('Control+k')
+    const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+    await expect(dialog.getByRole('option').first()).toBeVisible()
+    const status = dialog.locator('[data-blume-search-miss-status]')
+    const panel = dialog.locator('[data-blume-search-miss]')
+    // Before any miss, the status is in the tree with no words, and the panel that will show them is no live region
+    await expect(status).toHaveAttribute('role', 'status')
+    await expect(status).toHaveText('')
+    const isInTheTreeBefore = await status.evaluate((element) =>
+      element.checkVisibility(),
+    )
+    await expect(panel).not.toHaveAttribute('role', 'status')
+
+    // Act
+    await dialog.getByRole('combobox').fill(MISS_QUERY)
+
+    // Assert
+    expect(isInTheTreeBefore).toBe(true)
+    await expect(panel).toBeVisible()
+    await expect(status).toHaveText(`0 results for "${MISS_QUERY}"`)
+
+    // Act
+    await dialog.getByRole('combobox').fill('drawer')
+
+    // Assert
+    await expect(dialog.getByRole('option').first()).toHaveText(/^\s*Drawer\s/u)
+    await expect(status).toHaveText('')
+  })
+
+  test('the line of a search that cannot answer is announced the same way: the status stands empty before it, and then says "Search is not available right now."', async ({
+    page,
+  }) => {
+    // Arrange
+    await page.route('**/blume-search.json', async (route) => {
+      await route.fulfill({ status: 500, body: 'not an index' })
+    })
+    await page.goto('/')
+    // The status is in the dialog's markup, empty, before the dialog opens and the search fails
+    const status = page.locator('[data-blume-search-miss-status]')
+    await expect(status).toHaveAttribute('role', 'status')
+    await expect(status).toHaveText('')
+
+    // Act
+    await page.keyboard.press('Control+k')
+    const dialog = page.getByRole('dialog', { name: 'Search Design World' })
+    await dialog.getByRole('combobox').fill('drawer')
+
+    // Assert
+    await expect(dialog.locator('[data-blume-search-failure]')).toBeVisible()
+    await expect(status).toHaveText('Search is not available right now.')
   })
 
   test('a row shows the line of its entry that holds the match, marked, rather than the definition, which opens the preview', async ({
