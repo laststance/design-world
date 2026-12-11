@@ -25,7 +25,7 @@
     - checkbox "Closed 48"
     - text: Closed 48
   - heading "Removable" [level=2]
-  - paragraph: The text is plain, and the cross is a 44 px button named for its pill. The third pill is too long, so its text ends in an ellipsis.
+  - paragraph: The text is plain, and the cross is a 44 px button named for its pill. The third pill is too long, so its text ends in an ellipsis. A removed pill leaves its place dashed, so that nothing else moves.
   - text: Zone 7
   - checkbox "Remove Zone 7"
   - text: Remove Zone 7 Shade
