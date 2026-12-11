@@ -50,7 +50,7 @@ type Category = (typeof CATEGORIES)[number]
 
 /**
  * The area of the Atlas that holds things of each kind the inventory names: the kind of a row, read as the kind of an
- * entry. {@link destinationsOf} reads it for a row that names a CSS property.
+ * entry. {@link destinationOf} reads it for a row that names a CSS property.
  */
 const AREA_OF_CATEGORY: Readonly<Record<Category, AreaId>> = {
   techniques: 'styles',
@@ -249,7 +249,7 @@ export function namesOf(row: InventoryRow): string[] {
  * Writes a name the way the inventory compares names: lowercase, with every character that is no letter and no digit
  * taken out, so that "Box shadow", "box-shadow" and "Box-Shadow()" are one name.
  *
- * {@link destinationsOf} and the tests that look for a name twice call it.
+ * {@link destinationOf} and the tests that look for a name twice call it.
  *
  * @param name - A name as a source, a row or an entry writes it.
  * @returns The name to compare by.
@@ -301,7 +301,7 @@ function writingOf(name: string): NameWriting {
  * all-caps acronym (such as `CART`) from an ordinary word (such as `Cart`), and code (such as `<em>`) from a word
  * (such as `Em`).
  *
- * {@link destinationsOf} and system row matching use this rule.
+ * {@link destinationOf} and system row matching use this rule.
  *
  * @param candidate - One name (for example a row's spelling).
  * @param target - Another name (for example an entry's title or a system's part name).
@@ -325,7 +325,7 @@ export function namesMatch(candidate: string, target: string): boolean {
  * Finds the live entries that carry any of some names (title, other name or kind), each once, in catalog order: a name
  * matches a name written the same way only ({@link namesMatch}).
  *
- * {@link destinationsOf}, {@link entryCalled} and {@link entriesCalled} read their candidates from it.
+ * {@link destinationOf}, {@link entryCalled} and {@link entriesCalled} read their candidates from it.
  *
  * @param index - The catalog's folded name index.
  * @param names - Names to look for.
@@ -371,8 +371,7 @@ function isCssName(row: InventoryRow): boolean {
 
 /**
  * Finds where a row leads in the site: the one live entry of the thing the row names, or none while the site has no
- * entry for it. A row is one thing and an entry is one thing, so a row never leads to two entries; the entry comes as
- * a list of at most one, which a caller spreads or maps.
+ * entry for it. A row is one thing and an entry is one thing, so a row never leads to two entries.
  *
  * Three steps, each read from the catalog and the row alone, so that a new entry takes its rows in the moment it is
  * written and no destination is stored:
@@ -389,18 +388,21 @@ function isCssName(row: InventoryRow): boolean {
  *    to Divider and not to Rule, which goes by that name too (#809). Where two entries stand even then, the names
  *    cannot tell the thing, and the row leads to none.
  *
- * The inventory's tests, the copy check of NameThatUI's pages and the design systems' names call it.
+ * The design systems' names and the inventory's tests call it.
  *
  * @param catalog - The catalog.
  * @param row - A row of the inventory.
- * @returns The entry, alone in the list; an empty list while the site has no entry for the thing.
+ * @returns The entry; none while the site has no entry for the thing.
  *
  * @example
  * ```ts
- * destinationsOf(catalog, dividerRow).map((entry) => entry.id) // => ['divider']
+ * destinationOf(catalog, dividerRow)?.id // => 'divider'
  * ```
  */
-export function destinationsOf(catalog: Catalog, row: InventoryRow): Entry[] {
+export function destinationOf(
+  catalog: Catalog,
+  row: InventoryRow,
+): Entry | undefined {
   const index = nameIndexOf(catalog)
   const names = namesOf(row)
   const named = entriesCarrying(index, names)
@@ -412,8 +414,27 @@ export function destinationsOf(catalog: Catalog, row: InventoryRow): Entry[] {
           entryNamesOf(entry).some((name) => names.includes(name)),
       )
     : named
-  const entry = theOneNamed(candidates, row.name, names)
-  return entry === undefined ? [] : [entry]
+  return theOneNamed(candidates, row.name, names)
+}
+
+/**
+ * Lists every live entry that a row's names name, by their spelling alone: the entries {@link destinationOf} chooses
+ * from, before the kind of a CSS name and the row's own name pick one. It is {@link entriesCalled} of the row's names.
+ *
+ * The copy check of NameThatUI's pages (`lib/namethatui-runs.ts`) calls it, so that an entry stays held to every page
+ * whose names it carries; issue #829 moves that caller to {@link entriesCalled} and removes this function.
+ *
+ * @param catalog - The catalog.
+ * @param row - A row of the inventory.
+ * @returns The entries, each once, in the catalog's order; none while no entry carries a name of the row.
+ *
+ * @example
+ * ```ts
+ * destinationsOf(catalog, dividerRow).map((entry) => entry.id) // => ['divider', 'rule']
+ * ```
+ */
+export function destinationsOf(catalog: Catalog, row: InventoryRow): Entry[] {
+  return entriesCalled(catalog, namesOf(row))
 }
 
 /**
@@ -422,7 +443,7 @@ export function destinationsOf(catalog: Catalog, row: InventoryRow): Entry[] {
  * these that holds an entry decides, and it decides only when it holds one: two entries there are two things the
  * names cannot tell apart.
  *
- * {@link destinationsOf} calls it for a row, and {@link entryCalled} for a name alone.
+ * {@link destinationOf} calls it for a row, and {@link entryCalled} for a name alone.
  *
  * @param candidates - The entries that carry one of the names.
  * @param ownName - The name the thing goes by first: a row's own name, or the name asked for.
@@ -477,7 +498,7 @@ export function entryCalled(catalog: Catalog, name: string): Entry | undefined {
  * Finds the live entries that a row's names, or any names, name: every entry whose title, other name or kind is one of
  * them, however the two write the letter case, the spaces and the punctuation, written the same way
  * ({@link namesMatch}). Several entries can carry one spelling ("Text field" names the input and is a spelling of
- * the row Form Field); where a row leads is the one entry of {@link destinationsOf}.
+ * the row Form Field); where a row leads is the one entry of {@link destinationOf}.
  *
  * The inventory's tests call it to hold that every live entry has a name the sources hold.
  *

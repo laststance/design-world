@@ -1,7 +1,7 @@
 import { entryById } from '../../lib/catalog.ts'
 import type { Catalog, Entry, System } from '../../lib/catalog.ts'
 import {
-  destinationsOf,
+  destinationOf,
   entryCalled,
   namesMatch,
   namesOf,
@@ -93,7 +93,7 @@ function entryOfFileName(
   )
   // A page the inventory holds leads where its row leads
   if (rowOfPage !== undefined) {
-    return destinationsOf(catalog, rowOfPage)[0]
+    return destinationOf(catalog, rowOfPage)
   }
   const called = entryCalled(catalog, name)
   // An entry that goes by the name is the thing
@@ -101,7 +101,7 @@ function entryOfFileName(
     return called
   }
   const throughRows = new Set(
-    rowsCalled(rows, name).flatMap((row) => destinationsOf(catalog, row)),
+    rowsCalled(rows, name).flatMap((row) => destinationOf(catalog, row) ?? []),
   )
   const [only] = throughRows
   // The rows that go by the name lead to the thing only when they agree on it
@@ -115,7 +115,7 @@ function entryOfFileName(
  * Two kinds of name count. The inventory's rows that the system's source holds (`System.inventorySource`) carry the
  * system's own spelling of the name, and the names a system's file gives its parts (`System.names`) carry theirs. A
  * name leads where the system's own page says: a page read as another thing than its spelling says leads where
- * {@link SYSTEM_PAGE_READINGS} records, and any other page to the one entry of its row ({@link destinationsOf}). A name
+ * {@link SYSTEM_PAGE_READINGS} records, and any other page to the one entry of its row ({@link destinationOf}). A name
  * never leads to two entries, and a name the site has no entry for leads to none.
  *
  * The system page, its Markdown copy, the entry page and the tests call it.
@@ -162,10 +162,8 @@ export function systemNamesOf(
     for (const mention of row.sources) {
       // A page of another source is no name of the system
       if (mention.source === system.inventorySource) {
-        keep(
-          mention.name ?? row.name,
-          mention.url,
-          () => destinationsOf(catalog, row)[0],
+        keep(mention.name ?? row.name, mention.url, () =>
+          destinationOf(catalog, row),
         )
       }
     }

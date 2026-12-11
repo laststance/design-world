@@ -2890,7 +2890,7 @@ and "Landmark") show as one name, the first the file writes, on the page, in its
 index, by the fold a spelling of the title gets, and both stay search keywords (#810, `alsoCalled`):
 `features/entry/entry-view.test.ts` fails on a live entry that shows two. A design system's name leads to one entry
 as well, the entry of the thing the system's own page shows (#809), on the system's page and under "In design systems"
-alike. A row of the inventory leads to the one entry its own name names (`destinationsOf` of `lib/inventory.ts`: the
+alike. A row of the inventory leads to the one entry its own name names (`destinationOf` of `lib/inventory.ts`: the
 entry whose title is the row's name, then the one that goes by it, never two); a row that names a CSS property leads
 only to a thing of its kind or to an entry that writes the property's name (#738: "white-space" never leads to
 Whitespace, nor "rule" to Rule); and a system's page whose name its row's spelling joins to another thing is read and

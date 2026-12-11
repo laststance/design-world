@@ -10,7 +10,7 @@ interface SystemPageReading {
  * The pages of a design system whose name the inventory's spelling joins to another thing, each read on the page:
  * where the system's name leads, and why (#809).
  *
- * A system's name leads by its row's spelling ({@link destinationsOf} of `lib/inventory.ts`), which is right for most
+ * A system's name leads by its row's spelling ({@link destinationOf} of `lib/inventory.ts`), which is right for most
  * names and wrong where the system gives a common name to another thing (Material Design's "Navigation bar" is the bar
  * of destinations at the bottom of a phone's screen, which the Atlas calls Bottom navigation). Such a page is read
  * here, never guessed from its spelling: `entry` is the entry of what the page shows, or `null` where the site has no
@@ -101,6 +101,14 @@ export const SYSTEM_PAGE_READINGS: ReadonlyMap<string, SystemPageReading> =
         entry: 'drawer',
         shows:
           'a surface with a header, a body and a footer that stands beside the main content and can be closed',
+      },
+    ],
+    [
+      'https://astryx.atmeta.com/components/Stepper',
+      {
+        entry: 'steps',
+        shows:
+          'a numbered row of the steps of a form or a checkout, marking those done and the one the person is on',
       },
     ],
     [

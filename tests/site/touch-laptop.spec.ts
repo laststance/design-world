@@ -245,9 +245,8 @@ test('on a laptop with a touch screen the Tab key passes "Leave the specimen" by
   ).toBeVisible()
   // The specimen's last control: the notes in its panel
   await page.frameLocator('iframe.stage-frame').getByRole('textbox').focus()
-  const nextLink = page
-    .locator('.entry-near')
-    .getByRole('link', { name: 'Modal' })
+  // The first link of the facts: Drawer's first name in a design system, under "In design systems"
+  const nextLink = page.locator('.entry-facts a').first()
 
   // Act
   await page.keyboard.press('Tab')
@@ -255,6 +254,9 @@ test('on a laptop with a touch screen the Tab key passes "Leave the specimen" by
     await nextLink.evaluate((element) => element === document.activeElement),
     await view.evaluate((element) => element.hasAttribute('data-entered')),
   ]
+  const nextLinkIsASystemName = await nextLink.evaluate(
+    (element) => element.closest('.entry-systems') !== null,
+  )
   await page.keyboard.press('Shift+Tab')
   const afterShiftTab = [
     await operate.evaluate((element) => element === document.activeElement),
@@ -267,6 +269,7 @@ test('on a laptop with a touch screen the Tab key passes "Leave the specimen" by
     [true, false],
     [true, false],
   ])
+  expect(nextLinkIsASystemName).toBe(true)
 })
 
 test('the Drawer page on a laptop with a touch screen, with the reader inside the specimen and its strip offering "Leave the specimen", has no accessibility violations that axe finds', async ({

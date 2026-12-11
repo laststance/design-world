@@ -3,6 +3,7 @@ import { expect, test } from 'vitest'
 import { loadCatalog, shownEntries } from './catalog.ts'
 import type { Catalog } from './catalog.ts'
 import {
+  destinationOf,
   destinationsOf,
   entriesCalled,
   foldName,
@@ -467,17 +468,22 @@ test('the inventory holds this many rows of each of the goal’s thirteen kinds 
   })
 })
 
-test('the inventory holds 568 rows that have a destination in the Atlas, and no row leads to two entries (#738, #809)', () => {
+test("the inventory holds 568 rows that have a destination in the Atlas, each the one entry of its thing, while 14 rows' spellings name two entries (#738, #809)", () => {
   // Arrange
   const catalog = catalogOnce()
   const inventory = readInventory()
 
   // Act
-  const destinations = inventory.rows.map((row) => destinationsOf(catalog, row))
+  const destinations = inventory.rows.flatMap(
+    (row) => destinationOf(catalog, row) ?? [],
+  )
+  const spellingsOfTwoEntries = inventory.rows.filter(
+    (row) => destinationsOf(catalog, row).length > 1,
+  )
 
   // Assert
-  expect(destinations.filter((entries) => entries.length > 0)).toHaveLength(568)
-  expect(destinations.filter((entries) => entries.length > 1)).toEqual([])
+  expect(destinations).toHaveLength(568)
+  expect(spellingsOfTwoEntries).toHaveLength(14)
 })
 
 test('this many rows are held by one source, by two, and so on up to twelve', () => {
@@ -1030,11 +1036,11 @@ test('a CSS property written like a word leads to no entry of another kind: whit
   // Arrange
   const catalog = catalogOnce()
   const inventory = readInventory()
-  const destinationOfRow = (name: string): string[] => {
+  const destinationOfRow = (name: string): string => {
     const row = inventory.rows.find((candidate) => candidate.name === name)
     return row === undefined
-      ? ['no row']
-      : destinationsOf(catalog, row).map((entry) => entry.id)
+      ? 'no row'
+      : (destinationOf(catalog, row)?.id ?? 'no entry')
   }
 
   // Act
@@ -1053,16 +1059,16 @@ test('a CSS property written like a word leads to no entry of another kind: whit
 
   // Assert
   expect(otherKinds).toEqual({
-    'white-space': [],
-    'text-box': [],
-    rule: [],
-    cursor: [],
+    'white-space': 'no entry',
+    'text-box': 'no entry',
+    rule: 'no entry',
+    cursor: 'no entry',
   })
   expect(ownKinds).toEqual({
-    'box-shadow': ['box-shadow'],
-    'font-size': ['font-size'],
-    'line-height': ['line-height'],
-    'mix-blend-mode': ['blend-mode'],
+    'box-shadow': 'box-shadow',
+    'font-size': 'font-size',
+    'line-height': 'line-height',
+    'mix-blend-mode': 'blend-mode',
   })
 })
 
@@ -1070,11 +1076,11 @@ test('a row whose spellings two entries carry leads to the one its own name name
   // Arrange
   const catalog = catalogOnce()
   const inventory = readInventory()
-  const destinationOfRow = (name: string): string[] => {
+  const destinationOfRow = (name: string): string => {
     const row = inventory.rows.find((candidate) => candidate.name === name)
     return row === undefined
-      ? ['no row']
-      : destinationsOf(catalog, row).map((entry) => entry.id)
+      ? 'no row'
+      : (destinationOf(catalog, row)?.id ?? 'no entry')
   }
 
   // Act
@@ -1087,10 +1093,10 @@ test('a row whose spellings two entries carry leads to the one its own name name
 
   // Assert
   expect(destinations).toEqual({
-    Divider: ['divider'],
-    'Segmented Control': ['segmented-control'],
-    'Scroll View': ['scroll-view'],
-    Accordion: ['accordion'],
+    Divider: 'divider',
+    'Segmented Control': 'segmented-control',
+    'Scroll View': 'scroll-view',
+    Accordion: 'accordion',
   })
 })
 
@@ -1106,11 +1112,11 @@ test("a row whose names two entries carry, neither as its title nor as the row's
 
   // Act
   const named = entriesCalled(catalog, namesOf(row)).map((entry) => entry.id)
-  const destinations = destinationsOf(catalog, row)
+  const destination = destinationOf(catalog, row)
 
   // Assert
   expect(named).toEqual(['count-up', 'odometer'])
-  expect(destinations).toEqual([])
+  expect(destination).toBeUndefined()
 })
 
 test('a row lists its own name first and then its other spellings, and counts a source with two pages once', () => {

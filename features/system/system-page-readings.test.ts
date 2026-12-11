@@ -124,6 +124,7 @@ test("each name the four reviews list leads to the entry of the thing its system
     ),
     atlassianGrid: whereNameLeads(catalog, 'atlassian-design-system', 'Grid'),
     bootstrapDropdowns: whereNameLeads(catalog, 'bootstrap', 'Dropdowns'),
+    astryxStepper: whereNameLeads(catalog, 'astryx', 'Stepper'),
   }
 
   // Assert
@@ -141,6 +142,7 @@ test("each name the four reviews list leads to the entry of the thing its system
     atlassianPageHeader: ['no entry'],
     atlassianGrid: ['layout-grid'],
     bootstrapDropdowns: ['dropdown-menu'],
+    astryxStepper: ['steps'],
   })
 })
 
@@ -197,7 +199,7 @@ test('every page read is a page of a design system the site introduces, and ever
   )
 
   // Assert
-  expect(SYSTEM_PAGE_READINGS.size).toBe(16)
+  expect(SYSTEM_PAGE_READINGS.size).toBe(17)
   expect(pagesOfNoSystem).toEqual([])
   expect(entriesNotLive).toEqual([])
 })

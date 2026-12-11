@@ -723,13 +723,14 @@ no-preference`.
     many sources hold them (`PRODUCT_GOAL.md`, "載せるもの 3"), together with `unreadableSources` recording candidate
     galleries whose pages refused scripts or held no English taxonomy. A row has a name, its other spellings, one of the goal's
     thirteen categories and the pages of the sources that hold it: names and addresses only, never a definition or a
-    sentence of a source. A row's destination is never stored: `destinationsOf` finds the one live entry of the thing
+    sentence of a source. A row's destination is never stored: `destinationOf` finds the one live entry of the thing
     the row names (#809, #738), of the entries whose title or other name matches a name of the row (an all-caps acronym
     such as `CART` matches only an all-caps name, never an ordinary word like `Cart`, and code such as `<em>` only code,
     never the unit Em): a row that names a CSS property keeps only a thing of its kind or an entry that writes the
     property's name ("white-space" never leads to Whitespace), and of several entries the row leads to the one its own
     name names, its title first, or to none. `entriesCalled` lists every entry a spelling names, which the tests read for
-    "a live entry no row names". A design system's names lead through the same join, except the pages read as another
+    "a live entry no row names" (`destinationsOf` is that relation for a row, kept for the NameThatUI copy check until
+    #829). A design system's names lead through the same join, except the pages read as another
     thing in `features/system/system-page-readings.ts` (each with the entry of what the page shows, or none), and the
     system page and the entry page's "In design systems" both read `systemNamesOf` of `features/system/system-atlas.ts`.
     `inventory.test.ts` counts the
