@@ -2,9 +2,11 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
 import { expect, test } from '@playwright/test'
+import type { Page } from '@playwright/test'
 
 import { waitForArrivalToEnd } from './arrival-settled.ts'
 import { axeResultsOf } from './axe-results.ts'
+import { swipe } from './swipe.ts'
 import { pressTab } from './tab-key.ts'
 
 /** The hosted build (`pnpm build:hosted`), the one build with a base address, which alone writes a sitemap. */
@@ -260,6 +262,227 @@ test('the contents of the decision page list the article’s sections and then R
   expect(read.top).toBe(88)
   expect(read.ratio).toBeGreaterThan(0)
 })
+
+/** The links of the page decision's contents, in order, each with the id of the heading it leads to. */
+const PAGE_DECISION_PARTS = [
+  ['Contents beside the article', 'contents-beside-the-article'],
+  ['Sections folded', 'sections-folded'],
+  ['Side by side', 'side-by-side'],
+  ['What does not differ', 'what-does-not-differ'],
+  ['Read', 'read'],
+  ['Used for', 'used-for'],
+] as const
+
+/**
+ * Reads which links of the contents carry the scrollspy's mark, once the page has drawn the frame after its last scroll.
+ *
+ * @param page - The decision page.
+ * @returns The words of each marked link: one, where the contents work.
+ */
+async function markedParts(page: Page): Promise<string[]> {
+  return page.locator('.decision-contents').evaluate(async (contents) => {
+    // The mark is measured in the frame after a scroll: two frames later it stands
+    await new Promise((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(resolve)),
+    )
+    return [...contents.querySelectorAll('a[aria-current="location"]')].map(
+      (link) => link.textContent.trim(),
+    )
+  })
+}
+
+/**
+ * Scrolls the page by the wheel or by a finger's distance until a part's heading has just passed the line its link puts it
+ * on, and says how far that is.
+ *
+ * @param page - The decision page.
+ * @param id - The heading's id.
+ * @returns How far the page must scroll, in px: the heading's top less its line, and 4px more.
+ */
+async function distanceToPart(page: Page, id: string): Promise<number> {
+  return page.evaluate((headingId) => {
+    const heading = document.getElementById(headingId)
+    // Every part the contents list has a heading
+    if (heading === null) {
+      throw new Error(`No heading #${headingId}`)
+    }
+    const line =
+      Number.parseFloat(
+        getComputedStyle(document.documentElement).scrollPaddingTop,
+      ) + Number.parseFloat(getComputedStyle(heading).scrollMarginTop)
+    return heading.getBoundingClientRect().top - line + 4
+  }, id)
+}
+
+// protects=the page decision's layout named Scrollspy is one: its contents mark the part on screen as the page scrolls
+// (#813, pr747-dr-101: every link stayed grey while the article scrolled); fails_when=no link or more than one is marked,
+// the mark stays behind the page, or it is told by its colour alone; no_claim=a wheel, a finger and the keyboard, which
+// the tests below drive
+test('the contents of the page decision mark the part on screen as the page scrolls down to Used for and back: one link at a time, white, heavier and with a bar beside it', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto(PAGE_DECISION_ADDRESS)
+  const seen: string[][] = [await markedParts(page)]
+
+  // Act
+  // Each part in turn, its heading brought just past its line
+  for (const [, id] of PAGE_DECISION_PARTS.slice(1)) {
+    const distance = await distanceToPart(page, id)
+    await page.evaluate((by) => {
+      scrollBy({ top: by, behavior: 'instant' })
+    }, distance)
+    seen.push(await markedParts(page))
+  }
+  const look = await page
+    .locator('.decision-contents a[aria-current="location"]')
+    .evaluate((link) => ({
+      colour: getComputedStyle(link).color,
+      weight: getComputedStyle(link).fontWeight,
+      bar: [
+        getComputedStyle(link, '::before').width,
+        getComputedStyle(link, '::before').backgroundColor,
+      ],
+    }))
+  await page.evaluate(() => {
+    scrollTo({ top: 0, behavior: 'instant' })
+  })
+  seen.push(await markedParts(page))
+
+  // Assert
+  expect(seen).toEqual([
+    ['Contents beside the article'],
+    ['Sections folded'],
+    ['Side by side'],
+    ['What does not differ'],
+    ['Read'],
+    ['Used for'],
+    ['Contents beside the article'],
+  ])
+  expect(look).toEqual({
+    colour: 'rgb(255, 255, 255)',
+    weight: '600',
+    bar: ['2px', 'rgb(255, 255, 255)'],
+  })
+})
+
+// protects=the scrollspy follows a mouse's wheel (#813); fails_when=a wheel's scroll leaves the mark where it was;
+// no_claim=a phone's finger, which the test below drives
+test(
+  'with a mouse wheel the contents of the page decision mark each part as it comes up, and the part before it again as the wheel turns back',
+  { tag: '@desktop' },
+  async ({ page }) => {
+    // Arrange
+    await page.setViewportSize({ width: 1280, height: 720 })
+    await page.goto(PAGE_DECISION_ADDRESS)
+    await page.mouse.move(800, 400)
+
+    // Act
+    await page.mouse.wheel(0, await distanceToPart(page, 'side-by-side'))
+    await expect.poll(async () => markedParts(page)).toEqual(['Side by side'])
+    await page.mouse.wheel(0, await distanceToPart(page, 'read'))
+    await expect.poll(async () => markedParts(page)).toEqual(['Read'])
+    // Back by a little more than Read went past its line: What does not differ, above it, stays past its own
+    await page.mouse.wheel(0, -40)
+
+    // Assert
+    await expect
+      .poll(async () => markedParts(page))
+      .toEqual(['What does not differ'])
+  },
+)
+
+// protects=the scrollspy follows the keyboard, and a press on a link marks that link alone, never the parts the page
+// passes on its way (#813; the Scrollspy entry's check: the mark lands on the link pressed without running through the
+// ones between); fails_when=End, Home or Enter on a link leaves the mark elsewhere, or the mark runs through the parts
+// between; no_claim=the browser's own smooth scroll
+test(
+  'with the keyboard End marks Used for and Home the first part, and Enter on a link marks that link alone while the page scrolls there',
+  { tag: '@desktop' },
+  async ({ page }) => {
+    // Arrange
+    await page.setViewportSize({ width: 1280, height: 720 })
+    await page.goto(PAGE_DECISION_ADDRESS)
+
+    // Act
+    await page.keyboard.press('End')
+    await expect.poll(async () => markedParts(page)).toEqual(['Used for'])
+    await page.keyboard.press('Home')
+    await expect
+      .poll(async () => markedParts(page))
+      .toEqual(['Contents beside the article'])
+    // The article comes up under the top bar, where the contents stand in view beside it
+    const toTheArticle = await distanceToPart(
+      page,
+      'contents-beside-the-article',
+    )
+    await page.evaluate((by) => {
+      scrollBy({ top: by, behavior: 'instant' })
+    }, toTheArticle)
+    await page.locator('.decision-contents a[href="#read"]').focus()
+    await page.locator('.decision-contents').evaluate((contents) => {
+      // Every mark the press brings, in order, until the page stands still
+      const marks: string[] = []
+      Object.assign(window, { contentsMarks: marks })
+      new MutationObserver(() => {
+        const marked = contents.querySelector('a[aria-current="location"]')
+        const words = marked?.textContent.trim() ?? ''
+        // A mark that moves is noted once
+        if (marks.at(-1) !== words) {
+          marks.push(words)
+        }
+      }).observe(contents, { subtree: true, attributeFilter: ['aria-current'] })
+    })
+    await page.keyboard.press('Enter')
+    await expect.poll(async () => distanceToPart(page, 'read')).toBeLessThan(6)
+    await expect.poll(async () => markedParts(page)).toEqual(['Read'])
+
+    // Assert
+    expect(
+      await page.evaluate(() =>
+        'contentsMarks' in window ? window.contentsMarks : null,
+      ),
+    ).toEqual(['Read'])
+  },
+)
+
+// protects=the scrollspy follows a finger on a phone (#813); fails_when=a swipe's scroll leaves the mark where it was;
+// no_claim=WebKit's and Firefox's touch input, which Playwright cannot drive as a swipe
+test(
+  'with a finger on a phone the contents of the page decision mark the part the swipe brings up (390px)',
+  { tag: '@chromium' },
+  async ({ browser }) => {
+    // Arrange
+    const context = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      hasTouch: true,
+      isMobile: true,
+    })
+    const page = await context.newPage()
+    await page.goto(PAGE_DECISION_ADDRESS)
+    await page.evaluate(() => {
+      document
+        .getElementById('side-by-side')
+        ?.scrollIntoView({ behavior: 'instant' })
+    })
+    const before = await markedParts(page)
+
+    // Act
+    // A little past the heading's line, for the few px a finger moves before the page follows it
+    const distance = (await distanceToPart(page, 'what-does-not-differ')) + 40
+    // Two strokes of a finger up the screen, each half the way, so that the finger stays on the screen
+    await swipe(page, { x: 195, y: 760 }, { x: 0, y: -distance / 2 })
+    await swipe(page, { x: 195, y: 760 }, { x: 0, y: -distance / 2 })
+    await expect
+      .poll(async () => markedParts(page))
+      .toEqual(['What does not differ'])
+    await context.close()
+
+    // Assert
+    expect(before).toEqual(['Side by side'])
+  },
+)
 
 test('the decision page compares its variants in two tables: when to choose each, above the stage, and aspect by aspect in the article', async ({
   page,
