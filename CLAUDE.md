@@ -1083,6 +1083,10 @@ no-preference`.
   (`waitForArrivalToEnd` of `tests/site/arrival-settled.ts`): each block rises 28 px over the first second after a load,
   and WebKit on Linux moved the pager by up to 1.2 px within one `page.evaluate`, so that a read right after the load
   left the pager's own rule out (#715, `page-foot.spec.ts`).
+- A test that takes a picture of a specimen's part after pressing one of its choices brings the part into view before
+  the press. For three frames a press puts back every scroll that no reader made (`specimens/label-presses.ts`), and an
+  element's screenshot scrolls by script: the aurora stage at 390 px lost its last 21 px to the window's foot, black in
+  one picture of two whenever the other's scroll came after the three frames (#837, `palette-banding-specimens.spec.ts`).
 - Use `test`, never `it`. Name each test by observable behaviour. Arrange, Act, Assert, with those three comments.
   Hard-code expected values. Prefer descriptive, repeated setup over shared helpers. Use `toBeVisible()` for what is
   on screen.

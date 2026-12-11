@@ -976,8 +976,13 @@ test.describe(
             // Arrange
             await page.setViewportSize({ width, height })
             await openSpecimen(page, VARIANT)
-            await choose(page, base)
             const stage = page.locator('.stage')
+            // The stage comes into view before the first press, as a reader looks at it before choosing. For three frames a
+            // press puts back any scroll that no reader made (`specimens/label-presses.ts`): a screenshot's own scroll was
+            // undone, and at 390 px the window's foot cut the stage's last 21 px to black, in one picture alone whenever the
+            // other's scroll came after the three frames (#837)
+            await stage.scrollIntoViewIfNeeded()
+            await choose(page, base)
             const bands = await backdropBands(stage, page.locator('.card'))
 
             // Act
