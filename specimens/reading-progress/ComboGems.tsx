@@ -303,7 +303,6 @@ export default function ComboGems(): ReactElement {
               flushSync(() => {
                 dispatch({ type: 'reset' })
               })
-              setHasCleared(true)
               // Read again goes with the stage-clear card: Next page in its place takes the focus, never the page body
               handFocus(nextPageRef.current, { preventScroll: true })
             }}
@@ -315,6 +314,8 @@ export default function ComboGems(): ReactElement {
             onClick={() => {
               flushSync(() => {
                 dispatch({ type: 'finish' })
+                // The card's room is kept from now on, so that Read again draws Next page and the unseen copy at once
+                setHasCleared(true)
               })
               // Next page goes with its press: the stage-clear card's heading in its place takes the focus, never the page
               // body, and where it stands: near the window's foot the browser scrolled it 131 to 265px up (#657)
