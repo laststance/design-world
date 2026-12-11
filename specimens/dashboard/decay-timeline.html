@@ -4,7 +4,8 @@
     <p class="lead">
       One row for each project, thirteen weeks from oldest to today. Equal weeks
       merge into one labelled band, and a band of automation only shows that the
-      last news was a bot. Press a row to read its bands in words.
+      last news was a bot. Each row reads its bands in words, and a pressed row
+      lights them.
     </p>
   </div>
   <div class="panel">
@@ -42,7 +43,7 @@
                   weeks.</span
                 ></span
               ><span class="tail"><span class="age mono">1d</span></span
-              ><span class="next"
+              ><span class="next" aria-hidden="true"
                 >Quiet 10 weeks, then active 3 weeks.</span
               ></label
             >
@@ -64,7 +65,7 @@
                   week.</span
                 ></span
               ><span class="tail"><span class="age mono">2d</span></span
-              ><span class="next"
+              ><span class="next" aria-hidden="true"
                 >Quiet 12 weeks, then active 1 week.</span
               ></label
             >
@@ -89,7 +90,7 @@
                   weeks.</span
                 ></span
               ><span class="tail"><span class="age mono">4d</span></span
-              ><span class="next"
+              ><span class="next" aria-hidden="true"
                 >Active 4 weeks, then quiet 3 weeks, then active 2 weeks, then
                 quiet 2 weeks, then active 2 weeks.</span
               ></label
@@ -122,7 +123,7 @@
                   active 1 week, then quiet 1 week, then active 3 weeks.</span
                 ></span
               ><span class="tail"><span class="age mono">6d</span></span
-              ><span class="next"
+              ><span class="next" aria-hidden="true"
                 >Active 1 week, then quiet 1 week, then active 1 week, then
                 quiet 1 week, then active 1 week, then quiet 1 week, then active
                 1 week, then quiet 1 week, then active 1 week, then quiet 1
@@ -159,7 +160,7 @@
               ><span class="tail"
                 ><span class="chip mono">automation +7d</span
                 ><span class="age mono">8d</span></span
-              ><span class="next"
+              ><span class="next" aria-hidden="true"
                 >Quiet 2 weeks, then active 10 weeks, then automation only 1
                 week.</span
               ></label
@@ -182,7 +183,7 @@
                   then quiet 3 weeks.</span
                 ></span
               ><span class="tail"><span class="age mono">13d</span></span
-              ><span class="next"
+              ><span class="next" aria-hidden="true"
                 >Quiet 8 weeks, then active 2 weeks, then quiet 3 weeks.</span
               ></label
             >
@@ -208,7 +209,7 @@
                   week.</span
                 ></span
               ><span class="tail"><span class="age mono">17d</span></span
-              ><span class="next"
+              ><span class="next" aria-hidden="true"
                 >Active 2 weeks, then quiet 1 week, then active 1 week, then
                 quiet 8 weeks, then dormant 1 week.</span
               ></label
@@ -236,7 +237,7 @@
               ><span class="tail"
                 ><span class="chip mono">automation +15d</span
                 ><span class="age mono">18d</span></span
-              ><span class="next"
+              ><span class="next" aria-hidden="true"
                 >Quiet 3 weeks, then active 2 weeks, then quiet 2 weeks, then
                 active 3 weeks, then automation only 3 weeks.</span
               ></label
@@ -268,7 +269,7 @@
                   then dormant 2 weeks.</span
                 ></span
               ><span class="tail"><span class="age mono">2mo</span></span
-              ><span class="next"
+              ><span class="next" aria-hidden="true"
                 >Active 5 weeks, then quiet 6 weeks, then dormant 2 weeks.</span
               ></label
             >
@@ -289,7 +290,7 @@
                   weeks.</span
                 ></span
               ><span class="tail"><span class="age mono">3mo</span></span
-              ><span class="next"
+              ><span class="next" aria-hidden="true"
                 >Quiet 6 weeks, then dormant 7 weeks.</span
               ></label
             >
@@ -317,7 +318,9 @@
                   >13 weeks, oldest first: dormant 13 weeks.</span
                 ></span
               ><span class="tail"><span class="age mono">8mo</span></span
-              ><span class="next">Dormant 13 weeks.</span></label
+              ><span class="next" aria-hidden="true"
+                >Dormant 13 weeks.</span
+              ></label
             >
           </li>
           <li class="row">
@@ -338,7 +341,7 @@
               ><span class="tail"
                 ><span class="chip mono">automation +21d</span
                 ><span class="age mono">1y</span></span
-              ><span class="next"
+              ><span class="next" aria-hidden="true"
                 >Dormant 10 weeks, then automation only 3 weeks.</span
               ></label
             >
@@ -357,7 +360,9 @@
                   >13 weeks, oldest first: dormant 13 weeks.</span
                 ></span
               ><span class="tail"><span class="age mono">2y</span></span
-              ><span class="next">Dormant 13 weeks.</span></label
+              ><span class="next" aria-hidden="true"
+                >Dormant 13 weeks.</span
+              ></label
             >
           </li>
         </ul>
@@ -601,28 +606,26 @@
     outline: 3px solid #7cb7ff;
     outline-offset: -3px;
   }
+  /* Every row says its weeks in words, quiet at rest and lit on the chosen row, and the words stand for the eye alone
+     (the row's hidden sentence says them to a screen reader): a line that only the chosen row wrote took its room from
+     the rows below when another row was chosen, 19 to 58px (DESIGN.md, "A line that a press writes, and a row that a
+     press moves, keep their room from the start"; #657) */
   .sp .next {
-    display: none;
     grid-column: 1 / -1;
-    color: #a9d0ff;
+    color: #b3b3b3;
     font-size: 0.8125rem;
   }
   .sp .row:has(input:checked) .next {
-    display: block;
+    color: #a9d0ff;
   }
   @media (prefers-reduced-motion: no-preference) {
-    @keyframes sp-in {
-      from {
-        opacity: 0;
-      }
-    }
     .sp .row label {
       transition:
         background-color 150ms ease-out,
         border-color 150ms ease-out;
     }
-    .sp .row:has(input:checked) .next {
-      animation: sp-in 180ms ease-out;
+    .sp .next {
+      transition: color 150ms ease-out;
     }
     .sp details > summary {
       transition: background-color 150ms ease-out;
