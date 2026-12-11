@@ -42,6 +42,7 @@ export function toVitePath(
 
 /** The documents at the project's root, which name classes in prose and are no source of the site's styles. */
 const ROOT_DOCUMENTS = [
+  'AGENTS.md',
   'CHANGELOG.md',
   'CLAUDE.md',
   'CONTRIBUTING.md',

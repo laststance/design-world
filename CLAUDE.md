@@ -1,9 +1,33 @@
 # Design World
 
-A reference site about interface design for developers who build UI with a coding agent, on Blume 2.2.7 (Astro 7).
+The site runs on Blume 2.2.7 (Astro 7). Its purpose, the first section below, decides every judgement.
 `README.md` lists the commands, the one build and the content model. `DESIGN.md` holds the design values and rules.
-`ERRORS.md` explains each content problem code. `PRODUCT_GOAL.md` is the goal the owner set on 2026-12-04.
-`PR_CYCLE.md` is the procedure every pull request follows.
+`ERRORS.md` explains each content problem code. `PRODUCT_GOAL.md` holds the purpose in full (2026-12-11) and the goal
+the owner set on 2026-12-04. `PR_CYCLE.md` is the procedure every pull request follows.
+
+## The purpose: decide by it
+
+**Design World is where you find the name of a design or a UI part that you have seen and cannot name.** A person
+describes the thing in their own words, or sees it running, and learns its name.
+
+The purpose is the principle of every judgement, the owner's and every agent's. Before a feature, an issue, a rule, a
+check or a review finding is taken on, ask: **what does this do for a person who is looking for a name?** It may help
+them find the name from everyday words, in English or in Japanese; know the thing by sight; trust that the name is the
+real one; or hand the name to a coding agent. Work that does one of these is done well. Work that does none of them is
+not needed here, however good a practice it is elsewhere, and it is declined with the purpose as the reason. The
+owner's own example (2026-12-11): this is no public-service site, so ARIA attributes and accessibility conformance for
+their own sake are not needed.
+
+What the agents take from it:
+
+- Needed: a search that finds an entry from a description in everyday words; every name a thing goes by, its Japanese
+  names among them; a specimen that looks and acts like the thing, so that a person knows it at a glance; pages that
+  are quick and clear on a phone and on a laptop; a copy of each page that an agent can read.
+- A name is never invented: the purpose is the real name, so an entry's name is a word that a source holds.
+- What a visitor with a mouse, a finger or a keyboard sees and feels counts. What only a screen reader or an audit
+  tool would notice does not.
+
+`PRODUCT_GOAL.md` ("The purpose") holds the whole text and the owner's words.
 
 ## Never
 
@@ -15,7 +39,9 @@ A reference site about interface design for developers who build UI with a codin
     picture or personal data. Names and definitions are never invented: an entry's name is a word that a source holds.
   - The owner's source folders (the captures, the trials and the inspiration folders the goal names) never go into the
     repository, a pull request or a build. A variant made from one names it by `sourceHash` only.
-  - No check is weakened: fallow stays at its defaults, with no baseline, no suppression and no skipped test.
+  - A check that serves the purpose is never weakened, silenced or skipped (fallow at its defaults, no baseline, no
+    suppression, no skipped test). A check that does not serve the purpose is removed whole, in a pull request whose
+    issue names the purpose as the reason.
   - No purchase and no paid plan.
   - Each page loads the code of its own specimen only.
 - Never commit, move, change or delete `reference/` (third-party screenshots, 7.6 GB) or `.gstack/` (private scratch).
@@ -421,7 +447,8 @@ A reference site about interface design for developers who build UI with a codin
   since 2026-12-11 00:35 JST. A pull request merges through the merge queue of `main` (`gh pr merge <n> --auto`; #625),
   which runs every workflow of a required check on the merge group, the commit that becomes `main`, and none again on
   the push that merges it (#728), so no branch is brought up to date by hand (`README.md`, "The merge queue"). A required job renamed, added or removed changes
-  both tables and the rule (step 4 says in which order). No check is removed or weakened, and `main` must be all green when a version is tagged
+  both tables and the rule (step 4 says in which order). No check is removed or weakened but a check that does not
+  serve the purpose, which leaves whole as "Never" says, and `main` must be all green when a version is tagged
   (`pnpm qa:release`), the daily run of E2E's five projects among them.
 - Nobody answers a question in any of the three skills: take the recommended option, write the choice down, and never
   take a destructive or irreversible option on your own.
@@ -1041,6 +1068,9 @@ no-preference`.
 - No logic in `.astro` files: script logic goes into a `.ts` module with unit tests (fallow scores inline scripts as
   risky, and Vitest cannot read `.astro` files). A component's frontmatter calls a view function and lays out what
   it returns.
+- A check that serves the purpose is never weakened, silenced or skipped (fallow at its defaults, no baseline, no
+  suppression, no skipped test). A check that does not serve the purpose is removed whole, in a pull request whose
+  issue names the purpose as the reason.
 - Never weaken a check: no fallow baseline, no suppression or disabling comments, no skipped tests, no lowered
   thresholds. Fix the code, or the configuration where it misdescribes the project.
 - Before writing a helper, check that Blume or the project does not already have it. Code lives with what uses it.

@@ -1,6 +1,10 @@
 # Contributing to Design World
 
-Design World is a reference site about interface design for developers who build UI with a coding agent.
+**Design World is where you find the name of a design or a UI part that you have seen and cannot name.** Every change
+answers one question first: **what does this do for a person who is looking for a name?** Work that does nothing for
+such a person is not needed here, however good a practice it is elsewhere, and it is declined with the purpose as the
+reason ([PRODUCT_GOAL.md](PRODUCT_GOAL.md), "The purpose").
+
 See [README.md](README.md) for the content model, [DESIGN.md](DESIGN.md) for visual tokens and rules,
 [ERRORS.md](ERRORS.md) for content problem codes, [PRODUCT_GOAL.md](PRODUCT_GOAL.md) for the product goal and
 [PR_CYCLE.md](PR_CYCLE.md) for the pull request workflow.
@@ -29,8 +33,10 @@ pnpm install
   name, company name, logo or personal data (`specimens/real-names.test.ts`). Never copy sentences from a source.
 - **Source every name.** Entry titles and Japanese names (`namesJa`) must exist on a source page that passes the link
   check.
-- **Keep checks intact.** Never add a fallow baseline or suppression, an `eslint-disable` comment, a skipped test or a
-  raised timeout. Fix the code instead.
+- **Keep checks intact.** A check that serves the purpose is never weakened, silenced or skipped (fallow at its
+  defaults, no baseline, no suppression, no skipped test). A check that does not serve the purpose is removed whole, in
+  a pull request whose issue names the purpose as the reason. Never add a fallow baseline or suppression, an
+  `eslint-disable` comment, a skipped test or a raised timeout. Fix the code instead.
 - **Keep the site's words consistent.** Use sentence case for titles (`DW3101`), straight quotes `'` and `"` (`DW3102`)
   and British spelling (`colour`, `centre`, `behaviour`, `licence`; `DW3103`).
 - **Keep private folders out of git.** Never commit or modify `reference/`, `.gstack/` (except `.gstack/pregate.json`)
