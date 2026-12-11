@@ -480,6 +480,12 @@ text, and at least 95 in 100 of them with the right entry among the first three 
   with it: 172 of 180 (English 85, Japanese 87), over the 171 it needs; `CLAUDE.md` (rounds 8 to 13) says what was
   tried. When 106 entries were written again in the site's own words (#518), the proof, asked once, gave 173 of 180
   (English 86, Japanese 87).
+- **A question moved to the entry that took in its own (2026-12-11, #722).** When Input placeholder became one entry
+  with Placeholder (#726), the Japanese question of `placeholder-text` waited for an entry that will not come back: the
+  proof ranked 179 questions (172 in the first three) and counted one as waiting. A worker who tuned nothing and wrote
+  no phrase changed that question's `entry` to `placeholder` and nothing else: its words, its language and its place in
+  the file stay, and no other question changed. With the hash set anew, the proof, asked once, gave 173 of 180
+  (96.11 %; English 86 of 90, Japanese 87 of 90), none waiting, and the question found its entry first.
 - `tests/site/search-proof.spec.ts` types each active question into the search box of the build, in a browser, once the
   box has fetched the meaning layer, and fails when the rows differ from the file, so a results file that is out of date, or that the box would not give, fails the
   end-to-end run. The unit test of the file fails below 95 in 100.

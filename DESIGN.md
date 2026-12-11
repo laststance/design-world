@@ -242,9 +242,12 @@ and not a list of every row on every page (the review's C1: 788 links in a page,
   rows' height in steps and reads, in three engines and in the first frame after each step, that no row whose words the
   foot crosses takes a press there; and it presses the empty band under the names, with a mouse at 1280px and in the
   menu at 390px, and reads that the press reaches no row, opens and closes no group, gives nothing the focus, shows no
-  hand and shades no name. The cost of a change of page has a budget of its own, in units of the machine's own work
-  (`tests/site/page-change-work.spec.ts`: the main thread's time from the press until the next page has arrived, under
-  140 parses of the page's markup; `main` with an animation on each row took 197 to 207, the covers 97 to 113).
+  hand and shades no name. The cost of a change of page has a budget of its own, which no machine's speed moves
+  (`tests/site/page-change-work.spec.ts`): once the next page has arrived, its tree runs no more animations than the
+  covers it draws, one for each open group's name and each row of its first level (9 of 9 from Drawer to Modal at
+  1280px; with an animation on each row, as `main` had it at d6d70d06, 225). A budget of the main thread's time in
+  parses of the page's markup read 70.2 to 164.8 on `main` at 2a219c43 across GitHub's runners, and 142.6 to 252.9 at
+  d6d70d06: no budget of time tells the two apart (#752).
 - **A row that the keyboard reaches is whole and clear of the names.** A row that Tab or Shift+Tab reaches under the
   stuck names is scrolled out from under them, in every engine: `installTreeScroll` brings a row that has the keyboard
   below the names wherever the browser scrolled it (Firefox scrolled a row that Shift+Tab reached only as far as its

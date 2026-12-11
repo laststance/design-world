@@ -46,13 +46,32 @@ jobs:
       - name: Prepare environment
         uses: ./.github/actions/prepare
 
+      # apt reads Ubuntu's own archive alone: every system library a browser needs comes from it, and `playwright install
+      # --with-deps` runs `apt-get update` over every list of the runner's image, so a list it takes nothing from failed
+      # the install when its host answered 403 (packages.microsoft.com, run 48717198400, #750). The image's other lists
+      # go to a folder apt does not read, for the rest of the job.
+      - name: Leave out the apt lists of other hosts
+        run: |
+          sudo mkdir -p /etc/apt/sources-left-out
+          sudo find /etc/apt/sources.list.d -maxdepth 1 -type f ! -name ubuntu.sources -exec mv -t /etc/apt/sources-left-out {} +
+
       # The browser download (network and apt) and the build (CPU) do not wait for each other.
       - parallel:
           # The three engines the walker compares; --with-deps adds the system libraries they need on the runner. At
           # most 30 minutes (#717): past them GitHub stops the step and fails the job, and the walk never starts.
+          # An install that fails is tried again whole, the update of apt's lists and the install, up to three times: in
+          # run 48737674213 apt fetched no list of Ubuntu's archive and its update ended without an error, so the install
+          # found no package ("Unable to locate package libavcodec60", #750). Each failed try leaves a warning that names
+          # the lists apt had.
           - name: Install the browsers for Playwright
             timeout-minutes: 30
-            run: pnpm exec playwright install --with-deps chromium firefox webkit
+            run: |
+              for try in 1 2 3; do
+                if pnpm exec playwright install --with-deps chromium firefox webkit; then exit 0; fi
+                echo "::warning::The install failed on try $try of 3; apt's lists: $(ls -l --time-style=full-iso /etc/apt/sources.list.d | tail -n +2 | tr '\n' ';')"
+                [ "$try" = 3 ] || sleep 20
+              done
+              exit 1
 
           - name: Build the site
             run: pnpm build:walk
