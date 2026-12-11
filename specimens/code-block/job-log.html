@@ -338,8 +338,11 @@
     gap: 12px;
     align-content: start;
     min-width: 0;
-    padding: 12px 0 0;
-    border-top: 1px solid #2e2e2e;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    /* 16px: the samples' 12px corners stand under it, 17px in */
+    border-radius: 16px;
+    background: #141414;
     overflow-wrap: anywhere;
   }
   .sp .wide {
@@ -653,7 +656,11 @@
     grid-template-rows: minmax(0, 1fr);
     overflow: visible;
   }
+  /* A body keeps its whole height while it folds, and the box cuts it at its foot (#679): a track under 1fr takes that
+     share of a box that is itself that share of its body, so a body stretched to the track stood at the square of the
+     share, and the log's own border and its last lines stood up to 172px above the step's foot */
   details > :not(summary) {
+    align-self: start;
     min-height: 0;
     overflow: clip;
     overflow-clip-margin: 6px;

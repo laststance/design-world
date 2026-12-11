@@ -32,29 +32,11 @@
       <p class="note">
         One optional action, such as Undo, can sit before the close button.
       </p>
-      <div class="ts" role="status">
-        <span class="ti ok" aria-hidden="true"></span
-        ><span class="tx">Link copied</span
-        ><button type="button" class="ac">Undo</button
-        ><label class="x"
-          ><input class="vh" type="checkbox" /><span
-            class="xg"
-            aria-hidden="true"
-          ></span
-          ><span class="vh">Dismiss</span></label
-        ><span class="tm" aria-hidden="true"></span>
-      </div>
-    </section>
-    <section class="cell">
-      <h2 class="state">Hover</h2>
-      <p class="note">
-        Pointing at a toast pauses its timer, so the bar greys out. The second
-        one holds that on.
-      </p>
-      <div class="it">
+      <form class="fm">
         <div class="ts" role="status">
           <span class="ti ok" aria-hidden="true"></span
-          ><span class="tx">Draft saved</span
+          ><span class="tx">Link copied</span
+          ><button type="button" class="ac">Undo</button
           ><label class="x"
             ><input class="vh" type="checkbox" /><span
               class="xg"
@@ -63,6 +45,30 @@
             ><span class="vh">Dismiss</span></label
           ><span class="tm" aria-hidden="true"></span>
         </div>
+        <button type="reset" class="btn rs">Show again</button>
+      </form>
+    </section>
+    <section class="cell">
+      <h2 class="state">Hover</h2>
+      <p class="note">
+        Pointing at a toast pauses its timer, so the bar greys out. The second
+        one holds that on.
+      </p>
+      <div class="it">
+        <form class="fm">
+          <div class="ts" role="status">
+            <span class="ti ok" aria-hidden="true"></span
+            ><span class="tx">Draft saved</span
+            ><label class="x"
+              ><input class="vh" type="checkbox" /><span
+                class="xg"
+                aria-hidden="true"
+              ></span
+              ><span class="vh">Dismiss</span></label
+            ><span class="tm" aria-hidden="true"></span>
+          </div>
+          <button type="reset" class="btn rs">Show again</button>
+        </form>
         <span class="cn">Real hover</span>
       </div>
       <div class="it">
@@ -87,25 +93,28 @@
         timer. The second holds the ring on.
       </p>
       <div class="it">
-        <div class="ts" role="status">
-          <span class="ti ok" aria-hidden="true"></span
-          ><span class="tx">Link copied</span
-          ><button type="button" class="ac">Undo</button
-          ><label class="x"
-            ><input class="vh" type="checkbox" /><span
-              class="xg"
-              aria-hidden="true"
-            ></span
-            ><span class="vh">Dismiss</span></label
-          ><span class="tm" aria-hidden="true"></span>
-        </div>
+        <form class="fm">
+          <div class="ts" role="status">
+            <span class="ti ok" aria-hidden="true"></span
+            ><span class="tx">Link copied</span
+            ><button type="button" class="ac">Undo</button
+            ><label class="x"
+              ><input class="vh" type="checkbox" /><span
+                class="xg"
+                aria-hidden="true"
+              ></span
+              ><span class="vh">Dismiss</span></label
+            ><span class="tm" aria-hidden="true"></span>
+          </div>
+          <button type="reset" class="btn rs">Show again</button>
+        </form>
         <span class="cn">Real focus</span>
       </div>
       <div class="it">
-        <div class="ts" role="status">
+        <div inert class="ts" role="status">
           <span class="ti ok" aria-hidden="true"></span
           ><span class="tx">Link copied</span
-          ><button inert type="button" class="ac is-focus">Undo</button
+          ><button type="button" class="ac is-focus">Undo</button
           ><label class="x"
             ><input class="vh" type="checkbox" /><span
               class="xg"
@@ -121,25 +130,28 @@
       <h2 class="state">Pressed</h2>
       <p class="note">The action turns darker while it is held down.</p>
       <div class="it">
-        <div class="ts" role="status">
-          <span class="ti ok" aria-hidden="true"></span
-          ><span class="tx">Link copied</span
-          ><button type="button" class="ac">Undo</button
-          ><label class="x"
-            ><input class="vh" type="checkbox" /><span
-              class="xg"
-              aria-hidden="true"
-            ></span
-            ><span class="vh">Dismiss</span></label
-          ><span class="tm" aria-hidden="true"></span>
-        </div>
+        <form class="fm">
+          <div class="ts" role="status">
+            <span class="ti ok" aria-hidden="true"></span
+            ><span class="tx">Link copied</span
+            ><button type="button" class="ac">Undo</button
+            ><label class="x"
+              ><input class="vh" type="checkbox" /><span
+                class="xg"
+                aria-hidden="true"
+              ></span
+              ><span class="vh">Dismiss</span></label
+            ><span class="tm" aria-hidden="true"></span>
+          </div>
+          <button type="reset" class="btn rs">Show again</button>
+        </form>
         <span class="cn">Real press</span>
       </div>
       <div class="it">
-        <div class="ts" role="status">
+        <div inert class="ts" role="status">
           <span class="ti ok" aria-hidden="true"></span
           ><span class="tx">Link copied</span
-          ><button inert type="button" class="ac is-pressed">Undo</button
+          ><button type="button" class="ac is-pressed">Undo</button
           ><label class="x"
             ><input class="vh" type="checkbox" /><span
               class="xg"
@@ -157,41 +169,44 @@
         Several toasts stack with a gap, the newest on top. Older ones sit a
         little narrower and none covers another.
       </p>
-      <div class="stk">
-        <div class="ts" role="status">
-          <span class="ti ok" aria-hidden="true"></span
-          ><span class="tx">Invoice sent</span
-          ><label class="x"
-            ><input class="vh" type="checkbox" /><span
-              class="xg"
-              aria-hidden="true"
-            ></span
-            ><span class="vh">Dismiss</span></label
-          >
+      <form class="fm">
+        <div class="stk">
+          <div class="ts" role="status">
+            <span class="ti ok" aria-hidden="true"></span
+            ><span class="tx">Invoice sent</span
+            ><label class="x"
+              ><input class="vh" type="checkbox" /><span
+                class="xg"
+                aria-hidden="true"
+              ></span
+              ><span class="vh">Dismiss</span></label
+            >
+          </div>
+          <div class="ts o1" role="status">
+            <span class="ti ok" aria-hidden="true"></span
+            ><span class="tx">Draft saved</span
+            ><label class="x"
+              ><input class="vh" type="checkbox" /><span
+                class="xg"
+                aria-hidden="true"
+              ></span
+              ><span class="vh">Dismiss</span></label
+            >
+          </div>
+          <div class="ts o2" role="status">
+            <span class="ti ok" aria-hidden="true"></span
+            ><span class="tx">Link copied</span
+            ><label class="x"
+              ><input class="vh" type="checkbox" /><span
+                class="xg"
+                aria-hidden="true"
+              ></span
+              ><span class="vh">Dismiss</span></label
+            >
+          </div>
         </div>
-        <div class="ts o1" role="status">
-          <span class="ti ok" aria-hidden="true"></span
-          ><span class="tx">Draft saved</span
-          ><label class="x"
-            ><input class="vh" type="checkbox" /><span
-              class="xg"
-              aria-hidden="true"
-            ></span
-            ><span class="vh">Dismiss</span></label
-          >
-        </div>
-        <div class="ts o2" role="status">
-          <span class="ti ok" aria-hidden="true"></span
-          ><span class="tx">Link copied</span
-          ><label class="x"
-            ><input class="vh" type="checkbox" /><span
-              class="xg"
-              aria-hidden="true"
-            ></span
-            ><span class="vh">Dismiss</span></label
-          >
-        </div>
-      </div>
+        <button type="reset" class="btn rs">Show again</button>
+      </form>
     </section>
     <section class="cell">
       <h2 class="state">Loading</h2>
@@ -211,19 +226,22 @@
         A failure uses a different icon and says so in words. Because it needs
         attention, it carries Retry.
       </p>
-      <div class="ts" role="status">
-        <span class="ti er" aria-hidden="true">!</span
-        ><span class="tx"
-          ><strong>Not saved.</strong> Check your connection.</span
-        ><button type="button" class="ac">Retry</button
-        ><label class="x"
-          ><input class="vh" type="checkbox" /><span
-            class="xg"
-            aria-hidden="true"
-          ></span
-          ><span class="vh">Dismiss</span></label
-        >
-      </div>
+      <form class="fm">
+        <div class="ts" role="status">
+          <span class="ti er" aria-hidden="true">!</span
+          ><span class="tx"
+            ><strong>Not saved.</strong> Check your connection.</span
+          ><button type="button" class="ac">Retry</button
+          ><label class="x"
+            ><input class="vh" type="checkbox" /><span
+              class="xg"
+              aria-hidden="true"
+            ></span
+            ><span class="vh">Dismiss</span></label
+          >
+        </div>
+        <button type="reset" class="btn rs">Show again</button>
+      </form>
     </section>
     <section class="cell wide">
       <h2 class="state">Gone</h2>
@@ -284,8 +302,11 @@
     gap: 12px;
     align-content: start;
     min-width: 0;
-    padding: 16px 0 0;
-    border-top: 1px solid #2e2e2e;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    /* 17px: the toast's 16px corner stands under it, 17px in */
+    border-radius: 17px;
+    background: #141414;
     overflow-wrap: anywhere;
   }
   .sp .wide {
@@ -477,6 +498,7 @@
     display: grid;
     gap: 8px;
     justify-items: start;
+    justify-self: stretch;
   }
   .sp .rs {
     display: none;
@@ -484,7 +506,8 @@
   .sp .fm:has(.x input:checked) .rs {
     display: inline-flex;
   }
-  .sp .fm:has(.x input:checked) .ts {
+  /* A ticked cross dismisses its own toast, and Show again stands once a toast of its form is gone (#678) */
+  .sp .ts:has(.x input:checked) {
     display: none;
   }
   .sp .ts {
@@ -497,7 +520,8 @@
     min-height: 56px;
     padding: 4px 4px 4px 16px;
     border: 1px solid #7a7a7a;
-    border-radius: 12px;
+    /* 16px: Undo's 10px corner, 6px in, is concentric with it, and the cross's stands under it */
+    border-radius: 16px;
     background: #262626;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
   }
@@ -548,7 +572,7 @@
     min-height: 44px;
     padding: 0 12px;
     border: 0;
-    border-radius: 6px;
+    border-radius: 10px;
     background: none;
     color: #7cb7ff;
     font: inherit;
@@ -577,7 +601,7 @@
     flex: none;
     width: 44px;
     height: 44px;
-    border-radius: 6px;
+    border-radius: 10px;
     cursor: pointer;
   }
   @media (hover: hover) {
