@@ -1,7 +1,8 @@
 import { expect, test } from 'vitest'
 
-import { buildCatalog } from '../lib/catalog.ts'
+import { buildCatalog, isLive } from '../lib/catalog.ts'
 import type { ContentFile } from '../lib/catalog.ts'
+import { SECTIONS } from '../lib/site.ts'
 
 import {
   searchDialogSiteJson,
@@ -297,6 +298,103 @@ test('the miss state names the one area that is not open yet in the singular, in
 
   // Assert
   expect(miss.notOpenYet).toBe('The UX area is not open yet.')
+})
+
+/** A system as its file reads: one published system makes the Systems section of the top bar live. */
+const SYSTEM_FILE: ContentFile = {
+  path: 'content/systems/primer.mdx',
+  frontmatter: {
+    title: 'Primer',
+    description: 'The design system of a code host.',
+    type: 'system',
+    maker: 'A code host',
+    whatItIs: 'Guidelines, components and tools for building an interface.',
+    servesWhom: 'Designers and engineers who build for the web.',
+    principles: [
+      { name: 'Clarity', says: 'Say one thing at a time.' },
+      { name: 'Craft', says: 'Finish the details.' },
+      { name: 'Care', says: 'Build for everyone.' },
+    ],
+    tokens: [
+      { name: 'base', says: 'The raw values.' },
+      { name: 'functional', says: 'The roles.' },
+      { name: 'component', says: 'The parts.' },
+    ],
+    read: [
+      {
+        title: 'Primer',
+        url: 'https://primer.example/',
+        publisher: 'Primer',
+        kind: 'Website',
+        lookFor: 'the sections',
+      },
+      {
+        title: 'Tokens',
+        url: 'https://primer.example/tokens',
+        publisher: 'Primer',
+        kind: 'Guidelines',
+        lookFor: 'the token names',
+      },
+    ],
+  },
+}
+
+test('the miss state does not call Systems closed while a system is published, though no entry of the Atlas stands in its area (#807)', () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [
+      ...INDEX_FILES,
+      { path: 'content/systems/index.mdx', frontmatter: { title: 'Systems' } },
+      SYSTEM_FILE,
+      DRAWER_FILE,
+      MODAL_FILE,
+    ],
+    variantFiles: [],
+  })
+
+  // Act
+  const miss = searchMiss(catalog)
+
+  // Assert
+  expect(miss.notOpenYet).toBe(
+    'The Patterns, Interactions, Layout, Typography, Colour, Motion, Effects, Styles, Pages, UX, Accessibility and Devices areas are not open yet.',
+  )
+})
+
+test('the miss state names no section of the top bar that is live as not open yet, whatever the content holds (#807)', () => {
+  // Arrange
+  const catalogs = [
+    buildCatalog({ contentFiles: [...INDEX_FILES], variantFiles: [] }),
+    buildCatalog({
+      contentFiles: [...INDEX_FILES, DRAWER_FILE, MODAL_FILE],
+      variantFiles: [],
+    }),
+    buildCatalog({
+      contentFiles: [
+        ...INDEX_FILES,
+        {
+          path: 'content/systems/index.mdx',
+          frontmatter: { title: 'Systems' },
+        },
+        SYSTEM_FILE,
+        DRAWER_FILE,
+        MODAL_FILE,
+      ],
+      variantFiles: [],
+    }),
+  ]
+
+  // Act
+  const namedAsClosed = catalogs.map((catalog) => {
+    const sentence = searchMiss(catalog).notOpenYet ?? ''
+    return SECTIONS.filter(
+      (section) =>
+        isLive(catalog, section.path) && sentence.includes(section.label),
+    ).map((section) => section.label)
+  })
+
+  // Assert
+  expect(namedAsClosed).toEqual([[], [], []])
 })
 
 test('the failure state says that search is not available right now, offers to try again and links the Atlas to browse', () => {

@@ -152,7 +152,7 @@
    instead of leaving an 8px bright strip beneath it. */
 [data-blume-search-results],
 [data-blume-search-miss] {
-  scroll-padding-block-end: var(--space-32);
+  scroll-padding-block-end: var(--space-64);
 }
 
 [data-blume-search-results] {
@@ -161,13 +161,17 @@
 
 /* A box of the dialog that scrolls (the list, the miss state) fades out at its foot while there is more under it, as
    the preview does: its last row would otherwise end at the edge as if it were the last. The fade is the box's last
-   block and sticks to its foot; at the end of the box the last row stands above it. */
+   block and sticks to its foot; at the end of the box the last row stands above it. It is about twice as tall as the
+   gap between the letters of two rows (some 34px under a finger, 20 to 28px under a mouse), so that wherever the list
+   stands the letters of a row are in it, faded and still seen: a fade of 32px fell in that gap at about half the
+   places the list could stand, and the list ended on a row whole and white as if it were the last (at 390 by 844 on
+   Interactions before a word was typed: the review's `pr743-wd-101`, #807; under a mouse #821). */
 [data-blume-search-results]::after,
 [data-blume-search-miss]::after {
   display: block;
   position: sticky;
   bottom: 0;
-  height: var(--space-32);
+  height: var(--space-64);
   margin-block-start: var(--space-4);
   background: linear-gradient(to bottom, transparent, var(--s2));
   pointer-events: none;

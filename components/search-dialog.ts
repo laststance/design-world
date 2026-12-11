@@ -4,7 +4,7 @@ import { ATLAS_ADDRESS, isLive, liveAreas } from '../lib/catalog.ts'
 import type { Catalog } from '../lib/catalog.ts'
 import { countWords } from '../lib/count-words.ts'
 import { AREA_IDS, AREA_LABELS } from '../lib/schemas.ts'
-import { SEARCH_PROMPT, SITE_NAME } from '../lib/site.ts'
+import { SEARCH_PROMPT, SECTIONS, SITE_NAME } from '../lib/site.ts'
 
 import { areaTileStyle } from './area-tiles.ts'
 
@@ -224,14 +224,39 @@ export function searchMiss(catalog: Catalog): SearchMiss {
     heading: MISS_HEADING,
     advice: areas.length > 0 ? MISS_ADVICE : MISS_ADVICE_WITHOUT_AREAS,
     notOpenYet: notOpenYetSentence(
-      AREA_IDS.filter((area) => !live.some(({ id }) => id === area)).map(
-        (area) => AREA_LABELS[area],
-      ),
+      AREA_IDS.filter(
+        (area) =>
+          !live.some(({ id }) => id === area) &&
+          !isLiveSectionNamed(catalog, AREA_LABELS[area]),
+      ).map((area) => AREA_LABELS[area]),
     ),
     suggestionWords: SUGGESTION_WORDS,
     areasLabel: areas.length > 0 ? MISS_AREAS_LABEL : null,
     areas,
   }
+}
+
+/**
+ * Says whether a section of the top bar that goes by a name is live: an area with no entry of its own can still be open
+ * under its name, as Systems is, whose systems stand at `/systems` and whose tile on the Atlas leads there (#747), so
+ * the miss state must not call it closed (#807).
+ *
+ * {@link searchMiss} calls it for each area with no entry.
+ *
+ * @param catalog - The catalog.
+ * @param label - The area's name, as {@link AREA_LABELS} gives it.
+ * @returns Whether a section of that name is live; `false` when the top bar has no section of that name.
+ *
+ * @example
+ * ```ts
+ * isLiveSectionNamed(catalog, 'Systems') // => true, while a system is published
+ * isLiveSectionNamed(catalog, 'Motion') // => false: no section goes by that name
+ * ```
+ */
+function isLiveSectionNamed(catalog: Catalog, label: string): boolean {
+  return SECTIONS.some(
+    (section) => section.label === label && isLive(catalog, section.path),
+  )
 }
 
 /**
