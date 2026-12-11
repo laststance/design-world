@@ -976,8 +976,17 @@ test.describe(
             // Arrange
             await page.setViewportSize({ width, height })
             await openSpecimen(page, VARIANT)
-            await choose(page, base)
             const stage = page.locator('.stage')
+            // The stage comes into view before the first press, as a reader looks at it before choosing, and by the nearest
+            // scroll, so that no press and no screenshot scrolls the page again. For three frames a press puts back any
+            // scroll that no reader made (`specimens/label-presses.ts`): in Chromium a screenshot's own scroll was undone, and
+            // at 390 px the window's foot cut the stage's last 21 px to black, in one picture alone whenever the other's
+            // scroll came after the three frames (#837). Playwright's `scrollIntoViewIfNeeded` centres the stage in Firefox,
+            // where the next press scrolls the page back
+            await stage.evaluate((element) => {
+              element.scrollIntoView({ block: 'nearest', behavior: 'instant' })
+            })
+            await choose(page, base)
             const bands = await backdropBands(stage, page.locator('.card'))
 
             // Act
