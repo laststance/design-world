@@ -26,7 +26,7 @@ pnpm search:proof:check # after pnpm build: rank the proof again and fail when l
 pnpm search:names:check # after pnpm build: rank lib/search-names-questions.json against the built index and fail if any Japanese name is not rank 1
 pnpm search:pages:check # after pnpm build: compare words-only vs meaning ranking on lib/search-pages-questions.json and fail if any non-entry page drops
 pnpm search:proof:flags # --out <folder>: write the ids the proof's checks flag, and a brief for their replacement, outside the repository
-pnpm names:check      # open the page of every Japanese name of an entry (`namesJa`) and check that it holds the name (weekly in CI)
+pnpm names:check      # open the page of every Japanese name of an entry (`namesJa`) and check that its title, first heading, lead or the section its fragment names holds the name (weekly in CI; --cache <folder> keeps the pages)
 pnpm writing:fix      # write the sentence-case titles, the straight marks and the British spelling the catalog asks for (DW3101 to DW3103)
 pnpm changelog:draft  # print the next version's section for CHANGELOG.md, from the catalog and git
 pnpm search:dev:prune # take from the development sets the questions that nearly repeat a question of the search proof
@@ -91,8 +91,9 @@ file.
   - `kinds`: the kinds or values of the thing that its sources name ("Multiply" of Blend mode), shown under "Kinds", kept
     as search keywords and as pointers of the A to Z index; none by default.
   - `namesJa`: the names that Japanese pages write for it (`ドロワー`), each with the address of a Japanese page that
-    holds it (`name` and `url`); none where no such page is known. The search puts the entry first for a name typed
-    whole. A name is never made up (`DW3401` to `DW3403`).
+    holds it (`name` and `url`); none where no such page is known, and then `lib/japanese-names-searched.json` names
+    the pages searched and the reason. The search puts the entry first for a name typed whole. A name is never made up
+    (`DW3401` to `DW3403`).
   - `describedAs`: two to twenty phrases people use before they know the name.
   - `describedAsJa`: two to twenty such phrases in Japanese.
   - `notTheSameAs`: near entries, each with `entry` (an entry id) and `difference`; none by default.

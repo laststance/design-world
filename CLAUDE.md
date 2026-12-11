@@ -647,7 +647,8 @@ no-preference`.
     `galleries` and `findIn` URL across entries, decisions, systems, exhibitions, galleries and picks with retries,
     classifying a `403` with Cloudflare's `cf-mitigated: challenge` header as a bot challenge, which passes unread and
     which the log names one line each, while failing plain `403` responses; the same workflow then runs
-    `pnpm names:check` (`scripts/check-japanese-names.ts`), which opens the page of every `namesJa`.
+    `pnpm names:check` (`scripts/check-japanese-names.ts`), which opens the page of every `namesJa`, one at a time with a
+    pause (`scripts/fetch-slowly.ts`; `--cache <folder>` keeps the pages outside the repository for a run made again).
     `pnpm search:names:check` (`scripts/search-dev-set.ts --names-only`) runs right after `pnpm search:proof:check` in
     `build.yml`'s `search-proof` job and fails if any of the 26 Japanese names in `lib/search-names-questions.json` does
     not put its entry at rank 1, followed by `pnpm search:pages:check` (`scripts/search-dev-set.ts --pages-only`), which
@@ -819,7 +820,10 @@ no-preference`.
   pages write for the entry, each with the address of a page that holds it: DW3401 to DW3403), `describedAs` (two to
   twenty phrases) and `describedAsJa` (two to twenty). The build fails when `search.keywords` differ (DW1204);
   `pnpm keywords:fix` writes them with single quotes matching Prettier, so `pnpm format:check` stays clean. A Japanese name is
-  never made up: the page at its `url` holds it, and the page's own title or text says it is the name of the thing.
+  never made up: the page at its `url` holds it, and the page's own title or text says it is the name of the thing. The
+  name stands in the page's title, its first heading, its lead or the section its address's fragment names, on a page
+  that is no redirect and no list of meanings (`pnpm names:check`, `lib/japanese-name-check.ts`, #513), and an entry with
+  none names the pages searched and the reason in `lib/japanese-names-searched.json` (`lib/japanese-names.test.ts`, #502).
 - The words of the site follow three rules (`DESIGN.md`, "The site's words"), which the catalog holds every page and
   variant file to: a title in sentence case (DW3101, `PROPER_NAMES` in `lib/writing-rules.ts` for a proper name), the
   straight marks `'` and `"` and never `’ “ ”` (DW3102, in the chrome's code too: `site-marks.test.ts`), and British
