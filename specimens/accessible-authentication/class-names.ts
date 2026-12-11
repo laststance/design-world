@@ -71,6 +71,13 @@ export const PASTE_NOTE_CLASS =
   'mt-2 min-h-16 rounded-md border border-white/10 px-2 py-1.5 text-xs text-neutral-200 sm:min-h-12 data-[paste=accepted]:border-emerald-400/60 data-[paste=accepted]:text-emerald-200 data-[paste=blocked]:border-dashed data-[paste=blocked]:border-rose-400 data-[paste=blocked]:text-rose-200'
 
 /**
+ * An invisible copy of one sentence a field's live region can say, in the region's own cell and box, painted from
+ * `data-sentence` so that the page holds no second copy of the words: the cell is as tall as the longest sentence.
+ */
+export const PASTE_NOTE_ROOM_CLASS =
+  'invisible col-start-1 row-start-1 mt-2 min-h-16 border px-2 py-1.5 text-xs sm:min-h-12 before:content-[attr(data-sentence)]'
+
+/**
  * The live region of a whole form, which says what the last press of a button left it in. `data-tone` gives the border
  * and the colour of a problem, a good result and a plain notice.
  */
