@@ -1,96 +1,163 @@
 import { expect, test } from '@playwright/test'
-import type { CDPSession } from '@playwright/test'
+import type { Page } from '@playwright/test'
 
 import { waitForArrivalToEnd } from './arrival-settled.ts'
 
 /**
- * The most work a change of page may give the page's main thread, from the press on a link until the next page has
- * arrived, in units of one parse of the page's own markup on the same machine. The change's work is the time the thread
- * spent on the processor (`ThreadTime` of Chromium's performance metrics), which no other job of a shared runner adds
- * to, and a slower runner draws fewer frames of the arrival in its second, which takes work away and never adds it. The
- * unit is a parse taken from the shortest of seven runs of three, timed inside one task of the page, where no frame
- * falls and the shortest is the one no other job broke into. Neither can push the measure over the budget by the
- * runner's own noise.
- *
- * Measured on 2026-12-11 on the development laptop under a load average of 16 to 18, six runs of each build in two
- * rounds alternated: the change from Drawer to Modal on `main` at d6d70d06, whose page tree ran a scroll-driven
- * animation on each of its 207 rows, gave the thread 361 to 385 ms, 197 to 207 parses; with the page tree's covers
- * (one animation for each open group, #643) 198 to 229 ms, 97 to 113 parses.
+ * The covers the page tree's design draws, each by one animation on the scroll of the box that holds the tree
+ * (`components/tree-covers.ts`): one under the name of each open group, which sticks while the group's rows scroll under
+ * it, and one over each row of the first level, which goes out at the box's own top edge. An open group of the first
+ * level has both, its name's cover and its row's own.
  */
-const WORK_BUDGET_IN_PARSES = 140
+const COVERED = {
+  openGroupNames: [
+    '[data-blume-nav-tree] details[open] > summary.blume-nav-summary',
+    '[data-menu-tree] details[open] > summary.blume-nav-summary',
+  ].join(', '),
+  firstLevelRows: [
+    '[data-blume-nav-tree] > div > ul > li > a.blume-nav-link',
+    '[data-blume-nav-tree] > div > ul > li > details > summary.blume-nav-summary',
+    '[data-menu-tree] > ul > li > a.blume-nav-link',
+    '[data-menu-tree] > ul > li > details > summary.blume-nav-summary',
+  ].join(', '),
+}
 
 /**
- * Reads how long the page's main thread has spent on the processor since the page opened, in ms.
- *
- * @param devtools - A session of Chromium's protocol on the page, with its performance metrics on.
- * @returns The thread's time.
+ * The fault of #643, as `main` held it at d6d70d06 (`components/page-tree.css` of that commit): every row of the page
+ * tree ran an animation on a view() timeline of the box that scrolls the tree, two hundred in each copy of the tree,
+ * which made every change of page twice as costly.
  */
-async function threadTimeOf(devtools: CDPSession): Promise<number> {
-  const { metrics } = await devtools.send('Performance.getMetrics')
-  const threadTime = metrics.find(({ name }) => name === 'ThreadTime')
-  // A Chromium without the metric has no measure to give, and the test says so
-  if (threadTime === undefined) {
-    throw new Error('Chromium gave no ThreadTime among its performance metrics')
-  }
-  return threadTime.value * 1000
+const AN_ANIMATION_ON_EVERY_ROW = `@keyframes tree-row-under-names { from, to { opacity: 0; pointer-events: none; } }
+[data-blume-nav-tree] :is(a.blume-nav-link, summary.blume-nav-summary):not(:focus-visible) { animation-name: tree-row-under-names; animation-timeline: view(block 0 0); animation-range: exit var(--tree-row-room) exit 100%; }
+[data-blume-nav-tree] details a.blume-nav-link:not(:focus-visible), [data-blume-nav-tree] details details > summary.blume-nav-summary:not(:focus-visible) { animation-timeline: view(block var(--tree-row) 0); }
+[data-blume-nav-tree] details details a.blume-nav-link:not(:focus-visible) { animation-timeline: view(block calc(2 * var(--tree-row)) 0); }`
+
+/**
+ * Counts, once a change of page has ended, the animations that run in the page tree as it is drawn, and the covers its
+ * design draws ({@link COVERED}, the drawn copy of the tree alone). A count of the page's own animations is the same on
+ * every machine, where the main thread's time of the change in units of a parse of the page's markup read 70.2 to 164.8
+ * on `main` at 2a219c43 across GitHub's runners, and 142.6 to 252.9 with the fault, at d6d70d06 (#752).
+ *
+ * Called by the two tests below, after {@link changeToModal}.
+ *
+ * @param page - The page, once the next page has arrived.
+ * @returns The animations of the tree's rows and their covers, and the covers the tree draws.
+ *
+ * @example
+ * ```ts
+ * await treeAnimationsOf(page) // => { animations: 9, covers: 9 }
+ * ```
+ */
+async function treeAnimationsOf(
+  page: Page,
+): Promise<{ animations: number; covers: number }> {
+  return page.evaluate(({ openGroupNames, firstLevelRows }) => {
+    // An animation of a cover runs on a row's ::after or ::before, whose target is the row itself
+    const inTheTree = document
+      .getAnimations()
+      .filter(
+        ({ effect }) =>
+          effect instanceof KeyframeEffect &&
+          Boolean(
+            effect.target?.closest('[data-blume-nav-tree], [data-menu-tree]'),
+          ),
+      )
+    const drawn = (rows: string): number =>
+      [...document.querySelectorAll(rows)].filter((row) =>
+        row.checkVisibility(),
+      ).length
+    return {
+      animations: inTheTree.length,
+      covers: drawn(openGroupNames) + drawn(firstLevelRows),
+    }
+  }, COVERED)
+}
+
+/**
+ * Opens Drawer's entry at 1280 by 720 and waits until its stage is ready and its arrival has ended, so that the change
+ * of page starts from a page at rest.
+ *
+ * @param page - The page.
+ */
+async function openDrawer(page: Page): Promise<void> {
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto('/atlas/components/drawer')
+  await expect(page.locator('.stage-view')).toHaveAttribute(
+    'data-phase',
+    'ready',
+  )
+  await waitForArrivalToEnd(page)
+}
+
+/**
+ * Changes the page from Drawer to Modal by a press on the link of Drawer's "Not the same as" rows, and waits until the
+ * next page has arrived.
+ *
+ * @param page - The page, on Drawer's entry.
+ */
+async function changeToModal(page: Page): Promise<void> {
+  await page.locator('.entry-near').getByRole('link', { name: 'Modal' }).click()
+  await expect(page).toHaveURL('/atlas/components/modal')
+  await waitForArrivalToEnd(page)
 }
 
 // protects=a change of page costs the main thread what it did before the page tree's rows ran an animation each (#643:
 // two hundred scroll-driven animations in each copy of the tree made every change of page twice as costly, 590 against
-// 389 ms at a sixth of the speed); fails_when=the work of the change from Drawer to Modal is more than 140 parses of the
-// page's markup; no_claim=how soon the next page takes a press, which motion.spec.ts reads
+// 389 ms at a sixth of the speed): the next page's tree runs one animation for each open group's name and each row of
+// its first level at most, the covers of tree-covers.ts; fails_when=a row of the tree runs an animation of its own (the
+// next test builds that page); no_claim=the time of the change, which GitHub's runners read 70.2 to 164.8 parses on
+// one commit and 142.6 to 252.9 with the fault (#752), and how soon the next page takes a press, which motion.spec.ts
+// reads
 test(
-  'a change of page gives the main thread no more work than 140 parses of the page’s own markup',
+  'a change of page leaves the page tree no more animations than one for each open group and each row of its first level',
   { tag: '@chromium' },
-  async ({ page, context }) => {
+  async ({ page }) => {
     // Arrange
-    await page.setViewportSize({ width: 1280, height: 720 })
-    await page.goto('/atlas/components/drawer')
-    await expect(page.locator('.stage-view')).toHaveAttribute(
-      'data-phase',
-      'ready',
-    )
-    await waitForArrivalToEnd(page)
-    const devtools = await context.newCDPSession(page)
-    await devtools.send('Performance.enable', { timeDomain: 'threadTicks' })
-    // The unit: one parse of the page's own markup, from the shortest of seven runs of three parses each, timed inside
-    // one task of the page, where no frame of the page can fall; the shortest run is the one that no other job of the
-    // machine broke into, and three parses a run keep the browser's clock, which counts in tenths of a millisecond, from
-    // rounding the unit by more than a few in a hundred
-    const parseMs = await page.evaluate(() => {
-      const markup = document.documentElement.outerHTML
-      const runs: number[] = []
-      // A first run warms the parser, and the seven after it are timed
-      for (let run = 0; run < 8; run += 1) {
-        const start = performance.now()
-        // Three parses a run
-        for (let parse = 0; parse < 3; parse += 1) {
-          new DOMParser().parseFromString(markup, 'text/html')
-        }
-        runs.push((performance.now() - start) / 3)
-      }
-      return Math.min(...runs.slice(1))
-    })
+    await openDrawer(page)
 
     // Act
-    const beforeTheChange = await threadTimeOf(devtools)
-    await page
-      .locator('.entry-near')
-      .getByRole('link', { name: 'Modal' })
-      .click()
-    await expect(page).toHaveURL('/atlas/components/modal')
-    await waitForArrivalToEnd(page)
-    const changeMs = (await threadTimeOf(devtools)) - beforeTheChange
-    const work = changeMs / parseMs
-    const cost = `the change of page took ${changeMs.toFixed(1)} ms of the main thread, ${work.toFixed(1)} times the ${parseMs.toFixed(2)} ms of a parse of the page's markup (the budget: ${String(WORK_BUDGET_IN_PARSES)})`
-    test.info().annotations.push({
-      type: 'work of a change of page',
-      description: cost,
-    })
-    // The line goes to the log of CI too, where the report is kept only when a test fails
-    console.info(cost)
+    await changeToModal(page)
+    const { animations, covers } = await treeAnimationsOf(page)
 
     // Assert
-    expect(work).toBeLessThan(WORK_BUDGET_IN_PARSES)
+    expect(covers).toBeGreaterThan(0)
+    expect(animations).toBeLessThanOrEqual(covers)
+  },
+)
+
+// protects=the count above finds #643's fault: on a page built wrong, every row of the tree running an animation on a
+// view() timeline as `main` did at d6d70d06, the next page's tree runs more animations than the covers it draws;
+// fails_when=the count no longer reads the rows' animations; no_claim=the real page, which the test above reads
+test(
+  'a page tree whose every row runs an animation, on a page built wrong, runs more animations after a change of page than the covers it draws',
+  { tag: '@chromium' },
+  async ({ page }) => {
+    // Arrange
+    // Every page the browser loads, and the next page the router fetches, carries the fault in its head
+    await page.route('**/*', async (route) => {
+      const response = await route.fetch()
+      // Only a page's markup carries the fault; a script, a style sheet or a picture goes as it came
+      if (!(response.headers()['content-type'] ?? '').includes('text/html')) {
+        await route.fulfill({ response })
+        return
+      }
+      const markup = await response.text()
+      await route.fulfill({
+        response,
+        body: markup.replace(
+          '</head>',
+          `<style>${AN_ANIMATION_ON_EVERY_ROW}</style></head>`,
+        ),
+      })
+    })
+    await openDrawer(page)
+
+    // Act
+    await changeToModal(page)
+    const { animations, covers } = await treeAnimationsOf(page)
+
+    // Assert
+    expect(covers).toBeGreaterThan(0)
+    expect(animations).toBeGreaterThan(covers)
   },
 )
