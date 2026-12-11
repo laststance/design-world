@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-import { builtAddresses, pagesInParts, withOpenStates } from './built-pages.ts'
+import { builtAddresses, pagesDealtOut, withOpenStates } from './built-pages.ts'
 import { feedbackProblemsOf, openSpecimen } from './specimen-feedback.ts'
 
 /**
@@ -21,8 +21,14 @@ const SPECIMEN_PAGES = withOpenStates(
 /** The time a test that opens a part of the specimens allows for each page: its load, its controls and their pictures. */
 const MS_PER_PAGE = 60_000
 
+/**
+ * How many specimen pages one test reads, dealt out across the build ({@link pagesDealtOut}): ten pages of one area in a
+ * row took 300s in one part on CI and held one job past its 18 minutes (#657), as the press sweep's parts of five do not.
+ */
+const PAGES_PER_TEST = 5
+
 // One test for each part of the specimens, so that the parts run side by side
-for (const part of pagesInParts(SPECIMEN_PAGES)) {
+for (const part of pagesDealtOut(SPECIMEN_PAGES, PAGES_PER_TEST)) {
   test(
     `every operable control of a specimen shows a hover, a press unlike it and an ease, with a mouse (${part.name})`,
     { tag: '@chromium' },

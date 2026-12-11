@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import type { Frame, Page } from '@playwright/test'
 
-import { builtAddresses, pagesInParts, withOpenStates } from './built-pages.ts'
+import { builtAddresses, pagesDealtOut, withOpenStates } from './built-pages.ts'
 import { readPressStates, stageSurface } from './specimen-press-states.ts'
 import { pageSurface, readPresses } from './specimen-presses.ts'
 import type { PressState } from './specimen-presses.ts'
@@ -38,7 +38,8 @@ const SPECIMEN_PAGES = withOpenStates(
 /**
  * How many specimen pages one test reads: each page is read in five states and in its entry's stage, so a part of ten
  * pages took up to 250s of its 400s on the development machine, and the parts are halved to keep each test well inside
- * its time on a loaded runner.
+ * its time on a loaded runner. The pages are dealt out to the parts ({@link pagesDealtOut}): the tea shelf's five pages
+ * stood in one part, which took 150s of its 200s on CI.
  */
 const PAGES_PER_TEST = 5
 
@@ -55,7 +56,7 @@ const PHONE_WINDOW = { width: 390, height: 844 }
 test.describe('with a mouse in a laptop window', () => {
   test.use({ viewport: LAPTOP_WINDOW })
   // One test for each part of the specimens, so that the parts run side by side
-  for (const part of pagesInParts(SPECIMEN_PAGES, PAGES_PER_TEST)) {
+  for (const part of pagesDealtOut(SPECIMEN_PAGES, PAGES_PER_TEST)) {
     // protects=a press by a mouse leaves the pressed link or control, the window and the point of the press where they were, and a control that takes itself away hands the focus on; fails_when=a link scrolls the window, a button inserts a line above itself or sends the focus far, a removal slides another destructive control under the pointer, or a control that its press takes away leaves the focus on the page body, on arrival, in turn or in the stage; no_claim=a press by a key, and a press with the page at its very top
     test(
       `no press by a mouse throws a link, a control or the window from under the pointer, or drops the focus to the page body, in any state of a specimen, at 1280 px (${part.name})`,
@@ -84,7 +85,7 @@ test.describe('with a mouse in a laptop window', () => {
 test.describe('with a finger in a phone window', () => {
   test.use({ viewport: PHONE_WINDOW, hasTouch: true, isMobile: true })
   // One test for each part of the specimens, so that the parts run side by side
-  for (const part of pagesInParts(SPECIMEN_PAGES, PAGES_PER_TEST)) {
+  for (const part of pagesDealtOut(SPECIMEN_PAGES, PAGES_PER_TEST)) {
     // protects=a tap by a finger leaves the pressed link or control, the window and the point of the press where they were, in the phone's layout, and a control that takes itself away hands the focus on; fails_when=a link scrolls the window, a button inserts a line above itself or sends the focus far, a removal slides another destructive control under the finger, or a control that its tap takes away leaves the focus on the page body, on arrival, in turn or in the stage; no_claim=a press by a key, and a press with the page at its very top
     test(
       `no tap by a finger throws a link, a control or the window from under the finger, or drops the focus to the page body, in any state of a specimen, at 390 px (${part.name})`,
