@@ -340,15 +340,21 @@
     gap: var(--gap, 16px);
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
+  /* The block keeps one height whatever the gap, and the gap takes its room from the rows: rows of 5rem at the 16px it
+     starts with. A block that grew and shrank with the gap moved the Gap choices under it 16px at each press
+     (DESIGN.md, "A press holds in every state of its specimen"; #657). */
   .sp .main {
     grid-template-areas: 'a a b c' 'a a d d' 'e f g g';
-    grid-auto-rows: 5rem;
+    grid-template-rows: repeat(3, 1fr);
+    height: calc(3 * 5rem + 2 * 16px);
   }
   /* In a card narrower than 22rem four columns leave a tile less than its longest word ("Users"), so the same tiles stand on three. */
   @container (max-width: 22rem) {
     .sp .main {
       grid-template-columns: repeat(3, minmax(0, 1fr));
       grid-template-areas: 'a a b' 'a a c' 'd d e' 'f g g';
+      grid-template-rows: repeat(4, 1fr);
+      height: calc(4 * 5rem + 3 * 16px);
     }
   }
   .sp .a {
