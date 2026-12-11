@@ -1,8 +1,10 @@
 ---
 /**
  * The home page's body, in the site's frame at the whole width: the opening (the headline at the display step, the lead,
- * the facts, the search field and the pills, of which the white one is the page's main action), the stage where six parts
- * run ({@link HomeParts}), the "Atlas" list of areas with a sentence each, and the newest decisions.
+ * the facts, the search field, the pills, of which the white one is the page's main action, and one worked example of
+ * what the field does: a description, the name it returns and a still, all one link), the stage where six parts run
+ * ({@link HomeParts}), the "Atlas" list of areas with a sentence each, the newest decisions and a closing panel that
+ * points coding agents to the page written for them.
  *
  * Registered as an MDX component in components.ts and used as the only body of `content/index.mdx`, which Blume writes
  * the home page's Markdown copy, search record and `llms.txt` line from ({@link homePageMarkdown}); the route
@@ -27,11 +29,16 @@ import {
   HOME_ATLAS_HEADING,
   HOME_HEADLINE,
   HOME_LEAD,
+  homeAgentsPanel,
   homeOpening,
+  homeWorkedExample,
+  WORKED_EXAMPLE_LABEL,
 } from './home-view.ts'
 
 const catalog = loadCatalog()
 const { facts, actions } = homeOpening(catalog)
+const example = homeWorkedExample(catalog)
+const agents = homeAgentsPanel(catalog)
 ---
 
 <div class="index-page home-page" data-index-page data-home-page>
@@ -58,6 +65,25 @@ const { facts, actions } = homeOpening(catalog)
         ))}
       </div>
     )}
+    {example !== null && (
+      <div class="home-example" data-home-example>
+        <p class="home-example-label">{WORKED_EXAMPLE_LABEL}</p>
+        <p class="home-example-description">"{example.description}"</p>
+        <a class="home-example-link" href={example.address}>
+          <span class="home-example-name">{example.name}</span>
+        </a>
+        <span class="home-example-art still-picture">
+          <img
+            alt=""
+            decoding="async"
+            height={example.stillHeight}
+            loading="eager"
+            src={example.still}
+            width={example.stillWidth}
+          />
+        </span>
+      </div>
+    )}
   </div>
   <HomeParts />
   <section
@@ -71,4 +97,19 @@ const { facts, actions } = homeOpening(catalog)
     <LiveContents />
   </section>
   <DecisionLinks />
+  {agents !== null && (
+    <section
+      aria-labelledby="agents-heading"
+      class="home-agents"
+      data-home-agents
+    >
+      <h2 class="index-section-title" id="agents-heading">
+        {agents.title}
+      </h2>
+      <p>{agents.sentence}</p>
+      <a class="pill" href={agents.address}>
+        {agents.title}
+      </a>
+    </section>
+  )}
 </div>

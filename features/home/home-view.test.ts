@@ -3,7 +3,11 @@ import { join } from 'node:path'
 
 import { expect, test } from 'vitest'
 
-import { buildCatalog, readFrontmatter } from '../../lib/catalog.ts'
+import {
+  buildCatalog,
+  loadCatalog,
+  readFrontmatter,
+} from '../../lib/catalog.ts'
 import type { ContentFile, VariantFile } from '../../lib/catalog.ts'
 import { deriveSearchKeywords } from '../../lib/search-keywords.ts'
 import { SECTIONS } from '../../lib/site.ts'
@@ -12,8 +16,12 @@ import {
   HOME_ATLAS_HEADING,
   HOME_LEAD,
   HOME_TITLE,
+  homeAgentsPanel,
   homeFacts,
   homeOpening,
+  homeWorkedExample,
+  WORKED_EXAMPLE_ENTRY_ID,
+  WORKED_EXAMPLE_VARIANT_ID,
 } from './home-view.ts'
 
 // The test files sit in features/home/, two levels under the project root
@@ -176,4 +184,93 @@ test('heads the home page\'s list of areas with the name the top bar gives the A
 
   // Assert
   expect(names).toEqual(['Atlas', 'Atlas'])
+})
+
+test("the worked example shows the entry's first plain phrase, its name and the still of the chosen variant, linking to the entry on that variant", () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [...INDEX_FILES, entryFile('drawer', 'Drawer')],
+    variantFiles: [
+      variantFile('drawer--push', 'drawer', 'Push'),
+      variantFile('drawer--overlay', 'drawer', 'Overlay'),
+    ],
+  })
+
+  // Act
+  const example = homeWorkedExample(catalog)
+
+  // Assert
+  expect(example).toEqual({
+    description: 'Drawer in plain words',
+    name: 'Drawer',
+    address: '/atlas/components/drawer?variant=drawer--overlay',
+    still: '/stills/drawer--overlay.png',
+    stillWidth: 1024,
+    stillHeight: 576,
+  })
+})
+
+test("draws no worked example while its entry, its variant or the variant's still is not published, so that it never leads nowhere", () => {
+  // Arrange
+  const withoutEntry = buildCatalog({
+    contentFiles: [...INDEX_FILES, entryFile('modal', 'Modal')],
+    variantFiles: [],
+  })
+  const withoutVariant = buildCatalog({
+    contentFiles: [...INDEX_FILES, entryFile('drawer', 'Drawer')],
+    variantFiles: [variantFile('drawer--push', 'drawer', 'Push')],
+  })
+  const withoutStill = buildCatalog({
+    contentFiles: [...INDEX_FILES, entryFile('drawer', 'Drawer')],
+    variantFiles: [variantFile('drawer--overlay', 'drawer', 'Overlay', false)],
+  })
+
+  // Act
+  const examples = [withoutEntry, withoutVariant, withoutStill].map(
+    homeWorkedExample,
+  )
+
+  // Assert
+  expect(examples).toEqual([null, null, null])
+})
+
+test('the worked example of the real catalog names a published entry whose chosen variant has a still, so the home page draws it', () => {
+  // Arrange
+  const catalog = loadCatalog()
+
+  // Act
+  const example = homeWorkedExample(catalog)
+
+  // Assert
+  expect([WORKED_EXAMPLE_ENTRY_ID, WORKED_EXAMPLE_VARIANT_ID]).toEqual([
+    'drawer',
+    'drawer--overlay',
+  ])
+  expect(example).toEqual({
+    description: 'panel that slides out from the right edge',
+    name: 'Drawer',
+    address: '/atlas/components/drawer?variant=drawer--overlay',
+    still: '/stills/drawer--overlay.png',
+    stillWidth: 1024,
+    stillHeight: 576,
+  })
+})
+
+test('the closing panel points agents to their page by its own title, "For agents", even while nothing else is published', () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [...INDEX_FILES],
+    variantFiles: [],
+  })
+
+  // Act
+  const panel = homeAgentsPanel(catalog)
+
+  // Assert
+  expect(panel).toEqual({
+    title: 'For agents',
+    sentence:
+      'A coding agent can read any page as Markdown, the whole site as plain text and each variant as JSON, with no key and no account.',
+    address: '/agents',
+  })
 })

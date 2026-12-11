@@ -1,13 +1,17 @@
 import {
   ATLAS_ADDRESS,
+  entryById,
   isLive,
   shownDecisions,
   shownVariants,
+  shownVariantsOf,
   VARIANTS_ADDRESS,
 } from '../../lib/catalog.ts'
 import type { Catalog } from '../../lib/catalog.ts'
 import { countWords } from '../../lib/count-words.ts'
+import { ABOUT_PAGES } from '../../lib/site.ts'
 import { entriesInAreasLine } from '../indexes/index-lists.ts'
+import { variantTile } from '../variants-index/variants-index-view.ts'
 
 /** The home page's title: the tab's words, the name of its link in the page tree and its entry in search. */
 export const HOME_TITLE = 'Design World'
@@ -111,5 +115,123 @@ export function homeOpening(catalog: Catalog): HomeOpening {
   return {
     facts: homeFacts(catalog),
     actions: actions.filter((action) => isLive(catalog, action.address)),
+  }
+}
+
+/** The entry the home page's worked example names: the description a reader types leads to it. */
+export const WORKED_EXAMPLE_ENTRY_ID = 'drawer'
+
+/** The variant of {@link WORKED_EXAMPLE_ENTRY_ID} whose still the worked example shows, and which its link opens. */
+export const WORKED_EXAMPLE_VARIANT_ID = 'drawer--overlay'
+
+/** The words over the worked example, which say that it is one case of what the search field above it does. */
+export const WORKED_EXAMPLE_LABEL = 'For example'
+
+/** The home page's one worked example: a description a reader might type, the name it returns and a still of it. */
+interface WorkedExample {
+  /** The entry's own first plain phrase (`describedAs`): "panel that slides out from the right edge". */
+  readonly description: string
+  /** The name the description returns: the entry's title. */
+  readonly name: string
+  /** The entry opened on the variant (`?variant=<id>`), which the whole example links. */
+  readonly address: string
+  /** The address of the variant's still. */
+  readonly still: string
+  /** The still's own width in pixels, so that the page keeps its room before the picture arrives. */
+  readonly stillWidth: number
+  /** The still's own height in pixels. */
+  readonly stillHeight: number
+}
+
+/**
+ * Works out the home page's worked example under the search field: the first plain phrase of an entry, the entry's name and
+ * the still of one of its variants, so that a reader sees what the field does before typing (the design's choice B of
+ * 2026-11-30, #483). Every word comes from the catalog; the page writes out only the label.
+ *
+ * `HomePage.astro` calls it while the page builds, and the home page's Markdown copy while Blume writes it.
+ *
+ * @param catalog - The catalog.
+ * @returns The example; `null` while the entry, its variant, the variant's still or a plain phrase is not published, so
+ * that the page draws no example that leads nowhere.
+ *
+ * @example
+ * ```ts
+ * homeWorkedExample(catalog)
+ * // => { description: 'panel that slides out from the right edge', name: 'Drawer', address: '/atlas/components/drawer?variant=drawer--overlay', still: '/stills/drawer--overlay.png', stillWidth: 1024, stillHeight: 576 }
+ * ```
+ */
+export function homeWorkedExample(catalog: Catalog): WorkedExample | null {
+  const entry = entryById(catalog, WORKED_EXAMPLE_ENTRY_ID)
+  // An entry that is not published has no page to lead to
+  if (entry === undefined) {
+    return null
+  }
+  const variant = shownVariantsOf(catalog, entry).find(
+    (candidate) => candidate.id === WORKED_EXAMPLE_VARIANT_ID,
+  )
+  const [description] = entry.describedAs
+  // No variant, no still or no plain phrase leaves the example nothing to show
+  if (variant === undefined || description === undefined) {
+    return null
+  }
+  const { address, still, stillWidth, stillHeight } = variantTile(
+    entry,
+    variant,
+    'eager',
+  )
+  // A variant whose still is not recorded would draw an empty box
+  if (still === null) {
+    return null
+  }
+  return {
+    description,
+    name: entry.title,
+    address,
+    still,
+    stillWidth,
+    stillHeight,
+  }
+}
+
+/** The address of the page that tells a coding agent what to read, one of {@link ABOUT_PAGES}. */
+const AGENTS_ADDRESS = '/agents'
+
+/** The closing panel's one sentence: what the page it points to offers an agent, in the site's own words. */
+const AGENTS_PANEL_SENTENCE =
+  'A coding agent can read any page as Markdown, the whole site as plain text and each variant as JSON, with no key and no account.'
+
+/** The home page's closing panel, which points a coding agent to the page written for it. */
+interface AgentsPanel {
+  /** The page's own title, which is the panel's heading and the words of its pill: "For agents". */
+  readonly title: string
+  readonly sentence: string
+  readonly address: string
+}
+
+/**
+ * Works out the short panel that closes the home page and points coding agents to `/agents`, named by that page's own title
+ * ({@link ABOUT_PAGES}), so that the panel and the footer's link call the page one name (#483).
+ *
+ * `HomePage.astro` calls it while the page builds, and the home page's Markdown copy while Blume writes it.
+ *
+ * @param catalog - The catalog.
+ * @returns The panel; `null` while the page for agents is not live, so that the panel never leads to an empty place.
+ *
+ * @example
+ * ```ts
+ * homeAgentsPanel(catalog)
+ * // => { title: 'For agents', sentence: 'A coding agent can read any page as Markdown, ...', address: '/agents' }
+ * ```
+ */
+export function homeAgentsPanel(catalog: Catalog): AgentsPanel | null {
+  const page = ABOUT_PAGES.find(({ path }) => path === AGENTS_ADDRESS)
+  // A page that is not in the About section, or holds nothing, gets no panel
+  if (page === undefined || !isLive(catalog, page.path)) {
+    return null
+  }
+  return {
+    title: page.label,
+    sentence: AGENTS_PANEL_SENTENCE,
+    address: page.path,
   }
 }
