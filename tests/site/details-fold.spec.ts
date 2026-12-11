@@ -323,9 +323,9 @@ const HELD_FOLD_S = 100_000
  *
  * It exists because the fold's transition is on no list of the page's animations (`document.getAnimations()` holds no
  * transition of `::details-content` in the three engines), so it cannot be held on its timeline as
- * `transition-film.ts` holds a fade. Each moment is reached instead by giving the fold's own transitions a length of
- * 100 s and a delay of minus that share of it, so that the fold starts at that moment and stands still while the strip
- * is taken; each transition keeps its own property and its own curve. The fold is first set to where the open or the
+ * `transition-film.ts` holds a fade. Each moment is reached instead by giving the fold's own transitions the length of
+ * {@link HELD_FOLD_S} and a delay of minus that share of it, so that the fold starts at that moment and stands still while
+ * the strip is taken; each transition keeps its own property and its own curve. The fold is first set to where the open or the
  * close starts with no transition.
  *
  * @param page - The specimen page.
@@ -479,7 +479,8 @@ for (const { slug, selector, stripPx } of FOLDS_WITH_A_BODY_AT_THEIR_TOP) {
  * keeps up with its box stands this far apart at every moment as it does at rest; a body stretched to its grid track
  * stands at the square of the track's share and leaves an empty band under it (#679: up to 172px in the job log).
  *
- * The moment is held as {@link stripUnderTheBoxAt} holds it: the fold's transitions take 100 s, started that share in.
+ * The moment is held as {@link stripUnderTheBoxAt} holds it: the fold's transitions take {@link HELD_FOLD_S}, started that
+ * share in.
  *
  * @param page - The specimen page.
  * @param selector - Selects the `<details>`.
