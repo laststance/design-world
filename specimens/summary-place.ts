@@ -138,8 +138,9 @@ export function holdInPlace(element: Element, until?: AbortSignal): void {
  */
 function holdHeightOnPress(root: HTMLElement): void {
   const page = root.ownerDocument.documentElement
+  // The page's own height, never what overflows it: a held height past it stretched a backdrop drawn to the page's foot
   const held = Math.max(
-    page.scrollHeight,
+    page.getBoundingClientRect().height,
     Number.parseFloat(page.style.minHeight) || 0,
   )
   page.style.minHeight = `${String(held)}px`

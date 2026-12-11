@@ -122,7 +122,9 @@ test('a press in a static specimen keeps its page as tall as it was, so that a p
   // Arrange
   const { block } = accordionOfTwo([300])
   const page = document.documentElement
-  vi.spyOn(page, 'scrollHeight', 'get').mockReturnValue(1612)
+  vi.spyOn(page, 'getBoundingClientRect').mockReturnValue(
+    new DOMRect(0, 0, 1280, 1612),
+  )
   keepPressedSummariesInPlace(block)
   const [openSummary] = block.querySelectorAll('summary')
 
