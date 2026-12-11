@@ -160,29 +160,49 @@ function readFirstScreen(): FirstScreen {
     }
     return holder
   }
-  const radiosByName = new Map<string, Element[]>()
-  // Each live radio of a name joins the others of that name
-  for (const radio of document.querySelectorAll('input[type="radio"][name]')) {
-    const name = radio.getAttribute('name') ?? ''
-    // A radio held still in a picture is no choice a reader makes
-    if (isLive(radio.closest('label') ?? radio)) {
-      radiosByName.set(name, [...(radiosByName.get(name) ?? []), radio])
+  /**
+   * Finds the boxes of choices that may be sets: every `fieldset` and `radiogroup`, and the nearest box that holds two or
+   * more live radios of one name.
+   *
+   * @returns The boxes, a box once only.
+   */
+  function choiceHolders(): Element[] {
+    const radiosByName = new Map<string, Element[]>()
+    // Each live radio of a name joins the others of that name
+    for (const radio of document.querySelectorAll(
+      'input[type="radio"][name]',
+    )) {
+      const name = radio.getAttribute('name') ?? ''
+      // A radio held still in a picture is no choice a reader makes
+      if (isLive(radio.closest('label') ?? radio)) {
+        radiosByName.set(name, [...(radiosByName.get(name) ?? []), radio])
+      }
     }
+    const holders = [
+      ...document.querySelectorAll('fieldset, [role="radiogroup"]'),
+      ...[...radiosByName.values()]
+        .filter((radios) => radios.length >= 2)
+        .map(commonHolder),
+    ]
+    return holders.filter(
+      (holder, index) =>
+        holders.indexOf(holder) === index && holder !== document.body,
+    )
   }
-  const holders = [
-    ...document.querySelectorAll('fieldset, [role="radiogroup"]'),
-    ...[...radiosByName.values()]
-      .filter((radios) => radios.length >= 2)
-      .map(commonHolder),
-  ]
-  const choiceSets = holders.filter(
-    (holder, index) =>
-      holders.indexOf(holder) === index &&
-      holder !== document.body &&
+  /**
+   * Tells whether a box of choices is a set: live, holding two or more choices, and holding no drawn part.
+   *
+   * @param holder - The box.
+   * @returns Whether it is a set of choices.
+   */
+  function isChoiceSet(holder: Element): boolean {
+    return (
       isLive(holder) &&
       holder.querySelectorAll(choiceSelector).length >= 2 &&
-      ![...holder.querySelectorAll('*')].some(isDrawnPart),
-  )
+      ![...holder.querySelectorAll('*')].some(isDrawnPart)
+    )
+  }
+  const choiceSets = choiceHolders().filter(isChoiceSet)
   /**
    * Tells whether an element is a drawn part outside every set of choices.
    *
@@ -214,64 +234,81 @@ function readFirstScreen(): FirstScreen {
     }
     return document.body
   }
+  /**
+   * Tells whether a set of choices comes before the first drawn part of its card.
+   *
+   * @param choices - The set of choices.
+   * @returns Whether the choices stand above the card's picture.
+   */
+  function standsAbovePicture(choices: Element): boolean {
+    const walker = document.createTreeWalker(
+      cardOf(choices),
+      NodeFilter.SHOW_ELEMENT,
+    )
+    let isPastTheChoices = false
+    // The card's elements in order, up to its first drawn part
+    for (
+      let node = walker.nextNode();
+      node !== null;
+      node = walker.nextNode()
+    ) {
+      // The set of choices is passed on the way
+      if (node === choices) {
+        isPastTheChoices = true
+        continue
+      }
+      // The card's first drawn part says whether the choices stand above it
+      if (node instanceof Element && isPictureDrawnPart(node)) {
+        return isPastTheChoices
+      }
+    }
+    return false
+  }
+  /**
+   * Finds the part of the picture that the first screen shows most of.
+   *
+   * @param candidates - The parts of the picture.
+   * @returns The part, or `null` when there is none.
+   */
+  function mostShown(candidates: readonly Element[]): FirstScreen['picture'] {
+    let picture: FirstScreen['picture'] = null
+    // The part that shows most is the one the first screen holds
+    for (const candidate of candidates) {
+      const box = candidate.getBoundingClientRect()
+      const shownPx = Math.max(
+        0,
+        Math.min(box.bottom, window.innerHeight) - Math.max(box.top, 0),
+      )
+      // A part that shows more than the one found so far takes its place
+      if (picture === null || shownPx > picture.shownPx) {
+        picture = {
+          name: `${candidate.tagName.toLowerCase()}${[...candidate.classList]
+            .slice(0, 3)
+            .map((name) => `.${name}`)
+            .join('')}`,
+          topPx: Math.round(box.top + window.scrollY),
+          heightPx: Math.round(box.height),
+          shownPx: Math.round(shownPx),
+        }
+      }
+    }
+    return picture
+  }
   const choicesStandAbovePicture = choiceSets
     .filter(
       (choices) => choices.getBoundingClientRect().top < window.innerHeight,
     )
-    .some((choices) => {
-      const walker = document.createTreeWalker(
-        cardOf(choices),
-        NodeFilter.SHOW_ELEMENT,
-      )
-      let isPastTheChoices = false
-      // The card's elements in order, up to its first drawn part
-      for (
-        let node = walker.nextNode();
-        node !== null;
-        node = walker.nextNode()
-      ) {
-        // The set of choices is passed on the way
-        if (node === choices) {
-          isPastTheChoices = true
-          continue
-        }
-        // The card's first drawn part says whether the choices stand above it
-        if (node instanceof Element && isPictureDrawnPart(node)) {
-          return isPastTheChoices
-        }
-      }
-      return false
-    })
+    .some(standsAbovePicture)
   const marked = [...document.querySelectorAll('[data-specimen-picture]')]
   const shownMarks = marked.filter(
     (element) =>
       element.checkVisibility() && element.getBoundingClientRect().height > 0,
   )
-  const candidates =
+  const picture = mostShown(
     marked.length > 0
       ? shownMarks
-      : [...document.body.querySelectorAll('*')].filter(isPictureDrawnPart)
-  let picture: FirstScreen['picture'] = null
-  // The part that shows most is the one the first screen holds
-  for (const candidate of candidates) {
-    const box = candidate.getBoundingClientRect()
-    const shownPx = Math.max(
-      0,
-      Math.min(box.bottom, window.innerHeight) - Math.max(box.top, 0),
-    )
-    // A part that shows more than the one found so far takes its place
-    if (picture === null || shownPx > picture.shownPx) {
-      picture = {
-        name: `${candidate.tagName.toLowerCase()}${[...candidate.classList]
-          .slice(0, 3)
-          .map((name) => `.${name}`)
-          .join('')}`,
-        topPx: Math.round(box.top + window.scrollY),
-        heightPx: Math.round(box.height),
-        shownPx: Math.round(shownPx),
-      }
-    }
-  }
+      : [...document.body.querySelectorAll('*')].filter(isPictureDrawnPart),
+  )
   return { isHeld: marked.length > 0 || choicesStandAbovePicture, picture }
 }
 
