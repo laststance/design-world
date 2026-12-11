@@ -91,20 +91,23 @@ function competitorsOf(
   entries: readonly Entry[],
   questions: readonly { question: string; entry: string }[],
 ): Entry[] {
+  // Each entry's names and phrases are folded once, not once for each name typed: the folds of every phrase of every
+  // entry for each of the names took a third of the test's time under coverage
+  const folded = entries.map((other) => ({
+    id: other.id,
+    names: other.namesJa.map((japanese) => foldedName(japanese.name)),
+    phrases: other.describedAsJa.map((phrase) => foldedName(phrase)),
+  }))
   const picked = new Set<string>()
   // Each name brings in its entry and the entries that can come near it
   for (const { question, entry } of questions) {
     const name = foldedName(question)
     picked.add(entry)
-    const nearest = entries.filter((other) =>
-      other.namesJa.some((japanese) =>
-        foldedName(japanese.name).includes(name),
-      ),
+    const nearest = folded.filter((other) =>
+      other.names.some((japanese) => japanese.includes(name)),
     )
-    const repeating = entries
-      .filter((other) =>
-        other.describedAsJa.some((phrase) => foldedName(phrase).includes(name)),
-      )
+    const repeating = folded
+      .filter((other) => other.phrases.some((phrase) => phrase.includes(name)))
       .slice(0, REPEATING_ENTRIES_PER_NAME)
     // The nearest and the repeating entries all compete
     for (const other of [...nearest, ...repeating]) {
