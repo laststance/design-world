@@ -65,13 +65,17 @@
         <b class="is-full">full names</b
         ><b class="is-rail">a rail of marks, names for the screen reader</b>
       </p>
+      <p class="note narrow-frame">
+        A frame this narrow has no room for a sidebar of 15rem or 10rem beside
+        the list, so the sidebar stays a rail: Wide and Narrow change it from a
+        frame of 34rem.
+      </p>
       <div class="fs">
         <nav class="sb" aria-label="Folders">
           <div
             class="hd"
             data-width-changes="collapsing the sidebar narrows its header to a rail"
           >
-            <h3>Folders</h3>
             <label class="fold"
               ><input class="vh" type="checkbox" id="c-fold" /><span
                 class="glyph"
@@ -79,6 +83,7 @@
                 >&lsaquo;</span
               ><span class="vh">Collapse to rail</span></label
             >
+            <h3>Folders</h3>
           </div>
           <a href="#sp-top"
             ><span class="mk" aria-hidden="true">R</span
@@ -439,13 +444,14 @@
     border-radius: 10px;
     background: rgba(245, 165, 36, 0.14);
   }
+  /* The fold control stands at the start of the header, at the sidebar's left edge, which folding does not move: at
+     the header's end it went 176px left with the folding sidebar, and a second press at the same point landed on
+     Projects (DESIGN.md, "A press moves nothing under the pointer"; #657) */
   .sp .hd {
     display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: 8px;
     min-height: 44px;
-    padding-left: 8px;
   }
   .sp .hd h3 {
     font-size: 0.875rem;
@@ -582,18 +588,28 @@
   }
   .sp:has(#c-fold:checked) .hd {
     justify-content: center;
-    padding-left: 0;
   }
   .sp:has(#c-fold:checked) .sb a {
     justify-content: center;
     padding: 0;
   }
+  .sp .narrow-frame {
+    display: none;
+  }
   @container (max-width: 34rem) {
     .sp .fs {
       grid-template-columns: 4rem minmax(0, 1fr);
     }
+    /* A rail that cannot unfold has no control at its top, and its header takes no room of its own: the empty header
+       left a band of 48px over the first mark (#690) */
     .sp .fold {
       display: none;
+    }
+    .sp .hd {
+      display: contents;
+    }
+    .sp .narrow-frame {
+      display: block;
     }
     .sp .hd h3,
     .sp .sb .full,

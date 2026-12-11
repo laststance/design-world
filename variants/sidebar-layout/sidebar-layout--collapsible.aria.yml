@@ -17,9 +17,9 @@
   - paragraph: "grid-template-columns: 15rem 1fr gap: 12px"
   - paragraph: "Sidebar now: full names"
   - navigation "Folders":
-    - heading "Folders" [level=3]
     - checkbox "Collapse to rail"
     - text: Collapse to rail
+    - heading "Folders" [level=3]
     - link "Recent 8":
       - /url: "#sp-top"
     - link "Projects 24":
