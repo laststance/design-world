@@ -1,19 +1,52 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
-/** The controls a press is looked for at, wherever they are on the page. */
-const CONTROLS = [
-  '.stage-tab',
-  '.stage-tabs-step',
-  '.stage-tool',
-  '.entry-top :is(a, button)',
-  '.link-rows li',
-  '[data-blume-header] :is(a, button)',
+/** The controls a press is looked for at, wherever they are on the page, by the part of the page they belong to. */
+const CONTROLS = {
+  stageTabs: '.stage-tab',
+  stageTabsSteps: '.stage-tabs-step',
+  stageTools: '.stage-tool',
+  entryTop: '.entry-top :is(a, button)',
+  linkRows: '.link-rows li',
+  topBar: '[data-blume-header] :is(a, button)',
   // "You are here" slides to its row as a picture; a press on it would only open the page the reader is on
-  '[data-blume-nav-tree] a:not([aria-current])',
+  pageTreeRows: '[data-blume-nav-tree] a:not([aria-current])',
   // A group of the page tree opens and closes by a press on its summary, which is no link
-  '[data-blume-nav-tree] summary',
-]
+  pageTreeGroups: '[data-blume-nav-tree] summary',
+}
+
+/** A part of the page whose controls a press is looked for at. */
+type ControlPart = keyof typeof CONTROLS
+
+/**
+ * One run of a watch's looks of one kind, however many frames it took: `picture` while the browser took its picture
+ * for a view transition (no press reaches a control then, and the look does not count), `look` for a look that counted.
+ */
+type WatchMoment = 'picture' | 'look'
+
+/** When a watch starts, where it does not start at once. */
+interface WatchStart {
+  /** The event of the document the watch starts at. */
+  at: string
+  /**
+   * The event of the document by which `at` must have come. Where none is named, `at` must have come by the time the
+   * watch's result is asked for (an event that the test's own action gives at once, as a click).
+   */
+  by?: string
+}
+
+/** What a watch saw, once it is over. */
+interface PressWatch {
+  /**
+   * The words of each control the window showed at the first look that counted, by its part of the page, in the page's
+   * order. Empty when no look counted: the watch never started, or the window showed no control.
+   */
+  shown: Partial<Record<ControlPart, string[]>>
+  /** The watch's looks in order, a run of looks of one kind once. Empty when the watch never started. */
+  moments: WatchMoment[]
+  /** The controls a press would not have reached, each with the milliseconds since the start. */
+  missed: string[]
+}
 
 /**
  * How long the controls are looked at once the browser has its picture of a switch or a change of page: longer than
@@ -38,19 +71,43 @@ const WATCH_MS = 900
  * many frames for it), so the watch asks the transition itself, and goes on for {@link WATCH_MS} after its last
  * picture: a watch that began before the picture was taken still sees everything that moves.
  *
+ * What the watch saw proves its reach, never how many frames it looked at, which is the runner's doing (#749): the
+ * words of the controls its first counted look found, and its moments, which show a look counted after the last
+ * picture. A watch that never started, or whose window showed no control, gives no words. The tests of the page's
+ * presses call it, each around the one move it watches.
+ *
  * @param page - The page.
- * @param from - The event of the document the watch starts at, or nothing to start it at once.
- * @returns What gives, once the watch is over, how many looks at a control the window showed counted and the controls
- * that were missed, each with the milliseconds since the start.
+ * @param start - The events the watch starts at and must have started by, or nothing to start it at once.
+ * @returns What gives, once the watch is over, what it saw ({@link PressWatch}).
+ *
+ * @example
+ * ```ts
+ * const watched = await watchPresses(page, { at: 'astro:after-swap', by: 'astro:page-load' })
+ * await page.locator('main a').first().click()
+ * const { shown, moments, missed } = await watched() // moments: ['picture', 'look'], missed: []
+ * ```
  */
 async function watchPresses(
   page: Page,
-  from?: string,
-): Promise<() => Promise<{ looks: number; missed: string[] }>> {
+  start?: WatchStart,
+): Promise<() => Promise<PressWatch>> {
   await page.evaluate(
-    ([controls, watchMs, event]) => {
-      const result = { looks: 0, missed: [] as string[], isOver: false }
+    ([controlParts, watchMs, startAt, startBy]) => {
+      const result: {
+        shown: Record<string, string[]>
+        moments: string[]
+        missed: string[]
+        isStarted: boolean
+        isOver: boolean
+      } = {
+        shown: {},
+        moments: [],
+        missed: [],
+        isStarted: false,
+        isOver: false,
+      }
       Reflect.set(window, 'watchedPresses', result)
+      const controls = controlParts.map(([, selector]) => selector).join(', ')
       // The view transitions whose picture the browser is still taking: each from its start until it is ready to
       // move, or is given up
       let picturesBeingTaken = 0
@@ -149,22 +206,24 @@ async function watchPresses(
           height > 0
         )
       }
+      // A control's words, or its name where it shows none (the search button shows an icon)
       const wordsOf = (control: Element): string =>
-        control.textContent.trim().slice(0, 30)
+        control.textContent.trim().slice(0, 30) ||
+        (control.getAttribute('aria-label') ?? '')
       // The controls the window showed at the first look, with their words: each must keep its box while things move,
       // or have a control of the same words drawn in its stead (the part of the variant now on the stage takes the
       // place of the part of the one that left)
       const shownAtFirst = new Map<Element, string>()
       const lookAtControls = (
         isFirstLook: boolean,
-      ): { looks: number; missed: string[] } => {
-        const all = [...document.querySelectorAll(String(controls))]
-        let looks = 0
+      ): { shown: Element[]; missed: string[] } => {
+        const all = [...document.querySelectorAll(controls)]
+        const shown: Element[] = []
         const covered = all.flatMap((control) => {
           const { isShown, instead } = pressOn(control)
           // Only a control the window shows is looked at
           if (isShown) {
-            looks += 1
+            shown.push(control)
           }
           // The first look notes what the window shows: each must keep its box from then on
           if (isShown && isFirstLook) {
@@ -176,28 +235,49 @@ async function watchPresses(
         const gone = [...shownAtFirst].flatMap(([control, words]) =>
           hasBox(control) || drawnWords.has(words) ? [] : [`${words}: gone`],
         )
-        return { looks, missed: [...covered, ...gone] }
+        return { shown, missed: [...covered, ...gone] }
       }
-      const start = (): void => {
+      // The words of the controls a look found, by the part of the page each belongs to
+      const wordsByPart = (shown: Element[]): Record<string, string[]> => {
+        const byPart: Record<string, string[]> = {}
+        // Each control goes under the first part whose controls it is among
+        for (const control of shown) {
+          const part = String(
+            controlParts.find(([, selector]) => control.matches(selector))?.[0],
+          )
+          byPart[part] = [...(byPart[part] ?? []), wordsOf(control)]
+        }
+        return byPart
+      }
+      const begin = (): void => {
         const startMs = performance.now()
         let watchedSinceMs = startMs
         let isFirstLook = true
+        result.isStarted = true
         const look = (): void => {
           const nowMs = performance.now()
-          const { looks, missed } = lookAtControls(isFirstLook)
+          const { shown, missed } = lookAtControls(isFirstLook)
           isFirstLook = false
+          const moment = picturesBeingTaken > 0 ? 'picture' : 'look'
+          // The first look that counts notes the words of what the window shows, the proof of the watch's reach
+          if (moment === 'look' && !result.moments.includes('look')) {
+            result.shown = wordsByPart(shown)
+          }
+          // A run of looks of one kind is one moment, however many frames the runner drew for it
+          if (result.moments.at(-1) !== moment) {
+            result.moments.push(moment)
+          }
           // While the browser takes its picture no press reaches anything, and the watch's time begins anew
-          if (picturesBeingTaken > 0) {
+          if (moment === 'picture') {
             watchedSinceMs = nowMs
           } else {
-            result.looks += looks
             result.missed.push(
               ...missed.map(
                 (words) => `${words} at ${Math.round(nowMs - startMs)} ms`,
               ),
             )
           }
-          result.isOver = nowMs - watchedSinceMs >= Number(watchMs)
+          result.isOver = nowMs - watchedSinceMs >= watchMs
           // Every frame is looked at until the watch's time is up
           if (!result.isOver) {
             requestAnimationFrame(look)
@@ -206,19 +286,40 @@ async function watchPresses(
         look()
       }
       // The watch starts when the document gives the event the test names, or at once where it names none
-      if (event === undefined) {
-        start()
+      if (startAt === undefined) {
+        begin()
       } else {
-        document.addEventListener(String(event), start, { once: true })
+        document.addEventListener(startAt, begin, { once: true })
+      }
+      // A watch whose event has not come by the event it must come by never starts: it is over, having seen nothing
+      if (startBy !== undefined) {
+        document.addEventListener(
+          startBy,
+          () => {
+            result.isOver ||= !result.isStarted
+          },
+          { once: true },
+        )
       }
     },
-    [CONTROLS.join(', '), WATCH_MS, from] as const,
+    [Object.entries(CONTROLS), WATCH_MS, start?.at, start?.by] as const,
   )
   return async () => {
+    // Where no event is named that the start must come by, it must have come by now: a watch that has not started is
+    // over, having seen nothing, and the test's assertion says so at once rather than when the test runs out of time
+    if (start?.by === undefined) {
+      await page.evaluate(() => {
+        const watch = Reflect.get(window, 'watchedPresses')
+        watch.isOver ||= !watch.isStarted
+      })
+    }
     await page.waitForFunction(
       () => Reflect.get(window, 'watchedPresses').isOver === true,
     )
-    return page.evaluate(() => Reflect.get(window, 'watchedPresses'))
+    return page.evaluate(() => {
+      const { shown, moments, missed } = Reflect.get(window, 'watchedPresses')
+      return { shown, moments, missed }
+    })
   }
 }
 
@@ -260,17 +361,44 @@ test('while the stage moves to another variant, a press reaches every control of
   await arrived(page)
 
   // Act
-  const watched = await watchPresses(page)
+  const watched = await watchPresses(page, { at: 'click' })
   await page.evaluate(() => {
     document
       .querySelector<HTMLElement>('[data-variant-tab="drawer--push"]')
       ?.click()
   })
-  const { looks, missed } = await watched()
+  const watch = await watched()
 
   // Assert
-  expect(looks).toBeGreaterThan(50)
-  expect(missed).toEqual([])
+  expect(watch).toEqual({
+    // What the watch's first counted look found: the top bar, the names the page tree keeps stuck at its top, and the
+    // stage's tabs and tools. The page tree's rows are left out: each entry added to the area moves them
+    shown: expect.objectContaining({
+      topBar: [
+        'Design World',
+        'Decisions',
+        'Atlas',
+        'Variants',
+        'Systems',
+        'Galleries',
+        'Exhibitions',
+        'About',
+        'Search or describe a UI',
+        'GitHub',
+      ],
+      pageTreeGroups: ['Atlas', 'Components'],
+      stageTabs: [
+        'Overlay',
+        'Push',
+        'Inline',
+        'Secondary drawer on an edge ha',
+      ],
+      stageTools: ['Accessibility tree', 'Open in a new tab', 'All variants'],
+    }),
+    // The browser took its picture of the switch and the watch looked after it, however many frames either took
+    moments: ['picture', 'look'],
+    missed: [],
+  })
 })
 
 test('a control that goes from the page while the stage moves to another variant is a press missed, not a look that found nothing in its way', async ({
@@ -285,7 +413,7 @@ test('a control that goes from the page while the stage moves to another variant
   await arrived(page)
 
   // Act
-  const watched = await watchPresses(page)
+  const watched = await watchPresses(page, { at: 'click' })
   // The Inline tab goes as the stage switches, and stays away until the watch is over: a browser that draws slowly
   // (and draws nothing while it takes its picture of the stage) still has frames that count while it is away
   await page.evaluate(() => {
@@ -305,19 +433,80 @@ test('a control that goes from the page while the stage moves to another variant
   ]).toEqual(['Inline: gone'])
 })
 
-// The three changes of page a reader makes: into an entry, out of it, and from one to another
-for (const { from, press } of [
+// The three changes of page a reader makes: into an entry, out of it, and from one to another, each with what the next
+// page's window shows at the watch's first counted look. Named are the controls that no entry added to the area moves:
+// the top bar, the names the page tree keeps stuck at its top, and an entry's stage (its tabs change with its own
+// variants only). The page tree's rows and the area index's rows are left out: each new entry moves them
+for (const { from, press, shows } of [
   {
     from: '/atlas/components',
     press: 'main a[href="/atlas/components/drawer"]',
+    shows: {
+      topBar: [
+        'Design World',
+        'Decisions',
+        'Atlas',
+        'Variants',
+        'Systems',
+        'Galleries',
+        'Exhibitions',
+        'About',
+        'Search or describe a UI',
+        'GitHub',
+      ],
+      pageTreeGroups: ['Atlas', 'Components'],
+      stageTabs: [
+        'Overlay',
+        'Push',
+        'Inline',
+        'Secondary drawer on an edge ha',
+      ],
+      stageTools: ['Accessibility tree', 'Open in a new tab', 'All variants'],
+    },
   },
   {
     from: '/atlas/components/drawer',
     press: '[data-blume-nav-tree] a[href="/atlas/components"]',
+    shows: {
+      topBar: [
+        'Design World',
+        'Decisions',
+        'Atlas',
+        'Variants',
+        'Systems',
+        'Galleries',
+        'Exhibitions',
+        'About',
+        'Search or describe a UI',
+        'GitHub',
+      ],
+      pageTreeGroups: ['Decisions', 'Atlas', 'Components'],
+    },
   },
   {
     from: '/atlas/components/drawer',
     press: '.entry-near a[href="/atlas/components/modal"]',
+    shows: {
+      topBar: [
+        'Design World',
+        'Decisions',
+        'Atlas',
+        'Variants',
+        'Systems',
+        'Galleries',
+        'Exhibitions',
+        'About',
+        'Search or describe a UI',
+        'GitHub',
+      ],
+      pageTreeGroups: ['Atlas', 'Components'],
+      stageTabs: [
+        'Confirmation',
+        'Frosted dialog with an email f',
+        'Suggestion card with yes and n',
+      ],
+      stageTools: ['Accessibility tree', 'Open in a new tab', 'All variants'],
+    },
   },
 ]) {
   test(`from the moment the next page is there, a press reaches every control of it (from ${from}, by ${press})`, async ({
@@ -328,15 +517,83 @@ for (const { from, press } of [
     await arrived(page)
 
     // Act
-    const watched = await watchPresses(page, 'astro:after-swap')
+    const watched = await watchPresses(page, {
+      at: 'astro:after-swap',
+      by: 'astro:page-load',
+    })
     await page.locator(press).locator('visible=true').first().click()
-    const { looks, missed } = await watched()
+    const watch = await watched()
 
     // Assert
-    expect(looks).toBeGreaterThan(50)
-    expect(missed).toEqual([])
+    expect(watch).toEqual({
+      shown: expect.objectContaining(shows),
+      // The browser took its picture of the next page and the watch looked after it, however many frames either took
+      moments: ['picture', 'look'],
+      missed: [],
+    })
   })
 }
+
+test('a watch whose event never comes saw nothing, and says so once the next page has loaded, not when the test runs out of time', async ({
+  page,
+}) => {
+  // Arrange
+  await page.goto('/atlas/components/drawer')
+  await arrived(page)
+
+  // Act
+  // The router gives no event of this name: the watch has nothing to start at
+  const watched = await watchPresses(page, {
+    at: 'astro:never-given',
+    by: 'astro:page-load',
+  })
+  await page
+    .locator('[data-blume-nav-tree] a[href="/atlas/components"]')
+    .locator('visible=true')
+    .first()
+    .click()
+  const watch = await watched()
+
+  // Assert
+  expect(watch).toEqual({ shown: {}, moments: [], missed: [] })
+})
+
+test('a watch whose window shows no control found no words, though it looked', async ({
+  page,
+}) => {
+  // Arrange
+  await page.goto('/atlas/components/drawer')
+  await arrived(page)
+  // The next page is hidden as it comes, before the watch's first look (a listener of the same event that came first)
+  await page.evaluate(() => {
+    document.addEventListener(
+      'astro:after-swap',
+      () => {
+        document.body.style.setProperty('display', 'none')
+      },
+      { once: true },
+    )
+  })
+
+  // Act
+  const watched = await watchPresses(page, {
+    at: 'astro:after-swap',
+    by: 'astro:page-load',
+  })
+  await page
+    .locator('[data-blume-nav-tree] a[href="/atlas/components"]')
+    .locator('visible=true')
+    .first()
+    .click()
+  const watch = await watched()
+
+  // Assert
+  expect(watch).toEqual({
+    shown: {},
+    moments: ['picture', 'look'],
+    missed: [],
+  })
+})
 
 test.describe('on a device with a touch screen', () => {
   // Each engine's own touch emulation, the same in all three: the screen is the one pointer, coarse, as a tablet's,
