@@ -7,6 +7,15 @@
 /** The column the specimen stands in. */
 export const PAGE_CLASS = 'flex flex-col gap-5 px-4 py-5 md:px-6'
 
+/**
+ * The status panel: the shared panel's look, with the room of its longest sentence. Below 48rem the first sentence and
+ * the one Add writes take three lines, 98px, two more than the shared panel's 96px hold, so a press that wrote a
+ * shorter one moved the controls under it 2px (#657); with less motion asked for, the first sentence takes 138px below
+ * 30rem.
+ */
+export const STATUS_PANEL_ROOM_CLASS =
+  'min-h-[6.125rem] rounded-lg border border-white/10 bg-neutral-900 px-3 py-2 motion-reduce:max-[30rem]:min-h-[8.625rem] md:min-h-24'
+
 /** A panel that holds the stage, the timeline or the values. */
 export const PANEL_CLASS =
   'flex flex-col gap-3 rounded-xl border border-white/10 bg-neutral-900/60 p-3 sm:p-4'

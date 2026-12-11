@@ -12,6 +12,7 @@ import {
   PANEL_TITLE_CLASS,
   READOUT_CLASS,
   REDUCED_NOTE_CLASS,
+  STATUS_PANEL_ROOM_CLASS,
 } from './class-names.ts'
 import {
   DURATION_MS,
@@ -73,6 +74,7 @@ export default function KeyframeTimeline(): ReactElement {
         <EffectStatus
           detail={`Playhead ${String(Math.round(state.playheadMs))} ms of ${String(DURATION_MS)}`}
           message={words.message}
+          panelClassName={STATUS_PANEL_ROOM_CLASS}
           phaseName={PHASE_NAMES[phaseOf(state, isMotionReduced)]}
         />
         <section aria-label="Animation" className={PANEL_CLASS}>
