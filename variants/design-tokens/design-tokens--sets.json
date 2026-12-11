@@ -10,5 +10,10 @@
   "movesByItself": false,
   "stillState": "closed",
   "specimen": "design-tokens/sets.html",
-  "position": 1
+  "position": 1,
+  "areaCrop": {
+    "x": 190,
+    "y": 316,
+    "width": 384
+  }
 }
