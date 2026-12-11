@@ -76,7 +76,7 @@ export default function GroupedSidebar(): ReactElement {
       <AppScreen
         hasRail={false}
         start={
-          <div className={SIDEBAR_SLOT_CLASS}>
+          <div className={`${SIDEBAR_SLOT_CLASS} [--top-height:3rem]`}>
             <nav
               aria-label="Workspace"
               className={`${state.isSidebarOpen ? 'flex' : 'hidden'} ${SIDEBAR_PLACE_CLASS} ${SIDEBAR_CLASS}`}
@@ -98,25 +98,30 @@ export default function GroupedSidebar(): ReactElement {
             </nav>
           </div>
         }
+        top={
+          // The strip stands across the whole screen, above the sidebar's column, so that hiding or showing the sidebar
+          // moves nothing in it: in the main area the toggle and the breadcrumb went 256px to the side, off the pointer
+          // (#657)
+          <header className={STRIP_CLASS}>
+            <button
+              aria-controls="workspace-sidebar"
+              aria-expanded={state.isSidebarOpen}
+              aria-label={state.isSidebarOpen ? 'Hide sidebar' : 'Show sidebar'}
+              className={TOGGLE_CLASS}
+              data-specimen-start=""
+              onClick={() => {
+                dispatch({ type: 'toggle-sidebar' })
+              }}
+              ref={toggleRef}
+              type="button"
+            >
+              <ScreenIcon className="size-5" name="sidebar" />
+            </button>
+            <span aria-hidden="true" className="mx-1 h-5 w-px bg-white/15" />
+            <Breadcrumb currentId={state.currentId} dispatch={dispatch} />
+          </header>
+        }
       >
-        <header className={STRIP_CLASS}>
-          <button
-            aria-controls="workspace-sidebar"
-            aria-expanded={state.isSidebarOpen}
-            aria-label={state.isSidebarOpen ? 'Hide sidebar' : 'Show sidebar'}
-            className={TOGGLE_CLASS}
-            data-specimen-start=""
-            onClick={() => {
-              dispatch({ type: 'toggle-sidebar' })
-            }}
-            ref={toggleRef}
-            type="button"
-          >
-            <ScreenIcon className="size-5" name="sidebar" />
-          </button>
-          <span aria-hidden="true" className="mx-1 h-5 w-px bg-white/15" />
-          <Breadcrumb currentId={state.currentId} dispatch={dispatch} />
-        </header>
         <div className="flex flex-col gap-4 p-4">
           <div>
             <h1 className="text-xl font-semibold text-white">
