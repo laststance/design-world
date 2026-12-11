@@ -136,7 +136,13 @@
         browser's picker.
       </p>
       <label class="lab" for="dp-rest">Due date</label>
-      <div class="dt"><input id="dp-rest" type="date" /></div>
+      <div class="dt">
+        <input id="dp-rest" type="date" required /><span
+          class="hint"
+          aria-hidden="true"
+          >Choose a date</span
+        >
+      </div>
     </section>
     <section class="cell">
       <h2 class="state">Error</h2>
@@ -467,6 +473,36 @@
   }
   .sp .dt input:focus-visible {
     outline: none;
+  }
+  /* The field's own text, in the two engines that draw it as ::-webkit-datetime-edit: in the middle of the box's height,
+     where WebKit set it at the top, and hidden while the field is empty and the keyboard is not in it, where WebKit drew
+     today's date in grey as if it were chosen (#782). The field is required, so that :invalid says it is empty. */
+  .sp .dt input::-webkit-datetime-edit {
+    display: inline-flex;
+    height: 100%;
+    align-items: center;
+  }
+  .sp .dt input:invalid:not(:focus)::-webkit-datetime-edit {
+    opacity: 0;
+  }
+  /* The hint stands where the field's text stands, in the grey of a placeholder; the third engine draws its own hint of
+     the date's form and never shows this one */
+  .sp .dt {
+    position: relative;
+  }
+  .sp .dt .hint {
+    position: absolute;
+    inset-block: 0;
+    left: 12px;
+    display: none;
+    align-items: center;
+    color: #b3b3b3;
+    pointer-events: none;
+  }
+  @supports selector(::-webkit-datetime-edit) {
+    .sp .dt input:invalid:not(:focus) + .hint {
+      display: flex;
+    }
   }
   @media (hover: hover) {
     .sp .dt:hover {
