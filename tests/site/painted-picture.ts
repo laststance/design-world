@@ -85,24 +85,24 @@ export async function meanLuminanceOfPng(
 }
 
 /**
- * Takes a picture of a band of the window as the browser paints it and lists, for each line of the screen's own pixels
- * from the top, the colours the line holds, each once.
+ * Takes a picture of a region of the window as the browser paints it and reads its pixels back.
  *
  * {@link paintedPictureOf} cuts its picture at the element's box and scales it to one pixel to each CSS px. A box that
  * ends part way down a CSS px is then misread: WebKit cuts the box's last line away, and on a screen of two pixels to
  * each CSS px (the Desktop Safari project) the scaling blends a 1px line that straddles two CSS px with its neighbours,
  * though the page paints it whole on the screen's own pixels. A spec that judges the lowest line an element paints takes
- * a band that reaches past the box, in whole CSS px, and reads it at the screen's own pixels instead.
+ * a region that reaches past the box, in whole CSS px, and reads it at the screen's own pixels instead.
  *
- * The page reads the lines and sends back their colours alone. A picture's every pixel sent back grows with the band's
- * width times the screen's pixels to a CSS px squared: a row of the Decisions index at 1280 px on an iPhone's screen of
- * three was 1.6 million pixels, and WebKit spent 27.7 s sending them, past the test's 30 s (#792).
+ * The page reads the pixels and sends back, for each line of the screen's pixels from the top, the colours the line
+ * holds, each once. Every pixel sent back grew with the region's width times the screen's pixels to a CSS px squared: a
+ * row of the Decisions index at 1280 px on an iPhone's screen of three was 1.6 million pixels, and WebKit spent 27.7 s
+ * sending them, past the test's 30 s (#792).
  *
  * `tests/site/decisions-index.spec.ts` calls it for the foot of a lit row's ring.
  *
- * @param page - The page, with the band in its window.
- * @param clip - The band in CSS px from the window's top left corner, in whole pixels.
- * @returns For each line of the screen's pixels in the band (three to a CSS px on a screen of three), its colours, each
+ * @param page - The page, with the region in its window.
+ * @param clip - The region in CSS px from the window's top left corner, in whole pixels.
+ * @returns For each line of the screen's pixels in the region (three to a CSS px on a screen of three), its colours, each
  * once, in the order the line first holds them.
  * @throws When the page cannot decode the picture or has no canvas to read it with.
  *
