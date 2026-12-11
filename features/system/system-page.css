@@ -229,7 +229,10 @@
   border-bottom: 1px solid var(--line);
 }
 
-.system-page[data-system-page] .system-atlas a {
+/* A name with no entry stands as plain text of the same size as the links, so that it reads as a name and not as a
+   target (#809). */
+.system-page[data-system-page] .system-atlas a,
+[data-system-page] .system-atlas-name {
   font-size: var(--type-lead);
   font-weight: 500;
   line-height: 1.4;

@@ -1516,10 +1516,10 @@
       "entry": "product-listing-page",
       "language": "en",
       "address": "/atlas/pages/product-listing-page",
-      "rank": 1,
+      "rank": 2,
       "top3": [
-        "/atlas/pages/product-listing-page",
         "/atlas/layout/dashboard-grid",
+        "/atlas/pages/product-listing-page",
         "/atlas/pages/product-page"
       ],
       "hit": true

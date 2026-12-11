@@ -8,11 +8,14 @@ import {
 } from '../../lib/catalog.ts'
 import type { Catalog, Entry, NearEntry } from '../../lib/catalog.ts'
 import { countWords } from '../../lib/count-words.ts'
+import type { InventoryRow } from '../../lib/inventory.ts'
 import type { Source } from '../../lib/schemas.ts'
 import {
   pageTitleStyles,
   sharedTitleName,
 } from '../../lib/shared-transitions.ts'
+import { entrySystemNamesOf } from '../system/system-atlas.ts'
+import type { EntrySystemName } from '../system/system-atlas.ts'
 
 import { reportProblemAddress } from './report-problem.ts'
 import {
@@ -80,6 +83,11 @@ interface EntryPageView {
    * when the entry has none.
    */
   readonly nameFacts: readonly NameFact[]
+  /**
+   * What each design system calls the thing, each name with the system's own page for it, under "In design systems";
+   * empty when no system the site introduces has a name for it (#480).
+   */
+  readonly systemNames: readonly EntrySystemName[]
   readonly nearEntries: readonly NearEntry[]
   /** The first screen: the stage, and with it what the entry is used for and all of its checks. */
   readonly firstScreen: FirstScreenView
@@ -106,12 +114,13 @@ interface EntryPageView {
  * @param catalog - The catalog.
  * @param pageAddress - The address of the page being rendered.
  * @param siteUrl - The site's base address, or nothing while no domain is chosen.
+ * @param rows - The rows of the inventory, which hold the design systems' names for the thing.
  * @returns The page's view.
  * @throws When no entry's page is at `pageAddress`: `<EntryPage />` was put on a page that is no entry.
  *
  * @example
  * ```ts
- * entryPageView(catalog, '/atlas/components/drawer', null).nameFacts
+ * entryPageView(catalog, '/atlas/components/drawer', null, readInventory().rows).nameFacts
  * // => [{ label: 'Also called', names: ['side panel', 'slide-over', 'side sheet'] }]
  * ```
  */
@@ -119,6 +128,7 @@ export function entryPageView(
   catalog: Catalog,
   pageAddress: string,
   siteUrl: string | null,
+  rows: readonly InventoryRow[],
 ): EntryPageView {
   const entry = entryAtAddress(catalog, pageAddress)
   // EntryPage belongs on an entry's page only
@@ -150,6 +160,7 @@ export function entryPageView(
   return {
     entry,
     nameFacts: entryNameFacts(entry),
+    systemNames: entrySystemNamesOf(catalog, rows, entry),
     nearEntries: nearEntries(catalog, entry),
     firstScreen,
     firstScreenStyles: firstScreenStyles(firstScreen),

@@ -284,10 +284,14 @@ test('on a phone a label stands twice as far from the pair above as from its own
   await context.close()
 
   // Assert
-  // Two pairs on the Drawer page: the gap above the second label is at least twice the gap inside a pair
-  expect(gaps.within).toHaveLength(2)
-  expect(gaps.between).toHaveLength(1)
-  expect(gaps.between[0]).toBeGreaterThanOrEqual(2 * Math.max(...gaps.within))
+  // Three pairs on the Drawer page (Also called, In design systems, Not the same as): the gap above each later label is
+  // at least twice the gap inside a pair
+  expect(gaps.within).toHaveLength(3)
+  expect(gaps.between).toHaveLength(2)
+  // Each gap between two pairs is held to the rule
+  for (const between of gaps.between) {
+    expect(between).toBeGreaterThanOrEqual(2 * Math.max(...gaps.within))
+  }
 })
 
 test('no line of running text is over 75 characters at 1280: the definition, Used for, the Variants rows and the Read rows of the Drawer page', async ({

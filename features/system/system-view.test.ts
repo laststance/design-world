@@ -215,10 +215,9 @@ test('a system page names the Atlas entry the system has a name for, with the na
   // Assert
   expect(view.atlasNames).toEqual([
     {
-      entryId: 'drawer',
       entryTitle: 'Drawer',
       address: '/atlas/components/drawer',
-      calledBy: 'Side sheets',
+      line: 'Material Design calls it "Side sheets".',
     },
   ])
   expect(view.atlasCount).toBe('1 entry')

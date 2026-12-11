@@ -398,7 +398,7 @@ test('every live entry of the Atlas is named by a row: its title or one of its o
   // Act
   const entriesNamedByARow = new Set(
     inventory.rows.flatMap((row) =>
-      destinationsOf(catalog, row).map((entry) => entry.id),
+      entriesCalled(catalog, namesOf(row)).map((entry) => entry.id),
     ),
   )
   const entriesNoRowNames = entries.filter(
@@ -467,7 +467,7 @@ test('the inventory holds this many rows of each of the goal’s thirteen kinds 
   })
 })
 
-test('the inventory holds 573 rows that have a destination in the Atlas, 14 of them with more than one entry', () => {
+test('the inventory holds 568 rows that have a destination in the Atlas, and no row leads to two entries (#738, #809)', () => {
   // Arrange
   const catalog = catalogOnce()
   const inventory = readInventory()
@@ -476,8 +476,8 @@ test('the inventory holds 573 rows that have a destination in the Atlas, 14 of t
   const destinations = inventory.rows.map((row) => destinationsOf(catalog, row))
 
   // Assert
-  expect(destinations.filter((entries) => entries.length > 0)).toHaveLength(573)
-  expect(destinations.filter((entries) => entries.length > 1)).toHaveLength(14)
+  expect(destinations.filter((entries) => entries.length > 0)).toHaveLength(568)
+  expect(destinations.filter((entries) => entries.length > 1)).toEqual([])
 })
 
 test('this many rows are held by one source, by two, and so on up to twelve', () => {
@@ -910,7 +910,7 @@ test("the names of the owner's captures and trials are rows: the file says so, a
   ])
   const entriesNamedByARow = new Set(
     inventory.rows.flatMap((row) =>
-      destinationsOf(catalog, row).map((entry) => entry.id),
+      entriesCalled(catalog, namesOf(row)).map((entry) => entry.id),
     ),
   )
   const entriesNoRowNames = [...entriesOfCapturesAndTrials].filter(
@@ -1023,6 +1023,93 @@ test('a row whose names no entry carries leads nowhere', () => {
   const destinations = destinationsOf(catalog, row)
 
   // Assert
+  expect(destinations).toEqual([])
+})
+
+test('a CSS property written like a word leads to no entry of another kind: white-space, text-box, rule and cursor lead nowhere, while box-shadow, font-size, line-height and mix-blend-mode keep their entries (#738)', () => {
+  // Arrange
+  const catalog = catalogOnce()
+  const inventory = readInventory()
+  const destinationOfRow = (name: string): string[] => {
+    const row = inventory.rows.find((candidate) => candidate.name === name)
+    return row === undefined
+      ? ['no row']
+      : destinationsOf(catalog, row).map((entry) => entry.id)
+  }
+
+  // Act
+  const otherKinds = {
+    'white-space': destinationOfRow('white-space'),
+    'text-box': destinationOfRow('text-box'),
+    rule: destinationOfRow('rule'),
+    cursor: destinationOfRow('cursor'),
+  }
+  const ownKinds = {
+    'box-shadow': destinationOfRow('box-shadow'),
+    'font-size': destinationOfRow('font-size'),
+    'line-height': destinationOfRow('line-height'),
+    'mix-blend-mode': destinationOfRow('mix-blend-mode'),
+  }
+
+  // Assert
+  expect(otherKinds).toEqual({
+    'white-space': [],
+    'text-box': [],
+    rule: [],
+    cursor: [],
+  })
+  expect(ownKinds).toEqual({
+    'box-shadow': ['box-shadow'],
+    'font-size': ['font-size'],
+    'line-height': ['line-height'],
+    'mix-blend-mode': ['blend-mode'],
+  })
+})
+
+test('a row whose spellings two entries carry leads to the one its own name names: Divider to Divider and not to Rule, Segmented Control to Segmented control and not to Toggle group (#809)', () => {
+  // Arrange
+  const catalog = catalogOnce()
+  const inventory = readInventory()
+  const destinationOfRow = (name: string): string[] => {
+    const row = inventory.rows.find((candidate) => candidate.name === name)
+    return row === undefined
+      ? ['no row']
+      : destinationsOf(catalog, row).map((entry) => entry.id)
+  }
+
+  // Act
+  const destinations = {
+    Divider: destinationOfRow('Divider'),
+    'Segmented Control': destinationOfRow('Segmented Control'),
+    'Scroll View': destinationOfRow('Scroll View'),
+    Accordion: destinationOfRow('Accordion'),
+  }
+
+  // Assert
+  expect(destinations).toEqual({
+    Divider: ['divider'],
+    'Segmented Control': ['segmented-control'],
+    'Scroll View': ['scroll-view'],
+    Accordion: ['accordion'],
+  })
+})
+
+test("a row whose names two entries carry, neither as its title nor as the row's own name, leads to neither: the names cannot tell the thing", () => {
+  // Arrange
+  const catalog = catalogOnce()
+  const row: InventoryRow = {
+    name: 'Wheel of numbers',
+    category: 'animation',
+    spellings: ['Rolling digits', 'Animated counter'],
+    sources: [{ source: 'vocab-design', url: 'https://vocab.design/' }],
+  }
+
+  // Act
+  const named = entriesCalled(catalog, namesOf(row)).map((entry) => entry.id)
+  const destinations = destinationsOf(catalog, row)
+
+  // Assert
+  expect(named).toEqual(['count-up', 'odometer'])
   expect(destinations).toEqual([])
 })
 

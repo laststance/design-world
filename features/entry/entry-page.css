@@ -168,6 +168,49 @@
   color: var(--fg-2);
 }
 
+/* What each design system calls the thing (#480): a row for each name, the system in the second grey at the size of a
+   label and the name as the system writes it, which leads to that system's own page. Small and plain beside the other
+   names, one line a row at every width: the systems stand in a column of their own, wide as the longest, and the name's
+   link is stretched over the row, so the row is the target. */
+[data-entry-page] .entry-systems {
+  display: grid;
+  grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
+  border-top: 1px solid var(--line);
+}
+
+[data-entry-page] .entry-systems li {
+  position: relative;
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-16);
+  padding: var(--space-10) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+[data-entry-page] .entry-system {
+  color: var(--fg-2);
+  font-size: var(--type-ui);
+}
+
+.entry-page[data-entry-page] .entry-systems a {
+  font-weight: 500;
+}
+
+.entry-page[data-entry-page] .entry-systems a::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+/* The system's name brightens with its row's link under a pointer; a tap leaves nothing lit ("Feedback" in DESIGN.md) */
+@media (hover: hover) {
+  .entry-page[data-entry-page] .entry-systems li:has(a:hover) .entry-system {
+    color: var(--fg);
+  }
+}
+
 /* The page's actions: Blume's own copy-as-Markdown button, named "Copy page", as a dark grey pill, and a link to
    report a problem. Blume's "Scroll to top" stays out: a wide page has no rail for it. */
 [data-entry-page] .entry-actions {

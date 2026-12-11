@@ -14,7 +14,12 @@ import { markdownLink } from '../../lib/markdown.ts'
 import { siteUrlFrom } from '../../lib/site.ts'
 import { NOTHING_PUBLISHED } from '../indexes/index-lists.ts'
 
-import { atlasNamesOf } from './system-atlas.ts'
+import {
+  atlasNamesOf,
+  calledByLine,
+  namesWithNoEntryOf,
+  noEntryLine,
+} from './system-atlas.ts'
 import {
   LIBRARY_SCREENS_HEADING,
   LIBRARY_THEMING_HEADING,
@@ -84,8 +89,8 @@ function librarySectionBlocks(
 
 /**
  * Writes a system as Markdown for the page's copy: what it is and whom it serves, its principles and tokens, the library
- * that builds it in code where it has one, the Atlas entries it has a name for, and the sources with what to look for in
- * each.
+ * that builds it in code where it has one, the Atlas entries it has a name for with the names it gives things the Atlas
+ * has no entry for, and the sources with what to look for in each.
  *
  * {@link systemPageMarkdown} calls it while Blume writes a system's Markdown copy; tests call it with plain catalogs.
  *
@@ -114,15 +119,25 @@ export function systemMarkdown(
   )
   const atlasItems = atlasNamesOf(catalog, rows, system).map(
     ({ entryTitle, address, calledBy }) =>
-      `- ${markdownLink(entryTitle, absoluteAddress(address, siteUrl))}: ${system.title} calls it "${calledBy}".`,
+      `- ${markdownLink(entryTitle, absoluteAddress(address, siteUrl))}: ${calledByLine(system.title, calledBy)}`,
+  )
+  const noEntryItems = namesWithNoEntryOf(catalog, rows, system).map(
+    ({ name, shows }) => `- ${name}: ${noEntryLine(shows)}`,
   )
   const library = librarySectionOf(catalog, system)
   // The library's own pages are written in its section; Read keeps the rest, as the page does
   const sourceItems = system.read
     .filter((source) => library === null || !library.pages.includes(source))
     .map(sourceItem)
+  // The names with no entry follow the entries under their own heading, as the page shows them
+  const noEntrySection =
+    noEntryItems.length > 0
+      ? ['### No entry in the Atlas', noEntryItems.join('\n')]
+      : []
   const atlasSection =
-    atlasItems.length > 0 ? ['## Atlas', atlasItems.join('\n')] : []
+    atlasItems.length > 0
+      ? ['## Atlas', atlasItems.join('\n'), ...noEntrySection]
+      : []
   // A system whose page could not source something says so, as the page does
   const limitsLine =
     system.limits === undefined ? [] : [`Not sourced: ${system.limits}`]
