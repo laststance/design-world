@@ -761,6 +761,60 @@ for (const width of [PHONE.width, 1280] as const) {
   })
 }
 
+/**
+ * Gives each pill of a page's section track the focus in turn, as Tab does, and lists the pills that stand under a fade
+ * drawn at an edge of the track in the frame the browser draws next, where a reader sees the focus: WebKit ties a fade to
+ * the track's scroll only as it draws, so a read in the task of the focus's own scroll met the end fade of the place the
+ * track had (#774: "Read" under a fade at full opacity, one frame before it was gone).
+ *
+ * @param page - The page, its track's fades in place.
+ * @returns A line for each pill that stands under a drawn fade, with its words; none when every pill stands clear.
+ */
+async function pillsUnderTheFades(page: Page): Promise<string[]> {
+  const track = page.locator('.section-track')
+  const pills = track.locator('a.pill')
+  const count = await pills.count()
+  const clipped: string[] = []
+  // Focus every pill in order as keyboard Tab navigation does and verify each pill sits clear of any active 56px edge fade
+  for (let index = 0; index < count; index += 1) {
+    await pills.nth(index).focus()
+    const check = await track.evaluate(async (element, pillIndex) => {
+      // The frame the browser draws once the focus has moved, and the one after it
+      await new Promise<void>((resolve) => {
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            resolve()
+          })
+        })
+      })
+      const target = element.querySelectorAll('a.pill')[pillIndex]
+      // Every pill index in range exists
+      if (!target) {
+        return null
+      }
+      const trackBox = element.getBoundingClientRect()
+      const innerLeft = trackBox.left + element.clientLeft
+      const innerRight = innerLeft + element.clientWidth
+      const pillBox = target.getBoundingClientRect()
+      // A fade that is drawn at an edge, however little of it, is one a pill must clear
+      const isFadeDrawn = (side: '::before' | '::after'): boolean =>
+        getComputedStyle(element, side).opacity !== '0'
+      const clearLeft = innerLeft + (isFadeDrawn('::before') ? 56 : 0)
+      const clearRight = innerRight - (isFadeDrawn('::after') ? 56 : 0)
+      return {
+        label: target.textContent.trim(),
+        clipsStart: pillBox.left < clearLeft - 1,
+        clipsEnd: pillBox.right > clearRight + 1,
+      }
+    }, index)
+    // Record any pill still sitting under an active edge fade
+    if (!check || check.clipsStart || check.clipsEnd) {
+      clipped.push(JSON.stringify(check))
+    }
+  }
+  return clipped
+}
+
 test('a scrolling section track covers its inner borders with edge fades and scrolls keyboard-focused pills clear of those fades', async ({
   browser,
 }) => {
@@ -788,38 +842,7 @@ test('a scrolling section track covers its inner borders with edge fades and scr
       trackWidth: Math.round(box.width),
     }
   })
-  const pills = track.locator('a.pill')
-  const count = await pills.count()
-  const clipped: string[] = []
-  // Focus every pill in order as keyboard Tab navigation does and verify each pill sits clear of any active 56px edge fade
-  for (let index = 0; index < count; index += 1) {
-    await pills.nth(index).focus()
-    const check = await track.evaluate((element, pillIndex) => {
-      const target = element.querySelectorAll('a.pill')[pillIndex]
-      // Every pill index in range exists
-      if (!target) {
-        return null
-      }
-      const trackBox = element.getBoundingClientRect()
-      const innerLeft = trackBox.left + element.clientLeft
-      const innerRight = innerLeft + element.clientWidth
-      const pillBox = target.getBoundingClientRect()
-      // A fade that is drawn at an edge, however little of it, is one a pill must clear
-      const isFadeDrawn = (side: '::before' | '::after'): boolean =>
-        getComputedStyle(element, side).opacity !== '0'
-      const clearLeft = innerLeft + (isFadeDrawn('::before') ? 56 : 0)
-      const clearRight = innerRight - (isFadeDrawn('::after') ? 56 : 0)
-      return {
-        label: target.textContent.trim(),
-        clipsStart: pillBox.left < clearLeft - 1,
-        clipsEnd: pillBox.right > clearRight + 1,
-      }
-    }, index)
-    // Record any pill still sitting under an active edge fade
-    if (!check || check.clipsStart || check.clipsEnd) {
-      clipped.push(JSON.stringify(check))
-    }
-  }
+  const clipped = await pillsUnderTheFades(page)
   await page.context().close()
 
   // Assert
@@ -828,6 +851,42 @@ test('a scrolling section track covers its inner borders with edge fades and scr
   expect(fadeCoverage.beforeLeft).toBe(0)
   expect(fadeCoverage.afterRight).toBe(0)
   expect(clipped).toEqual([])
+})
+
+// protects=the test above sees a pill that the keyboard leaves under a fade; fails_when=a track that neither scrolls a
+// focused pill clear (no `installSectionTracks`, no `scroll-padding-inline`) reads as clear; no_claim=the fades' own place
+test('a section track built wrong, which scrolls no focused pill clear of its fades, leaves a pill the keyboard reaches under a fade', async ({
+  browser,
+}) => {
+  // Arrange
+  const page = await pageAt(browser, PHONE.width)
+  // The site's script never hears the focus move, and the track keeps no room before its edges
+  await page.addInitScript(() => {
+    window.addEventListener(
+      'focusin',
+      (event) => {
+        event.stopPropagation()
+      },
+      { capture: true },
+    )
+  })
+  await page.goto('/exhibitions/easing-twelve-curves')
+  await page.addStyleTag({
+    content: '.section-track { scroll-padding-inline: 0 !important; }',
+  })
+  const track = page.locator('.section-track')
+  await expect
+    .poll(async () =>
+      track.evaluate((element) => getComputedStyle(element, '::after').opacity),
+    )
+    .toBe('1')
+
+  // Act
+  const clipped = await pillsUnderTheFades(page)
+  await page.context().close()
+
+  // Assert
+  expect(clipped).not.toEqual([])
 })
 
 test('inline code stays attached to trailing punctuation on For agents and Changelog, and entry prose keeps CSS names and figure units whole', async ({
