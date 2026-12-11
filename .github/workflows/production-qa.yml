@@ -5,19 +5,22 @@ name: Production QA
 #
 # Vercel reports each deployment as a status of its commit, as the Live workflow reads it. Once the production
 # deployment of a commit of main is done, open the pages that the merge changed and a fixed sample of every kind of page
-# (the plan job) in Chromium, Firefox and WebKit at 390, 768 and 1280 px, and fail on an answer that is not 200, an axe
-# violation, horizontal overflow or a console error. That ends in minutes however many entries the site has. The whole
-# sitemap, with every specimen page, is opened once a day (after the daily rebuild) and when the workflow is started by
-# hand; `pnpm qa:production` does the same on a machine, before a version. The last job tells the pull request that came
-# in with the commit what was found, and labels it for its visual review (the second half) when the merge changed what a
-# page shows.
+# (the plan job) in Chromium alone, in a phone's window (390 px, touch) and a laptop's (1280 px, mouse), and fail on an
+# answer that is not 200, horizontal overflow or a console error: what only the deployed site can tell. How a page draws
+# in each engine at each width is the commit's HTML and CSS, which E2E reads on the runner before the merge, at no
+# request to Vercel, which bills each one (#794). The whole sitemap, with every specimen page, is opened in Chromium,
+# Firefox and WebKit at 390, 768 (touch and mouse) and 1280 px once a week (after Sunday's rebuild) and when the
+# workflow is started by hand; `pnpm qa:production` does the same on a machine, before a version. The plan job hands
+# the page jobs the engines of its scope (QA_SCOPE_BROWSERS of scripts/production-qa.ts). The last job tells the pull
+# request that came in with the commit what was found, and labels it for its visual review (the second half) when the
+# merge changed what a page shows.
 #
 # A status runs this file as it stands on the default branch, with that branch's latest commit as GITHUB_SHA: the jobs
 # check out the commit the status is of (github.event.sha), so that the pages they open are that commit's.
 on:
   status:
   schedule:
-    - cron: '47 22 * * *'
+    - cron: '47 22 * * 0'
   workflow_dispatch:
 
 permissions:
@@ -37,6 +40,9 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
+    # The engines of the plan's scope, as JSON: the page jobs' matrix
+    outputs:
+      engines: ${{ steps.plan.outputs.engines }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -48,6 +54,7 @@ jobs:
 
       # A deploy gets the pages the merge changed and the fixed sample; a schedule and a start by hand get the whole sitemap.
       - name: Plan the pages
+        id: plan
         env:
           GH_TOKEN: ${{ github.token }}
         run: pnpm qa:plan --scope ${{ github.event_name == 'status' && 'changed' || 'full' }} ${{ github.event.sha && format('--commit {0}', github.event.sha) || '' }}
@@ -65,12 +72,12 @@ jobs:
     if: ${{ !cancelled() && needs.plan.result == 'success' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
-    # An engine and a share of the addresses each, so that the run takes the time of the slowest share. A failing share
-    # does not stop the others.
+    # An engine of the plan's scope and a share of the addresses each, so that the run takes the time of the slowest
+    # share. A failing share does not stop the others.
     strategy:
       fail-fast: false
       matrix:
-        engine: [chromium, firefox, webkit]
+        engine: ${{ fromJSON(needs.plan.outputs.engines) }}
         shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -113,7 +120,8 @@ jobs:
           path: .qa-production
 
       # Waits up to ten minutes for the deployed site to hold every page of the commit (a status can come a moment
-      # before the host serves the new build), then opens this share of the planned addresses at three widths.
+      # before the host serves the new build), then opens this share of the planned addresses in the windows of the
+      # plan's scope.
       - name: Open the pages of the deployed site
         run: pnpm qa:production --engine ${{ matrix.engine }} --shard ${{ matrix.shard }}/4 ${{ github.event.sha && format('--commit {0}', github.event.sha) || '' }} --plan .qa-production/plan.json --concurrency 4 --wait-minutes 10 --out .qa-production/${{ matrix.engine }}-${{ matrix.shard }}.json
 
@@ -148,6 +156,12 @@ jobs:
       - name: Prepare environment
         uses: ./.github/actions/prepare
 
+      - name: Fetch the plan
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: plan-for-qa
+          path: .qa-production
+
       - name: Collect the results of the page jobs
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -155,12 +169,12 @@ jobs:
           path: qa-results
           merge-multiple: true
 
-      # Fails the run when a page was wrong, a share did not report, or fewer pages were opened than there are. A run
-      # with no commit (a schedule, a start by hand) tells no pull request.
+      # Fails the run when a page was wrong, a share of an engine of the plan's scope did not report, or fewer pages were
+      # opened than there are. A run with no commit (a schedule, a start by hand) tells no pull request.
       - name: Report to the pull request
         env:
           GH_TOKEN: ${{ github.token }}
-        run: pnpm qa:report qa-results ${{ github.event.sha && format('--commit {0}', github.event.sha) || '' }}
+        run: pnpm qa:report qa-results --plan .qa-production/plan.json ${{ github.event.sha && format('--commit {0}', github.event.sha) || '' }}
 
       - name: Keep the merged result
         if: ${{ always() }}

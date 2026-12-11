@@ -3,8 +3,10 @@
  * merged result, tells the pull request that was merged with the commit what was found, labels it for its visual review
  * when the merge changed a page, and fails when anything was wrong.
  *
- * Run it as `pnpm qa:report <folder of result files> --commit <sha>`, with `GH_TOKEN` and `GITHUB_REPOSITORY` in the
- * environment (the workflow gives both). Its rules are in `production-qa.ts` and `pull-request-qa.ts`.
+ * Run it as `pnpm qa:report <folder of result files> --plan <plan file> --commit <sha>`, with `GH_TOKEN` and
+ * `GITHUB_REPOSITORY` in the environment (the workflow gives both). The plan says the run's scope, and so the engines and
+ * windows whose results the report expects; without a plan the run is of the whole sitemap. Its rules are in
+ * `production-qa.ts` and `pull-request-qa.ts`.
  */
 import { parseArgs } from 'node:util'
 
@@ -26,6 +28,7 @@ function report(): void {
     args: process.argv.slice(2),
     options: {
       commit: { type: 'string' },
+      plan: { type: 'string' },
       origin: { type: 'string', default: PRODUCTION_ADDRESS },
       out: { type: 'string', default: '.qa-production/merged.json' },
     },
@@ -35,6 +38,7 @@ function report(): void {
   const run = reportRun({
     folder: positionals[0] ?? '',
     commit: values.commit ?? null,
+    plan: values.plan,
     origin: values.origin,
     repo: process.env.GITHUB_REPOSITORY,
     gh: runGitHubCli,

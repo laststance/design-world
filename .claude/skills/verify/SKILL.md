@@ -81,8 +81,8 @@ A journey is a `*.journey.ts` file of Playwright tests that use `journeyTest` fr
 
 `--url https://design-world-two.vercel.app` drives the deployed site, which is `main` as last deployed (a merge to
 `main` is the deploy). Doctor it first with `doctor --url`. Only read: open pages, press controls, search, open the
-menu. Never follow "Report a problem" to a submitted issue and never post a form to another site. A branch's preview
-asks for a Vercel login and is not a target.
+menu. Never follow "Report a problem" to a submitted issue and never post a form to another site. Vercel deploys `main`
+alone, so a branch has no preview to drive (#793).
 
 ## Evidence
 

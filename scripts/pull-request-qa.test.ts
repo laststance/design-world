@@ -327,7 +327,7 @@ test('writes a passing comment under the fixed heading with the size of the run'
     [
       '## Production QA (mechanical)',
       '',
-      '**Pass.** Every address answered 200, with no axe violation, no horizontal overflow and no console error.',
+      '**Pass.** Every address answered 200, with no horizontal overflow and no console error.',
       '',
       `https://example.org, commit ${'e'.repeat(40)}: 2 addresses in chromium, firefox, webkit in windows of 390 px touch, 768 px touch, 768 px mouse, 1280 px mouse, 24 page loads, the longest part took 61 s.`,
       '',
@@ -391,7 +391,7 @@ test('lists the problems of the run itself above the table, and escapes a bar in
         width: 1280,
         pointer: 'mouse',
         address: '/atlas',
-        problems: ['axe: aria-allowed-attr | serious'],
+        problems: ['Error in the page: a | b is no expression'],
       },
     ],
   }
@@ -401,7 +401,7 @@ test('lists the problems of the run itself above the table, and escapes a bar in
 
   // Assert
   expect(comment).toContain('- firefox shard 2/4 did not report.')
-  expect(comment).toContain('axe: aria-allowed-attr \\| serious')
+  expect(comment).toContain('Error in the page: a \\| b is no expression')
 })
 
 test('counts the failing pages it does not list when there are more than thirty', () => {
@@ -1002,6 +1002,7 @@ test('reports a run from its result files: merges them, tells the pull request a
   // Act
   const run = reportRun({
     folder,
+    plan: undefined,
     commit: 'abc',
     origin: 'https://example.org',
     repo: 'laststance/design-world',
@@ -1017,6 +1018,54 @@ test('reports a run from its result files: merges them, tells the pull request a
   ])
 })
 
+test("reports a deploy's run from the results of Chromium's shards alone, in its two windows, as sound and tells the pull request so (#794)", () => {
+  // Arrange
+  const deployShard = (index: number): QaResult => ({
+    ...CLEAN_RUN,
+    shard: { index, count: 2 },
+    engines: ['chromium'],
+    windows: [
+      { width: 390, pointer: 'touch' },
+      { width: 1280, pointer: 'mouse' },
+    ],
+    addresses: 3,
+    checked: 6,
+  })
+  const folder = folderWith({
+    'chromium-1.json': JSON.stringify(deployShard(1)),
+    'chromium-2.json': JSON.stringify(deployShard(2)),
+  })
+  const planFolder = folderWith({
+    'plan.json': JSON.stringify({ scope: 'changed', addresses: ['/'] }),
+  })
+  const { gh } = fakeRepository({
+    pullRequest: 78,
+    files: ['README.md'],
+    existingComment: '',
+  })
+
+  // Act
+  const run = reportRun({
+    folder,
+    plan: join(planFolder, 'plan.json'),
+    commit: 'abc',
+    origin: 'https://example.org',
+    repo: 'laststance/design-world',
+    gh,
+    renderingLibFiles: () => new Set<string>(),
+  })
+
+  // Assert
+  expect(run.isSound).toBe(true)
+  expect(run.lines).toEqual([
+    'Every page is sound: 12 page loads in 61 s.',
+    'Posted on pull request 78.',
+  ])
+  expect(mechanicalComment(run.result, false)).toContain(
+    `https://example.org, commit ${'e'.repeat(40)}: 6 addresses in chromium in windows of 390 px touch, 1280 px mouse, 12 page loads, the longest part took 61 s.`,
+  )
+})
+
 test('fails a run whose result files are missing or are no result, and says where a pull request waits for its visual review', () => {
   // Arrange
   const folder = folderWith({ 'firefox.json': 'not json' })
@@ -1029,6 +1078,7 @@ test('fails a run whose result files are missing or are no result, and says wher
   // Act
   const run = reportRun({
     folder,
+    plan: undefined,
     commit: 'abc',
     origin: 'https://example.org',
     repo: 'laststance/design-world',
@@ -1053,6 +1103,7 @@ test('reports a run outside the workflow without telling any pull request', () =
   // Act
   const run = reportRun({
     folder,
+    plan: undefined,
     commit: null,
     origin: 'https://example.org',
     repo: undefined,
@@ -1077,6 +1128,7 @@ test('names a commit that came in with no pull request, and posts nothing', () =
   // Act
   const run = reportRun({
     folder,
+    plan: undefined,
     commit: 'abc',
     origin: 'https://example.org',
     repo: 'laststance/design-world',

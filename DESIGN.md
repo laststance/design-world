@@ -2968,8 +2968,8 @@ short one (the scan's `v1-scan-P02-2`, 66 pages; `tests/site/frame-fit.spec.ts`)
   wrong in one way each to show that the measure reports them (`lib/page-overflow.ts` holds the measure). `tests/site/touch.spec.ts`
   takes the same overflow measure on every built page at the two tablet widths (768 and 1024px) with a touch screen, and
   proves it fails on a page wider than 768px. The production QA opens its 390px width as a phone (Chromium and WebKit
-  with `isMobile` and `hasTouch`, Firefox with `hasTouch` alone, which has no mobile mode) and its 768px width both
-  ways: as a tablet (`hasTouch` in all three engines) and as a narrow desktop window with a mouse, since a width is
+  with `isMobile` and `hasTouch`, Firefox with `hasTouch` alone, which has no mobile mode) and, in its weekly run of the
+  whole sitemap, its 768px width both ways: as a tablet (`hasTouch` in all three engines) and as a narrow desktop window with a mouse, since a width is
   judged neither in a desktop window alone nor in a touch window alone (`QA_WINDOWS` and `contextOptionsOf` in
   `scripts/production-qa.ts`, #507).
 

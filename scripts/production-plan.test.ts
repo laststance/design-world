@@ -11,6 +11,8 @@ import {
   pageOfContentFile,
   parseQaPlan,
   planCatalogOf,
+  planOutputs,
+  scopeOf,
 } from './production-plan.ts'
 import type { PlanCatalog } from './production-plan.ts'
 
@@ -278,6 +280,33 @@ test('reads a plan file back, and refuses a file of another shape', () => {
   // Assert
   expect(plan.addresses).toEqual(['/a'])
   expect(readWrong).toThrow('A QA plan file:')
+})
+
+test("takes a run's scope from its plan, and the whole sitemap's for a run given no plan", () => {
+  // Arrange
+  const plan = parseQaPlan('{"scope":"changed","addresses":["/","/atlas"]}')
+
+  // Act
+  const ofThePlan = scopeOf(plan)
+  const ofNoPlan = scopeOf(null)
+
+  // Assert
+  expect(ofThePlan).toBe('changed')
+  expect(ofNoPlan).toBe('full')
+})
+
+test("hands the page jobs' matrix Chromium alone for a deploy's plan and the three engines for the whole sitemap, as one line of GITHUB_OUTPUT (#794)", () => {
+  // Arrange
+  const deploy = { scope: 'changed' as const, addresses: ['/'] }
+  const whole = { scope: 'full' as const, addresses: [] }
+
+  // Act
+  const ofADeploy = planOutputs(deploy)
+  const ofTheWhole = planOutputs(whole)
+
+  // Assert
+  expect(ofADeploy).toBe('engines=["chromium"]\n')
+  expect(ofTheWhole).toBe('engines=["chromium","firefox","webkit"]\n')
 })
 
 test('reduces the real catalog to entries, variants and decisions whose pages agree with one another: each variant belongs to an entry that is there, and its page is a specimen page', () => {
