@@ -2405,7 +2405,11 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
     'native-controls.spec.ts': ['@desktop', '@desktop', '@desktop'],
     'node-graph.spec.ts': ['@desktop', '@chromium', '@chromium'],
     'page-tree-move.spec.ts': ['@desktop'],
-    'page-tree.spec.ts': Array.from({ length: 14 }, () => '@desktop'),
+    'page-change-work.spec.ts': ['@chromium'],
+    'page-tree.spec.ts': [
+      ...Array.from({ length: 16 }, () => '@desktop'),
+      ...Array.from({ length: 4 }, () => '@chromium'),
+    ],
     'palette-banding-specimens.spec.ts': ['@desktop'],
     'pointer-targets.spec.ts': ['@desktop', '@desktop'],
     'reading-progress.spec.ts': [

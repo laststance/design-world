@@ -204,28 +204,55 @@ and not a list of every row on every page (the review's C1: 788 links in a page,
   keyboard stands above the names (`z-index` 3 over their 2 and 1), so that its double ring, which reaches 6px past the
   row, is whole above and below even where the row is the first under a name and the last above the next.
 - **No row is cut through its words under the names, in any frame.** A row is drawn while only the room above its words
-  (`--tree-row-room`, its padding: 10px with a mouse, 14px on a touch screen) lies under the foot of the stuck names, and
-  is not drawn (`opacity: 0`) from the moment the foot reaches its words until the whole row has gone under the names,
-  whose opaque ground covers it from then on (a row scrolled past them is drawn again, so that a script that brings it
-  back into view, as the tests' measure of a row's hit area does, finds it as it was), so that the tree shows whole rows
-  under its names however it is scrolled: by the wheel, a finger, the keyboard, Blume's script that centres the page's row or the
-  site's own. The browser ties this to where the row stands (`components/page-tree.css`: a scroll-driven animation on a
-  view timeline of the box that scrolls the tree, inset by the names above the row, none for a row of the first level,
-  one for a row in a group, two for a row in an area), so it draws the row's state in the frame of the scroll itself, as
-  "Focus and motion" asks: a script that marked such a row on each scroll (`data-cut-by-names`, until the reviews of
-  #564) ran after the browser had drawn the frame, so under a wheel each row was drawn cut for a frame, then vanished
-  (`pr564-mi-102`, three engines). The row does not fade on its way: a tree at rest would often hold a row halfway
-  through the fade, whose words read under 4.5:1 ("Rules"; axe measures the opacity). The row keeps its place and its
-  size, so nothing else in the tree moves, and only the band of the row under the names is empty. A row that is not
-  drawn takes no press (`pointer-events: none`): a press on the empty band opened the hidden row, a page the reader could
-  not see, and showed a hand there (`pr564-mi-103`, `pr564-wd-103`). It stays in the page for the keyboard and a screen reader:
-  `visibility: hidden` took it out of both, so that the Tab key passed it by. A row that has the keyboard stands above
-  the names and is drawn. A 16px fade under the area's name left the foot of the words readable ("Comment" under
-  "Components", the review's `v1-dr-12`, #526), and a fade as high as a row would dim the first whole row under the
-  names as well. `tests/site/page-tree.spec.ts` scrolls the sidebar and the menu's tree through two rows' height in steps
-  and reads, in three engines and in the first frame after each step, before any script of that frame runs, that no
-  drawn row's words cross the names' foot and that a row they crossed was not drawn; and it presses the empty band under
-  the names, with a mouse at 1280px and in the menu at 390px, and reads that the press reaches no row and shows no hand.
+  (`--tree-row-room`, its padding: 10px with a mouse, 14px on a touch screen) lies under the foot of the stuck names.
+  From the moment the foot reaches its words until the whole row has gone under the names, the stuck name of its group
+  draws a cover of the panel's ground (`--bg`) under itself, from the names' foot down to the row's foot: the cover
+  follows the row's foot as the content scrolls and is gone at once when the row has gone, so that the tree shows whole
+  rows under its names however it is scrolled (by the wheel, a finger, the keyboard, Blume's script that centres the
+  page's row or the site's own). The cover is the name's `::after` (`components/page-tree.css`), and its height comes
+  from keyframes on the scroll of the box the name sticks in (`animation-timeline: scroll(nearest)`), which
+  `components/tree-covers.ts` writes from where the group's rows stand, into a style element of the page's head: once
+  right after the tree's markup, by an inline line, before the first paint (Blume's own inline script scrolls the tree
+  to the page's row there), after each change of page, and whenever a list of the tree changes size (a group opens or
+  closes, its rows arrive, the menu opens, the window's width or pointer changes). The keyframes follow from where the
+  rows stand and not from where the tree is scrolled, so no script runs on a scroll: the browser draws such an animation
+  with the scroll itself, on the thread that scrolls, in Chromium, Firefox and WebKit. Every way the tree did it before
+  drew a row cut for a frame or more under a wheel or a finger, which only a film shows: a script that marked the row
+  on each scroll (`data-cut-by-names`, until the reviews of #564, `pr564-mi-102`), and a view timeline on each row
+  (`opacity: 0` from the moment the foot reached its words, until the reviews of #610: `pr610-dr-102`, `pr610-mi-102`,
+  `pr610-vl-101`, `pr610-wd-102`), which the browsers run apart from the scroll (its opacity alone did no better) and
+  which made every change of page cost the main thread twice as much (#643: two hundred animations in each copy of the
+  tree, against one for each open group now). A row of the first level stands under no name: it goes out at the top
+  edge of the box that scrolls the tree, under the top bar or the menu's sections, and from the moment that edge
+  reaches its words until it has gone it draws a cover of its own over the part the edge leaves (a link's `::after`, a
+  group's name's `::before`), from keyframes on the same scroll timeline, written the same way (a handful of rows; a
+  view timeline on each of them was drawn a frame late too, #708). A press on such a row while it is covered opens
+  nothing, and the cover shows no hand. A cover is no fade: a tree at rest would often hold a row halfway through
+  one, whose words read under 4.5:1 ("Rules"). The row keeps its place, its size and its look, so nothing else in the
+  tree moves, and it stays in the page for the keyboard and a screen reader. The cover starts right of the group's 1px
+  guide, which goes on down the panel through it. The band a cover draws is no part of the name above it: a press there
+  opens and closes nothing and gives nothing the focus, the pointer there is no hand and gives the name no shade
+  (`tree-covers.ts`; a press on the empty band opened the hidden row, a page the reader could not see, and showed a hand
+  there: `pr564-mi-103`, `pr564-wd-103`). A row that has the keyboard stands above the names and the covers. A 16px fade
+  under the area's name left the foot of the words readable ("Comment" under "Components", the review's `v1-dr-12`,
+  #526), and a fade as high as a row would dim the first whole row under the names as well. `tests/site/page-tree.spec.ts`
+  films the sidebar under a wheel (with motion and without) and the menu at 390px under a finger, frame by frame as
+  Chromium paints them, and reads that no frame holds a row's words right under the names' foot (the films of `main`
+  before the covers held eight to fifteen such frames each); it scrolls the sidebar and the menu's tree through two
+  rows' height in steps and reads, in three engines and in the first frame after each step, that no row whose words the
+  foot crosses takes a press there; and it presses the empty band under the names, with a mouse at 1280px and in the
+  menu at 390px, and reads that the press reaches no row, opens and closes no group, gives nothing the focus, shows no
+  hand and shades no name. The cost of a change of page has a budget of its own, in units of the machine's own work
+  (`tests/site/page-change-work.spec.ts`: the main thread's time from the press until the next page has arrived, under
+  140 parses of the page's markup; `main` with an animation on each row took 197 to 207, the covers 97 to 113).
+- **A row that the keyboard reaches is whole and clear of the names.** A row that Tab or Shift+Tab reaches under the
+  stuck names is scrolled out from under them, in every engine: `installTreeScroll` brings a row that has the keyboard
+  below the names wherever the browser scrolled it (Firefox scrolled a row that Shift+Tab reached only as far as its
+  words, so that its ring stood over the foot of "Components": `pr610-wd-105`). Its double ring stays inside the box that
+  clips it: the menu's tree box reaches 4px past its rows on both sides, as far as the ring does, and the rows stay where
+  they were (its rows reached the box's edges, and the ring was cut on the right: `pr610-wd-104`; the sidebar's panel
+  leaves 16px). `tests/site/page-tree.spec.ts` presses Shift+Tab onto a row under the names of the 390px menu, and reads
+  the ring's reach against the box's edges, in every project.
 - **The reader's row shows its name whole.** The row of the page on screen is heavier (600), a pixel or two wider than the
   same name at the regular weight of the rows around it, and Blume's `truncate` ended "Recognition rather than recall"
   in an ellipsis on its own page, where every other page shows it whole. The reader's own row is never cut: a name wider
@@ -266,9 +293,11 @@ and not a list of every row on every page (the review's C1: 788 links in a page,
   frame by frame, the menu's first screen (the sections in view, the page's row in view below the stuck names; on a phone
   on its side, 844 by 390, 667 by 375 and a short narrow window, with nothing between the menu's top and the first stuck
   name), the names that stay in view in a long area and after it closes, the keyboard's ring on the row under a name and
-  a name's answer to the pointer (pixels), the tree on an About page, and the rows' hit areas with a mouse (a finger's are
-  `touch.spec.ts`'s). `components/site-tree.test.ts` holds the order of the first level and the About group,
-  `components/tree-scroll.test.ts` the scroll that brings a row out from under the names, and
+  a name's answer to the pointer (pixels), the tree on an About page, the rows' hit areas with a mouse (a finger's are
+  `touch.spec.ts`'s), the films of a wheel and a finger, the band under the names and the keyboard's row under them.
+  `components/site-tree.test.ts` holds the order of the first level and the About group,
+  `components/tree-scroll.test.ts` the scroll that brings a row out from under the names,
+  `components/tree-covers.test.ts` the covers' keyframes, their inline line and the band's press, and
   `content/atlas/meta.test.ts` the order in the folder's meta.
 
 ## The footer
@@ -2988,23 +3017,31 @@ the movement is; the stage's switch, which a script runs, keeps its own time (24
   not (the review's `pr184-mi-1` and `pr189-mi-1`: the fades switched in one frame).
 - **What a scroll changes in how a part is drawn, the browser draws in the frame of the scroll.** A part of the frame
   whose look follows where a box is scrolled, and which would show a cut word or a cut control without it, takes its
-  state from a scroll-driven animation (`animation-timeline: view()` or `scroll()`): a row of the page tree that slides
-  under the stuck names ("The page tree"), the start fade of the search dialog's chips ("Search"), and the fades at the
-  ends of a row of pills or tabs that scrolls sideways, the section track's ("Section track") and the stage's tabs'
-  ("The stage"), whose keyframes `row-start-fade` and `row-end-fade` stand in `theme.css` (#611). A browser scrolls a
-  box on a thread of its own under a wheel or a finger and draws the frame before a script hears the scroll, so a script
-  that answered the scroll hid the tree's cut row a frame late, and each row blinked cut through its letters
-  (`pr564-mi-102`). Such an animation is a state of where the box stands, not a movement in time: it stands outside
-  `prefers-reduced-motion: no-preference` and holds for a reader who asked for less (the scroll is its clock, so the
-  0.01ms of `reduce` changes nothing of it), and its keyframes change only `opacity` and `pointer-events`, never a place,
-  a size or a turn (`style-tokens.test.ts` holds both and names each such animation). It is written in longhands: the
+  state from a scroll-driven animation (`animation-timeline: view()` or `scroll()`): the covers under the page tree's
+  stuck names and its first level's rows at the box's edge ("The page tree"), the start fade of the search dialog's
+  chips ("Search"), and the fades at the ends of a row of pills or tabs that scrolls sideways, the section track's
+  ("Section track") and the stage's tabs' ("The stage"), whose keyframes `row-start-fade` and `row-end-fade` stand in
+  `theme.css` (#611). A browser scrolls a box on a thread of its own under a wheel or a finger and draws the frame
+  before a script hears the scroll, so a script that answered the scroll hid the tree's cut row a frame late, and each
+  row blinked cut through its letters (`pr564-mi-102`). Nor does every scroll-driven animation keep up: a view timeline
+  on each row of the tree was drawn a frame late in all three engines under a wheel (`pr610-dr-102`), where one
+  animation of a transform on the scroll of the box that holds it (`scroll()`) is drawn with the scroll in all three; a
+  film of the painted frames tells them apart (`tests/site/page-tree.spec.ts`). Such an animation is a state of where
+  the box stands, not a movement in time: it stands outside `prefers-reduced-motion: no-preference` and holds for a
+  reader who asked for less (the scroll is its clock, so the 0.01ms of `reduce` changes nothing of it). Its keyframes
+  change only how much of a part is drawn: its `opacity`, whether it takes a press (`pointer-events`), or the height of
+  one of the tree's covers (`transform: scaleY`), whose edge follows the edge of a row the content carries, so that it
+  moves only as the content moves; never a place or a turn (`style-tokens.test.ts` holds the style sheets' rules and
+  names each such animation, and `components/tree-covers.test.ts` holds the keyframes the covers' script writes). It is
+  written in longhands: the
   build's minifier folds the `animation` shorthand and its `animation-timeline` into one shorthand that every browser
   drops. It runs for as long as its box can scroll and never ends on a clock, so whatever waits for the page's movements
   to end leaves it out (`!(animation.timeline && 'source' in animation.timeline)`: `tests/site/arrival-settled.ts`, the
   walker's look in `tests/walk/walk-check.ts`). Whatever records the page's movements to judge them leaves it out by the
-  same rule, since its duration is no time (Firefox gives a row of the page tree 4,310 ms, Chromium and WebKit `4.31%`):
+  same rule, since its duration is no time (Firefox gave a row of the page tree 4,310 ms, Chromium and WebKit `4.31%`):
   the recorder of `tests/site/motion.spec.ts`, whose page built wrong proves that a slide of 300 ms still counts and a
-  shade that follows a scroll does not (#705).
+  shade that follows a scroll does not (#705). One such animation for each open group, and not one for each row: two
+  hundred of them made the main thread recompute every row's style in each frame of a change of page (#643).
 - A change of page (`theme.css`, under `no-preference`): the page the reader leaves goes first, upwards, fading in
   160ms; the next page's column fades in behind it (180ms) while its blocks rise 28px into place one after the
   other, 45ms apart, each over 620ms (words that lead into a list come after the heading above them, and its rows
