@@ -39,6 +39,19 @@ async function rowsOf(dialog: Locator): Promise<string[]> {
 }
 
 /**
+ * Reads how many results the filter chip "All" counts: the list holds a row for each (#807).
+ *
+ * @param dialog - The search dialog, with an answer shown.
+ * @returns The count of the chip "All".
+ */
+async function countOfAll(dialog: Locator): Promise<number> {
+  const all = dialog
+    .locator('[data-blume-search-filters]')
+    .getByRole('button', { name: /^All \d+$/u })
+  return Number((await all.innerText()).replace(/\D/gu, ''))
+}
+
+/**
  * Holds the answer of the meaning file until the test lets it go, so that the dialog is seen in the moments between
  * the words' answer and the fused one.
  *
@@ -260,7 +273,7 @@ test.describe('the meaning layer of the search', { tag: '@desktop' }, () => {
     await expect(row).toHaveAttribute('href', '/search-meaning-licence.txt')
   })
 
-  test('shows the words’ list at once, then the fused list in one step, twelve rows again, without the dialog or its list changing size', async ({
+  test('shows the words’ list at once, then the fused list in one step, a row for every result "All" counts again, without the dialog or its list changing size', async ({
     page,
   }) => {
     // Arrange
@@ -271,6 +284,7 @@ test.describe('the meaning layer of the search', { tag: '@desktop' }, () => {
     await holdTheClock(page)
     const list = dialog.locator('[data-blume-search-results]')
     const wordsRows = await rowsOf(dialog)
+    const counted = await countOfAll(dialog)
     const dialogBefore = await dialog.boundingBox()
     const listBefore = await list.boundingBox()
 
@@ -284,8 +298,9 @@ test.describe('the meaning layer of the search', { tag: '@desktop' }, () => {
 
     // Assert
     expect(wordsRows[0]).toBe(FIRST_BY_WORDS)
-    expect(wordsRows).toHaveLength(12)
-    expect(fusedRows).toHaveLength(12)
+    expect(counted).toBeGreaterThan(12)
+    expect(wordsRows).toHaveLength(counted)
+    expect(fusedRows).toHaveLength(counted)
     expect(await dialog.boundingBox()).toEqual(dialogBefore)
     expect(await list.boundingBox()).toEqual(listBefore)
   })
@@ -468,10 +483,9 @@ test.describe('the meaning layer of the search', { tag: '@desktop' }, () => {
     const fusedRows = await rowsOf(dialog)
 
     // Assert
-    const kept = fusedRows.filter((route) => wordsRows.includes(route))
-    expect(wordsRows).toHaveLength(12)
-    expect(fusedRows).toHaveLength(12)
-    expect(kept.length).toBeGreaterThanOrEqual(10)
+    // Every page the words found stands in the fused list, and no other: the layer puts them in another order alone
+    expect(wordsRows.length).toBeGreaterThan(12)
+    expect(fusedRows.toSorted()).toEqual(wordsRows.toSorted())
     await expect(dialog.getByRole('option').first()).toHaveAttribute(
       'href',
       '/atlas/components/drawer',
@@ -528,7 +542,7 @@ for (const screen of [
       isMobile: screen.isPhone,
     })
 
-    test(`on ${screen.name} a dialog opened by a tap puts the fused list in place of the words’ list when the file arrives, twelve rows again, without its box changing`, async ({
+    test(`on ${screen.name} a dialog opened by a tap puts the fused list in place of the words’ list when the file arrives, a row for every result "All" counts again, without its box changing`, async ({
       page,
     }) => {
       // Arrange
@@ -544,6 +558,7 @@ for (const screen of [
       await answerIsShown(dialog)
       await holdTheClock(page)
       const wordsRows = await rowsOf(dialog)
+      const counted = await countOfAll(dialog)
       const dialogBefore = await dialog.boundingBox()
 
       // Act
@@ -556,8 +571,9 @@ for (const screen of [
 
       // Assert
       expect(wordsRows[0]).toBe(FIRST_BY_WORDS)
-      expect(wordsRows).toHaveLength(12)
-      expect(fusedRows).toHaveLength(12)
+      expect(counted).toBeGreaterThan(12)
+      expect(wordsRows).toHaveLength(counted)
+      expect(fusedRows).toHaveLength(counted)
       expect(await dialog.boundingBox()).toEqual(dialogBefore)
     })
   })

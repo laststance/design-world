@@ -344,7 +344,8 @@ What the agents take from it:
     result gains `suggestion` instead, the same rewrite offered as "Did you mean" (`suggestSpelling` of `orama-index.ts`,
     asked by `buildResult` of `types.ts` only when no page matched). No question of A or B finds nothing, so it moves no
     row (A 806 and B 845 with it). Ten of #532's eleven misspellings get the name they miss; "modle" gets "mode", one
-    edit away, before "modal", two. "progres bar" finds pages (Progress bar sixth), so it gets none.
+    edit away, before "modal", two. "progres bar" finds pages (Progress bar sixth), so it gets none. (#808 changed the
+    order of the offer, not the ranking: all eleven get their name, "modle" gets "modal"; below.)
   - The proof, asked once: 173 of 180 (English 86, Japanese 87), every rank as `main` had it. An upgrade of Blume needs
     the suggestion made anew; `lib/blume-search.test.ts` and `scripts/blume-search-patch.test.ts` fail without it.
 - The same patch also changes what a reader sees of a search, and none of how it ranks (the little words, the plural
@@ -365,7 +366,18 @@ What the agents take from it:
   unseen status that says the miss or failure panel's line (`data-blume-search-miss-status`, written from the shown
   part's `data-blume-search-miss-line`; the panel itself is no live region, #741); Enter opens a row
   only from the field or a row; and the client and the index's download start on the hover or the focus of the search
-  button, while the index is built, and the meaning file fetched, when the dialog opens.
+  button, while the index is built, and the meaning file fetched, when the dialog opens. Since #807 and #808
+  (2026-12-11), and still none of how it ranks: `buildResult` lists every page of the pool that the chips count, each
+  hit's marked title, text and excerpt made when first read (`hitOf`), and the dialog draws the first twelve rows with
+  the answer and the rest once they are on screen (`appendHitRows`, `afterPaint`), a refine's whole list in one step,
+  and the list is one Tab stop, its current row (`tabindex` 0 in `selectIndex`, -1 in `bindRow`);
+  `withoutAgentLines` leaves out every line of a label and an address alone, and such a label and address at a line's
+  end (an entry's "Address" and "Data", a decision's "Layout of this article", the Variants index's "JSON index" and
+  the "Data" ending each of its lines); the preview's window opens as before and holds `PREVIEW_LENGTH` (3,000
+  characters: `matchSnippet` takes a length beside its radius); and `suggestSpelling`, when a nearest name keeps the
+  typed word's shape (its length and its consonants in order), offers first a name of that shape, of those the one
+  that names the most pages (`keepsShape`, `namedPages` of `orama-index.ts`), and otherwise the fewest edits as before.
+  Proof, names, pages and round 8's halves gave the counts of `main` (173 of 180, 26 of 26, 0 lowered, A 799 and B 846).
 - The home page, the Atlas index and every area index carry `search: boost: 0.5` in their frontmatter, so that a
   question lands on an entry and not on a list of entries (`list-pages-search.test.ts` fails on one without it). A
   new area's index page takes the same two lines.
@@ -672,15 +684,16 @@ no-preference`.
     `check-source-links.ts` (`pnpm sources:links`; pure logic in `lib/source-links.ts`,
     run weekly and on demand by `.github/workflows/source-links.yml`) checks every distinct external `read`, `see`,
     `galleries` and `findIn` URL across entries, decisions, systems, exhibitions, galleries and picks with retries,
-    classifying a `403` with Cloudflare's `cf-mitigated: challenge` header as a bot challenge, which passes unread and
-    which the log names one line each, while failing plain `403` responses; the same workflow then runs
+    counting a bot wall's challenge (Cloudflare's `403` with `cf-mitigated: challenge`, AWS WAF's
+    `x-amzn-waf-action: challenge`) as not read, which passes only on a host that `BOT_WALL_HOSTS` names with the day a
+    run met its wall and which the log names one line each, and fails on any other host, as plain `403` responses do
+    (#468); the same workflow then runs
     `pnpm names:check` (`scripts/check-japanese-names.ts`), which opens the page of every `namesJa`, one at a time with a
     pause (`scripts/fetch-slowly.ts`; `--cache <folder>` keeps the pages outside the repository for a run made again).
     `pnpm search:names:check` (`scripts/search-dev-set.ts --names-only`) runs right after `pnpm search:proof:check` in
     `build.yml`'s `search-proof` job and fails if any of the 26 Japanese names in `lib/search-names-questions.json` does
     not put its entry at rank 1, followed by `pnpm search:pages:check` (`scripts/search-dev-set.ts --pages-only`), which
     fails if the meaning layer lowers any non-entry page in `lib/search-pages-questions.json` below its words-only rank.
-    `daily-rebuild.ts` (`pnpm rebuild:daily`) asks Vercel for a new production build.
     `.fallowrc.json` names each script as an entry point, one by one.
   - The PR cycle's scripts. `qa-production.ts` (`pnpm qa:production`; its rules in `production-qa.ts`) opens every
     address of the deployed sitemap and every specimen page in three engines in four windows (390 px touch, 768 px
