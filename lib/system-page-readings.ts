@@ -170,7 +170,7 @@ export const SYSTEM_PAGE_READINGS: ReadonlyMap<string, SystemPageReading> =
       {
         entry: 'drawer',
         shows:
-          'a sheet of secondary content anchored to the side of the screen, standard or modal',
+          'a panel of supporting content fixed to one edge of the screen, either beside the page or over it',
       },
     ],
     [
@@ -193,7 +193,8 @@ export const SYSTEM_PAGE_READINGS: ReadonlyMap<string, SystemPageReading> =
       'https://m3.material.io/components/loading-indicator/overview',
       {
         entry: 'spinner',
-        shows: 'an animated mark shown while a process runs for a short wait',
+        shows:
+          'an animated mark shown while a person waits a moment for a process',
       },
     ],
     [
@@ -210,7 +211,7 @@ export const SYSTEM_PAGE_READINGS: ReadonlyMap<string, SystemPageReading> =
         entry: 'modal',
         alsoShows: ['drawer', 'bottom-sheet'],
         shows:
-          'a floating surface over the page for transient content, such as a confirmation or a choice',
+          'a surface that floats over the page for content that comes and goes, such as a confirmation or a choice',
       },
     ],
     [
@@ -263,7 +264,7 @@ export const SYSTEM_PAGE_READINGS: ReadonlyMap<string, SystemPageReading> =
       {
         entry: 'token-field',
         shows:
-          'a text input whose value is a list of tokens that can be added or removed',
+          'a text input whose value is a list of tokens, each of which the person can add or take away',
       },
     ],
     [
@@ -271,7 +272,7 @@ export const SYSTEM_PAGE_READINGS: ReadonlyMap<string, SystemPageReading> =
       {
         entry: 'tabs',
         shows:
-          'a horizontal row of links set as tabs, between two or more related views',
+          'a horizontal row of links set as tabs, each leading to one of several related views',
       },
     ],
     [
@@ -295,7 +296,7 @@ export const SYSTEM_PAGE_READINGS: ReadonlyMap<string, SystemPageReading> =
       {
         entry: 'popover',
         shows:
-          'a small pop-up container for a little information, which can also hold controls',
+          'a small box that pops up beside its trigger with a little information, and controls if need be',
       },
     ],
     [
@@ -342,15 +343,14 @@ export const SYSTEM_PAGE_READINGS: ReadonlyMap<string, SystemPageReading> =
       {
         entry: 'menu-bar',
         shows:
-          "the bar at the top of a Mac or an iPad screen that holds an app's top-level menus",
+          "the strip along the top edge of the screen on Macs and iPads that holds an app's top-level menus",
       },
     ],
     [
       'https://developer.apple.com/design/human-interface-guidelines/tab-views',
       {
         entry: 'tabs',
-        shows:
-          'panes of content in one area, which a tabbed control switches between',
+        shows: 'several panes that share one area, switched by a row of tabs',
       },
     ],
     [
@@ -418,7 +418,8 @@ export const SYSTEM_PAGE_READINGS: ReadonlyMap<string, SystemPageReading> =
       'https://getbootstrap.com/docs/5.3/utilities/shadows/',
       {
         entry: 'box-shadow',
-        shows: 'utilities that add or remove a box shadow on an element',
+        shows:
+          'utility classes that put a box shadow on an element or take it away',
       },
     ],
     [
@@ -427,7 +428,7 @@ export const SYSTEM_PAGE_READINGS: ReadonlyMap<string, SystemPageReading> =
         entry: 'layout-grid',
         alsoShows: ['twelve-column-grid'],
         shows:
-          'a responsive grid of containers, rows and twelve columns that lays out a page',
+          'a responsive grid that lays out a page in containers, rows and twelve columns',
       },
     ],
     [
@@ -443,7 +444,7 @@ export const SYSTEM_PAGE_READINGS: ReadonlyMap<string, SystemPageReading> =
       {
         entry: 'app-shortcut',
         shows:
-          "a menu of actions that opens from an app's icon in the Dock on a secondary click",
+          "a menu of actions that a secondary click on an app's Dock icon opens",
       },
     ],
     [
@@ -451,7 +452,7 @@ export const SYSTEM_PAGE_READINGS: ReadonlyMap<string, SystemPageReading> =
       {
         entry: 'app-shortcut',
         shows:
-          "a menu of app actions that opens when a person touches and holds the app's icon on the Home Screen",
+          "a menu of an app's actions that opens when a person touches and holds its icon",
       },
     ],
     [
@@ -468,7 +469,7 @@ export const SYSTEM_PAGE_READINGS: ReadonlyMap<string, SystemPageReading> =
         entry: null,
         alsoShows: ['badge', 'notification-center'],
         shows:
-          "a short message from an app that the system shows as a banner, a badge on the app's icon or an item in Notification Center",
+          "a short message from an app that the system shows as a banner, as a badge on the app's icon or in Notification Center's list",
       },
     ],
     [
@@ -476,7 +477,7 @@ export const SYSTEM_PAGE_READINGS: ReadonlyMap<string, SystemPageReading> =
       {
         entry: 'path-bar',
         shows:
-          'a control that shows the path of the selected file or folder through the file system',
+          'a control that spells out where a chosen file or folder sits in the file system',
       },
     ],
     [
@@ -484,7 +485,7 @@ export const SYSTEM_PAGE_READINGS: ReadonlyMap<string, SystemPageReading> =
       {
         entry: 'window',
         shows:
-          "the frame that holds an app's views, which people open, close, resize and move",
+          "the frame of an app's views, which a person can move, size and close",
       },
     ],
     [
@@ -492,7 +493,7 @@ export const SYSTEM_PAGE_READINGS: ReadonlyMap<string, SystemPageReading> =
       {
         entry: 'image',
         shows:
-          'a view that shows a single image, or now and then an animated sequence of images',
+          'a view that shows one picture, or now and then a run of pictures that animate',
       },
     ],
     [
@@ -535,7 +536,7 @@ export const SYSTEM_PAGE_READINGS: ReadonlyMap<string, SystemPageReading> =
       {
         entry: 'scrim',
         shows:
-          'a layer that covers the interface beneath a layered part, such as a modal dialog',
+          'a layer laid over the interface behind a part on top of it, a modal dialog for one',
       },
     ],
     [
@@ -543,7 +544,7 @@ export const SYSTEM_PAGE_READINGS: ReadonlyMap<string, SystemPageReading> =
       {
         entry: 'data-table',
         shows:
-          'a table of rows of data with paging, sorting and reordering built in',
+          'a table of records that pages, sorts and reorders its rows by itself',
       },
     ],
     [

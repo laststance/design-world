@@ -1892,8 +1892,23 @@ test.describe('with a mouse and a keyboard', { tag: '@desktop' }, () => {
 
     // Assert
     expect(endings).toEqual([])
-    expect(labels.slice(0, 3)).toEqual([
+    // "In design systems" stands between the names and "Not the same as", each system's name a label of its row (#828)
+    expect(labels.slice(0, 9)).toEqual([
       { text: 'Also called', color: 'rgb(255, 255, 255)', weight: '500' },
+      { text: 'In design systems', color: 'rgb(255, 255, 255)', weight: '500' },
+      { text: 'Astryx', color: 'rgb(255, 255, 255)', weight: '500' },
+      {
+        text: 'Atlassian Design System',
+        color: 'rgb(255, 255, 255)',
+        weight: '500',
+      },
+      {
+        text: 'Atlassian Design System',
+        color: 'rgb(255, 255, 255)',
+        weight: '500',
+      },
+      { text: 'Material Design', color: 'rgb(255, 255, 255)', weight: '500' },
+      { text: 'Material Design', color: 'rgb(255, 255, 255)', weight: '500' },
       { text: 'Not the same as', color: 'rgb(255, 255, 255)', weight: '500' },
       { text: 'Modal', color: 'rgb(255, 255, 255)', weight: '500' },
     ])
