@@ -936,6 +936,12 @@ no-preference`.
   over a target takes its part away, and a target that no finger can press (disabled, inert, `pointer-events: none`,
   off the screen) is left out. A control under 44px either way gets its hit area made (`min-width`, a stretched
   `::after`), never an exemption; its proof tests build one page wrong in one way each.
+  A target is shown enough by some 165 hit tests (a window of 11 by 11 cells and its edges at the pixel), and a hit test
+  costs what the page's positioned boxes cost: 113 µs on the Components index (196 stretched rows) against 13 µs on an
+  entry in Chromium, 179 against 29 µs in WebKit (#644). So the sweep deals the build's pages out to its parts one by
+  one (`pagesDealtOut`), as the shard reporter deals tests to jobs, and a part never holds ten pages of the costliest
+  kind; and a target that its own scroll area places (a row of the page tree) is measured with the page left where it
+  is, since WebKit pays a style and layout pass for each scroll of the page.
 - Phone overflow: `tests/site/phone-overflow.spec.ts` opens every built page, the specimens' pages too, as a phone (390
   px, `isMobile`, `hasTouch`) and fails on any page wider than its window, naming the element that reaches furthest. A
   desktop window of that width has a fine pointer and hides what a coarse one shows (a link made a 44px target is a flex
