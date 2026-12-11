@@ -1026,23 +1026,31 @@ test.describe('the reconnect overlay, Offline indicator', () => {
       (element) => getComputedStyle(element).backdropFilter,
     )
     await page.getByRole('button', { name: 'Play the loop' }).click()
-    // The loop runs on the held clock, half a second at a time, until it connects (on its third try, 8.4 s of the
-    // clock after Try again now) and for 20 s of the clock at most: each step is drawn before it asks for the next,
-    // and no window of the machine's clock bounds it, which a loaded engine overran
-    for (
-      let turnedMs = 0;
-      turnedMs < 20_000 && (await overlay.isVisible());
-      turnedMs += 500
-    ) {
-      await page.clock.runFor(500)
+    // The loop draws each step one delay after its last draw, on the held clock: Connecting stands 1.8 s, Disconnected
+    // 1.5 s, and the third try connects, 8.4 s of the clock after Play the loop. The test turns the clock by each delay
+    // and waits for the page to draw the step before the next turn, so no window of the machine's clock bounds the run
+    // to Connected, which a loaded engine overran (#716)
+    for (const { turnMs, phase } of [
+      { turnMs: 1_800, phase: 'disconnected' },
+      { turnMs: 1_500, phase: 'connecting' },
+      { turnMs: 1_800, phase: 'disconnected' },
+      { turnMs: 1_500, phase: 'connecting' },
+    ]) {
+      await page.clock.runFor(turnMs)
+      await expect(overlay).toHaveAttribute('data-phase', phase)
     }
-    found.push(
-      ...(await violationsIn(page, 'connected', { isClockHeld: true })),
-    )
+    // A millisecond before the third try's 1.8 s end the overlay still tries, and at 8,400 ms of the clock it leaves
+    await page.clock.runFor(1_799)
+    const isTryingAt8399Ms = await overlay.isVisible()
+    await page.clock.runFor(1)
 
     // Assert
     expect(blur).toContain('blur(8px)')
+    expect(isTryingAt8399Ms).toBe(true)
     await expect(overlay).toBeHidden()
+    found.push(
+      ...(await violationsIn(page, 'connected', { isClockHeld: true })),
+    )
     expect(found).toEqual([])
   })
 
