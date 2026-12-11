@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react'
 import type { ReactElement } from 'react'
 
+import { handFocusWherePressed } from '../shared/hand-focus.ts'
+
 import {
   ACTIONS_CLASS,
   ACTION_BUTTON_CLASS,
@@ -118,7 +120,7 @@ export function ScreenView({
   useEffect(() => {
     // Hand the focus to the title only when the screen was reached with a button
     if (takeFocus) {
-      titleRef.current?.focus()
+      handFocusWherePressed(titleRef.current)
     }
   }, [takeFocus])
   return (

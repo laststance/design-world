@@ -292,7 +292,7 @@ for (const width of [390, 1280]) {
 }
 
 test(
-  'a mouse press on a Remove of the notification panel leaves its room, so that no other Remove lies under the pointer and the panel stays, and leaving the list lets the room go',
+  'a mouse press on a Remove of the notification panel leaves its room, so that no other Remove lies under the pointer and the panel stays, and the room stays once the pointer leaves the list',
   { tag: '@chromium' },
   async ({ page }) => {
     // Arrange
@@ -330,7 +330,8 @@ test(
     expect(after).toEqual(before)
     expect(underPointer).toBeNull()
     expect(rowsAfterSecondPress).toBe(7)
-    await expect(panel.locator('li[data-room]')).toHaveCount(0)
+    // The room stays for good, so that a later press at the same point finds the panel as it was
+    await expect(panel.locator('li[data-room]')).toHaveCount(1)
   },
 )
 

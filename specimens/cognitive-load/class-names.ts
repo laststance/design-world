@@ -9,9 +9,12 @@
 
 import type { ActionKey } from './parcel-desk.ts'
 
-/** The panel that names the state and says what happened. It keeps room for its longest sentence. */
+/**
+ * The panel that names the state and says what happened. It keeps room for its longest sentence: four lines on a phone,
+ * where a run's result takes four and a press on the next version took the buttons under it 6px up (#657).
+ */
 export const STATUS_PANEL_CLASS =
-  'min-h-28 rounded-lg border border-white/10 bg-neutral-900 px-3 py-2 sm:min-h-24'
+  'min-h-30 rounded-lg border border-white/10 bg-neutral-900 px-3 py-2 sm:min-h-24'
 
 /**
  * The row of the two Try buttons and Reset after them. The Try buttons stay during a run (dashed and dim), so nothing in

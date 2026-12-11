@@ -173,3 +173,30 @@ export function holdLabelPresses(view: Window): () => void {
     view.document.removeEventListener('click', hold, true)
   }
 }
+
+/**
+ * Keeps the boxes that scroll around a pressed control where they stand for the next few frames, as a label press does
+ * ({@link holdLabelPresses}).
+ *
+ * It exists for a control whose press opens a list that takes the focus: Base UI's select focuses its chosen item as its
+ * list opens, the browser scrolls the item out of the window's 64px of scroll padding, and the page moved under the
+ * finger that pressed (5px in a phone's stage for the rule editor's criterion of rule 7; issue #657). The list's own
+ * scroll is no box around the control, so it still brings its item into view. The reader's own move ends the hold.
+ *
+ * The rule editor's pop-up buttons call it from their click.
+ *
+ * @param control - The control just pressed.
+ *
+ * @example
+ * ```tsx
+ * <Select.Trigger onClick={(event) => { holdPageAroundPress(event.currentTarget) }} />
+ * ```
+ */
+export function holdPageAroundPress(control: Element): void {
+  const view = control.ownerDocument.defaultView
+  // A control outside a window has no page to hold
+  if (view === null) {
+    return
+  }
+  keepScrollersStill(scrollersAround(control), view)
+}

@@ -70,7 +70,12 @@ function ItemRow({ item, isDone, onShowMe }: ItemRowProps): ReactElement {
           {isDone ? 'Done' : 'To do'}
         </p>
       </div>
-      {isDone ? null : (
+      {/* A done row keeps the room of its Show me, unseen, so that its words wrap as they did and the rows under it stay where they stood (#657) */}
+      {isDone ? (
+        <span aria-hidden="true" className={`${QUIET_CLASS} invisible`}>
+          Show me
+        </span>
+      ) : (
         <button
           aria-label={`Show me: ${item.title}`}
           className={QUIET_CLASS}

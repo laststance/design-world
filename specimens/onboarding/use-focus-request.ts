@@ -1,6 +1,8 @@
 import { useEffect } from 'react'
 import type { RefObject } from 'react'
 
+import { handFocusWherePressed } from '../shared/hand-focus.ts'
+
 /** The selector of the one element of the specimen that takes focus after a press moves the panel on. */
 const FOCUS_TARGET = '[data-onboarding-focus]'
 
@@ -29,6 +31,9 @@ export function useFocusRequest(
     if (request === 0) {
       return
     }
-    containerRef.current?.querySelector<HTMLElement>(FOCUS_TARGET)?.focus()
+    // The press that asked keeps the page where it stands; a key brings the target into view
+    handFocusWherePressed(
+      containerRef.current?.querySelector<HTMLElement>(FOCUS_TARGET),
+    )
   }, [containerRef, request])
 }

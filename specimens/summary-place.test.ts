@@ -48,6 +48,8 @@ function accordionOfTwo(placesAfterPress: readonly number[]): {
 afterEach(() => {
   vi.useRealTimers()
   vi.restoreAllMocks()
+  // A press keeps the page's height on the document itself, which every test shares
+  document.documentElement.style.removeProperty('min-height')
 })
 
 test('opening a section below an open one scrolls the page back by what the fold above takes away', () => {
@@ -116,22 +118,18 @@ test('a header button that a folding panel above lifts is held under the pointer
   expect(endedScrolls).toEqual([])
 })
 
-test('a press that closes an open section keeps the block as tall as it was, so that a page at its end does not pull the window up, and a press that opens one leaves the height alone', () => {
+test('a press in a static specimen keeps its page as tall as it was, so that a page at its end does not pull the window up', () => {
   // Arrange
   const { block } = accordionOfTwo([300])
-  vi.spyOn(block, 'getBoundingClientRect').mockReturnValue(
-    new DOMRect(0, 0, 400, 612),
-  )
+  const page = document.documentElement
+  vi.spyOn(page, 'scrollHeight', 'get').mockReturnValue(1612)
   keepPressedSummariesInPlace(block)
-  const [openSummary, closedSummary] = block.querySelectorAll('summary')
-  closedSummary?.parentElement?.removeAttribute('name')
-  closedSummary?.click()
-  const afterOpening = block.style.minHeight
+  const [openSummary] = block.querySelectorAll('summary')
 
   // Act
   openSummary?.click()
 
   // Assert
-  expect(afterOpening).toBe('')
-  expect(block.style.minHeight).toBe('612px')
+  expect(page.style.minHeight).toBe('1612px')
+  expect(block.style.minHeight).toBe('')
 })

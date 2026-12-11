@@ -60,6 +60,8 @@ export default function TintedTabs(): ReactElement {
     <>
       <AppScreen
         hasRail={false}
+        // While the sidebar is open every control stands in it: the page's words scroll in a phone's window, by the keyboard too
+        isMainTabStop
         start={
           <aside
             aria-label="Browser sidebar"

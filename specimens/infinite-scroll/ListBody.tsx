@@ -105,7 +105,8 @@ function ListTail({
   // While a load is on its way, the end shows placeholder rows that keep the room
   if (state.phase === 'loading') {
     return (
-      <div data-state="loading">
+      // A box of its own (flow-root), so that the first row's margin stays inside it and the tail starts where Load more stood
+      <div className="flow-root" data-state="loading">
         <div className={SKELETON_ROW_CLASS} />
         <div className={SKELETON_ROW_CLASS} />
         <p className="px-3 pb-3 text-center text-sm text-neutral-200">

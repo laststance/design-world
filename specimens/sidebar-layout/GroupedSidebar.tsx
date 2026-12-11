@@ -75,6 +75,8 @@ export default function GroupedSidebar(): ReactElement {
     <>
       <AppScreen
         hasRail={false}
+        // Every control stands in the sidebar and the top bar: the main area's words scroll in a phone's window, by the keyboard too
+        isMainTabStop
         start={
           <div className={`${SIDEBAR_SLOT_CLASS} [--top-height:3rem]`}>
             <nav

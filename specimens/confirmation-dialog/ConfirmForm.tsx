@@ -193,8 +193,17 @@ function GateControls({
           {gate.label}
         </label>
       )}
-      <p className={GATE_HINT_CLASS} id={GATE_LINE_ID} role="status">
-        {gateLineOf(confirmCase, isMet)}
+      {/* Both lines of the gate stand in one cell, the one not said kept unseen, so that the dialog keeps its height as the box is ticked and nothing in it moves under the finger */}
+      <p className={`grid ${GATE_HINT_CLASS}`} id={GATE_LINE_ID} role="status">
+        {[false, true].map((met) => (
+          <span
+            aria-hidden={met === isMet ? undefined : true}
+            className={`col-start-1 row-start-1 ${met === isMet ? '' : 'invisible'}`}
+            key={String(met)}
+          >
+            {gateLineOf(confirmCase, met)}
+          </span>
+        ))}
       </p>
     </>
   )

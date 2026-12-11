@@ -3,6 +3,7 @@ import type { ReactElement } from 'react'
 import { flushSync } from 'react-dom'
 
 import { AppScreen } from '../shared/AppScreen.tsx'
+import { handFocusWherePressed } from '../shared/hand-focus.ts'
 
 import { AppliedFilters } from './AppliedFilters.tsx'
 import { FilterGroups } from './FilterGroups.tsx'
@@ -91,7 +92,7 @@ export default function FormAndQueryLine(): ReactElement {
             chips={view.chips}
             onClear={() => {
               // Focus moves to the line first, because the button that holds it is about to be disabled
-              lineRef.current?.focus()
+              handFocusWherePressed(lineRef.current)
               dispatch({ type: 'cleared' })
             }}
             onRemove={(chip, index) => {

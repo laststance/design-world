@@ -93,3 +93,26 @@ export function handFocus(
   }
   element?.focus({ ...options, focusVisible })
 }
+
+/**
+ * Hands the focus on as {@link handFocus} does, and scrolls to the element only when the reader's last input was a key.
+ *
+ * A press that takes its control away, or ends a phase, hands the focus on (`DESIGN.md`, "Focus never falls to the page
+ * body"). A bare `focus()` scrolls the element into view, and the element is often far from the pointer (a heading at
+ * the top, a row put back higher up), so the page slid under the pointer that had just pressed (`DESIGN.md`, "A press
+ * holds in every state of its specimen", #657). A keyboard reader still sees the focus brought into view. The phase
+ * hand-overs of the staged tests (aesthetic usability, cognitive load, onboarding), the toast's put-back and close, the
+ * filter's clear and the scheduler's today button call it.
+ *
+ * @param element - The element that takes the focus; nothing happens when there is none.
+ *
+ * @example
+ * ```ts
+ * handFocusWherePressed(headingRef.current)
+ * ```
+ */
+export function handFocusWherePressed(
+  element: HTMLElement | null | undefined,
+): void {
+  handFocus(element, { preventScroll: focusVisibleInOwnDocument() !== true })
+}

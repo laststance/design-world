@@ -47,6 +47,13 @@ interface AppScreenProps {
   readonly mainClassName?: string
   /** Whether the screen is inert, behind a modal drawer or dialog; not by default. */
   readonly inert?: boolean
+  /**
+   * Whether the main area is a Tab stop of its own; not by default (see {@link AppScreen}). A layout whose controls all
+   * stand in its sidebar and its top bar leaves the main area with words alone, which scroll in a phone's window, and a
+   * region that scrolls and holds nothing the keyboard reaches can be scrolled by no key (axe's
+   * `scrollable-region-focusable`): such a layout asks for it.
+   */
+  readonly isMainTabStop?: boolean
 }
 
 /** What the screen's own root takes: it fills the window and keeps what overflows inside it. */
@@ -102,6 +109,7 @@ export function AppScreen({
   layout = 'screen',
   mainClassName = '',
   inert = false,
+  isMainTabStop = false,
 }: AppScreenProps): ReactElement {
   // A plain reading document uses no application rail and no trapped inner scroller
   if (layout === 'document') {
@@ -145,7 +153,10 @@ export function AppScreen({
         </div>
       ) : null}
       {start}
-      <main tabIndex={-1} className={`${MAIN_CLASS} ${mainClassName}`.trim()}>
+      <main
+        tabIndex={isMainTabStop ? 0 : -1}
+        className={`${MAIN_CLASS} ${mainClassName}`.trim()}
+      >
         {children}
       </main>
       {aside}

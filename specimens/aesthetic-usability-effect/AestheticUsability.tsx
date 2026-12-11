@@ -2,6 +2,7 @@ import { useEffect, useReducer, useRef } from 'react'
 import type { ReactElement } from 'react'
 
 import { AppScreen } from '../shared/AppScreen.tsx'
+import { handFocusWherePressed } from '../shared/hand-focus.ts'
 
 import {
   ORDER_NOTE,
@@ -57,9 +58,12 @@ export default function AestheticUsability(): ReactElement {
     if (focusTarget === null) {
       return
     }
-    pageRef.current
-      ?.querySelector<HTMLElement>(`[data-focus-target="${focusTarget}"]`)
-      ?.focus()
+    // The press that began the phase keeps the page where it stands; a key brings the control into view
+    handFocusWherePressed(
+      pageRef.current?.querySelector<HTMLElement>(
+        `[data-focus-target="${focusTarget}"]`,
+      ),
+    )
   }, [focusTarget])
 
   return (

@@ -126,30 +126,23 @@ export function holdInPlace(element: Element, until?: AbortSignal): void {
 }
 
 /**
- * Keeps the block of a static specimen as tall as it was when a press is about to close one of its open sections: a
- * section that folds near the page's end makes the page shorter, the browser pulls the window up, and the summary just
- * pressed drops by the body's height under the pointer (40 to 182px on the heading structure, the design tokens' tree
- * and the disclosure triangle; issue #657, and #788 for a section the reader opened first). The room stands at the
- * block's foot, after its last line, only once a section has closed.
+ * Keeps the page of a static specimen at least as tall as it was when a press is about to change it: a press that makes
+ * the markup shorter (a section that folds, a choice that shows fewer items or a shorter sample) near the page's end
+ * makes the page shorter, the browser pulls the window up, and the control just pressed drops under the pointer (40 to
+ * 182px on the heading structure, the design tokens' tree and the disclosure triangle, 101px on the avatar group's
+ * summary, 20 to 68px on the stack's, the centring's and the chunking's choices; issue #657, and #788 for a section the
+ * reader opened first). The room is the document's, under the block, so the block itself keeps the height its markup
+ * gives it: a block that a stage centres in its window stays centred as it was.
  *
  * @param root - The block that holds the specimen's markup.
- * @param summary - The summary just pressed.
  */
-function holdHeightOnClose(root: HTMLElement, summary: Element): void {
-  const details = summary.parentElement
-  // Only the summary of an open section closes it
-  if (
-    !(details instanceof HTMLDetailsElement) ||
-    !details.open ||
-    details.querySelector(':scope > summary') !== summary
-  ) {
-    return
-  }
+function holdHeightOnPress(root: HTMLElement): void {
+  const page = root.ownerDocument.documentElement
   const held = Math.max(
-    root.getBoundingClientRect().height,
-    Number.parseFloat(root.style.minHeight) || 0,
+    page.scrollHeight,
+    Number.parseFloat(page.style.minHeight) || 0,
   )
-  root.style.minHeight = `${String(held)}px`
+  page.style.minHeight = `${String(held)}px`
 }
 
 /**
@@ -177,16 +170,12 @@ export function keepPressedSummariesInPlace(root: HTMLElement): () => void {
   root.addEventListener(
     'click',
     (event) => {
+      // Every press keeps the block's height, so that a page at its end does not pull the window up
+      holdHeightOnPress(root)
       const summary =
         event.target instanceof Element ? event.target.closest('summary') : null
-      // A press on no summary leaves the page alone
-      if (summary === null) {
-        return
-      }
-      // A press that closes a section keeps the block's height, so that a page at its end does not pull the window up
-      holdHeightOnClose(root, summary)
       // Only a press that opens a section below an open one moves the pressed summary
-      if (foldsSectionAbove(summary)) {
+      if (summary !== null && foldsSectionAbove(summary)) {
         holdInPlace(summary, listeners.signal)
       }
     },

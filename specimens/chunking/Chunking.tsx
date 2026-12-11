@@ -1,7 +1,8 @@
-import { useEffect, useReducer } from 'react'
+import { useEffect, useReducer, useRef } from 'react'
 import type { ReactElement } from 'react'
 
 import { AppScreen } from '../shared/AppScreen.tsx'
+import { holdHeight, releaseHeight } from '../shared/hold-height.ts'
 
 import {
   ORDER_SENTENCE,
@@ -61,6 +62,19 @@ export default function Chunking(): ReactElement {
     drawInitialState,
   )
   const isStudying = state.phase === 'studying'
+  const trialCellRef = useRef<HTMLDivElement>(null)
+  const summaryCellRef = useRef<HTMLDivElement>(null)
+  const isReset = state.phase === 'reset'
+
+  // The room that Reset held goes with the next trial, which draws its own panel
+  useEffect(() => {
+    // While the page still shows what Reset left, the room stays
+    if (isReset) {
+      return
+    }
+    releaseHeight(trialCellRef.current)
+    releaseHeight(summaryCellRef.current)
+  }, [isReset])
 
   // The countdown runs only while the code is on screen; any other phase and an unmount clear the interval
   useEffect(() => {
@@ -109,10 +123,10 @@ export default function Chunking(): ReactElement {
           </p>
         </div>
         <div className={LAYOUT_CLASS}>
-          <div className={TRIAL_CELL_CLASS}>
+          <div className={TRIAL_CELL_CLASS} ref={trialCellRef}>
             <TrialPanel dispatch={dispatch} state={state} />
           </div>
-          <div className={SUMMARY_CELL_CLASS}>
+          <div className={SUMMARY_CELL_CLASS} ref={summaryCellRef}>
             <Summary state={state} />
           </div>
           <div className={RESET_CELL_CLASS}>
@@ -120,6 +134,9 @@ export default function Chunking(): ReactElement {
               className={QUIET_BUTTON_CLASS}
               data-chunking-reset=""
               onClick={() => {
+                // Reset makes the trial and the summary shorter: both keep their height, so Reset stays under the pointer
+                holdHeight(trialCellRef.current)
+                holdHeight(summaryCellRef.current)
                 dispatch({ type: 'reset', seed: seedFrom(Math.random()) })
               }}
               type="button"

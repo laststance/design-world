@@ -5,7 +5,8 @@ import { useId, useRef, useState } from 'react'
 import type { ActionDispatch, ReactElement, Ref } from 'react'
 import { flushSync } from 'react-dom'
 
-import { handFocus } from '../shared/hand-focus.ts'
+import { handFocusWherePressed } from '../shared/hand-focus.ts'
+import { holdHeight } from '../shared/hold-height.ts'
 
 import {
   BUTTON_CLASS,
@@ -213,7 +214,7 @@ function FillFields({
                 dispatch({ type: 'detachFill', id: layer.id })
               })
               // Detach goes with the token: the colour field that takes its place takes the focus, never the page body
-              handFocus(colourFieldRef.current)
+              handFocusWherePressed(colourFieldRef.current)
             }}
             ref={detachRef}
           >
@@ -264,7 +265,7 @@ function FillFields({
                 dispatch({ type: 'bindToken', id: layer.id, token })
               })
               // A token's button goes with the colour it binds: Detach in its place takes the focus, never the page body
-              handFocus(detachRef.current)
+              handFocusWherePressed(detachRef.current)
             }}
           >
             {token}
@@ -380,6 +381,7 @@ export function InspectorPanel({
   dispatch,
 }: InspectorPanelProps): ReactElement {
   const layer = selectedLayer(state)
+  const panelRef = useRef<HTMLElement>(null)
   // With nothing chosen the panel says so and says where to start
   if (layer === undefined) {
     return (
@@ -401,6 +403,7 @@ export function InspectorPanel({
     <section
       aria-labelledby="inspector-title"
       className={INSPECTOR_PANEL_CLASS}
+      ref={panelRef}
     >
       <h2 className={PANEL_TITLE_CLASS} id="inspector-title">
         Properties
@@ -422,6 +425,8 @@ export function InspectorPanel({
                 aria-expanded={isOpen}
                 className={SECTION_HEAD_CLASS}
                 onClick={() => {
+                  // A fold makes the panel shorter: it keeps its height, so that a page at its end does not slide under the pointer
+                  holdHeight(panelRef.current)
                   dispatch({ type: 'toggleSection', section })
                 }}
               >

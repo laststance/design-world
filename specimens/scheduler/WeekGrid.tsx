@@ -1,7 +1,9 @@
 import { useReducer, useRef } from 'react'
 import type { ReactElement } from 'react'
+import { flushSync } from 'react-dom'
 
 import { AppScreen } from '../shared/AppScreen.tsx'
+import { handFocusWherePressed } from '../shared/hand-focus.ts'
 import { NextLevelIcon, PreviousLevelIcon } from '../shared/popup-icons.tsx'
 import { RadioRow } from '../shared/RadioRow.tsx'
 import type { SpecimenProps } from '../specimen-state.ts'
@@ -78,7 +80,7 @@ export default function WeekGrid({
   /** Puts the suggestion card away and keeps the keyboard where the page can use it. */
   function putCardAway(): void {
     dispatch({ type: 'dismiss' })
-    todayButton.current?.focus()
+    handFocusWherePressed(todayButton.current)
   }
 
   return (
@@ -110,7 +112,15 @@ export default function WeekGrid({
               <button
                 className={`${SCHEDULER_BUTTON_CLASS} whitespace-nowrap`}
                 onClick={() => {
-                  dispatch({ type: 'offer' })
+                  // The button goes as the card comes: the focus goes to the card's first answer, never to the page body
+                  flushSync(() => {
+                    dispatch({ type: 'offer' })
+                  })
+                  handFocusWherePressed(
+                    document.querySelector<HTMLElement>(
+                      '[data-suggestion] [data-suggestion-answer]',
+                    ),
+                  )
                 }}
                 type="button"
               >

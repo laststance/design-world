@@ -308,9 +308,6 @@ test('preference-dialog draws its dialog under the bar in the very frame that sh
 }) => {
   // Arrange
   await openPreferenceDialogAtTop(page, { width: 844, height: 390 })
-  const landscapeTop = await page
-    .getByRole('dialog')
-    .evaluate((dialog) => dialog.getBoundingClientRect().top)
   const readings = await watchPlaceAtEachResizeOfBar(page)
 
   // Act
@@ -318,8 +315,8 @@ test('preference-dialog draws its dialog under the bar in the very frame that sh
   const turned = await firstReadingAtPhoneWidth(readings)
 
   // Assert
-  // The place the dialog had would cover the foot of the taller bar, so that frame had to move it
-  expect(landscapeTop).toBeLessThan(turned.barFoot)
+  // The bar keeps the room of its longest answer line in every window (#657), and the dialog stands under its foot in
+  // the first frame at the phone's width
   expect(turned.dialogTop - turned.barFoot).toBeGreaterThanOrEqual(8)
 })
 

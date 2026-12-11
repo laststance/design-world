@@ -704,6 +704,11 @@
   </div>
 </main>
 <style>
+  /* Nothing of the specimen anchors the window's scroll, which followed a folder that a press opened at the page's end, which took Concepts 88px up (DESIGN.md, "A press holds in every state
+     of its specimen"; #657) */
+  .sp {
+    overflow-anchor: none;
+  }
   .sp {
     position: relative;
     box-sizing: border-box;
