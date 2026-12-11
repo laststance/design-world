@@ -139,7 +139,7 @@ function keepScrollersStill(
  * around the label are also put back where they stood ({@link keepScrollersStill}). A focus by the keyboard is no press:
  * the Tab key still brings a choice into view.
  *
- * Called by the specimen host once the specimen has mounted (the way `holdFragmentLinks` is), and undone when the host
+ * Called by the specimen host once the specimen has mounted (the way {@link holdFragmentLinks} is), and undone when the host
  * unmounts.
  *
  * @param view - The window of the specimen's document.
@@ -163,7 +163,8 @@ export function holdLabelPresses(view: Window): () => void {
     keepScrollersStill(scrollersAround(label), view)
     // A choice that has the focus already takes no second one
     if (view.document.activeElement !== choice) {
-      choice.focus({ preventScroll: true })
+      // A press by a pointer: the focus that the label would give draws no keyboard ring either
+      choice.focus({ preventScroll: true, focusVisible: false })
     }
   }
   // Captured, so that the focus is taken before the label's activation, which follows the press's last listener

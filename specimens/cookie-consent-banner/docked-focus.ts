@@ -31,7 +31,7 @@ function pageScrollerOf(element: Element): Element {
  * Keeps the page still when a control of a notice docked at the window's foot takes the focus.
  *
  * The docked notice is always in view, so a focus on its controls has nothing to reveal; its controls cancel the
- * specimen's 64px of scroll padding (`DOCKED_CLASS`), which ended Chromium's scroll. WebKit still scrolled the page
+ * specimen's 64px of scroll padding ({@link DOCKED_CLASS}), which ended Chromium's scroll. WebKit still scrolled the page
  * about 290px a moment after a focus on a control of the two bars that stand flush with the window's foot (`sticky` at
  * `bottom: 0`), as though they stood where the page ends: the bar stayed where it was and the shop jumped under the
  * reader (issue #724; lifted 16px off the foot, it scrolled nothing). For a moment after the focus each scroll of the

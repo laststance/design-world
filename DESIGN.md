@@ -1690,6 +1690,34 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   next change (70 and 123px), so a menu whose trigger a region scrolls sideways stays in the window (`sticky` on the
   tabbed table's row menu). A label that draws a hidden check box holds its name in words (visually hidden ones beside a
   drawn box), so that the read, a reader and a screen reader name it.
+- **A press holds in every state of its specimen** (issue #657). The rule above is judged where the page rests once a
+  press's animations are over, with the pointer resting on the control first as a reader's does: the pressed control
+  stands within 1px of where it stood (the move its two edges share: a control that scales round its middle as it takes
+  the focus has moved nothing), a control that its press takes away leaves what the pointer is on now where it was (a
+  bar that goes leaves the page under it still), the page around an entry's stage holds still, and a link to a place
+  keeps the focus. A read 100ms after a press saw an accordion header part of the way up a fold of 88px, and held a
+  20px lift of a tall block for no move while the point stayed inside it. It holds in every state, not on arrival
+  alone: after each other choice of the specimen changed (a group of chips walked there and back, so that the chips
+  after it are pressed under its first choice and its last: the CSS grid's Filter chips moved 72 to 144px under one or
+  two columns, #578), after a press brings a control (the Restore that the last removal shows came back 98px lower), with
+  the page scrolled to its end (the tea shelf's Green after Black jumped 208px, #656), with the point of the press near
+  the window's foot (a browser scrolls an element it focuses out of the 64px of scroll padding: a chip went 318 to 380px
+  up), and in the entry's stage, whose frame is a window of its own inside the entry page. The specimen host gives a
+  label's hidden choice the focus with no scroll, and puts the boxes around the label back for three frames where a
+  component hands the focus on to the part it draws (`specimens/label-presses.ts`); a link to a place gives the focus
+  back to itself once the browser has jumped (`keepFocusOnLink` of `specimens/fragment-links.ts`); a header that one at
+  a time opens below an open one is held in place while the section above folds (`holdInPlace` of
+  `specimens/summary-place.ts`); a line that a press writes keeps its longest sentence's room (the off canvas State box,
+  the cookie answer line, the parcel list's message, the check answers' send box), and so does a row that a choice
+  writes into (every triage lane row says its next step, every block of the focus frame keeps the room of Read); a row of
+  removable items keeps a removed item's place, empty and dashed, so that Restore stays where it was (the pills, the
+  tags, the token field's recipients); a part whose rows a press reorders takes `overflow-anchor: none` (the CSS grid's
+  tiles, the tea shelf); a control that folds a sidebar stands where the fold does not carry it (the collapsible
+  sidebar's toggle at the header's start); and a notice docked flush with the window's foot
+  keeps the page still a moment after a focus on its controls, which WebKit scrolled about 290px
+  (`specimens/cookie-consent-banner/docked-focus.ts`, #724). Test: `tests/site/specimen-presses.spec.ts`, every
+  specimen page by a mouse at 1280px and a finger at 390px in each state of `tests/site/specimen-press-states.ts`, with
+  the proof of each state on a page built wrong in that one way.
 - **Room held for a press is a place the layout already has, never a blank band at rest** (the audit of version 1, issue
   #504). The room that keeps a press from moving the page showed as empty space at rest on two specimens: the chat
   launcher's page held 31rem for its open panel, most of it empty, with the tile at the fold and "Save my list" out of

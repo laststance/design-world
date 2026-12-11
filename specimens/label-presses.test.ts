@@ -52,7 +52,7 @@ function focusesOfPress(
   return options
 }
 
-test("a press on a chip that draws a hidden check box focuses the box without a scroll, so that the label's own focus near the window's foot scrolls nothing", () => {
+test("a press on a chip that draws a hidden check box focuses the box without a scroll or a keyboard ring, so that the label's own focus near the window's foot scrolls nothing", () => {
   // Arrange
   openPage(
     '<label id="chip"><input class="vh" type="checkbox"><span>Boats</span></label>',
@@ -62,7 +62,7 @@ test("a press on a chip that draws a hidden check box focuses the box without a 
   const focuses = focusesOfPress('#chip span')
 
   // Assert
-  expect(focuses[0]).toEqual({ preventScroll: true })
+  expect(focuses[0]).toEqual({ preventScroll: true, focusVisible: false })
 })
 
 test('a press on a label that draws a radio by its `for` focuses the radio without a scroll too', () => {
@@ -75,7 +75,7 @@ test('a press on a label that draws a radio by its `for` focuses the radio witho
   const focuses = focusesOfPress('#pick')
 
   // Assert
-  expect(focuses[0]).toEqual({ preventScroll: true })
+  expect(focuses[0]).toEqual({ preventScroll: true, focusVisible: false })
 })
 
 test('a press on the check box itself, on a label of a text field, or with a modifier key is left to the browser', () => {
@@ -89,9 +89,15 @@ test('a press on the check box itself, on a label of a text field, or with a mod
   const onTextLabel = focusesOfPress('#name')
 
   // Assert
-  expect(onBox).not.toContainEqual({ preventScroll: true })
-  expect(withShift).not.toContainEqual({ preventScroll: true })
-  expect(onTextLabel).not.toContainEqual({ preventScroll: true })
+  expect(onBox).not.toContainEqual({ preventScroll: true, focusVisible: false })
+  expect(withShift).not.toContainEqual({
+    preventScroll: true,
+    focusVisible: false,
+  })
+  expect(onTextLabel).not.toContainEqual({
+    preventScroll: true,
+    focusVisible: false,
+  })
 })
 
 test('a press on a label whose check box has the focus already, or after the hold is taken away, focuses nothing', () => {
@@ -107,8 +113,14 @@ test('a press on a label whose check box has the focus already, or after the hol
   const released = focusesOfPress('#chip span')
 
   // Assert
-  expect(focused).not.toContainEqual({ preventScroll: true })
-  expect(released).not.toContainEqual({ preventScroll: true })
+  expect(focused).not.toContainEqual({
+    preventScroll: true,
+    focusVisible: false,
+  })
+  expect(released).not.toContainEqual({
+    preventScroll: true,
+    focusVisible: false,
+  })
 })
 
 test('a press on a label that wraps the button of a switch focuses the button without a scroll', () => {
@@ -121,7 +133,7 @@ test('a press on a label that wraps the button of a switch focuses the button wi
   const focuses = focusesOfPress('#row')
 
   // Assert
-  expect(focuses[0]).toEqual({ preventScroll: true })
+  expect(focuses[0]).toEqual({ preventScroll: true, focusVisible: false })
 })
 
 test('a scroll of the box around a pressed label in the frames after the press is put back, so that a focus a component hands on moves nothing', () => {

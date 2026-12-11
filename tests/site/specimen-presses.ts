@@ -60,16 +60,16 @@ export type PressKind = 'links' | 'controls'
  * The states of a specimen a press is made in (issue #657: the sweep pressed on arrival only, and the reviews found
  * presses that moved what was under the pointer once a choice had changed, at the page's end and near the window's foot).
  *
- * - `arrival`: each control in the middle of the window, on the choices the page arrived with (a choice that a press
+ * - `'arrival'`: each control in the middle of the window, on the choices the page arrived with (a choice that a press
  *   changes is put back before the next press).
- * - `in-turn`: each control in the middle of the window, on the page the presses before it left: no choice is put back,
+ * - `'in-turn'`: each control in the middle of the window, on the page the presses before it left: no choice is put back,
  *   a group of choices is walked there and back (each choice pressed after each of its neighbours, so that the
  *   controls after the group are pressed under its first choice too), and a control that a press brings (a Restore that
  *   the last removal shows) is pressed next.
- * - `near-the-foot`: each control whose press sends the focus to another element (the hidden input that a chip draws,
+ * - `'near-the-foot'`: each control whose press sends the focus to another element (the hidden input that a chip draws,
  *   a part that takes the focus from a closing one), with the point of the press {@link FOOT_GAP_PX} above the foot of
  *   its scroller's window, on the choices the page arrived with.
- * - `at-the-end`: the page scrolled to its end before each press, each control that the window shows there pressed
+ * - `'at-the-end'`: the page scrolled to its end before each press, each control that the window shows there pressed
  *   where it stands, walked as `in-turn` walks.
  */
 export type PressState = 'arrival' | 'in-turn' | 'near-the-foot' | 'at-the-end'
