@@ -161,6 +161,19 @@
   box-shadow: 0 0 0 2px var(--bg);
 }
 
+/* A code block's text scrolls sideways in a box of its own (Blume's `pre.astro-code > code`, a Tab stop), which fills
+   the block, and the block cuts what reaches past its edge: the mark stands inside the box, 2px of black within its
+   edge and then 2px of white, and the text starts 4px lower, under the ring (DESIGN.md, "Rules"; the commands of the
+   page For agents). */
+pre.astro-code > code {
+  padding-block-start: var(--space-4);
+}
+
+pre.astro-code > code:focus-visible {
+  outline-offset: -4px;
+  box-shadow: inset 0 0 0 2px var(--bg);
+}
+
 /* The image outline (DESIGN.md, "Image outline"): every still drawn as a picture, a tile's still on the Atlas and on the
    Variants index, stands in a box of this class. The box clips the still to the media corners and draws a 1px outline of
    pure white at 10% just inside its edge, so that a dark still does not dissolve into the black page. It is the box's

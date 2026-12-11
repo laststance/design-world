@@ -62,7 +62,10 @@ time out instead of taking its token.
   lies over (a bar, a pill) has only what is left of it; the corners that a round border cuts from a button's box are
   its press. A word that is shorter than 44px (a breadcrumb, a section of the top bar) reaches 44px with `min-width` or
   an `::before` that draws nothing. A link inside a sentence is never a target: links stand as rows or controls.
-- The focus mark is a double ring: 2px of black against the element, then 2px of white.
+- The focus mark is a double ring: 2px of black against the element, then 2px of white. No frame cuts it: a Tab stop that
+  fills a box which cuts what reaches past its edge draws the ring inside its own edge (`outline-offset: -4px`, the black
+  ring inset), as a code block's scrolling text does (`pre.astro-code > code`, `theme.css`); `tests/site/site-rules.spec.ts`
+  holds it on every page.
 - A review finding becomes a rule in one of three ways (`PR_CYCLE.md`, step 7). This document is what the next
   implementer builds from, so a lesson that is not written here is learnt again:
   - `fixed`: a one-off fault. A pull request fixes the code, and this document stays as it is.
