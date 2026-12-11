@@ -696,19 +696,62 @@ for (const { address, start } of STAGE_ENTRIES) {
       if (way !== 'keyboard') {
         expect(await page.evaluate(() => window.scrollY)).toBe(scrollBefore)
       } else {
-        const box = await frame
-          .getByRole(start.role, { name: start.name, exact: true })
-          .boundingBox()
         const windowHeight = page.viewportSize()?.height ?? 0
-        expect([
-          (box?.y ?? -1) >= 0,
-          (box?.y ?? 0) + (box?.height ?? 0) <= windowHeight,
-        ]).toEqual([true, true])
+        // The entry page may scroll smoothly to the control: read its place until the scroll has brought it in
+        await expect
+          .poll(async () => {
+            const box = await frame
+              .getByRole(start.role, { name: start.name, exact: true })
+              .boundingBox()
+            // Half a pixel of rounding: the frame stands at a fraction of a pixel (Upgrade and pay's foot at 844.14 of 844)
+            return [
+              (box?.y ?? -1) >= -0.5,
+              (box?.y ?? 0) + (box?.height ?? 0) <= windowHeight + 0.5,
+            ]
+          })
+          .toEqual([true, true])
       }
       await context.close()
     })
   }
 }
+
+test("a key that enters the choice cards' stage while Upgrade and pay stands under the window's foot brings it into the window with the keyboard's ring", async ({
+  browser,
+}) => {
+  // Arrange
+  const { context, page } = await windowFor(browser, 'keyboard', 1280)
+  await page.goto(
+    '/atlas/components/choice-cards?variant=choice-cards--billing-period-bar',
+  )
+  const operate = page.getByRole('button', { name: 'Operate the specimen' })
+  await expect(operate).toBeAttached({ timeout: 15_000 })
+  await operate.focus()
+  // The reader scrolls back to the page's top with the focus on the stage, so its start control lies under the foot
+  await page.evaluate(() => {
+    window.scrollTo(0, 0)
+  })
+  const frame = page.frameLocator('iframe.stage-frame')
+  const upgrade = frame.getByRole('button', { name: /Upgrade and pay/ })
+
+  // Act
+  await page.keyboard.press('Enter')
+
+  // Assert
+  // A focus that kept the page still left the ring under the window's foot, measured in the frame's window alone
+  await expectFocusSaysWhose(upgrade, 'keyboard')
+  const windowHeight = page.viewportSize()?.height ?? 0
+  await expect
+    .poll(async () => {
+      const box = await upgrade.boundingBox()
+      return [
+        (box?.y ?? -1) >= -0.5,
+        (box?.y ?? 0) + (box?.height ?? 0) <= windowHeight + 0.5,
+      ]
+    })
+    .toEqual([true, true])
+  await context.close()
+})
 
 // One test for each way of pressing, for the hand-overs that the reviews found in the entry's stage
 for (const way of WAYS) {
