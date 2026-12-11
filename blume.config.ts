@@ -9,6 +9,7 @@ import type { LocalFontConfig } from 'blume/theme/fonts.ts'
 import { searchPopularLinks } from './components/search-dialog.ts'
 import { ATLAS_FRAGMENT_ID } from './components/site-tree.ts'
 import { agentAddressesTag } from './features/agents/agent-addresses.ts'
+import { bundleMcpServer, MCP_BUNDLE } from './features/agents/mcp-bundle.ts'
 import { changelogMarkdown } from './features/changelog/changelog-markdown.ts'
 import { decisionPageMarkdown } from './features/decision/decision-markdown.ts'
 import { entryPageMarkdown } from './features/entry/entry-markdown.ts'
@@ -31,6 +32,7 @@ import {
   decisionsIndexMarkdown,
 } from './features/indexes/index-markdown.ts'
 import { licenceLinksMarkdown } from './features/licence/licence-links.ts'
+import { REGISTRY_INDEX_ADDRESS } from './features/registry/registry-addresses.ts'
 import {
   JAPANESE_MEANING_FILE_NAME,
   MEANING_FILE_NAME,
@@ -230,12 +232,13 @@ const sourcesLeftOut = sourcesLeftOutOfStyles(PROJECT_ROOT, {
 // stands), the registry the specimen host imports, served to Vite as a module with no file, and the paths Tailwind
 // leaves out of Blume's two style sheets. Once the build is done the host files Blume wrote into it get the specimen
 // pages' frame-ancestors, and the build stops unless both were there to get it (nothing in a build says which host it
-// goes to), it is a static one and the checkout's root lets only the site frame a specimen page.
+// goes to), it is a static one and the checkout's root lets only the site frame a specimen page. Last, the MCP server is
+// bundled for the function that Vercel runs beside the static build (api/mcp.ts).
 const buildSteps: AstroIntegration = {
   name: 'design-world-build-steps',
   hooks: {
     // Blume's integration comes before the site's, so its vercel.json and _headers are there by now
-    'astro:build:done': ({ dir }) => {
+    'astro:build:done': async ({ dir }) => {
       // Fail loudly if leftOutSourcesTransform never matched Blume's generated style sheets during this build
       assertLeftOutSourcesApplied(
         matchedBlumeStylesheets,
@@ -250,6 +253,8 @@ const buildSteps: AstroIntegration = {
       // These checks read only what a static build writes, and a host that builds from the checkout reads its root too
       assertStaticBuild(buildOutput)
       assertCheckoutRootLetsOnlyTheSiteFrame(PROJECT_ROOT)
+      // The MCP server's function, bundled beside api/mcp.ts with Blume's search in it (#474)
+      await bundleMcpServer(PROJECT_ROOT, MCP_BUNDLE)
     },
     'astro:config:done': ({ buildOutput: output }) => {
       buildOutput = output
@@ -287,6 +292,22 @@ const buildSteps: AstroIntegration = {
       injectRoute({
         pattern: '/variants/[id].json',
         entrypoint: projectFile('./features/variant-files/variant-endpoint.ts'),
+        prerender: true,
+      })
+      // The registry: each variant's code as an item that `npx shadcn@latest add <address>` installs (#474), and the
+      // index of every item
+      injectRoute({
+        pattern: REGISTRY_INDEX_ADDRESS,
+        entrypoint: projectFile(
+          './features/registry/registry-index-endpoint.ts',
+        ),
+        prerender: true,
+      })
+      injectRoute({
+        pattern: '/r/[id].json',
+        entrypoint: projectFile(
+          './features/registry/registry-item-endpoint.ts',
+        ),
         prerender: true,
       })
       // The file the search dialog fetches beside its index when it first opens: the meaning layer's table and vectors
@@ -498,6 +519,10 @@ export default defineConfig({
         ),
       ),
     },
+    // The copy for an agent (`<page>.md`, which "Copy page" copies, and the JSON API's `markdown`) leaves out what only
+    // the search reads: the derived keywords and the two lists of phrases, 7 to 11 KB of an entry's copy that an agent
+    // pays for and reads nothing in (#539). The search index still gets them from the pages themselves.
+    omitFrontmatter: ['search', 'describedAs', 'describedAsJa'],
     // The Markdown each of the site's tags becomes in the agent-facing copies (`<page>.md`, llms-full.txt, the
     // search index), so that no copy carries a component tag.
     markdownComponents: {

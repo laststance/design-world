@@ -11,6 +11,7 @@
     "content/**/meta.ts",
     "content/**/meta.test.ts",
     "*.ts",
+    "api",
     "lib",
     "components",
     "pages",

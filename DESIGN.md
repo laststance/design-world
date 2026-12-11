@@ -78,8 +78,11 @@ time out instead of taking its token.
   left, then the live sections, then at the right the search field (Blume's search button shown as a field, from 640px
   with the key that opens it at its end: ⌘K, or Ctrl K off an Apple device; it says what it takes, "Search or describe a
   UI", which is also its name, 256px wide; from 64rem to 74rem it is the 44px button alone, since the seven sections need
-  560px of the bar there and the field 256px more than the bar has) and a dark
-  grey "GitHub" pill. The current section has heavier type and a 2px white bar at the bar's lower edge, under its
+  560px of the bar there and the field 256px more than the bar has), a dark grey "Connect your agent" pill to the page
+  For agents (design review D14; #490) and a dark grey "GitHub" pill. "Connect your agent" stands in the bar from 84rem
+  (1,344px) alone, the width from which the bar holds it at its natural width beside the seven sections, the 256px field
+  and "GitHub" (it would squeeze the sections or the field below it); below 64rem it is a row of the menu, under the
+  sections, and from 64rem to 84rem the footer's "For agents" leads to the page. The current section has heavier type and a 2px white bar at the bar's lower edge, under its
   words. **Every control of the bar is a pill** ("The pill"): the name and the sections are pills with no ground of
   their own (`pill pill-bare`: transparent, 12px of side that a negative margin gives back, so that the bar's words
   stand where plain links would), so that one shape is the focus mark of the whole bar, a capsule 40px high at 12px
@@ -102,7 +105,8 @@ time out instead of taking its token.
   10px at 1024, when the seven sections and the 210px field needed 1,119px of window; the 256px field needs 1,177px), so
   a part that does not fit gives way (the search field to its button from 64rem to 74rem) and is never squeezed.
   `tests/site/header-clearance.spec.ts` measures the gap of every neighbouring pair and the window's edge at every
-  width where the bar's layout changes (320, 360, 375, 400, 640, 64rem, 74rem) and at a step of 8px between them.
+  width where the bar's layout changes (320, 360, 375, 400, 640, 64rem, 74rem, 84rem) and at a step of 8px between
+  them.
 - **Below 64rem** (1024px, or more for a reader whose browser has larger letters: the width from which Blume shows
   its navigation drawer as the sidebar) the section links move behind a "Menu" pill, which opens the full-screen
   menu: it covers the whole window under the top bar, edge to edge, and has two parts. At its top stand the sections,
@@ -366,7 +370,7 @@ field is named by the words it shows, "Search or describe a UI" (`SEARCH_PROMPT`
 - **A search that cannot answer** (its client or index does not load, or the search rejects) puts a panel in the place of
   the results: "Search is not available right now.", a "Try again" pill that loads the search once more and answers the
   field, and a pill "Browse the areas of the Atlas" (design review D22). Blume's "Something went wrong. Please try
-  again." is not heard. It is a status, as the miss state is.
+  again." is not heard. Its first line is heard as the miss state's is.
 - **Ground.** The dialog is a panel: the second surface (`--s2`), the panel's corners (`--r-panel`) and no blur. The
   row the keys or the pointer are on is the fourth surface (`--s4`), a key cap the third (`--s3`). What lies behind is
   dimmed by black (`--bg`) at 0.72 where a mouse is the pointer and the window is 64rem wide or more: a laptop's page
@@ -595,7 +599,13 @@ field is named by the words it shows, "Search or describe a UI" (`SEARCH_PROMPT`
   in words and never as links ("The Systems area is not open yet."; design review D16), and none stands once every area
   is open. When a word of five letters or more matches no page and lies one or two edits from a word of an entry's
   name, a pill offers the nearest names ("Did you mean "accordion"?"), which a press asks in the field (#532); it is a
-  control of its own, never a link inside the advice. It is a status, so a screen reader hears it. None of the three keys
+  control of its own, never a link inside the advice. A screen reader hears the panel's first line ("0 results for
+  "…""): the panel enters the page with its words in one step, which a live region often does not announce (NVDA,
+  JAWS, VoiceOver at times; #741), so the panel is no live region and its line (`data-blume-search-miss-line`) is
+  written into a status of the dialog that is in the page before it, unseen (`data-blume-search-miss-status`), and
+  emptied when the panel goes. **A status is in the page before its words**: a line that a screen reader must hear is
+  never shown in the same step as its words (the loading words are the same rule; test:
+  `tests/site/search-dialog.spec.ts`). None of the three keys
   of the strip of hints does anything there (the arrows and Enter belong to the list of results, "Preview" to the pane),
   so the strip and its row are not drawn.
 - **Touch.** On a device with a touch screen (`any-pointer: coarse`) every control of the dialog is a 44px target: the

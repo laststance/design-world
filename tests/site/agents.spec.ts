@@ -40,6 +40,8 @@ test('the page For agents lists each address an agent can read, every one of the
       '/variants/drawer--overlay.json 200 application/json',
       '/specimens/drawer--overlay 200 text/html',
       '/stills/drawer--overlay.png 200 image/png',
+      '/r/drawer--overlay.json 200 application/json',
+      '/r/registry.json 200 application/json',
     ]),
   )
 })
@@ -69,58 +71,127 @@ test('the files the quickstart names answer: the index, the file of the Atlas an
   ])
 })
 
-test('the page says there is no MCP server, and none answers at the addresses a server would take', async ({
+test('the page says where the MCP server stands, how to add it and what each of its four tools does', async ({
   page,
-  request,
 }) => {
   // Arrange
-  const addresses = ['/mcp', '/.well-known/mcp', '/api/mcp']
+  await page.goto('/agents')
+  const content = page.locator('#blume-content')
 
   // Act
-  await page.goto('/agents')
-  const statuses = []
-  // Each address of the list is asked for in turn
-  for (const address of addresses) {
-    statuses.push((await request.get(address)).status())
-  }
+  const toolNames = await content
+    .locator('h2:has-text("Connect your agent") ~ ul')
+    .first()
+    .locator('li > code:first-child')
+    .allInnerTexts()
 
   // Assert
   await expect(
-    page.getByText('There is no MCP server: an agent reads files.'),
+    content.getByRole('heading', { name: 'Connect your agent' }),
   ).toBeVisible()
-  expect(statuses).toEqual([404, 404, 404])
+  await expect(
+    content.getByText(
+      'claude mcp add --transport http design-world https://design-world-two.vercel.app/api/mcp',
+    ),
+  ).toBeVisible()
+  expect(toolNames).toEqual(['search', 'list_pages', 'get_page', 'get_variant'])
 })
 
-test('the page For agents gives agents its Markdown copy with the list of addresses as links and no component tag', async ({
+test('the page gives the one line that installs a variant, and the registry item it names answers with the variant’s code', async ({
+  page,
   request,
 }) => {
   // Arrange
-  const markdownPath = '/agents.md'
+  await page.goto('/agents')
+
+  // Act
+  const item = await (await request.get('/r/drawer--overlay.json')).json()
+
+  // Assert
+  await expect(
+    page
+      .locator('#blume-content')
+      .getByText(
+        'npx shadcn@latest add https://design-world-two.vercel.app/r/drawer--overlay.json',
+      ),
+  ).toBeVisible()
+  expect(item).toMatchObject({
+    name: 'drawer--overlay',
+    type: 'registry:item',
+    title: 'Drawer: Overlay',
+  })
+  expect(item.files[0]).toMatchObject({
+    path: 'specimens/drawer/Overlay.tsx',
+    type: 'registry:file',
+    target: '~/components/design-world/specimens/drawer/Overlay.tsx',
+  })
+})
+
+test('an entry’s copy for an agent leaves out the search keywords and the lists of phrases, and keeps its name, its definition, what it is used for and its checks', async ({
+  request,
+}) => {
+  // Arrange
+  const markdownPath = '/atlas/components/drawer.md'
 
   // Act
   const markdown = await (await request.get(markdownPath)).text()
+  const frontmatter = markdown.split('\n---\n')[0] ?? ''
 
   // Assert
+  expect(frontmatter).not.toMatch(/^(?:search|describedAs|describedAsJa):/mu)
+  expect(frontmatter).toContain('title: Drawer\n')
   expect(markdown).toContain(
-    '- [/llms.txt](/llms.txt): Every page of the site with its one-line definition, section by section\n',
+    'A drawer is a panel anchored to an edge of the screen',
   )
-  expect(markdown).toContain(
-    '- [/variants/drawer--overlay.json](/variants/drawer--overlay.json): One variant as JSON',
-  )
-  expect(markdown).not.toContain('<AgentAddresses')
+  expect(markdown).toContain('Escape closes the drawer')
+  expect(markdown.length).toBeLessThan(7000)
 })
 
-test('a row of the list leads to its file with the browser’s own navigation: the client router is told to leave it alone', async ({
+test('the top bar shows "Connect your agent" as a dark grey pill like GitHub, leading to the page For agents, from 84rem where it fits, and not below it', async ({
   page,
 }) => {
   // Arrange
-  await page.goto('/agents')
-  const row = page.getByRole('link', { name: '/llms.txt', exact: true })
+  await page.setViewportSize({ width: 1344, height: 800 })
+  await page.goto('/atlas/components/drawer')
+  const bar = page.locator('[data-blume-header]')
+  const pill = bar.getByRole('link', { name: 'Connect your agent' })
 
   // Act
-  await row.click()
+  const grounds = await bar.evaluate((header) =>
+    ['.agent-link', '.github'].map((selector) => {
+      const control = header.querySelector(selector)
+      return control === null ? null : getComputedStyle(control).backgroundColor
+    }),
+  )
+  const height = await pill.evaluate(
+    (link) => link.getBoundingClientRect().height,
+  )
+  const address = await pill.getAttribute('href')
+  await page.setViewportSize({ width: 1343, height: 800 })
 
   // Assert
-  await expect(page).toHaveURL(/\/llms\.txt$/u)
-  await expect(page.locator('body')).toContainText('# Design World')
+  await expect(pill).toBeHidden()
+  expect(address).toBe('/agents')
+  expect(grounds[0]).toBe(grounds[1])
+  expect(height).toBe(40)
+})
+
+test('below 64rem the menu holds "Connect your agent" as a row under the sections, a finger’s target that leads to the page For agents', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+
+  // Act
+  await page.getByRole('button', { name: 'Menu' }).click()
+  const row = page
+    .locator('#blume-nav-drawer')
+    .getByRole('link', { name: 'Connect your agent' })
+  const box = await row.boundingBox()
+
+  // Assert
+  await expect(row).toBeVisible()
+  await expect(row).toHaveAttribute('href', '/agents')
+  expect(box?.height).toBeGreaterThanOrEqual(44)
 })
