@@ -267,7 +267,10 @@ const EMPTY_LIST_STATE: NamedState = {
   sample: <p className={EMPTY_CLASS}>No packs match.</p>,
 }
 
-/** The question that Delete asks in the swapped row, whose words stand apart: Delete, then Cancel where Delete stood. */
+/**
+ * The question that Delete asks in the swapped row and the sticky header, whose words stand apart: Delete, then Cancel
+ * where Delete stood.
+ */
 const SWAPPED_DELETE_ASKS_STATE: NamedState = {
   id: 'delete-asks',
   name: 'Delete asks again',
@@ -285,7 +288,7 @@ const SWAPPED_DELETE_ASKS_STATE: NamedState = {
 /**
  * Lists the states that the four variants with check boxes have in common, with the question their Delete asks.
  *
- * @param deleteAsks - The question's state: in a bar, or in the swapped row.
+ * @param deleteAsks - The question's state: in a bar, or in the swapped row or the sticky header.
  * @returns The states.
  */
 function sharedStates(deleteAsks: NamedState): readonly NamedState[] {
@@ -417,7 +420,7 @@ export const STICKY_HEADER_STATES: readonly NamedState[] = [
       'The same row becomes the count and the actions, in the same one line and the same height. Below 768 px Copy to…, Delete and Clear are icons that keep their words as their names. The check boxes of the rows stay in sight.',
     sample: <SampleSwappedRow />,
   },
-  ...sharedStates(BAR_DELETE_ASKS_STATE),
+  ...sharedStates(SWAPPED_DELETE_ASKS_STATE),
 ]
 
 /** A row of the inspector's list in a sample: no check box, a pack's name and its shelf, with the state held by classes. */
