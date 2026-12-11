@@ -1178,7 +1178,8 @@ which holds what the entry is used for and its checks. Under the first screen, i
 other names as plain text (each name one unit: a line breaks between names, and inside one only when the name is wider than the column), "Kinds" with the kinds or values its sources name, set the same way ("The site's words", a name leads to one thing), "In design systems" with
 what each design system the site introduces calls the thing, each name a row (the name, which leads with the arrow of an outside link to that system's
 own page for the thing, and the system's name in the second grey; the whole row is the target, as in "Not the same
-as"), "Not the same as" with
+as"; the entry's Markdown copy lists the same rows, each name linked to its page, so that the search and an agent hold
+them too, #828), "Not the same as" with
 one to three near entries, each a row (its title, which leads to the entry, and its difference in a few words; the
 whole row is the target), and the page's actions at the right ("Copy page", a dark grey pill, and a "Report a
 problem" link). The facts stand under the first screen because their length is not bounded (up to five names and
@@ -3044,11 +3045,23 @@ alike. A row of the inventory leads to the one entry its own name names (`destin
 entry whose title is the row's name, then the one that goes by it, never two); a row that names a CSS property leads
 only to a thing of its kind or to an entry that writes the property's name (#738: "white-space" never leads to
 Whitespace, nor "rule" to Rule); and a system's page whose name its row's spelling joins to another thing is read and
-recorded in `features/system/system-page-readings.ts`, with the entry of what the page shows, or none (Material
+recorded in `lib/system-page-readings.ts`, with the entry of what the page shows, or none (Material
 Design's "Navigation bar" is Bottom navigation, Primer's "Label" is Tag, Primer's "PageHeader" has no entry). A name with
 no entry stands on the system's page without a link, with what its page shows. `features/system/system-page-readings.test.ts`
 fails on a name that stands under two entries of a system's page and on a reviewed name that leads elsewhere, and
 `lib/inventory.test.ts` on a row that leads to two entries or a CSS name that leads to another kind of thing.
+A system's name that leads nowhere though the Atlas has the thing, written as a plural of an entry's name or as
+another word for it (Apple's "Windows", Material Design's "Dialogs", Atlassian's "Flag"), is read the same way and
+leads where its page says (#827): the same test file fails on a system's name that leads nowhere while, but for a
+plural, it is the name of a live entry, unless its page was read, since a plural can hide another thing (Apple's
+"Materials" is Visual effect material and not Material Design; its "Notifications" have no entry and are no Alert). A
+page that shows several things leads to one and names the others under `alsoShows` (Bootstrap's "Checks and radios"
+leads to Checkbox and shows radio buttons and switches; Primer's "Dialog" leads to Modal and shows a side sheet). An
+entry says that a system has **no equivalent** only where it was looked for in the whole index of each system the
+inventory reads whole (`inventorySource`: Material Design, Apple's guidelines, Primer, Atlassian, Bootstrap), each page
+that could be it read (`ENTRIES_READ_IN_EVERY_SYSTEM` in `lib/system-page-readings.ts`), and only of a system with no
+name that leads to it and no page read to show it (`systemsWithNoEquivalentOf` of `lib/system-names.ts`); of any other
+entry it says nothing of the systems without a name, and the test fails on a claim that a reading contradicts.
 A Japanese name (`namesJa`) cites a page about the interface thing whose title, a heading, its lead or a row of its
 glossary holds the name (`CLAUDE.md`, "Content and builds"), written as that page writes it ("マウスポインタ", "オルファン"):
 never a page about another thing that shares the word (原色 for a design system's primary colour, ライトボックス for a

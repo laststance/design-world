@@ -10,9 +10,15 @@ import {
   variantDataAddress,
 } from '../../lib/catalog.ts'
 import type { Catalog, Entry } from '../../lib/catalog.ts'
+import { readInventory } from '../../lib/inventory.ts'
+import type { InventoryRow } from '../../lib/inventory.ts'
 import { markdownLink } from '../../lib/markdown.ts'
 import type { Source } from '../../lib/schemas.ts'
 import { siteUrlFrom } from '../../lib/site.ts'
+import {
+  entrySystemNamesOf,
+  systemsWithNoEquivalentOf,
+} from '../../lib/system-names.ts'
 import { trialChoiceOf } from '../variant-files/variant-record.ts'
 
 import { entryDecisionsBlocks } from './entry-decisions.ts'
@@ -30,7 +36,9 @@ function sourceItem(source: Source): string {
 }
 
 /**
- * Writes the Markdown copy of an entry page: the definition, "Also called" and "Kinds", "Not the same as" with links, what the
+ * Writes the Markdown copy of an entry page: the definition, "Also called" and "Kinds", "In design systems" (what each
+ * design system calls the thing, linked to the system's own page, and each system read to have no equivalent: #828,
+ * #827), "Not the same as" with links, what the
  * entry is used for, each variant with its title, address and JSON file (and, for one kept from a trial, whether the
  * product chose it: {@link trialChoiceOf}), the sources with what to look for and the entry's checks. It holds no component tag, so an agent reads it as plain Markdown, and its addresses are absolute once
  * the site has a base address: the copy is read wherever it was pasted.
@@ -42,18 +50,20 @@ function sourceItem(source: Source): string {
  *
  * @param catalog - The catalog.
  * @param entry - The entry.
+ * @param rows - The rows of the inventory, which hold the design systems' names for the thing.
  * @param siteUrl - The site's base address, or nothing while no domain is chosen.
  * @returns The Markdown that replaces `<EntryPage />` in the copy.
  *
  * @example
  * ```ts
- * entryMarkdown(catalog, drawer).split('\n')[0]
+ * entryMarkdown(catalog, drawer, readInventory().rows).split('\n')[0]
  * // => 'A drawer is a panel anchored to an edge of the screen that slides in over or beside the page while the page behind it stays in view.'
  * ```
  */
 export function entryMarkdown(
   catalog: Catalog,
   entry: Entry,
+  rows: readonly InventoryRow[],
   siteUrl?: string,
 ): string {
   const blocks: string[] = [entry.definition]
@@ -61,6 +71,20 @@ export function entryMarkdown(
   // "Also called" and "Kinds", each only when the entry has a name to show on it, as the page shows them
   for (const fact of entryNameFacts(entry)) {
     blocks.push(`${fact.label}: ${fact.names.join(', ')}.`)
+  }
+
+  const systemItems = [
+    ...entrySystemNamesOf(catalog, rows, entry).map(
+      ({ name, url, systemTitle }) =>
+        `- ${systemTitle}: ${markdownLink(name, url)}`,
+    ),
+    ...systemsWithNoEquivalentOf(catalog, rows, entry).map(
+      (systemTitle) => `- ${systemTitle}: no equivalent`,
+    ),
+  ]
+  // "In design systems" only when a system has a name for the thing, or was read to have none
+  if (systemItems.length > 0) {
+    blocks.push(['In design systems:', '', ...systemItems].join('\n'))
   }
 
   const nearItems = nearEntries(catalog, entry).map(
@@ -150,5 +174,10 @@ export function entryPageMarkdown(
       `<EntryPage /> is on a page titled ${JSON.stringify(title)}, which is no entry. It belongs in the files under content/atlas/<area>/ with type: term.`,
     )
   }
-  return entryMarkdown(catalog, entry, siteUrlFrom(process.env))
+  return entryMarkdown(
+    catalog,
+    entry,
+    readInventory().rows,
+    siteUrlFrom(process.env),
+  )
 }
