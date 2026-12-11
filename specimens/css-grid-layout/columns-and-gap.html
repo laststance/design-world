@@ -443,10 +443,14 @@
   .sp .now b {
     color: #f5a524;
   }
+  /* A filter moves the tiles inside the grid (the shown ones to its front), so no tile is the window's anchor: the
+     browser's scroll anchoring followed a moved tile and scrolled the page by a row or two under the pressed chip, once
+     1 or 2 columns were chosen (DESIGN.md, "A press moves nothing under the pointer"; #578) */
   .sp .gr {
     display: grid;
     grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
     gap: var(--gap);
+    overflow-anchor: none;
   }
   .sp .t {
     display: flex;
