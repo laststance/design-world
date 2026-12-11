@@ -83,7 +83,7 @@
       <div class="ruler"></div>
       <p class="note">The grey bar is a ruler, 200&nbsp;px wide.</p>
       <div class="rb">width: 200px; padding: 20px; border: 6px</div>
-      <p class="note">
+      <p class="note rs">
         <b class="r-c"
           >content-box: the box is 252&nbsp;px wide, wider than the ruler.</b
         ><b class="r-b"
@@ -363,18 +363,31 @@
   .sp:has(#bs-b:checked) .rb {
     box-sizing: border-box;
   }
+  /* The two results share one cell, so the one shown takes the room of the longer at the page's width */
+  .sp .rs {
+    display: grid;
+  }
+  .sp .rs b {
+    grid-area: 1 / 1;
+  }
   .sp .r-b {
-    display: none;
+    visibility: hidden;
   }
   .sp .note .r-c,
   .sp .note .r-b {
     color: #f5a524;
   }
   .sp:has(#bs-b:checked) .r-b {
-    display: inline;
+    visibility: visible;
   }
   .sp:has(#bs-b:checked) .r-c {
-    display: none;
+    visibility: hidden;
+  }
+  /* The page keeps its height at its foot: border-box leaves the box's words 148px and a third line, and the line that
+     content-box gives back stands under the last card, where nothing follows, so that a reader at the page's end is
+     not pulled up 19px under the pressed choice (DESIGN.md, "A press holds in every state of its specimen"; #657) */
+  .sp:has(#bs-c:checked) > .grid {
+    margin-bottom: calc(1.5 * 0.8125rem);
   }
 
   /* Feedback (DESIGN.md, "Specimens: feedback, motion and states"): a hover a shade lighter and a press a shade darker, which every reader sees, eased over 150ms where motion is welcome. */
