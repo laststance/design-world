@@ -59,15 +59,80 @@ function foldsSectionAbove(summary: Element): boolean {
 }
 
 /**
- * Keeps the summary of an exclusive accordion under the reader's pointer when its press opens it: the open section
- * above it closes and folds, and the host scrolls the page by what the fold takes away, frame by frame, until the
- * summary has stood still for a while.
+ * Holds a pressed element under the reader's pointer while what stands above it folds: the host scrolls the element's
+ * scroller by the element's drift, frame by frame, until it has stood still for a while ({@link STILL_FRAMES_TO_END}),
+ * or the reader moves the page themselves.
  *
- * A press never moves the page under the pointer (`DESIGN.md`, "Motion and place in a specimen"). An exclusive
- * accordion (`<details name>`) closes its open member as another opens, and a press on the summary below it moved that
- * summary up by the open body's height: 166px on the form's sections (`form--sections`, #499). A static specimen has no
- * script, so the host keeps the place, as a browser's scroll anchoring would where it has one; the reader's own wheel,
- * touch, key or press ends the hold, so it never scrolls against them.
+ * A press never moves the page under the pointer (`DESIGN.md`, "A press moves nothing under the pointer"). An
+ * accordion that shows one section at a time closes its open section as another opens, and the header pressed below it
+ * went up by the open body's height. Where the scroller cannot follow (the page's top), the element moves as far as
+ * the scroll cannot take back.
+ *
+ * {@link keepPressedSummariesInPlace} calls it for a static specimen's summary, and the accordion specimen's header
+ * button calls it from its own press.
+ *
+ * @param element - The element just pressed.
+ * @param until - A signal that ends the hold early (the specimen's unmount); none by default.
+ *
+ * @example
+ * ```tsx
+ * <button onClick={(event) => { holdInPlace(event.currentTarget) }} type="button">Returns</button>
+ * ```
+ */
+export function holdInPlace(element: Element, until?: AbortSignal): void {
+  const view = element.ownerDocument.defaultView
+  // A document with no window has no frames to hold in
+  if (view === null) {
+    return
+  }
+  const placeAtPress = element.getBoundingClientRect().top
+  const scroller = scrollerOf(element)
+  const hold = new AbortController()
+  // The reader's own move ends the hold
+  for (const type of READER_MOVES) {
+    view.addEventListener(
+      type,
+      () => {
+        hold.abort()
+      },
+      { capture: true, once: true, signal: hold.signal },
+    )
+  }
+  let stillFrames = 0
+  let frames = 0
+  const keepPlace = (): void => {
+    // A hold that the reader or the page ended does nothing more
+    if (hold.signal.aborted || until?.aborted === true) {
+      hold.abort()
+      return
+    }
+    const drift = element.getBoundingClientRect().top - placeAtPress
+    // The fold above moved the element: the page follows it back under the pointer
+    if (Math.abs(drift) >= 0.5) {
+      scroller.scrollBy({ top: drift, behavior: 'instant' })
+      stillFrames = 0
+    } else {
+      stillFrames += 1
+    }
+    frames += 1
+    // The element has stood still long enough, or the hold has run its longest
+    if (stillFrames >= STILL_FRAMES_TO_END || frames >= MOST_FRAMES) {
+      hold.abort()
+      return
+    }
+    view.requestAnimationFrame(keepPlace)
+  }
+  view.requestAnimationFrame(keepPlace)
+}
+
+/**
+ * Keeps the summary of an exclusive accordion under the reader's pointer when its press opens it: the open section
+ * above it closes and folds, and the host holds the summary in place ({@link holdInPlace}).
+ *
+ * An exclusive accordion (`<details name>`) closes its open member as another opens, and a press on the summary below it
+ * moved that summary up by the open body's height: 166px on the form's sections (`form--sections`, #499). A static
+ * specimen has no script, so the host keeps the place, as a browser's scroll anchoring would where it has one; the
+ * reader's own wheel, touch, key or press ends the hold, so it never scrolls against them.
  *
  * The static specimen's component calls it on the block that holds the markup, and calls the returned function when it
  * unmounts.
@@ -82,53 +147,16 @@ function foldsSectionAbove(summary: Element): boolean {
  */
 export function keepPressedSummariesInPlace(root: HTMLElement): () => void {
   const listeners = new AbortController()
-  const view = root.ownerDocument.defaultView
   root.addEventListener(
     'click',
     (event) => {
       const summary =
         event.target instanceof Element ? event.target.closest('summary') : null
       // Only a press that opens a section below an open one moves the pressed summary
-      if (summary === null || view === null || !foldsSectionAbove(summary)) {
+      if (summary === null || !foldsSectionAbove(summary)) {
         return
       }
-      const placeAtPress = summary.getBoundingClientRect().top
-      const scroller = scrollerOf(summary)
-      const hold = new AbortController()
-      // The reader's own move ends the hold
-      for (const type of READER_MOVES) {
-        view.addEventListener(
-          type,
-          () => {
-            hold.abort()
-          },
-          { capture: true, once: true, signal: hold.signal },
-        )
-      }
-      let stillFrames = 0
-      let frames = 0
-      const keepPlace = (): void => {
-        // A hold that the reader or the page ended does nothing more
-        if (hold.signal.aborted || listeners.signal.aborted) {
-          return
-        }
-        const drift = summary.getBoundingClientRect().top - placeAtPress
-        // The fold above moved the summary: the page follows it back under the pointer
-        if (Math.abs(drift) >= 0.5) {
-          scroller.scrollBy({ top: drift, behavior: 'instant' })
-          stillFrames = 0
-        } else {
-          stillFrames += 1
-        }
-        frames += 1
-        // The summary has stood still long enough, or the hold has run its longest
-        if (stillFrames >= STILL_FRAMES_TO_END || frames >= MOST_FRAMES) {
-          hold.abort()
-          return
-        }
-        view.requestAnimationFrame(keepPlace)
-      }
-      view.requestAnimationFrame(keepPlace)
+      holdInPlace(summary, listeners.signal)
     },
     { capture: true, signal: listeners.signal },
   )

@@ -216,12 +216,14 @@ interface Rested {
   readonly leftPx: number
   /** Whether the point of the press still lies inside the pressed element. */
   readonly holdsPoint: boolean
-  /** The first of the elements that lay under the point before the press and that stands elsewhere now, if any. */
+  /** What the pointer is on now, among what lay under it before the press, when it stands elsewhere ({@link movedUnderPoint}). */
   readonly movedUnder: MovedUnder | null
   /** Whether the focus stands on another element than the pressed one, and not on the page body. */
   readonly isFocusElsewhere: boolean
   /** Whether the focus stands on the page body, or nowhere. */
   readonly isFocusOnBody: boolean
+  /** How far the window is scrolled, in px. */
+  readonly scrollTopPx: number
 }
 
 /** What one press left of the page. */
@@ -827,35 +829,44 @@ function noteUnderPoint(pointLeftPx: number, pointTopPx: number): void {
 }
 
 /**
- * Finds the first element that lay under the point of a press ({@link noteUnderPoint}), is still drawn, and stands
- * elsewhere now, and takes the notes away.
+ * Finds what the pointer of a press is on now, among what lay under it before the press ({@link noteUnderPoint}): the
+ * topmost element under the point that was there before, which must stand where it stood. A part that a press brings
+ * over the point (the sidebar that Show sidebar brings back, a button that takes the pressed one's place) is what the
+ * pointer is on, and the read goes down to the first element under it that was there before. It takes the notes away.
  *
- * @returns The element and how far it moved up or down, or none when all of them stand where they stood.
+ * @param pointLeftPx - Where the press was made, in px from the window's left.
+ * @param pointTopPx - Where the press was made, in px from the window's top.
+ * @returns That element and how far it moved, or none when it stands where it stood.
  */
-function movedUnderPoint(): { description: string; movedPx: number } | null {
+function movedUnderPoint(
+  pointLeftPx: number,
+  pointTopPx: number,
+): { description: string; movedPx: number } | null {
+  const before = document
+    .elementsFromPoint(pointLeftPx, pointTopPx)
+    .find((element) => element.hasAttribute('data-press-under'))
   let moved: { description: string; movedPx: number } | null = null
-  // Each noted element, in the order it lay under the point
-  for (const element of document.querySelectorAll('[data-press-under]')) {
-    const [left = 0, top = 0] = (element.getAttribute('data-press-under') ?? '')
+  // The element the pointer is on that lay there before, if any, must not have moved
+  if (before !== undefined) {
+    const [left = 0, top = 0] = (before.getAttribute('data-press-under') ?? '')
       .split(',')
       .map(Number)
-    element.removeAttribute('data-press-under')
-    const box = element.getBoundingClientRect()
+    const box = before.getBoundingClientRect()
     const downPx = box.top - top
     const sidewaysPx = box.left - left
     const movedPx =
       Math.abs(downPx) >= Math.abs(sidewaysPx) ? downPx : sidewaysPx
-    // The first one still drawn that moved is what the pointer is on now, somewhere else
-    if (
-      moved === null &&
-      Math.abs(movedPx) > 1 &&
-      (element === document.documentElement || isShownForPress(element))
-    ) {
-      moved = {
-        description: pressDescription(element),
-        movedPx: Math.round(movedPx),
-      }
-    }
+    moved =
+      Math.abs(movedPx) > 1
+        ? {
+            description: pressDescription(before),
+            movedPx: Math.round(movedPx),
+          }
+        : null
+  }
+  // The notes go, so that the next press starts afresh
+  for (const element of document.querySelectorAll('[data-press-under]')) {
+    element.removeAttribute('data-press-under')
   }
   return moved
 }
@@ -1074,6 +1085,7 @@ async function readRested(
       movedUnder: null,
       isFocusElsewhere: false,
       isFocusOnBody: false,
+      scrollTopPx: 0,
     }
   }
   const control = document.querySelector(`[data-press-read="${String(index)}"]`)
@@ -1083,10 +1095,11 @@ async function readRested(
     isNavigated: false,
     isGone,
     ...placeOfPressed(isGone ? null : control, pointLeftPx, pointTopPx),
-    movedUnder: movedUnderPoint(),
+    movedUnder: movedUnderPoint(pointLeftPx, pointTopPx),
     isFocusElsewhere:
       focused !== null && focused !== document.body && focused !== control,
     isFocusOnBody: focused === null || focused === document.body,
+    scrollTopPx: window.scrollY,
   }
 }
 
@@ -1346,8 +1359,10 @@ interface PressReading {
  * @returns A line for each place left, none for a press that kept them all.
  */
 function restingFaultsOf(reading: PressReading): string[] {
-  const { prepared, rested, windowMovedPx } = reading
+  const { kind, prepared, rested, windowMovedPx } = reading
   const faults: string[] = []
+  const scrolledPx = Math.round(rested.scrollTopPx - prepared.scrollTopPx)
+  const pressed = `${prepared.description} ${kind === 'links' ? 'leads inside the page and' : 'was pressed and'}`
   // The page around the specimen holds still: a press inside a stage scrolls nothing outside it
   if (Math.abs(windowMovedPx) > LARGEST_RESTING_MOVE_PX) {
     faults.push(
@@ -1369,14 +1384,14 @@ function restingFaultsOf(reading: PressReading): string[] {
   // A control that stays rests where it stood, up and down, and holds the point if it moved to the side
   if (Math.abs(rested.topPx - prepared.topPx) > LARGEST_RESTING_MOVE_PX) {
     faults.push(
-      `${prepared.description} was pressed and rests ${String(movedPx)}px from where it stood`,
+      `${pressed} rests ${String(movedPx)}px from where it stood (the window scrolled ${String(scrolledPx)}px)`,
     )
   } else if (
     Math.abs(rested.leftPx - prepared.leftPx) > LARGEST_RESTING_MOVE_PX &&
     !rested.holdsPoint
   ) {
     faults.push(
-      `${prepared.description} was pressed and rests ${String(sidewaysPx)}px to the side, off the pointer`,
+      `${pressed} rests ${String(sidewaysPx)}px to the side, off the pointer`,
     )
   }
   return faults

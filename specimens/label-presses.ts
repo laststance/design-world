@@ -14,29 +14,119 @@ function isPlainPress(event: MouseEvent): boolean {
   )
 }
 
+/** The inputs a label draws as a choice. */
+const CHOICE_TYPES: ReadonlySet<string> = new Set(['checkbox', 'radio'])
+
 /**
- * Finds the choice that a press on a label hands its activation to: the check box or radio the label is for, when the
- * press landed on the label and not on the choice itself.
+ * Finds the choice that a press on a label hands its activation to: the check box or radio the label is for, or the
+ * button of a switch or a check box that a label wraps (Base UI's), when the press landed on the label and not on the
+ * choice itself.
  *
  * @param event - The press.
  * @returns The choice, or `null` for a press that no label hands on, or that landed on the choice itself.
  */
-function choiceOfLabelPress(event: MouseEvent): HTMLInputElement | null {
-  const target = event.target
-  const control =
-    target instanceof Element
-      ? (target.closest('label')?.control ?? null)
-      : null
-  return control instanceof HTMLInputElement &&
-    control !== target &&
-    (control.type === 'checkbox' || control.type === 'radio') &&
-    !control.disabled
+function choiceOfLabelPress(event: MouseEvent): HTMLElement | null {
+  const target = event.target instanceof Element ? event.target : null
+  const control = target?.closest('label')?.control ?? null
+  const isChoice =
+    control instanceof HTMLButtonElement ||
+    (control instanceof HTMLInputElement && CHOICE_TYPES.has(control.type))
+  return isChoice && !control.contains(target) && !control.matches(':disabled')
     ? control
     : null
 }
 
+/** How many frames after a press on a label a scroll of the boxes around it is put back: the label's own focus, and a
+ * focus that a component hands on from its hidden input, scroll in the first. */
+const FRAMES_HELD = 3
+
+/** Inputs by which the reader moves the page themselves: the hold lets go at once, and never scrolls against them. */
+const READER_MOVES = ['wheel', 'touchstart', 'pointerdown', 'keydown'] as const
+
+/** Where one box that scrolls stood. */
+interface ScrollerPlace {
+  readonly box: Element
+  readonly top: number
+  readonly left: number
+}
+
 /**
- * Keeps a press on a label that draws a check box or a radio from scrolling the page.
+ * Notes where every box that scrolls around an element stands: its ancestors that let their content scroll, and the
+ * document's own scrolling.
+ *
+ * @param element - The pressed label.
+ * @returns The places.
+ */
+function scrollersAround(element: Element): ScrollerPlace[] {
+  const view = element.ownerDocument.defaultView
+  const boxes: Element[] = []
+  // Each ancestor, from the nearest
+  for (let box = element.parentElement; box !== null; box = box.parentElement) {
+    const overflow = view?.getComputedStyle(box).overflowY ?? 'visible'
+    // A box that lets its content scroll is one a focus can scroll
+    if (overflow === 'auto' || overflow === 'scroll') {
+      boxes.push(box)
+    }
+  }
+  const page = element.ownerDocument.scrollingElement
+  return [...boxes, ...(page === null ? [] : [page])].map((box) => ({
+    box,
+    top: box.scrollTop,
+    left: box.scrollLeft,
+  }))
+}
+
+/**
+ * Puts the boxes around a pressed label back where they stood whenever one scrolls in the next {@link FRAMES_HELD}
+ * frames: a scroll event comes before its frame is painted, so no frame shows the move. The reader's own move ends it.
+ *
+ * @param places - Where the boxes stood at the press.
+ * @param view - The window of the document.
+ */
+function keepScrollersStill(
+  places: readonly ScrollerPlace[],
+  view: Window,
+): void {
+  const hold = new AbortController()
+  const putBack = (): void => {
+    // Each box that moved goes back
+    for (const { box, top, left } of places) {
+      // Only a box that moved is touched
+      if (box.scrollTop !== top || box.scrollLeft !== left) {
+        box.scrollTo({ top, left, behavior: 'instant' })
+      }
+    }
+  }
+  view.addEventListener('scroll', putBack, {
+    capture: true,
+    signal: hold.signal,
+  })
+  // The reader's own move ends the hold
+  for (const type of READER_MOVES) {
+    view.addEventListener(
+      type,
+      () => {
+        hold.abort()
+      },
+      { capture: true, once: true, signal: hold.signal },
+    )
+  }
+  let framesLeft = FRAMES_HELD
+  const count = (): void => {
+    putBack()
+    framesLeft -= 1
+    // The hold ends after its frames, or once the reader has moved
+    if (framesLeft <= 0 || hold.signal.aborted) {
+      hold.abort()
+      return
+    }
+    view.requestAnimationFrame(count)
+  }
+  view.requestAnimationFrame(count)
+}
+
+/**
+ * Keeps a press on a label that draws a check box, a radio or a switch from scrolling the page.
  *
  * It exists because a static specimen draws many of its choices as labels over a hidden input (a chip, a pill, a row, a
  * block of an article: `.sp input.vh`, which fills its label), and a label hands a press to its input by focusing it,
@@ -44,7 +134,10 @@ function choiceOfLabelPress(event: MouseEvent): HTMLInputElement | null {
  * until it lies outside it: a chip pressed 20px above the window's foot went 318 to 380px up from under the pointer, and
  * a block of an article whose input fills it went up 47 to 193px (issue #657). The press focuses the input first, with no
  * scroll, so that the label's own focus finds it focused and scrolls nothing; the choice still changes, by the label's
- * own activation. A focus by the keyboard is no press: the Tab key still brings a choice into view.
+ * own activation. A component that hands the focus on from its hidden input to the part it draws (Base UI's switch, in
+ * the unsaved changes guard's Test mode) scrolls all the same, 256px in a phone's stage, so for a few frames the boxes
+ * around the label are also put back where they stood ({@link keepScrollersStill}). A focus by the keyboard is no press:
+ * the Tab key still brings a choice into view.
  *
  * Called by the specimen host once the specimen has mounted (the way `holdFragmentLinks` is), and undone when the host
  * unmounts.
@@ -61,11 +154,17 @@ function choiceOfLabelPress(event: MouseEvent): HTMLInputElement | null {
 export function holdLabelPresses(view: Window): () => void {
   const hold = (event: MouseEvent): void => {
     const choice = isPlainPress(event) ? choiceOfLabelPress(event) : null
-    // A press that no label hands to a choice, or on a choice that has the focus already, is the browser's alone
-    if (choice === null || view.document.activeElement === choice) {
+    const label =
+      event.target instanceof Element ? event.target.closest('label') : null
+    // A press that no label hands to a choice is the browser's alone
+    if (choice === null || label === null) {
       return
     }
-    choice.focus({ preventScroll: true })
+    keepScrollersStill(scrollersAround(label), view)
+    // A choice that has the focus already takes no second one
+    if (view.document.activeElement !== choice) {
+      choice.focus({ preventScroll: true })
+    }
   }
   // Captured, so that the focus is taken before the label's activation, which follows the press's last listener
   view.document.addEventListener('click', hold, true)

@@ -130,11 +130,19 @@ async function openStage(
  * page and at its scale; a scroll that the specimen's own reads carry out to the page is put back; and a point that a
  * part of the page around the frame covers is no press on the specimen.
  *
+ * {@link readPressStates} reads the entry's stage through it, and `specimen-presses.spec.ts` a page it builds around a
+ * frame of the same class.
+ *
  * @param page - The browser's page, which shows the entry page.
  * @param current - The stage's frame as it stands now (a fresh one after each opening).
  * @returns The surface.
+ *
+ * @example
+ * ```ts
+ * await readPresses(stageSurface(page, () => frame), open, 'links', 'mouse', 'arrival', { kind: 'places' })
+ * ```
  */
-function stageSurface(page: Page, current: () => Frame): PressSurface {
+export function stageSurface(page: Page, current: () => Frame): PressSurface {
   return {
     page,
     specimen: current,

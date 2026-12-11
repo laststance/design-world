@@ -290,3 +290,67 @@ export function describeSelection(answer: Selection | null): string {
   }
   return `necessary plus ${allowed.join(' and ')}`
 }
+
+/** The status line's words for one answer: the answer itself, set apart, and the sentence's rest. */
+interface AnswerLine {
+  /** What the answer allows ({@link describeSelection}). */
+  readonly answer: string
+  /** The rest of the sentence, from its first mark. */
+  readonly rest: string
+}
+
+/**
+ * Gives the status line's words for an answer, or for no answer yet.
+ *
+ * The shop's sample bar shows them, and {@link everyAnswerLine} lists them all for the room the line keeps.
+ *
+ * @param answer - What the reader answered, or `null` before any answer.
+ * @returns The answer's words and the sentence's rest.
+ *
+ * @example
+ * ```ts
+ * answerLineOf(null) // => { answer: 'none yet', rest: '. Only necessary storage runs.' }
+ * ```
+ */
+export function answerLineOf(answer: Selection | null): AnswerLine {
+  return {
+    answer: describeSelection(answer),
+    rest:
+      answer === null
+        ? '. Only necessary storage runs.'
+        : '. Kept in this tab, as a real shop keeps it for months.',
+  }
+}
+
+/**
+ * Lists every line the status line can say: no answer yet, and each set of the optional purposes a reader can allow.
+ * The line keeps the room of the longest from the start, so that an answer that writes a second line moves nothing
+ * under the reader's finger (the shop dropped 18px on a phone; `DESIGN.md`, "A line that a press writes, and a row that
+ * a press moves, keep their room from the start"; issue #657).
+ *
+ * The shop's sample bar lays them out, unseen, under the line it shows.
+ *
+ * @returns The lines, each once.
+ *
+ * @example
+ * ```ts
+ * everyAnswerLine().map((line) => line.answer) // => ['none yet', 'necessary only', 'necessary plus marketing', …]
+ * ```
+ */
+export function everyAnswerLine(): AnswerLine[] {
+  const both = [false, true]
+  const selections = both.flatMap((preferences) =>
+    both.flatMap((analytics) =>
+      both.map((marketing): Selection => ({
+        preferences,
+        analytics,
+        marketing,
+      })),
+    ),
+  )
+  const lines = [null, ...selections].map(answerLineOf)
+  return lines.filter(
+    (line, index) =>
+      lines.findIndex((other) => other.answer === line.answer) === index,
+  )
+}

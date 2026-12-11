@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, expect, test, vi } from 'vitest'
 
-import { keepPressedSummariesInPlace } from './summary-place.ts'
+import { holdInPlace, keepPressedSummariesInPlace } from './summary-place.ts'
 
 /**
  * Puts an exclusive accordion of two sections on the page, the first open, and gives the second summary a place that
@@ -95,4 +95,23 @@ test('the reader’s own wheel ends the hold, so the page never scrolls against 
 
   // Assert
   expect(scrolls).toEqual([])
+})
+
+test('a header button that a folding panel above lifts is held under the pointer by its own press, and a hold its signal ends scrolls nothing more', () => {
+  // Arrange
+  vi.useFakeTimers()
+  const { second: held, scrolls: heldScrolls } = accordionOfTwo([212, 212])
+  holdInPlace(held)
+  vi.advanceTimersByTime(500)
+  const { second: ended, scrolls: endedScrolls } = accordionOfTwo([212, 212])
+  const unmount = new AbortController()
+  unmount.abort()
+
+  // Act
+  holdInPlace(ended, unmount.signal)
+  vi.advanceTimersByTime(500)
+
+  // Assert
+  expect(heldScrolls).toEqual([-88])
+  expect(endedScrolls).toEqual([])
 })
