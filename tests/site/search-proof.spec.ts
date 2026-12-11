@@ -2,8 +2,11 @@ import { expect, test } from '@playwright/test'
 
 import { readProof, readQuestions } from '../../lib/search-proof.ts'
 
-/** How many results the search dialog lists: Blume's `SEARCH_LIMIT`. */
-const DIALOG_ROWS = 12
+/**
+ * How many results the search dialog lists: every page of the search's pool, Blume's `RESULT_POOL`, which the filter
+ * chips count (#807; it listed the first twelve, Blume's `SEARCH_LIMIT`, before).
+ */
+const DIALOG_ROWS = 48
 
 /** How long a result may take to appear after a question is typed. */
 const RESULT_TIMEOUT_MS = 5_000
@@ -66,6 +69,10 @@ test('the search box answers each question of the search proof with the pages th
         timeout: RESULT_TIMEOUT_MS,
       })
       .toEqual(result.top3)
+      .catch(() => undefined)
+    // The rows past the twelfth come once the first are on screen, the link that ends the list with the last of them
+    await expect(page.locator('[data-blume-search-browse]'))
+      .toBeAttached({ timeout: RESULT_TIMEOUT_MS })
       .catch(() => undefined)
     const routes = await routesInDialog()
     const position = routes.indexOf(result.address)

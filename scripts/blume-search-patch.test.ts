@@ -460,7 +460,7 @@ test("Blume's search dialog draws the list that needs no index in the frame it o
   })
 })
 
-test("Blume's search dialog shows the preview through the site's own markup: a block for each line, a label set apart, never the page's text as one run", () => {
+test("Blume's search dialog shows the preview through the site's own markup: a block for each line, a label set apart, never the page's text as one run, in a window that holds more than the pane shows (#808)", () => {
   // Arrange
   const dialog = readFileSync(BLUME_SEARCH_DIALOG, 'utf8')
   const marks = readFileSync(BLUME_SEARCH_MARKS, 'utf8')
@@ -468,10 +468,17 @@ test("Blume's search dialog shows the preview through the site's own markup: a b
   // Act
   const reading = {
     dialogImportsThePreview: dialog.includes(
-      'import { matchSnippet, previewHtml } from "./search/types.ts";',
+      '      matchSnippet,\n      PREVIEW_LENGTH,\n      PREVIEW_RADIUS,\n      previewHtml,\n      SEARCH_LIMIT,\n    } from "./search/types.ts";',
     ),
     dialogShowsIt: dialog.includes(
-      '? previewHtml(matchSnippet(hit.content, query, 600, true), query)',
+      '? previewHtml(\n              matchSnippet(\n                hit.content,\n                query,\n                PREVIEW_RADIUS,\n                true,\n                PREVIEW_LENGTH\n              ),',
+    ),
+    windowOpensAsBefore: marks.includes('export const PREVIEW_RADIUS = 600;'),
+    windowHoldsMoreThanThePane: marks.includes(
+      'export const PREVIEW_LENGTH = 3000;',
+    ),
+    windowHoldsWhatItIsGiven: marks.includes(
+      'let end = Math.min(text.length, start + length);',
     ),
     marksExportIt: marks.includes('export const previewHtml'),
     marksWriteALabel: marks.includes('<span data-preview-label>'),
@@ -484,6 +491,9 @@ test("Blume's search dialog shows the preview through the site's own markup: a b
   expect(reading).toEqual({
     dialogImportsThePreview: true,
     dialogShowsIt: true,
+    windowOpensAsBefore: true,
+    windowHoldsMoreThanThePane: true,
+    windowHoldsWhatItIsGiven: true,
     marksExportIt: true,
     marksWriteALabel: true,
     marksCutBetweenJoinedWords: true,
@@ -851,7 +861,7 @@ test("Blume's search puts a name typed alone in tiers (the page it names, a page
   })
 })
 
-test("Blume's search offers a question that found nothing spelt as the pages' names spell it, a word of five letters or more that no page holds replaced by the nearest name within two edits, and ranks nothing by it", () => {
+test("Blume's search offers a question that found nothing spelt as the pages' names spell it, a word of five letters or more that no page holds replaced by the nearest name within two edits (a name that keeps the word's shape and names the most pages first), and ranks nothing by it", () => {
   // Arrange
   const index = readFileSync(BLUME_SEARCH_INDEX, 'utf8')
   const result = readFileSync(BLUME_SEARCH_MARKS, 'utf8')
@@ -870,6 +880,18 @@ test("Blume's search offers a question that found nothing spelt as the pages' na
       'const suggestion = docs.length === 0 ? suggest?.() : undefined;',
     ),
     givesTheSuggestion: result.includes('  suggestion?: string;'),
+    weighsTheShapeOfTheWordFirst: index.includes(
+      'if (byShape && candidate.keepsShape !== best.keepsShape) {\n    return candidate.keepsShape;',
+    ),
+    weighsTheShapeOnlyWhenANearestNameKeepsIt: index.includes(
+      'const byShape = candidates.some(({ edits, keepsShape: kept }) => edits === fewestEdits && kept);',
+    ),
+    readsTheShapeAsItsConsonantsAndItsLength: index.includes(
+      'typed.length === name.length && consonantsOf(typed) === consonantsOf(name);',
+    ),
+    countsThePagesANameNames: index.includes(
+      'return candidate.namedPages > best.namedPages;',
+    ),
   }
 
   // Assert
@@ -880,6 +902,10 @@ test("Blume's search offers a question that found nothing spelt as the pages' na
     countsASwapAsOneEdit: true,
     asksOnlyWhenNoPageMatched: true,
     givesTheSuggestion: true,
+    weighsTheShapeOfTheWordFirst: true,
+    weighsTheShapeOnlyWhenANearestNameKeepsIt: true,
+    readsTheShapeAsItsConsonantsAndItsLength: true,
+    countsThePagesANameNames: true,
   })
 })
 
@@ -927,7 +953,7 @@ test("Blume's search builds its index with each distinct word folded once, each 
   })
 })
 
-test("Blume's search dialog marks a question typed in Japanese through the English words it is asked as, never a direction or a joining word, and leaves an entry's lines for agents out of the preview", () => {
+test("Blume's search dialog marks a question typed in Japanese through the English words it is asked as, never a direction or a joining word, and leaves a page's lines for agents (a label and an address of the site alone, on a line or at its end) out of a row and the preview", () => {
   // Arrange
   const marks = readFileSync(BLUME_SEARCH_MARKS, 'utf8')
 
@@ -942,8 +968,13 @@ test("Blume's search dialog marks a question typed in Japanese through the Engli
     ),
     leavesTheQueryWordsAlone: !marks.includes('NEVER_MARKED.has(piece)'),
     leavesOutTheAddresses:
-      marks.includes('const FOR_AGENTS = /^(?:Address|Data): /u;') &&
-      marks.includes('content: withoutAgentLines(doc.content),'),
+      marks.includes(
+        'const FOR_AGENTS = /^(?!\\/)[^.!?:]{1,40}: (?:\\/|https?:\\/\\/)\\S*$/u;',
+      ) &&
+      marks.includes(
+        'const FOR_AGENTS_AT_END =\n  /(?<=[.!?])\\s+(?!\\/)[^.!?:]{1,40}: (?:\\/|https?:\\/\\/)\\S*$/u;',
+      ) &&
+      marks.includes('content ??= withoutAgentLines(doc.content);'),
     judgesTheWordOfTheText: marks.includes('!NEVER_MARKED.has(folded) &&'),
     keepsATokenWhole: marks.includes('const JOINING_MARK = /[.:]/u;'),
   }
@@ -977,7 +1008,9 @@ test("Blume's search dialog takes from the site its words while it loads, its ex
     offersTheExamplesBeforeTyping: dialog.includes(
       'const item = this.createExampleRow(query);',
     ),
-    endsEveryListWithTheBrowseLink: dialog.includes('if (this.site.browse) {'),
+    endsEveryListWithTheBrowseLink: dialog.includes(
+      'if (isLast && this.site.browse) {',
+    ),
     showsTheFailureState: dialog.includes(
       'this.showPanel("[data-blume-search-failure]");',
     ),
@@ -1059,6 +1092,38 @@ test("Blume's search dialog makes the row that the Tab key reaches the current r
 
   // Assert
   expect(focusSelectsTheRow).toBe(true)
+})
+
+test("Blume's search lists every page of the pool that the filter chips count, each made into a row's words when it is first read, and the dialog draws the first twelve rows with the answer and the rest once they are on screen, and a refine's whole list in one step (#807)", () => {
+  // Arrange
+  const dialog = readFileSync(BLUME_SEARCH_DIALOG, 'utf8')
+  const marks = readFileSync(BLUME_SEARCH_MARKS, 'utf8')
+
+  // Act
+  const reading = {
+    listsEveryPageOfThePool: marks.includes(
+      'const hits = filtered.map((doc) => hitOf(doc, query));',
+    ),
+    slicesNoPageAway: !marks.includes('filtered.slice(0, SEARCH_LIMIT)'),
+    makesAnExcerptWhenRead: marks.includes(
+      'excerpt ??= highlight(excerptFor(doc.description, this.content ?? "", query), query);',
+    ),
+    drawsTwelveWithTheAnswer: dialog.includes(
+      'const drawnNow = refine\n          ? result.hits\n          : result.hits.slice(0, SEARCH_LIMIT);',
+    ),
+    drawsTheRestOnceTheyAreOnScreen: dialog.includes(
+      'await afterPaint();\n          if (generation === this.renderGeneration) {\n            this.appendHitRows(results, drawnLater, query, true);',
+    ),
+  }
+
+  // Assert
+  expect(reading).toEqual({
+    listsEveryPageOfThePool: true,
+    slicesNoPageAway: true,
+    makesAnExcerptWhenRead: true,
+    drawsTwelveWithTheAnswer: true,
+    drawsTheRestOnceTheyAreOnScreen: true,
+  })
 })
 
 test("Blume's search dialog opens the preview on the first word of a line, never on the tail of one, so that no pane begins with a fragment", () => {
