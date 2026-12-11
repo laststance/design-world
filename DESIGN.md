@@ -374,11 +374,21 @@ field is named by the words it shows, "Search or describe a UI" (`SEARCH_PROMPT`
   see the wait. That is the download alone: the index is built when the dialog opens, since its build is one long task
   that a press landing during it would wait for, and the meaning layer waits for the dialog to open ("Meaning"). A page that sits in no group of the
   page tree is filed under "About", the site's own section: no filter chip says "Docs".
+- **Every counted result is a row.** The list holds every page the filter chips count, up to the 48 of the search's
+  pool, and a chip's count is the number of its rows: "All 48" lists 48 and "Components 33" lists 33. The list showed
+  the first twelve under chips that counted 48, so that a pressed chip never reached the rest it counted (#807, the
+  reviews' `pr743-mi-102`, `pr743-vl-103`). The rest is more rows of the one list, not a "Show more" row or a link: the
+  box scrolls already and fades at its foot while more lies below ("Scrolling"), and a reader goes on down it by the
+  wheel, a finger or the arrow keys, which reach every row and Enter opens it, as before. A first answer draws its
+  first twelve rows at once and the rest once those are on screen, and each row's words are made only when it is drawn,
+  so that it comes as fast as twelve did (first rows in the page 165.2 against 164.8ms from the key, the frame that
+  paints them, with the preview, 169.1 against 167.7ms, three rounds of 48 alternated in Chromium; the 150ms rest of
+  "Typing" is in both); a refine of the meaning layer replaces the whole list in one step, as "Meaning" asks.
 - **The end of every list.** Every list of results, whatever its length, ends with a row "Browse the areas of the Atlas"
   that opens the Atlas index (`/atlas`), for a reader whose thing is not in the list (design review D7; its words name
-  what it opens, MISS-W1). It is a row of the list, which the arrows and Tab reach as any other; while it is the
-  current row the preview says where it leads, so that the pane keeps its place and the list does not widen under the
-  reader. With no area published it is not drawn.
+  what it opens, MISS-W1). It is a row of the list, which the arrows reach as any other ("One current row"); while it
+  is the current row the preview says where it leads, so that the pane keeps its place and the list does not widen
+  under the reader. With no area published it is not drawn.
 - **A search that cannot answer** (its client or index does not load, or the search rejects) puts a panel in the place of
   the results: "Search is not available right now.", a "Try again" pill that loads the search once more and answers the
   field, and a pill "Browse the areas of the Atlas" (design review D22). Blume's "Something went wrong. Please try
@@ -429,9 +439,16 @@ field is named by the words it shows, "Search or describe a UI" (`SEARCH_PROMPT`
   made up, a sentence or a name in Latin letters alone is no entry of the list (`DW3401` to `DW3403`). For a question
   that finds nothing the search gives the question as the pages' names spell it (`suggestion` of its result, for "Did
   you mean"): each word of five letters or more that no page holds becomes the nearest word of a page's title
-  or "Also called" names within two edits (a swap of two letters side by side counts as one), the fewest edits first,
-  then the word most pages hold ("accordion" for "accordian", "mode" for "modle"). It ranks nothing: a question that
-  finds a page keeps its rows, misspelt or not.
+  or "Also called" names within two edits (a swap of two letters side by side counts as one). A name that keeps the
+  shape of the typed word comes first: its consonants in the same order and a letter more or less at most, the way a
+  reader who half knows a name gets it wrong (a vowel changed, dropped or added, two letters swapped); and of those the
+  word that names the most pages, the pages whose title or other names hold it. Then the fewest edits, then the word
+  most pages hold ("accordion" for "accordian", "tooltip" for "tooltp", "modal" for "modle": "mode" is one edit away
+  but a letter short, and "model" keeps the shape too but names fewer pages; #808, the review's `pr743-vl-101`). Each of
+  #532's eleven misspellings gets the name it misses. On 15,830 misspellings made from the entries' names, one edit of
+  each kind, the name they were made from was offered 15,473 times, against 15,409 for the fewest edits first; the
+  words that lose are pairs that both keep the shape, and the one that names more pages wins ("leading" typed wrong
+  gets "loading"). It ranks nothing: a question that finds a page keeps its rows, misspelt or not.
 - **Phrases.** An entry's `describedAs` and `describedAsJa` hold two to twenty phrases each, the words a person says
   before the name is known. The first ten are the vague descriptions of someone who does not know the name; each
   phrase after the tenth brings words that no other field of the entry holds yet: another noun the person calls the
@@ -564,12 +581,20 @@ field is named by the words it shows, "Search or describe a UI" (`SEARCH_PROMPT`
   used for, its variants) on a line of its own: the search index ends each heading, paragraph and list item with a
   line break. A label (a few words with no stop in them, alone or before a colon: "Also called", "Not the same as",
   "Used for") is set apart from its text, white and weight 500 over the grey text, and never with a colon, so that all
-  labels read alike; a label that stands alone heads the part under it with 12px above it. The two lines of an
-  entry's copy that are for a coding agent (a variant's "Address" and "Data") are left out of the preview and of a
-  row's excerpt alike: the entry page shows neither. A line with a stop in it, or
+  labels read alike; a label that stands alone heads the part under it with 12px above it. What a page's copy holds
+  for a coding agent, a label and an address alone on a line or at its end, is left out of the preview and of a row's
+  line alike, since the page shows none of it: an entry's "Address" and "Data", a decision's "Layout of this article"
+  (whose later layout a row showed as its raw address for "accordion": #808, the review's `pr747-mi-101`), the
+  Variants index's "JSON index" and the "Data" that ends each of its lines. A row's line is then words of the page's
+  own, and a decision's later layout is not listed, since the index holds no page of it. A line with a stop in it, or
   a line a window cut (it carries `…`), is text. It does not scroll: what does not fit fades out at its foot, since a
   region that scrolls and holds nothing the keyboard reaches fails axe (`scrollable-region-focusable`), and the arrow
-  keys belong to the results. While it has nothing to show (before a word is typed, or while no hit stands in it) it is
+  keys belong to the results. Its window holds 3,000 characters from where it opens (`PREVIEW_LENGTH`), more than the
+  pane shows at its largest (26 lines of about 93 characters at 62.5rem by 48rem, 1,803 at most on the site's pages),
+  so that the pane's fading foot is where a part is cut, never the window: the window of 600 characters ended
+  "Used for / Help centres, product pages with…" above an empty half of the pane (#808, the reviews' `pr743-mi-103`,
+  `pr743-vl-105`). An entry's Used for stands whole wherever the pane has room for it, and where it has none it goes
+  on under the fade. While it has nothing to show (before a word is typed, or while no hit stands in it) it is
   not drawn and the list takes the dialog's whole width; the pane comes back with the first hit. The pane opens on
   the first word of a line, never on the tail of one: where the window around the first match would open inside the
   definition, it opens on the definition's first word instead, while the match keeps a third of the window after it
@@ -578,7 +603,10 @@ field is named by the words it shows, "Search or describe a UI" (`SEARCH_PROMPT`
 - **One current row.** The row with the focus ring is the row that is filled, previewed and opened by Enter. The
   arrows choose a row while the focus stays in the field; the Tab key then takes the focus to a row of the list, and
   that row becomes the current one, so that the ring never stands on one row with the fill and the pane on another
-  (the review's `pr350-wd-102`: the ring on the first row and the fill on the third).
+  (the review's `pr350-wd-102`: the ring on the first row and the fill on the third). The list is one Tab stop, its
+  current row (`tabindex` 0, every other row -1): the arrows go through the rows, and the Tab key goes from the current
+  row on to the chips. With every counted result a row ("Every counted result is a row"), a Tab stop for each row put
+  49 stops between the field and the chips, where twelve rows had put 13.
 - **A key acts on the control that has the focus.** Enter in the field opens the current row, and Enter on a row that
   has the focus opens that row, whichever row the arrows chose since; on any other control of the dialog (a filter
   chip, an area or a pill of the miss state) Enter is that control's own, as Space is. Enter on a chip chooses its area
@@ -595,7 +623,18 @@ field is named by the words it shows, "Search or describe a UI" (`SEARCH_PROMPT`
   the end of the box the last row stands above the fade, and so does the row the arrow keys select (`scroll-padding`). A
   sticky bottom fade inside a scrolling box sits flush against the scrollport's bottom edge (`padding-block-end: 0` on
   `[data-blume-search-results]`), never leaving an unmasked bottom padding strip where a scrolled row can reappear at
-  full brightness. The chips are one row that moves sideways and fades out at its end in the same way ("Chips").
+  full brightness. The fade is 64px, about twice the gap between the letters of two rows (some 34px under a finger,
+  whose rows have 12px above and below their words, and 20 to 28px under a mouse), so that wherever the list stands
+  the letters of a row are in it, faded and still seen. A fade of 32px fell in that gap at about half the places the
+  list could stand, and the list ended on a row whole and white, as if it were the last: at 390 by 844 the list of
+  areas before a word is typed ended on Interactions, Layout hidden whole (#807, the review's `pr743-wd-101`), and 48px
+  still left it at 768 by 1024 on a row faded by a tenth. Counted at each pixel the list scrolls, the places where a
+  row's letters stand between a fifth and four fifths covered, with 32, 48 and 64px: under a mouse at 1280 by 800, 50,
+  74 and 97 of the 97 places of the list of areas and 125, 146 and 161 of the first 161 of a list of results, at 768
+  by 1024 40, 63 and 81 of 81 (#821); under a finger at 390 by 844, 81, 121 and 158 of the first 161 places of the
+  list of areas and 109, 130 and 149 of a list of results, where a few places between two rows of results remain. Six
+  whole rows still stand above it at 1280 by 800 ("Size"). The chips are one row that moves sideways and fades out at
+  its end in the same way ("Chips").
 - **A search that finds nothing** puts a panel in the place of the results, at the dialog's whole width: "0 results
   for" and the query between straight double quotes (the lead step, 17px, white; a long query wraps), "Nothing in the Atlas is described with these
   words yet. Try other words, or browse instead." (the compact step, `--fg-2`, `text-wrap: balance`, so that its last
@@ -608,10 +647,13 @@ field is named by the words it shows, "Search or describe a UI" (`SEARCH_PROMPT`
   row, takes the whole row, as the "Page not found" page's odd pill does); the widths of the panel that change the
   count are 27, 40 and 53.5rem of its own width (a container query), and a phone has one column. With no area published the advice reads "Try other
   words." and neither the label nor a list stands. Under the advice one sentence names the areas that are not open yet,
-  in words and never as links ("The Systems area is not open yet."; design review D16), and none stands once every area
-  is open. When a word of five letters or more matches no page and lies one or two edits from a word of an entry's
-  name, a pill offers the nearest names ("Did you mean "accordion"?"), which a press asks in the field (#532); it is a
-  control of its own, never a link inside the advice. A screen reader hears the panel's first line ("0 results for
+  in words and never as links ("The Motion area is not open yet."; design review D16), and none stands once every area
+  is open. An area is open while it holds an entry or while a section of the top bar of its name is live (`isLive`):
+  Systems holds no entry of the Atlas, and its systems stand at `/systems`, which the top bar and the Atlas's last tile
+  link, so the sentence said it was closed on every page (#807, the reviews' `pr743-dr-101`, `pr743-mi-101`). When a
+  word of five letters or more matches no page and lies one or two edits from a word of an entry's name, a pill offers
+  the nearest names ("Did you mean "accordion"?"), which a press asks in the field (#532); it is a control of its own,
+  never a link inside the advice. A screen reader hears the panel's first line ("0 results for
   "…""): the panel enters the page with its words in one step, which a live region often does not announce (NVDA,
   JAWS, VoiceOver at times; #741), so the panel is no live region and its line (`data-blume-search-miss-line`) is
   written into a status of the dialog that is in the page before it, unseen (`data-blume-search-miss-status`), and
@@ -640,7 +682,13 @@ field is named by the words it shows, "Search or describe a UI" (`SEARCH_PROMPT`
   list, the sentence of the areas not open yet, the "Did you mean" of a misspelt name, the failure state with "Try
   again" (the index aborted, then mended), the words while the search loads (the index held back) and the fetch of the
   index on the hover or the focus of the search button with no meaning file before the dialog opens, a row's marked
-  line, and Enter on a chip that chooses its area and leaves the page where it is. At 390, 768 and 1280 px it
+  line, and Enter on a chip that chooses its area and leaves the page where it is. It holds what #807 and #808 asked:
+  every result that "All" and an area's chip count is a row, the arrows reach the last and Enter opens it; the sentence
+  of the areas not open yet names no section the top bar links; "modle" is offered "modal"; no row's line holds an
+  address of the site; the preview shows Accordion's Used for whole and runs on past the pane's foot; on a phone and a
+  tablet the list of areas before a word is typed ends on a row faded through its letters; and under a mouse, at
+  every fourth pixel the list of areas and a list of results scroll, a row's letters stand half faded (#821). At 390,
+  768 and 1280 px it
   photographs the row of chips with both fades painted red (`paintedPictureOf`, with the scroll timeline left to run)
   and reads the red columns: each fade's box starts at the row's edge, at rest, once moved and at the row's end, where
   the end fade stands after the last chip; and every chip that Tab, Shift+Tab or a press on a cut chip brings into view

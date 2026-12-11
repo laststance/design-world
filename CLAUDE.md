@@ -318,7 +318,8 @@ A reference site about interface design for developers who build UI with a codin
     result gains `suggestion` instead, the same rewrite offered as "Did you mean" (`suggestSpelling` of `orama-index.ts`,
     asked by `buildResult` of `types.ts` only when no page matched). No question of A or B finds nothing, so it moves no
     row (A 806 and B 845 with it). Ten of #532's eleven misspellings get the name they miss; "modle" gets "mode", one
-    edit away, before "modal", two. "progres bar" finds pages (Progress bar sixth), so it gets none.
+    edit away, before "modal", two. "progres bar" finds pages (Progress bar sixth), so it gets none. (#808 changed the
+    order of the offer, not the ranking: all eleven get their name, "modle" gets "modal"; below.)
   - The proof, asked once: 173 of 180 (English 86, Japanese 87), every rank as `main` had it. An upgrade of Blume needs
     the suggestion made anew; `lib/blume-search.test.ts` and `scripts/blume-search-patch.test.ts` fail without it.
 - The same patch also changes what a reader sees of a search, and none of how it ranks (the little words, the plural
@@ -339,7 +340,18 @@ A reference site about interface design for developers who build UI with a codin
   unseen status that says the miss or failure panel's line (`data-blume-search-miss-status`, written from the shown
   part's `data-blume-search-miss-line`; the panel itself is no live region, #741); Enter opens a row
   only from the field or a row; and the client and the index's download start on the hover or the focus of the search
-  button, while the index is built, and the meaning file fetched, when the dialog opens.
+  button, while the index is built, and the meaning file fetched, when the dialog opens. Since #807 and #808
+  (2026-12-11), and still none of how it ranks: `buildResult` lists every page of the pool that the chips count, each
+  hit's marked title, text and excerpt made when first read (`hitOf`), and the dialog draws the first twelve rows with
+  the answer and the rest once they are on screen (`appendHitRows`, `afterPaint`), a refine's whole list in one step,
+  and the list is one Tab stop, its current row (`tabindex` 0 in `selectIndex`, -1 in `bindRow`);
+  `withoutAgentLines` leaves out every line of a label and an address alone, and such a label and address at a line's
+  end (an entry's "Address" and "Data", a decision's "Layout of this article", the Variants index's "JSON index" and
+  the "Data" ending each of its lines); the preview's window opens as before and holds `PREVIEW_LENGTH` (3,000
+  characters: `matchSnippet` takes a length beside its radius); and `suggestSpelling` offers first a name that keeps
+  the typed word's shape (its consonants in order, a letter more or less at most), of those the one that names the
+  most pages (`keepsShape`, `namedPages` of `orama-index.ts`). Proof, names, pages and round 8's halves gave the
+  counts of `main` (173 of 180, 26 of 26, 0 lowered, A 799 and B 846).
 - The home page, the Atlas index and every area index carry `search: boost: 0.5` in their frontmatter, so that a
   question lands on an entry and not on a list of entries (`list-pages-search.test.ts` fails on one without it). A
   new area's index page takes the same two lines.
