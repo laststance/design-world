@@ -1486,7 +1486,10 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   distance and never under 2px (a box that fills its holder takes the holder's own corner, no more); where the distance is
   as wide as the radius, the held corner is under the holder's radius, never equal to it. The holder grows to the held
   corner, and a sample's radius is never made smaller to fit it; a frame of the specimen's own (a window, a panel, a stage)
-  may take the smaller one instead. Left out of the read: a capsule or a circle (every corner as round as its smaller side
+  may take the smaller one instead. A static specimen's state cell (`.cell`) is such a holder and keeps its card (a
+  border, a ground and a corner): #425 took the card off 14 pages and cut four samples' corners so that the read had
+  nothing to compare, and #497 gave both back, each cell's corner grown to what it holds (16px over samples of up to
+  15px, 17px in; concentric beyond, as the HUD's 43px round a stage of 26px). Left out of the read: a capsule or a circle (every corner as round as its smaller side
   allows: its own shape), a box that lies outside its holder (a badge on a corner), a holder with square corners (the next
   rounded box above holds), a pseudo-element, a ring or an outline that `box-shadow` or `outline` draws, and what lies
   inside an `svg`. One exemption, `data-own-shape="<why>"` on the element (an empty reason exempts nothing): the outer frame of a drawn device (a phone, a
@@ -2197,7 +2200,9 @@ state them (`tests/site/hud-panel.spec.ts`, `menu-bar-extra.spec.ts`, `combobox.
   Under `reduce` each shows at once. A transition names its properties (`transform`, `opacity`, a colour, a grid track),
   never `all`, never `width`, `height` or `margin`, and takes 150 to 300ms so that a press can interrupt it.
 - **A popup leaves as it enters.** A popup that fades in from 95% over 150ms fades out the same way and is out of reach of
-  a press from its first leaving frame. A popup that is not Base UI's stays in the page, marked closed (`data-closed`),
+  a press from its first leaving frame. It may leave sooner and by less, never later or by more: the HUD's settings
+  surfaces open over 180ms and close over 160ms with half the slide (the theme's `--dur-answer` and `--dur-leave`, as the
+  site's menu), since a close as long as the open lingered over the page it fades across (`pr607-mi-105`, #686). A popup that is not Base UI's stays in the page, marked closed (`data-closed`),
   and goes `invisible` through a transition on `visibility`, never through `display`. A list that fades out keeps the
   rows it showed.
 - **A card that takes room in the layout leaves as it comes, and is then taken away.** A first layer that is a card or a
@@ -2275,11 +2280,16 @@ state them (`tests/site/hud-panel.spec.ts`, `menu-bar-extra.spec.ts`, `combobox.
   open has ended (`overflow 200ms step-end allow-discrete` in the transition of `[open]::details-content`): the review of
   #544 saw the first line of a body with 16px of padding drawn under the closed box at the start of an open and the end
   of a close, through the 6px that the body's own clip lets out (#588). A browser without `::details-content` keeps the
-  instant fold. Under `reduce` it is one step. Proof: `specimen-rules.test.ts` (every static specimen with a live
-  non-empty `<details>` declares a `::details-content` transition, and every fold on a grid track folds on
-  `minmax(0, 0fr)` and clips until an open has ended), `tests/site/details-fold.spec.ts` (the strip under the box at five
-  moments of an open and a close is the strip under the closed box) and `tests/site/review-set-f-found-designs.spec.ts`
-  (the release notes: the height of an opened release on every frame).
+  instant fold. Under `reduce` it is one step. A body that draws a foot of its own (a border, a ground, lines that stand
+  on its foot) keeps its whole height while it folds (`align-self: start`), so that the box cuts it at the box's foot: a
+  track under `1fr` takes that share of a `::details-content` that is itself that share of its body, so a body stretched
+  to its track stood at the square of the share, and the job log's log, its border and its last lines stood up to 172px
+  above its step's foot for most of the 200ms (the review of #602, `pr602-wd-101`, issue #679). Proof:
+  `specimen-rules.test.ts` (every static specimen with a live non-empty `<details>` declares a `::details-content`
+  transition, and every fold on a grid track folds on `minmax(0, 0fr)` and clips until an open has ended),
+  `tests/site/details-fold.spec.ts` (the strip under the box at five moments of an open and a close is the strip under
+  the closed box, and the job log's log stands as far over its step's foot at each of those moments as at rest) and
+  `tests/site/review-set-f-found-designs.spec.ts` (the release notes: the height of an opened release on every frame).
 - **A state glyph that is swapped cross-fades.** Every drawing a state can take stays in the page in one cell, and the
   state's own is at full opacity; the box that carries it is one element in every state, so that its colour fades too.
 - **A control that is pressed again and again keeps its place.** A name that changes with each press (a month, a phase)
@@ -3436,8 +3446,11 @@ has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-whi
 - **A scroll never moves for a stop in view.** The specimen page's scroll padding is 64px in every engine
   (`scroll-padding` of every element), which reveals a focused control whole. A larger band scrolls the page for a stop
   that is in view already: with 240px, a Tab at 1280 by 800 to the next link, at 560 to 604px, scrolled the page 182px
-  for a step of 44px, and the Firefox-only band of 240px went with #433. Test: the walk of
-  `tests/site/specimen-keyboard.spec.ts` names a Tab that scrolled the page for a stop that lay in view.
+  for a step of 44px, and the Firefox-only band of 240px went with #433. A popover that the browser places inside the
+  window by an anchor reveals its controls to the window's edge (`scroll-margin-block: -64px` on what it holds): the
+  HUD's settings menu and panel, with their bar in the middle of the window, put their first control 43 and 57px under
+  the window's top, inside the padding, and a Tab into them scrolled the page 21 and 7px (`pr607-wd-102`, #686). Test: the
+  walk of `tests/site/specimen-keyboard.spec.ts` names a Tab that scrolled the page for a stop that lay in view.
 - **The choice switch has a rounded track, never an oval.** The group of choices that a reader switches a setting with
   (`RADIO_GROUP_CLASS`, `specimens/shared/radio-row-class-names.ts`) has 27px corners, half of the 54px of one row (a
   choice of 44px, 4px of padding and 1px of border each side): a single row is a capsule, and a second row, where a phone's

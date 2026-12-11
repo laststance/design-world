@@ -441,6 +441,13 @@ Every finding is closed in one of three ways. None stays open.
 A finding that is a class of fault and is fixed without a rule will come back: the next implementer builds from
 `DESIGN.md`, and only what is written there reaches them.
 
+A cause of a review is an issue from the day it is found: each cause of the four reviews of a pull request, or of a
+round over a whole version, is filed that day as a GitHub issue of its own (label `bug`), which names its finding ids and
+stays open until the pull request that closes them merges. A plan of fix slices, a scratch file or a version's record is
+no tracker: the 88 causes of the third round of version 1 (parts C to E) were planned as slices and never filed, so "0
+open issues" said nothing of the 39 that nobody checked again (#528). The tracker shows every open finding, and
+`pnpm qa:release` fails while one is open.
+
 ## 8. Version
 
 Before a version's tag:
