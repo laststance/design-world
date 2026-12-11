@@ -7,7 +7,8 @@ import { feedbackProblemsOf, openSpecimen } from './specimen-feedback.ts'
  * A specimen's controls answer a reader the way the site's own do (`DESIGN.md`, "Specimens: feedback, motion and
  * states"): with a mouse every operable control shows a hover, a press unlike its hover and unlike rest, and eases
  * between them for a reader who welcomes motion. This file moves a mouse over every control of every specimen page,
- * takes a picture of the control at rest, hovered and pressed, and reads the transitions it computes.
+ * takes a picture of the control at rest, hovered and pressed, and reads the transitions it computes; it pictures each
+ * held press too, at rest and with the held hover in its place, so that a held press drawn on rest's look fails (#769).
  */
 
 /** The specimens' pages, from the build's own files, so that a specimen is under the rule from the build that first writes it. */
@@ -168,6 +169,48 @@ test(
       'div#sort-mute "Sort mute": it shows no hover',
       'div#sort-mute "Sort mute": its press looks like its hover or like rest',
       'button#lighter-press "Lighter press": its press is lighter than its hover',
+    ])
+  },
+)
+
+test(
+  'the feedback walk fails a live and a held press drawn on rest, which look like rest on a dark control with no fill, and passes both drawn on the hover (#769)',
+  { tag: '@chromium' },
+  async ({ page }) => {
+    // Arrange
+    await page.setViewportSize({ width: 800, height: 600 })
+    await page.setContent(`
+    <style>
+      body { margin: 24px; font: 16px sans-serif; background: #0a0a0a; color: #eee; }
+      button { margin: 8px; padding: 12px 20px; border: 1px solid #333; border-radius: 8px; background: transparent; color: #eee; }
+      @media (prefers-reduced-motion: no-preference) {
+        button { transition: background-color 150ms, filter 150ms; }
+      }
+      .on-hover.is-hover, .on-hover.is-pressed, .on-rest.is-hover { background: #3a3a3a; }
+      @media (hover: hover) {
+        #live-on-hover:hover, #live-on-rest:hover:not(:active) { background: #3a3a3a; }
+      }
+      button:active, .is-pressed { filter: brightness(0.82); }
+    </style>
+    <button id="live-on-hover">Pressed on the hover</button>
+    <button id="live-on-rest">Pressed on rest</button>
+    <div inert>
+      <button class="on-hover is-pressed">Held on the hover</button>
+      <button class="on-rest is-pressed">Held on rest</button>
+    </div>
+  `)
+
+    // Act
+    const problems = await feedbackProblemsOf(page)
+
+    // Assert
+    expect(problems).toEqual([
+      expect.stringMatching(
+        /^button\.on-rest\.is-pressed "Held on rest": its held press looks like rest, \d+\.\d from it where its held hover stands \d+\.\d$/u,
+      ),
+      expect.stringMatching(
+        /^button#live-on-rest "Pressed on rest": its press looks like rest, \d+\.\d from it where its hover stands \d+\.\d$/u,
+      ),
     ])
   },
 )

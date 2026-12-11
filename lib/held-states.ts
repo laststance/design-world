@@ -19,6 +19,25 @@ export const HELD_STATE_CLASSES = [
   'is-drag',
 ] as const
 
+/**
+ * The classes of {@link HELD_STATE_CLASSES} that hold a press on. A held press is drawn as a live press looks: the pointer
+ * that presses a control also hovers it, so the picture is the hover's look under the press's shade, never rest's
+ * (`DESIGN.md`, "Every control answers a mouse"; #769). The feedback walk (`tests/site/specimen-feedback.ts`) takes the
+ * class off each held press and fails a press that stands nearer rest than a live press may.
+ */
+export const HELD_PRESS_CLASSES = [
+  'is-active',
+  'is-pressed',
+  'is-press',
+] as const satisfies readonly (typeof HELD_STATE_CLASSES)[number][]
+
+/**
+ * The class of {@link HELD_STATE_CLASSES} that holds a hover on: the feedback walk lends it to a held press in place of
+ * the press, to see the hover that the specimen holds for the same control.
+ */
+export const HELD_HOVER_CLASS =
+  'is-hover' satisfies (typeof HELD_STATE_CLASSES)[number]
+
 /** The CSS selector that matches an element carrying any of {@link HELD_STATE_CLASSES}. */
 export const HELD_STATE_SELECTOR = HELD_STATE_CLASSES.map(
   (name) => `.${name}`,
