@@ -86,9 +86,10 @@ test('a link on the Components index opens the entry', async ({ page }) => {
 })
 
 // protects=a reader of the Atlas index meets one tile for each live area with a picture, its name as the link, its number
-// of entries and the area's own sentence; fails_when=an area is a name and a count alone, or a tile has no picture or no
-// link; no_claim=which still stands for an area is not judged
-test('the Atlas index shows one tile for each live area: a still, its name as the link, its number of entries and its sentence', async ({
+// of entries and the area's own sentence, and after them one tile for Systems, which leads to the systems' index (#482);
+// fails_when=an area is a name and a count alone, a tile has no picture or no link, or Systems has no tile or a tile that
+// leads anywhere but /systems; no_claim=which still stands for an area is not judged
+test('the Atlas index shows one tile for each live area and one for Systems: a still, its name as the link, its count and its sentence', async ({
   page,
 }) => {
   // Arrange
@@ -101,8 +102,17 @@ test('the Atlas index shows one tile for each live area: a still, its name as th
     has: page.getByRole('link', { name: 'Components' }),
   })
 
+  const systems = tiles.filter({
+    has: page.getByRole('link', { name: 'Systems' }),
+  })
+
   // Assert
-  await expect(tiles).toHaveCount(ENTRIES_BY_AREA.size)
+  // One tile for each area that holds an entry, and the Systems tile after them
+  await expect(tiles).toHaveCount(ENTRIES_BY_AREA.size + 1)
+  await expect(tiles.last()).toHaveAttribute('data-area-id', 'systems')
+  await expect(systems.getByRole('link')).toHaveAttribute('href', '/systems')
+  await expect(systems.getByText('8 systems', { exact: true })).toBeVisible()
+  await expect(systems.locator('img')).toBeVisible()
   await expect(components.getByRole('link')).toHaveAttribute(
     'href',
     '/atlas/components',

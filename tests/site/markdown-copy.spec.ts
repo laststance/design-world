@@ -155,7 +155,14 @@ test('the Markdown copies of the home page and the indexes list what is live, th
   )
   // The home page's copy leads on to the decisions, as the page does
   expect(markdowns[0]).toContain(
-    '## Decisions\n\nNot sure which variant to use? Each decision compares them and says when to choose which.\n\n- [A drawer over the page or beside it?](/decisions/drawer-over-or-beside)',
+    '## Decisions\n\nNot sure which variant to use? Each decision compares them and says when to choose which.\n\n- [A long article: contents beside it, or its sections folded?](/decisions/contents-beside-or-sections-folded)',
+  )
+  // The newest three decisions, the newest first, as the page lists them
+  expect(markdowns[0]).toContain(
+    '- [A skeleton or a spinner?](/decisions/skeleton-or-spinner)',
+  )
+  expect(markdowns[0]).toContain(
+    '- [A drawer over the page or beside it?](/decisions/drawer-over-or-beside)',
   )
   expect(markdowns[1]).toContain(
     `- [Components](/atlas/components), ${count} entries: The parts an interface is built from, such as buttons, menus, dialogs and tables.`,

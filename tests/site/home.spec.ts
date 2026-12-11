@@ -113,10 +113,15 @@ test('the production home page heads its list with a name that invites the reade
   const markdown = await (await request.get('/index.md')).text()
 
   // Assert
-  // The headings say what is under them: the areas to choose from, then the decisions
+  // The headings say what is under them: the areas to choose from, then the decisions, then the panel that closes the
+  // page for agents (#483), which stands also while nothing is published, since For agents always is
   await expect(
     page.locator('#blume-content article').getByRole('heading', { level: 2 }),
-  ).toHaveText(IS_ANYTHING_PUBLISHED ? ['Atlas', 'Decisions'] : ['Atlas'])
+  ).toHaveText(
+    IS_ANYTHING_PUBLISHED
+      ? ['Atlas', 'Decisions', 'For agents']
+      : ['Atlas', 'For agents'],
+  )
   // No words over the list invite the reader in: the library holds none of "browse". The page's own action, the
   // pill "Browse the Atlas", stands in the opening, and only while the Atlas holds something
   await expect(
@@ -128,7 +133,8 @@ test('the production home page heads its list with a name that invites the reade
   expect([
     markdown.includes('\n## Atlas\n'),
     /\bbrowse\b/iu.test(markdown.split('## Atlas')[1] ?? ''),
-  ]).toEqual([true, false])
+    markdown.includes('\n## For agents\n'),
+  ]).toEqual([true, false, true])
 })
 
 test('the production home page does not scroll sideways at 320, 360, 390, 720, 1280 and 1440 px wide', async ({
