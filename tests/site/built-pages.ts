@@ -104,7 +104,8 @@ export function withOpenStates(addresses: readonly string[]): string[] {
  * Splits the build's pages into the parts that the tests of a rule of every page take: one test opens one part, so a
  * rule of every page is as many tests as the build has parts, and they run side by side.
  *
- * The parts hold the same number of pages, give or take one, and ten at the most. A part that took ten pages and left the
+ * The parts hold the same number of pages, give or take one, and ten at the most unless a rule asks for fewer (the press
+ * sweep reads each page in five states, and asks for five). A part that took ten pages and left the
  * rest to the last one made a part of one page whenever the build had 1071 pages: its test had the time of one page
  * (`MS_PER_PAGE`), which the load of a page and the rule's own work in Firefox did not fit, though the same pages fit in a
  * part of ten, where one slow page gives its time to the others.
@@ -112,6 +113,7 @@ export function withOpenStates(addresses: readonly string[]): string[] {
  * The specs of the rules that stand on every page call it as they are read, once for each rule.
  *
  * @param addresses - The pages the rule reads, in the build's order.
+ * @param pagesPerPart - The most pages a part holds: {@link PAGES_PER_PART} unless the rule's work on a page is heavier.
  * @returns The parts in that order, each with the name its test bears and its pages.
  *
  * @example
@@ -122,8 +124,9 @@ export function withOpenStates(addresses: readonly string[]): string[] {
  */
 export function pagesInParts(
   addresses: readonly string[],
+  pagesPerPart: number = PAGES_PER_PART,
 ): { readonly name: string; readonly addresses: readonly string[] }[] {
-  const partCount = Math.ceil(addresses.length / PAGES_PER_PART)
+  const partCount = Math.ceil(addresses.length / pagesPerPart)
   const smallestPart = Math.floor(addresses.length / partCount)
   const partsOfOneMore = addresses.length % partCount
   const parts: { name: string; addresses: readonly string[] }[] = []
