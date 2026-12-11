@@ -254,7 +254,8 @@ const agentLink = connectYourAgentLink(catalog)
   }
 
   /* The field stands from 640px, except from 64rem to 78rem: there the seven sections, the 256px field and "Connect your
-     agent" need more than the bar has (they need 1,231px of window, and 78rem, 1,248px, leaves 17px to spare), so the
+     agent" need more than the bar has (they need 1,215px of window, 1,230px where a classic scrollbar takes its room, and
+     78rem, 1,248px, leaves 18px to spare then), so the
      sections' pills would overlap. The search is its 44px button there, as on a phone (DESIGN.md, "The frame"). The field
      says what it takes, a name or a description: its word is the button's own name (`search-dialog.ts`), "Search or
      describe a UI", 150px of words beside the magnifier and the key. */
@@ -311,13 +312,14 @@ const agentLink = connectYourAgentLink(catalog)
 
   /* From 64rem, where Blume's drawer becomes the sidebar, the section links and "Connect your agent" are in the bar and
      Menu goes. The width is Blume's own, in rem: at a larger default font size the drawer stays a drawer for longer, and
-     Menu stays with it. The bar's gap is 24px, so that the last section's box may come within 12px of the search's (it
-     is 17px from it at 1024px, where the room is least, and 40px would leave "Connect your agent" 11px short there); the
-     name keeps 40px of words before the first section by 4px of margin more (its box gives back 12px, "The bar's room"),
-     so that it stands apart from the sections, 16px between their boxes. */
+     Menu stays with it. The bar's gap is 16px, so that the last section's box may come within 4px of the search's, the
+     focus mark's reach: at 1024px the room is least, and a browser that keeps a classic scrollbar's room (Chrome on
+     Windows and Linux) takes 15px more of it, which left "Connect your agent" 10px short with a gap of 24px and squeezed
+     the sections. The name keeps 40px of words before the first section by 12px of margin more (its box gives back 12px,
+     "The bar's room"), so that it stands apart from the sections, 16px between their boxes. */
   @media (min-width: 64rem) {
     .site-header {
-      --bar-gap: var(--space-24);
+      --bar-gap: var(--space-16);
     }
 
     .site-header .site-name {
@@ -335,10 +337,15 @@ const agentLink = connectYourAgentLink(catalog)
     }
   }
 
-  /* "GitHub" gives way to "Connect your agent" until the bar holds both, from 84rem (above). */
+  /* "GitHub" gives way to "Connect your agent" until the bar holds both, from 84rem (above). Meanwhile the pill sits
+     closer to its words, 12px of side as the bar's pills take below 400px, which gives the bar 8px more room. */
   @media (64rem <= width < 84rem) {
     .github {
       display: none;
+    }
+
+    .agent-link {
+      padding: 0 var(--space-12);
     }
   }
 </style>

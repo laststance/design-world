@@ -3025,7 +3025,7 @@ test('leaves a tagged test out of the projects that cannot run it, and no test i
     'found-devtools.spec.ts': Array.from({ length: 3 }, () => '@chromium'),
     'found-landing.spec.ts': Array.from({ length: 3 }, () => '@chromium'),
     'found-progress.spec.ts': ['@desktop'],
-    'header-clearance.spec.ts': ['@desktop', '@desktop'],
+    'header-clearance.spec.ts': ['@desktop', '@desktop', '@chromium'],
     'header.spec.ts': ['@desktop', '@chromium', '@desktop', '@desktop'],
     'held-room.spec.ts': ['@desktop', '@desktop', '@desktop'],
     'hide-on-scroll-header.spec.ts': ['@chromium', '@chromium'],

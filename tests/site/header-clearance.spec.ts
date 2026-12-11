@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { chromium, expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
 /**
@@ -317,5 +317,68 @@ test(
       Array.from({ length: 7 * 6 }, () => 8),
     )
     expect(nameGaps).toEqual([16, 16, 16, 16, 16, 16, 16])
+  },
+)
+
+// A card: protects = a reader whose browser keeps a classic scrollbar's room (Chrome on Windows and Linux, and WebKit on
+// Linux in the daily run): the bar is 15px narrower than the window its widths are chosen by (`scrollbar-gutter: stable`,
+// theme.css), and at 1024 "Connect your agent" squeezed the seven sections to 6.2px apart when the bar's room was counted
+// without it (#789, found before merge); fails_when = with that room taken, at a width from 64rem, two sections stand
+// nearer than 8px, two controls nearer than the focus mark's reach, a press between two lands on one, or a control's
+// words wrap; no_claim = overlay scrollbars, which take no room (the sweeps above).
+test(
+  'with a classic scrollbar taking 15px of the window, the top bar keeps every part whole from 64rem: the sections 8px apart, no two controls nearer than the focus mark reaches and no words wrapped, every 8px from 1024 to 1104 and where the field and GitHub come back',
+  { tag: '@chromium' },
+  async ({ baseURL }) => {
+    // Arrange
+    // Chromium with its own scrollbars: Playwright hides them, and the Chromium project draws them over the page
+    const browser = await chromium.launch({
+      ignoreDefaultArgs: ['--hide-scrollbars'],
+      args: ['--disable-features=OverlayScrollbar'],
+    })
+    const page = await browser.newPage({
+      baseURL,
+      viewport: { width: 1440, height: 800 },
+    })
+    await page.goto('/atlas/components/drawer')
+    const widths = [
+      1024, 1032, 1040, 1048, 1056, 1064, 1072, 1080, 1088, 1096, 1104, 1247,
+      1248, 1343, 1344,
+    ]
+    const scrollbarRooms: number[] = []
+    const sectionGaps: number[] = []
+    const faults: string[] = []
+
+    // Act
+    // Each width: the room the scrollbar takes, the gaps between the sections, and the faults of every pair
+    for (const width of widths) {
+      await page.setViewportSize({ width, height: 800 })
+      scrollbarRooms.push(
+        await page.evaluate(
+          () => window.innerWidth - document.documentElement.clientWidth,
+        ),
+      )
+      const boxes = await page
+        .locator('[data-blume-header] .section-links.bar a')
+        .evaluateAll((links) =>
+          links.map((link) => {
+            const box = link.getBoundingClientRect()
+            return [box.left, box.right]
+          }),
+        )
+      sectionGaps.push(
+        ...boxes.slice(1).map(([left = 0], index) => {
+          const [, previousRight = 0] = boxes[index] ?? []
+          return Math.round((left - previousRight) * 10) / 10
+        }),
+      )
+      faults.push(...faultsOfTheBar(await controlsOfTheBar(page), width))
+    }
+    await browser.close()
+
+    // Assert
+    expect(new Set(scrollbarRooms)).toEqual(new Set([15]))
+    expect(sectionGaps).toEqual(Array.from({ length: 15 * 6 }, () => 8))
+    expect(faults).toEqual([])
   },
 )
