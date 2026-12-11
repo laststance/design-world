@@ -6,7 +6,6 @@ import {
   SECONDARY_BUTTON_CLASS,
   TEXT_CONTROL_CLASS,
 } from '../shared/form-class-names.ts'
-import { SpinnerIcon } from '../shared/form-icons.tsx'
 import { CheckIcon, CrossMarkIcon } from '../shared/popup-icons.tsx'
 
 import {
@@ -16,6 +15,7 @@ import {
   EDIT_BUTTONS_CLASS,
   EDIT_INPUT_CLASS,
 } from './class-names.ts'
+import { SavingIcon } from './SavingIcon.tsx'
 import type { InlineEditControls } from './use-inline-edit.ts'
 
 /** What {@link EditView} draws. */
@@ -100,12 +100,8 @@ export function EditView({
           onMouseDown={keepInputFocused}
           type="button"
         >
-          {/* A save on its way turns a spinner where the check stands, at the check's size, so Save keeps its width */}
-          {isSaving ? (
-            <SpinnerIcon className="size-4" />
-          ) : (
-            <CheckIcon className="size-4" />
-          )}
+          {/* A save on its way turns a ring where the check stands, at the check's size and stroke, so Save keeps its width and its weight */}
+          {isSaving ? <SavingIcon /> : <CheckIcon className="size-4" />}
           <span className={BUTTON_WORD_CLASS}>Save</span>
         </button>
         <button

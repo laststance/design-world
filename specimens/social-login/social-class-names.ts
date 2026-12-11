@@ -153,13 +153,16 @@ export const DIALOG_ERROR_ROOM_CLASS = 'min-h-5'
 export const DIALOG_BOX_CLASS =
   'block min-h-12 w-full rounded-xl border border-white/20 bg-neutral-900 px-4 text-base text-neutral-50 placeholder:text-neutral-400 hover:border-white/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white data-invalid:border-rose-400 motion-safe:transition-colors motion-safe:duration-150'
 
-/** The pinned look of a dialog box in each state, for the samples of the state key. */
+/**
+ * The pinned look of a dialog box in each state, for the samples of the state key: its word in the middle of its
+ * height, as the live box's input sets its placeholder (#689: a `block` box set "Email" at its top).
+ */
 export const PINNED_DIALOG_BOX_CLASS = {
-  rest: 'block min-h-12 w-full rounded-xl border border-white/20 bg-neutral-900 px-4 text-base text-neutral-400',
+  rest: 'flex min-h-12 w-full items-center rounded-xl border border-white/20 bg-neutral-900 px-4 text-base text-neutral-400',
   focus:
-    'block min-h-12 w-full rounded-xl border border-white/20 bg-neutral-900 px-4 text-base text-neutral-400 outline-2 outline-offset-2 outline-white',
+    'flex min-h-12 w-full items-center rounded-xl border border-white/20 bg-neutral-900 px-4 text-base text-neutral-400 outline-2 outline-offset-2 outline-white',
   invalid:
-    'block min-h-12 w-full rounded-xl border border-rose-400 bg-neutral-900 px-4 text-base text-neutral-400',
+    'flex min-h-12 w-full items-center rounded-xl border border-rose-400 bg-neutral-900 px-4 text-base text-neutral-400',
 } as const
 
 /** The row that holds the forgotten-password button at the end. */

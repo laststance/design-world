@@ -390,7 +390,10 @@
     display: grid;
     gap: 12px;
   }
-  .sp .zoom summary::before {
+  /* A zoom row names its act in words (Zoom in, Zoom out), so it draws no + or − before its thumbnail, open or closed:
+     the open row's rule must outrank the − of an open fold, or the thumbnail jumps right as the row opens */
+  .sp .zoom > summary::before,
+  .sp .zoom[open] > summary::before {
     content: none;
   }
   .sp .zi {

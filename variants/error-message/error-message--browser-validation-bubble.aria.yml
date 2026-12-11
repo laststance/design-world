@@ -4,6 +4,7 @@
     - paragraph: Press Log in with a wrong address. The browser draws its own bubble under the box; the line under the box says the same in the page's words.
     - text: Email address
     - textbox "Email address"
+    - paragraph: Use the address you sign in with, such as name@example.com.
     - button "Log in"
     - button "Type a wrong address"
     - button "Type a good address"

@@ -125,9 +125,11 @@ export const SAMPLE_CLASS =
 export const SAMPLE_CHOSEN_ROW_CLASS =
   'flex min-h-10 items-center gap-2 rounded-xs bg-sky-400/20 px-2 text-sm font-medium text-neutral-50 ring-2 ring-sky-300'
 
-/** A sample input, pinned as the keyboard's focus. */
-export const SAMPLE_FOCUSED_INPUT_CLASS =
-  'flex h-10 items-center rounded-xs border border-white/20 bg-neutral-950 px-2 font-mono text-[13px] text-neutral-50 outline-2 outline-offset-1 outline-white'
+/**
+ * A sample of the colour field, pinned as the keyboard's focus: the live input's own class list ({@link INPUT_CLASS}),
+ * its ring held on, and its text in the middle of its height as an input sets it.
+ */
+export const SAMPLE_FOCUSED_INPUT_CLASS = `${INPUT_CLASS} flex items-center outline-2 outline-offset-1 outline-white`
 
 /** The arrow of a section header that is folded: a drawn chevron that points right. */
 export const CHEVRON_CLOSED_CLASS =
