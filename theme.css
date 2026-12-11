@@ -1065,6 +1065,25 @@ nav:has(> a[class*='max-w-[48%]']) > span:empty {
   }
 }
 
+/* Blume's "Copy code" on a code block (`data-blume-copy`, the commands of the page For agents) is an icon chip of 30px,
+   over the block's corner or in its title strip. Its press reaches 40px with a mouse and 44px with a finger through a
+   stretched `::after` that draws nothing, round the chip and over no other target (DESIGN.md, "Hit areas"). */
+[data-blume-copy]:not(.absolute) {
+  position: relative;
+}
+
+[data-blume-copy]::after {
+  position: absolute;
+  inset: calc((100% - var(--hit-mouse)) / 2);
+  content: '';
+}
+
+@media (any-pointer: coarse) {
+  [data-blume-copy]::after {
+    inset: calc((100% - 44px) / 2);
+  }
+}
+
 /* With no touch screen a mouse presses 40px or more each way (--hit-mouse; DESIGN.md, "Hit areas"). A pill is that high
    itself, a row of the page tree is (components/page-tree.css), and the rows of the page's rail are made so here, in each
    of the three places the rail stands in (the aside, the disclosure and the mount at the end of a page: see above). A link

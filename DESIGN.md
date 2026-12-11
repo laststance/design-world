@@ -3006,7 +3006,8 @@ rules stand under `@media not (any-pointer: coarse)`, so that a laptop with a to
   whose press reaches 40px through a stretched `::after`: 14px above and below its words (40px or more for a line of 12px
   or more), as wide as its words or 40px, over no other target. A heading's own link takes `::before`, since Blume draws its "#"
   with the `::after`. The path above a title, the footer's links, a heading's link and the links of an entry's rows
-  (`entry-report`, `entry-source-title`, the name of a variant) are such links. A tab of the stage is 32px in a track of
+  (`entry-report`, `entry-source-title`, the name of a variant) are such links. Blume's "Copy code" on a code block (an
+  icon chip of 30px) reaches 40px, and 44px with a finger, through a stretched `::after` round the chip. A tab of the stage is 32px in a track of
   4px that holds it, and its `::after` reaches the track's edge: 40px. A step at the end of the track is as high as a
   tab and 32px wide at the least, and its `::after` reaches 40px each way as well.
 - A control inside a box of the site's own, a filter chip or the field of the search dialog, is a pill or a field of 40px
