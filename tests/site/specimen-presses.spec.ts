@@ -2,9 +2,8 @@ import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
 import { builtAddresses, pagesInParts, withOpenStates } from './built-pages.ts'
-import { openSpecimen } from './specimen-feedback.ts'
-import { readPresses } from './specimen-presses.ts'
-import type { PressMode } from './specimen-presses.ts'
+import { readPressStates } from './specimen-press-states.ts'
+import { pageSurface, readPresses } from './specimen-presses.ts'
 
 /**
  * A press leaves the page where it is, throws nothing from under the pointer, and leaves the focus on a control
@@ -38,35 +37,6 @@ const LAPTOP_WINDOW = { width: 1280, height: 720 }
 /** The window of a phone, in px. */
 const PHONE_WINDOW = { width: 390, height: 844 }
 
-/**
- * Presses the links and then the controls of one specimen page, each pass on a fresh load.
- *
- * @param page - The browser's page, in the window and with the touch screen the mode needs.
- * @param address - The specimen's page, from the build's own files.
- * @param mode - A mouse or a finger.
- * @returns One line for each fault, with the address and the device, none for a page whose presses move nothing.
- */
-async function pressFaultsOfPage(
-  page: Page,
-  address: string,
-  mode: PressMode,
-): Promise<string[]> {
-  const faults: string[] = []
-  // The links on one load of the page, and the controls on another: a press of one kind leaves the other as it found it
-  for (const kind of ['links', 'controls'] as const) {
-    const read = await readPresses(
-      page,
-      async () => {
-        await openSpecimen(page, address)
-      },
-      kind,
-      mode,
-    )
-    faults.push(...read.faults.map((fault) => `${address} (${mode}): ${fault}`))
-  }
-  return faults
-}
-
 // A mouse in a laptop's window
 test.describe('with a mouse in a laptop window', () => {
   test.use({ viewport: LAPTOP_WINDOW })
@@ -83,7 +53,7 @@ test.describe('with a mouse in a laptop window', () => {
 
         // Act
         for (const address of part.addresses) {
-          found.push(...(await pressFaultsOfPage(page, address, 'mouse')))
+          found.push(...(await readPressStates(page, address, 'mouse')))
         }
 
         // Assert
@@ -112,7 +82,7 @@ test.describe('with a finger in a phone window', () => {
 
         // Act
         for (const address of part.addresses) {
-          found.push(...(await pressFaultsOfPage(page, address, 'finger')))
+          found.push(...(await readPressStates(page, address, 'finger')))
         }
 
         // Assert
@@ -148,12 +118,14 @@ async function faultsOfBuiltPage(
 ): Promise<string[]> {
   await page.setViewportSize(LAPTOP_WINDOW)
   const read = await readPresses(
-    page,
+    pageSurface(page),
     async () => {
       await page.setContent(html)
     },
     kind,
     'mouse',
+    'arrival',
+    { kind: 'every' },
   )
   return read.faults
 }
