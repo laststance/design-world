@@ -3,7 +3,8 @@
  * The page tree of every page, in the order of the top bar's sections: Blume's `NavTree` with the first level put in
  * order by {@link siteTree}. It is the one place the site imports Blume's tree from, and it is rendered twice on a page:
  * as the sidebar from 64rem (Blume's `Sidebar` part, registered in components.ts) and inside {@link MobileNav}, the menu
- * below it.
+ * below it. Right after the tree comes the inline line that writes the covers under its stuck names
+ * ({@link TREE_COVERS_LINE}), before the first paint.
  *
  * @example
  * ```ts
@@ -16,6 +17,7 @@ import NavTree from 'blume/components/layout/NavTree.astro'
 import { loadCatalog } from '../lib/catalog.ts'
 import './page-tree.css'
 import { siteNavTreeProps } from './site-tree.ts'
+import { TREE_COVERS_LINE } from './tree-covers.ts'
 import type { SiteNavTreeInput } from './site-tree.ts'
 
 type Props = SiteNavTreeInput
@@ -35,3 +37,4 @@ const { items, ids } = siteNavTreeProps(Astro.props, loadCatalog())
   root={root}
   strings={strings}
 />
+<script is:inline set:html={TREE_COVERS_LINE} />

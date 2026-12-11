@@ -226,7 +226,9 @@ test("Blume's search dialog gives a site a slot for a close control, a slot for 
     missBoxIsAStatus: dialog.includes('role="status"'),
     echoesTheQuery: dialog.includes('"[data-blume-search-miss-query]"'),
     hidesTheResultsOnAMiss: dialog.includes('this.grid.hidden = true;'),
-    showsTheMissOnNoHit: dialog.includes('this.showMiss(query);'),
+    showsTheMissOnNoHit: dialog.includes(
+      'this.showMiss(query, result.suggestion);',
+    ),
     clearsTheMissOnEachRender: dialog.includes('this.hideMiss();'),
     keepsBlumesLineWithNoSlot: dialog.includes(
       'if (this.miss.childElementCount === 0) {\n          this.setMessage(this.noResultsMsg);',
@@ -434,21 +436,27 @@ test("Blume's search dialog draws the list that needs no index in the frame it o
   const code = readFileSync(BLUME_SEARCH_DIALOG, 'utf8')
 
   // Act
-  const open = code.slice(code.indexOf('async open()'))
-  const openBeforeTheLoad = open.slice(0, open.indexOf('lockPageScroll() {'))
+  const open = code.slice(
+    code.indexOf('async open()'),
+    code.indexOf('async load() {'),
+  )
+  const load = code.slice(
+    code.indexOf('async load() {'),
+    code.indexOf('async retry() {'),
+  )
   const rendersBeforeItWaits =
-    openBeforeTheLoad.indexOf('this.render();') <
-    openBeforeTheLoad.indexOf('await loadSearchClient()')
+    load.includes('this.render();') &&
+    load.indexOf('this.render();') < load.indexOf('await loadSearchClient()')
 
   // Assert
   expect({
     rendersBeforeItWaits,
-    rendersAgainOnlyForAWordTyped: openBeforeTheLoad.includes(
-      'if (!this.input.value.trim()) {\n            return;\n          }',
+    rendersAgainOnlyForAWordTypedOrAFailure: open.includes(
+      'if (!this.input.value.trim() && !this.loadFailed) {\n            return;\n          }',
     ),
   }).toEqual({
     rendersBeforeItWaits: true,
-    rendersAgainOnlyForAWordTyped: true,
+    rendersAgainOnlyForAWordTypedOrAFailure: true,
   })
 })
 
@@ -843,6 +851,38 @@ test("Blume's search puts a name typed alone in tiers (the page it names, a page
   })
 })
 
+test("Blume's search offers a question that found nothing spelt as the pages' names spell it, a word of five letters or more that no page holds replaced by the nearest name within two edits, and ranks nothing by it", () => {
+  // Arrange
+  const index = readFileSync(BLUME_SEARCH_INDEX, 'utf8')
+  const result = readFileSync(BLUME_SEARCH_MARKS, 'utf8')
+
+  // Act
+  const reading = {
+    suggestsTheSpelling: index.includes(
+      'export const suggestSpelling = (db: AnyOrama, query: string): string | undefined => {',
+    ),
+    readsWordsOfFiveLetters: index.includes('const MISSPELT_WORD_LETTERS = 5;'),
+    allowsTwoEdits: index.includes('const MISSPELT_WORD_EDITS = 2;'),
+    countsASwapAsOneEdit: index.includes(
+      'edits = Math.min(edits, (beforePrevious[column - 2] ?? tooFar) + 1);',
+    ),
+    asksOnlyWhenNoPageMatched: result.includes(
+      'const suggestion = docs.length === 0 ? suggest?.() : undefined;',
+    ),
+    givesTheSuggestion: result.includes('  suggestion?: string;'),
+  }
+
+  // Assert
+  expect(reading).toEqual({
+    suggestsTheSpelling: true,
+    readsWordsOfFiveLetters: true,
+    allowsTwoEdits: true,
+    countsASwapAsOneEdit: true,
+    asksOnlyWhenNoPageMatched: true,
+    givesTheSuggestion: true,
+  })
+})
+
 /** The installed Blume's Latin folding, which the index and the dialog's marks both read. */
 const BLUME_SEARCH_FOLD = new URL(
   '../node_modules/blume/src/search/fold.ts',
@@ -917,6 +957,68 @@ test("Blume's search dialog marks a question typed in Japanese through the Engli
     leavesOutTheAddresses: true,
     judgesTheWordOfTheText: true,
     keepsATokenWhole: true,
+  })
+})
+
+test("Blume's search dialog takes from the site its words while it loads, its examples, the link that ends every list, a failure state that tries again and a suggestion for a miss, and downloads the index on the hover or the focus of its button", () => {
+  // Arrange
+  const dialog = readFileSync(BLUME_SEARCH_DIALOG, 'utf8')
+  const client = readFileSync(BLUME_SEARCH_CLIENT, 'utf8')
+
+  // Act
+  const marks = {
+    readsTheSiteParts: dialog.includes('"[data-blume-search-site]"'),
+    saysTheSiteWordsWhileLoading: dialog.includes(
+      'this.setMessage(this.site.loading || "…");',
+    ),
+    messageIsAStatusThatStays:
+      dialog.includes('data-blume-search-message\n          role="status"') &&
+      !dialog.includes('this.message.hidden'),
+    offersTheExamplesBeforeTyping: dialog.includes(
+      'const item = this.createExampleRow(query);',
+    ),
+    endsEveryListWithTheBrowseLink: dialog.includes('if (this.site.browse) {'),
+    showsTheFailureState: dialog.includes(
+      'this.showPanel("[data-blume-search-failure]");',
+    ),
+    triesAgain: dialog.includes('"[data-blume-search-retry]"'),
+    offersTheSuggestion: dialog.includes(
+      '"[data-blume-search-miss-suggestion]"',
+    ),
+    prefetchesOnHoverAndFocus: dialog.includes(
+      'trigger?.addEventListener(type, prefetchSearch, { once: true });',
+    ),
+    prefetchesTheDownloadAlone:
+      dialog.includes('void fetch(INDEX_URL)') &&
+      !dialog
+        .slice(dialog.indexOf('const prefetchSearch'))
+        .split('};')[0]
+        ?.includes('createSearch'),
+    enterActsFromTheFieldOrARowOnly: dialog.includes(
+      '(event.target === this.input ||\n            this.selectables.some((item) => item.el === event.target))',
+    ),
+    previewsTheClosingRow: dialog.includes(
+      'item?.el.hasAttribute("data-blume-search-browse") &&',
+    ),
+    clientAsksTheSpellingOfAMiss:
+      client.split('suggestSpelling(db, query)').length - 1 === 2,
+  }
+
+  // Assert
+  expect(marks).toEqual({
+    readsTheSiteParts: true,
+    saysTheSiteWordsWhileLoading: true,
+    messageIsAStatusThatStays: true,
+    offersTheExamplesBeforeTyping: true,
+    endsEveryListWithTheBrowseLink: true,
+    showsTheFailureState: true,
+    triesAgain: true,
+    offersTheSuggestion: true,
+    prefetchesOnHoverAndFocus: true,
+    prefetchesTheDownloadAlone: true,
+    enterActsFromTheFieldOrARowOnly: true,
+    previewsTheClosingRow: true,
+    clientAsksTheSpellingOfAMiss: true,
   })
 })
 

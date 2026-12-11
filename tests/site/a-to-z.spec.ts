@@ -121,6 +121,26 @@ test('an other name stands under its own letter as a pointer to its entry: "slid
   ).toBeVisible()
 })
 
+test('a kind stands under its own letter as a pointer to its entry: "Multiply" under M points to Blend mode and opens it', async ({
+  page,
+}) => {
+  // Arrange
+  await page.goto('/atlas/a-z')
+  const sectionM = page.locator('section[aria-labelledby="letter-m"]')
+  const pointer = sectionM.getByRole('link', { name: 'Multiply → Blend mode' })
+
+  // Act
+  await expect(pointer).toBeVisible()
+  await expect(pointer).toHaveAttribute('href', '/atlas/color/blend-mode')
+  await pointer.click()
+
+  // Assert
+  await expect(page).toHaveURL('/atlas/color/blend-mode')
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Blend mode' }),
+  ).toBeVisible()
+})
+
 test('the letters at the top link to the letters’ groups, and only the letters that have a name are there', async ({
   page,
 }) => {

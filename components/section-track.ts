@@ -1,6 +1,9 @@
 /** The row of pills that leads to the sections of a page (`theme.css`, "Section track"): the box that scrolls. */
 const TRACK = '.section-track'
 
+/** The router's event once a page is in place, the first load included. */
+const PAGE_LOAD_EVENT = 'astro:page-load'
+
 /** How far a scroll position may be from an end and still count as at it: a fractional position never reaches it. */
 const END_TOLERANCE_PX = 1
 
@@ -135,15 +138,18 @@ export function scrollLeftToRevealPill(
 
 /**
  * Scrolls a keyboard-focused pill of any section track clear of the track's sticky edge fades, which Chromium and WebKit
- * leave a pill under once 32px of it shows, whatever the track's `scroll-padding`. The fades themselves need no script:
- * the page's CSS ties them to where the track is scrolled (`theme.css`).
+ * leave a pill under once 32px of it shows, whatever the track's `scroll-padding`, and keeps each track from being a Tab
+ * stop of its own, which Firefox makes of a box that scrolls: the first Tab into the track stopped on the list, with all
+ * its pills for a name, before the first pill (#697, as the search dialog's row of chips did). The fades themselves need
+ * no script: the page's CSS ties them to where the track is scrolled (`theme.css`).
  *
  * {@link SiteHeader} runs it once per page load from its bundled script, next to the menu's toggle, so that the system
  * page and the exhibitions need no script of their own. A focus move does bubble (`focusin`), so one listener on the
- * document hears every track, whenever the router brought it in.
+ * document hears every track, whenever the router brought it in; the tracks of each page the router brings in are taken
+ * out of the Tab order as the page arrives (`astro:page-load`).
  *
  * @param browserWindow - The window whose document holds the tracks.
- * @returns A function that removes the listener again.
+ * @returns A function that removes the listeners again.
  *
  * @example
  * ```ts
@@ -187,6 +193,16 @@ export function installSectionTracks(browserWindow: Window): () => void {
     },
     { signal: listeners.signal },
   )
+  const leaveTheTabOrder = (): void => {
+    // Each track of the page: its pills are the stops, never the list that holds them
+    for (const track of document.querySelectorAll<HTMLElement>(TRACK)) {
+      track.tabIndex = -1
+    }
+  }
+  document.addEventListener(PAGE_LOAD_EVENT, leaveTheTabOrder, {
+    signal: listeners.signal,
+  })
+  leaveTheTabOrder()
   return (): void => {
     listeners.abort()
   }

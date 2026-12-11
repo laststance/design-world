@@ -12,6 +12,7 @@ import {
   searchRoutes,
   shownOf,
   snippetOf,
+  suggestionsOf,
 } from './blume-search.ts'
 import {
   bagPiecesOf,
@@ -1804,4 +1805,218 @@ test('keeps a page whose title starts with the typed prefix ahead of non-title m
 
   // Assert
   expect(routes).toEqual(['/things/catnip', '/things/pet'])
+})
+
+/**
+ * The pages of a made-up index that carry the site's own names for the parts of #532's misspellings, with the other
+ * pages whose names lie within two edits of one of them (`Scroller`, `Dropdown menu`, `Blend mode`, `Color model`):
+ * each title and each line of other names as the site's entry copy writes it.
+ *
+ * @returns The pages, as `blume-search.json` writes them.
+ */
+function pagesNamedLikeTheSite() {
+  return [
+    pageOf(
+      '/atlas/components/accordion',
+      'Accordion',
+      [],
+      'Accordion is a made-up page.\nAlso called: Accordion Pattern, Expansion panel, Collapsible list.',
+    ),
+    pageOf(
+      '/atlas/components/carousel',
+      'Carousel',
+      [],
+      'Carousel is a made-up page.\nAlso called: Content slider, Slideshow, Image rotator.',
+    ),
+    pageOf(
+      '/atlas/components/select',
+      'Select',
+      [],
+      'Select is a made-up page.\nAlso called: Dropdown, Drop-down list, Select box, Select menu, Dropdown list.',
+    ),
+    pageOf(
+      '/atlas/components/dropdown-menu',
+      'Dropdown menu',
+      [],
+      'Dropdown menu is a made-up page.\nAlso called: Menu button.',
+    ),
+    pageOf(
+      '/atlas/components/avatar',
+      'Avatar',
+      [],
+      'Avatar is a made-up page.\nAlso called: Profile Picture, Profile Image, User Picture.',
+    ),
+    pageOf(
+      '/atlas/components/avatar-group',
+      'Avatar group',
+      [],
+      'Avatar group is a made-up page.\nAlso called: Facepile, Avatar stack, Stacked avatars.',
+    ),
+    pageOf(
+      '/atlas/components/pagination',
+      'Pagination',
+      [],
+      'Pagination is a made-up page.\nAlso called: Pager, Paging controls, Page numbers.',
+    ),
+    pageOf(
+      '/atlas/components/tooltip',
+      'Tooltip',
+      [],
+      'Tooltip is a made-up page.\nAlso called: Tool tip.',
+    ),
+    pageOf(
+      '/atlas/components/skeleton',
+      'Skeleton',
+      [],
+      'Skeleton is a made-up page.\nAlso called: Skeleton screen, Skeleton loader, Placeholder loader.',
+    ),
+    pageOf(
+      '/atlas/components/modal',
+      'Modal',
+      [],
+      'Modal is a made-up page.\nAlso called: modal dialog, dialog.',
+    ),
+    pageOf(
+      '/atlas/color/blend-mode',
+      'Blend mode',
+      [],
+      'Blend mode is a made-up page.\nAlso called: mix-blend-mode, Layer blending.',
+    ),
+    pageOf(
+      '/atlas/color/dark-mode',
+      'Dark mode',
+      [],
+      'Dark mode is a made-up page.\nAlso called: Dark theme, Night mode.',
+    ),
+    pageOf(
+      '/atlas/layout/css-box-model',
+      'CSS box model',
+      [],
+      'CSS box model is a made-up page.\nAlso called: Box model.',
+    ),
+    pageOf(
+      '/atlas/color/color-space',
+      'Color space',
+      [],
+      'Color space is a made-up page.\nAlso called: Color model.',
+    ),
+    pageOf(
+      '/atlas/components/scrollbar',
+      'Scrollbar',
+      [],
+      'Scrollbar is a made-up page.\nAlso called: Scroll bar, Scroller.',
+    ),
+    pageOf(
+      '/atlas/color/scrollbar-color',
+      'Scrollbar color',
+      [],
+      'Scrollbar color is a made-up page.\nAlso called: Scrollbar thumb, Custom scrollbar.',
+    ),
+    pageOf(
+      '/atlas/components/switch',
+      'Switch',
+      [],
+      'Switch is a made-up page.\nAlso called: Toggle switch, Toggle, On-off switch.',
+    ),
+    pageOf(
+      '/atlas/components/toggle-group',
+      'Toggle group',
+      [],
+      'Toggle group is a made-up page.\nAlso called: Toggle button group, Button toggle.',
+    ),
+    pageOf(
+      '/atlas/components/checkbox',
+      'Checkbox',
+      [],
+      'Checkbox is a made-up page.\nAlso called: Check box, Tick box.',
+    ),
+    pageOf(
+      '/atlas/components/progress-bar',
+      'Progress bar',
+      [],
+      'Progress bar is a made-up page.\nAlso called: Progress meter.',
+    ),
+  ]
+}
+
+// Each is a misspelling a reader typed into the deployed box that found nothing (#532): the dialog offers the name the
+// site spells, and the search of it lists the entry that the name typed right lists first
+for (const [misspelt, offered, entry] of [
+  ['accordian', 'accordion', '/atlas/components/accordion'],
+  ['carousal', 'carousel', '/atlas/components/carousel'],
+  ['dropdwon', 'dropdown', '/atlas/components/select'],
+  ['avtar', 'avatar', '/atlas/components/avatar'],
+  ['pagnation', 'pagination', '/atlas/components/pagination'],
+  ['tooltp', 'tooltip', '/atlas/components/tooltip'],
+  ['skeleten', 'skeleton', '/atlas/components/skeleton'],
+  ['scrollbr', 'scrollbar', '/atlas/components/scrollbar'],
+  ['toggel', 'toggle', '/atlas/components/switch'],
+  ['checkbx', 'checkbox', '/atlas/components/checkbox'],
+] as const) {
+  test(`offers "${offered}" for the misspelt "${misspelt}", which finds nothing, and the search of it lists ${entry} first`, async () => {
+    // Arrange
+    const documents = pagesNamedLikeTheSite()
+
+    // Act
+    const [found] = await searchRoutes(documents, [misspelt])
+    const [suggestion] = await suggestionsOf(documents, [misspelt])
+    const [routes] = await searchRoutes(documents, [suggestion ?? ''])
+
+    // Assert
+    expect(found).toEqual([])
+    expect(suggestion).toBe(offered)
+    expect(routes?.[0]).toBe(entry)
+  })
+}
+
+test('offers the name one edit from a misspelt word before a name two edits from it, so "modle" gets "mode" and not "modal"', async () => {
+  // Arrange
+  const documents = pagesNamedLikeTheSite()
+
+  // Act
+  const [suggestion] = await suggestionsOf(documents, ['modle'])
+  const [routes] = await searchRoutes(documents, [suggestion ?? ''])
+
+  // Assert
+  expect(suggestion).toBe('mode')
+  expect(routes?.[0]).toBe('/atlas/color/blend-mode')
+})
+
+test('replaces only the misspelt words of a question and keeps the rest as typed', async () => {
+  // Arrange
+  const documents = pagesNamedLikeTheSite()
+
+  // Act
+  const [suggestion] = await suggestionsOf(documents, ['Accordian toggel '])
+
+  // Assert
+  expect(suggestion).toBe('accordion toggle ')
+})
+
+test('offers nothing for a question that finds a page, though one of its words is misspelt', async () => {
+  // Arrange
+  const documents = pagesNamedLikeTheSite()
+
+  // Act
+  const [routes] = await searchRoutes(documents, ['progres bar'])
+  const [suggestion] = await suggestionsOf(documents, ['progres bar'])
+
+  // Assert
+  expect(routes?.length).toBeGreaterThan(0)
+  expect(suggestion).toBeUndefined()
+})
+
+test('offers nothing for a question that finds nothing when no name lies within two edits of its words, or its words are under five letters or little words', async () => {
+  // Arrange
+  const documents = pagesNamedLikeTheSite()
+
+  // Act
+  const suggestions = await suggestionsOf(documents, [
+    'xqzvbnm',
+    'avtr',
+    'the a of an',
+  ])
+
+  // Assert
+  expect(suggestions).toEqual([undefined, undefined, undefined])
 })

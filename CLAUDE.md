@@ -294,6 +294,33 @@ A reference site about interface design for developers who build UI with a codin
     464 live entries split by `sha256("round14:" + id)`: 214 entries (428 questions, `en-e*`/`ja-e*`) in
     `lib/search-round14-questions.json` and 250 entries (500 questions, `en-v*`/`ja-v*`) untouched in
     `lib/search-held-questions.json` (0 copy/name breaches, 0 proof near-repeats).
+- Round 15 (2026-12-11, issues #506 and #532) measured three changes of the ranking on round 8's two halves
+  (`pnpm search:dev --halves`: the six sets read on 2026-12-06, split by `sha256("round8:<entry id>")`, A 857 and B 917
+  questions, round 8's totals), in the fused order, first three. `main` (a85e496c) gives A 806 (English 393 of 415,
+  Japanese 413 of 442) and B 845 (English 422 of 444, Japanese 423 of 473). The round adds a rule beside round 8's bar.
+  The bar (B up by 9, no language lower) judges a change meant to raise B's kind of question, the descriptions. A change
+  made for another kind of query is judged by B as a guard (no B row crosses the first three, no language falls) and by
+  a set of the queries it was made for, built from the catalog and never from a question file.
+  - **The title-prefix tier of #463** (`ecab6b4d`): without it A and B are the same (806 and 845, no B row moves). Its
+    own set is `pnpm search:dev --prefixes`: the first letters of the first word of each entry's title (425 names: the
+    first five letters of a word of four or more, or all but its last). The entry stands first 281 times with the tier
+    and 228 without, and a page that is no entry stands first 3 times with it and 32 without ("drawe" lists the
+    exhibition of twelve easing curves first, "toolt" and "avata" a system's page). Kept.
+  - **The page meaning scores of #451** (`b6948184`): with the meaning file cut to the entries (the file of before #451,
+    row for row) A and B are the same (806 and 845). With the scores 3 B rows have their entry a place or more lower,
+    none across the first three, and no B row changes the order of its entries in the first twelve.
+    `pnpm search:pages:check` lowers 0 of its 37 pages with them and 36 without. Kept. Without them the prefix set gives
+    283 with the tier and 250 without, and no page that is no entry first either way: the scores lift such a page over
+    the entry for a name typed in part, and the tier holds the entry first.
+  - **A misspelt word as a change of the ranking** (a word of five letters or more that no page holds, replaced before
+    the search by the nearest word of a page's title or "Also called" names within two edits): it rewrites 17 questions,
+    all English, and gives A 806 and B 844 (English 421), so it fails even the guard and ranks nothing. The search's
+    result gains `suggestion` instead, the same rewrite offered as "Did you mean" (`suggestSpelling` of `orama-index.ts`,
+    asked by `buildResult` of `types.ts` only when no page matched). No question of A or B finds nothing, so it moves no
+    row (A 806 and B 845 with it). Ten of #532's eleven misspellings get the name they miss; "modle" gets "mode", one
+    edit away, before "modal", two. "progres bar" finds pages (Progress bar sixth), so it gets none.
+  - The proof, asked once: 173 of 180 (English 86, Japanese 87), every rank as `main` had it. An upgrade of Blume needs
+    the suggestion made anew; `lib/blume-search.test.ts` and `scripts/blume-search-patch.test.ts` fail without it.
 - The same patch also changes what a reader sees of a search, and none of how it ranks (the little words, the plural
   fold and the separator moved from `orama-index.ts` to `src/search/words.ts`, which the dialog's marks read too):
   the dialog's `highlight` marks whole words the way the index matches them, its windows of text begin and end
@@ -305,7 +332,12 @@ A reference site about interface design for developers who build UI with a codin
   `SearchMissPanel.astro`) and draws the dialog in `components/search-dialog.css` (`DESIGN.md`, "Search"). An upgrade
   of Blume needs the additions made anew; `scripts/blume-search-patch.test.ts`, `lib/blume-search.test.ts`,
   `blume-internals.test.ts` and `tests/site/search-dialog.spec.ts` fail without them. A new list of links in the dialog
-  asks `isLive`, as every list does.
+  asks `isLive`, as every list does. Since #485, #536 and #639 (2026-12-11) the dialog also reads from the `miss` slot
+  (`SearchMissPanel.astro`, since `SiteHeader.astro` gives no other) a failure part with "Try again", the "Did you mean"
+  of a misspelt query and a JSON script (`data-blume-search-site`: its words while the search loads, three examples
+  before typing, the link that ends every list); its message line is a status that stays in the page; Enter opens a row
+  only from the field or a row; and the client and the index's download start on the hover or the focus of the search
+  button, while the index is built, and the meaning file fetched, when the dialog opens.
 - The home page, the Atlas index and every area index carry `search: boost: 0.5` in their frontmatter, so that a
   question lands on an entry and not on a list of entries (`list-pages-search.test.ts` fails on one without it). A
   new area's index page takes the same two lines.
@@ -406,8 +438,8 @@ A reference site about interface design for developers who build UI with a codin
   top bar: `search-dialog.ts` words it and lists its live areas (`liveAreas`, so `isLive`), `search-dialog.css` draws
   it, `SearchMissPanel.astro` and `SearchClose.astro` fill the two slots the patch gives it.
   - The page tree is Blume's navigation with every group a `<details>` (`navigation.sidebar.display: 'group'` in
-    `blume.config.ts`; DESIGN.md, "The page tree"): `page-tree.css` draws its rows, `menu-toggle.ts` opens the menu at its
-    top, and `content/atlas/meta.ts` hands Blume the areas in `AREA_IDS` order (the Atlas is open only where the page is in it, as every group is). A page names the
+    `blume.config.ts`; DESIGN.md, "The page tree"): `page-tree.css` draws its rows, `tree-covers.ts` writes the covers
+    under its stuck names, `menu-toggle.ts` opens the menu at its top, and `content/atlas/meta.ts` hands Blume the areas in `AREA_IDS` order (the Atlas is open only where the page is in it, as every group is). A page names the
     base of the group fragments (`navFragmentBaseOf`, in `SiteLayout.astro` too), or Blume's shared cache of rendered
     groups would fill with the whole tree. `PageContents.astro` and `PageActionsMount.astro` (`layout.TableOfContents` and
     `layout.PageFooter` in `components.ts`) leave out the empty "On this page" disclosure of a page with no headings and
@@ -533,7 +565,9 @@ no-preference`.
   for each entry, written from its title and area alone, which judged the reranker once before it was read),
   `search-round13-questions.json` (round 13's set D, made the same way, which judged the Japanese reranker once),
   `search-round14-questions.json` (round 14's read half across all 464 live entries, 214 entries split by
-  `sha256("round14:<id>")`) and `search-held-questions.json` (round 14's untouched held half, 250 entries:
+  `sha256("round14:<id>")`) and `search-held-questions.json` (round 14's untouched held half, 250 entries, 249 since #557
+  merged Input placeholder into Placeholder: a script that prints no question's words pointed the merged entry's
+  questions to Placeholder, and dropped those of a set where Placeholder had its own or that repeated its words:
   `pnpm search:dev --held` prints counts alone, is asked once at the end of a piece of work and its file is never read
   while tuning). Separately, `lib/search-pages-questions.json` holds 37 natural questions covering every kind of
   non-entry page (`pnpm search:pages:check` verifies the meaning layer lowers 0 of them). No question repeats four words or eight Japanese characters
@@ -734,7 +768,8 @@ no-preference`.
 - A page's Markdown copy (`<page>.md`) comes from Blume. Each of the site's tags has a serializer in `blume.config.ts`
   (`agents.markdownComponents`) so that no copy carries a component tag. A serializer gets the page's frontmatter only,
   so the entry's copy finds the entry by its title, which the catalog keeps unique (DW1206).
-- Entry search keywords are the words `deriveSearchKeywords` gets from `otherNames`, `namesJa` (the names that Japanese
+- Entry search keywords are the words `deriveSearchKeywords` gets from `otherNames`, `kinds` (the kinds or values of the
+  thing its sources name, shown under "Kinds" and never under "Also called": `DESIGN.md`, "The site's words"), `namesJa` (the names that Japanese
   pages write for the entry, each with the address of a page that holds it: DW3401 to DW3403), `describedAs` (two to
   twenty phrases) and `describedAsJa` (two to twenty). The build fails when `search.keywords` differ (DW1204);
   `pnpm keywords:fix` writes them with single quotes matching Prettier, so `pnpm format:check` stays clean. A Japanese name is
@@ -836,6 +871,10 @@ no-preference`.
   serves at http://localhost:4321, which answers on `localhost` and not on `127.0.0.1`. Nothing else may hold the port
   when the tests start: Playwright starts its own server. The recording uses port 8823 and the walker port 8824. Before
   acting on an island, wait for it to hydrate (the stage's `data-phase`, or an `astro-island` without `ssr`).
+  An `astro-island` without `ssr` says only that React has the work (`@astrojs/react` hydrates in `startTransition`),
+  not that it has rendered or run an effect: a test that reads what an island does to the page's own HTML waits for
+  that island's own mark (the Variants index takes its head line's marks off `<html>` in the moment it shows its list,
+  `islandShowsItsList` of `tests/site/variants-show-more.ts`; #710, #720).
 - The walker: `pnpm walk` (`playwright.walk.config.ts`, specs in `tests/walk/`) follows a seeded sample of what a reader
   can do (thirteen actions: tabs, skip links, Back, Forward, links, entering and leaving a specimen) in
   Chromium, Firefox and WebKit, without motion and with it. After every action it compares the page with a model, once
@@ -863,7 +902,10 @@ no-preference`.
   in its own once a test has resolved a locator. The helper makes these properties read as `null` in the page's world,
   so axe takes the references from the attributes (the site never reads or sets such a property: a test scans the build
   for them). `tests/site/axe-results.spec.ts` holds what the helper must find, frames included. Drop the hiding when
-  Playwright is on a Firefox with the fix.
+  Playwright is on a Firefox with the fix. The helper puts axe into a frame only once the frame has loaded its own
+  address, a frame that comes while it waits too (`stillFramesOf`): an entry's stage makes its frame after the page is
+  whole, and axe put into the frame's first, empty document went with it (#712). axe skips an `inert` frame, so the
+  stage's frame is read on the specimen's own page, not on the entry page.
 - Touch targets: `tests/site/touch.spec.ts` asks the browser where a finger lands (`tests/site/hit-area.ts`, with
   `document.elementFromPoint` over a lattice) for every link and control of every built page, the specimens' pages too,
   on a phone (390 px) and on a tablet (768 and 1024 px), and wants 44 by 44 px. A stretched `::after` counts, an element
@@ -914,6 +956,10 @@ no-preference`.
   noted by asking for the animations when the change that starts it is made, never by waiting a time for
   `transitionrun`; and a key to a menu waits for the focus that the menu moves at its next frame (Base UI's
   `enqueueFocus`).
+- A test that reads where the parts of a page stand, top to bottom, reads them once the page's arrival has ended
+  (`waitForArrivalToEnd` of `tests/site/arrival-settled.ts`): each block rises 28 px over the first second after a load,
+  and WebKit on Linux moved the pager by up to 1.2 px within one `page.evaluate`, so that a read right after the load
+  left the pager's own rule out (#715, `page-foot.spec.ts`).
 - Use `test`, never `it`. Name each test by observable behaviour. Arrange, Act, Assert, with those three comments.
   Hard-code expected values. Prefer descriptive, repeated setup over shared helpers. Use `toBeVisible()` for what is
   on screen.

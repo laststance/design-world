@@ -121,47 +121,57 @@ test("a tab pressed while Back to another page is on its way changes nothing of 
 test.describe('with motion', () => {
   test.use({ reducedMotion: 'no-preference' })
 
-  test('a tab pressed while the router puts the page Back went to in place changes nothing of that page: its address and its variant are its own', async ({
-    page,
-  }) => {
-    // Arrange
-    await page.goto('/atlas/components/modal')
-    await stageReady(page)
-    await follow(page, '.entry-near a[href="/atlas/components/drawer"]')
-    await expect(page.locator('h1')).toHaveText('Drawer')
-    const seen: string[] = []
-
-    // Act
-    // The press comes at a moment after Back: the switch's view transition then takes the router's, and its update
-    // runs after the router has put the other page in place
-    for (const pauseMs of [0, 5, 10, 15, 25]) {
+  // The press comes at a moment after Back: the switch's view transition then takes the router's, and its update runs
+  // after the router has put the other page in place. Each moment is a test of its own: the five in one test took 20 to
+  // 31 s in WebKit on CI, against a limit of 30 s (#711). The Drawer of the first came by a link, those of the others by
+  // Forward, as when the five ran one after the other.
+  for (const { pauseMs, drawerCameBy } of [
+    { pauseMs: 0, drawerCameBy: 'a link' },
+    { pauseMs: 5, drawerCameBy: 'Forward' },
+    { pauseMs: 10, drawerCameBy: 'Forward' },
+    { pauseMs: 15, drawerCameBy: 'Forward' },
+    { pauseMs: 25, drawerCameBy: 'Forward' },
+  ]) {
+    test(`a tab pressed ${String(pauseMs)} ms after Back, while the router puts the page Back went to in place, changes nothing of that page: its address and its variant are its own (the Drawer came by ${drawerCameBy})`, async ({
+      page,
+    }) => {
+      // Arrange
+      await page.goto('/atlas/components/modal')
+      await stageReady(page)
+      await follow(page, '.entry-near a[href="/atlas/components/drawer"]')
+      await expect(page.locator('h1')).toHaveText('Drawer')
+      // A Drawer that Forward came to: Back to the Modal, its stage ready once the move has run, then Forward again
+      if (drawerCameBy === 'Forward') {
+        await stageReady(page)
+        await page.evaluate(() => history.back())
+        await expect(page.locator('h1')).toHaveText('Modal')
+        await stageReady(page)
+        await page.evaluate(() => history.forward())
+        await expect(page.locator('h1')).toHaveText('Drawer')
+      }
       await stageReady(page)
       await page.locator('[data-variant-tab="drawer--overlay"]').focus()
+
+      // Act
       await page.evaluate(() => history.back())
       await page.waitForTimeout(pauseMs)
       await page.keyboard.press('ArrowRight')
       await expect(page.locator('h1')).toHaveText('Modal')
       await page.waitForTimeout(700)
-      seen.push(
+
+      // Assert
+      expect(
         `${new URL(page.url()).pathname}${new URL(page.url()).search} ${String(
           await page.evaluate(() =>
             document.documentElement.getAttribute('data-entry-variant'),
           ),
         )}`,
-      )
+      ).toBe('/atlas/components/modal null')
+      // Forward still brings the Drawer back after the press, as the next round of the loop these tests were cut from did
       await page.evaluate(() => history.forward())
       await expect(page.locator('h1')).toHaveText('Drawer')
-    }
-
-    // Assert
-    expect(seen).toEqual([
-      '/atlas/components/modal null',
-      '/atlas/components/modal null',
-      '/atlas/components/modal null',
-      '/atlas/components/modal null',
-      '/atlas/components/modal null',
-    ])
-  })
+    })
+  }
 
   test("a tab pressed while the router puts the page Back went to in place leaves the router's view transition to run, and that page comes in it", async ({
     page,

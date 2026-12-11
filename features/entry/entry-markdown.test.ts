@@ -305,6 +305,52 @@ test('writes the whole entry as plain Markdown: definition, names, near entries,
   )
 })
 
+test('writes the kinds on a "Kinds" line of their own after "Also called", and leaves a plural of the title out of "Also called", so the search preview never says Drawer is also called Drawers or Push drawer', () => {
+  // Arrange
+  const drawerWithKindsAndPlural: ContentFile = {
+    ...DRAWER_FILE,
+    frontmatter: {
+      ...DRAWER_FILE.frontmatter,
+      otherNames: ['Drawers', 'side panel', 'slide-over'],
+      kinds: ['Push drawer', 'Overlay drawer'],
+      search: {
+        keywords: [
+          'drawers',
+          'side panel',
+          'slide-over',
+          'push drawer',
+          'overlay drawer',
+          'slides',
+          'right',
+          '画面に出る部品',
+          '名前を知らない部品',
+        ],
+      },
+    },
+  }
+  const catalog = buildCatalog({
+    contentFiles: [...INDEX_FILES, drawerWithKindsAndPlural, MODAL_FILE],
+    variantFiles: VARIANT_FILES,
+  })
+  const drawer = entryTitled(catalog, 'Drawer')
+
+  // Act
+  const markdown = drawer ? entryMarkdown(catalog, drawer) : 'no drawer'
+
+  // Assert
+  expect(markdown).toContain(
+    [
+      'A drawer is a panel anchored to an edge of the screen.',
+      '',
+      'Also called: side panel, slide-over.',
+      '',
+      'Kinds: Push drawer, Overlay drawer.',
+      '',
+      'Not the same as:',
+    ].join('\n'),
+  )
+})
+
 test('lists the decisions that compare the entry under Decisions, between its Variants and its Read, each title linked with its one sentence', () => {
   // Arrange
   const catalog = buildCatalog({

@@ -168,12 +168,13 @@ test('names the British word for an American spelling in a check, and quotes the
   ])
 })
 
-test('leaves the spelling of a name: the title, the other names, a source title and a publisher, and a search phrase', () => {
+test('leaves the spelling of a name: the title, the other names, the kinds, a source title and a publisher, and a search phrase', () => {
   // Arrange
   const keys = {
     type: 'term',
     title: 'Accent color',
     otherNames: ['accent colors'],
+    kinds: ['Centered color'],
     describedAs: ['the color of a link'],
     read: [
       {

@@ -1020,7 +1020,7 @@ test('the names of "Also called" break between names, never inside one', async (
   page,
 }) => {
   // Arrange
-  // The bulk action bar has six other names, which take two lines of the 466px column: an entry whose names fit one
+  // The bulk action bar has five other names, which take two lines of the 466px column: an entry whose names fit one
   // line (Bottom navigation, since it lost its fourth name) would show no break at all, between names or inside one
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.goto('/atlas/components/bulk-action-bar')
@@ -1044,7 +1044,7 @@ test('the names of "Also called" break between names, never inside one', async (
 
   // Assert
   expect(names).toEqual({
-    linesOfEachName: [1, 1, 1, 1, 1, 1],
+    linesOfEachName: [1, 1, 1, 1, 1],
     linesOfTheList: 2,
   })
 })

@@ -2,7 +2,7 @@
 /**
  * The body of every entry page, rendered from the entry's frontmatter and the catalog: under Blume's title and
  * definition, the first screen ({@link EntryFirstScreen}: the stage, what the entry is used for and its checks), then
- * the facts under it (the other names as plain text, the near entries it is not the same as, each a row) with the
+ * the facts under it (the other names and the kinds as plain text, the near entries it is not the same as, each a row) with the
  * page's actions ("Copy page", "Report a problem"), then the Variants ({@link EntryVariants}), Read and See. The facts
  * stand under the first screen because their length is not bounded, and the stage must start high on a phone.
  * An entry whose variants a decision compares has its Decisions ({@link EntryDecisions}) between the Variants and Read.
@@ -48,22 +48,22 @@ const { entry } = view
 
   <div class="entry-top">
     <dl class="entry-facts">
-      {view.otherNames.length > 0 && (
+      {view.nameFacts.map((fact) => (
         <div class="entry-fact">
-          <dt>Also called</dt>
+          <dt>{fact.label}</dt>
           <dd>
-            {view.otherNames.map((name, index) => (
+            {fact.names.map((name, index) => (
               <>
                 <span class="entry-name">
                   {name}
-                  {index < view.otherNames.length - 1 && ','}
+                  {index < fact.names.length - 1 && ','}
                 </span>
-                {index < view.otherNames.length - 1 && ' '}
+                {index < fact.names.length - 1 && ' '}
               </>
             ))}
           </dd>
         </div>
-      )}
+      ))}
       {view.nearEntries.length > 0 && (
         <div class="entry-fact">
           <dt>Not the same as</dt>

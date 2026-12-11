@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test'
-import type { Locator, Page } from '@playwright/test'
+import type { Frame, Locator, Page } from '@playwright/test'
 import axe from 'axe-core'
 import type { AxeResults } from 'axe-core'
 import { z } from 'zod'
@@ -86,7 +86,8 @@ const ANSWER = z.union([
 /**
  * Runs axe-core on the whole page, frames included, and gives its results. The rules are axe's defaults: none is
  * disabled and no part of the document is left out. axe runs as the page's own script, in every frame of the page's
- * origin, and the answer comes back through the DOM.
+ * origin, and the answer comes back through the DOM. It is put in once the page stands still ({@link stillFramesOf}):
+ * every frame, the ones that come while the read waits too, has loaded the document it keeps.
  *
  * It exists because Firefox's Playwright build (1.65.x, Firefox 159) crashes the content process (SIGSEGV, "Page
  * crashed") when one element's `ariaLabelledByElements`, or another reflected ARIA property that holds elements, is read
@@ -134,14 +135,10 @@ export async function axeResultsOf(
   options: { readonly isClockHeld?: boolean } = {},
 ): Promise<AxeResults> {
   const isClockHeld = options.isClockHeld === true
-  // A frame that still loads would lose the script when its document arrives
-  await Promise.all(
-    page.frames().map(async (frame) => frame.waitForLoadState('load')),
-  )
-  await waitForTheAnimationsToEnd(page, isClockHeld)
+  const frames = await stillFramesOf(page, isClockHeld)
   // Each frame needs axe of its own, which answers the top frame's questions about it
   await Promise.all(
-    page.frames().map(async (frame) =>
+    frames.map(async (frame) =>
       frame.addScriptTag({
         content: `${HIDE_ELEMENT_REFLECTION_SCRIPT}\n${axe.source}`,
       }),
@@ -213,16 +210,64 @@ async function endTheFiniteAnimations(limitMs: number | null): Promise<void> {
 }
 
 /**
- * Waits until every animation of the page that ends by itself has ended, for as long as {@link ANIMATION_END_MS} at the
- * most, so that axe reads the colours as they are drawn and not half way through a transition (a list's highlighted
+ * Waits until the page stands still for axe, and gives its frames: each has loaded its document, the animations of
+ * every frame have ended, and no frame came or took another address while the read waited.
+ *
+ * A frame can come after the page is whole: an entry's stage makes its frame once its view has been measured (#564),
+ * and in the WebKit, iPhone and iPad jobs of 2026-12-10 that frame came after the read had first listed the frames on 80
+ * of 185 pages that have one (4 of 116 on 2026-12-09; #712). Such a frame first holds the empty document that every
+ * frame begins with, and the stage asks it where it is at once ({@link watchFrameAddress}), which gives that document a
+ * script of its own. axe put into it went with it when the frame's address replaced it: "Execution context was
+ * destroyed" on the 5 of those 80 pages where that came during the put, and a frame read empty and passed as clean
+ * where it came later (`axe-results.spec.ts` shows it in every engine). So each frame that comes, or takes another
+ * address, while the read waits is waited for in a round of its own, and the rounds end when one finds every frame at
+ * the address whose load it waited for: on the frames' own loads, not on a time. A new document at the same address
+ * counts as the one waited for.
+ *
+ * @param page - The page.
+ * @param isClockHeld - Whether the test holds the page's clock ({@link waitForTheAnimationsToEnd}).
+ * @returns Every frame of the page, the top one first, each at the address whose load the read waited for.
+ */
+async function stillFramesOf(
+  page: Page,
+  isClockHeld: boolean,
+): Promise<Frame[]> {
+  // The address of the document whose load the read waited for, by frame
+  const loadedAddresses = new Map<Frame, string>()
+  let frames = page.frames()
+  let unsettled = frames
+  // Each round waits for the frames that are new to the read or hold another document than the one it waited for
+  while (unsettled.length > 0) {
+    await Promise.all(
+      unsettled.map(async (frame) => {
+        // A frame that still loads would lose the script when its document arrives
+        await frame.waitForLoadState('load')
+        loadedAddresses.set(frame, frame.url())
+      }),
+    )
+    // Every frame's, since a frame that comes can start some in the others (the stage fades its still once its frame is ready)
+    await waitForTheAnimationsToEnd(page, frames, isClockHeld)
+    frames = page.frames()
+    unsettled = frames.filter(
+      (frame) => loadedAddresses.get(frame) !== frame.url(),
+    )
+  }
+  return frames
+}
+
+/**
+ * Waits until every animation of some frames that ends by itself has ended, for as long as {@link ANIMATION_END_MS} at
+ * the most, so that axe reads the colours as they are drawn and not half way through a transition (a list's highlighted
  * item, fading from white to black, read as 1.19 to 1).
  *
  * @param page - The page.
+ * @param frames - The frames of the page to wait for.
  * @param isClockHeld - Whether the test holds the page's clock: the moment and the limit are then waited here, on the
  *   machine's own clock, since the page's timers would never fire.
  */
 async function waitForTheAnimationsToEnd(
   page: Page,
+  frames: readonly Frame[],
   isClockHeld: boolean,
 ): Promise<void> {
   // A colour that is half way through a transition is no state of the page, and axe would judge it as one
@@ -230,20 +275,18 @@ async function waitForTheAnimationsToEnd(
     await page.waitForTimeout(HELD_CLOCK_SETTLE_MS)
     await Promise.race([
       Promise.all(
-        page
-          .frames()
-          .map(async (frame) => frame.evaluate(endTheFiniteAnimations, null)),
+        frames.map(async (frame) =>
+          frame.evaluate(endTheFiniteAnimations, null),
+        ),
       ),
       page.waitForTimeout(ANIMATION_END_MS),
     ])
     return
   }
   await Promise.all(
-    page
-      .frames()
-      .map(async (frame) =>
-        frame.evaluate(endTheFiniteAnimations, ANIMATION_END_MS),
-      ),
+    frames.map(async (frame) =>
+      frame.evaluate(endTheFiniteAnimations, ANIMATION_END_MS),
+    ),
   )
 }
 

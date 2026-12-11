@@ -402,7 +402,7 @@ function questionsOf(
   )
 }
 
-test('the first set has 223 English and 235 Japanese questions, the fresh set 181 and 180, the spent set 197 and 201, the meaning set 208 and 215, round 4’s spent held set 178 and 182, the fresh round 14 held-aside set 250 and 250, the reviewers group 50 and 58, the names group 0 and 26, round 12’s set 382 and 447, round 13’s set 389 and 425, and round 14’s read set 214 and 214, each about an entry that exists', () => {
+test('the first set has 222 English and 235 Japanese questions, the fresh set 180 and 179, the spent set 197 and 201, the meaning set 207 and 214, round 4’s spent held set 178 and 182, the fresh round 14 held-aside set 249 and 249, the reviewers group 50 and 58, the names group 0 and 26, round 12’s set 382 and 447, round 13’s set 389 and 425, and round 14’s read set 214 and 214, each about an entry that exists', () => {
   // Arrange
   const catalog = catalogOnce()
 
@@ -423,12 +423,12 @@ test('the first set has 223 English and 235 Japanese questions, the fresh set 18
 
   // Assert
   expect(counts).toEqual([
-    { name: 'first', english: 223, japanese: 235, withoutEntry: [] },
-    { name: 'fresh', english: 181, japanese: 180, withoutEntry: [] },
+    { name: 'first', english: 222, japanese: 235, withoutEntry: [] },
+    { name: 'fresh', english: 180, japanese: 179, withoutEntry: [] },
     { name: 'spent', english: 197, japanese: 201, withoutEntry: [] },
-    { name: 'meaning', english: 208, japanese: 215, withoutEntry: [] },
+    { name: 'meaning', english: 207, japanese: 214, withoutEntry: [] },
     { name: 'round4Spent', english: 178, japanese: 182, withoutEntry: [] },
-    { name: 'held', english: 250, japanese: 250, withoutEntry: [] },
+    { name: 'held', english: 249, japanese: 249, withoutEntry: [] },
     { name: 'reviewers', english: 50, japanese: 58, withoutEntry: [] },
     { name: 'names', english: 0, japanese: 26, withoutEntry: [] },
     { name: 'round12', english: 382, japanese: 447, withoutEntry: [] },
@@ -461,9 +461,9 @@ test('the fresh questions stand for at most one question of an entry in each lan
     japaneseRepeats: japanese.length - new Set(japanese).size,
     entriesInBothSets: entriesInBoth,
   }).toEqual({
-    englishEntries: 378,
+    englishEntries: 377,
     englishRepeats: 0,
-    japaneseEntries: 381,
+    japaneseEntries: 380,
     japaneseRepeats: 0,
     entriesInBothSets: [],
   })
@@ -506,9 +506,9 @@ test('round 4 questions stand for at most one question of each of its 404 entrie
     entriesInBothSets: entriesInBoth,
     questionsInTheWrongHalf: wrongHalf,
   }).toEqual({
-    englishEntries: 386,
+    englishEntries: 385,
     englishRepeats: 0,
-    japaneseEntries: 397,
+    japaneseEntries: 396,
     japaneseRepeats: 0,
     entriesInBothSets: [],
     questionsInTheWrongHalf: [],
@@ -552,9 +552,9 @@ test('round 14 fresh questions cover every live entry with one English and one J
     entriesInBothSets: entriesInBoth,
     questionsInTheWrongHalf: wrongHalf,
   }).toEqual({
-    englishEntries: 464,
+    englishEntries: 463,
     englishRepeats: 0,
-    japaneseEntries: 464,
+    japaneseEntries: 463,
     japaneseRepeats: 0,
     entriesInBothSets: [],
     questionsInTheWrongHalf: [],
@@ -575,7 +575,12 @@ test('no question of the development set repeats four words or eight Japanese ch
         return []
       }
       const texts = textsOfEntry(entry, shownVariantsOf(catalog, entry))
-      const names = [entry.title, entry.id, ...entry.otherNames]
+      const names = [
+        entry.title,
+        entry.id,
+        ...entry.otherNames,
+        ...(entry.kinds ?? []),
+      ]
       return [
         ...(copiedRun(question.question, question.language, texts) === undefined
           ? []

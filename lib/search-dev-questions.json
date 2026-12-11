@@ -1074,12 +1074,6 @@
     "entry": "visibility-of-system-status"
   },
   {
-    "id": "en-197",
-    "language": "en",
-    "question": "pale example text inside an empty box that vanishes once I type",
-    "entry": "placeholder-text"
-  },
-  {
     "id": "en-198",
     "language": "en",
     "question": "the front page you land on from the bare web address",
@@ -2481,7 +2475,7 @@
     "id": "ja-197",
     "language": "ja",
     "question": "空っぽのフォーム欄にグレーで表示されたお手本で、打ち始めると見えなくなる文言",
-    "entry": "placeholder-text"
+    "entry": "placeholder"
   },
   {
     "id": "ja-198",

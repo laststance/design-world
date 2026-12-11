@@ -7,7 +7,7 @@ import { deriveSearchKeywords } from '../lib/search-keywords.ts'
 const PAGE = /^---\r?\n(?<frontmatter>[\s\S]*?)\r?\n---(?<body>\r?\n[\s\S]*|)$/u
 
 /**
- * Gives an entry's file with the search keywords its names and descriptions derive
+ * Gives an entry's file with the search keywords its names, kinds and descriptions derive
  * ({@link deriveSearchKeywords}), written under `search.keywords` using single quotes where YAML requires quotes
  * (matching Prettier); every other line of the file stays as it is written. A page that is no entry, and an entry whose
  * names or descriptions the schema refuses, come back unchanged: the catalog reports what is wrong with them.
@@ -31,6 +31,7 @@ export function withDerivedKeywords(text: string): string {
   }
   const document = parseDocument(frontmatter)
   const otherNames = TERM_KEYS.otherNames.safeParse(document.toJS().otherNames)
+  const kinds = TERM_KEYS.kinds.safeParse(document.toJS().kinds)
   const describedAs = TERM_KEYS.describedAs.safeParse(
     document.toJS().describedAs,
   )
@@ -43,6 +44,7 @@ export function withDerivedKeywords(text: string): string {
   if (
     !isEntry ||
     !otherNames.success ||
+    !kinds.success ||
     !describedAs.success ||
     !describedAsJa.success ||
     !namesJa.success
@@ -52,7 +54,7 @@ export function withDerivedKeywords(text: string): string {
   document.setIn(
     ['search', 'keywords'],
     deriveSearchKeywords(
-      otherNames.data,
+      [...otherNames.data, ...kinds.data],
       describedAs.data,
       describedAsJa.data,
       namesJa.data.map(({ name }) => name),

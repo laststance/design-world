@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import type { Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 
 import { axeResultsOf } from './axe-results.ts'
 import { measureHitAreas } from './hit-area.ts'
@@ -38,6 +38,60 @@ test('pressing a collapsed accordion header opens its panel and closes the one t
   await expect(page.getByRole('status')).toHaveText('Open now: Returns.')
 })
 
+/** What the read of a help list says about one of its lines. */
+interface HelpListRow {
+  /** How far the value's box starts after the end of the longest name's words, in whole px. */
+  readonly gapPx: number
+  /** Whether the value's first line of words is on its name's first line: their middles under 2px apart. */
+  readonly isOnTheNamesLine: boolean
+}
+
+/**
+ * Reads each line of a help list (`dl`): how far its value stands after the names, and whether it stands on its name's
+ * line. A line of words is compared by its middle, and never by its top: the name and the value are set in two faces,
+ * and a face's words stand as far inside a line as the face's height leaves, which differs by engine and machine
+ * (Albert Sans's words stood 2px below the top of their 20px line in Firefox on Linux and 1px on a Mac, so that a top
+ * read against the value's box gave a value on its name's line as off it, #714). Words of any face on one line share
+ * its middle.
+ *
+ * Called by the tests of the accordion's help list, and by the proof that the read finds values wrapped under their
+ * names.
+ *
+ * @param list - The help list's `dl`.
+ * @returns One row for each value, in the list's order.
+ *
+ * @example
+ * ```ts
+ * await readHelpListRows(page.locator('dl')) // => [{ gapPx: 24, isOnTheNamesLine: true }, …]
+ * ```
+ */
+async function readHelpListRows(list: Locator): Promise<HelpListRow[]> {
+  return list.evaluate((element) => {
+    /** The middle of an element's first line of words, and where its words end. */
+    const wordsOf = (part: Element): { middle: number; right: number } => {
+      const words = document.createRange()
+      words.selectNodeContents(part)
+      const firstLine = words.getClientRects()[0]
+      return {
+        middle:
+          firstLine === undefined
+            ? Number.NaN
+            : (firstLine.top + firstLine.bottom) / 2,
+        right: words.getBoundingClientRect().right,
+      }
+    }
+    // Each name's words, not its cell: a cell stretched over a wide column ends far after its words
+    const names = [...element.querySelectorAll('dt')].map(wordsOf)
+    const namesEnd = Math.max(...names.map((name) => name.right))
+    return [...element.querySelectorAll('dd')].map((value, index) => ({
+      gapPx: Math.round(value.getBoundingClientRect().left - namesEnd),
+      isOnTheNamesLine:
+        Math.abs(wordsOf(value).middle - (names[index]?.middle ?? Number.NaN)) <
+        2,
+    }))
+  })
+}
+
 // A laptop, where the names and the values once stood 1000px apart, and a phone
 for (const width of [1280, 390]) {
   test(`at ${String(width)} px each line of the accordion's help list stands its value 24px after the header names, on the name's line, so that a name and its value read as one row (#588)`, async ({
@@ -49,22 +103,7 @@ for (const width of [1280, 390]) {
     const list = page.locator('section[aria-labelledby="report-heading"] dl')
 
     // Act
-    const rows = await list.evaluate((element) => {
-      // Each name's words, not its cell: a cell stretched over a wide column ends far after its words
-      const names = [...element.querySelectorAll('dt')].map((name) => {
-        const words = document.createRange()
-        words.selectNodeContents(name)
-        return words.getBoundingClientRect()
-      })
-      const namesEnd = Math.max(...names.map((name) => name.right))
-      return [...element.querySelectorAll('dd')].map((value, index) => {
-        const box = value.getBoundingClientRect()
-        return {
-          gapPx: Math.round(box.left - namesEnd),
-          isOnTheNamesLine: Math.abs(box.top - (names[index]?.top ?? 0)) < 2,
-        }
-      })
-    })
+    const rows = await readHelpListRows(list)
 
     // Assert
     expect(rows).toEqual([
@@ -75,6 +114,53 @@ for (const width of [1280, 390]) {
     ])
   })
 }
+
+// protects=the read of the help list tells a value on its name's line from one wrapped under it, in every engine, with a
+// sans face for the names and a monospaced one for the values as the specimen has (#714); fails_when=a value that stands
+// a line under its name reads as on it, or a value beside its name reads as off it; no_claim=the specimen's own faces,
+// which the two tests above read
+test("the help list's read finds values wrapped under their names off their names' lines, and values beside their names on them", async ({
+  page,
+}) => {
+  // Arrange
+  const rowsOf = (columns: string): string =>
+    `<dl style="display: grid; grid-template-columns: ${columns}; column-gap: 24px; margin: 0; font: 14px/20px sans-serif">${[
+      'Delivery times',
+      'Returns',
+      'Sizing guide',
+      'Gift wrapping',
+    ]
+      .map(
+        (name) =>
+          `<dt>${name}</dt><dd style="margin: 0; font-family: monospace; white-space: nowrap">aria-expanded="false"</dd>`,
+      )
+      .join('')}</dl>`
+  await page.setViewportSize({ width: 1280, height: 900 })
+
+  // Act
+  await page.setContent(
+    `<body style="margin: 16px">${rowsOf('max-content')}</body>`,
+  )
+  const wrapped = await readHelpListRows(page.locator('dl'))
+  await page.setContent(
+    `<body style="margin: 16px">${rowsOf('max-content auto')}</body>`,
+  )
+  const beside = await readHelpListRows(page.locator('dl'))
+
+  // Assert
+  expect(wrapped.map((row) => row.isOnTheNamesLine)).toEqual([
+    false,
+    false,
+    false,
+    false,
+  ])
+  expect(beside).toEqual([
+    { gapPx: 24, isOnTheNamesLine: true },
+    { gapPx: 24, isOnTheNamesLine: true },
+    { gapPx: 24, isOnTheNamesLine: true },
+    { gapPx: 24, isOnTheNamesLine: true },
+  ])
+})
 
 test("in the stage's 342 px each value of the accordion's help list keeps one line, and aria-expanded never breaks at its hyphen (#588)", async ({
   page,
