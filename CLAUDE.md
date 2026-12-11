@@ -348,10 +348,10 @@ A reference site about interface design for developers who build UI with a codin
   `withoutAgentLines` leaves out every line of a label and an address alone, and such a label and address at a line's
   end (an entry's "Address" and "Data", a decision's "Layout of this article", the Variants index's "JSON index" and
   the "Data" ending each of its lines); the preview's window opens as before and holds `PREVIEW_LENGTH` (3,000
-  characters: `matchSnippet` takes a length beside its radius); and `suggestSpelling` offers first a name that keeps
-  the typed word's shape (its consonants in order, a letter more or less at most), of those the one that names the
-  most pages (`keepsShape`, `namedPages` of `orama-index.ts`). Proof, names, pages and round 8's halves gave the
-  counts of `main` (173 of 180, 26 of 26, 0 lowered, A 799 and B 846).
+  characters: `matchSnippet` takes a length beside its radius); and `suggestSpelling`, when a nearest name keeps the
+  typed word's shape (its length and its consonants in order), offers first a name of that shape, of those the one
+  that names the most pages (`keepsShape`, `namedPages` of `orama-index.ts`), and otherwise the fewest edits as before.
+  Proof, names, pages and round 8's halves gave the counts of `main` (173 of 180, 26 of 26, 0 lowered, A 799 and B 846).
 - The home page, the Atlas index and every area index carry `search: boost: 0.5` in their frontmatter, so that a
   question lands on an entry and not on a list of entries (`list-pages-search.test.ts` fails on one without it). A
   new area's index page takes the same two lines.

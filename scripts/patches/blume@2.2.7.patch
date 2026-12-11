@@ -4154,7 +4154,7 @@ index 0000000000000000000000000000000000000000..cd824a14a2f4f13d2f2f7dfccfd3c3b6
 +  ];
 +};
 diff --git a/src/search/orama-index.ts b/src/search/orama-index.ts
-index 6023fdd59861df0bcc90889cb03610c7e24d33ff..2d67501b6666e48e019940c499506834b19ed724 100644
+index 6023fdd59861df0bcc90889cb03610c7e24d33ff..98c9036967733cc493f07e687d8bea9b2abf404d 100644
 --- a/src/search/orama-index.ts
 +++ b/src/search/orama-index.ts
 @@ -9,6 +9,28 @@ import type {
@@ -4949,7 +4949,7 @@ index 6023fdd59861df0bcc90889cb03610c7e24d33ff..2d67501b6666e48e019940c499506834
    }
    if (filters?.locale) {
      const { language = "" } = translations.get(filters.locale) ?? {};
-@@ -560,3 +1191,350 @@ export const queryOramaIndex = async (
+@@ -560,3 +1191,366 @@ export const queryOramaIndex = async (
      .slice(0, limit)
      .map((hit) => hit.document);
  };
@@ -5185,17 +5185,17 @@ index 6023fdd59861df0bcc90889cb03610c7e24d33ff..2d67501b6666e48e019940c499506834
 +  return Math.min(previous[name.length] ?? tooFar, tooFar);
 +};
 +
-+/** A word's consonants in their order, a letter written twice counted once. */
-+const consonantsOf = (word: string): string => word.replaceAll(/[aeiou]/gu, "").replaceAll(/(.)\1+/gu, "$1");
++/** A word's consonants in their order. */
++const consonantsOf = (word: string): string => word.replaceAll(/[aeiou]/gu, "");
 +
 +/**
-+ * Whether a name keeps the shape of a misspelt word: its consonants in the
-+ * same order, and a letter more or less at most, the way a reader who half
-+ * knows a name most often gets it wrong (a vowel changed, dropped or added,
-+ * two letters side by side swapped: "accordian", "tooltp", "toggel", "modle").
++ * Whether a name keeps the shape of a misspelt word: its length and its
++ * consonants in the same order, so that only vowels differ or two letters side
++ * by side are swapped, the way a reader who half knows a name gets it wrong
++ * ("accordian", "skeleten", "toggel", "modle").
 + */
 +const keepsShape = (typed: string, name: string): boolean =>
-+  Math.abs(typed.length - name.length) <= 1 && consonantsOf(typed) === consonantsOf(name);
++  typed.length === name.length && consonantsOf(typed) === consonantsOf(name);
 +
 +/** A word of a page's name within {@link MISSPELT_WORD_EDITS} of a misspelt word, as {@link nearestNameWord} weighs it. */
 +interface NameCandidate {
@@ -5209,18 +5209,25 @@ index 6023fdd59861df0bcc90889cb03610c7e24d33ff..2d67501b6666e48e019940c499506834
 +  readonly pages: number;
 +}
 +
-+/** Whether `candidate` is a better offer than `best`, by the order {@link nearestNameWord} gives. */
-+const isBetterCandidate = (candidate: NameCandidate, best: NameCandidate | undefined): boolean => {
++/**
++ * Whether `candidate` is a better offer than `best`, by the order {@link nearestNameWord} gives: `byShape` when a
++ * nearest name keeps the misspelt word's shape, so that the shape and the pages a name names come first.
++ */
++const isBetterCandidate = (
++  candidate: NameCandidate,
++  best: NameCandidate | undefined,
++  byShape: boolean
++): boolean => {
 +  // The first candidate is the best so far
 +  if (best === undefined) {
 +    return true;
 +  }
 +  // Each step of the order decides only when the two differ in it
-+  if (candidate.keepsShape !== best.keepsShape) {
++  if (byShape && candidate.keepsShape !== best.keepsShape) {
 +    return candidate.keepsShape;
 +  }
 +  // Of two names that keep the word's shape, the one that names more pages is what the reader most likely meant
-+  if (candidate.keepsShape && candidate.namedPages !== best.namedPages) {
++  if (byShape && candidate.keepsShape && candidate.namedPages !== best.namedPages) {
 +    return candidate.namedPages > best.namedPages;
 +  }
 +  if (candidate.edits !== best.edits) {
@@ -5234,24 +5241,33 @@ index 6023fdd59861df0bcc90889cb03610c7e24d33ff..2d67501b6666e48e019940c499506834
 +
 +/**
 + * The word of a page's name nearest a word no page holds, within
-+ * {@link MISSPELT_WORD_EDITS}: a word that keeps the misspelt word's shape
-+ * first ({@link keepsShape}), and of those a whole name before a word of a
-+ * longer name ("modal" for "modle", before "model", which only stands in "CSS
-+ * box model", and "mode", which is shorter); then the fewest edits, then the
-+ * word the most pages hold, then the first in alphabetical order; none when no
-+ * name lies that near.
++ * {@link MISSPELT_WORD_EDITS}: the fewest edits first, then the word the most
++ * pages hold, then the first in alphabetical order; none when no name lies
++ * that near. When a nearest name keeps the misspelt word's shape
++ * ({@link keepsShape}), the names that keep it come first, and of those the one
++ * that names the most pages: "modle" gets "modal", two edits away but named by
++ * more pages than "model", which keeps the shape one edit away, and before
++ * "mode", which does not keep it. A consonant dropped or mistyped ("scoll")
++ * leaves no nearest name of the word's shape, so the fewest edits decide
++ * ("scroll", never "scale").
 + */
 +const nearestNameWord = (index: SpellingIndex, word: string): string | undefined => {
-+  let nearest: NameCandidate | undefined;
++  const candidates: NameCandidate[] = [];
 +  for (const [name, { pages, namedPages }] of index.nameWords) {
 +    const edits = editsBetween(word, name);
 +    // A name too far, or the word itself, is no suggestion
 +    if (edits === 0 || edits > MISSPELT_WORD_EDITS) {
 +      continue;
 +    }
-+    const candidate = { edits, keepsShape: keepsShape(word, name), name, namedPages, pages };
++    candidates.push({ edits, keepsShape: keepsShape(word, name), name, namedPages, pages });
++  }
++  const fewestEdits = Math.min(...candidates.map(({ edits }) => edits));
++  // The shape decides only when a nearest name keeps it, so that a consonant dropped or mistyped keeps the fewest edits first
++  const byShape = candidates.some(({ edits, keepsShape: kept }) => edits === fewestEdits && kept);
++  let nearest: NameCandidate | undefined;
++  for (const candidate of candidates) {
 +    // The best of the names near the word is kept
-+    if (isBetterCandidate(candidate, nearest)) {
++    if (isBetterCandidate(candidate, nearest, byShape)) {
 +      nearest = candidate;
 +    }
 +  }

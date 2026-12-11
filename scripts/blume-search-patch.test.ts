@@ -881,10 +881,13 @@ test("Blume's search offers a question that found nothing spelt as the pages' na
     ),
     givesTheSuggestion: result.includes('  suggestion?: string;'),
     weighsTheShapeOfTheWordFirst: index.includes(
-      'if (candidate.keepsShape !== best.keepsShape) {\n    return candidate.keepsShape;',
+      'if (byShape && candidate.keepsShape !== best.keepsShape) {\n    return candidate.keepsShape;',
+    ),
+    weighsTheShapeOnlyWhenANearestNameKeepsIt: index.includes(
+      'const byShape = candidates.some(({ edits, keepsShape: kept }) => edits === fewestEdits && kept);',
     ),
     readsTheShapeAsItsConsonantsAndItsLength: index.includes(
-      'Math.abs(typed.length - name.length) <= 1 && consonantsOf(typed) === consonantsOf(name);',
+      'typed.length === name.length && consonantsOf(typed) === consonantsOf(name);',
     ),
     countsThePagesANameNames: index.includes(
       'return candidate.namedPages > best.namedPages;',
@@ -900,6 +903,7 @@ test("Blume's search offers a question that found nothing spelt as the pages' na
     asksOnlyWhenNoPageMatched: true,
     givesTheSuggestion: true,
     weighsTheShapeOfTheWordFirst: true,
+    weighsTheShapeOnlyWhenANearestNameKeepsIt: true,
     readsTheShapeAsItsConsonantsAndItsLength: true,
     countsThePagesANameNames: true,
   })

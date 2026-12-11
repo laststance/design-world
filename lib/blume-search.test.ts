@@ -2123,6 +2123,20 @@ test('offers "model" for the misspelt "modle" where more pages are named by "mod
   expect(suggestion).toBe('model')
 })
 
+test('offers the nearest name for a consonant dropped, though a name of the typed word\'s length shares its consonants: "scoll" gets "scroll", not "scale" (#808, the review of the pull request)', async () => {
+  // Arrange
+  const documents = [
+    pageOf('/atlas/layout/scale', 'Scale', []),
+    pageOf('/atlas/components/scroll-view', 'Scroll view', []),
+  ]
+
+  // Act
+  const [suggestion] = await suggestionsOf(documents, ['scoll bar'])
+
+  // Assert
+  expect(suggestion).toBe('scroll bar')
+})
+
 test('offers a name one edit away that keeps the shape of the misspelt word before a name of its length that does not: "scrol" in "scrol bar" gets "scroll", not "scrim" (#808)', async () => {
   // Arrange
   const documents = [

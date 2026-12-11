@@ -440,16 +440,19 @@ field is named by the words it shows, "Search or describe a UI" (`SEARCH_PROMPT`
   made up, a sentence or a name in Latin letters alone is no entry of the list (`DW3401` to `DW3403`). For a question
   that finds nothing the search gives the question as the pages' names spell it (`suggestion` of its result, for "Did
   you mean"): each word of five letters or more that no page holds becomes the nearest word of a page's title
-  or "Also called" names within two edits (a swap of two letters side by side counts as one). A name that keeps the
-  shape of the typed word comes first: its consonants in the same order and a letter more or less at most, the way a
-  reader who half knows a name gets it wrong (a vowel changed, dropped or added, two letters swapped); and of those the
-  word that names the most pages, the pages whose title or other names hold it. Then the fewest edits, then the word
-  most pages hold ("accordion" for "accordian", "tooltip" for "tooltp", "modal" for "modle": "mode" is one edit away
-  but a letter short, and "model" keeps the shape too but names fewer pages; #808, the review's `pr743-vl-101`). Each of
-  #532's eleven misspellings gets the name it misses. On 15,830 misspellings made from the entries' names, one edit of
-  each kind, the name they were made from was offered 15,473 times, against 15,409 for the fewest edits first; the
-  words that lose are pairs that both keep the shape, and the one that names more pages wins ("leading" typed wrong
-  gets "loading"). It ranks nothing: a question that finds a page keeps its rows, misspelt or not.
+  or "Also called" names within two edits (a swap of two letters side by side counts as one): the fewest edits first,
+  then the word most pages hold ("accordion" for "accordian", "tooltip" for "tooltp"). When a nearest name keeps the
+  shape of the typed word (its length and its consonants in the same order: only vowels differ or two letters are
+  swapped, the way a reader who half knows a name gets it wrong), the names that keep the shape come first, and of
+  those the word that names the most pages, the pages whose title or other names hold it: "modle" gets "modal", two
+  edits away, before "model", one edit away and of the same shape but naming fewer pages, and "mode", which is a
+  letter short (#808, the review's `pr743-vl-101`). A consonant dropped or mistyped leaves no nearest name of the
+  word's shape, so the fewest edits decide ("scoll" gets "scroll", never "scale"). Each of #532's eleven misspellings
+  gets the name it misses. Measured on misspellings made from the entries' names, the name they were made from is
+  offered for 15,449 of 15,830 with a vowel changed, dropped or added or two letters swapped (15,409 for the fewest
+  edits alone) and 21,141 of 22,052 with a consonant dropped, doubled or hit by its neighbouring key (21,152); what
+  is lost are pairs where both names fit ("onlne" and "anner" get "inline" and "inner"). It ranks nothing: a question
+  that finds a page keeps its rows, misspelt or not.
 - **Phrases.** An entry's `describedAs` and `describedAsJa` hold two to twenty phrases each, the words a person says
   before the name is known. The first ten are the vague descriptions of someone who does not know the name; each
   phrase after the tenth brings words that no other field of the entry holds yet: another noun the person calls the
