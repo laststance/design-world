@@ -30,8 +30,12 @@ export const CATEGORY_FACE_CLASS = `flex min-h-11 items-center whitespace-nowrap
 /** The search field: a full-width field with room for the magnifier at its start. */
 export const SEARCH_FIELD_CLASS = `h-11 w-full rounded-lg border border-neutral-300 bg-white pr-3 pl-10 text-sm text-neutral-900 placeholder:text-neutral-600 ${RING_LIGHT_CLASS}`
 
-/** The scroller between the fixed heading and the fixed pager: only this box scrolls, and it is a stop of its own. */
-export const GRID_SCROLLER_CLASS = `min-h-0 flex-1 overflow-y-auto bg-neutral-50 bg-no-repeat p-4 [background-attachment:local,local,scroll,scroll] [background-image:linear-gradient(var(--color-neutral-50)_35%,transparent),linear-gradient(transparent,var(--color-neutral-50)_65%),linear-gradient(rgb(0_0_0/0.14),transparent),linear-gradient(to_top,rgb(0_0_0/0.18),transparent)] [background-position:0_0,0_100%,0_0,0_100%] [background-size:100%_36px,100%_36px,100%_14px,100%_18px] ${RING_LIGHT_CLASS}`
+/**
+ * The scroller between the fixed heading and the fixed pager: only this box scrolls, and it is a stop of its own. It is as
+ * wide as the screen's scrolling main, which clips what stands past it, so its ring is drawn inside its edge (`pr607-mi-103`,
+ * DESIGN.md "A focus ring is never cut by a clipping ancestor").
+ */
+export const GRID_SCROLLER_CLASS = `min-h-0 flex-1 overflow-y-auto bg-neutral-50 bg-no-repeat p-4 [background-attachment:local,local,scroll,scroll] [background-image:linear-gradient(var(--color-neutral-50)_35%,transparent),linear-gradient(transparent,var(--color-neutral-50)_65%),linear-gradient(rgb(0_0_0/0.14),transparent),linear-gradient(to_top,rgb(0_0_0/0.18),transparent)] [background-position:0_0,0_100%,0_0,0_100%] [background-size:100%_36px,100%_36px,100%_14px,100%_18px] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-neutral-900`
 
 /** The grid of cards: as many columns of at least 10 rem as fit, 12 px apart. */
 export const GRID_CLASS =

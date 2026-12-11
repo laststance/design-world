@@ -6,6 +6,8 @@ import type { NamedState } from '../shared/StateKeyList.tsx'
 import {
   CHEVRON_CLOSED_CLASS,
   ERROR_CLASS,
+  FIELD_CLASS,
+  FIELD_LABEL_CLASS,
   FILL_ROW_CLASS,
   SAMPLE_CHOSEN_ROW_CLASS,
   SAMPLE_CLASS,
@@ -13,6 +15,7 @@ import {
   SWATCH_CLASS,
   TOKEN_NAME_CLASS,
 } from './class-names.ts'
+import { HEX_RULE } from './inspector-model.ts'
 
 /** The states of the inspector that a reader reaches only by acting, each held still and named. */
 const NAMED_STATES: readonly NamedState[] = [
@@ -79,9 +82,14 @@ const NAMED_STATES: readonly NamedState[] = [
     description:
       'A white ring round the field the keyboard is on. A colour that is not six digits also gets a red border and a sentence.',
     sample: (
-      <div className="grid gap-2">
-        <div className={SAMPLE_FOCUSED_INPUT_CLASS}>#2f6f5</div>
-        <p className={ERROR_CLASS}>Use a # and six digits.</p>
+      <div className="grid grid-cols-2 gap-2">
+        <div className={`${FIELD_CLASS} col-span-2`}>
+          <span className={FIELD_LABEL_CLASS}>Colour</span>
+          <div aria-invalid="true" className={SAMPLE_FOCUSED_INPUT_CLASS}>
+            #2f6f5
+          </div>
+        </div>
+        <p className={ERROR_CLASS}>{HEX_RULE}</p>
       </div>
     ),
   },

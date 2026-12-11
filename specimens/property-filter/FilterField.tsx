@@ -2,6 +2,8 @@ import { Field } from '@base-ui/react/field'
 import type { ReactElement } from 'react'
 
 import {
+  DATE_FIELD_CLASS,
+  DATE_HINT_CLASS,
   ERROR_CLASS,
   FIELD_BASE_CLASS,
   FIELD_CLASS,
@@ -26,13 +28,49 @@ interface FilterFieldProps {
   readonly onChange: (name: FieldName, value: string) => void
 }
 
-/** The `type` of the input that draws each kind of field. */
+/** The `type` of the input that draws each kind of field that is no date and no choice. */
 const INPUT_TYPES = {
   text: 'text',
   number: 'number',
-  date: 'date',
-  select: 'text',
 } as const
+
+/** What an empty date field says while the keyboard is not in it: no day limits the search. */
+const EMPTY_DATE_HINT = 'Any day'
+
+/**
+ * The control of a date field: the browser's own date input, which opens its calendar, with a hint over it while it is
+ * empty and the keyboard is not in it (#685: WebKit drew today's date in grey in an empty field, as if it were chosen).
+ * While the keyboard is in the field, its own text comes back to be typed into; the classes read both from the field
+ * ({@link DATE_FIELD_CLASS}, {@link DATE_HINT_CLASS}).
+ *
+ * {@link FieldControl} draws it for the From date and To date fields.
+ *
+ * @param props - The field and its value.
+ * @returns The input and its hint.
+ */
+function DateControl({
+  spec,
+  value,
+  onChange,
+}: FilterFieldProps): ReactElement {
+  return (
+    <div className="relative">
+      <Field.Control
+        className={`${FIELD_BASE_CLASS} ${FIELD_CLASS} ${DATE_FIELD_CLASS}`}
+        // An empty field shows the hint over it while the keyboard is elsewhere
+        data-empty={value === '' ? '' : undefined}
+        onValueChange={(next) => {
+          onChange(spec.name, next)
+        }}
+        type="date"
+        value={value}
+      />
+      <span aria-hidden="true" className={DATE_HINT_CLASS}>
+        {EMPTY_DATE_HINT}
+      </span>
+    </div>
+  )
+}
 
 /**
  * The control of one field: a native select for the language, and an input of the right type for the others. A number
@@ -42,12 +80,13 @@ const INPUT_TYPES = {
  * @param props - The field and its value.
  * @returns The control, inside the field that {@link FilterField} draws.
  */
-function FieldControl({
-  spec,
-  value,
-  onChange,
-}: FilterFieldProps): ReactElement {
+function FieldControl(props: FilterFieldProps): ReactElement {
+  const { spec, value, onChange } = props
   const className = `${FIELD_BASE_CLASS} ${FIELD_CLASS}`
+  // A date keeps a hint over its field while it is empty
+  if (spec.control === 'date') {
+    return <DateControl {...props} />
+  }
   // The language is a choice from a short list, so the browser's own select is the picker
   if (spec.control === 'select') {
     return (

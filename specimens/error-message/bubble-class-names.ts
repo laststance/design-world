@@ -25,6 +25,10 @@ export const EMAIL_BOX_CLASS =
 export const PAGE_LINE_CLASS =
   'flex items-start gap-1.5 text-sm text-rose-300 [overflow-wrap:anywhere]'
 
+/** The hint under the box while nothing is wrong: a quiet mark and words, in the place an error takes. */
+export const HINT_LINE_CLASS =
+  'flex items-start gap-1.5 text-sm text-neutral-300 [overflow-wrap:anywhere]'
+
 /** The line that says the value is fixed: an icon and words in green, so that colour is not the only sign. */
 export const FIXED_LINE_CLASS =
   'flex items-start gap-1.5 text-sm text-emerald-300 [overflow-wrap:anywhere]'

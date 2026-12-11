@@ -11,6 +11,13 @@ const CLOSING_POPOVER = '[popover]:not([popover="manual"])'
 const CHOSEN_CONTROL =
   'a[href], button, input, select, textarea, summary, label, [tabindex]:not([tabindex="-1"]), [contenteditable]'
 
+/** A popover that is a view of its own over the window while it is open: a dialog or an alert (`DESIGN.md`, a dialog). */
+const DIALOG_POPOVER = '[popover]:is([role="dialog"], [role="alertdialog"])'
+
+/** What a Tab stops at inside a dialog: a control that is not off, and an element that asks for a stop. */
+const TAB_STOP =
+  'a[href], button:not(:disabled), input:not(:disabled, [type="hidden"]), select:not(:disabled), textarea:not(:disabled), summary, [tabindex]:not([tabindex="-1"])'
+
 /** An area that takes the focus only for a press on its empty space (a scrolling area), and takes no press of its own. */
 const PRESS_ONLY_FOCUS =
   '[tabindex="-1"]:not(a[href], button, input, select, textarea, summary)'
@@ -176,5 +183,50 @@ export function returnFocusFromPopovers(view: Window): () => void {
     view.document.removeEventListener('keydown', noteKey, true)
     view.document.removeEventListener('click', noteOpener, true)
     view.document.removeEventListener('toggle', answerToggle, true)
+  }
+}
+
+/**
+ * Keeps Tab inside a static specimen's popover that is a dialog while it is open: from its last stop Tab goes to its
+ * first, and from its first Shift+Tab goes to its last, so that a dialog of one control keeps the focus on it.
+ *
+ * It exists because a popover has no focus trap of its own: the browser sends Tab on from a popover's last control to the
+ * control after its button, under the dim, and the masonry layout's larger view of a picture stayed open while the
+ * focus ring stood faint on the next picture behind it (issue #671, `pr607-dr-103`). A static specimen has no script, so
+ * the host keeps every such dialog's Tab, as a modal dialog keeps it.
+ *
+ * Called by the specimen host once the specimen has mounted, beside {@link returnFocusFromPopovers}, and undone when the
+ * host unmounts.
+ *
+ * @param view - The window of the specimen's document.
+ * @returns The function that takes the listener away.
+ *
+ * @example
+ * ```ts
+ * const disconnect = keepTabInOpenDialogs(window)
+ * ```
+ */
+export function keepTabInOpenDialogs(view: Window): () => void {
+  const answerTab = (event: KeyboardEvent): void => {
+    const focused = view.document.activeElement
+    const dialog = focused?.closest<HTMLElement>(DIALOG_POPOVER)
+    // Only a Tab from inside a dialog that is open is kept
+    if (event.key !== 'Tab' || !dialog?.matches(':popover-open')) {
+      return
+    }
+    const stops = Array.from(
+      dialog.querySelectorAll<HTMLElement>(TAB_STOP),
+    ).filter((stop) => stop.getClientRects().length > 0)
+    const leavingEnd = event.shiftKey ? stops.at(0) : stops.at(-1)
+    const otherEnd = event.shiftKey ? stops.at(-1) : stops.at(0)
+    // A Tab that would leave the dialog from one of its ends goes round to the other end instead
+    if (otherEnd && focused === leavingEnd) {
+      event.preventDefault()
+      otherEnd.focus()
+    }
+  }
+  view.document.addEventListener('keydown', answerTab, true)
+  return (): void => {
+    view.document.removeEventListener('keydown', answerTab, true)
   }
 }

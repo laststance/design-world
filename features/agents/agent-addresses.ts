@@ -14,6 +14,10 @@ import { markdownLink } from '../../lib/markdown.ts'
 import { sectionsWithPages } from '../../lib/section-llms.ts'
 import { SECTIONS, siteUrlFrom } from '../../lib/site.ts'
 import { addressParts } from '../indexes/index-lists.ts'
+import {
+  REGISTRY_INDEX_ADDRESS,
+  registryItemAddress,
+} from '../registry/registry-addresses.ts'
 
 /**
  * The entry whose addresses the page gives as the example of each pattern of address: its Markdown copy, its page in
@@ -39,8 +43,8 @@ interface AgentAddressRow {
 
 /**
  * Lists the addresses the site answers for an agent: the two llms files and each section's, a page as Markdown, the
- * JSON API with its description, and a variant as data, as a page of its own and as a picture. Each is a file the
- * build writes, which the production site answers with a plain GET and no key.
+ * JSON API with its description, and a variant as data, as a page of its own, as a picture and as a registry item, with
+ * the registry's index. Each is a file the build writes, which the production site answers with a plain GET and no key.
  *
  * The page "For agents" renders them as rows ({@link agentAddressRows} through `AgentAddresses.astro`), and its
  * Markdown copy writes them as a list ({@link agentAddressesMarkdown}). The examples are the entry
@@ -48,7 +52,7 @@ interface AgentAddressRow {
  *
  * @param catalog - The catalog, which names the sections that have pages and the example entry and variant.
  * @returns The rows, in the order a reader meets them: the index, the whole site, each section, one page, the JSON API,
- * one variant.
+ * one variant, the registry.
  * @throws When the example entry or its first variant is gone: the page's examples would lead nowhere.
  *
  * @example
@@ -118,6 +122,14 @@ export function agentAddressRows(catalog: Catalog): AgentAddressRow[] {
       "The variant running on a page of its own, without the site's frame",
     ],
     [stillAddress(variant.id), 'The variant at rest, as a PNG picture'],
+    [
+      registryItemAddress(variant.id),
+      'The variant as a registry item, which npx shadcn@latest add installs: its code, the packages it needs and where each file lands',
+    ],
+    [
+      REGISTRY_INDEX_ADDRESS,
+      "The registry's index: every variant's item, its files named",
+    ],
   ]
   return rows.map(([address, note]) => ({
     title: address,

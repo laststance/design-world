@@ -247,3 +247,76 @@ for (const width of WINDOWS) {
     },
   )
 }
+
+const ONE_CARD_PAGE = '/specimens/social-login--one-card-two-modes'
+const BUBBLE_PAGE = '/specimens/error-message--browser-validation-bubble'
+
+/**
+ * Reads how much of a line's held room its words leave empty: the distance from the foot of its words to the foot of
+ * the room, and the words themselves.
+ *
+ * @param words - The words that stand in the room.
+ * @param room - The box that keeps the room.
+ * @returns The empty height under the words, rounded to the pixel, and the words.
+ */
+async function emptyUnder(
+  words: Locator,
+  room: Locator,
+): Promise<{ readonly emptyPx: number; readonly text: string }> {
+  const wordsBox = await boxOf(words)
+  const roomBox = await boxOf(room)
+  return {
+    emptyPx: roomBox.bottom - wordsBox.bottom,
+    text: (await words.textContent()) ?? '',
+  }
+}
+
+// One test for each window: the line under the one card's button at rest, and after a press
+for (const width of WINDOWS) {
+  test(`at ${String(width)}px the line under the one card's Continue with Quillon says what a press does in the room it keeps, and a press moves nothing under it (#689)`, async ({
+    page,
+  }) => {
+    // protects=the room the card keeps for the line a press writes is filled at rest (#689: 60px of blank card under Continue with Quillon); fails_when=the line is empty at rest, its words leave part of its room blank, or a press changes the card's height; no_claim=the words a press brings, which the specimen's own tests read
+    // Arrange
+    await openSpecimen(page, ONE_CARD_PAGE, width)
+    const line = page.getByRole('status').filter({ hasText: /Quillon/ })
+    const footer = page.getByRole('button', { name: 'Sign up' })
+
+    // Act
+    const atRest = await emptyUnder(line.locator('span').last(), line)
+    const footerAtRest = await boxOf(footer)
+    await page.getByRole('button', { name: 'Continue with Quillon' }).click()
+    await expect(line).toContainText('Waiting for Quillon')
+    const footerPressed = await boxOf(footer)
+
+    // Assert
+    expect(atRest).toEqual({
+      emptyPx: 0,
+      text: 'Quillon confirms who you are, then brings you back to this card.',
+    })
+    expect(footerPressed.top).toBe(footerAtRest.top)
+  })
+}
+
+// One test for each window: the room under the browser bubble card's email box
+for (const width of WINDOWS) {
+  test(`at ${String(width)}px the room under the browser bubble card's email box holds its hint at rest, with no blank band before Log in (#689)`, async ({
+    page,
+  }) => {
+    // protects=the room the card keeps for an error under the email box is filled at rest by the hint whose place the error takes (#689: 64px of blank card between the box and Log in at 390, 44px at 1280); fails_when=the room is empty at rest, or the hint leaves part of it blank; no_claim=the place of Log in under a press, which press-keeps-place.spec.ts reads
+    // Arrange
+    await openSpecimen(page, BUBBLE_PAGE, width)
+    const hint = page.locator('#email-hint')
+    const room = hint.locator('xpath=../..')
+
+    // Act
+    const atRest = await emptyUnder(hint, room)
+
+    // Assert
+    await expect(hint).toBeVisible()
+    expect(atRest).toEqual({
+      emptyPx: 0,
+      text: 'Use the address you sign in with, such as name@example.com.',
+    })
+  })
+}

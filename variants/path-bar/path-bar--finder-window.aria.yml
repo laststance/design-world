@@ -31,7 +31,7 @@
         - link "Drafts":
           - /url: "#sp-top"
   - heading "Rest" [level=2]
-  - paragraph: Icon and name for each folder, a small chevron between them, the selected item last. Nothing is lit until you point at it.
+  - paragraph: Icon and name for each folder, a small chevron between them, the selected item last. In a narrow bar a folder between the ends shows its icon alone. Nothing is lit until you point at it.
   - heading "Hover (held on)" [level=2]
   - paragraph: The segment under the pointer gets a lighter rounded fill. Point at a folder in the live bar for the real thing.
   - heading "Focus (held on)" [level=2]

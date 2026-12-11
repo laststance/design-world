@@ -1,7 +1,8 @@
 ---
 /**
- * The site's top bar on every page: the site's name, the live sections as text links, Blume's search field and a
- * dark grey "GitHub" pill. Below 64rem (1024 px, or more for a reader whose browser has larger letters) the section
+ * The site's top bar on every page: the site's name, the live sections as text links, Blume's search field, a dark
+ * grey "Connect your agent" pill to the page For agents where it fits (from 84rem; the menu holds it below 64rem) and
+ * a dark grey "GitHub" pill. Below 64rem (1024 px, or more for a reader whose browser has larger letters) the section
  * links move behind the "Menu" button, which opens Blume's own navigation drawer (its contents come from
  * {@link MobileNav}). Below 400 px the bar's parts sit closer, and below 360 px the "GitHub" pill gives way: the link
  * is then the last row of the menu.
@@ -27,7 +28,7 @@ import Search from 'blume/components/layout/Search.astro'
 import { blumeData } from '../lib/blume-data.ts'
 import { loadCatalog } from '../lib/catalog.ts'
 import { REPOSITORY_URL, SITE_NAME } from '../lib/site.ts'
-import { liveSectionLinks } from './header-links.ts'
+import { connectYourAgentLink, liveSectionLinks } from './header-links.ts'
 import SearchClose from './SearchClose.astro'
 import { searchDialogStrings } from './search-dialog.ts'
 import './search-dialog.css'
@@ -61,7 +62,9 @@ const {
   assistantEnabled = false,
 } = Astro.props
 
-const sectionLinks = liveSectionLinks(loadCatalog(), route)
+const catalog = loadCatalog()
+const sectionLinks = liveSectionLinks(catalog, route)
+const agentLink = connectYourAgentLink(catalog)
 ---
 
 <header class="site-header" data-blume-header>
@@ -96,6 +99,11 @@ const sectionLinks = liveSectionLinks(loadCatalog(), route)
         <SearchClose slot="close" />
         <SearchMissPanel slot="miss" />
       </Search>
+    )}
+    {agentLink !== null && (
+      <a class="agent-link pill" href={agentLink.href}>
+        {agentLink.label}
+      </a>
     )}
     <a class="github pill" href={REPOSITORY_URL}>
       GitHub
@@ -292,6 +300,18 @@ const sectionLinks = liveSectionLinks(loadCatalog(), route)
     }
   }
 
+  /* "Connect your agent" stands in the bar only where the bar holds it at its natural width beside the seven sections,
+     the 256px field and "GitHub": the window needs 84rem (1,344px), and from 64rem to 84rem it would squeeze or cover
+     the sections (DESIGN.md, "The frame"). Below 64rem the menu holds it as a row; between, the footer's "For agents"
+     is the way to the page. */
+  .agent-link {
+    display: none;
+  }
+  @media (min-width: 84rem) {
+    .agent-link {
+      display: inline-flex;
+    }
+  }
   /* From 64rem, where Blume's drawer becomes the sidebar, the section links are in the bar and Menu goes. The width is
      Blume's own, in rem: at a larger default font size the drawer stays a drawer for longer, and Menu stays with it. */
   @media (min-width: 64rem) {

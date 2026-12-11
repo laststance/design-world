@@ -162,3 +162,50 @@ test('keeps stable scrollbar gutter on the root element at rest so short pages a
   // Assert
   expect(gutters).toEqual(['stable', 'stable', 'stable'])
 })
+
+// A card: protects = a reader whose scrollbars take room (#22, #511: Blume gives <html> the scrollbar's room only while
+// the menu is open, so the frame moved 15px sideways when the menu opened on a short page); fails_when = the top bar's
+// right edge, the GitHub pill's or the page's width changes between the menu closed and open; no_claim = overlay
+// scrollbars, which take no room and move nothing either way.
+test('with the browser’s own scrollbars, which take room on Linux and Windows, opening the menu on a short page moves no part of the top bar sideways: its right edge, the GitHub pill and the page keep their width', async ({
+  playwright,
+  browserName,
+  baseURL,
+}) => {
+  // Arrange
+  // The project's own browser with Playwright's default flags: the Chromium project's is given overlay scrollbars
+  const browser = await playwright[browserName].launch()
+  const context = await browser.newContext({
+    baseURL,
+    viewport: { width: 768, height: 1100 },
+  })
+  const page = await context.newPage()
+  await page.goto('/no-such-page')
+  const menuButton = page.locator('[data-blume-header] [data-blume-nav-toggle]')
+  await expect(menuButton).toBeVisible()
+  /** The right edges the bar draws and the width the page lays out in, read in one frame. */
+  const readTheBar = async (): Promise<number[]> =>
+    page.evaluate(() => {
+      const rightOf = (selector: string): number =>
+        document.querySelector(selector)?.getBoundingClientRect().right ?? -1
+      return [
+        rightOf('[data-blume-header]'),
+        rightOf('[data-blume-header] .github'),
+        document.documentElement.clientWidth,
+      ]
+    })
+  const isShort = await page.evaluate(
+    () => document.documentElement.scrollHeight <= window.innerHeight,
+  )
+  const closed = await readTheBar()
+
+  // Act
+  await menuButton.click()
+  await expect(menuButton).toHaveAttribute('aria-expanded', 'true')
+  const open = await readTheBar()
+  await browser.close()
+
+  // Assert
+  expect(isShort).toBe(true)
+  expect(open).toEqual(closed)
+})

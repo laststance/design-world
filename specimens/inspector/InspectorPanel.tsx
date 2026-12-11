@@ -31,6 +31,7 @@ import {
   TOKEN_NAME_CLASS,
 } from './class-names.ts'
 import {
+  HEX_RULE,
   isValidHex,
   resolveFill,
   sectionsFor,
@@ -161,7 +162,7 @@ function HexField({ value, onValue, ref }: HexFieldProps): ReactElement {
       </div>
       {isWrong ? (
         <p className={ERROR_CLASS} id={`${id}-error`}>
-          Use a # and six digits, such as #2f6f5a.
+          {HEX_RULE}
         </p>
       ) : null}
     </>

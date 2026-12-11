@@ -1,5 +1,11 @@
-import { existsSync, lstatSync, readFileSync, writeFileSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import {
+  existsSync,
+  lstatSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from 'node:fs'
+import { join, relative, resolve } from 'node:path'
 
 /** One header a host sends: its name and its value. */
 interface HostHeader {
@@ -1785,6 +1791,54 @@ export function assertStaticBuild(buildOutput: 'static' | 'server'): void {
 }
 
 /**
+ * The folder of Vercel's functions at a project's root. Each file in it is a function at `/api/` and its path without
+ * the extension, but a file or a folder whose name starts with `_` or `.`, and a type declaration (Vercel's "Functions"
+ * page for a project with no framework): the site's MCP server is one (`api/mcp.ts`).
+ */
+const VERCEL_FUNCTION_FOLDER = 'api'
+
+/** The files of {@link VERCEL_FUNCTION_FOLDER} that Vercel runs as functions: a module, not its type declaration. */
+const VERCEL_FUNCTION_FILE = /^(?!.*\.d\.[cm]?ts$).+\.(?:[cm]?[jt]s)$/u
+
+/**
+ * Lists the addresses at which Vercel answers with the functions of a project's `api/` folder. A function answers only
+ * at its own address, under `/api/`, and none of them is a specimen page's, so the specimen pages' rule still covers
+ * every specimen page; a rewrite that would send a specimen page's address to one fails these checks already
+ * ({@link UNREAD_KEYS}).
+ *
+ * {@link assertCheckoutRootLetsOnlyTheSiteFrame} reads them on the checkout's root, and `host-headers.test.ts` on this
+ * checkout's.
+ *
+ * @param projectRoot - The checkout's root.
+ * @returns Each function's address, such as `/api/mcp`, in the order of their paths; none without the folder.
+ *
+ * @example
+ * ```ts
+ * vercelFunctionAddressesIn(process.cwd()) // => ['/api/mcp']
+ * ```
+ */
+export function vercelFunctionAddressesIn(projectRoot: string): `/${string}`[] {
+  const folder = join(projectRoot, VERCEL_FUNCTION_FOLDER)
+  // A project with no api/ folder has no function
+  if (!existsSync(folder)) {
+    return []
+  }
+  return readdirSync(folder, { recursive: true, encoding: 'utf8' })
+    .filter(
+      (path) =>
+        VERCEL_FUNCTION_FILE.test(path) &&
+        !path.split(/[/\\]/u).some((part) => /^[_.]/u.test(part)),
+    )
+    .toSorted()
+    .map(
+      (path): `/${string}` =>
+        `/${relative(projectRoot, join(folder, path))
+          .replace(/\\/gu, '/')
+          .replace(/\.[cm]?[jt]s$/u, '')}`,
+    )
+}
+
+/**
  * Makes sure that the checkout's root lets only the site itself frame a specimen page, as a host that builds from the
  * checkout reads it: it holds no file or folder through which a host can rewrite an address
  * ({@link hostRewriteFilesIn}), and its `vercel.json`, which a Git-connected Vercel project reads instead of the
@@ -1812,6 +1866,15 @@ export function assertCheckoutRootLetsOnlyTheSiteFrame(
   if (unreadRootFiles.length > 0) {
     throw new Error(
       `The project's root holds ${unreadRootFiles.join(' and ')} (a host that builds from the checkout can rewrite an address through it, and so serve a specimen page at an address its frame rule does not cover), which these checks do not read, so they cannot tell what a specimen page gets. Remove what they do not read, or teach lib/host-headers.ts to read it.`,
+    )
+  }
+  const functionsAtSpecimenPages = vercelFunctionAddressesIn(
+    projectRoot,
+  ).filter((address) => mayMatchSpecimenPage(vercelAddressPattern(address)))
+  // A function answers with its own headers: one at a specimen page's address would send no frame rule
+  if (functionsAtSpecimenPages.length > 0) {
+    throw new Error(
+      `The project's functions answer at ${functionsAtSpecimenPages.join(' and ')}, a specimen page's address, with headers of their own that no frame rule reaches. Move them under /api/.`,
     )
   }
   const vercelConfig = join(projectRoot, 'vercel.json')
