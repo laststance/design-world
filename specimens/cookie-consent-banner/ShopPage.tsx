@@ -20,7 +20,7 @@ import {
   SHOP_TILE_CLASS,
   SHOP_TILES_CLASS,
 } from './class-names.ts'
-import { describeSelection, PURPOSES } from './consent-model.ts'
+import { answerLineOf, everyAnswerLine, PURPOSES } from './consent-model.ts'
 import type { Selection } from './consent-model.ts'
 import { ConsentButton } from './ConsentButton.tsx'
 import { POLICY_TARGET } from './PolicyRow.tsx'
@@ -67,6 +67,7 @@ export function SampleBar({
   isLifted,
   barRef,
 }: SampleBarProps): ReactElement {
+  const shown = answerLineOf(answer)
   return (
     <div
       className={
@@ -76,15 +77,27 @@ export function SampleBar({
       }
       ref={barRef}
     >
-      <p role="status">
-        Cookie answer:{' '}
-        <strong className={SAMPLE_ANSWER_CLASS}>
-          {describeSelection(answer)}
-        </strong>
-        {answer === null
-          ? '. Only necessary storage runs.'
-          : '. Kept in this tab, as a real shop keeps it for months.'}
-      </p>
+      <div className="grid">
+        {/* One unseen copy of each line the answer can write: the line is as tall as the longest, so an answer moves nothing below it */}
+        {everyAnswerLine().map((line) => (
+          <span
+            aria-hidden="true"
+            className="invisible col-start-1 row-start-1 before:content-['Cookie_answer:_'] after:content-[attr(data-rest)]"
+            data-rest={line.rest}
+            key={line.answer}
+          >
+            <strong
+              className={`${SAMPLE_ANSWER_CLASS} before:content-[attr(data-answer)]`}
+              data-answer={line.answer}
+            />
+          </span>
+        ))}
+        <p className="col-start-1 row-start-1" role="status">
+          Cookie answer:{' '}
+          <strong className={SAMPLE_ANSWER_CLASS}>{shown.answer}</strong>
+          {shown.rest}
+        </p>
+      </div>
       <p>{cost}</p>
     </div>
   )

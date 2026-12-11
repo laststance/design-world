@@ -1,6 +1,8 @@
 import { expect, test } from 'vitest'
 
 import {
+  answerLineOf,
+  everyAnswerLine,
   consentReducer,
   describeSelection,
   EVERYTHING_OPTIONAL,
@@ -265,4 +267,32 @@ test('the shop lists four purposes, the necessary one first and the first one wi
   // Assert
   expect(ids).toEqual(['necessary', 'preferences', 'analytics', 'marketing'])
   expect(names[0]).toBe('Necessary cookies')
+})
+
+test('the answer line keeps the room of every answer it can say: none yet, all cookies, necessary only and each mix of purposes, each once', () => {
+  // Arrange
+  const noAnswer = answerLineOf(null)
+
+  // Act
+  const lines = everyAnswerLine()
+
+  // Assert
+  expect(noAnswer).toEqual({
+    answer: 'none yet',
+    rest: '. Only necessary storage runs.',
+  })
+  expect(lines.map((line) => line.answer)).toEqual([
+    'none yet',
+    'necessary only',
+    'necessary plus marketing',
+    'necessary plus analytics',
+    'necessary plus analytics and marketing',
+    'necessary plus preferences',
+    'necessary plus preferences and marketing',
+    'necessary plus preferences and analytics',
+    'all cookies',
+  ])
+  expect(lines.at(-1)?.rest).toBe(
+    '. Kept in this tab, as a real shop keeps it for months.',
+  )
 })
