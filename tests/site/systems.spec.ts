@@ -88,7 +88,12 @@ for (const { title, slug } of SYSTEMS) {
     expect(hrefs.length).toBeGreaterThanOrEqual(2)
     expect(hrefs.every((href) => href.startsWith('https://'))).toBe(true)
   })
+}
 
+// Each system but Material Design, whose page shows the stills of the screens rebuilt from MUI's page examples (below)
+for (const { title, slug } of SYSTEMS.filter(
+  (system) => system.slug !== 'material-design',
+)) {
   test(`the page of ${title} holds no picture and no logo: the system is told in words, and the only drawing is the icon on a button`, async ({
     page,
   }) => {
@@ -105,6 +110,112 @@ for (const { title, slug } of SYSTEMS) {
     expect(pictures).toBe(0)
   })
 }
+
+/** The stills of the four screens rebuilt from MUI's page examples: the one kind of picture the Material Design page holds. */
+const MUI_SCREEN_STILLS = [
+  '/stills/dashboard-grid--admin-page.png',
+  '/stills/landing-page--phone.png',
+  '/stills/checkout-page--saved-payments.png',
+  '/stills/feed-layout--social-timeline.png',
+]
+
+// protects=the Material Design page holds the site's own stills of the four rebuilt screens and nothing else that draws:
+// no logo, no picture of another site, no fifth picture; fails_when=a picture is added or comes from another host, an
+// `svg` stands outside a button, or a still goes; no_claim=what each still shows is held by still-pictures.spec.ts
+test('the page of Material Design holds no picture but the site’s own stills of the four screens rebuilt from MUI’s page examples: no logo and no picture of another site', async ({
+  page,
+}) => {
+  // Arrange
+  await page.goto('/systems/material-design')
+  const systemPage = page.locator('[data-system-page]')
+
+  // Act
+  const pictures = await systemPage
+    .locator('img, picture, video, canvas, :not(button) > svg')
+    .evaluateAll((elements) =>
+      elements.map((element) => element.getAttribute('src') ?? element.tagName),
+    )
+  const stillsInTheMuiSection = await systemPage
+    .locator('section[aria-labelledby="mui"] img')
+    .evaluateAll((images) =>
+      images.map((image) => image.getAttribute('src') ?? ''),
+    )
+  const othersThatDraw = await systemPage
+    .locator(
+      `:is(img, picture, video, canvas, :not(button) > svg):not(${MUI_SCREEN_STILLS.map((still) => `img[src="${still}"]`).join(', ')})`,
+    )
+    .count()
+
+  // Assert
+  expect(pictures).toEqual(MUI_SCREEN_STILLS)
+  expect(stillsInTheMuiSection).toEqual(MUI_SCREEN_STILLS)
+  expect(othersThatDraw).toBe(0)
+})
+
+// protects=the Material Design page introduces MUI in a section of its own: its pill in the page's navigation, what it is,
+// its theming, the four rebuilt screens as tiles that open their entries on the variant and MUI's own pages, which leave
+// Read; fails_when=the section, its pill, a tile or a page goes, or MUI's pages stand under Read again; no_claim=the
+// words are judged by a reader
+test('the page of Material Design has an MUI section: its pill, what MUI is, its theming, the four rebuilt screens as tiles in one row at 1280px and MUI’s own pages, which Read no longer lists', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('/systems/material-design')
+  const section = page.locator('section[aria-labelledby="mui"]')
+
+  // Act
+  const tileLinks = await section
+    .locator('[data-system-screens] a')
+    .evaluateAll((anchors) =>
+      anchors.map((anchor) => anchor.getAttribute('href')),
+    )
+  const pageLinks = await section
+    .locator('.link-rows a')
+    .evaluateAll((anchors) =>
+      anchors.map((anchor) => anchor.getAttribute('href')),
+    )
+  // At 1280px the four tiles stand in one row of four
+  const tileTops = await section
+    .locator('[data-system-screens] > li')
+    .evaluateAll((tiles) =>
+      tiles.map((tile) => Math.round(tile.getBoundingClientRect().top)),
+    )
+  const readLinks = await page
+    .locator('section[aria-labelledby="read"] a')
+    .evaluateAll((anchors) =>
+      anchors.map((anchor) => anchor.getAttribute('href') ?? ''),
+    )
+
+  // Assert
+  await expect(
+    page
+      .getByRole('navigation', { name: 'Sections of this page' })
+      .getByRole('link', { name: 'MUI', exact: true }),
+  ).toHaveAttribute('href', '#mui')
+  await expect(section.getByRole('heading', { level: 2 })).toHaveText('MUI')
+  await expect(
+    section.getByRole('heading', { name: 'What MUI is', exact: true }),
+  ).toBeVisible()
+  await expect(
+    section.getByRole('heading', { name: 'Theming and tokens', exact: true }),
+  ).toBeVisible()
+  expect(tileLinks).toEqual([
+    '/atlas/layout/dashboard-grid?variant=dashboard-grid--admin-page',
+    '/atlas/pages/landing-page?variant=landing-page--phone',
+    '/atlas/pages/checkout-page?variant=checkout-page--saved-payments',
+    '/atlas/layout/feed-layout?variant=feed-layout--social-timeline',
+  ])
+  expect(pageLinks).toEqual([
+    'https://mui.com/material-ui/getting-started/',
+    'https://mui.com/material-ui/customization/theming/',
+    'https://mui.com/material-ui/customization/css-theme-variables/overview/',
+    'https://mui.com/system/getting-started/the-sx-prop/',
+  ])
+  expect(new Set(tileTops).size).toBe(1)
+  expect(readLinks.filter((href) => href.includes('mui.com'))).toEqual([])
+  expect(readLinks.length).toBe(4)
+})
 
 test('the floating navigation of a system page takes the keyboard in the order of the page’s sections, and Enter on a pill brings its section to the top of the window', async ({
   page,
