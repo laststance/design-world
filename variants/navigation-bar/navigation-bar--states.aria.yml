@@ -78,8 +78,6 @@
     - text: "Invoices is the current page: bold, with a bar under it, and"
     - code: aria-current="page"
     - text: .
-  - heading "Dropdown open" [level=2]
-  - paragraph: "The dropdown as it stands open, drawn here as a picture: the panel hangs under More. Press More in the Dropdown sample to open and close it."
   - heading "Dropdown" [level=2]
   - navigation "Sections with a dropdown":
     - list:
@@ -91,7 +89,7 @@
           - /url: "#sp-top"
       - listitem:
         - button "More"
-  - paragraph: Press More, or Enter or Space on it, and the panel opens under it. Escape, a press outside or More again closes it, and the focus goes back to More.
+  - paragraph: Press More, or Enter or Space on it, and the panel opens under it. Escape, a press outside or More again closes it, and the focus goes back to More. The picture under the bar holds the panel open as it stands.
   - heading "Mobile collapsed" [level=2]
   - navigation "Sections collapsed for a phone":
     - button "Menu"

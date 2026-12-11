@@ -11,10 +11,8 @@
     - listitem: Invoice 1047 Paid
   - button "New invoice"
   - heading "Speed dial" [level=2]
-  - paragraph: "Press it: small labelled actions rise above it and the plus turns to a cross. Escape, a press outside or the button again closes them."
+  - paragraph: "Press it: small labelled actions rise above it and the plus turns to a cross. Escape, a press outside or the button again closes them. The picture under it holds the dial open, as it stands once pressed."
   - button "Quick add"
-  - heading "Speed dial open" [level=2]
-  - paragraph: "The dial as it stands open, drawn here as a picture: the plus is a cross and the labelled actions stand above it. Press the Speed dial sample to open and close it."
   - heading "Hover" [level=2]
   - paragraph: "First: real hover. Second: held on. The button lifts and its fill lightens."
   - button "New invoice"

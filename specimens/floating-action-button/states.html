@@ -30,7 +30,8 @@
       <h2 class="state">Speed dial</h2>
       <p class="note">
         Press it: small labelled actions rise above it and the plus turns to a
-        cross. Escape, a press outside or the button again closes them.
+        cross. Escape, a press outside or the button again closes them. The
+        picture under it holds the dial open, as it stands once pressed.
       </p>
       <div class="screen">
         <div class="dial">
@@ -49,14 +50,6 @@
           </ul>
         </div>
       </div>
-    </section>
-    <section class="cell">
-      <h2 class="state">Speed dial open</h2>
-      <p class="note">
-        The dial as it stands open, drawn here as a picture: the plus is a cross
-        and the labelled actions stand above it. Press the Speed dial sample to
-        open and close it.
-      </p>
       <div class="screen" inert aria-hidden="true">
         <div class="dial is-open">
           <span class="fab"><i class="pl"></i></span>
@@ -190,6 +183,7 @@
     display: grid;
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    align-items: start;
   }
   .sp .cell {
     display: grid;
