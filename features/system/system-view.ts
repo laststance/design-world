@@ -12,12 +12,31 @@ import { reportProblemAddress } from '../entry/report-problem.ts'
 import { variantTile } from '../variants-index/variants-index-view.ts'
 import type { VariantTile } from '../variants-index/variants-index-view.ts'
 
-import { atlasNamesOf } from './system-atlas.ts'
-import type { AtlasName } from './system-atlas.ts'
+import {
+  atlasNamesOf,
+  calledByLine,
+  namesWithNoEntryOf,
+  noEntryLine,
+} from './system-atlas.ts'
 import { SYSTEM_LIBRARIES } from './system-libraries.ts'
 
 /** How many of a system's official pages the opening links as pills; the Read section lists them all. */
 const OPENING_LINK_COUNT = 3
+
+/** One row of a system's Atlas list: the entry, which the row links, and what the system calls it. */
+interface AtlasRow {
+  readonly entryTitle: string
+  readonly address: `/${string}`
+  /** 'Primer calls it "Label".' */
+  readonly line: string
+}
+
+/** One name of a system with no entry in the Atlas: the name, plain, and what the system's page shows. */
+interface NoEntryRow {
+  readonly name: string
+  /** What the page shows, and that the Atlas has no entry for it. */
+  readonly line: string
+}
 
 /** One official page the opening links: the source's title and where it leads. */
 interface OpeningLink {
@@ -112,7 +131,9 @@ interface SystemPageView {
   /** The library that builds the system in code, introduced in a section of its own; `null` for a system with none. */
   readonly library: LibrarySection | null
   /** The Atlas entries the system has a name for; none leaves the section out. */
-  readonly atlasNames: readonly AtlasName[]
+  readonly atlasNames: readonly AtlasRow[]
+  /** The names the system's pages give things the Atlas has no entry for, shown without a link; none leaves them out. */
+  readonly namesWithNoEntry: readonly NoEntryRow[]
   /** "5 entries". */
   readonly atlasCount: string
   /** The official pages, as the Read section. */
@@ -269,7 +290,16 @@ export function systemPageView(
       `<SystemPage> is on ${pageAddress}, which is no system's page. It belongs in the files under content/systems/ with type: system.`,
     )
   }
-  const atlasNames = atlasNamesOf(catalog, rows, system)
+  const atlasNames = atlasNamesOf(catalog, rows, system).map(
+    ({ entryTitle, address, calledBy }) => ({
+      entryTitle,
+      address,
+      line: calledByLine(system.title, calledBy),
+    }),
+  )
+  const namesWithNoEntry = namesWithNoEntryOf(catalog, rows, system).map(
+    ({ name, shows }) => ({ name, line: noEntryLine(shows) }),
+  )
   const library = librarySectionOf(catalog, system)
   // The library's own pages stand in its section; the Read section keeps the rest
   const readRows =
@@ -324,6 +354,7 @@ export function systemPageView(
     tokenCount,
     library,
     atlasNames,
+    namesWithNoEntry,
     atlasCount,
     sourceSection: {
       heading: 'Read',

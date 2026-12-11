@@ -1,9 +1,10 @@
-import { readFileSync } from 'node:fs'
+import { readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 
 import { z } from 'zod'
 
 import { shownEntries, type Catalog, type Entry } from './catalog.ts'
+import type { AreaId } from './schemas.ts'
 
 /**
  * The file the inventory is kept in, from the project's root. It is the one list of the world's interface names the
@@ -43,6 +44,32 @@ const CATEGORIES = [
   'ux-laws',
   'accessibility',
 ] as const
+
+/** One kind of name the inventory holds. */
+type Category = (typeof CATEGORIES)[number]
+
+/**
+ * The area of the Atlas that holds things of each kind the inventory names: the kind of a row, read as the kind of an
+ * entry. {@link destinationOf} reads it for a row that names a CSS property.
+ */
+const AREA_OF_CATEGORY: Readonly<Record<Category, AreaId>> = {
+  techniques: 'styles',
+  components: 'components',
+  patterns: 'patterns',
+  colour: 'color',
+  'device-optimisation': 'devices',
+  'interaction-moments': 'interactions',
+  layout: 'layout',
+  typography: 'typography',
+  'css-effects': 'effects',
+  animation: 'motion',
+  'page-types': 'pages',
+  'ux-laws': 'ux',
+  accessibility: 'accessibility',
+}
+
+/** Where MDN keeps its pages of CSS: a row one of them holds names a CSS property, selector, at-rule or value. */
+const CSS_PAGES = 'https://developer.mozilla.org/en-US/docs/Web/CSS/'
 
 /** Words a reader sees: never empty, never only spaces. */
 const TEXT = z.string().trim().min(1)
@@ -151,23 +178,39 @@ export function parseInventory(text: string): Inventory {
   return parsed.data
 }
 
+/** The inventory last read from each file, with the time the file last changed: every page of a build reads one. */
+const inventoriesRead = new Map<
+  string,
+  { readonly changedAt: number; readonly inventory: Inventory }
+>()
+
 /**
- * Reads the inventory file of a project.
+ * Reads the inventory file of a project, once for as long as the file does not change: each entry page of a build
+ * shows the design systems' names, which the inventory holds, and reading the file for each page would parse it
+ * hundreds of times.
  *
- * It is the one reader of the file: the tests that count the inventory call it, and so will whatever picks the
- * names an entry is written for.
+ * It is the one reader of the file: the system pages, the entry pages and the tests that count the inventory call it.
  *
  * @param projectRoot - The project's folder; the working directory unless given.
- * @returns The inventory.
+ * @returns The inventory; the same object while the file has not changed since it was last read.
  * @throws When the file is missing or wrong ({@link parseInventory}).
  *
  * @example
  * ```ts
- * readInventory().rows.length // => 2341
+ * readInventory().rows.length // => 3030
  * ```
  */
 export function readInventory(projectRoot: string = process.cwd()): Inventory {
-  return parseInventory(readFileSync(join(projectRoot, INVENTORY_FILE), 'utf8'))
+  const file = join(projectRoot, INVENTORY_FILE)
+  const changedAt = statSync(file).mtimeMs
+  const known = inventoriesRead.get(file)
+  // A file not changed since it was read gives the inventory read then
+  if (known?.changedAt === changedAt) {
+    return known.inventory
+  }
+  const inventory = parseInventory(readFileSync(file, 'utf8'))
+  inventoriesRead.set(file, { changedAt, inventory })
+  return inventory
 }
 
 /**
@@ -206,7 +249,7 @@ export function namesOf(row: InventoryRow): string[] {
  * Writes a name the way the inventory compares names: lowercase, with every character that is no letter and no digit
  * taken out, so that "Box shadow", "box-shadow" and "Box-Shadow()" are one name.
  *
- * {@link destinationsOf} and the tests that look for a name twice call it.
+ * {@link destinationOf} and the tests that look for a name twice call it.
  *
  * @param name - A name as a source, a row or an entry writes it.
  * @returns The name to compare by.
@@ -258,7 +301,7 @@ function writingOf(name: string): NameWriting {
  * all-caps acronym (such as `CART`) from an ordinary word (such as `Cart`), and code (such as `<em>`) from a word
  * (such as `Em`).
  *
- * {@link destinationsOf} and system row matching use this rule.
+ * {@link destinationOf} and system row matching use this rule.
  *
  * @param candidate - One name (for example a row's spelling).
  * @param target - Another name (for example an entry's title or a system's part name).
@@ -279,25 +322,23 @@ export function namesMatch(candidate: string, target: string): boolean {
 }
 
 /**
- * Resolves a list of names to deduplicated live entries in catalog order using a caller-selected index bucket per name.
+ * Finds the live entries that carry any of some names (title, other name or kind), each once, in catalog order: a name
+ * matches a name written the same way only ({@link namesMatch}).
  *
- * {@link destinationsOf} and {@link entriesCalled} share this lookup so ordering and deduplication stay in one place.
+ * {@link destinationOf}, {@link entryCalled} and {@link entriesCalled} read their candidates from it.
  *
  * @param index - The catalog's folded name index.
- * @param names - Names to resolve.
- * @param bucketFor - Chooses which folded map to query for a given raw name.
+ * @param names - Names to look for.
  * @returns The matching entries, each once, in catalog order.
  */
-function lookupEntries(
-  index: NameIndex,
-  names: readonly string[],
-  bucketFor: (name: string) => ReadonlyMap<string, readonly number[]>,
-): Entry[] {
+function entriesCarrying(index: NameIndex, names: readonly string[]): Entry[] {
   const positions = new Set<number>()
   // Collect matching catalog positions for each requested name
   for (const name of names) {
-    // Record every entry position indexed under this folded name
-    for (const position of bucketFor(name).get(foldName(name)) ?? []) {
+    // Record every entry position indexed under this folded name, written this way
+    for (const position of index.positionsByWriting[writingOf(name)].get(
+      foldName(name),
+    ) ?? []) {
       positions.add(position)
     }
   }
@@ -308,40 +349,162 @@ function lookupEntries(
 }
 
 /**
- * Finds where a row leads in the site: the live entries whose title or other name matches a name of the row, folding
- * letter case, spaces and punctuation while requiring an all-caps acronym (such as `CART`) to match only an all-caps
- * name and a name written as code (such as `<em>`) only code ({@link namesMatch}).
+ * Lists every name an entry goes by: its title, its other names and its kinds.
  *
- * The destination is never stored: it is read from the catalog each time, so that a new entry takes its rows in the
- * moment it is written.
- *
- * @param catalog - The catalog.
- * @param row - A row of the inventory.
- * @returns The entries, each once, by title; none while the site has no entry for the name.
- *
- * @example
- * ```ts
- * destinationsOf(catalog, row).map((entry) => entry.id) // => ['drawer']
- * ```
+ * @param entry - A live entry.
+ * @returns The names as the entry's file writes them.
  */
-export function destinationsOf(catalog: Catalog, row: InventoryRow): Entry[] {
-  const index = nameIndexOf(catalog)
-  return lookupEntries(
-    index,
-    namesOf(row),
-    (name) => index.positionsByWriting[writingOf(name)],
-  )
+function entryNamesOf(entry: Entry): string[] {
+  return [entry.title, ...entry.otherNames, ...(entry.kinds ?? [])]
 }
 
 /**
- * Finds the live entries that go by any of some names: those whose title or other name is one of them, however the
- * two write the letter case, the spaces and the punctuation.
+ * Tells whether a page of MDN's CSS reference holds a row: the row then names a CSS property, a selector, an at-rule
+ * or a value, which is written like a word ("white-space", "rule") and names a property of a thing, never a part.
  *
- * A system's page calls it for the names the system gives its parts.
+ * @param row - A row of the inventory.
+ * @returns Whether one of the row's pages is a CSS page of MDN.
+ */
+function isCssName(row: InventoryRow): boolean {
+  return row.sources.some((mention) => mention.url.startsWith(CSS_PAGES))
+}
+
+/**
+ * Finds where a row leads in the site: the one live entry of the thing the row names, or none while the site has no
+ * entry for it. A row is one thing and an entry is one thing, so a row never leads to two entries.
+ *
+ * Three steps, each read from the catalog and the row alone, so that a new entry takes its rows in the moment it is
+ * written and no destination is stored:
+ *
+ * 1. The entries that carry a name of the row (title, other name or kind), however the two write the letter case, the
+ *    spaces and the punctuation, an all-caps acronym (`CART`) matching only an all-caps name and code (`<em>`) only
+ *    code ({@link namesMatch}).
+ * 2. A row that names a CSS property keeps only the entries of its own kind (its category's area) and those that write
+ *    one of its names exactly as the row does: "white-space" (how text wraps) never leads to Whitespace (the empty
+ *    space of a layout), "text-box" to Text input or "rule" to Rule, while "box-shadow" leads to Box shadow and
+ *    "mix-blend-mode" to Blend mode, which writes that name (#738).
+ * 3. Of several entries, the one that the row's own name names: its title first, then another name of it, then the
+ *    entry whose title is one of the row's other spellings. Row "Divider", which spells itself "horizontal rule", leads
+ *    to Divider and not to Rule, which goes by that name too (#809). Where two entries stand even then, the names
+ *    cannot tell the thing, and the row leads to none.
+ *
+ * The design systems' names and the inventory's tests call it.
+ *
+ * @param catalog - The catalog.
+ * @param row - A row of the inventory.
+ * @returns The entry; none while the site has no entry for the thing.
+ *
+ * @example
+ * ```ts
+ * destinationOf(catalog, dividerRow)?.id // => 'divider'
+ * ```
+ */
+export function destinationOf(
+  catalog: Catalog,
+  row: InventoryRow,
+): Entry | undefined {
+  const index = nameIndexOf(catalog)
+  const names = namesOf(row)
+  const named = entriesCarrying(index, names)
+  // A CSS name leads only to a thing of its kind, or to an entry that writes the name as the row does
+  const candidates = isCssName(row)
+    ? named.filter(
+        (entry) =>
+          entry.area === AREA_OF_CATEGORY[row.category] ||
+          entryNamesOf(entry).some((name) => names.includes(name)),
+      )
+    : named
+  return theOneNamed(candidates, row.name, names)
+}
+
+/**
+ * Lists every live entry that a row's names name, by their spelling alone: the entries {@link destinationOf} chooses
+ * from, before the kind of a CSS name and the row's own name pick one. It is {@link entriesCalled} of the row's names.
+ *
+ * The copy check of NameThatUI's pages (`lib/namethatui-runs.ts`) calls it, so that an entry stays held to every page
+ * whose names it carries; issue #829 moves that caller to {@link entriesCalled} and removes this function.
+ *
+ * @param catalog - The catalog.
+ * @param row - A row of the inventory.
+ * @returns The entries, each once, in the catalog's order; none while no entry carries a name of the row.
+ *
+ * @example
+ * ```ts
+ * destinationsOf(catalog, dividerRow).map((entry) => entry.id) // => ['divider', 'rule']
+ * ```
+ */
+export function destinationsOf(catalog: Catalog, row: InventoryRow): Entry[] {
+  return entriesCalled(catalog, namesOf(row))
+}
+
+/**
+ * Picks the one entry that some names name, of the entries that carry one of them: the entry whose title is the own
+ * name, then the entry that goes by the own name, then the entry whose title is one of the other names. The first of
+ * these that holds an entry decides, and it decides only when it holds one: two entries there are two things the
+ * names cannot tell apart.
+ *
+ * {@link destinationOf} calls it for a row, and {@link entryCalled} for a name alone.
+ *
+ * @param candidates - The entries that carry one of the names.
+ * @param ownName - The name the thing goes by first: a row's own name, or the name asked for.
+ * @param names - Every name of the thing, the own name among them.
+ * @returns The entry; none when no entry or more than one stands.
+ */
+function theOneNamed(
+  candidates: readonly Entry[],
+  ownName: string,
+  names: readonly string[],
+): Entry | undefined {
+  const tiers: readonly ((entry: Entry) => boolean)[] = [
+    (entry) => namesMatch(ownName, entry.title),
+    (entry) => entryNamesOf(entry).some((name) => namesMatch(ownName, name)),
+    (entry) => names.some((name) => namesMatch(name, entry.title)),
+    () => true,
+  ]
+  // The first tier that holds an entry decides
+  for (const holds of tiers) {
+    const held = candidates.filter(holds)
+    // A tier with no entry passes the choice on, and one with two entries leaves the thing unknown
+    if (held.length > 0) {
+      return held.length === 1 ? held[0] : undefined
+    }
+  }
+  return undefined
+}
+
+/**
+ * Finds the one live entry that goes by a name: the entry whose title is the name, else the one entry that has it as
+ * another name or a kind, however the two write the letter case, the spaces and the punctuation, an all-caps acronym
+ * matching only an all-caps name and code only code ({@link namesMatch}).
+ *
+ * A design system's page calls it for a name that the system's file gives one of its parts.
+ *
+ * @param catalog - The catalog.
+ * @param name - The name to look for.
+ * @returns The entry; none while no entry, or more than one entry that does not have it as its title, goes by it.
+ *
+ * @example
+ * ```ts
+ * entryCalled(catalog, 'Side panel')?.id // => 'drawer'
+ * ```
+ */
+export function entryCalled(catalog: Catalog, name: string): Entry | undefined {
+  const index = nameIndexOf(catalog)
+  const candidates = entriesCarrying(index, [name])
+  return theOneNamed(candidates, name, [name])
+}
+
+/**
+ * Finds the live entries that a row's names, or any names, name: every entry whose title, other name or kind is one of
+ * them, however the two write the letter case, the spaces and the punctuation, written the same way
+ * ({@link namesMatch}). Several entries can carry one spelling ("Text field" names the input and is a spelling of
+ * the row Form Field); where a row leads is the one entry of {@link destinationOf}.
+ *
+ * The inventory's tests call it to hold that every live entry has a name the sources hold.
  *
  * @param catalog - The catalog.
  * @param names - The names to look for.
- * @returns The entries, each once, by title; none while the site has no entry for any of the names.
+ * @returns The entries, each once, in the catalog's order; none while no entry goes by any of the names.
  *
  * @example
  * ```ts
@@ -352,14 +515,12 @@ export function entriesCalled(
   catalog: Catalog,
   names: readonly string[],
 ): Entry[] {
-  const index = nameIndexOf(catalog)
-  return lookupEntries(index, names, () => index.positionsByName)
+  return entriesCarrying(nameIndexOf(catalog), names)
 }
 
-/** What {@link nameIndexOf} keeps of a catalog: its live entries, and where each folded name stands, for all names and for each way a name is written. */
+/** What {@link nameIndexOf} keeps of a catalog: its live entries, and where each folded name stands for each way a name is written. */
 interface NameIndex {
   readonly entries: readonly Entry[]
-  readonly positionsByName: ReadonlyMap<string, readonly number[]>
   readonly positionsByWriting: Readonly<
     Record<NameWriting, ReadonlyMap<string, readonly number[]>>
   >
@@ -387,12 +548,12 @@ function addPosition(
  * Folds the title, the other names and the kinds of a catalog's live entries once, and keeps where each folded name
  * stands: a kind points to its entry as an other name does ("Kebab menu" to The three dots, as in the A to Z index).
  *
- * {@link entriesCalled} and {@link destinationsOf} call it. Folding every entry's names for each of the inventory's
+ * {@link entriesCarrying} reads it. Folding every entry's names for each of the inventory's
  * rows cost the product of the two (2342 rows by 389 entries, 2.5 s in CI), and the entries and the rows only grow. A
  * catalog is read once and never changed, so its index is kept for as long as the catalog lives.
  *
  * @param catalog - The catalog.
- * @returns The live entries, and folded lookup tables for all names and for the names written each way.
+ * @returns The live entries, and a folded lookup table for the names written each way.
  */
 function nameIndexOf(catalog: Catalog): NameIndex {
   const known = nameIndexes.get(catalog)
@@ -401,7 +562,6 @@ function nameIndexOf(catalog: Catalog): NameIndex {
     return known
   }
   const entries = shownEntries(catalog)
-  const positionsByName = new Map<string, number[]>()
   const positionsByWriting: Record<NameWriting, Map<string, number[]>> = {
     acronym: new Map(),
     code: new Map(),
@@ -409,12 +569,8 @@ function nameIndexOf(catalog: Catalog): NameIndex {
   }
   // Every entry is folded once, whatever the number of rows
   for (const [position, entry] of entries.entries()) {
-    const rawNames = [entry.title, ...entry.otherNames, ...(entry.kinds ?? [])]
-    // Each entry is listed once under each folded name for general lookup
-    for (const key of new Set(rawNames.map(foldName))) {
-      addPosition(positionsByName, key, position)
-    }
-    // For row-to-entry matching, names written one way stay apart from names written another way
+    const rawNames = entryNamesOf(entry)
+    // Names written one way stay apart from names written another way
     for (const writing of NAME_WRITINGS) {
       const folded = rawNames
         .filter((name) => writingOf(name) === writing)
@@ -425,11 +581,7 @@ function nameIndexOf(catalog: Catalog): NameIndex {
       }
     }
   }
-  const index = {
-    entries,
-    positionsByName,
-    positionsByWriting,
-  }
+  const index = { entries, positionsByWriting }
   nameIndexes.set(catalog, index)
   return index
 }

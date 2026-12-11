@@ -215,6 +215,39 @@ test('lists no pointer for an other name that is only the entry’s title in its
   expect(names).toEqual(['Drawer', 'side panel'])
 })
 
+test('lists one pointer for two spellings of one other name, so Textbox never stands beside Text box nor Landmark beside Landmarks (#810)', () => {
+  // Arrange
+  const catalog = buildCatalog({
+    contentFiles: [
+      ...INDEX_FILES,
+      entryFile('text-input', 'Text input', 'components', [
+        'Text field',
+        'Text box',
+        'Textbox',
+      ]),
+      entryFile('landmark-regions', 'Landmark regions', 'layout', [
+        'Landmarks',
+        'Landmark',
+      ]),
+    ],
+    variantFiles: [],
+  })
+
+  // Act
+  const names = aToZView(catalog)
+    .groups.flatMap((group) => group.rows)
+    .map((row) => row.name)
+
+  // Assert
+  expect(names).toEqual([
+    'Landmark regions',
+    'Landmarks',
+    'Text box',
+    'Text field',
+    'Text input',
+  ])
+})
+
 test('lists each kind of an entry under its own letter as a pointer to the entry, so a reader who knows only "Push drawer" finds Drawer', () => {
   // Arrange
   const catalog = buildCatalog({

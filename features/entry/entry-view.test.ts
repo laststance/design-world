@@ -1,9 +1,10 @@
 import { expect, test } from 'vitest'
 
-import { buildCatalog } from '../../lib/catalog.ts'
+import { buildCatalog, loadCatalog, shownEntries } from '../../lib/catalog.ts'
 import type { ContentFile, VariantFile } from '../../lib/catalog.ts'
+import { deriveSearchKeywords } from '../../lib/search-keywords.ts'
 
-import { entryPageView } from './entry-view.ts'
+import { entryNameFacts, entryPageView } from './entry-view.ts'
 
 /** What Drawer is used for, as its file writes it. */
 const DRAWER_USED_FOR =
@@ -171,7 +172,7 @@ test('shows the other names as plain text under "Also called"', () => {
   })
 
   // Act
-  const view = entryPageView(catalog, '/atlas/components/drawer', null)
+  const view = entryPageView(catalog, '/atlas/components/drawer', null, [])
 
   // Assert
   expect(view.nameFacts).toEqual([
@@ -187,7 +188,7 @@ test('has no "Also called" text for an entry without other names', () => {
   })
 
   // Act
-  const view = entryPageView(catalog, '/atlas/components/modal', null)
+  const view = entryPageView(catalog, '/atlas/components/modal', null, [])
 
   // Assert
   expect(view.nameFacts).toEqual([])
@@ -220,7 +221,7 @@ test('shows the kinds the sources name under "Kinds" and not under "Also called"
   })
 
   // Act
-  const view = entryPageView(catalog, '/atlas/components/drawer', null)
+  const view = entryPageView(catalog, '/atlas/components/drawer', null, [])
 
   // Assert
   expect(view.nameFacts).toEqual([
@@ -256,12 +257,73 @@ test('leaves out of "Also called" an other name that is only the title in its pl
   })
 
   // Act
-  const view = entryPageView(catalog, '/atlas/components/drawer', null)
+  const view = entryPageView(catalog, '/atlas/components/drawer', null, [])
 
   // Assert
   expect(view.nameFacts).toEqual([
     { label: 'Also called', names: ['side panel'] },
   ])
+})
+
+test('shows two spellings of one other name as one name under "Also called", the first the file writes, so the page never says Text box and Textbox (#810)', () => {
+  // Arrange
+  const otherNames = [
+    'Text box',
+    'side panel',
+    'Textbox',
+    'Landmarks',
+    'Landmark',
+    'Side-panel',
+  ]
+  const drawerWithTwoSpellings: ContentFile = {
+    ...DRAWER_FILE,
+    frontmatter: {
+      ...DRAWER_FILE.frontmatter,
+      otherNames,
+      search: {
+        keywords: deriveSearchKeywords(
+          otherNames,
+          ['panel that slides in from the right', 'slides in from the right'],
+          ['画面に出る部品', '名前を知らない部品'],
+        ),
+      },
+    },
+  }
+  const catalog = buildCatalog({
+    contentFiles: [...INDEX_FILES, drawerWithTwoSpellings, MODAL_FILE],
+    variantFiles: VARIANT_FILES,
+  })
+
+  // Act
+  const view = entryPageView(catalog, '/atlas/components/drawer', null, [])
+
+  // Assert
+  expect(view.nameFacts).toEqual([
+    { label: 'Also called', names: ['Text box', 'side panel', 'Landmarks'] },
+  ])
+})
+
+test('no live entry shows two spellings of one name under "Also called", nor a spelling of its title: Text input, Select, Avatar group and Landmark regions each show one (#810)', () => {
+  // Arrange
+  const catalog = loadCatalog()
+  /** One name written without its letter case, spaces, hyphens, underscores or a plural s. */
+  const spellingOf = (name: string): string =>
+    name
+      .toLowerCase()
+      .replaceAll(/[\s_-]+/gu, '')
+      .replace(/(?<=[a-z])(?<!s)s$/u, '')
+
+  // Act
+  const entriesWithTwoSpellings = shownEntries(catalog).flatMap((entry) => {
+    const shown = entryNameFacts(entry).find(
+      (fact) => fact.label === 'Also called',
+    )
+    const spellings = [entry.title, ...(shown?.names ?? [])].map(spellingOf)
+    return new Set(spellings).size < spellings.length ? [entry.id] : []
+  })
+
+  // Assert
+  expect(entriesWithTwoSpellings).toEqual([])
 })
 
 test('names each near entry with its difference and a link to its page', () => {
@@ -272,7 +334,7 @@ test('names each near entry with its difference and a link to its page', () => {
   })
 
   // Act
-  const view = entryPageView(catalog, '/atlas/components/drawer', null)
+  const view = entryPageView(catalog, '/atlas/components/drawer', null, [])
 
   // Assert
   expect(view.nearEntries).toEqual([
@@ -292,7 +354,7 @@ test('lists the variants the review build publishes in the Variants section, eac
   })
 
   // Act
-  const view = entryPageView(catalog, '/atlas/components/drawer', null)
+  const view = entryPageView(catalog, '/atlas/components/drawer', null, [])
 
   // Assert
   expect([
@@ -315,7 +377,7 @@ test("names the page's title as the entry's row on its area's index names it", (
   })
 
   // Act
-  const view = entryPageView(catalog, '/atlas/components/drawer', null)
+  const view = entryPageView(catalog, '/atlas/components/drawer', null, [])
 
   // Assert
   expect(view.sharedTitleStyles).toBe(
@@ -331,7 +393,7 @@ test('puts the variants the review build publishes on the stage of the first scr
   })
 
   // Act
-  const view = entryPageView(catalog, '/atlas/components/drawer', null)
+  const view = entryPageView(catalog, '/atlas/components/drawer', null, [])
 
   // Assert
   expect([
@@ -348,7 +410,7 @@ test('gives the sources to read as a section with its count, and leaves See out 
   })
 
   // Act
-  const view = entryPageView(catalog, '/atlas/components/drawer', null)
+  const view = entryPageView(catalog, '/atlas/components/drawer', null, [])
 
   // Assert
   expect(
@@ -374,7 +436,7 @@ test('leaves Read out when it is empty and keeps See', () => {
   })
 
   // Act
-  const view = entryPageView(catalog, '/atlas/components/modal', null)
+  const view = entryPageView(catalog, '/atlas/components/modal', null, [])
 
   // Assert
   expect(
@@ -394,6 +456,7 @@ test('reports a problem with the full address of the page once the site has one'
     catalog,
     '/atlas/components/drawer',
     'https://design-world.example',
+    [],
   )
 
   // Assert
@@ -410,7 +473,7 @@ test('refuses to render an entry on a page that is no entry', () => {
   })
 
   // Act
-  const render = () => entryPageView(catalog, '/atlas', null)
+  const render = () => entryPageView(catalog, '/atlas', null, [])
 
   // Assert
   expect(render).toThrow(

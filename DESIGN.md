@@ -1158,7 +1158,10 @@ picture alone, so that picture stands on a plate of its own.
 An entry page uses Blume's `wide` mode (sidebar and title, no contents column). From the top: the entry's name (the
 documentation title step), its one-sentence definition (17px, white, at the measure), then the first screen (below),
 which holds what the entry is used for and its checks. Under the first screen, in one block: "Also called" with the
-other names as plain text (each name one unit: a line breaks between names, and inside one only when the name is wider than the column), "Kinds" with the kinds or values its sources name, set the same way ("The site's words", a name leads to one thing), "Not the same as" with
+other names as plain text (each name one unit: a line breaks between names, and inside one only when the name is wider than the column), "Kinds" with the kinds or values its sources name, set the same way ("The site's words", a name leads to one thing), "In design systems" with
+what each design system the site introduces calls the thing, each name a row (the name, which leads with the arrow of an outside link to that system's
+own page for the thing, and the system's name in the second grey; the whole row is the target, as in "Not the same
+as"), "Not the same as" with
 one to three near entries, each a row (its title, which leads to the entry, and its difference in a few words; the
 whole row is the target), and the page's actions at the right ("Copy page", a dark grey pill, and a "Report a
 problem" link). The facts stand under the first screen because their length is not bounded (up to five names and
@@ -2952,6 +2955,20 @@ one entry in every place: an other name or a kind that two entries hold fails th
 and of Tag, "Text field" of Form field and of Text input), and so does a kind that is another entry's title
 (`DW1211`). Where two entries' sources both use a name, it stays with the entry whose sources call the thing by it.
 `lib/catalog.test.ts`, `features/entry/entry-view.test.ts` and `features/indexes/a-to-z.test.ts` hold the rule.
+Two spellings of one other name (a space, a hyphen, a plural or a letter's case: "Text box" and "Textbox", "Landmarks"
+and "Landmark") show as one name, the first the file writes, on the page, in its copy and as one pointer of the A to Z
+index, by the fold a spelling of the title gets, and both stay search keywords (#810, `alsoCalled`):
+`features/entry/entry-view.test.ts` fails on a live entry that shows two. A design system's name leads to one entry
+as well, the entry of the thing the system's own page shows (#809), on the system's page and under "In design systems"
+alike. A row of the inventory leads to the one entry its own name names (`destinationOf` of `lib/inventory.ts`: the
+entry whose title is the row's name, then the one that goes by it, never two); a row that names a CSS property leads
+only to a thing of its kind or to an entry that writes the property's name (#738: "white-space" never leads to
+Whitespace, nor "rule" to Rule); and a system's page whose name its row's spelling joins to another thing is read and
+recorded in `features/system/system-page-readings.ts`, with the entry of what the page shows, or none (Material
+Design's "Navigation bar" is Bottom navigation, Primer's "Label" is Tag, Primer's "PageHeader" has no entry). A name with
+no entry stands on the system's page without a link, with what its page shows. `features/system/system-page-readings.test.ts`
+fails on a name that stands under two entries of a system's page and on a reviewed name that leads elsewhere, and
+`lib/inventory.test.ts` on a row that leads to two entries or a CSS name that leads to another kind of thing.
 A Japanese name (`namesJa`) cites a page about the interface thing whose title, a heading, its lead or a row of its
 glossary holds the name (`CLAUDE.md`, "Content and builds"), written as that page writes it ("マウスポインタ", "オルファン"):
 never a page about another thing that shares the word (原色 for a design system's primary colour, ライトボックス for a

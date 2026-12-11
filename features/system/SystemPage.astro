@@ -188,12 +188,23 @@ const { system } = view
           {view.atlasNames.map((name) => (
             <li>
               <a href={name.address}>{name.entryTitle}</a>
-              <p>
-                {system.title} calls it "{name.calledBy}".
-              </p>
+              <p>{name.line}</p>
             </li>
           ))}
         </ul>
+        {view.namesWithNoEntry.length > 0 && (
+          <>
+            <h3 class="system-library-head">No entry in the Atlas</h3>
+            <ul class="system-atlas" data-system-no-entry>
+              {view.namesWithNoEntry.map((name) => (
+                <li>
+                  <span class="system-atlas-name">{name.name}</span>
+                  <p>{name.line}</p>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
       </EntrySection>
     )}
 

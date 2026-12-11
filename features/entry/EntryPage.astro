@@ -2,7 +2,8 @@
 /**
  * The body of every entry page, rendered from the entry's frontmatter and the catalog: under Blume's title and
  * definition, the first screen ({@link EntryFirstScreen}: the stage, what the entry is used for and its checks), then
- * the facts under it (the other names and the kinds as plain text, the near entries it is not the same as, each a row) with the
+ * the facts under it (the other names and the kinds as plain text, what each design system calls it and the near entries
+ * it is not the same as, each a row) with the
  * page's actions ("Copy page", "Report a problem"), then the Variants ({@link EntryVariants}), Read and See. The facts
  * stand under the first screen because their length is not bounded, and the stage must start high on a phone.
  * An entry whose variants a decision compares has its Decisions ({@link EntryDecisions}) between the Variants and Read.
@@ -25,6 +26,7 @@
  */
 import { blumeData } from '../../lib/blume-data.ts'
 import { loadCatalog } from '../../lib/catalog.ts'
+import { readInventory } from '../../lib/inventory.ts'
 import PageActionsRow from '../page-actions/PageActionsRow.astro'
 import EntryDecisions from './EntryDecisions.astro'
 import EntryFirstScreen from './EntryFirstScreen.astro'
@@ -38,6 +40,7 @@ const view = entryPageView(
   loadCatalog(),
   Astro.url.pathname,
   blumeData.config.site,
+  readInventory().rows,
 )
 const { entry } = view
 ---
@@ -64,6 +67,24 @@ const { entry } = view
           </dd>
         </div>
       ))}
+      {view.systemNames.length > 0 && (
+        <div class="entry-fact" data-entry-system-names>
+          <dt>In design systems</dt>
+          <dd>
+            <ul class="entry-systems">
+              {view.systemNames.map(({ name, url, systemTitle }) => (
+                <li>
+                  <span class="entry-system">{systemTitle}</span>{' '}
+                  <a href={url}>
+                    {name}
+                    <span aria-hidden="true">&nbsp;↗</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </dd>
+        </div>
+      )}
       {view.nearEntries.length > 0 && (
         <div class="entry-fact">
           <dt>Not the same as</dt>

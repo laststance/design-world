@@ -29,9 +29,9 @@ test('from the page, Tab passes the stage in one stop: from the bar\'s last tool
   await pressTab(page)
 
   // Assert
-  await expect(
-    page.locator('.entry-near').getByRole('link', { name: 'Modal' }),
-  ).toBeFocused()
+  // The first link of the facts is Drawer's first name in a design system, under "In design systems"
+  await expect(page.locator('.entry-facts a').first()).toBeFocused()
+  await expect(page.locator('.entry-systems a').first()).toBeFocused()
   await expect(page.locator('iframe.stage-frame')).toHaveAttribute('inert', '')
 })
 

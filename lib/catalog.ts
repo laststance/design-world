@@ -1473,28 +1473,39 @@ function spellingForms(name: string): string[] {
 
 /**
  * Gives the other names a page shows under "Also called": the entry's other names without those that are only its title
- * written another way (its plural, other spaces or hyphens, other letters: "Menus" of Menu, "Tool tip" of Tooltip),
- * which say nothing new to a reader and stay search keywords alone (issue #534).
+ * written another way (its plural, other spaces or hyphens, other letters: "Menus" of Menu, "Tool tip" of Tooltip), and
+ * without those that are only an other name shown before them written another way ("Textbox" after "Text box",
+ * "Dropdown list" after "Drop-down list", "Landmark" after "Landmarks"). Neither says anything new to a reader, so both
+ * stay search keywords alone (issues #534 and #810).
  *
  * The entry page ({@link entryPageView}), its Markdown copy, which the search shows in its preview, and the A to Z index
  * call it.
  *
  * @param entry - The entry, or its title and other names.
- * @returns The other names to show, in the file's order; none where every other name is a spelling of the title.
+ * @returns The other names to show, in the file's order, each the first of its spellings; none where every other name
+ * is a spelling of the title.
  *
  * @example
  * ```ts
- * alsoCalled({ title: 'Tooltip', otherNames: ['Tool tip', 'Infotip'] }) // => ['Infotip']
+ * alsoCalled({ title: 'Text input', otherNames: ['Text field', 'Text box', 'Textbox'] }) // => ['Text field', 'Text box']
  * ```
  */
 export function alsoCalled(
   entry: Pick<Entry, 'title' | 'otherNames'>,
 ): string[] {
-  const titleForms = new Set(spellingForms(entry.title))
-  return entry.otherNames.filter(
-    (otherName) =>
-      !spellingForms(otherName).some((form) => titleForms.has(form)),
-  )
+  const shownForms = new Set(spellingForms(entry.title))
+  return entry.otherNames.filter((otherName) => {
+    const forms = spellingForms(otherName)
+    // A spelling of the title or of a name shown before it says nothing new
+    if (forms.some((form) => shownForms.has(form))) {
+      return false
+    }
+    // The name is shown, and its spellings are known from here on
+    for (const form of forms) {
+      shownForms.add(form)
+    }
+    return true
+  })
 }
 
 /** A name of an entry besides its title, with the place it stands in the entry's file. */
