@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import type { Locator } from '@playwright/test'
 
 import { decisionStates } from './content-state.ts'
-import { coloursIn, paintedRegionOf } from './painted-picture.ts'
+import { paintedLinesOf } from './painted-picture.ts'
 
 /** Every decision as its file describes it: the index lists each one. */
 const DECISIONS = decisionStates()
@@ -223,9 +223,11 @@ for (const width of [390, 768, 1280] as const) {
 
         // Act
         await lit.light(row)
-        // The picture is a region of the window in whole CSS px, two past the row's box, read at the screen's own pixels:
-        // a picture of the row alone is cut at its box and scaled to CSS px, which in WebKit leaves out or blends the
-        // ring's foot of a row that ends part way down a CSS px, though the page paints it whole
+        // The picture is a band of the window in whole CSS px, from four above the row's foot to two past its box, read at
+        // the screen's own pixels: a picture of the row alone is cut at its box and scaled to CSS px, which in WebKit
+        // leaves out or blends the ring's foot of a row that ends part way down a CSS px, though the page paints it
+        // whole. Only the band round the foot is read, and only each line's colours come back: the whole row read back
+        // pixel by pixel took 27.7 s at 1280 px on an iPhone's screen of three pixels to a CSS px (#792)
         const rowBox = await row.boundingBox()
         // A row that is not laid out has no picture to read
         if (rowBox === null) {
@@ -234,22 +236,14 @@ for (const width of [390, 768, 1280] as const) {
         // The row's columns, kept inside its box so that no pixel of the page beside it is read
         const left = Math.ceil(rowBox.x)
         const right = Math.floor(rowBox.x + rowBox.width)
-        const top = Math.floor(rowBox.y)
+        const top = Math.floor(rowBox.y + rowBox.height) - 4
         const bottom = Math.ceil(rowBox.y + rowBox.height) + 2
-        const picture = await paintedRegionOf(page, {
+        const lines = await paintedLinesOf(page, {
           x: left,
           y: top,
           width: right - left,
           height: bottom - top,
         })
-        const lines = Array.from({ length: picture.height }, (_, line) =>
-          coloursIn(picture, {
-            left: 0,
-            top: line,
-            right: picture.width,
-            bottom: line + 1,
-          }),
-        )
         // The foot is the lowest line the row paints: the lines under it are the page's black under the row
         const foot =
           lines.findLast((line) =>
@@ -258,9 +252,7 @@ for (const width of [390, 768, 1280] as const) {
 
         // Assert
         // One colour along the whole foot: the ring's, which its sides show too
-        expect([...new Set(foot.map((colour) => colour.join(',')))]).toEqual([
-          '58,58,58',
-        ])
+        expect(foot.map((colour) => colour.join(','))).toEqual(['58,58,58'])
       },
     )
   }
