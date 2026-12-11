@@ -5,6 +5,7 @@ import type { ReactElement } from 'react'
 import { AppScreen } from '../shared/AppScreen.tsx'
 import { ChevronDownIcon } from '../shared/popup-icons.tsx'
 import { RadioRow } from '../shared/RadioRow.tsx'
+import { holdInPlace } from '../summary-place.ts'
 
 import {
   HELP_SECTIONS,
@@ -40,7 +41,9 @@ const MODE_CHOICES: readonly {
 /**
  * Accordion: a made-up help list of four headers, each one a button in a heading that shows or hides its own panel. A
  * switch chooses whether one panel or several may stand open, and a report under the list says what each header's
- * button tells assistive technology. One header is switched off. A key under the report names the six states.
+ * button tells assistive technology. One header is switched off. A key under the report names the six states. A press
+ * on a header keeps it under the pointer while a panel above it folds (issue #657: Returns went 88px up as Delivery
+ * times closed).
  *
  * Loaded through the specimen registry by the specimen host, on the specimen page of `accordion--help-list`. The state a
  * specimen starts in makes no difference here, so it takes no props.
@@ -63,7 +66,9 @@ export default function Accordion(): ReactElement {
           <h1 className="text-xl font-semibold text-neutral-50">Accordion</h1>
           <p data-specimen-intro className="text-sm text-neutral-300">
             A stack of headings that each show or hide their own section. Press
-            a header, or Tab to it and press Enter or Space.
+            a header, or Tab to it and press Enter or Space. One at a time, the
+            header you press stays where it is: the page follows it while the
+            open section above it folds.
           </p>
         </header>
         <RadioRow
@@ -93,7 +98,13 @@ export default function Accordion(): ReactElement {
               value={section.value}
             >
               <BaseAccordion.Header className={HEADER_CLASS} render={<h2 />}>
-                <BaseAccordion.Trigger className={TRIGGER_CLASS}>
+                <BaseAccordion.Trigger
+                  className={TRIGGER_CLASS}
+                  // One at a time, the open section above folds as this one opens: the header stays under the pointer
+                  onClick={(event) => {
+                    holdInPlace(event.currentTarget)
+                  }}
+                >
                   {section.title}
                   <ChevronDownIcon className={`size-4 ${CHEVRON_CLASS}`} />
                 </BaseAccordion.Trigger>
