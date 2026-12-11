@@ -1836,10 +1836,14 @@ for (const screen of [
  * Scrolls a tree so that a row lies with the top half of its height under the foot of the two stuck names, where its
  * group's cover leaves an empty band under them, and says where the middle of that band is. Runs in the page.
  *
+ * The row is the one the window draws: the panel holds the menu's copy of the tree too, which is not drawn at 1280px,
+ * and a band worked out from that copy's empty box lay at the panel's left edge, on no row (#773: a mouse there read
+ * as a press that reached nothing in every engine, and a finger's tap on a part that takes no press sent no click).
+ *
  * @param scroller - The box that scrolls the tree.
  * @param label - The words of a row of the area that holds the page.
  * @returns The middle of the empty band under the names, in the window.
- * @throws When the tree has no such row.
+ * @throws When the tree draws no such row.
  */
 function middleOfTheBandAbove(
   scroller: Element,
@@ -1849,10 +1853,14 @@ function middleOfTheBandAbove(
     ...scroller.querySelectorAll<HTMLElement>(
       'details details a.blume-nav-link',
     ),
-  ].find((link) => (link.textContent ?? '').trim() === label)
-  // A tree without the row has no band to press
+  ].find(
+    (link) =>
+      link.getClientRects().length > 0 &&
+      (link.textContent ?? '').trim() === label,
+  )
+  // A tree that draws no such row has no band to press
   if (row === undefined) {
-    throw new Error(`The tree has no row "${label}"`)
+    throw new Error(`The tree draws no row "${label}"`)
   }
   const names = [
     ...scroller.querySelectorAll<HTMLElement>(
@@ -1927,6 +1935,19 @@ for (const screen of [
         { capture: true, once: true },
       )
     })
+    // The press lands on the page as the browser has drawn it after the scroll, where a reader sees the band: WebKit moves
+    // a cover with a scroll from the next frame on, and a press in the frame of the script's own scroll is judged by
+    // `components/tree-covers.test.ts`
+    await page.evaluate(
+      async () =>
+        new Promise<void>((resolve) => {
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              resolve()
+            })
+          })
+        }),
+    )
 
     // Act
     // A finger taps where a touch screen is the pointer, a mouse presses elsewhere
@@ -1959,6 +1980,77 @@ for (const screen of [
     ).toBeNull()
     // The pointer on the band shades no name: each keeps the panel's black ground
     expect(shades).toEqual(['rgb(0, 0, 0)', 'rgb(0, 0, 0)'])
+  })
+}
+
+// protects=the test above presses where the hidden row lies, so that it sees a page that lets the press reach it (#773:
+// in the sidebar the band was worked out from a copy of the tree that is not drawn, and the press fell on no row);
+// fails_when=with the covers taken away the press on the band reaches no row; no_claim=what the covers do, which the test
+// above reads
+for (const screen of [
+  { name: 'the sidebar at 1280px', width: 1280, height: 720, menu: false },
+  { name: 'the menu at 390px', width: 390, height: 844, menu: true },
+]) {
+  test(`in ${screen.name} a page built wrong, with no covers under the stuck names, lets a press on the band reach the hidden row "Drawer"`, async ({
+    page,
+    hasTouch,
+  }) => {
+    // Arrange
+    await page.setViewportSize({ width: screen.width, height: screen.height })
+    await page.goto('/atlas/components/data-grid')
+    await page.addStyleTag({
+      content:
+        '[data-blume-nav-tree] details[open] > summary.blume-nav-summary::after { display: none !important; }',
+    })
+    // The menu below 64rem holds the tree there
+    if (screen.menu) {
+      await page.getByRole('button', { name: 'Menu' }).click()
+    }
+    const scroller = page.locator(
+      screen.menu ? '#blume-nav-drawer [data-menu-tree]' : '#blume-nav-drawer',
+    )
+    await expect(
+      visibleTreeOf(page).locator('a[aria-current="page"]'),
+    ).toBeVisible()
+    const band = await scroller.evaluate(middleOfTheBandAbove, 'Drawer')
+    await page.evaluate(() => {
+      document.addEventListener(
+        'click',
+        (event) => {
+          const target = event.target instanceof Element ? event.target : null
+          Reflect.set(
+            window,
+            'pressedOn',
+            target?.closest('a')?.textContent.trim() ?? null,
+          )
+        },
+        { capture: true, once: true },
+      )
+    })
+    await page.evaluate(
+      async () =>
+        new Promise<void>((resolve) => {
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              resolve()
+            })
+          })
+        }),
+    )
+
+    // Act
+    // A finger taps where a touch screen is the pointer, a mouse presses elsewhere
+    if (hasTouch) {
+      await page.touchscreen.tap(band.x, band.y)
+    } else {
+      await page.mouse.click(band.x, band.y)
+    }
+    const pressedOn = await page.evaluate(() =>
+      Reflect.get(window, 'pressedOn'),
+    )
+
+    // Assert
+    expect(pressedOn).toBe('Drawer')
   })
 }
 

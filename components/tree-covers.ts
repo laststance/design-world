@@ -25,6 +25,15 @@ const FIRST_LEVEL_ROW = [
   '[data-menu-tree] > ul > li > details > summary.blume-nav-summary',
 ].join(', ')
 
+/**
+ * A row of an open group, which its group's stuck name covers while the names' foot lies across it: a link, or the name
+ * of a closed group inside it.
+ */
+const GROUP_ROW = [
+  '[data-blume-nav-tree] details[open] a.blume-nav-link',
+  '[data-blume-nav-tree] details[open] details:not([open]) > summary.blume-nav-summary',
+].join(', ')
+
 /** The mark that names the cover a row of the first level draws over itself, in the style sheet the script writes. */
 const EDGE_MARK = 'treeEdgeCover'
 
@@ -46,6 +55,14 @@ const COVER_PAUSED = 'data-tree-cover-paused'
 
 /** The page tree's panel, the sidebar from 64rem and the menu below it, whose boxes scroll the tree. */
 const TREE_PANEL = '[data-blume-nav-drawer]'
+
+/**
+ * The entry stage's view while its frame loads the specimen page (`data-phase` of `features/entry/stage/StageView.tsx`).
+ * Firefox lays out every document of the tab, the loading frame's too, before each turn of any `ResizeObserver` of the
+ * page, and so laid the specimen page out before its style sheet had loaded (#542, #776): no observer of the page's sizes
+ * runs meanwhile (`DESIGN.md`, "The stage").
+ */
+const LOADING_STAGE = '.stage-view[data-phase="loading"]'
 
 /** The properties whose transition moves a box of the tree: the menu's tree box comes down 8px as the menu opens. */
 const MOVING_PROPERTIES = new Set(['translate', 'transform'])
@@ -399,29 +416,83 @@ export const TREE_COVERS_LINE = [
 ].join('\n')
 
 /**
+ * Tells whether a row of an open group lies under its group's cover: its stuck name's foot lies across the row's words
+ * or below them, as {@link cutStretchOf} has it for the keyframes. It reads where the row stands now, so that it holds in
+ * the frame of a scroll too, before the browser has drawn the cover there: WebKit moves a cover with the scroll only from
+ * the next frame on, and a press in that frame reached the hidden row (#773).
+ *
+ * @param row - A link or a closed group's name of an open group.
+ * @returns Whether the row's group's stuck name covers it.
+ */
+function isUnderItsGroupsCover(row: Element): boolean {
+  const group = (
+    row.tagName === 'SUMMARY' ? row.parentElement?.parentElement : row
+  )?.closest('details[open]')
+  const name = group?.querySelector(':scope > summary.blume-nav-summary')
+  const box = name ? scrollContainerOf(name) : null
+  // A row whose group has no name that sticks, or no box that scrolls it, is covered by nothing
+  if (!name || !box || getComputedStyle(name).position !== 'sticky') {
+    return false
+  }
+  const foot =
+    box.getBoundingClientRect().top +
+    box.clientTop +
+    Number.parseFloat(getComputedStyle(name).top) +
+    name.getBoundingClientRect().height
+  const rowBox = row.getBoundingClientRect()
+  return rowBox.top + wordsOffsetOf(row) < foot && rowBox.bottom > foot
+}
+
+/**
+ * Tells whether a row of the first level lies under its own cover: the top edge of the box that scrolls it has reached
+ * its words and not yet passed its foot.
+ *
+ * @param row - A link or a group's name of the first level.
+ * @returns Whether the row's own cover hides it.
+ */
+function isCutByItsBoxEdge(row: Element): boolean {
+  const box = scrollContainerOf(row)
+  // A row that no box scrolls has no edge to cut it
+  if (box === null) {
+    return false
+  }
+  const edge = box.getBoundingClientRect().top + box.clientTop
+  const rowBox = row.getBoundingClientRect()
+  return rowBox.top + wordsOffsetOf(row) < edge && rowBox.bottom > edge
+}
+
+/**
  * Tells whether a pointer's event lies on a cover: the band under a stuck name (the name's own part, so the name is the
- * event's target there, and the event lies below the name's box), or a row of the first level that the top edge of its
- * box cuts, which its own cover hides whole.
+ * event's target there, and the event lies below the name's box), a row of an open group that its group's cover hides
+ * ({@link isUnderItsGroupsCover}), or a row of the first level that the top edge of its box cuts, which its own cover
+ * hides whole ({@link isCutByItsBoxEdge}). A row that has the keyboard is drawn above the names and its cover.
  *
  * @param event - A pointer's event.
  * @returns Whether the event lies on a cover.
  */
 function isOnACover(event: MouseEvent): boolean {
   const target = event.target instanceof Element ? event.target : null
-  const name = target?.closest(OPEN_GROUP_NAME) ?? null
+  // A press on no element lies on no cover
+  if (target === null) {
+    return false
+  }
+  const name = target.closest(OPEN_GROUP_NAME)
   // Under a stuck name, the band below the name's box is its cover
   if (name !== null && event.clientY >= name.getBoundingClientRect().bottom) {
     return true
   }
-  const row = target?.closest(FIRST_LEVEL_ROW) ?? null
-  const box = row === null ? null : scrollContainerOf(row)
-  // Only a row of the first level that has no keyboard on it draws a cover of its own
-  if (row === null || box === null || row.matches(':focus-visible')) {
-    return false
+  const groupRow = target.closest(GROUP_ROW)
+  // A row of an open group is hidden while its group's names cut it
+  if (groupRow !== null) {
+    return (
+      !groupRow.matches(':focus-visible') && isUnderItsGroupsCover(groupRow)
+    )
   }
-  const edge = box.getBoundingClientRect().top + box.clientTop
-  const rowBox = row.getBoundingClientRect()
-  return rowBox.top + wordsOffsetOf(row) < edge && rowBox.bottom > edge
+  const row = target.closest(FIRST_LEVEL_ROW)
+  // Only a row of the first level that has no keyboard on it draws a cover of its own
+  return (
+    row !== null && !row.matches(':focus-visible') && isCutByItsBoxEdge(row)
+  )
 }
 
 /**
@@ -455,7 +526,10 @@ function pauseCoversOfNamesNotStuck(page: Document): void {
  * band a cover draws no part of the name above it, so that a press there opens and closes nothing, takes no focus, and
  * the pointer there gives the name no shade, whether the pointer moved onto the band or the tree scrolled a cover under
  * a pointer at rest. On a scroll of the tree, until the next frame, the cover of a name that the scroll took away from
- * the box's top is no cover ({@link pauseCoversOfNamesNotStuck}).
+ * the box's top is no cover ({@link pauseCoversOfNamesNotStuck}). While the entry stage's frame loads its specimen page
+ * no size is followed ({@link LOADING_STAGE} says why): a group that opens or shuts, the rows a fragment brings and a
+ * change of the window's size write the keyframes meanwhile, and the observer, given the boxes again once the frame has
+ * loaded, reports their sizes at once, so that the keyframes are written anew.
  *
  * {@link installTreeScroll} calls it once per page load.
  *
@@ -476,8 +550,27 @@ export function installTreeCovers(
     writeTreeCovers(document)
   }
   const observer = new ResizeObserver(write)
+  // While no size is followed, a change of the tree itself writes the covers anew: a group that opens or shuts, and the
+  // rows that a fragment brings into it (a mutation observer is no part of a rendering's turn, which lays out the frames)
+  const treeChanges = new MutationObserver(write)
+  /** Whether the stage's frame loads its page, while no size is followed. */
+  let isHeld = false
   const observeBoxes = (): void => {
     observer.disconnect()
+    treeChanges.disconnect()
+    isHeld = document.querySelector(LOADING_STAGE) !== null
+    // While a frame loads its page the tree's own changes are followed, and no size is
+    if (isHeld) {
+      // Each panel that holds a copy of the tree
+      for (const panel of document.querySelectorAll(TREE_PANEL)) {
+        treeChanges.observe(panel, {
+          attributeFilter: ['open'],
+          childList: true,
+          subtree: true,
+        })
+      }
+      return
+    }
     // Each list of the first level and each box that can scroll the tree
     for (const box of document.querySelectorAll(MEASURED_BOXES)) {
       observer.observe(box)
@@ -485,6 +578,14 @@ export function installTreeCovers(
   }
   observeBoxes()
   write()
+  // The stage's view says by its phase when its frame starts and ends loading, on the router's new pages too
+  const phases = new MutationObserver(() => {
+    // Only a frame that starts or ends loading changes what is followed
+    if ((document.querySelector(LOADING_STAGE) !== null) !== isHeld) {
+      observeBoxes()
+    }
+  })
+  phases.observe(document, { attributeFilter: ['data-phase'], subtree: true })
   document.addEventListener(
     AFTER_SWAP_EVENT,
     () => {
@@ -495,7 +596,19 @@ export function installTreeCovers(
   )
   signal.addEventListener('abort', () => {
     observer.disconnect()
+    treeChanges.disconnect()
+    phases.disconnect()
   })
+  browserWindow.addEventListener(
+    'resize',
+    () => {
+      // A window that changes its size changes the boxes that scroll the tree, which no observer follows meanwhile
+      if (isHeld) {
+        write()
+      }
+    },
+    { signal },
+  )
   // A face that arrives late moves the rows' words within their rows by a pixel or so, and no size with them
   document.fonts.addEventListener('loadingdone', write, { signal })
   document.addEventListener(

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import type { Locator } from '@playwright/test'
 
 import { axeResultsOf } from './axe-results.ts'
 import { pressTab } from './tab-key.ts'
@@ -13,6 +14,56 @@ const WIDTHS_PX = [390, 768, 1280]
 
 /** The height of the window; any height shows the same layout. */
 const WINDOW_HEIGHT_PX = 900
+
+/**
+ * Says whether a picture has loaded and decodes, once the page has asked for it: a lazy picture asks for its file only
+ * when it comes near the window, and Firefox calls off a `decode()` asked before that request with "Invalid image
+ * request" (#778), so the read waits for the picture's own load, or its error, and only then decodes it.
+ *
+ * @param picture - The `<img>`, brought into view.
+ * @returns Whether it loaded with a width of its own and decoded; `false` for a picture whose file is missing or broken.
+ */
+async function hasPictureLoaded(picture: Locator): Promise<boolean> {
+  return picture.evaluate(async (image) => {
+    // Only a picture has a file to load
+    if (!(image instanceof HTMLImageElement)) {
+      return false
+    }
+    // A picture still on its way ends with its load or its error; one that ended already says so by `complete`
+    if (!image.complete) {
+      await new Promise((resolve) => {
+        image.addEventListener('load', resolve, { once: true })
+        image.addEventListener('error', resolve, { once: true })
+      })
+    }
+    return image.decode().then(
+      () => image.naturalWidth > 0,
+      () => false,
+    )
+  })
+}
+
+// protects=the read of the Atlas's Systems tile sees a picture that never loads; fails_when=a tile whose picture's file
+// is missing reads as loaded, so that the test of the tile passes with no picture; no_claim=the tile's words and link
+test('the read of the Systems tile’s picture says it has not loaded when its file is missing (768px)', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 768, height: WINDOW_HEIGHT_PX })
+  await page.route('**/stills/**', async (route) => {
+    await route.fulfill({ status: 404, body: '' })
+  })
+  await page.goto('/atlas')
+  const tile = page.locator('.atlas-tile').last()
+
+  // Act
+  await tile.scrollIntoViewIfNeeded()
+  const hasLoaded = await hasPictureLoaded(tile.locator('img'))
+
+  // Assert
+  await expect(tile).toHaveAttribute('data-area-id', 'systems')
+  expect(hasLoaded).toBe(false)
+})
 
 // Each width is a set of tests of its own
 for (const width of WIDTHS_PX) {
@@ -390,13 +441,7 @@ for (const width of WIDTHS_PX) {
 
     // Act
     await tile.scrollIntoViewIfNeeded()
-    const hasLoaded = await tile
-      .locator('img')
-      .evaluate(
-        async (image) =>
-          image instanceof HTMLImageElement &&
-          (await image.decode().then(() => image.naturalWidth > 0)),
-      )
+    const hasLoaded = await hasPictureLoaded(tile.locator('img'))
 
     // Assert
     await expect(tile).toHaveAttribute('data-area-id', 'systems')

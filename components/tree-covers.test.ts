@@ -574,3 +574,149 @@ test('a scroll of the tree that leaves a name stuck at the box’s top keeps its
   // Components' name stands at 104px, 40px under the panel's top: where it sticks
   expect(areaName.hasAttribute('data-tree-cover-paused')).toBe(false)
 })
+
+/** The boxes a recording `ResizeObserver` follows, by the words that name each: what the covers measure from. */
+const followed = new Set<string>()
+
+/**
+ * A `ResizeObserver` that records what it follows instead of measuring it, which happy-dom cannot: the boxes go into
+ * {@link followed} by their tag and stay there until the observer lets them go.
+ */
+class RecordingResizeObserver {
+  /** The boxes this observer follows. */
+  private readonly own = new Set<string>()
+
+  /**
+   * Follows a box.
+   *
+   * @param box - The box to follow.
+   */
+  observe(box: Element): void {
+    const name = `${box.localName}${box.hasAttribute('data-blume-nav-drawer') ? '[data-blume-nav-drawer]' : ''}`
+    this.own.add(name)
+    followed.add(name)
+  }
+
+  /** Lets every box go. */
+  disconnect(): void {
+    // Each box this observer followed
+    for (const name of this.own) {
+      followed.delete(name)
+    }
+    this.own.clear()
+  }
+}
+
+// protects=the covers follow no box's size while the entry stage's frame loads its specimen page, since Firefox lays out
+// every document of the tab, the loading frame's too, before each turn of any ResizeObserver of the page (#542, #776);
+// fails_when=a box is followed while the stage's view is in its loading phase, or none once its frame has loaded;
+// no_claim=Firefox's warning itself, which tests/site/stage.spec.ts reads
+test('while the stage’s frame loads its specimen page the covers follow no box’s size, and follow the tree’s boxes again once it has loaded', async () => {
+  // Arrange
+  buildSidebarTree()
+  const view = document.createElement('div')
+  view.className = 'stage-view'
+  view.dataset.phase = 'idle'
+  document.body.append(view)
+  const pageObserver = window.ResizeObserver
+  Reflect.set(window, 'ResizeObserver', RecordingResizeObserver)
+  const listeners = new AbortController()
+  onTestFinished(() => {
+    listeners.abort()
+    Reflect.set(window, 'ResizeObserver', pageObserver)
+    followed.clear()
+  })
+  installTreeCovers(window, listeners.signal)
+  const atRest = [...followed]
+  const settled = async (): Promise<void> =>
+    new Promise((resolve) => {
+      setTimeout(resolve, 0)
+    })
+
+  // Act
+  view.dataset.phase = 'loading'
+  await settled()
+  const whileLoading = [...followed]
+  view.dataset.phase = 'ready'
+  await settled()
+
+  // Assert
+  expect(atRest).toEqual(['aside[data-blume-nav-drawer]', 'ul'])
+  expect(whileLoading).toEqual([])
+  expect([...followed]).toEqual(['aside[data-blume-nav-drawer]', 'ul'])
+})
+
+// protects=a press on a row that its group's stuck name covers opens nothing in the frame of a scroll too, before the
+// browser has moved the cover there (#773: WebKit draws a cover's new height from the next frame on, and a tap in the
+// menu at 390px reached the hidden row "Drawer"); fails_when=a press on a row that the names' foot cuts through its words
+// opens it or takes the focus, or a press on a row below the foot does not open it; no_claim=the cover's own drawing
+test('a press of a pointer on a row that the stuck names cut opens nothing and gives it no focus, while a row below their foot opens', () => {
+  // Arrange
+  buildSidebarTree()
+  const listeners = new AbortController()
+  onTestFinished(() => {
+    listeners.abort()
+  })
+  installTreeCovers(window, listeners.signal)
+  // Dock's words begin at 134px, above the names' foot at 144px; Drawer's at 175px, below it
+  const [dock, drawer] = [...document.querySelectorAll('a')]
+  const pressOn = (row: Element | undefined): readonly boolean[] => {
+    const pressDown = new MouseEvent('mousedown', {
+      bubbles: true,
+      cancelable: true,
+      clientY: 150,
+    })
+    const press = new MouseEvent('click', {
+      bubbles: true,
+      cancelable: true,
+      clientY: 150,
+      detail: 1,
+    })
+    row?.dispatchEvent(pressDown)
+    row?.dispatchEvent(press)
+    return [pressDown.defaultPrevented, press.defaultPrevented]
+  }
+
+  // Act
+  const onDock = pressOn(dock)
+  const onDrawer = pressOn(drawer)
+
+  // Assert
+  expect(onDock).toEqual([true, true])
+  expect(onDrawer).toEqual([false, false])
+})
+
+// protects=the covers follow the tree while the stage's frame loads and no size is followed: a press that opens a group
+// brings its rows from a fragment then (page-tree.spec.ts, "after a press opens another area"); fails_when=a row added to
+// the tree while the frame loads leaves the keyframes as they were; no_claim=the sizes the observer follows otherwise
+test('while the stage’s frame loads, a row added to the tree writes the covers’ keyframes anew', async () => {
+  // Arrange
+  buildSidebarTree()
+  const view = document.createElement('div')
+  view.className = 'stage-view'
+  view.dataset.phase = 'loading'
+  document.body.append(view)
+  const listeners = new AbortController()
+  onTestFinished(() => {
+    listeners.abort()
+  })
+  installTreeCovers(window, listeners.signal)
+  const style = document.head.querySelector('style[data-tree-covers]')
+  const before = style?.textContent
+  // A fourth row of Components arrives from a fragment, 41px under Dropdown
+  const row = document.createElement('li')
+  row.innerHTML =
+    '<a class="blume-nav-link" href="/atlas/components/drop-zone">Drop zone</a>'
+  const link = row.querySelector('a')
+  placeBox(link ?? row, { top: 247, height: 40 })
+
+  // Act
+  document.querySelector('details details ul')?.append(row)
+  await new Promise((resolve) => {
+    setTimeout(resolve, 0)
+  })
+
+  // Assert
+  expect(style?.textContent).not.toBe(before)
+  expect(style?.textContent).toContain('@keyframes tree-cover-2')
+})

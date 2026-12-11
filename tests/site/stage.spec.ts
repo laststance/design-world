@@ -1827,11 +1827,15 @@ test('requests only the visible variant still on initial load and defers hidden 
 /** What Firefox prints when a page lays a document out before its style sheets have loaded. */
 const FORCED_LAYOUT = 'Layout was forced before the page was fully loaded'
 
+/** The file of Firefox's warning when a document or a script of the site forced the layout, and not the harness. */
+const SITE_FILE = /\{file: "https?:\/\//u
+
 // protects=the stage lets its frame's specimen page load its style sheet before anything lays that page out (#542:
 // Firefox printed "Layout was forced before the page was fully loaded" for the frame on every entry page, since every
-// turn of the stage's size observers laid the loading page out); fails_when=a size observer of the entry page runs while
-// the frame loads, on arrival or after a switch of variant; no_claim=the other engines, which print no such warning, and
-// a specimen's own layout once its page has loaded
+// turn of the stage's size observers laid the loading page out; #776: the page tree's covers kept their observer running
+// on every entry page); fails_when=a size observer of the entry page runs while the frame loads, on arrival or after a
+// switch of variant; no_claim=the other engines, which print no such warning, a specimen's own layout once its page has
+// loaded, and a layout the test's harness forced
 test(
   'in Firefox the entry page loads its specimen’s frame with no layout forced before the frame’s style sheet has loaded, on arrival and after a switch of variant',
   { tag: '@firefox' },
@@ -1840,8 +1844,14 @@ test(
     await page.setViewportSize({ width: 1280, height: 720 })
     const warnings: string[] = []
     page.on('console', (message) => {
-      // Only Firefox's warning of a layout forced too early is this test's
-      if (message.text().includes(FORCED_LAYOUT)) {
+      // Only Firefox's warning of a layout the page forced too early is this test's, which names a document or a script
+      // of the site: the harness's own code names its own file (run 48688012878: the trace's copy of the markup, which
+      // reads the scroll of every element of every frame, as "debugger eval code", line 400; Playwright's agent in
+      // Firefox as "chrome://juggler/…")
+      if (
+        message.text().includes(FORCED_LAYOUT) &&
+        SITE_FILE.test(message.text())
+      ) {
         warnings.push(message.text())
       }
     })

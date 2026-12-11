@@ -310,8 +310,12 @@ test("in the entry page's stage, Escape folds the HUD card and the reader stays 
 /** The moments of a fold at which the strip under its box is read, as shares of its length: its first frame, three between and its last. */
 const FOLD_MOMENTS = [0, 0.25, 0.5, 0.75, 0.995] as const
 
-/** How long a held fold lasts, in seconds: so long that it does not move while the strip is taken. */
-const HELD_FOLD_S = 100
+/**
+ * How long a held fold lasts, in seconds: so long that it does not move while its height is read and the strip is taken,
+ * however slowly a runner draws. A fold held for 100 s still ran: on iPhone the runner drew a frame in about 140ms, and
+ * in the 0.3s from the fold's start to the read its `ease-out` had opened the comment thread 0.64 to 0.84px (#779).
+ */
+const HELD_FOLD_S = 100_000
 
 /**
  * Takes the strip of the page under a `<details>` box at one moment of an open or a close: from 2px under the box, so
@@ -329,7 +333,7 @@ const HELD_FOLD_S = 100
  * @param isOpening - Whether the moment is one of an open; else of a close.
  * @param moment - The share of the fold's length that has passed, from 0 to 1.
  * @param stripPx - The strip's height, which stops short of what stands next under the box.
- * @returns The strip as a PNG, and the box's height in whole pixels, read on the frame the strip shows.
+ * @returns The strip as a PNG, and the box's height in pixels as the browser lays it out, read on the frame the strip shows.
  */
 async function stripUnderTheBoxAt(
   page: Page,
@@ -337,7 +341,7 @@ async function stripUnderTheBoxAt(
   isOpening: boolean,
   moment: number,
   stripPx: number,
-): Promise<{ strip: Buffer; heightPx: number }> {
+): Promise<{ strip: Buffer; height: number }> {
   const box = await page.evaluate(
     async ({ detailsSelector, opening, delayS, heldS }) => {
       const nextFrame = async (): Promise<void> =>
@@ -366,7 +370,7 @@ async function stripUnderTheBoxAt(
       await nextFrame()
       await nextFrame()
       const { left, bottom, width, height } = details.getBoundingClientRect()
-      return { left, bottom, width, heightPx: Math.round(height) }
+      return { left, bottom, width, height }
     },
     {
       detailsSelector: selector,
@@ -383,7 +387,7 @@ async function stripUnderTheBoxAt(
       height: stripPx,
     },
   })
-  return { strip, heightPx: box.heightPx }
+  return { strip, height: box.height }
 }
 
 /** The folds whose body has padding or text at its top, which the shared fold drew under the closed box (#588). */
@@ -430,7 +434,7 @@ for (const { slug, selector, stripPx } of FOLDS_WITH_A_BODY_AT_THEIR_TOP) {
     for (const isOpening of [true, false]) {
       // Each moment of the open, then of the close
       for (const moment of FOLD_MOMENTS) {
-        const { strip, heightPx } = await stripUnderTheBoxAt(
+        const { strip, height } = await stripUnderTheBoxAt(
           page,
           selector,
           isOpening,
@@ -438,7 +442,7 @@ for (const { slug, selector, stripPx } of FOLDS_WITH_A_BODY_AT_THEIR_TOP) {
           stripPx,
         )
         const at = `${isOpening ? 'open' : 'close'} at ${String(moment)}`
-        heightAt.set(at, heightPx)
+        heightAt.set(at, height)
         underTheBox.push(
           `${at}: ${strip.equals(atRest) ? 'as under the closed box' : 'drawn under the box'}`,
         )
@@ -458,9 +462,14 @@ for (const { slug, selector, stripPx } of FOLDS_WITH_A_BODY_AT_THEIR_TOP) {
       'close at 0.75: as under the closed box',
       'close at 0.995: as under the closed box',
     ])
-    // The open starts, and the close ends, at the closed box's height
-    expect(heightAt.get('open at 0')).toBe(Math.round(closedBox.height))
-    expect(heightAt.get('close at 0.995')).toBe(Math.round(closedBox.height))
+    // The open starts, and the close ends, at the closed box's height, as the browser lays it out: within half a pixel,
+    // so that a fold that starts a whole pixel open fails
+    expect(
+      Math.abs((heightAt.get('open at 0') ?? 0) - closedBox.height),
+    ).toBeLessThan(0.5)
+    expect(
+      Math.abs((heightAt.get('close at 0.995') ?? 0) - closedBox.height),
+    ).toBeLessThan(0.5)
   })
 }
 
