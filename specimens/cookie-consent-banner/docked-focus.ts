@@ -27,6 +27,44 @@ function pageScrollerOf(element: Element): Element {
   return element.ownerDocument.scrollingElement ?? element.ownerDocument.body
 }
 
+/** Keys that only change another key or a press: a mouse reader holds one while clicking, so none of them counts. */
+const MODIFIER_KEYS = new Set(['Alt', 'Control', 'Meta', 'Shift', 'AltGraph'])
+
+/**
+ * Hears whether the reader's last input was a pointer's press, in the specimen's document and, in an entry's stage, in
+ * the page around its frame: a press of the stage's "Operate the specimen" hands the focus to the notice's first control
+ * with no scroll, and a hold that followed it put back the reader's first scroll of the page (#657).
+ *
+ * @param view - The specimen's window, or none.
+ * @param signal - Stops the hearing.
+ * @returns Whether the last input heard was a press; false after a key, and before any input.
+ */
+function hearPresses(view: Window | null, signal: AbortSignal): () => boolean {
+  let isPress = false
+  const documents = [view?.document, view?.frameElement?.ownerDocument]
+  // The specimen's own document, and the stage's page around its frame
+  for (const heard of documents) {
+    heard?.addEventListener(
+      'pointerdown',
+      () => {
+        isPress = true
+      },
+      { capture: true, signal },
+    )
+    heard?.addEventListener(
+      'keydown',
+      (event) => {
+        // A modifier held for a click says nothing about the keyboard
+        if (!MODIFIER_KEYS.has(event.key)) {
+          isPress = false
+        }
+      },
+      { capture: true, signal },
+    )
+  }
+  return (): boolean => isPress
+}
+
 /**
  * Keeps the page still when a control of a notice docked at the window's foot takes the focus.
  *
@@ -36,8 +74,9 @@ function pageScrollerOf(element: Element): Element {
  * `bottom: 0`), as though they stood where the page ends: the bar stayed where it was and the shop jumped under the
  * reader (issue #724; lifted 16px off the foot, it scrolled nothing). For a moment after the focus each scroll of the
  * page is put back before it is drawn (a scroll event comes before the frame is painted); the reader's own wheel, touch,
- * press or key ends the hold at once. A focus that a pointer's press gives is left alone: no engine reveals it, and a
- * scroll that follows it is the reader's or a script's (a walk over the controls that scrolls to the next one).
+ * press or key ends the hold at once. A focus that follows a pointer's press, in the specimen or on the stage around it,
+ * is left alone ({@link hearPresses}): no engine reveals it, and a scroll that follows it is the reader's or a script's
+ * (a walk over the controls that scrolls to the next one).
  *
  * {@link ConsentPage} installs it on the slot of the first layer, and calls the returned function when it unmounts.
  *
@@ -52,29 +91,12 @@ function pageScrollerOf(element: Element): Element {
 export function holdPageOnDockedFocus(slot: HTMLElement): () => void {
   const view = slot.ownerDocument.defaultView
   const listeners = new AbortController()
-  let isPointerPress = false
-  slot.addEventListener(
-    'pointerdown',
-    () => {
-      isPointerPress = true
-    },
-    { signal: listeners.signal },
-  )
-  // A press ends wherever the pointer lets go
-  for (const type of ['pointerup', 'pointercancel']) {
-    view?.addEventListener(
-      type,
-      () => {
-        isPointerPress = false
-      },
-      { capture: true, signal: listeners.signal },
-    )
-  }
+  const isLastInputAPress = hearPresses(view, listeners.signal)
   slot.addEventListener(
     'focusin',
     () => {
-      // A document with no window has no page to hold, and a focus that a pointer's press gives reveals nothing
-      if (view === null || isPointerPress) {
+      // A document with no window has no page to hold, and a focus that follows a pointer's press reveals nothing
+      if (view === null || isLastInputAPress()) {
         return
       }
       const scroller = pageScrollerOf(slot)

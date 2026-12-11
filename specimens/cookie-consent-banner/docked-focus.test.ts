@@ -88,3 +88,29 @@ test('a focus that a pointer press gives holds nothing, so that a scroll to the 
   // Assert
   expect(main.scrollTop).toBe(180)
 })
+
+test("a focus that a script hands on after a press holds nothing, as the stage's way in after a press of Operate, and a key brings the hold back", () => {
+  // Arrange
+  vi.useFakeTimers()
+  const { main, button } = openShop()
+  document.body.dispatchEvent(
+    new PointerEvent('pointerdown', { bubbles: true }),
+  )
+  document.body.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }))
+  button.focus()
+  scrollBy(main, 180)
+  const afterPress = main.scrollTop
+  button.blur()
+  document.body.dispatchEvent(
+    new KeyboardEvent('keydown', { bubbles: true, key: 'Tab' }),
+  )
+  vi.advanceTimersByTime(500)
+
+  // Act
+  button.focus()
+  scrollBy(main, 360)
+
+  // Assert
+  expect(afterPress).toBe(180)
+  expect(main.scrollTop).toBe(180)
+})

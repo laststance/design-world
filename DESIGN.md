@@ -1756,7 +1756,8 @@ What a specimen draws, names and says agrees with what it is. Held by `tests/sit
   tags, the token field's recipients); a part whose rows a press reorders takes `overflow-anchor: none` (the CSS grid's
   tiles, the tea shelf); a control that folds a sidebar stands where the fold does not carry it (the collapsible
   sidebar's toggle at the header's start); a notice docked flush with the window's foot
-  keeps the page still a moment after a focus on its controls, which WebKit scrolled about 290px
+  keeps the page still a moment after a focus on its controls that no press came before (a press, on the stage's
+  "Operate the specimen" too, reveals nothing), which WebKit scrolled about 290px
   (`specimens/cookie-consent-banner/docked-focus.ts`, #724); a focus that a press hands on scrolls only for a key
   (`handFocusWherePressed` of `specimens/shared/hand-focus.ts`: the toast's Put back slid the page 486px to the row it
   put back); a press that makes a page shorter keeps its height as room at the foot (a static specimen's document,
