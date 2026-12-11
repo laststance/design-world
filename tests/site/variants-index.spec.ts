@@ -4,7 +4,7 @@ import type { Page } from '@playwright/test'
 import { entryStates } from './content-state.ts'
 import { recordedVariants } from './recorded-variants.ts'
 import { pressTab } from './tab-key.ts'
-import { showEveryVariant } from './variants-show-more.ts'
+import { islandShowsItsList, showEveryVariant } from './variants-show-more.ts'
 
 /** Every variant as its file describes it: the build lists one tile for each. */
 const VARIANTS = recordedVariants()
@@ -15,16 +15,46 @@ const AREA_OF_ENTRY = new Map(
 )
 
 /**
- * Opens the Variants index, waits until its controls answer (an island that has not started would leave the toggles
- * looking pressable and doing nothing), and shows every tile the address's filters keep, past the first window.
+ * Opens the Variants index and shows every tile the address's filters keep, past the first window, once its island
+ * shows the address's list ({@link showEveryVariant} waits for it: an island that has not started would leave the
+ * toggles looking pressable and doing nothing).
  *
  * @param page - The browser's page.
  * @param search - The query the address carries, with its `?`; none for the plain page.
  */
 async function openVariants(page: Page, search = ''): Promise<void> {
   await page.goto(`/variants${search}`)
-  await expect(page.locator('astro-island[ssr]')).toHaveCount(0)
   await showEveryVariant(page)
+}
+
+/**
+ * Serves the Variants index with a script halfway down its list, which the parser waits for: the rest of a long page
+ * that a slow line or a busy machine has not read yet, while the island above the list starts.
+ *
+ * @param page - The browser's page, before it opens the Variants index.
+ * @param scriptCame - Settles when the script may come and the parser go on; one that never settles holds the rest of
+ *   the list back for good.
+ */
+async function holdTheListHalfway(
+  page: Page,
+  scriptCame: Promise<void>,
+): Promise<void> {
+  await page.route(
+    (url) => url.pathname === '/variants',
+    async (route) => {
+      const html = await (await route.fetch()).text()
+      const tiles = [...html.matchAll(/<li class="variants-tile"/gu)]
+      const half = tiles[Math.floor(tiles.length / 2)]?.index ?? html.length
+      await route.fulfill({
+        contentType: 'text/html; charset=utf-8',
+        body: `${html.slice(0, half)}<script src="/hold-the-parser.js"></script>${html.slice(half)}`,
+      })
+    },
+  )
+  await page.route('**/hold-the-parser.js', async (route) => {
+    await scriptCame
+    await route.fulfill({ contentType: 'text/javascript', body: '' })
+  })
 }
 
 /**
@@ -336,7 +366,7 @@ test('an address that carries filters opens on the same list, with each control 
   await openVariants(page, '?origin=original&platform=desktop')
   const idsOnOpening = await shownIds(page)
   await page.reload()
-  await expect(page.locator('astro-island[ssr]')).toHaveCount(0)
+  await islandShowsItsList(page)
   const idsAfterReload = await shownIds(page)
 
   // Assert
@@ -351,6 +381,97 @@ test('an address that carries filters opens on the same list, with each control 
   await expect(
     page.getByRole('button', { name: /^Original/u }),
   ).toHaveAttribute('aria-pressed', 'true')
+})
+
+// protects=a reader of a filtered address on a slow line or a busy machine sees only the tiles the address keeps, those
+// that arrive after the island has started too (#710: the island hid the tiles the parser had read, took the head line's
+// marks away, and the tiles still to come stayed on screen, unfiltered, until the next press);
+// fails_when=the island takes the tiles over before the parser has read the whole list, or the wait of this file passes
+// while the list is still arriving;
+// no_claim=how long the page takes to arrive
+test('a filtered address whose list is still arriving when the island starts shows only the tiles it keeps, the late ones too', async ({
+  page,
+}) => {
+  // Arrange
+  const keptIds = VARIANTS.filter(
+    ({ origin, platform }) => origin === 'original' && platform === 'desktop',
+  ).map(({ id }) => id)
+  let letTheRestCome = (): void => undefined
+  await holdTheListHalfway(
+    page,
+    new Promise<void>((resolve) => {
+      letTheRestCome = resolve
+    }),
+  )
+
+  // Act
+  await page.goto('/variants?origin=original&platform=desktop', {
+    waitUntil: 'commit',
+  })
+  // The parser has reached the held script, halfway down the list, and the island has rendered the address's filters:
+  // its count line is no longer the server's. A page held halfway never has its load event, so this waits for the page
+  // as `goto` does, within the test's own limit
+  await page
+    .locator('[data-variant-tile]')
+    .nth(Math.floor(VARIANTS.length / 2) - 1)
+    .waitFor({ state: 'attached' })
+  await page
+    .getByText(`${keptIds.length} variants of ${VARIANTS.length}`, {
+      exact: true,
+    })
+    .waitFor()
+  const whileArriving = {
+    tilesRead: await page.locator('[data-variant-tile]').count(),
+    islandsWaitingForReact: await page.locator('astro-island[ssr]').count(),
+    originMark: await page.locator('html').getAttribute('data-variants-origin'),
+    tilesShownThatTheAddressRulesOut: (await shownIds(page)).filter(
+      (id) => !keptIds.includes(id),
+    ),
+  }
+  letTheRestCome()
+  // The parser has read the rest of the page, every tile with it
+  await page.waitForLoadState('domcontentloaded')
+  await islandShowsItsList(page)
+  const idsOnceArrived = await shownIds(page)
+
+  // Assert
+  expect(idsOnceArrived.toSorted()).toEqual(keptIds.toSorted())
+  // Halfway down the list the island has started (the `ssr` wait would read here), and the marks still hide the tiles
+  // the address rules out (the wait of this file would not)
+  expect(whileArriving).toEqual({
+    tilesRead: Math.floor(VARIANTS.length / 2),
+    islandsWaitingForReact: 0,
+    originMark: 'original',
+    tilesShownThatTheAddressRulesOut: [],
+  })
+})
+
+// protects=a test that asks for every tile of a long list gets them all, never the list as it stood before the island
+// took it over (#720: `showEveryVariant` waited for no `astro-island[ssr]` and looked once for "Show more", which React
+// had not rendered yet, so it returned at once);
+// fails_when=`showEveryVariant` returns before the island shows the address's list;
+// no_claim=what the island shows, which the test above holds
+test('showEveryVariant does not return on a page whose island has started while its list is still arriving', async ({
+  page,
+}) => {
+  // Arrange
+  const web = VARIANTS.filter(({ platform }) => platform === 'web')
+  // A page built wrong: its list stops halfway for good, so the island never takes the tiles over
+  await holdTheListHalfway(page, new Promise<void>(() => undefined))
+  await page.goto('/variants?platform=web', { waitUntil: 'commit' })
+  // The island has rendered the address's filters (the `ssr` wait and its one look for "Show more" would end here). A
+  // page held halfway never has its load event, so this waits for the page as `goto` does, within the test's own limit
+  await page
+    .getByText(`${web.length} variants of ${VARIANTS.length}`, { exact: true })
+    .waitFor()
+
+  // Act
+  const helperReturns = showEveryVariant(page)
+
+  // Assert
+  await expect(helperReturns).rejects.toThrow(/toHaveAttribute/u)
+  // The list is longer than one window of 120 tiles, so "Show more" is what the helper would have had to press
+  expect(web.length).toBeGreaterThan(120)
 })
 
 test('a value the page does not offer in the address is left out, so that a mistyped link shows every variant', async ({
@@ -383,7 +504,7 @@ test('Back from an entry that a tile opened returns to the list with its filters
   await page.locator(`[data-variant-id="${firstId}"]`).getByRole('link').click()
   await expect(page).toHaveURL(new RegExp(`\\?variant=${firstId}$`, 'u'))
   await page.goBack()
-  await expect(page.locator('astro-island[ssr]')).toHaveCount(0)
+  await islandShowsItsList(page)
 
   // Assert
   await expect(page).toHaveURL('/variants?platform=desktop')
@@ -589,7 +710,7 @@ test('a long list shows its first 120 tiles and "Show more" under them, which sh
 }) => {
   // Arrange
   await page.goto('/variants')
-  await expect(page.locator('astro-island[ssr]')).toHaveCount(0)
+  await islandShowsItsList(page)
   const tiles = page.locator('[data-variant-tile]:visible')
   const more = page
     .locator('[data-variants-more]')
@@ -723,7 +844,7 @@ test('switching Origin from All to Trial at 1280px keeps the Area select and til
   // Arrange
   await page.setViewportSize({ width: 1280, height: 900 })
   await page.goto('/variants')
-  await expect(page.locator('astro-island[ssr]')).toHaveCount(0)
+  await islandShowsItsList(page)
   const positions = async (): Promise<{ areaTop: number; gridTop: number }> =>
     page.evaluate(() => ({
       areaTop: Math.round(

@@ -641,10 +641,115 @@ function measureInPage(
     rect.right <= screenWidth
 
   /**
+   * Whether an element makes the box that a fixed descendant is placed in, so that such a descendant scrolls with the
+   * page: a transform, a 3D context, a perspective, a filter, layout or paint containment (a container query's and
+   * `content-visibility`'s too), or a promise of one of them in `will-change`.
+   */
+  const holdsFixedBoxes = (element: Element): boolean => {
+    const style = getComputedStyle(element)
+    const isSet = (property: string): boolean =>
+      !['', 'none', 'normal', 'auto', 'flat'].includes(
+        style.getPropertyValue(property),
+      )
+    return (
+      [
+        'transform',
+        'translate',
+        'rotate',
+        'scale',
+        'transform-style',
+        'perspective',
+        'filter',
+        'backdrop-filter',
+        'container-type',
+      ].some(isSet) ||
+      /layout|paint|strict|content/u.test(style.contain) ||
+      /auto|hidden/u.test(style.getPropertyValue('content-visibility')) ||
+      /transform|translate|rotate|scale|perspective|filter/u.test(
+        style.willChange,
+      )
+    )
+  }
+
+  /**
+   * Whether a target stands in a box fixed to the window, which the page's scroll does not move: a `position: fixed`
+   * box in the top layer (an open popover, a modal dialog), whatever its ancestors, or one with no ancestor that holds
+   * it. A box of the top layer placed `absolute` stands on the page and scrolls with it.
+   */
+  const isInFixedBox = (target: Element): boolean => {
+    // Each ancestor, up to the root
+    for (
+      let ancestor = target.parentElement;
+      ancestor !== null;
+      ancestor = ancestor.parentElement
+    ) {
+      const isFixed = getComputedStyle(ancestor).position === 'fixed'
+      // The top layer is placed by the window whatever lies round it, when it is fixed
+      if (ancestor.matches(':popover-open, :modal')) {
+        return isFixed
+      }
+      // A fixed box is fixed to the window when none of its own ancestors holds it
+      if (isFixed) {
+        // Each ancestor of the fixed box
+        for (
+          let outer = ancestor.parentElement;
+          outer !== null;
+          outer = outer.parentElement
+        ) {
+          // An ancestor that holds the box takes it along with the page's scroll
+          if (holdsFixedBoxes(outer)) {
+            return false
+          }
+        }
+        return true
+      }
+    }
+    return false
+  }
+
+  /**
+   * Brings a target to the middle of each area round it that scrolls, the innermost first, and leaves the page where it
+   * is, as a finger does in a surface fixed to the window: it scrolls the surface, not the page under it.
+   */
+  const centreInAreas = (
+    target: Element,
+    areas: readonly { area: Element }[],
+  ): void => {
+    // Each area, from the innermost out, moves the target to its own middle
+    for (const { area } of areas) {
+      const areaBox = area.getBoundingClientRect()
+      const box = target.getBoundingClientRect()
+      area.scrollTop +=
+        box.top +
+        box.height / 2 -
+        (areaBox.top + area.clientTop + area.clientHeight / 2)
+      area.scrollLeft +=
+        box.left +
+        box.width / 2 -
+        (areaBox.left + area.clientLeft + area.clientWidth / 2)
+    }
+  }
+
+  /**
+   * Centres a target in the areas round it ({@link centreInAreas}) and says whether that brought it onto the screen: a
+   * box taken for fixed that moves with the page shows its target only after the page's scroll.
+   */
+  const isCentredInAreas = (
+    target: Element,
+    areas: readonly { area: Element }[],
+  ): boolean => {
+    centreInAreas(target, areas)
+    return isOnScreen(target.getBoundingClientRect())
+  }
+
+  /**
    * Brings a target to the middle of the screen, as the finger's scan does, and sends the `scroll` event of each area round
    * it that moved: the browser would send it with the next frame, and this function runs in one task. A target with no
    * scrollable ancestor that already lies wholly inside the clear band stays where it is, avoiding redundant scrolls on
-   * long lists such as `/atlas/a-z` (#77).
+   * long lists such as `/atlas/a-z` (#77). A target in a box fixed to the window is brought to the middle of the areas
+   * round it alone: `scrollIntoView` scrolled the page too, which cannot move a fixed box but moves what such a box is
+   * placed by, so that the HUD settings card, which hangs from its bar, shrank under the row the scan aimed at (#725). One
+   * that its areas leave off the screen is brought there as any other target is, so that no target is lost to the scan.
    */
   const bringToMiddle = (target: Element): void => {
     const areasBefore = scrollAreasAround(target)
@@ -655,11 +760,14 @@ function measureInPage(
     ) {
       return
     }
-    target.scrollIntoView({
-      block: 'center',
-      inline: 'center',
-      behavior: 'instant',
-    })
+    // A fixed box's target is centred in its own areas, and the page stays, unless that leaves it off the screen
+    if (!isInFixedBox(target) || !isCentredInAreas(target, areasBefore)) {
+      target.scrollIntoView({
+        block: 'center',
+        inline: 'center',
+        behavior: 'instant',
+      })
+    }
     // Each area that moved sends the scroll event that the browser would send with the next frame
     for (const { area, left, top } of areasBefore) {
       // An area that stayed where it was sends nothing

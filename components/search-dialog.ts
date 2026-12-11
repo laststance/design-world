@@ -1,23 +1,65 @@
 import type { UIStrings } from 'blume'
 
-import { liveAreas } from '../lib/catalog.ts'
+import { ATLAS_ADDRESS, isLive, liveAreas } from '../lib/catalog.ts'
 import type { Catalog } from '../lib/catalog.ts'
 import { countWords } from '../lib/count-words.ts'
+import { AREA_IDS, AREA_LABELS } from '../lib/schemas.ts'
 import { SEARCH_PROMPT, SITE_NAME } from '../lib/site.ts'
 
 import { areaTileStyle } from './area-tiles.ts'
 
+/** What the dialog says when the search cannot load or answer (design review D22). */
+const FAILURE_HEADING = 'Search is not available right now.'
+
 /**
  * The words of the search dialog that Blume words for documentation ("Search", "Search docs", "Search documentation…",
- * "Popular"), said for this site: the top bar's field and the dialog invite a name or a description, the dialog names
- * itself, and the list it shows before a word is typed is called what it is, the areas to browse.
+ * "Popular", "Something went wrong"), said for this site: the top bar's field and the dialog invite a name or a
+ * description, the dialog names itself, the list it shows before a word is typed is called what it is, the areas to
+ * browse, and a search that cannot answer says so in the words of the failure state.
  */
 const DIALOG_WORDS = {
   button: SEARCH_PROMPT,
+  error: FAILURE_HEADING,
   label: `Search ${SITE_NAME}`,
   placeholder: SEARCH_PROMPT,
   popular: 'Browse by area',
 } as const
+
+/**
+ * The words of the closing link of every list of results, which name what it opens, the Atlas index that lists the
+ * areas (design review MISS-W1).
+ */
+const BROWSE_LABEL = 'Browse the areas of the Atlas'
+
+/** What the preview says while the closing link is the current row: where it leads, since it has no page to show. */
+const BROWSE_DESCRIPTION =
+  'The Atlas lists its areas, each with the entries it holds. Open one to look through its entries by name.'
+
+/**
+ * Three descriptions the dialog offers before a word is typed (design review D22), each in the words of a person who
+ * does not know the name, and each putting its entry first (`tests/site/search-dialog.spec.ts` asks them).
+ */
+const SEARCH_EXAMPLES = [
+  'a panel that slides in from the edge of the screen',
+  'a short message that pops up in a corner and goes away by itself',
+  'the trail of links at the top that shows the pages above this one',
+] as const
+
+/** The label over the example descriptions. */
+const EXAMPLES_LABEL = 'Try a description'
+
+/**
+ * What the dialog says while the search's client and index are on their way: on a slow line that is many seconds
+ * (#536), so it says that it loads, and that the wait is the line's.
+ */
+const LOADING_WORDS =
+  'Loading the search… On a slow connection this can take some seconds.'
+
+/** What the miss state offers for a misspelled query: the script writes the nearest names in place of `{query}`. */
+const SUGGESTION_WORDS = 'Did you mean "{query}"?'
+
+/** The words of the control that loads the search again after a failure. */
+const RETRY_LABEL = 'Try again'
 
 /** What the dialog says first when a search finds nothing; the query follows in quotes. */
 const MISS_HEADING = '0 results for'
@@ -46,16 +88,62 @@ interface DialogAreaLink {
   readonly tileStyle: string
 }
 
+/** A link of the dialog that is no result: its words and its address. */
+interface DialogLink {
+  readonly label: string
+  readonly href: string
+}
+
+/** The link that ends every list of results, with what the preview says of it while it is the current row. */
+interface BrowseLink extends DialogLink {
+  readonly description: string
+}
+
 /** What the dialog shows when a search finds nothing, as words and links; the query is written in by Blume's script. */
 interface SearchMiss {
   /** "0 results for": the query follows. */
   readonly heading: string
   /** What to try next. */
   readonly advice: string
+  /**
+   * One sentence that names the areas not open yet (design review D16), in words and not as links; `null` when every
+   * area is open.
+   */
+  readonly notOpenYet: string | null
+  /**
+   * `Did you mean "{query}"?`: the script writes in the nearest names of a misspelled query, when the search has some
+   * (#532), as one run of words, so that the control's name reads as it shows.
+   */
+  readonly suggestionWords: string
   /** The label over the areas; `null` when no area is published, and then no list stands under it either. */
   readonly areasLabel: string | null
   /** The live areas, in the Atlas's order. */
   readonly areas: readonly DialogAreaLink[]
+}
+
+/** What the dialog shows when the search cannot load or answer (design review D22). */
+interface SearchFailure {
+  /** "Search is not available right now." */
+  readonly heading: string
+  /** The words of the control that loads the search again. */
+  readonly retry: string
+  /** The link to browse instead; `null` when no area is published. */
+  readonly browse: DialogLink | null
+}
+
+/**
+ * What the dialog's script reads from the site (as JSON, in the element marked `data-blume-search-site`): the words
+ * while it loads, the examples before a word is typed, and the link that ends every list of results.
+ */
+interface SearchDialogSite {
+  /** What the dialog says while the search loads (#536). */
+  readonly loading: string
+  /** The label over the examples. */
+  readonly examplesLabel: string
+  /** Three descriptions a reader can try with one press. */
+  readonly examples: readonly string[]
+  /** The link every list of results ends with (design review D7); `null` when no area is published. */
+  readonly browse: BrowseLink | null
 }
 
 /**
@@ -135,7 +223,107 @@ export function searchMiss(catalog: Catalog): SearchMiss {
   return {
     heading: MISS_HEADING,
     advice: areas.length > 0 ? MISS_ADVICE : MISS_ADVICE_WITHOUT_AREAS,
+    notOpenYet: notOpenYetSentence(
+      AREA_IDS.filter((area) => !live.some(({ id }) => id === area)).map(
+        (area) => AREA_LABELS[area],
+      ),
+    ),
+    suggestionWords: SUGGESTION_WORDS,
     areasLabel: areas.length > 0 ? MISS_AREAS_LABEL : null,
     areas,
   }
+}
+
+/**
+ * Names the areas that are not open yet in one sentence, as the miss state says them (design review D16): words, never
+ * links, since a link goes only to what is live.
+ *
+ * @param labels - The names of the areas with no entry, in the Atlas's order.
+ * @returns The sentence; `null` when every area is open.
+ *
+ * @example
+ * ```ts
+ * notOpenYetSentence(['Motion']) // => 'The Motion area is not open yet.'
+ * notOpenYetSentence(['Motion', 'Type']) // => 'The Motion and Type areas are not open yet.'
+ * ```
+ */
+function notOpenYetSentence(labels: readonly string[]): string | null {
+  // Every area open: nothing to say
+  if (labels.length === 0) {
+    return null
+  }
+  const names = new Intl.ListFormat('en-GB', {
+    style: 'long',
+    type: 'conjunction',
+  }).format(labels)
+  // One area is named in the singular, more in the plural
+  return labels.length === 1
+    ? `The ${names} area is not open yet.`
+    : `The ${names} areas are not open yet.`
+}
+
+/**
+ * The link that sends a reader to browse instead of searching: the Atlas index, which lists the areas, while it is
+ * live.
+ *
+ * @param catalog - The catalog.
+ * @returns The link, or `null` while the Atlas has no live area.
+ */
+function browseLink(catalog: Catalog): DialogLink | null {
+  // A link goes only to what is live (design review D16)
+  return isLive(catalog, ATLAS_ADDRESS)
+    ? { label: BROWSE_LABEL, href: ATLAS_ADDRESS }
+    : null
+}
+
+/**
+ * Words and link of the failure state of the search dialog: what is said when the search cannot load or answer, the
+ * control that tries again and the link to browse instead (design review D22).
+ *
+ * {@link SearchMissPanel} calls it while a page renders, beside {@link searchMiss}.
+ *
+ * @param catalog - The catalog.
+ * @returns The failure state's words and its link.
+ *
+ * @example
+ * ```ts
+ * searchFailure(catalog)
+ * // => { heading: 'Search is not available right now.', retry: 'Try again', browse: { label: 'Browse the areas of the Atlas', href: '/atlas' } }
+ * ```
+ */
+export function searchFailure(catalog: Catalog): SearchFailure {
+  return {
+    heading: FAILURE_HEADING,
+    retry: RETRY_LABEL,
+    browse: browseLink(catalog),
+  }
+}
+
+/**
+ * What the search dialog's script reads from the site, as the JSON of a script element: the words it says while the
+ * search loads, the three example descriptions it offers before a word is typed, and the link that ends every list of
+ * results.
+ *
+ * {@link SearchMissPanel} calls it while a page renders and writes it into the element the patch of Blume's dialog
+ * reads (`data-blume-search-site`). A `<` is escaped, so that no text of it can close the script element.
+ *
+ * @param catalog - The catalog.
+ * @returns The dialog's site data, as JSON safe inside a script element.
+ *
+ * @example
+ * ```ts
+ * JSON.parse(searchDialogSiteJson(catalog)).browse // => { label: 'Browse the areas of the Atlas', href: '/atlas' }
+ * ```
+ */
+export function searchDialogSiteJson(catalog: Catalog): string {
+  const browse = browseLink(catalog)
+  // With no entry published an example would find nothing, so none is offered, and no link leads to browse
+  const site: SearchDialogSite = {
+    loading: LOADING_WORDS,
+    examplesLabel: EXAMPLES_LABEL,
+    examples: browse === null ? [] : SEARCH_EXAMPLES,
+    browse:
+      browse === null ? null : { ...browse, description: BROWSE_DESCRIPTION },
+  }
+  return JSON.stringify(site).replaceAll('<', String.raw`\u003c`)
 }

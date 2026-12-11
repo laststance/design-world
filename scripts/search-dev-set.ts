@@ -30,9 +30,22 @@
  * of `lib/search-pages-questions.json` both with words alone and with the meaning layer, and exits 1 if the meaning
  * layer lowers any non-entry page below its words-only rank or fails to find it.
  *
+ * `pnpm search:dev --halves` asks round 8's read questions (the six files read on 2026-12-06, {@link ROUND8_FILES})
+ * split as round 8 split them: an entry whose `sha256("round8:<entry id>")` starts with an even byte sends its
+ * questions to half A (read and tuned on), an odd one to half B (only scored). It prints counts alone, for each half
+ * and each language, so that a change of the ranking is judged by round 8's bar: B up by 9 or more and no language of
+ * B lower (`CLAUDE.md`, search round 8). With `--words` the words alone rank.
+ *
+ * `pnpm search:dev --prefixes` types the first letters of each entry title's first word (of four letters or more: its
+ * first five letters, or all but its last), the way a reader types a name on the way to it, and counts how often the
+ * entry stands first and how often a page that is no entry does. The set is made from the catalog, never from a
+ * question file, so it judges a change made for names typed in part (search round 15). With `--words` the words alone
+ * rank.
+ *
  * It exits with 1 when the first-three rate of all questions is under 95 %, so that a run can serve as a gate once the
  * ranking reaches it.
  */
+import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 
 import { readBuiltSearch, searchRoutes } from '../lib/blume-search.ts'
@@ -65,9 +78,43 @@ const TUNED_FILES = DEVELOPMENT_QUESTION_FILES.filter(
   (file) => file !== HELD_FILE,
 )
 
+/**
+ * The files of round 8's read questions: the six sets read while tuning on 2026-12-06 (round 4's held half, round 12's,
+ * round 13's and round 14's sets came after, or were held then).
+ */
+const ROUND8_FILES = [
+  'lib/search-dev-questions.json',
+  'lib/search-fresh-questions.json',
+  'lib/search-spent-questions.json',
+  'lib/search-meaning-questions.json',
+  'lib/search-reviewers-questions.json',
+  NAMES_QUESTION_FILE,
+]
+
+/**
+ * Tells which of round 8's halves an entry's questions fall in: A (read and tuned on) when the first byte of
+ * `sha256("round8:<entry id>")` is even, B (only scored) when it is odd.
+ *
+ * @param entry - The id of the entry a question is about.
+ * @returns Whether the entry's questions are in half A.
+ *
+ * @example
+ * ```ts
+ * isRound8HalfA('drawer') // => false: the drawer's questions are in half B
+ * ```
+ */
+function isRound8HalfA(entry: string): boolean {
+  const [firstByte = 0] = createHash('sha256')
+    .update(`round8:${entry}`)
+    .digest()
+  return firstByte % 2 === 0
+}
+
 const isHeld = process.argv.includes('--held')
 const isNamesOnly = process.argv.includes('--names-only')
 const isPagesOnly = process.argv.includes('--pages-only')
+const isHalves = process.argv.includes('--halves')
+const isPrefixes = process.argv.includes('--prefixes')
 // The words alone, as the dialog ranks until the meaning layer has been fetched; otherwise the layer is read from the build
 const wordsOnly = process.argv.includes('--words') && !isPagesOnly
 // The index and the meaning layer's file of the build, read as `pnpm search:proof` reads them
@@ -105,11 +152,48 @@ if (isPagesOnly) {
   )
 }
 const catalog = loadCatalog()
+// The names typed in part: a set made from the entries' titles, counted alone
+if (isPrefixes) {
+  const asked = catalog.entries.flatMap((entry) => {
+    const [firstWord = ''] = entry.title.toLowerCase().split(/[^a-z]+/u)
+    // A word of three letters or fewer is a name typed whole as soon as it is typed in part
+    return firstWord.length >= 4
+      ? [
+          {
+            address: entry.address,
+            typed: firstWord.slice(0, Math.min(5, firstWord.length - 1)),
+          },
+        ]
+      : []
+  })
+  const results = await searchRoutes(
+    built.documents,
+    asked.map(({ typed }) => typed),
+    built.meaning,
+    built.japanese,
+  )
+  const entryAddresses = new Set<string>(
+    catalog.entries.map(({ address }) => address),
+  )
+  const firsts = results.map(([first]) => first)
+  const entryFirst = firsts.filter(
+    (first, index) => first === asked[index]?.address,
+  ).length
+  const pageFirst = firsts.filter(
+    (first) => first !== undefined && !entryAddresses.has(first),
+  ).length
+  console.log(
+    `${asked.length} first-word prefixes of the entries' titles: the entry first ${entryFirst}, a page that is no entry first ${pageFirst}`,
+  )
+  process.exit(0)
+}
 const selectedFiles = isNamesOnly
   ? [NAMES_QUESTION_FILE]
   : isHeld
     ? [HELD_FILE]
-    : TUNED_FILES
+    : isHalves
+      ? ROUND8_FILES
+      : TUNED_FILES
 const questionsOfFile = selectedFiles.map((file) => ({
   // The group of a question is the file it comes from, without its folder and its ending
   group: file.replace(/^lib\/search-|-questions\.json$/gu, ''),
@@ -145,6 +229,20 @@ const ranked = rankQuestions(
 if (isNamesOnly) {
   console.log(formatNamesReport(ranked))
   process.exit(namesNotFirst(ranked).length === 0 ? 0 : 1)
+}
+// Round 8's two halves are a measure, not a gate: counts alone, A then B, and no miss
+if (isHalves) {
+  // One block of counts for each half
+  for (const [half, isA] of [
+    ['A (read, tuned on)', true],
+    ['B (only scored)', false],
+  ] as const) {
+    const inHalf = ranked.filter(
+      (question) => isRound8HalfA(question.entry) === isA,
+    )
+    console.log(`${half}\n${formatReport(inHalf, { listsMisses: false })}\n`)
+  }
+  process.exit(0)
 }
 const areas = new Map(catalog.entries.map((entry) => [entry.id, entry.area]))
 

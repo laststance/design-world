@@ -174,13 +174,14 @@
   content: '';
 }
 
-/* What the dialog says in place of a list (the "…" of a word typed while the index is on its way, a failed load) stands
-   in the middle of the panel, not under an empty list. */
+/* What the dialog says in place of a list (the words of a search that is on its way) stands in the middle of the panel,
+   not under an empty list. The line is a status that stays in the page, so that a screen reader hears its words when
+   they come; empty, it takes no room. */
 [data-blume-search-results]:empty {
   display: none;
 }
 
-[data-blume-search-message]:not([hidden]) {
+[data-blume-search-message]:not(:empty) {
   display: grid;
   flex: 1;
   place-content: center;
@@ -212,17 +213,22 @@
    `pr564-mi-101`): that fade is the row's first item, stuck to the box's start, and takes back its width and the gap
    beside it, so that no chip moves for it. It comes in over the first `--space-32` the row moves, tied to the row's own
    scroll (a scroll timeline), so that the browser draws it in the frame the row moves (DESIGN.md, "Focus and motion").
-   A chip the keyboard reaches stands whole, its ring clear of the fade: `components/search-chips.ts` moves the row (the
-   fade's width is the row's `scroll-padding-inline`, which the browsers' own scroll on focus does not keep). A wheel that
-   runs up and down moves the row sideways, and the row is no Tab stop of its own. A chip is a mouse's 40px target
-   (`--hit-mouse`), as every pill is; a finger's 44px stands below. */
+   A box sticks its items inside its padding, so each fade is pulled out by the row's padding and starts at the row's
+   own edge: stuck 12px inside, they left the letters of a cut chip at full ink in the outer 12px (`pr610-dr-101`).
+   A chip that the keyboard or a press brings into view stands whole, its ring clear of the fade: the row's
+   `scroll-padding-inline` is the fade's width and the 4px the double ring reaches past a chip (`:focus-visible`), which
+   Blume's scroll to the chosen chip keeps, and `components/search-chips.ts` moves the row to it for the keyboard, since
+   the browsers' own scroll on focus does not keep it. A wheel that runs up and down moves the row sideways, and the row
+   is no Tab stop of its own. A chip is a mouse's 40px target (`--hit-mouse`), as every pill is; a finger's 44px stands
+   below. */
 [data-blume-search-filters] {
   flex-wrap: nowrap;
   gap: var(--space-6);
   max-height: none;
+  padding-inline: var(--space-12);
   overflow-x: auto;
   overflow-y: hidden;
-  scroll-padding-inline: var(--space-32);
+  scroll-padding-inline: calc(var(--space-32) + var(--space-4));
 }
 
 [data-blume-search-filters] button {
@@ -247,7 +253,7 @@
   position: sticky;
   flex: none;
   align-self: stretch;
-  inset-inline-start: 0;
+  inset-inline-start: calc(-1 * var(--space-12));
   width: var(--space-32);
   margin-inline-end: calc(-1 * (var(--space-32) + var(--space-6)));
   background: linear-gradient(to left, transparent, var(--s2));
@@ -265,7 +271,7 @@
   position: sticky;
   flex: none;
   align-self: stretch;
-  inset-inline-end: 0;
+  inset-inline-end: calc(-1 * var(--space-12));
   width: var(--space-32);
   background: linear-gradient(to right, transparent, var(--s2));
   pointer-events: none;
@@ -301,4 +307,64 @@
   [data-blume-search-dialog] div:has(> [data-blume-search-hints]) {
     display: none;
   }
+}
+
+/* After a copy that failed, "Copy page" hands the reader the page's Markdown in a dialog (#485; it stands in this sheet,
+   which the top bar loads on every page, beside the dialog it is drawn like), selected in a field, to copy
+   by hand (`copy-state.ts` opens it). It is a panel as the search dialog is: the second surface, the panel's corners and
+   the scrim of black at 0.72, and it opens and closes in one frame, so it has no motion to leave out for a reader who
+   asked for less. It stands in the middle of the window at every width, and its field shows twelve lines of the
+   Markdown, scrolling for the rest. */
+.copy-by-hand {
+  width: min(40rem, calc(100% - 2 * var(--space-16)));
+  max-height: calc(100dvh - 2 * var(--space-16));
+  margin: auto;
+  padding: var(--space-24);
+  border: 1px solid var(--line);
+  border-radius: var(--r-panel);
+  background: var(--s2);
+  color: var(--fg);
+}
+
+.copy-by-hand::backdrop {
+  background: color-mix(in srgb, var(--bg) 72%, transparent);
+}
+
+/* The title is a small heading of the lead step, and the line under it is text to read, in the second grey. */
+.copy-by-hand h2 {
+  margin: 0;
+  font-size: var(--type-lead);
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.copy-by-hand p {
+  max-width: var(--measure);
+  margin: var(--space-8) 0 var(--space-16);
+  color: var(--fg-2);
+  font-size: var(--type-lead);
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+
+/* The Markdown is code: Geist Mono at the compact step, in a field with the corners and the border of a field. */
+.copy-by-hand textarea {
+  display: block;
+  width: 100%;
+  padding: var(--space-12);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-card);
+  background: var(--s1);
+  color: var(--fg);
+  font-family: var(--font-mono);
+  font-size: var(--type-compact);
+  line-height: 1.45;
+  resize: vertical;
+}
+
+/* "Close" stands at the end of the dialog, under the field or the link. */
+.copy-by-hand form {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--space-16);
 }

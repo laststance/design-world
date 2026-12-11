@@ -1345,26 +1345,19 @@
   }
 
   /* A browser that places a box by an anchor stands the surface above the bar, as wide as its room, and inside the window
-     wherever the reader has scrolled the bar to (issue #573: its head stood above the window). The options go in order,
-     the first that the window holds whole: above the bar, below it, then shorter and scrolling inside itself above the
-     bar or below it where either side has 15rem, and last above it whatever room it has. The order alone chooses, so
-     that every engine chooses alike (one engine has no position-try-order and squeezed the card into a sliver above
-     a bar near the window's top) */
-  @position-try --settings-panel-short-above {
-    position-area: top;
-    max-height: calc(100% - 20px);
-    min-height: 15rem;
-    margin: 8px 0 12px;
-  }
-  @position-try --settings-panel-short-below {
-    position-area: bottom;
-    max-height: calc(100% - 20px);
-    min-height: 15rem;
-    margin: 12px 0 8px;
-  }
+     wherever the reader has scrolled the bar to (issue #573: its head stood above the window). The options go in order:
+     above the bar where that side has 15rem, below it where that side has 15rem (`flip-block`), and last above it
+     whatever room it has. In each the surface is as tall as its content and its area allow, and scrolls inside itself
+     where its content is taller. The order alone chooses, so that every engine chooses alike (one engine has no
+     position-try-order and squeezed the card into a sliver above a bar near the window's top). No option lays the
+     surface out at its whole height: a browser tries the options again on a change of style inside the surface (WebKit,
+     any change) or of its layout (Chromium: a row's press shade), and an option with nothing to scroll, tried first, put
+     the scroll back at the top, so that a finger on the last row of a scrolled surface pressed a row near its head
+     (#713). Every surface here is taller than 15rem at every width (372px at the least), so the 15rem adds no room. */
   @position-try --settings-panel-shortest-above {
     position-area: top;
     max-height: calc(100% - 20px);
+    min-height: 0;
     margin: 8px 0 12px;
   }
   @supports (anchor-name: --settings-panel) {
@@ -1377,13 +1370,12 @@
     .sp .surface[popover] {
       position-anchor: --settings-panel-bar;
       position-area: top;
-      position-try-fallbacks:
-        flip-block, --settings-panel-short-above, --settings-panel-short-below,
-        --settings-panel-shortest-above;
+      position-try-fallbacks: flip-block, --settings-panel-shortest-above;
       justify-self: anchor-center;
       inset: auto;
       width: anchor-size(--settings-panel width);
-      max-height: none;
+      max-height: calc(100% - 20px);
+      min-height: 15rem;
       margin: 8px 0 12px;
     }
   }

@@ -1,3 +1,5 @@
+import { installTreeCovers } from './tree-covers.ts'
+
 /** The rows of the page tree that say where the reader is: the page's own row, in the sidebar and in the menu. */
 const CURRENT_ROW = '[data-blume-nav-drawer] a[aria-current="page"]'
 
@@ -294,9 +296,11 @@ function keepNameInView(group: HTMLDetailsElement): void {
 
 /**
  * Makes the page tree scroll to where the reader is: the page's row in view under its stuck names, on load and after a
- * change of page, the rows of the tree where they stood in the window across a change of page, and the name of a group
- * that closes in view. Which rows the stuck names would cut is no script's work: `components/page-tree.css` ties a row's
- * fade to where it is scrolled, so the browser decides it in the frame of the scroll.
+ * change of page, the rows of the tree where they stood in the window across a change of page, the name of a group
+ * that closes in view, and a row that the keyboard reaches under the stuck names out from under them (Firefox left a
+ * row that Shift+Tab reached under them, `pr610-wd-105`). It also keeps the covers under the stuck names in step with
+ * the tree ({@link installTreeCovers}): which rows the names would cut is decided by the browser in the frame of the
+ * scroll, from keyframes the covers' script writes only when the tree is laid out anew.
  *
  * {@link SiteHeader} runs it once per page load from its bundled script, next to the menu's toggle.
  *
@@ -349,6 +353,22 @@ export function installTreeScroll(browserWindow: Window): () => void {
     },
     { capture: true, signal: listeners.signal },
   )
+  document.addEventListener(
+    'focusin',
+    (event) => {
+      const row = event.target
+      // A row or a name of the tree that the keyboard reached, wherever the browser scrolled it, stands below the names
+      if (
+        row instanceof Element &&
+        row.closest(TREE_PANEL) !== null &&
+        row.matches(':focus-visible')
+      ) {
+        revealRow(row, 'nearest')
+      }
+    },
+    { signal: listeners.signal },
+  )
+  installTreeCovers(browserWindow, listeners.signal)
   return (): void => {
     listeners.abort()
   }

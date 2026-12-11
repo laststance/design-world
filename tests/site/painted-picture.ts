@@ -137,6 +137,9 @@ export async function paintedRegionOf(
  * @param target - The element to photograph; it is scrolled into view first.
  * @param style - Optional style rules that apply only while the picture is taken, such as a label made transparent so
  * that only the fill behind it is read.
+ * @param animations - `'disabled'` (the default) brings the running transitions to their end first; `'allow'` leaves
+ * every animation as it stands, for a part whose look a scroll timeline drives, which Playwright's `'disabled'` cancels
+ * (the search dialog's start fade of its row of chips).
  * @returns The picture, with its width, its height and its pixels.
  * @throws When the page cannot decode the picture or has no canvas to read it with.
  *
@@ -150,10 +153,11 @@ export async function paintedPictureOf(
   page: Page,
   target: Locator,
   style?: string,
+  animations: 'allow' | 'disabled' = 'disabled',
 ): Promise<PaintedPicture> {
   const buffer = await target.screenshot({
     scale: 'css',
-    animations: 'disabled',
+    animations,
     ...(style === undefined ? {} : { style }),
   })
   return decodePngInPage(page, buffer)
