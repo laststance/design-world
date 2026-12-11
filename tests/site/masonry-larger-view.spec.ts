@@ -123,20 +123,18 @@ test('Tab and Shift+Tab keep the focus on Close while a larger view is open, and
   await expect(tile).toBeFocused()
 })
 
-test.describe('the larger view on a phone', () => {
-  // A phone's window: a touch screen that reads the page's meta viewport
-  test.use({ hasTouch: true, isMobile: true })
+// The stage's phone window and a phone, each a touch screen whose size is given before the page opens
+for (const { width, height, query } of [
+  { width: 342, height: 576, query: '?framed' },
+  { width: 390, height: 844, query: '' },
+] as const) {
+  test.describe(`the larger view on a phone, at ${String(width)}px`, () => {
+    test.use({ viewport: { width, height }, hasTouch: true, isMobile: true })
 
-  // The stage's phone window and a phone, each a test of its own
-  for (const { width, height, query } of [
-    { width: 342, height: 576, query: '?framed' },
-    { width: 390, height: 844, query: '' },
-  ] as const) {
     test(`every larger view fits its panel with no sideways scroll at ${String(width)}px, its picture and its caption whole`, async ({
       page,
     }) => {
       // Arrange
-      await page.setViewportSize({ width, height })
       await openWall(page, query)
       const faults: string[] = []
 
@@ -175,5 +173,5 @@ test.describe('the larger view on a phone', () => {
       // Assert
       expect(faults).toEqual([])
     })
-  }
-})
+  })
+}

@@ -424,25 +424,33 @@ test('leaves Tab to the browser on the wall and in a view that is closed', () =>
   expect([isKeptOnTheWall, isKeptInAClosedView]).toEqual([false, false])
 })
 
-test('stops keeping Tab once it is disconnected', () => {
+test('stops keeping Tab once it is disconnected, though the view is still open', () => {
   // Arrange
   document.body.innerHTML = `
     <div id="zoom" popover="auto" role="dialog"><button type="button">Close</button></div>`
   onTestFinished(() => {
     document.body.innerHTML = ''
   })
-  const disconnect = keepTabInOpenDialogs(window)
+  const view = document.getElementById('zoom')
   const close = document.querySelector('button')
-  // The markup above holds the button
-  if (close === null) {
+  // The markup above holds the view and its button
+  if (view === null || close === null) {
     throw new Error('The view lacks its Close')
   }
+  const matches = view.matches.bind(view)
+  // happy-dom knows no popover state: the view says it is open, as `:popover-open` does in a browser
+  Object.defineProperty(view, 'matches', {
+    value: (selectors: string): boolean =>
+      selectors === ':popover-open' || matches(selectors),
+  })
+  const disconnect = keepTabInOpenDialogs(window)
   close.focus()
+  const isKeptWhileConnected = pressTab(false)
 
   // Act
   disconnect()
-  const isKept = pressTab(false)
+  const isKeptOnceDisconnected = pressTab(false)
 
   // Assert
-  expect(isKept).toBe(false)
+  expect([isKeptWhileConnected, isKeptOnceDisconnected]).toEqual([true, false])
 })

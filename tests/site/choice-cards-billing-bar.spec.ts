@@ -52,6 +52,10 @@ function partsOfTheKeyUnderTheBar(stepPx: number): string[] {
   }
   const parts = [...key.querySelectorAll('h2, :scope > p, li')]
   const found: string[] = []
+  // A screen that does not scroll would read the key at one place only
+  if (scroller.scrollHeight <= scroller.clientHeight) {
+    return ['the screen does not scroll']
+  }
   // Each scroll from the top to the end of the screen
   for (let top = 0; top <= scroller.scrollHeight; top += stepPx) {
     scroller.scrollTop = top
@@ -109,13 +113,14 @@ test('the pay bar stays pinned at the foot of a phone screen while the lists abo
   const footAtTheTop = await bar.evaluate(
     (element) => element.getBoundingClientRect().bottom,
   )
-  await page.locator('main').evaluate((screen) => {
+  const scrolledBy = await page.locator('main').evaluate((screen) => {
     screen.scrollTop = 120
+    return screen.scrollTop
   })
   const footScrolled = await bar.evaluate(
     (element) => element.getBoundingClientRect().bottom,
   )
 
   // Assert
-  expect([footAtTheTop, footScrolled]).toEqual([844, 844])
+  expect([footAtTheTop, scrolledBy, footScrolled]).toEqual([844, 120, 844])
 })

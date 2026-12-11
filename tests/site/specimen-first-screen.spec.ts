@@ -9,7 +9,7 @@ import { builtAddresses, pagesInParts } from './built-pages.ts'
  * pushed it out of the first screen: on `floating-action-button--app-screens` nine full-width rows put the Mail screen at
  * 843px of an 844px window, on `css-grid-layout--columns-and-gap` fifteen rows put the first tile at 863px, and on
  * `stack--dividers` nine bars put the stack at 915px on a phone and at 737px in the 342 by 576 stage, where the outline
- * view's tree stood at 586px and the Mail screen at 595px.
+ * view's tree stood at 586px and the Mail screen at 593px.
  *
  * The read opens every specimen page of the build on a 390 by 844 phone and in the stage's window (342 by 576, drawn as the
  * stage frames it, `?framed`), and holds two kinds of page to the rule: a page whose specimen marks its picture
@@ -17,7 +17,7 @@ import { builtAddresses, pagesInParts } from './built-pages.ts'
  * page the first screen shows {@link PICTURE_SHOWN_PX} of the picture, or the whole of a shorter one.
  */
 
-// A phone is a window 390 px wide and 844 high with a touch screen
+// A phone is a touch screen that reads the page's meta viewport; each window below gives its own size
 test.use({
   viewport: { width: 390, height: 844 },
   hasTouch: true,
@@ -33,7 +33,7 @@ const WINDOWS = [
 /** How much of the picture the first screen shows at least: one row of a finger's 44px, or the whole of a shorter picture. */
 const PICTURE_SHOWN_PX = 44
 
-/** The time a test allows for one page in one window: its load, its island and the read. */
+/** The time a test allows for one page: its load, its island and the read. */
 const MS_PER_LOAD = 6_000
 
 /** The specimens' pages, from the build's own files, so that a specimen is under the rule from the build that first writes it. */
@@ -61,13 +61,14 @@ interface FirstScreen {
 /**
  * Reads how much of a specimen's picture a first screen shows, and whether the rule holds the page.
  *
- * The picture is what the specimen marks `data-specimen-picture`; on a page with no mark it is any drawn part: an image,
- * a drawing, or a box 40 by 60px or more that draws a ground, an edge or a shadow, holds no choice and stands in no set of
- * choices, and that is no control or a control 88px tall or more that is pressed whole (a product's card, a picture's
- * tile), never a part inside a control. A set of choices is a live `fieldset` or `radiogroup` of two or more radios or check
- * boxes that holds no drawn part (a set that holds one is part of the picture). Choices stand above a picture when, in the
- * nearest drawn box that holds them, a set of choices comes before the first drawn part, and that set starts in the first
- * screen. It runs in the browser's page, and so it uses nothing outside itself.
+ * The picture is what the specimen marks `data-specimen-picture` and shows; on a page with no mark it is any drawn part:
+ * an image, a drawing, or a box 40 by 60px or more that draws a ground, an edge or a shadow, holds no choice and stands in
+ * no set of choices, and that is no control or a control 88px tall or more that is pressed whole (a product's card, a
+ * picture's tile), never a part inside a control. A set of choices is a live `fieldset` or `radiogroup` of two or more
+ * radios or check boxes, or the nearest box that holds two or more live radios of one name, that holds no drawn part (a
+ * set that holds one is part of the picture). Choices stand above a picture when, in their card (the nearest drawn box
+ * that holds them), a set of choices comes before the first drawn part, and that set starts in the first screen. A
+ * panel that holds the controls alone is their card, so a picture outside it is named by the mark. It runs in the browser's page, and so it uses nothing outside itself.
  *
  * @returns Whether the rule holds the page, and the part of its picture that shows most in the first screen.
  */
@@ -101,7 +102,8 @@ function readFirstScreen(): FirstScreen {
     return hasGround || hasEdge || style.boxShadow !== 'none'
   }
   /**
-   * Tells whether an element is a drawn part of a picture: shown, 40 by 60px or more, drawing, no control and holding no choice.
+   * Tells whether an element is a drawn part of a picture: shown, 40 by 60px or more, drawing, holding no choice, and no
+   * control or a control pressed whole.
    *
    * @param element - The element.
    * @returns Whether it is a drawn part.
@@ -129,26 +131,82 @@ function readFirstScreen(): FirstScreen {
       element.querySelector(choiceSelector) === null
     )
   }
-  const choiceSets = [
+  /**
+   * Tells whether a box of choices is live and shown: no picture held still (`aria-hidden`, `inert`) and not hidden.
+   *
+   * @param element - The box.
+   * @returns Whether a reader can use it.
+   */
+  function isLive(element: Element): boolean {
+    return (
+      element.closest('[aria-hidden="true"], [inert]') === null &&
+      element.checkVisibility()
+    )
+  }
+  /**
+   * Finds the nearest box that holds every one of some elements.
+   *
+   * @param elements - The elements, two or more.
+   * @returns The box.
+   */
+  function commonHolder(elements: readonly Element[]): Element {
+    let holder = elements[0]?.parentElement ?? document.body
+    // Up the tree until the box holds them all
+    while (
+      holder !== document.body &&
+      !elements.every((element) => holder.contains(element))
+    ) {
+      holder = holder.parentElement ?? document.body
+    }
+    return holder
+  }
+  const radiosByName = new Map<string, Element[]>()
+  // Each live radio of a name joins the others of that name
+  for (const radio of document.querySelectorAll('input[type="radio"][name]')) {
+    const name = radio.getAttribute('name') ?? ''
+    // A radio held still in a picture is no choice a reader makes
+    if (isLive(radio.closest('label') ?? radio)) {
+      radiosByName.set(name, [...(radiosByName.get(name) ?? []), radio])
+    }
+  }
+  const holders = [
     ...document.querySelectorAll('fieldset, [role="radiogroup"]'),
-  ].filter(
-    (holder) =>
-      holder.closest('[aria-hidden="true"], [inert]') === null &&
-      holder.checkVisibility() &&
+    ...[...radiosByName.values()]
+      .filter((radios) => radios.length >= 2)
+      .map(commonHolder),
+  ]
+  const choiceSets = holders.filter(
+    (holder, index) =>
+      holders.indexOf(holder) === index &&
+      holder !== document.body &&
+      isLive(holder) &&
       holder.querySelectorAll(choiceSelector).length >= 2 &&
       ![...holder.querySelectorAll('*')].some(isDrawnPart),
   )
   /**
-   * Finds the nearest drawn box that holds an element, or the body.
+   * Tells whether an element is a drawn part outside every set of choices.
    *
    * @param element - The element.
-   * @returns The box.
+   * @returns Whether it is a drawn part of the picture.
    */
-  function cardOf(element: Element): Element {
-    let holder = element.parentElement
-    // Up the tree to the first box that draws
+  function isPictureDrawnPart(element: Element): boolean {
+    return (
+      !choiceSets.some(
+        (set) => set.contains(element) || element.contains(set),
+      ) && isDrawnPart(element)
+    )
+  }
+  /**
+   * Finds the card of a set of choices: the nearest box that draws and holds it, or the body.
+   *
+   * @param choices - The set of choices.
+   * @returns The card.
+   */
+  function cardOf(choices: Element): Element {
+    let holder = choices.parentElement
+    // Up the tree past the boxes that draw nothing
     while (holder !== null && holder !== document.body) {
-      // The first box that draws holds the element as its card
+      // The first box that draws holds the choices as its card
       if (draws(holder)) {
         return holder
       }
@@ -156,49 +214,43 @@ function readFirstScreen(): FirstScreen {
     }
     return document.body
   }
-  const inFirstScreen = choiceSets.filter(
-    (choices) => choices.getBoundingClientRect().top < window.innerHeight,
-  )
-  const choicesStandAbovePicture = inFirstScreen.some((choices) => {
-    const walker = document.createTreeWalker(
-      cardOf(choices),
-      NodeFilter.SHOW_ELEMENT,
+  const choicesStandAbovePicture = choiceSets
+    .filter(
+      (choices) => choices.getBoundingClientRect().top < window.innerHeight,
     )
-    let isPastTheChoices = false
-    // The card's elements in order, up to its first drawn part
-    for (
-      let node = walker.nextNode();
-      node !== null;
-      node = walker.nextNode()
-    ) {
-      // The set of choices is passed on the way
-      if (node === choices) {
-        isPastTheChoices = true
-        continue
-      }
-      const element = node instanceof Element ? node : null
-      // The card's first drawn part, which stands in no set of choices and holds none, says whether the choices stand above it
-      if (
-        element !== null &&
-        !choiceSets.some(
-          (set) => set.contains(element) || element.contains(set),
-        ) &&
-        isDrawnPart(element)
+    .some((choices) => {
+      const walker = document.createTreeWalker(
+        cardOf(choices),
+        NodeFilter.SHOW_ELEMENT,
+      )
+      let isPastTheChoices = false
+      // The card's elements in order, up to its first drawn part
+      for (
+        let node = walker.nextNode();
+        node !== null;
+        node = walker.nextNode()
       ) {
-        return isPastTheChoices
+        // The set of choices is passed on the way
+        if (node === choices) {
+          isPastTheChoices = true
+          continue
+        }
+        // The card's first drawn part says whether the choices stand above it
+        if (node instanceof Element && isPictureDrawnPart(node)) {
+          return isPastTheChoices
+        }
       }
-    }
-    return false
-  })
+      return false
+    })
   const marked = [...document.querySelectorAll('[data-specimen-picture]')]
+  const shownMarks = marked.filter(
+    (element) =>
+      element.checkVisibility() && element.getBoundingClientRect().height > 0,
+  )
   const candidates =
     marked.length > 0
-      ? marked
-      : [...document.body.querySelectorAll('*')].filter(
-          (element) =>
-            isDrawnPart(element) &&
-            !choiceSets.some((set) => set.contains(element)),
-        )
+      ? shownMarks
+      : [...document.body.querySelectorAll('*')].filter(isPictureDrawnPart)
   let picture: FirstScreen['picture'] = null
   // The part that shows most is the one the first screen holds
   for (const candidate of candidates) {
@@ -234,9 +286,9 @@ function faultOf(screen: FirstScreen): string | null {
   if (!screen.isHeld) {
     return null
   }
-  // A held page whose picture is gone shows none of it
+  // A held page whose marked picture is hidden shows none of it
   if (screen.picture === null) {
-    return 'no part of the picture is drawn'
+    return 'no part of the picture is shown'
   }
   const { name, topPx, heightPx, shownPx } = screen.picture
   // Enough shows: a finger's row, or the whole of a shorter part
@@ -258,58 +310,124 @@ async function openSpecimen(page: Page, address: string): Promise<void> {
   await page.evaluate(async () => document.fonts.ready)
 }
 
-// Each part of ten pages gets a test of its own
-for (const part of pagesInParts(SPECIMEN_ADDRESSES)) {
-  test(`the specimens ${part.name} show some of their picture in the first screen of a phone and of the stage`, async ({
+/**
+ * Reads where the first element that a selector finds ends, from the top of the page.
+ *
+ * It runs in the browser's page, and so it uses nothing outside itself.
+ *
+ * @param selector - What picks out the part.
+ * @returns Its bottom edge, or `null` when the page has none.
+ */
+function bottomOf(selector: string): number | null {
+  const element = document.querySelector(selector)
+  return element === null
+    ? null
+    : Math.round(element.getBoundingClientRect().bottom + window.scrollY)
+}
+
+// Each window, its size given before the page opens: one change of size in a test hung Firefox's emulated phone
+for (const { name, width, height, query } of WINDOWS) {
+  test.describe(`in ${name}`, () => {
+    test.use({ viewport: { width, height } })
+
+    // Each part of ten pages gets a test of its own
+    for (const part of pagesInParts(SPECIMEN_ADDRESSES)) {
+      test(`the specimens ${part.name} show some of their picture in the first screen`, async ({
+        page,
+      }) => {
+        // Arrange
+        test.setTimeout(MS_PER_LOAD * part.addresses.length)
+        const found: string[] = []
+
+        // Act
+        // Each page of the part, opened at its top
+        for (const address of part.addresses) {
+          await openSpecimen(page, `${address}${query}`)
+          const fault = faultOf(await page.evaluate(readFirstScreen))
+          // A first screen that shows too little of the picture is named with the part it read
+          if (fault !== null) {
+            found.push(`${address}: ${fault}`)
+          }
+        }
+
+        // Assert
+        expect(SPECIMEN_ADDRESSES.length).toBeGreaterThan(300)
+        expect(found).toEqual([])
+      })
+    }
+  })
+}
+
+// The two pages of the first scan keep the part of their picture that the scan named whole in a phone's first screen
+for (const { address, subject, words } of [
+  {
+    address: '/specimens/css-grid-layout--columns-and-gap',
+    subject: '.gr .t',
+    words: 'the first tile of the grid',
+  },
+  {
+    address: '/specimens/floating-action-button--app-screens',
+    subject: '.ph .rows li',
+    words: 'the first row of the Mail screen',
+  },
+] as const) {
+  test(`${address} shows ${words} whole in the first screen of a phone`, async ({
     page,
   }) => {
     // Arrange
-    test.setTimeout(MS_PER_LOAD * WINDOWS.length * part.addresses.length)
-    const found: string[] = []
+    await openSpecimen(page, address)
 
     // Act
-    // Each window in turn, every page of the part in it
-    for (const { name, width, height, query } of WINDOWS) {
-      await page.setViewportSize({ width, height })
-      // Each page of the part, opened at its top
-      for (const address of part.addresses) {
-        await openSpecimen(page, `${address}${query}`)
-        const fault = faultOf(await page.evaluate(readFirstScreen))
-        // A first screen that shows too little of the picture is named with the part it read
-        if (fault !== null) {
-          found.push(`${address} in ${name}: ${fault}`)
-        }
-      }
-    }
+    const bottomPx = await page.evaluate(bottomOf, subject)
 
     // Assert
-    expect(SPECIMEN_ADDRESSES.length).toBeGreaterThan(300)
-    expect(found).toEqual([])
+    expect(bottomPx).not.toBeNull()
+    expect(bottomPx).toBeLessThanOrEqual(844)
   })
 }
 
 // The read is tried on pages that are wrong in one way each, so that a read that finds nothing can be told from a page that
 // has nothing to find
-test('the read names a picture that sixteen choices push below the first screen and a marked picture below it, and passes choices over a picture in view, a set of choices that is the specimen and a page with no choices', async ({
+test('the read names a picture that choices push below the first screen in each way a set of choices stands, and passes the pages it does not hold', async ({
   page,
 }) => {
   // Arrange
-  const choices = (count: number): string =>
-    `<fieldset style="margin: 0; padding: 0; border: 0">${Array.from(
+  const choices = (count: number, holder: string): string =>
+    `<${holder} style="display: block; margin: 0; padding: 0; border: 0">${Array.from(
       { length: count },
       (_, index) =>
         `<label style="display: block; height: 44px; margin-bottom: 8px">Choice ${String(index + 1)}<input type="radio" name="c"></label>`,
-    ).join('')}</fieldset>`
+    ).join('')}</${holder}>`
   const picture = '<div style="height: 120px; background: #345">A picture</div>'
   const card = (inside: string): string =>
     `<!doctype html><meta name="viewport" content="width=device-width"><body style="margin: 0"><section style="border: 1px solid #888">${inside}</section></body>`
   const pages = {
-    pushed: card(`${choices(16)}${picture}`),
-    inView: card(`${choices(3)}${picture}`),
+    pushed: card(`${choices(16, 'fieldset')}${picture}`),
+    radiosOfOneName: card(`${choices(16, 'div')}${picture}`),
+    inTheirOwnPanel: card(
+      `<div style="background: #222">${choices(16, 'fieldset')}</div>${picture}`,
+    ),
+    inTheirOwnPanelMarked: card(
+      `<div style="background: #222">${choices(16, 'fieldset')}</div><div data-specimen-picture style="height: 120px">A picture</div>`,
+    ),
+    cardsPressedWhole: card(
+      `${choices(16, 'fieldset')}<a href="#a" style="display: block; height: 200px; border: 1px solid #888">A product</a>`,
+    ),
     markedBelow: card(
       `<div style="height: 900px"></div><div data-specimen-picture style="height: 60px"></div>`,
     ),
-    onlyChoices: card(choices(20)),
+    markedHidden: card(
+      `<div data-specimen-picture style="display: none; height: 60px"></div>`,
+    ),
+    inView: card(`${choices(3, 'fieldset')}${picture}`),
+    onlyChoices: card(choices(20, 'fieldset')),
+    pictureFirst: card(`${picture}${choices(16, 'fieldset')}${picture}`),
+    setThatDraws: card(
+      `<fieldset><div style="height: 900px; background: #345"></div><input type="radio" name="d"><input type="radio" name="d"></fieldset>${picture}`,
+    ),
+    heldStill: card(
+      `<div aria-hidden="true">${choices(16, 'fieldset')}</div>${picture}`,
+    ),
     noChoices: card(`<p>Words</p>${picture}`),
   }
   const verdicts: Record<string, string | null> = {}
@@ -324,9 +442,17 @@ test('the read names a picture that sixteen choices push below the first screen 
   // Assert
   expect(verdicts).toEqual({
     pushed: 'div (120px tall) starts at 833px and shows 11px',
-    inView: null,
+    radiosOfOneName: 'div (120px tall) starts at 833px and shows 11px',
+    inTheirOwnPanel: null,
+    inTheirOwnPanelMarked: 'div (120px tall) starts at 833px and shows 11px',
+    cardsPressedWhole: 'a (202px tall) starts at 833px and shows 11px',
     markedBelow: 'div (60px tall) starts at 901px and shows 0px',
+    markedHidden: 'no part of the picture is shown',
+    inView: null,
     onlyChoices: null,
+    pictureFirst: null,
+    setThatDraws: null,
+    heldStill: null,
     noChoices: null,
   })
 })
