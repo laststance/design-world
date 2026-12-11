@@ -359,7 +359,7 @@ What the agents take from it:
   and 89 to 84 and 102). B stayed at 846 of 918 (English 421, Japanese 425), one row moving from 18th to 17th; A went
   from 799 to 798 (English 391 to 390: one question from 3rd to 4th); first one and first twelve as they were in both.
   The proof 173 of 180 with every rank as `main` had it, the names 26 of 26, the pages 0 of 37 lowered, the held set
-  477 of 498 before and after. The search file grew from 2,641,150 to 2,656,741 bytes (850,472 to 854,036 gzipped);
+  477 of 498 before and after. The search file grew from 2,641,150 to 2,656,743 bytes (850,472 to 854,038 gzipped);
   the meaning files stayed byte for byte. The cheaper carrier (the names as keywords of the entry) was not needed.
 - The same patch also changes what a reader sees of a search, and none of how it ranks (the little words, the plural
   fold and the separator moved from `orama-index.ts` to `src/search/words.ts`, which the dialog's marks read too):
