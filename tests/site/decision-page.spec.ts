@@ -408,6 +408,15 @@ test(
     // Act
     await page.keyboard.press('End')
     await expect.poll(async () => markedParts(page)).toEqual(['Used for'])
+    // Home is pressed once End's scroll has come to rest at the end: a key pressed while it still runs may be lost to it
+    await expect
+      .poll(async () =>
+        page.evaluate(
+          () =>
+            innerHeight + scrollY >= document.documentElement.scrollHeight - 2,
+        ),
+      )
+      .toBe(true)
     await page.keyboard.press('Home')
     await expect
       .poll(async () => markedParts(page))

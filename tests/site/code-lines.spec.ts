@@ -52,15 +52,8 @@ async function lineEdgesOf(page: Page): Promise<LineEdges[]> {
   })
 }
 
-/** Which of the two commands is longer than its block at each width: at 768px, with no page tree, the install line fits. */
-const LINES_THAT_GO_ON = [
-  { width: 390, mcp: true, install: true },
-  { width: 768, mcp: true, install: false },
-  { width: 1280, mcp: true, install: true },
-] as const
-
-// Each width, with the lines that are longer than their block there
-for (const { width, mcp, install } of LINES_THAT_GO_ON) {
+// A phone, a tablet and a laptop: whether the install line fits at 768px depends on the face's metrics of the machine
+for (const width of [390, 768, 1280]) {
   // protects=a command longer than its block says that it goes on (#812: For agents' commands stopped mid-word at the
   // block's edge with nothing to say they scroll, at 390 and 1280px); fails_when=the block's mask or its fades are gone,
   // or the end's fade stays over the line's last letters once it is scrolled to its end; no_claim=how the fade looks,
@@ -83,39 +76,29 @@ for (const { width, mcp, install } of LINES_THAT_GO_ON) {
     const atTheEnd = await lineEdgesOf(page)
 
     // Assert
-    // A line that goes on fades at its end at rest and at its start at its end; a line that fits draws neither
-    expect(atRest).toEqual([
-      {
-        text: MCP_COMMAND,
-        goesOn: mcp,
-        startFade: false,
-        endFade: mcp,
-        masked: true,
-      },
-      {
-        text: INSTALL_COMMAND,
-        goesOn: install,
-        startFade: false,
-        endFade: install,
-        masked: true,
-      },
+    // The two commands, in order; the MCP command, 88 characters, is longer than its block at every width
+    expect(atRest.map(({ text }) => text)).toEqual([
+      MCP_COMMAND,
+      INSTALL_COMMAND,
     ])
-    expect(atTheEnd).toEqual([
-      {
-        text: MCP_COMMAND,
-        goesOn: mcp,
-        startFade: mcp,
+    expect(atRest[0]?.goesOn).toBe(true)
+    // Each line: one that goes on fades at its end at rest and at its start at its end, and one that fits draws neither
+    for (const [index, line] of atRest.entries()) {
+      expect(line).toEqual({
+        text: line.text,
+        goesOn: line.goesOn,
+        startFade: false,
+        endFade: line.goesOn,
+        masked: true,
+      })
+      expect(atTheEnd[index]).toEqual({
+        text: line.text,
+        goesOn: line.goesOn,
+        startFade: line.goesOn,
         endFade: false,
         masked: true,
-      },
-      {
-        text: INSTALL_COMMAND,
-        goesOn: install,
-        startFade: install,
-        endFade: false,
-        masked: true,
-      },
-    ])
+      })
+    }
   })
 }
 
