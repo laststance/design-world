@@ -83,7 +83,8 @@ export function sidesWithMore(
  * @param track - The row's visible viewport span and scroll bounds.
  * @param pill - The focused pill's horizontal span in viewport pixels: with its focus ring, where the ring is to clear
  *   the fade too.
- * @param fadeWidth - How wide each edge fade is: 56px on a section track, 32px on the row of chips.
+ * @param fadeWidth - How far in from each edge the pill must stand: 56px on a section track, and on the row of chips
+ *   its `scroll-padding-inline`, 36px (the 32px fade and the 4px its double ring reaches past a chip).
  * @returns The clamped `scrollLeft` to apply to the row.
  *
  * @example

@@ -10,6 +10,9 @@
         "content/**/meta.ts",
         "pages/**/*.astro",
         "features/variant-files/*-endpoint.ts",
+        "features/registry/*-endpoint.ts",
+        "features/agents/mcp-function.ts",
+        "api/*.ts",
         "features/search-meaning/*-endpoint.ts",
         "features/site-icon/*-endpoint.ts"
       ],
@@ -253,6 +256,7 @@
       { "name": "root", "patterns": ["*.ts", "*.mjs", "*.css"] },
       { "name": "content", "patterns": ["content/**"] },
       { "name": "pages", "patterns": ["pages/**"] },
+      { "name": "api", "patterns": ["api/**"] },
       {
         "name": "specimen-registry",
         "patterns": [
@@ -305,6 +309,7 @@
         ]
       },
       { "from": "specimen-registry", "allow": ["specimen-registry", "lib"] },
+      { "from": "api", "allow": ["api"] },
       {
         "from": "specimen-guards",
         "allow": ["specimen-guards", "specimens", "lib", "root"]

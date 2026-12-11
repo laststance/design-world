@@ -2,7 +2,6 @@ import type { ReactElement } from 'react'
 
 import {
   ERROR_ICON_CLASS,
-  FIELD_HINT_CLASS,
   FIELD_LABEL_CLASS,
 } from '../shared/form-class-names.ts'
 import { ErrorIcon } from '../shared/form-icons.tsx'
@@ -10,6 +9,7 @@ import type { NamedState } from '../shared/StateKeyList.tsx'
 
 import {
   FIXED_LINE_CLASS,
+  HINT_LINE_CLASS,
   PAGE_LINE_CLASS,
   PINNED_BOX_CLASS,
   SAMPLE_BOX_CLASS,
@@ -18,7 +18,8 @@ import {
   SAMPLE_BUBBLE_POINT_CLASS,
   SAMPLE_CLASS,
 } from './bubble-class-names.ts'
-import { TickIcon } from './bubble-icons.tsx'
+import { InfoIcon, TickIcon } from './bubble-icons.tsx'
+import { HINT_WORDS } from './bubble-model.ts'
 
 /** What {@link BoxSample} draws. */
 interface BoxSampleProps {
@@ -57,6 +58,25 @@ function BoxSample({ value, look, children }: BoxSampleProps): ReactElement {
 }
 
 /**
+ * The hint under the box, as the live card draws it while nothing is wrong with the address.
+ *
+ * @returns The hint line.
+ *
+ * @example
+ * ```tsx
+ * <HintLine />
+ * ```
+ */
+function HintLine(): ReactElement {
+  return (
+    <p className={HINT_LINE_CLASS}>
+      <InfoIcon className={ERROR_ICON_CLASS} />
+      <span>{HINT_WORDS}</span>
+    </p>
+  )
+}
+
+/**
  * The bubble the browser draws, pinned as a picture. The browser's own bubble is not part of the page, so no recording
  * of the page can show it: this drawing stands for it, in the browser's white with a warning mark, pointing at the box.
  *
@@ -90,7 +110,11 @@ export const BUBBLE_STATES: readonly NamedState[] = [
     name: 'Valid',
     description:
       'An address of the right shape: the browser says nothing and the form is sent. The page styles no state of its own.',
-    sample: <BoxSample look="rest" value="alder@example.com" />,
+    sample: (
+      <BoxSample look="rest" value="alder@example.com">
+        <HintLine />
+      </BoxSample>
+    ),
   },
   {
     id: 'bubble',
@@ -124,7 +148,7 @@ export const BUBBLE_STATES: readonly NamedState[] = [
       'A white ring stands off the box for the keyboard. After a refused send the browser puts the focus here by itself.',
     sample: (
       <BoxSample look="focus" value="alder.brindle">
-        <p className={FIELD_HINT_CLASS}>Use the address you sign in with.</p>
+        <HintLine />
       </BoxSample>
     ),
   },

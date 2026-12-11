@@ -310,8 +310,12 @@ test("in the entry page's stage, Escape folds the HUD card and the reader stays 
 /** The moments of a fold at which the strip under its box is read, as shares of its length: its first frame, three between and its last. */
 const FOLD_MOMENTS = [0, 0.25, 0.5, 0.75, 0.995] as const
 
-/** How long a held fold lasts, in seconds: so long that it does not move while the strip is taken. */
-const HELD_FOLD_S = 100
+/**
+ * How long a held fold lasts, in seconds: so long that it does not move while its height is read and the strip is taken,
+ * however slowly a runner draws. A fold held for 100 s still ran: on iPhone the runner drew a frame in about 140ms, and
+ * in the 0.3s from the fold's start to the read its `ease-out` had opened the comment thread 0.64 to 0.84px (#779).
+ */
+const HELD_FOLD_S = 100_000
 
 /**
  * Takes the strip of the page under a `<details>` box at one moment of an open or a close: from 2px under the box, so
@@ -319,9 +323,9 @@ const HELD_FOLD_S = 100
  *
  * It exists because the fold's transition is on no list of the page's animations (`document.getAnimations()` holds no
  * transition of `::details-content` in the three engines), so it cannot be held on its timeline as
- * `transition-film.ts` holds a fade. Each moment is reached instead by giving the fold's own transitions a length of
- * 100 s and a delay of minus that share of it, so that the fold starts at that moment and stands still while the strip
- * is taken; each transition keeps its own property and its own curve. The fold is first set to where the open or the
+ * `transition-film.ts` holds a fade. Each moment is reached instead by giving the fold's own transitions the length of
+ * {@link HELD_FOLD_S} and a delay of minus that share of it, so that the fold starts at that moment and stands still while
+ * the strip is taken; each transition keeps its own property and its own curve. The fold is first set to where the open or the
  * close starts with no transition.
  *
  * @param page - The specimen page.
@@ -329,7 +333,7 @@ const HELD_FOLD_S = 100
  * @param isOpening - Whether the moment is one of an open; else of a close.
  * @param moment - The share of the fold's length that has passed, from 0 to 1.
  * @param stripPx - The strip's height, which stops short of what stands next under the box.
- * @returns The strip as a PNG, and the box's height in whole pixels, read on the frame the strip shows.
+ * @returns The strip as a PNG, and the box's height in pixels as the browser lays it out, read on the frame the strip shows.
  */
 async function stripUnderTheBoxAt(
   page: Page,
@@ -337,7 +341,7 @@ async function stripUnderTheBoxAt(
   isOpening: boolean,
   moment: number,
   stripPx: number,
-): Promise<{ strip: Buffer; heightPx: number }> {
+): Promise<{ strip: Buffer; height: number }> {
   const box = await page.evaluate(
     async ({ detailsSelector, opening, delayS, heldS }) => {
       const nextFrame = async (): Promise<void> =>
@@ -366,7 +370,7 @@ async function stripUnderTheBoxAt(
       await nextFrame()
       await nextFrame()
       const { left, bottom, width, height } = details.getBoundingClientRect()
-      return { left, bottom, width, heightPx: Math.round(height) }
+      return { left, bottom, width, height }
     },
     {
       detailsSelector: selector,
@@ -383,7 +387,7 @@ async function stripUnderTheBoxAt(
       height: stripPx,
     },
   })
-  return { strip, heightPx: box.heightPx }
+  return { strip, height: box.height }
 }
 
 /** The folds whose body has padding or text at its top, which the shared fold drew under the closed box (#588). */
@@ -430,7 +434,7 @@ for (const { slug, selector, stripPx } of FOLDS_WITH_A_BODY_AT_THEIR_TOP) {
     for (const isOpening of [true, false]) {
       // Each moment of the open, then of the close
       for (const moment of FOLD_MOMENTS) {
-        const { strip, heightPx } = await stripUnderTheBoxAt(
+        const { strip, height } = await stripUnderTheBoxAt(
           page,
           selector,
           isOpening,
@@ -438,7 +442,7 @@ for (const { slug, selector, stripPx } of FOLDS_WITH_A_BODY_AT_THEIR_TOP) {
           stripPx,
         )
         const at = `${isOpening ? 'open' : 'close'} at ${String(moment)}`
-        heightAt.set(at, heightPx)
+        heightAt.set(at, height)
         underTheBox.push(
           `${at}: ${strip.equals(atRest) ? 'as under the closed box' : 'drawn under the box'}`,
         )
@@ -458,9 +462,174 @@ for (const { slug, selector, stripPx } of FOLDS_WITH_A_BODY_AT_THEIR_TOP) {
       'close at 0.75: as under the closed box',
       'close at 0.995: as under the closed box',
     ])
-    // The open starts, and the close ends, at the closed box's height
-    expect(heightAt.get('open at 0')).toBe(Math.round(closedBox.height))
-    expect(heightAt.get('close at 0.995')).toBe(Math.round(closedBox.height))
+    // The open starts, and the close ends, at the closed box's height, as the browser lays it out: within half a pixel,
+    // so that a fold that starts a whole pixel open fails
+    expect(
+      Math.abs((heightAt.get('open at 0') ?? 0) - closedBox.height),
+    ).toBeLessThan(0.5)
+    expect(
+      Math.abs((heightAt.get('close at 0.995') ?? 0) - closedBox.height),
+    ).toBeLessThan(0.5)
+  })
+}
+
+/**
+ * Reads, at one moment of an open or a close, how far the foot of a `<details>` box stands under the foot of its body
+ * as the reader sees it: the body's own foot, or the box's inner foot where the box cuts the body. A fold whose body
+ * keeps up with its box stands this far apart at every moment as it does at rest; a body stretched to its grid track
+ * stands at the square of the track's share and leaves an empty band under it (#679: up to 172px in the job log).
+ *
+ * The moment is held as {@link stripUnderTheBoxAt} holds it: the fold's transitions take {@link HELD_FOLD_S}, started that
+ * share in.
+ *
+ * @param page - The specimen page.
+ * @param selector - Selects the `<details>`.
+ * @param bodySelector - Selects the body inside it, whose foot is read.
+ * @param isOpening - Whether the moment is one of an open; else of a close.
+ * @param moment - The share of the fold's length that has passed, from 0 to 1.
+ * @returns The box's foot less the body's seen foot, in whole pixels.
+ */
+async function bandUnderTheBodyAt(
+  page: Page,
+  selector: string,
+  bodySelector: string,
+  isOpening: boolean,
+  moment: number,
+): Promise<number> {
+  return page.evaluate(
+    async ({ detailsSelector, body, opening, delayS, heldS }) => {
+      const nextFrame = async (): Promise<void> =>
+        new Promise((resolve) => {
+          requestAnimationFrame(() => {
+            resolve()
+          })
+        })
+      const details = document.querySelector(detailsSelector)
+      const log = details?.querySelector(body)
+      // A selector that finds no `<details>` or no body leaves nothing to read
+      if (!(details instanceof HTMLDetailsElement) || !log) {
+        throw new Error(`no <details> with ${body} at ${detailsSelector}`)
+      }
+      const timing =
+        document.querySelector('#held-fold') ?? document.createElement('style')
+      timing.id = 'held-fold'
+      document.head.append(timing)
+      timing.textContent =
+        'details::details-content { transition: none !important; }'
+      details.open = !opening
+      await nextFrame()
+      await nextFrame()
+      timing.textContent = `details::details-content { transition-duration: ${String(heldS)}s !important; transition-delay: -${String(delayS)}s !important; }`
+      await nextFrame()
+      details.open = opening
+      await nextFrame()
+      await nextFrame()
+      const style = getComputedStyle(details)
+      const boxFoot = details.getBoundingClientRect().bottom
+      const innerFoot =
+        boxFoot -
+        parseFloat(style.paddingBottom) -
+        parseFloat(style.borderBottomWidth)
+      return Math.round(
+        boxFoot - Math.min(log.getBoundingClientRect().bottom, innerFoot),
+      )
+    },
+    {
+      detailsSelector: selector,
+      body: bodySelector,
+      opening: isOpening,
+      delayS: moment * HELD_FOLD_S,
+      heldS: HELD_FOLD_S,
+    },
+  )
+}
+
+// The phone's width, where the log is tallest, and a laptop's
+for (const width of [390, 1280]) {
+  test(`code-block--job-log-with-digest folds the log of its open step with the step's box, cut at the box's foot at every moment of an open and a close, at ${String(width)} px (#679)`, async ({
+    page,
+  }) => {
+    // Arrange
+    await openSpecimen(
+      page,
+      'code-block--job-log-with-digest',
+      // Tall enough that the open step and the strip under it stand in the window at 390px, where the log is 704px tall
+      { width, height: 1100 },
+      'no-preference',
+    )
+    const step = '.steps > details.step:nth-child(2)'
+    // The step arrives open: it is closed at once, and the strip under its closed box is the strip every moment keeps
+    const closedBox = await page.locator(step).evaluate(async (element) => {
+      // The selector names the step's `<details>`
+      if (!(element instanceof HTMLDetailsElement)) {
+        throw new Error('the step is no <details>')
+      }
+      const timing = document.createElement('style')
+      timing.textContent =
+        'details::details-content { transition: none !important; }'
+      document.head.append(timing)
+      element.open = false
+      await new Promise<void>((resolve) => {
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            resolve()
+          })
+        })
+      })
+      timing.remove()
+      const { left, bottom, width } = element.getBoundingClientRect()
+      return { left, bottom, width }
+    })
+    // The steps stand 8px apart: the strip keeps 2px off the next step, whose place the fold moves by a fraction of a pixel
+    const stripPx = 4
+    const atRest = await page.screenshot({
+      clip: {
+        x: Math.ceil(closedBox.left) + 2,
+        y: Math.ceil(closedBox.bottom) + 2,
+        width: Math.floor(closedBox.width) - 4,
+        height: stripPx,
+      },
+    })
+    const moments: string[] = []
+
+    // Act
+    for (const isOpening of [true, false]) {
+      // Each moment of the open, then of the close
+      for (const moment of FOLD_MOMENTS) {
+        const band = await bandUnderTheBodyAt(
+          page,
+          step,
+          '.log',
+          isOpening,
+          moment,
+        )
+        const { strip } = await stripUnderTheBoxAt(
+          page,
+          step,
+          isOpening,
+          moment,
+          stripPx,
+        )
+        moments.push(
+          `${isOpening ? 'open' : 'close'} at ${String(moment)}: ${String(band)}px, ${strip.equals(atRest) ? 'as under the closed box' : 'drawn under the box'}`,
+        )
+      }
+    }
+
+    // Assert
+    // The step's padding and border are all that stand under its log (4px and 1px), and nothing of the log is under the box
+    expect(moments).toEqual([
+      'open at 0: 5px, as under the closed box',
+      'open at 0.25: 5px, as under the closed box',
+      'open at 0.5: 5px, as under the closed box',
+      'open at 0.75: 5px, as under the closed box',
+      'open at 0.995: 5px, as under the closed box',
+      'close at 0: 5px, as under the closed box',
+      'close at 0.25: 5px, as under the closed box',
+      'close at 0.5: 5px, as under the closed box',
+      'close at 0.75: 5px, as under the closed box',
+      'close at 0.995: 5px, as under the closed box',
+    ])
   })
 }
 

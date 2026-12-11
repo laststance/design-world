@@ -6,7 +6,10 @@ import { revealFocusedElements } from './focus-reveal.ts'
 import { holdFragmentLinks } from './fragment-links.ts'
 import { connectSpecimenFrame, holdFramedPage } from './frame-bridge.ts'
 import { holdLabelPresses } from './label-presses.ts'
-import { returnFocusFromPopovers } from './popover-focus.ts'
+import {
+  keepTabInOpenDialogs,
+  returnFocusFromPopovers,
+} from './popover-focus.ts'
 import { scrollRegionsByKey } from './scroll-region-keys.ts'
 import { readSpecimenAddress } from './specimen-state.ts'
 import { SpecimenBoundary } from './SpecimenBoundary.tsx'
@@ -144,5 +147,7 @@ function FrameBridge({
   useEffect(() => scrollRegionsByKey(window), [])
   // A popover that closes gives the focus back to its button, in every engine
   useEffect(() => returnFocusFromPopovers(window), [])
+  // A popover that is a dialog keeps Tab inside it while it is open, in every engine
+  useEffect(() => keepTabInOpenDialogs(window), [])
   return null
 }

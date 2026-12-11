@@ -1,6 +1,7 @@
 import { chromium, expect, test } from '@playwright/test'
 import type { Browser, Page } from '@playwright/test'
 
+import { unfinishedAnimationsOf } from './animation-end.ts'
 import { axeResultsOf } from './axe-results.ts'
 import { measureHitAreas } from './hit-area.ts'
 import { pressTab } from './tab-key.ts'
@@ -143,7 +144,48 @@ for (const slug of SLUGS) {
   }
 }
 
-// Each variant has no axe violation in each state the specimen names: with no notice, brought back, and with its choices open
+/** The longest a fade of a cookie notice or its layer may take, delay included: each fades over 200ms. */
+const FADE_END_MS = 1_000
+
+/**
+ * Runs axe on the page once its fades have ended, and says what it finds: a notice and its preference layer fade in over
+ * 200ms, and axe read the layer's words at a third of its opacity, a contrast its own words never have at rest (#777:
+ * 22 elements of color-contrast on iPad, as a layer held at 0.1 to 0.3 of its fade gives in every engine). The fades
+ * are taken to their end as `settled` of `menu-bar-extra.spec.ts` waits for a flyout: two frames first, then each fade.
+ *
+ * @param page - The page, in the state to check, its fades still on their way or not.
+ * @param state - The name of the state, which every line starts with.
+ * @returns `<state>: <rule id> (<how many elements>)` for each violation, and a line for each fade that does not end in
+ *   time; none when axe finds nothing.
+ */
+async function violationsAtRestIn(
+  page: Page,
+  state: string,
+): Promise<string[]> {
+  // Two frames first, so that a fade that the last press has to start is running when the animations are asked for: a
+  // notice that comes back is drawn out of its place for one frame and starts its fade from the next
+  await page.evaluate(
+    async () =>
+      new Promise<void>((resolve) => {
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            resolve()
+          })
+        })
+      }),
+  )
+  // Each fade that ends in time is taken to its end on its own timing, never waited out on the clock
+  const unended = await unfinishedAnimationsOf(page, FADE_END_MS)
+  return [
+    ...unended.map(
+      (animation) => `${state}: a fade that does not end, ${animation}`,
+    ),
+    ...(await violationsIn(page, state)),
+  ]
+}
+
+// Each variant has no axe violation in each state the specimen names: with no notice, brought back, and with its choices
+// open, each read where the page rests once its fades have ended
 for (const slug of SLUGS) {
   test(`${slug} has no axe violation with no notice, with the notice brought back by Cookie settings, and with its preference layer open`, async ({
     page,
@@ -154,9 +196,9 @@ for (const slug of SLUGS) {
     const found: string[] = []
 
     // Act
-    found.push(...(await violationsIn(page, 'no notice')))
+    found.push(...(await violationsAtRestIn(page, 'no notice')))
     await page.getByRole('button', { name: 'Cookie settings' }).click()
-    found.push(...(await violationsIn(page, 'brought back')))
+    found.push(...(await violationsAtRestIn(page, 'brought back')))
     const manage = page.getByRole('button', {
       name: /^(Customise|Customise settings|More options|Manage cookies)$/u,
     })
@@ -164,13 +206,46 @@ for (const slug of SLUGS) {
     if ((await manage.count()) > 0) {
       await manage.first().click()
       await expect(page.getByRole('dialog')).toBeVisible()
-      found.push(...(await violationsIn(page, 'preference layer open')))
+      found.push(...(await violationsAtRestIn(page, 'preference layer open')))
     }
 
     // Assert
     expect(found).toEqual([])
   })
 }
+
+// protects=the test above still sees a layer whose words are too faint once it has finished fading in; fails_when=a
+// preference layer whose text stands at 1.3:1 at rest reads as clean, so that the end of the fade hid a real fault;
+// no_claim=the variants' own colours, which the test above reads
+test('illustrated-three-choice built wrong, its preference layer’s words too faint at rest, has a color-contrast violation once the layer has faded in', async ({
+  page,
+}) => {
+  // Arrange
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await openSpecimen(page, 'illustrated-three-choice', 'closed')
+  await page.getByRole('button', { name: 'Cookie settings' }).click()
+  await page.addStyleTag({
+    content:
+      '[role="dialog"] :is(h2, p, li, span) { color: #e5e5e5 !important; }',
+  })
+
+  // Act
+  await page
+    .getByRole('button', {
+      name: /^(Customise|Customise settings|More options|Manage cookies)$/u,
+    })
+    .first()
+    .click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+  const found = await violationsAtRestIn(page, 'preference layer open')
+
+  // Assert
+  expect(found).toContainEqual(
+    expect.stringMatching(
+      /^preference layer open: color-contrast \(\d+ elements\)$/u,
+    ),
+  )
+})
 
 /**
  * Tabs through the open page, once round, and lists the stops that lie outside the window or that something covers.

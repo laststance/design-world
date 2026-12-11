@@ -3,7 +3,7 @@
     - heading "Sign in to Brindlewick" [level=1]
     - paragraph: Welcome back. Use the account you made your notebook with.
     - button "Continue with Quillon"
-    - status
+    - status: Quillon confirms who you are, then brings you back to this card.
     - text: New to Brindlewick?
     - button "Sign up"
   - text: Provider

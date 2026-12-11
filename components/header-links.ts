@@ -67,6 +67,32 @@ export function liveSectionLinks(
   )
 }
 
+/** The link the top bar's dark grey "Connect your agent" pill and the menu's row are: the page For agents. */
+interface AgentLink {
+  readonly label: 'Connect your agent'
+  readonly href: '/agents'
+}
+
+/**
+ * Gives the link to the page For agents that the top bar shows as a dark grey pill where it fits beside the search
+ * field and "GitHub" (from 84rem), and that the menu holds as a row below 64rem (design review D14, #490). The page is
+ * linked only while it is live, as every link of the frame is.
+ *
+ * {@link SiteHeader} and {@link MobileNav} call it while a page renders, with the build's catalog.
+ *
+ * @param catalog - The catalog, which says whether the page For agents is live.
+ * @returns The link; `null` while the page is not live.
+ *
+ * @example
+ * ```ts
+ * connectYourAgentLink(catalog) // => { label: 'Connect your agent', href: '/agents' }
+ * ```
+ */
+export function connectYourAgentLink(catalog: Catalog): AgentLink | null {
+  const link: AgentLink = { label: 'Connect your agent', href: '/agents' }
+  return isLive(catalog, link.href) ? link : null
+}
+
 /**
  * Writes the inline style for the mobile menu's grid of sections from 40rem (`SectionLinks.astro`), choosing a balanced
  * column count up to four (7 sections stand 4 and 3) so no section stands alone on the last row.

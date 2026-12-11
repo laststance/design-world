@@ -493,8 +493,11 @@
     gap: 12px;
     align-content: start;
     min-width: 0;
-    padding: 16px 0 0;
-    border-top: 1px solid #2e2e2e;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    /* 43px: the stage's 26px corner, 17px in, is concentric with it */
+    border-radius: 43px;
+    background: #141414;
     overflow-wrap: anywhere;
   }
   .sp .wide {

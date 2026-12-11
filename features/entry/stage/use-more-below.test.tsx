@@ -76,6 +76,12 @@ function listenerTarget(listeners: Listeners): {
   }
 }
 
+/** What the stage reads of a change in the frame's document: its kind and, for an attribute, the attribute's name. */
+interface FakeMutationRecord {
+  readonly type: 'attributes' | 'childList'
+  readonly attributeName: string | null
+}
+
 /**
  * Builds a frame whose document and window the stage can read, as the browser gives them for a specimen of the site: the
  * document's sizes, an optional app-screen `main` scroller, the listeners the stage puts on the window and the document,
@@ -95,6 +101,10 @@ function frameWith(
   resize: () => void
   /** Tells the stage that attributes changed in the frame: an `inert` as a modal opens or shuts, or a `style` alone. */
   changeAttribute: (attributeName: string) => void
+  /** Tells the stage that an element was added to the frame's document: a layer that a portal mounts. */
+  addElement: () => void
+  /** Tells the stage that a part's `style` alone changed in the frame: a layer placed by its script, or a part that moves. */
+  changeStyle: () => void
   /** Fires an event of the frame's window or document that the stage hears, if it still hears it. */
   fire: (target: 'window' | 'document', type: string) => void
   /** How many listeners of the stage still stand on the frame's window and document. */
@@ -108,9 +118,8 @@ function frameWith(
   const windowListeners: Listeners = new Map()
   const documentListeners: Listeners = new Map()
   let onResize: () => void = () => undefined
-  let onMutation: (
-    records: readonly { attributeName: string }[],
-  ) => void = () => undefined
+  let onMutation: (records: readonly FakeMutationRecord[]) => void = () =>
+    undefined
   // The frames the stage asked the frame's window for, which the test draws when it says so
   const askedFrames = new Map<number, () => void>()
   let lastFrame = 0
@@ -152,7 +161,7 @@ function frameWith(
       defaultView: {
         MutationObserver: class {
           constructor(
-            listener: (records: readonly { attributeName: string }[]) => void,
+            listener: (records: readonly FakeMutationRecord[]) => void,
           ) {
             onMutation = listener
           }
@@ -212,7 +221,17 @@ function frameWith(
     },
     changeAttribute: (attributeName: string): void => {
       act(() => {
-        onMutation([{ attributeName }])
+        onMutation([{ type: 'attributes', attributeName }])
+      })
+    },
+    addElement: (): void => {
+      act(() => {
+        onMutation([{ type: 'childList', attributeName: null }])
+      })
+    },
+    changeStyle: (): void => {
+      act(() => {
+        onMutation([{ type: 'attributes', attributeName: 'style' }])
       })
     },
     fire: (target: 'window' | 'document', type: string): void => {
@@ -544,4 +563,57 @@ test('reads the frame once at the next frame for every transition that ends befo
   expect([readsBeforeTheFrame, readsAfterTheFrame, framesAsked()]).toEqual([
     0, 1, 0,
   ])
+})
+
+// protects=the fade leaves a layer that a portal mounts into the window's foot in the frame the layer is placed, though its
+// positioner places it a moment after the mount by its style alone (#775: Base UI's menu stood under the fade for two
+// frames in WebKit on the Linux runner); fails_when=the stage reads the mount alone, before the layer stands in its place,
+// and asks for no read at the next frame; no_claim=the frames a browser draws, which tests/site/stage-more-below.spec.ts reads
+test('reads the frame again at the next frame once an element is added, where a mounted layer stands in its place', () => {
+  // Arrange
+  const { frame, addElement, drawFrame } = frameWith({
+    scrollTop: 0,
+    clientHeight: 576,
+    scrollHeight: 3039,
+  })
+  const part = mountPart(frame, true)
+  // The menu is mounted at the window's top, and its positioner moves it into the foot before the next frame
+  vi.mocked(isFootHeldByPinnedLayer).mockReturnValue(false)
+
+  // Act
+  addElement()
+  const shownAtTheMount = part.shown()
+  vi.mocked(isFootHeldByPinnedLayer).mockReturnValue(true)
+  drawFrame()
+
+  // Assert
+  expect([shownAtTheMount, part.shown()]).toEqual(['true', 'false'])
+})
+
+// protects=the fade leaves a layer that a portal mounts in the task its positioner places it, by its style alone, before
+// the page draws it there (#775); fails_when=a change of style right after a mount is not heard, or one at any other time
+// is (a part that moves on every frame would have the stage read the frame on every frame); no_claim=the browser's frames
+test('hears a change of `style` alone between an element added and the next frame, where a layer is placed, and not after it', () => {
+  // Arrange
+  const { frame, addElement, changeStyle, drawFrame } = frameWith({
+    scrollTop: 0,
+    clientHeight: 576,
+    scrollHeight: 3039,
+  })
+  const part = mountPart(frame, true)
+  vi.mocked(isFootHeldByPinnedLayer).mockReturnValue(false)
+  addElement()
+
+  // Act
+  // The positioner places the menu in the window's foot in the task that mounted it
+  vi.mocked(isFootHeldByPinnedLayer).mockReturnValue(true)
+  changeStyle()
+  const shownOncePlaced = part.shown()
+  drawFrame()
+  // After the frame, the menu shuts by its style alone, as a part that moves would: nothing is read
+  vi.mocked(isFootHeldByPinnedLayer).mockReturnValue(false)
+  changeStyle()
+
+  // Assert
+  expect([shownOncePlaced, part.shown()]).toEqual(['false', 'false'])
 })

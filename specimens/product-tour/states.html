@@ -228,8 +228,11 @@
     gap: 12px;
     align-content: start;
     min-width: 0;
-    padding: 16px 0 0;
-    border-top: 1px solid #2e2e2e;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    /* 46px: the stage's 25px corner stands 17px in, and the step picks' 10px stand 34px in where they wrap at 390px */
+    border-radius: 46px;
+    background: #141414;
     overflow-wrap: anywhere;
   }
   .sp .wide {
@@ -404,7 +407,8 @@
     min-height: 23.5rem;
     padding: 12px;
     border: 1px solid #3a3a3a;
-    border-radius: 12px;
+    /* 25px: the bubble's 12px corner, 13px in, is concentric with it, and the spotlight's stands under it */
+    border-radius: 25px;
     background: #0f0f0f;
   }
   .sp .app {
@@ -429,7 +433,7 @@
     top: 6px;
     height: 60px;
     border: 2px solid #7cb7ff;
-    border-radius: 5px;
+    border-radius: 12px;
     box-shadow: 0 0 0 999px rgba(0, 0, 0, 0.62);
   }
   .sp .bc {
@@ -451,7 +455,7 @@
     gap: 8px;
     padding: 12px;
     border: 1px solid #7cb7ff;
-    border-radius: 10px;
+    border-radius: 12px;
     background: #1b2635;
   }
   .sp .bb::before {
@@ -495,7 +499,6 @@
   .sp .bb .btn {
     min-width: 44px;
     padding: 0 12px;
-    border-radius: 8px;
     font-size: 0.875rem;
     user-select: none;
   }

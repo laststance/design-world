@@ -33,15 +33,15 @@
         <legend class="cap">Size</legend>
         <div class="row three">
           <label class="pick"
-            ><input class="vh" type="radio" name="sp-size" id="s-s" /> Small
+            ><input class="vh" type="radio" name="sp-size" id="s-s" />
             40px</label
           >
           <label class="pick"
             ><input class="vh" type="radio" name="sp-size" id="s-m" checked />
-            Medium 56px</label
+            56px</label
           >
           <label class="pick"
-            ><input class="vh" type="radio" name="sp-size" id="s-l" /> Large
+            ><input class="vh" type="radio" name="sp-size" id="s-l" />
             72px</label
           >
         </div>
@@ -72,7 +72,7 @@
       ><span class="out" id="o-chat">Opened: a new chat.</span
       ><span class="out" id="o-feed">Opened: a new post.</span>
     </p>
-    <div class="phones">
+    <div class="phones" data-specimen-picture>
       <div
         class="ph"
         data-own-shape="a phone's own corner, which belongs to the device"
@@ -641,15 +641,17 @@
     flex: 0 1 calc((221px - 100cqw) * 999);
   }
   .sp .row.three > label.pick {
-    flex: 0 1 calc((389px - 100cqw) * 999);
+    flex: 0 1 calc((254px - 100cqw) * 999);
   }
   .sp .row.four > label.pick {
     flex: 0 1 calc((517px - 100cqw) * 999);
   }
   /* Below the sizes' stack point both the corners and the sizes stand in a column, and the two columns stand side by
      side where both fit, each at least as wide as its widest choice and growing alike, so that a phone's first screen holds the
-     Mail screen's first row (#615); where they do not fit, the sizes wrap under the corners */
-  @container (width < 389px) {
+     Mail screen's first row (#615); where they do not fit, the sizes wrap under the corners. The sizes say their pixels
+     alone, as three numbers that stand in one row of the stage's 260px: named as well ("Medium 56px"), they stood in a
+     column under the corners there, and the Mail screen began at 593px of the stage's 576 (#659) */
+  @container (width < 254px) {
     .sp .controls > fieldset:has(> .row.four),
     .sp .controls > fieldset:has(> .row.three) {
       flex: 1 1 0;

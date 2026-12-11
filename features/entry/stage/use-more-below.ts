@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { RefObject } from 'react'
+import { flushSync } from 'react-dom'
 
 import { hasMoreBelow } from './frame-scroll.ts'
 import type { FrameInnerScroller } from './frame-scroll.ts'
@@ -76,7 +77,11 @@ function fadeHeightInTheFrame(
  * transition or an animation that moved a layer into the window's foot or out of it. A change of `style` alone is not
  * heard: a script that moves a part on every frame sets it, and a layer it shows or hides ends in another attribute or
  * a transition. The ends of transitions and animations come many to a frame (each property of each row of a list that
- * changes its colours), so they ask for one read at the next frame, which the page draws after them all.
+ * changes its colours), so they ask for one read at the next frame, which the page draws after them all. An element added
+ * or taken away asks for that read too, and until it a change of `style` alone is heard as well: a layer that a portal
+ * mounts is placed by its own script a moment later, by its `style` alone (Base UI's positioner, in the same task), so
+ * that the read of the mount found it where it was not yet, and the fade stood over the open menu until another attribute
+ * changed (#775: two frames on the Linux runner's WebKit).
  *
  * @param frameDocument - The frame's document.
  * @param frameWindow - The frame's window.
@@ -93,30 +98,43 @@ function followLayerChanges(
   if (FrameMutationObserver === undefined) {
     return () => undefined
   }
+  // The read asked for at the next frame, while one is asked for
+  let endsRead: number | null = null
+  // Whether an element was added or taken away since the last frame: its script places it by its style until then
+  let isLayerPlacing = false
+  const readAtTheNextFrame = (): void => {
+    // One read at the next frame answers every change that comes before it
+    if (endsRead !== null) {
+      return
+    }
+    endsRead = frameWindow.requestAnimationFrame(() => {
+      endsRead = null
+      isLayerPlacing = false
+      onChange()
+    })
+  }
   const changes = new FrameMutationObserver((records) => {
-    // A change of `style` alone is a part that moves on every frame: no layer opens or shuts with it
-    if (records.every((record) => record.attributeName === 'style')) {
+    // A change of `style` alone is a part that moves on every frame, and no layer opens or shuts with it: except while a
+    // layer mounted since the last frame is placed by its script, before the page draws it there
+    if (
+      !isLayerPlacing &&
+      records.every((record) => record.attributeName === 'style')
+    ) {
       return
     }
     onChange()
+    // A layer mounted or taken away is placed after this, by its style alone: it is heard until the next frame and read
+    // there again
+    if (records.some((record) => record.type === 'childList')) {
+      isLayerPlacing = true
+      readAtTheNextFrame()
+    }
   })
   changes.observe(frameDocument.documentElement, {
     attributes: true,
     childList: true,
     subtree: true,
   })
-  // The read that the ends of motion asked for at the next frame, while one is asked for
-  let endsRead: number | null = null
-  const readOnceTheMotionsEnd = (): void => {
-    // One read at the next frame answers every end that comes before it
-    if (endsRead !== null) {
-      return
-    }
-    endsRead = frameWindow.requestAnimationFrame(() => {
-      endsRead = null
-      onChange()
-    })
-  }
   const listeners = new AbortController()
   // Each event that changes a layer and no attribute: it reaches the document on its way down to the element
   frameDocument.addEventListener('toggle', onChange, {
@@ -125,7 +143,7 @@ function followLayerChanges(
   })
   // Each end of a motion, which come many to a frame
   for (const type of ['transitionend', 'animationend']) {
-    frameDocument.addEventListener(type, readOnceTheMotionsEnd, {
+    frameDocument.addEventListener(type, readAtTheNextFrame, {
       capture: true,
       signal: listeners.signal,
     })
@@ -151,7 +169,8 @@ function followLayerChanges(
  * so its document and its app screen's `main` scroller are read directly: once the frame is ready, their sizes and
  * scrolls are followed, and so is every change that opens, shuts or moves a layer (a modal's `inert`, a sheet that a
  * portal mounts, a popover, a panel shown by `:target`), and the answer changes state only when it flips, never on every
- * scroll event. A layer pinned to the window's foot with a line or a control under the fade holds it off
+ * scroll event; a flip that a scroll, a size or a layer brings is rendered at once, in the frame it is read in. A layer
+ * pinned to the window's foot with a line or a control under the fade holds it off
  * ({@link isFootHeldByPinnedLayer}): the fade marks only what a reader can scroll to. Before the frame is ready, while
  * it is gone, or for a specimen that is no document of ours (the browser would refuse the read), there is no more
  * below.
@@ -200,17 +219,23 @@ export function useMoreBelow(
         setHasMore(next)
       }
     }
+    // A read that a scroll, a size or a change of a layer asks for is drawn in the frame it is made in: the stage renders
+    // at once, so that the fade never stands over a layer the frame already draws in the window's foot for a frame or two
+    // more while the render waits for its turn (#775)
+    const readNow = (): void => {
+      flushSync(read)
+    }
     read()
-    frameWindow.addEventListener('scroll', read, { passive: true })
+    frameWindow.addEventListener('scroll', readNow, { passive: true })
     // Scroll events on an app screen's `main` do not bubble to `window`: capturing them on the document catches every scroller
-    frameDocument.addEventListener?.('scroll', read, {
+    frameDocument.addEventListener?.('scroll', readNow, {
       capture: true,
       passive: true,
     })
     // The document grows or shrinks with the state the specimen is in: the height of its body (or of the children of an
     // app screen's fixed-height `main`) is what changes. The page's own observer sees an element of a frame of the same
     // origin (measured in Chromium, Firefox and WebKit)
-    const observer = new ResizeObserver(read)
+    const observer = new ResizeObserver(readNow)
     observer.observe(frameDocument.documentElement)
     observer.observe(frameDocument.body)
     const inner = readInnerScroller(frameDocument, frameWindow)
@@ -231,12 +256,12 @@ export function useMoreBelow(
       () => {
         // A section added to `main` after hydration (a disclosure, a dialog, a panel) is followed as the ones before it
         observeMainChildren()
-        read()
+        readNow()
       },
     )
     return (): void => {
-      frameWindow.removeEventListener('scroll', read)
-      frameDocument.removeEventListener?.('scroll', read, { capture: true })
+      frameWindow.removeEventListener('scroll', readNow)
+      frameDocument.removeEventListener?.('scroll', readNow, { capture: true })
       observer.disconnect()
       stopFollowingLayers()
     }

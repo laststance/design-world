@@ -255,8 +255,11 @@
     gap: 12px;
     align-content: start;
     min-width: 0;
-    padding: 16px 0 0;
-    border-top: 1px solid #2e2e2e;
+    padding: 16px;
+    border: 1px solid #2e2e2e;
+    /* 16px: a held panel's corner (up to 15px) stands under it, 17px in */
+    border-radius: 16px;
+    background: #141414;
     overflow-wrap: anywhere;
   }
   .sp .wide {
@@ -433,7 +436,8 @@
     min-height: 48px;
     padding: 0 8px;
     border: 1px solid #5a5a5a;
-    border-radius: 10px;
+    /* 12px: the extra's 10px corner, 2px in, is concentric with it */
+    border-radius: 12px;
     background: #1b1b1b;
   }
   .sp .mb.m {
@@ -477,7 +481,7 @@
     flex: none;
     width: 44px;
     height: 44px;
-    border-radius: 8px;
+    border-radius: 10px;
     color: #f5f5f5;
     cursor: pointer;
   }
