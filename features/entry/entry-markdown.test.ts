@@ -251,7 +251,7 @@ test('writes the whole entry as plain Markdown: definition, names, near entries,
   const drawer = entryTitled(catalog, 'Drawer')
 
   // Act
-  const markdown = drawer ? entryMarkdown(catalog, drawer) : 'no drawer'
+  const markdown = drawer ? entryMarkdown(catalog, drawer, []) : 'no drawer'
 
   // Assert
   expect(markdown).toBe(
@@ -335,7 +335,7 @@ test('writes the kinds on a "Kinds" line of their own after "Also called", and l
   const drawer = entryTitled(catalog, 'Drawer')
 
   // Act
-  const markdown = drawer ? entryMarkdown(catalog, drawer) : 'no drawer'
+  const markdown = drawer ? entryMarkdown(catalog, drawer, []) : 'no drawer'
 
   // Assert
   expect(markdown).toContain(
@@ -360,7 +360,7 @@ test('lists the decisions that compare the entry under Decisions, between its Va
   const drawer = entryTitled(catalog, 'Drawer')
 
   // Act
-  const headings = (drawer ? entryMarkdown(catalog, drawer) : 'no drawer')
+  const headings = (drawer ? entryMarkdown(catalog, drawer, []) : 'no drawer')
     .split('\n')
     .filter((line) => /^## |^- \[A drawer over/u.test(line))
 
@@ -419,7 +419,7 @@ test('says of each variant kept from a trial whether the product chose it, and t
   const drawer = entryTitled(catalog, 'Drawer')
 
   // Act
-  const markdown = drawer ? entryMarkdown(catalog, drawer) : 'no drawer'
+  const markdown = drawer ? entryMarkdown(catalog, drawer, []) : 'no drawer'
 
   // Assert
   expect(
@@ -447,7 +447,7 @@ test('writes no Decisions heading in the copy of an entry that no decision compa
   const modal = entryTitled(catalog, 'Modal')
 
   // Act
-  const markdown = modal ? entryMarkdown(catalog, modal) : 'no modal'
+  const markdown = modal ? entryMarkdown(catalog, modal, []) : 'no modal'
 
   // Assert
   expect(markdown).not.toContain('## Decisions')
@@ -463,7 +463,7 @@ test('once the site has a base address every address of the copy is absolute: an
 
   // Act
   const markdown = drawer
-    ? entryMarkdown(catalog, drawer, 'https://design-world.example')
+    ? entryMarkdown(catalog, drawer, [], 'https://design-world.example')
     : 'no drawer'
 
   // Assert
@@ -496,6 +496,55 @@ test("the copy Blume writes takes the base address from the build's SITE_URL", (
   expect(markdown).toContain(
     'Data: https://design-world.example/variants/drawer--push.json',
   )
+})
+
+// protects=an agent that reads an entry's copy, and a reader who types a design system's name into the search, find what
+// each system calls the thing (#828) and which systems were read to have none (#827); fails_when=the copy leaves out
+// "In design systems", a name or its page, or says "no equivalent" of a system that has the thing; no_claim=the entry
+// page's own rows, which the entry page's tests read
+test('the copy lists what each design system calls the thing, each name linked to the system\'s own page, then each system read to have no equivalent, between "Also called" and "Not the same as" (#828, #827)', () => {
+  // Arrange
+  const context = { frontmatter: { title: 'Toast' } }
+
+  // Act
+  const markdown = entryPageMarkdown(context)
+
+  // Assert
+  expect(markdown).toContain(
+    [
+      'Also called: Snackbar, In-app notification.',
+      '',
+      'In design systems:',
+      '',
+      '- Astryx: [Toast](https://astryx.atmeta.com/components/Toast)',
+      '- Atlassian Design System: [Flag](https://atlassian.design/components/flag)',
+      '- Bootstrap: [Toasts](https://getbootstrap.com/docs/5.3/components/toasts/)',
+      '- Material Design: [Snackbar](https://m3.material.io/components/snackbar/overview)',
+      '- Apple Human Interface Guidelines: no equivalent',
+      '- Primer: no equivalent',
+      '',
+      'Not the same as:',
+    ].join('\n'),
+  )
+})
+
+test("the copy of an entry that was not looked for in every system lists its systems' names and says nothing of the systems without one (#827)", () => {
+  // Arrange
+  const context = { frontmatter: { title: 'Drawer' } }
+
+  // Act
+  const systemLines = entryPageMarkdown(context)
+    .split('\n')
+    .filter((line) => /^- [^[]+: (?:\[|no equivalent)/u.test(line))
+
+  // Assert
+  expect(systemLines).toEqual([
+    '- Astryx: [Drawer](https://astryx.atmeta.com/components/Drawer)',
+    '- Atlassian Design System: [Drawer](https://atlassian.design/components/drawer)',
+    '- Atlassian Design System: [Panel](https://atlassian.design/components/panel)',
+    '- Material Design: [Navigation drawer](https://m3.material.io/components/navigation-drawer/overview)',
+    '- Material Design: [Side sheets](https://m3.material.io/components/side-sheets/overview)',
+  ])
 })
 
 test('refuses to write an entry for a page whose title is no entry', () => {
